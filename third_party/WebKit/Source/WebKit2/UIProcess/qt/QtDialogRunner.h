@@ -21,6 +21,7 @@
 #ifndef QtDialogRunner_h
 #define QtDialogRunner_h
 
+#include "WKSecurityOrigin.h"
 #include <QtCore/QEventLoop>
 #include <QtCore/QStringList>
 #include <wtf/OwnPtr.h>
@@ -66,6 +67,7 @@ class QtDialogRunner : public QEventLoop {
                                   QQuickItem*,
                                   const QString& databaseName,
                                   const QString& displayName,
+                                  WKSecurityOriginRef,
                                   quint64 currentQuota,
                                   quint64 currentOriginUsage,
                                   quint64 currentDatabaseUsage,

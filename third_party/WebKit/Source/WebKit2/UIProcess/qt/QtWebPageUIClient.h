@@ -40,6 +40,7 @@ class QtWebPageUIClient {
  private:
   quint64 exceededDatabaseQuota(const QString& databaseName,
                                 const QString& displayName,
+                                WKSecurityOriginRef,
                                 quint64 currentQuota,
                                 quint64 currentOriginUsage,
                                 quint64 currentDatabaseUsage,

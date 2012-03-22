@@ -103,6 +103,7 @@ class QQuickWebViewPrivate {
                    QtWebPageUIClient::FileChooserType);
   quint64 exceededDatabaseQuota(const QString& databaseName,
                                 const QString& displayName,
+                                WKSecurityOriginRef securityOrigin,
                                 quint64 currentQuota,
                                 quint64 currentOriginUsage,
                                 quint64 currentDatabaseUsage,
