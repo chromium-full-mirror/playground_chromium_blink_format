@@ -159,7 +159,7 @@ AccessibilityObject* AccessibilityScrollView::webAreaObject() const {
 }
 
 AccessibilityObject* AccessibilityScrollView::accessibilityHitTest(
-    const LayoutPoint& point) const {
+    const IntPoint& point) const {
   AccessibilityObject* webArea = webAreaObject();
   if (!webArea)
     return 0;

@@ -454,13 +454,13 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
   virtual void determineARIADropEffects(Vector<String>&) {}
 
   // Called on the root AX object to return the deepest available element.
-  virtual AccessibilityObject* accessibilityHitTest(const LayoutPoint&) const {
+  virtual AccessibilityObject* accessibilityHitTest(const IntPoint&) const {
     return 0;
   }
   // Called on the AX object after the render tree determines which is the right
   // AccessibilityRenderObject.
   virtual AccessibilityObject* elementAccessibilityHitTest(
-      const LayoutPoint&) const;
+      const IntPoint&) const;
 
   virtual AccessibilityObject* focusedUIElement() const;
 
@@ -505,11 +505,13 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
   virtual Element* anchorElement() const { return 0; }
   virtual Element* actionElement() const { return 0; }
   virtual LayoutRect boundingBoxRect() const { return LayoutRect(); }
+  IntRect pixelSnappedBoundingBoxRect() const {
+    return pixelSnappedIntRect(boundingBoxRect());
+  }
   virtual LayoutRect elementRect() const = 0;
   virtual LayoutSize size() const { return elementRect().size(); }
-  virtual LayoutPoint clickPoint();
-  static LayoutRect boundingBoxForQuads(RenderObject*,
-                                        const Vector<FloatQuad>&);
+  virtual IntPoint clickPoint();
+  static IntRect boundingBoxForQuads(RenderObject*, const Vector<FloatQuad>&);
 
   virtual PlainTextRange selectedTextRange() const { return PlainTextRange(); }
   unsigned selectionStart() const { return selectedTextRange().start; }

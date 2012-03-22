@@ -2686,7 +2686,7 @@ void AccessibilityRenderObject::setSelectedVisiblePositionRange(
 }
 
 VisiblePosition AccessibilityRenderObject::visiblePositionForPoint(
-    const LayoutPoint& point) const {
+    const IntPoint& point) const {
   if (!m_renderer)
     return VisiblePosition();
 
@@ -2710,7 +2710,7 @@ VisiblePosition AccessibilityRenderObject::visiblePositionForPoint(
   while (1) {
     LayoutPoint ourpoint;
 #if PLATFORM(MAC)
-    ourpoint = frameView->screenToContents(roundedIntPoint(point));
+    ourpoint = frameView->screenToContents(point);
 #else
     ourpoint = point;
 #endif
@@ -2862,7 +2862,7 @@ IntRect AccessibilityRenderObject::doAXBoundsForRange(
 
 AccessibilityObject* AccessibilityRenderObject::accessibilityImageMapHitTest(
     HTMLAreaElement* area,
-    const LayoutPoint& point) const {
+    const IntPoint& point) const {
   if (!area)
     return 0;
 
@@ -2899,7 +2899,7 @@ AccessibilityObject* AccessibilityRenderObject::accessibilityHitTest(
 
   if (node->hasTagName(areaTag))
     return accessibilityImageMapHitTest(static_cast<HTMLAreaElement*>(node),
-                                        roundedIntPoint(point));
+                                        point);
 
   if (node->hasTagName(optionTag))
     node = static_cast<HTMLOptionElement*>(node)->ownerSelectElement();

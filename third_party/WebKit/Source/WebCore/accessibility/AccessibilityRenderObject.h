@@ -155,7 +155,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
   void updateAccessibilityRole();
 
   // Should be called on the root accessibility object to kick off a hit test.
-  virtual AccessibilityObject* accessibilityHitTest(const LayoutPoint&) const;
+  virtual AccessibilityObject* accessibilityHitTest(const IntPoint&) const;
 
   virtual Element* actionElement() const;
   Element* mouseButtonListener() const;
@@ -242,7 +242,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
   virtual bool isARIAGrabbed();
   virtual void determineARIADropEffects(Vector<String>&);
 
-  virtual VisiblePosition visiblePositionForPoint(const LayoutPoint&) const;
+  virtual VisiblePosition visiblePositionForPoint(const IntPoint&) const;
   virtual VisiblePosition visiblePositionForIndex(unsigned indexValue,
                                                   bool lastIndexOK) const;
   virtual int index(const VisiblePosition&) const;

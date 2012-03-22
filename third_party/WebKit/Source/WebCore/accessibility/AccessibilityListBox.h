@@ -57,7 +57,7 @@ class AccessibilityListBox : public AccessibilityRenderObject {
   AccessibilityObject* listBoxOptionAccessibilityObject(HTMLElement*) const;
   virtual bool accessibilityIsIgnored() const;
   virtual AccessibilityObject* elementAccessibilityHitTest(
-      const LayoutPoint&) const;
+      const IntPoint&) const;
 };
 
 }  // namespace WebCore
