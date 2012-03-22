@@ -192,7 +192,7 @@ CallType JSFunction::getCallData(JSCell* cell, CallData& callData) {
 JSValue JSFunction::argumentsGetter(ExecState* exec,
                                     JSValue slotBase,
                                     const Identifier&) {
-  JSFunction* thisObj = asFunction(slotBase);
+  JSFunction* thisObj = jsCast<JSFunction*>(slotBase);
   ASSERT(!thisObj->isHostFunction());
   return exec->interpreter()->retrieveArgumentsFromVMCode(exec, thisObj);
 }
@@ -200,7 +200,7 @@ JSValue JSFunction::argumentsGetter(ExecState* exec,
 JSValue JSFunction::callerGetter(ExecState* exec,
                                  JSValue slotBase,
                                  const Identifier&) {
-  JSFunction* thisObj = asFunction(slotBase);
+  JSFunction* thisObj = jsCast<JSFunction*>(slotBase);
   ASSERT(!thisObj->isHostFunction());
   JSValue caller = exec->interpreter()->retrieveCallerFromVMCode(exec, thisObj);
 
@@ -208,7 +208,7 @@ JSValue JSFunction::callerGetter(ExecState* exec,
   // caller.
   if (!caller.isObject() || !asObject(caller)->inherits(&JSFunction::s_info))
     return caller;
-  JSFunction* function = asFunction(caller);
+  JSFunction* function = jsCast<JSFunction*>(caller);
   if (function->isHostFunction() || !function->jsExecutable()->isStrictMode())
     return caller;
   return throwTypeError(exec, "Function.caller used to retrieve strict caller");
@@ -217,7 +217,7 @@ JSValue JSFunction::callerGetter(ExecState* exec,
 JSValue JSFunction::lengthGetter(ExecState*,
                                  JSValue slotBase,
                                  const Identifier&) {
-  JSFunction* thisObj = asFunction(slotBase);
+  JSFunction* thisObj = jsCast<JSFunction*>(slotBase);
   ASSERT(!thisObj->isHostFunction());
   return jsNumber(thisObj->jsExecutable()->parameterCount());
 }

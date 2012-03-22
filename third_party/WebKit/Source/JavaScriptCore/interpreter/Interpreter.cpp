@@ -4933,7 +4933,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
             CallFrame::create(callFrame->registers() + registerOffset);
         newCallFrame->init(0, vPC + OPCODE_LENGTH(op_call_eval),
                            callFrame->scopeChain(), callFrame, argCount,
-                           asFunction(funcVal));
+                           jsCast<JSFunction*>(funcVal));
 
         JSValue result = eval(newCallFrame);
         if ((exceptionValue = globalData->exception))
@@ -4991,7 +4991,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
         callFrame->init(newCodeBlock, vPC + OPCODE_LENGTH(op_call),
                         callDataScopeChain, previousCallFrame, argCount,
-                        asFunction(v));
+                        jsCast<JSFunction*>(v));
         codeBlock = newCodeBlock;
         ASSERT(codeBlock == callFrame->codeBlock());
         *topCallFrameSlot = callFrame;
@@ -5077,7 +5077,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
         newCallFrame->init(newCodeBlock, vPC + OPCODE_LENGTH(op_call_varargs),
                            callDataScopeChain, callFrame, argCount,
-                           asFunction(v));
+                           jsCast<JSFunction*>(v));
         codeBlock = newCodeBlock;
         callFrame = newCallFrame;
         ASSERT(codeBlock == callFrame->codeBlock());
@@ -5299,7 +5299,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       int thisRegister = vPC[1].u.operand;
       int protoRegister = vPC[2].u.operand;
 
-      JSFunction* constructor = asFunction(callFrame->callee());
+      JSFunction* constructor = jsCast<JSFunction*>(callFrame->callee());
 #if !ASSERT_DISABLED
       ConstructData constructData;
       ASSERT(constructor->methodTable()->getConstructData(
@@ -5420,7 +5420,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
         callFrame->init(newCodeBlock, vPC + OPCODE_LENGTH(op_construct),
                         callDataScopeChain, previousCallFrame, argCount,
-                        asFunction(v));
+                        jsCast<JSFunction*>(v));
         codeBlock = newCodeBlock;
         *topCallFrameSlot = callFrame;
         vPC = newCodeBlock->instructions().begin();

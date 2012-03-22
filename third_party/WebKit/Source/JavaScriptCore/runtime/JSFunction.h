@@ -24,6 +24,7 @@
 #ifndef JSFunction_h
 #define JSFunction_h
 
+#include "InternalFunction.h"
 #include "JSObject.h"
 
 namespace JSC {
@@ -184,11 +185,9 @@ class JSFunction : public JSNonFinalObject {
   WriteBarrier<ScopeChainNode> m_scopeChain;
 };
 
-JSFunction* asFunction(JSValue);
-
-inline JSFunction* asFunction(JSValue value) {
-  ASSERT(asObject(value)->inherits(&JSFunction::s_info));
-  return static_cast<JSFunction*>(asObject(value));
+inline bool JSValue::isFunction() const {
+  return isCell() && (asCell()->inherits(&JSFunction::s_info) ||
+                      asCell()->inherits(&InternalFunction::s_info));
 }
 
 }  // namespace JSC

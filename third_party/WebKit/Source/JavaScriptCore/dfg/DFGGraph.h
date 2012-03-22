@@ -216,7 +216,7 @@ class Graph : public Vector<Node, 64> {
   JSFunction* valueOfFunctionConstant(NodeIndex nodeIndex) {
     JSCell* function = getJSFunction(valueOfJSConstant(nodeIndex));
     ASSERT(function);
-    return asFunction(function);
+    return jsCast<JSFunction*>(function);
   }
 
   static const char* opName(NodeType);

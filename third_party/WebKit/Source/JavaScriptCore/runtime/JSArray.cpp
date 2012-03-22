@@ -1865,7 +1865,7 @@ void JSArray::sort(ExecState* exec,
 
   if (callType == CallTypeJS)
     tree.abstractor().m_cachedCall =
-        adoptPtr(new CachedCall(exec, asFunction(compareFunction), 2));
+        adoptPtr(new CachedCall(exec, jsCast<JSFunction*>(compareFunction), 2));
 
   if (!tree.abstractor().m_nodes.begin()) {
     throwOutOfMemoryError(exec);
