@@ -54,8 +54,7 @@ TransformationMatrix CCSolidColorLayerImpl::quadTransform() const {
 
 void CCSolidColorLayerImpl::appendQuads(
     CCQuadCuller& quadList,
-    const CCSharedQuadState* sharedQuadState,
-    bool&) {
+    const CCSharedQuadState* sharedQuadState) {
   // We create a series of smaller quads instead of just one large one so that
   // the
   // culler can reduce the total pixels drawn.

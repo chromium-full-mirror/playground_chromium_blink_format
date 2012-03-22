@@ -101,8 +101,7 @@ void CCTextureLayerImpl::willDraw(LayerRendererChromium* layerRenderer) {
 }
 
 void CCTextureLayerImpl::appendQuads(CCQuadCuller& quadList,
-                                     const CCSharedQuadState* sharedQuadState,
-                                     bool&) {
+                                     const CCSharedQuadState* sharedQuadState) {
   IntRect quadRect(IntPoint(), bounds());
   quadList.append(CCTextureDrawQuad::create(
       sharedQuadState, quadRect, m_textureId, m_hasAlpha, m_premultipliedAlpha,

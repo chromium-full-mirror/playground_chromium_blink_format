@@ -55,9 +55,7 @@ class CCRenderPass {
  public:
   static PassOwnPtr<CCRenderPass> create(CCRenderSurface*);
 
-  void appendQuadsForLayer(CCLayerImpl*,
-                           CCOcclusionTrackerImpl*,
-                           bool& usedCheckerboard);
+  void appendQuadsForLayer(CCLayerImpl*, CCOcclusionTrackerImpl*);
   void appendQuadsForRenderSurfaceLayer(CCLayerImpl*);
 
   const CCQuadList& quadList() const { return m_quadList; }

@@ -75,9 +75,7 @@ class CCScrollbarLayerImpl : public CCLayerImpl {
   void setScrollLayer(CCLayerImpl* scrollLayer) { m_scrollLayer = scrollLayer; }
 
   virtual void willDraw(LayerRendererChromium*);
-  virtual void appendQuads(CCQuadCuller&,
-                           const CCSharedQuadState*,
-                           bool& usedCheckerboard);
+  virtual void appendQuads(CCQuadCuller&, const CCSharedQuadState*);
   virtual void didDraw();
 
  protected:

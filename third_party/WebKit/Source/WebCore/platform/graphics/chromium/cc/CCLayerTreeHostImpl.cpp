@@ -232,11 +232,12 @@ static FloatRect damageInSurfaceSpace(CCLayerImpl* renderSurfaceLayer,
   return surfaceDamageRect;
 }
 
-bool CCLayerTreeHostImpl::calculateRenderPasses(
+void CCLayerTreeHostImpl::calculateRenderPasses(
     CCRenderPassList& passes,
     CCLayerList& renderSurfaceLayerList) {
-  ASSERT(passes.isEmpty());
-  ASSERT(renderSurfaceLayerList.isEmpty());
+  TRACE_EVENT1("webkit", "CCLayerTreeHostImpl::calculateRenderPasses",
+               "renderSurfaceLayerList.size()",
+               static_cast<long long unsigned>(renderSurfaceLayerList.size()));
 
   renderSurfaceLayerList.append(rootLayer());
 
@@ -256,10 +257,6 @@ bool CCLayerTreeHostImpl::calculateRenderPasses(
         renderSurfaceLayerList, rootLayer()->renderSurface()->layerList(),
         &m_layerSorter, layerRendererCapabilities().maxTextureSize);
   }
-
-  TRACE_EVENT1("webkit", "CCLayerTreeHostImpl::calculateRenderPasses",
-               "renderSurfaceLayerList.size()",
-               static_cast<long long unsigned>(renderSurfaceLayerList.size()));
 
   if (layerRendererCapabilities().usingPartialSwap)
     trackDamageForAllSurfaces(rootLayer(), renderSurfaceLayerList);
@@ -301,10 +298,6 @@ bool CCLayerTreeHostImpl::calculateRenderPasses(
                           CCLayerIteratorActions::FrontToBack>
       CCLayerIteratorType;
 
-  // If we are unable to draw an animation on some layer, then we abort the
-  // entire frame.
-  bool drawFrame = true;
-
   CCLayerIteratorType end = CCLayerIteratorType::end(&renderSurfaceLayerList);
   for (CCLayerIteratorType it =
            CCLayerIteratorType::begin(&renderSurfaceLayerList);
@@ -331,24 +324,11 @@ bool CCLayerTreeHostImpl::calculateRenderPasses(
     }
 
     it->willDraw(m_layerRenderer.get());
-
-    bool usedCheckerboard = false;
-    pass->appendQuadsForLayer(*it, &occlusionTracker, usedCheckerboard);
-    if (usedCheckerboard) {
-      bool layerHasAnimatingTransform = it->screenSpaceTransformIsAnimating() ||
-                                        it->drawTransformIsAnimating();
-      if (layerHasAnimatingTransform) {
-        drawFrame = false;
-        break;
-      }
-    }
-
+    pass->appendQuadsForLayer(*it, &occlusionTracker);
     occlusionTracker.markOccludedBehindLayer(*it);
   }
 
-  if (drawFrame)
-    occlusionTracker.overdrawMetrics().recordMetrics(this);
-  return drawFrame;
+  occlusionTracker.overdrawMetrics().recordMetrics(this);
 }
 
 void CCLayerTreeHostImpl::animateLayersRecursive(
@@ -397,43 +377,28 @@ IntSize CCLayerTreeHostImpl::contentSize() const {
   return m_scrollLayerImpl->children()[0]->contentBounds();
 }
 
-bool CCLayerTreeHostImpl::prepareToDraw(FrameData& frame) {
-  TRACE_EVENT("CCLayerTreeHostImpl::prepareToDraw", this, 0);
-
-  frame.renderPasses.clear();
-  frame.renderSurfaceLayerList.clear();
-
-  if (!rootLayer())
-    return false;
-
-  if (!calculateRenderPasses(frame.renderPasses,
-                             frame.renderSurfaceLayerList)) {
-    frame.renderPasses.clear();
-    frame.renderSurfaceLayerList.clear();
-    return false;
-  }
-
-  // If we return true, then we expect drawLayers() to be called before this
-  // function is called again.
-  return true;
-}
-
-void CCLayerTreeHostImpl::drawLayers(const FrameData& frame) {
+void CCLayerTreeHostImpl::drawLayers() {
   TRACE_EVENT("CCLayerTreeHostImpl::drawLayers", this, 0);
   ASSERT(m_layerRenderer);
 
+  if (!rootLayer())
+    return;
+
+  CCRenderPassList passes;
+  CCLayerList renderSurfaceLayerList;
+  calculateRenderPasses(passes, renderSurfaceLayerList);
+
   m_layerRenderer->beginDrawingFrame();
-  for (size_t i = 0; i < frame.renderPasses.size(); ++i)
-    m_layerRenderer->drawRenderPass(frame.renderPasses[i].get());
+  for (size_t i = 0; i < passes.size(); ++i)
+    m_layerRenderer->drawRenderPass(passes[i].get());
 
   typedef CCLayerIterator<CCLayerImpl, Vector<CCLayerImpl*>, CCRenderSurface,
                           CCLayerIteratorActions::BackToFront>
       CCLayerIteratorType;
 
-  CCLayerIteratorType end =
-      CCLayerIteratorType::end(&frame.renderSurfaceLayerList);
+  CCLayerIteratorType end = CCLayerIteratorType::end(&renderSurfaceLayerList);
   for (CCLayerIteratorType it =
-           CCLayerIteratorType::begin(&frame.renderSurfaceLayerList);
+           CCLayerIteratorType::begin(&renderSurfaceLayerList);
        it != end; ++it) {
     if (it.representsItself() && !it->visibleLayerRect().isEmpty())
       it->didDraw();

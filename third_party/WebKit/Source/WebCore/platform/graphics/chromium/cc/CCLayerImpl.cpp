@@ -131,8 +131,7 @@ PassOwnPtr<CCSharedQuadState> CCLayerImpl::createSharedQuadState() const {
 }
 
 void CCLayerImpl::appendQuads(CCQuadCuller& quadList,
-                              const CCSharedQuadState* sharedQuadState,
-                              bool&) {
+                              const CCSharedQuadState* sharedQuadState) {
   appendGutterQuads(quadList, sharedQuadState);
 }
 
