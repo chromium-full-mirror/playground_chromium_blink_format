@@ -39,9 +39,9 @@
 #include "RenderStyle.h"
 #include "SVGClipPathElement.h"
 #include "SVGElement.h"
-#include "SVGImageBufferTools.h"
 #include "SVGNames.h"
 #include "SVGRenderSupport.h"
+#include "SVGRenderingContext.h"
 #include "SVGResources.h"
 #include "SVGResourcesCache.h"
 #include "SVGStyledElement.h"
@@ -192,11 +192,11 @@ bool RenderSVGResourceClipper::applyClippingToContext(
   }
 
   AffineTransform absoluteTransform;
-  SVGImageBufferTools::calculateTransformationToOutermostSVGCoordinateSystem(
+  SVGRenderingContext::calculateTransformationToOutermostSVGCoordinateSystem(
       object, absoluteTransform);
 
   if (shouldCreateClipData && !repaintRect.isEmpty()) {
-    if (!SVGImageBufferTools::createImageBuffer(
+    if (!SVGRenderingContext::createImageBuffer(
             repaintRect, absoluteTransform, clipperData->clipMaskImage,
             ColorSpaceDeviceRGB, Unaccelerated))
       return false;
@@ -230,7 +230,7 @@ bool RenderSVGResourceClipper::applyClippingToContext(
   if (!clipperData->clipMaskImage)
     return false;
 
-  SVGImageBufferTools::clipToImageBuffer(
+  SVGRenderingContext::clipToImageBuffer(
       context, absoluteTransform, repaintRect, clipperData->clipMaskImage,
       missingClipperData);
   return true;
@@ -305,7 +305,7 @@ bool RenderSVGResourceClipper::drawContentIntoMaskImage(
     // to apply it's x/y/transform/etc. values when rendering.
     // So if isUseElement is true, refetch the childNode->renderer(), as
     // renderer got overriden above.
-    SVGImageBufferTools::renderSubtreeToImageBuffer(
+    SVGRenderingContext::renderSubtreeToImageBuffer(
         clipperData->clipMaskImage.get(),
         isUseElement ? childNode->renderer() : renderer,
         maskContentTransformation);

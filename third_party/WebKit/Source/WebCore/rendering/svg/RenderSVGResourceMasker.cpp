@@ -32,8 +32,8 @@
 #include "IntRect.h"
 #include "RenderSVGResource.h"
 #include "SVGElement.h"
-#include "SVGImageBufferTools.h"
 #include "SVGMaskElement.h"
+#include "SVGRenderingContext.h"
 #include "SVGStyledElement.h"
 #include "SVGUnitTypes.h"
 
@@ -97,7 +97,7 @@ bool RenderSVGResourceMasker::applyResource(RenderObject* object,
   MaskerData* maskerData = m_masker.get(object);
 
   AffineTransform absoluteTransform;
-  SVGImageBufferTools::calculateTransformationToOutermostSVGCoordinateSystem(
+  SVGRenderingContext::calculateTransformationToOutermostSVGCoordinateSystem(
       object, absoluteTransform);
 
   FloatRect repaintRect = object->repaintRectInLocalCoordinates();
@@ -113,7 +113,7 @@ bool RenderSVGResourceMasker::applyResource(RenderObject* object,
     ColorSpace colorSpace = svgStyle->colorInterpolation() == CI_LINEARRGB
                                 ? ColorSpaceLinearRGB
                                 : ColorSpaceDeviceRGB;
-    if (!SVGImageBufferTools::createImageBuffer(repaintRect, absoluteTransform,
+    if (!SVGRenderingContext::createImageBuffer(repaintRect, absoluteTransform,
                                                 maskerData->maskImage,
                                                 colorSpace, Unaccelerated))
       return false;
@@ -127,7 +127,7 @@ bool RenderSVGResourceMasker::applyResource(RenderObject* object,
   if (!maskerData->maskImage)
     return false;
 
-  SVGImageBufferTools::clipToImageBuffer(context, absoluteTransform,
+  SVGRenderingContext::clipToImageBuffer(context, absoluteTransform,
                                          repaintRect, maskerData->maskImage,
                                          missingMaskerData);
   return true;
@@ -166,7 +166,7 @@ bool RenderSVGResourceMasker::drawContentIntoMaskImage(
     RenderStyle* style = renderer->style();
     if (!style || style->display() == NONE || style->visibility() != VISIBLE)
       continue;
-    SVGImageBufferTools::renderSubtreeToImageBuffer(
+    SVGRenderingContext::renderSubtreeToImageBuffer(
         maskerData->maskImage.get(), renderer, maskContentTransformation);
   }
 

@@ -43,8 +43,8 @@
 #include "SVGFilter.h"
 #include "SVGFilterElement.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
-#include "SVGImageBufferTools.h"
 #include "SVGNames.h"
+#include "SVGRenderingContext.h"
 #include "SVGStyledElement.h"
 #include "SVGUnitTypes.h"
 
@@ -175,7 +175,7 @@ bool RenderSVGResourceFilter::applyResource(RenderObject* object,
 
   // Determine absolute transformation matrix for filter.
   AffineTransform absoluteTransform;
-  SVGImageBufferTools::calculateTransformationToOutermostSVGCoordinateSystem(
+  SVGRenderingContext::calculateTransformationToOutermostSVGCoordinateSystem(
       object, absoluteTransform);
   if (!absoluteTransform.isInvertible())
     return false;
@@ -263,7 +263,7 @@ bool RenderSVGResourceFilter::applyResource(RenderObject* object,
       object->document()->page()->settings()->acceleratedFiltersEnabled()
           ? Accelerated
           : Unaccelerated;
-  if (!SVGImageBufferTools::createImageBuffer(
+  if (!SVGRenderingContext::createImageBuffer(
           drawingRegion, effectiveTransform, sourceGraphic, ColorSpaceLinearRGB,
           renderingMode)) {
     ASSERT(!m_filter.contains(object));

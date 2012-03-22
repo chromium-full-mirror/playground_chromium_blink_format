@@ -29,8 +29,8 @@
 #include "GraphicsContext.h"
 #include "RenderSVGShape.h"
 #include "RenderSVGText.h"
-#include "SVGImageBufferTools.h"
 #include "SVGRenderSupport.h"
+#include "SVGRenderingContext.h"
 #include <wtf/UnusedParam.h>
 
 namespace WebCore {
@@ -74,12 +74,12 @@ static inline bool createMaskAndSwapContextForTextGradient(
   ASSERT(textRootBlock);
 
   AffineTransform absoluteTransform;
-  SVGImageBufferTools::calculateTransformationToOutermostSVGCoordinateSystem(
+  SVGRenderingContext::calculateTransformationToOutermostSVGCoordinateSystem(
       textRootBlock, absoluteTransform);
 
   FloatRect repaintRect = textRootBlock->repaintRectInLocalCoordinates();
   OwnPtr<ImageBuffer> maskImage;
-  if (!SVGImageBufferTools::createImageBuffer(repaintRect, absoluteTransform,
+  if (!SVGRenderingContext::createImageBuffer(repaintRect, absoluteTransform,
                                               maskImage, ColorSpaceDeviceRGB,
                                               Unaccelerated))
     return false;
@@ -105,11 +105,11 @@ static inline AffineTransform clipToTextMask(
   ASSERT(textRootBlock);
 
   AffineTransform absoluteTransform;
-  SVGImageBufferTools::calculateTransformationToOutermostSVGCoordinateSystem(
+  SVGRenderingContext::calculateTransformationToOutermostSVGCoordinateSystem(
       textRootBlock, absoluteTransform);
 
   targetRect = textRootBlock->repaintRectInLocalCoordinates();
-  SVGImageBufferTools::clipToImageBuffer(context, absoluteTransform, targetRect,
+  SVGRenderingContext::clipToImageBuffer(context, absoluteTransform, targetRect,
                                          imageBuffer, false);
 
   AffineTransform matrix;
