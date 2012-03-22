@@ -711,7 +711,7 @@ QQuickWebViewFlickablePrivate::computeViewportConstraints() {
 
   // FIXME: Remove later; Hardcode a value for now to make sure the DPI
   // adjustment is being tested.
-  wkPrefs->setDeviceDPI(240);
+  wkPrefs->setDeviceDPI(160);
 
   wkPrefs->setDeviceWidth(availableSize.width());
   wkPrefs->setDeviceHeight(availableSize.height());
