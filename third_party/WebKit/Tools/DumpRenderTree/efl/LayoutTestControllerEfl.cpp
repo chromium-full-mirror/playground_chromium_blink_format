@@ -681,10 +681,16 @@ void LayoutTestController::setWebViewEditable(bool) {
 }
 
 JSRetainPtr<JSStringRef> LayoutTestController::markerTextForListItem(
-    JSContextRef,
-    JSValueRef) const {
-  notImplemented();
-  return 0;
+    JSContextRef context,
+    JSValueRef nodeObject) const {
+  String markerTextChar =
+      DumpRenderTreeSupportEfl::markerTextForListItem(context, nodeObject);
+  if (markerTextChar.isEmpty())
+    return 0;
+
+  JSRetainPtr<JSStringRef> markerText(
+      Adopt, JSStringCreateWithUTF8CString(markerTextChar.utf8().data()));
+  return markerText;
 }
 
 void LayoutTestController::authenticateSession(JSStringRef,
