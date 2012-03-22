@@ -44,7 +44,8 @@ class GeneratedImage : public Image {
   virtual bool hasRelativeHeight() const { return true; }
   virtual void computeIntrinsicDimensions(Length& intrinsicWidth,
                                           Length& intrinsicHeight,
-                                          FloatSize& intrinsicRatio);
+                                          FloatSize& intrinsicRatio,
+                                          float scaleFactor = 1);
 
   virtual IntSize size() const { return m_size; }
 

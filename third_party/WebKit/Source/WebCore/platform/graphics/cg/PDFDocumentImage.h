@@ -60,7 +60,8 @@ class PDFDocumentImage : public Image {
 
   virtual void computeIntrinsicDimensions(Length& intrinsicWidth,
                                           Length& intrinsicHeight,
-                                          FloatSize& intrinsicRatio);
+                                          FloatSize& intrinsicRatio,
+                                          float scaleFactor = 1);
   virtual IntSize size() const;
 
   PDFDocumentImage();

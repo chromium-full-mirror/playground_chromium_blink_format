@@ -90,9 +90,10 @@ void GeneratorGeneratedImage::drawPattern(
 
 void GeneratedImage::computeIntrinsicDimensions(Length& intrinsicWidth,
                                                 Length& intrinsicHeight,
-                                                FloatSize& intrinsicRatio) {
+                                                FloatSize& intrinsicRatio,
+                                                float scaleFactor) {
   Image::computeIntrinsicDimensions(intrinsicWidth, intrinsicHeight,
-                                    intrinsicRatio);
+                                    intrinsicRatio, scaleFactor);
   intrinsicRatio = FloatSize();
 }
 }

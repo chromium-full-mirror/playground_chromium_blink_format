@@ -189,8 +189,10 @@ void Image::drawTiled(GraphicsContext* ctxt,
 
 void Image::computeIntrinsicDimensions(Length& intrinsicWidth,
                                        Length& intrinsicHeight,
-                                       FloatSize& intrinsicRatio) {
+                                       FloatSize& intrinsicRatio,
+                                       float scaleFactor) {
   intrinsicRatio = size();
+  intrinsicRatio.scale(1 / scaleFactor);
   intrinsicWidth = Length(intrinsicRatio.width(), Fixed);
   intrinsicHeight = Length(intrinsicRatio.height(), Fixed);
 }

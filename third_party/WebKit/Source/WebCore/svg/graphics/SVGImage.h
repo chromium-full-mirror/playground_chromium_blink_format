@@ -71,7 +71,8 @@ class SVGImage : public Image {
   virtual bool usesContainerSize() const;
   virtual void computeIntrinsicDimensions(Length& intrinsicWidth,
                                           Length& intrinsicHeight,
-                                          FloatSize& intrinsicRatio);
+                                          FloatSize& intrinsicRatio,
+                                          float scaleFactor = 1);
 
   virtual bool dataChanged(bool allDataReceived);
 

@@ -142,6 +142,11 @@
 #include "WebKitCSSShaderValue.h"
 #endif
 
+#if ENABLE(CSS_IMAGE_SET)
+#include "CSSImageSetValue.h"
+#include "StyleCachedImageSet.h"
+#endif
+
 using namespace std;
 
 namespace WebCore {
@@ -3475,6 +3480,14 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
                                     static_cast<CSSImageGeneratorValue*>(item)),
                                 didSet);
             didSet = true;
+#if ENABLE(CSS_IMAGE_SET)
+          } else if (item->isImageSetValue()) {
+            m_style->setContent(
+                setOrPendingFromValue(CSSPropertyContent,
+                                      static_cast<CSSImageSetValue*>(item)),
+                didSet);
+            didSet = true;
+#endif
           }
 
           if (item->isImageValue()) {
@@ -4665,6 +4678,12 @@ PassRefPtr<StyleImage> CSSStyleSelector::styleImage(CSSPropertyID property,
     return generatedOrPendingFromValue(
         property, static_cast<CSSImageGeneratorValue*>(value));
 
+#if ENABLE(CSS_IMAGE_SET)
+  if (value->isImageSetValue())
+    return setOrPendingFromValue(property,
+                                 static_cast<CSSImageSetValue*>(value));
+#endif
+
   return 0;
 }
 
@@ -4686,6 +4705,17 @@ PassRefPtr<StyleImage> CSSStyleSelector::generatedOrPendingFromValue(
   }
   return StyleGeneratedImage::create(value);
 }
+
+#if ENABLE(CSS_IMAGE_SET)
+PassRefPtr<StyleImage> CSSStyleSelector::setOrPendingFromValue(
+    CSSPropertyID property,
+    CSSImageSetValue* value) {
+  RefPtr<StyleImage> image = value->cachedOrPendingImageSet();
+  if (image && image->isPendingImage())
+    m_pendingImageProperties.add(property);
+  return image.release();
+}
+#endif
 
 void CSSStyleSelector::mapFillImage(CSSPropertyID property,
                                     FillLayer* layer,
@@ -5069,7 +5099,11 @@ void CSSStyleSelector::mapNinePieceImage(CSSPropertyID property,
   for (unsigned i = 0; i < borderImage->length(); ++i) {
     CSSValue* current = borderImage->item(i);
 
-    if (current->isImageValue() || current->isImageGeneratorValue())
+    if (current->isImageValue() || current->isImageGeneratorValue()
+#if ENABLE(CSS_IMAGE_SET)
+        || current->isImageSetValue()
+#endif
+            )
       image.setImage(styleImage(imageProperty, current));
     else if (current->isBorderImageSliceValue())
       mapNinePieceImageSlice(current, image);
@@ -6411,6 +6445,13 @@ PassRefPtr<StyleImage> CSSStyleSelector::loadPendingImage(
     imageGeneratorValue->loadSubimages(cachedResourceLoader);
     return StyleGeneratedImage::create(imageGeneratorValue);
   }
+
+#if ENABLE(CSS_IMAGE_SET)
+  if (pendingImage->cssImageSetValue()) {
+    CSSImageSetValue* imageSetValue = pendingImage->cssImageSetValue();
+    return imageSetValue->cachedImageSet(cachedResourceLoader);
+  }
+#endif
 
   return 0;
 }
