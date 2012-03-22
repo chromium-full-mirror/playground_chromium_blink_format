@@ -569,9 +569,7 @@ struct Node {
 
   bool shouldSpeculateDouble() { return isDoublePrediction(prediction()); }
 
-  bool shouldSpeculateNumber() {
-    return isNumberPrediction(prediction()) || prediction() == PredictNone;
-  }
+  bool shouldSpeculateNumber() { return isNumberPrediction(prediction()); }
 
   bool shouldNotSpeculateInteger() { return !!(prediction() & PredictDouble); }
 
