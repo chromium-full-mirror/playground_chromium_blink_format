@@ -28,7 +28,7 @@
 #include "WebCompositorInputHandlerImpl.h"
 
 #include "PlatformGestureCurveTarget.h"
-#include "TouchFlingPlatformGestureCurve.h"
+#include "TouchpadFlingPlatformGestureCurve.h"
 #include "TraceEvent.h"
 #include "WebCompositorImpl.h"
 #include "WebCompositorInputHandlerClient.h"
@@ -284,7 +284,7 @@ WebCompositorInputHandlerImpl::handleGestureFling(
       TRACE_EVENT_INSTANT0(
           "cc", "WebCompositorInputHandlerImpl::handleGestureFling::started");
       OwnPtr<PlatformGestureCurve> flingCurve =
-          TouchFlingPlatformGestureCurve::create(
+          TouchpadFlingPlatformGestureCurve::create(
               FloatPoint(-gestureEvent.deltaX, -gestureEvent.deltaY));
       m_wheelFlingAnimation = CCActiveGestureAnimation::create(
           PlatformGestureToCCGestureAdapter::create(flingCurve.release()),
