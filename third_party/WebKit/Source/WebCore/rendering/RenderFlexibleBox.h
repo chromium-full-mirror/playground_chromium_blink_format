@@ -64,7 +64,7 @@ class RenderFlexibleBox : public RenderBlock {
   typedef WTF::HashMap<const RenderBox*, LayoutUnit> InflexibleFlexItemSize;
   typedef WTF::Vector<RenderBox*> OrderedFlexItemList;
 
-  struct WrapReverseContext;
+  struct LineContext;
 
   bool hasOrthogonalFlow(RenderBox* child) const;
   bool isColumnFlow() const;
@@ -134,17 +134,16 @@ class RenderFlexibleBox : public RenderBlock {
   void layoutAndPlaceChildren(LayoutUnit& crossAxisOffset,
                               const OrderedFlexItemList&,
                               const WTF::Vector<LayoutUnit>& childSizes,
-                              LayoutUnit availableFreeSpace);
+                              LayoutUnit availableFreeSpace,
+                              WTF::Vector<LineContext>& lineContexts);
   void layoutColumnReverse(const OrderedFlexItemList&,
                            const WTF::Vector<LayoutUnit>& childSizes,
                            LayoutUnit crossAxisOffset,
                            LayoutUnit availableFreeSpace);
-  void alignChildren(const OrderedFlexItemList&,
-                     LayoutUnit lineCrossAxisExtent,
-                     LayoutUnit maxAscent);
+  void alignChildren(FlexOrderIterator&, const WTF::Vector<LineContext>&);
   void applyStretchAlignmentToChild(RenderBox*, LayoutUnit lineCrossAxisExtent);
   void flipForRightToLeftColumn(FlexOrderIterator&);
-  void flipForWrapReverse(FlexOrderIterator&, const WrapReverseContext&);
+  void flipForWrapReverse(FlexOrderIterator&, const WTF::Vector<LineContext>&);
 };
 
 }  // namespace WebCore
