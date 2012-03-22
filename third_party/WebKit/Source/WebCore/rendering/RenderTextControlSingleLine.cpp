@@ -392,7 +392,7 @@ LayoutRect RenderTextControlSingleLine::controlClipRect(
     const LayoutPoint& additionalOffset) const {
   ASSERT(hasControlClip());
   LayoutRect clipRect =
-      LayoutRect(containerElement()->renderBox()->frameRect());
+      unionRect(contentBoxRect(), containerElement()->renderBox()->frameRect());
   clipRect.moveBy(additionalOffset);
   return clipRect;
 }
