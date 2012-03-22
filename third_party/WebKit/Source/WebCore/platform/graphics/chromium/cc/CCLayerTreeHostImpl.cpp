@@ -206,7 +206,8 @@ void CCLayerTreeHostImpl::trackDamageForAllSurfaces(
     ASSERT(renderSurface);
     renderSurface->damageTracker()->updateDamageTrackingState(
         renderSurface->layerList(), renderSurfaceLayer->id(),
-        renderSurfaceLayer->maskLayer());
+        renderSurface->surfacePropertyChangedOnlyFromDescendant(),
+        renderSurface->contentRect(), renderSurfaceLayer->maskLayer());
   }
 }
 
