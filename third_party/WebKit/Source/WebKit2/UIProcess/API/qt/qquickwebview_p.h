@@ -267,6 +267,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
                  setItemSelector NOTIFY itemSelectorChanged)
   Q_PROPERTY(QDeclarativeComponent* filePicker READ filePicker WRITE
                  setFilePicker NOTIFY filePickerChanged)
+  Q_PROPERTY(QDeclarativeComponent* databaseQuotaDialog READ databaseQuotaDialog
+                 WRITE setDatabaseQuotaDialog NOTIFY databaseQuotaDialogChanged)
   Q_PROPERTY(QWebPreferences* preferences READ preferences CONSTANT FINAL)
   Q_PROPERTY(QWebViewportInfo* viewportInfo READ viewportInfo CONSTANT FINAL)
   Q_PROPERTY(QDeclarativeListProperty<QQuickUrlSchemeDelegate>
@@ -299,6 +301,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void setProxyAuthenticationDialog(QDeclarativeComponent*);
   QDeclarativeComponent* filePicker() const;
   void setFilePicker(QDeclarativeComponent*);
+  QDeclarativeComponent* databaseQuotaDialog() const;
+  void setDatabaseQuotaDialog(QDeclarativeComponent*);
   QString userAgent() const;
   void setUserAgent(const QString& userAgent);
 
@@ -361,6 +365,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void certificateVerificationDialogChanged();
   void itemSelectorChanged();
   void filePickerChanged();
+  void databaseQuotaDialogChanged();
   void downloadRequested(QWebDownloadItem* downloadItem);
   void permissionRequested(QWebPermissionRequest* permission);
   void messageReceived(const QVariantMap& message);

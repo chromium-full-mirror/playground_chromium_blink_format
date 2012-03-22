@@ -38,6 +38,12 @@ class QtWebPageUIClient {
   QtWebPageUIClient(WKPageRef, QQuickWebView*);
 
  private:
+  quint64 exceededDatabaseQuota(const QString& databaseName,
+                                const QString& displayName,
+                                quint64 currentQuota,
+                                quint64 currentOriginUsage,
+                                quint64 currentDatabaseUsage,
+                                quint64 expectedUsage);
   void runJavaScriptAlert(const QString& message);
   bool runJavaScriptConfirm(const QString& message);
   QString runJavaScriptPrompt(const QString& message,
@@ -73,6 +79,17 @@ class QtWebPageUIClient {
                                       WKEventModifiers,
                                       WKTypeRef userData,
                                       const void* clientInfo);
+  static unsigned long long exceededDatabaseQuota(
+      WKPageRef,
+      WKFrameRef,
+      WKSecurityOriginRef,
+      WKStringRef databaseName,
+      WKStringRef displayName,
+      unsigned long long currentQuota,
+      unsigned long long currentOriginUsage,
+      unsigned long long currentDatabaseUsage,
+      unsigned long long expectedUsage,
+      const void* clientInfo);
   static void policyForGeolocationPermissionRequest(
       WKPageRef,
       WKFrameRef,
