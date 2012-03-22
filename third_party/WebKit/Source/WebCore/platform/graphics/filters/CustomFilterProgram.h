@@ -57,6 +57,7 @@ class CustomFilterProgram : public RefCounted<CustomFilterProgram> {
 #if ENABLE(WEBGL)
   PassRefPtr<CustomFilterShader> createShaderWithContext(GraphicsContext3D*);
 #endif
+
  protected:
   // StyleCustomFilterProgram can notify the clients that the cached resources
   // are
