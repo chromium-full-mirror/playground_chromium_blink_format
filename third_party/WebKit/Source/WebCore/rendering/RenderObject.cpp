@@ -2083,14 +2083,17 @@ void RenderObject::styleWillChange(StyleDifference diff,
   if (view()->frameView()) {
     bool shouldBlitOnFixedBackgroundImage = false;
 #if ENABLE(FAST_MOBILE_SCROLLING)
-    // On low-powered/mobile devices, preventing blitting on a scroll can cause
-    // noticeable delays
-    // when scrolling a page with a fixed background image. As an optimization,
-    // assuming there are
-    // no fixed positoned elements on the page, we can acclerate scrolling (via
-    // blitting) if we
-    // ignore the CSS property "background-attachment: fixed".
-    shouldBlitOnFixedBackgroundImage = true;
+// On low-powered/mobile devices, preventing blitting on a scroll can cause
+// noticeable delays
+// when scrolling a page with a fixed background image. As an optimization,
+// assuming there are
+// no fixed positoned elements on the page, we can acclerate scrolling (via
+// blitting) if we
+// ignore the CSS property "background-attachment: fixed".
+#if PLATFORM(QT)
+    if (view()->frameView()->delegatesScrolling())
+#endif
+      shouldBlitOnFixedBackgroundImage = true;
 #endif
 
     bool newStyleSlowScroll = newStyle && !shouldBlitOnFixedBackgroundImage &&
