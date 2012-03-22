@@ -73,15 +73,20 @@ void XMLHttpRequestProgressEventThrottle::dispatchProgressEvent(
   m_total = total;
 }
 
-void XMLHttpRequestProgressEventThrottle::dispatchEvent(
+void XMLHttpRequestProgressEventThrottle::dispatchReadyStateChangeEvent(
     PassRefPtr<Event> event,
     ProgressEventAction progressEventAction) {
+  if (progressEventAction == FlushProgressEvent)
+    flushProgressEvent();
+
+  dispatchEvent(event);
+}
+
+void XMLHttpRequestProgressEventThrottle::dispatchEvent(
+    PassRefPtr<Event> event) {
   ASSERT(!suspended());
   // We should not have any pending events from a previous resume.
   ASSERT(!m_pausedEvent);
-
-  if (progressEventAction == FlushProgressEvent)
-    flushProgressEvent();
 
   m_target->dispatchEvent(event);
 }
@@ -110,7 +115,7 @@ void XMLHttpRequestProgressEventThrottle::flushProgressEvent() {
   // occur.
   stop();
 
-  m_target->dispatchEvent(event);
+  dispatchEvent(event);
 }
 
 void XMLHttpRequestProgressEventThrottle::dispatchPausedEvent() {
@@ -118,7 +123,7 @@ void XMLHttpRequestProgressEventThrottle::dispatchPausedEvent() {
   if (!m_pausedEvent)
     return;
 
-  m_target->dispatchEvent(m_pausedEvent);
+  dispatchEvent(m_pausedEvent);
   m_pausedEvent = 0;
 }
 
@@ -133,7 +138,7 @@ void XMLHttpRequestProgressEventThrottle::fired() {
     return;
   }
 
-  m_target->dispatchEvent(XMLHttpRequestProgressEvent::create(
+  dispatchEvent(XMLHttpRequestProgressEvent::create(
       eventNames().progressEvent, m_lengthComputable, m_loaded, m_total));
   m_total = 0;
   m_loaded = 0;

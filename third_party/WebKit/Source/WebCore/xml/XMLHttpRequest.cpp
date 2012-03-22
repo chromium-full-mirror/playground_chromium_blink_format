@@ -410,7 +410,7 @@ void XMLHttpRequest::callReadyStateChangeListener() {
           scriptExecutionContext(), this);
 
   if (m_async || (m_state <= OPENED || m_state == DONE))
-    m_progressEventThrottle.dispatchEvent(
+    m_progressEventThrottle.dispatchReadyStateChangeEvent(
         XMLHttpRequestProgressEvent::create(eventNames().readystatechangeEvent),
         m_state == DONE ? FlushProgressEvent : DoNotFlushProgressEvent);
 
