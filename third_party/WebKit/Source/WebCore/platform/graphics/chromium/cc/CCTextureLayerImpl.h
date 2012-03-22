@@ -39,7 +39,9 @@ class CCTextureLayerImpl : public CCLayerImpl {
   }
   virtual ~CCTextureLayerImpl();
 
-  virtual void appendQuads(CCQuadCuller&, const CCSharedQuadState*);
+  virtual void appendQuads(CCQuadCuller&,
+                           const CCSharedQuadState*,
+                           bool& usedCheckerboard);
 
   typedef ProgramBinding<VertexShaderPosTex, FragmentShaderRGBATexFlipAlpha>
       ProgramFlip;

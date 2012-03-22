@@ -143,7 +143,8 @@ void CCVideoLayerImpl::willDraw(LayerRendererChromium* layerRenderer) {
 }
 
 void CCVideoLayerImpl::appendQuads(CCQuadCuller& quadList,
-                                   const CCSharedQuadState* sharedQuadState) {
+                                   const CCSharedQuadState* sharedQuadState,
+                                   bool&) {
   if (!m_frame)
     return;
 
