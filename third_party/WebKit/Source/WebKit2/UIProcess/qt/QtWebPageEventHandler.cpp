@@ -458,6 +458,7 @@ void QtWebPageEventHandler::doneWithTouchEvent(const NativeWebTouchEvent& event,
     case QEvent::TouchBegin:
       ASSERT(!m_interactionEngine->panGestureActive());
       ASSERT(!m_interactionEngine->pinchGestureActive());
+      m_interactionEngine->touchBegin();
 
       // The interaction engine might still be animating kinetic scrolling or a
       // scale animation
@@ -473,6 +474,9 @@ void QtWebPageEventHandler::doneWithTouchEvent(const NativeWebTouchEvent& event,
       if (m_interactionEngine->scaleAnimationActive() &&
           m_pinchGestureRecognizer.isRecognized())
         m_interactionEngine->interruptScaleAnimation();
+      break;
+    case QEvent::TouchEnd:
+      m_interactionEngine->touchEnd();
       break;
     default:
       break;
