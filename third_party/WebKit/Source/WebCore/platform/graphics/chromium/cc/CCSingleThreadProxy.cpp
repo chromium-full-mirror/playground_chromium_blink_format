@@ -73,6 +73,9 @@ bool CCSingleThreadProxy::compositeAndReadback(void* pixels,
   TRACE_EVENT("CCSingleThreadProxy::compositeAndReadback", this, 0);
   ASSERT(CCProxy::isMainThread());
 
+  ScopedEnsureFramebufferAllocation ensureFramebuffer(
+      m_layerTreeHostImpl->layerRenderer());
+
   if (!commitIfNeeded())
     return false;
 
