@@ -31,6 +31,7 @@
 #include "FakeWebGraphicsContext3D.h"
 #include "GraphicsContext3D.h"
 #include "GraphicsContext3DPrivate.h"
+#include "cc/CCSingleThreadProxy.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -97,6 +98,7 @@ class FakeLayerRendererChromiumClient : public LayerRendererChromiumClient {
 
  private:
   int m_setFullRootLayerDamageCount;
+  DebugScopedSetImplThread m_implThread;
 };
 
 class FakeLayerRendererChromium : public LayerRendererChromium {
