@@ -253,6 +253,7 @@ class RuntimeEnabledFeatures {
     return isMediaStreamEnabled;
   }
   static bool webkitMediaStreamEnabled() { return isMediaStreamEnabled; }
+  static bool webkitPeerConnection00Enabled() { return isMediaStreamEnabled; }
 #endif
 
 #if ENABLE(GAMEPAD)
