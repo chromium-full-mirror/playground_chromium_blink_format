@@ -393,6 +393,7 @@ class Element : public ContainerNode {
   virtual bool isInRange() const { return false; }
   virtual bool isOutOfRange() const { return false; }
   virtual bool isFrameElementBase() const { return false; }
+  virtual bool isTextFieldDecoration() const { return false; }
 
   virtual bool canContainRangeEndPoint() const { return true; }
 
