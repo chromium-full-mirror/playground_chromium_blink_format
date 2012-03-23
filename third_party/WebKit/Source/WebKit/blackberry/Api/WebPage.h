@@ -229,6 +229,8 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
   void clearCookies();
   void clearCache();
   void clearLocalStorage();
+  void clearCredentials();
+  void clearNeverRememberSites();
 
   void runLayoutTests();
 

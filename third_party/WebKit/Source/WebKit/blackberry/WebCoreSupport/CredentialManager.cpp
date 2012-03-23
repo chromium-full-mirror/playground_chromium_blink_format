@@ -106,6 +106,14 @@ void CredentialManager::saveCredentialIfConfirmed(
   }
 }
 
+void CredentialManager::clearCredentials() {
+  CredentialBackingStore::instance()->clearLogins();
+}
+
+void CredentialManager::clearNeverRememberSites() {
+  CredentialBackingStore::instance()->clearNeverRemember();
+}
+
 }  // namespace WebCore
 
 #endif  // ENABLE(BLACKBERRY_CREDENTIAL_PERSIST)
