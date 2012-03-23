@@ -235,6 +235,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   virtual void didCommitChangesForLayer(const GraphicsLayer*) const;
 
   bool keepLayersPixelAligned() const;
+  bool acceleratedDrawingEnabled() const { return m_acceleratedDrawingEnabled; }
 
   void deviceOrPageScaleFactorChanged();
 
@@ -369,6 +370,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   int m_compositedLayerCount;
   bool m_showDebugBorders;
   bool m_showRepaintCounter;
+  bool m_acceleratedDrawingEnabled;
   bool m_compositingConsultsOverlap;
 
   // When true, we have to wait until layout has happened before we can decide
