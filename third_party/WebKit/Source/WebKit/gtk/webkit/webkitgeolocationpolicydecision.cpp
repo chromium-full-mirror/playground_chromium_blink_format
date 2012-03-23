@@ -22,8 +22,7 @@
 
 #include "Geolocation.h"
 #include "webkitgeolocationpolicydecisionprivate.h"
-
-using namespace WebCore;
+#include "webkitglobalsprivate.h"
 
 /**
  * SECTION:webkitgeolocationpolicydecision
@@ -42,7 +41,9 @@ G_DEFINE_TYPE(WebKitGeolocationPolicyDecision,
 
 struct _WebKitGeolocationPolicyDecisionPrivate {
   WebKitWebFrame* frame;
-  Geolocation* geolocation;
+#if ENABLE(GEOLOCATION)
+  WebCore::Geolocation* geolocation;
+#endif
 };
 
 static void webkit_geolocation_policy_decision_class_init(
@@ -58,9 +59,10 @@ static void webkit_geolocation_policy_decision_init(
       WebKitGeolocationPolicyDecisionPrivate);
 }
 
+#if ENABLE(GEOLOCATION)
 WebKitGeolocationPolicyDecision* webkit_geolocation_policy_decision_new(
     WebKitWebFrame* frame,
-    Geolocation* geolocation) {
+    WebCore::Geolocation* geolocation) {
   g_return_val_if_fail(frame, NULL);
   WebKitGeolocationPolicyDecision* decision =
       WEBKIT_GEOLOCATION_POLICY_DECISION(
@@ -71,6 +73,7 @@ WebKitGeolocationPolicyDecision* webkit_geolocation_policy_decision_new(
   priv->geolocation = geolocation;
   return decision;
 }
+#endif
 
 /**
  * webkit_geolocation_policy_allow
@@ -82,10 +85,14 @@ WebKitGeolocationPolicyDecision* webkit_geolocation_policy_decision_new(
  */
 void webkit_geolocation_policy_allow(
     WebKitGeolocationPolicyDecision* decision) {
+#if ENABLE(GEOLOCATION)
   g_return_if_fail(WEBKIT_IS_GEOLOCATION_POLICY_DECISION(decision));
 
   WebKitGeolocationPolicyDecisionPrivate* priv = decision->priv;
   priv->geolocation->setIsAllowed(TRUE);
+#else
+  WEBKIT_WARN_FEATURE_NOT_PRESENT("Geolocation")
+#endif
 }
 
 /**
@@ -97,8 +104,12 @@ void webkit_geolocation_policy_allow(
  * Since: 1.1.23
  */
 void webkit_geolocation_policy_deny(WebKitGeolocationPolicyDecision* decision) {
+#if ENABLE(GEOLOCATION)
   g_return_if_fail(WEBKIT_IS_GEOLOCATION_POLICY_DECISION(decision));
 
   WebKitGeolocationPolicyDecisionPrivate* priv = decision->priv;
   priv->geolocation->setIsAllowed(FALSE);
+#else
+  WEBKIT_WARN_FEATURE_NOT_PRESENT("Geolocation")
+#endif
 }
