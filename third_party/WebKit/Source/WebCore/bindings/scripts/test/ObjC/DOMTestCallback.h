@@ -46,6 +46,7 @@
 - (int)customCallback:(DOMClass5*)class5Param
           class6Param:(DOMClass6*)class6Param;
 - (BOOL)callbackWithStringList:(DOMDOMStringList*)listParam;
+- (BOOL)callbackWithBoolean:(BOOL)boolParam;
 @end
 
 #endif

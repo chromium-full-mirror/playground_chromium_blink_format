@@ -52,6 +52,7 @@ class WebDOMTestCallback : public WebDOMObject {
                                const WebDOMString& strArg);
   int callbackWithNonBoolReturnType(const WebDOMClass3& class3Param);
   bool callbackWithStringList(const WebDOMDOMStringList& listParam);
+  bool callbackWithBoolean(bool boolParam);
 
   WebCore::TestCallback* impl() const;
 
