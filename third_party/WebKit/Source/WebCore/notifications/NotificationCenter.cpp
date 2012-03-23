@@ -91,9 +91,7 @@ void NotificationCenter::requestPermission(PassRefPtr<VoidCallback> callback) {
   m_client->requestPermission(scriptExecutionContext(), callback);
 }
 
-void NotificationCenter::disconnectFrame() {
-  // Can be 0 if iframe was transferred into another page. In this case
-  // this method is invoked more then once.
+void NotificationCenter::stop() {
   if (!m_client)
     return;
   m_client->cancelRequestsForPermission(scriptExecutionContext());

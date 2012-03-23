@@ -60,13 +60,13 @@ NotificationCenter* DOMWindowNotifications::webkitNotifications(
 }
 
 void DOMWindowNotifications::disconnectFrame() {
-  reset();
+  m_suspendedNotificationCenter = m_notificationCenter.release();
   DOMWindowProperty::disconnectFrame();
 }
 
-void DOMWindowNotifications::willDetachPage() {
-  reset();
-  DOMWindowProperty::willDetachPage();
+void DOMWindowNotifications::reconnectFrame(Frame* frame) {
+  DOMWindowProperty::reconnectFrame(frame);
+  m_notificationCenter = m_suspendedNotificationCenter.release();
 }
 
 NotificationCenter* DOMWindowNotifications::webkitNotifications() {
@@ -89,13 +89,6 @@ NotificationCenter* DOMWindowNotifications::webkitNotifications() {
     m_notificationCenter = NotificationCenter::create(document, provider);
 
   return m_notificationCenter.get();
-}
-
-void DOMWindowNotifications::reset() {
-  if (!m_notificationCenter)
-    return;
-  m_notificationCenter->disconnectFrame();
-  m_notificationCenter = 0;
 }
 
 }  // namespace WebCore
