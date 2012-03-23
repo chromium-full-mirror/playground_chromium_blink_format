@@ -101,12 +101,6 @@ class PluginControllerProxy : PluginController {
                         const String& scriptString,
                         NPVariant* result,
                         bool allowPopups);
-  virtual bool tryToShortCircuitInvoke(NPObject*,
-                                       NPIdentifier methodName,
-                                       const NPVariant* arguments,
-                                       uint32_t argumentCount,
-                                       bool& returnValue,
-                                       NPVariant& result);
   virtual void setStatusbarText(const String&);
   virtual bool isAcceleratedCompositingEnabled();
   virtual void pluginProcessCrashed();
@@ -183,10 +177,6 @@ class PluginControllerProxy : PluginController {
 
   void privateBrowsingStateChanged(bool);
   void getFormValue(bool& returnValue, String& formValue);
-
-  bool tryToShortCircuitEvaluate(NPObject*,
-                                 const String& scriptString,
-                                 NPVariant* result);
 
   bool inInitialize() const { return m_pluginCreationParameters; }
 
