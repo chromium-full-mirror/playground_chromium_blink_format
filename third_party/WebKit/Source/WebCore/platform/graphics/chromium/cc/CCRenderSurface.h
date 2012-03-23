@@ -172,6 +172,8 @@ class CCRenderSurface {
 
   int owningLayerId() const;
 
+  bool hasReplica();
+
   void resetPropertyChangedFlag() { m_surfacePropertyChanged = false; }
   bool surfacePropertyChanged() const;
   bool surfacePropertyChangedOnlyFromDescendant() const;
@@ -179,6 +181,7 @@ class CCRenderSurface {
   CCDamageTracker* damageTracker() const { return m_damageTracker.get(); }
 
   PassOwnPtr<CCSharedQuadState> createSharedQuadState() const;
+  PassOwnPtr<CCSharedQuadState> createReplicaSharedQuadState() const;
 
  private:
   void drawLayer(LayerRendererChromium*,
