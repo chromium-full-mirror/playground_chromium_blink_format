@@ -122,7 +122,7 @@ bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertyDescriptor(
 
 EncodedJSValue JSC_HOST_CALL JSTestSerializedScriptValueInterfaceConstructor::
     constructJSTestSerializedScriptValueInterface(ExecState* exec) {
-  JSTestSerializedScriptValueInterfaceConstructor* jsConstructor =
+  JSTestSerializedScriptValueInterfaceConstructor* castedThis =
       static_cast<JSTestSerializedScriptValueInterfaceConstructor*>(
           exec->callee());
   if (exec->argumentCount() < 2)
@@ -146,7 +146,7 @@ EncodedJSValue JSC_HOST_CALL JSTestSerializedScriptValueInterfaceConstructor::
   RefPtr<TestSerializedScriptValueInterface> object =
       TestSerializedScriptValueInterface::create(hello, data, transferList);
   return JSValue::encode(
-      asObject(toJS(exec, jsConstructor->globalObject(), object.get())));
+      asObject(toJS(exec, castedThis->globalObject(), object.get())));
 }
 
 ConstructType JSTestSerializedScriptValueInterfaceConstructor::getConstructData(

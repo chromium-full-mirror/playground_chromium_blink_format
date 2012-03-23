@@ -164,7 +164,7 @@ bool JSTestInterfaceConstructor::getOwnPropertyDescriptor(
 
 EncodedJSValue JSC_HOST_CALL
 JSTestInterfaceConstructor::constructJSTestInterface(ExecState* exec) {
-  JSTestInterfaceConstructor* jsConstructor =
+  JSTestInterfaceConstructor* castedThis =
       static_cast<JSTestInterfaceConstructor*>(exec->callee());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
@@ -185,7 +185,7 @@ JSTestInterfaceConstructor::constructJSTestInterface(ExecState* exec) {
                 ->value(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  ScriptExecutionContext* context = jsConstructor->scriptExecutionContext();
+  ScriptExecutionContext* context = castedThis->scriptExecutionContext();
   if (!context)
     return throwVMError(
         exec,
@@ -198,7 +198,7 @@ JSTestInterfaceConstructor::constructJSTestInterface(ExecState* exec) {
     return JSValue::encode(JSValue());
   }
   return JSValue::encode(
-      asObject(toJS(exec, jsConstructor->globalObject(), object.get())));
+      asObject(toJS(exec, castedThis->globalObject(), object.get())));
 }
 
 ConstructType JSTestInterfaceConstructor::getConstructData(

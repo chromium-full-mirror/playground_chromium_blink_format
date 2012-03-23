@@ -114,7 +114,7 @@ void JSTestNamedConstructorNamedConstructor::finishCreation(
 EncodedJSValue JSC_HOST_CALL
 JSTestNamedConstructorNamedConstructor::constructJSTestNamedConstructor(
     ExecState* exec) {
-  JSTestNamedConstructorNamedConstructor* jsConstructor =
+  JSTestNamedConstructorNamedConstructor* castedThis =
       static_cast<JSTestNamedConstructorNamedConstructor*>(exec->callee());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
@@ -144,14 +144,14 @@ JSTestNamedConstructorNamedConstructor::constructJSTestNamedConstructor(
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   RefPtr<TestNamedConstructor> object =
-      TestNamedConstructor::createForJSConstructor(jsConstructor->document(),
-                                                   str1, str2, str3, ec);
+      TestNamedConstructor::createForJSConstructor(castedThis->document(), str1,
+                                                   str2, str3, ec);
   if (ec) {
     setDOMException(exec, ec);
     return JSValue::encode(JSValue());
   }
   return JSValue::encode(
-      asObject(toJS(exec, jsConstructor->globalObject(), object.get())));
+      asObject(toJS(exec, castedThis->globalObject(), object.get())));
 }
 
 ConstructType JSTestNamedConstructorNamedConstructor::getConstructData(
