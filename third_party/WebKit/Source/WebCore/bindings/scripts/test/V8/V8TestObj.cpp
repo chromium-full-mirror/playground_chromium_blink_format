@@ -1649,7 +1649,7 @@ static v8::Handle<v8::Value> methodWithCallbackArgCallback(
   if (args.Length() < 1)
     return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  if (args.Length() <= 0 || !args[0]->IsObject())
+  if (args.Length() <= 0 || !args[0]->IsFunction())
     return throwError(TYPE_MISMATCH_ERR);
   RefPtr<TestCallback> callback =
       V8TestCallback::create(args[0], getScriptExecutionContext());
@@ -1665,7 +1665,7 @@ static v8::Handle<v8::Value> methodWithNonCallbackArgAndCallbackArgCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, nonCallback, toInt32(MAYBE_MISSING_PARAMETER(
                                         args, 0, DefaultIsUndefined)));
-  if (args.Length() <= 1 || !args[1]->IsObject())
+  if (args.Length() <= 1 || !args[1]->IsFunction())
     return throwError(TYPE_MISMATCH_ERR);
   RefPtr<TestCallback> callback =
       V8TestCallback::create(args[1], getScriptExecutionContext());
@@ -1679,7 +1679,7 @@ static v8::Handle<v8::Value> methodWithCallbackAndOptionalArgCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   RefPtr<TestCallback> callback;
   if (args.Length() > 0 && !args[0]->IsNull() && !args[0]->IsUndefined()) {
-    if (!args[0]->IsObject())
+    if (!args[0]->IsFunction())
       return throwError(TYPE_MISMATCH_ERR);
     callback = V8TestCallback::create(args[0], getScriptExecutionContext());
   }
@@ -1796,7 +1796,7 @@ static v8::Handle<v8::Value> overloadedMethod5Callback(
   if (args.Length() < 1)
     return throwError("Not enough arguments", V8Proxy::TypeError);
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  if (args.Length() <= 0 || !args[0]->IsObject())
+  if (args.Length() <= 0 || !args[0]->IsFunction())
     return throwError(TYPE_MISMATCH_ERR);
   RefPtr<TestCallback> callback =
       V8TestCallback::create(args[0], getScriptExecutionContext());
@@ -1848,7 +1848,7 @@ static v8::Handle<v8::Value> overloadedMethodCallback(
     return overloadedMethod3Callback(args);
   if (args.Length() == 1)
     return overloadedMethod4Callback(args);
-  if ((args.Length() == 1 && (args[0]->IsNull() || args[0]->IsObject())))
+  if ((args.Length() == 1 && (args[0]->IsNull() || args[0]->IsFunction())))
     return overloadedMethod5Callback(args);
   if ((args.Length() == 1 &&
        (args[0]->IsNull() || V8DOMStringList::HasInstance(args[0]))))

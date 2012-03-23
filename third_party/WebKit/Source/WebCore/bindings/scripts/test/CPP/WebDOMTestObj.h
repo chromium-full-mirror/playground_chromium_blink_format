@@ -45,7 +45,6 @@ class WebDOMc;
 class WebDOMd;
 class WebDOMe;
 class WebDOMsequence;
-class WebDOMsequence<ScriptProfile>;
 
 class WebDOMTestObj : public WebDOMObject {
  public:
@@ -90,8 +89,6 @@ class WebDOMTestObj : public WebDOMObject {
   void setStringAttr(const WebDOMString&);
   WebDOMTestObj testObjAttr() const;
   void setTestObjAttr(const WebDOMTestObj&);
-  WebDOMsequence<ScriptProfile> sequenceAttr() const;
-  void setSequenceAttr(const WebDOMsequence<ScriptProfile>&);
   WebDOMTestObj XMLObjAttr() const;
   void setXMLObjAttr(const WebDOMTestObj&);
   bool create() const;
@@ -159,7 +156,6 @@ class WebDOMTestObj : public WebDOMObject {
                                   const WebDOMString& strArg,
                                   const WebDOMTestObj& objArg);
   void methodWithSequenceArg(const WebDOMsequence&);
-  WebDOMsequence<ScriptProfile> methodReturningSequence(int intArg);
   WebDOMTestObj methodThatRequiresAllArgsAndThrows(const WebDOMString& strArg,
                                                    const WebDOMTestObj& objArg);
   void serializedValue(const WebDOMString& serializedArg);

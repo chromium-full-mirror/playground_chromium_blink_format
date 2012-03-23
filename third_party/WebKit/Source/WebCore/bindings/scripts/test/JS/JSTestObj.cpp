@@ -2472,7 +2472,7 @@ jsTestObjPrototypeFunctionMethodWithCallbackArg(ExecState* exec) {
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
-  if (exec->argumentCount() <= 0 || !exec->argument(0).isObject()) {
+  if (exec->argumentCount() <= 0 || !exec->argument(0).isFunction()) {
     setDOMException(exec, TYPE_MISMATCH_ERR);
     return JSValue::encode(jsUndefined());
   }
@@ -2497,7 +2497,7 @@ jsTestObjPrototypeFunctionMethodWithNonCallbackArgAndCallbackArg(
       MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).toInt32(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  if (exec->argumentCount() <= 1 || !exec->argument(1).isObject()) {
+  if (exec->argumentCount() <= 1 || !exec->argument(1).isFunction()) {
     setDOMException(exec, TYPE_MISMATCH_ERR);
     return JSValue::encode(jsUndefined());
   }
@@ -2517,7 +2517,7 @@ jsTestObjPrototypeFunctionMethodWithCallbackAndOptionalArg(ExecState* exec) {
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   RefPtr<TestCallback> callback;
   if (exec->argumentCount() > 0 && !exec->argument(0).isUndefinedOrNull()) {
-    if (!exec->argument(0).isObject()) {
+    if (!exec->argument(0).isFunction()) {
       setDOMException(exec, TYPE_MISMATCH_ERR);
       return JSValue::encode(jsUndefined());
     }
@@ -2679,7 +2679,7 @@ jsTestObjPrototypeFunctionOverloadedMethod5(ExecState* exec) {
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
-  if (exec->argumentCount() <= 0 || !exec->argument(0).isObject()) {
+  if (exec->argumentCount() <= 0 || !exec->argument(0).isFunction()) {
     setDOMException(exec, TYPE_MISMATCH_ERR);
     return JSValue::encode(jsUndefined());
   }
@@ -2747,7 +2747,7 @@ jsTestObjPrototypeFunctionOverloadedMethod(ExecState* exec) {
     return jsTestObjPrototypeFunctionOverloadedMethod3(exec);
   if (argsCount == 1)
     return jsTestObjPrototypeFunctionOverloadedMethod4(exec);
-  if ((argsCount == 1 && (arg0.isNull() || arg0.isObject())))
+  if ((argsCount == 1 && (arg0.isNull() || arg0.isFunction())))
     return jsTestObjPrototypeFunctionOverloadedMethod5(exec);
   if ((argsCount == 1 &&
        (arg0.isNull() || (arg0.isObject() &&
