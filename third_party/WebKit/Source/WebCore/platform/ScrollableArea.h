@@ -114,7 +114,7 @@ class ScrollableArea {
   ScrollAnimator* scrollAnimator() const;
 
   // This getter will return null if the ScrollAnimator hasn't been created yet.
-  ScrollAnimator* getExistingScrollAnimator() const {
+  ScrollAnimator* existingScrollAnimator() const {
     return m_scrollAnimator.get();
   }
 
