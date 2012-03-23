@@ -108,6 +108,13 @@ class ValueSource {
   NodeIndex m_nodeIndex;
 };
 
+enum GeneratedOperandType {
+  GeneratedOperandTypeUnknown,
+  GeneratedOperandInteger,
+  GeneratedOperandDouble,
+  GeneratedOperandJSValue
+};
+
 // === SpeculativeJIT ===
 //
 // The SpeculativeJIT is used to generate a fast, but potentially
@@ -339,6 +346,7 @@ class SpeculativeJIT {
   FPRReg fillSpeculateDouble(NodeIndex);
   GPRReg fillSpeculateCell(NodeIndex);
   GPRReg fillSpeculateBoolean(NodeIndex);
+  GeneratedOperandType checkGeneratedTypeForToInt32(NodeIndex);
 
  private:
   void compile(Node&);
