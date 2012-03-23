@@ -2149,9 +2149,10 @@ bool WebPagePrivate::isActive() const {
   return m_client->isActive();
 }
 
-Credential WebPagePrivate::authenticationChallenge(
+bool WebPagePrivate::authenticationChallenge(
     const KURL& url,
-    const ProtectionSpace& protectionSpace) {
+    const ProtectionSpace& protectionSpace,
+    Credential& inputCredential) {
   WebString username;
   WebString password;
 
@@ -2161,20 +2162,20 @@ Credential WebPagePrivate::authenticationChallenge(
                                                         username, password);
 #endif
 
-  m_client->authenticationChallenge(protectionSpace.realm().characters(),
-                                    protectionSpace.realm().length(), username,
-                                    password);
+  bool isConfirmed = m_client->authenticationChallenge(
+      protectionSpace.realm().characters(), protectionSpace.realm().length(),
+      username, password);
 
 #if ENABLE(BLACKBERRY_CREDENTIAL_PERSIST)
-  Credential inputCredential(username, password,
-                             CredentialPersistencePermanent);
+  Credential credential(username, password, CredentialPersistencePermanent);
   if (!m_webSettings->isPrivateBrowsingEnabled())
     credentialManager().saveCredentialIfConfirmed(
         this, CredentialTransformData(url, protectionSpace, inputCredential));
 #else
-  Credential inputCredential(username, password, CredentialPersistenceNone);
+  Credential credential(username, password, CredentialPersistenceNone);
 #endif
-  return inputCredential;
+  inputCredential = credential;
+  return isConfirmed;
 }
 
 PageClientBlackBerry::SaveCredentialType

@@ -334,7 +334,7 @@ class BLACKBERRY_EXPORT WebPageClient {
                                 double finalScale) = 0;
 
   virtual void setPreventsScreenIdleDimming(bool noDimming) = 0;
-  virtual void authenticationChallenge(const unsigned short* realm,
+  virtual bool authenticationChallenge(const unsigned short* realm,
                                        unsigned int realmLength,
                                        WebString& username,
                                        WebString& password) = 0;
