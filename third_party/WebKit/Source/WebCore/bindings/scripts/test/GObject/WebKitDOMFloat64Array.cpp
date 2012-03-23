@@ -52,31 +52,6 @@ WebKitDOMFloat64Array* kit(WebCore::Float64Array* obj) {
       DOMObjectCache::put(obj, WebKit::wrapFloat64Array(obj)));
 }
 
-}  // namespace WebKit //
-
-WebKitDOMInt32Array* webkit_dom_float64array_foo(WebKitDOMFloat64Array* self,
-                                                 WebKitDOMFloat32Array* array) {
-  g_return_val_if_fail(self, 0);
-  WebCore::JSMainThreadNullState state;
-  WebCore::Float64Array* item = WebKit::core(self);
-  g_return_val_if_fail(array, 0);
-  WebCore::Float32Array* converted_array = NULL;
-  if (array != NULL) {
-    converted_array = WebKit::core(array);
-    g_return_val_if_fail(converted_array, 0);
-  }
-  PassRefPtr<WebCore::Int32Array> g_res =
-      WTF::getPtr(item->foo(converted_array));
-  WebKitDOMInt32Array* res = WebKit::kit(g_res.get());
-  return res;
-}
-
-G_DEFINE_TYPE(WebKitDOMFloat64Array,
-              webkit_dom_float64array,
-              WEBKIT_TYPE_DOM_ARRAY_BUFFER_VIEW)
-
-namespace WebKit {
-
 WebCore::Float64Array* core(WebKitDOMFloat64Array* request) {
   g_return_val_if_fail(request, 0);
 
@@ -87,7 +62,26 @@ WebCore::Float64Array* core(WebKitDOMFloat64Array* request) {
   return coreObject;
 }
 
+WebKitDOMFloat64Array* wrapFloat64Array(WebCore::Float64Array* coreObject) {
+  g_return_val_if_fail(coreObject, 0);
+
+  /* We call ref() rather than using a C++ smart pointer because we can't store
+   * a C++ object
+   * in a C-allocated GObject structure.  See the finalize() code for the
+   * matching deref().
+   */
+  coreObject->ref();
+
+  return WEBKIT_DOM_FLOAT64ARRAY(g_object_new(WEBKIT_TYPE_DOM_FLOAT64ARRAY,
+                                              "core-object", coreObject, NULL));
+}
+
 }  // namespace WebKit
+
+G_DEFINE_TYPE(WebKitDOMFloat64Array,
+              webkit_dom_float64array,
+              WEBKIT_TYPE_DOM_ARRAY_BUFFER_VIEW)
+
 enum {
   PROP_0,
 };
@@ -148,18 +142,19 @@ static void webkit_dom_float64array_class_init(
 
 static void webkit_dom_float64array_init(WebKitDOMFloat64Array* request) {}
 
-namespace WebKit {
-WebKitDOMFloat64Array* wrapFloat64Array(WebCore::Float64Array* coreObject) {
-  g_return_val_if_fail(coreObject, 0);
-
-  /* We call ref() rather than using a C++ smart pointer because we can't store
-   * a C++ object
-   * in a C-allocated GObject structure.  See the finalize() code for the
-   * matching deref().
-   */
-  coreObject->ref();
-
-  return WEBKIT_DOM_FLOAT64ARRAY(g_object_new(WEBKIT_TYPE_DOM_FLOAT64ARRAY,
-                                              "core-object", coreObject, NULL));
+WebKitDOMInt32Array* webkit_dom_float64array_foo(WebKitDOMFloat64Array* self,
+                                                 WebKitDOMFloat32Array* array) {
+  g_return_val_if_fail(self, 0);
+  WebCore::JSMainThreadNullState state;
+  WebCore::Float64Array* item = WebKit::core(self);
+  g_return_val_if_fail(array, 0);
+  WebCore::Float32Array* converted_array = NULL;
+  if (array != NULL) {
+    converted_array = WebKit::core(array);
+    g_return_val_if_fail(converted_array, 0);
+  }
+  PassRefPtr<WebCore::Int32Array> g_res =
+      WTF::getPtr(item->foo(converted_array));
+  WebKitDOMInt32Array* res = WebKit::kit(g_res.get());
+  return res;
 }
-}  // namespace WebKit

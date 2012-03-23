@@ -47,14 +47,6 @@ WebKitDOMTestNamedConstructor* kit(WebCore::TestNamedConstructor* obj) {
       DOMObjectCache::put(obj, WebKit::wrapTestNamedConstructor(obj)));
 }
 
-}  // namespace WebKit //
-
-G_DEFINE_TYPE(WebKitDOMTestNamedConstructor,
-              webkit_dom_test_named_constructor,
-              WEBKIT_TYPE_DOM_OBJECT)
-
-namespace WebKit {
-
 WebCore::TestNamedConstructor* core(WebKitDOMTestNamedConstructor* request) {
   g_return_val_if_fail(request, 0);
 
@@ -66,7 +58,27 @@ WebCore::TestNamedConstructor* core(WebKitDOMTestNamedConstructor* request) {
   return coreObject;
 }
 
+WebKitDOMTestNamedConstructor* wrapTestNamedConstructor(
+    WebCore::TestNamedConstructor* coreObject) {
+  g_return_val_if_fail(coreObject, 0);
+
+  /* We call ref() rather than using a C++ smart pointer because we can't store
+   * a C++ object
+   * in a C-allocated GObject structure.  See the finalize() code for the
+   * matching deref().
+   */
+  coreObject->ref();
+
+  return WEBKIT_DOM_TEST_NAMED_CONSTRUCTOR(g_object_new(
+      WEBKIT_TYPE_DOM_TEST_NAMED_CONSTRUCTOR, "core-object", coreObject, NULL));
+}
+
 }  // namespace WebKit
+
+G_DEFINE_TYPE(WebKitDOMTestNamedConstructor,
+              webkit_dom_test_named_constructor,
+              WEBKIT_TYPE_DOM_OBJECT)
+
 enum {
   PROP_0,
 };
@@ -130,20 +142,3 @@ static void webkit_dom_test_named_constructor_class_init(
 
 static void webkit_dom_test_named_constructor_init(
     WebKitDOMTestNamedConstructor* request) {}
-
-namespace WebKit {
-WebKitDOMTestNamedConstructor* wrapTestNamedConstructor(
-    WebCore::TestNamedConstructor* coreObject) {
-  g_return_val_if_fail(coreObject, 0);
-
-  /* We call ref() rather than using a C++ smart pointer because we can't store
-   * a C++ object
-   * in a C-allocated GObject structure.  See the finalize() code for the
-   * matching deref().
-   */
-  coreObject->ref();
-
-  return WEBKIT_DOM_TEST_NAMED_CONSTRUCTOR(g_object_new(
-      WEBKIT_TYPE_DOM_TEST_NAMED_CONSTRUCTOR, "core-object", coreObject, NULL));
-}
-}  // namespace WebKit

@@ -24,6 +24,9 @@
 #include <glib-object.h>
 #include <webkit/WebKitDOMObject.h>
 #include "TestCallback.h"
+
+#if ENABLE(SQL_DATABASE)
+
 namespace WebKit {
 WebKitDOMTestCallback* wrapTestCallback(WebCore::TestCallback* coreObject);
 
@@ -32,5 +35,7 @@ WebCore::TestCallback* core(WebKitDOMTestCallback* request);
 WebKitDOMTestCallback* kit(WebCore::TestCallback* node);
 
 }  // namespace WebKit
+
+#endif /* ENABLE(SQL_DATABASE) */
 
 #endif /* WEB_KIT_DOM_TEST_CALLBACK_PRIVATE_H */

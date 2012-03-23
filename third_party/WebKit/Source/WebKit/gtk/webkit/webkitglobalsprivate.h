@@ -32,6 +32,9 @@
   ((GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_NAME | \
                  G_PARAM_STATIC_NICK | G_PARAM_STATIC_BLURB))
 
+#define WEBKIT_WARN_FEATURE_NOT_PRESENT(Feature) \
+  g_warning("WebKitGTK+ was not compiled with support for " Feature);
+
 extern "C" {
 
 void webkitInit();
