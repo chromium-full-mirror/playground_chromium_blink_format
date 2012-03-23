@@ -482,8 +482,6 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
 
   void abortModal();
 
-  bool hasGrammarMarker(int from, int length);
-
   void dumpConfigurationForViewport(int deviceDPI,
                                     int deviceWidth,
                                     int deviceHeight,

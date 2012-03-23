@@ -487,11 +487,6 @@ void LayoutTestController::setEditingBehavior(const char* editingBehavior) {
 
 void LayoutTestController::abortModal() {}
 
-bool LayoutTestController::hasGrammarMarker(int, int) {
-  // FIXME: Implement
-  return false;
-}
-
 void LayoutTestController::dumpConfigurationForViewport(
     int /*deviceDPI*/,
     int /*deviceWidth*/,

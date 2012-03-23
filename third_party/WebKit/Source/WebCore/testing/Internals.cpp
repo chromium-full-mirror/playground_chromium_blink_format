@@ -829,4 +829,15 @@ unsigned Internals::numberOfLiveDocuments() const {
   return InspectorCounters::counterValue(InspectorCounters::DocumentCounter);
 }
 #endif  // ENABLE(INSPECTOR)
+
+bool Internals::hasGrammarMarker(Document* document,
+                                 int from,
+                                 int length,
+                                 ExceptionCode&) {
+  if (!document || !document->frame())
+    return 0;
+
+  return document->frame()->editor()->selectionStartHasMarkerFor(
+      DocumentMarker::Grammar, from, length);
+}
 }
