@@ -2635,7 +2635,8 @@ LayoutUnit RenderBox::computeReplacedLogicalWidthUsing(
   switch (logicalWidth.type()) {
     case Fixed:
       return computeContentBoxLogicalWidth(logicalWidth.value());
-    case Percent: {
+    case Percent:
+    case Calculated: {
       // FIXME: containingBlockLogicalWidthForContent() is wrong if the replaced
       // element's block-flow is perpendicular to the
       // containing block's block-flow.
@@ -2675,7 +2676,8 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
   switch (logicalHeight.type()) {
     case Fixed:
       return computeContentBoxLogicalHeight(logicalHeight.value());
-    case Percent: {
+    case Percent:
+    case Calculated: {
       RenderObject* cb = isPositioned() ? container() : containingBlock();
       while (cb->isAnonymous()) {
         cb = cb->containingBlock();
