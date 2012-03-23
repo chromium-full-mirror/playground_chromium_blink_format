@@ -124,11 +124,6 @@ void compileSubtargetList(const NodeList& intersectedNodes,
   unsigned length = intersectedNodes.length();
   for (unsigned i = 0; i < length; ++i) {
     Node* const node = intersectedNodes.item(i);
-    if (responderMap.contains(node))
-      // Skip nodes that are direct ancestors of other candidates. They would
-      // hit-test
-      // against the same absolute quads.
-      continue;
     Vector<Node*> visitedNodes;
     Node* respondingNode = 0;
     for (Node* visitedNode = node; visitedNode;
@@ -214,7 +209,6 @@ bool findNodeWithLowestDistanceMetric(Node*& targetNode,
                                       SubtargetGeometryList& subtargets,
                                       DistanceFunction distanceFunction) {
   targetNode = 0;
-
   float bestDistanceMetric = INFINITY;
   SubtargetGeometryList::const_iterator it = subtargets.begin();
   const SubtargetGeometryList::const_iterator end = subtargets.end();
@@ -225,6 +219,10 @@ bool findNodeWithLowestDistanceMetric(Node*& targetNode,
       targetPoint = roundedIntPoint(it->quad().center());
       targetNode = node;
       bestDistanceMetric = distanceMetric;
+    } else if (distanceMetric == bestDistanceMetric) {
+      // Try to always return the inner-most element.
+      if (node->isDescendantOf(targetNode))
+        targetNode = node;
     }
   }
 
