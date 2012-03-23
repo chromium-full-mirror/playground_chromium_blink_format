@@ -78,8 +78,13 @@ PassOwnPtr<CCLayerImpl> TreeSynchronizer::reuseOrCreateCCLayerImpl(
     LayerChromium* layer) {
   OwnPtr<CCLayerImpl> ccLayerImpl = oldLayers.take(layer->id());
 
-  if (!ccLayerImpl)
+  if (!ccLayerImpl) {
     ccLayerImpl = layer->createCCLayerImpl();
+    layer->setNonFastScrollableRegionChanged();  // We just created a fresh
+                                                 // CCLayerImpl, so make sure we
+                                                 // transfer the
+                                                 // nonFastScrollableRegion.
+  }
 
   newLayers.set(layer->id(), ccLayerImpl.get());
   return ccLayerImpl.release();
