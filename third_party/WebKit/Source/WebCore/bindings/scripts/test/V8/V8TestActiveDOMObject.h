@@ -54,7 +54,7 @@ class V8TestActiveDOMObject {
                                    v8::Local<v8::Value> data);
 
  private:
-  static v8::Handle<v8::Object> wrapSlow(TestActiveDOMObject*);
+  static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestActiveDOMObject>);
 };
 
 v8::Handle<v8::Object> V8TestActiveDOMObject::wrap(TestActiveDOMObject* impl) {

@@ -53,7 +53,7 @@ class V8TestInterface {
   static const int internalFieldCount = v8DefaultWrapperInternalFieldCount + 0;
 
  private:
-  static v8::Handle<v8::Object> wrapSlow(TestInterface*);
+  static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestInterface>);
 };
 
 v8::Handle<v8::Object> V8TestInterface::wrap(TestInterface* impl) {

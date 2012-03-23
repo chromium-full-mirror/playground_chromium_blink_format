@@ -51,7 +51,8 @@ class V8TestSerializedScriptValueInterface {
   static const int internalFieldCount = v8DefaultWrapperInternalFieldCount + 0;
 
  private:
-  static v8::Handle<v8::Object> wrapSlow(TestSerializedScriptValueInterface*);
+  static v8::Handle<v8::Object> wrapSlow(
+      PassRefPtr<TestSerializedScriptValueInterface>);
 };
 
 v8::Handle<v8::Object> V8TestSerializedScriptValueInterface::wrap(

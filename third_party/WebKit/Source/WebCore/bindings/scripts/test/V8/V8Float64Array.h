@@ -49,7 +49,7 @@ class V8Float64Array {
   static const int internalFieldCount = v8DefaultWrapperInternalFieldCount + 0;
 
  private:
-  static v8::Handle<v8::Object> wrapSlow(Float64Array*);
+  static v8::Handle<v8::Object> wrapSlow(PassRefPtr<Float64Array>);
 };
 
 v8::Handle<v8::Object> V8Float64Array::wrap(Float64Array* impl) {
