@@ -196,11 +196,6 @@ class Internals : public RefCounted<Internals>,
                         double level,
                         ExceptionCode&);
 
-#if ENABLE(INSPECTOR)
-  unsigned numberOfLiveNodes() const;
-  unsigned numberOfLiveDocuments() const;
-#endif
-
  private:
   explicit Internals(Document*);
   DocumentMarker* markerAt(Node*,
