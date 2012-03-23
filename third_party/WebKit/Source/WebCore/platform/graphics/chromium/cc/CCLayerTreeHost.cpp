@@ -589,7 +589,7 @@ void CCLayerTreeHost::paintLayerContents(
        it != end; ++it) {
     if (it.representsTargetRenderSurface()) {
       ASSERT(it->renderSurface()->drawOpacity() ||
-             it->drawOpacityIsAnimating());
+             it->renderSurface()->drawOpacityIsAnimating());
 
       occlusionTracker.finishedTargetRenderSurface(*it, it->renderSurface());
       paintMaskAndReplicaForRenderSurface(*it, paintType);
