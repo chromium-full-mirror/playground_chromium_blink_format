@@ -57,14 +57,16 @@ class ResourceRequest : public ResourceRequestBase {
         m_isXMLHTTPRequest(false),
         m_mustHandleInternally(false),
         m_isRequestedByPlugin(false),
-        m_forceDownload(false) {}
+        m_forceDownload(false),
+        m_targetType(TargetIsUnspecified) {}
 
   ResourceRequest(const KURL& url)
       : ResourceRequestBase(url, UseProtocolCachePolicy),
         m_isXMLHTTPRequest(false),
         m_mustHandleInternally(false),
         m_isRequestedByPlugin(false),
-        m_forceDownload(false) {}
+        m_forceDownload(false),
+        m_targetType(TargetIsUnspecified) {}
 
   ResourceRequest(const KURL& url,
                   const String& referrer,
@@ -73,7 +75,8 @@ class ResourceRequest : public ResourceRequestBase {
         m_isXMLHTTPRequest(false),
         m_mustHandleInternally(false),
         m_isRequestedByPlugin(false),
-        m_forceDownload(false) {
+        m_forceDownload(false),
+        m_targetType(TargetIsUnspecified) {
     setHTTPReferrer(referrer);
   }
 
@@ -82,7 +85,8 @@ class ResourceRequest : public ResourceRequestBase {
         m_isXMLHTTPRequest(false),
         m_mustHandleInternally(false),
         m_isRequestedByPlugin(false),
-        m_forceDownload(false) {}
+        m_forceDownload(false),
+        m_targetType(TargetIsUnspecified) {}
 
   void setToken(const String& token) { m_token = token; }
   String token() const { return m_token; }
@@ -127,8 +131,6 @@ class ResourceRequest : public ResourceRequestBase {
   // What this request is for.
   TargetType targetType() const { return m_targetType; }
   void setTargetType(TargetType type) { m_targetType = type; }
-
-  static TargetType targetTypeFromMimeType(const String& mimeType);
 
  private:
   friend class ResourceRequestBase;
