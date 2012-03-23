@@ -41,7 +41,7 @@ class CopiedAllocator {
   void startedCopying();
   void resetCurrentBlock(CopiedBlock*);
   void resetLastAllocation(void*);
-  size_t currentUtilization();
+  size_t currentCapacity();
 
  private:
   CopiedBlock* currentBlock() { return m_currentBlock; }
@@ -89,8 +89,8 @@ inline void CopiedAllocator::resetCurrentBlock(CopiedBlock* newBlock) {
   m_currentOffset = static_cast<char*>(newBlock->m_offset);
 }
 
-inline size_t CopiedAllocator::currentUtilization() {
-  return static_cast<size_t>(m_currentOffset - m_currentBlock->payload());
+inline size_t CopiedAllocator::currentCapacity() {
+  return m_currentBlock->capacity();
 }
 
 inline void CopiedAllocator::resetLastAllocation(void* ptr) {

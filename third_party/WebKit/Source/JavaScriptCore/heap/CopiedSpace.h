@@ -67,8 +67,9 @@ class CopiedSpace {
 
   bool contains(void*, CopiedBlock*&);
 
-  size_t totalMemoryAllocated() { return m_totalMemoryAllocated; }
-  size_t totalMemoryUtilized() { return m_totalMemoryUtilized; }
+  size_t waterMark() { return m_waterMark; }
+  size_t size();
+  size_t capacity();
 
   void destroy();
 
@@ -92,6 +93,8 @@ class CopiedSpace {
   static bool fitsInBlock(CopiedBlock*, size_t);
   static CopiedBlock* oversizeBlockFor(void* ptr);
 
+  size_t calculateWaterMark();
+
   Heap* m_heap;
 
   CopiedAllocator m_allocator;
@@ -101,7 +104,6 @@ class CopiedSpace {
   HashSet<CopiedBlock*> m_toSpaceSet;
 
   Mutex m_toSpaceLock;
-  Mutex m_memoryStatsLock;
 
   DoublyLinkedList<HeapBlock>* m_toSpace;
   DoublyLinkedList<HeapBlock>* m_fromSpace;
@@ -110,14 +112,14 @@ class CopiedSpace {
   DoublyLinkedList<HeapBlock> m_blocks2;
   DoublyLinkedList<HeapBlock> m_oversizeBlocks;
 
-  size_t m_totalMemoryAllocated;
-  size_t m_totalMemoryUtilized;
-
   bool m_inCopyingPhase;
 
   Mutex m_loanedBlocksLock;
   ThreadCondition m_loanedBlocksCondition;
   size_t m_numberOfLoanedBlocks;
+
+  Mutex m_memoryStatsLock;
+  size_t m_waterMark;
 
   static const size_t s_maxAllocationSize = 32 * KB;
   static const size_t s_initialBlockNum = 16;
