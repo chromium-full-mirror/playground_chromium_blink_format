@@ -593,6 +593,10 @@ JSC::JSValue jsTestObjImmutablePoint(JSC::ExecState*,
                                      JSC::JSValue,
                                      const JSC::Identifier&);
 void setJSTestObjImmutablePoint(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
+JSC::JSValue jsTestObjStrawberry(JSC::ExecState*,
+                                 JSC::JSValue,
+                                 const JSC::Identifier&);
+void setJSTestObjStrawberry(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjStrictFloat(JSC::ExecState*,
                                   JSC::JSValue,
                                   const JSC::Identifier&);

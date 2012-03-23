@@ -272,6 +272,9 @@ static const HashTableValue JSTestObjTableValues[] = {
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjImmutablePoint),
      (intptr_t)setJSTestObjImmutablePoint, NoIntrinsic},
+    {"strawberry", DontDelete,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(jsTestObjStrawberry),
+     (intptr_t)setJSTestObjStrawberry, NoIntrinsic},
     {"strictFloat", DontDelete,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(jsTestObjStrictFloat),
      (intptr_t)setJSTestObjStrictFloat, NoIntrinsic},
@@ -289,7 +292,7 @@ static const HashTableValue JSTestObjTableValues[] = {
      (intptr_t)0, NoIntrinsic},
     {0, 0, 0, 0, NoIntrinsic}};
 
-static const HashTable JSTestObjTable = {137, 127, JSTestObjTableValues, 0};
+static const HashTable JSTestObjTable = {138, 127, JSTestObjTableValues, 0};
 /* Hash table for constructor */
 
 static const HashTableValue JSTestObjConstructorTableValues[] = {
@@ -1335,6 +1338,16 @@ JSValue jsTestObjImmutablePoint(ExecState* exec,
   return result;
 }
 
+JSValue jsTestObjStrawberry(ExecState* exec,
+                            JSValue slotBase,
+                            const Identifier&) {
+  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  UNUSED_PARAM(exec);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  JSValue result = jsNumber(impl->blueberry());
+  return result;
+}
+
 JSValue jsTestObjStrictFloat(ExecState* exec,
                              JSValue slotBase,
                              const Identifier&) {
@@ -1788,6 +1801,14 @@ void setJSTestObjImmutablePoint(ExecState* exec,
   JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setImmutablePoint(toSVGPoint(value));
+}
+
+void setJSTestObjStrawberry(ExecState* exec,
+                            JSObject* thisObject,
+                            JSValue value) {
+  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  impl->setBlueberry(toint(value));
 }
 
 void setJSTestObjStrictFloat(ExecState* exec,

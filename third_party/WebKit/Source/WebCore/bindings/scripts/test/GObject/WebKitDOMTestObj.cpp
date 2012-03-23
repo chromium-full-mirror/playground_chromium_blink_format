@@ -1425,6 +1425,21 @@ void webkit_dom_test_obj_set_immutable_point(WebKitDOMTestObj* self,
   item->setImmutablePoint(converted_value);
 }
 
+gint webkit_dom_test_obj_get_strawberry(WebKitDOMTestObj* self) {
+  g_return_val_if_fail(self, 0);
+  WebCore::JSMainThreadNullState state;
+  WebCore::TestObj* item = WebKit::core(self);
+  gint res = item->blueberry();
+  return res;
+}
+
+void webkit_dom_test_obj_set_strawberry(WebKitDOMTestObj* self, gint value) {
+  g_return_if_fail(self);
+  WebCore::JSMainThreadNullState state;
+  WebCore::TestObj* item = WebKit::core(self);
+  item->setBlueberry(value);
+}
+
 gfloat webkit_dom_test_obj_get_strict_float(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
@@ -1534,6 +1549,7 @@ enum {
   PROP_CONTENT_DOCUMENT,
   PROP_MUTABLE_POINT,
   PROP_IMMUTABLE_POINT,
+  PROP_STRAWBERRY,
   PROP_STRICT_FLOAT,
   PROP_DESCRIPTION,
   PROP_ID,
@@ -1909,6 +1925,10 @@ static void webkit_dom_test_obj_get_property(GObject* object,
     case PROP_IMMUTABLE_POINT: {
       RefPtr<WebCore::SVGPoint> ptr = coreSelf->immutablePoint();
       g_value_set_object(value, WebKit::kit(ptr.get()));
+      break;
+    }
+    case PROP_STRAWBERRY: {
+      g_value_set_int(value, coreSelf->blueberry());
       break;
     }
     case PROP_STRICT_FLOAT: {
@@ -2441,6 +2461,17 @@ static void webkit_dom_test_obj_class_init(
                                                         here */
                           WEBKIT_TYPE_DOM_SVG_POINT, /* gobject type */
                           WEBKIT_PARAM_READWRITE));
+  g_object_class_install_property(
+      gobjectClass, PROP_STRAWBERRY,
+      g_param_spec_int(
+          "strawberry",                          /* name */
+          "test_obj_strawberry",                 /* short description */
+          "read-write  gint TestObj.strawberry", /* longer - could do with some
+                                                    extra doc stuff here */
+          G_MININT,                              /* min */
+          G_MAXINT,                              /* max */
+          0,                                     /* default */
+          WEBKIT_PARAM_READWRITE));
   g_object_class_install_property(
       gobjectClass, PROP_STRICT_FLOAT,
       g_param_spec_float(
