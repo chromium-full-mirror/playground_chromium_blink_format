@@ -137,8 +137,8 @@ class ApplyStyleCommand : public CompositeEditCommand {
                                    const Position& start,
                                    const Position& end);
   void applyInlineStyleToNodeRange(EditingStyle*,
-                                   Node* startNode,
-                                   Node* pastEndNode);
+                                   PassRefPtr<Node> startNode,
+                                   PassRefPtr<Node> pastEndNode);
   void addBlockStyle(const StyleChange&, HTMLElement*);
   void addInlineStyleIfNeeded(EditingStyle*,
                               PassRefPtr<Node> start,
