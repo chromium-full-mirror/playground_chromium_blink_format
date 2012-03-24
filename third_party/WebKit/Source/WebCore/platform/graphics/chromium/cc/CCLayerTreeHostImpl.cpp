@@ -657,7 +657,8 @@ CCInputHandlerClient::ScrollStatus CCLayerTreeHostImpl::scrollBegin(
     return ScrollFailed;
   }
 
-  if (type == CCInputHandlerClient::Wheel &&
+  if ((type == CCInputHandlerClient::Wheel ||
+       type == CCInputHandlerClient::Gesture) &&
       m_scrollLayerImpl->haveWheelEventHandlers()) {
     TRACE_EVENT("scrollBegin Failed wheelEventHandlers", this, 0);
     return ScrollFailed;
