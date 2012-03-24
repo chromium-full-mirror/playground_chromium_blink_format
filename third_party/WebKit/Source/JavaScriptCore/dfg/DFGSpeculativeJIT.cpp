@@ -2034,7 +2034,7 @@ void SpeculativeJIT::compilePutByValForByteArray(GPRReg base,
     m_jit.move(Imm32(clampedValue), scratchReg);
     value.adopt(scratch);
     valueGPR = scratchReg;
-  } else if (!at(valueUse).shouldNotSpeculateInteger()) {
+  } else if (at(valueUse).shouldSpeculateInteger()) {
     SpeculateIntegerOperand valueOp(this, valueUse);
     GPRTemporary scratch(this);
     GPRReg scratchReg = scratch.gpr();
@@ -2251,7 +2251,7 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
     m_jit.move(Imm32(static_cast<int>(d)), scratchReg);
     value.adopt(scratch);
     valueGPR = scratchReg;
-  } else if (!at(valueUse).shouldNotSpeculateInteger()) {
+  } else if (at(valueUse).shouldSpeculateInteger()) {
     SpeculateIntegerOperand valueOp(this, valueUse);
     GPRTemporary scratch(this);
     GPRReg scratchReg = scratch.gpr();
