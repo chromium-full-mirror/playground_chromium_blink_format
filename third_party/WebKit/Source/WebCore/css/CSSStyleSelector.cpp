@@ -2351,6 +2351,12 @@ void CSSStyleSelector::adjustRenderStyle(RenderStyle* style,
     if (!(e->hasTagName(SVGNames::svgTag) && e->parentNode() &&
           !e->parentNode()->isSVGElement()))
       style->setPosition(RenderStyle::initialPosition());
+
+    // RenderSVGRoot handles zooming for the whole SVG subtree, so foreignObject
+    // content should
+    // not be scaled again.
+    if (e->hasTagName(SVGNames::foreignObjectTag))
+      style->setEffectiveZoom(RenderStyle::initialZoom());
   }
 #endif
 }
