@@ -233,6 +233,9 @@ class AccessibilityUIElement {
   bool attributedStringForTextMarkerRangeContainsAttribute(
       JSStringRef,
       AccessibilityTextMarkerRange*);
+  int indexForTextMarker(AccessibilityTextMarker*);
+  bool isTextMarkerValid(AccessibilityTextMarker*);
+  AccessibilityTextMarker textMarkerForIndex(int);
 
   void scrollToMakeVisible();
   void scrollToMakeVisibleWithSubFocus(int x, int y, int width, int height);
