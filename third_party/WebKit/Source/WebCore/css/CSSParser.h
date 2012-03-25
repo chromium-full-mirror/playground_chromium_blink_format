@@ -51,7 +51,6 @@ class CSSPropertyLonghand;
 class CSSValuePool;
 class CSSProperty;
 class CSSRule;
-class CSSRuleList;
 class CSSSelectorList;
 class CSSStyleSheet;
 class CSSValue;
@@ -310,13 +309,15 @@ class CSSParser {
   CSSRule* createImportRule(const CSSParserString&, MediaList*);
   WebKitCSSKeyframeRule* createKeyframeRule(CSSParserValueList*);
   WebKitCSSKeyframesRule* createKeyframesRule();
-  CSSRule* createMediaRule(MediaList*, CSSRuleList*);
-  CSSRuleList* createRuleList();
+
+  typedef Vector<RefPtr<CSSRule>> RuleList;
+  CSSRule* createMediaRule(MediaList*, RuleList*);
+  RuleList* createRuleList();
   CSSRule* createStyleRule(Vector<OwnPtr<CSSParserSelector>>* selectors);
   CSSRule* createFontFaceRule();
   CSSRule* createPageRule(PassOwnPtr<CSSParserSelector> pageSelector);
   CSSRule* createRegionRule(Vector<OwnPtr<CSSParserSelector>>* regionSelector,
-                            CSSRuleList* rules);
+                            RuleList* rules);
   CSSRule* createMarginAtRule(CSSSelector::MarginBoxType marginBox);
   void startDeclarationsForMarginBox();
   void endDeclarationsForMarginBox();
@@ -481,7 +482,7 @@ class CSSParser {
 
   Vector<RefPtr<CSSRule>> m_parsedRules;
   Vector<RefPtr<MediaList>> m_parsedMediaLists;
-  Vector<RefPtr<CSSRuleList>> m_parsedRuleLists;
+  Vector<OwnPtr<RuleList>> m_parsedRuleLists;
   HashSet<CSSParserSelector*> m_floatingSelectors;
   HashSet<Vector<OwnPtr<CSSParserSelector>>*> m_floatingSelectorVectors;
   HashSet<CSSParserValueList*> m_floatingValueLists;
