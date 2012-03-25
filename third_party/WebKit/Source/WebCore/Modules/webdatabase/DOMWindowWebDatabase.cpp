@@ -28,7 +28,7 @@
 
 #if ENABLE(SQL_DATABASE)
 
-#include "DOMWindowSQLDatabase.h"
+#include "DOMWindowWebDatabase.h"
 
 #include "AbstractDatabase.h"
 #include "DOMWindow.h"
@@ -40,7 +40,7 @@
 
 namespace WebCore {
 
-PassRefPtr<Database> DOMWindowSQLDatabase::openDatabase(
+PassRefPtr<Database> DOMWindowWebDatabase::openDatabase(
     DOMWindow* window,
     const String& name,
     const String& version,

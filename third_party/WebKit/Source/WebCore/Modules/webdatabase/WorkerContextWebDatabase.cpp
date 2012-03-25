@@ -29,7 +29,7 @@
 
 #if ENABLE(SQL_DATABASE)
 
-#include "WorkerContextSQLDatabase.h"
+#include "WorkerContextWebDatabase.h"
 
 #include "AbstractDatabase.h"
 #include "Database.h"
@@ -41,7 +41,7 @@
 
 namespace WebCore {
 
-PassRefPtr<Database> WorkerContextSQLDatabase::openDatabase(
+PassRefPtr<Database> WorkerContextWebDatabase::openDatabase(
     WorkerContext* context,
     const String& name,
     const String& version,
@@ -59,7 +59,7 @@ PassRefPtr<Database> WorkerContextSQLDatabase::openDatabase(
                                 estimatedSize, creationCallback, ec);
 }
 
-PassRefPtr<DatabaseSync> WorkerContextSQLDatabase::openDatabaseSync(
+PassRefPtr<DatabaseSync> WorkerContextWebDatabase::openDatabaseSync(
     WorkerContext* context,
     const String& name,
     const String& version,

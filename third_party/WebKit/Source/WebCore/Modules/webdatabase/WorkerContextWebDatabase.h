@@ -1,6 +1,5 @@
 /*
- * Copyright (C) 2006, 2007, 2008, 2009 Apple Inc. All rights reserved.
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2008, 2009 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -22,19 +21,53 @@
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
  */
 
-module window {
+#ifndef WorkerContextWebDatabase_h
+#define WorkerContextWebDatabase_h
 
-    interface [
-        Conditional=SQL_DATABASE,
-        Supplemental=DOMWindow
-    ] DOMWindowSQLDatabase {
-        [V8EnabledAtRuntime] Database openDatabase(in DOMString name, in DOMString version, in DOMString displayName, in unsigned long estimatedSize, in [Callback, Optional] DatabaseCallback creationCallback)
-            raises(DOMException);
-#if !defined(LANGUAGE_CPP) || !LANGUAGE_CPP
-        attribute SQLExceptionConstructor SQLException;
-#endif
-    };
+#if ENABLE(SQL_DATABASE)
 
-}
+#include "ExceptionCode.h"
+#include "PlatformString.h"
+#include <wtf/PassRefPtr.h>
+#include <wtf/RefCounted.h>
+#include <wtf/RefPtr.h>
+
+namespace WebCore {
+
+class Database;
+class DatabaseCallback;
+class DatabaseSync;
+class WorkerContext;
+
+class WorkerContextWebDatabase {
+ public:
+  static PassRefPtr<Database> openDatabase(
+      WorkerContext*,
+      const String& name,
+      const String& version,
+      const String& displayName,
+      unsigned long estimatedSize,
+      PassRefPtr<DatabaseCallback> creationCallback,
+      ExceptionCode&);
+  static PassRefPtr<DatabaseSync> openDatabaseSync(
+      WorkerContext*,
+      const String& name,
+      const String& version,
+      const String& displayName,
+      unsigned long estimatedSize,
+      PassRefPtr<DatabaseCallback> creationCallback,
+      ExceptionCode&);
+
+ private:
+  WorkerContextWebDatabase(){};
+  ~WorkerContextWebDatabase(){};
+};
+
+}  // namespace WebCore
+
+#endif  // ENABLE(SQL_DATABASE)
+
+#endif  // WorkerContextWebDatabase_h
