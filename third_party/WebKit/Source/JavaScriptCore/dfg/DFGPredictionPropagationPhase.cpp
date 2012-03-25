@@ -43,8 +43,7 @@ class PredictionPropagationPhase : public Phase {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
     m_count = 0;
 #endif
-    // Two stage process: first propagate predictions, then propagate while
-    // doing double voting.
+    // 1) propagate predictions
 
     do {
       m_changed = false;
@@ -62,6 +61,8 @@ class PredictionPropagationPhase : public Phase {
       m_changed = false;
       propagateBackward();
     } while (m_changed);
+
+    // 2) repropagate predictions while doing double voting.
 
     do {
       m_changed = false;
@@ -115,14 +116,12 @@ class PredictionPropagationPhase : public Phase {
       return;
 
     NodeType op = node.op();
-    NodeFlags flags = node.flags();
+    NodeFlags flags = node.flags() & NodeBackPropMask;
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
     dataLog("   %s @%u: %s ", Graph::opName(op), m_compileIndex,
             nodeFlagsAsString(flags));
 #endif
-
-    flags &= NodeBackPropMask;
 
     bool changed = false;
 
@@ -156,7 +155,7 @@ class PredictionPropagationPhase : public Phase {
       case Flush: {
         // Make sure that the analysis knows that flushed locals escape.
         VariableAccessData* variableAccessData = node.variableAccessData();
-        variableAccessData->mergeFlags(NodeUsedAsNumber | NodeNeedsNegZero);
+        changed |= variableAccessData->mergeFlags(NodeUsedAsValue);
         break;
       }
 
@@ -165,36 +164,48 @@ class PredictionPropagationPhase : public Phase {
       case BitXor:
       case BitRShift:
       case BitLShift:
-      case BitURShift:
+      case BitURShift: {
+        changed |= setPrediction(PredictInt32);
+        flags |= NodeUsedAsInt;
+        flags &= ~(NodeUsedAsNumber | NodeNeedsNegZero);
+        changed |= m_graph[node.child1()].mergeFlags(flags);
+        changed |= m_graph[node.child2()].mergeFlags(flags);
+        break;
+      }
+
       case ValueToInt32: {
         changed |= setPrediction(PredictInt32);
+        flags |= NodeUsedAsInt;
+        flags &= ~(NodeUsedAsNumber | NodeNeedsNegZero);
+        changed |= m_graph[node.child1()].mergeFlags(flags);
         break;
       }
 
       case ArrayPop: {
-        if (node.getHeapPrediction())
-          changed |= mergePrediction(node.getHeapPrediction());
+        changed |= mergePrediction(node.getHeapPrediction());
+        changed |= mergeDefaultFlags(node);
         break;
       }
 
       case ArrayPush: {
-        if (node.getHeapPrediction())
-          changed |= mergePrediction(node.getHeapPrediction());
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= mergePrediction(node.getHeapPrediction());
+        changed |= m_graph[node.child1()].mergeFlags(NodeUsedAsValue);
+        changed |= m_graph[node.child2()].mergeFlags(NodeUsedAsValue);
         break;
       }
 
       case RegExpExec:
       case RegExpTest: {
-        if (node.getHeapPrediction())
-          changed |= mergePrediction(node.getHeapPrediction());
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= mergePrediction(node.getHeapPrediction());
+        changed |= mergeDefaultFlags(node);
         break;
       }
 
       case StringCharCodeAt: {
         changed |= mergePrediction(PredictInt32);
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= m_graph[node.child1()].mergeFlags(NodeUsedAsValue);
+        changed |=
+            m_graph[node.child2()].mergeFlags(NodeUsedAsNumber | NodeUsedAsInt);
         break;
       }
 
@@ -210,7 +221,9 @@ class PredictionPropagationPhase : public Phase {
             changed |= mergePrediction(PredictDouble);
         }
 
-        changed |= mergeDefaultArithFlags(node, flags);
+        flags |= NodeUsedAsValue;
+        changed |= m_graph[node.child1()].mergeFlags(flags);
+        changed |= m_graph[node.child2()].mergeFlags(flags);
         break;
       }
 
@@ -347,18 +360,16 @@ class PredictionPropagationPhase : public Phase {
 
       case ArithSqrt: {
         changed |= setPrediction(PredictDouble);
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= m_graph[node.child1()].mergeFlags(flags | NodeUsedAsValue);
         break;
       }
 
       case ArithAbs: {
         PredictedType child = m_graph[node.child1()].prediction();
-        if (child) {
-          if (nodeCanSpeculateInteger(node.arithNodeFlags()))
-            changed |= mergePrediction(child);
-          else
-            changed |= setPrediction(PredictDouble);
-        }
+        if (nodeCanSpeculateInteger(node.arithNodeFlags()))
+          changed |= mergePrediction(child);
+        else
+          changed |= setPrediction(PredictDouble);
 
         flags &= ~NodeNeedsNegZero;
         changed |= m_graph[node.child1()].mergeFlags(flags);
@@ -374,86 +385,55 @@ class PredictionPropagationPhase : public Phase {
       case CompareStrictEq:
       case InstanceOf: {
         changed |= setPrediction(PredictBoolean);
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= mergeDefaultFlags(node);
         break;
       }
 
       case GetById: {
-        if (node.getHeapPrediction())
-          changed |= mergePrediction(node.getHeapPrediction());
-        else if (codeBlock()->identifier(node.identifierNumber()) ==
-                 globalData().propertyNames->length) {
-          // If there is no prediction from value profiles, check if we might be
-          // able to infer the type ourselves.
-          bool isArray = isArrayPrediction(m_graph[node.child1()].prediction());
-          bool isString =
-              isStringPrediction(m_graph[node.child1()].prediction());
-          bool isByteArray = m_graph[node.child1()].shouldSpeculateByteArray();
-          bool isInt8Array = m_graph[node.child1()].shouldSpeculateInt8Array();
-          bool isInt16Array =
-              m_graph[node.child1()].shouldSpeculateInt16Array();
-          bool isInt32Array =
-              m_graph[node.child1()].shouldSpeculateInt32Array();
-          bool isUint8Array =
-              m_graph[node.child1()].shouldSpeculateUint8Array();
-          bool isUint8ClampedArray =
-              m_graph[node.child1()].shouldSpeculateUint8ClampedArray();
-          bool isUint16Array =
-              m_graph[node.child1()].shouldSpeculateUint16Array();
-          bool isUint32Array =
-              m_graph[node.child1()].shouldSpeculateUint32Array();
-          bool isFloat32Array =
-              m_graph[node.child1()].shouldSpeculateFloat32Array();
-          bool isFloat64Array =
-              m_graph[node.child1()].shouldSpeculateFloat64Array();
-          if (isArray || isString || isByteArray || isInt8Array ||
-              isInt16Array || isInt32Array || isUint8Array ||
-              isUint8ClampedArray || isUint16Array || isUint32Array ||
-              isFloat32Array || isFloat64Array)
-            changed |= mergePrediction(PredictInt32);
-        }
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= mergePrediction(node.getHeapPrediction());
+        changed |= mergeDefaultFlags(node);
         break;
       }
 
       case GetByIdFlush:
-        if (node.getHeapPrediction())
-          changed |= mergePrediction(node.getHeapPrediction());
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= mergePrediction(node.getHeapPrediction());
+        changed |= mergeDefaultFlags(node);
         break;
 
       case GetByVal: {
         if (m_graph[node.child1()].shouldSpeculateFloat32Array() ||
             m_graph[node.child1()].shouldSpeculateFloat64Array())
           changed |= mergePrediction(PredictDouble);
-        else if (node.getHeapPrediction())
+        else
           changed |= mergePrediction(node.getHeapPrediction());
 
-        changed |= m_graph[node.child1()].mergeFlags(flags | NodeUsedAsNumber |
-                                                     NodeNeedsNegZero);
-        changed |= m_graph[node.child2()].mergeFlags(flags | NodeUsedAsNumber);
+        changed |= m_graph[node.child1()].mergeFlags(NodeUsedAsValue);
+        changed |=
+            m_graph[node.child2()].mergeFlags(NodeUsedAsNumber | NodeUsedAsInt);
         break;
       }
 
       case GetPropertyStorage:
       case GetIndexedPropertyStorage: {
         changed |= setPrediction(PredictOther);
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= mergeDefaultFlags(node);
         break;
       }
 
       case GetByOffset: {
-        if (node.getHeapPrediction())
-          changed |= mergePrediction(node.getHeapPrediction());
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= mergePrediction(node.getHeapPrediction());
+        changed |= mergeDefaultFlags(node);
         break;
       }
 
       case Call:
       case Construct: {
-        if (node.getHeapPrediction())
-          changed |= mergePrediction(node.getHeapPrediction());
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= mergePrediction(node.getHeapPrediction());
+        for (unsigned childIdx = node.firstChild();
+             childIdx < node.firstChild() + node.numChildren(); ++childIdx) {
+          Edge edge = m_graph.m_varArgChildren[childIdx];
+          changed |= m_graph[edge].mergeFlags(NodeUsedAsValue);
+        }
         break;
       }
 
@@ -466,22 +446,21 @@ class PredictionPropagationPhase : public Phase {
           }
           changed |= mergePrediction(prediction);
         }
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= mergeDefaultFlags(node);
         break;
       }
 
       case GetGlobalVar: {
         PredictedType prediction =
             m_graph.getGlobalVarPrediction(node.varNumber());
-        if (prediction)
-          changed |= mergePrediction(prediction);
+        changed |= mergePrediction(prediction);
         break;
       }
 
       case PutGlobalVar: {
         changed |= m_graph.predictGlobalVar(
             node.varNumber(), m_graph[node.child1()].prediction());
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= m_graph[node.child1()].mergeFlags(NodeUsedAsValue);
         break;
       }
 
@@ -491,8 +470,7 @@ class PredictionPropagationPhase : public Phase {
       case ResolveBaseStrictPut:
       case ResolveGlobal: {
         PredictedType prediction = node.getHeapPrediction();
-        if (prediction)
-          changed |= mergePrediction(prediction);
+        changed |= mergePrediction(prediction);
         break;
       }
 
@@ -509,14 +487,22 @@ class PredictionPropagationPhase : public Phase {
       case CreateThis:
       case NewObject: {
         changed |= setPrediction(PredictFinalObject);
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= mergeDefaultFlags(node);
         break;
       }
 
-      case NewArray:
+      case NewArray: {
+        changed |= setPrediction(PredictArray);
+        for (unsigned childIdx = node.firstChild();
+             childIdx < node.firstChild() + node.numChildren(); ++childIdx) {
+          Edge edge = m_graph.m_varArgChildren[childIdx];
+          changed |= m_graph[edge].mergeFlags(NodeUsedAsValue);
+        }
+        break;
+      }
+
       case NewArrayBuffer: {
         changed |= setPrediction(PredictArray);
-        changed |= mergeDefaultArithFlags(node, flags);
         break;
       }
 
@@ -525,10 +511,20 @@ class PredictionPropagationPhase : public Phase {
         break;
       }
 
-      case StringCharAt:
+      case StringCharAt: {
+        changed |= setPrediction(PredictString);
+        changed |= m_graph[node.child1()].mergeFlags(NodeUsedAsValue);
+        changed |=
+            m_graph[node.child2()].mergeFlags(NodeUsedAsNumber | NodeUsedAsInt);
+        break;
+      }
+
       case StrCat: {
         changed |= setPrediction(PredictString);
-        changed |= mergeDefaultArithFlags(node, flags);
+        for (unsigned childIdx = node.firstChild();
+             childIdx < node.firstChild() + node.numChildren(); ++childIdx)
+          changed |= m_graph[m_graph.m_varArgChildren[childIdx]].mergeFlags(
+              NodeUsedAsNumber);
         break;
       }
 
@@ -570,6 +566,7 @@ class PredictionPropagationPhase : public Phase {
         break;
       }
 
+      case PutByValAlias:
       case GetArrayLength:
       case GetByteArrayLength:
       case GetInt8ArrayLength:
@@ -589,35 +586,46 @@ class PredictionPropagationPhase : public Phase {
       }
 
       case PutByVal:
-        changed |= m_graph[node.child1()].mergeFlags(flags | NodeUsedAsNumber |
-                                                     NodeNeedsNegZero);
-        changed |= m_graph[node.child2()].mergeFlags(flags | NodeUsedAsNumber);
-        changed |= m_graph[node.child3()].mergeFlags(flags | NodeUsedAsNumber |
-                                                     NodeNeedsNegZero);
+        changed |= m_graph[node.child1()].mergeFlags(NodeUsedAsValue);
+        changed |=
+            m_graph[node.child2()].mergeFlags(NodeUsedAsNumber | NodeUsedAsInt);
+        changed |= m_graph[node.child3()].mergeFlags(NodeUsedAsValue);
+        break;
+
+      case PutScopedVar:
+      case Return:
+      case Throw:
+        changed |= m_graph[node.child1()].mergeFlags(NodeUsedAsValue);
+        break;
+
+      case PutById:
+      case PutByIdDirect:
+        changed |= m_graph[node.child1()].mergeFlags(NodeUsedAsValue);
+        changed |= m_graph[node.child2()].mergeFlags(NodeUsedAsValue);
+        break;
+
+      case PutByOffset:
+        changed |= m_graph[node.child1()].mergeFlags(NodeUsedAsValue);
+        changed |= m_graph[node.child3()].mergeFlags(NodeUsedAsValue);
+        break;
+
+      case Phi:
         break;
 
 #ifndef NDEBUG
       // These get ignored because they don't return anything.
-      case PutScopedVar:
       case DFG::Jump:
       case Branch:
       case Breakpoint:
-      case Return:
       case CheckHasInstance:
-      case Phi:
-      case Throw:
       case ThrowReferenceError:
       case ForceOSRExit:
       case SetArgument:
-      case PutByValAlias:
-      case PutById:
-      case PutByIdDirect:
       case CheckStructure:
       case CheckFunction:
       case PutStructure:
-      case PutByOffset:
       case TearOffActivation:
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= mergeDefaultFlags(node);
         break;
 
       // These gets ignored because it doesn't do anything.
@@ -631,7 +639,7 @@ class PredictionPropagationPhase : public Phase {
         break;
 #else
       default:
-        changed |= mergeDefaultArithFlags(node, flags);
+        changed |= mergeDefaultFlags(node);
         break;
 #endif
     }
@@ -643,24 +651,23 @@ class PredictionPropagationPhase : public Phase {
     m_changed |= changed;
   }
 
-  bool mergeDefaultArithFlags(Node& node, NodeFlags flags) {
+  bool mergeDefaultFlags(Node& node) {
     bool changed = false;
-    flags |= NodeUsedAsNumber | NodeNeedsNegZero;
     if (node.flags() & NodeHasVarArgs) {
       for (unsigned childIdx = node.firstChild();
            childIdx < node.firstChild() + node.numChildren(); childIdx++)
-        changed |=
-            m_graph[m_graph.m_varArgChildren[childIdx]].mergeFlags(flags);
+        changed |= m_graph[m_graph.m_varArgChildren[childIdx]].mergeFlags(
+            NodeUsedAsValue);
     } else {
       if (!node.child1())
         return changed;
-      changed |= m_graph[node.child1()].mergeFlags(flags);
+      changed |= m_graph[node.child1()].mergeFlags(NodeUsedAsValue);
       if (!node.child2())
         return changed;
-      changed |= m_graph[node.child2()].mergeFlags(flags);
+      changed |= m_graph[node.child2()].mergeFlags(NodeUsedAsValue);
       if (!node.child3())
         return changed;
-      changed |= m_graph[node.child3()].mergeFlags(flags);
+      changed |= m_graph[node.child3()].mergeFlags(NodeUsedAsValue);
     }
     return changed;
   }
