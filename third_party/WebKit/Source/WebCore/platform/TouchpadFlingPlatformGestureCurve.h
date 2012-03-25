@@ -52,6 +52,7 @@ class TouchpadFlingPlatformGestureCurve : public PlatformGestureCurve {
                                                  const FloatPoint& bezierP2);
   virtual ~TouchpadFlingPlatformGestureCurve();
 
+  virtual const char* debugName() const { return "TouchpadFling"; }
   virtual bool apply(double monotonicTime, PlatformGestureCurveTarget*);
 
  private:

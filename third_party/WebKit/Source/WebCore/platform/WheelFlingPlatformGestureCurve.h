@@ -48,6 +48,7 @@ class WheelFlingPlatformGestureCurve : public PlatformGestureCurve {
   static PassOwnPtr<PlatformGestureCurve> create(const FloatPoint& velocity);
   virtual ~WheelFlingPlatformGestureCurve();
 
+  virtual const char* debugName() const { return "WheelFling"; }
   virtual bool apply(double time, PlatformGestureCurveTarget*);
 
  private:

@@ -30,6 +30,10 @@
 #include "PlatformGestureCurve.h"
 #include "PlatformGestureCurveTarget.h"
 
+#if PLATFORM(CHROMIUM)
+#include "TraceEvent.h"
+#endif
+
 namespace WebCore {
 
 PassOwnPtr<ActivePlatformGestureAnimation>
@@ -38,7 +42,11 @@ ActivePlatformGestureAnimation::create(PassOwnPtr<PlatformGestureCurve> curve,
   return adoptPtr(new ActivePlatformGestureAnimation(curve, target));
 }
 
-ActivePlatformGestureAnimation::~ActivePlatformGestureAnimation() {}
+ActivePlatformGestureAnimation::~ActivePlatformGestureAnimation() {
+#if PLATFORM(CHROMIUM)
+  TRACE_EVENT_FINISH0("input", "GestureAnimation", this);
+#endif
+}
 
 ActivePlatformGestureAnimation::ActivePlatformGestureAnimation(
     PassOwnPtr<PlatformGestureCurve> curve,
@@ -46,7 +54,12 @@ ActivePlatformGestureAnimation::ActivePlatformGestureAnimation(
     : m_startTime(0),
       m_waitingForFirstTick(true),
       m_curve(curve),
-      m_target(target) {}
+      m_target(target) {
+#if PLATFORM(CHROMIUM)
+  TRACE_EVENT_START1("input", "GestureAnimation", this, "curve",
+                     curve->debugName());
+#endif
+}
 
 bool ActivePlatformGestureAnimation::animate(double time) {
   if (m_waitingForFirstTick) {
