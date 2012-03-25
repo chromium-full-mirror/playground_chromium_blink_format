@@ -2041,6 +2041,7 @@ class SpeculativeJIT {
   void compileGetByValOnString(Node&);
   void compileValueToInt32(Node&);
   void compileUInt32ToNumber(Node&);
+  void compileInt32ToDouble(Node&);
   void compileGetByValOnByteArray(Node&);
   void compilePutByValForByteArray(GPRReg base, GPRReg property, Node&);
   void compileAdd(Node&);
@@ -2350,6 +2351,7 @@ class IntegerOperand {
 #endif
   {
     ASSERT(m_jit);
+    ASSERT(use.useKind() != DoubleUse);
     if (jit->isFilled(m_index))
       gpr();
   }
@@ -2387,6 +2389,15 @@ class DoubleOperand {
   explicit DoubleOperand(SpeculativeJIT* jit, Edge use)
       : m_jit(jit), m_index(use.index()), m_fprOrInvalid(InvalidFPRReg) {
     ASSERT(m_jit);
+
+    // This is counter-intuitive but correct. DoubleOperand is intended to
+    // be used only when you're a node that is happy to accept an untyped
+    // value, but will special-case for doubles (using DoubleOperand) if the
+    // value happened to already be represented as a double. The implication
+    // is that you will not try to force the value to become a double if it
+    // is not one already.
+    ASSERT(use.useKind() != DoubleUse);
+
     if (jit->isFilledDouble(m_index))
       fpr();
   }
@@ -2426,6 +2437,7 @@ class JSValueOperand {
 #endif
   {
     ASSERT(m_jit);
+    ASSERT(use.useKind() != DoubleUse);
 #if USE(JSVALUE64)
     if (jit->isFilled(m_index))
       gpr();
@@ -2519,6 +2531,7 @@ class StorageOperand {
   explicit StorageOperand(SpeculativeJIT* jit, Edge use)
       : m_jit(jit), m_index(use.index()), m_gprOrInvalid(InvalidGPRReg) {
     ASSERT(m_jit);
+    ASSERT(use.useKind() != DoubleUse);
     if (jit->isFilled(m_index))
       gpr();
   }
@@ -2669,6 +2682,7 @@ class SpeculateIntegerOperand {
 #endif
   {
     ASSERT(m_jit);
+    ASSERT(use.useKind() != DoubleUse);
     if (jit->isFilled(m_index))
       gpr();
   }
@@ -2704,6 +2718,7 @@ class SpeculateStrictInt32Operand {
   explicit SpeculateStrictInt32Operand(SpeculativeJIT* jit, Edge use)
       : m_jit(jit), m_index(use.index()), m_gprOrInvalid(InvalidGPRReg) {
     ASSERT(m_jit);
+    ASSERT(use.useKind() != DoubleUse);
     if (jit->isFilled(m_index))
       gpr();
   }
@@ -2734,6 +2749,7 @@ class SpeculateDoubleOperand {
   explicit SpeculateDoubleOperand(SpeculativeJIT* jit, Edge use)
       : m_jit(jit), m_index(use.index()), m_fprOrInvalid(InvalidFPRReg) {
     ASSERT(m_jit);
+    ASSERT(use.useKind() == DoubleUse);
     if (jit->isFilled(m_index))
       fpr();
   }
@@ -2762,6 +2778,7 @@ class SpeculateCellOperand {
   explicit SpeculateCellOperand(SpeculativeJIT* jit, Edge use)
       : m_jit(jit), m_index(use.index()), m_gprOrInvalid(InvalidGPRReg) {
     ASSERT(m_jit);
+    ASSERT(use.useKind() != DoubleUse);
     if (jit->isFilled(m_index))
       gpr();
   }
@@ -2792,6 +2809,7 @@ class SpeculateBooleanOperand {
   explicit SpeculateBooleanOperand(SpeculativeJIT* jit, Edge use)
       : m_jit(jit), m_index(use.index()), m_gprOrInvalid(InvalidGPRReg) {
     ASSERT(m_jit);
+    ASSERT(use.useKind() != DoubleUse);
     if (jit->isFilled(m_index))
       gpr();
   }

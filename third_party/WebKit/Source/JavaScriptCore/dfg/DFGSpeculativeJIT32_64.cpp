@@ -2162,6 +2162,11 @@ void SpeculativeJIT::compile(Node& node) {
       break;
     }
 
+    case Int32ToDouble: {
+      compileInt32ToDouble(node);
+      break;
+    }
+
     case ValueAdd:
     case ArithAdd:
       compileAdd(node);
