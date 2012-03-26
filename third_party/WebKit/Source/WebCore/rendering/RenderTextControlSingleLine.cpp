@@ -292,6 +292,7 @@ void RenderTextControlSingleLine::layout() {
     placeholderBox->style()->setHeight(Length(
         innerTextRenderer->height() - placeholderBox->borderAndPaddingHeight(),
         Fixed));
+    bool placeholderBoxHadLayout = placeholderBox->everHadLayout();
     placeholderBox->layoutIfNeeded();
     LayoutPoint textOffset = innerTextRenderer->location();
     if (innerBlockElement() && innerBlockElement()->renderBox())
@@ -299,6 +300,13 @@ void RenderTextControlSingleLine::layout() {
     if (containerRenderer)
       textOffset += toLayoutSize(containerRenderer->location());
     placeholderBox->setLocation(textOffset);
+
+    if (!placeholderBoxHadLayout &&
+        placeholderBox->checkForRepaintDuringLayout()) {
+      // This assumes a shadow tree without floats. If floats are added, the
+      // logic should be shared with RenderBlock::layoutBlockChild.
+      placeholderBox->repaint();
+    }
   }
 }
 
