@@ -1506,8 +1506,14 @@ void WebPage::highlightPotentialActivation(const IntPoint& point,
         /*allowShadowContent*/ false, /*ignoreClipping*/ true);
     activationNode = result.innerNode();
 #endif
-    if (activationNode && !activationNode->isFocusable())
-      activationNode = activationNode->enclosingLinkEventParentOrSelf();
+    if (activationNode && !activationNode->isFocusable()) {
+      for (Node* node = activationNode; node; node = node->parentOrHostNode()) {
+        if (node->isFocusable()) {
+          activationNode = node;
+          break;
+        }
+      }
+    }
   }
 
   if (activationNode)
