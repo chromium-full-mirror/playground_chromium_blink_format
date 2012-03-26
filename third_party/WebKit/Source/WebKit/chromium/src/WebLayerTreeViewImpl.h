@@ -46,6 +46,7 @@ class WebLayerTreeViewImpl : public WebCore::CCLayerTreeHost,
   WebLayerTreeViewImpl(WebLayerTreeViewClient*,
                        const WebLayerTreeView::Settings&);
   virtual ~WebLayerTreeViewImpl();
+  virtual void willBeginFrame();
   virtual void updateAnimations(double frameBeginTime);
   virtual void layout();
   virtual void applyScrollAndScale(const WebCore::IntSize& scrollDelta,

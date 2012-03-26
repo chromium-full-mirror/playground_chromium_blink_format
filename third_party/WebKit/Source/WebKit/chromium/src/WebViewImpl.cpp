@@ -1354,6 +1354,10 @@ void WebViewImpl::animate(double frameBeginTime) {
 #endif
 }
 
+void WebViewImpl::willBeginFrame() {
+  m_client->willBeginCompositorFrame();
+}
+
 void WebViewImpl::updateAnimations(double frameBeginTime) {
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   TRACE_EVENT("WebViewImpl::updateAnimations", this, 0);

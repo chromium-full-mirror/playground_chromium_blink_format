@@ -457,6 +457,8 @@ void CCThreadProxy::beginFrame() {
   // message.
   m_layerTreeHost->applyScrollAndScale(*request->scrollInfo);
 
+  m_layerTreeHost->willBeginFrame();
+
   // FIXME: recreate the context if it was requested by the impl thread.
   m_layerTreeHost->updateAnimations(request->frameBeginTime);
   m_layerTreeHost->layout();
