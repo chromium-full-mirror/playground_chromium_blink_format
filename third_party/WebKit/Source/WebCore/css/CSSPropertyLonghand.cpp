@@ -29,11 +29,11 @@ namespace WebCore {
 // FIXME: Add CSSPropertyBackgroundSize to the shorthand.
 const CSSPropertyLonghand& backgroundLonghand() {
   static const int backgroundProperties[] = {
-      CSSPropertyBackgroundAttachment, CSSPropertyBackgroundClip,
       CSSPropertyBackgroundColor,      CSSPropertyBackgroundImage,
-      CSSPropertyBackgroundOrigin,     CSSPropertyBackgroundPositionX,
-      CSSPropertyBackgroundPositionY,  CSSPropertyBackgroundRepeatX,
-      CSSPropertyBackgroundRepeatY};
+      CSSPropertyBackgroundRepeatX,    CSSPropertyBackgroundRepeatY,
+      CSSPropertyBackgroundAttachment, CSSPropertyBackgroundPositionX,
+      CSSPropertyBackgroundPositionY,  CSSPropertyBackgroundClip,
+      CSSPropertyBackgroundOrigin};
   DEFINE_STATIC_LOCAL(
       CSSPropertyLonghand, backgroundLonghand,
       (backgroundProperties, WTF_ARRAY_LENGTH(backgroundProperties)));
@@ -350,10 +350,10 @@ const CSSPropertyLonghand& webkitMarqueeLonghand() {
 
 const CSSPropertyLonghand& webkitMaskLonghand() {
   static const int maskProperties[] = {
-      CSSPropertyWebkitMaskAttachment, CSSPropertyWebkitMaskClip,
-      CSSPropertyWebkitMaskImage,      CSSPropertyWebkitMaskOrigin,
-      CSSPropertyWebkitMaskPositionX,  CSSPropertyWebkitMaskPositionY,
-      CSSPropertyWebkitMaskRepeatX,    CSSPropertyWebkitMaskRepeatY};
+      CSSPropertyWebkitMaskImage,     CSSPropertyWebkitMaskRepeatX,
+      CSSPropertyWebkitMaskRepeatY,   CSSPropertyWebkitMaskAttachment,
+      CSSPropertyWebkitMaskPositionX, CSSPropertyWebkitMaskPositionY,
+      CSSPropertyWebkitMaskClip,      CSSPropertyWebkitMaskOrigin};
   DEFINE_STATIC_LOCAL(CSSPropertyLonghand, webkitMaskLonghand,
                       (maskProperties, WTF_ARRAY_LENGTH(maskProperties)));
   return webkitMaskLonghand;
@@ -408,7 +408,8 @@ const CSSPropertyLonghand& webkitTransitionLonghand() {
 
 const CSSPropertyLonghand& webkitTransformOriginLonghand() {
   static const int transformOriginProperties[] = {
-      CSSPropertyWebkitTransformOriginX, CSSPropertyWebkitTransformOriginY};
+      CSSPropertyWebkitTransformOriginX, CSSPropertyWebkitTransformOriginY,
+      CSSPropertyWebkitTransformOriginZ};
   DEFINE_STATIC_LOCAL(
       CSSPropertyLonghand, webkitTransformOriginLonghand,
       (transformOriginProperties, WTF_ARRAY_LENGTH(transformOriginProperties)));
