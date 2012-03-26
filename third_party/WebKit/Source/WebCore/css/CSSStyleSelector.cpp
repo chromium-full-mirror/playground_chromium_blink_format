@@ -3902,7 +3902,8 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
       if (reflectValue->offset())
         reflection->setOffset(
             reflectValue->offset()
-                ->convertToLength<FixedIntegerConversion | PercentConversion>(
+                ->convertToLength<FixedIntegerConversion | PercentConversion |
+                                  CalculatedConversion>(
                     style(), m_rootElementStyle, zoomFactor));
       NinePieceImage mask;
       mask.setMaskDefaults();
