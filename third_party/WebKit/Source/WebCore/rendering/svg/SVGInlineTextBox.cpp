@@ -137,13 +137,13 @@ FloatRect SVGInlineTextBox::selectionRectForTextFragment(
   return selectionRect;
 }
 
-IntRect SVGInlineTextBox::localSelectionRect(int startPosition,
-                                             int endPosition) {
+LayoutRect SVGInlineTextBox::localSelectionRect(int startPosition,
+                                                int endPosition) {
   int boxStart = start();
   startPosition = max(startPosition - boxStart, 0);
   endPosition = min(endPosition - boxStart, static_cast<int>(len()));
   if (startPosition >= endPosition)
-    return IntRect();
+    return LayoutRect();
 
   RenderText* text = textRenderer();
   ASSERT(text);

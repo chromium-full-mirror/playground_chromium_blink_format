@@ -53,7 +53,7 @@ class SVGInlineTextBox : public InlineTextBox {
                      const LayoutPoint&,
                      LayoutUnit lineTop,
                      LayoutUnit lineBottom);
-  virtual IntRect localSelectionRect(int startPosition, int endPosition);
+  virtual LayoutRect localSelectionRect(int startPosition, int endPosition);
 
   bool mapStartEndPositionsIntoFragmentCoordinates(const SVGTextFragment&,
                                                    int& startPosition,
