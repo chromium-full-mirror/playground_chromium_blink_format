@@ -89,7 +89,6 @@ DocumentLoader::DocumentLoader(const ResourceRequest& req,
       m_request(req),
       m_committed(false),
       m_isStopping(false),
-      m_loading(false),
       m_gotFirstByte(false),
       m_primaryLoadComplete(false),
       m_isClientRedirect(false),
@@ -208,13 +207,13 @@ void DocumentLoader::mainReceivedError(const ResourceError& error,
 // but not loads initiated by child frames' data sources -- that's the
 // WebFrame's job.
 void DocumentLoader::stopLoading() {
-  // In some rare cases, calling FrameLoader::stopLoading could set m_loading to
-  // false.
+  // In some rare cases, calling FrameLoader::stopLoading could cause
+  // isLoading() to return false.
   // (This can happen when there's a single XMLHttpRequest currently loading and
   // stopLoading causes it
   // to stop loading. Because of this, we need to save it so we don't return
   // early.
-  bool loading = m_loading;
+  bool loading = isLoading();
 
   if (m_committed) {
     // Attempt to stop the frame if the document loader is loading, or if it is
@@ -238,7 +237,7 @@ void DocumentLoader::stopLoading() {
     // like
     // https://bugs.webkit.org/show_bug.cgi?id=62764 and
     // <rdar://problem/9328684>
-    ASSERT(!m_loading);
+    ASSERT(!isLoading());
     return;
   }
 
@@ -371,19 +370,13 @@ void DocumentLoader::setupForReplaceByMIMEType(const String& newMIMEType) {
 #endif
 }
 
-void DocumentLoader::updateLoading() {
-  if (!m_frame) {
-    setLoading(false);
+void DocumentLoader::checkLoadComplete() {
+  if (!m_frame || isLoading())
     return;
-  }
   ASSERT(this == frameLoader()->activeDocumentLoader());
-  bool wasLoading = m_loading;
-  setLoading(frameLoader()->isLoading());
 
-  if (wasLoading && !m_loading) {
-    if (DOMWindow* window = m_frame->existingDOMWindow())
-      window->finishedLoading();
-  }
+  if (DOMWindow* window = m_frame->existingDOMWindow())
+    window->finishedLoading();
 }
 
 void DocumentLoader::setFrame(Frame* frame) {
@@ -418,9 +411,6 @@ void DocumentLoader::prepareForLoadStart() {
   setPrimaryLoadComplete(false);
   ASSERT(frameLoader());
   clearErrors();
-
-  setLoading(true);
-
   frameLoader()->prepareForLoadStart();
 }
 
@@ -433,7 +423,7 @@ void DocumentLoader::setPrimaryLoadComplete(bool flag) {
     }
 
     if (this == frameLoader()->activeDocumentLoader())
-      updateLoading();
+      checkLoadComplete();
   }
 }
 
@@ -762,36 +752,26 @@ void DocumentLoader::stopLoadingSubresources() {
 
 void DocumentLoader::addSubresourceLoader(ResourceLoader* loader) {
   m_subresourceLoaders.add(loader);
-  setLoading(true);
 }
 
 void DocumentLoader::removeSubresourceLoader(ResourceLoader* loader) {
   m_subresourceLoaders.remove(loader);
-  updateLoading();
+  checkLoadComplete();
   if (Frame* frame = m_frame)
     frame->loader()->checkLoadComplete();
 }
 
 void DocumentLoader::addPlugInStreamLoader(ResourceLoader* loader) {
   m_plugInStreamLoaders.add(loader);
-  setLoading(true);
 }
 
 void DocumentLoader::removePlugInStreamLoader(ResourceLoader* loader) {
   m_plugInStreamLoaders.remove(loader);
-  updateLoading();
+  checkLoadComplete();
 }
 
 bool DocumentLoader::isLoadingMainResource() const {
   return !!m_mainResourceLoader;
-}
-
-bool DocumentLoader::isLoadingSubresources() const {
-  return !m_subresourceLoaders.isEmpty();
-}
-
-bool DocumentLoader::isLoadingPlugIns() const {
-  return !m_plugInStreamLoaders.isEmpty();
 }
 
 bool DocumentLoader::isLoadingMultipartContent() const {
@@ -799,7 +779,7 @@ bool DocumentLoader::isLoadingMultipartContent() const {
          m_mainResourceLoader->isLoadingMultipartContent();
 }
 
-bool DocumentLoader::startLoadingMainResource(unsigned long identifier) {
+void DocumentLoader::startLoadingMainResource(unsigned long identifier) {
   ASSERT(!m_mainResourceLoader);
   m_mainResourceLoader = MainResourceLoader::create(m_frame);
   m_mainResourceLoader->setIdentifier(identifier);
@@ -820,10 +800,9 @@ bool DocumentLoader::startLoadingMainResource(unsigned long identifier) {
         "policy handler level",
         m_request.url().string().ascii().data());
     m_mainResourceLoader = 0;
-    return false;
+    ASSERT(!isLoading());
+    checkLoadComplete();
   }
-
-  return true;
 }
 
 void DocumentLoader::cancelMainResourceLoad(const ResourceError& error) {
@@ -834,7 +813,7 @@ void DocumentLoader::subresourceLoaderFinishedLoadingOnePart(
     ResourceLoader* loader) {
   m_multipartSubresourceLoaders.add(loader);
   m_subresourceLoaders.remove(loader);
-  updateLoading();
+  checkLoadComplete();
   if (Frame* frame = m_frame)
     frame->loader()->checkLoadComplete();
 }
