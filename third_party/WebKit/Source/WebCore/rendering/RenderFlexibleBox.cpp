@@ -288,7 +288,7 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren,
   FlexOrderHashSet flexOrderValues;
   computeMainAxisPreferredSizes(relayoutChildren, flexOrderValues);
   FlexOrderIterator flexIterator(this, flexOrderValues);
-  layoutFlexItems(relayoutChildren, flexIterator, lineContexts);
+  layoutFlexItems(flexIterator, lineContexts);
 
   LayoutUnit oldClientAfterEdge = clientLogicalBottom();
   computeLogicalHeight();
@@ -634,7 +634,6 @@ LayoutUnit RenderFlexibleBox::computeAvailableFreeSpace(
 }
 
 void RenderFlexibleBox::layoutFlexItems(
-    bool relayoutChildren,
     FlexOrderIterator& iterator,
     WTF::Vector<LineContext>& lineContexts) {
   OrderedFlexItemList orderedChildren;
