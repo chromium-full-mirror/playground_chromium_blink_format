@@ -86,7 +86,7 @@ class Register {
     return r;
   }
 
-  static inline Register withCallee(JSObject* callee);
+  static Register withCallee(JSObject* callee);
 
  private:
   union {
