@@ -620,7 +620,7 @@ void CCLayerTreeHost::updateCompositorResources(GraphicsContext3D* context,
        it != end; ++it) {
     if (it.representsTargetRenderSurface()) {
       ASSERT(it->renderSurface()->drawOpacity() ||
-             it->drawOpacityIsAnimating());
+             it->renderSurface()->drawOpacityIsAnimating());
       if (it->maskLayer())
         it->maskLayer()->updateCompositorResources(context, updater);
 
