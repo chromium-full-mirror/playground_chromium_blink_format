@@ -282,7 +282,7 @@ WebCompositorInputHandlerImpl::handleGestureFling(
   CCInputHandlerClient::ScrollStatus scrollStatus =
       m_inputHandlerClient->scrollBegin(
           IntPoint(gestureEvent.x, gestureEvent.y),
-          CCInputHandlerClient::Gesture);
+          CCInputHandlerClient::Wheel);
   switch (scrollStatus) {
     case CCInputHandlerClient::ScrollStarted: {
       TRACE_EVENT_INSTANT0(
