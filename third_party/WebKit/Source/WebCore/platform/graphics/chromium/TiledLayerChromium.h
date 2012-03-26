@@ -82,6 +82,7 @@ class TiledLayerChromium : public LayerChromium {
       LayerTextureUpdater::SampledTexelFormat sampledTexelFormat) {
     m_sampledTexelFormat = sampledTexelFormat;
   }
+  size_t numPaintedTiles() { return m_tiler->tiles().size(); }
 
   virtual LayerTextureUpdater* textureUpdater() const = 0;
   virtual void createTextureUpdaterIfNeeded() = 0;
@@ -101,6 +102,8 @@ class TiledLayerChromium : public LayerChromium {
 
   // After preparing an update, returns true if more pre-painting is needed.
   bool needsIdlePaint(const IntRect& layerRect);
+
+  IntRect idlePaintRect(const IntRect& visibleLayerRect);
 
   bool skipsDraw() const { return m_skipsDraw; }
 
@@ -123,7 +126,6 @@ class TiledLayerChromium : public LayerChromium {
                             int right,
                             int bottom,
                             const CCOcclusionTracker*);
-  IntRect idlePaintRect(const IntRect& visibleLayerRect);
 
   UpdatableTile* tileAt(int, int) const;
   UpdatableTile* createTile(int, int);
