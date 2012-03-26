@@ -26,6 +26,7 @@
 #include "Frame.h"
 #include "FrameView.h"
 #include "GraphicsLayer.h"
+#include "NotImplemented.h"
 #include "webkitwebviewprivate.h"
 #include <clutter-gtk/clutter-gtk.h>
 #include <clutter/clutter.h>
@@ -37,8 +38,8 @@ namespace WebKit {
 AcceleratedCompositingContext::AcceleratedCompositingContext(
     WebKitWebView* webView)
     : m_webView(webView),
-      m_rootGraphicsLayer(0),
       m_syncTimerCallbackId(0),
+      m_rootGraphicsLayer(0),
       m_rootLayerEmbedder(0) {}
 
 AcceleratedCompositingContext::~AcceleratedCompositingContext() {
@@ -51,7 +52,6 @@ bool AcceleratedCompositingContext::enabled() {
 }
 
 bool AcceleratedCompositingContext::renderLayersToWindow(
-    cairo_t* widgetCr,
     const IntRect& clipRect) {
   notImplemented();
   return false;
@@ -108,8 +108,7 @@ void AcceleratedCompositingContext::resizeRootLayer(const IntSize& size) {
   allocation.y = 0;
   allocation.width = size.width();
   allocation.height = size.height();
-  gtk_widget_size_allocate(GTK_WIDGET(m_webView->priv->rootLayerEmbedder),
-                           &allocation);
+  gtk_widget_size_allocate(GTK_WIDGET(m_rootLayerEmbedder), &allocation);
 }
 
 static gboolean syncLayersTimeoutCallback(
@@ -129,11 +128,23 @@ void AcceleratedCompositingContext::markForSync() {
       reinterpret_cast<GSourceFunc>(syncLayersTimeoutCallback), this, 0);
 }
 
-void AcceleratedCompositingContext::syncLayersTimeout() {
+void AcceleratedCompositingContext::syncLayersNow() {
+  if (m_rootGraphicsLayer)
+    m_rootGraphicsLayer->syncCompositingStateForThisLayerOnly();
+
   core(m_webView)
       ->mainFrame()
       ->view()
       ->syncCompositingStateIncludingSubframes();
+}
+
+void AcceleratedCompositingContext::syncLayersTimeout() {
+  m_syncTimerCallbackId = 0;
+  syncLayersNow();
+  if (!m_rootGraphicsLayer)
+    return;
+
+  renderLayersToWindow(IntRect());
 }
 
 void AcceleratedCompositingContext::notifyAnimationStarted(
