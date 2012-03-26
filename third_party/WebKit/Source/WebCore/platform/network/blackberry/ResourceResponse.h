@@ -25,7 +25,7 @@ namespace WebCore {
 
 class ResourceResponse : public ResourceResponseBase {
  public:
-  ResourceResponse() : m_isWML(false) {}
+  ResourceResponse() : m_isMultipartPayload(false) {}
 
   ResourceResponse(const KURL& url,
                    const String& mimeType,
@@ -37,11 +37,7 @@ class ResourceResponse : public ResourceResponseBase {
                              expectedLength,
                              textEncodingName,
                              filename),
-        m_isMultipartPayload(false),
-        m_isWML(false) {}
-
-  void setIsWML(bool isWML) { m_isWML = isWML; }
-  bool isWML() const { return m_isWML; }
+        m_isMultipartPayload(false) {}
 
   PassOwnPtr<CrossThreadResourceResponseData> doPlatformCopyData(
       PassOwnPtr<CrossThreadResourceResponseData>) const;
@@ -52,13 +48,10 @@ class ResourceResponse : public ResourceResponseBase {
 
  private:
   bool m_isMultipartPayload;
-  bool m_isWML;
 };
 
 struct CrossThreadResourceResponseData
-    : public CrossThreadResourceResponseDataBase {
-  bool m_isWML;
-};
+    : public CrossThreadResourceResponseDataBase {};
 
 }  // namespace WebCore
 
