@@ -254,7 +254,7 @@ void SVGAElement::childrenChanged(bool changedByParser,
   // rebuilt.
   if (RenderSVGText* textRenderer =
           RenderSVGText::locateRenderSVGTextAncestor(renderer()))
-    textRenderer->textDOMChanged();
+    textRenderer->invalidateTextPositioningElements();
 }
 
 }  // namespace WebCore

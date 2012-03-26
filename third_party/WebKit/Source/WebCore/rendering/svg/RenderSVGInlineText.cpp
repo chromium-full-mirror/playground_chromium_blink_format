@@ -107,7 +107,7 @@ void RenderSVGInlineText::setTextInternal(PassRefPtr<StringImpl> text) {
   // updated.
   if (RenderSVGText* textRenderer =
           RenderSVGText::locateRenderSVGTextAncestor(this)) {
-    textRenderer->textDOMChanged();
+    textRenderer->invalidateTextPositioningElements();
     textRenderer->layoutAttributesChanged(this);
   }
 }
