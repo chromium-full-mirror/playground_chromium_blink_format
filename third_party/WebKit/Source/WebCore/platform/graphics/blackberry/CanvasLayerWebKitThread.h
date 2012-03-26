@@ -20,9 +20,11 @@
 #ifndef CanvasLayerWebKitThread_h
 #define CanvasLayerWebKitThread_h
 
-#if USE(ACCELERATED_COMPOSITING) && ENABLE(SKIA_GPU_CANVAS)
+#if USE(ACCELERATED_COMPOSITING) && ENABLE(ACCELERATED_2D_CANVAS)
 
 #include "LayerWebKitThread.h"
+
+class SkGpuDevice;
 
 namespace WebCore {
 
@@ -30,13 +32,13 @@ class HTMLCanvasElement;
 
 class CanvasLayerWebKitThread : public LayerWebKitThread {
  public:
-  static PassRefPtr<CanvasLayerWebKitThread> create(HTMLCanvasElement* canvas) {
-    return adoptRef(new CanvasLayerWebKitThread(canvas));
+  static PassRefPtr<CanvasLayerWebKitThread> create(SkGpuDevice* device) {
+    return adoptRef(new CanvasLayerWebKitThread(device));
   }
 
   virtual ~CanvasLayerWebKitThread();
 
-  void setCanvas(HTMLCanvasElement*);
+  void setDevice(SkGpuDevice*);
 
   virtual void setNeedsDisplay();
 
@@ -44,11 +46,12 @@ class CanvasLayerWebKitThread : public LayerWebKitThread {
   virtual void updateTextureContentsIfNeeded();
 
  private:
-  CanvasLayerWebKitThread(HTMLCanvasElement*);
+  CanvasLayerWebKitThread(SkGpuDevice*);
   bool m_needsDisplay;
+  SkGpuDevice* m_device;
 };
 }
 
-#endif  // USE(ACCELERATED_COMPOSITING) && ENABLE(SKIA_GPU_CANVAS)
+#endif  // USE(ACCELERATED_COMPOSITING) && ENABLE(ACCELERATED_2D_CANVAS)
 
 #endif  // CanvasLayerWebKitThread_h
