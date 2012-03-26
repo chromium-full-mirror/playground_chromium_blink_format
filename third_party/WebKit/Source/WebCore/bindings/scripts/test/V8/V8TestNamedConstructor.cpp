@@ -97,9 +97,8 @@ static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
 
   V8DOMWrapper::setDOMWrapper(wrapper, &V8TestNamedConstructorConstructor::info,
                               impl.get());
-  impl->ref();
   V8DOMWrapper::setJSWrapperForActiveDOMObject(
-      impl.get(), v8::Persistent<v8::Object>::New(wrapper));
+      impl.release(), v8::Persistent<v8::Object>::New(wrapper));
   return args.Holder();
 fail:
   return throwError(ec);

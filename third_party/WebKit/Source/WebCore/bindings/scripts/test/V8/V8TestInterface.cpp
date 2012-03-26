@@ -272,9 +272,8 @@ v8::Handle<v8::Value> V8TestInterface::constructorCallback(
     goto fail;
 
   V8DOMWrapper::setDOMWrapper(wrapper, &info, impl.get());
-  impl->ref();
   V8DOMWrapper::setJSWrapperForActiveDOMObject(
-      impl.get(), v8::Persistent<v8::Object>::New(wrapper));
+      impl.release(), v8::Persistent<v8::Object>::New(wrapper));
   return args.Holder();
 fail:
   return throwError(ec);
