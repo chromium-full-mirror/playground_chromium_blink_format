@@ -595,7 +595,8 @@ void ChromeClientImpl::setToolTip(const String& tooltipText,
 void ChromeClientImpl::dispatchViewportPropertiesDidChange(
     const ViewportArguments& arguments) const {
 #if ENABLE(VIEWPORT)
-  if (!m_webView->isFixedLayoutModeEnabled() || !m_webView->client() ||
+  if (!m_webView->settings()->viewportEnabled() ||
+      !m_webView->isFixedLayoutModeEnabled() || !m_webView->client() ||
       !m_webView->page())
     return;
 
