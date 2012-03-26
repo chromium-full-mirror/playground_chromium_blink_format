@@ -63,6 +63,7 @@ class SVGRenderSupport {
 
   static void computeContainerBoundingBoxes(const RenderObject* container,
                                             FloatRect& objectBoundingBox,
+                                            bool& objectBoundingBoxValid,
                                             FloatRect& strokeBoundingBox,
                                             FloatRect& repaintBoundingBox);
   static bool paintInfoIntersectsRepaintRect(
