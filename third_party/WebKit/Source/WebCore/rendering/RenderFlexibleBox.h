@@ -103,7 +103,13 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit mainAxisScrollbarExtentForChild(RenderBox* child) const;
   LayoutUnit preferredMainAxisContentExtentForChild(RenderBox* child) const;
 
-  void layoutFlexItems(bool relayoutChildren);
+  void layoutFlexItems(bool relayoutChildren,
+                       FlexOrderIterator&,
+                       WTF::Vector<LineContext>&);
+  void repositionLogicalHeightDependentFlexItems(
+      FlexOrderIterator&,
+      WTF::Vector<LineContext>&,
+      LayoutUnit& oldClientAfterEdge);
 
   float positiveFlexForChild(RenderBox* child) const;
   float negativeFlexForChild(RenderBox* child) const;
@@ -147,7 +153,7 @@ class RenderFlexibleBox : public RenderBlock {
                               const OrderedFlexItemList&,
                               const WTF::Vector<LayoutUnit>& childSizes,
                               LayoutUnit availableFreeSpace,
-                              WTF::Vector<LineContext>& lineContexts);
+                              WTF::Vector<LineContext>&);
   void layoutColumnReverse(const OrderedFlexItemList&,
                            const WTF::Vector<LayoutUnit>& childSizes,
                            LayoutUnit crossAxisOffset,
