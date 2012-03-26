@@ -29,13 +29,13 @@ namespace WebCore {
 
 PassRefPtr<MediaQueryList> MediaQueryList::create(
     PassRefPtr<MediaQueryMatcher> vector,
-    PassRefPtr<MediaList> media,
+    PassRefPtr<MediaQuerySet> media,
     bool matches) {
   return adoptRef(new MediaQueryList(vector, media, matches));
 }
 
 MediaQueryList::MediaQueryList(PassRefPtr<MediaQueryMatcher> vector,
-                               PassRefPtr<MediaList> media,
+                               PassRefPtr<MediaQuerySet> media,
                                bool matches)
     : m_matcher(vector),
       m_media(media),

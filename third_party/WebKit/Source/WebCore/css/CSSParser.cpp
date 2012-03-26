@@ -1205,9 +1205,9 @@ bool CSSParser::parseDeclaration(StylePropertySet* declaration,
   return ok;
 }
 
-bool CSSParser::parseMediaQuery(MediaList* queries, const String& string) {
+PassOwnPtr<MediaQuery> CSSParser::parseMediaQuery(const String& string) {
   if (string.isEmpty())
-    return true;
+    return nullptr;
 
   ASSERT(!m_mediaQuery);
 
@@ -1217,13 +1217,7 @@ bool CSSParser::parseMediaQuery(MediaList* queries, const String& string) {
   setupParser("@-webkit-mediaquery ", string, "} ");
   cssyyparse(this);
 
-  bool ok = false;
-  if (m_mediaQuery) {
-    ok = true;
-    queries->appendMediaQuery(m_mediaQuery.release());
-  }
-
-  return ok;
+  return m_mediaQuery.release();
 }
 
 void CSSParser::addProperty(int propId,
@@ -9559,10 +9553,10 @@ PassOwnPtr<MediaQuery> CSSParser::sinkFloatingMediaQuery(MediaQuery* query) {
   return m_floatingMediaQuery.release();
 }
 
-MediaList* CSSParser::createMediaList() {
-  RefPtr<MediaList> list = MediaList::create();
-  MediaList* result = list.get();
-  m_parsedMediaLists.append(list.release());
+MediaQuerySet* CSSParser::createMediaQuerySet() {
+  RefPtr<MediaQuerySet> queries = MediaQuerySet::create();
+  MediaQuerySet* result = queries.get();
+  m_parsedMediaQuerySets.append(queries.release());
   return result;
 }
 
@@ -9576,7 +9570,7 @@ CSSRule* CSSParser::createCharsetRule(const CSSParserString& charset) {
 }
 
 CSSRule* CSSParser::createImportRule(const CSSParserString& url,
-                                     MediaList* media) {
+                                     MediaQuerySet* media) {
   if (!media || !m_styleSheet || !m_allowImportRules)
     return 0;
   RefPtr<CSSImportRule> rule = CSSImportRule::create(m_styleSheet, url, media);
@@ -9585,7 +9579,7 @@ CSSRule* CSSParser::createImportRule(const CSSParserString& url,
   return result;
 }
 
-CSSRule* CSSParser::createMediaRule(MediaList* media, RuleList* rules) {
+CSSRule* CSSParser::createMediaRule(MediaQuerySet* media, RuleList* rules) {
   if (!media || !rules || !m_styleSheet)
     return 0;
   m_allowImportRules = m_allowNamespaceDeclarations = false;
@@ -9852,7 +9846,7 @@ void CSSParser::updateLastSelectorLineAndPosition() {
   markRuleBodyStart();
 }
 
-void CSSParser::updateLastMediaLine(MediaList* media) {
+void CSSParser::updateLastMediaLine(MediaQuerySet* media) {
   media->setLastLine(m_lineNumber);
 }
 

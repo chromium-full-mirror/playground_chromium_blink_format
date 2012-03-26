@@ -306,8 +306,7 @@ PassRefPtr<CSSStyleSheet> DOMImplementation::createCSSStyleSheet(
   // FIXME: Media could have wrong syntax, in which case we should generate an
   // exception.
   RefPtr<CSSStyleSheet> sheet = CSSStyleSheet::create();
-  sheet->setMedia(
-      MediaList::createAllowingDescriptionSyntax(sheet.get(), media));
+  sheet->setMediaQueries(MediaQuerySet::createAllowingDescriptionSyntax(media));
   return sheet.release();
 }
 
