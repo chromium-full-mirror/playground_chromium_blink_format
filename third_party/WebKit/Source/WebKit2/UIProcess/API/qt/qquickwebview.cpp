@@ -142,18 +142,6 @@ bool QQuickWebViewPrivate::transparentBackground() const {
   return webPageProxy->drawsTransparentBackground();
 }
 
-void QQuickWebViewPrivate::enableMouseEvents() {
-  Q_Q(QQuickWebView);
-  q->setAcceptedMouseButtons(Qt::MouseButtonMask);
-  q->setAcceptHoverEvents(true);
-}
-
-void QQuickWebViewPrivate::disableMouseEvents() {
-  Q_Q(QQuickWebView);
-  q->setAcceptedMouseButtons(Qt::NoButton);
-  q->setAcceptHoverEvents(false);
-}
-
 QPointF QQuickWebViewPrivate::pageItemPos() {
   ASSERT(pageView);
   return pageView->pos();
@@ -525,6 +513,18 @@ void QQuickWebViewLegacyPrivate::updateViewportSize() {
   webPageProxy->drawingArea()->setSize(viewportSize, IntSize());
   webPageProxy->drawingArea()->setVisibleContentsRect(
       IntRect(IntPoint(), viewportSize), 1, FloatPoint());
+}
+
+void QQuickWebViewLegacyPrivate::enableMouseEvents() {
+  Q_Q(QQuickWebView);
+  q->setAcceptedMouseButtons(Qt::MouseButtonMask);
+  q->setAcceptHoverEvents(true);
+}
+
+void QQuickWebViewLegacyPrivate::disableMouseEvents() {
+  Q_Q(QQuickWebView);
+  q->setAcceptedMouseButtons(Qt::NoButton);
+  q->setAcceptHoverEvents(false);
 }
 
 QQuickWebViewFlickablePrivate::QQuickWebViewFlickablePrivate(
