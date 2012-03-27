@@ -247,6 +247,8 @@ class MockLayerTreeHostClient : public CCLayerTreeHostClient {
         webContext.release(), GraphicsContext3D::RenderDirectlyToHostWindow);
   }
 
+  virtual void didCommit() {}
+
   virtual void didCommitAndDrawFrame() { m_testHooks->didCommitAndDrawFrame(); }
 
   virtual void didCompleteSwapBuffers() {}

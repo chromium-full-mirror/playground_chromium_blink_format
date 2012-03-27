@@ -62,6 +62,7 @@ class CCLayerTreeHostClient {
                                    float pageScale) = 0;
   virtual PassRefPtr<GraphicsContext3D> createContext() = 0;
   virtual void didRecreateContext(bool success) = 0;
+  virtual void didCommit() = 0;
   virtual void didCommitAndDrawFrame() = 0;
   virtual void didCompleteSwapBuffers() = 0;
 
@@ -191,6 +192,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   // virtual for testing
   virtual void setNeedsCommit();
   void setNeedsRedraw();
+  bool commitRequested() const;
 
   void setAnimationEvents(PassOwnPtr<CCAnimationEventsVector>,
                           double wallClockTime);
