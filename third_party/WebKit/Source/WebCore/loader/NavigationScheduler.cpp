@@ -296,11 +296,11 @@ class ScheduledFormSubmission : public ScheduledNavigation {
     // avoid this by targeting
     // without leaving a time window. If we fail the check just silently drop
     // the form submission.
-    Frame* requestingFrame = m_submission->state()->sourceFrame();
-    if (!requestingFrame->loader()->shouldAllowNavigation(frame))
+    Document* requestingDocument = m_submission->state()->sourceDocument();
+    if (!requestingDocument->canNavigate(frame))
       return;
     FrameLoadRequest frameRequest(
-        requestingFrame->document()->securityOrigin());
+        requestingDocument->document()->securityOrigin());
     m_submission->populateFrameLoadRequest(frameRequest);
     frame->loader()->loadFrameRequest(
         frameRequest, lockHistory(), lockBackForwardList(),

@@ -704,6 +704,8 @@ class Document : public ContainerNode,
 
   virtual void disableEval();
 
+  bool canNavigate(Frame* targetFrame);
+
   CSSStyleSheet* pageUserSheet();
   void clearPageUserSheet();
   void updatePageUserSheet();

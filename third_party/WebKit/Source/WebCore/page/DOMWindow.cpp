@@ -885,11 +885,11 @@ void DOMWindow::close(ScriptExecutionContext* context) {
 
   if (context) {
     ASSERT(isMainThread());
-    Frame* activeFrame = static_cast<Document*>(context)->frame();
-    if (!activeFrame)
+    Document* activeDocument = static_cast<Document*>(context);
+    if (!activeDocument)
       return;
 
-    if (!activeFrame->loader()->shouldAllowNavigation(m_frame))
+    if (!activeDocument->canNavigate(m_frame))
       return;
   }
 
@@ -1624,11 +1624,11 @@ void DOMWindow::setLocation(const String& urlString,
   if (!isCurrentlyDisplayedInFrame())
     return;
 
-  Frame* activeFrame = activeWindow->frame();
-  if (!activeFrame)
+  Document* activeDocument = activeWindow->document();
+  if (!activeDocument)
     return;
 
-  if (!activeFrame->loader()->shouldAllowNavigation(m_frame))
+  if (!activeDocument->canNavigate(m_frame))
     return;
 
   Frame* firstFrame = firstWindow->frame();
@@ -1644,8 +1644,9 @@ void DOMWindow::setLocation(const String& urlString,
 
   // We want a new history item if we are processing a user gesture.
   m_frame->navigationScheduler()->scheduleLocationChange(
-      activeFrame->document()->securityOrigin(), completedURL,
-      activeFrame->loader()->outgoingReferrer(),
+      activeDocument->securityOrigin(),
+      // FIXME: What if activeDocument()->frame() is 0?
+      completedURL, activeDocument->frame()->loader()->outgoingReferrer(),
       locking != LockHistoryBasedOnGestureState ||
           !ScriptController::processingUserGesture(),
       locking != LockHistoryBasedOnGestureState);
@@ -1780,8 +1781,8 @@ PassRefPtr<DOMWindow> DOMWindow::open(const String& urlString,
                                       DOMWindow* firstWindow) {
   if (!isCurrentlyDisplayedInFrame())
     return 0;
-  Frame* activeFrame = activeWindow->frame();
-  if (!activeFrame)
+  Document* activeDocument = activeWindow->document();
+  if (!activeDocument)
     return 0;
   Frame* firstFrame = firstWindow->frame();
   if (!firstFrame)
@@ -1808,7 +1809,7 @@ PassRefPtr<DOMWindow> DOMWindow::open(const String& urlString,
       targetFrame = m_frame;
   }
   if (targetFrame) {
-    if (!activeFrame->loader()->shouldAllowNavigation(targetFrame))
+    if (!activeDocument->canNavigate(targetFrame))
       return 0;
 
     KURL completedURL = firstFrame->document()->completeURL(urlString);
@@ -1825,7 +1826,7 @@ PassRefPtr<DOMWindow> DOMWindow::open(const String& urlString,
     // determine the outgoing referrer. We replicate that behavior here.
     bool lockHistory = !ScriptController::processingUserGesture();
     targetFrame->navigationScheduler()->scheduleLocationChange(
-        activeFrame->document()->securityOrigin(), completedURL,
+        activeDocument->securityOrigin(), completedURL,
         firstFrame->loader()->outgoingReferrer(), lockHistory, false);
     return targetFrame->domWindow();
   }

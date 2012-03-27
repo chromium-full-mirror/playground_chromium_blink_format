@@ -1542,7 +1542,7 @@ void WebFrame::dispatchWillSubmitForm(FramePolicyFunction function,
   COMPtr<IPropertyBag> formValuesPropertyBag(
       AdoptCOM, COMPropertyBag<String>::createInstance(formValuesMap));
 
-  COMPtr<WebFrame> sourceFrame(kit(formState->sourceFrame()));
+  COMPtr<WebFrame> sourceFrame(kit(formState->sourceDocument()->frame()));
   if (SUCCEEDED(formDelegate->willSubmitForm(
           this, sourceFrame.get(), formElement.get(),
           formValuesPropertyBag.get(), setUpPolicyListener(function).get())))

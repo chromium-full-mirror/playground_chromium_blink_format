@@ -244,7 +244,7 @@ PassRefPtr<FormSubmission> FormSubmission::create(
                                   ? document->baseTarget()
                                   : copiedAttributes.target();
   RefPtr<FormState> formState =
-      FormState::create(form, formValues, document->frame(), trigger);
+      FormState::create(form, formValues, document, trigger);
   return adoptRef(new FormSubmission(
       copiedAttributes.method(), actionURL, targetOrBaseTarget, encodingType,
       formState.release(), formData.release(), boundary, lockHistory, event));

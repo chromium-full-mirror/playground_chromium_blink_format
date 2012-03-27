@@ -32,6 +32,8 @@
 #define BindingSecurity_h
 
 #include "BindingSecurityBase.h"
+#include "DOMWindow.h"
+#include "Document.h"
 #include "Element.h"
 #include "Frame.h"
 #include "GenericBinding.h"
@@ -65,8 +67,6 @@ class BindingSecurity : public BindingSecurityBase {
                                              Element*,
                                              const String& name,
                                              const String& value);
-
-  static bool shouldAllowNavigation(State<Binding>*, Frame*);
 
  private:
   explicit BindingSecurity() {}
@@ -153,13 +153,6 @@ bool BindingSecurity<Binding>::allowSettingSrcToJavascriptURL(
     return allowSettingFrameSrcToJavascriptUrl(
         state, static_cast<HTMLFrameElementBase*>(element), value);
   return true;
-}
-
-template <class Binding>
-bool BindingSecurity<Binding>::shouldAllowNavigation(State<Binding>* state,
-                                                     Frame* frame) {
-  Frame* activeFrame = state->activeFrame();
-  return activeFrame && activeFrame->loader()->shouldAllowNavigation(frame);
 }
 }
 
