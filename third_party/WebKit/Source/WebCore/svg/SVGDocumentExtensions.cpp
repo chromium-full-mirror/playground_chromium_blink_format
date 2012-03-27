@@ -46,8 +46,6 @@ SVGDocumentExtensions::SVGDocumentExtensions(Document* document)
     : m_document(document), m_resourcesCache(adoptPtr(new SVGResourcesCache)) {}
 
 SVGDocumentExtensions::~SVGDocumentExtensions() {
-  ASSERT(m_svgFontFaceElements.isEmpty());
-
   deleteAllValues(m_animatedElements);
   deleteAllValues(m_pendingResources);
   deleteAllValues(m_pendingResourcesForRemoval);
