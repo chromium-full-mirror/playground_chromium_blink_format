@@ -669,7 +669,6 @@ void QQuickWebViewFlickablePrivate::_q_contentViewportChanged(
   float scale = pageView->contentsScale();
 
   drawingArea->setVisibleContentsRect(visibleRect, scale, trajectoryVector);
-  webPageProxy->setFixedVisibleContentRect(visibleRect);
 }
 
 void QQuickWebViewFlickablePrivate::_q_suspend() {

@@ -455,6 +455,8 @@ void LayerTreeHostQt::setVisibleContentsRect(
   }
 
   scheduleLayerFlush();
+  if (m_webPage->useFixedLayout())
+    m_webPage->setFixedVisibleContentRect(rect);
 }
 
 void LayerTreeHostQt::renderNextFrame() {
