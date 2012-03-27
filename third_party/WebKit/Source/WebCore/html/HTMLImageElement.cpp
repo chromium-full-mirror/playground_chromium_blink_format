@@ -161,7 +161,7 @@ void HTMLImageElement::attach() {
   HTMLElement::attach();
 
   if (renderer() && renderer()->isImage() &&
-      m_imageLoader.haveFiredBeforeLoadEvent()) {
+      !m_imageLoader.hasPendingBeforeLoadEvent()) {
     RenderImage* renderImage = toRenderImage(renderer());
     RenderImageResource* renderImageResource = renderImage->imageResource();
     if (renderImageResource->hasImage())

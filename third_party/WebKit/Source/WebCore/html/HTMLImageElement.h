@@ -80,9 +80,12 @@ class HTMLImageElement : public HTMLElement {
 
   bool complete() const;
 
-  bool haveFiredLoadEvent() const { return m_imageLoader.haveFiredLoadEvent(); }
+  // FIXME: Why do we have two names for the same thing?
+  bool hasPendingLoadEvent() const {
+    return m_imageLoader.hasPendingLoadEvent();
+  }
   bool hasPendingActivity() const {
-    return !m_imageLoader.haveFiredLoadEvent();
+    return m_imageLoader.hasPendingLoadEvent();
   }
 
   virtual bool canContainRangeEndPoint() const { return false; }

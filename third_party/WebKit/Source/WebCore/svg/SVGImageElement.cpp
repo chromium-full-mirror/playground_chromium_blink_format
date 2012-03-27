@@ -198,7 +198,7 @@ RenderObject* SVGImageElement::createRenderer(RenderArena* arena,
 
 bool SVGImageElement::haveLoadedRequiredResources() {
   return !externalResourcesRequiredBaseValue() ||
-         m_imageLoader.haveFiredLoadEvent();
+         !m_imageLoader.hasPendingLoadEvent();
 }
 
 void SVGImageElement::attach() {

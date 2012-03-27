@@ -288,7 +288,7 @@ typedef Vector<GrouperItem> GrouperList;
 static GroupId calculateGroupId(Node* node) {
   if (node->inDocument() ||
       (node->hasTagName(HTMLNames::imgTag) &&
-       !static_cast<HTMLImageElement*>(node)->haveFiredLoadEvent()))
+       static_cast<HTMLImageElement*>(node)->hasPendingLoadEvent()))
     return GroupId(node->document());
 
   Node* root = node;
