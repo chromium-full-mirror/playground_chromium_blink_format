@@ -72,13 +72,6 @@ LayerCompositingThread::LayerCompositingThread(LayerType type,
       m_commitScheduled(false),
       m_tiler(tiler) {}
 
-LayerCompositingThread::~LayerCompositingThread() {
-  // Unfortunately, ThreadSafeShared<T> is hardwired to call T::~T().
-  // To switch threads in case the last reference is released on the
-  // WebKit thread, we send a sync message to the compositing thread.
-  destroyOnCompositingThread();
-}
-
 void LayerCompositingThread::destroyOnCompositingThread() {
   if (!isCompositingThread()) {
     dispatchSyncCompositingMessage(
@@ -86,6 +79,12 @@ void LayerCompositingThread::destroyOnCompositingThread() {
             &LayerCompositingThread::destroyOnCompositingThread, this));
     return;
   }
+
+  delete this;
+}
+
+LayerCompositingThread::~LayerCompositingThread() {
+  ASSERT(isCompositingThread());
 
   m_tiler->layerCompositingThreadDestroyed();
 
