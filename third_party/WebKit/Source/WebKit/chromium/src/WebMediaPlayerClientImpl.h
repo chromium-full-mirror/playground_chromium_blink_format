@@ -51,7 +51,6 @@ class AudioSourceProviderClient;
 namespace WebKit {
 
 class WebAudioSourceProvider;
-class WebMediaElement;
 class WebMediaPlayer;
 
 // This class serves as a bridge between WebCore::MediaPlayer and
@@ -69,9 +68,6 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
   static bool isEnabled();
   static void setIsEnabled(bool);
   static void registerSelf(WebCore::MediaEngineRegistrar);
-
-  static WebMediaPlayerClientImpl* fromMediaElement(
-      const WebMediaElement* element);
 
   // Returns the encapsulated WebKit::WebMediaPlayer.
   WebMediaPlayer* mediaPlayer() const;
