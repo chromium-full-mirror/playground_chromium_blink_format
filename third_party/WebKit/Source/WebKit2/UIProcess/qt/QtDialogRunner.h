@@ -62,7 +62,8 @@ class QtDialogRunner : public QEventLoop {
                                   const QString& prefilledUsername);
   bool initForFilePicker(QDeclarativeComponent*,
                          QQuickItem*,
-                         const QStringList& selectedFiles);
+                         const QStringList& selectedFiles,
+                         bool allowMultiple);
   bool initForDatabaseQuotaDialog(QDeclarativeComponent*,
                                   QQuickItem*,
                                   const QString& databaseName,
