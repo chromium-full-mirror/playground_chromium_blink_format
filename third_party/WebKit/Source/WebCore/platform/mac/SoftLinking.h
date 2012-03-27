@@ -64,7 +64,7 @@
                         ".framework/" #framework,                             \
                         RTLD_LAZY);                                           \
       return result;                                                          \
-    };                                                                        \
+    }();                                                                      \
     return frameworkLibrary;                                                  \
   }
 
