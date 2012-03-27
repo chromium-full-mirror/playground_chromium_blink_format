@@ -87,6 +87,8 @@ class InternalSettings : public RefCounted<InternalSettings>,
   void setPictographFontFamily(const String& family,
                                const String& script,
                                ExceptionCode&);
+  void setEnableScrollAnimator(bool enabled, ExceptionCode&);
+  bool scrollAnimatorEnabled(ExceptionCode&);
 
   void restoreTo(Settings*);
 
