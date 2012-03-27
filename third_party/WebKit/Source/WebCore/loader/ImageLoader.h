@@ -71,6 +71,7 @@ class ImageLoader : public CachedImageClient {
 
   static void dispatchPendingBeforeLoadEvents();
   static void dispatchPendingLoadEvents();
+  static void dispatchPendingErrorEvents();
 
  protected:
   virtual void notifyFinished(CachedResource*);
@@ -81,6 +82,7 @@ class ImageLoader : public CachedImageClient {
 
   void dispatchPendingBeforeLoadEvent();
   void dispatchPendingLoadEvent();
+  void dispatchPendingErrorEvent();
 
   RenderImageResource* renderImageResource();
   void updateRenderer();
@@ -90,6 +92,7 @@ class ImageLoader : public CachedImageClient {
   AtomicString m_failedLoadURL;
   bool m_firedBeforeLoad : 1;
   bool m_firedLoad : 1;
+  bool m_firedError : 1;
   bool m_imageComplete : 1;
   bool m_loadManually : 1;
 };
