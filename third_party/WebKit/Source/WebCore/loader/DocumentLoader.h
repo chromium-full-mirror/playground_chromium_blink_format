@@ -222,7 +222,7 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
 
   void setDefersLoading(bool);
 
-  void startLoadingMainResource(unsigned long identifier);
+  void startLoadingMainResource();
   void cancelMainResourceLoad(const ResourceError&);
 
   // Support iconDatabase in synchronous mode.
