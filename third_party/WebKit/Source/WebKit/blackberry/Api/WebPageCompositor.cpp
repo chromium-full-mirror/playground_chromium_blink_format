@@ -44,18 +44,12 @@ namespace WebKit {
 WebPageCompositorPrivate::WebPageCompositorPrivate(
     WebPagePrivate* page,
     WebPageCompositorClient* client)
-    : m_client(client),
-      m_webPage(page),
-      m_animationTimer(this, &WebPageCompositorPrivate::animationTimerFired),
-      m_timerClient(new Platform::GenericTimerClient(
-          Platform::userInterfaceThreadTimerClient())),
-      m_pendingAnimationFrame(0.0) {
-  m_animationTimer.setClient(m_timerClient);
+    : m_client(client), m_webPage(page), m_pendingAnimationFrame(0.0) {
+  setOneShot(true);  // one-shot animation client
 }
 
 WebPageCompositorPrivate::~WebPageCompositorPrivate() {
-  m_animationTimer.stop();
-  delete m_timerClient;
+  Platform::AnimationFrameRateController::instance()->removeClient(this);
 }
 
 void WebPageCompositorPrivate::setContext(
@@ -135,7 +129,7 @@ bool WebPageCompositorPrivate::drawLayers(const IntRect& dstRect,
     if (m_client)
       m_pendingAnimationFrame = m_client->requestAnimationFrame();
     else {
-      m_animationTimer.start(1.0 / 60.0);
+      Platform::AnimationFrameRateController::instance()->addClient(this);
       m_webPage->updateDelegatedOverlays();
     }
   }
@@ -147,7 +141,7 @@ void WebPageCompositorPrivate::releaseLayerResources() {
   m_layerRenderer->releaseLayerResources();
 }
 
-void WebPageCompositorPrivate::animationTimerFired() {
+void WebPageCompositorPrivate::animationFrameChanged() {
   BackingStore* backingStore = m_webPage->m_backingStore;
   if (!backingStore) {
     drawLayers(
