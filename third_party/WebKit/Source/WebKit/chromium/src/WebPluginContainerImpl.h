@@ -75,7 +75,6 @@ class WebPluginContainerImpl : public WebCore::PluginViewBase,
 
   // PluginViewBase methods
   virtual bool getFormValue(String&);
-  virtual bool wantWheelEvents();
 
   // Widget methods
   virtual void setFrameRect(const WebCore::IntRect&);
