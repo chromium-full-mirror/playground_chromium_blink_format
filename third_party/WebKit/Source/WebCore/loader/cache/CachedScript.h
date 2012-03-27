@@ -54,7 +54,6 @@ class CachedScript : public CachedResource {
   virtual void setEncoding(const String&);
   virtual String encoding() const;
   virtual void data(PassRefPtr<SharedBuffer> data, bool allDataReceived);
-  virtual void error(Status);
 
   virtual void destroyDecodedData();
 #if USE(JSC)

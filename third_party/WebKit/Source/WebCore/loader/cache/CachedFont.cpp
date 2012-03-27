@@ -198,11 +198,4 @@ void CachedFont::checkNotify() {
   while (CachedFontClient* c = w.next())
     c->fontLoaded(this);
 }
-
-void CachedFont::error(CachedResource::Status status) {
-  setStatus(status);
-  ASSERT(errorOccurred());
-  setLoading(false);
-  checkNotify();
-}
 }
