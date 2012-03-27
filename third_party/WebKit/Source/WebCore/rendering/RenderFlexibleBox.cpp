@@ -250,7 +250,7 @@ void RenderFlexibleBox::computePreferredLogicalWidths() {
 }
 
 void RenderFlexibleBox::layoutBlock(bool relayoutChildren,
-                                    int,
+                                    LayoutUnit,
                                     BlockLayoutPass) {
   ASSERT(needsLayout());
 
@@ -269,7 +269,7 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren,
   }
   computeInitialRegionRangeForBlock();
 
-  IntSize previousSize = size();
+  LayoutSize previousSize = size();
 
   setLogicalHeight(0);
   computeLogicalWidth();
