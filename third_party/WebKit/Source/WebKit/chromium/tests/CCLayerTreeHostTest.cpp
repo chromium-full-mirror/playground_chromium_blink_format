@@ -2063,6 +2063,7 @@ class CCLayerTreeHostTestLayerOcclusionWithFilters
     m_layerTreeHost->setRootLayer(0);
     m_layerTreeHost.clear();
 
+    CCLayerTreeHost::setNeedsFilterContext(false);
     endTest();
   }
 
@@ -2153,7 +2154,7 @@ class CCLayerTreeHostTestSetSingleLostContext
   virtual void afterTest() {}
 };
 
-TEST_F(CCLayerTreeHostTestSetSingleLostContext, DISABLED_runMultiThread) {
+TEST_F(CCLayerTreeHostTestSetSingleLostContext, runMultiThread) {
   runTestThreaded();
 }
 

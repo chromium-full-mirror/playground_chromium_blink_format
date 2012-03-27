@@ -179,6 +179,7 @@ class CCOcclusionTrackerTest : public testing::Test {
     m_root.clear();
     m_renderSurfaceLayerListChromium.clear();
     m_renderSurfaceLayerListImpl.clear();
+    CCLayerTreeHost::setNeedsFilterContext(false);
   }
 
   typename Types::ContentLayerType* createRoot(
