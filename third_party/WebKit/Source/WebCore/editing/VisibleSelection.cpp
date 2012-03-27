@@ -502,15 +502,17 @@ void VisibleSelection::adjustSelectionToAvoidCrossingShadowBoundaries() {
 
   if (m_baseIsFirst) {
     m_extent = startRootNode
-                   ? lastPositionInNode(startRootNode)
+                   ? lastPositionInOrAfterNode(startRootNode)
                    : positionBeforeNode(endRootNode->shadowAncestorNode());
     m_end = m_extent;
   } else {
     m_extent = endRootNode
-                   ? firstPositionInNode(endRootNode)
+                   ? firstPositionInOrBeforeNode(endRootNode)
                    : positionAfterNode(startRootNode->shadowAncestorNode());
     m_start = m_extent;
   }
+
+  ASSERT(m_start.anchorNode()->treeScope() == m_end.anchorNode()->treeScope());
 }
 
 void VisibleSelection::adjustSelectionToAvoidCrossingEditingBoundaries() {
