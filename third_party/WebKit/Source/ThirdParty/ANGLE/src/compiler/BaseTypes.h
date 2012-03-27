@@ -50,7 +50,9 @@ enum TBasicType {
   EbtSampler2DRect,       // Only valid if GL_ARB_texture_rectangle exists.
   EbtGuardSamplerEnd,     // non type:  see implementation of IsSampler()
   EbtStruct,
-  EbtAddress,  // should be deprecated??
+  EbtAddress,    // should be deprecated??
+  EbtInvariant,  // used as a type when qualifying a previously declared
+                 // variable as being invariant
 };
 
 inline const char* getBasicString(TBasicType t) {

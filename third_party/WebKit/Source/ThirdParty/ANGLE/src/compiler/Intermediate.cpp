@@ -1548,8 +1548,6 @@ TIntermTyped* TIntermConstantUnion::fold(TOperator op,
     newNode->setLine(getLine());
     return newNode;
   }
-
-  return this;
 }
 
 TIntermTyped* TIntermediate::promoteConstantUnion(TBasicType promoteTo,

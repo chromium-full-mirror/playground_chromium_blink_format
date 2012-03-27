@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2002-2011 The ANGLE Project Authors. All rights reserved.
+// Copyright (c) 2002-2012 The ANGLE Project Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 //
@@ -64,7 +64,8 @@ std::size_t VertexDataManager::writeAttributeData(
     ArrayVertexBuffer* vertexBuffer,
     GLint start,
     GLsizei count,
-    const VertexAttribute& attribute) {
+    const VertexAttribute& attribute,
+    GLsizei instances) {
   Buffer* buffer = attribute.mBoundBuffer.get();
 
   int inputStride = attribute.stride();
@@ -75,8 +76,8 @@ std::size_t VertexDataManager::writeAttributeData(
   void* output = NULL;
 
   if (vertexBuffer) {
-    output = vertexBuffer->map(attribute, spaceRequired(attribute, count),
-                               &streamOffset);
+    output = vertexBuffer->map(
+        attribute, spaceRequired(attribute, count, instances), &streamOffset);
   }
 
   if (output == NULL) {
@@ -94,7 +95,9 @@ std::size_t VertexDataManager::writeAttributeData(
     input = static_cast<const char*>(attribute.mPointer);
   }
 
-  input += inputStride * start;
+  if (instances == 0 || attribute.mDivisor == 0) {
+    input += inputStride * start;
+  }
 
   if (converter.identity && inputStride == elementSize) {
     memcpy(output, input, count * inputStride);
@@ -109,7 +112,8 @@ std::size_t VertexDataManager::writeAttributeData(
 
 GLenum VertexDataManager::prepareVertexData(GLint start,
                                             GLsizei count,
-                                            TranslatedAttribute* translated) {
+                                            TranslatedAttribute* translated,
+                                            GLsizei instances) {
   if (!mStreamingBuffer) {
     return GL_OUT_OF_MEMORY;
   }
@@ -134,7 +138,8 @@ GLenum VertexDataManager::prepareVertexData(GLint start,
       if (staticBuffer) {
         if (staticBuffer->size() == 0) {
           int totalCount = elementsInBuffer(attribs[i], buffer->size());
-          staticBuffer->addRequiredSpace(spaceRequired(attribs[i], totalCount));
+          staticBuffer->addRequiredSpace(
+              spaceRequired(attribs[i], totalCount, 0));
         } else if (staticBuffer->lookupAttribute(attribs[i]) == -1) {
           // This static buffer doesn't have matching attributes, so fall back
           // to using the streaming buffer
@@ -150,17 +155,19 @@ GLenum VertexDataManager::prepareVertexData(GLint start,
 
               if (staticBuffer == previousStaticBuffer) {
                 mStreamingBuffer->addRequiredSpace(
-                    spaceRequired(attribs[previous], count));
+                    spaceRequired(attribs[previous], count, instances));
               }
             }
           }
 
-          mStreamingBuffer->addRequiredSpace(spaceRequired(attribs[i], count));
+          mStreamingBuffer->addRequiredSpace(
+              spaceRequired(attribs[i], count, instances));
 
           buffer->invalidateStaticData();
         }
       } else {
-        mStreamingBuffer->addRequiredSpace(spaceRequired(attribs[i], count));
+        mStreamingBuffer->addRequiredSpace(
+            spaceRequired(attribs[i], count, instances));
       }
     }
   }
@@ -212,16 +219,20 @@ GLenum VertexDataManager::prepareVertexData(GLint start,
             int startIndex = attribs[i].mOffset / attribs[i].stride();
 
             streamOffset = writeAttributeData(staticBuffer, -startIndex,
-                                              totalCount, attribs[i]);
+                                              totalCount, attribs[i], 0);
           }
 
           if (streamOffset != -1) {
-            streamOffset += (start + attribs[i].mOffset / attribs[i].stride()) *
+            streamOffset += (attribs[i].mOffset / attribs[i].stride()) *
                             converter.outputElementSize;
+
+            if (instances == 0 || attribs[i].mDivisor == 0) {
+              streamOffset += start * converter.outputElementSize;
+            }
           }
         } else {
-          streamOffset =
-              writeAttributeData(mStreamingBuffer, start, count, attribs[i]);
+          streamOffset = writeAttributeData(mStreamingBuffer, start, count,
+                                            attribs[i], instances);
         }
 
         if (streamOffset == -1) {
@@ -230,6 +241,8 @@ GLenum VertexDataManager::prepareVertexData(GLint start,
 
         translated[i].vertexBuffer = vertexBuffer->getBuffer();
         translated[i].serial = vertexBuffer->getSerial();
+        translated[i].divisor = attribs[i].mDivisor;
+
         translated[i].type = converter.d3dDeclType;
         translated[i].stride = converter.outputElementSize;
         translated[i].offset = streamOffset;
@@ -259,6 +272,7 @@ GLenum VertexDataManager::prepareVertexData(GLint start,
 
         translated[i].vertexBuffer = mCurrentValueBuffer[i]->getBuffer();
         translated[i].serial = mCurrentValueBuffer[i]->getSerial();
+        translated[i].divisor = 0;
 
         translated[i].type = D3DDECLTYPE_FLOAT4;
         translated[i].stride = 0;
@@ -281,8 +295,15 @@ GLenum VertexDataManager::prepareVertexData(GLint start,
 }
 
 std::size_t VertexDataManager::spaceRequired(const VertexAttribute& attrib,
-                                             std::size_t count) const {
-  return formatConverter(attrib).outputElementSize * count;
+                                             std::size_t count,
+                                             GLsizei instances) const {
+  size_t elementSize = formatConverter(attrib).outputElementSize;
+
+  if (instances == 0 || attrib.mDivisor == 0) {
+    return elementSize * count;
+  } else {
+    return elementSize * ((instances + attrib.mDivisor - 1) / attrib.mDivisor);
+  }
 }
 
 // Mapping from OpenGL-ES vertex attrib type to D3D decl type:
@@ -599,13 +620,28 @@ struct Converter
          TRANSLATION_FOR_TYPE_NORM_SIZE(type, true, 4)}, \
   }
 
+#define TRANSLATIONS_FOR_TYPE_NO_NORM(type)               \
+  {                                                       \
+    {TRANSLATION_FOR_TYPE_NORM_SIZE(type, false, 1),      \
+     TRANSLATION_FOR_TYPE_NORM_SIZE(type, false, 2),      \
+     TRANSLATION_FOR_TYPE_NORM_SIZE(type, false, 3),      \
+     TRANSLATION_FOR_TYPE_NORM_SIZE(type, false, 4)},     \
+        {TRANSLATION_FOR_TYPE_NORM_SIZE(type, false, 1),  \
+         TRANSLATION_FOR_TYPE_NORM_SIZE(type, false, 2),  \
+         TRANSLATION_FOR_TYPE_NORM_SIZE(type, false, 3),  \
+         TRANSLATION_FOR_TYPE_NORM_SIZE(type, false, 4)}, \
+  }
+
 const VertexDataManager::TranslationDescription
     VertexDataManager::mPossibleTranslations
         [NUM_GL_VERTEX_ATTRIB_TYPES][2]
         [4] =  // [GL types as enumerated by typeIndex()][normalized][size-1]
-    {TRANSLATIONS_FOR_TYPE(GL_BYTE),  TRANSLATIONS_FOR_TYPE(GL_UNSIGNED_BYTE),
-     TRANSLATIONS_FOR_TYPE(GL_SHORT), TRANSLATIONS_FOR_TYPE(GL_UNSIGNED_SHORT),
-     TRANSLATIONS_FOR_TYPE(GL_FIXED), TRANSLATIONS_FOR_TYPE(GL_FLOAT)};
+    {TRANSLATIONS_FOR_TYPE(GL_BYTE),
+     TRANSLATIONS_FOR_TYPE(GL_UNSIGNED_BYTE),
+     TRANSLATIONS_FOR_TYPE(GL_SHORT),
+     TRANSLATIONS_FOR_TYPE(GL_UNSIGNED_SHORT),
+     TRANSLATIONS_FOR_TYPE_NO_NORM(GL_FIXED),
+     TRANSLATIONS_FOR_TYPE_NO_NORM(GL_FLOAT)};
 
 void VertexDataManager::checkVertexCaps(DWORD declTypes) {
   for (unsigned int i = 0; i < NUM_GL_VERTEX_ATTRIB_TYPES; i++) {

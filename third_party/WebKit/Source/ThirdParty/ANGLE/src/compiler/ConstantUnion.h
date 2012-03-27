@@ -11,6 +11,8 @@
 
 class ConstantUnion {
  public:
+  ConstantUnion() { iConst = 0; }
+
   POOL_ALLOCATOR_NEW_DELETE(GlobalPoolAllocator)
   void setIConst(int i) {
     iConst = i;
@@ -52,8 +54,6 @@ class ConstantUnion {
       default:
         return false;
     }
-
-    return false;
   }
 
   bool operator!=(const int i) const { return !operator==(i); }
@@ -76,8 +76,6 @@ class ConstantUnion {
       default:
         return false;  // Invalid operation, handled at semantic analysis
     }
-
-    return false;
   }
 
   bool operator<(const ConstantUnion& constant) const {
@@ -90,8 +88,6 @@ class ConstantUnion {
       default:
         return false;  // Invalid operation, handled at semantic analysis
     }
-
-    return false;
   }
 
   ConstantUnion operator+(const ConstantUnion& constant) const {

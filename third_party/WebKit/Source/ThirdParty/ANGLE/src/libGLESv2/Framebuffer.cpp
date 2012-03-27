@@ -38,7 +38,7 @@ Renderbuffer* Framebuffer::lookupRenderbuffer(GLenum type,
     buffer = NULL;
   } else if (type == GL_RENDERBUFFER) {
     buffer = context->getRenderbuffer(handle);
-  } else if (IsTextureTarget(type)) {
+  } else if (IsInternalTextureTarget(type)) {
     buffer = context->getTexture(handle)->getRenderbuffer(type);
   } else {
     UNREACHABLE();
@@ -64,19 +64,19 @@ void Framebuffer::setStencilbuffer(GLenum type, GLuint stencilbuffer) {
 
 void Framebuffer::detachTexture(GLuint texture) {
   if (mColorbufferPointer.id() == texture &&
-      IsTextureTarget(mColorbufferType)) {
+      IsInternalTextureTarget(mColorbufferType)) {
     mColorbufferType = GL_NONE;
     mColorbufferPointer.set(NULL);
   }
 
   if (mDepthbufferPointer.id() == texture &&
-      IsTextureTarget(mDepthbufferType)) {
+      IsInternalTextureTarget(mDepthbufferType)) {
     mDepthbufferType = GL_NONE;
     mDepthbufferPointer.set(NULL);
   }
 
   if (mStencilbufferPointer.id() == texture &&
-      IsTextureTarget(mStencilbufferType)) {
+      IsInternalTextureTarget(mStencilbufferType)) {
     mStencilbufferType = GL_NONE;
     mStencilbufferPointer.set(NULL);
   }
@@ -224,7 +224,7 @@ GLenum Framebuffer::completeness() {
       if (!gl::IsColorRenderable(colorbuffer->getInternalFormat())) {
         return GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT;
       }
-    } else if (IsTextureTarget(mColorbufferType)) {
+    } else if (IsInternalTextureTarget(mColorbufferType)) {
       if (IsCompressed(colorbuffer->getInternalFormat())) {
         return GL_FRAMEBUFFER_UNSUPPORTED;
       }

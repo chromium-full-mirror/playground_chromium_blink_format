@@ -11,8 +11,6 @@
 
 #include "RefCountObject.h"
 
-namespace gl {
-
 RefCountObject::RefCountObject(GLuint id) {
   mId = id;
   mRefCount = 0;
@@ -43,5 +41,4 @@ void RefCountObjectBindingPointer::set(RefCountObject* newObject) {
     mObject->release();
 
   mObject = newObject;
-}
 }

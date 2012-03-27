@@ -359,7 +359,7 @@ bool ConfigSet::getConfigs(EGLConfig* configs,
           match = config->mStencilSize >= attribute[1];
           break;
         case EGL_CONFIG_CAVEAT:
-          match = config->mConfigCaveat == attribute[1];
+          match = config->mConfigCaveat == (EGLenum)attribute[1];
           break;
         case EGL_CONFIG_ID:
           match = config->mConfigID == attribute[1];
@@ -368,7 +368,7 @@ bool ConfigSet::getConfigs(EGLConfig* configs,
           match = config->mLevel >= attribute[1];
           break;
         case EGL_NATIVE_RENDERABLE:
-          match = config->mNativeRenderable == attribute[1];
+          match = config->mNativeRenderable == (EGLBoolean)attribute[1];
           break;
         case EGL_NATIVE_VISUAL_TYPE:
           match = config->mNativeVisualType == attribute[1];
@@ -383,7 +383,7 @@ bool ConfigSet::getConfigs(EGLConfig* configs,
           match = (config->mSurfaceType & attribute[1]) == attribute[1];
           break;
         case EGL_TRANSPARENT_TYPE:
-          match = config->mTransparentType == attribute[1];
+          match = config->mTransparentType == (EGLenum)attribute[1];
           break;
         case EGL_TRANSPARENT_BLUE_VALUE:
           match = config->mTransparentBlueValue == attribute[1];
@@ -395,10 +395,10 @@ bool ConfigSet::getConfigs(EGLConfig* configs,
           match = config->mTransparentRedValue == attribute[1];
           break;
         case EGL_BIND_TO_TEXTURE_RGB:
-          match = config->mBindToTextureRGB == attribute[1];
+          match = config->mBindToTextureRGB == (EGLBoolean)attribute[1];
           break;
         case EGL_BIND_TO_TEXTURE_RGBA:
-          match = config->mBindToTextureRGBA == attribute[1];
+          match = config->mBindToTextureRGBA == (EGLBoolean)attribute[1];
           break;
         case EGL_MIN_SWAP_INTERVAL:
           match = config->mMinSwapInterval == attribute[1];
@@ -413,7 +413,7 @@ bool ConfigSet::getConfigs(EGLConfig* configs,
           match = config->mAlphaMaskSize >= attribute[1];
           break;
         case EGL_COLOR_BUFFER_TYPE:
-          match = config->mColorBufferType == attribute[1];
+          match = config->mColorBufferType == (EGLenum)attribute[1];
           break;
         case EGL_RENDERABLE_TYPE:
           match = (config->mRenderableType & attribute[1]) == attribute[1];

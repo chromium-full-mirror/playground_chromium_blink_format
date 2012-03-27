@@ -85,8 +85,6 @@ EGLDisplay __stdcall eglGetDisplay(EGLNativeDisplayType display_id) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_NO_DISPLAY);
   }
-
-  return EGL_NO_DISPLAY;
 }
 
 EGLBoolean __stdcall eglInitialize(EGLDisplay dpy,
@@ -117,8 +115,6 @@ EGLBoolean __stdcall eglInitialize(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglTerminate(EGLDisplay dpy) {
@@ -137,8 +133,6 @@ EGLBoolean __stdcall eglTerminate(EGLDisplay dpy) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 const char* __stdcall eglQueryString(EGLDisplay dpy, EGLint name) {
@@ -166,8 +160,6 @@ const char* __stdcall eglQueryString(EGLDisplay dpy, EGLint name) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, (const char*)NULL);
   }
-
-  return NULL;
 }
 
 EGLBoolean __stdcall eglGetConfigs(EGLDisplay dpy,
@@ -200,8 +192,6 @@ EGLBoolean __stdcall eglGetConfigs(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglChooseConfig(EGLDisplay dpy,
@@ -238,8 +228,6 @@ EGLBoolean __stdcall eglChooseConfig(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglGetConfigAttrib(EGLDisplay dpy,
@@ -266,8 +254,6 @@ EGLBoolean __stdcall eglGetConfigAttrib(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLSurface __stdcall eglCreateWindowSurface(EGLDisplay dpy,
@@ -297,8 +283,6 @@ EGLSurface __stdcall eglCreateWindowSurface(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_NO_SURFACE);
   }
-
-  return EGL_NO_SURFACE;
 }
 
 EGLSurface __stdcall eglCreatePbufferSurface(EGLDisplay dpy,
@@ -320,8 +304,6 @@ EGLSurface __stdcall eglCreatePbufferSurface(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_NO_SURFACE);
   }
-
-  return EGL_NO_SURFACE;
 }
 
 EGLSurface __stdcall eglCreatePixmapSurface(EGLDisplay dpy,
@@ -347,8 +329,6 @@ EGLSurface __stdcall eglCreatePixmapSurface(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_NO_SURFACE);
   }
-
-  return EGL_NO_SURFACE;
 }
 
 EGLBoolean __stdcall eglDestroySurface(EGLDisplay dpy, EGLSurface surface) {
@@ -373,8 +353,6 @@ EGLBoolean __stdcall eglDestroySurface(EGLDisplay dpy, EGLSurface surface) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglQuerySurface(EGLDisplay dpy,
@@ -458,8 +436,6 @@ EGLBoolean __stdcall eglQuerySurface(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglQuerySurfacePointerANGLE(EGLDisplay dpy,
@@ -495,8 +471,6 @@ EGLBoolean __stdcall eglQuerySurfacePointerANGLE(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglBindAPI(EGLenum api) {
@@ -520,8 +494,6 @@ EGLBoolean __stdcall eglBindAPI(EGLenum api) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLenum __stdcall eglQueryAPI(void) {
@@ -534,8 +506,6 @@ EGLenum __stdcall eglQueryAPI(void) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglWaitClient(void) {
@@ -548,8 +518,6 @@ EGLBoolean __stdcall eglWaitClient(void) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglReleaseThread(void) {
@@ -563,8 +531,6 @@ EGLBoolean __stdcall eglReleaseThread(void) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLSurface __stdcall eglCreatePbufferFromClientBuffer(
@@ -594,8 +560,6 @@ EGLSurface __stdcall eglCreatePbufferFromClientBuffer(
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_NO_SURFACE);
   }
-
-  return EGL_NO_SURFACE;
 }
 
 EGLBoolean __stdcall eglSurfaceAttrib(EGLDisplay dpy,
@@ -621,8 +585,6 @@ EGLBoolean __stdcall eglSurfaceAttrib(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglBindTexImage(EGLDisplay dpy,
@@ -665,8 +627,6 @@ EGLBoolean __stdcall eglBindTexImage(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglReleaseTexImage(EGLDisplay dpy,
@@ -707,8 +667,6 @@ EGLBoolean __stdcall eglReleaseTexImage(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglSwapInterval(EGLDisplay dpy, EGLint interval) {
@@ -734,8 +692,6 @@ EGLBoolean __stdcall eglSwapInterval(EGLDisplay dpy, EGLint interval) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLContext __stdcall eglCreateContext(EGLDisplay dpy,
@@ -764,7 +720,7 @@ EGLContext __stdcall eglCreateContext(EGLDisplay dpy,
           case EGL_CONTEXT_OPENGL_ROBUST_ACCESS_EXT:
             if (attribute[1] == EGL_TRUE) {
               return error(EGL_BAD_CONFIG, EGL_NO_CONTEXT);  // Unimplemented
-              robust_access = true;
+              // robust_access = true;
             } else if (attribute[1] != EGL_FALSE)
               return error(EGL_BAD_ATTRIBUTE, EGL_NO_CONTEXT);
             break;
@@ -807,8 +763,6 @@ EGLContext __stdcall eglCreateContext(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_NO_CONTEXT);
   }
-
-  return EGL_NO_CONTEXT;
 }
 
 EGLBoolean __stdcall eglDestroyContext(EGLDisplay dpy, EGLContext ctx) {
@@ -832,8 +786,6 @@ EGLBoolean __stdcall eglDestroyContext(EGLDisplay dpy, EGLContext ctx) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglMakeCurrent(EGLDisplay dpy,
@@ -874,11 +826,6 @@ EGLBoolean __stdcall eglMakeCurrent(EGLDisplay dpy,
       UNIMPLEMENTED();  // FIXME
     }
 
-    egl::Surface* previousDraw =
-        static_cast<egl::Surface*>(egl::getCurrentDrawSurface());
-    egl::Surface* previousRead =
-        static_cast<egl::Surface*>(egl::getCurrentReadSurface());
-
     egl::setCurrentDisplay(dpy);
     egl::setCurrentDrawSurface(draw);
     egl::setCurrentReadSurface(read);
@@ -889,8 +836,6 @@ EGLBoolean __stdcall eglMakeCurrent(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLContext __stdcall eglGetCurrentContext(void) {
@@ -903,8 +848,6 @@ EGLContext __stdcall eglGetCurrentContext(void) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_NO_CONTEXT);
   }
-
-  return EGL_NO_CONTEXT;
 }
 
 EGLSurface __stdcall eglGetCurrentSurface(EGLint readdraw) {
@@ -923,8 +866,6 @@ EGLSurface __stdcall eglGetCurrentSurface(EGLint readdraw) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_NO_SURFACE);
   }
-
-  return EGL_NO_SURFACE;
 }
 
 EGLDisplay __stdcall eglGetCurrentDisplay(void) {
@@ -937,8 +878,6 @@ EGLDisplay __stdcall eglGetCurrentDisplay(void) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_NO_DISPLAY);
   }
-
-  return EGL_NO_DISPLAY;
 }
 
 EGLBoolean __stdcall eglQueryContext(EGLDisplay dpy,
@@ -964,8 +903,6 @@ EGLBoolean __stdcall eglQueryContext(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglWaitGL(void) {
@@ -978,8 +915,6 @@ EGLBoolean __stdcall eglWaitGL(void) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglWaitNative(EGLint engine) {
@@ -992,8 +927,6 @@ EGLBoolean __stdcall eglWaitNative(EGLint engine) {
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglSwapBuffers(EGLDisplay dpy, EGLSurface surface) {
@@ -1052,8 +985,6 @@ EGLBoolean __stdcall eglCopyBuffers(EGLDisplay dpy,
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, EGL_FALSE);
   }
-
-  return EGL_FALSE;
 }
 
 EGLBoolean __stdcall eglPostSubBufferNV(EGLDisplay dpy,
@@ -1122,7 +1053,5 @@ __eglMustCastToProperFunctionPointerType __stdcall eglGetProcAddress(
   } catch (std::bad_alloc&) {
     return error(EGL_BAD_ALLOC, (__eglMustCastToProperFunctionPointerType)NULL);
   }
-
-  return NULL;
 }
 }
