@@ -78,6 +78,7 @@ class RenderImage : public RenderReplaced {
 
   virtual void paintIntoRect(GraphicsContext*, const LayoutRect&);
   virtual void paint(PaintInfo&, const LayoutPoint&);
+  virtual void layout();
 
   virtual void intrinsicSizeChanged() {
     if (m_imageResource)
@@ -102,9 +103,6 @@ class RenderImage : public RenderReplaced {
                            const LayoutPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction);
-
-  virtual LayoutUnit computeReplacedLogicalWidth(
-      bool includeMaxWidth = true) const;
 
   IntSize imageSizeForError(CachedImage*) const;
   void imageDimensionsChanged(bool imageSizeChanged, const IntRect* = 0);

@@ -68,7 +68,7 @@ class SVGImage : public Image {
   virtual String filenameExtension() const;
 
   virtual void setContainerSize(const IntSize&);
-  virtual bool usesContainerSize() const;
+  virtual bool usesContainerSize() const { return true; }
   virtual void computeIntrinsicDimensions(Length& intrinsicWidth,
                                           Length& intrinsicHeight,
                                           FloatSize& intrinsicRatio,
