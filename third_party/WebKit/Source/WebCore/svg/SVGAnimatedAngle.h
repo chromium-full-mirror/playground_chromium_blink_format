@@ -49,6 +49,13 @@ class SVGAnimatedAngleAnimator : public SVGAnimatedTypeAnimator {
   virtual ~SVGAnimatedAngleAnimator() {}
 
   virtual PassOwnPtr<SVGAnimatedType> constructFromString(const String&);
+  virtual PassOwnPtr<SVGAnimatedType> startAnimValAnimation(
+      const Vector<SVGAnimatedProperty*>&);
+  virtual void stopAnimValAnimation(const Vector<SVGAnimatedProperty*>&);
+  virtual void resetAnimValToBaseVal(const Vector<SVGAnimatedProperty*>&,
+                                     SVGAnimatedType*);
+  virtual void animValWillChange(const Vector<SVGAnimatedProperty*>&);
+  virtual void animValDidChange(const Vector<SVGAnimatedProperty*>&);
 
   virtual void calculateFromAndToValues(OwnPtr<SVGAnimatedType>& fromValue,
                                         OwnPtr<SVGAnimatedType>& toValue,
