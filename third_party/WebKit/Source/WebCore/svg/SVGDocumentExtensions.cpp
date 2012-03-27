@@ -46,6 +46,8 @@ SVGDocumentExtensions::SVGDocumentExtensions(Document* document)
     : m_document(document), m_resourcesCache(adoptPtr(new SVGResourcesCache)) {}
 
 SVGDocumentExtensions::~SVGDocumentExtensions() {
+  ASSERT(m_svgFontFaceElements.isEmpty());
+
   deleteAllValues(m_animatedElements);
   deleteAllValues(m_pendingResources);
   deleteAllValues(m_pendingResourcesForRemoval);
@@ -450,6 +452,19 @@ void SVGDocumentExtensions::removeAllElementReferencesForTarget(
        vectorIt != vectorEnd; ++vectorIt)
     (*vectorIt)->svgAttributeChanged(XLinkNames::hrefAttr);
 }
+
+#if ENABLE(SVG_FONTS)
+void SVGDocumentExtensions::registerSVGFontFaceElement(
+    SVGFontFaceElement* element) {
+  m_svgFontFaceElements.add(element);
+}
+
+void SVGDocumentExtensions::unregisterSVGFontFaceElement(
+    SVGFontFaceElement* element) {
+  ASSERT(m_svgFontFaceElements.contains(element));
+  m_svgFontFaceElements.remove(element);
+}
+#endif
 }
 
 #endif
