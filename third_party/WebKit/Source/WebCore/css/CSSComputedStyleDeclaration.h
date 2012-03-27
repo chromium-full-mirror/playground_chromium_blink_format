@@ -29,6 +29,7 @@
 namespace WebCore {
 
 class CSSPrimitiveValue;
+class CSSPropertyLonghand;
 class CSSValueList;
 class CSSValuePool;
 class Color;
@@ -129,10 +130,9 @@ class CSSComputedStyleDeclaration : public CSSStyleDeclaration {
 #endif
 
   PassRefPtr<CSSValueList> getCSSPropertyValuesForShorthandProperties(
-      const int* properties,
-      size_t) const;
+      const CSSPropertyLonghand&) const;
   PassRefPtr<CSSValueList> getCSSPropertyValuesForSidesShorthand(
-      const int* properties) const;
+      const CSSPropertyLonghand&) const;
 
   RefPtr<Node> m_node;
   PseudoId m_pseudoElementSpecifier;
