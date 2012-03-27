@@ -384,7 +384,10 @@ class Page : public Supplementable<Page> {
 
   void suspendActiveDOMObjectsAndAnimations();
   void resumeActiveDOMObjectsAndAnimations();
-
+#ifndef NDEBUG
+  void setIsPainting(bool painting) { m_isPainting = painting; }
+  bool isPainting() const { return m_isPainting; }
+#endif
  private:
   void initGroup();
 
@@ -484,6 +487,9 @@ class Page : public Supplementable<Page> {
   Region m_relevantPaintedRegion;
   Region m_relevantUnpaintedRegion;
   bool m_isCountingRelevantRepaintedObjects;
+#ifndef NDEBUG
+  bool m_isPainting;
+#endif
 };
 
 }  // namespace WebCore

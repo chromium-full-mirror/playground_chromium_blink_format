@@ -1241,6 +1241,10 @@ void RenderLayerBacking::paintContents(const GraphicsLayer* graphicsLayer,
                                        GraphicsContext& context,
                                        GraphicsLayerPaintingPhase paintingPhase,
                                        const IntRect& clip) {
+#ifndef NDEBUG
+  if (Page* page = renderer()->frame()->page())
+    page->setIsPainting(true);
+#endif
   if (graphicsLayer == m_graphicsLayer.get() ||
       graphicsLayer == m_foregroundLayer.get() ||
       graphicsLayer == m_maskLayer.get()) {
@@ -1272,6 +1276,10 @@ void RenderLayerBacking::paintContents(const GraphicsLayer* graphicsLayer,
     m_owningLayer->paintResizer(&context, IntPoint(), transformedClip);
     context.restore();
   }
+#ifndef NDEBUG
+  if (Page* page = renderer()->frame()->page())
+    page->setIsPainting(false);
+#endif
 }
 
 float RenderLayerBacking::pageScaleFactor() const {
@@ -1293,6 +1301,13 @@ bool RenderLayerBacking::showDebugBorders(const GraphicsLayer*) const {
 bool RenderLayerBacking::showRepaintCounter(const GraphicsLayer*) const {
   return compositor() ? compositor()->compositorShowRepaintCounter() : false;
 }
+
+#ifndef NDEBUG
+void RenderLayerBacking::verifyNotPainting() {
+  ASSERT(!renderer()->frame()->page() ||
+         !renderer()->frame()->page()->isPainting());
+}
+#endif
 
 bool RenderLayerBacking::startAnimation(double timeOffset,
                                         const Animation* anim,
