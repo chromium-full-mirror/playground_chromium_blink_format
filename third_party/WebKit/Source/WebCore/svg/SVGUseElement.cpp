@@ -190,7 +190,8 @@ void SVGUseElement::insertedIntoDocument() {
   SVGStyledTransformableElement::insertedIntoDocument();
   ASSERT(!m_targetElementInstance || !isWellFormedDocument(document()));
   ASSERT(!hasPendingResources() || !isWellFormedDocument(document()));
-  buildPendingResource();
+  if (!m_wasInsertedByParser)
+    buildPendingResource();
   SVGExternalResourcesRequired::insertedIntoDocument(this);
 }
 
@@ -256,7 +257,8 @@ void SVGUseElement::svgAttributeChanged(const QualifiedName& attrName) {
       m_cachedDocument->removeClient(this);
       m_cachedDocument = 0;
     }
-    buildPendingResource();
+    if (!m_wasInsertedByParser)
+      buildPendingResource();
     return;
   }
 
@@ -273,7 +275,8 @@ void SVGUseElement::svgAttributeChanged(const QualifiedName& attrName) {
 }
 
 bool SVGUseElement::willRecalcStyle(StyleChange) {
-  if (m_needsShadowTreeRecreation && renderer() && needsStyleRecalc())
+  if (!m_wasInsertedByParser && m_needsShadowTreeRecreation && renderer() &&
+      needsStyleRecalc())
     buildPendingResource();
   return true;
 }
@@ -1033,6 +1036,10 @@ bool SVGUseElement::instanceTreeIsLoading(
 void SVGUseElement::finishParsingChildren() {
   SVGStyledTransformableElement::finishParsingChildren();
   SVGExternalResourcesRequired::finishParsingChildren();
+  if (m_wasInsertedByParser) {
+    buildPendingResource();
+    m_wasInsertedByParser = false;
+  }
 }
 }
 
