@@ -111,6 +111,10 @@ void addOpacityTransitionToController(WebCore::CCLayerAnimationController&,
                                       float startOpacity,
                                       float endOpacity,
                                       bool useTimingFunction);
+void addAnimatedTransformToController(WebCore::CCLayerAnimationController&,
+                                      double duration,
+                                      int deltaX,
+                                      int deltaY);
 
 void addOpacityTransitionToLayer(WebCore::LayerChromium&,
                                  double duration,
