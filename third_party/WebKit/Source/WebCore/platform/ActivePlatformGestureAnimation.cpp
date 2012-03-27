@@ -57,7 +57,7 @@ ActivePlatformGestureAnimation::ActivePlatformGestureAnimation(
       m_target(target) {
 #if PLATFORM(CHROMIUM)
   TRACE_EVENT_START1("input", "GestureAnimation", this, "curve",
-                     curve->debugName());
+                     m_curve->debugName());
 #endif
 }
 
