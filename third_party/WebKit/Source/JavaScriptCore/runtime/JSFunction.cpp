@@ -67,14 +67,16 @@ JSFunction* JSFunction::create(ExecState* exec,
                                Intrinsic intrinsic,
                                NativeFunction nativeConstructor) {
   NativeExecutable* executable;
-#if ENABLE(JIT)
+#if !ENABLE(JIT)
+  UNUSED_PARAM(intrinsic);
+#else
   if (intrinsic != NoIntrinsic && exec->globalData().canUseJIT()) {
     ASSERT(nativeConstructor == callHostFunctionAsConstructor);
     executable = exec->globalData().getHostFunction(nativeFunction, intrinsic);
   } else
 #endif
-    executable =
-        exec->globalData().getHostFunction(nativeFunction, nativeConstructor);
+  executable =
+      exec->globalData().getHostFunction(nativeFunction, nativeConstructor);
 
   JSFunction* function = new (NotNull, allocateCell<JSFunction>(*exec->heap()))
       JSFunction(exec, globalObject, globalObject->functionStructure());
