@@ -1603,8 +1603,8 @@ float RenderText::width(unsigned from,
   return w;
 }
 
-LayoutRect RenderText::linesBoundingBox() const {
-  LayoutRect result;
+IntRect RenderText::linesBoundingBox() const {
+  IntRect result;
 
   ASSERT(!firstTextBox() ==
          !lastTextBox());  // Either both are null or both exist.

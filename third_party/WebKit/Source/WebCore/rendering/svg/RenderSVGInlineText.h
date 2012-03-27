@@ -67,7 +67,7 @@ class RenderSVGInlineText : public RenderText {
   virtual LayoutRect localCaretRect(InlineBox*,
                                     int caretOffset,
                                     LayoutUnit* extraWidthToEndOfLine = 0);
-  virtual LayoutRect linesBoundingBox() const;
+  virtual IntRect linesBoundingBox() const;
   virtual InlineTextBox* createTextBox();
 
   float m_scalingFactor;

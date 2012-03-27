@@ -54,7 +54,7 @@ class RenderInline : public RenderBoxModelObject {
   virtual LayoutSize offsetFromContainer(RenderObject*,
                                          const LayoutPoint&) const;
 
-  LayoutRect linesBoundingBox() const;
+  IntRect linesBoundingBox() const;
   LayoutRect linesVisualOverflowBoundingBox() const;
 
   InlineFlowBox* createAndAppendInlineFlowBox();

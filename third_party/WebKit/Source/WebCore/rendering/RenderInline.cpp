@@ -947,13 +947,13 @@ VisiblePosition RenderInline::positionForPoint(const LayoutPoint& point) {
   return RenderBoxModelObject::positionForPoint(point);
 }
 
-LayoutRect RenderInline::linesBoundingBox() const {
+IntRect RenderInline::linesBoundingBox() const {
   if (!alwaysCreateLineBoxes()) {
     ASSERT(!firstLineBox());
-    return enclosingLayoutRect(culledInlineBoundingBox(this));
+    return enclosingIntRect(culledInlineBoundingBox(this));
   }
 
-  LayoutRect result;
+  IntRect result;
 
   // See <rdar://problem/5289721>, for an unknown reason the linked list here is
   // sometimes inconsistent, first is non-zero and last is zero.  We have been
@@ -983,7 +983,7 @@ LayoutRect RenderInline::linesBoundingBox() const {
                                : lastLineBox()->logicalBottom() - x;
     float height = isHorizontal ? lastLineBox()->logicalBottom() - y
                                 : logicalRightSide - logicalLeftSide;
-    result = enclosingLayoutRect(FloatRect(x, y, width, height));
+    result = enclosingIntRect(FloatRect(x, y, width, height));
   }
 
   return result;

@@ -768,7 +768,7 @@ void RenderLayer::updateLayerPosition() {
                                        // subtract it out when done.
   if (renderer()->isRenderInline()) {
     RenderInline* inlineFlow = toRenderInline(renderer());
-    LayoutRect lineBox = inlineFlow->linesBoundingBox();
+    IntRect lineBox = inlineFlow->linesBoundingBox();
     setSize(lineBox.size());
     inlineBoundingBoxOffset = toSize(lineBox.location());
     localPoint += inlineBoundingBoxOffset;
