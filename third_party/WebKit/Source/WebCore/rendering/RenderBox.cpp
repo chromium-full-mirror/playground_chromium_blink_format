@@ -1984,10 +1984,10 @@ void RenderBox::computeLogicalWidthInRegion(
 
   if (isInline() && !isInlineBlockOrInlineTable()) {
     // just calculate margins
-    setMarginStart(miminumValueForLength(styleToUse->marginStart(),
+    setMarginStart(minimumValueForLength(styleToUse->marginStart(),
                                          containerLogicalWidth));
     setMarginEnd(
-        miminumValueForLength(styleToUse->marginEnd(), containerLogicalWidth));
+        minimumValueForLength(styleToUse->marginEnd(), containerLogicalWidth));
     if (treatAsReplaced)
       setLogicalWidth(
           max<LayoutUnit>(floatValueForLength(logicalWidthLength, 0) +
@@ -2036,10 +2036,10 @@ void RenderBox::computeLogicalWidthInRegion(
 
   // Margin calculations.
   if (logicalWidthLength.isAuto() || hasPerpendicularContainingBlock) {
-    setMarginStart(miminumValueForLength(styleToUse->marginStart(),
+    setMarginStart(minimumValueForLength(styleToUse->marginStart(),
                                          containerLogicalWidth));
     setMarginEnd(
-        miminumValueForLength(styleToUse->marginEnd(), containerLogicalWidth));
+        minimumValueForLength(styleToUse->marginEnd(), containerLogicalWidth));
   } else
     computeInlineDirectionMargins(cb, containerLogicalWidth, logicalWidth());
 
@@ -2068,9 +2068,9 @@ LayoutUnit RenderBox::computeLogicalWidthInRegionUsing(
 
   if (logicalWidth.isIntrinsicOrAuto()) {
     LayoutUnit marginStart =
-        miminumValueForLength(styleToUse->marginStart(), availableLogicalWidth);
+        minimumValueForLength(styleToUse->marginStart(), availableLogicalWidth);
     LayoutUnit marginEnd =
-        miminumValueForLength(styleToUse->marginEnd(), availableLogicalWidth);
+        minimumValueForLength(styleToUse->marginEnd(), availableLogicalWidth);
     logicalWidthResult = availableLogicalWidth - marginStart - marginEnd;
 
     if (shrinkToAvoidFloats() && cb->containsFloats())
@@ -2178,9 +2178,9 @@ void RenderBox::computeInlineDirectionMargins(RenderBlock* containingBlock,
   if (isFloating() || isInline()) {
     // Inline blocks/tables and floats don't have their margins increased.
     containingBlock->setMarginStartForChild(
-        this, miminumValueForLength(marginStartLength, containerWidth));
+        this, minimumValueForLength(marginStartLength, containerWidth));
     containingBlock->setMarginEndForChild(
-        this, miminumValueForLength(marginEndLength, containerWidth));
+        this, minimumValueForLength(marginEndLength, containerWidth));
     return;
   }
 
@@ -2231,9 +2231,9 @@ void RenderBox::computeInlineDirectionMargins(RenderBlock* containingBlock,
   // (css2.1, 10.3.3).  In that case
   // auto margins will just turn into 0.
   containingBlock->setMarginStartForChild(
-      this, miminumValueForLength(marginStartLength, containerWidth));
+      this, minimumValueForLength(marginStartLength, containerWidth));
   containingBlock->setMarginEndForChild(
-      this, miminumValueForLength(marginEndLength, containerWidth));
+      this, minimumValueForLength(marginEndLength, containerWidth));
 }
 
 RenderBoxRegionInfo* RenderBox::renderBoxRegionInfo(
@@ -2647,7 +2647,7 @@ LayoutUnit RenderBox::computeReplacedLogicalWidthUsing(
                                 : containingBlockLogicalWidthForContent();
       if (cw > 0)
         return computeContentBoxLogicalWidth(
-            miminumValueForLength(logicalWidth, cw));
+            minimumValueForLength(logicalWidth, cw));
     }
     // fall through
     default:
@@ -2808,10 +2808,10 @@ void RenderBox::computeBlockDirectionMargins(RenderBlock* containingBlock) {
 
   RenderStyle* containingBlockStyle = containingBlock->style();
   containingBlock->setMarginBeforeForChild(
-      this, miminumValueForLength(
+      this, minimumValueForLength(
                 style()->marginBeforeUsing(containingBlockStyle), cw));
   containingBlock->setMarginAfterForChild(
-      this, miminumValueForLength(
+      this, minimumValueForLength(
                 style()->marginAfterUsing(containingBlockStyle), cw));
 }
 
@@ -3342,9 +3342,9 @@ void RenderBox::computePositionedLogicalWidthUsing(
 
     // Calculate margins, 'auto' margins are ignored.
     marginLogicalLeftValue =
-        miminumValueForLength(marginLogicalLeft, containerLogicalWidth);
+        minimumValueForLength(marginLogicalLeft, containerLogicalWidth);
     marginLogicalRightValue =
-        miminumValueForLength(marginLogicalRight, containerLogicalWidth);
+        minimumValueForLength(marginLogicalRight, containerLogicalWidth);
 
     const LayoutUnit availableSpace =
         containerLogicalWidth -
@@ -3723,9 +3723,9 @@ void RenderBox::computePositionedLogicalHeightUsing(
 
     // Calculate margins, 'auto' margins are ignored.
     marginBeforeValue =
-        miminumValueForLength(marginBefore, containerLogicalHeight);
+        minimumValueForLength(marginBefore, containerLogicalHeight);
     marginAfterValue =
-        miminumValueForLength(marginAfter, containerLogicalHeight);
+        minimumValueForLength(marginAfter, containerLogicalHeight);
 
     const LayoutUnit availableSpace =
         containerLogicalHeight -

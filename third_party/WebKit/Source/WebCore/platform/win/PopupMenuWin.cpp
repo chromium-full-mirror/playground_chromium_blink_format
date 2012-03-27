@@ -666,7 +666,7 @@ void PopupMenuWin::paint(const IntRect& damageRect, HDC hdc) {
       if (RenderTheme::defaultTheme()->popupOptionSupportsTextIndent() &&
           itemStyle.textDirection() == LTR)
         textX +=
-            miminumValueForLength(itemStyle.textIndent(), itemRect.width());
+            minimumValueForLength(itemStyle.textIndent(), itemRect.width());
       int textY = itemRect.y() + itemFont.fontMetrics().ascent() +
                   (itemRect.height() - itemFont.fontMetrics().height()) / 2;
       context.drawBidiText(itemFont, textRun, IntPoint(textX, textY));

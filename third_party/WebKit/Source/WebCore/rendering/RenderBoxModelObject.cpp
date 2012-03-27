@@ -585,7 +585,7 @@ LayoutUnit RenderBoxModelObject::paddingTop(PaddingOptions) const {
   Length padding = style()->paddingTop();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return miminumValueForLength(padding, w);
+  return minimumValueForLength(padding, w);
 }
 
 LayoutUnit RenderBoxModelObject::paddingBottom(PaddingOptions) const {
@@ -593,7 +593,7 @@ LayoutUnit RenderBoxModelObject::paddingBottom(PaddingOptions) const {
   Length padding = style()->paddingBottom();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return miminumValueForLength(padding, w);
+  return minimumValueForLength(padding, w);
 }
 
 LayoutUnit RenderBoxModelObject::paddingLeft(PaddingOptions) const {
@@ -601,7 +601,7 @@ LayoutUnit RenderBoxModelObject::paddingLeft(PaddingOptions) const {
   Length padding = style()->paddingLeft();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return miminumValueForLength(padding, w);
+  return minimumValueForLength(padding, w);
 }
 
 LayoutUnit RenderBoxModelObject::paddingRight(PaddingOptions) const {
@@ -609,7 +609,7 @@ LayoutUnit RenderBoxModelObject::paddingRight(PaddingOptions) const {
   Length padding = style()->paddingRight();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return miminumValueForLength(padding, w);
+  return minimumValueForLength(padding, w);
 }
 
 LayoutUnit RenderBoxModelObject::paddingBefore(PaddingOptions) const {
@@ -617,7 +617,7 @@ LayoutUnit RenderBoxModelObject::paddingBefore(PaddingOptions) const {
   Length padding = style()->paddingBefore();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return miminumValueForLength(padding, w);
+  return minimumValueForLength(padding, w);
 }
 
 LayoutUnit RenderBoxModelObject::paddingAfter(PaddingOptions) const {
@@ -625,7 +625,7 @@ LayoutUnit RenderBoxModelObject::paddingAfter(PaddingOptions) const {
   Length padding = style()->paddingAfter();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return miminumValueForLength(padding, w);
+  return minimumValueForLength(padding, w);
 }
 
 LayoutUnit RenderBoxModelObject::paddingStart(PaddingOptions) const {
@@ -633,7 +633,7 @@ LayoutUnit RenderBoxModelObject::paddingStart(PaddingOptions) const {
   Length padding = style()->paddingStart();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return miminumValueForLength(padding, w);
+  return minimumValueForLength(padding, w);
 }
 
 LayoutUnit RenderBoxModelObject::paddingEnd(PaddingOptions) const {
@@ -641,7 +641,7 @@ LayoutUnit RenderBoxModelObject::paddingEnd(PaddingOptions) const {
   Length padding = style()->paddingEnd();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return miminumValueForLength(padding, w);
+  return minimumValueForLength(padding, w);
 }
 
 RoundedRect RenderBoxModelObject::getBackgroundRoundedRect(
@@ -1288,7 +1288,7 @@ void RenderBoxModelObject::calculateBackgroundImageGeometry(
   EFillRepeat backgroundRepeatX = fillLayer->repeatX();
   EFillRepeat backgroundRepeatY = fillLayer->repeatY();
 
-  LayoutUnit xPosition = miminumValueForLength(
+  LayoutUnit xPosition = minimumValueForLength(
       fillLayer->xPosition(),
       positioningAreaSize.width() - geometry.tileSize().width(), true);
   if (backgroundRepeatX == RepeatFill)
@@ -1300,7 +1300,7 @@ void RenderBoxModelObject::calculateBackgroundImageGeometry(
   else
     geometry.setNoRepeatX(xPosition + left);
 
-  LayoutUnit yPosition = miminumValueForLength(
+  LayoutUnit yPosition = minimumValueForLength(
       fillLayer->yPosition(),
       positioningAreaSize.height() - geometry.tileSize().height(), true);
   if (backgroundRepeatY == RepeatFill)

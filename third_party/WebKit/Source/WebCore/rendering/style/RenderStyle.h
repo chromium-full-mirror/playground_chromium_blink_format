@@ -802,7 +802,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
       return fontMetrics().lineSpacing();
 
     if (lh.isPercent())
-      return miminumValueForLength(lh, fontSize());
+      return minimumValueForLength(lh, fontSize());
 
     return lh.value();
   }

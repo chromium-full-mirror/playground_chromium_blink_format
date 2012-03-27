@@ -28,7 +28,7 @@ namespace WebCore {
 
 struct Length;
 
-int miminumValueForLength(Length,
+int minimumValueForLength(Length,
                           int maximumValue,
                           bool roundPercentages = false);
 int valueForLength(Length, int maximumValue, bool roundPercentages = false);
