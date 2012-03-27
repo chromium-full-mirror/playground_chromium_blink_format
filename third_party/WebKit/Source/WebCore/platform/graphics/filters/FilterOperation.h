@@ -90,6 +90,8 @@ class FilterOperation : public RefCounted<FilterOperation> {
   // under this operation, such as blur.
   virtual bool movesPixels() const { return false; }
 
+  virtual PassRefPtr<FilterOperation> clone() const = 0;
+
  protected:
   FilterOperation(OperationType type) : m_type(type) {}
 
@@ -100,6 +102,10 @@ class DefaultFilterOperation : public FilterOperation {
  public:
   static PassRefPtr<DefaultFilterOperation> create(OperationType type) {
     return adoptRef(new DefaultFilterOperation(type));
+  }
+
+  virtual PassRefPtr<FilterOperation> clone() const {
+    return adoptRef(new DefaultFilterOperation(m_type));
   }
 
  private:
@@ -118,6 +124,10 @@ class PassthroughFilterOperation : public FilterOperation {
     return adoptRef(new PassthroughFilterOperation());
   }
 
+  virtual PassRefPtr<FilterOperation> clone() const {
+    return adoptRef(new PassthroughFilterOperation());
+  }
+
  private:
   virtual bool operator==(const FilterOperation& o) const {
     return isSameType(o);
@@ -132,6 +142,11 @@ class ReferenceFilterOperation : public FilterOperation {
       const AtomicString& reference,
       OperationType type) {
     return adoptRef(new ReferenceFilterOperation(reference, type));
+  }
+
+  virtual PassRefPtr<FilterOperation> clone() const {
+    // AtomicString is thread-hostile, so we can't be cloned.
+    return 0;
   }
 
   virtual bool affectsOpacity() const { return true; }
@@ -163,6 +178,10 @@ class BasicColorMatrixFilterOperation : public FilterOperation {
       double amount,
       OperationType type) {
     return adoptRef(new BasicColorMatrixFilterOperation(amount, type));
+  }
+
+  virtual PassRefPtr<FilterOperation> clone() const {
+    return adoptRef(new BasicColorMatrixFilterOperation(m_amount, m_type));
   }
 
   double amount() const { return m_amount; }
@@ -198,6 +217,11 @@ class BasicComponentTransferFilterOperation : public FilterOperation {
     return adoptRef(new BasicComponentTransferFilterOperation(amount, type));
   }
 
+  virtual PassRefPtr<FilterOperation> clone() const {
+    return adoptRef(
+        new BasicComponentTransferFilterOperation(m_amount, m_type));
+  }
+
   double amount() const { return m_amount; }
 
   virtual bool affectsOpacity() const { return m_type == OPACITY; }
@@ -231,6 +255,11 @@ class GammaFilterOperation : public FilterOperation {
                                                  OperationType type) {
     return adoptRef(
         new GammaFilterOperation(amplitude, exponent, offset, type));
+  }
+
+  virtual PassRefPtr<FilterOperation> clone() const {
+    return adoptRef(
+        new GammaFilterOperation(m_amplitude, m_exponent, m_offset, m_type));
   }
 
   double amplitude() const { return m_amplitude; }
@@ -272,6 +301,10 @@ class BlurFilterOperation : public FilterOperation {
     return adoptRef(new BlurFilterOperation(stdDeviation, type));
   }
 
+  virtual PassRefPtr<FilterOperation> clone() const {
+    return adoptRef(new BlurFilterOperation(m_stdDeviation, m_type));
+  }
+
   Length stdDeviation() const { return m_stdDeviation; }
 
   virtual bool affectsOpacity() const { return true; }
@@ -305,6 +338,11 @@ class DropShadowFilterOperation : public FilterOperation {
                                                       OperationType type) {
     return adoptRef(
         new DropShadowFilterOperation(x, y, stdDeviation, color, type));
+  }
+
+  virtual PassRefPtr<FilterOperation> clone() const {
+    return adoptRef(new DropShadowFilterOperation(m_x, m_y, m_stdDeviation,
+                                                  m_color, m_type));
   }
 
   int x() const { return m_x; }
