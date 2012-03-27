@@ -146,6 +146,14 @@ static inline bool layerOpacityIsOpaque(LayerChromium* layer) {
   return layer->opacity() == 1 && !layer->opacityIsAnimating();
 }
 
+static inline bool transformToParentIsKnown(CCLayerImpl*) {
+  return true;
+}
+
+static inline bool transformToParentIsKnown(LayerChromium* layer) {
+  return !layer->transformIsAnimating();
+}
+
 template <typename LayerType>
 static bool subtreeShouldRenderToSeparateSurface(
     LayerType* layer,
@@ -183,6 +191,15 @@ static bool subtreeShouldRenderToSeparateSurface(
   // treated as a 3D object by its parent (i.e. parent does preserve-3d).
   if (layer->parent() && layer->parent()->preserves3D() &&
       !layer->preserves3D() && descendantDrawsContent)
+    return true;
+
+  // On the main thread side, animating transforms are unknown, and may cause a
+  // RenderSurface on the impl side.
+  // Since they are cheap, we create a rendersurface for all animating
+  // transforms to cover these cases, and so
+  // that we can consider descendants as not animating relative to their target
+  // to aid culling.
+  if (!transformToParentIsKnown(layer) && descendantDrawsContent)
     return true;
 
   // If the layer clips its descendants but it is not axis-aligned with respect
@@ -398,12 +415,11 @@ static bool calculateDrawTransformsAndVisibilityInternal(
   TransformationMatrix combinedTransform = parentMatrix;
   combinedTransform = combinedTransform.multiply(layerLocalTransform);
 
-  bool layerIsInAnimatingSubtreeForSurface = layer->transformIsAnimating();
-  bool layerIsInAnimatingSubtreeForScreen = layer->transformIsAnimating();
+  bool animatingTransformToTarget = layer->transformIsAnimating();
+  bool animatingTransformToScreen = animatingTransformToTarget;
   if (layer->parent()) {
-    layerIsInAnimatingSubtreeForSurface |=
-        layer->parent()->drawTransformIsAnimating();
-    layerIsInAnimatingSubtreeForScreen |=
+    animatingTransformToTarget |= layer->parent()->drawTransformIsAnimating();
+    animatingTransformToScreen |=
         layer->parent()->screenSpaceTransformIsAnimating();
   }
 
@@ -449,13 +465,12 @@ static bool calculateDrawTransformsAndVisibilityInternal(
     renderSurface->setOriginTransform(surfaceOriginTransform);
 
     renderSurface->setTargetSurfaceTransformsAreAnimating(
-        layerIsInAnimatingSubtreeForSurface);
+        animatingTransformToTarget);
     renderSurface->setScreenSpaceTransformsAreAnimating(
-        layerIsInAnimatingSubtreeForScreen);
-    layerIsInAnimatingSubtreeForSurface = false;
-    layer->setDrawTransformIsAnimating(layerIsInAnimatingSubtreeForSurface);
-    layer->setScreenSpaceTransformIsAnimating(
-        layerIsInAnimatingSubtreeForScreen);
+        animatingTransformToScreen);
+    animatingTransformToTarget = false;
+    layer->setDrawTransformIsAnimating(animatingTransformToTarget);
+    layer->setScreenSpaceTransformIsAnimating(animatingTransformToScreen);
 
     // Update the aggregate hierarchy matrix to include the transform of the
     // newly created RenderSurface.
@@ -485,9 +500,8 @@ static bool calculateDrawTransformsAndVisibilityInternal(
     renderSurfaceLayerList.append(layer);
   } else {
     layer->setDrawTransform(combinedTransform);
-    layer->setDrawTransformIsAnimating(layerIsInAnimatingSubtreeForSurface);
-    layer->setScreenSpaceTransformIsAnimating(
-        layerIsInAnimatingSubtreeForScreen);
+    layer->setDrawTransformIsAnimating(animatingTransformToTarget);
+    layer->setScreenSpaceTransformIsAnimating(animatingTransformToScreen);
     transformedLayerRect =
         enclosingIntRect(layer->drawTransform().mapRect(layerRect));
 
