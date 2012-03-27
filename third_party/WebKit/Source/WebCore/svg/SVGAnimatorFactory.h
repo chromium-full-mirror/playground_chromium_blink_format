@@ -25,6 +25,7 @@
 #include "SVGAnimatedBoolean.h"
 #include "SVGAnimatedColor.h"
 #include "SVGAnimatedInteger.h"
+#include "SVGAnimatedIntegerOptionalInteger.h"
 #include "SVGAnimatedLength.h"
 #include "SVGAnimatedLengthList.h"
 #include "SVGAnimatedNumber.h"
@@ -63,6 +64,9 @@ class SVGAnimatorFactory {
       case AnimatedInteger:
         return adoptPtr(
             new SVGAnimatedIntegerAnimator(animationElement, contextElement));
+      case AnimatedIntegerOptionalInteger:
+        return adoptPtr(new SVGAnimatedIntegerOptionalIntegerAnimator(
+            animationElement, contextElement));
       case AnimatedLength:
         return adoptPtr(
             new SVGAnimatedLengthAnimator(animationElement, contextElement));

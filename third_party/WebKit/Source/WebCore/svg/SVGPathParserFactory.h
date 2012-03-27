@@ -67,7 +67,7 @@ class SVGPathParserFactory {
                                       float);
   bool getSVGPathSegAtLengthFromSVGPathByteStream(SVGPathByteStream*,
                                                   float length,
-                                                  unsigned long& pathSeg);
+                                                  unsigned& pathSeg);
   bool getTotalLengthOfSVGPathByteStream(SVGPathByteStream*,
                                          float& totalLength);
   bool getPointAtLengthOfSVGPathByteStream(SVGPathByteStream*,

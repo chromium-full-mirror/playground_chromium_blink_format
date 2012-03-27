@@ -62,7 +62,7 @@ class SVGPathElement : public SVGStyledTransformableElement,
 
   float getTotalLength();
   FloatPoint getPointAtLength(float distance);
-  unsigned long getPathSegAtLength(float distance);
+  unsigned getPathSegAtLength(float distance);
 
   PassRefPtr<SVGPathSegClosePath> createSVGPathSegClosePath(
       SVGPathSegRole role = PathSegUndefinedRole);

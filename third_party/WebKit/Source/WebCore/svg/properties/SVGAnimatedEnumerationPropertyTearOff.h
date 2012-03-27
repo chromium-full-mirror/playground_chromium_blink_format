@@ -29,9 +29,9 @@ namespace WebCore {
 
 template <typename EnumType>
 class SVGAnimatedEnumerationPropertyTearOff
-    : public SVGAnimatedStaticPropertyTearOff<int> {
+    : public SVGAnimatedStaticPropertyTearOff<unsigned short> {
  public:
-  virtual void setBaseVal(const int& property, ExceptionCode& ec) {
+  virtual void setBaseVal(const unsigned short& property, ExceptionCode& ec) {
     // All SVG enumeration values, that are allowed to be set via SVG DOM start
     // with 1, 0 corresponds to unknown and is not settable through SVG DOM.
     if (property <= 0 ||
@@ -39,7 +39,7 @@ class SVGAnimatedEnumerationPropertyTearOff
       ec = SVGException::SVG_INVALID_VALUE_ERR;
       return;
     }
-    SVGAnimatedStaticPropertyTearOff<int>::setBaseVal(property, ec);
+    SVGAnimatedStaticPropertyTearOff<unsigned short>::setBaseVal(property, ec);
   }
 
   static PassRefPtr<SVGAnimatedEnumerationPropertyTearOff<EnumType>> create(
@@ -50,12 +50,12 @@ class SVGAnimatedEnumerationPropertyTearOff
     ASSERT(contextElement);
     return adoptRef(new SVGAnimatedEnumerationPropertyTearOff<EnumType>(
         contextElement, attributeName, animatedPropertyType,
-        reinterpret_cast<int&>(property)));
+        reinterpret_cast<unsigned short&>(property)));
   }
 
   EnumType& currentAnimatedValue() {
-    return reinterpret_cast<EnumType&>(
-        SVGAnimatedStaticPropertyTearOff<int>::currentAnimatedValue());
+    return reinterpret_cast<EnumType&>(SVGAnimatedStaticPropertyTearOff<
+                                       unsigned short>::currentAnimatedValue());
   }
 
  private:
@@ -63,11 +63,11 @@ class SVGAnimatedEnumerationPropertyTearOff
       SVGElement* contextElement,
       const QualifiedName& attributeName,
       AnimatedPropertyType animatedPropertyType,
-      int& property)
-      : SVGAnimatedStaticPropertyTearOff<int>(contextElement,
-                                              attributeName,
-                                              animatedPropertyType,
-                                              property) {}
+      unsigned short& property)
+      : SVGAnimatedStaticPropertyTearOff<unsigned short>(contextElement,
+                                                         attributeName,
+                                                         animatedPropertyType,
+                                                         property) {}
 };
 }
 

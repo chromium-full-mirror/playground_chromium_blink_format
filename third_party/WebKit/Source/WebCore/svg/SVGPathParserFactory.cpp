@@ -285,7 +285,7 @@ bool SVGPathParserFactory::buildAnimatedSVGPathByteStream(
 bool SVGPathParserFactory::getSVGPathSegAtLengthFromSVGPathByteStream(
     SVGPathByteStream* stream,
     float length,
-    unsigned long& pathSeg) {
+    unsigned& pathSeg) {
   ASSERT(stream);
   if (stream->isEmpty())
     return false;

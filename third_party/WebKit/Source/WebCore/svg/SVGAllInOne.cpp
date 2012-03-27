@@ -37,6 +37,7 @@
 #include "SVGAnimatedBoolean.cpp"
 #include "SVGAnimatedColor.cpp"
 #include "SVGAnimatedInteger.cpp"
+#include "SVGAnimatedIntegerOptionalInteger.cpp"
 #include "SVGAnimatedLength.cpp"
 #include "SVGAnimatedLengthList.cpp"
 #include "SVGAnimatedNumber.cpp"
