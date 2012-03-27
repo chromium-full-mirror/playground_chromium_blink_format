@@ -34,10 +34,11 @@ namespace WebCore {
 
 class GraphicsContext3D;
 class TextureAllocator;
+class TextureCopier;
 
 class CCTextureUpdater {
  public:
-  CCTextureUpdater(TextureAllocator*);
+  CCTextureUpdater(TextureAllocator*, TextureCopier*);
   ~CCTextureUpdater();
 
   void append(LayerTextureUpdater::Texture*,
@@ -55,6 +56,7 @@ class CCTextureUpdater {
   void clear();
 
   TextureAllocator* allocator() { return m_allocator; }
+  TextureCopier* copier() { return m_copier; }
 
  private:
   struct UpdateEntry {
@@ -69,6 +71,7 @@ class CCTextureUpdater {
                      Vector<UpdateEntry>&);
 
   TextureAllocator* m_allocator;
+  TextureCopier* m_copier;
   size_t m_entryIndex;
   Vector<UpdateEntry> m_entries;
   Vector<UpdateEntry> m_partialEntries;

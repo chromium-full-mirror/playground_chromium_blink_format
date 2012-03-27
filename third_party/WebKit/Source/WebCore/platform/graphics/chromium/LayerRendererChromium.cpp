@@ -44,6 +44,7 @@
 #include "PlatformColor.h"
 #include "RenderSurfaceChromium.h"
 #include "TextStream.h"
+#include "TextureCopier.h"
 #include "TextureManager.h"
 #include "TraceEvent.h"
 #include "TrackingTextureAllocator.h"
@@ -1504,6 +1505,7 @@ bool LayerRendererChromium::initializeSharedObjects() {
       TextureManager::create(TextureManager::highLimitBytes(viewportSize()),
                              TextureManager::reclaimLimitBytes(viewportSize()),
                              m_capabilities.maxTextureSize);
+  m_textureCopier = AcceleratedTextureCopier::create(m_context.get());
   m_contentsTextureAllocator =
       TrackingTextureAllocator::create(m_context.get());
   m_renderSurfaceTextureAllocator =
@@ -1854,6 +1856,7 @@ void LayerRendererChromium::cleanupSharedObjects() {
   if (m_offscreenFramebufferId)
     GLC(m_context.get(),
         m_context->deleteFramebuffer(m_offscreenFramebufferId));
+  m_textureCopier.clear();
 
   releaseRenderSurfaceTextures();
 }

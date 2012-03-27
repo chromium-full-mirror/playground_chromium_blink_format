@@ -72,7 +72,6 @@ class Canvas2DLayerChromium : public CanvasLayerChromium {
   bool m_contextLost;
   IntSize m_size;
   unsigned m_backTextureId;
-  Platform3DObject m_fbo;
   // When m_useDoubleBuffering is true, the compositor will draw using a copy of
   // the
   // canvas' backing texture. This option should be used with the compositor
