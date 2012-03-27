@@ -59,7 +59,7 @@ class TestContentLayerChromium : public LayerChromium {
   TestContentLayerChromium() : LayerChromium() {}
 
   virtual bool drawsContent() const { return true; }
-  virtual Region opaqueContentsRegion() const {
+  virtual Region visibleContentOpaqueRegion() const {
     return intersection(m_opaqueContentsRect, visibleLayerRect());
   }
   void setOpaqueContentsRect(const IntRect& opaqueContentsRect) {
@@ -74,7 +74,7 @@ class TestContentLayerImpl : public CCLayerImpl {
  public:
   TestContentLayerImpl(int id) : CCLayerImpl(id) { setDrawsContent(true); }
 
-  virtual Region opaqueContentsRegion() const {
+  virtual Region visibleContentOpaqueRegion() const {
     return intersection(m_opaqueContentsRect, visibleLayerRect());
   }
   void setOpaqueContentsRect(const IntRect& opaqueContentsRect) {

@@ -64,7 +64,7 @@ class TiledLayerChromium : public LayerChromium {
 
   virtual void reserveTextures();
 
-  virtual Region opaqueContentsRegion() const;
+  virtual Region visibleContentOpaqueRegion() const;
 
  protected:
   TiledLayerChromium();

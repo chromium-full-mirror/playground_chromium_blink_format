@@ -1594,7 +1594,7 @@ class TestLayerChromium : public LayerChromium {
 
   virtual bool drawsContent() const { return true; }
 
-  virtual Region opaqueContentsRegion() const {
+  virtual Region visibleContentOpaqueRegion() const {
     return intersection(m_opaqueContentsRect, visibleLayerRect());
   }
   void setOpaqueContentsRect(const IntRect& opaqueContentsRect) {

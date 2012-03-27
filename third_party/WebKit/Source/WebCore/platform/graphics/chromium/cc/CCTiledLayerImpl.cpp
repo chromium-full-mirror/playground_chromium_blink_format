@@ -236,7 +236,7 @@ void CCTiledLayerImpl::pushTileProperties(int i,
   tile->setOpaqueRect(opaqueRect);
 }
 
-Region CCTiledLayerImpl::opaqueContentsRegion() const {
+Region CCTiledLayerImpl::visibleContentOpaqueRegion() const {
   if (m_skipsDraw)
     return Region();
 
