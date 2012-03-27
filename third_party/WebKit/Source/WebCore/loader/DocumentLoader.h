@@ -204,8 +204,8 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   }  // null if no client redirect occurred.
   String clientRedirectDestinationForHistory() const { return urlForHistory(); }
   void setClientRedirectSourceForHistory(
-      const String& clientedirectSourceForHistory) {
-    m_clientRedirectSourceForHistory = clientedirectSourceForHistory;
+      const String& clientRedirectSourceForHistory) {
+    m_clientRedirectSourceForHistory = clientRedirectSourceForHistory;
   }
 
   String serverRedirectSourceForHistory() const {
