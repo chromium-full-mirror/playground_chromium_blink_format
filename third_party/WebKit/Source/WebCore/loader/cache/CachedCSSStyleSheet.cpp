@@ -119,6 +119,13 @@ void CachedCSSStyleSheet::checkNotify() {
                         m_decoder->encoding().name(), this);
 }
 
+void CachedCSSStyleSheet::error(CachedResource::Status status) {
+  setStatus(status);
+  ASSERT(errorOccurred());
+  setLoading(false);
+  checkNotify();
+}
+
 bool CachedCSSStyleSheet::canUseSheet(bool enforceMIMEType,
                                       bool* hasValidMIMEType) const {
   if (errorOccurred())
