@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2003, 2006 Apple Computer, Inc.  All rights reserved.
  * Copyright (C) 2006 Samuel Weinig <sam.weinig@gmail.com>
- * Copyright (C) 2009 Google Inc. All rights reserved.
+ * Copyright (C) 2009, 2012 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -94,6 +94,7 @@ class ResourceRequestBase {
   void setHTTPContentType(const String& httpContentType) {
     setHTTPHeaderField("Content-Type", httpContentType);
   }
+  void clearHTTPContentType();
 
   String httpReferrer() const { return httpHeaderField("Referer"); }
   void setHTTPReferrer(const String& httpReferrer) {
@@ -111,11 +112,13 @@ class ResourceRequestBase {
   void setHTTPUserAgent(const String& httpUserAgent) {
     setHTTPHeaderField("User-Agent", httpUserAgent);
   }
+  void clearHTTPUserAgent();
 
   String httpAccept() const { return httpHeaderField("Accept"); }
   void setHTTPAccept(const String& httpAccept) {
     setHTTPHeaderField("Accept", httpAccept);
   }
+  void clearHTTPAccept();
 
   void setResponseContentDispositionEncodingFallbackArray(
       const String& encoding1,
