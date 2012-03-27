@@ -793,7 +793,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   bool isLeftToRightDirection() const { return direction() == LTR; }
 
   Length lineHeight() const { return inherited->line_height; }
-  int computedLineHeight() const {
+  int computedLineHeight(RenderView* renderView = 0) const {
     const Length& lh = inherited->line_height;
 
     // Negative value means the line height is not set.  Use the font's built-in
@@ -803,6 +803,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
     if (lh.isPercent())
       return minimumValueForLength(lh, fontSize());
+
+    if (lh.isViewportRelative())
+      return valueForLength(lh, 0, renderView);
 
     return lh.value();
   }
@@ -1671,6 +1674,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 
   RoundedRect getRoundedBorderFor(const LayoutRect& borderRect,
+                                  RenderView* = 0,
                                   bool includeLogicalLeftEdge = true,
                                   bool includeLogicalRightEdge = true) const;
   RoundedRect getRoundedInnerBorderFor(

@@ -145,7 +145,7 @@ void RenderReplaced::paint(PaintInfo& paintInfo,
       // foreground content that gets painted.
       paintInfo.context->save();
       paintInfo.context->addRoundedRectClip(
-          style()->getRoundedBorderFor(paintRect));
+          style()->getRoundedBorderFor(paintRect, view()));
     }
   }
 

@@ -276,7 +276,7 @@ void RenderWidget::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
     // foreground content that gets painted.
     paintInfo.context->save();
     paintInfo.context->addRoundedRectClip(
-        style()->getRoundedBorderFor(borderRect));
+        style()->getRoundedBorderFor(borderRect, view()));
   }
 
   if (m_widget) {

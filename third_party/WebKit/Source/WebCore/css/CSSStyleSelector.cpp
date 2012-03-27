@@ -2883,10 +2883,10 @@ Length CSSStyleSelector::convertToIntLength(CSSPrimitiveValue* primitiveValue,
                                             RenderStyle* rootStyle,
                                             double multiplier) {
   return primitiveValue
-             ? primitiveValue
-                   ->convertToLength<FixedIntegerConversion |
-                                     PercentConversion | FractionConversion>(
-                       style, rootStyle, multiplier)
+             ? primitiveValue->convertToLength<
+                   FixedIntegerConversion | PercentConversion |
+                   FractionConversion | ViewportRelativeConversion>(
+                   style, rootStyle, multiplier)
              : Length(Undefined);
 }
 
@@ -2895,10 +2895,10 @@ Length CSSStyleSelector::convertToFloatLength(CSSPrimitiveValue* primitiveValue,
                                               RenderStyle* rootStyle,
                                               double multiplier) {
   return primitiveValue
-             ? primitiveValue
-                   ->convertToLength<FixedFloatConversion | PercentConversion |
-                                     FractionConversion>(style, rootStyle,
-                                                         multiplier)
+             ? primitiveValue->convertToLength<
+                   FixedFloatConversion | PercentConversion |
+                   FractionConversion | ViewportRelativeConversion>(
+                   style, rootStyle, multiplier)
              : Length(Undefined);
 }
 
@@ -3367,10 +3367,11 @@ static bool createGridTrackBreadth(CSSPrimitiveValue* primitiveValue,
                                    CSSStyleSelector* selector,
                                    Length& length) {
   Length workingLength =
-      primitiveValue->convertToLength<FixedIntegerConversion |
-                                      PercentConversion | AutoConversion>(
-          selector->style(), selector->rootElementStyle(),
-          selector->style()->effectiveZoom());
+      primitiveValue
+          ->convertToLength<FixedIntegerConversion | PercentConversion |
+                            ViewportRelativeConversion | AutoConversion>(
+              selector->style(), selector->rootElementStyle(),
+              selector->style()->effectiveZoom());
   if (workingLength.isUndefined())
     return false;
 
@@ -4850,6 +4851,8 @@ void CSSStyleSelector::mapFillXPosition(CSSPropertyID,
   else if (primitiveValue->isCalculatedPercentageWithLength())
     l = Length(primitiveValue->cssCalcValue()->toCalcValue(
         style(), m_rootElementStyle, zoomFactor));
+  else if (primitiveValue->isViewportRelativeLength())
+    l = primitiveValue->viewportRelativeLength();
   else
     return;
   layer->setXPosition(l);
@@ -4878,6 +4881,8 @@ void CSSStyleSelector::mapFillYPosition(CSSPropertyID,
   else if (primitiveValue->isCalculatedPercentageWithLength())
     l = Length(primitiveValue->cssCalcValue()->toCalcValue(
         style(), m_rootElementStyle, zoomFactor));
+  else if (primitiveValue->isViewportRelativeLength())
+    l = primitiveValue->viewportRelativeLength();
   else
     return;
   layer->setYPosition(l);

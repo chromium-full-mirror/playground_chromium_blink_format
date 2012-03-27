@@ -468,12 +468,14 @@ LayoutUnit RenderBoxModelObject::relativePositionOffsetX() const {
   if (!style()->left().isAuto()) {
     RenderBlock* cb = containingBlock();
     if (!style()->right().isAuto() && !cb->style()->isLeftToRightDirection())
-      return -valueForLength(style()->right(), cb->availableWidth());
-    return offset + valueForLength(style()->left(), cb->availableWidth());
+      return -valueForLength(style()->right(), cb->availableWidth(), view());
+    return offset +
+           valueForLength(style()->left(), cb->availableWidth(), view());
   }
   if (!style()->right().isAuto()) {
     RenderBlock* cb = containingBlock();
-    return offset + -valueForLength(style()->right(), cb->availableWidth());
+    return offset +
+           -valueForLength(style()->right(), cb->availableWidth(), view());
   }
   return offset;
 }
@@ -491,8 +493,8 @@ LayoutUnit RenderBoxModelObject::relativePositionOffsetY() const {
   if (!style()->top().isAuto() &&
       (!containingBlock->style()->height().isAuto() ||
        !style()->top().isPercent() || containingBlock->stretchesToViewport()))
-    return offset +
-           valueForLength(style()->top(), containingBlock->availableHeight());
+    return offset + valueForLength(style()->top(),
+                                   containingBlock->availableHeight(), view());
 
   if (!style()->bottom().isAuto() &&
       (!containingBlock->style()->height().isAuto() ||
@@ -500,7 +502,7 @@ LayoutUnit RenderBoxModelObject::relativePositionOffsetY() const {
        containingBlock->stretchesToViewport()))
     return offset +
            -valueForLength(style()->bottom(),
-                           containingBlock->availableHeight());
+                           containingBlock->availableHeight(), view());
 
   return offset;
 }
@@ -582,66 +584,90 @@ int RenderBoxModelObject::pixelSnappedOffsetHeight() const {
 
 LayoutUnit RenderBoxModelObject::paddingTop(PaddingOptions) const {
   LayoutUnit w = 0;
+  RenderView* renderView = 0;
   Length padding = style()->paddingTop();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return minimumValueForLength(padding, w);
+  else if (padding.isViewportRelative())
+    renderView = view();
+  return minimumValueForLength(padding, w, renderView);
 }
 
 LayoutUnit RenderBoxModelObject::paddingBottom(PaddingOptions) const {
   LayoutUnit w = 0;
+  RenderView* renderView = 0;
   Length padding = style()->paddingBottom();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return minimumValueForLength(padding, w);
+  else if (padding.isViewportRelative())
+    renderView = view();
+  return minimumValueForLength(padding, w, renderView);
 }
 
 LayoutUnit RenderBoxModelObject::paddingLeft(PaddingOptions) const {
   LayoutUnit w = 0;
+  RenderView* renderView = 0;
   Length padding = style()->paddingLeft();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return minimumValueForLength(padding, w);
+  else if (padding.isViewportRelative())
+    renderView = view();
+  return minimumValueForLength(padding, w, renderView);
 }
 
 LayoutUnit RenderBoxModelObject::paddingRight(PaddingOptions) const {
   LayoutUnit w = 0;
+  RenderView* renderView = 0;
   Length padding = style()->paddingRight();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return minimumValueForLength(padding, w);
+  else if (padding.isViewportRelative())
+    renderView = view();
+  return minimumValueForLength(padding, w, renderView);
 }
 
 LayoutUnit RenderBoxModelObject::paddingBefore(PaddingOptions) const {
   LayoutUnit w = 0;
+  RenderView* renderView = 0;
   Length padding = style()->paddingBefore();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return minimumValueForLength(padding, w);
+  else if (padding.isViewportRelative())
+    renderView = view();
+  return minimumValueForLength(padding, w, renderView);
 }
 
 LayoutUnit RenderBoxModelObject::paddingAfter(PaddingOptions) const {
   LayoutUnit w = 0;
+  RenderView* renderView = 0;
   Length padding = style()->paddingAfter();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return minimumValueForLength(padding, w);
+  else if (padding.isViewportRelative())
+    renderView = view();
+  return minimumValueForLength(padding, w, renderView);
 }
 
 LayoutUnit RenderBoxModelObject::paddingStart(PaddingOptions) const {
   LayoutUnit w = 0;
+  RenderView* renderView = 0;
   Length padding = style()->paddingStart();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return minimumValueForLength(padding, w);
+  else if (padding.isViewportRelative())
+    renderView = view();
+  return minimumValueForLength(padding, w, renderView);
 }
 
 LayoutUnit RenderBoxModelObject::paddingEnd(PaddingOptions) const {
   LayoutUnit w = 0;
+  RenderView* renderView = 0;
   Length padding = style()->paddingEnd();
   if (padding.isPercent())
     w = containingBlock()->availableLogicalWidth();
-  return minimumValueForLength(padding, w);
+  else if (padding.isViewportRelative())
+    renderView = view();
+  return minimumValueForLength(padding, w, renderView);
 }
 
 RoundedRect RenderBoxModelObject::getBackgroundRoundedRect(
@@ -651,11 +677,12 @@ RoundedRect RenderBoxModelObject::getBackgroundRoundedRect(
     LayoutUnit inlineBoxHeight,
     bool includeLogicalLeftEdge,
     bool includeLogicalRightEdge) {
+  RenderView* renderView = view();
   RoundedRect border = style()->getRoundedBorderFor(
-      borderRect, includeLogicalLeftEdge, includeLogicalRightEdge);
+      borderRect, renderView, includeLogicalLeftEdge, includeLogicalRightEdge);
   if (box && (box->nextLineBox() || box->prevLineBox())) {
     RoundedRect segmentBorder = style()->getRoundedBorderFor(
-        LayoutRect(0, 0, inlineBoxWidth, inlineBoxHeight),
+        LayoutRect(0, 0, inlineBoxWidth, inlineBoxHeight), renderView,
         includeLogicalLeftEdge, includeLogicalRightEdge);
     border.setRadii(segmentBorder.radii());
   }
@@ -1113,7 +1140,7 @@ IntSize RenderBoxModelObject::calculateFillTileSize(
 
   IntSize imageIntrinsicSize =
       calculateImageIntrinsicDimensions(image, positioningAreaSize);
-
+  RenderView* renderView = view();
   switch (type) {
     case SizeLength: {
       int w = positioningAreaSize.width();
@@ -1124,13 +1151,14 @@ IntSize RenderBoxModelObject::calculateFillTileSize(
 
       if (layerWidth.isFixed())
         w = layerWidth.value();
-      else if (layerWidth.isPercent())
-        w = valueForLength(layerWidth, positioningAreaSize.width());
+      else if (layerWidth.isPercent() || layerHeight.isViewportRelative())
+        w = valueForLength(layerWidth, positioningAreaSize.width(), renderView);
 
       if (layerHeight.isFixed())
         h = layerHeight.value();
-      else if (layerHeight.isPercent())
-        h = valueForLength(layerHeight, positioningAreaSize.height());
+      else if (layerHeight.isPercent() || layerHeight.isViewportRelative())
+        h = valueForLength(layerHeight, positioningAreaSize.height(),
+                           renderView);
 
       // If one of the values is auto we have to use the appropriate
       // scale to maintain our aspect ratio.
@@ -1287,10 +1315,12 @@ void RenderBoxModelObject::calculateBackgroundImageGeometry(
 
   EFillRepeat backgroundRepeatX = fillLayer->repeatX();
   EFillRepeat backgroundRepeatY = fillLayer->repeatY();
+  RenderView* renderView = view();
 
   LayoutUnit xPosition = minimumValueForLength(
       fillLayer->xPosition(),
-      positioningAreaSize.width() - geometry.tileSize().width(), true);
+      positioningAreaSize.width() - geometry.tileSize().width(), renderView,
+      true);
   if (backgroundRepeatX == RepeatFill)
     geometry.setPhaseX(geometry.tileSize().width()
                            ? geometry.tileSize().width() -
@@ -1302,7 +1332,8 @@ void RenderBoxModelObject::calculateBackgroundImageGeometry(
 
   LayoutUnit yPosition = minimumValueForLength(
       fillLayer->yPosition(),
-      positioningAreaSize.height() - geometry.tileSize().height(), true);
+      positioningAreaSize.height() - geometry.tileSize().height(), renderView,
+      true);
   if (backgroundRepeatY == RepeatFill)
     geometry.setPhaseY(geometry.tileSize().height()
                            ? geometry.tileSize().height() -
@@ -1322,12 +1353,13 @@ void RenderBoxModelObject::calculateBackgroundImageGeometry(
 static LayoutUnit computeBorderImageSide(Length borderSlice,
                                          LayoutUnit borderSide,
                                          LayoutUnit imageSide,
-                                         LayoutUnit boxExtent) {
+                                         LayoutUnit boxExtent,
+                                         RenderView* renderView) {
   if (borderSlice.isRelative())
     return borderSlice.value() * borderSide;
   if (borderSlice.isAuto())
     return imageSide;
-  return valueForLength(borderSlice, boxExtent);
+  return valueForLength(borderSlice, boxExtent, renderView);
 }
 
 bool RenderBoxModelObject::paintNinePieceImage(
@@ -1375,35 +1407,36 @@ bool RenderBoxModelObject::paintNinePieceImage(
 
   int imageWidth = imageSize.width() / style->effectiveZoom();
   int imageHeight = imageSize.height() / style->effectiveZoom();
+  RenderView* renderView = view();
 
   int topSlice =
-      min<int>(imageHeight,
-               valueForLength(ninePieceImage.imageSlices().top(), imageHeight));
-  int rightSlice = min<int>(
-      imageWidth,
-      valueForLength(ninePieceImage.imageSlices().right(), imageWidth));
+      min<int>(imageHeight, valueForLength(ninePieceImage.imageSlices().top(),
+                                           imageHeight, renderView));
+  int rightSlice =
+      min<int>(imageWidth, valueForLength(ninePieceImage.imageSlices().right(),
+                                          imageWidth, renderView));
   int bottomSlice = min<int>(
-      imageHeight,
-      valueForLength(ninePieceImage.imageSlices().bottom(), imageHeight));
+      imageHeight, valueForLength(ninePieceImage.imageSlices().bottom(),
+                                  imageHeight, renderView));
   int leftSlice =
-      min<int>(imageWidth,
-               valueForLength(ninePieceImage.imageSlices().left(), imageWidth));
+      min<int>(imageWidth, valueForLength(ninePieceImage.imageSlices().left(),
+                                          imageWidth, renderView));
 
   ENinePieceImageRule hRule = ninePieceImage.horizontalRule();
   ENinePieceImageRule vRule = ninePieceImage.verticalRule();
 
   LayoutUnit topWidth = computeBorderImageSide(
       ninePieceImage.borderSlices().top(), style->borderTopWidth(), topSlice,
-      borderImageRect.height());
+      borderImageRect.height(), renderView);
   LayoutUnit rightWidth = computeBorderImageSide(
       ninePieceImage.borderSlices().right(), style->borderRightWidth(),
-      rightSlice, borderImageRect.width());
+      rightSlice, borderImageRect.width(), renderView);
   LayoutUnit bottomWidth = computeBorderImageSide(
       ninePieceImage.borderSlices().bottom(), style->borderBottomWidth(),
-      bottomSlice, borderImageRect.height());
+      bottomSlice, borderImageRect.height(), renderView);
   LayoutUnit leftWidth = computeBorderImageSide(
       ninePieceImage.borderSlices().left(), style->borderLeftWidth(), leftSlice,
-      borderImageRect.width());
+      borderImageRect.width(), renderView);
 
   // Reduce the widths if they're too large.
   // The spec says: Given Lwidth as the width of the border image area, Lheight
@@ -2095,9 +2128,8 @@ void RenderBoxModelObject::paintBorder(const PaintInfo& info,
   BorderEdge edges[4];
   getBorderEdgeInfo(edges, style, includeLogicalLeftEdge,
                     includeLogicalRightEdge);
-
   RoundedRect outerBorder = style->getRoundedBorderFor(
-      rect, includeLogicalLeftEdge, includeLogicalRightEdge);
+      rect, view(), includeLogicalLeftEdge, includeLogicalRightEdge);
   RoundedRect innerBorder = style->getRoundedInnerBorderFor(
       rect, includeLogicalLeftEdge, includeLogicalRightEdge);
 
@@ -2439,7 +2471,7 @@ void RenderBoxModelObject::paintBorder(const PaintInfo& info,
   GraphicsContextStateSaver stateSaver(*graphicsContext, false);
   if (style->hasBorderRadius()) {
     border.includeLogicalEdges(
-        style->getRoundedBorderFor(border.rect()).radii(), horizontal,
+        style->getRoundedBorderFor(border.rect(), view()).radii(), horizontal,
         includeLogicalLeftEdge, includeLogicalRightEdge);
     if (border.isRounded()) {
       stateSaver.save();
@@ -3249,7 +3281,7 @@ void RenderBoxModelObject::paintBoxShadow(const PaintInfo& info,
       (shadowStyle == Inset)
           ? s->getRoundedInnerBorderFor(paintRect, includeLogicalLeftEdge,
                                         includeLogicalRightEdge)
-          : s->getRoundedBorderFor(paintRect, includeLogicalLeftEdge,
+          : s->getRoundedBorderFor(paintRect, view(), includeLogicalLeftEdge,
                                    includeLogicalRightEdge);
 
   bool hasBorderRadius = s->hasBorderRadius();

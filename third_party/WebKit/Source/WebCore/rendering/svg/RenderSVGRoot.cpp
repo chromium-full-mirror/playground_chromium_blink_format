@@ -173,8 +173,9 @@ bool RenderSVGRoot::isEmbeddedThroughFrameContainingSVGDocument() const {
 
 static inline LayoutUnit resolveLengthAttributeForSVG(const Length& length,
                                                       float scale,
-                                                      float maxSize) {
-  return static_cast<LayoutUnit>(valueForLength(length, maxSize) *
+                                                      float maxSize,
+                                                      RenderView* renderView) {
+  return static_cast<LayoutUnit>(valueForLength(length, maxSize, renderView) *
                                  (length.isFixed() ? scale : 1));
 }
 
@@ -195,7 +196,8 @@ LayoutUnit RenderSVGRoot::computeReplacedLogicalWidth(
   if (svg->widthAttributeEstablishesViewport())
     return resolveLengthAttributeForSVG(
         svg->intrinsicWidth(SVGSVGElement::IgnoreCSSProperties),
-        style()->effectiveZoom(), containingBlock()->availableLogicalWidth());
+        style()->effectiveZoom(), containingBlock()->availableLogicalWidth(),
+        view());
 
   // Only SVGs embedded in <object> reach this point.
   ASSERT(isEmbeddedThroughFrameContainingSVGDocument());
@@ -230,7 +232,7 @@ LayoutUnit RenderSVGRoot::computeReplacedLogicalHeight() const {
 
     return resolveLengthAttributeForSVG(
         height, style()->effectiveZoom(),
-        containingBlock()->availableLogicalHeight());
+        containingBlock()->availableLogicalHeight(), view());
   }
 
   // Only SVGs embedded in <object> reach this point.

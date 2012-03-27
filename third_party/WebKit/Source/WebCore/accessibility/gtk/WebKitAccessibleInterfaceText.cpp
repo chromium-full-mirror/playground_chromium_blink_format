@@ -259,8 +259,8 @@ static AtkAttributeSet* getAttributeSetForAccessibilityObject(
   }
 
   if (!style->textIndent().isUndefined()) {
-    int indentation =
-        valueForLength(style->textIndent(), object->size().width());
+    int indentation = valueForLength(style->textIndent(),
+                                     object->size().width(), renderer->view());
     buffer.set(g_strdup_printf("%i", indentation));
     result = addToAtkAttributeSet(
         result, atk_text_attribute_get_name(ATK_TEXT_ATTR_INDENT),

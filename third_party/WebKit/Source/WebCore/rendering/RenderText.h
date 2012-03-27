@@ -25,6 +25,7 @@
 #define RenderText_h
 
 #include "RenderObject.h"
+#include "RenderView.h"
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -137,10 +138,10 @@ class RenderText : public RenderObject {
                                     LayoutUnit* extraWidthToEndOfLine = 0);
 
   virtual LayoutUnit marginLeft() const {
-    return minimumValueForLength(style()->marginLeft(), 0);
+    return minimumValueForLength(style()->marginLeft(), 0, view());
   }
   virtual LayoutUnit marginRight() const {
-    return minimumValueForLength(style()->marginRight(), 0);
+    return minimumValueForLength(style()->marginRight(), 0, view());
   }
 
   virtual LayoutRect clippedOverflowRectForRepaint(

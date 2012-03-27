@@ -1872,6 +1872,7 @@ void Document::pageSizeAndMarginsInPixels(int pageIndex,
                                           int& marginBottom,
                                           int& marginLeft) {
   RefPtr<RenderStyle> style = styleForPage(pageIndex);
+  RenderView* view = renderView();
 
   int width = pageSize.width();
   int height = pageSize.height();
@@ -1890,8 +1891,8 @@ void Document::pageSizeAndMarginsInPixels(int pageIndex,
       LengthSize size = style->pageSize();
       ASSERT(size.width().isFixed());
       ASSERT(size.height().isFixed());
-      width = valueForLength(size.width(), 0);
-      height = valueForLength(size.height(), 0);
+      width = valueForLength(size.width(), 0, view);
+      height = valueForLength(size.height(), 0, view);
       break;
     }
     default:
@@ -1904,16 +1905,16 @@ void Document::pageSizeAndMarginsInPixels(int pageIndex,
   // http://www.w3.org/TR/CSS2/box.html#margin-properties
   marginTop = style->marginTop().isAuto()
                   ? marginTop
-                  : valueForLength(style->marginTop(), width);
+                  : valueForLength(style->marginTop(), width, view);
   marginRight = style->marginRight().isAuto()
                     ? marginRight
-                    : valueForLength(style->marginRight(), width);
+                    : valueForLength(style->marginRight(), width, view);
   marginBottom = style->marginBottom().isAuto()
                      ? marginBottom
-                     : valueForLength(style->marginBottom(), width);
+                     : valueForLength(style->marginBottom(), width, view);
   marginLeft = style->marginLeft().isAuto()
                    ? marginLeft
-                   : valueForLength(style->marginLeft(), width);
+                   : valueForLength(style->marginLeft(), width, view);
 }
 
 PassRefPtr<CSSValuePool> Document::cssValuePool() const {
@@ -5885,5 +5886,11 @@ void Document::removeCachedMicroDataItemList(MicroDataItemList* list,
   data->m_microDataItemListCache.remove(localTypeNames);
 }
 #endif
+
+IntSize Document::viewportSize() const {
+  if (!view())
+    return IntSize();
+  return view()->visibleContentRect(/* includeScrollbars */ true).size();
+}
 
 }  // namespace WebCore

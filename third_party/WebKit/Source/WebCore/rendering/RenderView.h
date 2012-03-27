@@ -228,6 +228,8 @@ class RenderView : public RenderBlock {
 
   IntervalArena* intervalArena();
 
+  IntSize viewportSize() const { return document()->viewportSize(); }
+
  protected:
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool useTransforms,
