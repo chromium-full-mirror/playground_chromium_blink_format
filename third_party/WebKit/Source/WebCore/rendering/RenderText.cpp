@@ -206,10 +206,8 @@ void RenderText::styleDidChange(StyleDifference diff,
   ETextTransform oldTransform = oldStyle ? oldStyle->textTransform() : TTNONE;
   ETextSecurity oldSecurity = oldStyle ? oldStyle->textSecurity() : TSNONE;
   if (needsResetText || oldTransform != newStyle->textTransform() ||
-      oldSecurity != newStyle->textSecurity()) {
-    if (RefPtr<StringImpl> textToTransform = originalText())
-      setText(textToTransform.release(), true);
-  }
+      oldSecurity != newStyle->textSecurity())
+    transformText();
 }
 
 void RenderText::removeAndDestroyTextBoxes() {
@@ -1355,6 +1353,11 @@ void RenderText::setTextWithOffset(PassRefPtr<StringImpl> text,
 
   m_linesDirty = dirtiedLines;
   setText(text, force);
+}
+
+void RenderText::transformText() {
+  if (RefPtr<StringImpl> textToTransform = originalText())
+    setText(textToTransform.release(), true);
 }
 
 static inline bool isInlineFlowOrEmptyText(const RenderObject* o) {

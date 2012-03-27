@@ -57,13 +57,16 @@ class RenderTextFragment : public RenderText {
   StringImpl* contentString() const { return m_contentString.get(); }
   virtual PassRefPtr<StringImpl> originalText() const;
 
+  virtual void setText(PassRefPtr<StringImpl>, bool force = false) OVERRIDE;
+
+  virtual void transformText() OVERRIDE;
+
  protected:
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
  private:
   virtual void willBeDestroyed();
 
-  virtual void setTextInternal(PassRefPtr<StringImpl>);
   virtual UChar previousCharacter() const;
   RenderBlock* blockForAccompanyingFirstLetter() const;
 
@@ -71,7 +74,6 @@ class RenderTextFragment : public RenderText {
   unsigned m_end;
   RefPtr<StringImpl> m_contentString;
   RenderObject* m_firstLetter;
-  bool m_allowFragmentReset;
 };
 
 inline RenderTextFragment* toRenderTextFragment(RenderObject* object) {
