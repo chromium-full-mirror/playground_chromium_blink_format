@@ -1829,10 +1829,10 @@ void RenderBox::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
 
 #if ENABLE(CSS_FILTERS)
   if (styleToUse->hasFilterOutsets()) {
-    LayoutUnit topOutset;
-    LayoutUnit rightOutset;
-    LayoutUnit bottomOutset;
-    LayoutUnit leftOutset;
+    int topOutset;
+    int rightOutset;
+    int bottomOutset;
+    int leftOutset;
     styleToUse->filter().getOutsets(topOutset, rightOutset, bottomOutset,
                                     leftOutset);
     rect.move(-leftOutset, -topOutset);
@@ -4423,10 +4423,10 @@ void RenderBox::addVisualEffectOverflow() {
 #if ENABLE(CSS_FILTERS)
   // Compute any filter outset overflow.
   if (style()->hasFilterOutsets()) {
-    LayoutUnit filterOutsetLeft;
-    LayoutUnit filterOutsetRight;
-    LayoutUnit filterOutsetTop;
-    LayoutUnit filterOutsetBottom;
+    int filterOutsetLeft;
+    int filterOutsetRight;
+    int filterOutsetTop;
+    int filterOutsetBottom;
     style()->getFilterOutsets(filterOutsetTop, filterOutsetRight,
                               filterOutsetBottom, filterOutsetLeft);
 
