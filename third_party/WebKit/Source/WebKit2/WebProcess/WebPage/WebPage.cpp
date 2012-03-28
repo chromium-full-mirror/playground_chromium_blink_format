@@ -189,6 +189,7 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
       ,
       m_windowIsVisible(false),
       m_isSmartInsertDeleteEnabled(parameters.isSmartInsertDeleteEnabled),
+      m_layerHostingMode(LayerHostingModeDefault),
       m_keyboardEventBeingInterpreted(0)
 #elif PLATFORM(WIN)
       ,
@@ -2626,7 +2627,6 @@ void WebPage::windowAndViewFramesChanged(
     (*it)->windowAndViewFramesChanged(windowFrameInScreenCoordinates,
                                       viewFrameInWindowCoordinates);
 }
-
 #endif
 
 bool WebPage::windowIsFocused() const {

@@ -73,6 +73,7 @@ class PluginView : public WebCore::PluginViewBase,
       const WebCore::IntRect& viewFrameInWindowCoordinates);
   bool sendComplexTextInput(uint64_t pluginComplexTextInputIdentifier,
                             const String& textInput);
+  void setLayerHostingMode(LayerHostingMode);
 #endif
 
 #if USE(CG)
