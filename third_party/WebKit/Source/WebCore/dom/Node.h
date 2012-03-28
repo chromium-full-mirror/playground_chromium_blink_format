@@ -386,6 +386,8 @@ class Node : public EventTarget,
   bool isContentEditable();
   bool isContentRichlyEditable();
 
+  void inspect();
+
   bool rendererIsEditable(EditableType editableType = ContentIsEditable) const {
     switch (editableType) {
       case ContentIsEditable:
