@@ -43,6 +43,7 @@ class TiledCoreAnimationDrawingAreaProxy : public DrawingAreaProxy {
   virtual void deviceScaleFactorDidChange() OVERRIDE;
   virtual void layerHostingModeDidChange() OVERRIDE;
   virtual void sizeDidChange() OVERRIDE;
+  virtual void waitForPossibleGeometryUpdate() OVERRIDE;
 
   virtual void enterAcceleratedCompositingMode(
       uint64_t backingStoreStateID,
