@@ -254,7 +254,8 @@ PassRefPtr<Texture> TextureCacheCompositingThread::updateContents(
     const RefPtr<Texture>& textureIn,
     const SkBitmap& contents,
     const IntRect& dirtyRect,
-    const IntRect& tileRect) {
+    const IntRect& tileRect,
+    bool isOpaque) {
   RefPtr<Texture> texture(textureIn);
 
   // If the texture was 0, or needs to transition from a solid color texture to
@@ -266,7 +267,7 @@ PassRefPtr<Texture> TextureCacheCompositingThread::updateContents(
   // Protect newly created texture from being evicted.
   TextureProtector protector(texture.get());
 
-  texture->updateContents(contents, dirtyRect, tileRect);
+  texture->updateContents(contents, dirtyRect, tileRect, isOpaque);
 
   return texture.release();
 }

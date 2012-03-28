@@ -47,9 +47,10 @@ void LayerTile::setContentsToColor(const Color& color) {
 
 void LayerTile::updateContents(const SkBitmap& contents,
                                const IntRect& dirtyRect,
-                               const IntRect& tileRect) {
+                               const IntRect& tileRect,
+                               bool isOpaque) {
   setTexture(textureCacheCompositingThread()->updateContents(
-      m_texture, contents, dirtyRect, tileRect));
+      m_texture, contents, dirtyRect, tileRect, isOpaque));
 }
 
 void LayerTile::discardContents() {

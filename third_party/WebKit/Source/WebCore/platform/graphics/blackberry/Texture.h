@@ -63,7 +63,7 @@ class Texture : public RefCounted<Texture> {
   void updateContents(const SkBitmap& contents,
                       const IntRect& dirtyRect,
                       const IntRect& tile,
-                      bool isOpaque = false);
+                      bool isOpaque);
   void setContentsToColor(const Color&);
 
   IntSize size() const { return m_size; }

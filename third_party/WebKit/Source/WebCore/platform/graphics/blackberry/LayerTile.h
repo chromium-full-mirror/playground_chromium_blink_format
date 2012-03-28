@@ -68,7 +68,8 @@ class LayerTile : public LayerTileData {
   void setContentsToColor(const Color&);
   void updateContents(const SkBitmap& contents,
                       const IntRect& dirtyRect,
-                      const IntRect& tileRect);
+                      const IntRect& tileRect,
+                      bool isOpaque);
   void discardContents();
 
   // The current texture is an accurate preview of this layer, but a more

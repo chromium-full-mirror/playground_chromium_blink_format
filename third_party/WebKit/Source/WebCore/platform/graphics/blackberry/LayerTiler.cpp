@@ -203,7 +203,8 @@ void LayerTiler::updateTextureContentsIfNeeded(double scale) {
           if (isSolidColor)
             addTextureJob(TextureJob::setContentsToColor(color, *it));
           else
-            addTextureJob(TextureJob::updateContents(bitmap, tileRect));
+            addTextureJob(TextureJob::updateContents(bitmap, tileRect,
+                                                     m_layer->isOpaque()));
         }
 
         finishedJobs.add(*it);
@@ -309,7 +310,8 @@ void LayerTiler::updateTextureContentsIfNeeded(double scale) {
         if (isSolidColor)
           addTextureJob(TextureJob::setContentsToColor(color, index));
         else
-          addTextureJob(TextureJob::updateContents(bitmap, tileRect));
+          addTextureJob(TextureJob::updateContents(bitmap, tileRect,
+                                                   m_layer->isOpaque()));
       }
     }
   }
@@ -477,7 +479,8 @@ void LayerTiler::performTileJob(LayerTile* tile,
                         indexOfTile(tileRect.location()), job.m_isOpaque);
       return;
     case TextureJob::UpdateContents:
-      tile->updateContents(job.m_contents, job.m_dirtyRect, tileRect);
+      tile->updateContents(job.m_contents, job.m_dirtyRect, tileRect,
+                           job.m_isOpaque);
       return;
     case TextureJob::DiscardContents:
       tile->discardContents();

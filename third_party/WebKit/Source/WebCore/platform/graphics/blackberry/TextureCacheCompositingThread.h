@@ -59,7 +59,8 @@ class TextureCacheCompositingThread {
   PassRefPtr<Texture> updateContents(const RefPtr<Texture>&,
                                      const SkBitmap& contents,
                                      const IntRect& dirtyRect,
-                                     const IntRect& tileRect);
+                                     const IntRect& tileRect,
+                                     bool isOpaque);
 
   size_t memoryUsage() const { return m_memoryUsage; }
   size_t memoryLimit() const { return m_memoryLimit; }

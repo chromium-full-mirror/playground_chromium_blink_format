@@ -123,8 +123,8 @@ class LayerWebKitThread : public RefCounted<LayerWebKitThread>,
     setNeedsCommit();
   }
 
-  void setOpaque(bool opaque) {
-    m_opaque = opaque;
+  void setOpaque(bool isOpaque) {
+    m_isOpaque = isOpaque;
     setNeedsCommit();
   }
 

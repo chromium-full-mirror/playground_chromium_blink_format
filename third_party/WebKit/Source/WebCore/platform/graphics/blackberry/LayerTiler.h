@@ -107,7 +107,7 @@ class LayerTiler : public ThreadSafeRefCounted<LayerTiler> {
     TextureJob(Type type,
                const SkBitmap& contents,
                const IntRect& dirtyRect,
-               bool isOpaque = false)
+               bool isOpaque)
         : m_type(type),
           m_contents(contents),
           m_isOpaque(isOpaque),
@@ -132,8 +132,9 @@ class LayerTiler : public ThreadSafeRefCounted<LayerTiler> {
       return TextureJob(SetContentsToColor, color, index);
     }
     static TextureJob updateContents(const SkBitmap& contents,
-                                     const IntRect& dirtyRect) {
-      return TextureJob(UpdateContents, contents, dirtyRect);
+                                     const IntRect& dirtyRect,
+                                     bool isOpaque) {
+      return TextureJob(UpdateContents, contents, dirtyRect, isOpaque);
     }
     static TextureJob discardContents(const IntRect& dirtyRect) {
       return TextureJob(DiscardContents, dirtyRect);
