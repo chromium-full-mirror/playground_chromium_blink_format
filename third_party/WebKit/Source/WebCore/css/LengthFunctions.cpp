@@ -29,7 +29,7 @@
 
 namespace WebCore {
 
-int minimumValueForLength(Length length,
+int minimumValueForLength(const Length& length,
                           int maximumValue,
                           RenderView* renderView,
                           bool roundPercentages) {
@@ -77,7 +77,7 @@ int minimumValueForLength(Length length,
   return 0;
 }
 
-int valueForLength(Length length,
+int valueForLength(const Length& length,
                    int maximumValue,
                    RenderView* renderView,
                    bool roundPercentages) {
@@ -109,7 +109,7 @@ int valueForLength(Length length,
 
 // FIXME: when subpixel layout is supported this copy of floatValueForLength()
 // can be removed. See bug 71143.
-float floatValueForLength(Length length,
+float floatValueForLength(const Length& length,
                           int maximumValue,
                           RenderView* renderView) {
   switch (length.type()) {
@@ -150,7 +150,7 @@ float floatValueForLength(Length length,
   return 0;
 }
 
-float floatValueForLength(Length length,
+float floatValueForLength(const Length& length,
                           float maximumValue,
                           RenderView* renderView) {
   switch (length.type()) {
