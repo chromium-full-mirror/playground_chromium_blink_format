@@ -872,10 +872,6 @@ void WebFrameLoaderClient::dispatchWillSubmitForm(
       InjectedBundleUserMessageEncoder(userData.get())));
 }
 
-void WebFrameLoaderClient::dispatchDidLoadMainResource(DocumentLoader*) {
-  notImplemented();
-}
-
 void WebFrameLoaderClient::revertToProvisionalState(DocumentLoader*) {
   notImplemented();
 }

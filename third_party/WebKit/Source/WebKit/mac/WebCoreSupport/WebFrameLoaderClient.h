@@ -174,7 +174,6 @@ class WebFrameLoaderClient : public WebCore::FrameLoaderClient {
   virtual void dispatchWillSubmitForm(WebCore::FramePolicyFunction,
                                       PassRefPtr<WebCore::FormState>) OVERRIDE;
 
-  virtual void dispatchDidLoadMainResource(WebCore::DocumentLoader*) OVERRIDE;
   virtual void revertToProvisionalState(WebCore::DocumentLoader*) OVERRIDE;
   virtual void setMainDocumentError(WebCore::DocumentLoader*,
                                     const WebCore::ResourceError&) OVERRIDE;

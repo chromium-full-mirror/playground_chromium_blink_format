@@ -223,7 +223,6 @@ class FrameLoaderClient {
   virtual void dispatchWillSubmitForm(FramePolicyFunction,
                                       PassRefPtr<FormState>) = 0;
 
-  virtual void dispatchDidLoadMainResource(DocumentLoader*) = 0;
   virtual void revertToProvisionalState(DocumentLoader*) = 0;
   virtual void setMainDocumentError(DocumentLoader*, const ResourceError&) = 0;
 

@@ -150,9 +150,6 @@ class FrameLoaderClientBlackBerry : public FrameLoaderClient {
   }
   virtual void dispatchWillSubmitForm(FramePolicyFunction,
                                       PassRefPtr<FormState>);
-  virtual void dispatchDidLoadMainResource(DocumentLoader*) {
-    notImplemented();
-  }
   virtual void revertToProvisionalState(DocumentLoader*) { notImplemented(); }
   virtual void setMainDocumentError(DocumentLoader*, const ResourceError&);
   virtual void postProgressStartedNotification();

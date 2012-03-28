@@ -1048,10 +1048,6 @@ void FrameLoaderClientImpl::dispatchWillSubmitForm(
   (m_webFrame->frame()->loader()->policyChecker()->*function)(PolicyUse);
 }
 
-void FrameLoaderClientImpl::dispatchDidLoadMainResource(DocumentLoader*) {
-  // FIXME
-}
-
 void FrameLoaderClientImpl::revertToProvisionalState(DocumentLoader*) {
   m_hasRepresentation = true;
 }

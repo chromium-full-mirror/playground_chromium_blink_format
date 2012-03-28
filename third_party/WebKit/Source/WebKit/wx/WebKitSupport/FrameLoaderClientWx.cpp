@@ -317,10 +317,6 @@ void FrameLoaderClientWx::dispatchWillSubmitForm(FramePolicyFunction function,
   (m_frame->loader()->policyChecker()->*function)(PolicyUse);
 }
 
-void FrameLoaderClientWx::dispatchDidLoadMainResource(DocumentLoader*) {
-  notImplemented();
-}
-
 void FrameLoaderClientWx::revertToProvisionalState(DocumentLoader*) {
   notImplemented();
 }

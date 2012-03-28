@@ -175,7 +175,6 @@ class FrameLoaderClientQt : public QObject, public FrameLoaderClient {
   virtual void dispatchWillSubmitForm(FramePolicyFunction,
                                       PassRefPtr<FormState>);
 
-  virtual void dispatchDidLoadMainResource(DocumentLoader*);
   virtual void revertToProvisionalState(DocumentLoader*);
   virtual void setMainDocumentError(DocumentLoader*, const ResourceError&);
 

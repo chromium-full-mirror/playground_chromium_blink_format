@@ -162,7 +162,6 @@ class FrameLoaderClientImpl : public WebCore::FrameLoaderClient {
   virtual void dispatchWillSendSubmitEvent(WebCore::HTMLFormElement*);
   virtual void dispatchWillSubmitForm(WebCore::FramePolicyFunction,
                                       PassRefPtr<WebCore::FormState>);
-  virtual void dispatchDidLoadMainResource(WebCore::DocumentLoader*);
   virtual void revertToProvisionalState(WebCore::DocumentLoader*);
   virtual void setMainDocumentError(WebCore::DocumentLoader*,
                                     const WebCore::ResourceError&);
