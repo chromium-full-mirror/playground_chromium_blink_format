@@ -164,9 +164,7 @@ bool TiledLayerChromium::drawsContent() const {
   if (!LayerChromium::drawsContent())
     return false;
 
-  bool hasMoreThanOneTile =
-      m_tiler->numTilesX() > 1 || m_tiler->numTilesY() > 1;
-  if (m_tilingOption == NeverTile && hasMoreThanOneTile)
+  if (m_tilingOption == NeverTile && m_tiler->numTiles() > 1)
     return false;
 
   return true;
@@ -595,7 +593,7 @@ void TiledLayerChromium::reserveTextures() {
   updateBounds();
 
   const IntRect& layerRect = visibleLayerRect();
-  if (layerRect.isEmpty() || m_tiler->hasEmptyBounds())
+  if (layerRect.isEmpty() || !m_tiler->numTiles())
     return;
 
   int left, top, right, bottom;
@@ -650,7 +648,7 @@ void TiledLayerChromium::prepareToUpdate(const IntRect& layerRect,
 
   resetUpdateState();
 
-  if (layerRect.isEmpty() || m_tiler->hasEmptyBounds())
+  if (layerRect.isEmpty() || !m_tiler->numTiles())
     return;
 
   int left, top, right, bottom;
@@ -670,7 +668,7 @@ void TiledLayerChromium::prepareToUpdateIdle(
 
   updateBounds();
 
-  if (m_tiler->hasEmptyBounds())
+  if (!m_tiler->numTiles())
     return;
 
   IntRect idlePaintLayerRect = idlePaintRect(layerRect);
@@ -754,7 +752,7 @@ bool TiledLayerChromium::needsIdlePaint(const IntRect& layerRect) {
   if (m_skipsIdlePaint)
     return false;
 
-  if (m_tiler->hasEmptyBounds())
+  if (!m_tiler->numTiles())
     return false;
 
   IntRect idlePaintLayerRect = idlePaintRect(layerRect);
@@ -790,11 +788,8 @@ IntRect TiledLayerChromium::idlePaintRect(const IntRect& visibleLayerRect) {
   // layer, for larger
   // ones we avoid prepainting the layer at all.
   if (visibleLayerRect.isEmpty()) {
-    bool isSmallLayer = m_tiler->numTilesX() <= 9 &&
-                        m_tiler->numTilesY() <= 9 &&
-                        m_tiler->numTilesX() * m_tiler->numTilesY() <= 9;
     if ((drawTransformIsAnimating() || screenSpaceTransformIsAnimating()) &&
-        isSmallLayer)
+        m_tiler->numTiles() <= 9)
       return IntRect(IntPoint(), contentBounds());
     return IntRect();
   }
