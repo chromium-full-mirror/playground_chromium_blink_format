@@ -82,8 +82,10 @@ struct TestParams {
 
 class TestShell {
  public:
-  TestShell(bool testShellMode);
+  TestShell();
   ~TestShell();
+
+  void initialize();
 
   // The main WebView.
   WebKit::WebView* webView() const { return m_webView; }
@@ -152,6 +154,7 @@ class TestShell {
     m_allowExternalPages = allowExternalPages;
   }
 
+  void setTestShellMode(bool testShellMode) { m_testShellMode = testShellMode; }
   void setAcceleratedCompositingForVideoEnabled(bool enabled) {
     m_acceleratedCompositingForVideoEnabled = enabled;
   }
