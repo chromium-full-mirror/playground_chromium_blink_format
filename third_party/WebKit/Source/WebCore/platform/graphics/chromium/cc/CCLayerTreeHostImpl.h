@@ -131,7 +131,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   const LayerRendererCapabilities& layerRendererCapabilities() const;
   TextureAllocator* contentsTextureAllocator() const;
 
-  void swapBuffers();
+  bool swapBuffers();
 
   void readback(void* pixels, const IntRect&);
 

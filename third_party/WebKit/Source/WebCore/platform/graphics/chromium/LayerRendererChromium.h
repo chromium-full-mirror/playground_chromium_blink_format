@@ -112,7 +112,7 @@ class LayerRendererChromium {
   void finish();
 
   // puts backbuffer onscreen
-  void swapBuffers(const IntRect& subBuffer);
+  bool swapBuffers(const IntRect& subBuffer);
 
   static void debugGLCall(GraphicsContext3D*,
                           const char* command,
