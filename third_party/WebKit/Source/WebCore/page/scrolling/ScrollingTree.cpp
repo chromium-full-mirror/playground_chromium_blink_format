@@ -165,6 +165,11 @@ void ScrollingTree::updateMainFrameScrollPosition(
                         m_scrollingCoordinator.get(), scrollPosition));
 }
 
+IntPoint ScrollingTree::mainFrameScrollPosition() {
+  MutexLocker lock(m_mutex);
+  return m_mainFrameScrollPosition;
+}
+
 void ScrollingTree::updateMainFrameScrollPositionAndScrollLayerPosition(
     const IntPoint& scrollPosition) {
   if (!m_scrollingCoordinator)
@@ -177,7 +182,7 @@ void ScrollingTree::updateMainFrameScrollPositionAndScrollLayerPosition(
 
   callOnMainThread(bind(&ScrollingCoordinator::
                             updateMainFrameScrollPositionAndScrollLayerPosition,
-                        m_scrollingCoordinator.get(), scrollPosition));
+                        m_scrollingCoordinator.get()));
 }
 
 #if PLATFORM(MAC) || (PLATFORM(CHROMIUM) && OS(DARWIN))

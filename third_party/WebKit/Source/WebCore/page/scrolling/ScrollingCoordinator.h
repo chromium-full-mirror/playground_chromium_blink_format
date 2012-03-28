@@ -126,7 +126,7 @@ class ScrollingCoordinator : public ThreadSafeRefCounted<ScrollingCoordinator> {
 
   // Dispatched by the scrolling tree whenever the main frame scroll position
   // changes and the scroll layer position needs to be updated as well.
-  void updateMainFrameScrollPositionAndScrollLayerPosition(const IntPoint&);
+  void updateMainFrameScrollPositionAndScrollLayerPosition();
 
 #if PLATFORM(MAC) || (PLATFORM(CHROMIUM) && OS(DARWIN))
   // Dispatched by the scrolling tree during handleWheelEvent. This is required

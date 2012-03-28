@@ -298,9 +298,9 @@ void ScrollingCoordinator::updateMainFrameScrollPosition(
   frameView->setConstrainsScrollingToContentEdge(true);
 }
 
-void ScrollingCoordinator::updateMainFrameScrollPositionAndScrollLayerPosition(
-    const IntPoint& scrollPosition) {
-#if USE(ACCELERATED_COMPOSITING)
+void ScrollingCoordinator::
+    updateMainFrameScrollPositionAndScrollLayerPosition() {
+#if USE(ACCELERATED_COMPOSITING) && ENABLE(THREADED_SCROLLING)
   ASSERT(isMainThread());
 
   if (!m_page)
@@ -309,6 +309,8 @@ void ScrollingCoordinator::updateMainFrameScrollPositionAndScrollLayerPosition(
   FrameView* frameView = m_page->mainFrame()->view();
   if (!frameView)
     return;
+
+  IntPoint scrollPosition = m_scrollingTree->mainFrameScrollPosition();
 
   // Make sure to update the main frame scroll position before changing the
   // scroll layer position,
