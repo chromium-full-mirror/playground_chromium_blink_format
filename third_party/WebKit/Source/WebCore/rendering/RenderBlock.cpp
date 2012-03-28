@@ -1881,7 +1881,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
   }
 
   if (needAnotherLayoutPass && layoutPass == NormalLayoutPass) {
-    setChildNeedsLayout(true, false);
+    setChildNeedsLayout(true, MarkOnlyThis);
     layoutBlock(false, pageLogicalHeight, PositionedFloatLayoutPass);
   } else
     setNeedsLayout(false);
@@ -2038,7 +2038,7 @@ void RenderBlock::adjustPositionedBlock(RenderBox* child,
   if (childLayer->staticBlockPosition() != logicalTop) {
     childLayer->setStaticBlockPosition(logicalTop);
     if (hasStaticBlockPosition)
-      child->setChildNeedsLayout(true, false);
+      child->setChildNeedsLayout(true, MarkOnlyThis);
   }
 }
 
@@ -2555,7 +2555,7 @@ void RenderBlock::layoutBlockChildren(bool relayoutChildren,
         while (box != this) {
           if (box->normalChildNeedsLayout())
             break;
-          box->setChildNeedsLayout(true, false);
+          box->setChildNeedsLayout(true, MarkOnlyThis);
           box = box->containingBlock();
           ASSERT(box);
           if (!box)
@@ -2608,12 +2608,12 @@ void RenderBlock::layoutBlockChildren(bool relayoutChildren,
     // relayout.
     if (relayoutChildren ||
         (child->hasRelativeLogicalHeight() && !isRenderView()))
-      child->setChildNeedsLayout(true, false);
+      child->setChildNeedsLayout(true, MarkOnlyThis);
 
     // If relayoutChildren is set and the child has percentage padding or an
     // embedded content box, we also need to invalidate the childs pref widths.
     if (relayoutChildren && child->needsPreferredWidthsRecalculation())
-      child->setPreferredLogicalWidthsDirty(true, false);
+      child->setPreferredLogicalWidthsDirty(true, MarkOnlyThis);
 
     // Handle the four types of special elements first.  These include
     // positioned content, floating content, compacts and
@@ -2735,7 +2735,7 @@ void RenderBlock::layoutBlockChild(RenderBox* child,
       // When the child shifts to clear an item, its width can
       // change (because it has more available line width).
       // So go ahead and mark the item as dirty.
-      child->setChildNeedsLayout(true, false);
+      child->setChildNeedsLayout(true, MarkOnlyThis);
     }
 
     if (childRenderBlock) {
@@ -2936,12 +2936,12 @@ bool RenderBlock::layoutPositionedObjects(bool relayoutChildren) {
     if (relayoutChildren ||
         (r->style()->hasStaticBlockPosition(isHorizontalWritingMode()) &&
          r->parent() != this))
-      r->setChildNeedsLayout(true, false);
+      r->setChildNeedsLayout(true, MarkOnlyThis);
 
     // If relayoutChildren is set and the child has percentage padding or an
     // embedded content box, we also need to invalidate the childs pref widths.
     if (relayoutChildren && r->needsPreferredWidthsRecalculation())
-      r->setPreferredLogicalWidthsDirty(true, false);
+      r->setPreferredLogicalWidthsDirty(true, MarkOnlyThis);
 
     if (!r->needsLayout())
       r->markForPaginationRelayoutIfNeeded();
@@ -2980,7 +2980,7 @@ bool RenderBlock::layoutPositionedObjects(bool relayoutChildren) {
     // Lay out again if our estimate was wrong.
     if (needsBlockDirectionLocationSetBeforeLayout &&
         logicalTopForChild(r) != oldLogicalTop) {
-      r->setChildNeedsLayout(true, false);
+      r->setChildNeedsLayout(true, MarkOnlyThis);
       r->layoutIfNeeded();
     }
   }
@@ -3013,7 +3013,7 @@ void RenderBlock::markForPaginationRelayoutIfNeeded() {
       (view()->layoutState()->pageLogicalHeight() &&
        view()->layoutState()->pageLogicalOffset(logicalTop()) !=
            pageLogicalOffset()))
-    setChildNeedsLayout(true, false);
+    setChildNeedsLayout(true, MarkOnlyThis);
 }
 
 void RenderBlock::repaintOverhangingFloats(bool paintAllDescendants) {
@@ -4210,7 +4210,7 @@ void RenderBlock::removePositionedObjects(RenderBlock* o) {
     r = *it;
     if (!o || r->isDescendantOf(o)) {
       if (o)
-        r->setChildNeedsLayout(true, false);
+        r->setChildNeedsLayout(true, MarkOnlyThis);
 
       // It is parent blocks job to add positioned child to positioned objects
       // list of its containing block
@@ -4256,7 +4256,7 @@ RenderBlock::FloatingObject* RenderBlock::insertFloatingObject(RenderBox* o) {
     bool isChildRenderBlock = o->isRenderBlock();
     if (isChildRenderBlock && !o->needsLayout() &&
         view()->layoutState()->pageLogicalHeightChanged())
-      o->setChildNeedsLayout(true, false);
+      o->setChildNeedsLayout(true, MarkOnlyThis);
 
     bool needsBlockDirectionLocationSetBeforeLayout =
         isChildRenderBlock &&
@@ -4523,7 +4523,7 @@ bool RenderBlock::positionNewFloats() {
                                             marginBeforeForChild(childBox));
 
         if (childBlock)
-          childBlock->setChildNeedsLayout(true, false);
+          childBlock->setChildNeedsLayout(true, MarkOnlyThis);
         childBox->layoutIfNeeded();
       }
     }
@@ -5258,7 +5258,9 @@ void RenderBlock::markAllDescendantsWithFloatsForLayout(
   if (!everHadLayout())
     return;
 
-  setChildNeedsLayout(true, !inLayout);
+  MarkingBehavior markParents =
+      inLayout ? MarkOnlyThis : MarkContainingBlockChain;
+  setChildNeedsLayout(true, markParents);
 
   if (floatToRemove)
     removeFloatingObject(floatToRemove);
@@ -8202,7 +8204,7 @@ LayoutUnit RenderBlock::adjustBlockChildForPagination(
       // When the child shifts to clear an item, its width can
       // change (because it has more available line width).
       // So go ahead and mark the item as dirty.
-      child->setChildNeedsLayout(true, false);
+      child->setChildNeedsLayout(true, MarkOnlyThis);
     }
 
     if (childRenderBlock) {

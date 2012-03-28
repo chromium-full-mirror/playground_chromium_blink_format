@@ -164,7 +164,7 @@ void RenderTableRow::layout() {
           view()->layoutState()->pageLogicalHeight() &&
           view()->layoutState()->pageLogicalOffset(cell->logicalTop()) !=
               cell->pageLogicalOffset())
-        cell->setChildNeedsLayout(true, false);
+        cell->setChildNeedsLayout(true, MarkOnlyThis);
 
       if (child->needsLayout()) {
         cell->computeBlockDirectionMargins(table());

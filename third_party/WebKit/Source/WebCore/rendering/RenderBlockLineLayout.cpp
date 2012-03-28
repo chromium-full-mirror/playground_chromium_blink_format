@@ -1418,9 +1418,9 @@ void RenderBlock::layoutRunsAndFloats(LineLayoutState& layoutState,
   // determineStartPosition first will break
   // fast/repaint/line-flow-with-floats-9.html.
   if (layoutState.isFullLayout() && hasInlineChild && !selfNeedsLayout()) {
-    setNeedsLayout(true, false);  // Mark ourselves as needing a full layout.
-                                  // This way we'll repaint like
-    // we're supposed to.
+    setNeedsLayout(
+        true,
+        MarkOnlyThis);  // Mark as needing a full layout to force us to repaint.
     RenderView* v = view();
     if (v && !v->doingFullRepaint() && hasLayer()) {
       // Because we waited until we were already inside layout to discover
@@ -1815,13 +1815,13 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
         RenderBox* box = toRenderBox(o);
 
         if (relayoutChildren || box->hasRelativeDimensions())
-          o->setChildNeedsLayout(true, false);
+          o->setChildNeedsLayout(true, MarkOnlyThis);
 
         // If relayoutChildren is set and the child has percentage padding or an
         // embedded content box, we also need to invalidate the childs pref
         // widths.
         if (relayoutChildren && box->needsPreferredWidthsRecalculation())
-          o->setPreferredLogicalWidthsDirty(true, false);
+          o->setPreferredLogicalWidthsDirty(true, MarkOnlyThis);
 
         if (o->isPositioned())
           o->containingBlock()->insertPositionedObject(box);
@@ -3401,7 +3401,7 @@ bool RenderBlock::positionNewFloatOnLine(
       setLogicalTopForChild(
           o, logicalTopForChild(o) + marginBeforeForChild(o) + paginationStrut);
       if (o->isRenderBlock())
-        toRenderBlock(o)->setChildNeedsLayout(true, false);
+        toRenderBlock(o)->setChildNeedsLayout(true, MarkOnlyThis);
       o->layoutIfNeeded();
       // Save the old logical top before calling removePlacedObject which will
       // set

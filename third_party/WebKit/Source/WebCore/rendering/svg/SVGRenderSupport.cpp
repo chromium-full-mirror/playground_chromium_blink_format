@@ -243,7 +243,7 @@ void SVGRenderSupport::layoutChildren(RenderObject* start,
     }
 
     if (needsLayout) {
-      child->setNeedsLayout(true, false);
+      child->setNeedsLayout(true, MarkOnlyThis);
       child->layout();
     } else {
       if (child->needsLayout())

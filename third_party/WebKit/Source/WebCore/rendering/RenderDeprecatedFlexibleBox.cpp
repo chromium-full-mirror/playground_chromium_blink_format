@@ -327,7 +327,7 @@ void RenderDeprecatedFlexibleBox::layoutBlock(bool relayoutChildren,
   repainter.repaintAfterLayout();
 
   if (needAnotherLayoutPass && layoutPass == NormalLayoutPass) {
-    setChildNeedsLayout(true, false);
+    setChildNeedsLayout(true, MarkOnlyThis);
     layoutBlock(false, pageLogicalHeight);
   } else
     setNeedsLayout(false);
@@ -348,7 +348,7 @@ static void gatherFlexChildrenInfo(FlexBoxIterator& iterator,
       // may have changed, and we need to reallocate space.
       child->clearOverrideSize();
       if (!relayoutChildren)
-        child->setChildNeedsLayout(true, false);
+        child->setChildNeedsLayout(true, MarkOnlyThis);
       haveFlex = true;
       unsigned int flexGroup = child->style()->boxFlexGroup();
       if (lowestFlexGroup == 0)
@@ -397,7 +397,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
       if (relayoutChildren ||
           (child->isReplaced() && (child->style()->width().isPercent() ||
                                    child->style()->height().isPercent())))
-        child->setChildNeedsLayout(true, false);
+        child->setChildNeedsLayout(true, MarkOnlyThis);
 
       if (child->isPositioned())
         continue;
@@ -459,7 +459,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
           childLayer->setStaticBlockPosition(yPos);
           if (child->style()->hasStaticBlockPosition(
                   style()->isHorizontalWritingMode()))
-            child->setChildNeedsLayout(true, false);
+            child->setChildNeedsLayout(true, MarkOnlyThis);
         }
         continue;
       } else if (child->style()->visibility() == COLLAPSE) {
@@ -476,7 +476,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
       LayoutUnit oldChildHeight = child->height();
       child->computeLogicalHeight();
       if (oldChildHeight != child->height())
-        child->setChildNeedsLayout(true, false);
+        child->setChildNeedsLayout(true, MarkOnlyThis);
 
       if (!child->needsLayout())
         child->markForPaginationRelayoutIfNeeded();
@@ -728,7 +728,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
           (relayoutChildren ||
            (child->isReplaced() && (child->style()->width().isPercent() ||
                                     child->style()->height().isPercent()))))
-        child->setChildNeedsLayout(true, false);
+        child->setChildNeedsLayout(true, MarkOnlyThis);
 
       if (child->isPositioned()) {
         child->containingBlock()->insertPositionedObject(child);
@@ -739,7 +739,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
           childLayer->setStaticBlockPosition(height());
           if (child->style()->hasStaticBlockPosition(
                   style()->isHorizontalWritingMode()))
-            child->setChildNeedsLayout(true, false);
+            child->setChildNeedsLayout(true, MarkOnlyThis);
         }
         continue;
       } else if (child->style()->visibility() == COLLAPSE) {
@@ -992,7 +992,7 @@ void RenderDeprecatedFlexibleBox::applyLineClamp(FlexBoxIterator& iterator,
         (child->isReplaced() && (child->style()->width().isPercent() ||
                                  child->style()->height().isPercent())) ||
         (child->style()->height().isAuto() && child->isBlockFlow())) {
-      child->setChildNeedsLayout(true, false);
+      child->setChildNeedsLayout(true, MarkOnlyThis);
 
       // Dirty all the positioned objects.
       if (child->isRenderBlock()) {
@@ -1030,7 +1030,7 @@ void RenderDeprecatedFlexibleBox::applyLineClamp(FlexBoxIterator& iterator,
     if (newHeight == child->height())
       continue;
 
-    child->setChildNeedsLayout(true, false);
+    child->setChildNeedsLayout(true, MarkOnlyThis);
     child->setOverrideHeight(newHeight);
     m_flexingChildren = true;
     child->layoutIfNeeded();
