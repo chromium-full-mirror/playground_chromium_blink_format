@@ -89,7 +89,12 @@ class FileWriter : public FileWriterBase,
   DEFINE_ATTRIBUTE_EVENT_LISTENER(writeend);
 
  private:
-  enum Operation { OperationNone, OperationWrite, OperationTruncate };
+  enum Operation {
+    OperationNone,
+    OperationWrite,
+    OperationTruncate,
+    OperationAbort
+  };
 
   FileWriter(ScriptExecutionContext*);
 
@@ -103,6 +108,8 @@ class FileWriter : public FileWriterBase,
     return &m_eventTargetData;
   }
 
+  void completeAbort();
+
   void doOperation(Operation);
 
   void signalCompletion(FileError::ErrorCode);
@@ -114,7 +121,7 @@ class FileWriter : public FileWriterBase,
   RefPtr<FileError> m_error;
   EventTargetData m_eventTargetData;
   ReadyState m_readyState;
-  bool m_isOperationInProgress;
+  Operation m_operationInProgress;
   Operation m_queuedOperation;
   long long m_bytesWritten;
   long long m_bytesToWrite;
