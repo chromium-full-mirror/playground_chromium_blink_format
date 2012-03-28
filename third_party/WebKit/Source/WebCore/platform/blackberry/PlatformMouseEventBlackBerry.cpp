@@ -44,8 +44,4 @@ PlatformMouseEvent::PlatformMouseEvent(const IntPoint& eventPos,
   ASSERT(type != MouseEventScroll);
 }
 
-void PlatformMouseEvent::setClickCount(int count) {
-  m_clickCount = count;
-}
-
 }  // namespace WebCore
