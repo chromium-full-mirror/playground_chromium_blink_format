@@ -551,8 +551,7 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
   }
 
   if (m_owningLayer->hasTransform()) {
-    const IntRect borderBox =
-        pixelSnappedIntRect(toRenderBox(renderer())->borderBoxRect());
+    const IntRect borderBox = toRenderBox(renderer())->borderBoxRect();
 
     // Get layout bounds in the coords of compAncestor to match
     // relativeCompositingBounds.
@@ -1372,8 +1371,7 @@ bool RenderLayerBacking::startAnimation(double timeOffset,
 
   if (hasTransform &&
       m_graphicsLayer->addAnimation(
-          transformVector,
-          pixelSnappedIntRect(toRenderBox(renderer())->borderBoxRect()).size(),
+          transformVector, toRenderBox(renderer())->borderBoxRect().size(),
           anim, keyframes.animationName(), timeOffset)) {
     didAnimateTransform = true;
     compositor()->didStartAcceleratedAnimation(CSSPropertyWebkitTransform);
@@ -1458,9 +1456,7 @@ bool RenderLayerBacking::startTransition(double timeOffset,
       transformVector.insert(
           new TransformAnimationValue(1, &toStyle->transform()));
       if (m_graphicsLayer->addAnimation(
-              transformVector,
-              pixelSnappedIntRect(toRenderBox(renderer())->borderBoxRect())
-                  .size(),
+              transformVector, toRenderBox(renderer())->borderBoxRect().size(),
               transformAnim, GraphicsLayer::animationNameForTransition(
                                  AnimatedPropertyWebkitTransform),
               timeOffset)) {
