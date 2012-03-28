@@ -58,7 +58,7 @@ void RegExpMatchesArray::reifyAllProperties(ExecState* exec) {
   if (unsigned numSubpatterns = m_regExp->numSubpatterns()) {
     Vector<int, 32> subpatternResults;
     int position = m_regExp->match(exec->globalData(), m_input->value(exec),
-                                   m_result.start, &subpatternResults);
+                                   m_result.start, subpatternResults);
     ASSERT_UNUSED(
         position,
         position >= 0 && static_cast<size_t>(position) == m_result.start);

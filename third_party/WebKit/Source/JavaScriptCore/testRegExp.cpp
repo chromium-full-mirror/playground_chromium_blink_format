@@ -221,7 +221,7 @@ static bool testOneRegExp(JSGlobalData& globalData,
   Vector<int, 32> outVector;
   outVector.resize(regExpTest->expectVector.size());
   int matchResult = regexp->match(globalData, regExpTest->subject,
-                                  regExpTest->offset, &outVector);
+                                  regExpTest->offset, outVector);
 
   if (matchResult != regExpTest->result) {
     result = false;

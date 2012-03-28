@@ -23,13 +23,18 @@
 #ifndef RegExp_h
 #define RegExp_h
 
-#include "UString.h"
 #include "ExecutableAllocator.h"
-#include "Structure.h"
+#include "MatchResult.h"
 #include "RegExpKey.h"
+#include "Structure.h"
+#include "UString.h"
 #include "yarr/Yarr.h"
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
+
+#if ENABLE(YARR_JIT)
+#include "yarr/YarrJIT.h"
+#endif
 
 namespace JSC {
 
@@ -61,10 +66,11 @@ class RegExp : public JSCell {
   JS_EXPORT_PRIVATE int match(JSGlobalData&,
                               const UString&,
                               unsigned startOffset,
-                              Vector<int, 32>* ovector = 0);
+                              Vector<int, 32>& ovector);
+  MatchResult match(JSGlobalData&, const UString&, unsigned startOffset);
   unsigned numSubpatterns() const { return m_numSubpatterns; }
 
-  bool hasCode() { return m_representation; }
+  bool hasCode() { return m_state != NotCompiled; }
 
   void invalidateCode();
 
@@ -99,6 +105,9 @@ class RegExp : public JSCell {
   void compile(JSGlobalData*, Yarr::YarrCharSize);
   void compileIfNecessary(JSGlobalData&, Yarr::YarrCharSize);
 
+  void compileMatchOnly(JSGlobalData*, Yarr::YarrCharSize);
+  void compileIfNecessaryMatchOnly(JSGlobalData&, Yarr::YarrCharSize);
+
 #if ENABLE(YARR_JIT_DEBUG)
   void matchCompareWithInterpreter(const UString&,
                                    int startOffset,
@@ -115,7 +124,10 @@ class RegExp : public JSCell {
   unsigned m_rtMatchFoundCount;
 #endif
 
-  OwnPtr<RegExpRepresentation> m_representation;
+#if ENABLE(YARR_JIT)
+  Yarr::YarrCodeBlock m_regExpJITCode;
+#endif
+  OwnPtr<Yarr::BytecodePattern> m_regExpBytecode;
 };
 
 }  // namespace JSC

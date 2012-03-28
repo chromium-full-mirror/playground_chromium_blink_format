@@ -76,7 +76,12 @@ class RegExpConstructor : public InternalFunction {
                            JSString*,
                            const UString&,
                            int startOffset,
-                           int** ovector = 0);
+                           int** ovector);
+  MatchResult performMatch(JSGlobalData&,
+                           RegExp*,
+                           JSString*,
+                           const UString&,
+                           int startOffset);
 
   void setMultiline(bool multiline) { m_multiline = multiline; }
   bool multiline() const { return m_multiline; }
@@ -136,7 +141,7 @@ RegExpConstructor::performMatch(JSGlobalData& globalData,
                                 const UString& input,
                                 int startOffset,
                                 int** ovector) {
-  int position = regExp->match(globalData, input, startOffset, &m_ovector);
+  int position = regExp->match(globalData, input, startOffset, m_ovector);
 
   if (ovector)
     *ovector = m_ovector.data();
@@ -153,6 +158,17 @@ RegExpConstructor::performMatch(JSGlobalData& globalData,
                         MatchResult(position, end));
 
   return MatchResult(position, end);
+}
+ALWAYS_INLINE MatchResult
+RegExpConstructor::performMatch(JSGlobalData& globalData,
+                                RegExp* regExp,
+                                JSString* string,
+                                const UString& input,
+                                int startOffset) {
+  MatchResult result = regExp->match(globalData, input, startOffset);
+  if (result)
+    m_cachedResult.record(globalData, this, regExp, string, result);
+  return result;
 }
 
 }  // namespace JSC
