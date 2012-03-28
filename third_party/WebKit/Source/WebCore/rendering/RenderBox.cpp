@@ -2072,6 +2072,8 @@ LayoutUnit RenderBox::computeLogicalWidthInRegionUsing(
   else
     logicalWidth = styleToUse->logicalMaxWidth();
 
+  ASSERT(!logicalWidth.isUndefined());
+
   if (logicalWidth.isIntrinsicOrAuto()) {
     RenderView* renderView = view();
     LayoutUnit marginStart = minimumValueForLength(
