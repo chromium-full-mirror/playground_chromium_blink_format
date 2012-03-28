@@ -64,6 +64,7 @@ class Geolocation : public RefCounted<Geolocation>, public ActiveDOMObject {
   void clearWatch(int watchId);
 
   void setIsAllowed(bool);
+  bool isAllowed() const { return m_allowGeolocation == Yes; }
 
   void positionChanged();
   void setError(GeolocationError*);
@@ -71,7 +72,6 @@ class Geolocation : public RefCounted<Geolocation>, public ActiveDOMObject {
  private:
   Geoposition* lastPosition();
 
-  bool isAllowed() const { return m_allowGeolocation == Yes; }
   bool isDenied() const { return m_allowGeolocation == No; }
 
   explicit Geolocation(ScriptExecutionContext*);
@@ -89,12 +89,25 @@ class Geolocation : public RefCounted<Geolocation>, public ActiveDOMObject {
                                       positionErrorCallback, options));
     }
 
+    PositionOptions* options() const { return m_options.get(); };
     void setFatalError(PassRefPtr<PositionError>);
-    bool hasZeroTimeout() const;
+
+    bool useCachedPosition() const { return m_useCachedPosition; }
     void setUseCachedPosition();
+
     void runSuccessCallback(Geoposition*);
+    void runErrorCallback(PositionError*);
+
     void startTimerIfNeeded();
+    void stopTimer();
     void timerFired(Timer<GeoNotifier>*);
+    bool hasZeroTimeout() const;
+
+   private:
+    GeoNotifier(Geolocation*,
+                PassRefPtr<PositionCallback>,
+                PassRefPtr<PositionErrorCallback>,
+                PassRefPtr<PositionOptions>);
 
     RefPtr<Geolocation> m_geolocation;
     RefPtr<PositionCallback> m_successCallback;
@@ -103,12 +116,6 @@ class Geolocation : public RefCounted<Geolocation>, public ActiveDOMObject {
     Timer<GeoNotifier> m_timer;
     RefPtr<PositionError> m_fatalError;
     bool m_useCachedPosition;
-
-   private:
-    GeoNotifier(Geolocation*,
-                PassRefPtr<PositionCallback>,
-                PassRefPtr<PositionErrorCallback>,
-                PassRefPtr<PositionOptions>);
   };
 
   typedef Vector<RefPtr<GeoNotifier>> GeoNotifierVector;
