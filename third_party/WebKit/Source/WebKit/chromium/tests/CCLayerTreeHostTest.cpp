@@ -214,7 +214,10 @@ class CompositorFakeWebGraphicsContext3DWithTextureTracking
       : CompositorFakeWebGraphicsContext3D(attrs) {}
 
   Vector<WebGLId> m_textures;
-  HashSet<WebGLId> m_usedTextures;
+  HashSet<WebGLId,
+          DefaultHash<WebGLId>::Hash,
+          UnsignedWithZeroKeyHashTraits<WebGLId>>
+      m_usedTextures;
 };
 
 // Implementation of CCLayerTreeHost callback interface.
