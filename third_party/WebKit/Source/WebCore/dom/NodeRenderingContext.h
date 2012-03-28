@@ -38,7 +38,7 @@ class ContainerNode;
 class Document;
 class InsertionPoint;
 class Node;
-class RenderFlowThread;
+class RenderNamedFlowThread;
 class RenderObject;
 class RenderStyle;
 class ShadowTree;
@@ -67,7 +67,9 @@ class NodeRenderingContext {
   bool isOnUpperEncapsulationBoundary() const;
   bool isOnEncapsulationBoundary() const;
   bool hasFlowThreadParent() const { return m_parentFlowRenderer; }
-  RenderFlowThread* parentFlowRenderer() const { return m_parentFlowRenderer; }
+  RenderNamedFlowThread* parentFlowRenderer() const {
+    return m_parentFlowRenderer;
+  }
   void moveToFlowThreadIfNeeded();
 
  private:
@@ -88,7 +90,7 @@ class NodeRenderingContext {
   ShadowTree* m_visualParentShadowTree;
   InsertionPoint* m_insertionPoint;
   RefPtr<RenderStyle> m_style;
-  RenderFlowThread* m_parentFlowRenderer;
+  RenderNamedFlowThread* m_parentFlowRenderer;
   AtomicString m_flowThread;
 };
 

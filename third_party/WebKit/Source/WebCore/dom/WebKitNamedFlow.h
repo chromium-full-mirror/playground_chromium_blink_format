@@ -37,12 +37,12 @@ namespace WebCore {
 
 class Node;
 class NodeList;
-class RenderFlowThread;
+class RenderNamedFlowThread;
 
 class WebKitNamedFlow : public RefCounted<WebKitNamedFlow> {
  public:
   static PassRefPtr<WebKitNamedFlow> create(
-      RenderFlowThread* parentFlowThread) {
+      RenderNamedFlowThread* parentFlowThread) {
     return adoptRef(new WebKitNamedFlow(parentFlowThread));
   }
 
@@ -52,9 +52,9 @@ class WebKitNamedFlow : public RefCounted<WebKitNamedFlow> {
   PassRefPtr<NodeList> getRegionsByContentNode(Node*);
 
  private:
-  WebKitNamedFlow(RenderFlowThread*);
+  WebKitNamedFlow(RenderNamedFlowThread*);
 
-  RenderFlowThread* m_parentFlowThread;
+  RenderNamedFlowThread* m_parentFlowThread;
 };
 }
 

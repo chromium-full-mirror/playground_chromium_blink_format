@@ -31,12 +31,12 @@
 #include "ContentData.h"
 #include "RenderBlock.h"
 #include "RenderCounter.h"
-#include "RenderFlowThread.h"
 #include "RenderImage.h"
 #include "RenderImageResourceStyleImage.h"
 #include "RenderInline.h"
 #include "RenderLayer.h"
 #include "RenderListItem.h"
+#include "RenderNamedFlowThread.h"
 #include "RenderQuote.h"
 #include "RenderRegion.h"
 #include "RenderStyle.h"
@@ -69,12 +69,15 @@ void RenderObjectChildList::destroyLeftoverChildren() {
   }
 }
 
-static RenderFlowThread* renderFlowThreadContainer(RenderObject* object) {
-  while (object && object->isAnonymousBlock() && !object->isRenderFlowThread())
+static RenderNamedFlowThread* renderNamedFlowThreadContainer(
+    RenderObject* object) {
+  while (object && object->isAnonymousBlock() &&
+         !object->isRenderNamedFlowThread())
     object = object->parent();
 
-  return object && object->isRenderFlowThread() ? toRenderFlowThread(object)
-                                                : 0;
+  return object && object->isRenderNamedFlowThread()
+             ? toRenderNamedFlowThread(object)
+             : 0;
 }
 
 RenderObject* RenderObjectChildList::removeChildNode(RenderObject* owner,
@@ -134,8 +137,8 @@ RenderObject* RenderObjectChildList::removeChildNode(RenderObject* owner,
             toRenderBox(oldChild));
     }
 
-    if (RenderFlowThread* containerFlowThread =
-            renderFlowThreadContainer(owner))
+    if (RenderNamedFlowThread* containerFlowThread =
+            renderNamedFlowThreadContainer(owner))
       containerFlowThread->removeFlowChild(oldChild);
 
 #if ENABLE(SVG)
@@ -225,10 +228,11 @@ void RenderObjectChildList::appendChildNode(RenderObject* owner,
     if (newChild->isRenderRegion())
       toRenderRegion(newChild)->attachRegion();
 
-    if (RenderFlowThread* containerFlowThread =
-            renderFlowThreadContainer(owner))
+    if (RenderNamedFlowThread* containerFlowThread =
+            renderNamedFlowThreadContainer(owner))
       containerFlowThread->addFlowChild(newChild);
   }
+
   RenderCounter::rendererSubtreeAttached(newChild);
   RenderQuote::rendererSubtreeAttached(newChild);
   newChild->setNeedsLayoutAndPrefWidthsRecalc();  // Goes up the containing
@@ -302,8 +306,8 @@ void RenderObjectChildList::insertChildNode(RenderObject* owner,
     if (child->isRenderRegion())
       toRenderRegion(child)->attachRegion();
 
-    if (RenderFlowThread* containerFlowThread =
-            renderFlowThreadContainer(owner))
+    if (RenderNamedFlowThread* containerFlowThread =
+            renderNamedFlowThreadContainer(owner))
       containerFlowThread->addFlowChild(child, beforeChild);
   }
 
