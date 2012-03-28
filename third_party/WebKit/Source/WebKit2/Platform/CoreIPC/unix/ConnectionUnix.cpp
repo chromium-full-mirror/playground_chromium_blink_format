@@ -146,6 +146,10 @@ void Connection::platformInvalidate() {
   m_socketNotifier = 0;
 #endif
 
+#if PLATFORM(EFL)
+  m_connectionQueue.unregisterSocketEventHandler(m_socketDescriptor);
+#endif
+
   m_socketDescriptor = -1;
   m_isConnected = false;
 }
@@ -438,6 +442,9 @@ bool Connection::open() {
       bind(&Connection::connectionDidClose, this));
   m_connectionQueue.registerEventSourceHandler(
       m_socketDescriptor, G_IO_IN, bind(&Connection::readyReadHandler, this));
+#elif PLATFORM(EFL)
+  m_connectionQueue.registerSocketEventHandler(
+      m_socketDescriptor, bind(&Connection::readyReadHandler, this));
 #endif
 
   // Schedule a call to readyReadHandler. Data may have arrived before
