@@ -658,6 +658,7 @@ void InspectorDebuggerAgent::didPause(ScriptState* scriptState,
     if (!injectedScript.hasNoValue()) {
       m_breakReason = InspectorFrontend::Debugger::Reason::Exception;
       m_breakAuxData = injectedScript.wrapObject(exception, "backtrace");
+      // m_breakAuxData might be null after this.
     }
   }
 

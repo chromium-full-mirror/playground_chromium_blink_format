@@ -59,13 +59,14 @@ InjectedScript::InjectedScript(ScriptObject injectedScriptObject,
     : m_injectedScriptObject(injectedScriptObject),
       m_inspectedStateAccessCheck(accessCheck) {}
 
-void InjectedScript::evaluate(ErrorString* errorString,
-                              const String& expression,
-                              const String& objectGroup,
-                              bool includeCommandLineAPI,
-                              bool returnByValue,
-                              RefPtr<InspectorObject>* result,
-                              TypeBuilder::OptOutput<bool>* wasThrown) {
+void InjectedScript::evaluate(
+    ErrorString* errorString,
+    const String& expression,
+    const String& objectGroup,
+    bool includeCommandLineAPI,
+    bool returnByValue,
+    RefPtr<TypeBuilder::Runtime::RemoteObject>* result,
+    TypeBuilder::OptOutput<bool>* wasThrown) {
   ScriptFunctionCall function(m_injectedScriptObject, "evaluate");
   function.appendArgument(expression);
   function.appendArgument(objectGroup);
@@ -74,13 +75,14 @@ void InjectedScript::evaluate(ErrorString* errorString,
   makeEvalCall(errorString, function, result, wasThrown);
 }
 
-void InjectedScript::callFunctionOn(ErrorString* errorString,
-                                    const String& objectId,
-                                    const String& expression,
-                                    const String& arguments,
-                                    bool returnByValue,
-                                    RefPtr<InspectorObject>* result,
-                                    TypeBuilder::OptOutput<bool>* wasThrown) {
+void InjectedScript::callFunctionOn(
+    ErrorString* errorString,
+    const String& objectId,
+    const String& expression,
+    const String& arguments,
+    bool returnByValue,
+    RefPtr<TypeBuilder::Runtime::RemoteObject>* result,
+    TypeBuilder::OptOutput<bool>* wasThrown) {
   ScriptFunctionCall function(m_injectedScriptObject, "callFunctionOn");
   function.appendArgument(objectId);
   function.appendArgument(expression);
@@ -106,9 +108,7 @@ void InjectedScript::evaluateOnCallFrame(
   function.appendArgument(objectGroup);
   function.appendArgument(includeCommandLineAPI);
   function.appendArgument(returnByValue);
-  RefPtr<InspectorObject> resultRaw;
-  makeEvalCall(errorString, function, &resultRaw, wasThrown);
-  *result = RemoteObject::runtimeCast(resultRaw);
+  makeEvalCall(errorString, function, result, wasThrown);
 }
 
 void InjectedScript::getFunctionDetails(ErrorString* errorString,
@@ -126,10 +126,11 @@ void InjectedScript::getFunctionDetails(ErrorString* errorString,
   *result = FunctionDetails::runtimeCast(resultValue);
 }
 
-void InjectedScript::getProperties(ErrorString* errorString,
-                                   const String& objectId,
-                                   bool ownProperties,
-                                   RefPtr<InspectorArray>* properties) {
+void InjectedScript::getProperties(
+    ErrorString* errorString,
+    const String& objectId,
+    bool ownProperties,
+    RefPtr<Array<PropertyDescriptor>>* properties) {
   ScriptFunctionCall function(m_injectedScriptObject, "getProperties");
   function.appendArgument(objectId);
   function.appendArgument(ownProperties);
@@ -182,7 +183,7 @@ PassRefPtr<Array<CallFrame>> InjectedScript::wrapCallFrames(
 }
 #endif
 
-PassRefPtr<InspectorObject> InjectedScript::wrapObject(
+PassRefPtr<TypeBuilder::Runtime::RemoteObject> InjectedScript::wrapObject(
     ScriptValue value,
     const String& groupName) const {
   ASSERT(!hasNoValue());
@@ -193,19 +194,21 @@ PassRefPtr<InspectorObject> InjectedScript::wrapObject(
   bool hadException = false;
   ScriptValue r = callFunctionWithEvalEnabled(wrapFunction, hadException);
   if (hadException) {
-    RefPtr<InspectorObject> result = InspectorObject::create();
-    result->setString("description", "<exception>");
-    return result;
+    return 0;
   }
-  return r.toInspectorValue(m_injectedScriptObject.scriptState())->asObject();
+  RefPtr<InspectorObject> rawResult =
+      r.toInspectorValue(m_injectedScriptObject.scriptState())->asObject();
+  return TypeBuilder::Runtime::RemoteObject::runtimeCast(rawResult);
 }
 
-PassRefPtr<InspectorObject> InjectedScript::wrapNode(Node* node,
-                                                     const String& groupName) {
+PassRefPtr<TypeBuilder::Runtime::RemoteObject> InjectedScript::wrapNode(
+    Node* node,
+    const String& groupName) {
   return wrapObject(nodeAsScriptValue(node), groupName);
 }
 
-PassRefPtr<InspectorObject> InjectedScript::wrapSerializedObject(
+PassRefPtr<TypeBuilder::Runtime::RemoteObject>
+InjectedScript::wrapSerializedObject(
     SerializedScriptValue* serializedScriptValue,
     const String& groupName) const {
   ScriptValue scriptValue = serializedScriptValue->deserializeForInspector(
@@ -285,10 +288,11 @@ void InjectedScript::makeCall(ScriptFunctionCall& function,
     *result = InspectorString::create("Exception while making a call.");
 }
 
-void InjectedScript::makeEvalCall(ErrorString* errorString,
-                                  ScriptFunctionCall& function,
-                                  RefPtr<InspectorObject>* objectResult,
-                                  TypeBuilder::OptOutput<bool>* wasThrown) {
+void InjectedScript::makeEvalCall(
+    ErrorString* errorString,
+    ScriptFunctionCall& function,
+    RefPtr<TypeBuilder::Runtime::RemoteObject>* objectResult,
+    TypeBuilder::OptOutput<bool>* wasThrown) {
   RefPtr<InspectorValue> result;
   makeCall(function, &result);
   if (!result) {
@@ -311,7 +315,7 @@ void InjectedScript::makeEvalCall(ErrorString* errorString,
         "Internal error: result is not a pair of value and wasThrown flag";
     return;
   }
-  *objectResult = resultObj;
+  *objectResult = TypeBuilder::Runtime::RemoteObject::runtimeCast(resultObj);
   *wasThrown = wasThrownVal;
 }
 

@@ -133,8 +133,8 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   virtual void querySelectorAll(ErrorString*,
                                 int nodeId,
                                 const String& selectors,
-                                RefPtr<InspectorArray>& result);
-  virtual void getDocument(ErrorString*, RefPtr<InspectorObject>& root);
+                                RefPtr<TypeBuilder::Array<int>>& result);
+  virtual void getDocument(ErrorString*, RefPtr<TypeBuilder::DOM::Node>& root);
   virtual void requestChildNodes(ErrorString*, int nodeId);
   virtual void setAttributeValue(ErrorString*,
                                  int elementId,
@@ -153,9 +153,11 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   virtual void getOuterHTML(ErrorString*, int nodeId, WTF::String* outerHTML);
   virtual void setOuterHTML(ErrorString*, int nodeId, const String& outerHTML);
   virtual void setNodeValue(ErrorString*, int nodeId, const String& value);
-  virtual void getEventListenersForNode(ErrorString*,
-                                        int nodeId,
-                                        RefPtr<InspectorArray>& listenersArray);
+  virtual void getEventListenersForNode(
+      ErrorString*,
+      int nodeId,
+      RefPtr<TypeBuilder::Array<TypeBuilder::DOM::EventListener>>&
+          listenersArray);
   virtual void performSearch(ErrorString*,
                              const String& whitespaceTrimmedQuery,
                              String* searchId,
@@ -164,15 +166,15 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
                                 const String& searchId,
                                 int fromIndex,
                                 int toIndex,
-                                RefPtr<InspectorArray>&);
+                                RefPtr<TypeBuilder::Array<int>>&);
   virtual void discardSearchResults(ErrorString*, const String& searchId);
   virtual void resolveNode(ErrorString*,
                            int nodeId,
                            const String* objectGroup,
-                           RefPtr<InspectorObject>& result);
+                           RefPtr<TypeBuilder::Runtime::RemoteObject>& result);
   virtual void getAttributes(ErrorString*,
                              int nodeId,
-                             RefPtr<InspectorArray>& result);
+                             RefPtr<TypeBuilder::Array<String>>& result);
   virtual void setInspectModeEnabled(
       ErrorString*,
       bool enabled,
@@ -240,7 +242,9 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
 
   static String documentURLString(Document*);
 
-  PassRefPtr<InspectorObject> resolveNode(Node*, const String& objectGroup);
+  PassRefPtr<TypeBuilder::Runtime::RemoteObject> resolveNode(
+      Node*,
+      const String& objectGroup);
   bool handleMousePress();
   void mouseDidMoveOverElement(const HitTestResult&, unsigned modifierFlags);
   void inspect(Node*);
@@ -294,14 +298,15 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
                               bool insertion,
                               PassRefPtr<InspectorObject> description);
 
-  PassRefPtr<InspectorObject> buildObjectForNode(Node*,
-                                                 int depth,
-                                                 NodeToIdMap*);
-  PassRefPtr<InspectorArray> buildArrayForElementAttributes(Element*);
-  PassRefPtr<InspectorArray> buildArrayForContainerChildren(
-      Node* container,
-      int depth,
-      NodeToIdMap* nodesMap);
+  PassRefPtr<TypeBuilder::DOM::Node> buildObjectForNode(Node*,
+                                                        int depth,
+                                                        NodeToIdMap*);
+  PassRefPtr<TypeBuilder::Array<String>> buildArrayForElementAttributes(
+      Element*);
+  PassRefPtr<TypeBuilder::Array<TypeBuilder::DOM::Node>>
+  buildArrayForContainerChildren(Node* container,
+                                 int depth,
+                                 NodeToIdMap* nodesMap);
   PassRefPtr<InspectorObject> buildObjectForEventListener(
       const RegisteredEventListener&,
       const AtomicString& eventType,
