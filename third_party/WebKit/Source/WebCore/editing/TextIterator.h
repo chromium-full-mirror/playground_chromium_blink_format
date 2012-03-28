@@ -43,7 +43,8 @@ enum TextIteratorBehavior {
   TextIteratorEmitsTextsWithoutTranscoding = 1 << 2,
   TextIteratorIgnoresStyleVisibility = 1 << 3,
   TextIteratorEmitsObjectReplacementCharacters = 1 << 4,
-  TextIteratorEmitsOriginalText = 1 << 5
+  TextIteratorEmitsOriginalText = 1 << 5,
+  TextIteratorStopsOnFormControls = 1 << 6
 };
 
 // FIXME: Can't really answer this question correctly without knowing the
@@ -99,7 +100,7 @@ class TextIterator {
   explicit TextIterator(const Range*,
                         TextIteratorBehavior = TextIteratorDefaultBehavior);
 
-  bool atEnd() const { return !m_positionNode; }
+  bool atEnd() const { return !m_positionNode || m_shouldStop; }
   void advance();
 
   int length() const { return m_textLength; }
@@ -218,6 +219,11 @@ class TextIterator {
   bool m_ignoresStyleVisibility;
   // Used when emitting the special 0xFFFC character is required.
   bool m_emitsObjectReplacementCharacters;
+  // Used when the iteration should stop if form controls are reached.
+  bool m_stopsOnFormControls;
+  // Used when m_stopsOnFormControls is set to determine if the iterator should
+  // keep advancing.
+  bool m_shouldStop;
 };
 
 // Iterates through the DOM range, returning all the text, and 0-length
@@ -232,7 +238,7 @@ class SimplifiedBackwardsTextIterator {
       const Range*,
       TextIteratorBehavior = TextIteratorDefaultBehavior);
 
-  bool atEnd() const { return !m_positionNode; }
+  bool atEnd() const { return !m_positionNode || m_shouldStop; }
   void advance();
 
   int length() const { return m_textLength; }
@@ -286,6 +292,13 @@ class SimplifiedBackwardsTextIterator {
 
   // Should handle first-letter renderer in the next call to handleTextNode.
   bool m_shouldHandleFirstLetter;
+
+  // Used when the iteration should stop if form controls are reached.
+  bool m_stopsOnFormControls;
+
+  // Used when m_stopsOnFormControls is set to determine if the iterator should
+  // keep advancing.
+  bool m_shouldStop;
 };
 
 // Builds on the text iterator, adding a character position so we can walk one
