@@ -29,12 +29,11 @@
 
 #include "CachedImage.h"
 #include "ChromiumDataObject.h"
+#include "ChromiumDataObjectItem.h"
 #include "ClipboardMimeTypes.h"
 #include "ClipboardUtilitiesChromium.h"
 #include "DataTransferItem.h"
-#include "DataTransferItemChromium.h"
 #include "DataTransferItemList.h"
-#include "DataTransferItemListChromium.h"
 #include "Document.h"
 #include "DragData.h"
 #include "Element.h"
@@ -66,7 +65,7 @@ class DataTransferItemListPolicyWrapper : public DataTransferItemList {
  public:
   static PassRefPtr<DataTransferItemListPolicyWrapper> create(
       PassRefPtr<ClipboardChromium>,
-      PassRefPtr<DataTransferItemListChromium>);
+      PassRefPtr<ChromiumDataObject>);
 
   virtual size_t length() const;
   virtual PassRefPtr<DataTransferItem> item(unsigned long index);
@@ -77,17 +76,17 @@ class DataTransferItemListPolicyWrapper : public DataTransferItemList {
 
  private:
   DataTransferItemListPolicyWrapper(PassRefPtr<ClipboardChromium>,
-                                    PassRefPtr<DataTransferItemListChromium>);
+                                    PassRefPtr<ChromiumDataObject>);
 
   RefPtr<ClipboardChromium> m_clipboard;
-  RefPtr<DataTransferItemListChromium> m_list;
+  RefPtr<ChromiumDataObject> m_dataObject;
 };
 
 class DataTransferItemPolicyWrapper : public DataTransferItem {
  public:
   static PassRefPtr<DataTransferItemPolicyWrapper> create(
       PassRefPtr<ClipboardChromium>,
-      PassRefPtr<DataTransferItemChromium>);
+      PassRefPtr<ChromiumDataObjectItem>);
 
   virtual String kind() const;
   virtual String type() const;
@@ -97,30 +96,30 @@ class DataTransferItemPolicyWrapper : public DataTransferItem {
 
  private:
   DataTransferItemPolicyWrapper(PassRefPtr<ClipboardChromium>,
-                                PassRefPtr<DataTransferItemChromium>);
+                                PassRefPtr<ChromiumDataObjectItem>);
 
   RefPtr<ClipboardChromium> m_clipboard;
-  RefPtr<DataTransferItemChromium> m_item;
+  RefPtr<ChromiumDataObjectItem> m_item;
 };
 
 PassRefPtr<DataTransferItemListPolicyWrapper>
 DataTransferItemListPolicyWrapper::create(
     PassRefPtr<ClipboardChromium> clipboard,
-    PassRefPtr<DataTransferItemListChromium> list) {
+    PassRefPtr<ChromiumDataObject> list) {
   return adoptRef(new DataTransferItemListPolicyWrapper(clipboard, list));
 }
 
 size_t DataTransferItemListPolicyWrapper::length() const {
   if (m_clipboard->policy() == ClipboardNumb)
     return 0;
-  return m_list->length();
+  return m_dataObject->length();
 }
 
 PassRefPtr<DataTransferItem> DataTransferItemListPolicyWrapper::item(
     unsigned long index) {
   if (m_clipboard->policy() == ClipboardNumb)
     return 0;
-  RefPtr<DataTransferItemChromium> item = m_list->item(index);
+  RefPtr<ChromiumDataObjectItem> item = m_dataObject->item(index);
   if (!item)
     return 0;
   return DataTransferItemPolicyWrapper::create(m_clipboard, item);
@@ -132,13 +131,13 @@ void DataTransferItemListPolicyWrapper::deleteItem(unsigned long index,
     ec = INVALID_STATE_ERR;
     return;
   }
-  m_list->deleteItem(index);
+  m_dataObject->deleteItem(index);
 }
 
 void DataTransferItemListPolicyWrapper::clear() {
   if (m_clipboard->policy() != ClipboardWritable)
     return;
-  m_list->clear();
+  m_dataObject->clearAll();
 }
 
 void DataTransferItemListPolicyWrapper::add(const String& data,
@@ -146,23 +145,24 @@ void DataTransferItemListPolicyWrapper::add(const String& data,
                                             ExceptionCode& ec) {
   if (m_clipboard->policy() != ClipboardWritable)
     return;
-  m_list->add(data, type, ec);
+  m_dataObject->add(data, type, ec);
 }
 
 void DataTransferItemListPolicyWrapper::add(PassRefPtr<File> file) {
   if (m_clipboard->policy() != ClipboardWritable)
     return;
-  m_list->add(file, m_clipboard->frame()->document()->scriptExecutionContext());
+  m_dataObject->add(file,
+                    m_clipboard->frame()->document()->scriptExecutionContext());
 }
 
 DataTransferItemListPolicyWrapper::DataTransferItemListPolicyWrapper(
     PassRefPtr<ClipboardChromium> clipboard,
-    PassRefPtr<DataTransferItemListChromium> list)
-    : m_clipboard(clipboard), m_list(list) {}
+    PassRefPtr<ChromiumDataObject> dataObject)
+    : m_clipboard(clipboard), m_dataObject(dataObject) {}
 
 PassRefPtr<DataTransferItemPolicyWrapper> DataTransferItemPolicyWrapper::create(
     PassRefPtr<ClipboardChromium> clipboard,
-    PassRefPtr<DataTransferItemChromium> item) {
+    PassRefPtr<ChromiumDataObjectItem> item) {
   return adoptRef(new DataTransferItemPolicyWrapper(clipboard, item));
 }
 
@@ -198,7 +198,7 @@ PassRefPtr<Blob> DataTransferItemPolicyWrapper::getAsFile() const {
 
 DataTransferItemPolicyWrapper::DataTransferItemPolicyWrapper(
     PassRefPtr<ClipboardChromium> clipboard,
-    PassRefPtr<DataTransferItemChromium> item)
+    PassRefPtr<ChromiumDataObjectItem> item)
     : m_clipboard(clipboard), m_item(item) {}
 
 }  // namespace
@@ -315,10 +315,9 @@ PassRefPtr<FileList> ClipboardChromium::files() const {
   if (policy() != ClipboardReadable)
     return files.release();
 
-  RefPtr<DataTransferItemListChromium> list = m_dataObject->items();
-  for (size_t i = 0; i < list->length(); ++i) {
-    if (list->item(i)->kind() == DataTransferItem::kindFile) {
-      RefPtr<Blob> blob = list->item(i)->getAsFile();
+  for (size_t i = 0; i < m_dataObject->length(); ++i) {
+    if (m_dataObject->item(i)->kind() == DataTransferItem::kindFile) {
+      RefPtr<Blob> blob = m_dataObject->item(i)->getAsFile();
       if (blob && blob->isFile())
         files->append(static_cast<File*>(blob.get()));
     }
@@ -481,7 +480,7 @@ void ClipboardChromium::writePlainText(const String& text) {
 bool ClipboardChromium::hasData() {
   ASSERT(isForDragAndDrop());
 
-  return m_dataObject->items()->length() > 0;
+  return m_dataObject->length() > 0;
 }
 
 #if ENABLE(DATA_TRANSFER_ITEMS)
@@ -491,7 +490,7 @@ PassRefPtr<DataTransferItemList> ClipboardChromium::items() {
   // time. We now return a wrapper that always wraps the *same* set of items, so
   // JS shouldn't be
   // able to tell, but we probably still want to fix this.
-  return DataTransferItemListPolicyWrapper::create(this, m_dataObject->items());
+  return DataTransferItemListPolicyWrapper::create(this, m_dataObject);
 }
 #endif
 
