@@ -2309,7 +2309,7 @@ void WebPagePrivate::updateCursor() {
 
   BlackBerry::Platform::MouseEvent event(
       buttonMask, buttonMask, mapToTransformed(m_lastMouseEvent.position()),
-      mapToTransformed(m_lastMouseEvent.globalPos()), 0, 0);
+      mapToTransformed(m_lastMouseEvent.globalPosition()), 0, 0);
   m_webPage->mouseEvent(event);
 }
 
