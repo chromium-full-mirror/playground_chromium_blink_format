@@ -129,7 +129,7 @@ ImageBuffer::ImageBuffer(const IntSize& size,
                          RenderingMode renderingMode,
                          DeferralMode deferralMode,
                          bool& success)
-    : m_data(size), m_size(size) {
+    : m_data(size), m_size(size), m_resolutionScale(1) {
   OwnPtr<SkCanvas> canvas;
 
   if (renderingMode == Accelerated)

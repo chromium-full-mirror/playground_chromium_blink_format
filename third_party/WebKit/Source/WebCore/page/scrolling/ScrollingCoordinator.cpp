@@ -63,7 +63,8 @@ ScrollingCoordinator::ScrollingCoordinator(Page* page)
           this,
           &ScrollingCoordinator::scrollingTreeStateCommitterTimerFired)
 #endif
-{
+      ,
+      m_private(0) {
 }
 
 void ScrollingCoordinator::pageDestroyed() {

@@ -71,7 +71,7 @@ class PlatformGestureToCCGestureAdapter : public CCGestureCurve,
 
  private:
   PlatformGestureToCCGestureAdapter(PassOwnPtr<PlatformGestureCurve> curve)
-      : m_curve(curve) {}
+      : m_curve(curve), m_target(0) {}
 
   OwnPtr<PlatformGestureCurve> m_curve;
   CCGestureCurveTarget* m_target;

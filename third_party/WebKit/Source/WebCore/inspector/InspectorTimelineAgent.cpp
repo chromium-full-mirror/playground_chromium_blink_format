@@ -455,6 +455,7 @@ InspectorTimelineAgent::InspectorTimelineAgent(
                                                  instrumentingAgents,
                                                  state),
       m_frontend(0),
+      m_timestampOffset(0),
       m_id(1),
       m_maxCallStackDepth(5),
       m_inspectorType(type) {}

@@ -59,7 +59,8 @@ MediaControlRootElementChromium::MediaControlRootElementChromium(
       m_panel(0)
 #if ENABLE(VIDEO_TRACK)
       ,
-      m_textDisplayContainer(0)
+      m_textDisplayContainer(0),
+      m_textTrackDisplay(0)
 #endif
       ,
       m_opaque(true),
