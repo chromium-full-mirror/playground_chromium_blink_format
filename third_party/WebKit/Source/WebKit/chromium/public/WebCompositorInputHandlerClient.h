@@ -28,6 +28,8 @@
 
 namespace WebKit {
 
+struct WebActiveWheelFlingParameters;
+
 class WebCompositorInputHandlerClient {
  public:
   // Callbacks invoked from the compositor thread.
@@ -45,6 +47,12 @@ class WebCompositorInputHandlerClient {
   // should be forwarded to the WebWidget associated with this compositor for
   // further processing.
   virtual void didNotHandleInputEvent(bool sendToWidget) = 0;
+
+  // Transfers an active wheel fling animation initiated by a previously handled
+  // input event out to the client.
+  // FIXME: Make pure virtual once implementation lands on Chromium side.
+  virtual void transferActiveWheelFlingAnimation(
+      const WebActiveWheelFlingParameters&) {}
 
  protected:
   virtual ~WebCompositorInputHandlerClient() {}

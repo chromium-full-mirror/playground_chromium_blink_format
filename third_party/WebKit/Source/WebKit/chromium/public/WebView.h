@@ -54,6 +54,7 @@ class WebSettings;
 class WebSpellCheckClient;
 class WebString;
 class WebViewClient;
+struct WebActiveWheelFlingParameters;
 struct WebMediaPlayerAction;
 struct WebPluginAction;
 struct WebPoint;
@@ -418,6 +419,12 @@ class WebView : public WebWidget {
   // context itself.
   // Can be used for allocating resources that the compositor will later access.
   virtual WebGraphicsContext3D* sharedGraphicsContext3D() = 0;
+
+  // Called to inform the WebView that a wheel fling animation was started
+  // externally (for instance
+  // by the compositor) but must be completed by the WebView.
+  virtual void transferActiveWheelFlingAnimation(
+      const WebActiveWheelFlingParameters&) = 0;
 
   // Visibility -----------------------------------------------------------
 

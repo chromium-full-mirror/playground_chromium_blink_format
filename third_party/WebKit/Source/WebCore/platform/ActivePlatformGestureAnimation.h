@@ -49,6 +49,10 @@ class ActivePlatformGestureAnimation {
   static PassOwnPtr<ActivePlatformGestureAnimation> create(
       PassOwnPtr<PlatformGestureCurve>,
       PlatformGestureCurveTarget*);
+  static PassOwnPtr<ActivePlatformGestureAnimation> create(
+      PassOwnPtr<PlatformGestureCurve>,
+      PlatformGestureCurveTarget*,
+      double startTime);
   ~ActivePlatformGestureAnimation();
 
   bool animate(double time);
@@ -57,6 +61,9 @@ class ActivePlatformGestureAnimation {
   // Assumes a valid PlatformGestureCurveTarget that outlives the animation.
   ActivePlatformGestureAnimation(PassOwnPtr<PlatformGestureCurve>,
                                  PlatformGestureCurveTarget*);
+  ActivePlatformGestureAnimation(PassOwnPtr<PlatformGestureCurve>,
+                                 PlatformGestureCurveTarget*,
+                                 double startTime);
 
   double m_startTime;
   bool m_waitingForFirstTick;
