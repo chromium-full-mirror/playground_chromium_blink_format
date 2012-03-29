@@ -61,8 +61,8 @@ class Document;
 class MediaQueryExp;
 class MediaQuerySet;
 class StylePropertySet;
+class StyleKeyframe;
 class StyledElement;
-class WebKitCSSKeyframeRule;
 class WebKitCSSKeyframesRule;
 
 class CSSParser {
@@ -79,8 +79,7 @@ class CSSParser {
                   int startLineNumber = 0,
                   StyleRuleRangeMap* ruleRangeMap = 0);
   PassRefPtr<CSSRule> parseRule(CSSStyleSheet*, const String&);
-  PassRefPtr<WebKitCSSKeyframeRule> parseKeyframeRule(CSSStyleSheet*,
-                                                      const String&);
+  PassRefPtr<StyleKeyframe> parseKeyframeRule(CSSStyleSheet*, const String&);
   static bool parseValue(StylePropertySet*,
                          int propId,
                          const String&,
@@ -311,7 +310,7 @@ class CSSParser {
 
   MediaQuerySet* createMediaQuerySet();
   CSSRule* createImportRule(const CSSParserString&, MediaQuerySet*);
-  WebKitCSSKeyframeRule* createKeyframeRule(CSSParserValueList*);
+  StyleKeyframe* createKeyframe(CSSParserValueList*);
   WebKitCSSKeyframesRule* createKeyframesRule();
 
   typedef Vector<RefPtr<CSSRule>> RuleList;
@@ -368,7 +367,7 @@ class CSSParser {
   int m_id;
   CSSStyleSheet* m_styleSheet;
   RefPtr<CSSRule> m_rule;
-  RefPtr<WebKitCSSKeyframeRule> m_keyframe;
+  RefPtr<StyleKeyframe> m_keyframe;
   OwnPtr<MediaQuery> m_mediaQuery;
   OwnPtr<CSSParserValueList> m_valueList;
   Vector<CSSProperty, 256> m_parsedProperties;
@@ -494,6 +493,7 @@ class CSSParser {
   bool m_allowNamespaceDeclarations;
 
   Vector<RefPtr<CSSRule>> m_parsedRules;
+  Vector<RefPtr<StyleKeyframe>> m_parsedKeyframes;
   Vector<RefPtr<MediaQuerySet>> m_parsedMediaQuerySets;
   Vector<OwnPtr<RuleList>> m_parsedRuleLists;
   HashSet<CSSParserSelector*> m_floatingSelectors;

@@ -27,46 +27,59 @@
 #define WebKitCSSKeyframeRule_h
 
 #include "CSSRule.h"
+#include "ExceptionCode.h"
 #include "StylePropertySet.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
 
-typedef int ExceptionCode;
+class WebKitCSSKeyframesRule;
 
-class WebKitCSSKeyframeRule : public CSSRule {
+class StyleKeyframe : public RefCounted<StyleKeyframe> {
  public:
-  static PassRefPtr<WebKitCSSKeyframeRule> create() {
-    return adoptRef(new WebKitCSSKeyframeRule(0));
+  static PassRefPtr<StyleKeyframe> create() {
+    return adoptRef(new StyleKeyframe());
   }
-  static PassRefPtr<WebKitCSSKeyframeRule> create(CSSStyleSheet* parent) {
-    return adoptRef(new WebKitCSSKeyframeRule(parent));
-  }
-
-  ~WebKitCSSKeyframeRule();
 
   String keyText() const { return m_key; }
   void setKeyText(const String& s) { m_key = s; }
 
   void getKeys(Vector<float>& keys) const { parseKeyString(m_key, keys); }
 
-  CSSStyleDeclaration* style() const {
-    return m_style ? m_style->ensureRuleCSSStyleDeclaration(this) : 0;
-  }
+  StylePropertySet* properties() const { return m_properties.get(); }
+  void setProperties(PassRefPtr<StylePropertySet>);
 
   String cssText() const;
 
-  StylePropertySet* declaration() const { return m_style.get(); }
-  void setDeclaration(PassRefPtr<StylePropertySet>);
+ private:
+  StyleKeyframe() {}
+
+  static void parseKeyString(const String&, Vector<float>& keys);
+
+  RefPtr<StylePropertySet> m_properties;
+  // FIXME: This should be a parsed vector of floats.
+  // comma separated list of keys
+  String m_key;
+};
+
+class WebKitCSSKeyframeRule : public CSSRule {
+ public:
+  ~WebKitCSSKeyframeRule();
+
+  String keyText() const { return m_keyframe->keyText(); }
+  void setKeyText(const String& s) { m_keyframe->setKeyText(s); }
+
+  CSSStyleDeclaration* style() const;
+
+  String cssText() const { return m_keyframe->cssText(); }
 
  private:
-  static void parseKeyString(const String& s, Vector<float>& keys);
+  WebKitCSSKeyframeRule(StyleKeyframe*, WebKitCSSKeyframesRule* parent);
 
-  WebKitCSSKeyframeRule(CSSStyleSheet* parent);
+  RefPtr<StyleKeyframe> m_keyframe;
 
-  RefPtr<StylePropertySet> m_style;
-  String m_key;  // comma separated list of keys
+  friend class WebKitCSSKeyframesRule;
 };
 
 }  // namespace WebCore
