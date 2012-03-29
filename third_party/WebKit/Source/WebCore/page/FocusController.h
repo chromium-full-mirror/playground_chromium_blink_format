@@ -35,13 +35,28 @@
 namespace WebCore {
 
 struct FocusCandidate;
+class Document;
 class Element;
 class Frame;
+class HTMLFrameOwnerElement;
 class IntRect;
 class KeyboardEvent;
 class Node;
 class Page;
 class TreeScope;
+
+class FocusScope {
+ public:
+  Node* rootNode() const;
+  Element* owner() const;
+  static FocusScope focusScopeOf(Node*);
+  static FocusScope focusScopeOwnedByShadowHost(Node*);
+  static FocusScope focusScopeOwnedByIFrame(HTMLFrameOwnerElement*);
+
+ private:
+  explicit FocusScope(TreeScope*);
+  TreeScope* m_rootTreeScope;
+};
 
 class FocusController {
   WTF_MAKE_NONCOPYABLE(FocusController);
@@ -68,9 +83,6 @@ class FocusController {
   void setContainingWindowIsVisible(bool);
   bool containingWindowIsVisible() const { return m_containingWindowIsVisible; }
 
-  bool transferFocusToElementInShadowRoot(Element* shadowHost,
-                                          bool restorePreviousSelection);
-
  private:
   FocusController(Page*);
 
@@ -79,14 +91,17 @@ class FocusController {
                                    KeyboardEvent*,
                                    bool initialFocus);
 
-  Node* findFocusableNodeAcrossTreeScope(FocusDirection,
-                                         TreeScope* startScope,
-                                         Node* start,
-                                         KeyboardEvent*);
-  Node* findFocusableNodeDecendingDownIntoFrameDocumentOrShadowRoot(
-      FocusDirection,
-      Node*,
-      KeyboardEvent*);
+  Node* findFocusableNodeAcrossFocusScope(FocusDirection,
+                                          FocusScope startScope,
+                                          Node* start,
+                                          KeyboardEvent*);
+  Node* findFocusableNodeRecursively(FocusDirection,
+                                     FocusScope,
+                                     Node* start,
+                                     KeyboardEvent*);
+  Node* findFocusableNodeDecendingDownIntoFrameDocument(FocusDirection,
+                                                        Node*,
+                                                        KeyboardEvent*);
 
   // Searches through the given tree scope, starting from start node, for the
   // next/previous selectable element that comes after/before start node.
@@ -102,12 +117,17 @@ class FocusController {
   //
   // See http://www.w3.org/TR/html4/interact/forms.html#h-17.11.1
   inline Node* findFocusableNode(FocusDirection,
-                                 TreeScope*,
+                                 FocusScope,
                                  Node* start,
                                  KeyboardEvent*);
 
-  Node* nextFocusableNode(TreeScope*, Node* start, KeyboardEvent*);
-  Node* previousFocusableNode(TreeScope*, Node* start, KeyboardEvent*);
+  Node* nextFocusableNode(FocusScope, Node* start, KeyboardEvent*);
+  Node* previousFocusableNode(FocusScope, Node* start, KeyboardEvent*);
+
+  Node* findNodeWithExactTabIndex(Node* start,
+                                  int tabIndex,
+                                  KeyboardEvent*,
+                                  FocusDirection);
 
   bool advanceFocusDirectionallyInContainer(Node* container,
                                             const LayoutRect& startingRect,
