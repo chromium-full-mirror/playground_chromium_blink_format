@@ -145,8 +145,8 @@ inline void ThreadSpecific<T>::set(T* ptr) {
 // number should be far enough.
 const int kMaxTlsKeySize = 256;
 
-long& tlsKeyCount();
-DWORD* tlsKeys();
+WTF_EXPORT_PRIVATE long& tlsKeyCount();
+WTF_EXPORT_PRIVATE DWORD* tlsKeys();
 
 template <typename T>
 inline ThreadSpecific<T>::ThreadSpecific() : m_index(-1) {
