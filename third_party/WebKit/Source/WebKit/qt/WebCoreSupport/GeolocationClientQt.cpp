@@ -92,7 +92,7 @@ void GeolocationClientQt::positionUpdated(const QGeoPositionInfo& geoPosition) {
       heading, providesSpeed, speed);
 
   WebCore::Page* page = QWebPagePrivate::core(m_page);
-  GeolocationController::from(page)->positionChanged(m_lastPosition.get());
+  page->geolocationController()->positionChanged(m_lastPosition.get());
 }
 
 void GeolocationClientQt::startUpdating() {
@@ -106,7 +106,7 @@ void GeolocationClientQt::startUpdating() {
     RefPtr<WebCore::GeolocationError> error =
         GeolocationError::create(GeolocationError::PositionUnavailable,
                                  failedToStartServiceErrorMessage);
-    GeolocationController::from(page)->errorOccurred(error.get());
+    page->geolocationController()->errorOccurred(error.get());
     return;
   }
 

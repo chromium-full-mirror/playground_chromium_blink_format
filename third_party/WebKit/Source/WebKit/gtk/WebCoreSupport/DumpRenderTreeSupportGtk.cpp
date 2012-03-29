@@ -858,7 +858,7 @@ void DumpRenderTreeSupportGtk::resetGeolocationClientMock(
     WebKitWebView* webView) {
 #if ENABLE(GEOLOCATION)
   GeolocationClientMock* mock = static_cast<GeolocationClientMock*>(
-      GeolocationController::from(core(webView))->client());
+      core(webView)->geolocationController()->client());
   mock->reset();
 #endif
 }
@@ -868,7 +868,7 @@ void DumpRenderTreeSupportGtk::setMockGeolocationPermission(
     bool allowed) {
 #if ENABLE(GEOLOCATION)
   GeolocationClientMock* mock = static_cast<GeolocationClientMock*>(
-      GeolocationController::from(core(webView))->client());
+      core(webView)->geolocationController()->client());
   mock->setPermission(allowed);
 #endif
 }
@@ -880,7 +880,7 @@ void DumpRenderTreeSupportGtk::setMockGeolocationPosition(
     double accuracy) {
 #if ENABLE(GEOLOCATION)
   GeolocationClientMock* mock = static_cast<GeolocationClientMock*>(
-      GeolocationController::from(core(webView))->client());
+      core(webView)->geolocationController()->client());
 
   double timestamp = g_get_real_time() / 1000000.0;
   mock->setPosition(
@@ -894,7 +894,7 @@ void DumpRenderTreeSupportGtk::setMockGeolocationError(
     const gchar* errorMessage) {
 #if ENABLE(GEOLOCATION)
   GeolocationClientMock* mock = static_cast<GeolocationClientMock*>(
-      GeolocationController::from(core(webView))->client());
+      core(webView)->geolocationController()->client());
 
   GeolocationError::ErrorCode code;
   switch (errorCode) {
@@ -915,7 +915,7 @@ int DumpRenderTreeSupportGtk::numberOfPendingGeolocationPermissionRequests(
     WebKitWebView* webView) {
 #if ENABLE(GEOLOCATION)
   GeolocationClientMock* mock = static_cast<GeolocationClientMock*>(
-      GeolocationController::from(core(webView))->client());
+      core(webView)->geolocationController()->client());
   return mock->numberOfPendingPermissionRequests();
 #endif
 }

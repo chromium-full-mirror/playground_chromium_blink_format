@@ -99,13 +99,13 @@ void DumpRenderTreeSupport::dumpConfigurationForViewport(Frame* mainFrame,
 int DumpRenderTreeSupport::numberOfPendingGeolocationPermissionRequests(
     WebPage* webPage) {
   GeolocationClientMock* mockClient = toGeolocationClientMock(
-      GeolocationController(corePage(webPage))->client());
+      corePage(webPage)->geolocationController()->client());
   return mockClient->numberOfPendingPermissionRequests();
 }
 
 void DumpRenderTreeSupport::resetGeolocationMock(WebPage* webPage) {
   GeolocationClientMock* mockClient = toGeolocationClientMock(
-      GeolocationController::from(corePage(webPage))->client());
+      corePage(webPage)->geolocationController()->client());
   mockClient->reset();
 }
 
@@ -123,14 +123,14 @@ void DumpRenderTreeSupport::setMockGeolocationError(WebPage* webPage,
   }
 
   GeolocationClientMock* mockClient = static_cast<GeolocationClientMock*>(
-      GeolocationController::from(corePage(webPage))->client());
+      corePage(webPage)->geolocationController()->client());
   mockClient->setError(GeolocationError::create(code, message));
 }
 
 void DumpRenderTreeSupport::setMockGeolocationPermission(WebPage* webPage,
                                                          bool allowed) {
   GeolocationClientMock* mockClient = toGeolocationClientMock(
-      GeolocationController::from(corePage(webPage))->client());
+      corePage(webPage)->geolocationController()->client());
   mockClient->setPermission(allowed);
 }
 
@@ -139,7 +139,7 @@ void DumpRenderTreeSupport::setMockGeolocationPosition(WebPage* webPage,
                                                        double longitude,
                                                        double accuracy) {
   GeolocationClientMock* mockClient = toGeolocationClientMock(
-      GeolocationController::from(corePage(webPage))->client());
+      corePage(webPage)->geolocationController()->client());
   mockClient->setPosition(GeolocationPosition::create(currentTime(), latitude,
                                                       longitude, accuracy));
 }

@@ -855,7 +855,7 @@ void DumpRenderTreeSupportQt::resetGeolocationMock(QWebPage* page) {
 #if ENABLE(GEOLOCATION)
   Page* corePage = QWebPagePrivate::core(page);
   GeolocationClientMock* mockClient =
-      toGeolocationClientMock(GeolocationController::from(corePage)->client());
+      toGeolocationClientMock(corePage->geolocationController()->client());
   mockClient->reset();
 #endif
 }
@@ -865,7 +865,7 @@ void DumpRenderTreeSupportQt::setMockGeolocationPermission(QWebPage* page,
 #if ENABLE(GEOLOCATION)
   Page* corePage = QWebPagePrivate::core(page);
   GeolocationClientMock* mockClient =
-      toGeolocationClientMock(GeolocationController::from(corePage)->client());
+      toGeolocationClientMock(corePage->geolocationController()->client());
   mockClient->setPermission(allowed);
 #endif
 }
@@ -877,7 +877,7 @@ void DumpRenderTreeSupportQt::setMockGeolocationPosition(QWebPage* page,
 #if ENABLE(GEOLOCATION)
   Page* corePage = QWebPagePrivate::core(page);
   GeolocationClientMock* mockClient =
-      toGeolocationClientMock(GeolocationController::from(corePage)->client());
+      toGeolocationClientMock(corePage->geolocationController()->client());
   mockClient->setPosition(GeolocationPosition::create(currentTime(), latitude,
                                                       longitude, accuracy));
 #endif
@@ -900,7 +900,7 @@ void DumpRenderTreeSupportQt::setMockGeolocationError(QWebPage* page,
   }
 
   GeolocationClientMock* mockClient = static_cast<GeolocationClientMock*>(
-      GeolocationController::from(corePage)->client());
+      corePage->geolocationController()->client());
   mockClient->setError(GeolocationError::create(code, message));
 #endif
 }
@@ -910,7 +910,7 @@ int DumpRenderTreeSupportQt::numberOfPendingGeolocationPermissionRequests(
 #if ENABLE(GEOLOCATION)
   Page* corePage = QWebPagePrivate::core(page);
   GeolocationClientMock* mockClient =
-      toGeolocationClientMock(GeolocationController::from(corePage)->client());
+      toGeolocationClientMock(corePage->geolocationController()->client());
   return mockClient->numberOfPendingPermissionRequests();
 #else
   return -1;

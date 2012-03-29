@@ -63,7 +63,6 @@
 #include "FrameTree.h"
 #include "FrameView.h"
 #include "GeolocationClientProxy.h"
-#include "GeolocationController.h"
 #include "GraphicsContext.h"
 #include "GraphicsContext3D.h"
 #include "GraphicsContext3DPrivate.h"
@@ -385,6 +384,7 @@ WebViewImpl::WebViewImpl(WebViewClient* client)
   pageClients.editorClient = &m_editorClientImpl;
   pageClients.dragClient = &m_dragClientImpl;
   pageClients.inspectorClient = &m_inspectorClientImpl;
+  pageClients.geolocationClient = m_geolocationClientProxy.get();
   pageClients.backForwardClient = BackForwardListChromium::create(this);
 
   m_page = adoptPtr(new Page(pageClients));
@@ -404,9 +404,7 @@ WebViewImpl::WebViewImpl(WebViewClient* client)
 
   provideDeviceOrientationTo(m_page.get(),
                              m_deviceOrientationClientProxy.get());
-  provideGeolocationTo(m_page.get(), m_geolocationClientProxy.get());
-  m_geolocationClientProxy->setController(
-      GeolocationController::from(m_page.get()));
+  m_geolocationClientProxy->setController(m_page->geolocationController());
 
   m_page->setGroupName(pageGroupName);
 

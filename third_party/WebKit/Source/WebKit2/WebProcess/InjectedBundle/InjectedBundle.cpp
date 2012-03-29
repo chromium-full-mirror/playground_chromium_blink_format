@@ -236,7 +236,7 @@ void InjectedBundle::setGeoLocationPermission(WebPageGroupProxy* pageGroup,
   for (HashSet<Page*>::iterator iter = pages.begin(); iter != pages.end();
        ++iter)
     static_cast<GeolocationClientMock*>(
-        GeolocationController::from(*iter)->client())
+        (*iter)->geolocationController()->client())
         ->setPermission(enabled);
 #endif  // ENABLE(GEOLOCATION)
 }
