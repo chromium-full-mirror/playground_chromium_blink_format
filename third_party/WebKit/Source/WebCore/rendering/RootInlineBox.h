@@ -95,8 +95,8 @@ class RootInlineBox : public InlineFlowBox {
   unsigned lineBreakPos() const { return m_lineBreakPos; }
   void setLineBreakPos(unsigned p) { m_lineBreakPos = p; }
 
-  bool endsWithBreak() const { return m_endsWithBreak; }
-  void setEndsWithBreak(bool b) { m_endsWithBreak = b; }
+  using InlineBox::endsWithBreak;
+  using InlineBox::setEndsWithBreak;
 
   void childRemoved(InlineBox* box);
 
@@ -116,7 +116,7 @@ class RootInlineBox : public InlineFlowBox {
                                  float ellipsisWidth,
                                  bool& foundBox);
 
-  bool hasEllipsisBox() const { return m_hasEllipsisBoxOrHyphen; }
+  using InlineBox::hasEllipsisBox;
   EllipsisBox* ellipsisBox() const;
 
   void paintEllipsisBox(PaintInfo&,
@@ -128,17 +128,8 @@ class RootInlineBox : public InlineFlowBox {
 
   bool isHyphenated() const;
 
-  virtual LayoutUnit baselinePosition(FontBaseline baselineType) const {
-    return boxModelObject()->baselinePosition(
-        baselineType, m_firstLine,
-        isHorizontal() ? HorizontalLine : VerticalLine,
-        PositionOfInteriorLineBoxes);
-  }
-  virtual LayoutUnit lineHeight() const {
-    return boxModelObject()->lineHeight(
-        m_firstLine, isHorizontal() ? HorizontalLine : VerticalLine,
-        PositionOfInteriorLineBoxes);
-  }
+  virtual LayoutUnit baselinePosition(FontBaseline baselineType) const;
+  virtual LayoutUnit lineHeight() const;
 
 #if PLATFORM(MAC)
   void addHighlightOverflow();
@@ -158,12 +149,8 @@ class RootInlineBox : public InlineFlowBox {
                            LayoutUnit lineTop,
                            LayoutUnit lineBottom);
 
-  bool hasSelectedChildren() const {
-    return m_hasSelectedChildrenOrCanHaveLeadingExpansion;
-  }
-  void setHasSelectedChildren(bool hasSelectedChildren) {
-    m_hasSelectedChildrenOrCanHaveLeadingExpansion = hasSelectedChildren;
-  }
+  using InlineBox::hasSelectedChildren;
+  using InlineBox::setHasSelectedChildren;
 
   virtual RenderObject::SelectionState selectionState();
   InlineBox* firstSelectedBox();
@@ -243,10 +230,6 @@ class RootInlineBox : public InlineFlowBox {
   virtual const char* boxName() const;
 #endif
  private:
-  void setHasEllipsisBox(bool hasEllipsisBox) {
-    m_hasEllipsisBoxOrHyphen = hasEllipsisBox;
-  }
-
   LayoutUnit lineSnapAdjustment(LayoutUnit delta = 0) const;
 
   int beforeAnnotationsAdjustment() const;

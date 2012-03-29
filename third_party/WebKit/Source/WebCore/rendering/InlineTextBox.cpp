@@ -59,19 +59,19 @@ typedef WTF::HashMap<const InlineTextBox*, LayoutRect> InlineTextBoxOverflowMap;
 static InlineTextBoxOverflowMap* gTextBoxesWithOverflow;
 
 void InlineTextBox::destroy(RenderArena* arena) {
-  if (!m_knownToHaveNoOverflow && gTextBoxesWithOverflow)
+  if (!knownToHaveNoOverflow() && gTextBoxesWithOverflow)
     gTextBoxesWithOverflow->remove(this);
   InlineBox::destroy(arena);
 }
 
 LayoutRect InlineTextBox::logicalOverflowRect() const {
-  if (m_knownToHaveNoOverflow || !gTextBoxesWithOverflow)
+  if (knownToHaveNoOverflow() || !gTextBoxesWithOverflow)
     return enclosingIntRect(logicalFrameRect());
   return gTextBoxesWithOverflow->get(this);
 }
 
 void InlineTextBox::setLogicalOverflowRect(const LayoutRect& rect) {
-  ASSERT(!m_knownToHaveNoOverflow);
+  ASSERT(!knownToHaveNoOverflow());
   if (!gTextBoxesWithOverflow)
     gTextBoxesWithOverflow = new InlineTextBoxOverflowMap;
   gTextBoxesWithOverflow->add(this, rect);
@@ -83,7 +83,7 @@ LayoutUnit InlineTextBox::baselinePosition(FontBaseline baselineType) const {
   if (parent()->renderer() == renderer()->parent())
     return parent()->baselinePosition(baselineType);
   return toRenderBoxModelObject(renderer()->parent())
-      ->baselinePosition(baselineType, m_firstLine,
+      ->baselinePosition(baselineType, isFirstLineStyle(),
                          isHorizontal() ? HorizontalLine : VerticalLine,
                          PositionOnContainingLine);
 }
@@ -92,11 +92,12 @@ LayoutUnit InlineTextBox::lineHeight() const {
   if (!isText() || !renderer()->parent())
     return 0;
   if (m_renderer->isBR())
-    return toRenderBR(m_renderer)->lineHeight(m_firstLine);
+    return toRenderBR(m_renderer)->lineHeight(isFirstLineStyle());
   if (parent()->renderer() == renderer()->parent())
     return parent()->lineHeight();
   return toRenderBoxModelObject(renderer()->parent())
-      ->lineHeight(m_firstLine, isHorizontal() ? HorizontalLine : VerticalLine,
+      ->lineHeight(isFirstLineStyle(),
+                   isHorizontal() ? HorizontalLine : VerticalLine,
                    PositionOnContainingLine);
 }
 
@@ -190,7 +191,7 @@ LayoutRect InlineTextBox::localSelectionRect(int startPos, int endPos) {
   RenderText* textObj = textRenderer();
   LayoutUnit selTop = selectionTop();
   LayoutUnit selHeight = selectionHeight();
-  RenderStyle* styleToUse = textObj->style(m_firstLine);
+  RenderStyle* styleToUse = textObj->style(isFirstLineStyle());
   const Font& font = styleToUse->font();
 
   BufferForAppendingHyphen charactersWithHyphen;
@@ -223,14 +224,14 @@ void InlineTextBox::deleteLine(RenderArena* arena) {
 }
 
 void InlineTextBox::extractLine() {
-  if (m_extracted)
+  if (extracted())
     return;
 
   toRenderText(renderer())->extractTextBox(this);
 }
 
 void InlineTextBox::attachLine() {
-  if (!m_extracted)
+  if (!extracted())
     return;
 
   toRenderText(renderer())->attachTextBox(this);
@@ -299,7 +300,7 @@ float InlineTextBox::placeEllipsisBox(bool flowIsLTR,
     // to place the ellipsis.
     float widthOfVisibleText =
         toRenderText(renderer())
-            ->width(m_start, offset, textPos(), m_firstLine);
+            ->width(m_start, offset, textPos(), isFirstLineStyle());
 
     // The ellipsis needs to be placed just after the last visible character.
     // Where "after" is defined by the flow directionality, not the inline
@@ -590,7 +591,7 @@ void InlineTextBox::paint(PaintInfo& paintInfo,
       // truncated string i.e.  |Hello|CBA| -> |...lo|CBA|
       LayoutUnit widthOfVisibleText =
           toRenderText(renderer())
-              ->width(m_start, m_truncation, textPos(), m_firstLine);
+              ->width(m_start, m_truncation, textPos(), isFirstLineStyle());
       LayoutUnit widthOfHiddenText = m_logicalWidth - widthOfVisibleText;
       // FIXME: The hit testing logic also needs to take this translation into
       // account.
@@ -604,7 +605,7 @@ void InlineTextBox::paint(PaintInfo& paintInfo,
 
   GraphicsContext* context = paintInfo.context;
 
-  RenderStyle* styleToUse = renderer()->style(m_firstLine);
+  RenderStyle* styleToUse = renderer()->style(isFirstLineStyle());
 
   adjustedPaintOffset.move(
       0, styleToUse->isHorizontalWritingMode() ? 0 : -logicalHeight());
@@ -1099,7 +1100,7 @@ void InlineTextBox::paintDecoration(GraphicsContext* context,
   float width = m_logicalWidth;
   if (m_truncation != cNoTruncation) {
     width = toRenderText(renderer())
-                ->width(m_start, m_truncation, textPos(), m_firstLine);
+                ->width(m_start, m_truncation, textPos(), isFirstLineStyle());
     if (!isLeftToRightDirection())
       localOrigin.move(m_logicalWidth - width, 0);
   }
@@ -1119,7 +1120,7 @@ void InlineTextBox::paintDecoration(GraphicsContext* context,
                         (!(deco & OVERLINE) || overline.alpha() == 255) &&
                         (!(deco & LINE_THROUGH) || linethrough.alpha() == 255);
 
-  RenderStyle* styleToUse = renderer()->style(m_firstLine);
+  RenderStyle* styleToUse = renderer()->style(isFirstLineStyle());
   int baseline = styleToUse->fontMetrics().ascent();
 
   bool setClip = false;
@@ -1274,7 +1275,7 @@ void InlineTextBox::paintSpellingOrGrammarMarker(GraphicsContext* pt,
   // larger fonts that's not so good so
   // we pin to two pixels under the baseline.
   int lineThickness = cMisspellingLineThickness;
-  int baseline = renderer()->style(m_firstLine)->fontMetrics().ascent();
+  int baseline = renderer()->style(isFirstLineStyle())->fontMetrics().ascent();
   int descent = logicalHeight() - baseline;
   int underlineOffset;
   if (descent <= (2 + lineThickness)) {
@@ -1442,7 +1443,8 @@ void InlineTextBox::paintCompositionUnderline(
     paintStart = underline.startOffset;
     useWholeWidth = false;
     start = toRenderText(renderer())
-                ->width(m_start, paintStart - m_start, textPos(), m_firstLine);
+                ->width(m_start, paintStart - m_start, textPos(),
+                        isFirstLineStyle());
   }
   if (paintEnd !=
       underline.endOffset) {  // end points at the last char, not past it
@@ -1456,7 +1458,7 @@ void InlineTextBox::paintCompositionUnderline(
   if (!useWholeWidth) {
     width = toRenderText(renderer())
                 ->width(paintStart, paintEnd - paintStart, textPos() + start,
-                        m_firstLine);
+                        isFirstLineStyle());
   }
 
   // Thick marked text underlines are 2px thick as long as there is room for the
@@ -1464,7 +1466,7 @@ void InlineTextBox::paintCompositionUnderline(
   // All other marked text underlines are 1px thick.
   // If there's not enough space the underline will touch or overlap characters.
   int lineThickness = 1;
-  int baseline = renderer()->style(m_firstLine)->fontMetrics().ascent();
+  int baseline = renderer()->style(isFirstLineStyle())->fontMetrics().ascent();
   if (underline.thick && logicalHeight() - baseline >= 2)
     lineThickness = 2;
 
@@ -1515,7 +1517,7 @@ int InlineTextBox::offsetForPosition(float lineOffset,
   FontCachePurgePreventer fontCachePurgePreventer;
 
   RenderText* text = toRenderText(renderer());
-  RenderStyle* style = text->style(m_firstLine);
+  RenderStyle* style = text->style(isFirstLineStyle());
   const Font& font = style->font();
   return font.offsetForPosition(constructTextRun(style, font),
                                 lineOffset - logicalLeft(),
@@ -1532,7 +1534,7 @@ float InlineTextBox::positionForOffset(int offset) const {
   FontCachePurgePreventer fontCachePurgePreventer;
 
   RenderText* text = toRenderText(renderer());
-  RenderStyle* styleToUse = text->style(m_firstLine);
+  RenderStyle* styleToUse = text->style(isFirstLineStyle());
   ASSERT(styleToUse);
   const Font& font = styleToUse->font();
   int from = !isLeftToRightDirection() ? offset - m_start : 0;
@@ -1605,7 +1607,7 @@ TextRun InlineTextBox::constructTextRun(
 
   TextRun run(characters, length, textRenderer->allowTabs(), textPos(),
               expansion(), expansionBehavior(), direction(),
-              m_dirOverride || style->rtlOrdering() == VisualOrder);
+              dirOverride() || style->rtlOrdering() == VisualOrder);
   if (textRunNeedsRenderingContext(font))
     run.setRenderingContext(SVGTextRunRenderingContext::create(textRenderer));
 
