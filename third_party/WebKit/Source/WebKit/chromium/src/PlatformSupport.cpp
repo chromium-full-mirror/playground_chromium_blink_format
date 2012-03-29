@@ -86,6 +86,7 @@
 #include "NativeImageSkia.h"
 #endif
 
+#include "AsyncFileSystemChromium.h"
 #include "BitmapImage.h"
 #include "ClipboardChromium.h"
 #include "Cookie.h"
@@ -406,6 +407,22 @@ int PlatformSupport::writeToFile(PlatformFileHandle handle,
   return webKitPlatformSupport()->fileUtilities()->writeToFile(handle, data,
                                                                length);
 }
+
+#if ENABLE(FILE_SYSTEM)
+String PlatformSupport::createIsolatedFileSystemName(
+    const String& storageIdentifier,
+    const String& filesystemId) {
+  return AsyncFileSystemChromium::createIsolatedFileSystemName(
+      storageIdentifier, filesystemId);
+}
+
+PassOwnPtr<AsyncFileSystem> PlatformSupport::createIsolatedFileSystem(
+    const String& originString,
+    const String& filesystemId) {
+  return AsyncFileSystemChromium::createIsolatedFileSystem(originString,
+                                                           filesystemId);
+}
+#endif
 
 // Font -----------------------------------------------------------------------
 
