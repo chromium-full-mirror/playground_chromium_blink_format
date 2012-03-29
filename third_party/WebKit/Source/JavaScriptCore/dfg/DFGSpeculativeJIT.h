@@ -1393,6 +1393,13 @@ class SpeculativeJIT {
     m_jit.setupArgumentsWithExecState(arg1);
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
+  JITCompiler::Call callOperation(D_DFGOperation_ZZ operation,
+                                  FPRReg result,
+                                  GPRReg arg1,
+                                  GPRReg arg2) {
+    m_jit.setupArguments(arg1, arg2);
+    return appendCallSetResult(operation, result);
+  }
   JITCompiler::Call callOperation(D_DFGOperation_DD operation,
                                   FPRReg result,
                                   FPRReg arg1,
@@ -1707,6 +1714,13 @@ class SpeculativeJIT {
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
 
+  JITCompiler::Call callOperation(D_DFGOperation_ZZ operation,
+                                  FPRReg result,
+                                  GPRReg arg1,
+                                  GPRReg arg2) {
+    m_jit.setupArguments(arg1, arg2);
+    return appendCallSetResult(operation, result);
+  }
   JITCompiler::Call callOperation(D_DFGOperation_DD operation,
                                   FPRReg result,
                                   FPRReg arg1,
