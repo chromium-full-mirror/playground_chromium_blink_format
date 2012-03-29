@@ -58,11 +58,11 @@ class WTF_EXPORT_PRIVATE_RTTI ArrayBufferView
 
   virtual unsigned byteLength() const = 0;
 
-  WTF_EXPORT_PRIVATE virtual ~ArrayBufferView();
+  WTF_EXPORT_PRIVATE_NO_RTTI virtual ~ArrayBufferView();
 
  protected:
-  WTF_EXPORT_PRIVATE ArrayBufferView(PassRefPtr<ArrayBuffer>,
-                                     unsigned byteOffset);
+  WTF_EXPORT_PRIVATE_NO_RTTI ArrayBufferView(PassRefPtr<ArrayBuffer>,
+                                             unsigned byteOffset);
 
   inline bool setImpl(ArrayBufferView*, unsigned byteOffset);
 
@@ -116,7 +116,7 @@ class WTF_EXPORT_PRIVATE_RTTI ArrayBufferView
     *numElements = std::min(remainingElements, *numElements);
   }
 
-  WTF_EXPORT_PRIVATE virtual void neuter();
+  WTF_EXPORT_PRIVATE_NO_RTTI virtual void neuter();
 
   // This is the address of the ArrayBuffer's storage, plus the byte offset.
   void* m_baseAddress;
