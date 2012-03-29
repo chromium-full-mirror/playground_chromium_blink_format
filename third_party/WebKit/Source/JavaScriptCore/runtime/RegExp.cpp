@@ -357,7 +357,7 @@ int RegExp::match(JSGlobalData& globalData,
 #endif
   } else
 #endif
-    result = Yarr::interpret(m_regExpBytecode.get(), s, startOffset, s.length(),
+    result = Yarr::interpret(m_regExpBytecode.get(), s, startOffset,
                              reinterpret_cast<unsigned*>(offsetVector));
 
   // FIXME: The YARR engine should handle unsigned or size_t length matches.
@@ -494,7 +494,7 @@ MatchResult RegExp::match(JSGlobalData& globalData,
   Vector<int, 32> nonReturnedOvector;
   nonReturnedOvector.resize(offsetVectorSize);
   offsetVector = nonReturnedOvector.data();
-  int r = Yarr::interpret(m_regExpBytecode.get(), s, startOffset, s.length(),
+  int r = Yarr::interpret(m_regExpBytecode.get(), s, startOffset,
                           reinterpret_cast<unsigned*>(offsetVector));
 #if REGEXP_FUNC_TEST_DATA_GEN
   RegExpFunctionalTestCollector::get()->outputOneTest(this, s, startOffset,
@@ -540,7 +540,7 @@ void RegExp::matchCompareWithInterpreter(const UString& s,
     interpreterOffsetVector[j] = -1;
 
   interpreterResult = Yarr::interpret(m_regExpBytecode.get(), s, startOffset,
-                                      s.length(), interpreterOffsetVector);
+                                      interpreterOffsetVector);
 
   if (jitResult != interpreterResult)
     differences++;
