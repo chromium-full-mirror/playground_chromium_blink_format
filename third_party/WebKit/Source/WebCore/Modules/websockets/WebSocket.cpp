@@ -147,6 +147,10 @@ bool WebSocket::isAvailable() {
   return webSocketsAvailable;
 }
 
+const char* WebSocket::subProtocolSeperator() {
+  return ", ";
+}
+
 WebSocket::WebSocket(ScriptExecutionContext* context)
     : ActiveDOMObject(context, this),
       m_state(CONNECTING),
@@ -296,7 +300,7 @@ void WebSocket::connect(const String& url,
     }
 
     if (!protocols.isEmpty())
-      protocolString = joinStrings(protocols, ", ");
+      protocolString = joinStrings(protocols, subProtocolSeperator());
   }
 
   m_channel->connect(m_url, protocolString);

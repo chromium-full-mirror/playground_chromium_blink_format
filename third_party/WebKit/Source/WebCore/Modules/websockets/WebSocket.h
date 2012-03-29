@@ -56,6 +56,7 @@ class WebSocket : public RefCounted<WebSocket>,
  public:
   static void setIsAvailable(bool);
   static bool isAvailable();
+  static const char* subProtocolSeperator();
   static PassRefPtr<WebSocket> create(ScriptExecutionContext*);
   virtual ~WebSocket();
 
