@@ -70,6 +70,31 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
+struct SameSizeAsRenderBlock : public RenderBox {
+  void* pointers[3];
+  RenderObjectChildList children;
+  RenderLineBoxList lineBoxes;
+  uint32_t bitfields;
+};
+
+COMPILE_ASSERT(sizeof(RenderBlock) == sizeof(SameSizeAsRenderBlock),
+               RenderBlock_should_stay_small);
+
+struct SameSizeAsFloatingObject {
+  void* pointers[2];
+  LayoutRect rect;
+  int paginationStrut;
+  uint32_t bitfields : 8;
+};
+
+COMPILE_ASSERT(sizeof(RenderBlock::MarginValues) == sizeof(LayoutUnit[4]),
+               MarginValues_should_stay_small);
+
+struct SameSizeAsMarginInfo {
+  uint32_t bitfields : 16;
+  LayoutUnit margins[2];
+};
+
 typedef WTF::HashMap<const RenderBox*, ColumnInfo*> ColumnInfoMap;
 static ColumnInfoMap* gColumnInfoMap = 0;
 
@@ -212,6 +237,12 @@ RenderBlock::RenderBlock(Node* node)
       m_hasPositionedFloats(false),
       m_hasMarkupTruncation(false) {
   setChildrenInline(true);
+  COMPILE_ASSERT(
+      sizeof(RenderBlock::FloatingObject) == sizeof(SameSizeAsFloatingObject),
+      FloatingObject_should_stay_small);
+  COMPILE_ASSERT(
+      sizeof(RenderBlock::MarginInfo) == sizeof(SameSizeAsMarginInfo),
+      MarginInfo_should_stay_small);
 }
 
 RenderBlock::~RenderBlock() {
@@ -1965,7 +1996,7 @@ void RenderBlock::addOverflowFromFloats() {
   for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
        ++it) {
     FloatingObject* r = *it;
-    if (r->m_isDescendant && !r->m_renderer->isPositioned())
+    if (r->isDescendant() && !r->m_renderer->isPositioned())
       addOverflowFromChild(r->m_renderer,
                            IntSize(xPositionForFloatIncludingMargin(r),
                                    yPositionForFloatIncludingMargin(r)));
@@ -3040,7 +3071,7 @@ void RenderBlock::repaintOverhangingFloats(bool paintAllDescendants) {
     // condition is replaced with being a descendant of us.
     if (logicalBottomForFloat(r) > logicalHeight() &&
         ((paintAllDescendants && r->m_renderer->isDescendantOf(this)) ||
-         r->m_shouldPaint) &&
+         r->shouldPaint()) &&
         !r->m_renderer->hasSelfPaintingLayer()) {
       r->m_renderer->repaint();
       r->m_renderer->repaintOverhangingFloats();
@@ -3503,7 +3534,7 @@ void RenderBlock::paintFloats(PaintInfo& paintInfo,
        ++it) {
     FloatingObject* r = *it;
     // Only paint the object if our m_shouldPaint flag is set.
-    if (r->m_shouldPaint && !r->m_renderer->hasSelfPaintingLayer()) {
+    if (r->shouldPaint() && !r->m_renderer->hasSelfPaintingLayer()) {
       PaintInfo currentPaintInfo(paintInfo);
       currentPaintInfo.phase =
           preservePhase ? paintInfo.phase : PaintPhaseBlockBackground;
@@ -4274,10 +4305,11 @@ RenderBlock::FloatingObject* RenderBlock::insertFloatingObject(RenderBox* o) {
       newObj,
       logicalWidthForChild(o) + marginStartForChild(o) + marginEndForChild(o));
 
-  newObj->m_shouldPaint =
-      !o->hasSelfPaintingLayer();  // If a layer exists, the float will paint
-                                   // itself.  Otherwise someone else will.
-  newObj->m_isDescendant = true;
+  newObj->setShouldPaint(!o->hasSelfPaintingLayer());  // If a layer exists, the
+                                                       // float will paint
+                                                       // itself. Otherwise
+                                                       // someone else will.
+  newObj->setIsDescendant(true);
   newObj->m_renderer = o;
 
   m_floatingObjects->add(newObj);
@@ -5068,7 +5100,7 @@ void RenderBlock::clearFloats(BlockLayoutPass layoutPass) {
     for (RendererToFloatInfoMap::iterator it = floatMap.begin(); it != end;
          ++it) {
       FloatingObject* floatingObject = (*it).second;
-      if (!floatingObject->m_isDescendant) {
+      if (!floatingObject->isDescendant()) {
         changeLogicalTop = 0;
         changeLogicalBottom =
             max(changeLogicalBottom, logicalBottomForFloat(floatingObject));
@@ -5127,11 +5159,11 @@ LayoutUnit RenderBlock::addOverhangingFloats(RenderBlock* child,
         // if we hit a self-painting layer boundary.
         if (r->m_renderer->enclosingFloatPaintingLayer() ==
             enclosingFloatPaintingLayer())
-          r->m_shouldPaint = false;
+          r->setShouldPaint(false);
         else
-          floatingObj->m_shouldPaint = false;
+          floatingObj->setShouldPaint(false);
 
-        floatingObj->m_isDescendant = true;
+        floatingObj->setIsDescendant(true);
 
         // We create the floating object list lazily.
         if (!m_floatingObjects)
@@ -5141,7 +5173,7 @@ LayoutUnit RenderBlock::addOverhangingFloats(RenderBlock* child,
         m_floatingObjects->add(floatingObj);
       }
     } else {
-      if (makeChildPaintOtherFloats && !r->m_shouldPaint &&
+      if (makeChildPaintOtherFloats && !r->shouldPaint() &&
           !r->m_renderer->hasSelfPaintingLayer() &&
           r->m_renderer->isDescendantOf(child) &&
           r->m_renderer->enclosingFloatPaintingLayer() ==
@@ -5154,13 +5186,13 @@ LayoutUnit RenderBlock::addOverhangingFloats(RenderBlock* child,
         // If makeChildPaintOtherFloats is false, it means that the child must
         // already know about all the floats
         // it should paint.
-        r->m_shouldPaint = true;
+        r->setShouldPaint(true);
       }
 
       // Since the float doesn't overhang, it didn't get put into our list.  We
       // need to go ahead and add its overflow in to the
       // child now.
-      if (r->m_isDescendant)
+      if (r->isDescendant())
         child->addOverflowFromChild(
             r->m_renderer, LayoutSize(xPositionForFloatIncludingMargin(r),
                                       yPositionForFloatIncludingMargin(r)));
@@ -5225,7 +5257,7 @@ void RenderBlock::addIntrudingFloats(RenderBlock* prev,
             floatingObj->setY(floatingObj->y() + prev->marginTop());
         }
 
-        floatingObj->m_shouldPaint = false;  // We are not in the direct
+        floatingObj->setShouldPaint(false);  // We are not in the direct
                                              // inheritance chain for this
                                              // float. We will never paint it.
         floatingObj->m_renderer = r->m_renderer;
@@ -5491,7 +5523,7 @@ bool RenderBlock::hitTestFloats(const HitTestRequest& request,
   for (FloatingObjectSetIterator it = floatingObjectSet.end(); it != begin;) {
     --it;
     FloatingObject* floatingObject = *it;
-    if (floatingObject->m_shouldPaint &&
+    if (floatingObject->shouldPaint() &&
         !floatingObject->m_renderer->hasSelfPaintingLayer()) {
       LayoutUnit xOffset = xPositionForFloatIncludingMargin(floatingObject) -
                            floatingObject->m_renderer->x();
@@ -7490,7 +7522,7 @@ void RenderBlock::adjustForBorderFit(LayoutUnit x,
            ++it) {
         FloatingObject* r = *it;
         // Only examine the object if our m_shouldPaint flag is set.
-        if (r->m_shouldPaint) {
+        if (r->shouldPaint()) {
           LayoutUnit floatLeft =
               xPositionForFloatIncludingMargin(r) - r->m_renderer->x();
           LayoutUnit floatRight = floatLeft + r->m_renderer->width();
