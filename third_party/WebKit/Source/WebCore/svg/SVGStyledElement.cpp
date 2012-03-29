@@ -440,7 +440,7 @@ PassRefPtr<CSSValue> SVGStyledElement::getPresentationAttribute(
     return 0;
 
   RefPtr<StylePropertySet> style = StylePropertySet::create();
-  style->setStrictParsing(false);
+  style->setCSSParserMode(SVGAttributeMode);
   int propertyID =
       SVGStyledElement::cssPropertyIdForSVGAttributeName(attr->name());
   style->setProperty(propertyID, attr->value());

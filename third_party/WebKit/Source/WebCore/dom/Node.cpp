@@ -1640,7 +1640,7 @@ PassRefPtr<Element> Node::querySelector(const String& selectors,
     return 0;
   }
   bool strictParsing = !document()->inQuirksMode();
-  CSSParser p(strictParsing);
+  CSSParser p(strictToCSSParserMode(strictParsing));
 
   CSSSelectorList querySelectorList;
   p.parseSelector(selectors, document(), querySelectorList);
@@ -1668,7 +1668,7 @@ PassRefPtr<NodeList> Node::querySelectorAll(const String& selectors,
     return 0;
   }
   bool strictParsing = !document()->inQuirksMode();
-  CSSParser p(strictParsing);
+  CSSParser p(strictToCSSParserMode(strictParsing));
 
   CSSSelectorList querySelectorList;
   p.parseSelector(selectors, document(), querySelectorList);

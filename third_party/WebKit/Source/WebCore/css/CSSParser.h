@@ -67,9 +67,6 @@ class WebKitCSSKeyframesRule;
 
 class CSSParser {
  public:
-  // FIXME: Remove the boolean constructor once moved to CSSParserMode
-  // completely.
-  CSSParser(bool strictParsing);
   CSSParser(CSSParserMode = CSSStrictMode);
 
   ~CSSParser();
@@ -84,7 +81,7 @@ class CSSParser {
                          int propId,
                          const String&,
                          bool important,
-                         bool strict,
+                         CSSParserMode,
                          CSSStyleSheet* contextStyleSheet);
   static bool parseColor(RGBA32& color, const String&, bool strict = false);
   static bool parseSystemColor(RGBA32& color, const String&, Document*);

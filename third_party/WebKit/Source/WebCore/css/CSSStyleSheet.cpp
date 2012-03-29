@@ -81,7 +81,7 @@ CSSStyleSheet::CSSStyleSheet(Node* parentNode,
     : StyleSheet(parentNode, href, baseURL),
       m_charset(charset),
       m_loadCompleted(false),
-      m_strictParsing(false),
+      m_cssParserMode(CSSQuirksMode),
       m_isUserStyleSheet(false),
       m_hasSyntacticallyValidCSSHeader(true),
       m_didLoadErrorOccur(false) {
@@ -95,7 +95,7 @@ CSSStyleSheet::CSSStyleSheet(CSSImportRule* ownerRule,
     : StyleSheet(ownerRule, href, baseURL),
       m_charset(charset),
       m_loadCompleted(false),
-      m_strictParsing(!ownerRule || ownerRule->useStrictParsing()),
+      m_cssParserMode(ownerRule ? ownerRule->cssParserMode() : CSSStrictMode),
       m_hasSyntacticallyValidCSSHeader(true),
       m_didLoadErrorOccur(false) {
   CSSStyleSheet* parentSheet = ownerRule ? ownerRule->parentStyleSheet() : 0;
@@ -209,7 +209,7 @@ unsigned CSSStyleSheet::insertRule(const String& ruleString,
     ec = INDEX_SIZE_ERR;
     return 0;
   }
-  CSSParser p(useStrictParsing());
+  CSSParser p(cssParserMode());
   RefPtr<CSSRule> rule = p.parseRule(this, ruleString);
 
   if (!rule) {
@@ -348,15 +348,16 @@ const AtomicString& CSSStyleSheet::determineNamespace(
   return nullAtom;  // Assume we won't match any namespaces.
 }
 
-bool CSSStyleSheet::parseString(const String& string, bool strict) {
-  return parseStringAtLine(string, strict, 0);
+bool CSSStyleSheet::parseString(const String& string,
+                                CSSParserMode cssParserMode) {
+  return parseStringAtLine(string, cssParserMode, 0);
 }
 
 bool CSSStyleSheet::parseStringAtLine(const String& string,
-                                      bool strict,
+                                      CSSParserMode cssParserMode,
                                       int startLineNumber) {
-  setStrictParsing(strict);
-  CSSParser p(strict);
+  setCSSParserMode(cssParserMode);
+  CSSParser p(cssParserMode);
   p.parseSheet(this, string, startLineNumber);
   return true;
 }

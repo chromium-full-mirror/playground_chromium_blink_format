@@ -46,20 +46,20 @@ static PropertySetCSSOMWrapperMap& propertySetCSSOMWrapperMap() {
   return propertySetCSSOMWrapperMapInstance;
 }
 
-StylePropertySet::StylePropertySet()
-    : m_strictParsing(false), m_hasCSSOMWrapper(false) {}
+StylePropertySet::StylePropertySet(CSSParserMode cssParserMode)
+    : m_cssParserMode(cssParserMode), m_hasCSSOMWrapper(false) {}
 
 StylePropertySet::StylePropertySet(const Vector<CSSProperty>& properties)
     : m_properties(properties),
-      m_strictParsing(true),
+      m_cssParserMode(CSSStrictMode),
       m_hasCSSOMWrapper(false) {
   m_properties.shrinkToFit();
 }
 
 StylePropertySet::StylePropertySet(const CSSProperty* properties,
                                    int numProperties,
-                                   bool useStrictParsing)
-    : m_strictParsing(useStrictParsing), m_hasCSSOMWrapper(false) {
+                                   CSSParserMode cssParserMode)
+    : m_cssParserMode(cssParserMode), m_hasCSSOMWrapper(false) {
   // FIXME: This logic belongs in CSSParser.
 
   m_properties.reserveInitialCapacity(numProperties);
@@ -505,7 +505,7 @@ bool StylePropertySet::setProperty(int propertyID,
   // Firefox preserves the position, and MSIE moves the property to the
   // beginning.
   return CSSParser::parseValue(this, propertyID, value, important,
-                               useStrictParsing(), contextStyleSheet);
+                               cssParserMode(), contextStyleSheet);
 }
 
 void StylePropertySet::setProperty(int propertyID,
@@ -555,7 +555,7 @@ bool StylePropertySet::setProperty(int propertyID,
 void StylePropertySet::parseDeclaration(const String& styleDeclaration,
                                         CSSStyleSheet* contextStyleSheet) {
   m_properties.clear();
-  CSSParser parser(useStrictParsing());
+  CSSParser parser(cssParserMode());
   parser.parseDeclaration(this, styleDeclaration, 0, contextStyleSheet);
 }
 
