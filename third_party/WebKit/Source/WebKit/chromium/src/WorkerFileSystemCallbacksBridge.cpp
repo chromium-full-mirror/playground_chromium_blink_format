@@ -150,7 +150,7 @@ class WorkerFileSystemContextObserver
  public:
   static PassOwnPtr<WorkerFileSystemContextObserver> create(
       WorkerContext* context,
-      WorkerFileSystemCallbacksBridge* bridge) {
+      PassRefPtr<WorkerFileSystemCallbacksBridge> bridge) {
     return adoptPtr(new WorkerFileSystemContextObserver(context, bridge));
   }
 
@@ -158,13 +158,12 @@ class WorkerFileSystemContextObserver
   virtual void notifyStop() { m_bridge->stop(); }
 
  private:
-  WorkerFileSystemContextObserver(WorkerContext* context,
-                                  WorkerFileSystemCallbacksBridge* bridge)
+  WorkerFileSystemContextObserver(
+      WorkerContext* context,
+      PassRefPtr<WorkerFileSystemCallbacksBridge> bridge)
       : WebCore::WorkerContext::Observer(context), m_bridge(bridge) {}
 
-  // Since WorkerFileSystemCallbacksBridge manages the lifetime of this class,
-  // m_bridge will be valid throughout its lifetime.
-  WorkerFileSystemCallbacksBridge* m_bridge;
+  RefPtr<WorkerFileSystemCallbacksBridge> m_bridge;
 };
 
 void WorkerFileSystemCallbacksBridge::stop() {
