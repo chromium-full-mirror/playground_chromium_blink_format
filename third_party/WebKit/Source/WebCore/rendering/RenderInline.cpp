@@ -1767,6 +1767,10 @@ void RenderInline::paintOutlineForLine(GraphicsContext* graphicsContext,
       LayoutSize(thisline.width() + offset, thisline.height() + offset));
 
   IntRect pixelSnappedBox = pixelSnappedIntRect(box);
+  IntRect pixelSnappedLastLine = pixelSnappedIntRect(
+      paintOffset.x() + lastline.x(), 0, lastline.width(), 0);
+  IntRect pixelSnappedNextLine = pixelSnappedIntRect(
+      paintOffset.x() + nextline.x(), 0, nextline.width(), 0);
 
   // left edge
   drawLineForBoxSide(graphicsContext, pixelSnappedBox.x() - outlineWidth,
@@ -1822,7 +1826,7 @@ void RenderInline::paintOutlineForLine(GraphicsContext* graphicsContext,
         graphicsContext, pixelSnappedBox.x() - outlineWidth,
         pixelSnappedBox.y() - outlineWidth,
         min(pixelSnappedBox.maxX() + outlineWidth,
-            (lastline.isEmpty() ? 1000000 : paintOffset.x() + lastline.x())),
+            (lastline.isEmpty() ? 1000000 : pixelSnappedLastLine.x())),
         pixelSnappedBox.y(), BSTop, outlineColor, outlineStyle, outlineWidth,
         (!lastline.isEmpty() &&
          paintOffset.x() + lastline.x() + 1 <
@@ -1834,7 +1838,7 @@ void RenderInline::paintOutlineForLine(GraphicsContext* graphicsContext,
   if (lastline.maxX() < thisline.maxX())
     drawLineForBoxSide(
         graphicsContext,
-        max(lastline.isEmpty() ? -1000000 : paintOffset.x() + lastline.maxX(),
+        max(lastline.isEmpty() ? -1000000 : pixelSnappedLastLine.maxX(),
             pixelSnappedBox.x() - outlineWidth),
         pixelSnappedBox.y() - outlineWidth,
         pixelSnappedBox.maxX() + outlineWidth, pixelSnappedBox.y(), BSTop,
@@ -1858,7 +1862,7 @@ void RenderInline::paintOutlineForLine(GraphicsContext* graphicsContext,
         graphicsContext, pixelSnappedBox.x() - outlineWidth,
         pixelSnappedBox.maxY(),
         min(pixelSnappedBox.maxX() + outlineWidth,
-            !nextline.isEmpty() ? paintOffset.x() + nextline.x() + 1 : 1000000),
+            !nextline.isEmpty() ? pixelSnappedNextLine.x() + 1 : 1000000),
         pixelSnappedBox.maxY() + outlineWidth, BSBottom, outlineColor,
         outlineStyle, outlineWidth, (!nextline.isEmpty() &&
                                      paintOffset.x() + nextline.x() + 1 <
@@ -1870,7 +1874,7 @@ void RenderInline::paintOutlineForLine(GraphicsContext* graphicsContext,
   if (nextline.maxX() < thisline.maxX())
     drawLineForBoxSide(
         graphicsContext,
-        max(!nextline.isEmpty() ? paintOffset.x() + nextline.maxX() : -1000000,
+        max(!nextline.isEmpty() ? pixelSnappedNextLine.maxX() : -1000000,
             pixelSnappedBox.x() - outlineWidth),
         pixelSnappedBox.maxY(), pixelSnappedBox.maxX() + outlineWidth,
         pixelSnappedBox.maxY() + outlineWidth, BSBottom, outlineColor,
