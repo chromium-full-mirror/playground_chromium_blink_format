@@ -31,7 +31,9 @@
 namespace WebCore {
 
 class FormDataList;
+class HTMLFieldSetElement;
 class HTMLFormElement;
+class HTMLLegendElement;
 class ValidationMessage;
 class ValidityState;
 
@@ -52,6 +54,8 @@ class HTMLFormControlElement : public LabelableElement,
   void setFormMethod(const String&);
   bool formNoValidate() const;
 
+  void updateFieldSetAndLegendAncestor() const;
+
   virtual void reset() {}
 
   virtual bool formControlValueMatchesRenderer() const {
@@ -67,7 +71,7 @@ class HTMLFormControlElement : public LabelableElement,
   virtual void dispatchFormControlChangeEvent();
   virtual void dispatchFormControlInputEvent();
 
-  virtual bool disabled() const { return m_disabled; }
+  virtual bool disabled() const;
   void setDisabled(bool);
 
   virtual bool isFocusable() const;
@@ -126,6 +130,7 @@ class HTMLFormControlElement : public LabelableElement,
 
   virtual void parseAttribute(Attribute*) OVERRIDE;
   virtual void requiredAttributeChanged();
+  virtual void disabledAttributeChanged();
   virtual void attach();
   virtual void insertedIntoTree(bool deep);
   virtual void removedFromTree(bool deep);
@@ -159,7 +164,10 @@ class HTMLFormControlElement : public LabelableElement,
   virtual bool isValidFormControlElement();
   String visibleValidationMessage() const;
 
+  mutable HTMLFieldSetElement* m_fieldSetAncestor;
+  mutable HTMLLegendElement* m_legendAncestor;
   OwnPtr<ValidationMessage> m_validationMessage;
+  mutable bool m_fieldSetAncestorValid : 1;
   bool m_disabled : 1;
   bool m_readOnly : 1;
   bool m_required : 1;
