@@ -158,7 +158,6 @@ class Geolocation : public RefCounted<Geolocation>, public ActiveDOMObject {
   void cancelRequests(GeoNotifierVector&);
   void cancelAllRequests();
 
-  void positionChangedInternal();
   void makeSuccessCallbacks();
   void handleError(PositionError*);
 
