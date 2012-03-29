@@ -210,6 +210,9 @@ void GraphicsContext3D::paintToCanvas(const unsigned char* imagePixels,
 void GraphicsContext3D::setContextLostCallback(
     PassOwnPtr<ContextLostCallback>) {}
 
+void GraphicsContext3D::setErrorMessageCallback(
+    PassOwnPtr<ErrorMessageCallback>) {}
+
 }  // namespace WebCore
 
 #endif  // ENABLE(WEBGL)
