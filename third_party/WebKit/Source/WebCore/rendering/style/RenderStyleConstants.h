@@ -565,8 +565,8 @@ enum LineAlign { LineAlignNone, LineAlignEdges };
 enum WrapFlow {
   WrapFlowAuto,
   WrapFlowBoth,
-  WrapFlowLeft,
-  WrapFlowRight,
+  WrapFlowStart,
+  WrapFlowEnd,
   WrapFlowMaximum,
   WrapFlowClear
 };

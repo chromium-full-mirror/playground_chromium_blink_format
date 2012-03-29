@@ -851,7 +851,7 @@ static inline bool isValidKeywordPropertyAndValue(int propertyId, int valueID) {
       break;
     case CSSPropertyWebkitWrapFlow:
       if (valueID == CSSValueAuto || valueID == CSSValueBoth ||
-          valueID == CSSValueLeft || valueID == CSSValueRight ||
+          valueID == CSSValueStart || valueID == CSSValueEnd ||
           valueID == CSSValueMaximum || valueID == CSSValueClear)
         return true;
       break;
