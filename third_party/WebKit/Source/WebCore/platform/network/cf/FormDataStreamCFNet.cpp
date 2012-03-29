@@ -44,7 +44,7 @@
 
 #if PLATFORM(IOS)
 #include <MacErrors.h>
-#else
+#elif PLATFORM(MAC)
 #include <CoreServices/CoreServices.h>
 #endif
 
@@ -319,7 +319,12 @@ static Boolean formOpen(CFReadStreamRef,
   bool opened = openNextStream(form);
 
   *openComplete = opened;
-  error->error = opened ? 0 : fnfErr;
+  error->error = opened ? 0 :
+#if PLATFORM(WIN)
+                        ENOENT;
+#else
+                        fnfErr;
+#endif
   return opened;
 }
 
