@@ -45,7 +45,6 @@
 #include "FrameSelection.h"
 #include "FrameTree.h"
 #include "FrameView.h"
-#include "GeolocationController.h"
 #include "HTMLElement.h"
 #include "HistoryItem.h"
 #include "InspectorController.h"
@@ -131,11 +130,6 @@ Page::Page(PageClients& pageClients)
       ,
       m_inspectorController(
           InspectorController::create(this, pageClients.inspectorClient))
-#endif
-#if ENABLE(GEOLOCATION)
-      ,
-      m_geolocationController(
-          GeolocationController::create(this, pageClients.geolocationClient))
 #endif
 #if ENABLE(POINTER_LOCK)
       ,
@@ -1131,8 +1125,7 @@ Page::PageClients::PageClients()
       contextMenuClient(0),
       editorClient(0),
       dragClient(0),
-      inspectorClient(0),
-      geolocationClient(0) {}
+      inspectorClient(0) {}
 
 Page::PageClients::~PageClients() {}
 

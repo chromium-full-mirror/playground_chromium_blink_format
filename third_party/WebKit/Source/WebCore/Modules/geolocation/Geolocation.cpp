@@ -262,7 +262,7 @@ Page* Geolocation::page() const {
 void Geolocation::stop() {
   Page* page = this->page();
   if (page && m_allowGeolocation == InProgress)
-    page->geolocationController()->cancelPermissionRequest(this);
+    GeolocationController::from(page)->cancelPermissionRequest(this);
   // The frame may be moving to a new page and we want to get the permissions
   // from the new page's client.
   m_allowGeolocation = Unknown;
@@ -279,7 +279,7 @@ Geoposition* Geolocation::lastPosition() {
     return 0;
 
   m_lastPosition =
-      createGeoposition(page->geolocationController()->lastPosition());
+      createGeoposition(GeolocationController::from(page)->lastPosition());
 
   return m_lastPosition.get();
 }
@@ -616,7 +616,7 @@ void Geolocation::requestPermission() {
   m_allowGeolocation = InProgress;
 
   // Ask the embedder: it maintains the geolocation challenge policy itself.
-  page->geolocationController()->requestPermission(this);
+  GeolocationController::from(page)->requestPermission(this);
 }
 
 void Geolocation::positionChangedInternal() {
@@ -673,7 +673,7 @@ bool Geolocation::startUpdating(GeoNotifier* notifier) {
   if (!page)
     return false;
 
-  page->geolocationController()->addObserver(
+  GeolocationController::from(page)->addObserver(
       this, notifier->options()->enableHighAccuracy());
   return true;
 }
@@ -683,7 +683,7 @@ void Geolocation::stopUpdating() {
   if (!page)
     return;
 
-  page->geolocationController()->removeObserver(this);
+  GeolocationController::from(page)->removeObserver(this);
 }
 
 #if USE(PREEMPT_GEOLOCATION_PERMISSION)
