@@ -30,6 +30,7 @@
 #include "cc/CCOcclusionTracker.h"
 
 #include "CCAnimationTestCommon.h"
+#include "CCOcclusionTrackerTestCommon.h"
 #include "FilterOperations.h"
 #include "LayerChromium.h"
 #include "Region.h"
@@ -85,35 +86,16 @@ class TestContentLayerImpl : public CCLayerImpl {
   IntRect m_opaqueContentsRect;
 };
 
-// A subclass to expose the total current occlusion.
 template <typename LayerType, typename RenderSurfaceType>
-class TestCCOcclusionTrackerBase
-    : public CCOcclusionTrackerBase<LayerType, RenderSurfaceType> {
+class TestCCOcclusionTrackerWithScissor
+    : public TestCCOcclusionTrackerBase<LayerType, RenderSurfaceType> {
  public:
-  TestCCOcclusionTrackerBase(IntRect screenScissorRect,
-                             bool recordMetricsForFrame = false)
-      : CCOcclusionTrackerBase<LayerType, RenderSurfaceType>(
+  TestCCOcclusionTrackerWithScissor(IntRect screenScissorRect,
+                                    bool recordMetricsForFrame = false)
+      : TestCCOcclusionTrackerBase<LayerType, RenderSurfaceType>(
             screenScissorRect,
             recordMetricsForFrame),
         m_overrideLayerScissorRect(false) {}
-
-  Region occlusionInScreenSpace() const {
-    return CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::m_stack.last()
-        .occlusionInScreen;
-  }
-  Region occlusionInTargetSurface() const {
-    return CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::m_stack.last()
-        .occlusionInTarget;
-  }
-
-  void setOcclusionInScreenSpace(const Region& region) {
-    CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::m_stack.last()
-        .occlusionInScreen = region;
-  }
-  void setOcclusionInTargetSurface(const Region& region) {
-    CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::m_stack.last()
-        .occlusionInTarget = region;
-  }
 
   void setLayerScissorRect(const IntRect& rect) {
     m_overrideLayerScissorRect = true;
@@ -396,8 +378,8 @@ class CCOcclusionTrackerTestIdentityTransforms
                                  FloatPoint(30, 30), IntSize(500, 500), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.setLayerScissorRect(IntRect(0, 0, 1000, 1000));
 
@@ -471,8 +453,8 @@ class CCOcclusionTrackerTestRotatedChild
         parent, layerTransform, FloatPoint(30, 30), IntSize(500, 500), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.setLayerScissorRect(IntRect(0, 0, 1000, 1000));
 
@@ -544,8 +526,8 @@ class CCOcclusionTrackerTestTranslatedChild
         parent, layerTransform, FloatPoint(30, 30), IntSize(500, 500), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.setLayerScissorRect(IntRect(0, 0, 1000, 1000));
 
@@ -649,8 +631,8 @@ class CCOcclusionTrackerTestChildInRotatedChild
                                  FloatPoint(10, 10), IntSize(500, 500), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.setLayerScissorRect(IntRect(0, 0, 1000, 1000));
 
@@ -770,8 +752,8 @@ class CCOcclusionTrackerTestVisitTargetTwoTimes
                                  FloatPoint(30, 30), IntSize(60, 20), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.setLayerScissorRect(IntRect(-10, -10, 1000, 1000));
 
@@ -992,8 +974,8 @@ class CCOcclusionTrackerTestSurfaceRotatedOffAxis
         child, layerTransform, FloatPoint(0, 0), IntSize(500, 500), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.setLayerScissorRect(IntRect(0, 0, 1000, 1000));
 
@@ -1073,8 +1055,8 @@ class CCOcclusionTrackerTestSurfaceWithTwoOpaqueChildren
                                  FloatPoint(10, 450), IntSize(500, 60), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.setLayerScissorRect(IntRect(0, 0, 1000, 1000));
 
@@ -1192,8 +1174,8 @@ class CCOcclusionTrackerTestOverlappingSurfaceSiblings
                                  FloatPoint(-10, -10), IntSize(510, 510), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.setLayerScissorRect(IntRect(-20, -20, 1000, 1000));
 
@@ -1318,8 +1300,8 @@ class CCOcclusionTrackerTestOverlappingSurfaceSiblingsWithTwoTransforms
                                  FloatPoint(-10, -10), IntSize(510, 510), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.setLayerScissorRect(IntRect(-30, -30, 1000, 1000));
 
@@ -1440,8 +1422,8 @@ class CCOcclusionTrackerTestFilters
 
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.setLayerScissorRect(IntRect(0, 0, 1000, 1000));
 
@@ -1519,8 +1501,8 @@ class CCOcclusionTrackerTestLayerScissorRectOutsideChild
                                    FloatPoint(0, 0), IntSize(200, 200), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.setLayerScissorRect(IntRect(200, 100, 100, 100));
 
@@ -1569,8 +1551,8 @@ class CCOcclusionTrackerTestScreenScissorRectOutsideChild
                                    FloatPoint(0, 0), IntSize(200, 200), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(200, 100, 100, 100));
     occlusion.setLayerScissorRect(IntRect(0, 0, 1000, 1000));
 
@@ -1620,8 +1602,8 @@ class CCOcclusionTrackerTestLayerScissorRectOverChild
                                    FloatPoint(0, 0), IntSize(200, 200), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.setLayerScissorRect(IntRect(100, 100, 100, 100));
 
@@ -1664,8 +1646,8 @@ class CCOcclusionTrackerTestScreenScissorRectOverChild
                                    FloatPoint(0, 0), IntSize(200, 200), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(100, 100, 100, 100));
     occlusion.setLayerScissorRect(IntRect(0, 0, 1000, 1000));
 
@@ -1708,8 +1690,8 @@ class CCOcclusionTrackerTestLayerScissorRectPartlyOverChild
                                    FloatPoint(0, 0), IntSize(200, 200), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.setLayerScissorRect(IntRect(50, 50, 200, 200));
 
@@ -1766,8 +1748,8 @@ class CCOcclusionTrackerTestScreenScissorRectPartlyOverChild
                                    FloatPoint(0, 0), IntSize(200, 200), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(50, 50, 200, 200));
     occlusion.setLayerScissorRect(IntRect(0, 0, 1000, 1000));
 
@@ -1824,8 +1806,8 @@ class CCOcclusionTrackerTestLayerScissorRectOverNothing
                                    FloatPoint(0, 0), IntSize(200, 200), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.setLayerScissorRect(IntRect(500, 500, 100, 100));
 
@@ -1879,8 +1861,8 @@ class CCOcclusionTrackerTestScreenScissorRectOverNothing
                                    FloatPoint(0, 0), IntSize(200, 200), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(500, 500, 100, 100));
     occlusion.setLayerScissorRect(IntRect(0, 0, 1000, 1000));
 
@@ -1934,8 +1916,8 @@ class CCOcclusionTrackerTestLayerScissorRectForLayerOffOrigin
                                    FloatPoint(0, 0), IntSize(200, 200), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.enterTargetRenderSurface(layer->renderSurface());
 
@@ -1966,8 +1948,8 @@ class CCOcclusionTrackerTestOpaqueContentsRegionEmpty
                                    FloatPoint(0, 0), IntSize(200, 200), false);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.enterTargetRenderSurface(layer->renderSurface());
 
@@ -2007,8 +1989,8 @@ class CCOcclusionTrackerTestOpaqueContentsRegionNonEmpty
     this->calcDrawEtc(parent);
 
     {
-      TestCCOcclusionTrackerBase<typename Types::LayerType,
-                                 typename Types::RenderSurfaceType>
+      TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                        typename Types::RenderSurfaceType>
           occlusion(IntRect(0, 0, 1000, 1000));
       layer->setOpaqueContentsRect(IntRect(0, 0, 100, 100));
 
@@ -2025,8 +2007,8 @@ class CCOcclusionTrackerTestOpaqueContentsRegionNonEmpty
     }
 
     {
-      TestCCOcclusionTrackerBase<typename Types::LayerType,
-                                 typename Types::RenderSurfaceType>
+      TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                        typename Types::RenderSurfaceType>
           occlusion(IntRect(0, 0, 1000, 1000));
       layer->setOpaqueContentsRect(IntRect(20, 20, 180, 180));
 
@@ -2043,8 +2025,8 @@ class CCOcclusionTrackerTestOpaqueContentsRegionNonEmpty
     }
 
     {
-      TestCCOcclusionTrackerBase<typename Types::LayerType,
-                                 typename Types::RenderSurfaceType>
+      TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                        typename Types::RenderSurfaceType>
           occlusion(IntRect(0, 0, 1000, 1000));
       layer->setOpaqueContentsRect(IntRect(150, 150, 100, 100));
 
@@ -2080,8 +2062,8 @@ class CCOcclusionTrackerTest3dTransform
         container, transform, FloatPoint(100, 100), IntSize(200, 200), true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.enterTargetRenderSurface(parent->renderSurface());
 
@@ -2113,8 +2095,8 @@ class CCOcclusionTrackerTestPerspectiveTransform
     container->setPreserves3D(true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.enterTargetRenderSurface(parent->renderSurface());
 
@@ -2150,8 +2132,8 @@ class CCOcclusionTrackerTestPerspectiveTransformBehindCamera
     container->setPreserves3D(true);
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
     occlusion.enterTargetRenderSurface(parent->renderSurface());
 
@@ -2196,8 +2178,8 @@ class CCOcclusionTrackerTestAnimationOpacity1OnMainThread
     EXPECT_FALSE(surface->drawOpacityIsAnimating());
     EXPECT_TRUE(surface->renderSurface()->drawOpacityIsAnimating());
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
 
     occlusion.enterTargetRenderSurface(surface->renderSurface());
@@ -2259,8 +2241,8 @@ class CCOcclusionTrackerTestAnimationOpacity0OnMainThread
     EXPECT_FALSE(surface->drawOpacityIsAnimating());
     EXPECT_TRUE(surface->renderSurface()->drawOpacityIsAnimating());
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
 
     occlusion.enterTargetRenderSurface(surface->renderSurface());
@@ -2333,8 +2315,8 @@ class CCOcclusionTrackerTestAnimationTranslateOnMainThread
     EXPECT_TRUE(surfaceChild->drawTransformIsAnimating());
     EXPECT_TRUE(surfaceChild->screenSpaceTransformIsAnimating());
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
 
     occlusion.enterTargetRenderSurface(surface2->renderSurface());
@@ -2442,8 +2424,8 @@ class CCOcclusionTrackerTestSurfaceOcclusionTranslatesToParent
     surface2->setOpaqueContentsRect(IntRect(0, 0, 200, 200));
     this->calcDrawEtc(parent);
 
-    TestCCOcclusionTrackerBase<typename Types::LayerType,
-                               typename Types::RenderSurfaceType>
+    TestCCOcclusionTrackerWithScissor<typename Types::LayerType,
+                                      typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
 
     occlusion.enterTargetRenderSurface(surface2->renderSurface());
