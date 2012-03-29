@@ -156,10 +156,13 @@ class RenderFlexibleBox : public RenderBlock {
                            const WTF::Vector<LayoutUnit>& childSizes,
                            LayoutUnit crossAxisOffset,
                            LayoutUnit availableFreeSpace);
+  void packFlexLines(FlexOrderIterator&, WTF::Vector<LineContext>&);
   void alignChildren(FlexOrderIterator&, const WTF::Vector<LineContext>&);
   void applyStretchAlignmentToChild(RenderBox*, LayoutUnit lineCrossAxisExtent);
   void flipForRightToLeftColumn(FlexOrderIterator&);
-  void flipForWrapReverse(FlexOrderIterator&, const WTF::Vector<LineContext>&);
+  void flipForWrapReverse(FlexOrderIterator&,
+                          const WTF::Vector<LineContext>&,
+                          LayoutUnit crossAxisStartEdge);
 };
 
 }  // namespace WebCore
