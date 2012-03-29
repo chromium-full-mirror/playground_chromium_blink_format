@@ -273,6 +273,7 @@ void SliderThumbElement::defaultEventHandler(Event* event) {
   HTMLInputElement* input = hostInput();
   if (!input || input->isReadOnlyFormControl() ||
       !input->isEnabledFormControl()) {
+    stopDragging();
     HTMLDivElement::defaultEventHandler(event);
     return;
   }
