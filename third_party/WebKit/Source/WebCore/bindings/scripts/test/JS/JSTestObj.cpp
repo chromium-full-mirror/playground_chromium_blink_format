@@ -1463,7 +1463,7 @@ void setJSTestObjSequenceAttr(ExecState* exec,
                               JSValue value) {
   JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  impl->setSequenceAttr(toNativeArray(exec, value));
+  impl->setSequenceAttr(toNativeArray<ScriptProfile>(exec, value));
 }
 
 void setJSTestObjXMLObjAttr(ExecState* exec,
