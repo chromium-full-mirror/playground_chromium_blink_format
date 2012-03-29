@@ -126,7 +126,7 @@ PassRefPtr<SessionDescription> PeerConnection00::createOffer(
   if (!descriptor)
     return 0;
 
-  return SessionDescription::create(descriptor);
+  return SessionDescription::create(descriptor.release());
 }
 
 PassRefPtr<SessionDescription> PeerConnection00::createAnswer(
@@ -143,7 +143,7 @@ PassRefPtr<SessionDescription> PeerConnection00::createAnswer(
   if (!descriptor)
     return 0;
 
-  return SessionDescription::create(descriptor);
+  return SessionDescription::create(descriptor.release());
 }
 
 void PeerConnection00::setLocalDescription(
