@@ -304,7 +304,7 @@ void CSSFontSelector::addFontFaceRule(const CSSFontFaceRule* fontFaceRule) {
       continue;
 
     OwnPtr<Vector<RefPtr<CSSFontFace>>>& familyFontFaces =
-        m_fontFaces.add(familyName, nullptr).first->second;
+        m_fontFaces.add(familyName, nullptr).iterator->second;
     if (!familyFontFaces) {
       familyFontFaces = adoptPtr(new Vector<RefPtr<CSSFontFace>>);
 
@@ -561,7 +561,7 @@ FontData* CSSFontSelector::getFontData(const FontDescription& fontDescription,
   }
 
   OwnPtr<HashMap<unsigned, RefPtr<CSSSegmentedFontFace>>>&
-      segmentedFontFaceCache = m_fonts.add(family, nullptr).first->second;
+      segmentedFontFaceCache = m_fonts.add(family, nullptr).iterator->second;
   if (!segmentedFontFaceCache)
     segmentedFontFaceCache =
         adoptPtr(new HashMap<unsigned, RefPtr<CSSSegmentedFontFace>>);
@@ -569,7 +569,7 @@ FontData* CSSFontSelector::getFontData(const FontDescription& fontDescription,
   FontTraitsMask traitsMask = fontDescription.traitsMask();
 
   RefPtr<CSSSegmentedFontFace>& face =
-      segmentedFontFaceCache->add(traitsMask, 0).first->second;
+      segmentedFontFaceCache->add(traitsMask, 0).iterator->second;
   if (!face) {
     face = CSSSegmentedFontFace::create(this);
 

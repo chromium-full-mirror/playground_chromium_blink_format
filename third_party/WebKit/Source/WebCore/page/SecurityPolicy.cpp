@@ -134,12 +134,12 @@ void SecurityPolicy::addOriginAccessWhitelistEntry(
     return;
 
   String sourceString = sourceOrigin.toString();
-  pair<OriginAccessMap::iterator, bool> result =
+  OriginAccessMap::AddResult result =
       originAccessMap().add(sourceString, nullptr);
-  if (result.second)
-    result.first->second = adoptPtr(new OriginAccessWhiteList);
+  if (result.isNewEntry)
+    result.iterator->second = adoptPtr(new OriginAccessWhiteList);
 
-  OriginAccessWhiteList* list = result.first->second.get();
+  OriginAccessWhiteList* list = result.iterator->second.get();
   list->append(OriginAccessEntry(destinationProtocol, destinationDomain,
                                  allowDestinationSubdomains
                                      ? OriginAccessEntry::AllowSubdomains

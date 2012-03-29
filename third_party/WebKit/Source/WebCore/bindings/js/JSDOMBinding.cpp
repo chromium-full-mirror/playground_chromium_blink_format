@@ -266,7 +266,7 @@ Structure* cacheDOMStructure(JSDOMGlobalObject* globalObject,
   return structures
       .set(classInfo, WriteBarrier<Structure>(globalObject->globalData(),
                                               globalObject, structure))
-      .first->second.get();
+      .iterator->second.get();
 }
 
 JSC::JSObject* toJSSequence(ExecState* exec, JSValue value, unsigned& length) {

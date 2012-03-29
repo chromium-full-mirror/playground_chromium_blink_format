@@ -109,15 +109,15 @@ inline void StructureTransitionTable::add(JSGlobalData& globalData,
   // bind them as lvalues, which is invalid. To work around this, use unary "+"
   // to make the parameter an rvalue.
   // See https://bugs.webkit.org/show_bug.cgi?id=59261 for more details
-  std::pair<TransitionMap::iterator, bool> result =
+  TransitionMap::AddResult result =
       map()->add(globalData, make_pair(structure->m_nameInPrevious,
                                        +structure->m_attributesInPrevious),
                  structure);
-  if (!result.second) {
+  if (!result.isNewEntry) {
     // There already is an entry! - we should only hit this when despecifying.
-    ASSERT(result.first.get().second->m_specificValueInPrevious);
+    ASSERT(result.iterator.get().second->m_specificValueInPrevious);
     ASSERT(!structure->m_specificValueInPrevious);
-    map()->set(result.first, structure);
+    map()->set(result.iterator, structure);
   }
 }
 

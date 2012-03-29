@@ -117,7 +117,8 @@ SimpleFontData* CSSFontFaceSource::getFontData(
       (fontDescription.orientation() == Vertical ? 4 : 0) |
       (syntheticBold ? 2 : 0) | (syntheticItalic ? 1 : 0);
 
-  SimpleFontData*& cachedData = m_fontDataTable.add(hashKey, 0).first->second;
+  SimpleFontData*& cachedData =
+      m_fontDataTable.add(hashKey, 0).iterator->second;
   if (cachedData)
     return cachedData;
 

@@ -380,7 +380,7 @@ InspectorDebuggerAgent::resolveBreakpoint(const String& breakpointId,
       m_breakpointIdToDebugServerBreakpointIds.end())
     debugServerBreakpointIdsIterator = m_breakpointIdToDebugServerBreakpointIds
                                            .set(breakpointId, Vector<String>())
-                                           .first;
+                                           .iterator;
   debugServerBreakpointIdsIterator->second.append(debugServerBreakpointId);
 
   RefPtr<TypeBuilder::Debugger::Location> location =

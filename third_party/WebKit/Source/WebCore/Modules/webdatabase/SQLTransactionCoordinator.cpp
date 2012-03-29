@@ -77,7 +77,7 @@ void SQLTransactionCoordinator::acquireLock(SQLTransaction* transaction) {
   if (coordinationInfoIterator == m_coordinationInfoMap.end()) {
     // No pending transactions for this DB
     coordinationInfoIterator =
-        m_coordinationInfoMap.add(dbIdentifier, CoordinationInfo()).first;
+        m_coordinationInfoMap.add(dbIdentifier, CoordinationInfo()).iterator;
   }
 
   CoordinationInfo& info = coordinationInfoIterator->second;

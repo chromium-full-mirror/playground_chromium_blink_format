@@ -194,7 +194,7 @@ OpaqueJSClassContextData::OpaqueJSClassContextData(JSC::JSGlobalData&,
 
 OpaqueJSClassContextData& OpaqueJSClass::contextData(ExecState* exec) {
   OwnPtr<OpaqueJSClassContextData>& contextData =
-      exec->globalData().opaqueJSClassData.add(this, nullptr).first->second;
+      exec->globalData().opaqueJSClassData.add(this, nullptr).iterator->second;
   if (!contextData)
     contextData =
         adoptPtr(new OpaqueJSClassContextData(exec->globalData(), this));

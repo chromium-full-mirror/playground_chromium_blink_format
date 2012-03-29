@@ -83,15 +83,15 @@ PageGroup* PageGroup::pageGroup(const String& groupName) {
   if (!pageGroups)
     pageGroups = new PageGroupMap;
 
-  pair<PageGroupMap::iterator, bool> result = pageGroups->add(groupName, 0);
+  PageGroupMap::AddResult result = pageGroups->add(groupName, 0);
 
-  if (result.second) {
-    ASSERT(!result.first->second);
-    result.first->second = new PageGroup(groupName);
+  if (result.isNewEntry) {
+    ASSERT(!result.iterator->second);
+    result.iterator->second = new PageGroup(groupName);
   }
 
-  ASSERT(result.first->second);
-  return result.first->second;
+  ASSERT(result.iterator->second);
+  return result.iterator->second;
 }
 
 void PageGroup::closeLocalStorage() {
@@ -180,7 +180,7 @@ void PageGroup::addVisitedLinkHash(LinkHash hash) {
 inline void PageGroup::addVisitedLink(LinkHash hash) {
   ASSERT(shouldTrackVisitedLinks);
 #if !PLATFORM(CHROMIUM)
-  if (!m_visitedLinkHashes.add(hash).second)
+  if (!m_visitedLinkHashes.add(hash).isNewEntry)
     return;
 #endif
   Page::visitedStateChanged(this, hash);
@@ -255,7 +255,7 @@ void PageGroup::addUserScriptToWorld(DOMWrapperWorld* world,
   if (!m_userScripts)
     m_userScripts = adoptPtr(new UserScriptMap);
   OwnPtr<UserScriptVector>& scriptsInWorld =
-      m_userScripts->add(world, nullptr).first->second;
+      m_userScripts->add(world, nullptr).iterator->second;
   if (!scriptsInWorld)
     scriptsInWorld = adoptPtr(new UserScriptVector);
   scriptsInWorld->append(userScript.release());
@@ -277,7 +277,7 @@ void PageGroup::addUserStyleSheetToWorld(
   if (!m_userStyleSheets)
     m_userStyleSheets = adoptPtr(new UserStyleSheetMap);
   OwnPtr<UserStyleSheetVector>& styleSheetsInWorld =
-      m_userStyleSheets->add(world, nullptr).first->second;
+      m_userStyleSheets->add(world, nullptr).iterator->second;
   if (!styleSheetsInWorld)
     styleSheetsInWorld = adoptPtr(new UserStyleSheetVector);
   styleSheetsInWorld->append(userStyleSheet.release());

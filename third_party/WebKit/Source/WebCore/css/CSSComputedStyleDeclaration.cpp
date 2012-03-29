@@ -1330,7 +1330,7 @@ static PassRefPtr<CSSValue> counterToCSSValue(const RenderStyle* style,
 
 static void logUnimplementedPropertyID(int propertyID) {
   DEFINE_STATIC_LOCAL(HashSet<int>, propertyIDSet, ());
-  if (!propertyIDSet.add(propertyID).second)
+  if (!propertyIDSet.add(propertyID).isNewEntry)
     return;
 
   LOG_ERROR("WebKit does not yet implement getComputedStyle for '%s'.",

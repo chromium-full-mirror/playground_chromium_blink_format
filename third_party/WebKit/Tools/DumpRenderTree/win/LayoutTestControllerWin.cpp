@@ -1314,7 +1314,7 @@ void LayoutTestController::evaluateScriptInIsolatedWorld(
       return;
   } else {
     COMPtr<IWebScriptWorld>& worldSlot =
-        worldMap().add(worldID, 0).first->second;
+        worldMap().add(worldID, 0).iterator->second;
     if (!worldSlot && FAILED(WebKitCreateInstance(
                           __uuidof(WebScriptWorld), 0, __uuidof(worldSlot),
                           reinterpret_cast<void**>(&worldSlot))))

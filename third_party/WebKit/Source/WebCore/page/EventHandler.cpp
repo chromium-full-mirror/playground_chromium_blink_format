@@ -3853,7 +3853,7 @@ bool EventHandler::handleTouchEvent(const PlatformTouchEvent& event) {
         touchesByTarget.find(touchTarget.get());
     if (targetTouchesIterator == touchesByTarget.end())
       targetTouchesIterator =
-          touchesByTarget.set(touchTarget.get(), TouchList::create()).first;
+          touchesByTarget.set(touchTarget.get(), TouchList::create()).iterator;
 
     // touches and targetTouches should only contain information about touches
     // still on the screen, so if this point is

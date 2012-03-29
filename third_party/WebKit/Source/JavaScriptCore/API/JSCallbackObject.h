@@ -87,7 +87,7 @@ struct JSCallbackObjectData : WeakHandleOwner {
                             JSValue value) {
       WriteBarrier<Unknown> empty;
       m_propertyMap.add(propertyName.impl(), empty)
-          .first->second.set(globalData, owner, value);
+          .iterator->second.set(globalData, owner, value);
     }
 
     void deletePrivateProperty(const Identifier& propertyName) {

@@ -106,7 +106,8 @@ FontData* CSSSegmentedFontFace::getFontData(
        << FontTraitsMaskWidth) |
       desiredTraitsMask;
 
-  SegmentedFontData*& fontData = m_fontDataTable.add(hashKey, 0).first->second;
+  SegmentedFontData*& fontData =
+      m_fontDataTable.add(hashKey, 0).iterator->second;
   if (fontData)
     return fontData;
 

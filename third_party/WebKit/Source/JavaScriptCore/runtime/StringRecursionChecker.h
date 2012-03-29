@@ -53,7 +53,7 @@ inline JSValue StringRecursionChecker::performCheck() {
   bool alreadyVisited =
       !m_exec->globalData()
            .stringRecursionCheckVisitedObjects.add(m_thisObject)
-           .second;
+           .isNewEntry;
   if (alreadyVisited)
     return emptyString();  // Return empty string to avoid infinite recursion.
   return JSValue();        // Indicate success.

@@ -142,9 +142,9 @@ void compileSubtargetList(const NodeList& intersectedNodes,
         // which we will need later.
         for (visitedNode = visitedNode->parentOrHostNode(); visitedNode;
              visitedNode = visitedNode->parentOrHostNode()) {
-          pair<HashSet<Node*>::iterator, bool> addResult =
+          HashSet<Node*>::AddResult addResult =
               ancestorsToRespondersSet.add(visitedNode);
-          if (!addResult.second)
+          if (!addResult.isNewEntry)
             break;
         }
         break;

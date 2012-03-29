@@ -779,7 +779,7 @@ static inline void setLogicalWidthForTextRun(
         textBoxDataMap
             .add(toInlineTextBox(run->m_box),
                  make_pair(Vector<const SimpleFontData*>(), GlyphOverflow()))
-            .first;
+            .iterator;
     ASSERT(it->second.first.isEmpty());
     copyToVector(fallbackFonts, it->second.first);
     run->m_box->parent()->clearDescendantsHaveSameLineHeightAndBaseline();
@@ -791,7 +791,7 @@ static inline void setLogicalWidthForTextRun(
         textBoxDataMap
             .add(toInlineTextBox(run->m_box),
                  make_pair(Vector<const SimpleFontData*>(), GlyphOverflow()))
-            .first;
+            .iterator;
     it->second.second = glyphOverflow;
     run->m_box->clearKnownToHaveNoOverflow();
   }

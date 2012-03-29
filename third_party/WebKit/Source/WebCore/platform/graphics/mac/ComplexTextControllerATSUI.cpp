@@ -331,10 +331,10 @@ static void disableLigatures(const SimpleFontData* fontData,
 static ATSUStyle initializeATSUStyle(const SimpleFontData* fontData,
                                      TypesettingFeatures typesettingFeatures) {
   unsigned key = typesettingFeatures + 1;
-  pair<HashMap<unsigned, ATSUStyle>::iterator, bool> addResult =
+  HashMap<unsigned, ATSUStyle>::AddResult addResult =
       fontData->m_ATSUStyleMap.add(key, 0);
-  ATSUStyle& atsuStyle = addResult.first->second;
-  if (!addResult.second)
+  ATSUStyle& atsuStyle = addResult.iterator->second;
+  if (!addResult.isNewEntry)
     return atsuStyle;
 
   ATSUFontID fontID =
@@ -344,7 +344,7 @@ static ATSUStyle initializeATSUStyle(const SimpleFontData* fontData,
   if (!fontID) {
     LOG_ERROR("unable to get ATSUFontID for %p",
               fontData->platformData().font());
-    fontData->m_ATSUStyleMap.remove(addResult.first);
+    fontData->m_ATSUStyleMap.remove(addResult.isNewEntry);
     return 0;
   }
 

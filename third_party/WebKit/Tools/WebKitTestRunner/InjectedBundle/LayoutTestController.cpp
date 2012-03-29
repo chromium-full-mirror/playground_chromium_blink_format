@@ -580,7 +580,7 @@ void LayoutTestController::evaluateScriptInIsolatedWorld(JSContextRef context,
     world.adopt(WKBundleScriptWorldCreateWorld());
   else {
     WKRetainPtr<WKBundleScriptWorldRef>& worldSlot =
-        worldMap().add(worldID, 0).first->second;
+        worldMap().add(worldID, 0).iterator->second;
     if (!worldSlot)
       worldSlot.adopt(WKBundleScriptWorldCreateWorld());
     world = worldSlot;

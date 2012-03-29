@@ -564,12 +564,12 @@ void CSSStyleSelector::appendAuthorStylesheets(
 #if ENABLE(STYLE_SCOPED)
     const ContainerNode* scope = determineScope(cssSheet);
     if (scope) {
-      pair<ScopedRuleSetMap::iterator, bool> addResult =
+      ScopedRuleSetMap::AddResult addResult =
           m_scopedAuthorStyles.add(scope, nullptr);
-      if (addResult.second)
-        addResult.first->second = adoptPtr(new RuleSet());
-      addResult.first->second->addRulesFromSheet(cssSheet, *m_medium, this,
-                                                 scope);
+      if (addResult.isNewEntry)
+        addResult.iterator->second = adoptPtr(new RuleSet());
+      addResult.iterator->second->addRulesFromSheet(cssSheet, *m_medium, this,
+                                                    scope);
       continue;
     }
 #endif
@@ -2688,7 +2688,7 @@ void RuleSet::addToRuleSet(AtomicStringImpl* key,
                            const RuleData& ruleData) {
   if (!key)
     return;
-  OwnPtr<Vector<RuleData>>& rules = map.add(key, nullptr).first->second;
+  OwnPtr<Vector<RuleData>>& rules = map.add(key, nullptr).iterator->second;
   if (!rules)
     rules = adoptPtr(new Vector<RuleData>);
   rules->append(ruleData);

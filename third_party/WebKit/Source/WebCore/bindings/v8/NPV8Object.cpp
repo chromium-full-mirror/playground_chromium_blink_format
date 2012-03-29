@@ -171,7 +171,8 @@ NPObject* npCreateV8ScriptObject(NPP npp,
       }
     }
   } else {
-    iter = staticV8NPObjectMap()->set(v8ObjectHash, V8NPObjectVector()).first;
+    iter =
+        staticV8NPObjectMap()->set(v8ObjectHash, V8NPObjectVector()).iterator;
   }
 
   V8NPObject* v8npObject =

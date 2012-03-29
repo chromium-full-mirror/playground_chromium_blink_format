@@ -175,9 +175,9 @@ inline void cacheWrapper(DOMWrapperWorld* world,
   JSC::PassWeak<JSDOMWrapper> passWeak(*world->globalData(), wrapper,
                                        wrapperOwner(world, domObject),
                                        wrapperContext(world, domObject));
-  pair<DOMObjectWrapperMap::iterator, bool> result =
+  DOMObjectWrapperMap::AddResult result =
       world->m_wrappers.add(domObject, passWeak);
-  ASSERT_UNUSED(result, result.second);
+  ASSERT_UNUSED(result, result.isNewEntry);
 }
 
 template <typename DOMClass>

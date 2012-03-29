@@ -63,11 +63,11 @@ void QualifiedName::init(const AtomicString& p,
     gNameCache = new QNameSet;
   QualifiedNameComponents components = {
       p.impl(), l.impl(), n.isEmpty() ? nullAtom.impl() : n.impl()};
-  pair<QNameSet::iterator, bool> addResult =
+  QNameSet::AddResult addResult =
       gNameCache->add<QualifiedNameComponents, QNameComponentsTranslator>(
           components);
-  m_impl = *addResult.first;
-  if (!addResult.second)
+  m_impl = *addResult.iterator;
+  if (!addResult.isNewEntry)
     m_impl->ref();
 }
 

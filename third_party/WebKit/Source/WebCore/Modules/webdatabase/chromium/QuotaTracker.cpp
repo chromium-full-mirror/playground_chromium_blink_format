@@ -73,7 +73,7 @@ void QuotaTracker::updateDatabaseSize(const String& originIdentifier,
                                       unsigned long long databaseSize) {
   MutexLocker lockData(m_dataGuard);
   HashMap<String, SizeMap>::iterator it =
-      m_databaseSizes.add(originIdentifier, SizeMap()).first;
+      m_databaseSizes.add(originIdentifier, SizeMap()).iterator;
   it->second.set(databaseName, databaseSize);
 }
 

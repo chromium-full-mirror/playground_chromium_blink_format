@@ -366,7 +366,7 @@ Value FunId::evaluate() const {
     // case is formally undefined.
     Node* node = contextScope->getElementById(
         String(idList.characters() + startPos, endPos - startPos));
-    if (node && resultSet.add(node).second)
+    if (node && resultSet.add(node).isNewEntry)
       result.append(node);
 
     startPos = endPos;

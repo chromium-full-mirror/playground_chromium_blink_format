@@ -432,6 +432,14 @@ class IdentityHashTranslator {
   }
 };
 
+template <typename IteratorType>
+struct HashTableAddResult {
+  HashTableAddResult(IteratorType iter, bool isNewEntry)
+      : iterator(iter), isNewEntry(isNewEntry) {}
+  IteratorType iterator;
+  bool isNewEntry;
+};
+
 template <typename Key,
           typename Value,
           typename Extractor,
@@ -458,6 +466,7 @@ class HashTable {
   typedef Key KeyType;
   typedef Value ValueType;
   typedef IdentityHashTranslator<HashFunctions> IdentityTranslatorType;
+  typedef HashTableAddResult<iterator> AddResult;
 
   HashTable();
   ~HashTable() {
@@ -484,7 +493,7 @@ class HashTable {
   int capacity() const { return m_tableSize; }
   bool isEmpty() const { return !m_keyCount; }
 
-  pair<iterator, bool> add(const ValueType& value) {
+  AddResult add(const ValueType& value) {
     return add<IdentityTranslatorType>(Extractor::extract(value), value);
   }
 
@@ -493,9 +502,9 @@ class HashTable {
   // already
   // in the table.
   template <typename HashTranslator, typename T, typename Extra>
-  pair<iterator, bool> add(const T& key, const Extra&);
+  AddResult add(const T& key, const Extra&);
   template <typename HashTranslator, typename T, typename Extra>
-  pair<iterator, bool> addPassingHashCode(const T& key, const Extra&);
+  AddResult addPassingHashCode(const T& key, const Extra&);
 
   iterator find(const KeyType& key) {
     return find<IdentityTranslatorType>(key);
@@ -931,13 +940,12 @@ template <typename Key,
           typename Traits,
           typename KeyTraits>
 template <typename HashTranslator, typename T, typename Extra>
-inline pair<typename HashTable<Key,
-                               Value,
-                               Extractor,
-                               HashFunctions,
-                               Traits,
-                               KeyTraits>::iterator,
-            bool>
+inline typename HashTable<Key,
+                          Value,
+                          Extractor,
+                          HashFunctions,
+                          Traits,
+                          KeyTraits>::AddResult
 HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::add(
     const T& key,
     const Extra& extra) {
@@ -974,7 +982,7 @@ HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::add(
         break;
 
       if (HashTranslator::equal(Extractor::extract(*entry), key))
-        return std::make_pair(makeKnownGoodIterator(entry), false);
+        return AddResult(makeKnownGoodIterator(entry), false);
 
       if (isDeletedBucket(*entry))
         deletedEntry = entry;
@@ -985,7 +993,7 @@ HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::add(
       if (isDeletedBucket(*entry))
         deletedEntry = entry;
       else if (HashTranslator::equal(Extractor::extract(*entry), key))
-        return std::make_pair(makeKnownGoodIterator(entry), false);
+        return AddResult(makeKnownGoodIterator(entry), false);
     }
 #if DUMP_HASHTABLE_STATS
     ++probeCount;
@@ -1012,14 +1020,14 @@ HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::add(
     // follow a pivot entry and return the new position.
     KeyType enteredKey = Extractor::extract(*entry);
     expand();
-    pair<iterator, bool> p = std::make_pair(find(enteredKey), true);
-    ASSERT(p.first != end());
-    return p;
+    AddResult result(find(enteredKey), true);
+    ASSERT(result.iterator != end());
+    return result;
   }
 
   internalCheckTableConsistency();
 
-  return std::make_pair(makeKnownGoodIterator(entry), true);
+  return AddResult(makeKnownGoodIterator(entry), true);
 }
 
 template <typename Key,
@@ -1029,13 +1037,12 @@ template <typename Key,
           typename Traits,
           typename KeyTraits>
 template <typename HashTranslator, typename T, typename Extra>
-inline pair<typename HashTable<Key,
-                               Value,
-                               Extractor,
-                               HashFunctions,
-                               Traits,
-                               KeyTraits>::iterator,
-            bool>
+inline typename HashTable<Key,
+                          Value,
+                          Extractor,
+                          HashFunctions,
+                          Traits,
+                          KeyTraits>::AddResult
 HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
     addPassingHashCode(const T& key, const Extra& extra) {
   checkKey<HashTranslator>(key);
@@ -1054,7 +1061,7 @@ HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
   unsigned h = lookupResult.second;
 
   if (found)
-    return std::make_pair(makeKnownGoodIterator(entry), false);
+    return AddResult(makeKnownGoodIterator(entry), false);
 
   if (isDeletedBucket(*entry)) {
     initializeBucket(*entry);
@@ -1069,14 +1076,14 @@ HashTable<Key, Value, Extractor, HashFunctions, Traits, KeyTraits>::
     // follow a pivot entry and return the new position.
     KeyType enteredKey = Extractor::extract(*entry);
     expand();
-    pair<iterator, bool> p = std::make_pair(find(enteredKey), true);
-    ASSERT(p.first != end());
-    return p;
+    AddResult result(find(enteredKey), true);
+    ASSERT(result.iterator != end());
+    return result;
   }
 
   internalCheckTableConsistency();
 
-  return std::make_pair(makeKnownGoodIterator(entry), true);
+  return AddResult(makeKnownGoodIterator(entry), true);
 }
 
 template <typename Key,

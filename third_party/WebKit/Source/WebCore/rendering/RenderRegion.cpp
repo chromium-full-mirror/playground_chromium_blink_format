@@ -284,7 +284,7 @@ RenderBoxRegionInfo* RenderRegion::setRenderBoxRegionInfo(
     return 0;
 
   OwnPtr<RenderBoxRegionInfo>& boxInfo =
-      m_renderBoxRegionInfo.add(box, nullptr).first->second;
+      m_renderBoxRegionInfo.add(box, nullptr).iterator->second;
   if (boxInfo)
     *boxInfo = RenderBoxRegionInfo(logicalLeftInset, logicalRightInset,
                                    containingBlockChainIsInset);

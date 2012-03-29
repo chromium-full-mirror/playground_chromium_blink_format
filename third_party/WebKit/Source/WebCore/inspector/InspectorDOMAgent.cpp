@@ -916,7 +916,7 @@ void InspectorDOMAgent::performSearch(ErrorString*,
 
   *searchId = IdentifiersFactory::createIdentifier();
   SearchResults::iterator resultsIt =
-      m_searchResults.add(*searchId, Vector<RefPtr<Node>>()).first;
+      m_searchResults.add(*searchId, Vector<RefPtr<Node>>()).iterator;
 
   for (ListHashSet<Node*>::iterator it = resultCollector.begin();
        it != resultCollector.end(); ++it)

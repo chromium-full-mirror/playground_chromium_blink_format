@@ -288,9 +288,9 @@ class UserMessageDecoder {
           if (!decoder->decode(messageCoder))
             return false;
 
-          std::pair<ImmutableDictionary::MapType::iterator, bool> result =
+          ImmutableDictionary::MapType::AddResult result =
               map.set(key, element.release());
-          if (!result.second)
+          if (!result.isNewEntry)
             return false;
         }
 
