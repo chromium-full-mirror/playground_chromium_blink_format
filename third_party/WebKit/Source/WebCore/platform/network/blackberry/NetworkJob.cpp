@@ -320,6 +320,12 @@ void NetworkJob::handleNotifyHeaderReceived(const String& key,
         static_cast<FrameLoaderClientBlackBerry*>(m_frame->loader()->client())
             ->cookiesEnabled())
       handleSetCookieHeader(value);
+
+    if (m_response.httpHeaderFields().contains("Set-Cookie")) {
+      m_response.setHTTPHeaderField(
+          key, m_response.httpHeaderField(key) + "\r\n" + value);
+      return;
+    }
   }
 
   if (lowerKey == "www-authenticate")
