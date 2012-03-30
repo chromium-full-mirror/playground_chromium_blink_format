@@ -65,15 +65,18 @@ class FilterEffectRendererHelper {
   bool haveFilterEffect() const { return m_haveFilterEffect; }
   bool hasStartedFilterEffect() const { return m_savedGraphicsContext; }
 
-  GraphicsContext* beginFilterEffect(RenderLayer*,
-                                     GraphicsContext* oldContext,
-                                     const LayoutRect& filterRect);
+  const LayoutRect& prepareFilterEffect(RenderLayer*,
+                                        const LayoutRect& filterBoxRect,
+                                        const LayoutRect& dirtyRect,
+                                        const LayoutRect& layerRepaintRect);
+  GraphicsContext* beginFilterEffect(GraphicsContext* oldContext);
   GraphicsContext* applyFilterEffect();
 
  private:
   GraphicsContext* m_savedGraphicsContext;
   RenderLayer* m_renderLayer;
   LayoutPoint m_paintOffset;
+  LayoutRect m_dirtyRect;
   bool m_haveFilterEffect;
 };
 
@@ -108,7 +111,7 @@ class FilterEffectRenderer : public Filter
   ImageBuffer* output() const { return lastEffect()->asImageBuffer(); }
 
   void build(Document*, const FilterOperations&);
-  void updateBackingStore(const FloatRect& filterRect);
+  bool updateBackingStore(const FloatRect& filterRect);
   void prepare();
   void apply();
 
@@ -118,6 +121,8 @@ class FilterEffectRenderer : public Filter
                      IntRect(m_filterRegion))
                : IntRect();
   }
+
+  bool hasFilterThatMovesPixels() const { return m_hasFilterThatMovesPixels; }
 
  private:
 #if ENABLE(CSS_SHADERS)
@@ -156,6 +161,7 @@ class FilterEffectRenderer : public Filter
 #endif
 
   bool m_graphicsBufferAttached;
+  bool m_hasFilterThatMovesPixels;
 };
 
 }  // namespace WebCore

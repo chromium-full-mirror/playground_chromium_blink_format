@@ -463,6 +463,12 @@ class RenderLayer : public ScrollableArea
   }
 #endif
 
+#if ENABLE(CSS_FILTERS)
+  RenderLayer* enclosingFilterLayer(bool includeSelf = true) const;
+  RenderLayer* enclosingFilterRepaintLayer() const;
+  void setFilterBackendNeedsRepaintingInRect(const LayoutRect&, bool immediate);
+#endif
+
   void convertToPixelSnappedLayerCoords(const RenderLayer* ancestorLayer,
                                         IntPoint& location) const;
   void convertToPixelSnappedLayerCoords(const RenderLayer* ancestorLayer,
@@ -556,6 +562,11 @@ class RenderLayer : public ScrollableArea
   LayoutRect localBoundingBox() const;
   // Pixel snapped bounding box relative to the root.
   IntRect absoluteBoundingBox() const;
+
+  static IntRect calculateLayerBounds(const RenderLayer*,
+                                      const RenderLayer* ancestorLayer,
+                                      bool includeSelfTransform = true,
+                                      bool includeLayerFilterOutsets = true);
 
   void updateHoverActiveState(const HitTestRequest&, HitTestResult&);
 
@@ -658,6 +669,7 @@ class RenderLayer : public ScrollableArea
 
 #if ENABLE(CSS_FILTERS)
   bool paintsWithFilters() const;
+  bool requiresFullLayerImageForFilters() const;
   FilterEffectRenderer* filter() const { return m_filter.get(); }
 #endif
 
@@ -1074,6 +1086,7 @@ class RenderLayer : public ScrollableArea
 
 #if ENABLE(CSS_FILTERS)
   RefPtr<FilterEffectRenderer> m_filter;
+  LayoutRect m_filterRepaintRect;
 #endif
 
   // Renderers to hold our custom scroll corner and resizer.
