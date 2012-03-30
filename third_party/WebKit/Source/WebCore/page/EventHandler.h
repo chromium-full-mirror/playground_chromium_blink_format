@@ -188,6 +188,10 @@ class EventHandler {
                                       const IntSize& touchRadius,
                                       IntPoint& targetPoint,
                                       Node*& targetNode);
+  void bestZoomableAreaForTouchPoint(const IntPoint& touchCenter,
+                                     const IntSize& touchRadius,
+                                     IntRect& targetArea,
+                                     Node*& targetNode);
 #endif
 
 #if ENABLE(CONTEXT_MENUS)

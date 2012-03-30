@@ -33,6 +33,11 @@ bool findBestClickableCandidate(Node*& targetNode,
                                 const IntPoint& touchHotspot,
                                 const IntRect& touchArea,
                                 const NodeList&);
+bool findBestZoomableArea(Node*& targetNode,
+                          IntRect& targetArea,
+                          const IntPoint& touchHotspot,
+                          const IntRect& touchArea,
+                          const NodeList&);
 // FIXME: Implement the similar functions for other gestures here as well.
 
 }  // namespace WebCore

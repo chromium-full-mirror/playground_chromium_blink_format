@@ -153,6 +153,12 @@ class Internals : public RefCounted<Internals>,
                                              long height,
                                              Document*,
                                              ExceptionCode&);
+  PassRefPtr<ClientRect> bestZoomableAreaForTouchPoint(long x,
+                                                       long y,
+                                                       long width,
+                                                       long height,
+                                                       Document*,
+                                                       ExceptionCode&);
 #endif
 
   int lastSpellCheckRequestSequence(Document*, ExceptionCode&);
