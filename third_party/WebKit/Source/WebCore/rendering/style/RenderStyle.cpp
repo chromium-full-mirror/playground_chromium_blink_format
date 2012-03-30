@@ -435,14 +435,6 @@ StyleDifference RenderStyle::diff(
 #endif
     }
 
-#if ENABLE(CSS_FILTERS)
-    if (rareNonInheritedData->m_filter.get() !=
-            other->rareNonInheritedData->m_filter.get() &&
-        *rareNonInheritedData->m_filter.get() !=
-            *other->rareNonInheritedData->m_filter.get()) {
-      return StyleDifferenceLayout;
-    }
-#endif
 #if ENABLE(CSS_GRID_LAYOUT)
     if (rareNonInheritedData->m_grid.get() !=
             other->rareNonInheritedData->m_grid.get() &&
@@ -678,6 +670,20 @@ StyleDifference RenderStyle::diff(
     return StyleDifferenceRepaintLayer;
 #endif
   }
+
+#if ENABLE(CSS_FILTERS)
+  if (rareNonInheritedData->m_filter.get() !=
+          other->rareNonInheritedData->m_filter.get() &&
+      *rareNonInheritedData->m_filter.get() !=
+          *other->rareNonInheritedData->m_filter.get()) {
+#if USE(ACCELERATED_COMPOSITING)
+    changedContextSensitiveProperties |= ContextSensitivePropertyFilter;
+// Don't return; keep looking for another change.
+#else
+    return StyleDifferenceRepaintLayer;
+#endif
+  }
+#endif
 
   if (rareNonInheritedData->m_mask != other->rareNonInheritedData->m_mask ||
       rareNonInheritedData->m_maskBoxImage !=
