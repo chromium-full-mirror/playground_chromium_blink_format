@@ -141,6 +141,8 @@ void ScrollingTree::commitNewTreeState(
   }
 
   m_rootNode->update(scrollingTreeState.get());
+
+  updateDebugRootLayer();
 }
 
 void ScrollingTree::setMainFramePinState(bool pinnedToTheLeft,
