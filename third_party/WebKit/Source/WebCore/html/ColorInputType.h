@@ -34,7 +34,7 @@
 #include "BaseClickableWithKeyInputType.h"
 #include "ColorChooserClient.h"
 
-#if ENABLE(INPUT_COLOR)
+#if ENABLE(INPUT_TYPE_COLOR)
 
 namespace WebCore {
 
@@ -73,6 +73,6 @@ class ColorInputType : public BaseClickableWithKeyInputType,
 
 }  // namespace WebCore
 
-#endif  // ENABLE(INPUT_COLOR)
+#endif  // ENABLE(INPUT_TYPE_COLOR)
 
 #endif  // ColorInputType_h

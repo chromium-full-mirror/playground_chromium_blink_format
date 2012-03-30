@@ -74,7 +74,7 @@ struct WindowFeatures;
 class GraphicsLayer;
 #endif
 
-#if ENABLE(INPUT_COLOR)
+#if ENABLE(INPUT_TYPE_COLOR)
 class ColorChooser;
 class ColorChooserClient;
 #endif
@@ -245,7 +245,7 @@ class ChromeClient {
                                        const IntRect&,
                                        const IntRect&);
 
-#if ENABLE(INPUT_COLOR)
+#if ENABLE(INPUT_TYPE_COLOR)
   virtual PassOwnPtr<ColorChooser> createColorChooser(ColorChooserClient*,
                                                       const Color&) = 0;
 #endif

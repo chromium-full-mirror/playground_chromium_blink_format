@@ -39,7 +39,7 @@
 
 namespace WebCore {
 class AccessibilityObject;
-#if ENABLE(INPUT_COLOR)
+#if ENABLE(INPUT_TYPE_COLOR)
 class ColorChooser;
 class ColorChooserClient;
 #endif
@@ -151,7 +151,7 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium {
                                        const WebCore::IntRect&,
                                        const WebCore::IntRect&,
                                        const WebCore::IntRect&);
-#if ENABLE(INPUT_COLOR)
+#if ENABLE(INPUT_TYPE_COLOR)
   virtual PassOwnPtr<WebCore::ColorChooser> createColorChooser(
       WebCore::ColorChooserClient*,
       const WebCore::Color&) OVERRIDE;

@@ -247,7 +247,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
     cacheSelection(caretOffset, caretOffset, SelectionHasNoDirection);
   }
 
-#if ENABLE(INPUT_COLOR)
+#if ENABLE(INPUT_TYPE_COLOR)
   // For test purposes.
   void selectColorInColorChooser(const Color&);
 #endif
