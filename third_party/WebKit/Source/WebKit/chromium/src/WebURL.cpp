@@ -29,7 +29,7 @@
  */
 
 #include "config.h"
-#include <public/WebURL.h>
+#include "platform/WebURL.h"
 
 #include "KURL.h"
 
