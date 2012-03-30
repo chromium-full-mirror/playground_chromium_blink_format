@@ -2473,7 +2473,8 @@ EAPI Eina_Bool ewk_view_js_object_add(Evas_Object* o,
 enum _Ewk_Page_Visibility_State {
   EWK_PAGE_VISIBILITY_STATE_VISIBLE,
   EWK_PAGE_VISIBILITY_STATE_HIDDEN,
-  EWK_PAGE_VISIBILITY_STATE_PRERENDER
+  EWK_PAGE_VISIBILITY_STATE_PRERENDER,
+  EWK_PAGE_VISIBILITY_STATE_PREVIEW
 };
 /// Creates a type name for @a _Ewk_Page_Visibility_State.
 typedef enum _Ewk_Page_Visibility_State Ewk_Page_Visibility_State;
