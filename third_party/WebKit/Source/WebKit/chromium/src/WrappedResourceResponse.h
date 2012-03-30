@@ -28,43 +28,43 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WrappedResourceRequest_h
-#define WrappedResourceRequest_h
+#ifndef WrappedResourceResponse_h
+#define WrappedResourceResponse_h
 
-#include "WebURLRequestPrivate.h"
-#include <public/WebURLRequest.h>
+#include "platform/WebURLResponse.h"
+#include "WebURLResponsePrivate.h"
 
 namespace WebKit {
 
-class WrappedResourceRequest : public WebURLRequest {
+class WrappedResourceResponse : public WebURLResponse {
  public:
-  ~WrappedResourceRequest() {
+  ~WrappedResourceResponse() {
     reset();  // Need to drop reference to m_handle
   }
 
-  WrappedResourceRequest() {}
+  WrappedResourceResponse() {}
 
-  WrappedResourceRequest(WebCore::ResourceRequest& resourceRequest) {
-    bind(resourceRequest);
+  WrappedResourceResponse(WebCore::ResourceResponse& resourceResponse) {
+    bind(resourceResponse);
   }
 
-  WrappedResourceRequest(const WebCore::ResourceRequest& resourceRequest) {
-    bind(resourceRequest);
+  WrappedResourceResponse(const WebCore::ResourceResponse& resourceResponse) {
+    bind(resourceResponse);
   }
 
-  void bind(WebCore::ResourceRequest& resourceRequest) {
-    m_handle.m_resourceRequest = &resourceRequest;
+  void bind(WebCore::ResourceResponse& resourceResponse) {
+    m_handle.m_resourceResponse = &resourceResponse;
     assign(&m_handle);
   }
 
-  void bind(const WebCore::ResourceRequest& resourceRequest) {
-    bind(*const_cast<WebCore::ResourceRequest*>(&resourceRequest));
+  void bind(const WebCore::ResourceResponse& resourceResponse) {
+    bind(*const_cast<WebCore::ResourceResponse*>(&resourceResponse));
   }
 
  private:
-  class Handle : public WebURLRequestPrivate {
+  class Handle : public WebURLResponsePrivate {
    public:
-    virtual void dispose() { m_resourceRequest = 0; }
+    virtual void dispose() { m_resourceResponse = 0; }
   };
 
   Handle m_handle;
