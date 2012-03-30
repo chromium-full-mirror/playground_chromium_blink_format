@@ -32,7 +32,7 @@
 #include "private/qquickwebview_p.h"
 #include "utils.h"
 
-#include <QDeclarativeEngine>
+#include <QQmlEngine>
 #include <QDir>
 #include <QPointF>
 
@@ -111,7 +111,7 @@ void BrowserWindow::updateVisualMockTouchPoints(
         mockTouchPointIdentifier, Qt::FindDirectChildrenOnly);
 
     if (!mockTouchPointItem) {
-      QDeclarativeComponent touchMockPointComponent(
+      QQmlComponent touchMockPointComponent(
           engine(), QUrl("qrc:/qml/MockTouchPoint.qml"));
       mockTouchPointItem =
           qobject_cast<QQuickItem*>(touchMockPointComponent.create());
