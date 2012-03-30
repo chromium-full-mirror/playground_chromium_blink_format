@@ -330,6 +330,9 @@ int AccessibilityUIElement::lineForIndex(int) {
 JSRetainPtr<JSStringRef> AccessibilityUIElement::rangeForLine(int) {
   return 0;
 }
+JSRetainPtr<JSStringRef> AccessibilityUIElement::rangeForPosition(int, int) {
+  return 0;
+}
 JSRetainPtr<JSStringRef> AccessibilityUIElement::boundsForRange(unsigned,
                                                                 unsigned) {
   return 0;
