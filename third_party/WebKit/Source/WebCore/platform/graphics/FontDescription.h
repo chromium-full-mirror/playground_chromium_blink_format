@@ -252,13 +252,14 @@ class FontDescription {
 
   unsigned m_widthVariant : 2;  // FontWidthVariant
 
-  unsigned m_italic : 1;      // FontItalic
-  unsigned m_smallCaps : 1;   // FontSmallCaps
-  bool m_isAbsoluteSize : 1;  // Whether or not CSS specified an explicit size
-                              // (logical sizes like "medium" don't count).
-  unsigned m_weight : 8;      // FontWeight
+  unsigned m_italic : 1;     // FontItalic
+  unsigned m_smallCaps : 1;  // FontSmallCaps
+  unsigned
+      m_isAbsoluteSize : 1;  // Whether or not CSS specified an explicit size
+                             // (logical sizes like "medium" don't count).
+  unsigned m_weight : 8;     // FontWeight
   unsigned m_genericFamily : 3;  // GenericFamilyType
-  bool m_usePrinterFont : 1;
+  unsigned m_usePrinterFont : 1;
 
   unsigned m_renderingMode : 1;  // Used to switch between CG and GDI text on
                                  // Windows.
@@ -276,10 +277,10 @@ class FontDescription {
   // (e.g., 13px monospace vs. 16px everything else).  Sizes are 1-8 (like the
   // HTML size values for <font>).
 
-  unsigned m_fontSmoothing : 2;  // FontSmoothingMode
-  unsigned m_textRendering : 2;  // TextRenderingMode
-  bool m_isSpecifiedFont : 1;    // True if a web page specifies a non-generic
-                                 // font family as the first font family.
+  unsigned m_fontSmoothing : 2;    // FontSmoothingMode
+  unsigned m_textRendering : 2;    // TextRenderingMode
+  unsigned m_isSpecifiedFont : 1;  // True if a web page specifies a non-generic
+                                   // font family as the first font family.
   UScriptCode m_script;  // Used to help choose an appropriate font for generic
                          // font families.
 };
