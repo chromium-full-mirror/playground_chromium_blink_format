@@ -551,7 +551,7 @@ void MainResourceLoader::didFinishLoading(double finishTime) {
       finishTime ? finishTime
                  : (m_timeOfLastDataReceived ? m_timeOfLastDataReceived
                                              : monotonicallyIncreasingTime()));
-  frameLoader()->finishedLoading();
+  documentLoader()->finishedLoading();
   ResourceLoader::didFinishLoading(finishTime);
 
   dl->applicationCacheHost()->finishedLoadingMainResource();
