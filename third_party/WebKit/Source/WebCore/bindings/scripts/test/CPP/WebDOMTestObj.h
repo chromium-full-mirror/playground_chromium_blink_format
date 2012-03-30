@@ -44,7 +44,6 @@ class WebDOMbool;
 class WebDOMc;
 class WebDOMd;
 class WebDOMe;
-class WebDOMsequence;
 
 class WebDOMTestObj : public WebDOMObject {
  public:
@@ -157,7 +156,6 @@ class WebDOMTestObj : public WebDOMObject {
   WebDOMTestObj objMethodWithArgs(int intArg,
                                   const WebDOMString& strArg,
                                   const WebDOMTestObj& objArg);
-  void methodWithSequenceArg(const WebDOMsequence&);
   WebDOMTestObj methodThatRequiresAllArgsAndThrows(const WebDOMString& strArg,
                                                    const WebDOMTestObj& objArg);
   void serializedValue(const WebDOMString& serializedArg);

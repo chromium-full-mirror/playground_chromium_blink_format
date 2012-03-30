@@ -44,8 +44,6 @@
 @class DOMc;
 @class DOMd;
 @class DOMe;
-@class DOMsequence;
-@class DOMsequence<ScriptProfile>;
 @class NSString;
 @protocol DOMEventListener;
 
@@ -194,8 +192,6 @@ enum {
 - (DOMTestObj*)objMethodWithArgs:(int)intArg
                           strArg:(NSString*)strArg
                           objArg:(DOMTestObj*)objArg;
-- (void)methodWithSequenceArg:(DOMsequence*);
-- (DOMsequence<ScriptProfile>*)methodReturningSequence:(int)intArg;
 - (DOMTestObj*)methodThatRequiresAllArgsAndThrows:(NSString*)strArg
                                            objArg:(DOMTestObj*)objArg;
 - (void)serializedValue:(NSString*)serializedArg;
