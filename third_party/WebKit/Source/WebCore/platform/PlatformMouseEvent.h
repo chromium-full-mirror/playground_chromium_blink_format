@@ -57,6 +57,10 @@ namespace WebCore {
 // for NoButton which isn't specified.
 enum MouseButton { NoButton = -1, LeftButton, MiddleButton, RightButton };
 
+#if PLATFORM(BLACKBERRY)
+enum MouseInputMethod { PointingDevice, TouchScreen };
+#endif
+
 class PlatformMouseEvent : public PlatformEvent {
  public:
   PlatformMouseEvent()
@@ -143,6 +147,15 @@ class PlatformMouseEvent : public PlatformEvent {
                      int clickCount);
 #endif
 
+#if PLATFORM(BLACKBERRY)
+  PlatformMouseEvent(const IntPoint& eventPosition,
+                     const IntPoint& globalPosition,
+                     const PlatformEvent::Type,
+                     int clickCount,
+                     MouseButton,
+                     MouseInputMethod = PointingDevice);
+  MouseInputMethod inputMethod() const { return m_inputMethod; }
+#endif
  protected:
   IntPoint m_position;
   IntPoint m_globalPosition;
@@ -157,6 +170,8 @@ class PlatformMouseEvent : public PlatformEvent {
   int m_eventNumber;
 #elif PLATFORM(WIN)
   bool m_didActivateWebView;
+#elif PLATFORM(BLACKBERRY)
+  MouseInputMethod m_inputMethod;
 #endif
 };
 
