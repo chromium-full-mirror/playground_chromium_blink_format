@@ -47,6 +47,8 @@
 
 #include <stdio.h>
 
+using namespace WebKit;
+
 namespace WebCore {
 
 static const unsigned CtrlKey = 1 << 0;
@@ -230,10 +232,10 @@ void EditorClientWx::respondToChangedContents() {
   Frame* frame = m_page->focusController()->focusedOrMainFrame();
 
   if (frame) {
-    wxWebView* webKitWin = dynamic_cast<wxWebView*>(
+    WebKit::WebView* webKitWin = dynamic_cast<WebKit::WebView*>(
         frame->view()->hostWindow()->platformPageClient());
     if (webKitWin) {
-      wxWebViewContentsChangedEvent wkEvent(webKitWin);
+      WebKit::WebViewContentsChangedEvent wkEvent(webKitWin);
       webKitWin->GetEventHandler()->ProcessEvent(wkEvent);
     }
   }
@@ -255,7 +257,7 @@ void EditorClientWx::registerUndoStep(PassRefPtr<UndoStep> step) {
   Frame* frame = m_page->focusController()->focusedOrMainFrame();
 
   if (frame) {
-    wxWebView* webKitWin = dynamic_cast<wxWebView*>(
+    WebView* webKitWin = dynamic_cast<WebView*>(
         frame->view()->hostWindow()->platformPageClient());
     if (webKitWin)
       webKitWin->m_impl->undoStack.append(step);
@@ -266,7 +268,7 @@ void EditorClientWx::registerRedoStep(PassRefPtr<UndoStep> step) {
   Frame* frame = m_page->focusController()->focusedOrMainFrame();
 
   if (frame) {
-    wxWebView* webKitWin = dynamic_cast<wxWebView*>(
+    WebView* webKitWin = dynamic_cast<WebView*>(
         frame->view()->hostWindow()->platformPageClient());
     if (webKitWin)
       webKitWin->m_impl->redoStack.append(step);
@@ -277,7 +279,7 @@ void EditorClientWx::clearUndoRedoOperations() {
   Frame* frame = m_page->focusController()->focusedOrMainFrame();
 
   if (frame) {
-    wxWebView* webKitWin = dynamic_cast<wxWebView*>(
+    WebKit::WebView* webKitWin = dynamic_cast<WebKit::WebView*>(
         frame->view()->hostWindow()->platformPageClient());
     if (webKitWin) {
       webKitWin->m_impl->redoStack.clear();
@@ -298,7 +300,7 @@ bool EditorClientWx::canUndo() const {
   Frame* frame = m_page->focusController()->focusedOrMainFrame();
 
   if (frame) {
-    wxWebView* webKitWin = dynamic_cast<wxWebView*>(
+    WebKit::WebView* webKitWin = dynamic_cast<WebKit::WebView*>(
         frame->view()->hostWindow()->platformPageClient());
     if (webKitWin) {
       return webKitWin->m_impl->undoStack.size() != 0;
@@ -311,7 +313,7 @@ bool EditorClientWx::canRedo() const {
   Frame* frame = m_page->focusController()->focusedOrMainFrame();
 
   if (frame) {
-    wxWebView* webKitWin = dynamic_cast<wxWebView*>(
+    WebKit::WebView* webKitWin = dynamic_cast<WebKit::WebView*>(
         frame->view()->hostWindow()->platformPageClient());
     if (webKitWin && webKitWin) {
       return webKitWin->m_impl->redoStack.size() != 0;
@@ -324,7 +326,7 @@ void EditorClientWx::undo() {
   Frame* frame = m_page->focusController()->focusedOrMainFrame();
 
   if (frame) {
-    wxWebView* webKitWin = dynamic_cast<wxWebView*>(
+    WebKit::WebView* webKitWin = dynamic_cast<WebKit::WebView*>(
         frame->view()->hostWindow()->platformPageClient());
     if (webKitWin) {
       webKitWin->m_impl->undoStack.last()->unapply();
@@ -337,7 +339,7 @@ void EditorClientWx::redo() {
   Frame* frame = m_page->focusController()->focusedOrMainFrame();
 
   if (frame) {
-    wxWebView* webKitWin = dynamic_cast<wxWebView*>(
+    WebKit::WebView* webKitWin = dynamic_cast<WebKit::WebView*>(
         frame->view()->hostWindow()->platformPageClient());
     if (webKitWin) {
       webKitWin->m_impl->redoStack.last()->reapply();
@@ -459,10 +461,10 @@ void EditorClientWx::textDidChangeInTextArea(Element*) {
 
 void EditorClientWx::respondToChangedSelection(Frame* frame) {
   if (frame) {
-    wxWebView* webKitWin = dynamic_cast<wxWebView*>(
+    WebKit::WebView* webKitWin = dynamic_cast<WebKit::WebView*>(
         frame->view()->hostWindow()->platformPageClient());
     if (webKitWin) {
-      wxWebViewSelectionChangedEvent wkEvent(webKitWin);
+      WebKit::WebViewSelectionChangedEvent wkEvent(webKitWin);
       webKitWin->GetEventHandler()->ProcessEvent(wkEvent);
     }
   }

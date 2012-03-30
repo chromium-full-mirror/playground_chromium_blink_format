@@ -69,25 +69,27 @@
 #include "WebView.h"
 #include "WebViewPrivate.h"
 
+using namespace WebKit;
+
 namespace WebCore {
 
 inline int wxNavTypeFromWebNavType(NavigationType type) {
   if (type == NavigationTypeLinkClicked)
-    return wxWEBVIEW_NAV_LINK_CLICKED;
+    return WEBVIEW_NAV_LINK_CLICKED;
 
   if (type == NavigationTypeFormSubmitted)
-    return wxWEBVIEW_NAV_FORM_SUBMITTED;
+    return WEBVIEW_NAV_FORM_SUBMITTED;
 
   if (type == NavigationTypeBackForward)
-    return wxWEBVIEW_NAV_BACK_NEXT;
+    return WEBVIEW_NAV_BACK_NEXT;
 
   if (type == NavigationTypeReload)
-    return wxWEBVIEW_NAV_RELOAD;
+    return WEBVIEW_NAV_RELOAD;
 
   if (type == NavigationTypeFormResubmitted)
-    return wxWEBVIEW_NAV_FORM_RESUBMITTED;
+    return WEBVIEW_NAV_FORM_RESUBMITTED;
 
-  return wxWEBVIEW_NAV_OTHER;
+  return WEBVIEW_NAV_OTHER;
 }
 
 FrameLoaderClientWx::FrameLoaderClientWx()
@@ -98,12 +100,12 @@ FrameLoaderClientWx::FrameLoaderClientWx()
 
 FrameLoaderClientWx::~FrameLoaderClientWx() {}
 
-void FrameLoaderClientWx::setFrame(wxWebFrame* frame) {
+void FrameLoaderClientWx::setFrame(WebKit::WebFrame* frame) {
   m_webFrame = frame;
   m_frame = m_webFrame->m_impl->frame;
 }
 
-void FrameLoaderClientWx::setWebView(wxWebView* webview) {
+void FrameLoaderClientWx::setWebView(WebKit::WebView* webview) {
   m_webView = webview;
 }
 
@@ -193,8 +195,8 @@ void FrameLoaderClientWx::detachedFromParent3() {
 
 void FrameLoaderClientWx::dispatchDidHandleOnloadEvents() {
   if (m_webView) {
-    wxWebViewLoadEvent wkEvent(m_webView);
-    wkEvent.SetState(wxWEBVIEW_LOAD_ONLOAD_HANDLED);
+    WebKit::WebViewLoadEvent wkEvent(m_webView);
+    wkEvent.SetState(WEBVIEW_LOAD_ONLOAD_HANDLED);
     wkEvent.SetURL(
         m_frame->loader()->documentLoader()->request().url().string());
     wkEvent.SetFrame(m_webFrame);
@@ -238,8 +240,8 @@ void FrameLoaderClientWx::dispatchWillClose() {
 
 void FrameLoaderClientWx::dispatchDidStartProvisionalLoad() {
   if (m_webView) {
-    wxWebViewLoadEvent wkEvent(m_webView);
-    wkEvent.SetState(wxWEBVIEW_LOAD_NEGOTIATING);
+    WebKit::WebViewLoadEvent wkEvent(m_webView);
+    wkEvent.SetState(WEBVIEW_LOAD_NEGOTIATING);
     wkEvent.SetURL(m_frame->loader()
                        ->provisionalDocumentLoader()
                        ->request()
@@ -257,7 +259,7 @@ void FrameLoaderClientWx::dispatchDidReceiveTitle(
     if (m_webFrame == m_webView->GetMainFrame())
       m_webView->SetPageTitle(title.string());
 
-    wxWebViewReceivedTitleEvent wkEvent(m_webView);
+    WebViewReceivedTitleEvent wkEvent(m_webView);
     wkEvent.SetFrame(m_webFrame);
     wkEvent.SetTitle(title.string());
     m_webView->GetEventHandler()->ProcessEvent(wkEvent);
@@ -266,8 +268,8 @@ void FrameLoaderClientWx::dispatchDidReceiveTitle(
 
 void FrameLoaderClientWx::dispatchDidCommitLoad() {
   if (m_webView) {
-    wxWebViewLoadEvent wkEvent(m_webView);
-    wkEvent.SetState(wxWEBVIEW_LOAD_TRANSFERRING);
+    WebKit::WebViewLoadEvent wkEvent(m_webView);
+    wkEvent.SetState(WEBVIEW_LOAD_TRANSFERRING);
     wkEvent.SetURL(
         m_frame->loader()->documentLoader()->request().url().string());
     wkEvent.SetFrame(m_webFrame);
@@ -277,8 +279,8 @@ void FrameLoaderClientWx::dispatchDidCommitLoad() {
 
 void FrameLoaderClientWx::dispatchDidFinishDocumentLoad() {
   if (m_webView) {
-    wxWebViewLoadEvent wkEvent(m_webView);
-    wkEvent.SetState(wxWEBVIEW_LOAD_DOC_COMPLETED);
+    WebKit::WebViewLoadEvent wkEvent(m_webView);
+    wkEvent.SetState(WEBVIEW_LOAD_DOC_COMPLETED);
     wkEvent.SetURL(m_frame->document()->url().string());
     wkEvent.SetFrame(m_webFrame);
     m_webView->GetEventHandler()->ProcessEvent(wkEvent);
@@ -331,8 +333,8 @@ void FrameLoaderClientWx::postProgressEstimateChangedNotification() {
 
 void FrameLoaderClientWx::postProgressFinishedNotification() {
   if (m_webView) {
-    wxWebViewLoadEvent wkEvent(m_webView);
-    wkEvent.SetState(wxWEBVIEW_LOAD_DL_COMPLETED);
+    WebKit::WebViewLoadEvent wkEvent(m_webView);
+    wkEvent.SetState(WEBVIEW_LOAD_DL_COMPLETED);
     wkEvent.SetURL(m_frame->document()->url().string());
     wkEvent.SetFrame(m_webFrame);
     m_webView->GetEventHandler()->ProcessEvent(wkEvent);
@@ -689,8 +691,8 @@ void FrameLoaderClientWx::dispatchDidFailLoading(DocumentLoader* loader,
     m_firstData = false;
   }
   if (m_webView) {
-    wxWebViewLoadEvent wkEvent(m_webView);
-    wkEvent.SetState(wxWEBVIEW_LOAD_FAILED);
+    WebKit::WebViewLoadEvent wkEvent(m_webView);
+    wkEvent.SetState(WEBVIEW_LOAD_FAILED);
     wkEvent.SetURL(
         m_frame->loader()->documentLoader()->request().url().string());
     wkEvent.SetFrame(m_webFrame);
@@ -741,7 +743,7 @@ void FrameLoaderClientWx::dispatchDecidePolicyForNewWindowAction(
     return;
 
   if (m_webView) {
-    wxWebViewNewWindowEvent wkEvent(m_webView);
+    WebKit::WebViewNewWindowEvent wkEvent(m_webView);
     wkEvent.SetURL(request.url().string());
     wkEvent.SetTargetName(targetName);
     wkEvent.SetFrame(m_webFrame);
@@ -765,7 +767,7 @@ void FrameLoaderClientWx::dispatchDecidePolicyForNavigationAction(
     return;
 
   if (m_webView) {
-    wxWebViewBeforeLoadEvent wkEvent(m_webView);
+    WebKit::WebViewBeforeLoadEvent wkEvent(m_webView);
     wkEvent.SetNavigationType(wxNavTypeFromWebNavType(action.type()));
     wkEvent.SetURL(request.url().string());
     wkEvent.SetFrame(m_webFrame);
@@ -804,7 +806,8 @@ PassRefPtr<Frame> FrameLoaderClientWx::createFrame(
   data->marginWidth = marginWidth;
   data->marginHeight = marginHeight;
 
-  wxWebFrame* newFrame = new wxWebFrame(m_webView, m_webFrame, data);
+  WebKit::WebFrame* newFrame =
+      new WebKit::WebFrame(m_webView, m_webFrame, data);
 
   RefPtr<Frame> childFrame = adoptRef(newFrame->m_impl->frame);
 
@@ -882,7 +885,7 @@ void FrameLoaderClientWx::dispatchDidClearWindowObjectInWorld(
     return;
 
   if (m_webView) {
-    wxWebViewWindowObjectClearedEvent wkEvent(m_webView);
+    WebKit::WebViewWindowObjectClearedEvent wkEvent(m_webView);
     Frame* coreFrame = m_webView->GetMainFrame()->GetFrame();
     JSGlobalContextRef context =
         toGlobalRef(coreFrame->script()
