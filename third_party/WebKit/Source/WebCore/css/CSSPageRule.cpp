@@ -34,7 +34,15 @@ CSSPageRule::CSSPageRule(CSSStyleSheet* parent)
     : CSSRule(parent, CSSRule::PAGE_RULE) {}
 
 CSSPageRule::~CSSPageRule() {
-  m_style->clearParentRule(this);
+  if (m_propertiesCSSOMWrapper)
+    m_propertiesCSSOMWrapper->clearParentRule();
+}
+
+CSSStyleDeclaration* CSSPageRule::style() const {
+  if (!m_propertiesCSSOMWrapper)
+    m_propertiesCSSOMWrapper = StyleRuleCSSStyleDeclaration::create(
+        m_style.get(), const_cast<CSSPageRule*>(this));
+  return m_propertiesCSSOMWrapper.get();
 }
 
 String CSSPageRule::selectorText() const {

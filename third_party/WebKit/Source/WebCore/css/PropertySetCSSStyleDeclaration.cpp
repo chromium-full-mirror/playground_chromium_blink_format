@@ -296,14 +296,37 @@ bool PropertySetCSSStyleDeclaration::cssPropertyMatches(
   return m_propertySet->propertyMatches(property);
 }
 
-void RuleCSSStyleDeclaration::setNeedsStyleRecalc() {
+StyleRuleCSSStyleDeclaration::StyleRuleCSSStyleDeclaration(
+    StylePropertySet* propertySet,
+    CSSRule* parentRule)
+    : PropertySetCSSStyleDeclaration(propertySet),
+      m_refCount(1),
+      m_parentRule(parentRule) {
+  m_propertySet->ref();
+}
+
+StyleRuleCSSStyleDeclaration::~StyleRuleCSSStyleDeclaration() {
+  m_propertySet->deref();
+}
+
+void StyleRuleCSSStyleDeclaration::ref() {
+  ++m_refCount;
+}
+
+void StyleRuleCSSStyleDeclaration::deref() {
+  ASSERT(m_refCount);
+  if (!--m_refCount)
+    delete this;
+}
+
+void StyleRuleCSSStyleDeclaration::setNeedsStyleRecalc() {
   if (CSSStyleSheet* styleSheet = contextStyleSheet()) {
     if (Document* document = styleSheet->findDocument())
       document->styleSelectorChanged(DeferRecalcStyle);
   }
 }
 
-CSSStyleSheet* RuleCSSStyleDeclaration::contextStyleSheet() const {
+CSSStyleSheet* StyleRuleCSSStyleDeclaration::contextStyleSheet() const {
   return m_parentRule ? m_parentRule->parentStyleSheet() : 0;
 }
 

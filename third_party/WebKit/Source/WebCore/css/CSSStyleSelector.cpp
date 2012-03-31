@@ -1245,7 +1245,7 @@ void CSSStyleSelector::matchAllRules(MatchResult& result) {
     // Inline style is immutable as long as there is no CSSOM wrapper.
     // FIXME: Media control shadow trees seem to have problems with caching.
     bool isInlineStyleCacheable =
-        !m_styledElement->inlineStyle()->hasCSSOMWrapper() &&
+        !m_styledElement->inlineStyle()->isMutable() &&
         !m_styledElement->isInShadowTree();
     // FIXME: Constify.
     addElementStyleProperties(
