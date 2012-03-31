@@ -301,11 +301,9 @@ void NetworkJob::handleNotifyHeaderReceived(const String& key,
   String lowerKey = key.lower();
   if (lowerKey == "content-type")
     m_contentType = value.lower();
-
-  if (lowerKey == "content-disposition")
+  else if (lowerKey == "content-disposition")
     m_contentDisposition = value;
-
-  if (lowerKey == "set-cookie") {
+  else if (lowerKey == "set-cookie") {
     // FIXME: If a tab is closed, sometimes network data will come in after the
     // frame has been detached from its page but before it is deleted.
     // If this happens, m_frame->page() will return 0, and
@@ -326,16 +324,14 @@ void NetworkJob::handleNotifyHeaderReceived(const String& key,
           key, m_response.httpHeaderField(key) + "\r\n" + value);
       return;
     }
-  }
-
-  if (lowerKey == "www-authenticate")
+  } else if (lowerKey == "www-authenticate")
     handleAuthHeader(ProtectionSpaceServerHTTP, value);
   else if (lowerKey == "proxy-authenticate" &&
            !BlackBerry::Platform::Client::get()->getProxyAddress().empty())
     handleAuthHeader(ProtectionSpaceProxyHTTP, value);
-
-  if (equalIgnoringCase(
-          key, BlackBerry::Platform::NetworkRequest::HEADER_BLACKBERRY_FTP))
+  else if (equalIgnoringCase(
+               key,
+               BlackBerry::Platform::NetworkRequest::HEADER_BLACKBERRY_FTP))
     handleFTPHeader(value);
 
   m_response.setHTTPHeaderField(key, value);
