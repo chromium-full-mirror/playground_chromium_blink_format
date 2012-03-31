@@ -24,6 +24,8 @@
 
 #include <BlackBerryPlatformTouchEvent.h>
 
+#include <wtf/CurrentTime.h>
+
 #if ENABLE(TOUCH_EVENTS)
 
 namespace WebCore {
@@ -53,7 +55,8 @@ PlatformTouchEvent::PlatformTouchEvent(BlackBerry::Platform::TouchEvent* event)
                     false,
                     event->m_altKey,
                     event->m_shiftKey,
-                    false),
+                    false,
+                    currentTime()),
       m_rotation(0),
       m_scale(1),
       m_doubleTap(false),
