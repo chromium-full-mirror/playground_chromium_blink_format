@@ -53,11 +53,12 @@ static bool canAppendNewLineFeed(const VisibleSelection& selection) {
   if (!node)
     return false;
 
+  String lineFeed("\n");
   RefPtr<BeforeTextInsertedEvent> event =
-      BeforeTextInsertedEvent::create(String("\n"));
+      BeforeTextInsertedEvent::create(lineFeed);
   ExceptionCode ec = 0;
   node->dispatchEvent(event, ec);
-  return event->text().length();
+  return event->text() == lineFeed;
 }
 
 TypingCommand::TypingCommand(Document* document,
