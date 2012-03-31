@@ -46,7 +46,7 @@ class RenderTable : public RenderBlock {
   explicit RenderTable(Node*);
   virtual ~RenderTable();
 
-  LayoutUnit getColumnPos(unsigned col) const { return m_columnPos[col]; }
+  int getColumnPos(unsigned col) const { return m_columnPos[col]; }
 
   int hBorderSpacing() const { return m_hSpacing; }
   int vBorderSpacing() const { return m_vSpacing; }
@@ -140,7 +140,7 @@ class RenderTable : public RenderBlock {
   };
 
   Vector<ColumnStruct>& columns() { return m_columns; }
-  Vector<LayoutUnit>& columnPositions() { return m_columnPos; }
+  Vector<int>& columnPositions() { return m_columnPos; }
   RenderTableSection* header() const { return m_head; }
   RenderTableSection* footer() const { return m_foot; }
   RenderTableSection* firstBody() const { return m_firstBody; }
@@ -179,7 +179,8 @@ class RenderTable : public RenderBlock {
     return borderStart() + borderEnd() +
            (collapseBorders() ? zeroLayoutUnit
                               : (paddingStart() + paddingEnd() +
-                                 (numEffCols() + 1) * hBorderSpacing()));
+                                 static_cast<LayoutUnit>(numEffCols() + 1) *
+                                     hBorderSpacing()));
   }
 
   RenderTableCol* colElement(unsigned col,
@@ -275,7 +276,7 @@ class RenderTable : public RenderBlock {
 
   void distributeExtraLogicalHeight(int extraLogicalHeight);
 
-  mutable Vector<LayoutUnit> m_columnPos;
+  mutable Vector<int> m_columnPos;
   mutable Vector<ColumnStruct> m_columns;
   mutable Vector<RenderTableCaption*> m_captions;
 

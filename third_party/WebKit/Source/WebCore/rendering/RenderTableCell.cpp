@@ -143,10 +143,8 @@ Length RenderTableCell::styleOrColLogicalWidth() const {
     // way (even when specified on the cells).
     // See Bugzilla bug 8126 for details.
     if (colWidthSum.isFixed() && colWidthSum.value() > 0)
-      colWidthSum =
-          Length(max<LayoutUnit>(
-                     0, colWidthSum.value() - borderAndPaddingLogicalWidth()),
-                 Fixed);
+      colWidthSum = Length(
+          max(0, colWidthSum.value() - borderAndPaddingLogicalWidth()), Fixed);
     return colWidthSum;
   }
 
@@ -304,10 +302,11 @@ LayoutRect RenderTableCell::clippedOverflowRectForRepaint(
       right = max(right, below->borderHalfRight(true));
     }
   }
-  left = max(left, -minXVisualOverflow());
-  top = max(top, -minYVisualOverflow());
-  LayoutRect r(-left, -top, left + max(width() + right, maxXVisualOverflow()),
-               top + max(height() + bottom, maxYVisualOverflow()));
+  LayoutPoint location(max<LayoutUnit>(left, -minXVisualOverflow()),
+                       max<LayoutUnit>(top, -minYVisualOverflow()));
+  LayoutRect r(-location.x(), -location.y(),
+               location.x() + max(width() + right, maxXVisualOverflow()),
+               location.y() + max(height() + bottom, maxYVisualOverflow()));
 
   if (RenderView* v = view()) {
     // FIXME: layoutDelta needs to be applied in parts before/after transforms

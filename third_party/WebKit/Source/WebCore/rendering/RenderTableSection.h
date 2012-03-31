@@ -92,7 +92,7 @@ class RenderTableSection : public RenderBox {
 
     Row row;
     RenderTableRow* rowRenderer;
-    LayoutUnit baseline;
+    int baseline;
     Length logicalHeight;
   };
 

@@ -275,12 +275,12 @@ void AutoTableLayout::computePreferredLogicalWidths(LayoutUnit& minWidth,
   if (scaleColumns) {
     maxNonPercent = maxNonPercent * 100 / max(remainingPercent, epsilon);
     maxWidth =
-        max(maxWidth,
-            static_cast<int>(
-                min(maxNonPercent, numeric_limits<LayoutUnit>::max() / 2.0f)));
-    maxWidth = max(maxWidth,
-                   static_cast<int>(min(
-                       maxPercent, numeric_limits<LayoutUnit>::max() / 2.0f)));
+        max<int>(maxWidth,
+                 static_cast<int>(min(
+                     maxNonPercent, numeric_limits<LayoutUnit>::max() / 2.0f)));
+    maxWidth = max<int>(
+        maxWidth, static_cast<int>(min(
+                      maxPercent, numeric_limits<LayoutUnit>::max() / 2.0f)));
   }
 
   maxWidth = max<int>(maxWidth, spanMaxLogicalWidth);
