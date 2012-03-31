@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2012 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -28,68 +28,52 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
+#ifndef MediaStreamCenterInternal_h
+#define MediaStreamCenterInternal_h
 
 #if ENABLE(MEDIA_STREAM)
 
-#include "platform/WebMediaStreamSource.h"
-
-#include "MediaStreamSource.h"
-#include "platform/WebString.h"
-#include <wtf/Vector.h>
-
-using namespace WebCore;
+#include <public/WebMediaStreamCenterClient.h>
+#include <wtf/OwnPtr.h>
+#include <wtf/PassRefPtr.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebKit {
-
-WebMediaStreamSource::WebMediaStreamSource(
-    const PassRefPtr<MediaStreamSource>& mediaStreamSource)
-    : m_private(mediaStreamSource) {}
-
-WebMediaStreamSource& WebMediaStreamSource::operator=(
-    WebCore::MediaStreamSource* mediaStreamSource) {
-  m_private = mediaStreamSource;
-  return *this;
+class WebMediaStreamCenter;
 }
 
-void WebMediaStreamSource::assign(const WebMediaStreamSource& other) {
-  m_private = other.m_private;
-}
+namespace WebCore {
 
-void WebMediaStreamSource::reset() {
-  m_private.reset();
-}
+class IceCandidateDescriptor;
+class MediaStreamCenter;
+class MediaStreamComponent;
+class MediaStreamDescriptor;
+class MediaStreamSourcesQueryClient;
+class SessionDescriptionDescriptor;
 
-WebMediaStreamSource::operator PassRefPtr<MediaStreamSource>() const {
-  return m_private.get();
-}
+class MediaStreamCenterInternal : public WebKit::WebMediaStreamCenterClient {
+ public:
+  explicit MediaStreamCenterInternal(MediaStreamCenter*);
+  ~MediaStreamCenterInternal();
 
-WebMediaStreamSource::operator MediaStreamSource*() const {
-  return m_private.get();
-}
+  void queryMediaStreamSources(PassRefPtr<MediaStreamSourcesQueryClient>);
+  void didSetMediaStreamTrackEnabled(MediaStreamDescriptor*,
+                                     MediaStreamComponent*);
+  void didStopLocalMediaStream(MediaStreamDescriptor*);
+  void didConstructMediaStream(MediaStreamDescriptor*);
+  String constructSDP(IceCandidateDescriptor*);
+  String constructSDP(SessionDescriptionDescriptor*);
 
-void WebMediaStreamSource::initialize(const WebString& id,
-                                      Type type,
-                                      const WebString& name) {
-  m_private = MediaStreamSource::create(
-      id, static_cast<MediaStreamSource::Type>(type), name);
-}
+  // From WebKit::WebMediaStreamCenterClient.
+  virtual void stopLocalMediaStream(const WebKit::WebMediaStreamDescriptor&);
 
-WebString WebMediaStreamSource::id() const {
-  ASSERT(!m_private.isNull());
-  return m_private.get()->id();
-}
+ private:
+  OwnPtr<WebKit::WebMediaStreamCenter> m_private;
+  MediaStreamCenter* m_owner;
+};
 
-WebMediaStreamSource::Type WebMediaStreamSource::type() const {
-  ASSERT(!m_private.isNull());
-  return static_cast<Type>(m_private.get()->type());
-}
-
-WebString WebMediaStreamSource::name() const {
-  ASSERT(!m_private.isNull());
-  return m_private.get()->name();
-}
-
-}  // namespace WebKit
+}  // namespace WebCore
 
 #endif  // ENABLE(MEDIA_STREAM)
+
+#endif  // MediaStreamCenterInternal_h

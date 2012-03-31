@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2012 Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -28,52 +28,25 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef MediaStreamCenterInternal_h
-#define MediaStreamCenterInternal_h
-
-#if ENABLE(MEDIA_STREAM)
-
-#include "platform/WebMediaStreamCenterClient.h"
-#include <wtf/OwnPtr.h>
-#include <wtf/PassRefPtr.h>
-#include <wtf/text/WTFString.h>
+#ifndef WebPeerConnectionHandlerClient_h
+#define WebPeerConnectionHandlerClient_h
 
 namespace WebKit {
-class WebMediaStreamCenter;
-}
 
-namespace WebCore {
+class WebMediaStreamDescriptor;
+class WebString;
 
-class IceCandidateDescriptor;
-class MediaStreamCenter;
-class MediaStreamComponent;
-class MediaStreamDescriptor;
-class MediaStreamSourcesQueryClient;
-class SessionDescriptionDescriptor;
-
-class MediaStreamCenterInternal : public WebKit::WebMediaStreamCenterClient {
+class WebPeerConnectionHandlerClient {
  public:
-  explicit MediaStreamCenterInternal(MediaStreamCenter*);
-  ~MediaStreamCenterInternal();
+  virtual ~WebPeerConnectionHandlerClient() {}
 
-  void queryMediaStreamSources(PassRefPtr<MediaStreamSourcesQueryClient>);
-  void didSetMediaStreamTrackEnabled(MediaStreamDescriptor*,
-                                     MediaStreamComponent*);
-  void didStopLocalMediaStream(MediaStreamDescriptor*);
-  void didConstructMediaStream(MediaStreamDescriptor*);
-  String constructSDP(IceCandidateDescriptor*);
-  String constructSDP(SessionDescriptionDescriptor*);
-
-  // From WebKit::WebMediaStreamCenterClient.
-  virtual void stopLocalMediaStream(const WebKit::WebMediaStreamDescriptor&);
-
- private:
-  OwnPtr<WebKit::WebMediaStreamCenter> m_private;
-  MediaStreamCenter* m_owner;
+  virtual void didCompleteICEProcessing() = 0;
+  virtual void didGenerateSDP(const WebString& sdp) = 0;
+  virtual void didReceiveDataStreamMessage(const char* data, size_t length) = 0;
+  virtual void didAddRemoteStream(const WebMediaStreamDescriptor&) = 0;
+  virtual void didRemoveRemoteStream(const WebMediaStreamDescriptor&) = 0;
 };
 
-}  // namespace WebCore
+}  // namespace WebKit
 
-#endif  // ENABLE(MEDIA_STREAM)
-
-#endif  // MediaStreamCenterInternal_h
+#endif  // WebPeerConnectionHandlerClient_h

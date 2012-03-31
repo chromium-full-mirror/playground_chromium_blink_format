@@ -32,51 +32,49 @@
 
 #if ENABLE(MEDIA_STREAM)
 
-#include "platform/WebMediaStreamSourcesRequest.h"
+#include <public/WebICECandidateDescriptor.h>
 
-#include "MediaStreamCenter.h"
-#include "MediaStreamSource.h"
-#include "platform/WebMediaStreamSource.h"
-#include "platform/WebVector.h"
-#include <wtf/Vector.h>
+#include "IceCandidateDescriptor.h"
+#include <public/WebString.h>
 
 using namespace WebCore;
 
 namespace WebKit {
 
-WebMediaStreamSourcesRequest::WebMediaStreamSourcesRequest(
-    const PassRefPtr<WebCore::MediaStreamSourcesQueryClient>& queryClient)
-    : m_private(queryClient) {}
+WebICECandidateDescriptor::WebICECandidateDescriptor(
+    IceCandidateDescriptor* iceCandidate)
+    : m_private(iceCandidate) {}
 
-void WebMediaStreamSourcesRequest::reset() {
+WebICECandidateDescriptor::WebICECandidateDescriptor(
+    PassRefPtr<IceCandidateDescriptor> iceCandidate)
+    : m_private(iceCandidate) {}
+
+void WebICECandidateDescriptor::assign(const WebICECandidateDescriptor& other) {
+  m_private = other.m_private;
+}
+
+void WebICECandidateDescriptor::reset() {
   m_private.reset();
 }
 
-bool WebMediaStreamSourcesRequest::audio() const {
-  ASSERT(!isNull());
-  return m_private->audio();
+void WebICECandidateDescriptor::initialize(const WebString& label,
+                                           const WebString& candidateLine) {
+  m_private = IceCandidateDescriptor::create(label, candidateLine);
 }
 
-bool WebMediaStreamSourcesRequest::video() const {
-  ASSERT(!isNull());
-  return m_private->video();
+WebICECandidateDescriptor::
+operator PassRefPtr<WebCore::IceCandidateDescriptor>() const {
+  return m_private.get();
 }
 
-void WebMediaStreamSourcesRequest::didCompleteQuery(
-    const WebVector<WebMediaStreamSource>& audioSources,
-    const WebVector<WebMediaStreamSource>& videoSources) const {
-  ASSERT(!isNull());
-  MediaStreamSourceVector audio;
-  for (size_t i = 0; i < audioSources.size(); ++i) {
-    MediaStreamSource* curr = audioSources[i];
-    audio.append(curr);
-  }
-  MediaStreamSourceVector video;
-  for (size_t i = 0; i < videoSources.size(); ++i) {
-    MediaStreamSource* curr = videoSources[i];
-    video.append(curr);
-  }
-  m_private->didCompleteQuery(audio, video);
+WebString WebICECandidateDescriptor::label() const {
+  ASSERT(!m_private.isNull());
+  return m_private.get()->label();
+}
+
+WebString WebICECandidateDescriptor::candidateLine() const {
+  ASSERT(!m_private.isNull());
+  return m_private.get()->candidateLine();
 }
 
 }  // namespace WebKit

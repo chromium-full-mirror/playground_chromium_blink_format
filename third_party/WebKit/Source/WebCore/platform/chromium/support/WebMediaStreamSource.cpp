@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2012 Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -32,49 +32,62 @@
 
 #if ENABLE(MEDIA_STREAM)
 
-#include "platform/WebICECandidateDescriptor.h"
+#include <public/WebMediaStreamSource.h>
 
-#include "IceCandidateDescriptor.h"
-#include "platform/WebString.h"
+#include "MediaStreamSource.h"
+#include <public/WebString.h>
+#include <wtf/Vector.h>
 
 using namespace WebCore;
 
 namespace WebKit {
 
-WebICECandidateDescriptor::WebICECandidateDescriptor(
-    IceCandidateDescriptor* iceCandidate)
-    : m_private(iceCandidate) {}
+WebMediaStreamSource::WebMediaStreamSource(
+    const PassRefPtr<MediaStreamSource>& mediaStreamSource)
+    : m_private(mediaStreamSource) {}
 
-WebICECandidateDescriptor::WebICECandidateDescriptor(
-    PassRefPtr<IceCandidateDescriptor> iceCandidate)
-    : m_private(iceCandidate) {}
+WebMediaStreamSource& WebMediaStreamSource::operator=(
+    WebCore::MediaStreamSource* mediaStreamSource) {
+  m_private = mediaStreamSource;
+  return *this;
+}
 
-void WebICECandidateDescriptor::assign(const WebICECandidateDescriptor& other) {
+void WebMediaStreamSource::assign(const WebMediaStreamSource& other) {
   m_private = other.m_private;
 }
 
-void WebICECandidateDescriptor::reset() {
+void WebMediaStreamSource::reset() {
   m_private.reset();
 }
 
-void WebICECandidateDescriptor::initialize(const WebString& label,
-                                           const WebString& candidateLine) {
-  m_private = IceCandidateDescriptor::create(label, candidateLine);
-}
-
-WebICECandidateDescriptor::
-operator PassRefPtr<WebCore::IceCandidateDescriptor>() const {
+WebMediaStreamSource::operator PassRefPtr<MediaStreamSource>() const {
   return m_private.get();
 }
 
-WebString WebICECandidateDescriptor::label() const {
-  ASSERT(!m_private.isNull());
-  return m_private.get()->label();
+WebMediaStreamSource::operator MediaStreamSource*() const {
+  return m_private.get();
 }
 
-WebString WebICECandidateDescriptor::candidateLine() const {
+void WebMediaStreamSource::initialize(const WebString& id,
+                                      Type type,
+                                      const WebString& name) {
+  m_private = MediaStreamSource::create(
+      id, static_cast<MediaStreamSource::Type>(type), name);
+}
+
+WebString WebMediaStreamSource::id() const {
   ASSERT(!m_private.isNull());
-  return m_private.get()->candidateLine();
+  return m_private.get()->id();
+}
+
+WebMediaStreamSource::Type WebMediaStreamSource::type() const {
+  ASSERT(!m_private.isNull());
+  return static_cast<Type>(m_private.get()->type());
+}
+
+WebString WebMediaStreamSource::name() const {
+  ASSERT(!m_private.isNull());
+  return m_private.get()->name();
 }
 
 }  // namespace WebKit

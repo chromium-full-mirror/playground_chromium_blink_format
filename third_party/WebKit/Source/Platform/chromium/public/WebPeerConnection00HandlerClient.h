@@ -28,44 +28,43 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-
-#if ENABLE(MEDIA_STREAM)
-
-#include "platform/WebMediaHints.h"
-
-#include "MediaHints.h"
-
-using namespace WebCore;
+#ifndef WebPeerConnection00HandlerClient_h
+#define WebPeerConnection00HandlerClient_h
 
 namespace WebKit {
+class WebICECandidateDescriptor;
+class WebMediaStreamDescriptor;
+class WebString;
 
-WebMediaHints::WebMediaHints(const PassRefPtr<MediaHints>& mediaHints)
-    : m_private(mediaHints) {}
+class WebPeerConnection00HandlerClient {
+ public:
+  enum ReadyState {
+    ReadyStateNew = 0,
+    ReadyStateNegotiating = 1,
+    ReadyStateActive = 2,
+    ReadyStateClosed = 3
+  };
 
-void WebMediaHints::assign(const WebMediaHints& other) {
-  m_private = other.m_private;
-}
+  enum ICEState {
+    ICEStateGathering = 0x100,
+    ICEStateWaiting = 0x200,
+    ICEStateChecking = 0x300,
+    ICEStateConnected = 0x400,
+    ICEStateCompleted = 0x500,
+    ICEStateFailed = 0x600,
+    ICEStateClosed = 0x700
+  };
 
-void WebMediaHints::initialize(bool audio, bool video) {
-  ASSERT(isNull());
-  m_private = MediaHints::create(audio, video);
-}
+  virtual ~WebPeerConnection00HandlerClient() {}
 
-void WebMediaHints::reset() {
-  m_private.reset();
-}
-
-bool WebMediaHints::audio() const {
-  ASSERT(!isNull());
-  return m_private->audio();
-}
-
-bool WebMediaHints::video() const {
-  ASSERT(!isNull());
-  return m_private->video();
-}
+  virtual void didGenerateICECandidate(const WebICECandidateDescriptor&,
+                                       bool moreToFollow) = 0;
+  virtual void didChangeReadyState(ReadyState) = 0;
+  virtual void didChangeICEState(ICEState) = 0;
+  virtual void didAddRemoteStream(const WebMediaStreamDescriptor&) = 0;
+  virtual void didRemoveRemoteStream(const WebMediaStreamDescriptor&) = 0;
+};
 
 }  // namespace WebKit
 
-#endif  // ENABLE(MEDIA_STREAM)
+#endif  // WebPeerConnection00HandlerClient_h

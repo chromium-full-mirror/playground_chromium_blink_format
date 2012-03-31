@@ -34,7 +34,7 @@
 #if ENABLE(MEDIA_STREAM)
 
 #include "MediaStreamDescriptor.h"
-#include "platform/WebPeerConnection00HandlerClient.h"
+#include <public/WebPeerConnection00HandlerClient.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/text/WTFString.h>

@@ -28,40 +28,49 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
+#ifndef WebMediaHints_h
+#define WebMediaHints_h
 
-#if ENABLE(MEDIA_STREAM)
+#include "WebCommon.h"
+#include "WebNonCopyable.h"
+#include "WebPrivatePtr.h"
 
-#include "platform/WebICEOptions.h"
-
-#include "IceOptions.h"
-
-using namespace WebCore;
+namespace WebCore {
+class MediaHints;
+}
 
 namespace WebKit {
 
-WebICEOptions::WebICEOptions(const PassRefPtr<IceOptions>& mediaHints)
-    : m_private(mediaHints) {}
+class WebString;
 
-void WebICEOptions::assign(const WebICEOptions& other) {
-  m_private = other.m_private;
-}
+class WebMediaHints {
+ public:
+  WebMediaHints() {}
+  WebMediaHints(const WebMediaHints& other) { assign(other); }
+  ~WebMediaHints() { reset(); }
 
-void WebICEOptions::initialize(CandidateType candidateType) {
-  ASSERT(isNull());
-  m_private = IceOptions::create(
-      static_cast<IceOptions::UseCandidatesOption>(candidateType));
-}
+  WebMediaHints& operator=(const WebMediaHints& other) {
+    assign(other);
+    return *this;
+  }
 
-void WebICEOptions::reset() {
-  m_private.reset();
-}
+  WEBKIT_EXPORT void assign(const WebMediaHints&);
 
-WebICEOptions::CandidateType WebICEOptions::candidateTypeToUse() const {
-  ASSERT(!isNull());
-  return static_cast<CandidateType>(m_private->useCandidates());
-}
+  WEBKIT_EXPORT void initialize(bool audio, bool video);
+  WEBKIT_EXPORT void reset();
+  bool isNull() const { return m_private.isNull(); }
+
+  WEBKIT_EXPORT bool audio() const;
+  WEBKIT_EXPORT bool video() const;
+
+#if WEBKIT_IMPLEMENTATION
+  WebMediaHints(const WTF::PassRefPtr<WebCore::MediaHints>&);
+#endif
+
+ private:
+  WebPrivatePtr<WebCore::MediaHints> m_private;
+};
 
 }  // namespace WebKit
 
-#endif  // ENABLE(MEDIA_STREAM)
+#endif  // WebMediaHints_h
