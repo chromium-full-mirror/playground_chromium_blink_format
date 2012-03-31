@@ -31,7 +31,7 @@
 #ifndef WebURLResponsePrivate_h
 #define WebURLResponsePrivate_h
 
-#include "platform/WebString.h"
+#include <public/WebString.h>
 
 namespace WebCore {
 class ResourceResponse;
