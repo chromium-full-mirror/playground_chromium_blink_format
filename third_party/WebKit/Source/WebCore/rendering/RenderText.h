@@ -225,15 +225,14 @@ class RenderText : public RenderObject {
   void secureText(UChar mask);
 
   float m_minWidth;  // here to minimize padding in 64-bit.
+  float m_maxWidth;
+  float m_beginMinWidth;
+  float m_endMinWidth;
 
   String m_text;
 
   InlineTextBox* m_firstTextBox;
   InlineTextBox* m_lastTextBox;
-
-  float m_maxWidth;
-  float m_beginMinWidth;
-  float m_endMinWidth;
 
   bool m_hasBreakableChar : 1;  // Whether or not we can be broken into multiple
                                 // lines.
