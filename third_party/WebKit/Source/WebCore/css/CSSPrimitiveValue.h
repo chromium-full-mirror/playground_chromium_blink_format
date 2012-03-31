@@ -83,7 +83,7 @@ class CSSPrimitiveValue : public CSSValue {
     CSS_COUNTER = 23,
     CSS_RECT = 24,
     CSS_RGBCOLOR = 25,
-    // From CSS Values and Units. Viewport Relative Lengths (vw/vh/vmin).
+    // From CSS Values and Units. Viewport-percentage Lengths (vw/vh/vmin).
     CSS_VW = 26,
     CSS_VH = 27,
     CSS_VMIN = 28,
@@ -131,7 +131,7 @@ class CSSPrimitiveValue : public CSSValue {
     UAngle,
     UTime,
     UFrequency,
-    UViewportRelativeLength,
+    UViewportPercentageLength,
     UOther
   };
 
@@ -171,7 +171,7 @@ class CSSPrimitiveValue : public CSSValue {
   bool isCalculatedPercentageWithLength() const {
     return primitiveType() == CSS_CALC_PERCENTAGE_WITH_LENGTH;
   }
-  bool isViewportRelativeLength() const {
+  bool isViewportPercentageLength() const {
     return m_primitiveUnitType >= CSS_VW && m_primitiveUnitType <= CSS_VMIN;
   }
 
@@ -352,7 +352,7 @@ class CSSPrimitiveValue : public CSSValue {
 
   void addSubresourceStyleURLs(ListHashSet<KURL>&, const CSSStyleSheet*);
 
-  Length viewportRelativeLength();
+  Length viewportPercentageLength();
 
  private:
   // FIXME: int vs. unsigned overloading is too subtle to distinguish the color

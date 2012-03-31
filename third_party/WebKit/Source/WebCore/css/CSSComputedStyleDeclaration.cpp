@@ -473,7 +473,7 @@ static PassRefPtr<CSSValue> getPositionOffsetValue(RenderStyle* style,
       style->position() == FixedPosition) {
     if (l.type() == WebCore::Fixed)
       return zoomAdjustedPixelValue(l.value(), style, cssValuePool);
-    else if (l.isViewportRelative())
+    else if (l.isViewportPercentage())
       return zoomAdjustedPixelValue(valueForLength(l, 0, renderView), style,
                                     cssValuePool);
     return cssValuePool->createValue(l);
@@ -1999,7 +1999,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
         return zoomAdjustedPixelValueForLength(marginRight, style.get(),
                                                cssValuePool);
       int value;
-      if (marginRight.isPercent() || marginRight.isViewportRelative())
+      if (marginRight.isPercent() || marginRight.isViewportPercentage())
         // RenderBox gives a marginRight() that is the distance between the
         // right-edge of the child box
         // and the right-edge of the containing box, when display == BLOCK.

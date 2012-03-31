@@ -46,22 +46,22 @@ int minimumValueForLength(const Length& length,
           static_cast<float>(maximumValue * length.percent() / 100.0f));
     case Calculated:
       return length.nonNanCalculatedValue(maximumValue);
-    case ViewportRelativeWidth:
+    case ViewportPercentageWidth:
       if (renderView)
         return static_cast<int>(renderView->viewportSize().width() *
-                                length.viewportRelativeLength() / 100.0f);
+                                length.viewportPercentageLength() / 100.0f);
       return 0;
-    case ViewportRelativeHeight:
+    case ViewportPercentageHeight:
       if (renderView)
         return static_cast<int>(renderView->viewportSize().height() *
-                                length.viewportRelativeLength() / 100.0f);
+                                length.viewportPercentageLength() / 100.0f);
       return 0;
-    case ViewportRelativeMin:
+    case ViewportPercentageMin:
       if (renderView) {
         IntSize viewportSize = renderView->viewportSize();
         return static_cast<int>(
             std::min(viewportSize.width(), viewportSize.height()) *
-            length.viewportRelativeLength() / 100.0f);
+            length.viewportPercentageLength() / 100.0f);
       }
       return 0;
     case Auto:
@@ -85,9 +85,9 @@ int valueForLength(const Length& length,
     case Fixed:
     case Percent:
     case Calculated:
-    case ViewportRelativeWidth:
-    case ViewportRelativeHeight:
-    case ViewportRelativeMin:
+    case ViewportPercentageWidth:
+    case ViewportPercentageHeight:
+    case ViewportPercentageMin:
       return minimumValueForLength(length, maximumValue, renderView,
                                    roundPercentages);
     case Auto:
@@ -121,22 +121,22 @@ float floatValueForLength(const Length& length,
       return static_cast<float>(maximumValue);
     case Calculated:
       return length.nonNanCalculatedValue(maximumValue);
-    case ViewportRelativeWidth:
+    case ViewportPercentageWidth:
       if (renderView)
         return static_cast<int>(renderView->viewportSize().width() *
-                                length.viewportRelativeLength() / 100.0f);
+                                length.viewportPercentageLength() / 100.0f);
       return 0;
-    case ViewportRelativeHeight:
+    case ViewportPercentageHeight:
       if (renderView)
         return static_cast<int>(renderView->viewportSize().height() *
-                                length.viewportRelativeLength() / 100.0f);
+                                length.viewportPercentageLength() / 100.0f);
       return 0;
-    case ViewportRelativeMin:
+    case ViewportPercentageMin:
       if (renderView) {
         IntSize viewportSize = renderView->viewportSize();
         return static_cast<int>(
             std::min(viewportSize.width(), viewportSize.height()) *
-            length.viewportRelativeLength() / 100.0f);
+            length.viewportPercentageLength() / 100.0f);
       }
       return 0;
     case Relative:
@@ -162,22 +162,22 @@ float floatValueForLength(const Length& length,
       return static_cast<float>(maximumValue);
     case Calculated:
       return length.nonNanCalculatedValue(maximumValue);
-    case ViewportRelativeWidth:
+    case ViewportPercentageWidth:
       if (renderView)
         return static_cast<int>(renderView->viewportSize().width() *
-                                length.viewportRelativeLength() / 100.0f);
+                                length.viewportPercentageLength() / 100.0f);
       return 0;
-    case ViewportRelativeHeight:
+    case ViewportPercentageHeight:
       if (renderView)
         return static_cast<int>(renderView->viewportSize().height() *
-                                length.viewportRelativeLength() / 100.0f);
+                                length.viewportPercentageLength() / 100.0f);
       return 0;
-    case ViewportRelativeMin:
+    case ViewportPercentageMin:
       if (renderView) {
         IntSize viewportSize = renderView->viewportSize();
         return static_cast<int>(
             std::min(viewportSize.width(), viewportSize.height()) *
-            length.viewportRelativeLength() / 100.0f);
+            length.viewportPercentageLength() / 100.0f);
       }
       return 0;
     case Relative:

@@ -2913,7 +2913,7 @@ Length CSSStyleSelector::convertToIntLength(CSSPrimitiveValue* primitiveValue,
   return primitiveValue
              ? primitiveValue->convertToLength<
                    FixedIntegerConversion | PercentConversion |
-                   FractionConversion | ViewportRelativeConversion>(
+                   FractionConversion | ViewportPercentageConversion>(
                    style, rootStyle, multiplier)
              : Length(Undefined);
 }
@@ -2925,7 +2925,7 @@ Length CSSStyleSelector::convertToFloatLength(CSSPrimitiveValue* primitiveValue,
   return primitiveValue
              ? primitiveValue->convertToLength<
                    FixedFloatConversion | PercentConversion |
-                   FractionConversion | ViewportRelativeConversion>(
+                   FractionConversion | ViewportPercentageConversion>(
                    style, rootStyle, multiplier)
              : Length(Undefined);
 }
@@ -3397,7 +3397,7 @@ static bool createGridTrackBreadth(CSSPrimitiveValue* primitiveValue,
   Length workingLength =
       primitiveValue
           ->convertToLength<FixedIntegerConversion | PercentConversion |
-                            ViewportRelativeConversion | AutoConversion>(
+                            ViewportPercentageConversion | AutoConversion>(
               selector->style(), selector->rootElementStyle(),
               selector->style()->effectiveZoom());
   if (workingLength.isUndefined())
@@ -4879,8 +4879,8 @@ void CSSStyleSelector::mapFillXPosition(CSSPropertyID,
   else if (primitiveValue->isCalculatedPercentageWithLength())
     l = Length(primitiveValue->cssCalcValue()->toCalcValue(
         style(), m_rootElementStyle, zoomFactor));
-  else if (primitiveValue->isViewportRelativeLength())
-    l = primitiveValue->viewportRelativeLength();
+  else if (primitiveValue->isViewportPercentageLength())
+    l = primitiveValue->viewportPercentageLength();
   else
     return;
   layer->setXPosition(l);
@@ -4909,8 +4909,8 @@ void CSSStyleSelector::mapFillYPosition(CSSPropertyID,
   else if (primitiveValue->isCalculatedPercentageWithLength())
     l = Length(primitiveValue->cssCalcValue()->toCalcValue(
         style(), m_rootElementStyle, zoomFactor));
-  else if (primitiveValue->isViewportRelativeLength())
-    l = primitiveValue->viewportRelativeLength();
+  else if (primitiveValue->isViewportPercentageLength())
+    l = primitiveValue->viewportPercentageLength();
   else
     return;
   layer->setYPosition(l);

@@ -41,9 +41,9 @@ enum LengthType {
   Intrinsic,
   MinIntrinsic,
   Calculated,
-  ViewportRelativeWidth,
-  ViewportRelativeHeight,
-  ViewportRelativeMin,
+  ViewportPercentageWidth,
+  ViewportPercentageHeight,
+  ViewportPercentageMin,
   Undefined
 };
 
@@ -218,13 +218,13 @@ struct Length {
   }
   float nonNanCalculatedValue(int maxValue) const;
 
-  bool isViewportRelative() const {
+  bool isViewportPercentage() const {
     LengthType lengthType = type();
-    return lengthType >= ViewportRelativeWidth &&
-           lengthType <= ViewportRelativeMin;
+    return lengthType >= ViewportPercentageWidth &&
+           lengthType <= ViewportPercentageMin;
   }
-  float viewportRelativeLength() const {
-    ASSERT(isViewportRelative());
+  float viewportPercentageLength() const {
+    ASSERT(isViewportPercentage());
     return getFloatValue();
   }
 
