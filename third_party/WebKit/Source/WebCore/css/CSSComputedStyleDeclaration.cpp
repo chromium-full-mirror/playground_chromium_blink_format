@@ -176,6 +176,7 @@ static const int computedProperties[] = {
 #endif
     CSSPropertyWebkitPerspective, CSSPropertyWebkitPerspectiveOrigin,
     CSSPropertyWebkitPrintColorAdjust, CSSPropertyWebkitRtlOrdering,
+    CSSPropertyWebkitShapeInside, CSSPropertyWebkitShapeOutside,
 #if ENABLE(TOUCH_EVENTS)
     CSSPropertyWebkitTapHighlightColor,
 #endif
