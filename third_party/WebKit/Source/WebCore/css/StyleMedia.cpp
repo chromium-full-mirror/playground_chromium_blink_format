@@ -60,8 +60,8 @@ bool StyleMedia::matchMedium(const String& query) const {
     return false;
 
   RefPtr<RenderStyle> rootStyle = styleSelector->styleForElement(
-      documentElement, 0 /*defaultParent*/, false /*allowSharing*/,
-      true /*resolveForRootDefault*/);
+      documentElement, 0 /*defaultParent*/, DisallowStyleSharing,
+      MatchOnlyUserAgentRules);
 
   RefPtr<MediaQuerySet> media = MediaQuerySet::create();
   if (!media->parse(query))

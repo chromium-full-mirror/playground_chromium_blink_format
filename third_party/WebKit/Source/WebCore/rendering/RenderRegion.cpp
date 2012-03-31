@@ -340,7 +340,7 @@ PassRefPtr<RenderStyle> RenderRegion::computeStyleInRegion(
   Element* element = toElement(box->node());
   RefPtr<RenderStyle> renderBoxRegionStyle =
       box->view()->document()->styleSelector()->styleForElement(
-          element, 0, false, false, this);
+          element, 0, DisallowStyleSharing, MatchAllRules, this);
   m_renderBoxRegionStyle.add(box, renderBoxRegionStyle);
 
   if (!box->hasBoxDecorations()) {
