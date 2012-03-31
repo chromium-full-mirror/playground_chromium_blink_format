@@ -92,7 +92,7 @@ class RenderBoxModelObject : public RenderObject {
 
   // This will work on inlines to return the bounding box of all of the lines'
   // border boxes.
-  virtual LayoutRect borderBoundingBox() const = 0;
+  virtual IntRect borderBoundingBox() const = 0;
 
   // Virtual since table cells override
   virtual LayoutUnit paddingTop(PaddingOptions = IncludeIntrinsicPadding) const;

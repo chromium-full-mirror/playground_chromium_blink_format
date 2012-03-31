@@ -149,16 +149,11 @@ class RenderBox : public RenderBoxModelObject {
   LayoutRect frameRect() const { return m_frameRect; }
   void setFrameRect(const LayoutRect& rect) { m_frameRect = rect; }
 
-  // FIXME: We shouldn't be returning this as a LayoutRect, since it loses its
-  // position and won't properly pixel snap.
-  LayoutRect borderBoxRect() const { return LayoutRect(LayoutPoint(), size()); }
-  IntRect pixelSnappedBorderBoxRect() const {
+  IntRect borderBoxRect() const {
     return IntRect(IntPoint(), IntSize(m_frameRect.pixelSnappedWidth(),
                                        m_frameRect.pixelSnappedHeight()));
   }
-  virtual IntRect borderBoundingBox() const {
-    return pixelSnappedBorderBoxRect();
-  }
+  virtual IntRect borderBoundingBox() const { return borderBoxRect(); }
 
   // The content area of the box (excludes padding and border).
   LayoutRect contentBoxRect(
