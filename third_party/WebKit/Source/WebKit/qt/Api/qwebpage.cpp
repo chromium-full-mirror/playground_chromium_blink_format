@@ -1657,7 +1657,7 @@ IntPoint QWebPagePrivate::TouchAdjuster::findCandidatePointForTouch(
                             !isValidFrameOwner(currentElement)))
       continue;
 
-    IntRect currentElementBoundingRect = currentElement->getRect();
+    IntRect currentElementBoundingRect = currentElement->getPixelSnappedRect();
     currentElementBoundingRect.intersect(touchRect);
 
     if (currentElementBoundingRect.isEmpty())

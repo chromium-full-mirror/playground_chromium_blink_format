@@ -730,7 +730,7 @@ bool BuiltInPDFView::isActive() const {
 }
 
 void BuiltInPDFView::invalidateScrollbarRect(Scrollbar* scrollbar,
-                                             const LayoutRect& rect) {
+                                             const IntRect& rect) {
   IntRect dirtyRect = rect;
   dirtyRect.moveBy(scrollbar->location());
   dirtyRect.moveBy(-pluginView()->location());
