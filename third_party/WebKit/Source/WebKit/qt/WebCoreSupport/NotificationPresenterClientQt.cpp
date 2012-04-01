@@ -177,7 +177,7 @@ bool NotificationPresenterClientQt::show(Notification* notification) {
   if (notification->scriptExecutionContext()->isWorkerContext())
     return false;
   notification->setPendingActivity(notification);
-  if (!notification->replaceId().isEmpty())
+  if (!notification->tag().isEmpty())
     removeReplacedNotificationFromQueue(notification);
   if (dumpNotification)
     dumpShowText(notification);
@@ -415,7 +415,7 @@ void NotificationPresenterClientQt::removeReplacedNotificationFromQueue(
 
   while (iter != end) {
     Notification* existingNotification = iter.key();
-    if (existingNotification->replaceId() == notification->replaceId() &&
+    if (existingNotification->tag() == notification->tag() &&
         existingNotification->url().protocol() ==
             notification->url().protocol() &&
         existingNotification->url().host() == notification->url().host()) {

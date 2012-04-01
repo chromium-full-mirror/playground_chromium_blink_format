@@ -48,8 +48,8 @@ WKStringRef WKNotificationCopyIconURL(WKNotificationRef notification) {
   return toCopiedAPI(toImpl(notification)->iconURL());
 }
 
-WKStringRef WKNotificationCopyReplaceID(WKNotificationRef notification) {
-  return toCopiedAPI(toImpl(notification)->replaceID());
+WKStringRef WKNotificationCopyTag(WKNotificationRef notification) {
+  return toCopiedAPI(toImpl(notification)->tag());
 }
 
 WKSecurityOriginRef WKNotificationGetSecurityOrigin(
