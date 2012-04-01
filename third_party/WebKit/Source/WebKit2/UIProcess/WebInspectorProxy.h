@@ -125,6 +125,10 @@ class WebInspectorProxy : public APIObject
 
   static bool isInspectorPage(WebPageProxy*);
 
+  // Implemented the platform WebInspectorProxy file
+  String inspectorPageURL() const;
+  String inspectorBaseURL() const;
+
  private:
   WebInspectorProxy(WebPageProxy* page);
 
@@ -140,10 +144,6 @@ class WebInspectorProxy : public APIObject
   void platformAttach();
   void platformDetach();
   void platformSetAttachedWindowHeight(unsigned);
-
-  // Implemented the platform WebInspectorProxy file
-  String inspectorPageURL() const;
-  String inspectorBaseURL() const;
 
   // Called by WebInspectorProxy messages
   void createInspectorPage(uint64_t& inspectorPageID,
