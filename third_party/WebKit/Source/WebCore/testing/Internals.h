@@ -208,6 +208,12 @@ class Internals : public RefCounted<Internals>,
                         double level,
                         ExceptionCode&);
 
+  void setNetworkInformation(Document*,
+                             const String& eventType,
+                             long bandwidth,
+                             bool metered,
+                             ExceptionCode&);
+
 #if ENABLE(INSPECTOR)
   unsigned numberOfLiveNodes() const;
   unsigned numberOfLiveDocuments() const;
