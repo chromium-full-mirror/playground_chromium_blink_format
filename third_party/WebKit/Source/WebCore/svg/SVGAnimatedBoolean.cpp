@@ -45,20 +45,19 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedBooleanAnimator::constructFromString(
 PassOwnPtr<SVGAnimatedType> SVGAnimatedBooleanAnimator::startAnimValAnimation(
     const Vector<SVGAnimatedProperty*>& properties) {
   return SVGAnimatedType::createBoolean(
-      constructFromOneBaseValue<bool, SVGAnimatedBoolean>(properties));
+      constructFromBaseValue<SVGAnimatedBoolean>(properties));
 }
 
 void SVGAnimatedBooleanAnimator::stopAnimValAnimation(
     const Vector<SVGAnimatedProperty*>& properties) {
-  SVGAnimatedTypeAnimator::stopAnimValAnimationForType<SVGAnimatedBoolean>(
-      properties);
+  stopAnimValAnimationForType<SVGAnimatedBoolean>(properties);
 }
 
 void SVGAnimatedBooleanAnimator::resetAnimValToBaseVal(
     const Vector<SVGAnimatedProperty*>& properties,
     SVGAnimatedType* type) {
-  resetFromOneBaseValue<bool, SVGAnimatedBoolean>(properties, type,
-                                                  &SVGAnimatedType::boolean);
+  resetFromBaseValue<SVGAnimatedBoolean>(properties, type,
+                                         &SVGAnimatedType::boolean);
 }
 
 void SVGAnimatedBooleanAnimator::animValWillChange(

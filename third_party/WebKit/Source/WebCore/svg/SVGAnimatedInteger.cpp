@@ -45,20 +45,19 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedIntegerAnimator::constructFromString(
 PassOwnPtr<SVGAnimatedType> SVGAnimatedIntegerAnimator::startAnimValAnimation(
     const Vector<SVGAnimatedProperty*>& properties) {
   return SVGAnimatedType::createInteger(
-      constructFromOneBaseValue<int, SVGAnimatedInteger>(properties));
+      constructFromBaseValue<SVGAnimatedInteger>(properties));
 }
 
 void SVGAnimatedIntegerAnimator::stopAnimValAnimation(
     const Vector<SVGAnimatedProperty*>& properties) {
-  SVGAnimatedTypeAnimator::stopAnimValAnimationForType<SVGAnimatedInteger>(
-      properties);
+  stopAnimValAnimationForType<SVGAnimatedInteger>(properties);
 }
 
 void SVGAnimatedIntegerAnimator::resetAnimValToBaseVal(
     const Vector<SVGAnimatedProperty*>& properties,
     SVGAnimatedType* type) {
-  resetFromOneBaseValue<int, SVGAnimatedInteger>(properties, type,
-                                                 &SVGAnimatedType::integer);
+  resetFromBaseValue<SVGAnimatedInteger>(properties, type,
+                                         &SVGAnimatedType::integer);
 }
 
 void SVGAnimatedIntegerAnimator::animValWillChange(

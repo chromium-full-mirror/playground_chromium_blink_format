@@ -46,21 +46,19 @@ PassOwnPtr<SVGAnimatedType>
 SVGAnimatedNumberListAnimator::startAnimValAnimation(
     const Vector<SVGAnimatedProperty*>& properties) {
   return SVGAnimatedType::createNumberList(
-      constructFromOneBaseValue<SVGNumberList, SVGAnimatedNumberList>(
-          properties));
+      constructFromBaseValue<SVGAnimatedNumberList>(properties));
 }
 
 void SVGAnimatedNumberListAnimator::stopAnimValAnimation(
     const Vector<SVGAnimatedProperty*>& properties) {
-  SVGAnimatedTypeAnimator::stopAnimValAnimationForType<SVGAnimatedNumberList>(
-      properties);
+  stopAnimValAnimationForType<SVGAnimatedNumberList>(properties);
 }
 
 void SVGAnimatedNumberListAnimator::resetAnimValToBaseVal(
     const Vector<SVGAnimatedProperty*>& properties,
     SVGAnimatedType* type) {
-  resetFromOneBaseValue<SVGNumberList, SVGAnimatedNumberList>(
-      properties, type, &SVGAnimatedType::numberList);
+  resetFromBaseValue<SVGAnimatedNumberList>(properties, type,
+                                            &SVGAnimatedType::numberList);
 }
 
 void SVGAnimatedNumberListAnimator::animValWillChange(
