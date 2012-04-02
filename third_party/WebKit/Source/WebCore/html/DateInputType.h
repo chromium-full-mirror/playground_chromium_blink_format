@@ -56,6 +56,13 @@ class DateInputType : public BaseDateAndTimeInputType {
                                              DateComponents*) const OVERRIDE;
   virtual bool setMillisecondToDateComponents(double,
                                               DateComponents*) const OVERRIDE;
+#if ENABLE(CALENDAR_PICKER)
+  virtual void createShadowSubtree() OVERRIDE;
+
+  // TextFieldInputType functions
+  virtual bool needsContainer() const OVERRIDE;
+  virtual bool shouldHaveSpinButton() const OVERRIDE;
+#endif
 };
 
 }  // namespace WebCore
