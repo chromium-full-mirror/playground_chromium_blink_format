@@ -42,11 +42,9 @@ class SVGAnimatedType {
  public:
   virtual ~SVGAnimatedType();
 
-  static PassOwnPtr<SVGAnimatedType> createAngleAndEnumeration(
-      std::pair<SVGAngle, unsigned short>*);
+  static PassOwnPtr<SVGAnimatedType> createAngle(SVGAngle*);
   static PassOwnPtr<SVGAnimatedType> createBoolean(bool*);
   static PassOwnPtr<SVGAnimatedType> createColor(Color*);
-  static PassOwnPtr<SVGAnimatedType> createEnumeration(unsigned short*);
   static PassOwnPtr<SVGAnimatedType> createInteger(int*);
   static PassOwnPtr<SVGAnimatedType> createIntegerOptionalInteger(
       std::pair<int, int>*);
@@ -67,10 +65,9 @@ class SVGAnimatedType {
 
   AnimatedPropertyType type() const { return m_type; }
 
-  std::pair<SVGAngle, unsigned short>& angleAndEnumeration();
+  SVGAngle& angle();
   bool& boolean();
   Color& color();
-  unsigned short& enumeration();
   int& integer();
   std::pair<int, int>& integerOptionalInteger();
   SVGLength& length();
@@ -88,6 +85,9 @@ class SVGAnimatedType {
   String valueAsString();
   bool setValueAsString(const QualifiedName&, const String&);
 
+  // Used for parsing a String to a SVGPreserveAspectRatio object.
+  void setPreserveAspectRatioBaseValue(const SVGPreserveAspectRatio&);
+
  private:
   SVGAnimatedType(AnimatedPropertyType);
 
@@ -96,10 +96,9 @@ class SVGAnimatedType {
   union DataUnion {
     DataUnion() : length(0) {}
 
-    std::pair<SVGAngle, unsigned short>* angleAndEnumeration;
+    SVGAngle* angle;
     bool* boolean;
     Color* color;
-    unsigned short* enumeration;
     int* integer;
     std::pair<int, int>* integerOptionalInteger;
     SVGLength* length;

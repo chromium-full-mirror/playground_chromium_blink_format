@@ -57,12 +57,14 @@ PassOwnPtr<SVGAnimatedType>
 SVGAnimatedTransformListAnimator::startAnimValAnimation(
     const Vector<SVGAnimatedProperty*>& properties) {
   return SVGAnimatedType::createTransformList(
-      constructFromBaseValue<SVGAnimatedTransformList>(properties));
+      constructFromOneBaseValue<SVGTransformList, SVGAnimatedTransformList>(
+          properties));
 }
 
 void SVGAnimatedTransformListAnimator::stopAnimValAnimation(
     const Vector<SVGAnimatedProperty*>& properties) {
-  stopAnimValAnimationForType<SVGAnimatedTransformList>(properties);
+  SVGAnimatedTypeAnimator::stopAnimValAnimationForType<
+      SVGAnimatedTransformList>(properties);
 }
 
 inline PassOwnPtr<SVGAnimatedType>
@@ -79,8 +81,8 @@ SVGAnimatedTransformListAnimator::constructFromString(
 void SVGAnimatedTransformListAnimator::resetAnimValToBaseVal(
     const Vector<SVGAnimatedProperty*>& properties,
     SVGAnimatedType* type) {
-  resetFromBaseValue<SVGAnimatedTransformList>(properties, type,
-                                               &SVGAnimatedType::transformList);
+  resetFromOneBaseValue<SVGTransformList, SVGAnimatedTransformList>(
+      properties, type, &SVGAnimatedType::transformList);
 }
 
 void SVGAnimatedTransformListAnimator::animValWillChange(

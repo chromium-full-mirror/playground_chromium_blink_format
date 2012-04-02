@@ -62,11 +62,11 @@ DEFINE_ANIMATED_ENUMERATION(SVGMarkerElement,
                             MarkerUnits,
                             markerUnits,
                             SVGMarkerUnitsType)
-DEFINE_ANIMATED_ANGLE_AND_ENUMERATION(SVGMarkerElement,
-                                      SVGNames::orientAttr,
-                                      orientAngleIdentifier(),
-                                      OrientAngle,
-                                      orientAngle)
+DEFINE_ANIMATED_ANGLE_MULTIPLE_WRAPPERS(SVGMarkerElement,
+                                        SVGNames::orientAttr,
+                                        orientAngleIdentifier(),
+                                        OrientAngle,
+                                        orientAngle)
 DEFINE_ANIMATED_BOOLEAN(SVGMarkerElement,
                         SVGNames::externalResourcesRequiredAttr,
                         ExternalResourcesRequired,

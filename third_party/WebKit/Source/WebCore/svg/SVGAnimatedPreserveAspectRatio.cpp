@@ -46,18 +46,20 @@ PassOwnPtr<SVGAnimatedType>
 SVGAnimatedPreserveAspectRatioAnimator::startAnimValAnimation(
     const Vector<SVGAnimatedProperty*>& properties) {
   return SVGAnimatedType::createPreserveAspectRatio(
-      constructFromBaseValue<SVGAnimatedPreserveAspectRatio>(properties));
+      constructFromOneBaseValue<SVGPreserveAspectRatio,
+                                SVGAnimatedPreserveAspectRatio>(properties));
 }
 
 void SVGAnimatedPreserveAspectRatioAnimator::stopAnimValAnimation(
     const Vector<SVGAnimatedProperty*>& properties) {
-  stopAnimValAnimationForType<SVGAnimatedPreserveAspectRatio>(properties);
+  SVGAnimatedTypeAnimator::stopAnimValAnimationForType<
+      SVGAnimatedPreserveAspectRatio>(properties);
 }
 
 void SVGAnimatedPreserveAspectRatioAnimator::resetAnimValToBaseVal(
     const Vector<SVGAnimatedProperty*>& properties,
     SVGAnimatedType* type) {
-  resetFromBaseValue<SVGAnimatedPreserveAspectRatio>(
+  resetFromOneBaseValue<SVGPreserveAspectRatio, SVGAnimatedPreserveAspectRatio>(
       properties, type, &SVGAnimatedType::preserveAspectRatio);
 }
 
