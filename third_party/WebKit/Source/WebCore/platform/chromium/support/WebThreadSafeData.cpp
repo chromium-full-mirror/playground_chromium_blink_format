@@ -29,7 +29,7 @@
  */
 
 #include "config.h"
-#include "platform/WebThreadSafeData.h"
+#include <public/WebThreadSafeData.h>
 
 #include "BlobData.h"
 
