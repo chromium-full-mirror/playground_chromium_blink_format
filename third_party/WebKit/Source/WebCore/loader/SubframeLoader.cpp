@@ -198,7 +198,8 @@ PassRefPtr<Widget> SubframeLoader::loadMediaPlayerProxyPlugin(
   IntSize size;
 
   if (renderer)
-    size = IntSize(renderer->contentWidth(), renderer->contentHeight());
+    size = roundedIntSize(
+        LayoutSize(renderer->contentWidth(), renderer->contentHeight()));
   else if (mediaElement->isVideo())
     size = RenderVideo::defaultSize();
 
@@ -259,7 +260,7 @@ PassRefPtr<Widget> SubframeLoader::createJavaAppletWidget(
   RefPtr<Widget> widget;
   if (allowPlugins(AboutToInstantiatePlugin))
     widget = m_frame->loader()->client()->createJavaAppletWidget(
-        size, element, baseURL, paramNames, paramValues);
+        roundedIntSize(size), element, baseURL, paramNames, paramValues);
   if (!widget)
     return 0;
 
@@ -430,7 +431,8 @@ bool SubframeLoader::loadPlugin(HTMLPlugInImageElement* pluginElement,
                                               url))
     return false;
 
-  IntSize contentSize(renderer->contentWidth(), renderer->contentHeight());
+  IntSize contentSize = roundedIntSize(
+      LayoutSize(renderer->contentWidth(), renderer->contentHeight()));
   bool loadManually = document()->isPluginDocument() && !m_containsPlugins &&
                       toPluginDocument(document())->shouldLoadPluginManually();
   RefPtr<Widget> widget = frameLoader->client()->createPlugin(
