@@ -204,7 +204,7 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   String detectOrigin(CSSStyleSheet* pageStyleSheet, Document* ownerDocument);
 
   PassRefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>>
-  buildArrayForRuleList(CSSRuleList*);
+  buildArrayForRuleList(CSSRuleList*, CSSStyleSelector*);
   PassRefPtr<TypeBuilder::CSS::CSSStyle> buildObjectForAttributesStyle(
       Element*);
 
