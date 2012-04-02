@@ -259,6 +259,8 @@ class NetscapePlugin : public Plugin {
 
   void pluginFocusOrWindowFocusChanged();
   void setComplexTextInputEnabled(bool);
+
+  void updatePluginLayer();
 #endif
 
   virtual void contentsScaleFactorChanged(float);
@@ -371,6 +373,7 @@ class NetscapePlugin : public Plugin {
 
   RetainPtr<PlatformLayer> m_pluginLayer;
   bool m_pluginReturnsNonretainedLayer;
+  LayerHostingMode m_layerHostingMode;
 
   NPCocoaEvent* m_currentMouseEvent;
 
