@@ -2196,7 +2196,8 @@ Platform::WebContext WebPagePrivate::webContext(
     KURL href;
     if (linkNode->isLink() && linkNode->hasAttributes()) {
       if (Attribute* attribute =
-              linkNode->attributes()->getAttributeItem(HTMLNames::hrefAttr))
+              static_cast<Element*>(linkNode)->getAttributeItem(
+                  HTMLNames::hrefAttr))
         href = linkNode->document()->completeURL(
             stripLeadingAndTrailingHTMLSpaces(attribute->value()));
     }
