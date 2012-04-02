@@ -434,6 +434,9 @@ class Element : public ContainerNode {
   bool hasID() const;
   bool hasClass() const;
 
+  IntSize savedLayerScrollOffset() const;
+  void setSavedLayerScrollOffset(const IntSize&);
+
  protected:
   Element(const QualifiedName& tagName,
           Document* document,
