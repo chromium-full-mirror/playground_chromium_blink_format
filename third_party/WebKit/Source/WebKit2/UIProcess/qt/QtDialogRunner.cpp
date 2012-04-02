@@ -24,9 +24,9 @@
 #include "WKStringQt.h"
 #include "qwebpermissionrequest_p.h"
 
-#include <QtQml/QQmlComponent>
-#include <QtQml/QQmlContext>
-#include <QtQml/QQmlEngine>
+#include <QtDeclarative/QDeclarativeComponent>
+#include <QtDeclarative/QDeclarativeContext>
+#include <QtDeclarative/QDeclarativeEngine>
 #include <QtQuick/QQuickItem>
 #include <wtf/PassOwnPtr.h>
 
@@ -245,7 +245,7 @@ class DatabaseQuotaDialogContextObject : public QObject {
   QtWebSecurityOrigin m_securityOrigin;
 };
 
-bool QtDialogRunner::initForAlert(QQmlComponent* component,
+bool QtDialogRunner::initForAlert(QDeclarativeComponent* component,
                                   QQuickItem* dialogParent,
                                   const QString& message) {
   DialogContextObject* contextObject = new DialogContextObject(message);
@@ -256,7 +256,7 @@ bool QtDialogRunner::initForAlert(QQmlComponent* component,
   return true;
 }
 
-bool QtDialogRunner::initForConfirm(QQmlComponent* component,
+bool QtDialogRunner::initForConfirm(QDeclarativeComponent* component,
                                     QQuickItem* dialogParent,
                                     const QString& message) {
   DialogContextObject* contextObject = new DialogContextObject(message);
@@ -269,7 +269,7 @@ bool QtDialogRunner::initForConfirm(QQmlComponent* component,
   return true;
 }
 
-bool QtDialogRunner::initForPrompt(QQmlComponent* component,
+bool QtDialogRunner::initForPrompt(QDeclarativeComponent* component,
                                    QQuickItem* dialogParent,
                                    const QString& message,
                                    const QString& defaultValue) {
@@ -284,7 +284,7 @@ bool QtDialogRunner::initForPrompt(QQmlComponent* component,
   return true;
 }
 
-bool QtDialogRunner::initForAuthentication(QQmlComponent* component,
+bool QtDialogRunner::initForAuthentication(QDeclarativeComponent* component,
                                            QQuickItem* dialogParent,
                                            const QString& hostname,
                                            const QString& realm,
@@ -304,7 +304,7 @@ bool QtDialogRunner::initForAuthentication(QQmlComponent* component,
 }
 
 bool QtDialogRunner::initForProxyAuthentication(
-    QQmlComponent* component,
+    QDeclarativeComponent* component,
     QQuickItem* dialogParent,
     const QString& hostname,
     uint16_t port,
@@ -323,9 +323,10 @@ bool QtDialogRunner::initForProxyAuthentication(
   return true;
 }
 
-bool QtDialogRunner::initForCertificateVerification(QQmlComponent* component,
-                                                    QQuickItem* dialogParent,
-                                                    const QString& hostname) {
+bool QtDialogRunner::initForCertificateVerification(
+    QDeclarativeComponent* component,
+    QQuickItem* dialogParent,
+    const QString& hostname) {
   CertificateVerificationDialogContextObject* contextObject =
       new CertificateVerificationDialogContextObject(hostname);
   if (!createDialog(component, dialogParent, contextObject))
@@ -338,7 +339,7 @@ bool QtDialogRunner::initForCertificateVerification(QQmlComponent* component,
   return true;
 }
 
-bool QtDialogRunner::initForFilePicker(QQmlComponent* component,
+bool QtDialogRunner::initForFilePicker(QDeclarativeComponent* component,
                                        QQuickItem* dialogParent,
                                        const QStringList& selectedFiles,
                                        bool allowMultiple) {
@@ -356,7 +357,7 @@ bool QtDialogRunner::initForFilePicker(QQmlComponent* component,
 }
 
 bool QtDialogRunner::initForDatabaseQuotaDialog(
-    QQmlComponent* component,
+    QDeclarativeComponent* component,
     QQuickItem* dialogParent,
     const QString& databaseName,
     const QString& displayName,
@@ -380,13 +381,13 @@ bool QtDialogRunner::initForDatabaseQuotaDialog(
   return true;
 }
 
-bool QtDialogRunner::createDialog(QQmlComponent* component,
+bool QtDialogRunner::createDialog(QDeclarativeComponent* component,
                                   QQuickItem* dialogParent,
                                   QObject* contextObject) {
-  QQmlContext* baseContext = component->creationContext();
+  QDeclarativeContext* baseContext = component->creationContext();
   if (!baseContext)
-    baseContext = QQmlEngine::contextForObject(dialogParent);
-  m_dialogContext = adoptPtr(new QQmlContext(baseContext));
+    baseContext = QDeclarativeEngine::contextForObject(dialogParent);
+  m_dialogContext = adoptPtr(new QDeclarativeContext(baseContext));
 
   // This makes both "message" and "model.message" work for the dialog, just
   // like QtQuick's ListView delegates.
