@@ -140,6 +140,9 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   virtual void refEventTarget() { ref(); }
   virtual void derefEventTarget() { deref(); }
 
+  enum CueSetting { None, Vertical, Line, Position, Size, Align };
+  CueSetting settingName(const String&);
+
   String m_id;
   double m_startTime;
   double m_endTime;
