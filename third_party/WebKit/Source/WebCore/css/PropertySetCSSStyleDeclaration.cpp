@@ -137,8 +137,7 @@ unsigned PropertySetCSSStyleDeclaration::length() const {
 String PropertySetCSSStyleDeclaration::item(unsigned i) const {
   if (i >= m_propertySet->propertyCount())
     return "";
-  return getPropertyName(
-      static_cast<CSSPropertyID>(m_propertySet->propertyAt(i).id()));
+  return getPropertyName(m_propertySet->propertyAt(i).id());
 }
 
 String PropertySetCSSStyleDeclaration::cssText() const {
@@ -162,7 +161,7 @@ void PropertySetCSSStyleDeclaration::setCssText(const String& text,
 
 PassRefPtr<CSSValue> PropertySetCSSStyleDeclaration::getPropertyCSSValue(
     const String& propertyName) {
-  int propertyID = cssPropertyID(propertyName);
+  CSSPropertyID propertyID = cssPropertyID(propertyName);
   if (!propertyID)
     return 0;
   return m_propertySet->getPropertyCSSValue(propertyID);
@@ -170,7 +169,7 @@ PassRefPtr<CSSValue> PropertySetCSSStyleDeclaration::getPropertyCSSValue(
 
 String PropertySetCSSStyleDeclaration::getPropertyValue(
     const String& propertyName) {
-  int propertyID = cssPropertyID(propertyName);
+  CSSPropertyID propertyID = cssPropertyID(propertyName);
   if (!propertyID)
     return String();
   return m_propertySet->getPropertyValue(propertyID);
@@ -178,7 +177,7 @@ String PropertySetCSSStyleDeclaration::getPropertyValue(
 
 String PropertySetCSSStyleDeclaration::getPropertyPriority(
     const String& propertyName) {
-  int propertyID = cssPropertyID(propertyName);
+  CSSPropertyID propertyID = cssPropertyID(propertyName);
   if (!propertyID)
     return String();
   return m_propertySet->propertyIsImportant(propertyID) ? "important" : "";
@@ -186,18 +185,18 @@ String PropertySetCSSStyleDeclaration::getPropertyPriority(
 
 String PropertySetCSSStyleDeclaration::getPropertyShorthand(
     const String& propertyName) {
-  int propertyID = cssPropertyID(propertyName);
+  CSSPropertyID propertyID = cssPropertyID(propertyName);
   if (!propertyID)
     return String();
-  int shorthandID = m_propertySet->getPropertyShorthand(propertyID);
+  CSSPropertyID shorthandID = m_propertySet->getPropertyShorthand(propertyID);
   if (!shorthandID)
     return String();
-  return getPropertyName(static_cast<CSSPropertyID>(shorthandID));
+  return getPropertyName(shorthandID);
 }
 
 bool PropertySetCSSStyleDeclaration::isPropertyImplicit(
     const String& propertyName) {
-  int propertyID = cssPropertyID(propertyName);
+  CSSPropertyID propertyID = cssPropertyID(propertyName);
   if (!propertyID)
     return false;
   return m_propertySet->isPropertyImplicit(propertyID);
