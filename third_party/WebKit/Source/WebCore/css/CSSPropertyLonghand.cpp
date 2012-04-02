@@ -21,47 +21,46 @@
 #include "config.h"
 #include "CSSPropertyLonghand.h"
 
-#include "CSSPropertyNames.h"
 #include <wtf/StdLibExtras.h>
 
 namespace WebCore {
 
 // FIXME: Add CSSPropertyBackgroundSize to the shorthand.
-const CSSPropertyLonghand& backgroundLonghand() {
-  static const int backgroundProperties[] = {
+const StylePropertyShorthand& backgroundShorthand() {
+  static const CSSPropertyID backgroundProperties[] = {
       CSSPropertyBackgroundColor,      CSSPropertyBackgroundImage,
       CSSPropertyBackgroundRepeatX,    CSSPropertyBackgroundRepeatY,
       CSSPropertyBackgroundAttachment, CSSPropertyBackgroundPositionX,
       CSSPropertyBackgroundPositionY,  CSSPropertyBackgroundClip,
       CSSPropertyBackgroundOrigin};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, backgroundLonghand,
+      StylePropertyShorthand, backgroundShorthand,
       (backgroundProperties, WTF_ARRAY_LENGTH(backgroundProperties)));
-  return backgroundLonghand;
+  return backgroundShorthand;
 }
 
-const CSSPropertyLonghand& backgroundPositionLonghand() {
-  static const int backgroundPositionProperties[] = {
+const StylePropertyShorthand& backgroundPositionShorthand() {
+  static const CSSPropertyID backgroundPositionProperties[] = {
       CSSPropertyBackgroundPositionX, CSSPropertyBackgroundPositionY};
-  DEFINE_STATIC_LOCAL(CSSPropertyLonghand, backgroundPositionLonghand,
+  DEFINE_STATIC_LOCAL(StylePropertyShorthand, backgroundPositionLonghands,
                       (backgroundPositionProperties,
                        WTF_ARRAY_LENGTH(backgroundPositionProperties)));
-  return backgroundPositionLonghand;
+  return backgroundPositionLonghands;
 }
 
-const CSSPropertyLonghand& backgroundRepeatLonghand() {
-  static const int backgroundRepeatProperties[] = {
+const StylePropertyShorthand& backgroundRepeatShorthand() {
+  static const CSSPropertyID backgroundRepeatProperties[] = {
       CSSPropertyBackgroundRepeatX, CSSPropertyBackgroundRepeatY};
-  DEFINE_STATIC_LOCAL(CSSPropertyLonghand, backgroundRepeatLonghand,
+  DEFINE_STATIC_LOCAL(StylePropertyShorthand, backgroundRepeatLonghands,
                       (backgroundRepeatProperties,
                        WTF_ARRAY_LENGTH(backgroundRepeatProperties)));
-  return backgroundRepeatLonghand;
+  return backgroundRepeatLonghands;
 }
 
-const CSSPropertyLonghand& borderLonghand() {
+const StylePropertyShorthand& borderShorthand() {
   // Do not change the order of the following four shorthands, and keep them
   // together.
-  static const int borderProperties[4][3] = {
+  static const CSSPropertyID borderProperties[4][3] = {
       {CSSPropertyBorderTopColor, CSSPropertyBorderTopStyle,
        CSSPropertyBorderTopWidth},
       {CSSPropertyBorderRightColor, CSSPropertyBorderRightStyle,
@@ -71,182 +70,182 @@ const CSSPropertyLonghand& borderLonghand() {
       {CSSPropertyBorderLeftColor, CSSPropertyBorderLeftStyle,
        CSSPropertyBorderLeftWidth}};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, borderLonghand,
+      StylePropertyShorthand, borderLonghands,
       (borderProperties[0],
        sizeof(borderProperties) / sizeof(borderProperties[0][0])));
-  return borderLonghand;
+  return borderLonghands;
 }
 
-const CSSPropertyLonghand& borderAbridgedLonghand() {
-  static const int borderAbridgedProperties[] = {
+const StylePropertyShorthand& borderAbridgedShorthand() {
+  static const CSSPropertyID borderAbridgedProperties[] = {
       CSSPropertyBorderWidth, CSSPropertyBorderStyle, CSSPropertyBorderColor};
-  static const CSSPropertyLonghand* propertiesForInitialization[] = {
-      &borderWidthLonghand(), &borderStyleLonghand(), &borderColorLonghand(),
+  static const StylePropertyShorthand* propertiesForInitialization[] = {
+      &borderWidthShorthand(), &borderStyleShorthand(), &borderColorShorthand(),
   };
-  DEFINE_STATIC_LOCAL(CSSPropertyLonghand, borderAbridgedLonghand,
+  DEFINE_STATIC_LOCAL(StylePropertyShorthand, borderAbridgedLonghands,
                       (borderAbridgedProperties, propertiesForInitialization,
                        WTF_ARRAY_LENGTH(borderAbridgedProperties)));
-  return borderAbridgedLonghand;
+  return borderAbridgedLonghands;
 }
 
-const CSSPropertyLonghand& borderBottomLonghand() {
-  static const int borderBottomProperties[] = {CSSPropertyBorderBottomWidth,
-                                               CSSPropertyBorderBottomStyle,
-                                               CSSPropertyBorderBottomColor};
+const StylePropertyShorthand& borderBottomShorthand() {
+  static const CSSPropertyID borderBottomProperties[] = {
+      CSSPropertyBorderBottomWidth, CSSPropertyBorderBottomStyle,
+      CSSPropertyBorderBottomColor};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, borderBottomLonghand,
+      StylePropertyShorthand, borderBottomLonghands,
       (borderBottomProperties, WTF_ARRAY_LENGTH(borderBottomProperties)));
-  return borderBottomLonghand;
+  return borderBottomLonghands;
 }
 
-const CSSPropertyLonghand& borderColorLonghand() {
-  static const int borderColorProperties[] = {
+const StylePropertyShorthand& borderColorShorthand() {
+  static const CSSPropertyID borderColorProperties[] = {
       CSSPropertyBorderTopColor, CSSPropertyBorderRightColor,
       CSSPropertyBorderBottomColor, CSSPropertyBorderLeftColor};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, borderColorLonghand,
+      StylePropertyShorthand, borderColorLonghands,
       (borderColorProperties, WTF_ARRAY_LENGTH(borderColorProperties)));
-  return borderColorLonghand;
+  return borderColorLonghands;
 }
 
-const CSSPropertyLonghand& borderImageLonghand() {
-  static const int borderImageProperties[] = {
+const StylePropertyShorthand& borderImageShorthand() {
+  static const CSSPropertyID borderImageProperties[] = {
       CSSPropertyBorderImageSource, CSSPropertyBorderImageSlice,
       CSSPropertyBorderImageWidth, CSSPropertyBorderImageOutset,
       CSSPropertyBorderImageRepeat};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, borderImageLonghand,
+      StylePropertyShorthand, borderImageLonghands,
       (borderImageProperties, WTF_ARRAY_LENGTH(borderImageProperties)));
-  return borderImageLonghand;
+  return borderImageLonghands;
 }
 
-const CSSPropertyLonghand& borderLeftLonghand() {
-  static const int borderLeftProperties[] = {CSSPropertyBorderLeftWidth,
-                                             CSSPropertyBorderLeftStyle,
-                                             CSSPropertyBorderLeftColor};
+const StylePropertyShorthand& borderLeftShorthand() {
+  static const CSSPropertyID borderLeftProperties[] = {
+      CSSPropertyBorderLeftWidth, CSSPropertyBorderLeftStyle,
+      CSSPropertyBorderLeftColor};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, borderLeftLonghand,
+      StylePropertyShorthand, borderLeftLonghands,
       (borderLeftProperties, WTF_ARRAY_LENGTH(borderLeftProperties)));
-  return borderLeftLonghand;
+  return borderLeftLonghands;
 }
 
-const CSSPropertyLonghand& borderRadiusLonghand() {
-  static const int borderRadiusProperties[] = {
+const StylePropertyShorthand& borderRadiusShorthand() {
+  static const CSSPropertyID borderRadiusProperties[] = {
       CSSPropertyBorderTopRightRadius, CSSPropertyBorderTopLeftRadius,
       CSSPropertyBorderBottomLeftRadius, CSSPropertyBorderBottomRightRadius};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, borderRadiusLonghand,
+      StylePropertyShorthand, borderRadiusLonghands,
       (borderRadiusProperties, WTF_ARRAY_LENGTH(borderRadiusProperties)));
-  return borderRadiusLonghand;
+  return borderRadiusLonghands;
 }
 
-const CSSPropertyLonghand& borderRightLonghand() {
-  static const int borderRightProperties[] = {CSSPropertyBorderRightWidth,
-                                              CSSPropertyBorderRightStyle,
-                                              CSSPropertyBorderRightColor};
+const StylePropertyShorthand& borderRightShorthand() {
+  static const CSSPropertyID borderRightProperties[] = {
+      CSSPropertyBorderRightWidth, CSSPropertyBorderRightStyle,
+      CSSPropertyBorderRightColor};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, borderRightLonghand,
+      StylePropertyShorthand, borderRightLonghands,
       (borderRightProperties, WTF_ARRAY_LENGTH(borderRightProperties)));
-  return borderRightLonghand;
+  return borderRightLonghands;
 }
 
-const CSSPropertyLonghand& borderSpacingLonghand() {
-  static const int borderSpacingProperties[] = {
+const StylePropertyShorthand& borderSpacingShorthand() {
+  static const CSSPropertyID borderSpacingProperties[] = {
       CSSPropertyWebkitBorderHorizontalSpacing,
       CSSPropertyWebkitBorderVerticalSpacing};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, borderSpacingLonghand,
+      StylePropertyShorthand, borderSpacingLonghands,
       (borderSpacingProperties, WTF_ARRAY_LENGTH(borderSpacingProperties)));
-  return borderSpacingLonghand;
+  return borderSpacingLonghands;
 }
 
-const CSSPropertyLonghand& borderStyleLonghand() {
-  static const int borderStyleProperties[] = {
+const StylePropertyShorthand& borderStyleShorthand() {
+  static const CSSPropertyID borderStyleProperties[] = {
       CSSPropertyBorderTopStyle, CSSPropertyBorderRightStyle,
       CSSPropertyBorderBottomStyle, CSSPropertyBorderLeftStyle};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, borderStyleLonghand,
+      StylePropertyShorthand, borderStyleLonghands,
       (borderStyleProperties, WTF_ARRAY_LENGTH(borderStyleProperties)));
-  return borderStyleLonghand;
+  return borderStyleLonghands;
 }
 
-const CSSPropertyLonghand& borderTopLonghand() {
-  static const int borderTopProperties[] = {CSSPropertyBorderTopWidth,
-                                            CSSPropertyBorderTopStyle,
-                                            CSSPropertyBorderTopColor};
+const StylePropertyShorthand& borderTopShorthand() {
+  static const CSSPropertyID borderTopProperties[] = {
+      CSSPropertyBorderTopWidth, CSSPropertyBorderTopStyle,
+      CSSPropertyBorderTopColor};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, borderTopLonghand,
+      StylePropertyShorthand, borderTopLonghands,
       (borderTopProperties, WTF_ARRAY_LENGTH(borderTopProperties)));
-  return borderTopLonghand;
+  return borderTopLonghands;
 }
 
-const CSSPropertyLonghand& borderWidthLonghand() {
-  static const int borderWidthProperties[] = {
+const StylePropertyShorthand& borderWidthShorthand() {
+  static const CSSPropertyID borderWidthProperties[] = {
       CSSPropertyBorderTopWidth, CSSPropertyBorderRightWidth,
       CSSPropertyBorderBottomWidth, CSSPropertyBorderLeftWidth};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, borderWidthLonghand,
+      StylePropertyShorthand, borderWidthLonghands,
       (borderWidthProperties, WTF_ARRAY_LENGTH(borderWidthProperties)));
-  return borderWidthLonghand;
+  return borderWidthLonghands;
 }
 
-const CSSPropertyLonghand& listStyleLonghand() {
-  static const int listStyleProperties[] = {CSSPropertyListStyleType,
-                                            CSSPropertyListStylePosition,
-                                            CSSPropertyListStyleImage};
+const StylePropertyShorthand& listStyleShorthand() {
+  static const CSSPropertyID listStyleProperties[] = {
+      CSSPropertyListStyleType, CSSPropertyListStylePosition,
+      CSSPropertyListStyleImage};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, listStyleLonghand,
+      StylePropertyShorthand, listStyleLonghands,
       (listStyleProperties, WTF_ARRAY_LENGTH(listStyleProperties)));
-  return listStyleLonghand;
+  return listStyleLonghands;
 }
 
-const CSSPropertyLonghand& fontLonghand() {
-  static const int fontProperties[] = {
+const StylePropertyShorthand& fontShorthand() {
+  static const CSSPropertyID fontProperties[] = {
       CSSPropertyFontFamily,  CSSPropertyFontSize,   CSSPropertyFontStyle,
       CSSPropertyFontVariant, CSSPropertyFontWeight, CSSPropertyLineHeight};
-  DEFINE_STATIC_LOCAL(CSSPropertyLonghand, fontLonghand,
+  DEFINE_STATIC_LOCAL(StylePropertyShorthand, fontLonghands,
                       (fontProperties, WTF_ARRAY_LENGTH(fontProperties)));
-  return fontLonghand;
+  return fontLonghands;
 }
 
-const CSSPropertyLonghand& marginLonghand() {
-  static const int marginProperties[] = {
+const StylePropertyShorthand& marginShorthand() {
+  static const CSSPropertyID marginProperties[] = {
       CSSPropertyMarginTop, CSSPropertyMarginRight, CSSPropertyMarginBottom,
       CSSPropertyMarginLeft};
-  DEFINE_STATIC_LOCAL(CSSPropertyLonghand, marginLonghand,
+  DEFINE_STATIC_LOCAL(StylePropertyShorthand, marginLonghands,
                       (marginProperties, WTF_ARRAY_LENGTH(marginProperties)));
-  return marginLonghand;
+  return marginLonghands;
 }
 
-const CSSPropertyLonghand& outlineLonghand() {
-  static const int outlineProperties[] = {CSSPropertyOutlineColor,
-                                          CSSPropertyOutlineStyle,
-                                          CSSPropertyOutlineWidth};
-  DEFINE_STATIC_LOCAL(CSSPropertyLonghand, outlineLonghand,
+const StylePropertyShorthand& outlineShorthand() {
+  static const CSSPropertyID outlineProperties[] = {CSSPropertyOutlineColor,
+                                                    CSSPropertyOutlineStyle,
+                                                    CSSPropertyOutlineWidth};
+  DEFINE_STATIC_LOCAL(StylePropertyShorthand, outlineLonghands,
                       (outlineProperties, WTF_ARRAY_LENGTH(outlineProperties)));
-  return outlineLonghand;
+  return outlineLonghands;
 }
 
-const CSSPropertyLonghand& overflowLonghand() {
-  static const int overflowProperties[] = {CSSPropertyOverflowX,
-                                           CSSPropertyOverflowY};
+const StylePropertyShorthand& overflowShorthand() {
+  static const CSSPropertyID overflowProperties[] = {CSSPropertyOverflowX,
+                                                     CSSPropertyOverflowY};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, overflowLonghand,
+      StylePropertyShorthand, overflowLonghands,
       (overflowProperties, WTF_ARRAY_LENGTH(overflowProperties)));
-  return overflowLonghand;
+  return overflowLonghands;
 }
 
-const CSSPropertyLonghand& paddingLonghand() {
-  static const int paddingProperties[] = {
+const StylePropertyShorthand& paddingShorthand() {
+  static const CSSPropertyID paddingProperties[] = {
       CSSPropertyPaddingTop, CSSPropertyPaddingRight, CSSPropertyPaddingBottom,
       CSSPropertyPaddingLeft};
-  DEFINE_STATIC_LOCAL(CSSPropertyLonghand, paddingLonghand,
+  DEFINE_STATIC_LOCAL(StylePropertyShorthand, paddingLonghands,
                       (paddingProperties, WTF_ARRAY_LENGTH(paddingProperties)));
-  return paddingLonghand;
+  return paddingLonghands;
 }
 
-const CSSPropertyLonghand& webkitAnimationLonghand() {
-  static const int animationProperties[] = {
+const StylePropertyShorthand& webkitAnimationShorthand() {
+  static const CSSPropertyID animationProperties[] = {
       CSSPropertyWebkitAnimationName,
       CSSPropertyWebkitAnimationDuration,
       CSSPropertyWebkitAnimationTimingFunction,
@@ -255,261 +254,261 @@ const CSSPropertyLonghand& webkitAnimationLonghand() {
       CSSPropertyWebkitAnimationDirection,
       CSSPropertyWebkitAnimationFillMode};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitAnimationLonghand,
+      StylePropertyShorthand, webkitAnimationLonghands,
       (animationProperties, WTF_ARRAY_LENGTH(animationProperties)));
-  return webkitAnimationLonghand;
+  return webkitAnimationLonghands;
 }
 
-const CSSPropertyLonghand& webkitBorderAfterLonghand() {
-  static const int borderAfterProperties[] = {
+const StylePropertyShorthand& webkitBorderAfterShorthand() {
+  static const CSSPropertyID borderAfterProperties[] = {
       CSSPropertyWebkitBorderAfterWidth, CSSPropertyWebkitBorderAfterStyle,
       CSSPropertyWebkitBorderAfterColor};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitBorderAfterLonghand,
+      StylePropertyShorthand, webkitBorderAfterLonghands,
       (borderAfterProperties, WTF_ARRAY_LENGTH(borderAfterProperties)));
-  return webkitBorderAfterLonghand;
+  return webkitBorderAfterLonghands;
 }
 
-const CSSPropertyLonghand& webkitBorderBeforeLonghand() {
-  static const int borderBeforeProperties[] = {
+const StylePropertyShorthand& webkitBorderBeforeShorthand() {
+  static const CSSPropertyID borderBeforeProperties[] = {
       CSSPropertyWebkitBorderBeforeWidth, CSSPropertyWebkitBorderBeforeStyle,
       CSSPropertyWebkitBorderBeforeColor};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitBorderBeforeLonghand,
+      StylePropertyShorthand, webkitBorderBeforeLonghands,
       (borderBeforeProperties, WTF_ARRAY_LENGTH(borderBeforeProperties)));
-  return webkitBorderBeforeLonghand;
+  return webkitBorderBeforeLonghands;
 }
 
-const CSSPropertyLonghand& webkitBorderEndLonghand() {
-  static const int borderEndProperties[] = {CSSPropertyWebkitBorderEndWidth,
-                                            CSSPropertyWebkitBorderEndStyle,
-                                            CSSPropertyWebkitBorderEndColor};
+const StylePropertyShorthand& webkitBorderEndShorthand() {
+  static const CSSPropertyID borderEndProperties[] = {
+      CSSPropertyWebkitBorderEndWidth, CSSPropertyWebkitBorderEndStyle,
+      CSSPropertyWebkitBorderEndColor};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitBorderEndLonghand,
+      StylePropertyShorthand, webkitBorderEndLonghands,
       (borderEndProperties, WTF_ARRAY_LENGTH(borderEndProperties)));
-  return webkitBorderEndLonghand;
+  return webkitBorderEndLonghands;
 }
 
-const CSSPropertyLonghand& webkitBorderStartLonghand() {
-  static const int borderStartProperties[] = {
+const StylePropertyShorthand& webkitBorderStartShorthand() {
+  static const CSSPropertyID borderStartProperties[] = {
       CSSPropertyWebkitBorderStartWidth, CSSPropertyWebkitBorderStartStyle,
       CSSPropertyWebkitBorderStartColor};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitBorderStartLonghand,
+      StylePropertyShorthand, webkitBorderStartLonghands,
       (borderStartProperties, WTF_ARRAY_LENGTH(borderStartProperties)));
-  return webkitBorderStartLonghand;
+  return webkitBorderStartLonghands;
 }
 
-const CSSPropertyLonghand& webkitColumnsLonghand() {
-  static const int columnsProperties[] = {CSSPropertyWebkitColumnWidth,
-                                          CSSPropertyWebkitColumnCount};
-  DEFINE_STATIC_LOCAL(CSSPropertyLonghand, webkitColumnsLonghand,
+const StylePropertyShorthand& webkitColumnsShorthand() {
+  static const CSSPropertyID columnsProperties[] = {
+      CSSPropertyWebkitColumnWidth, CSSPropertyWebkitColumnCount};
+  DEFINE_STATIC_LOCAL(StylePropertyShorthand, webkitColumnsLonghands,
                       (columnsProperties, WTF_ARRAY_LENGTH(columnsProperties)));
-  return webkitColumnsLonghand;
+  return webkitColumnsLonghands;
 }
 
-const CSSPropertyLonghand& webkitColumnRuleLonghand() {
-  static const int columnRuleProperties[] = {
+const StylePropertyShorthand& webkitColumnRuleShorthand() {
+  static const CSSPropertyID columnRuleProperties[] = {
       CSSPropertyWebkitColumnRuleWidth, CSSPropertyWebkitColumnRuleStyle,
       CSSPropertyWebkitColumnRuleColor,
   };
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitColumnRuleLonghand,
+      StylePropertyShorthand, webkitColumnRuleLonghands,
       (columnRuleProperties, WTF_ARRAY_LENGTH(columnRuleProperties)));
-  return webkitColumnRuleLonghand;
+  return webkitColumnRuleLonghands;
 }
 
-const CSSPropertyLonghand& webkitFlexFlowLonghand() {
-  static const int flexFlowProperties[] = {CSSPropertyWebkitFlexDirection,
-                                           CSSPropertyWebkitFlexWrap};
+const StylePropertyShorthand& webkitFlexFlowShorthand() {
+  static const CSSPropertyID flexFlowProperties[] = {
+      CSSPropertyWebkitFlexDirection, CSSPropertyWebkitFlexWrap};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitFlexFlowLonghand,
+      StylePropertyShorthand, webkitFlexFlowLonghands,
       (flexFlowProperties, WTF_ARRAY_LENGTH(flexFlowProperties)));
-  return webkitFlexFlowLonghand;
+  return webkitFlexFlowLonghands;
 }
 
-const CSSPropertyLonghand& webkitMarginCollapseLonghand() {
-  static const int marginCollapseProperties[] = {
+const StylePropertyShorthand& webkitMarginCollapseShorthand() {
+  static const CSSPropertyID marginCollapseProperties[] = {
       CSSPropertyWebkitMarginBeforeCollapse,
       CSSPropertyWebkitMarginAfterCollapse};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitMarginCollapseLonghand,
+      StylePropertyShorthand, webkitMarginCollapseLonghands,
       (marginCollapseProperties, WTF_ARRAY_LENGTH(marginCollapseProperties)));
-  return webkitMarginCollapseLonghand;
+  return webkitMarginCollapseLonghands;
 }
 
-const CSSPropertyLonghand& webkitMarqueeLonghand() {
-  static const int marqueeProperties[] = {
+const StylePropertyShorthand& webkitMarqueeShorthand() {
+  static const CSSPropertyID marqueeProperties[] = {
       CSSPropertyWebkitMarqueeDirection, CSSPropertyWebkitMarqueeIncrement,
       CSSPropertyWebkitMarqueeRepetition, CSSPropertyWebkitMarqueeStyle,
       CSSPropertyWebkitMarqueeSpeed};
-  DEFINE_STATIC_LOCAL(CSSPropertyLonghand, webkitMarqueeLonghand,
+  DEFINE_STATIC_LOCAL(StylePropertyShorthand, webkitMarqueeLonghands,
                       (marqueeProperties, WTF_ARRAY_LENGTH(marqueeProperties)));
-  return webkitMarqueeLonghand;
+  return webkitMarqueeLonghands;
 }
 
-const CSSPropertyLonghand& webkitMaskLonghand() {
-  static const int maskProperties[] = {
+const StylePropertyShorthand& webkitMaskShorthand() {
+  static const CSSPropertyID maskProperties[] = {
       CSSPropertyWebkitMaskImage,     CSSPropertyWebkitMaskRepeatX,
       CSSPropertyWebkitMaskRepeatY,   CSSPropertyWebkitMaskAttachment,
       CSSPropertyWebkitMaskPositionX, CSSPropertyWebkitMaskPositionY,
       CSSPropertyWebkitMaskClip,      CSSPropertyWebkitMaskOrigin};
-  DEFINE_STATIC_LOCAL(CSSPropertyLonghand, webkitMaskLonghand,
+  DEFINE_STATIC_LOCAL(StylePropertyShorthand, webkitMaskLonghands,
                       (maskProperties, WTF_ARRAY_LENGTH(maskProperties)));
-  return webkitMaskLonghand;
+  return webkitMaskLonghands;
 }
 
-const CSSPropertyLonghand& webkitMaskPositionLonghand() {
-  static const int maskPositionProperties[] = {CSSPropertyWebkitMaskPositionX,
-                                               CSSPropertyWebkitMaskPositionY};
+const StylePropertyShorthand& webkitMaskPositionShorthand() {
+  static const CSSPropertyID maskPositionProperties[] = {
+      CSSPropertyWebkitMaskPositionX, CSSPropertyWebkitMaskPositionY};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitMaskPositionLonghand,
+      StylePropertyShorthand, webkitMaskPositionLonghands,
       (maskPositionProperties, WTF_ARRAY_LENGTH(maskPositionProperties)));
-  return webkitMaskPositionLonghand;
+  return webkitMaskPositionLonghands;
 }
 
-const CSSPropertyLonghand& webkitMaskRepeatLonghand() {
-  static const int maskRepeatProperties[] = {CSSPropertyWebkitMaskRepeatX,
-                                             CSSPropertyWebkitMaskRepeatY};
+const StylePropertyShorthand& webkitMaskRepeatShorthand() {
+  static const CSSPropertyID maskRepeatProperties[] = {
+      CSSPropertyWebkitMaskRepeatX, CSSPropertyWebkitMaskRepeatY};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitMaskRepeatLonghand,
+      StylePropertyShorthand, webkitMaskRepeatLonghands,
       (maskRepeatProperties, WTF_ARRAY_LENGTH(maskRepeatProperties)));
-  return webkitMaskRepeatLonghand;
+  return webkitMaskRepeatLonghands;
 }
 
-const CSSPropertyLonghand& webkitTextEmphasisLonghand() {
-  static const int textEmphasisProperties[] = {
+const StylePropertyShorthand& webkitTextEmphasisShorthand() {
+  static const CSSPropertyID textEmphasisProperties[] = {
       CSSPropertyWebkitTextEmphasisStyle, CSSPropertyWebkitTextEmphasisColor};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitTextEmphasisLonghand,
+      StylePropertyShorthand, webkitTextEmphasisLonghands,
       (textEmphasisProperties, WTF_ARRAY_LENGTH(textEmphasisProperties)));
-  return webkitTextEmphasisLonghand;
+  return webkitTextEmphasisLonghands;
 }
 
-const CSSPropertyLonghand& webkitTextStrokeLonghand() {
-  static const int textStrokeProperties[] = {CSSPropertyWebkitTextStrokeWidth,
-                                             CSSPropertyWebkitTextStrokeColor};
+const StylePropertyShorthand& webkitTextStrokeShorthand() {
+  static const CSSPropertyID textStrokeProperties[] = {
+      CSSPropertyWebkitTextStrokeWidth, CSSPropertyWebkitTextStrokeColor};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitTextStrokeLonghand,
+      StylePropertyShorthand, webkitTextStrokeLonghands,
       (textStrokeProperties, WTF_ARRAY_LENGTH(textStrokeProperties)));
-  return webkitTextStrokeLonghand;
+  return webkitTextStrokeLonghands;
 }
 
-const CSSPropertyLonghand& webkitTransitionLonghand() {
-  static const int transitionProperties[] = {
+const StylePropertyShorthand& webkitTransitionShorthand() {
+  static const CSSPropertyID transitionProperties[] = {
       CSSPropertyWebkitTransitionProperty, CSSPropertyWebkitTransitionDuration,
       CSSPropertyWebkitTransitionTimingFunction,
       CSSPropertyWebkitTransitionDelay};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitTransitionLonghand,
+      StylePropertyShorthand, webkitTransitionLonghands,
       (transitionProperties, WTF_ARRAY_LENGTH(transitionProperties)));
-  return webkitTransitionLonghand;
+  return webkitTransitionLonghands;
 }
 
-const CSSPropertyLonghand& webkitTransformOriginLonghand() {
-  static const int transformOriginProperties[] = {
+const StylePropertyShorthand& webkitTransformOriginShorthand() {
+  static const CSSPropertyID transformOriginProperties[] = {
       CSSPropertyWebkitTransformOriginX, CSSPropertyWebkitTransformOriginY,
       CSSPropertyWebkitTransformOriginZ};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitTransformOriginLonghand,
+      StylePropertyShorthand, webkitTransformOriginLonghands,
       (transformOriginProperties, WTF_ARRAY_LENGTH(transformOriginProperties)));
-  return webkitTransformOriginLonghand;
+  return webkitTransformOriginLonghands;
 }
 
-const CSSPropertyLonghand& webkitWrapLonghand() {
-  static const int webkitWrapProperties[] = {CSSPropertyWebkitWrapFlow,
-                                             CSSPropertyWebkitWrapMargin,
-                                             CSSPropertyWebkitWrapPadding};
+const StylePropertyShorthand& webkitWrapShorthand() {
+  static const CSSPropertyID webkitWrapProperties[] = {
+      CSSPropertyWebkitWrapFlow, CSSPropertyWebkitWrapMargin,
+      CSSPropertyWebkitWrapPadding};
   DEFINE_STATIC_LOCAL(
-      CSSPropertyLonghand, webkitWrapLonghand,
+      StylePropertyShorthand, webkitWrapLonghands,
       (webkitWrapProperties, WTF_ARRAY_LENGTH(webkitWrapProperties)));
-  return webkitWrapLonghand;
+  return webkitWrapLonghands;
 }
 
 // Returns an empty list if the property is not a shorthand
-const CSSPropertyLonghand& longhandForProperty(int propertyID) {
+const StylePropertyShorthand& shorthandForProperty(int propertyID) {
   switch (propertyID) {
     case CSSPropertyBackground:
-      return backgroundLonghand();
+      return backgroundShorthand();
     case CSSPropertyBackgroundPosition:
-      return backgroundPositionLonghand();
+      return backgroundPositionShorthand();
     case CSSPropertyBackgroundRepeat:
-      return backgroundRepeatLonghand();
+      return backgroundRepeatShorthand();
     case CSSPropertyBorder:
-      return borderLonghand();
+      return borderShorthand();
     case CSSPropertyBorderBottom:
-      return borderBottomLonghand();
+      return borderBottomShorthand();
     case CSSPropertyBorderColor:
-      return borderColorLonghand();
+      return borderColorShorthand();
     case CSSPropertyBorderImage:
-      return borderImageLonghand();
+      return borderImageShorthand();
     case CSSPropertyBorderLeft:
-      return borderLeftLonghand();
+      return borderLeftShorthand();
     case CSSPropertyBorderRadius:
-      return borderRadiusLonghand();
+      return borderRadiusShorthand();
     case CSSPropertyBorderRight:
-      return borderRightLonghand();
+      return borderRightShorthand();
     case CSSPropertyBorderSpacing:
-      return borderSpacingLonghand();
+      return borderSpacingShorthand();
     case CSSPropertyBorderStyle:
-      return borderStyleLonghand();
+      return borderStyleShorthand();
     case CSSPropertyBorderTop:
-      return borderTopLonghand();
+      return borderTopShorthand();
     case CSSPropertyBorderWidth:
-      return borderWidthLonghand();
+      return borderWidthShorthand();
     case CSSPropertyListStyle:
-      return listStyleLonghand();
+      return listStyleShorthand();
     case CSSPropertyFont:
-      return fontLonghand();
+      return fontShorthand();
     case CSSPropertyMargin:
-      return marginLonghand();
+      return marginShorthand();
     case CSSPropertyOutline:
-      return outlineLonghand();
+      return outlineShorthand();
     case CSSPropertyOverflow:
-      return overflowLonghand();
+      return overflowShorthand();
     case CSSPropertyPadding:
-      return paddingLonghand();
+      return paddingShorthand();
     case CSSPropertyWebkitAnimation:
-      return webkitAnimationLonghand();
+      return webkitAnimationShorthand();
     case CSSPropertyWebkitBorderAfter:
-      return webkitBorderAfterLonghand();
+      return webkitBorderAfterShorthand();
     case CSSPropertyWebkitBorderBefore:
-      return webkitBorderBeforeLonghand();
+      return webkitBorderBeforeShorthand();
     case CSSPropertyWebkitBorderEnd:
-      return webkitBorderEndLonghand();
+      return webkitBorderEndShorthand();
     case CSSPropertyWebkitBorderStart:
-      return webkitBorderStartLonghand();
+      return webkitBorderStartShorthand();
     case CSSPropertyWebkitBorderRadius:
-      return borderRadiusLonghand();
+      return borderRadiusShorthand();
     case CSSPropertyWebkitColumns:
-      return webkitColumnsLonghand();
+      return webkitColumnsShorthand();
     case CSSPropertyWebkitColumnRule:
-      return webkitColumnRuleLonghand();
+      return webkitColumnRuleShorthand();
     case CSSPropertyWebkitFlexFlow:
-      return webkitFlexFlowLonghand();
+      return webkitFlexFlowShorthand();
     case CSSPropertyWebkitMarginCollapse:
-      return webkitMarginCollapseLonghand();
+      return webkitMarginCollapseShorthand();
     case CSSPropertyWebkitMarquee:
-      return webkitMarqueeLonghand();
+      return webkitMarqueeShorthand();
     case CSSPropertyWebkitMask:
-      return webkitMaskLonghand();
+      return webkitMaskShorthand();
     case CSSPropertyWebkitMaskPosition:
-      return webkitMaskPositionLonghand();
+      return webkitMaskPositionShorthand();
     case CSSPropertyWebkitMaskRepeat:
-      return webkitMaskRepeatLonghand();
+      return webkitMaskRepeatShorthand();
     case CSSPropertyWebkitTextEmphasis:
-      return webkitTextEmphasisLonghand();
+      return webkitTextEmphasisShorthand();
     case CSSPropertyWebkitTextStroke:
-      return webkitTextStrokeLonghand();
+      return webkitTextStrokeShorthand();
     case CSSPropertyWebkitTransition:
-      return webkitTransitionLonghand();
+      return webkitTransitionShorthand();
     case CSSPropertyWebkitTransformOrigin:
-      return webkitTransformOriginLonghand();
+      return webkitTransformOriginShorthand();
     case CSSPropertyWebkitWrap:
-      return webkitWrapLonghand();
+      return webkitWrapShorthand();
     default: {
-      DEFINE_STATIC_LOCAL(CSSPropertyLonghand, defaultLonghand, ());
-      return defaultLonghand;
+      DEFINE_STATIC_LOCAL(StylePropertyShorthand, emptyShorthand, ());
+      return emptyShorthand;
     }
   }
 }

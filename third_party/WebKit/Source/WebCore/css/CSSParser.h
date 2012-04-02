@@ -30,6 +30,7 @@
 #include "CSSParserMode.h"
 #include "CSSParserValues.h"
 #include "CSSProperty.h"
+#include "CSSPropertyNames.h"
 #include "CSSPropertySourceData.h"
 #include "CSSSelector.h"
 #include "Color.h"
@@ -48,7 +49,6 @@ namespace WebCore {
 
 class CSSBorderImageSliceValue;
 class CSSPrimitiveValue;
-class CSSPropertyLonghand;
 class CSSValuePool;
 class CSSProperty;
 class CSSRule;
@@ -61,6 +61,7 @@ class Document;
 class MediaQueryExp;
 class MediaQuerySet;
 class StylePropertySet;
+class StylePropertyShorthand;
 class StyleKeyframe;
 class StyledElement;
 class WebKitCSSKeyframesRule;
@@ -108,8 +109,10 @@ class CSSParser {
   bool hasProperties() const { return !m_parsedProperties.isEmpty(); }
 
   bool parseValue(int propId, bool important);
-  bool parseShorthand(int, const CSSPropertyLonghand&, bool);
-  bool parse4Values(int propId, const int* properties, bool important);
+  bool parseShorthand(int, const StylePropertyShorthand&, bool);
+  bool parse4Values(int propId,
+                    const CSSPropertyID* properties,
+                    bool important);
   bool parseContent(int propId, bool important);
   bool parseQuotes(int propId, bool important);
 
@@ -144,7 +147,7 @@ class CSSParser {
                          RefPtr<CSSValue>&,
                          RefPtr<CSSValue>&);
   bool parseFillShorthand(int propId,
-                          const int* properties,
+                          const CSSPropertyID* properties,
                           int numProperties,
                           bool important);
 

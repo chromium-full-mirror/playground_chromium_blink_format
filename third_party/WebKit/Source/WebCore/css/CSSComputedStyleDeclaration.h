@@ -29,7 +29,6 @@
 namespace WebCore {
 
 class CSSPrimitiveValue;
-class CSSPropertyLonghand;
 class CSSValueList;
 class CSSValuePool;
 class Color;
@@ -38,6 +37,7 @@ class RenderStyle;
 class SVGPaint;
 class ShadowData;
 class StylePropertySet;
+class StylePropertyShorthand;
 
 #if ENABLE(CSS_SHADERS)
 class CustomFilterNumberParameter;
@@ -75,7 +75,7 @@ class CSSComputedStyleDeclaration : public CSSStyleDeclaration {
                                               EUpdateLayout) const;
 #endif
 
-  PassRefPtr<StylePropertySet> copyPropertiesInSet(const int* set,
+  PassRefPtr<StylePropertySet> copyPropertiesInSet(const CSSPropertyID* set,
                                                    unsigned length) const;
 
  private:
@@ -130,9 +130,9 @@ class CSSComputedStyleDeclaration : public CSSStyleDeclaration {
 #endif
 
   PassRefPtr<CSSValueList> getCSSPropertyValuesForShorthandProperties(
-      const CSSPropertyLonghand&) const;
+      const StylePropertyShorthand&) const;
   PassRefPtr<CSSValueList> getCSSPropertyValuesForSidesShorthand(
-      const CSSPropertyLonghand&) const;
+      const StylePropertyShorthand&) const;
 
   RefPtr<Node> m_node;
   PseudoId m_pseudoElementSpecifier;
