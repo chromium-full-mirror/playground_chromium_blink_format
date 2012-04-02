@@ -1927,8 +1927,6 @@ void FrameLoader::commitProvisionalLoad() {
 
     pageCache()->remove(history()->currentItem());
 
-    m_documentLoader->setPrimaryLoadComplete(true);
-
     // FIXME: Why only this frame and not parent frames?
     checkLoadCompleteForThisFrame();
   }
@@ -2432,8 +2430,7 @@ void FrameLoader::continueLoadAfterWillSubmitForm() {
   if (!m_provisionalDocumentLoader)
     return;
 
-  // DocumentLoader calls back to our prepareForLoadStart
-  m_provisionalDocumentLoader->prepareForLoadStart();
+  prepareForLoadStart();
 
   // The load might be cancelled inside of prepareForLoadStart(), nulling out
   // the m_provisionalDocumentLoader,
@@ -3256,7 +3253,7 @@ void FrameLoader::loadProvisionalItemFromCachedPage() {
       provisionalDocumentLoader(),
       provisionalDocumentLoader()->url().string().utf8().data());
 
-  provisionalLoader->prepareForLoadStart();
+  prepareForLoadStart();
 
   m_loadingFromCachedPage = true;
 
