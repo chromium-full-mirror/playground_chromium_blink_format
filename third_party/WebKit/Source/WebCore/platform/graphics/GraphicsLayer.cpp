@@ -96,6 +96,10 @@ GraphicsLayer::~GraphicsLayer() {
   if (m_client)
     m_client->verifyNotPainting();
 #endif
+
+  if (m_replicatedLayer)
+    m_replicatedLayer->setReplicatedByLayer(0);
+
   removeAllChildren();
   removeFromParent();
 }
@@ -247,6 +251,12 @@ void GraphicsLayer::noteDeviceOrPageScaleFactorChangedIncludingDescendants() {
 }
 
 void GraphicsLayer::setReplicatedByLayer(GraphicsLayer* layer) {
+  if (m_replicaLayer == layer)
+    return;
+
+  if (m_replicaLayer)
+    m_replicaLayer->setReplicatedLayer(0);
+
   if (layer)
     layer->setReplicatedLayer(this);
 
