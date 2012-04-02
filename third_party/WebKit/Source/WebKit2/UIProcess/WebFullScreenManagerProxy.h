@@ -44,6 +44,8 @@ class IntRect;
 
 #if PLATFORM(MAC)
 OBJC_CLASS WKView;
+#elif PLATFORM(GTK)
+typedef struct _WebKitWebViewBase WebKitWebViewBase;
 #endif
 
 namespace WebKit {
@@ -58,8 +60,7 @@ typedef WebView PlatformWebView;
 // here.
 typedef QObject PlatformWebView;
 #elif PLATFORM(GTK)
-class WebView;
-typedef WebView PlatformWebView;
+typedef WebKitWebViewBase PlatformWebView;
 #endif
 
 class WebPageProxy;
