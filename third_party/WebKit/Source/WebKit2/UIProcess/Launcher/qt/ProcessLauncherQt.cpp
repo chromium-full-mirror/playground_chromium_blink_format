@@ -28,9 +28,10 @@
 #include "ProcessLauncher.h"
 
 #include "Connection.h"
-#include "ProcessExecutablePath.h"
 #include "WebProcess.h"
+#include <QCoreApplication>
 #include <QDebug>
+#include <QFile>
 #include <QLocalServer>
 #include <QMetaType>
 #include <QProcess>
@@ -98,10 +99,16 @@ void QtWebProcess::setupChildProcess() {
 }
 
 void ProcessLauncher::launchProcess() {
-  QString commandLine = QLatin1String("%1 %2");
-  commandLine = commandLine.arg(m_launchOptions.processType == WebProcess
-                                    ? executablePathOfWebProcess()
-                                    : executablePathOfPluginProcess());
+  QString applicationPath = QLatin1String("%1 %2");
+
+  if (QFile::exists(QCoreApplication::applicationDirPath() +
+                    QLatin1String("/QtWebProcess"))) {
+    applicationPath =
+        applicationPath.arg(QCoreApplication::applicationDirPath() +
+                            QLatin1String("/QtWebProcess"));
+  } else {
+    applicationPath = applicationPath.arg(QLatin1String("QtWebProcess"));
+  }
 
 #if OS(DARWIN)
   // Create the listening port.
@@ -121,7 +128,7 @@ void ProcessLauncher::launchProcess() {
       0);
   ASSERT_UNUSED(kr, kr == KERN_SUCCESS);
 
-  commandLine = commandLine.arg(serviceName);
+  QString program(applicationPath.arg(serviceName));
 #else
   int sockets[2];
   if (socketpair(AF_UNIX, SOCKET_TYPE, 0, sockets) == -1) {
@@ -143,12 +150,12 @@ void ProcessLauncher::launchProcess() {
   }
 
   int connector = sockets[1];
-  commandLine = commandLine.arg(sockets[0]);
+  QString program(applicationPath.arg(sockets[0]));
 #endif
 
   QProcess* webProcess = new QtWebProcess();
   webProcess->setProcessChannelMode(QProcess::ForwardedChannels);
-  webProcess->start(commandLine);
+  webProcess->start(program);
 
 #if !OS(DARWIN)
   // Don't expose the web socket to possible future web processes
@@ -162,7 +169,7 @@ void ProcessLauncher::launchProcess() {
 #endif
 
   if (!webProcess->waitForStarted()) {
-    qDebug() << "Failed to start" << commandLine;
+    qDebug() << "Failed to start" << program;
     ASSERT_NOT_REACHED();
 #if OS(DARWIN)
     mach_port_deallocate(mach_task_self(), connector);
