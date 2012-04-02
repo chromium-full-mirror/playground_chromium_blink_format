@@ -324,7 +324,7 @@ void RenderFlexibleBox::repositionLogicalHeightDependentFlexItems(
     WTF::Vector<LineContext>& lineContexts,
     LayoutUnit& oldClientAfterEdge) {
   LayoutUnit crossAxisStartEdge =
-      lineContexts.isEmpty() ? 0 : lineContexts[0].crossAxisOffset;
+      lineContexts.isEmpty() ? zeroLayoutUnit : lineContexts[0].crossAxisOffset;
   packFlexLines(iterator, lineContexts);
 
   // If we have a single line flexbox, the line height is all the available
@@ -1286,7 +1286,7 @@ void RenderFlexibleBox::applyStretchAlignmentToChild(
     // FIXME: Handle min-width and max-width.
     LayoutUnit childWidth =
         lineCrossAxisExtent - crossAxisMarginExtentForChild(child);
-    child->setOverrideWidth(std::max(0, childWidth));
+    child->setOverrideWidth(std::max(zeroLayoutUnit, childWidth));
     child->setChildNeedsLayout(true);
     child->layoutIfNeeded();
   }

@@ -162,7 +162,7 @@ void RenderReplaced::paint(PaintInfo& paintInfo,
   if (drawSelectionTint) {
     LayoutRect selectionPaintingRect = localSelectionRect();
     selectionPaintingRect.moveBy(adjustedPaintOffset);
-    paintInfo.context->fillRect(selectionPaintingRect,
+    paintInfo.context->fillRect(pixelSnappedIntRect(selectionPaintingRect),
                                 selectionBackgroundColor(),
                                 style()->colorSpace());
   }
@@ -426,8 +426,9 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
             minimumValueForLength(style()->marginStart(), logicalWidth);
         LayoutUnit marginEnd =
             minimumValueForLength(style()->marginEnd(), logicalWidth);
-        logicalWidth = max(0, logicalWidth - (marginStart + marginEnd +
-                                              (width() - clientWidth())));
+        logicalWidth =
+            max(zeroLayoutUnit, logicalWidth - (marginStart + marginEnd +
+                                                (width() - clientWidth())));
         if (isPercentageIntrinsicSize)
           logicalWidth = roundToInt(logicalWidth * intrinsicSize.width() / 100);
         return computeReplacedLogicalWidthRespectingMinMaxWidth(
@@ -523,11 +524,11 @@ void RenderReplaced::computePreferredLogicalWidths() {
       computeReplacedLogicalWidth(false) + borderAndPadding;
 
   if (style()->maxWidth().isFixed())
-    m_maxPreferredLogicalWidth =
-        min(m_maxPreferredLogicalWidth,
-            style()->maxWidth().value() + (style()->boxSizing() == CONTENT_BOX
-                                               ? borderAndPadding
-                                               : zeroLayoutUnit));
+    m_maxPreferredLogicalWidth = min<LayoutUnit>(
+        m_maxPreferredLogicalWidth,
+        style()->maxWidth().value() + (style()->boxSizing() == CONTENT_BOX
+                                           ? borderAndPadding
+                                           : zeroLayoutUnit));
 
   if (hasRelativeDimensions())
     m_minPreferredLogicalWidth = 0;
