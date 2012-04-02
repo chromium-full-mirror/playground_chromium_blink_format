@@ -107,6 +107,7 @@ void ArgumentCoder<ResourceError>::encode(ArgumentEncoder* encoder,
   encoder->encode(resourceError.errorCode());
   encoder->encode(resourceError.failingURL());
   encoder->encode(resourceError.localizedDescription());
+  encoder->encode(resourceError.isCancellation());
 }
 
 bool ArgumentCoder<ResourceError>::decode(ArgumentDecoder* decoder,
@@ -127,8 +128,13 @@ bool ArgumentCoder<ResourceError>::decode(ArgumentDecoder* decoder,
   if (!decoder->decode(localizedDescription))
     return false;
 
+  bool isCancellation;
+  if (!decoder->decode(isCancellation))
+    return false;
+
   resourceError =
       ResourceError(domain, errorCode, failingURL, localizedDescription);
+  resourceError.setIsCancellation(isCancellation);
   return true;
 }
 
