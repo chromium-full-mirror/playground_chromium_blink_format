@@ -238,6 +238,13 @@ WK_EXPORT void WKPreferencesSetInspectorUsesWebKitUserInterface(
 WK_EXPORT bool WKPreferencesGetInspectorUsesWebKitUserInterface(
     WKPreferencesRef preferencesRef);
 
+// Defaults to true.
+WK_EXPORT void WKPreferencesSetJavaEnabledForLocalFiles(
+    WKPreferencesRef preferences,
+    bool javaEnabled);
+WK_EXPORT bool WKPreferencesGetJavaEnabledForLocalFiles(
+    WKPreferencesRef preferences);
+
 WK_EXPORT void WKPreferencesResetTestRunnerOverrides(
     WKPreferencesRef preferencesRef);
 

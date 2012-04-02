@@ -1946,6 +1946,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getBoolValueForKey(WebPreferencesKey::pluginsEnabledKey()));
   settings->setJavaEnabled(
       store.getBoolValueForKey(WebPreferencesKey::javaEnabledKey()));
+  settings->setJavaEnabledForLocalFiles(store.getBoolValueForKey(
+      WebPreferencesKey::javaEnabledForLocalFilesKey()));
   settings->setOfflineWebApplicationCacheEnabled(store.getBoolValueForKey(
       WebPreferencesKey::offlineWebApplicationCacheEnabledKey()));
   settings->setLocalStorageEnabled(
