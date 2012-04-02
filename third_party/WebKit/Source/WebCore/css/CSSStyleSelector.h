@@ -79,13 +79,14 @@ class StyleKeyframe;
 class StylePendingImage;
 class StylePropertySet;
 class StyleRule;
+class StyleRuleKeyframes;
+class StyleRulePage;
+class StyleRuleRegion;
 class StyleShader;
 class StyleSheet;
 class StyleSheetList;
 class StyledElement;
-class WebKitCSSKeyframesRule;
 class WebKitCSSFilterValue;
-class WebKitCSSRegionRule;
 class WebKitCSSShaderValue;
 
 #if ENABLE(CSS_SHADERS)
@@ -288,7 +289,7 @@ class CSSStyleSelector {
     m_checker.visitedStateChanged(visitedHash);
   }
 
-  void addKeyframeStyle(PassRefPtr<WebKitCSSKeyframesRule>);
+  void addKeyframeStyle(PassRefPtr<StyleRuleKeyframes>);
 
   bool checkRegionStyle(Element* regionElement);
 
@@ -467,8 +468,8 @@ class CSSStyleSelector {
                       bool isLeftPage,
                       bool isFirstPage,
                       const String& pageName);
-  void matchPageRulesForList(Vector<CSSPageRule*>& matchedRules,
-                             const Vector<CSSPageRule*>&,
+  void matchPageRulesForList(Vector<StyleRulePage*>& matchedRules,
+                             const Vector<StyleRulePage*>&,
                              bool isLeftPage,
                              bool isFirstPage,
                              const String& pageName);
@@ -489,7 +490,7 @@ class CSSStyleSelector {
   FillLayer m_backgroundData;
   Color m_backgroundColor;
 
-  typedef HashMap<AtomicStringImpl*, RefPtr<WebKitCSSKeyframesRule>>
+  typedef HashMap<AtomicStringImpl*, RefPtr<StyleRuleKeyframes>>
       KeyframesRuleMap;
   KeyframesRuleMap m_keyframesRuleMap;
 

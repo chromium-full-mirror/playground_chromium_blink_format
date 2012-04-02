@@ -23,23 +23,23 @@
 #define CSSPageRule_h
 
 #include "CSSRule.h"
-#include "CSSSelectorList.h"
-#include "PropertySetCSSStyleDeclaration.h"
-#include "StylePropertySet.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
 
-class CSSSelector;
-class CSSSelectorList;
+class CSSStyleDeclaration;
+class CSSStyleSheet;
+class StyleRulePage;
 class StyleRuleCSSStyleDeclaration;
 
 class CSSPageRule : public CSSRule {
  public:
-  static PassRefPtr<CSSPageRule> create(CSSStyleSheet* parent) {
-    return adoptRef(new CSSPageRule(parent));
+  static PassRefPtr<CSSPageRule> create(StyleRulePage* rule,
+                                        CSSStyleSheet* sheet) {
+    return adoptRef(new CSSPageRule(rule, sheet));
   }
+
   ~CSSPageRule();
 
   CSSStyleDeclaration* style() const;
@@ -49,19 +49,10 @@ class CSSPageRule : public CSSRule {
 
   String cssText() const;
 
-  const CSSSelector* selector() const { return m_selectorList.first(); }
-  StylePropertySet* properties() const { return m_style.get(); }
-
-  void adoptSelectorVector(Vector<OwnPtr<CSSParserSelector>>& selectors) {
-    m_selectorList.adoptSelectorVector(selectors);
-  }
-  void setDeclaration(PassRefPtr<StylePropertySet> style) { m_style = style; }
-
  private:
-  CSSPageRule(CSSStyleSheet* parent);
+  CSSPageRule(StyleRulePage*, CSSStyleSheet*);
 
-  RefPtr<StylePropertySet> m_style;
-  CSSSelectorList m_selectorList;
+  RefPtr<StyleRulePage> m_pageRule;
 
   mutable RefPtr<StyleRuleCSSStyleDeclaration> m_propertiesCSSOMWrapper;
 };

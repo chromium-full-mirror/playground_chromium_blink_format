@@ -273,8 +273,8 @@ void CSSParser::parseSheet(CSSStyleSheet* sheet,
   m_rule = 0;
 }
 
-PassRefPtr<CSSRule> CSSParser::parseRule(CSSStyleSheet* sheet,
-                                         const String& string) {
+PassRefPtr<StyleRuleBase> CSSParser::parseRule(CSSStyleSheet* sheet,
+                                               const String& string) {
   setStyleSheet(sheet);
   m_allowNamespaceDeclarations = false;
   setupParser("@-webkit-rule{", string, "} ");
@@ -9591,22 +9591,24 @@ MediaQuerySet* CSSParser::createMediaQuerySet() {
   return result;
 }
 
-CSSRule* CSSParser::createImportRule(const CSSParserString& url,
-                                     MediaQuerySet* media) {
+StyleRuleBase* CSSParser::createImportRule(const CSSParserString& url,
+                                           MediaQuerySet* media) {
   if (!media || !m_styleSheet || !m_allowImportRules)
     return 0;
-  RefPtr<CSSImportRule> rule = CSSImportRule::create(m_styleSheet, url, media);
-  CSSImportRule* result = rule.get();
+  RefPtr<StyleRuleImport> rule =
+      StyleRuleImport::create(m_styleSheet, url, media);
+  StyleRuleImport* result = rule.get();
   m_parsedRules.append(rule.release());
   return result;
 }
 
-CSSRule* CSSParser::createMediaRule(MediaQuerySet* media, RuleList* rules) {
+StyleRuleBase* CSSParser::createMediaRule(MediaQuerySet* media,
+                                          RuleList* rules) {
   if (!media || !rules || !m_styleSheet)
     return 0;
   m_allowImportRules = m_allowNamespaceDeclarations = false;
-  RefPtr<CSSMediaRule> rule = CSSMediaRule::create(m_styleSheet, media, *rules);
-  CSSMediaRule* result = rule.get();
+  RefPtr<StyleRuleMedia> rule = StyleRuleMedia::create(media, *rules);
+  StyleRuleMedia* result = rule.get();
   m_parsedRules.append(rule.release());
   return result;
 }
@@ -9619,27 +9621,25 @@ CSSParser::RuleList* CSSParser::createRuleList() {
   return listPtr;
 }
 
-WebKitCSSKeyframesRule* CSSParser::createKeyframesRule() {
+StyleRuleKeyframes* CSSParser::createKeyframesRule() {
   m_allowImportRules = m_allowNamespaceDeclarations = false;
-  RefPtr<WebKitCSSKeyframesRule> rule =
-      WebKitCSSKeyframesRule::create(m_styleSheet);
-  WebKitCSSKeyframesRule* rulePtr = rule.get();
+  RefPtr<StyleRuleKeyframes> rule = StyleRuleKeyframes::create();
+  StyleRuleKeyframes* rulePtr = rule.get();
   m_parsedRules.append(rule.release());
   return rulePtr;
 }
 
-CSSRule* CSSParser::createStyleRule(
+StyleRuleBase* CSSParser::createStyleRule(
     Vector<OwnPtr<CSSParserSelector>>* selectors) {
-  CSSStyleRule* result = 0;
+  StyleRule* result = 0;
   markRuleBodyEnd();
   if (selectors) {
     m_allowImportRules = m_allowNamespaceDeclarations = false;
-    RefPtr<CSSStyleRule> rule =
-        CSSStyleRule::create(m_styleSheet, m_lastSelectorLineNumber);
-    rule->styleRule()->adoptSelectorVector(*selectors);
+    RefPtr<StyleRule> rule = StyleRule::create(m_lastSelectorLineNumber);
+    rule->parserAdoptSelectorVector(*selectors);
     if (m_hasFontFaceOnlyValues)
       deleteFontFaceOnlyValues();
-    rule->styleRule()->setProperties(StylePropertySet::create(
+    rule->setProperties(StylePropertySet::create(
         m_parsedProperties.data(), m_parsedProperties.size(), m_cssParserMode));
     result = rule.get();
     m_parsedRules.append(rule.release());
@@ -9659,7 +9659,7 @@ CSSRule* CSSParser::createStyleRule(
   return result;
 }
 
-CSSRule* CSSParser::createFontFaceRule() {
+StyleRuleBase* CSSParser::createFontFaceRule() {
   m_allowImportRules = m_allowNamespaceDeclarations = false;
   for (unsigned i = 0; i < m_parsedProperties.size(); ++i) {
     CSSProperty& property = m_parsedProperties[i];
@@ -9677,11 +9677,11 @@ CSSRule* CSSParser::createFontFaceRule() {
       return 0;
     }
   }
-  RefPtr<CSSFontFaceRule> rule = CSSFontFaceRule::create(m_styleSheet);
-  rule->setDeclaration(StylePropertySet::create(
+  RefPtr<StyleRuleFontFace> rule = StyleRuleFontFace::create();
+  rule->setProperties(StylePropertySet::create(
       m_parsedProperties.data(), m_parsedProperties.size(), m_cssParserMode));
   clearProperties();
-  CSSFontFaceRule* result = rule.get();
+  StyleRuleFontFace* result = rule.get();
   m_parsedRules.append(rule.release());
   return result;
 }
@@ -9754,16 +9754,17 @@ CSSParserSelector* CSSParser::updateSpecifiers(
   return specifiers;
 }
 
-CSSRule* CSSParser::createPageRule(PassOwnPtr<CSSParserSelector> pageSelector) {
+StyleRuleBase* CSSParser::createPageRule(
+    PassOwnPtr<CSSParserSelector> pageSelector) {
   // FIXME: Margin at-rules are ignored.
   m_allowImportRules = m_allowNamespaceDeclarations = false;
-  CSSPageRule* pageRule = 0;
+  StyleRulePage* pageRule = 0;
   if (pageSelector) {
-    RefPtr<CSSPageRule> rule = CSSPageRule::create(m_styleSheet);
+    RefPtr<StyleRulePage> rule = StyleRulePage::create();
     Vector<OwnPtr<CSSParserSelector>> selectorVector;
     selectorVector.append(pageSelector);
-    rule->adoptSelectorVector(selectorVector);
-    rule->setDeclaration(StylePropertySet::create(
+    rule->parserAdoptSelectorVector(selectorVector);
+    rule->setProperties(StylePropertySet::create(
         m_parsedProperties.data(), m_parsedProperties.size(), m_cssParserMode));
     pageRule = rule.get();
     m_parsedRules.append(rule.release());
@@ -9778,7 +9779,7 @@ void CSSParser::setReusableRegionSelectorVector(
     m_reusableRegionSelectorVector.swap(*selectors);
 }
 
-CSSRule* CSSParser::createRegionRule(
+StyleRuleBase* CSSParser::createRegionRule(
     Vector<OwnPtr<CSSParserSelector>>* regionSelector,
     RuleList* rules) {
   if (!cssRegionsEnabled() || !regionSelector || !rules)
@@ -9786,16 +9787,16 @@ CSSRule* CSSParser::createRegionRule(
 
   m_allowImportRules = m_allowNamespaceDeclarations = false;
 
-  RefPtr<WebKitCSSRegionRule> regionRule =
-      WebKitCSSRegionRule::create(m_styleSheet, regionSelector, *rules);
+  RefPtr<StyleRuleRegion> regionRule =
+      StyleRuleRegion::create(regionSelector, *rules);
 
-  WebKitCSSRegionRule* result = regionRule.get();
+  StyleRuleRegion* result = regionRule.get();
   m_parsedRules.append(regionRule.release());
 
   return result;
 }
 
-CSSRule* CSSParser::createMarginAtRule(
+StyleRuleBase* CSSParser::createMarginAtRule(
     CSSSelector::MarginBoxType /* marginBox */) {
   // FIXME: Implement margin at-rule here, using:
   //        - marginBox: margin box
