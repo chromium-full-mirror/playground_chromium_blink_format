@@ -266,7 +266,10 @@ class FakeWebGraphicsContext3D : public WebGraphicsContext3D {
   }
 
   virtual WebString getShaderInfoLog(WebGLId shader) { return WebString(); }
-
+  virtual void getShaderPrecisionFormat(WGC3Denum shadertype,
+                                        WGC3Denum precisiontype,
+                                        WGC3Dint* range,
+                                        WGC3Dint* precision) {}
   virtual WebString getShaderSource(WebGLId shader) { return WebString(); }
   virtual WebString getString(WGC3Denum name) { return WebString(); }
   virtual void getTexParameterfv(WGC3Denum target,
