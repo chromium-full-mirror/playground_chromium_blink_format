@@ -225,7 +225,7 @@ bool DragController::performDrag(DragData* dragData) {
       clipboard->setAccessPolicy(
           ClipboardNumb);  // Invalidate clipboard here for security
     }
-    if (preventedDefault) {
+    if (m_isHandlingDrag || preventedDefault) {
       m_documentUnderMouse = 0;
       return true;
     }
