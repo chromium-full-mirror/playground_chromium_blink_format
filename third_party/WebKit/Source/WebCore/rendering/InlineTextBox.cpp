@@ -1189,18 +1189,18 @@ void InlineTextBox::paintDecoration(GraphicsContext* context,
     context->clearShadow();
 }
 
-static GraphicsContext::TextCheckingLineStyle
-textCheckingLineStyleForMarkerType(DocumentMarker::MarkerType markerType) {
+static GraphicsContext::DocumentMarkerLineStyle lineStyleForMarkerType(
+    DocumentMarker::MarkerType markerType) {
   switch (markerType) {
     case DocumentMarker::Spelling:
-      return GraphicsContext::TextCheckingSpellingLineStyle;
+      return GraphicsContext::DocumentMarkerSpellingLineStyle;
     case DocumentMarker::Grammar:
-      return GraphicsContext::TextCheckingGrammarLineStyle;
+      return GraphicsContext::DocumentMarkerGrammarLineStyle;
     case DocumentMarker::CorrectionIndicator:
-      return GraphicsContext::TextCheckingReplacementLineStyle;
+      return GraphicsContext::DocumentMarkerAutocorrectionReplacementLineStyle;
     default:
       ASSERT_NOT_REACHED();
-      return GraphicsContext::TextCheckingSpellingLineStyle;
+      return GraphicsContext::DocumentMarkerSpellingLineStyle;
   }
 }
 
@@ -1286,9 +1286,9 @@ void InlineTextBox::paintSpellingOrGrammarMarker(GraphicsContext* pt,
     // prevent a big gap.
     underlineOffset = baseline + 2;
   }
-  pt->drawLineForTextChecking(
+  pt->drawLineForDocumentMarker(
       FloatPoint(boxOrigin.x() + start, boxOrigin.y() + underlineOffset), width,
-      textCheckingLineStyleForMarkerType(marker->type()));
+      lineStyleForMarkerType(marker->type()));
 }
 
 void InlineTextBox::paintTextMatchMarker(GraphicsContext* pt,

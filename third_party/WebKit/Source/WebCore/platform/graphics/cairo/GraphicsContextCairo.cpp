@@ -692,9 +692,9 @@ void GraphicsContext::drawLineForText(const FloatPoint& origin,
 #include "DrawErrorUnderline.h"
 #endif
 
-void GraphicsContext::drawLineForTextChecking(const FloatPoint& origin,
-                                              float width,
-                                              TextCheckingLineStyle style) {
+void GraphicsContext::drawLineForDocumentMarker(const FloatPoint& origin,
+                                                float width,
+                                                DocumentMarkerLineStyle style) {
   if (paintingDisabled())
     return;
 
@@ -702,10 +702,10 @@ void GraphicsContext::drawLineForTextChecking(const FloatPoint& origin,
   cairo_save(cr);
 
   switch (style) {
-    case TextCheckingSpellingLineStyle:
+    case DocumentMarkerSpellingLineStyle:
       cairo_set_source_rgb(cr, 1, 0, 0);
       break;
-    case TextCheckingGrammarLineStyle:
+    case DocumentMarkerGrammarLineStyle:
       cairo_set_source_rgb(cr, 0, 1, 0);
       break;
     default:
