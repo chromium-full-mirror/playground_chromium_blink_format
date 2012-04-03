@@ -288,7 +288,7 @@ void WebSocketChannel::didOpenSocketStream(SocketStreamHandle* handle) {
     return;
   if (m_identifier)
     InspectorInstrumentation::willSendWebSocketHandshakeRequest(
-        m_document, m_identifier, m_handshake->clientHandshakeRequest());
+        m_document, m_identifier, *m_handshake->clientHandshakeRequest());
   CString handshakeMessage = m_handshake->clientHandshakeMessage();
   if (!handle->send(handshakeMessage.data(), handshakeMessage.length()))
     fail("Failed to send WebSocket handshake.");
