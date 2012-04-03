@@ -220,6 +220,9 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium {
       WebCore::PopupMenuClient*) const;
   virtual PassRefPtr<WebCore::SearchPopupMenu> createSearchPopupMenu(
       WebCore::PopupMenuClient*) const;
+  virtual bool willAddTextFieldDecorationsTo(
+      WebCore::HTMLInputElement*) OVERRIDE;
+  virtual void addTextFieldDecorationsTo(WebCore::HTMLInputElement*) OVERRIDE;
 
   virtual bool shouldRunModalDialogDuringPageDismissal(
       const DialogType&,

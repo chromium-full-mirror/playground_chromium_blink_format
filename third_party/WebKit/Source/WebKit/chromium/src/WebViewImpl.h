@@ -73,6 +73,7 @@ class PopupContainer;
 class PopupMenuClient;
 class Range;
 class RenderTheme;
+class TextFieldDecorator;
 class Widget;
 }
 
@@ -155,6 +156,8 @@ class WebViewImpl : public WebView,
   virtual void setDevToolsAgentClient(WebDevToolsAgentClient*);
   virtual void setPermissionClient(WebPermissionClient*);
   virtual void setSpellCheckClient(WebSpellCheckClient*);
+  virtual void addTextFieldDecoratorClient(
+      WebTextFieldDecoratorClient*) OVERRIDE;
   virtual WebSettings* settings();
   virtual WebString pageEncoding() const;
   virtual void setPageEncoding(const WebString& encoding);
@@ -289,6 +292,11 @@ class WebViewImpl : public WebView,
   WebPermissionClient* permissionClient() { return m_permissionClient; }
 
   WebSpellCheckClient* spellCheckClient() { return m_spellCheckClient; }
+
+  const Vector<OwnPtr<WebCore::TextFieldDecorator>>& textFieldDecorators()
+      const {
+    return m_textFieldDecorators;
+  }
 
   // Returns the page object associated with this view. This may be null when
   // the page is shutting down, but will be valid at all other times.
@@ -552,6 +560,7 @@ class WebViewImpl : public WebView,
   WebAutofillClient* m_autofillClient;
   WebPermissionClient* m_permissionClient;
   WebSpellCheckClient* m_spellCheckClient;
+  Vector<OwnPtr<WebCore::TextFieldDecorator>> m_textFieldDecorators;
 
   ChromeClientImpl m_chromeClientImpl;
   ContextMenuClientImpl m_contextMenuClientImpl;
