@@ -110,7 +110,7 @@ void InspectorDOMStorageAgent::disable(ErrorString*) {
 
 void InspectorDOMStorageAgent::getDOMStorageEntries(
     ErrorString*,
-    int storageId,
+    const String& storageId,
     RefPtr<InspectorArray>& entries) {
   InspectorDOMStorageResource* storageResource =
       getDOMStorageResourceForId(storageId);
@@ -133,7 +133,7 @@ void InspectorDOMStorageAgent::getDOMStorageEntries(
 }
 
 void InspectorDOMStorageAgent::setDOMStorageItem(ErrorString*,
-                                                 int storageId,
+                                                 const String& storageId,
                                                  const String& key,
                                                  const String& value,
                                                  bool* success) {
@@ -148,7 +148,7 @@ void InspectorDOMStorageAgent::setDOMStorageItem(ErrorString*,
 }
 
 void InspectorDOMStorageAgent::removeDOMStorageItem(ErrorString*,
-                                                    int storageId,
+                                                    const String& storageId,
                                                     const String& key,
                                                     bool* success) {
   InspectorDOMStorageResource* storageResource =
@@ -159,7 +159,7 @@ void InspectorDOMStorageAgent::removeDOMStorageItem(ErrorString*,
   }
 }
 
-int InspectorDOMStorageAgent::storageId(Storage* storage) {
+String InspectorDOMStorageAgent::storageId(Storage* storage) {
   ASSERT(storage);
   Frame* frame = storage->frame();
   ExceptionCode ec = 0;
@@ -171,11 +171,11 @@ int InspectorDOMStorageAgent::storageId(Storage* storage) {
     if (it->second->isSameHostAndType(frame, isLocalStorage))
       return it->first;
   }
-  return 0;
+  return String();
 }
 
 InspectorDOMStorageResource*
-InspectorDOMStorageAgent::getDOMStorageResourceForId(int storageId) {
+InspectorDOMStorageAgent::getDOMStorageResourceForId(const String& storageId) {
   DOMStorageResourcesMap::iterator it = m_resources.find(storageId);
   if (it == m_resources.end())
     return 0;

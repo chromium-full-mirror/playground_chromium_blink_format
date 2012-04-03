@@ -53,7 +53,7 @@ class InspectorDatabaseResource : public RefCounted<InspectorDatabaseResource> {
   void bind(InspectorFrontend::Database*);
   Database* database() { return m_database.get(); }
   void setDatabase(PassRefPtr<Database> database) { m_database = database; }
-  int id() const { return m_id; }
+  String id() const { return m_id; }
 
  private:
   InspectorDatabaseResource(PassRefPtr<Database>,
@@ -62,7 +62,7 @@ class InspectorDatabaseResource : public RefCounted<InspectorDatabaseResource> {
                             const String& version);
 
   RefPtr<Database> m_database;
-  int m_id;
+  String m_id;
   String m_domain;
   String m_name;
   String m_version;

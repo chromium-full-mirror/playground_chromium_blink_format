@@ -284,7 +284,7 @@ v8::Handle<v8::Value> V8InjectedScriptHost::databaseIdCallback(
   Database* database =
       V8Database::toNative(v8::Handle<v8::Object>::Cast(args[0]));
   if (database)
-    return v8::Number::New(host->databaseIdImpl(database));
+    return v8StringOrUndefined(host->databaseIdImpl(database));
 #endif
   return v8::Undefined();
 }
@@ -297,7 +297,7 @@ v8::Handle<v8::Value> V8InjectedScriptHost::storageIdCallback(
   InjectedScriptHost* host = V8InjectedScriptHost::toNative(args.Holder());
   Storage* storage = V8Storage::toNative(v8::Handle<v8::Object>::Cast(args[0]));
   if (storage)
-    return v8::Number::New(host->storageIdImpl(storage));
+    return v8StringOrUndefined(host->storageIdImpl(storage));
   return v8::Undefined();
 }
 

@@ -68,20 +68,20 @@ class InspectorDOMStorageAgent
   virtual void enable(ErrorString*);
   virtual void disable(ErrorString*);
   virtual void getDOMStorageEntries(ErrorString*,
-                                    int storageId,
+                                    const String& storageId,
                                     RefPtr<InspectorArray>& entries);
   virtual void setDOMStorageItem(ErrorString*,
-                                 int storageId,
+                                 const String& storageId,
                                  const String& key,
                                  const String& value,
                                  bool* success);
   virtual void removeDOMStorageItem(ErrorString*,
-                                    int storageId,
+                                    const String& storageId,
                                     const String& key,
                                     bool* success);
 
   // Called from the injected script.
-  int storageId(Storage*);
+  String storageId(Storage*);
 
   // Called from InspectorInstrumentation
   void didUseDOMStorage(StorageArea*, bool isLocalStorage, Frame*);
@@ -89,9 +89,10 @@ class InspectorDOMStorageAgent
  private:
   InspectorDOMStorageAgent(InstrumentingAgents*, InspectorState*);
 
-  InspectorDOMStorageResource* getDOMStorageResourceForId(int storageId);
+  InspectorDOMStorageResource* getDOMStorageResourceForId(
+      const String& storageId);
 
-  typedef HashMap<int, RefPtr<InspectorDOMStorageResource>>
+  typedef HashMap<String, RefPtr<InspectorDOMStorageResource>>
       DOMStorageResourcesMap;
   DOMStorageResourcesMap m_resources;
   InspectorFrontend* m_frontend;

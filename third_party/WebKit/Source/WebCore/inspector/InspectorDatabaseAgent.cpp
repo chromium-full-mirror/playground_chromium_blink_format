@@ -321,7 +321,7 @@ void InspectorDatabaseAgent::restore() {
 
 void InspectorDatabaseAgent::getDatabaseTableNames(
     ErrorString* error,
-    int databaseId,
+    const String& databaseId,
     RefPtr<InspectorArray>& names) {
   if (!m_enabled) {
     *error = "Database agent is not enabled";
@@ -338,7 +338,7 @@ void InspectorDatabaseAgent::getDatabaseTableNames(
 }
 
 void InspectorDatabaseAgent::executeSQL(ErrorString* error,
-                                        int databaseId,
+                                        const String& databaseId,
                                         const String& query,
                                         bool* success,
                                         int* transactionId) {
@@ -364,13 +364,13 @@ void InspectorDatabaseAgent::executeSQL(ErrorString* error,
   *success = true;
 }
 
-int InspectorDatabaseAgent::databaseId(Database* database) {
+String InspectorDatabaseAgent::databaseId(Database* database) {
   for (DatabaseResourcesMap::iterator it = m_resources.begin();
        it != m_resources.end(); ++it) {
     if (it->second->database() == database)
       return it->first;
   }
-  return 0;
+  return String();
 }
 
 InspectorDatabaseResource* InspectorDatabaseAgent::findByFileName(
@@ -383,7 +383,7 @@ InspectorDatabaseResource* InspectorDatabaseAgent::findByFileName(
   return 0;
 }
 
-Database* InspectorDatabaseAgent::databaseForId(int databaseId) {
+Database* InspectorDatabaseAgent::databaseForId(const String& databaseId) {
   DatabaseResourcesMap::iterator it = m_resources.find(databaseId);
   if (it == m_resources.end())
     return 0;
