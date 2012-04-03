@@ -39,7 +39,10 @@ class InPageSearchManager {
   InPageSearchManager(WebPagePrivate*);
   ~InPageSearchManager();
 
-  bool findNextString(const String& text, bool forward);
+  bool findNextString(const String&,
+                      WebCore::FindOptions,
+                      bool wrap,
+                      bool highlightAllMatches);
   void frameUnloaded(const WebCore::Frame*);
 
  private:
@@ -47,7 +50,7 @@ class InPageSearchManager {
   friend class DeferredScopeStringMatches;
 
   void clearTextMatches();
-  void setMarkerActive(WebCore::Range*, bool);
+  void setActiveMatchAndMarker(PassRefPtr<WebCore::Range>);
   bool findAndMarkText(const String&,
                        WebCore::Range*,
                        WebCore::Frame*,
@@ -73,7 +76,9 @@ class InPageSearchManager {
   String m_activeSearchString;
   int m_activeMatchCount;
   bool m_scopingComplete;
+  bool m_scopingCaseInsensitive;
   bool m_locatingActiveMatch;
+  bool m_highlightAllMatches;
   int m_activeMatchIndex;
 };
 }
