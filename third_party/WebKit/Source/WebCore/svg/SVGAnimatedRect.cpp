@@ -43,20 +43,18 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedRectAnimator::constructFromString(
 PassOwnPtr<SVGAnimatedType> SVGAnimatedRectAnimator::startAnimValAnimation(
     const Vector<SVGAnimatedProperty*>& properties) {
   return SVGAnimatedType::createRect(
-      constructFromOneBaseValue<FloatRect, SVGAnimatedRect>(properties));
+      constructFromBaseValue<SVGAnimatedRect>(properties));
 }
 
 void SVGAnimatedRectAnimator::stopAnimValAnimation(
     const Vector<SVGAnimatedProperty*>& properties) {
-  SVGAnimatedTypeAnimator::stopAnimValAnimationForType<SVGAnimatedRect>(
-      properties);
+  stopAnimValAnimationForType<SVGAnimatedRect>(properties);
 }
 
 void SVGAnimatedRectAnimator::resetAnimValToBaseVal(
     const Vector<SVGAnimatedProperty*>& properties,
     SVGAnimatedType* type) {
-  resetFromOneBaseValue<FloatRect, SVGAnimatedRect>(properties, type,
-                                                    &SVGAnimatedType::rect);
+  resetFromBaseValue<SVGAnimatedRect>(properties, type, &SVGAnimatedType::rect);
 }
 
 void SVGAnimatedRectAnimator::animValWillChange(
