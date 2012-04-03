@@ -248,9 +248,9 @@ class CSSStyleSelector {
     m_style = s;
   }  // Used by the document when setting up its root style.
 
-  void applyPropertyToStyle(int id, CSSValue*, RenderStyle*);
+  void applyPropertyToStyle(CSSPropertyID, CSSValue*, RenderStyle*);
 
-  void applyPropertyToCurrentStyle(int id, CSSValue*);
+  void applyPropertyToCurrentStyle(CSSPropertyID, CSSValue*);
 
   void updateFont();
 
@@ -461,7 +461,7 @@ class CSSStyleSelector {
                        bool inheritedOnly,
                        bool filterRegionProperties);
 
-  static bool isValidRegionStyleProperty(int id);
+  static bool isValidRegionStyleProperty(CSSPropertyID);
 
   void matchPageRules(MatchResult&,
                       RuleSet*,
@@ -562,10 +562,10 @@ class CSSStyleSelector {
  private:
   bool canShareStyleWithControl(StyledElement*) const;
 
-  void applyProperty(int id, CSSValue*);
+  void applyProperty(CSSPropertyID, CSSValue*);
 
 #if ENABLE(SVG)
-  void applySVGProperty(int id, CSSValue*);
+  void applySVGProperty(CSSPropertyID, CSSValue*);
 #endif
 
   PassRefPtr<StyleImage> loadPendingImage(StylePendingImage*);

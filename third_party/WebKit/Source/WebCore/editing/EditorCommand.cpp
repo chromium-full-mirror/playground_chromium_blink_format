@@ -121,7 +121,7 @@ static bool applyCommandToFrame(Frame* frame,
 static bool executeApplyStyle(Frame* frame,
                               EditorCommandSource source,
                               EditAction action,
-                              int propertyID,
+                              CSSPropertyID propertyID,
                               const String& propertyValue) {
   RefPtr<StylePropertySet> style = StylePropertySet::create();
   style->setProperty(propertyID, propertyValue);
@@ -131,7 +131,7 @@ static bool executeApplyStyle(Frame* frame,
 static bool executeApplyStyle(Frame* frame,
                               EditorCommandSource source,
                               EditAction action,
-                              int propertyID,
+                              CSSPropertyID propertyID,
                               int propertyValue) {
   RefPtr<StylePropertySet> style = StylePropertySet::create();
   style->setProperty(propertyID, propertyValue);
@@ -146,7 +146,7 @@ static bool executeApplyStyle(Frame* frame,
 static bool executeToggleStyleInList(Frame* frame,
                                      EditorCommandSource source,
                                      EditAction action,
-                                     int propertyID,
+                                     CSSPropertyID propertyID,
                                      CSSValue* value) {
   ExceptionCode ec = 0;
   RefPtr<EditingStyle> selectionStyle =
@@ -178,7 +178,7 @@ static bool executeToggleStyleInList(Frame* frame,
 static bool executeToggleStyle(Frame* frame,
                                EditorCommandSource source,
                                EditAction action,
-                               int propertyID,
+                               CSSPropertyID propertyID,
                                const char* offValue,
                                const char* onValue) {
   // Style is considered present when
@@ -201,7 +201,7 @@ static bool executeToggleStyle(Frame* frame,
 static bool executeApplyParagraphStyle(Frame* frame,
                                        EditorCommandSource source,
                                        EditAction action,
-                                       int propertyID,
+                                       CSSPropertyID propertyID,
                                        const String& propertyValue) {
   RefPtr<StylePropertySet> style = StylePropertySet::create();
   style->setProperty(propertyID, propertyValue);
@@ -258,7 +258,7 @@ static bool expandSelectionToGranularity(Frame* frame,
 }
 
 static TriState stateStyle(Frame* frame,
-                           int propertyID,
+                           CSSPropertyID propertyID,
                            const char* desiredValue) {
   if (frame->editor()->behavior().shouldToggleStyleBasedOnStartOfSelection())
     return frame->editor()->selectionStartHasStyle(propertyID, desiredValue)

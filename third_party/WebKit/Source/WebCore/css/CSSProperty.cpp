@@ -50,10 +50,11 @@ void CSSProperty::wrapValueInCommaSeparatedList() {
 enum LogicalBoxSide { BeforeSide, EndSide, AfterSide, StartSide };
 enum PhysicalBoxSide { TopSide, RightSide, BottomSide, LeftSide };
 
-static int resolveToPhysicalProperty(TextDirection direction,
-                                     WritingMode writingMode,
-                                     LogicalBoxSide logicalSide,
-                                     const StylePropertyShorthand& shorthand) {
+static CSSPropertyID resolveToPhysicalProperty(
+    TextDirection direction,
+    WritingMode writingMode,
+    LogicalBoxSide logicalSide,
+    const StylePropertyShorthand& shorthand) {
   if (direction == LTR) {
     if (writingMode == TopToBottomWritingMode) {
       // The common case. The logical and physical box sides match.
@@ -159,9 +160,10 @@ static int resolveToPhysicalProperty(TextDirection direction,
 
 enum LogicalExtent { LogicalWidth, LogicalHeight };
 
-static int resolveToPhysicalProperty(WritingMode writingMode,
-                                     LogicalExtent logicalSide,
-                                     const CSSPropertyID* properties) {
+static CSSPropertyID resolveToPhysicalProperty(
+    WritingMode writingMode,
+    LogicalExtent logicalSide,
+    const CSSPropertyID* properties) {
   if (writingMode == TopToBottomWritingMode ||
       writingMode == BottomToTopWritingMode)
     return properties[logicalSide];
@@ -177,10 +179,11 @@ static const StylePropertyShorthand& borderDirections() {
   return borderDirections;
 }
 
-int CSSProperty::resolveDirectionAwareProperty(int propertyID,
-                                               TextDirection direction,
-                                               WritingMode writingMode) {
-  switch (static_cast<CSSPropertyID>(propertyID)) {
+CSSPropertyID CSSProperty::resolveDirectionAwareProperty(
+    CSSPropertyID propertyID,
+    TextDirection direction,
+    WritingMode writingMode) {
+  switch (propertyID) {
     case CSSPropertyWebkitMarginEnd:
       return resolveToPhysicalProperty(direction, writingMode, EndSide,
                                        marginShorthand());
@@ -286,8 +289,8 @@ int CSSProperty::resolveDirectionAwareProperty(int propertyID,
   }
 }
 
-bool CSSProperty::isInheritedProperty(unsigned propertyID) {
-  switch (static_cast<CSSPropertyID>(propertyID)) {
+bool CSSProperty::isInheritedProperty(CSSPropertyID propertyID) {
+  switch (propertyID) {
     case CSSPropertyBorderCollapse:
     case CSSPropertyBorderSpacing:
     case CSSPropertyCaptionSide:

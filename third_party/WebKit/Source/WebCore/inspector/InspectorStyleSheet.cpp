@@ -553,8 +553,7 @@ PassRefPtr<TypeBuilder::CSS::CSSStyle> InspectorStyle::styleWithProperties()
         // property overrides
         // previous non-parsed property with the same name (if any).
         bool shouldInactivate = false;
-        CSSPropertyID propertyId =
-            static_cast<CSSPropertyID>(cssPropertyID(name));
+        CSSPropertyID propertyId = cssPropertyID(name);
         // Canonicalize property names to treat non-prefixed and vendor-prefixed
         // property names the same (opacity vs. -webkit-opacity).
         String canonicalPropertyName =

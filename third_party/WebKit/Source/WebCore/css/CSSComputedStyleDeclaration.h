@@ -60,18 +60,18 @@ class CSSComputedStyleDeclaration : public CSSStyleDeclaration {
   virtual void ref() OVERRIDE;
   virtual void deref() OVERRIDE;
 
-  PassRefPtr<CSSValue> getPropertyCSSValue(int propertyID) const;
-  String getPropertyValue(int propertyID) const;
-  bool getPropertyPriority(int propertyID) const;
+  PassRefPtr<CSSValue> getPropertyCSSValue(CSSPropertyID) const;
+  String getPropertyValue(CSSPropertyID) const;
+  bool getPropertyPriority(CSSPropertyID) const;
 
   virtual PassRefPtr<StylePropertySet> copy() const;
   virtual PassRefPtr<StylePropertySet> makeMutable();
 
-  PassRefPtr<CSSValue> getPropertyCSSValue(int propertyID, EUpdateLayout) const;
+  PassRefPtr<CSSValue> getPropertyCSSValue(CSSPropertyID, EUpdateLayout) const;
   PassRefPtr<CSSValue> getFontSizeCSSValuePreferringKeyword() const;
   bool useFixedFontDefaultSize() const;
 #if ENABLE(SVG)
-  PassRefPtr<CSSValue> getSVGPropertyCSSValue(int propertyID,
+  PassRefPtr<CSSValue> getSVGPropertyCSSValue(CSSPropertyID,
                                               EUpdateLayout) const;
 #endif
 
@@ -109,7 +109,7 @@ class CSSComputedStyleDeclaration : public CSSStyleDeclaration {
   virtual bool cssPropertyMatches(const CSSProperty*) const;
 
   PassRefPtr<CSSValue> valueForShadow(const ShadowData*,
-                                      int,
+                                      CSSPropertyID,
                                       RenderStyle*) const;
   PassRefPtr<CSSPrimitiveValue> currentColorOrValidColor(RenderStyle*,
                                                          const Color&) const;

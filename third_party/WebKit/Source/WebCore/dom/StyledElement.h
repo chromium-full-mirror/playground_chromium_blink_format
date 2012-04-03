@@ -49,17 +49,15 @@ class StyledElement : public Element {
   }
 
   // Unlike StylePropertySet setters, these implement invalidation.
-  bool setInlineStyleProperty(int propertyID,
-                              int identifier,
-                              bool important = false);
-  bool setInlineStyleProperty(int propertyID,
-                              double value,
+  bool setInlineStyleProperty(CSSPropertyID, int, bool important = false);
+  bool setInlineStyleProperty(CSSPropertyID,
+                              double,
                               CSSPrimitiveValue::UnitTypes,
                               bool important = false);
-  bool setInlineStyleProperty(int propertyID,
-                              const String& value,
+  bool setInlineStyleProperty(CSSPropertyID,
+                              const String&,
                               bool important = false);
-  bool removeInlineStyleProperty(int propertyID);
+  bool removeInlineStyleProperty(CSSPropertyID);
 
   virtual CSSStyleDeclaration* style() OVERRIDE;
 
@@ -83,16 +81,14 @@ class StyledElement : public Element {
     return false;
   }
 
+  void addPropertyToAttributeStyle(StylePropertySet*, CSSPropertyID, int);
   void addPropertyToAttributeStyle(StylePropertySet*,
-                                   int propertyID,
-                                   int identifier);
-  void addPropertyToAttributeStyle(StylePropertySet*,
-                                   int propertyID,
-                                   double value,
+                                   CSSPropertyID,
+                                   double,
                                    CSSPrimitiveValue::UnitTypes);
   void addPropertyToAttributeStyle(StylePropertySet*,
-                                   int propertyID,
-                                   const String& value);
+                                   CSSPropertyID,
+                                   const String&);
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
 
@@ -131,7 +127,7 @@ inline StylePropertySet* StyledElement::attributeStyle() {
 }
 
 inline void StyledElement::addPropertyToAttributeStyle(StylePropertySet* style,
-                                                       int propertyID,
+                                                       CSSPropertyID propertyID,
                                                        const String& value) {
   style->setProperty(propertyID, value, false, document()->elementSheet());
 }

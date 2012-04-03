@@ -23,6 +23,7 @@
 #define SVGStyledElement_h
 
 #if ENABLE(SVG)
+#include "CSSPropertyNames.h"
 #include "SVGAnimatedString.h"
 #include "SVGLocatable.h"
 #include "SVGStylable.h"
@@ -31,7 +32,7 @@
 namespace WebCore {
 
 void mapAttributeToCSSProperty(
-    HashMap<AtomicStringImpl*, int>* propertyNameToIdMap,
+    HashMap<AtomicStringImpl*, CSSPropertyID>* propertyNameToIdMap,
     const QualifiedName& attrName);
 
 class SVGStyledElement : public SVGElement, public SVGStylable {
@@ -86,7 +87,7 @@ class SVGStyledElement : public SVGElement, public SVGStylable {
                                Node* afterChange = 0,
                                int childCountDelta = 0);
 
-  static int cssPropertyIdForSVGAttributeName(const QualifiedName&);
+  static CSSPropertyID cssPropertyIdForSVGAttributeName(const QualifiedName&);
   void updateRelativeLengthsInformation() {
     updateRelativeLengthsInformation(selfHasRelativeLengths(), this);
   }

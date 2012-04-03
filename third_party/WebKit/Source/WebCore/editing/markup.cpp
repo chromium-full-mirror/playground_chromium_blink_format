@@ -71,7 +71,7 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-static bool propertyMissingOrEqualToNone(StylePropertySet*, int propertyID);
+static bool propertyMissingOrEqualToNone(StylePropertySet*, CSSPropertyID);
 
 class AttributeChange {
  public:
@@ -522,7 +522,7 @@ static inline Node* ancestorToRetainStructureAndAppearanceWithNoRenderer(
 }
 
 static bool propertyMissingOrEqualToNone(StylePropertySet* style,
-                                         int propertyID) {
+                                         CSSPropertyID propertyID) {
   if (!style)
     return false;
   RefPtr<CSSValue> value = style->getPropertyCSSValue(propertyID);

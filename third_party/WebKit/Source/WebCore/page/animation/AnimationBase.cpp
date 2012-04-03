@@ -1509,7 +1509,7 @@ static void addPropertyWrapper(int propertyID, PropertyWrapperBase* wrapper) {
 }
 
 static void addShorthandProperties() {
-  static const int animatableShorthandProperties[] = {
+  static const CSSPropertyID animatableShorthandProperties[] = {
       CSSPropertyBackground,  // for background-color, background-position,
                               // background-image
       CSSPropertyBackgroundPosition,
@@ -1525,7 +1525,7 @@ static void addShorthandProperties() {
       CSSPropertyWebkitBorderRadius, CSSPropertyWebkitTransformOrigin};
 
   for (size_t i = 0; i < WTF_ARRAY_LENGTH(animatableShorthandProperties); ++i) {
-    int propertyID = animatableShorthandProperties[i];
+    CSSPropertyID propertyID = animatableShorthandProperties[i];
     StylePropertyShorthand shorthand = shorthandForProperty(propertyID);
     if (shorthand.length() > 0)
       addPropertyWrapper(propertyID,

@@ -426,19 +426,20 @@ String StylePropertySet::getCommonValue(
 }
 
 PassRefPtr<CSSValue> StylePropertySet::getPropertyCSSValue(
-    int propertyID) const {
+    CSSPropertyID propertyID) const {
   const CSSProperty* property = findPropertyWithId(propertyID);
   return property ? property->value() : 0;
 }
 
-bool StylePropertySet::removeShorthandProperty(int propertyID) {
+bool StylePropertySet::removeShorthandProperty(CSSPropertyID propertyID) {
   StylePropertyShorthand shorthand = shorthandForProperty(propertyID);
   if (!shorthand.length())
     return false;
   return removePropertiesInSet(shorthand.properties(), shorthand.length());
 }
 
-bool StylePropertySet::removeProperty(int propertyID, String* returnText) {
+bool StylePropertySet::removeProperty(CSSPropertyID propertyID,
+                                      String* returnText) {
   if (removeShorthandProperty(propertyID)) {
     // FIXME: Return an equivalent shorthand when possible.
     if (returnText)
@@ -490,7 +491,7 @@ bool StylePropertySet::isPropertyImplicit(CSSPropertyID propertyID) const {
   return property ? property->isImplicit() : false;
 }
 
-bool StylePropertySet::setProperty(int propertyID,
+bool StylePropertySet::setProperty(CSSPropertyID propertyID,
                                    const String& value,
                                    bool important,
                                    CSSStyleSheet* contextStyleSheet) {
@@ -511,7 +512,7 @@ bool StylePropertySet::setProperty(int propertyID,
                                cssParserMode(), contextStyleSheet);
 }
 
-void StylePropertySet::setProperty(int propertyID,
+void StylePropertySet::setProperty(CSSPropertyID propertyID,
                                    PassRefPtr<CSSValue> prpValue,
                                    bool important) {
   StylePropertyShorthand shorthand = shorthandForProperty(propertyID);
@@ -540,7 +541,7 @@ void StylePropertySet::setProperty(const CSSProperty& property,
   m_properties.append(property);
 }
 
-bool StylePropertySet::setProperty(int propertyID,
+bool StylePropertySet::setProperty(CSSPropertyID propertyID,
                                    int identifier,
                                    bool important,
                                    CSSStyleSheet* contextStyleSheet) {
@@ -755,7 +756,7 @@ String StylePropertySet::asText() const {
     if (value == "initial" && !CSSProperty::isInheritedProperty(propertyID))
       continue;
 
-    result.append(getPropertyName(static_cast<CSSPropertyID>(propertyID)));
+    result.append(getPropertyName(propertyID));
     result.append(": ");
     result.append(value);
     result.append(prop.isImportant() ? " !important" : "");
@@ -905,7 +906,8 @@ bool StylePropertySet::removePropertiesInSet(const CSSPropertyID* set,
   return changed;
 }
 
-const CSSProperty* StylePropertySet::findPropertyWithId(int propertyID) const {
+const CSSProperty* StylePropertySet::findPropertyWithId(
+    CSSPropertyID propertyID) const {
   for (int n = m_properties.size() - 1; n >= 0; --n) {
     if (propertyID == m_properties[n].id())
       return &m_properties[n];
@@ -913,7 +915,7 @@ const CSSProperty* StylePropertySet::findPropertyWithId(int propertyID) const {
   return 0;
 }
 
-CSSProperty* StylePropertySet::findPropertyWithId(int propertyID) {
+CSSProperty* StylePropertySet::findPropertyWithId(CSSPropertyID propertyID) {
   for (int n = m_properties.size() - 1; n >= 0; --n) {
     if (propertyID == m_properties[n].id())
       return &m_properties[n];
@@ -928,7 +930,7 @@ bool StylePropertySet::propertyMatches(const CSSProperty* property) const {
 
 void StylePropertySet::removeEquivalentProperties(
     const StylePropertySet* style) {
-  Vector<int> propertiesToRemove;
+  Vector<CSSPropertyID> propertiesToRemove;
   size_t size = m_properties.size();
   for (size_t i = 0; i < size; ++i) {
     const CSSProperty& property = m_properties[i];
@@ -942,7 +944,7 @@ void StylePropertySet::removeEquivalentProperties(
 
 void StylePropertySet::removeEquivalentProperties(
     const CSSStyleDeclaration* style) {
-  Vector<int> propertiesToRemove;
+  Vector<CSSPropertyID> propertiesToRemove;
   size_t size = m_properties.size();
   for (size_t i = 0; i < size; ++i) {
     const CSSProperty& property = m_properties[i];

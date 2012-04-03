@@ -32,7 +32,7 @@ namespace WebCore {
 
 class CSSProperty {
  public:
-  CSSProperty(unsigned propID,
+  CSSProperty(CSSPropertyID propID,
               PassRefPtr<CSSValue> value,
               bool important = false,
               int shorthandID = 0,
@@ -59,10 +59,10 @@ class CSSProperty {
 
   void wrapValueInCommaSeparatedList();
 
-  static int resolveDirectionAwareProperty(int propertyID,
-                                           TextDirection,
-                                           WritingMode);
-  static bool isInheritedProperty(unsigned propertyID);
+  static CSSPropertyID resolveDirectionAwareProperty(CSSPropertyID,
+                                                     TextDirection,
+                                                     WritingMode);
+  static bool isInheritedProperty(CSSPropertyID);
 
  private:
   // Make sure the following fits in 4 bytes. Really.

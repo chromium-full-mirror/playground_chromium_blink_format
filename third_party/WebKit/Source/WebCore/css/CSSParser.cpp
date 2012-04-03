@@ -175,7 +175,7 @@ inline void CSSParser::ensureCSSValuePool() {
 CSSParser::CSSParser(CSSParserMode cssParserMode)
     : m_cssParserMode(cssParserMode),
       m_important(false),
-      m_id(0),
+      m_id(CSSPropertyInvalid),
       m_styleSheet(0),
       m_inParseShorthand(0),
       m_currentShorthand(0),
@@ -290,7 +290,7 @@ PassRefPtr<StyleKeyframe> CSSParser::parseKeyframeRule(CSSStyleSheet* sheet,
   return m_keyframe.release();
 }
 
-static inline bool isColorPropertyID(int propertyId) {
+static inline bool isColorPropertyID(CSSPropertyID propertyId) {
   switch (propertyId) {
     case CSSPropertyColor:
     case CSSPropertyBackgroundColor:
@@ -317,7 +317,7 @@ static inline bool isColorPropertyID(int propertyId) {
 }
 
 static bool parseColorValue(StylePropertySet* declaration,
-                            int propertyId,
+                            CSSPropertyID propertyId,
                             const String& string,
                             bool important,
                             CSSParserMode cssParserMode,
@@ -367,7 +367,7 @@ static bool parseColorValue(StylePropertySet* declaration,
   return true;
 }
 
-static inline bool isSimpleLengthPropertyID(int propertyId,
+static inline bool isSimpleLengthPropertyID(CSSPropertyID propertyId,
                                             bool& acceptsNegativeNumbers) {
   switch (propertyId) {
     case CSSPropertyFontSize:
@@ -412,7 +412,7 @@ static inline bool isSimpleLengthPropertyID(int propertyId,
 }
 
 static bool parseSimpleLengthValue(StylePropertySet* declaration,
-                                   int propertyId,
+                                   CSSPropertyID propertyId,
                                    const String& string,
                                    bool important,
                                    CSSParserMode cssParserMode,
@@ -493,7 +493,8 @@ static bool parseSimpleLengthValue(StylePropertySet* declaration,
   return true;
 }
 
-static inline bool isValidKeywordPropertyAndValue(int propertyId, int valueID) {
+static inline bool isValidKeywordPropertyAndValue(CSSPropertyID propertyId,
+                                                  int valueID) {
   if (!valueID)
     return false;
 
@@ -885,7 +886,7 @@ static inline bool isValidKeywordPropertyAndValue(int propertyId, int valueID) {
   return false;
 }
 
-static inline bool isKeywordPropertyID(int propertyId) {
+static inline bool isKeywordPropertyID(CSSPropertyID propertyId) {
   switch (propertyId) {
     case CSSPropertyBorderBottomStyle:
     case CSSPropertyBorderCollapse:
@@ -981,7 +982,7 @@ static inline bool isKeywordPropertyID(int propertyId) {
 }
 
 static bool parseKeywordValue(StylePropertySet* declaration,
-                              int propertyId,
+                              CSSPropertyID propertyId,
                               const String& string,
                               bool important,
                               CSSStyleSheet* contextStyleSheet) {
@@ -1031,27 +1032,27 @@ PassRefPtr<CSSValueList> CSSParser::parseFontFaceValue(
 }
 
 bool CSSParser::parseValue(StylePropertySet* declaration,
-                           int propertyId,
+                           CSSPropertyID propertyID,
                            const String& string,
                            bool important,
                            CSSParserMode cssParserMode,
                            CSSStyleSheet* contextStyleSheet) {
-  if (parseSimpleLengthValue(declaration, propertyId, string, important,
+  if (parseSimpleLengthValue(declaration, propertyID, string, important,
                              cssParserMode, contextStyleSheet))
     return true;
-  if (parseColorValue(declaration, propertyId, string, important, cssParserMode,
+  if (parseColorValue(declaration, propertyID, string, important, cssParserMode,
                       contextStyleSheet))
     return true;
-  if (parseKeywordValue(declaration, propertyId, string, important,
+  if (parseKeywordValue(declaration, propertyID, string, important,
                         contextStyleSheet))
     return true;
   CSSParser parser(cssParserMode);
-  return parser.parseValue(declaration, propertyId, string, important,
+  return parser.parseValue(declaration, propertyID, string, important,
                            contextStyleSheet);
 }
 
 bool CSSParser::parseValue(StylePropertySet* declaration,
-                           int propertyId,
+                           CSSPropertyID propertyID,
                            const String& string,
                            bool important,
                            CSSStyleSheet* contextStyleSheet) {
@@ -1059,7 +1060,7 @@ bool CSSParser::parseValue(StylePropertySet* declaration,
 
   setupParser("@-webkit-value{", string, "} ");
 
-  m_id = propertyId;
+  m_id = propertyID;
   m_important = important;
 
   cssyyparse(this);
@@ -1220,7 +1221,7 @@ PassOwnPtr<MediaQuery> CSSParser::parseMediaQuery(const String& string) {
   return m_mediaQuery.release();
 }
 
-void CSSParser::addProperty(int propId,
+void CSSParser::addProperty(CSSPropertyID propId,
                             PassRefPtr<CSSValue> value,
                             bool important,
                             bool implicit) {
@@ -1491,7 +1492,7 @@ inline PassRefPtr<CSSPrimitiveValue> CSSParser::parseValidPrimitive(
   return 0;
 }
 
-bool CSSParser::parseValue(int propId, bool important) {
+bool CSSParser::parseValue(CSSPropertyID propId, bool important) {
   if (!m_valueList)
     return false;
 
@@ -1540,7 +1541,7 @@ bool CSSParser::parseValue(int propId, bool important) {
   bool validPrimitive = false;
   RefPtr<CSSValue> parsedValue;
 
-  switch (static_cast<CSSPropertyID>(propId)) {
+  switch (propId) {
     /* The comment to the left defines all valid value of this properties as
      * defined
      * in CSS 2, Appendix F. Property index
@@ -1819,7 +1820,7 @@ bool CSSParser::parseValue(int propId, bool important) {
     case CSSPropertyWebkitMaskRepeatY: {
       RefPtr<CSSValue> val1;
       RefPtr<CSSValue> val2;
-      int propId1, propId2;
+      CSSPropertyID propId1, propId2;
       bool result = false;
       if (parseFillProperty(propId, propId1, propId2, val1, val2)) {
         OwnPtr<ShorthandScope> shorthandScope;
@@ -2285,7 +2286,7 @@ bool CSSParser::parseValue(int propId, bool important) {
       RefPtr<CSSValue> val1;
       RefPtr<CSSValue> val2;
       RefPtr<CSSValue> val3;
-      int propId1, propId2, propId3;
+      CSSPropertyID propId1, propId2, propId3;
       if (parseTransformOrigin(propId, propId1, propId2, propId3, val1, val2,
                                val3)) {
         addProperty(propId1, val1.release(), important);
@@ -2318,7 +2319,7 @@ bool CSSParser::parseValue(int propId, bool important) {
     case CSSPropertyWebkitPerspectiveOriginY: {
       RefPtr<CSSValue> val1;
       RefPtr<CSSValue> val2;
-      int propId1, propId2;
+      CSSPropertyID propId1, propId2;
       if (parsePerspectiveOrigin(propId, propId1, propId2, val1, val2)) {
         addProperty(propId1, val1.release(), important);
         if (val2)
@@ -2797,7 +2798,7 @@ static bool parseBackgroundClip(CSSParserValue* parserValue,
 
 const int cMaxFillProperties = 9;
 
-bool CSSParser::parseFillShorthand(int propId,
+bool CSSParser::parseFillShorthand(CSSPropertyID propId,
                                    const CSSPropertyID* properties,
                                    int numProperties,
                                    bool important) {
@@ -2857,7 +2858,7 @@ bool CSSParser::parseFillShorthand(int propId,
       if (!parsedProperty[i]) {
         RefPtr<CSSValue> val1;
         RefPtr<CSSValue> val2;
-        int propId1, propId2;
+        CSSPropertyID propId1, propId2;
         CSSParserValue* parserValue = m_valueList->current();
         if (parseFillProperty(properties[i], propId1, propId2, val1, val2)) {
           parsedProperty[i] = found = true;
@@ -3099,7 +3100,7 @@ bool CSSParser::parseTransitionShorthand(bool important) {
   return true;
 }
 
-bool CSSParser::parseShorthand(int propId,
+bool CSSParser::parseShorthand(CSSPropertyID propId,
                                const StylePropertyShorthand& shorthand,
                                bool important) {
   // We try to match as many properties as possible
@@ -3155,7 +3156,7 @@ bool CSSParser::parseShorthand(int propId,
   return true;
 }
 
-bool CSSParser::parse4Values(int propId,
+bool CSSParser::parse4Values(CSSPropertyID propId,
                              const CSSPropertyID* properties,
                              bool important) {
   /* From the CSS 2 specs, 8.3
@@ -3224,7 +3225,7 @@ bool CSSParser::parse4Values(int propId,
 }
 
 // auto | <identifier>
-bool CSSParser::parsePage(int propId, bool important) {
+bool CSSParser::parsePage(CSSPropertyID propId, bool important) {
   ASSERT(propId == CSSPropertyPage);
 
   if (m_valueList->size() != 1)
@@ -3246,7 +3247,7 @@ bool CSSParser::parsePage(int propId, bool important) {
 }
 
 // <length>{1,2} | auto | [ <page-size> || [ portrait | landscape] ]
-bool CSSParser::parseSize(int propId, bool important) {
+bool CSSParser::parseSize(CSSPropertyID propId, bool important) {
   ASSERT(propId == CSSPropertySize);
 
   if (m_valueList->size() > 2)
@@ -3324,7 +3325,7 @@ CSSParser::SizeParameterType CSSParser::parseSizeParameter(
 
 // [ <string> <string> ]+ | inherit | none
 // inherit and none are handled in parseValue.
-bool CSSParser::parseQuotes(int propId, bool important) {
+bool CSSParser::parseQuotes(CSSPropertyID propId, bool important) {
   RefPtr<CSSValueList> values = CSSValueList::createCommaSeparated();
   while (CSSParserValue* val = m_valueList->current()) {
     RefPtr<CSSValue> parsedValue;
@@ -3349,7 +3350,7 @@ bool CSSParser::parseQuotes(int propId, bool important) {
 // in CSS 2.1 this got somewhat reduced:
 // [ <string> | attr(X) | open-quote | close-quote | no-open-quote |
 // no-close-quote ]+ | inherit
-bool CSSParser::parseContent(int propId, bool important) {
+bool CSSParser::parseContent(CSSPropertyID propId, bool important) {
   RefPtr<CSSValueList> values = CSSValueList::createCommaSeparated();
 
   while (CSSParserValue* val = m_valueList->current()) {
@@ -3674,7 +3675,8 @@ void CSSParser::parseFillRepeat(RefPtr<CSSValue>& value1,
   }
 }
 
-PassRefPtr<CSSValue> CSSParser::parseFillSize(int propId, bool& allowComma) {
+PassRefPtr<CSSValue> CSSParser::parseFillSize(CSSPropertyID propId,
+                                              bool& allowComma) {
   allowComma = true;
   CSSParserValue* value = m_valueList->current();
 
@@ -3691,7 +3693,6 @@ PassRefPtr<CSSValue> CSSParser::parseFillSize(int propId, bool& allowComma) {
     parsedValue1 = createPrimitiveNumericValue(value);
   }
 
-  CSSPropertyID property = static_cast<CSSPropertyID>(propId);
   RefPtr<CSSPrimitiveValue> parsedValue2;
   if ((value = m_valueList->next())) {
     if (value->unit == CSSParserValue::Operator && value->iValue == ',')
@@ -3701,7 +3702,7 @@ PassRefPtr<CSSValue> CSSParser::parseFillSize(int propId, bool& allowComma) {
         return 0;
       parsedValue2 = createPrimitiveNumericValue(value);
     }
-  } else if (!parsedValue2 && property == CSSPropertyWebkitBackgroundSize) {
+  } else if (!parsedValue2 && propId == CSSPropertyWebkitBackgroundSize) {
     // For backwards compatibility we set the second value to the first if it is
     // omitted.
     // We only need to do this for -webkit-background-size. It should be safe to
@@ -3716,9 +3717,9 @@ PassRefPtr<CSSValue> CSSParser::parseFillSize(int propId, bool& allowComma) {
       Pair::create(parsedValue1.release(), parsedValue2.release()));
 }
 
-bool CSSParser::parseFillProperty(int propId,
-                                  int& propId1,
-                                  int& propId2,
+bool CSSParser::parseFillProperty(CSSPropertyID propId,
+                                  CSSPropertyID& propId1,
+                                  CSSPropertyID& propId2,
                                   RefPtr<CSSValue>& retValue1,
                                   RefPtr<CSSValue>& retValue2) {
   RefPtr<CSSValueList> values;
@@ -3844,6 +3845,9 @@ bool CSSParser::parseFillProperty(int propId,
             m_valueList->next();
           break;
         }
+        default:
+          ASSERT_NOT_REACHED();
+          return false;
       }
       if (!currValue)
         return false;
@@ -4066,7 +4070,8 @@ PassRefPtr<CSSValue> CSSParser::parseAnimationTimingFunction() {
   return 0;
 }
 
-bool CSSParser::parseAnimationProperty(int propId, RefPtr<CSSValue>& result) {
+bool CSSParser::parseAnimationProperty(CSSPropertyID propId,
+                                       RefPtr<CSSValue>& result) {
   RefPtr<CSSValueList> values;
   CSSParserValue* val;
   RefPtr<CSSValue> value;
@@ -4131,6 +4136,9 @@ bool CSSParser::parseAnimationProperty(int propId, RefPtr<CSSValue>& result) {
           if (currValue)
             m_valueList->next();
           break;
+        default:
+          ASSERT_NOT_REACHED();
+          return false;
       }
 
       if (!currValue)
@@ -4168,7 +4176,7 @@ bool CSSParser::parseAnimationProperty(int propId, RefPtr<CSSValue>& result) {
 }
 
 #if ENABLE(CSS_GRID_LAYOUT)
-bool CSSParser::parseGridTrackList(int propId, bool important) {
+bool CSSParser::parseGridTrackList(CSSPropertyID propId, bool important) {
   CSSParserValue* value = m_valueList->current();
   if (value->id == CSSValueNone) {
     if (m_valueList->next())
@@ -4213,7 +4221,7 @@ static CSSParserValue* skipCommaInDashboardRegion(CSSParserValueList* args) {
   return args->current();
 }
 
-bool CSSParser::parseDashboardRegions(int propId, bool important) {
+bool CSSParser::parseDashboardRegions(CSSPropertyID propId, bool important) {
   bool valid = true;
 
   CSSParserValue* value = m_valueList->current();
@@ -4403,7 +4411,7 @@ PassRefPtr<CSSValue> CSSParser::parseCounterContent(CSSParserValueList* args,
       identifier.release(), listStyle.release(), separator.release()));
 }
 
-bool CSSParser::parseClipShape(int propId, bool important) {
+bool CSSParser::parseClipShape(CSSPropertyID propId, bool important) {
   CSSParserValue* value = m_valueList->current();
   CSSParserValueList* args = value->function->args.get();
 
@@ -5790,8 +5798,8 @@ struct ShadowParseContext {
 };
 
 PassRefPtr<CSSValueList> CSSParser::parseShadow(CSSParserValueList* valueList,
-                                                int propId) {
-  ShadowParseContext context(static_cast<CSSPropertyID>(propId), this);
+                                                CSSPropertyID propId) {
+  ShadowParseContext context(propId, this);
   CSSParserValue* val;
   while ((val = valueList->current())) {
     // Check for a comma break first.
@@ -5803,7 +5811,7 @@ PassRefPtr<CSSValueList> CSSParser::parseShadow(CSSParserValueList* valueList,
         return 0;
 #if ENABLE(SVG)
       // -webkit-svg-shadow does not support multiple values.
-      if (static_cast<CSSPropertyID>(propId) == CSSPropertyWebkitSvgShadow)
+      if (propId == CSSPropertyWebkitSvgShadow)
         return 0;
 #endif
       // The value is good.  Commit it.
@@ -5858,7 +5866,7 @@ PassRefPtr<CSSValueList> CSSParser::parseShadow(CSSParserValueList* valueList,
   return 0;
 }
 
-bool CSSParser::parseReflect(int propId, bool important) {
+bool CSSParser::parseReflect(CSSPropertyID propId, bool important) {
   // box-reflect: <direction> <offset> <mask>
 
   // Direction comes first.
@@ -6047,7 +6055,7 @@ struct BorderImageParseContext {
                               important);
   }
 
-  void commitBorderImageProperty(int propId,
+  void commitBorderImageProperty(CSSPropertyID propId,
                                  CSSParser* parser,
                                  PassRefPtr<CSSValue> value,
                                  bool important) {
@@ -6078,7 +6086,7 @@ struct BorderImageParseContext {
   RefPtr<CSSValue> m_repeat;
 };
 
-bool CSSParser::parseBorderImage(int propId,
+bool CSSParser::parseBorderImage(CSSPropertyID propId,
                                  RefPtr<CSSValue>& result,
                                  bool important) {
   ShorthandScope scope(this, propId);
@@ -6276,7 +6284,7 @@ class BorderImageSliceParseContext {
 };
 
 bool CSSParser::parseBorderImageSlice(
-    int propId,
+    CSSPropertyID propId,
     RefPtr<CSSBorderImageSliceValue>& result) {
   BorderImageSliceParseContext context(this);
   CSSParserValue* val;
@@ -6440,7 +6448,7 @@ static void completeBorderRadii(RefPtr<CSSPrimitiveValue> radii[4]) {
   radii[3] = radii[1];
 }
 
-bool CSSParser::parseBorderRadius(int propId, bool important) {
+bool CSSParser::parseBorderRadius(CSSPropertyID propId, bool important) {
   unsigned num = m_valueList->size();
   if (num > 9)
     return false;
@@ -6545,7 +6553,9 @@ bool CSSParser::parseAspectRatio(bool important) {
   return true;
 }
 
-bool CSSParser::parseCounter(int propId, int defaultValue, bool important) {
+bool CSSParser::parseCounter(CSSPropertyID propId,
+                             int defaultValue,
+                             bool important) {
   enum { ID, VAL } state = ID;
 
   RefPtr<CSSValueList> list = CSSValueList::createCommaSeparated();
@@ -7836,7 +7846,7 @@ bool CSSParser::parseFlowThread(const String& flowName, Document* doc) {
 }
 
 // none | <ident>
-bool CSSParser::parseFlowThread(int propId, bool important) {
+bool CSSParser::parseFlowThread(CSSPropertyID propId, bool important) {
   ASSERT(propId == CSSPropertyWebkitFlowInto);
   ASSERT(cssRegionsEnabled());
 
@@ -7871,7 +7881,7 @@ bool CSSParser::parseFlowThread(int propId, bool important) {
 }
 
 // -webkit-flow-from: none | <ident>
-bool CSSParser::parseRegionThread(int propId, bool important) {
+bool CSSParser::parseRegionThread(CSSPropertyID propId, bool important) {
   ASSERT(propId == CSSPropertyWebkitFlowFrom);
   ASSERT(cssRegionsEnabled());
 
@@ -7904,10 +7914,10 @@ bool CSSParser::parseRegionThread(int propId, bool important) {
   return true;
 }
 
-bool CSSParser::parseTransformOrigin(int propId,
-                                     int& propId1,
-                                     int& propId2,
-                                     int& propId3,
+bool CSSParser::parseTransformOrigin(CSSPropertyID propId,
+                                     CSSPropertyID& propId1,
+                                     CSSPropertyID& propId2,
+                                     CSSPropertyID& propId3,
                                      RefPtr<CSSValue>& value,
                                      RefPtr<CSSValue>& value2,
                                      RefPtr<CSSValue>& value3) {
@@ -7945,14 +7955,17 @@ bool CSSParser::parseTransformOrigin(int propId,
         m_valueList->next();
       break;
     }
+    default:
+      ASSERT_NOT_REACHED();
+      return false;
   }
 
   return value;
 }
 
-bool CSSParser::parsePerspectiveOrigin(int propId,
-                                       int& propId1,
-                                       int& propId2,
+bool CSSParser::parsePerspectiveOrigin(CSSPropertyID propId,
+                                       CSSPropertyID& propId1,
+                                       CSSPropertyID& propId2,
                                        RefPtr<CSSValue>& value,
                                        RefPtr<CSSValue>& value2) {
   propId1 = propId;
@@ -7978,6 +7991,9 @@ bool CSSParser::parsePerspectiveOrigin(int propId,
         m_valueList->next();
       break;
     }
+    default:
+      ASSERT_NOT_REACHED();
+      return false;
   }
 
   return value;

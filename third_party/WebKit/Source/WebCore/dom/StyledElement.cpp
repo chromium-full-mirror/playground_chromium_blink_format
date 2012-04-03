@@ -26,6 +26,7 @@
 
 #include "Attribute.h"
 #include "CSSImageValue.h"
+#include "CSSPropertyNames.h"
 #include "CSSStyleSelector.h"
 #include "CSSStyleSheet.h"
 #include "CSSValueKeywords.h"
@@ -144,7 +145,7 @@ void StyledElement::inlineStyleChanged() {
   InspectorInstrumentation::didInvalidateStyleAttr(document(), this);
 }
 
-bool StyledElement::setInlineStyleProperty(int propertyID,
+bool StyledElement::setInlineStyleProperty(CSSPropertyID propertyID,
                                            int identifier,
                                            bool important) {
   ensureAttributeData()->ensureMutableInlineStyle(this)->setProperty(
@@ -154,7 +155,7 @@ bool StyledElement::setInlineStyleProperty(int propertyID,
   return true;
 }
 
-bool StyledElement::setInlineStyleProperty(int propertyID,
+bool StyledElement::setInlineStyleProperty(CSSPropertyID propertyID,
                                            double value,
                                            CSSPrimitiveValue::UnitTypes unit,
                                            bool important) {
@@ -165,7 +166,7 @@ bool StyledElement::setInlineStyleProperty(int propertyID,
   return true;
 }
 
-bool StyledElement::setInlineStyleProperty(int propertyID,
+bool StyledElement::setInlineStyleProperty(CSSPropertyID propertyID,
                                            const String& value,
                                            bool important) {
   bool changes =
@@ -176,7 +177,7 @@ bool StyledElement::setInlineStyleProperty(int propertyID,
   return changes;
 }
 
-bool StyledElement::removeInlineStyleProperty(int propertyID) {
+bool StyledElement::removeInlineStyleProperty(CSSPropertyID propertyID) {
   StylePropertySet* inlineStyle =
       attributeData() ? attributeData()->inlineStyle() : 0;
   if (!inlineStyle)
@@ -301,7 +302,7 @@ void StyledElement::updateAttributeStyle() {
 }
 
 void StyledElement::addPropertyToAttributeStyle(StylePropertySet* style,
-                                                int propertyID,
+                                                CSSPropertyID propertyID,
                                                 int identifier) {
   style->setProperty(
       propertyID,
@@ -310,7 +311,7 @@ void StyledElement::addPropertyToAttributeStyle(StylePropertySet* style,
 
 void StyledElement::addPropertyToAttributeStyle(
     StylePropertySet* style,
-    int propertyID,
+    CSSPropertyID propertyID,
     double value,
     CSSPrimitiveValue::UnitTypes unit) {
   style->setProperty(propertyID,

@@ -71,7 +71,7 @@ PassRefPtr<SVGPaint> CSSComputedStyleDeclaration::adjustSVGPaintForCurrentColor(
 }
 
 PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getSVGPropertyCSSValue(
-    int propertyID,
+    CSSPropertyID propertyID,
     EUpdateLayout updateLayout) const {
   Node* node = m_node.get();
   if (!node)
