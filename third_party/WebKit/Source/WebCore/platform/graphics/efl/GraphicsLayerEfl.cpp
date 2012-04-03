@@ -34,7 +34,9 @@ PassOwnPtr<GraphicsLayer> GraphicsLayer::create(GraphicsLayerClient* client) {
 GraphicsLayerEfl::GraphicsLayerEfl(GraphicsLayerClient* client)
     : GraphicsLayer(client) {}
 
-GraphicsLayerEfl::~GraphicsLayerEfl() {}
+GraphicsLayerEfl::~GraphicsLayerEfl() {
+  willBeDestroyed();
+}
 
 void GraphicsLayerEfl::setNeedsDisplay() {
   notImplemented();

@@ -126,6 +126,8 @@ class GraphicsLayerBlackBerry : public GraphicsLayer {
   bool contentsVisible(const IntRect& contentRect) const;
 
  private:
+  virtual void willBeDestroyed();
+
   void updateOpacityOnLayer();
 
   LayerWebKitThread* primaryLayer() const {

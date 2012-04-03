@@ -89,6 +89,8 @@ class GraphicsLayerQt : public GraphicsLayer {
   virtual void syncCompositingStateForThisLayerOnly();
 
  private:
+  virtual void willBeDestroyed();
+
   OwnPtr<GraphicsLayerQtImpl> m_impl;
 };
 }

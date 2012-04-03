@@ -43,7 +43,9 @@ GraphicsLayerClutter::GraphicsLayerClutter(GraphicsLayerClient* client)
   m_layer = adoptGRef(clutter_rectangle_new());
 }
 
-GraphicsLayerClutter::~GraphicsLayerClutter() {}
+GraphicsLayerClutter::~GraphicsLayerClutter() {
+  willBeDestroyed();
+}
 
 ClutterActor* GraphicsLayerClutter::platformLayer() const {
   return m_layer.get();
