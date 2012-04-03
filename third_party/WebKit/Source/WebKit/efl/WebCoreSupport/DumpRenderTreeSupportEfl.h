@@ -60,6 +60,14 @@ class EAPI DumpRenderTreeSupportEfl {
                                        const char* elementId,
                                        float pageWidth,
                                        float pageHeight);
+  static String pageSizeAndMarginsInPixels(const Evas_Object* ewkFrame,
+                                           int pageNumber,
+                                           int width,
+                                           int height,
+                                           int marginTop,
+                                           int marginRight,
+                                           int marginBottom,
+                                           int marginLeft);
   static bool pauseAnimation(Evas_Object* ewkFrame,
                              const char* name,
                              const char* elementId,

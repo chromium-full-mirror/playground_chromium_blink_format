@@ -140,15 +140,24 @@ bool LayoutTestController::isPageBoxVisible(int pageIndex) const {
 }
 
 JSRetainPtr<JSStringRef> LayoutTestController::pageSizeAndMarginsInPixels(
-    int,
-    int,
-    int,
-    int,
-    int,
-    int,
-    int) const {
-  notImplemented();
-  return 0;
+    int pageNumber,
+    int width,
+    int height,
+    int marginTop,
+    int marginRight,
+    int marginBottom,
+    int marginLeft) const {
+  String pageSizeAndMargins =
+      DumpRenderTreeSupportEfl::pageSizeAndMarginsInPixels(
+          browser->mainFrame(), pageNumber, width, height, marginTop,
+          marginRight, marginBottom, marginLeft);
+
+  if (pageSizeAndMargins.isEmpty())
+    return 0;
+
+  JSRetainPtr<JSStringRef> returnValue(
+      Adopt, JSStringCreateWithUTF8CString(pageSizeAndMargins.utf8().data()));
+  return returnValue;
 }
 
 size_t LayoutTestController::webHistoryItemCount() {
