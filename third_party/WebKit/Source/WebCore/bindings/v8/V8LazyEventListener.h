@@ -55,7 +55,7 @@ class V8LazyEventListener : public V8AbstractEventListener {
       const String& code,
       const String& sourceURL,
       const TextPosition& position,
-      PassRefPtr<Node> node,
+      Node* node,
       const WorldContextHandle& worldContext) {
     return adoptRef(new V8LazyEventListener(functionName, eventParameterName,
                                             code, sourceURL, position, node,
@@ -73,7 +73,7 @@ class V8LazyEventListener : public V8AbstractEventListener {
                       const String& code,
                       const String sourceURL,
                       const TextPosition&,
-                      PassRefPtr<Node>,
+                      Node*,
                       const WorldContextHandle&);
 
   virtual v8::Local<v8::Value> callListenerFunction(
@@ -92,8 +92,7 @@ class V8LazyEventListener : public V8AbstractEventListener {
   AtomicString m_eventParameterName;
   String m_code;
   String m_sourceURL;
-  RefPtr<Node> m_node;
-  RefPtr<HTMLFormElement> m_formElement;
+  Node* m_node;
   TextPosition m_position;
 };
 
