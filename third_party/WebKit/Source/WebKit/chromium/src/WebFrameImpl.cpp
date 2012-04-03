@@ -1880,7 +1880,7 @@ WebFrameImpl::WebFrameImpl(WebFrameClient* client)
       m_animationController(this),
       m_identifier(generateFrameIdentifier()),
       m_inSameDocumentHistoryLoad(false) {
-  PlatformSupport::incrementStatsCounter(webFrameActiveCount);
+  WebKit::Platform::current()->incrementStatsCounter(webFrameActiveCount);
   frameCount++;
 }
 

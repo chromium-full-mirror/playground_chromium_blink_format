@@ -303,7 +303,6 @@ class PlatformSupport {
   static void stopSharedTimer();
 
   // StatsCounters ------------------------------------------------------
-  static void incrementStatsCounter(const char* name);
   static void histogramCustomCounts(const char* name,
                                     int sample,
                                     int min,
