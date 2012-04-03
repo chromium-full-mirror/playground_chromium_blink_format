@@ -71,6 +71,7 @@ class WebFullScreenManager : public RefCounted<WebFullScreenManager> {
   WebFullScreenManager(WebPage*);
 
   void setAnimatingFullScreen(bool);
+  void requestExitFullScreen();
 
   void didReceiveWebFullScreenManagerMessage(CoreIPC::Connection*,
                                              CoreIPC::MessageID,

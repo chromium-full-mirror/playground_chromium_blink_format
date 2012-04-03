@@ -88,6 +88,7 @@ class WebFullScreenManagerProxy : public RefCounted<WebFullScreenManagerProxy> {
   void willExitFullScreen();
   void didExitFullScreen();
   void setAnimatingFullScreen(bool);
+  void requestExitFullScreen();
 
  private:
   WebFullScreenManagerProxy(WebPageProxy*);
