@@ -21,9 +21,14 @@
 #define SVGAnimatedPointList_h
 
 #if ENABLE(SVG)
+#include "SVGAnimatedListPropertyTearOff.h"
 #include "SVGAnimatedTypeAnimator.h"
+#include "SVGPointList.h"
 
 namespace WebCore {
+
+typedef SVGAnimatedListPropertyTearOff<SVGPointList> SVGAnimatedPointList;
+
 class SVGAnimationElement;
 
 class SVGAnimatedPointListAnimator : public SVGAnimatedTypeAnimator {
@@ -32,6 +37,13 @@ class SVGAnimatedPointListAnimator : public SVGAnimatedTypeAnimator {
   virtual ~SVGAnimatedPointListAnimator() {}
 
   virtual PassOwnPtr<SVGAnimatedType> constructFromString(const String&);
+  virtual PassOwnPtr<SVGAnimatedType> startAnimValAnimation(
+      const Vector<SVGAnimatedProperty*>&);
+  virtual void stopAnimValAnimation(const Vector<SVGAnimatedProperty*>&);
+  virtual void resetAnimValToBaseVal(const Vector<SVGAnimatedProperty*>&,
+                                     SVGAnimatedType*);
+  virtual void animValWillChange(const Vector<SVGAnimatedProperty*>&);
+  virtual void animValDidChange(const Vector<SVGAnimatedProperty*>&);
 
   virtual void calculateFromAndToValues(OwnPtr<SVGAnimatedType>& fromValue,
                                         OwnPtr<SVGAnimatedType>& toValue,
