@@ -51,6 +51,7 @@ class EAPI DumpRenderTreeSupportEfl {
                                         const char* elementId);
   static Eina_List* frameChildren(const Evas_Object* ewkFrame);
   static WebCore::Frame* frameParent(const Evas_Object* ewkFrame);
+  static bool isPageBoxVisible(const Evas_Object* ewkFrame, int pageIndex);
   static void layoutFrame(Evas_Object* ewkFrame);
   static int numberOfPages(const Evas_Object* ewkFrame,
                            float pageWidth,

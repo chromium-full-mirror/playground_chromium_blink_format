@@ -134,9 +134,9 @@ JSRetainPtr<JSStringRef> LayoutTestController::pageProperty(const char*,
   return 0;
 }
 
-bool LayoutTestController::isPageBoxVisible(int) const {
-  notImplemented();
-  return false;
+bool LayoutTestController::isPageBoxVisible(int pageIndex) const {
+  return DumpRenderTreeSupportEfl::isPageBoxVisible(browser->mainFrame(),
+                                                    pageIndex);
 }
 
 JSRetainPtr<JSStringRef> LayoutTestController::pageSizeAndMarginsInPixels(
