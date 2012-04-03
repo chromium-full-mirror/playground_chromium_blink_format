@@ -73,26 +73,7 @@ class FakeCCLayerTreeHost : public CCLayerTreeHost {
 
 class MockCanvasContext : public FakeWebGraphicsContext3D {
  public:
-  MOCK_METHOD0(createFramebuffer, WebGLId());
-  MOCK_METHOD0(createTexture, WebGLId());
-
-  MOCK_METHOD2(bindFramebuffer, void(WGC3Denum, WebGLId));
-  MOCK_METHOD5(framebufferTexture2D,
-               void(WGC3Denum, WGC3Denum, WGC3Denum, WebGLId, WGC3Dint));
-
-  MOCK_METHOD2(bindTexture, void(WGC3Denum, WebGLId));
-  MOCK_METHOD8(copyTexSubImage2D,
-               void(WGC3Denum,
-                    WGC3Dint,
-                    WGC3Dint,
-                    WGC3Dint,
-                    WGC3Dint,
-                    WGC3Dint,
-                    WGC3Dsizei,
-                    WGC3Dsizei));
-
-  MOCK_METHOD1(deleteFramebuffer, void(WebGLId));
-  MOCK_METHOD1(deleteTexture, void(WebGLId));
+  MOCK_METHOD0(flush, void(void));
 };
 
 class MockTextureAllocator : public TextureAllocator {
@@ -121,6 +102,13 @@ class Canvas2DLayerChromiumTest : public Test {
             adoptPtr(new MockCanvasContext()),
             GraphicsContext3D::RenderDirectlyToHostWindow);
 
+    MockCanvasContext& implMock = *static_cast<MockCanvasContext*>(
+        GraphicsContext3DPrivate::extractWebGraphicsContext3D(
+            implContext.get()));
+    MockCanvasContext& mainMock = *static_cast<MockCanvasContext*>(
+        GraphicsContext3DPrivate::extractWebGraphicsContext3D(
+            mainContext.get()));
+
     MockTextureAllocator allocatorMock;
     MockTextureCopier copierMock;
     CCTextureUpdater updater(&allocatorMock, &copierMock);
@@ -142,6 +130,9 @@ class Canvas2DLayerChromiumTest : public Test {
     {
       InSequence sequence;
 
+      // Paint canvas contents on the main thread.
+      EXPECT_CALL(mainMock, flush());
+
       // Note that the canvas backing texture is doublebuffered only when using
       // the threaded
       // compositor.
@@ -151,6 +142,7 @@ class Canvas2DLayerChromiumTest : public Test {
             .WillOnce(Return(frontTextureId));
         EXPECT_CALL(copierMock, copyTexture(implContext.get(), backTextureId,
                                             frontTextureId, size));
+        EXPECT_CALL(implMock, flush());
 
         // Teardown TextureManager.
         EXPECT_CALL(allocatorMock, deleteTexture(frontTextureId, size,
