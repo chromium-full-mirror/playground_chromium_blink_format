@@ -1106,6 +1106,15 @@ class RenderStyle : public RefCounted<RenderStyle> {
   float flexboxHeightNegativeFlex() const {
     return rareNonInheritedData->m_flexibleBox->m_heightNegativeFlex;
   }
+  float positiveFlex() const {
+    return rareNonInheritedData->m_flexibleBox->m_positiveFlex;
+  }
+  float negativeFlex() const {
+    return rareNonInheritedData->m_flexibleBox->m_negativeFlex;
+  }
+  Length flexPreferredSize() const {
+    return rareNonInheritedData->m_flexibleBox->m_preferredSize;
+  }
   int flexOrder() const {
     return rareNonInheritedData->m_flexibleBox->m_flexOrder;
   }
@@ -2018,6 +2027,15 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_heightNegativeFlex,
             f);
   }
+  void setPositiveFlex(float f) {
+    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_positiveFlex, f);
+  }
+  void setNegativeFlex(float f) {
+    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_negativeFlex, f);
+  }
+  void setFlexPreferredSize(Length l) {
+    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_preferredSize, l);
+  }
   void setFlexOrder(int o) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexOrder, o);
   }
@@ -2611,10 +2629,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static unsigned int initialBoxOrdinalGroup() { return 1; }
   static EBoxSizing initialBoxSizing() { return CONTENT_BOX; }
   static StyleReflection* initialBoxReflect() { return 0; }
-  static float initialFlexboxWidthPositiveFlex() { return 0; }
-  static float initialFlexboxWidthNegativeFlex() { return 0; }
-  static float initialFlexboxHeightPositiveFlex() { return 0; }
-  static float initialFlexboxHeightNegativeFlex() { return 0; }
+  static float initialPositiveFlex() { return 0; }
+  static float initialNegativeFlex() { return 0; }
+  static Length initialFlexPreferredSize() { return Length(Auto); }
   static int initialFlexOrder() { return 0; }
   static EFlexPack initialFlexPack() { return PackStart; }
   static EFlexAlign initialFlexAlign() { return AlignStretch; }

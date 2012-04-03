@@ -35,10 +35,13 @@
 namespace WebCore {
 
 StyleFlexibleBoxData::StyleFlexibleBoxData()
-    : m_widthPositiveFlex(RenderStyle::initialFlexboxWidthPositiveFlex()),
-      m_widthNegativeFlex(RenderStyle::initialFlexboxWidthNegativeFlex()),
-      m_heightPositiveFlex(RenderStyle::initialFlexboxHeightPositiveFlex()),
-      m_heightNegativeFlex(RenderStyle::initialFlexboxHeightNegativeFlex()),
+    : m_widthPositiveFlex(RenderStyle::initialPositiveFlex()),
+      m_widthNegativeFlex(RenderStyle::initialNegativeFlex()),
+      m_heightPositiveFlex(RenderStyle::initialPositiveFlex()),
+      m_heightNegativeFlex(RenderStyle::initialNegativeFlex()),
+      m_positiveFlex(RenderStyle::initialPositiveFlex()),
+      m_negativeFlex(RenderStyle::initialNegativeFlex()),
+      m_preferredSize(RenderStyle::initialFlexPreferredSize()),
       m_flexOrder(RenderStyle::initialFlexOrder()),
       m_flexPack(RenderStyle::initialFlexPack()),
       m_flexAlign(RenderStyle::initialFlexAlign()),
@@ -53,6 +56,9 @@ StyleFlexibleBoxData::StyleFlexibleBoxData(const StyleFlexibleBoxData& o)
       m_widthNegativeFlex(o.m_widthNegativeFlex),
       m_heightPositiveFlex(o.m_heightPositiveFlex),
       m_heightNegativeFlex(o.m_heightNegativeFlex),
+      m_positiveFlex(o.m_positiveFlex),
+      m_negativeFlex(o.m_negativeFlex),
+      m_preferredSize(o.m_preferredSize),
       m_flexOrder(o.m_flexOrder),
       m_flexPack(o.m_flexPack),
       m_flexAlign(o.m_flexAlign),
@@ -66,8 +72,11 @@ bool StyleFlexibleBoxData::operator==(const StyleFlexibleBoxData& o) const {
          m_widthNegativeFlex == o.m_widthNegativeFlex &&
          m_heightPositiveFlex == o.m_heightPositiveFlex &&
          m_heightNegativeFlex == o.m_heightNegativeFlex &&
-         m_flexOrder == o.m_flexOrder && m_flexPack == o.m_flexPack &&
-         m_flexAlign == o.m_flexAlign && m_flexItemAlign == o.m_flexItemAlign &&
+         m_positiveFlex == o.m_positiveFlex &&
+         m_negativeFlex == o.m_negativeFlex &&
+         m_preferredSize == o.m_preferredSize && m_flexOrder == o.m_flexOrder &&
+         m_flexPack == o.m_flexPack && m_flexAlign == o.m_flexAlign &&
+         m_flexItemAlign == o.m_flexItemAlign &&
          m_flexDirection == o.m_flexDirection && m_flexWrap == o.m_flexWrap &&
          m_flexLinePack == o.m_flexLinePack;
 }
