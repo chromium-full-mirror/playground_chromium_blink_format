@@ -310,7 +310,7 @@ void FrameLoader::urlSelected(
   if (shouldSendReferrer == NeverSendReferrer)
     m_suppressOpenerInNewFrame = true;
   if (frameRequest.resourceRequest().httpReferrer().isEmpty())
-    frameRequest.resourceRequest().setHTTPReferrer(outgoingReferrer());
+    frameRequest.resourceRequest().setHTTPReferrer(m_outgoingReferrer);
   addHTTPOriginIfNeeded(frameRequest.resourceRequest(), outgoingOrigin());
 
   loadFrameRequest(frameRequest, lockHistory, lockBackForwardList,
@@ -389,7 +389,7 @@ void FrameLoader::submitForm(PassRefPtr<FormSubmission> submission) {
   }
 
   submission->data()->generateFiles(m_frame->document());
-  submission->setReferrer(outgoingReferrer());
+  submission->setReferrer(m_outgoingReferrer);
   submission->setOrigin(outgoingOrigin());
 
   targetFrame->navigationScheduler()->scheduleFormSubmission(submission);
@@ -972,16 +972,7 @@ ObjectContentType FrameLoader::defaultObjectContentType(
 }
 
 String FrameLoader::outgoingReferrer() const {
-  // See http://www.whatwg.org/specs/web-apps/current-work/#fetching-resources
-  // for why we walk the parent chain for srcdoc documents.
-  Frame* frame = m_frame;
-  while (frame->document()->isSrcdocDocument()) {
-    frame = frame->tree()->parent();
-    // Srcdoc documents cannot be top-level documents, by definition,
-    // because they need to be contained in iframes with the srcdoc.
-    ASSERT(frame);
-  }
-  return frame->loader()->m_outgoingReferrer;
+  return m_outgoingReferrer;
 }
 
 String FrameLoader::outgoingOrigin() const {
@@ -1265,7 +1256,7 @@ void FrameLoader::loadFrameRequest(const FrameLoadRequest& request,
 
   String argsReferrer = request.resourceRequest().httpReferrer();
   if (argsReferrer.isEmpty())
-    argsReferrer = outgoingReferrer();
+    argsReferrer = m_outgoingReferrer;
 
   String referrer = SecurityPolicy::generateReferrerHeader(
       m_frame->document()->referrerPolicy(), url, argsReferrer);
@@ -1386,19 +1377,8 @@ void FrameLoader::loadURL(const KURL& newURL,
   }
 }
 
-SubstituteData FrameLoader::defaultSubstituteDataForURL(const KURL& url) {
-  if (!shouldTreatURLAsSrcdocDocument(url))
-    return SubstituteData();
-  String srcdoc = m_frame->ownerElement()->fastGetAttribute(srcdocAttr);
-  ASSERT(!srcdoc.isNull());
-  CString encodedSrcdoc = srcdoc.utf8();
-  return SubstituteData(
-      SharedBuffer::create(encodedSrcdoc.data(), encodedSrcdoc.length()),
-      "text/html", "UTF-8", KURL());
-}
-
 void FrameLoader::load(const ResourceRequest& request, bool lockHistory) {
-  load(request, defaultSubstituteDataForURL(request.url()), lockHistory);
+  load(request, SubstituteData(), lockHistory);
 }
 
 void FrameLoader::load(const ResourceRequest& request,
@@ -1445,8 +1425,8 @@ void FrameLoader::loadWithNavigationAction(const ResourceRequest& request,
                                            bool lockHistory,
                                            FrameLoadType type,
                                            PassRefPtr<FormState> formState) {
-  RefPtr<DocumentLoader> loader = m_client->createDocumentLoader(
-      request, defaultSubstituteDataForURL(request.url()));
+  RefPtr<DocumentLoader> loader =
+      m_client->createDocumentLoader(request, SubstituteData());
   if (lockHistory && m_documentLoader)
     loader->setClientRedirectSourceForHistory(
         m_documentLoader->didCreateGlobalHistoryEntry()
@@ -1636,8 +1616,8 @@ void FrameLoader::reloadWithOverrideEncoding(const String& encoding) {
 
   request.setCachePolicy(ReturnCacheDataElseLoad);
 
-  RefPtr<DocumentLoader> loader = m_client->createDocumentLoader(
-      request, defaultSubstituteDataForURL(request.url()));
+  RefPtr<DocumentLoader> loader =
+      m_client->createDocumentLoader(request, SubstituteData());
   setPolicyDocumentLoader(loader.get());
 
   loader->setOverrideEncoding(encoding);
@@ -1666,8 +1646,8 @@ void FrameLoader::reload(bool endToEndReload) {
   // m_documentLoader eventually,
   // but first it has to be the "policy" document loader, and then the
   // "provisional" document loader.
-  RefPtr<DocumentLoader> loader = m_client->createDocumentLoader(
-      initialRequest, defaultSubstituteDataForURL(initialRequest.url()));
+  RefPtr<DocumentLoader> loader =
+      m_client->createDocumentLoader(initialRequest, SubstituteData());
 
   ResourceRequest& request = loader->request();
 
@@ -2837,7 +2817,7 @@ unsigned long FrameLoader::loadResourceSynchronously(
     Vector<char>& data) {
   ASSERT(m_frame->document());
   String referrer = SecurityPolicy::generateReferrerHeader(
-      m_frame->document()->referrerPolicy(), request.url(), outgoingReferrer());
+      m_frame->document()->referrerPolicy(), request.url(), m_outgoingReferrer);
 
   ResourceRequest initialRequest = request;
   initialRequest.setTimeoutInterval(10);
@@ -3291,17 +3271,6 @@ bool FrameLoader::shouldTreatURLAsSameAsCurrent(const KURL& url) const {
     return false;
   return url == history()->currentItem()->url() ||
          url == history()->currentItem()->originalURL();
-}
-
-bool FrameLoader::shouldTreatURLAsSrcdocDocument(const KURL& url) const {
-  if (!equalIgnoringCase(url.string(), "about:srcdoc"))
-    return false;
-  HTMLFrameOwnerElement* ownerElement = m_frame->ownerElement();
-  if (!ownerElement)
-    return false;
-  if (!ownerElement->hasTagName(iframeTag))
-    return false;
-  return ownerElement->fastHasAttribute(srcdocAttr);
 }
 
 void FrameLoader::checkDidPerformFirstNavigation() {

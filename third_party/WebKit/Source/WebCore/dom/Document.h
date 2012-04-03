@@ -481,8 +481,6 @@ class Document : public ContainerNode,
   virtual bool isMediaDocument() const { return false; }
   virtual bool isFrameSet() const { return false; }
 
-  bool isSrcdocDocument() const { return m_isSrcdocDocument; }
-
   PassRefPtr<CSSValuePool> cssValuePool() const;
 
   CSSStyleSelector* styleSelectorIfExists() const {
@@ -1638,7 +1636,6 @@ class Document : public ContainerNode,
 
   bool m_isViewSource;
   bool m_sawElementsInKnownNamespaces;
-  bool m_isSrcdocDocument;
 
   RefPtr<DocumentEventQueue> m_eventQueue;
 
