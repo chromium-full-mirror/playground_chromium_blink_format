@@ -138,6 +138,7 @@ class RenderBox : public RenderBoxModelObject {
   LayoutPoint location() const { return m_frameRect.location(); }
   LayoutSize locationOffset() const { return LayoutSize(x(), y()); }
   LayoutSize size() const { return m_frameRect.size(); }
+  IntSize pixelSnappedSize() const { return m_frameRect.pixelSnappedSize(); }
 
   void setLocation(const LayoutPoint& location) {
     m_frameRect.setLocation(location);
@@ -167,7 +168,7 @@ class RenderBox : public RenderBoxModelObject {
                       contentHeight(paddingOption));
   }
   // The content box in absolute coords. Ignores transforms.
-  LayoutRect absoluteContentBox() const;
+  IntRect absoluteContentBox() const;
   // The content box converted to absolute coords (taking transforms into
   // account).
   FloatQuad absoluteContentQuad() const;

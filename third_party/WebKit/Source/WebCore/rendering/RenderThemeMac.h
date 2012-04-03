@@ -46,7 +46,7 @@ class RenderThemeMac : public RenderTheme {
   // A general method asking if any control tinting is supported at all.
   virtual bool supportsControlTints() const { return true; }
 
-  virtual void adjustRepaintRect(const RenderObject*, LayoutRect&);
+  virtual void adjustRepaintRect(const RenderObject*, IntRect&) OVERRIDE;
 
   virtual bool isControlStyled(const RenderStyle*,
                                const BorderData&,
@@ -81,13 +81,13 @@ class RenderThemeMac : public RenderTheme {
 
   virtual bool paintCapsLockIndicator(RenderObject*,
                                       const PaintInfo&,
-                                      const LayoutRect&);
+                                      const IntRect&) OVERRIDE;
 
   virtual bool popsMenuByArrowKeys() const OVERRIDE { return true; }
 
 #if ENABLE(METER_TAG)
-  virtual LayoutSize meterSizeForBounds(const RenderMeter*,
-                                        const LayoutRect&) const;
+  virtual IntSize meterSizeForBounds(const RenderMeter*,
+                                     const IntRect&) const OVERRIDE;
   virtual bool paintMeter(RenderObject*, const PaintInfo&, const IntRect&);
   virtual bool supportsMeter(ControlPart) const;
 #endif
@@ -260,8 +260,8 @@ class RenderThemeMac : public RenderTheme {
   virtual bool usesMediaControlStatusDisplay();
   virtual bool usesMediaControlVolumeSlider() const;
   virtual void adjustMediaSliderThumbSize(RenderStyle*) const;
-  virtual LayoutPoint volumeSliderOffsetFromMuteButton(RenderBox*,
-                                                       const LayoutSize&) const;
+  virtual IntPoint volumeSliderOffsetFromMuteButton(RenderBox*, const IntSize&)
+      const OVERRIDE;
 #endif
 
   virtual bool shouldShowPlaceholderWhenFocused() const;
@@ -272,10 +272,10 @@ class RenderThemeMac : public RenderTheme {
                                       int width,
                                       bool multipleFilesAllowed) const OVERRIDE;
 
-  LayoutRect inflateRect(const LayoutRect&,
-                         const IntSize&,
-                         const int* margins,
-                         float zoomLevel = 1.0f) const;
+  IntRect inflateRect(const IntRect&,
+                      const IntSize&,
+                      const int* margins,
+                      float zoomLevel = 1.0f) const;
 
   FloatRect convertToPaintingRect(const RenderObject* inputRenderer,
                                   const RenderObject* partRenderer,
@@ -288,7 +288,7 @@ class RenderThemeMac : public RenderTheme {
   NSControlSize controlSizeForSystemFont(RenderStyle*) const;
   void setControlSize(NSCell*,
                       const IntSize* sizes,
-                      const LayoutSize& minSize,
+                      const IntSize& minSize,
                       float zoomLevel = 1.0f);
   void setSizeFromFont(RenderStyle*, const IntSize* sizes) const;
   IntSize sizeForFont(RenderStyle*, const IntSize* sizes) const;
@@ -306,7 +306,7 @@ class RenderThemeMac : public RenderTheme {
 
   // Helpers for adjusting appearance and for painting
 
-  void setPopupButtonCellState(const RenderObject*, const LayoutRect&);
+  void setPopupButtonCellState(const RenderObject*, const IntRect&);
   const IntSize* popupButtonSizes() const;
   const int* popupButtonMargins() const;
   const int* popupButtonPadding(NSControlSize) const;

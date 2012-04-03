@@ -91,7 +91,7 @@ class RenderTheme : public RefCounted<RenderTheme> {
   // text of a button, is always rendered by the engine itself.  The boolean
   // return value indicates
   // whether the CSS border/background should also be painted.
-  bool paint(RenderObject*, const PaintInfo&, const LayoutRect&);
+  bool paint(RenderObject*, const PaintInfo&, const IntRect&);
   bool paintBorderOnly(RenderObject*, const PaintInfo&, const IntRect&);
   bool paintDecorations(RenderObject*, const PaintInfo&, const IntRect&);
 
@@ -141,7 +141,7 @@ class RenderTheme : public RefCounted<RenderTheme> {
   // checkbox).  When these controls repaint,
   // the theme needs to communicate this inflated rect to the engine so that it
   // can invalidate the whole control.
-  virtual void adjustRepaintRect(const RenderObject*, LayoutRect&);
+  virtual void adjustRepaintRect(const RenderObject*, IntRect&);
 
   // This method is called whenever a relevant state changes on a particular
   // themed object, e.g., the mouse becomes pressed
@@ -213,7 +213,7 @@ class RenderTheme : public RefCounted<RenderTheme> {
   // Method for painting the caps lock indicator
   virtual bool paintCapsLockIndicator(RenderObject*,
                                       const PaintInfo&,
-                                      const LayoutRect&) {
+                                      const IntRect&) {
     return 0;
   };
 
@@ -241,13 +241,12 @@ class RenderTheme : public RefCounted<RenderTheme> {
                                                   float duration) const;
 
   // Returns the media volume slider container's offset from the mute button.
-  virtual LayoutPoint volumeSliderOffsetFromMuteButton(RenderBox*,
-                                                       const LayoutSize&) const;
+  virtual IntPoint volumeSliderOffsetFromMuteButton(RenderBox*,
+                                                    const IntSize&) const;
 #endif
 
 #if ENABLE(METER_TAG)
-  virtual LayoutSize meterSizeForBounds(const RenderMeter*,
-                                        const LayoutRect&) const;
+  virtual IntSize meterSizeForBounds(const RenderMeter*, const IntRect&) const;
   virtual bool supportsMeter(ControlPart) const;
 #endif
 

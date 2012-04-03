@@ -268,7 +268,7 @@ void RenderTheme::adjustStyle(CSSStyleSelector* selector,
 
 bool RenderTheme::paint(RenderObject* o,
                         const PaintInfo& paintInfo,
-                        const LayoutRect& r) {
+                        const IntRect& r) {
   // If painting is disabled, but we aren't updating control tints, then just
   // bail.
   // If we are updating control tints, just schedule a repaint if the theme
@@ -538,15 +538,15 @@ String RenderTheme::formatMediaControlsRemainingTime(float currentTime,
   return formatMediaControlsTime(currentTime - duration);
 }
 
-LayoutPoint RenderTheme::volumeSliderOffsetFromMuteButton(
+IntPoint RenderTheme::volumeSliderOffsetFromMuteButton(
     RenderBox* muteButtonBox,
-    const LayoutSize& size) const {
-  LayoutUnit y = -size.height();
+    const IntSize& size) const {
+  int y = -size.height();
   FloatPoint absPoint = muteButtonBox->localToAbsolute(
       FloatPoint(muteButtonBox->pixelSnappedOffsetLeft(), y), true, true);
   if (absPoint.y() < 0)
     y = muteButtonBox->height();
-  return LayoutPoint(0, y);
+  return IntPoint(0, y);
 }
 
 #endif
@@ -700,7 +700,7 @@ bool RenderTheme::isControlStyled(const RenderStyle* style,
   }
 }
 
-void RenderTheme::adjustRepaintRect(const RenderObject* o, LayoutRect& r) {
+void RenderTheme::adjustRepaintRect(const RenderObject* o, IntRect& r) {
 #if USE(NEW_THEME)
   m_theme->inflateControlPaintRect(o->style()->appearance(),
                                    controlStatesForRenderer(o), r,
@@ -969,8 +969,8 @@ void RenderTheme::adjustMeterStyle(CSSStyleSelector*,
   style->setBoxShadow(nullptr);
 }
 
-LayoutSize RenderTheme::meterSizeForBounds(const RenderMeter*,
-                                           const LayoutRect& bounds) const {
+IntSize RenderTheme::meterSizeForBounds(const RenderMeter*,
+                                        const IntRect& bounds) const {
   return bounds.size();
 }
 

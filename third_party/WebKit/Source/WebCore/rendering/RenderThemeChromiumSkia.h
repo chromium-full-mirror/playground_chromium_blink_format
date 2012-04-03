@@ -206,10 +206,10 @@ class RenderThemeChromiumSkia : public RenderTheme {
 
   int menuListInternalPadding(RenderStyle*, int paddingType) const;
   bool paintMediaButtonInternal(GraphicsContext*, const IntRect&, Image*);
-  LayoutRect convertToPaintingRect(RenderObject* inputRenderer,
-                                   const RenderObject* partRenderer,
-                                   LayoutRect partRect,
-                                   const IntRect& localOffset) const;
+  IntRect convertToPaintingRect(RenderObject* inputRenderer,
+                                const RenderObject* partRenderer,
+                                IntRect partRect,
+                                const IntRect& localOffset) const;
 };
 
 }  // namespace WebCore

@@ -567,8 +567,8 @@ void RenderBox::updateLayerTransform() {
     layer()->updateTransform();
 }
 
-LayoutRect RenderBox::absoluteContentBox() const {
-  LayoutRect rect = contentBoxRect();
+IntRect RenderBox::absoluteContentBox() const {
+  IntRect rect = pixelSnappedIntRect(contentBoxRect());
   FloatPoint absPos = localToAbsolute(FloatPoint());
   rect.move(absPos.x(), absPos.y());
   return rect;
@@ -1032,22 +1032,21 @@ void RenderBox::paintBoxDecorations(PaintInfo& paintInfo,
   // background.
   // The theme will tell us whether or not we should also paint the CSS
   // background.
-  bool themePainted =
-      style()->hasAppearance() && !theme()->paint(this, paintInfo, paintRect);
+  IntRect snappedPaintRect(pixelSnappedIntRect(paintRect));
+  bool themePainted = style()->hasAppearance() &&
+                      !theme()->paint(this, paintInfo, snappedPaintRect);
   if (!themePainted) {
     paintBackground(paintInfo, paintRect, bleedAvoidance);
 
     if (style()->hasAppearance())
-      theme()->paintDecorations(this, paintInfo,
-                                pixelSnappedIntRect(paintRect));
+      theme()->paintDecorations(this, paintInfo, snappedPaintRect);
   }
   paintBoxShadow(paintInfo, paintRect, style(), Inset);
 
   // The theme will tell us whether or not we should also paint the CSS border.
   if ((!style()->hasAppearance() ||
        (!themePainted &&
-        theme()->paintBorderOnly(this, paintInfo,
-                                 pixelSnappedIntRect(paintRect)))) &&
+        theme()->paintBorderOnly(this, paintInfo, snappedPaintRect))) &&
       style()->hasBorder())
     paintBorder(paintInfo, paintRect, style(), bleedAvoidance);
 

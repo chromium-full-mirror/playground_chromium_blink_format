@@ -253,13 +253,13 @@ void RenderThemeChromiumSkia::adjustSearchFieldCancelButtonStyle(
   style->setHeight(Length(cancelButtonSize, Fixed));
 }
 
-LayoutRect RenderThemeChromiumSkia::convertToPaintingRect(
+IntRect RenderThemeChromiumSkia::convertToPaintingRect(
     RenderObject* inputRenderer,
     const RenderObject* partRenderer,
-    LayoutRect partRect,
+    IntRect partRect,
     const IntRect& localOffset) const {
   // Compute an offset between the part renderer and the input renderer.
-  LayoutSize offsetFromInputRenderer =
+  IntSize offsetFromInputRenderer =
       -(partRenderer->offsetFromAncestorContainer(inputRenderer));
   // Move the rect into partRenderer's coords.
   partRect.move(offsetFromInputRenderer);
@@ -278,23 +278,23 @@ bool RenderThemeChromiumSkia::paintSearchFieldCancelButton(
   if (!input->renderer()->isBox())
     return false;
   RenderBox* inputRenderBox = toRenderBox(input->renderer());
-  LayoutRect inputContentBox = inputRenderBox->contentBoxRect();
+  IntRect inputContentBox = inputRenderBox->contentBoxRect();
 
   // Make sure the scaled button stays square and will fit in its parent's box.
-  LayoutUnit cancelButtonSize =
+  int cancelButtonSize =
       std::min(inputContentBox.width(),
-               std::min<LayoutUnit>(inputContentBox.height(), r.height()));
+               std::min<int>(inputContentBox.height(), r.height()));
   // Calculate cancel button's coordinates relative to the input element.
   // Center the button vertically.  Round up though, so if it has to be one
   // pixel off-center, it will
   // be one pixel closer to the bottom of the field.  This tends to look better
   // with the text.
-  LayoutRect cancelButtonRect(
+  IntRect cancelButtonRect(
       cancelButtonObject->offsetFromAncestorContainer(inputRenderBox).width(),
       inputContentBox.y() +
           (inputContentBox.height() - cancelButtonSize + 1) / 2,
       cancelButtonSize, cancelButtonSize);
-  LayoutRect paintingRect = convertToPaintingRect(
+  IntRect paintingRect = convertToPaintingRect(
       inputRenderBox, cancelButtonObject, cancelButtonRect, r);
 
   static Image* cancelImage =
@@ -339,23 +339,23 @@ bool RenderThemeChromiumSkia::paintSearchFieldResultsDecoration(
   if (!input->renderer()->isBox())
     return false;
   RenderBox* inputRenderBox = toRenderBox(input->renderer());
-  LayoutRect inputContentBox = inputRenderBox->contentBoxRect();
+  IntRect inputContentBox = inputRenderBox->contentBoxRect();
 
   // Make sure the scaled decoration stays square and will fit in its parent's
   // box.
-  LayoutUnit magnifierSize =
+  int magnifierSize =
       std::min(inputContentBox.width(),
-               std::min<LayoutUnit>(inputContentBox.height(), r.height()));
+               std::min<int>(inputContentBox.height(), r.height()));
   // Calculate decoration's coordinates relative to the input element.
   // Center the decoration vertically.  Round up though, so if it has to be one
   // pixel off-center, it will
   // be one pixel closer to the bottom of the field.  This tends to look better
   // with the text.
-  LayoutRect magnifierRect(
+  IntRect magnifierRect(
       magnifierObject->offsetFromAncestorContainer(inputRenderBox).width(),
       inputContentBox.y() + (inputContentBox.height() - magnifierSize + 1) / 2,
       magnifierSize, magnifierSize);
-  LayoutRect paintingRect =
+  IntRect paintingRect =
       convertToPaintingRect(inputRenderBox, magnifierObject, magnifierRect, r);
 
   static Image* magnifierImage =
@@ -391,21 +391,20 @@ bool RenderThemeChromiumSkia::paintSearchFieldResultsButton(
   if (!input->renderer()->isBox())
     return false;
   RenderBox* inputRenderBox = toRenderBox(input->renderer());
-  LayoutRect inputContentBox = inputRenderBox->contentBoxRect();
+  IntRect inputContentBox = inputRenderBox->contentBoxRect();
 
   // Make sure the scaled decoration will fit in its parent's box.
-  LayoutUnit magnifierHeight =
-      std::min<LayoutUnit>(inputContentBox.height(), r.height());
-  LayoutUnit magnifierWidth = std::min<LayoutUnit>(
-      inputContentBox.width(), magnifierHeight *
-                                   defaultSearchFieldResultsButtonWidth /
-                                   defaultSearchFieldResultsDecorationSize);
-  LayoutRect magnifierRect(
+  int magnifierHeight = std::min<int>(inputContentBox.height(), r.height());
+  int magnifierWidth =
+      std::min<int>(inputContentBox.width(),
+                    magnifierHeight * defaultSearchFieldResultsButtonWidth /
+                        defaultSearchFieldResultsDecorationSize);
+  IntRect magnifierRect(
       magnifierObject->offsetFromAncestorContainer(inputRenderBox).width(),
       inputContentBox.y() +
           (inputContentBox.height() - magnifierHeight + 1) / 2,
       magnifierWidth, magnifierHeight);
-  LayoutRect paintingRect =
+  IntRect paintingRect =
       convertToPaintingRect(inputRenderBox, magnifierObject, magnifierRect, r);
 
   static Image* magnifierImage =
