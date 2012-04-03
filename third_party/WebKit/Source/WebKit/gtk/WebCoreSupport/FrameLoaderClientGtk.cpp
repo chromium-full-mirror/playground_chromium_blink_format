@@ -72,6 +72,7 @@
 #include "webkitnetworkrequestprivate.h"
 #include "webkitnetworkresponse.h"
 #include "webkitnetworkresponseprivate.h"
+#include "webkitsecurityoriginprivate.h"
 #include "webkitviewportattributes.h"
 #include "webkitviewportattributesprivate.h"
 #include "webkitwebdatasourceprivate.h"
@@ -718,8 +719,10 @@ void FrameLoaderClient::didDisplayInsecureContent() {
   notImplemented();
 }
 
-void FrameLoaderClient::didRunInsecureContent(SecurityOrigin*, const KURL&) {
-  notImplemented();
+void FrameLoaderClient::didRunInsecureContent(SecurityOrigin* coreOrigin,
+                                              const KURL& url) {
+  g_signal_emit_by_name(m_frame, "insecure-content-run", kit(coreOrigin),
+                        url.string().utf8().data());
 }
 
 void FrameLoaderClient::didDetectXSS(const KURL&, bool) {

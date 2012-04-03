@@ -100,6 +100,10 @@ const unsigned historyItemIndent = 8;
 
 static void runTest(const string& testPathOrURL);
 
+static void didRunInsecureContent(WebKitWebFrame*,
+                                  WebKitSecurityOrigin*,
+                                  const char* url);
+
 static bool shouldLogFrameLoadDelegates(const string& pathOrURL) {
   return pathOrURL.find("loading/") != string::npos;
 }
@@ -1117,6 +1121,8 @@ static void frameCreatedCallback(WebKitWebView* webView,
                                  gpointer user_data) {
   g_signal_connect(webFrame, "notify::load-status",
                    G_CALLBACK(webFrameLoadStatusNotified), NULL);
+  g_signal_connect(webFrame, "insecure-content-run",
+                   G_CALLBACK(didRunInsecureContent), NULL);
 }
 
 static CString pathFromSoupURI(SoupURI* uri) {
@@ -1339,6 +1345,13 @@ static void didFailLoadingWithError(WebKitWebView* webView,
   }
 }
 
+static void didRunInsecureContent(WebKitWebFrame*,
+                                  WebKitSecurityOrigin*,
+                                  const char* url) {
+  if (!done && gLayoutTestController->dumpFrameLoadCallbacks())
+    printf("didRunInsecureContent\n");
+}
+
 static WebKitWebView* createWebView() {
   // It is important to declare DRT is running early so when creating
   // web view mock clients are used instead of proper ones.
@@ -1386,6 +1399,8 @@ static WebKitWebView* createWebView() {
   WebKitWebFrame* frame = webkit_web_view_get_main_frame(view);
   g_signal_connect(frame, "notify::load-status",
                    G_CALLBACK(webFrameLoadStatusNotified), NULL);
+  g_signal_connect(frame, "insecure-content-run",
+                   G_CALLBACK(didRunInsecureContent), NULL);
 
   return view;
 }
