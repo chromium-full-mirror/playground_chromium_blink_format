@@ -51,6 +51,10 @@ class WebDevToolsFrontendClient {
   virtual void moveWindowBy(const WebFloatPoint&) {}
   virtual void openInNewTab(const WebString& side) {}
   virtual void saveAs(const WebString& fileName, const WebString& content) {}
+  virtual void save(const WebString& url,
+                    const WebString& initialPath,
+                    const WebString& content,
+                    bool saveAs) {}
 
  protected:
   virtual ~WebDevToolsFrontendClient() {}
