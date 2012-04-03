@@ -40,7 +40,7 @@ class SVGUnitTypes : public RefCounted<SVGUnitTypes> {
 
 template <>
 struct SVGPropertyTraits<SVGUnitTypes::SVGUnitType> {
-  static SVGUnitTypes::SVGUnitType highestEnumValue() {
+  static unsigned highestEnumValue() {
     return SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX;
   }
 

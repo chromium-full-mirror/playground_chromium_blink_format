@@ -31,7 +31,7 @@ namespace WebCore {
 
 template <>
 struct SVGPropertyTraits<ColorMatrixType> {
-  static ColorMatrixType highestEnumValue() {
+  static unsigned highestEnumValue() {
     return FECOLORMATRIX_TYPE_LUMINANCETOALPHA;
   }
 
