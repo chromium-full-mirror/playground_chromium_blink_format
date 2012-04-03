@@ -42,6 +42,10 @@
 #error This should only be built on Qt
 #endif
 
+QT_BEGIN_NAMESPACE
+class QTcpSocket;
+QT_END_NAMESPACE
+
 namespace WebCore {
 
 class AuthenticationChallenge;
@@ -57,6 +61,11 @@ class SocketStreamHandle : public RefCounted<SocketStreamHandle>,
       SocketStreamHandleClient* client) {
     return adoptRef(new SocketStreamHandle(url, client));
   }
+  static PassRefPtr<SocketStreamHandle> create(
+      QTcpSocket* socket,
+      SocketStreamHandleClient* client) {
+    return adoptRef(new SocketStreamHandle(socket, client));
+  }
 
   virtual ~SocketStreamHandle();
 
@@ -66,6 +75,7 @@ class SocketStreamHandle : public RefCounted<SocketStreamHandle>,
 
  private:
   SocketStreamHandle(const KURL&, SocketStreamHandleClient*);
+  SocketStreamHandle(QTcpSocket*, SocketStreamHandleClient*);
 
   // No authentication for streams per se, but proxy may ask for credentials.
   void didReceiveAuthenticationChallenge(const AuthenticationChallenge&);
