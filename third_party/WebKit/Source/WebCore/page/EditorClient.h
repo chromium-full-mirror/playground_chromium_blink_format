@@ -27,7 +27,7 @@
 #ifndef EditorClient_h
 #define EditorClient_h
 
-#include "SpellingCorrectionController.h"
+#include "AlternativeTextController.h"
 #include "EditorInsertAction.h"
 #include "FloatRect.h"
 #include "TextAffinity.h"
@@ -158,14 +158,14 @@ class EditorClient {
 
 #if USE(AUTOCORRECTION_PANEL)
   virtual void showCorrectionPanel(
-      CorrectionPanelInfo::PanelType,
+      AlternativeTextType,
       const FloatRect& boundingBoxOfReplacedString,
       const String& replacedString,
       const String& replacmentString,
       const Vector<String>& alternativeReplacementStrings) = 0;
-  virtual void dismissCorrectionPanel(ReasonForDismissingCorrectionPanel) = 0;
+  virtual void dismissCorrectionPanel(ReasonForDismissingAlternativeText) = 0;
   virtual String dismissCorrectionPanelSoon(
-      ReasonForDismissingCorrectionPanel) = 0;
+      ReasonForDismissingAlternativeText) = 0;
   virtual void recordAutocorrectionResponse(
       AutocorrectionResponseType,
       const String& replacedString,

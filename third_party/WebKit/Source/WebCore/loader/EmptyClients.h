@@ -718,14 +718,14 @@ class EmptyEditorClient : public EditorClient {
   TextCheckerClient* textChecker() { return &m_textCheckerClient; }
 
 #if USE(AUTOCORRECTION_PANEL)
-  virtual void showCorrectionPanel(CorrectionPanelInfo::PanelType,
+  virtual void showCorrectionPanel(AlternativeTextType,
                                    const FloatRect&,
                                    const String&,
                                    const String&,
                                    const Vector<String>&) {}
-  virtual void dismissCorrectionPanel(ReasonForDismissingCorrectionPanel) {}
+  virtual void dismissCorrectionPanel(ReasonForDismissingAlternativeText) {}
   virtual String dismissCorrectionPanelSoon(
-      ReasonForDismissingCorrectionPanel) {
+      ReasonForDismissingAlternativeText) {
     return String();
   }
   virtual void recordAutocorrectionResponse(AutocorrectionResponseType,

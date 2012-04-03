@@ -170,15 +170,15 @@ class WebEditorClient : public WebCore::EditorClient,
       const WebCore::TextCheckingRequest&) OVERRIDE;
 #if !defined(BUILDING_ON_LEOPARD) && !defined(BUILDING_ON_SNOW_LEOPARD)
   virtual void showCorrectionPanel(
-      WebCore::CorrectionPanelInfo::PanelType,
+      WebCore::AlternativeTextType,
       const WebCore::FloatRect& boundingBoxOfReplacedString,
       const String& replacedString,
       const String& replacementString,
       const Vector<String>& alternativeReplacementStrings) OVERRIDE;
   virtual void dismissCorrectionPanel(
-      WebCore::ReasonForDismissingCorrectionPanel) OVERRIDE;
+      WebCore::ReasonForDismissingAlternativeText) OVERRIDE;
   virtual String dismissCorrectionPanelSoon(
-      WebCore::ReasonForDismissingCorrectionPanel) OVERRIDE;
+      WebCore::ReasonForDismissingAlternativeText) OVERRIDE;
   virtual void recordAutocorrectionResponse(
       AutocorrectionResponseType,
       const String& replacedString,

@@ -612,7 +612,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void unmarkAllBadGrammar();
 
 #if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD)
-  void handleCorrectionPanelResult(const String&);
+  void handleAlternativeTextUIResult(const String&);
 #endif
 
   // For testing purpose.

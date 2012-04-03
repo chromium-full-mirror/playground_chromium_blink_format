@@ -149,15 +149,15 @@ class PageClientImpl : public PageClient {
   virtual void dismissDictionaryLookupPanel();
 
   virtual void showCorrectionPanel(
-      WebCore::CorrectionPanelInfo::PanelType,
+      WebCore::AlternativeTextType,
       const WebCore::FloatRect& boundingBoxOfReplacedString,
       const String& replacedString,
       const String& replacementString,
       const Vector<String>& alternativeReplacementStrings);
   virtual void dismissCorrectionPanel(
-      WebCore::ReasonForDismissingCorrectionPanel);
+      WebCore::ReasonForDismissingAlternativeText);
   virtual String dismissCorrectionPanelSoon(
-      WebCore::ReasonForDismissingCorrectionPanel);
+      WebCore::ReasonForDismissingAlternativeText);
   virtual void recordAutocorrectionResponse(
       WebCore::EditorClient::AutocorrectionResponseType,
       const String& replacedString,
