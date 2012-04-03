@@ -586,9 +586,8 @@ void LayoutTestController::goBack() {
   ewk_frame_back(browser->mainFrame());
 }
 
-void LayoutTestController::setDefersLoading(bool) {
-  // FIXME: implement to enable loader/navigation-while-deferring-loads.html
-  notImplemented();
+void LayoutTestController::setDefersLoading(bool defers) {
+  DumpRenderTreeSupportEfl::setDefersLoading(browser->mainView(), defers);
 }
 
 void LayoutTestController::setAppCacheMaximumSize(unsigned long long size) {
