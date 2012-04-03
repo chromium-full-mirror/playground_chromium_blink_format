@@ -71,6 +71,8 @@ WebMouseEvent WebInputEventFactory::mouseEvent(int x,
                                                int windowY,
                                                MouseEventType type,
                                                double timeStampSeconds,
+                                               int modifiers,
+                                               int clickCount,
                                                WebMouseEvent::Button button) {
   WebMouseEvent result;
 
@@ -82,7 +84,8 @@ WebMouseEvent WebInputEventFactory::mouseEvent(int x,
   result.globalX = windowX;
   result.globalY = windowY;
   result.timeStampSeconds = timeStampSeconds;
-  result.clickCount = 1;
+  result.clickCount = clickCount;
+  result.modifiers = modifiers;
 
   switch (type) {
     case MouseEventTypeDown:
