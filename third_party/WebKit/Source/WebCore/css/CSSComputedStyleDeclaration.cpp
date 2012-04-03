@@ -446,7 +446,7 @@ static PassRefPtr<CSSValue> valueForReflection(
 }
 
 static PassRefPtr<CSSValue> getPositionOffsetValue(RenderStyle* style,
-                                                   int propertyID,
+                                                   CSSPropertyID propertyID,
                                                    CSSValuePool* cssValuePool,
                                                    RenderView* renderView) {
   if (!style)
@@ -1306,7 +1306,7 @@ static PassRefPtr<CSSValue> contentToCSSValue(const RenderStyle* style,
 }
 
 static PassRefPtr<CSSValue> counterToCSSValue(const RenderStyle* style,
-                                              int propertyID,
+                                              CSSPropertyID propertyID,
                                               CSSValuePool* cssValuePool) {
   const CounterDirectiveMap* map = style->counterDirectives();
   if (!map)

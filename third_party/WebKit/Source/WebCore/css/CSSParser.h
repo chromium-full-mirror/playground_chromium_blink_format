@@ -91,8 +91,7 @@ class CSSParser {
   static PassRefPtr<CSSValueList> parseFontFaceValue(
       const AtomicString&,
       CSSStyleSheet* contextStyleSheet);
-  PassRefPtr<CSSPrimitiveValue> parseValidPrimitive(int propId,
-                                                    CSSParserValue*);
+  PassRefPtr<CSSPrimitiveValue> parseValidPrimitive(int, CSSParserValue*);
   bool parseDeclaration(StylePropertySet*,
                         const String&,
                         RefPtr<CSSStyleSourceData>*,
