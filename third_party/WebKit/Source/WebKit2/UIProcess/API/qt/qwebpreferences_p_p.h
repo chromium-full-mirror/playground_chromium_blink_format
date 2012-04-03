@@ -35,7 +35,8 @@ class QWebPreferencesPrivate {
     XSSAuditingEnabled,
     FrameFlatteningEnabled,
     PrivateBrowsingEnabled,
-    DnsPrefetchEnabled
+    DnsPrefetchEnabled,
+    DeveloperExtrasEnabled
   };
 
   enum FontFamily {
