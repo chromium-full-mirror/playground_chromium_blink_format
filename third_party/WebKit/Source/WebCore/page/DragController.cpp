@@ -225,7 +225,7 @@ bool DragController::performDrag(DragData* dragData) {
       clipboard->setAccessPolicy(
           ClipboardNumb);  // Invalidate clipboard here for security
     }
-    if (m_isHandlingDrag || preventedDefault) {
+    if (preventedDefault) {
       m_documentUnderMouse = 0;
       return true;
     }
@@ -458,7 +458,6 @@ bool DragController::dispatchTextInputEventFor(Frame* innerFrame,
 
 bool DragController::concludeEditDrag(DragData* dragData) {
   ASSERT(dragData);
-  ASSERT(!m_isHandlingDrag);
 
   RefPtr<HTMLInputElement> fileInput = m_fileInputElementUnderMouse;
   if (m_fileInputElementUnderMouse) {
