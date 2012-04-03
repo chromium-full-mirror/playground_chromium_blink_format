@@ -119,6 +119,8 @@ class EAPI DumpRenderTreeSupportEfl {
   static void setEditingBehavior(Evas_Object* ewkView,
                                  const char* editingBehavior);
   static String markerTextForListItem(JSContextRef, JSValueRef nodeObject);
+  static void setInteractiveFormValidationEnabled(Evas_Object* ewkView,
+                                                  bool enabled);
 };
 
 #endif  // DumpRenderTreeSupportEfl_h
