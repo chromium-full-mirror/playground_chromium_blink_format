@@ -129,6 +129,13 @@ class WebInspectorProxy : public APIObject
   String inspectorPageURL() const;
   String inspectorBaseURL() const;
 
+#if ENABLE(INSPECTOR_SERVER)
+  void enableRemoteInspection();
+  void remoteFrontendConnected();
+  void remoteFrontendDisconnected();
+  void dispatchMessageFromRemoteFrontend(const String& message);
+#endif
+
  private:
   WebInspectorProxy(WebPageProxy* page);
 
@@ -152,6 +159,10 @@ class WebInspectorProxy : public APIObject
   void didClose();
   void bringToFront();
   void inspectedURLChanged(const String&);
+
+#if ENABLE(INSPECTOR_SERVER)
+  void sendMessageToRemoteFrontend(const String& message);
+#endif
 
   bool canAttach();
   bool shouldOpenAttached();
@@ -208,6 +219,9 @@ class WebInspectorProxy : public APIObject
 #elif PLATFORM(GTK)
   GtkWidget* m_inspectorView;
   GtkWidget* m_inspectorWindow;
+#endif
+#if ENABLE(INSPECTOR_SERVER)
+  int m_remoteInspectionPageId;
 #endif
 };
 
