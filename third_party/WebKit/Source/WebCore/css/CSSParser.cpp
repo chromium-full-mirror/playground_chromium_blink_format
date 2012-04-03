@@ -3846,8 +3846,7 @@ bool CSSParser::parseFillProperty(CSSPropertyID propId,
           break;
         }
         default:
-          ASSERT_NOT_REACHED();
-          return false;
+          break;
       }
       if (!currValue)
         return false;
