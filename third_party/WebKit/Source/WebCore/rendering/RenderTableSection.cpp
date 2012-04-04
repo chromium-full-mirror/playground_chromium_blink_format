@@ -346,7 +346,7 @@ int RenderTableSection::calcRowLogicalHeight() {
 
   for (unsigned r = 0; r < m_grid.size(); r++) {
     m_grid[r].baseline = 0;
-    int baselineDescent = 0;
+    LayoutUnit baselineDescent = 0;
 
     // Our base size is the biggest logical height from our cells' styles
     // (excluding row spanning cells).
@@ -394,7 +394,7 @@ int RenderTableSection::calcRowLogicalHeight() {
       EVerticalAlign va = cell->style()->verticalAlign();
       if (va == BASELINE || va == TEXT_BOTTOM || va == TEXT_TOP ||
           va == SUPER || va == SUB) {
-        int baselinePosition = cell->cellBaselinePosition();
+        LayoutUnit baselinePosition = cell->cellBaselinePosition();
         if (baselinePosition > cell->borderBefore() + cell->paddingBefore()) {
           m_grid[r].baseline =
               max(m_grid[r].baseline,
@@ -411,7 +411,7 @@ int RenderTableSection::calcRowLogicalHeight() {
     if (m_grid[r].baseline)
       // increase rowheight if baseline requires
       m_rowPos[r + 1] =
-          max(m_rowPos[r + 1], m_grid[r].baseline + baselineDescent);
+          max<int>(m_rowPos[r + 1], m_grid[r].baseline + baselineDescent);
 
     // Add the border-spacing to our final position.
     m_rowPos[r + 1] += m_grid[r].rowRenderer ? spacing : 0;
@@ -664,7 +664,7 @@ void RenderTableSection::layoutRows() {
         EVerticalAlign va = cell->style()->verticalAlign();
         if (va == BASELINE || va == TEXT_BOTTOM || va == TEXT_TOP ||
             va == SUPER || va == SUB) {
-          int baseline = cell->cellBaselinePosition();
+          LayoutUnit baseline = cell->cellBaselinePosition();
           if (baseline > cell->borderBefore() + cell->paddingBefore())
             m_grid[r].baseline = max(m_grid[r].baseline, baseline);
         }
@@ -683,7 +683,7 @@ void RenderTableSection::layoutRows() {
         case TEXT_TOP:
         case TEXT_BOTTOM:
         case BASELINE: {
-          int b = cell->cellBaselinePosition();
+          LayoutUnit b = cell->cellBaselinePosition();
           if (b > cell->borderBefore() + cell->paddingBefore())
             intrinsicPaddingBefore =
                 getBaseline(r) - (b - oldIntrinsicPaddingBefore);
