@@ -46,10 +46,6 @@ class SpeechRecognitionController : public Supplement<Page> {
   }
   void stop(SpeechRecognition* recognition) { m_client->stop(recognition); }
   void abort(SpeechRecognition* recognition) { m_client->abort(recognition); }
-  void visibilityHidden() { m_client->visibilityHidden(); }
-  void unregisterSpeechRecognition(SpeechRecognition* recognition) {
-    m_client->unregisterSpeechRecognition(recognition);
-  }
 
   static PassOwnPtr<SpeechRecognitionController> create(
       SpeechRecognitionClient*);
