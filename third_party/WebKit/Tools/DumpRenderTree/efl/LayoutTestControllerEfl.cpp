@@ -106,9 +106,9 @@ void LayoutTestController::keepWebHistory() {
 
 JSValueRef LayoutTestController::computedStyleIncludingVisitedInfo(
     JSContextRef context,
-    JSValueRef) {
-  notImplemented();
-  return JSValueMakeUndefined(context);
+    JSValueRef value) {
+  return DumpRenderTreeSupportEfl::computedStyleIncludingVisitedInfo(context,
+                                                                     value);
 }
 
 JSRetainPtr<JSStringRef> LayoutTestController::layerTreeAsText() const {
