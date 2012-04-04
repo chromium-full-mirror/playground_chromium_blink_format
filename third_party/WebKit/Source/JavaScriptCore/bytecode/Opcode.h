@@ -145,22 +145,17 @@ namespace JSC {
                                                                                \
               macro(op_get_pnames, 6) macro(op_next_pname, 7)                  \
                                                                                \
-                  macro(op_push_scope, 2) macro(op_pop_scope, 1)               \
-                      macro(op_push_new_scope, 4)                              \
+                  macro(op_push_scope, 2) macro(op_pop_scope, 1) macro(        \
+                      op_push_new_scope, 4)                                    \
                                                                                \
-                          macro(op_catch, 2) macro(op_throw, 2)                \
-                              macro(op_throw_reference_error, 2)               \
+                      macro(op_catch, 2) macro(op_throw, 2) macro(             \
+                          op_throw_reference_error, 2)                         \
                                                                                \
-                                  macro(op_jsr, 3) macro(op_sret, 2)           \
+                          macro(op_debug, 4) macro(op_profile_will_call, 2)    \
+                              macro(op_profile_did_call, 2)                    \
                                                                                \
-                                      macro(op_debug, 4) macro(                \
-                                          op_profile_will_call, 2)             \
-                                          macro(op_profile_did_call, 2)        \
-                                                                               \
-                                              macro(op_end, 2)  // end must be
-                                                                // the last
-                                                                // opcode in the
-                                                                // list
+                                  macro(op_end, 2)  // end must be the last
+                                                    // opcode in the list
 
 #define OPCODE_ID_ENUM(opcode, length) opcode,
 typedef enum { FOR_EACH_OPCODE_ID(OPCODE_ID_ENUM) } OpcodeID;
