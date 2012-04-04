@@ -118,11 +118,7 @@ void RenderTableRow::addChild(RenderObject* child, RenderObject* beforeChild) {
     }
 
     RenderTableCell* cell =
-        new (renderArena()) RenderTableCell(document() /* anonymous object */);
-    RefPtr<RenderStyle> newStyle = RenderStyle::create();
-    newStyle->inheritFrom(style());
-    newStyle->setDisplay(TABLE_CELL);
-    cell->setStyle(newStyle.release());
+        RenderTableCell::createAnonymousWithParentRenderer(this);
     addChild(cell, beforeChild);
     cell->addChild(child);
     return;
@@ -279,6 +275,18 @@ void RenderTableRow::paint(PaintInfo& paintInfo,
 void RenderTableRow::imageChanged(WrappedImagePtr, const IntRect*) {
   // FIXME: Examine cells and repaint only the rect the image paints in.
   repaint();
+}
+
+RenderTableRow* RenderTableRow::createAnonymousWithParentRenderer(
+    const RenderObject* parent) {
+  RefPtr<RenderStyle> newStyle =
+      RenderStyle::createAnonymousStyle(parent->style());
+  newStyle->setDisplay(TABLE_ROW);
+
+  RenderTableRow* newRow = new (parent->renderArena())
+      RenderTableRow(parent->document() /* is anonymous */);
+  newRow->setStyle(newStyle.release());
+  return newRow;
 }
 
 }  // namespace WebCore

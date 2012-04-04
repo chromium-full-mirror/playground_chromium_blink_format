@@ -224,6 +224,8 @@ class RenderTable : public RenderBlock {
       recalcSections();
   }
 
+  static RenderTable* createAnonymousWithParentRenderer(const RenderObject*);
+
  protected:
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 

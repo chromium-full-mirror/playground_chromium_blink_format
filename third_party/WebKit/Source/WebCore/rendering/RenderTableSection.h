@@ -151,6 +151,9 @@ class RenderTableSection : public RenderBox {
   // information.
   int distributeExtraLogicalHeightToRows(int extraLogicalHeight);
 
+  static RenderTableSection* createAnonymousWithParentRenderer(
+      const RenderObject*);
+
  protected:
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 

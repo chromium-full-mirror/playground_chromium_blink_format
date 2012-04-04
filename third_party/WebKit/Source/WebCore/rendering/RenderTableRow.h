@@ -42,6 +42,8 @@ class RenderTableRow : public RenderBox {
   void updateBeforeAndAfterContent();
   void paintOutlineForRowIfNeeded(PaintInfo&, const LayoutPoint&);
 
+  static RenderTableRow* createAnonymousWithParentRenderer(const RenderObject*);
+
  private:
   virtual RenderObjectChildList* virtualChildren() { return children(); }
   virtual const RenderObjectChildList* virtualChildren() const {
