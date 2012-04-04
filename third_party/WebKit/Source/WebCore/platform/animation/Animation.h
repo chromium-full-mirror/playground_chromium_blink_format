@@ -25,6 +25,7 @@
 #ifndef Animation_h
 #define Animation_h
 
+#include "CSSPropertyNames.h"
 #include "PlatformString.h"
 #include "RenderStyleConstants.h"
 #include "TimingFunction.h"
@@ -32,9 +33,6 @@
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
-
-const int cAnimateNone = 0;
-const int cAnimateAll = -2;
 
 class Animation : public RefCounted<Animation> {
  public:
@@ -95,6 +93,8 @@ class Animation : public RefCounted<Animation> {
 
   double delay() const { return m_delay; }
 
+  enum AnimationMode { AnimateAll, AnimateNone, AnimateSingleProperty };
+
   enum AnimationDirection {
     AnimationDirectionNormal,
     AnimationDirectionAlternate,
@@ -115,10 +115,11 @@ class Animation : public RefCounted<Animation> {
   EAnimPlayState playState() const {
     return static_cast<EAnimPlayState>(m_playState);
   }
-  int property() const { return m_property; }
+  CSSPropertyID property() const { return m_property; }
   const PassRefPtr<TimingFunction> timingFunction() const {
     return m_timingFunction;
   }
+  AnimationMode animationMode() const { return m_mode; }
 
   void setDelay(double c) {
     m_delay = c;
@@ -149,7 +150,7 @@ class Animation : public RefCounted<Animation> {
     m_playState = d;
     m_playStateSet = true;
   }
-  void setProperty(int t) {
+  void setProperty(CSSPropertyID t) {
     m_property = t;
     m_propertySet = true;
   }
@@ -157,6 +158,7 @@ class Animation : public RefCounted<Animation> {
     m_timingFunction = f;
     m_timingFunctionSet = true;
   }
+  void setAnimationMode(AnimationMode mode) { m_mode = mode; }
 
   void setIsNoneAnimation(bool n) { m_isNone = n; }
 
@@ -183,7 +185,8 @@ class Animation : public RefCounted<Animation> {
   Animation(const Animation& o);
 
   String m_name;
-  int m_property;
+  CSSPropertyID m_property;
+  AnimationMode m_mode;
   double m_iterationCount;
   double m_delay;
   double m_duration;
@@ -217,7 +220,7 @@ class Animation : public RefCounted<Animation> {
   static EAnimPlayState initialAnimationPlayState() {
     return AnimPlayStatePlaying;
   }
-  static int initialAnimationProperty() { return cAnimateAll; }
+  static CSSPropertyID initialAnimationProperty() { return CSSPropertyInvalid; }
   static const PassRefPtr<TimingFunction> initialAnimationTimingFunction() {
     return CubicBezierTimingFunction::create();
   }

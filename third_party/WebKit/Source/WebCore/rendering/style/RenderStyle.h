@@ -1425,7 +1425,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 
   // return the first found Animation (including 'all' transitions)
-  const Animation* transitionForProperty(int property) const;
+  const Animation* transitionForProperty(CSSPropertyID) const;
 
   ETransformStyle3D transformStyle3D() const {
     return static_cast<ETransformStyle3D>(

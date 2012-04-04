@@ -1113,7 +1113,7 @@ void ArgumentCoder<RefPtr<Animation>>::encode(
   encodeBoolAndEnumValue(encoder, animation->isPlayStateSet(),
                          animation->playState());
   encodeBoolAndValue(encoder, animation->isPropertySet(),
-                     animation->property());
+                     static_cast<int>(animation->property()));
   encodeBoolAndValue<RefPtr<TimingFunction>>(
       encoder, animation->isTimingFunctionSet(), animation->timingFunction());
   encoder->encodeBool(animation->isNoneAnimation());
@@ -1196,7 +1196,7 @@ bool ArgumentCoder<RefPtr<Animation>>::decode(ArgumentDecoder* decoder,
   if (isPlayStateSet)
     animation->setPlayState(playState);
   if (isPropertySet)
-    animation->setProperty(property);
+    animation->setProperty(static_cast<CSSPropertyID>(property));
   if (isTimingFunctionSet)
     animation->setTimingFunction(timingFunction);
 

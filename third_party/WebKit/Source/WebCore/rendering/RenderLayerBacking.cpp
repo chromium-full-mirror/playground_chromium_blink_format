@@ -1410,7 +1410,7 @@ void RenderLayerBacking::animationFinished(const String& animationName) {
 }
 
 bool RenderLayerBacking::startTransition(double timeOffset,
-                                         int property,
+                                         CSSPropertyID property,
                                          const RenderStyle* fromStyle,
                                          const RenderStyle* toStyle) {
   bool didAnimateOpacity = false;
@@ -1419,9 +1419,9 @@ bool RenderLayerBacking::startTransition(double timeOffset,
   bool didAnimateFilter = false;
 #endif
 
-  ASSERT(property != cAnimateAll);
+  ASSERT(property != CSSPropertyInvalid);
 
-  if (property == (int)CSSPropertyOpacity) {
+  if (property == CSSPropertyOpacity) {
     const Animation* opacityAnim =
         toStyle->transitionForProperty(CSSPropertyOpacity);
     if (opacityAnim && !opacityAnim->isEmptyOrZeroDuration()) {
@@ -1445,8 +1445,7 @@ bool RenderLayerBacking::startTransition(double timeOffset,
     }
   }
 
-  if (property == (int)CSSPropertyWebkitTransform &&
-      m_owningLayer->hasTransform()) {
+  if (property == CSSPropertyWebkitTransform && m_owningLayer->hasTransform()) {
     const Animation* transformAnim =
         toStyle->transitionForProperty(CSSPropertyWebkitTransform);
     if (transformAnim && !transformAnim->isEmptyOrZeroDuration()) {
@@ -1469,7 +1468,7 @@ bool RenderLayerBacking::startTransition(double timeOffset,
   }
 
 #if ENABLE(CSS_FILTERS)
-  if (property == (int)CSSPropertyWebkitFilter && m_owningLayer->hasFilter()) {
+  if (property == CSSPropertyWebkitFilter && m_owningLayer->hasFilter()) {
     const Animation* filterAnim =
         toStyle->transitionForProperty(CSSPropertyWebkitFilter);
     if (filterAnim && !filterAnim->isEmptyOrZeroDuration()) {

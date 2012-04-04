@@ -1696,6 +1696,8 @@ class ApplyPropertyAnimation {
       if (list->size() <= i)
         list->append(Animation::create());
       setValue(list->animation(i), value(parentList->animation(i)));
+      list->animation(i)->setAnimationMode(
+          parentList->animation(i)->animationMode());
     }
 
     /* Reset any remaining animations to not have the property set. */
@@ -3288,8 +3290,8 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                              &RenderStyle::transitions>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitTransitionProperty,
-      ApplyPropertyAnimation<int, &Animation::property, &Animation::setProperty,
-                             &Animation::isPropertySet,
+      ApplyPropertyAnimation<CSSPropertyID, &Animation::property,
+                             &Animation::setProperty, &Animation::isPropertySet,
                              &Animation::clearProperty,
                              &Animation::initialAnimationProperty,
                              &CSSStyleSelector::mapAnimationProperty,

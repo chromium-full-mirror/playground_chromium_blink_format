@@ -30,7 +30,6 @@
 
 #include "AnimationControllerPrivate.h"
 #include "CompositeAnimation.h"
-#include "CSSPropertyNames.h"
 #include "EventNames.h"
 #include "ImplicitAnimation.h"
 #include "KeyframeAnimation.h"
@@ -41,7 +40,7 @@
 namespace WebCore {
 
 ImplicitAnimation::ImplicitAnimation(const Animation* transition,
-                                     int animatingProperty,
+                                     CSSPropertyID animatingProperty,
                                      RenderObject* renderer,
                                      CompositeAnimation* compAnim,
                                      RenderStyle* fromStyle)
@@ -51,7 +50,7 @@ ImplicitAnimation::ImplicitAnimation(const Animation* transition,
       m_overridden(false),
       m_active(true),
       m_fromStyle(fromStyle) {
-  ASSERT(animatingProperty != cAnimateAll);
+  ASSERT(animatingProperty != CSSPropertyInvalid);
 }
 
 ImplicitAnimation::~ImplicitAnimation() {
@@ -188,10 +187,7 @@ bool ImplicitAnimation::sendTransitionEvent(const AtomicString& eventType,
     Document::ListenerType listenerType = Document::TRANSITIONEND_LISTENER;
 
     if (shouldSendEventForListener(listenerType)) {
-      String propertyName;
-      if (m_animatingProperty != cAnimateAll)
-        propertyName =
-            getPropertyName(static_cast<CSSPropertyID>(m_animatingProperty));
+      String propertyName = getPropertyName(m_animatingProperty);
 
       // Dispatch the event
       RefPtr<Element> element = 0;
@@ -250,7 +246,7 @@ bool ImplicitAnimation::affectsProperty(int property) const {
   return (m_animatingProperty == property);
 }
 
-bool ImplicitAnimation::isTargetPropertyEqual(int prop,
+bool ImplicitAnimation::isTargetPropertyEqual(CSSPropertyID prop,
                                               const RenderStyle* targetStyle) {
   // We can get here for a transition that has not started yet. This would make
   // m_toStyle unset and null.
@@ -260,7 +256,7 @@ bool ImplicitAnimation::isTargetPropertyEqual(int prop,
   return propertiesEqual(prop, m_toStyle.get(), targetStyle);
 }
 
-void ImplicitAnimation::blendPropertyValueInStyle(int prop,
+void ImplicitAnimation::blendPropertyValueInStyle(CSSPropertyID prop,
                                                   RenderStyle* currentStyle) {
   // We should never add a transition with a 0 duration and delay. But if we
   // ever did

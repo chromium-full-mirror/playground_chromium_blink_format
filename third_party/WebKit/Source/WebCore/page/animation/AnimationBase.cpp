@@ -34,7 +34,6 @@
 #include "CSSImageGeneratorValue.h"
 #include "CSSImageValue.h"
 #include "CSSPrimitiveValue.h"
-#include "CSSPropertyNames.h"
 #include "CompositeAnimation.h"
 #include "Document.h"
 #include "EventNames.h"
@@ -387,14 +386,14 @@ static inline NinePieceImage blendFunc(const AnimationBase* anim,
 class PropertyWrapperBase;
 
 static void addShorthandProperties();
-static PropertyWrapperBase* wrapperForProperty(int propertyID);
+static PropertyWrapperBase* wrapperForProperty(CSSPropertyID);
 
 class PropertyWrapperBase {
   WTF_MAKE_NONCOPYABLE(PropertyWrapperBase);
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  PropertyWrapperBase(int prop) : m_prop(prop) {}
+  PropertyWrapperBase(CSSPropertyID prop) : m_prop(prop) {}
 
   virtual ~PropertyWrapperBase() {}
 
@@ -406,20 +405,20 @@ class PropertyWrapperBase {
                      const RenderStyle* b,
                      double progress) const = 0;
 
-  int property() const { return m_prop; }
+  CSSPropertyID property() const { return m_prop; }
 
 #if USE(ACCELERATED_COMPOSITING)
   virtual bool animationIsAccelerated() const { return false; }
 #endif
 
  private:
-  int m_prop;
+  CSSPropertyID m_prop;
 };
 
 template <typename T>
 class PropertyWrapperGetter : public PropertyWrapperBase {
  public:
-  PropertyWrapperGetter(int prop, T (RenderStyle::*getter)() const)
+  PropertyWrapperGetter(CSSPropertyID prop, T (RenderStyle::*getter)() const)
       : PropertyWrapperBase(prop), m_getter(getter) {}
 
   virtual bool equals(const RenderStyle* a, const RenderStyle* b) const {
@@ -439,7 +438,7 @@ class PropertyWrapperGetter : public PropertyWrapperBase {
 template <typename T>
 class PropertyWrapper : public PropertyWrapperGetter<T> {
  public:
-  PropertyWrapper(int prop,
+  PropertyWrapper(CSSPropertyID prop,
                   T (RenderStyle::*getter)() const,
                   void (RenderStyle::*setter)(T))
       : PropertyWrapperGetter<T>(prop, getter), m_setter(setter) {}
@@ -461,7 +460,7 @@ class PropertyWrapper : public PropertyWrapperGetter<T> {
 template <typename T>
 class RefCountedPropertyWrapper : public PropertyWrapperGetter<T*> {
  public:
-  RefCountedPropertyWrapper(int prop,
+  RefCountedPropertyWrapper(CSSPropertyID prop,
                             T* (RenderStyle::*getter)() const,
                             void (RenderStyle::*setter)(PassRefPtr<T>))
       : PropertyWrapperGetter<T*>(prop, getter), m_setter(setter) {}
@@ -482,7 +481,7 @@ class RefCountedPropertyWrapper : public PropertyWrapperGetter<T*> {
 
 class StyleImagePropertyWrapper : public RefCountedPropertyWrapper<StyleImage> {
  public:
-  StyleImagePropertyWrapper(int prop,
+  StyleImagePropertyWrapper(CSSPropertyID prop,
                             StyleImage* (RenderStyle::*getter)() const,
                             void (RenderStyle::*setter)(PassRefPtr<StyleImage>))
       : RefCountedPropertyWrapper<StyleImage>(prop, getter, setter) {}
@@ -503,7 +502,7 @@ class StyleImagePropertyWrapper : public RefCountedPropertyWrapper<StyleImage> {
 
 class PropertyWrapperColor : public PropertyWrapperGetter<Color> {
  public:
-  PropertyWrapperColor(int prop,
+  PropertyWrapperColor(CSSPropertyID prop,
                        Color (RenderStyle::*getter)() const,
                        void (RenderStyle::*setter)(const Color&))
       : PropertyWrapperGetter<Color>(prop, getter), m_setter(setter) {}
@@ -623,7 +622,7 @@ static inline const ShadowData* shadowForBlending(
 
 class PropertyWrapperShadow : public PropertyWrapperBase {
  public:
-  PropertyWrapperShadow(int prop,
+  PropertyWrapperShadow(CSSPropertyID prop,
                         const ShadowData* (RenderStyle::*getter)() const,
                         void (RenderStyle::*setter)(PassOwnPtr<ShadowData>,
                                                     bool))
@@ -751,7 +750,7 @@ class PropertyWrapperShadow : public PropertyWrapperBase {
 
 class PropertyWrapperMaybeInvalidColor : public PropertyWrapperBase {
  public:
-  PropertyWrapperMaybeInvalidColor(int prop,
+  PropertyWrapperMaybeInvalidColor(CSSPropertyID prop,
                                    Color (RenderStyle::*getter)() const,
                                    void (RenderStyle::*setter)(const Color&))
       : PropertyWrapperBase(prop), m_getter(getter), m_setter(setter) {}
@@ -798,7 +797,7 @@ enum MaybeInvalidColorTag { MaybeInvalidColor };
 class PropertyWrapperVisitedAffectedColor : public PropertyWrapperBase {
  public:
   PropertyWrapperVisitedAffectedColor(
-      int prop,
+      CSSPropertyID prop,
       Color (RenderStyle::*getter)() const,
       void (RenderStyle::*setter)(const Color&),
       Color (RenderStyle::*visitedGetter)() const,
@@ -808,7 +807,7 @@ class PropertyWrapperVisitedAffectedColor : public PropertyWrapperBase {
         m_visitedWrapper(adoptPtr(
             new PropertyWrapperColor(prop, visitedGetter, visitedSetter))) {}
   PropertyWrapperVisitedAffectedColor(
-      int prop,
+      CSSPropertyID prop,
       MaybeInvalidColorTag,
       Color (RenderStyle::*getter)() const,
       void (RenderStyle::*setter)(const Color&),
@@ -945,7 +944,7 @@ class FillLayersPropertyWrapper : public PropertyWrapperBase {
   typedef const FillLayer* (RenderStyle::*LayersGetter)() const;
   typedef FillLayer* (RenderStyle::*LayersAccessor)();
 
-  FillLayersPropertyWrapper(int prop,
+  FillLayersPropertyWrapper(CSSPropertyID prop,
                             LayersGetter getter,
                             LayersAccessor accessor)
       : PropertyWrapperBase(prop),
@@ -971,6 +970,8 @@ class FillLayersPropertyWrapper : public PropertyWrapperBase {
       case CSSPropertyBackgroundImage:
         m_fillLayerPropertyWrapper = new FillLayerStyleImagePropertyWrapper(
             &FillLayer::image, &FillLayer::setImage);
+        break;
+      default:
         break;
     }
   }
@@ -1017,7 +1018,7 @@ class FillLayersPropertyWrapper : public PropertyWrapperBase {
 
 class ShorthandPropertyWrapper : public PropertyWrapperBase {
  public:
-  ShorthandPropertyWrapper(int property,
+  ShorthandPropertyWrapper(CSSPropertyID property,
                            const StylePropertyShorthand& shorthand)
       : PropertyWrapperBase(property) {
     for (unsigned i = 0; i < shorthand.length(); ++i) {
@@ -1065,7 +1066,7 @@ class ShorthandPropertyWrapper : public PropertyWrapperBase {
 class PropertyWrapperSVGPaint : public PropertyWrapperBase {
  public:
   PropertyWrapperSVGPaint(
-      int prop,
+      CSSPropertyID prop,
       const SVGPaint::SVGPaintType& (RenderStyle::*paintTypeGetter)() const,
       Color (RenderStyle::*getter)() const,
       void (RenderStyle::*setter)(const Color&))
@@ -1534,7 +1535,7 @@ static void addShorthandProperties() {
   }
 }
 
-static PropertyWrapperBase* wrapperForProperty(int propertyID) {
+static PropertyWrapperBase* wrapperForProperty(CSSPropertyID propertyID) {
   int propIndex = propertyID - firstCSSProperty;
   if (propIndex >= 0 && propIndex < numCSSProperties) {
     int wrapperIndex = gPropertyWrapperMap[propIndex];
@@ -1569,27 +1570,17 @@ AnimationBase::AnimationBase(const Animation* transition,
     m_totalDuration = m_animation->duration() * m_animation->iterationCount();
 }
 
-bool AnimationBase::propertiesEqual(int prop,
+bool AnimationBase::propertiesEqual(CSSPropertyID prop,
                                     const RenderStyle* a,
                                     const RenderStyle* b) {
   ensurePropertyMap();
-  if (prop == cAnimateAll) {
-    size_t n = gPropertyWrappers->size();
-    for (unsigned int i = 0; i < n; ++i) {
-      PropertyWrapperBase* wrapper = (*gPropertyWrappers)[i];
-      // No point comparing shorthand wrappers for 'all'.
-      if (!wrapper->isShorthandWrapper() && !wrapper->equals(a, b))
-        return false;
-    }
-  } else {
-    PropertyWrapperBase* wrapper = wrapperForProperty(prop);
-    if (wrapper)
-      return wrapper->equals(a, b);
-  }
+  PropertyWrapperBase* wrapper = wrapperForProperty(prop);
+  if (wrapper)
+    return wrapper->equals(a, b);
   return true;
 }
 
-int AnimationBase::getPropertyAtIndex(int i, bool& isShorthand) {
+CSSPropertyID AnimationBase::getPropertyAtIndex(int i, bool& isShorthand) {
   ensurePropertyMap();
   if (i < 0 || i >= static_cast<int>(gPropertyWrappers->size()))
     return CSSPropertyInvalid;
@@ -1606,12 +1597,12 @@ int AnimationBase::getNumProperties() {
 
 // Returns true if we need to start animation timers
 bool AnimationBase::blendProperties(const AnimationBase* anim,
-                                    int prop,
+                                    CSSPropertyID prop,
                                     RenderStyle* dst,
                                     const RenderStyle* a,
                                     const RenderStyle* b,
                                     double progress) {
-  ASSERT(prop != cAnimateAll);
+  ASSERT(prop != CSSPropertyInvalid);
 
   ensurePropertyMap();
   PropertyWrapperBase* wrapper = wrapperForProperty(prop);
@@ -1628,14 +1619,14 @@ bool AnimationBase::blendProperties(const AnimationBase* anim,
 }
 
 #if USE(ACCELERATED_COMPOSITING)
-bool AnimationBase::animationOfPropertyIsAccelerated(int prop) {
+bool AnimationBase::animationOfPropertyIsAccelerated(CSSPropertyID prop) {
   ensurePropertyMap();
   PropertyWrapperBase* wrapper = wrapperForProperty(prop);
   return wrapper ? wrapper->animationIsAccelerated() : false;
 }
 #endif
 
-static bool gatherEnclosingShorthandProperties(int property,
+static bool gatherEnclosingShorthandProperties(CSSPropertyID property,
                                                PropertyWrapperBase* wrapper,
                                                HashSet<int>& propertySet) {
   if (!wrapper->isShorthandWrapper())
@@ -1662,7 +1653,7 @@ static bool gatherEnclosingShorthandProperties(int property,
 
 // Note: this is inefficient. It's only called from pauseTransitionAtTime().
 HashSet<int> AnimationBase::animatableShorthandsAffectingProperty(
-    int property) {
+    CSSPropertyID property) {
   ensurePropertyMap();
 
   HashSet<int> foundProperties;

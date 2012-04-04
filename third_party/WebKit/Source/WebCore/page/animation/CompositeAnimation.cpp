@@ -99,12 +99,13 @@ void CompositeAnimation::updateTransitions(RenderObject* renderer,
       const Animation* anim = targetStyle->transitions()->animation(i);
       bool isActiveTransition = anim->duration() || anim->delay() > 0;
 
-      int prop = anim->property();
-
-      if (prop == cAnimateNone)
+      Animation::AnimationMode mode = anim->animationMode();
+      if (mode == Animation::AnimateNone)
         continue;
 
-      bool all = prop == cAnimateAll;
+      CSSPropertyID prop = anim->property();
+
+      bool all = mode == Animation::AnimateAll;
 
       // Handle both the 'all' and single property cases. For the single prop
       // case, we make only one pass
@@ -120,7 +121,7 @@ void CompositeAnimation::updateTransitions(RenderObject* renderer,
         }
 
         // ImplicitAnimations are always hashed by actual properties, never
-        // cAnimateAll
+        // animateAll.
         ASSERT(prop >= firstCSSProperty &&
                prop < (firstCSSProperty + numCSSProperties));
 
@@ -592,7 +593,8 @@ bool CompositeAnimation::pauseAnimationAtTime(const AtomicString& name,
   return false;
 }
 
-bool CompositeAnimation::pauseTransitionAtTime(int property, double t) {
+bool CompositeAnimation::pauseTransitionAtTime(CSSPropertyID property,
+                                               double t) {
   if ((property < firstCSSProperty) ||
       (property >= firstCSSProperty + numCSSProperties))
     return false;
@@ -607,7 +609,7 @@ bool CompositeAnimation::pauseTransitionAtTime(int property, double t) {
     HashSet<int>::const_iterator end = shorthandProperties.end();
     for (HashSet<int>::const_iterator it = shorthandProperties.begin();
          it != end; ++it) {
-      if (pauseTransitionAtTime(*it, t))
+      if (pauseTransitionAtTime(static_cast<CSSPropertyID>(*it), t))
         anyPaused = true;
     }
     return anyPaused;
