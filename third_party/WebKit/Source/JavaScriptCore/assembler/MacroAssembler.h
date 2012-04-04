@@ -632,7 +632,7 @@ class MacroAssembler : public MacroAssemblerBase {
                                     0xffffffff};
 
     uint32_t baseValue = imm.asTrustedImm32().m_value;
-    uint32_t key = keyForConstant(baseValue) & maskTable[baseValue & 3];
+    uint32_t key = keyForConstant(baseValue) & maskTable[baseValue & 2];
     if (key > baseValue)
       key = key - baseValue;
     return BlindedImm32(baseValue - key, key);
