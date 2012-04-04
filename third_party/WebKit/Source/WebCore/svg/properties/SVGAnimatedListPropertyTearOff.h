@@ -36,21 +36,22 @@ class SVGAnimatedListPropertyTearOff : public SVGAnimatedProperty {
   typedef typename SVGPropertyTraits<PropertyType>::ListItemType ListItemType;
   typedef SVGPropertyTearOff<ListItemType> ListItemTearOff;
   typedef Vector<RefPtr<ListItemTearOff>> ListWrapperCache;
+  typedef SVGListProperty<PropertyType> ListProperty;
   typedef SVGListPropertyTearOff<PropertyType> ListPropertyTearOff;
   typedef PropertyType ContentType;
 
-  ListPropertyTearOff* baseVal() {
+  virtual ListProperty* baseVal() {
     if (!m_baseVal)
       m_baseVal =
           ListPropertyTearOff::create(this, BaseValRole, m_values, m_wrappers);
-    return static_cast<ListPropertyTearOff*>(m_baseVal.get());
+    return static_cast<ListProperty*>(m_baseVal.get());
   }
 
-  ListPropertyTearOff* animVal() {
+  virtual ListProperty* animVal() {
     if (!m_animVal)
       m_animVal =
           ListPropertyTearOff::create(this, AnimValRole, m_values, m_wrappers);
-    return static_cast<ListPropertyTearOff*>(m_animVal.get());
+    return static_cast<ListProperty*>(m_animVal.get());
   }
 
   virtual bool isAnimatedListTearOff() const { return true; }
@@ -59,6 +60,8 @@ class SVGAnimatedListPropertyTearOff : public SVGAnimatedProperty {
                          bool shouldSynchronizeWrappers) {
     // This should ever be called for our baseVal, as animVal can't modify the
     // list.
+    // It's safe to cast to ListPropertyTearOff here as all classes inheriting
+    // from us supply their own removeItemFromList() method.
     typedef SVGPropertyTearOff<
         typename SVGPropertyTraits<PropertyType>::ListItemType>
         ListItemTearOff;
@@ -69,18 +72,20 @@ class SVGAnimatedListPropertyTearOff : public SVGAnimatedProperty {
 
   void detachListWrappers(unsigned newListSize) {
     if (m_baseVal)
-      baseVal()->detachListWrappers(newListSize);
+      static_cast<ListProperty*>(m_baseVal.get())
+          ->detachListWrappers(newListSize);
   }
 
   PropertyType& currentAnimatedValue() {
     ASSERT(m_isAnimating);
     ASSERT(m_animVal);
-    return animVal()->values();
+    return static_cast<ListProperty*>(m_animVal.get())->values();
   }
 
   const PropertyType& currentBaseValue() const { return m_values; }
 
-  void animationStarted(PropertyType* newAnimVal) {
+  void animationStarted(PropertyType* newAnimVal,
+                        bool shouldOwnValues = false) {
     ASSERT(!m_isAnimating);
     ASSERT(newAnimVal);
     ASSERT(m_values.size() == m_wrappers.size());
@@ -91,9 +96,11 @@ class SVGAnimatedListPropertyTearOff : public SVGAnimatedProperty {
     if (!newAnimVal->isEmpty())
       m_animatedWrappers.fill(0, newAnimVal->size());
 
-    animVal()->setValuesAndWrappers(newAnimVal, &m_animatedWrappers);
-    ASSERT(animVal()->values().size() == animVal()->wrappers().size());
-    ASSERT(animVal()->wrappers().size() == m_animatedWrappers.size());
+    ListProperty* animVal = static_cast<ListProperty*>(this->animVal());
+    animVal->setValuesAndWrappers(newAnimVal, &m_animatedWrappers,
+                                  shouldOwnValues);
+    ASSERT(animVal->values().size() == animVal->wrappers().size());
+    ASSERT(animVal->wrappers().size() == m_animatedWrappers.size());
     m_isAnimating = true;
   }
 
@@ -101,12 +108,14 @@ class SVGAnimatedListPropertyTearOff : public SVGAnimatedProperty {
     ASSERT(m_isAnimating);
     ASSERT(m_animVal);
     ASSERT(m_values.size() == m_wrappers.size());
-    ASSERT(animVal()->values().size() == animVal()->wrappers().size());
-    ASSERT(animVal()->wrappers().size() == m_animatedWrappers.size());
 
-    animVal()->setValuesAndWrappers(&m_values, &m_wrappers);
-    ASSERT(animVal()->values().size() == animVal()->wrappers().size());
-    ASSERT(animVal()->wrappers().size() == m_wrappers.size());
+    ListProperty* animVal = static_cast<ListProperty*>(m_animVal.get());
+    ASSERT(animVal->values().size() == animVal->wrappers().size());
+    ASSERT(animVal->wrappers().size() == m_animatedWrappers.size());
+
+    animVal->setValuesAndWrappers(&m_values, &m_wrappers, false);
+    ASSERT(animVal->values().size() == animVal->wrappers().size());
+    ASSERT(animVal->wrappers().size() == m_wrappers.size());
 
     m_animatedWrappers.clear();
     m_isAnimating = false;
@@ -126,10 +135,11 @@ class SVGAnimatedListPropertyTearOff : public SVGAnimatedProperty {
     // If we'd detach them later the underlying
     // SVGLengthList was already mutated, and our list item wrapper tear offs
     // would point nowhere. Assertions would fire.
-    animVal()->detachListWrappers(animVal()->values().size());
+    ListProperty* animVal = static_cast<ListProperty*>(m_animVal.get());
+    animVal->detachListWrappers(animVal->values().size());
 
-    ASSERT(animVal()->values().size() == animVal()->wrappers().size());
-    ASSERT(animVal()->wrappers().size() == m_animatedWrappers.size());
+    ASSERT(animVal->values().size() == animVal->wrappers().size());
+    ASSERT(animVal->wrappers().size() == m_animatedWrappers.size());
   }
 
   void animValWillChange() {

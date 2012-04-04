@@ -43,10 +43,10 @@ class SVGPathParserFactory {
 
   // SVGPathSegList/String -> SVGPathByteStream
   bool buildSVGPathByteStreamFromSVGPathSegList(const SVGPathSegList&,
-                                                OwnPtr<SVGPathByteStream>&,
+                                                SVGPathByteStream*,
                                                 PathParsingMode);
   bool buildSVGPathByteStreamFromString(const String&,
-                                        OwnPtr<SVGPathByteStream>&,
+                                        SVGPathByteStream*,
                                         PathParsingMode);
 
   // SVGPathByteStream/SVGPathSegList -> String
@@ -63,7 +63,7 @@ class SVGPathParserFactory {
 
   bool buildAnimatedSVGPathByteStream(SVGPathByteStream*,
                                       SVGPathByteStream*,
-                                      OwnPtr<SVGPathByteStream>&,
+                                      SVGPathByteStream*,
                                       float);
   bool getSVGPathSegAtLengthFromSVGPathByteStream(SVGPathByteStream*,
                                                   float length,
