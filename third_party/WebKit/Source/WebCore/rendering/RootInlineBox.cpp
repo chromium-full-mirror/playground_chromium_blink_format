@@ -333,7 +333,7 @@ LayoutUnit RootInlineBox::alignBoxesInBlockDirection(
   setPaginatedLineWidth(
       block()->availableLogicalWidthForContent(heightOfBlock));
 
-  int annotationsAdjustment = beforeAnnotationsAdjustment();
+  LayoutUnit annotationsAdjustment = beforeAnnotationsAdjustment();
   if (annotationsAdjustment) {
     // FIXME: Need to handle pagination here. We might have to move to the next
     // page/column as a result of the
@@ -351,8 +351,8 @@ LayoutUnit RootInlineBox::alignBoxesInBlockDirection(
   return heightOfBlock + maxHeight;
 }
 
-int RootInlineBox::beforeAnnotationsAdjustment() const {
-  int result = 0;
+LayoutUnit RootInlineBox::beforeAnnotationsAdjustment() const {
+  LayoutUnit result = 0;
 
   if (!renderer()->style()->isFlippedLinesWritingMode()) {
     // Annotations under the previous line may push us down.
@@ -363,23 +363,23 @@ int RootInlineBox::beforeAnnotationsAdjustment() const {
       return result;
 
     // Annotations over this line may push us further down.
-    int highestAllowedPosition =
+    LayoutUnit highestAllowedPosition =
         prevRootBox() ? min(prevRootBox()->lineBottom(), lineTop()) + result
-                      : block()->borderBefore();
+                      : static_cast<LayoutUnit>(block()->borderBefore());
     result = computeOverAnnotationAdjustment(highestAllowedPosition);
   } else {
     // Annotations under this line may push us up.
     if (hasAnnotationsBefore())
       result = computeUnderAnnotationAdjustment(
           prevRootBox() ? prevRootBox()->lineBottom()
-                        : block()->borderBefore());
+                        : static_cast<LayoutUnit>(block()->borderBefore()));
 
     if (!prevRootBox() || !prevRootBox()->hasAnnotationsAfter())
       return result;
 
     // We have to compute the expansion for annotations over the previous line
     // to see how much we should move.
-    int lowestAllowedPosition =
+    LayoutUnit lowestAllowedPosition =
         max(prevRootBox()->lineBottom(), lineTop()) - result;
     result =
         prevRootBox()->computeOverAnnotationAdjustment(lowestAllowedPosition);
@@ -483,7 +483,8 @@ LayoutUnit RootInlineBox::lineSnapAdjustment(LayoutUnit delta) const {
   // Otherwise we're in the middle of the grid somewhere. Just push to the next
   // line.
   LayoutUnit baselineOffset = currentBaselinePosition - firstBaselinePosition;
-  LayoutUnit remainder = baselineOffset % gridLineHeight;
+  LayoutUnit remainder =
+      roundToInt(baselineOffset) % roundToInt(gridLineHeight);
   LayoutUnit result = delta;
   if (remainder)
     result += gridLineHeight - remainder;
@@ -908,8 +909,8 @@ void RootInlineBox::ascentAndDescentForBox(
 
   // If leading is included for the box, then we compute that box.
   if (includeLeading && !setUsedFontWithLeading) {
-    int ascentWithLeading = box->baselinePosition(baselineType());
-    int descentWithLeading = box->lineHeight() - ascentWithLeading;
+    LayoutUnit ascentWithLeading = box->baselinePosition(baselineType());
+    LayoutUnit descentWithLeading = box->lineHeight() - ascentWithLeading;
     setAscentAndDescent(ascent, descent, ascentWithLeading, descentWithLeading,
                         ascentDescentSet);
 
@@ -925,9 +926,9 @@ void RootInlineBox::ascentAndDescentForBox(
   }
 
   if (includeFontForBox(box) && !setUsedFont) {
-    int fontAscent =
+    LayoutUnit fontAscent =
         box->renderer()->style(isFirstLineStyle())->fontMetrics().ascent();
-    int fontDescent =
+    LayoutUnit fontDescent =
         box->renderer()->style(isFirstLineStyle())->fontMetrics().descent();
     setAscentAndDescent(ascent, descent, fontAscent, fontDescent,
                         ascentDescentSet);
@@ -956,9 +957,9 @@ void RootInlineBox::ascentAndDescentForBox(
   }
 
   if (includeMarginForBox(box)) {
-    int ascentWithMargin =
+    LayoutUnit ascentWithMargin =
         box->renderer()->style(isFirstLineStyle())->fontMetrics().ascent();
-    int descentWithMargin =
+    LayoutUnit descentWithMargin =
         box->renderer()->style(isFirstLineStyle())->fontMetrics().descent();
     if (box->parent() && !box->renderer()->isText()) {
       ascentWithMargin += box->boxModelObject()->borderBefore() +
@@ -1002,7 +1003,7 @@ LayoutUnit RootInlineBox::verticalPositionForBox(
       return verticalPosition;
   }
 
-  int verticalPosition = 0;
+  LayoutUnit verticalPosition = 0;
   EVerticalAlign verticalAlign = renderer->style()->verticalAlign();
   if (verticalAlign == TOP || verticalAlign == BOTTOM)
     return 0;
