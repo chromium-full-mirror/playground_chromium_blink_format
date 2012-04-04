@@ -49,13 +49,15 @@ class StyledElement : public Element {
   }
 
   // Unlike StylePropertySet setters, these implement invalidation.
-  bool setInlineStyleProperty(CSSPropertyID, int, bool important = false);
   bool setInlineStyleProperty(CSSPropertyID,
-                              double,
+                              int identifier,
+                              bool important = false);
+  bool setInlineStyleProperty(CSSPropertyID,
+                              double value,
                               CSSPrimitiveValue::UnitTypes,
                               bool important = false);
   bool setInlineStyleProperty(CSSPropertyID,
-                              const String&,
+                              const String& value,
                               bool important = false);
   bool removeInlineStyleProperty(CSSPropertyID);
 
@@ -81,14 +83,16 @@ class StyledElement : public Element {
     return false;
   }
 
-  void addPropertyToAttributeStyle(StylePropertySet*, CSSPropertyID, int);
   void addPropertyToAttributeStyle(StylePropertySet*,
                                    CSSPropertyID,
-                                   double,
+                                   int identifier);
+  void addPropertyToAttributeStyle(StylePropertySet*,
+                                   CSSPropertyID,
+                                   double value,
                                    CSSPrimitiveValue::UnitTypes);
   void addPropertyToAttributeStyle(StylePropertySet*,
                                    CSSPropertyID,
-                                   const String&);
+                                   const String& value);
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
 
