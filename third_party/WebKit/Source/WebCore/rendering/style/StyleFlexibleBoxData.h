@@ -49,12 +49,6 @@ class StyleFlexibleBoxData : public RefCounted<StyleFlexibleBoxData> {
   bool operator==(const StyleFlexibleBoxData&) const;
   bool operator!=(const StyleFlexibleBoxData& o) const { return !(*this == o); }
 
-  // FIXME: Remove these once we finish implementing the -webkit-flex property.
-  float m_widthPositiveFlex;
-  float m_widthNegativeFlex;
-  float m_heightPositiveFlex;
-  float m_heightNegativeFlex;
-
   float m_positiveFlex;
   float m_negativeFlex;
   Length m_preferredSize;

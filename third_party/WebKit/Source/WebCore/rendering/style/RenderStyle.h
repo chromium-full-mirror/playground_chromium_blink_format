@@ -1094,18 +1094,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
         rareNonInheritedData->m_deprecatedFlexibleBox->pack);
   }
 
-  float flexboxWidthPositiveFlex() const {
-    return rareNonInheritedData->m_flexibleBox->m_widthPositiveFlex;
-  }
-  float flexboxWidthNegativeFlex() const {
-    return rareNonInheritedData->m_flexibleBox->m_widthNegativeFlex;
-  }
-  float flexboxHeightPositiveFlex() const {
-    return rareNonInheritedData->m_flexibleBox->m_heightPositiveFlex;
-  }
-  float flexboxHeightNegativeFlex() const {
-    return rareNonInheritedData->m_flexibleBox->m_heightNegativeFlex;
-  }
   float positiveFlex() const {
     return rareNonInheritedData->m_flexibleBox->m_positiveFlex;
   }
@@ -2011,22 +1999,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
       rareNonInheritedData.access()->m_boxReflect = reflect;
   }
   void setBoxSizing(EBoxSizing s) { SET_VAR(m_box, m_boxSizing, s); }
-  void setFlexboxWidthPositiveFlex(float f) {
-    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_widthPositiveFlex,
-            f);
-  }
-  void setFlexboxWidthNegativeFlex(float f) {
-    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_widthNegativeFlex,
-            f);
-  }
-  void setFlexboxHeightPositiveFlex(float f) {
-    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_heightPositiveFlex,
-            f);
-  }
-  void setFlexboxHeightNegativeFlex(float f) {
-    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_heightNegativeFlex,
-            f);
-  }
   void setPositiveFlex(float f) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_positiveFlex, f);
   }
