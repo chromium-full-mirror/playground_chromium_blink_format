@@ -70,7 +70,7 @@ class MarkedSpace {
   void canonicalizeCellLivenessData();
 
   size_t waterMark();
-  size_t nurseryWaterMark();
+  void addToWaterMark(size_t);
 
   typedef HashSet<MarkedBlock*>::iterator BlockIterator;
 
@@ -85,6 +85,7 @@ class MarkedSpace {
 
   void shrink();
   void freeBlocks(MarkedBlock* head);
+
   void didAddBlock(MarkedBlock*);
   void didConsumeFreeList(MarkedBlock*);
 
@@ -110,7 +111,6 @@ class MarkedSpace {
   Subspace m_normalSpace;
 
   size_t m_waterMark;
-  size_t m_nurseryWaterMark;
   Heap* m_heap;
   MarkedBlockSet m_blocks;
 };
@@ -119,8 +119,8 @@ inline size_t MarkedSpace::waterMark() {
   return m_waterMark;
 }
 
-inline size_t MarkedSpace::nurseryWaterMark() {
-  return m_nurseryWaterMark;
+inline void MarkedSpace::addToWaterMark(size_t size) {
+  m_waterMark += size;
 }
 
 template <typename Functor>
@@ -198,7 +198,6 @@ inline void MarkedSpace::didAddBlock(MarkedBlock* block) {
 }
 
 inline void MarkedSpace::didConsumeFreeList(MarkedBlock* block) {
-  m_nurseryWaterMark += block->capacity() - block->size();
   m_waterMark += block->capacity();
 }
 

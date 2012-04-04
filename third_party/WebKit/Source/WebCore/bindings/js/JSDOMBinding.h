@@ -186,7 +186,7 @@ inline void uncacheWrapper(DOMWrapperWorld* world,
                            JSDOMWrapper* wrapper) {
   if (clearInlineCachedWrapper(world, domObject, wrapper))
     return;
-  ASSERT(world->m_wrappers.find(domObject)->second.get() == wrapper);
+  ASSERT(world->m_wrappers.find(domObject)->second.was(wrapper));
   world->m_wrappers.remove(domObject);
 }
 

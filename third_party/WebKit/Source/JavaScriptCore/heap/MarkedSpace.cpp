@@ -32,8 +32,7 @@ namespace JSC {
 
 class Structure;
 
-MarkedSpace::MarkedSpace(Heap* heap)
-    : m_waterMark(0), m_nurseryWaterMark(0), m_heap(heap) {
+MarkedSpace::MarkedSpace(Heap* heap) : m_waterMark(0), m_heap(heap) {
   for (size_t cellSize = preciseStep; cellSize <= preciseCutoff;
        cellSize += preciseStep) {
     allocatorFor(cellSize).init(heap, this, cellSize, false);
@@ -49,7 +48,6 @@ MarkedSpace::MarkedSpace(Heap* heap)
 
 void MarkedSpace::resetAllocators() {
   m_waterMark = 0;
-  m_nurseryWaterMark = 0;
 
   for (size_t cellSize = preciseStep; cellSize <= preciseCutoff;
        cellSize += preciseStep) {

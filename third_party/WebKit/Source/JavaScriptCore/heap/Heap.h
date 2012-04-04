@@ -32,6 +32,8 @@
 #include "MarkedBlockSet.h"
 #include "MarkedSpace.h"
 #include "SlotVisitor.h"
+#include "WeakHandleOwner.h"
+#include "WeakHeap.h"
 #include "WriteBarrierSupport.h"
 #include <wtf/DoublyLinkedList.h>
 #include <wtf/Forward.h>
@@ -153,10 +155,13 @@ class Heap {
   template <typename Functor>
   typename Functor::ReturnType forEachProtectedCell();
 
+  WeakHeap* weakHeap() { return &m_weakHeap; }
   HandleHeap* handleHeap() { return &m_handleHeap; }
   HandleStack* handleStack() { return &m_handleStack; }
 
   void getConservativeRegisterRoots(HashSet<JSCell*>& roots);
+
+  void addToWaterMark(size_t);
 
   double lastGCLength() { return m_lastGCLength; }
 
@@ -178,7 +183,6 @@ class Heap {
 
   size_t waterMark();
   size_t highWaterMark();
-  void setHighWaterMark(size_t);
   bool shouldCollect();
 
   static const size_t minExtraCost = 256;
@@ -223,7 +227,6 @@ class Heap {
   const HeapSize m_heapSize;
   const size_t m_minBytesPerCycle;
   size_t m_lastFullGCSize;
-  size_t m_waterMark;
   size_t m_highWaterMark;
 
   OperationInProgress m_operationInProgress;
@@ -242,8 +245,6 @@ class Heap {
   VTableSpectrum m_destroyedTypeCounts;
 #endif
 
-  size_t m_extraCost;
-
   ProtectCountSet m_protectedValues;
   Vector<Vector<ValueStringPair>*> m_tempSortingVectors;
   HashSet<MarkedArgumentBuffer*>* m_markListSet;
@@ -255,6 +256,7 @@ class Heap {
   MarkStackThreadSharedData m_sharedData;
   SlotVisitor m_slotVisitor;
 
+  WeakHeap m_weakHeap;
   HandleHeap m_handleHeap;
   HandleStack m_handleStack;
   DFGCodeBlocks m_dfgCodeBlocks;
@@ -311,8 +313,10 @@ inline size_t Heap::highWaterMark() {
   return m_highWaterMark;
 }
 
-inline void Heap::setHighWaterMark(size_t newHighWaterMark) {
-  m_highWaterMark = newHighWaterMark;
+inline void Heap::addToWaterMark(size_t size) {
+  m_objectSpace.addToWaterMark(size);
+  if (waterMark() > highWaterMark())
+    collect(DoNotSweep);
 }
 
 #if ENABLE(GGC)
