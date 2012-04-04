@@ -336,6 +336,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void setLayerHostingMode(LayerHostingMode);
 
   bool windowIsVisible() const { return m_windowIsVisible; }
+  void updatePluginsActiveAndFocusedState();
   const WebCore::IntRect& windowFrameInScreenCoordinates() const {
     return m_windowFrameInScreenCoordinates;
   }
@@ -347,6 +348,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 #endif
 
   bool windowIsFocused() const;
+  bool windowAndWebPageAreFocused() const;
   void installPageOverlay(PassRefPtr<PageOverlay>);
   void uninstallPageOverlay(PageOverlay*, bool fadeOut);
   bool hasPageOverlay() const { return m_pageOverlay; }

@@ -2643,6 +2643,10 @@ void WebPage::windowAndViewFramesChanged(
 #endif
 
 bool WebPage::windowIsFocused() const {
+  return m_page->focusController()->isActive();
+}
+
+bool WebPage::windowAndWebPageAreFocused() const {
 #if PLATFORM(MAC)
   if (!m_windowIsVisible)
     return false;

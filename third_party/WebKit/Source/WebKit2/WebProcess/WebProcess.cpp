@@ -528,7 +528,7 @@ WebPage* WebProcess::focusedWebPage() const {
            m_pageMap.begin();
        it != end; ++it) {
     WebPage* page = (*it).second.get();
-    if (page->windowIsFocused())
+    if (page->windowAndWebPageAreFocused())
       return page;
   }
   return 0;
