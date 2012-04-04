@@ -83,9 +83,6 @@ class LayerRendererChromium {
       LayerRendererChromiumClient*,
       PassRefPtr<GraphicsContext3D>);
 
-  // Must be called in order to allow the LayerRendererChromium to destruct
-  void close();
-
   ~LayerRendererChromium();
 
   const CCSettings& settings() const { return m_client->settings(); }
@@ -242,8 +239,6 @@ class LayerRendererChromium {
 
   bool initializeSharedObjects();
   void cleanupSharedObjects();
-
-  void clearRenderSurfacesOnCCLayerImplRecursive(CCLayerImpl*);
 
   friend class LayerRendererSwapBuffersCompleteCallbackAdapter;
   void onSwapBuffersComplete();

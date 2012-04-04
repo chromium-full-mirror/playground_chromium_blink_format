@@ -75,7 +75,9 @@ class FrameCountingMemoryAllocationSettingContext
 class FakeLayerRendererChromiumClient : public LayerRendererChromiumClient {
  public:
   FakeLayerRendererChromiumClient()
-      : m_setFullRootLayerDamageCount(0), m_rootLayer(CCLayerImpl::create(1)) {}
+      : m_setFullRootLayerDamageCount(0), m_rootLayer(CCLayerImpl::create(1)) {
+    m_rootLayer->createRenderSurface();
+  }
 
   // LayerRendererChromiumClient methods.
   virtual const IntSize& viewportSize() const {

@@ -209,6 +209,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
                               bool& needsAnimateLayers);
   IntSize contentSize() const;
   void sendDidLoseContextRecursive(CCLayerImpl*);
+  void clearRenderSurfacesOnCCLayerImplRecursive(CCLayerImpl*);
 
   OwnPtr<LayerRendererChromium> m_layerRenderer;
   OwnPtr<CCLayerImpl> m_rootLayerImpl;
