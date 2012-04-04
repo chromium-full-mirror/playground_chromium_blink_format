@@ -26,6 +26,8 @@
 #ifndef ContextMenu_h
 #define ContextMenu_h
 
+#if ENABLE(CONTEXT_MENUS)
+
 #include <wtf/Noncopyable.h>
 
 #include "ContextMenuItem.h"
@@ -120,4 +122,5 @@ PlatformMenuDescription platformMenuDescription(Vector<ContextMenuItem>&);
 #endif
 }
 
+#endif  // ENABLE(CONTEXT_MENUS)
 #endif  // ContextMenu_h

@@ -19,6 +19,9 @@
  */
 
 #include "config.h"
+
+#if ENABLE(CONTEXT_MENUS)
+
 #include "ContextMenuClientGtk.h"
 
 #include "ContextMenu.h"
@@ -158,3 +161,5 @@ bool ContextMenuClient::isSpeaking() {
   return false;
 }
 }
+
+#endif  // ENABLE(CONTEXT_MENUS)

@@ -19,6 +19,9 @@
  */
 
 #include "config.h"
+
+#if ENABLE(CONTEXT_MENUS)
+
 #include "ContextMenu.h"
 
 #include <wtf/gobject/GOwnPtr.h>
@@ -107,3 +110,5 @@ PlatformMenuDescription platformMenuDescription(
   return menu;
 }
 }
+
+#endif  // ENABLE(CONTEXT_MENUS)

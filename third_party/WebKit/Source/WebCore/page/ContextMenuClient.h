@@ -26,6 +26,8 @@
 #ifndef ContextMenuClient_h
 #define ContextMenuClient_h
 
+#if ENABLE(CONTEXT_MENUS)
+
 #include "ContextMenu.h"
 #include "PlatformMenuDescription.h"
 #include <wtf/Forward.h>
@@ -69,4 +71,5 @@ class ContextMenuClient {
 };
 }
 
+#endif  // ENABLE(CONTEXT_MENUS)
 #endif

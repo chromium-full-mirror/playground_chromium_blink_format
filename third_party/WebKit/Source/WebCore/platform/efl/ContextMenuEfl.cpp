@@ -21,6 +21,9 @@
  */
 
 #include "config.h"
+
+#if ENABLE(CONTEXT_MENUS)
+
 #include "ContextMenu.h"
 
 #include "NotImplemented.h"
@@ -90,3 +93,4 @@ Vector<ContextMenuItem> contextMenuItemVector(
 }
 #endif
 }
+#endif  // ENABLE(CONTEXT_MENUS)

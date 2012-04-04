@@ -26,6 +26,8 @@
 #ifndef ContextMenuClientGtk_h
 #define ContextMenuClientGtk_h
 
+#if ENABLE(CONTEXT_MENUS)
+
 #include "ContextMenuClient.h"
 
 typedef struct _WebKitWebView WebKitWebView;
@@ -60,4 +62,5 @@ class ContextMenuClient : public WebCore::ContextMenuClient {
 };
 }
 
+#endif  // ENABLE(CONTEXT_MENUS)
 #endif

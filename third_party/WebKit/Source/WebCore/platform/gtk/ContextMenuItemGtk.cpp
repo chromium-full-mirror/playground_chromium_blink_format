@@ -21,6 +21,8 @@
 
 #include "config.h"
 
+#if ENABLE(CONTEXT_MENUS)
+
 #include "ContextMenuItem.h"
 
 #include "ContextMenu.h"
@@ -277,3 +279,5 @@ GtkAction* ContextMenuItem::gtkAction() const {
       GTK_ACTIVATABLE(m_platformDescription));
 }
 }
+
+#endif  // ENABLE(CONTEXT_MENUS)

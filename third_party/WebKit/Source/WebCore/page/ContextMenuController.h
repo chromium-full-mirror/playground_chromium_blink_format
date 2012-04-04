@@ -26,6 +26,8 @@
 #ifndef ContextMenuController_h
 #define ContextMenuController_h
 
+#if ENABLE(CONTEXT_MENUS)
+
 #include "HitTestResult.h"
 #include <wtf/Noncopyable.h>
 #include <wtf/OwnPtr.h>
@@ -101,4 +103,5 @@ class ContextMenuController {
 };
 }
 
+#endif  // ENABLE(CONTEXT_MENUS)
 #endif

@@ -1121,11 +1121,16 @@ void Page::resumeActiveDOMObjectsAndAnimations() {
 }
 
 Page::PageClients::PageClients()
-    : chromeClient(0),
-      contextMenuClient(0),
+    : chromeClient(0)
+#if ENABLE(CONTEXT_MENUS)
+      ,
+      contextMenuClient(0)
+#endif
+      ,
       editorClient(0),
       dragClient(0),
-      inspectorClient(0) {}
+      inspectorClient(0) {
+}
 
 Page::PageClients::~PageClients() {}
 
