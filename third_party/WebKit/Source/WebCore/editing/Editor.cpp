@@ -435,6 +435,8 @@ void Editor::replaceSelectionWithFragment(PassRefPtr<DocumentFragment> fragment,
                                                options, EditActionPaste));
   revealSelectionAfterEditingOperation();
 
+  if (m_frame->selection()->isInPasswordField())
+    return;
   Node* nodeToCheck = m_frame->selection()->rootEditableElement();
   if (!nodeToCheck)
     return;
