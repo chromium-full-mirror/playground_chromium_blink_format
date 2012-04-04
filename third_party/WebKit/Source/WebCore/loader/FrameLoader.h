@@ -206,6 +206,8 @@ class FrameLoader {
   void didChangeTitle(DocumentLoader*);
   void didChangeIcons(IconType);
 
+  bool shouldTreatURLAsSrcdocDocument(const KURL&) const;
+
   FrameLoadType loadType() const;
 
   CachePolicy subresourceCachePolicy() const;
@@ -360,6 +362,8 @@ class FrameLoader {
   void clearProvisionalLoad();
   void transitionToCommitted(PassRefPtr<CachedPage>);
   void frameLoadCompleted();
+
+  SubstituteData defaultSubstituteDataForURL(const KURL&);
 
   static void callContinueLoadAfterNavigationPolicy(void*,
                                                     const ResourceRequest&,
