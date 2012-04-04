@@ -37,6 +37,7 @@
 #include "TransformationMatrix.h"
 #include "cc/CCLayerTreeHost.h"
 #include "cc/CCLayerTreeHostImpl.h"
+#include <public/Platform.h>
 
 namespace WebCore {
 
@@ -145,18 +146,18 @@ void CCOverdrawMetrics::recordMetricsInternal(
 
   float normalization = 1000.f / (layerTreeHost->viewportSize().width() *
                                   layerTreeHost->viewportSize().height());
-  PlatformSupport::histogramCustomCounts(
+  WebKit::Platform::current()->histogramCustomCounts(
       histogramOpaqueName,
       static_cast<int>(normalization * m_pixelsDrawnOpaque), 100, 1000000, 50);
-  PlatformSupport::histogramCustomCounts(
+  WebKit::Platform::current()->histogramCustomCounts(
       histogramTranslucentName,
       static_cast<int>(normalization * m_pixelsDrawnTranslucent), 100, 1000000,
       50);
-  PlatformSupport::histogramCustomCounts(
+  WebKit::Platform::current()->histogramCustomCounts(
       histogramCulledName, static_cast<int>(normalization * m_pixelsCulled),
       100, 1000000, 50);
   if (paintedCounterName)
-    PlatformSupport::histogramCustomCounts(
+    WebKit::Platform::current()->histogramCustomCounts(
         histogramPaintedName, static_cast<int>(normalization * m_pixelsPainted),
         100, 1000000, 50);
 
