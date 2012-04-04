@@ -67,7 +67,7 @@ static inline void calculateShadowExtent(const ShadowData* shadow,
   } while (shadow);
 }
 
-void ShadowData::adjustRectForShadow(IntRect& rect,
+void ShadowData::adjustRectForShadow(LayoutRect& rect,
                                      int additionalOutlineSize) const {
   LayoutUnit shadowLeft = 0;
   LayoutUnit shadowRight = 0;

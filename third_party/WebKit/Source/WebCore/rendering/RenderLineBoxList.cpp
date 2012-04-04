@@ -139,18 +139,18 @@ void RenderLineBoxList::dirtyLineBoxes() {
 }
 
 bool RenderLineBoxList::rangeIntersectsRect(RenderBoxModelObject* renderer,
-                                            int logicalTop,
-                                            int logicalBottom,
-                                            const IntRect& rect,
-                                            const IntPoint& offset) const {
+                                            LayoutUnit logicalTop,
+                                            LayoutUnit logicalBottom,
+                                            const LayoutRect& rect,
+                                            const LayoutPoint& offset) const {
   RenderBox* block;
   if (renderer->isBox())
     block = toRenderBox(renderer);
   else
     block = renderer->containingBlock();
-  int physicalStart = block->flipForWritingMode(logicalTop);
-  int physicalEnd = block->flipForWritingMode(logicalBottom);
-  int physicalExtent = abs(physicalEnd - physicalStart);
+  LayoutUnit physicalStart = block->flipForWritingMode(logicalTop);
+  LayoutUnit physicalEnd = block->flipForWritingMode(logicalBottom);
+  LayoutUnit physicalExtent = abs(physicalEnd - physicalStart);
   physicalStart = min(physicalStart, physicalEnd);
 
   if (renderer->style()->isHorizontalWritingMode()) {
@@ -196,16 +196,19 @@ bool RenderLineBoxList::anyLineIntersectsRect(RenderBoxModelObject* renderer,
   return rangeIntersectsRect(renderer, logicalTop, logicalBottom, rect, offset);
 }
 
-bool RenderLineBoxList::lineIntersectsDirtyRect(RenderBoxModelObject* renderer,
-                                                InlineFlowBox* box,
-                                                const PaintInfo& paintInfo,
-                                                const IntPoint& offset) const {
+bool RenderLineBoxList::lineIntersectsDirtyRect(
+    RenderBoxModelObject* renderer,
+    InlineFlowBox* box,
+    const PaintInfo& paintInfo,
+    const LayoutPoint& offset) const {
   RootInlineBox* root = box->root();
-  int logicalTop = min(box->logicalTopVisualOverflow(root->lineTop()),
-                       root->selectionTop()) -
-                   renderer->maximalOutlineSize(paintInfo.phase);
-  int logicalBottom = box->logicalBottomVisualOverflow(root->lineBottom()) +
-                      renderer->maximalOutlineSize(paintInfo.phase);
+  LayoutUnit logicalTop =
+      min<LayoutUnit>(box->logicalTopVisualOverflow(root->lineTop()),
+                      root->selectionTop()) -
+      renderer->maximalOutlineSize(paintInfo.phase);
+  LayoutUnit logicalBottom =
+      box->logicalBottomVisualOverflow(root->lineBottom()) +
+      renderer->maximalOutlineSize(paintInfo.phase);
 
   return rangeIntersectsRect(renderer, logicalTop, logicalBottom,
                              paintInfo.rect, offset);
@@ -276,8 +279,8 @@ void RenderLineBoxList::paint(RenderBoxModelObject* renderer,
           if (RootInlineBox* nextRootBox = curr->root()->nextRootBox())
             bottomForPaginationCheck =
                 min(bottomForPaginationCheck,
-                    min(nextRootBox->logicalTopVisualOverflow(),
-                        nextRootBox->lineTop()));
+                    min<LayoutUnit>(nextRootBox->logicalTopVisualOverflow(),
+                                    nextRootBox->lineTop()));
         }
         if (paintOffset.y() + bottomForPaginationCheck >
             v->printRect().maxY()) {
