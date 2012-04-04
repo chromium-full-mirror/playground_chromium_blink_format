@@ -32,7 +32,7 @@
 
 namespace WebCore {
 
-Gamepad::Gamepad() {}
+Gamepad::Gamepad() : m_index(0), m_timestamp(0) {}
 
 void Gamepad::axes(unsigned count, float* data) {
   m_axes.resize(count);

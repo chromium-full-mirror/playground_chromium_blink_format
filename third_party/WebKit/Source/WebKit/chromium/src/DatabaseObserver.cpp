@@ -103,7 +103,7 @@ class AllowDatabaseMainThreadBridge
                                 const String& name,
                                 const String& displayName,
                                 unsigned long estimatedSize)
-      : m_workerLoaderProxy(workerLoaderProxy) {
+      : m_result(false), m_workerLoaderProxy(workerLoaderProxy) {
     WebWorkerBase::dispatchTaskToMainThread(createCallbackTask(
         &allowDatabaseTask, mode, WebCore::AllowCrossThreadAccess(commonClient),
         WebCore::AllowCrossThreadAccess(frame), name, displayName,

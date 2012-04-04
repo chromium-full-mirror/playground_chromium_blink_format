@@ -57,7 +57,6 @@ class WebGLContextObject : public WebGLObject {
   virtual GraphicsContext3D* getAGraphicsContext3D() const;
 
  private:
-  Platform3DObject m_object;
   WebGLRenderingContext* m_context;
 };
 

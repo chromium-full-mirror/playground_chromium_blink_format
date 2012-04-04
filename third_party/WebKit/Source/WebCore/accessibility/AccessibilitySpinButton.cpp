@@ -97,7 +97,8 @@ void AccessibilitySpinButton::step(int amount) {
 
 // AccessibilitySpinButtonPart
 
-AccessibilitySpinButtonPart::AccessibilitySpinButtonPart() {}
+AccessibilitySpinButtonPart::AccessibilitySpinButtonPart()
+    : m_isIncrementor(false) {}
 
 PassRefPtr<AccessibilitySpinButtonPart> AccessibilitySpinButtonPart::create() {
   return adoptRef(new AccessibilitySpinButtonPart);

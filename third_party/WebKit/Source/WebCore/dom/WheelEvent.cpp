@@ -31,7 +31,8 @@
 
 namespace WebCore {
 
-WheelEvent::WheelEvent() : m_granularity(Pixel) {}
+WheelEvent::WheelEvent()
+    : m_granularity(Pixel), m_directionInvertedFromDevice(false) {}
 
 WheelEvent::WheelEvent(const FloatPoint& wheelTicks,
                        const FloatPoint& rawDelta,

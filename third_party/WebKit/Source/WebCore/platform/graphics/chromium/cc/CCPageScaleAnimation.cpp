@@ -58,7 +58,8 @@ CCPageScaleAnimation::CCPageScaleAnimation(const IntSize& scrollStart,
       m_anchorMode(false),
       m_scrollEnd(scrollStart),
       m_pageScaleEnd(pageScaleStart),
-      m_startTime(startTime) {}
+      m_startTime(startTime),
+      m_duration(0) {}
 
 void CCPageScaleAnimation::zoomTo(const IntSize& finalScroll,
                                   float finalPageScale,
