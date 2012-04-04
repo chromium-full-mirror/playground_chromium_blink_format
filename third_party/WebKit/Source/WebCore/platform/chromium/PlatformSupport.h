@@ -309,9 +309,6 @@ class PlatformSupport {
                                    int sample,
                                    int boundaryValue);
 
-  // Sudden Termination
-  static void suddenTerminationChanged(bool enabled);
-
 // Theming ------------------------------------------------------------
 #if OS(WINDOWS)
   static void paintButton(GraphicsContext*,
