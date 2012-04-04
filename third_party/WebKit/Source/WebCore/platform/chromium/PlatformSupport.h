@@ -285,9 +285,6 @@ class PlatformSupport {
                                                   double sampleRate);
 #endif
 
-  // Sandbox ------------------------------------------------------------
-  static bool sandboxEnabled();
-
   // Screen -------------------------------------------------------------
   static int screenHorizontalDPI(Widget*);
   static int screenVerticalDPI(Widget*);
