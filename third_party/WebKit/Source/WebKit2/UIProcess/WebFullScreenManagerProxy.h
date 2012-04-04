@@ -74,6 +74,8 @@ class WebFullScreenManagerProxy : public RefCounted<WebFullScreenManagerProxy> {
   void invalidate();
 
   void setWebView(PlatformWebView*);
+  bool isFullScreen();
+  void close();
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
