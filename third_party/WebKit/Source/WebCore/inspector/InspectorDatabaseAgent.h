@@ -71,7 +71,7 @@ class InspectorDatabaseAgent
   virtual void disable(ErrorString*);
   virtual void getDatabaseTableNames(ErrorString*,
                                      const String& databaseId,
-                                     RefPtr<InspectorArray>& names);
+                                     RefPtr<TypeBuilder::Array<String>>& names);
   virtual void executeSQL(ErrorString*,
                           const String& databaseId,
                           const String& query,

@@ -101,7 +101,7 @@ class InspectorAgent
 
   void setInjectedScriptForOrigin(const String& origin, const String& source);
 
-  void inspect(PassRefPtr<InspectorObject> objectToInspect,
+  void inspect(PassRefPtr<TypeBuilder::Runtime::RemoteObject> objectToInspect,
                PassRefPtr<InspectorObject> hints);
 
  private:
@@ -123,7 +123,8 @@ class InspectorAgent
   InjectedScriptManager* m_injectedScriptManager;
 
   Vector<pair<long, String>> m_pendingEvaluateTestCommands;
-  pair<RefPtr<InspectorObject>, RefPtr<InspectorObject>> m_pendingInspectData;
+  pair<RefPtr<TypeBuilder::Runtime::RemoteObject>, RefPtr<InspectorObject>>
+      m_pendingInspectData;
   typedef HashMap<String, String> InjectedScriptForOriginMap;
   InjectedScriptForOriginMap m_injectedScriptForOrigin;
 #if ENABLE(WORKERS)
