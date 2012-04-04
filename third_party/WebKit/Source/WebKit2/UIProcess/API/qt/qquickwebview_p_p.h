@@ -23,7 +23,6 @@
 
 #include "DrawingAreaProxy.h"
 #include "QtDialogRunner.h"
-#include "QtFlickProvider.h"
 #include "QtPageClient.h"
 #include "QtViewportInteractionEngine.h"
 #include "QtWebPageLoadClient.h"
@@ -141,6 +140,9 @@ class QQuickWebViewPrivate {
   bool transparentBackground() const;
   void setNavigatorQtObjectEnabled(bool);
 
+  QPointF contentPos() const;
+  void setContentPos(const QPointF&);
+
   QRect visibleContentsRect() const;
 
   void setDialogActive(bool active) { m_dialogActive = active; }
@@ -171,7 +173,6 @@ class QQuickWebViewPrivate {
 
   QScopedPointer<QQuickWebPage> pageView;
   QQuickWebView* q_ptr;
-  QtFlickProvider* flickProvider;
 
   QDeclarativeComponent* alertDialog;
   QDeclarativeComponent* confirmDialog;
@@ -185,8 +186,7 @@ class QQuickWebViewPrivate {
 
   WebCore::ViewportArguments viewportArguments;
 
-  bool userDidOverrideContentWidth;
-  bool userDidOverrideContentHeight;
+  bool m_useDefaultContentItemSize;
   bool m_navigatorQtObjectEnabled;
   bool m_renderToOffscreenBuffer;
   bool m_loadStartedSignalSent;
