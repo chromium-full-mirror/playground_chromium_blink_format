@@ -62,7 +62,11 @@ class QtTapGestureRecognizer : public QObject, private QtGestureRecognizer {
   QBasicTimer m_tapAndHoldTimer;
   OwnPtr<QTouchEvent> m_lastTouchEvent;
 
-  enum { NoTap, SingleTapStarted, DoubleTapCandidate, TapAndHold } m_tapState;
+  enum {
+    Invalid,
+    SingleTapCandidate,
+    DoubleTapCandidate,
+  } m_candidate;
 };
 
 }  // namespace WebKit
