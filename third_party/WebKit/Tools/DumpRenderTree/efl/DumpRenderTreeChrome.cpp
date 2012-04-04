@@ -45,6 +45,8 @@
 #include <cstdio>
 #include <wtf/NotFound.h>
 
+using namespace WebCore;
+
 PassOwnPtr<DumpRenderTreeChrome> DumpRenderTreeChrome::create(Evas* evas) {
   OwnPtr<DumpRenderTreeChrome> chrome =
       adoptPtr(new DumpRenderTreeChrome(evas));
@@ -90,6 +92,8 @@ Evas_Object* DumpRenderTreeChrome::createView() const {
                                  0);
   evas_object_smart_callback_add(view, "load,document,finished",
                                  onDocumentLoadFinished, 0);
+  evas_object_smart_callback_add(view, "resource,request,willsend",
+                                 onWillSendRequest, 0);
 
   return view;
 }
@@ -287,5 +291,21 @@ void DumpRenderTreeChrome::onDocumentLoadFinished(void*,
     if (pendingFrameUnloadEvents)
       printf("%s - has %u onunload handler(s)\n", frameName.utf8().data(),
              pendingFrameUnloadEvents);
+  }
+}
+
+void DumpRenderTreeChrome::onWillSendRequest(void*,
+                                             Evas_Object*,
+                                             void* eventInfo) {
+  Ewk_Frame_Resource_Request* request =
+      static_cast<Ewk_Frame_Resource_Request*>(eventInfo);
+
+  KURL url = KURL(ParsedURLString, request->url);
+
+  if (url.isValid() && url.protocolIsInHTTPFamily() &&
+      url.host() != "127.0.0.1" && url.host() != "255.255.255.255" &&
+      url.host().lower() != "localhost") {
+    printf("Blocked access to external URL %s\n", request->url);
+    request->url = 0;
   }
 }
