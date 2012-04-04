@@ -320,14 +320,15 @@ void WorkerMessagingProxy::postMessageToWorkerContext(
         MessageWorkerContextTask::create(message, channels));
 }
 
-void WorkerMessagingProxy::postTaskForModeToWorkerContext(
+bool WorkerMessagingProxy::postTaskForModeToWorkerContext(
     PassOwnPtr<ScriptExecutionContext::Task> task,
     const String& mode) {
   if (m_askedToTerminate)
-    return;
+    return false;
 
   ASSERT(m_workerThread);
   m_workerThread->runLoop().postTaskForMode(task, mode);
+  return true;
 }
 
 void WorkerMessagingProxy::postTaskToLoader(

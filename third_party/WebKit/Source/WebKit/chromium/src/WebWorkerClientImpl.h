@@ -90,7 +90,7 @@ class WebWorkerClientImpl : public WebCore::WorkerContextProxy,
   // WebCore::WorkerLoaderProxy methods:
   virtual void postTaskToLoader(
       PassOwnPtr<WebCore::ScriptExecutionContext::Task>) OVERRIDE;
-  virtual void postTaskForModeToWorkerContext(
+  virtual bool postTaskForModeToWorkerContext(
       PassOwnPtr<WebCore::ScriptExecutionContext::Task>,
       const String& mode) OVERRIDE;
 

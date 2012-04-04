@@ -85,7 +85,7 @@ class SharedWorkerProxy : public ThreadSafeRefCounted<SharedWorkerProxy>,
 
   // WorkerLoaderProxy
   virtual void postTaskToLoader(PassOwnPtr<ScriptExecutionContext::Task>);
-  virtual void postTaskForModeToWorkerContext(
+  virtual bool postTaskForModeToWorkerContext(
       PassOwnPtr<ScriptExecutionContext::Task>,
       const String&);
 
@@ -184,13 +184,14 @@ void SharedWorkerProxy::postTaskToLoader(
   document->postTask(task);
 }
 
-void SharedWorkerProxy::postTaskForModeToWorkerContext(
+bool SharedWorkerProxy::postTaskForModeToWorkerContext(
     PassOwnPtr<ScriptExecutionContext::Task> task,
     const String& mode) {
   if (isClosing())
-    return;
+    return false;
   ASSERT(m_thread);
   m_thread->runLoop().postTaskForMode(task, mode);
+  return true;
 }
 
 static void postExceptionTask(ScriptExecutionContext* context,

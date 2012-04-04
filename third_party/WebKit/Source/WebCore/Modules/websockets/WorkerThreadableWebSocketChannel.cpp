@@ -60,7 +60,9 @@ WorkerThreadableWebSocketChannel::WorkerThreadableWebSocketChannel(
       m_workerClientWrapper(
           ThreadableWebSocketChannelClientWrapper::create(context, client)),
       m_bridge(
-          Bridge::create(m_workerClientWrapper, m_workerContext, taskMode)) {}
+          Bridge::create(m_workerClientWrapper, m_workerContext, taskMode)) {
+  m_bridge->initialize();
+}
 
 WorkerThreadableWebSocketChannel::~WorkerThreadableWebSocketChannel() {
   if (m_bridge)
@@ -389,39 +391,6 @@ void WorkerThreadableWebSocketChannel::Peer::didClose(
       m_taskMode);
 }
 
-void WorkerThreadableWebSocketChannel::Bridge::setWebSocketChannel(
-    ScriptExecutionContext* context,
-    Bridge* thisPtr,
-    Peer* peer,
-    PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
-    bool useHixie76Protocol) {
-  ASSERT_UNUSED(context, context->isWorkerContext());
-  thisPtr->m_peer = peer;
-  workerClientWrapper->setUseHixie76Protocol(useHixie76Protocol);
-  workerClientWrapper->setSyncMethodDone();
-}
-
-void WorkerThreadableWebSocketChannel::Bridge::mainThreadCreateWebSocketChannel(
-    ScriptExecutionContext* context,
-    Bridge* thisPtr,
-    PassRefPtr<ThreadableWebSocketChannelClientWrapper> prpClientWrapper,
-    const String& taskMode) {
-  ASSERT(isMainThread());
-  ASSERT_UNUSED(context, context->isDocument());
-
-  RefPtr<ThreadableWebSocketChannelClientWrapper> clientWrapper =
-      prpClientWrapper;
-
-  Peer* peer =
-      Peer::create(clientWrapper, thisPtr->m_loaderProxy, context, taskMode);
-  thisPtr->m_loaderProxy.postTaskForModeToWorkerContext(
-      createCallbackTask(&Bridge::setWebSocketChannel,
-                         AllowCrossThreadAccess(thisPtr),
-                         AllowCrossThreadAccess(peer), clientWrapper,
-                         peer->useHixie76Protocol()),
-      taskMode);
-}
-
 WorkerThreadableWebSocketChannel::Bridge::Bridge(
     PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
     PassRefPtr<WorkerContext> workerContext,
@@ -432,16 +401,77 @@ WorkerThreadableWebSocketChannel::Bridge::Bridge(
       m_taskMode(taskMode),
       m_peer(0) {
   ASSERT(m_workerClientWrapper.get());
-  setMethodNotCompleted();
-  m_loaderProxy.postTaskToLoader(createCallbackTask(
-      &Bridge::mainThreadCreateWebSocketChannel, AllowCrossThreadAccess(this),
-      m_workerClientWrapper, m_taskMode));
-  waitForMethodCompletion();
-  ASSERT(m_peer);
 }
 
 WorkerThreadableWebSocketChannel::Bridge::~Bridge() {
   disconnect();
+}
+
+class WorkerContextDidInitializeTask : public ScriptExecutionContext::Task {
+ public:
+  static PassOwnPtr<ScriptExecutionContext::Task> create(
+      WorkerThreadableWebSocketChannel::Peer* peer,
+      PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
+      bool useHixie76Protocol) {
+    return adoptPtr(new WorkerContextDidInitializeTask(
+        peer, workerClientWrapper, useHixie76Protocol));
+  }
+
+  virtual ~WorkerContextDidInitializeTask() {}
+  virtual void performTask(ScriptExecutionContext* context) OVERRIDE {
+    ASSERT_UNUSED(context, context->isWorkerContext());
+    m_workerClientWrapper->didCreateWebSocketChannel(m_peer,
+                                                     m_useHixie76Protocol);
+  }
+  virtual bool isCleanupTask() const OVERRIDE { return true; }
+
+ private:
+  WorkerContextDidInitializeTask(
+      WorkerThreadableWebSocketChannel::Peer* peer,
+      PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
+      bool useHixie76Protocol)
+      : m_peer(peer),
+        m_workerClientWrapper(workerClientWrapper),
+        m_useHixie76Protocol(useHixie76Protocol) {}
+
+  WorkerThreadableWebSocketChannel::Peer* m_peer;
+  RefPtr<ThreadableWebSocketChannelClientWrapper> m_workerClientWrapper;
+  bool m_useHixie76Protocol;
+};
+
+void WorkerThreadableWebSocketChannel::Bridge::mainThreadInitialize(
+    ScriptExecutionContext* context,
+    WorkerLoaderProxy* loaderProxy,
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> prpClientWrapper,
+    const String& taskMode) {
+  ASSERT(isMainThread());
+  ASSERT_UNUSED(context, context->isDocument());
+
+  RefPtr<ThreadableWebSocketChannelClientWrapper> clientWrapper =
+      prpClientWrapper;
+
+  Peer* peer = Peer::create(clientWrapper, *loaderProxy, context, taskMode);
+  bool sent = loaderProxy->postTaskForModeToWorkerContext(
+      WorkerContextDidInitializeTask::create(peer, clientWrapper,
+                                             peer->useHixie76Protocol()),
+      taskMode);
+  if (!sent) {
+    clientWrapper->clearPeer();
+    delete peer;
+  }
+}
+
+void WorkerThreadableWebSocketChannel::Bridge::initialize() {
+  ASSERT(!m_peer);
+  setMethodNotCompleted();
+  RefPtr<Bridge> protect(this);
+  m_loaderProxy.postTaskToLoader(createCallbackTask(
+      &Bridge::mainThreadInitialize, AllowCrossThreadAccess(&m_loaderProxy),
+      m_workerClientWrapper, m_taskMode));
+  waitForMethodCompletion();
+  // m_peer may be null when the nested runloop exited before a peer has
+  // created.
+  m_peer = m_workerClientWrapper->peer();
 }
 
 void WorkerThreadableWebSocketChannel::mainThreadConnect(
@@ -459,7 +489,8 @@ void WorkerThreadableWebSocketChannel::mainThreadConnect(
 void WorkerThreadableWebSocketChannel::Bridge::connect(const KURL& url,
                                                        const String& protocol) {
   ASSERT(m_workerClientWrapper);
-  ASSERT(m_peer);
+  if (!m_peer)
+    return;
   m_loaderProxy.postTaskToLoader(
       createCallbackTask(&WorkerThreadableWebSocketChannel::mainThreadConnect,
                          AllowCrossThreadAccess(m_peer), url, protocol));
@@ -505,9 +536,8 @@ void WorkerThreadableWebSocketChannel::mainThreadSendBlob(
 
 ThreadableWebSocketChannel::SendResult
 WorkerThreadableWebSocketChannel::Bridge::send(const String& message) {
-  if (!m_workerClientWrapper)
+  if (!m_workerClientWrapper || !m_peer)
     return ThreadableWebSocketChannel::SendFail;
-  ASSERT(m_peer);
   setMethodNotCompleted();
   m_loaderProxy.postTaskToLoader(
       createCallbackTask(&WorkerThreadableWebSocketChannel::mainThreadSend,
@@ -523,9 +553,8 @@ WorkerThreadableWebSocketChannel::Bridge::send(const String& message) {
 
 ThreadableWebSocketChannel::SendResult
 WorkerThreadableWebSocketChannel::Bridge::send(const ArrayBuffer& binaryData) {
-  if (!m_workerClientWrapper)
+  if (!m_workerClientWrapper || !m_peer)
     return ThreadableWebSocketChannel::SendFail;
-  ASSERT(m_peer);
   // ArrayBuffer isn't thread-safe, hence the content of ArrayBuffer is copied
   // into Vector<char>.
   OwnPtr<Vector<char>> data =
@@ -547,9 +576,8 @@ WorkerThreadableWebSocketChannel::Bridge::send(const ArrayBuffer& binaryData) {
 
 ThreadableWebSocketChannel::SendResult
 WorkerThreadableWebSocketChannel::Bridge::send(const Blob& binaryData) {
-  if (!m_workerClientWrapper)
+  if (!m_workerClientWrapper || !m_peer)
     return ThreadableWebSocketChannel::SendFail;
-  ASSERT(m_peer);
   setMethodNotCompleted();
   m_loaderProxy.postTaskToLoader(
       createCallbackTask(&WorkerThreadableWebSocketChannel::mainThreadSendBlob,
@@ -575,9 +603,8 @@ void WorkerThreadableWebSocketChannel::mainThreadBufferedAmount(
 }
 
 unsigned long WorkerThreadableWebSocketChannel::Bridge::bufferedAmount() {
-  if (!m_workerClientWrapper)
+  if (!m_workerClientWrapper || !m_peer)
     return 0;
-  ASSERT(m_peer);
   setMethodNotCompleted();
   m_loaderProxy.postTaskToLoader(createCallbackTask(
       &WorkerThreadableWebSocketChannel::mainThreadBufferedAmount,
@@ -605,7 +632,8 @@ void WorkerThreadableWebSocketChannel::mainThreadClose(
 
 void WorkerThreadableWebSocketChannel::Bridge::close(int code,
                                                      const String& reason) {
-  ASSERT(m_peer);
+  if (!m_peer)
+    return;
   m_loaderProxy.postTaskToLoader(
       createCallbackTask(&WorkerThreadableWebSocketChannel::mainThreadClose,
                          AllowCrossThreadAccess(m_peer), code, reason));
@@ -623,7 +651,8 @@ void WorkerThreadableWebSocketChannel::mainThreadFail(
 }
 
 void WorkerThreadableWebSocketChannel::Bridge::fail(const String& reason) {
-  ASSERT(m_peer);
+  if (!m_peer)
+    return;
   m_loaderProxy.postTaskToLoader(
       createCallbackTask(&WorkerThreadableWebSocketChannel::mainThreadFail,
                          AllowCrossThreadAccess(m_peer), reason));
@@ -661,7 +690,8 @@ void WorkerThreadableWebSocketChannel::mainThreadSuspend(
 }
 
 void WorkerThreadableWebSocketChannel::Bridge::suspend() {
-  ASSERT(m_peer);
+  if (!m_peer)
+    return;
   m_loaderProxy.postTaskToLoader(
       createCallbackTask(&WorkerThreadableWebSocketChannel::mainThreadSuspend,
                          AllowCrossThreadAccess(m_peer)));
@@ -678,7 +708,8 @@ void WorkerThreadableWebSocketChannel::mainThreadResume(
 }
 
 void WorkerThreadableWebSocketChannel::Bridge::resume() {
-  ASSERT(m_peer);
+  if (!m_peer)
+    return;
   m_loaderProxy.postTaskToLoader(
       createCallbackTask(&WorkerThreadableWebSocketChannel::mainThreadResume,
                          AllowCrossThreadAccess(m_peer)));

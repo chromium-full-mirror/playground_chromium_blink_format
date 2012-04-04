@@ -98,7 +98,7 @@ class WorkerMessagingProxy : public WorkerContextProxy,
   // These methods are called on different threads to schedule loading
   // requests and to send callbacks back to WorkerContext.
   virtual void postTaskToLoader(PassOwnPtr<ScriptExecutionContext::Task>);
-  virtual void postTaskForModeToWorkerContext(
+  virtual bool postTaskForModeToWorkerContext(
       PassOwnPtr<ScriptExecutionContext::Task>,
       const String& mode);
 

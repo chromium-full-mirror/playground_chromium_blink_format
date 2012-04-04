@@ -94,7 +94,7 @@ class WebSharedWorkerImpl : public WebCore::WorkerObjectProxy,
   // WebCore::WorkerLoaderProxy methods:
   virtual void postTaskToLoader(
       PassOwnPtr<WebCore::ScriptExecutionContext::Task>);
-  virtual void postTaskForModeToWorkerContext(
+  virtual bool postTaskForModeToWorkerContext(
       PassOwnPtr<WebCore::ScriptExecutionContext::Task>,
       const WTF::String& mode);
 

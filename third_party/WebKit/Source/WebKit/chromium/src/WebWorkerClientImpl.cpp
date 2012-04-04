@@ -145,10 +145,11 @@ void WebWorkerClientImpl::postTaskToLoader(
   m_proxy->postTaskToLoader(task);
 }
 
-void WebWorkerClientImpl::postTaskForModeToWorkerContext(
+bool WebWorkerClientImpl::postTaskForModeToWorkerContext(
     PassOwnPtr<ScriptExecutionContext::Task> task,
     const String& mode) {
   m_proxy->postTaskForModeToWorkerContext(task, mode);
+  return true;
 }
 
 void WebWorkerClientImpl::postMessageToWorkerObject(
