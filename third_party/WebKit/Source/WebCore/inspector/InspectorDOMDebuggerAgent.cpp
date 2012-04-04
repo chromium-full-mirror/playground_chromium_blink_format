@@ -287,7 +287,7 @@ void InspectorDOMDebuggerAgent::removeDOMBreakpoint(ErrorString* errorString,
   }
 }
 
-void InspectorDOMDebuggerAgent::willInsertDOMNode(Node*, Node* parent) {
+void InspectorDOMDebuggerAgent::willInsertDOMNode(Node* parent) {
   if (hasBreakpoint(parent, SubtreeModified)) {
     RefPtr<InspectorObject> eventData = InspectorObject::create();
     descriptionForDOMEvent(parent, SubtreeModified, true, eventData.get());

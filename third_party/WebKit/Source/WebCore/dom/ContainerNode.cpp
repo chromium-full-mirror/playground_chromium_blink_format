@@ -157,6 +157,10 @@ bool ContainerNode::insertBefore(PassRefPtr<Node> newChild,
   if (targets.isEmpty())
     return true;
 
+#if ENABLE(INSPECTOR)
+  InspectorInstrumentation::willInsertDOMNode(document(), this);
+#endif
+
 #if ENABLE(MUTATION_OBSERVERS)
   ChildListMutationScope mutation(this);
 #endif
@@ -173,10 +177,6 @@ bool ContainerNode::insertBefore(PassRefPtr<Node> newChild,
       break;
     if (child->parentNode())
       break;
-
-#if ENABLE(INSPECTOR)
-    InspectorInstrumentation::willInsertDOMNode(document(), child, this);
-#endif
 
     treeScope()->adoptIfNeeded(child);
 
@@ -290,6 +290,10 @@ bool ContainerNode::replaceChild(PassRefPtr<Node> newChild,
   if (ec)
     return false;
 
+#if ENABLE(INSPECTOR)
+  InspectorInstrumentation::willInsertDOMNode(document(), this);
+#endif
+
   // Add the new child(ren)
   for (NodeVector::const_iterator it = targets.begin(); it != targets.end();
        ++it) {
@@ -303,10 +307,6 @@ bool ContainerNode::replaceChild(PassRefPtr<Node> newChild,
       break;
     if (child->parentNode())
       break;
-
-#if ENABLE(INSPECTOR)
-    InspectorInstrumentation::willInsertDOMNode(document(), child, this);
-#endif
 
     treeScope()->adoptIfNeeded(child);
 
@@ -575,6 +575,10 @@ bool ContainerNode::appendChild(PassRefPtr<Node> newChild,
   if (targets.isEmpty())
     return true;
 
+#if ENABLE(INSPECTOR)
+  InspectorInstrumentation::willInsertDOMNode(document(), this);
+#endif
+
 #if ENABLE(MUTATION_OBSERVERS)
   ChildListMutationScope mutation(this);
 #endif
@@ -590,10 +594,6 @@ bool ContainerNode::appendChild(PassRefPtr<Node> newChild,
     // a child that already has a parent.
     if (child->parentNode())
       break;
-
-#if ENABLE(INSPECTOR)
-    InspectorInstrumentation::willInsertDOMNode(document(), child, this);
-#endif
 
     treeScope()->adoptIfNeeded(child);
 

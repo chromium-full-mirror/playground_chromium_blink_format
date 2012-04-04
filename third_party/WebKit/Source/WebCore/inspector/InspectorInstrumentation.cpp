@@ -133,12 +133,11 @@ bool InspectorInstrumentation::isDebuggerPausedImpl(
 
 void InspectorInstrumentation::willInsertDOMNodeImpl(
     InstrumentingAgents* instrumentingAgents,
-    Node* node,
     Node* parent) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDOMDebuggerAgent* domDebuggerAgent =
           instrumentingAgents->inspectorDOMDebuggerAgent())
-    domDebuggerAgent->willInsertDOMNode(node, parent);
+    domDebuggerAgent->willInsertDOMNode(parent);
 #endif
 }
 
