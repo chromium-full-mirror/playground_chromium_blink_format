@@ -66,10 +66,8 @@ class RenderBox : public RenderBoxModelObject {
   LayoutUnit width() const { return m_frameRect.width(); }
   LayoutUnit height() const { return m_frameRect.height(); }
 
-  // FIXME: The implementation for these functions will change once we move to
-  // subpixel layout. See bug 60318.
-  int pixelSnappedWidth() const { return m_frameRect.width(); }
-  int pixelSnappedHeight() const { return m_frameRect.height(); }
+  int pixelSnappedWidth() const { return m_frameRect.pixelSnappedWidth(); }
+  int pixelSnappedHeight() const { return m_frameRect.pixelSnappedHeight(); }
 
   // These represent your location relative to your container as a physical
   // offset.
@@ -198,18 +196,20 @@ class RenderBox : public RenderBoxModelObject {
     return pixelSnappedIntRect(layoutOverflowRect());
   }
   LayoutUnit minYLayoutOverflow() const {
-    return m_overflow ? m_overflow->minYLayoutOverflow() : borderTop();
+    return m_overflow ? m_overflow->minYLayoutOverflow()
+                      : static_cast<LayoutUnit>(borderTop());
   }
   LayoutUnit maxYLayoutOverflow() const {
     return m_overflow ? m_overflow->maxYLayoutOverflow()
-                      : borderTop() + clientHeight();
+                      : static_cast<LayoutUnit>(borderTop()) + clientHeight();
   }
   LayoutUnit minXLayoutOverflow() const {
-    return m_overflow ? m_overflow->minXLayoutOverflow() : borderLeft();
+    return m_overflow ? m_overflow->minXLayoutOverflow()
+                      : static_cast<LayoutUnit>(borderLeft());
   }
   LayoutUnit maxXLayoutOverflow() const {
     return m_overflow ? m_overflow->maxXLayoutOverflow()
-                      : borderLeft() + clientWidth();
+                      : static_cast<LayoutUnit>(borderLeft()) + clientWidth();
   }
   LayoutSize maxLayoutOverflow() const {
     return LayoutSize(maxXLayoutOverflow(), maxYLayoutOverflow());
@@ -685,7 +685,8 @@ class RenderBox : public RenderBoxModelObject {
   RenderOverflow* hasRenderOverflow() const { return m_overflow.get(); }
   bool hasVisualOverflow() const {
     return m_overflow &&
-           !borderBoxRect().contains(m_overflow->visualOverflowRect());
+           !borderBoxRect().contains(
+               pixelSnappedIntRect(m_overflow->visualOverflowRect()));
   }
 
   virtual bool needsPreferredWidthsRecalculation() const;
@@ -695,7 +696,7 @@ class RenderBox : public RenderBoxModelObject {
       bool& /* isPercentageIntrinsicSize */) const {}
 
   IntSize scrolledContentOffset() const;
-  IntSize cachedSizeForOverflowClip() const;
+  LayoutSize cachedSizeForOverflowClip() const;
   void updateCachedSizeForOverflowClip();
   void clearCachedSizeForOverflowClip();
 
