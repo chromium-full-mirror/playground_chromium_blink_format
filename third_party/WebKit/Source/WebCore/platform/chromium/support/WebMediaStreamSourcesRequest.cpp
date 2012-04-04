@@ -79,8 +79,6 @@ void WebMediaStreamSourcesRequest::didCompleteQuery(
   m_private->didCompleteQuery(audio, video);
 }
 
-void WebMediaStreamSourcesRequest::dummy() {}
-
 }  // namespace WebKit
 
 #endif  // ENABLE(MEDIA_STREAM)
