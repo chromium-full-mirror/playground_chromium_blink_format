@@ -653,6 +653,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
     return m_willGoToBackForwardItemCallbackEnabled;
   }
 
+#if ENABLE(PAGE_VISIBILITY_API)
+  void setVisibilityState(int visibilityState, bool isInitialState);
+#endif
+
  private:
   WebPage(uint64_t pageID, const WebPageCreationParameters&);
 
