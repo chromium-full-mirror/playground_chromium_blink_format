@@ -191,6 +191,10 @@ class InjectedBundle : public APIObject {
 
   static bool isProcessingUserGesture();
 
+  void setPageVisibilityState(WebPageGroupProxy*,
+                              int state,
+                              bool isInitialState);
+
  private:
   InjectedBundle(const String&);
 
