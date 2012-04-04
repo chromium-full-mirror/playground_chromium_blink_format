@@ -43,7 +43,9 @@ namespace WebCore {
 
 class Event;
 class EventTarget;
+class V8BindingPerContextData;
 class WorkerContext;
+struct WrapperTypeInfo;
 
 struct WorkerContextExecutionState {
   WorkerContextExecutionState() : hadException(false), lineNumber(0) {}
@@ -76,6 +78,8 @@ class WorkerContextExecutionProxy {
     return v8::Local<v8::Context>::New(m_context);
   }
 
+  V8BindingPerContextData* perContextData() { return m_perContextData.get(); }
+
  private:
   void initIsolate();
   bool initContextIfNeeded();
@@ -92,6 +96,8 @@ class WorkerContextExecutionProxy {
   v8::Persistent<v8::Context> m_context;
 
   Vector<Event*> m_events;
+
+  OwnPtr<V8BindingPerContextData> m_perContextData;
 };
 
 }  // namespace WebCore

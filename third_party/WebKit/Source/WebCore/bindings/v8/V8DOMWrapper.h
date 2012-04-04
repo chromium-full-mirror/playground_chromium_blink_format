@@ -53,6 +53,7 @@ class DOMWindow;
 class EventTarget;
 class Frame;
 class Node;
+class V8BindingPerContextData;
 class V8Proxy;
 class WorkerContext;
 
@@ -105,16 +106,11 @@ class V8DOMWrapper {
   // Wrap JS node filter in C++.
   static PassRefPtr<NodeFilter> wrapNativeNodeFilter(v8::Handle<v8::Value>);
 
-  static v8::Local<v8::Function> getConstructorForContext(
-      WrapperTypeInfo*,
-      v8::Handle<v8::Context>);
-  static v8::Local<v8::Function> getConstructor(
-      WrapperTypeInfo*,
-      v8::Handle<v8::Value> objectPrototype);
-  static v8::Local<v8::Function> getConstructor(WrapperTypeInfo*, DOMWindow*);
+  static v8::Local<v8::Function> constructorForType(WrapperTypeInfo*,
+                                                    DOMWindow*);
 #if ENABLE(WORKERS)
-  static v8::Local<v8::Function> getConstructor(WrapperTypeInfo*,
-                                                WorkerContext*);
+  static v8::Local<v8::Function> constructorForType(WrapperTypeInfo*,
+                                                    WorkerContext*);
 #endif
 
   // Set JS wrapper of a DOM object, the caller in charge of increase ref.
@@ -164,6 +160,12 @@ class V8DOMWrapper {
         node->isActiveNode() ? store->activeDomNodeMap() : store->domNodeMap();
     return domNodeMap.get(node);
   }
+
+ private:
+  static V8BindingPerContextData* perContextData(V8Proxy*);
+#if ENABLE(WORKERS)
+  static V8BindingPerContextData* perContextData(WorkerContext*);
+#endif
 };
 }
 
