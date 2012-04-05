@@ -47,7 +47,7 @@ class XSSAuditor {
 
   enum State { Uninitialized, Initialized };
 
-  enum AttributeKind { NormalAttribute, SrcLikeAttribute };
+  enum AttributeKind { NormalAttribute, SrcLikeAttribute, ScriptLikeAttribute };
 
   void init();
 
