@@ -39,6 +39,7 @@
 #include "cc/CCLayerImpl.h"
 #include "cc/CCLayerIterator.h"
 #include "cc/CCLayerSorter.h"
+#include "cc/CCMathUtil.h"
 #include "cc/CCRenderSurface.h"
 
 namespace WebCore {
@@ -48,7 +49,8 @@ IntRect CCLayerTreeHostCommon::calculateVisibleRect(
     const IntRect& layerBoundRect,
     const TransformationMatrix& transform) {
   // Is this layer fully contained within the target surface?
-  IntRect layerInSurfaceSpace = transform.mapRect(layerBoundRect);
+  IntRect layerInSurfaceSpace =
+      CCMathUtil::mapClippedRect(transform, layerBoundRect);
   if (targetSurfaceRect.contains(layerInSurfaceSpace))
     return layerBoundRect;
 
@@ -63,9 +65,8 @@ IntRect CCLayerTreeHostCommon::calculateVisibleRect(
   // axis-aligned), but is a reasonable filter on the space to consider.
   // Non-invertible transforms will create an empty rect here.
   const TransformationMatrix surfaceToLayer = transform.inverse();
-  IntRect layerRect =
-      surfaceToLayer.projectQuad(FloatQuad(FloatRect(minimalSurfaceRect)))
-          .enclosingBoundingBox();
+  IntRect layerRect = enclosingIntRect(CCMathUtil::projectClippedRect(
+      surfaceToLayer, FloatRect(minimalSurfaceRect)));
   layerRect.intersect(layerBoundRect);
   return layerRect;
 }
@@ -507,8 +508,8 @@ static bool calculateDrawTransformsAndVisibilityInternal(
     layer->setDrawTransform(combinedTransform);
     layer->setDrawTransformIsAnimating(animatingTransformToTarget);
     layer->setScreenSpaceTransformIsAnimating(animatingTransformToScreen);
-    transformedLayerRect =
-        enclosingIntRect(layer->drawTransform().mapRect(layerRect));
+    transformedLayerRect = enclosingIntRect(
+        CCMathUtil::mapClippedRect(layer->drawTransform(), layerRect));
 
     layer->setDrawOpacity(drawOpacity);
     layer->setDrawOpacityIsAnimating(drawOpacityIsAnimating);
