@@ -495,7 +495,8 @@ PassRefPtr<BitmapImageSingleFrameSkia> BitmapImageSingleFrameSkia::create(
     bool copyPixels) {
   if (copyPixels) {
     SkBitmap temp;
-    bitmap.copyTo(&temp, bitmap.config());
+    if (!bitmap.deepCopyTo(&temp, bitmap.config()))
+      bitmap.copyTo(&temp, bitmap.config());
     return adoptRef(new BitmapImageSingleFrameSkia(temp));
   }
   return adoptRef(new BitmapImageSingleFrameSkia(bitmap));
