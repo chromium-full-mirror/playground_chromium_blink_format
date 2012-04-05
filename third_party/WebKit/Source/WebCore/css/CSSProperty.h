@@ -35,7 +35,7 @@ class CSSProperty {
   CSSProperty(CSSPropertyID propID,
               PassRefPtr<CSSValue> value,
               bool important = false,
-              int shorthandID = 0,
+              CSSPropertyID shorthandID = CSSPropertyInvalid,
               bool implicit = false)
       : m_id(propID),
         m_shorthandID(shorthandID),

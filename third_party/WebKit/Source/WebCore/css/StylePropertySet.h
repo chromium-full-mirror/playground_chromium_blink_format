@@ -73,14 +73,14 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
 
   // These expand shorthand properties into multiple properties.
   bool setProperty(CSSPropertyID,
-                   const String&,
+                   const String& value,
                    bool important = false,
                    CSSStyleSheet* contextStyleSheet = 0);
   void setProperty(CSSPropertyID, PassRefPtr<CSSValue>, bool important = false);
 
   // These do not. FIXME: This is too messy, we can do better.
   bool setProperty(CSSPropertyID,
-                   int,
+                   int value,
                    bool important = false,
                    CSSStyleSheet* contextStyleSheet = 0);
   void setProperty(const CSSProperty&, CSSProperty* slot = 0);
