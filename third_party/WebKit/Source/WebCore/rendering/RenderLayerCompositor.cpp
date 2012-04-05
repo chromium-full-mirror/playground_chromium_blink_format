@@ -615,6 +615,10 @@ void RenderLayerCompositor::addToOverlapMapRecursive(OverlapMap& overlapMap,
   bool haveComputedBounds = false;
   addToOverlapMap(overlapMap, layer, bounds, haveComputedBounds);
 
+#if !ASSERT_DISABLED
+  LayerListMutationDetector mutationChecker(layer);
+#endif
+
   if (layer->isStackingContext()) {
     if (Vector<RenderLayer*>* negZOrderList = layer->negZOrderList()) {
       size_t listSize = negZOrderList->size();
@@ -716,6 +720,10 @@ void RenderLayerCompositor::computeCompositingRequirements(
   // transform).
   if (willBeComposited && layer->renderer()->isVideo())
     childState.m_subtreeIsCompositing = true;
+#endif
+
+#if !ASSERT_DISABLED
+  LayerListMutationDetector mutationChecker(layer);
 #endif
 
   if (layer->isStackingContext()) {
@@ -928,6 +936,10 @@ void RenderLayerCompositor::rebuildCompositingLayerTree(
   Vector<GraphicsLayer*>& childList =
       layerBacking ? layerChildren : childLayersOfEnclosingLayer;
 
+#if !ASSERT_DISABLED
+  LayerListMutationDetector mutationChecker(layer);
+#endif
+
   if (layer->isStackingContext()) {
     ASSERT(!layer->m_zOrderListsDirty);
 
@@ -1113,6 +1125,10 @@ void RenderLayerCompositor::updateLayerTreeGeometry(RenderLayer* layer) {
       updateRootLayerPosition();
   }
 
+#if !ASSERT_DISABLED
+  LayerListMutationDetector mutationChecker(layer);
+#endif
+
   if (layer->isStackingContext()) {
     ASSERT(!layer->m_zOrderListsDirty);
 
@@ -1167,6 +1183,10 @@ void RenderLayerCompositor::updateCompositingDescendantGeometry(
   if (!layer->hasCompositingDescendant())
     return;
 
+#if !ASSERT_DISABLED
+  LayerListMutationDetector mutationChecker(layer);
+#endif
+
   if (layer->isStackingContext()) {
     if (Vector<RenderLayer*>* negZOrderList = layer->negZOrderList()) {
       size_t listSize = negZOrderList->size();
@@ -1203,6 +1223,10 @@ void RenderLayerCompositor::recursiveRepaintLayerRect(RenderLayer* layer,
   // FIXME: This method does not work correctly with transforms.
   if (layer->isComposited())
     layer->setBackingNeedsRepaintInRect(rect);
+
+#if !ASSERT_DISABLED
+  LayerListMutationDetector mutationChecker(layer);
+#endif
 
   if (layer->hasCompositingDescendant()) {
     if (Vector<RenderLayer*>* negZOrderList = layer->negZOrderList()) {
@@ -2235,6 +2259,10 @@ bool RenderLayerCompositor::layerHas3DContent(const RenderLayer* layer) const {
   if (style && (style->transformStyle3D() == TransformStyle3DPreserve3D ||
                 style->hasPerspective() || style->transform().has3DOperation()))
     return true;
+
+#if !ASSERT_DISABLED
+  LayerListMutationDetector mutationChecker(const_cast<RenderLayer*>(layer));
+#endif
 
   if (layer->isStackingContext()) {
     if (Vector<RenderLayer*>* negZOrderList = layer->negZOrderList()) {
