@@ -777,9 +777,7 @@ class CCLayerTreeHostTestEmptyContentsShouldNotDraw
   int m_numCommits;
 };
 
-// FIXME: This was disabled after r113254, which made a temporary change to
-// CCLayerTreeHostImpl::canDraw().
-TEST_F(CCLayerTreeHostTestEmptyContentsShouldNotDraw, FAILS_runMultiThread) {
+TEST_F(CCLayerTreeHostTestEmptyContentsShouldNotDraw, runMultiThread) {
   runTestThreaded();
 }
 
