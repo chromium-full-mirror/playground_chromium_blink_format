@@ -521,7 +521,7 @@ EncodedJSValue JSC_HOST_CALL globalFuncEval(ExecState* exec) {
   JSObject* thisObject = exec->hostThisValue().toThisObject(exec);
   JSObject* unwrappedObject = thisObject->unwrappedObject();
   if (!unwrappedObject->isGlobalObject() ||
-      static_cast<JSGlobalObject*>(unwrappedObject)->evalFunction() !=
+      jsCast<JSGlobalObject*>(unwrappedObject)->evalFunction() !=
           exec->callee())
     return throwVMError(
         exec, createEvalError(exec,
@@ -548,13 +548,13 @@ EncodedJSValue JSC_HOST_CALL globalFuncEval(ExecState* exec) {
 
   EvalExecutable* eval = EvalExecutable::create(exec, makeSource(s), false);
   JSObject* error = eval->compile(
-      exec, static_cast<JSGlobalObject*>(unwrappedObject)->globalScopeChain());
+      exec, jsCast<JSGlobalObject*>(unwrappedObject)->globalScopeChain());
   if (error)
     return throwVMError(exec, error);
 
   return JSValue::encode(exec->interpreter()->execute(
       eval, exec, thisObject,
-      static_cast<JSGlobalObject*>(unwrappedObject)->globalScopeChain()));
+      jsCast<JSGlobalObject*>(unwrappedObject)->globalScopeChain()));
 }
 
 EncodedJSValue JSC_HOST_CALL globalFuncParseInt(ExecState* exec) {

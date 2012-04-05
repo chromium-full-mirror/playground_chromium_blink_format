@@ -124,11 +124,9 @@ bool JSValueIsObjectOfClass(JSContextRef ctx,
 
   if (JSObject* o = jsValue.getObject()) {
     if (o->inherits(&JSCallbackObject<JSGlobalObject>::s_info))
-      return static_cast<JSCallbackObject<JSGlobalObject>*>(o)->inherits(
-          jsClass);
+      return jsCast<JSCallbackObject<JSGlobalObject>*>(o)->inherits(jsClass);
     if (o->inherits(&JSCallbackObject<JSNonFinalObject>::s_info))
-      return static_cast<JSCallbackObject<JSNonFinalObject>*>(o)->inherits(
-          jsClass);
+      return jsCast<JSCallbackObject<JSNonFinalObject>*>(o)->inherits(jsClass);
   }
   return false;
 }

@@ -71,7 +71,7 @@ JSObjectRef JSWeakObjectMapGet(JSContextRef ctx,
                                void* key) {
   ExecState* exec = toJS(ctx);
   APIEntryShim entryShim(exec);
-  return toRef(static_cast<JSObject*>(map->map().get(key)));
+  return toRef(jsCast<JSObject*>(map->map().get(key)));
 }
 
 void JSWeakObjectMapRemove(JSContextRef ctx,

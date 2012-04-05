@@ -150,7 +150,7 @@ class JSByteArray : public JSNonFinalObject {
 
 JSByteArray* asByteArray(JSValue value);
 inline JSByteArray* asByteArray(JSValue value) {
-  return static_cast<JSByteArray*>(value.asCell());
+  return jsCast<JSByteArray*>(value.asCell());
 }
 
 inline bool isJSByteArray(JSValue v) {

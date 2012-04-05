@@ -73,7 +73,7 @@ static EncodedJSValue JSC_HOST_CALL constructJSCallback(ExecState* exec) {
   JSObjectRef constructorRef = toRef(constructor);
 
   JSObjectCallAsConstructorCallback callback =
-      static_cast<JSCallbackConstructor*>(constructor)->callback();
+      jsCast<JSCallbackConstructor*>(constructor)->callback();
   if (callback) {
     int argumentCount = static_cast<int>(exec->argumentCount());
     Vector<JSValueRef, 16> arguments(argumentCount);
@@ -93,7 +93,7 @@ static EncodedJSValue JSC_HOST_CALL constructJSCallback(ExecState* exec) {
   }
 
   return JSValue::encode(toJS(JSObjectMake(
-      ctx, static_cast<JSCallbackConstructor*>(constructor)->classRef(), 0)));
+      ctx, jsCast<JSCallbackConstructor*>(constructor)->classRef(), 0)));
 }
 
 ConstructType JSCallbackConstructor::getConstructData(

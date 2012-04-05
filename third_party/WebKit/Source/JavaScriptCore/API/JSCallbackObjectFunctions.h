@@ -46,7 +46,7 @@ template <class Parent>
 inline JSCallbackObject<Parent>* JSCallbackObject<Parent>::asCallbackObject(
     JSValue value) {
   ASSERT(asObject(value)->inherits(&s_info));
-  return static_cast<JSCallbackObject*>(asObject(value));
+  return jsCast<JSCallbackObject*>(asObject(value));
 }
 
 template <class Parent>
@@ -81,7 +81,7 @@ void JSCallbackObject<Parent>::finishCreation(JSGlobalData& globalData) {
   ASSERT(Parent::inherits(&s_info));
   ASSERT(Parent::isGlobalObject());
   Base::finishCreation(globalData);
-  init(static_cast<JSGlobalObject*>(this)->globalExec());
+  init(jsCast<JSGlobalObject*>(this)->globalExec());
 }
 
 template <class Parent>
@@ -393,7 +393,7 @@ EncodedJSValue JSCallbackObject<Parent>::construct(ExecState* exec) {
   JSObjectRef constructorRef = toRef(constructor);
 
   for (JSClassRef jsClass =
-           static_cast<JSCallbackObject<Parent>*>(constructor)->classRef();
+           jsCast<JSCallbackObject<Parent>*>(constructor)->classRef();
        jsClass; jsClass = jsClass->parentClass) {
     if (JSObjectCallAsConstructorCallback callAsConstructor =
             jsClass->callAsConstructor) {
@@ -467,8 +467,7 @@ EncodedJSValue JSCallbackObject<Parent>::call(ExecState* exec) {
   JSObjectRef thisObjRef = toRef(exec->hostThisValue().toThisObject(exec));
 
   for (JSClassRef jsClass =
-           static_cast<JSCallbackObject<Parent>*>(toJS(functionRef))
-               ->classRef();
+           jsCast<JSCallbackObject<Parent>*>(toJS(functionRef))->classRef();
        jsClass; jsClass = jsClass->parentClass) {
     if (JSObjectCallAsFunctionCallback callAsFunction =
             jsClass->callAsFunction) {

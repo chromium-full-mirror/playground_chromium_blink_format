@@ -1246,7 +1246,7 @@ ResolveResult BytecodeGenerator::resolve(const Identifier& property) {
       break;
     }
     JSVariableObject* currentVariableObject =
-        static_cast<JSVariableObject*>(currentScope);
+        jsCast<JSVariableObject*>(currentScope);
     SymbolTableEntry entry =
         currentVariableObject->symbolTable().get(property.impl());
 
@@ -1308,7 +1308,7 @@ ResolveResult BytecodeGenerator::resolveConstDecl(const Identifier& property) {
     if (!currentScope->isVariableObject())
       continue;
     JSVariableObject* currentVariableObject =
-        static_cast<JSVariableObject*>(currentScope);
+        jsCast<JSVariableObject*>(currentScope);
     SymbolTableEntry entry =
         currentVariableObject->symbolTable().get(property.impl());
     if (entry.isNull())

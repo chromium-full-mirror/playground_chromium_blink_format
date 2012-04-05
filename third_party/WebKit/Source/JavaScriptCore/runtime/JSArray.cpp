@@ -629,7 +629,7 @@ bool JSArray::defineOwnProperty(JSObject* object,
                                 const Identifier& propertyName,
                                 PropertyDescriptor& descriptor,
                                 bool throwException) {
-  JSArray* array = static_cast<JSArray*>(object);
+  JSArray* array = jsCast<JSArray*>(object);
 
   // 3. If P is "length", then
   if (propertyName == exec->propertyNames().length) {

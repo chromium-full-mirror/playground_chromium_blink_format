@@ -70,7 +70,7 @@ EncodedJSValue JSCallbackFunction::call(ExecState* exec) {
   JSValueRef result;
   {
     APICallbackShim callbackShim(exec);
-    result = static_cast<JSCallbackFunction*>(toJS(functionRef))
+    result = jsCast<JSCallbackFunction*>(toJS(functionRef))
                  ->m_callback(execRef, functionRef, thisObjRef, argumentCount,
                               arguments.data(), &exception);
   }
