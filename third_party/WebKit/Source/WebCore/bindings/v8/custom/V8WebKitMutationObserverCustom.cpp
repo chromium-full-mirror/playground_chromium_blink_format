@@ -79,9 +79,8 @@ v8::Handle<v8::Value> V8WebKitMutationObserver::constructorCallback(
       WebKitMutationObserver::create(callback.release());
 
   V8DOMWrapper::setDOMWrapper(args.Holder(), &info, observer.get());
-  observer->ref();
   V8DOMWrapper::setJSWrapperForDOMObject(
-      observer.get(), v8::Persistent<v8::Object>::New(args.Holder()));
+      observer.release(), v8::Persistent<v8::Object>::New(args.Holder()));
   return args.Holder();
 }
 

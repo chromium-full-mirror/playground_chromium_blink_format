@@ -180,8 +180,8 @@ bool WorkerContextExecutionProxy::initContextIfNeeded() {
   V8DOMWrapper::setDOMWrapper(jsWorkerContext, contextType, m_workerContext);
 
   V8DOMWrapper::setJSWrapperForDOMObject(
-      m_workerContext, v8::Persistent<v8::Object>::New(jsWorkerContext));
-  m_workerContext->ref();
+      PassRefPtr<WorkerContext>(m_workerContext),
+      v8::Persistent<v8::Object>::New(jsWorkerContext));
 
   // Insert the object instance as the prototype of the shadow object.
   v8::Handle<v8::Object> globalObject =

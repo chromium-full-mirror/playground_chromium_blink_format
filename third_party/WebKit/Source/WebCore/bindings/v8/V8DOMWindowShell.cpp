@@ -418,9 +418,8 @@ bool V8DOMWindowShell::installDOMWindow(v8::Handle<v8::Context> context,
       v8::Handle<v8::Object>::Cast(jsWindow->GetPrototype()),
       &V8DOMWindow::info, window);
 
-  window->ref();
   V8DOMWrapper::setJSWrapperForDOMObject(
-      window, v8::Persistent<v8::Object>::New(jsWindow));
+      PassRefPtr<DOMWindow>(window), v8::Persistent<v8::Object>::New(jsWindow));
 
   // Insert the window instance as the prototype of the shadow object.
   v8::Handle<v8::Object> v8RealGlobal =
