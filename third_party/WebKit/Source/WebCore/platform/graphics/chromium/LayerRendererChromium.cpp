@@ -54,7 +54,6 @@
 #include "cc/CCDebugBorderDrawQuad.h"
 #include "cc/CCLayerImpl.h"
 #include "cc/CCLayerTreeHostCommon.h"
-#include "cc/CCMathUtil.h"
 #include "cc/CCProxy.h"
 #include "cc/CCRenderPass.h"
 #include "cc/CCRenderSurfaceDrawQuad.h"
@@ -611,12 +610,8 @@ static void tileUniformLocation(T program, TileProgramUniforms& uniforms) {
 
 static void findTileProgramUniforms(LayerRendererChromium* layerRenderer,
                                     const CCTileDrawQuad* quad,
-                                    TileProgramUniforms& uniforms,
-                                    bool quadIsClipped) {
-  // For now, we simply skip anti-aliasing with the quad is clipped. This only
-  // happens
-  // on perspective transformed layers that go partially behind the camera.
-  if (quad->isAntialiased() && !quadIsClipped) {
+                                    TileProgramUniforms& uniforms) {
+  if (quad->isAntialiased()) {
     if (quad->swizzleContents()) {
       const CCTiledLayerImpl::ProgramSwizzleAA* program =
           layerRenderer->tilerProgramSwizzleAA();
@@ -686,20 +681,8 @@ void LayerRendererChromium::drawTileQuad(const CCTileDrawQuad* quad) {
   float fragmentTexScaleX = clampRect.width() / textureSize.width();
   float fragmentTexScaleY = clampRect.height() / textureSize.height();
 
-  FloatQuad localQuad;
-  TransformationMatrix deviceTransform =
-      TransformationMatrix(windowMatrix() * projectionMatrix() *
-                           quad->quadTransform())
-          .to2dTransform();
-  if (!deviceTransform.isInvertible())
-    return;
-
-  bool clipped = false;
-  FloatQuad deviceLayerQuad = CCMathUtil::mapQuad(
-      deviceTransform, FloatQuad(quad->layerRect()), clipped);
-
   TileProgramUniforms uniforms;
-  findTileProgramUniforms(this, quad, uniforms, clipped);
+  findTileProgramUniforms(this, quad, uniforms);
 
   GLC(context(), context()->useProgram(uniforms.program));
   GLC(context(), context()->uniform1i(uniforms.samplerLocation, 0));
@@ -713,7 +696,18 @@ void LayerRendererChromium::drawTileQuad(const CCTileDrawQuad* quad) {
                                           GraphicsContext3D::TEXTURE_MAG_FILTER,
                                           quad->textureFilter()));
 
-  if (!clipped && quad->isAntialiased()) {
+  FloatQuad localQuad;
+  if (quad->isAntialiased()) {
+    TransformationMatrix deviceTransform =
+        TransformationMatrix(windowMatrix() * projectionMatrix() *
+                             quad->quadTransform())
+            .to2dTransform();
+    if (!deviceTransform.isInvertible())
+      return;
+
+    FloatQuad deviceLayerQuad =
+        deviceTransform.mapQuad(FloatQuad(quad->layerRect()));
+
     CCLayerQuad deviceLayerBounds =
         CCLayerQuad(FloatQuad(deviceLayerQuad.boundingBox()));
     deviceLayerBounds.inflateAntiAliasingDistance();
