@@ -50,6 +50,7 @@ class Debugger;
 
 namespace WebCore {
 
+class AlternativeTextClient;
 class BackForwardController;
 class BackForwardList;
 class Chrome;
@@ -108,6 +109,7 @@ class Page : public Supplementable<Page> {
     PageClients();
     ~PageClients();
 
+    AlternativeTextClient* alternativeTextClient;
     ChromeClient* chromeClient;
 #if ENABLE(CONTEXT_MENUS)
     ContextMenuClient* contextMenuClient;
@@ -384,6 +386,11 @@ class Page : public Supplementable<Page> {
   void setIsPainting(bool painting) { m_isPainting = painting; }
   bool isPainting() const { return m_isPainting; }
 #endif
+
+  AlternativeTextClient* alternativeTextClient() const {
+    return m_alternativeTextClient;
+  }
+
  private:
   void initGroup();
 
@@ -483,6 +490,7 @@ class Page : public Supplementable<Page> {
 #ifndef NDEBUG
   bool m_isPainting;
 #endif
+  AlternativeTextClient* m_alternativeTextClient;
 };
 
 }  // namespace WebCore

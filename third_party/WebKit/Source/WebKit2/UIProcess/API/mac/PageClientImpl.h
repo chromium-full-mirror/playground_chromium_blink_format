@@ -158,10 +158,9 @@ class PageClientImpl : public PageClient {
       WebCore::ReasonForDismissingAlternativeText);
   virtual String dismissCorrectionPanelSoon(
       WebCore::ReasonForDismissingAlternativeText);
-  virtual void recordAutocorrectionResponse(
-      WebCore::EditorClient::AutocorrectionResponseType,
-      const String& replacedString,
-      const String& replacementString);
+  virtual void recordAutocorrectionResponse(WebCore::AutocorrectionResponseType,
+                                            const String& replacedString,
+                                            const String& replacementString);
 
   virtual void recommendedScrollbarStyleDidChange(int32_t newStyle);
 

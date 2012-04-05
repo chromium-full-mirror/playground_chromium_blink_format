@@ -4069,7 +4069,7 @@ void WebPageProxy::recordAutocorrectionResponse(
     const String& replacedString,
     const String& replacementString) {
   m_pageClient->recordAutocorrectionResponse(
-      (EditorClient::AutocorrectionResponseType)responseType, replacedString,
+      (AutocorrectionResponseType)responseType, replacedString,
       replacementString);
 }
 #endif  // !defined(BUILDING_ON_SNOW_LEOPARD)
