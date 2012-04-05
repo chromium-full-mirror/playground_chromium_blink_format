@@ -59,6 +59,9 @@ class WebPageCompositorPrivate : public RefCounted<WebPageCompositorPrivate>,
   Platform::Graphics::GLES2Context* context() const { return m_context; }
   void setContext(Platform::Graphics::GLES2Context*);
 
+  WebCore::LayerCompositingThread* rootLayer() const {
+    return m_rootLayer.get();
+  }
   void setRootLayer(WebCore::LayerCompositingThread*);
 
   void commit(WebCore::LayerWebKitThread* rootLayerProxy);
@@ -67,7 +70,15 @@ class WebPageCompositorPrivate : public RefCounted<WebPageCompositorPrivate>,
   void render(const WebCore::IntRect& dstRect,
               const WebCore::IntRect& transformedContents);
 
-  // Render everything but the root layer
+  // Returns true if the WebPageCompositor draws the root layer, false if the
+  // BackingStore draws the root layer
+  bool drawsRootLayer() const;
+  void setDrawsRootLayer(bool drawsRootLayer) {
+    m_drawsRootLayer = drawsRootLayer;
+  }
+
+  // Render everything but the root layer, or everything if drawsRootLayer() is
+  // true.
   bool drawLayers(const WebCore::IntRect& dstRect,
                   const WebCore::FloatRect& contents);
 
@@ -116,6 +127,7 @@ class WebPageCompositorPrivate : public RefCounted<WebPageCompositorPrivate>,
   WebCore::IntSize m_contentsSizeForCompositing;
   WebCore::LayerRenderingResults m_lastCompositingResults;
   double m_pendingAnimationFrame;
+  bool m_drawsRootLayer;
 };
 
 }  // namespace WebKit
