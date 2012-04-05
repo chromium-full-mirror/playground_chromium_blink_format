@@ -118,11 +118,11 @@ void Canvas2DLayerChromium::paintContentsIfDirty(
     return;
 
   if (m_canvas) {
-    TRACE_EVENT("SkDeferredCanvas::flush", m_canvas, 0);
+    TRACE_EVENT("SkCanvas::flush", m_canvas, 0);
     m_canvas->flush();
   }
 
-  TRACE_EVENT("GrContext::flush", m_context, 0);
+  TRACE_EVENT("GraphicsContext3D::flush", m_context, 0);
   m_context->flush();
 }
 
