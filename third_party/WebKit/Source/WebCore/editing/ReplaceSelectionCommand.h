@@ -103,7 +103,6 @@ class ReplaceSelectionCommand : public CompositeEditCommand {
   void removeUnrenderedTextNodesAtEnds(InsertedNodes&);
 
   void removeRedundantStylesAndKeepStyleSpanInline(InsertedNodes&);
-  void removeRedundantMarkup(InsertedNodes&);
   void handleStyleSpans(InsertedNodes&);
   void handlePasteAsQuotationNode();
 
