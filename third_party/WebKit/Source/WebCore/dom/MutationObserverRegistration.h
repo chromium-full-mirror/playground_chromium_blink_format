@@ -52,6 +52,10 @@ class MutationObserverRegistration {
                         const HashSet<AtomicString>& attributeFilter);
   void observedSubtreeNodeWillDetach(PassRefPtr<Node>);
   void clearTransientRegistrations();
+  bool hasTransientRegistrations() {
+    return m_transientRegistrationNodes &&
+           !m_transientRegistrationNodes->isEmpty();
+  }
   void unregister();
 
   bool shouldReceiveMutationFrom(Node*,

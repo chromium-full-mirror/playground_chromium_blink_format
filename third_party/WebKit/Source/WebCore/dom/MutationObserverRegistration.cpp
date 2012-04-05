@@ -71,6 +71,7 @@ void MutationObserverRegistration::observedSubtreeNodeWillDetach(
     return;
 
   node->registerTransientMutationObserver(this);
+  m_observer->setHasTransientRegistration();
 
   if (!m_transientRegistrationNodes) {
     m_transientRegistrationNodes = adoptPtr(new NodeHashSet);
