@@ -99,12 +99,6 @@ class Internals : public RefCounted<Internals>,
   Node* nextNodeByWalker(Node*, ExceptionCode&);
   Node* previousNodeByWalker(Node*, ExceptionCode&);
 
-  Node* nextSiblingInReifiedTree(Node*, ExceptionCode&);
-  Node* firstChildInReifiedTree(Node*, ExceptionCode&);
-  Node* lastChildInReifiedTree(Node*, ExceptionCode&);
-  Node* traverseNextNodeInReifiedTree(Node*, ExceptionCode&);
-  Node* traversePreviousNodeInReifiedTree(Node*, ExceptionCode&);
-
 #if ENABLE(INPUT_TYPE_COLOR)
   void selectColorInColorChooser(Element*, const String& colorValue);
 #endif
