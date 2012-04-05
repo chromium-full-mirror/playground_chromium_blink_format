@@ -310,6 +310,9 @@ class Page : public Supplementable<Page> {
 
   void suspendScriptedAnimations();
   void resumeScriptedAnimations();
+  bool scriptedAnimationsSuspended() const {
+    return m_scriptedAnimationsSuspended;
+  }
 
   void userStyleSheetLocationChanged();
   const String& userStyleSheet() const;
@@ -491,6 +494,8 @@ class Page : public Supplementable<Page> {
   bool m_isPainting;
 #endif
   AlternativeTextClient* m_alternativeTextClient;
+
+  bool m_scriptedAnimationsSuspended;
 };
 
 }  // namespace WebCore
