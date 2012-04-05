@@ -45,7 +45,7 @@ NavigatorIntents::NavigatorIntents() {}
 
 NavigatorIntents::~NavigatorIntents() {}
 
-void NavigatorIntents::startActivity(
+void NavigatorIntents::webkitStartActivity(
     Navigator* navigator,
     PassRefPtr<Intent> intent,
     PassRefPtr<IntentResultCallback> successCallback,
