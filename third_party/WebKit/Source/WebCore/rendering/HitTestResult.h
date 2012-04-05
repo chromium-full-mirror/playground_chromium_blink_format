@@ -42,6 +42,8 @@ class Node;
 class RenderRegion;
 class Scrollbar;
 
+enum ShadowContentFilterPolicy { DoNotAllowShadowContent, AllowShadowContent };
+
 class HitTestResult {
  public:
   typedef ListHashSet<RefPtr<Node>> NodeSet;
@@ -53,7 +55,8 @@ class HitTestResult {
                 unsigned topPadding,
                 unsigned rightPadding,
                 unsigned bottomPadding,
-                unsigned leftPadding);
+                unsigned leftPadding,
+                ShadowContentFilterPolicy);
   HitTestResult(const HitTestResult&);
   ~HitTestResult();
   HitTestResult& operator=(const HitTestResult&);
@@ -71,6 +74,10 @@ class HitTestResult {
   void setRegion(RenderRegion* region) { m_region = region; }
 
   void setToNonShadowAncestor();
+
+  ShadowContentFilterPolicy shadowContentFilterPolicy() const {
+    return m_shadowContentFilterPolicy;
+  }
 
   void setInnerNode(Node*);
   void setInnerNonSharedNode(Node*);
@@ -165,6 +172,7 @@ class HitTestResult {
   int m_rightPadding;
   int m_bottomPadding;
   int m_leftPadding;
+  ShadowContentFilterPolicy m_shadowContentFilterPolicy;
 
   RenderRegion* m_region;  // The region we're inside.
 

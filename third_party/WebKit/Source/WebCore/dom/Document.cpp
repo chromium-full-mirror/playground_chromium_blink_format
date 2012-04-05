@@ -1289,7 +1289,8 @@ PassRefPtr<NodeList> Document::nodesFromRect(int centerX,
                                              unsigned rightPadding,
                                              unsigned bottomPadding,
                                              unsigned leftPadding,
-                                             bool ignoreClipping) const {
+                                             bool ignoreClipping,
+                                             bool allowShadowContent) const {
   // FIXME: Share code between this, elementFromPoint and caretRangeFromPoint.
   if (!renderer())
     return 0;
@@ -1326,8 +1327,10 @@ PassRefPtr<NodeList> Document::nodesFromRect(int centerX,
     return handleZeroPadding(request, result);
   }
 
+  enum ShadowContentFilterPolicy shadowContentFilterPolicy =
+      allowShadowContent ? AllowShadowContent : DoNotAllowShadowContent;
   HitTestResult result(point, topPadding, rightPadding, bottomPadding,
-                       leftPadding);
+                       leftPadding, shadowContentFilterPolicy);
   renderView()->layer()->hitTest(request, result);
 
   return StaticHashSetNodeList::adopt(result.rectBasedTestResult());

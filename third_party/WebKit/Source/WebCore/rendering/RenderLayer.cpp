@@ -3955,7 +3955,8 @@ RenderLayer* RenderLayer::hitTestLayer(
     // to 'result' if we know we're frontmost.
     HitTestResult tempResult(result.point(), result.topPadding(),
                              result.rightPadding(), result.bottomPadding(),
-                             result.leftPadding());
+                             result.leftPadding(),
+                             result.shadowContentFilterPolicy());
     if (hitTestContents(request, tempResult, layerBounds, hitTestPoint,
                         HitTestDescendants) &&
         isHitCandidate(this, false, zOffsetForContentsPtr,
@@ -3992,7 +3993,8 @@ RenderLayer* RenderLayer::hitTestLayer(
   if (bgRect.intersects(hitTestArea) && isSelfPaintingLayer()) {
     HitTestResult tempResult(result.point(), result.topPadding(),
                              result.rightPadding(), result.bottomPadding(),
-                             result.leftPadding());
+                             result.leftPadding(),
+                             result.shadowContentFilterPolicy());
     if (hitTestContents(request, tempResult, layerBounds, hitTestPoint,
                         HitTestSelf) &&
         isHitCandidate(this, false, zOffsetForContentsPtr,
@@ -4062,7 +4064,8 @@ RenderLayer* RenderLayer::hitTestList(
     RenderLayer* hitLayer = 0;
     HitTestResult tempResult(result.point(), result.topPadding(),
                              result.rightPadding(), result.bottomPadding(),
-                             result.leftPadding());
+                             result.leftPadding(),
+                             result.shadowContentFilterPolicy());
     if (childLayer->isPaginated())
       hitLayer = hitTestPaginatedChildLayer(
           childLayer, rootLayer, request, tempResult, hitTestRect, hitTestPoint,

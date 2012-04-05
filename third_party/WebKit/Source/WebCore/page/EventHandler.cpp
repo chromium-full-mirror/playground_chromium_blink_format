@@ -1093,8 +1093,12 @@ HitTestResult EventHandler::hitTestResultAtPoint(
     HitTestScrollbars testScrollbars,
     HitTestRequest::HitTestRequestType hitType,
     const LayoutSize& padding) {
+  enum ShadowContentFilterPolicy shadowContentFilterPolicy =
+      allowShadowContent ? AllowShadowContent : DoNotAllowShadowContent;
   HitTestResult result(point, padding.height(), padding.width(),
-                       padding.height(), padding.width());
+                       padding.height(), padding.width(),
+                       shadowContentFilterPolicy);
+
   if (!m_frame->contentRenderer())
     return result;
   if (ignoreClipping)
@@ -1119,9 +1123,9 @@ HitTestResult EventHandler::hitTestResultAtPoint(
             renderWidget->paddingLeft(),
         result.localPoint().y() + view->scrollY() - renderWidget->borderTop() -
             renderWidget->paddingTop());
-    HitTestResult widgetHitTestResult(widgetPoint, padding.height(),
-                                      padding.width(), padding.height(),
-                                      padding.width());
+    HitTestResult widgetHitTestResult(
+        widgetPoint, padding.height(), padding.width(), padding.height(),
+        padding.width(), shadowContentFilterPolicy);
     frame->contentRenderer()->layer()->hitTest(HitTestRequest(hitType),
                                                widgetHitTestResult);
     result = widgetHitTestResult;

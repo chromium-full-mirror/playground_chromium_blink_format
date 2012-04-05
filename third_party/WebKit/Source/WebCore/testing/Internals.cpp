@@ -853,6 +853,7 @@ PassRefPtr<NodeList> Internals::nodesFromRect(Document* document,
                                               unsigned bottomPadding,
                                               unsigned leftPadding,
                                               bool ignoreClipping,
+                                              bool allowShadowContent,
                                               ExceptionCode& ec) const {
   if (!document || !document->frame() || !document->frame()->view()) {
     ec = INVALID_ACCESS_ERR;
@@ -860,7 +861,8 @@ PassRefPtr<NodeList> Internals::nodesFromRect(Document* document,
   }
 
   return document->nodesFromRect(x, y, topPadding, rightPadding, bottomPadding,
-                                 leftPadding, ignoreClipping);
+                                 leftPadding, ignoreClipping,
+                                 allowShadowContent);
 }
 
 void Internals::emitInspectorDidBeginFrame() {
