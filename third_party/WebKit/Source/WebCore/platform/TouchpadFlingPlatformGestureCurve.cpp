@@ -65,7 +65,7 @@ using namespace std;
 // Attempts to generate position/velocity estimates outside this range are
 // undefined.
 
-const int TouchpadFlingPlatformGestureCurve::m_maxSearchIterations = 40;
+const int TouchpadFlingPlatformGestureCurve::m_maxSearchIterations = 20;
 
 PassOwnPtr<PlatformGestureCurve> TouchpadFlingPlatformGestureCurve::create(
     const FloatPoint& velocity,
