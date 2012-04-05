@@ -74,6 +74,7 @@ class TextTrackLoader : public CachedResourceClient,
 
   // WebVTTParserClient
   virtual void newCuesParsed();
+  virtual void fileFailedToParse();
 
   TextTrackLoader(TextTrackLoaderClient*, ScriptExecutionContext*);
 
