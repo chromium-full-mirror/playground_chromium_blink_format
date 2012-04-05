@@ -1435,6 +1435,8 @@ TreeExpression Parser<LexerType>::parseObjectLiteral(TreeBuilder& context) {
   unsigned oldLineNumber = m_lexer->lineNumber();
   consumeOrFailWithFlags(OPENBRACE, TreeBuilder::DontBuildStrings);
 
+  int oldNonLHSCount = m_nonLHSCount;
+
   if (match(CLOSEBRACE)) {
     next();
     return context.createObjectLiteral(m_lexer->lastLineNumber());
@@ -1474,6 +1476,8 @@ TreeExpression Parser<LexerType>::parseObjectLiteral(TreeBuilder& context) {
 
   consumeOrFail(CLOSEBRACE);
 
+  m_nonLHSCount = oldNonLHSCount;
+
   return context.createObjectLiteral(m_lexer->lastLineNumber(), propertyList);
 }
 
@@ -1482,6 +1486,8 @@ template <class TreeBuilder>
 TreeExpression Parser<LexerType>::parseStrictObjectLiteral(
     TreeBuilder& context) {
   consumeOrFail(OPENBRACE);
+
+  int oldNonLHSCount = m_nonLHSCount;
 
   if (match(CLOSEBRACE)) {
     next();
@@ -1525,6 +1531,8 @@ TreeExpression Parser<LexerType>::parseStrictObjectLiteral(
 
   consumeOrFail(CLOSEBRACE);
 
+  m_nonLHSCount = oldNonLHSCount;
+
   return context.createObjectLiteral(m_lexer->lastLineNumber(), propertyList);
 }
 
@@ -1532,6 +1540,8 @@ template <typename LexerType>
 template <class TreeBuilder>
 TreeExpression Parser<LexerType>::parseArrayLiteral(TreeBuilder& context) {
   consumeOrFailWithFlags(OPENBRACKET, TreeBuilder::DontBuildStrings);
+
+  int oldNonLHSCount = m_nonLHSCount;
 
   int elisions = 0;
   while (match(COMMA)) {
@@ -1569,6 +1579,8 @@ TreeExpression Parser<LexerType>::parseArrayLiteral(TreeBuilder& context) {
   }
 
   consumeOrFail(CLOSEBRACKET);
+
+  m_nonLHSCount = oldNonLHSCount;
 
   return context.createArray(m_lexer->lastLineNumber(), elementList);
 }
