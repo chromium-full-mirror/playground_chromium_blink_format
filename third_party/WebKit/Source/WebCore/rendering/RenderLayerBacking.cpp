@@ -1507,7 +1507,8 @@ bool RenderLayerBacking::startTransition(double timeOffset,
 #endif
 }
 
-void RenderLayerBacking::transitionPaused(double timeOffset, int property) {
+void RenderLayerBacking::transitionPaused(double timeOffset,
+                                          CSSPropertyID property) {
   AnimatedPropertyID animatedProperty = cssToGraphicsLayerProperty(property);
   if (animatedProperty != AnimatedPropertyInvalid)
     m_graphicsLayer->pauseAnimation(
@@ -1515,7 +1516,7 @@ void RenderLayerBacking::transitionPaused(double timeOffset, int property) {
         timeOffset);
 }
 
-void RenderLayerBacking::transitionFinished(int property) {
+void RenderLayerBacking::transitionFinished(CSSPropertyID property) {
   AnimatedPropertyID animatedProperty = cssToGraphicsLayerProperty(property);
   if (animatedProperty != AnimatedPropertyInvalid)
     m_graphicsLayer->removeAnimation(
@@ -1548,9 +1549,9 @@ IntRect RenderLayerBacking::compositedBounds() const {
 void RenderLayerBacking::setCompositedBounds(const IntRect& bounds) {
   m_compositedBounds = bounds;
 }
-int RenderLayerBacking::graphicsLayerToCSSProperty(
+CSSPropertyID RenderLayerBacking::graphicsLayerToCSSProperty(
     AnimatedPropertyID property) {
-  int cssProperty = CSSPropertyInvalid;
+  CSSPropertyID cssProperty = CSSPropertyInvalid;
   switch (property) {
     case AnimatedPropertyWebkitTransform:
       cssProperty = CSSPropertyWebkitTransform;
@@ -1575,7 +1576,7 @@ int RenderLayerBacking::graphicsLayerToCSSProperty(
 }
 
 AnimatedPropertyID RenderLayerBacking::cssToGraphicsLayerProperty(
-    int cssProperty) {
+    CSSPropertyID cssProperty) {
   switch (cssProperty) {
     case CSSPropertyWebkitTransform:
       return AnimatedPropertyWebkitTransform;
@@ -1587,8 +1588,10 @@ AnimatedPropertyID RenderLayerBacking::cssToGraphicsLayerProperty(
     case CSSPropertyWebkitFilter:
       return AnimatedPropertyWebkitFilter;
 #endif
+    default:
       // It's fine if we see other css properties here; they are just not
       // accelerated.
+      break;
   }
   return AnimatedPropertyInvalid;
 }

@@ -62,7 +62,7 @@ class KeyframeAnimation : public AnimationBase {
   int index() const { return m_index; }
   void setIndex(int i) { m_index = i; }
 
-  bool hasAnimationForProperty(int property) const;
+  bool hasAnimationForProperty(CSSPropertyID) const;
 
   void setUnanimatedStyle(PassRefPtr<RenderStyle> style) {
     m_unanimatedStyle = style;
@@ -85,7 +85,7 @@ class KeyframeAnimation : public AnimationBase {
   bool shouldSendEventForListener(Document::ListenerType inListenerType) const;
   bool sendAnimationEvent(const AtomicString&, double elapsedTime);
 
-  virtual bool affectsProperty(int) const;
+  virtual bool affectsProperty(CSSPropertyID) const;
 
   void validateTransformFunctionList();
 #if ENABLE(CSS_FILTERS)
@@ -102,7 +102,7 @@ class KeyframeAnimation : public AnimationBase {
 
   // Get the styles for the given property surrounding the current animation
   // time and the progress between them.
-  void fetchIntervalEndpointsForProperty(int property,
+  void fetchIntervalEndpointsForProperty(CSSPropertyID,
                                          const RenderStyle*& fromStyle,
                                          const RenderStyle*& toStyle,
                                          double& progress) const;

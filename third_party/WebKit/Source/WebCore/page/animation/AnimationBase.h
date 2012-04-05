@@ -182,9 +182,11 @@ class AnimationBase : public RefCounted<AnimationBase> {
   virtual bool overridden() const { return false; }
 
   // Does this animation/transition involve the given property?
-  virtual bool affectsProperty(int /*property*/) const { return false; }
+  virtual bool affectsProperty(CSSPropertyID /*property*/) const {
+    return false;
+  }
 
-  bool isAnimatingProperty(int property,
+  bool isAnimatingProperty(CSSPropertyID property,
                            bool acceleratedOnly,
                            bool isRunningNow) const {
     if (acceleratedOnly && !m_isAccelerated)

@@ -242,7 +242,7 @@ void ImplicitAnimation::setOverridden(bool b) {
                      -1);
 }
 
-bool ImplicitAnimation::affectsProperty(int property) const {
+bool ImplicitAnimation::affectsProperty(CSSPropertyID property) const {
   return (m_animatingProperty == property);
 }
 

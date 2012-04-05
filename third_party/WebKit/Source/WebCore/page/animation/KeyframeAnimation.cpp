@@ -87,7 +87,7 @@ static const Animation* getAnimationFromStyleByName(const RenderStyle* style,
 }
 
 void KeyframeAnimation::fetchIntervalEndpointsForProperty(
-    int property,
+    CSSPropertyID property,
     const RenderStyle*& fromStyle,
     const RenderStyle*& toStyle,
     double& prog) const {
@@ -256,7 +256,7 @@ void KeyframeAnimation::getAnimatedStyle(RefPtr<RenderStyle>& animatedStyle) {
   }
 }
 
-bool KeyframeAnimation::hasAnimationForProperty(int property) const {
+bool KeyframeAnimation::hasAnimationForProperty(CSSPropertyID property) const {
   return m_keyframes.containsProperty(property);
 }
 
@@ -377,7 +377,8 @@ void KeyframeAnimation::overrideAnimations() {
   HashSet<int>::const_iterator end = m_keyframes.endProperties();
   for (HashSet<int>::const_iterator it = m_keyframes.beginProperties();
        it != end; ++it)
-    compositeAnimation()->overrideImplicitAnimations(*it);
+    compositeAnimation()->overrideImplicitAnimations(
+        static_cast<CSSPropertyID>(*it));
 }
 
 void KeyframeAnimation::resumeOverriddenAnimations() {
@@ -385,10 +386,11 @@ void KeyframeAnimation::resumeOverriddenAnimations() {
   HashSet<int>::const_iterator end = m_keyframes.endProperties();
   for (HashSet<int>::const_iterator it = m_keyframes.beginProperties();
        it != end; ++it)
-    compositeAnimation()->resumeOverriddenImplicitAnimations(*it);
+    compositeAnimation()->resumeOverriddenImplicitAnimations(
+        static_cast<CSSPropertyID>(*it));
 }
 
-bool KeyframeAnimation::affectsProperty(int property) const {
+bool KeyframeAnimation::affectsProperty(CSSPropertyID property) const {
   return m_keyframes.containsProperty(property);
 }
 

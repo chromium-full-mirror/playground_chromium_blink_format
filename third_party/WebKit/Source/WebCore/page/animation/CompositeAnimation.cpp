@@ -442,7 +442,7 @@ double CompositeAnimation::timeToNextService() const {
 }
 
 PassRefPtr<KeyframeAnimation> CompositeAnimation::getAnimationForProperty(
-    int property) const {
+    CSSPropertyID property) const {
   RefPtr<KeyframeAnimation> retval;
 
   // We want to send back the last animation with the property if there are
@@ -518,7 +518,7 @@ void CompositeAnimation::resumeAnimations() {
   }
 }
 
-void CompositeAnimation::overrideImplicitAnimations(int property) {
+void CompositeAnimation::overrideImplicitAnimations(CSSPropertyID property) {
   CSSPropertyTransitionsMap::const_iterator end = m_transitions.end();
   if (!m_transitions.isEmpty()) {
     for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
@@ -530,7 +530,8 @@ void CompositeAnimation::overrideImplicitAnimations(int property) {
   }
 }
 
-void CompositeAnimation::resumeOverriddenImplicitAnimations(int property) {
+void CompositeAnimation::resumeOverriddenImplicitAnimations(
+    CSSPropertyID property) {
   if (!m_transitions.isEmpty()) {
     CSSPropertyTransitionsMap::const_iterator end = m_transitions.end();
     for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
@@ -542,7 +543,7 @@ void CompositeAnimation::resumeOverriddenImplicitAnimations(int property) {
   }
 }
 
-bool CompositeAnimation::isAnimatingProperty(int property,
+bool CompositeAnimation::isAnimatingProperty(CSSPropertyID property,
                                              bool acceleratedOnly,
                                              bool isRunningNow) const {
   if (!m_keyframeAnimations.isEmpty()) {

@@ -125,8 +125,8 @@ class RenderLayerBacking : public GraphicsLayerClient {
                        CSSPropertyID,
                        const RenderStyle* fromStyle,
                        const RenderStyle* toStyle);
-  void transitionPaused(double timeOffset, int property);
-  void transitionFinished(int property);
+  void transitionPaused(double timeOffset, CSSPropertyID);
+  void transitionFinished(CSSPropertyID);
 
   bool startAnimation(double timeOffset,
                       const Animation* anim,
@@ -252,8 +252,8 @@ class RenderLayerBacking : public GraphicsLayerClient {
                       GraphicsLayerPaintingPhase,
                       RenderObject* paintingRoot);
 
-  static int graphicsLayerToCSSProperty(AnimatedPropertyID);
-  static AnimatedPropertyID cssToGraphicsLayerProperty(int);
+  static CSSPropertyID graphicsLayerToCSSProperty(AnimatedPropertyID);
+  static AnimatedPropertyID cssToGraphicsLayerProperty(CSSPropertyID);
 
 #ifndef NDEBUG
   String nameForLayer() const;
