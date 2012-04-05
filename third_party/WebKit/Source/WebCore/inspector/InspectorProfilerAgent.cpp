@@ -274,14 +274,16 @@ String InspectorProfilerAgent::getCurrentUserInitiatedProfileName(
 
 void InspectorProfilerAgent::getProfileHeaders(
     ErrorString*,
-    RefPtr<InspectorArray>& headers) {
+    RefPtr<TypeBuilder::Array<InspectorObject>>& headers) {
+  headers = TypeBuilder::Array<InspectorObject>::create();
+
   ProfilesMap::iterator profilesEnd = m_profiles.end();
   for (ProfilesMap::iterator it = m_profiles.begin(); it != profilesEnd; ++it)
-    headers->pushObject(createProfileHeader(*it->second));
+    headers->addItem(createProfileHeader(*it->second));
   HeapSnapshotsMap::iterator snapshotsEnd = m_snapshots.end();
   for (HeapSnapshotsMap::iterator it = m_snapshots.begin(); it != snapshotsEnd;
        ++it)
-    headers->pushObject(createSnapshotHeader(*it->second));
+    headers->addItem(createSnapshotHeader(*it->second));
 }
 
 namespace {
@@ -462,7 +464,7 @@ void InspectorProfilerAgent::getObjectByHeapObjectId(
     ErrorString* error,
     int id,
     const String* objectGroup,
-    RefPtr<InspectorObject>& result) {
+    RefPtr<TypeBuilder::Runtime::RemoteObject>& result) {
   ScriptObject heapObject = ScriptProfiler::objectByHeapObjectId(id);
   if (heapObject.hasNoValue()) {
     *error = "Object is not available";
