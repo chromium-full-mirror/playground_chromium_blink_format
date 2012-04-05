@@ -280,8 +280,8 @@ class RenderLayer : public ScrollableArea
 
   LayoutRect rect() const { return LayoutRect(location(), size()); }
 
-  int scrollWidth();
-  int scrollHeight();
+  int scrollWidth() const;
+  int scrollHeight() const;
 
   void panScrollFromPoint(const LayoutPoint&);
 
@@ -331,6 +331,9 @@ class RenderLayer : public ScrollableArea
 
   PassRefPtr<Scrollbar> createScrollbar(ScrollbarOrientation);
   void destroyScrollbar(ScrollbarOrientation);
+
+  bool hasHorizontalScrollbar() const { return horizontalScrollbar(); }
+  bool hasVerticalScrollbar() const { return verticalScrollbar(); }
 
   // ScrollableArea overrides
   virtual Scrollbar* horizontalScrollbar() const { return m_hBar.get(); }
@@ -690,6 +693,9 @@ class RenderLayer : public ScrollableArea
 
   bool shouldRepaintAfterLayout() const;
 
+  void updateScrollbarsAfterStyleChange(const RenderStyle* oldStyle);
+  void updateScrollbarsAfterLayout();
+
   friend IntSize RenderBox::scrolledContentOffset() const;
   IntSize scrolledContentOffset() const {
     return scrollOffset() + m_scrollOverflow;
@@ -827,7 +833,9 @@ class RenderLayer : public ScrollableArea
                        const LayoutPoint& hitTestPoint,
                        HitTestFilter) const;
 
-  void computeScrollDimensions(bool* needHBar = 0, bool* needVBar = 0);
+  void computeScrollDimensions();
+  bool hasHorizontalOverflow() const;
+  bool hasVerticalOverflow() const;
 
   bool shouldBeNormalFlowOnly() const;
 
