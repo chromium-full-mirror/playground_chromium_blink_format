@@ -80,6 +80,7 @@ class WebKitMutationObserver : public RefCounted<WebKitMutationObserver> {
                MutationObserverOptions,
                const HashSet<AtomicString>& attributeFilter,
                ExceptionCode&);
+  Vector<RefPtr<MutationRecord>> takeRecords();
   void disconnect();
   void observationStarted(MutationObserverRegistration*);
   void observationEnded(MutationObserverRegistration*);
