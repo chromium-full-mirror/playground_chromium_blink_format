@@ -57,7 +57,7 @@ ScriptObject InjectedScriptManager::createInjectedScript(
 
   SourceCode sourceCode = makeSource(stringToUString(source));
   JSDOMGlobalObject* globalObject =
-      static_cast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
+      jsCast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
   JSValue globalThisValue = scriptState->globalThisValue();
 
   JSValue evaluationException;
@@ -86,7 +86,7 @@ ScriptObject InjectedScriptManager::createInjectedScript(
 
 void InjectedScriptManager::discardInjectedScript(ScriptState* scriptState) {
   JSDOMGlobalObject* globalObject =
-      static_cast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
+      jsCast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
   globalObject->setInjectedScript(0);
 }
 
@@ -94,7 +94,7 @@ InjectedScript InjectedScriptManager::injectedScriptFor(
     ScriptState* scriptState) {
   JSLock lock(SilenceAssertionsOnly);
   JSDOMGlobalObject* globalObject =
-      static_cast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
+      jsCast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
   JSObject* injectedScript = globalObject->injectedScript();
   if (injectedScript)
     return InjectedScript(ScriptObject(scriptState, injectedScript),

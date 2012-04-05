@@ -52,8 +52,7 @@ bool JSHTMLFrameSetElement::canGetItemsForName(ExecState*,
 JSValue JSHTMLFrameSetElement::nameGetter(ExecState* exec,
                                           JSValue slotBase,
                                           const Identifier& propertyName) {
-  HTMLElement* element =
-      static_cast<JSHTMLElement*>(asObject(slotBase))->impl();
+  HTMLElement* element = jsCast<JSHTMLElement*>(asObject(slotBase))->impl();
   Node* frameElement =
       element->children()->namedItem(identifierToAtomicString(propertyName));
   if (Document* document =

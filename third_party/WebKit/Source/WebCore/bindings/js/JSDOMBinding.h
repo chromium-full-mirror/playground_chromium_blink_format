@@ -114,7 +114,7 @@ inline JSDOMGlobalObject* deprecatedGlobalObjectForPrototype(
   // one.
   // e.g. subframe.document.body should use the subframe's global object, not
   // the lexical one.
-  return static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject());
+  return JSC::jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject());
 }
 
 template <class WrapperClass>
@@ -141,9 +141,9 @@ inline JSC::Structure* deprecatedGetDOMStructure(JSC::ExecState* exec) {
 template <class WrapperClass>
 inline JSC::JSObject* getDOMPrototype(JSC::ExecState* exec,
                                       JSC::JSGlobalObject* globalObject) {
-  return static_cast<JSC::JSObject*>(
+  return JSC::jsCast<JSC::JSObject*>(
       asObject(getDOMStructure<WrapperClass>(
-                   exec, static_cast<JSDOMGlobalObject*>(globalObject))
+                   exec, JSC::jsCast<JSDOMGlobalObject*>(globalObject))
                    ->storedPrototype()));
 }
 

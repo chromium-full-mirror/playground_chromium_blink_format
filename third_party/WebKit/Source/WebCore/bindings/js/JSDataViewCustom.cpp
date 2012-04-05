@@ -61,7 +61,7 @@ JSDataViewConstructor::constructJSDataView(ExecState* exec) {
   }
 
   JSDataViewConstructor* jsConstructor =
-      static_cast<JSDataViewConstructor*>(exec->callee());
+      jsCast<JSDataViewConstructor*>(exec->callee());
   return JSValue::encode(
       asObject(toJS(exec, jsConstructor->globalObject(), view.get())));
 }

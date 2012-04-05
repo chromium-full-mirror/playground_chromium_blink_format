@@ -39,7 +39,7 @@ bool JSTextTrackListOwner::isReachableFromOpaqueRoots(
     void*,
     SlotVisitor& visitor) {
   JSTextTrackList* jsTextTrackList =
-      static_cast<JSTextTrackList*>(handle.get().asCell());
+      jsCast<JSTextTrackList*>(handle.get().asCell());
   TextTrackList* textTrackList =
       static_cast<TextTrackList*>(jsTextTrackList->impl());
 

@@ -39,8 +39,7 @@ bool JSDOMPluginArray::canGetItemsForName(ExecState*,
 JSValue JSDOMPluginArray::nameGetter(ExecState* exec,
                                      JSValue slotBase,
                                      const Identifier& propertyName) {
-  JSDOMPluginArray* thisObj =
-      static_cast<JSDOMPluginArray*>(asObject(slotBase));
+  JSDOMPluginArray* thisObj = jsCast<JSDOMPluginArray*>(asObject(slotBase));
   return toJS(
       exec, thisObj->globalObject(),
       thisObj->impl()->namedItem(identifierToAtomicString(propertyName)));

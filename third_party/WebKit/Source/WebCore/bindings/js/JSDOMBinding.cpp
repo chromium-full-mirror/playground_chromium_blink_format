@@ -161,7 +161,7 @@ void reportException(ExecState* exec, JSValue exception) {
                                    exceptionBase->description());
 
   ScriptExecutionContext* scriptExecutionContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
 
   // scriptExecutionContext can be null when the relevant global object is a

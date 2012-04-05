@@ -77,7 +77,7 @@ JSValue JSPopStateEvent::state(ExecState* exec) const {
 
   if (isSameState) {
     JSHistory* jsHistory =
-        static_cast<JSHistory*>(toJS(exec, globalObject(), history).asCell());
+        jsCast<JSHistory*>(toJS(exec, globalObject(), history).asCell());
     result = jsHistory->state(exec);
   } else
     result = event->serializedState()->deserialize(exec, globalObject(), 0);

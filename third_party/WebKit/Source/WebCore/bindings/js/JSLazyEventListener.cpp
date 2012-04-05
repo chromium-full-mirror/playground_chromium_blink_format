@@ -119,7 +119,7 @@ JSObject* JSLazyEventListener::initializeJSFunction(
     return 0;
   }
 
-  JSFunction* listenerAsFunction = static_cast<JSFunction*>(jsFunction);
+  JSFunction* listenerAsFunction = jsCast<JSFunction*>(jsFunction);
   if (m_originalNode) {
     if (!wrapper()) {
       // Ensure that 'node' has a JavaScript wrapper to mark the event listener
@@ -133,9 +133,8 @@ JSObject* JSLazyEventListener::initializeJSFunction(
     // Add the event's home element to the scope
     // (and the document, and the form - see JSHTMLElement::eventHandlerScope)
     listenerAsFunction->setScope(
-        exec->globalData(),
-        static_cast<JSNode*>(wrapper())->pushEventHandlerScope(
-            exec, listenerAsFunction->scope()));
+        exec->globalData(), jsCast<JSNode*>(wrapper())->pushEventHandlerScope(
+                                exec, listenerAsFunction->scope()));
   }
 
   // Since we only parse once, there's no need to keep data used for parsing

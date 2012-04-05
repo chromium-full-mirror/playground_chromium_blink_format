@@ -53,7 +53,7 @@ void JSImageConstructor::finishCreation(ExecState* exec,
 
 static EncodedJSValue JSC_HOST_CALL constructImage(ExecState* exec) {
   JSImageConstructor* jsConstructor =
-      static_cast<JSImageConstructor*>(exec->callee());
+      jsCast<JSImageConstructor*>(exec->callee());
   Document* document = jsConstructor->document();
   if (!document)
     return throwVMError(

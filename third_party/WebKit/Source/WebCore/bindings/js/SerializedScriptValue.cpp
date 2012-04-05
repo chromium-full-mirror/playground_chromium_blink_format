@@ -375,7 +375,7 @@ class CloneSerializer : CloneBase {
     if (!input)
       return;
     JSDOMGlobalObject* globalObject =
-        static_cast<JSDOMGlobalObject*>(m_exec->lexicalGlobalObject());
+        jsCast<JSDOMGlobalObject*>(m_exec->lexicalGlobalObject());
     for (size_t i = 0; i < input->size(); i++) {
       JSC::JSValue value = toJS(m_exec, globalObject, input->at(i).get());
       JSC::JSObject* obj = value.getObject();
@@ -537,9 +537,9 @@ class CloneSerializer : CloneBase {
       code = ValidationError;
       return true;
     }
-    JSValue bufferObj = toJS(
-        m_exec, static_cast<JSDOMGlobalObject*>(m_exec->lexicalGlobalObject()),
-        arrayBuffer.get());
+    JSValue bufferObj =
+        toJS(m_exec, jsCast<JSDOMGlobalObject*>(m_exec->lexicalGlobalObject()),
+             arrayBuffer.get());
     return dumpIfTerminal(bufferObj, code);
   }
 
@@ -1320,8 +1320,7 @@ class CloneDeserializer : CloneBase {
 
   template <class T>
   JSValue getJSValue(T* nativeObj) {
-    return toJS(m_exec, static_cast<JSDOMGlobalObject*>(m_globalObject),
-                nativeObj);
+    return toJS(m_exec, jsCast<JSDOMGlobalObject*>(m_globalObject), nativeObj);
   }
 
   JSValue readTerminal() {
@@ -1363,7 +1362,7 @@ class CloneDeserializer : CloneBase {
           return JSValue();
         if (!m_isDOMGlobalObject)
           return jsNull();
-        return toJS(m_exec, static_cast<JSDOMGlobalObject*>(m_globalObject),
+        return toJS(m_exec, jsCast<JSDOMGlobalObject*>(m_globalObject),
                     file.get());
       }
       case FileListTag: {

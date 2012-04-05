@@ -97,7 +97,7 @@ inline DOMWrapperWorld* pluginWorld() {
 }
 
 inline DOMWrapperWorld* currentWorld(JSC::ExecState* exec) {
-  return static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())->world();
+  return JSC::jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())->world();
 }
 
 }  // namespace WebCore

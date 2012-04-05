@@ -127,7 +127,7 @@ static EncodedJSValue JSC_HOST_CALL callRuntimeMethod(ExecState* exec) {
     // Calling a runtime object of a plugin element?
     if (thisValue.inherits(&JSHTMLElement::s_info)) {
       HTMLElement* element =
-          static_cast<JSHTMLElement*>(asObject(thisValue))->impl();
+          jsCast<JSHTMLElement*>(asObject(thisValue))->impl();
       instance = pluginInstance(element);
     }
     if (!instance)

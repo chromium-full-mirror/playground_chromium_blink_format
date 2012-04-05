@@ -39,8 +39,7 @@ bool JSCSSRuleListOwner::isReachableFromOpaqueRoots(
     JSC::Handle<JSC::Unknown> handle,
     void*,
     SlotVisitor& visitor) {
-  JSCSSRuleList* jsCSSRuleList =
-      static_cast<JSCSSRuleList*>(handle.get().asCell());
+  JSCSSRuleList* jsCSSRuleList = jsCast<JSCSSRuleList*>(handle.get().asCell());
   if (!jsCSSRuleList->hasCustomProperties())
     return false;
   if (CSSStyleSheet* styleSheet = jsCSSRuleList->impl()->styleSheet())

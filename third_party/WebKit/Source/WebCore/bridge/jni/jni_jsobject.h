@@ -34,7 +34,7 @@
 
 #define jlong_to_ptr(a) ((void*)(uintptr_t)(a))
 #define jlong_to_impptr(a) \
-  (static_cast<JSC::JSObject*>(((void*)(uintptr_t)(a))))
+  (JSC::jsCast<JSC::JSObject*>((static_cast<JSCell*>((void*)(uintptr_t)(a)))))
 #define ptr_to_jlong(a) ((jlong)(uintptr_t)(a))
 
 #if PLATFORM(MAC)

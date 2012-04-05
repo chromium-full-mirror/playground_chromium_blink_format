@@ -97,7 +97,7 @@ JSValue JSSQLTransaction::executeSql(ExecState* exec) {
     }
 
     callback = JSSQLStatementCallback::create(
-        object, static_cast<JSDOMGlobalObject*>(globalObject()));
+        object, jsCast<JSDOMGlobalObject*>(globalObject()));
   }
 
   RefPtr<SQLStatementErrorCallback> errorCallback;
@@ -109,7 +109,7 @@ JSValue JSSQLTransaction::executeSql(ExecState* exec) {
     }
 
     errorCallback = JSSQLStatementErrorCallback::create(
-        object, static_cast<JSDOMGlobalObject*>(globalObject()));
+        object, jsCast<JSDOMGlobalObject*>(globalObject()));
   }
 
   ExceptionCode ec = 0;

@@ -66,7 +66,7 @@ inline JSC::JSValue toJS(JSC::ExecState* exec,
     return JSC::jsNull();
 
   JSNode* wrapper =
-      static_cast<JSNode*>(getCachedWrapper(currentWorld(exec), node));
+      JSC::jsCast<JSNode*>(getCachedWrapper(currentWorld(exec), node));
   if (wrapper)
     return wrapper;
 

@@ -44,7 +44,7 @@ bool JSNamedNodeMap::canGetItemsForName(ExecState*,
 JSValue JSNamedNodeMap::nameGetter(ExecState* exec,
                                    JSValue slotBase,
                                    const Identifier& propertyName) {
-  JSNamedNodeMap* thisObj = static_cast<JSNamedNodeMap*>(asObject(slotBase));
+  JSNamedNodeMap* thisObj = jsCast<JSNamedNodeMap*>(asObject(slotBase));
   return toJS(exec, thisObj->globalObject(),
               thisObj->impl()->getNamedItem(identifierToString(propertyName)));
 }

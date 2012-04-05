@@ -45,7 +45,7 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
   static void destroy(JSCell*);
 
   JSDOMWindow* window() const {
-    return static_cast<JSDOMWindow*>(m_unwrappedObject.get());
+    return JSC::jsCast<JSDOMWindow*>(m_unwrappedObject.get());
   }
   void setWindow(JSC::JSGlobalData& globalData, JSDOMWindow* window) {
     ASSERT_ARG(window, window);

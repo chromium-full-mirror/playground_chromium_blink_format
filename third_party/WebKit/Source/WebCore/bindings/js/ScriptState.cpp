@@ -63,7 +63,7 @@ DOMWindow* domWindowFromScriptState(ScriptState* scriptState) {
   JSC::JSGlobalObject* globalObject = scriptState->lexicalGlobalObject();
   if (!globalObject->inherits(&JSDOMWindowBase::s_info))
     return 0;
-  return static_cast<JSDOMWindowBase*>(globalObject)->impl();
+  return JSC::jsCast<JSDOMWindowBase*>(globalObject)->impl();
 }
 
 ScriptExecutionContext* scriptExecutionContextFromScriptState(
@@ -71,7 +71,7 @@ ScriptExecutionContext* scriptExecutionContextFromScriptState(
   JSC::JSGlobalObject* globalObject = scriptState->lexicalGlobalObject();
   if (!globalObject->inherits(&JSDOMGlobalObject::s_info))
     return 0;
-  return static_cast<JSDOMGlobalObject*>(globalObject)
+  return JSC::jsCast<JSDOMGlobalObject*>(globalObject)
       ->scriptExecutionContext();
 }
 

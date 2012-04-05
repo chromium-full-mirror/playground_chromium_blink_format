@@ -61,7 +61,7 @@ JSWebKitMutationObserverConstructor::constructJSWebKitMutationObserver(
   }
 
   JSWebKitMutationObserverConstructor* jsConstructor =
-      static_cast<JSWebKitMutationObserverConstructor*>(exec->callee());
+      jsCast<JSWebKitMutationObserverConstructor*>(exec->callee());
   RefPtr<MutationCallback> callback =
       JSMutationCallback::create(object, jsConstructor->globalObject());
   return JSValue::encode(

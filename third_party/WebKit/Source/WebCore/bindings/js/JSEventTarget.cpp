@@ -69,11 +69,11 @@ JSValue toJS(ExecState* exec,
 #define TRY_TO_UNWRAP_WITH_INTERFACE(interfaceName) \
   if (value.inherits(&JS##interfaceName::s_info))   \
     return static_cast<interfaceName*>(             \
-        static_cast<JS##interfaceName*>(asObject(value))->impl());
+        jsCast<JS##interfaceName*>(asObject(value))->impl());
 
 EventTarget* toEventTarget(JSC::JSValue value) {
   if (value.inherits(&JSDOMWindowShell::s_info))
-    return static_cast<JSDOMWindowShell*>(asObject(value))->impl();
+    return jsCast<JSDOMWindowShell*>(asObject(value))->impl();
 
   DOM_EVENT_TARGET_INTERFACES_FOR_EACH(TRY_TO_UNWRAP_WITH_INTERFACE)
   return 0;

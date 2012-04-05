@@ -41,7 +41,7 @@ void injectInternalsObject(JSContextRef context) {
   JSLock lock(SilenceAssertionsOnly);
   ExecState* exec = toJS(context);
   JSDOMGlobalObject* globalObject =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject());
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject());
   ScriptExecutionContext* scriptContext =
       globalObject->scriptExecutionContext();
   Document* document =
@@ -55,7 +55,7 @@ void resetInternalsObject(JSContextRef context) {
   JSLock lock(SilenceAssertionsOnly);
   ExecState* exec = toJS(context);
   JSDOMGlobalObject* globalObject =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject());
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject());
   Internals* internals = toInternals(globalObject->getDirect(
       exec->globalData(), Identifier(exec, Internals::internalsId)));
   if (internals) {

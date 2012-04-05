@@ -34,7 +34,7 @@ class ScriptExecutionContext;
 class JSDOMWrapper : public JSC::JSNonFinalObject {
  public:
   JSDOMGlobalObject* globalObject() const {
-    return static_cast<JSDOMGlobalObject*>(
+    return JSC::jsCast<JSDOMGlobalObject*>(
         JSC::JSNonFinalObject::globalObject());
   }
 

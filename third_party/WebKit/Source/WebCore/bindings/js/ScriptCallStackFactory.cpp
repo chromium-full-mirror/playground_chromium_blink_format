@@ -93,7 +93,7 @@ PassRefPtr<ScriptCallStack> createScriptCallStackForInspector(
   size_t maxStackSize = 1;
   if (InspectorInstrumentation::hasFrontends()) {
     ScriptExecutionContext* scriptExecutionContext =
-        static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+        jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
             ->scriptExecutionContext();
     if (InspectorInstrumentation::hasFrontendForScriptContext(
             scriptExecutionContext))

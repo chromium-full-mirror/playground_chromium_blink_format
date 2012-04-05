@@ -72,7 +72,7 @@ bool ScriptGlobalObject::set(ScriptState* scriptState,
                              InspectorFrontendHost* value) {
   JSLock lock(SilenceAssertionsOnly);
   JSDOMGlobalObject* globalObject =
-      static_cast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
+      jsCast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
   globalObject->putDirect(scriptState->globalData(),
                           Identifier(scriptState, name),
                           toJS(scriptState, globalObject, value));
@@ -84,7 +84,7 @@ bool ScriptGlobalObject::set(ScriptState* scriptState,
                              InjectedScriptHost* value) {
   JSLock lock(SilenceAssertionsOnly);
   JSDOMGlobalObject* globalObject =
-      static_cast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
+      jsCast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
   globalObject->putDirect(scriptState->globalData(),
                           Identifier(scriptState, name),
                           toJS(scriptState, globalObject, value));

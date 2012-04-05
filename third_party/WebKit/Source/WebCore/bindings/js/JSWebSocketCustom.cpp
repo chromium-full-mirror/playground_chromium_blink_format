@@ -53,7 +53,7 @@ namespace WebCore {
 EncodedJSValue JSC_HOST_CALL
 JSWebSocketConstructor::constructJSWebSocket(ExecState* exec) {
   JSWebSocketConstructor* jsConstructor =
-      static_cast<JSWebSocketConstructor*>(exec->callee());
+      jsCast<JSWebSocketConstructor*>(exec->callee());
   ScriptExecutionContext* context = jsConstructor->scriptExecutionContext();
   if (!context)
     return throwVMError(

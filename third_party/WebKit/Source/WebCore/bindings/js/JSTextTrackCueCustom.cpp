@@ -39,7 +39,7 @@ bool JSTextTrackCueOwner::isReachableFromOpaqueRoots(
     void*,
     SlotVisitor& visitor) {
   JSTextTrackCue* jsTextTrackCue =
-      static_cast<JSTextTrackCue*>(handle.get().asCell());
+      jsCast<JSTextTrackCue*>(handle.get().asCell());
   TextTrackCue* textTrackCue =
       static_cast<TextTrackCue*>(jsTextTrackCue->impl());
 
