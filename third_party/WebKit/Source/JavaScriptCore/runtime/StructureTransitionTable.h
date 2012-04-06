@@ -75,7 +75,7 @@ class StructureTransitionTable {
     WeakImpl* impl = this->weakImpl();
     if (!impl)
       return;
-    WeakHeap::deallocate(impl);
+    WeakSet::deallocate(impl);
   }
 
   inline void add(JSGlobalData&, Structure*);
@@ -99,7 +99,7 @@ class StructureTransitionTable {
     ASSERT(isUsingSingleSlot());
 
     if (WeakImpl* impl = this->weakImpl())
-      WeakHeap::deallocate(impl);
+      WeakSet::deallocate(impl);
 
     // This implicitly clears the flag that indicates we're using a single
     // transition
@@ -120,8 +120,8 @@ class StructureTransitionTable {
   void setSingleTransition(JSGlobalData& globalData, Structure* structure) {
     ASSERT(isUsingSingleSlot());
     if (WeakImpl* impl = this->weakImpl())
-      WeakHeap::deallocate(impl);
-    WeakImpl* impl = globalData.heap.weakHeap()->allocate(
+      WeakSet::deallocate(impl);
+    WeakImpl* impl = globalData.heap.weakSet()->allocate(
         reinterpret_cast<JSCell*>(structure));
     m_data = reinterpret_cast<intptr_t>(impl) | UsingSingleSlotFlag;
   }

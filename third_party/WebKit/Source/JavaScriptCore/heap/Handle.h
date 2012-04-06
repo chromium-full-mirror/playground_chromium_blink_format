@@ -56,7 +56,7 @@ class WeakGCMap;
 class HandleBase {
   template <typename T>
   friend class Weak;
-  friend class HandleHeap;
+  friend class HandleSet;
   friend struct JSCallbackObjectData;
   template <typename KeyType,
             typename MappedType,
@@ -129,7 +129,7 @@ class Handle : public HandleBase, public HandleConverter<Handle<T>, T> {
   Handle(HandleSlot slot = 0) : HandleBase(slot) {}
 
  private:
-  friend class HandleHeap;
+  friend class HandleSet;
   friend class WeakBlock;
 
   static Handle<T> wrapSlot(HandleSlot slot) { return Handle<T>(slot); }

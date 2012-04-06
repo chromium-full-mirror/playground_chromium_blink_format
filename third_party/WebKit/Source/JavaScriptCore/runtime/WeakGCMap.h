@@ -100,7 +100,7 @@ class WeakGCMap : private WeakHandleOwner {
   void clear() {
     map_iterator end = m_map.end();
     for (map_iterator ptr = m_map.begin(); ptr != end; ++ptr)
-      WeakHeap::deallocate(ptr->second);
+      WeakSet::deallocate(ptr->second);
     m_map.clear();
   }
 
@@ -112,7 +112,7 @@ class WeakGCMap : private WeakHandleOwner {
     ASSERT(iter.m_iterator != m_map.end());
     WeakImpl* impl = iter.m_iterator->second;
     ASSERT(impl);
-    WeakHeap::deallocate(impl);
+    WeakSet::deallocate(impl);
     m_map.remove(iter.m_iterator);
   }
 
@@ -126,7 +126,7 @@ class WeakGCMap : private WeakHandleOwner {
                 ExternalType value) {
     typename MapType::AddResult result = m_map.add(key, 0);
     if (result.isNewEntry)
-      result.iterator->second = globalData.heap.weakHeap()->allocate(
+      result.iterator->second = globalData.heap.weakSet()->allocate(
           value, this, FinalizerCallback::finalizerContextFor(key));
 
     // WeakGCMap exposes a different iterator, so we need to wrap it and create
@@ -137,8 +137,8 @@ class WeakGCMap : private WeakHandleOwner {
   void set(JSGlobalData& globalData, const KeyType& key, ExternalType value) {
     typename MapType::AddResult result = m_map.add(key, 0);
     if (!result.isNewEntry)
-      WeakHeap::deallocate(result.iterator->second);
-    result.iterator->second = globalData.heap.weakHeap()->allocate(
+      WeakSet::deallocate(result.iterator->second);
+    result.iterator->second = globalData.heap.weakSet()->allocate(
         value, this, FinalizerCallback::finalizerContextFor(key));
   }
 
@@ -148,7 +148,7 @@ class WeakGCMap : private WeakHandleOwner {
       return HashTraits<ExternalType>::emptyValue();
     ExternalType result = HandleTypes<MappedType>::getFromSlot(
         const_cast<JSValue*>(&impl->jsValue()));
-    WeakHeap::deallocate(impl);
+    WeakSet::deallocate(impl);
     return result;
   }
 
@@ -164,7 +164,7 @@ class WeakGCMap : private WeakHandleOwner {
     WeakImpl* impl = m_map.take(FinalizerCallback::keyForFinalizer(
         context, HandleTypes<MappedType>::getFromSlot(handle.slot())));
     ASSERT(impl);
-    WeakHeap::deallocate(impl);
+    WeakSet::deallocate(impl);
   }
 
   MapType m_map;

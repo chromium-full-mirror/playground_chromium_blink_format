@@ -28,7 +28,7 @@
 
 #include <wtf/Assertions.h>
 #include "Handle.h"
-#include "HandleHeap.h"
+#include "HandleSet.h"
 
 namespace JSC {
 
@@ -53,7 +53,7 @@ class Strong : public Handle<T> {
   Strong(const Strong& other) : Handle<T>() {
     if (!other.slot())
       return;
-    setSlot(HandleHeap::heapFor(other.slot())->allocate());
+    setSlot(HandleSet::heapFor(other.slot())->allocate());
     set(other.get());
   }
 
@@ -61,7 +61,7 @@ class Strong : public Handle<T> {
   Strong(const Strong<U>& other) : Handle<T>() {
     if (!other.slot())
       return;
-    setSlot(HandleHeap::heapFor(other.slot())->allocate());
+    setSlot(HandleSet::heapFor(other.slot())->allocate());
     set(other.get());
   }
 
@@ -95,7 +95,7 @@ class Strong : public Handle<T> {
       return *this;
     }
 
-    set(*HandleHeap::heapFor(other.slot())->globalData(), other.get());
+    set(*HandleSet::heapFor(other.slot())->globalData(), other.get());
     return *this;
   }
 
@@ -105,14 +105,14 @@ class Strong : public Handle<T> {
       return *this;
     }
 
-    set(*HandleHeap::heapFor(other.slot())->globalData(), other.get());
+    set(*HandleSet::heapFor(other.slot())->globalData(), other.get());
     return *this;
   }
 
   void clear() {
     if (!slot())
       return;
-    HandleHeap::heapFor(slot())->deallocate(slot());
+    HandleSet::heapFor(slot())->deallocate(slot());
     setSlot(0);
   }
 
@@ -124,7 +124,7 @@ class Strong : public Handle<T> {
   void set(ExternalType externalType) {
     ASSERT(slot());
     JSValue value = HandleTypes<T>::toJSValue(externalType);
-    HandleHeap::heapFor(slot())->writeBarrier(slot(), value);
+    HandleSet::heapFor(slot())->writeBarrier(slot(), value);
     *slot() = value;
   }
 };
