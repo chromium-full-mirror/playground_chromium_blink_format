@@ -72,20 +72,19 @@ class RenderView : public RenderBlock {
   FrameView* frameView() const { return m_frameView; }
 
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                     LayoutRect&,
-                                     bool fixed = false) const OVERRIDE;
-  virtual void repaintViewRectangle(const LayoutRect&,
-                                    bool immediate = false) OVERRIDE;
+                                     IntRect&,
+                                     bool fixed = false) const;
+  virtual void repaintViewRectangle(const IntRect&, bool immediate = false);
   // Repaint the view, and all composited layers that intersect the given
   // absolute rectangle.
   // FIXME: ideally we'd never have to do this, if all repaints are
   // container-relative.
   virtual void repaintRectangleInViewAndCompositedLayers(
-      const LayoutRect&,
-      bool immediate = false) OVERRIDE;
+      const IntRect&,
+      bool immediate = false);
 
   virtual void paint(PaintInfo&, const LayoutPoint&);
-  virtual void paintBoxDecorations(PaintInfo&, const LayoutPoint&) OVERRIDE;
+  virtual void paintBoxDecorations(PaintInfo&, const IntPoint&);
 
   enum SelectionRepaintMode {
     RepaintNewXOROld,
@@ -120,7 +119,7 @@ class RenderView : public RenderBlock {
 #endif
   int maximalOutlineSize() const { return m_maximalOutlineSize; }
 
-  virtual LayoutRect viewRect() const OVERRIDE;
+  virtual IntRect viewRect() const;
 
   void updateWidgetPositions();
   void addWidget(RenderWidget*);
@@ -246,7 +245,7 @@ class RenderView : public RenderBlock {
   virtual void calcColumnWidth() OVERRIDE;
   virtual ColumnInfo::PaginationUnit paginationUnit() const OVERRIDE;
 
-  bool shouldRepaint(const LayoutRect&) const;
+  bool shouldRepaint(const IntRect& r) const;
 
   // These functions may only be accessed by LayoutStateMaintainer.
   void pushLayoutState(RenderFlowThread*, bool regionsChanged);

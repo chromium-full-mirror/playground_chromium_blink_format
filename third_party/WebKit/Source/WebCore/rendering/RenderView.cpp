@@ -220,10 +220,6 @@ void RenderView::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
   // If we ever require layout but receive a paint anyway, something has gone
   // horribly wrong.
   ASSERT(!needsLayout());
-  // RenderViews should never be called to paint with an offset not on device
-  // pixels.
-  ASSERT(LayoutPoint(IntPoint(paintOffset.x(), paintOffset.y())) ==
-         paintOffset);
   paintObject(paintInfo, paintOffset);
 }
 
@@ -316,7 +312,7 @@ void RenderView::paintBoxDecorations(PaintInfo& paintInfo, const LayoutPoint&) {
   }
 }
 
-bool RenderView::shouldRepaint(const LayoutRect& r) const {
+bool RenderView::shouldRepaint(const IntRect& r) const {
   if (printing() || r.width() == 0 || r.height() == 0)
     return false;
 
@@ -329,7 +325,7 @@ bool RenderView::shouldRepaint(const LayoutRect& r) const {
   return true;
 }
 
-void RenderView::repaintViewRectangle(const LayoutRect& ur, bool immediate) {
+void RenderView::repaintViewRectangle(const IntRect& ur, bool immediate) {
   if (!shouldRepaint(ur))
     return;
 
@@ -338,10 +334,10 @@ void RenderView::repaintViewRectangle(const LayoutRect& ur, bool immediate) {
   // or even invisible.
   Element* elt = document()->ownerElement();
   if (!elt)
-    m_frameView->repaintContentRectangle(pixelSnappedIntRect(ur), immediate);
+    m_frameView->repaintContentRectangle(ur, immediate);
   else if (RenderBox* obj = elt->renderBox()) {
-    LayoutRect vr = viewRect();
-    LayoutRect r = intersection(ur, vr);
+    IntRect vr = viewRect();
+    IntRect r = intersection(ur, vr);
 
     // Subtract out the contentsX and contentsY offsets to get our coords within
     // the viewing
@@ -349,12 +345,13 @@ void RenderView::repaintViewRectangle(const LayoutRect& ur, bool immediate) {
     r.moveBy(-vr.location());
 
     // FIXME: Hardcoded offsets here are not good.
-    r.moveBy(obj->contentBoxRect().location());
+    r.move(obj->borderLeft() + obj->paddingLeft(),
+           obj->borderTop() + obj->paddingTop());
     obj->repaintRectangle(r, immediate);
   }
 }
 
-void RenderView::repaintRectangleInViewAndCompositedLayers(const LayoutRect& ur,
+void RenderView::repaintRectangleInViewAndCompositedLayers(const IntRect& ur,
                                                            bool immediate) {
   if (!shouldRepaint(ur))
     return;
@@ -363,12 +360,12 @@ void RenderView::repaintRectangleInViewAndCompositedLayers(const LayoutRect& ur,
 
 #if USE(ACCELERATED_COMPOSITING)
   if (compositor()->inCompositingMode())
-    compositor()->repaintCompositedLayersAbsoluteRect(pixelSnappedIntRect(ur));
+    compositor()->repaintCompositedLayersAbsoluteRect(ur);
 #endif
 }
 
 void RenderView::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                       LayoutRect& rect,
+                                       IntRect& rect,
                                        bool fixed) const {
   // If a container was specified, and was not 0 or the RenderView,
   // then we should have found it by now.
@@ -447,13 +444,13 @@ IntRect RenderView::selectionBounds(bool clipToVisibleContent) const {
   }
 
   // Now create a single bounding box rect that encloses the whole selection.
-  LayoutRect selRect;
+  IntRect selRect;
   SelectionMap::iterator end = selectedObjects.end();
   for (SelectionMap::iterator i = selectedObjects.begin(); i != end; ++i) {
     RenderSelectionInfo* info = i->second;
     // RenderSelectionInfo::rect() is in the coordinates of the
     // repaintContainer, so map to page coordinates.
-    LayoutRect currRect = info->rect();
+    IntRect currRect = info->rect();
     if (RenderBoxModelObject* repaintContainer = info->repaintContainer()) {
       FloatQuad absQuad =
           repaintContainer->localToAbsoluteQuad(FloatRect(currRect));
@@ -462,7 +459,7 @@ IntRect RenderView::selectionBounds(bool clipToVisibleContent) const {
     selRect.unite(currRect);
     delete info;
   }
-  return pixelSnappedIntRect(selRect);
+  return selRect;
 }
 
 #if USE(ACCELERATED_COMPOSITING)
@@ -755,18 +752,18 @@ void RenderView::notifyWidgets(WidgetNotification notification) {
   releaseWidgets(renderWidgets);
 }
 
-LayoutRect RenderView::viewRect() const {
+IntRect RenderView::viewRect() const {
   if (printing())
-    return LayoutRect(LayoutPoint(), size());
+    return IntRect(IntPoint(), size());
   if (m_frameView)
     return m_frameView->visibleContentRect();
-  return LayoutRect();
+  return IntRect();
 }
 
 IntRect RenderView::unscaledDocumentRect() const {
-  LayoutRect overflowRect(layoutOverflowRect());
+  IntRect overflowRect(layoutOverflowRect());
   flipForWritingMode(overflowRect);
-  return pixelSnappedIntRect(overflowRect);
+  return overflowRect;
 }
 
 LayoutRect RenderView::backgroundRect(RenderBox* backgroundRenderer) const {
