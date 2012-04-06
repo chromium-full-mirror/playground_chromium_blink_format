@@ -18,11 +18,11 @@
     Boston, MA 02110-1301, USA.
 */
 
-#include <glib-object.h>
 #include "config.h"
+#include "WebKitDOMTestInterface.h"
 
-#include <wtf/GetPtr.h>
-#include <wtf/RefPtr.h>
+#if ENABLE(Condition1) || ENABLE(Condition2)
+
 #include "DOMObjectCache.h"
 #include "ExceptionCode.h"
 #include "JSMainThreadExecState.h"
@@ -34,15 +34,15 @@
 #include "gobject/ConvertToUTF8String.h"
 #include "webkit/WebKitDOMNode.h"
 #include "webkit/WebKitDOMNodePrivate.h"
-#include "webkit/WebKitDOMTestInterface.h"
 #include "webkit/WebKitDOMTestInterfacePrivate.h"
 #include "webkit/WebKitDOMTestObj.h"
 #include "webkit/WebKitDOMTestObjPrivate.h"
 #include "webkitdefines.h"
 #include "webkitglobalsprivate.h"
 #include "webkitmarshal.h"
-
-#if ENABLE(Condition1) || ENABLE(Condition2)
+#include <glib-object.h>
+#include <wtf/GetPtr.h>
+#include <wtf/RefPtr.h>
 
 namespace WebKit {
 
@@ -69,11 +69,10 @@ WebCore::TestInterface* core(WebKitDOMTestInterface* request) {
 WebKitDOMTestInterface* wrapTestInterface(WebCore::TestInterface* coreObject) {
   g_return_val_if_fail(coreObject, 0);
 
-  /* We call ref() rather than using a C++ smart pointer because we can't store
-   * a C++ object
-   * in a C-allocated GObject structure.  See the finalize() code for the
-   * matching deref().
-   */
+  // We call ref() rather than using a C++ smart pointer because we can't store
+  // a C++ object
+  // in a C-allocated GObject structure. See the finalize() code for the
+  // matching deref().
   coreObject->ref();
 
   return WEBKIT_DOM_TEST_INTERFACE(g_object_new(
@@ -103,16 +102,16 @@ enum {
 
 static void webkit_dom_test_interface_finalize(GObject* object) {
 #if ENABLE(Condition1) || ENABLE(Condition2)
-  WebKitDOMObject* dom_object = WEBKIT_DOM_OBJECT(object);
+  WebKitDOMObject* domObject = WEBKIT_DOM_OBJECT(object);
 
-  if (dom_object->coreObject) {
+  if (domObject->coreObject) {
     WebCore::TestInterface* coreObject =
-        static_cast<WebCore::TestInterface*>(dom_object->coreObject);
+        static_cast<WebCore::TestInterface*>(domObject->coreObject);
 
     WebKit::DOMObjectCache::forget(coreObject);
     coreObject->deref();
 
-    dom_object->coreObject = NULL;
+    domObject->coreObject = 0;
   }
 #endif  // ENABLE(Condition1) || ENABLE(Condition2)
 
@@ -120,13 +119,13 @@ static void webkit_dom_test_interface_finalize(GObject* object) {
 }
 
 static void webkit_dom_test_interface_set_property(GObject* object,
-                                                   guint prop_id,
+                                                   guint propertyId,
                                                    const GValue* value,
                                                    GParamSpec* pspec) {
   WebCore::JSMainThreadNullState state;
   WebKitDOMTestInterface* self = WEBKIT_DOM_TEST_INTERFACE(object);
   WebCore::TestInterface* coreSelf = WebKit::core(self);
-  switch (prop_id) {
+  switch (propertyId) {
 #if ENABLE(Condition11) || ENABLE(Condition12)
     case PROP_SUPPLEMENTAL_STR2: {
       WebCore::TestSupplemental::setSupplementalStr2(
@@ -135,19 +134,19 @@ static void webkit_dom_test_interface_set_property(GObject* object,
     }
 #endif /* ENABLE(Condition11) || ENABLE(Condition12) */
     default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
+      G_OBJECT_WARN_INVALID_PROPERTY_ID(object, propertyId, pspec);
       break;
   }
 }
 
 static void webkit_dom_test_interface_get_property(GObject* object,
-                                                   guint prop_id,
+                                                   guint propertyId,
                                                    GValue* value,
                                                    GParamSpec* pspec) {
   WebCore::JSMainThreadNullState state;
   WebKitDOMTestInterface* self = WEBKIT_DOM_TEST_INTERFACE(object);
   WebCore::TestInterface* coreSelf = WebKit::core(self);
-  switch (prop_id) {
+  switch (propertyId) {
 #if ENABLE(Condition11) || ENABLE(Condition12)
     case PROP_SUPPLEMENTAL_STR1: {
       g_value_take_string(
@@ -173,7 +172,7 @@ static void webkit_dom_test_interface_get_property(GObject* object,
     }
 #endif /* ENABLE(Condition11) || ENABLE(Condition12) */
     default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
+      G_OBJECT_WARN_INVALID_PROPERTY_ID(object, propertyId, pspec);
       break;
   }
 }
@@ -257,42 +256,42 @@ void webkit_dom_test_interface_supplemental_method1(
 
 WebKitDOMTestObj* webkit_dom_test_interface_supplemental_method2(
     WebKitDOMTestInterface* self,
-    const gchar* str_arg,
-    WebKitDOMTestObj* obj_arg,
+    const gchar* strArg,
+    WebKitDOMTestObj* objArg,
     GError** error) {
 #if ENABLE(Condition1) || ENABLE(Condition2)
 #if ENABLE(Condition11) || ENABLE(Condition12)
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestInterface* item = WebKit::core(self);
-  g_return_val_if_fail(str_arg, 0);
-  g_return_val_if_fail(obj_arg, 0);
-  WTF::String converted_str_arg = WTF::String::fromUTF8(str_arg);
-  WebCore::TestObj* converted_obj_arg = NULL;
-  if (obj_arg != NULL) {
-    converted_obj_arg = WebKit::core(obj_arg);
-    g_return_val_if_fail(converted_obj_arg, 0);
+  g_return_val_if_fail(strArg, 0);
+  g_return_val_if_fail(objArg, 0);
+  WTF::String convertedStrArg = WTF::String::fromUTF8(strArg);
+  WebCore::TestObj* convertedObjArg = 0;
+  if (objArg) {
+    convertedObjArg = WebKit::core(objArg);
+    g_return_val_if_fail(convertedObjArg, 0);
   }
   WebCore::ExceptionCode ec = 0;
-  PassRefPtr<WebCore::TestObj> g_res =
+  RefPtr<WebCore::TestObj> gobjectResult =
       WTF::getPtr(WebCore::TestSupplemental::supplementalMethod2(
-          item, converted_str_arg, converted_obj_arg, ec));
+          item, convertedStrArg, convertedObjArg, ec));
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
                         ecdesc.name);
   }
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 #else
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition11")
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition12")
-  return NULL;
+  return 0;
 #endif /* ENABLE(Condition11) || ENABLE(Condition12) */
 #else
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition1")
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition2")
-  return NULL;
+  return 0;
 #endif /* ENABLE(Condition1) || ENABLE(Condition2) */
 }
 
@@ -321,18 +320,18 @@ gchar* webkit_dom_test_interface_get_supplemental_str1(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestInterface* item = WebKit::core(self);
-  gchar* res =
+  gchar* result =
       convertToUTF8String(WebCore::TestSupplemental::supplementalStr1(item));
-  return res;
+  return result;
 #else
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition11")
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition12")
-  return NULL;
+  return 0;
 #endif /* ENABLE(Condition11) || ENABLE(Condition12) */
 #else
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition1")
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition2")
-  return NULL;
+  return 0;
 #endif /* ENABLE(Condition1) || ENABLE(Condition2) */
 }
 
@@ -343,18 +342,18 @@ gchar* webkit_dom_test_interface_get_supplemental_str2(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestInterface* item = WebKit::core(self);
-  gchar* res =
+  gchar* result =
       convertToUTF8String(WebCore::TestSupplemental::supplementalStr2(item));
-  return res;
+  return result;
 #else
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition11")
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition12")
-  return NULL;
+  return 0;
 #endif /* ENABLE(Condition11) || ENABLE(Condition12) */
 #else
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition1")
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition2")
-  return NULL;
+  return 0;
 #endif /* ENABLE(Condition1) || ENABLE(Condition2) */
 }
 
@@ -367,8 +366,8 @@ void webkit_dom_test_interface_set_supplemental_str2(
   WebCore::JSMainThreadNullState state;
   WebCore::TestInterface* item = WebKit::core(self);
   g_return_if_fail(value);
-  WTF::String converted_value = WTF::String::fromUTF8(value);
-  WebCore::TestSupplemental::setSupplementalStr2(item, converted_value);
+  WTF::String convertedValue = WTF::String::fromUTF8(value);
+  WebCore::TestSupplemental::setSupplementalStr2(item, convertedValue);
 #else
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition11")
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition12")
@@ -386,19 +385,19 @@ WebKitDOMNode* webkit_dom_test_interface_get_supplemental_node(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestInterface* item = WebKit::core(self);
-  PassRefPtr<WebCore::Node> g_res =
+  RefPtr<WebCore::Node> gobjectResult =
       WTF::getPtr(WebCore::TestSupplemental::supplementalNode(item));
-  WebKitDOMNode* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMNode* result = WebKit::kit(gobjectResult.get());
+  return result;
 #else
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition11")
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition12")
-  return NULL;
+  return 0;
 #endif /* ENABLE(Condition11) || ENABLE(Condition12) */
 #else
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition1")
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition2")
-  return NULL;
+  return 0;
 #endif /* ENABLE(Condition1) || ENABLE(Condition2) */
 }
 
@@ -411,12 +410,12 @@ void webkit_dom_test_interface_set_supplemental_node(
   WebCore::JSMainThreadNullState state;
   WebCore::TestInterface* item = WebKit::core(self);
   g_return_if_fail(value);
-  WebCore::Node* converted_value = NULL;
-  if (value != NULL) {
-    converted_value = WebKit::core(value);
-    g_return_if_fail(converted_value);
+  WebCore::Node* convertedValue = 0;
+  if (value) {
+    convertedValue = WebKit::core(value);
+    g_return_if_fail(convertedValue);
   }
-  WebCore::TestSupplemental::setSupplementalNode(item, converted_value);
+  WebCore::TestSupplemental::setSupplementalNode(item, convertedValue);
 #else
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition11")
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition12")

@@ -21,10 +21,10 @@
 #ifndef WebKitDOMTestObj_h
 #define WebKitDOMTestObj_h
 
-#include "webkit/webkitdomdefines.h"
 #include <glib-object.h>
+#include <webkit/WebKitDOMObject.h>
 #include <webkit/webkitdefines.h>
-#include "webkit/WebKitDOMObject.h"
+#include <webkit/webkitdomdefines.h>
 
 G_BEGIN_DECLS
 #define WEBKIT_TYPE_DOM_TEST_OBJ (webkit_dom_test_obj_get_type())
@@ -62,18 +62,18 @@ WEBKIT_API void webkit_dom_test_obj_void_method(WebKitDOMTestObj* self);
 /**
  * webkit_dom_test_obj_void_method_with_args:
  * @self: A #WebKitDOMTestObj
- * @int_arg: A #glong
- * @str_arg: A #gchar
- * @obj_arg: A #WebKitDOMTestObj
+ * @intArg: A #glong
+ * @strArg: A #gchar
+ * @objArg: A #WebKitDOMTestObj
  *
  * Returns:
  *
 **/
 WEBKIT_API void webkit_dom_test_obj_void_method_with_args(
     WebKitDOMTestObj* self,
-    glong int_arg,
-    const gchar* str_arg,
-    WebKitDOMTestObj* obj_arg);
+    glong intArg,
+    const gchar* strArg,
+    WebKitDOMTestObj* objArg);
 
 /**
  * webkit_dom_test_obj_int_method:
@@ -87,18 +87,18 @@ WEBKIT_API glong webkit_dom_test_obj_int_method(WebKitDOMTestObj* self);
 /**
  * webkit_dom_test_obj_int_method_with_args:
  * @self: A #WebKitDOMTestObj
- * @int_arg: A #glong
- * @str_arg: A #gchar
- * @obj_arg: A #WebKitDOMTestObj
+ * @intArg: A #glong
+ * @strArg: A #gchar
+ * @objArg: A #WebKitDOMTestObj
  *
  * Returns:
  *
 **/
 WEBKIT_API glong
 webkit_dom_test_obj_int_method_with_args(WebKitDOMTestObj* self,
-                                         glong int_arg,
-                                         const gchar* str_arg,
-                                         WebKitDOMTestObj* obj_arg);
+                                         glong intArg,
+                                         const gchar* strArg,
+                                         WebKitDOMTestObj* objArg);
 
 /**
  * webkit_dom_test_obj_obj_method:
@@ -113,24 +113,24 @@ WEBKIT_API WebKitDOMTestObj* webkit_dom_test_obj_obj_method(
 /**
  * webkit_dom_test_obj_obj_method_with_args:
  * @self: A #WebKitDOMTestObj
- * @int_arg: A #glong
- * @str_arg: A #gchar
- * @obj_arg: A #WebKitDOMTestObj
+ * @intArg: A #glong
+ * @strArg: A #gchar
+ * @objArg: A #WebKitDOMTestObj
  *
  * Returns: (transfer none):
  *
 **/
 WEBKIT_API WebKitDOMTestObj* webkit_dom_test_obj_obj_method_with_args(
     WebKitDOMTestObj* self,
-    glong int_arg,
-    const gchar* str_arg,
-    WebKitDOMTestObj* obj_arg);
+    glong intArg,
+    const gchar* strArg,
+    WebKitDOMTestObj* objArg);
 
 /**
  * webkit_dom_test_obj_method_that_requires_all_args_and_throws:
  * @self: A #WebKitDOMTestObj
- * @str_arg: A #gchar
- * @obj_arg: A #WebKitDOMTestObj
+ * @strArg: A #gchar
+ * @objArg: A #WebKitDOMTestObj
  * @error: #GError
  *
  * Returns: (transfer none):
@@ -139,21 +139,21 @@ WEBKIT_API WebKitDOMTestObj* webkit_dom_test_obj_obj_method_with_args(
 WEBKIT_API WebKitDOMTestObj*
 webkit_dom_test_obj_method_that_requires_all_args_and_throws(
     WebKitDOMTestObj* self,
-    const gchar* str_arg,
-    WebKitDOMTestObj* obj_arg,
+    const gchar* strArg,
+    WebKitDOMTestObj* objArg,
     GError** error);
 
 /**
  * webkit_dom_test_obj_serialized_value:
  * @self: A #WebKitDOMTestObj
- * @serialized_arg: A #WebKitDOMSerializedScriptValue
+ * @serializedArg: A #WebKitDOMSerializedScriptValue
  *
  * Returns:
  *
 **/
 WEBKIT_API void webkit_dom_test_obj_serialized_value(
     WebKitDOMTestObj* self,
-    WebKitDOMSerializedScriptValue* serialized_arg);
+    WebKitDOMSerializedScriptValue* serializedArg);
 
 /**
  * webkit_dom_test_obj_idb_key:
@@ -295,7 +295,7 @@ WEBKIT_API void webkit_dom_test_obj_method_with_optional_arg(
 /**
  * webkit_dom_test_obj_method_with_non_optional_arg_and_optional_arg:
  * @self: A #WebKitDOMTestObj
- * @non_opt: A #glong
+ * @nonOpt: A #glong
  * @opt: A #glong
  *
  * Returns:
@@ -304,13 +304,13 @@ WEBKIT_API void webkit_dom_test_obj_method_with_optional_arg(
 WEBKIT_API void
 webkit_dom_test_obj_method_with_non_optional_arg_and_optional_arg(
     WebKitDOMTestObj* self,
-    glong non_opt,
+    glong nonOpt,
     glong opt);
 
 /**
  * webkit_dom_test_obj_method_with_non_optional_arg_and_two_optional_args:
  * @self: A #WebKitDOMTestObj
- * @non_opt: A #glong
+ * @nonOpt: A #glong
  * @opt1: A #glong
  * @opt2: A #glong
  *
@@ -320,7 +320,7 @@ webkit_dom_test_obj_method_with_non_optional_arg_and_optional_arg(
 WEBKIT_API void
 webkit_dom_test_obj_method_with_non_optional_arg_and_two_optional_args(
     WebKitDOMTestObj* self,
-    glong non_opt,
+    glong nonOpt,
     glong opt1,
     glong opt2);
 

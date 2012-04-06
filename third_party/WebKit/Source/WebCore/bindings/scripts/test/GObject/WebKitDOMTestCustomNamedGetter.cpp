@@ -18,22 +18,22 @@
     Boston, MA 02110-1301, USA.
 */
 
-#include <glib-object.h>
 #include "config.h"
+#include "WebKitDOMTestCustomNamedGetter.h"
 
-#include <wtf/GetPtr.h>
-#include <wtf/RefPtr.h>
 #include "DOMObjectCache.h"
 #include "ExceptionCode.h"
 #include "JSMainThreadExecState.h"
 #include "TestCustomNamedGetter.h"
 #include "WebKitDOMBinding.h"
 #include "gobject/ConvertToUTF8String.h"
-#include "webkit/WebKitDOMTestCustomNamedGetter.h"
 #include "webkit/WebKitDOMTestCustomNamedGetterPrivate.h"
 #include "webkitdefines.h"
 #include "webkitglobalsprivate.h"
 #include "webkitmarshal.h"
+#include <glib-object.h>
+#include <wtf/GetPtr.h>
+#include <wtf/RefPtr.h>
 
 namespace WebKit {
 
@@ -62,11 +62,10 @@ WebKitDOMTestCustomNamedGetter* wrapTestCustomNamedGetter(
     WebCore::TestCustomNamedGetter* coreObject) {
   g_return_val_if_fail(coreObject, 0);
 
-  /* We call ref() rather than using a C++ smart pointer because we can't store
-   * a C++ object
-   * in a C-allocated GObject structure.  See the finalize() code for the
-   * matching deref().
-   */
+  // We call ref() rather than using a C++ smart pointer because we can't store
+  // a C++ object
+  // in a C-allocated GObject structure. See the finalize() code for the
+  // matching deref().
   coreObject->ref();
 
   return WEBKIT_DOM_TEST_CUSTOM_NAMED_GETTER(
@@ -85,16 +84,16 @@ enum {
 };
 
 static void webkit_dom_test_custom_named_getter_finalize(GObject* object) {
-  WebKitDOMObject* dom_object = WEBKIT_DOM_OBJECT(object);
+  WebKitDOMObject* domObject = WEBKIT_DOM_OBJECT(object);
 
-  if (dom_object->coreObject) {
+  if (domObject->coreObject) {
     WebCore::TestCustomNamedGetter* coreObject =
-        static_cast<WebCore::TestCustomNamedGetter*>(dom_object->coreObject);
+        static_cast<WebCore::TestCustomNamedGetter*>(domObject->coreObject);
 
     WebKit::DOMObjectCache::forget(coreObject);
     coreObject->deref();
 
-    dom_object->coreObject = NULL;
+    domObject->coreObject = 0;
   }
 
   G_OBJECT_CLASS(webkit_dom_test_custom_named_getter_parent_class)
@@ -103,26 +102,26 @@ static void webkit_dom_test_custom_named_getter_finalize(GObject* object) {
 
 static void webkit_dom_test_custom_named_getter_set_property(
     GObject* object,
-    guint prop_id,
+    guint propertyId,
     const GValue* value,
     GParamSpec* pspec) {
   WebCore::JSMainThreadNullState state;
-  switch (prop_id) {
+  switch (propertyId) {
     default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
+      G_OBJECT_WARN_INVALID_PROPERTY_ID(object, propertyId, pspec);
       break;
   }
 }
 
 static void webkit_dom_test_custom_named_getter_get_property(
     GObject* object,
-    guint prop_id,
+    guint propertyId,
     GValue* value,
     GParamSpec* pspec) {
   WebCore::JSMainThreadNullState state;
-  switch (prop_id) {
+  switch (propertyId) {
     default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
+      G_OBJECT_WARN_INVALID_PROPERTY_ID(object, propertyId, pspec);
       break;
   }
 }
@@ -153,6 +152,6 @@ void webkit_dom_test_custom_named_getter_another_function(
   WebCore::JSMainThreadNullState state;
   WebCore::TestCustomNamedGetter* item = WebKit::core(self);
   g_return_if_fail(str);
-  WTF::String converted_str = WTF::String::fromUTF8(str);
-  item->anotherFunction(converted_str);
+  WTF::String convertedStr = WTF::String::fromUTF8(str);
+  item->anotherFunction(convertedStr);
 }

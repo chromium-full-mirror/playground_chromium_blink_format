@@ -18,11 +18,9 @@
     Boston, MA 02110-1301, USA.
 */
 
-#include <glib-object.h>
 #include "config.h"
+#include "WebKitDOMTestObj.h"
 
-#include <wtf/GetPtr.h>
-#include <wtf/RefPtr.h>
 #include "DOMObjectCache.h"
 #include "Document.h"
 #include "ExceptionCode.h"
@@ -43,7 +41,6 @@
 #include "webkit/WebKitDOMSVGPointPrivate.h"
 #include "webkit/WebKitDOMSerializedScriptValue.h"
 #include "webkit/WebKitDOMSerializedScriptValuePrivate.h"
-#include "webkit/WebKitDOMTestObj.h"
 #include "webkit/WebKitDOMTestObjPrivate.h"
 #include "webkit/WebKitDOMa.h"
 #include "webkit/WebKitDOMaPrivate.h"
@@ -60,6 +57,9 @@
 #include "webkitdefines.h"
 #include "webkitglobalsprivate.h"
 #include "webkitmarshal.h"
+#include <glib-object.h>
+#include <wtf/GetPtr.h>
+#include <wtf/RefPtr.h>
 
 namespace WebKit {
 
@@ -86,11 +86,10 @@ WebCore::TestObj* core(WebKitDOMTestObj* request) {
 WebKitDOMTestObj* wrapTestObj(WebCore::TestObj* coreObject) {
   g_return_val_if_fail(coreObject, 0);
 
-  /* We call ref() rather than using a C++ smart pointer because we can't store
-   * a C++ object
-   * in a C-allocated GObject structure.  See the finalize() code for the
-   * matching deref().
-   */
+  // We call ref() rather than using a C++ smart pointer because we can't store
+  // a C++ object
+  // in a C-allocated GObject structure. See the finalize() code for the
+  // matching deref().
   coreObject->ref();
 
   return WEBKIT_DOM_TEST_OBJ(
@@ -156,29 +155,29 @@ enum {
 };
 
 static void webkit_dom_test_obj_finalize(GObject* object) {
-  WebKitDOMObject* dom_object = WEBKIT_DOM_OBJECT(object);
+  WebKitDOMObject* domObject = WEBKIT_DOM_OBJECT(object);
 
-  if (dom_object->coreObject) {
+  if (domObject->coreObject) {
     WebCore::TestObj* coreObject =
-        static_cast<WebCore::TestObj*>(dom_object->coreObject);
+        static_cast<WebCore::TestObj*>(domObject->coreObject);
 
     WebKit::DOMObjectCache::forget(coreObject);
     coreObject->deref();
 
-    dom_object->coreObject = NULL;
+    domObject->coreObject = 0;
   }
 
   G_OBJECT_CLASS(webkit_dom_test_obj_parent_class)->finalize(object);
 }
 
 static void webkit_dom_test_obj_set_property(GObject* object,
-                                             guint prop_id,
+                                             guint propertyId,
                                              const GValue* value,
                                              GParamSpec* pspec) {
   WebCore::JSMainThreadNullState state;
   WebKitDOMTestObj* self = WEBKIT_DOM_TEST_OBJ(object);
   WebCore::TestObj* coreSelf = WebKit::core(self);
-  switch (prop_id) {
+  switch (propertyId) {
     case PROP_UNSIGNED_SHORT_ATTR: {
       coreSelf->setUnsignedShortAttr((g_value_get_uint(value)));
       break;
@@ -302,19 +301,19 @@ static void webkit_dom_test_obj_set_property(GObject* object,
       break;
     }
     default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
+      G_OBJECT_WARN_INVALID_PROPERTY_ID(object, propertyId, pspec);
       break;
   }
 }
 
 static void webkit_dom_test_obj_get_property(GObject* object,
-                                             guint prop_id,
+                                             guint propertyId,
                                              GValue* value,
                                              GParamSpec* pspec) {
   WebCore::JSMainThreadNullState state;
   WebKitDOMTestObj* self = WEBKIT_DOM_TEST_OBJ(object);
   WebCore::TestObj* coreSelf = WebKit::core(self);
-  switch (prop_id) {
+  switch (propertyId) {
     case PROP_READ_ONLY_INT_ATTR: {
       g_value_set_long(value, coreSelf->readOnlyIntAttr());
       break;
@@ -547,7 +546,7 @@ static void webkit_dom_test_obj_get_property(GObject* object,
       break;
     }
     default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
+      G_OBJECT_WARN_INVALID_PROPERTY_ID(object, propertyId, pspec);
       break;
   }
 }
@@ -1126,124 +1125,124 @@ void webkit_dom_test_obj_void_method(WebKitDOMTestObj* self) {
 }
 
 void webkit_dom_test_obj_void_method_with_args(WebKitDOMTestObj* self,
-                                               glong int_arg,
-                                               const gchar* str_arg,
-                                               WebKitDOMTestObj* obj_arg) {
+                                               glong intArg,
+                                               const gchar* strArg,
+                                               WebKitDOMTestObj* objArg) {
   g_return_if_fail(self);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  g_return_if_fail(str_arg);
-  g_return_if_fail(obj_arg);
-  WTF::String converted_str_arg = WTF::String::fromUTF8(str_arg);
-  WebCore::TestObj* converted_obj_arg = NULL;
-  if (obj_arg != NULL) {
-    converted_obj_arg = WebKit::core(obj_arg);
-    g_return_if_fail(converted_obj_arg);
+  g_return_if_fail(strArg);
+  g_return_if_fail(objArg);
+  WTF::String convertedStrArg = WTF::String::fromUTF8(strArg);
+  WebCore::TestObj* convertedObjArg = 0;
+  if (objArg) {
+    convertedObjArg = WebKit::core(objArg);
+    g_return_if_fail(convertedObjArg);
   }
-  item->voidMethodWithArgs(int_arg, converted_str_arg, converted_obj_arg);
+  item->voidMethodWithArgs(intArg, convertedStrArg, convertedObjArg);
 }
 
 glong webkit_dom_test_obj_int_method(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  glong res = item->intMethod();
-  return res;
+  glong result = item->intMethod();
+  return result;
 }
 
 glong webkit_dom_test_obj_int_method_with_args(WebKitDOMTestObj* self,
-                                               glong int_arg,
-                                               const gchar* str_arg,
-                                               WebKitDOMTestObj* obj_arg) {
+                                               glong intArg,
+                                               const gchar* strArg,
+                                               WebKitDOMTestObj* objArg) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  g_return_val_if_fail(str_arg, 0);
-  g_return_val_if_fail(obj_arg, 0);
-  WTF::String converted_str_arg = WTF::String::fromUTF8(str_arg);
-  WebCore::TestObj* converted_obj_arg = NULL;
-  if (obj_arg != NULL) {
-    converted_obj_arg = WebKit::core(obj_arg);
-    g_return_val_if_fail(converted_obj_arg, 0);
+  g_return_val_if_fail(strArg, 0);
+  g_return_val_if_fail(objArg, 0);
+  WTF::String convertedStrArg = WTF::String::fromUTF8(strArg);
+  WebCore::TestObj* convertedObjArg = 0;
+  if (objArg) {
+    convertedObjArg = WebKit::core(objArg);
+    g_return_val_if_fail(convertedObjArg, 0);
   }
-  glong res =
-      item->intMethodWithArgs(int_arg, converted_str_arg, converted_obj_arg);
-  return res;
+  glong result =
+      item->intMethodWithArgs(intArg, convertedStrArg, convertedObjArg);
+  return result;
 }
 
 WebKitDOMTestObj* webkit_dom_test_obj_obj_method(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  PassRefPtr<WebCore::TestObj> g_res = WTF::getPtr(item->objMethod());
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  RefPtr<WebCore::TestObj> gobjectResult = WTF::getPtr(item->objMethod());
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 WebKitDOMTestObj* webkit_dom_test_obj_obj_method_with_args(
     WebKitDOMTestObj* self,
-    glong int_arg,
-    const gchar* str_arg,
-    WebKitDOMTestObj* obj_arg) {
+    glong intArg,
+    const gchar* strArg,
+    WebKitDOMTestObj* objArg) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  g_return_val_if_fail(str_arg, 0);
-  g_return_val_if_fail(obj_arg, 0);
-  WTF::String converted_str_arg = WTF::String::fromUTF8(str_arg);
-  WebCore::TestObj* converted_obj_arg = NULL;
-  if (obj_arg != NULL) {
-    converted_obj_arg = WebKit::core(obj_arg);
-    g_return_val_if_fail(converted_obj_arg, 0);
+  g_return_val_if_fail(strArg, 0);
+  g_return_val_if_fail(objArg, 0);
+  WTF::String convertedStrArg = WTF::String::fromUTF8(strArg);
+  WebCore::TestObj* convertedObjArg = 0;
+  if (objArg) {
+    convertedObjArg = WebKit::core(objArg);
+    g_return_val_if_fail(convertedObjArg, 0);
   }
-  PassRefPtr<WebCore::TestObj> g_res = WTF::getPtr(
-      item->objMethodWithArgs(int_arg, converted_str_arg, converted_obj_arg));
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  RefPtr<WebCore::TestObj> gobjectResult = WTF::getPtr(
+      item->objMethodWithArgs(intArg, convertedStrArg, convertedObjArg));
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 WebKitDOMTestObj* webkit_dom_test_obj_method_that_requires_all_args_and_throws(
     WebKitDOMTestObj* self,
-    const gchar* str_arg,
-    WebKitDOMTestObj* obj_arg,
+    const gchar* strArg,
+    WebKitDOMTestObj* objArg,
     GError** error) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  g_return_val_if_fail(str_arg, 0);
-  g_return_val_if_fail(obj_arg, 0);
-  WTF::String converted_str_arg = WTF::String::fromUTF8(str_arg);
-  WebCore::TestObj* converted_obj_arg = NULL;
-  if (obj_arg != NULL) {
-    converted_obj_arg = WebKit::core(obj_arg);
-    g_return_val_if_fail(converted_obj_arg, 0);
+  g_return_val_if_fail(strArg, 0);
+  g_return_val_if_fail(objArg, 0);
+  WTF::String convertedStrArg = WTF::String::fromUTF8(strArg);
+  WebCore::TestObj* convertedObjArg = 0;
+  if (objArg) {
+    convertedObjArg = WebKit::core(objArg);
+    g_return_val_if_fail(convertedObjArg, 0);
   }
   WebCore::ExceptionCode ec = 0;
-  PassRefPtr<WebCore::TestObj> g_res =
+  RefPtr<WebCore::TestObj> gobjectResult =
       WTF::getPtr(item->methodThatRequiresAllArgsAndThrows(
-          converted_str_arg, converted_obj_arg, ec));
+          convertedStrArg, convertedObjArg, ec));
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
                         ecdesc.name);
   }
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_serialized_value(
     WebKitDOMTestObj* self,
-    WebKitDOMSerializedScriptValue* serialized_arg) {
+    WebKitDOMSerializedScriptValue* serializedArg) {
   g_return_if_fail(self);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  g_return_if_fail(serialized_arg);
-  WebCore::SerializedScriptValue* converted_serialized_arg = NULL;
-  if (serialized_arg != NULL) {
-    converted_serialized_arg = WebKit::core(serialized_arg);
-    g_return_if_fail(converted_serialized_arg);
+  g_return_if_fail(serializedArg);
+  WebCore::SerializedScriptValue* convertedSerializedArg = 0;
+  if (serializedArg) {
+    convertedSerializedArg = WebKit::core(serializedArg);
+    g_return_if_fail(convertedSerializedArg);
   }
-  item->serializedValue(converted_serialized_arg);
+  item->serializedValue(convertedSerializedArg);
 }
 
 void webkit_dom_test_obj_idb_key(WebKitDOMTestObj* self, WebKitDOMIDBKey* key) {
@@ -1251,12 +1250,12 @@ void webkit_dom_test_obj_idb_key(WebKitDOMTestObj* self, WebKitDOMIDBKey* key) {
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(key);
-  WebCore::IDBKey* converted_key = NULL;
-  if (key != NULL) {
-    converted_key = WebKit::core(key);
-    g_return_if_fail(converted_key);
+  WebCore::IDBKey* convertedKey = 0;
+  if (key) {
+    convertedKey = WebKit::core(key);
+    g_return_if_fail(convertedKey);
   }
-  item->idbKey(converted_key);
+  item->idbKey(convertedKey);
 }
 
 void webkit_dom_test_obj_options_object(WebKitDOMTestObj* self,
@@ -1267,17 +1266,17 @@ void webkit_dom_test_obj_options_object(WebKitDOMTestObj* self,
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(oo);
   g_return_if_fail(ooo);
-  WebCore::Dictionary* converted_oo = NULL;
-  if (oo != NULL) {
-    converted_oo = WebKit::core(oo);
-    g_return_if_fail(converted_oo);
+  WebCore::Dictionary* convertedOo = 0;
+  if (oo) {
+    convertedOo = WebKit::core(oo);
+    g_return_if_fail(convertedOo);
   }
-  WebCore::Dictionary* converted_ooo = NULL;
-  if (ooo != NULL) {
-    converted_ooo = WebKit::core(ooo);
-    g_return_if_fail(converted_ooo);
+  WebCore::Dictionary* convertedOoo = 0;
+  if (ooo) {
+    convertedOoo = WebKit::core(ooo);
+    g_return_if_fail(convertedOoo);
   }
-  item->optionsObject(converted_oo, converted_ooo);
+  item->optionsObject(convertedOo, convertedOoo);
 }
 
 void webkit_dom_test_obj_method_with_exception(WebKitDOMTestObj* self,
@@ -1306,9 +1305,10 @@ WebKitDOMTestObj* webkit_dom_test_obj_with_script_state_obj(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  PassRefPtr<WebCore::TestObj> g_res = WTF::getPtr(item->withScriptStateObj());
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  RefPtr<WebCore::TestObj> gobjectResult =
+      WTF::getPtr(item->withScriptStateObj());
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_with_script_state_void_exception(
@@ -1333,15 +1333,15 @@ WebKitDOMTestObj* webkit_dom_test_obj_with_script_state_obj_exception(
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   WebCore::ExceptionCode ec = 0;
-  PassRefPtr<WebCore::TestObj> g_res =
+  RefPtr<WebCore::TestObj> gobjectResult =
       WTF::getPtr(item->withScriptStateObjException(ec));
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
                         ecdesc.name);
   }
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_with_script_execution_context(WebKitDOMTestObj* self) {
@@ -1367,15 +1367,15 @@ webkit_dom_test_obj_with_script_execution_context_and_script_state_obj_exception
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   WebCore::ExceptionCode ec = 0;
-  PassRefPtr<WebCore::TestObj> g_res = WTF::getPtr(
+  RefPtr<WebCore::TestObj> gobjectResult = WTF::getPtr(
       item->withScriptExecutionContextAndScriptStateObjException(ec));
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
                         ecdesc.name);
   }
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 WebKitDOMTestObj*
@@ -1384,10 +1384,10 @@ webkit_dom_test_obj_with_script_execution_context_and_script_state_with_spaces(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  PassRefPtr<WebCore::TestObj> g_res =
+  RefPtr<WebCore::TestObj> gobjectResult =
       WTF::getPtr(item->withScriptExecutionContextAndScriptStateWithSpaces());
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_method_with_optional_arg(WebKitDOMTestObj* self,
@@ -1400,23 +1400,23 @@ void webkit_dom_test_obj_method_with_optional_arg(WebKitDOMTestObj* self,
 
 void webkit_dom_test_obj_method_with_non_optional_arg_and_optional_arg(
     WebKitDOMTestObj* self,
-    glong non_opt,
+    glong nonOpt,
     glong opt) {
   g_return_if_fail(self);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  item->methodWithNonOptionalArgAndOptionalArg(non_opt, opt);
+  item->methodWithNonOptionalArgAndOptionalArg(nonOpt, opt);
 }
 
 void webkit_dom_test_obj_method_with_non_optional_arg_and_two_optional_args(
     WebKitDOMTestObj* self,
-    glong non_opt,
+    glong nonOpt,
     glong opt1,
     glong opt2) {
   g_return_if_fail(self);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  item->methodWithNonOptionalArgAndTwoOptionalArgs(non_opt, opt1, opt2);
+  item->methodWithNonOptionalArgAndTwoOptionalArgs(nonOpt, opt1, opt2);
 }
 
 void webkit_dom_test_obj_method_with_optional_string(WebKitDOMTestObj* self,
@@ -1425,8 +1425,8 @@ void webkit_dom_test_obj_method_with_optional_string(WebKitDOMTestObj* self,
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(str);
-  WTF::String converted_str = WTF::String::fromUTF8(str);
-  item->methodWithOptionalString(converted_str);
+  WTF::String convertedStr = WTF::String::fromUTF8(str);
+  item->methodWithOptionalString(convertedStr);
 }
 
 void webkit_dom_test_obj_method_with_optional_string_is_undefined(
@@ -1436,8 +1436,8 @@ void webkit_dom_test_obj_method_with_optional_string_is_undefined(
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(str);
-  WTF::String converted_str = WTF::String::fromUTF8(str);
-  item->methodWithOptionalStringIsUndefined(converted_str);
+  WTF::String convertedStr = WTF::String::fromUTF8(str);
+  item->methodWithOptionalStringIsUndefined(convertedStr);
 }
 
 void webkit_dom_test_obj_method_with_optional_string_is_null_string(
@@ -1447,8 +1447,8 @@ void webkit_dom_test_obj_method_with_optional_string_is_null_string(
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(str);
-  WTF::String converted_str = WTF::String::fromUTF8(str);
-  item->methodWithOptionalStringIsNullString(converted_str);
+  WTF::String convertedStr = WTF::String::fromUTF8(str);
+  item->methodWithOptionalStringIsNullString(convertedStr);
 }
 
 gchar* webkit_dom_test_obj_conditional_method1(WebKitDOMTestObj* self) {
@@ -1456,11 +1456,11 @@ gchar* webkit_dom_test_obj_conditional_method1(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gchar* res = convertToUTF8String(item->conditionalMethod1());
-  return res;
+  gchar* result = convertToUTF8String(item->conditionalMethod1());
+  return result;
 #else
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition1")
-  return NULL;
+  return 0;
 #endif /* ENABLE(Condition1) */
 }
 
@@ -1504,8 +1504,8 @@ glong webkit_dom_test_obj_class_method_with_optional(WebKitDOMTestObj* self,
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  glong res = item->classMethodWithOptional(arg);
-  return res;
+  glong result = item->classMethodWithOptional(arg);
+  return result;
 }
 
 void webkit_dom_test_obj_overloaded_method1(WebKitDOMTestObj* self, glong arg) {
@@ -1526,8 +1526,8 @@ void webkit_dom_test_obj_overloaded_method1(WebKitDOMTestObj* self,
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(type);
-  WTF::String converted_type = WTF::String::fromUTF8(type);
-  item->overloadedMethod1(converted_type);
+  WTF::String convertedType = WTF::String::fromUTF8(type);
+  item->overloadedMethod1(convertedType);
 #else
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition1")
 #endif /* ENABLE(Condition1) */
@@ -1538,12 +1538,12 @@ void webkit_dom_test_obj_convert1(WebKitDOMTestObj* self, WebKitDOMa*) {
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail();
-  WebCore::a* converted_ = NULL;
-  if (!= NULL) {
-    converted_ = WebKit::core();
-    g_return_if_fail(converted_);
+  WebCore::a* converted = 0;
+  if () {
+    converted = WebKit::core();
+    g_return_if_fail(converted);
   }
-  item->convert1(converted_);
+  item->convert1(converted);
 }
 
 void webkit_dom_test_obj_convert2(WebKitDOMTestObj* self, WebKitDOMb*) {
@@ -1551,12 +1551,12 @@ void webkit_dom_test_obj_convert2(WebKitDOMTestObj* self, WebKitDOMb*) {
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail();
-  WebCore::b* converted_ = NULL;
-  if (!= NULL) {
-    converted_ = WebKit::core();
-    g_return_if_fail(converted_);
+  WebCore::b* converted = 0;
+  if () {
+    converted = WebKit::core();
+    g_return_if_fail(converted);
   }
-  item->convert2(converted_);
+  item->convert2(converted);
 }
 
 void webkit_dom_test_obj_convert3(WebKitDOMTestObj* self, WebKitDOMc*) {
@@ -1564,12 +1564,12 @@ void webkit_dom_test_obj_convert3(WebKitDOMTestObj* self, WebKitDOMc*) {
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail();
-  WebCore::c* converted_ = NULL;
-  if (!= NULL) {
-    converted_ = WebKit::core();
-    g_return_if_fail(converted_);
+  WebCore::c* converted = 0;
+  if () {
+    converted = WebKit::core();
+    g_return_if_fail(converted);
   }
-  item->convert3(converted_);
+  item->convert3(converted);
 }
 
 void webkit_dom_test_obj_convert4(WebKitDOMTestObj* self, WebKitDOMd*) {
@@ -1577,12 +1577,12 @@ void webkit_dom_test_obj_convert4(WebKitDOMTestObj* self, WebKitDOMd*) {
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail();
-  WebCore::d* converted_ = NULL;
-  if (!= NULL) {
-    converted_ = WebKit::core();
-    g_return_if_fail(converted_);
+  WebCore::d* converted = 0;
+  if () {
+    converted = WebKit::core();
+    g_return_if_fail(converted);
   }
-  item->convert4(converted_);
+  item->convert4(converted);
 }
 
 void webkit_dom_test_obj_convert5(WebKitDOMTestObj* self, WebKitDOMe*) {
@@ -1590,12 +1590,12 @@ void webkit_dom_test_obj_convert5(WebKitDOMTestObj* self, WebKitDOMe*) {
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail();
-  WebCore::e* converted_ = NULL;
-  if (!= NULL) {
-    converted_ = WebKit::core();
-    g_return_if_fail(converted_);
+  WebCore::e* converted = 0;
+  if () {
+    converted = WebKit::core();
+    g_return_if_fail(converted);
   }
-  item->convert5(converted_);
+  item->convert5(converted);
 }
 
 WebKitDOMSVGPoint* webkit_dom_test_obj_mutable_point_function(
@@ -1603,10 +1603,10 @@ WebKitDOMSVGPoint* webkit_dom_test_obj_mutable_point_function(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  PassRefPtr<WebCore::SVGPoint> g_res =
+  RefPtr<WebCore::SVGPoint> gobjectResult =
       WTF::getPtr(item->mutablePointFunction());
-  WebKitDOMSVGPoint* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMSVGPoint* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 WebKitDOMSVGPoint* webkit_dom_test_obj_immutable_point_function(
@@ -1614,10 +1614,10 @@ WebKitDOMSVGPoint* webkit_dom_test_obj_immutable_point_function(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  PassRefPtr<WebCore::SVGPoint> g_res =
+  RefPtr<WebCore::SVGPoint> gobjectResult =
       WTF::getPtr(item->immutablePointFunction());
-  WebKitDOMSVGPoint* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMSVGPoint* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_orange(WebKitDOMTestObj* self) {
@@ -1636,33 +1636,33 @@ WebKitDOMbool* webkit_dom_test_obj_strict_function(WebKitDOMTestObj* self,
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_val_if_fail(str, 0);
-  WTF::String converted_str = WTF::String::fromUTF8(str);
+  WTF::String convertedStr = WTF::String::fromUTF8(str);
   WebCore::ExceptionCode ec = 0;
-  PassRefPtr<WebCore::bool> g_res =
-      WTF::getPtr(item->strictFunction(converted_str, a, b, ec));
+  RefPtr<WebCore::bool> gobjectResult =
+      WTF::getPtr(item->strictFunction(convertedStr, a, b, ec));
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
                         ecdesc.name);
   }
-  WebKitDOMbool* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMbool* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 glong webkit_dom_test_obj_get_read_only_int_attr(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  glong res = item->readOnlyIntAttr();
-  return res;
+  glong result = item->readOnlyIntAttr();
+  return result;
 }
 
 gchar* webkit_dom_test_obj_get_read_only_string_attr(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gchar* res = convertToUTF8String(item->readOnlyStringAttr());
-  return res;
+  gchar* result = convertToUTF8String(item->readOnlyStringAttr());
+  return result;
 }
 
 WebKitDOMTestObj* webkit_dom_test_obj_get_read_only_test_obj_attr(
@@ -1670,17 +1670,18 @@ WebKitDOMTestObj* webkit_dom_test_obj_get_read_only_test_obj_attr(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  PassRefPtr<WebCore::TestObj> g_res = WTF::getPtr(item->readOnlyTestObjAttr());
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  RefPtr<WebCore::TestObj> gobjectResult =
+      WTF::getPtr(item->readOnlyTestObjAttr());
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 gshort webkit_dom_test_obj_get_short_attr(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gshort res = item->shortAttr();
-  return res;
+  gshort result = item->shortAttr();
+  return result;
 }
 
 void webkit_dom_test_obj_set_short_attr(WebKitDOMTestObj* self, gshort value) {
@@ -1694,8 +1695,8 @@ gushort webkit_dom_test_obj_get_unsigned_short_attr(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gushort res = item->unsignedShortAttr();
-  return res;
+  gushort result = item->unsignedShortAttr();
+  return result;
 }
 
 void webkit_dom_test_obj_set_unsigned_short_attr(WebKitDOMTestObj* self,
@@ -1710,8 +1711,8 @@ glong webkit_dom_test_obj_get_int_attr(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  glong res = item->intAttr();
-  return res;
+  glong result = item->intAttr();
+  return result;
 }
 
 void webkit_dom_test_obj_set_int_attr(WebKitDOMTestObj* self, glong value) {
@@ -1725,8 +1726,8 @@ gint64 webkit_dom_test_obj_get_long_long_attr(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gint64 res = item->longLongAttr();
-  return res;
+  gint64 result = item->longLongAttr();
+  return result;
 }
 
 void webkit_dom_test_obj_set_long_long_attr(WebKitDOMTestObj* self,
@@ -1742,8 +1743,8 @@ guint64 webkit_dom_test_obj_get_unsigned_long_long_attr(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  guint64 res = item->unsignedLongLongAttr();
-  return res;
+  guint64 result = item->unsignedLongLongAttr();
+  return result;
 }
 
 void webkit_dom_test_obj_set_unsigned_long_long_attr(WebKitDOMTestObj* self,
@@ -1758,8 +1759,8 @@ gchar* webkit_dom_test_obj_get_string_attr(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gchar* res = convertToUTF8String(item->stringAttr());
-  return res;
+  gchar* result = convertToUTF8String(item->stringAttr());
+  return result;
 }
 
 void webkit_dom_test_obj_set_string_attr(WebKitDOMTestObj* self,
@@ -1768,8 +1769,8 @@ void webkit_dom_test_obj_set_string_attr(WebKitDOMTestObj* self,
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WTF::String converted_value = WTF::String::fromUTF8(value);
-  item->setStringAttr(converted_value);
+  WTF::String convertedValue = WTF::String::fromUTF8(value);
+  item->setStringAttr(convertedValue);
 }
 
 WebKitDOMTestObj* webkit_dom_test_obj_get_test_obj_attr(
@@ -1777,9 +1778,9 @@ WebKitDOMTestObj* webkit_dom_test_obj_get_test_obj_attr(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  PassRefPtr<WebCore::TestObj> g_res = WTF::getPtr(item->testObjAttr());
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  RefPtr<WebCore::TestObj> gobjectResult = WTF::getPtr(item->testObjAttr());
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_set_test_obj_attr(WebKitDOMTestObj* self,
@@ -1788,21 +1789,21 @@ void webkit_dom_test_obj_set_test_obj_attr(WebKitDOMTestObj* self,
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WebCore::TestObj* converted_value = NULL;
-  if (value != NULL) {
-    converted_value = WebKit::core(value);
-    g_return_if_fail(converted_value);
+  WebCore::TestObj* convertedValue = 0;
+  if (value) {
+    convertedValue = WebKit::core(value);
+    g_return_if_fail(convertedValue);
   }
-  item->setTestObjAttr(converted_value);
+  item->setTestObjAttr(convertedValue);
 }
 
 WebKitDOMTestObj* webkit_dom_test_obj_get_xml_obj_attr(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  PassRefPtr<WebCore::TestObj> g_res = WTF::getPtr(item->xmlObjAttr());
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  RefPtr<WebCore::TestObj> gobjectResult = WTF::getPtr(item->xmlObjAttr());
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_set_xml_obj_attr(WebKitDOMTestObj* self,
@@ -1811,20 +1812,20 @@ void webkit_dom_test_obj_set_xml_obj_attr(WebKitDOMTestObj* self,
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WebCore::TestObj* converted_value = NULL;
-  if (value != NULL) {
-    converted_value = WebKit::core(value);
-    g_return_if_fail(converted_value);
+  WebCore::TestObj* convertedValue = 0;
+  if (value) {
+    convertedValue = WebKit::core(value);
+    g_return_if_fail(convertedValue);
   }
-  item->setXMLObjAttr(converted_value);
+  item->setXMLObjAttr(convertedValue);
 }
 
 gboolean webkit_dom_test_obj_get_create(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gboolean res = item->isCreate();
-  return res;
+  gboolean result = item->isCreate();
+  return result;
 }
 
 void webkit_dom_test_obj_set_create(WebKitDOMTestObj* self, gboolean value) {
@@ -1838,9 +1839,9 @@ gchar* webkit_dom_test_obj_get_reflected_string_attr(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gchar* res = convertToUTF8String(
+  gchar* result = convertToUTF8String(
       item->getAttribute(WebCore::HTMLNames::reflectedstringattrAttr));
-  return res;
+  return result;
 }
 
 void webkit_dom_test_obj_set_reflected_string_attr(WebKitDOMTestObj* self,
@@ -1849,18 +1850,18 @@ void webkit_dom_test_obj_set_reflected_string_attr(WebKitDOMTestObj* self,
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WTF::String converted_value = WTF::String::fromUTF8(value);
+  WTF::String convertedValue = WTF::String::fromUTF8(value);
   item->setAttribute(WebCore::HTMLNames::reflectedstringattrAttr,
-                     converted_value);
+                     convertedValue);
 }
 
 glong webkit_dom_test_obj_get_reflected_integral_attr(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  glong res =
+  glong result =
       item->getIntegralAttribute(WebCore::HTMLNames::reflectedintegralattrAttr);
-  return res;
+  return result;
 }
 
 void webkit_dom_test_obj_set_reflected_integral_attr(WebKitDOMTestObj* self,
@@ -1877,9 +1878,9 @@ gulong webkit_dom_test_obj_get_reflected_unsigned_integral_attr(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gulong res = item->getUnsignedIntegralAttribute(
+  gulong result = item->getUnsignedIntegralAttribute(
       WebCore::HTMLNames::reflectedunsignedintegralattrAttr);
-  return res;
+  return result;
 }
 
 void webkit_dom_test_obj_set_reflected_unsigned_integral_attr(
@@ -1897,9 +1898,9 @@ gboolean webkit_dom_test_obj_get_reflected_boolean_attr(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gboolean res =
+  gboolean result =
       item->hasAttribute(WebCore::HTMLNames::reflectedbooleanattrAttr);
-  return res;
+  return result;
 }
 
 void webkit_dom_test_obj_set_reflected_boolean_attr(WebKitDOMTestObj* self,
@@ -1915,9 +1916,9 @@ gchar* webkit_dom_test_obj_get_reflected_url_attr(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gchar* res = convertToUTF8String(
+  gchar* result = convertToUTF8String(
       item->getURLAttribute(WebCore::HTMLNames::reflectedurlattrAttr));
-  return res;
+  return result;
 }
 
 void webkit_dom_test_obj_set_reflected_url_attr(WebKitDOMTestObj* self,
@@ -1926,17 +1927,17 @@ void webkit_dom_test_obj_set_reflected_url_attr(WebKitDOMTestObj* self,
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WTF::String converted_value = WTF::String::fromUTF8(value);
-  item->setAttribute(WebCore::HTMLNames::reflectedurlattrAttr, converted_value);
+  WTF::String convertedValue = WTF::String::fromUTF8(value);
+  item->setAttribute(WebCore::HTMLNames::reflectedurlattrAttr, convertedValue);
 }
 
 gchar* webkit_dom_test_obj_get_reflected_string_attr(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gchar* res = convertToUTF8String(
+  gchar* result = convertToUTF8String(
       item->getAttribute(WebCore::HTMLNames::customContentStringAttrAttr));
-  return res;
+  return result;
 }
 
 void webkit_dom_test_obj_set_reflected_string_attr(WebKitDOMTestObj* self,
@@ -1945,9 +1946,9 @@ void webkit_dom_test_obj_set_reflected_string_attr(WebKitDOMTestObj* self,
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WTF::String converted_value = WTF::String::fromUTF8(value);
+  WTF::String convertedValue = WTF::String::fromUTF8(value);
   item->setAttribute(WebCore::HTMLNames::customContentStringAttrAttr,
-                     converted_value);
+                     convertedValue);
 }
 
 glong webkit_dom_test_obj_get_reflected_custom_integral_attr(
@@ -1955,9 +1956,9 @@ glong webkit_dom_test_obj_get_reflected_custom_integral_attr(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  glong res = item->getIntegralAttribute(
+  glong result = item->getIntegralAttribute(
       WebCore::HTMLNames::customContentIntegralAttrAttr);
-  return res;
+  return result;
 }
 
 void webkit_dom_test_obj_set_reflected_custom_integral_attr(
@@ -1975,9 +1976,9 @@ gboolean webkit_dom_test_obj_get_reflected_custom_boolean_attr(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gboolean res =
+  gboolean result =
       item->hasAttribute(WebCore::HTMLNames::customContentBooleanAttrAttr);
-  return res;
+  return result;
 }
 
 void webkit_dom_test_obj_set_reflected_custom_boolean_attr(
@@ -1995,9 +1996,9 @@ gchar* webkit_dom_test_obj_get_reflected_custom_url_attr(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gchar* res = convertToUTF8String(
+  gchar* result = convertToUTF8String(
       item->getURLAttribute(WebCore::HTMLNames::customContentURLAttrAttr));
-  return res;
+  return result;
 }
 
 void webkit_dom_test_obj_set_reflected_custom_url_attr(WebKitDOMTestObj* self,
@@ -2006,9 +2007,9 @@ void webkit_dom_test_obj_set_reflected_custom_url_attr(WebKitDOMTestObj* self,
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WTF::String converted_value = WTF::String::fromUTF8(value);
+  WTF::String convertedValue = WTF::String::fromUTF8(value);
   item->setAttribute(WebCore::HTMLNames::customContentURLAttrAttr,
-                     converted_value);
+                     convertedValue);
 }
 
 glong webkit_dom_test_obj_get_attr_with_getter_exception(WebKitDOMTestObj* self,
@@ -2017,13 +2018,13 @@ glong webkit_dom_test_obj_get_attr_with_getter_exception(WebKitDOMTestObj* self,
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   WebCore::ExceptionCode ec = 0;
-  glong res = item->attrWithGetterException(ec);
+  glong result = item->attrWithGetterException(ec);
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
                         ecdesc.name);
   }
-  return res;
+  return result;
 }
 
 void webkit_dom_test_obj_set_attr_with_getter_exception(WebKitDOMTestObj* self,
@@ -2046,8 +2047,8 @@ glong webkit_dom_test_obj_get_attr_with_setter_exception(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  glong res = item->attrWithSetterException();
-  return res;
+  glong result = item->attrWithSetterException();
+  return result;
 }
 
 void webkit_dom_test_obj_set_attr_with_setter_exception(WebKitDOMTestObj* self,
@@ -2072,8 +2073,8 @@ gchar* webkit_dom_test_obj_get_string_attr_with_getter_exception(
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   WebCore::ExceptionCode ec = 0;
-  gchar* res = convertToUTF8String(item->stringAttrWithGetterException(ec));
-  return res;
+  gchar* result = convertToUTF8String(item->stringAttrWithGetterException(ec));
+  return result;
 }
 
 void webkit_dom_test_obj_set_string_attr_with_getter_exception(
@@ -2084,9 +2085,9 @@ void webkit_dom_test_obj_set_string_attr_with_getter_exception(
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WTF::String converted_value = WTF::String::fromUTF8(value);
+  WTF::String convertedValue = WTF::String::fromUTF8(value);
   WebCore::ExceptionCode ec = 0;
-  item->setStringAttrWithGetterException(converted_value, ec);
+  item->setStringAttrWithGetterException(convertedValue, ec);
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
@@ -2099,8 +2100,8 @@ gchar* webkit_dom_test_obj_get_string_attr_with_setter_exception(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gchar* res = convertToUTF8String(item->stringAttrWithSetterException());
-  return res;
+  gchar* result = convertToUTF8String(item->stringAttrWithSetterException());
+  return result;
 }
 
 void webkit_dom_test_obj_set_string_attr_with_setter_exception(
@@ -2111,9 +2112,9 @@ void webkit_dom_test_obj_set_string_attr_with_setter_exception(
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WTF::String converted_value = WTF::String::fromUTF8(value);
+  WTF::String convertedValue = WTF::String::fromUTF8(value);
   WebCore::ExceptionCode ec = 0;
-  item->setStringAttrWithSetterException(converted_value, ec);
+  item->setStringAttrWithSetterException(convertedValue, ec);
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
@@ -2126,8 +2127,8 @@ glong webkit_dom_test_obj_get_with_script_state_attribute(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  glong res = item->withScriptStateAttribute();
-  return res;
+  glong result = item->withScriptStateAttribute();
+  return result;
 }
 
 void webkit_dom_test_obj_set_with_script_state_attribute(WebKitDOMTestObj* self,
@@ -2144,10 +2145,10 @@ webkit_dom_test_obj_get_with_script_execution_context_attribute(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  PassRefPtr<WebCore::TestObj> g_res =
+  RefPtr<WebCore::TestObj> gobjectResult =
       WTF::getPtr(item->withScriptExecutionContextAttribute());
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_set_with_script_execution_context_attribute(
@@ -2157,12 +2158,12 @@ void webkit_dom_test_obj_set_with_script_execution_context_attribute(
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WebCore::TestObj* converted_value = NULL;
-  if (value != NULL) {
-    converted_value = WebKit::core(value);
-    g_return_if_fail(converted_value);
+  WebCore::TestObj* convertedValue = 0;
+  if (value) {
+    convertedValue = WebKit::core(value);
+    g_return_if_fail(convertedValue);
   }
-  item->setWithScriptExecutionContextAttribute(converted_value);
+  item->setWithScriptExecutionContextAttribute(convertedValue);
 }
 
 WebKitDOMTestObj* webkit_dom_test_obj_get_with_script_state_attribute_raises(
@@ -2172,15 +2173,15 @@ WebKitDOMTestObj* webkit_dom_test_obj_get_with_script_state_attribute_raises(
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   WebCore::ExceptionCode ec = 0;
-  PassRefPtr<WebCore::TestObj> g_res =
+  RefPtr<WebCore::TestObj> gobjectResult =
       WTF::getPtr(item->withScriptStateAttributeRaises(ec));
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
                         ecdesc.name);
   }
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_set_with_script_state_attribute_raises(
@@ -2191,13 +2192,13 @@ void webkit_dom_test_obj_set_with_script_state_attribute_raises(
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WebCore::TestObj* converted_value = NULL;
-  if (value != NULL) {
-    converted_value = WebKit::core(value);
-    g_return_if_fail(converted_value);
+  WebCore::TestObj* convertedValue = 0;
+  if (value) {
+    convertedValue = WebKit::core(value);
+    g_return_if_fail(convertedValue);
   }
   WebCore::ExceptionCode ec = 0;
-  item->setWithScriptStateAttributeRaises(converted_value, ec);
+  item->setWithScriptStateAttributeRaises(convertedValue, ec);
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
@@ -2213,15 +2214,15 @@ webkit_dom_test_obj_get_with_script_execution_context_attribute_raises(
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   WebCore::ExceptionCode ec = 0;
-  PassRefPtr<WebCore::TestObj> g_res =
+  RefPtr<WebCore::TestObj> gobjectResult =
       WTF::getPtr(item->withScriptExecutionContextAttributeRaises(ec));
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
                         ecdesc.name);
   }
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_set_with_script_execution_context_attribute_raises(
@@ -2232,13 +2233,13 @@ void webkit_dom_test_obj_set_with_script_execution_context_attribute_raises(
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WebCore::TestObj* converted_value = NULL;
-  if (value != NULL) {
-    converted_value = WebKit::core(value);
-    g_return_if_fail(converted_value);
+  WebCore::TestObj* convertedValue = 0;
+  if (value) {
+    convertedValue = WebKit::core(value);
+    g_return_if_fail(convertedValue);
   }
   WebCore::ExceptionCode ec = 0;
-  item->setWithScriptExecutionContextAttributeRaises(converted_value, ec);
+  item->setWithScriptExecutionContextAttributeRaises(convertedValue, ec);
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
@@ -2252,10 +2253,10 @@ webkit_dom_test_obj_get_with_script_execution_context_and_script_state_attribute
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  PassRefPtr<WebCore::TestObj> g_res =
+  RefPtr<WebCore::TestObj> gobjectResult =
       WTF::getPtr(item->withScriptExecutionContextAndScriptStateAttribute());
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_set_with_script_execution_context_and_script_state_attribute(
@@ -2265,12 +2266,12 @@ void webkit_dom_test_obj_set_with_script_execution_context_and_script_state_attr
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WebCore::TestObj* converted_value = NULL;
-  if (value != NULL) {
-    converted_value = WebKit::core(value);
-    g_return_if_fail(converted_value);
+  WebCore::TestObj* convertedValue = 0;
+  if (value) {
+    convertedValue = WebKit::core(value);
+    g_return_if_fail(convertedValue);
   }
-  item->setWithScriptExecutionContextAndScriptStateAttribute(converted_value);
+  item->setWithScriptExecutionContextAndScriptStateAttribute(convertedValue);
 }
 
 WebKitDOMTestObj*
@@ -2281,15 +2282,15 @@ webkit_dom_test_obj_get_with_script_execution_context_and_script_state_attribute
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   WebCore::ExceptionCode ec = 0;
-  PassRefPtr<WebCore::TestObj> g_res = WTF::getPtr(
+  RefPtr<WebCore::TestObj> gobjectResult = WTF::getPtr(
       item->withScriptExecutionContextAndScriptStateAttributeRaises(ec));
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
                         ecdesc.name);
   }
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_set_with_script_execution_context_and_script_state_attribute_raises(
@@ -2300,14 +2301,14 @@ void webkit_dom_test_obj_set_with_script_execution_context_and_script_state_attr
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WebCore::TestObj* converted_value = NULL;
-  if (value != NULL) {
-    converted_value = WebKit::core(value);
-    g_return_if_fail(converted_value);
+  WebCore::TestObj* convertedValue = 0;
+  if (value) {
+    convertedValue = WebKit::core(value);
+    g_return_if_fail(convertedValue);
   }
   WebCore::ExceptionCode ec = 0;
   item->setWithScriptExecutionContextAndScriptStateAttributeRaises(
-      converted_value, ec);
+      convertedValue, ec);
   if (ec) {
     WebCore::ExceptionCodeDescription ecdesc(ec);
     g_set_error_literal(error, g_quark_from_string("WEBKIT_DOM"), ecdesc.code,
@@ -2321,10 +2322,10 @@ webkit_dom_test_obj_get_with_script_execution_context_and_script_state_with_spac
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  PassRefPtr<WebCore::TestObj> g_res = WTF::getPtr(
+  RefPtr<WebCore::TestObj> gobjectResult = WTF::getPtr(
       item->withScriptExecutionContextAndScriptStateWithSpacesAttribute());
-  WebKitDOMTestObj* res = WebKit::kit(g_res.get());
-  return res;
+  WebKitDOMTestObj* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_set_with_script_execution_context_and_script_state_with_spaces_attribute(
@@ -2334,13 +2335,13 @@ void webkit_dom_test_obj_set_with_script_execution_context_and_script_state_with
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WebCore::TestObj* converted_value = NULL;
-  if (value != NULL) {
-    converted_value = WebKit::core(value);
-    g_return_if_fail(converted_value);
+  WebCore::TestObj* convertedValue = 0;
+  if (value) {
+    convertedValue = WebKit::core(value);
+    g_return_if_fail(convertedValue);
   }
   item->setWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
-      converted_value);
+      convertedValue);
 }
 
 glong webkit_dom_test_obj_get_conditional_attr1(WebKitDOMTestObj* self) {
@@ -2348,8 +2349,8 @@ glong webkit_dom_test_obj_get_conditional_attr1(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  glong res = item->conditionalAttr1();
-  return res;
+  glong result = item->conditionalAttr1();
+  return result;
 #else
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition1")
   return static_cast<glong>(0);
@@ -2373,8 +2374,8 @@ glong webkit_dom_test_obj_get_conditional_attr2(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  glong res = item->conditionalAttr2();
-  return res;
+  glong result = item->conditionalAttr2();
+  return result;
 #else
 #if !ENABLE(Condition1)
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition1")
@@ -2408,8 +2409,8 @@ glong webkit_dom_test_obj_get_conditional_attr3(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  glong res = item->conditionalAttr3();
-  return res;
+  glong result = item->conditionalAttr3();
+  return result;
 #else
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition1")
   WEBKIT_WARN_FEATURE_NOT_PRESENT("Condition2")
@@ -2435,9 +2436,10 @@ WebKitDOMDocument* webkit_dom_test_obj_get_content_document(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  PassRefPtr<WebCore::Document> g_res = WTF::getPtr(item->contentDocument());
-  WebKitDOMDocument* res = WebKit::kit(g_res.get());
-  return res;
+  RefPtr<WebCore::Document> gobjectResult =
+      WTF::getPtr(item->contentDocument());
+  WebKitDOMDocument* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 WebKitDOMSVGPoint* webkit_dom_test_obj_get_mutable_point(
@@ -2445,9 +2447,9 @@ WebKitDOMSVGPoint* webkit_dom_test_obj_get_mutable_point(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  PassRefPtr<WebCore::SVGPoint> g_res = WTF::getPtr(item->mutablePoint());
-  WebKitDOMSVGPoint* res = WebKit::kit(g_res.get());
-  return res;
+  RefPtr<WebCore::SVGPoint> gobjectResult = WTF::getPtr(item->mutablePoint());
+  WebKitDOMSVGPoint* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_set_mutable_point(WebKitDOMTestObj* self,
@@ -2456,12 +2458,12 @@ void webkit_dom_test_obj_set_mutable_point(WebKitDOMTestObj* self,
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WebCore::SVGPoint* converted_value = NULL;
-  if (value != NULL) {
-    converted_value = WebKit::core(value);
-    g_return_if_fail(converted_value);
+  WebCore::SVGPoint* convertedValue = 0;
+  if (value) {
+    convertedValue = WebKit::core(value);
+    g_return_if_fail(convertedValue);
   }
-  item->setMutablePoint(converted_value);
+  item->setMutablePoint(convertedValue);
 }
 
 WebKitDOMSVGPoint* webkit_dom_test_obj_get_immutable_point(
@@ -2469,9 +2471,9 @@ WebKitDOMSVGPoint* webkit_dom_test_obj_get_immutable_point(
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  PassRefPtr<WebCore::SVGPoint> g_res = WTF::getPtr(item->immutablePoint());
-  WebKitDOMSVGPoint* res = WebKit::kit(g_res.get());
-  return res;
+  RefPtr<WebCore::SVGPoint> gobjectResult = WTF::getPtr(item->immutablePoint());
+  WebKitDOMSVGPoint* result = WebKit::kit(gobjectResult.get());
+  return result;
 }
 
 void webkit_dom_test_obj_set_immutable_point(WebKitDOMTestObj* self,
@@ -2480,20 +2482,20 @@ void webkit_dom_test_obj_set_immutable_point(WebKitDOMTestObj* self,
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
   g_return_if_fail(value);
-  WebCore::SVGPoint* converted_value = NULL;
-  if (value != NULL) {
-    converted_value = WebKit::core(value);
-    g_return_if_fail(converted_value);
+  WebCore::SVGPoint* convertedValue = 0;
+  if (value) {
+    convertedValue = WebKit::core(value);
+    g_return_if_fail(convertedValue);
   }
-  item->setImmutablePoint(converted_value);
+  item->setImmutablePoint(convertedValue);
 }
 
 gint webkit_dom_test_obj_get_strawberry(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gint res = item->blueberry();
-  return res;
+  gint result = item->blueberry();
+  return result;
 }
 
 void webkit_dom_test_obj_set_strawberry(WebKitDOMTestObj* self, gint value) {
@@ -2507,8 +2509,8 @@ gfloat webkit_dom_test_obj_get_strict_float(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gfloat res = item->strictFloat();
-  return res;
+  gfloat result = item->strictFloat();
+  return result;
 }
 
 void webkit_dom_test_obj_set_strict_float(WebKitDOMTestObj* self,
@@ -2523,16 +2525,16 @@ glong webkit_dom_test_obj_get_description(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  glong res = item->description();
-  return res;
+  glong result = item->description();
+  return result;
 }
 
 glong webkit_dom_test_obj_get_id(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  glong res = item->id();
-  return res;
+  glong result = item->id();
+  return result;
 }
 
 void webkit_dom_test_obj_set_id(WebKitDOMTestObj* self, glong value) {
@@ -2546,6 +2548,6 @@ gchar* webkit_dom_test_obj_get_hash(WebKitDOMTestObj* self) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
   WebCore::TestObj* item = WebKit::core(self);
-  gchar* res = convertToUTF8String(item->hash());
-  return res;
+  gchar* result = convertToUTF8String(item->hash());
+  return result;
 }
