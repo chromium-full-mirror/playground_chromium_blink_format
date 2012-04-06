@@ -1600,7 +1600,7 @@ void JSArray::visitChildren(JSCell* cell, SlotVisitor& visitor) {
         storage->m_vector->slot(), thisObject->m_vectorLength);
 
     if (baseStorage != thisObject->m_storage->m_allocBase) {
-      thisObject->m_storage = reinterpret_cast<ArrayStorage*>(
+      thisObject->m_storage = reinterpret_cast_ptr<ArrayStorage*>(
           static_cast<char*>(baseStorage) +
           sizeof(JSValue) * thisObject->m_indexBias);
       thisObject->m_storage->m_allocBase = baseStorage;
