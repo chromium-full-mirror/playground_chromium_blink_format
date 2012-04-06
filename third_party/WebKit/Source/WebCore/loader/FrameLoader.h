@@ -394,10 +394,11 @@ class FrameLoader {
   void continueFragmentScrollAfterNavigationPolicy(const ResourceRequest&,
                                                    bool shouldContinue);
 
-  bool shouldScrollToAnchor(bool isFormSubmission,
-                            const String& httpMethod,
-                            FrameLoadType,
-                            const KURL&);
+  bool shouldPerformFragmentNavigation(bool isFormSubmission,
+                                       const String& httpMethod,
+                                       FrameLoadType,
+                                       const KURL&);
+  void scrollToFragmentIfAllowed(const KURL&);
 
   void checkLoadCompleteForThisFrame();
 
