@@ -1071,6 +1071,8 @@ class RenderObject : public CachedImageClient {
   // true.
   RenderObject* rendererForRootBackground();
 
+  RespectImageOrientationEnum shouldRespectImageOrientation() const;
+
  protected:
   inline bool layerCreationAllowedForSubtree() const;
 

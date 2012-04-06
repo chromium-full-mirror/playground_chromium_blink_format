@@ -204,7 +204,7 @@ void GraphicsContext3D::paintToCanvas(const unsigned char* imagePixels,
   RefPtr<BitmapImageSingleFrameSkia> bitmapImage =
       BitmapImageSingleFrameSkia::create(canvasBitmap, false);
   context->drawImage(bitmapImage.get(), ColorSpaceDeviceRGB, dst, src,
-                     CompositeCopy, false);
+                     CompositeCopy, DoNotRespectImageOrientation, false);
 }
 
 void GraphicsContext3D::setContextLostCallback(

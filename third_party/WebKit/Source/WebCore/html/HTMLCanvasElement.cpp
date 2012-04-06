@@ -356,7 +356,7 @@ void HTMLCanvasElement::paint(GraphicsContext* context,
       if (m_presentedImage)
         context->drawImage(m_presentedImage.get(), ColorSpaceDeviceRGB,
                            pixelSnappedIntRect(r), CompositeSourceOver,
-                           useLowQualityScale);
+                           DoNotRespectImageOrientation, useLowQualityScale);
       else
         context->drawImageBuffer(imageBuffer, ColorSpaceDeviceRGB,
                                  pixelSnappedIntRect(r), CompositeSourceOver,

@@ -163,7 +163,7 @@ void ImageBuffer::draw(GraphicsContext* context,
                        bool useLowQualityScale) {
   RefPtr<Image> imageCopy = copyImage(CopyBackingStore);
   context->drawImage(imageCopy.get(), styleColorSpace, destRect, srcRect, op,
-                     useLowQualityScale);
+                     DoNotRespectImageOrientation, useLowQualityScale);
 }
 
 void ImageBuffer::drawPattern(GraphicsContext* context,

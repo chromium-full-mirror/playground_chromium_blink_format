@@ -2130,6 +2130,9 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getBoolValueForKey(WebPreferencesKey::notificationsEnabledKey()));
 #endif
 
+  settings->setShouldRespectImageOrientation(store.getBoolValueForKey(
+      WebPreferencesKey::shouldRespectImageOrientationKey()));
+
   platformPreferencesDidChange(store);
 
   if (m_drawingArea)

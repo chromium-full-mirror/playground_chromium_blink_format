@@ -168,6 +168,8 @@
 #define WebKitSuppressesIncrementalRenderingKey \
   @"WebKitSuppressesIncrementalRendering"
 #define WebKitRegionBasedColumnsEnabledKey @"WebKitRegionBasedColumnsEnabled"
+#define WebKitShouldRespectImageOrientationKey \
+  @"WebKitShouldRespectImageOrientation"
 
 // These are private both because callers should be using the cover methods and
 // because the

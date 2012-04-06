@@ -99,7 +99,7 @@ void ImageBuffer::draw(GraphicsContext* context,
   RefPtr<Image> image =
       BitmapImage::create(cairo_surface_reference(m_data.m_surface));
   context->drawImage(image.get(), styleColorSpace, destRect, srcRect, op,
-                     useLowQualityScale);
+                     DoNotRespectImageOrientation, useLowQualityScale);
 }
 
 void ImageBuffer::drawPattern(GraphicsContext* context,

@@ -198,7 +198,7 @@ void ImageBuffer::draw(GraphicsContext* context,
       *m_data.m_platformContext.bitmap(),
       drawNeedsCopy(m_context.get(), context));
   context->drawImage(image.get(), styleColorSpace, destRect, srcRect, op,
-                     useLowQualityScale);
+                     DoNotRespectImageOrientation, useLowQualityScale);
 }
 
 void ImageBuffer::drawPattern(GraphicsContext* context,

@@ -760,6 +760,13 @@ class Settings {
   }
   bool threadedAnimationEnabled() const { return m_threadedAnimationEnabled; }
 
+  void setShouldRespectImageOrientation(bool enabled) {
+    m_shouldRespectImageOrientation = enabled;
+  }
+  bool shouldRespectImageOrientation() const {
+    return m_shouldRespectImageOrientation;
+  }
+
  private:
   Settings(Page*);
 
@@ -918,6 +925,7 @@ class Settings {
   bool m_touchEventEmulationEnabled : 1;
 #endif
   bool m_threadedAnimationEnabled : 1;
+  bool m_shouldRespectImageOrientation : 1;
 
   Timer<Settings> m_loadsImagesAutomaticallyTimer;
   void loadsImagesAutomaticallyTimerFired(Timer<Settings>*);

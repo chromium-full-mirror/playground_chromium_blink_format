@@ -32,6 +32,7 @@
 #include "FloatRect.h"
 #include "Gradient.h"
 #include "Image.h"
+#include "ImageOrientation.h"
 #include "Path.h"
 #include "Pattern.h"
 #include <wtf/Noncopyable.h>
@@ -266,7 +267,8 @@ class GraphicsContext {
                        ColorSpace styleColorSpace,
                        const FloatRect& destRect,
                        const FloatRect& srcRect,
-                       CompositeOperator = CompositeSourceOver);
+                       CompositeOperator = CompositeSourceOver,
+                       ImageOrientation = DefaultImageOrientation);
 
   // Allow font smoothing (LCD antialiasing). Not part of the graphics state.
   void setAllowsFontSmoothing(bool);
@@ -326,28 +328,33 @@ class GraphicsContext {
   void drawImage(Image*,
                  ColorSpace styleColorSpace,
                  const IntPoint&,
-                 CompositeOperator = CompositeSourceOver);
+                 CompositeOperator = CompositeSourceOver,
+                 RespectImageOrientationEnum = DoNotRespectImageOrientation);
   void drawImage(Image*,
                  ColorSpace styleColorSpace,
                  const IntRect&,
                  CompositeOperator = CompositeSourceOver,
+                 RespectImageOrientationEnum = DoNotRespectImageOrientation,
                  bool useLowQualityScale = false);
   void drawImage(Image*,
                  ColorSpace styleColorSpace,
                  const IntPoint& destPoint,
                  const IntRect& srcRect,
-                 CompositeOperator = CompositeSourceOver);
+                 CompositeOperator = CompositeSourceOver,
+                 RespectImageOrientationEnum = DoNotRespectImageOrientation);
   void drawImage(Image*,
                  ColorSpace styleColorSpace,
                  const IntRect& destRect,
                  const IntRect& srcRect,
                  CompositeOperator = CompositeSourceOver,
+                 RespectImageOrientationEnum = DoNotRespectImageOrientation,
                  bool useLowQualityScale = false);
   void drawImage(Image*,
                  ColorSpace styleColorSpace,
                  const FloatRect& destRect,
                  const FloatRect& srcRect = FloatRect(0, 0, -1, -1),
                  CompositeOperator = CompositeSourceOver,
+                 RespectImageOrientationEnum = DoNotRespectImageOrientation,
                  bool useLowQualityScale = false);
   void drawTiledImage(Image*,
                       ColorSpace styleColorSpace,

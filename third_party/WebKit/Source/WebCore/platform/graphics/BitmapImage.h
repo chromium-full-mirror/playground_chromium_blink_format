@@ -30,6 +30,7 @@
 
 #include "Image.h"
 #include "Color.h"
+#include "ImageOrientation.h"
 #include "IntSize.h"
 
 #if PLATFORM(MAC)
@@ -72,6 +73,7 @@ struct FrameData {
  public:
   FrameData()
       : m_frame(0),
+        m_orientation(DefaultImageOrientation),
         m_duration(0),
         m_haveMetadata(false),
         m_isComplete(false),
@@ -84,6 +86,7 @@ struct FrameData {
   bool clear(bool clearMetadata);
 
   NativeImagePtr m_frame;
+  ImageOrientation m_orientation;
   float m_duration;
   bool m_haveMetadata : 1;
   bool m_isComplete : 1;
@@ -115,6 +118,7 @@ class BitmapImage : public Image {
   virtual bool hasSingleSecurityOrigin() const;
 
   virtual IntSize size() const;
+  IntSize sizeRespectingOrientation() const;
   IntSize currentFrameSize() const;
   virtual bool getHotSpot(IntPoint&) const;
 
@@ -165,6 +169,9 @@ class BitmapImage : public Image {
   bool frameHasAlphaAtIndex(size_t);
   virtual bool currentFrameHasAlpha();
 
+  ImageOrientation currentFrameOrientation();
+  ImageOrientation frameOrientationAtIndex(size_t);
+
 #if !ASSERT_DISABLED
   virtual bool notSolidColor();
 #endif
@@ -196,6 +203,12 @@ class BitmapImage : public Image {
                     const FloatRect& srcRect,
                     ColorSpace styleColorSpace,
                     CompositeOperator);
+  void draw(GraphicsContext*,
+            const FloatRect& dstRect,
+            const FloatRect& srcRect,
+            ColorSpace styleColorSpace,
+            CompositeOperator,
+            RespectImageOrientationEnum);
 
 #if (OS(WINCE) && !PLATFORM(QT))
   virtual void drawPattern(GraphicsContext*,
@@ -215,6 +228,9 @@ class BitmapImage : public Image {
 
   // Decodes and caches a frame. Never accessed except internally.
   void cacheFrame(size_t index);
+  // Called before accessing m_frames[index]. Returns false on index out of
+  // bounds.
+  bool ensureFrameIsCached(size_t index);
 
   // Called to invalidate cached data.  When |destroyAll| is true, we wipe out
   // the entire frame buffer cache and tell the image source to destroy
@@ -275,6 +291,7 @@ class BitmapImage : public Image {
   ImageSource m_source;
   mutable IntSize m_size;  // The size to use for the overall image (will just
                            // be the size of the first image).
+  mutable IntSize m_sizeRespectingOrientation;
 
   size_t m_currentFrame;       // The index of the current frame of animation.
   Vector<FrameData> m_frames;  // An array of the cached frames of the

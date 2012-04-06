@@ -133,10 +133,12 @@ void ImageBuffer::draw(GraphicsContext* destContext,
     // copy the source buffer first.
     RefPtr<Image> copy = copyImage(CopyBackingStore);
     destContext->drawImage(copy.get(), ColorSpaceDeviceRGB, destRect, srcRect,
-                           op, useLowQualityScale);
+                           op, DoNotRespectImageOrientation,
+                           useLowQualityScale);
   } else
     destContext->drawImage(m_data.m_image.get(), styleColorSpace, destRect,
-                           srcRect, op, useLowQualityScale);
+                           srcRect, op, DoNotRespectImageOrientation,
+                           useLowQualityScale);
 }
 
 void ImageBuffer::drawPattern(GraphicsContext* destContext,

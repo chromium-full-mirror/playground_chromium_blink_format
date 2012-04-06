@@ -323,7 +323,8 @@ void RenderImage::paintReplaced(PaintInfo& paintInfo,
                                  topBorder + topPad + centerY + 1);
         context->drawImage(
             image.get(), style()->colorSpace(),
-            IntRect(roundedIntPoint(paintOffset + imageOffset), imageSize));
+            IntRect(roundedIntPoint(paintOffset + imageOffset), imageSize),
+            CompositeSourceOver, shouldRespectImageOrientation());
         errorPictureDrawn = true;
       }
 
@@ -465,7 +466,7 @@ void RenderImage::paintIntoRect(GraphicsContext* context,
   context->drawImage(
       m_imageResource->image(alignedRect.width(), alignedRect.height()).get(),
       style()->colorSpace(), alignedRect, compositeOperator,
-      useLowQualityScaling);
+      shouldRespectImageOrientation(), useLowQualityScaling);
 }
 
 bool RenderImage::backgroundIsObscured() const {
