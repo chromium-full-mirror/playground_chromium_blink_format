@@ -587,7 +587,7 @@ void WebPagePrivate::load(const char* url,
   if (isInitial)
     NetworkManager::instance()->setInitialURL(kurl);
 
-  ResourceRequest request(kurl, "" /* referrer */);
+  ResourceRequest request(kurl);
   request.setToken(networkToken);
   if (isInitial || mustHandleInternally)
     request.setMustHandleInternally(true);
