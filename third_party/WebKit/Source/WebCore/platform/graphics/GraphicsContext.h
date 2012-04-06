@@ -520,7 +520,7 @@ class GraphicsContext {
   // context capable of
   // acting as a base-level context for a HiDPI environment.
   void applyDeviceScaleFactor(float);
-  void platformApplyDeviceScaleFactor();
+  void platformApplyDeviceScaleFactor(float);
 
 #if OS(WINCE) && !PLATFORM(QT)
   void setBitmap(PassRefPtr<SharedBitmap>);
