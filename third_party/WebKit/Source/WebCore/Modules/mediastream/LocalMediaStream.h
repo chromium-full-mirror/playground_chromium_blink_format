@@ -44,10 +44,13 @@ class LocalMediaStream : public MediaStream {
       const MediaStreamSourceVector& videoSources);
   virtual ~LocalMediaStream();
 
-  void stop();
+  void stopFunction();
+
+  // ActiveDOMObject
+  virtual void stop() OVERRIDE;
 
   // EventTarget
-  virtual const AtomicString& interfaceName() const;
+  virtual const AtomicString& interfaceName() const OVERRIDE;
 
  private:
   LocalMediaStream(ScriptExecutionContext*,
