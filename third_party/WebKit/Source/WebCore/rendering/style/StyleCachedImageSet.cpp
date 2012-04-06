@@ -41,6 +41,11 @@ StyleCachedImageSet::StyleCachedImageSet(CachedImage* image,
       m_imageScaleFactor(imageScaleFactor),
       m_imageSetValue(value) {
   m_isCachedImageSet = true;
+  m_bestFitImage->addClient(this);
+}
+
+StyleCachedImageSet::~StyleCachedImageSet() {
+  m_bestFitImage->removeClient(this);
 }
 
 PassRefPtr<CSSValue> StyleCachedImageSet::cssValue() const {

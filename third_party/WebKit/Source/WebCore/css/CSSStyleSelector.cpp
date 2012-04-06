@@ -4811,7 +4811,7 @@ PassRefPtr<StyleImage> CSSStyleSelector::generatedOrPendingFromValue(
 PassRefPtr<StyleImage> CSSStyleSelector::setOrPendingFromValue(
     CSSPropertyID property,
     CSSImageSetValue* value) {
-  RefPtr<StyleImage> image = value->cachedOrPendingImageSet();
+  RefPtr<StyleImage> image = value->cachedOrPendingImageSet(document());
   if (image && image->isPendingImage())
     m_pendingImageProperties.add(property);
   return image.release();
