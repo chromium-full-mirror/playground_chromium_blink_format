@@ -81,7 +81,7 @@ class RenderView : public RenderBlock {
   // container-relative.
   virtual void repaintRectangleInViewAndCompositedLayers(
       const LayoutRect&,
-      bool immediate = false) OVERRIDE;
+      bool immediate = false);
 
   virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual void paintBoxDecorations(PaintInfo&, const LayoutPoint&) OVERRIDE;
