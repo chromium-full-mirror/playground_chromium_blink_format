@@ -134,9 +134,6 @@ void CCTiledLayerImpl::appendQuads(CCQuadCuller& quadList,
                                    bool& usedCheckerboard) {
   const IntRect& layerRect = visibleLayerRect();
 
-  if (m_skipsDraw)
-    return;
-
   appendGutterQuads(quadList, sharedQuadState);
 
   if (!m_tiler || m_tiler->hasEmptyBounds() || layerRect.isEmpty())
@@ -152,7 +149,7 @@ void CCTiledLayerImpl::appendQuads(CCQuadCuller& quadList,
         IntRect tileRect = m_tiler->tileBounds(i, j);
         Color borderColor;
 
-        if (!tile || !tile->textureId())
+        if (m_skipsDraw || !tile || !tile->textureId())
           borderColor =
               Color(debugTileBorderMissingTileColorRed,
                     debugTileBorderMissingTileColorGreen,
@@ -166,6 +163,9 @@ void CCTiledLayerImpl::appendQuads(CCQuadCuller& quadList,
       }
     }
   }
+
+  if (m_skipsDraw)
+    return;
 
   for (int j = top; j <= bottom; ++j) {
     for (int i = left; i <= right; ++i) {
