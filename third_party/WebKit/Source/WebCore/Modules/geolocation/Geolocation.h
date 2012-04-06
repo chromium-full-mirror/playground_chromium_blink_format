@@ -167,9 +167,7 @@ class Geolocation : public RefCounted<Geolocation>, public ActiveDOMObject {
   bool startUpdating(GeoNotifier*);
   void stopUpdating();
 
-#if USE(PREEMPT_GEOLOCATION_PERMISSION)
   void handlePendingPermissionNotifiers();
-#endif
 
   PassRefPtr<GeoNotifier> startRequest(PassRefPtr<PositionCallback>,
                                        PassRefPtr<PositionErrorCallback>,
@@ -183,9 +181,7 @@ class Geolocation : public RefCounted<Geolocation>, public ActiveDOMObject {
 
   GeoNotifierSet m_oneShots;
   Watchers m_watchers;
-#if USE(PREEMPT_GEOLOCATION_PERMISSION)
   GeoNotifierSet m_pendingForPermissionNotifiers;
-#endif
   RefPtr<Geoposition> m_lastPosition;
 
   enum { Unknown, InProgress, Yes, No } m_allowGeolocation;
