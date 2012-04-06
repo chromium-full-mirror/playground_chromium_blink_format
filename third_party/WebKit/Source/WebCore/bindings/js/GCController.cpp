@@ -75,4 +75,9 @@ void GCController::garbageCollectOnAlternateThreadForDebugging(
   detachThread(threadID);
 }
 
+void GCController::discardAllCompiledCode() {
+  JSLock lock(SilenceAssertionsOnly);
+  JSDOMWindow::commonJSGlobalData()->heap.discardAllCompiledCode();
+}
+
 }  // namespace WebCore
