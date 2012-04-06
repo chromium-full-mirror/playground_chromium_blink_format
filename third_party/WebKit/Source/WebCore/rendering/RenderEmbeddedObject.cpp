@@ -284,10 +284,11 @@ bool RenderEmbeddedObject::nodeAtPoint(const HitTestRequest& request,
     return true;
 
   PluginViewBase* view = static_cast<PluginViewBase*>(widget());
+  IntPoint roundedPoint = roundedIntPoint(pointInContainer);
 
   if (Scrollbar* horizontalScrollbar = view->horizontalScrollbar()) {
     if (horizontalScrollbar->shouldParticipateInHitTesting() &&
-        horizontalScrollbar->frameRect().contains(pointInContainer)) {
+        horizontalScrollbar->frameRect().contains(roundedPoint)) {
       result.setScrollbar(horizontalScrollbar);
       return true;
     }
@@ -295,7 +296,7 @@ bool RenderEmbeddedObject::nodeAtPoint(const HitTestRequest& request,
 
   if (Scrollbar* verticalScrollbar = view->verticalScrollbar()) {
     if (verticalScrollbar->shouldParticipateInHitTesting() &&
-        verticalScrollbar->frameRect().contains(pointInContainer)) {
+        verticalScrollbar->frameRect().contains(roundedPoint)) {
       result.setScrollbar(verticalScrollbar);
       return true;
     }

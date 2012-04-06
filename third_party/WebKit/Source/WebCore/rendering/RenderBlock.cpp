@@ -7061,11 +7061,13 @@ LayoutUnit RenderBlock::baselinePosition(
                   layer()->scrollXOffset() != 0)))) ||
         (isWritingModeRoot() && !isRubyRun());
 
-    int baselinePos = ignoreBaseline ? LayoutUnit(-1) : lastLineBoxBaseline();
+    LayoutUnit baselinePos =
+        ignoreBaseline ? static_cast<LayoutUnit>(-1) : lastLineBoxBaseline();
 
-    int bottomOfContent = direction == HorizontalLine
-                              ? borderTop() + paddingTop() + contentHeight()
-                              : borderRight() + paddingRight() + contentWidth();
+    LayoutUnit bottomOfContent =
+        direction == HorizontalLine
+            ? borderTop() + paddingTop() + contentHeight()
+            : borderRight() + paddingRight() + contentWidth();
     if (baselinePos != -1 && baselinePos <= bottomOfContent)
       return direction == HorizontalLine ? marginTop() + baselinePos
                                          : marginRight() + baselinePos;
