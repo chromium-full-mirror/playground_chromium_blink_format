@@ -29,6 +29,7 @@
 #if ENABLE(INDEXED_DATABASE)
 
 #include "IDBCursorBackendInterface.h"
+#include "IDBDatabaseBackendImpl.h"
 #include "IDBIndexBackendInterface.h"
 
 namespace WebCore {
@@ -41,8 +42,7 @@ class ScriptExecutionContext;
 class IDBIndexBackendImpl : public IDBIndexBackendInterface {
  public:
   static PassRefPtr<IDBIndexBackendImpl> create(
-      IDBBackingStore* backingStore,
-      int64_t databaseId,
+      const IDBDatabaseBackendImpl* database,
       const IDBObjectStoreBackendImpl* objectStoreBackend,
       int64_t id,
       const String& name,
@@ -50,22 +50,21 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
       const String& keyPath,
       bool unique,
       bool multiEntry) {
-    return adoptRef(new IDBIndexBackendImpl(
-        backingStore, databaseId, objectStoreBackend, id, name, storeName,
-        keyPath, unique, multiEntry));
+    return adoptRef(new IDBIndexBackendImpl(database, objectStoreBackend, id,
+                                            name, storeName, keyPath, unique,
+                                            multiEntry));
   }
   static PassRefPtr<IDBIndexBackendImpl> create(
-      IDBBackingStore* backingStore,
-      int64_t databaseId,
+      const IDBDatabaseBackendImpl* database,
       const IDBObjectStoreBackendImpl* objectStoreBackend,
       const String& name,
       const String& storeName,
       const String& keyPath,
       bool unique,
       bool multiEntry) {
-    return adoptRef(new IDBIndexBackendImpl(backingStore, databaseId,
-                                            objectStoreBackend, name, storeName,
-                                            keyPath, unique, multiEntry));
+    return adoptRef(new IDBIndexBackendImpl(database, objectStoreBackend, name,
+                                            storeName, keyPath, unique,
+                                            multiEntry));
   }
   virtual ~IDBIndexBackendImpl();
 
@@ -109,23 +108,21 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                       ExceptionCode&);
 
  private:
-  IDBIndexBackendImpl(IDBBackingStore*,
-                      int64_t databaseId,
+  IDBIndexBackendImpl(const IDBDatabaseBackendImpl*,
                       const IDBObjectStoreBackendImpl*,
-                      int64_t id,
-                      const String& name,
-                      const String& storeName,
-                      const String& keyPath,
-                      bool unique,
-                      bool multiEntry);
-  IDBIndexBackendImpl(IDBBackingStore*,
-                      int64_t databaseId,
+                      int64_t,
+                      const String&,
+                      const String&,
+                      const String&,
+                      bool,
+                      bool);
+  IDBIndexBackendImpl(const IDBDatabaseBackendImpl*,
                       const IDBObjectStoreBackendImpl*,
-                      const String& name,
-                      const String& storeName,
-                      const String& keyPath,
-                      bool unique,
-                      bool multiEntry);
+                      const String&,
+                      const String&,
+                      const String&,
+                      bool,
+                      bool);
 
   static void openCursorInternal(ScriptExecutionContext*,
                                  PassRefPtr<IDBIndexBackendImpl>,
@@ -147,9 +144,13 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
 
   static const int64_t InvalidId = 0;
 
-  RefPtr<IDBBackingStore> m_backingStore;
+  PassRefPtr<IDBBackingStore> backingStore() const {
+    return m_database->backingStore();
+  }
+  int64_t databaseId() const { return m_database->id(); }
 
-  int64_t m_databaseId;
+  const IDBDatabaseBackendImpl* m_database;
+
   const IDBObjectStoreBackendImpl* m_objectStoreBackend;
   int64_t m_id;
   String m_name;
