@@ -280,6 +280,7 @@ Settings::Settings(Page* page)
 #endif
       ,
       m_threadedAnimationEnabled(false),
+      m_shouldRespectImageOrientation(false),
       m_loadsImagesAutomaticallyTimer(
           this,
           &Settings::loadsImagesAutomaticallyTimerFired) {
