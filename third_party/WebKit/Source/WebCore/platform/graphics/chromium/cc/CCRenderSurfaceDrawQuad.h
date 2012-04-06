@@ -41,9 +41,11 @@ class CCRenderSurfaceDrawQuad : public CCDrawQuad {
       const CCSharedQuadState*,
       const IntRect&,
       CCLayerImpl*,
-      const FloatRect& surfaceDamageRect);
+      const FloatRect& surfaceDamageRect,
+      bool isReplica);
 
   CCLayerImpl* layer() const { return m_layer; }
+  bool isReplica() const { return m_isReplica; }
 
   // The surface damage rect for the target surface this quad draws into.
   // FIXME: This can be removed once render surfaces get their own layer type.
@@ -53,10 +55,12 @@ class CCRenderSurfaceDrawQuad : public CCDrawQuad {
   CCRenderSurfaceDrawQuad(const CCSharedQuadState*,
                           const IntRect&,
                           CCLayerImpl*,
-                          const FloatRect& surfaceDamageRect);
+                          const FloatRect& surfaceDamageRect,
+                          bool isReplica);
 
   CCLayerImpl* m_layer;
   FloatRect m_surfaceDamageRect;
+  bool m_isReplica;
 };
 }
 
