@@ -33,7 +33,6 @@
 
 #if ENABLE(MUTATION_OBSERVERS)
 
-#include "ContainerNode.h"
 #include "Document.h"
 #include "Node.h"
 #include "WebKitMutationObserver.h"
@@ -61,9 +60,9 @@ class ChildListMutationScope {
       MutationAccumulationRouter::instance()->decrementScopingLevel(m_target);
   }
 
-  void childrenAdded(const NodeVector& children) {
+  void childAdded(Node* child) {
     if (m_target)
-      MutationAccumulationRouter::instance()->childrenAdded(m_target, children);
+      MutationAccumulationRouter::instance()->childAdded(m_target, child);
   }
 
   void willRemoveChild(Node* child) {
@@ -85,7 +84,7 @@ class ChildListMutationScope {
     void incrementScopingLevel(Node*);
     void decrementScopingLevel(Node*);
 
-    void childrenAdded(Node* target, const NodeVector& children);
+    void childAdded(Node* target, Node* child);
     void willRemoveChild(Node* target, Node* child);
 
    private:
