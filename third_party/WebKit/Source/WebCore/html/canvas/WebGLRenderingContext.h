@@ -800,6 +800,9 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   // and the function returns true if that clear is now unnecessary.
   bool clearIfComposited(GC3Dbitfield clearMask = 0);
 
+  // Helper to restore state that clearing the framebuffer may destroy.
+  void restoreStateAfterClear();
+
   void texImage2DBase(GC3Denum target,
                       GC3Dint level,
                       GC3Denum internalformat,
