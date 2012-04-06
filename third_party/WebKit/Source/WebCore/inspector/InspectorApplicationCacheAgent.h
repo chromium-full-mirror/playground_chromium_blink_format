@@ -98,9 +98,12 @@ class InspectorApplicationCacheAgent
   PassRefPtr<TypeBuilder::ApplicationCache::ApplicationCache>
   buildObjectForApplicationCache(const ApplicationCacheHost::ResourceInfoList&,
                                  const ApplicationCacheHost::CacheInfo&);
-  PassRefPtr<InspectorArray> buildArrayForApplicationCacheResources(
+  PassRefPtr<TypeBuilder::Array<
+      TypeBuilder::ApplicationCache::ApplicationCacheResource>>
+  buildArrayForApplicationCacheResources(
       const ApplicationCacheHost::ResourceInfoList&);
-  PassRefPtr<InspectorObject> buildObjectForApplicationCacheResource(
+  PassRefPtr<TypeBuilder::ApplicationCache::ApplicationCacheResource>
+  buildObjectForApplicationCacheResource(
       const ApplicationCacheHost::ResourceInfo&);
 
   DocumentLoader* assertFrameWithDocumentLoader(ErrorString*, String frameId);

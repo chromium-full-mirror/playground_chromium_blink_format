@@ -979,7 +979,7 @@ PassRefPtr<TypeBuilder::Page::Frame> InspectorPageAgent::buildObjectForFrame(
 
 PassRefPtr<TypeBuilder::Page::FrameResourceTree>
 InspectorPageAgent::buildObjectForFrameTree(Frame* frame) {
-  RefPtr<InspectorObject> frameObject = buildObjectForFrame(frame);
+  RefPtr<TypeBuilder::Page::Frame> frameObject = buildObjectForFrame(frame);
   RefPtr<TypeBuilder::Array<TypeBuilder::Page::FrameResourceTree::Resources>>
       subresources = TypeBuilder::Array<
           TypeBuilder::Page::FrameResourceTree::Resources>::create();

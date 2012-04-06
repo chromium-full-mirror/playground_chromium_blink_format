@@ -80,14 +80,15 @@ class InspectorCSSId {
   const String& styleSheetId() const { return m_styleSheetId; }
   unsigned ordinal() const { return m_ordinal; }
 
-  PassRefPtr<TypeBuilder::CSS::CSSStyleId> asProtocolValue() const {
+  // ID type is either TypeBuilder::CSS::CSSStyleId or
+  // TypeBuilder::CSS::CSSRuleId.
+  template <typename ID>
+  PassRefPtr<ID> asProtocolValue() const {
     if (isEmpty())
       return 0;
 
-    RefPtr<TypeBuilder::CSS::CSSStyleId> result =
-        TypeBuilder::CSS::CSSStyleId::create()
-            .setStyleSheetId(m_styleSheetId)
-            .setOrdinal(m_ordinal);
+    RefPtr<ID> result =
+        ID::create().setStyleSheetId(m_styleSheetId).setOrdinal(m_ordinal);
     return result.release();
   }
 
@@ -176,7 +177,7 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   static PassRefPtr<InspectorStyleSheet> create(
       const String& id,
       PassRefPtr<CSSStyleSheet> pageStyleSheet,
-      const String& origin,
+      TypeBuilder::CSS::CSSRule::Origin::Enum,
       const String& documentURL,
       Listener*);
   static String styleSheetURL(CSSStyleSheet* pageStyleSheet);
@@ -224,11 +225,14 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
  protected:
   InspectorStyleSheet(const String& id,
                       PassRefPtr<CSSStyleSheet> pageStyleSheet,
-                      const String& origin,
+                      TypeBuilder::CSS::CSSRule::Origin::Enum,
                       const String& documentURL,
                       Listener*);
 
-  bool canBind() const { return m_origin != "userAgent" && m_origin != "user"; }
+  bool canBind() const {
+    return m_origin != TypeBuilder::CSS::CSSRule::Origin::User_agent &&
+           m_origin != TypeBuilder::CSS::CSSRule::Origin::User;
+  }
   InspectorCSSId ruleOrStyleId(CSSStyleDeclaration* style) const;
   virtual Document* ownerDocument() const;
   virtual RefPtr<CSSRuleSourceData> ruleSourceDataFor(
@@ -259,11 +263,12 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   bool originalStyleSheetText(String* result) const;
   bool resourceStyleSheetText(String* result) const;
   bool inlineStyleSheetText(String* result) const;
-  PassRefPtr<InspectorArray> buildArrayForRuleList(CSSRuleList*);
+  PassRefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>>
+  buildArrayForRuleList(CSSRuleList*);
 
   String m_id;
   RefPtr<CSSStyleSheet> m_pageStyleSheet;
-  String m_origin;
+  TypeBuilder::CSS::CSSRule::Origin::Enum m_origin;
   String m_documentURL;
   bool m_isRevalidating;
   ParsedStyleSheet* m_parsedStyleSheet;
@@ -277,7 +282,7 @@ class InspectorStyleSheetForInlineStyle : public InspectorStyleSheet {
   static PassRefPtr<InspectorStyleSheetForInlineStyle> create(
       const String& id,
       PassRefPtr<Element>,
-      const String& origin,
+      TypeBuilder::CSS::CSSRule::Origin::Enum,
       Listener*);
 
   void didModifyElementAttribute();
@@ -290,7 +295,7 @@ class InspectorStyleSheetForInlineStyle : public InspectorStyleSheet {
  protected:
   InspectorStyleSheetForInlineStyle(const String& id,
                                     PassRefPtr<Element>,
-                                    const String& origin,
+                                    TypeBuilder::CSS::CSSRule::Origin::Enum,
                                     Listener*);
 
   virtual Document* ownerDocument() const;

@@ -269,7 +269,8 @@ PassRefPtr<TypeBuilder::CSS::CSSStyle> InspectorStyle::buildObjectForStyle()
     const {
   RefPtr<TypeBuilder::CSS::CSSStyle> result = styleWithProperties();
   if (!m_styleId.isEmpty())
-    result->setStyleId(m_styleId.asProtocolValue());
+    result->setStyleId(
+        m_styleId.asProtocolValue<TypeBuilder::CSS::CSSStyleId>());
 
   result->setWidth(m_style->getPropertyValue("width"));
   result->setHeight(m_style->getPropertyValue("height"));
@@ -751,7 +752,7 @@ NewLineAndWhitespace& InspectorStyle::newLineAndWhitespaceDelimiters() const {
 PassRefPtr<InspectorStyleSheet> InspectorStyleSheet::create(
     const String& id,
     PassRefPtr<CSSStyleSheet> pageStyleSheet,
-    const String& origin,
+    TypeBuilder::CSS::CSSRule::Origin::Enum origin,
     const String& documentURL,
     Listener* listener) {
   return adoptRef(new InspectorStyleSheet(id, pageStyleSheet, origin,
@@ -768,7 +769,7 @@ String InspectorStyleSheet::styleSheetURL(CSSStyleSheet* pageStyleSheet) {
 InspectorStyleSheet::InspectorStyleSheet(
     const String& id,
     PassRefPtr<CSSStyleSheet> pageStyleSheet,
-    const String& origin,
+    TypeBuilder::CSS::CSSRule::Origin::Enum origin,
     const String& documentURL,
     Listener* listener)
     : m_id(id),
@@ -970,13 +971,13 @@ PassRefPtr<TypeBuilder::CSS::CSSRule> InspectorStyleSheet::buildObjectForRule(
 
   // "sourceURL" is present only for regular rules, otherwise "origin" should be
   // used in the frontend.
-  if (m_origin == "regular")
+  if (m_origin == TypeBuilder::CSS::CSSRule::Origin::Regular)
     result->setSourceURL(finalURL());
 
   if (canBind()) {
     InspectorCSSId id(ruleId(rule));
     if (!id.isEmpty())
-      result->setRuleId(id.asProtocolValue());
+      result->setRuleId(id.asProtocolValue<TypeBuilder::CSS::CSSRuleId>());
   }
 
   RefPtr<CSSRuleSourceData> sourceData;
@@ -1285,7 +1286,8 @@ bool InspectorStyleSheet::originalStyleSheetText(String* result) const {
 }
 
 bool InspectorStyleSheet::resourceStyleSheetText(String* result) const {
-  if (m_origin == "user" || m_origin == "user-agent")
+  if (m_origin == TypeBuilder::CSS::CSSRule::Origin::User ||
+      m_origin == TypeBuilder::CSS::CSSRule::Origin::User_agent)
     return false;
 
   if (!m_pageStyleSheet || !ownerDocument() || !ownerDocument()->frame())
@@ -1318,9 +1320,10 @@ bool InspectorStyleSheet::inlineStyleSheetText(String* result) const {
   return true;
 }
 
-PassRefPtr<InspectorArray> InspectorStyleSheet::buildArrayForRuleList(
-    CSSRuleList* ruleList) {
-  RefPtr<InspectorArray> result = InspectorArray::create();
+PassRefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>>
+InspectorStyleSheet::buildArrayForRuleList(CSSRuleList* ruleList) {
+  RefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>> result =
+      TypeBuilder::Array<TypeBuilder::CSS::CSSRule>::create();
   if (!ruleList)
     return result.release();
 
@@ -1329,7 +1332,7 @@ PassRefPtr<InspectorArray> InspectorStyleSheet::buildArrayForRuleList(
   collectFlatRules(refRuleList, &rules);
 
   for (unsigned i = 0, size = rules.size(); i < size; ++i)
-    result->pushObject(buildObjectForRule(rules.at(i)));
+    result->addItem(buildObjectForRule(rules.at(i)));
 
   return result.release();
 }
@@ -1410,10 +1413,11 @@ void InspectorStyleSheet::collectFlatRules(PassRefPtr<CSSRuleList> ruleList,
 }
 
 PassRefPtr<InspectorStyleSheetForInlineStyle>
-InspectorStyleSheetForInlineStyle::create(const String& id,
-                                          PassRefPtr<Element> element,
-                                          const String& origin,
-                                          Listener* listener) {
+InspectorStyleSheetForInlineStyle::create(
+    const String& id,
+    PassRefPtr<Element> element,
+    TypeBuilder::CSS::CSSRule::Origin::Enum origin,
+    Listener* listener) {
   return adoptRef(
       new InspectorStyleSheetForInlineStyle(id, element, origin, listener));
 }
@@ -1421,7 +1425,7 @@ InspectorStyleSheetForInlineStyle::create(const String& id,
 InspectorStyleSheetForInlineStyle::InspectorStyleSheetForInlineStyle(
     const String& id,
     PassRefPtr<Element> element,
-    const String& origin,
+    TypeBuilder::CSS::CSSRule::Origin::Enum origin,
     Listener* listener)
     : InspectorStyleSheet(id, 0, origin, "", listener),
       m_element(element),

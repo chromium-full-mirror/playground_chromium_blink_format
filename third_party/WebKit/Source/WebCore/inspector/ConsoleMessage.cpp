@@ -102,60 +102,63 @@ ConsoleMessage::ConsoleMessage(MessageSource s,
 ConsoleMessage::~ConsoleMessage() {}
 
 // Keep in sync with inspector/front-end/ConsoleView.js
-static String messageSourceValue(MessageSource source) {
+static TypeBuilder::Console::ConsoleMessage::Source::Enum messageSourceValue(
+    MessageSource source) {
   switch (source) {
     case HTMLMessageSource:
-      return "html";
+      return TypeBuilder::Console::ConsoleMessage::Source::Html;
     case XMLMessageSource:
-      return "xml";
+      return TypeBuilder::Console::ConsoleMessage::Source::Xml;
     case JSMessageSource:
-      return "javascript";
+      return TypeBuilder::Console::ConsoleMessage::Source::Javascript;
     case NetworkMessageSource:
-      return "network";
+      return TypeBuilder::Console::ConsoleMessage::Source::Network;
     case ConsoleAPIMessageSource:
-      return "console-api";
+      return TypeBuilder::Console::ConsoleMessage::Source::Console_api;
     case OtherMessageSource:
-      return "other";
+      return TypeBuilder::Console::ConsoleMessage::Source::Other;
   }
-  return "other";
+  return TypeBuilder::Console::ConsoleMessage::Source::Other;
 }
 
-static String messageTypeValue(MessageType type) {
+static TypeBuilder::Console::ConsoleMessage::Type::Enum messageTypeValue(
+    MessageType type) {
   switch (type) {
     case LogMessageType:
-      return "log";
+      return TypeBuilder::Console::ConsoleMessage::Type::Log;
     case DirMessageType:
-      return "dir";
+      return TypeBuilder::Console::ConsoleMessage::Type::Dir;
     case DirXMLMessageType:
-      return "dirXML";
+      return TypeBuilder::Console::ConsoleMessage::Type::Dirxml;
     case TraceMessageType:
-      return "trace";
+      return TypeBuilder::Console::ConsoleMessage::Type::Trace;
     case StartGroupMessageType:
-      return "startGroup";
+      return TypeBuilder::Console::ConsoleMessage::Type::StartGroup;
     case StartGroupCollapsedMessageType:
-      return "startGroupCollapsed";
+      return TypeBuilder::Console::ConsoleMessage::Type::StartGroupCollapsed;
     case EndGroupMessageType:
-      return "endGroup";
+      return TypeBuilder::Console::ConsoleMessage::Type::EndGroup;
     case AssertMessageType:
-      return "assert";
+      return TypeBuilder::Console::ConsoleMessage::Type::Assert;
   }
-  return "log";
+  return TypeBuilder::Console::ConsoleMessage::Type::Log;
 }
 
-static String messageLevelValue(MessageLevel level) {
+static TypeBuilder::Console::ConsoleMessage::Level::Enum messageLevelValue(
+    MessageLevel level) {
   switch (level) {
     case TipMessageLevel:
-      return "tip";
+      return TypeBuilder::Console::ConsoleMessage::Level::Tip;
     case LogMessageLevel:
-      return "log";
+      return TypeBuilder::Console::ConsoleMessage::Level::Log;
     case WarningMessageLevel:
-      return "warning";
+      return TypeBuilder::Console::ConsoleMessage::Level::Warning;
     case ErrorMessageLevel:
-      return "error";
+      return TypeBuilder::Console::ConsoleMessage::Level::Error;
     case DebugMessageLevel:
-      return "debug";
+      return TypeBuilder::Console::ConsoleMessage::Level::Debug;
   }
-  return "log";
+  return TypeBuilder::Console::ConsoleMessage::Level::Log;
 }
 
 void ConsoleMessage::addToFrontend(
@@ -177,15 +180,16 @@ void ConsoleMessage::addToFrontend(
     InjectedScript injectedScript =
         injectedScriptManager->injectedScriptFor(m_arguments->globalState());
     if (!injectedScript.hasNoValue()) {
-      RefPtr<InspectorArray> jsonArgs = InspectorArray::create();
+      RefPtr<TypeBuilder::Array<TypeBuilder::Runtime::RemoteObject>> jsonArgs =
+          TypeBuilder::Array<TypeBuilder::Runtime::RemoteObject>::create();
       for (unsigned i = 0; i < m_arguments->argumentCount(); ++i) {
-        RefPtr<InspectorValue> inspectorValue =
+        RefPtr<TypeBuilder::Runtime::RemoteObject> inspectorValue =
             injectedScript.wrapObject(m_arguments->argumentAt(i), "console");
         if (!inspectorValue) {
           ASSERT_NOT_REACHED();
           return;
         }
-        jsonArgs->pushValue(inspectorValue);
+        jsonArgs->addItem(inspectorValue);
       }
       jsonObj->setParameters(jsonArgs);
     }
