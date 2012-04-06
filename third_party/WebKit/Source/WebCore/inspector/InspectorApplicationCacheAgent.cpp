@@ -233,7 +233,7 @@ InspectorApplicationCacheAgent::buildObjectForApplicationCacheResource(
   RefPtr<TypeBuilder::ApplicationCache::ApplicationCacheResource> value =
       TypeBuilder::ApplicationCache::ApplicationCacheResource::create()
           .setUrl(resourceInfo.m_resource.string())
-          .setSize(resourceInfo.m_size)
+          .setSize(static_cast<int>(resourceInfo.m_size))
           .setType(types);
   return value;
 }
