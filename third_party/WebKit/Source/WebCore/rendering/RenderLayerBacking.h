@@ -111,7 +111,7 @@ class RenderLayerBacking : public GraphicsLayerClient {
   // This returns false for other layers, and when the document layer actually
   // needs to paint into its backing store
   // for some reason.
-  bool paintingGoesToWindow() const;
+  bool paintsIntoWindow() const;
 
   void setContentsNeedDisplay();
   // r is in the coordinate space of the layer's render object
