@@ -140,7 +140,6 @@ void ChildListMutationScope::MutationAccumulator::willRemoveChild(
 }
 
 void ChildListMutationScope::MutationAccumulator::enqueueMutationRecord() {
-  ASSERT(!isEmpty());
   if (isEmpty()) {
     clear();
     return;
