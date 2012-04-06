@@ -338,8 +338,8 @@ class RenderBlock : public RenderBox {
     return createAnonymousColumnSpanWithParentRenderer(this);
   }
 
-  RenderBlock* createAnonymousBlockWithSameTypeAs(
-      RenderBlock* otherAnonymousBlock) const;
+  virtual RenderBox* createAnonymousBoxWithSameTypeAs(
+      const RenderObject* parent) const OVERRIDE;
 
   static void appendRunsForObject(BidiRunList<BidiRun>&,
                                   int start,
