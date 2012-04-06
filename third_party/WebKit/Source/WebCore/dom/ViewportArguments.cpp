@@ -219,31 +219,27 @@ void restrictScaleFactorToInitialScaleIfNotUserScalable(
 static float numericPrefix(const String& keyString,
                            const String& valueString,
                            Document* document,
-                           bool* ok) {
-  // If a prefix of property-value can be converted to a number using strtod,
-  // the value will be that number. The remainder of the string is ignored.
-  // So when String::toFloat says there is an error, it may be a false positive,
-  // and we should check if the valueString prefix was a number.
-
-  bool didReadNumber;
+                           bool* ok = 0) {
+  size_t parsedLength;
   float value;
   if (valueString.is8Bit())
-    value = WTF::charactersToFloatIgnoringJunk(
-        valueString.characters8(), valueString.length(), ok, &didReadNumber);
+    value = charactersToFloat(valueString.characters8(), valueString.length(),
+                              parsedLength);
   else
-    value = WTF::charactersToFloatIgnoringJunk(
-        valueString.characters16(), valueString.length(), ok, &didReadNumber);
-  if (!*ok) {
-    if (!didReadNumber) {
-      ASSERT(isnan(value) || !value);
-      reportViewportWarning(document, UnrecognizedViewportArgumentValueError,
-                            valueString, keyString);
-      return value;
-    }
-    *ok = true;
+    value = charactersToFloat(valueString.characters16(), valueString.length(),
+                              parsedLength);
+  if (!parsedLength) {
+    reportViewportWarning(document, UnrecognizedViewportArgumentValueError,
+                          valueString, keyString);
+    if (ok)
+      *ok = false;
+    return 0;
+  }
+  if (parsedLength < valueString.length())
     reportViewportWarning(document, TruncatedViewportArgumentValueError,
                           valueString, keyString);
-  }
+  if (ok)
+    *ok = true;
   return value;
 }
 
@@ -262,10 +258,7 @@ static float findSizeValue(const String& keyString,
   if (equalIgnoringCase(valueString, "device-height"))
     return ViewportArguments::ValueDeviceHeight;
 
-  bool ok;
-  float value = numericPrefix(keyString, valueString, document, &ok);
-  if (!ok)
-    return float(0.0);
+  float value = numericPrefix(keyString, valueString, document);
 
   if (value < 0)
     return ViewportArguments::ValueAuto;
@@ -283,20 +276,17 @@ static float findScaleValue(const String& keyString,
   // 5) no and unknown values are translated to 0.0
 
   if (equalIgnoringCase(valueString, "yes"))
-    return float(1.0);
+    return 1;
   if (equalIgnoringCase(valueString, "no"))
-    return float(0.0);
+    return 0;
   if (equalIgnoringCase(valueString, "desktop-width"))
-    return float(10.0);
+    return 10;
   if (equalIgnoringCase(valueString, "device-width"))
-    return float(10.0);
+    return 10;
   if (equalIgnoringCase(valueString, "device-height"))
-    return float(10.0);
+    return 10;
 
-  bool ok;
-  float value = numericPrefix(keyString, valueString, document, &ok);
-  if (!ok)
-    return float(0.0);
+  float value = numericPrefix(keyString, valueString, document);
 
   if (value < 0)
     return ViewportArguments::ValueAuto;
@@ -327,10 +317,7 @@ static float findUserScalableValue(const String& keyString,
   if (equalIgnoringCase(valueString, "device-height"))
     return 1;
 
-  bool ok;
-  float value = numericPrefix(keyString, valueString, document, &ok);
-  if (!ok)
-    return 0;
+  float value = numericPrefix(keyString, valueString, document);
 
   if (fabs(value) < 1)
     return 0;
