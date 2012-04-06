@@ -461,6 +461,8 @@ class Editor {
   void deletedAutocorrectionAtPosition(const Position&,
                                        const String& originalString);
 
+  void simplifyMarkup(Node* startNode, Node* endNode);
+
   void deviceScaleFactorChanged();
 
   EditorParagraphSeparator defaultParagraphSeparator() const {
