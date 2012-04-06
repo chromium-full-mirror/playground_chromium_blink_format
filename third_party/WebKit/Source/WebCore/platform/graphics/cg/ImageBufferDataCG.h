@@ -62,14 +62,16 @@ class ImageBufferData {
   PassRefPtr<ByteArray> getData(const IntRect& rect,
                                 const IntSize& size,
                                 bool accelerateRendering,
-                                bool unmultiplied) const;
+                                bool unmultiplied,
+                                float resolutionScale) const;
   void putData(ByteArray*& source,
                const IntSize& sourceSize,
                const IntRect& sourceRect,
                const IntPoint& destPoint,
                const IntSize& size,
                bool accelerateRendering,
-               bool unmultiplied);
+               bool unmultiplied,
+               float resolutionScale);
 };
 
 }  // namespace WebCore

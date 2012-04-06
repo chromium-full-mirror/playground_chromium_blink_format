@@ -87,11 +87,14 @@ ImageBufferData::ImageBufferData(const IntSize& size)
 }
 
 ImageBuffer::ImageBuffer(const IntSize& size,
+                         float resolutionScale,
                          ColorSpace colorSpace,
                          RenderingMode,
                          DeferralMode,
                          bool& success)
-    : m_data(size), m_size(size) {
+    : m_data(size), m_size(size), m_logicalSize(size) {
+  // FIXME: Respect resoutionScale to support high-DPI canvas.
+  UNUSED_PARAM(resolutionScale);
   // FIXME: colorSpace is not used
   UNUSED_PARAM(colorSpace);
 
