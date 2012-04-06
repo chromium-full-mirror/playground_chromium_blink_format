@@ -142,7 +142,13 @@ class PopupContainer : public FramelessScrollView {
 
   PopupContainerSettings m_settings;
   PopupType m_popupType;
+
+  // This contains the "ideal" dimensions and position for the popup
+  // (PopupContainer's frameRect() location should always be (0, 0), since
+  // it is rendered inside (and relative to) a WebWidget, which should get
+  // the actual popup position through chromeClientChromium()).
   IntRect m_originalFrameRect;
+
   // Whether the popup is currently open.
   bool m_popupOpen;
 };
