@@ -392,5 +392,4 @@ class ChromeClient {
   virtual ~ChromeClient() {}
 };
 }
-
 #endif  // ChromeClient_h
