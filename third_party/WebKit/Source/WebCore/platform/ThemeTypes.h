@@ -56,7 +56,6 @@ enum ControlPart {
   DefaultButtonPart,
   InnerSpinButtonPart,
   InputSpeechButtonPart,
-  ListButtonPart,
   ListboxPart,
   ListItemPart,
   MediaEnterFullscreenButtonPart,

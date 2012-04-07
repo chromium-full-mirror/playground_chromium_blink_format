@@ -653,7 +653,6 @@ void RenderThemeQtMobile::computeSizeBasedOnStyle(
     }
     case PushButtonPart:
     case SquareButtonPart:
-    case ListButtonPart:
     case DefaultButtonPart:
     case ButtonPart:
     case MenulistPart: {

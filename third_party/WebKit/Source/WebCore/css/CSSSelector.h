@@ -170,7 +170,6 @@ class CSSSelector {
     PseudoSingleButton,
     PseudoNoButton,
     PseudoSelection,
-    PseudoInputListButton,
     PseudoLeftPage,
     PseudoRightPage,
     PseudoFirstPage,
