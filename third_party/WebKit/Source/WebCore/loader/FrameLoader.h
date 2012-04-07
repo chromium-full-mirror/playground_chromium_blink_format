@@ -198,7 +198,6 @@ class FrameLoader {
   bool isHostedByObjectElement() const;
   bool isLoadingMainFrame() const;
 
-  void finishedLoadingDocument(DocumentLoader*);
   bool isReplacing() const;
   void setReplacing();
   bool subframeIsLoading() const;
@@ -334,10 +333,6 @@ class FrameLoader {
   }
 
   NetworkingContext* networkingContext() const;
-
-#if ENABLE(WEB_ARCHIVE) || ENABLE(MHTML)
-  Archive* archive() const { return m_archive.get(); }
-#endif
 
  private:
   bool allChildrenAreComplete()
@@ -541,10 +536,6 @@ class FrameLoader {
   SandboxFlags m_forcedSandboxFlags;
 
   RefPtr<FrameNetworkingContext> m_networkingContext;
-
-#if ENABLE(WEB_ARCHIVE) || ENABLE(MHTML)
-  RefPtr<Archive> m_archive;
-#endif
 
   KURL m_previousUrl;
   RefPtr<HistoryItem> m_requestedHistoryItem;
