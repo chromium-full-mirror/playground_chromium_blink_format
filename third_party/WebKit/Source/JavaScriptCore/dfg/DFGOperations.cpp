@@ -1292,13 +1292,13 @@ void DFG_OPERATION debugOperationPrintSpeculationFailure(ExecState* exec,
   dataLog(
       "Speculation failure in %p at @%u with executeCounter = %d, "
       "reoptimizationRetryCounter = %u, optimizationDelayCounter = %u, "
-      "success/fail %u/%u\n",
+      "success/fail %u/(%u+%u)\n",
       codeBlock, debugInfo->nodeIndex,
       alternative ? alternative->jitExecuteCounter() : 0,
       alternative ? alternative->reoptimizationRetryCounter() : 0,
       alternative ? alternative->optimizationDelayCounter() : 0,
       codeBlock->speculativeSuccessCounter(),
-      codeBlock->speculativeFailCounter());
+      codeBlock->speculativeFailCounter(), codeBlock->forcedOSRExitCounter());
 }
 #endif
 
