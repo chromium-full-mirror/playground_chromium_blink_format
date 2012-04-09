@@ -470,7 +470,7 @@ GraphicsContext* FilterEffectRendererHelper::applyFilterEffect() {
 
   m_savedGraphicsContext->drawImageBuffer(
       filter->output(), m_renderLayer->renderer()->style()->colorSpace(),
-      destRect, CompositeSourceOver);
+      pixelSnappedIntRect(destRect), CompositeSourceOver);
 
   return m_savedGraphicsContext;
 }
