@@ -89,6 +89,7 @@ bool QtTapGestureRecognizer::recognize(const QTouchEvent* event,
         m_eventHandler->handlePotentialSingleTapEvent(
             QTouchEvent::TouchPoint());
         m_eventHandler->handleDoubleTapEvent(touchPoint);
+        reset();
       }
 
       break;
