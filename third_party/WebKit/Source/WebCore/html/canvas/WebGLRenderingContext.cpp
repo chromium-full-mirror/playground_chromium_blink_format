@@ -172,6 +172,13 @@ bool validateCharacter(unsigned char c) {
   return false;
 }
 
+bool isPrefixReserved(const String& name) {
+  if (name.startsWith("gl_") || name.startsWith("webgl_") ||
+      name.startsWith("_webgl_"))
+    return true;
+  return false;
+}
+
 // Strips comments from shader text. This allows non-ASCII characters
 // to be used in comments without potentially breaking OpenGL
 // implementations not expecting characters outside the GLSL ES set.
@@ -872,6 +879,16 @@ void WebGLRenderingContext::bindAttribLocation(WebGLProgram* program,
     return;
   if (!validateString("bindAttribLocation", name))
     return;
+  if (isPrefixReserved(name)) {
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION,
+                      "bindAttribLocation", "reserved prefix");
+    return;
+  }
+  if (index >= m_maxVertexAttribs) {
+    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "bindAttribLocation",
+                      "index out of range");
+    return;
+  }
   m_context->bindAttribLocation(objectOrZero(program), index, name);
   cleanupAfterGraphicsCall(false);
 }
@@ -2405,12 +2422,19 @@ bool WebGLRenderingContext::getAttachedShaders(
 
 GC3Dint WebGLRenderingContext::getAttribLocation(WebGLProgram* program,
                                                  const String& name) {
-  if (isContextLost())
+  if (isContextLost() || !validateWebGLObject("getAttribLocation", program))
     return -1;
   if (!validateLocationLength("getAttribLocation", name))
     return -1;
   if (!validateString("getAttribLocation", name))
     return -1;
+  if (isPrefixReserved(name))
+    return -1;
+  if (!program->getLinkStatus()) {
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "getAttribLocation",
+                      "program not linked");
+    return 0;
+  }
   return m_context->getAttribLocation(objectOrZero(program), name);
 }
 
@@ -3253,6 +3277,13 @@ PassRefPtr<WebGLUniformLocation> WebGLRenderingContext::getUniformLocation(
     return 0;
   if (!validateString("getUniformLocation", name))
     return 0;
+  if (isPrefixReserved(name))
+    return 0;
+  if (!program->getLinkStatus()) {
+    synthesizeGLError(GraphicsContext3D::INVALID_OPERATION,
+                      "getUniformLocation", "program not linked");
+    return 0;
+  }
   WebGLStateRestorer(this, false);
   GC3Dint uniformLocation =
       m_context->getUniformLocation(objectOrZero(program), name);
