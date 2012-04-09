@@ -885,7 +885,7 @@ bool StylePropertySet::removePropertiesInSet(const CSSPropertyID* set,
 
   // FIXME: This is always used with static sets and in that case constructing
   // the hash repeatedly is pretty pointless.
-  HashSet<int> toRemove;
+  HashSet<CSSPropertyID> toRemove;
   for (unsigned i = 0; i < length; ++i)
     toRemove.add(set[i]);
 

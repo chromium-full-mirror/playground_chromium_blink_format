@@ -25,6 +25,7 @@
 #ifndef KeyframeList_h
 #define KeyframeList_h
 
+#include "CSSPropertyNames.h"
 #include <wtf/Vector.h>
 #include <wtf/HashSet.h>
 #include <wtf/RefPtr.h>
@@ -40,9 +41,11 @@ class KeyframeValue {
   KeyframeValue(float key, PassRefPtr<RenderStyle> style)
       : m_key(key), m_style(style) {}
 
-  void addProperty(int prop) { m_properties.add(prop); }
-  bool containsProperty(int prop) const { return m_properties.contains(prop); }
-  const HashSet<int>& properties() const { return m_properties; }
+  void addProperty(CSSPropertyID prop) { m_properties.add(prop); }
+  bool containsProperty(CSSPropertyID prop) const {
+    return m_properties.contains(prop);
+  }
+  const HashSet<CSSPropertyID>& properties() const { return m_properties; }
 
   float key() const { return m_key; }
   void setKey(float key) { m_key = key; }
@@ -52,7 +55,8 @@ class KeyframeValue {
 
  private:
   float m_key;
-  HashSet<int> m_properties;  // The properties specified in this keyframe.
+  HashSet<CSSPropertyID>
+      m_properties;  // The properties specified in this keyframe.
   RefPtr<RenderStyle> m_style;
 };
 
@@ -72,12 +76,14 @@ class KeyframeList {
 
   void insert(const KeyframeValue& keyframe);
 
-  void addProperty(int prop) { m_properties.add(prop); }
-  bool containsProperty(int prop) const { return m_properties.contains(prop); }
-  HashSet<int>::const_iterator beginProperties() const {
+  void addProperty(CSSPropertyID prop) { m_properties.add(prop); }
+  bool containsProperty(CSSPropertyID prop) const {
+    return m_properties.contains(prop);
+  }
+  HashSet<CSSPropertyID>::const_iterator beginProperties() const {
     return m_properties.begin();
   }
-  HashSet<int>::const_iterator endProperties() const {
+  HashSet<CSSPropertyID>::const_iterator endProperties() const {
     return m_properties.end();
   }
 
@@ -90,8 +96,8 @@ class KeyframeList {
 
  private:
   AtomicString m_animationName;
-  Vector<KeyframeValue> m_keyframes;  // kept sorted by key
-  HashSet<int> m_properties;          // the properties being animated
+  Vector<KeyframeValue> m_keyframes;    // Kept sorted by key.
+  HashSet<CSSPropertyID> m_properties;  // The properties being animated.
   RenderObject* m_renderer;
 };
 
