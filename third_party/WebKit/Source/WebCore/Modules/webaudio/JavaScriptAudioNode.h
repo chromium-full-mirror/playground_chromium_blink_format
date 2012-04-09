@@ -63,11 +63,12 @@ class JavaScriptAudioNode : public AudioNode, public EventTarget {
   // Lower numbers for bufferSize will result in a lower (better) latency.
   // Higher numbers will be necessary to avoid audio breakup and glitches.
   // The value chosen must carefully balance between latency and audio quality.
-  static PassRefPtr<JavaScriptAudioNode> create(AudioContext*,
-                                                float sampleRate,
-                                                size_t bufferSize,
-                                                unsigned numberOfInputs = 1,
-                                                unsigned numberOfOutputs = 1);
+  static PassRefPtr<JavaScriptAudioNode> create(
+      AudioContext*,
+      float sampleRate,
+      size_t bufferSize,
+      unsigned numberOfInputChannels,
+      unsigned numberOfOutputChannels);
 
   virtual ~JavaScriptAudioNode();
 
@@ -100,8 +101,8 @@ class JavaScriptAudioNode : public AudioNode, public EventTarget {
   JavaScriptAudioNode(AudioContext*,
                       float sampleRate,
                       size_t bufferSize,
-                      unsigned numberOfInputs,
-                      unsigned numberOfOutputs);
+                      unsigned numberOfInputChannels,
+                      unsigned numberOfOutputChannels);
 
   static void fireProcessEventDispatch(void* userData);
   void fireProcessEvent();
