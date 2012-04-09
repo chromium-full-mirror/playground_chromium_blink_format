@@ -677,6 +677,7 @@ class RenderBlock : public RenderBox {
   void forceLayoutInlineChildren() {
     LayoutUnit repaintLogicalTop = 0;
     LayoutUnit repaintLogicalBottom = 0;
+    clearFloats(NormalLayoutPass);
     layoutInlineChildren(true, repaintLogicalTop, repaintLogicalBottom);
   }
 #endif
