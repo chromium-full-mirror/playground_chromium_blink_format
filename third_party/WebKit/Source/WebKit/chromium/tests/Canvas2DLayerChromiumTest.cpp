@@ -102,12 +102,12 @@ class Canvas2DLayerChromiumTest : public Test {
             adoptPtr(new MockCanvasContext()),
             GraphicsContext3D::RenderDirectlyToHostWindow);
 
-    MockCanvasContext& implMock = *static_cast<MockCanvasContext*>(
-        GraphicsContext3DPrivate::extractWebGraphicsContext3D(
-            implContext.get()));
     MockCanvasContext& mainMock = *static_cast<MockCanvasContext*>(
         GraphicsContext3DPrivate::extractWebGraphicsContext3D(
             mainContext.get()));
+    MockCanvasContext& implMock = *static_cast<MockCanvasContext*>(
+        GraphicsContext3DPrivate::extractWebGraphicsContext3D(
+            implContext.get()));
 
     MockTextureAllocator allocatorMock;
     MockTextureCopier copierMock;
@@ -170,6 +170,8 @@ class Canvas2DLayerChromiumTest : public Test {
 
       canvas->updateCompositorResources(implContext.get(), updater);
       canvas->pushPropertiesTo(layerImpl.get());
+
+      updater.update(implContext.get(), 1);
 
       if (threaded)
         EXPECT_EQ(
