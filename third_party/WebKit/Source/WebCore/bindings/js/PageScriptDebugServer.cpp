@@ -65,7 +65,8 @@ PageScriptDebugServer& PageScriptDebugServer::shared() {
   return server;
 }
 
-PageScriptDebugServer::PageScriptDebugServer() : ScriptDebugServer() {}
+PageScriptDebugServer::PageScriptDebugServer()
+    : ScriptDebugServer(), m_pausedPage(0) {}
 
 PageScriptDebugServer::~PageScriptDebugServer() {
   deleteAllValues(m_pageListenersMap);
