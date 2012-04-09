@@ -1,5 +1,6 @@
 /*
  * Copyright 2008, The Android Open Source Project
+ * Copyright (C) 2012 Research In Motion Limited. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -65,7 +66,13 @@ TouchEvent::TouchEvent(TouchList* touches,
                         metaKey),
       m_touches(touches),
       m_targetTouches(targetTouches),
-      m_changedTouches(changedTouches) {
+      m_changedTouches(changedTouches)
+#if PLATFORM(BLACKBERRY)
+      ,
+      m_touchHold(false),
+      m_doubleTap(false)
+#endif
+{
 }
 
 TouchEvent::~TouchEvent() {}
@@ -97,6 +104,10 @@ void TouchEvent::initTouchEvent(TouchList* touches,
   m_shiftKey = shiftKey;
   m_metaKey = metaKey;
   initCoordinates(IntPoint(clientX, clientY));
+#if PLATFORM(BLACKBERRY)
+  m_doubleTap = false;
+  m_touchHold = false;
+#endif
 }
 
 const AtomicString& TouchEvent::interfaceName() const {
