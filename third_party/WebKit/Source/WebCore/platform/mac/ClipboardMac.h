@@ -41,12 +41,19 @@ class ClipboardMac : public Clipboard, public CachedImageClient {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
+  enum ClipboardContents {
+    DragAndDropData,
+    DragAndDropFiles,
+    CopyAndPasteGeneric
+  };
+
   static PassRefPtr<ClipboardMac> create(ClipboardType clipboardType,
                                          const String& pasteboardName,
                                          ClipboardAccessPolicy policy,
+                                         ClipboardContents clipboardContents,
                                          Frame* frame) {
-    return adoptRef(
-        new ClipboardMac(clipboardType, pasteboardName, policy, frame));
+    return adoptRef(new ClipboardMac(clipboardType, pasteboardName, policy,
+                                     clipboardContents, frame));
   }
 
   virtual ~ClipboardMac();
@@ -85,12 +92,14 @@ class ClipboardMac : public Clipboard, public CachedImageClient {
   ClipboardMac(ClipboardType,
                const String& pasteboardName,
                ClipboardAccessPolicy,
+               ClipboardContents,
                Frame*);
 
   void setDragImage(CachedImage*, Node*, const IntPoint&);
 
   String m_pasteboardName;
   int m_changeCount;
+  ClipboardContents m_clipboardContents;
   Frame* m_frame;  // used on the source side to generate dragging images
 };
 }
