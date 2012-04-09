@@ -899,7 +899,7 @@ TEST(TiledLayerChromiumTest, skipsDrawGetsReset) {
   // Initialize without threading support.
   WebKit::WebCompositor::initialize(0);
   FakeCCLayerTreeHostClient fakeCCLayerTreeHostClient;
-  RefPtr<CCLayerTreeHost> ccLayerTreeHost =
+  OwnPtr<CCLayerTreeHost> ccLayerTreeHost =
       CCLayerTreeHost::create(&fakeCCLayerTreeHostClient, CCSettings());
 
   // Create two 300 x 300 tiled layers.
@@ -988,7 +988,7 @@ TEST(TiledLayerChromiumTest, partialUpdates) {
   // Initialize without threading support.
   WebKit::WebCompositor::initialize(0);
   FakeCCLayerTreeHostClient fakeCCLayerTreeHostClient;
-  RefPtr<CCLayerTreeHost> ccLayerTreeHost =
+  OwnPtr<CCLayerTreeHost> ccLayerTreeHost =
       CCLayerTreeHost::create(&fakeCCLayerTreeHostClient, settings);
 
   // Create one 500 x 300 tiled layer.

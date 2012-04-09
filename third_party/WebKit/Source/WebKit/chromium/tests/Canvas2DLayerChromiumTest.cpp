@@ -59,8 +59,8 @@ namespace {
 
 class FakeCCLayerTreeHost : public CCLayerTreeHost {
  public:
-  static PassRefPtr<FakeCCLayerTreeHost> create() {
-    RefPtr<FakeCCLayerTreeHost> host = adoptRef(new FakeCCLayerTreeHost);
+  static PassOwnPtr<FakeCCLayerTreeHost> create() {
+    OwnPtr<FakeCCLayerTreeHost> host = adoptPtr(new FakeCCLayerTreeHost);
     host->initialize();
     return host.release();
   }
@@ -121,7 +121,7 @@ class Canvas2DLayerChromiumTest : public Test {
           webKitPlatformSupport()->createThread("Canvas2DLayerChromiumTest"));
     WebCompositor::initialize(thread.get());
 
-    RefPtr<FakeCCLayerTreeHost> layerTreeHost = FakeCCLayerTreeHost::create();
+    OwnPtr<FakeCCLayerTreeHost> layerTreeHost = FakeCCLayerTreeHost::create();
     // Force an update, so that we get a valid TextureManager.
     layerTreeHost->updateLayers();
 
