@@ -46,7 +46,6 @@
 namespace WebCore {
 
 class Document;
-class Element;
 class RequestAnimationFrameCallback;
 
 class ScriptedAnimationController
@@ -67,8 +66,7 @@ class ScriptedAnimationController
 
   typedef int CallbackId;
 
-  CallbackId registerCallback(PassRefPtr<RequestAnimationFrameCallback>,
-                              Element*);
+  CallbackId registerCallback(PassRefPtr<RequestAnimationFrameCallback>);
   void cancelCallback(CallbackId);
   void serviceScriptedAnimations(DOMTimeStamp);
 
