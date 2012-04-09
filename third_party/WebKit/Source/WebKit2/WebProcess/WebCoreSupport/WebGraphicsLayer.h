@@ -120,7 +120,6 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer,
 
   static void initFactory();
 
-#if USE(TILED_BACKING_STORE)
   // TiledBackingStoreClient
   virtual void tiledBackingStorePaintBegin();
   virtual void tiledBackingStorePaint(GraphicsContext*, const IntRect&);
@@ -141,7 +140,6 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer,
   bool isReadyForTileBufferSwap() const;
   void updateContentBuffers();
   void purgeBackingStores();
-#endif
 
  private:
   virtual void willBeDestroyed();
@@ -161,7 +159,6 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer,
   void createBackingStore();
   HashSet<String> m_transformAnimations;
 
-#if USE(TILED_BACKING_STORE)
   bool selfOrAncestorHaveNonAffineTransforms();
   bool shouldUseTiledBackingStore();
   void adjustContentsScale();
@@ -172,7 +169,6 @@ class WebGraphicsLayer : public WebCore::GraphicsLayer,
   OwnPtr<WebCore::TiledBackingStore> m_mainBackingStore;
   OwnPtr<WebCore::TiledBackingStore> m_previousBackingStore;
   float m_contentsScale;
-#endif
 };
 
 WebGraphicsLayer* toWebGraphicsLayer(GraphicsLayer*);

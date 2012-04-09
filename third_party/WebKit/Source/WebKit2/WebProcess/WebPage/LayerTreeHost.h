@@ -81,7 +81,7 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
   virtual void pauseRendering() {}
   virtual void resumeRendering() {}
 
-#if USE(TILED_BACKING_STORE)
+#if USE(UI_SIDE_COMPOSITING)
   virtual void setVisibleContentsRect(const WebCore::IntRect&,
                                       float scale,
                                       const WebCore::FloatPoint&) {}
@@ -107,7 +107,7 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
 
   WebPage* m_webPage;
 
-#if USE(TILED_BACKING_STORE)
+#if USE(UI_SIDE_COMPOSITING)
   bool m_waitingForUIProcess;
 #endif
 };
