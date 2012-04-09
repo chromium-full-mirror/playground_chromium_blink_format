@@ -51,8 +51,7 @@ void updateRequestForAccessControl(ResourceRequest&,
                                    SecurityOrigin*,
                                    StoredCredentials);
 ResourceRequest createAccessControlPreflightRequest(const ResourceRequest&,
-                                                    SecurityOrigin*,
-                                                    StoredCredentials);
+                                                    SecurityOrigin*);
 
 bool passesAccessControlCheck(const ResourceResponse&,
                               StoredCredentials,

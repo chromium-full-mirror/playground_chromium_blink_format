@@ -107,11 +107,10 @@ void updateRequestForAccessControl(ResourceRequest& request,
 
 ResourceRequest createAccessControlPreflightRequest(
     const ResourceRequest& request,
-    SecurityOrigin* securityOrigin,
-    StoredCredentials allowCredentials) {
+    SecurityOrigin* securityOrigin) {
   ResourceRequest preflightRequest(request.url());
   updateRequestForAccessControl(preflightRequest, securityOrigin,
-                                allowCredentials);
+                                DoNotAllowStoredCredentials);
   preflightRequest.setHTTPMethod("OPTIONS");
   preflightRequest.setHTTPHeaderField("Access-Control-Request-Method",
                                       request.httpMethod());
