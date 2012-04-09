@@ -74,7 +74,6 @@ class HTMLMeterElement : public LabelableElement {
   virtual bool childShouldCreateRenderer(
       const NodeRenderingContext&) const OVERRIDE;
   virtual void parseAttribute(Attribute*) OVERRIDE;
-  virtual void attach();
 
   void didElementStateChange();
   void createShadowSubtree();
