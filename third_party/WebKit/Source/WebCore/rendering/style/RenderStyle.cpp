@@ -989,7 +989,7 @@ void RenderStyle::setBoxShadow(PassOwnPtr<ShadowData> shadowData, bool add) {
 }
 
 static RoundedRect::Radii calcRadiiFor(const BorderData& border,
-                                       LayoutSize size,
+                                       IntSize size,
                                        RenderView* renderView) {
   return RoundedRect::Radii(
       IntSize(
@@ -1051,11 +1051,12 @@ RoundedRect RenderStyle::getRoundedBorderFor(
     RenderView* renderView,
     bool includeLogicalLeftEdge,
     bool includeLogicalRightEdge) const {
-  RoundedRect roundedRect(pixelSnappedIntRect(borderRect));
+  IntRect snappedBorderRect(pixelSnappedIntRect(borderRect));
+  RoundedRect roundedRect(snappedBorderRect);
   if (hasBorderRadius()) {
     RoundedRect::Radii radii =
         calcRadiiFor(surround->border, borderRect.size(), renderView);
-    radii.scale(calcConstraintScaleFor(pixelSnappedIntRect(borderRect), radii));
+    radii.scale(calcConstraintScaleFor(snappedBorderRect, radii));
     roundedRect.includeLogicalEdges(radii, isHorizontalWritingMode(),
                                     includeLogicalLeftEdge,
                                     includeLogicalRightEdge);
