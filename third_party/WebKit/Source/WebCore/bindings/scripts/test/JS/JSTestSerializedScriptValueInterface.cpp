@@ -104,7 +104,7 @@ bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertySlot(
   return getStaticValueSlot<JSTestSerializedScriptValueInterfaceConstructor,
                             JSDOMWrapper>(
       exec, &JSTestSerializedScriptValueInterfaceConstructorTable,
-      static_cast<JSTestSerializedScriptValueInterfaceConstructor*>(cell),
+      jsCast<JSTestSerializedScriptValueInterfaceConstructor*>(cell),
       propertyName, slot);
 }
 
@@ -116,15 +116,14 @@ bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertyDescriptor(
   return getStaticValueDescriptor<
       JSTestSerializedScriptValueInterfaceConstructor, JSDOMWrapper>(
       exec, &JSTestSerializedScriptValueInterfaceConstructorTable,
-      static_cast<JSTestSerializedScriptValueInterfaceConstructor*>(object),
+      jsCast<JSTestSerializedScriptValueInterfaceConstructor*>(object),
       propertyName, descriptor);
 }
 
 EncodedJSValue JSC_HOST_CALL JSTestSerializedScriptValueInterfaceConstructor::
     constructJSTestSerializedScriptValueInterface(ExecState* exec) {
   JSTestSerializedScriptValueInterfaceConstructor* castedThis =
-      static_cast<JSTestSerializedScriptValueInterfaceConstructor*>(
-          exec->callee());
+      jsCast<JSTestSerializedScriptValueInterfaceConstructor*>(exec->callee());
   if (exec->argumentCount() < 2)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   const String& hello(ustringToString(
@@ -276,7 +275,7 @@ JSValue jsTestSerializedScriptValueInterfaceValue(ExecState* exec,
                                                   JSValue slotBase,
                                                   const Identifier&) {
   JSTestSerializedScriptValueInterface* castedThis =
-      static_cast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
+      jsCast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestSerializedScriptValueInterface* impl =
       static_cast<TestSerializedScriptValueInterface*>(castedThis->impl());
@@ -291,7 +290,7 @@ JSValue jsTestSerializedScriptValueInterfaceReadonlyValue(ExecState* exec,
                                                           JSValue slotBase,
                                                           const Identifier&) {
   JSTestSerializedScriptValueInterface* castedThis =
-      static_cast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
+      jsCast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestSerializedScriptValueInterface* impl =
       static_cast<TestSerializedScriptValueInterface*>(castedThis->impl());
@@ -306,7 +305,7 @@ JSValue jsTestSerializedScriptValueInterfaceCachedValue(ExecState* exec,
                                                         JSValue slotBase,
                                                         const Identifier&) {
   JSTestSerializedScriptValueInterface* castedThis =
-      static_cast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
+      jsCast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   if (JSValue cachedValue = castedThis->m_cachedValue.get())
     return cachedValue;
@@ -325,7 +324,7 @@ JSValue jsTestSerializedScriptValueInterfaceCachedReadonlyValue(
     JSValue slotBase,
     const Identifier&) {
   JSTestSerializedScriptValueInterface* castedThis =
-      static_cast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
+      jsCast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   if (JSValue cachedValue = castedThis->m_cachedReadonlyValue.get())
     return cachedValue;
@@ -343,7 +342,7 @@ JSValue jsTestSerializedScriptValueInterfaceConstructor(ExecState* exec,
                                                         JSValue slotBase,
                                                         const Identifier&) {
   JSTestSerializedScriptValueInterface* domObject =
-      static_cast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
+      jsCast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
   return JSTestSerializedScriptValueInterface::getConstructor(
       exec, domObject->globalObject());
 }
@@ -365,7 +364,7 @@ void setJSTestSerializedScriptValueInterfaceValue(ExecState* exec,
                                                   JSObject* thisObject,
                                                   JSValue value) {
   JSTestSerializedScriptValueInterface* castedThis =
-      static_cast<JSTestSerializedScriptValueInterface*>(thisObject);
+      jsCast<JSTestSerializedScriptValueInterface*>(thisObject);
   TestSerializedScriptValueInterface* impl =
       static_cast<TestSerializedScriptValueInterface*>(castedThis->impl());
   impl->setValue(SerializedScriptValue::create(exec, value));
@@ -375,7 +374,7 @@ void setJSTestSerializedScriptValueInterfaceCachedValue(ExecState* exec,
                                                         JSObject* thisObject,
                                                         JSValue value) {
   JSTestSerializedScriptValueInterface* castedThis =
-      static_cast<JSTestSerializedScriptValueInterface*>(thisObject);
+      jsCast<JSTestSerializedScriptValueInterface*>(thisObject);
   TestSerializedScriptValueInterface* impl =
       static_cast<TestSerializedScriptValueInterface*>(castedThis->impl());
   impl->setCachedValue(SerializedScriptValue::create(exec, value));
@@ -385,7 +384,7 @@ JSValue JSTestSerializedScriptValueInterface::getConstructor(
     ExecState* exec,
     JSGlobalObject* globalObject) {
   return getDOMConstructor<JSTestSerializedScriptValueInterfaceConstructor>(
-      exec, static_cast<JSDOMGlobalObject*>(globalObject));
+      exec, jsCast<JSDOMGlobalObject*>(globalObject));
 }
 
 EncodedJSValue JSC_HOST_CALL
@@ -395,7 +394,7 @@ jsTestSerializedScriptValueInterfacePrototypeFunctionAcceptTransferList(
   if (!thisValue.inherits(&JSTestSerializedScriptValueInterface::s_info))
     return throwVMTypeError(exec);
   JSTestSerializedScriptValueInterface* castedThis =
-      static_cast<JSTestSerializedScriptValueInterface*>(asObject(thisValue));
+      jsCast<JSTestSerializedScriptValueInterface*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis,
                             &JSTestSerializedScriptValueInterface::s_info);
   TestSerializedScriptValueInterface* impl =
@@ -428,7 +427,7 @@ jsTestSerializedScriptValueInterfacePrototypeFunctionMultiTransferList(
   if (!thisValue.inherits(&JSTestSerializedScriptValueInterface::s_info))
     return throwVMTypeError(exec);
   JSTestSerializedScriptValueInterface* castedThis =
-      static_cast<JSTestSerializedScriptValueInterface*>(asObject(thisValue));
+      jsCast<JSTestSerializedScriptValueInterface*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis,
                             &JSTestSerializedScriptValueInterface::s_info);
   TestSerializedScriptValueInterface* impl =
@@ -500,7 +499,7 @@ bool JSTestSerializedScriptValueInterfaceOwner::isReachableFromOpaqueRoots(
     void*,
     SlotVisitor& visitor) {
   JSTestSerializedScriptValueInterface* jsTestSerializedScriptValueInterface =
-      static_cast<JSTestSerializedScriptValueInterface*>(handle.get().asCell());
+      jsCast<JSTestSerializedScriptValueInterface*>(handle.get().asCell());
   if (!isObservable(jsTestSerializedScriptValueInterface))
     return false;
   UNUSED_PARAM(visitor);
@@ -511,7 +510,7 @@ void JSTestSerializedScriptValueInterfaceOwner::finalize(
     JSC::Handle<JSC::Unknown> handle,
     void* context) {
   JSTestSerializedScriptValueInterface* jsTestSerializedScriptValueInterface =
-      static_cast<JSTestSerializedScriptValueInterface*>(handle.get().asCell());
+      jsCast<JSTestSerializedScriptValueInterface*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestSerializedScriptValueInterface->impl(),
                  jsTestSerializedScriptValueInterface);
@@ -527,8 +526,7 @@ JSC::JSValue toJS(JSC::ExecState* exec,
 TestSerializedScriptValueInterface* toTestSerializedScriptValueInterface(
     JSC::JSValue value) {
   return value.inherits(&JSTestSerializedScriptValueInterface::s_info)
-             ? static_cast<JSTestSerializedScriptValueInterface*>(
-                   asObject(value))
+             ? jsCast<JSTestSerializedScriptValueInterface*>(asObject(value))
                    ->impl()
              : 0;
 }

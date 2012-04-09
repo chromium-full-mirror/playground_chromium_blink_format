@@ -84,7 +84,7 @@ bool JSTestEventTargetConstructor::getOwnPropertySlot(
     PropertySlot& slot) {
   return getStaticValueSlot<JSTestEventTargetConstructor, JSDOMWrapper>(
       exec, &JSTestEventTargetConstructorTable,
-      static_cast<JSTestEventTargetConstructor*>(cell), propertyName, slot);
+      jsCast<JSTestEventTargetConstructor*>(cell), propertyName, slot);
 }
 
 bool JSTestEventTargetConstructor::getOwnPropertyDescriptor(
@@ -94,8 +94,7 @@ bool JSTestEventTargetConstructor::getOwnPropertyDescriptor(
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSTestEventTargetConstructor, JSDOMWrapper>(
       exec, &JSTestEventTargetConstructorTable,
-      static_cast<JSTestEventTargetConstructor*>(object), propertyName,
-      descriptor);
+      jsCast<JSTestEventTargetConstructor*>(object), propertyName, descriptor);
 }
 
 /* Hash table for prototype */
@@ -269,8 +268,7 @@ bool JSTestEventTarget::getOwnPropertySlotByIndex(JSCell* cell,
 JSValue jsTestEventTargetConstructor(ExecState* exec,
                                      JSValue slotBase,
                                      const Identifier&) {
-  JSTestEventTarget* domObject =
-      static_cast<JSTestEventTarget*>(asObject(slotBase));
+  JSTestEventTarget* domObject = jsCast<JSTestEventTarget*>(asObject(slotBase));
   return JSTestEventTarget::getConstructor(exec, domObject->globalObject());
 }
 
@@ -289,7 +287,7 @@ void JSTestEventTarget::getOwnPropertyNames(JSObject* object,
 JSValue JSTestEventTarget::getConstructor(ExecState* exec,
                                           JSGlobalObject* globalObject) {
   return getDOMConstructor<JSTestEventTargetConstructor>(
-      exec, static_cast<JSDOMGlobalObject*>(globalObject));
+      exec, jsCast<JSDOMGlobalObject*>(globalObject));
 }
 
 EncodedJSValue JSC_HOST_CALL
@@ -298,7 +296,7 @@ jsTestEventTargetPrototypeFunctionItem(ExecState* exec) {
   if (!thisValue.inherits(&JSTestEventTarget::s_info))
     return throwVMTypeError(exec);
   JSTestEventTarget* castedThis =
-      static_cast<JSTestEventTarget*>(asObject(thisValue));
+      jsCast<JSTestEventTarget*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestEventTarget::s_info);
   TestEventTarget* impl = static_cast<TestEventTarget*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -323,7 +321,7 @@ jsTestEventTargetPrototypeFunctionAddEventListener(ExecState* exec) {
   if (!thisValue.inherits(&JSTestEventTarget::s_info))
     return throwVMTypeError(exec);
   JSTestEventTarget* castedThis =
-      static_cast<JSTestEventTarget*>(asObject(thisValue));
+      jsCast<JSTestEventTarget*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestEventTarget::s_info);
   TestEventTarget* impl = static_cast<TestEventTarget*>(castedThis->impl());
   if (exec->argumentCount() < 2)
@@ -345,7 +343,7 @@ jsTestEventTargetPrototypeFunctionRemoveEventListener(ExecState* exec) {
   if (!thisValue.inherits(&JSTestEventTarget::s_info))
     return throwVMTypeError(exec);
   JSTestEventTarget* castedThis =
-      static_cast<JSTestEventTarget*>(asObject(thisValue));
+      jsCast<JSTestEventTarget*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestEventTarget::s_info);
   TestEventTarget* impl = static_cast<TestEventTarget*>(castedThis->impl());
   if (exec->argumentCount() < 2)
@@ -368,7 +366,7 @@ jsTestEventTargetPrototypeFunctionDispatchEvent(ExecState* exec) {
   if (!thisValue.inherits(&JSTestEventTarget::s_info))
     return throwVMTypeError(exec);
   JSTestEventTarget* castedThis =
-      static_cast<JSTestEventTarget*>(asObject(thisValue));
+      jsCast<JSTestEventTarget*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestEventTarget::s_info);
   TestEventTarget* impl = static_cast<TestEventTarget*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -396,8 +394,7 @@ void JSTestEventTarget::visitChildren(JSCell* cell, SlotVisitor& visitor) {
 JSValue JSTestEventTarget::indexGetter(ExecState* exec,
                                        JSValue slotBase,
                                        unsigned index) {
-  JSTestEventTarget* thisObj =
-      static_cast<JSTestEventTarget*>(asObject(slotBase));
+  JSTestEventTarget* thisObj = jsCast<JSTestEventTarget*>(asObject(slotBase));
   ASSERT_GC_OBJECT_INHERITS(thisObj, &s_info);
   return toJS(exec, thisObj->globalObject(),
               static_cast<TestEventTarget*>(thisObj->impl())->item(index));
@@ -416,7 +413,7 @@ bool JSTestEventTargetOwner::isReachableFromOpaqueRoots(
     void*,
     SlotVisitor& visitor) {
   JSTestEventTarget* jsTestEventTarget =
-      static_cast<JSTestEventTarget*>(handle.get().asCell());
+      jsCast<JSTestEventTarget*>(handle.get().asCell());
   if (!isObservable(jsTestEventTarget))
     return false;
   UNUSED_PARAM(visitor);
@@ -426,7 +423,7 @@ bool JSTestEventTargetOwner::isReachableFromOpaqueRoots(
 void JSTestEventTargetOwner::finalize(JSC::Handle<JSC::Unknown> handle,
                                       void* context) {
   JSTestEventTarget* jsTestEventTarget =
-      static_cast<JSTestEventTarget*>(handle.get().asCell());
+      jsCast<JSTestEventTarget*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestEventTarget->impl(), jsTestEventTarget);
   jsTestEventTarget->releaseImpl();
@@ -440,7 +437,7 @@ JSC::JSValue toJS(JSC::ExecState* exec,
 
 TestEventTarget* toTestEventTarget(JSC::JSValue value) {
   return value.inherits(&JSTestEventTarget::s_info)
-             ? static_cast<JSTestEventTarget*>(asObject(value))->impl()
+             ? jsCast<JSTestEventTarget*>(asObject(value))->impl()
              : 0;
 }
 }

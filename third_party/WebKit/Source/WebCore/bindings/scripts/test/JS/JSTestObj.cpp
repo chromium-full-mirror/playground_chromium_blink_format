@@ -419,8 +419,8 @@ bool JSTestObjConstructor::getOwnPropertySlot(JSCell* cell,
                                               const Identifier& propertyName,
                                               PropertySlot& slot) {
   return getStaticPropertySlot<JSTestObjConstructor, JSDOMWrapper>(
-      exec, &JSTestObjConstructorTable,
-      static_cast<JSTestObjConstructor*>(cell), propertyName, slot);
+      exec, &JSTestObjConstructorTable, jsCast<JSTestObjConstructor*>(cell),
+      propertyName, slot);
 }
 
 bool JSTestObjConstructor::getOwnPropertyDescriptor(
@@ -429,14 +429,14 @@ bool JSTestObjConstructor::getOwnPropertyDescriptor(
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticPropertyDescriptor<JSTestObjConstructor, JSDOMWrapper>(
-      exec, &JSTestObjConstructorTable,
-      static_cast<JSTestObjConstructor*>(object), propertyName, descriptor);
+      exec, &JSTestObjConstructorTable, jsCast<JSTestObjConstructor*>(object),
+      propertyName, descriptor);
 }
 
 EncodedJSValue JSC_HOST_CALL
 JSTestObjConstructor::constructJSTestObj(ExecState* exec) {
   JSTestObjConstructor* castedThis =
-      static_cast<JSTestObjConstructor*>(exec->callee());
+      jsCast<JSTestObjConstructor*>(exec->callee());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   if (exec->argumentCount() <= 0 || !exec->argument(0).isFunction()) {
@@ -796,7 +796,7 @@ bool JSTestObj::getOwnPropertyDescriptor(JSObject* object,
 JSValue jsTestObjReadOnlyIntAttr(ExecState* exec,
                                  JSValue slotBase,
                                  const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->readOnlyIntAttr());
@@ -806,7 +806,7 @@ JSValue jsTestObjReadOnlyIntAttr(ExecState* exec,
 JSValue jsTestObjReadOnlyStringAttr(ExecState* exec,
                                     JSValue slotBase,
                                     const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsString(exec, impl->readOnlyStringAttr());
@@ -816,7 +816,7 @@ JSValue jsTestObjReadOnlyStringAttr(ExecState* exec,
 JSValue jsTestObjReadOnlyTestObjAttr(ExecState* exec,
                                      JSValue slotBase,
                                      const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = toJS(exec, castedThis->globalObject(),
@@ -827,7 +827,7 @@ JSValue jsTestObjReadOnlyTestObjAttr(ExecState* exec,
 JSValue jsTestObjShortAttr(ExecState* exec,
                            JSValue slotBase,
                            const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->shortAttr());
@@ -837,7 +837,7 @@ JSValue jsTestObjShortAttr(ExecState* exec,
 JSValue jsTestObjUnsignedShortAttr(ExecState* exec,
                                    JSValue slotBase,
                                    const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->unsignedShortAttr());
@@ -845,7 +845,7 @@ JSValue jsTestObjUnsignedShortAttr(ExecState* exec,
 }
 
 JSValue jsTestObjIntAttr(ExecState* exec, JSValue slotBase, const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->intAttr());
@@ -855,7 +855,7 @@ JSValue jsTestObjIntAttr(ExecState* exec, JSValue slotBase, const Identifier&) {
 JSValue jsTestObjLongLongAttr(ExecState* exec,
                               JSValue slotBase,
                               const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->longLongAttr());
@@ -865,7 +865,7 @@ JSValue jsTestObjLongLongAttr(ExecState* exec,
 JSValue jsTestObjUnsignedLongLongAttr(ExecState* exec,
                                       JSValue slotBase,
                                       const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->unsignedLongLongAttr());
@@ -875,7 +875,7 @@ JSValue jsTestObjUnsignedLongLongAttr(ExecState* exec,
 JSValue jsTestObjStringAttr(ExecState* exec,
                             JSValue slotBase,
                             const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsString(exec, impl->stringAttr());
@@ -885,7 +885,7 @@ JSValue jsTestObjStringAttr(ExecState* exec,
 JSValue jsTestObjTestObjAttr(ExecState* exec,
                              JSValue slotBase,
                              const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result =
@@ -896,7 +896,7 @@ JSValue jsTestObjTestObjAttr(ExecState* exec,
 JSValue jsTestObjSequenceAttr(ExecState* exec,
                               JSValue slotBase,
                               const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result =
@@ -907,7 +907,7 @@ JSValue jsTestObjSequenceAttr(ExecState* exec,
 JSValue jsTestObjXMLObjAttr(ExecState* exec,
                             JSValue slotBase,
                             const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result =
@@ -916,7 +916,7 @@ JSValue jsTestObjXMLObjAttr(ExecState* exec,
 }
 
 JSValue jsTestObjCreate(ExecState* exec, JSValue slotBase, const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsBoolean(impl->isCreate());
@@ -926,7 +926,7 @@ JSValue jsTestObjCreate(ExecState* exec, JSValue slotBase, const Identifier&) {
 JSValue jsTestObjReflectedStringAttr(ExecState* exec,
                                      JSValue slotBase,
                                      const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsString(
@@ -937,7 +937,7 @@ JSValue jsTestObjReflectedStringAttr(ExecState* exec,
 JSValue jsTestObjReflectedIntegralAttr(ExecState* exec,
                                        JSValue slotBase,
                                        const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->getIntegralAttribute(
@@ -948,7 +948,7 @@ JSValue jsTestObjReflectedIntegralAttr(ExecState* exec,
 JSValue jsTestObjReflectedUnsignedIntegralAttr(ExecState* exec,
                                                JSValue slotBase,
                                                const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(
@@ -960,7 +960,7 @@ JSValue jsTestObjReflectedUnsignedIntegralAttr(ExecState* exec,
 JSValue jsTestObjReflectedBooleanAttr(ExecState* exec,
                                       JSValue slotBase,
                                       const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsBoolean(
@@ -971,7 +971,7 @@ JSValue jsTestObjReflectedBooleanAttr(ExecState* exec,
 JSValue jsTestObjReflectedURLAttr(ExecState* exec,
                                   JSValue slotBase,
                                   const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsString(
@@ -982,7 +982,7 @@ JSValue jsTestObjReflectedURLAttr(ExecState* exec,
 JSValue jsTestObjReflectedStringAttr(ExecState* exec,
                                      JSValue slotBase,
                                      const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsString(
@@ -994,7 +994,7 @@ JSValue jsTestObjReflectedStringAttr(ExecState* exec,
 JSValue jsTestObjReflectedCustomIntegralAttr(ExecState* exec,
                                              JSValue slotBase,
                                              const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->getIntegralAttribute(
@@ -1005,7 +1005,7 @@ JSValue jsTestObjReflectedCustomIntegralAttr(ExecState* exec,
 JSValue jsTestObjReflectedCustomBooleanAttr(ExecState* exec,
                                             JSValue slotBase,
                                             const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsBoolean(
@@ -1016,7 +1016,7 @@ JSValue jsTestObjReflectedCustomBooleanAttr(ExecState* exec,
 JSValue jsTestObjReflectedCustomURLAttr(ExecState* exec,
                                         JSValue slotBase,
                                         const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsString(
@@ -1028,7 +1028,7 @@ JSValue jsTestObjReflectedCustomURLAttr(ExecState* exec,
 JSValue jsTestObjAttrWithGetterException(ExecState* exec,
                                          JSValue slotBase,
                                          const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ExceptionCode ec = 0;
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSC::JSValue result = jsNumber(impl->attrWithGetterException(ec));
@@ -1039,7 +1039,7 @@ JSValue jsTestObjAttrWithGetterException(ExecState* exec,
 JSValue jsTestObjAttrWithSetterException(ExecState* exec,
                                          JSValue slotBase,
                                          const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->attrWithSetterException());
@@ -1049,7 +1049,7 @@ JSValue jsTestObjAttrWithSetterException(ExecState* exec,
 JSValue jsTestObjStringAttrWithGetterException(ExecState* exec,
                                                JSValue slotBase,
                                                const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ExceptionCode ec = 0;
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSC::JSValue result = jsString(exec, impl->stringAttrWithGetterException(ec));
@@ -1060,7 +1060,7 @@ JSValue jsTestObjStringAttrWithGetterException(ExecState* exec,
 JSValue jsTestObjStringAttrWithSetterException(ExecState* exec,
                                                JSValue slotBase,
                                                const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsString(exec, impl->stringAttrWithSetterException());
@@ -1070,14 +1070,14 @@ JSValue jsTestObjStringAttrWithSetterException(ExecState* exec,
 JSValue jsTestObjCustomAttr(ExecState* exec,
                             JSValue slotBase,
                             const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   return castedThis->customAttr(exec);
 }
 
 JSValue jsTestObjWithScriptStateAttribute(ExecState* exec,
                                           JSValue slotBase,
                                           const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->withScriptStateAttribute(exec));
   return result;
@@ -1086,9 +1086,9 @@ JSValue jsTestObjWithScriptStateAttribute(ExecState* exec,
 JSValue jsTestObjWithScriptExecutionContextAttribute(ExecState* exec,
                                                      JSValue slotBase,
                                                      const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ScriptExecutionContext* scriptContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
   if (!scriptContext)
     return jsUndefined();
@@ -1102,7 +1102,7 @@ JSValue jsTestObjWithScriptExecutionContextAttribute(ExecState* exec,
 JSValue jsTestObjWithScriptStateAttributeRaises(ExecState* exec,
                                                 JSValue slotBase,
                                                 const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ExceptionCode ec = 0;
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSC::JSValue result =
@@ -1115,10 +1115,10 @@ JSValue jsTestObjWithScriptStateAttributeRaises(ExecState* exec,
 JSValue jsTestObjWithScriptExecutionContextAttributeRaises(ExecState* exec,
                                                            JSValue slotBase,
                                                            const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ExceptionCode ec = 0;
   ScriptExecutionContext* scriptContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
   if (!scriptContext)
     return jsUndefined();
@@ -1135,9 +1135,9 @@ JSValue jsTestObjWithScriptExecutionContextAndScriptStateAttribute(
     ExecState* exec,
     JSValue slotBase,
     const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ScriptExecutionContext* scriptContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
   if (!scriptContext)
     return jsUndefined();
@@ -1153,10 +1153,10 @@ JSValue jsTestObjWithScriptExecutionContextAndScriptStateAttributeRaises(
     ExecState* exec,
     JSValue slotBase,
     const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ExceptionCode ec = 0;
   ScriptExecutionContext* scriptContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
   if (!scriptContext)
     return jsUndefined();
@@ -1173,9 +1173,9 @@ JSValue jsTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
     ExecState* exec,
     JSValue slotBase,
     const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ScriptExecutionContext* scriptContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
   if (!scriptContext)
     return jsUndefined();
@@ -1191,7 +1191,7 @@ JSValue jsTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
 JSValue jsTestObjWithScriptArgumentsAndCallStackAttribute(ExecState* exec,
                                                           JSValue slotBase,
                                                           const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector(exec));
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = toJS(
@@ -1204,7 +1204,7 @@ JSValue jsTestObjWithScriptArgumentsAndCallStackAttribute(ExecState* exec,
 JSValue jsTestObjConditionalAttr1(ExecState* exec,
                                   JSValue slotBase,
                                   const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->conditionalAttr1());
@@ -1217,7 +1217,7 @@ JSValue jsTestObjConditionalAttr1(ExecState* exec,
 JSValue jsTestObjConditionalAttr2(ExecState* exec,
                                   JSValue slotBase,
                                   const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->conditionalAttr2());
@@ -1230,7 +1230,7 @@ JSValue jsTestObjConditionalAttr2(ExecState* exec,
 JSValue jsTestObjConditionalAttr3(ExecState* exec,
                                   JSValue slotBase,
                                   const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->conditionalAttr3());
@@ -1243,7 +1243,7 @@ JSValue jsTestObjConditionalAttr3(ExecState* exec,
 JSValue jsTestObjConditionalAttr4Constructor(ExecState* exec,
                                              JSValue slotBase,
                                              const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   return JSTestObjectA::getConstructor(exec, castedThis);
 }
 
@@ -1253,7 +1253,7 @@ JSValue jsTestObjConditionalAttr4Constructor(ExecState* exec,
 JSValue jsTestObjConditionalAttr5Constructor(ExecState* exec,
                                              JSValue slotBase,
                                              const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   return JSTestObjectB::getConstructor(exec, castedThis);
 }
 
@@ -1263,7 +1263,7 @@ JSValue jsTestObjConditionalAttr5Constructor(ExecState* exec,
 JSValue jsTestObjConditionalAttr6Constructor(ExecState* exec,
                                              JSValue slotBase,
                                              const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   return JSTestObjectC::getConstructor(exec, castedThis);
 }
 
@@ -1272,7 +1272,7 @@ JSValue jsTestObjConditionalAttr6Constructor(ExecState* exec,
 JSValue jsTestObjCachedAttribute1(ExecState* exec,
                                   JSValue slotBase,
                                   const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   if (JSValue cachedValue = castedThis->m_cachedAttribute1.get())
     return cachedValue;
@@ -1288,7 +1288,7 @@ JSValue jsTestObjCachedAttribute1(ExecState* exec,
 JSValue jsTestObjCachedAttribute2(ExecState* exec,
                                   JSValue slotBase,
                                   const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   if (JSValue cachedValue = castedThis->m_cachedAttribute2.get())
     return cachedValue;
@@ -1304,7 +1304,7 @@ JSValue jsTestObjCachedAttribute2(ExecState* exec,
 JSValue jsTestObjContentDocument(ExecState* exec,
                                  JSValue slotBase,
                                  const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   return shouldAllowAccessToNode(exec, impl->contentDocument())
              ? toJS(exec, castedThis->globalObject(),
@@ -1315,7 +1315,7 @@ JSValue jsTestObjContentDocument(ExecState* exec,
 JSValue jsTestObjMutablePoint(ExecState* exec,
                               JSValue slotBase,
                               const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result =
@@ -1328,7 +1328,7 @@ JSValue jsTestObjMutablePoint(ExecState* exec,
 JSValue jsTestObjImmutablePoint(ExecState* exec,
                                 JSValue slotBase,
                                 const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = toJS(exec, castedThis->globalObject(),
@@ -1340,7 +1340,7 @@ JSValue jsTestObjImmutablePoint(ExecState* exec,
 JSValue jsTestObjStrawberry(ExecState* exec,
                             JSValue slotBase,
                             const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->blueberry());
@@ -1350,7 +1350,7 @@ JSValue jsTestObjStrawberry(ExecState* exec,
 JSValue jsTestObjStrictFloat(ExecState* exec,
                              JSValue slotBase,
                              const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->strictFloat());
@@ -1360,7 +1360,7 @@ JSValue jsTestObjStrictFloat(ExecState* exec,
 JSValue jsTestObjDescription(ExecState* exec,
                              JSValue slotBase,
                              const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->description());
@@ -1368,7 +1368,7 @@ JSValue jsTestObjDescription(ExecState* exec,
 }
 
 JSValue jsTestObjId(ExecState* exec, JSValue slotBase, const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->id());
@@ -1376,7 +1376,7 @@ JSValue jsTestObjId(ExecState* exec, JSValue slotBase, const Identifier&) {
 }
 
 JSValue jsTestObjHash(ExecState* exec, JSValue slotBase, const Identifier&) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsString(exec, impl->hash());
@@ -1386,7 +1386,7 @@ JSValue jsTestObjHash(ExecState* exec, JSValue slotBase, const Identifier&) {
 JSValue jsTestObjConstructor(ExecState* exec,
                              JSValue slotBase,
                              const Identifier&) {
-  JSTestObj* domObject = static_cast<JSTestObj*>(asObject(slotBase));
+  JSTestObj* domObject = jsCast<JSTestObj*>(asObject(slotBase));
   return JSTestObj::getConstructor(exec, domObject->globalObject());
 }
 
@@ -1404,7 +1404,7 @@ void JSTestObj::put(JSCell* cell,
 void setJSTestObjShortAttr(ExecState* exec,
                            JSObject* thisObject,
                            JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setShortAttr(value.toInt32(exec));
 }
@@ -1412,13 +1412,13 @@ void setJSTestObjShortAttr(ExecState* exec,
 void setJSTestObjUnsignedShortAttr(ExecState* exec,
                                    JSObject* thisObject,
                                    JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setUnsignedShortAttr(value.toUInt32(exec));
 }
 
 void setJSTestObjIntAttr(ExecState* exec, JSObject* thisObject, JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setIntAttr(value.toInt32(exec));
 }
@@ -1426,7 +1426,7 @@ void setJSTestObjIntAttr(ExecState* exec, JSObject* thisObject, JSValue value) {
 void setJSTestObjLongLongAttr(ExecState* exec,
                               JSObject* thisObject,
                               JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setLongLongAttr(static_cast<long long>(value.toInteger(exec)));
 }
@@ -1434,7 +1434,7 @@ void setJSTestObjLongLongAttr(ExecState* exec,
 void setJSTestObjUnsignedLongLongAttr(ExecState* exec,
                                       JSObject* thisObject,
                                       JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setUnsignedLongLongAttr(
       static_cast<unsigned long long>(value.toInteger(exec)));
@@ -1443,7 +1443,7 @@ void setJSTestObjUnsignedLongLongAttr(ExecState* exec,
 void setJSTestObjStringAttr(ExecState* exec,
                             JSObject* thisObject,
                             JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setStringAttr(ustringToString(
       value.isEmpty() ? UString() : value.toString(exec)->value(exec)));
@@ -1452,7 +1452,7 @@ void setJSTestObjStringAttr(ExecState* exec,
 void setJSTestObjTestObjAttr(ExecState* exec,
                              JSObject* thisObject,
                              JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setTestObjAttr(toTestObj(value));
 }
@@ -1460,7 +1460,7 @@ void setJSTestObjTestObjAttr(ExecState* exec,
 void setJSTestObjSequenceAttr(ExecState* exec,
                               JSObject* thisObject,
                               JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setSequenceAttr(toNativeArray<ScriptProfile>(exec, value));
 }
@@ -1468,13 +1468,13 @@ void setJSTestObjSequenceAttr(ExecState* exec,
 void setJSTestObjXMLObjAttr(ExecState* exec,
                             JSObject* thisObject,
                             JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setXMLObjAttr(toTestObj(value));
 }
 
 void setJSTestObjCreate(ExecState* exec, JSObject* thisObject, JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setCreate(value.toBoolean(exec));
 }
@@ -1482,7 +1482,7 @@ void setJSTestObjCreate(ExecState* exec, JSObject* thisObject, JSValue value) {
 void setJSTestObjReflectedStringAttr(ExecState* exec,
                                      JSObject* thisObject,
                                      JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setAttribute(WebCore::HTMLNames::reflectedstringattrAttr,
                      valueToStringWithNullCheck(exec, value));
@@ -1491,7 +1491,7 @@ void setJSTestObjReflectedStringAttr(ExecState* exec,
 void setJSTestObjReflectedIntegralAttr(ExecState* exec,
                                        JSObject* thisObject,
                                        JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setIntegralAttribute(WebCore::HTMLNames::reflectedintegralattrAttr,
                              value.toInt32(exec));
@@ -1500,7 +1500,7 @@ void setJSTestObjReflectedIntegralAttr(ExecState* exec,
 void setJSTestObjReflectedUnsignedIntegralAttr(ExecState* exec,
                                                JSObject* thisObject,
                                                JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setUnsignedIntegralAttribute(
       WebCore::HTMLNames::reflectedunsignedintegralattrAttr,
@@ -1510,7 +1510,7 @@ void setJSTestObjReflectedUnsignedIntegralAttr(ExecState* exec,
 void setJSTestObjReflectedBooleanAttr(ExecState* exec,
                                       JSObject* thisObject,
                                       JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setBooleanAttribute(WebCore::HTMLNames::reflectedbooleanattrAttr,
                             value.toBoolean(exec));
@@ -1519,7 +1519,7 @@ void setJSTestObjReflectedBooleanAttr(ExecState* exec,
 void setJSTestObjReflectedURLAttr(ExecState* exec,
                                   JSObject* thisObject,
                                   JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setAttribute(WebCore::HTMLNames::reflectedurlattrAttr,
                      valueToStringWithNullCheck(exec, value));
@@ -1528,7 +1528,7 @@ void setJSTestObjReflectedURLAttr(ExecState* exec,
 void setJSTestObjReflectedStringAttr(ExecState* exec,
                                      JSObject* thisObject,
                                      JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setAttribute(WebCore::HTMLNames::customContentStringAttrAttr,
                      valueToStringWithNullCheck(exec, value));
@@ -1537,7 +1537,7 @@ void setJSTestObjReflectedStringAttr(ExecState* exec,
 void setJSTestObjReflectedCustomIntegralAttr(ExecState* exec,
                                              JSObject* thisObject,
                                              JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setIntegralAttribute(WebCore::HTMLNames::customContentIntegralAttrAttr,
                              value.toInt32(exec));
@@ -1546,7 +1546,7 @@ void setJSTestObjReflectedCustomIntegralAttr(ExecState* exec,
 void setJSTestObjReflectedCustomBooleanAttr(ExecState* exec,
                                             JSObject* thisObject,
                                             JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setBooleanAttribute(WebCore::HTMLNames::customContentBooleanAttrAttr,
                             value.toBoolean(exec));
@@ -1555,7 +1555,7 @@ void setJSTestObjReflectedCustomBooleanAttr(ExecState* exec,
 void setJSTestObjReflectedCustomURLAttr(ExecState* exec,
                                         JSObject* thisObject,
                                         JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setAttribute(WebCore::HTMLNames::customContentURLAttrAttr,
                      valueToStringWithNullCheck(exec, value));
@@ -1564,7 +1564,7 @@ void setJSTestObjReflectedCustomURLAttr(ExecState* exec,
 void setJSTestObjAttrWithGetterException(ExecState* exec,
                                          JSObject* thisObject,
                                          JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
   impl->setAttrWithGetterException(value.toInt32(exec), ec);
@@ -1574,7 +1574,7 @@ void setJSTestObjAttrWithGetterException(ExecState* exec,
 void setJSTestObjAttrWithSetterException(ExecState* exec,
                                          JSObject* thisObject,
                                          JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
   impl->setAttrWithSetterException(value.toInt32(exec), ec);
@@ -1584,7 +1584,7 @@ void setJSTestObjAttrWithSetterException(ExecState* exec,
 void setJSTestObjStringAttrWithGetterException(ExecState* exec,
                                                JSObject* thisObject,
                                                JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
   impl->setStringAttrWithGetterException(
@@ -1597,7 +1597,7 @@ void setJSTestObjStringAttrWithGetterException(ExecState* exec,
 void setJSTestObjStringAttrWithSetterException(ExecState* exec,
                                                JSObject* thisObject,
                                                JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
   impl->setStringAttrWithSetterException(
@@ -1610,13 +1610,13 @@ void setJSTestObjStringAttrWithSetterException(ExecState* exec,
 void setJSTestObjCustomAttr(ExecState* exec,
                             JSObject* thisObject,
                             JSValue value) {
-  static_cast<JSTestObj*>(thisObject)->setCustomAttr(exec, value);
+  jsCast<JSTestObj*>(thisObject)->setCustomAttr(exec, value);
 }
 
 void setJSTestObjWithScriptStateAttribute(ExecState* exec,
                                           JSObject* thisObject,
                                           JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setWithScriptStateAttribute(exec, value.toInt32(exec));
 }
@@ -1624,10 +1624,10 @@ void setJSTestObjWithScriptStateAttribute(ExecState* exec,
 void setJSTestObjWithScriptExecutionContextAttribute(ExecState* exec,
                                                      JSObject* thisObject,
                                                      JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ScriptExecutionContext* scriptContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
   if (!scriptContext)
     return;
@@ -1637,7 +1637,7 @@ void setJSTestObjWithScriptExecutionContextAttribute(ExecState* exec,
 void setJSTestObjWithScriptStateAttributeRaises(ExecState* exec,
                                                 JSObject* thisObject,
                                                 JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
   impl->setWithScriptStateAttributeRaises(exec, toTestObj(value), ec);
@@ -1647,11 +1647,11 @@ void setJSTestObjWithScriptStateAttributeRaises(ExecState* exec,
 void setJSTestObjWithScriptExecutionContextAttributeRaises(ExecState* exec,
                                                            JSObject* thisObject,
                                                            JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
   ScriptExecutionContext* scriptContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
   if (!scriptContext)
     return;
@@ -1664,10 +1664,10 @@ void setJSTestObjWithScriptExecutionContextAndScriptStateAttribute(
     ExecState* exec,
     JSObject* thisObject,
     JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ScriptExecutionContext* scriptContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
   if (!scriptContext)
     return;
@@ -1679,11 +1679,11 @@ void setJSTestObjWithScriptExecutionContextAndScriptStateAttributeRaises(
     ExecState* exec,
     JSObject* thisObject,
     JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
   ScriptExecutionContext* scriptContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
   if (!scriptContext)
     return;
@@ -1696,10 +1696,10 @@ void setJSTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
     ExecState* exec,
     JSObject* thisObject,
     JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ScriptExecutionContext* scriptContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
   if (!scriptContext)
     return;
@@ -1710,7 +1710,7 @@ void setJSTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
 void setJSTestObjWithScriptArgumentsAndCallStackAttribute(ExecState* exec,
                                                           JSObject* thisObject,
                                                           JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector(exec));
   impl->setWithScriptArgumentsAndCallStackAttribute(callStack,
@@ -1721,7 +1721,7 @@ void setJSTestObjWithScriptArgumentsAndCallStackAttribute(ExecState* exec,
 void setJSTestObjConditionalAttr1(ExecState* exec,
                                   JSObject* thisObject,
                                   JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setConditionalAttr1(value.toInt32(exec));
 }
@@ -1732,7 +1732,7 @@ void setJSTestObjConditionalAttr1(ExecState* exec,
 void setJSTestObjConditionalAttr2(ExecState* exec,
                                   JSObject* thisObject,
                                   JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setConditionalAttr2(value.toInt32(exec));
 }
@@ -1743,7 +1743,7 @@ void setJSTestObjConditionalAttr2(ExecState* exec,
 void setJSTestObjConditionalAttr3(ExecState* exec,
                                   JSObject* thisObject,
                                   JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setConditionalAttr3(value.toInt32(exec));
 }
@@ -1755,7 +1755,7 @@ void setJSTestObjConditionalAttr4Constructor(ExecState* exec,
                                              JSObject* thisObject,
                                              JSValue value) {
   // Shadowing a built-in constructor
-  static_cast<JSTestObj*>(thisObject)
+  jsCast<JSTestObj*>(thisObject)
       ->putDirect(exec->globalData(), Identifier(exec, "conditionalAttr4"),
                   value);
 }
@@ -1767,7 +1767,7 @@ void setJSTestObjConditionalAttr5Constructor(ExecState* exec,
                                              JSObject* thisObject,
                                              JSValue value) {
   // Shadowing a built-in constructor
-  static_cast<JSTestObj*>(thisObject)
+  jsCast<JSTestObj*>(thisObject)
       ->putDirect(exec->globalData(), Identifier(exec, "conditionalAttr5"),
                   value);
 }
@@ -1779,7 +1779,7 @@ void setJSTestObjConditionalAttr6Constructor(ExecState* exec,
                                              JSObject* thisObject,
                                              JSValue value) {
   // Shadowing a built-in constructor
-  static_cast<JSTestObj*>(thisObject)
+  jsCast<JSTestObj*>(thisObject)
       ->putDirect(exec->globalData(), Identifier(exec, "conditionalAttr6"),
                   value);
 }
@@ -1789,7 +1789,7 @@ void setJSTestObjConditionalAttr6Constructor(ExecState* exec,
 void setJSTestObjMutablePoint(ExecState* exec,
                               JSObject* thisObject,
                               JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setMutablePoint(toSVGPoint(value));
 }
@@ -1797,7 +1797,7 @@ void setJSTestObjMutablePoint(ExecState* exec,
 void setJSTestObjImmutablePoint(ExecState* exec,
                                 JSObject* thisObject,
                                 JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setImmutablePoint(toSVGPoint(value));
 }
@@ -1805,7 +1805,7 @@ void setJSTestObjImmutablePoint(ExecState* exec,
 void setJSTestObjStrawberry(ExecState* exec,
                             JSObject* thisObject,
                             JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setBlueberry(toint(value));
 }
@@ -1813,13 +1813,13 @@ void setJSTestObjStrawberry(ExecState* exec,
 void setJSTestObjStrictFloat(ExecState* exec,
                              JSObject* thisObject,
                              JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setStrictFloat(value.toFloat(exec));
 }
 
 void setJSTestObjId(ExecState* exec, JSObject* thisObject, JSValue value) {
-  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setId(value.toInt32(exec));
 }
@@ -1827,7 +1827,7 @@ void setJSTestObjId(ExecState* exec, JSObject* thisObject, JSValue value) {
 JSValue JSTestObj::getConstructor(ExecState* exec,
                                   JSGlobalObject* globalObject) {
   return getDOMConstructor<JSTestObjConstructor>(
-      exec, static_cast<JSDOMGlobalObject*>(globalObject));
+      exec, jsCast<JSDOMGlobalObject*>(globalObject));
 }
 
 EncodedJSValue JSC_HOST_CALL
@@ -1835,7 +1835,7 @@ jsTestObjPrototypeFunctionVoidMethod(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->voidMethod();
@@ -1847,7 +1847,7 @@ jsTestObjPrototypeFunctionVoidMethodWithArgs(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 3)
@@ -1877,7 +1877,7 @@ jsTestObjPrototypeFunctionIntMethod(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
 
@@ -1890,7 +1890,7 @@ jsTestObjPrototypeFunctionIntMethodWithArgs(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 3)
@@ -1922,7 +1922,7 @@ jsTestObjPrototypeFunctionObjMethod(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
 
@@ -1936,7 +1936,7 @@ jsTestObjPrototypeFunctionObjMethodWithArgs(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 3)
@@ -1969,7 +1969,7 @@ jsTestObjPrototypeFunctionMethodWithSequenceArg(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -1987,7 +1987,7 @@ jsTestObjPrototypeFunctionMethodReturningSequence(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2007,7 +2007,7 @@ jsTestObjPrototypeFunctionMethodThatRequiresAllArgsAndThrows(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 2)
@@ -2039,7 +2039,7 @@ jsTestObjPrototypeFunctionSerializedValue(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2056,7 +2056,7 @@ EncodedJSValue JSC_HOST_CALL jsTestObjPrototypeFunctionIdbKey(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2074,7 +2074,7 @@ jsTestObjPrototypeFunctionOptionsObject(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2103,7 +2103,7 @@ jsTestObjPrototypeFunctionMethodWithException(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
@@ -2117,7 +2117,7 @@ jsTestObjPrototypeFunctionCustomMethod(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   return JSValue::encode(castedThis->customMethod(exec));
 }
@@ -2127,7 +2127,7 @@ jsTestObjPrototypeFunctionCustomMethodWithArgs(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   return JSValue::encode(castedThis->customMethodWithArgs(exec));
 }
@@ -2137,7 +2137,7 @@ jsTestObjPrototypeFunctionAddEventListener(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 2)
@@ -2158,7 +2158,7 @@ jsTestObjPrototypeFunctionRemoveEventListener(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 2)
@@ -2180,7 +2180,7 @@ jsTestObjPrototypeFunctionWithScriptStateVoid(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->withScriptStateVoid(exec);
@@ -2192,7 +2192,7 @@ jsTestObjPrototypeFunctionWithScriptStateObj(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
 
@@ -2208,7 +2208,7 @@ jsTestObjPrototypeFunctionWithScriptStateVoidException(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
@@ -2222,7 +2222,7 @@ jsTestObjPrototypeFunctionWithScriptStateObjException(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
@@ -2241,11 +2241,11 @@ jsTestObjPrototypeFunctionWithScriptExecutionContext(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ScriptExecutionContext* scriptContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
   if (!scriptContext)
     return JSValue::encode(jsUndefined());
@@ -2259,11 +2259,11 @@ jsTestObjPrototypeFunctionWithScriptExecutionContextAndScriptState(
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ScriptExecutionContext* scriptContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
   if (!scriptContext)
     return JSValue::encode(jsUndefined());
@@ -2277,12 +2277,12 @@ jsTestObjPrototypeFunctionWithScriptExecutionContextAndScriptStateObjException(
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
   ScriptExecutionContext* scriptContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
   if (!scriptContext)
     return JSValue::encode(jsUndefined());
@@ -2303,11 +2303,11 @@ jsTestObjPrototypeFunctionWithScriptExecutionContextAndScriptStateWithSpaces(
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ScriptExecutionContext* scriptContext =
-      static_cast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
           ->scriptExecutionContext();
   if (!scriptContext)
     return JSValue::encode(jsUndefined());
@@ -2326,7 +2326,7 @@ jsTestObjPrototypeFunctionWithScriptArgumentsAndCallStack(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   RefPtr<ScriptArguments> scriptArguments(createScriptArguments(exec, 0));
@@ -2340,7 +2340,7 @@ jsTestObjPrototypeFunctionMethodWithOptionalArg(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
 
@@ -2363,7 +2363,7 @@ jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndOptionalArg(
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2392,7 +2392,7 @@ jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndTwoOptionalArgs(
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2428,7 +2428,7 @@ jsTestObjPrototypeFunctionMethodWithOptionalString(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
 
@@ -2455,7 +2455,7 @@ jsTestObjPrototypeFunctionMethodWithOptionalStringIsUndefined(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   const String& str(ustringToString(
@@ -2476,7 +2476,7 @@ jsTestObjPrototypeFunctionMethodWithOptionalStringIsNullString(
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   const String& str(ustringToString(
@@ -2496,7 +2496,7 @@ jsTestObjPrototypeFunctionMethodWithCallbackArg(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2517,7 +2517,7 @@ jsTestObjPrototypeFunctionMethodWithNonCallbackArgAndCallbackArg(
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 2)
@@ -2541,7 +2541,7 @@ jsTestObjPrototypeFunctionMethodWithCallbackAndOptionalArg(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   RefPtr<TestCallback> callback;
@@ -2563,7 +2563,7 @@ jsTestObjPrototypeFunctionConditionalMethod1(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
 
@@ -2579,7 +2579,7 @@ jsTestObjPrototypeFunctionConditionalMethod2(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->conditionalMethod2();
@@ -2594,7 +2594,7 @@ jsTestObjPrototypeFunctionConditionalMethod3(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->conditionalMethod3();
@@ -2608,7 +2608,7 @@ jsTestObjPrototypeFunctionOverloadedMethod1(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 2)
@@ -2634,7 +2634,7 @@ jsTestObjPrototypeFunctionOverloadedMethod2(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2663,7 +2663,7 @@ jsTestObjPrototypeFunctionOverloadedMethod3(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2685,7 +2685,7 @@ jsTestObjPrototypeFunctionOverloadedMethod4(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2703,7 +2703,7 @@ jsTestObjPrototypeFunctionOverloadedMethod5(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2723,7 +2723,7 @@ jsTestObjPrototypeFunctionOverloadedMethod6(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2741,7 +2741,7 @@ jsTestObjPrototypeFunctionOverloadedMethod7(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2868,7 +2868,7 @@ jsTestObjPrototypeFunctionMethodWithUnsignedLongArray(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2886,7 +2886,7 @@ jsTestObjPrototypeFunctionGetSVGDocument(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
@@ -2904,7 +2904,7 @@ jsTestObjPrototypeFunctionConvert1(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2921,7 +2921,7 @@ jsTestObjPrototypeFunctionConvert2(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2938,7 +2938,7 @@ jsTestObjPrototypeFunctionConvert3(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2955,7 +2955,7 @@ jsTestObjPrototypeFunctionConvert4(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2972,7 +2972,7 @@ jsTestObjPrototypeFunctionConvert5(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -2989,7 +2989,7 @@ jsTestObjPrototypeFunctionMutablePointFunction(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
 
@@ -3004,7 +3004,7 @@ jsTestObjPrototypeFunctionImmutablePointFunction(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
 
@@ -3018,7 +3018,7 @@ EncodedJSValue JSC_HOST_CALL jsTestObjPrototypeFunctionOrange(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->banana();
@@ -3030,7 +3030,7 @@ jsTestObjPrototypeFunctionStrictFunction(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
-  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(thisValue));
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 3)
@@ -3153,7 +3153,7 @@ bool JSTestObjOwner::isReachableFromOpaqueRoots(
     JSC::Handle<JSC::Unknown> handle,
     void*,
     SlotVisitor& visitor) {
-  JSTestObj* jsTestObj = static_cast<JSTestObj*>(handle.get().asCell());
+  JSTestObj* jsTestObj = jsCast<JSTestObj*>(handle.get().asCell());
   if (!isObservable(jsTestObj))
     return false;
   UNUSED_PARAM(visitor);
@@ -3161,7 +3161,7 @@ bool JSTestObjOwner::isReachableFromOpaqueRoots(
 }
 
 void JSTestObjOwner::finalize(JSC::Handle<JSC::Unknown> handle, void* context) {
-  JSTestObj* jsTestObj = static_cast<JSTestObj*>(handle.get().asCell());
+  JSTestObj* jsTestObj = jsCast<JSTestObj*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestObj->impl(), jsTestObj);
   jsTestObj->releaseImpl();
@@ -3175,7 +3175,7 @@ JSC::JSValue toJS(JSC::ExecState* exec,
 
 TestObj* toTestObj(JSC::JSValue value) {
   return value.inherits(&JSTestObj::s_info)
-             ? static_cast<JSTestObj*>(asObject(value))->impl()
+             ? jsCast<JSTestObj*>(asObject(value))->impl()
              : 0;
 }
 }

@@ -88,8 +88,7 @@ bool JSTestEventConstructorConstructor::getOwnPropertySlot(
     PropertySlot& slot) {
   return getStaticValueSlot<JSTestEventConstructorConstructor, JSDOMWrapper>(
       exec, &JSTestEventConstructorConstructorTable,
-      static_cast<JSTestEventConstructorConstructor*>(cell), propertyName,
-      slot);
+      jsCast<JSTestEventConstructorConstructor*>(cell), propertyName, slot);
 }
 
 bool JSTestEventConstructorConstructor::getOwnPropertyDescriptor(
@@ -100,7 +99,7 @@ bool JSTestEventConstructorConstructor::getOwnPropertyDescriptor(
   return getStaticValueDescriptor<JSTestEventConstructorConstructor,
                                   JSDOMWrapper>(
       exec, &JSTestEventConstructorConstructorTable,
-      static_cast<JSTestEventConstructorConstructor*>(object), propertyName,
+      jsCast<JSTestEventConstructorConstructor*>(object), propertyName,
       descriptor);
 }
 
@@ -108,7 +107,7 @@ EncodedJSValue JSC_HOST_CALL
 JSTestEventConstructorConstructor::constructJSTestEventConstructor(
     ExecState* exec) {
   JSTestEventConstructorConstructor* jsConstructor =
-      static_cast<JSTestEventConstructorConstructor*>(exec->callee());
+      jsCast<JSTestEventConstructorConstructor*>(exec->callee());
 
   ScriptExecutionContext* executionContext =
       jsConstructor->scriptExecutionContext();
@@ -234,7 +233,7 @@ JSValue jsTestEventConstructorAttr1(ExecState* exec,
                                     JSValue slotBase,
                                     const Identifier&) {
   JSTestEventConstructor* castedThis =
-      static_cast<JSTestEventConstructor*>(asObject(slotBase));
+      jsCast<JSTestEventConstructor*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestEventConstructor* impl =
       static_cast<TestEventConstructor*>(castedThis->impl());
@@ -246,7 +245,7 @@ JSValue jsTestEventConstructorAttr2(ExecState* exec,
                                     JSValue slotBase,
                                     const Identifier&) {
   JSTestEventConstructor* castedThis =
-      static_cast<JSTestEventConstructor*>(asObject(slotBase));
+      jsCast<JSTestEventConstructor*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestEventConstructor* impl =
       static_cast<TestEventConstructor*>(castedThis->impl());
@@ -258,7 +257,7 @@ JSValue jsTestEventConstructorConstructor(ExecState* exec,
                                           JSValue slotBase,
                                           const Identifier&) {
   JSTestEventConstructor* domObject =
-      static_cast<JSTestEventConstructor*>(asObject(slotBase));
+      jsCast<JSTestEventConstructor*>(asObject(slotBase));
   return JSTestEventConstructor::getConstructor(exec,
                                                 domObject->globalObject());
 }
@@ -266,7 +265,7 @@ JSValue jsTestEventConstructorConstructor(ExecState* exec,
 JSValue JSTestEventConstructor::getConstructor(ExecState* exec,
                                                JSGlobalObject* globalObject) {
   return getDOMConstructor<JSTestEventConstructorConstructor>(
-      exec, static_cast<JSDOMGlobalObject*>(globalObject));
+      exec, jsCast<JSDOMGlobalObject*>(globalObject));
 }
 
 static inline bool isObservable(
@@ -281,7 +280,7 @@ bool JSTestEventConstructorOwner::isReachableFromOpaqueRoots(
     void*,
     SlotVisitor& visitor) {
   JSTestEventConstructor* jsTestEventConstructor =
-      static_cast<JSTestEventConstructor*>(handle.get().asCell());
+      jsCast<JSTestEventConstructor*>(handle.get().asCell());
   if (!isObservable(jsTestEventConstructor))
     return false;
   UNUSED_PARAM(visitor);
@@ -291,7 +290,7 @@ bool JSTestEventConstructorOwner::isReachableFromOpaqueRoots(
 void JSTestEventConstructorOwner::finalize(JSC::Handle<JSC::Unknown> handle,
                                            void* context) {
   JSTestEventConstructor* jsTestEventConstructor =
-      static_cast<JSTestEventConstructor*>(handle.get().asCell());
+      jsCast<JSTestEventConstructor*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestEventConstructor->impl(), jsTestEventConstructor);
   jsTestEventConstructor->releaseImpl();
@@ -305,7 +304,7 @@ JSC::JSValue toJS(JSC::ExecState* exec,
 
 TestEventConstructor* toTestEventConstructor(JSC::JSValue value) {
   return value.inherits(&JSTestEventConstructor::s_info)
-             ? static_cast<JSTestEventConstructor*>(asObject(value))->impl()
+             ? jsCast<JSTestEventConstructor*>(asObject(value))->impl()
              : 0;
 }
 }

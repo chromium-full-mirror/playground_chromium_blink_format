@@ -80,7 +80,7 @@ bool JSTestMediaQueryListListenerConstructor::getOwnPropertySlot(
   return getStaticValueSlot<JSTestMediaQueryListListenerConstructor,
                             JSDOMWrapper>(
       exec, &JSTestMediaQueryListListenerConstructorTable,
-      static_cast<JSTestMediaQueryListListenerConstructor*>(cell), propertyName,
+      jsCast<JSTestMediaQueryListListenerConstructor*>(cell), propertyName,
       slot);
 }
 
@@ -92,8 +92,8 @@ bool JSTestMediaQueryListListenerConstructor::getOwnPropertyDescriptor(
   return getStaticValueDescriptor<JSTestMediaQueryListListenerConstructor,
                                   JSDOMWrapper>(
       exec, &JSTestMediaQueryListListenerConstructorTable,
-      static_cast<JSTestMediaQueryListListenerConstructor*>(object),
-      propertyName, descriptor);
+      jsCast<JSTestMediaQueryListListenerConstructor*>(object), propertyName,
+      descriptor);
 }
 
 /* Hash table for prototype */
@@ -207,7 +207,7 @@ JSValue jsTestMediaQueryListListenerConstructor(ExecState* exec,
                                                 JSValue slotBase,
                                                 const Identifier&) {
   JSTestMediaQueryListListener* domObject =
-      static_cast<JSTestMediaQueryListListener*>(asObject(slotBase));
+      jsCast<JSTestMediaQueryListListener*>(asObject(slotBase));
   return JSTestMediaQueryListListener::getConstructor(
       exec, domObject->globalObject());
 }
@@ -216,7 +216,7 @@ JSValue JSTestMediaQueryListListener::getConstructor(
     ExecState* exec,
     JSGlobalObject* globalObject) {
   return getDOMConstructor<JSTestMediaQueryListListenerConstructor>(
-      exec, static_cast<JSDOMGlobalObject*>(globalObject));
+      exec, jsCast<JSDOMGlobalObject*>(globalObject));
 }
 
 EncodedJSValue JSC_HOST_CALL
@@ -225,7 +225,7 @@ jsTestMediaQueryListListenerPrototypeFunctionMethod(ExecState* exec) {
   if (!thisValue.inherits(&JSTestMediaQueryListListener::s_info))
     return throwVMTypeError(exec);
   JSTestMediaQueryListListener* castedThis =
-      static_cast<JSTestMediaQueryListListener*>(asObject(thisValue));
+      jsCast<JSTestMediaQueryListListener*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestMediaQueryListListener::s_info);
   TestMediaQueryListListener* impl =
       static_cast<TestMediaQueryListListener*>(castedThis->impl());
@@ -252,7 +252,7 @@ bool JSTestMediaQueryListListenerOwner::isReachableFromOpaqueRoots(
     void*,
     SlotVisitor& visitor) {
   JSTestMediaQueryListListener* jsTestMediaQueryListListener =
-      static_cast<JSTestMediaQueryListListener*>(handle.get().asCell());
+      jsCast<JSTestMediaQueryListListener*>(handle.get().asCell());
   if (!isObservable(jsTestMediaQueryListListener))
     return false;
   UNUSED_PARAM(visitor);
@@ -263,7 +263,7 @@ void JSTestMediaQueryListListenerOwner::finalize(
     JSC::Handle<JSC::Unknown> handle,
     void* context) {
   JSTestMediaQueryListListener* jsTestMediaQueryListListener =
-      static_cast<JSTestMediaQueryListListener*>(handle.get().asCell());
+      jsCast<JSTestMediaQueryListListener*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestMediaQueryListListener->impl(),
                  jsTestMediaQueryListListener);
@@ -278,8 +278,7 @@ JSC::JSValue toJS(JSC::ExecState* exec,
 
 TestMediaQueryListListener* toTestMediaQueryListListener(JSC::JSValue value) {
   return value.inherits(&JSTestMediaQueryListListener::s_info)
-             ? static_cast<JSTestMediaQueryListListener*>(asObject(value))
-                   ->impl()
+             ? jsCast<JSTestMediaQueryListListener*>(asObject(value))->impl()
              : 0;
 }
 }

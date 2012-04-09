@@ -77,8 +77,7 @@ bool JSTestNamedConstructorConstructor::getOwnPropertySlot(
     PropertySlot& slot) {
   return getStaticValueSlot<JSTestNamedConstructorConstructor, JSDOMWrapper>(
       exec, &JSTestNamedConstructorConstructorTable,
-      static_cast<JSTestNamedConstructorConstructor*>(cell), propertyName,
-      slot);
+      jsCast<JSTestNamedConstructorConstructor*>(cell), propertyName, slot);
 }
 
 bool JSTestNamedConstructorConstructor::getOwnPropertyDescriptor(
@@ -89,7 +88,7 @@ bool JSTestNamedConstructorConstructor::getOwnPropertyDescriptor(
   return getStaticValueDescriptor<JSTestNamedConstructorConstructor,
                                   JSDOMWrapper>(
       exec, &JSTestNamedConstructorConstructorTable,
-      static_cast<JSTestNamedConstructorConstructor*>(object), propertyName,
+      jsCast<JSTestNamedConstructorConstructor*>(object), propertyName,
       descriptor);
 }
 
@@ -115,7 +114,7 @@ EncodedJSValue JSC_HOST_CALL
 JSTestNamedConstructorNamedConstructor::constructJSTestNamedConstructor(
     ExecState* exec) {
   JSTestNamedConstructorNamedConstructor* castedThis =
-      static_cast<JSTestNamedConstructorNamedConstructor*>(exec->callee());
+      jsCast<JSTestNamedConstructorNamedConstructor*>(exec->callee());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
   ExceptionCode ec = 0;
@@ -237,7 +236,7 @@ JSValue jsTestNamedConstructorConstructor(ExecState* exec,
                                           JSValue slotBase,
                                           const Identifier&) {
   JSTestNamedConstructor* domObject =
-      static_cast<JSTestNamedConstructor*>(asObject(slotBase));
+      jsCast<JSTestNamedConstructor*>(asObject(slotBase));
   return JSTestNamedConstructor::getConstructor(exec,
                                                 domObject->globalObject());
 }
@@ -245,7 +244,7 @@ JSValue jsTestNamedConstructorConstructor(ExecState* exec,
 JSValue JSTestNamedConstructor::getConstructor(ExecState* exec,
                                                JSGlobalObject* globalObject) {
   return getDOMConstructor<JSTestNamedConstructorConstructor>(
-      exec, static_cast<JSDOMGlobalObject*>(globalObject));
+      exec, jsCast<JSDOMGlobalObject*>(globalObject));
 }
 
 static inline bool isObservable(
@@ -260,7 +259,7 @@ bool JSTestNamedConstructorOwner::isReachableFromOpaqueRoots(
     void*,
     SlotVisitor& visitor) {
   JSTestNamedConstructor* jsTestNamedConstructor =
-      static_cast<JSTestNamedConstructor*>(handle.get().asCell());
+      jsCast<JSTestNamedConstructor*>(handle.get().asCell());
   if (jsTestNamedConstructor->impl()->hasPendingActivity())
     return true;
   if (!isObservable(jsTestNamedConstructor))
@@ -272,7 +271,7 @@ bool JSTestNamedConstructorOwner::isReachableFromOpaqueRoots(
 void JSTestNamedConstructorOwner::finalize(JSC::Handle<JSC::Unknown> handle,
                                            void* context) {
   JSTestNamedConstructor* jsTestNamedConstructor =
-      static_cast<JSTestNamedConstructor*>(handle.get().asCell());
+      jsCast<JSTestNamedConstructor*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestNamedConstructor->impl(), jsTestNamedConstructor);
   jsTestNamedConstructor->releaseImpl();
@@ -286,7 +285,7 @@ JSC::JSValue toJS(JSC::ExecState* exec,
 
 TestNamedConstructor* toTestNamedConstructor(JSC::JSValue value) {
   return value.inherits(&JSTestNamedConstructor::s_info)
-             ? static_cast<JSTestNamedConstructor*>(asObject(value))->impl()
+             ? jsCast<JSTestNamedConstructor*>(asObject(value))->impl()
              : 0;
 }
 }

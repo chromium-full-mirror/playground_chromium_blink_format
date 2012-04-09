@@ -82,7 +82,7 @@ bool JSTestActiveDOMObjectConstructor::getOwnPropertySlot(
     PropertySlot& slot) {
   return getStaticValueSlot<JSTestActiveDOMObjectConstructor, JSDOMWrapper>(
       exec, &JSTestActiveDOMObjectConstructorTable,
-      static_cast<JSTestActiveDOMObjectConstructor*>(cell), propertyName, slot);
+      jsCast<JSTestActiveDOMObjectConstructor*>(cell), propertyName, slot);
 }
 
 bool JSTestActiveDOMObjectConstructor::getOwnPropertyDescriptor(
@@ -93,7 +93,7 @@ bool JSTestActiveDOMObjectConstructor::getOwnPropertyDescriptor(
   return getStaticValueDescriptor<JSTestActiveDOMObjectConstructor,
                                   JSDOMWrapper>(
       exec, &JSTestActiveDOMObjectConstructorTable,
-      static_cast<JSTestActiveDOMObjectConstructor*>(object), propertyName,
+      jsCast<JSTestActiveDOMObjectConstructor*>(object), propertyName,
       descriptor);
 }
 
@@ -206,7 +206,7 @@ JSValue jsTestActiveDOMObjectExcitingAttr(ExecState* exec,
                                           JSValue slotBase,
                                           const Identifier&) {
   JSTestActiveDOMObject* castedThis =
-      static_cast<JSTestActiveDOMObject*>(asObject(slotBase));
+      jsCast<JSTestActiveDOMObject*>(asObject(slotBase));
   if (!castedThis->allowsAccessFrom(exec))
     return jsUndefined();
   UNUSED_PARAM(exec);
@@ -220,7 +220,7 @@ JSValue jsTestActiveDOMObjectConstructor(ExecState* exec,
                                          JSValue slotBase,
                                          const Identifier&) {
   JSTestActiveDOMObject* domObject =
-      static_cast<JSTestActiveDOMObject*>(asObject(slotBase));
+      jsCast<JSTestActiveDOMObject*>(asObject(slotBase));
   if (!domObject->allowsAccessFrom(exec))
     return jsUndefined();
   return JSTestActiveDOMObject::getConstructor(exec, domObject->globalObject());
@@ -229,7 +229,7 @@ JSValue jsTestActiveDOMObjectConstructor(ExecState* exec,
 JSValue JSTestActiveDOMObject::getConstructor(ExecState* exec,
                                               JSGlobalObject* globalObject) {
   return getDOMConstructor<JSTestActiveDOMObjectConstructor>(
-      exec, static_cast<JSDOMGlobalObject*>(globalObject));
+      exec, jsCast<JSDOMGlobalObject*>(globalObject));
 }
 
 EncodedJSValue JSC_HOST_CALL
@@ -238,7 +238,7 @@ jsTestActiveDOMObjectPrototypeFunctionExcitingFunction(ExecState* exec) {
   if (!thisValue.inherits(&JSTestActiveDOMObject::s_info))
     return throwVMTypeError(exec);
   JSTestActiveDOMObject* castedThis =
-      static_cast<JSTestActiveDOMObject*>(asObject(thisValue));
+      jsCast<JSTestActiveDOMObject*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestActiveDOMObject::s_info);
   if (!castedThis->allowsAccessFrom(exec))
     return JSValue::encode(jsUndefined());
@@ -259,7 +259,7 @@ jsTestActiveDOMObjectPrototypeFunctionPostMessage(ExecState* exec) {
   if (!thisValue.inherits(&JSTestActiveDOMObject::s_info))
     return throwVMTypeError(exec);
   JSTestActiveDOMObject* castedThis =
-      static_cast<JSTestActiveDOMObject*>(asObject(thisValue));
+      jsCast<JSTestActiveDOMObject*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestActiveDOMObject::s_info);
   TestActiveDOMObject* impl =
       static_cast<TestActiveDOMObject*>(castedThis->impl());
@@ -288,7 +288,7 @@ bool JSTestActiveDOMObjectOwner::isReachableFromOpaqueRoots(
     void*,
     SlotVisitor& visitor) {
   JSTestActiveDOMObject* jsTestActiveDOMObject =
-      static_cast<JSTestActiveDOMObject*>(handle.get().asCell());
+      jsCast<JSTestActiveDOMObject*>(handle.get().asCell());
   if (!isObservable(jsTestActiveDOMObject))
     return false;
   UNUSED_PARAM(visitor);
@@ -298,7 +298,7 @@ bool JSTestActiveDOMObjectOwner::isReachableFromOpaqueRoots(
 void JSTestActiveDOMObjectOwner::finalize(JSC::Handle<JSC::Unknown> handle,
                                           void* context) {
   JSTestActiveDOMObject* jsTestActiveDOMObject =
-      static_cast<JSTestActiveDOMObject*>(handle.get().asCell());
+      jsCast<JSTestActiveDOMObject*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestActiveDOMObject->impl(), jsTestActiveDOMObject);
   jsTestActiveDOMObject->releaseImpl();
@@ -312,7 +312,7 @@ JSC::JSValue toJS(JSC::ExecState* exec,
 
 TestActiveDOMObject* toTestActiveDOMObject(JSC::JSValue value) {
   return value.inherits(&JSTestActiveDOMObject::s_info)
-             ? static_cast<JSTestActiveDOMObject*>(asObject(value))->impl()
+             ? jsCast<JSTestActiveDOMObject*>(asObject(value))->impl()
              : 0;
 }
 }

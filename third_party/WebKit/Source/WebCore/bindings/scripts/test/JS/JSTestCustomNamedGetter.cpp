@@ -78,8 +78,7 @@ bool JSTestCustomNamedGetterConstructor::getOwnPropertySlot(
     PropertySlot& slot) {
   return getStaticValueSlot<JSTestCustomNamedGetterConstructor, JSDOMWrapper>(
       exec, &JSTestCustomNamedGetterConstructorTable,
-      static_cast<JSTestCustomNamedGetterConstructor*>(cell), propertyName,
-      slot);
+      jsCast<JSTestCustomNamedGetterConstructor*>(cell), propertyName, slot);
 }
 
 bool JSTestCustomNamedGetterConstructor::getOwnPropertyDescriptor(
@@ -90,7 +89,7 @@ bool JSTestCustomNamedGetterConstructor::getOwnPropertyDescriptor(
   return getStaticValueDescriptor<JSTestCustomNamedGetterConstructor,
                                   JSDOMWrapper>(
       exec, &JSTestCustomNamedGetterConstructorTable,
-      static_cast<JSTestCustomNamedGetterConstructor*>(object), propertyName,
+      jsCast<JSTestCustomNamedGetterConstructor*>(object), propertyName,
       descriptor);
 }
 
@@ -215,7 +214,7 @@ JSValue jsTestCustomNamedGetterConstructor(ExecState* exec,
                                            JSValue slotBase,
                                            const Identifier&) {
   JSTestCustomNamedGetter* domObject =
-      static_cast<JSTestCustomNamedGetter*>(asObject(slotBase));
+      jsCast<JSTestCustomNamedGetter*>(asObject(slotBase));
   return JSTestCustomNamedGetter::getConstructor(exec,
                                                  domObject->globalObject());
 }
@@ -223,7 +222,7 @@ JSValue jsTestCustomNamedGetterConstructor(ExecState* exec,
 JSValue JSTestCustomNamedGetter::getConstructor(ExecState* exec,
                                                 JSGlobalObject* globalObject) {
   return getDOMConstructor<JSTestCustomNamedGetterConstructor>(
-      exec, static_cast<JSDOMGlobalObject*>(globalObject));
+      exec, jsCast<JSDOMGlobalObject*>(globalObject));
 }
 
 EncodedJSValue JSC_HOST_CALL
@@ -232,7 +231,7 @@ jsTestCustomNamedGetterPrototypeFunctionAnotherFunction(ExecState* exec) {
   if (!thisValue.inherits(&JSTestCustomNamedGetter::s_info))
     return throwVMTypeError(exec);
   JSTestCustomNamedGetter* castedThis =
-      static_cast<JSTestCustomNamedGetter*>(asObject(thisValue));
+      jsCast<JSTestCustomNamedGetter*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestCustomNamedGetter::s_info);
   TestCustomNamedGetter* impl =
       static_cast<TestCustomNamedGetter*>(castedThis->impl());
@@ -262,7 +261,7 @@ bool JSTestCustomNamedGetterOwner::isReachableFromOpaqueRoots(
     void*,
     SlotVisitor& visitor) {
   JSTestCustomNamedGetter* jsTestCustomNamedGetter =
-      static_cast<JSTestCustomNamedGetter*>(handle.get().asCell());
+      jsCast<JSTestCustomNamedGetter*>(handle.get().asCell());
   if (!isObservable(jsTestCustomNamedGetter))
     return false;
   UNUSED_PARAM(visitor);
@@ -272,7 +271,7 @@ bool JSTestCustomNamedGetterOwner::isReachableFromOpaqueRoots(
 void JSTestCustomNamedGetterOwner::finalize(JSC::Handle<JSC::Unknown> handle,
                                             void* context) {
   JSTestCustomNamedGetter* jsTestCustomNamedGetter =
-      static_cast<JSTestCustomNamedGetter*>(handle.get().asCell());
+      jsCast<JSTestCustomNamedGetter*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestCustomNamedGetter->impl(),
                  jsTestCustomNamedGetter);
@@ -287,7 +286,7 @@ JSC::JSValue toJS(JSC::ExecState* exec,
 
 TestCustomNamedGetter* toTestCustomNamedGetter(JSC::JSValue value) {
   return value.inherits(&JSTestCustomNamedGetter::s_info)
-             ? static_cast<JSTestCustomNamedGetter*>(asObject(value))->impl()
+             ? jsCast<JSTestCustomNamedGetter*>(asObject(value))->impl()
              : 0;
 }
 }

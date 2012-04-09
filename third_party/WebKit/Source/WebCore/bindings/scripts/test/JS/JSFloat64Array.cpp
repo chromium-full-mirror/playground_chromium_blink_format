@@ -82,7 +82,7 @@ bool JSFloat64ArrayConstructor::getOwnPropertySlot(
     PropertySlot& slot) {
   return getStaticValueSlot<JSFloat64ArrayConstructor, JSDOMWrapper>(
       exec, &JSFloat64ArrayConstructorTable,
-      static_cast<JSFloat64ArrayConstructor*>(cell), propertyName, slot);
+      jsCast<JSFloat64ArrayConstructor*>(cell), propertyName, slot);
 }
 
 bool JSFloat64ArrayConstructor::getOwnPropertyDescriptor(
@@ -92,8 +92,7 @@ bool JSFloat64ArrayConstructor::getOwnPropertyDescriptor(
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSFloat64ArrayConstructor, JSDOMWrapper>(
       exec, &JSFloat64ArrayConstructorTable,
-      static_cast<JSFloat64ArrayConstructor*>(object), propertyName,
-      descriptor);
+      jsCast<JSFloat64ArrayConstructor*>(object), propertyName, descriptor);
 }
 
 ConstructType JSFloat64ArrayConstructor::getConstructData(
@@ -231,7 +230,7 @@ bool JSFloat64Array::getOwnPropertySlotByIndex(JSCell* cell,
 JSValue jsFloat64ArrayConstructor(ExecState* exec,
                                   JSValue slotBase,
                                   const Identifier&) {
-  JSFloat64Array* domObject = static_cast<JSFloat64Array*>(asObject(slotBase));
+  JSFloat64Array* domObject = jsCast<JSFloat64Array*>(asObject(slotBase));
   return JSFloat64Array::getConstructor(exec, domObject->globalObject());
 }
 
@@ -277,7 +276,7 @@ void JSFloat64Array::getOwnPropertyNames(JSObject* object,
 JSValue JSFloat64Array::getConstructor(ExecState* exec,
                                        JSGlobalObject* globalObject) {
   return getDOMConstructor<JSFloat64ArrayConstructor>(
-      exec, static_cast<JSDOMGlobalObject*>(globalObject));
+      exec, jsCast<JSDOMGlobalObject*>(globalObject));
 }
 
 EncodedJSValue JSC_HOST_CALL
@@ -285,8 +284,7 @@ jsFloat64ArrayPrototypeFunctionFoo(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSFloat64Array::s_info))
     return throwVMTypeError(exec);
-  JSFloat64Array* castedThis =
-      static_cast<JSFloat64Array*>(asObject(thisValue));
+  JSFloat64Array* castedThis = jsCast<JSFloat64Array*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSFloat64Array::s_info);
   Float64Array* impl = static_cast<Float64Array*>(castedThis->impl());
   if (exec->argumentCount() < 1)
@@ -311,7 +309,7 @@ JSValue JSFloat64Array::getByIndex(ExecState*, unsigned index) {
 
 Float64Array* toFloat64Array(JSC::JSValue value) {
   return value.inherits(&JSFloat64Array::s_info)
-             ? static_cast<JSFloat64Array*>(asObject(value))->impl()
+             ? jsCast<JSFloat64Array*>(asObject(value))->impl()
              : 0;
 }
 }
