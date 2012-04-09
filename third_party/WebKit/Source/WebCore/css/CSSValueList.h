@@ -64,8 +64,11 @@ class CSSValueList : public CSSValue {
 
   void addSubresourceStyleURLs(ListHashSet<KURL>&, const CSSStyleSheet*);
 
+  PassRefPtr<CSSValueList> cloneForCSSOM() const;
+
  protected:
   CSSValueList(ClassType, ValueListSeparator);
+  CSSValueList(const CSSValueList& cloneFrom);
 
  private:
   explicit CSSValueList(ValueListSeparator);

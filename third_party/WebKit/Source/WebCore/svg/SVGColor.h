@@ -75,10 +75,13 @@ class SVGColor : public CSSValue {
 
   ~SVGColor() {}
 
+  PassRefPtr<SVGColor> cloneForCSSOM() const;
+
  protected:
   friend class CSSComputedStyleDeclaration;
 
   SVGColor(ClassType, const SVGColorType&);
+  SVGColor(ClassType, const SVGColor& cloneFrom);
 
   void setColor(const Color& color) { m_color = color; }
   void setColorType(const SVGColorType& type) { m_colorType = type; }

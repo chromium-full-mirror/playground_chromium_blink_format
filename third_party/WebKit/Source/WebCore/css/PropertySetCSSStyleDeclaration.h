@@ -81,8 +81,12 @@ class PropertySetCSSStyleDeclaration : public CSSStyleDeclaration {
   virtual PassRefPtr<StylePropertySet> makeMutable() OVERRIDE;
   virtual void setNeedsStyleRecalc() {}
 
+  void didMutate();
+  CSSValue* cloneAndCacheForCSSOM(CSSValue*);
+
  protected:
   StylePropertySet* m_propertySet;
+  OwnPtr<HashMap<CSSValue*, RefPtr<CSSValue>>> m_cssomCSSValueClones;
 };
 
 class StyleRuleCSSStyleDeclaration : public PropertySetCSSStyleDeclaration {

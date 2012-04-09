@@ -444,7 +444,8 @@ PassRefPtr<CSSValue> SVGStyledElement::getPresentationAttribute(
   CSSPropertyID propertyID =
       SVGStyledElement::cssPropertyIdForSVGAttributeName(attr->name());
   style->setProperty(propertyID, attr->value());
-  return style->getPropertyCSSValue(propertyID);
+  RefPtr<CSSValue> cssValue = style->getPropertyCSSValue(propertyID);
+  return cssValue ? cssValue->cloneForCSSOM() : 0;
 }
 
 bool SVGStyledElement::instanceUpdatesBlocked() const {

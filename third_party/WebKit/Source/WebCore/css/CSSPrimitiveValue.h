@@ -354,6 +354,9 @@ class CSSPrimitiveValue : public CSSValue {
 
   Length viewportPercentageLength();
 
+  PassRefPtr<CSSPrimitiveValue> cloneForCSSOM() const;
+  void setCSSOMSafe() { m_isCSSOMSafe = true; }
+
  private:
   // FIXME: int vs. unsigned overloading is too subtle to distinguish the color
   // and identifier cases.

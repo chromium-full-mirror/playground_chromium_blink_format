@@ -59,11 +59,14 @@ class CSSImageSetValue : public CSSValueList {
     float scaleFactor;
   };
 
+  PassRefPtr<CSSImageSetValue> cloneForCSSOM() const;
+
  protected:
   ImageWithScale bestImageForScaleFactor();
 
  private:
   CSSImageSetValue();
+  CSSImageSetValue(const CSSImageSetValue& cloneFrom);
 
   void fillImageSet();
   static inline bool compareByScaleFactor(ImageWithScale first,
