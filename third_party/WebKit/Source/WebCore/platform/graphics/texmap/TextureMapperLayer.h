@@ -127,6 +127,8 @@ class TextureMapperLayer : public TextureMapperAnimationClient {
   }
   void clearBackingStoresRecursive();
 
+  void setScrollPositionDelta(const IntPoint&);
+
  private:
   TextureMapperLayer* rootLayer();
   void computeTransformsRecursive();
@@ -220,6 +222,7 @@ class TextureMapperLayer : public TextureMapperAnimationClient {
   State m_state;
   TextureMapper* m_textureMapper;
   TextureMapperAnimations m_animations;
+  IntPoint m_scrollPositionDelta;
 };
 
 TextureMapperLayer* toTextureMapperLayer(GraphicsLayer*);

@@ -68,7 +68,9 @@ class WebLayerTreeRenderer : public ThreadSafeRefCounted<WebLayerTreeRenderer>,
                                const WebCore::FloatRect&);
   void paintToGraphicsContext(BackingStore::PlatformGraphicsContext);
   void syncRemoteContent();
+  void setContentsSize(const WebCore::FloatSize&);
   void setVisibleContentsRect(const WebCore::IntRect&, float scale);
+  void didChangeScrollPosition(const WebCore::IntPoint& position);
 
   void detach();
   void appendUpdate(const Function<void()>&);
@@ -107,8 +109,10 @@ class WebLayerTreeRenderer : public ThreadSafeRefCounted<WebLayerTreeRenderer>,
                      WebCore::GraphicsLayerPaintingPhase,
                      const WebCore::IntRect&) {}
   void callOnMainTread(const Function<void()>&);
+  void adjustPositionForFixedLayers();
 
   typedef HashMap<WebLayerID, WebCore::GraphicsLayer*> LayerMap;
+  WebCore::FloatSize m_contentsSize;
   WebCore::IntRect m_visibleContentsRect;
   float m_contentsScale;
 
@@ -139,7 +143,10 @@ class WebLayerTreeRenderer : public ThreadSafeRefCounted<WebLayerTreeRenderer>,
   Vector<WebLayerID> m_layersToDelete;
 
   LayerMap m_layers;
+  LayerMap m_fixedLayers;
   WebLayerID m_rootLayerID;
+  WebCore::IntPoint m_renderedContentsScrollPosition;
+  WebCore::IntPoint m_pendingRenderedContentsScrollPosition;
 };
 };
 

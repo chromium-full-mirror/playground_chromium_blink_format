@@ -135,6 +135,10 @@ void LayerTreeHostProxy::destroyDirectlyCompositedImage(int64_t key) {
       bind(&WebLayerTreeRenderer::destroyImage, m_renderer.get(), key));
 }
 
+void LayerTreeHostProxy::setContentsSize(const FloatSize& contentsSize) {
+  m_renderer->setContentsSize(contentsSize);
+}
+
 void LayerTreeHostProxy::setVisibleContentsRect(
     const IntRect& rect,
     float scale,
@@ -150,6 +154,11 @@ void LayerTreeHostProxy::renderNextFrame() {
   m_drawingAreaProxy->page()->process()->send(
       Messages::LayerTreeHost::RenderNextFrame(),
       m_drawingAreaProxy->page()->pageID());
+}
+
+void LayerTreeHostProxy::didChangeScrollPosition(const IntPoint& position) {
+  dispatchUpdate(bind(&WebLayerTreeRenderer::didChangeScrollPosition,
+                      m_renderer.get(), position));
 }
 
 void LayerTreeHostProxy::purgeBackingStores() {
