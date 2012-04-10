@@ -28,16 +28,15 @@ namespace WebCore {
 
 void TextureMapperTile::updateContents(TextureMapper* textureMapper,
                                        Image* image,
-                                       const IntRect& dirtyRect,
-                                       BitmapTexture::PixelFormat format) {
+                                       const IntRect& dirtyRect) {
   IntRect targetRect = enclosingIntRect(m_rect);
   targetRect.intersect(dirtyRect);
   if (targetRect.isEmpty())
     return;
-  IntRect sourceRect = targetRect;
+  IntPoint sourceOffset = targetRect.location();
 
   // Normalize sourceRect to the buffer's coordinates.
-  sourceRect.move(-dirtyRect.x(), -dirtyRect.y());
+  sourceOffset.move(-dirtyRect.x(), -dirtyRect.y());
 
   // Normalize targetRect to the texture's coordinates.
   targetRect.move(-m_rect.x(), -m_rect.y());
@@ -48,7 +47,7 @@ void TextureMapperTile::updateContents(TextureMapper* textureMapper,
                                             : 0);
   }
 
-  m_texture->updateContents(image, targetRect, sourceRect, format);
+  m_texture->updateContents(image, targetRect, sourceOffset);
 }
 
 void TextureMapperTile::paint(TextureMapper* textureMapper,
@@ -64,9 +63,7 @@ void TextureMapperTiledBackingStore::updateContentsFromImageIfNeeded(
   if (!m_image)
     return;
 
-  updateContents(textureMapper, m_image.get(), m_image->currentFrameHasAlpha()
-                                                   ? BitmapTexture::BGRAFormat
-                                                   : BitmapTexture::BGRFormat);
+  updateContents(textureMapper, m_image.get());
   m_image.clear();
 }
 
@@ -158,12 +155,11 @@ void TextureMapperTiledBackingStore::updateContents(
     TextureMapper* textureMapper,
     Image* image,
     const FloatSize& totalSize,
-    const IntRect& dirtyRect,
-    BitmapTexture::PixelFormat format) {
+    const IntRect& dirtyRect) {
   createOrDestroyTilesIfNeeded(totalSize, textureMapper->maxTextureSize(),
                                image->currentFrameHasAlpha());
   for (size_t i = 0; i < m_tiles.size(); ++i)
-    m_tiles[i].updateContents(textureMapper, image, dirtyRect, format);
+    m_tiles[i].updateContents(textureMapper, image, dirtyRect);
 }
 
 PassRefPtr<BitmapTexture> TextureMapperTiledBackingStore::texture() const {

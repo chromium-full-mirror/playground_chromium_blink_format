@@ -264,12 +264,10 @@ void WebLayerTreeRenderer::removeTile(WebLayerID layerID, int tileID) {
 
 void WebLayerTreeRenderer::updateTile(WebLayerID layerID,
                                       int tileID,
-                                      const IntRect& sourceRect,
-                                      const IntRect& targetRect,
-                                      PassRefPtr<ShareableBitmap> weakBitmap) {
-  RefPtr<ShareableBitmap> bitmap = weakBitmap;
+                                      const TileUpdate& update) {
   RefPtr<LayerBackingStore> backingStore = getBackingStore(layerID);
-  backingStore->updateTile(tileID, sourceRect, targetRect, bitmap.get());
+  backingStore->updateTile(tileID, update.sourceRect, update.targetRect,
+                           update.bitmap, update.offset);
   m_backingStoresWithPendingBuffers.add(backingStore);
 }
 
@@ -278,10 +276,9 @@ void WebLayerTreeRenderer::createImage(int64_t imageID,
   RefPtr<ShareableBitmap> bitmap = weakBitmap;
   RefPtr<TextureMapperTiledBackingStore> backingStore =
       TextureMapperTiledBackingStore::create();
-  backingStore->updateContents(m_textureMapper.get(),
-                               bitmap->createImage().get(),
-                               BitmapTexture::BGRAFormat);
   m_directlyCompositedImages.set(imageID, backingStore);
+  backingStore->updateContents(m_textureMapper.get(),
+                               bitmap->createImage().get());
 }
 
 void WebLayerTreeRenderer::destroyImage(int64_t imageID) {

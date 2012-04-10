@@ -134,8 +134,7 @@ void TextureMapperLayer::updateBackingStore(TextureMapper* textureMapper,
 #endif
 
   static_cast<TextureMapperTiledBackingStore*>(m_backingStore.get())
-      ->updateContents(textureMapper, image.get(), m_size, dirtyRect,
-                       BitmapTexture::BGRAFormat);
+      ->updateContents(textureMapper, image.get(), m_size, dirtyRect);
 }
 
 void TextureMapperLayer::paint() {

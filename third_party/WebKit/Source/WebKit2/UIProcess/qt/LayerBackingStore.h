@@ -38,12 +38,14 @@ class LayerBackingStoreTile : public WebCore::TextureMapperTile {
   void swapBuffers(WebCore::TextureMapper*);
   void setBackBuffer(const WebCore::IntRect&,
                      const WebCore::IntRect&,
-                     ShareableBitmap* buffer);
+                     PassRefPtr<ShareableBitmap> buffer,
+                     const WebCore::IntPoint&);
 
  private:
   RefPtr<ShareableBitmap> m_backBuffer;
   WebCore::IntRect m_sourceRect;
   WebCore::IntRect m_targetRect;
+  WebCore::IntPoint m_bitmapOffset;
   float m_scale;
 };
 
@@ -54,7 +56,8 @@ class LayerBackingStore : public WebCore::TextureMapperBackingStore {
   void updateTile(int,
                   const WebCore::IntRect&,
                   const WebCore::IntRect&,
-                  ShareableBitmap*);
+                  PassRefPtr<ShareableBitmap>,
+                  const WebCore::IntPoint&);
   static PassRefPtr<LayerBackingStore> create() {
     return adoptRef(new LayerBackingStore);
   }
