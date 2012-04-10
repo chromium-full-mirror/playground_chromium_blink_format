@@ -37,7 +37,7 @@ namespace WebCore {
 static struct FileExceptionNameDescription {
   const char* const name;
   const char* const description;
-} exceptionNameDescription[] = {
+} fileExceptions[] = {
     {"NOT_FOUND_ERR",
      "A requested file or directory could not be found at the time an "
      "operation was processed."},
@@ -81,14 +81,13 @@ bool FileException::initializeDescription(
   description->code = ec - FileExceptionOffset;
   description->type = FileExceptionType;
 
-  size_t tableSize = WTF_ARRAY_LENGTH(exceptionNameDescription);
+  size_t tableSize = WTF_ARRAY_LENGTH(fileExceptions);
   size_t tableIndex = ec - NOT_FOUND_ERR;
 
   description->name =
-      tableIndex < tableSize ? exceptionNameDescription[tableIndex].name : 0;
+      tableIndex < tableSize ? fileExceptions[tableIndex].name : 0;
   description->description =
-      tableIndex < tableSize ? exceptionNameDescription[tableIndex].description
-                             : 0;
+      tableIndex < tableSize ? fileExceptions[tableIndex].description : 0;
 
   return true;
 }
