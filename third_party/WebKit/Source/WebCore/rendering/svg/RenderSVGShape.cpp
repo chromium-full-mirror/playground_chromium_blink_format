@@ -157,8 +157,7 @@ bool RenderSVGShape::strokeContains(const FloatPoint& point,
   if (!svgStyle->strokeDashArray().isEmpty() ||
       svgStyle->strokeMiterLimit() != svgStyle->initialStrokeMiterLimit() ||
       svgStyle->joinStyle() != svgStyle->initialJoinStyle() ||
-      svgStyle->capStyle() != svgStyle->initialCapStyle() ||
-      static_cast<SVGElement*>(node())->isStyled()) {
+      svgStyle->capStyle() != svgStyle->initialCapStyle()) {
     if (!m_path)
       RenderSVGShape::createShape();
     return RenderSVGShape::shapeDependentStrokeContains(point);
