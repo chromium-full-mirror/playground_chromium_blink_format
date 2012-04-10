@@ -1,6 +1,5 @@
 /*
  *  Copyright (C) 2012 Samsung Electronics
- *  Copyright (C) 2012 Google Inc.
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Library General Public
@@ -38,7 +37,6 @@ class BatteryController : public Supplement<Page> {
 
   void addListener(BatteryManager*);
   void removeListener(BatteryManager*);
-  void updateBatteryStatus(PassRefPtr<BatteryStatus>);
   void didChangeBatteryStatus(const AtomicString& eventType,
                               PassRefPtr<BatteryStatus>);
 
@@ -58,8 +56,6 @@ class BatteryController : public Supplement<Page> {
 
   BatteryClient* m_client;
   ListenerVector m_listeners;
-
-  RefPtr<BatteryStatus> m_batteryStatus;
 };
 }
 
