@@ -313,7 +313,9 @@ class AccessibilityRenderObject : public AccessibilityObject {
   void addTextFieldChildren();
   void addImageMapChildren();
   void addAttachmentChildren();
+#if PLATFORM(MAC)
   void updateAttachmentViewParents();
+#endif
 
   void ariaSelectedRows(AccessibilityChildrenVector&);
 
