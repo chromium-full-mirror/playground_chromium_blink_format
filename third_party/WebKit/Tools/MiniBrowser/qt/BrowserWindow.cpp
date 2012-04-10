@@ -54,7 +54,7 @@ BrowserWindow::BrowserWindow(WindowOptions* options)
   engine()->rootContext()->setContextProperty("options", options);
   setSource(QUrl("qrc:/qml/BrowserWindow.qml"));
   connect(rootObject(), SIGNAL(pageTitleChanged(QString)), this,
-          SLOT(setWindowTitle(QString)));
+          SLOT(onTitleChanged(QString)));
   connect(rootObject(), SIGNAL(newWindow(QString)), this,
           SLOT(newWindow(QString)));
   if (options->startFullScreen())
@@ -134,3 +134,9 @@ void BrowserWindow::updateVisualMockTouchPoints(
 void BrowserWindow::screenshot() {}
 
 BrowserWindow::~BrowserWindow() {}
+
+void BrowserWindow::onTitleChanged(QString title) {
+  if (title.isEmpty())
+    title = QLatin1String("MiniBrowser");
+  setWindowTitle(title);
+}
