@@ -50,8 +50,8 @@ class AudioDestinationNode : public AudioNode, public AudioSourceProvider {
   // The audio hardware calls here periodically to gets its input stream.
   virtual void provideInput(AudioBus*, size_t numberOfFrames);
 
-  size_t currentSampleFrame() { return m_currentSampleFrame; }
-  double currentTime() {
+  size_t currentSampleFrame() const { return m_currentSampleFrame; }
+  double currentTime() const {
     return currentSampleFrame() / static_cast<double>(sampleRate());
   }
 
