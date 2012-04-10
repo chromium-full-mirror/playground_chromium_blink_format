@@ -546,16 +546,9 @@ void StylePropertySet::setProperty(const CSSProperty& property,
 
 bool StylePropertySet::setProperty(CSSPropertyID propertyID,
                                    int identifier,
-                                   bool important,
-                                   CSSStyleSheet* contextStyleSheet) {
-  RefPtr<CSSPrimitiveValue> value;
-  if (Document* document =
-          contextStyleSheet ? contextStyleSheet->findDocument() : 0)
-    value = document->cssValuePool()->createIdentifierValue(identifier);
-  else
-    value = CSSPrimitiveValue::createIdentifier(identifier);
-
-  setProperty(CSSProperty(propertyID, value.release(), important));
+                                   bool important) {
+  setProperty(CSSProperty(
+      propertyID, cssValuePool().createIdentifierValue(identifier), important));
   return true;
 }
 

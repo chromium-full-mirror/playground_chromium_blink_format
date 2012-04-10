@@ -191,8 +191,7 @@ bool StyledElement::setInlineStyleProperty(CSSPropertyID propertyID,
                                            int identifier,
                                            bool important) {
   ensureAttributeData()->ensureMutableInlineStyle(this)->setProperty(
-      propertyID, document()->cssValuePool()->createIdentifierValue(identifier),
-      important);
+      propertyID, cssValuePool().createIdentifierValue(identifier), important);
   inlineStyleChanged();
   return true;
 }
@@ -202,8 +201,7 @@ bool StyledElement::setInlineStyleProperty(CSSPropertyID propertyID,
                                            CSSPrimitiveValue::UnitTypes unit,
                                            bool important) {
   ensureAttributeData()->ensureMutableInlineStyle(this)->setProperty(
-      propertyID, document()->cssValuePool()->createValue(value, unit),
-      important);
+      propertyID, cssValuePool().createValue(value, unit), important);
   inlineStyleChanged();
   return true;
 }
@@ -347,9 +345,8 @@ void StyledElement::updateAttributeStyle() {
 void StyledElement::addPropertyToAttributeStyle(StylePropertySet* style,
                                                 CSSPropertyID propertyID,
                                                 int identifier) {
-  style->setProperty(
-      propertyID,
-      document()->cssValuePool()->createIdentifierValue(identifier));
+  style->setProperty(propertyID,
+                     cssValuePool().createIdentifierValue(identifier));
 }
 
 void StyledElement::addPropertyToAttributeStyle(
@@ -357,7 +354,6 @@ void StyledElement::addPropertyToAttributeStyle(
     CSSPropertyID propertyID,
     double value,
     CSSPrimitiveValue::UnitTypes unit) {
-  style->setProperty(propertyID,
-                     document()->cssValuePool()->createValue(value, unit));
+  style->setProperty(propertyID, cssValuePool().createValue(value, unit));
 }
 }

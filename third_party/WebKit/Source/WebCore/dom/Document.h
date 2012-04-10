@@ -65,7 +65,6 @@ class CDATASection;
 class CSSStyleDeclaration;
 class CSSStyleSelector;
 class CSSStyleSheet;
-class CSSValuePool;
 class CachedCSSStyleSheet;
 class CachedResourceLoader;
 class CachedScript;
@@ -483,8 +482,6 @@ class Document : public ContainerNode,
   virtual bool isFrameSet() const { return false; }
 
   bool isSrcdocDocument() const { return m_isSrcdocDocument; }
-
-  PassRefPtr<CSSValuePool> cssValuePool() const;
 
   CSSStyleSelector* styleSelectorIfExists() const {
     return m_styleSelector.get();
@@ -1406,8 +1403,6 @@ class Document : public ContainerNode,
   bool m_didCalculateStyleSelector;
   bool m_hasDirtyStyleSelector;
   Vector<OwnPtr<FontData>> m_customFonts;
-
-  mutable RefPtr<CSSValuePool> m_cssValuePool;
 
   Frame* m_frame;
   OwnPtr<CachedResourceLoader> m_cachedResourceLoader;

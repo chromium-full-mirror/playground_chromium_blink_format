@@ -169,9 +169,8 @@ void HTMLFontElement::collectStyleForAttribute(Attribute* attr,
   } else if (attr->name() == colorAttr)
     addHTMLColorToStyle(style, CSSPropertyColor, attr->value());
   else if (attr->name() == faceAttr) {
-    if (RefPtr<CSSValueList> fontFaceValue =
-            document()->cssValuePool()->createFontFaceValue(
-                attr->value(), document()->elementSheet()))
+    if (RefPtr<CSSValueList> fontFaceValue = cssValuePool().createFontFaceValue(
+            attr->value(), document()->elementSheet()))
       style->setProperty(
           CSSProperty(CSSPropertyFontFamily, fontFaceValue.release()));
   } else

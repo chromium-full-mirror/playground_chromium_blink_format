@@ -49,7 +49,6 @@ namespace WebCore {
 
 class CSSBorderImageSliceValue;
 class CSSPrimitiveValue;
-class CSSValuePool;
 class CSSProperty;
 class CSSSelectorList;
 class CSSStyleSheet;
@@ -98,8 +97,6 @@ class CSSParser {
   PassOwnPtr<MediaQuery> parseMediaQuery(const String&);
 
   Document* findDocument() const;
-
-  CSSValuePool* cssValuePool() const { return m_cssValuePool.get(); }
 
   void addProperty(CSSPropertyID,
                    PassRefPtr<CSSValue>,
@@ -379,7 +376,6 @@ class CSSParser {
   Vector<CSSProperty, 256> m_parsedProperties;
   CSSSelectorList* m_selectorListForParseSelector;
 
-  RefPtr<CSSValuePool> m_cssValuePool;
   unsigned m_numParsedPropertiesBeforeMarginBox;
 
   int m_inParseShorthand;
@@ -436,7 +432,6 @@ class CSSParser {
   inline void detectAtToken(int, bool);
 
   void setStyleSheet(CSSStyleSheet*);
-  void ensureCSSValuePool();
 
   inline bool inStrictMode() const {
     return m_cssParserMode == CSSStrictMode ||

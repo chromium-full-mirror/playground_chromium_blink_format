@@ -85,7 +85,7 @@ void HTMLHRElement::collectStyleForAttribute(Attribute* attr,
     addPropertyToAttributeStyle(style, CSSPropertyBorderStyle, CSSValueSolid);
 
     RefPtr<CSSPrimitiveValue> darkGrayValue =
-        document()->cssValuePool()->createColorValue(Color::darkGray);
+        cssValuePool().createColorValue(Color::darkGray);
     style->setProperty(CSSPropertyBorderColor, darkGrayValue);
     style->setProperty(CSSPropertyBackgroundColor, darkGrayValue);
   } else if (attr->name() == sizeAttr) {

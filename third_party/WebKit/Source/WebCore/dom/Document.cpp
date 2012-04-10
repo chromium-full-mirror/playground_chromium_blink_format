@@ -40,7 +40,6 @@
 #include "CSSStyleSelector.h"
 #include "CSSStyleSheet.h"
 #include "CSSValueKeywords.h"
-#include "CSSValuePool.h"
 #include "CachedCSSStyleSheet.h"
 #include "CachedResourceLoader.h"
 #include "Chrome.h"
@@ -1933,12 +1932,6 @@ void Document::pageSizeAndMarginsInPixels(int pageIndex,
   marginLeft = style->marginLeft().isAuto()
                    ? marginLeft
                    : valueForLength(style->marginLeft(), width, view);
-}
-
-PassRefPtr<CSSValuePool> Document::cssValuePool() const {
-  if (!m_cssValuePool)
-    m_cssValuePool = CSSValuePool::create();
-  return m_cssValuePool;
 }
 
 void Document::setIsViewSource(bool isViewSource) {
