@@ -273,8 +273,14 @@ void DumpRenderTreeChrome::onStatusbarTextSet(void*,
   printf("UI DELEGATE STATUS CALLBACK: setStatusText:%s\n", statusbarText);
 }
 
-void DumpRenderTreeChrome::onTitleChanged(void*, Evas_Object*, void*) {
-  notImplemented();
+void DumpRenderTreeChrome::onTitleChanged(void*,
+                                          Evas_Object*,
+                                          void* eventInfo) {
+  if (!gLayoutTestController->dumpTitleChanges())
+    return;
+
+  const char* titleText = static_cast<const char*>(eventInfo);
+  printf("TITLE CHANGED: %s\n", titleText);
 }
 
 void DumpRenderTreeChrome::onDocumentLoadFinished(void*,
