@@ -65,20 +65,24 @@ void CCRenderPass::appendQuadsForLayer(CCLayerImpl* layer,
   m_sharedQuadStateList.append(sharedQuadState.release());
 }
 
-void CCRenderPass::appendQuadsForRenderSurfaceLayer(CCLayerImpl* layer) {
+void CCRenderPass::appendQuadsForRenderSurfaceLayer(
+    CCLayerImpl* layer,
+    CCOcclusionTrackerImpl* occlusionTracker) {
   // FIXME: render surface layers should be a CCLayerImpl-derived class and
   // not be handled specially here.
+  CCQuadCuller quadCuller(m_quadList, layer, occlusionTracker);
+
   CCRenderSurface* surface = layer->renderSurface();
   OwnPtr<CCSharedQuadState> sharedQuadState = surface->createSharedQuadState();
   if (layer->hasDebugBorders()) {
     Color color(debugSurfaceBorderColorRed, debugSurfaceBorderColorGreen,
                 debugSurfaceBorderColorBlue, debugSurfaceBorderAlpha);
-    m_quadList.append(CCDebugBorderDrawQuad::create(
+    quadCuller.appendSurface(CCDebugBorderDrawQuad::create(
         sharedQuadState.get(), surface->contentRect(), color,
         debugSurfaceBorderWidth));
   }
   bool isReplica = false;
-  m_quadList.append(CCRenderSurfaceDrawQuad::create(
+  quadCuller.appendSurface(CCRenderSurfaceDrawQuad::create(
       sharedQuadState.get(), surface->contentRect(), layer, surfaceDamageRect(),
       isReplica));
   m_sharedQuadStateList.append(sharedQuadState.release());
@@ -90,12 +94,12 @@ void CCRenderPass::appendQuadsForRenderSurfaceLayer(CCLayerImpl* layer) {
     if (layer->hasDebugBorders()) {
       Color color(debugReplicaBorderColorRed, debugReplicaBorderColorGreen,
                   debugReplicaBorderColorBlue, debugSurfaceBorderAlpha);
-      m_quadList.append(CCDebugBorderDrawQuad::create(
+      quadCuller.appendReplica(CCDebugBorderDrawQuad::create(
           sharedQuadState.get(), surface->contentRect(), color,
           debugSurfaceBorderWidth));
     }
     bool isReplica = true;
-    m_quadList.append(CCRenderSurfaceDrawQuad::create(
+    quadCuller.appendReplica(CCRenderSurfaceDrawQuad::create(
         sharedQuadState.get(), surface->contentRect(), layer,
         surfaceDamageRect(), isReplica));
     m_sharedQuadStateList.append(sharedQuadState.release());
