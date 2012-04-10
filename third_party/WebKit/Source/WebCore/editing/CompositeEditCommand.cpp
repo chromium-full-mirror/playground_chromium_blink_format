@@ -1441,9 +1441,9 @@ bool CompositeEditCommand::breakOutOfEmptyListItem() {
   if (!newBlock)
     newBlock = createDefaultParagraphElement(document());
 
-  if (emptyListItem->renderer()->nextSibling()) {
+  if (isListItem(emptyListItem->nextSibling())) {
     // If emptyListItem follows another list item, split the list node.
-    if (emptyListItem->renderer()->previousSibling())
+    if (isListItem(emptyListItem->previousSibling()))
       splitElement(static_cast<Element*>(listNode), emptyListItem);
 
     // If emptyListItem is followed by other list item, then insert newBlock
@@ -1459,7 +1459,7 @@ bool CompositeEditCommand::breakOutOfEmptyListItem() {
     // Remove the enclosing node if emptyListItem is the only child; otherwise
     // just remove emptyListItem.
     insertNodeAfter(newBlock, listNode);
-    removeNode(emptyListItem->renderer()->previousSibling() ? emptyListItem
+    removeNode(isListItem(emptyListItem->previousSibling()) ? emptyListItem
                                                             : listNode);
   }
 
