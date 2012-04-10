@@ -275,6 +275,13 @@ class RuntimeEnabledFeatures {
   }
 #endif
 
+#if ENABLE(ENCRYPTED_MEDIA)
+  static bool encryptedMediaEnabled() { return isEncryptedMediaEnabled; }
+  static void setEncryptedMediaEnabled(bool isEnabled) {
+    isEncryptedMediaEnabled = isEnabled;
+  }
+#endif
+
 #if ENABLE(VIDEO_TRACK)
   static bool webkitVideoTrackEnabled() { return isVideoTrackEnabled; }
   static void setWebkitVideoTrackEnabled(bool isEnabled) {
@@ -350,6 +357,10 @@ class RuntimeEnabledFeatures {
 
 #if ENABLE(MEDIA_SOURCE)
   static bool isMediaSourceEnabled;
+#endif
+
+#if ENABLE(ENCRYPTED_MEDIA)
+  static bool isEncryptedMediaEnabled;
 #endif
 
 #if ENABLE(VIDEO_TRACK)

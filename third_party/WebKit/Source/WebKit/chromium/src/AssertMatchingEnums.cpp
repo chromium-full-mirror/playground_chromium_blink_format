@@ -532,6 +532,14 @@ COMPILE_ASSERT_MATCHING_ENUM(WebMediaPlayer::StoredStream,
 COMPILE_ASSERT_MATCHING_ENUM(WebMediaPlayer::LiveStream,
                              MediaPlayer::LiveStream);
 
+#if ENABLE(ENCRYPTED_MEDIA)
+COMPILE_ASSERT_MATCHING_ENUM(WebMediaPlayer::NoError, MediaPlayer::NoError);
+COMPILE_ASSERT_MATCHING_ENUM(WebMediaPlayer::InvalidPlayerState,
+                             MediaPlayer::InvalidPlayerState);
+COMPILE_ASSERT_MATCHING_ENUM(WebMediaPlayer::KeySystemNotSupported,
+                             MediaPlayer::KeySystemNotSupported);
+#endif
+
 COMPILE_ASSERT_MATCHING_ENUM(WebVideoFrame::FormatInvalid,
                              VideoFrameChromium::Invalid);
 COMPILE_ASSERT_MATCHING_ENUM(WebVideoFrame::FormatRGB555,
