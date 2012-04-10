@@ -756,8 +756,8 @@ void CCThreadProxy::layerTreeHostClosedOnImplThread(
   ASSERT(isImplThread());
   m_layerTreeHost->deleteContentsTexturesOnImplThread(
       m_layerTreeHostImpl->contentsTextureAllocator());
-  m_layerTreeHostImpl.clear();
   m_inputHandlerOnImplThread.clear();
+  m_layerTreeHostImpl.clear();
   m_schedulerOnImplThread.clear();
   completion->signal();
 }
