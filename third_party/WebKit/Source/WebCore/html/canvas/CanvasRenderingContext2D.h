@@ -341,6 +341,10 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
                     float dirtyHeight,
                     ExceptionCode&);
 
+  float webkitBackingStorePixelRatio() const {
+    return canvas()->deviceScaleFactor();
+  }
+
   void reset();
 
   String font() const;
