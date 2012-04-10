@@ -632,10 +632,10 @@ void LayoutTestController::addUserScript(JSStringRef, bool, bool) {
   notImplemented();
 }
 
-void LayoutTestController::addUserStyleSheet(JSStringRef, bool) {
-  // FIXME: needs more investigation why
-  // userscripts/user-style-top-frame-only.html fails when allFrames is false.
-  notImplemented();
+void LayoutTestController::addUserStyleSheet(JSStringRef source,
+                                             bool allFrames) {
+  DumpRenderTreeSupportEfl::addUserStyleSheet(
+      browser->mainView(), source->ustring().utf8().data(), allFrames);
 }
 
 void LayoutTestController::setDeveloperExtrasEnabled(bool enabled) {
