@@ -123,6 +123,8 @@ class V8DOMWrapper {
                                              v8::Persistent<v8::Object>);
   static void setJSWrapperForDOMNode(PassRefPtr<Node>,
                                      v8::Persistent<v8::Object>);
+  static void setJSWrapperForActiveDOMNode(PassRefPtr<Node>,
+                                           v8::Persistent<v8::Object>);
 
   static bool isValidDOMObject(v8::Handle<v8::Value>);
 
