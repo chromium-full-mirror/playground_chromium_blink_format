@@ -476,10 +476,7 @@ void TiledLayerChromium::prepareToUpdateTiles(
                                            m_textureFormat)) {
         m_skipsIdlePaint = true;
         if (!idle) {
-          // If the background covers the viewport, always draw this
-          // layer so that checkerboarded tiles will still draw.
-          if (!backgroundCoversViewport())
-            m_skipsDraw = true;
+          m_skipsDraw = true;
           m_tiler->reset();
           m_paintRect = IntRect();
           m_requestedUpdateTilesRect = IntRect();
@@ -618,7 +615,8 @@ void TiledLayerChromium::reserveTextures() {
 Region TiledLayerChromium::visibleContentOpaqueRegion() const {
   if (m_skipsDraw)
     return Region();
-
+  if (opaque())
+    return visibleLayerRect();
   return m_tiler->opaqueRegionInLayerRect(visibleLayerRect());
 }
 

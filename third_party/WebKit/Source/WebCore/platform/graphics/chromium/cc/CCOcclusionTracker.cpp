@@ -268,9 +268,10 @@ template <typename LayerType>
 static inline Region computeOcclusionBehindLayer(
     const LayerType* layer,
     const TransformationMatrix& transform,
+    const Region& opaqueContents,
     const IntRect& scissorRect,
     bool usePaintTracking) {
-  Region opaqueRegion;
+  ASSERT(layer->visibleLayerRect().contains(opaqueContents.bounds()));
 
   bool clipped;
   FloatQuad unoccludedQuad = CCMathUtil::mapQuad(
@@ -278,23 +279,22 @@ static inline Region computeOcclusionBehindLayer(
   bool isPaintedAxisAligned = unoccludedQuad.isRectilinear();
   // FIXME: Find a rect interior to each transformed quad.
   if (clipped || !isPaintedAxisAligned)
-    return opaqueRegion;
+    return Region();
 
-  if (layer->opaque())
-    opaqueRegion = enclosedIntRect(unoccludedQuad.boundingBox());
-  else if (usePaintTracking && transform.isIdentity())
-    opaqueRegion = layer->visibleContentOpaqueRegion();
+  Region transformedOpaqueContents;
+  if (usePaintTracking && transform.isIdentity())
+    transformedOpaqueContents = opaqueContents;
   else if (usePaintTracking) {
-    Region contentRegion = layer->visibleContentOpaqueRegion();
-    Vector<IntRect> contentRects = contentRegion.rects();
+    Vector<IntRect> contentRects = opaqueContents.rects();
     // We verify that the possible bounds of this region are not clipped above,
     // so we can use mapRect() safely here.
     for (size_t i = 0; i < contentRects.size(); ++i)
-      opaqueRegion.unite(
+      transformedOpaqueContents.unite(
           enclosedIntRect(transform.mapRect(FloatRect(contentRects[i]))));
   }
-  opaqueRegion.intersect(scissorRect);
-  return opaqueRegion;
+
+  transformedOpaqueContents.intersect(scissorRect);
+  return transformedOpaqueContents;
 }
 
 template <typename LayerType, typename RenderSurfaceType>
@@ -308,12 +308,16 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
   if (!layerOpacityKnown(layer) || layer->drawOpacity() < 1)
     return;
 
+  Region opaqueContents = layer->visibleContentOpaqueRegion();
+  if (opaqueContents.isEmpty())
+    return;
+
   IntRect scissorInTarget = layerScissorRectInTargetSurface(layer);
   if (layerTransformsToTargetKnown(layer))
     m_stack.last().occlusionInTarget.unite(
         computeOcclusionBehindLayer<LayerType>(
             layer, contentToTargetSurfaceTransform<LayerType>(layer),
-            scissorInTarget, m_usePaintTracking));
+            opaqueContents, scissorInTarget, m_usePaintTracking));
 
   // We must clip the occlusion within the layer's scissorInTarget within screen
   // space as well. If the scissor rect can't be moved to screen space and
@@ -333,7 +337,7 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
     m_stack.last().occlusionInScreen.unite(
         computeOcclusionBehindLayer<LayerType>(
             layer, contentToScreenSpaceTransform<LayerType>(layer),
-            scissorInScreenRect, m_usePaintTracking));
+            opaqueContents, scissorInScreenRect, m_usePaintTracking));
   }
 }
 

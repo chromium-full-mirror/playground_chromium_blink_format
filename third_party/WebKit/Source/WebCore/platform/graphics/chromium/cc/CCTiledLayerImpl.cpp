@@ -134,8 +134,6 @@ void CCTiledLayerImpl::appendQuads(CCQuadCuller& quadList,
                                    bool& usedCheckerboard) {
   const IntRect& layerRect = visibleLayerRect();
 
-  appendGutterQuads(quadList, sharedQuadState);
-
   if (!m_tiler || m_tiler->hasEmptyBounds() || layerRect.isEmpty())
     return;
 
@@ -240,7 +238,8 @@ void CCTiledLayerImpl::pushTileProperties(int i,
 Region CCTiledLayerImpl::visibleContentOpaqueRegion() const {
   if (m_skipsDraw)
     return Region();
-
+  if (opaque())
+    return visibleLayerRect();
   return m_tiler->opaqueRegionInLayerRect(visibleLayerRect());
 }
 

@@ -85,7 +85,7 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   virtual void willDraw(LayerRendererChromium*) {}
   virtual void appendQuads(CCQuadCuller&,
                            const CCSharedQuadState*,
-                           bool& usedCheckerboard);
+                           bool& usedCheckerboard) {}
   virtual void didDraw() {}
   void appendDebugBorderQuad(CCQuadCuller&, const CCSharedQuadState*) const;
 
@@ -107,9 +107,6 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
 
   void setBackgroundColor(const Color&);
   Color backgroundColor() const { return m_backgroundColor; }
-
-  void setBackgroundCoversViewport(bool);
-  bool backgroundCoversViewport() const { return m_backgroundCoversViewport; }
 
   void setFilters(const FilterOperations&);
   const FilterOperations& filters() const { return m_filters; }
@@ -276,7 +273,7 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
     return m_layerAnimationController.get();
   }
 
-  virtual Region visibleContentOpaqueRegion() const { return Region(); };
+  virtual Region visibleContentOpaqueRegion() const;
 
   // Indicates that the context previously used to render this layer
   // was lost and that a new one has been created. Won't be called
@@ -291,8 +288,6 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
 
   // Transformation used to transform quads provided in appendQuads.
   virtual TransformationMatrix quadTransform() const;
-
-  void appendGutterQuads(CCQuadCuller&, const CCSharedQuadState*);
 
  private:
   void setParent(CCLayerImpl* parent) { m_parent = parent; }
@@ -332,7 +327,6 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   bool m_haveWheelEventHandlers;
   Region m_nonFastScrollableRegion;
   Color m_backgroundColor;
-  bool m_backgroundCoversViewport;
 
   // Whether the "back" of this layer should draw.
   bool m_doubleSided;

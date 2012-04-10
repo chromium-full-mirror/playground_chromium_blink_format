@@ -358,6 +358,9 @@ bool CCLayerTreeHostImpl::calculateRenderPasses(
     occlusionTracker.markOccludedBehindLayer(*it);
   }
 
+  passes.last()->appendQuadsToFillScreen(rootLayer(), m_backgroundColor,
+                                         occlusionTracker);
+
   if (drawFrame)
     occlusionTracker.overdrawMetrics().recordMetrics(this);
   return drawFrame;
