@@ -663,32 +663,40 @@ void InspectorString::writeJSON(StringBuilder* output) const {
   doubleQuoteString(m_stringValue, output);
 }
 
-InspectorObject::~InspectorObject() {}
+InspectorObjectBase::~InspectorObjectBase() {}
 
-bool InspectorObject::asObject(RefPtr<InspectorObject>* output) {
-  *output = this;
+bool InspectorObjectBase::asObject(RefPtr<InspectorObject>* output) {
+  COMPILE_ASSERT(sizeof(InspectorObject) == sizeof(InspectorObjectBase),
+                 cannot_cast);
+  *output = static_cast<InspectorObject*>(this);
   return true;
 }
 
-PassRefPtr<InspectorObject> InspectorObject::asObject() {
-  return this;
+PassRefPtr<InspectorObject> InspectorObjectBase::asObject() {
+  return openAccessors();
 }
 
-bool InspectorObject::getBoolean(const String& name, bool* output) const {
+InspectorObject* InspectorObjectBase::openAccessors() {
+  COMPILE_ASSERT(sizeof(InspectorObject) == sizeof(InspectorObjectBase),
+                 cannot_cast);
+  return static_cast<InspectorObject*>(this);
+}
+
+bool InspectorObjectBase::getBoolean(const String& name, bool* output) const {
   RefPtr<InspectorValue> value = get(name);
   if (!value)
     return false;
   return value->asBoolean(output);
 }
 
-bool InspectorObject::getString(const String& name, String* output) const {
+bool InspectorObjectBase::getString(const String& name, String* output) const {
   RefPtr<InspectorValue> value = get(name);
   if (!value)
     return false;
   return value->asString(output);
 }
 
-PassRefPtr<InspectorObject> InspectorObject::getObject(
+PassRefPtr<InspectorObject> InspectorObjectBase::getObject(
     const String& name) const {
   PassRefPtr<InspectorValue> value = get(name);
   if (!value)
@@ -696,21 +704,22 @@ PassRefPtr<InspectorObject> InspectorObject::getObject(
   return value->asObject();
 }
 
-PassRefPtr<InspectorArray> InspectorObject::getArray(const String& name) const {
+PassRefPtr<InspectorArray> InspectorObjectBase::getArray(
+    const String& name) const {
   PassRefPtr<InspectorValue> value = get(name);
   if (!value)
     return 0;
   return value->asArray();
 }
 
-PassRefPtr<InspectorValue> InspectorObject::get(const String& name) const {
+PassRefPtr<InspectorValue> InspectorObjectBase::get(const String& name) const {
   Dictionary::const_iterator it = m_data.find(name);
   if (it == m_data.end())
     return 0;
   return it->second;
 }
 
-void InspectorObject::remove(const String& name) {
+void InspectorObjectBase::remove(const String& name) {
   m_data.remove(name);
   for (size_t i = 0; i < m_order.size(); ++i) {
     if (m_order[i] == name) {
@@ -720,7 +729,7 @@ void InspectorObject::remove(const String& name) {
   }
 }
 
-void InspectorObject::writeJSON(StringBuilder* output) const {
+void InspectorObjectBase::writeJSON(StringBuilder* output) const {
   output->append('{');
   for (size_t i = 0; i < m_order.size(); ++i) {
     Dictionary::const_iterator it = m_data.find(m_order[i]);
@@ -734,21 +743,25 @@ void InspectorObject::writeJSON(StringBuilder* output) const {
   output->append('}');
 }
 
-InspectorObject::InspectorObject()
+InspectorObjectBase::InspectorObjectBase()
     : InspectorValue(TypeObject), m_data(), m_order() {}
 
-InspectorArray::~InspectorArray() {}
+InspectorArrayBase::~InspectorArrayBase() {}
 
-bool InspectorArray::asArray(RefPtr<InspectorArray>* output) {
-  *output = this;
+bool InspectorArrayBase::asArray(RefPtr<InspectorArray>* output) {
+  COMPILE_ASSERT(sizeof(InspectorArrayBase) == sizeof(InspectorArray),
+                 cannot_cast);
+  *output = static_cast<InspectorArray*>(this);
   return true;
 }
 
-PassRefPtr<InspectorArray> InspectorArray::asArray() {
-  return this;
+PassRefPtr<InspectorArray> InspectorArrayBase::asArray() {
+  COMPILE_ASSERT(sizeof(InspectorArrayBase) == sizeof(InspectorArray),
+                 cannot_cast);
+  return static_cast<InspectorArray*>(this);
 }
 
-void InspectorArray::writeJSON(StringBuilder* output) const {
+void InspectorArrayBase::writeJSON(StringBuilder* output) const {
   output->append('[');
   for (Vector<RefPtr<InspectorValue>>::const_iterator it = m_data.begin();
        it != m_data.end(); ++it) {
@@ -759,9 +772,10 @@ void InspectorArray::writeJSON(StringBuilder* output) const {
   output->append(']');
 }
 
-InspectorArray::InspectorArray() : InspectorValue(TypeArray), m_data() {}
+InspectorArrayBase::InspectorArrayBase()
+    : InspectorValue(TypeArray), m_data() {}
 
-PassRefPtr<InspectorValue> InspectorArray::get(size_t index) {
+PassRefPtr<InspectorValue> InspectorArrayBase::get(size_t index) {
   ASSERT(index < m_data.size());
   return m_data[index];
 }

@@ -278,7 +278,7 @@ void InspectorResourceAgent::didReceiveResponse(
       // Use mime type from cached resource in case the one in response is
       // empty.
       if (resourceResponse && response.mimeType().isEmpty())
-        resourceResponse->setString("mimeType",
+        resourceResponse->setString(TypeBuilder::Network::Response::MimeType,
                                     cachedResource->response().mimeType());
 
       m_resourcesData->addCachedResource(requestId, cachedResource);

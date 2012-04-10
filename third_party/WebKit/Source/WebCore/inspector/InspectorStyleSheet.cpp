@@ -232,7 +232,7 @@ static void fillMediaListChain(CSSRule* rule,
             sourceURL = styleSheet->finalURL();
           else
             sourceURL = "";
-          mediaArray->pushObject(buildMediaObject(
+          mediaArray->addItem(buildMediaObject(
               mediaList, styleSheet->ownerNode() ? MediaListSourceLinkedSheet
                                                  : MediaListSourceInlineSheet,
               sourceURL));
@@ -567,8 +567,8 @@ PassRefPtr<TypeBuilder::CSS::CSSStyle> InspectorStyle::styleWithProperties()
             shouldInactivate = true;
           else {
             bool previousParsedOk;
-            bool success =
-                activeIt->second->getBoolean("parsedOk", &previousParsedOk);
+            bool success = activeIt->second->getBoolean(
+                TypeBuilder::CSS::CSSProperty::ParsedOk, &previousParsedOk);
             if (success && !previousParsedOk)
               shouldInactivate = true;
           }
@@ -579,7 +579,8 @@ PassRefPtr<TypeBuilder::CSS::CSSStyle> InspectorStyle::styleWithProperties()
         if (shouldInactivate) {
           activeIt->second->setStatus(
               TypeBuilder::CSS::CSSProperty::Status::Inactive);
-          activeIt->second->remove("shorthandName");
+          activeIt->second->remove(
+              TypeBuilder::CSS::CSSProperty::ShorthandName);
           propertyNameToPreviousActiveProperty.set(canonicalPropertyName,
                                                    property);
         }
@@ -607,7 +608,7 @@ PassRefPtr<TypeBuilder::CSS::CSSStyle> InspectorStyle::styleWithProperties()
           RefPtr<InspectorObject> shorthandEntry = InspectorObject::create();
           shorthandEntry->setString("name", shorthand);
           shorthandEntry->setString("value", shorthandValue(shorthand));
-          shorthandEntries->pushObject(shorthandEntry.release());
+          shorthandEntries->addItem(shorthandEntry.release());
         }
       }
     }

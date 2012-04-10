@@ -307,7 +307,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   buildArrayForContainerChildren(Node* container,
                                  int depth,
                                  NodeToIdMap* nodesMap);
-  PassRefPtr<InspectorObject> buildObjectForEventListener(
+  PassRefPtr<TypeBuilder::DOM::EventListener> buildObjectForEventListener(
       const RegisteredEventListener&,
       const AtomicString& eventType,
       Node*);

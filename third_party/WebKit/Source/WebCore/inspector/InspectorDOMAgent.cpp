@@ -506,7 +506,7 @@ void InspectorDOMAgent::querySelectorAll(
   result = TypeBuilder::Array<int>::create();
 
   for (unsigned i = 0; i < nodes->length(); ++i)
-    result->pushNumber(pushNodePathToFrontend(nodes->item(i)));
+    result->addItem(pushNodePathToFrontend(nodes->item(i)));
 }
 
 int InspectorDOMAgent::pushNodePathToFrontend(Node* nodeToPush) {
@@ -765,7 +765,7 @@ void InspectorDOMAgent::getEventListenersForNode(
     for (size_t j = 0; j < vector.size(); ++j) {
       const RegisteredEventListener& listener = vector[j];
       if (listener.useCapture)
-        listenersArray->pushObject(
+        listenersArray->addItem(
             buildObjectForEventListener(listener, info.eventType, info.node));
     }
   }
@@ -777,7 +777,7 @@ void InspectorDOMAgent::getEventListenersForNode(
     for (size_t j = 0; j < vector.size(); ++j) {
       const RegisteredEventListener& listener = vector[j];
       if (!listener.useCapture)
-        listenersArray->pushObject(
+        listenersArray->addItem(
             buildObjectForEventListener(listener, info.eventType, info.node));
     }
   }
@@ -1350,7 +1350,8 @@ InspectorDOMAgent::buildArrayForContainerChildren(Node* container,
   return children.release();
 }
 
-PassRefPtr<InspectorObject> InspectorDOMAgent::buildObjectForEventListener(
+PassRefPtr<TypeBuilder::DOM::EventListener>
+InspectorDOMAgent::buildObjectForEventListener(
     const RegisteredEventListener& registeredEventListener,
     const AtomicString& eventType,
     Node* node) {

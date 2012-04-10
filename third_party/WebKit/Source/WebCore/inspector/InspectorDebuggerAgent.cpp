@@ -258,10 +258,10 @@ void InspectorDebuggerAgent::setBreakpointByUrl(
        ++it) {
     if (!matches(it->second.url, url, isRegex))
       continue;
-    RefPtr<InspectorObject> location =
+    RefPtr<TypeBuilder::Debugger::Location> location =
         resolveBreakpoint(breakpointId, it->first, breakpoint);
     if (location)
-      locations->pushObject(location);
+      locations->addItem(location);
   }
   *outBreakpointId = breakpointId;
 }
@@ -657,7 +657,8 @@ void InspectorDebuggerAgent::didPause(ScriptState* scriptState,
         m_injectedScriptManager->injectedScriptFor(scriptState);
     if (!injectedScript.hasNoValue()) {
       m_breakReason = InspectorFrontend::Debugger::Reason::Exception;
-      m_breakAuxData = injectedScript.wrapObject(exception, "backtrace");
+      m_breakAuxData =
+          injectedScript.wrapObject(exception, "backtrace")->openAccessors();
       // m_breakAuxData might be null after this.
     }
   }
