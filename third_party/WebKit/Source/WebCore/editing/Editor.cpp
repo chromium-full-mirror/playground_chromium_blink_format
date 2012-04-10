@@ -2851,14 +2851,14 @@ IntRect Editor::firstRectForRange(Range* range) const {
   ASSERT(range->startContainer());
   ASSERT(range->endContainer());
 
-  LayoutRect startCaretRect =
+  IntRect startCaretRect =
       RenderedPosition(VisiblePosition(range->startPosition()).deepEquivalent(),
                        DOWNSTREAM)
-          .absoluteRect(extraWidthToEndOfLine);
+          .absoluteRect(&extraWidthToEndOfLine);
   if (startCaretRect == LayoutRect())
     return IntRect();
 
-  LayoutRect endCaretRect =
+  IntRect endCaretRect =
       RenderedPosition(VisiblePosition(range->endPosition()).deepEquivalent(),
                        UPSTREAM)
           .absoluteRect();

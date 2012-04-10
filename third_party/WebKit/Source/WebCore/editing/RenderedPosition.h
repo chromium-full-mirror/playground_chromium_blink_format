@@ -76,10 +76,7 @@ class RenderedPosition {
   Position positionAtLeftBoundaryOfBiDiRun() const;
   Position positionAtRightBoundaryOfBiDiRun() const;
 
-  LayoutRect absoluteRect() const { return absoluteRect(0); }
-  LayoutRect absoluteRect(LayoutUnit& extraWidthToEndOfLine) const {
-    return absoluteRect(&extraWidthToEndOfLine);
-  }
+  IntRect absoluteRect(LayoutUnit* extraWidthToEndOfLine = 0) const;
 
  private:
   bool operator==(const RenderedPosition&) const { return false; }
@@ -97,8 +94,6 @@ class RenderedPosition {
                                unsigned char bidiLevelOfRun) const;
   bool atRightBoundaryOfBidiRun(ShouldMatchBidiLevel,
                                 unsigned char bidiLevelOfRun) const;
-
-  LayoutRect absoluteRect(LayoutUnit* extraWidthToEndOfLine) const;
 
   RenderObject* m_renderer;
   InlineBox* m_inlineBox;

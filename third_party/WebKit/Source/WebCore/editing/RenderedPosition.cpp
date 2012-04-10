@@ -230,15 +230,15 @@ Position RenderedPosition::positionAtRightBoundaryOfBiDiRun() const {
                                      prevLeafChild()->caretRightmostOffset());
 }
 
-LayoutRect RenderedPosition::absoluteRect(
+IntRect RenderedPosition::absoluteRect(
     LayoutUnit* extraWidthToEndOfLine) const {
   if (isNull())
-    return LayoutRect();
+    return IntRect();
 
-  LayoutRect localRect =
-      m_renderer->localCaretRect(m_inlineBox, m_offset, extraWidthToEndOfLine);
-  return localRect == LayoutRect()
-             ? LayoutRect()
+  IntRect localRect = pixelSnappedIntRect(
+      m_renderer->localCaretRect(m_inlineBox, m_offset, extraWidthToEndOfLine));
+  return localRect == IntRect()
+             ? IntRect()
              : m_renderer->localToAbsoluteQuad(FloatRect(localRect))
                    .enclosingBoundingBox();
 }
