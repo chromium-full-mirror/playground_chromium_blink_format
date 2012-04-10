@@ -71,8 +71,14 @@ class LayerTreeHostQt : public LayerTreeHost,
   virtual int64_t adoptImageBackingStore(WebCore::Image*);
   virtual void releaseImageBackingStore(int64_t);
 
-  virtual void createTile(WebLayerID, int tileID, const UpdateInfo&);
-  virtual void updateTile(WebLayerID, int tileID, const UpdateInfo&);
+  virtual void createTile(WebLayerID,
+                          int tileID,
+                          const SurfaceUpdateInfo&,
+                          const WebCore::IntRect&);
+  virtual void updateTile(WebLayerID,
+                          int tileID,
+                          const SurfaceUpdateInfo&,
+                          const WebCore::IntRect&);
   virtual void removeTile(WebLayerID, int tileID);
   virtual WebCore::IntRect visibleContentsRect() const;
   virtual void renderNextFrame();
@@ -89,7 +95,7 @@ class LayerTreeHostQt : public LayerTreeHost,
   virtual PassOwnPtr<WebCore::GraphicsContext> beginContentUpdate(
       const WebCore::IntSize&,
       ShareableBitmap::Flags,
-      ShareableBitmap::Handle&,
+      ShareableSurface::Handle&,
       WebCore::IntPoint&);
 
  protected:

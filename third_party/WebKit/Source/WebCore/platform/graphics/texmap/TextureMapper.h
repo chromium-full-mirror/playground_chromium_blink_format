@@ -61,6 +61,7 @@ class BitmapTexture : public RefCounted<BitmapTexture> {
   BitmapTexture() : m_flags(0) {}
 
   virtual ~BitmapTexture() {}
+  virtual bool isBackedByOpenGL() const { return false; }
 
   virtual IntSize size() const = 0;
   virtual void updateContents(Image*,

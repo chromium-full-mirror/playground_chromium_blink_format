@@ -100,6 +100,7 @@ class BitmapTextureGL : public BitmapTexture {
                               const IntRect& target,
                               const IntPoint& sourceOffset,
                               int bytesPerLine);
+  virtual bool isBackedByOpenGL() const { return true; }
 
  private:
   GLuint m_id;
@@ -121,8 +122,8 @@ class BitmapTextureGL : public BitmapTexture {
 
 typedef uint64_t ImageUID;
 ImageUID uidForImage(Image*);
-};
-
+BitmapTextureGL* toBitmapTextureGL(BitmapTexture*);
+}
 #endif
 
 #endif

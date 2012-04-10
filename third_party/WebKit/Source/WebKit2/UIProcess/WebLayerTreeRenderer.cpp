@@ -267,7 +267,7 @@ void WebLayerTreeRenderer::updateTile(WebLayerID layerID,
                                       const TileUpdate& update) {
   RefPtr<LayerBackingStore> backingStore = getBackingStore(layerID);
   backingStore->updateTile(tileID, update.sourceRect, update.targetRect,
-                           update.bitmap, update.offset);
+                           update.surface, update.offset);
   m_backingStoresWithPendingBuffers.add(backingStore);
 }
 

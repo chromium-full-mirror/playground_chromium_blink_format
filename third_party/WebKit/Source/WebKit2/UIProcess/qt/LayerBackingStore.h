@@ -22,7 +22,7 @@
 
 #if USE(UI_SIDE_COMPOSITING)
 
-#include "ShareableBitmap.h"
+#include "ShareableSurface.h"
 #include "TextureMapper.h"
 #include "TextureMapperBackingStore.h"
 #include <wtf/HashMap.h>
@@ -38,14 +38,14 @@ class LayerBackingStoreTile : public WebCore::TextureMapperTile {
   void swapBuffers(WebCore::TextureMapper*);
   void setBackBuffer(const WebCore::IntRect&,
                      const WebCore::IntRect&,
-                     PassRefPtr<ShareableBitmap> buffer,
+                     PassRefPtr<ShareableSurface> buffer,
                      const WebCore::IntPoint&);
 
  private:
-  RefPtr<ShareableBitmap> m_backBuffer;
+  RefPtr<ShareableSurface> m_surface;
   WebCore::IntRect m_sourceRect;
   WebCore::IntRect m_targetRect;
-  WebCore::IntPoint m_bitmapOffset;
+  WebCore::IntPoint m_surfaceOffset;
   float m_scale;
 };
 
@@ -56,7 +56,7 @@ class LayerBackingStore : public WebCore::TextureMapperBackingStore {
   void updateTile(int,
                   const WebCore::IntRect&,
                   const WebCore::IntRect&,
-                  PassRefPtr<ShareableBitmap>,
+                  PassRefPtr<ShareableSurface>,
                   const WebCore::IntPoint&);
   static PassRefPtr<LayerBackingStore> create() {
     return adoptRef(new LayerBackingStore);

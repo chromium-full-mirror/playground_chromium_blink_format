@@ -66,25 +66,24 @@ void LayerTreeHostProxy::dispatchUpdate(const Function<void()>& function) {
 void LayerTreeHostProxy::createTileForLayer(
     int layerID,
     int tileID,
-    const WebKit::UpdateInfo& updateInfo) {
+    const IntRect& targetRect,
+    const WebKit::SurfaceUpdateInfo& updateInfo) {
   dispatchUpdate(bind(&WebLayerTreeRenderer::createTile, m_renderer.get(),
-                      layerID, tileID, updateInfo.updateScaleFactor));
-  updateTileForLayer(layerID, tileID, updateInfo);
+                      layerID, tileID, updateInfo.scaleFactor));
+  updateTileForLayer(layerID, tileID, targetRect, updateInfo);
 }
 
 void LayerTreeHostProxy::updateTileForLayer(
     int layerID,
     int tileID,
-    const WebKit::UpdateInfo& updateInfo) {
-  ASSERT(updateInfo.updateRects.size() == 1);
-  IntRect sourceRect = updateInfo.updateRects.first();
-  IntRect targetRect = updateInfo.updateRectBounds;
-  RefPtr<ShareableBitmap> bitmap =
-      ShareableBitmap::create(updateInfo.bitmapHandle);
-  dispatchUpdate(
-      bind(&WebLayerTreeRenderer::updateTile, m_renderer.get(), layerID, tileID,
-           WebLayerTreeRenderer::TileUpdate(sourceRect, targetRect, bitmap,
-                                            updateInfo.bitmapOffset)));
+    const IntRect& targetRect,
+    const WebKit::SurfaceUpdateInfo& updateInfo) {
+  RefPtr<ShareableSurface> surface =
+      ShareableSurface::create(updateInfo.surfaceHandle);
+  dispatchUpdate(bind(
+      &WebLayerTreeRenderer::updateTile, m_renderer.get(), layerID, tileID,
+      WebLayerTreeRenderer::TileUpdate(updateInfo.updateRect, targetRect,
+                                       surface, updateInfo.surfaceOffset)));
 }
 
 void LayerTreeHostProxy::removeTileForLayer(int layerID, int tileID) {
