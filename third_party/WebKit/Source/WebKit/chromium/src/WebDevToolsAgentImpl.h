@@ -75,6 +75,7 @@ class WebDevToolsAgentImpl : public WebDevToolsAgentPrivate,
   virtual void didClearWindowObject(WebFrameImpl*);
   virtual void mainFrameViewCreated(WebFrameImpl*);
   virtual bool metricsOverridden();
+  virtual void webViewResized();
 
   // WebDevToolsAgent implementation.
   virtual void attach();
@@ -103,7 +104,8 @@ class WebDevToolsAgentImpl : public WebDevToolsAgentPrivate,
 
   virtual void overrideDeviceMetrics(int width,
                                      int height,
-                                     float fontScaleFactor);
+                                     float fontScaleFactor,
+                                     bool fitWindow);
   virtual void autoZoomPageToFitWidth();
 
   int hostId() { return m_hostId; }

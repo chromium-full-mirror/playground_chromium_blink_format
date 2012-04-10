@@ -121,9 +121,10 @@ bool InspectorClientImpl::canOverrideDeviceMetrics() {
 
 void InspectorClientImpl::overrideDeviceMetrics(int width,
                                                 int height,
-                                                float fontScaleFactor) {
+                                                float fontScaleFactor,
+                                                bool fitWindow) {
   if (WebDevToolsAgentImpl* agent = devToolsAgent())
-    agent->overrideDeviceMetrics(width, height, fontScaleFactor);
+    agent->overrideDeviceMetrics(width, height, fontScaleFactor, fitWindow);
 }
 
 void InspectorClientImpl::autoZoomPageToFitWidth() {

@@ -154,7 +154,8 @@ class InspectorPageAgent
   virtual void setDeviceMetricsOverride(ErrorString*,
                                         int width,
                                         int height,
-                                        double fontScaleFactor);
+                                        double fontScaleFactor,
+                                        bool fitWindow);
   virtual void setShowPaintRects(ErrorString*, bool show);
 
   // InspectorInstrumentation API
@@ -190,7 +191,7 @@ class InspectorPageAgent
                      InspectorState*,
                      InjectedScriptManager*,
                      InspectorClient*);
-  void updateViewMetrics(int, int, double);
+  void updateViewMetrics(int, int, double, bool);
 
   PassRefPtr<TypeBuilder::Page::Frame> buildObjectForFrame(Frame*);
   PassRefPtr<TypeBuilder::Page::FrameResourceTree> buildObjectForFrameTree(

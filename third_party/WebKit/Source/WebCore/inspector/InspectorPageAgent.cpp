@@ -89,6 +89,7 @@ static const char pageAgentScreenHeightOverride[] =
     "pageAgentScreenHeightOverride";
 static const char pageAgentFontScaleFactorOverride[] =
     "pageAgentFontScaleFactorOverride";
+static const char pageAgentFitWindow[] = "pageAgentFitWindow";
 static const char showPaintRects[] = "showPaintRects";
 }
 
@@ -376,7 +377,8 @@ void InspectorPageAgent::restore() {
         m_state->getLong(PageAgentState::pageAgentScreenHeightOverride));
     double fontScaleFactor =
         m_state->getDouble(PageAgentState::pageAgentFontScaleFactorOverride);
-    updateViewMetrics(width, height, fontScaleFactor);
+    bool fitWindow = m_state->getBoolean(PageAgentState::pageAgentFitWindow);
+    updateViewMetrics(width, height, fontScaleFactor, fitWindow);
   }
 }
 
@@ -393,7 +395,8 @@ void InspectorPageAgent::disable(ErrorString*) {
   m_state->setLong(PageAgentState::pageAgentScreenWidthOverride, 0);
   m_state->setLong(PageAgentState::pageAgentScreenHeightOverride, 0);
   m_state->setDouble(PageAgentState::pageAgentFontScaleFactorOverride, 1);
-  updateViewMetrics(0, 0, 1);
+  m_state->setBoolean(PageAgentState::pageAgentFitWindow, false);
+  updateViewMetrics(0, 0, 1, false);
 }
 
 void InspectorPageAgent::addScriptToEvaluateOnLoad(ErrorString*,
@@ -734,9 +737,10 @@ void InspectorPageAgent::canOverrideDeviceMetrics(ErrorString*, bool* result) {
 }
 
 void InspectorPageAgent::setDeviceMetricsOverride(ErrorString* errorString,
-                                                  const int width,
-                                                  const int height,
-                                                  double fontScaleFactor) {
+                                                  int width,
+                                                  int height,
+                                                  double fontScaleFactor,
+                                                  bool fitWindow) {
   const static long maxDimension = 10000000;
 
   if (width < 0 || height < 0 || width > maxDimension ||
@@ -765,17 +769,21 @@ void InspectorPageAgent::setDeviceMetricsOverride(ErrorString* errorString,
       m_state->getLong(PageAgentState::pageAgentScreenHeightOverride));
   double currentFontScaleFactor =
       m_state->getDouble(PageAgentState::pageAgentFontScaleFactorOverride);
+  bool currentFitWindow =
+      m_state->getBoolean(PageAgentState::pageAgentFitWindow);
 
   if (width == currentWidth && height == currentHeight &&
-      fontScaleFactor == currentFontScaleFactor)
+      fontScaleFactor == currentFontScaleFactor &&
+      fitWindow == currentFitWindow)
     return;
 
   m_state->setLong(PageAgentState::pageAgentScreenWidthOverride, width);
   m_state->setLong(PageAgentState::pageAgentScreenHeightOverride, height);
   m_state->setDouble(PageAgentState::pageAgentFontScaleFactorOverride,
                      fontScaleFactor);
+  m_state->setBoolean(PageAgentState::pageAgentFitWindow, fitWindow);
 
-  updateViewMetrics(width, height, fontScaleFactor);
+  updateViewMetrics(width, height, fontScaleFactor, fitWindow);
 }
 
 void InspectorPageAgent::setShowPaintRects(ErrorString*, bool show) {
@@ -1019,9 +1027,10 @@ InspectorPageAgent::buildObjectForFrameTree(Frame* frame) {
 
 void InspectorPageAgent::updateViewMetrics(int width,
                                            int height,
-                                           double fontScaleFactor) {
-  m_client->overrideDeviceMetrics(width, height,
-                                  static_cast<float>(fontScaleFactor));
+                                           double fontScaleFactor,
+                                           bool fitWindow) {
+  m_client->overrideDeviceMetrics(
+      width, height, static_cast<float>(fontScaleFactor), fitWindow);
 
   Document* document = mainFrame()->document();
   document->styleSelectorChanged(RecalcStyleImmediately);

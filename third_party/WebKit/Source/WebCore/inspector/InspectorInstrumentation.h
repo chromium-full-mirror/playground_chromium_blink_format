@@ -173,6 +173,8 @@ class InspectorInstrumentation {
   static void applyUserAgentOverride(Frame*, String*);
   static void applyScreenWidthOverride(Frame*, long*);
   static void applyScreenHeightOverride(Frame*, long*);
+  static bool shouldApplyScreenWidthOverride(Frame*);
+  static bool shouldApplyScreenHeightOverride(Frame*);
   static void willSendRequest(Frame*,
                               unsigned long identifier,
                               DocumentLoader*,
@@ -487,6 +489,8 @@ class InspectorInstrumentation {
   static void applyUserAgentOverrideImpl(InstrumentingAgents*, String*);
   static void applyScreenWidthOverrideImpl(InstrumentingAgents*, long*);
   static void applyScreenHeightOverrideImpl(InstrumentingAgents*, long*);
+  static bool shouldApplyScreenWidthOverrideImpl(InstrumentingAgents*);
+  static bool shouldApplyScreenHeightOverrideImpl(InstrumentingAgents*);
   static void willSendRequestImpl(InstrumentingAgents*,
                                   unsigned long identifier,
                                   DocumentLoader*,
@@ -1269,6 +1273,28 @@ inline void InspectorInstrumentation::applyScreenHeightOverride(Frame* frame,
           instrumentingAgentsForFrame(frame))
     applyScreenHeightOverrideImpl(instrumentingAgents, height);
 #endif
+}
+
+inline bool InspectorInstrumentation::shouldApplyScreenWidthOverride(
+    Frame* frame) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(false);
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForFrame(frame))
+    return shouldApplyScreenWidthOverrideImpl(instrumentingAgents);
+#endif
+  return false;
+}
+
+inline bool InspectorInstrumentation::shouldApplyScreenHeightOverride(
+    Frame* frame) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(false);
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForFrame(frame))
+    return shouldApplyScreenHeightOverrideImpl(instrumentingAgents);
+#endif
+  return false;
 }
 
 inline void InspectorInstrumentation::willSendRequest(
