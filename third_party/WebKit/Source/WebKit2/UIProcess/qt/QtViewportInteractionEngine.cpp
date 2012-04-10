@@ -626,7 +626,7 @@ void QtViewportInteractionEngine::itemSizeChanged() {
     return;
 
   ViewportUpdateDeferrer guard(this);
-  ensureContentWithinViewportBoundary();
+  ensureContentWithinViewportBoundary(true);
 }
 
 void QtViewportInteractionEngine::scaleContent(
