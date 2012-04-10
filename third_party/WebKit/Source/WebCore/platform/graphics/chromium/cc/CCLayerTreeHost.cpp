@@ -531,7 +531,7 @@ void CCLayerTreeHost::paintContentsIfDirty(
     layer->idlePaintContentsIfDirty(occlusion);
 }
 
-void CCLayerTreeHost::paintMaskAndReplicaForRenderSurface(
+void CCLayerTreeHost::paintMasksForRenderSurface(
     LayerChromium* renderSurfaceLayer,
     PaintType paintType) {
   // Note: Masks and replicas only exist for layers that own render surfaces. If
@@ -540,24 +540,21 @@ void CCLayerTreeHost::paintMaskAndReplicaForRenderSurface(
   // render surface, so the
   // mask and replica should be painted.
 
-  // FIXME: If the surface has a replica, it should be painted with occlusion
-  // that excludes the current target surface subtree.
-
-  if (renderSurfaceLayer->maskLayer()) {
-    renderSurfaceLayer->maskLayer()->setVisibleLayerRect(
+  LayerChromium* maskLayer = renderSurfaceLayer->maskLayer();
+  if (maskLayer) {
+    maskLayer->setVisibleLayerRect(
         IntRect(IntPoint(), renderSurfaceLayer->contentBounds()));
-    paintContentsIfDirty(renderSurfaceLayer->maskLayer(), paintType, 0);
+    paintContentsIfDirty(maskLayer, paintType, 0);
   }
 
-  LayerChromium* replicaLayer = renderSurfaceLayer->replicaLayer();
-  if (replicaLayer) {
-    paintContentsIfDirty(replicaLayer, paintType, 0);
-
-    if (replicaLayer->maskLayer()) {
-      replicaLayer->maskLayer()->setVisibleLayerRect(
-          IntRect(IntPoint(), replicaLayer->maskLayer()->contentBounds()));
-      paintContentsIfDirty(replicaLayer->maskLayer(), paintType, 0);
-    }
+  LayerChromium* replicaMaskLayer =
+      renderSurfaceLayer->replicaLayer()
+          ? renderSurfaceLayer->replicaLayer()->maskLayer()
+          : 0;
+  if (replicaMaskLayer) {
+    replicaMaskLayer->setVisibleLayerRect(
+        IntRect(IntPoint(), renderSurfaceLayer->contentBounds()));
+    paintContentsIfDirty(replicaMaskLayer, paintType, 0);
   }
 }
 
@@ -587,7 +584,7 @@ void CCLayerTreeHost::paintLayerContents(
              it->renderSurface()->drawOpacityIsAnimating());
 
       occlusionTracker.finishedTargetRenderSurface(*it, it->renderSurface());
-      paintMaskAndReplicaForRenderSurface(*it, paintType);
+      paintMasksForRenderSurface(*it, paintType);
     } else if (it.representsItself()) {
       ASSERT(!it->bounds().isEmpty());
 

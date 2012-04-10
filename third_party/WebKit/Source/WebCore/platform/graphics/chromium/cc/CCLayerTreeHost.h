@@ -248,7 +248,7 @@ class CCLayerTreeHost {
                                    PaintType,
                                    const CCOcclusionTracker*);
   void paintLayerContents(const LayerList&, PaintType);
-  void paintMaskAndReplicaForRenderSurface(LayerChromium*, PaintType);
+  void paintMasksForRenderSurface(LayerChromium*, PaintType);
 
   void updateLayers(LayerChromium*);
   // Pre-reserve textures for any layer marked "always reserve textures"
