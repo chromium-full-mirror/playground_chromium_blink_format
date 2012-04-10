@@ -116,7 +116,4 @@ FakeTiledLayerWithScaledBounds::FakeTiledLayerWithScaledBounds(
     TextureManager* textureManager)
     : FakeTiledLayerChromium(textureManager) {}
 
-FakeCCTextureUpdater::FakeCCTextureUpdater()
-    : CCTextureUpdater(&m_textureAllocator, &m_textureCopier) {}
-
 }  // namespace

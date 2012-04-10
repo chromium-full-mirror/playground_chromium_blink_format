@@ -111,7 +111,7 @@ class Canvas2DLayerChromiumTest : public Test {
 
     MockTextureAllocator allocatorMock;
     MockTextureCopier copierMock;
-    CCTextureUpdater updater(&allocatorMock, &copierMock);
+    CCTextureUpdater updater;
 
     const IntSize size(300, 150);
 
@@ -169,9 +169,8 @@ class Canvas2DLayerChromiumTest : public Test {
                 static_cast<CCTextureLayerImpl*>(layerImpl.get())->textureId());
 
       canvas->updateCompositorResources(implContext.get(), updater);
+      updater.update(implContext.get(), &allocatorMock, &copierMock, 1);
       canvas->pushPropertiesTo(layerImpl.get());
-
-      updater.update(implContext.get(), 1);
 
       if (threaded)
         EXPECT_EQ(
