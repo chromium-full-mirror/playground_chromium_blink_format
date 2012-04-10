@@ -157,11 +157,11 @@ void drawHighlightForSVGRenderer(GraphicsContext& context,
                      Color::transparent);
 }
 
-inline LayoutSize frameToMainFrameOffset(Frame* frame) {
-  LayoutPoint mainFramePoint =
+inline IntSize frameToMainFrameOffset(Frame* frame) {
+  IntPoint mainFramePoint =
       frame->page()->mainFrame()->view()->rootViewToContents(
-          frame->view()->contentsToRootView(LayoutPoint()));
-  return toLayoutSize(mainFramePoint);
+          frame->view()->contentsToRootView(IntPoint()));
+  return toSize(mainFramePoint);
 }
 
 int drawSubstring(const TextRun& globalTextRun,
@@ -172,10 +172,11 @@ int drawSubstring(const TextRun& globalTextRun,
                   GraphicsContext& context,
                   const LayoutRect& titleRect) {
   context.setFillColor(textColor, ColorSpaceDeviceRGB);
-  context.drawText(font, globalTextRun,
-                   LayoutPoint(titleRect.x() + rectInflatePx,
-                               titleRect.y() + font.fontMetrics().height()),
-                   offset, offset + length);
+  context.drawText(
+      font, globalTextRun,
+      IntPoint(titleRect.pixelSnappedX() + rectInflatePx,
+               titleRect.pixelSnappedY() + font.fontMetrics().height()),
+      offset, offset + length);
   return offset + length;
 }
 
@@ -250,8 +251,8 @@ void setUpFontDescription(FontDescription& fontDescription,
 void drawElementTitle(GraphicsContext& context,
                       Node* node,
                       RenderObject* renderer,
-                      const LayoutRect& boundingBox,
-                      const LayoutRect& anchorBox,
+                      const IntRect& boundingBox,
+                      const IntRect& anchorBox,
                       const FloatRect& visibleRect,
                       WebCore::Settings* settings) {
   DEFINE_STATIC_LOCAL(Color, backgroundColor, (255, 255, 194));
@@ -304,17 +305,18 @@ void drawElementTitle(GraphicsContext& context,
       renderer->isBoxModelObject() ? toRenderBoxModelObject(renderer) : 0;
 
   String widthNumberPart =
-      " " + String::number(modelObject
-                               ? adjustForAbsoluteZoom(
-                                     modelObject->offsetWidth(), modelObject)
-                               : boundingBox.width());
+      " " + String::number(
+                modelObject
+                    ? adjustForAbsoluteZoom(
+                          modelObject->pixelSnappedOffsetWidth(), modelObject)
+                    : boundingBox.width());
   nodeTitle.append(widthNumberPart);
   nodeTitle.append(pxString);
   nodeTitle.append(timesString);
-  String heightNumberPart =
-      String::number(modelObject ? adjustForAbsoluteZoom(
-                                       modelObject->offsetHeight(), modelObject)
-                                 : boundingBox.height());
+  String heightNumberPart = String::number(
+      modelObject ? adjustForAbsoluteZoom(
+                        modelObject->pixelSnappedOffsetHeight(), modelObject)
+                  : boundingBox.height());
   nodeTitle.append(heightNumberPart);
   nodeTitle.append(pxString);
 
@@ -324,9 +326,9 @@ void drawElementTitle(GraphicsContext& context,
   font.update(0);
 
   TextRun nodeTitleRun(nodeTitle.toString());
-  LayoutPoint titleBasePoint = LayoutPoint(anchorBox.x(), anchorBox.maxY() - 1);
+  IntPoint titleBasePoint = IntPoint(anchorBox.x(), anchorBox.maxY() - 1);
   titleBasePoint.move(rectInflatePx, rectInflatePx);
-  LayoutRect titleRect = enclosingLayoutRect(
+  IntRect titleRect = enclosingIntRect(
       font.selectionRectForText(nodeTitleRun, titleBasePoint, fontHeightPx));
   titleRect.inflate(rectInflatePx);
 
@@ -427,12 +429,12 @@ static void getOrDrawNodeHighlight(GraphicsContext* context,
   if (!renderer || !containingFrame)
     return;
 
-  LayoutSize mainFrameOffset = frameToMainFrameOffset(containingFrame);
-  LayoutRect boundingBox = renderer->absoluteBoundingBoxRect();
+  IntSize mainFrameOffset = frameToMainFrameOffset(containingFrame);
+  IntRect boundingBox = renderer->absoluteBoundingBoxRect();
 
   boundingBox.move(mainFrameOffset);
 
-  LayoutRect titleAnchorBox = boundingBox;
+  IntRect titleAnchorBox = boundingBox;
 
   FrameView* view = containingFrame->page()->mainFrame()->view();
   FloatRect visibleRect = view->visibleContentRect();
