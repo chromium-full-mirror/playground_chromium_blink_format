@@ -132,7 +132,7 @@ int HTMLMarqueeElement::scrollAmount() const {
   int scrollAmount = fastGetAttribute(scrollamountAttr).toInt(&ok);
   return ok && scrollAmount >= 0
              ? scrollAmount
-             : RenderStyle::initialMarqueeIncrement().value();
+             : RenderStyle::initialMarqueeIncrement().intValue();
 }
 
 void HTMLMarqueeElement::setScrollAmount(int scrollAmount, ExceptionCode& ec) {
