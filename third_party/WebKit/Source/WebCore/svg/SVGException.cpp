@@ -37,7 +37,7 @@ namespace WebCore {
 static struct SVGExceptionNameDescription {
   const char* const name;
   const char* const description;
-} exceptions[] = {
+} exceptionNameDescription[] = {
     {"SVG_WRONG_TYPE_ERR",
      "An object of the wrong type was passed to an operation."},
     {"SVG_INVALID_VALUE_ERR",
@@ -56,12 +56,14 @@ bool SVGException::initializeDescription(
   description->code = ec - SVGExceptionOffset;
   description->type = SVGExceptionType;
 
-  size_t tableSize = WTF_ARRAY_LENGTH(exceptions);
+  size_t tableSize = WTF_ARRAY_LENGTH(exceptionNameDescription);
   size_t tableIndex = ec - SVG_WRONG_TYPE_ERR;
 
-  description->name = tableIndex < tableSize ? exceptions[tableIndex].name : 0;
+  description->name =
+      tableIndex < tableSize ? exceptionNameDescription[tableIndex].name : 0;
   description->description =
-      tableIndex < tableSize ? exceptions[tableIndex].description : 0;
+      tableIndex < tableSize ? exceptionNameDescription[tableIndex].description
+                             : 0;
 
   return true;
 }
