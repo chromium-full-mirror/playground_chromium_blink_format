@@ -34,6 +34,7 @@
 #include "AudioBus.h"
 #include "AudioContext.h"
 #include "AudioNodeInput.h"
+#include "AudioParam.h"
 #include <wtf/Threading.h>
 
 namespace WebCore {
@@ -44,7 +45,8 @@ AudioNodeOutput::AudioNodeOutput(AudioNode* node, unsigned numberOfChannels)
       m_desiredNumberOfChannels(numberOfChannels),
       m_actualDestinationBus(0),
       m_isEnabled(true),
-      m_renderingFanOutCount(0) {
+      m_renderingFanOutCount(0),
+      m_renderingParamFanOutCount(0) {
   ASSERT(numberOfChannels <= AudioContext::maxNumberOfChannels());
 
   m_internalBus = adoptPtr(
@@ -84,6 +86,7 @@ void AudioNodeOutput::updateInternalBus() {
 void AudioNodeOutput::updateRenderingState() {
   updateNumberOfChannels();
   m_renderingFanOutCount = fanOutCount();
+  m_renderingParamFanOutCount = paramFanOutCount();
 }
 
 void AudioNodeOutput::updateNumberOfChannels() {
@@ -112,7 +115,7 @@ void AudioNodeOutput::propagateChannelCount() {
 
 AudioBus* AudioNodeOutput::pull(AudioBus* inPlaceBus, size_t framesToProcess) {
   ASSERT(context()->isAudioThread());
-  ASSERT(m_renderingFanOutCount > 0);
+  ASSERT(m_renderingFanOutCount > 0 || m_renderingParamFanOutCount > 0);
 
   // Causes our AudioNode to process if it hasn't already for this render
   // quantum.
@@ -126,7 +129,7 @@ AudioBus* AudioNodeOutput::pull(AudioBus* inPlaceBus, size_t framesToProcess) {
 
   bool isInPlace = inPlaceBus &&
                    inPlaceBus->numberOfChannels() == numberOfChannels() &&
-                   m_renderingFanOutCount == 1;
+                   (m_renderingFanOutCount + m_renderingParamFanOutCount) == 1;
 
   // Setup the actual destination bus for processing when our node's process()
   // method gets called in processIfNecessary() below.
@@ -142,13 +145,22 @@ AudioBus* AudioNodeOutput::bus() const {
   return m_actualDestinationBus;
 }
 
+unsigned AudioNodeOutput::fanOutCount() {
+  ASSERT(context()->isGraphOwner());
+  return m_inputs.size();
+}
+
+unsigned AudioNodeOutput::paramFanOutCount() {
+  ASSERT(context()->isGraphOwner());
+  return m_params.size();
+}
+
 unsigned AudioNodeOutput::renderingFanOutCount() const {
   return m_renderingFanOutCount;
 }
 
-unsigned AudioNodeOutput::fanOutCount() {
-  ASSERT(context()->isGraphOwner());
-  return m_inputs.size();
+unsigned AudioNodeOutput::renderingParamFanOutCount() const {
+  return m_renderingParamFanOutCount;
 }
 
 void AudioNodeOutput::addInput(AudioNodeInput* input) {
@@ -179,6 +191,42 @@ void AudioNodeOutput::disconnectAllInputs() {
     AudioNodeInput* input = *m_inputs.begin();
     input->disconnect(this);
   }
+}
+
+void AudioNodeOutput::addParam(AudioParam* param) {
+  ASSERT(context()->isGraphOwner());
+
+  ASSERT(param);
+  if (!param)
+    return;
+
+  m_params.add(param);
+}
+
+void AudioNodeOutput::removeParam(AudioParam* param) {
+  ASSERT(context()->isGraphOwner());
+
+  ASSERT(param);
+  if (!param)
+    return;
+
+  m_params.remove(param);
+}
+
+void AudioNodeOutput::disconnectAllParams() {
+  ASSERT(context()->isGraphOwner());
+
+  for (ParamsIterator i = m_params.begin(); i != m_params.end(); ++i) {
+    AudioParam* param = *i;
+    param->disconnect(this);
+  }
+
+  m_params.clear();
+}
+
+void AudioNodeOutput::disconnectAll() {
+  disconnectAllInputs();
+  disconnectAllParams();
 }
 
 void AudioNodeOutput::disable() {

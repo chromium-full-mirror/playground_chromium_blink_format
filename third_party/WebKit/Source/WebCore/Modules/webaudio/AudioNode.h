@@ -40,6 +40,7 @@ namespace WebCore {
 class AudioContext;
 class AudioNodeInput;
 class AudioNodeOutput;
+class AudioParam;
 
 typedef int ExceptionCode;
 
@@ -132,6 +133,7 @@ class AudioNode {
                unsigned outputIndex,
                unsigned inputIndex,
                ExceptionCode&);
+  void connect(AudioParam*, unsigned outputIndex, ExceptionCode&);
   void disconnect(unsigned outputIndex, ExceptionCode&);
 
   virtual float sampleRate() const { return m_sampleRate; }
