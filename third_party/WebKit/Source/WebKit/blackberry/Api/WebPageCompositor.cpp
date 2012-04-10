@@ -145,7 +145,8 @@ bool WebPageCompositorPrivate::drawLayers(const IntRect& dstRect,
 }
 
 void WebPageCompositorPrivate::releaseLayerResources() {
-  m_layerRenderer->releaseLayerResources();
+  if (m_layerRenderer)
+    m_layerRenderer->releaseLayerResources();
 }
 
 void WebPageCompositorPrivate::animationFrameChanged() {
