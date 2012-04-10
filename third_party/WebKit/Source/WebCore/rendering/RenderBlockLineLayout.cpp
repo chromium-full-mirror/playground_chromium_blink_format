@@ -1324,10 +1324,10 @@ class LineLayoutState {
     m_usesRepaintBounds = true;
     m_repaintLogicalTop =
         min(m_repaintLogicalTop, box->logicalTopVisualOverflow() +
-                                     min(paginationDelta, zeroLayoutUnit));
+                                     min(paginationDelta, ZERO_LAYOUT_UNIT));
     m_repaintLogicalBottom =
         max(m_repaintLogicalBottom, box->logicalBottomVisualOverflow() +
-                                        max(paginationDelta, zeroLayoutUnit));
+                                        max(paginationDelta, ZERO_LAYOUT_UNIT));
   }
 
   bool endLineMatched() const { return m_endLineMatched; }
@@ -1907,8 +1907,7 @@ void RenderBlock::checkFloatsInCleanLine(RootInlineBox* line,
           isHorizontalWritingMode()
               ? max(floats[floatIndex].rect.height(), newSize.height())
               : max(floats[floatIndex].rect.width(), newSize.width());
-      floatHeight =
-          min(floatHeight, numeric_limits<LayoutUnit>::max() - floatTop);
+      floatHeight = min(floatHeight, MAX_LAYOUT_UNIT - floatTop);
       line->markDirty();
       markLinesDirtyInBlockRange(line->lineBottomWithLeading(),
                                  floatTop + floatHeight, line);
@@ -3290,7 +3289,7 @@ end:
 }
 
 void RenderBlock::addOverflowFromInlineChildren() {
-  LayoutUnit endPadding = hasOverflowClip() ? paddingEnd() : zeroLayoutUnit;
+  LayoutUnit endPadding = hasOverflowClip() ? paddingEnd() : ZERO_LAYOUT_UNIT;
   // FIXME: Need to find another way to do this, since scrollbars could show
   // when we don't want them to.
   if (hasOverflowClip() && !endPadding && node() &&

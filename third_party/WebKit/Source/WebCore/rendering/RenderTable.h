@@ -177,7 +177,7 @@ class RenderTable : public RenderBlock {
 
   LayoutUnit bordersPaddingAndSpacingInRowDirection() const {
     return borderStart() + borderEnd() +
-           (collapseBorders() ? zeroLayoutUnit
+           (collapseBorders() ? ZERO_LAYOUT_UNIT
                               : (paddingStart() + paddingEnd() +
                                  static_cast<LayoutUnit>(numEffCols() + 1) *
                                      hBorderSpacing()));

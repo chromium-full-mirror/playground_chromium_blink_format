@@ -1649,8 +1649,8 @@ LayoutRect RenderText::linesVisualOverflowBoundingBox() const {
     return LayoutRect();
 
   // Return the width of the minimal left side and the maximal right side.
-  LayoutUnit logicalLeftSide = numeric_limits<LayoutUnit>::max();
-  LayoutUnit logicalRightSide = numeric_limits<LayoutUnit>::min();
+  LayoutUnit logicalLeftSide = MAX_LAYOUT_UNIT;
+  LayoutUnit logicalRightSide = MIN_LAYOUT_UNIT;
   for (InlineTextBox* curr = firstTextBox(); curr; curr = curr->nextTextBox()) {
     logicalLeftSide = min(logicalLeftSide, curr->logicalLeftVisualOverflow());
     logicalRightSide =

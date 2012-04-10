@@ -136,12 +136,12 @@ void RenderFieldset::paintBoxDecorations(PaintInfo& paintInfo,
   // cases the legend is embedded in the right and bottom borders respectively.
   // https://bugs.webkit.org/show_bug.cgi?id=47236
   if (style()->isHorizontalWritingMode()) {
-    LayoutUnit yOff = (legend->y() > 0) ? zeroLayoutUnit
+    LayoutUnit yOff = (legend->y() > 0) ? ZERO_LAYOUT_UNIT
                                         : (legend->height() - borderTop()) / 2;
     paintRect.setHeight(paintRect.height() - yOff);
     paintRect.setY(paintRect.y() + yOff);
   } else {
-    LayoutUnit xOff = (legend->x() > 0) ? zeroLayoutUnit
+    LayoutUnit xOff = (legend->x() > 0) ? ZERO_LAYOUT_UNIT
                                         : (legend->width() - borderLeft()) / 2;
     paintRect.setWidth(paintRect.width() - xOff);
     paintRect.setX(paintRect.x() + xOff);
@@ -197,12 +197,12 @@ void RenderFieldset::paintMask(PaintInfo& paintInfo,
   // cases the legend is embedded in the right and bottom borders respectively.
   // https://bugs.webkit.org/show_bug.cgi?id=47236
   if (style()->isHorizontalWritingMode()) {
-    LayoutUnit yOff = (legend->y() > 0) ? zeroLayoutUnit
+    LayoutUnit yOff = (legend->y() > 0) ? ZERO_LAYOUT_UNIT
                                         : (legend->height() - borderTop()) / 2;
     paintRect.expand(0, -yOff);
     paintRect.move(0, yOff);
   } else {
-    LayoutUnit xOff = (legend->x() > 0) ? zeroLayoutUnit
+    LayoutUnit xOff = (legend->x() > 0) ? ZERO_LAYOUT_UNIT
                                         : (legend->width() - borderLeft()) / 2;
     paintRect.expand(-xOff, 0);
     paintRect.move(xOff, 0);

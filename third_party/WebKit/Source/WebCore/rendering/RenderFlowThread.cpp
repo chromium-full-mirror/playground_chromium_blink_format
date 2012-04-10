@@ -202,7 +202,7 @@ void RenderFlowThread::layout() {
         LayoutRect regionRect;
         if (isHorizontalWritingMode()) {
           regionRect = LayoutRect(style()->direction() == LTR
-                                      ? zeroLayoutUnit
+                                      ? ZERO_LAYOUT_UNIT
                                       : logicalWidth() - region->contentWidth(),
                                   logicalHeight, region->contentWidth(),
                                   region->contentHeight());
@@ -210,7 +210,7 @@ void RenderFlowThread::layout() {
         } else {
           regionRect = LayoutRect(
               logicalHeight, style()->direction() == LTR
-                                 ? zeroLayoutUnit
+                                 ? ZERO_LAYOUT_UNIT
                                  : logicalWidth() - region->contentHeight(),
               region->contentWidth(), region->contentHeight());
           logicalHeight += regionRect.width();
@@ -264,7 +264,7 @@ void RenderFlowThread::computeLogicalWidth() {
                                         : region->contentHeight();
     if (regionLogicalWidth != logicalWidth) {
       LayoutUnit logicalLeft = style()->direction() == LTR
-                                   ? zeroLayoutUnit
+                                   ? ZERO_LAYOUT_UNIT
                                    : logicalWidth - regionLogicalWidth;
       region->setRenderBoxRegionInfo(this, logicalLeft, regionLogicalWidth,
                                      false);

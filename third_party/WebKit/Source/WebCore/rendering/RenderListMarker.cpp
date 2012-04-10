@@ -1514,7 +1514,7 @@ void RenderListMarker::updateMargins() {
             break;
           default:
             marginStart = m_text.isEmpty()
-                              ? zeroLayoutUnit
+                              ? ZERO_LAYOUT_UNIT
                               : -minPreferredLogicalWidth() - offset / 2;
         }
       }

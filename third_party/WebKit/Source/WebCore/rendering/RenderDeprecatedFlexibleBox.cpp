@@ -559,7 +559,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
             LayoutUnit allowedFlex = allowedChildFlex(child, expanding, i);
             if (allowedFlex) {
               LayoutUnit projectedFlex =
-                  (allowedFlex == numeric_limits<LayoutUnit>::max())
+                  (allowedFlex == MAX_LAYOUT_UNIT)
                       ? allowedFlex
                       : LayoutUnit(allowedFlex *
                                    (totalFlex / child->style()->boxFlex()));
@@ -858,7 +858,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
             LayoutUnit allowedFlex = allowedChildFlex(child, expanding, i);
             if (allowedFlex) {
               LayoutUnit projectedFlex =
-                  (allowedFlex == numeric_limits<LayoutUnit>::max())
+                  (allowedFlex == MAX_LAYOUT_UNIT)
                       ? allowedFlex
                       : static_cast<LayoutUnit>(
                             allowedFlex *
@@ -1130,7 +1130,7 @@ LayoutUnit RenderDeprecatedFlexibleBox::allowedChildFlex(RenderBox* child,
   if (expanding) {
     if (isHorizontal()) {
       // FIXME: For now just handle fixed values.
-      LayoutUnit maxWidth = numeric_limits<LayoutUnit>::max();
+      LayoutUnit maxWidth = MAX_LAYOUT_UNIT;
       LayoutUnit width =
           child->overrideWidth() - child->borderAndPaddingWidth();
       if (!child->style()->maxWidth().isUndefined() &&
@@ -1140,18 +1140,18 @@ LayoutUnit RenderDeprecatedFlexibleBox::allowedChildFlex(RenderBox* child,
         maxWidth = child->maxPreferredLogicalWidth();
       else if (child->style()->maxWidth().type() == MinIntrinsic)
         maxWidth = child->minPreferredLogicalWidth();
-      if (maxWidth == numeric_limits<LayoutUnit>::max())
+      if (maxWidth == MAX_LAYOUT_UNIT)
         return maxWidth;
       return max<LayoutUnit>(0, maxWidth - width);
     } else {
       // FIXME: For now just handle fixed values.
-      LayoutUnit maxHeight = numeric_limits<LayoutUnit>::max();
+      LayoutUnit maxHeight = MAX_LAYOUT_UNIT;
       LayoutUnit height =
           child->overrideHeight() - child->borderAndPaddingHeight();
       if (!child->style()->maxHeight().isUndefined() &&
           child->style()->maxHeight().isFixed())
         maxHeight = child->style()->maxHeight().value();
-      if (maxHeight == numeric_limits<LayoutUnit>::max())
+      if (maxHeight == MAX_LAYOUT_UNIT)
         return maxHeight;
       return max<LayoutUnit>(0, maxHeight - height);
     }

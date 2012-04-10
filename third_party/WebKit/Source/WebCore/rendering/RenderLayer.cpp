@@ -2013,7 +2013,7 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
     }
     LayoutUnit baseWidth =
         renderer->width() - (isBoxSizingBorder
-                                 ? zeroLayoutUnit
+                                 ? ZERO_LAYOUT_UNIT
                                  : renderer->borderAndPaddingWidth());
     baseWidth = baseWidth / zoomFactor;
     styledElement->setInlineStyleProperty(
@@ -2035,7 +2035,7 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
     }
     LayoutUnit baseHeight =
         renderer->height() - (isBoxSizingBorder
-                                  ? zeroLayoutUnit
+                                  ? ZERO_LAYOUT_UNIT
                                   : renderer->borderAndPaddingHeight());
     baseHeight = baseHeight / zoomFactor;
     styledElement->setInlineStyleProperty(

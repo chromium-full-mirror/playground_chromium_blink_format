@@ -222,10 +222,10 @@ RenderBlock::MarginInfo::MarginInfo(RenderBlock* block,
 
   m_positiveMargin = m_canCollapseMarginBeforeWithChildren
                          ? block->maxPositiveMarginBefore()
-                         : zeroLayoutUnit;
+                         : ZERO_LAYOUT_UNIT;
   m_negativeMargin = m_canCollapseMarginBeforeWithChildren
                          ? block->maxNegativeMarginBefore()
-                         : zeroLayoutUnit;
+                         : ZERO_LAYOUT_UNIT;
 }
 
 // -------------------------------------------------------------------------------------------------------
@@ -1516,7 +1516,7 @@ void RenderBlock::computeInitialRegionRangeForBlock() {
     // effectively clamped to our region range.
     LayoutUnit oldHeight = logicalHeight();
     LayoutUnit oldLogicalTop = logicalTop();
-    setLogicalHeight(numeric_limits<LayoutUnit>::max() / 2);
+    setLogicalHeight(MAX_LAYOUT_UNIT / 2);
     computeLogicalHeight();
     enclosingRenderFlowThread()->setRegionRangeForBox(
         this, offsetFromLogicalTopOfFirstPage());
@@ -1965,7 +1965,7 @@ void RenderBlock::adjustFloatingBlock(const MarginInfo& marginInfo) {
   // http://www.hixie.ch/tests/adhoc/css/box/block/margin-collapse/046.html for
   // an example of this scenario.
   LayoutUnit marginOffset = marginInfo.canCollapseWithMarginBefore()
-                                ? zeroLayoutUnit
+                                ? ZERO_LAYOUT_UNIT
                                 : marginInfo.margin();
   setLogicalHeight(logicalHeight() + marginOffset);
   positionNewFloats();
@@ -3037,11 +3037,11 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo,
 
   if (colInfo->progressionAxis() == ColumnInfo::InlineAxis) {
     LayoutUnit currLogicalLeftOffset = style()->isLeftToRightDirection()
-                                           ? zeroLayoutUnit
+                                           ? ZERO_LAYOUT_UNIT
                                            : contentLogicalWidth();
     LayoutUnit ruleAdd = logicalLeftOffsetForContent();
     LayoutUnit ruleLogicalLeft = style()->isLeftToRightDirection()
-                                     ? zeroLayoutUnit
+                                     ? ZERO_LAYOUT_UNIT
                                      : contentLogicalWidth();
     LayoutUnit inlineDirectionSize = colInfo->desiredColumnWidth();
     BoxSide boxSide =
@@ -4228,8 +4228,8 @@ void RenderBlock::removeFloatingObject(RenderBox* o) {
 
         // Fix for https://bugs.webkit.org/show_bug.cgi?id=54995.
         if (logicalBottom < 0 || logicalBottom < logicalTop ||
-            logicalTop == numeric_limits<LayoutUnit>::max())
-          logicalBottom = numeric_limits<LayoutUnit>::max();
+            logicalTop == MAX_LAYOUT_UNIT)
+          logicalBottom = MAX_LAYOUT_UNIT;
         else {
           // Special-case zero- and less-than-zero-height floats: those don't
           // touch
@@ -4768,7 +4768,7 @@ LayoutUnit RenderBlock::nextFloatLogicalBottomBelow(
   if (!m_floatingObjects)
     return logicalHeight;
 
-  LayoutUnit bottom = numeric_limits<LayoutUnit>::max();
+  LayoutUnit bottom = MAX_LAYOUT_UNIT;
   const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
   FloatingObjectSetIterator end = floatingObjectSet.end();
   for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
@@ -4779,7 +4779,7 @@ LayoutUnit RenderBlock::nextFloatLogicalBottomBelow(
       bottom = min(floatBottom, bottom);
   }
 
-  return bottom == numeric_limits<LayoutUnit>::max() ? zeroLayoutUnit : bottom;
+  return bottom == MAX_LAYOUT_UNIT ? ZERO_LAYOUT_UNIT : bottom;
 }
 
 LayoutUnit RenderBlock::lowestFloatLogicalBottom(
@@ -4808,7 +4808,7 @@ void RenderBlock::markLinesDirtyInBlockRange(LayoutUnit logicalTop,
   RootInlineBox* afterLowest = lowestDirtyLine;
   while (lowestDirtyLine &&
          lowestDirtyLine->lineBottomWithLeading() >= logicalBottom &&
-         logicalBottom < numeric_limits<LayoutUnit>::max()) {
+         logicalBottom < MAX_LAYOUT_UNIT) {
     afterLowest = lowestDirtyLine;
     lowestDirtyLine = lowestDirtyLine->prevRootBox();
   }
@@ -4958,8 +4958,8 @@ void RenderBlock::clearFloats(BlockLayoutPass layoutPass) {
     addIntrudingFloats(block, logicalLeftOffset, logicalTopOffset);
 
   if (childrenInline()) {
-    LayoutUnit changeLogicalTop = numeric_limits<LayoutUnit>::max();
-    LayoutUnit changeLogicalBottom = numeric_limits<LayoutUnit>::min();
+    LayoutUnit changeLogicalTop = MAX_LAYOUT_UNIT;
+    LayoutUnit changeLogicalBottom = MIN_LAYOUT_UNIT;
     if (m_floatingObjects) {
       const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
       FloatingObjectSetIterator end = floatingObjectSet.end();
@@ -5057,8 +5057,7 @@ LayoutUnit RenderBlock::addOverhangingFloats(RenderBlock* child,
        childIt != childEnd; ++childIt) {
     FloatingObject* r = *childIt;
     LayoutUnit logicalBottomForFloat =
-        min(this->logicalBottomForFloat(r),
-            numeric_limits<LayoutUnit>::max() - childLogicalTop);
+        min(this->logicalBottomForFloat(r), MAX_LAYOUT_UNIT - childLogicalTop);
     LayoutUnit logicalBottom = childLogicalTop + logicalBottomForFloat;
     lowestFloatLogicalBottom = max(lowestFloatLogicalBottom, logicalBottom);
 
@@ -5294,7 +5293,7 @@ LayoutUnit RenderBlock::getClearDelta(RenderBox* child, LayoutUnit logicalTop) {
   // We also clear floats if we are too big to sit on the same line as a float
   // (and wish to avoid floats by default).
   LayoutUnit result = clearSet ? max<LayoutUnit>(0, logicalBottom - logicalTop)
-                               : zeroLayoutUnit;
+                               : ZERO_LAYOUT_UNIT;
   if (!result && child->avoidsFloats()) {
     LayoutUnit newLogicalTop = logicalTop;
     while (true) {
@@ -6476,8 +6475,8 @@ void RenderBlock::computeInlinePreferredLogicalWidths() {
 
   RenderStyle* styleToUse = style();
   RenderBlock* containingBlock = this->containingBlock();
-  LayoutUnit cw =
-      containingBlock ? containingBlock->contentLogicalWidth() : zeroLayoutUnit;
+  LayoutUnit cw = containingBlock ? containingBlock->contentLogicalWidth()
+                                  : ZERO_LAYOUT_UNIT;
 
   // If we are at the start of a line, we want to ignore all white-space.
   // Also strip spaces if we previously had text that ended in a trailing space.
@@ -7363,7 +7362,7 @@ static int getHeightForLineCount(RenderBlock* block,
         if (++count == l)
           return box->lineBottom() + (includeBottom ? (block->borderBottom() +
                                                        block->paddingBottom())
-                                                    : zeroLayoutUnit);
+                                                    : ZERO_LAYOUT_UNIT);
       }
     } else {
       RenderBox* normalFlowChildWithoutLines = 0;
@@ -7375,7 +7374,7 @@ static int getHeightForLineCount(RenderBlock* block,
           if (result != -1)
             return result + obj->y() + (includeBottom ? (block->borderBottom() +
                                                          block->paddingBottom())
-                                                      : zeroLayoutUnit);
+                                                      : ZERO_LAYOUT_UNIT);
         } else if (!obj->isFloatingOrPositioned() && !obj->isRunIn())
           normalFlowChildWithoutLines = obj;
       }
@@ -7465,11 +7464,11 @@ void RenderBlock::borderFitAdjust(LayoutRect& rect) const {
     return;
 
   // Walk any normal flow lines to snugly fit.
-  LayoutUnit left = numeric_limits<LayoutUnit>::max();
-  LayoutUnit right = numeric_limits<LayoutUnit>::min();
+  LayoutUnit left = MAX_LAYOUT_UNIT;
+  LayoutUnit right = MIN_LAYOUT_UNIT;
   LayoutUnit oldWidth = rect.width();
   adjustForBorderFit(0, left, right);
-  if (left != numeric_limits<LayoutUnit>::max()) {
+  if (left != MAX_LAYOUT_UNIT) {
     left = min(left, oldWidth - (borderRight() + paddingRight()));
 
     left -= (borderLeft() + paddingLeft());
@@ -7478,7 +7477,7 @@ void RenderBlock::borderFitAdjust(LayoutRect& rect) const {
       rect.expand(-left, 0);
     }
   }
-  if (right != numeric_limits<LayoutUnit>::min()) {
+  if (right != MIN_LAYOUT_UNIT) {
     right = max(right, borderLeft() + paddingLeft());
 
     right += (borderRight() + paddingRight());
@@ -7980,7 +7979,7 @@ LayoutUnit RenderBlock::adjustForUnsplittableChild(RenderBox* child,
   LayoutUnit childLogicalHeight =
       logicalHeightForChild(child) +
       (includeMargins ? marginBeforeForChild(child) + marginAfterForChild(child)
-                      : zeroLayoutUnit);
+                      : ZERO_LAYOUT_UNIT);
   LayoutState* layoutState = view()->layoutState();
   if (layoutState->m_columnInfo)
     layoutState->m_columnInfo->updateMinimumColumnHeight(childLogicalHeight);
