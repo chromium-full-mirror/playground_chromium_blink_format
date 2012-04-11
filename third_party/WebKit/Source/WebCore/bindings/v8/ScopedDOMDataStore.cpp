@@ -40,10 +40,6 @@ ScopedDOMDataStore::ScopedDOMDataStore() : DOMDataStore() {
       new DOMWrapperMap<void>(&DOMDataStore::weakDOMObjectCallback);
   m_activeDomObjectMap =
       new DOMWrapperMap<void>(&DOMDataStore::weakActiveDOMObjectCallback);
-#if ENABLE(SVG)
-  m_domSvgElementInstanceMap = new DOMWrapperMap<SVGElementInstance>(
-      &DOMDataStore::weakSVGElementInstanceCallback);
-#endif
 }
 
 ScopedDOMDataStore::~ScopedDOMDataStore() {
@@ -51,9 +47,6 @@ ScopedDOMDataStore::~ScopedDOMDataStore() {
   delete m_activeDomNodeMap;
   delete m_domObjectMap;
   delete m_activeDomObjectMap;
-#if ENABLE(SVG)
-  delete m_domSvgElementInstanceMap;
-#endif
 }
 
 }  // namespace WebCore
