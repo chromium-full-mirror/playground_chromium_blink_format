@@ -1107,7 +1107,7 @@ String CSSPrimitiveValue::customCssText() const {
 
 void CSSPrimitiveValue::addSubresourceStyleURLs(
     ListHashSet<KURL>& urls,
-    const CSSStyleSheet* styleSheet) {
+    const StyleSheetInternal* styleSheet) {
   if (m_primitiveUnitType == CSS_URI)
     addSubresourceURL(urls, styleSheet->completeURL(m_value.string));
 }

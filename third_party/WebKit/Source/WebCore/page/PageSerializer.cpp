@@ -303,7 +303,7 @@ void PageSerializer::serializeCSSStyleSheet(CSSStyleSheet* styleSheet,
   if (url.isValid() && !m_resourceURLs.contains(url)) {
     // FIXME: We should check whether a charset has been specified and if none
     // was found add one.
-    TextEncoding textEncoding(styleSheet->charset());
+    TextEncoding textEncoding(styleSheet->internal()->charset());
     ASSERT(textEncoding.isValid());
     String textString = cssText.toString();
     CString text = textEncoding.encode(

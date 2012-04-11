@@ -35,13 +35,13 @@
 namespace WebCore {
 
 PassRefPtr<StyleRuleImport> StyleRuleImport::create(
-    CSSStyleSheet* parent,
+    StyleSheetInternal* parent,
     const String& href,
     PassRefPtr<MediaQuerySet> media) {
   return adoptRef(new StyleRuleImport(parent, href, media));
 }
 
-StyleRuleImport::StyleRuleImport(CSSStyleSheet* parent,
+StyleRuleImport::StyleRuleImport(StyleSheetInternal* parent,
                                  const String& href,
                                  PassRefPtr<MediaQuerySet> media)
     : StyleRuleBase(Import, 0),
@@ -69,7 +69,7 @@ void StyleRuleImport::setCSSStyleSheet(const String& href,
                                        const CachedCSSStyleSheet* sheet) {
   if (m_styleSheet)
     m_styleSheet->clearOwnerRule();
-  m_styleSheet = CSSStyleSheet::create(this, href, baseURL, charset);
+  m_styleSheet = StyleSheetInternal::create(this, href, baseURL, charset);
 
   bool crossOriginCSS = false;
   bool validMIMEType = false;
@@ -98,7 +98,7 @@ void StyleRuleImport::setCSSStyleSheet(const String& href,
 
   if (crossOriginCSS && !validMIMEType &&
       !m_styleSheet->hasSyntacticallyValidCSSHeader())
-    m_styleSheet = CSSStyleSheet::create(this, href, baseURL, charset);
+    m_styleSheet = StyleSheetInternal::create(this, href, baseURL, charset);
 
   if (isStrictParserMode(cssParserMode) && needsSiteSpecificQuirks) {
     // Work around <https://bugs.webkit.org/show_bug.cgi?id=28350>.
@@ -115,9 +115,8 @@ void StyleRuleImport::setCSSStyleSheet(const String& href,
         !sheetText.isNull() &&
         mediaWikiKHTMLFixesStyleSheet.startsWith(sheetText) &&
         sheetText.length() >= mediaWikiKHTMLFixesStyleSheet.length() - 1) {
-      ASSERT(m_styleSheet->length() == 1);
-      ExceptionCode ec;
-      m_styleSheet->deleteRule(0, ec);
+      ASSERT(m_styleSheet->childRules().size() == 1);
+      m_styleSheet->clearRules();
     }
   }
 
@@ -151,8 +150,8 @@ void StyleRuleImport::requestStyleSheet() {
 
   // Check for a cycle in our import chain.  If we encounter a stylesheet
   // in our parent chain with the same URL, then just bail.
-  CSSStyleSheet* rootSheet = m_parentStyleSheet;
-  for (CSSStyleSheet* sheet = m_parentStyleSheet; sheet;
+  StyleSheetInternal* rootSheet = m_parentStyleSheet;
+  for (StyleSheetInternal* sheet = m_parentStyleSheet; sheet;
        sheet = sheet->parentStyleSheet()) {
     // FIXME: This is wrong if the finalURL was updated via
     // document::updateBaseURL.
@@ -183,6 +182,11 @@ void StyleRuleImport::requestStyleSheet() {
 CSSImportRule::CSSImportRule(StyleRuleImport* importRule, CSSStyleSheet* parent)
     : CSSRule(parent, CSSRule::IMPORT_RULE), m_importRule(importRule) {}
 
+CSSImportRule::~CSSImportRule() {
+  if (m_styleSheetCSSOMWrapper)
+    m_styleSheetCSSOMWrapper->clearOwnerRule();
+}
+
 MediaList* CSSImportRule::media() {
   return m_importRule->mediaQueries()->ensureMediaList(parentStyleSheet());
 }
@@ -200,6 +204,16 @@ String CSSImportRule::cssText() const {
   result.append(';');
 
   return result.toString();
+}
+
+CSSStyleSheet* CSSImportRule::styleSheet() const {
+  if (!m_importRule->styleSheet())
+    return 0;
+
+  if (!m_styleSheetCSSOMWrapper)
+    m_styleSheetCSSOMWrapper = CSSStyleSheet::create(
+        m_importRule->styleSheet(), const_cast<CSSImportRule*>(this));
+  return m_styleSheetCSSOMWrapper.get();
 }
 
 }  // namespace WebCore

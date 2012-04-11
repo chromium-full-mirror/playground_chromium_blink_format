@@ -247,7 +247,7 @@ void CSSParser::setupParser(const char* prefix,
   resetRuleBodyMarks();
 }
 
-void CSSParser::parseSheet(CSSStyleSheet* sheet,
+void CSSParser::parseSheet(StyleSheetInternal* sheet,
                            const String& string,
                            int startLineNumber,
                            StyleRuleRangeMap* ruleRangeMap) {
@@ -267,7 +267,7 @@ void CSSParser::parseSheet(CSSStyleSheet* sheet,
   m_rule = 0;
 }
 
-PassRefPtr<StyleRuleBase> CSSParser::parseRule(CSSStyleSheet* sheet,
+PassRefPtr<StyleRuleBase> CSSParser::parseRule(StyleSheetInternal* sheet,
                                                const String& string) {
   setStyleSheet(sheet);
   m_allowNamespaceDeclarations = false;
@@ -276,8 +276,9 @@ PassRefPtr<StyleRuleBase> CSSParser::parseRule(CSSStyleSheet* sheet,
   return m_rule.release();
 }
 
-PassRefPtr<StyleKeyframe> CSSParser::parseKeyframeRule(CSSStyleSheet* sheet,
-                                                       const String& string) {
+PassRefPtr<StyleKeyframe> CSSParser::parseKeyframeRule(
+    StyleSheetInternal* sheet,
+    const String& string) {
   setStyleSheet(sheet);
   setupParser("@-webkit-keyframe-rule{ ", string, "} ");
   cssyyparse(this);
@@ -994,7 +995,7 @@ static bool parseKeywordValue(StylePropertySet* declaration,
 
 PassRefPtr<CSSValueList> CSSParser::parseFontFaceValue(
     const AtomicString& string,
-    CSSStyleSheet* contextStyleSheet) {
+    StyleSheetInternal* contextStyleSheet) {
   RefPtr<StylePropertySet> dummyStyle = StylePropertySet::create();
   if (!parseValue(dummyStyle.get(), CSSPropertyFontFamily, string, false,
                   CSSQuirksMode, contextStyleSheet))
@@ -1008,7 +1009,7 @@ bool CSSParser::parseValue(StylePropertySet* declaration,
                            const String& string,
                            bool important,
                            CSSParserMode cssParserMode,
-                           CSSStyleSheet* contextStyleSheet) {
+                           StyleSheetInternal* contextStyleSheet) {
   if (parseSimpleLengthValue(declaration, propertyID, string, important,
                              cssParserMode))
     return true;
@@ -1026,7 +1027,7 @@ bool CSSParser::parseValue(StylePropertySet* declaration,
                            CSSPropertyID propertyID,
                            const String& string,
                            bool important,
-                           CSSStyleSheet* contextStyleSheet) {
+                           StyleSheetInternal* contextStyleSheet) {
   setStyleSheet(contextStyleSheet);
 
   setupParser("@-webkit-value{", string, "} ");
@@ -1107,7 +1108,7 @@ bool CSSParser::parseSystemColor(RGBA32& color,
 void CSSParser::parseSelector(const String& string,
                               Document* doc,
                               CSSSelectorList& selectorList) {
-  RefPtr<CSSStyleSheet> dummyStyleSheet = CSSStyleSheet::create(doc);
+  RefPtr<StyleSheetInternal> dummyStyleSheet = StyleSheetInternal::create(doc);
 
   setStyleSheet(dummyStyleSheet.get());
   m_selectorListForParseSelector = &selectorList;
@@ -1126,7 +1127,7 @@ void CSSParser::parseSelector(const String& string,
 bool CSSParser::parseDeclaration(StylePropertySet* declaration,
                                  const String& string,
                                  RefPtr<CSSStyleSourceData>* styleSourceData,
-                                 CSSStyleSheet* contextStyleSheet) {
+                                 StyleSheetInternal* contextStyleSheet) {
   // Length of the "@-webkit-decls{" prefix.
   static const unsigned prefixLength = 15;
 
@@ -1208,7 +1209,7 @@ void CSSParser::clearProperties() {
   m_hasFontFaceOnlyValues = false;
 }
 
-void CSSParser::setStyleSheet(CSSStyleSheet* styleSheet) {
+void CSSParser::setStyleSheet(StyleSheetInternal* styleSheet) {
   m_styleSheet = styleSheet;
 }
 
@@ -7774,7 +7775,7 @@ bool CSSParser::parseFlowThread(const String& flowName, Document* doc) {
   ASSERT(doc);
   ASSERT(doc->cssRegionsEnabled());
 
-  RefPtr<CSSStyleSheet> dummyStyleSheet = CSSStyleSheet::create(doc);
+  RefPtr<StyleSheetInternal> dummyStyleSheet = StyleSheetInternal::create(doc);
   setStyleSheet(dummyStyleSheet.get());
 
   setupParser("@-webkit-decls{-webkit-flow-into:", flowName, "}");

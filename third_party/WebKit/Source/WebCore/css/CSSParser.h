@@ -51,7 +51,6 @@ class CSSBorderImageSliceValue;
 class CSSPrimitiveValue;
 class CSSProperty;
 class CSSSelectorList;
-class CSSStyleSheet;
 class CSSValue;
 class CSSValueList;
 class CSSWrapShape;
@@ -64,6 +63,7 @@ class StylePropertyShorthand;
 class StyleRuleBase;
 class StyleRuleKeyframes;
 class StyleKeyframe;
+class StyleSheetInternal;
 class StyledElement;
 
 class CSSParser {
@@ -72,28 +72,29 @@ class CSSParser {
 
   ~CSSParser();
 
-  void parseSheet(CSSStyleSheet*,
+  void parseSheet(StyleSheetInternal*,
                   const String&,
                   int startLineNumber = 0,
-                  StyleRuleRangeMap* ruleRangeMap = 0);
-  PassRefPtr<StyleRuleBase> parseRule(CSSStyleSheet*, const String&);
-  PassRefPtr<StyleKeyframe> parseKeyframeRule(CSSStyleSheet*, const String&);
+                  StyleRuleRangeMap* = 0);
+  PassRefPtr<StyleRuleBase> parseRule(StyleSheetInternal*, const String&);
+  PassRefPtr<StyleKeyframe> parseKeyframeRule(StyleSheetInternal*,
+                                              const String&);
   static bool parseValue(StylePropertySet*,
                          CSSPropertyID,
                          const String&,
                          bool important,
                          CSSParserMode,
-                         CSSStyleSheet*);
+                         StyleSheetInternal*);
   static bool parseColor(RGBA32& color, const String&, bool strict = false);
   static bool parseSystemColor(RGBA32& color, const String&, Document*);
   static PassRefPtr<CSSValueList> parseFontFaceValue(
       const AtomicString&,
-      CSSStyleSheet* contextStyleSheet);
+      StyleSheetInternal* contextStyleSheet);
   PassRefPtr<CSSPrimitiveValue> parseValidPrimitive(int ident, CSSParserValue*);
   bool parseDeclaration(StylePropertySet*,
                         const String&,
                         RefPtr<CSSStyleSourceData>*,
-                        CSSStyleSheet* contextStyleSheet);
+                        StyleSheetInternal* contextStyleSheet);
   PassOwnPtr<MediaQuery> parseMediaQuery(const String&);
 
   Document* findDocument() const;
@@ -368,7 +369,7 @@ class CSSParser {
   CSSParserMode m_cssParserMode;
   bool m_important;
   CSSPropertyID m_id;
-  CSSStyleSheet* m_styleSheet;
+  StyleSheetInternal* m_styleSheet;
   RefPtr<StyleRuleBase> m_rule;
   RefPtr<StyleKeyframe> m_keyframe;
   OwnPtr<MediaQuery> m_mediaQuery;
@@ -431,7 +432,7 @@ class CSSParser {
   inline void detectDashToken(int);
   inline void detectAtToken(int, bool);
 
-  void setStyleSheet(CSSStyleSheet*);
+  void setStyleSheet(StyleSheetInternal*);
 
   inline bool inStrictMode() const {
     return m_cssParserMode == CSSStrictMode ||
@@ -456,7 +457,7 @@ class CSSParser {
                   CSSPropertyID,
                   const String&,
                   bool important,
-                  CSSStyleSheet* contextStyleSheet);
+                  StyleSheetInternal* contextStyleSheet);
 
   enum SizeParameterType {
     None,

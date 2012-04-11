@@ -84,6 +84,7 @@ class StyleRulePage;
 class StyleRuleRegion;
 class StyleShader;
 class StyleSheet;
+class StyleSheetInternal;
 class StyleSheetList;
 class StyledElement;
 class WebKitCSSFilterValue;
@@ -184,7 +185,7 @@ class CSSStyleSelector {
   // selectors only apply to elements in subtrees where the root element matches
   // the scope.
   static bool determineStylesheetSelectorScopes(
-      CSSStyleSheet*,
+      StyleSheetInternal*,
       HashSet<AtomicStringImpl*>& idScopes,
       HashSet<AtomicStringImpl*>& classScopes);
 
@@ -529,7 +530,7 @@ class CSSStyleSelector {
   static RenderStyle* s_styleNotYetAvailable;
 
   void addAuthorRulesAndCollectUserRulesFromSheets(
-      const Vector<RefPtr<CSSStyleSheet>>*,
+      const Vector<RefPtr<StyleSheetInternal>>*,
       RuleSet& userStyle);
 
   void cacheBorderAndBackground();
@@ -636,13 +637,14 @@ class CSSStyleSelector {
   const CSSStyleApplyProperty& m_applyProperty;
 
   HashMap<StyleRule*, RefPtr<CSSStyleRule>> m_styleRuleToCSSOMWrapperMap;
+  HashSet<RefPtr<CSSStyleSheet>> m_styleSheetCSSOMWrapperSet;
 
 #if ENABLE(CSS_SHADERS)
   bool m_hasPendingShaders;
 #endif
 
 #if ENABLE(STYLE_SCOPED)
-  static const ContainerNode* determineScope(const CSSStyleSheet*);
+  static const ContainerNode* determineScope(const StyleSheetInternal*);
 
   typedef HashMap<const ContainerNode*, OwnPtr<RuleSet>> ScopedRuleSetMap;
 

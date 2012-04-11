@@ -37,6 +37,7 @@ class KURL;
 class PropertySetCSSStyleDeclaration;
 class StyledElement;
 class StylePropertyShorthand;
+class StyleSheetInternal;
 
 class StylePropertySet : public RefCounted<StylePropertySet> {
  public:
@@ -75,7 +76,7 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   bool setProperty(CSSPropertyID,
                    const String& value,
                    bool important = false,
-                   CSSStyleSheet* contextStyleSheet = 0);
+                   StyleSheetInternal* contextStyleSheet = 0);
   void setProperty(CSSPropertyID, PassRefPtr<CSSValue>, bool important = false);
 
   // These do not. FIXME: This is too messy, we can do better.
@@ -85,7 +86,7 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   bool removeProperty(CSSPropertyID, String* returnText = 0);
 
   void parseDeclaration(const String& styleDeclaration,
-                        CSSStyleSheet* contextStyleSheet);
+                        StyleSheetInternal* contextStyleSheet);
 
   void addParsedProperties(const CSSProperty*, int numProperties);
   void addParsedProperty(const CSSProperty&);
@@ -104,7 +105,7 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   }
 
   void addSubresourceStyleURLs(ListHashSet<KURL>&,
-                               CSSStyleSheet* contextStyleSheet);
+                               StyleSheetInternal* contextStyleSheet);
 
   PassRefPtr<StylePropertySet> copy() const;
   // Used by StyledElement::copyNonAttributeProperties().

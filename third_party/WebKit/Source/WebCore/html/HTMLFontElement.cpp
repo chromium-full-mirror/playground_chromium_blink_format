@@ -25,6 +25,7 @@
 
 #include "Attribute.h"
 #include "CSSPropertyNames.h"
+#include "CSSStyleSheet.h"
 #include "CSSValueKeywords.h"
 #include "CSSValueList.h"
 #include "CSSValuePool.h"
@@ -170,7 +171,7 @@ void HTMLFontElement::collectStyleForAttribute(Attribute* attr,
     addHTMLColorToStyle(style, CSSPropertyColor, attr->value());
   else if (attr->name() == faceAttr) {
     if (RefPtr<CSSValueList> fontFaceValue = cssValuePool().createFontFaceValue(
-            attr->value(), document()->elementSheet()))
+            attr->value(), document()->elementSheet()->internal()))
       style->setProperty(
           CSSProperty(CSSPropertyFontFamily, fontFaceValue.release()));
   } else

@@ -33,20 +33,21 @@ namespace WebCore {
 class CachedCSSStyleSheet;
 class MediaList;
 class MediaQuerySet;
+class StyleSheetInternal;
 
 class StyleRuleImport : public StyleRuleBase {
  public:
-  static PassRefPtr<StyleRuleImport> create(CSSStyleSheet* parent,
+  static PassRefPtr<StyleRuleImport> create(StyleSheetInternal* parent,
                                             const String& href,
                                             PassRefPtr<MediaQuerySet>);
 
   ~StyleRuleImport();
 
-  CSSStyleSheet* parentStyleSheet() const { return m_parentStyleSheet; }
+  StyleSheetInternal* parentStyleSheet() const { return m_parentStyleSheet; }
   void clearParentStyleSheet() { m_parentStyleSheet = 0; }
 
   String href() const { return m_strHref; }
-  CSSStyleSheet* styleSheet() const { return m_styleSheet.get(); }
+  StyleSheetInternal* styleSheet() const { return m_styleSheet.get(); }
 
   // Not part of the CSSOM.
   bool isLoading() const;
@@ -80,17 +81,16 @@ class StyleRuleImport : public StyleRuleBase {
                         const CachedCSSStyleSheet*);
   friend class ImportedStyleSheetClient;
 
-  StyleRuleImport(CSSStyleSheet* parent,
+  StyleRuleImport(StyleSheetInternal* parent,
                   const String& href,
                   PassRefPtr<MediaQuerySet>);
 
-  // FXIME: This needs to go away.
-  CSSStyleSheet* m_parentStyleSheet;
+  StyleSheetInternal* m_parentStyleSheet;
 
   ImportedStyleSheetClient m_styleSheetClient;
   String m_strHref;
   RefPtr<MediaQuerySet> m_mediaQueries;
-  RefPtr<CSSStyleSheet> m_styleSheet;
+  RefPtr<StyleSheetInternal> m_styleSheet;
   CachedResourceHandle<CachedCSSStyleSheet> m_cachedSheet;
   bool m_loading;
 };
@@ -102,9 +102,11 @@ class CSSImportRule : public CSSRule {
     return adoptRef(new CSSImportRule(rule, sheet));
   }
 
+  ~CSSImportRule();
+
   String href() const { return m_importRule->href(); }
   MediaList* media();
-  CSSStyleSheet* styleSheet() const { return m_importRule->styleSheet(); }
+  CSSStyleSheet* styleSheet() const;
 
   String cssText() const;
 
@@ -112,6 +114,8 @@ class CSSImportRule : public CSSRule {
   CSSImportRule(StyleRuleImport*, CSSStyleSheet*);
 
   RefPtr<StyleRuleImport> m_importRule;
+
+  mutable RefPtr<CSSStyleSheet> m_styleSheetCSSOMWrapper;
 };
 
 }  // namespace WebCore

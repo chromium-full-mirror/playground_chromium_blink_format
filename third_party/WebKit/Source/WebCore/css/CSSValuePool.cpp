@@ -138,7 +138,7 @@ PassRefPtr<CSSPrimitiveValue> CSSValuePool::createFontFamilyValue(
 
 PassRefPtr<CSSValueList> CSSValuePool::createFontFaceValue(
     const AtomicString& string,
-    CSSStyleSheet* contextStyleSheet) {
+    StyleSheetInternal* contextStyleSheet) {
   // Just wipe out the cache and start rebuilding if it gets too big.
   const int maximumFontFaceCacheSize = 128;
   if (m_fontFaceValueCache.size() > maximumFontFaceCacheSize)

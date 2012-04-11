@@ -50,7 +50,7 @@ class CSSReflectValue : public CSSValue {
 
   String customCssText() const;
 
-  void addSubresourceStyleURLs(ListHashSet<KURL>&, const CSSStyleSheet*);
+  void addSubresourceStyleURLs(ListHashSet<KURL>&, const StyleSheetInternal*);
 
  private:
   CSSReflectValue(CSSReflectionDirection direction,

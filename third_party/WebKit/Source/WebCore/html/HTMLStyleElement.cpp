@@ -76,7 +76,7 @@ PassRefPtr<HTMLStyleElement> HTMLStyleElement::create(
 
 void HTMLStyleElement::parseAttribute(Attribute* attr) {
   if (attr->name() == titleAttr && m_sheet)
-    m_sheet->setTitle(attr->value());
+    m_sheet->internal()->setTitle(attr->value());
   else if (attr->name() == onloadAttr)
     setAttributeEventListener(eventNames().loadEvent,
                               createAttributeEventListener(this, attr));
@@ -263,7 +263,7 @@ void HTMLStyleElement::addSubresourceAttributeURLs(
   HTMLElement::addSubresourceAttributeURLs(urls);
 
   if (CSSStyleSheet* styleSheet = const_cast<HTMLStyleElement*>(this)->sheet())
-    styleSheet->addSubresourceStyleURLs(urls);
+    styleSheet->internal()->addSubresourceStyleURLs(urls);
 }
 
 bool HTMLStyleElement::disabled() const {

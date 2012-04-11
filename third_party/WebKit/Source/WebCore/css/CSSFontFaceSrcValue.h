@@ -67,7 +67,7 @@ class CSSFontFaceSrcValue : public CSSValue {
 
   String customCssText() const;
 
-  void addSubresourceStyleURLs(ListHashSet<KURL>&, const CSSStyleSheet*);
+  void addSubresourceStyleURLs(ListHashSet<KURL>&, const StyleSheetInternal*);
 
   CachedFont* cachedFont(Document*);
 
