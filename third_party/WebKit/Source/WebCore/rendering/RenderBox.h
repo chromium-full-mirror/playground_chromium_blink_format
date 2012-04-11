@@ -456,6 +456,9 @@ class RenderBox : public RenderBoxModelObject {
   LayoutUnit containingBlockLogicalWidthForContentInRegion(
       RenderRegion*,
       LayoutUnit offsetFromLogicalTopOfFirstPage) const;
+  LayoutUnit containingBlockAvailableLineWidthInRegion(
+      RenderRegion*,
+      LayoutUnit offsetFromLogicalTopOfFirstPage) const;
   LayoutUnit perpendicularContainingBlockLogicalHeight() const;
 
   virtual void computeLogicalWidth();

@@ -1514,6 +1514,29 @@ LayoutUnit RenderBox::containingBlockLogicalWidthForContentInRegion(
       0, result - (cb->logicalWidth() - boxInfo->logicalWidth()));
 }
 
+LayoutUnit RenderBox::containingBlockAvailableLineWidthInRegion(
+    RenderRegion* region,
+    LayoutUnit offsetFromLogicalTopOfFirstPage) const {
+  RenderBlock* cb = containingBlock();
+  RenderRegion* containingBlockRegion = 0;
+  LayoutUnit logicalTopPosition = logicalTop();
+  LayoutUnit adjustedPageOffsetForContainingBlock =
+      offsetFromLogicalTopOfFirstPage - logicalTop();
+  if (region) {
+    LayoutUnit offsetFromLogicalTopOfRegion =
+        region
+            ? region->offsetFromLogicalTopOfFirstPage() -
+                  offsetFromLogicalTopOfFirstPage
+            : ZERO_LAYOUT_UNIT;
+    logicalTopPosition = max(logicalTopPosition,
+                             logicalTopPosition + offsetFromLogicalTopOfRegion);
+    containingBlockRegion = cb->clampToStartAndEndRegions(region);
+  }
+  return cb->availableLogicalWidthForLine(logicalTopPosition, false,
+                                          containingBlockRegion,
+                                          adjustedPageOffsetForContainingBlock);
+}
+
 LayoutUnit RenderBox::perpendicularContainingBlockLogicalHeight() const {
   RenderBlock* cb = containingBlock();
   RenderStyle* containingBlockStyle = cb->style();
@@ -2030,14 +2053,21 @@ void RenderBox::computeLogicalWidthInRegion(
   }
 
   // Margin calculations.
-  if (logicalWidthLength.isAuto() || hasPerpendicularContainingBlock) {
+  if (hasPerpendicularContainingBlock || isFloating() || isInline()) {
     RenderView* renderView = view();
     setMarginStart(minimumValueForLength(styleToUse->marginStart(),
                                          containerLogicalWidth, renderView));
     setMarginEnd(minimumValueForLength(styleToUse->marginEnd(),
                                        containerLogicalWidth, renderView));
-  } else
-    computeInlineDirectionMargins(cb, containerLogicalWidth, logicalWidth());
+  } else {
+    LayoutUnit containerLogicalWidthForAutoMargins = containerLogicalWidth;
+    if (avoidsFloats() && cb->containsFloats())
+      containerLogicalWidthForAutoMargins =
+          containingBlockAvailableLineWidthInRegion(
+              region, offsetFromLogicalTopOfFirstPage);
+    computeInlineDirectionMargins(cb, containerLogicalWidthForAutoMargins,
+                                  logicalWidth());
+  }
 
   if (!hasPerpendicularContainingBlock && containerLogicalWidth &&
       containerLogicalWidth != (logicalWidth() + marginStart() + marginEnd()) &&
@@ -2321,8 +2351,7 @@ RenderBoxRegionInfo* RenderBox::renderBoxRegionInfo(
   if (!isPositioned() && avoidsFloats() && cb->containsFloats()) {
     LayoutUnit startPositionDelta =
         cb->computeStartPositionDeltaForChildAvoidingFloats(
-            this, marginStartInRegion, logicalWidthInRegion, region,
-            offsetFromLogicalTopOfFirstPage);
+            this, marginStartInRegion, region, offsetFromLogicalTopOfFirstPage);
     if (cb->style()->isLeftToRightDirection())
       logicalLeftDelta += startPositionDelta;
     else
@@ -4334,7 +4363,7 @@ bool RenderBox::shrinkToAvoidFloats() const {
   if ((isInline() && !isHTMLMarquee()) || !avoidsFloats() || isFloating())
     return false;
 
-  // All auto-width objects that avoid floats should always use lineWidth.
+  // Only auto width objects can possibly shrink to avoid floats.
   return style()->width().isAuto();
 }
 

@@ -557,7 +557,6 @@ class RenderBlock : public RenderBox {
   LayoutUnit computeStartPositionDeltaForChildAvoidingFloats(
       const RenderBox* child,
       LayoutUnit childMarginStart,
-      LayoutUnit childLogicalWidth,
       RenderRegion* = 0,
       LayoutUnit offsetFromLogicalTopOfFirstPage = 0);
 
