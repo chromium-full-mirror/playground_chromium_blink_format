@@ -202,6 +202,17 @@ String DumpRenderTreeSupportEfl::pageSizeAndMarginsInPixels(
       marginLeft);
 }
 
+String DumpRenderTreeSupportEfl::pageProperty(const Evas_Object* ewkFrame,
+                                              const char* propertyName,
+                                              int pageNumber) {
+  WebCore::Frame* coreFrame = EWKPrivate::coreFrame(ewkFrame);
+  if (!coreFrame)
+    return String();
+
+  return WebCore::PrintContext::pageProperty(coreFrame, propertyName,
+                                             pageNumber);
+}
+
 bool DumpRenderTreeSupportEfl::pauseAnimation(Evas_Object* ewkFrame,
                                               const char* name,
                                               const char* elementId,

@@ -60,6 +60,9 @@ class EAPI DumpRenderTreeSupportEfl {
                                        const char* elementId,
                                        float pageWidth,
                                        float pageHeight);
+  static String pageProperty(const Evas_Object* ewkFrame,
+                             const char* propertyName,
+                             int pageNumber);
   static String pageSizeAndMarginsInPixels(const Evas_Object* ewkFrame,
                                            int pageNumber,
                                            int width,
