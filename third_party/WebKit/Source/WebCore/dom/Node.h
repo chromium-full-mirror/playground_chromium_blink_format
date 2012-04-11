@@ -698,7 +698,7 @@ class Node : public EventTarget,
   void getRegisteredMutationObserversOfType(
       HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>&,
       WebKitMutationObserver::MutationType,
-      const AtomicString& attributeName = nullAtom);
+      const QualifiedName* attributeName);
   MutationObserverRegistration* registerMutationObserver(
       PassRefPtr<WebKitMutationObserver>);
   void unregisterMutationObserver(MutationObserverRegistration*);
@@ -860,7 +860,7 @@ class Node : public EventTarget,
       HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>&,
       Node* fromNode,
       WebKitMutationObserver::MutationType,
-      const AtomicString& attributeName);
+      const QualifiedName* attributeName);
 #endif
 
   mutable uint32_t m_nodeFlags;

@@ -39,7 +39,6 @@
 #include "WebKitMutationObserver.h"
 #include <wtf/HashMap.h>
 #include <wtf/PassOwnPtr.h>
-#include <wtf/text/AtomicString.h>
 
 namespace WebCore {
 
@@ -52,7 +51,7 @@ class MutationObserverInterestGroup {
       return nullptr;
 
     MutationRecordDeliveryOptions oldValueFlag = 0;
-    return createIfNeeded(target, WebKitMutationObserver::ChildList, nullAtom,
+    return createIfNeeded(target, WebKitMutationObserver::ChildList,
                           oldValueFlag);
   }
 
@@ -63,7 +62,6 @@ class MutationObserverInterestGroup {
       return nullptr;
 
     return createIfNeeded(target, WebKitMutationObserver::CharacterData,
-                          nullAtom,
                           WebKitMutationObserver::CharacterDataOldValue);
   }
 
@@ -75,8 +73,8 @@ class MutationObserverInterestGroup {
       return nullptr;
 
     return createIfNeeded(target, WebKitMutationObserver::Attributes,
-                          attributeName.localName(),
-                          WebKitMutationObserver::AttributeOldValue);
+                          WebKitMutationObserver::AttributeOldValue,
+                          &attributeName);
   }
 
   bool isOldValueRequested();
@@ -86,8 +84,8 @@ class MutationObserverInterestGroup {
   static PassOwnPtr<MutationObserverInterestGroup> createIfNeeded(
       Node* target,
       WebKitMutationObserver::MutationType,
-      const AtomicString& attributeName,
-      MutationRecordDeliveryOptions oldValueFlag);
+      MutationRecordDeliveryOptions oldValueFlag,
+      const QualifiedName* attributeName = 0);
   MutationObserverInterestGroup(
       HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>&
           observers,

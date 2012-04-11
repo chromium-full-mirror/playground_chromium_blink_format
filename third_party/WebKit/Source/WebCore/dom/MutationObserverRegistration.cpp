@@ -36,6 +36,7 @@
 
 #include "Document.h"
 #include "Node.h"
+#include "QualifiedName.h"
 
 namespace WebCore {
 
@@ -108,7 +109,9 @@ void MutationObserverRegistration::unregister() {
 bool MutationObserverRegistration::shouldReceiveMutationFrom(
     Node* node,
     WebKitMutationObserver::MutationType type,
-    const AtomicString& attributeName) {
+    const QualifiedName* attributeName) {
+  ASSERT((type == WebKitMutationObserver::Attributes && attributeName) ||
+         !attributeName);
   if (!(m_options & type))
     return false;
 
@@ -119,7 +122,10 @@ bool MutationObserverRegistration::shouldReceiveMutationFrom(
       !(m_options & WebKitMutationObserver::AttributeFilter))
     return true;
 
-  return m_attributeFilter.contains(attributeName);
+  if (!attributeName->namespaceURI().isNull())
+    return false;
+
+  return m_attributeFilter.contains(attributeName->localName());
 }
 
 }  // namespace WebCore

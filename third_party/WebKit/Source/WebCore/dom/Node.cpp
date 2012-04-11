@@ -2612,7 +2612,9 @@ void Node::collectMatchingObserversForMutation(
     HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>& observers,
     Node* fromNode,
     WebKitMutationObserver::MutationType type,
-    const AtomicString& attributeName) {
+    const QualifiedName* attributeName) {
+  ASSERT((type == WebKitMutationObserver::Attributes && attributeName) ||
+         !attributeName);
   if (Vector<OwnPtr<MutationObserverRegistration>>* registry =
           fromNode->mutationObserverRegistry()) {
     const size_t size = registry->size();
@@ -2652,7 +2654,9 @@ void Node::collectMatchingObserversForMutation(
 void Node::getRegisteredMutationObserversOfType(
     HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>& observers,
     WebKitMutationObserver::MutationType type,
-    const AtomicString& attributeName) {
+    const QualifiedName* attributeName) {
+  ASSERT((type == WebKitMutationObserver::Attributes && attributeName) ||
+         !attributeName);
   collectMatchingObserversForMutation(observers, this, type, attributeName);
   for (Node* node = parentNode(); node; node = node->parentNode())
     collectMatchingObserversForMutation(observers, node, type, attributeName);

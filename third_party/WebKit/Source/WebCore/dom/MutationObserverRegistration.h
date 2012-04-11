@@ -40,6 +40,8 @@
 
 namespace WebCore {
 
+class QualifiedName;
+
 class MutationObserverRegistration {
  public:
   static PassOwnPtr<MutationObserverRegistration> create(
@@ -60,7 +62,7 @@ class MutationObserverRegistration {
 
   bool shouldReceiveMutationFrom(Node*,
                                  WebKitMutationObserver::MutationType,
-                                 const AtomicString& attributeName);
+                                 const QualifiedName* attributeName);
   bool inline isSubtree() const {
     return m_options & WebKitMutationObserver::Subtree;
   }
