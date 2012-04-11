@@ -485,7 +485,14 @@ static int16_t handleEventCarbon(NPP instance,
       break;
     case mouseDown:
       if (obj->eventLogging) {
+#if __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#endif
         GlobalToLocal(&pt);
+#if __clang__
+#pragma clang diagnostic pop
+#endif
         pluginLog(instance, "mouseDown at (%d, %d)", pt.h, pt.v);
       }
       if (obj->evaluateScriptOnMouseDownOrKeyDown &&
@@ -494,7 +501,14 @@ static int16_t handleEventCarbon(NPP instance,
       break;
     case mouseUp:
       if (obj->eventLogging) {
+#if __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#endif
         GlobalToLocal(&pt);
+#if __clang__
+#pragma clang diagnostic pop
+#endif
         pluginLog(instance, "mouseUp at (%d, %d)", pt.h, pt.v);
       }
       break;
