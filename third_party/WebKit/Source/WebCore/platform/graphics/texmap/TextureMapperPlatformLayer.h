@@ -29,6 +29,7 @@ class BitmapTexture;
 
 class TextureMapperPlatformLayer {
  public:
+  virtual ~TextureMapperPlatformLayer() {}
   virtual void paintToTextureMapper(
       TextureMapper*,
       const FloatRect&,

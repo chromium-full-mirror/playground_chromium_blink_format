@@ -78,7 +78,7 @@ PassRefPtr<HTMLImageElement> HTMLImageElement::createForJSConstructor(
       adoptRef(new HTMLImageElement(imgTag, document));
   if (optionalWidth)
     image->setWidth(*optionalWidth);
-  if (optionalHeight > 0)
+  if (optionalHeight)
     image->setHeight(*optionalHeight);
   return image.release();
 }
