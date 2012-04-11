@@ -384,7 +384,7 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
   void destroyWebPageCompositor();
 
  private:
-  ~WebPage();
+  virtual ~WebPage();
 
   friend class WebKit::BackingStore;
   friend class WebKit::BackingStoreClient;

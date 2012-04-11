@@ -89,7 +89,6 @@ class WebPagePrivate : public PageClientBlackBerry,
   };
 
   WebPagePrivate(WebPage*, WebPageClient*, const WebCore::IntRect&);
-  virtual ~WebPagePrivate();
 
   static WebCore::Page* core(const WebPage*);
 
@@ -635,6 +634,9 @@ class WebPagePrivate : public PageClientBlackBerry,
   RefPtr<WebCore::DOMWrapperWorld> m_isolatedWorld;
   bool m_hasInRegionScrollableAreas;
   bool m_updateDelegatedOverlaysDispatched;
+
+ protected:
+  virtual ~WebPagePrivate();
 };
 }
 }

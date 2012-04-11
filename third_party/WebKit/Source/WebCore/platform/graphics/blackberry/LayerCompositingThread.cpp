@@ -72,17 +72,6 @@ LayerCompositingThread::LayerCompositingThread(LayerType type,
       m_commitScheduled(false),
       m_tiler(tiler) {}
 
-void LayerCompositingThread::destroyOnCompositingThread() {
-  if (!isCompositingThread()) {
-    dispatchSyncCompositingMessage(
-        BlackBerry::Platform::createMethodCallMessage(
-            &LayerCompositingThread::destroyOnCompositingThread, this));
-    return;
-  }
-
-  delete this;
-}
-
 LayerCompositingThread::~LayerCompositingThread() {
   ASSERT(isCompositingThread());
 

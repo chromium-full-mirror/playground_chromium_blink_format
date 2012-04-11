@@ -134,7 +134,7 @@ MediaPlayerPrivate::~MediaPlayerPrivate() {
         ->setMediaPlayer(0);
 #endif
 
-  delete m_platformPlayer;
+  deleteGuardedObject(m_platformPlayer);
 }
 
 void MediaPlayerPrivate::load(const String& url) {
