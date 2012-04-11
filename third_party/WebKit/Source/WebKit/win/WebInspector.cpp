@@ -29,8 +29,6 @@
 #include "config.h"
 #include "WebInspector.h"
 
-#if ENABLE(INSPECTOR)
-
 #include "WebInspectorClient.h"
 #include "WebKitDLL.h"
 #include "WebView.h"
@@ -264,5 +262,3 @@ WebInspector::setTimelineProfilingEnabled(BOOL enabled) {
   frontendClient()->setTimelineProfilingEnabled(enabled);
   return S_OK;
 }
-
-#endif  // ENABLE(INSPECTOR)
