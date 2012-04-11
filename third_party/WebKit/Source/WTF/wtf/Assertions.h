@@ -176,6 +176,8 @@ WTF_EXPORT_PRIVATE void WTFLogVerbose(const char* file,
                                       WTFLogChannel*,
                                       const char* format,
                                       ...) WTF_ATTRIBUTE_PRINTF(5, 6);
+WTF_EXPORT_PRIVATE void WTFLogAlways(const char* format, ...)
+    WTF_ATTRIBUTE_PRINTF(1, 2);
 
 WTF_EXPORT_PRIVATE void WTFGetBacktrace(void** stack, int* size);
 WTF_EXPORT_PRIVATE void WTFReportBacktrace();
