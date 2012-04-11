@@ -34,8 +34,6 @@ enum PlacementNewAdoptType { PlacementNewAdopt };
 
 template <typename T>
 class PassRefPtr;
-template <typename T>
-class NonNullPassRefPtr;
 
 enum HashTableDeletedValueType { HashTableDeletedValue };
 
@@ -54,12 +52,10 @@ class RefPtr {
     refIfNotNull(m_ptr);
   }
 
-  // See comments in PassRefPtr.h for an explanation of why these takes const
-  // references.
+  // See comments in PassRefPtr.h for an explanation of why this takes a const
+  // reference.
   template <typename U>
   RefPtr(const PassRefPtr<U>&);
-  template <typename U>
-  RefPtr(const NonNullPassRefPtr<U>&);
 
   // Special constructor for cases where we overwrite an object in place.
   ALWAYS_INLINE RefPtr(PlacementNewAdoptType) {}
@@ -95,7 +91,6 @@ class RefPtr {
   RefPtr& operator=(const RefPtr&);
   RefPtr& operator=(T*);
   RefPtr& operator=(const PassRefPtr<T>&);
-  RefPtr& operator=(const NonNullPassRefPtr<T>&);
 #if !COMPILER_SUPPORTS(CXX_NULLPTR)
   RefPtr& operator=(std::nullptr_t) {
     clear();
@@ -106,8 +101,6 @@ class RefPtr {
   RefPtr& operator=(const RefPtr<U>&);
   template <typename U>
   RefPtr& operator=(const PassRefPtr<U>&);
-  template <typename U>
-  RefPtr& operator=(const NonNullPassRefPtr<U>&);
 
   void swap(RefPtr&);
 
@@ -120,10 +113,6 @@ class RefPtr {
 template <typename T>
 template <typename U>
 inline RefPtr<T>::RefPtr(const PassRefPtr<U>& o) : m_ptr(o.leakRef()) {}
-
-template <typename T>
-template <typename U>
-inline RefPtr<T>::RefPtr(const NonNullPassRefPtr<U>& o) : m_ptr(o.leakRef()) {}
 
 template <typename T>
 inline void RefPtr<T>::clear() {
@@ -171,25 +160,8 @@ inline RefPtr<T>& RefPtr<T>::operator=(const PassRefPtr<T>& o) {
 }
 
 template <typename T>
-inline RefPtr<T>& RefPtr<T>::operator=(const NonNullPassRefPtr<T>& o) {
-  T* ptr = m_ptr;
-  m_ptr = o.leakRef();
-  derefIfNotNull(ptr);
-  return *this;
-}
-
-template <typename T>
 template <typename U>
 inline RefPtr<T>& RefPtr<T>::operator=(const PassRefPtr<U>& o) {
-  T* ptr = m_ptr;
-  m_ptr = o.leakRef();
-  derefIfNotNull(ptr);
-  return *this;
-}
-
-template <typename T>
-template <typename U>
-inline RefPtr<T>& RefPtr<T>::operator=(const NonNullPassRefPtr<U>& o) {
   T* ptr = m_ptr;
   m_ptr = o.leakRef();
   derefIfNotNull(ptr);
