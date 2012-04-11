@@ -403,19 +403,6 @@ void DrawingAreaProxyImpl::setVisibleContentsRect(
                                                  trajectoryVector);
 }
 
-void DrawingAreaProxyImpl::paintLayerTree(
-    BackingStore::PlatformGraphicsContext context) {
-  if (m_layerTreeHostProxy)
-    m_layerTreeHostProxy->paintToGraphicsContext(context);
-}
-
-void DrawingAreaProxyImpl::paintToCurrentGLContext(
-    const TransformationMatrix& matrix,
-    float opacity,
-    const FloatRect& clipRect) {
-  if (m_layerTreeHostProxy)
-    m_layerTreeHostProxy->paintToCurrentGLContext(matrix, opacity, clipRect);
-}
 #endif
 
 void DrawingAreaProxyImpl::exitAcceleratedCompositingMode() {
