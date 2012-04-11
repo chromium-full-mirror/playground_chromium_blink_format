@@ -625,12 +625,20 @@ void WebMediaPlayerClientImpl::getSupportedTypes(
   notImplemented();
 }
 
+#if ENABLE(ENCRYPTED_MEDIA)
+MediaPlayer::SupportsType WebMediaPlayerClientImpl::supportsType(
+    const String& type,
+    const String& codecs,
+    const String& keySystem) {
+#else
 MediaPlayer::SupportsType WebMediaPlayerClientImpl::supportsType(
     const String& type,
     const String& codecs) {
+  String keySystem;
+#endif
   WebMimeRegistry::SupportsType supportsType =
-      webKitPlatformSupport()->mimeRegistry()->supportsMediaMIMEType(type,
-                                                                     codecs);
+      webKitPlatformSupport()->mimeRegistry()->supportsMediaMIMEType(
+          type, codecs, keySystem);
 
   switch (supportsType) {
     default:

@@ -224,6 +224,7 @@ static void addMediaEngine(CreateMediaEnginePlayer,
 static MediaPlayerFactory* bestMediaEngineForTypeAndCodecs(
     const String& type,
     const String& codecs,
+    const String& keySystem,
     MediaPlayerFactory* current = 0);
 static MediaPlayerFactory* nextMediaEngine(MediaPlayerFactory* current);
 
@@ -287,6 +288,7 @@ static const AtomicString& codecs() {
 static MediaPlayerFactory* bestMediaEngineForTypeAndCodecs(
     const String& type,
     const String& codecs,
+    const String& keySystem,
     MediaPlayerFactory* current) {
   if (type.isEmpty())
     return 0;
@@ -314,8 +316,15 @@ static MediaPlayerFactory* bestMediaEngineForTypeAndCodecs(
         current = 0;
       continue;
     }
+#if ENABLE(ENCRYPTED_MEDIA)
+    MediaPlayer::SupportsType engineSupport =
+        engines[ndx]->supportsTypeAndCodecs(type, codecs, keySystem);
+#else
+    UNUSED_PARAM(keySystem);
+    ASSERT(keySystem.isEmpty());
     MediaPlayer::SupportsType engineSupport =
         engines[ndx]->supportsTypeAndCodecs(type, codecs);
+#endif
     if (engineSupport > supported) {
       supported = engineSupport;
       engine = engines[ndx];
@@ -376,7 +385,9 @@ MediaPlayer::~MediaPlayer() {
   m_mediaPlayerClient = 0;
 }
 
-bool MediaPlayer::load(const KURL& url, const ContentType& contentType) {
+bool MediaPlayer::load(const KURL& url,
+                       const ContentType& contentType,
+                       const String& keySystem) {
   String type = contentType.type().lower();
   String typeCodecs = contentType.parameter(codecs());
   String urlString = url.string();
@@ -403,6 +414,7 @@ bool MediaPlayer::load(const KURL& url, const ContentType& contentType) {
   m_url = urlString;
   m_contentMIMEType = type;
   m_contentTypeCodecs = typeCodecs;
+  m_keySystem = keySystem.lower();
   loadWithNextMediaEngine(0);
   return m_currentMediaEngine;
 }
@@ -414,8 +426,8 @@ void MediaPlayer::loadWithNextMediaEngine(MediaPlayerFactory* current) {
   if (m_contentMIMEType.isEmpty())
     engine = nextMediaEngine(current);
   else
-    engine = bestMediaEngineForTypeAndCodecs(m_contentMIMEType,
-                                             m_contentTypeCodecs, current);
+    engine = bestMediaEngineForTypeAndCodecs(
+        m_contentMIMEType, m_contentTypeCodecs, m_keySystem, current);
 
   // Don't delete and recreate the player unless it comes from a different
   // engine.
@@ -698,9 +710,13 @@ void MediaPlayer::paintCurrentFrameInContext(GraphicsContext* p,
 }
 
 MediaPlayer::SupportsType MediaPlayer::supportsType(
-    const ContentType& contentType) {
+    const ContentType& contentType,
+    const String& keySystem) {
   String type = contentType.type().lower();
+  // The codecs string is not lower-cased because MP4 values are case sensitive
+  // per http://tools.ietf.org/html/rfc4281#page-7.
   String typeCodecs = contentType.parameter(codecs());
+  String system = keySystem.lower();
 
   // 4.8.10.3 MIME types - The canPlayType(type) method must return the empty
   // string if type is a type that the
@@ -709,11 +725,16 @@ MediaPlayer::SupportsType MediaPlayer::supportsType(
     return IsNotSupported;
 
   MediaPlayerFactory* engine =
-      bestMediaEngineForTypeAndCodecs(type, typeCodecs);
+      bestMediaEngineForTypeAndCodecs(type, typeCodecs, system);
   if (!engine)
     return IsNotSupported;
 
+#if ENABLE(ENCRYPTED_MEDIA)
+  return engine->supportsTypeAndCodecs(type, typeCodecs, system);
+#else
+  ASSERT(system.isEmpty());
   return engine->supportsTypeAndCodecs(type, typeCodecs);
+#endif
 }
 
 void MediaPlayer::getSupportedTypes(HashSet<String>& types) {
@@ -859,7 +880,7 @@ void MediaPlayer::networkStateChanged() {
       installedMediaEngines().size() > 1) {
     if (m_contentMIMEType.isEmpty() ||
         bestMediaEngineForTypeAndCodecs(m_contentMIMEType, m_contentTypeCodecs,
-                                        m_currentMediaEngine)) {
+                                        m_keySystem, m_currentMediaEngine)) {
       m_reloadTimer.startOneShot(0);
       return;
     }

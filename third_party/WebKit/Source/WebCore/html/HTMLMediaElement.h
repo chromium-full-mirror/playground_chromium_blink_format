@@ -138,7 +138,8 @@ class HTMLMediaElement : public HTMLElement,
 
   PassRefPtr<TimeRanges> buffered() const;
   void load(ExceptionCode&);
-  String canPlayType(const String& mimeType) const;
+  String canPlayType(const String& mimeType,
+                     const String& keySystem = String()) const;
 
   // ready state
   ReadyState readyState() const;
@@ -466,7 +467,7 @@ class HTMLMediaElement : public HTMLElement,
 
   // loading
   void selectMediaResource();
-  void loadResource(const KURL&, ContentType&);
+  void loadResource(const KURL&, ContentType&, const String& keySystem);
   void scheduleNextSourceChild();
   void loadNextSourceChild();
   void userCancelledLoad();
@@ -477,7 +478,8 @@ class HTMLMediaElement : public HTMLElement,
   void waitForSourceChange();
   void prepareToPlay();
 
-  KURL selectNextSourceChild(ContentType*, InvalidURLAction);
+  KURL selectNextSourceChild(ContentType*, String* keySystem, InvalidURLAction);
+
   void mediaLoadingFailed(MediaPlayer::NetworkState);
 
 #if ENABLE(VIDEO_TRACK)

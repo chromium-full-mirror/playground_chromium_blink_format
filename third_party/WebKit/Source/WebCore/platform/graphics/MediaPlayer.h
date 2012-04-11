@@ -194,7 +194,8 @@ class MediaPlayer {
 
   // Media engine support.
   enum SupportsType { IsNotSupported, IsSupported, MayBeSupported };
-  static MediaPlayer::SupportsType supportsType(const ContentType&);
+  static MediaPlayer::SupportsType supportsType(const ContentType&,
+                                                const String& keySystem);
   static void getSupportedTypes(HashSet<String>&);
   static bool isAvailable();
   static void getSitesInMediaCache(Vector<String>&);
@@ -220,7 +221,7 @@ class MediaPlayer {
   IntSize size() const { return m_size; }
   void setSize(const IntSize& size);
 
-  bool load(const KURL& url, const ContentType&);
+  bool load(const KURL&, const ContentType&, const String& keySystem);
   void cancelLoad();
 
   bool visible() const;
@@ -398,6 +399,7 @@ class MediaPlayer {
   String m_url;
   String m_contentMIMEType;
   String m_contentTypeCodecs;
+  String m_keySystem;
   FrameView* m_frameView;
   IntSize m_size;
   Preload m_preload;
@@ -416,8 +418,15 @@ class MediaPlayer {
 typedef PassOwnPtr<MediaPlayerPrivateInterface> (*CreateMediaEnginePlayer)(
     MediaPlayer*);
 typedef void (*MediaEngineSupportedTypes)(HashSet<String>& types);
+#if ENABLE(ENCRYPTED_MEDIA)
+typedef MediaPlayer::SupportsType (*MediaEngineSupportsType)(
+    const String& type,
+    const String& codecs,
+    const String& keySystem);
+#else
 typedef MediaPlayer::SupportsType (
     *MediaEngineSupportsType)(const String& type, const String& codecs);
+#endif
 typedef void (*MediaEngineGetSitesInMediaCache)(Vector<String>&);
 typedef void (*MediaEngineClearMediaCache)();
 typedef void (*MediaEngineClearMediaCacheForSite)(const String&);
