@@ -70,11 +70,8 @@ void StyleElement::removedFromDocument(Document* document, Element* element) {
   ASSERT(element);
   document->removeStyleSheetCandidateNode(element);
 
-  if (m_sheet) {
-    ASSERT(m_sheet->ownerNode() == element);
-    m_sheet->clearOwnerNode();
-    m_sheet = 0;
-  }
+  if (m_sheet)
+    clearSheet();
 
   // If we're in document teardown, then we don't need to do any notification of
   // our sheet's removal.
@@ -132,6 +129,12 @@ void StyleElement::process(Element* e) {
   createSheet(e, m_startLineNumber, sheetText.toString());
 }
 
+void StyleElement::clearSheet() {
+  ASSERT(m_sheet);
+  m_sheet->clearOwnerNode();
+  m_sheet = 0;
+}
+
 void StyleElement::createSheet(Element* e,
                                int startLineNumber,
                                const String& text) {
@@ -141,7 +144,7 @@ void StyleElement::createSheet(Element* e,
   if (m_sheet) {
     if (m_sheet->isLoading())
       document->removePendingSheet();
-    m_sheet = 0;
+    clearSheet();
   }
 
   // If type is empty or CSS, this is a CSS style sheet.
