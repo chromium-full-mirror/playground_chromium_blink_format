@@ -191,54 +191,48 @@ void RenderTableCell::layout() {
   setCellWidthChanged(false);
 }
 
-LayoutUnit RenderTableCell::paddingTop(PaddingOptions paddingOption) const {
-  LayoutUnit result = RenderBlock::paddingTop();
-  if (paddingOption == ExcludeIntrinsicPadding || !isHorizontalWritingMode())
+LayoutUnit RenderTableCell::paddingTop() const {
+  LayoutUnit result = computedCSSPaddingTop();
+  if (!isHorizontalWritingMode())
     return result;
   return result + (style()->writingMode() == TopToBottomWritingMode
                        ? intrinsicPaddingBefore()
                        : intrinsicPaddingAfter());
 }
 
-LayoutUnit RenderTableCell::paddingBottom(PaddingOptions paddingOption) const {
-  LayoutUnit result = RenderBlock::paddingBottom();
-  if (paddingOption == ExcludeIntrinsicPadding || !isHorizontalWritingMode())
+LayoutUnit RenderTableCell::paddingBottom() const {
+  LayoutUnit result = computedCSSPaddingBottom();
+  if (!isHorizontalWritingMode())
     return result;
   return result + (style()->writingMode() == TopToBottomWritingMode
                        ? intrinsicPaddingAfter()
                        : intrinsicPaddingBefore());
 }
 
-LayoutUnit RenderTableCell::paddingLeft(PaddingOptions paddingOption) const {
-  LayoutUnit result = RenderBlock::paddingLeft();
-  if (paddingOption == ExcludeIntrinsicPadding || isHorizontalWritingMode())
+LayoutUnit RenderTableCell::paddingLeft() const {
+  LayoutUnit result = computedCSSPaddingLeft();
+  if (isHorizontalWritingMode())
     return result;
   return result + (style()->writingMode() == LeftToRightWritingMode
                        ? intrinsicPaddingBefore()
                        : intrinsicPaddingAfter());
 }
 
-LayoutUnit RenderTableCell::paddingRight(PaddingOptions paddingOption) const {
-  LayoutUnit result = RenderBlock::paddingRight();
-  if (paddingOption == ExcludeIntrinsicPadding || isHorizontalWritingMode())
+LayoutUnit RenderTableCell::paddingRight() const {
+  LayoutUnit result = computedCSSPaddingRight();
+  if (isHorizontalWritingMode())
     return result;
   return result + (style()->writingMode() == LeftToRightWritingMode
                        ? intrinsicPaddingAfter()
                        : intrinsicPaddingBefore());
 }
 
-LayoutUnit RenderTableCell::paddingBefore(PaddingOptions paddingOption) const {
-  LayoutUnit result = RenderBlock::paddingBefore();
-  if (paddingOption == ExcludeIntrinsicPadding)
-    return result;
-  return result + intrinsicPaddingBefore();
+LayoutUnit RenderTableCell::paddingBefore() const {
+  return computedCSSPaddingBefore() + intrinsicPaddingBefore();
 }
 
-LayoutUnit RenderTableCell::paddingAfter(PaddingOptions paddingOption) const {
-  LayoutUnit result = RenderBlock::paddingAfter();
-  if (paddingOption == ExcludeIntrinsicPadding)
-    return result;
-  return result + intrinsicPaddingAfter();
+LayoutUnit RenderTableCell::paddingAfter() const {
+  return computedCSSPaddingAfter() + intrinsicPaddingAfter();
 }
 
 void RenderTableCell::setOverrideHeightFromRowHeight(LayoutUnit rowHeight) {

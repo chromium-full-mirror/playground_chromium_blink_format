@@ -52,10 +52,8 @@ bool RenderMathMLBlock::isChildAllowed(RenderObject* child,
   return child->node() && child->node()->nodeType() == Node::ELEMENT_NODE;
 }
 
-LayoutUnit RenderMathMLBlock::paddingTop(PaddingOptions paddingOption) const {
-  LayoutUnit result = RenderBlock::paddingTop(ExcludeIntrinsicPadding);
-  if (paddingOption == ExcludeIntrinsicPadding)
-    return result;
+LayoutUnit RenderMathMLBlock::paddingTop() const {
+  LayoutUnit result = computedCSSPaddingTop();
   switch (style()->writingMode()) {
     case TopToBottomWritingMode:
       return result + m_intrinsicPaddingBefore;
@@ -71,11 +69,8 @@ LayoutUnit RenderMathMLBlock::paddingTop(PaddingOptions paddingOption) const {
   return result;
 }
 
-LayoutUnit RenderMathMLBlock::paddingBottom(
-    PaddingOptions paddingOption) const {
-  LayoutUnit result = RenderBlock::paddingBottom(ExcludeIntrinsicPadding);
-  if (paddingOption == ExcludeIntrinsicPadding)
-    return result;
+LayoutUnit RenderMathMLBlock::paddingBottom() const {
+  LayoutUnit result = computedCSSPaddingBottom();
   switch (style()->writingMode()) {
     case TopToBottomWritingMode:
       return result + m_intrinsicPaddingAfter;
@@ -91,10 +86,8 @@ LayoutUnit RenderMathMLBlock::paddingBottom(
   return result;
 }
 
-LayoutUnit RenderMathMLBlock::paddingLeft(PaddingOptions paddingOption) const {
-  LayoutUnit result = RenderBlock::paddingLeft(ExcludeIntrinsicPadding);
-  if (paddingOption == ExcludeIntrinsicPadding)
-    return result;
+LayoutUnit RenderMathMLBlock::paddingLeft() const {
+  LayoutUnit result = computedCSSPaddingLeft();
   switch (style()->writingMode()) {
     case LeftToRightWritingMode:
       return result + m_intrinsicPaddingBefore;
@@ -110,10 +103,8 @@ LayoutUnit RenderMathMLBlock::paddingLeft(PaddingOptions paddingOption) const {
   return result;
 }
 
-LayoutUnit RenderMathMLBlock::paddingRight(PaddingOptions paddingOption) const {
-  LayoutUnit result = RenderBlock::paddingRight(ExcludeIntrinsicPadding);
-  if (paddingOption == ExcludeIntrinsicPadding)
-    return result;
+LayoutUnit RenderMathMLBlock::paddingRight() const {
+  LayoutUnit result = computedCSSPaddingRight();
   switch (style()->writingMode()) {
     case RightToLeftWritingMode:
       return result + m_intrinsicPaddingBefore;
@@ -129,28 +120,20 @@ LayoutUnit RenderMathMLBlock::paddingRight(PaddingOptions paddingOption) const {
   return result;
 }
 
-LayoutUnit RenderMathMLBlock::paddingBefore(
-    PaddingOptions paddingOption) const {
-  return RenderBlock::paddingBefore(ExcludeIntrinsicPadding) +
-         (paddingOption == IncludeIntrinsicPadding ? m_intrinsicPaddingBefore
-                                                   : 0);
+LayoutUnit RenderMathMLBlock::paddingBefore() const {
+  return computedCSSPaddingBefore() + m_intrinsicPaddingBefore;
 }
 
-LayoutUnit RenderMathMLBlock::paddingAfter(PaddingOptions paddingOption) const {
-  return RenderBlock::paddingAfter(ExcludeIntrinsicPadding) +
-         (paddingOption == IncludeIntrinsicPadding ? m_intrinsicPaddingAfter
-                                                   : 0);
+LayoutUnit RenderMathMLBlock::paddingAfter() const {
+  return computedCSSPaddingAfter() + m_intrinsicPaddingAfter;
 }
 
-LayoutUnit RenderMathMLBlock::paddingStart(PaddingOptions paddingOption) const {
-  return RenderBlock::paddingStart(ExcludeIntrinsicPadding) +
-         (paddingOption == IncludeIntrinsicPadding ? m_intrinsicPaddingStart
-                                                   : 0);
+LayoutUnit RenderMathMLBlock::paddingStart() const {
+  return computedCSSPaddingStart() + m_intrinsicPaddingStart;
 }
 
-LayoutUnit RenderMathMLBlock::paddingEnd(PaddingOptions paddingOption) const {
-  return RenderBlock::paddingEnd(ExcludeIntrinsicPadding) +
-         (paddingOption == IncludeIntrinsicPadding ? m_intrinsicPaddingEnd : 0);
+LayoutUnit RenderMathMLBlock::paddingEnd() const {
+  return computedCSSPaddingEnd() + m_intrinsicPaddingEnd;
 }
 
 RenderMathMLBlock* RenderMathMLBlock::createAlmostAnonymousBlock(

@@ -157,7 +157,8 @@ class RenderBox : public RenderBoxModelObject {
   }
   virtual IntRect borderBoundingBox() const { return borderBoxRect(); }
 
-  // The content area of the box (excludes padding and border).
+  // The content area of the box (excludes padding - and intrinsic padding for
+  // table cells, etc... - and border).
   LayoutRect contentBoxRect() const {
     return LayoutRect(borderLeft() + paddingLeft(), borderTop() + paddingTop(),
                       contentWidth(), contentHeight());
@@ -167,6 +168,18 @@ class RenderBox : public RenderBoxModelObject {
   // The content box converted to absolute coords (taking transforms into
   // account).
   FloatQuad absoluteContentQuad() const;
+
+  // This returns the content area of the box (excluding padding and border).
+  // The only difference with contentBoxRect is that computedCSSContentBoxRect
+  // does include the intrinsic padding in the content box as this is what some
+  // callers expect (like getComputedStyle).
+  LayoutRect computedCSSContentBoxRect() const {
+    return LayoutRect(
+        borderLeft() + computedCSSPaddingLeft(),
+        borderTop() + computedCSSPaddingTop(),
+        clientWidth() - computedCSSPaddingLeft() - computedCSSPaddingRight(),
+        clientHeight() - computedCSSPaddingTop() - computedCSSPaddingBottom());
+  }
 
   // Bounds of the outline box in absolute coords. Respects transforms
   virtual LayoutRect outlineBoundsForRepaint(
