@@ -296,9 +296,6 @@ void Graph::dump(NodeIndex nodeIndex) {
                   : "");
     else if (node.hasHeapPrediction())
       dataLog("  predicting %s", predictionToString(node.getHeapPrediction()));
-    else if (node.hasVarNumber())
-      dataLog("  predicting %s",
-              predictionToString(getGlobalVarPrediction(node.varNumber())));
   }
 
   dataLog("\n");
