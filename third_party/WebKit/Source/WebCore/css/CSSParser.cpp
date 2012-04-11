@@ -6822,7 +6822,7 @@ bool CSSParser::parseLinearGradient(CSSParserValueList* valueList,
   if (validUnit(a, FAngle, CSSStrictMode)) {
     result->setAngle(createPrimitiveNumericValue(a));
 
-    a = args->next();
+    args->next();
     expectComma = true;
   } else {
     // Look one or two optional keywords that indicate a side or corner.
@@ -6836,8 +6836,7 @@ bool CSSParser::parseLinearGradient(CSSParserValueList* valueList,
       else
         startY = location;
 
-      a = args->next();
-      if (a) {
+      if ((a = args->next())) {
         if ((location = valueFromSideKeyword(a, isHorizontal))) {
           if (isHorizontal) {
             if (startX)
@@ -6849,7 +6848,7 @@ bool CSSParser::parseLinearGradient(CSSParserValueList* valueList,
             startY = location;
           }
 
-          a = args->next();
+          args->next();
         }
       }
 
