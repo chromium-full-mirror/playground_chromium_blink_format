@@ -27,21 +27,21 @@
 #include <QtQuick/qquickitem.h>
 
 class QWEBKIT_EXPORT ByteArrayTestData : public QObject {
-    Q_OBJECT
-    Q_PROPERTY(QVariant latin1Data READ latin1Data)
-    Q_PROPERTY(QVariant utf8Data READ utf8Data)
+  Q_OBJECT
+  Q_PROPERTY(QVariant latin1Data READ latin1Data)
+  Q_PROPERTY(QVariant utf8Data READ utf8Data)
 
-public:
-    ByteArrayTestData(QObject* parent = 0);
-    virtual ~ByteArrayTestData();
-    QVariant latin1Data() const;
-    QVariant utf8Data() const;
+ public:
+  ByteArrayTestData(QObject* parent = 0);
+  virtual ~ByteArrayTestData();
+  QVariant latin1Data() const;
+  QVariant utf8Data() const;
 
-private:
-    QByteArray m_latin1Data;
-    QByteArray m_utf8Data;
+ private:
+  QByteArray m_latin1Data;
+  QByteArray m_utf8Data;
 };
 
 QML_DECLARE_TYPE(ByteArrayTestData)
 
-#endif // bytearraytestdata_h
+#endif  // bytearraytestdata_h

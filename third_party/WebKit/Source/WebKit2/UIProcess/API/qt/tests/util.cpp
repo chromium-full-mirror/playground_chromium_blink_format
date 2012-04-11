@@ -20,13 +20,14 @@
 #include "util.h"
 #include "private/qquickwebview_p.h"
 #include "private/qwebloadrequest_p.h"
+#include <QtTest/QtTest>
 #include <stdio.h>
 
-void addQtWebProcessToPath()
-{
-    // Since tests won't find ./QtWebProcess, add it to PATH (at the end to prevent surprises).
-    // QWP_PATH should be defined by qmake.
-    qputenv("PATH", qgetenv("PATH") + ":" + QWP_PATH);
+void addQtWebProcessToPath() {
+  // Since tests won't find ./QtWebProcess, add it to PATH (at the end to
+  // prevent surprises).
+  // QWP_PATH should be defined by qmake.
+  qputenv("PATH", qgetenv("PATH") + ":" + QWP_PATH);
 }
 
 /**
@@ -37,87 +38,95 @@ void addQtWebProcessToPath()
  * \return \p true if the requested signal was received
  *         \p false on timeout
  */
-bool waitForSignal(QObject* obj, const char* signal, int timeout)
-{
-    QEventLoop loop;
-    QObject::connect(obj, signal, &loop, SLOT(quit()));
-    QTimer timer;
-    QSignalSpy timeoutSpy(&timer, SIGNAL(timeout()));
-    if (timeout > 0) {
-        QObject::connect(&timer, SIGNAL(timeout()), &loop, SLOT(quit()));
-        timer.setSingleShot(true);
-        timer.start(timeout);
-    }
-    loop.exec();
-    return timeoutSpy.isEmpty();
+bool waitForSignal(QObject* obj, const char* signal, int timeout) {
+  QEventLoop loop;
+  QObject::connect(obj, signal, &loop, SLOT(quit()));
+  QTimer timer;
+  QSignalSpy timeoutSpy(&timer, SIGNAL(timeout()));
+  if (timeout > 0) {
+    QObject::connect(&timer, SIGNAL(timeout()), &loop, SLOT(quit()));
+    timer.setSingleShot(true);
+    timer.start(timeout);
+  }
+  loop.exec();
+  return timeoutSpy.isEmpty();
 }
 
 class LoadSpy : public QEventLoop {
-    Q_OBJECT
-public:
-    LoadSpy(QQuickWebView* webView)
-    {
-        connect(webView, SIGNAL(loadingChanged(QWebLoadRequest*)), SLOT(onLoadingChanged(QWebLoadRequest*)));
-    }
-signals:
-    void loadSucceeded();
-    void loadFailed();
-private slots:
-    void onLoadingChanged(QWebLoadRequest* loadRequest)
-    {
-        if (loadRequest->status() == QQuickWebView::LoadSucceededStatus)
-            emit loadSucceeded();
-        else if (loadRequest->status() == QQuickWebView::LoadFailedStatus)
-            emit loadFailed();
-    }
+  Q_OBJECT
+ public:
+  LoadSpy(QQuickWebView* webView) {
+    connect(webView, SIGNAL(loadingChanged(QWebLoadRequest*)),
+            SLOT(onLoadingChanged(QWebLoadRequest*)));
+  }
+ signals:
+  void loadSucceeded();
+  void loadFailed();
+ private slots:
+  void onLoadingChanged(QWebLoadRequest* loadRequest) {
+    if (loadRequest->status() == QQuickWebView::LoadSucceededStatus)
+      emit loadSucceeded();
+    else if (loadRequest->status() == QQuickWebView::LoadFailedStatus)
+      emit loadFailed();
+  }
 };
 
-bool waitForLoadSucceeded(QQuickWebView* webView, int timeout)
-{
-    QEventLoop loop;
-    LoadSpy loadSpy(webView);
-    QObject::connect(&loadSpy, SIGNAL(loadSucceeded()), &loop, SLOT(quit()));
-    QTimer timer;
-    QSignalSpy timeoutSpy(&timer, SIGNAL(timeout()));
-    if (timeout > 0) {
-        QObject::connect(&timer, SIGNAL(timeout()), &loop, SLOT(quit()));
-        timer.setSingleShot(true);
-        timer.start(timeout);
-    }
-    loop.exec();
-    return timeoutSpy.isEmpty();
+bool waitForLoadSucceeded(QQuickWebView* webView, int timeout) {
+  QEventLoop loop;
+  LoadSpy loadSpy(webView);
+  QObject::connect(&loadSpy, SIGNAL(loadSucceeded()), &loop, SLOT(quit()));
+  QTimer timer;
+  QSignalSpy timeoutSpy(&timer, SIGNAL(timeout()));
+  if (timeout > 0) {
+    QObject::connect(&timer, SIGNAL(timeout()), &loop, SLOT(quit()));
+    timer.setSingleShot(true);
+    timer.start(timeout);
+  }
+  loop.exec();
+  return timeoutSpy.isEmpty();
 }
 
-bool waitForLoadFailed(QQuickWebView* webView, int timeout)
-{
-    QEventLoop loop;
-    LoadSpy loadSpy(webView);
-    QObject::connect(&loadSpy, SIGNAL(loadFailed()), &loop, SLOT(quit()));
-    QTimer timer;
-    QSignalSpy timeoutSpy(&timer, SIGNAL(timeout()));
-    if (timeout > 0) {
-        QObject::connect(&timer, SIGNAL(timeout()), &loop, SLOT(quit()));
-        timer.setSingleShot(true);
-        timer.start(timeout);
-    }
-    loop.exec();
-    return timeoutSpy.isEmpty();
+bool waitForLoadFailed(QQuickWebView* webView, int timeout) {
+  QEventLoop loop;
+  LoadSpy loadSpy(webView);
+  QObject::connect(&loadSpy, SIGNAL(loadFailed()), &loop, SLOT(quit()));
+  QTimer timer;
+  QSignalSpy timeoutSpy(&timer, SIGNAL(timeout()));
+  if (timeout > 0) {
+    QObject::connect(&timer, SIGNAL(timeout()), &loop, SLOT(quit()));
+    timer.setSingleShot(true);
+    timer.start(timeout);
+  }
+  loop.exec();
+  return timeoutSpy.isEmpty();
 }
 
-static void messageHandler(QtMsgType type, const char* message)
-{
-    if (type == QtCriticalMsg) {
-        fprintf(stderr, "%s\n", message);
-        return;
-    }
-    // Do nothing
+static void messageHandler(QtMsgType type, const char* message) {
+  if (type == QtCriticalMsg) {
+    fprintf(stderr, "%s\n", message);
+    return;
+  }
+  // Do nothing
 }
 
-void suppressDebugOutput()
-{
-    qInstallMsgHandler(messageHandler); \
-    if (qgetenv("QT_WEBKIT_SUPPRESS_WEB_PROCESS_OUTPUT").isEmpty()) \
-        qputenv("QT_WEBKIT_SUPPRESS_WEB_PROCESS_OUTPUT", "1");
+void suppressDebugOutput() {
+  qInstallMsgHandler(messageHandler);
+  if (qgetenv("QT_WEBKIT_SUPPRESS_WEB_PROCESS_OUTPUT").isEmpty())
+    qputenv("QT_WEBKIT_SUPPRESS_WEB_PROCESS_OUTPUT", "1");
+}
+
+LoadStartedCatcher::LoadStartedCatcher(QQuickWebView* webView)
+    : m_webView(webView) {
+  connect(m_webView, SIGNAL(loadingChanged(QWebLoadRequest*)), this,
+          SLOT(onLoadingChanged(QWebLoadRequest*)));
+}
+
+void LoadStartedCatcher::onLoadingChanged(QWebLoadRequest* loadRequest) {
+  if (loadRequest->status() == QQuickWebView::LoadStartedStatus) {
+    QMetaObject::invokeMethod(this, "finished", Qt::QueuedConnection);
+
+    QCOMPARE(m_webView->loading(), true);
+  }
 }
 
 #include "util.moc"
