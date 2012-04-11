@@ -107,9 +107,9 @@ void FakeTiledLayerChromium::setNeedsDisplayRect(const FloatRect& rect) {
   TiledLayerChromium::setNeedsDisplayRect(rect);
 }
 
-void FakeTiledLayerChromium::paintContentsIfDirty(
-    const CCOcclusionTracker* occlusion) {
-  prepareToUpdate(visibleLayerRect(), occlusion);
+void FakeTiledLayerChromium::update(CCTextureUpdater& updater,
+                                    const CCOcclusionTracker* occlusion) {
+  updateLayerRect(updater, visibleLayerRect(), occlusion);
 }
 
 FakeTiledLayerWithScaledBounds::FakeTiledLayerWithScaledBounds(

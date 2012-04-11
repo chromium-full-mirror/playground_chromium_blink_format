@@ -65,27 +65,27 @@ class UpdatableTile : public CCLayerTilingData::Tile {
   LayerTextureUpdater::Texture* texture() { return m_texture.get(); }
   ManagedTexture* managedTexture() { return m_texture->texture(); }
 
-  bool isDirty() const { return !m_dirtyRect.isEmpty(); }
+  bool isDirty() const { return !dirtyRect.isEmpty(); }
   void copyAndClearDirty() {
-    m_updateRect = m_dirtyRect;
-    m_dirtyRect = IntRect();
+    updateRect = dirtyRect;
+    dirtyRect = IntRect();
   }
   // Returns whether the layer was dirty and not updated in the current frame.
   // For tiles that were not culled, the
   // updateRect holds the area of the tile that was updated. Otherwise, the area
   // that would have been updated.
   bool isDirtyForCurrentFrame() {
-    return !m_dirtyRect.isEmpty() && (m_updateRect.isEmpty() || !m_updated);
+    return !dirtyRect.isEmpty() && (updateRect.isEmpty() || !updated);
   }
 
-  IntRect m_dirtyRect;
-  IntRect m_updateRect;
-  bool m_partialUpdate;
-  bool m_updated;
+  IntRect dirtyRect;
+  IntRect updateRect;
+  bool partialUpdate;
+  bool updated;
 
  private:
   explicit UpdatableTile(PassOwnPtr<LayerTextureUpdater::Texture> texture)
-      : m_partialUpdate(false), m_updated(false), m_texture(texture) {}
+      : partialUpdate(false), updated(false), m_texture(texture) {}
 
   OwnPtr<LayerTextureUpdater::Texture> m_texture;
 };
@@ -96,6 +96,7 @@ TiledLayerChromium::TiledLayerChromium()
       m_skipsDraw(false),
       m_skipsIdlePaint(false),
       m_sampledTexelFormat(LayerTextureUpdater::SampledTexelFormatInvalid),
+      m_didPaint(false),
       m_tilingOption(AutoTile) {
   m_tiler = CCLayerTilingData::create(IntSize(defaultTileSize, defaultTileSize),
                                       CCLayerTilingData::HasBorderTexels);
@@ -181,75 +182,6 @@ IntSize TiledLayerChromium::contentBounds() const {
                  lroundf(bounds().height() * contentsScale()));
 }
 
-void TiledLayerChromium::updateCompositorResources(GraphicsContext3D*,
-                                                   CCTextureUpdater& updater) {
-  // Painting could cause compositing to get turned off, which may cause the
-  // tiler to become invalidated mid-update.
-  if (m_skipsDraw || m_requestedUpdateTilesRect.isEmpty() || m_tiler->isEmpty())
-    return;
-
-  int left = m_requestedUpdateTilesRect.x();
-  int top = m_requestedUpdateTilesRect.y();
-  int right = m_requestedUpdateTilesRect.maxX() - 1;
-  int bottom = m_requestedUpdateTilesRect.maxY() - 1;
-  for (int j = top; j <= bottom; ++j) {
-    for (int i = left; i <= right; ++i) {
-      UpdatableTile* tile = tileAt(i, j);
-
-      // Required tiles are created in prepareToUpdate(). A tile should
-      // never be removed between the call to prepareToUpdate() and the
-      // call to updateCompositorResources().
-      if (!tile)
-        CRASH();
-
-      if (!tile->m_updated)
-        continue;
-
-      IntRect sourceRect = tile->m_updateRect;
-      if (tile->m_updateRect.isEmpty())
-        continue;
-
-      ASSERT(tile->managedTexture()->isReserved());
-      const IntPoint anchor = m_tiler->tileRect(tile).location();
-
-      // Calculate tile-space rectangle to upload into.
-      IntRect destRect(
-          IntPoint(sourceRect.x() - anchor.x(), sourceRect.y() - anchor.y()),
-          sourceRect.size());
-      if (destRect.x() < 0)
-        CRASH();
-      if (destRect.y() < 0)
-        CRASH();
-
-      // Offset from paint rectangle to this tile's dirty rectangle.
-      IntPoint paintOffset(sourceRect.x() - m_paintRect.x(),
-                           sourceRect.y() - m_paintRect.y());
-      if (paintOffset.x() < 0)
-        CRASH();
-      if (paintOffset.y() < 0)
-        CRASH();
-      if (paintOffset.x() + destRect.width() > m_paintRect.width())
-        CRASH();
-      if (paintOffset.y() + destRect.height() > m_paintRect.height())
-        CRASH();
-
-      if (tile->m_partialUpdate)
-        updater.appendPartialUpdate(tile->texture(), sourceRect, destRect);
-      else
-        updater.appendUpdate(tile->texture(), sourceRect, destRect);
-    }
-  }
-
-  // The updateRect should be in layer space. So we have to convert the
-  // paintRect from content space to layer space.
-  m_updateRect = FloatRect(m_paintRect);
-  float widthScale =
-      bounds().width() / static_cast<float>(contentBounds().width());
-  float heightScale =
-      bounds().height() / static_cast<float>(contentBounds().height());
-  m_updateRect.scale(widthScale, heightScale);
-}
-
 void TiledLayerChromium::setTilingOption(TilingOption tilingOption) {
   m_tilingOption = tilingOption;
 }
@@ -319,7 +251,7 @@ UpdatableTile* TiledLayerChromium::createTile(int i, int j) {
   UpdatableTile* addedTile = tile.get();
   m_tiler->addTile(tile.release(), i, j);
 
-  addedTile->m_dirtyRect = m_tiler->tileRect(addedTile);
+  addedTile->dirtyRect = m_tiler->tileRect(addedTile);
   return addedTile;
 }
 
@@ -359,7 +291,7 @@ void TiledLayerChromium::invalidateRect(const IntRect& layerRect) {
     ASSERT(tile);
     IntRect bound = m_tiler->tileRect(tile);
     bound.intersect(layerRect);
-    tile->m_dirtyRect.unite(bound);
+    tile->dirtyRect.unite(bound);
   }
 }
 
@@ -395,7 +327,7 @@ bool TiledLayerChromium::tileOnlyNeedsPartialUpdate(UpdatableTile* tile) {
   if (!tile->isDirty())
     return false;
 
-  return !tile->m_dirtyRect.contains(m_tiler->tileRect(tile));
+  return !tile->dirtyRect.contains(m_tiler->tileRect(tile));
 }
 
 // Dirty tiles with valid textures needs buffered update to guarantee that
@@ -414,22 +346,21 @@ bool TiledLayerChromium::tileNeedsBufferedUpdate(UpdatableTile* tile) {
   return true;
 }
 
-void TiledLayerChromium::prepareToUpdateTiles(
-    bool idle,
-    int left,
-    int top,
-    int right,
-    int bottom,
-    const CCOcclusionTracker* occlusion) {
+void TiledLayerChromium::updateTiles(bool idle,
+                                     int left,
+                                     int top,
+                                     int right,
+                                     int bottom,
+                                     CCTextureUpdater& updater,
+                                     const CCOcclusionTracker* occlusion) {
   createTextureUpdaterIfNeeded();
 
   // Create tiles as needed, expanding a dirty rect to contain all
   // the dirty regions currently being drawn. All dirty tiles that are to be
   // painted
-  // get their m_updateRect set to m_dirtyRect and m_dirtyRect cleared. This way
-  // if
-  // invalidateRect is invoked during prepareToUpdate we don't lose the request.
-  IntRect dirtyLayerRect;
+  // get their updateRect set to dirtyRect and dirtyRect cleared. This way if
+  // invalidateRect is invoked during updateLayerRect we don't lose the request.
+  IntRect paintRect;
   for (int j = top; j <= bottom; ++j) {
     for (int i = left; i <= right; ++i) {
       UpdatableTile* tile = tileAt(i, j);
@@ -439,7 +370,7 @@ void TiledLayerChromium::prepareToUpdateTiles(
       if (!tile->managedTexture()->isValid(m_tiler->tileSize(),
                                            m_textureFormat)) {
         // Sets the dirty rect to a full-sized tile with border texels.
-        tile->m_dirtyRect = m_tiler->tileRect(tile);
+        tile->dirtyRect = m_tiler->tileRect(tile);
       }
 
       // When not idle painting, if the visible region of the tile is occluded,
@@ -450,26 +381,26 @@ void TiledLayerChromium::prepareToUpdateTiles(
         IntRect visibleTileRect =
             intersection(m_tiler->tileBounds(i, j), visibleLayerRect());
         if (occlusion->occluded(this, visibleTileRect)) {
-          ASSERT(!tile->m_updated);
+          ASSERT(!tile->updated);
           continue;
         }
       }
 
       // We come through this function multiple times during a commit, and
-      // m_updated should be true if the tile is not culled
+      // updated should be true if the tile is not culled
       // any single time through the function.
-      tile->m_updated = true;
+      tile->updated = true;
 
       // FIXME: Decide if partial update should be allowed based on cost
       // of update. https://bugs.webkit.org/show_bug.cgi?id=77376
       if (tileOnlyNeedsPartialUpdate(tile) && layerTreeHost() &&
           layerTreeHost()->requestPartialTextureUpdate())
-        tile->m_partialUpdate = true;
+        tile->partialUpdate = true;
       else if (tileNeedsBufferedUpdate(tile) && layerTreeHost()) {
         layerTreeHost()->deleteTextureAfterCommit(
             tile->managedTexture()->steal());
         // Sets the dirty rect to a full-sized tile with border texels.
-        tile->m_dirtyRect = m_tiler->tileRect(tile);
+        tile->dirtyRect = m_tiler->tileRect(tile);
       }
 
       if (!tile->managedTexture()->reserve(m_tiler->tileSize(),
@@ -478,13 +409,11 @@ void TiledLayerChromium::prepareToUpdateTiles(
         if (!idle) {
           m_skipsDraw = true;
           m_tiler->reset();
-          m_paintRect = IntRect();
-          m_requestedUpdateTilesRect = IntRect();
         }
         return;
       }
 
-      dirtyLayerRect.unite(tile->m_dirtyRect);
+      paintRect.unite(tile->dirtyRect);
     }
   }
 
@@ -494,25 +423,27 @@ void TiledLayerChromium::prepareToUpdateTiles(
   for (int j = top; j <= bottom; ++j) {
     for (int i = left; i <= right; ++i) {
       UpdatableTile* tile = tileAt(i, j);
-      if (tile->m_updated)
+      if (tile->updated)
         tile->copyAndClearDirty();
       else if (!idle && occlusion && tile->isDirty())
         occlusion->overdrawMetrics().didCullTileForUpload();
     }
   }
 
-  m_paintRect = dirtyLayerRect;
-  if (dirtyLayerRect.isEmpty())
+  if (paintRect.isEmpty())
     return;
 
   if (occlusion)
-    occlusion->overdrawMetrics().didPaint(m_paintRect);
+    occlusion->overdrawMetrics().didPaint(paintRect);
 
-  // Due to borders, when the paint rect is extended to tile boundaries, it
-  // may end up overlapping more tiles than the original content rect. Record
-  // the original tiles so we don't upload more tiles than necessary.
-  m_requestedUpdateTilesRect =
-      IntRect(left, top, right - left + 1, bottom - top + 1);
+  // The updateRect should be in layer space. So we have to convert the
+  // paintRect from content space to layer space.
+  m_updateRect = FloatRect(paintRect);
+  float widthScale =
+      bounds().width() / static_cast<float>(contentBounds().width());
+  float heightScale =
+      bounds().height() / static_cast<float>(contentBounds().height());
+  m_updateRect.scale(widthScale, heightScale);
 
   // Calling prepareToUpdate() calls into WebKit to paint, which may have the
   // side
@@ -524,32 +455,30 @@ void TiledLayerChromium::prepareToUpdateTiles(
   // completes.
   RefPtr<LayerTextureUpdater> protector(textureUpdater());
   IntRect paintedOpaqueRect;
-  textureUpdater()->prepareToUpdate(m_paintRect, m_tiler->tileSize(),
+  textureUpdater()->prepareToUpdate(paintRect, m_tiler->tileSize(),
                                     m_tiler->hasBorderTexels(), contentsScale(),
                                     &paintedOpaqueRect);
+  m_didPaint = true;
+
   for (int j = top; j <= bottom; ++j) {
     for (int i = left; i <= right; ++i) {
       UpdatableTile* tile = tileAt(i, j);
 
-      // Tiles are created before prepareToUpdate() is called.
-      if (!tile)
-        CRASH();
-
       IntRect tileRect = m_tiler->tileBounds(i, j);
 
-      if (!tile->m_updated)
+      if (!tile->updated)
         continue;
 
-      // Use m_updateRect as the above loop copied the dirty rect for this frame
-      // to m_updateRect.
-      const IntRect& dirtyRect = tile->m_updateRect;
+      // Use updateRect as the above loop copied the dirty rect for this frame
+      // to updateRect.
+      const IntRect& dirtyRect = tile->updateRect;
       if (dirtyRect.isEmpty())
         continue;
 
       // Save what was painted opaque in the tile. Keep the old area if the
       // paint didn't touch it, and didn't paint some
       // other part of the tile opaque.
-      IntRect tilePaintedRect = intersection(tileRect, m_paintRect);
+      IntRect tilePaintedRect = intersection(tileRect, paintRect);
       IntRect tilePaintedOpaqueRect = intersection(tileRect, paintedOpaqueRect);
       if (!tilePaintedRect.isEmpty()) {
         IntRect paintInsideTileOpaqueRect =
@@ -570,9 +499,10 @@ void TiledLayerChromium::prepareToUpdateTiles(
       sourceRect.intersect(dirtyRect);
       // Paint rect not guaranteed to line up on tile boundaries, so
       // make sure that sourceRect doesn't extend outside of it.
-      sourceRect.intersect(m_paintRect);
+      sourceRect.intersect(paintRect);
 
-      tile->m_updateRect = sourceRect;
+      tile->updateRect = sourceRect;
+
       if (sourceRect.isEmpty())
         continue;
 
@@ -580,6 +510,34 @@ void TiledLayerChromium::prepareToUpdateTiles(
       if (occlusion)
         occlusion->overdrawMetrics().didUpload(TransformationMatrix(),
                                                sourceRect, tile->opaqueRect());
+
+      const IntPoint anchor = m_tiler->tileRect(tile).location();
+
+      // Calculate tile-space rectangle to upload into.
+      IntRect destRect(
+          IntPoint(sourceRect.x() - anchor.x(), sourceRect.y() - anchor.y()),
+          sourceRect.size());
+      if (destRect.x() < 0)
+        CRASH();
+      if (destRect.y() < 0)
+        CRASH();
+
+      // Offset from paint rectangle to this tile's dirty rectangle.
+      IntPoint paintOffset(sourceRect.x() - paintRect.x(),
+                           sourceRect.y() - paintRect.y());
+      if (paintOffset.x() < 0)
+        CRASH();
+      if (paintOffset.y() < 0)
+        CRASH();
+      if (paintOffset.x() + destRect.width() > paintRect.width())
+        CRASH();
+      if (paintOffset.y() + destRect.height() > paintRect.height())
+        CRASH();
+
+      if (tile->partialUpdate)
+        updater.appendPartialUpdate(tile->texture(), sourceRect, destRect);
+      else
+        updater.appendUpdate(tile->texture(), sourceRect, destRect);
     }
   }
 }
@@ -603,7 +561,7 @@ void TiledLayerChromium::reserveTextures() {
 
       if (!tile->managedTexture()->isValid(m_tiler->tileSize(),
                                            m_textureFormat))
-        tile->m_dirtyRect = m_tiler->tileRect(tile);
+        tile->dirtyRect = m_tiler->tileRect(tile);
 
       if (!tile->managedTexture()->reserve(m_tiler->tileSize(),
                                            m_textureFormat))
@@ -621,24 +579,23 @@ Region TiledLayerChromium::visibleContentOpaqueRegion() const {
 }
 
 void TiledLayerChromium::resetUpdateState() {
-  // Reset m_updateRect for all tiles.
   CCLayerTilingData::TileMap::const_iterator end = m_tiler->tiles().end();
   for (CCLayerTilingData::TileMap::const_iterator iter =
            m_tiler->tiles().begin();
        iter != end; ++iter) {
     UpdatableTile* tile = static_cast<UpdatableTile*>(iter->second.get());
-    tile->m_updateRect = IntRect();
-    tile->m_partialUpdate = false;
-    tile->m_updated = false;
+    tile->updateRect = IntRect();
+    tile->partialUpdate = false;
+    tile->updated = false;
   }
 }
 
-void TiledLayerChromium::prepareToUpdate(const IntRect& layerRect,
+void TiledLayerChromium::updateLayerRect(CCTextureUpdater& updater,
+                                         const IntRect& layerRect,
                                          const CCOcclusionTracker* occlusion) {
   m_skipsDraw = false;
   m_skipsIdlePaint = false;
-  m_requestedUpdateTilesRect = IntRect();
-  m_paintRect = IntRect();
+  m_didPaint = false;
 
   updateBounds();
 
@@ -650,14 +607,15 @@ void TiledLayerChromium::prepareToUpdate(const IntRect& layerRect,
   int left, top, right, bottom;
   m_tiler->layerRectToTileIndices(layerRect, left, top, right, bottom);
 
-  prepareToUpdateTiles(false, left, top, right, bottom, occlusion);
+  updateTiles(false, left, top, right, bottom, updater, occlusion);
 }
 
-void TiledLayerChromium::prepareToUpdateIdle(
+void TiledLayerChromium::idleUpdateLayerRect(
+    CCTextureUpdater& updater,
     const IntRect& layerRect,
     const CCOcclusionTracker* occlusion) {
-  // Abort if we have already prepared a paint or run out of memory.
-  if (m_skipsIdlePaint || !m_paintRect.isEmpty())
+  // Abort if we have already painted or run out of memory.
+  if (m_skipsIdlePaint || m_didPaint)
     return;
 
   ASSERT(m_tiler);
@@ -685,21 +643,20 @@ void TiledLayerChromium::prepareToUpdateIdle(
   // If the layer is not visible, we have nothing to expand from, so instead we
   // prepaint the outer-most set of tiles.
   if (layerRect.isEmpty()) {
-    prepareToUpdateTiles(true, prepaintLeft, prepaintTop, prepaintRight,
-                         prepaintTop, 0);
-    if (!m_paintRect.isEmpty() || m_skipsIdlePaint)
+    updateTiles(true, prepaintLeft, prepaintTop, prepaintRight, prepaintTop,
+                updater, 0);
+    if (m_didPaint || m_skipsIdlePaint)
       return;
-    prepareToUpdateTiles(true, prepaintLeft, prepaintBottom, prepaintRight,
-                         prepaintBottom, 0);
-    if (!m_paintRect.isEmpty() || m_skipsIdlePaint)
+    updateTiles(true, prepaintLeft, prepaintBottom, prepaintRight,
+                prepaintBottom, updater, 0);
+    if (m_didPaint || m_skipsIdlePaint)
       return;
-    prepareToUpdateTiles(true, prepaintLeft, prepaintTop, prepaintLeft,
-                         prepaintBottom, 0);
-    if (!m_paintRect.isEmpty() || m_skipsIdlePaint)
+    updateTiles(true, prepaintLeft, prepaintTop, prepaintLeft, prepaintBottom,
+                updater, 0);
+    if (m_didPaint || m_skipsIdlePaint)
       return;
-    prepareToUpdateTiles(true, prepaintRight, prepaintTop, prepaintRight,
-                         prepaintBottom, 0);
-
+    updateTiles(true, prepaintRight, prepaintTop, prepaintRight, prepaintBottom,
+                updater, 0);
     return;
   }
 
@@ -708,8 +665,8 @@ void TiledLayerChromium::prepareToUpdateIdle(
 
   // Otherwise, prepaint anything that was occluded but inside the layer's
   // visible region.
-  prepareToUpdateTiles(true, left, top, right, bottom, 0);
-  if (!m_paintRect.isEmpty() || m_skipsIdlePaint)
+  updateTiles(true, left, top, right, bottom, updater, 0);
+  if (m_didPaint || m_skipsIdlePaint)
     return;
 
   // Then expand outwards from the visible area until we find a dirty row or
@@ -719,26 +676,26 @@ void TiledLayerChromium::prepareToUpdateIdle(
           bottom < prepaintBottom)) {
     if (bottom < prepaintBottom) {
       ++bottom;
-      prepareToUpdateTiles(true, left, bottom, right, bottom, 0);
-      if (!m_paintRect.isEmpty() || m_skipsIdlePaint)
+      updateTiles(true, left, bottom, right, bottom, updater, 0);
+      if (m_didPaint || m_skipsIdlePaint)
         break;
     }
     if (top > prepaintTop) {
       --top;
-      prepareToUpdateTiles(true, left, top, right, top, 0);
-      if (!m_paintRect.isEmpty() || m_skipsIdlePaint)
+      updateTiles(true, left, top, right, top, updater, 0);
+      if (m_didPaint || m_skipsIdlePaint)
         break;
     }
     if (left > prepaintLeft) {
       --left;
-      prepareToUpdateTiles(true, left, top, left, bottom, 0);
-      if (!m_paintRect.isEmpty() || m_skipsIdlePaint)
+      updateTiles(true, left, top, left, bottom, updater, 0);
+      if (m_didPaint || m_skipsIdlePaint)
         break;
     }
     if (right < prepaintRight) {
       ++right;
-      prepareToUpdateTiles(true, right, top, right, bottom, 0);
-      if (!m_paintRect.isEmpty() || m_skipsIdlePaint)
+      updateTiles(true, right, top, right, bottom, updater, 0);
+      if (m_didPaint || m_skipsIdlePaint)
         break;
     }
   }
@@ -763,8 +720,6 @@ bool TiledLayerChromium::needsIdlePaint(const IntRect& layerRect) {
       // tiles only.
       if (layerRect.isEmpty() && i != left && i != right && j != top &&
           j != bottom)
-        continue;
-      if (m_requestedUpdateTilesRect.contains(IntPoint(i, j)))
         continue;
       UpdatableTile* tile = tileAt(i, j);
       if (!tile ||

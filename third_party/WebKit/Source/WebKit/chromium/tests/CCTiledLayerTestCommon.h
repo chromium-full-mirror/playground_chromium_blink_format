@@ -126,8 +126,8 @@ class FakeTiledLayerChromium : public WebCore::TiledLayerChromium {
   static WebCore::IntSize tileSize() { return WebCore::IntSize(100, 100); }
 
   using WebCore::TiledLayerChromium::invalidateRect;
-  using WebCore::TiledLayerChromium::prepareToUpdate;
-  using WebCore::TiledLayerChromium::prepareToUpdateIdle;
+  using WebCore::TiledLayerChromium::updateLayerRect;
+  using WebCore::TiledLayerChromium::idleUpdateLayerRect;
   using WebCore::TiledLayerChromium::needsIdlePaint;
   using WebCore::TiledLayerChromium::skipsDraw;
   using WebCore::TiledLayerChromium::numPaintedTiles;
@@ -139,7 +139,8 @@ class FakeTiledLayerChromium : public WebCore::TiledLayerChromium {
   }
 
   // Updates the visibleLayerRect().
-  virtual void paintContentsIfDirty(const WebCore::CCOcclusionTracker*);
+  virtual void update(WebCore::CCTextureUpdater&,
+                      const WebCore::CCOcclusionTracker*);
 
   virtual WebCore::TextureManager* textureManager() const {
     return m_textureManager;

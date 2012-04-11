@@ -123,7 +123,7 @@ class Canvas2DLayerChromiumTest : public Test {
 
     OwnPtr<FakeCCLayerTreeHost> layerTreeHost(FakeCCLayerTreeHost::create());
     // Force an update, so that we get a valid TextureManager.
-    layerTreeHost->updateLayers();
+    layerTreeHost->updateLayers(updater);
 
     const WebGLId backTextureId = 1;
     const WebGLId frontTextureId = 2;
@@ -159,7 +159,7 @@ class Canvas2DLayerChromiumTest : public Test {
 
     canvas->setNeedsDisplay();
     EXPECT_TRUE(canvas->needsDisplay());
-    canvas->paintContentsIfDirty(0);
+    canvas->update(updater, 0);
     EXPECT_FALSE(canvas->needsDisplay());
     {
       DebugScopedSetImplThread scopedImplThread;
@@ -168,7 +168,6 @@ class Canvas2DLayerChromiumTest : public Test {
       EXPECT_EQ(0u,
                 static_cast<CCTextureLayerImpl*>(layerImpl.get())->textureId());
 
-      canvas->updateCompositorResources(implContext.get(), updater);
       updater.update(implContext.get(), &allocatorMock, &copierMock, 1);
       canvas->pushPropertiesTo(layerImpl.get());
 

@@ -90,7 +90,7 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   explicit CCSingleThreadProxy(CCLayerTreeHost*);
 
   bool commitIfNeeded();
-  void doCommit();
+  void doCommit(CCTextureUpdater&);
   bool doComposite();
   void didSwapFrame();
 

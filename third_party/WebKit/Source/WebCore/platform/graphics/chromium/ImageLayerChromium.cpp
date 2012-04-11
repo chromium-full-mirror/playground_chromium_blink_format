@@ -84,7 +84,7 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
                : LayerTextureUpdater::SampledTexelFormatBGRA;
   }
 
-  virtual void prepareToUpdate(const IntRect& contentRect,
+  virtual void updateLayerRect(const IntRect& contentRect,
                                const IntSize& tileSize,
                                int /* borderTexels */,
                                float /* contentsScale */,
@@ -153,8 +153,8 @@ void ImageLayerChromium::setContents(Image* contents) {
   setNeedsDisplay();
 }
 
-void ImageLayerChromium::paintContentsIfDirty(
-    const CCOcclusionTracker* occlusion) {
+void ImageLayerChromium::update(CCTextureUpdater& updater,
+                                const CCOcclusionTracker* occlusion) {
   createTextureUpdaterIfNeeded();
   if (m_needsDisplay) {
     m_textureUpdater->updateFromImage(m_contents->nativeImageForCurrentFrame());
@@ -163,7 +163,7 @@ void ImageLayerChromium::paintContentsIfDirty(
     m_needsDisplay = false;
   }
 
-  prepareToUpdate(visibleLayerRect(), occlusion);
+  updateLayerRect(updater, visibleLayerRect(), occlusion);
 }
 
 void ImageLayerChromium::createTextureUpdaterIfNeeded() {
