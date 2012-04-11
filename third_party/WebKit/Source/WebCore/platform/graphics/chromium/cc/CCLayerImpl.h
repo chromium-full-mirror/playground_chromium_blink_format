@@ -85,7 +85,7 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   virtual void willDraw(LayerRendererChromium*) {}
   virtual void appendQuads(CCQuadCuller&,
                            const CCSharedQuadState*,
-                           bool& usedCheckerboard) {}
+                           bool& hadMissingTiles) {}
   virtual void didDraw() {}
   void appendDebugBorderQuad(CCQuadCuller&, const CCSharedQuadState*) const;
 
@@ -220,6 +220,13 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
     m_nonFastScrollableRegion = region;
   }
 
+  void setDrawCheckerboardForMissingTiles(bool checkerboard) {
+    m_drawCheckerboardForMissingTiles = checkerboard;
+  }
+  bool drawCheckerboardForMissingTiles() const {
+    return m_drawCheckerboardForMissingTiles;
+  }
+
   const IntRect& visibleLayerRect() const { return m_visibleLayerRect; }
   void setVisibleLayerRect(const IntRect& visibleLayerRect) {
     m_visibleLayerRect = visibleLayerRect;
@@ -340,6 +347,7 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   float m_opacity;
   FloatPoint m_position;
   bool m_preserves3D;
+  bool m_drawCheckerboardForMissingTiles;
   TransformationMatrix m_sublayerTransform;
   TransformationMatrix m_transform;
   bool m_usesLayerClipping;

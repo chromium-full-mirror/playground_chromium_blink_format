@@ -58,7 +58,7 @@ class CCRenderPass {
 
   void appendQuadsForLayer(CCLayerImpl*,
                            CCOcclusionTrackerImpl*,
-                           bool& usedCheckerboard);
+                           bool& hadMissingTiles);
   void appendQuadsForRenderSurfaceLayer(CCLayerImpl*, CCOcclusionTrackerImpl*);
   void appendQuadsToFillScreen(CCLayerImpl* rootLayer,
                                const Color& screenBackgroundColor,

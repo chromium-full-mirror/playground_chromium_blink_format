@@ -58,12 +58,12 @@ CCRenderPass::CCRenderPass(CCRenderSurface* targetSurface)
 
 void CCRenderPass::appendQuadsForLayer(CCLayerImpl* layer,
                                        CCOcclusionTrackerImpl* occlusionTracker,
-                                       bool& usedCheckerboard) {
+                                       bool& hadMissingTiles) {
   CCQuadCuller quadCuller(m_quadList, layer, occlusionTracker);
 
   OwnPtr<CCSharedQuadState> sharedQuadState = layer->createSharedQuadState();
   layer->appendDebugBorderQuad(quadCuller, sharedQuadState.get());
-  layer->appendQuads(quadCuller, sharedQuadState.get(), usedCheckerboard);
+  layer->appendQuads(quadCuller, sharedQuadState.get(), hadMissingTiles);
   m_sharedQuadStateList.append(sharedQuadState.release());
 }
 

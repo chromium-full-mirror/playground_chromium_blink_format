@@ -30,6 +30,7 @@
 
 namespace WebCore {
 
+class CCCheckerboardDrawQuad;
 class CCDebugBorderDrawQuad;
 class CCRenderSurfaceDrawQuad;
 class CCSolidColorDrawQuad;
@@ -73,6 +74,7 @@ class CCDrawQuad {
 
   enum Material {
     Invalid,
+    Checkerboard,
     DebugBorder,
     RenderSurface,
     TextureContent,
@@ -83,6 +85,7 @@ class CCDrawQuad {
 
   Material material() const { return m_material; }
 
+  const CCCheckerboardDrawQuad* toCheckerboardDrawQuad() const;
   const CCDebugBorderDrawQuad* toDebugBorderDrawQuad() const;
   const CCRenderSurfaceDrawQuad* toRenderSurfaceDrawQuad() const;
   const CCSolidColorDrawQuad* toSolidColorDrawQuad() const;

@@ -54,8 +54,8 @@ TEST(CCSolidColorLayerImplTest, verifyTilingCompleteAndNoOverlap) {
   layer->setBounds(layerSize);
 
   OwnPtr<CCSharedQuadState> sharedQuadState = layer->createSharedQuadState();
-  bool usedCheckerboard = false;
-  layer->appendQuads(quadCuller, sharedQuadState.get(), usedCheckerboard);
+  bool hadMissingTiles = false;
+  layer->appendQuads(quadCuller, sharedQuadState.get(), hadMissingTiles);
 
   verifyQuadsExactlyCoverRect(quadCuller.quadList(), visibleLayerRect);
 }
@@ -75,8 +75,8 @@ TEST(CCSolidColorLayerImplTest, verifyCorrectBackgroundColorInQuad) {
   layer->setBackgroundColor(testColor);
 
   OwnPtr<CCSharedQuadState> sharedQuadState = layer->createSharedQuadState();
-  bool usedCheckerboard = false;
-  layer->appendQuads(quadCuller, sharedQuadState.get(), usedCheckerboard);
+  bool hadMissingTiles = false;
+  layer->appendQuads(quadCuller, sharedQuadState.get(), hadMissingTiles);
 
   ASSERT_EQ(quadCuller.quadList().size(), 1U);
   EXPECT_EQ(quadCuller.quadList()[0]->toSolidColorDrawQuad()->color(),

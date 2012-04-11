@@ -43,7 +43,7 @@ class CCSolidColorLayerImpl : public CCLayerImpl {
   virtual TransformationMatrix quadTransform() const;
   virtual void appendQuads(CCQuadCuller&,
                            const CCSharedQuadState*,
-                           bool& usedCheckerboard);
+                           bool& hadMissingTiles);
 
  protected:
   explicit CCSolidColorLayerImpl(int id);

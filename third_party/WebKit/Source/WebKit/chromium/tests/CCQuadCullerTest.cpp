@@ -102,8 +102,8 @@ static void appendQuads(CCQuadList& quadList,
                         CCOcclusionTrackerImpl& occlusionTracker) {
   CCQuadCuller quadCuller(quadList, layer, &occlusionTracker);
   OwnPtr<CCSharedQuadState> sharedQuadState = layer->createSharedQuadState();
-  bool usedCheckerboard = false;
-  layer->appendQuads(quadCuller, sharedQuadState.get(), usedCheckerboard);
+  bool hadMissingTiles = false;
+  layer->appendQuads(quadCuller, sharedQuadState.get(), hadMissingTiles);
   sharedStateList.append(sharedQuadState.release());
 }
 

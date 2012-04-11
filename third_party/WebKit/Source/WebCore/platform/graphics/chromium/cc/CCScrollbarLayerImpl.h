@@ -77,7 +77,7 @@ class CCScrollbarLayerImpl : public CCLayerImpl {
   virtual void willDraw(LayerRendererChromium*);
   virtual void appendQuads(CCQuadCuller&,
                            const CCSharedQuadState*,
-                           bool& usedCheckerboard);
+                           bool& hadMissingTiles);
   virtual void didDraw();
 
  protected:

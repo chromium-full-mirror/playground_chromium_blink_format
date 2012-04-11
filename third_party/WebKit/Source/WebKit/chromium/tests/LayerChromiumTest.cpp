@@ -565,6 +565,9 @@ TEST_F(LayerChromiumTest, checkPropertyChangeCausesCorrectBehavior) {
       1, testLayer->setDoubleSided(false));
   EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
       1, testLayer->setDebugName("Test Layer"));
+  EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
+      1, testLayer->setDrawCheckerboardForMissingTiles(
+             !testLayer->drawCheckerboardForMissingTiles()));
 
   // The above tests should not have caused a change to the needsDisplay flag.
   EXPECT_FALSE(testLayer->needsDisplay());

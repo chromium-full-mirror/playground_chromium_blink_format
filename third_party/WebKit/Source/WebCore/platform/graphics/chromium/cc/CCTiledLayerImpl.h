@@ -44,7 +44,7 @@ class CCTiledLayerImpl : public CCLayerImpl {
 
   virtual void appendQuads(CCQuadCuller&,
                            const CCSharedQuadState*,
-                           bool& usedCheckerboard);
+                           bool& hadMissingTiles);
 
   virtual void bindContentsTexture(LayerRendererChromium*);
 

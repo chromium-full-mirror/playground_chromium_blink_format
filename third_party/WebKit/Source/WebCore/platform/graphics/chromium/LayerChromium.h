@@ -152,6 +152,11 @@ class LayerChromium : public RefCounted<LayerChromium>,
     m_nonFastScrollableRegionChanged = true;
   }
 
+  void setDrawCheckerboardForMissingTiles(bool);
+  bool drawCheckerboardForMissingTiles() const {
+    return m_drawCheckerboardForMissingTiles;
+  }
+
   IntSize scrollDelta() const { return IntSize(); }
 
   float pageScaleDelta() const { return 1; }
@@ -367,6 +372,7 @@ class LayerChromium : public RefCounted<LayerChromium>,
   bool m_isNonCompositedContent;
   bool m_preserves3D;
   bool m_alwaysReserveTextures;
+  bool m_drawCheckerboardForMissingTiles;
 
   TransformationMatrix m_transform;
   TransformationMatrix m_sublayerTransform;
