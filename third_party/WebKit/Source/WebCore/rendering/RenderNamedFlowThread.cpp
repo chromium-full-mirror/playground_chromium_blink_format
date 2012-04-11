@@ -26,6 +26,7 @@
 #include "config.h"
 #include "RenderNamedFlowThread.h"
 
+#include "FlowThreadController.h"
 #include "RenderRegion.h"
 #include "RenderView.h"
 #include "WebKitNamedFlow.h"
@@ -220,7 +221,7 @@ void RenderNamedFlowThread::addDependencyOnFlowThread(
   if (result.isNewEntry) {
     // This is the first time we see this dependency. Make sure we recalculate
     // all the dependencies.
-    view()->setIsRenderNamedFlowThreadOrderDirty(true);
+    view()->flowThreadController()->setIsRenderNamedFlowThreadOrderDirty(true);
   }
 }
 
@@ -229,7 +230,7 @@ void RenderNamedFlowThread::removeDependencyOnFlowThread(
   bool removed = m_layoutBeforeThreadsSet.remove(otherFlowThread);
   if (removed) {
     checkInvalidRegions();
-    view()->setIsRenderNamedFlowThreadOrderDirty(true);
+    view()->flowThreadController()->setIsRenderNamedFlowThreadOrderDirty(true);
   }
 }
 
