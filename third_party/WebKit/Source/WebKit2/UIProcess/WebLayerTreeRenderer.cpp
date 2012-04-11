@@ -103,7 +103,8 @@ PassOwnPtr<GraphicsLayer> WebLayerTreeRenderer::createLayer(
 void WebLayerTreeRenderer::paintToCurrentGLContext(
     const TransformationMatrix& matrix,
     float opacity,
-    const FloatRect& clipRect) {
+    const FloatRect& clipRect,
+    TextureMapper::PaintFlags PaintFlags) {
   if (!m_textureMapper)
     m_textureMapper = TextureMapper::create(TextureMapper::OpenGLMode);
   ASSERT(m_textureMapper->accelerationMode() == TextureMapper::OpenGLMode);
@@ -120,7 +121,7 @@ void WebLayerTreeRenderer::paintToCurrentGLContext(
     return;
 
   layer->setTextureMapper(m_textureMapper.get());
-  m_textureMapper->beginPainting();
+  m_textureMapper->beginPainting(PaintFlags);
   m_textureMapper->beginClip(TransformationMatrix(), clipRect);
 
   if (currentRootLayer->opacity() != opacity ||

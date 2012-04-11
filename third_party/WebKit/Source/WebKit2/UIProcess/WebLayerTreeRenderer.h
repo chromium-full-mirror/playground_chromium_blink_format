@@ -65,7 +65,8 @@ class WebLayerTreeRenderer : public ThreadSafeRefCounted<WebLayerTreeRenderer>,
   void purgeGLResources();
   void paintToCurrentGLContext(const WebCore::TransformationMatrix&,
                                float,
-                               const WebCore::FloatRect&);
+                               const WebCore::FloatRect&,
+                               WebCore::TextureMapper::PaintFlags = 0);
   void paintToGraphicsContext(BackingStore::PlatformGraphicsContext);
   void syncRemoteContent();
   void setContentsSize(const WebCore::FloatSize&);

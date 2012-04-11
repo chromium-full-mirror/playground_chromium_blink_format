@@ -59,7 +59,7 @@ class TextureMapperGL : public TextureMapper {
                            const BitmapTexture* maskTexture);
   virtual void bindSurface(BitmapTexture* surface);
   virtual void beginClip(const TransformationMatrix&, const FloatRect&);
-  virtual void beginPainting();
+  virtual void beginPainting(PaintFlags = 0);
   virtual void endPainting();
   virtual void endClip();
   virtual IntSize maxTextureSize() { return IntSize(2000, 2000); }
