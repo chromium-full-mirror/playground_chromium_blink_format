@@ -44,18 +44,16 @@ GraphicsContext3DPrivate::GraphicsContext3DPrivate(GraphicsContext3D* context,
       m_window(window)
 #if PLATFORM(GTK)
       ,
-      m_glContext(GLContext::createSharingContext(
+      m_glContext(GLContext::createOffscreenContext(
           GLContext::getContextForWidget(m_window->platformPageClient())))
 #else
       ,
-      m_glContext(GLContext::createContext(0, 0))
+      m_glContext(GLContext::createOffscreenContext())
 #endif
 {
 }
 
-GraphicsContext3DPrivate::~GraphicsContext3DPrivate() {
-  GLContext::removeActiveContext(m_glContext);
-}
+GraphicsContext3DPrivate::~GraphicsContext3DPrivate() {}
 
 bool GraphicsContext3DPrivate::makeContextCurrent() {
   return m_glContext ? m_glContext->makeContextCurrent() : false;
