@@ -1012,15 +1012,15 @@ void SpeculativeJIT::compile(BasicBlock& block) {
             ValueRecovery recovery = computeValueRecoveryFor(
                 m_variables[inlineCallFrame->stackOffset +
                             CallFrame::argumentOffsetIncludingThis(i)]);
-            // The recovery should refer either to something that has already
-            // been
-            // stored into the register file at the right place, or to a
-            // constant,
-            // since the Arguments code isn't smart enough to handle anything
-            // else.
-            // The exception is the this argument, which we don't really need to
-            // be
-            // able to recover.
+// The recovery should refer either to something that has already been
+// stored into the register file at the right place, or to a constant,
+// since the Arguments code isn't smart enough to handle anything else.
+// The exception is the this argument, which we don't really need to be
+// able to recover.
+#if DFG_ENABLE(DEBUG_VERBOSE)
+            dataLog("\nRecovery for argument %d: ", i);
+            recovery.dump(WTF::dataFile());
+#endif
             ASSERT(!i || (recovery.isAlreadyInRegisterFile() ||
                           recovery.isConstant()));
             inlineCallFrame->arguments[i] = recovery;
