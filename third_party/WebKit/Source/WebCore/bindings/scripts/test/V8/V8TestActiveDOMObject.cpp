@@ -38,7 +38,7 @@ WrapperTypeInfo V8TestActiveDOMObject::info = {
     V8TestActiveDOMObject::GetTemplate, V8TestActiveDOMObject::derefObject, 0,
     0};
 
-namespace TestActiveDOMObjectInternal {
+namespace TestActiveDOMObjectV8Internal {
 
 template <typename T>
 void V8_USE(T) {}
@@ -88,7 +88,7 @@ static v8::Handle<v8::Value> postMessageAttrGetter(
   INC_STATS("DOM.TestActiveDOMObject.postMessage._get");
   static v8::Persistent<v8::FunctionTemplate> privateTemplate =
       v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
-          TestActiveDOMObjectInternal::postMessageCallback,
+          TestActiveDOMObjectV8Internal::postMessageCallback,
           v8::Handle<v8::Value>(),
           v8::Signature::New(V8TestActiveDOMObject::GetRawTemplate())));
   v8::Handle<v8::Object> holder = V8DOMWrapper::lookupDOMWrapper(
@@ -103,7 +103,7 @@ static v8::Handle<v8::Value> postMessageAttrGetter(
                                          false)) {
     static v8::Persistent<v8::FunctionTemplate> sharedTemplate =
         v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
-            TestActiveDOMObjectInternal::postMessageCallback,
+            TestActiveDOMObjectV8Internal::postMessageCallback,
             v8::Handle<v8::Value>(),
             v8::Signature::New(V8TestActiveDOMObject::GetRawTemplate())));
     return sharedTemplate->GetFunction();
@@ -111,11 +111,11 @@ static v8::Handle<v8::Value> postMessageAttrGetter(
   return privateTemplate->GetFunction();
 }
 
-}  // namespace TestActiveDOMObjectInternal
+}  // namespace TestActiveDOMObjectV8Internal
 
 static const BatchedAttribute TestActiveDOMObjectAttrs[] = {
     // Attribute 'excitingAttr' (Type: 'readonly attribute' ExtAttr: '')
-    {"excitingAttr", TestActiveDOMObjectInternal::excitingAttrAttrGetter, 0,
+    {"excitingAttr", TestActiveDOMObjectV8Internal::excitingAttrAttrGetter, 0,
      0 /* no data */, static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
 };
@@ -148,13 +148,13 @@ ConfigureV8TestActiveDOMObjectTemplate(
       v8::Signature::New(desc, excitingFunctionArgc, excitingFunctionArgv);
   proto->Set(v8::String::New("excitingFunction"),
              v8::FunctionTemplate::New(
-                 TestActiveDOMObjectInternal::excitingFunctionCallback,
+                 TestActiveDOMObjectV8Internal::excitingFunctionCallback,
                  v8::Handle<v8::Value>(), excitingFunctionSignature));
 
   // Function 'postMessage' (ExtAttr: 'DoNotCheckSecurity')
   proto->SetAccessor(
       v8::String::New("postMessage"),
-      TestActiveDOMObjectInternal::postMessageAttrGetter, 0,
+      TestActiveDOMObjectV8Internal::postMessageAttrGetter, 0,
       v8::Handle<v8::Value>(), v8::ALL_CAN_READ,
       static_cast<v8::PropertyAttribute>(v8::DontDelete | v8::ReadOnly));
 

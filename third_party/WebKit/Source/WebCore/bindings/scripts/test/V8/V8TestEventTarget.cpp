@@ -39,7 +39,7 @@ namespace WebCore {
 WrapperTypeInfo V8TestEventTarget::info = {
     V8TestEventTarget::GetTemplate, V8TestEventTarget::derefObject, 0, 0};
 
-namespace TestEventTargetInternal {
+namespace TestEventTargetV8Internal {
 
 template <typename T>
 void V8_USE(T) {}
@@ -118,13 +118,13 @@ fail:
   return v8::Handle<v8::Value>();
 }
 
-}  // namespace TestEventTargetInternal
+}  // namespace TestEventTargetV8Internal
 
 static const BatchedCallback TestEventTargetCallbacks[] = {
-    {"item", TestEventTargetInternal::itemCallback},
-    {"addEventListener", TestEventTargetInternal::addEventListenerCallback},
+    {"item", TestEventTargetV8Internal::itemCallback},
+    {"addEventListener", TestEventTargetV8Internal::addEventListenerCallback},
     {"removeEventListener",
-     TestEventTargetInternal::removeEventListenerCallback},
+     TestEventTargetV8Internal::removeEventListenerCallback},
 };
 
 static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestEventTargetTemplate(
@@ -155,7 +155,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestEventTargetTemplate(
       v8::Signature::New(desc, dispatchEventArgc, dispatchEventArgv);
   proto->Set(v8::String::New("dispatchEvent"),
              v8::FunctionTemplate::New(
-                 TestEventTargetInternal::dispatchEventCallback,
+                 TestEventTargetV8Internal::dispatchEventCallback,
                  v8::Handle<v8::Value>(), dispatchEventSignature));
 
   // Custom toString template

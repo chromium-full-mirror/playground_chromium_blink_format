@@ -42,7 +42,7 @@ WrapperTypeInfo V8TestSerializedScriptValueInterface::info = {
     V8TestSerializedScriptValueInterface::GetTemplate,
     V8TestSerializedScriptValueInterface::derefObject, 0, 0};
 
-namespace TestSerializedScriptValueInterfaceInternal {
+namespace TestSerializedScriptValueInterfaceV8Internal {
 
 template <typename T>
 void V8_USE(T) {}
@@ -202,38 +202,38 @@ static v8::Handle<v8::Value> multiTransferListCallback(
   return v8::Handle<v8::Value>();
 }
 
-}  // namespace TestSerializedScriptValueInterfaceInternal
+}  // namespace TestSerializedScriptValueInterfaceV8Internal
 
 static const BatchedAttribute TestSerializedScriptValueInterfaceAttrs[] = {
     // Attribute 'value' (Type: 'attribute' ExtAttr: '')
-    {"value", TestSerializedScriptValueInterfaceInternal::valueAttrGetter,
-     TestSerializedScriptValueInterfaceInternal::valueAttrSetter,
+    {"value", TestSerializedScriptValueInterfaceV8Internal::valueAttrGetter,
+     TestSerializedScriptValueInterfaceV8Internal::valueAttrSetter,
      0 /* no data */, static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
     // Attribute 'readonlyValue' (Type: 'readonly attribute' ExtAttr: '')
     {"readonlyValue",
-     TestSerializedScriptValueInterfaceInternal::readonlyValueAttrGetter, 0,
+     TestSerializedScriptValueInterfaceV8Internal::readonlyValueAttrGetter, 0,
      0 /* no data */, static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
     // Attribute 'cachedValue' (Type: 'attribute' ExtAttr: 'CachedAttribute')
     {"cachedValue",
-     TestSerializedScriptValueInterfaceInternal::cachedValueAttrGetter,
-     TestSerializedScriptValueInterfaceInternal::cachedValueAttrSetter,
+     TestSerializedScriptValueInterfaceV8Internal::cachedValueAttrGetter,
+     TestSerializedScriptValueInterfaceV8Internal::cachedValueAttrSetter,
      0 /* no data */, static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
     // Attribute 'cachedReadonlyValue' (Type: 'readonly attribute' ExtAttr:
     // 'CachedAttribute')
-    {"cachedReadonlyValue",
-     TestSerializedScriptValueInterfaceInternal::cachedReadonlyValueAttrGetter,
+    {"cachedReadonlyValue", TestSerializedScriptValueInterfaceV8Internal::
+                                cachedReadonlyValueAttrGetter,
      0, 0 /* no data */, static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
 };
 
 static const BatchedCallback TestSerializedScriptValueInterfaceCallbacks[] = {
     {"acceptTransferList",
-     TestSerializedScriptValueInterfaceInternal::acceptTransferListCallback},
+     TestSerializedScriptValueInterfaceV8Internal::acceptTransferListCallback},
     {"multiTransferList",
-     TestSerializedScriptValueInterfaceInternal::multiTransferListCallback},
+     TestSerializedScriptValueInterfaceV8Internal::multiTransferListCallback},
 };
 
 v8::Handle<v8::Value> V8TestSerializedScriptValueInterface::constructorCallback(

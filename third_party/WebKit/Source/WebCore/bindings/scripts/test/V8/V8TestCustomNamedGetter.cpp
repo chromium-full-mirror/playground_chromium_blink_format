@@ -37,7 +37,7 @@ WrapperTypeInfo V8TestCustomNamedGetter::info = {
     V8TestCustomNamedGetter::GetTemplate, V8TestCustomNamedGetter::derefObject,
     0, 0};
 
-namespace TestCustomNamedGetterInternal {
+namespace TestCustomNamedGetterV8Internal {
 
 template <typename T>
 void V8_USE(T) {}
@@ -54,10 +54,11 @@ static v8::Handle<v8::Value> anotherFunctionCallback(
   return v8::Handle<v8::Value>();
 }
 
-}  // namespace TestCustomNamedGetterInternal
+}  // namespace TestCustomNamedGetterV8Internal
 
 static const BatchedCallback TestCustomNamedGetterCallbacks[] = {
-    {"anotherFunction", TestCustomNamedGetterInternal::anotherFunctionCallback},
+    {"anotherFunction",
+     TestCustomNamedGetterV8Internal::anotherFunctionCallback},
 };
 
 static v8::Persistent<v8::FunctionTemplate>
