@@ -40,16 +40,18 @@ class CCSolidColorLayerImpl : public CCLayerImpl {
   }
   virtual ~CCSolidColorLayerImpl();
 
-  virtual TransformationMatrix quadTransform() const;
+  virtual TransformationMatrix quadTransform() const OVERRIDE;
   virtual void appendQuads(CCQuadCuller&,
                            const CCSharedQuadState*,
-                           bool& hadMissingTiles);
+                           bool& hadMissingTiles) OVERRIDE;
 
  protected:
   explicit CCSolidColorLayerImpl(int id);
 
  private:
-  virtual const char* layerTypeAsString() const { return "SolidColorLayer"; }
+  virtual const char* layerTypeAsString() const OVERRIDE {
+    return "SolidColorLayer";
+  }
 
   const int m_tileSize;
 };

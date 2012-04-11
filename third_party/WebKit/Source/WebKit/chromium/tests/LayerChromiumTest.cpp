@@ -612,9 +612,9 @@ class LayerChromiumWithContentScaling : public LayerChromium {
  public:
   explicit LayerChromiumWithContentScaling() : LayerChromium() {}
 
-  virtual bool needsContentsScale() const { return true; }
+  virtual bool needsContentsScale() const OVERRIDE { return true; }
 
-  virtual void setNeedsDisplayRect(const FloatRect& dirtyRect) {
+  virtual void setNeedsDisplayRect(const FloatRect& dirtyRect) OVERRIDE {
     m_lastNeedsDisplayRect = dirtyRect;
     LayerChromium::setNeedsDisplayRect(dirtyRect);
   }

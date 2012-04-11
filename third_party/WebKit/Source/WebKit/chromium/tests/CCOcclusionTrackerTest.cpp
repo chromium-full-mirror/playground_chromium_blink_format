@@ -60,8 +60,8 @@ class TestContentLayerChromium : public LayerChromium {
   TestContentLayerChromium()
       : LayerChromium(), m_overrideOpaqueContentsRect(false) {}
 
-  virtual bool drawsContent() const { return true; }
-  virtual Region visibleContentOpaqueRegion() const {
+  virtual bool drawsContent() const OVERRIDE { return true; }
+  virtual Region visibleContentOpaqueRegion() const OVERRIDE {
     if (m_overrideOpaqueContentsRect)
       return intersection(m_opaqueContentsRect, visibleLayerRect());
     return LayerChromium::visibleContentOpaqueRegion();
@@ -83,7 +83,7 @@ class TestContentLayerImpl : public CCLayerImpl {
     setDrawsContent(true);
   }
 
-  virtual Region visibleContentOpaqueRegion() const {
+  virtual Region visibleContentOpaqueRegion() const OVERRIDE {
     if (m_overrideOpaqueContentsRect)
       return intersection(m_opaqueContentsRect, visibleLayerRect());
     return CCLayerImpl::visibleContentOpaqueRegion();

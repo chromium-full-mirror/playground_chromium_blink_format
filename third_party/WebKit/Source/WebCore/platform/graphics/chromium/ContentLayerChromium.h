@@ -56,20 +56,21 @@ class ContentLayerChromium : public TiledLayerChromium {
 
   void clearDelegate() { m_delegate = 0; }
 
-  virtual bool drawsContent() const;
-  virtual void update(CCTextureUpdater&, const CCOcclusionTracker*);
-  virtual void idleUpdate(CCTextureUpdater&, const CCOcclusionTracker*);
+  virtual bool drawsContent() const OVERRIDE;
+  virtual void update(CCTextureUpdater&, const CCOcclusionTracker*) OVERRIDE;
+  virtual void idleUpdate(CCTextureUpdater&,
+                          const CCOcclusionTracker*) OVERRIDE;
 
-  virtual void setOpaque(bool);
+  virtual void setOpaque(bool) OVERRIDE;
 
  protected:
   explicit ContentLayerChromium(ContentLayerDelegate*);
 
  private:
-  virtual LayerTextureUpdater* textureUpdater() const {
+  virtual LayerTextureUpdater* textureUpdater() const OVERRIDE {
     return m_textureUpdater.get();
   }
-  virtual void createTextureUpdaterIfNeeded();
+  virtual void createTextureUpdaterIfNeeded() OVERRIDE;
 
   ContentLayerDelegate* m_delegate;
   RefPtr<LayerTextureUpdater> m_textureUpdater;

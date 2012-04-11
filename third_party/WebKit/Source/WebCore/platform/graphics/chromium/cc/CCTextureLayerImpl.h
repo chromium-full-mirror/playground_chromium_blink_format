@@ -41,7 +41,7 @@ class CCTextureLayerImpl : public CCLayerImpl {
 
   virtual void appendQuads(CCQuadCuller&,
                            const CCSharedQuadState*,
-                           bool& hadMissingTiles);
+                           bool& hadMissingTiles) OVERRIDE;
 
   typedef ProgramBinding<VertexShaderPosTex, FragmentShaderRGBATexFlipAlpha>
       ProgramFlip;
@@ -57,10 +57,10 @@ class CCTextureLayerImpl : public CCLayerImpl {
                          FragmentShaderRGBATexRectFlipAlpha>
       TexRectProgramFlip;
 
-  virtual void willDraw(LayerRendererChromium*);
-  virtual void didLoseContext();
+  virtual void willDraw(LayerRendererChromium*) OVERRIDE;
+  virtual void didLoseContext() OVERRIDE;
 
-  virtual void dumpLayerProperties(TextStream&, int indent) const;
+  virtual void dumpLayerProperties(TextStream&, int indent) const OVERRIDE;
 
   unsigned textureId() const { return m_textureId; }
   void setTextureId(unsigned id) { m_textureId = id; }
@@ -75,7 +75,9 @@ class CCTextureLayerImpl : public CCLayerImpl {
  private:
   explicit CCTextureLayerImpl(int);
 
-  virtual const char* layerTypeAsString() const { return "TextureLayer"; }
+  virtual const char* layerTypeAsString() const OVERRIDE {
+    return "TextureLayer";
+  }
 
   unsigned m_textureId;
   bool m_hasAlpha;

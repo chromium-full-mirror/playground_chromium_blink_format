@@ -74,11 +74,11 @@ class CCScrollbarLayerImpl : public CCLayerImpl {
   CCLayerImpl* scrollLayer() const { return m_scrollLayer; }
   void setScrollLayer(CCLayerImpl* scrollLayer) { m_scrollLayer = scrollLayer; }
 
-  virtual void willDraw(LayerRendererChromium*);
+  virtual void willDraw(LayerRendererChromium*) OVERRIDE;
   virtual void appendQuads(CCQuadCuller&,
                            const CCSharedQuadState*,
-                           bool& hadMissingTiles);
-  virtual void didDraw();
+                           bool& hadMissingTiles) OVERRIDE;
+  virtual void didDraw() OVERRIDE;
 
  protected:
   explicit CCScrollbarLayerImpl(int id);

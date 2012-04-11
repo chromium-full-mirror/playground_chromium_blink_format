@@ -622,7 +622,7 @@ class BlendStateCheckLayer : public CCLayerImpl {
 
   virtual void appendQuads(CCQuadCuller& quadList,
                            const CCSharedQuadState* sharedQuadState,
-                           bool&) {
+                           bool&) OVERRIDE {
     m_quadsAppended = true;
 
     IntRect opaqueRect;
@@ -1119,7 +1119,7 @@ class ContextLostNotificationCheckLayer : public CCLayerImpl {
     return adoptPtr(new ContextLostNotificationCheckLayer(id));
   }
 
-  virtual void didLoseContext() { m_didLoseContextCalled = true; }
+  virtual void didLoseContext() OVERRIDE { m_didLoseContextCalled = true; }
 
   bool didLoseContextCalled() const { return m_didLoseContextCalled; }
 

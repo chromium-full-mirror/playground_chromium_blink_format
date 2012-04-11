@@ -1277,13 +1277,13 @@ class ContentLayerChromiumWithUpdateTracking : public ContentLayerChromium {
   }
 
   virtual void update(CCTextureUpdater& updater,
-                      const CCOcclusionTracker* occlusion) {
+                      const CCOcclusionTracker* occlusion) OVERRIDE {
     ContentLayerChromium::update(updater, occlusion);
     m_paintContentsCount++;
   }
 
   virtual void idleUpdate(CCTextureUpdater& updater,
-                          const CCOcclusionTracker* occlusion) {
+                          const CCOcclusionTracker* occlusion) OVERRIDE {
     ContentLayerChromium::idleUpdate(updater, occlusion);
     m_idlePaintContentsCount++;
   }
@@ -1616,7 +1616,8 @@ class TestLayerChromium : public LayerChromium {
     return adoptRef(new TestLayerChromium());
   }
 
-  virtual void update(CCTextureUpdater&, const CCOcclusionTracker* occlusion) {
+  virtual void update(CCTextureUpdater&,
+                      const CCOcclusionTracker* occlusion) OVERRIDE {
     // Gain access to internals of the CCOcclusionTracker.
     const TestCCOcclusionTracker* testOcclusion =
         static_cast<const TestCCOcclusionTracker*>(occlusion);
@@ -1624,7 +1625,7 @@ class TestLayerChromium : public LayerChromium {
         testOcclusion ? testOcclusion->occlusionInScreenSpace() : Region();
   }
 
-  virtual bool drawsContent() const { return true; }
+  virtual bool drawsContent() const OVERRIDE { return true; }
 
   const Region& occludedScreenSpace() const { return m_occludedScreenSpace; }
   void clearOccludedScreenSpace() { m_occludedScreenSpace = Region(); }
