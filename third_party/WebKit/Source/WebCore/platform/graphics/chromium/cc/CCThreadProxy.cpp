@@ -680,7 +680,7 @@ class CCThreadProxyContextRecreationTimer : public CCTimer, CCTimerClient {
     return adoptPtr(new CCThreadProxyContextRecreationTimer(proxy));
   }
 
-  virtual void onTimerFired() { m_proxy->tryToRecreateContext(); }
+  virtual void onTimerFired() OVERRIDE { m_proxy->tryToRecreateContext(); }
 
  private:
   explicit CCThreadProxyContextRecreationTimer(CCThreadProxy* proxy)

@@ -66,35 +66,35 @@ class FakeCCSchedulerClient : public CCSchedulerClient {
     return false;
   }
 
-  virtual bool canDraw() { return m_canDraw; }
-  virtual bool hasMoreResourceUpdates() const {
+  virtual bool canDraw() OVERRIDE { return m_canDraw; }
+  virtual bool hasMoreResourceUpdates() const OVERRIDE {
     return m_hasMoreResourceUpdates;
   }
-  virtual void scheduledActionBeginFrame() {
+  virtual void scheduledActionBeginFrame() OVERRIDE {
     m_actions.push_back("scheduledActionBeginFrame");
   }
   virtual CCScheduledActionDrawAndSwapResult
-  scheduledActionDrawAndSwapIfPossible() {
+  scheduledActionDrawAndSwapIfPossible() OVERRIDE {
     m_actions.push_back("scheduledActionDrawAndSwapIfPossible");
     m_numDraws++;
     return CCScheduledActionDrawAndSwapResult(
         m_drawWillHappen, m_drawWillHappen && m_swapWillHappenIfDrawHappens);
   }
 
-  virtual CCScheduledActionDrawAndSwapResult
-  scheduledActionDrawAndSwapForced() {
+  virtual CCScheduledActionDrawAndSwapResult scheduledActionDrawAndSwapForced()
+      OVERRIDE {
     m_actions.push_back("scheduledActionDrawAndSwapForced");
     return CCScheduledActionDrawAndSwapResult(true,
                                               m_swapWillHappenIfDrawHappens);
   }
 
-  virtual void scheduledActionUpdateMoreResources() {
+  virtual void scheduledActionUpdateMoreResources() OVERRIDE {
     m_actions.push_back("scheduledActionUpdateMoreResources");
   }
-  virtual void scheduledActionCommit() {
+  virtual void scheduledActionCommit() OVERRIDE {
     m_actions.push_back("scheduledActionCommit");
   }
-  virtual void scheduledActionBeginContextRecreation() {
+  virtual void scheduledActionBeginContextRecreation() OVERRIDE {
     m_actions.push_back("scheduledActionBeginContextRecreation");
   }
 
@@ -189,24 +189,24 @@ class SchedulerClientThatSetNeedsDrawInsideDraw : public FakeCCSchedulerClient {
 
   void setScheduler(CCScheduler* scheduler) { m_scheduler = scheduler; }
 
-  virtual void scheduledActionBeginFrame() {}
+  virtual void scheduledActionBeginFrame() OVERRIDE {}
   virtual CCScheduledActionDrawAndSwapResult
-  scheduledActionDrawAndSwapIfPossible() {
+  scheduledActionDrawAndSwapIfPossible() OVERRIDE {
     // Only setNeedsRedraw the first time this is called
     if (!m_numDraws)
       m_scheduler->setNeedsRedraw();
     return FakeCCSchedulerClient::scheduledActionDrawAndSwapIfPossible();
   }
 
-  virtual CCScheduledActionDrawAndSwapResult
-  scheduledActionDrawAndSwapForced() {
+  virtual CCScheduledActionDrawAndSwapResult scheduledActionDrawAndSwapForced()
+      OVERRIDE {
     ASSERT_NOT_REACHED();
     return CCScheduledActionDrawAndSwapResult(true, true);
   }
 
-  virtual void scheduledActionUpdateMoreResources() {}
-  virtual void scheduledActionCommit() {}
-  virtual void scheduledActionBeginContextRecreation() {}
+  virtual void scheduledActionUpdateMoreResources() OVERRIDE {}
+  virtual void scheduledActionCommit() OVERRIDE {}
+  virtual void scheduledActionBeginContextRecreation() OVERRIDE {}
 
  protected:
   CCScheduler* m_scheduler;
@@ -288,24 +288,24 @@ class SchedulerClientThatSetNeedsCommitInsideDraw
 
   void setScheduler(CCScheduler* scheduler) { m_scheduler = scheduler; }
 
-  virtual void scheduledActionBeginFrame() {}
+  virtual void scheduledActionBeginFrame() OVERRIDE {}
   virtual CCScheduledActionDrawAndSwapResult
-  scheduledActionDrawAndSwapIfPossible() {
+  scheduledActionDrawAndSwapIfPossible() OVERRIDE {
     // Only setNeedsCommit the first time this is called
     if (!m_numDraws)
       m_scheduler->setNeedsCommit();
     return FakeCCSchedulerClient::scheduledActionDrawAndSwapIfPossible();
   }
 
-  virtual CCScheduledActionDrawAndSwapResult
-  scheduledActionDrawAndSwapForced() {
+  virtual CCScheduledActionDrawAndSwapResult scheduledActionDrawAndSwapForced()
+      OVERRIDE {
     ASSERT_NOT_REACHED();
     return CCScheduledActionDrawAndSwapResult(true, true);
   }
 
-  virtual void scheduledActionUpdateMoreResources() {}
-  virtual void scheduledActionCommit() {}
-  virtual void scheduledActionBeginContextRecreation() {}
+  virtual void scheduledActionUpdateMoreResources() OVERRIDE {}
+  virtual void scheduledActionCommit() OVERRIDE {}
+  virtual void scheduledActionBeginContextRecreation() OVERRIDE {}
 
  protected:
   CCScheduler* m_scheduler;
