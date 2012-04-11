@@ -42,6 +42,7 @@
 #include "FrameLoaderClient.h"
 #include "FrameNetworkingContext.h"
 #include "InspectorClient.h"
+#include "Page.h"
 #include "PopupMenu.h"
 #include "ResourceError.h"
 #include "SearchPopupMenu.h"
@@ -835,6 +836,8 @@ class EmptyDeviceOrientationClient : public DeviceOrientationClient {
   virtual DeviceOrientation* lastOrientation() const { return 0; }
   virtual void deviceOrientationControllerDestroyed() {}
 };
+
+void fillWithEmptyClients(Page::PageClients&);
 }
 
 #endif  // EmptyClients_h
