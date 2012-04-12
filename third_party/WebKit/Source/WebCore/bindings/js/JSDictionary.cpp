@@ -44,7 +44,7 @@ namespace WebCore {
 
 JSDictionary::GetPropertyResult JSDictionary::tryGetProperty(
     const char* propertyName,
-    JSValue& finalResult) {
+    JSValue& finalResult) const {
   Identifier identifier(m_exec, propertyName);
   PropertySlot slot(m_initializerObject);
 
