@@ -127,7 +127,8 @@ class TextureMapperLayer : public TextureMapperAnimationClient {
   }
   void clearBackingStoresRecursive();
 
-  void setScrollPositionDelta(const IntPoint&);
+  void setScrollPositionDeltaIfNeeded(const IntPoint&);
+  void setFixedToViewport(bool fixed) { m_fixedToViewport = fixed; }
 
  private:
   TextureMapperLayer* rootLayer();
@@ -151,6 +152,7 @@ class TextureMapperLayer : public TextureMapperAnimationClient {
   PassRefPtr<BitmapTexture> texture() {
     return m_backingStore ? m_backingStore->texture() : 0;
   }
+  bool isAncestorFixedToViewport() const;
 
   void paintRecursive(const TextureMapperPaintOptions&);
   void paintSelf(const TextureMapperPaintOptions&);
@@ -223,6 +225,7 @@ class TextureMapperLayer : public TextureMapperAnimationClient {
   TextureMapper* m_textureMapper;
   TextureMapperAnimations m_animations;
   IntPoint m_scrollPositionDelta;
+  bool m_fixedToViewport;
 };
 
 TextureMapperLayer* toTextureMapperLayer(GraphicsLayer*);

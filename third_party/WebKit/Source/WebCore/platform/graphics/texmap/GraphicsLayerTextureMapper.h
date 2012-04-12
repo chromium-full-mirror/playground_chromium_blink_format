@@ -102,6 +102,9 @@ class GraphicsLayerTextureMapper : public GraphicsLayer {
   virtual bool setFilters(const FilterOperations&);
 #endif
 
+  void setFixedToViewport(bool fixed) { m_fixedToViewport = fixed; }
+  bool fixedToViewport() const { return m_fixedToViewport; }
+
  private:
   virtual void willBeDestroyed();
 
@@ -111,6 +114,7 @@ class GraphicsLayerTextureMapper : public GraphicsLayer {
   bool m_syncQueued;
   int m_changeMask;
   bool m_needsDisplay;
+  bool m_fixedToViewport;
   TextureMapperPlatformLayer* m_contentsLayer;
   FloatRect m_needsDisplayRect;
   TextureMapperAnimations m_animations;
