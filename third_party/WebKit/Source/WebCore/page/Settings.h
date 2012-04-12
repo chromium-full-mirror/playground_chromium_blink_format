@@ -767,6 +767,11 @@ class Settings {
     return m_shouldRespectImageOrientation;
   }
 
+#if USE(JSC)
+  static void setShouldRespectPriorityInCSSAttributeSetters(bool);
+  static bool shouldRespectPriorityInCSSAttributeSetters();
+#endif
+
  private:
   Settings(Page*);
 
@@ -942,6 +947,9 @@ class Settings {
 #endif
 #if PLATFORM(WIN) || (OS(WINDOWS) && PLATFORM(WX))
   static bool gShouldUseHighResolutionTimers;
+#endif
+#if USE(JSC)
+  static bool gShouldRespectPriorityInCSSAttributeSetters;
 #endif
 };
 
