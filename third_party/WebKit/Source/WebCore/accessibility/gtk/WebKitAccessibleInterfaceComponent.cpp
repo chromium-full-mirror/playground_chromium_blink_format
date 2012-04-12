@@ -85,7 +85,7 @@ static void webkitAccessibleComponentGetExtents(AtkComponent* component,
                                                 gint* width,
                                                 gint* height,
                                                 AtkCoordType coordType) {
-  IntRect rect = core(component)->elementRect();
+  IntRect rect = pixelSnappedIntRect(core(component)->elementRect());
   contentsRelativeToAtkCoordinateType(core(component), coordType, rect, x, y,
                                       width, height);
 }

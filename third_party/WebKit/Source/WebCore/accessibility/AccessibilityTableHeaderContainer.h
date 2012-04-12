@@ -49,7 +49,6 @@ class AccessibilityTableHeaderContainer : public AccessibilityMockObject {
 
   virtual void addChildren();
 
-  virtual LayoutSize size() const;
   virtual LayoutRect elementRect() const;
 
  private:
