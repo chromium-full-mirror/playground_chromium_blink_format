@@ -3348,7 +3348,8 @@ IntRect FrameView::convertFromRenderer(const RenderObject* renderer,
                      .enclosingBoundingBox();
 
   // Convert from page ("absolute") to FrameView coordinates.
-  rect.moveBy(-scrollPosition());
+  if (!delegatesScrolling())
+    rect.moveBy(-scrollPosition());
 
   return rect;
 }
@@ -3358,7 +3359,8 @@ IntRect FrameView::convertToRenderer(const RenderObject* renderer,
   IntRect rect = viewRect;
 
   // Convert from FrameView coords into page ("absolute") coordinates.
-  rect.moveBy(scrollPosition());
+  if (!delegatesScrolling())
+    rect.moveBy(scrollPosition());
 
   // FIXME: we don't have a way to map an absolute rect down to a local quad, so
   // just
@@ -3374,7 +3376,8 @@ IntPoint FrameView::convertFromRenderer(const RenderObject* renderer,
       rendererPoint, false, true /* use transforms */));
 
   // Convert from page ("absolute") to FrameView coordinates.
-  point.moveBy(-scrollPosition());
+  if (!delegatesScrolling())
+    point.moveBy(-scrollPosition());
   return point;
 }
 
@@ -3383,7 +3386,8 @@ IntPoint FrameView::convertToRenderer(const RenderObject* renderer,
   IntPoint point = viewPoint;
 
   // Convert from FrameView coords into page ("absolute") coordinates.
-  point += IntSize(scrollX(), scrollY());
+  if (!delegatesScrolling())
+    point += IntSize(scrollX(), scrollY());
 
   return roundedIntPoint(
       renderer->absoluteToLocal(point, false, true /* use transforms */));

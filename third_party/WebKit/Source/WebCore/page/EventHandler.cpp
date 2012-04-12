@@ -2694,7 +2694,7 @@ bool EventHandler::handleGestureScrollCore(
 #endif
 
 #if ENABLE(TOUCH_ADJUSTMENT)
-void EventHandler::bestClickableNodeForTouchPoint(const IntPoint& touchCenter,
+bool EventHandler::bestClickableNodeForTouchPoint(const IntPoint& touchCenter,
                                                   const IntSize& touchRadius,
                                                   IntPoint& targetPoint,
                                                   Node*& targetNode) {
@@ -2707,11 +2707,11 @@ void EventHandler::bestClickableNodeForTouchPoint(const IntPoint& touchCenter,
   IntRect touchRect = result.rectForPoint(touchCenter);
   RefPtr<StaticHashSetNodeList> nodeList =
       StaticHashSetNodeList::adopt(result.rectBasedTestResult());
-  findBestClickableCandidate(targetNode, targetPoint, touchCenter, touchRect,
-                             *nodeList.get());
+  return findBestClickableCandidate(targetNode, targetPoint, touchCenter,
+                                    touchRect, *nodeList.get());
 }
 
-void EventHandler::bestZoomableAreaForTouchPoint(const IntPoint& touchCenter,
+bool EventHandler::bestZoomableAreaForTouchPoint(const IntPoint& touchCenter,
                                                  const IntSize& touchRadius,
                                                  IntRect& targetArea,
                                                  Node*& targetNode) {
@@ -2724,8 +2724,8 @@ void EventHandler::bestZoomableAreaForTouchPoint(const IntPoint& touchCenter,
   IntRect touchRect = result.rectForPoint(touchCenter);
   RefPtr<StaticHashSetNodeList> nodeList =
       StaticHashSetNodeList::adopt(result.rectBasedTestResult());
-  findBestZoomableArea(targetNode, targetArea, touchCenter, touchRect,
-                       *nodeList.get());
+  return findBestZoomableArea(targetNode, targetArea, touchCenter, touchRect,
+                              *nodeList.get());
 }
 #endif
 

@@ -141,6 +141,7 @@ class Internals : public RefCounted<Internals>,
   unsigned lengthFromRange(Element* scope, const Range*, ExceptionCode&);
   String rangeAsText(const Range*, ExceptionCode&);
 
+  void setDelegatesScrolling(bool enabled, Document*, ExceptionCode&);
 #if ENABLE(TOUCH_ADJUSTMENT)
   PassRefPtr<WebKitPoint> touchPositionAdjustedToBestClickableNode(
       long x,

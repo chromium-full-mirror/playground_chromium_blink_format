@@ -184,11 +184,11 @@ class EventHandler {
 #endif
 
 #if ENABLE(TOUCH_ADJUSTMENT)
-  void bestClickableNodeForTouchPoint(const IntPoint& touchCenter,
+  bool bestClickableNodeForTouchPoint(const IntPoint& touchCenter,
                                       const IntSize& touchRadius,
                                       IntPoint& targetPoint,
                                       Node*& targetNode);
-  void bestZoomableAreaForTouchPoint(const IntPoint& touchCenter,
+  bool bestZoomableAreaForTouchPoint(const IntPoint& touchCenter,
                                      const IntSize& touchRadius,
                                      IntRect& targetArea,
                                      Node*& targetNode);
