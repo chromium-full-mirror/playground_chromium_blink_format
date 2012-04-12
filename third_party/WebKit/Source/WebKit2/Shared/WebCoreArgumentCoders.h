@@ -56,7 +56,7 @@ struct GrammarDetail;
 struct MimeClassInfo;
 struct PluginInfo;
 struct TextCheckingResult;
-struct ViewportArguments;
+struct ViewportAttributes;
 struct WindowFeatures;
 }
 
@@ -130,9 +130,9 @@ struct ArgumentCoder<WebCore::IntSize> {
 };
 
 template <>
-struct ArgumentCoder<WebCore::ViewportArguments> {
-  static void encode(ArgumentEncoder*, const WebCore::ViewportArguments&);
-  static bool decode(ArgumentDecoder*, WebCore::ViewportArguments&);
+struct ArgumentCoder<WebCore::ViewportAttributes> {
+  static void encode(ArgumentEncoder*, const WebCore::ViewportAttributes&);
+  static bool decode(ArgumentDecoder*, WebCore::ViewportAttributes&);
 };
 
 template <>

@@ -2587,8 +2587,8 @@ void WebPageProxy::pageDidRequestScroll(const IntPoint& point) {
 }
 #endif
 
-void WebPageProxy::didChangeViewportProperties(const ViewportArguments& args) {
-  m_pageClient->didChangeViewportProperties(args);
+void WebPageProxy::didChangeViewportProperties(const ViewportAttributes& attr) {
+  m_pageClient->didChangeViewportProperties(attr);
 }
 
 void WebPageProxy::pageDidScroll() {

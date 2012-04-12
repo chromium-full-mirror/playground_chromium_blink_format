@@ -137,17 +137,17 @@ bool ArgumentCoder<IntSize>::decode(ArgumentDecoder* decoder,
   return SimpleArgumentCoder<IntSize>::decode(decoder, intSize);
 }
 
-void ArgumentCoder<ViewportArguments>::encode(
+void ArgumentCoder<ViewportAttributes>::encode(
     ArgumentEncoder* encoder,
-    const ViewportArguments& viewportArguments) {
-  SimpleArgumentCoder<ViewportArguments>::encode(encoder, viewportArguments);
+    const ViewportAttributes& viewportAttributes) {
+  SimpleArgumentCoder<ViewportAttributes>::encode(encoder, viewportAttributes);
 }
 
-bool ArgumentCoder<ViewportArguments>::decode(
+bool ArgumentCoder<ViewportAttributes>::decode(
     ArgumentDecoder* decoder,
-    ViewportArguments& viewportArguments) {
-  return SimpleArgumentCoder<ViewportArguments>::decode(decoder,
-                                                        viewportArguments);
+    ViewportAttributes& viewportAttributes) {
+  return SimpleArgumentCoder<ViewportAttributes>::decode(decoder,
+                                                         viewportAttributes);
 }
 
 void ArgumentCoder<MimeClassInfo>::encode(ArgumentEncoder* encoder,

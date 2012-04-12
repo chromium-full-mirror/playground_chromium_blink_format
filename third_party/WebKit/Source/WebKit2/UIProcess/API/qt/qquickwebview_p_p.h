@@ -77,7 +77,7 @@ class QQuickWebViewPrivate {
   virtual void loadDidCommit() {}
   virtual void didFinishFirstNonEmptyLayout() {}
   virtual void didChangeViewportProperties(
-      const WebCore::ViewportArguments& args) {}
+      const WebCore::ViewportAttributes& attr) {}
   void didChangeLoadingState(QWebLoadRequest* loadRequest);
   void didChangeBackForwardList();
 
@@ -184,8 +184,6 @@ class QQuickWebViewPrivate {
   QDeclarativeComponent* filePicker;
   QDeclarativeComponent* databaseQuotaDialog;
 
-  WebCore::ViewportArguments viewportArguments;
-
   bool m_useDefaultContentItemSize;
   bool m_navigatorQtObjectEnabled;
   bool m_renderToOffscreenBuffer;
@@ -222,8 +220,7 @@ class QQuickWebViewFlickablePrivate : public QQuickWebViewPrivate {
   virtual void onComponentComplete();
   virtual void loadDidCommit();
   virtual void didFinishFirstNonEmptyLayout();
-  virtual void didChangeViewportProperties(
-      const WebCore::ViewportArguments& args);
+  virtual void didChangeViewportProperties(const WebCore::ViewportAttributes&);
   virtual QtViewportInteractionEngine* viewportInteractionEngine() {
     return interactionEngine.data();
   }
@@ -235,8 +232,6 @@ class QQuickWebViewFlickablePrivate : public QQuickWebViewPrivate {
 
   virtual void pageDidRequestScroll(const QPoint& pos);
   virtual void didChangeContentsSize(const QSize& newSize);
-
-  QtViewportInteractionEngine::Constraints computeViewportConstraints();
 
  private:
   QScopedPointer<QtViewportInteractionEngine> interactionEngine;

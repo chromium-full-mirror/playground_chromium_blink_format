@@ -76,8 +76,8 @@ void QtPageClient::didChangeContentsSize(const IntSize& newSize) {
 }
 
 void QtPageClient::didChangeViewportProperties(
-    const WebCore::ViewportArguments& args) {
-  QQuickWebViewPrivate::get(m_webView)->didChangeViewportProperties(args);
+    const WebCore::ViewportAttributes& attr) {
+  QQuickWebViewPrivate::get(m_webView)->didChangeViewportProperties(attr);
 }
 
 void QtPageClient::startDrag(const WebCore::DragData& dragData,
