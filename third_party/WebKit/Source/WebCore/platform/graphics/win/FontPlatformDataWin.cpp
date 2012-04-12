@@ -84,7 +84,6 @@ FontPlatformData::FontPlatformData(HFONT font,
   RestoreDC(hdc, -1);
 }
 
-#if USE(CG)
 PassRefPtr<SharedBuffer> FontPlatformData::openTypeTable(uint32_t table) const {
   HWndDC hdc(0);
   HGDIOBJ oldFont = SelectObject(hdc, hfont());
@@ -100,7 +99,6 @@ PassRefPtr<SharedBuffer> FontPlatformData::openTypeTable(uint32_t table) const {
   SelectObject(hdc, oldFont);
   return buffer.release();
 }
-#endif
 
 #ifndef NDEBUG
 String FontPlatformData::description() const {
