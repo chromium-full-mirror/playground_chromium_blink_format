@@ -112,6 +112,7 @@ class FilterEffectRenderer : public Filter
 
   void build(Document*, const FilterOperations&);
   bool updateBackingStore(const FloatRect& filterRect);
+  void clearIntermediateResults();
   void prepare();
   void apply();
 
