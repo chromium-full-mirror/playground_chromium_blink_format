@@ -74,7 +74,7 @@
 namespace WebCore {
 
 WrapperTypeInfo V8TestObj::info = {V8TestObj::GetTemplate,
-                                   V8TestObj::derefObject, 0, 0};
+                                   V8TestObj::derefObject, 0, 0, 1};
 
 namespace TestObjV8Internal {
 

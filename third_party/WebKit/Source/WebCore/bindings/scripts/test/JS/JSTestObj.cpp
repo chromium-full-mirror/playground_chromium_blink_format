@@ -761,7 +761,7 @@ JSObject* JSTestObj::createPrototype(ExecState* exec,
       exec->globalData(), globalObject,
       JSTestObjPrototype::createStructure(globalObject->globalData(),
                                           globalObject,
-                                          globalObject->objectPrototype()));
+                                          globalObject->arrayPrototype()));
 }
 
 void JSTestObj::destroy(JSC::JSCell* cell) {
