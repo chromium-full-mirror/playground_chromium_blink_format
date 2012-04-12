@@ -645,6 +645,14 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     m_assembler.mov_r(dest, ARMAssembler::getOp2(1), ARMCondition(cond));
   }
 
+  void compare8(RelationalCondition cond,
+                AbsoluteAddress left,
+                TrustedImm32 right,
+                RegisterID dest) {
+    load8(left.m_ptr, ARMRegisters::S1);
+    compare32(cond, ARMRegisters::S1, right, dest);
+  }
+
   void test32(ResultCondition cond,
               RegisterID reg,
               TrustedImm32 mask,
