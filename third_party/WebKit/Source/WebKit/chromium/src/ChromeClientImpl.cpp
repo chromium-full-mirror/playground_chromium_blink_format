@@ -930,7 +930,7 @@ bool ChromeClientImpl::selectItemAlignmentFollowsMenuWritingDirection() {
 }
 
 bool ChromeClientImpl::hasOpenedPopup() const {
-  return !!m_webView->selectPopup();
+  return m_webView->hasOpenedPopup();
 }
 
 PassRefPtr<PopupMenu> ChromeClientImpl::createPopupMenu(
@@ -947,13 +947,14 @@ PassRefPtr<SearchPopupMenu> ChromeClientImpl::createSearchPopupMenu(
 }
 
 #if ENABLE(PAGE_POPUP)
-PagePopup* ChromeClientImpl::openPagePopup(PagePopupClient*, const IntRect&) {
-  // FIXME: Impelement this.
-  return 0;
+PagePopup* ChromeClientImpl::openPagePopup(
+    PagePopupClient* client,
+    const IntRect& originBoundsInRootView) {
+  return m_webView->openPagePopup(client, originBoundsInRootView);
 }
 
-void ChromeClientImpl::closePagePopup(PagePopup*) {
-  // FIXME: Implement this.
+void ChromeClientImpl::closePagePopup(PagePopup* popup) {
+  m_webView->closePagePopup(popup);
 }
 #endif
 
