@@ -111,7 +111,7 @@ bool GlyphPage::fill(unsigned offset,
       }
     }
     if (lookVariants)
-      substituteWithVerticalGlyphs(fontData, glyphs, bufferLength);
+      substituteWithVerticalGlyphs(fontData, glyphs, length);
   }
 
   unsigned allGlyphs = 0;  // track if any of the glyphIDs are non-zero
