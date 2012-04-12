@@ -123,6 +123,7 @@ void StyleSheetInternal::parserAppendRule(PassRefPtr<StyleRuleBase> rule) {
     // @charset.
     ASSERT(m_childRules.isEmpty());
     m_importRules.append(static_cast<StyleRuleImport*>(rule.get()));
+    m_importRules.last()->setParentStyleSheet(this);
     m_importRules.last()->requestStyleSheet();
     return;
   }
@@ -201,6 +202,7 @@ bool StyleSheetInternal::wrapperInsertRule(PassRefPtr<StyleRuleBase> rule,
       return false;
     m_importRules.insert(childVectorIndex,
                          static_cast<StyleRuleImport*>(rule.get()));
+    m_importRules[childVectorIndex]->setParentStyleSheet(this);
     m_importRules[childVectorIndex]->requestStyleSheet();
     // FIXME: Stylesheet doesn't actually change meaningfully before the
     // imported sheets are loaded.
