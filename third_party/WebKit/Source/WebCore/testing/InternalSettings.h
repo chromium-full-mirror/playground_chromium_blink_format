@@ -89,6 +89,7 @@ class InternalSettings : public RefCounted<InternalSettings>,
                                ExceptionCode&);
   void setEnableScrollAnimator(bool enabled, ExceptionCode&);
   bool scrollAnimatorEnabled(ExceptionCode&);
+  void setCSSExclusionsEnabled(bool enabled, ExceptionCode&);
 
   void restoreTo(Settings*);
 
@@ -101,6 +102,7 @@ class InternalSettings : public RefCounted<InternalSettings>,
 
   double m_originalPasswordEchoDurationInSeconds;
   bool m_originalPasswordEchoEnabled;
+  bool m_originalCSSExclusionsEnabled;
 #if ENABLE(SHADOW_DOM)
   bool m_originalShadowDOMEnabled;
 #endif
