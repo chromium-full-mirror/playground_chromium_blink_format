@@ -646,10 +646,10 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void compare8(RelationalCondition cond,
-                AbsoluteAddress left,
+                Address left,
                 TrustedImm32 right,
                 RegisterID dest) {
-    load8(left.m_ptr, ARMRegisters::S1);
+    load8(left, ARMRegisters::S1);
     compare32(cond, ARMRegisters::S1, right, dest);
   }
 
