@@ -72,6 +72,5 @@ class DateInputType : public BaseDateAndTimeInputType {
 };
 
 }  // namespace WebCore
-
 #endif
 #endif  // DateInputType_h
