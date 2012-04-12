@@ -213,14 +213,20 @@ namespace DFG {
                         NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                        \
                                                                                                                                     \
       /* Nodes for misc operations. */                                                                                              \
-      macro(Breakpoint, NodeMustGenerate | NodeClobbersWorld)                                                                       \
-          macro(CheckHasInstance, NodeMustGenerate)                                                                                 \
-              macro(InstanceOf, NodeResultBoolean) macro(                                                                           \
-                  LogicalNot, NodeResultBoolean | NodeMightClobber)                                                                 \
-                  macro(ToPrimitive,                                                                                                \
-                        NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                        \
-                      macro(StrCat, NodeResultJS | NodeMustGenerate |                                                               \
-                                        NodeHasVarArgs | NodeClobbersWorld)                                                         \
+      macro(Breakpoint, NodeMustGenerate | NodeClobbersWorld) macro(                                                                \
+          CheckHasInstance, NodeMustGenerate) macro(InstanceOf,                                                                     \
+                                                    NodeResultBoolean)                                                              \
+          macro(IsUndefined, NodeResultBoolean) macro(                                                                              \
+              IsBoolean, NodeResultBoolean) macro(IsNumber, NodeResultBoolean)                                                      \
+              macro(IsString, NodeResultBoolean)                                                                                    \
+                  macro(IsObject, NodeResultBoolean)                                                                                \
+                      macro(IsFunction, NodeResultBoolean) macro(                                                                   \
+                          LogicalNot, NodeResultBoolean | NodeMightClobber)                                                         \
+                          macro(ToPrimitive, NodeResultJS | NodeMustGenerate |                                                      \
+                                                 NodeClobbersWorld)                                                                 \
+                              macro(StrCat, NodeResultJS | NodeMustGenerate |                                                       \
+                                                NodeHasVarArgs |                                                                    \
+                                                NodeClobbersWorld)                                                                  \
                                                                                                                                     \
       /* Nodes used for activations. Activation support works by having it                                                          \
          anchored at */ /* epilgoues via TearOffActivation, and all                                                                 \
