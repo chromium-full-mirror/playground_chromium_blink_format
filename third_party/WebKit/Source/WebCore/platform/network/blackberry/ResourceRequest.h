@@ -134,6 +134,9 @@ class ResourceRequest : public ResourceRequestBase {
 
   static TargetType targetTypeFromMimeType(const String& mimeType);
 
+  void clearHTTPContentLength();
+  void clearHTTPContentType();
+
  private:
   friend class ResourceRequestBase;
 
