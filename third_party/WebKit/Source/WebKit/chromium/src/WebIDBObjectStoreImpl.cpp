@@ -69,6 +69,13 @@ void WebIDBObjectStoreImpl::get(const WebIDBKey& key,
                      transaction.getIDBTransactionBackendInterface(), ec);
 }
 
+void WebIDBObjectStoreImpl::get(const WebIDBKeyRange& keyRange,
+                                WebIDBCallbacks* callbacks,
+                                const WebIDBTransaction& transaction,
+                                WebExceptionCode& ec) {
+  // FIXME: not implemented
+}
+
 void WebIDBObjectStoreImpl::put(const WebSerializedScriptValue& value,
                                 const WebIDBKey& key,
                                 PutMode putMode,

@@ -52,6 +52,10 @@ class IDBObjectStoreBackendProxy
                    PassRefPtr<WebCore::IDBCallbacks>,
                    WebCore::IDBTransactionBackendInterface*,
                    WebCore::ExceptionCode&);
+  virtual void get(PassRefPtr<WebCore::IDBKeyRange>,
+                   PassRefPtr<WebCore::IDBCallbacks>,
+                   WebCore::IDBTransactionBackendInterface*,
+                   WebCore::ExceptionCode&);
   virtual void put(PassRefPtr<WebCore::SerializedScriptValue>,
                    PassRefPtr<WebCore::IDBKey>,
                    PutMode,
