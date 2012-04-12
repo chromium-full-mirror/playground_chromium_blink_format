@@ -246,9 +246,6 @@ class WebFrameImpl : public WebFrame, public RefCounted<WebFrameImpl> {
   PassRefPtr<WebCore::Frame> createChildFrame(const WebCore::FrameLoadRequest&,
                                               WebCore::HTMLFrameOwnerElement*);
 
-  void layout();
-  void paint(WebCanvas*, const WebRect&);
-  void paintWithContext(WebCore::GraphicsContext&, const WebRect&);
   void createFrameView();
 
   static WebFrameImpl* fromFrame(WebCore::Frame* frame);
