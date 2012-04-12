@@ -280,8 +280,10 @@ HTMLMediaElement::HTMLMediaElement(const QualifiedName& tagName,
   document->registerForPrivateBrowsingStateChangedCallbacks(this);
 
   if (document->settings() &&
-      document->settings()->mediaPlaybackRequiresUserGesture())
+      document->settings()->mediaPlaybackRequiresUserGesture()) {
     addBehaviorRestriction(RequireUserGestureForRateChangeRestriction);
+    addBehaviorRestriction(RequireUserGestureForLoadRestriction);
+  }
 
 #if ENABLE(MEDIA_SOURCE)
   m_mediaSourceURL.setProtocol(mediaSourceURLProtocol);
@@ -670,15 +672,16 @@ void HTMLMediaElement::load(ExceptionCode& ec) {
   LOG(Media, "HTMLMediaElement::load()");
 
   if (userGestureRequiredForLoad() &&
-      !ScriptController::processingUserGesture())
+      !ScriptController::processingUserGesture()) {
     ec = INVALID_STATE_ERR;
-  else {
-    m_loadInitiatedByUserGesture = ScriptController::processingUserGesture();
-    if (m_loadInitiatedByUserGesture)
-      removeBehaviorsRestrictionsAfterFirstUserGesture();
-    prepareForLoad();
-    loadInternal();
+    return;
   }
+
+  m_loadInitiatedByUserGesture = ScriptController::processingUserGesture();
+  if (m_loadInitiatedByUserGesture)
+    removeBehaviorsRestrictionsAfterFirstUserGesture();
+  prepareForLoad();
+  loadInternal();
   prepareToPlay();
 }
 

@@ -334,4 +334,10 @@ void InternalSettings::setCSSExclusionsEnabled(bool enabled,
   UNUSED_PARAM(ec);
   RuntimeEnabledFeatures::setCSSExclusionsEnabled(enabled);
 }
+
+void InternalSettings::setMediaPlaybackRequiresUserGesture(bool enabled,
+                                                           ExceptionCode& ec) {
+  InternalSettingsGuardForSettings();
+  settings()->setMediaPlaybackRequiresUserGesture(enabled);
+}
 }
