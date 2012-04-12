@@ -753,7 +753,7 @@ TEST(CCLayerTreeHostCommonTest, verifyRenderSurfaceListForClipLayer) {
   RefPtr<LayerChromium> renderSurface1 = LayerChromium::create();
   RefPtr<LayerChromiumWithForcedDrawsContent> child =
       adoptRef(new LayerChromiumWithForcedDrawsContent());
-  renderSurface1->setOpacity(0.9);
+  renderSurface1->setOpacity(0.9f);
 
   const TransformationMatrix identityMatrix;
   setLayerPropertiesForTesting(renderSurface1.get(), identityMatrix,
@@ -881,9 +881,9 @@ TEST(CCLayerTreeHostCommonTest, verifyClipRectCullsRenderSurfaces) {
                                IntSize(20, 20), false);
 
   child->setMasksToBounds(true);
-  child->setOpacity(0.4);
-  grandChild->setOpacity(0.5);
-  greatGrandChild->setOpacity(0.4);
+  child->setOpacity(0.4f);
+  grandChild->setOpacity(0.5f);
+  greatGrandChild->setOpacity(0.4f);
 
   Vector<RefPtr<LayerChromium>> renderSurfaceLayerList;
   Vector<RefPtr<LayerChromium>> dummyLayerList;
@@ -949,9 +949,9 @@ TEST(CCLayerTreeHostCommonTest, verifyClipRectCullsRenderSurfacesCrashRepro) {
                                IntSize(20, 20), false);
 
   child->setMasksToBounds(true);
-  child->setOpacity(0.4);
-  grandChild->setOpacity(0.5);
-  greatGrandChild->setOpacity(0.4);
+  child->setOpacity(0.4f);
+  grandChild->setOpacity(0.5f);
+  greatGrandChild->setOpacity(0.4f);
 
   // Contaminate the grandChild and greatGrandChild's clipRect to reproduce the
   // crash
@@ -1038,11 +1038,11 @@ TEST(CCLayerTreeHostCommonTest, verifyClipRectIsPropagatedCorrectlyToLayers) {
   grandChild4->setMasksToBounds(true);
 
   // Force everyone to be a render surface.
-  child->setOpacity(0.4);
-  grandChild1->setOpacity(0.5);
-  grandChild2->setOpacity(0.5);
-  grandChild3->setOpacity(0.5);
-  grandChild4->setOpacity(0.5);
+  child->setOpacity(0.4f);
+  grandChild1->setOpacity(0.5f);
+  grandChild2->setOpacity(0.5f);
+  grandChild3->setOpacity(0.5f);
+  grandChild4->setOpacity(0.5f);
 
   Vector<RefPtr<LayerChromium>> renderSurfaceLayerList;
   Vector<RefPtr<LayerChromium>> dummyLayerList;
@@ -1144,11 +1144,11 @@ TEST(CCLayerTreeHostCommonTest, verifyClipRectIsPropagatedCorrectlyToSurfaces) {
   grandChild4->setMasksToBounds(true);
 
   // Force everyone to be a render surface.
-  child->setOpacity(0.4);
-  grandChild1->setOpacity(0.5);
-  grandChild2->setOpacity(0.5);
-  grandChild3->setOpacity(0.5);
-  grandChild4->setOpacity(0.5);
+  child->setOpacity(0.4f);
+  grandChild1->setOpacity(0.5f);
+  grandChild2->setOpacity(0.5f);
+  grandChild3->setOpacity(0.5f);
+  grandChild4->setOpacity(0.5f);
 
   Vector<RefPtr<LayerChromium>> renderSurfaceLayerList;
   Vector<RefPtr<LayerChromium>> dummyLayerList;

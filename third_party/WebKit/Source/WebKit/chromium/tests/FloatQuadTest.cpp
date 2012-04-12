@@ -50,7 +50,7 @@ TEST(FloatQuadTest, IsRectilinearTest) {
 
   for (int i = 0; i < numRectilinear; ++i) {
     FloatQuad quad = rectilinearTrans[i].mapQuad(
-        FloatRect(0.01010101, 0.01010101, 100.01010101, 100.01010101));
+        FloatRect(0.01010101f, 0.01010101f, 100.01010101f, 100.01010101f));
     EXPECT_TRUE(quad.isRectilinear());
   }
 
@@ -69,7 +69,7 @@ TEST(FloatQuadTest, IsRectilinearTest) {
 
   for (int i = 0; i < numNonRectilinear; ++i) {
     FloatQuad quad = nonRectilinearTrans[i].mapQuad(
-        FloatRect(0.01010101, 0.01010101, 100.01010101, 100.01010101));
+        FloatRect(0.01010101f, 0.01010101f, 100.01010101f, 100.01010101f));
     EXPECT_FALSE(quad.isRectilinear());
   }
 }
