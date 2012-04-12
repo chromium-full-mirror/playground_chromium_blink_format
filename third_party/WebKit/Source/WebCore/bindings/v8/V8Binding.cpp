@@ -168,6 +168,7 @@ class WebCoreStringResource : public v8::String::ExternalStringResource {
 #endif
 };
 
+#if ENABLE(INSPECTOR)
 void V8BindingPerIsolateData::visitJSExternalStrings(
     DOMWrapperVisitor* visitor) {
   v8::HandleScope handleScope;
@@ -187,6 +188,7 @@ void V8BindingPerIsolateData::visitJSExternalStrings(
   } v8Visitor(visitor);
   v8::V8::VisitExternalResources(&v8Visitor);
 }
+#endif
 
 String v8ValueToWebCoreString(v8::Handle<v8::Value> value) {
   if (value->IsString())

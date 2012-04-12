@@ -155,6 +155,11 @@ inline size_t bitCount(unsigned bits) {
 // gives an error if passed a non-array.
 template <typename T, size_t Size>
 char (&ArrayLengthHelperFunction(T (&)[Size]))[Size];
+// GCC needs some help to deduce a 0 length array.
+#if COMPILER(GCC)
+template <typename T>
+char (&ArrayLengthHelperFunction(T (&)[0]))[0];
+#endif
 #define WTF_ARRAY_LENGTH(array) sizeof(::WTF::ArrayLengthHelperFunction(array))
 
 // Efficient implementation that takes advantage of powers of two.
