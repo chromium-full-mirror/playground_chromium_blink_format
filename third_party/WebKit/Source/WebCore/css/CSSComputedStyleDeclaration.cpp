@@ -55,7 +55,6 @@
 #include "Pair.h"
 #include "Rect.h"
 #include "RenderBox.h"
-#include "RenderLayer.h"
 #include "RenderStyle.h"
 #include "RenderView.h"
 #include "ShadowValue.h"
@@ -589,11 +588,6 @@ static LayoutRect sizingBox(RenderObject* renderer) {
   return box->style()->boxSizing() == BORDER_BOX
              ? box->borderBoxRect()
              : box->computedCSSContentBoxRect();
-}
-
-static inline bool hasCompositedLayer(RenderObject* renderer) {
-  return renderer && renderer->hasLayer() &&
-         toRenderBoxModelObject(renderer)->layer()->isComposited();
 }
 
 static PassRefPtr<CSSValue> computedTransform(RenderObject* renderer,
@@ -1374,7 +1368,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
   RenderObject* renderer = node->renderer();
 
   RefPtr<RenderStyle> style;
-  if (renderer && hasCompositedLayer(renderer) &&
+  if (renderer && renderer->isComposited() &&
       AnimationController::supportsAcceleratedAnimationOfProperty(propertyID)) {
     style = renderer->animation()->getAnimatedStyleForRenderer(renderer);
     if (m_pseudoElementSpecifier) {

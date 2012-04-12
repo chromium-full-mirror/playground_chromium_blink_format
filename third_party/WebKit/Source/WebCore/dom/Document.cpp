@@ -125,8 +125,6 @@
 #include "ProcessingInstruction.h"
 #include "RegisteredEventListener.h"
 #include "RenderArena.h"
-#include "RenderLayer.h"
-#include "RenderLayerBacking.h"
 #include "RenderNamedFlowThread.h"
 #include "RenderTextControl.h"
 #include "RenderView.h"
@@ -1333,14 +1331,14 @@ PassRefPtr<NodeList> Document::nodesFromRect(int centerX,
       allowShadowContent ? AllowShadowContent : DoNotAllowShadowContent;
   HitTestResult result(point, topPadding, rightPadding, bottomPadding,
                        leftPadding, shadowContentFilterPolicy);
-  renderView()->layer()->hitTest(request, result);
+  renderView()->hitTest(request, result);
 
   return StaticHashSetNodeList::adopt(result.rectBasedTestResult());
 }
 
 PassRefPtr<NodeList> Document::handleZeroPadding(const HitTestRequest& request,
                                                  HitTestResult& result) const {
-  renderView()->layer()->hitTest(request, result);
+  renderView()->hitTest(request, result);
 
   Node* node = result.innerNode();
   if (!node)
@@ -1373,7 +1371,7 @@ static Node* nodeFromPoint(Frame* frame,
 
   HitTestRequest request(HitTestRequest::ReadOnly | HitTestRequest::Active);
   HitTestResult result(point);
-  renderView->layer()->hitTest(request, result);
+  renderView->hitTest(request, result);
 
   if (localPoint)
     *localPoint = result.localPoint();
@@ -3053,7 +3051,7 @@ MouseEventWithHitTestResults Document::prepareMouseEvent(
     return MouseEventWithHitTestResults(event, HitTestResult(LayoutPoint()));
 
   HitTestResult result(documentPoint);
-  renderView()->layer()->hitTest(request, result);
+  renderView()->hitTest(request, result);
 
   if (!request.readOnly())
     updateStyleIfNeeded();

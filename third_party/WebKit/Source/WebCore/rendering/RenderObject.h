@@ -717,6 +717,8 @@ class RenderObject : public CachedImageClient {
   void collectDashboardRegions(Vector<DashboardRegionValue>&);
 #endif
 
+  bool isComposited() const;
+
   bool hitTest(const HitTestRequest&,
                HitTestResult&,
                const LayoutPoint& pointInContainer,

@@ -75,6 +75,10 @@ RenderView::RenderView(Node* node, FrameView* view)
 
 RenderView::~RenderView() {}
 
+bool RenderView::hitTest(const HitTestRequest& request, HitTestResult& result) {
+  return layer()->hitTest(request, result);
+}
+
 void RenderView::computeLogicalHeight() {
   if (!printing() && m_frameView)
     setLogicalHeight(viewLogicalHeight());
