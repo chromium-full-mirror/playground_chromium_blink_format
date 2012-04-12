@@ -43,28 +43,29 @@ class FontPlatformDataPrivate : public RefCounted<FontPlatformDataPrivate> {
 
  public:
   FontPlatformDataPrivate()
+#if !HAVE(QRAWFONT)
       : size(font.pixelSize()),
-        bold(font.bold()),
-        oblique(false),
-        isDeletedValue(false) {}
-  FontPlatformDataPrivate(const float size, const bool bold, const bool oblique)
-      : size(size), bold(bold), oblique(oblique), isDeletedValue(false) {}
-  FontPlatformDataPrivate(const QFont& font)
-      : font(font)
-#if HAVE(QRAWFONT)
-        ,
-        rawFont(QRawFont::fromFont(font, QFontDatabase::Any))
+        bold(font.bold())
+#else
+      : size(0),
+        bold(false)
 #endif
         ,
-        size(font.pixelSize()),
-        bold(font.bold()),
         oblique(false),
         isDeletedValue(false) {
   }
-#if HAVE(QRAWFONT)
+  FontPlatformDataPrivate(const float size, const bool bold, const bool oblique)
+      : size(size), bold(bold), oblique(oblique), isDeletedValue(false) {}
+#if !HAVE(QRAWFONT)
+  FontPlatformDataPrivate(const QFont& font)
+      : font(font),
+        size(font.pixelSize()),
+        bold(font.bold()),
+        oblique(false),
+        isDeletedValue(false) {}
+#else
   FontPlatformDataPrivate(const QRawFont& rawFont)
-      : font(),
-        rawFont(rawFont),
+      : rawFont(rawFont),
         size(rawFont.pixelSize()),
         bold(rawFont.weight() >= QFont::Bold),
         oblique(false),
@@ -73,8 +74,9 @@ class FontPlatformDataPrivate : public RefCounted<FontPlatformDataPrivate> {
   FontPlatformDataPrivate(WTF::HashTableDeletedValueType)
       : isDeletedValue(true) {}
 
+#if !HAVE(QRAWFONT)
   QFont font;
-#if HAVE(QRAWFONT)
+#else
   QRawFont rawFont;
 #endif
   float size;
@@ -92,9 +94,10 @@ class FontPlatformData {
                    const AtomicString& familyName,
                    int wordSpacing = 0,
                    int letterSpacing = 0);
+#if !HAVE(QRAWFONT)
   FontPlatformData(const QFont& font)
       : m_data(adoptRef(new FontPlatformDataPrivate(font))) {}
-#if HAVE(QRAWFONT)
+#else
   FontPlatformData(const FontPlatformData&, float size);
   FontPlatformData(const QRawFont& rawFont)
       : m_data(adoptRef(new FontPlatformDataPrivate(rawFont))) {}
@@ -110,13 +113,14 @@ class FontPlatformData {
     return m_data && m_data->isDeletedValue;
   }
 
+#if !HAVE(QRAWFONT)
   QFont font() const {
     Q_ASSERT(!isHashTableDeletedValue());
     if (!m_data)
       return QFont();
     return m_data->font;
   }
-#if HAVE(QRAWFONT)
+#else
   QRawFont rawFont() const {
     Q_ASSERT(!isHashTableDeletedValue());
     if (!m_data)
