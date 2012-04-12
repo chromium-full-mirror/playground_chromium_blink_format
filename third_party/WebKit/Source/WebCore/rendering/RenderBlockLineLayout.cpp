@@ -2381,6 +2381,7 @@ static inline float textWidth(RenderText* text,
   run.setCharactersLength(text->textLength() - from);
   ASSERT(run.charactersLength() >= run.length());
 
+  run.setCharacterScanForCodePath(!text->canUseSimpleFontCodePath());
   run.setAllowTabs(!collapseWhiteSpace);
   run.setXPos(xPos);
   return font.width(run);

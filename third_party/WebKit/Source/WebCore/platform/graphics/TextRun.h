@@ -67,6 +67,7 @@ class TextRun {
                                                 ForbidLeadingExpansion,
           TextDirection direction = LTR,
           bool directionalOverride = false,
+          bool characterScanForCodePath = true,
           RoundingHacks roundingHacks = RunRounding | WordRounding)
       : m_characters(c),
         m_charactersLength(len),
@@ -82,6 +83,7 @@ class TextRun {
         m_allowTabs(allowTabs),
         m_direction(direction),
         m_directionalOverride(directionalOverride),
+        m_characterScanForCodePath(characterScanForCodePath),
         m_applyRunRounding((roundingHacks & RunRounding) &&
                            s_allowsRoundingHacks),
         m_applyWordRounding((roundingHacks & WordRounding) &&
@@ -97,6 +99,7 @@ class TextRun {
                                                 ForbidLeadingExpansion,
           TextDirection direction = LTR,
           bool directionalOverride = false,
+          bool characterScanForCodePath = true,
           RoundingHacks roundingHacks = RunRounding | WordRounding)
       : m_characters(s.characters()),
         m_charactersLength(s.length()),
@@ -112,6 +115,7 @@ class TextRun {
         m_allowTabs(allowTabs),
         m_direction(direction),
         m_directionalOverride(directionalOverride),
+        m_characterScanForCodePath(characterScanForCodePath),
         m_applyRunRounding((roundingHacks & RunRounding) &&
                            s_allowsRoundingHacks),
         m_applyWordRounding((roundingHacks & WordRounding) &&
@@ -162,6 +166,7 @@ class TextRun {
   bool rtl() const { return m_direction == RTL; }
   bool ltr() const { return m_direction == LTR; }
   bool directionalOverride() const { return m_directionalOverride; }
+  bool characterScanForCodePath() const { return m_characterScanForCodePath; }
   bool applyRunRounding() const { return m_applyRunRounding; }
   bool applyWordRounding() const { return m_applyWordRounding; }
   bool spacingDisabled() const { return m_disableSpacing; }
@@ -173,6 +178,9 @@ class TextRun {
   void setDirection(TextDirection direction) { m_direction = direction; }
   void setDirectionalOverride(bool override) {
     m_directionalOverride = override;
+  }
+  void setCharacterScanForCodePath(bool scan) {
+    m_characterScanForCodePath = scan;
   }
 
   class RenderingContext : public RefCounted<RenderingContext> {
@@ -234,6 +242,7 @@ class TextRun {
   TextDirection m_direction;
   bool m_directionalOverride;  // Was this direction set by an override
                                // character.
+  bool m_characterScanForCodePath;
   bool m_applyRunRounding;
   bool m_applyWordRounding;
   bool m_disableSpacing;

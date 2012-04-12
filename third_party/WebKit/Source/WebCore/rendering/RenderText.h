@@ -172,6 +172,7 @@ class RenderText : public RenderObject {
   virtual void computePreferredLogicalWidths(float leadWidth);
   bool isAllCollapsibleWhitespace();
 
+  bool canUseSimpleFontCodePath() const { return m_canUseSimpleFontCodePath; }
   bool knownToHaveNoOverflowAndNoFallbackFonts() const {
     return m_knownToHaveNoOverflowAndNoFallbackFonts;
   }
@@ -194,6 +195,8 @@ class RenderText : public RenderObject {
       float leadWidth,
       HashSet<const SimpleFontData*>& fallbackFonts,
       GlyphOverflow&);
+
+  bool computeCanUseSimpleFontCodePath() const;
 
   // Make length() private so that callers that have a RenderText*
   // will use the more efficient textLength() instead, while
@@ -252,6 +255,7 @@ class RenderText : public RenderObject {
   // or removed).
   bool m_containsReversedText : 1;
   bool m_isAllASCII : 1;
+  bool m_canUseSimpleFontCodePath : 1;
   mutable bool m_knownToHaveNoOverflowAndNoFallbackFonts : 1;
   bool m_needsTranscoding : 1;
 };

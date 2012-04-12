@@ -230,6 +230,7 @@ class Font {
 
   enum CodePath { Auto, Simple, Complex, SimpleWithGlyphOverflow };
   CodePath codePath(const TextRun&) const;
+  static CodePath characterRangeCodePath(const UChar*, unsigned len);
 
  private:
   enum ForTextEmphasisOrNot { NotForTextEmphasis, ForTextEmphasis };

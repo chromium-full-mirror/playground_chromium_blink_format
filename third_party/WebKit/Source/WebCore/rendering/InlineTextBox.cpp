@@ -1607,7 +1607,8 @@ TextRun InlineTextBox::constructTextRun(
 
   TextRun run(characters, length, textRenderer->allowTabs(), textPos(),
               expansion(), expansionBehavior(), direction(),
-              dirOverride() || style->rtlOrdering() == VisualOrder);
+              dirOverride() || style->rtlOrdering() == VisualOrder,
+              !textRenderer->canUseSimpleFontCodePath());
   if (textRunNeedsRenderingContext(font))
     run.setRenderingContext(SVGTextRunRenderingContext::create(textRenderer));
 
