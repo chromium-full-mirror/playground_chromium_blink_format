@@ -323,7 +323,7 @@ void HTMLTrackElement::textTrackAddCues(TextTrack* track,
 void HTMLTrackElement::textTrackRemoveCues(TextTrack* track,
                                            const TextTrackCueList* cues) {
   if (HTMLMediaElement* parent = mediaElement())
-    return parent->textTrackAddCues(track, cues);
+    return parent->textTrackRemoveCues(track, cues);
 }
 
 void HTMLTrackElement::textTrackAddCue(TextTrack* track,
