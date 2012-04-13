@@ -134,12 +134,12 @@ String Location::hash() const {
                                       : "#" + fragmentIdentifier;
 }
 
-void Location::setHref(const String& urlString,
+void Location::setHref(const String& url,
                        DOMWindow* activeWindow,
                        DOMWindow* firstWindow) {
   if (!m_frame)
     return;
-  m_frame->domWindow()->setLocation(urlString, activeWindow, firstWindow);
+  setLocation(url, activeWindow, firstWindow);
 }
 
 void Location::setProtocol(const String& protocol,
@@ -153,7 +153,7 @@ void Location::setProtocol(const String& protocol,
     ec = SYNTAX_ERR;
     return;
   }
-  m_frame->domWindow()->setLocation(url.string(), activeWindow, firstWindow);
+  setLocation(url.string(), activeWindow, firstWindow);
 }
 
 void Location::setHost(const String& host,
@@ -163,7 +163,7 @@ void Location::setHost(const String& host,
     return;
   KURL url = m_frame->document()->url();
   url.setHostAndPort(host);
-  m_frame->domWindow()->setLocation(url.string(), activeWindow, firstWindow);
+  setLocation(url.string(), activeWindow, firstWindow);
 }
 
 void Location::setHostname(const String& hostname,
@@ -173,7 +173,7 @@ void Location::setHostname(const String& hostname,
     return;
   KURL url = m_frame->document()->url();
   url.setHost(hostname);
-  m_frame->domWindow()->setLocation(url.string(), activeWindow, firstWindow);
+  setLocation(url.string(), activeWindow, firstWindow);
 }
 
 void Location::setPort(const String& portString,
@@ -187,7 +187,7 @@ void Location::setPort(const String& portString,
     url.removePort();
   else
     url.setPort(port);
-  m_frame->domWindow()->setLocation(url.string(), activeWindow, firstWindow);
+  setLocation(url.string(), activeWindow, firstWindow);
 }
 
 void Location::setPathname(const String& pathname,
@@ -197,7 +197,7 @@ void Location::setPathname(const String& pathname,
     return;
   KURL url = m_frame->document()->url();
   url.setPath(pathname);
-  m_frame->domWindow()->setLocation(url.string(), activeWindow, firstWindow);
+  setLocation(url.string(), activeWindow, firstWindow);
 }
 
 void Location::setSearch(const String& search,
@@ -207,7 +207,7 @@ void Location::setSearch(const String& search,
     return;
   KURL url = m_frame->document()->url();
   url.setQuery(search);
-  m_frame->domWindow()->setLocation(url.string(), activeWindow, firstWindow);
+  setLocation(url.string(), activeWindow, firstWindow);
 }
 
 void Location::setHash(const String& hash,
@@ -226,23 +226,25 @@ void Location::setHash(const String& hash,
   // cases where fragment identifiers are ignored or invalid.
   if (equalIgnoringNullity(oldFragmentIdentifier, url.fragmentIdentifier()))
     return;
-  m_frame->domWindow()->setLocation(url.string(), activeWindow, firstWindow);
+  setLocation(url.string(), activeWindow, firstWindow);
 }
 
-void Location::assign(const String& urlString,
+void Location::assign(const String& url,
                       DOMWindow* activeWindow,
                       DOMWindow* firstWindow) {
   if (!m_frame)
     return;
-  m_frame->domWindow()->setLocation(urlString, activeWindow, firstWindow);
+  setLocation(url, activeWindow, firstWindow);
 }
 
-void Location::replace(const String& urlString,
+void Location::replace(const String& url,
                        DOMWindow* activeWindow,
                        DOMWindow* firstWindow) {
   if (!m_frame)
     return;
-  m_frame->domWindow()->setLocation(urlString, activeWindow, firstWindow,
+  // Note: We call DOMWindow::setLocation directly here because replace() always
+  // operates on the current frame.
+  m_frame->domWindow()->setLocation(url, activeWindow, firstWindow,
                                     LockHistoryAndBackForwardList);
 }
 
@@ -263,6 +265,19 @@ void Location::reload(DOMWindow* activeWindow) {
   if (protocolIsJavaScript(m_frame->document()->url()))
     return;
   m_frame->navigationScheduler()->scheduleRefresh();
+}
+
+void Location::setLocation(const String& url,
+                           DOMWindow* activeWindow,
+                           DOMWindow* firstWindow) {
+  ASSERT(m_frame);
+  // We call findFrameForNavigation to handle the case of a seamless iframe
+  // correctly.
+  Frame* frame = m_frame->loader()->findFrameForNavigation(
+      String(), activeWindow->document());
+  if (!frame)
+    return;
+  frame->domWindow()->setLocation(url, activeWindow, firstWindow);
 }
 
 }  // namespace WebCore

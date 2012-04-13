@@ -88,6 +88,10 @@ class Location : public RefCounted<Location>, public DOMWindowProperty {
  private:
   explicit Location(Frame*);
 
+  void setLocation(const String&,
+                   DOMWindow* activeWindow,
+                   DOMWindow* firstWindow);
+
   const KURL& url() const;
 };
 

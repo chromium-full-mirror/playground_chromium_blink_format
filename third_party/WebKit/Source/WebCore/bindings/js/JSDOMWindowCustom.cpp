@@ -508,7 +508,8 @@ void JSDOMWindow::setLocation(ExecState* exec, JSValue value) {
   if (exec->hadException())
     return;
 
-  impl()->setLocation(ustringToString(locationString), activeDOMWindow(exec),
+  if (Location* location = impl()->location())
+    location->setHref(ustringToString(locationString), activeDOMWindow(exec),
                       firstDOMWindow(exec));
 }
 
