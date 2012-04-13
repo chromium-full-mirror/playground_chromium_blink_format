@@ -80,7 +80,8 @@ QQuickWebViewPrivate::QQuickWebViewPrivate(QQuickWebView* viewport)
       m_renderToOffscreenBuffer(false),
       m_loadStartedSignalSent(false),
       m_dialogActive(false) {
-  viewport->setFlags(QQuickItem::ItemClipsChildrenToShape);
+  viewport->setClip(true);
+  viewport->setPixelAligned(true);
   QObject::connect(viewport, SIGNAL(visibleChanged()), viewport,
                    SLOT(_q_onVisibleChanged()));
   QObject::connect(viewport, SIGNAL(urlChanged()), viewport,
@@ -1057,7 +1058,6 @@ QQuickWebView::QQuickWebView(WKContextRef contextRef,
       m_experimental(new QQuickWebViewExperimental(this)) {
   Q_D(QQuickWebView);
   d->initialize(contextRef, pageGroupRef);
-  setClip(true);
 }
 
 QQuickWebView::~QQuickWebView() {}
