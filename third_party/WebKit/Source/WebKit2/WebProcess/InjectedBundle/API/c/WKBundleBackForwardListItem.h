@@ -50,6 +50,9 @@ WKBundleBackForwardListItemCopyTarget(WKBundleBackForwardListItemRef item);
 WK_EXPORT bool WKBundleBackForwardListItemIsTargetItem(
     WKBundleBackForwardListItemRef item);
 
+WK_EXPORT bool WKBundleBackForwardListItemIsInPageCache(
+    WKBundleBackForwardListItemRef item);
+
 WK_EXPORT WKArrayRef
 WKBundleBackForwardListItemCopyChildren(WKBundleBackForwardListItemRef item);
 

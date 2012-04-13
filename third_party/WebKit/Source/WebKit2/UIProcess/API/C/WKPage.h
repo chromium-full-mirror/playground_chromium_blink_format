@@ -151,6 +151,7 @@ typedef void (*WKPageDidNewFirstVisuallyNonEmptyLayoutCallback)(
 typedef void (*WKPageWillGoToBackForwardListItemCallback)(
     WKPageRef page,
     WKBackForwardListItemRef item,
+    WKTypeRef userData,
     const void* clientInfo);
 
 struct WKPageLoaderClient {

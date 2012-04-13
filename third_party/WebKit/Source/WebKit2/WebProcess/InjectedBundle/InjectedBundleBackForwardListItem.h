@@ -53,6 +53,7 @@ class InjectedBundleBackForwardListItem : public APIObject {
 
   const String& target() const { return m_item->target(); }
   bool isTargetItem() const { return m_item->isTargetItem(); }
+  bool isInPageCache() const { return m_item->isInPageCache(); }
 
   PassRefPtr<ImmutableArray> children() const;
 
