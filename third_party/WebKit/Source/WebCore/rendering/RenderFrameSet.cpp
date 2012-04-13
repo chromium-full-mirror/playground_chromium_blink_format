@@ -233,7 +233,7 @@ void RenderFrameSet::layOutAxis(GridAxis& axis,
     // Count the total length of all of the fixed columns/rows -> totalFixed
     // Count the number of columns/rows which are fixed -> countFixed
     if (grid[i].isFixed()) {
-      gridLayout[i] = max(grid[i].value(), 0);
+      gridLayout[i] = max(grid[i].intValue(), 0);
       totalFixed += gridLayout[i];
       countFixed++;
     }
@@ -242,7 +242,7 @@ void RenderFrameSet::layOutAxis(GridAxis& axis,
     // totalPercent
     // Count the number of columns/rows which are percentages -> countPercent
     if (grid[i].isPercent()) {
-      gridLayout[i] = max(valueForLength(grid[i], availableLen), 0);
+      gridLayout[i] = max(intValueForLength(grid[i], availableLen), 0);
       totalPercent += gridLayout[i];
       countPercent++;
     }
@@ -251,7 +251,7 @@ void RenderFrameSet::layOutAxis(GridAxis& axis,
     // totalRelative
     // Count the number of columns/rows which are relative -> countRelative
     if (grid[i].isRelative()) {
-      totalRelative += max(grid[i].value(), 1);
+      totalRelative += max(grid[i].intValue(), 1);
       countRelative++;
     }
   }
@@ -303,7 +303,7 @@ void RenderFrameSet::layOutAxis(GridAxis& axis,
     for (int i = 0; i < gridLen; ++i) {
       if (grid[i].isRelative()) {
         gridLayout[i] =
-            (max(grid[i].value(), 1) * remainingRelative) / totalRelative;
+            (max(grid[i].intValue(), 1) * remainingRelative) / totalRelative;
         remainingLen -= gridLayout[i];
         lastRelative = i;
       }

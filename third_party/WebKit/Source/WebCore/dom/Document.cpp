@@ -1924,16 +1924,16 @@ void Document::pageSizeAndMarginsInPixels(int pageIndex,
   // http://www.w3.org/TR/CSS2/box.html#margin-properties
   marginTop = style->marginTop().isAuto()
                   ? marginTop
-                  : valueForLength(style->marginTop(), width, view);
+                  : intValueForLength(style->marginTop(), width, view);
   marginRight = style->marginRight().isAuto()
                     ? marginRight
-                    : valueForLength(style->marginRight(), width, view);
+                    : intValueForLength(style->marginRight(), width, view);
   marginBottom = style->marginBottom().isAuto()
                      ? marginBottom
-                     : valueForLength(style->marginBottom(), width, view);
+                     : intValueForLength(style->marginBottom(), width, view);
   marginLeft = style->marginLeft().isAuto()
                    ? marginLeft
-                   : valueForLength(style->marginLeft(), width, view);
+                   : intValueForLength(style->marginLeft(), width, view);
 }
 
 void Document::setIsViewSource(bool isViewSource) {

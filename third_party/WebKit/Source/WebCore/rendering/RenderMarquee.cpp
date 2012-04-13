@@ -299,7 +299,7 @@ void RenderMarquee::timerFired(Timer<RenderMarquee>*) {
     bool positive = range > 0;
     int clientSize = (isHorizontal() ? m_layer->renderBox()->clientWidth()
                                      : m_layer->renderBox()->clientHeight());
-    int increment = abs(valueForLength(
+    int increment = abs(intValueForLength(
         m_layer->renderer()->style()->marqueeIncrement(), clientSize));
     int currentPos =
         (isHorizontal() ? m_layer->scrollXOffset() : m_layer->scrollYOffset());
