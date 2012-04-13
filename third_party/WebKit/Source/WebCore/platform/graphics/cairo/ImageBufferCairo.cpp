@@ -201,12 +201,14 @@ PassRefPtr<ByteArray> getImageData(const IntRect& rect,
 }
 
 PassRefPtr<ByteArray> ImageBuffer::getUnmultipliedImageData(
-    const IntRect& rect) const {
+    const IntRect& rect,
+    CoordinateSystem) const {
   return getImageData<Unmultiplied>(rect, m_data, m_size);
 }
 
 PassRefPtr<ByteArray> ImageBuffer::getPremultipliedImageData(
-    const IntRect& rect) const {
+    const IntRect& rect,
+    CoordinateSystem) const {
   return getImageData<Premultiplied>(rect, m_data, m_size);
 }
 
@@ -214,7 +216,8 @@ void ImageBuffer::putByteArray(Multiply multiplied,
                                ByteArray* source,
                                const IntSize& sourceSize,
                                const IntRect& sourceRect,
-                               const IntPoint& destPoint) {
+                               const IntPoint& destPoint,
+                               CoordinateSystem) {
   ASSERT(cairo_surface_get_type(m_data.m_surface) == CAIRO_SURFACE_TYPE_IMAGE);
 
   unsigned char* dataDst = cairo_image_surface_get_data(m_data.m_surface);
@@ -277,7 +280,9 @@ static cairo_status_t writeFunction(void* closure,
   return CAIRO_STATUS_SUCCESS;
 }
 
-String ImageBuffer::toDataURL(const String& mimeType, const double*) const {
+String ImageBuffer::toDataURL(const String& mimeType,
+                              const double*,
+                              CoordinateSystem) const {
   cairo_surface_t* image = cairo_get_target(context()->platformContext()->cr());
   if (!image)
     return "data:,";

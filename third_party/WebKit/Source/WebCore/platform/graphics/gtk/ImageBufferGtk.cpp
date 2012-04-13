@@ -65,7 +65,8 @@ static bool encodeImage(cairo_surface_t* surface,
 }
 
 String ImageBuffer::toDataURL(const String& mimeType,
-                              const double* quality) const {
+                              const double* quality,
+                              CoordinateSystem) const {
   ASSERT(MIMETypeRegistry::isSupportedImageMIMETypeForEncoding(mimeType));
 
   GOwnPtr<gchar> buffer(0);

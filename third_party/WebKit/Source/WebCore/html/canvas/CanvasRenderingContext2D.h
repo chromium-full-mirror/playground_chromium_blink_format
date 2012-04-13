@@ -34,6 +34,7 @@
 #include "FloatSize.h"
 #include "Font.h"
 #include "GraphicsTypes.h"
+#include "ImageBuffer.h"
 #include "Path.h"
 #include "PlatformString.h"
 #include <wtf/Vector.h>
@@ -331,6 +332,11 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
                                      float sw,
                                      float sh,
                                      ExceptionCode&) const;
+  PassRefPtr<ImageData> webkitGetImageDataHD(float sx,
+                                             float sy,
+                                             float sw,
+                                             float sh,
+                                             ExceptionCode&) const;
   void putImageData(ImageData*, float dx, float dy, ExceptionCode&);
   void putImageData(ImageData*,
                     float dx,
@@ -340,6 +346,15 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
                     float dirtyWidth,
                     float dirtyHeight,
                     ExceptionCode&);
+  void webkitPutImageDataHD(ImageData*, float dx, float dy, ExceptionCode&);
+  void webkitPutImageDataHD(ImageData*,
+                            float dx,
+                            float dy,
+                            float dirtyX,
+                            float dirtyY,
+                            float dirtyWidth,
+                            float dirtyHeight,
+                            ExceptionCode&);
 
   float webkitBackingStorePixelRatio() const {
     return canvas()->deviceScaleFactor();
@@ -469,6 +484,22 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
                                      CompositeOperator);
 
   void prepareGradientForDashboard(CanvasGradient* gradient) const;
+
+  PassRefPtr<ImageData> getImageData(ImageBuffer::CoordinateSystem,
+                                     float sx,
+                                     float sy,
+                                     float sw,
+                                     float sh,
+                                     ExceptionCode&) const;
+  void putImageData(ImageData*,
+                    ImageBuffer::CoordinateSystem,
+                    float dx,
+                    float dy,
+                    float dirtyX,
+                    float dirtyY,
+                    float dirtyWidth,
+                    float dirtyHeight,
+                    ExceptionCode&);
 
   Vector<State, 1> m_stateStack;
   bool m_usesCSSCompatibilityParseMode;

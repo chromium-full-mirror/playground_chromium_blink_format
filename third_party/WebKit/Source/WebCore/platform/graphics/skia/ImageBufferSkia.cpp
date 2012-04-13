@@ -271,13 +271,15 @@ PassRefPtr<ByteArray> getImageData(const IntRect& rect,
 }
 
 PassRefPtr<ByteArray> ImageBuffer::getUnmultipliedImageData(
-    const IntRect& rect) const {
+    const IntRect& rect,
+    CoordinateSystem) const {
   return getImageData<Unmultiplied>(
       rect, context()->platformContext()->canvas(), m_size);
 }
 
 PassRefPtr<ByteArray> ImageBuffer::getPremultipliedImageData(
-    const IntRect& rect) const {
+    const IntRect& rect,
+    CoordinateSystem) const {
   return getImageData<Premultiplied>(
       rect, context()->platformContext()->canvas(), m_size);
 }
@@ -286,7 +288,8 @@ void ImageBuffer::putByteArray(Multiply multiplied,
                                ByteArray* source,
                                const IntSize& sourceSize,
                                const IntRect& sourceRect,
-                               const IntPoint& destPoint) {
+                               const IntPoint& destPoint,
+                               CoordinateSystem) {
   SkCanvas* canvas = context()->platformContext()->canvas();
   ASSERT(sourceRect.width() > 0);
   ASSERT(sourceRect.height() > 0);
@@ -361,7 +364,8 @@ static bool encodeImage(T& source,
 }
 
 String ImageBuffer::toDataURL(const String& mimeType,
-                              const double* quality) const {
+                              const double* quality,
+                              CoordinateSystem) const {
   ASSERT(MIMETypeRegistry::isSupportedImageMIMETypeForEncoding(mimeType));
 
   Vector<char> encodedImage;

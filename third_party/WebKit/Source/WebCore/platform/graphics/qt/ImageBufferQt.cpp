@@ -286,12 +286,14 @@ PassRefPtr<ByteArray> getImageData(const IntRect& rect,
 }
 
 PassRefPtr<ByteArray> ImageBuffer::getUnmultipliedImageData(
-    const IntRect& rect) const {
+    const IntRect& rect,
+    CoordinateSystem) const {
   return getImageData<Unmultiplied>(rect, m_data, m_size);
 }
 
 PassRefPtr<ByteArray> ImageBuffer::getPremultipliedImageData(
-    const IntRect& rect) const {
+    const IntRect& rect,
+    CoordinateSystem) const {
   return getImageData<Premultiplied>(rect, m_data, m_size);
 }
 
@@ -314,7 +316,8 @@ void ImageBuffer::putByteArray(Multiply multiplied,
                                ByteArray* source,
                                const IntSize& sourceSize,
                                const IntRect& sourceRect,
-                               const IntPoint& destPoint) {
+                               const IntPoint& destPoint,
+                               CoordinateSystem) {
   ASSERT(sourceRect.width() > 0);
   ASSERT(sourceRect.height() > 0);
 
@@ -414,7 +417,8 @@ static bool encodeImage(const QPixmap& pixmap,
 }
 
 String ImageBuffer::toDataURL(const String& mimeType,
-                              const double* quality) const {
+                              const double* quality,
+                              CoordinateSystem) const {
   ASSERT(MIMETypeRegistry::isSupportedImageMIMETypeForEncoding(mimeType));
 
   // QImageWriter does not support mimetypes. It does support Qt image formats

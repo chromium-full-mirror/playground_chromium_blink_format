@@ -52,7 +52,6 @@
 #include "HTMLMediaElement.h"
 #include "HTMLNames.h"
 #include "HTMLVideoElement.h"
-#include "ImageBuffer.h"
 #include "ImageData.h"
 #include "KURL.h"
 #include "Page.h"
@@ -1940,6 +1939,26 @@ PassRefPtr<ImageData> CanvasRenderingContext2D::getImageData(
     float sw,
     float sh,
     ExceptionCode& ec) const {
+  return getImageData(ImageBuffer::LogicalCoordinateSystem, sx, sy, sw, sh, ec);
+}
+
+PassRefPtr<ImageData> CanvasRenderingContext2D::webkitGetImageDataHD(
+    float sx,
+    float sy,
+    float sw,
+    float sh,
+    ExceptionCode& ec) const {
+  return getImageData(ImageBuffer::BackingStoreCoordinateSystem, sx, sy, sw, sh,
+                      ec);
+}
+
+PassRefPtr<ImageData> CanvasRenderingContext2D::getImageData(
+    ImageBuffer::CoordinateSystem coordinateSystem,
+    float sx,
+    float sy,
+    float sw,
+    float sh,
+    ExceptionCode& ec) const {
   if (!canvas()->originClean()) {
     DEFINE_STATIC_LOCAL(String, consoleMessage,
                         ("Unable to get image data from canvas because the "
@@ -1949,6 +1968,7 @@ PassRefPtr<ImageData> CanvasRenderingContext2D::getImageData(
     ec = SECURITY_ERR;
     return 0;
   }
+
   if (!sw || !sh) {
     ec = INDEX_SIZE_ERR;
     return 0;
@@ -1980,7 +2000,8 @@ PassRefPtr<ImageData> CanvasRenderingContext2D::getImageData(
   if (!buffer)
     return createEmptyImageData(imageDataRect.size());
 
-  RefPtr<ByteArray> byteArray = buffer->getUnmultipliedImageData(imageDataRect);
+  RefPtr<ByteArray> byteArray =
+      buffer->getUnmultipliedImageData(imageDataRect, coordinateSystem);
   if (!byteArray)
     return 0;
 
@@ -1998,6 +2019,17 @@ void CanvasRenderingContext2D::putImageData(ImageData* data,
   putImageData(data, dx, dy, 0, 0, data->width(), data->height(), ec);
 }
 
+void CanvasRenderingContext2D::webkitPutImageDataHD(ImageData* data,
+                                                    float dx,
+                                                    float dy,
+                                                    ExceptionCode& ec) {
+  if (!data) {
+    ec = TYPE_MISMATCH_ERR;
+    return;
+  }
+  webkitPutImageDataHD(data, dx, dy, 0, 0, data->width(), data->height(), ec);
+}
+
 void CanvasRenderingContext2D::putImageData(ImageData* data,
                                             float dx,
                                             float dy,
@@ -2006,6 +2038,32 @@ void CanvasRenderingContext2D::putImageData(ImageData* data,
                                             float dirtyWidth,
                                             float dirtyHeight,
                                             ExceptionCode& ec) {
+  putImageData(data, ImageBuffer::LogicalCoordinateSystem, dx, dy, dirtyX,
+               dirtyY, dirtyWidth, dirtyHeight, ec);
+}
+
+void CanvasRenderingContext2D::webkitPutImageDataHD(ImageData* data,
+                                                    float dx,
+                                                    float dy,
+                                                    float dirtyX,
+                                                    float dirtyY,
+                                                    float dirtyWidth,
+                                                    float dirtyHeight,
+                                                    ExceptionCode& ec) {
+  putImageData(data, ImageBuffer::BackingStoreCoordinateSystem, dx, dy, dirtyX,
+               dirtyY, dirtyWidth, dirtyHeight, ec);
+}
+
+void CanvasRenderingContext2D::putImageData(
+    ImageData* data,
+    ImageBuffer::CoordinateSystem coordinateSystem,
+    float dx,
+    float dy,
+    float dirtyX,
+    float dirtyY,
+    float dirtyWidth,
+    float dirtyHeight,
+    ExceptionCode& ec) {
   if (!data) {
     ec = TYPE_MISMATCH_ERR;
     return;
@@ -2035,7 +2093,10 @@ void CanvasRenderingContext2D::putImageData(ImageData* data,
   IntSize destOffset(static_cast<int>(dx), static_cast<int>(dy));
   IntRect destRect = enclosingIntRect(clipRect);
   destRect.move(destOffset);
-  destRect.intersect(IntRect(IntPoint(), buffer->internalSize()));
+  destRect.intersect(IntRect(
+      IntPoint(), coordinateSystem == ImageBuffer::LogicalCoordinateSystem
+                      ? buffer->logicalSize()
+                      : buffer->internalSize()));
   if (destRect.isEmpty())
     return;
   IntRect sourceRect(destRect);
@@ -2043,7 +2104,13 @@ void CanvasRenderingContext2D::putImageData(ImageData* data,
 
   buffer->putByteArray(Unmultiplied, data->data()->data(),
                        IntSize(data->width(), data->height()), sourceRect,
-                       IntPoint(destOffset));
+                       IntPoint(destOffset), coordinateSystem);
+
+  if (coordinateSystem == ImageBuffer::BackingStoreCoordinateSystem) {
+    FloatRect dirtyRect = destRect;
+    dirtyRect.scale(1 / canvas()->deviceScaleFactor());
+    destRect = enclosingIntRect(dirtyRect);
+  }
   didDraw(destRect,
           CanvasDidDrawApplyNone);  // ignore transform, shadow and clip
 }
