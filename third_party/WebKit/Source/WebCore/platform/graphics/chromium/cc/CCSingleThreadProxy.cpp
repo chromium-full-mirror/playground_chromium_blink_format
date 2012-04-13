@@ -133,7 +133,8 @@ bool CCSingleThreadProxy::initializeLayerRenderer() {
   {
     DebugScopedSetImplThread impl;
     bool ok = m_layerTreeHostImpl->initializeLayerRenderer(
-        m_contextBeforeInitialization.release());
+        m_contextBeforeInitialization.release(),
+        m_layerTreeHost->headsUpDisplayFontAtlas());
     if (ok) {
       m_layerRendererInitialized = true;
       m_layerRendererCapabilitiesForMainThread =
@@ -158,7 +159,8 @@ bool CCSingleThreadProxy::recreateContext() {
     DebugScopedSetImplThread impl;
     m_layerTreeHost->deleteContentsTexturesOnImplThread(
         m_layerTreeHostImpl->contentsTextureAllocator());
-    initialized = m_layerTreeHostImpl->initializeLayerRenderer(context);
+    initialized = m_layerTreeHostImpl->initializeLayerRenderer(
+        context, m_layerTreeHost->headsUpDisplayFontAtlas());
     if (initialized) {
       m_layerRendererCapabilitiesForMainThread =
           m_layerTreeHostImpl->layerRendererCapabilities();

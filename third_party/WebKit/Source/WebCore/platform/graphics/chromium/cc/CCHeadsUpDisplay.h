@@ -30,7 +30,7 @@
 
 #if USE(ACCELERATED_COMPOSITING)
 
-#include "Font.h"
+#include "CCFontAtlas.h"
 #include "ProgramBinding.h"
 #include "ShaderChromium.h"
 
@@ -47,8 +47,10 @@ class CCHeadsUpDisplay {
   WTF_MAKE_NONCOPYABLE(CCHeadsUpDisplay);
 
  public:
-  static PassOwnPtr<CCHeadsUpDisplay> create(LayerRendererChromium* owner) {
-    return adoptPtr(new CCHeadsUpDisplay(owner));
+  static PassOwnPtr<CCHeadsUpDisplay> create(
+      LayerRendererChromium* owner,
+      CCFontAtlas* headsUpDisplayFontAtlas) {
+    return adoptPtr(new CCHeadsUpDisplay(owner, headsUpDisplayFontAtlas));
   }
 
   ~CCHeadsUpDisplay();
@@ -65,11 +67,12 @@ class CCHeadsUpDisplay {
       Program;
 
  private:
-  explicit CCHeadsUpDisplay(LayerRendererChromium* owner);
+  CCHeadsUpDisplay(LayerRendererChromium* owner,
+                   CCFontAtlas* headsUpDisplayFontAtlas);
   void drawHudContents(GraphicsContext*, const IntSize& hudSize);
   void drawFPSCounter(GraphicsContext*, int top, int height);
-  float drawFPSCounterText(GraphicsContext*, int top, int height);
-  void drawPlatformLayerTree(GraphicsContext*, int top);
+  void drawFPSCounterText(GraphicsContext*, int top, int width, int height);
+  void drawPlatformLayerTree(GraphicsContext*, const IntSize hudSize, int top);
   const CCSettings& settings() const;
   bool isBadFrame(int frameNumber) const;
   int frameIndex(int frameNumber) const;
@@ -77,8 +80,6 @@ class CCHeadsUpDisplay {
                                          double* standardDeviation) const;
 
   bool showPlatformLayerTree() const;
-
-  void initializeFonts();
 
   int m_currentFrameNumber;
 
@@ -94,10 +95,9 @@ class CCHeadsUpDisplay {
   static const double kFrameTooFast;
   static const int kNumMissedFramesForReset = 5;
 
-  OwnPtr<Font> m_smallFont;
-  OwnPtr<Font> m_mediumFont;
-
   bool m_useMapSubForUploads;
+
+  CCFontAtlas* m_fontAtlas;
 };
 }
 
