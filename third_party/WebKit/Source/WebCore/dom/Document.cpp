@@ -1686,6 +1686,9 @@ void Document::recalcStyle(StyleChange change) {
   InspectorInstrumentationCookie cookie =
       InspectorInstrumentation::willRecalculateStyle(this);
 
+  if (m_elemSheet && m_elemSheet->internal()->usesRemUnits())
+    m_usesRemUnits = true;
+
   m_inStyleRecalc = true;
   suspendPostAttachCallbacks();
   RenderWidget::suspendWidgetHierarchyUpdates();
@@ -3508,6 +3511,18 @@ void Document::analyzeStylesheetChange(
   requiresFullStyleRecalc = false;
 }
 
+static bool styleSheetsUseRemUnits(const Vector<RefPtr<StyleSheet>>& sheets) {
+  for (unsigned i = 0; i < sheets.size(); ++i) {
+    if (!sheets[i]->isCSSStyleSheet())
+      continue;
+    if (static_cast<CSSStyleSheet*>(sheets[i].get())
+            ->internal()
+            ->usesRemUnits())
+      return true;
+  }
+  return false;
+}
+
 bool Document::updateActiveStylesheets(StyleSelectorUpdateFlag updateFlag) {
   if (m_inStyleRecalc) {
     // SVG <use> element may manage to invalidate style selector in the middle
@@ -3539,6 +3554,7 @@ bool Document::updateActiveStylesheets(StyleSelectorUpdateFlag updateFlag) {
   }
   m_styleSheets->swap(newStylesheets);
 
+  m_usesRemUnits = styleSheetsUseRemUnits(m_styleSheets->vector());
   m_didCalculateStyleSelector = true;
   m_hasDirtyStyleSelector = false;
 

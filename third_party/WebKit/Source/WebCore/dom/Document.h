@@ -568,7 +568,6 @@ class Document : public ContainerNode,
   }
   void setUsesBeforeAfterRules(bool b) { m_usesBeforeAfterRulesOverride = b; }
   bool usesRemUnits() const { return m_usesRemUnits; }
-  void setUsesRemUnits(bool b) { m_usesRemUnits = b; }
   bool usesLinkRules() const {
     return linkColor() != visitedLinkColor() || m_usesLinkRules;
   }

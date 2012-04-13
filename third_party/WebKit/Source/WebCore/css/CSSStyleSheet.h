@@ -117,6 +117,7 @@ class StyleSheetInternal : public RefCounted<StyleSheetInternal> {
 
   void parserAppendRule(PassRefPtr<StyleRuleBase>);
   void parserSetEncodingFromCharsetRule(const String& encoding);
+  void parserSetUsesRemUnits(bool b) { m_usesRemUnits = b; }
 
   void clearRules();
 
@@ -151,6 +152,8 @@ class StyleSheetInternal : public RefCounted<StyleSheetInternal> {
   KURL baseURL() const;
 
   unsigned ruleCount() const;
+
+  bool usesRemUnits() const { return m_usesRemUnits; }
 
   bool wrapperInsertRule(PassRefPtr<StyleRuleBase>, unsigned index);
   void wrapperDeleteRule(unsigned index);
@@ -190,6 +193,7 @@ class StyleSheetInternal : public RefCounted<StyleSheetInternal> {
   bool m_isUserStyleSheet : 1;
   bool m_hasSyntacticallyValidCSSHeader : 1;
   bool m_didLoadErrorOccur : 1;
+  bool m_usesRemUnits : 1;
 };
 
 class CSSStyleSheet : public StyleSheet {
