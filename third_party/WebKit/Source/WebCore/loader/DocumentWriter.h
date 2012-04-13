@@ -73,7 +73,6 @@ class DocumentWriter {
  private:
   PassRefPtr<Document> createDocument(const KURL&);
   void clear();
-  void endIfNotLoadingMainResource();
 
   Frame* m_frame;
 
