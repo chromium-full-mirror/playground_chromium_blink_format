@@ -31,10 +31,6 @@
 #include "cc/CCVideoLayerImpl.h"
 #include <wtf/PassOwnPtr.h>
 
-namespace WebKit {
-class WebVideoFrame;
-}
-
 namespace WebCore {
 
 class CCVideoDrawQuad : public CCDrawQuad {
@@ -44,11 +40,11 @@ class CCVideoDrawQuad : public CCDrawQuad {
   static PassOwnPtr<CCVideoDrawQuad> create(const CCSharedQuadState*,
                                             const IntRect&,
                                             CCVideoLayerImpl::Texture* textures,
-                                            WebKit::WebVideoFrame*,
+                                            VideoFrameChromium*,
                                             GC3Denum format);
 
   CCVideoLayerImpl::Texture* textures() const { return m_textures; }
-  WebKit::WebVideoFrame* frame() const { return m_frame; }
+  VideoFrameChromium* frame() const { return m_frame; }
   GC3Denum format() const { return m_format; }
   const float* matrix() const { return m_matrix; }
 
@@ -58,11 +54,11 @@ class CCVideoDrawQuad : public CCDrawQuad {
   CCVideoDrawQuad(const CCSharedQuadState*,
                   const IntRect&,
                   CCVideoLayerImpl::Texture* textures,
-                  WebKit::WebVideoFrame*,
+                  VideoFrameChromium*,
                   GC3Denum format);
 
   CCVideoLayerImpl::Texture* m_textures;
-  WebKit::WebVideoFrame* m_frame;
+  VideoFrameChromium* m_frame;
   GC3Denum m_format;
   const float* m_matrix;
 };
