@@ -332,8 +332,11 @@ class FrameView : public ScrollView {
     return m_scrollCorner == scrollCorner;
   }
 
-  void calculateScrollbarModesForLayout(ScrollbarMode& hMode,
-                                        ScrollbarMode& vMode);
+  enum ScrollbarModesCalculationStrategy { RulesFromWebContentOnly, AnyRule };
+  void calculateScrollbarModesForLayout(
+      ScrollbarMode& hMode,
+      ScrollbarMode& vMode,
+      ScrollbarModesCalculationStrategy = AnyRule);
 
   // Normal delay
   static void setRepaintThrottlingDeferredRepaintDelay(double p);
@@ -376,7 +379,6 @@ class FrameView : public ScrollView {
     return m_scrollableAreas.get();
   }
 
-  virtual void addChild(PassRefPtr<Widget>) OVERRIDE;
   virtual void removeChild(Widget*) OVERRIDE;
 
   // This function exists for ports that need to handle wheel events manually.
@@ -443,6 +445,8 @@ class FrameView : public ScrollView {
   virtual bool isOnActivePage() const;
   virtual ScrollableArea* enclosingScrollableArea() const;
   virtual IntRect scrollableAreaBoundingBox() const OVERRIDE;
+
+  void updateScrollableAreaSet();
 
 #if USE(ACCELERATED_COMPOSITING)
   virtual GraphicsLayer* layerForHorizontalScrollbar() const OVERRIDE;
