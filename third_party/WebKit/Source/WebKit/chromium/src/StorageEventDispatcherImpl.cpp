@@ -48,6 +48,7 @@ StorageEventDispatcherImpl::StorageEventDispatcherImpl(const String& groupName)
   ASSERT(m_pageGroup);
 }
 
+// FIXME: add a sourceStorageArea parameter to this
 void StorageEventDispatcherImpl::dispatchStorageEvent(
     const String& key,
     const String& oldValue,
@@ -69,6 +70,8 @@ void StorageEventDispatcherImpl::dispatchStorageEvent(
   for (HashSet<Page*>::const_iterator it = pages.begin(); it != end; ++it) {
     for (Frame* frame = (*it)->mainFrame(); frame;
          frame = frame->tree()->traverseNext()) {
+      // FIXME: identify the srcFrame while in this loop too and exclude it from
+      // 'frames'.
       if (frame->document()->securityOrigin()->equal(securityOrigin))
         frames.append(frame);
     }

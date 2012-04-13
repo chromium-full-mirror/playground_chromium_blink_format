@@ -96,7 +96,7 @@ class WebKitPlatformSupport : public Platform {
     return 0;
   }
 
-  // Called when storage events fire.
+  // DEPRECATED
   virtual void dispatchStorageEvent(const WebString& key,
                                     const WebString& oldValue,
                                     const WebString& newValue,
