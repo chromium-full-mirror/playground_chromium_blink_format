@@ -878,7 +878,7 @@ void FrameLoader::loadURLIntoChildFrame(const KURL& url,
     }
   }
 
-  childFrame->loader()->loadURL(url, referer, String(), false,
+  childFrame->loader()->loadURL(url, referer, "_self", false,
                                 FrameLoadTypeRedirectWithLockedBackForwardList,
                                 0, 0);
 }
@@ -1311,7 +1311,7 @@ void FrameLoader::loadURL(const KURL& newURL,
   // submission.
   Frame* targetFrame = isFormSubmission ? 0 : findFrameForNavigation(frameName);
   if (targetFrame && targetFrame != m_frame) {
-    targetFrame->loader()->loadURL(newURL, referrer, String(), lockHistory,
+    targetFrame->loader()->loadURL(newURL, referrer, "_self", lockHistory,
                                    newLoadType, event, formState.release());
     return;
   }
