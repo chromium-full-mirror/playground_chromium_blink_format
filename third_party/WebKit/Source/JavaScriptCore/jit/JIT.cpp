@@ -551,19 +551,23 @@ ALWAYS_INLINE void PropertyStubCompilationInfo::copyToStubInfo(
   info.hotPathBegin = linkBuffer.locationOf(hotPathBegin);
 
   switch (m_type) {
-    case MethodCheck:
-      ASSERT_JIT_OFFSET(MacroAssembler::differenceBetween(
-                            methodCheckStructureToCompare, methodCheckProtoObj),
-                        JIT::patchOffsetMethodCheckProtoObj);
-      ASSERT_JIT_OFFSET(
-          MacroAssembler::differenceBetween(methodCheckStructureToCompare,
-                                            methodCheckProtoStructureToCompare),
-          JIT::patchOffsetMethodCheckProtoStruct);
-      ASSERT_JIT_OFFSET(
-          MacroAssembler::differenceBetween(methodCheckStructureToCompare,
-                                            methodCheckPutFunction),
-          JIT::patchOffsetMethodCheckPutFunction);
-    // No break - fall through to GetById.
+    case MethodCheck: {
+      CodeLocationDataLabelPtr structureToCompareLocation =
+          linkBuffer.locationOf(methodCheckStructureToCompare);
+      info.patch.baseline.methodCheckProtoObj =
+          MacroAssembler::differenceBetweenCodePtr(
+              structureToCompareLocation,
+              linkBuffer.locationOf(methodCheckProtoObj));
+      info.patch.baseline.methodCheckProtoStructureToCompare =
+          MacroAssembler::differenceBetweenCodePtr(
+              structureToCompareLocation,
+              linkBuffer.locationOf(methodCheckProtoStructureToCompare));
+      info.patch.baseline.methodCheckPutFunction =
+          MacroAssembler::differenceBetweenCodePtr(
+              structureToCompareLocation,
+              linkBuffer.locationOf(methodCheckPutFunction));
+      // No break - fall through to GetById.
+    }
     case GetById: {
       CodeLocationLabel hotPathBeginLocation =
           linkBuffer.locationOf(hotPathBegin);

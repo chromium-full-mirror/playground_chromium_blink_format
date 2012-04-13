@@ -1390,6 +1390,7 @@ void JIT::testPrototype(JSValue prototype, JumpList& failureCases) {
 void JIT::patchMethodCallProto(JSGlobalData& globalData,
                                CodeBlock* codeBlock,
                                MethodCallLinkInfo& methodCallLinkInfo,
+                               StructureStubInfo& stubInfo,
                                JSObject* callee,
                                Structure* structure,
                                JSObject* proto,
@@ -1404,15 +1405,16 @@ void JIT::patchMethodCallProto(JSGlobalData& globalData,
   Structure* prototypeStructure = proto->structure();
   methodCallLinkInfo.cachedPrototypeStructure.set(
       globalData,
-      structureLocation.dataLabelPtrAtOffset(patchOffsetMethodCheckProtoStruct),
+      structureLocation.dataLabelPtrAtOffset(
+          stubInfo.patch.baseline.methodCheckProtoStructureToCompare),
       codeBlock->ownerExecutable(), prototypeStructure);
   methodCallLinkInfo.cachedPrototype.set(
-      globalData,
-      structureLocation.dataLabelPtrAtOffset(patchOffsetMethodCheckProtoObj),
+      globalData, structureLocation.dataLabelPtrAtOffset(
+                      stubInfo.patch.baseline.methodCheckProtoObj),
       codeBlock->ownerExecutable(), proto);
   methodCallLinkInfo.cachedFunction.set(
-      globalData,
-      structureLocation.dataLabelPtrAtOffset(patchOffsetMethodCheckPutFunction),
+      globalData, structureLocation.dataLabelPtrAtOffset(
+                      stubInfo.patch.baseline.methodCheckPutFunction),
       codeBlock->ownerExecutable(), callee);
   repatchBuffer.relinkCallerToFunction(
       returnAddress, FunctionPtr(cti_op_get_by_id_method_check_update));
