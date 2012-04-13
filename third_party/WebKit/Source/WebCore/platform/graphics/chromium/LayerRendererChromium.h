@@ -213,7 +213,6 @@ class LayerRendererChromium {
   void drawTileQuad(const CCTileDrawQuad*);
   void drawVideoQuad(const CCVideoDrawQuad*);
 
-  ManagedTexture* getOffscreenLayerTexture();
   void copyPlaneToTexture(const CCVideoDrawQuad*, const void* plane, int index);
   bool copyFrameToTextures(const CCVideoDrawQuad*);
   template <class Program>
@@ -226,8 +225,6 @@ class LayerRendererChromium {
   void drawStreamTexture(const CCVideoDrawQuad*);
   void drawRGBA(const CCVideoDrawQuad*);
   void drawYUV(const CCVideoDrawQuad*);
-
-  void copyOffscreenTextureToDisplay();
 
   void setDrawViewportRect(const IntRect&, bool flipY);
 

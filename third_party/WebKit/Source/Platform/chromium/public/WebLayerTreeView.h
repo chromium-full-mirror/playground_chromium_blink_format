@@ -50,7 +50,6 @@ class WebLayerTreeView : public WebNonCopyable {
   struct Settings {
     Settings()
         : acceleratePainting(false),
-          compositeOffscreen(false),
           showFPSCounter(false),
           showPlatformLayerTree(false),
           refreshRate(0),
@@ -59,7 +58,6 @@ class WebLayerTreeView : public WebNonCopyable {
           threadedAnimationEnabled(false) {}
 
     bool acceleratePainting;
-    bool compositeOffscreen;
     bool showFPSCounter;
     bool showPlatformLayerTree;
     double refreshRate;
