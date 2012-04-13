@@ -233,7 +233,7 @@ static bool subtreeShouldRenderToSeparateSurface(
     return true;
 
   // If the layer uses a CSS filter.
-  if (!layer->filters().isEmpty())
+  if (!layer->filters().isEmpty() || !layer->backgroundFilters().isEmpty())
     return true;
 
   // If the layer flattens its subtree (i.e. the layer doesn't preserve-3d), but
@@ -551,6 +551,8 @@ static bool calculateDrawTransformsAndVisibilityInternal(
       nearestAncestorThatMovesPixels = renderSurface;
     renderSurface->setNearestAncestorThatMovesPixels(
         nearestAncestorThatMovesPixels);
+
+    renderSurface->setBackgroundFilters(layer->backgroundFilters());
 
     renderSurfaceLayerList.append(layer);
   } else {
