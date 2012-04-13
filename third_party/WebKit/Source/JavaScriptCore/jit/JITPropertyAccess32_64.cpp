@@ -127,16 +127,6 @@ void JIT::emit_op_method_check(Instruction* currentInstruction) {
   move(TrustedImm32(JSValue::CellTag), regT1);
   Jump match = jump();
 
-  ASSERT_JIT_OFFSET_UNUSED(protoObj,
-                           differenceBetween(info.structureToCompare, protoObj),
-                           patchOffsetMethodCheckProtoObj);
-  ASSERT_JIT_OFFSET(
-      differenceBetween(info.structureToCompare, protoStructureToCompare),
-      patchOffsetMethodCheckProtoStruct);
-  ASSERT_JIT_OFFSET_UNUSED(
-      putFunction, differenceBetween(info.structureToCompare, putFunction),
-      patchOffsetMethodCheckPutFunction);
-
   // Link the failure cases here.
   structureCheck.link(this);
   protoStructureCheck.link(this);
@@ -155,6 +145,9 @@ void JIT::emit_op_method_check(Instruction* currentInstruction) {
   // We've already generated the following get_by_id, so make sure it's skipped
   // over.
   m_bytecodeOffset += OPCODE_LENGTH(op_get_by_id);
+
+  m_propertyAccessCompilationInfo.last().addMethodCheckInfo(
+      info.structureToCompare, protoObj, protoStructureToCompare, putFunction);
 }
 
 void JIT::emitSlow_op_method_check(Instruction* currentInstruction,
@@ -377,37 +370,26 @@ void JIT::compileGetByIdHotPath() {
   BEGIN_UNINTERRUPTED_SEQUENCE(sequenceGetByIdHotPath);
 
   Label hotPathBegin(this);
-  m_propertyAccessCompilationInfo.append(PropertyStubCompilationInfo());
-  m_propertyAccessCompilationInfo.last().bytecodeIndex = m_bytecodeOffset;
-  m_propertyAccessCompilationInfo.last().hotPathBegin = hotPathBegin;
 
   DataLabelPtr structureToCompare;
   Jump structureCheck = branchPtrWithPatch(
       NotEqual, Address(regT0, JSCell::structureOffset()), structureToCompare,
       TrustedImmPtr(reinterpret_cast<void*>(patchGetByIdDefaultStructure)));
   addSlowCase(structureCheck);
-  ASSERT_JIT_OFFSET(differenceBetween(hotPathBegin, structureToCompare),
-                    patchOffsetGetByIdStructure);
-  ASSERT_JIT_OFFSET(differenceBetween(hotPathBegin, structureCheck),
-                    patchOffsetGetByIdBranchToSlowCase);
 
   loadPtr(Address(regT0, JSObject::offsetOfPropertyStorage()), regT2);
   DataLabelCompact displacementLabel1 = loadPtrWithCompactAddressOffsetPatch(
       Address(regT2, patchGetByIdDefaultOffset), regT0);  // payload
-  ASSERT_JIT_OFFSET_UNUSED(displacementLabel1,
-                           differenceBetween(hotPathBegin, displacementLabel1),
-                           patchOffsetGetByIdPropertyMapOffset1);
   DataLabelCompact displacementLabel2 = loadPtrWithCompactAddressOffsetPatch(
       Address(regT2, patchGetByIdDefaultOffset), regT1);  // tag
-  ASSERT_JIT_OFFSET_UNUSED(displacementLabel2,
-                           differenceBetween(hotPathBegin, displacementLabel2),
-                           patchOffsetGetByIdPropertyMapOffset2);
 
   Label putResult(this);
-  ASSERT_JIT_OFFSET(differenceBetween(hotPathBegin, putResult),
-                    patchOffsetGetByIdPutResult);
 
   END_UNINTERRUPTED_SEQUENCE(sequenceGetByIdHotPath);
+
+  m_propertyAccessCompilationInfo.append(PropertyStubCompilationInfo(
+      PropertyStubGetById, m_bytecodeOffset, hotPathBegin, structureToCompare,
+      structureCheck, displacementLabel1, displacementLabel2, putResult));
 }
 
 void JIT::emitSlow_op_get_by_id(Instruction* currentInstruction,
@@ -439,9 +421,7 @@ void JIT::compileGetByIdSlowCase(int dst,
 
   BEGIN_UNINTERRUPTED_SEQUENCE(sequenceGetByIdSlowCase);
 
-#ifndef NDEBUG
   Label coldPathBegin(this);
-#endif
   JITStubCall stubCall(
       this, isMethodCheck ? cti_op_get_by_id_method_check : cti_op_get_by_id);
   stubCall.addArgument(regT1, regT0);
@@ -450,13 +430,10 @@ void JIT::compileGetByIdSlowCase(int dst,
 
   END_UNINTERRUPTED_SEQUENCE_FOR_PUT(sequenceGetByIdSlowCase, dst);
 
-  ASSERT_JIT_OFFSET(differenceBetween(coldPathBegin, call),
-                    patchOffsetGetByIdSlowCaseCall);
-
   // Track the location of the call; this will be used to recover patch
   // information.
   m_propertyAccessCompilationInfo[m_propertyAccessInstructionIndex++]
-      .callReturnLocation = call;
+      .slowCaseInfo(PropertyStubGetById, coldPathBegin, call);
 }
 
 void JIT::emit_op_put_by_id(Instruction* currentInstruction) {
@@ -476,9 +453,6 @@ void JIT::emit_op_put_by_id(Instruction* currentInstruction) {
   BEGIN_UNINTERRUPTED_SEQUENCE(sequencePutById);
 
   Label hotPathBegin(this);
-  m_propertyAccessCompilationInfo.append(PropertyStubCompilationInfo());
-  m_propertyAccessCompilationInfo.last().bytecodeIndex = m_bytecodeOffset;
-  m_propertyAccessCompilationInfo.last().hotPathBegin = hotPathBegin;
 
   // It is important that the following instruction plants a 32bit immediate, in
   // order that it can be patched over.
@@ -486,8 +460,6 @@ void JIT::emit_op_put_by_id(Instruction* currentInstruction) {
   addSlowCase(branchPtrWithPatch(
       NotEqual, Address(regT0, JSCell::structureOffset()), structureToCompare,
       TrustedImmPtr(reinterpret_cast<void*>(patchGetByIdDefaultStructure))));
-  ASSERT_JIT_OFFSET(differenceBetween(hotPathBegin, structureToCompare),
-                    patchOffsetPutByIdStructure);
 
   loadPtr(Address(regT0, JSObject::offsetOfPropertyStorage()), regT1);
   DataLabel32 displacementLabel1 = storePtrWithAddressOffsetPatch(
@@ -500,12 +472,9 @@ void JIT::emit_op_put_by_id(Instruction* currentInstruction) {
   emitWriteBarrier(regT0, regT2, regT1, regT2, ShouldFilterImmediates,
                    WriteBarrierForPropertyAccess);
 
-  ASSERT_JIT_OFFSET_UNUSED(displacementLabel1,
-                           differenceBetween(hotPathBegin, displacementLabel1),
-                           patchOffsetPutByIdPropertyMapOffset1);
-  ASSERT_JIT_OFFSET_UNUSED(displacementLabel2,
-                           differenceBetween(hotPathBegin, displacementLabel2),
-                           patchOffsetPutByIdPropertyMapOffset2);
+  m_propertyAccessCompilationInfo.append(PropertyStubCompilationInfo(
+      PropertyStubPutById, m_bytecodeOffset, hotPathBegin, structureToCompare,
+      displacementLabel1, displacementLabel2));
 }
 
 void JIT::emitSlow_op_put_by_id(Instruction* currentInstruction,
@@ -527,7 +496,7 @@ void JIT::emitSlow_op_put_by_id(Instruction* currentInstruction,
   // Track the location of the call; this will be used to recover patch
   // information.
   m_propertyAccessCompilationInfo[m_propertyAccessInstructionIndex++]
-      .callReturnLocation = call;
+      .slowCaseInfo(PropertyStubPutById, call);
 }
 
 // Compile a store into an object's property storage.  May overwrite base.
@@ -737,16 +706,16 @@ void JIT::patchGetByIdSelf(CodeBlock* codeBlock,
 
   // Patch the offset into the propoerty map to load from, then patch the
   // Structure to look for.
-  repatchBuffer.repatch(
-      stubInfo->hotPathBegin.dataLabelPtrAtOffset(patchOffsetGetByIdStructure),
-      structure);
+  repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabelPtrAtOffset(
+                            stubInfo->patch.baseline.u.get.structureToCompare),
+                        structure);
   repatchBuffer.repatch(
       stubInfo->hotPathBegin.dataLabelCompactAtOffset(
-          patchOffsetGetByIdPropertyMapOffset1),
+          stubInfo->patch.baseline.u.get.displacementLabel1),
       offset + OBJECT_OFFSETOF(JSValue, u.asBits.payload));  // payload
   repatchBuffer.repatch(
       stubInfo->hotPathBegin.dataLabelCompactAtOffset(
-          patchOffsetGetByIdPropertyMapOffset2),
+          stubInfo->patch.baseline.u.get.displacementLabel2),
       offset + OBJECT_OFFSETOF(JSValue, u.asBits.tag));  // tag
 }
 
@@ -770,16 +739,16 @@ void JIT::patchPutByIdReplace(CodeBlock* codeBlock,
 
   // Patch the offset into the propoerty map to load from, then patch the
   // Structure to look for.
-  repatchBuffer.repatch(
-      stubInfo->hotPathBegin.dataLabelPtrAtOffset(patchOffsetPutByIdStructure),
-      structure);
+  repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabelPtrAtOffset(
+                            stubInfo->patch.baseline.u.put.structureToCompare),
+                        structure);
   repatchBuffer.repatch(
       stubInfo->hotPathBegin.dataLabel32AtOffset(
-          patchOffsetPutByIdPropertyMapOffset1),
+          stubInfo->patch.baseline.u.put.displacementLabel1),
       offset + OBJECT_OFFSETOF(JSValue, u.asBits.payload));  // payload
   repatchBuffer.repatch(
       stubInfo->hotPathBegin.dataLabel32AtOffset(
-          patchOffsetPutByIdPropertyMapOffset2),
+          stubInfo->patch.baseline.u.put.displacementLabel2),
       offset + OBJECT_OFFSETOF(JSValue, u.asBits.tag));  // tag
 }
 
@@ -807,22 +776,22 @@ void JIT::privateCompilePatchGetArrayLength(ReturnAddressPtr returnAddress) {
   // Use the patch information to link the failure cases back to the original
   // slow case routine.
   CodeLocationLabel slowCaseBegin = stubInfo->callReturnLocation.labelAtOffset(
-      -patchOffsetGetByIdSlowCaseCall);
+      -stubInfo->patch.baseline.u.get.coldPathBegin);
   patchBuffer.link(failureCases1, slowCaseBegin);
   patchBuffer.link(failureCases2, slowCaseBegin);
 
   // On success return back to the hot patch code, at a point it will perform
   // the store to dest for us.
   patchBuffer.link(success, stubInfo->hotPathBegin.labelAtOffset(
-                                patchOffsetGetByIdPutResult));
+                                stubInfo->patch.baseline.u.get.putResult));
 
   // Track the stub we have created so that it will be deleted later.
   stubInfo->stubRoutine = patchBuffer.finalizeCode();
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.
-  CodeLocationJump jumpLocation =
-      stubInfo->hotPathBegin.jumpAtOffset(patchOffsetGetByIdBranchToSlowCase);
+  CodeLocationJump jumpLocation = stubInfo->hotPathBegin.jumpAtOffset(
+      stubInfo->patch.baseline.u.get.structureCheck);
   RepatchBuffer repatchBuffer(m_codeBlock);
   repatchBuffer.relink(jumpLocation,
                        CodeLocationLabel(stubInfo->stubRoutine.code()));
@@ -888,14 +857,14 @@ void JIT::privateCompileGetByIdProto(StructureStubInfo* stubInfo,
   // Use the patch information to link the failure cases back to the original
   // slow case routine.
   CodeLocationLabel slowCaseBegin = stubInfo->callReturnLocation.labelAtOffset(
-      -patchOffsetGetByIdSlowCaseCall);
+      -stubInfo->patch.baseline.u.get.coldPathBegin);
   patchBuffer.link(failureCases1, slowCaseBegin);
   patchBuffer.link(failureCases2, slowCaseBegin);
 
   // On success return back to the hot patch code, at a point it will perform
   // the store to dest for us.
   patchBuffer.link(success, stubInfo->hotPathBegin.labelAtOffset(
-                                patchOffsetGetByIdPutResult));
+                                stubInfo->patch.baseline.u.get.putResult));
 
   if (needsStubLink) {
     for (Vector<CallRecord>::iterator iter = m_calls.begin();
@@ -910,8 +879,8 @@ void JIT::privateCompileGetByIdProto(StructureStubInfo* stubInfo,
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.
-  CodeLocationJump jumpLocation =
-      stubInfo->hotPathBegin.jumpAtOffset(patchOffsetGetByIdBranchToSlowCase);
+  CodeLocationJump jumpLocation = stubInfo->hotPathBegin.jumpAtOffset(
+      stubInfo->patch.baseline.u.get.structureCheck);
   RepatchBuffer repatchBuffer(m_codeBlock);
   repatchBuffer.relink(jumpLocation,
                        CodeLocationLabel(stubInfo->stubRoutine.code()));
@@ -974,14 +943,14 @@ void JIT::privateCompileGetByIdSelfList(
       polymorphicStructures->list[currentIndex - 1].stubRoutine.code());
   if (!lastProtoBegin)
     lastProtoBegin = stubInfo->callReturnLocation.labelAtOffset(
-        -patchOffsetGetByIdSlowCaseCall);
+        -stubInfo->patch.baseline.u.get.coldPathBegin);
 
   patchBuffer.link(failureCase, lastProtoBegin);
 
   // On success return back to the hot patch code, at a point it will perform
   // the store to dest for us.
   patchBuffer.link(success, stubInfo->hotPathBegin.labelAtOffset(
-                                patchOffsetGetByIdPutResult));
+                                stubInfo->patch.baseline.u.get.putResult));
 
   CodeRef stubRoutine = patchBuffer.finalizeCode();
 
@@ -991,8 +960,8 @@ void JIT::privateCompileGetByIdSelfList(
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.
-  CodeLocationJump jumpLocation =
-      stubInfo->hotPathBegin.jumpAtOffset(patchOffsetGetByIdBranchToSlowCase);
+  CodeLocationJump jumpLocation = stubInfo->hotPathBegin.jumpAtOffset(
+      stubInfo->patch.baseline.u.get.structureCheck);
   RepatchBuffer repatchBuffer(m_codeBlock);
   repatchBuffer.relink(jumpLocation, CodeLocationLabel(stubRoutine.code()));
 }
@@ -1070,7 +1039,7 @@ void JIT::privateCompileGetByIdProtoList(
   // On success return back to the hot patch code, at a point it will perform
   // the store to dest for us.
   patchBuffer.link(success, stubInfo->hotPathBegin.labelAtOffset(
-                                patchOffsetGetByIdPutResult));
+                                stubInfo->patch.baseline.u.get.putResult));
 
   CodeRef stubRoutine = patchBuffer.finalizeCode();
 
@@ -1080,8 +1049,8 @@ void JIT::privateCompileGetByIdProtoList(
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.
-  CodeLocationJump jumpLocation =
-      stubInfo->hotPathBegin.jumpAtOffset(patchOffsetGetByIdBranchToSlowCase);
+  CodeLocationJump jumpLocation = stubInfo->hotPathBegin.jumpAtOffset(
+      stubInfo->patch.baseline.u.get.structureCheck);
   RepatchBuffer repatchBuffer(m_codeBlock);
   repatchBuffer.relink(jumpLocation, CodeLocationLabel(stubRoutine.code()));
 }
@@ -1161,7 +1130,7 @@ void JIT::privateCompileGetByIdChainList(
   // On success return back to the hot patch code, at a point it will perform
   // the store to dest for us.
   patchBuffer.link(success, stubInfo->hotPathBegin.labelAtOffset(
-                                patchOffsetGetByIdPutResult));
+                                stubInfo->patch.baseline.u.get.putResult));
 
   CodeRef stubRoutine = patchBuffer.finalizeCode();
 
@@ -1172,8 +1141,8 @@ void JIT::privateCompileGetByIdChainList(
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.
-  CodeLocationJump jumpLocation =
-      stubInfo->hotPathBegin.jumpAtOffset(patchOffsetGetByIdBranchToSlowCase);
+  CodeLocationJump jumpLocation = stubInfo->hotPathBegin.jumpAtOffset(
+      stubInfo->patch.baseline.u.get.structureCheck);
   RepatchBuffer repatchBuffer(m_codeBlock);
   repatchBuffer.relink(jumpLocation, CodeLocationLabel(stubRoutine.code()));
 }
@@ -1239,13 +1208,14 @@ void JIT::privateCompileGetByIdChain(StructureStubInfo* stubInfo,
   }
   // Use the patch information to link the failure cases back to the original
   // slow case routine.
-  patchBuffer.link(bucketsOfFail, stubInfo->callReturnLocation.labelAtOffset(
-                                      -patchOffsetGetByIdSlowCaseCall));
+  patchBuffer.link(bucketsOfFail,
+                   stubInfo->callReturnLocation.labelAtOffset(
+                       -stubInfo->patch.baseline.u.get.coldPathBegin));
 
   // On success return back to the hot patch code, at a point it will perform
   // the store to dest for us.
   patchBuffer.link(success, stubInfo->hotPathBegin.labelAtOffset(
-                                patchOffsetGetByIdPutResult));
+                                stubInfo->patch.baseline.u.get.putResult));
 
   // Track the stub we have created so that it will be deleted later.
   CodeRef stubRoutine = patchBuffer.finalizeCode();
@@ -1253,8 +1223,8 @@ void JIT::privateCompileGetByIdChain(StructureStubInfo* stubInfo,
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.
-  CodeLocationJump jumpLocation =
-      stubInfo->hotPathBegin.jumpAtOffset(patchOffsetGetByIdBranchToSlowCase);
+  CodeLocationJump jumpLocation = stubInfo->hotPathBegin.jumpAtOffset(
+      stubInfo->patch.baseline.u.get.structureCheck);
   RepatchBuffer repatchBuffer(m_codeBlock);
   repatchBuffer.relink(jumpLocation, CodeLocationLabel(stubRoutine.code()));
 
@@ -1422,19 +1392,19 @@ void JIT::emit_op_put_global_var(Instruction* currentInstruction) {
 void JIT::resetPatchGetById(RepatchBuffer& repatchBuffer,
                             StructureStubInfo* stubInfo) {
   repatchBuffer.relink(stubInfo->callReturnLocation, cti_op_get_by_id);
-  repatchBuffer.repatch(
-      stubInfo->hotPathBegin.dataLabelPtrAtOffset(patchOffsetGetByIdStructure),
-      reinterpret_cast<void*>(-1));
+  repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabelPtrAtOffset(
+                            stubInfo->patch.baseline.u.get.structureToCompare),
+                        reinterpret_cast<void*>(-1));
   repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabelCompactAtOffset(
-                            patchOffsetGetByIdPropertyMapOffset1),
+                            stubInfo->patch.baseline.u.get.displacementLabel1),
                         0);
   repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabelCompactAtOffset(
-                            patchOffsetGetByIdPropertyMapOffset2),
+                            stubInfo->patch.baseline.u.get.displacementLabel2),
                         0);
-  repatchBuffer.relink(
-      stubInfo->hotPathBegin.jumpAtOffset(patchOffsetGetByIdBranchToSlowCase),
-      stubInfo->callReturnLocation.labelAtOffset(
-          -patchOffsetGetByIdSlowCaseCall));
+  repatchBuffer.relink(stubInfo->hotPathBegin.jumpAtOffset(
+                           stubInfo->patch.baseline.u.get.structureCheck),
+                       stubInfo->callReturnLocation.labelAtOffset(
+                           -stubInfo->patch.baseline.u.get.coldPathBegin));
 }
 
 void JIT::resetPatchPutById(RepatchBuffer& repatchBuffer,
@@ -1443,14 +1413,14 @@ void JIT::resetPatchPutById(RepatchBuffer& repatchBuffer,
     repatchBuffer.relink(stubInfo->callReturnLocation, cti_op_put_by_id_direct);
   else
     repatchBuffer.relink(stubInfo->callReturnLocation, cti_op_put_by_id);
-  repatchBuffer.repatch(
-      stubInfo->hotPathBegin.dataLabelPtrAtOffset(patchOffsetPutByIdStructure),
-      reinterpret_cast<void*>(-1));
+  repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabelPtrAtOffset(
+                            stubInfo->patch.baseline.u.put.structureToCompare),
+                        reinterpret_cast<void*>(-1));
   repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabel32AtOffset(
-                            patchOffsetPutByIdPropertyMapOffset1),
+                            stubInfo->patch.baseline.u.put.displacementLabel1),
                         0);
   repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabel32AtOffset(
-                            patchOffsetPutByIdPropertyMapOffset2),
+                            stubInfo->patch.baseline.u.put.displacementLabel2),
                         0);
 }
 
