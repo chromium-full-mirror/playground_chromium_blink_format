@@ -33,7 +33,7 @@ PassOwnPtr<CCVideoDrawQuad> CCVideoDrawQuad::create(
     const CCSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
     CCVideoLayerImpl::Texture* textures,
-    VideoFrameChromium* frame,
+    WebKit::WebVideoFrame* frame,
     GC3Denum format) {
   return adoptPtr(
       new CCVideoDrawQuad(sharedQuadState, quadRect, textures, frame, format));
@@ -42,7 +42,7 @@ PassOwnPtr<CCVideoDrawQuad> CCVideoDrawQuad::create(
 CCVideoDrawQuad::CCVideoDrawQuad(const CCSharedQuadState* sharedQuadState,
                                  const IntRect& quadRect,
                                  CCVideoLayerImpl::Texture* textures,
-                                 VideoFrameChromium* frame,
+                                 WebKit::WebVideoFrame* frame,
                                  GC3Denum format)
     : CCDrawQuad(sharedQuadState, CCDrawQuad::VideoContent, quadRect),
       m_textures(textures),
