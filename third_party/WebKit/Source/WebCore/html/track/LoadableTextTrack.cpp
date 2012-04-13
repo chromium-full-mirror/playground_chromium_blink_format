@@ -127,14 +127,6 @@ void LoadableTextTrack::cueLoadingCompleted(TextTrackLoader* loader,
                                             : HTMLTrackElement::Success);
 }
 
-void LoadableTextTrack::fireCueChangeEvent() {
-  RefPtr<Event> event =
-      Event::create(eventNames().cuechangeEvent, false, false);
-  ExceptionCode ec = 0;
-
-  m_trackElement->dispatchEvent(event, ec);
-}
-
 size_t LoadableTextTrack::trackElementIndex() {
   ASSERT(m_trackElement);
   ASSERT(m_trackElement->parentNode());
