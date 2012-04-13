@@ -17,7 +17,9 @@
  * Boston, MA 02110-1301, USA.
  */
 
+#ifndef QT_NO_BEARERMANAGEMENT
 #include <QNetworkConfigurationManager>
+#endif
 
 #include <QtTest/QtTest>
 
@@ -40,7 +42,9 @@ class tst_Loading : public QObject {
   void load();
 
  private:
+#ifndef QT_NO_BEARERMANAGEMENT
   QNetworkConfigurationManager m_manager;
+#endif
   QWebView* m_view;
   QWebPage* m_page;
 };
@@ -68,8 +72,10 @@ void tst_Loading::load_data() {
 void tst_Loading::load() {
   QFETCH(QUrl, url);
 
+#ifndef QT_NO_BEARERMANAGEMENT
   if (!m_manager.isOnline())
     W_QSKIP("This test requires an active network connection", SkipSingle);
+#endif
 
   QBENCHMARK {
     m_view->load(url);
