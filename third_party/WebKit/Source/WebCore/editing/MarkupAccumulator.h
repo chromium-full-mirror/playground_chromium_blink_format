@@ -95,6 +95,7 @@ class MarkupAccumulator {
                        Namespaces&);
   EntityMask entityMaskForText(Text*) const;
   virtual void appendText(StringBuilder&, Text*);
+  void appendXMLDeclaration(StringBuilder&, const Document*);
   void appendDocumentType(StringBuilder&, const DocumentType*);
   void appendProcessingInstruction(StringBuilder&,
                                    const String& target,
