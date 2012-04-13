@@ -28,10 +28,13 @@
 
 #include "ManagedTexture.h"
 #include "ShaderChromium.h"
-#include "VideoFrameChromium.h"
 #include "VideoFrameProvider.h"
 #include "VideoLayerChromium.h"
 #include "cc/CCLayerImpl.h"
+
+namespace WebKit {
+class WebVideoFrame;
+}
 
 namespace WebCore {
 
@@ -92,12 +95,13 @@ class CCVideoLayerImpl : public CCLayerImpl, public VideoFrameProvider::Client {
  private:
   explicit CCVideoLayerImpl(int, VideoFrameProvider*);
 
-  static IntSize computeVisibleSize(const VideoFrameChromium*, unsigned plane);
+  static IntSize computeVisibleSize(const WebKit::WebVideoFrame&,
+                                    unsigned plane);
   virtual const char* layerTypeAsString() const OVERRIDE {
     return "VideoLayer";
   }
 
-  bool reserveTextures(const VideoFrameChromium*,
+  bool reserveTextures(const WebKit::WebVideoFrame&,
                        GC3Denum format,
                        LayerRendererChromium*);
 
@@ -109,7 +113,7 @@ class CCVideoLayerImpl : public CCLayerImpl, public VideoFrameProvider::Client {
   float m_streamTextureMatrix[16];
   CCLayerTreeHostImpl* m_layerTreeHostImpl;
 
-  VideoFrameChromium* m_frame;
+  WebKit::WebVideoFrame* m_frame;
   GC3Denum m_format;
 };
 }
