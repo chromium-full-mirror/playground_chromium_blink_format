@@ -80,8 +80,6 @@ class V8DOMWindowShell : public RefCounted<V8DOMWindowShell> {
 
   void destroyGlobal();
 
-  static void setLocation(DOMWindow*, const String& relativeURL);
-
   V8BindingPerContextData* perContextData() { return m_perContextData.get(); }
 
  private:
