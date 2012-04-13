@@ -171,8 +171,8 @@ struct StructureStubInfo {
   }
 
   void reset() {
-    accessType = access_unset;
     deref();
+    accessType = access_unset;
     stubRoutine = MacroAssemblerCodeRef();
   }
 
