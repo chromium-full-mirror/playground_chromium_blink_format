@@ -156,6 +156,8 @@ class RenderSurfaceChromium {
     return m_nearestAncestorThatMovesPixels;
   }
 
+  bool hasReplica() const;
+
  private:
   LayerChromium* m_owningLayer;
   LayerChromium* m_maskLayer;
