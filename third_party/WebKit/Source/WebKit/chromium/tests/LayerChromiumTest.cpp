@@ -535,7 +535,7 @@ TEST_F(LayerChromiumTest, checkPropertyChangeCausesCorrectBehavior) {
   EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
       1, testLayer->setAnchorPointZ(0.7f));
   EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
-      1, testLayer->setBackgroundColor(Color(0.4f, 0.4f, 0.4f)));
+      1, testLayer->setBackgroundColor(Color(0.4f, 0.4f, 0.4f, 1.0f)));
   EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
       1, testLayer->setMasksToBounds(true));
   EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
