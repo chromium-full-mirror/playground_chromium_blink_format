@@ -199,7 +199,8 @@ struct Length {
     return type() == Auto || type() == MinIntrinsic || type() == Intrinsic;
   }
   bool isSpecified() const {
-    return type() == Fixed || type() == Percent || type() == Calculated;
+    return type() == Fixed || type() == Percent || type() == Calculated ||
+           isViewportPercentage();
   }
   bool isCalculated() const { return type() == Calculated; }
 
