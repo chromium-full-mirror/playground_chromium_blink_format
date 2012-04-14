@@ -32,18 +32,16 @@
       caller) macro(compile) macro(configurable) macro(constructor)            \
       macro(enumerable) macro(eval) macro(exec) macro(fromCharCode) macro(     \
           global) macro(get) macro(hasOwnProperty) macro(ignoreCase)           \
-          macro(index) macro(input) macro(isArray) macro(isPrototypeOf)        \
-              macro(lastIndex) macro(length) macro(message) macro(multiline)   \
-                  macro(name) macro(now) macro(parse)                          \
-                      macro(propertyIsEnumerable) macro(prototype) macro(set)  \
-                          macro(source) macro(stack) macro(test)               \
-                              macro(toExponential) macro(toFixed)              \
-                                  macro(toISOString) macro(toJSON)             \
-                                      macro(toLocaleString) macro(toPrecision) \
-                                          macro(toString) macro(UTC)           \
-                                              macro(value) macro(valueOf)      \
-                                                  macro(writable)              \
-                                                      macro(displayName)
+          macro(index) macro(input) macro(isArray) macro(isPrototypeOf) macro( \
+              lastIndex) macro(length) macro(message) macro(multiline)         \
+              macro(name) macro(now) macro(parse) macro(propertyIsEnumerable)  \
+                  macro(prototype) macro(set) macro(source) macro(stack)       \
+                      macro(test) macro(toExponential) macro(toFixed)          \
+                          macro(toISOString) macro(toJSON)                     \
+                              macro(toLocaleString) macro(toPrecision)         \
+                                  macro(toString) macro(UTC) macro(value)      \
+                                      macro(valueOf) macro(writable)           \
+                                          macro(displayName) macro(join)
 
 #define JSC_COMMON_IDENTIFIERS_EACH_KEYWORD(macro) \
     macro(null) \
