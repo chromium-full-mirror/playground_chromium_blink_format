@@ -232,6 +232,7 @@ class Node : public EventTarget,
   virtual bool isCharacterDataNode() const { return false; }
   bool isDocumentNode() const;
   bool isShadowRoot() const { return getFlag(IsShadowRootFlag); }
+  bool inNamedFlow() const { return getFlag(InNamedFlowFlag); }
 
   Node* shadowAncestorNode() const;
   // Returns 0, a ShadowRoot, or a legacy shadow root.
@@ -361,6 +362,9 @@ class Node : public EventTarget,
   void setIsLink(bool f) { setFlag(f, IsLinkFlag); }
   void setIsLink() { setFlag(IsLinkFlag); }
   void clearIsLink() { clearFlag(IsLinkFlag); }
+
+  void setInNamedFlow() { setFlag(InNamedFlowFlag); }
+  void clearInNamedFlow() { clearFlag(InNamedFlowFlag); }
 
   enum ShouldSetAttached { SetAttached, DoNotSetAttached };
   void lazyAttach(ShouldSetAttached = SetAttached);
@@ -757,10 +761,12 @@ class Node : public EventTarget,
 #if ENABLE(SVG)
     DefaultNodeFlags = IsParsingChildrenFinishedFlag |
                        IsStyleAttributeValidFlag |
-                       AreSVGAttributesValidFlag
+                       AreSVGAttributesValidFlag,
 #else
-    DefaultNodeFlags = IsParsingChildrenFinishedFlag | IsStyleAttributeValidFlag
+    DefaultNodeFlags =
+        IsParsingChildrenFinishedFlag | IsStyleAttributeValidFlag,
 #endif
+    InNamedFlowFlag = 1 << 29
   };
 
   // 3 bits remaining
