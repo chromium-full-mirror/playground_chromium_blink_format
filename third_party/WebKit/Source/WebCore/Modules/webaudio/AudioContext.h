@@ -165,7 +165,9 @@ class AudioContext : public ActiveDOMObject,
   PassRefPtr<AudioChannelSplitter> createChannelSplitter(ExceptionCode&);
   PassRefPtr<AudioChannelSplitter> createChannelSplitter(size_t numberOfOutputs,
                                                          ExceptionCode&);
-  PassRefPtr<AudioChannelMerger> createChannelMerger();
+  PassRefPtr<AudioChannelMerger> createChannelMerger(ExceptionCode&);
+  PassRefPtr<AudioChannelMerger> createChannelMerger(size_t numberOfInputs,
+                                                     ExceptionCode&);
   PassRefPtr<Oscillator> createOscillator();
   PassRefPtr<WaveTable> createWaveTable(Float32Array* real,
                                         Float32Array* imag,

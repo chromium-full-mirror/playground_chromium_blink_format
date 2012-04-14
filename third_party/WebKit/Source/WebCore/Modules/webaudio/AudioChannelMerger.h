@@ -38,10 +38,9 @@ class AudioContext;
 
 class AudioChannelMerger : public AudioNode {
  public:
-  static PassRefPtr<AudioChannelMerger> create(AudioContext* context,
-                                               float sampleRate) {
-    return adoptRef(new AudioChannelMerger(context, sampleRate));
-  }
+  static PassRefPtr<AudioChannelMerger> create(AudioContext*,
+                                               float sampleRate,
+                                               unsigned numberOfInputs);
 
   // AudioNode
   virtual void process(size_t framesToProcess);
@@ -55,7 +54,7 @@ class AudioChannelMerger : public AudioNode {
   virtual double tailTime() const OVERRIDE { return 0; }
   virtual double latencyTime() const OVERRIDE { return 0; }
 
-  AudioChannelMerger(AudioContext*, float sampleRate);
+  AudioChannelMerger(AudioContext*, float sampleRate, unsigned numberOfInputs);
 };
 
 }  // namespace WebCore
