@@ -153,6 +153,15 @@ static void addProperty(const char* name,
 }
 
 static void addProperty(const char* name,
+                        unsigned value,
+                        DocumentWriter& writer) {
+  writer.addData(name, strlen(name));
+  addLiteral(": ", writer);
+  addString(String::number(value), writer);
+  addLiteral(",\n", writer);
+}
+
+static void addProperty(const char* name,
                         const Vector<String>& values,
                         DocumentWriter& writer) {
   writer.addData(name, strlen(name));
@@ -191,7 +200,7 @@ void CalendarPickerElement::writeDocument(DocumentWriter& writer) {
   addProperty("locale", defaultLanguage(), writer);
   addProperty("todayLabel", calendarTodayText(), writer);
   addProperty("clearLabel", calendarClearText(), writer);
-  addProperty("weekStartDay", String::number(firstDayOfWeek()), writer);
+  addProperty("weekStartDay", firstDayOfWeek(), writer);
   addProperty("monthLabels", monthLabels(), writer);
   addProperty("dayLabels", weekDayShortLabels(), writer);
   addLiteral("}\n", writer);
