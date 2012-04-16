@@ -95,7 +95,6 @@ V8IsolatedContext::V8IsolatedContext(V8Proxy* proxy,
 }
 
 void V8IsolatedContext::destroy() {
-  m_perContextData.clear();
   m_frame->loader()->client()->willReleaseScriptContext(context(),
                                                         m_world->id());
   m_context->get().MakeWeak(this, &contextWeakReferenceCallback);
