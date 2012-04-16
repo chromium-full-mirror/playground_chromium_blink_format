@@ -28,9 +28,9 @@
 
 namespace WebCore {
 
-DictationAlternative::DictationAlternative(uint64_t start,
-                                           uint64_t length,
-                                           uint64_t context)
+DictationAlternative::DictationAlternative(unsigned start,
+                                           unsigned length,
+                                           unsigned context)
     : rangeStart(start), rangeLength(length), dictationContext(context) {}
 
 DictationAlternative::DictationAlternative()
