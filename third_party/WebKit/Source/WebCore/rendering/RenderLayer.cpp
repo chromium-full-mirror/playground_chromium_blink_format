@@ -5056,7 +5056,7 @@ void RenderLayer::dirtyNormalFlowList() {
 #endif
 }
 
-void RenderLayer::updateZOrderListsSlowCase() {
+void RenderLayer::rebuildZOrderLists() {
   ASSERT(m_layerListMutationAllowed);
 
 #if USE(ACCELERATED_COMPOSITING)

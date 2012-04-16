@@ -686,7 +686,7 @@ class RenderLayer : public ScrollableArea
 #endif
 
  private:
-  void updateZOrderListsSlowCase();
+  void rebuildZOrderLists();
 
   void computeRepaintRects(LayoutPoint* offsetFromRoot = 0);
   void clearRepaintRects();
@@ -1125,7 +1125,7 @@ class RenderLayer : public ScrollableArea
 inline void RenderLayer::updateZOrderLists() {
   if (!m_zOrderListsDirty || !isStackingContext())
     return;
-  updateZOrderListsSlowCase();
+  rebuildZOrderLists();
 }
 
 #if !ASSERT_DISABLED
