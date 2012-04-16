@@ -972,7 +972,7 @@ bool Editor::insertTextWithoutSendingTextEvent(const String& text,
       RefPtr<Document> document = selectionStart->document();
 
       // Insert the text
-      if (triggeringEvent->isDictation())
+      if (triggeringEvent && triggeringEvent->isDictation())
         DictationCommand::insertText(document.get(), text,
                                      triggeringEvent->dictationAlternatives(),
                                      selection);
