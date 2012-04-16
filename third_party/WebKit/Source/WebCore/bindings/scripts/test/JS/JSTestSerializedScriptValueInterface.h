@@ -253,6 +253,9 @@ JSC::JSValue jsTestSerializedScriptValueInterfaceCachedValue(
 void setJSTestSerializedScriptValueInterfaceCachedValue(JSC::ExecState*,
                                                         JSC::JSObject*,
                                                         JSC::JSValue);
+JSC::JSValue jsTestSerializedScriptValueInterfacePorts(JSC::ExecState*,
+                                                       JSC::JSValue,
+                                                       const JSC::Identifier&);
 JSC::JSValue jsTestSerializedScriptValueInterfaceCachedReadonlyValue(
     JSC::ExecState*,
     JSC::JSValue,

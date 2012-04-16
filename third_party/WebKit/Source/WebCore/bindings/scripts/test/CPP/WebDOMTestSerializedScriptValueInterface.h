@@ -34,6 +34,7 @@ class TestSerializedScriptValueInterface;
 };
 
 class WebDOMArray;
+class WebDOMMessagePortArray;
 class WebDOMString;
 
 class WebDOMTestSerializedScriptValueInterface : public WebDOMObject {
@@ -52,6 +53,7 @@ class WebDOMTestSerializedScriptValueInterface : public WebDOMObject {
   WebDOMString readonlyValue() const;
   WebDOMString cachedValue() const;
   void setCachedValue(const WebDOMString&);
+  WebDOMMessagePortArray ports() const;
   WebDOMString cachedReadonlyValue() const;
 
   void acceptTransferList(const WebDOMString& data,
