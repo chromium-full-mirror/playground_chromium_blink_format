@@ -68,7 +68,7 @@ class StyledElement;
 
 class CSSParser {
  public:
-  CSSParser(CSSParserMode = CSSStrictMode);
+  CSSParser(const CSSParserContext&);
 
   ~CSSParser();
 
@@ -96,8 +96,6 @@ class CSSParser {
                         RefPtr<CSSStyleSourceData>*,
                         StyleSheetInternal* contextStyleSheet);
   PassOwnPtr<MediaQuery> parseMediaQuery(const String&);
-
-  Document* findDocument() const;
 
   void addProperty(CSSPropertyID,
                    PassRefPtr<CSSValue>,
@@ -202,7 +200,7 @@ class CSSParser {
                           bool parseAlpha);
   PassRefPtr<CSSPrimitiveValue> parseColor(CSSParserValue* = 0);
   bool parseColorFromValue(CSSParserValue*, RGBA32&);
-  void parseSelector(const String&, Document* doc, CSSSelectorList&);
+  void parseSelector(const String&, CSSSelectorList&);
 
   static bool fastParseColor(RGBA32&, const String&, bool strict);
 
@@ -288,7 +286,7 @@ class CSSParser {
   bool parseFontFeatureSettings(bool important);
 
   bool cssRegionsEnabled() const;
-  bool parseFlowThread(const String& flowName, Document*);
+  bool parseFlowThread(const String& flowName);
   bool parseFlowThread(CSSPropertyID, bool important);
   bool parseRegionThread(CSSPropertyID, bool important);
 
@@ -366,7 +364,8 @@ class CSSParser {
 
   void clearProperties();
 
-  CSSParserMode m_cssParserMode;
+  CSSParserContext m_context;
+
   bool m_important;
   CSSPropertyID m_id;
   StyleSheetInternal* m_styleSheet;
@@ -414,6 +413,8 @@ class CSSParser {
   PassRefPtr<CSSPrimitiveValue> createPrimitiveNumericValue(CSSParserValue*);
   PassRefPtr<CSSPrimitiveValue> createPrimitiveStringValue(CSSParserValue*);
 
+  static KURL completeURL(const CSSParserContext&, const String& url);
+
  private:
   inline bool isIdentifierStart();
 
@@ -435,10 +436,12 @@ class CSSParser {
   void setStyleSheet(StyleSheetInternal*);
 
   inline bool inStrictMode() const {
-    return m_cssParserMode == CSSStrictMode ||
-           m_cssParserMode == SVGAttributeMode;
+    return m_context.mode == CSSStrictMode ||
+           m_context.mode == SVGAttributeMode;
   }
-  inline bool inQuirksMode() const { return m_cssParserMode == CSSQuirksMode; }
+  inline bool inQuirksMode() const { return m_context.mode == CSSQuirksMode; }
+
+  KURL completeURL(const String& url) const;
 
   void recheckAtKeyword(const UChar* str, int len);
 
@@ -533,7 +536,7 @@ class CSSParser {
   bool shouldAcceptUnitLessValues(CSSParserValue*, Units, CSSParserMode);
 
   inline bool validUnit(CSSParserValue* value, Units unitflags) {
-    return validUnit(value, unitflags, m_cssParserMode);
+    return validUnit(value, unitflags, m_context.mode);
   }
   bool validUnit(CSSParserValue*, Units, CSSParserMode);
 

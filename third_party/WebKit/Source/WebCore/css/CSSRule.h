@@ -106,6 +106,12 @@ class CSSRule : public RefCounted<CSSRule> {
     m_hasCachedSelectorText = hasCachedSelectorText;
   }
 
+  const CSSParserContext& parserContext() const {
+    CSSStyleSheet* styleSheet = parentStyleSheet();
+    return styleSheet ? styleSheet->internal()->parserContext()
+                      : strictCSSParserContext();
+  }
+
  private:
   mutable unsigned m_hasCachedSelectorText : 1;
   unsigned m_parentIsRule : 1;

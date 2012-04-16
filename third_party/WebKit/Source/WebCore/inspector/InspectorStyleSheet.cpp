@@ -335,7 +335,7 @@ bool InspectorStyle::setPropertyText(unsigned index,
   if (propertyText.stripWhiteSpace().length()) {
     RefPtr<StylePropertySet> tempMutableStyle = StylePropertySet::create();
     RefPtr<CSSStyleSourceData> sourceData = CSSStyleSourceData::create();
-    CSSParser p;
+    CSSParser p(CSSStrictMode);
     p.parseDeclaration(tempMutableStyle.get(),
                        propertyText + " " + bogusPropertyName + ": none",
                        &sourceData, m_style->parentStyleSheet()->internal());
@@ -793,8 +793,7 @@ String InspectorStyleSheet::finalURL() const {
 
 void InspectorStyleSheet::reparseStyleSheet(const String& text) {
   m_pageStyleSheet->internal()->clearRules();
-  m_pageStyleSheet->internal()->parseString(
-      text, m_pageStyleSheet->internal()->cssParserMode());
+  m_pageStyleSheet->internal()->parseString(text);
   m_pageStyleSheet->clearChildRuleCSSOMWrappers();
   m_pageStyleSheet->styleSheetChanged();
   m_inspectorStyles.clear();
@@ -1179,7 +1178,7 @@ bool InspectorStyleSheet::ensureSourceData() {
     return false;
 
   RefPtr<StyleSheetInternal> newStyleSheet = StyleSheetInternal::create();
-  CSSParser p;
+  CSSParser p(CSSStrictMode);
   StyleRuleRangeMap ruleRangeMap;
   p.parseSheet(newStyleSheet.get(), m_parsedStyleSheet->text(), 0,
                &ruleRangeMap);
@@ -1532,7 +1531,7 @@ bool InspectorStyleSheetForInlineStyle::getStyleAttributeRanges(
   }
 
   RefPtr<StylePropertySet> tempDeclaration = StylePropertySet::create();
-  CSSParser p;
+  CSSParser p(m_element->document());
   p.parseDeclaration(tempDeclaration.get(), m_styleText, result,
                      m_element->document()->elementSheet()->internal());
   return true;

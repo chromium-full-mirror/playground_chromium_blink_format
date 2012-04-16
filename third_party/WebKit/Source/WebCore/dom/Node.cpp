@@ -1635,11 +1635,9 @@ PassRefPtr<Element> Node::querySelector(const String& selectors,
     ec = SYNTAX_ERR;
     return 0;
   }
-  bool strictParsing = !document()->inQuirksMode();
-  CSSParser p(strictToCSSParserMode(strictParsing));
-
+  CSSParser parser(document());
   CSSSelectorList querySelectorList;
-  p.parseSelector(selectors, document(), querySelectorList);
+  parser.parseSelector(selectors, querySelectorList);
 
   if (!querySelectorList.first() ||
       querySelectorList.hasUnknownPseudoElements()) {
@@ -1663,11 +1661,9 @@ PassRefPtr<NodeList> Node::querySelectorAll(const String& selectors,
     ec = SYNTAX_ERR;
     return 0;
   }
-  bool strictParsing = !document()->inQuirksMode();
-  CSSParser p(strictToCSSParserMode(strictParsing));
-
+  CSSParser p(document());
   CSSSelectorList querySelectorList;
-  p.parseSelector(selectors, document(), querySelectorList);
+  p.parseSelector(selectors, querySelectorList);
 
   if (!querySelectorList.first() ||
       querySelectorList.hasUnknownPseudoElements()) {

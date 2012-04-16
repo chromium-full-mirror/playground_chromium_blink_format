@@ -57,9 +57,8 @@ unsigned CSSMediaRule::insertRule(const String& ruleString,
     return 0;
   }
 
+  CSSParser parser(parserContext());
   CSSStyleSheet* styleSheet = parentStyleSheet();
-  CSSParser parser(styleSheet ? styleSheet->internal()->cssParserMode()
-                              : CSSStrictMode);
   RefPtr<StyleRuleBase> newRule =
       parser.parseRule(styleSheet ? styleSheet->internal() : 0, ruleString);
   if (!newRule) {

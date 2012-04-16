@@ -163,8 +163,7 @@ void WebDocument::insertUserStyleSheet(const WebString& sourceCode,
   RefPtr<StyleSheetInternal> parsedSheet =
       StyleSheetInternal::create(document.get());
   parsedSheet->setIsUserStyleSheet(level == UserStyleUserLevel);
-  parsedSheet->parseString(sourceCode,
-                           strictToCSSParserMode(!document->inQuirksMode()));
+  parsedSheet->parseString(sourceCode);
   document->addUserSheet(parsedSheet.release());
 }
 
