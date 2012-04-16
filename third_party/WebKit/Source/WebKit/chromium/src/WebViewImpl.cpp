@@ -2716,11 +2716,10 @@ void WebViewImpl::applyAutofillSuggestions(const WebNode& node,
                                            const WebVector<WebString>& names,
                                            const WebVector<WebString>& labels,
                                            const WebVector<WebString>& icons,
-                                           const WebVector<int>& uniqueIDs,
+                                           const WebVector<int>& itemIDs,
                                            int separatorIndex) {
   ASSERT(names.size() == labels.size());
-  ASSERT(names.size() == uniqueIDs.size());
-  ASSERT(separatorIndex < static_cast<int>(names.size()));
+  ASSERT(names.size() == itemIDs.size());
 
   if (names.isEmpty()) {
     hideAutofillPopup();
@@ -2744,7 +2743,7 @@ void WebViewImpl::applyAutofillSuggestions(const WebNode& node,
   if (!m_autofillPopupClient)
     m_autofillPopupClient = adoptPtr(new AutofillPopupMenuClient);
 
-  m_autofillPopupClient->initialize(inputElem, names, labels, icons, uniqueIDs,
+  m_autofillPopupClient->initialize(inputElem, names, labels, icons, itemIDs,
                                     separatorIndex);
 
   if (!m_autofillPopup) {
