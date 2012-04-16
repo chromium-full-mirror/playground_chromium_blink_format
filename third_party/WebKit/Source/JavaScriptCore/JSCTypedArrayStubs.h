@@ -28,7 +28,15 @@
 
 #include "JSObject.h"
 #include "ObjectPrototype.h"
+#include <wtf/Float32Array.h>
+#include <wtf/Float64Array.h>
 #include <wtf/Forward.h>
+#include <wtf/Int16Array.h>
+#include <wtf/Int32Array.h>
+#include <wtf/Int8Array.h>
+#include <wtf/Uint16Array.h>
+#include <wtf/Uint32Array.h>
+#include <wtf/Uint8Array.h>
 
 namespace JSC {
 
@@ -67,7 +75,8 @@ namespace JSC {
     static void putByIndex(JSC::JSCell*,                                       \
                            JSC::ExecState*,                                    \
                            unsigned propertyName,                              \
-                           JSC::JSValue);                                      \
+                           JSC::JSValue,                                       \
+                           bool);                                              \
     static const JSC::ClassInfo s_info;                                        \
                                                                                \
     static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,      \
