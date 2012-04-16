@@ -514,7 +514,8 @@ void NetworkJob::handleNotifyClose(int status) {
       sendResponseIfNeeded();
       if (isClientAvailable()) {
         RecursionGuard guard(m_callingClient);
-        if (isError(m_extendedStatusCode) && !m_dataReceived) {
+        if (isError(m_extendedStatusCode) && !m_dataReceived &&
+            m_handle->firstRequest().httpMethod() != "HEAD") {
           String domain = m_extendedStatusCode < 0
                               ? ResourceError::platformErrorDomain
                               : ResourceError::httpErrorDomain;
