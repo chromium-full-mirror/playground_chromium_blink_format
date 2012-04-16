@@ -117,7 +117,7 @@ void PageClientImpl::setCursorHiddenUntilMouseMoves(bool) {
 }
 
 void PageClientImpl::didChangeViewportProperties(
-    const WebCore::ViewportAttribues&) {
+    const WebCore::ViewportAttributes&) {
   notImplemented();
 }
 
