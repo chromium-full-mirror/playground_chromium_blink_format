@@ -629,9 +629,9 @@ Structure* JSObject::createInheritorID(JSGlobalData& globalData) {
   return m_inheritorID.get();
 }
 
-void JSObject::allocatePropertyStorage(JSGlobalData& globalData,
-                                       size_t oldSize,
-                                       size_t newSize) {
+PropertyStorage JSObject::growPropertyStorage(JSGlobalData& globalData,
+                                              size_t oldSize,
+                                              size_t newSize) {
   ASSERT(newSize > oldSize);
 
   // It's important that this function not rely on structure(), since
@@ -663,7 +663,7 @@ void JSObject::allocatePropertyStorage(JSGlobalData& globalData,
   }
 
   ASSERT(newPropertyStorage);
-  m_propertyStorage.set(globalData, this, newPropertyStorage);
+  return newPropertyStorage;
 }
 
 bool JSObject::getOwnPropertyDescriptor(JSObject* object,
