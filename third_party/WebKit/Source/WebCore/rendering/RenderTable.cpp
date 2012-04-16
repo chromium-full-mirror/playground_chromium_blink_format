@@ -577,7 +577,7 @@ void RenderTable::addOverflowFromChildren() {
     IntRect borderOverflowRect(leftBorderOverflow, topBorderOverflow,
                                rightBorderOverflow - leftBorderOverflow,
                                bottomBorderOverflow - topBorderOverflow);
-    if (borderOverflowRect != borderBoxRect()) {
+    if (borderOverflowRect != pixelSnappedBorderBoxRect()) {
       addLayoutOverflow(borderOverflowRect);
       addVisualOverflow(borderOverflowRect);
     }

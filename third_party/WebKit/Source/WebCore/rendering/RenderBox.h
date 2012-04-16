@@ -151,11 +151,13 @@ class RenderBox : public RenderBoxModelObject {
   }
   void setFrameRect(const LayoutRect& rect) { m_frameRect = rect; }
 
-  IntRect borderBoxRect() const {
-    return IntRect(IntPoint(), IntSize(m_frameRect.pixelSnappedWidth(),
-                                       m_frameRect.pixelSnappedHeight()));
+  LayoutRect borderBoxRect() const { return LayoutRect(LayoutPoint(), size()); }
+  IntRect pixelSnappedBorderBoxRect() const {
+    return IntRect(IntPoint(), m_frameRect.pixelSnappedSize());
   }
-  virtual IntRect borderBoundingBox() const { return borderBoxRect(); }
+  virtual IntRect borderBoundingBox() const {
+    return pixelSnappedBorderBoxRect();
+  }
 
   // The content area of the box (excludes padding - and intrinsic padding for
   // table cells, etc... - and border).
@@ -692,8 +694,7 @@ class RenderBox : public RenderBoxModelObject {
   RenderOverflow* hasRenderOverflow() const { return m_overflow.get(); }
   bool hasVisualOverflow() const {
     return m_overflow &&
-           !borderBoxRect().contains(
-               pixelSnappedIntRect(m_overflow->visualOverflowRect()));
+           !borderBoxRect().contains(m_overflow->visualOverflowRect());
   }
 
   virtual bool needsPreferredWidthsRecalculation() const;
