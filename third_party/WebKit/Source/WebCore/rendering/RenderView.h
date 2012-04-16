@@ -207,6 +207,10 @@ class RenderView : public RenderBlock {
 
   IntSize viewportSize() const { return document()->viewportSize(); }
 
+  void setFixedPositionedObjectsNeedLayout();
+  void insertFixedPositionedObject(RenderBox*);
+  void removeFixedPositionedObject(RenderBox*);
+
  protected:
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool useTransforms,
@@ -305,6 +309,9 @@ class RenderView : public RenderBlock {
 
   typedef HashSet<RenderWidget*> RenderWidgetSet;
   RenderWidgetSet m_widgets;
+
+  typedef HashSet<RenderBox*> RenderBoxSet;
+  OwnPtr<RenderBoxSet> m_fixedPositionedElements;
 
  private:
   unsigned m_pageLogicalHeight;
