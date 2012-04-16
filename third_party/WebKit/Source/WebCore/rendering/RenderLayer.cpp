@@ -998,6 +998,22 @@ RenderLayer* RenderLayer::enclosingCompositingLayer(bool includeSelf) const {
 
   return 0;
 }
+
+RenderLayer* RenderLayer::enclosingCompositingLayerForRepaint(
+    bool includeSelf) const {
+  if (includeSelf && isComposited() &&
+      !backing()->paintsIntoCompositedAncestor())
+    return const_cast<RenderLayer*>(this);
+
+  for (const RenderLayer* curr = compositingContainer(this); curr;
+       curr = compositingContainer(curr)) {
+    if (curr->isComposited() &&
+        !curr->backing()->paintsIntoCompositedAncestor())
+      return const_cast<RenderLayer*>(curr);
+  }
+
+  return 0;
+}
 #endif
 
 #if ENABLE(CSS_FILTERS)
@@ -3115,6 +3131,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
         (paintBehavior & PaintBehaviorFlattenCompositingLayers))
       paintFlags |= PaintLayerTemporaryClipRects;
     else if (!backing()->paintsIntoWindow() &&
+             !backing()->paintsIntoCompositedAncestor() &&
              !shouldDoSoftwarePaint(
                  this, paintFlags & PaintLayerPaintingReflection)) {
       // If this RenderLayer should paint into its backing, that will be done

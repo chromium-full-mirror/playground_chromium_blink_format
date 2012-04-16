@@ -169,6 +169,11 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   // rectangle.
   void repaintCompositedLayersAbsoluteRect(const IntRect&);
 
+  // Returns true if the given layer needs it own backing store.
+  bool requiresOwnBackingStore(
+      const RenderLayer*,
+      const RenderLayer* compositingAncestorLayer) const;
+
   RenderLayer* rootRenderLayer() const;
   GraphicsLayer* rootGraphicsLayer() const;
   GraphicsLayer* scrollLayer() const;

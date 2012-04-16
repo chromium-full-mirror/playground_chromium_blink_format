@@ -113,6 +113,17 @@ class RenderLayerBacking : public GraphicsLayerClient {
   // for some reason.
   bool paintsIntoWindow() const;
 
+  // Returns true for a composited layer that has no backing store of its own,
+  // so
+  // paints into some ancestor layer.
+  bool paintsIntoCompositedAncestor() const {
+    return !m_requiresOwnBackingStore;
+  }
+
+  void setRequiresOwnBackingStore(bool flag) {
+    m_requiresOwnBackingStore = flag;
+  }
+
   void setContentsNeedDisplay();
   // r is in the coordinate space of the layer's render object
   void setContentsNeedDisplayInRect(const IntRect&);
@@ -282,6 +293,7 @@ class RenderLayerBacking : public GraphicsLayerClient {
                                       // transform-origin work
   bool m_isMainFrameRenderViewLayer;
   bool m_usingTiledCacheLayer;
+  bool m_requiresOwnBackingStore;
 #if ENABLE(CSS_FILTERS)
   bool m_canCompositeFilters;
 #endif
