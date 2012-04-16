@@ -71,7 +71,7 @@ NetscapePlugin::NetscapePlugin(PassRefPtr<NetscapePluginModule> pluginModule)
       ,
       m_isTransparent(false),
       m_inNPPNew(false),
-      m_loadManually(false),
+      m_shouldUseManualLoader(false),
       m_nextTimerID(0)
 #if PLATFORM(MAC)
       ,
@@ -559,9 +559,9 @@ bool NetscapePlugin::allowPopups() const {
 }
 
 bool NetscapePlugin::initialize(const Parameters& parameters) {
-  uint16_t mode = parameters.loadManually ? NP_FULL : NP_EMBED;
+  uint16_t mode = parameters.isFullFramePlugin ? NP_FULL : NP_EMBED;
 
-  m_loadManually = parameters.loadManually;
+  m_shouldUseManualLoader = parameters.shouldUseManualLoader;
 
   CString mimeTypeCString = parameters.mimeType.utf8();
 
@@ -631,7 +631,7 @@ bool NetscapePlugin::initialize(const Parameters& parameters) {
   }
 
   // Load the src URL if needed.
-  if (!parameters.loadManually && !parameters.url.isEmpty() &&
+  if (!parameters.shouldUseManualLoader && !parameters.url.isEmpty() &&
       shouldLoadSrcURL())
     loadURL("GET", parameters.url.string(), String(), HTTPHeaderMap(),
             Vector<uint8_t>(), false, 0);
@@ -822,7 +822,7 @@ void NetscapePlugin::manualStreamDidReceiveResponse(
     const String& headers,
     const String& /* suggestedFileName */) {
   ASSERT(m_isStarted);
-  ASSERT(m_loadManually);
+  ASSERT(m_shouldUseManualLoader);
   ASSERT(!m_manualStream);
 
   m_manualStream =
@@ -833,7 +833,7 @@ void NetscapePlugin::manualStreamDidReceiveResponse(
 
 void NetscapePlugin::manualStreamDidReceiveData(const char* bytes, int length) {
   ASSERT(m_isStarted);
-  ASSERT(m_loadManually);
+  ASSERT(m_shouldUseManualLoader);
   ASSERT(m_manualStream);
 
   m_manualStream->didReceiveData(bytes, length);
@@ -841,7 +841,7 @@ void NetscapePlugin::manualStreamDidReceiveData(const char* bytes, int length) {
 
 void NetscapePlugin::manualStreamDidFinishLoading() {
   ASSERT(m_isStarted);
-  ASSERT(m_loadManually);
+  ASSERT(m_shouldUseManualLoader);
   ASSERT(m_manualStream);
 
   m_manualStream->didFinishLoading();
@@ -849,7 +849,7 @@ void NetscapePlugin::manualStreamDidFinishLoading() {
 
 void NetscapePlugin::manualStreamDidFail(bool wasCancelled) {
   ASSERT(m_isStarted);
-  ASSERT(m_loadManually);
+  ASSERT(m_shouldUseManualLoader);
 
   if (!m_manualStream)
     return;

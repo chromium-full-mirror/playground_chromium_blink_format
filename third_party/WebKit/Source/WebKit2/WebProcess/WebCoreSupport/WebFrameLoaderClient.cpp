@@ -77,7 +77,8 @@ namespace WebKit {
 WebFrameLoaderClient::WebFrameLoaderClient(WebFrame* frame)
     : m_frame(frame),
       m_hasSentResponseToPluginView(false),
-      m_frameHasCustomRepresentation(false) {}
+      m_frameHasCustomRepresentation(false),
+      m_frameCameFromPageCache(false) {}
 
 WebFrameLoaderClient::~WebFrameLoaderClient() {}
 
@@ -1308,6 +1309,7 @@ void WebFrameLoaderClient::transitionToCommittedFromCachedFrame(CachedFrame*) {
   m_frameHasCustomRepresentation =
       isMainFrame &&
       WebProcess::shared().shouldUseCustomRepresentationForResponse(response);
+  m_frameCameFromPageCache = true;
 }
 
 void WebFrameLoaderClient::transitionToCommittedForNewPage() {
@@ -1323,6 +1325,7 @@ void WebFrameLoaderClient::transitionToCommittedForNewPage() {
   m_frameHasCustomRepresentation =
       isMainFrame &&
       WebProcess::shared().shouldUseCustomRepresentationForResponse(response);
+  m_frameCameFromPageCache = false;
 
   m_frame->coreFrame()->createView(webPage->size(), backgroundColor,
                                    /* transparent */ false, IntSize(),
@@ -1432,7 +1435,9 @@ PassRefPtr<Widget> WebFrameLoaderClient::createPlugin(
   parameters.names = paramNames;
   parameters.values = paramValues;
   parameters.mimeType = mimeType;
-  parameters.loadManually = loadManually;
+  parameters.isFullFramePlugin = loadManually;
+  parameters.shouldUseManualLoader =
+      parameters.isFullFramePlugin && !m_frameCameFromPageCache;
 #if PLATFORM(MAC)
   parameters.layerHostingMode = webPage->layerHostingMode();
 #endif
