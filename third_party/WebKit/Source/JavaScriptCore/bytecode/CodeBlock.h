@@ -760,17 +760,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     return true;
   }
 
-  int codeOriginIndexForReturn(ReturnAddressPtr returnAddress) {
-    ASSERT(hasCodeOrigins());
-    unsigned offset = getJITCode().offsetOf(returnAddress.value());
-    CodeOriginAtCallReturnOffset* entry =
-        binarySearch<CodeOriginAtCallReturnOffset, unsigned,
-                     getCallReturnOffsetForCodeOrigin>(
-            codeOrigins().begin(), codeOrigins().size(), offset,
-            WTF::KeyMustNotBePresentInArray);
-    return entry - codeOrigins().begin();
-  }
-
   CodeOrigin codeOrigin(unsigned index) {
     ASSERT(m_rareData);
     return m_rareData->m_codeOrigins[index].codeOrigin;

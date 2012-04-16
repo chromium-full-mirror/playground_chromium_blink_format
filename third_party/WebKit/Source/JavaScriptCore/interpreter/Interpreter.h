@@ -258,8 +258,8 @@ class Interpreter {
                                     const UString&,
                                     int);
   JS_EXPORT_PRIVATE static void getStackTrace(JSGlobalData*,
+                                              int line,
                                               Vector<StackFrame>& results);
-  static void addStackTraceIfNecessary(CallFrame*, JSObject* error);
 
   void dumpSampleData(ExecState* exec);
   void startSampling();

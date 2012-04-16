@@ -291,7 +291,7 @@ EncodedJSValue JSC_HOST_CALL functionDebug(ExecState* exec) {
 EncodedJSValue JSC_HOST_CALL functionJSCStack(ExecState* exec) {
   String trace = "--> Stack trace:\n";
   Vector<StackFrame> stackTrace;
-  Interpreter::getStackTrace(&exec->globalData(), stackTrace);
+  Interpreter::getStackTrace(&exec->globalData(), -1, stackTrace);
   int i = 0;
 
   for (Vector<StackFrame>::iterator iter = stackTrace.begin();
