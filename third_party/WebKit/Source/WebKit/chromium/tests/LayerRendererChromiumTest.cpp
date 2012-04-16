@@ -88,10 +88,6 @@ class FakeLayerRendererChromiumClient : public LayerRendererChromiumClient {
     static CCSettings fakeSettings;
     return fakeSettings;
   }
-  virtual CCLayerImpl* rootLayer() OVERRIDE { return m_rootLayer.get(); }
-  virtual const CCLayerImpl* rootLayer() const OVERRIDE {
-    return m_rootLayer.get();
-  }
   virtual void didLoseContext() OVERRIDE {}
   virtual void onSwapBuffersComplete() OVERRIDE {}
   virtual void setFullRootLayerDamage() OVERRIDE {
@@ -102,6 +98,8 @@ class FakeLayerRendererChromiumClient : public LayerRendererChromiumClient {
   int setFullRootLayerDamageCount() const {
     return m_setFullRootLayerDamageCount;
   }
+
+  CCLayerImpl* rootLayer() { return m_rootLayer.get(); }
 
  private:
   int m_setFullRootLayerDamageCount;
@@ -214,7 +212,8 @@ TEST_F(LayerRendererChromiumTest,
   EXPECT_TRUE(m_layerRendererChromium.isFramebufferDiscarded());
   EXPECT_EQ(1, m_mockClient.setFullRootLayerDamageCount());
 
-  m_layerRendererChromium.beginDrawingFrame();
+  m_layerRendererChromium.beginDrawingFrame(
+      m_mockClient.rootLayer()->renderSurface());
   EXPECT_FALSE(m_layerRendererChromium.isFramebufferDiscarded());
 
   swapBuffers();

@@ -741,8 +741,7 @@ void CCThreadProxy::initializeLayerRendererOnImplThread(
   ASSERT(isImplThread());
   ASSERT(m_contextBeforeInitializationOnImplThread);
   *initializeSucceeded = m_layerTreeHostImpl->initializeLayerRenderer(
-      m_contextBeforeInitializationOnImplThread.release(),
-      m_layerTreeHost->headsUpDisplayFontAtlas());
+      m_contextBeforeInitializationOnImplThread.release());
   if (*initializeSucceeded) {
     *capabilities = m_layerTreeHostImpl->layerRendererCapabilities();
     if (capabilities->usingSwapCompleteCallback)
@@ -773,6 +772,18 @@ size_t CCThreadProxy::maxPartialTextureUpdates() const {
   return textureUpdatesPerFrame;
 }
 
+void CCThreadProxy::setFontAtlas(PassOwnPtr<CCFontAtlas> fontAtlas) {
+  ASSERT(isMainThread());
+  CCProxy::implThread()->postTask(createCCThreadTask(
+      this, &CCThreadProxy::setFontAtlasOnImplThread, fontAtlas));
+}
+
+void CCThreadProxy::setFontAtlasOnImplThread(
+    PassOwnPtr<CCFontAtlas> fontAtlas) {
+  ASSERT(isImplThread());
+  m_layerTreeHostImpl->setFontAtlas(fontAtlas);
+}
+
 void CCThreadProxy::recreateContextOnImplThread(
     CCCompletionEvent* completion,
     GraphicsContext3D* contextPtr,
@@ -782,8 +793,8 @@ void CCThreadProxy::recreateContextOnImplThread(
   ASSERT(isImplThread());
   m_layerTreeHost->deleteContentsTexturesOnImplThread(
       m_layerTreeHostImpl->contentsTextureAllocator());
-  *recreateSucceeded = m_layerTreeHostImpl->initializeLayerRenderer(
-      adoptRef(contextPtr), m_layerTreeHost->headsUpDisplayFontAtlas());
+  *recreateSucceeded =
+      m_layerTreeHostImpl->initializeLayerRenderer(adoptRef(contextPtr));
   if (*recreateSucceeded) {
     *capabilities = m_layerTreeHostImpl->layerRendererCapabilities();
     m_schedulerOnImplThread->didRecreateContext();

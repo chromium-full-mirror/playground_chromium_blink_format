@@ -79,6 +79,7 @@ class CCThreadProxy : public CCProxy,
   virtual void start() OVERRIDE;
   virtual void stop() OVERRIDE;
   virtual size_t maxPartialTextureUpdates() const OVERRIDE;
+  virtual void setFontAtlas(PassOwnPtr<CCFontAtlas>) OVERRIDE;
 
   // CCLayerTreeHostImplClient implementation
   virtual void didLoseContextOnImplThread() OVERRIDE;
@@ -153,6 +154,7 @@ class CCThreadProxy : public CCProxy,
                                    LayerRendererCapabilities*);
   CCScheduledActionDrawAndSwapResult scheduledActionDrawAndSwapInternal(
       bool forcedDraw);
+  void setFontAtlasOnImplThread(PassOwnPtr<CCFontAtlas>);
 
   // Accessed on main thread only.
   bool m_animateRequested;
