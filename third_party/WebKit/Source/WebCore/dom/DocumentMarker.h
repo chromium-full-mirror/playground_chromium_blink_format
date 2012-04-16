@@ -76,7 +76,11 @@ class DocumentMarker {
     // word again at this position, it will not be autocorrected again. The
     // description of this
     // marker is the original word before autocorrection was applied.
-    DeletedAutocorrection = 1 << 8
+    DeletedAutocorrection = 1 << 8,
+    // This marker indicates that the range of text spanned by the marker is
+    // entered by voice dictation,
+    // and it has alternative text.
+    DictationAlternatives = 1 << 9
   };
 
   class MarkerTypes {
@@ -108,7 +112,8 @@ class DocumentMarker {
                       RejectedCorrection |
                       Autocorrected |
                       SpellCheckingExemption |
-                      DeletedAutocorrection) {}
+                      DeletedAutocorrection |
+                      DictationAlternatives) {}
   };
 
   DocumentMarker();
@@ -118,6 +123,10 @@ class DocumentMarker {
                  unsigned endOffset,
                  const String& description);
   DocumentMarker(unsigned startOffset, unsigned endOffset, bool activeMatch);
+  DocumentMarker(MarkerType,
+                 unsigned startOffset,
+                 unsigned endOffset,
+                 PassRefPtr<DocumentMarkerDetails>);
 
   MarkerType type() const { return m_type; }
   unsigned startOffset() const { return m_startOffset; }

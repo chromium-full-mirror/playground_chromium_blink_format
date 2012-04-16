@@ -245,12 +245,12 @@ class InlineTextBox : public InlineBox {
                       const FloatPoint& boxOrigin,
                       RenderStyle*,
                       const Font&);
-  void paintSpellingOrGrammarMarker(GraphicsContext*,
-                                    const FloatPoint& boxOrigin,
-                                    DocumentMarker*,
-                                    RenderStyle*,
-                                    const Font&,
-                                    bool grammar);
+  void paintDocumentMarker(GraphicsContext*,
+                           const FloatPoint& boxOrigin,
+                           DocumentMarker*,
+                           RenderStyle*,
+                           const Font&,
+                           bool grammar);
   void paintTextMatchMarker(GraphicsContext*,
                             const FloatPoint& boxOrigin,
                             DocumentMarker*,

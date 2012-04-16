@@ -28,6 +28,7 @@
 
 #include "ClipboardAccessPolicy.h"
 #include "Color.h"
+#include "DictationAlternative.h"
 #include "DocumentMarker.h"
 #include "EditAction.h"
 #include "EditingBehavior.h"
@@ -223,6 +224,10 @@ class Editor {
 
   bool insertText(const String&, Event* triggeringEvent);
   bool insertTextForConfirmedComposition(const String& text);
+  bool insertDictatedText(
+      const String&,
+      const Vector<DictationAlternative>& dictationAlternatives,
+      Event* triggeringEvent);
   bool insertTextWithoutSendingTextEvent(const String&,
                                          bool selectInsertedText,
                                          TextEvent* triggeringEvent);

@@ -41,6 +41,8 @@
 #include "CreateLinkCommand.h"
 #include "DeleteButtonController.h"
 #include "DeleteSelectionCommand.h"
+#include "DictationAlternative.h"
+#include "DictationCommand.h"
 #include "DocumentFragment.h"
 #include "DocumentMarkerController.h"
 #include "EditingText.h"
@@ -922,6 +924,14 @@ bool Editor::insertTextForConfirmedComposition(const String& text) {
       text, 0, TextEventInputComposition);
 }
 
+bool Editor::insertDictatedText(
+    const String& text,
+    const Vector<DictationAlternative>& dictationAlternatives,
+    Event* triggeringEvent) {
+  return m_alternativeTextController->insertDictatedText(
+      text, dictationAlternatives, triggeringEvent);
+}
+
 bool Editor::insertTextWithoutSendingTextEvent(const String& text,
                                                bool selectInsertedText,
                                                TextEvent* triggeringEvent) {
@@ -962,16 +972,22 @@ bool Editor::insertTextWithoutSendingTextEvent(const String& text,
       RefPtr<Document> document = selectionStart->document();
 
       // Insert the text
-      TypingCommand::Options options = 0;
-      if (selectInsertedText)
-        options |= TypingCommand::SelectInsertedText;
-      if (autocorrectionWasApplied)
-        options |= TypingCommand::RetainAutocorrectionIndicator;
-      TypingCommand::insertText(
-          document.get(), text, selection, options,
-          triggeringEvent && triggeringEvent->isComposition()
-              ? TypingCommand::TextCompositionConfirm
-              : TypingCommand::TextCompositionNone);
+      if (triggeringEvent->isDictation())
+        DictationCommand::insertText(document.get(), text,
+                                     triggeringEvent->dictationAlternatives(),
+                                     selection);
+      else {
+        TypingCommand::Options options = 0;
+        if (selectInsertedText)
+          options |= TypingCommand::SelectInsertedText;
+        if (autocorrectionWasApplied)
+          options |= TypingCommand::RetainAutocorrectionIndicator;
+        TypingCommand::insertText(
+            document.get(), text, selection, options,
+            triggeringEvent && triggeringEvent->isComposition()
+                ? TypingCommand::TextCompositionConfirm
+                : TypingCommand::TextCompositionNone);
+      }
 
       // Reveal the current selection
       if (Frame* editedFrame = document->frame())
@@ -2495,7 +2511,8 @@ void Editor::updateMarkersForWordsAffectedByEditing(
   document->markers()->removeMarkers(
       wordRange.get(),
       DocumentMarker::Spelling | DocumentMarker::CorrectionIndicator |
-          DocumentMarker::SpellCheckingExemption,
+          DocumentMarker::SpellCheckingExemption |
+          DocumentMarker::DictationAlternatives,
       DocumentMarkerController::RemovePartiallyOverlappingMarker);
   document->markers()->clearDescriptionOnMarkersIntersectingRange(
       wordRange.get(), DocumentMarker::Replacement);

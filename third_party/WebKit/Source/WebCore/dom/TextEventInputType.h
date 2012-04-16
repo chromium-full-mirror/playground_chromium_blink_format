@@ -36,6 +36,7 @@ enum TextEventInputType {
   TextEventInputBackTab,
   TextEventInputPaste,
   TextEventInputDrop,
+  TextEventInputDictation,
   TextEventInputOther,
 };
 
