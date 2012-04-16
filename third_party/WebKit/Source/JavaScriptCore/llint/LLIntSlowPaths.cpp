@@ -1249,6 +1249,7 @@ static SlowPathReturnType handleHostCall(ExecState* execCallee,
     ASSERT(callType != CallTypeJS);
 
     if (callType == CallTypeHost) {
+      execCallee->setCallee(asObject(callee));
       globalData.hostCallReturnValue =
           JSValue::decode(callData.native.function(execCallee));
 
@@ -1272,6 +1273,7 @@ static SlowPathReturnType handleHostCall(ExecState* execCallee,
   ASSERT(constructType != ConstructTypeJS);
 
   if (constructType == ConstructTypeHost) {
+    execCallee->setCallee(asObject(callee));
     globalData.hostCallReturnValue =
         JSValue::decode(constructData.native.function(execCallee));
 
