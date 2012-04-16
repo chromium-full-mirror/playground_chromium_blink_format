@@ -331,9 +331,13 @@ class WebGestureEvent : public WebInputEvent {
 
   // NOTE: |deltaX| and |deltaY| represents the amount to scroll for Scroll
   // gesture events. For Pinch gesture events, |deltaX| represents the
-  // scaling/magnification factor.
+  // scaling/magnification factor. For Tap and Press events, |deltaX|,|deltaY|
+  // and |gammaX|,|gammaY| correspond to the top left and bottom right corners
+  // of the ellipse's enlosing rectangle for tap target fuzzing.
   float deltaX;
   float deltaY;
+  float gammaX;
+  float gammaY;
 
   WebGestureEvent(unsigned sizeParam = sizeof(WebGestureEvent))
       : WebInputEvent(sizeParam),
@@ -342,7 +346,9 @@ class WebGestureEvent : public WebInputEvent {
         globalX(0),
         globalY(0),
         deltaX(0.0f),
-        deltaY(0.0f) {}
+        deltaY(0.0f),
+        gammaX(0.0f),
+        gammaY(0.0f) {}
 };
 
 // WebTouchEvent --------------------------------------------------------------

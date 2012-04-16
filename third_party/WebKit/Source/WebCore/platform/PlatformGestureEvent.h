@@ -40,7 +40,9 @@ class PlatformGestureEvent : public PlatformEvent {
   PlatformGestureEvent()
       : PlatformEvent(PlatformEvent::GestureScrollBegin),
         m_deltaX(0),
-        m_deltaY(0) {}
+        m_deltaY(0),
+        m_gammaX(0),
+        m_gammaY(0) {}
 
   PlatformGestureEvent(Type type,
                        const IntPoint& position,
@@ -48,6 +50,8 @@ class PlatformGestureEvent : public PlatformEvent {
                        double timestamp,
                        float deltaX,
                        float deltaY,
+                       float gammaX,
+                       float gammaY,
                        bool shiftKey,
                        bool ctrlKey,
                        bool altKey,
@@ -56,7 +60,9 @@ class PlatformGestureEvent : public PlatformEvent {
         m_position(position),
         m_globalPosition(globalPosition),
         m_deltaX(deltaX),
-        m_deltaY(deltaY) {}
+        m_deltaY(deltaY),
+        m_gammaX(gammaX),
+        m_gammaY(gammaY) {}
 
   PlatformGestureEvent(Type type,
                        const IntPoint& position,
@@ -64,6 +70,7 @@ class PlatformGestureEvent : public PlatformEvent {
                        double timestamp,
                        const IntSize& area,
                        const FloatPoint& delta,
+                       const FloatPoint& gamma,
                        bool shiftKey,
                        bool ctrlKey,
                        bool altKey,
@@ -73,7 +80,9 @@ class PlatformGestureEvent : public PlatformEvent {
         m_globalPosition(globalPosition),
         m_area(area),
         m_deltaX(delta.x()),
-        m_deltaY(delta.y()) {}
+        m_deltaY(delta.y()),
+        m_gammaX(gamma.x()),
+        m_gammaY(gamma.y()) {}
 
   const IntPoint& position() const {
     return m_position;
@@ -87,12 +96,17 @@ class PlatformGestureEvent : public PlatformEvent {
   float deltaX() const { return m_deltaX; }
   float deltaY() const { return m_deltaY; }
 
+  float gammaX() const { return m_gammaX; }
+  float gammaY() const { return m_gammaY; }
+
  protected:
   IntPoint m_position;
   IntPoint m_globalPosition;
   IntSize m_area;
   float m_deltaX;
   float m_deltaY;
+  float m_gammaX;
+  float m_gammaY;
 };
 
 }  // namespace WebCore
