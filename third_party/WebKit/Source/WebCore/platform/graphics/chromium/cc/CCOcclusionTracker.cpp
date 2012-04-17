@@ -282,11 +282,10 @@ static inline Region computeOcclusionBehindLayer(
   ASSERT(layer->visibleLayerRect().contains(opaqueContents.bounds()));
 
   bool clipped;
-  FloatQuad unoccludedQuad = CCMathUtil::mapQuad(
+  FloatQuad visibleTransformedQuad = CCMathUtil::mapQuad(
       transform, FloatQuad(layer->visibleLayerRect()), clipped);
-  bool isPaintedAxisAligned = unoccludedQuad.isRectilinear();
   // FIXME: Find a rect interior to each transformed quad.
-  if (clipped || !isPaintedAxisAligned)
+  if (clipped || !visibleTransformedQuad.isRectilinear())
     return Region();
 
   Region transformedOpaqueContents;
@@ -334,14 +333,16 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
   if (layerTransformsToScreenKnown(layer)) {
     TransformationMatrix targetToScreenTransform =
         m_stack.last().surface->screenSpaceTransform();
+    bool clipped;
     FloatQuad scissorInScreenQuad =
-        targetToScreenTransform.mapQuad(FloatQuad(FloatRect(scissorInTarget)));
-    if (!scissorInScreenQuad.isRectilinear())
+        CCMathUtil::mapQuad(targetToScreenTransform,
+                            FloatQuad(FloatRect(scissorInTarget)), clipped);
+    // FIXME: Find a rect interior to the transformed scissor quad.
+    if (clipped || !scissorInScreenQuad.isRectilinear())
       return;
     IntRect scissorInScreenRect =
         intersection(m_scissorRectInScreenSpace,
-                     enclosedIntRect(CCMathUtil::mapClippedRect(
-                         targetToScreenTransform, FloatRect(scissorInTarget))));
+                     enclosedIntRect(scissorInScreenQuad.boundingBox()));
     m_stack.last().occlusionInScreen.unite(
         computeOcclusionBehindLayer<LayerType>(
             layer, contentToScreenSpaceTransform<LayerType>(layer),
