@@ -628,7 +628,7 @@ bool V8DOMWindow::indexedSecurityCheck(v8::Local<v8::Object> host,
                                            false);
 }
 
-v8::Handle<v8::Value> toV8(DOMWindow* window) {
+v8::Handle<v8::Value> toV8(DOMWindow* window, v8::Isolate* isolate) {
   if (!window)
     return v8::Null();
   // Initializes environment of a frame, and return the global object

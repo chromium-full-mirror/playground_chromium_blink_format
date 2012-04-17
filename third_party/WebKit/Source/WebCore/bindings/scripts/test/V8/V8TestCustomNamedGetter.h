@@ -59,13 +59,15 @@ v8::Handle<v8::Object> V8TestCustomNamedGetter::wrap(
   return V8TestCustomNamedGetter::wrapSlow(impl);
 }
 
-inline v8::Handle<v8::Value> toV8(TestCustomNamedGetter* impl) {
+inline v8::Handle<v8::Value> toV8(TestCustomNamedGetter* impl,
+                                  v8::Isolate* isolate = 0) {
   if (!impl)
     return v8::Null();
   return V8TestCustomNamedGetter::wrap(impl);
 }
-inline v8::Handle<v8::Value> toV8(PassRefPtr<TestCustomNamedGetter> impl) {
-  return toV8(impl.get());
+inline v8::Handle<v8::Value> toV8(PassRefPtr<TestCustomNamedGetter> impl,
+                                  v8::Isolate* isolate = 0) {
+  return toV8(impl.get(), isolate);
 }
 }
 

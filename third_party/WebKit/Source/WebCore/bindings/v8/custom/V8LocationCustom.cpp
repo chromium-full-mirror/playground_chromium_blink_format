@@ -308,7 +308,7 @@ bool V8Location::namedSecurityCheck(v8::Local<v8::Object> host,
                                            false);
 }
 
-v8::Handle<v8::Value> toV8(Location* impl) {
+v8::Handle<v8::Value> toV8(Location* impl, v8::Isolate* isolate) {
   if (!impl)
     return v8::Null();
   v8::Handle<v8::Object> wrapper = getDOMObjectMap().get(impl);
