@@ -333,6 +333,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   bool isTextType() const;
 
   virtual bool supportsPlaceholder() const;
+  virtual bool isPlaceholderEmpty() const OVERRIDE;
   virtual void updatePlaceholderText();
   virtual bool isEmptyValue() const OVERRIDE {
     return innerTextValue().isEmpty();
