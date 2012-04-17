@@ -329,8 +329,8 @@ void LayoutTestController::setJavaScriptCanAccessClipboard(bool) {
   notImplemented();
 }
 
-void LayoutTestController::setXSSAuditorEnabled(bool) {
-  notImplemented();
+void LayoutTestController::setXSSAuditorEnabled(bool flag) {
+  ewk_view_setting_enable_xss_auditor_set(browser->mainView(), flag);
 }
 
 void LayoutTestController::setFrameFlatteningEnabled(bool flag) {
