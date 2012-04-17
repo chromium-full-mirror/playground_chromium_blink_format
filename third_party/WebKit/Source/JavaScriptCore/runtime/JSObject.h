@@ -356,6 +356,8 @@ class JSObject : public JSCell {
   // To create derived types you likely want JSNonFinalObject, below.
   JSObject(JSGlobalData&, Structure*, PropertyStorage inlineStorage);
 
+  void resetInheritorID() { m_inheritorID.clear(); }
+
  private:
   friend class LLIntOffsetsExtractor;
 

@@ -622,9 +622,14 @@ NEVER_INLINE void JSObject::fillGetterPropertySlot(
 }
 
 Structure* JSObject::createInheritorID(JSGlobalData& globalData) {
+  JSGlobalObject* globalObject;
+  if (isGlobalThis())
+    globalObject = static_cast<JSGlobalThis*>(this)->unwrappedObject();
+  else
+    globalObject = structure()->globalObject();
+  ASSERT(globalObject);
   m_inheritorID.set(globalData, this,
-                    createEmptyObjectStructure(
-                        globalData, structure()->globalObject(), this));
+                    createEmptyObjectStructure(globalData, globalObject, this));
   ASSERT(m_inheritorID->isEmpty());
   return m_inheritorID.get();
 }
