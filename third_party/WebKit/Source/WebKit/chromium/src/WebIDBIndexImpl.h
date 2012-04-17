@@ -69,7 +69,15 @@ class WebIDBIndexImpl : public WebIDBIndex {
                          WebIDBCallbacks*,
                          const WebIDBTransaction&,
                          WebExceptionCode&);
+  virtual void getObject(const WebIDBKeyRange&,
+                         WebIDBCallbacks*,
+                         const WebIDBTransaction&,
+                         WebExceptionCode&);
   virtual void getKey(const WebIDBKey&,
+                      WebIDBCallbacks*,
+                      const WebIDBTransaction&,
+                      WebExceptionCode&);
+  virtual void getKey(const WebIDBKeyRange&,
                       WebIDBCallbacks*,
                       const WebIDBTransaction&,
                       WebExceptionCode&);
