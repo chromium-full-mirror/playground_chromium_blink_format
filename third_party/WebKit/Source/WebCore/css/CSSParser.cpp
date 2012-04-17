@@ -1023,11 +1023,10 @@ static bool parseKeywordValue(StylePropertySet* declaration,
 }
 
 PassRefPtr<CSSValueList> CSSParser::parseFontFaceValue(
-    const AtomicString& string,
-    StyleSheetInternal* contextStyleSheet) {
+    const AtomicString& string) {
   RefPtr<StylePropertySet> dummyStyle = StylePropertySet::create();
   if (!parseValue(dummyStyle.get(), CSSPropertyFontFamily, string, false,
-                  CSSQuirksMode, contextStyleSheet))
+                  CSSQuirksMode, 0))
     return 0;
   return static_pointer_cast<CSSValueList>(
       dummyStyle->getPropertyCSSValue(CSSPropertyFontFamily));
