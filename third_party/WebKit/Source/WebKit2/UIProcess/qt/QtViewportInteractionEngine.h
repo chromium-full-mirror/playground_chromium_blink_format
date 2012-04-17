@@ -154,6 +154,7 @@ class QtViewportInteractionEngine : public QObject {
   OwnPtr<ViewportUpdateDeferrer> m_touchUpdateDeferrer;
 
   bool m_hadUserInteraction;
+  bool m_zoomedToArea;
 
   class ScaleAnimation : public QVariantAnimation {
    public:

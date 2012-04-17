@@ -134,6 +134,7 @@ QtViewportInteractionEngine::QtViewportInteractionEngine(
       m_suspendCount(0),
       m_hasSuspendedContent(false),
       m_hadUserInteraction(false),
+      m_zoomedToArea(false),
       m_scaleAnimation(new ScaleAnimation(this)),
       m_pinchStartScale(-1) {
   reset();
@@ -395,7 +396,7 @@ void QtViewportInteractionEngine::zoomToAreaGestureEnded(
   if (scrollAnimationActive() || scaleAnimationActive())
     return;
 
-  const int margin = 10;  // We want at least a little bit or margin.
+  const int margin = 10;  // We want at least a little bit of margin.
   QRectF endArea =
       itemRectFromCSS(targetArea.adjusted(-margin, -margin, margin, margin));
 
@@ -405,6 +406,14 @@ void QtViewportInteractionEngine::zoomToAreaGestureEnded(
       cssScaleFromItem(viewportRect.size().width() / endArea.size().width());
   qreal endItemScale =
       itemScaleFromCSS(innerBoundedCSSScale(qMin(targetCSSScale, qreal(2.5))));
+
+  // Zoom back out on a second double click, but still center on the new touch
+  // point.
+  if (m_zoomedToArea) {
+    m_zoomedToArea = false;
+    endItemScale = 1.0;
+  } else
+    m_zoomedToArea = true;
 
   // We want to end up with the target area filling the whole width of the
   // viewport (if possible),
@@ -563,6 +572,7 @@ void QtViewportInteractionEngine::pinchGestureStarted(
     return;
 
   m_hadUserInteraction = true;
+  m_zoomedToArea = false;
 
   m_scaleUpdateDeferrer = adoptPtr(new ViewportUpdateDeferrer(
       this, ViewportUpdateDeferrer::DeferUpdateAndSuspendContent));
