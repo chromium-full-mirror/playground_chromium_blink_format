@@ -32,7 +32,9 @@
 #include "GeolocationPermissionRequestManager.h"
 #include "ImageOptions.h"
 #include "ImmutableArray.h"
+#if ENABLE(CONTEXT_MENUS)
 #include "InjectedBundlePageContextMenuClient.h"
+#endif
 #include "InjectedBundlePageEditorClient.h"
 #include "InjectedBundlePageFormClient.h"
 #include "InjectedBundlePageFullScreenClient.h"
@@ -227,9 +229,11 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                              CoreIPC::ArgumentDecoder*,
                              OwnPtr<CoreIPC::ArgumentEncoder>&);
 
-  // -- InjectedBundle methods
+// -- InjectedBundle methods
+#if ENABLE(CONTEXT_MENUS)
   void initializeInjectedBundleContextMenuClient(
       WKBundlePageContextMenuClient*);
+#endif
   void initializeInjectedBundleEditorClient(WKBundlePageEditorClient*);
   void initializeInjectedBundleFormClient(WKBundlePageFormClient*);
   void initializeInjectedBundleLoaderClient(WKBundlePageLoaderClient*);
@@ -241,9 +245,11 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void initializeInjectedBundleFullScreenClient(WKBundlePageFullScreenClient*);
 #endif
 
+#if ENABLE(CONTEXT_MENUS)
   InjectedBundlePageContextMenuClient& injectedBundleContextMenuClient() {
     return m_contextMenuClient;
   }
+#endif
   InjectedBundlePageEditorClient& injectedBundleEditorClient() {
     return m_editorClient;
   }
@@ -392,7 +398,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   WebCore::IntSize viewportSize() const { return m_viewportSize; }
 #endif
 
+#if ENABLE(CONTEXT_MENUS)
   WebContextMenu* contextMenu();
+#endif
 
   bool hasLocalDataForURL(const WebCore::KURL&);
   String cachedResponseMIMETypeForURL(const WebCore::KURL&);
@@ -636,7 +644,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                                      int availableWidth,
                                      int availableHeight);
 
+#if ENABLE(CONTEXT_MENUS)
   void contextMenuShowing() { m_isShowingContextMenu = true; }
+#endif
 
 #if PLATFORM(QT)
   void registerApplicationScheme(const String& scheme);
@@ -735,7 +745,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                                     const WebCore::IntSize& area);
 #endif
 #endif
+#if ENABLE(CONTEXT_MENUS)
   void contextMenuHidden() { m_isShowingContextMenu = false; }
+#endif
 
   static void scroll(WebCore::Page*,
                      WebCore::ScrollDirection,
@@ -913,7 +925,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   WebCore::IntSize m_windowResizerSize;
 
+#if ENABLE(CONTEXT_MENUS)
   InjectedBundlePageContextMenuClient m_contextMenuClient;
+#endif
   InjectedBundlePageEditorClient m_editorClient;
   InjectedBundlePageFormClient m_formClient;
   InjectedBundlePageLoaderClient m_loaderClient;
@@ -943,7 +957,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   RefPtr<WebFullScreenManager> m_fullScreenManager;
 #endif
   RefPtr<WebPopupMenu> m_activePopupMenu;
+#if ENABLE(CONTEXT_MENUS)
   RefPtr<WebContextMenu> m_contextMenu;
+#endif
   RefPtr<WebOpenPanelResultListener> m_activeOpenPanelResultListener;
   RefPtr<NotificationPermissionRequestManager>
       m_notificationPermissionRequestManager;
@@ -975,7 +991,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   unsigned m_cachedPageCount;
 
+#if ENABLE(CONTEXT_MENUS)
   bool m_isShowingContextMenu;
+#endif
 
   bool m_willGoToBackForwardItemCallbackEnabled;
 

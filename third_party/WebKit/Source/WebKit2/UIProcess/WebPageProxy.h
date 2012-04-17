@@ -239,7 +239,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   WebFullScreenManagerProxy* fullScreenManager();
 #endif
 
+#if ENABLE(CONTEXT_MENUS)
   void initializeContextMenuClient(const WKPageContextMenuClient*);
+#endif
   void initializeFindClient(const WKPageFindClient*);
   void initializeFormClient(const WKPageFormClient*);
   void initializeLoaderClient(const WKPageLoaderClient*);
@@ -673,8 +675,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   void preferencesDidChange();
 
+#if ENABLE(CONTEXT_MENUS)
   // Called by the WebContextMenuProxy.
   void contextMenuItemSelected(const WebContextMenuItemData&);
+#endif
 
   // Called by the WebOpenPanelResultListenerProxy.
   void didChooseFilesForOpenPanel(const Vector<String>&);
@@ -1039,6 +1043,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void setPopupMenuSelectedIndex(int32_t);
 #endif
 
+#if ENABLE(CONTEXT_MENUS)
   // Context Menu.
   void showContextMenu(const WebCore::IntPoint& menuLocation,
                        const WebHitTestResult::Data&,
@@ -1048,6 +1053,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                const WebHitTestResult::Data&,
                                const Vector<WebContextMenuItemData>&,
                                CoreIPC::ArgumentDecoder*);
+#endif
 
   // Search popup results
   void saveRecentSearches(const String&, const Vector<String>&);
@@ -1183,7 +1189,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   WebResourceLoadClient m_resourceLoadClient;
   WebUIClient m_uiClient;
   WebFindClient m_findClient;
+#if ENABLE(CONTEXT_MENUS)
   WebPageContextMenuClient m_contextMenuClient;
+#endif
 
   OwnPtr<DrawingAreaProxy> m_drawingArea;
   RefPtr<WebProcessProxy> m_process;

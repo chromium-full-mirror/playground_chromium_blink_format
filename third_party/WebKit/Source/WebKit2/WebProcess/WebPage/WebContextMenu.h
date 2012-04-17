@@ -21,6 +21,8 @@
 #ifndef WebContextMenu_h
 #define WebContextMenu_h
 
+#if ENABLE(CONTEXT_MENUS)
+
 #include "WebContextMenuItemData.h"
 
 #include <wtf/PassRefPtr.h>
@@ -49,4 +51,5 @@ class WebContextMenu : public RefCounted<WebContextMenu> {
 
 }  // namespace WebKit
 
+#endif  // ENABLE(CONTEXT_MENUS)
 #endif  // WebPopupMenu_h

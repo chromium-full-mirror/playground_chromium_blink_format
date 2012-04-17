@@ -26,6 +26,8 @@
 #ifndef WebContextMenuItem_h
 #define WebContextMenuItem_h
 
+#if ENABLE(CONTEXT_MENUS)
+
 #include "APIObject.h"
 #include "WebContextMenuItemData.h"
 
@@ -63,4 +65,5 @@ class WebContextMenuItem : public APIObject {
 
 }  // namespace WebKit
 
+#endif  // ENABLE(CONTEXT_MENUS)
 #endif  // WebContextMenuItem_h

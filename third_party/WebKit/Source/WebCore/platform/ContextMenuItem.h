@@ -44,6 +44,7 @@ typedef struct _GtkAction GtkAction;
 #elif PLATFORM(WX)
 class wxMenuItem;
 #endif
+#endif  // ENABLE(CONTEXT_MENUS)
 
 namespace WebCore {
 
@@ -177,6 +178,7 @@ enum ContextMenuItemType {
   SubmenuType
 };
 
+#if ENABLE(CONTEXT_MENUS)
 #if PLATFORM(MAC)
 typedef NSMenuItem* PlatformMenuItemDescription;
 #elif PLATFORM(QT)
@@ -319,7 +321,8 @@ class ContextMenuItem {
 #endif
 #endif  // USE(CROSS_PLATFORM_CONTEXT_MENUS)
 };
-}
 
 #endif  // ENABLE(CONTEXT_MENUS)
+}
+
 #endif  // ContextMenuItem_h

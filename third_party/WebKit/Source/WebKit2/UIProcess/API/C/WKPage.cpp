@@ -416,7 +416,9 @@ void WKPageCountStringMatches(WKPageRef pageRef,
 
 void WKPageSetPageContextMenuClient(WKPageRef pageRef,
                                     const WKPageContextMenuClient* wkClient) {
+#if ENABLE(CONTEXT_MENUS)
   toImpl(pageRef)->initializeContextMenuClient(wkClient);
+#endif
 }
 
 void WKPageSetPageFindClient(WKPageRef pageRef,
