@@ -119,13 +119,11 @@ class CachedResourceLoader {
   Document* document() const { return m_document; }
 
   void removeCachedResource(CachedResource*) const;
-
-  void loadFinishing() { m_loadFinishing = true; }
   void loadDone();
 
   void incrementRequestCount(const CachedResource*);
   void decrementRequestCount(const CachedResource*);
-  int requestCount();
+  int requestCount() const { return m_requestCount; }
 
   bool isPreloaded(const String& urlString) const;
   void clearPreloads();
@@ -187,9 +185,8 @@ class CachedResourceLoader {
 
   Timer<CachedResourceLoader> m_garbageCollectDocumentResourcesTimer;
 
-  // 29 bits left
+  // 30 bits left
   bool m_autoLoadImages : 1;
-  bool m_loadFinishing : 1;
   bool m_allowStaleResources : 1;
 };
 

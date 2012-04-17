@@ -123,7 +123,6 @@ CachedResourceLoader::CachedResourceLoader(Document* document)
           this,
           &CachedResourceLoader::garbageCollectDocumentResourcesTimerFired),
       m_autoLoadImages(true),
-      m_loadFinishing(false),
       m_allowStaleResources(false) {}
 
 CachedResourceLoader::~CachedResourceLoader() {
@@ -768,8 +767,6 @@ void CachedResourceLoader::removeCachedResource(
 }
 
 void CachedResourceLoader::loadDone() {
-  m_loadFinishing = false;
-
   RefPtr<Document> protect(m_document);
   if (frame())
     frame()->loader()->loadDone();
@@ -833,12 +830,6 @@ void CachedResourceLoader::decrementRequestCount(const CachedResource* res) {
 
   --m_requestCount;
   ASSERT(m_requestCount > -1);
-}
-
-int CachedResourceLoader::requestCount() {
-  if (m_loadFinishing)
-    return m_requestCount + 1;
-  return m_requestCount;
 }
 
 void CachedResourceLoader::preload(CachedResource::Type type,
