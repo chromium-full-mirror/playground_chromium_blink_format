@@ -1625,8 +1625,12 @@ void InlineFlowBox::paintMask(PaintInfo& paintInfo,
   bool pushTransparencyLayer = false;
   bool compositedMask =
       renderer()->hasLayer() && boxModelObject()->layer()->hasCompositedMask();
+  bool flattenCompositingLayers =
+      renderer()->view()->frameView() &&
+      renderer()->view()->frameView()->paintBehavior() &
+          PaintBehaviorFlattenCompositingLayers;
   CompositeOperator compositeOp = CompositeSourceOver;
-  if (!compositedMask) {
+  if (!compositedMask || flattenCompositingLayers) {
     if ((maskBoxImage && renderer()->style()->maskLayers()->hasImage()) ||
         renderer()->style()->maskLayers()->next())
       pushTransparencyLayer = true;
