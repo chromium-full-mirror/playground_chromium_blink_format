@@ -154,6 +154,8 @@ static BlackBerryInputType convertInputType(
     return InputTypeEmail;
   if (DOMSupport::elementIdOrNameIndicatesUrl(inputElement))
     return InputTypeURL;
+  if (DOMSupport::elementPatternIndicatesNumber(inputElement))
+    return InputTypeNumber;
   if (DOMSupport::elementPatternIndicatesHexadecimal(inputElement))
     return InputTypeHexadecimal;
 
