@@ -718,7 +718,7 @@ class Document : public ContainerNode,
   virtual void disableEval();
 
   bool canNavigate(Frame* targetFrame);
-  bool canBeAccessedByEveryAncestorFrame();
+  Frame* findUnsafeParentScrollPropagationBoundary();
 
   StyleSheetInternal* pageUserSheet();
   void clearPageUserSheet();

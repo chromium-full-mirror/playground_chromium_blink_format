@@ -240,6 +240,13 @@ class FrameView : public ScrollView {
   bool wasScrolledByUser() const;
   void setWasScrolledByUser(bool);
 
+  bool safeToPropagateScrollToParent() const {
+    return m_safeToPropagateScrollToParent;
+  }
+  void setSafeToPropagateScrollToParent(bool isSafe) {
+    m_safeToPropagateScrollToParent = isSafe;
+  }
+
   void addWidgetToUpdate(RenderEmbeddedObject*);
   void removeWidgetToUpdate(RenderEmbeddedObject*);
 
@@ -534,6 +541,7 @@ class FrameView : public ScrollView {
 
   bool m_wasScrolledByUser;
   bool m_inProgrammaticScroll;
+  bool m_safeToPropagateScrollToParent;
 
   unsigned m_deferringRepaints;
   unsigned m_repaintCount;

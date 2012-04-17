@@ -392,7 +392,7 @@ class FrameLoader {
                                        const String& httpMethod,
                                        FrameLoadType,
                                        const KURL&);
-  void scrollToFragmentIfAllowed(const KURL&);
+  void scrollToFragmentWithParentBoundary(const KURL&);
 
   void checkLoadCompleteForThisFrame();
 
