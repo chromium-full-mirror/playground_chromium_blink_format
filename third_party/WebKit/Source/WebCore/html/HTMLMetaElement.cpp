@@ -54,9 +54,12 @@ void HTMLMetaElement::parseAttribute(Attribute* attr) {
     HTMLElement::parseAttribute(attr);
 }
 
-void HTMLMetaElement::insertedIntoDocument() {
-  HTMLElement::insertedIntoDocument();
-  process();
+Node::InsertionNotificationRequest HTMLMetaElement::insertedInto(
+    Node* insertionPoint) {
+  HTMLElement::insertedInto(insertionPoint);
+  if (insertionPoint->inDocument())
+    process();
+  return InsertionDone;
 }
 
 void HTMLMetaElement::process() {

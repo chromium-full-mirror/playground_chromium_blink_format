@@ -305,7 +305,8 @@ bool HTMLOptionElement::disabled() const {
           static_cast<HTMLElement*>(parentNode())->disabled());
 }
 
-void HTMLOptionElement::insertedIntoTree(bool deep) {
+Node::InsertionNotificationRequest HTMLOptionElement::insertedInto(
+    Node* insertionPoint) {
   if (HTMLSelectElement* select = ownerSelectElement()) {
     select->setRecalcListItems();
     // Do not call selected() since calling updateListItemSelectedStates()
@@ -318,7 +319,7 @@ void HTMLOptionElement::insertedIntoTree(bool deep) {
     select->scrollToSelection();
   }
 
-  HTMLElement::insertedIntoTree(deep);
+  return HTMLElement::insertedInto(insertionPoint);
 }
 
 String HTMLOptionElement::collectOptionInnerText() const {

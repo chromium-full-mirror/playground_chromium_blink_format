@@ -89,22 +89,12 @@ class ContainerNode : public Node {
   virtual void setFocus(bool = true) OVERRIDE;
   virtual void setActive(bool active = true, bool pause = false) OVERRIDE;
   virtual void setHovered(bool = true) OVERRIDE;
-  virtual void insertedIntoDocument() OVERRIDE;
-  virtual void removedFromDocument() OVERRIDE;
   virtual void scheduleSetNeedsStyleRecalc(
       StyleChangeType = FullStyleChange) OVERRIDE;
 
   // -----------------------------------------------------------------------------
   // Notification of document structure changes (see Node.h for more
   // notification methods)
-
-  // These functions are called whenever you are connected or disconnected from
-  // a tree. That tree may be the main
-  // document tree, or it could be another disconnected tree. Override these
-  // functions to do any work that depends
-  // on connectedness to some ancestor (e.g., an ancestor <form>).
-  virtual void insertedIntoTree(bool deep);
-  virtual void removedFromTree(bool deep);
 
   // Notifies the node that it's list of children have changed (either by adding
   // or removing child nodes), or a child
@@ -231,6 +221,14 @@ inline Node* Node::lastChild() const {
   if (!isContainerNode())
     return 0;
   return toContainerNode(this)->lastChild();
+}
+
+inline Node* Node::highestAncestor() const {
+  Node* node = const_cast<Node*>(this);
+  Node* highest = node;
+  for (; node; node = node->parentNode())
+    highest = node;
+  return highest;
 }
 
 typedef Vector<RefPtr<Node>, 11> NodeVector;

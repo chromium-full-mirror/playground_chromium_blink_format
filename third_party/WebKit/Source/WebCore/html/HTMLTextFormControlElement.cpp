@@ -71,11 +71,15 @@ bool HTMLTextFormControlElement::childShouldCreateRenderer(
              childContext);
 }
 
-void HTMLTextFormControlElement::insertedIntoDocument() {
-  HTMLFormControlElement::insertedIntoDocument();
+Node::InsertionNotificationRequest HTMLTextFormControlElement::insertedInto(
+    Node* insertionPoint) {
+  HTMLFormControlElement::insertedInto(insertionPoint);
+  if (!insertionPoint->inDocument())
+    return InsertionDone;
   String initialValue = value();
   setTextAsOfLastFormControlChangeEvent(initialValue.isNull() ? emptyString()
                                                               : initialValue);
+  return InsertionDone;
 }
 
 void HTMLTextFormControlElement::dispatchFocusEvent(

@@ -527,22 +527,28 @@ bool HTMLMediaElement::childShouldCreateRenderer(
          HTMLElement::childShouldCreateRenderer(childContext);
 }
 
-void HTMLMediaElement::insertedIntoDocument() {
-  LOG(Media, "HTMLMediaElement::insertedIntoDocument");
-  HTMLElement::insertedIntoDocument();
-  if (!getAttribute(srcAttr).isEmpty() && m_networkState == NETWORK_EMPTY)
+Node::InsertionNotificationRequest HTMLMediaElement::insertedInto(
+    Node* insertionPoint) {
+  LOG(Media, "HTMLMediaElement::insertedInto");
+  HTMLElement::insertedInto(insertionPoint);
+  if (insertionPoint->inDocument() && !getAttribute(srcAttr).isEmpty() &&
+      m_networkState == NETWORK_EMPTY)
     scheduleLoad(MediaResource);
   configureMediaControls();
+  return InsertionDone;
 }
 
-void HTMLMediaElement::removedFromDocument() {
-  LOG(Media, "HTMLMediaElement::removedFromDocument");
-  configureMediaControls();
-  if (m_networkState > NETWORK_EMPTY)
-    pause();
-  if (m_isFullscreen)
-    exitFullscreen();
-  HTMLElement::removedFromDocument();
+void HTMLMediaElement::removedFrom(Node* insertionPoint) {
+  if (insertionPoint->inDocument()) {
+    LOG(Media, "HTMLMediaElement::removedFromDocument");
+    configureMediaControls();
+    if (m_networkState > NETWORK_EMPTY)
+      pause();
+    if (m_isFullscreen)
+      exitFullscreen();
+  }
+
+  HTMLElement::removedFrom(insertionPoint);
 }
 
 void HTMLMediaElement::attach() {

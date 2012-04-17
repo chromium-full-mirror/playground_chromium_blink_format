@@ -412,8 +412,8 @@ class HTMLMediaElement : public HTMLElement,
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
   virtual bool childShouldCreateRenderer(
       const NodeRenderingContext&) const OVERRIDE;
-  virtual void insertedIntoDocument();
-  virtual void removedFromDocument();
+  virtual InsertionNotificationRequest insertedInto(Node*) OVERRIDE;
+  virtual void removedFrom(Node*) OVERRIDE;
   virtual void didRecalcStyle(StyleChange);
 
   virtual void defaultEventHandler(Event*);

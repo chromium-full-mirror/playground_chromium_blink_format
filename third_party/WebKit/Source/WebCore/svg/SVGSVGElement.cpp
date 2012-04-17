@@ -479,14 +479,17 @@ RenderObject* SVGSVGElement::createRenderer(RenderArena* arena, RenderStyle*) {
   return new (arena) RenderSVGViewportContainer(this);
 }
 
-void SVGSVGElement::insertedIntoDocument() {
-  document()->accessSVGExtensions()->addTimeContainer(this);
-  SVGStyledLocatableElement::insertedIntoDocument();
+Node::InsertionNotificationRequest SVGSVGElement::insertedInto(
+    Node* rootParent) {
+  if (rootParent->inDocument())
+    document()->accessSVGExtensions()->addTimeContainer(this);
+  return SVGStyledLocatableElement::insertedInto(rootParent);
 }
 
-void SVGSVGElement::removedFromDocument() {
-  document()->accessSVGExtensions()->removeTimeContainer(this);
-  SVGStyledLocatableElement::removedFromDocument();
+void SVGSVGElement::removedFrom(Node* rootParent) {
+  if (rootParent->inDocument())
+    document()->accessSVGExtensions()->removeTimeContainer(this);
+  SVGStyledLocatableElement::removedFrom(rootParent);
 }
 
 void SVGSVGElement::pauseAnimations() {

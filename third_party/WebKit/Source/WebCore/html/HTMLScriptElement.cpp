@@ -83,9 +83,11 @@ void HTMLScriptElement::parseAttribute(Attribute* attr) {
     HTMLElement::parseAttribute(attr);
 }
 
-void HTMLScriptElement::insertedIntoDocument() {
-  HTMLElement::insertedIntoDocument();
-  ScriptElement::insertedIntoDocument();
+Node::InsertionNotificationRequest HTMLScriptElement::insertedInto(
+    Node* insertionPoint) {
+  HTMLElement::insertedInto(insertionPoint);
+  ScriptElement::insertedInto(insertionPoint);
+  return InsertionDone;
 }
 
 void HTMLScriptElement::setText(const String& value) {

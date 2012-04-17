@@ -78,8 +78,8 @@ ScriptElement::~ScriptElement() {
   stopLoadRequest();
 }
 
-void ScriptElement::insertedIntoDocument() {
-  if (!m_parserInserted)
+void ScriptElement::insertedInto(Node* insertionPoint) {
+  if (insertionPoint->inDocument() && !m_parserInserted)
     prepareScript();  // FIXME: Provide a real starting line number here.
 }
 

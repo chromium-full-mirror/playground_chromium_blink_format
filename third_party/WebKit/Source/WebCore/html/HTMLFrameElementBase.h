@@ -54,7 +54,8 @@ class HTMLFrameElementBase : public HTMLFrameOwnerElement {
   bool isURLAllowed() const;
 
   virtual void parseAttribute(Attribute*) OVERRIDE;
-  virtual void insertedIntoDocument();
+  virtual InsertionNotificationRequest insertedInto(Node*) OVERRIDE;
+  virtual void didNotifyDescendantInseretions(Node*) OVERRIDE;
   virtual void attach();
 
  private:

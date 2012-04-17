@@ -125,14 +125,18 @@ void SVGStyleElement::finishParsingChildren() {
   SVGElement::finishParsingChildren();
 }
 
-void SVGStyleElement::insertedIntoDocument() {
-  SVGElement::insertedIntoDocument();
-  StyleElement::insertedIntoDocument(document(), this);
+Node::InsertionNotificationRequest SVGStyleElement::insertedInto(
+    Node* rootParent) {
+  SVGElement::insertedInto(rootParent);
+  if (rootParent->inDocument())
+    StyleElement::insertedIntoDocument(document(), this);
+  return InsertionDone;
 }
 
-void SVGStyleElement::removedFromDocument() {
-  SVGElement::removedFromDocument();
-  StyleElement::removedFromDocument(document(), this);
+void SVGStyleElement::removedFrom(Node* rootParent) {
+  SVGElement::removedFrom(rootParent);
+  if (rootParent->inDocument())
+    StyleElement::removedFromDocument(document(), this);
 }
 
 void SVGStyleElement::childrenChanged(bool changedByParser,

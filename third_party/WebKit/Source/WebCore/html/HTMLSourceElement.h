@@ -49,7 +49,7 @@ class HTMLSourceElement : public HTMLElement {
  private:
   HTMLSourceElement(const QualifiedName&, Document*);
 
-  virtual void insertedIntoTree(bool);
+  virtual InsertionNotificationRequest insertedInto(Node*) OVERRIDE;
   virtual void willRemove();
   virtual bool isURLAttribute(Attribute*) const;
 

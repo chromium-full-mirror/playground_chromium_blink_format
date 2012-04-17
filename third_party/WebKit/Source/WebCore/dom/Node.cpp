@@ -2389,12 +2389,17 @@ ScriptExecutionContext* Node::scriptExecutionContext() const {
   return document();
 }
 
-void Node::insertedIntoDocument() {
-  setFlag(InDocumentFlag);
+Node::InsertionNotificationRequest Node::insertedInto(Node* insertionPoint) {
+  ASSERT(insertionPoint->inDocument() || isContainerNode());
+  if (insertionPoint->inDocument())
+    setFlag(InDocumentFlag);
+  return InsertionDone;
 }
 
-void Node::removedFromDocument() {
-  clearFlag(InDocumentFlag);
+void Node::removedFrom(Node* insertionPoint) {
+  ASSERT(insertionPoint->inDocument() || isContainerNode());
+  if (insertionPoint->inDocument())
+    clearFlag(InDocumentFlag);
 }
 
 void Node::didMoveToNewDocument(Document* oldDocument) {

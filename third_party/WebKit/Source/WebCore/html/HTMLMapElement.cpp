@@ -128,13 +128,16 @@ HTMLCollection* HTMLMapElement::areas() {
   return ensureCachedHTMLCollection(MapAreas);
 }
 
-void HTMLMapElement::insertedIntoDocument() {
-  treeScope()->addImageMap(this);
-  HTMLElement::insertedIntoDocument();
+Node::InsertionNotificationRequest HTMLMapElement::insertedInto(
+    Node* insertionPoint) {
+  if (insertionPoint->inDocument())
+    treeScope()->addImageMap(this);
+  return HTMLElement::insertedInto(insertionPoint);
 }
 
-void HTMLMapElement::removedFromDocument() {
-  treeScope()->removeImageMap(this);
-  HTMLElement::removedFromDocument();
+void HTMLMapElement::removedFrom(Node* insertionPoint) {
+  if (insertionPoint->inDocument())
+    treeScope()->removeImageMap(this);
+  HTMLElement::removedFrom(insertionPoint);
 }
 }

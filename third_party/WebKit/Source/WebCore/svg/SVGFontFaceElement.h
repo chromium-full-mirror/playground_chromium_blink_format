@@ -60,8 +60,8 @@ class SVGFontFaceElement : public SVGElement {
                                Node* beforeChange = 0,
                                Node* afterChange = 0,
                                int childCountDelta = 0);
-  virtual void insertedIntoDocument();
-  virtual void removedFromDocument();
+  virtual InsertionNotificationRequest insertedInto(Node*) OVERRIDE;
+  virtual void removedFrom(Node*) OVERRIDE;
 
   RefPtr<StyleRuleFontFace> m_fontFaceRule;
   RefPtr<SVGFontElement> m_fontElement;

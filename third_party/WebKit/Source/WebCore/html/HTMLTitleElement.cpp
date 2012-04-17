@@ -45,14 +45,18 @@ PassRefPtr<HTMLTitleElement> HTMLTitleElement::create(
   return adoptRef(new HTMLTitleElement(tagName, document));
 }
 
-void HTMLTitleElement::insertedIntoDocument() {
-  HTMLElement::insertedIntoDocument();
-  document()->setTitleElement(m_title, this);
+Node::InsertionNotificationRequest HTMLTitleElement::insertedInto(
+    Node* insertionPoint) {
+  HTMLElement::insertedInto(insertionPoint);
+  if (insertionPoint->inDocument())
+    document()->setTitleElement(m_title, this);
+  return InsertionDone;
 }
 
-void HTMLTitleElement::removedFromDocument() {
-  HTMLElement::removedFromDocument();
-  document()->removeTitle(this);
+void HTMLTitleElement::removedFrom(Node* insertionPoint) {
+  HTMLElement::removedFrom(insertionPoint);
+  if (insertionPoint->inDocument())
+    document()->removeTitle(this);
 }
 
 void HTMLTitleElement::childrenChanged(bool changedByParser,

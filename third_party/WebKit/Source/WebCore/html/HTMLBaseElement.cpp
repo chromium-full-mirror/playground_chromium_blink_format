@@ -50,14 +50,18 @@ void HTMLBaseElement::parseAttribute(Attribute* attribute) {
     HTMLElement::parseAttribute(attribute);
 }
 
-void HTMLBaseElement::insertedIntoDocument() {
-  HTMLElement::insertedIntoDocument();
-  document()->processBaseElement();
+Node::InsertionNotificationRequest HTMLBaseElement::insertedInto(
+    Node* insertionPoint) {
+  HTMLElement::insertedInto(insertionPoint);
+  if (insertionPoint->inDocument())
+    document()->processBaseElement();
+  return InsertionDone;
 }
 
-void HTMLBaseElement::removedFromDocument() {
-  HTMLElement::removedFromDocument();
-  document()->processBaseElement();
+void HTMLBaseElement::removedFrom(Node* insertionPoint) {
+  HTMLElement::removedFrom(insertionPoint);
+  if (insertionPoint->inDocument())
+    document()->processBaseElement();
 }
 
 bool HTMLBaseElement::isURLAttribute(Attribute* attribute) const {

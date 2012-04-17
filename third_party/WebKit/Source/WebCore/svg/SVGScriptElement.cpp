@@ -124,10 +124,13 @@ void SVGScriptElement::svgAttributeChanged(const QualifiedName& attrName) {
   ASSERT_NOT_REACHED();
 }
 
-void SVGScriptElement::insertedIntoDocument() {
-  SVGElement::insertedIntoDocument();
-  ScriptElement::insertedIntoDocument();
-  SVGExternalResourcesRequired::insertedIntoDocument(this);
+Node::InsertionNotificationRequest SVGScriptElement::insertedInto(
+    Node* rootParent) {
+  SVGElement::insertedInto(rootParent);
+  ScriptElement::insertedInto(rootParent);
+  if (rootParent->inDocument())
+    SVGExternalResourcesRequired::insertedIntoDocument(this);
+  return InsertionDone;
 }
 
 void SVGScriptElement::childrenChanged(bool changedByParser,

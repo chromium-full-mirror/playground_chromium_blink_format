@@ -286,14 +286,20 @@ void ProcessingInstruction::addSubresourceAttributeURLs(
   addSubresourceURL(urls, sheet()->baseURL());
 }
 
-void ProcessingInstruction::insertedIntoDocument() {
-  Node::insertedIntoDocument();
+Node::InsertionNotificationRequest ProcessingInstruction::insertedInto(
+    Node* insertionPoint) {
+  Node::insertedInto(insertionPoint);
+  if (!insertionPoint->inDocument())
+    return InsertionDone;
   document()->addStyleSheetCandidateNode(this, m_createdByParser);
   checkStyleSheet();
+  return InsertionDone;
 }
 
-void ProcessingInstruction::removedFromDocument() {
-  Node::removedFromDocument();
+void ProcessingInstruction::removedFrom(Node* insertionPoint) {
+  Node::removedFrom(insertionPoint);
+  if (!insertionPoint->inDocument())
+    return;
 
   document()->removeStyleSheetCandidateNode(this);
 

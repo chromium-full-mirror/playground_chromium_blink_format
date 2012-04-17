@@ -256,7 +256,7 @@ void SVGTRefElement::buildPendingResource() {
   clearEventListener();
 
   // If we're not yet in a document, this function will be called again from
-  // insertedIntoDocument().
+  // insertedInto().
   if (!inDocument())
     return;
 
@@ -282,14 +282,18 @@ void SVGTRefElement::buildPendingResource() {
                            m_eventListener.get(), false);
 }
 
-void SVGTRefElement::insertedIntoDocument() {
-  SVGStyledElement::insertedIntoDocument();
-  buildPendingResource();
+Node::InsertionNotificationRequest SVGTRefElement::insertedInto(
+    Node* rootParent) {
+  SVGStyledElement::insertedInto(rootParent);
+  if (rootParent->inDocument())
+    buildPendingResource();
+  return InsertionDone;
 }
 
-void SVGTRefElement::removedFromDocument() {
-  SVGStyledElement::removedFromDocument();
-  clearEventListener();
+void SVGTRefElement::removedFrom(Node* rootParent) {
+  SVGStyledElement::removedFrom(rootParent);
+  if (rootParent->inDocument())
+    clearEventListener();
 }
 
 void SVGTRefElement::clearEventListener() {

@@ -1419,16 +1419,20 @@ void HTMLInputElement::didChangeForm() {
   addToRadioButtonGroup();
 }
 
-void HTMLInputElement::insertedIntoDocument() {
-  HTMLTextFormControlElement::insertedIntoDocument();
+Node::InsertionNotificationRequest HTMLInputElement::insertedInto(
+    Node* insertionPoint) {
+  HTMLTextFormControlElement::insertedInto(insertionPoint);
+  if (!insertionPoint->inDocument())
+    return InsertionDone;
   ASSERT(inDocument());
   addToRadioButtonGroup();
+  return InsertionDone;
 }
 
-void HTMLInputElement::removedFromDocument() {
-  ASSERT(inDocument());
-  removeFromRadioButtonGroup();
-  HTMLTextFormControlElement::removedFromDocument();
+void HTMLInputElement::removedFrom(Node* insertionPoint) {
+  if (insertionPoint->inDocument())
+    removeFromRadioButtonGroup();
+  HTMLTextFormControlElement::removedFrom(insertionPoint);
 }
 
 void HTMLInputElement::didMoveToNewDocument(Document* oldDocument) {

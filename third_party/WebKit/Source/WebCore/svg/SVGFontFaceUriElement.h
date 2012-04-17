@@ -46,7 +46,7 @@ class SVGFontFaceUriElement : public SVGElement, public CachedFontClient {
                                Node* beforeChange = 0,
                                Node* afterChange = 0,
                                int childCountDelta = 0);
-  virtual void insertedIntoDocument();
+  virtual InsertionNotificationRequest insertedInto(Node*) OVERRIDE;
 
   void loadFont();
 

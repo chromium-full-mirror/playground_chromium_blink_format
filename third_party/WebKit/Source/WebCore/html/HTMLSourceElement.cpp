@@ -55,11 +55,13 @@ PassRefPtr<HTMLSourceElement> HTMLSourceElement::create(
   return adoptRef(new HTMLSourceElement(tagName, document));
 }
 
-void HTMLSourceElement::insertedIntoTree(bool deep) {
-  HTMLElement::insertedIntoTree(deep);
+Node::InsertionNotificationRequest HTMLSourceElement::insertedInto(
+    Node* insertionPoint) {
+  HTMLElement::insertedInto(insertionPoint);
   Element* parent = parentElement();
   if (parent && parent->isMediaElement())
     static_cast<HTMLMediaElement*>(parentNode())->sourceWasAdded(this);
+  return InsertionDone;
 }
 
 void HTMLSourceElement::willRemove() {

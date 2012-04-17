@@ -191,9 +191,16 @@ void HTMLBodyElement::parseAttribute(Attribute* attr) {
     HTMLElement::parseAttribute(attr);
 }
 
-void HTMLBodyElement::insertedIntoDocument() {
-  HTMLElement::insertedIntoDocument();
+Node::InsertionNotificationRequest HTMLBodyElement::insertedInto(
+    Node* insertionPoint) {
+  HTMLElement::insertedInto(insertionPoint);
+  if (insertionPoint->inDocument())
+    return InsertionShouldCallDidNotifyDescendantInseretions;
+  return InsertionDone;
+}
 
+void HTMLBodyElement::didNotifyDescendantInseretions(Node* insertionPoint) {
+  ASSERT_UNUSED(insertionPoint, insertionPoint->inDocument());
   ASSERT(document());
 
   // FIXME: Perhaps this code should be in attach() instead of here.

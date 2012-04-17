@@ -111,7 +111,7 @@ class SVGTextPathElement : public SVGTextContentElement,
  private:
   SVGTextPathElement(const QualifiedName&, Document*);
 
-  virtual void insertedIntoDocument();
+  virtual InsertionNotificationRequest insertedInto(Node*) OVERRIDE;
 
   bool isSupportedAttribute(const QualifiedName&);
   virtual void parseAttribute(Attribute*) OVERRIDE;

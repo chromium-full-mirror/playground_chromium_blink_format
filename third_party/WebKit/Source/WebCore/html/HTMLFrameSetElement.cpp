@@ -239,18 +239,25 @@ bool HTMLFrameSetElement::willRecalcStyle(StyleChange) {
   return true;
 }
 
-void HTMLFrameSetElement::insertedIntoDocument() {
-  HTMLElement::insertedIntoDocument();
-  if (Frame* frame = document()->frame())
-    frame->loader()->client()->dispatchDidBecomeFrameset(
-        document()->isFrameSet());
+Node::InsertionNotificationRequest HTMLFrameSetElement::insertedInto(
+    Node* insertionPoint) {
+  HTMLElement::insertedInto(insertionPoint);
+  if (insertionPoint->inDocument()) {
+    if (Frame* frame = document()->frame())
+      frame->loader()->client()->dispatchDidBecomeFrameset(
+          document()->isFrameSet());
+  }
+
+  return InsertionDone;
 }
 
-void HTMLFrameSetElement::removedFromDocument() {
-  HTMLElement::removedFromDocument();
-  if (Frame* frame = document()->frame())
-    frame->loader()->client()->dispatchDidBecomeFrameset(
-        document()->isFrameSet());
+void HTMLFrameSetElement::removedFrom(Node* insertionPoint) {
+  HTMLElement::removedFrom(insertionPoint);
+  if (insertionPoint->inDocument()) {
+    if (Frame* frame = document()->frame())
+      frame->loader()->client()->dispatchDidBecomeFrameset(
+          document()->isFrameSet());
+  }
 }
 
 }  // namespace WebCore

@@ -358,14 +358,16 @@ bool HTMLObjectElement::rendererIsNeeded(const NodeRenderingContext& context) {
   return HTMLPlugInImageElement::rendererIsNeeded(context);
 }
 
-void HTMLObjectElement::insertedIntoDocument() {
-  HTMLPlugInImageElement::insertedIntoDocument();
-  FormAssociatedElement::insertedIntoDocument();
+Node::InsertionNotificationRequest HTMLObjectElement::insertedInto(
+    Node* insertionPoint) {
+  HTMLPlugInImageElement::insertedInto(insertionPoint);
+  FormAssociatedElement::insertedInto(insertionPoint);
+  return InsertionDone;
 }
 
-void HTMLObjectElement::removedFromDocument() {
-  HTMLPlugInImageElement::removedFromDocument();
-  FormAssociatedElement::removedFromDocument();
+void HTMLObjectElement::removedFrom(Node* insertionPoint) {
+  HTMLPlugInImageElement::removedFrom(insertionPoint);
+  FormAssociatedElement::removedFrom(insertionPoint);
 }
 
 void HTMLObjectElement::childrenChanged(bool changedByParser,
@@ -514,16 +516,6 @@ void HTMLObjectElement::addSubresourceAttributeURLs(
 void HTMLObjectElement::didMoveToNewDocument(Document* oldDocument) {
   FormAssociatedElement::didMoveToNewDocument(oldDocument);
   HTMLPlugInImageElement::didMoveToNewDocument(oldDocument);
-}
-
-void HTMLObjectElement::insertedIntoTree(bool deep) {
-  FormAssociatedElement::insertedIntoTree();
-  HTMLPlugInImageElement::insertedIntoTree(deep);
-}
-
-void HTMLObjectElement::removedFromTree(bool deep) {
-  FormAssociatedElement::removedFromTree();
-  HTMLPlugInImageElement::removedFromTree(deep);
 }
 
 bool HTMLObjectElement::appendFormData(FormDataList& encoding, bool) {

@@ -374,10 +374,12 @@ void SVGStyledElement::attach() {
     object->updateFromElement();
 }
 
-void SVGStyledElement::insertedIntoDocument() {
-  SVGElement::insertedIntoDocument();
+Node::InsertionNotificationRequest SVGStyledElement::insertedInto(
+    Node* rootParent) {
+  SVGElement::insertedInto(rootParent);
   updateRelativeLengthsInformation();
   buildPendingResourcesIfNeeded();
+  return InsertionDone;
 }
 
 void SVGStyledElement::buildPendingResourcesIfNeeded() {
@@ -406,13 +408,13 @@ void SVGStyledElement::buildPendingResourcesIfNeeded() {
   }
 }
 
-void SVGStyledElement::removedFromDocument() {
-  updateRelativeLengthsInformation(false, this);
-  SVGElement::removedFromDocument();
+void SVGStyledElement::removedFrom(Node* rootParent) {
+  if (rootParent->inDocument())
+    updateRelativeLengthsInformation(false, this);
+  SVGElement::removedFrom(rootParent);
   SVGElementInstance::invalidateAllInstancesOfElement(this);
-
   Document* document = this->document();
-  if (!needsPendingResourceHandling() || !document)
+  if (!rootParent->inDocument() || !needsPendingResourceHandling() || !document)
     return;
 
   document->accessSVGExtensions()->removeElementFromPendingResources(this);
@@ -482,7 +484,7 @@ void SVGStyledElement::updateRelativeLengthsInformation(
     bool hasRelativeLengths,
     SVGStyledElement* element) {
   // If we're not yet in a document, this function will be called again from
-  // insertedIntoDocument(). Do nothing now.
+  // insertedInto(). Do nothing now.
   if (!inDocument())
     return;
 

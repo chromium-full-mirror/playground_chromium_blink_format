@@ -82,8 +82,8 @@ class HTMLLinkElement : public HTMLElement,
   static void processCallback(Node*);
   void clearSheet();
 
-  virtual void insertedIntoDocument();
-  virtual void removedFromDocument();
+  virtual InsertionNotificationRequest insertedInto(Node*) OVERRIDE;
+  virtual void removedFrom(Node*) OVERRIDE;
 
   // from CachedResourceClient
   virtual void setCSSStyleSheet(const String& href,

@@ -104,18 +104,19 @@ RenderObject* HTMLIFrameElement::createRenderer(RenderArena* arena,
   return new (arena) RenderIFrame(this);
 }
 
-void HTMLIFrameElement::insertedIntoDocument() {
-  if (document()->isHTMLDocument())
+Node::InsertionNotificationRequest HTMLIFrameElement::insertedInto(
+    Node* insertionPoint) {
+  InsertionNotificationRequest result =
+      HTMLFrameElementBase::insertedInto(insertionPoint);
+  if (insertionPoint->inDocument() && document()->isHTMLDocument())
     static_cast<HTMLDocument*>(document())->addExtraNamedItem(m_name);
-
-  HTMLFrameElementBase::insertedIntoDocument();
+  return result;
 }
 
-void HTMLIFrameElement::removedFromDocument() {
-  if (document()->isHTMLDocument())
+void HTMLIFrameElement::removedFrom(Node* insertionPoint) {
+  HTMLFrameElementBase::removedFrom(insertionPoint);
+  if (insertionPoint->inDocument() && document()->isHTMLDocument())
     static_cast<HTMLDocument*>(document())->removeExtraNamedItem(m_name);
-
-  HTMLFrameElementBase::removedFromDocument();
 }
 
 #if ENABLE(MICRODATA)

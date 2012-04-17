@@ -29,6 +29,7 @@ namespace WebCore {
 
 class CachedScript;
 class Element;
+class Node;
 class ScriptElement;
 class ScriptSourceCode;
 
@@ -76,7 +77,7 @@ class ScriptElement : private CachedResourceClient {
   bool forceAsync() const { return m_forceAsync; }
 
   // Helper functions used by our parent classes.
-  void insertedIntoDocument();
+  void insertedInto(Node*);
   void childrenChanged();
   void handleSourceAttribute(const String& sourceUrl);
   void handleAsyncAttribute();

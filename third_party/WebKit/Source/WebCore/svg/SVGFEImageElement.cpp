@@ -180,14 +180,17 @@ void SVGFEImageElement::svgAttributeChanged(const QualifiedName& attrName) {
   ASSERT_NOT_REACHED();
 }
 
-void SVGFEImageElement::insertedIntoDocument() {
-  SVGFilterPrimitiveStandardAttributes::insertedIntoDocument();
+Node::InsertionNotificationRequest SVGFEImageElement::insertedInto(
+    Node* rootParent) {
+  SVGFilterPrimitiveStandardAttributes::insertedInto(rootParent);
   buildPendingResource();
+  return InsertionDone;
 }
 
-void SVGFEImageElement::removedFromDocument() {
-  SVGFilterPrimitiveStandardAttributes::removedFromDocument();
-  clearResourceReferences();
+void SVGFEImageElement::removedFrom(Node* rootParent) {
+  SVGFilterPrimitiveStandardAttributes::removedFrom(rootParent);
+  if (rootParent->inDocument())
+    clearResourceReferences();
 }
 
 void SVGFEImageElement::notifyFinished(CachedResource*) {

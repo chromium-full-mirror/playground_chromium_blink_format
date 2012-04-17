@@ -444,10 +444,8 @@ class Element : public ContainerNode {
       : ContainerNode(document, type), m_tagName(tagName) {}
 
   virtual void willRemove();
-  virtual void insertedIntoDocument();
-  virtual void removedFromDocument();
-  virtual void insertedIntoTree(bool);
-  virtual void removedFromTree(bool);
+  virtual InsertionNotificationRequest insertedInto(Node*) OVERRIDE;
+  virtual void removedFrom(Node*) OVERRIDE;
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,
                                Node* afterChange = 0,
