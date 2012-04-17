@@ -551,6 +551,7 @@ void CCThreadProxy::scheduledActionUpdateMoreResources() {
       m_layerTreeHostImpl->context(),
       m_layerTreeHostImpl->contentsTextureAllocator(),
       m_layerTreeHostImpl->layerRenderer()->textureCopier(),
+      m_layerTreeHostImpl->layerRenderer()->textureUploader(),
       textureUpdatesPerFrame);
 }
 

@@ -200,6 +200,7 @@ void CCSingleThreadProxy::doCommit(CCTextureUpdater& updater) {
     updater.update(m_layerTreeHostImpl->context(),
                    m_layerTreeHostImpl->contentsTextureAllocator(),
                    m_layerTreeHostImpl->layerRenderer()->textureCopier(),
+                   m_layerTreeHostImpl->layerRenderer()->textureUploader(),
                    numeric_limits<size_t>::max());
     ASSERT(!updater.hasMoreUpdates());
     m_layerTreeHostImpl->setVisible(m_layerTreeHost->visible());

@@ -35,6 +35,7 @@ namespace WebCore {
 class GraphicsContext3D;
 class TextureAllocator;
 class TextureCopier;
+class TextureUploader;
 
 class CCTextureUpdater {
  public:
@@ -58,6 +59,7 @@ class CCTextureUpdater {
   bool update(GraphicsContext3D*,
               TextureAllocator*,
               TextureCopier*,
+              TextureUploader*,
               size_t count);
 
   void clear();

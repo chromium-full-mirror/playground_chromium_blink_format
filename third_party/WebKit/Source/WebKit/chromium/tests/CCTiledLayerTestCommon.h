@@ -35,6 +35,7 @@
 #include "Region.h"
 #include "TextureCopier.h"
 #include "TextureManager.h"
+#include "TextureUploader.h"
 #include "TiledLayerChromium.h"
 #include "cc/CCTextureUpdater.h"
 #include "cc/CCTiledLayerImpl.h"
@@ -190,6 +191,17 @@ class FakeTextureCopier : public WebCore::TextureCopier {
                            unsigned,
                            unsigned,
                            const WebCore::IntSize&) {}
+};
+
+class FakeTextureUploader : public WebCore::TextureUploader {
+ public:
+  virtual void uploadTexture(WebCore::GraphicsContext3D* context,
+                             WebCore::LayerTextureUpdater::Texture* texture,
+                             WebCore::TextureAllocator* allocator,
+                             const WebCore::IntRect sourceRect,
+                             const WebCore::IntRect destRect) {
+    texture->updateRect(context, allocator, sourceRect, destRect);
+  }
 };
 }
 #endif  // CCTiledLayerTestCommon_h
