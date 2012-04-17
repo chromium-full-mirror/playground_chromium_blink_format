@@ -105,6 +105,7 @@ class WebLoaderClient
 
   // FIXME: These three functions should not be part of this client.
   void processDidBecomeUnresponsive(WebPageProxy*);
+  void interactionOccurredWhileProcessUnresponsive(WebPageProxy*);
   void processDidBecomeResponsive(WebPageProxy*);
   void processDidCrash(WebPageProxy*);
 

@@ -202,8 +202,9 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
                                                       bool& didHandleMessage);
 
   // ResponsivenessTimer::Client
-  void didBecomeUnresponsive(ResponsivenessTimer*);
-  void didBecomeResponsive(ResponsivenessTimer*);
+  void didBecomeUnresponsive(ResponsivenessTimer*) OVERRIDE;
+  void interactionOccurredWhileUnresponsive(ResponsivenessTimer*) OVERRIDE;
+  void didBecomeResponsive(ResponsivenessTimer*) OVERRIDE;
 
   // ProcessLauncher::Client
   virtual void didFinishLaunching(ProcessLauncher*,

@@ -641,6 +641,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                              OwnPtr<CoreIPC::ArgumentEncoder>&);
 
   void processDidBecomeUnresponsive();
+  void interactionOccurredWhileProcessUnresponsive();
   void processDidBecomeResponsive();
   void processDidCrash();
 
