@@ -37,11 +37,11 @@
 namespace WebCore {
 
 PassRefPtr<VideoLayerChromium> VideoLayerChromium::create(
-    VideoFrameProvider* provider) {
+    WebKit::WebVideoFrameProvider* provider) {
   return adoptRef(new VideoLayerChromium(provider));
 }
 
-VideoLayerChromium::VideoLayerChromium(VideoFrameProvider* provider)
+VideoLayerChromium::VideoLayerChromium(WebKit::WebVideoFrameProvider* provider)
     : LayerChromium(), m_provider(provider) {
   ASSERT(m_provider);
 }
