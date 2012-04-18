@@ -1055,7 +1055,7 @@ RoundedRect RenderStyle::getRoundedBorderFor(
   RoundedRect roundedRect(snappedBorderRect);
   if (hasBorderRadius()) {
     RoundedRect::Radii radii =
-        calcRadiiFor(surround->border, borderRect.size(), renderView);
+        calcRadiiFor(surround->border, snappedBorderRect.size(), renderView);
     radii.scale(calcConstraintScaleFor(snappedBorderRect, radii));
     roundedRect.includeLogicalEdges(radii, isHorizontalWritingMode(),
                                     includeLogicalLeftEdge,

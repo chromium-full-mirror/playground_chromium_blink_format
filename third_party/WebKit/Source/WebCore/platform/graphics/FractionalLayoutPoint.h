@@ -46,6 +46,8 @@ class FractionalLayoutPoint {
       : m_x(point.x()), m_y(point.y()) {}
   explicit FractionalLayoutPoint(const FloatPoint& size)
       : m_x(size.x()), m_y(size.y()) {}
+  explicit FractionalLayoutPoint(const FractionalLayoutSize& size)
+      : m_x(size.width()), m_y(size.height()) {}
 
   static FractionalLayoutPoint zero() { return FractionalLayoutPoint(); }
 

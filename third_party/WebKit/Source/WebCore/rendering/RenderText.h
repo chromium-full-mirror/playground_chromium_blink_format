@@ -113,7 +113,7 @@ class RenderText : public RenderObject {
                          float& maxW,
                          bool& stripFrontSpaces);
 
-  virtual LayoutRect linesBoundingBox() const;
+  virtual IntRect linesBoundingBox() const;
   LayoutRect linesVisualOverflowBoundingBox() const;
 
   FloatPoint firstRunOrigin() const;
