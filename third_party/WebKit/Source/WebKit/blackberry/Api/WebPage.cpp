@@ -1728,6 +1728,10 @@ bool WebPage::isUserScalable() const {
   return d->isUserScalable();
 }
 
+void WebPage::setUserScalable(bool userScalable) {
+  d->setUserScalable(userScalable);
+}
+
 double WebPage::currentScale() const {
   return d->currentScale();
 }
@@ -5974,9 +5978,6 @@ void WebPagePrivate::didChangeSettings(WebSettings* webSettings) {
       webSettings->downloadableBinaryFontsEnabled());
   coreSettings->setSpatialNavigationEnabled(
       m_webSettings->isSpatialNavigationEnabled());
-
-  // UserScalable should be reset by new settings.
-  setUserScalable(webSettings->isUserScalable());
 
   WebString stylesheetURL = webSettings->userStyleSheetString();
   if (stylesheetURL.isEmpty())
