@@ -901,7 +901,7 @@ bool RenderFlexibleBox::resolveFlexibleLengths(
 
 static LayoutUnit initialPackingOffset(LayoutUnit availableFreeSpace,
                                        EFlexPack flexPack,
-                                       size_t numberOfChildren) {
+                                       unsigned numberOfChildren) {
   if (flexPack == PackEnd)
     return availableFreeSpace;
   if (flexPack == PackCenter)
@@ -917,7 +917,7 @@ static LayoutUnit initialPackingOffset(LayoutUnit availableFreeSpace,
 
 static LayoutUnit packingSpaceBetweenChildren(LayoutUnit availableFreeSpace,
                                               EFlexPack flexPack,
-                                              size_t numberOfChildren) {
+                                              unsigned numberOfChildren) {
   if (availableFreeSpace > 0 && numberOfChildren > 1) {
     if (flexPack == PackJustify)
       return availableFreeSpace / (numberOfChildren - 1);
@@ -1108,7 +1108,7 @@ void RenderFlexibleBox::layoutColumnReverse(
 
 static LayoutUnit initialLinePackingOffset(LayoutUnit availableFreeSpace,
                                            EFlexLinePack linePack,
-                                           size_t numberOfLines) {
+                                           unsigned numberOfLines) {
   if (linePack == LinePackEnd)
     return availableFreeSpace;
   if (linePack == LinePackCenter)
@@ -1124,7 +1124,7 @@ static LayoutUnit initialLinePackingOffset(LayoutUnit availableFreeSpace,
 
 static LayoutUnit linePackingSpaceBetweenChildren(LayoutUnit availableFreeSpace,
                                                   EFlexLinePack linePack,
-                                                  size_t numberOfLines) {
+                                                  unsigned numberOfLines) {
   if (availableFreeSpace > 0 && numberOfLines > 1) {
     if (linePack == LinePackJustify)
       return availableFreeSpace / (numberOfLines - 1);
@@ -1146,7 +1146,8 @@ void RenderFlexibleBox::packFlexLines(FlexOrderIterator& iterator,
   RenderBox* child = iterator.first();
   LayoutUnit lineOffset = initialLinePackingOffset(
       availableCrossAxisSpace, style()->flexLinePack(), lineContexts.size());
-  for (size_t lineNumber = 0; lineNumber < lineContexts.size(); ++lineNumber) {
+  for (unsigned lineNumber = 0; lineNumber < lineContexts.size();
+       ++lineNumber) {
     lineContexts[lineNumber].crossAxisOffset += lineOffset;
     for (size_t childNumber = 0;
          childNumber < lineContexts[lineNumber].numberOfChildren;
@@ -1156,7 +1157,7 @@ void RenderFlexibleBox::packFlexLines(FlexOrderIterator& iterator,
     if (style()->flexLinePack() == LinePackStretch &&
         availableCrossAxisSpace > 0)
       lineContexts[lineNumber].crossAxisExtent +=
-          availableCrossAxisSpace / lineContexts.size();
+          availableCrossAxisSpace / static_cast<unsigned>(lineContexts.size());
 
     lineOffset += linePackingSpaceBetweenChildren(
         availableCrossAxisSpace, style()->flexLinePack(), lineContexts.size());
