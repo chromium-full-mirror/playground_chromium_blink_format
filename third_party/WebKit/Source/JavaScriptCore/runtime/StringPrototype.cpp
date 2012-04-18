@@ -498,8 +498,8 @@ removeUsingRegExpSearch(ExecState* exec,
 static NEVER_INLINE EncodedJSValue
 replaceUsingRegExpSearch(ExecState* exec,
                          JSString* string,
-                         JSValue searchValue,
-                         JSValue replaceValue) {
+                         JSValue searchValue) {
+  JSValue replaceValue = exec->argument(1);
   UString replacementString;
   CallData callData;
   CallType callType = getCallData(replaceValue, callData);
@@ -699,8 +699,7 @@ replaceUsingRegExpSearch(ExecState* exec,
 
 static inline EncodedJSValue replaceUsingStringSearch(ExecState* exec,
                                                       JSString* jsString,
-                                                      JSValue searchValue,
-                                                      JSValue replaceValue) {
+                                                      JSValue searchValue) {
   const UString& string = jsString->value(exec);
   UString searchString = searchValue.toUString(exec);
   if (exec->hadException())
@@ -724,6 +723,7 @@ static inline EncodedJSValue replaceUsingStringSearch(ExecState* exec,
   if (matchStart == notFound)
     return JSValue::encode(jsString);
 
+  JSValue replaceValue = exec->argument(1);
   CallData callData;
   CallType callType = getCallData(replaceValue, callData);
   if (callType != CallTypeNone) {
@@ -760,11 +760,10 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncReplace(ExecState* exec) {
     return throwVMTypeError(exec);
   JSString* string = thisValue.toString(exec);
   JSValue searchValue = exec->argument(0);
-  JSValue replaceValue = exec->argument(1);
 
   if (searchValue.inherits(&RegExpObject::s_info))
-    return replaceUsingRegExpSearch(exec, string, searchValue, replaceValue);
-  return replaceUsingStringSearch(exec, string, searchValue, replaceValue);
+    return replaceUsingRegExpSearch(exec, string, searchValue);
+  return replaceUsingStringSearch(exec, string, searchValue);
 }
 
 EncodedJSValue JSC_HOST_CALL stringProtoFuncToString(ExecState* exec) {
