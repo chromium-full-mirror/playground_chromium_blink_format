@@ -3980,9 +3980,10 @@ void CSSStyleSelector::applyProperty(CSSPropertyID id, CSSValue* value) {
         else if (m_style)
           color = m_style->color();
 
-        OwnPtr<ShadowData> shadowData = adoptPtr(new ShadowData(
-            x, y, blur, spread, shadowStyle, id == CSSPropertyWebkitBoxShadow,
-            color.isValid() ? color : Color::transparent));
+        OwnPtr<ShadowData> shadowData = adoptPtr(
+            new ShadowData(IntPoint(x, y), blur, spread, shadowStyle,
+                           id == CSSPropertyWebkitBoxShadow,
+                           color.isValid() ? color : Color::transparent));
         if (id == CSSPropertyTextShadow)
           m_style->setTextShadow(
               shadowData.release(),
@@ -6545,8 +6546,9 @@ bool CSSStyleSelector::createFilterOperations(CSSValue* inValue,
           continue;
 
         ShadowValue* item = static_cast<ShadowValue*>(cssValue);
-        int x = item->x->computeLength<int>(style, rootStyle, zoomFactor);
-        int y = item->y->computeLength<int>(style, rootStyle, zoomFactor);
+        IntPoint location(
+            item->x->computeLength<int>(style, rootStyle, zoomFactor),
+            item->y->computeLength<int>(style, rootStyle, zoomFactor));
         int blur =
             item->blur
                 ? item->blur->computeLength<int>(style, rootStyle, zoomFactor)
@@ -6556,7 +6558,7 @@ bool CSSStyleSelector::createFilterOperations(CSSValue* inValue,
           color = colorFromPrimitiveValue(item->color.get());
 
         operations.operations().append(DropShadowFilterOperation::create(
-            x, y, blur, color.isValid() ? color : Color::transparent,
+            location, blur, color.isValid() ? color : Color::transparent,
             operationType));
         break;
       }

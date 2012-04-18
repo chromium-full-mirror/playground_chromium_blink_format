@@ -814,7 +814,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::valueForFilter(
         // We want our computed style to look like that of a text shadow (has
         // neither spread nor inset style).
         ShadowData shadowData =
-            ShadowData(dropShadowOperation->x(), dropShadowOperation->y(),
+            ShadowData(dropShadowOperation->location(),
                        dropShadowOperation->stdDeviation(), 0, Normal, false,
                        dropShadowOperation->color());
         filterValue->append(
