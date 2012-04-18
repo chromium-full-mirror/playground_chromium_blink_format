@@ -405,5 +405,4 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 };
 
 }  // namespace
-
 #endif

@@ -51,7 +51,6 @@ class HTMLDataListElement : public HTMLElement {
 };
 
 }  // namespace WebCore
-
 #endif  // ENABLE(DATALIST)
 
 #endif  // HTMLDataListElement_h
