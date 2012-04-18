@@ -208,7 +208,7 @@ class RenderThemeChromiumSkia : public RenderTheme {
   bool paintMediaButtonInternal(GraphicsContext*, const IntRect&, Image*);
   IntRect convertToPaintingRect(RenderObject* inputRenderer,
                                 const RenderObject* partRenderer,
-                                IntRect partRect,
+                                LayoutRect partRect,
                                 const IntRect& localOffset) const;
 };
 
