@@ -74,10 +74,7 @@ class PluginView : public WebCore::PluginViewBase,
   bool sendComplexTextInput(uint64_t pluginComplexTextInputIdentifier,
                             const String& textInput);
   void setLayerHostingMode(LayerHostingMode);
-#endif
-
-#if USE(CG)
-  RetainPtr<CGPDFDocumentRef> pdfDocumentForPrinting() const {
+  RetainPtr<PDFDocument> pdfDocumentForPrinting() const {
     return m_plugin->pdfDocumentForPrinting();
   }
 #endif
