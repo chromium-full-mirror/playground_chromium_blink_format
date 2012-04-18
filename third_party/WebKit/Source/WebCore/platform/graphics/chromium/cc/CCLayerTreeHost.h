@@ -127,7 +127,7 @@ struct LayerRendererCapabilities {
   int maxTextureSize;
 };
 
-class CCLayerTreeHost {
+class CCLayerTreeHost : public RateLimiterClient {
   WTF_MAKE_NONCOPYABLE(CCLayerTreeHost);
 
  public:
@@ -230,6 +230,9 @@ class CCLayerTreeHost {
   void applyScrollAndScale(const CCScrollAndScaleSet&);
   void startRateLimiter(GraphicsContext3D*);
   void stopRateLimiter(GraphicsContext3D*);
+
+  // RateLimitClient implementation
+  virtual void rateLimit() OVERRIDE;
 
   bool bufferedUpdates();
   bool requestPartialTextureUpdate();

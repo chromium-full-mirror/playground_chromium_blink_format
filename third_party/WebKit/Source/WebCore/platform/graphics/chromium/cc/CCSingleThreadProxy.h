@@ -73,6 +73,7 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
     return std::numeric_limits<size_t>::max();
   }
   virtual void setFontAtlas(PassOwnPtr<CCFontAtlas>) OVERRIDE;
+  virtual void forceSerializeOnSwapBuffers() OVERRIDE;
 
   // CCLayerTreeHostImplClient implementation
   virtual void didLoseContextOnImplThread() OVERRIDE {}

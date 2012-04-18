@@ -451,6 +451,12 @@ void LayerRendererChromium::beginDrawingFrame(
                            GraphicsContext3D::ONE_MINUS_SRC_ALPHA));
 }
 
+void LayerRendererChromium::doNoOp() {
+  GLC(m_context.get(),
+      m_context->bindFramebuffer(GraphicsContext3D::FRAMEBUFFER, 0));
+  GLC(m_context.get(), m_context->flush());
+}
+
 void LayerRendererChromium::drawRenderPass(const CCRenderPass* renderPass) {
   CCRenderSurface* renderSurface = renderPass->targetSurface();
   if (!useRenderSurface(renderSurface))
