@@ -549,9 +549,8 @@ void FragmentShaderColor::init(GraphicsContext3D* context, unsigned program) {
 }
 
 String FragmentShaderColor::getShaderString() const {
-  return SHADER(precision mediump float; uniform vec4 color; void main() {
-    gl_FragColor = vec4(color.xyz * color.w, color.w);
-  });
+  return SHADER(precision mediump float; uniform vec4 color;
+                void main() { gl_FragColor = color; });
 }
 
 FragmentShaderCheckerboard::FragmentShaderCheckerboard()
