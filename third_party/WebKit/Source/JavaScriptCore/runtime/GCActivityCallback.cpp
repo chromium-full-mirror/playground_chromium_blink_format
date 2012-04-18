@@ -37,7 +37,11 @@ DefaultGCActivityCallback::DefaultGCActivityCallback(Heap*) {}
 
 DefaultGCActivityCallback::~DefaultGCActivityCallback() {}
 
-void DefaultGCActivityCallback::operator()() {}
+void DefaultGCActivityCallback::willAllocate() {}
+
+void DefaultGCActivityCallback::didCollect() {}
+
+void DefaultGCActivityCallback::didAbandonObjectGraph() {}
 
 void DefaultGCActivityCallback::synchronize() {}
 }

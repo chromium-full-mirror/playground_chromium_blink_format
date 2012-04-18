@@ -43,7 +43,9 @@ class Heap;
 class GCActivityCallback {
  public:
   virtual ~GCActivityCallback() {}
-  virtual void operator()() {}
+  virtual void willAllocate() {}
+  virtual void didCollect() {}
+  virtual void didAbandonObjectGraph() {}
   virtual void synchronize() {}
 
  protected:
@@ -57,10 +59,12 @@ class DefaultGCActivityCallback : public GCActivityCallback {
   static PassOwnPtr<DefaultGCActivityCallback> create(Heap*);
 
   DefaultGCActivityCallback(Heap*);
-  ~DefaultGCActivityCallback();
+  virtual ~DefaultGCActivityCallback();
 
-  void operator()();
-  void synchronize();
+  virtual void willAllocate();
+  virtual void didCollect();
+  virtual void didAbandonObjectGraph();
+  virtual void synchronize();
 
 #if USE(CF)
  protected:
