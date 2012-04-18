@@ -348,6 +348,11 @@ bool FilterEffectRenderer::build(Document* document,
     }
   }
 
+#if ENABLE(CSS_SHADERS) && ENABLE(WEBGL)
+  removeCustomFilterClients();
+  m_cachedCustomFilterPrograms.swap(cachedCustomFilterPrograms);
+#endif
+
   // If we didn't make any effects, tell our caller we are not valid
   if (!previousEffect)
     return false;
@@ -355,10 +360,6 @@ bool FilterEffectRenderer::build(Document* document,
   m_effects.first()->inputEffects().append(m_sourceGraphic);
   setMaxEffectRects(m_sourceDrawingRegion);
 
-#if ENABLE(CSS_SHADERS) && ENABLE(WEBGL)
-  removeCustomFilterClients();
-  m_cachedCustomFilterPrograms.swap(cachedCustomFilterPrograms);
-#endif
   return true;
 }
 
