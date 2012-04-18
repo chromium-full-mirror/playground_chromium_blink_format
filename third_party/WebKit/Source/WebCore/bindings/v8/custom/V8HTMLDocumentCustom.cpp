@@ -201,7 +201,8 @@ v8::Handle<v8::Value> toV8(HTMLDocument* impl,
                            bool forceNewObject) {
   if (!impl)
     return v8::Null();
-  v8::Handle<v8::Object> wrapper = V8HTMLDocument::wrap(impl, forceNewObject);
+  v8::Handle<v8::Object> wrapper =
+      V8HTMLDocument::wrap(impl, isolate, forceNewObject);
   if (wrapper.IsEmpty())
     return wrapper;
   if (!V8IsolatedContext::getEntered()) {

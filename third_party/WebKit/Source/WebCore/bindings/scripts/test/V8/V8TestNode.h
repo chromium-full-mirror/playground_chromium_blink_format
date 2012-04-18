@@ -40,7 +40,7 @@ class V8TestNode {
     return reinterpret_cast<TestNode*>(
         object->GetPointerFromInternalField(v8DOMWrapperObjectIndex));
   }
-  inline static v8::Handle<v8::Object> wrap(TestNode*);
+  inline static v8::Handle<v8::Object> wrap(TestNode*, v8::Isolate* = 0);
   static void derefObject(void*);
   static WrapperTypeInfo info;
   static v8::Handle<v8::Value> constructorCallback(const v8::Arguments&);
@@ -50,7 +50,7 @@ class V8TestNode {
   static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestNode>);
 };
 
-v8::Handle<v8::Object> V8TestNode::wrap(TestNode* impl) {
+v8::Handle<v8::Object> V8TestNode::wrap(TestNode* impl, v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper = V8DOMWrapper::getCachedWrapper(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
@@ -60,7 +60,7 @@ v8::Handle<v8::Object> V8TestNode::wrap(TestNode* impl) {
 inline v8::Handle<v8::Value> toV8(TestNode* impl, v8::Isolate* isolate = 0) {
   if (!impl)
     return v8::Null();
-  return V8TestNode::wrap(impl);
+  return V8TestNode::wrap(impl, isolate);
 }
 inline v8::Handle<v8::Value> toV8(PassRefPtr<TestNode> impl,
                                   v8::Isolate* isolate = 0) {
