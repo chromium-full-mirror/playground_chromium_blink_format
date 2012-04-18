@@ -434,8 +434,7 @@ static void resetDefaultsToConsistentValues() {
       "enable-caret-browsing", FALSE, "enable-page-cache", FALSE,
       "auto-resize-window", TRUE, "enable-java-applet", FALSE, "enable-plugins",
       TRUE, "enable-hyperlink-auditing", FALSE, "editing-behavior",
-      WEBKIT_EDITING_BEHAVIOR_UNIX, "enable-fullscreen", TRUE,
-      "media-playback-requires-user-gesture", FALSE, NULL);
+      WEBKIT_EDITING_BEHAVIOR_UNIX, "enable-fullscreen", TRUE, NULL);
   webkit_web_view_set_settings(webView, settings);
   webkit_set_cache_model(WEBKIT_CACHE_MODEL_DOCUMENT_BROWSER);
 
