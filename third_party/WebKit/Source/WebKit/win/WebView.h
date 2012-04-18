@@ -1126,7 +1126,9 @@ class WebView : public IWebView,
   HWND m_viewWindow;
   WebFrame* m_mainFrame;
   WebCore::Page* m_page;
+#if ENABLE(INSPECTOR)
   WebInspectorClient* m_inspectorClient;
+#endif  // ENABLE(INSPECTOR)
 
   RefPtr<RefCountedHBITMAP> m_backingStoreBitmap;
   SIZE m_backingStoreSize;
@@ -1143,7 +1145,9 @@ class WebView : public IWebView,
   COMPtr<IWebDownloadDelegate> m_downloadDelegate;
   COMPtr<IWebHistoryDelegate> m_historyDelegate;
   COMPtr<WebPreferences> m_preferences;
+#if ENABLE(INSPECTOR)
   COMPtr<WebInspector> m_webInspector;
+#endif  // ENABLE(INSPECTOR)
   COMPtr<IWebGeolocationProvider> m_geolocationProvider;
 
   bool m_userAgentOverridden;
