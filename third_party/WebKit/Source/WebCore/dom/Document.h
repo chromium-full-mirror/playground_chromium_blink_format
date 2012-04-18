@@ -561,6 +561,8 @@ class Document : public ContainerNode,
    */
   void styleSelectorChanged(StyleSelectorUpdateFlag);
 
+  void evaluateMediaQueryList();
+
   bool usesSiblingRules() const {
     return m_usesSiblingRules || m_usesSiblingRulesOverride;
   }
