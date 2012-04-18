@@ -132,7 +132,7 @@ void BitmapTextureImageBuffer::applyFilters(const BitmapTexture& contentTexture,
 
   // The document parameter is only needed for CSS shaders.
   renderer->build(0 /*document */, filters);
-  renderer->prepare();
+  renderer->allocateBackingStoreIfNeeded();
   GraphicsContext* context = renderer->inputContext();
   context->drawImageBuffer(
       static_cast<const BitmapTextureImageBuffer&>(contentTexture)
