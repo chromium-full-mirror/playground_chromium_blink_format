@@ -692,7 +692,8 @@ void LayerRendererChromium::drawSolidColorQuad(
                           tileRect.y() + tileRect.height() / 2.0);
 
   const Color& color = quad->color();
-  float alpha = color.alpha() / 255.0;
+  float opacity = quad->opacity();
+  float alpha = (color.alpha() / 255.0) * opacity;
 
   GLC(context(),
       context()->uniform4f(solidColorProgram->fragmentShader().colorLocation(),
@@ -700,8 +701,7 @@ void LayerRendererChromium::drawSolidColorQuad(
                            (color.green() / 255.0) * alpha,
                            (color.blue() / 255.0) * alpha, alpha));
 
-  float opacity = quad->opacity();
-  drawTexturedQuad(tileTransform, tileRect.width(), tileRect.height(), opacity,
+  drawTexturedQuad(tileTransform, tileRect.width(), tileRect.height(), 1.0,
                    FloatQuad(),
                    solidColorProgram->vertexShader().matrixLocation(), -1, -1);
 }
