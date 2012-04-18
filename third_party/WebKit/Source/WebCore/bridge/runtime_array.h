@@ -85,11 +85,9 @@ class RuntimeArray : public JSArray {
                              const Identifier& propertyName);
   static bool deletePropertyByIndex(JSCell*, ExecState*, unsigned propertyName);
 
-  unsigned getLength() const { return getConcreteArray()->getLength(); }
+  unsigned getLength() const { return m_array->getLength(); }
 
-  Bindings::Array* getConcreteArray() const {
-    return static_cast<BindingsArray*>(subclassData());
-  }
+  Bindings::Array* getConcreteArray() const { return m_array; }
 
   static const ClassInfo s_info;
 
@@ -116,6 +114,8 @@ class RuntimeArray : public JSArray {
   RuntimeArray(ExecState*, Structure*);
   static JSValue lengthGetter(ExecState*, JSValue, const Identifier&);
   static JSValue indexGetter(ExecState*, JSValue, unsigned);
+
+  BindingsArray* m_array;
 };
 
 }  // namespace JSC

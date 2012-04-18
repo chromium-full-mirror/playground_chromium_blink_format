@@ -152,8 +152,7 @@ JSArray::JSArray(JSGlobalData& globalData, Structure* structure)
     : JSNonFinalObject(globalData, structure),
       m_indexBias(0),
       m_storage(0),
-      m_sparseValueMap(0),
-      m_subclassData(0) {}
+      m_sparseValueMap(0) {}
 
 void JSArray::finishCreation(JSGlobalData& globalData, unsigned initialLength) {
   Base::finishCreation(globalData);
@@ -2061,14 +2060,6 @@ unsigned JSArray::compactForSorting(JSGlobalData& globalData) {
   checkConsistency(SortConsistencyCheck);
 
   return numDefined;
-}
-
-void* JSArray::subclassData() const {
-  return m_subclassData;
-}
-
-void JSArray::setSubclassData(void* d) {
-  m_subclassData = d;
 }
 
 #if CHECK_ARRAY_CONSISTENCY
