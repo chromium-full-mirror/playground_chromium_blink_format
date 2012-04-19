@@ -50,6 +50,30 @@ CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::CCOcclusionTrackerBase(
 {}
 
 template <typename LayerType, typename RenderSurfaceType>
+void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::enterLayer(
+    const CCLayerIteratorPosition<LayerType>& layerIterator) {
+  RenderSurfaceType* renderSurface =
+      layerIterator.targetRenderSurfaceLayer->renderSurface();
+
+  if (layerIterator.representsItself)
+    enterTargetRenderSurface(renderSurface);
+  else if (layerIterator.representsTargetRenderSurface)
+    finishedTargetRenderSurface(layerIterator.currentLayer, renderSurface);
+}
+
+template <typename LayerType, typename RenderSurfaceType>
+void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::leaveLayer(
+    const CCLayerIteratorPosition<LayerType>& layerIterator) {
+  RenderSurfaceType* renderSurface =
+      layerIterator.targetRenderSurfaceLayer->renderSurface();
+
+  if (layerIterator.representsItself)
+    markOccludedBehindLayer(layerIterator.currentLayer);
+  else if (layerIterator.representsContributingRenderSurface)
+    leaveToTargetRenderSurface(renderSurface);
+}
+
+template <typename LayerType, typename RenderSurfaceType>
 void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
     enterTargetRenderSurface(const RenderSurfaceType* newTarget) {
   if (!m_stack.isEmpty() && m_stack.last().surface == newTarget)
@@ -534,6 +558,12 @@ IntRect CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
 template CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
     CCOcclusionTrackerBase(IntRect scissorRectInScreenSpace,
                            bool recordMetricsForFrame);
+template void
+CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::enterLayer(
+    const CCLayerIteratorPosition<LayerChromium>&);
+template void
+CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::leaveLayer(
+    const CCLayerIteratorPosition<LayerChromium>&);
 template void CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
     enterTargetRenderSurface(const RenderSurfaceChromium* newTarget);
 template void CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
@@ -560,6 +590,10 @@ template IntRect CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
 template CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::
     CCOcclusionTrackerBase(IntRect scissorRectInScreenSpace,
                            bool recordMetricsForFrame);
+template void CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::enterLayer(
+    const CCLayerIteratorPosition<CCLayerImpl>&);
+template void CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::leaveLayer(
+    const CCLayerIteratorPosition<CCLayerImpl>&);
 template void
 CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::enterTargetRenderSurface(
     const CCRenderSurface* newTarget);
