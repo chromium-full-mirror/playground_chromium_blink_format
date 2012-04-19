@@ -942,6 +942,8 @@ void SpeculativeJIT::compile(BasicBlock& block) {
   m_jit.breakpoint();
 #endif
 
+  m_jit.jitAssertHasValidCallFrame();
+
   ASSERT(m_arguments.size() == block.variablesAtHead.numberOfArguments());
   for (size_t i = 0; i < m_arguments.size(); ++i) {
     NodeIndex nodeIndex = block.variablesAtHead.argument(i);
