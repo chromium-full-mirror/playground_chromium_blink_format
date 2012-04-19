@@ -119,6 +119,7 @@ TEST(CCSchedulerTest, RequestCommit) {
   RefPtr<FakeCCTimeSource> timeSource = adoptRef(new FakeCCTimeSource());
   OwnPtr<CCScheduler> scheduler = CCScheduler::create(
       &client, adoptPtr(new CCFrameRateController(timeSource)));
+  scheduler->setCanBeginFrame(true);
   scheduler->setVisible(true);
 
   // SetNeedsCommit should begin the frame.
@@ -154,6 +155,7 @@ TEST(CCSchedulerTest, RequestCommitAfterBeginFrame) {
   RefPtr<FakeCCTimeSource> timeSource = adoptRef(new FakeCCTimeSource());
   OwnPtr<CCScheduler> scheduler = CCScheduler::create(
       &client, adoptPtr(new CCFrameRateController(timeSource)));
+  scheduler->setCanBeginFrame(true);
   scheduler->setVisible(true);
 
   // SetNedsCommit should begin the frame.
@@ -222,6 +224,7 @@ TEST(CCSchedulerTest, RequestRedrawInsideDraw) {
   OwnPtr<CCScheduler> scheduler = CCScheduler::create(
       &client, adoptPtr(new CCFrameRateController(timeSource)));
   client.setScheduler(scheduler.get());
+  scheduler->setCanBeginFrame(true);
   scheduler->setVisible(true);
 
   scheduler->setNeedsRedraw();
@@ -247,6 +250,7 @@ TEST(CCSchedulerTest, RequestRedrawInsideFailedDraw) {
   OwnPtr<CCScheduler> scheduler = CCScheduler::create(
       &client, adoptPtr(new CCFrameRateController(timeSource)));
   client.setScheduler(scheduler.get());
+  scheduler->setCanBeginFrame(true);
   scheduler->setVisible(true);
   client.setDrawWillHappen(false);
 
@@ -319,6 +323,7 @@ TEST(CCSchedulerTest, RequestCommitInsideDraw) {
   OwnPtr<CCScheduler> scheduler = CCScheduler::create(
       &client, adoptPtr(new CCFrameRateController(timeSource)));
   client.setScheduler(scheduler.get());
+  scheduler->setCanBeginFrame(true);
   scheduler->setVisible(true);
 
   scheduler->setNeedsRedraw();
@@ -345,6 +350,7 @@ TEST(CCSchedulerTest, RequestCommitInsideFailedDraw) {
   OwnPtr<CCScheduler> scheduler = CCScheduler::create(
       &client, adoptPtr(new CCFrameRateController(timeSource)));
   client.setScheduler(scheduler.get());
+  scheduler->setCanBeginFrame(true);
   scheduler->setVisible(true);
   client.setDrawWillHappen(false);
 
@@ -388,6 +394,7 @@ TEST(CCSchedulerTest, NoBeginFrameWhenDrawFails) {
   OwnPtr<CCScheduler> scheduler =
       CCScheduler::create(&client, controller.release());
   client.setScheduler(scheduler.get());
+  scheduler->setCanBeginFrame(true);
   scheduler->setVisible(true);
 
   EXPECT_EQ(0, controllerPtr->numFramesPending());

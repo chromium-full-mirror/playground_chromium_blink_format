@@ -76,6 +76,8 @@ class CCScheduler : CCFrameRateControllerClient {
 
   virtual ~CCScheduler();
 
+  void setCanBeginFrame(bool);
+
   void setVisible(bool);
 
   void setNeedsCommit();
