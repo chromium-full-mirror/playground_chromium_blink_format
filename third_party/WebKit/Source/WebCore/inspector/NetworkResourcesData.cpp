@@ -142,7 +142,6 @@ void NetworkResourcesData::responseReceived(const String& requestId,
   resourceData->setUrl(response.url());
   resourceData->setDecoder(createOtherResourceTextDecoder(
       response.mimeType(), response.textEncodingName()));
-  resourceData->setHTTPStatusCode(response.httpStatusCode());
 }
 
 void NetworkResourcesData::setResourceType(
@@ -160,13 +159,6 @@ InspectorPageAgent::ResourceType NetworkResourcesData::resourceType(
   if (!resourceData)
     return InspectorPageAgent::OtherResource;
   return resourceData->type();
-}
-
-int NetworkResourcesData::httpStatusCode(const String& requestId) {
-  ResourceData* resourceData = m_requestIdToResourceDataMap.get(requestId);
-  if (!resourceData)
-    return 0;
-  return resourceData->httpStatusCode();
 }
 
 void NetworkResourcesData::setResourceContent(const String& requestId,
