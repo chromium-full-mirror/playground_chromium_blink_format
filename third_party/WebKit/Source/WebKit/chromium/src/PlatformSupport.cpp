@@ -549,16 +549,6 @@ PlatformSupport::injectIDBKeyIntoSerializedValue(
                                                                   keyPath);
 }
 
-// Keygen ---------------------------------------------------------------------
-
-String PlatformSupport::signedPublicKeyAndChallengeString(
-    unsigned keySizeIndex,
-    const String& challenge,
-    const KURL& url) {
-  return webKitPlatformSupport()->signedPublicKeyAndChallengeString(
-      keySizeIndex, WebString(challenge), WebURL(url));
-}
-
 // Language -------------------------------------------------------------------
 
 String PlatformSupport::computedDefaultLanguage() {
