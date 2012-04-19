@@ -122,7 +122,7 @@ void ImageSource::clear(bool destroyAllFrames,
 }
 
 static CFDictionaryRef imageSourceOptions(
-    ImageSource::ShouldSkipMetaData skipMetaData) {
+    ImageSource::ShouldSkipMetadata skipMetadata) {
   static CFDictionaryRef options;
 
   if (!options) {
@@ -135,18 +135,18 @@ static CFDictionaryRef imageSourceOptions(
     // kCGImageSourceSkipMetaData true
     // and then subsequently with kCGImageSourceSkipMetaData false.
     // <rdar://problem/11148192>
-    UNUSED_PARAM(skipMetaData);
-    const CFBooleanRef imageSourceSkipMetaData = kCFBooleanFalse;
+    UNUSED_PARAM(skipMetadata);
+    const CFBooleanRef imageSourceSkipMetadata = kCFBooleanFalse;
 #else
-    const CFBooleanRef imageSourceSkipMetaData =
-        (skipMetaData == ImageSource::SkipMetaData) ? kCFBooleanTrue
+    const CFBooleanRef imageSourceSkipMetadata =
+        (skipMetadata == ImageSource::SkipMetadata) ? kCFBooleanTrue
                                                     : kCFBooleanFalse;
 #endif
     const void* keys[numOptions] = {kCGImageSourceShouldCache,
                                     kCGImageSourceShouldPreferRGB32,
                                     kCGImageSourceSkipMetaData};
     const void* values[numOptions] = {kCFBooleanTrue, kCFBooleanTrue,
-                                      imageSourceSkipMetaData};
+                                      imageSourceSkipMetadata};
     options = CFDictionaryCreate(NULL, keys, values, numOptions,
                                  &kCFTypeDictionaryKeyCallBacks,
                                  &kCFTypeDictionaryValueCallBacks);
@@ -213,7 +213,7 @@ bool ImageSource::isSizeAvailable() {
   if (imageSourceStatus >= kCGImageStatusIncomplete) {
     RetainPtr<CFDictionaryRef> image0Properties(
         AdoptCF, CGImageSourceCopyPropertiesAtIndex(
-                     m_decoder, 0, imageSourceOptions(SkipMetaData)));
+                     m_decoder, 0, imageSourceOptions(SkipMetadata)));
     if (image0Properties) {
       CFNumberRef widthNumber = (CFNumberRef)CFDictionaryGetValue(
           image0Properties.get(), kCGImagePropertyPixelWidth);
@@ -231,7 +231,7 @@ IntSize ImageSource::frameSizeAtIndex(
     RespectImageOrientationEnum shouldRespectOrientation) const {
   RetainPtr<CFDictionaryRef> properties(
       AdoptCF, CGImageSourceCopyPropertiesAtIndex(
-                   m_decoder, index, imageSourceOptions(SkipMetaData)));
+                   m_decoder, index, imageSourceOptions(SkipMetadata)));
 
   if (!properties)
     return IntSize();
@@ -256,7 +256,7 @@ IntSize ImageSource::frameSizeAtIndex(
 ImageOrientation ImageSource::orientationAtIndex(size_t index) const {
   RetainPtr<CFDictionaryRef> properties(
       AdoptCF, CGImageSourceCopyPropertiesAtIndex(
-                   m_decoder, index, imageSourceOptions(SkipMetaData)));
+                   m_decoder, index, imageSourceOptions(SkipMetadata)));
   if (!properties)
     return DefaultImageOrientation;
 
@@ -278,7 +278,7 @@ IntSize ImageSource::size(
 bool ImageSource::getHotSpot(IntPoint& hotSpot) const {
   RetainPtr<CFDictionaryRef> properties(
       AdoptCF, CGImageSourceCopyPropertiesAtIndex(
-                   m_decoder, 0, imageSourceOptions(SkipMetaData)));
+                   m_decoder, 0, imageSourceOptions(SkipMetadata)));
   if (!properties)
     return false;
 
@@ -316,7 +316,7 @@ int ImageSource::repetitionCount() {
 
   RetainPtr<CFDictionaryRef> properties(
       AdoptCF,
-      CGImageSourceCopyProperties(m_decoder, imageSourceOptions(SkipMetaData)));
+      CGImageSourceCopyProperties(m_decoder, imageSourceOptions(SkipMetadata)));
   if (properties) {
     CFDictionaryRef gifProperties = (CFDictionaryRef)CFDictionaryGetValue(
         properties.get(), kCGImagePropertyGIFDictionary);
@@ -347,7 +347,7 @@ CGImageRef ImageSource::createFrameAtIndex(size_t index) {
 
   RetainPtr<CGImageRef> image(
       AdoptCF, CGImageSourceCreateImageAtIndex(
-                   m_decoder, index, imageSourceOptions(SkipMetaData)));
+                   m_decoder, index, imageSourceOptions(SkipMetadata)));
   CFStringRef imageUTI = CGImageSourceGetType(m_decoder);
   static const CFStringRef xbmUTI = CFSTR("public.xbitmap-image");
   if (!imageUTI || !CFEqual(imageUTI, xbmUTI))
@@ -398,7 +398,7 @@ float ImageSource::frameDurationAtIndex(size_t index) {
   float duration = 0;
   RetainPtr<CFDictionaryRef> properties(
       AdoptCF, CGImageSourceCopyPropertiesAtIndex(
-                   m_decoder, index, imageSourceOptions(SkipMetaData)));
+                   m_decoder, index, imageSourceOptions(SkipMetadata)));
   if (properties) {
     CFDictionaryRef typeProperties = (CFDictionaryRef)CFDictionaryGetValue(
         properties.get(), kCGImagePropertyGIFDictionary);
