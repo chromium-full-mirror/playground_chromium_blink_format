@@ -94,7 +94,7 @@ static v8::Handle<v8::Value> readOnlyStringAttrAttrGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.readOnlyStringAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  return v8String(imp->readOnlyStringAttr(), info.GetIsolate());
+  return v8String(imp->readOnlyStringAttr());
 }
 
 static v8::Handle<v8::Value> readOnlyTestObjAttrAttrGetter(
@@ -208,7 +208,7 @@ static v8::Handle<v8::Value> stringAttrAttrGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.stringAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  return v8String(imp->stringAttr(), info.GetIsolate());
+  return v8String(imp->stringAttr());
 }
 
 static void stringAttrAttrSetter(v8::Local<v8::String> name,
@@ -302,8 +302,7 @@ static v8::Handle<v8::Value> reflectedStringAttrAttrGetter(
   INC_STATS("DOM.TestObj.reflectedStringAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(
-      imp->getAttribute(WebCore::HTMLNames::reflectedstringattrAttr),
-      info.GetIsolate());
+      imp->getAttribute(WebCore::HTMLNames::reflectedstringattrAttr));
 }
 
 static void reflectedStringAttrAttrSetter(v8::Local<v8::String> name,
@@ -383,8 +382,7 @@ static v8::Handle<v8::Value> reflectedURLAttrAttrGetter(
   INC_STATS("DOM.TestObj.reflectedURLAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(
-      imp->getURLAttribute(WebCore::HTMLNames::reflectedurlattrAttr),
-      info.GetIsolate());
+      imp->getURLAttribute(WebCore::HTMLNames::reflectedurlattrAttr));
 }
 
 static void reflectedURLAttrAttrSetter(v8::Local<v8::String> name,
@@ -404,8 +402,7 @@ static v8::Handle<v8::Value> reflectedStringAttrAttrGetter(
   INC_STATS("DOM.TestObj.reflectedStringAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(
-      imp->getAttribute(WebCore::HTMLNames::customContentStringAttrAttr),
-      info.GetIsolate());
+      imp->getAttribute(WebCore::HTMLNames::customContentStringAttrAttr));
 }
 
 static void reflectedStringAttrAttrSetter(v8::Local<v8::String> name,
@@ -465,8 +462,7 @@ static v8::Handle<v8::Value> reflectedCustomURLAttrAttrGetter(
   INC_STATS("DOM.TestObj.reflectedCustomURLAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(
-      imp->getURLAttribute(WebCore::HTMLNames::customContentURLAttrAttr),
-      info.GetIsolate());
+      imp->getURLAttribute(WebCore::HTMLNames::customContentURLAttrAttr));
 }
 
 static void reflectedCustomURLAttrAttrSetter(v8::Local<v8::String> name,
@@ -539,7 +535,7 @@ static v8::Handle<v8::Value> stringAttrWithGetterExceptionAttrGetter(
     V8Proxy::setDOMException(ec);
     return v8::Handle<v8::Value>();
   }
-  return v8String(v, info.GetIsolate());
+  return v8String(v);
 }
 
 static void stringAttrWithGetterExceptionAttrSetter(
@@ -561,7 +557,7 @@ static v8::Handle<v8::Value> stringAttrWithSetterExceptionAttrGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.stringAttrWithSetterException._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  return v8String(imp->stringAttrWithSetterException(), info.GetIsolate());
+  return v8String(imp->stringAttrWithSetterException());
 }
 
 static void stringAttrWithSetterExceptionAttrSetter(
@@ -1183,7 +1179,7 @@ static v8::Handle<v8::Value> hashAttrGetter(v8::Local<v8::String> name,
                                             const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.hash._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  return v8String(imp->hash(), info.GetIsolate());
+  return v8String(imp->hash());
 }
 
 static v8::Handle<v8::Value> TestObjConstructorGetter(
@@ -1712,7 +1708,7 @@ static v8::Handle<v8::Value> conditionalMethod1Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.conditionalMethod1");
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  return v8String(imp->conditionalMethod1(), args.GetIsolate());
+  return v8String(imp->conditionalMethod1());
 }
 
 #endif  // ENABLE(Condition1)

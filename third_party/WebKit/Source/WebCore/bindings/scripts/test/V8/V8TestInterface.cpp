@@ -57,7 +57,7 @@ static v8::Handle<v8::Value> supplementalStr1AttrGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestInterface.supplementalStr1._get");
   TestInterface* imp = V8TestInterface::toNative(info.Holder());
-  return v8String(TestSupplemental::supplementalStr1(imp), info.GetIsolate());
+  return v8String(TestSupplemental::supplementalStr1(imp));
 }
 
 #endif  // ENABLE(Condition11) || ENABLE(Condition12)
@@ -69,7 +69,7 @@ static v8::Handle<v8::Value> supplementalStr2AttrGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestInterface.supplementalStr2._get");
   TestInterface* imp = V8TestInterface::toNative(info.Holder());
-  return v8String(TestSupplemental::supplementalStr2(imp), info.GetIsolate());
+  return v8String(TestSupplemental::supplementalStr2(imp));
 }
 
 #endif  // ENABLE(Condition11) || ENABLE(Condition12)
