@@ -344,7 +344,7 @@ ParsedCookie* CookieParser::parseOneCookie(const String& cookie,
 
   // If no domain was provided, set it to the host
   if (!res->domain())
-    res->setDefaultDomain(m_defaultCookieURL);
+    res->setDomain(m_defaultCookieURL.host());
 
   // According to the Cookie Specificaiton (RFC6265, section 4.1.2.4 and 5.2.4,
   // http://tools.ietf.org/html/rfc6265),
