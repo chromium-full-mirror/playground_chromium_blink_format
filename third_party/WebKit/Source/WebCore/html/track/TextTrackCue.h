@@ -132,7 +132,11 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
                bool pauseOnExit);
 
   void parseSettings(const String&);
-  void determineDisplayParameters();
+
+  int calculateComputedLinePosition();
+  void calculateDisplayParameters();
+
+  std::pair<double, double> getPositionCoordinates();
 
   void cueWillChange();
   void cueDidChange();
@@ -148,6 +152,7 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   double m_endTime;
   String m_content;
   int m_linePosition;
+  int m_computedLinePosition;
   int m_textPosition;
   int m_cueSize;
   int m_cueIndex;
@@ -155,7 +160,8 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   enum WritingDirection {
     Horizontal,
     VerticalGrowingLeft,
-    VerticalGrowingRight
+    VerticalGrowingRight,
+    NumberOfWritingDirections
   };
   WritingDirection m_writingDirection;
 
@@ -174,6 +180,18 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
 
   bool m_displayTreeShouldChange;
   RefPtr<HTMLDivElement> m_displayTree;
+
+  int m_displayDirection;
+
+  int m_displayWritingModeMap[NumberOfWritingDirections];
+  int m_displayWritingMode;
+
+  int m_displaySize;
+  int m_displayHeight;
+  int m_displayWidth;
+
+  double m_displayXPosition;
+  double m_displayYPosition;
 };
 
 }  // namespace WebCore
