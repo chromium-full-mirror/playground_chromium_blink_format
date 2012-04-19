@@ -313,6 +313,7 @@ void ewk_frame_load_error(Evas_Object* ewkFrame,
                           const char* failingUrl);
 void ewk_frame_load_progress_changed(Evas_Object* ewkFrame);
 
+void ewk_frame_redirect_cancelled(Evas_Object* ewkFrame);
 void ewk_frame_request_will_send(Evas_Object* ewkFrame,
                                  Ewk_Frame_Resource_Request* request);
 void ewk_frame_request_assign_identifier(

@@ -108,6 +108,8 @@ Evas_Object* DumpRenderTreeChrome::createView() const {
   evas_object_smart_callback_add(mainFrame, "load,finished",
                                  onFrameLoadFinished, 0);
   evas_object_smart_callback_add(mainFrame, "load,error", onFrameLoadError, 0);
+  evas_object_smart_callback_add(mainFrame, "redirect,cancelled",
+                                 onFrameRedirectCancelled, 0);
   evas_object_smart_callback_add(mainFrame, "xss,detected", onDidDetectXSS, 0);
 
   return view;
@@ -366,6 +368,8 @@ void DumpRenderTreeChrome::onFrameCreated(void*,
   evas_object_smart_callback_add(frame, "load,finished", onFrameLoadFinished,
                                  0);
   evas_object_smart_callback_add(frame, "load,error", onFrameLoadError, 0);
+  evas_object_smart_callback_add(frame, "redirect,cancelled",
+                                 onFrameRedirectCancelled, 0);
   evas_object_smart_callback_add(frame, "xss,detected", onDidDetectXSS, 0);
 }
 
@@ -421,6 +425,16 @@ void DumpRenderTreeChrome::onFrameLoadError(void*, Evas_Object* frame, void*) {
 
   if (frame == topLoadingFrame)
     topLoadingFrameLoadFinished();
+}
+
+void DumpRenderTreeChrome::onFrameRedirectCancelled(void*,
+                                                    Evas_Object* frame,
+                                                    void*) {
+  if (!done && gLayoutTestController->dumpFrameLoadCallbacks()) {
+    const String frameName(
+        DumpRenderTreeSupportEfl::suitableDRTFrameName(frame));
+    printf("%s - didCancelClientRedirectForFrame\n", frameName.utf8().data());
+  }
 }
 
 void DumpRenderTreeChrome::onDidDetectXSS(void*, Evas_Object* view, void*) {
