@@ -72,7 +72,6 @@ class Color;
 class Cursor;
 class Document;
 class Frame;
-class GamepadList;
 class GeolocationServiceBridge;
 class GeolocationServiceChromium;
 class GraphicsContext;
@@ -224,9 +223,6 @@ class PlatformSupport {
       PassRefPtr<IDBKey>,
       PassRefPtr<SerializedScriptValue>,
       const String& keyPath);
-
-  // Gamepad -----------------------------------------------------------
-  static void sampleGamepads(GamepadList* into);
 
   // JavaScript ---------------------------------------------------------
   static void notifyJSOutOfMemory(Frame*);
