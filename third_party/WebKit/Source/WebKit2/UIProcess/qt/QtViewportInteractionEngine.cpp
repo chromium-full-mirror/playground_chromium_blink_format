@@ -406,7 +406,7 @@ void QtViewportInteractionEngine::zoomToAreaGestureEnded(
   // point.
   if (m_zoomedToArea) {
     m_zoomedToArea = false;
-    endItemScale = 1.0;
+    endItemScale = itemScaleFromCSS(m_minimumScale);
   } else
     m_zoomedToArea = true;
 
