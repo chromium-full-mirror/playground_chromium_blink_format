@@ -104,8 +104,6 @@ class WebPageCompositorPrivate : public RefCounted<WebPageCompositorPrivate>,
     m_lastCompositingResults = results;
   }
 
-  double animationFrameTimestamp() const { return m_pendingAnimationFrame; }
-
   void releaseLayerResources();
 
   WebPagePrivate* page() const { return m_webPage; }
@@ -126,7 +124,6 @@ class WebPageCompositorPrivate : public RefCounted<WebPageCompositorPrivate>,
   WebCore::IntRect m_layoutRectForCompositing;
   WebCore::IntSize m_contentsSizeForCompositing;
   WebCore::LayerRenderingResults m_lastCompositingResults;
-  double m_pendingAnimationFrame;
   bool m_drawsRootLayer;
 };
 
