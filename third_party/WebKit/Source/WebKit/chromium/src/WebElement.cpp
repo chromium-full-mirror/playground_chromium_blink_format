@@ -77,6 +77,24 @@ bool WebElement::setAttribute(const WebString& attrName,
   return !exceptionCode;
 }
 
+unsigned WebElement::attributeCount() const {
+  if (!constUnwrap<Element>()->hasAttributes())
+    return 0;
+  return constUnwrap<Element>()->attributeCount();
+}
+
+WebString WebElement::attributeLocalName(unsigned index) const {
+  if (index >= attributeCount())
+    return WebString();
+  return constUnwrap<Element>()->attributeItem(index)->localName();
+}
+
+WebString WebElement::attributeValue(unsigned index) const {
+  if (index >= attributeCount())
+    return WebString();
+  return constUnwrap<Element>()->attributeItem(index)->value();
+}
+
 WebNamedNodeMap WebElement::attributes() const {
   return WebNamedNodeMap(m_private->attributes());
 }
