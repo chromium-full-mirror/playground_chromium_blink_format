@@ -3969,7 +3969,7 @@ bool CSSParser::parseCubicBezierTimingFunctionValue(CSSParserValueList*& args,
     return true;
   if (!isComma(v))
     return false;
-  v = args->next();
+  args->next();
   return true;
 }
 
