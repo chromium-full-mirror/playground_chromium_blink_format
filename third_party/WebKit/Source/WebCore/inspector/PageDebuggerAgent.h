@@ -55,6 +55,8 @@ class PageDebuggerAgent : public InspectorDebuggerAgent {
   virtual void startListeningScriptDebugServer();
   virtual void stopListeningScriptDebugServer();
   virtual PageScriptDebugServer& scriptDebugServer();
+  virtual void muteConsole();
+  virtual void unmuteConsole();
 
   PageDebuggerAgent(InstrumentingAgents*,
                     InspectorState*,
