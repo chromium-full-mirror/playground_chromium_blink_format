@@ -67,6 +67,12 @@ void WebIDBCursorImpl::update(const WebSerializedScriptValue& value,
       value, IDBCallbacksProxy::create(adoptPtr(callbacks)), ec);
 }
 
+void WebIDBCursorImpl::advance(unsigned long count,
+                               WebIDBCallbacks* callbacks,
+                               WebExceptionCode& ec) {
+  // FIXME: not implemented in indexeddb yet
+}
+
 void WebIDBCursorImpl::continueFunction(const WebIDBKey& key,
                                         WebIDBCallbacks* callbacks,
                                         WebExceptionCode& ec) {

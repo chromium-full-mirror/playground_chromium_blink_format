@@ -53,6 +53,7 @@ class WebIDBCursorImpl : public WebIDBCursor {
   virtual void update(const WebSerializedScriptValue&,
                       WebIDBCallbacks*,
                       WebExceptionCode&);
+  virtual void advance(unsigned long, WebIDBCallbacks*, WebExceptionCode&);
   virtual void continueFunction(const WebIDBKey&,
                                 WebIDBCallbacks*,
                                 WebExceptionCode&);

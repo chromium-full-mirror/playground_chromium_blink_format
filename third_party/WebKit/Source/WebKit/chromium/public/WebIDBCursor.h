@@ -62,6 +62,9 @@ class WebIDBCursor {
                       WebExceptionCode&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
+  virtual void advance(unsigned long, WebIDBCallbacks*, WebExceptionCode&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
   virtual void continueFunction(const WebIDBKey&,
                                 WebIDBCallbacks*,
                                 WebExceptionCode&) {
