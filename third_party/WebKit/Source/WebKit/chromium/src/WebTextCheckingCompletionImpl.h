@@ -46,6 +46,7 @@ class WebTextCheckingCompletionImpl : public WebTextCheckingCompletion {
       : m_identifier(identifier), m_spellChecker(spellchecker) {}
 
   virtual void didFinishCheckingText(const WebVector<WebTextCheckingResult>&);
+  virtual void didCancelCheckingText();
 
  private:
   virtual ~WebTextCheckingCompletionImpl() {}
