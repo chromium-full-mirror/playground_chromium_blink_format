@@ -64,7 +64,7 @@ class InspectorRuntimeAgent
                         const String& expression,
                         const String* objectGroup,
                         const bool* includeCommandLineAPI,
-                        const bool* doNotPauseOnExceptions,
+                        const bool* doNotPauseOnExceptionsAndMuteConsole,
                         const String* frameId,
                         const bool* returnByValue,
                         RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
@@ -74,6 +74,7 @@ class InspectorRuntimeAgent
       const String& objectId,
       const String& expression,
       const RefPtr<InspectorArray>* optionalArguments,
+      const bool* doNotPauseOnExceptionsAndMuteConsole,
       const bool* returnByValue,
       RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
       TypeBuilder::OptOutput<bool>* wasThrown);
@@ -100,6 +101,8 @@ class InspectorRuntimeAgent
                         InjectedScriptManager*);
   virtual ScriptState* scriptStateForFrameId(const String& frameId) = 0;
   virtual ScriptState* getDefaultInspectedState() = 0;
+  virtual void muteConsole() = 0;
+  virtual void unmuteConsole() = 0;
 
  private:
   InjectedScriptManager* m_injectedScriptManager;
