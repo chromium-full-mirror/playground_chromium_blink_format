@@ -47,6 +47,7 @@ class WebContentLayerImpl : public WebCore::ContentLayerChromium,
   // ContentLayerDelegate implementation.
   virtual void paintContents(WebCore::GraphicsContext&,
                              const WebCore::IntRect& clip);
+  virtual void didScroll(const WebCore::IntSize&);
 
   WebContentLayerClient* m_contentClient;
   bool m_drawsContent;
