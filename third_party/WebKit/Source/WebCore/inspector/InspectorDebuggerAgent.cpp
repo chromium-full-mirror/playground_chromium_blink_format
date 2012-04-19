@@ -60,10 +60,6 @@ static const char pauseOnExceptionsState[] = "pauseOnExceptionsState";
 const char* InspectorDebuggerAgent::backtraceObjectGroup =
     "backtrace-object-group";
 
-static bool asBool(const bool* const b) {
-  return b ? *b : false;
-}
-
 InspectorDebuggerAgent::InspectorDebuggerAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorState* inspectorState,
@@ -563,7 +559,9 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
 
   ScriptDebugServer::PauseOnExceptionsState previousPauseOnExceptionsState =
       scriptDebugServer().pauseOnExceptionsState();
-  if (asBool(doNotPauseOnExceptionsAndMuteConsole)) {
+  if (doNotPauseOnExceptionsAndMuteConsole
+          ? *doNotPauseOnExceptionsAndMuteConsole
+          : false) {
     if (previousPauseOnExceptionsState !=
         ScriptDebugServer::DontPauseOnExceptions)
       scriptDebugServer().setPauseOnExceptionsState(
@@ -573,10 +571,13 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
 
   injectedScript.evaluateOnCallFrame(
       errorString, m_currentCallStack, callFrameId, expression,
-      objectGroup ? *objectGroup : "", asBool(includeCommandLineAPI),
-      asBool(returnByValue), &result, wasThrown);
+      objectGroup ? *objectGroup : "",
+      includeCommandLineAPI ? *includeCommandLineAPI : false,
+      returnByValue ? *returnByValue : false, &result, wasThrown);
 
-  if (asBool(doNotPauseOnExceptionsAndMuteConsole)) {
+  if (doNotPauseOnExceptionsAndMuteConsole
+          ? *doNotPauseOnExceptionsAndMuteConsole
+          : false) {
     unmuteConsole();
     if (scriptDebugServer().pauseOnExceptionsState() !=
         previousPauseOnExceptionsState)
