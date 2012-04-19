@@ -60,10 +60,6 @@ static const char pauseOnExceptionsState[] = "pauseOnExceptionsState";
 const char* InspectorDebuggerAgent::backtraceObjectGroup =
     "backtrace-object-group";
 
-static bool asBool(const bool* const b) {
-  return b ? *b : false;
-}
-
 InspectorDebuggerAgent::InspectorDebuggerAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorState* inspectorState,
@@ -550,7 +546,6 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
     const String& expression,
     const String* const objectGroup,
     const bool* const includeCommandLineAPI,
-    const bool* const doNotPauseOnExceptionsAndMuteConsole,
     const bool* const returnByValue,
     RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
     TypeBuilder::OptOutput<bool>* wasThrown) {
@@ -560,30 +555,11 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
     *errorString = "Inspected frame has gone";
     return;
   }
-
-  ASSERT(scriptDebugServer());
-  ScriptDebugServer::PauseOnExceptionsState previousPauseOnExceptionsState =
-      scriptDebugServer().pauseOnExceptionsState();
-  if (asBool(doNotPauseOnExceptionsAndMuteConsole)) {
-    if (previousPauseOnExceptionsState !=
-        ScriptDebugServer::DontPauseOnExceptions)
-      scriptDebugServer().setPauseOnExceptionsState(
-          ScriptDebugServer::DontPauseOnExceptions);
-    muteConsole();
-  }
-
   injectedScript.evaluateOnCallFrame(
       errorString, m_currentCallStack, callFrameId, expression,
-      objectGroup ? *objectGroup : "", asBool(includeCommandLineAPI),
-      asBool(returnByValue), &result, wasThrown);
-
-  if (asBool(doNotPauseOnExceptionsAndMuteConsole)) {
-    unmuteConsole();
-    if (scriptDebugServer().pauseOnExceptionsState() !=
-        previousPauseOnExceptionsState)
-      scriptDebugServer().setPauseOnExceptionsState(
-          previousPauseOnExceptionsState);
-  }
+      objectGroup ? *objectGroup : "",
+      includeCommandLineAPI ? *includeCommandLineAPI : false,
+      returnByValue ? *returnByValue : false, &result, wasThrown);
 }
 
 PassRefPtr<Array<TypeBuilder::Debugger::CallFrame>>

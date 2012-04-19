@@ -75,25 +75,12 @@ InspectorRuntimeAgent::~InspectorRuntimeAgent() {
   m_instrumentingAgents->setInspectorRuntimeAgent(0);
 }
 
-#if ENABLE(JAVASCRIPT_DEBUGGER)
-static ScriptDebugServer::PauseOnExceptionsState setPauseOnExceptionsState(
-    ScriptDebugServer* scriptDebugServer,
-    ScriptDebugServer::PauseOnExceptionsState newState) {
-  ASSERT(scriptDebugServer);
-  ScriptDebugServer::PauseOnExceptionsState presentState =
-      scriptDebugServer->pauseOnExceptionsState();
-  if (presentState != newState)
-    scriptDebugServer->setPauseOnExceptionsState(newState);
-  return presentState;
-}
-#endif
-
 void InspectorRuntimeAgent::evaluate(
     ErrorString* errorString,
     const String& expression,
     const String* const objectGroup,
     const bool* const includeCommandLineAPI,
-    const bool* const doNotPauseOnExceptionsAndMuteConsole,
+    const bool* const doNotPauseOnExceptions,
     const String* const frameId,
     const bool* const returnByValue,
     RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
@@ -114,26 +101,26 @@ void InspectorRuntimeAgent::evaluate(
     return;
   }
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-  ScriptDebugServer::PauseOnExceptionsState previousPauseOnExceptionsState =
-      ScriptDebugServer::DontPauseOnExceptions;
-  if (asBool(doNotPauseOnExceptionsAndMuteConsole))
-    previousPauseOnExceptionsState = setPauseOnExceptionsState(
-        m_scriptDebugServer, ScriptDebugServer::DontPauseOnExceptions);
+  ASSERT(m_scriptDebugServer);
+  bool pauseStateChanged = false;
+  ScriptDebugServer::PauseOnExceptionsState presentState =
+      m_scriptDebugServer->pauseOnExceptionsState();
+  if (asBool(doNotPauseOnExceptions) &&
+      presentState != ScriptDebugServer::DontPauseOnExceptions) {
+    m_scriptDebugServer->setPauseOnExceptionsState(
+        ScriptDebugServer::DontPauseOnExceptions);
+    pauseStateChanged = true;
+  }
 #endif
-  if (asBool(doNotPauseOnExceptionsAndMuteConsole))
-    muteConsole();
 
   injectedScript.evaluate(
       errorString, expression, objectGroup ? *objectGroup : "",
       asBool(includeCommandLineAPI), asBool(returnByValue), &result, wasThrown);
 
-  if (asBool(doNotPauseOnExceptionsAndMuteConsole)) {
-    unmuteConsole();
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-    setPauseOnExceptionsState(m_scriptDebugServer,
-                              previousPauseOnExceptionsState);
+  if (pauseStateChanged)
+    m_scriptDebugServer->setPauseOnExceptionsState(presentState);
 #endif
-  }
 }
 
 void InspectorRuntimeAgent::callFunctionOn(
@@ -141,7 +128,6 @@ void InspectorRuntimeAgent::callFunctionOn(
     const String& objectId,
     const String& expression,
     const RefPtr<InspectorArray>* const optionalArguments,
-    const bool* const doNotPauseOnExceptionsAndMuteConsole,
     const bool* const returnByValue,
     RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
     TypeBuilder::OptOutput<bool>* wasThrown) {
@@ -155,26 +141,8 @@ void InspectorRuntimeAgent::callFunctionOn(
   if (optionalArguments)
     arguments = (*optionalArguments)->toJSONString();
 
-#if ENABLE(JAVASCRIPT_DEBUGGER)
-  ScriptDebugServer::PauseOnExceptionsState previousPauseOnExceptionsState =
-      ScriptDebugServer::DontPauseOnExceptions;
-  if (asBool(doNotPauseOnExceptionsAndMuteConsole))
-    previousPauseOnExceptionsState = setPauseOnExceptionsState(
-        m_scriptDebugServer, ScriptDebugServer::DontPauseOnExceptions);
-#endif
-  if (asBool(doNotPauseOnExceptionsAndMuteConsole))
-    muteConsole();
-
   injectedScript.callFunctionOn(errorString, objectId, expression, arguments,
                                 asBool(returnByValue), &result, wasThrown);
-
-  if (asBool(doNotPauseOnExceptionsAndMuteConsole)) {
-    unmuteConsole();
-#if ENABLE(JAVASCRIPT_DEBUGGER)
-    setPauseOnExceptionsState(m_scriptDebugServer,
-                              previousPauseOnExceptionsState);
-#endif
-  }
 }
 
 void InspectorRuntimeAgent::getProperties(
@@ -189,22 +157,8 @@ void InspectorRuntimeAgent::getProperties(
     *errorString = "Inspected frame has gone";
     return;
   }
-
-#if ENABLE(JAVASCRIPT_DEBUGGER)
-  ScriptDebugServer::PauseOnExceptionsState previousPauseOnExceptionsState =
-      setPauseOnExceptionsState(m_scriptDebugServer,
-                                ScriptDebugServer::DontPauseOnExceptions);
-#endif
-  muteConsole();
-
   injectedScript.getProperties(errorString, objectId,
                                ownProperties ? *ownProperties : false, &result);
-
-  unmuteConsole();
-#if ENABLE(JAVASCRIPT_DEBUGGER)
-  setPauseOnExceptionsState(m_scriptDebugServer,
-                            previousPauseOnExceptionsState);
-#endif
 }
 
 void InspectorRuntimeAgent::releaseObject(ErrorString*,
