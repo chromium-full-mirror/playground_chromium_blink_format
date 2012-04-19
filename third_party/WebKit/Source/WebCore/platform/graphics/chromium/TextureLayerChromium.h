@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2010 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,30 +23,47 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "WebExternalTextureLayerImpl.h"
+#ifndef TextureLayerChromium_h
+#define TextureLayerChromium_h
 
-#include "GraphicsContext.h"
-#include "platform/WebCanvas.h"
+#if USE(ACCELERATED_COMPOSITING)
 
-using namespace WebCore;
+#include "LayerChromium.h"
 
-namespace WebKit {
+namespace WebCore {
 
-PassRefPtr<WebExternalTextureLayerImpl> WebExternalTextureLayerImpl::create() {
-  return adoptRef(new WebExternalTextureLayerImpl());
+// A Layer containing a the rendered output of a plugin instance.
+class TextureLayerChromium : public LayerChromium {
+ public:
+  static PassRefPtr<TextureLayerChromium> create();
+
+  virtual PassOwnPtr<CCLayerImpl> createCCLayerImpl() OVERRIDE;
+
+  virtual bool drawsContent() const OVERRIDE;
+
+  // Code path for plugins which supply their own texture ID.
+  void setTextureId(unsigned);
+  void setFlipped(bool);
+  bool flipped() const { return m_flipped; }
+  void setUVRect(const FloatRect&);
+  const FloatRect& uvRect() const { return m_uvRect; }
+
+  // Code path for plugins which render via an IOSurface.
+  void setIOSurfaceProperties(int width, int height, uint32_t ioSurfaceId);
+
+  virtual void pushPropertiesTo(CCLayerImpl*) OVERRIDE;
+
+ protected:
+  TextureLayerChromium();
+
+ private:
+  unsigned m_textureId;
+  bool m_flipped;
+  FloatRect m_uvRect;
+  IntSize m_ioSurfaceSize;
+  uint32_t m_ioSurfaceId;
+};
 }
+#endif  // USE(ACCELERATED_COMPOSITING)
 
-WebExternalTextureLayerImpl::WebExternalTextureLayerImpl()
-    : PluginLayerChromium() {
-  setFlipped(false);
-  setIsDrawable(true);
-}
-
-WebExternalTextureLayerImpl::~WebExternalTextureLayerImpl() {}
-
-bool WebExternalTextureLayerImpl::drawsContent() const {
-  return !!textureId() && LayerChromium::drawsContent();
-}
-
-}  // namespace WebKit
+#endif
