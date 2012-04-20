@@ -223,7 +223,8 @@ Page* ChromeClientBlackBerry::createWindow(Frame*,
     return 0;
 #endif
 
-  PageGroupLoadDeferrer deferrer(m_webPagePrivate->m_page, true);
+  PageGroupLoadDeferrer deferrer(m_webPagePrivate->m_page, true,
+                                 ActiveDOMObject::WillShowDialog);
   TimerBase::fireTimersInNestedEventLoop();
 
   int x = features.xSet ? features.x : 0;
@@ -483,7 +484,8 @@ void ChromeClientBlackBerry::runOpenPanel(Frame*,
   unsigned int chosenFileSize;
 
   {
-    PageGroupLoadDeferrer deferrer(m_webPagePrivate->m_page, true);
+    PageGroupLoadDeferrer deferrer(m_webPagePrivate->m_page, true,
+                                   ActiveDOMObject::WillShowDialog);
     TimerBase::fireTimersInNestedEventLoop();
 
     // FIXME: Use chooser->settings().acceptMIMETypes instead of WebString() for

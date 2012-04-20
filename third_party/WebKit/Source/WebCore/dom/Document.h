@@ -1315,7 +1315,7 @@ class Document : public ContainerNode,
 
   bool isInDocumentWrite() { return m_writeRecursionDepth > 0; }
 
-  void suspendScheduledTasks();
+  void suspendScheduledTasks(ActiveDOMObject::ReasonForSuspension);
   void resumeScheduledTasks();
 
   IntSize viewportSize() const;
@@ -1697,6 +1697,7 @@ class Document : public ContainerNode,
 
   Timer<Document> m_pendingTasksTimer;
   Vector<OwnPtr<Task>> m_pendingTasks;
+  bool m_scheduledTasksAreSuspended;
 };
 
 // Put these methods here, because they require the Document definition, but we

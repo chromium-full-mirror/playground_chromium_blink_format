@@ -33,7 +33,10 @@ namespace WebCore {
 
 using namespace std;
 
-PageGroupLoadDeferrer::PageGroupLoadDeferrer(Page* page, bool deferSelf) {
+PageGroupLoadDeferrer::PageGroupLoadDeferrer(
+    Page* page,
+    bool deferSelf,
+    ActiveDOMObject::ReasonForSuspension reason) {
   const HashSet<Page*>& pages = page->group().pages();
 
   HashSet<Page*>::const_iterator end = pages.end();
@@ -47,13 +50,9 @@ PageGroupLoadDeferrer::PageGroupLoadDeferrer(Page* page, bool deferSelf) {
         // JS code executed beneath modal
         // windows or sheets, which is exactly when PageGroupLoadDeferrer is
         // used.
-        // NOTE: if PageGroupLoadDeferrer is ever used for tasks other than
-        // showing a modal window or sheet,
-        // the constructor will need to take a
-        // ActiveDOMObject::ReasonForSuspension.
         for (Frame* frame = otherPage->mainFrame(); frame;
              frame = frame->tree()->traverseNext())
-          frame->document()->suspendScheduledTasks();
+          frame->document()->suspendScheduledTasks(reason);
       }
     }
   }
