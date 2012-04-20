@@ -35,6 +35,7 @@ namespace WebCore {
 
 class CCLayerImpl;
 class CCRenderSurface;
+class FilterOperations;
 
 // Computes the region where pixels have actually changed on a RenderSurface.
 // This region is used
@@ -51,7 +52,8 @@ class CCDamageTracker {
       int targetSurfaceLayerID,
       bool targetSurfacePropertyChangedOnlyFromDescendant,
       const IntRect& targetSurfaceContentRect,
-      CCLayerImpl* targetSurfaceMaskLayer);
+      CCLayerImpl* targetSurfaceMaskLayer,
+      const FilterOperations&);
   const FloatRect& currentDamageRect() { return m_currentDamageRect; }
 
  private:
@@ -68,6 +70,8 @@ class CCDamageTracker {
   // These helper functions are used only in trackDamageFromActiveLayers().
   void extendDamageForLayer(CCLayerImpl*, FloatRect& targetDamageRect);
   void extendDamageForRenderSurface(CCLayerImpl*, FloatRect& targetDamageRect);
+
+  void expandDamageRectWithForegroundFilters(const FilterOperations&);
 
   // To correctly track exposed regions, two hashtables of rects are maintained.
   // The "current" map is used to compute exposed regions of the current frame,

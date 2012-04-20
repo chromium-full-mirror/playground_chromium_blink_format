@@ -34,6 +34,7 @@
 
 #include "cc/CCDamageTracker.h"
 
+#include "FilterOperations.h"
 #include "cc/CCLayerImpl.h"
 #include "cc/CCLayerTreeHostCommon.h"
 #include "cc/CCRenderSurface.h"
@@ -56,7 +57,8 @@ void CCDamageTracker::updateDamageTrackingState(
     int targetSurfaceLayerID,
     bool targetSurfacePropertyChangedOnlyFromDescendant,
     const IntRect& targetSurfaceContentRect,
-    CCLayerImpl* targetSurfaceMaskLayer) {
+    CCLayerImpl* targetSurfaceMaskLayer,
+    const FilterOperations& filters) {
   //
   // This function computes the "damage rect" of a target surface, and updates
   // the state
@@ -163,6 +165,8 @@ void CCDamageTracker::updateDamageTrackingState(
     m_currentDamageRect = damageFromActiveLayers;
     m_currentDamageRect.uniteIfNonZero(damageFromSurfaceMask);
     m_currentDamageRect.uniteIfNonZero(damageFromLeftoverRects);
+
+    expandDamageRectWithForegroundFilters(filters);
   }
 
   // The next history map becomes the current map for the next frame.
@@ -370,6 +374,17 @@ void CCDamageTracker::extendDamageForRenderSurface(
     if (replicaIsNew || replicaMaskLayer->layerPropertyChanged() ||
         !replicaMaskLayer->updateRect().isEmpty())
       targetDamageRect.uniteIfNonZero(replicaMaskLayerRect);
+  }
+}
+
+void CCDamageTracker::expandDamageRectWithForegroundFilters(
+    const FilterOperations& filters) {
+  // Filters can spread damage around in the surface.
+  if (filters.hasFilterThatMovesPixels()) {
+    int top, right, bottom, left;
+    filters.getOutsets(top, right, bottom, left);
+    m_currentDamageRect.move(-left, -top);
+    m_currentDamageRect.expand(left + right, top + bottom);
   }
 }
 
