@@ -116,7 +116,8 @@ LayoutTestController::LayoutTestController()
       m_willSendRequestReturnsNull(false),
       m_policyDelegateEnabled(false),
       m_policyDelegatePermissive(false),
-      m_globalFlag(false) {
+      m_globalFlag(false),
+      m_customFullScreenBehavior(false) {
   platformInitialize();
 }
 

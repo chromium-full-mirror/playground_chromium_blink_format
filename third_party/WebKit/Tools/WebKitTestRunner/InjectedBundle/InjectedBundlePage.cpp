@@ -1497,8 +1497,13 @@ void InjectedBundlePage::enterFullScreenForElement(
           ->shouldDumpFullScreenCallbacks())
     InjectedBundle::shared().stringBuilder()->append(
         "enterFullScreenForElement()\n");
-  WKBundlePageWillEnterFullScreen(pageRef);
-  WKBundlePageDidEnterFullScreen(pageRef);
+
+  if (!InjectedBundle::shared()
+           .layoutTestController()
+           ->hasCustomFullScreenBehavior()) {
+    WKBundlePageWillEnterFullScreen(pageRef);
+    WKBundlePageDidEnterFullScreen(pageRef);
+  }
 }
 
 void InjectedBundlePage::exitFullScreenForElement(
@@ -1509,8 +1514,13 @@ void InjectedBundlePage::exitFullScreenForElement(
           ->shouldDumpFullScreenCallbacks())
     InjectedBundle::shared().stringBuilder()->append(
         "exitFullScreenForElement()\n");
-  WKBundlePageWillExitFullScreen(pageRef);
-  WKBundlePageDidExitFullScreen(pageRef);
+
+  if (!InjectedBundle::shared()
+           .layoutTestController()
+           ->hasCustomFullScreenBehavior()) {
+    WKBundlePageWillExitFullScreen(pageRef);
+    WKBundlePageDidExitFullScreen(pageRef);
+  }
 }
 
 void InjectedBundlePage::beganEnterFullScreen(WKBundlePageRef, WKRect, WKRect) {
