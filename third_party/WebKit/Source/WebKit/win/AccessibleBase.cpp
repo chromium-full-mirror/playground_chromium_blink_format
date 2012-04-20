@@ -504,8 +504,8 @@ HRESULT STDMETHODCALLTYPE AccessibleBase::accLocation(long* left,
   if (!childObj->documentFrameView())
     return E_FAIL;
 
-  IntRect screenRect(
-      childObj->documentFrameView()->contentsToScreen(childObj->elementRect()));
+  IntRect screenRect(childObj->documentFrameView()->contentsToScreen(
+      childObj->pixelSnappedElementRect()));
   *left = screenRect.x();
   *top = screenRect.y();
   *width = screenRect.width();
