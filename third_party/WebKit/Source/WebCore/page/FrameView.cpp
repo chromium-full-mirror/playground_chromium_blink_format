@@ -647,8 +647,7 @@ void FrameView::calculateScrollbarModesForLayout(
 }
 
 #if USE(ACCELERATED_COMPOSITING)
-
-void FrameView::updateCompositingLayers() {
+void FrameView::updateCompositingLayersAfterStyleChange() {
   RenderView* root = rootRenderer(this);
   if (!root)
     return;
@@ -657,7 +656,18 @@ void FrameView::updateCompositingLayers() {
   // from the pref
   root->compositor()->cacheAcceleratedCompositingFlags();
   root->compositor()->updateCompositingLayers(
-      CompositingUpdateAfterLayoutOrStyleChange);
+      CompositingUpdateAfterStyleChange);
+}
+
+void FrameView::updateCompositingLayersAfterLayout() {
+  RenderView* root = rootRenderer(this);
+  if (!root)
+    return;
+
+  // This call will make sure the cached hasAcceleratedCompositing is updated
+  // from the pref
+  root->compositor()->cacheAcceleratedCompositingFlags();
+  root->compositor()->updateCompositingLayers(CompositingUpdateAfterLayout);
 }
 
 void FrameView::clearBackingStores() {
@@ -678,7 +688,7 @@ void FrameView::restoreBackingStores() {
 
   RenderLayerCompositor* compositor = root->compositor();
   compositor->enableCompositingMode(true);
-  compositor->updateCompositingLayers();
+  compositor->updateCompositingLayers(CompositingUpdateAfterLayout);
 }
 
 GraphicsLayer* FrameView::layerForHorizontalScrollbar() const {
@@ -1160,7 +1170,7 @@ void FrameView::layout(bool allowSubtree) {
   endDeferredRepaints();
 
 #if USE(ACCELERATED_COMPOSITING)
-  updateCompositingLayers();
+  updateCompositingLayersAfterLayout();
 #endif
 
   m_layoutCount++;
