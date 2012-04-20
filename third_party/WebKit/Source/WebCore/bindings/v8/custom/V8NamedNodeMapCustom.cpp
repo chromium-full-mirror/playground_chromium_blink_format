@@ -73,7 +73,7 @@ v8::Handle<v8::Value> V8NamedNodeMap::namedPropertyGetter(
   return toV8(result.release());
 }
 
-v8::Handle<v8::Value> toV8(NamedNodeMap* impl, v8::Isolate* isolate) {
+v8::Handle<v8::Value> toV8(NamedNodeMap* impl) {
   if (!impl)
     return v8::Null();
   v8::Handle<v8::Object> wrapper = V8NamedNodeMap::wrap(impl);

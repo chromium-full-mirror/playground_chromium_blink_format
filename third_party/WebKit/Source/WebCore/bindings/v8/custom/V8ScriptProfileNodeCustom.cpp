@@ -49,7 +49,7 @@ v8::Handle<v8::Value> V8ScriptProfileNode::callUIDAccessorGetter(
   return v8::Number::New(imp->callUID());
 }
 
-v8::Handle<v8::Value> toV8(ScriptProfileNode* impl, v8::Isolate* isolate) {
+v8::Handle<v8::Value> toV8(ScriptProfileNode* impl) {
   if (!impl)
     return v8::Null();
   v8::Local<v8::Function> function =
