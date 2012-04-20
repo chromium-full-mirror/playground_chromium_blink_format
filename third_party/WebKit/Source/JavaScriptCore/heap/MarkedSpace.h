@@ -69,9 +69,6 @@ class MarkedSpace {
 
   void canonicalizeCellLivenessData();
 
-  size_t waterMark();
-  void addToWaterMark(size_t);
-
   typedef HashSet<MarkedBlock*>::iterator BlockIterator;
 
   template <typename Functor>
@@ -110,18 +107,9 @@ class MarkedSpace {
   Subspace m_destructorSpace;
   Subspace m_normalSpace;
 
-  size_t m_waterMark;
   Heap* m_heap;
   MarkedBlockSet m_blocks;
 };
-
-inline size_t MarkedSpace::waterMark() {
-  return m_waterMark;
-}
-
-inline void MarkedSpace::addToWaterMark(size_t size) {
-  m_waterMark += size;
-}
 
 template <typename Functor>
 inline typename Functor::ReturnType MarkedSpace::forEachCell(Functor& functor) {
@@ -195,10 +183,6 @@ inline typename Functor::ReturnType MarkedSpace::forEachBlock() {
 
 inline void MarkedSpace::didAddBlock(MarkedBlock* block) {
   m_blocks.add(block);
-}
-
-inline void MarkedSpace::didConsumeFreeList(MarkedBlock* block) {
-  m_waterMark += block->capacity();
 }
 
 }  // namespace JSC

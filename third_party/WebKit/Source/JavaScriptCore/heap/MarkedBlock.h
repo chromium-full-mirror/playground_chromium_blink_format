@@ -91,6 +91,14 @@ class MarkedBlock : public HeapBlock {
     FreeCell* next;
   };
 
+  struct FreeList {
+    FreeCell* head;
+    size_t bytes;
+
+    FreeList();
+    FreeList(FreeCell*, size_t);
+  };
+
   struct VoidFunctor {
     typedef void ReturnType;
     void returnValue() {}
@@ -112,15 +120,14 @@ class MarkedBlock : public HeapBlock {
   void* allocate();
 
   enum SweepMode { SweepOnly, SweepToFreeList };
-  FreeCell* sweep(SweepMode = SweepOnly);
+  FreeList sweep(SweepMode = SweepOnly);
 
   // While allocating from a free list, MarkedBlock temporarily has bogus
   // cell liveness data. To restore accurate cell liveness data, call one
   // of these functions:
   void didConsumeFreeList();  // Call this once you've allocated all the items
                               // in the free list.
-  void zapFreeList(
-      FreeCell* firstFreeCell);  // Call this to undo the free list.
+  void zapFreeList(const FreeList&);  // Call this to undo the free list.
 
   void clearMarks();
   size_t markCount();
@@ -172,7 +179,7 @@ class MarkedBlock : public HeapBlock {
 
   enum BlockState { New, FreeListed, Allocated, Marked, Zapped };
   template <bool destructorCallNeeded>
-  FreeCell* sweepHelper(SweepMode = SweepOnly);
+  FreeList sweepHelper(SweepMode = SweepOnly);
 
   typedef char Atom[atomSize];
 
@@ -184,7 +191,7 @@ class MarkedBlock : public HeapBlock {
   size_t atomNumber(const void*);
   void callDestructor(JSCell*);
   template <BlockState, SweepMode, bool destructorCallNeeded>
-  FreeCell* specializedSweep();
+  FreeList specializedSweep();
 
 #if ENABLE(GGC)
   CardSet<bytesPerCard, blockSize> m_cards;
@@ -201,6 +208,11 @@ class MarkedBlock : public HeapBlock {
   BlockState m_state;
   Heap* m_heap;
 };
+
+inline MarkedBlock::FreeList::FreeList() : head(0), bytes(0) {}
+
+inline MarkedBlock::FreeList::FreeList(FreeCell* head, size_t bytes)
+    : head(head), bytes(bytes) {}
 
 inline size_t MarkedBlock::firstAtom() {
   return WTF::roundUpToMultipleOf<atomSize>(sizeof(MarkedBlock)) / atomSize;

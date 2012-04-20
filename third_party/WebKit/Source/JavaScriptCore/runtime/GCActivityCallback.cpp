@@ -37,7 +37,7 @@ DefaultGCActivityCallback::DefaultGCActivityCallback(Heap*) {}
 
 DefaultGCActivityCallback::~DefaultGCActivityCallback() {}
 
-void DefaultGCActivityCallback::willAllocate() {}
+void DefaultGCActivityCallback::didAllocate(size_t) {}
 
 void DefaultGCActivityCallback::didCollect() {}
 
