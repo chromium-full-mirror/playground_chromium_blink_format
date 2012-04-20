@@ -253,6 +253,7 @@ bool CCLayerTreeHostImpl::calculateRenderPasses(
     CCLayerList& renderSurfaceLayerList) {
   ASSERT(passes.isEmpty());
   ASSERT(renderSurfaceLayerList.isEmpty());
+  ASSERT(m_rootLayerImpl);
 
   renderSurfaceLayerList.append(m_rootLayerImpl.get());
 
@@ -703,6 +704,9 @@ void CCLayerTreeHostImpl::setNeedsRedraw() {
 bool CCLayerTreeHostImpl::ensureMostRecentRenderSurfaceLayerList() {
   if (m_mostRecentRenderSurfaceLayerList.size())
     return true;
+
+  if (!m_rootLayerImpl)
+    return false;
 
   // If we are called after setRootLayer() but before prepareToDraw(), we need
   // to recalculate
