@@ -349,8 +349,9 @@ void LayoutTestController::setAllowFileAccessFromFileURLs(bool) {
   notImplemented();
 }
 
-void LayoutTestController::setAuthorAndUserStylesEnabled(bool) {
-  notImplemented();
+void LayoutTestController::setAuthorAndUserStylesEnabled(bool flag) {
+  DumpRenderTreeSupportEfl::setAuthorAndUserStylesEnabled(browser->mainView(),
+                                                          flag);
 }
 
 void LayoutTestController::setAutofilled(JSContextRef context,
