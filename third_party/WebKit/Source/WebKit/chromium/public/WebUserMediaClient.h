@@ -42,10 +42,6 @@ class WebUserMediaClient {
  public:
   virtual ~WebUserMediaClient() {}
 
-  // DEPRECATED
-  virtual void requestUserMedia(const WebUserMediaRequest&,
-                                const WebVector<WebMediaStreamSource>&) {}
-
   virtual void requestUserMedia(
       const WebUserMediaRequest&,
       const WebVector<WebMediaStreamSource>& audioSources,
