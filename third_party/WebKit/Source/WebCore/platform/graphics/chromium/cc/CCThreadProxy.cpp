@@ -190,6 +190,17 @@ bool CCThreadProxy::initializeContext() {
   return true;
 }
 
+void CCThreadProxy::setSurfaceReady() {
+  TRACE_EVENT0("cc", "CCThreadProxy::setSurfaceReady");
+  CCProxy::implThread()->postTask(
+      createCCThreadTask(this, &CCThreadProxy::setSurfaceReadyOnImplThread));
+}
+
+void CCThreadProxy::setSurfaceReadyOnImplThread() {
+  TRACE_EVENT0("cc", "CCThreadProxy::setSurfaceReadyOnImplThread");
+  m_schedulerOnImplThread->setCanBeginFrame(true);
+}
+
 bool CCThreadProxy::initializeLayerRenderer() {
   TRACE_EVENT("CCThreadProxy::initializeLayerRenderer", this, 0);
   // Make a blocking call to initializeLayerRendererOnImplThread. The results of
@@ -734,8 +745,6 @@ void CCThreadProxy::initializeImplOnImplThread(CCCompletionEvent* completion) {
           displayRefreshInterval, CCProxy::implThread())));
   m_schedulerOnImplThread =
       CCScheduler::create(this, frameRateController.release());
-  m_schedulerOnImplThread->setCanBeginFrame(
-      true);  // FIXME: Set this when we actually can begin a frame.
   m_schedulerOnImplThread->setVisible(m_layerTreeHostImpl->visible());
 
   m_inputHandlerOnImplThread =

@@ -135,6 +135,8 @@ class CCLayerTreeHost : public RateLimiterClient {
                                             const CCSettings&);
   virtual ~CCLayerTreeHost();
 
+  void setSurfaceReady();
+
   // Returns true if any CCLayerTreeHost is alive.
   static bool anyLayerTreeHostInstanceExists();
 

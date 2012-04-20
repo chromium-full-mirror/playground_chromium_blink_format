@@ -65,6 +65,7 @@ class CCThreadProxy : public CCProxy,
   virtual void finishAllRendering() OVERRIDE;
   virtual bool isStarted() const OVERRIDE;
   virtual bool initializeContext() OVERRIDE;
+  virtual void setSurfaceReady() OVERRIDE;
   virtual bool initializeLayerRenderer() OVERRIDE;
   virtual bool recreateContext() OVERRIDE;
   virtual int compositorIdentifier() const OVERRIDE;
@@ -142,6 +143,7 @@ class CCThreadProxy : public CCProxy,
                                                   double durationSec);
   void finishAllRenderingOnImplThread(CCCompletionEvent*);
   void initializeImplOnImplThread(CCCompletionEvent*);
+  void setSurfaceReadyOnImplThread();
   void initializeContextOnImplThread(GraphicsContext3D*);
   void initializeLayerRendererOnImplThread(CCCompletionEvent*,
                                            bool* initializeSucceeded,
