@@ -335,8 +335,7 @@ bool RenderTheme::paint(RenderObject* o,
     case SliderThumbHorizontalPart:
     case SliderThumbVerticalPart:
       return paintSliderThumb(o, paintInfo, r);
-    case MediaEnterFullscreenButtonPart:
-    case MediaExitFullscreenButtonPart:
+    case MediaFullscreenButtonPart:
       return paintMediaFullscreenButton(o, paintInfo, r);
     case MediaPlayButtonPart:
       return paintMediaPlayButton(o, paintInfo, r);
