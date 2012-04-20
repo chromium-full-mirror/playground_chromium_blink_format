@@ -95,7 +95,8 @@ IntRect EllipsisBox::selectionRect() {
   return enclosingIntRect(font.selectionRectForText(
       RenderBlock::constructTextRun(renderer(), font, m_str, style,
                                     TextRun::AllowTrailingExpansion),
-      IntPoint(x(), y() + root()->selectionTop()), root()->selectionHeight()));
+      IntPoint(x(), y() + root()->selectionTopAdjustedForPrecedingBlock()),
+      root()->selectionHeightAdjustedForPrecedingBlock()));
 }
 
 void EllipsisBox::paintSelection(GraphicsContext* context,

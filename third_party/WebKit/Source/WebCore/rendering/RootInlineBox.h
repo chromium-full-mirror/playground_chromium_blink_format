@@ -69,6 +69,12 @@ class RootInlineBox : public InlineFlowBox {
     return max<LayoutUnit>(0, selectionBottom() - selectionTop());
   }
 
+  LayoutUnit selectionTopAdjustedForPrecedingBlock() const;
+  LayoutUnit selectionHeightAdjustedForPrecedingBlock() const {
+    return max<LayoutUnit>(
+        0, selectionBottom() - selectionTopAdjustedForPrecedingBlock());
+  }
+
   int blockDirectionPointInLine() const {
     return max(lineTop(), selectionTop());
   }

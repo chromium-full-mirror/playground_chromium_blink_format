@@ -292,6 +292,8 @@ class RenderBlock : public RenderBox {
       LayoutUnit logicalHeight,
       const PaintInfo*);
   void getSelectionGapInfo(SelectionState, bool& leftGap, bool& rightGap);
+  RenderBlock* blockBeforeWithinSelectionRoot(LayoutSize& offset) const;
+
   LayoutRect logicalRectToPhysicalRect(const LayoutPoint& physicalPosition,
                                        const LayoutRect& logicalRect);
 
