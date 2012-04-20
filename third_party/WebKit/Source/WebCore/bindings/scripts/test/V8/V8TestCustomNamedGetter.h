@@ -40,8 +40,7 @@ class V8TestCustomNamedGetter {
     return reinterpret_cast<TestCustomNamedGetter*>(
         object->GetPointerFromInternalField(v8DOMWrapperObjectIndex));
   }
-  inline static v8::Handle<v8::Object> wrap(TestCustomNamedGetter*,
-                                            v8::Isolate* = 0);
+  inline static v8::Handle<v8::Object> wrap(TestCustomNamedGetter*);
   static void derefObject(void*);
   static WrapperTypeInfo info;
   static v8::Handle<v8::Value> namedPropertyGetter(v8::Local<v8::String>,
@@ -53,8 +52,7 @@ class V8TestCustomNamedGetter {
 };
 
 v8::Handle<v8::Object> V8TestCustomNamedGetter::wrap(
-    TestCustomNamedGetter* impl,
-    v8::Isolate* isolate) {
+    TestCustomNamedGetter* impl) {
   v8::Handle<v8::Object> wrapper = getDOMObjectMap().get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
@@ -65,7 +63,7 @@ inline v8::Handle<v8::Value> toV8(TestCustomNamedGetter* impl,
                                   v8::Isolate* isolate = 0) {
   if (!impl)
     return v8::Null();
-  return V8TestCustomNamedGetter::wrap(impl, isolate);
+  return V8TestCustomNamedGetter::wrap(impl);
 }
 inline v8::Handle<v8::Value> toV8(PassRefPtr<TestCustomNamedGetter> impl,
                                   v8::Isolate* isolate = 0) {

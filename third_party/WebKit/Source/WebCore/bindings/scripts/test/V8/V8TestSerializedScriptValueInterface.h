@@ -43,8 +43,8 @@ class V8TestSerializedScriptValueInterface {
     return reinterpret_cast<TestSerializedScriptValueInterface*>(
         object->GetPointerFromInternalField(v8DOMWrapperObjectIndex));
   }
-  inline static v8::Handle<v8::Object> wrap(TestSerializedScriptValueInterface*,
-                                            v8::Isolate* = 0);
+  inline static v8::Handle<v8::Object> wrap(
+      TestSerializedScriptValueInterface*);
   static void derefObject(void*);
   static WrapperTypeInfo info;
   static v8::Handle<v8::Value> constructorCallback(const v8::Arguments&);
@@ -56,8 +56,7 @@ class V8TestSerializedScriptValueInterface {
 };
 
 v8::Handle<v8::Object> V8TestSerializedScriptValueInterface::wrap(
-    TestSerializedScriptValueInterface* impl,
-    v8::Isolate* isolate) {
+    TestSerializedScriptValueInterface* impl) {
   v8::Handle<v8::Object> wrapper = getDOMObjectMap().get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
@@ -68,7 +67,7 @@ inline v8::Handle<v8::Value> toV8(TestSerializedScriptValueInterface* impl,
                                   v8::Isolate* isolate = 0) {
   if (!impl)
     return v8::Null();
-  return V8TestSerializedScriptValueInterface::wrap(impl, isolate);
+  return V8TestSerializedScriptValueInterface::wrap(impl);
 }
 inline v8::Handle<v8::Value> toV8(
     PassRefPtr<TestSerializedScriptValueInterface> impl,
