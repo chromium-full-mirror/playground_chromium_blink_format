@@ -308,7 +308,7 @@ class LayerRendererChromium {
 
 #if DEBUG_GL_CALLS && !defined(NDEBUG)
 #define GLC(context, x) \
-  { (x), LayerRendererChromium::debugGLCall(context, #x, __FILE__, __LINE__); }
+  (x, LayerRendererChromium::debugGLCall(&*context, #x, __FILE__, __LINE__))
 #else
 #define GLC(context, x) (x)
 #endif
