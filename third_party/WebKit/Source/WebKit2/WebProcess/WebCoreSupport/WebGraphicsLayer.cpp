@@ -578,6 +578,9 @@ void WebGraphicsLayer::purgeBackingStores() {
         m_layerInfo.imageBackingStoreID);
     m_layerInfo.imageBackingStoreID = 0;
   }
+
+  didChangeLayerState();
+  didChangeChildren();
 }
 
 void WebGraphicsLayer::setWebGraphicsLayerClient(

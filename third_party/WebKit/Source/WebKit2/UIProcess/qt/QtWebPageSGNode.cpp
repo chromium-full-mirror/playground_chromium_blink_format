@@ -33,7 +33,9 @@ namespace WebKit {
 class ContentsSGNode : public QSGRenderNode {
  public:
   ContentsSGNode(PassRefPtr<WebLayerTreeRenderer> renderer)
-      : m_renderer(renderer) {}
+      : m_renderer(renderer) {
+    layerTreeRenderer()->setActive(true);
+  }
 
   virtual StateFlags changedStates() {
     return StateFlags(StencilState) | ColorState | BlendState;
