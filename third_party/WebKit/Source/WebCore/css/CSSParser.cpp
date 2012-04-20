@@ -3954,6 +3954,7 @@ bool CSSParser::parseTransformOriginShorthand(RefPtr<CSSValue>& value1,
     }
     return false;
   }
+  value3 = cssValuePool().createImplicitInitialValue();
   return true;
 }
 
