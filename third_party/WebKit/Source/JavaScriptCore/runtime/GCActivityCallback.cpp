@@ -39,7 +39,7 @@ DefaultGCActivityCallback::~DefaultGCActivityCallback() {}
 
 void DefaultGCActivityCallback::didAllocate(size_t) {}
 
-void DefaultGCActivityCallback::didCollect() {}
+void DefaultGCActivityCallback::willCollect() {}
 
 void DefaultGCActivityCallback::didAbandonObjectGraph() {}
 
