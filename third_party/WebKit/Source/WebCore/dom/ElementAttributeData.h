@@ -86,6 +86,8 @@ enum EInUpdateStyleAttribute {
 };
 
 class ElementAttributeData {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static PassOwnPtr<ElementAttributeData> create() {
     return adoptPtr(new ElementAttributeData);
