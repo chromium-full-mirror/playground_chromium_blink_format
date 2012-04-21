@@ -52,6 +52,7 @@
 #include "NetworkManager.h"
 #include "NodeList.h"
 #include "Page.h"
+#include "PluginDatabase.h"
 #include "PluginView.h"
 #include "ProgressTracker.h"
 #include "ProtectionSpace.h"
@@ -359,8 +360,7 @@ PassRefPtr<Widget> FrameLoaderClientBlackBerry::createPlugin(
       mimeType = mimeTypeIn;
   }
 
-  if (mimeType == "application/x-shockwave-flash" ||
-      mimeType == "application/jnext-scriptable-plugin")
+  if (PluginDatabase::installedPlugins()->isMIMETypeRegistered(mimeType))
     return PluginView::create(m_frame, pluginSize, element, url, paramNames,
                               paramValues, mimeType, loadManually);
 
