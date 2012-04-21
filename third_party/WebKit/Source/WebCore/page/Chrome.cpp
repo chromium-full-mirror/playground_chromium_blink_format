@@ -210,8 +210,7 @@ void Chrome::runModal() const {
   // Defer callbacks in all the other pages in this group, so we don't try to
   // run JavaScript
   // in a way that could interact with this view.
-  PageGroupLoadDeferrer deferrer(m_page, false,
-                                 ActiveDOMObject::WillShowDialog);
+  PageGroupLoadDeferrer deferrer(m_page, false);
 
   TimerBase::fireTimersInNestedEventLoop();
   m_client->runModal();
@@ -261,7 +260,7 @@ bool Chrome::runBeforeUnloadConfirmPanel(const String& message, Frame* frame) {
   // Defer loads in case the client method runs a new event loop that would
   // otherwise cause the load to continue while we're in the middle of executing
   // JavaScript.
-  PageGroupLoadDeferrer deferrer(m_page, true, ActiveDOMObject::WillShowDialog);
+  PageGroupLoadDeferrer deferrer(m_page, true);
 
   return m_client->runBeforeUnloadConfirmPanel(message, frame);
 }
@@ -278,7 +277,7 @@ void Chrome::runJavaScriptAlert(Frame* frame, const String& message) {
   // Defer loads in case the client method runs a new event loop that would
   // otherwise cause the load to continue while we're in the middle of executing
   // JavaScript.
-  PageGroupLoadDeferrer deferrer(m_page, true, ActiveDOMObject::WillShowDialog);
+  PageGroupLoadDeferrer deferrer(m_page, true);
 
   ASSERT(frame);
   m_client->runJavaScriptAlert(frame,
@@ -293,7 +292,7 @@ bool Chrome::runJavaScriptConfirm(Frame* frame, const String& message) {
   // Defer loads in case the client method runs a new event loop that would
   // otherwise cause the load to continue while we're in the middle of executing
   // JavaScript.
-  PageGroupLoadDeferrer deferrer(m_page, true, ActiveDOMObject::WillShowDialog);
+  PageGroupLoadDeferrer deferrer(m_page, true);
 
   ASSERT(frame);
   return m_client->runJavaScriptConfirm(
@@ -311,7 +310,7 @@ bool Chrome::runJavaScriptPrompt(Frame* frame,
   // Defer loads in case the client method runs a new event loop that would
   // otherwise cause the load to continue while we're in the middle of executing
   // JavaScript.
-  PageGroupLoadDeferrer deferrer(m_page, true, ActiveDOMObject::WillShowDialog);
+  PageGroupLoadDeferrer deferrer(m_page, true);
 
   ASSERT(frame);
   bool ok = m_client->runJavaScriptPrompt(
@@ -333,7 +332,7 @@ bool Chrome::shouldInterruptJavaScript() {
   // Defer loads in case the client method runs a new event loop that would
   // otherwise cause the load to continue while we're in the middle of executing
   // JavaScript.
-  PageGroupLoadDeferrer deferrer(m_page, true, ActiveDOMObject::WillShowDialog);
+  PageGroupLoadDeferrer deferrer(m_page, true);
 
   return m_client->shouldInterruptJavaScript();
 }

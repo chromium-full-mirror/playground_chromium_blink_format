@@ -33,10 +33,7 @@ namespace WebCore {
 
 using namespace std;
 
-PageGroupLoadDeferrer::PageGroupLoadDeferrer(
-    Page* page,
-    bool deferSelf,
-    ActiveDOMObject::ReasonForSuspension reason) {
+PageGroupLoadDeferrer::PageGroupLoadDeferrer(Page* page, bool deferSelf) {
   const HashSet<Page*>& pages = page->group().pages();
 
   HashSet<Page*>::const_iterator end = pages.end();
@@ -52,7 +49,8 @@ PageGroupLoadDeferrer::PageGroupLoadDeferrer(
         // used.
         for (Frame* frame = otherPage->mainFrame(); frame;
              frame = frame->tree()->traverseNext())
-          frame->document()->suspendScheduledTasks(reason);
+          frame->document()->suspendScheduledTasks(
+              ActiveDOMObject::WillDeferLoading);
       }
     }
   }
