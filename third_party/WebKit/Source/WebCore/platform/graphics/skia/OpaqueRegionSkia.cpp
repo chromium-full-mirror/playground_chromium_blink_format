@@ -163,7 +163,6 @@ void OpaqueRegionSkia::setImageMask(const SkRect& imageOpaqueRect) {
 }
 
 void OpaqueRegionSkia::didDrawRect(const PlatformContextSkia* context,
-                                   const AffineTransform& transform,
                                    const SkRect& fillRect,
                                    const SkPaint& paint,
                                    const SkBitmap* sourceBitmap) {
@@ -176,23 +175,21 @@ void OpaqueRegionSkia::didDrawRect(const PlatformContextSkia* context,
     else {
       SkRect strokeRect;
       strokeRect = paint.computeFastBounds(fillRect, &strokeRect);
-      didDraw(context, transform, strokeRect, paint, sourceBitmap, fillsBounds,
+      didDraw(context, strokeRect, paint, sourceBitmap, fillsBounds,
               FillOrStroke);
     }
   }
 
   bool fillsBounds = paint.getStyle() != SkPaint::kStroke_Style;
-  didDraw(context, transform, fillRect, paint, sourceBitmap, fillsBounds,
-          FillOnly);
+  didDraw(context, fillRect, paint, sourceBitmap, fillsBounds, FillOnly);
 }
 
 void OpaqueRegionSkia::didDrawPath(const PlatformContextSkia* context,
-                                   const AffineTransform& transform,
                                    const SkPath& path,
                                    const SkPaint& paint) {
   SkRect rect;
   if (path.isRect(&rect)) {
-    didDrawRect(context, transform, rect, paint, 0);
+    didDrawRect(context, rect, paint, 0);
     return;
   }
 
@@ -202,12 +199,11 @@ void OpaqueRegionSkia::didDrawPath(const PlatformContextSkia* context,
     didDrawUnbounded(paint);
   else {
     rect = paint.computeFastBounds(path.getBounds(), &rect);
-    didDraw(context, transform, rect, paint, 0, fillsBounds, FillOrStroke);
+    didDraw(context, rect, paint, 0, fillsBounds, FillOrStroke);
   }
 }
 
 void OpaqueRegionSkia::didDrawPoints(const PlatformContextSkia* context,
-                                     const AffineTransform& transform,
                                      SkCanvas::PointMode mode,
                                      int numPoints,
                                      const SkPoint points[],
@@ -234,12 +230,11 @@ void OpaqueRegionSkia::didDrawPoints(const PlatformContextSkia* context,
     didDrawUnbounded(paint);
   else {
     rect = paint.computeFastBounds(rect, &rect);
-    didDraw(context, transform, rect, paint, 0, fillsBounds, FillOrStroke);
+    didDraw(context, rect, paint, 0, fillsBounds, FillOrStroke);
   }
 }
 
 void OpaqueRegionSkia::didDrawBounded(const PlatformContextSkia* context,
-                                      const AffineTransform& transform,
                                       const SkRect& bounds,
                                       const SkPaint& paint) {
   bool fillsBounds = false;
@@ -249,12 +244,11 @@ void OpaqueRegionSkia::didDrawBounded(const PlatformContextSkia* context,
   else {
     SkRect rect;
     rect = paint.computeFastBounds(bounds, &rect);
-    didDraw(context, transform, rect, paint, 0, fillsBounds, FillOrStroke);
+    didDraw(context, rect, paint, 0, fillsBounds, FillOrStroke);
   }
 }
 
 void OpaqueRegionSkia::didDraw(const PlatformContextSkia* context,
-                               const AffineTransform& transform,
                                const SkRect& rect,
                                const SkPaint& paint,
                                const SkBitmap* sourceBitmap,
@@ -312,11 +306,6 @@ void OpaqueRegionSkia::didDraw(const PlatformContextSkia* context,
   else
     preservesOpaque = xfermodePreservesOpaque(m_canvasLayerStack[0].paint,
                                               lastLayerDrawsOpaque);
-
-  // Apply the transform to the tracking space.
-  SkMatrix canvasToTargetTransform = transform;
-  if (!canvasToTargetTransform.mapRect(&targetRect))
-    fillsBounds = false;
 
   if (fillsBounds && xfersOpaque)
     markRectAsOpaque(targetRect);

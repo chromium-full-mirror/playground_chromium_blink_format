@@ -40,7 +40,6 @@
 #include "SkRect.h"
 
 namespace WebCore {
-class AffineTransform;
 class PlatformContextSkia;
 
 // This class is an encapsulation of functionality for PlatformContextSkia, and
@@ -61,22 +60,16 @@ class OpaqueRegionSkia {
   void setImageMask(const SkRect& imageOpaqueRect);
 
   void didDrawRect(const PlatformContextSkia*,
-                   const AffineTransform&,
                    const SkRect&,
                    const SkPaint&,
                    const SkBitmap* sourceBitmap);
-  void didDrawPath(const PlatformContextSkia*,
-                   const AffineTransform&,
-                   const SkPath&,
-                   const SkPaint&);
+  void didDrawPath(const PlatformContextSkia*, const SkPath&, const SkPaint&);
   void didDrawPoints(const PlatformContextSkia*,
-                     const AffineTransform&,
                      SkCanvas::PointMode,
                      int numPoints,
                      const SkPoint[],
                      const SkPaint&);
   void didDrawBounded(const PlatformContextSkia*,
-                      const AffineTransform&,
                       const SkRect&,
                       const SkPaint&);
 
@@ -84,7 +77,6 @@ class OpaqueRegionSkia {
   enum DrawType { FillOnly, FillOrStroke };
 
   void didDraw(const PlatformContextSkia*,
-               const AffineTransform&,
                const SkRect&,
                const SkPaint&,
                const SkBitmap* sourceBitmap,

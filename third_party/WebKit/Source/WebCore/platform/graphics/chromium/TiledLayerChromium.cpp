@@ -459,7 +459,7 @@ void TiledLayerChromium::updateTiles(bool idle,
   IntRect paintedOpaqueRect;
   textureUpdater()->prepareToUpdate(paintRect, m_tiler->tileSize(),
                                     m_tiler->hasBorderTexels(), contentsScale(),
-                                    &paintedOpaqueRect);
+                                    paintedOpaqueRect);
   m_didPaint = true;
 
   for (int j = top; j <= bottom; ++j) {

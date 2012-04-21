@@ -48,7 +48,7 @@ void SkPictureCanvasLayerTextureUpdater::prepareToUpdate(
     const IntSize& /* tileSize */,
     int borderTexels,
     float contentsScale,
-    IntRect* resultingOpaqueRect) {
+    IntRect& resultingOpaqueRect) {
   SkCanvas* canvas =
       m_picture.beginRecording(contentRect.width(), contentRect.height());
   PlatformContextSkia platformContext(canvas);
@@ -60,11 +60,9 @@ void SkPictureCanvasLayerTextureUpdater::prepareToUpdate(
   // instead of using subpixel antialiasing.
   platformContext.setDrawingToImageBuffer(borderTexels ? true : false);
   GraphicsContext graphicsContext(&platformContext);
-  paintContents(graphicsContext, platformContext, contentRect, contentsScale);
+  paintContents(graphicsContext, platformContext, contentRect, contentsScale,
+                resultingOpaqueRect);
   m_picture.endRecording();
-
-  if (!m_layerIsOpaque)
-    *resultingOpaqueRect = platformContext.opaqueRegion().asRect();
 }
 
 void SkPictureCanvasLayerTextureUpdater::drawPicture(SkCanvas* canvas) {

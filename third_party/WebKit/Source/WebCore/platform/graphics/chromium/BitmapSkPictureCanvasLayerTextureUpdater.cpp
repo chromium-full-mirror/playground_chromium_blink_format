@@ -106,7 +106,7 @@ void BitmapSkPictureCanvasLayerTextureUpdater::prepareToUpdate(
     const IntSize& tileSize,
     int borderTexels,
     float contentsScale,
-    IntRect* resultingOpaqueRect) {
+    IntRect& resultingOpaqueRect) {
   m_texSubImage.setSubImageSize(tileSize);
   SkPictureCanvasLayerTextureUpdater::prepareToUpdate(
       contentRect, tileSize, borderTexels, contentsScale, resultingOpaqueRect);

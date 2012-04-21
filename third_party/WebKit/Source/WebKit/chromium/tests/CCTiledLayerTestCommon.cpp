@@ -61,7 +61,7 @@ void FakeLayerTextureUpdater::prepareToUpdate(const IntRect& contentRect,
                                               const IntSize&,
                                               int,
                                               float,
-                                              IntRect* resultingOpaqueRect) {
+                                              IntRect& resultingOpaqueRect) {
   m_prepareCount++;
   m_lastUpdateRect = contentRect;
   if (!m_rectToInvalidate.isEmpty()) {
@@ -69,7 +69,7 @@ void FakeLayerTextureUpdater::prepareToUpdate(const IntRect& contentRect,
     m_rectToInvalidate = IntRect();
     m_layer = 0;
   }
-  *resultingOpaqueRect = m_opaquePaintRect;
+  resultingOpaqueRect = m_opaquePaintRect;
 }
 
 void FakeLayerTextureUpdater::setRectToInvalidate(

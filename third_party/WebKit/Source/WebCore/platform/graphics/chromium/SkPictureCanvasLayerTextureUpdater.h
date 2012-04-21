@@ -55,7 +55,7 @@ class SkPictureCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
                                const IntSize& tileSize,
                                int borderTexels,
                                float contentsScale,
-                               IntRect* resultingOpaqueRect);
+                               IntRect& resultingOpaqueRect);
   void drawPicture(SkCanvas*);
 
   bool layerIsOpaque() const { return m_layerIsOpaque; }

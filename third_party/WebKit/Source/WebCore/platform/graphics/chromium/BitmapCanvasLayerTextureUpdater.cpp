@@ -85,7 +85,7 @@ void BitmapCanvasLayerTextureUpdater::prepareToUpdate(
     const IntSize& tileSize,
     int borderTexels,
     float contentsScale,
-    IntRect* resultingOpaqueRect) {
+    IntRect& resultingOpaqueRect) {
   m_texSubImage.setSubImageSize(tileSize);
 
   bool layerIsOpaque = m_canvas.opaque();
@@ -100,10 +100,7 @@ void BitmapCanvasLayerTextureUpdater::prepareToUpdate(
   PlatformCanvas::Painter canvasPainter(&m_canvas, textOption);
   canvasPainter.skiaContext()->setTrackOpaqueRegion(!layerIsOpaque);
   paintContents(*canvasPainter.context(), *canvasPainter.skiaContext(),
-                contentRect, contentsScale);
-
-  if (!layerIsOpaque)
-    *resultingOpaqueRect = canvasPainter.skiaContext()->opaqueRegion().asRect();
+                contentRect, contentsScale, resultingOpaqueRect);
 }
 
 void BitmapCanvasLayerTextureUpdater::updateTextureRect(

@@ -73,7 +73,7 @@ class BitmapSkPictureCanvasLayerTextureUpdater
                                const IntSize& tileSize,
                                int borderTexels,
                                float contentsScale,
-                               IntRect* resultingOpaqueRect);
+                               IntRect& resultingOpaqueRect);
   void paintContentsRect(SkCanvas*, const IntRect& sourceRect);
   void updateTextureRect(GraphicsContext3D*,
                          GC3Denum format,

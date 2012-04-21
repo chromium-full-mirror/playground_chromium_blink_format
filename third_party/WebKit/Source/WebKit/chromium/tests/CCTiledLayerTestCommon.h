@@ -74,7 +74,7 @@ class FakeLayerTextureUpdater : public WebCore::LayerTextureUpdater {
                                const WebCore::IntSize&,
                                int,
                                float,
-                               WebCore::IntRect* resultingOpaqueRect);
+                               WebCore::IntRect& resultingOpaqueRect);
   // Sets the rect to invalidate during the next call to prepareToUpdate().
   // After the next
   // call to prepareToUpdate() the rect is reset.

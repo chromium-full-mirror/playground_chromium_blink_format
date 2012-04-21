@@ -82,7 +82,7 @@ class LayerTextureUpdater : public RefCounted<LayerTextureUpdater> {
                                const IntSize& /* tileSize */,
                                int /* borderTexels */,
                                float /* contentsScale */,
-                               IntRect* /* resultingOpaqueRect */) {}
+                               IntRect& /* resultingOpaqueRect */) {}
 
   // Set true by the layer when it is known that the entire output is going to
   // be opaque.

@@ -49,7 +49,8 @@ class CanvasLayerTextureUpdater : public LayerTextureUpdater {
   void paintContents(GraphicsContext&,
                      PlatformContextSkia&,
                      const IntRect& contentRect,
-                     float contentsScale);
+                     float contentsScale,
+                     IntRect& resultingOpaqueRect);
   const IntRect& contentRect() const { return m_contentRect; }
 
  private:

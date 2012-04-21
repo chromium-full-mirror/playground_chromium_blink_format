@@ -71,7 +71,7 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
                                const IntSize& tileSize,
                                int borderTexels,
                                float contentsScale,
-                               IntRect* resultingOpaqueRect);
+                               IntRect& resultingOpaqueRect);
   void updateTextureRect(GraphicsContext3D*,
                          TextureAllocator*,
                          ManagedTexture*,
