@@ -76,7 +76,11 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   virtual PassRefPtr<DOMStringList> indexNames() const;
   virtual bool autoIncrement() const { return m_autoIncrement; }
 
-  virtual void get(PassRefPtr<IDBKey> key,
+  virtual void get(PassRefPtr<IDBKeyRange>,
+                   PassRefPtr<IDBCallbacks>,
+                   IDBTransactionBackendInterface*,
+                   ExceptionCode&);
+  virtual void get(PassRefPtr<IDBKey>,
                    PassRefPtr<IDBCallbacks>,
                    IDBTransactionBackendInterface*,
                    ExceptionCode&);
@@ -145,8 +149,12 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
 
   static void getInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBObjectStoreBackendImpl>,
-                          PassRefPtr<IDBKey> key,
+                          PassRefPtr<IDBKey>,
                           PassRefPtr<IDBCallbacks>);
+  static void getByRangeInternal(ScriptExecutionContext*,
+                                 PassRefPtr<IDBObjectStoreBackendImpl>,
+                                 PassRefPtr<IDBKeyRange>,
+                                 PassRefPtr<IDBCallbacks>);
   static void putInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBObjectStoreBackendImpl>,
                           PassRefPtr<SerializedScriptValue>,

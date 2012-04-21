@@ -99,10 +99,18 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                              PassRefPtr<IDBCallbacks>,
                              IDBTransactionBackendInterface*,
                              ExceptionCode&);
+  virtual void get(PassRefPtr<IDBKeyRange>,
+                   PassRefPtr<IDBCallbacks>,
+                   IDBTransactionBackendInterface*,
+                   ExceptionCode&);
   virtual void get(PassRefPtr<IDBKey>,
                    PassRefPtr<IDBCallbacks>,
                    IDBTransactionBackendInterface*,
                    ExceptionCode&);
+  virtual void getKey(PassRefPtr<IDBKeyRange>,
+                      PassRefPtr<IDBCallbacks>,
+                      IDBTransactionBackendInterface*,
+                      ExceptionCode&);
   virtual void getKey(PassRefPtr<IDBKey>,
                       PassRefPtr<IDBCallbacks>,
                       IDBTransactionBackendInterface*,
@@ -142,8 +150,19 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
   static void getInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBIndexBackendImpl>,
                           PassRefPtr<IDBKey>,
-                          bool getObject,
                           PassRefPtr<IDBCallbacks>);
+  static void getByRangeInternal(ScriptExecutionContext*,
+                                 PassRefPtr<IDBIndexBackendImpl>,
+                                 PassRefPtr<IDBKeyRange>,
+                                 PassRefPtr<IDBCallbacks>);
+  static void getKeyInternal(ScriptExecutionContext*,
+                             PassRefPtr<IDBIndexBackendImpl>,
+                             PassRefPtr<IDBKey>,
+                             PassRefPtr<IDBCallbacks>);
+  static void getKeyByRangeInternal(ScriptExecutionContext*,
+                                    PassRefPtr<IDBIndexBackendImpl>,
+                                    PassRefPtr<IDBKeyRange>,
+                                    PassRefPtr<IDBCallbacks>);
 
   static const int64_t InvalidId = 0;
 

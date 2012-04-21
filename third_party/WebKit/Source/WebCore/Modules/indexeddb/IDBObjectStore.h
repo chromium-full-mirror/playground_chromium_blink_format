@@ -90,6 +90,9 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
   PassRefPtr<IDBRequest> get(ScriptExecutionContext*,
                              PassRefPtr<IDBKey>,
                              ExceptionCode&);
+  PassRefPtr<IDBRequest> get(ScriptExecutionContext*,
+                             PassRefPtr<IDBKeyRange>,
+                             ExceptionCode&);
   PassRefPtr<IDBRequest> add(ScriptExecutionContext*,
                              PassRefPtr<SerializedScriptValue>,
                              PassRefPtr<IDBKey>,

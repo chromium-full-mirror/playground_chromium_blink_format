@@ -104,7 +104,8 @@ void WebIDBIndexImpl::getObject(const WebIDBKeyRange& keyRange,
                                 WebIDBCallbacks* callbacks,
                                 const WebIDBTransaction& transaction,
                                 WebExceptionCode& ec) {
-  // FIXME: not implemented in indexeddb yet
+  m_backend->get(keyRange, IDBCallbacksProxy::create(adoptPtr(callbacks)),
+                 transaction.getIDBTransactionBackendInterface(), ec);
 }
 
 void WebIDBIndexImpl::getKey(const WebIDBKey& key,
@@ -119,7 +120,8 @@ void WebIDBIndexImpl::getKey(const WebIDBKeyRange& keyRange,
                              WebIDBCallbacks* callbacks,
                              const WebIDBTransaction& transaction,
                              WebExceptionCode& ec) {
-  // FIXME: not implemented in indexeddb yet
+  m_backend->getKey(keyRange, IDBCallbacksProxy::create(adoptPtr(callbacks)),
+                    transaction.getIDBTransactionBackendInterface(), ec);
 }
 
 }  // namespace WebKit

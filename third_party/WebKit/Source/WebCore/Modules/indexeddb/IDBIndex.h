@@ -96,8 +96,14 @@ class IDBIndex : public RefCounted<IDBIndex> {
                                        ExceptionCode&);
 
   PassRefPtr<IDBRequest> get(ScriptExecutionContext*,
+                             PassRefPtr<IDBKeyRange>,
+                             ExceptionCode&);
+  PassRefPtr<IDBRequest> get(ScriptExecutionContext*,
                              PassRefPtr<IDBKey>,
                              ExceptionCode&);
+  PassRefPtr<IDBRequest> getKey(ScriptExecutionContext*,
+                                PassRefPtr<IDBKeyRange>,
+                                ExceptionCode&);
   PassRefPtr<IDBRequest> getKey(ScriptExecutionContext*,
                                 PassRefPtr<IDBKey>,
                                 ExceptionCode&);
