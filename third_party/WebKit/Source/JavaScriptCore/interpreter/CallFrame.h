@@ -182,6 +182,14 @@ class ExecState : private Register {
   }
 #endif
 
+  Register* frameExtent() {
+    if (!codeBlock())
+      return registers();
+    return frameExtentInternal();
+  }
+
+  Register* frameExtentInternal();
+
 #if ENABLE(DFG_JIT)
   InlineCallFrame* inlineCallFrame() const {
     return this[RegisterFile::ReturnPC].asInlineCallFrame();

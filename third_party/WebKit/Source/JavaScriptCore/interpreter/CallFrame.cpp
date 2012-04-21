@@ -190,4 +190,10 @@ CallFrame* CallFrame::trueCallerFrame() {
   return machineCaller->trueCallFrame(returnPC())->removeHostCallFrameFlag();
 }
 #endif
+
+Register* CallFrame::frameExtentInternal() {
+  CodeBlock* codeBlock = this->codeBlock();
+  ASSERT(codeBlock);
+  return registers() + codeBlock->m_numCalleeRegisters;
+}
 }
