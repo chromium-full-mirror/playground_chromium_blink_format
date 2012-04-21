@@ -78,7 +78,7 @@ class ReplaceSelectionCommand : public CompositeEditCommand {
       return m_lastNodeInserted->lastDescendant();
     }
     Node* pastLastLeaf() const {
-      return m_firstNodeInserted ? lastLeafInserted()->traverseNextNode() : 0;
+      return m_lastNodeInserted ? lastLeafInserted()->traverseNextNode() : 0;
     }
 
    private:
