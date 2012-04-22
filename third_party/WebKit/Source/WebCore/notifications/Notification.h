@@ -45,9 +45,14 @@
 #include <wtf/RefPtr.h>
 #include <wtf/text/AtomicStringHash.h>
 
+#if ENABLE(NOTIFICATIONS)
+#include "Timer.h"
+#endif
+
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
 namespace WebCore {
 
+class Dictionary;
 class NotificationCenter;
 class ResourceError;
 class ResourceResponse;
@@ -64,6 +69,7 @@ class Notification : public RefCounted<Notification>,
 
  public:
   Notification();
+#if ENABLE(LEGACY_NOTIFICATIONS)
   static PassRefPtr<Notification> create(
       const KURL&,
       ScriptExecutionContext*,
@@ -76,6 +82,12 @@ class Notification : public RefCounted<Notification>,
       ScriptExecutionContext*,
       ExceptionCode&,
       PassRefPtr<NotificationCenter> provider);
+#endif
+#if ENABLE(NOTIFICATIONS)
+  static PassRefPtr<Notification> create(ScriptExecutionContext*,
+                                         const String& title,
+                                         const Dictionary& options);
+#endif
 
   virtual ~Notification();
 
@@ -92,6 +104,7 @@ class Notification : public RefCounted<Notification>,
   void setURL(KURL url) { m_notificationURL = url; }
 
   KURL iconURL() const { return m_icon; }
+
   String title() const { return m_title; }
   String body() const { return m_body; }
 
@@ -133,7 +146,7 @@ class Notification : public RefCounted<Notification>,
   // ActiveDOMObject interface
   virtual void contextDestroyed();
 
-  void stopLoading();
+  void stopLoadingIcon();
 
   SharedBuffer* iconData() { return m_iconData.get(); }
   void releaseIconData() { m_iconData = 0; }
@@ -147,7 +160,10 @@ class Notification : public RefCounted<Notification>,
   virtual void didFail(const ResourceError&);
   virtual void didFailRedirectCheck();
 
+  void finalize();
+
  private:
+#if ENABLE(LEGACY_NOTIFICATIONS)
   Notification(const KURL&,
                ScriptExecutionContext*,
                ExceptionCode&,
@@ -158,6 +174,12 @@ class Notification : public RefCounted<Notification>,
                ScriptExecutionContext*,
                ExceptionCode&,
                PassRefPtr<NotificationCenter>);
+#endif
+#if ENABLE(NOTIFICATIONS)
+  Notification(ScriptExecutionContext*, const String& title);
+#endif
+
+  void setBody(const String& body) { m_body = body; }
 
   // EventTarget interface
   virtual void refEventTarget() { ref(); }
@@ -165,8 +187,12 @@ class Notification : public RefCounted<Notification>,
   virtual EventTargetData* eventTargetData();
   virtual EventTargetData* ensureEventTargetData();
 
-  void startLoading();
-  void finishLoading();
+  void startLoadingIcon();
+  void finishLoadingIcon();
+
+#if ENABLE(NOTIFICATIONS)
+  void showTaskTimerFired(Timer<Notification>*);
+#endif
 
   bool m_isHTML;
 
@@ -180,7 +206,13 @@ class Notification : public RefCounted<Notification>,
   String m_direction;
   String m_tag;
 
-  enum NotificationState { Idle = 0, Loading = 1, Showing = 2, Cancelled = 3 };
+  enum NotificationState {
+    Idle = 0,
+    LoadingIcon = 1,
+    Showing = 2,
+    CancelledIcon = 3,
+    Closed = 4,
+  };
 
   NotificationState m_state;
 
@@ -190,6 +222,9 @@ class Notification : public RefCounted<Notification>,
 
   RefPtr<ThreadableLoader> m_loader;
   RefPtr<SharedBuffer> m_iconData;
+#if ENABLE(NOTIFICATIONS)
+  OwnPtr<Timer<Notification>> m_showTaskTimer;
+#endif
 };
 
 }  // namespace WebCore
