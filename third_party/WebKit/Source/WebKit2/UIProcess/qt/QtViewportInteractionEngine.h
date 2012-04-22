@@ -157,7 +157,6 @@ class QtViewportInteractionEngine : public QObject {
   OwnPtr<ViewportUpdateDeferrer> m_touchUpdateDeferrer;
 
   bool m_hadUserInteraction;
-  bool m_zoomedToArea;
 
   class ScaleAnimation : public QVariantAnimation {
    public:
@@ -170,6 +169,8 @@ class QtViewportInteractionEngine : public QObject {
   QPointF m_lastPinchCenterInViewportCoordinates;
   QPointF m_lastScrollPosition;
   qreal m_pinchStartScale;
+  qreal m_zoomOutScale;
+  QList<qreal> m_scaleStack;
 };
 }
 
