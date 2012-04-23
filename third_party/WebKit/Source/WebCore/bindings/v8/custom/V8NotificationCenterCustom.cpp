@@ -62,7 +62,7 @@ v8::Handle<v8::Value> V8NotificationCenter::createHTMLNotificationCallback(
     return throwError(ec);
 
   notification->ref();
-  return toV8(notification.get());
+  return toV8(notification.get(), args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8NotificationCenter::createNotificationCallback(
@@ -80,7 +80,7 @@ v8::Handle<v8::Value> V8NotificationCenter::createNotificationCallback(
     return throwError(ec);
 
   notification->ref();
-  return toV8(notification.get());
+  return toV8(notification.get(), args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8NotificationCenter::requestPermissionCallback(

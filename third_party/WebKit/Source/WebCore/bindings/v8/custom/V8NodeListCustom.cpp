@@ -57,7 +57,7 @@ v8::Handle<v8::Value> V8NodeList::namedPropertyGetter(
   if (!result)
     return notHandledByInterceptor();
 
-  return toV8(result.release());
+  return toV8(result.release(), info.GetIsolate());
 }
 
 }  // namespace WebCore
