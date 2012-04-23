@@ -2284,7 +2284,7 @@ void FrameView::scrollToAnchor() {
 
   // Scroll nested layers and frames to reveal the anchor.
   // Align to the top and to the closest side (this matches other browsers).
-  anchorNode->renderer()->enclosingLayer()->scrollRectToVisible(
+  anchorNode->renderer()->scrollRectToVisible(
       rect, ScrollAlignment::alignToEdgeIfNeeded,
       ScrollAlignment::alignTopAlways);
 

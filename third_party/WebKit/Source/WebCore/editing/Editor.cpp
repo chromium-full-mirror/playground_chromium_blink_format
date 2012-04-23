@@ -70,7 +70,6 @@
 #include "TextCheckingHelper.h"
 #include "RemoveFormatCommand.h"
 #include "RenderBlock.h"
-#include "RenderLayer.h"
 #include "RenderPart.h"
 #include "RenderTextControl.h"
 #include "RenderedPosition.h"
@@ -3028,7 +3027,7 @@ PassRefPtr<Range> Editor::findStringAndScrollToVisible(const String& target,
   if (!nextMatch)
     return 0;
 
-  nextMatch->firstNode()->renderer()->enclosingLayer()->scrollRectToVisible(
+  nextMatch->firstNode()->renderer()->scrollRectToVisible(
       nextMatch->boundingBox(), ScrollAlignment::alignCenterIfNeeded,
       ScrollAlignment::alignCenterIfNeeded);
 

@@ -49,7 +49,6 @@
 #endif
 #include "PaintInfo.h"
 #include "RenderBox.h"
-#include "ScrollBehavior.h"
 #include "ScrollableArea.h"
 #include <wtf/OwnPtr.h>
 
@@ -312,10 +311,9 @@ class RenderLayer : public ScrollableArea
     scrollToOffset(scrollXOffset(), y, clamp);
   }
 
-  void scrollRectToVisible(
-      const LayoutRect&,
-      const ScrollAlignment& alignX = ScrollAlignment::alignCenterIfNeeded,
-      const ScrollAlignment& alignY = ScrollAlignment::alignCenterIfNeeded);
+  void scrollRectToVisible(const LayoutRect&,
+                           const ScrollAlignment& alignX,
+                           const ScrollAlignment& alignY);
 
   LayoutRect getRectToExpose(const LayoutRect& visibleRect,
                              const LayoutRect& exposeRect,
