@@ -1259,7 +1259,7 @@ LayoutRect RenderInline::clippedOverflowRectForRepaint(
   LayoutRect r(-ow + left, -ow + top, boundingBox.width() + ow * 2,
                boundingBox.height() + ow * 2);
 
-  if (hitRepaintContainer)
+  if (hitRepaintContainer || !cb)
     return r;
 
   if (cb->hasColumns())
