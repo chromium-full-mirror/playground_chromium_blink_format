@@ -63,7 +63,7 @@ static v8::Handle<v8::Value> fooCallback(const v8::Arguments& args) {
           ? V8Float32Array::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
-  return toV8(imp->foo(array));
+  return toV8(imp->foo(array), args.GetIsolate());
 }
 
 }  // namespace Float64ArrayV8Internal
