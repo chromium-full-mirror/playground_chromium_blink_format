@@ -457,9 +457,11 @@ void LayoutTestController::setPluginsEnabled(bool flag) {
 }
 
 bool LayoutTestController::elementDoesAutoCompleteForElementWithId(
-    JSStringRef) {
-  notImplemented();
-  return false;
+    JSStringRef id) {
+  const String elementId(id->ustring().impl());
+  const Evas_Object* mainFrame = browser->mainFrame();
+  return DumpRenderTreeSupportEfl::elementDoesAutoCompleteForElementWithId(
+      mainFrame, elementId);
 }
 
 void LayoutTestController::execCommand(JSStringRef, JSStringRef) {
