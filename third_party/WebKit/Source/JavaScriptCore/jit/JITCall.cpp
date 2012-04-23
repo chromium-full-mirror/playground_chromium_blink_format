@@ -189,7 +189,7 @@ void JIT::compileOpCall(OpcodeID opcodeID,
 
   store32(
       TrustedImm32(instruction - m_codeBlock->instructions().begin()),
-      Address(regT1,
+      Address(callFrameRegister,
               RegisterFile::ArgumentCount * static_cast<int>(sizeof(Register)) +
                   OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)));
   emitGetVirtualRegister(callee, regT0);  // regT0 holds callee.

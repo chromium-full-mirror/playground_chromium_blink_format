@@ -272,7 +272,7 @@ void JIT::compileOpCall(OpcodeID opcodeID,
   }  // regT3 holds newCallFrame with ArgumentCount initialized.
 
   storePtr(TrustedImmPtr(instruction),
-           tagFor(RegisterFile::ArgumentCount, regT3));
+           tagFor(RegisterFile::ArgumentCount, callFrameRegister));
   emitLoad(callee, regT1, regT0);  // regT1, regT0 holds callee.
 
   storePtr(callFrameRegister,
