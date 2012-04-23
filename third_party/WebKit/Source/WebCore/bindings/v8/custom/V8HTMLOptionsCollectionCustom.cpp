@@ -129,7 +129,7 @@ v8::Handle<v8::Value> V8HTMLOptionsCollection::indexedPropertyGetter(
   if (!result)
     return notHandledByInterceptor();
 
-  return toV8(result.release());
+  return toV8(result.release(), info.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8HTMLOptionsCollection::indexedPropertySetter(

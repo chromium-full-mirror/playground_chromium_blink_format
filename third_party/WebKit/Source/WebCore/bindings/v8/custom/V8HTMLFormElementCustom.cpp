@@ -50,7 +50,7 @@ v8::Handle<v8::Value> V8HTMLFormElement::indexedPropertyGetter(
   RefPtr<Node> formElement = form->elements()->item(index);
   if (!formElement)
     return notHandledByInterceptor();
-  return toV8(formElement.release());
+  return toV8(formElement.release(), info.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8HTMLFormElement::namedPropertyGetter(
@@ -77,9 +77,9 @@ v8::Handle<v8::Value> V8HTMLFormElement::namedPropertyGetter(
   ASSERT(!elements.isEmpty());
 
   if (elements.size() == 1)
-    return toV8(elements.at(0).release());
+    return toV8(elements.at(0).release(), info.GetIsolate());
 
-  return toV8(V8NamedNodesCollection::create(elements));
+  return toV8(V8NamedNodesCollection::create(elements), info.GetIsolate());
 }
 
 }  // namespace WebCore
