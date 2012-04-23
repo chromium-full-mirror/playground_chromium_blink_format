@@ -62,7 +62,7 @@ class HitTestingTransformState : public RefCounted<HitTestingTransformState> {
 
   FloatPoint mappedPoint() const;
   FloatQuad mappedQuad() const;
-  IntRect boundsOfMappedQuad() const;
+  LayoutRect boundsOfMappedQuad() const;
   void flatten();
 
   FloatPoint m_lastPlanarPoint;
