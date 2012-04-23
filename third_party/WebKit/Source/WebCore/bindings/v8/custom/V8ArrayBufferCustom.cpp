@@ -77,7 +77,9 @@ v8::Handle<v8::Value> V8ArrayBuffer::constructorCallback(
         V8Proxy::RangeError);
   // Transform the holder into a wrapper object for the array.
   V8DOMWrapper::setDOMWrapper(args.Holder(), &info, buffer.get());
-  return toV8(buffer.release(), args.Holder());
+  V8DOMWrapper::setJSWrapperForDOMObject(
+      buffer.release(), v8::Persistent<v8::Object>::New(args.Holder()));
+  return args.Holder();
 }
 
 }  // namespace WebCore
