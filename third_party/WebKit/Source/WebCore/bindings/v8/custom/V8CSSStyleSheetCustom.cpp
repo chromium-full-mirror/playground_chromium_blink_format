@@ -44,7 +44,7 @@ v8::Handle<v8::Value> toV8(CSSStyleSheet* impl, v8::Isolate* isolate) {
   Node* ownerNode = impl->ownerNode();
   if (ownerNode && !wrapper.IsEmpty())
     V8DOMWrapper::setNamedHiddenReference(wrapper, "ownerNode",
-                                          toV8(ownerNode));
+                                          toV8(ownerNode, isolate));
   return wrapper;
 }
 

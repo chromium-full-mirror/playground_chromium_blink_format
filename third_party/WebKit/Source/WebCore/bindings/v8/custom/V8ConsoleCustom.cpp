@@ -95,7 +95,7 @@ v8::Handle<v8::Value> V8Console::memoryAccessorGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.Console.memoryAccessorGetter");
   Console* imp = V8Console::toNative(info.Holder());
-  return toV8(imp->memory());
+  return toV8(imp->memory(), info.GetIsolate());
 }
 
 }  // namespace WebCore

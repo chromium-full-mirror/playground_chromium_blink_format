@@ -49,12 +49,13 @@
 
 namespace WebCore {
 
-static v8::Handle<v8::Value> toV8Object(CanvasStyle* style) {
+static v8::Handle<v8::Value> toV8Object(CanvasStyle* style,
+                                        v8::Isolate* isolate) {
   if (style->canvasGradient())
-    return toV8(style->canvasGradient());
+    return toV8(style->canvasGradient(), isolate);
 
   if (style->canvasPattern())
-    return toV8(style->canvasPattern());
+    return toV8(style->canvasPattern(), isolate);
 
   return v8String(style->color());
 }
@@ -76,7 +77,7 @@ v8::Handle<v8::Value> V8CanvasRenderingContext2D::strokeStyleAccessorGetter(
     const v8::AccessorInfo& info) {
   CanvasRenderingContext2D* impl =
       V8CanvasRenderingContext2D::toNative(info.Holder());
-  return toV8Object(impl->strokeStyle());
+  return toV8Object(impl->strokeStyle(), info.GetIsolate());
 }
 
 void V8CanvasRenderingContext2D::strokeStyleAccessorSetter(
@@ -96,7 +97,7 @@ v8::Handle<v8::Value> V8CanvasRenderingContext2D::fillStyleAccessorGetter(
     const v8::AccessorInfo& info) {
   CanvasRenderingContext2D* impl =
       V8CanvasRenderingContext2D::toNative(info.Holder());
-  return toV8Object(impl->fillStyle());
+  return toV8Object(impl->fillStyle(), info.GetIsolate());
 }
 
 void V8CanvasRenderingContext2D::fillStyleAccessorSetter(
