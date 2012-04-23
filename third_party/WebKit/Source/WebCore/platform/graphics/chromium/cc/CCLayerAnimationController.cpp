@@ -70,7 +70,7 @@ PassOwnPtr<CCActiveAnimation> createActiveAnimation(
     CCActiveAnimation::TargetProperty targetProperty) {
   // FIXME: add support for different directions.
   if (animation && animation->isDirectionSet() &&
-      animation->direction() == Animation::AnimationDirectionAlternate)
+      animation->direction() != Animation::AnimationDirectionNormal)
     return nullptr;
 
   // FIXME: add support for fills forwards and fills backwards
