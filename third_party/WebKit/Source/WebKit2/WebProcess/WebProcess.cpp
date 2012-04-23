@@ -134,6 +134,10 @@ WebProcess::WebProcess()
       ,
       m_compositingRenderServerPort(MACH_PORT_NULL)
 #endif
+#if PLATFORM(MAC)
+      ,
+      m_clearResourceCachesDispatchGroup(0)
+#endif
       ,
       m_fullKeyboardAccessEnabled(false)
 #if PLATFORM(QT)
