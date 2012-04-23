@@ -58,13 +58,15 @@ v8::Handle<v8::Object> V8TestMediaQueryListListener::wrap(
   return V8TestMediaQueryListListener::wrapSlow(impl);
 }
 
-inline v8::Handle<v8::Value> toV8(TestMediaQueryListListener* impl) {
+inline v8::Handle<v8::Value> toV8(TestMediaQueryListListener* impl,
+                                  v8::Isolate* isolate = 0) {
   if (!impl)
     return v8::Null();
   return V8TestMediaQueryListListener::wrap(impl);
 }
-inline v8::Handle<v8::Value> toV8(PassRefPtr<TestMediaQueryListListener> impl) {
-  return toV8(impl.get());
+inline v8::Handle<v8::Value> toV8(PassRefPtr<TestMediaQueryListListener> impl,
+                                  v8::Isolate* isolate = 0) {
+  return toV8(impl.get(), isolate);
 }
 }
 
