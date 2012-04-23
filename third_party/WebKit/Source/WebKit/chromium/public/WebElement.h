@@ -40,7 +40,6 @@ class Element;
 #endif
 
 namespace WebKit {
-class WebNamedNodeMap;
 struct WebRect;
 
 // Provides access to some properties of a DOM element node.
@@ -63,7 +62,6 @@ class WebElement : public WebNode {
   WEBKIT_EXPORT WebString getAttribute(const WebString&) const;
   WEBKIT_EXPORT bool setAttribute(const WebString& name,
                                   const WebString& value);
-  WEBKIT_EXPORT WebNamedNodeMap attributes() const;
   WEBKIT_EXPORT WebString innerText();
   WEBKIT_EXPORT WebDocument document() const;
   WEBKIT_EXPORT void requestFullScreen();

@@ -294,8 +294,11 @@ void HTMLSelectElement::parseAttribute(Attribute* attr) {
     // the appearance property.
     int size = attr->value().toInt();
     String attrSize = String::number(size);
-    if (attrSize != attr->value())
-      attr->setValue(attrSize);
+    if (attrSize != attr->value()) {
+      // FIXME: This is horribly factored.
+      if (Attribute* sizeAttribute = getAttributeItem(sizeAttr))
+        sizeAttribute->setValue(attrSize);
+    }
     size = max(size, 1);
 
     // Ensure that we've determined selectedness of the items at least once

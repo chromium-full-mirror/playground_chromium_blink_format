@@ -54,12 +54,11 @@ void TextDocumentParser::insertFakePreElement() {
   // sending fake bytes through the front-end of the parser to avoid
   // distrubing the line/column number calculations.
 
-  RefPtr<Attribute> styleAttribute = Attribute::create(
-      "style", "word-wrap: break-word; white-space: pre-wrap;");
-  OwnPtr<AttributeVector> attributes = AttributeVector::create();
-  attributes->insertAttribute(styleAttribute.release());
+  AttributeVector attributes;
+  attributes.insertAttribute(
+      Attribute("style", "word-wrap: break-word; white-space: pre-wrap;"));
   AtomicHTMLToken fakePre(HTMLTokenTypes::StartTag, preTag.localName(),
-                          attributes.release());
+                          attributes);
 
   treeBuilder()->constructTreeFromAtomicToken(fakePre);
   // Normally we would skip the first \n after a <pre> element, but we don't
