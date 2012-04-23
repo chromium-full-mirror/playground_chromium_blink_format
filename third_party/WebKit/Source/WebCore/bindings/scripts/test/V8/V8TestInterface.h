@@ -42,7 +42,7 @@ class V8TestInterface {
     return reinterpret_cast<TestInterface*>(
         object->GetPointerFromInternalField(v8DOMWrapperObjectIndex));
   }
-  inline static v8::Handle<v8::Object> wrap(TestInterface*);
+  inline static v8::Handle<v8::Object> wrap(TestInterface*, v8::Isolate* = 0);
   static void derefObject(void*);
   static WrapperTypeInfo info;
   static ActiveDOMObject* toActiveDOMObject(v8::Handle<v8::Object>);
@@ -56,7 +56,8 @@ class V8TestInterface {
   static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestInterface>);
 };
 
-v8::Handle<v8::Object> V8TestInterface::wrap(TestInterface* impl) {
+v8::Handle<v8::Object> V8TestInterface::wrap(TestInterface* impl,
+                                             v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper = getActiveDOMObjectMap().get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
@@ -67,7 +68,7 @@ inline v8::Handle<v8::Value> toV8(TestInterface* impl,
                                   v8::Isolate* isolate = 0) {
   if (!impl)
     return v8::Null();
-  return V8TestInterface::wrap(impl);
+  return V8TestInterface::wrap(impl, isolate);
 }
 inline v8::Handle<v8::Value> toV8(PassRefPtr<TestInterface> impl,
                                   v8::Isolate* isolate = 0) {
