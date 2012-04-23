@@ -109,7 +109,7 @@ v8::Handle<v8::Value> V8DirectoryEntrySync::getDirectoryCallback(
     V8Proxy::setDOMException(ec);
     return v8::Handle<v8::Value>();
   }
-  return toV8(result.release());
+  return toV8(result.release(), args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8DirectoryEntrySync::getFileCallback(
@@ -128,7 +128,7 @@ v8::Handle<v8::Value> V8DirectoryEntrySync::getFileCallback(
     V8Proxy::setDOMException(ec);
     return v8::Handle<v8::Value>();
   }
-  return toV8(result.release());
+  return toV8(result.release(), args.GetIsolate());
 }
 
 }  // namespace WebCore
