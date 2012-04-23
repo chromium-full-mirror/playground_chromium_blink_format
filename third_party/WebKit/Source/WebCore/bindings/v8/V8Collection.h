@@ -44,10 +44,11 @@ namespace WebCore {
 // See https://bugs.webkit.org/show_bug.cgi?id=24664.
 
 template <class T>
-static v8::Handle<v8::Value> getV8Object(T* implementation) {
+static v8::Handle<v8::Value> getV8Object(T* implementation,
+                                         v8::Isolate* isolate) {
   if (!implementation)
     return v8::Handle<v8::Value>();
-  return toV8(implementation);
+  return toV8(implementation, isolate);
 }
 
 template <class Collection>
@@ -57,21 +58,23 @@ static Collection* toNativeCollection(v8::Local<v8::Object> object) {
 }
 
 template <class T>
-static v8::Handle<v8::Value> getV8Object(PassRefPtr<T> implementation) {
-  return getV8Object(implementation.get());
+static v8::Handle<v8::Value> getV8Object(PassRefPtr<T> implementation,
+                                         v8::Isolate* isolate) {
+  return getV8Object(implementation.get(), isolate);
 }
 
 // Returns named property of a collection.
 template <class Collection, class ItemType>
 static v8::Handle<v8::Value> getNamedPropertyOfCollection(
     v8::Local<v8::String> name,
-    v8::Local<v8::Object> object) {
+    v8::Local<v8::Object> object,
+    v8::Isolate* isolate) {
   // FIXME: assert object is a collection type
   ASSERT(V8DOMWrapper::maybeDOMWrapper(object));
   ASSERT(V8DOMWrapper::domWrapperType(object) != &V8Node::info);
   Collection* collection = toNativeCollection<Collection>(object);
   AtomicString propertyName = toAtomicWebCoreStringWithNullCheck(name);
-  return getV8Object<ItemType>(collection->namedItem(propertyName));
+  return getV8Object<ItemType>(collection->namedItem(propertyName), isolate);
 }
 
 // A template of named property accessor of collections.
@@ -84,20 +87,21 @@ static v8::Handle<v8::Value> collectionNamedPropertyGetter(
   if (info.Holder()->HasRealNamedCallbackProperty(name))
     return notHandledByInterceptor();
 
-  return getNamedPropertyOfCollection<Collection, ItemType>(name,
-                                                            info.Holder());
+  return getNamedPropertyOfCollection<Collection, ItemType>(name, info.Holder(),
+                                                            info.GetIsolate());
 }
 
 // Returns the property at the index of a collection.
 template <class Collection, class ItemType>
 static v8::Handle<v8::Value> getIndexedPropertyOfCollection(
     uint32_t index,
-    v8::Local<v8::Object> object) {
+    v8::Local<v8::Object> object,
+    v8::Isolate* isolate) {
   // FIXME: Assert that object must be a collection type.
   ASSERT(V8DOMWrapper::maybeDOMWrapper(object));
   ASSERT(V8DOMWrapper::domWrapperType(object) != &V8Node::info);
   Collection* collection = toNativeCollection<Collection>(object);
-  return getV8Object<ItemType>(collection->item(index));
+  return getV8Object<ItemType>(collection->item(index), isolate);
 }
 
 // A template of index interceptor of collections.
@@ -105,8 +109,8 @@ template <class Collection, class ItemType>
 static v8::Handle<v8::Value> collectionIndexedPropertyGetter(
     uint32_t index,
     const v8::AccessorInfo& info) {
-  return getIndexedPropertyOfCollection<Collection, ItemType>(index,
-                                                              info.Holder());
+  return getIndexedPropertyOfCollection<Collection, ItemType>(
+      index, info.Holder(), info.GetIsolate());
 }
 
 // Get an array containing the names of indexed properties of HTMLSelectElement
