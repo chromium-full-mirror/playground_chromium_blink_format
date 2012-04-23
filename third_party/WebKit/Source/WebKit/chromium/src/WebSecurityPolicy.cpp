@@ -104,8 +104,7 @@ WebString WebSecurityPolicy::generateReferrerHeader(
     const WebURL& url,
     const WebString& referrer) {
   return SecurityPolicy::generateReferrerHeader(
-      static_cast<SecurityPolicy::ReferrerPolicy>(referrerPolicy), url,
-      referrer);
+      static_cast<ReferrerPolicy>(referrerPolicy), url, referrer);
 }
 
 void WebSecurityPolicy::registerURLSchemeAsNotAllowingJavascriptURLs(
