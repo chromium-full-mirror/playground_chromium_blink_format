@@ -24,15 +24,20 @@
 #include "qwebkitglobal.h"
 #include <QtCore/QObject>
 #include <QtCore/QSize>
+#include <wtf/RefPtr.h>
 #include <wtf/Threading.h>
-#include <wtf/text/WTFString.h>
 
 QT_BEGIN_NAMESPACE
 class QImage;
 class QUrl;
 QT_END_NAMESPACE
 
+namespace WTF {
+class String;
+}
+
 namespace WebKit {
+
 class QtWebContext;
 class WebIconDatabase;
 
@@ -43,10 +48,10 @@ class QtWebIconDatabaseClient : public QObject {
   QtWebIconDatabaseClient(QtWebContext*);
   ~QtWebIconDatabaseClient();
 
-  QImage iconImageForPageURL(const String& pageURL,
+  QImage iconImageForPageURL(const WTF::String& pageURL,
                              const QSize& iconSize = QSize(32, 32));
-  void retainIconForPageURL(const String&);
-  void releaseIconForPageURL(const String&);
+  void retainIconForPageURL(const WTF::String&);
+  void releaseIconForPageURL(const WTF::String&);
 
  public Q_SLOTS:
   void requestIconForPageURL(const QUrl&);
@@ -55,7 +60,7 @@ class QtWebIconDatabaseClient : public QObject {
   Q_SIGNAL void iconChangedForPageURL(const QUrl& pageURL, const QUrl& iconURL);
 
  private:
-  unsigned iconURLHashForPageURL(const String&);
+  unsigned iconURLHashForPageURL(const WTF::String&);
   static void didChangeIconForPageURL(WKIconDatabaseRef,
                                       WKURLRef pageURL,
                                       const void* clientInfo);
@@ -63,6 +68,7 @@ class QtWebIconDatabaseClient : public QObject {
   RefPtr<WebKit::WebIconDatabase> m_iconDatabase;
   Mutex m_imageLock;
 };
-}
+
+}  // namespace WebKit
 
 #endif

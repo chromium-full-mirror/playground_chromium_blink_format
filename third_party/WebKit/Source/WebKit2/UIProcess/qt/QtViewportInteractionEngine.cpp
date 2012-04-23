@@ -661,5 +661,6 @@ void QtViewportInteractionEngine::scaleContent(
       (newPinchCenterOnViewport - oldPinchCenterOnViewport));
 }
 
+}  // namespace WebKit
+
 #include "moc_QtViewportInteractionEngine.cpp"
-}

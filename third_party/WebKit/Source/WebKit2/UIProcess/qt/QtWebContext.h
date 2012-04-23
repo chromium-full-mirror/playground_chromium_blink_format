@@ -21,11 +21,12 @@
 #ifndef QtWebContext_h
 #define QtWebContext_h
 
+#include <QtGlobal>
 #include <WKContext.h>
 #include <wtf/OwnPtr.h>
+#include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
-#include <qglobal.h>
 
 QT_BEGIN_NAMESPACE
 class QString;
@@ -79,6 +80,7 @@ class QtWebContext : public RefCounted<QtWebContext> {
   OwnPtr<QtDownloadManager> m_downloadManager;
   OwnPtr<QtWebIconDatabaseClient> m_iconDatabase;
 };
-}
+
+}  // namespace WebKit
 
 #endif  // QtWebContext_h

@@ -153,4 +153,5 @@ void QtDownloadManager::didReceiveDataForDownload(WKContextRef,
   toQtDownloadManager(clientInfo)
       ->downloadDataReceived(toImpl(download), length);
 }
-}
+
+}  // namespace WebKit

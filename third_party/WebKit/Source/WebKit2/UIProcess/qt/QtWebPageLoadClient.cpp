@@ -21,11 +21,14 @@
 #include "config.h"
 #include "QtWebPageLoadClient.h"
 
+#include "QtWebError.h"
 #include "WKStringQt.h"
 #include "qquickwebview_p.h"
 #include "qquickwebview_p_p.h"
 #include "qwebloadrequest_p.h"
 #include <WKFrame.h>
+
+namespace WebKit {
 
 QtWebPageLoadClient::QtWebPageLoadClient(WKPageRef pageRef,
                                          QQuickWebView* webView)
@@ -217,3 +220,5 @@ void QtWebPageLoadClient::didChangeBackForwardList(WKPageRef,
                                                    const void* clientInfo) {
   toQtWebPageLoadClient(clientInfo)->didChangeBackForwardList();
 }
+
+}  // namespace Webkit

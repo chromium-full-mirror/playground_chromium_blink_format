@@ -21,15 +21,9 @@
 #ifndef qquickwebview_p_p_h
 #define qquickwebview_p_p_h
 
-#include "DrawingAreaProxy.h"
-#include "QtDialogRunner.h"
 #include "QtPageClient.h"
-#include "QtViewportInteractionEngine.h"
-#include "QtWebPageLoadClient.h"
-#include "QtWebPagePolicyClient.h"
 #include "QtWebPageUIClient.h"
 #include "QtWebUndoController.h"
-#include "WebPageProxy.h"
 
 #include "qquickwebview_p.h"
 #include "qquickwebpage_p.h"
@@ -42,9 +36,15 @@
 
 namespace WebKit {
 class DownloadProxy;
+class DrawingAreaProxy;
+class QtDialogRunner;
+class QtViewportInteractionEngine;
 class QtWebContext;
+class QtWebPageLoadClient;
+class QtWebPagePolicyClient;
 class WebPageProxy;
 }
+
 class QWebNavigationHistory;
 class QWebViewportInfo;
 
@@ -84,7 +84,9 @@ class QQuickWebViewPrivate {
 
   void setNeedsDisplay();
 
-  virtual QtViewportInteractionEngine* viewportInteractionEngine() { return 0; }
+  virtual WebKit::QtViewportInteractionEngine* viewportInteractionEngine() {
+    return 0;
+  }
   virtual void updateViewportSize() {}
   void updateTouchViewportSize();
 
@@ -100,7 +102,7 @@ class QQuickWebViewPrivate {
 
   void chooseFiles(WKOpenPanelResultListenerRef,
                    const QStringList& selectedFileNames,
-                   QtWebPageUIClient::FileChooserType);
+                   WebKit::QtWebPageUIClient::FileChooserType);
   quint64 exceededDatabaseQuota(const QString& databaseName,
                                 const QString& displayName,
                                 WKSecurityOriginRef securityOrigin,
@@ -127,7 +129,7 @@ class QQuickWebViewPrivate {
       QString& username,
       QString& password);
 
-  void execDialogRunner(QtDialogRunner&);
+  void execDialogRunner(WebKit::QtDialogRunner&);
 
   void setRenderToOffscreenBuffer(bool enable) {
     m_renderToOffscreenBuffer = enable;
@@ -155,22 +157,22 @@ class QQuickWebViewPrivate {
   virtual void didChangeContentsSize(const QSize& newSize) {}
   void processDidCrash();
   void didRelaunchProcess();
-  PassOwnPtr<DrawingAreaProxy> createDrawingAreaProxy();
-  void handleDownloadRequest(DownloadProxy*);
+  PassOwnPtr<WebKit::DrawingAreaProxy> createDrawingAreaProxy();
+  void handleDownloadRequest(WebKit::DownloadProxy*);
 
  protected:
   QQuickWebViewPrivate(QQuickWebView* viewport);
-  RefPtr<QtWebContext> context;
+  RefPtr<WebKit::QtWebContext> context;
   RefPtr<WebKit::WebPageProxy> webPageProxy;
 
-  QtPageClient pageClient;
-  QtWebUndoController undoController;
+  WebKit::QtPageClient pageClient;
+  WebKit::QtWebUndoController undoController;
   OwnPtr<QWebNavigationHistory> navigationHistory;
   OwnPtr<QWebPreferences> preferences;
 
-  QScopedPointer<QtWebPageLoadClient> pageLoadClient;
-  QScopedPointer<QtWebPagePolicyClient> pagePolicyClient;
-  QScopedPointer<QtWebPageUIClient> pageUIClient;
+  QScopedPointer<WebKit::QtWebPageLoadClient> pageLoadClient;
+  QScopedPointer<WebKit::QtWebPagePolicyClient> pagePolicyClient;
+  QScopedPointer<WebKit::QtWebPageUIClient> pageUIClient;
 
   QScopedPointer<QQuickWebPage> pageView;
   QQuickWebView* q_ptr;
@@ -224,7 +226,7 @@ class QQuickWebViewFlickablePrivate : public QQuickWebViewPrivate {
   virtual void loadDidCommit();
   virtual void didFinishFirstNonEmptyLayout();
   virtual void didChangeViewportProperties(const WebCore::ViewportAttributes&);
-  virtual QtViewportInteractionEngine* viewportInteractionEngine() {
+  virtual WebKit::QtViewportInteractionEngine* viewportInteractionEngine() {
     return interactionEngine.data();
   }
   virtual void updateViewportSize();
@@ -237,7 +239,7 @@ class QQuickWebViewFlickablePrivate : public QQuickWebViewPrivate {
   virtual void didChangeContentsSize(const QSize& newSize);
 
  private:
-  QScopedPointer<QtViewportInteractionEngine> interactionEngine;
+  QScopedPointer<WebKit::QtViewportInteractionEngine> interactionEngine;
   bool pageIsSuspended;
   bool loadSuccessDispatchIsPending;
 };

@@ -40,4 +40,5 @@ void QtGestureRecognizer::reset() {
 QtViewportInteractionEngine* QtGestureRecognizer::interactionEngine() {
   return m_eventHandler->interactionEngine();
 }
-}
+
+}  // namespace WebKit

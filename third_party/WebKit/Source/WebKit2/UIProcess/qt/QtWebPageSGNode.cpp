@@ -132,4 +132,5 @@ void QtWebPageSGNode::setRenderer(PassRefPtr<WebLayerTreeRenderer> renderer) {
   m_contentsNode = new ContentsSGNode(renderer);
   appendChildNode(m_contentsNode);
 }
-}
+
+}  // namespace WebKit

@@ -22,6 +22,7 @@
 
 #if USE(UI_SIDE_COMPOSITING)
 #include "GraphicsLayer.h"
+#include "ShareableSurface.h"
 #include "TextureMapper.h"
 #include "TextureMapperGL.h"
 
@@ -147,5 +148,6 @@ void LayerBackingStore::commitTileOperations(TextureMapper* textureMapper) {
        it != tilesEnd; ++it)
     it->second.swapBuffers(textureMapper);
 }
-}
+
+}  // namespace WebKit
 #endif

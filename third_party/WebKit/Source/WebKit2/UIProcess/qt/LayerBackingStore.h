@@ -22,12 +22,13 @@
 
 #if USE(UI_SIDE_COMPOSITING)
 
-#include "ShareableSurface.h"
 #include "TextureMapper.h"
 #include "TextureMapperBackingStore.h"
 #include <wtf/HashMap.h>
 
 namespace WebKit {
+
+class ShareableSurface;
 
 class LayerBackingStoreTile : public WebCore::TextureMapperTile {
  public:
@@ -75,7 +76,8 @@ class LayerBackingStore : public WebCore::TextureMapperBackingStore {
   Vector<int> m_tilesToRemove;
   float m_scale;
 };
-}
+
+}  // namespace WebKit
 #endif
 
 #endif  // LayerBackingStore_h

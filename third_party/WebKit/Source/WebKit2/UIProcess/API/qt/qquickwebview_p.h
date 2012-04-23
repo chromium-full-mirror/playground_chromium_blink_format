@@ -48,6 +48,9 @@ class PlatformWebView;
 namespace WebKit {
 class QtRefCountedNetworkRequestData;
 class QtViewportInteractionEngine;
+class QtWebPageLoadClient;
+class QtWebPagePolicyClient;
+class QtWebPageUIClient;
 }
 
 namespace WTF {
@@ -212,9 +215,9 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickFlickable {
   QQuickWebViewExperimental* m_experimental;
 
   friend class WebKit::QtViewportInteractionEngine;
-  friend class QtWebPageLoadClient;
-  friend class QtWebPagePolicyClient;
-  friend class QtWebPageUIClient;
+  friend class WebKit::QtWebPageLoadClient;
+  friend class WebKit::QtWebPagePolicyClient;
+  friend class WebKit::QtWebPageUIClient;
   friend class WTR::PlatformWebView;
   friend class QQuickWebViewExperimental;
 };
@@ -368,7 +371,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   QObject* schemeParent;
   QWebViewportInfo* m_viewportInfo;
 
-  friend class QtWebPageUIClient;
+  friend class WebKit::QtWebPageUIClient;
 
   Q_DECLARE_PRIVATE(QQuickWebView)
   Q_DECLARE_PUBLIC(QQuickWebView)

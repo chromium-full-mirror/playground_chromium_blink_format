@@ -28,6 +28,8 @@
 class QGeoPositionInfoSource;
 class QGeoPositionInfo;
 
+namespace WebKit {
+
 class WebGeolocationProviderQt : public QObject {
   Q_OBJECT
  public:
@@ -51,5 +53,7 @@ class WebGeolocationProviderQt : public QObject {
   WKRetainPtr<WKGeolocationPositionRef> m_lastPosition;
   mutable QGeoPositionInfoSource* m_source;
 };
+
+}  // namespace WebKit
 
 #endif /* WebGeolocationProviderQt_h */

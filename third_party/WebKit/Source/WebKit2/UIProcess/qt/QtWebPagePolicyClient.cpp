@@ -27,7 +27,10 @@
 #include "qwebnavigationrequest_p.h"
 #include <QtCore/QObject>
 #include <WKFramePolicyListener.h>
+#include <WKRetainPtr.h>
 #include <WKURLRequest.h>
+
+namespace WebKit {
 
 QtWebPagePolicyClient::QtWebPagePolicyClient(WKPageRef pageRef,
                                              QQuickWebView* webView)
@@ -179,3 +182,5 @@ void QtWebPagePolicyClient::decidePolicyForResponse(
 
   WKFramePolicyListenerUse(listener);
 }
+
+}  // namespace WebKit
