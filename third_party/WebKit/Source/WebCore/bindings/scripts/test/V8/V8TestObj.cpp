@@ -723,7 +723,7 @@ static v8::Handle<v8::Value> attrWithGetterExceptionAttrGetter(
   ExceptionCode ec = 0;
   int v = imp->attrWithGetterException(ec);
   if (UNLIKELY(ec)) {
-    V8Proxy::setDOMException(ec);
+    V8Proxy::setDOMException(ec, info.GetIsolate());
     return v8::Handle<v8::Value>();
   }
   return v8::Integer::New(v);
@@ -738,7 +738,7 @@ static void attrWithGetterExceptionAttrSetter(v8::Local<v8::String> name,
   ExceptionCode ec = 0;
   imp->setAttrWithGetterException(v, ec);
   if (UNLIKELY(ec))
-    V8Proxy::setDOMException(ec);
+    V8Proxy::setDOMException(ec, info.GetIsolate());
   return;
 }
 
@@ -759,7 +759,7 @@ static void attrWithSetterExceptionAttrSetter(v8::Local<v8::String> name,
   ExceptionCode ec = 0;
   imp->setAttrWithSetterException(v, ec);
   if (UNLIKELY(ec))
-    V8Proxy::setDOMException(ec);
+    V8Proxy::setDOMException(ec, info.GetIsolate());
   return;
 }
 
@@ -771,7 +771,7 @@ static v8::Handle<v8::Value> stringAttrWithGetterExceptionAttrGetter(
   ExceptionCode ec = 0;
   String v = imp->stringAttrWithGetterException(ec);
   if (UNLIKELY(ec)) {
-    V8Proxy::setDOMException(ec);
+    V8Proxy::setDOMException(ec, info.GetIsolate());
     return v8::Handle<v8::Value>();
   }
   return v8String(v, info.GetIsolate());
@@ -787,7 +787,7 @@ static void stringAttrWithGetterExceptionAttrSetter(
   ExceptionCode ec = 0;
   imp->setStringAttrWithGetterException(v, ec);
   if (UNLIKELY(ec))
-    V8Proxy::setDOMException(ec);
+    V8Proxy::setDOMException(ec, info.GetIsolate());
   return;
 }
 
@@ -809,7 +809,7 @@ static void stringAttrWithSetterExceptionAttrSetter(
   ExceptionCode ec = 0;
   imp->setStringAttrWithSetterException(v, ec);
   if (UNLIKELY(ec))
-    V8Proxy::setDOMException(ec);
+    V8Proxy::setDOMException(ec, info.GetIsolate());
   return;
 }
 
@@ -878,7 +878,7 @@ static v8::Handle<v8::Value> withScriptStateAttributeRaisesAttrGetter(
     return v8::Undefined();
   RefPtr<TestObj> v = imp->withScriptStateAttributeRaises(state, ec);
   if (UNLIKELY(ec)) {
-    V8Proxy::setDOMException(ec);
+    V8Proxy::setDOMException(ec, info.GetIsolate());
     return v8::Handle<v8::Value>();
   }
   if (state.hadException())
@@ -901,7 +901,7 @@ static void withScriptStateAttributeRaisesAttrSetter(
     return;
   imp->setWithScriptStateAttributeRaises(state, WTF::getPtr(v), ec);
   if (UNLIKELY(ec))
-    V8Proxy::setDOMException(ec);
+    V8Proxy::setDOMException(ec, info.GetIsolate());
   if (state.hadException())
     throwError(state.exception());
   return;
@@ -920,7 +920,7 @@ withScriptExecutionContextAttributeRaisesAttrGetter(
   RefPtr<TestObj> v =
       imp->withScriptExecutionContextAttributeRaises(scriptContext, ec);
   if (UNLIKELY(ec)) {
-    V8Proxy::setDOMException(ec);
+    V8Proxy::setDOMException(ec, info.GetIsolate());
     return v8::Handle<v8::Value>();
   }
   return toV8(v.release(), info.GetIsolate());
@@ -942,7 +942,7 @@ static void withScriptExecutionContextAttributeRaisesAttrSetter(
   imp->setWithScriptExecutionContextAttributeRaises(scriptContext,
                                                     WTF::getPtr(v), ec);
   if (UNLIKELY(ec))
-    V8Proxy::setDOMException(ec);
+    V8Proxy::setDOMException(ec, info.GetIsolate());
   return;
 }
 
@@ -1006,7 +1006,7 @@ withScriptExecutionContextAndScriptStateAttributeRaisesAttrGetter(
       imp->withScriptExecutionContextAndScriptStateAttributeRaises(
           state, scriptContext, ec);
   if (UNLIKELY(ec)) {
-    V8Proxy::setDOMException(ec);
+    V8Proxy::setDOMException(ec, info.GetIsolate());
     return v8::Handle<v8::Value>();
   }
   if (state.hadException())
@@ -1035,7 +1035,7 @@ static void withScriptExecutionContextAndScriptStateAttributeRaisesAttrSetter(
   imp->setWithScriptExecutionContextAndScriptStateAttributeRaises(
       state, scriptContext, WTF::getPtr(v), ec);
   if (UNLIKELY(ec))
-    V8Proxy::setDOMException(ec);
+    V8Proxy::setDOMException(ec, info.GetIsolate());
   if (state.hadException())
     throwError(state.exception());
   return;
@@ -1570,7 +1570,7 @@ static v8::Handle<v8::Value> methodThatRequiresAllArgsAndThrowsCallback(
     return toV8(result.release(), args.GetIsolate());
   }
 fail:
-  V8Proxy::setDOMException(ec);
+  V8Proxy::setDOMException(ec, args.GetIsolate());
   return v8::Handle<v8::Value>();
 }
 
@@ -1636,7 +1636,7 @@ static v8::Handle<v8::Value> methodWithExceptionCallback(
     return v8::Handle<v8::Value>();
   }
 fail:
-  V8Proxy::setDOMException(ec);
+  V8Proxy::setDOMException(ec, args.GetIsolate());
   return v8::Handle<v8::Value>();
 }
 
@@ -1707,7 +1707,7 @@ static v8::Handle<v8::Value> withScriptStateVoidExceptionCallback(
     return v8::Handle<v8::Value>();
   }
 fail:
-  V8Proxy::setDOMException(ec);
+  V8Proxy::setDOMException(ec, args.GetIsolate());
   return v8::Handle<v8::Value>();
 }
 
@@ -1726,7 +1726,7 @@ static v8::Handle<v8::Value> withScriptStateObjExceptionCallback(
     return toV8(result.release(), args.GetIsolate());
   }
 fail:
-  V8Proxy::setDOMException(ec);
+  V8Proxy::setDOMException(ec, args.GetIsolate());
   return v8::Handle<v8::Value>();
 }
 
@@ -1776,7 +1776,7 @@ withScriptExecutionContextAndScriptStateObjExceptionCallback(
     return toV8(result.release(), args.GetIsolate());
   }
 fail:
-  V8Proxy::setDOMException(ec);
+  V8Proxy::setDOMException(ec, args.GetIsolate());
   return v8::Handle<v8::Value>();
 }
 
@@ -2226,7 +2226,7 @@ static v8::Handle<v8::Value> getSVGDocumentCallback(const v8::Arguments& args) {
     return toV8(result.release());
   }
 fail:
-  V8Proxy::setDOMException(ec);
+  V8Proxy::setDOMException(ec, args.GetIsolate());
   return v8::Handle<v8::Value>();
 }
 
@@ -2356,7 +2356,7 @@ static v8::Handle<v8::Value> strictFunctionCallback(const v8::Arguments& args) {
     return toV8(result.release(), args.GetIsolate());
   }
 fail:
-  V8Proxy::setDOMException(ec);
+  V8Proxy::setDOMException(ec, args.GetIsolate());
   return v8::Handle<v8::Value>();
 }
 
