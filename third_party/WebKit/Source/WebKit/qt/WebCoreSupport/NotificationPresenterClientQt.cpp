@@ -68,7 +68,8 @@ NotificationPresenterClientQt::notificationPresenter() {
 #endif
 
 NotificationWrapper::NotificationWrapper()
-    : m_closeTimer(this, &NotificationWrapper::close) {
+    : m_closeTimer(this, &NotificationWrapper::close),
+      m_displayEventTimer(this, &NotificationWrapper::sendDisplayEvent) {
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
 
 #ifndef QT_NO_SYSTEMTRAYICON
@@ -81,6 +82,13 @@ NotificationWrapper::NotificationWrapper()
 void NotificationWrapper::close(Timer<NotificationWrapper>*) {
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   NotificationPresenterClientQt::notificationPresenter()->cancel(this);
+#endif
+}
+
+void NotificationWrapper::sendDisplayEvent(Timer<NotificationWrapper>*) {
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
+  NotificationPresenterClientQt::notificationPresenter()->sendDisplayEvent(
+      this);
 #endif
 }
 
@@ -106,19 +114,15 @@ const QString NotificationWrapper::message() const {
   return QString();
 }
 
-const QByteArray NotificationWrapper::iconData() const {
-  QByteArray iconData;
+const QUrl NotificationWrapper::iconUrl() const {
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   Notification* notification =
       NotificationPresenterClientQt::notificationPresenter()
           ->notificationForWrapper(this);
-  if (notification) {
-    if (notification->iconData())
-      iconData = QByteArray::fromRawData(notification->iconData()->data(),
-                                         notification->iconData()->size());
-  }
+  if (notification)
+    return notification->iconURL();
 #endif
-  return iconData;
+  return QUrl();
 }
 
 const QUrl NotificationWrapper::openerPageUrl() const {
@@ -181,18 +185,12 @@ bool NotificationPresenterClientQt::show(Notification* notification) {
     removeReplacedNotificationFromQueue(notification);
   if (dumpNotification)
     dumpShowText(notification);
-  QByteArray iconData;
-  if (notification->iconData())
-    iconData = QByteArray::fromRawData(notification->iconData()->data(),
-                                       notification->iconData()->size());
-  displayNotification(notification, iconData);
-  notification->releaseIconData();
+  displayNotification(notification);
   return true;
 }
 
 void NotificationPresenterClientQt::displayNotification(
-    Notification* notification,
-    const QByteArray& bytes) {
+    Notification* notification) {
   NotificationWrapper* wrapper = new NotificationWrapper();
   m_notifications.insert(notification, wrapper);
   QString title;
@@ -214,16 +212,11 @@ void NotificationPresenterClientQt::displayNotification(
 #ifndef QT_NO_SYSTEMTRAYICON
     if (!dumpNotification)
       wrapper->m_closeTimer.startOneShot(notificationTimeout);
-    QPixmap pixmap;
-    if (bytes.length() && pixmap.loadFromData(bytes)) {
-      QIcon icon(pixmap);
-      wrapper->m_notificationIcon = adoptPtr(new QSystemTrayIcon(icon));
-    } else
-      wrapper->m_notificationIcon = adoptPtr(new QSystemTrayIcon());
+    wrapper->m_notificationIcon = adoptPtr(new QSystemTrayIcon());
 #endif
   }
 
-  sendEvent(notification, "display");
+  wrapper->m_displayEventTimer.startOneShot(0);
 
   // Make sure the notification was not cancelled during handling the display
   // event
@@ -399,6 +392,13 @@ void NotificationPresenterClientQt::allowNotificationForFrame(Frame* frame) {
   for (int i = 0; i < callbacks.size(); i++)
     callbacks.at(i)->handleEvent();
   m_pendingPermissionRequests.remove(iter.key());
+}
+
+void NotificationPresenterClientQt::sendDisplayEvent(
+    NotificationWrapper* wrapper) {
+  Notification* notification = notificationForWrapper(wrapper);
+  if (notification)
+    sendEvent(notification, "display");
 }
 
 void NotificationPresenterClientQt::sendEvent(Notification* notification,
