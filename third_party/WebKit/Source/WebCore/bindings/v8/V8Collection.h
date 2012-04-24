@@ -210,7 +210,8 @@ static void setCollectionStringIndexedGetter(
 
 v8::Handle<v8::Value> toOptionsCollectionSetter(uint32_t index,
                                                 v8::Handle<v8::Value>,
-                                                HTMLSelectElement*);
+                                                HTMLSelectElement*,
+                                                v8::Isolate*);
 
 }  // namespace WebCore
 

@@ -56,7 +56,7 @@ v8::Handle<v8::Value> V8HTMLOptionsCollection::addCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.HTMLOptionsCollection.add()");
   if (!V8HTMLOptionElement::HasInstance(args[0])) {
-    V8Proxy::setDOMException(TYPE_MISMATCH_ERR);
+    V8Proxy::setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
     return v8::Undefined();
   }
   HTMLOptionsCollection* imp = V8HTMLOptionsCollection::toNative(args.Holder());
@@ -81,7 +81,7 @@ v8::Handle<v8::Value> V8HTMLOptionsCollection::addCallback(
   }
 
   if (ec != 0)
-    V8Proxy::setDOMException(ec);
+    V8Proxy::setDOMException(ec, args.GetIsolate());
 
   return v8::Undefined();
 }
@@ -115,7 +115,7 @@ void V8HTMLOptionsCollection::lengthAccessorSetter(
   if (!ec)
     imp->setLength(newLength, ec);
 
-  V8Proxy::setDOMException(ec);
+  V8Proxy::setDOMException(ec, info.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8HTMLOptionsCollection::indexedPropertyGetter(
@@ -140,7 +140,7 @@ v8::Handle<v8::Value> V8HTMLOptionsCollection::indexedPropertySetter(
   HTMLOptionsCollection* collection =
       V8HTMLOptionsCollection::toNative(info.Holder());
   HTMLSelectElement* base = static_cast<HTMLSelectElement*>(collection->base());
-  return toOptionsCollectionSetter(index, value, base);
+  return toOptionsCollectionSetter(index, value, base, info.GetIsolate());
 }
 
 }  // namespace WebCore
