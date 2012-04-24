@@ -210,7 +210,6 @@ class Heap {
   void harvestWeakReferences();
   void finalizeUnconditionalFinalizers();
 
-  void shrink();
   void releaseFreeBlocks();
   void sweep();
 
