@@ -31,9 +31,9 @@
 #include "RenderTreeAsText.h"
 #include "TextStream.h"
 
-#include <wtf/ByteArray.h>
 #include <wtf/MathExtras.h>
 #include <wtf/ParallelJobs.h>
+#include <wtf/Uint8ClampedArray.h>
 
 namespace WebCore {
 
@@ -362,7 +362,7 @@ unsigned char FETurbulence::calculateTurbulenceValueForPoint(
   return static_cast<unsigned char>(turbulenceFunctionResult * 255);
 }
 
-inline void FETurbulence::fillRegion(ByteArray* pixelArray,
+inline void FETurbulence::fillRegion(Uint8ClampedArray* pixelArray,
                                      PaintingData& paintingData,
                                      int startY,
                                      int endY) {
@@ -393,12 +393,12 @@ void FETurbulence::fillRegionWorker(FillRegionParameters* parameters) {
 }
 
 void FETurbulence::platformApplySoftware() {
-  ByteArray* pixelArray = createUnmultipliedImageResult();
+  Uint8ClampedArray* pixelArray = createUnmultipliedImageResult();
   if (!pixelArray)
     return;
 
   if (absolutePaintRect().isEmpty()) {
-    pixelArray->clear();
+    pixelArray->zeroFill();
     return;
   }
 

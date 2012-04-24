@@ -139,7 +139,7 @@ bool PNGImageEncoder::encode(const SkBitmap& bitmap,
 
 bool PNGImageEncoder::encode(const ImageData& imageData,
                              Vector<unsigned char>* output) {
-  return encodePixels(imageData.size(), imageData.data()->data()->data(), false,
+  return encodePixels(imageData.size(), imageData.data()->data(), false,
                       output);
 }
 

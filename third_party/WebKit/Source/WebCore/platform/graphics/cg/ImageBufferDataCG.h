@@ -25,10 +25,10 @@
  */
 
 #include "Image.h"
-#include <wtf/ByteArray.h>
 #include <wtf/CheckedArithmetic.h>
 #include <wtf/RefPtr.h>
 #include <wtf/RetainPtr.h>
+#include <wtf/Uint8ClampedArray.h>
 
 #if (PLATFORM(MAC) && USE(CA) && !defined(BUILDING_ON_LEOPARD) && \
      !defined(BUILDING_ON_SNOW_LEOPARD))
@@ -59,16 +59,16 @@ class ImageBufferData {
   mutable double m_lastFlushTime;
 #endif
 
-  PassRefPtr<ByteArray> getData(const IntRect& rect,
-                                const IntSize& size,
-                                bool accelerateRendering,
-                                bool unmultiplied,
-                                float resolutionScale) const;
-  void putData(ByteArray*& source,
+  PassRefPtr<Uint8ClampedArray> getData(const IntRect&,
+                                        const IntSize&,
+                                        bool accelerateRendering,
+                                        bool unmultiplied,
+                                        float resolutionScale) const;
+  void putData(Uint8ClampedArray*& source,
                const IntSize& sourceSize,
                const IntRect& sourceRect,
                const IntPoint& destPoint,
-               const IntSize& size,
+               const IntSize&,
                bool accelerateRendering,
                bool unmultiplied,
                float resolutionScale);

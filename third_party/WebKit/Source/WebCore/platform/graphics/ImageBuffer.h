@@ -38,11 +38,11 @@
 #include "GraphicsTypes.h"
 #include "IntSize.h"
 #include "ImageBufferData.h"
-#include <wtf/ByteArray.h>
 #include <wtf/Forward.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
 #include <wtf/PassRefPtr.h>
+#include <wtf/Uint8ClampedArray.h>
 #include <wtf/Vector.h>
 
 namespace WebCore {
@@ -104,15 +104,15 @@ class ImageBuffer {
     BackingStoreCoordinateSystem
   };
 
-  PassRefPtr<ByteArray> getUnmultipliedImageData(
+  PassRefPtr<Uint8ClampedArray> getUnmultipliedImageData(
       const IntRect&,
       CoordinateSystem = LogicalCoordinateSystem) const;
-  PassRefPtr<ByteArray> getPremultipliedImageData(
+  PassRefPtr<Uint8ClampedArray> getPremultipliedImageData(
       const IntRect&,
       CoordinateSystem = LogicalCoordinateSystem) const;
 
   void putByteArray(Multiply multiplied,
-                    ByteArray*,
+                    Uint8ClampedArray*,
                     const IntSize& sourceSize,
                     const IntRect& sourceRect,
                     const IntPoint& destPoint,

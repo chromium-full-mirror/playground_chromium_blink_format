@@ -34,8 +34,8 @@
 #include "LightSource.h"
 #include "PointLightSource.h"
 #include "SpotLightSource.h"
-#include <wtf/ByteArray.h>
 #include <wtf/Platform.h>
+#include <wtf/Uint8ClampedArray.h>
 
 // Common base class for FEDiffuseLighting and FESpecularLighting
 
@@ -59,7 +59,7 @@ class FELighting : public FilterEffect {
 
   struct LightingData {
     // This structure contains only read-only (SMP safe) data
-    ByteArray* pixels;
+    Uint8ClampedArray* pixels;
     float surfaceScale;
     int widthMultipliedByPixelSize;
     int widthDecreasedByOne;
@@ -101,7 +101,7 @@ class FELighting : public FilterEffect {
              float,
              PassRefPtr<LightSource>);
 
-  bool drawLighting(ByteArray*, int, int);
+  bool drawLighting(Uint8ClampedArray*, int, int);
   inline void inlineSetPixel(int offset,
                              LightingData&,
                              LightSource::PaintingData&,

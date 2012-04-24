@@ -148,7 +148,7 @@ bool WEBPImageEncoder::encode(const SkBitmap& bitmap,
 bool WEBPImageEncoder::encode(const ImageData& imageData,
                               int quality,
                               Vector<unsigned char>* output) {
-  return encodePixels(imageData.size(), imageData.data()->data()->data(), false,
+  return encodePixels(imageData.size(), imageData.data()->data(), false,
                       quality, output);
 }
 

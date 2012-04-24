@@ -65,8 +65,8 @@ class FEGaussianBlur : public FilterEffect {
 
   struct PlatformApplyParameters {
     FEGaussianBlur* filter;
-    RefPtr<ByteArray> srcPixelArray;
-    RefPtr<ByteArray> dstPixelArray;
+    RefPtr<Uint8ClampedArray> srcPixelArray;
+    RefPtr<Uint8ClampedArray> dstPixelArray;
     int width;
     int height;
     unsigned kernelSizeX;
@@ -81,19 +81,19 @@ class FEGaussianBlur : public FilterEffect {
                                     unsigned& std,
                                     int& dLeft,
                                     int& dRight);
-  inline void platformApply(ByteArray* srcPixelArray,
-                            ByteArray* tmpPixelArray,
+  inline void platformApply(Uint8ClampedArray* srcPixelArray,
+                            Uint8ClampedArray* tmpPixelArray,
                             unsigned kernelSizeX,
                             unsigned kernelSizeY,
                             IntSize& paintSize);
 
-  inline void platformApplyGeneric(ByteArray* srcPixelArray,
-                                   ByteArray* tmpPixelArray,
+  inline void platformApplyGeneric(Uint8ClampedArray* srcPixelArray,
+                                   Uint8ClampedArray* tmpPixelArray,
                                    unsigned kernelSizeX,
                                    unsigned kernelSizeY,
                                    IntSize& paintSize);
-  inline void platformApplyNeon(ByteArray* srcPixelArray,
-                                ByteArray* tmpPixelArray,
+  inline void platformApplyNeon(Uint8ClampedArray* srcPixelArray,
+                                Uint8ClampedArray* tmpPixelArray,
                                 unsigned kernelSizeX,
                                 unsigned kernelSizeY,
                                 IntSize& paintSize);

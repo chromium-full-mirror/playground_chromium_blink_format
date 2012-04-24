@@ -103,7 +103,7 @@ class FETurbulence : public FilterEffect {
 
   struct FillRegionParameters {
     FETurbulence* filter;
-    ByteArray* pixelArray;
+    Uint8ClampedArray* pixelArray;
     PaintingData* paintingData;
     int startY;
     int endY;
@@ -119,7 +119,7 @@ class FETurbulence : public FilterEffect {
                                                  PaintingData&,
                                                  StitchData&,
                                                  const FloatPoint&);
-  inline void fillRegion(ByteArray*, PaintingData&, int, int);
+  inline void fillRegion(Uint8ClampedArray*, PaintingData&, int, int);
 
   TurbulenceType m_type;
   float m_baseFrequencyX;

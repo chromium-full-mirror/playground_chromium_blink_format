@@ -86,8 +86,8 @@ class FEComposite : public FilterEffect {
               float,
               float);
 
-  inline void platformArithmeticSoftware(ByteArray* source,
-                                         ByteArray* destination,
+  inline void platformArithmeticSoftware(Uint8ClampedArray* source,
+                                         Uint8ClampedArray* destination,
                                          float k1,
                                          float k2,
                                          float k3,

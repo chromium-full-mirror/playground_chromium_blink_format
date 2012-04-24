@@ -58,8 +58,8 @@ void neonDrawAlphaChannelGaussianBlur(unsigned char* source,
                                       FEGaussianBlurPaintingDataForNeon*);
 }
 
-inline void FEGaussianBlur::platformApplyNeon(ByteArray* srcPixelArray,
-                                              ByteArray* tmpPixelArray,
+inline void FEGaussianBlur::platformApplyNeon(Uint8ClampedArray* srcPixelArray,
+                                              Uint8ClampedArray* tmpPixelArray,
                                               unsigned kernelSizeX,
                                               unsigned kernelSizeY,
                                               IntSize& paintSize) {
@@ -89,7 +89,7 @@ inline void FEGaussianBlur::platformApplyNeon(ByteArray* srcPixelArray,
         neonDrawAllChannelGaussianBlur(srcPixelArray->data(),
                                        tmpPixelArray->data(), &argumentsX);
     } else {
-      ByteArray* auxPixelArray = tmpPixelArray;
+      Uint8ClampedArray* auxPixelArray = tmpPixelArray;
       tmpPixelArray = srcPixelArray;
       srcPixelArray = auxPixelArray;
     }
@@ -105,7 +105,7 @@ inline void FEGaussianBlur::platformApplyNeon(ByteArray* srcPixelArray,
         neonDrawAllChannelGaussianBlur(tmpPixelArray->data(),
                                        srcPixelArray->data(), &argumentsY);
     } else {
-      ByteArray* auxPixelArray = tmpPixelArray;
+      Uint8ClampedArray* auxPixelArray = tmpPixelArray;
       tmpPixelArray = srcPixelArray;
       srcPixelArray = auxPixelArray;
     }

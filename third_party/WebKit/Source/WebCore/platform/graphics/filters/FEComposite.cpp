@@ -32,7 +32,7 @@
 #include "RenderTreeAsText.h"
 #include "TextStream.h"
 
-#include <wtf/ByteArray.h>
+#include <wtf/Uint8ClampedArray.h>
 
 namespace WebCore {
 
@@ -187,12 +187,13 @@ static inline void arithmeticSoftware(unsigned char* source,
                                       k2, k3, k4);
 }
 
-inline void FEComposite::platformArithmeticSoftware(ByteArray* source,
-                                                    ByteArray* destination,
-                                                    float k1,
-                                                    float k2,
-                                                    float k3,
-                                                    float k4) {
+inline void FEComposite::platformArithmeticSoftware(
+    Uint8ClampedArray* source,
+    Uint8ClampedArray* destination,
+    float k1,
+    float k2,
+    float k3,
+    float k4) {
   int length = source->length();
   ASSERT(length == static_cast<int>(destination->length()));
 // The selection here eventually should happen dynamically.
@@ -234,13 +235,13 @@ void FEComposite::platformApplySoftware() {
   FilterEffect* in2 = inputEffect(1);
 
   if (m_type == FECOMPOSITE_OPERATOR_ARITHMETIC) {
-    ByteArray* dstPixelArray = createPremultipliedImageResult();
+    Uint8ClampedArray* dstPixelArray = createPremultipliedImageResult();
     if (!dstPixelArray)
       return;
 
     IntRect effectADrawingRect =
         requestedRegionOfInputImageData(in->absolutePaintRect());
-    RefPtr<ByteArray> srcPixelArray =
+    RefPtr<Uint8ClampedArray> srcPixelArray =
         in->asPremultipliedImage(effectADrawingRect);
 
     IntRect effectBDrawingRect =

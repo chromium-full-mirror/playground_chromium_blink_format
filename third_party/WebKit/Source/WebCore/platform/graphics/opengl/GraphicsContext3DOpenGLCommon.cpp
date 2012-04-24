@@ -157,7 +157,7 @@ PassRefPtr<ImageData> GraphicsContext3D::paintRenderingResultsToImageData(
 
   RefPtr<ImageData> imageData =
       ImageData::create(IntSize(m_currentWidth, m_currentHeight));
-  unsigned char* pixels = imageData->data()->data()->data();
+  unsigned char* pixels = imageData->data()->data();
   int totalBytes = 4 * m_currentWidth * m_currentHeight;
 
   readRenderingResults(pixels, totalBytes);

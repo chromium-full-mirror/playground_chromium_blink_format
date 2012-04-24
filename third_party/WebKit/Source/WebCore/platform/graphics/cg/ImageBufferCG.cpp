@@ -351,7 +351,7 @@ void ImageBuffer::clip(GraphicsContext* contextToClip,
                         -rect.y() - rect.height());
 }
 
-PassRefPtr<ByteArray> ImageBuffer::getUnmultipliedImageData(
+PassRefPtr<Uint8ClampedArray> ImageBuffer::getUnmultipliedImageData(
     const IntRect& rect,
     CoordinateSystem coordinateSystem) const {
   if (m_context->isAcceleratedContext()) {
@@ -365,7 +365,7 @@ PassRefPtr<ByteArray> ImageBuffer::getUnmultipliedImageData(
       coordinateSystem == LogicalCoordinateSystem ? m_resolutionScale : 1);
 }
 
-PassRefPtr<ByteArray> ImageBuffer::getPremultipliedImageData(
+PassRefPtr<Uint8ClampedArray> ImageBuffer::getPremultipliedImageData(
     const IntRect& rect,
     CoordinateSystem coordinateSystem) const {
   if (m_context->isAcceleratedContext()) {
@@ -380,7 +380,7 @@ PassRefPtr<ByteArray> ImageBuffer::getPremultipliedImageData(
 }
 
 void ImageBuffer::putByteArray(Multiply multiplied,
-                               ByteArray* source,
+                               Uint8ClampedArray* source,
                                const IntSize& sourceSize,
                                const IntRect& sourceRect,
                                const IntPoint& destPoint,
@@ -524,7 +524,7 @@ String ImageBuffer::toDataURL(const String& mimeType,
   RetainPtr<CFStringRef> uti = utiFromMIMEType(mimeType);
   ASSERT(uti);
 
-  RefPtr<ByteArray> premultipliedData;
+  RefPtr<Uint8ClampedArray> premultipliedData;
   RetainPtr<CGImageRef> image;
 
   if (CFEqual(uti.get(), jpegUTI())) {
@@ -577,7 +577,7 @@ String ImageDataToDataURL(const ImageData& source,
   RetainPtr<CGImageRef> image;
   RetainPtr<CGDataProviderRef> dataProvider;
 
-  unsigned char* data = source.data()->data()->data();
+  unsigned char* data = source.data()->data();
   RetainPtr<CFStringRef> uti = utiFromMIMEType(mimeType);
   ASSERT(uti);
   Vector<uint8_t> dataVector;

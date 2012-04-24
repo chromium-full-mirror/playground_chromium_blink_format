@@ -119,14 +119,14 @@ GraphicsContext* ImageBuffer::context() const {
   return m_context.get();
 }
 
-PassRefPtr<ByteArray> ImageBuffer::getUnmultipliedImageData(
+PassRefPtr<Uint8ClampedArray> ImageBuffer::getUnmultipliedImageData(
     const IntRect& rect,
     CoordinateSystem) const {
   notImplemented();
   return 0;
 }
 
-PassRefPtr<ByteArray> ImageBuffer::getPremultipliedImageData(
+PassRefPtr<Uint8ClampedArray> ImageBuffer::getPremultipliedImageData(
     const IntRect& rect,
     CoordinateSystem) const {
   notImplemented();
@@ -134,7 +134,7 @@ PassRefPtr<ByteArray> ImageBuffer::getPremultipliedImageData(
 }
 
 void ImageBuffer::putByteArray(Multiply multiplied,
-                               ByteArray* source,
+                               Uint8ClampedArray* source,
                                const IntSize& sourceSize,
                                const IntRect& sourceRect,
                                const IntPoint& destPoint,

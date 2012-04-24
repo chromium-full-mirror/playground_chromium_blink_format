@@ -30,8 +30,8 @@
 #include "RenderTreeAsText.h"
 #include "TextStream.h"
 
-#include <wtf/ByteArray.h>
 #include <wtf/ParallelJobs.h>
+#include <wtf/Uint8ClampedArray.h>
 
 namespace WebCore {
 
@@ -217,19 +217,19 @@ static ALWAYS_INLINE unsigned char clampRGBAValue(float channel,
 }
 
 template <bool preserveAlphaValues>
-ALWAYS_INLINE void setDestinationPixels(ByteArray* image,
+ALWAYS_INLINE void setDestinationPixels(Uint8ClampedArray* image,
                                         int& pixel,
                                         float* totals,
                                         float divisor,
                                         float bias,
-                                        ByteArray* src) {
+                                        Uint8ClampedArray* src) {
   unsigned char maxAlpha =
       preserveAlphaValues ? 255 : clampRGBAValue(totals[3] / divisor + bias);
   for (int i = 0; i < 3; ++i)
     image->set(pixel++, clampRGBAValue(totals[i] / divisor + bias, maxAlpha));
 
   if (preserveAlphaValues) {
-    image->set(pixel, src->get(pixel));
+    image->set(pixel, src->item(pixel));
     ++pixel;
   } else
     image->set(pixel++, maxAlpha);
@@ -274,17 +274,17 @@ ALWAYS_INLINE void FEConvolveMatrix::fastSetInteriorPixels(
       while (kernelValue >= 0) {
         totals[0] +=
             m_kernelMatrix[kernelValue] *
-            static_cast<float>(paintingData.srcPixelArray->get(kernelPixel++));
+            static_cast<float>(paintingData.srcPixelArray->item(kernelPixel++));
         totals[1] +=
             m_kernelMatrix[kernelValue] *
-            static_cast<float>(paintingData.srcPixelArray->get(kernelPixel++));
+            static_cast<float>(paintingData.srcPixelArray->item(kernelPixel++));
         totals[2] +=
             m_kernelMatrix[kernelValue] *
-            static_cast<float>(paintingData.srcPixelArray->get(kernelPixel++));
+            static_cast<float>(paintingData.srcPixelArray->item(kernelPixel++));
         if (!preserveAlphaValues)
           totals[3] +=
               m_kernelMatrix[kernelValue] *
-              static_cast<float>(paintingData.srcPixelArray->get(kernelPixel));
+              static_cast<float>(paintingData.srcPixelArray->item(kernelPixel));
         ++kernelPixel;
         --kernelValue;
         if (!--width) {
@@ -372,18 +372,18 @@ void FEConvolveMatrix::fastSetOuterPixels(PaintingData& paintingData,
         if (pixelIndex >= 0) {
           totals[0] +=
               m_kernelMatrix[kernelValue] *
-              static_cast<float>(paintingData.srcPixelArray->get(pixelIndex));
+              static_cast<float>(paintingData.srcPixelArray->item(pixelIndex));
           totals[1] += m_kernelMatrix[kernelValue] *
                        static_cast<float>(
-                           paintingData.srcPixelArray->get(pixelIndex + 1));
+                           paintingData.srcPixelArray->item(pixelIndex + 1));
           totals[2] += m_kernelMatrix[kernelValue] *
                        static_cast<float>(
-                           paintingData.srcPixelArray->get(pixelIndex + 2));
+                           paintingData.srcPixelArray->item(pixelIndex + 2));
         }
         if (!preserveAlphaValues && pixelIndex >= 0)
           totals[3] += m_kernelMatrix[kernelValue] *
                        static_cast<float>(
-                           paintingData.srcPixelArray->get(pixelIndex + 3));
+                           paintingData.srcPixelArray->item(pixelIndex + 3));
         ++kernelPixelX;
         --kernelValue;
         if (!--width) {
@@ -442,7 +442,7 @@ void FEConvolveMatrix::setInteriorPixelsWorker(InteriorPixelParameters* param) {
 void FEConvolveMatrix::platformApplySoftware() {
   FilterEffect* in = inputEffect(0);
 
-  ByteArray* resultImage;
+  Uint8ClampedArray* resultImage;
   if (m_preserveAlpha)
     resultImage = createUnmultipliedImageResult();
   else
@@ -453,7 +453,7 @@ void FEConvolveMatrix::platformApplySoftware() {
   IntRect effectDrawingRect =
       requestedRegionOfInputImageData(in->absolutePaintRect());
 
-  RefPtr<ByteArray> srcPixelArray;
+  RefPtr<Uint8ClampedArray> srcPixelArray;
   if (m_preserveAlpha)
     srcPixelArray = in->asUnmultipliedImage(effectDrawingRect);
   else
