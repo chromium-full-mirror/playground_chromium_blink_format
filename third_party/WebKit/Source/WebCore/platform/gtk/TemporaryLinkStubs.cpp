@@ -57,13 +57,4 @@ float userIdleTime() {
   return FLT_MAX;
 }  // return an arbitrarily high userIdleTime so that releasing pages from the
    // page cache isn't postponed
-void setCookieStoragePrivateBrowsingEnabled(bool) {
-  notImplemented();
-}
-void startObservingCookieChanges() {
-  notImplemented();
-}
-void stopObservingCookieChanges() {
-  notImplemented();
-}
 }
