@@ -36,7 +36,7 @@ namespace WebCore {
 
 class CSSStyleSelector;
 class CSSValue;
-class CSSStyleApplyProperty;
+class StyleBuilder;
 
 class PropertyHandler {
  public:
@@ -71,11 +71,11 @@ class PropertyHandler {
   ApplyFunction m_apply;
 };
 
-class CSSStyleApplyProperty {
-  WTF_MAKE_NONCOPYABLE(CSSStyleApplyProperty);
+class StyleBuilder {
+  WTF_MAKE_NONCOPYABLE(StyleBuilder);
 
  public:
-  static const CSSStyleApplyProperty& sharedCSSStyleApplyProperty();
+  static const StyleBuilder& sharedStyleBuilder();
 
   const PropertyHandler& propertyHandler(CSSPropertyID property) const {
     ASSERT(valid(property));
@@ -83,7 +83,7 @@ class CSSStyleApplyProperty {
   }
 
  private:
-  CSSStyleApplyProperty();
+  StyleBuilder();
   static int index(CSSPropertyID property) {
     return property - firstCSSProperty;
   }

@@ -64,8 +64,7 @@ class ApplyPropertyExpanding {
     if (id == CSSPropertyInvalid)
       return;
 
-    const CSSStyleApplyProperty& table =
-        CSSStyleApplyProperty::sharedCSSStyleApplyProperty();
+    const StyleBuilder& table = StyleBuilder::sharedStyleBuilder();
     const PropertyHandler& handler = table.propertyHandler(id);
     if (handler.isValid())
       handler.applyInheritValue(selector);
@@ -84,8 +83,7 @@ class ApplyPropertyExpanding {
     if (id == CSSPropertyInvalid)
       return;
 
-    const CSSStyleApplyProperty& table =
-        CSSStyleApplyProperty::sharedCSSStyleApplyProperty();
+    const StyleBuilder& table = StyleBuilder::sharedStyleBuilder();
     const PropertyHandler& handler = table.propertyHandler(id);
     if (handler.isValid())
       handler.applyInitialValue(selector);
@@ -104,8 +102,7 @@ class ApplyPropertyExpanding {
     if (id == CSSPropertyInvalid)
       return;
 
-    const CSSStyleApplyProperty& table =
-        CSSStyleApplyProperty::sharedCSSStyleApplyProperty();
+    const StyleBuilder& table = StyleBuilder::sharedStyleBuilder();
     const PropertyHandler& handler = table.propertyHandler(id);
     if (handler.isValid())
       handler.applyValue(selector, value);
@@ -2050,13 +2047,12 @@ class ApplyPropertyFlex {
   }
 };
 
-const CSSStyleApplyProperty&
-CSSStyleApplyProperty::sharedCSSStyleApplyProperty() {
-  DEFINE_STATIC_LOCAL(CSSStyleApplyProperty, cssStyleApplyPropertyInstance, ());
-  return cssStyleApplyPropertyInstance;
+const StyleBuilder& StyleBuilder::sharedStyleBuilder() {
+  DEFINE_STATIC_LOCAL(StyleBuilder, styleBuilderInstance, ());
+  return styleBuilderInstance;
 }
 
-CSSStyleApplyProperty::CSSStyleApplyProperty() {
+StyleBuilder::StyleBuilder() {
   for (int i = 0; i < numCSSProperties; ++i)
     m_propertyMap[i] = PropertyHandler();
 
