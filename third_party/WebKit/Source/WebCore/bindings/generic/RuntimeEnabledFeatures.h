@@ -254,11 +254,20 @@ class RuntimeEnabledFeatures {
     isMediaStreamEnabled = isEnabled;
   }
   static bool webkitGetUserMediaEnabled() { return isMediaStreamEnabled; }
-  static bool webkitDeprecatedPeerConnectionEnabled() {
-    return isMediaStreamEnabled;
-  }
   static bool webkitMediaStreamEnabled() { return isMediaStreamEnabled; }
-  static bool webkitPeerConnection00Enabled() { return isMediaStreamEnabled; }
+
+  static bool peerConnectionEnabled() {
+    return isMediaStreamEnabled && isPeerConnectionEnabled;
+  }
+  static void setPeerConnectionEnabled(bool isEnabled) {
+    isPeerConnectionEnabled = isEnabled;
+  }
+  static bool webkitDeprecatedPeerConnectionEnabled() {
+    return peerConnectionEnabled();
+  }
+  static bool webkitPeerConnection00Enabled() {
+    return peerConnectionEnabled();
+  }
 #endif
 
 #if ENABLE(GAMEPAD)
@@ -350,6 +359,7 @@ class RuntimeEnabledFeatures {
 
 #if ENABLE(MEDIA_STREAM)
   static bool isMediaStreamEnabled;
+  static bool isPeerConnectionEnabled;
 #endif
 
 #if ENABLE(GAMEPAD)
