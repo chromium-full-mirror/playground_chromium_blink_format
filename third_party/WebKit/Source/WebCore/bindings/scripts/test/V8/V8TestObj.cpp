@@ -246,7 +246,7 @@ static v8::Handle<v8::Value> sequenceAttrAttrGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.sequenceAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  return v8Array(imp->sequenceAttr());
+  return v8Array(imp->sequenceAttr(), info.GetIsolate());
 }
 
 static void sequenceAttrAttrSetter(v8::Local<v8::String> name,
@@ -1542,7 +1542,7 @@ static v8::Handle<v8::Value> methodReturningSequenceCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(int, intArg, toInt32(MAYBE_MISSING_PARAMETER(
                                    args, 0, DefaultIsUndefined)));
-  return v8Array(imp->methodReturningSequence(intArg));
+  return v8Array(imp->methodReturningSequence(intArg), args.GetIsolate());
 }
 
 static v8::Handle<v8::Value> methodThatRequiresAllArgsAndThrowsCallback(
