@@ -37,6 +37,7 @@ class CachedCSSStyleSheet;
 class CachedResourceLoader;
 class Document;
 class MediaQuerySet;
+class SecurityOrigin;
 class StyleRuleBase;
 class StyleRuleImport;
 struct CSSNamespace;
@@ -84,8 +85,8 @@ class StyleSheetInternal : public RefCounted<StyleSheetInternal> {
 
   void styleSheetChanged();
 
+  void parseUserStyleSheet(const CachedCSSStyleSheet*, const SecurityOrigin*);
   bool parseString(const String&);
-
   bool parseStringAtLine(const String&, int startLineNumber);
 
   bool isLoading() const;

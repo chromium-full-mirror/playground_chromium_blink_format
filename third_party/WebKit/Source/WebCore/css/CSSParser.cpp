@@ -177,7 +177,9 @@ CSSParserContext::CSSParserContext(CSSParserMode mode)
     : mode(mode),
       isHTMLDocument(false),
       isCSSCustomFilterEnabled(false),
-      isCSSRegionsEnabled(false) {}
+      isCSSRegionsEnabled(false),
+      needsSiteSpecificQuirks(false),
+      enforcesCSSMIMETypeInNoQuirksMode(true) {}
 
 CSSParserContext::CSSParserContext(Document* document)
     : baseURL(document->baseURL()),
@@ -187,7 +189,13 @@ CSSParserContext::CSSParserContext(Document* document)
           document->settings()
               ? document->settings()->isCSSCustomFilterEnabled()
               : false),
-      isCSSRegionsEnabled(document->cssRegionsEnabled()) {}
+      isCSSRegionsEnabled(document->cssRegionsEnabled()),
+      needsSiteSpecificQuirks(
+          document->settings() ? document->settings()->needsSiteSpecificQuirks()
+                               : false),
+      enforcesCSSMIMETypeInNoQuirksMode(
+          !document->settings() ||
+          document->settings()->enforceCSSMIMETypeInNoQuirksMode()) {}
 
 CSSParser::CSSParser(const CSSParserContext& context)
     : m_context(context),
