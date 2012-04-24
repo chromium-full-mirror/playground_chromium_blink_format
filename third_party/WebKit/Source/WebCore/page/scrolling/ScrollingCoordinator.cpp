@@ -343,7 +343,8 @@ void ScrollingCoordinator::updateShouldUpdateScrollLayerPositionOnMainThread() {
   // FIXME: Having fixed objects on the page should not trigger the slow path.
   setShouldUpdateScrollLayerPositionOnMainThread(
       m_forceMainThreadScrollLayerPositionUpdates ||
-      frameView->hasSlowRepaintObjects() || frameView->hasFixedObjects());
+      frameView->hasSlowRepaintObjects() || frameView->hasFixedObjects() ||
+      m_page->mainFrame()->document()->isImageDocument());
 }
 
 void ScrollingCoordinator::setForceMainThreadScrollLayerPositionUpdates(
