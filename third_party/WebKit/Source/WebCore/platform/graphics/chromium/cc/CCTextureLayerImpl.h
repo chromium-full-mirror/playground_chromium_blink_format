@@ -64,7 +64,6 @@ class CCTextureLayerImpl : public CCLayerImpl {
 
   unsigned textureId() const { return m_textureId; }
   void setTextureId(unsigned id) { m_textureId = id; }
-  void setHasAlpha(bool hasAlpha) { m_hasAlpha = hasAlpha; }
   void setPremultipliedAlpha(bool premultipliedAlpha) {
     m_premultipliedAlpha = premultipliedAlpha;
   }
@@ -80,7 +79,6 @@ class CCTextureLayerImpl : public CCLayerImpl {
   }
 
   unsigned m_textureId;
-  bool m_hasAlpha;
   bool m_premultipliedAlpha;
   bool m_flipped;
   FloatRect m_uvRect;

@@ -39,7 +39,6 @@ class CCTextureDrawQuad : public CCDrawQuad {
   static PassOwnPtr<CCTextureDrawQuad> create(const CCSharedQuadState*,
                                               const IntRect&,
                                               unsigned textureId,
-                                              bool hasAlpha,
                                               bool premultipliedAlpha,
                                               const FloatRect& uvRect,
                                               bool flipped,
@@ -47,7 +46,6 @@ class CCTextureDrawQuad : public CCDrawQuad {
                                               unsigned ioSurfaceTextureId);
 
   unsigned textureId() const { return m_textureId; }
-  bool hasAlpha() const { return m_hasAlpha; }
   bool premultipliedAlpha() const { return m_premultipliedAlpha; }
   FloatRect uvRect() const { return m_uvRect; }
   bool flipped() const { return m_flipped; }
@@ -59,7 +57,6 @@ class CCTextureDrawQuad : public CCDrawQuad {
   CCTextureDrawQuad(const CCSharedQuadState*,
                     const IntRect&,
                     unsigned texture_id,
-                    bool hasAlpha,
                     bool premultipliedAlpha,
                     const FloatRect& uvRect,
                     bool flipped,
@@ -67,7 +64,6 @@ class CCTextureDrawQuad : public CCDrawQuad {
                     unsigned ioSurfaceTextureId);
 
   unsigned m_textureId;
-  bool m_hasAlpha;
   bool m_premultipliedAlpha;
   FloatRect m_uvRect;
   bool m_flipped;
