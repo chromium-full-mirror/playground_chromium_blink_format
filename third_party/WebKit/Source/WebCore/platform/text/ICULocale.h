@@ -57,8 +57,9 @@ class ICULocale {
   // For LocalizedDate
   double parseLocalizedDate(const String&);
   String formatLocalizedDate(const DateComponents&);
-
 #if ENABLE(CALENDAR_PICKER)
+  String localizedDateFormatText();
+
   // For LocalizedCalendar
   const Vector<String>& monthLabels();
   const Vector<String>& weekDayShortLabels();
@@ -81,6 +82,7 @@ class ICULocale {
   bool initializeShortDateFormat();
 
 #if ENABLE(CALENDAR_PICKER)
+  void initializeLocalizedDateFormatText();
   PassOwnPtr<Vector<String>> createLabelVector(UDateFormatSymbolType,
                                                int32_t startIndex,
                                                int32_t size);
@@ -105,6 +107,7 @@ class ICULocale {
   bool m_didCreateShortDateFormat;
 
 #if ENABLE(CALENDAR_PICKER)
+  String m_localizedDateFormatText;
   OwnPtr<Vector<String>> m_monthLabels;
   OwnPtr<Vector<String>> m_weekDayShortLabels;
   unsigned m_firstDayOfWeek;
