@@ -671,7 +671,7 @@ void RenderThemeQtMobile::computeSizeBasedOnStyle(
     renderStyle->setMinHeight(Length(size.height(), Fixed));
 }
 
-void RenderThemeQtMobile::adjustButtonStyle(StyleResolver* selector,
+void RenderThemeQtMobile::adjustButtonStyle(StyleResolver*,
                                             RenderStyle* style,
                                             Element*) const {
   // Ditch the border.
@@ -768,10 +768,10 @@ bool RenderThemeQtMobile::paintTextField(RenderObject* o,
   return false;
 }
 
-void RenderThemeQtMobile::adjustMenuListStyle(StyleResolver* selector,
+void RenderThemeQtMobile::adjustMenuListStyle(StyleResolver* styleResolver,
                                               RenderStyle* style,
                                               Element* e) const {
-  RenderThemeQt::adjustMenuListStyle(selector, style, e);
+  RenderThemeQt::adjustMenuListStyle(styleResolver, style, e);
   style->setPaddingLeft(Length(menuListPadding, Fixed));
 }
 

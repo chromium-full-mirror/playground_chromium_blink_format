@@ -2855,12 +2855,12 @@ PassRefPtr<RenderStyle> RenderObject::getUncachedPseudoStyle(
   Element* element = toElement(n);
 
   if (pseudo == FIRST_LINE_INHERITED) {
-    RefPtr<RenderStyle> result = document()->styleSelector()->styleForElement(
+    RefPtr<RenderStyle> result = document()->styleResolver()->styleForElement(
         element, parentStyle, DisallowStyleSharing);
     result->setStyleType(FIRST_LINE_INHERITED);
     return result.release();
   }
-  return document()->styleSelector()->pseudoStyleForElement(pseudo, element,
+  return document()->styleResolver()->pseudoStyleForElement(pseudo, element,
                                                             parentStyle);
 }
 

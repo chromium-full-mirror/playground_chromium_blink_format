@@ -245,11 +245,11 @@ bool RenderThemeWinCE::paintTextField(RenderObject* o,
   return false;
 }
 
-void RenderThemeWinCE::adjustMenuListStyle(StyleResolver* selector,
+void RenderThemeWinCE::adjustMenuListStyle(StyleResolver* styleResolver,
                                            RenderStyle* style,
                                            Element* e) const {
   style->resetBorder();
-  adjustMenuListButtonStyle(selector, style, e);
+  adjustMenuListButtonStyle(styleResolver, style, e);
 }
 
 bool RenderThemeWinCE::paintMenuList(RenderObject* o,
@@ -388,7 +388,7 @@ void RenderThemeWinCE::adjustButtonInnerStyle(RenderStyle* style) const
     style->setPaddingLeft(Length(3, Fixed));
 }
 
-void RenderThemeWinCE::adjustSearchFieldStyle(StyleResolver* selector, RenderStyle* style, Element* e) const
+void RenderThemeWinCE::adjustSearchFieldStyle(StyleResolver* styleResolver, RenderStyle* style, Element* e) const
 {
     // Override padding size to match AppKit text positioning.
     const int padding = 1;
@@ -434,27 +434,26 @@ bool RenderThemeWinCE::paintSearchFieldCancelButton(RenderObject* o,
   return false;
 }
 
-void RenderThemeWinCE::adjustSearchFieldCancelButtonStyle(
-    StyleResolver* selector,
-    RenderStyle* style,
-    Element* e) const {
+void RenderThemeWinCE::adjustSearchFieldCancelButtonStyle(StyleResolver*,
+                                                          RenderStyle* style,
+                                                          Element*) const {
   IntSize cancelSize(13, 11);
   style->setWidth(Length(cancelSize.width(), Fixed));
   style->setHeight(Length(cancelSize.height(), Fixed));
 }
 
-void RenderThemeWinCE::adjustSearchFieldDecorationStyle(StyleResolver* selector,
+void RenderThemeWinCE::adjustSearchFieldDecorationStyle(StyleResolver*,
                                                         RenderStyle* style,
-                                                        Element* e) const {
+                                                        Element*) const {
   IntSize emptySize(1, 11);
   style->setWidth(Length(emptySize.width(), Fixed));
   style->setHeight(Length(emptySize.height(), Fixed));
 }
 
 void RenderThemeWinCE::adjustSearchFieldResultsDecorationStyle(
-    StyleResolver* selector,
+    StyleResolver*,
     RenderStyle* style,
-    Element* e) const {
+    Element*) const {
   IntSize magnifierSize(15, 11);
   style->setWidth(Length(magnifierSize.width(), Fixed));
   style->setHeight(Length(magnifierSize.height(), Fixed));
@@ -468,10 +467,9 @@ bool RenderThemeWinCE::paintSearchFieldResultsDecoration(
   return false;
 }
 
-void RenderThemeWinCE::adjustSearchFieldResultsButtonStyle(
-    StyleResolver* selector,
-    RenderStyle* style,
-    Element* e) const {
+void RenderThemeWinCE::adjustSearchFieldResultsButtonStyle(StyleResolver*,
+                                                           RenderStyle* style,
+                                                           Element*) const {
   IntSize magnifierSize(15, 11);
   style->setWidth(Length(magnifierSize.width(), Fixed));
   style->setHeight(Length(magnifierSize.height(), Fixed));
@@ -484,9 +482,9 @@ bool RenderThemeWinCE::paintSearchFieldResultsButton(RenderObject* o,
   return false;
 }
 
-void RenderThemeWinCE::adjustMenuListButtonStyle(StyleResolver* selector,
+void RenderThemeWinCE::adjustMenuListButtonStyle(StyleResolver*,
                                                  RenderStyle* style,
-                                                 Element* e) const {
+                                                 Element*) const {
   // These are the paddings needed to place the text correctly in the <select>
   // box
   const int dropDownBoxPaddingTop = 2;
@@ -595,9 +593,9 @@ bool RenderThemeWinCE::paintSliderThumb(RenderObject* o,
   return rc;
 }
 
-void RenderThemeWinCE::adjustSearchFieldStyle(StyleResolver* selector,
+void RenderThemeWinCE::adjustSearchFieldStyle(StyleResolver*,
                                               RenderStyle* style,
-                                              Element* e) const {
+                                              Element*) const {
   const int padding = 1;
   style->setPaddingLeft(Length(padding, Fixed));
   style->setPaddingRight(Length(padding, Fixed));

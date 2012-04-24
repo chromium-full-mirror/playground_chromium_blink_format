@@ -268,9 +268,9 @@ bool RenderThemeWx::supportsFocus(ControlPart part) const {
   }
 }
 
-void RenderThemeWx::adjustButtonStyle(StyleResolver* selector,
+void RenderThemeWx::adjustButtonStyle(StyleResolver*,
                                       RenderStyle* style,
-                                      Element* e) const {
+                                      Element*) const {
   addIntrinsicMargins(style);
 }
 

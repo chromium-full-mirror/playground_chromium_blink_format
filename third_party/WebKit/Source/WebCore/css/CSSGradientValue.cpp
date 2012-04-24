@@ -117,7 +117,7 @@ void CSSGradientValue::addStops(Gradient* gradient,
     for (unsigned i = 0; i < m_stops.size(); i++) {
       const CSSGradientColorStop& stop = m_stops[i];
       Color color =
-          renderer->document()->styleSelector()->colorFromPrimitiveValue(
+          renderer->document()->styleResolver()->colorFromPrimitiveValue(
               stop.m_color.get());
 
       float offset;
@@ -154,7 +154,7 @@ void CSSGradientValue::addStops(Gradient* gradient,
     const CSSGradientColorStop& stop = m_stops[i];
 
     stops[i].color =
-        renderer->document()->styleSelector()->colorFromPrimitiveValue(
+        renderer->document()->styleResolver()->colorFromPrimitiveValue(
             stop.m_color.get());
 
     if (stop.m_position) {

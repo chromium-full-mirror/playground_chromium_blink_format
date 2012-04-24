@@ -521,17 +521,18 @@ bool RenderThemeChromiumSkia::paintMediaMuteButton(RenderObject* object,
 #endif
 }
 
-void RenderThemeChromiumSkia::adjustMenuListStyle(StyleResolver* selector,
+void RenderThemeChromiumSkia::adjustMenuListStyle(StyleResolver*,
                                                   RenderStyle* style,
-                                                  WebCore::Element* e) const {
+                                                  WebCore::Element*) const {
   // Height is locked to auto on all browsers.
   style->setLineHeight(RenderStyle::initialLineHeight());
 }
 
-void RenderThemeChromiumSkia::adjustMenuListButtonStyle(StyleResolver* selector,
-                                                        RenderStyle* style,
-                                                        Element* e) const {
-  adjustMenuListStyle(selector, style, e);
+void RenderThemeChromiumSkia::adjustMenuListButtonStyle(
+    StyleResolver* styleResolver,
+    RenderStyle* style,
+    Element* e) const {
+  adjustMenuListStyle(styleResolver, style, e);
 }
 
 // Used to paint styled menulists (i.e. with a non-default border)

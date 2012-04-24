@@ -274,8 +274,8 @@ void RenderSVGInlineText::computeNewScaledFontForStyle(RenderObject* renderer,
   Document* document = renderer->document();
   ASSERT(document);
 
-  StyleResolver* styleSelector = document->styleSelector();
-  ASSERT(styleSelector);
+  StyleResolver* styleResolver = document->styleResolver();
+  ASSERT(styleResolver);
 
   // Alter font-size to the right on-screen value to avoid scaling the glyphs
   // themselves, except when GeometricPrecision is specified
@@ -301,7 +301,7 @@ void RenderSVGInlineText::computeNewScaledFontForStyle(RenderObject* renderer,
           fontDescription.computedSize(), DoNotUseSmartMinimumForFontSize));
 
   scaledFont = Font(fontDescription, 0, 0);
-  scaledFont.update(styleSelector->fontSelector());
+  scaledFont.update(styleResolver->fontSelector());
 }
 }
 

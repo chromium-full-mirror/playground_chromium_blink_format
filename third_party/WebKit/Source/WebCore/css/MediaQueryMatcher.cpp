@@ -74,11 +74,11 @@ PassOwnPtr<MediaQueryEvaluator> MediaQueryMatcher::prepareEvaluator() const {
   if (!documentElement)
     return nullptr;
 
-  StyleResolver* styleSelector = m_document->styleSelector();
-  if (!styleSelector)
+  StyleResolver* styleResolver = m_document->styleResolver();
+  if (!styleResolver)
     return nullptr;
 
-  RefPtr<RenderStyle> rootStyle = styleSelector->styleForElement(
+  RefPtr<RenderStyle> rootStyle = styleResolver->styleForElement(
       documentElement, 0 /*defaultParent*/, DisallowStyleSharing,
       MatchOnlyUserAgentRules);
 
@@ -130,7 +130,7 @@ void MediaQueryMatcher::removeListener(MediaQueryListListener* listener,
   }
 }
 
-void MediaQueryMatcher::styleSelectorChanged() {
+void MediaQueryMatcher::styleResolverChanged() {
   ASSERT(m_document);
 
   ScriptState* scriptState = mainWorldScriptState(m_document->frame());

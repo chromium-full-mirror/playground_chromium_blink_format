@@ -123,7 +123,7 @@ static bool applyRestrictor(MediaQuery::Restrictor r, bool value) {
 }
 
 bool MediaQueryEvaluator::eval(const MediaQuerySet* querySet,
-                               StyleResolver* styleSelector) const {
+                               StyleResolver* styleResolver) const {
   if (!querySet)
     return true;
 
@@ -146,8 +146,8 @@ bool MediaQueryEvaluator::eval(const MediaQuerySet* querySet,
       size_t j = 0;
       for (; j < exps->size(); ++j) {
         bool exprResult = eval(exps->at(j).get());
-        if (styleSelector && exps->at(j)->isViewportDependent())
-          styleSelector->addViewportDependentMediaQueryResult(exps->at(j).get(),
+        if (styleResolver && exps->at(j)->isViewportDependent())
+          styleResolver->addViewportDependentMediaQueryResult(exps->at(j).get(),
                                                               exprResult);
         if (!exprResult)
           break;

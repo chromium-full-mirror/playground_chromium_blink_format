@@ -549,7 +549,7 @@ void Frame::setPrinting(bool printing,
   m_doc->setPrinting(printing);
   view()->adjustMediaTypeForPrinting(printing);
 
-  m_doc->styleSelectorChanged(RecalcStyleImmediately);
+  m_doc->styleResolverChanged(RecalcStyleImmediately);
   if (printing)
     view()->forceLayoutForPagination(pageSize, originalPageSize,
                                      maximumShrinkRatio, shouldAdjustViewSize);

@@ -546,7 +546,7 @@ void InspectorCSSAgent::recalcStyleForPseudoStateIfNeeded(
   m_lastPseudoState = forcePseudoState;
   m_lastElementWithPseudoState = element;
   if (needStyleRecalc)
-    element->ownerDocument()->styleSelectorChanged(RecalcStyleImmediately);
+    element->ownerDocument()->styleResolverChanged(RecalcStyleImmediately);
 }
 
 void InspectorCSSAgent::getMatchedStylesForNode(
@@ -567,10 +567,10 @@ void InspectorCSSAgent::getMatchedStylesForNode(
       element, forcedPseudoClasses ? forcedPseudoClasses->get() : 0);
 
   // Matched rules.
-  StyleResolver* selector = element->ownerDocument()->styleSelector();
+  StyleResolver* styleResolver = element->ownerDocument()->styleResolver();
   RefPtr<CSSRuleList> matchedRules =
-      selector->styleRulesForElement(element, StyleResolver::AllCSSRules);
-  matchedCSSRules = buildArrayForRuleList(matchedRules.get(), selector);
+      styleResolver->styleRulesForElement(element, StyleResolver::AllCSSRules);
+  matchedCSSRules = buildArrayForRuleList(matchedRules.get(), styleResolver);
 
   // Pseudo elements.
   if (!includePseudo || *includePseudo) {
@@ -579,13 +579,15 @@ void InspectorCSSAgent::getMatchedStylesForNode(
     for (PseudoId pseudoId = FIRST_PUBLIC_PSEUDOID;
          pseudoId < AFTER_LAST_INTERNAL_PSEUDOID;
          pseudoId = static_cast<PseudoId>(pseudoId + 1)) {
-      RefPtr<CSSRuleList> matchedRules = selector->pseudoStyleRulesForElement(
-          element, pseudoId, StyleResolver::AllCSSRules);
+      RefPtr<CSSRuleList> matchedRules =
+          styleResolver->pseudoStyleRulesForElement(element, pseudoId,
+                                                    StyleResolver::AllCSSRules);
       if (matchedRules && matchedRules->length()) {
         RefPtr<TypeBuilder::CSS::PseudoIdRules> pseudoStyles =
             TypeBuilder::CSS::PseudoIdRules::create()
                 .setPseudoId(static_cast<int>(pseudoId))
-                .setRules(buildArrayForRuleList(matchedRules.get(), selector));
+                .setRules(
+                    buildArrayForRuleList(matchedRules.get(), styleResolver));
         pseudoElements->addItem(pseudoStyles.release());
       }
     }
@@ -600,14 +602,14 @@ void InspectorCSSAgent::getMatchedStylesForNode(
             TypeBuilder::Array<TypeBuilder::CSS::InheritedStyleEntry>::create();
     Element* parentElement = element->parentElement();
     while (parentElement) {
-      StyleResolver* parentSelector =
-          parentElement->ownerDocument()->styleSelector();
+      StyleResolver* parentStyleResolver =
+          parentElement->ownerDocument()->styleResolver();
       RefPtr<CSSRuleList> parentMatchedRules =
-          parentSelector->styleRulesForElement(parentElement,
-                                               StyleResolver::AllCSSRules);
+          parentStyleResolver->styleRulesForElement(parentElement,
+                                                    StyleResolver::AllCSSRules);
       RefPtr<TypeBuilder::CSS::InheritedStyleEntry> parentStyle =
           TypeBuilder::CSS::InheritedStyleEntry::create().setMatchedCSSRules(
-              buildArrayForRuleList(parentMatchedRules.get(), selector));
+              buildArrayForRuleList(parentMatchedRules.get(), styleResolver));
       if (parentElement->style() && parentElement->style()->length()) {
         InspectorStyleSheetForInlineStyle* styleSheet =
             asInspectorStyleSheet(parentElement);
@@ -1031,7 +1033,7 @@ TypeBuilder::CSS::CSSRule::Origin::Enum InspectorCSSAgent::detectOrigin(
 
 PassRefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>>
 InspectorCSSAgent::buildArrayForRuleList(CSSRuleList* ruleList,
-                                         StyleResolver* styleSelector) {
+                                         StyleResolver* styleResolver) {
   RefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>> result =
       TypeBuilder::Array<TypeBuilder::CSS::CSSRule>::create();
   if (!ruleList)
@@ -1050,7 +1052,7 @@ InspectorCSSAgent::buildArrayForRuleList(CSSRuleList* ruleList,
     // should return a StyleRule vector, not a CSSRuleList.
     if (!rule->parentStyleSheet()) {
       rule =
-          styleSelector->ensureFullCSSOMWrapperForInspector(rule->styleRule());
+          styleResolver->ensureFullCSSOMWrapperForInspector(rule->styleRule());
       if (!rule)
         continue;
     }
@@ -1123,7 +1125,7 @@ void InspectorCSSAgent::clearPseudoState(bool recalcStyles) {
   if (recalcStyles && element) {
     Document* document = element->ownerDocument();
     if (document)
-      document->styleSelectorChanged(RecalcStyleImmediately);
+      document->styleResolverChanged(RecalcStyleImmediately);
   }
 }
 

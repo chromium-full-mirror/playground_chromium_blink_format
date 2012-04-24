@@ -289,7 +289,7 @@ void RenderThemeQStyle::computeSizeBasedOnStyle(
     renderStyle->setMinHeight(Length(size.height(), Fixed));
 }
 
-void RenderThemeQStyle::adjustButtonStyle(StyleResolver* selector,
+void RenderThemeQStyle::adjustButtonStyle(StyleResolver* styleResolver,
                                           RenderStyle* style,
                                           Element*) const {
   // Ditch the border.
@@ -319,7 +319,7 @@ void RenderThemeQStyle::adjustButtonStyle(StyleResolver* selector,
   fontFamily.setFamily(m_buttonFontFamily);
   fontDescription.setFamily(fontFamily);
   style->setFontDescription(fontDescription);
-  style->font().update(selector->fontSelector());
+  style->font().update(styleResolver->fontSelector());
   style->setLineHeight(RenderStyle::initialLineHeight());
   setButtonSize(style);
   setButtonPadding(style);
@@ -409,10 +409,10 @@ bool RenderThemeQStyle::paintTextField(RenderObject* o,
   return false;
 }
 
-void RenderThemeQStyle::adjustTextAreaStyle(StyleResolver* selector,
+void RenderThemeQStyle::adjustTextAreaStyle(StyleResolver* styleResolver,
                                             RenderStyle* style,
                                             Element* element) const {
-  adjustTextFieldStyle(selector, style, element);
+  adjustTextFieldStyle(styleResolver, style, element);
 }
 
 bool RenderThemeQStyle::paintTextArea(RenderObject* o,
@@ -470,7 +470,7 @@ bool RenderThemeQStyle::paintMenuList(RenderObject* o,
   return false;
 }
 
-void RenderThemeQStyle::adjustMenuListButtonStyle(StyleResolver* selector,
+void RenderThemeQStyle::adjustMenuListButtonStyle(StyleResolver* styleResolver,
                                                   RenderStyle* style,
                                                   Element* e) const {
   // WORKAROUND because html.css specifies -webkit-border-radius for <select> so
@@ -478,7 +478,7 @@ void RenderThemeQStyle::adjustMenuListButtonStyle(StyleResolver* selector,
   // see also http://bugs.webkit.org/show_bug.cgi?id=18399
   style->resetBorderRadius();
 
-  RenderThemeQt::adjustMenuListButtonStyle(selector, style, e);
+  RenderThemeQt::adjustMenuListButtonStyle(styleResolver, style, e);
 }
 
 bool RenderThemeQStyle::paintMenuListButton(RenderObject* o,
@@ -652,10 +652,10 @@ bool RenderThemeQStyle::paintSliderThumb(RenderObject* o,
   return false;
 }
 
-void RenderThemeQStyle::adjustSliderThumbStyle(StyleResolver* selector,
+void RenderThemeQStyle::adjustSliderThumbStyle(StyleResolver* styleResolver,
                                                RenderStyle* style,
                                                Element* element) const {
-  RenderTheme::adjustSliderThumbStyle(selector, style, element);
+  RenderTheme::adjustSliderThumbStyle(styleResolver, style, element);
   style->setBoxShadow(nullptr);
 }
 
@@ -666,11 +666,11 @@ bool RenderThemeQStyle::paintSearchField(RenderObject* o,
 }
 
 void RenderThemeQStyle::adjustSearchFieldDecorationStyle(
-    StyleResolver* selector,
+    StyleResolver* styleResolver,
     RenderStyle* style,
     Element* e) const {
   notImplemented();
-  RenderTheme::adjustSearchFieldDecorationStyle(selector, style, e);
+  RenderTheme::adjustSearchFieldDecorationStyle(styleResolver, style, e);
 }
 
 bool RenderThemeQStyle::paintSearchFieldDecoration(RenderObject* o,
@@ -681,11 +681,11 @@ bool RenderThemeQStyle::paintSearchFieldDecoration(RenderObject* o,
 }
 
 void RenderThemeQStyle::adjustSearchFieldResultsDecorationStyle(
-    StyleResolver* selector,
+    StyleResolver* styleResolver,
     RenderStyle* style,
     Element* e) const {
   notImplemented();
-  RenderTheme::adjustSearchFieldResultsDecorationStyle(selector, style, e);
+  RenderTheme::adjustSearchFieldResultsDecorationStyle(styleResolver, style, e);
 }
 
 bool RenderThemeQStyle::paintSearchFieldResultsDecoration(RenderObject* o,

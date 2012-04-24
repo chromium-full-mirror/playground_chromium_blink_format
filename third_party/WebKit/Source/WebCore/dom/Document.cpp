@@ -553,8 +553,8 @@ Document::Document(Frame* frame, const KURL& url, bool isXHTML, bool isHTML)
 
   m_gotoAnchorNeededAfterStylesheetsLoad = false;
 
-  m_didCalculateStyleSelector = false;
-  m_hasDirtyStyleSelector = false;
+  m_didCalculateStyleResolver = false;
+  m_hasDirtyStyleResolver = false;
   m_pendingStylesheets = 0;
   m_ignorePendingStylesheets = false;
   m_hasNodesWithPlaceholderStyle = false;
@@ -659,7 +659,7 @@ Document::~Document() {
   if (m_mediaQueryMatcher)
     m_mediaQueryMatcher->documentDestroyed();
 
-  clearStyleSelector();  // We need to destory CSSFontSelector before destroying
+  clearStyleResolver();  // We need to destory CSSFontSelector before destroying
                          // m_cachedResourceLoader.
   m_cachedResourceLoader.clear();
 
@@ -805,7 +805,7 @@ void Document::setDocType(PassRefPtr<DocumentType> docType) {
   if (m_docType)
     this->adoptIfNeeded(m_docType.get());
   // Doctype affects the interpretation of the stylesheets.
-  clearStyleSelector();
+  clearStyleResolver();
 }
 
 DOMImplementation* Document::implementation() {
@@ -827,7 +827,7 @@ void Document::childrenChanged(bool changedByParser,
   m_documentElement = newDocumentElement;
   // The root style used for media query matching depends on the document
   // element.
-  clearStyleSelector();
+  clearStyleResolver();
 }
 
 PassRefPtr<Element> Document::createElement(const AtomicString& name,
@@ -1300,7 +1300,7 @@ void Document::setContentLanguage(const String& language) {
   m_contentLanguage = language;
 
   // Recalculate style so language is used when selecting the initial font.
-  styleSelectorChanged(DeferRecalcStyle);
+  styleResolverChanged(DeferRecalcStyle);
 }
 
 void Document::setXMLVersion(const String& version, ExceptionCode& ec) {
@@ -1756,7 +1756,7 @@ void Document::recalcStyle(StyleChange change) {
   if (m_inStyleRecalc)
     return;  // Guard against re-entrancy. -dwh
 
-  if (m_hasDirtyStyleSelector)
+  if (m_hasDirtyStyleResolver)
     updateActiveStylesheets(RecalcStyleImmediately);
 
   InspectorInstrumentationCookie cookie =
@@ -1787,7 +1787,7 @@ void Document::recalcStyle(StyleChange change) {
     m_hasNodesWithPlaceholderStyle = false;
 
     RefPtr<RenderStyle> documentStyle = StyleResolver::styleForDocument(
-        this, m_styleSelector ? m_styleSelector->fontSelector() : 0);
+        this, m_styleResolver ? m_styleResolver->fontSelector() : 0);
     StyleChange ch = Node::diff(documentStyle.get(), renderer()->style(), this);
     if (ch != NoChange)
       renderer()->setStyle(documentStyle.release());
@@ -1821,7 +1821,7 @@ bail_out:
 
   // Pseudo element removal and similar may only work with these flags still
   // set. Reset them after the style recalc.
-  if (m_styleSelector)
+  if (m_styleResolver)
     resetCSSFeatureFlags();
 
   if (frameView) {
@@ -1912,7 +1912,7 @@ void Document::updateLayoutIgnorePendingStylesheets() {
     if (bodyElement && !bodyElement->renderer() &&
         m_pendingSheetLayout == NoLayoutWithPendingSheets) {
       m_pendingSheetLayout = DidLayoutWithPendingSheets;
-      styleSelectorChanged(RecalcStyleImmediately);
+      styleResolverChanged(RecalcStyleImmediately);
     } else if (m_hasNodesWithPlaceholderStyle)
       // If new nodes have been added or style recalc has been done with style
       // sheets still pending, some nodes
@@ -1933,7 +1933,7 @@ PassRefPtr<RenderStyle> Document::styleForElementIgnoringPendingStylesheets(
 
   bool oldIgnore = m_ignorePendingStylesheets;
   m_ignorePendingStylesheets = true;
-  RefPtr<RenderStyle> style = styleSelector()->styleForElement(
+  RefPtr<RenderStyle> style = styleResolver()->styleForElement(
       element,
       element->parentNode() ? element->parentNode()->computedStyle() : 0);
   m_ignorePendingStylesheets = oldIgnore;
@@ -1941,7 +1941,7 @@ PassRefPtr<RenderStyle> Document::styleForElementIgnoringPendingStylesheets(
 }
 
 PassRefPtr<RenderStyle> Document::styleForPage(int pageIndex) {
-  RefPtr<RenderStyle> style = styleSelector()->styleForPage(pageIndex);
+  RefPtr<RenderStyle> style = styleResolver()->styleForPage(pageIndex);
   return style.release();
 }
 
@@ -2028,31 +2028,31 @@ void Document::combineCSSFeatureFlags() {
   // the style may not work without these set (this is true at least with
   // before/after).
   m_usesSiblingRules =
-      m_usesSiblingRules || m_styleSelector->usesSiblingRules();
+      m_usesSiblingRules || m_styleResolver->usesSiblingRules();
   m_usesFirstLineRules =
-      m_usesFirstLineRules || m_styleSelector->usesFirstLineRules();
+      m_usesFirstLineRules || m_styleResolver->usesFirstLineRules();
   m_usesBeforeAfterRules =
-      m_usesBeforeAfterRules || m_styleSelector->usesBeforeAfterRules();
-  m_usesLinkRules = m_usesLinkRules || m_styleSelector->usesLinkRules();
+      m_usesBeforeAfterRules || m_styleResolver->usesBeforeAfterRules();
+  m_usesLinkRules = m_usesLinkRules || m_styleResolver->usesLinkRules();
 }
 
 void Document::resetCSSFeatureFlags() {
-  m_usesSiblingRules = m_styleSelector->usesSiblingRules();
-  m_usesFirstLineRules = m_styleSelector->usesFirstLineRules();
-  m_usesBeforeAfterRules = m_styleSelector->usesBeforeAfterRules();
-  m_usesLinkRules = m_styleSelector->usesLinkRules();
+  m_usesSiblingRules = m_styleResolver->usesSiblingRules();
+  m_usesFirstLineRules = m_styleResolver->usesFirstLineRules();
+  m_usesBeforeAfterRules = m_styleResolver->usesBeforeAfterRules();
+  m_usesLinkRules = m_styleResolver->usesLinkRules();
 }
 
-void Document::createStyleSelector() {
+void Document::createStyleResolver() {
   bool matchAuthorAndUserStyles = true;
   if (Settings* docSettings = settings())
     matchAuthorAndUserStyles = docSettings->authorAndUserStylesEnabled();
-  m_styleSelector = adoptPtr(new StyleResolver(this, matchAuthorAndUserStyles));
+  m_styleResolver = adoptPtr(new StyleResolver(this, matchAuthorAndUserStyles));
   combineCSSFeatureFlags();
 }
 
-inline void Document::clearStyleSelector() {
-  m_styleSelector.clear();
+inline void Document::clearStyleResolver() {
+  m_styleResolver.clear();
 }
 
 void Document::attach() {
@@ -2871,14 +2871,14 @@ StyleSheetInternal* Document::pageUserSheet() {
 void Document::clearPageUserSheet() {
   if (m_pageUserSheet) {
     m_pageUserSheet = 0;
-    styleSelectorChanged(DeferRecalcStyle);
+    styleResolverChanged(DeferRecalcStyle);
   }
 }
 
 void Document::updatePageUserSheet() {
   clearPageUserSheet();
   if (pageUserSheet())
-    styleSelectorChanged(RecalcStyleImmediately);
+    styleResolverChanged(RecalcStyleImmediately);
 }
 
 const Vector<RefPtr<StyleSheetInternal>>* Document::pageGroupUserSheets()
@@ -2926,21 +2926,21 @@ void Document::clearPageGroupUserSheets() {
   m_pageGroupUserSheetCacheValid = false;
   if (m_pageGroupUserSheets && m_pageGroupUserSheets->size()) {
     m_pageGroupUserSheets->clear();
-    styleSelectorChanged(DeferRecalcStyle);
+    styleResolverChanged(DeferRecalcStyle);
   }
 }
 
 void Document::updatePageGroupUserSheets() {
   clearPageGroupUserSheets();
   if (pageGroupUserSheets() && pageGroupUserSheets()->size())
-    styleSelectorChanged(RecalcStyleImmediately);
+    styleResolverChanged(RecalcStyleImmediately);
 }
 
 void Document::addUserSheet(PassRefPtr<StyleSheetInternal> userSheet) {
   if (!m_userSheets)
     m_userSheets = adoptPtr(new Vector<RefPtr<StyleSheetInternal>>);
   m_userSheets->append(userSheet);
-  styleSelectorChanged(RecalcStyleImmediately);
+  styleResolverChanged(RecalcStyleImmediately);
 }
 
 CSSStyleSheet* Document::elementSheet() {
@@ -2980,7 +2980,7 @@ void Document::processHttpEquiv(const String& equiv, const String& content) {
     // -dwh
     m_selectedStylesheetSet = content;
     m_preferredStylesheetSet = content;
-    styleSelectorChanged(DeferRecalcStyle);
+    styleResolverChanged(DeferRecalcStyle);
   } else if (equalIgnoringCase(equiv, "refresh")) {
     double delay;
     String url;
@@ -3262,7 +3262,7 @@ String Document::selectedStylesheetSet() const {
 
 void Document::setSelectedStylesheetSet(const String& aString) {
   m_selectedStylesheetSet = aString;
-  styleSelectorChanged(DeferRecalcStyle);
+  styleResolverChanged(DeferRecalcStyle);
 }
 
 // This method is called whenever a top-level stylesheet has finished loading.
@@ -3282,7 +3282,7 @@ void Document::removePendingSheet() {
   if (m_pendingStylesheets)
     return;
 
-  styleSelectorChanged(RecalcStyleIfNeeded);
+  styleResolverChanged(RecalcStyleIfNeeded);
 
   if (ScriptableDocumentParser* parser = scriptableDocumentParser())
     parser->executeScriptsWaitingForStylesheets();
@@ -3293,15 +3293,15 @@ void Document::removePendingSheet() {
 
 void Document::evaluateMediaQueryList() {
   if (m_mediaQueryMatcher)
-    m_mediaQueryMatcher->styleSelectorChanged();
+    m_mediaQueryMatcher->styleResolverChanged();
 }
 
-void Document::styleSelectorChanged(StyleSelectorUpdateFlag updateFlag) {
+void Document::styleResolverChanged(StyleResolverUpdateFlag updateFlag) {
   // Don't bother updating, since we haven't loaded all our style info yet
   // and haven't calculated the style selector for the first time.
   if (!attached() ||
-      (!m_didCalculateStyleSelector && !haveStylesheetsLoaded())) {
-    m_styleSelector.clear();
+      (!m_didCalculateStyleResolver && !haveStylesheetsLoaded())) {
+    m_styleResolver.clear();
     return;
   }
 
@@ -3519,11 +3519,11 @@ bool Document::testAddedStylesheetRequiresStyleRecalc(
 }
 
 void Document::analyzeStylesheetChange(
-    StyleSelectorUpdateFlag updateFlag,
+    StyleResolverUpdateFlag updateFlag,
     const Vector<RefPtr<StyleSheet>>& newStylesheets,
-    bool& requiresStyleSelectorReset,
+    bool& requiresStyleResolverReset,
     bool& requiresFullStyleRecalc) {
-  requiresStyleSelectorReset = true;
+  requiresStyleResolverReset = true;
   requiresFullStyleRecalc = true;
 
   // Stylesheets of <style> elements that @import stylesheets are active but
@@ -3542,7 +3542,7 @@ void Document::analyzeStylesheetChange(
 
   if (updateFlag != RecalcStyleIfNeeded)
     return;
-  if (!m_styleSelector)
+  if (!m_styleResolver)
     return;
 
   // See if we are just adding stylesheets.
@@ -3553,7 +3553,7 @@ void Document::analyzeStylesheetChange(
     if (m_styleSheets->item(i) != newStylesheets[i])
       return;
   }
-  requiresStyleSelectorReset = false;
+  requiresStyleResolverReset = false;
 
   // If we are already parsing the body and so may have significant amount of
   // elements, put some effort into trying to avoid style recalcs.
@@ -3583,14 +3583,14 @@ static bool styleSheetsUseRemUnits(const Vector<RefPtr<StyleSheet>>& sheets) {
   return false;
 }
 
-bool Document::updateActiveStylesheets(StyleSelectorUpdateFlag updateFlag) {
+bool Document::updateActiveStylesheets(StyleResolverUpdateFlag updateFlag) {
   if (m_inStyleRecalc) {
     // SVG <use> element may manage to invalidate style selector in the middle
     // of a style recalc.
     // https://bugs.webkit.org/show_bug.cgi?id=54344
     // FIXME: This should be fixed in SVG and this code replaced with
     // ASSERT(!m_inStyleRecalc).
-    m_hasDirtyStyleSelector = true;
+    m_hasDirtyStyleResolver = true;
     scheduleForcedStyleRecalc();
     return false;
   }
@@ -3600,23 +3600,23 @@ bool Document::updateActiveStylesheets(StyleSelectorUpdateFlag updateFlag) {
   StyleSheetVector newStylesheets;
   collectActiveStylesheets(newStylesheets);
 
-  bool requiresStyleSelectorReset;
+  bool requiresStyleResolverReset;
   bool requiresFullStyleRecalc;
   analyzeStylesheetChange(updateFlag, newStylesheets,
-                          requiresStyleSelectorReset, requiresFullStyleRecalc);
+                          requiresStyleResolverReset, requiresFullStyleRecalc);
 
-  if (requiresStyleSelectorReset)
-    clearStyleSelector();
+  if (requiresStyleResolverReset)
+    clearStyleResolver();
   else {
-    m_styleSelector->appendAuthorStylesheets(m_styleSheets->length(),
+    m_styleResolver->appendAuthorStylesheets(m_styleSheets->length(),
                                              newStylesheets);
     resetCSSFeatureFlags();
   }
   m_styleSheets->swap(newStylesheets);
 
   m_usesRemUnits = styleSheetsUseRemUnits(m_styleSheets->vector());
-  m_didCalculateStyleSelector = true;
-  m_hasDirtyStyleSelector = false;
+  m_didCalculateStyleResolver = true;
+  m_hasDirtyStyleResolver = false;
 
   return requiresFullStyleRecalc;
 }

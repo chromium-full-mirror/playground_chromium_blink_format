@@ -896,12 +896,12 @@ bool RenderThemeEfl::paintSliderTrack(RenderObject* object,
   return paintThemePart(object, SliderVertical, info, rect);
 }
 
-void RenderThemeEfl::adjustSliderTrackStyle(StyleResolver* selector,
+void RenderThemeEfl::adjustSliderTrackStyle(StyleResolver* styleResolver,
                                             RenderStyle* style,
                                             Element* element) const {
   if (!m_page && element && element->document()->page()) {
     static_cast<RenderThemeEfl*>(element->document()->page()->theme())
-        ->adjustSliderTrackStyle(selector, style, element);
+        ->adjustSliderTrackStyle(styleResolver, style, element);
     return;
   }
 
@@ -915,11 +915,11 @@ void RenderThemeEfl::adjustSliderTrackStyle(StyleResolver* selector,
     style->setHeight(desc->min.height());
 }
 
-void RenderThemeEfl::adjustSliderThumbStyle(StyleResolver* selector,
+void RenderThemeEfl::adjustSliderThumbStyle(StyleResolver* styleResolver,
                                             RenderStyle* style,
                                             Element* element) const {
-  RenderTheme::adjustSliderThumbStyle(selector, style, element);
-  adjustSliderTrackStyle(selector, style, element);
+  RenderTheme::adjustSliderThumbStyle(styleResolver, style, element);
+  adjustSliderTrackStyle(styleResolver, style, element);
 }
 
 void RenderThemeEfl::adjustSliderThumbSize(RenderStyle* style) const {
@@ -944,12 +944,12 @@ bool RenderThemeEfl::paintSliderThumb(RenderObject* object,
   return false;
 }
 
-void RenderThemeEfl::adjustCheckboxStyle(StyleResolver* selector,
+void RenderThemeEfl::adjustCheckboxStyle(StyleResolver* styleResolver,
                                          RenderStyle* style,
                                          Element* element) const {
   if (!m_page && element && element->document()->page()) {
     static_cast<RenderThemeEfl*>(element->document()->page()->theme())
-        ->adjustCheckboxStyle(selector, style, element);
+        ->adjustCheckboxStyle(styleResolver, style, element);
     return;
   }
   adjustSizeConstraints(style, CheckBox);
@@ -968,12 +968,12 @@ bool RenderThemeEfl::paintCheckbox(RenderObject* object,
   return paintThemePart(object, CheckBox, info, rect);
 }
 
-void RenderThemeEfl::adjustRadioStyle(StyleResolver* selector,
+void RenderThemeEfl::adjustRadioStyle(StyleResolver* styleResolver,
                                       RenderStyle* style,
                                       Element* element) const {
   if (!m_page && element && element->document()->page()) {
     static_cast<RenderThemeEfl*>(element->document()->page()->theme())
-        ->adjustRadioStyle(selector, style, element);
+        ->adjustRadioStyle(styleResolver, style, element);
     return;
   }
   adjustSizeConstraints(style, RadioButton);
@@ -992,12 +992,12 @@ bool RenderThemeEfl::paintRadio(RenderObject* object,
   return paintThemePart(object, RadioButton, info, rect);
 }
 
-void RenderThemeEfl::adjustButtonStyle(StyleResolver* selector,
+void RenderThemeEfl::adjustButtonStyle(StyleResolver* styleResolver,
                                        RenderStyle* style,
                                        Element* element) const {
   if (!m_page && element && element->document()->page()) {
     static_cast<RenderThemeEfl*>(element->document()->page()->theme())
-        ->adjustButtonStyle(selector, style, element);
+        ->adjustButtonStyle(styleResolver, style, element);
     return;
   }
 
@@ -1018,12 +1018,12 @@ bool RenderThemeEfl::paintButton(RenderObject* object,
   return paintThemePart(object, Button, info, rect);
 }
 
-void RenderThemeEfl::adjustMenuListStyle(StyleResolver* selector,
+void RenderThemeEfl::adjustMenuListStyle(StyleResolver* styleResolver,
                                          RenderStyle* style,
                                          Element* element) const {
   if (!m_page && element && element->document()->page()) {
     static_cast<RenderThemeEfl*>(element->document()->page()->theme())
-        ->adjustMenuListStyle(selector, style, element);
+        ->adjustMenuListStyle(styleResolver, style, element);
     return;
   }
   adjustSizeConstraints(style, ComboBox);
@@ -1039,10 +1039,10 @@ bool RenderThemeEfl::paintMenuList(RenderObject* object,
   return paintThemePart(object, ComboBox, info, rect);
 }
 
-void RenderThemeEfl::adjustMenuListButtonStyle(StyleResolver* selector,
+void RenderThemeEfl::adjustMenuListButtonStyle(StyleResolver* styleResolver,
                                                RenderStyle* style,
                                                Element* element) const {
-  adjustMenuListStyle(selector, style, element);
+  adjustMenuListStyle(styleResolver, style, element);
 }
 
 bool RenderThemeEfl::paintMenuListButton(RenderObject* object,
@@ -1051,12 +1051,12 @@ bool RenderThemeEfl::paintMenuListButton(RenderObject* object,
   return paintMenuList(object, info, rect);
 }
 
-void RenderThemeEfl::adjustTextFieldStyle(StyleResolver* selector,
+void RenderThemeEfl::adjustTextFieldStyle(StyleResolver* styleResolver,
                                           RenderStyle* style,
                                           Element* element) const {
   if (!m_page && element && element->document()->page()) {
     static_cast<RenderThemeEfl*>(element->document()->page()->theme())
-        ->adjustTextFieldStyle(selector, style, element);
+        ->adjustTextFieldStyle(styleResolver, style, element);
     return;
   }
   adjustSizeConstraints(style, TextField);
@@ -1072,10 +1072,10 @@ bool RenderThemeEfl::paintTextField(RenderObject* object,
   return paintThemePart(object, TextField, info, rect);
 }
 
-void RenderThemeEfl::adjustTextAreaStyle(StyleResolver* selector,
+void RenderThemeEfl::adjustTextAreaStyle(StyleResolver* styleResolver,
                                          RenderStyle* style,
                                          Element* element) const {
-  adjustTextFieldStyle(selector, style, element);
+  adjustTextFieldStyle(styleResolver, style, element);
 }
 
 bool RenderThemeEfl::paintTextArea(RenderObject* object,
@@ -1084,12 +1084,13 @@ bool RenderThemeEfl::paintTextArea(RenderObject* object,
   return paintTextField(object, info, rect);
 }
 
-void RenderThemeEfl::adjustSearchFieldDecorationStyle(StyleResolver* selector,
-                                                      RenderStyle* style,
-                                                      Element* element) const {
+void RenderThemeEfl::adjustSearchFieldDecorationStyle(
+    StyleResolver* styleResolver,
+    RenderStyle* style,
+    Element* element) const {
   if (!m_page && element && element->document()->page()) {
     static_cast<RenderThemeEfl*>(element->document()->page()->theme())
-        ->adjustSearchFieldDecorationStyle(selector, style, element);
+        ->adjustSearchFieldDecorationStyle(styleResolver, style, element);
     return;
   }
   adjustSizeConstraints(style, SearchFieldDecoration);
@@ -1104,12 +1105,12 @@ bool RenderThemeEfl::paintSearchFieldDecoration(RenderObject* object,
 }
 
 void RenderThemeEfl::adjustSearchFieldResultsButtonStyle(
-    StyleResolver* selector,
+    StyleResolver* styleResolver,
     RenderStyle* style,
     Element* element) const {
   if (!m_page && element && element->document()->page()) {
     static_cast<RenderThemeEfl*>(element->document()->page()->theme())
-        ->adjustSearchFieldResultsButtonStyle(selector, style, element);
+        ->adjustSearchFieldResultsButtonStyle(styleResolver, style, element);
     return;
   }
   adjustSizeConstraints(style, SearchFieldResultsButton);
@@ -1124,12 +1125,13 @@ bool RenderThemeEfl::paintSearchFieldResultsButton(RenderObject* object,
 }
 
 void RenderThemeEfl::adjustSearchFieldResultsDecorationStyle(
-    StyleResolver* selector,
+    StyleResolver* styleResolver,
     RenderStyle* style,
     Element* element) const {
   if (!m_page && element && element->document()->page()) {
     static_cast<RenderThemeEfl*>(element->document()->page()->theme())
-        ->adjustSearchFieldResultsDecorationStyle(selector, style, element);
+        ->adjustSearchFieldResultsDecorationStyle(styleResolver, style,
+                                                  element);
     return;
   }
   adjustSizeConstraints(style, SearchFieldResultsDecoration);
@@ -1144,12 +1146,12 @@ bool RenderThemeEfl::paintSearchFieldResultsDecoration(RenderObject* object,
 }
 
 void RenderThemeEfl::adjustSearchFieldCancelButtonStyle(
-    StyleResolver* selector,
+    StyleResolver* styleResolver,
     RenderStyle* style,
     Element* element) const {
   if (!m_page && element && element->document()->page()) {
     static_cast<RenderThemeEfl*>(element->document()->page()->theme())
-        ->adjustSearchFieldCancelButtonStyle(selector, style, element);
+        ->adjustSearchFieldCancelButtonStyle(styleResolver, style, element);
     return;
   }
   adjustSizeConstraints(style, SearchFieldCancelButton);
@@ -1163,12 +1165,12 @@ bool RenderThemeEfl::paintSearchFieldCancelButton(RenderObject* object,
   return paintThemePart(object, SearchFieldCancelButton, info, rect);
 }
 
-void RenderThemeEfl::adjustSearchFieldStyle(StyleResolver* selector,
+void RenderThemeEfl::adjustSearchFieldStyle(StyleResolver* styleResolver,
                                             RenderStyle* style,
                                             Element* element) const {
   if (!m_page && element && element->document()->page()) {
     static_cast<RenderThemeEfl*>(element->document()->page()->theme())
-        ->adjustSearchFieldStyle(selector, style, element);
+        ->adjustSearchFieldStyle(styleResolver, style, element);
     return;
   }
   adjustSizeConstraints(style, SearchField);
@@ -1205,9 +1207,9 @@ void RenderThemeEfl::systemFont(int propId,
 }
 
 #if ENABLE(PROGRESS_TAG)
-void RenderThemeEfl::adjustProgressBarStyle(StyleResolver* selector,
+void RenderThemeEfl::adjustProgressBarStyle(StyleResolver*,
                                             RenderStyle* style,
-                                            Element* element) const {
+                                            Element*) const {
   style->setBoxShadow(nullptr);
 }
 

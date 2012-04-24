@@ -484,8 +484,8 @@ SecurityOrigin* HTMLCanvasElement::securityOrigin() const {
   return document()->securityOrigin();
 }
 
-StyleResolver* HTMLCanvasElement::styleSelector() {
-  return document()->styleSelector();
+StyleResolver* HTMLCanvasElement::styleResolver() {
+  return document()->styleResolver();
 }
 
 bool HTMLCanvasElement::shouldAccelerate(const IntSize& size) const {

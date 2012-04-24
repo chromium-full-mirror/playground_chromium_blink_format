@@ -55,11 +55,11 @@ bool StyleMedia::matchMedium(const String& query) const {
   if (!documentElement)
     return false;
 
-  StyleResolver* styleSelector = document->styleSelector();
-  if (!styleSelector)
+  StyleResolver* styleResolver = document->styleResolver();
+  if (!styleResolver)
     return false;
 
-  RefPtr<RenderStyle> rootStyle = styleSelector->styleForElement(
+  RefPtr<RenderStyle> rootStyle = styleResolver->styleForElement(
       documentElement, 0 /*defaultParent*/, DisallowStyleSharing,
       MatchOnlyUserAgentRules);
 

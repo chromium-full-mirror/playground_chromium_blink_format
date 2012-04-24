@@ -202,7 +202,7 @@ void RenderRegion::styleDidChange(StyleDifference diff,
   if (node()) {
     Element* regionElement = static_cast<Element*>(node());
     customRegionStyle =
-        view()->document()->styleSelector()->checkRegionStyle(regionElement);
+        view()->document()->styleResolver()->checkRegionStyle(regionElement);
   }
   setHasCustomRegionStyle(customRegionStyle);
 }
@@ -339,7 +339,7 @@ PassRefPtr<RenderStyle> RenderRegion::computeStyleInRegion(
 
   Element* element = toElement(box->node());
   RefPtr<RenderStyle> renderBoxRegionStyle =
-      box->view()->document()->styleSelector()->styleForElement(
+      box->view()->document()->styleResolver()->styleForElement(
           element, 0, DisallowStyleSharing, MatchAllRules, this);
   m_renderBoxRegionStyle.add(box, renderBoxRegionStyle);
 

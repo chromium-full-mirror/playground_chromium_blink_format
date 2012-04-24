@@ -1268,7 +1268,7 @@ PassRefPtr<CSSRuleList> DOMWindow::getMatchedCSSRules(
   PseudoId pseudoId =
       CSSSelector::pseudoId(CSSSelector::parsePseudoType(pseudoElement));
 
-  return m_frame->document()->styleSelector()->pseudoStyleRulesForElement(
+  return m_frame->document()->styleResolver()->pseudoStyleRulesForElement(
       element, pseudoId, rulesToInclude);
 }
 

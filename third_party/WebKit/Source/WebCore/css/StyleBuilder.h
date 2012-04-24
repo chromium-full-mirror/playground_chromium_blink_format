@@ -48,17 +48,17 @@ class PropertyHandler {
                   InitialFunction initial,
                   ApplyFunction apply)
       : m_inherit(inherit), m_initial(initial), m_apply(apply) {}
-  void applyInheritValue(StyleResolver* selector) const {
+  void applyInheritValue(StyleResolver* styleResolver) const {
     ASSERT(m_inherit);
-    (*m_inherit)(selector);
+    (*m_inherit)(styleResolver);
   }
-  void applyInitialValue(StyleResolver* selector) const {
+  void applyInitialValue(StyleResolver* styleResolver) const {
     ASSERT(m_initial);
-    (*m_initial)(selector);
+    (*m_initial)(styleResolver);
   }
-  void applyValue(StyleResolver* selector, CSSValue* value) const {
+  void applyValue(StyleResolver* styleResolver, CSSValue* value) const {
     ASSERT(m_apply);
-    (*m_apply)(selector, value);
+    (*m_apply)(styleResolver, value);
   }
   bool isValid() const { return m_inherit && m_initial && m_apply; }
   InheritFunction inheritFunction() const { return m_inherit; }

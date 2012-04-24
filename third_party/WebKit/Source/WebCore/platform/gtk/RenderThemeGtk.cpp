@@ -201,17 +201,17 @@ static GtkStateType gtkIconState(RenderTheme* theme,
   return GTK_STATE_NORMAL;
 }
 
-void RenderThemeGtk::adjustButtonStyle(StyleResolver* selector,
+void RenderThemeGtk::adjustButtonStyle(StyleResolver*,
                                        RenderStyle* style,
-                                       WebCore::Element* e) const {
+                                       WebCore::Element*) const {
   // Some layout tests check explicitly that buttons ignore line-height.
   if (style->appearance() == PushButtonPart)
     style->setLineHeight(RenderStyle::initialLineHeight());
 }
 
-void RenderThemeGtk::adjustMenuListStyle(StyleResolver* selector,
+void RenderThemeGtk::adjustMenuListStyle(StyleResolver*,
                                          RenderStyle* style,
-                                         Element* e) const {
+                                         Element*) const {
   // The tests check explicitly that select menu buttons ignore line height.
   style->setLineHeight(RenderStyle::initialLineHeight());
 
@@ -220,10 +220,10 @@ void RenderThemeGtk::adjustMenuListStyle(StyleResolver* selector,
   style->resetBorderRadius();
 }
 
-void RenderThemeGtk::adjustMenuListButtonStyle(StyleResolver* selector,
+void RenderThemeGtk::adjustMenuListButtonStyle(StyleResolver* styleResolver,
                                                RenderStyle* style,
                                                Element* e) const {
-  adjustMenuListStyle(selector, style, e);
+  adjustMenuListStyle(styleResolver, style, e);
 }
 
 bool RenderThemeGtk::paintMenuListButton(RenderObject* object,
@@ -281,10 +281,10 @@ static GtkIconSize getIconSizeForPixelSize(gint pixelSize) {
 }
 
 void RenderThemeGtk::adjustSearchFieldResultsButtonStyle(
-    StyleResolver* selector,
+    StyleResolver* styleResolver,
     RenderStyle* style,
     Element* e) const {
-  adjustSearchFieldCancelButtonStyle(selector, style, e);
+  adjustSearchFieldCancelButtonStyle(styleResolver, style, e);
 }
 
 bool RenderThemeGtk::paintSearchFieldResultsButton(RenderObject* o,
@@ -310,10 +310,9 @@ static void adjustSearchFieldIconStyle(RenderStyle* style) {
   style->setHeight(Length(height, Fixed));
 }
 
-void RenderThemeGtk::adjustSearchFieldResultsDecorationStyle(
-    StyleResolver* selector,
-    RenderStyle* style,
-    Element* e) const {
+void RenderThemeGtk::adjustSearchFieldResultsDecorationStyle(StyleResolver*,
+                                                             RenderStyle* style,
+                                                             Element*) const {
   adjustSearchFieldIconStyle(style);
 }
 
@@ -361,9 +360,9 @@ bool RenderThemeGtk::paintSearchFieldResultsDecoration(
   return false;
 }
 
-void RenderThemeGtk::adjustSearchFieldCancelButtonStyle(StyleResolver* selector,
+void RenderThemeGtk::adjustSearchFieldCancelButtonStyle(StyleResolver*,
                                                         RenderStyle* style,
-                                                        Element* e) const {
+                                                        Element*) const {
   adjustSearchFieldIconStyle(style);
 }
 
@@ -383,9 +382,9 @@ bool RenderThemeGtk::paintSearchFieldCancelButton(RenderObject* renderObject,
   return false;
 }
 
-void RenderThemeGtk::adjustSearchFieldStyle(StyleResolver* selector,
+void RenderThemeGtk::adjustSearchFieldStyle(StyleResolver*,
                                             RenderStyle* style,
-                                            Element* e) const {
+                                            Element*) const {
   // We cannot give a proper rendering when border radius is active,
   // unfortunately.
   style->resetBorderRadius();
@@ -434,10 +433,10 @@ void RenderThemeGtk::adjustSliderTrackStyle(StyleResolver*,
   style->setBoxShadow(nullptr);
 }
 
-void RenderThemeGtk::adjustSliderThumbStyle(StyleResolver* selector,
+void RenderThemeGtk::adjustSliderThumbStyle(StyleResolver* styleResolver,
                                             RenderStyle* style,
                                             Element* element) const {
-  RenderTheme::adjustSliderThumbStyle(selector, style, element);
+  RenderTheme::adjustSliderThumbStyle(styleResolver, style, element);
   style->setBoxShadow(nullptr);
 }
 

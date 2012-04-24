@@ -54,7 +54,7 @@ KeyframeAnimation::KeyframeAnimation(const Animation* animation,
       m_unanimatedStyle(unanimatedStyle) {
   // Get the keyframe RenderStyles
   if (m_object && m_object->node() && m_object->node()->isElementNode())
-    m_object->document()->styleSelector()->keyframeStylesForAnimation(
+    m_object->document()->styleResolver()->keyframeStylesForAnimation(
         static_cast<Element*>(m_object->node()), unanimatedStyle, m_keyframes);
 
   // Update the m_transformFunctionListValid flag based on whether the function

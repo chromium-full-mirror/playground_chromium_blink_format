@@ -1373,7 +1373,7 @@ void XMLDocumentParser::doEnd() {
 
     document()->setParsing(false);  // Make the document think it's done, so it
                                     // will apply XSL stylesheets.
-    document()->styleSelectorChanged(RecalcStyleImmediately);
+    document()->styleResolverChanged(RecalcStyleImmediately);
     document()->setParsing(true);
 
     DocumentParser::stopParsing();

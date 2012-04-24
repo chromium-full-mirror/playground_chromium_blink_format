@@ -230,7 +230,7 @@ class DeviceMetricsSupport : public WebPageOverlay {
     frame->setPageAndTextZoomFactors(sizeRatio * m_originalZoomFactor,
                                      m_webView->emulatedTextZoomFactor());
     Document* doc = frame->document();
-    doc->styleSelectorChanged(RecalcStyleImmediately);
+    doc->styleResolverChanged(RecalcStyleImmediately);
     doc->updateLayout();
   }
 
@@ -336,7 +336,7 @@ class DeviceMetricsSupport : public WebPageOverlay {
       frameView->resize(overrideWidth, overrideHeight);
 
     Document* doc = frameView->frame()->document();
-    doc->styleSelectorChanged(RecalcStyleImmediately);
+    doc->styleResolverChanged(RecalcStyleImmediately);
     doc->updateLayout();
   }
 

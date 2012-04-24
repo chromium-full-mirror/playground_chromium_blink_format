@@ -1177,7 +1177,7 @@ static PassRefPtr<StylePropertySet> styleFromMatchedRulesForElement(
     unsigned rulesToInclude) {
   RefPtr<StylePropertySet> style = StylePropertySet::create();
   RefPtr<CSSRuleList> matchedRules =
-      element->document()->styleSelector()->styleRulesForElement(
+      element->document()->styleResolver()->styleRulesForElement(
           element, rulesToInclude);
   if (matchedRules) {
     for (unsigned i = 0; i < matchedRules->length(); i++) {

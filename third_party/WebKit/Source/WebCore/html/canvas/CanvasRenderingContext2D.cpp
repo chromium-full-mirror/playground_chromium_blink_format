@@ -2137,18 +2137,18 @@ void CanvasRenderingContext2D::setFont(const String& newFont) {
   newStyle->font().update(newStyle->font().fontSelector());
 
   // Now map the font property longhands into the style.
-  StyleResolver* styleSelector = canvas()->styleSelector();
-  styleSelector->applyPropertyToStyle(
+  StyleResolver* styleResolver = canvas()->styleResolver();
+  styleResolver->applyPropertyToStyle(
       CSSPropertyFontFamily,
       tempDecl->getPropertyCSSValue(CSSPropertyFontFamily).get(),
       newStyle.get());
-  styleSelector->applyPropertyToCurrentStyle(
+  styleResolver->applyPropertyToCurrentStyle(
       CSSPropertyFontStyle,
       tempDecl->getPropertyCSSValue(CSSPropertyFontStyle).get());
-  styleSelector->applyPropertyToCurrentStyle(
+  styleResolver->applyPropertyToCurrentStyle(
       CSSPropertyFontVariant,
       tempDecl->getPropertyCSSValue(CSSPropertyFontVariant).get());
-  styleSelector->applyPropertyToCurrentStyle(
+  styleResolver->applyPropertyToCurrentStyle(
       CSSPropertyFontWeight,
       tempDecl->getPropertyCSSValue(CSSPropertyFontWeight).get());
 
@@ -2158,18 +2158,18 @@ void CanvasRenderingContext2D::setFont(const String& newFont) {
   // otherwise a crash occurs (see http://trac.webkit.org/changeset/96122).
   // The updateFont() call below updates the fontMetrics and ensures the proper
   // setting of font-size.
-  styleSelector->updateFont();
-  styleSelector->applyPropertyToCurrentStyle(
+  styleResolver->updateFont();
+  styleResolver->applyPropertyToCurrentStyle(
       CSSPropertyFontSize,
       tempDecl->getPropertyCSSValue(CSSPropertyFontSize).get());
-  styleSelector->applyPropertyToCurrentStyle(
+  styleResolver->applyPropertyToCurrentStyle(
       CSSPropertyLineHeight,
       tempDecl->getPropertyCSSValue(CSSPropertyLineHeight).get());
 
   state().m_font = newStyle->font();
-  state().m_font.update(styleSelector->fontSelector());
+  state().m_font.update(styleResolver->fontSelector());
   state().m_realizedFont = true;
-  styleSelector->fontSelector()->registerForInvalidationCallbacks(&state());
+  styleResolver->fontSelector()->registerForInvalidationCallbacks(&state());
 }
 
 String CanvasRenderingContext2D::textAlign() const {
