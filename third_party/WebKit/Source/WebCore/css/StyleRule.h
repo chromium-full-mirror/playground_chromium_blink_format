@@ -76,7 +76,7 @@ class StyleRuleBase : public WTF::RefCountedBase {
   StyleRuleBase(Type type, signed sourceLine = 0)
       : m_type(type), m_sourceLine(sourceLine) {}
   StyleRuleBase(const StyleRuleBase& o)
-      : m_type(o.m_type), m_sourceLine(o.m_sourceLine) {}
+      : WTF::RefCountedBase(), m_type(o.m_type), m_sourceLine(o.m_sourceLine) {}
 
   ~StyleRuleBase() {}
 
