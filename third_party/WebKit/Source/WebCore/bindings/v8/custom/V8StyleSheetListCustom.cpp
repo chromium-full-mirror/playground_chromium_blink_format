@@ -53,7 +53,7 @@ v8::Handle<v8::Value> V8StyleSheetList::namedPropertyGetter(
   if (!item)
     return notHandledByInterceptor();
 
-  return toV8(item->sheet());
+  return toV8(item->sheet(), info.GetIsolate());
 }
 
 }  // namespace WebCore
