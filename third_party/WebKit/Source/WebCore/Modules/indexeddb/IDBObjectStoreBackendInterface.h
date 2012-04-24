@@ -56,10 +56,6 @@ class IDBObjectStoreBackendInterface
                    PassRefPtr<IDBCallbacks>,
                    IDBTransactionBackendInterface*,
                    ExceptionCode&) = 0;
-  virtual void get(PassRefPtr<IDBKey>,
-                   PassRefPtr<IDBCallbacks>,
-                   IDBTransactionBackendInterface*,
-                   ExceptionCode&) = 0;
 
   enum PutMode { AddOrUpdate, AddOnly, CursorUpdate };
   virtual void put(PassRefPtr<SerializedScriptValue>,

@@ -52,10 +52,6 @@ class WebIDBObjectStoreImpl : public WebIDBObjectStore {
   WebString keyPathString() const;
   WebDOMStringList indexNames() const;
 
-  void get(const WebIDBKey& key,
-           WebIDBCallbacks*,
-           const WebIDBTransaction&,
-           WebExceptionCode&);
   void get(const WebIDBKeyRange&,
            WebIDBCallbacks*,
            const WebIDBTransaction&,

@@ -91,19 +91,7 @@ class WebIDBIndex {
                          WebExceptionCode&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
-  virtual void getObject(const WebIDBKey&,
-                         WebIDBCallbacks*,
-                         const WebIDBTransaction&,
-                         WebExceptionCode&) {
-    WEBKIT_ASSERT_NOT_REACHED();
-  }
   virtual void getKey(const WebIDBKeyRange&,
-                      WebIDBCallbacks*,
-                      const WebIDBTransaction&,
-                      WebExceptionCode&) {
-    WEBKIT_ASSERT_NOT_REACHED();
-  }
-  virtual void getKey(const WebIDBKey&,
                       WebIDBCallbacks*,
                       const WebIDBTransaction&,
                       WebExceptionCode&) {

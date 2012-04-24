@@ -48,10 +48,6 @@ class IDBObjectStoreBackendProxy
   virtual String keyPath() const;
   virtual PassRefPtr<WebCore::DOMStringList> indexNames() const;
 
-  virtual void get(PassRefPtr<WebCore::IDBKey>,
-                   PassRefPtr<WebCore::IDBCallbacks>,
-                   WebCore::IDBTransactionBackendInterface*,
-                   WebCore::ExceptionCode&);
   virtual void get(PassRefPtr<WebCore::IDBKeyRange>,
                    PassRefPtr<WebCore::IDBCallbacks>,
                    WebCore::IDBTransactionBackendInterface*,

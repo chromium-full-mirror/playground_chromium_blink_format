@@ -65,15 +65,7 @@ class IDBIndexBackendProxy : public WebCore::IDBIndexBackendInterface {
                    PassRefPtr<WebCore::IDBCallbacks>,
                    WebCore::IDBTransactionBackendInterface*,
                    WebCore::ExceptionCode&);
-  virtual void get(PassRefPtr<WebCore::IDBKey>,
-                   PassRefPtr<WebCore::IDBCallbacks>,
-                   WebCore::IDBTransactionBackendInterface*,
-                   WebCore::ExceptionCode&);
   virtual void getKey(PassRefPtr<WebCore::IDBKeyRange>,
-                      PassRefPtr<WebCore::IDBCallbacks>,
-                      WebCore::IDBTransactionBackendInterface*,
-                      WebCore::ExceptionCode&);
-  virtual void getKey(PassRefPtr<WebCore::IDBKey>,
                       PassRefPtr<WebCore::IDBCallbacks>,
                       WebCore::IDBTransactionBackendInterface*,
                       WebCore::ExceptionCode&);

@@ -92,28 +92,12 @@ void WebIDBIndexImpl::count(const WebIDBKeyRange& keyRange,
                    transaction.getIDBTransactionBackendInterface(), ec);
 }
 
-void WebIDBIndexImpl::getObject(const WebIDBKey& key,
-                                WebIDBCallbacks* callbacks,
-                                const WebIDBTransaction& transaction,
-                                WebExceptionCode& ec) {
-  m_backend->get(key, IDBCallbacksProxy::create(adoptPtr(callbacks)),
-                 transaction.getIDBTransactionBackendInterface(), ec);
-}
-
 void WebIDBIndexImpl::getObject(const WebIDBKeyRange& keyRange,
                                 WebIDBCallbacks* callbacks,
                                 const WebIDBTransaction& transaction,
                                 WebExceptionCode& ec) {
   m_backend->get(keyRange, IDBCallbacksProxy::create(adoptPtr(callbacks)),
                  transaction.getIDBTransactionBackendInterface(), ec);
-}
-
-void WebIDBIndexImpl::getKey(const WebIDBKey& key,
-                             WebIDBCallbacks* callbacks,
-                             const WebIDBTransaction& transaction,
-                             WebExceptionCode& ec) {
-  m_backend->getKey(key, IDBCallbacksProxy::create(adoptPtr(callbacks)),
-                    transaction.getIDBTransactionBackendInterface(), ec);
 }
 
 void WebIDBIndexImpl::getKey(const WebIDBKeyRange& keyRange,
