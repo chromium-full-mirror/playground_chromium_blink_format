@@ -2045,15 +2045,17 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
     v8::Handle<v8::Value> value,
     MessagePortArray* messagePorts,
     ArrayBufferArray* arrayBuffers,
-    bool& didThrow) {
-  return adoptRef(
-      new SerializedScriptValue(value, messagePorts, arrayBuffers, didThrow));
+    bool& didThrow,
+    v8::Isolate* isolate) {
+  return adoptRef(new SerializedScriptValue(value, messagePorts, arrayBuffers,
+                                            didThrow, isolate));
 }
 
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
-    v8::Handle<v8::Value> value) {
+    v8::Handle<v8::Value> value,
+    v8::Isolate* isolate) {
   bool didThrow;
-  return adoptRef(new SerializedScriptValue(value, 0, 0, didThrow));
+  return adoptRef(new SerializedScriptValue(value, 0, 0, didThrow, isolate));
 }
 
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::createFromWire(
@@ -2062,7 +2064,8 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::createFromWire(
 }
 
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
-    const String& data) {
+    const String& data,
+    v8::Isolate* isolate) {
   Writer writer;
   writer.writeWebCoreString(data);
   String wireData = StringImpl::adopt(writer.data());
@@ -2086,7 +2089,8 @@ SerializedScriptValue* SerializedScriptValue::nullValue() {
   return nullValue.get();
 }
 
-PassRefPtr<SerializedScriptValue> SerializedScriptValue::undefinedValue() {
+PassRefPtr<SerializedScriptValue> SerializedScriptValue::undefinedValue(
+    v8::Isolate* isolate) {
   Writer writer;
   writer.writeUndefined();
   String wireData = StringImpl::adopt(writer.data());
@@ -2094,7 +2098,8 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::undefinedValue() {
 }
 
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::booleanValue(
-    bool value) {
+    bool value,
+    v8::Isolate* isolate) {
   Writer writer;
   if (value)
     writer.writeTrue();
@@ -2105,7 +2110,8 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::booleanValue(
 }
 
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::numberValue(
-    double value) {
+    double value,
+    v8::Isolate* isolate) {
   Writer writer;
   writer.writeNumber(value);
   String wireData = StringImpl::adopt(writer.data());
@@ -2170,7 +2176,8 @@ SerializedScriptValue::transferArrayBuffers(ArrayBufferArray& arrayBuffers,
 SerializedScriptValue::SerializedScriptValue(v8::Handle<v8::Value> value,
                                              MessagePortArray* messagePorts,
                                              ArrayBufferArray* arrayBuffers,
-                                             bool& didThrow) {
+                                             bool& didThrow,
+                                             v8::Isolate* isolate) {
   didThrow = false;
   Writer writer;
   Serializer::Status status;
@@ -2222,7 +2229,8 @@ SerializedScriptValue::SerializedScriptValue(const String& wireData) {
 }
 
 v8::Handle<v8::Value> SerializedScriptValue::deserialize(
-    MessagePortArray* messagePorts) {
+    MessagePortArray* messagePorts,
+    v8::Isolate* isolate) {
   if (!m_data.impl())
     return v8::Null();
   COMPILE_ASSERT(sizeof(BufferValueType) == 2, BufferValueTypeIsTwoBytes);
@@ -2235,11 +2243,12 @@ v8::Handle<v8::Value> SerializedScriptValue::deserialize(
 
 #if ENABLE(INSPECTOR)
 ScriptValue SerializedScriptValue::deserializeForInspector(
-    ScriptState* scriptState) {
+    ScriptState* scriptState,
+    v8::Isolate* isolate) {
   v8::HandleScope handleScope;
   v8::Context::Scope contextScope(scriptState->context());
 
-  return ScriptValue(deserialize());
+  return ScriptValue(deserialize(0, isolate));
 }
 #endif
 
