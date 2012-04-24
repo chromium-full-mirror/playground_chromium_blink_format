@@ -191,6 +191,8 @@
 #define WebKitUsePreHTML5ParserQuirksKey @"WebKitUsePreHTML5ParserQuirks"
 #define WebKitBackspaceKeyNavigationEnabledKey \
   @"WebKitBackspaceKeyNavigationEnabled"
+#define WebKitIncrementalRenderingSuppressionTimeoutInSecondsKey \
+  @"WebKitIncrementalRenderingSuppressionTimeoutInSeconds"
 
 // CoreGraphics deferred updates are disabled if
 // WebKitEnableCoalescedUpdatesPreferenceKey is set
