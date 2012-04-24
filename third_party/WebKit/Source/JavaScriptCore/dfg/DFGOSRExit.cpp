@@ -54,6 +54,7 @@ OSRExit::OSRExit(ExitKind kind,
       m_check(check),
       m_nodeIndex(jit->m_compileIndex),
       m_codeOrigin(jit->m_codeOriginForOSR),
+      m_codeOriginForExitProfile(m_codeOrigin),
       m_recoveryIndex(recoveryIndex),
       m_kind(kind),
       m_count(0),
@@ -86,10 +87,10 @@ bool OSRExit::considerAddingAsFrequentExitSiteSlow(
       Options::osrExitProminenceForFrequentExitSite)
     return false;
 
-  return baselineCodeBlockForOriginAndBaselineCodeBlock(m_codeOrigin,
-                                                        profiledCodeBlock)
+  return baselineCodeBlockForOriginAndBaselineCodeBlock(
+             m_codeOriginForExitProfile, profiledCodeBlock)
       ->addFrequentExitSite(
-          FrequentExitSite(m_codeOrigin.bytecodeIndex, m_kind));
+          FrequentExitSite(m_codeOriginForExitProfile.bytecodeIndex, m_kind));
 }
 }
 }  // namespace JSC::DFG

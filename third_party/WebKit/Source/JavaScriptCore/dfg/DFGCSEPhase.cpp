@@ -598,6 +598,7 @@ class CSEPhase : public Phase {
       case IsString:
       case IsObject:
       case IsFunction:
+      case DoubleAsInt32:
         setReplacement(pureCSE(node));
         break;
 
