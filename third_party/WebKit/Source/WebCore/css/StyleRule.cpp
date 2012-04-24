@@ -76,6 +76,34 @@ void StyleRuleBase::destroy() {
   ASSERT_NOT_REACHED();
 }
 
+PassRefPtr<StyleRuleBase> StyleRuleBase::copy() const {
+  switch (type()) {
+    case Style:
+      return static_cast<const StyleRule*>(this)->copy();
+    case Page:
+      return static_cast<const StyleRulePage*>(this)->copy();
+    case FontFace:
+      return static_cast<const StyleRuleFontFace*>(this)->copy();
+    case Media:
+      return static_cast<const StyleRuleMedia*>(this)->copy();
+    case Region:
+      return static_cast<const StyleRuleRegion*>(this)->copy();
+    case Import:
+      // FIXME: Copy import rules.
+      ASSERT_NOT_REACHED();
+      return 0;
+    case Keyframes:
+      return static_cast<const StyleRuleKeyframes*>(this)->copy();
+    case Unknown:
+    case Charset:
+    case Keyframe:
+      ASSERT_NOT_REACHED();
+      return 0;
+  }
+  ASSERT_NOT_REACHED();
+  return 0;
+}
+
 PassRefPtr<CSSRule> StyleRuleBase::createCSSOMWrapper(
     CSSStyleSheet* parentSheet,
     CSSRule* parentRule) const {
@@ -122,6 +150,11 @@ PassRefPtr<CSSRule> StyleRuleBase::createCSSOMWrapper(
 
 StyleRule::StyleRule(int sourceLine) : StyleRuleBase(Style, sourceLine) {}
 
+StyleRule::StyleRule(const StyleRule& o)
+    : StyleRuleBase(o),
+      m_properties(o.m_properties->copy()),
+      m_selectorList(o.m_selectorList) {}
+
 StyleRule::~StyleRule() {}
 
 void StyleRule::setProperties(PassRefPtr<StylePropertySet> properties) {
@@ -130,6 +163,11 @@ void StyleRule::setProperties(PassRefPtr<StylePropertySet> properties) {
 
 StyleRulePage::StyleRulePage() : StyleRuleBase(Page) {}
 
+StyleRulePage::StyleRulePage(const StyleRulePage& o)
+    : StyleRuleBase(o),
+      m_properties(o.m_properties->copy()),
+      m_selectorList(o.m_selectorList) {}
+
 StyleRulePage::~StyleRulePage() {}
 
 void StyleRulePage::setProperties(PassRefPtr<StylePropertySet> properties) {
@@ -137,6 +175,9 @@ void StyleRulePage::setProperties(PassRefPtr<StylePropertySet> properties) {
 }
 
 StyleRuleFontFace::StyleRuleFontFace() : StyleRuleBase(FontFace, 0) {}
+
+StyleRuleFontFace::StyleRuleFontFace(const StyleRuleFontFace& o)
+    : StyleRuleBase(o), m_properties(o.m_properties->copy()) {}
 
 StyleRuleFontFace::~StyleRuleFontFace() {}
 
@@ -148,6 +189,12 @@ StyleRuleBlock::StyleRuleBlock(Type type,
                                Vector<RefPtr<StyleRuleBase>>& adoptRule)
     : StyleRuleBase(type, 0) {
   m_childRules.swap(adoptRule);
+}
+
+StyleRuleBlock::StyleRuleBlock(const StyleRuleBlock& o)
+    : StyleRuleBase(o), m_childRules(o.m_childRules.size()) {
+  for (unsigned i = 0; i < m_childRules.size(); ++i)
+    m_childRules[i] = o.m_childRules[i]->copy();
 }
 
 void StyleRuleBlock::wrapperInsertRule(unsigned index,
@@ -163,10 +210,16 @@ StyleRuleMedia::StyleRuleMedia(PassRefPtr<MediaQuerySet> media,
                                Vector<RefPtr<StyleRuleBase>>& adoptRules)
     : StyleRuleBlock(Media, adoptRules), m_mediaQueries(media) {}
 
+StyleRuleMedia::StyleRuleMedia(const StyleRuleMedia& o)
+    : StyleRuleBlock(o), m_mediaQueries(o.m_mediaQueries->copy()) {}
+
 StyleRuleRegion::StyleRuleRegion(Vector<OwnPtr<CSSParserSelector>>* selectors,
                                  Vector<RefPtr<StyleRuleBase>>& adoptRules)
     : StyleRuleBlock(Region, adoptRules) {
   m_selectorList.adoptSelectorVector(*selectors);
 }
+
+StyleRuleRegion::StyleRuleRegion(const StyleRuleRegion& o)
+    : StyleRuleBlock(o), m_selectorList(o.m_selectorList) {}
 
 }  // namespace WebCore

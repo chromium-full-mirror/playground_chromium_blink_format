@@ -131,6 +131,7 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
  private:
   StylePropertySet(CSSParserMode);
   StylePropertySet(const Vector<CSSProperty>&);
+  StylePropertySet(const StylePropertySet&);
   StylePropertySet(const CSSProperty*, int numProperties, CSSParserMode);
 
   void setNeedsStyleRecalc();

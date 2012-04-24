@@ -59,6 +59,8 @@ class StyleRuleBase : public WTF::RefCountedBase {
   bool isRegionRule() const { return type() == Region; }
   bool isImportRule() const { return type() == Import; }
 
+  PassRefPtr<StyleRuleBase> copy() const;
+
   int sourceLine() const { return m_sourceLine; }
 
   void deref() {
@@ -73,6 +75,9 @@ class StyleRuleBase : public WTF::RefCountedBase {
  protected:
   StyleRuleBase(Type type, signed sourceLine = 0)
       : m_type(type), m_sourceLine(sourceLine) {}
+  StyleRuleBase(const StyleRuleBase& o)
+      : m_type(o.m_type), m_sourceLine(o.m_sourceLine) {}
+
   ~StyleRuleBase() {}
 
  private:
@@ -104,8 +109,11 @@ class StyleRule : public StyleRuleBase {
   }
   void setProperties(PassRefPtr<StylePropertySet>);
 
+  PassRefPtr<StyleRule> copy() const { return adoptRef(new StyleRule(*this)); }
+
  private:
   StyleRule(int sourceLine);
+  StyleRule(const StyleRule&);
 
   RefPtr<StylePropertySet> m_properties;
   CSSSelectorList m_selectorList;
@@ -123,8 +131,13 @@ class StyleRuleFontFace : public StyleRuleBase {
 
   void setProperties(PassRefPtr<StylePropertySet>);
 
+  PassRefPtr<StyleRuleFontFace> copy() const {
+    return adoptRef(new StyleRuleFontFace(*this));
+  }
+
  private:
   StyleRuleFontFace();
+  StyleRuleFontFace(const StyleRuleFontFace&);
 
   RefPtr<StylePropertySet> m_properties;
 };
@@ -148,8 +161,13 @@ class StyleRulePage : public StyleRuleBase {
   }
   void setProperties(PassRefPtr<StylePropertySet>);
 
+  PassRefPtr<StyleRulePage> copy() const {
+    return adoptRef(new StyleRulePage(*this));
+  }
+
  private:
   StyleRulePage();
+  StyleRulePage(const StyleRulePage&);
 
   RefPtr<StylePropertySet> m_properties;
   CSSSelectorList m_selectorList;
@@ -166,6 +184,7 @@ class StyleRuleBlock : public StyleRuleBase {
 
  protected:
   StyleRuleBlock(Type, Vector<RefPtr<StyleRuleBase>>& adoptRule);
+  StyleRuleBlock(const StyleRuleBlock&);
 
  private:
   Vector<RefPtr<StyleRuleBase>> m_childRules;
@@ -181,9 +200,14 @@ class StyleRuleMedia : public StyleRuleBlock {
 
   MediaQuerySet* mediaQueries() const { return m_mediaQueries.get(); }
 
+  PassRefPtr<StyleRuleMedia> copy() const {
+    return adoptRef(new StyleRuleMedia(*this));
+  }
+
  private:
   StyleRuleMedia(PassRefPtr<MediaQuerySet>,
                  Vector<RefPtr<StyleRuleBase>>& adoptRules);
+  StyleRuleMedia(const StyleRuleMedia&);
 
   RefPtr<MediaQuerySet> m_mediaQueries;
 };
@@ -198,9 +222,14 @@ class StyleRuleRegion : public StyleRuleBlock {
 
   const CSSSelectorList& selectorList() const { return m_selectorList; }
 
+  PassRefPtr<StyleRuleRegion> copy() const {
+    return adoptRef(new StyleRuleRegion(*this));
+  }
+
  private:
   StyleRuleRegion(Vector<OwnPtr<CSSParserSelector>>*,
                   Vector<RefPtr<StyleRuleBase>>& adoptRules);
+  StyleRuleRegion(const StyleRuleRegion&);
 
   CSSSelectorList m_selectorList;
 };

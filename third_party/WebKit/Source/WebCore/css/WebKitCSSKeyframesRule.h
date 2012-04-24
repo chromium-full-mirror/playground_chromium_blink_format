@@ -27,6 +27,7 @@
 #define WebKitCSSKeyframesRule_h
 
 #include "CSSRule.h"
+#include "ExceptionCode.h"
 #include "StyleRule.h"
 #include <wtf/Forward.h>
 #include <wtf/RefPtr.h>
@@ -37,8 +38,6 @@ namespace WebCore {
 class CSSRuleList;
 class StyleKeyframe;
 class WebKitCSSKeyframeRule;
-
-typedef int ExceptionCode;
 
 class StyleRuleKeyframes : public StyleRuleBase {
  public:
@@ -59,8 +58,13 @@ class StyleRuleKeyframes : public StyleRuleBase {
 
   int findKeyframeIndex(const String& key) const;
 
+  PassRefPtr<StyleRuleKeyframes> copy() const {
+    return adoptRef(new StyleRuleKeyframes(*this));
+  }
+
  private:
   StyleRuleKeyframes();
+  StyleRuleKeyframes(const StyleRuleKeyframes&);
 
   Vector<RefPtr<StyleKeyframe>> m_keyframes;
   AtomicString m_name;
