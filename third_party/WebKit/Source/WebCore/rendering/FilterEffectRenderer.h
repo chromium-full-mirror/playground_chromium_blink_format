@@ -118,6 +118,9 @@ class FilterEffectRenderer : public Filter {
   LayoutRect computeSourceImageRectForDirtyRect(const LayoutRect& filterBoxRect,
                                                 const LayoutRect& dirtyRect);
 
+#if ENABLE(CSS_SHADERS)
+  bool hasCustomShaderFilter() const { return m_hasCustomShaderFilter; }
+#endif
  private:
   void setMaxEffectRects(const FloatRect& effectRect) {
     for (size_t i = 0; i < m_effects.size(); ++i) {
@@ -147,6 +150,9 @@ class FilterEffectRenderer : public Filter {
 
   bool m_graphicsBufferAttached;
   bool m_hasFilterThatMovesPixels;
+#if ENABLE(CSS_SHADERS)
+  bool m_hasCustomShaderFilter;
+#endif
 };
 
 }  // namespace WebCore
