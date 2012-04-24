@@ -55,7 +55,7 @@ class OpaqueRegionSkia {
   IntRect asRect() const;
 
   void pushCanvasLayer(const SkPaint*);
-  void popCanvasLayer(const PlatformContextSkia*);
+  void popCanvasLayer();
 
   void setImageMask(const SkRect& imageOpaqueRect);
 
@@ -73,22 +73,9 @@ class OpaqueRegionSkia {
                       const SkRect&,
                       const SkPaint&);
 
+ private:
   enum DrawType { FillOnly, FillOrStroke };
 
-  struct CanvasLayerState {
-    CanvasLayerState() : hasImageMask(false), opaqueRect(SkRect::MakeEmpty()) {}
-
-    SkPaint paint;
-
-    // An image mask is being applied to the layer.
-    bool hasImageMask;
-    // The opaque area in the image mask.
-    SkRect imageOpaqueRect;
-
-    SkRect opaqueRect;
-  };
-
- private:
   void didDraw(const PlatformContextSkia*,
                const SkRect&,
                const SkPaint&,
@@ -96,14 +83,21 @@ class OpaqueRegionSkia {
                bool fillsBounds,
                DrawType);
   void didDrawUnbounded(const SkPaint&);
-  void applyOpaqueRegionFromLayer(const PlatformContextSkia*,
-                                  const SkRect& layerOpaqueRect,
-                                  const SkPaint&);
   void markRectAsOpaque(const SkRect&);
   void markRectAsNonOpaque(const SkRect&);
-  void markAllAsNonOpaque();
 
   SkRect m_opaqueRect;
+
+  struct CanvasLayerState {
+    CanvasLayerState() : hasImageMask(false) {}
+
+    SkPaint paint;
+
+    // An image mask is being applied to the layer.
+    bool hasImageMask;
+    // The opaque area in the image mask.
+    SkRect imageOpaqueRect;
+  };
 
   Vector<CanvasLayerState, 3> m_canvasLayerStack;
 };
