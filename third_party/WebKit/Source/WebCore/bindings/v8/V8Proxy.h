@@ -154,7 +154,8 @@ class V8Proxy {
   // constructors.
   void evaluateInIsolatedWorld(int worldID,
                                const Vector<ScriptSourceCode>& sources,
-                               int extensionGroup);
+                               int extensionGroup,
+                               WTF::Vector<v8::Local<v8::Value>>* result);
 
   void setIsolatedWorldSecurityOrigin(int worldID, PassRefPtr<SecurityOrigin>);
 

@@ -96,7 +96,8 @@ class ScriptController {
   ScriptValue evaluate(const ScriptSourceCode&);
 
   void evaluateInIsolatedWorld(unsigned worldID,
-                               const Vector<ScriptSourceCode>&);
+                               const Vector<ScriptSourceCode>& sources,
+                               Vector<ScriptValue>* results);
 
   // Executes JavaScript in an isolated world. The script gets its own global
   // scope,
@@ -111,8 +112,9 @@ class ScriptController {
   //
   // FIXME: Get rid of extensionGroup here.
   void evaluateInIsolatedWorld(unsigned worldID,
-                               const Vector<ScriptSourceCode>&,
-                               int extensionGroup);
+                               const Vector<ScriptSourceCode>& sources,
+                               int extensionGroup,
+                               Vector<ScriptValue>* results);
 
   // Associates an isolated world (see above for description) with a security
   // origin. XMLHttpRequest instances used in that world will be considered

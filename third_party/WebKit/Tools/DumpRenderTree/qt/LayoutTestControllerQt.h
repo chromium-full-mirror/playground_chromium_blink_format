@@ -305,6 +305,8 @@ class LayoutTestController : public QObject {
 
   void setEditingBehavior(const QString& editingBehavior);
 
+  void evaluateScriptInIsolatedWorldAndReturnValue(int worldID,
+                                                   const QString& script);
   void evaluateScriptInIsolatedWorld(int worldID, const QString& script);
   bool isPageBoxVisible(int pageIndex);
   QString pageSizeAndMarginsInPixels(int pageIndex,

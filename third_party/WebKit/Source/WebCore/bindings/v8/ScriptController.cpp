@@ -171,15 +171,26 @@ ScriptValue ScriptController::callFunctionEvenIfScriptDisabled(
 
 void ScriptController::evaluateInIsolatedWorld(
     unsigned worldID,
-    const Vector<ScriptSourceCode>& sources) {
-  m_proxy->evaluateInIsolatedWorld(worldID, sources, 0);
+    const Vector<ScriptSourceCode>& sources,
+    Vector<ScriptValue>* results) {
+  evaluateInIsolatedWorld(worldID, sources, 0, results);
 }
 
 void ScriptController::evaluateInIsolatedWorld(
     unsigned worldID,
     const Vector<ScriptSourceCode>& sources,
-    int extensionGroup) {
-  m_proxy->evaluateInIsolatedWorld(worldID, sources, extensionGroup);
+    int extensionGroup,
+    Vector<ScriptValue>* results) {
+  v8::HandleScope handleScope;
+  if (results) {
+    Vector<v8::Local<v8::Value>> v8Results;
+    m_proxy->evaluateInIsolatedWorld(worldID, sources, extensionGroup,
+                                     &v8Results);
+    Vector<v8::Local<v8::Value>>::iterator itr;
+    for (itr = v8Results.begin(); itr != v8Results.end(); ++itr)
+      results->append(ScriptValue(*itr));
+  } else
+    m_proxy->evaluateInIsolatedWorld(worldID, sources, extensionGroup, 0);
 }
 
 void ScriptController::setIsolatedWorldSecurityOrigin(
@@ -385,7 +396,7 @@ void ScriptController::evaluateInWorld(const ScriptSourceCode& source,
   Vector<ScriptSourceCode> sources;
   sources.append(source);
   // FIXME: Get an ID from the world param.
-  evaluateInIsolatedWorld(0, sources);
+  evaluateInIsolatedWorld(0, sources, 0);
 }
 
 static NPObject* createNoScriptObject() {

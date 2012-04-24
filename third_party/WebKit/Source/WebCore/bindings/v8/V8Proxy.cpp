@@ -219,9 +219,11 @@ bool V8Proxy::handleOutOfMemory() {
   return true;
 }
 
-void V8Proxy::evaluateInIsolatedWorld(int worldID,
-                                      const Vector<ScriptSourceCode>& sources,
-                                      int extensionGroup) {
+void V8Proxy::evaluateInIsolatedWorld(
+    int worldID,
+    const Vector<ScriptSourceCode>& sources,
+    int extensionGroup,
+    WTF::Vector<v8::Local<v8::Value>>* results) {
   // FIXME: This will need to get reorganized once we have a windowShell for the
   // isolated world.
   if (!windowShell()->initContextIfNeeded())
@@ -260,8 +262,14 @@ void V8Proxy::evaluateInIsolatedWorld(int worldID,
   v8::Local<v8::Context> context =
       v8::Local<v8::Context>::New(isolatedContext->context());
   v8::Context::Scope context_scope(context);
-  for (size_t i = 0; i < sources.size(); ++i)
-    evaluate(sources[i], 0);
+
+  if (results) {
+    for (size_t i = 0; i < sources.size(); ++i)
+      results->append(evaluate(sources[i], 0));
+  } else {
+    for (size_t i = 0; i < sources.size(); ++i)
+      evaluate(sources[i], 0);
+  }
 
   if (worldID == 0)
     isolatedContext->destroy();
