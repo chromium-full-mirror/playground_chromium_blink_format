@@ -5503,6 +5503,14 @@ void RenderLayer::updateOrRemoveFilterEffect() {
     return;
   }
 
+#if ENABLE(CSS_SHADERS)
+  if (renderer()->style()->filter().hasCustomFilter())
+    ensureFilterInfo()->updateCustomFilterClients(
+        renderer()->style()->filter());
+  else if (hasFilterInfo())
+    filterInfo()->removeCustomFilterClients();
+#endif
+
   if (!paintsWithFilters()) {
     // Don't delete the whole filter info here, because we might use it
     // for loading CSS shader files.
@@ -5514,7 +5522,7 @@ void RenderLayer::updateOrRemoveFilterEffect() {
   RenderLayerFilterInfo* filterInfo = ensureFilterInfo();
   if (!filterInfo->renderer()) {
     RefPtr<FilterEffectRenderer> filterRenderer =
-        FilterEffectRenderer::create(this);
+        FilterEffectRenderer::create();
     RenderingMode renderingMode =
         renderer()->frame()->page()->settings()->acceleratedFiltersEnabled()
             ? Accelerated

@@ -35,7 +35,6 @@
 #include "FEDropShadow.h"
 #include "FEGaussianBlur.h"
 #include "FEMerge.h"
-#include "FilterEffectObserver.h"
 #include "FloatConversion.h"
 #include "RenderLayer.h"
 
@@ -81,9 +80,8 @@ static bool isCSSCustomFilterEnabled(Document* document) {
 }
 #endif
 
-FilterEffectRenderer::FilterEffectRenderer(FilterEffectObserver* observer)
-    : m_observer(observer),
-      m_topOutset(0),
+FilterEffectRenderer::FilterEffectRenderer()
+    : m_topOutset(0),
       m_rightOutset(0),
       m_bottomOutset(0),
       m_leftOutset(0),
@@ -93,11 +91,7 @@ FilterEffectRenderer::FilterEffectRenderer(FilterEffectObserver* observer)
   m_sourceGraphic = SourceGraphic::create(this);
 }
 
-FilterEffectRenderer::~FilterEffectRenderer() {
-#if ENABLE(CSS_SHADERS)
-  removeCustomFilterClients();
-#endif
-}
+FilterEffectRenderer::~FilterEffectRenderer() {}
 
 GraphicsContext* FilterEffectRenderer::inputContext() {
   return sourceImage() ? sourceImage()->context() : 0;
@@ -107,8 +101,6 @@ bool FilterEffectRenderer::build(Document* document,
                                  const FilterOperations& operations) {
 #if !ENABLE(CSS_SHADERS) || !ENABLE(WEBGL)
   UNUSED_PARAM(document);
-#else
-  CustomFilterProgramList cachedCustomFilterPrograms;
 #endif
 
   m_hasFilterThatMovesPixels = operations.hasFilterThatMovesPixels();
@@ -324,8 +316,6 @@ bool FilterEffectRenderer::build(Document* document,
         CustomFilterOperation* customFilterOperation =
             static_cast<CustomFilterOperation*>(filterOperation);
         RefPtr<CustomFilterProgram> program = customFilterOperation->program();
-        cachedCustomFilterPrograms.append(program);
-        program->addClient(this);
         if (program->isLoaded()) {
           effect = FECustomFilter::create(
               this, document->view()->root()->hostWindow(), program,
@@ -355,11 +345,6 @@ bool FilterEffectRenderer::build(Document* document,
     }
   }
 
-#if ENABLE(CSS_SHADERS) && ENABLE(WEBGL)
-  removeCustomFilterClients();
-  m_cachedCustomFilterPrograms.swap(cachedCustomFilterPrograms);
-#endif
-
   // If we didn't make any effects, tell our caller we are not valid
   if (!previousEffect)
     return false;
@@ -380,21 +365,6 @@ bool FilterEffectRenderer::updateBackingStoreRect(const FloatRect& filterRect) {
   }
   return false;
 }
-
-#if ENABLE(CSS_SHADERS)
-void FilterEffectRenderer::notifyCustomFilterProgramLoaded(
-    CustomFilterProgram*) {
-  m_observer->filterNeedsRepaint();
-}
-
-void FilterEffectRenderer::removeCustomFilterClients() {
-  for (CustomFilterProgramList::iterator
-           iter = m_cachedCustomFilterPrograms.begin(),
-           end = m_cachedCustomFilterPrograms.end();
-       iter != end; ++iter)
-    iter->get()->removeClient(this);
-}
-#endif
 
 void FilterEffectRenderer::allocateBackingStoreIfNeeded() {
   // At this point the effect chain has been built, and the

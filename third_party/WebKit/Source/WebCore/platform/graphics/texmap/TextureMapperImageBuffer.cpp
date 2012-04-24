@@ -126,7 +126,7 @@ void TextureMapperImageBuffer::drawTexture(const BitmapTexture& texture,
 #if ENABLE(CSS_FILTERS)
 void BitmapTextureImageBuffer::applyFilters(const BitmapTexture& contentTexture,
                                             const FilterOperations& filters) {
-  RefPtr<FilterEffectRenderer> renderer = FilterEffectRenderer::create(0);
+  RefPtr<FilterEffectRenderer> renderer = FilterEffectRenderer::create();
   renderer->setSourceImageRect(
       FloatRect(FloatPoint::zero(), contentTexture.size()));
 

@@ -79,6 +79,9 @@ class CustomFilterOperation : public FilterOperation {
 
   virtual ~CustomFilterOperation();
 
+  virtual bool affectsOpacity() const { return true; }
+  virtual bool movesPixels() const { return true; }
+
  private:
   virtual bool operator==(const FilterOperation& o) const {
     if (!isSameType(o))
