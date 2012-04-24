@@ -316,6 +316,10 @@ bool AbstractState::execute(unsigned indexInBlock) {
       forNode(nodeIndex).set(PredictDouble);
       break;
 
+    case CheckNumber:
+      forNode(node.child1()).filter(PredictNumber);
+      break;
+
     case ValueAdd:
     case ArithAdd: {
       if (m_graph.addShouldSpeculateInteger(node)) {

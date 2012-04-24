@@ -629,6 +629,7 @@ class PredictionPropagationPhase : public Phase {
       case CheckFunction:
       case PutStructure:
       case TearOffActivation:
+      case CheckNumber:
         changed |= mergeDefaultFlags(node);
         break;
 
