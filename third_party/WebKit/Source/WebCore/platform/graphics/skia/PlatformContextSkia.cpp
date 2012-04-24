@@ -238,7 +238,7 @@ void PlatformContextSkia::saveLayer(const SkRect* bounds,
 void PlatformContextSkia::restoreLayer() {
   m_canvas->restore();
   if (m_trackOpaqueRegion)
-    m_opaqueRegion.popCanvasLayer();
+    m_opaqueRegion.popCanvasLayer(this);
 }
 
 void PlatformContextSkia::beginLayerClippedToImage(
