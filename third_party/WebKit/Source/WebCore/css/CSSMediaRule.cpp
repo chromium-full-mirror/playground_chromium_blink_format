@@ -43,6 +43,8 @@ CSSMediaRule::~CSSMediaRule() {
     if (m_childRuleCSSOMWrappers[i])
       m_childRuleCSSOMWrappers[i]->setParentRule(0);
   }
+  if (m_mediaCSSOMWrapper)
+    m_mediaCSSOMWrapper->clearParentRule();
 }
 
 unsigned CSSMediaRule::insertRule(const String& ruleString,
@@ -133,9 +135,12 @@ String CSSMediaRule::cssText() const {
 }
 
 MediaList* CSSMediaRule::media() const {
-  return m_mediaRule->mediaQueries()
-             ? m_mediaRule->mediaQueries()->ensureMediaList(parentStyleSheet())
-             : 0;
+  if (!m_mediaRule->mediaQueries())
+    return 0;
+  if (!m_mediaCSSOMWrapper)
+    m_mediaCSSOMWrapper = MediaList::create(m_mediaRule->mediaQueries(),
+                                            const_cast<CSSMediaRule*>(this));
+  return m_mediaCSSOMWrapper.get();
 }
 
 unsigned CSSMediaRule::length() const {
