@@ -50,10 +50,12 @@ class RenderMathMLOperator : public RenderMathMLBlock {
 
  protected:
   virtual void layout();
-  virtual PassRefPtr<RenderStyle> createStackableStyle(int size,
+  virtual PassRefPtr<RenderStyle> createStackableStyle(int lineHeight,
+                                                       int maxHeightForRenderer,
                                                        int topRelative);
   virtual RenderBlock* createGlyph(UChar glyph,
-                                   int size = 0,
+                                   int lineHeight,
+                                   int maxHeightForRenderer = 0,
                                    int charRelative = 0,
                                    int topRelative = 0);
 
@@ -62,6 +64,9 @@ class RenderMathMLOperator : public RenderMathMLBlock {
     return isAnonymous() ? "RenderMathMLOperator (anonymous)"
                          : "RenderMathMLOperator";
   }
+
+  int glyphHeightForCharacter(UChar);
+  int lineHeightForCharacter(UChar);
 
   int m_stretchHeight;
   bool m_isStacked;
