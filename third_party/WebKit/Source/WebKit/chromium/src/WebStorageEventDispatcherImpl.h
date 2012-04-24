@@ -37,10 +37,11 @@
 
 namespace WebKit {
 
+// DEPRECATED - to be removed when removing the instance methods in the public
+// api.
 class WebStorageEventDispatcherImpl : public WebStorageEventDispatcher {
  public:
   WebStorageEventDispatcherImpl();
-
   virtual void dispatchStorageEvent(const WebString& key,
                                     const WebString& oldValue,
                                     const WebString& newValue,

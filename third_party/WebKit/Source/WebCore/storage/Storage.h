@@ -51,6 +51,8 @@ class Storage : public RefCounted<Storage>, public DOMWindowProperty {
 
   bool contains(const String& key) const;
 
+  StorageArea* area() const { return m_storageArea.get(); }
+
  private:
   Storage(Frame*, PassRefPtr<StorageArea>);
 

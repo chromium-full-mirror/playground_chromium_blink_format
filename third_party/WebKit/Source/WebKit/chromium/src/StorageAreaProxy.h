@@ -30,12 +30,16 @@
 
 namespace WebKit {
 class WebStorageArea;
+class WebStorageNamespace;
 }
 
 namespace WebCore {
 
 class Frame;
+class KURL;
+class Page;
 class SecurityOrigin;
+class Storage;
 
 class StorageAreaProxy : public StorageArea {
  public:
@@ -58,6 +62,26 @@ class StorageAreaProxy : public StorageArea {
     return false;
   }
 
+  static void dispatchLocalStorageEvent(
+      const String& pageGroupName,
+      const String& key,
+      const String& oldValue,
+      const String& newValue,
+      SecurityOrigin*,
+      const KURL& pageURL,
+      WebKit::WebStorageArea* sourceAreaInstance,
+      bool originatedInProcess);
+  static void dispatchSessionStorageEvent(
+      const String& pageGroupName,
+      const String& key,
+      const String& oldValue,
+      const String& newValue,
+      SecurityOrigin*,
+      const KURL& pageURL,
+      const WebKit::WebStorageNamespace&,
+      WebKit::WebStorageArea* sourceAreaInstance,
+      bool originatedInProcess);
+
  private:
   void storageEvent(const String& key,
                     const String& oldValue,
@@ -66,6 +90,9 @@ class StorageAreaProxy : public StorageArea {
                     SecurityOrigin*,
                     Frame* sourceFrame);
   bool canAccessStorage(Frame*) const;
+
+  static bool isEventSource(Storage*,
+                            WebKit::WebStorageArea* sourceAreaInstance);
 
   OwnPtr<WebKit::WebStorageArea> m_storageArea;
   StorageType m_storageType;
