@@ -26,6 +26,7 @@
 #ifndef WKBundlePage_h
 #define WKBundlePage_h
 
+#include <JavaScriptCore/JavaScript.h>
 #include <WebKit2/WKBase.h>
 #include <WebKit2/WKEvent.h>
 #include <WebKit2/WKFindOptions.h>
@@ -190,6 +191,27 @@ typedef bool (*WKBundlePageShouldGoToBackForwardListItemCallback)(
     WKBundleBackForwardListItemRef item,
     WKTypeRef* userData,
     const void* clientInfo);
+typedef void (*WKBundlePageDidCreateGlobalObjectForFrameCallback)(
+    WKBundlePageRef page,
+    JSObjectRef globalObject,
+    WKBundleFrameRef,
+    WKBundleScriptWorldRef,
+    const void* clientInfo);
+typedef void (
+    *WKBundlePageWillDisconnectDOMWindowExtensionFromGlobalObjectCallback)(
+    WKBundlePageRef page,
+    WKBundleDOMWindowExtensionRef,
+    const void* clientInfo);
+typedef void (
+    *WKBundlePageDidReconnectDOMWindowExtensionToGlobalObjectCallback)(
+    WKBundlePageRef page,
+    WKBundleDOMWindowExtensionRef,
+    const void* clientInfo);
+typedef void (
+    *WKBundlePageWillDestroyGlobalObjectForDOMWindowExtensionCallback)(
+    WKBundlePageRef page,
+    WKBundleDOMWindowExtensionRef,
+    const void* clientInfo);
 
 struct WKBundlePageLoaderClient {
   int version;
@@ -233,6 +255,14 @@ struct WKBundlePageLoaderClient {
   WKBundlePageDidDetectXSSForFrameCallback didDetectXSSForFrame;
   WKBundlePageShouldGoToBackForwardListItemCallback
       shouldGoToBackForwardListItem;
+  WKBundlePageDidCreateGlobalObjectForFrameCallback
+      didCreateGlobalObjectForFrame;
+  WKBundlePageWillDisconnectDOMWindowExtensionFromGlobalObjectCallback
+      willDisconnectDOMWindowExtensionFromGlobalObject;
+  WKBundlePageDidReconnectDOMWindowExtensionToGlobalObjectCallback
+      didReconnectDOMWindowExtensionToGlobalObject;
+  WKBundlePageWillDestroyGlobalObjectForDOMWindowExtensionCallback
+      willDestroyGlobalObjectForDOMWindowExtension;
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;
 

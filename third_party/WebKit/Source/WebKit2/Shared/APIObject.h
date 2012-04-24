@@ -106,6 +106,7 @@ class APIObject : public RefCounted<APIObject> {
     TypeBundle,
     TypeBundleBackForwardList,
     TypeBundleBackForwardListItem,
+    TypeBundleDOMWindowExtension,
     TypeBundleFrame,
     TypeBundleHitTestResult,
     TypeBundleInspector,
