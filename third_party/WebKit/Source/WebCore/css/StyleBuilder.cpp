@@ -60,7 +60,7 @@ template <ExpandValueBehavior expandValue,
 class ApplyPropertyExpanding {
  public:
   template <CSSPropertyID id>
-  static inline void applyInheritValue(CSSStyleSelector* selector) {
+  static inline void applyInheritValue(StyleResolver* selector) {
     if (id == CSSPropertyInvalid)
       return;
 
@@ -70,7 +70,7 @@ class ApplyPropertyExpanding {
       handler.applyInheritValue(selector);
   }
 
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     applyInheritValue<one>(selector);
     applyInheritValue<two>(selector);
     applyInheritValue<three>(selector);
@@ -79,7 +79,7 @@ class ApplyPropertyExpanding {
   }
 
   template <CSSPropertyID id>
-  static inline void applyInitialValue(CSSStyleSelector* selector) {
+  static inline void applyInitialValue(StyleResolver* selector) {
     if (id == CSSPropertyInvalid)
       return;
 
@@ -89,7 +89,7 @@ class ApplyPropertyExpanding {
       handler.applyInitialValue(selector);
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     applyInitialValue<one>(selector);
     applyInitialValue<two>(selector);
     applyInitialValue<three>(selector);
@@ -98,7 +98,7 @@ class ApplyPropertyExpanding {
   }
 
   template <CSSPropertyID id>
-  static inline void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static inline void applyValue(StyleResolver* selector, CSSValue* value) {
     if (id == CSSPropertyInvalid)
       return;
 
@@ -108,7 +108,7 @@ class ApplyPropertyExpanding {
       handler.applyValue(selector, value);
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!expandValue)
       return;
 
@@ -138,13 +138,13 @@ class ApplyPropertyDefaultBase {
     return (style->*getterFunction)();
   }
   static InitialType initial() { return (*initialFunction)(); }
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     setValue(selector->style(), value(selector->parentStyle()));
   }
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     setValue(selector->style(), initial());
   }
-  static void applyValue(CSSStyleSelector*, CSSValue*) {}
+  static void applyValue(StyleResolver*, CSSValue*) {}
   static PropertyHandler createHandler() {
     return PropertyHandler(&applyInheritValue, &applyInitialValue, &applyValue);
   }
@@ -161,7 +161,7 @@ class ApplyPropertyDefault {
   static void setValue(RenderStyle* style, SetterType value) {
     (style->*setterFunction)(value);
   }
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (value->isPrimitiveValue())
       setValue(selector->style(), *static_cast<CSSPrimitiveValue*>(value));
   }
@@ -185,7 +185,7 @@ class ApplyPropertyNumber {
   static void setValue(RenderStyle* style, NumberType value) {
     (style->*setterFunction)(value);
   }
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -212,7 +212,7 @@ template <StyleImage* (RenderStyle::*getterFunction)() const,
           CSSPropertyID property>
 class ApplyPropertyStyleImage {
  public:
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     (selector->style()->*setterFunction)(selector->styleImage(property, value));
   }
   static PropertyHandler createHandler() {
@@ -244,18 +244,18 @@ class ApplyPropertyAuto {
   }
   static void setAuto(RenderStyle* style) { (style->*setAutoFunction)(); }
 
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     if (hasAuto(selector->parentStyle()))
       setAuto(selector->style());
     else
       setValue(selector->style(), value(selector->parentStyle()));
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     setAuto(selector->style());
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -278,7 +278,7 @@ class ApplyPropertyAuto {
 
 class ApplyPropertyClip {
  private:
-  static Length convertToLength(CSSStyleSelector* selector,
+  static Length convertToLength(StyleResolver* selector,
                                 CSSPrimitiveValue* value) {
     return value->convertToLength<FixedIntegerConversion | PercentConversion |
                                   FractionConversion | AutoConversion>(
@@ -287,7 +287,7 @@ class ApplyPropertyClip {
   }
 
  public:
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     RenderStyle* parentStyle = selector->parentStyle();
     if (!parentStyle->hasClip())
       return applyInitialValue(selector);
@@ -297,12 +297,12 @@ class ApplyPropertyClip {
     selector->style()->setHasClip(true);
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     selector->style()->setClip(Length(), Length(), Length(), Length());
     selector->style()->setHasClip(false);
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -339,7 +339,7 @@ template <ColorInherit inheritColorFromParent,
           Color (*initialFunction)() = &defaultInitialColor>
 class ApplyPropertyColor {
  public:
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     // Visited link style can never explicitly inherit from parent visited link
     // style so no separate getters are needed.
     Color color = (selector->parentStyle()->*getterFunction)();
@@ -349,11 +349,11 @@ class ApplyPropertyColor {
                         : (selector->parentStyle()->*defaultFunction)());
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     applyColorValue(selector, initialFunction());
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -372,7 +372,7 @@ class ApplyPropertyColor {
     }
   }
 
-  static void applyColorValue(CSSStyleSelector* selector, const Color& color) {
+  static void applyColorValue(StyleResolver* selector, const Color& color) {
     if (selector->applyPropertyToRegularStyle())
       (selector->style()->*setterFunction)(color);
     if (selector->applyPropertyToVisitedLinkStyle())
@@ -389,7 +389,7 @@ template <TextDirection (RenderStyle::*getterFunction)() const,
           TextDirection (*initialFunction)()>
 class ApplyPropertyDirection {
  public:
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     ApplyPropertyDefault<TextDirection, getterFunction, TextDirection,
                          setterFunction, TextDirection,
                          initialFunction>::applyValue(selector, value);
@@ -427,7 +427,7 @@ class ApplyPropertyLength {
   static void setValue(RenderStyle* style, Length value) {
     (style->*setterFunction)(value);
   }
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -488,7 +488,7 @@ class ApplyPropertyString {
   static void setValue(RenderStyle* style, const AtomicString& value) {
     (style->*setterFunction)(value);
   }
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
@@ -517,7 +517,7 @@ class ApplyPropertyBorderRadius {
   static void setValue(RenderStyle* style, LengthSize value) {
     (style->*setterFunction)(value);
   }
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -586,24 +586,24 @@ struct FillLayerAccessorTypes<StyleImage*> {
   typedef StyleImage* Getter;
 };
 
-template <typename T,
-          CSSPropertyID propertyId,
-          EFillLayerType fillLayerType,
-          FillLayer* (RenderStyle::*accessLayersFunction)(),
-          const FillLayer* (RenderStyle::*layersFunction)() const,
-          bool (FillLayer::*testFunction)() const,
-          typename FillLayerAccessorTypes<T>::Getter (FillLayer::*getFunction)()
-              const,
-          void (FillLayer::*setFunction)(
-              typename FillLayerAccessorTypes<T>::Setter),
-          void (FillLayer::*clearFunction)(),
-          typename FillLayerAccessorTypes<T>::Getter (*initialFunction)(
-              EFillLayerType),
-          void (CSSStyleSelector::*
-                    mapFillFunction)(CSSPropertyID, FillLayer*, CSSValue*)>
+template <
+    typename T,
+    CSSPropertyID propertyId,
+    EFillLayerType fillLayerType,
+    FillLayer* (RenderStyle::*accessLayersFunction)(),
+    const FillLayer* (RenderStyle::*layersFunction)() const,
+    bool (FillLayer::*testFunction)() const,
+    typename FillLayerAccessorTypes<T>::Getter (FillLayer::*getFunction)()
+        const,
+    void (FillLayer::*setFunction)(typename FillLayerAccessorTypes<T>::Setter),
+    void (FillLayer::*clearFunction)(),
+    typename FillLayerAccessorTypes<T>::Getter (*initialFunction)(
+        EFillLayerType),
+    void (
+        StyleResolver::*mapFillFunction)(CSSPropertyID, FillLayer*, CSSValue*)>
 class ApplyPropertyFillLayer {
  public:
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     FillLayer* currChild = (selector->style()->*accessLayersFunction)();
     FillLayer* prevChild = 0;
     const FillLayer* currParent = (selector->parentStyle()->*layersFunction)();
@@ -626,7 +626,7 @@ class ApplyPropertyFillLayer {
     }
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     FillLayer* currChild = (selector->style()->*accessLayersFunction)();
     (currChild->*setFunction)((*initialFunction)(fillLayerType));
     for (currChild = currChild->next(); currChild;
@@ -634,7 +634,7 @@ class ApplyPropertyFillLayer {
       (currChild->*clearFunction)();
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     FillLayer* currChild = (selector->style()->*accessLayersFunction)();
     FillLayer* prevChild = 0;
     if (value->isValueList()
@@ -687,7 +687,7 @@ class ApplyPropertyComputeLength {
   static void setValue(RenderStyle* style, T value) {
     (style->*setterFunction)(value);
   }
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     // note: CSSPropertyLetter/WordSpacing right now sets to zero if it's not a
     // primitive value for some reason...
     if (!value->isPrimitiveValue())
@@ -733,20 +733,20 @@ template <typename T,
           T initialValue>
 class ApplyPropertyFont {
  public:
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     FontDescription fontDescription = selector->fontDescription();
     (fontDescription.*
      setterFunction)((selector->parentFontDescription().*getterFunction)());
     selector->setFontDescription(fontDescription);
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     FontDescription fontDescription = selector->fontDescription();
     (fontDescription.*setterFunction)(initialValue);
     selector->setFontDescription(fontDescription);
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
@@ -781,7 +781,7 @@ class ApplyPropertyFontSize {
   }
 
  public:
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     float size = selector->parentStyle()->fontDescription().specifiedSize();
 
     if (size < 0)
@@ -795,7 +795,7 @@ class ApplyPropertyFontSize {
     return;
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     FontDescription fontDescription = selector->style()->fontDescription();
     float size =
         selector->fontSizeForKeyword(selector->document(), CSSValueMedium,
@@ -810,7 +810,7 @@ class ApplyPropertyFontSize {
     return;
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -894,7 +894,7 @@ class ApplyPropertyFontSize {
 
 class ApplyPropertyFontWeight {
  public:
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
@@ -926,7 +926,7 @@ class ApplyPropertyFontWeight {
 
 class ApplyPropertyFontVariantLigatures {
  public:
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     const FontDescription& parentFontDescription =
         selector->parentFontDescription();
     FontDescription fontDescription = selector->fontDescription();
@@ -941,7 +941,7 @@ class ApplyPropertyFontVariantLigatures {
     selector->setFontDescription(fontDescription);
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     FontDescription fontDescription = selector->fontDescription();
 
     fontDescription.setCommonLigaturesState(
@@ -954,7 +954,7 @@ class ApplyPropertyFontVariantLigatures {
     selector->setFontDescription(fontDescription);
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     FontDescription::LigaturesState commonLigaturesState =
         FontDescription::NormalLigaturesState;
     FontDescription::LigaturesState discretionaryLigaturesState =
@@ -1026,7 +1026,7 @@ template <BorderImageType borderImageType,
           void (RenderStyle::*setterFunction)(const NinePieceImage&)>
 class ApplyPropertyBorderImage {
  public:
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     NinePieceImage image;
     if (borderImageType == Mask)
       image.setMaskDefaults();
@@ -1057,7 +1057,7 @@ class ApplyPropertyBorderImageModifier {
   }
 
  public:
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     NinePieceImage image(getValue(selector->style()));
     switch (modifier) {
       case Outset:
@@ -1076,7 +1076,7 @@ class ApplyPropertyBorderImageModifier {
     setValue(selector->style(), image);
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     NinePieceImage image(getValue(selector->style()));
     switch (modifier) {
       case Outset:
@@ -1108,7 +1108,7 @@ class ApplyPropertyBorderImageModifier {
     setValue(selector->style(), image);
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     NinePieceImage image(getValue(selector->style()));
     switch (modifier) {
       case Outset:
@@ -1138,7 +1138,7 @@ template <CSSPropertyID id,
           StyleImage* (*initialFunction)()>
 class ApplyPropertyBorderImageSource {
  public:
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     (selector->style()->*setterFunction)(selector->styleImage(id, value));
   }
   static PropertyHandler createHandler() {
@@ -1155,8 +1155,8 @@ enum CounterBehavior { Increment = 0, Reset };
 template <CounterBehavior counterBehavior>
 class ApplyPropertyCounter {
  public:
-  static void emptyFunction(CSSStyleSelector*) {}
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void emptyFunction(StyleResolver*) {}
+  static void applyInheritValue(StyleResolver* selector) {
     CounterDirectiveMap& map = selector->style()->accessCounterDirectives();
     CounterDirectiveMap& parentMap =
         selector->parentStyle()->accessCounterDirectives();
@@ -1186,7 +1186,7 @@ class ApplyPropertyCounter {
       }
     }
   }
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isValueList())
       return;
 
@@ -1239,17 +1239,17 @@ class ApplyPropertyCounter {
 
 class ApplyPropertyCursor {
  public:
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     selector->style()->setCursor(selector->parentStyle()->cursor());
     selector->style()->setCursorList(selector->parentStyle()->cursors());
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     selector->style()->clearCursorList();
     selector->style()->setCursor(RenderStyle::initialCursor());
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     selector->style()->clearCursorList();
     if (value->isValueList()) {
       CSSValueList* list = static_cast<CSSValueList*>(value);
@@ -1289,7 +1289,7 @@ class ApplyPropertyCursor {
 
 class ApplyPropertyTextAlign {
  public:
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -1318,7 +1318,7 @@ class ApplyPropertyTextAlign {
 
 class ApplyPropertyTextDecoration {
  public:
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     ETextDecoration t = RenderStyle::initialTextDecoration();
     for (CSSValueListIterator i(value); i.hasMore(); i.advance()) {
       CSSValue* item = i.value();
@@ -1339,7 +1339,7 @@ class ApplyPropertyTextDecoration {
 
 class ApplyPropertyUnicodeBidi {
  public:
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (value->isValueList()) {
       EUnicodeBidi rendererUnicodeBidi = RenderStyle::initialUnicodeBidi();
       for (CSSValueListIterator i = value; i.hasMore(); i.advance()) {
@@ -1372,7 +1372,7 @@ class ApplyPropertyUnicodeBidi {
 
 class ApplyPropertyLineHeight {
  public:
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -1500,9 +1500,9 @@ class ApplyPropertyPageSize {
   }
 
  public:
-  static void applyInheritValue(CSSStyleSelector*) {}
-  static void applyInitialValue(CSSStyleSelector*) {}
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyInheritValue(StyleResolver*) {}
+  static void applyInitialValue(StyleResolver*) {}
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     selector->style()->resetPageSizeType();
     Length width;
     Length height;
@@ -1581,7 +1581,7 @@ class ApplyPropertyPageSize {
 
 class ApplyPropertyTextEmphasisStyle {
  public:
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     selector->style()->setTextEmphasisFill(
         selector->parentStyle()->textEmphasisFill());
     selector->style()->setTextEmphasisMark(
@@ -1590,7 +1590,7 @@ class ApplyPropertyTextEmphasisStyle {
         selector->parentStyle()->textEmphasisCustomMark());
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     selector->style()->setTextEmphasisFill(
         RenderStyle::initialTextEmphasisFill());
     selector->style()->setTextEmphasisMark(
@@ -1599,7 +1599,7 @@ class ApplyPropertyTextEmphasisStyle {
         RenderStyle::initialTextEmphasisCustomMark());
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (value->isValueList()) {
       CSSValueList* list = static_cast<CSSValueList*>(value);
       ASSERT(list->length() == 2);
@@ -1656,7 +1656,7 @@ template <typename T,
           bool (Animation::*testFunction)() const,
           void (Animation::*clearFunction)(),
           T (*initialFunction)(),
-          void (CSSStyleSelector::*mapFunction)(Animation*, CSSValue*),
+          void (StyleResolver::*mapFunction)(Animation*, CSSValue*),
           AnimationList* (RenderStyle::*animationGetterFunction)(),
           const AnimationList* (
               RenderStyle::*immutableAnimationGetterFunction)() const>
@@ -1673,7 +1673,7 @@ class ApplyPropertyAnimation {
   }
   static void clear(Animation* animation) { (animation->*clearFunction)(); }
   static T initial() { return (*initialFunction)(); }
-  static void map(CSSStyleSelector* selector,
+  static void map(StyleResolver* selector,
                   Animation* animation,
                   CSSValue* value) {
     (selector->*mapFunction)(animation, value);
@@ -1685,7 +1685,7 @@ class ApplyPropertyAnimation {
     return (style->*immutableAnimationGetterFunction)();
   }
 
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     AnimationList* list = accessAnimations(selector->style());
     const AnimationList* parentList = animations(selector->parentStyle());
     size_t i = 0, parentSize = parentList ? parentList->size() : 0;
@@ -1702,7 +1702,7 @@ class ApplyPropertyAnimation {
       clear(list->animation(i));
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     AnimationList* list = accessAnimations(selector->style());
     if (list->isEmpty())
       list->append(Animation::create());
@@ -1711,7 +1711,7 @@ class ApplyPropertyAnimation {
       clear(list->animation(i));
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     AnimationList* list = accessAnimations(selector->style());
     size_t childIndex = 0;
     if (value->isValueList()) {
@@ -1742,7 +1742,7 @@ class ApplyPropertyAnimation {
 
 class ApplyPropertyOutlineStyle {
  public:
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     ApplyPropertyDefaultBase<
         OutlineIsAuto, &RenderStyle::outlineStyleIsAuto, OutlineIsAuto,
         &RenderStyle::setOutlineStyleIsAuto, OutlineIsAuto,
@@ -1753,7 +1753,7 @@ class ApplyPropertyOutlineStyle {
         &RenderStyle::initialBorderStyle>::applyInheritValue(selector);
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     ApplyPropertyDefaultBase<
         OutlineIsAuto, &RenderStyle::outlineStyleIsAuto, OutlineIsAuto,
         &RenderStyle::setOutlineStyleIsAuto, OutlineIsAuto,
@@ -1764,7 +1764,7 @@ class ApplyPropertyOutlineStyle {
         &RenderStyle::initialBorderStyle>::applyInitialValue(selector);
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     ApplyPropertyDefault<
         OutlineIsAuto, &RenderStyle::outlineStyleIsAuto, OutlineIsAuto,
         &RenderStyle::setOutlineStyleIsAuto, OutlineIsAuto,
@@ -1782,7 +1782,7 @@ class ApplyPropertyOutlineStyle {
 
 class ApplyPropertyResize {
  public:
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -1814,7 +1814,7 @@ class ApplyPropertyResize {
 
 class ApplyPropertyVerticalAlign {
  public:
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -1843,7 +1843,7 @@ class ApplyPropertyVerticalAlign {
 
 class ApplyPropertyAspectRatio {
  public:
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     if (!selector->parentStyle()->hasAspectRatio())
       return;
     selector->style()->setHasAspectRatio(true);
@@ -1853,7 +1853,7 @@ class ApplyPropertyAspectRatio {
         selector->parentStyle()->aspectRatioNumerator());
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     selector->style()->setHasAspectRatio(RenderStyle::initialHasAspectRatio());
     selector->style()->setAspectRatioDenominator(
         RenderStyle::initialAspectRatioDenominator());
@@ -1861,7 +1861,7 @@ class ApplyPropertyAspectRatio {
         RenderStyle::initialAspectRatioNumerator());
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isAspectRatioValue()) {
       selector->style()->setHasAspectRatio(false);
       return;
@@ -1882,7 +1882,7 @@ class ApplyPropertyAspectRatio {
 
 class ApplyPropertyZoom {
  private:
-  static void resetEffectiveZoom(CSSStyleSelector* selector) {
+  static void resetEffectiveZoom(StyleResolver* selector) {
     // Reset the zoom in effect. This allows the setZoom method to accurately
     // compute a new zoom in effect.
     selector->setEffectiveZoom(selector->parentStyle()
@@ -1891,17 +1891,17 @@ class ApplyPropertyZoom {
   }
 
  public:
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     resetEffectiveZoom(selector);
     selector->setZoom(selector->parentStyle()->zoom());
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     resetEffectiveZoom(selector);
     selector->setZoom(RenderStyle::initialZoom());
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     ASSERT(value->isPrimitiveValue());
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
 
@@ -1935,7 +1935,7 @@ class ApplyPropertyZoom {
 
 class ApplyPropertyDisplay {
  private:
-  static inline bool isValidDisplayValue(CSSStyleSelector* selector,
+  static inline bool isValidDisplayValue(StyleResolver* selector,
                                          EDisplay displayPropertyValue) {
 #if ENABLE(SVG)
     if (selector->element() && selector->element()->isSVGElement() &&
@@ -1950,18 +1950,18 @@ class ApplyPropertyDisplay {
   }
 
  public:
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     EDisplay display = selector->parentStyle()->display();
     if (!isValidDisplayValue(selector, display))
       return;
     selector->style()->setDisplay(display);
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     selector->style()->setDisplay(RenderStyle::initialDisplay());
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -1980,7 +1980,7 @@ class ApplyPropertyDisplay {
 
 class ApplyPropertyFlex {
  public:
-  static void applyInheritValue(CSSStyleSelector* selector) {
+  static void applyInheritValue(StyleResolver* selector) {
     ApplyPropertyDefaultBase<
         float, &RenderStyle::positiveFlex, float, &RenderStyle::setPositiveFlex,
         float, &RenderStyle::initialNegativeFlex>::applyInheritValue(selector);
@@ -1993,14 +1993,14 @@ class ApplyPropertyFlex {
         &RenderStyle::initialFlexPreferredSize>::applyInheritValue(selector);
   }
 
-  static void applyInitialValue(CSSStyleSelector* selector) {
+  static void applyInitialValue(StyleResolver* selector) {
     selector->style()->setPositiveFlex(RenderStyle::initialPositiveFlex());
     selector->style()->setNegativeFlex(RenderStyle::initialNegativeFlex());
     selector->style()->setFlexPreferredSize(
         RenderStyle::initialFlexPreferredSize());
   }
 
-  static void applyValue(CSSStyleSelector* selector, CSSValue* value) {
+  static void applyValue(StyleResolver* selector, CSSValue* value) {
     if (value->isPrimitiveValue()) {
       CSSPrimitiveValue* primitiveValue =
           static_cast<CSSPrimitiveValue*>(value);
@@ -2065,7 +2065,7 @@ StyleBuilder::StyleBuilder() {
           &FillLayer::isAttachmentSet, &FillLayer::attachment,
           &FillLayer::setAttachment, &FillLayer::clearAttachment,
           &FillLayer::initialFillAttachment,
-          &CSSStyleSelector::mapFillAttachment>::createHandler());
+          &StyleResolver::mapFillAttachment>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundClip,
       ApplyPropertyFillLayer<
@@ -2073,7 +2073,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessBackgroundLayers, &RenderStyle::backgroundLayers,
           &FillLayer::isClipSet, &FillLayer::clip, &FillLayer::setClip,
           &FillLayer::clearClip, &FillLayer::initialFillClip,
-          &CSSStyleSelector::mapFillClip>::createHandler());
+          &StyleResolver::mapFillClip>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundColor,
       ApplyPropertyColor<NoInheritFromParent, &RenderStyle::backgroundColor,
@@ -2087,7 +2087,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessBackgroundLayers, &RenderStyle::backgroundLayers,
           &FillLayer::isImageSet, &FillLayer::image, &FillLayer::setImage,
           &FillLayer::clearImage, &FillLayer::initialFillImage,
-          &CSSStyleSelector::mapFillImage>::createHandler());
+          &StyleResolver::mapFillImage>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundOrigin,
       ApplyPropertyFillLayer<
@@ -2095,7 +2095,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessBackgroundLayers, &RenderStyle::backgroundLayers,
           &FillLayer::isOriginSet, &FillLayer::origin, &FillLayer::setOrigin,
           &FillLayer::clearOrigin, &FillLayer::initialFillOrigin,
-          &CSSStyleSelector::mapFillOrigin>::createHandler());
+          &StyleResolver::mapFillOrigin>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundPosition,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyBackgroundPositionX,
@@ -2108,7 +2108,7 @@ StyleBuilder::StyleBuilder() {
           &FillLayer::isXPositionSet, &FillLayer::xPosition,
           &FillLayer::setXPosition, &FillLayer::clearXPosition,
           &FillLayer::initialFillXPosition,
-          &CSSStyleSelector::mapFillXPosition>::createHandler());
+          &StyleResolver::mapFillXPosition>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundPositionY,
       ApplyPropertyFillLayer<
@@ -2117,7 +2117,7 @@ StyleBuilder::StyleBuilder() {
           &FillLayer::isYPositionSet, &FillLayer::yPosition,
           &FillLayer::setYPosition, &FillLayer::clearYPosition,
           &FillLayer::initialFillYPosition,
-          &CSSStyleSelector::mapFillYPosition>::createHandler());
+          &StyleResolver::mapFillYPosition>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundRepeat,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyBackgroundRepeatX,
@@ -2129,7 +2129,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessBackgroundLayers, &RenderStyle::backgroundLayers,
           &FillLayer::isRepeatXSet, &FillLayer::repeatX, &FillLayer::setRepeatX,
           &FillLayer::clearRepeatX, &FillLayer::initialFillRepeatX,
-          &CSSStyleSelector::mapFillRepeatX>::createHandler());
+          &StyleResolver::mapFillRepeatX>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundRepeatY,
       ApplyPropertyFillLayer<
@@ -2137,7 +2137,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessBackgroundLayers, &RenderStyle::backgroundLayers,
           &FillLayer::isRepeatYSet, &FillLayer::repeatY, &FillLayer::setRepeatY,
           &FillLayer::clearRepeatY, &FillLayer::initialFillRepeatY,
-          &CSSStyleSelector::mapFillRepeatY>::createHandler());
+          &StyleResolver::mapFillRepeatY>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundSize,
       ApplyPropertyFillLayer<
@@ -2145,7 +2145,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessBackgroundLayers, &RenderStyle::backgroundLayers,
           &FillLayer::isSizeSet, &FillLayer::size, &FillLayer::setSize,
           &FillLayer::clearSize, &FillLayer::initialFillSize,
-          &CSSStyleSelector::mapFillSize>::createHandler());
+          &StyleResolver::mapFillSize>::createHandler());
   setPropertyHandler(
       CSSPropertyBorder,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyBorderStyle,
@@ -2634,7 +2634,7 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyAnimation<double, &Animation::delay, &Animation::setDelay,
                              &Animation::isDelaySet, &Animation::clearDelay,
                              &Animation::initialAnimationDelay,
-                             &CSSStyleSelector::mapAnimationDelay,
+                             &StyleResolver::mapAnimationDelay,
                              &RenderStyle::accessAnimations,
                              &RenderStyle::animations>::createHandler());
   setPropertyHandler(
@@ -2643,34 +2643,31 @@ StyleBuilder::StyleBuilder() {
           Animation::AnimationDirection, &Animation::direction,
           &Animation::setDirection, &Animation::isDirectionSet,
           &Animation::clearDirection, &Animation::initialAnimationDirection,
-          &CSSStyleSelector::mapAnimationDirection,
-          &RenderStyle::accessAnimations,
+          &StyleResolver::mapAnimationDirection, &RenderStyle::accessAnimations,
           &RenderStyle::animations>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitAnimationDuration,
-      ApplyPropertyAnimation<double, &Animation::duration,
-                             &Animation::setDuration, &Animation::isDurationSet,
-                             &Animation::clearDuration,
-                             &Animation::initialAnimationDuration,
-                             &CSSStyleSelector::mapAnimationDuration,
-                             &RenderStyle::accessAnimations,
-                             &RenderStyle::animations>::createHandler());
+      ApplyPropertyAnimation<
+          double, &Animation::duration, &Animation::setDuration,
+          &Animation::isDurationSet, &Animation::clearDuration,
+          &Animation::initialAnimationDuration,
+          &StyleResolver::mapAnimationDuration, &RenderStyle::accessAnimations,
+          &RenderStyle::animations>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitAnimationFillMode,
-      ApplyPropertyAnimation<unsigned, &Animation::fillMode,
-                             &Animation::setFillMode, &Animation::isFillModeSet,
-                             &Animation::clearFillMode,
-                             &Animation::initialAnimationFillMode,
-                             &CSSStyleSelector::mapAnimationFillMode,
-                             &RenderStyle::accessAnimations,
-                             &RenderStyle::animations>::createHandler());
+      ApplyPropertyAnimation<
+          unsigned, &Animation::fillMode, &Animation::setFillMode,
+          &Animation::isFillModeSet, &Animation::clearFillMode,
+          &Animation::initialAnimationFillMode,
+          &StyleResolver::mapAnimationFillMode, &RenderStyle::accessAnimations,
+          &RenderStyle::animations>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitAnimationIterationCount,
       ApplyPropertyAnimation<
           double, &Animation::iterationCount, &Animation::setIterationCount,
           &Animation::isIterationCountSet, &Animation::clearIterationCount,
           &Animation::initialAnimationIterationCount,
-          &CSSStyleSelector::mapAnimationIterationCount,
+          &StyleResolver::mapAnimationIterationCount,
           &RenderStyle::accessAnimations,
           &RenderStyle::animations>::createHandler());
   setPropertyHandler(
@@ -2678,7 +2675,7 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyAnimation<
           const String&, &Animation::name, &Animation::setName,
           &Animation::isNameSet, &Animation::clearName,
-          &Animation::initialAnimationName, &CSSStyleSelector::mapAnimationName,
+          &Animation::initialAnimationName, &StyleResolver::mapAnimationName,
           &RenderStyle::accessAnimations,
           &RenderStyle::animations>::createHandler());
   setPropertyHandler(
@@ -2687,8 +2684,7 @@ StyleBuilder::StyleBuilder() {
           EAnimPlayState, &Animation::playState, &Animation::setPlayState,
           &Animation::isPlayStateSet, &Animation::clearPlayState,
           &Animation::initialAnimationPlayState,
-          &CSSStyleSelector::mapAnimationPlayState,
-          &RenderStyle::accessAnimations,
+          &StyleResolver::mapAnimationPlayState, &RenderStyle::accessAnimations,
           &RenderStyle::animations>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitAnimationTimingFunction,
@@ -2697,7 +2693,7 @@ StyleBuilder::StyleBuilder() {
           &Animation::setTimingFunction, &Animation::isTimingFunctionSet,
           &Animation::clearTimingFunction,
           &Animation::initialAnimationTimingFunction,
-          &CSSStyleSelector::mapAnimationTimingFunction,
+          &StyleResolver::mapAnimationTimingFunction,
           &RenderStyle::accessAnimations,
           &RenderStyle::animations>::createHandler());
   setPropertyHandler(
@@ -2724,7 +2720,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::backgroundLayers, &FillLayer::isCompositeSet,
           &FillLayer::composite, &FillLayer::setComposite,
           &FillLayer::clearComposite, &FillLayer::initialFillComposite,
-          &CSSStyleSelector::mapFillComposite>::createHandler());
+          &StyleResolver::mapFillComposite>::createHandler());
   setPropertyHandler(CSSPropertyWebkitBackgroundOrigin,
                      CSSPropertyBackgroundOrigin);
   setPropertyHandler(CSSPropertyWebkitBackgroundSize,
@@ -3029,7 +3025,7 @@ StyleBuilder::StyleBuilder() {
           &FillLayer::isAttachmentSet, &FillLayer::attachment,
           &FillLayer::setAttachment, &FillLayer::clearAttachment,
           &FillLayer::initialFillAttachment,
-          &CSSStyleSelector::mapFillAttachment>::createHandler());
+          &StyleResolver::mapFillAttachment>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskBoxImage,
       ApplyPropertyBorderImage<Mask, CSSPropertyWebkitMaskBoxImage,
@@ -3060,7 +3056,7 @@ StyleBuilder::StyleBuilder() {
                              &RenderStyle::maskLayers, &FillLayer::isClipSet,
                              &FillLayer::clip, &FillLayer::setClip,
                              &FillLayer::clearClip, &FillLayer::initialFillClip,
-                             &CSSStyleSelector::mapFillClip>::createHandler());
+                             &StyleResolver::mapFillClip>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskComposite,
       ApplyPropertyFillLayer<
@@ -3069,7 +3065,7 @@ StyleBuilder::StyleBuilder() {
           &FillLayer::isCompositeSet, &FillLayer::composite,
           &FillLayer::setComposite, &FillLayer::clearComposite,
           &FillLayer::initialFillComposite,
-          &CSSStyleSelector::mapFillComposite>::createHandler());
+          &StyleResolver::mapFillComposite>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskImage,
       ApplyPropertyFillLayer<
@@ -3077,7 +3073,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessMaskLayers, &RenderStyle::maskLayers,
           &FillLayer::isImageSet, &FillLayer::image, &FillLayer::setImage,
           &FillLayer::clearImage, &FillLayer::initialFillImage,
-          &CSSStyleSelector::mapFillImage>::createHandler());
+          &StyleResolver::mapFillImage>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskOrigin,
       ApplyPropertyFillLayer<
@@ -3085,7 +3081,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessMaskLayers, &RenderStyle::maskLayers,
           &FillLayer::isOriginSet, &FillLayer::origin, &FillLayer::setOrigin,
           &FillLayer::clearOrigin, &FillLayer::initialFillOrigin,
-          &CSSStyleSelector::mapFillOrigin>::createHandler());
+          &StyleResolver::mapFillOrigin>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskPosition,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyWebkitMaskPositionX,
@@ -3098,7 +3094,7 @@ StyleBuilder::StyleBuilder() {
           &FillLayer::isXPositionSet, &FillLayer::xPosition,
           &FillLayer::setXPosition, &FillLayer::clearXPosition,
           &FillLayer::initialFillXPosition,
-          &CSSStyleSelector::mapFillXPosition>::createHandler());
+          &StyleResolver::mapFillXPosition>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskPositionY,
       ApplyPropertyFillLayer<
@@ -3107,7 +3103,7 @@ StyleBuilder::StyleBuilder() {
           &FillLayer::isYPositionSet, &FillLayer::yPosition,
           &FillLayer::setYPosition, &FillLayer::clearYPosition,
           &FillLayer::initialFillYPosition,
-          &CSSStyleSelector::mapFillYPosition>::createHandler());
+          &StyleResolver::mapFillYPosition>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskRepeat,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyBackgroundRepeatX,
@@ -3119,7 +3115,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessMaskLayers, &RenderStyle::maskLayers,
           &FillLayer::isRepeatXSet, &FillLayer::repeatX, &FillLayer::setRepeatX,
           &FillLayer::clearRepeatX, &FillLayer::initialFillRepeatX,
-          &CSSStyleSelector::mapFillRepeatX>::createHandler());
+          &StyleResolver::mapFillRepeatX>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskRepeatY,
       ApplyPropertyFillLayer<
@@ -3127,7 +3123,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessMaskLayers, &RenderStyle::maskLayers,
           &FillLayer::isRepeatYSet, &FillLayer::repeatY, &FillLayer::setRepeatY,
           &FillLayer::clearRepeatY, &FillLayer::initialFillRepeatY,
-          &CSSStyleSelector::mapFillRepeatY>::createHandler());
+          &StyleResolver::mapFillRepeatY>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskSize,
       ApplyPropertyFillLayer<FillSize, CSSPropertyWebkitMaskSize, MaskFillLayer,
@@ -3135,7 +3131,7 @@ StyleBuilder::StyleBuilder() {
                              &RenderStyle::maskLayers, &FillLayer::isSizeSet,
                              &FillLayer::size, &FillLayer::setSize,
                              &FillLayer::clearSize, &FillLayer::initialFillSize,
-                             &CSSStyleSelector::mapFillSize>::createHandler());
+                             &StyleResolver::mapFillSize>::createHandler());
   setPropertyHandler(CSSPropertyWebkitMatchNearestMailBlockquoteColor,
                      ApplyPropertyDefault<
                          EMatchNearestMailBlockquoteColor,
@@ -3274,27 +3270,25 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyAnimation<double, &Animation::delay, &Animation::setDelay,
                              &Animation::isDelaySet, &Animation::clearDelay,
                              &Animation::initialAnimationDelay,
-                             &CSSStyleSelector::mapAnimationDelay,
+                             &StyleResolver::mapAnimationDelay,
                              &RenderStyle::accessTransitions,
                              &RenderStyle::transitions>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitTransitionDuration,
-      ApplyPropertyAnimation<double, &Animation::duration,
-                             &Animation::setDuration, &Animation::isDurationSet,
-                             &Animation::clearDuration,
-                             &Animation::initialAnimationDuration,
-                             &CSSStyleSelector::mapAnimationDuration,
-                             &RenderStyle::accessTransitions,
-                             &RenderStyle::transitions>::createHandler());
+      ApplyPropertyAnimation<
+          double, &Animation::duration, &Animation::setDuration,
+          &Animation::isDurationSet, &Animation::clearDuration,
+          &Animation::initialAnimationDuration,
+          &StyleResolver::mapAnimationDuration, &RenderStyle::accessTransitions,
+          &RenderStyle::transitions>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitTransitionProperty,
-      ApplyPropertyAnimation<CSSPropertyID, &Animation::property,
-                             &Animation::setProperty, &Animation::isPropertySet,
-                             &Animation::clearProperty,
-                             &Animation::initialAnimationProperty,
-                             &CSSStyleSelector::mapAnimationProperty,
-                             &RenderStyle::accessTransitions,
-                             &RenderStyle::transitions>::createHandler());
+      ApplyPropertyAnimation<
+          CSSPropertyID, &Animation::property, &Animation::setProperty,
+          &Animation::isPropertySet, &Animation::clearProperty,
+          &Animation::initialAnimationProperty,
+          &StyleResolver::mapAnimationProperty, &RenderStyle::accessTransitions,
+          &RenderStyle::transitions>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitTransitionTimingFunction,
       ApplyPropertyAnimation<
@@ -3302,7 +3296,7 @@ StyleBuilder::StyleBuilder() {
           &Animation::setTimingFunction, &Animation::isTimingFunctionSet,
           &Animation::clearTimingFunction,
           &Animation::initialAnimationTimingFunction,
-          &CSSStyleSelector::mapAnimationTimingFunction,
+          &StyleResolver::mapAnimationTimingFunction,
           &RenderStyle::accessTransitions,
           &RenderStyle::transitions>::createHandler());
   setPropertyHandler(

@@ -121,9 +121,7 @@ class RenderThemeGtk : public RenderTheme {
                           const IntRect& r);
   virtual void setRadioSize(RenderStyle* style) const;
 
-  virtual void adjustButtonStyle(CSSStyleSelector*,
-                                 RenderStyle*,
-                                 Element*) const;
+  virtual void adjustButtonStyle(StyleResolver*, RenderStyle*, Element*) const;
   virtual bool paintButton(RenderObject*, const PaintInfo&, const IntRect&);
 
   virtual bool paintTextField(RenderObject*, const PaintInfo&, const IntRect&);
@@ -141,39 +139,39 @@ class RenderThemeGtk : public RenderTheme {
   // Aqua themed controls whenever possible. We always want to use GTK+ theming,
   // so
   // we don't maintain this differentiation.
-  virtual void adjustMenuListStyle(CSSStyleSelector*,
+  virtual void adjustMenuListStyle(StyleResolver*,
                                    RenderStyle*,
                                    Element*) const;
-  virtual void adjustMenuListButtonStyle(CSSStyleSelector*,
+  virtual void adjustMenuListButtonStyle(StyleResolver*,
                                          RenderStyle*,
-                                         Element* e) const;
+                                         Element*) const;
   virtual bool paintMenuList(RenderObject*, const PaintInfo&, const IntRect&);
   virtual bool paintMenuListButton(RenderObject*,
                                    const PaintInfo&,
                                    const IntRect&);
 
-  virtual void adjustSearchFieldResultsDecorationStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldResultsDecorationStyle(StyleResolver*,
                                                        RenderStyle*,
                                                        Element*) const;
   virtual bool paintSearchFieldResultsDecoration(RenderObject*,
                                                  const PaintInfo&,
                                                  const IntRect&);
 
-  virtual void adjustSearchFieldStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
   virtual bool paintSearchField(RenderObject*,
                                 const PaintInfo&,
                                 const IntRect&);
 
-  virtual void adjustSearchFieldResultsButtonStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldResultsButtonStyle(StyleResolver*,
                                                    RenderStyle*,
                                                    Element*) const;
   virtual bool paintSearchFieldResultsButton(RenderObject*,
                                              const PaintInfo&,
                                              const IntRect&);
 
-  virtual void adjustSearchFieldCancelButtonStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldCancelButtonStyle(StyleResolver*,
                                                   RenderStyle*,
                                                   Element*) const;
   virtual bool paintSearchFieldCancelButton(RenderObject*,
@@ -183,14 +181,14 @@ class RenderThemeGtk : public RenderTheme {
   virtual bool paintSliderTrack(RenderObject*,
                                 const PaintInfo&,
                                 const IntRect&);
-  virtual void adjustSliderTrackStyle(CSSStyleSelector*,
+  virtual void adjustSliderTrackStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
 
   virtual bool paintSliderThumb(RenderObject*,
                                 const PaintInfo&,
                                 const IntRect&);
-  virtual void adjustSliderThumbStyle(CSSStyleSelector*,
+  virtual void adjustSliderThumbStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
 
@@ -241,7 +239,7 @@ class RenderThemeGtk : public RenderTheme {
 #if ENABLE(PROGRESS_TAG)
   virtual double animationRepeatIntervalForProgressBar(RenderProgress*) const;
   virtual double animationDurationForProgressBar(RenderProgress*) const;
-  virtual void adjustProgressBarStyle(CSSStyleSelector*,
+  virtual void adjustProgressBarStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
   virtual bool paintProgressBar(RenderObject*,
@@ -253,7 +251,7 @@ class RenderThemeGtk : public RenderTheme {
                                       const PaintInfo&,
                                       const IntRect&);
 
-  virtual void adjustInnerSpinButtonStyle(CSSStyleSelector*,
+  virtual void adjustInnerSpinButtonStyle(StyleResolver*,
                                           RenderStyle*,
                                           Element*) const;
   virtual bool paintInnerSpinButton(RenderObject*,

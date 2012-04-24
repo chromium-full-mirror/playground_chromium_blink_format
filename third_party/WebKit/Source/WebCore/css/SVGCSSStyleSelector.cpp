@@ -99,7 +99,7 @@ static Color colorFromSVGColorCSSValue(SVGColor* svgColor,
   return color;
 }
 
-void CSSStyleSelector::applySVGProperty(CSSPropertyID id, CSSValue* value) {
+void StyleResolver::applySVGProperty(CSSPropertyID id, CSSValue* value) {
   ASSERT(value);
   CSSPrimitiveValue* primitiveValue = 0;
   if (value->isPrimitiveValue())
@@ -615,7 +615,7 @@ void CSSStyleSelector::applySVGProperty(CSSPropertyID id, CSSValue* value) {
       // If you crash here, it's because you added a css property and are not
       // handling it
       // in either this switch statement or the one in
-      // CSSStyleSelector::applyProperty
+      // StyleResolver::applyProperty
       ASSERT_WITH_MESSAGE(0, "unimplemented propertyID: %d", id);
       return;
   }

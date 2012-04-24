@@ -109,13 +109,13 @@ namespace WebCore {
 using std::max;
 
 class BorderData;
-class CSSStyleSelector;
 class CounterContent;
 class CursorList;
 class IntRect;
 class Pair;
 class ShadowData;
 class StyleImage;
+class StyleResolver;
 class TransformationMatrix;
 
 class ContentData;
@@ -127,7 +127,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
                                // animate based off visited colors.
   friend class ApplyStyleCommand;  // Editing has to only reveal unvisited info.
   friend class EditingStyle;       // Editing has to only reveal unvisited info.
-  friend class CSSStyleSelector;   // Sets members directly.
   friend class CSSComputedStyleDeclaration;  // Ignores visited styles, so needs
                                              // to be able to see unvisited
                                              // info.
@@ -140,7 +139,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   friend class RenderTreeAsText;   // FIXME: Only needed so the render tree can
                                    // keep lying and dump the wrong colors.
                                   // Rebaselining would allow this to be yanked.
-  friend class StyleBuilder;  // Sets members directly.
+  friend class StyleBuilder;   // Sets members directly.
+  friend class StyleResolver;  // Sets members directly.
  protected:
   class RenderStyleBitfields {
    public:
@@ -256,7 +256,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
 #endif
 
   // !START SYNC!: Keep this in sync with the copy constructor in
-  // RenderStyle.cpp and implicitlyInherited() in CSSStyleSelector.cpp
+  // RenderStyle.cpp and implicitlyInherited() in StyleResolver.cpp
 
   // inherit
   struct InheritedFlags {

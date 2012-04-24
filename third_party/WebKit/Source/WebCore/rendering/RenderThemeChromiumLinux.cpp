@@ -318,7 +318,7 @@ bool RenderThemeChromiumLinux::paintSliderThumb(RenderObject* o,
   return false;
 }
 
-void RenderThemeChromiumLinux::adjustInnerSpinButtonStyle(CSSStyleSelector*,
+void RenderThemeChromiumLinux::adjustInnerSpinButtonStyle(StyleResolver*,
                                                           RenderStyle* style,
                                                           Element*) const {
   IntSize size =

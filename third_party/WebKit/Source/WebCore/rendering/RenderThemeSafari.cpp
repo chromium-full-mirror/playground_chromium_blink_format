@@ -409,7 +409,7 @@ void RenderThemeSafari::setSizeFromFont(RenderStyle* style,
 }
 
 void RenderThemeSafari::setFontFromControlSize(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     NSControlSize controlSize) const {
   FontDescription fontDescription;
@@ -532,7 +532,7 @@ void RenderThemeSafari::setButtonPaddingFromControlSize(
   style->setPaddingBottom(Length(0, Fixed));
 }
 
-void RenderThemeSafari::adjustButtonStyle(CSSStyleSelector* selector,
+void RenderThemeSafari::adjustButtonStyle(StyleResolver* selector,
                                           RenderStyle* style,
                                           Element* e) const {
   // There are three appearance constants for buttons.
@@ -655,7 +655,7 @@ bool RenderThemeSafari::paintTextField(RenderObject* o,
   return false;
 }
 
-void RenderThemeSafari::adjustTextFieldStyle(CSSStyleSelector*,
+void RenderThemeSafari::adjustTextFieldStyle(StyleResolver*,
                                              RenderStyle*,
                                              Element*) const {}
 
@@ -688,7 +688,7 @@ bool RenderThemeSafari::paintTextArea(RenderObject* o,
   return false;
 }
 
-void RenderThemeSafari::adjustTextAreaStyle(CSSStyleSelector*,
+void RenderThemeSafari::adjustTextAreaStyle(StyleResolver*,
                                             RenderStyle*,
                                             Element*) const {}
 
@@ -936,7 +936,7 @@ bool RenderThemeSafari::paintMenuListButton(RenderObject* o,
   return false;
 }
 
-void RenderThemeSafari::adjustMenuListStyle(CSSStyleSelector* selector,
+void RenderThemeSafari::adjustMenuListStyle(StyleResolver* selector,
                                             RenderStyle* style,
                                             Element* e) const {
   NSControlSize controlSize = controlSizeForFont(style);
@@ -1003,7 +1003,7 @@ int RenderThemeSafari::popupInternalPaddingBottom(RenderStyle* style) const {
   return 0;
 }
 
-void RenderThemeSafari::adjustMenuListButtonStyle(CSSStyleSelector* selector,
+void RenderThemeSafari::adjustMenuListButtonStyle(StyleResolver* selector,
                                                   RenderStyle* style,
                                                   Element* e) const {
   float fontScale = style->fontSize() / baseFontSize;
@@ -1073,7 +1073,7 @@ bool RenderThemeSafari::paintSliderTrack(RenderObject* o,
   return false;
 }
 
-void RenderThemeSafari::adjustSliderThumbStyle(CSSStyleSelector* selector,
+void RenderThemeSafari::adjustSliderThumbStyle(StyleResolver* selector,
                                                RenderStyle* style,
                                                Element* e) const {
   RenderTheme::adjustSliderThumbStyle(selector, style, e);
@@ -1132,7 +1132,7 @@ void RenderThemeSafari::setSearchFieldSize(RenderStyle* style) const {
   setSizeFromFont(style, searchFieldSizes());
 }
 
-void RenderThemeSafari::adjustSearchFieldStyle(CSSStyleSelector* selector,
+void RenderThemeSafari::adjustSearchFieldStyle(StyleResolver* selector,
                                                RenderStyle* style,
                                                Element* e) const {
   // Override border.
@@ -1188,7 +1188,7 @@ const IntSize* RenderThemeSafari::cancelButtonSizes() const {
 }
 
 void RenderThemeSafari::adjustSearchFieldCancelButtonStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* e) const {
   IntSize size = sizeForSystemFont(style, cancelButtonSizes());
@@ -1204,7 +1204,7 @@ const IntSize* RenderThemeSafari::resultsButtonSizes() const {
 
 const int emptyResultsOffset = 9;
 void RenderThemeSafari::adjustSearchFieldDecorationStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* e) const {
   IntSize size = sizeForSystemFont(style, resultsButtonSizes());
@@ -1219,7 +1219,7 @@ bool RenderThemeSafari::paintSearchFieldDecoration(RenderObject*,
 }
 
 void RenderThemeSafari::adjustSearchFieldResultsDecorationStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* e) const {
   IntSize size = sizeForSystemFont(style, resultsButtonSizes());
@@ -1249,7 +1249,7 @@ bool RenderThemeSafari::paintSearchFieldResultsDecoration(
 
 const int resultsArrowWidth = 5;
 void RenderThemeSafari::adjustSearchFieldResultsButtonStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* e) const {
   IntSize size = sizeForSystemFont(style, resultsButtonSizes());

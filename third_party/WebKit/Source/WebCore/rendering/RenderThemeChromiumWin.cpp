@@ -735,7 +735,7 @@ bool RenderThemeChromiumWin::paintTextFieldInternal(RenderObject* o,
   return false;
 }
 
-void RenderThemeChromiumWin::adjustInnerSpinButtonStyle(CSSStyleSelector*,
+void RenderThemeChromiumWin::adjustInnerSpinButtonStyle(StyleResolver*,
                                                         RenderStyle* style,
                                                         Element*) const {
   int width = ScrollbarTheme::theme()->scrollbarThickness();
@@ -788,7 +788,7 @@ double RenderThemeChromiumWin::animationDurationForProgressBar(
   return progressAnimationFrameRate;
 }
 
-void RenderThemeChromiumWin::adjustProgressBarStyle(CSSStyleSelector*,
+void RenderThemeChromiumWin::adjustProgressBarStyle(StyleResolver*,
                                                     RenderStyle*,
                                                     Element*) const {}
 

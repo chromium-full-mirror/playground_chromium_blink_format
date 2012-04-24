@@ -1197,8 +1197,8 @@ static PassRefPtr<StylePropertySet> styleFromMatchedRulesForElement(
 void EditingStyle::mergeStyleFromRules(StyledElement* element) {
   RefPtr<StylePropertySet> styleFromMatchedRules =
       styleFromMatchedRulesForElement(
-          element, CSSStyleSelector::AuthorCSSRules |
-                       CSSStyleSelector::CrossOriginCSSRules);
+          element,
+          StyleResolver::AuthorCSSRules | StyleResolver::CrossOriginCSSRules);
   // Styles from the inline style declaration, held in the variable "style",
   // take precedence
   // over those from matched rules.
@@ -1260,7 +1260,7 @@ void EditingStyle::removeStyleFromRulesAndContext(StyledElement* element,
   // it in inline style declaration
   RefPtr<StylePropertySet> styleFromMatchedRules =
       styleFromMatchedRulesForElement(element,
-                                      CSSStyleSelector::AllButEmptyCSSRules);
+                                      StyleResolver::AllButEmptyCSSRules);
   if (styleFromMatchedRules && !styleFromMatchedRules->isEmpty())
     m_mutableStyle =
         getPropertiesNotIn(m_mutableStyle.get(),
@@ -1302,7 +1302,7 @@ void EditingStyle::removePropertiesInElementDefaultStyle(Element* element) {
     return;
 
   RefPtr<StylePropertySet> defaultStyle = styleFromMatchedRulesForElement(
-      element, CSSStyleSelector::UAAndUserCSSRules);
+      element, StyleResolver::UAAndUserCSSRules);
 
   removePropertiesInStyle(m_mutableStyle.get(), defaultStyle.get());
 }
@@ -1780,14 +1780,14 @@ int legacyFontSizeFromCSSValue(Document* document,
                                LegacyFontSizeMode mode) {
   if (isCSSValueLength(value)) {
     int pixelFontSize = value->getIntValue(CSSPrimitiveValue::CSS_PX);
-    int legacyFontSize = CSSStyleSelector::legacyFontSize(
+    int legacyFontSize = StyleResolver::legacyFontSize(
         document, pixelFontSize, shouldUseFixedFontDefaultSize);
     // Use legacy font size only if pixel value matches exactly to that of
     // legacy font size.
     int cssPrimitiveEquivalent = legacyFontSize - 1 + CSSValueXSmall;
     if (mode == AlwaysUseLegacyFontSize ||
-        CSSStyleSelector::fontSizeForKeyword(document, cssPrimitiveEquivalent,
-                                             shouldUseFixedFontDefaultSize) ==
+        StyleResolver::fontSizeForKeyword(document, cssPrimitiveEquivalent,
+                                          shouldUseFixedFontDefaultSize) ==
             pixelFontSize)
       return legacyFontSize;
 

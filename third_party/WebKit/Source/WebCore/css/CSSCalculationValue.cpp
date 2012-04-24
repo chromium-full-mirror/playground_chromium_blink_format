@@ -112,7 +112,7 @@ class CSSCalcPrimitiveValue : public CSSCalcExpressionNode {
       case CalcPercent:
       case CalcPercentLength:
         return adoptPtr(
-            new CalcExpressionLength(CSSStyleSelector::convertToFloatLength(
+            new CalcExpressionLength(StyleResolver::convertToFloatLength(
                 m_value.get(), style, rootStyle, zoom)));
       // Only types that could be part of a Length expression can be converted
       // to a CalcExpressionNode. CalcPercentNumber makes no sense as a Length.

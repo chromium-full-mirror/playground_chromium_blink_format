@@ -71,7 +71,7 @@ String RenderThemeChromiumAndroid::extraDefaultStyleSheet() {
                 sizeof(themeChromiumAndroidUserAgentStyleSheet));
 }
 
-void RenderThemeChromiumAndroid::adjustInnerSpinButtonStyle(CSSStyleSelector*,
+void RenderThemeChromiumAndroid::adjustInnerSpinButtonStyle(StyleResolver*,
                                                             RenderStyle* style,
                                                             Element*) const {
   if (PlatformSupport::layoutTestMode()) {

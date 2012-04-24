@@ -896,7 +896,7 @@ bool RenderThemeEfl::paintSliderTrack(RenderObject* object,
   return paintThemePart(object, SliderVertical, info, rect);
 }
 
-void RenderThemeEfl::adjustSliderTrackStyle(CSSStyleSelector* selector,
+void RenderThemeEfl::adjustSliderTrackStyle(StyleResolver* selector,
                                             RenderStyle* style,
                                             Element* element) const {
   if (!m_page && element && element->document()->page()) {
@@ -915,7 +915,7 @@ void RenderThemeEfl::adjustSliderTrackStyle(CSSStyleSelector* selector,
     style->setHeight(desc->min.height());
 }
 
-void RenderThemeEfl::adjustSliderThumbStyle(CSSStyleSelector* selector,
+void RenderThemeEfl::adjustSliderThumbStyle(StyleResolver* selector,
                                             RenderStyle* style,
                                             Element* element) const {
   RenderTheme::adjustSliderThumbStyle(selector, style, element);
@@ -944,7 +944,7 @@ bool RenderThemeEfl::paintSliderThumb(RenderObject* object,
   return false;
 }
 
-void RenderThemeEfl::adjustCheckboxStyle(CSSStyleSelector* selector,
+void RenderThemeEfl::adjustCheckboxStyle(StyleResolver* selector,
                                          RenderStyle* style,
                                          Element* element) const {
   if (!m_page && element && element->document()->page()) {
@@ -968,7 +968,7 @@ bool RenderThemeEfl::paintCheckbox(RenderObject* object,
   return paintThemePart(object, CheckBox, info, rect);
 }
 
-void RenderThemeEfl::adjustRadioStyle(CSSStyleSelector* selector,
+void RenderThemeEfl::adjustRadioStyle(StyleResolver* selector,
                                       RenderStyle* style,
                                       Element* element) const {
   if (!m_page && element && element->document()->page()) {
@@ -992,7 +992,7 @@ bool RenderThemeEfl::paintRadio(RenderObject* object,
   return paintThemePart(object, RadioButton, info, rect);
 }
 
-void RenderThemeEfl::adjustButtonStyle(CSSStyleSelector* selector,
+void RenderThemeEfl::adjustButtonStyle(StyleResolver* selector,
                                        RenderStyle* style,
                                        Element* element) const {
   if (!m_page && element && element->document()->page()) {
@@ -1018,7 +1018,7 @@ bool RenderThemeEfl::paintButton(RenderObject* object,
   return paintThemePart(object, Button, info, rect);
 }
 
-void RenderThemeEfl::adjustMenuListStyle(CSSStyleSelector* selector,
+void RenderThemeEfl::adjustMenuListStyle(StyleResolver* selector,
                                          RenderStyle* style,
                                          Element* element) const {
   if (!m_page && element && element->document()->page()) {
@@ -1039,7 +1039,7 @@ bool RenderThemeEfl::paintMenuList(RenderObject* object,
   return paintThemePart(object, ComboBox, info, rect);
 }
 
-void RenderThemeEfl::adjustMenuListButtonStyle(CSSStyleSelector* selector,
+void RenderThemeEfl::adjustMenuListButtonStyle(StyleResolver* selector,
                                                RenderStyle* style,
                                                Element* element) const {
   adjustMenuListStyle(selector, style, element);
@@ -1051,7 +1051,7 @@ bool RenderThemeEfl::paintMenuListButton(RenderObject* object,
   return paintMenuList(object, info, rect);
 }
 
-void RenderThemeEfl::adjustTextFieldStyle(CSSStyleSelector* selector,
+void RenderThemeEfl::adjustTextFieldStyle(StyleResolver* selector,
                                           RenderStyle* style,
                                           Element* element) const {
   if (!m_page && element && element->document()->page()) {
@@ -1072,7 +1072,7 @@ bool RenderThemeEfl::paintTextField(RenderObject* object,
   return paintThemePart(object, TextField, info, rect);
 }
 
-void RenderThemeEfl::adjustTextAreaStyle(CSSStyleSelector* selector,
+void RenderThemeEfl::adjustTextAreaStyle(StyleResolver* selector,
                                          RenderStyle* style,
                                          Element* element) const {
   adjustTextFieldStyle(selector, style, element);
@@ -1084,10 +1084,9 @@ bool RenderThemeEfl::paintTextArea(RenderObject* object,
   return paintTextField(object, info, rect);
 }
 
-void RenderThemeEfl::adjustSearchFieldDecorationStyle(
-    CSSStyleSelector* selector,
-    RenderStyle* style,
-    Element* element) const {
+void RenderThemeEfl::adjustSearchFieldDecorationStyle(StyleResolver* selector,
+                                                      RenderStyle* style,
+                                                      Element* element) const {
   if (!m_page && element && element->document()->page()) {
     static_cast<RenderThemeEfl*>(element->document()->page()->theme())
         ->adjustSearchFieldDecorationStyle(selector, style, element);
@@ -1105,7 +1104,7 @@ bool RenderThemeEfl::paintSearchFieldDecoration(RenderObject* object,
 }
 
 void RenderThemeEfl::adjustSearchFieldResultsButtonStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* element) const {
   if (!m_page && element && element->document()->page()) {
@@ -1125,7 +1124,7 @@ bool RenderThemeEfl::paintSearchFieldResultsButton(RenderObject* object,
 }
 
 void RenderThemeEfl::adjustSearchFieldResultsDecorationStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* element) const {
   if (!m_page && element && element->document()->page()) {
@@ -1145,7 +1144,7 @@ bool RenderThemeEfl::paintSearchFieldResultsDecoration(RenderObject* object,
 }
 
 void RenderThemeEfl::adjustSearchFieldCancelButtonStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* element) const {
   if (!m_page && element && element->document()->page()) {
@@ -1164,7 +1163,7 @@ bool RenderThemeEfl::paintSearchFieldCancelButton(RenderObject* object,
   return paintThemePart(object, SearchFieldCancelButton, info, rect);
 }
 
-void RenderThemeEfl::adjustSearchFieldStyle(CSSStyleSelector* selector,
+void RenderThemeEfl::adjustSearchFieldStyle(StyleResolver* selector,
                                             RenderStyle* style,
                                             Element* element) const {
   if (!m_page && element && element->document()->page()) {
@@ -1206,7 +1205,7 @@ void RenderThemeEfl::systemFont(int propId,
 }
 
 #if ENABLE(PROGRESS_TAG)
-void RenderThemeEfl::adjustProgressBarStyle(CSSStyleSelector* selector,
+void RenderThemeEfl::adjustProgressBarStyle(StyleResolver* selector,
                                             RenderStyle* style,
                                             Element* element) const {
   style->setBoxShadow(nullptr);

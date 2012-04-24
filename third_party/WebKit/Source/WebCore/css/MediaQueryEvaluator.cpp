@@ -123,7 +123,7 @@ static bool applyRestrictor(MediaQuery::Restrictor r, bool value) {
 }
 
 bool MediaQueryEvaluator::eval(const MediaQuerySet* querySet,
-                               CSSStyleSelector* styleSelector) const {
+                               StyleResolver* styleSelector) const {
   if (!querySet)
     return true;
 

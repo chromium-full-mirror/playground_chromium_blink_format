@@ -845,7 +845,7 @@ void Page::allVisitedStateChanged(PageGroup* group) {
       continue;
     for (Frame* frame = page->m_mainFrame.get(); frame;
          frame = frame->tree()->traverseNext()) {
-      if (CSSStyleSelector* styleSelector = frame->document()->styleSelector())
+      if (StyleResolver* styleSelector = frame->document()->styleSelector())
         styleSelector->allVisitedStateChanged();
     }
   }
@@ -863,7 +863,7 @@ void Page::visitedStateChanged(PageGroup* group, LinkHash visitedLinkHash) {
       continue;
     for (Frame* frame = page->m_mainFrame.get(); frame;
          frame = frame->tree()->traverseNext()) {
-      if (CSSStyleSelector* styleSelector = frame->document()->styleSelector())
+      if (StyleResolver* styleSelector = frame->document()->styleSelector())
         styleSelector->visitedStateChanged(visitedLinkHash);
     }
   }

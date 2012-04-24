@@ -218,7 +218,7 @@ void HTMLLinkElement::process() {
     bool mediaQueryMatches = true;
     if (!m_media.isEmpty()) {
       RefPtr<RenderStyle> documentStyle =
-          CSSStyleSelector::styleForDocument(document());
+          StyleResolver::styleForDocument(document());
       RefPtr<MediaQuerySet> media =
           MediaQuerySet::createAllowingDescriptionSyntax(m_media);
       MediaQueryEvaluator evaluator(document()->frame()->view()->mediaType(),

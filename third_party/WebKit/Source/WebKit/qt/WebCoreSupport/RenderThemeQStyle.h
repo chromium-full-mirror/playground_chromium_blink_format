@@ -51,15 +51,13 @@ class RenderThemeQStyle : public RenderThemeQt {
   QStyle* qStyle() const;
 
  protected:
-  virtual void adjustButtonStyle(CSSStyleSelector*,
-                                 RenderStyle*,
-                                 Element*) const;
+  virtual void adjustButtonStyle(StyleResolver*, RenderStyle*, Element*) const;
   virtual bool paintButton(RenderObject*, const PaintInfo&, const IntRect&);
 
   virtual bool paintTextField(RenderObject*, const PaintInfo&, const IntRect&);
 
   virtual bool paintTextArea(RenderObject*, const PaintInfo&, const IntRect&);
-  virtual void adjustTextAreaStyle(CSSStyleSelector*,
+  virtual void adjustTextAreaStyle(StyleResolver*,
                                    RenderStyle*,
                                    Element*) const;
 
@@ -68,7 +66,7 @@ class RenderThemeQStyle : public RenderThemeQt {
   virtual bool paintMenuListButton(RenderObject*,
                                    const PaintInfo&,
                                    const IntRect&);
-  virtual void adjustMenuListButtonStyle(CSSStyleSelector*,
+  virtual void adjustMenuListButtonStyle(StyleResolver*,
                                          RenderStyle*,
                                          Element*) const;
 
@@ -83,14 +81,14 @@ class RenderThemeQStyle : public RenderThemeQt {
   virtual bool paintSliderTrack(RenderObject*,
                                 const PaintInfo&,
                                 const IntRect&);
-  virtual void adjustSliderTrackStyle(CSSStyleSelector*,
+  virtual void adjustSliderTrackStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
 
   virtual bool paintSliderThumb(RenderObject*,
                                 const PaintInfo&,
                                 const IntRect&);
-  virtual void adjustSliderThumbStyle(CSSStyleSelector*,
+  virtual void adjustSliderThumbStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
 
@@ -98,14 +96,14 @@ class RenderThemeQStyle : public RenderThemeQt {
                                 const PaintInfo&,
                                 const IntRect&);
 
-  virtual void adjustSearchFieldDecorationStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldDecorationStyle(StyleResolver*,
                                                 RenderStyle*,
                                                 Element*) const;
   virtual bool paintSearchFieldDecoration(RenderObject*,
                                           const PaintInfo&,
                                           const IntRect&);
 
-  virtual void adjustSearchFieldResultsDecorationStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldResultsDecorationStyle(StyleResolver*,
                                                        RenderStyle*,
                                                        Element*) const;
   virtual bool paintSearchFieldResultsDecoration(RenderObject*,

@@ -71,7 +71,7 @@ RenderTheme::RenderTheme()
 {
 }
 
-void RenderTheme::adjustStyle(CSSStyleSelector* selector,
+void RenderTheme::adjustStyle(StyleResolver* selector,
                               RenderStyle* style,
                               Element* e,
                               bool UAHasAppearance,
@@ -871,7 +871,7 @@ bool RenderTheme::isDefault(const RenderObject* o) const {
 
 #if !USE(NEW_THEME)
 
-void RenderTheme::adjustCheckboxStyle(CSSStyleSelector*,
+void RenderTheme::adjustCheckboxStyle(StyleResolver*,
                                       RenderStyle* style,
                                       Element*) const {
   // A summary of the rules for checkbox designed to match WinIE:
@@ -892,7 +892,7 @@ void RenderTheme::adjustCheckboxStyle(CSSStyleSelector*,
   style->setBoxShadow(nullptr);
 }
 
-void RenderTheme::adjustRadioStyle(CSSStyleSelector*,
+void RenderTheme::adjustRadioStyle(StyleResolver*,
                                    RenderStyle* style,
                                    Element*) const {
   // A summary of the rules for checkbox designed to match WinIE:
@@ -913,7 +913,7 @@ void RenderTheme::adjustRadioStyle(CSSStyleSelector*,
   style->setBoxShadow(nullptr);
 }
 
-void RenderTheme::adjustButtonStyle(CSSStyleSelector*,
+void RenderTheme::adjustButtonStyle(StyleResolver*,
                                     RenderStyle* style,
                                     Element*) const {
   // Most platforms will completely honor all CSS, and so we have no need to
@@ -923,25 +923,25 @@ void RenderTheme::adjustButtonStyle(CSSStyleSelector*,
   setButtonSize(style);
 }
 
-void RenderTheme::adjustInnerSpinButtonStyle(CSSStyleSelector*,
+void RenderTheme::adjustInnerSpinButtonStyle(StyleResolver*,
                                              RenderStyle*,
                                              Element*) const {}
 #endif
 
-void RenderTheme::adjustTextFieldStyle(CSSStyleSelector*,
+void RenderTheme::adjustTextFieldStyle(StyleResolver*,
                                        RenderStyle*,
                                        Element*) const {}
 
-void RenderTheme::adjustTextAreaStyle(CSSStyleSelector*,
+void RenderTheme::adjustTextAreaStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const {}
 
-void RenderTheme::adjustMenuListStyle(CSSStyleSelector*,
+void RenderTheme::adjustMenuListStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const {}
 
 #if ENABLE(INPUT_SPEECH)
-void RenderTheme::adjustInputFieldSpeechButtonStyle(CSSStyleSelector* selector,
+void RenderTheme::adjustInputFieldSpeechButtonStyle(StyleResolver* selector,
                                                     RenderStyle* style,
                                                     Element* element) const {
   RenderInputSpeech::adjustInputFieldSpeechButtonStyle(selector, style,
@@ -957,7 +957,7 @@ bool RenderTheme::paintInputFieldSpeechButton(RenderObject* object,
 #endif
 
 #if ENABLE(METER_TAG)
-void RenderTheme::adjustMeterStyle(CSSStyleSelector*,
+void RenderTheme::adjustMeterStyle(StyleResolver*,
                                    RenderStyle* style,
                                    Element*) const {
   style->setBoxShadow(nullptr);
@@ -988,7 +988,7 @@ double RenderTheme::animationDurationForProgressBar(RenderProgress*) const {
   return 0;
 }
 
-void RenderTheme::adjustProgressBarStyle(CSSStyleSelector*,
+void RenderTheme::adjustProgressBarStyle(StyleResolver*,
                                          RenderStyle*,
                                          Element*) const {}
 #endif
@@ -997,15 +997,15 @@ bool RenderTheme::shouldHaveSpinButton(HTMLInputElement* inputElement) const {
   return inputElement->isSteppable() && !inputElement->isRangeControl();
 }
 
-void RenderTheme::adjustMenuListButtonStyle(CSSStyleSelector*,
+void RenderTheme::adjustMenuListButtonStyle(StyleResolver*,
                                             RenderStyle*,
                                             Element*) const {}
 
-void RenderTheme::adjustSliderTrackStyle(CSSStyleSelector*,
+void RenderTheme::adjustSliderTrackStyle(StyleResolver*,
                                          RenderStyle*,
                                          Element*) const {}
 
-void RenderTheme::adjustSliderThumbStyle(CSSStyleSelector*,
+void RenderTheme::adjustSliderThumbStyle(StyleResolver*,
                                          RenderStyle* style,
                                          Element*) const {
   adjustSliderThumbSize(style);
@@ -1013,23 +1013,23 @@ void RenderTheme::adjustSliderThumbStyle(CSSStyleSelector*,
 
 void RenderTheme::adjustSliderThumbSize(RenderStyle*) const {}
 
-void RenderTheme::adjustSearchFieldStyle(CSSStyleSelector*,
+void RenderTheme::adjustSearchFieldStyle(StyleResolver*,
                                          RenderStyle*,
                                          Element*) const {}
 
-void RenderTheme::adjustSearchFieldCancelButtonStyle(CSSStyleSelector*,
+void RenderTheme::adjustSearchFieldCancelButtonStyle(StyleResolver*,
                                                      RenderStyle*,
                                                      Element*) const {}
 
-void RenderTheme::adjustSearchFieldDecorationStyle(CSSStyleSelector*,
+void RenderTheme::adjustSearchFieldDecorationStyle(StyleResolver*,
                                                    RenderStyle*,
                                                    Element*) const {}
 
-void RenderTheme::adjustSearchFieldResultsDecorationStyle(CSSStyleSelector*,
+void RenderTheme::adjustSearchFieldResultsDecorationStyle(StyleResolver*,
                                                           RenderStyle*,
                                                           Element*) const {}
 
-void RenderTheme::adjustSearchFieldResultsButtonStyle(CSSStyleSelector*,
+void RenderTheme::adjustSearchFieldResultsButtonStyle(StyleResolver*,
                                                       RenderStyle*,
                                                       Element*) const {}
 

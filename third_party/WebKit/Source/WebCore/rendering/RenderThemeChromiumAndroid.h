@@ -37,7 +37,7 @@ class RenderThemeChromiumAndroid : public RenderThemeChromiumLinux {
 
   virtual Color systemColor(int cssValidId) const OVERRIDE;
 
-  virtual void adjustInnerSpinButtonStyle(CSSStyleSelector*,
+  virtual void adjustInnerSpinButtonStyle(StyleResolver*,
                                           RenderStyle*,
                                           Element*) const OVERRIDE;
 

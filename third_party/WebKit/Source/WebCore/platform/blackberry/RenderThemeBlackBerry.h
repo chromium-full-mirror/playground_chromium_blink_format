@@ -47,7 +47,7 @@ class RenderThemeBlackBerry : public RenderTheme {
   virtual void setRadioSize(RenderStyle*) const;
   virtual bool paintButton(RenderObject*, const PaintInfo&, const IntRect&);
   void calculateButtonSize(RenderStyle*) const;
-  virtual void adjustMenuListStyle(CSSStyleSelector*,
+  virtual void adjustMenuListStyle(StyleResolver*,
                                    RenderStyle*,
                                    Element*) const;
   virtual bool paintMenuListButton(RenderObject*,
@@ -70,23 +70,21 @@ class RenderThemeBlackBerry : public RenderTheme {
     return style->hasAppearance();
   }
 
-  virtual void adjustButtonStyle(CSSStyleSelector*,
-                                 RenderStyle*,
-                                 Element*) const;
-  virtual void adjustTextFieldStyle(CSSStyleSelector*,
+  virtual void adjustButtonStyle(StyleResolver*, RenderStyle*, Element*) const;
+  virtual void adjustTextFieldStyle(StyleResolver*,
                                     RenderStyle*,
                                     Element*) const;
   virtual bool paintTextField(RenderObject*, const PaintInfo&, const IntRect&);
 
-  virtual void adjustTextAreaStyle(CSSStyleSelector*,
+  virtual void adjustTextAreaStyle(StyleResolver*,
                                    RenderStyle*,
                                    Element*) const;
   virtual bool paintTextArea(RenderObject*, const PaintInfo&, const IntRect&);
 
-  virtual void adjustSearchFieldStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
-  virtual void adjustSearchFieldCancelButtonStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldCancelButtonStyle(StyleResolver*,
                                                   RenderStyle*,
                                                   Element*) const;
   virtual bool paintSearchField(RenderObject*,
@@ -96,15 +94,13 @@ class RenderThemeBlackBerry : public RenderTheme {
                                             const PaintInfo&,
                                             const IntRect&);
 
-  virtual void adjustMenuListButtonStyle(CSSStyleSelector*,
+  virtual void adjustMenuListButtonStyle(StyleResolver*,
                                          RenderStyle*,
                                          Element*) const;
-  virtual void adjustCheckboxStyle(CSSStyleSelector*,
+  virtual void adjustCheckboxStyle(StyleResolver*,
                                    RenderStyle*,
                                    Element*) const;
-  virtual void adjustRadioStyle(CSSStyleSelector*,
-                                RenderStyle*,
-                                Element*) const;
+  virtual void adjustRadioStyle(StyleResolver*, RenderStyle*, Element*) const;
   virtual bool paintMenuList(RenderObject*, const PaintInfo&, const IntRect&);
 
   virtual bool paintMediaFullscreenButton(RenderObject*,

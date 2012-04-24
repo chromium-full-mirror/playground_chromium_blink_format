@@ -212,7 +212,7 @@ void RenderThemeChromiumSkia::setRadioSize(RenderStyle* style) const {
   setCheckboxSize(style);
 }
 
-void RenderThemeChromiumSkia::adjustButtonStyle(CSSStyleSelector*,
+void RenderThemeChromiumSkia::adjustButtonStyle(StyleResolver*,
                                                 RenderStyle* style,
                                                 Element*) const {
   if (style->appearance() == PushButtonPart) {
@@ -227,7 +227,7 @@ bool RenderThemeChromiumSkia::paintTextArea(RenderObject* o,
   return paintTextField(o, i, r);
 }
 
-void RenderThemeChromiumSkia::adjustSearchFieldStyle(CSSStyleSelector*,
+void RenderThemeChromiumSkia::adjustSearchFieldStyle(StyleResolver*,
                                                      RenderStyle* style,
                                                      Element*) const {
   // Ignore line-height.
@@ -241,7 +241,7 @@ bool RenderThemeChromiumSkia::paintSearchField(RenderObject* o,
 }
 
 void RenderThemeChromiumSkia::adjustSearchFieldCancelButtonStyle(
-    CSSStyleSelector*,
+    StyleResolver*,
     RenderStyle* style,
     Element*) const {
   // Scale the button size based on the font size
@@ -307,7 +307,7 @@ bool RenderThemeChromiumSkia::paintSearchFieldCancelButton(
 }
 
 void RenderThemeChromiumSkia::adjustSearchFieldDecorationStyle(
-    CSSStyleSelector*,
+    StyleResolver*,
     RenderStyle* style,
     Element*) const {
   IntSize emptySize(1, 11);
@@ -316,7 +316,7 @@ void RenderThemeChromiumSkia::adjustSearchFieldDecorationStyle(
 }
 
 void RenderThemeChromiumSkia::adjustSearchFieldResultsDecorationStyle(
-    CSSStyleSelector*,
+    StyleResolver*,
     RenderStyle* style,
     Element*) const {
   // Scale the decoration size based on the font size
@@ -364,7 +364,7 @@ bool RenderThemeChromiumSkia::paintSearchFieldResultsDecoration(
 }
 
 void RenderThemeChromiumSkia::adjustSearchFieldResultsButtonStyle(
-    CSSStyleSelector*,
+    StyleResolver*,
     RenderStyle* style,
     Element*) const {
   // Scale the button size based on the font size
@@ -521,17 +521,16 @@ bool RenderThemeChromiumSkia::paintMediaMuteButton(RenderObject* object,
 #endif
 }
 
-void RenderThemeChromiumSkia::adjustMenuListStyle(CSSStyleSelector* selector,
+void RenderThemeChromiumSkia::adjustMenuListStyle(StyleResolver* selector,
                                                   RenderStyle* style,
                                                   WebCore::Element* e) const {
   // Height is locked to auto on all browsers.
   style->setLineHeight(RenderStyle::initialLineHeight());
 }
 
-void RenderThemeChromiumSkia::adjustMenuListButtonStyle(
-    CSSStyleSelector* selector,
-    RenderStyle* style,
-    Element* e) const {
+void RenderThemeChromiumSkia::adjustMenuListButtonStyle(StyleResolver* selector,
+                                                        RenderStyle* style,
+                                                        Element* e) const {
   adjustMenuListStyle(selector, style, e);
 }
 

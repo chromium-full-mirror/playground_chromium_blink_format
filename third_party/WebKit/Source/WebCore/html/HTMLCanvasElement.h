@@ -129,7 +129,7 @@ class HTMLCanvasElement : public HTMLElement {
   void setOriginTainted() { m_originClean = false; }
   bool originClean() const { return m_originClean; }
 
-  CSSStyleSelector* styleSelector();
+  StyleResolver* styleSelector();
 
   AffineTransform baseTransform() const;
 

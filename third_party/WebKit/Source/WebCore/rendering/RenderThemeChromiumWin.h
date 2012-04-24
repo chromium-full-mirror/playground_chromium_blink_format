@@ -92,7 +92,7 @@ class RenderThemeChromiumWin : public RenderThemeChromiumSkia {
   // ugliness of this hack.
   static void setDefaultFontSize(int);
 
-  virtual void adjustInnerSpinButtonStyle(CSSStyleSelector*,
+  virtual void adjustInnerSpinButtonStyle(StyleResolver*,
                                           RenderStyle*,
                                           Element*) const;
   virtual bool paintInnerSpinButton(RenderObject*,
@@ -102,7 +102,7 @@ class RenderThemeChromiumWin : public RenderThemeChromiumSkia {
 #if ENABLE(PROGRESS_TAG)
   virtual double animationRepeatIntervalForProgressBar(RenderProgress*) const;
   virtual double animationDurationForProgressBar(RenderProgress*) const;
-  virtual void adjustProgressBarStyle(CSSStyleSelector*,
+  virtual void adjustProgressBarStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
   virtual bool paintProgressBar(RenderObject*,

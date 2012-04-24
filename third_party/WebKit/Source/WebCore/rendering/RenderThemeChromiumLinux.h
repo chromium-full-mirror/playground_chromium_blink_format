@@ -76,7 +76,7 @@ class RenderThemeChromiumLinux : public RenderThemeChromiumSkia {
                                 const PaintInfo&,
                                 const IntRect&);
 
-  virtual void adjustInnerSpinButtonStyle(CSSStyleSelector*,
+  virtual void adjustInnerSpinButtonStyle(StyleResolver*,
                                           RenderStyle*,
                                           Element*) const;
   virtual bool paintInnerSpinButton(RenderObject*,

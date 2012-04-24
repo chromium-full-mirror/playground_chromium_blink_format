@@ -201,7 +201,7 @@ static GtkStateType gtkIconState(RenderTheme* theme,
   return GTK_STATE_NORMAL;
 }
 
-void RenderThemeGtk::adjustButtonStyle(CSSStyleSelector* selector,
+void RenderThemeGtk::adjustButtonStyle(StyleResolver* selector,
                                        RenderStyle* style,
                                        WebCore::Element* e) const {
   // Some layout tests check explicitly that buttons ignore line-height.
@@ -209,7 +209,7 @@ void RenderThemeGtk::adjustButtonStyle(CSSStyleSelector* selector,
     style->setLineHeight(RenderStyle::initialLineHeight());
 }
 
-void RenderThemeGtk::adjustMenuListStyle(CSSStyleSelector* selector,
+void RenderThemeGtk::adjustMenuListStyle(StyleResolver* selector,
                                          RenderStyle* style,
                                          Element* e) const {
   // The tests check explicitly that select menu buttons ignore line height.
@@ -220,7 +220,7 @@ void RenderThemeGtk::adjustMenuListStyle(CSSStyleSelector* selector,
   style->resetBorderRadius();
 }
 
-void RenderThemeGtk::adjustMenuListButtonStyle(CSSStyleSelector* selector,
+void RenderThemeGtk::adjustMenuListButtonStyle(StyleResolver* selector,
                                                RenderStyle* style,
                                                Element* e) const {
   adjustMenuListStyle(selector, style, e);
@@ -281,7 +281,7 @@ static GtkIconSize getIconSizeForPixelSize(gint pixelSize) {
 }
 
 void RenderThemeGtk::adjustSearchFieldResultsButtonStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* e) const {
   adjustSearchFieldCancelButtonStyle(selector, style, e);
@@ -311,7 +311,7 @@ static void adjustSearchFieldIconStyle(RenderStyle* style) {
 }
 
 void RenderThemeGtk::adjustSearchFieldResultsDecorationStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* e) const {
   adjustSearchFieldIconStyle(style);
@@ -361,10 +361,9 @@ bool RenderThemeGtk::paintSearchFieldResultsDecoration(
   return false;
 }
 
-void RenderThemeGtk::adjustSearchFieldCancelButtonStyle(
-    CSSStyleSelector* selector,
-    RenderStyle* style,
-    Element* e) const {
+void RenderThemeGtk::adjustSearchFieldCancelButtonStyle(StyleResolver* selector,
+                                                        RenderStyle* style,
+                                                        Element* e) const {
   adjustSearchFieldIconStyle(style);
 }
 
@@ -384,7 +383,7 @@ bool RenderThemeGtk::paintSearchFieldCancelButton(RenderObject* renderObject,
   return false;
 }
 
-void RenderThemeGtk::adjustSearchFieldStyle(CSSStyleSelector* selector,
+void RenderThemeGtk::adjustSearchFieldStyle(StyleResolver* selector,
                                             RenderStyle* style,
                                             Element* e) const {
   // We cannot give a proper rendering when border radius is active,
@@ -429,13 +428,13 @@ bool RenderThemeGtk::paintCapsLockIndicator(RenderObject* renderObject,
   return true;
 }
 
-void RenderThemeGtk::adjustSliderTrackStyle(CSSStyleSelector*,
+void RenderThemeGtk::adjustSliderTrackStyle(StyleResolver*,
                                             RenderStyle* style,
                                             Element*) const {
   style->setBoxShadow(nullptr);
 }
 
-void RenderThemeGtk::adjustSliderThumbStyle(CSSStyleSelector* selector,
+void RenderThemeGtk::adjustSliderThumbStyle(StyleResolver* selector,
                                             RenderStyle* style,
                                             Element* element) const {
   RenderTheme::adjustSliderThumbStyle(selector, style, element);
@@ -704,7 +703,7 @@ bool RenderThemeGtk::paintMediaCurrentTime(RenderObject* renderObject,
 #endif
 
 #if ENABLE(PROGRESS_TAG)
-void RenderThemeGtk::adjustProgressBarStyle(CSSStyleSelector*,
+void RenderThemeGtk::adjustProgressBarStyle(StyleResolver*,
                                             RenderStyle* style,
                                             Element*) const {
   style->setBoxShadow(nullptr);

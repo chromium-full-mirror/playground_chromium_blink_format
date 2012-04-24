@@ -215,14 +215,14 @@ void RenderThemeBlackBerry::setButtonStyle(RenderStyle* style) const {
   style->setPaddingBottom(vertPadding);
 }
 
-void RenderThemeBlackBerry::adjustButtonStyle(CSSStyleSelector*,
+void RenderThemeBlackBerry::adjustButtonStyle(StyleResolver*,
                                               RenderStyle* style,
                                               Element*) const {
   setButtonStyle(style);
   style->setCursor(CURSOR_WEBKIT_GRAB);
 }
 
-void RenderThemeBlackBerry::adjustTextAreaStyle(CSSStyleSelector*,
+void RenderThemeBlackBerry::adjustTextAreaStyle(StyleResolver*,
                                                 RenderStyle* style,
                                                 Element*) const {
   setButtonStyle(style);
@@ -234,7 +234,7 @@ bool RenderThemeBlackBerry::paintTextArea(RenderObject* object,
   return paintTextFieldOrTextAreaOrSearchField(object, info, rect);
 }
 
-void RenderThemeBlackBerry::adjustTextFieldStyle(CSSStyleSelector*,
+void RenderThemeBlackBerry::adjustTextFieldStyle(StyleResolver*,
                                                  RenderStyle* style,
                                                  Element*) const {
   setButtonStyle(style);
@@ -284,14 +284,14 @@ bool RenderThemeBlackBerry::paintTextField(RenderObject* object,
   return paintTextFieldOrTextAreaOrSearchField(object, info, rect);
 }
 
-void RenderThemeBlackBerry::adjustSearchFieldStyle(CSSStyleSelector*,
+void RenderThemeBlackBerry::adjustSearchFieldStyle(StyleResolver*,
                                                    RenderStyle* style,
                                                    Element*) const {
   setButtonStyle(style);
 }
 
 void RenderThemeBlackBerry::adjustSearchFieldCancelButtonStyle(
-    CSSStyleSelector*,
+    StyleResolver*,
     RenderStyle* style,
     Element*) const {
   static const float defaultControlFontPixelSize = 13;
@@ -347,7 +347,7 @@ bool RenderThemeBlackBerry::paintSearchFieldCancelButton(
   return false;
 }
 
-void RenderThemeBlackBerry::adjustMenuListButtonStyle(CSSStyleSelector*,
+void RenderThemeBlackBerry::adjustMenuListButtonStyle(StyleResolver*,
                                                       RenderStyle* style,
                                                       Element*) const {
   // These seem to be reasonable padding values from observation.
@@ -508,13 +508,13 @@ bool RenderThemeBlackBerry::paintButton(RenderObject* object,
   return false;
 }
 
-void RenderThemeBlackBerry::adjustMenuListStyle(CSSStyleSelector* css,
+void RenderThemeBlackBerry::adjustMenuListStyle(StyleResolver* css,
                                                 RenderStyle* style,
                                                 Element* element) const {
   adjustMenuListButtonStyle(css, style, element);
 }
 
-void RenderThemeBlackBerry::adjustCheckboxStyle(CSSStyleSelector*,
+void RenderThemeBlackBerry::adjustCheckboxStyle(StyleResolver*,
                                                 RenderStyle* style,
                                                 Element*) const {
   setCheckboxSize(style);
@@ -525,7 +525,7 @@ void RenderThemeBlackBerry::adjustCheckboxStyle(CSSStyleSelector*,
   style->setCursor(CURSOR_WEBKIT_GRAB);
 }
 
-void RenderThemeBlackBerry::adjustRadioStyle(CSSStyleSelector*,
+void RenderThemeBlackBerry::adjustRadioStyle(StyleResolver*,
                                              RenderStyle* style,
                                              Element*) const {
   setRadioSize(style);

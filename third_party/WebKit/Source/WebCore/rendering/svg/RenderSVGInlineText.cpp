@@ -274,7 +274,7 @@ void RenderSVGInlineText::computeNewScaledFontForStyle(RenderObject* renderer,
   Document* document = renderer->document();
   ASSERT(document);
 
-  CSSStyleSelector* styleSelector = document->styleSelector();
+  StyleResolver* styleSelector = document->styleSelector();
   ASSERT(styleSelector);
 
   // Alter font-size to the right on-screen value to avoid scaling the glyphs
@@ -296,7 +296,7 @@ void RenderSVGInlineText::computeNewScaledFontForStyle(RenderObject* renderer,
   // FIXME: We need to better handle the case when we compute very small fonts
   // below (below 1pt).
   fontDescription.setComputedSize(
-      CSSStyleSelector::getComputedSizeFromSpecifiedSize(
+      StyleResolver::getComputedSizeFromSpecifiedSize(
           document, scalingFactor, fontDescription.isAbsoluteSize(),
           fontDescription.computedSize(), DoNotUseSmartMinimumForFontSize));
 

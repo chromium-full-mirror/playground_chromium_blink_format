@@ -671,7 +671,7 @@ void RenderThemeQtMobile::computeSizeBasedOnStyle(
     renderStyle->setMinHeight(Length(size.height(), Fixed));
 }
 
-void RenderThemeQtMobile::adjustButtonStyle(CSSStyleSelector* selector,
+void RenderThemeQtMobile::adjustButtonStyle(StyleResolver* selector,
                                             RenderStyle* style,
                                             Element*) const {
   // Ditch the border.
@@ -715,7 +715,7 @@ bool RenderThemeQtMobile::paintButton(RenderObject* o,
   return false;
 }
 
-void RenderThemeQtMobile::adjustTextFieldStyle(CSSStyleSelector*,
+void RenderThemeQtMobile::adjustTextFieldStyle(StyleResolver*,
                                                RenderStyle* style,
                                                Element*) const {
   // Resetting the style like this leads to differences like:
@@ -768,7 +768,7 @@ bool RenderThemeQtMobile::paintTextField(RenderObject* o,
   return false;
 }
 
-void RenderThemeQtMobile::adjustMenuListStyle(CSSStyleSelector* selector,
+void RenderThemeQtMobile::adjustMenuListStyle(StyleResolver* selector,
                                               RenderStyle* style,
                                               Element* e) const {
   RenderThemeQt::adjustMenuListStyle(selector, style, e);

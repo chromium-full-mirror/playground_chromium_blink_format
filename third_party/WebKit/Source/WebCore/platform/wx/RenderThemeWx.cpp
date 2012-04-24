@@ -76,24 +76,22 @@ class RenderThemeWx : public RenderTheme {
 
   virtual void adjustRepaintRect(const RenderObject*, IntRect&);
 
-  virtual void adjustButtonStyle(CSSStyleSelector*,
-                                 RenderStyle*,
-                                 Element*) const;
+  virtual void adjustButtonStyle(StyleResolver*, RenderStyle*, Element*) const;
   virtual bool paintButton(RenderObject*, const PaintInfo&, const IntRect&);
 
-  virtual void adjustTextFieldStyle(CSSStyleSelector*,
+  virtual void adjustTextFieldStyle(StyleResolver*,
                                     RenderStyle*,
                                     Element*) const;
   virtual bool paintTextField(RenderObject*, const PaintInfo&, const IntRect&);
 
   virtual int minimumMenuListSize(RenderStyle*) const;
 
-  virtual void adjustMenuListStyle(CSSStyleSelector*,
+  virtual void adjustMenuListStyle(StyleResolver*,
                                    RenderStyle*,
                                    Element*) const;
   virtual bool paintMenuList(RenderObject*, const PaintInfo&, const IntRect&);
 
-  virtual void adjustMenuListButtonStyle(CSSStyleSelector*,
+  virtual void adjustMenuListButtonStyle(StyleResolver*,
                                          RenderStyle*,
                                          Element*) const;
   virtual bool paintMenuListButton(RenderObject*,
@@ -270,7 +268,7 @@ bool RenderThemeWx::supportsFocus(ControlPart part) const {
   }
 }
 
-void RenderThemeWx::adjustButtonStyle(CSSStyleSelector* selector,
+void RenderThemeWx::adjustButtonStyle(StyleResolver* selector,
                                       RenderStyle* style,
                                       Element* e) const {
   addIntrinsicMargins(style);
@@ -321,7 +319,7 @@ bool RenderThemeWx::paintButton(RenderObject* o,
   return false;
 }
 
-void RenderThemeWx::adjustTextFieldStyle(CSSStyleSelector*,
+void RenderThemeWx::adjustTextFieldStyle(StyleResolver*,
                                          RenderStyle* style,
                                          Element*) const {}
 
@@ -352,7 +350,7 @@ int RenderThemeWx::minimumMenuListSize(RenderStyle*) const {
   return MINIMUM_MENU_LIST_SIZE;
 }
 
-void RenderThemeWx::adjustMenuListStyle(CSSStyleSelector*,
+void RenderThemeWx::adjustMenuListStyle(StyleResolver*,
                                         RenderStyle* style,
                                         Element*) const {
   style->resetBorder();
@@ -392,7 +390,7 @@ bool RenderThemeWx::paintMenuList(RenderObject* o,
   return false;
 }
 
-void RenderThemeWx::adjustMenuListButtonStyle(CSSStyleSelector*,
+void RenderThemeWx::adjustMenuListButtonStyle(StyleResolver*,
                                               RenderStyle*,
                                               Element*) const {
   notImplemented();

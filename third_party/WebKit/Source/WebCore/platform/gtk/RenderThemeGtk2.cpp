@@ -626,7 +626,7 @@ bool RenderThemeGtk::paintProgressBar(RenderObject* renderObject,
 }
 #endif
 
-void RenderThemeGtk::adjustInnerSpinButtonStyle(CSSStyleSelector*,
+void RenderThemeGtk::adjustInnerSpinButtonStyle(StyleResolver*,
                                                 RenderStyle* style,
                                                 Element*) const {
   GtkStyle* gtkStyle = gtk_widget_get_style(gtkSpinButton());

@@ -103,61 +103,61 @@ class RenderThemeQt : public RenderTheme {
 
   virtual void setButtonSize(RenderStyle*) const;
 
-  virtual void adjustTextFieldStyle(CSSStyleSelector*,
+  virtual void adjustTextFieldStyle(StyleResolver*,
                                     RenderStyle*,
                                     Element*) const;
 
   virtual bool paintTextArea(RenderObject*, const PaintInfo&, const IntRect&);
-  virtual void adjustTextAreaStyle(CSSStyleSelector*,
+  virtual void adjustTextAreaStyle(StyleResolver*,
                                    RenderStyle*,
                                    Element*) const;
 
-  virtual void adjustMenuListStyle(CSSStyleSelector*,
+  virtual void adjustMenuListStyle(StyleResolver*,
                                    RenderStyle*,
                                    Element*) const;
 
-  virtual void adjustMenuListButtonStyle(CSSStyleSelector*,
+  virtual void adjustMenuListButtonStyle(StyleResolver*,
                                          RenderStyle*,
                                          Element*) const;
 
 #if ENABLE(PROGRESS_TAG)
-  virtual void adjustProgressBarStyle(CSSStyleSelector*,
+  virtual void adjustProgressBarStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
   // Returns the repeat interval of the animation for the progress bar.
   virtual double animationRepeatIntervalForProgressBar(RenderProgress*) const;
 #endif
 
-  virtual void adjustSliderTrackStyle(CSSStyleSelector*,
+  virtual void adjustSliderTrackStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
 
-  virtual void adjustSliderThumbStyle(CSSStyleSelector*,
+  virtual void adjustSliderThumbStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
 
   virtual bool paintSearchField(RenderObject*,
                                 const PaintInfo&,
                                 const IntRect&);
-  virtual void adjustSearchFieldStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
 
-  virtual void adjustSearchFieldCancelButtonStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldCancelButtonStyle(StyleResolver*,
                                                   RenderStyle*,
                                                   Element*) const;
   virtual bool paintSearchFieldCancelButton(RenderObject*,
                                             const PaintInfo&,
                                             const IntRect&);
 
-  virtual void adjustSearchFieldDecorationStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldDecorationStyle(StyleResolver*,
                                                 RenderStyle*,
                                                 Element*) const;
   virtual bool paintSearchFieldDecoration(RenderObject*,
                                           const PaintInfo&,
                                           const IntRect&);
 
-  virtual void adjustSearchFieldResultsDecorationStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldResultsDecorationStyle(StyleResolver*,
                                                        RenderStyle*,
                                                        Element*) const;
   virtual bool paintSearchFieldResultsDecoration(RenderObject*,
@@ -165,7 +165,7 @@ class RenderThemeQt : public RenderTheme {
                                                  const IntRect&);
 
 #ifndef QT_NO_SPINBOX
-  virtual void adjustInnerSpinButtonStyle(CSSStyleSelector*,
+  virtual void adjustInnerSpinButtonStyle(StyleResolver*,
                                           RenderStyle*,
                                           Element*) const;
 #endif

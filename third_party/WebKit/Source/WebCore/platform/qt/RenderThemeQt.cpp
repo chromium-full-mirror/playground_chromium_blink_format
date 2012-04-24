@@ -305,7 +305,7 @@ void RenderThemeQt::setButtonSize(RenderStyle* style) const {
   computeSizeBasedOnStyle(style);
 }
 
-void RenderThemeQt::adjustTextFieldStyle(CSSStyleSelector*,
+void RenderThemeQt::adjustTextFieldStyle(StyleResolver*,
                                          RenderStyle* style,
                                          Element*) const {
   // Resetting the style like this leads to differences like:
@@ -321,7 +321,7 @@ void RenderThemeQt::adjustTextFieldStyle(CSSStyleSelector*,
   computeSizeBasedOnStyle(style);
 }
 
-void RenderThemeQt::adjustTextAreaStyle(CSSStyleSelector* selector,
+void RenderThemeQt::adjustTextAreaStyle(StyleResolver* selector,
                                         RenderStyle* style,
                                         Element* element) const {
   adjustTextFieldStyle(selector, style, element);
@@ -333,7 +333,7 @@ bool RenderThemeQt::paintTextArea(RenderObject* o,
   return paintTextField(o, i, r);
 }
 
-void RenderThemeQt::adjustMenuListStyle(CSSStyleSelector*,
+void RenderThemeQt::adjustMenuListStyle(StyleResolver*,
                                         RenderStyle* style,
                                         Element*) const {
   style->resetBorder();
@@ -350,7 +350,7 @@ void RenderThemeQt::adjustMenuListStyle(CSSStyleSelector*,
   setPopupPadding(style);
 }
 
-void RenderThemeQt::adjustMenuListButtonStyle(CSSStyleSelector*,
+void RenderThemeQt::adjustMenuListButtonStyle(StyleResolver*,
                                               RenderStyle* style,
                                               Element*) const {
   // Height is locked to auto.
@@ -377,20 +377,20 @@ double RenderThemeQt::animationRepeatIntervalForProgressBar(
   return 0.1;
 }
 
-void RenderThemeQt::adjustProgressBarStyle(CSSStyleSelector*,
+void RenderThemeQt::adjustProgressBarStyle(StyleResolver*,
                                            RenderStyle* style,
                                            Element*) const {
   style->setBoxShadow(nullptr);
 }
 #endif
 
-void RenderThemeQt::adjustSliderTrackStyle(CSSStyleSelector*,
+void RenderThemeQt::adjustSliderTrackStyle(StyleResolver*,
                                            RenderStyle* style,
                                            Element*) const {
   style->setBoxShadow(nullptr);
 }
 
-void RenderThemeQt::adjustSliderThumbStyle(CSSStyleSelector* selector,
+void RenderThemeQt::adjustSliderThumbStyle(StyleResolver* selector,
                                            RenderStyle* style,
                                            Element* element) const {
   RenderTheme::adjustSliderThumbStyle(selector, style, element);
@@ -403,7 +403,7 @@ bool RenderThemeQt::paintSearchField(RenderObject* o,
   return paintTextField(o, pi, r);
 }
 
-void RenderThemeQt::adjustSearchFieldStyle(CSSStyleSelector* selector,
+void RenderThemeQt::adjustSearchFieldStyle(StyleResolver* selector,
                                            RenderStyle* style,
                                            Element* e) const {
   // Resetting the style like this leads to differences like:
@@ -419,10 +419,9 @@ void RenderThemeQt::adjustSearchFieldStyle(CSSStyleSelector* selector,
   computeSizeBasedOnStyle(style);
 }
 
-void RenderThemeQt::adjustSearchFieldCancelButtonStyle(
-    CSSStyleSelector* selector,
-    RenderStyle* style,
-    Element* e) const {
+void RenderThemeQt::adjustSearchFieldCancelButtonStyle(StyleResolver* selector,
+                                                       RenderStyle* style,
+                                                       Element* e) const {
   // Logic taken from RenderThemeChromium.cpp.
   // Scale the button size based on the font size.
   float fontScale = style->fontSize() / defaultControlFontPixelSize;
@@ -486,7 +485,7 @@ bool RenderThemeQt::paintSearchFieldCancelButton(RenderObject* o,
   return false;
 }
 
-void RenderThemeQt::adjustSearchFieldDecorationStyle(CSSStyleSelector* selector,
+void RenderThemeQt::adjustSearchFieldDecorationStyle(StyleResolver* selector,
                                                      RenderStyle* style,
                                                      Element* e) const {
   notImplemented();
@@ -501,7 +500,7 @@ bool RenderThemeQt::paintSearchFieldDecoration(RenderObject* o,
 }
 
 void RenderThemeQt::adjustSearchFieldResultsDecorationStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* e) const {
   notImplemented();
@@ -516,7 +515,7 @@ bool RenderThemeQt::paintSearchFieldResultsDecoration(RenderObject* o,
 }
 
 #ifndef QT_NO_SPINBOX
-void RenderThemeQt::adjustInnerSpinButtonStyle(CSSStyleSelector* selector,
+void RenderThemeQt::adjustInnerSpinButtonStyle(StyleResolver* selector,
                                                RenderStyle* style,
                                                Element* e) const {
   // Use the same width as our native scrollbar

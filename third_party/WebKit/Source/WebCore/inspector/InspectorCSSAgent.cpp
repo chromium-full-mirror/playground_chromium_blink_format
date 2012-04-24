@@ -567,9 +567,9 @@ void InspectorCSSAgent::getMatchedStylesForNode(
       element, forcedPseudoClasses ? forcedPseudoClasses->get() : 0);
 
   // Matched rules.
-  CSSStyleSelector* selector = element->ownerDocument()->styleSelector();
+  StyleResolver* selector = element->ownerDocument()->styleSelector();
   RefPtr<CSSRuleList> matchedRules =
-      selector->styleRulesForElement(element, CSSStyleSelector::AllCSSRules);
+      selector->styleRulesForElement(element, StyleResolver::AllCSSRules);
   matchedCSSRules = buildArrayForRuleList(matchedRules.get(), selector);
 
   // Pseudo elements.
@@ -580,7 +580,7 @@ void InspectorCSSAgent::getMatchedStylesForNode(
          pseudoId < AFTER_LAST_INTERNAL_PSEUDOID;
          pseudoId = static_cast<PseudoId>(pseudoId + 1)) {
       RefPtr<CSSRuleList> matchedRules = selector->pseudoStyleRulesForElement(
-          element, pseudoId, CSSStyleSelector::AllCSSRules);
+          element, pseudoId, StyleResolver::AllCSSRules);
       if (matchedRules && matchedRules->length()) {
         RefPtr<TypeBuilder::CSS::PseudoIdRules> pseudoStyles =
             TypeBuilder::CSS::PseudoIdRules::create()
@@ -600,11 +600,11 @@ void InspectorCSSAgent::getMatchedStylesForNode(
             TypeBuilder::Array<TypeBuilder::CSS::InheritedStyleEntry>::create();
     Element* parentElement = element->parentElement();
     while (parentElement) {
-      CSSStyleSelector* parentSelector =
+      StyleResolver* parentSelector =
           parentElement->ownerDocument()->styleSelector();
       RefPtr<CSSRuleList> parentMatchedRules =
           parentSelector->styleRulesForElement(parentElement,
-                                               CSSStyleSelector::AllCSSRules);
+                                               StyleResolver::AllCSSRules);
       RefPtr<TypeBuilder::CSS::InheritedStyleEntry> parentStyle =
           TypeBuilder::CSS::InheritedStyleEntry::create().setMatchedCSSRules(
               buildArrayForRuleList(parentMatchedRules.get(), selector));
@@ -1031,7 +1031,7 @@ TypeBuilder::CSS::CSSRule::Origin::Enum InspectorCSSAgent::detectOrigin(
 
 PassRefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>>
 InspectorCSSAgent::buildArrayForRuleList(CSSRuleList* ruleList,
-                                         CSSStyleSelector* styleSelector) {
+                                         StyleResolver* styleSelector) {
   RefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>> result =
       TypeBuilder::Array<TypeBuilder::CSS::CSSRule>::create();
   if (!ruleList)
@@ -1042,13 +1042,12 @@ InspectorCSSAgent::buildArrayForRuleList(CSSRuleList* ruleList,
     if (!rule)
       continue;
 
-    // CSSRules returned by CSSStyleSelector::styleRulesForElement lack parent
+    // CSSRules returned by StyleResolver::styleRulesForElement lack parent
     // pointers since that infomation is not cheaply available.
     // Since the inspector wants to walk the parent chain, we construct the full
     // wrappers here.
-    // FIXME: This could be factored better.
-    // CSSStyleSelector::styleRulesForElement should return a StyleRule vector,
-    // not a CSSRuleList.
+    // FIXME: This could be factored better. StyleResolver::styleRulesForElement
+    // should return a StyleRule vector, not a CSSRuleList.
     if (!rule->parentStyleSheet()) {
       rule =
           styleSelector->ensureFullCSSOMWrapperForInspector(rule->styleRule());

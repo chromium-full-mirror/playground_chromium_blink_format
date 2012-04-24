@@ -170,86 +170,82 @@ class RenderThemeEfl : public RenderTheme {
   // System fonts.
   virtual void systemFont(int propId, FontDescription&) const;
 
-  virtual void adjustCheckboxStyle(CSSStyleSelector*,
+  virtual void adjustCheckboxStyle(StyleResolver*,
                                    RenderStyle*,
                                    Element*) const;
   virtual bool paintCheckbox(RenderObject*, const PaintInfo&, const IntRect&);
 
-  virtual void adjustRadioStyle(CSSStyleSelector*,
-                                RenderStyle*,
-                                Element*) const;
+  virtual void adjustRadioStyle(StyleResolver*, RenderStyle*, Element*) const;
   virtual bool paintRadio(RenderObject*, const PaintInfo&, const IntRect&);
 
-  virtual void adjustButtonStyle(CSSStyleSelector*,
-                                 RenderStyle*,
-                                 Element*) const;
+  virtual void adjustButtonStyle(StyleResolver*, RenderStyle*, Element*) const;
   virtual bool paintButton(RenderObject*, const PaintInfo&, const IntRect&);
 
-  virtual void adjustTextFieldStyle(CSSStyleSelector*,
+  virtual void adjustTextFieldStyle(StyleResolver*,
                                     RenderStyle*,
                                     Element*) const;
   virtual bool paintTextField(RenderObject*, const PaintInfo&, const IntRect&);
 
-  virtual void adjustTextAreaStyle(CSSStyleSelector*,
+  virtual void adjustTextAreaStyle(StyleResolver*,
                                    RenderStyle*,
                                    Element*) const;
   virtual bool paintTextArea(RenderObject*, const PaintInfo&, const IntRect&);
 
-  virtual void adjustMenuListStyle(CSSStyleSelector*,
+  virtual void adjustMenuListStyle(StyleResolver*,
                                    RenderStyle*,
                                    Element*) const;
   virtual bool paintMenuList(RenderObject*, const PaintInfo&, const IntRect&);
 
-  virtual void adjustMenuListButtonStyle(CSSStyleSelector*,
+  virtual void adjustMenuListButtonStyle(StyleResolver*,
                                          RenderStyle*,
                                          Element*) const;
   virtual bool paintMenuListButton(RenderObject*,
                                    const PaintInfo&,
                                    const IntRect&);
 
-  virtual void adjustSearchFieldResultsDecorationStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldResultsDecorationStyle(StyleResolver*,
                                                        RenderStyle*,
                                                        Element*) const;
   virtual bool paintSearchFieldResultsDecoration(RenderObject*,
                                                  const PaintInfo&,
                                                  const IntRect&);
 
-  virtual void adjustSearchFieldDecorationStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldDecorationStyle(StyleResolver*,
                                                 RenderStyle*,
                                                 Element*) const;
   virtual bool paintSearchFieldDecoration(RenderObject*,
                                           const PaintInfo&,
                                           const IntRect&);
 
-  virtual void adjustSearchFieldStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
   virtual bool paintSearchField(RenderObject*,
                                 const PaintInfo&,
                                 const IntRect&);
 
-  virtual void adjustSearchFieldResultsButtonStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldResultsButtonStyle(StyleResolver*,
                                                    RenderStyle*,
                                                    Element*) const;
   virtual bool paintSearchFieldResultsButton(RenderObject*,
                                              const PaintInfo&,
                                              const IntRect&);
 
-  virtual void adjustSearchFieldCancelButtonStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldCancelButtonStyle(StyleResolver*,
                                                   RenderStyle*,
                                                   Element*) const;
   virtual bool paintSearchFieldCancelButton(RenderObject*,
                                             const PaintInfo&,
                                             const IntRect&);
 
-  virtual void adjustSliderTrackStyle(CSSStyleSelector*,
+  virtual void adjustSliderTrackStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
   virtual bool paintSliderTrack(RenderObject*,
                                 const PaintInfo&,
                                 const IntRect&);
 
-  virtual void adjustSliderThumbStyle(CSSStyleSelector*,
+  virtual void adjustSliderThumbStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
 
@@ -262,7 +258,7 @@ class RenderThemeEfl : public RenderTheme {
   static void setDefaultFontSize(int fontsize);
 
 #if ENABLE(PROGRESS_TAG)
-  virtual void adjustProgressBarStyle(CSSStyleSelector*,
+  virtual void adjustProgressBarStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
   virtual bool paintProgressBar(RenderObject*,

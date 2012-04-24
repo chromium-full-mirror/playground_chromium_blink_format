@@ -206,7 +206,7 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
       Document* ownerDocument);
 
   PassRefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>>
-  buildArrayForRuleList(CSSRuleList*, CSSStyleSelector*);
+  buildArrayForRuleList(CSSRuleList*, StyleResolver*);
   PassRefPtr<TypeBuilder::CSS::CSSStyle> buildObjectForAttributesStyle(
       Element*);
 

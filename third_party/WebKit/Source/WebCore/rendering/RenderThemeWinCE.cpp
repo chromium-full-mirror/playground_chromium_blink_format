@@ -245,7 +245,7 @@ bool RenderThemeWinCE::paintTextField(RenderObject* o,
   return false;
 }
 
-void RenderThemeWinCE::adjustMenuListStyle(CSSStyleSelector* selector,
+void RenderThemeWinCE::adjustMenuListStyle(StyleResolver* selector,
                                            RenderStyle* style,
                                            Element* e) const {
   style->resetBorder();
@@ -388,7 +388,7 @@ void RenderThemeWinCE::adjustButtonInnerStyle(RenderStyle* style) const
     style->setPaddingLeft(Length(3, Fixed));
 }
 
-void RenderThemeWinCE::adjustSearchFieldStyle(CSSStyleSelector* selector, RenderStyle* style, Element* e) const
+void RenderThemeWinCE::adjustSearchFieldStyle(StyleResolver* selector, RenderStyle* style, Element* e) const
 {
     // Override padding size to match AppKit text positioning.
     const int padding = 1;
@@ -435,7 +435,7 @@ bool RenderThemeWinCE::paintSearchFieldCancelButton(RenderObject* o,
 }
 
 void RenderThemeWinCE::adjustSearchFieldCancelButtonStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* e) const {
   IntSize cancelSize(13, 11);
@@ -443,17 +443,16 @@ void RenderThemeWinCE::adjustSearchFieldCancelButtonStyle(
   style->setHeight(Length(cancelSize.height(), Fixed));
 }
 
-void RenderThemeWinCE::adjustSearchFieldDecorationStyle(
-    CSSStyleSelector* selector,
-    RenderStyle* style,
-    Element* e) const {
+void RenderThemeWinCE::adjustSearchFieldDecorationStyle(StyleResolver* selector,
+                                                        RenderStyle* style,
+                                                        Element* e) const {
   IntSize emptySize(1, 11);
   style->setWidth(Length(emptySize.width(), Fixed));
   style->setHeight(Length(emptySize.height(), Fixed));
 }
 
 void RenderThemeWinCE::adjustSearchFieldResultsDecorationStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* e) const {
   IntSize magnifierSize(15, 11);
@@ -470,7 +469,7 @@ bool RenderThemeWinCE::paintSearchFieldResultsDecoration(
 }
 
 void RenderThemeWinCE::adjustSearchFieldResultsButtonStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* e) const {
   IntSize magnifierSize(15, 11);
@@ -485,7 +484,7 @@ bool RenderThemeWinCE::paintSearchFieldResultsButton(RenderObject* o,
   return false;
 }
 
-void RenderThemeWinCE::adjustMenuListButtonStyle(CSSStyleSelector* selector,
+void RenderThemeWinCE::adjustMenuListButtonStyle(StyleResolver* selector,
                                                  RenderStyle* style,
                                                  Element* e) const {
   // These are the paddings needed to place the text correctly in the <select>
@@ -596,7 +595,7 @@ bool RenderThemeWinCE::paintSliderThumb(RenderObject* o,
   return rc;
 }
 
-void RenderThemeWinCE::adjustSearchFieldStyle(CSSStyleSelector* selector,
+void RenderThemeWinCE::adjustSearchFieldStyle(StyleResolver* selector,
                                               RenderStyle* style,
                                               Element* e) const {
   const int padding = 1;

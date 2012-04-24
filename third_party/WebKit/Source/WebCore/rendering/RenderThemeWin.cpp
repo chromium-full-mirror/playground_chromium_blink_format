@@ -710,7 +710,7 @@ bool RenderThemeWin::paintButton(RenderObject* o,
   return false;
 }
 
-void RenderThemeWin::adjustInnerSpinButtonStyle(CSSStyleSelector* selector,
+void RenderThemeWin::adjustInnerSpinButtonStyle(StyleResolver* selector,
                                                 RenderStyle* style,
                                                 Element* e) const {
   int width = ::GetSystemMetrics(SM_CXVSCROLL);
@@ -785,14 +785,14 @@ bool RenderThemeWin::paintMenuList(RenderObject* o,
   return paintMenuListButton(o, i, r);
 }
 
-void RenderThemeWin::adjustMenuListStyle(CSSStyleSelector* selector,
+void RenderThemeWin::adjustMenuListStyle(StyleResolver* selector,
                                          RenderStyle* style,
                                          Element* e) const {
   style->resetBorder();
   adjustMenuListButtonStyle(selector, style, e);
 }
 
-void RenderThemeWin::adjustMenuListButtonStyle(CSSStyleSelector* selector,
+void RenderThemeWin::adjustMenuListButtonStyle(StyleResolver* selector,
                                                RenderStyle* style,
                                                Element* e) const {
   // These are the paddings needed to place the text correctly in the <select>
@@ -905,7 +905,7 @@ bool RenderThemeWin::paintSearchField(RenderObject* o,
   return paintTextField(o, i, r);
 }
 
-void RenderThemeWin::adjustSearchFieldStyle(CSSStyleSelector* selector,
+void RenderThemeWin::adjustSearchFieldStyle(StyleResolver* selector,
                                             RenderStyle* style,
                                             Element* e) const {
   // Override paddingSize to match AppKit text positioning.
@@ -951,10 +951,9 @@ bool RenderThemeWin::paintSearchFieldCancelButton(RenderObject* o,
   return false;
 }
 
-void RenderThemeWin::adjustSearchFieldCancelButtonStyle(
-    CSSStyleSelector* selector,
-    RenderStyle* style,
-    Element* e) const {
+void RenderThemeWin::adjustSearchFieldCancelButtonStyle(StyleResolver* selector,
+                                                        RenderStyle* style,
+                                                        Element* e) const {
   // Scale the button size based on the font size
   float fontScale = style->fontSize() / defaultControlFontPixelSize;
   int cancelButtonSize =
@@ -964,17 +963,16 @@ void RenderThemeWin::adjustSearchFieldCancelButtonStyle(
   style->setHeight(Length(cancelButtonSize, Fixed));
 }
 
-void RenderThemeWin::adjustSearchFieldDecorationStyle(
-    CSSStyleSelector* selector,
-    RenderStyle* style,
-    Element* e) const {
+void RenderThemeWin::adjustSearchFieldDecorationStyle(StyleResolver* selector,
+                                                      RenderStyle* style,
+                                                      Element* e) const {
   IntSize emptySize(1, 11);
   style->setWidth(Length(emptySize.width(), Fixed));
   style->setHeight(Length(emptySize.height(), Fixed));
 }
 
 void RenderThemeWin::adjustSearchFieldResultsDecorationStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* e) const {
   // Scale the decoration size based on the font size
@@ -1019,7 +1017,7 @@ bool RenderThemeWin::paintSearchFieldResultsDecoration(
 }
 
 void RenderThemeWin::adjustSearchFieldResultsButtonStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* e) const {
   // Scale the button size based on the font size

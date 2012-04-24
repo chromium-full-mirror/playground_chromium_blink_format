@@ -82,7 +82,7 @@ class RenderThemeWin : public RenderTheme {
 
   virtual bool paintButton(RenderObject*, const PaintInfo&, const IntRect&);
 
-  virtual void adjustInnerSpinButtonStyle(CSSStyleSelector*,
+  virtual void adjustInnerSpinButtonStyle(StyleResolver*,
                                           RenderStyle*,
                                           Element*) const;
   virtual bool paintInnerSpinButton(RenderObject*,
@@ -97,13 +97,13 @@ class RenderThemeWin : public RenderTheme {
     return paintTextField(o, i, r);
   }
 
-  virtual void adjustMenuListStyle(CSSStyleSelector* selector,
-                                   RenderStyle* style,
-                                   Element* e) const;
+  virtual void adjustMenuListStyle(StyleResolver*,
+                                   RenderStyle*,
+                                   Element*) const;
   virtual bool paintMenuList(RenderObject*, const PaintInfo&, const IntRect&);
-  virtual void adjustMenuListButtonStyle(CSSStyleSelector* selector,
-                                         RenderStyle* style,
-                                         Element* e) const;
+  virtual void adjustMenuListButtonStyle(StyleResolver*,
+                                         RenderStyle*,
+                                         Element*) const;
 
   virtual bool paintMenuListButton(RenderObject*,
                                    const PaintInfo&,
@@ -119,21 +119,21 @@ class RenderThemeWin : public RenderTheme {
 
   virtual bool popupOptionSupportsTextIndent() const { return true; }
 
-  virtual void adjustSearchFieldStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
   virtual bool paintSearchField(RenderObject*,
                                 const PaintInfo&,
                                 const IntRect&);
 
-  virtual void adjustSearchFieldCancelButtonStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldCancelButtonStyle(StyleResolver*,
                                                   RenderStyle*,
                                                   Element*) const;
   virtual bool paintSearchFieldCancelButton(RenderObject*,
                                             const PaintInfo&,
                                             const IntRect&);
 
-  virtual void adjustSearchFieldDecorationStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldDecorationStyle(StyleResolver*,
                                                 RenderStyle*,
                                                 Element*) const;
   virtual bool paintSearchFieldDecoration(RenderObject*,
@@ -142,14 +142,14 @@ class RenderThemeWin : public RenderTheme {
     return false;
   }
 
-  virtual void adjustSearchFieldResultsDecorationStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldResultsDecorationStyle(StyleResolver*,
                                                        RenderStyle*,
                                                        Element*) const;
   virtual bool paintSearchFieldResultsDecoration(RenderObject*,
                                                  const PaintInfo&,
                                                  const IntRect&);
 
-  virtual void adjustSearchFieldResultsButtonStyle(CSSStyleSelector*,
+  virtual void adjustSearchFieldResultsButtonStyle(StyleResolver*,
                                                    RenderStyle*,
                                                    Element*) const;
   virtual bool paintSearchFieldResultsButton(RenderObject*,
@@ -158,13 +158,13 @@ class RenderThemeWin : public RenderTheme {
 
   virtual void themeChanged();
 
-  virtual void adjustButtonStyle(CSSStyleSelector*,
+  virtual void adjustButtonStyle(StyleResolver*,
                                  RenderStyle* style,
                                  Element*) const {}
-  virtual void adjustTextFieldStyle(CSSStyleSelector*,
+  virtual void adjustTextFieldStyle(StyleResolver*,
                                     RenderStyle* style,
                                     Element*) const {}
-  virtual void adjustTextAreaStyle(CSSStyleSelector*,
+  virtual void adjustTextAreaStyle(StyleResolver*,
                                    RenderStyle* style,
                                    Element*) const {}
 

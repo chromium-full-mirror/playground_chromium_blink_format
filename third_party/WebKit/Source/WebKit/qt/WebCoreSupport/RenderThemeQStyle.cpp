@@ -289,7 +289,7 @@ void RenderThemeQStyle::computeSizeBasedOnStyle(
     renderStyle->setMinHeight(Length(size.height(), Fixed));
 }
 
-void RenderThemeQStyle::adjustButtonStyle(CSSStyleSelector* selector,
+void RenderThemeQStyle::adjustButtonStyle(StyleResolver* selector,
                                           RenderStyle* style,
                                           Element*) const {
   // Ditch the border.
@@ -409,7 +409,7 @@ bool RenderThemeQStyle::paintTextField(RenderObject* o,
   return false;
 }
 
-void RenderThemeQStyle::adjustTextAreaStyle(CSSStyleSelector* selector,
+void RenderThemeQStyle::adjustTextAreaStyle(StyleResolver* selector,
                                             RenderStyle* style,
                                             Element* element) const {
   adjustTextFieldStyle(selector, style, element);
@@ -470,7 +470,7 @@ bool RenderThemeQStyle::paintMenuList(RenderObject* o,
   return false;
 }
 
-void RenderThemeQStyle::adjustMenuListButtonStyle(CSSStyleSelector* selector,
+void RenderThemeQStyle::adjustMenuListButtonStyle(StyleResolver* selector,
                                                   RenderStyle* style,
                                                   Element* e) const {
   // WORKAROUND because html.css specifies -webkit-border-radius for <select> so
@@ -618,7 +618,7 @@ bool RenderThemeQStyle::paintSliderTrack(RenderObject* o,
   return false;
 }
 
-void RenderThemeQStyle::adjustSliderTrackStyle(CSSStyleSelector*,
+void RenderThemeQStyle::adjustSliderTrackStyle(StyleResolver*,
                                                RenderStyle* style,
                                                Element*) const {
   style->setBoxShadow(nullptr);
@@ -652,7 +652,7 @@ bool RenderThemeQStyle::paintSliderThumb(RenderObject* o,
   return false;
 }
 
-void RenderThemeQStyle::adjustSliderThumbStyle(CSSStyleSelector* selector,
+void RenderThemeQStyle::adjustSliderThumbStyle(StyleResolver* selector,
                                                RenderStyle* style,
                                                Element* element) const {
   RenderTheme::adjustSliderThumbStyle(selector, style, element);
@@ -666,7 +666,7 @@ bool RenderThemeQStyle::paintSearchField(RenderObject* o,
 }
 
 void RenderThemeQStyle::adjustSearchFieldDecorationStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* e) const {
   notImplemented();
@@ -681,7 +681,7 @@ bool RenderThemeQStyle::paintSearchFieldDecoration(RenderObject* o,
 }
 
 void RenderThemeQStyle::adjustSearchFieldResultsDecorationStyle(
-    CSSStyleSelector* selector,
+    StyleResolver* selector,
     RenderStyle* style,
     Element* e) const {
   notImplemented();
