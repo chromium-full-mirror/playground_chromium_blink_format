@@ -48,7 +48,7 @@ class InjectedBundleDOMWindowExtension : public APIObject {
       InjectedBundleScriptWorld*);
   static InjectedBundleDOMWindowExtension* get(WebCore::DOMWindowExtension*);
 
-  virtual ~InjectedBundleDOMWindowExtension() OVERRIDE;
+  virtual ~InjectedBundleDOMWindowExtension();
 
   WebFrame* frame() const;
   InjectedBundleScriptWorld* world() const;
