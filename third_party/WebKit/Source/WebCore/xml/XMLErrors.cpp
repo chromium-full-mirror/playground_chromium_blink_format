@@ -99,7 +99,7 @@ static inline PassRefPtr<Element> createXHTMLParserErrorHeader(
   RefPtr<Element> reportElement = doc->createElement(
       QualifiedName(nullAtom, "parsererror", xhtmlNamespaceURI), true);
 
-  AttributeVector reportAttributes;
+  Vector<Attribute> reportAttributes;
   reportAttributes.append(Attribute(
       styleAttr,
       "display: block; white-space: pre; border: 2px solid #c77; padding: 0 "
@@ -113,7 +113,7 @@ static inline PassRefPtr<Element> createXHTMLParserErrorHeader(
       doc->createTextNode("This page contains the following errors:"));
 
   RefPtr<Element> fixed = doc->createElement(divTag, true);
-  AttributeVector fixedAttributes;
+  Vector<Attribute> fixedAttributes;
   fixedAttributes.append(
       Attribute(styleAttr, "font-family:monospace;font-size:12px"));
   fixed->parserSetAttributes(fixedAttributes, FragmentScriptingNotAllowed);
@@ -176,7 +176,7 @@ void XMLErrors::insertErrorMessageBlock() {
 
 #if ENABLE(XSLT)
   if (m_document->transformSourceDocument()) {
-    AttributeVector attributes;
+    Vector<Attribute> attributes;
     attributes.append(Attribute(styleAttr, "white-space: normal"));
     RefPtr<Element> paragraph = m_document->createElement(pTag, true);
     paragraph->parserSetAttributes(attributes, FragmentScriptingNotAllowed);
