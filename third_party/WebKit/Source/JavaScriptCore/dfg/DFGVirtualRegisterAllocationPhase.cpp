@@ -115,9 +115,7 @@ class VirtualRegisterAllocationPhase : public Phase {
     for (size_t i = 0; i < inlineCallFrameCount; i++) {
       InlineCallFrame& inlineCallFrame = codeBlock()->inlineCallFrames()[i];
       CodeBlock* codeBlock =
-          jsCast<FunctionExecutable*>(inlineCallFrame.executable.get())
-              ->baselineCodeBlockFor(inlineCallFrame.isCall ? CodeForCall
-                                                            : CodeForConstruct);
+          baselineCodeBlockForInlineCallFrame(&inlineCallFrame);
       unsigned requiredCalleeRegisters =
           inlineCallFrame.stackOffset + codeBlock->m_numCalleeRegisters;
       if (requiredCalleeRegisters > calleeRegisters)
