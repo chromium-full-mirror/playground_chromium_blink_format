@@ -181,7 +181,7 @@ class Notification : public RefCounted<Notification>,
   void finishLoadingIcon();
 
 #if ENABLE(NOTIFICATIONS)
-  void showTaskTimerFired(Timer<Notification>*);
+  void taskTimerFired(Timer<Notification>*);
 #endif
 
   bool m_isHTML;
@@ -209,7 +209,7 @@ class Notification : public RefCounted<Notification>,
   EventTargetData m_eventTargetData;
 
 #if ENABLE(NOTIFICATIONS)
-  OwnPtr<Timer<Notification>> m_showTaskTimer;
+  OwnPtr<Timer<Notification>> m_taskTimer;
 #endif
 };
 
