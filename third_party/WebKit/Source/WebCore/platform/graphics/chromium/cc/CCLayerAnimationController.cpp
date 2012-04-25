@@ -495,7 +495,8 @@ void CCLayerAnimationController::tickAnimations(double monotonicTime) {
               m_activeAnimations[i]->curve()->toTransformAnimationCurve();
           const TransformationMatrix matrix =
               transformAnimationCurve->getValue(trimmed, m_client->bounds());
-          if (m_activeAnimations[i]->isFinishedAt(monotonicTime))
+          if (m_activeAnimations[i]->isFinishedAt(monotonicTime) &&
+              !m_activeAnimations[i]->needsSynchronizedStartTime())
             m_activeAnimations[i]->setRunState(CCActiveAnimation::Finished,
                                                monotonicTime);
 
@@ -507,7 +508,8 @@ void CCLayerAnimationController::tickAnimations(double monotonicTime) {
           const CCFloatAnimationCurve* floatAnimationCurve =
               m_activeAnimations[i]->curve()->toFloatAnimationCurve();
           const float opacity = floatAnimationCurve->getValue(trimmed);
-          if (m_activeAnimations[i]->isFinishedAt(monotonicTime))
+          if (m_activeAnimations[i]->isFinishedAt(monotonicTime) &&
+              !m_activeAnimations[i]->needsSynchronizedStartTime())
             m_activeAnimations[i]->setRunState(CCActiveAnimation::Finished,
                                                monotonicTime);
 
