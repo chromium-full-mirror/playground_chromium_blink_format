@@ -530,7 +530,7 @@ class StyleResolver {
   static RenderStyle* s_styleNotYetAvailable;
 
   void addAuthorRulesAndCollectUserRulesFromSheets(
-      const Vector<RefPtr<StyleSheetInternal>>*,
+      const Vector<RefPtr<CSSStyleSheet>>*,
       RuleSet& userStyle);
 
   void cacheBorderAndBackground();

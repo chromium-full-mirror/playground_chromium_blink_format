@@ -208,7 +208,7 @@ static void fillMediaListChain(CSSRule* rule,
       sourceURL = parentStyleSheet->internal()->finalURL();
       if (sourceURL.isEmpty())
         sourceURL = InspectorDOMAgent::documentURLString(
-            parentStyleSheet->findDocument());
+            parentStyleSheet->ownerDocument());
     } else
       sourceURL = "";
 
@@ -225,7 +225,7 @@ static void fillMediaListChain(CSSRule* rule,
       while (styleSheet) {
         mediaList = styleSheet->media();
         if (mediaList && mediaList->length()) {
-          Document* doc = styleSheet->findDocument();
+          Document* doc = styleSheet->ownerDocument();
           if (doc)
             sourceURL = doc->url();
           else if (!styleSheet->internal()->finalURL().isEmpty())
@@ -1130,7 +1130,7 @@ InspectorCSSId InspectorStyleSheet::ruleOrStyleId(
 }
 
 Document* InspectorStyleSheet::ownerDocument() const {
-  return m_pageStyleSheet->findDocument();
+  return m_pageStyleSheet->ownerDocument();
 }
 
 RefPtr<CSSRuleSourceData> InspectorStyleSheet::ruleSourceDataFor(

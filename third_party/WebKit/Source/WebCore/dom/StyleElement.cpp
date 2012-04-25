@@ -162,12 +162,14 @@ void StyleElement::createSheet(Element* e,
         printEval.eval(mediaQueries.get())) {
       document->addPendingSheet();
       m_loading = true;
-      RefPtr<StyleSheetInternal> styleSheet = StyleSheetInternal::create(
-          e, String(), KURL(), document->inputEncoding());
+
+      m_sheet =
+          CSSStyleSheet::createInline(e, KURL(), document->inputEncoding());
+      RefPtr<StyleSheetInternal> styleSheet = m_sheet->internal();
+
       styleSheet->parseStringAtLine(text, startLineNumber);
       styleSheet->setMediaQueries(mediaQueries.release());
       styleSheet->setTitle(e->title());
-      m_sheet = CSSStyleSheet::create(styleSheet);
       m_loading = false;
     }
   }

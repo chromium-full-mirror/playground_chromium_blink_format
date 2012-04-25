@@ -217,9 +217,10 @@ void ProcessingInstruction::setCSSStyleSheet(const String& href,
   }
 
   ASSERT(m_isCSS);
+  CSSParserContext parserContext(document(), baseURL, charset);
   RefPtr<StyleSheetInternal> newSheet =
-      StyleSheetInternal::create(this, href, baseURL, charset);
-  m_sheet = CSSStyleSheet::create(newSheet);
+      StyleSheetInternal::create(href, baseURL, parserContext);
+  m_sheet = CSSStyleSheet::create(newSheet, this);
   // We don't need the cross-origin security check here because we are
   // getting the sheet text in "strict" mode. This enforces a valid CSS MIME
   // type.

@@ -67,10 +67,17 @@ void StyleRuleImport::setCSSStyleSheet(
     const CachedCSSStyleSheet* cachedStyleSheet) {
   if (m_styleSheet)
     m_styleSheet->clearOwnerRule();
-  m_styleSheet = StyleSheetInternal::create(this, href, baseURL, charset);
+
+  CSSParserContext context =
+      m_parentStyleSheet ? m_parentStyleSheet->parserContext() : CSSStrictMode;
+  context.charset = charset;
+  if (!baseURL.isNull())
+    context.baseURL = baseURL;
+
+  m_styleSheet = StyleSheetInternal::create(this, href, baseURL, context);
 
   Document* document =
-      m_parentStyleSheet ? m_parentStyleSheet->findDocument() : 0;
+      m_parentStyleSheet ? m_parentStyleSheet->singleOwnerDocument() : 0;
   m_styleSheet->parseUserStyleSheet(cachedStyleSheet,
                                     document ? document->securityOrigin() : 0);
 
@@ -89,7 +96,7 @@ bool StyleRuleImport::isLoading() const {
 void StyleRuleImport::requestStyleSheet() {
   if (!m_parentStyleSheet)
     return;
-  Document* document = m_parentStyleSheet->findDocument();
+  Document* document = m_parentStyleSheet->singleOwnerDocument();
   if (!document)
     return;
 
@@ -107,8 +114,6 @@ void StyleRuleImport::requestStyleSheet() {
   StyleSheetInternal* rootSheet = m_parentStyleSheet;
   for (StyleSheetInternal* sheet = m_parentStyleSheet; sheet;
        sheet = sheet->parentStyleSheet()) {
-    // FIXME: This is wrong if the finalURL was updated via
-    // document::updateBaseURL.
     if (absHref == sheet->finalURL().string() ||
         absHref == sheet->originalURL())
       return;

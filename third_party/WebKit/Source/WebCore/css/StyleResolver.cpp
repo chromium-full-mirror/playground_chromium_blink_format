@@ -456,8 +456,9 @@ StyleResolver::StyleResolver(Document* document, bool matchAuthorAndUserStyles)
 
   // FIXME: This sucks! The user sheet is reparsed every time!
   OwnPtr<RuleSet> tempUserStyle = RuleSet::create();
-  if (StyleSheetInternal* pageUserSheet = document->pageUserSheet())
-    tempUserStyle->addRulesFromSheet(pageUserSheet, *m_medium, this);
+  if (CSSStyleSheet* pageUserSheet = document->pageUserSheet())
+    tempUserStyle->addRulesFromSheet(pageUserSheet->internal(), *m_medium,
+                                     this);
   addAuthorRulesAndCollectUserRulesFromSheets(document->pageGroupUserSheets(),
                                               *tempUserStyle);
   addAuthorRulesAndCollectUserRulesFromSheets(document->documentUserSheets(),
@@ -482,18 +483,18 @@ StyleResolver::StyleResolver(Document* document, bool matchAuthorAndUserStyles)
 }
 
 void StyleResolver::addAuthorRulesAndCollectUserRulesFromSheets(
-    const Vector<RefPtr<StyleSheetInternal>>* userSheets,
+    const Vector<RefPtr<CSSStyleSheet>>* userSheets,
     RuleSet& userStyle) {
   if (!userSheets)
     return;
 
   unsigned length = userSheets->size();
   for (unsigned i = 0; i < length; i++) {
-    const RefPtr<StyleSheetInternal>& sheet = userSheets->at(i);
+    StyleSheetInternal* sheet = userSheets->at(i)->internal();
     if (sheet->isUserStyleSheet())
-      userStyle.addRulesFromSheet(sheet.get(), *m_medium, this);
+      userStyle.addRulesFromSheet(sheet, *m_medium, this);
     else
-      m_authorStyle->addRulesFromSheet(sheet.get(), *m_medium, this);
+      m_authorStyle->addRulesFromSheet(sheet, *m_medium, this);
   }
 }
 
@@ -3354,7 +3355,6 @@ static void collectCSSOMWrappers(
 
 static void collectCSSOMWrappers(
     HashMap<StyleRule*, RefPtr<CSSStyleRule>>& wrapperMap,
-    HashSet<RefPtr<CSSStyleSheet>>& sheetWrapperSet,
     Document* document) {
   const Vector<RefPtr<StyleSheet>>& styleSheets =
       document->styleSheets()->vector();
@@ -3364,7 +3364,7 @@ static void collectCSSOMWrappers(
       continue;
     collectCSSOMWrappers(wrapperMap, static_cast<CSSStyleSheet*>(styleSheet));
   }
-  collectCSSOMWrappers(wrapperMap, sheetWrapperSet, document->pageUserSheet());
+  collectCSSOMWrappers(wrapperMap, document->pageUserSheet());
 }
 
 CSSStyleRule* StyleResolver::ensureFullCSSOMWrapperForInspector(
@@ -3385,8 +3385,7 @@ CSSStyleRule* StyleResolver::ensureFullCSSOMWrapperForInspector(
     collectCSSOMWrappers(m_styleRuleToCSSOMWrapperMap,
                          m_styleSheetCSSOMWrapperSet, fullscreenStyleSheet);
 
-    collectCSSOMWrappers(m_styleRuleToCSSOMWrapperMap,
-                         m_styleSheetCSSOMWrapperSet, document());
+    collectCSSOMWrappers(m_styleRuleToCSSOMWrapperMap, document());
   }
   return m_styleRuleToCSSOMWrapperMap.get(rule).get();
 }
