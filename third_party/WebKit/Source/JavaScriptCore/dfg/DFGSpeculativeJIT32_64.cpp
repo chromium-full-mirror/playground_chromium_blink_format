@@ -526,14 +526,12 @@ JITCompiler::Call SpeculativeJIT::cachedGetById(
     unsigned identifierNumber,
     JITCompiler::Jump slowPathTarget,
     SpillRegistersMode spillMode) {
-  m_jit.beginUninterruptedSequence();
   JITCompiler::DataLabelPtr structureToCompare;
-  JITCompiler::Jump structureCheck = m_jit.branchPtrWithPatch(
+  JITCompiler::PatchableJump structureCheck = m_jit.patchableBranchPtrWithPatch(
       JITCompiler::NotEqual,
       JITCompiler::Address(basePayloadGPR, JSCell::structureOffset()),
       structureToCompare,
       JITCompiler::TrustedImmPtr(reinterpret_cast<void*>(-1)));
-  m_jit.endUninterruptedSequence();
 
   m_jit.loadPtr(
       JITCompiler::Address(basePayloadGPR, JSObject::offsetOfPropertyStorage()),
@@ -553,7 +551,7 @@ JITCompiler::Call SpeculativeJIT::cachedGetById(
 
   JITCompiler::Jump done = m_jit.jump();
 
-  structureCheck.link(&m_jit);
+  structureCheck.m_jump.link(&m_jit);
 
   if (slowPathTarget.isSet())
     slowPathTarget.link(&m_jit);
@@ -598,14 +596,12 @@ void SpeculativeJIT::cachedPutById(CodeOrigin codeOrigin,
                                    unsigned identifierNumber,
                                    PutKind putKind,
                                    JITCompiler::Jump slowPathTarget) {
-  m_jit.beginUninterruptedSequence();
   JITCompiler::DataLabelPtr structureToCompare;
-  JITCompiler::Jump structureCheck = m_jit.branchPtrWithPatch(
+  JITCompiler::PatchableJump structureCheck = m_jit.patchableBranchPtrWithPatch(
       JITCompiler::NotEqual,
       JITCompiler::Address(basePayloadGPR, JSCell::structureOffset()),
       structureToCompare,
       JITCompiler::TrustedImmPtr(reinterpret_cast<void*>(-1)));
-  m_jit.endUninterruptedSequence();
 
   writeBarrier(basePayloadGPR, valueTagGPR, valueUse,
                WriteBarrierForPropertyAccess, scratchGPR);
@@ -627,7 +623,7 @@ void SpeculativeJIT::cachedPutById(CodeOrigin codeOrigin,
 
   JITCompiler::Jump done = m_jit.jump();
 
-  structureCheck.link(&m_jit);
+  structureCheck.m_jump.link(&m_jit);
 
   if (slowPathTarget.isSet())
     slowPathTarget.link(&m_jit);

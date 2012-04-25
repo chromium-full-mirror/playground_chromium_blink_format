@@ -147,7 +147,7 @@ struct PropertyStubCompilationInfo {
   MacroAssembler::Call callReturnLocation;
   MacroAssembler::Label hotPathBegin;
   MacroAssembler::DataLabelPtr getStructureToCompare;
-  MacroAssembler::Jump getStructureCheck;
+  MacroAssembler::PatchableJump getStructureCheck;
 #if USE(JSVALUE64)
   MacroAssembler::DataLabelCompact getDisplacementLabel;
 #else
@@ -179,12 +179,12 @@ struct PropertyStubCompilationInfo {
       MacroAssembler::Label hotPathBegin,
 #if USE(JSVALUE64)
       MacroAssembler::DataLabelPtr structureToCompare,
-      MacroAssembler::Jump structureCheck,
+      MacroAssembler::PatchableJump structureCheck,
       MacroAssembler::DataLabelCompact displacementLabel,
       MacroAssembler::Label putResult)
 #else
       MacroAssembler::DataLabelPtr structureToCompare,
-      MacroAssembler::Jump structureCheck,
+      MacroAssembler::PatchableJump structureCheck,
       MacroAssembler::DataLabelCompact displacementLabel1,
       MacroAssembler::DataLabelCompact displacementLabel2,
       MacroAssembler::Label putResult)
@@ -841,18 +841,9 @@ class JIT : private JSInterfaceJIT {
   void endUninterruptedSequence(int, int, int);
 
 #else
-#define BEGIN_UNINTERRUPTED_SEQUENCE(name) \
-  do {                                     \
-    beginUninterruptedSequence();          \
-  } while (false)
-#define END_UNINTERRUPTED_SEQUENCE(name) \
-  do {                                   \
-    endUninterruptedSequence();          \
-  } while (false)
-#define END_UNINTERRUPTED_SEQUENCE_FOR_PUT(name, dst) \
-  do {                                                \
-    endUninterruptedSequence();                       \
-  } while (false)
+#define BEGIN_UNINTERRUPTED_SEQUENCE(name)
+#define END_UNINTERRUPTED_SEQUENCE(name)
+#define END_UNINTERRUPTED_SEQUENCE_FOR_PUT(name, dst)
 #endif
 
   void emit_compareAndJump(OpcodeID,

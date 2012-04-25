@@ -372,7 +372,7 @@ void JIT::compileGetByIdHotPath() {
   Label hotPathBegin(this);
 
   DataLabelPtr structureToCompare;
-  Jump structureCheck = branchPtrWithPatch(
+  PatchableJump structureCheck = patchableBranchPtrWithPatch(
       NotEqual, Address(regT0, JSCell::structureOffset()), structureToCompare,
       TrustedImmPtr(reinterpret_cast<void*>(patchGetByIdDefaultStructure)));
   addSlowCase(structureCheck);

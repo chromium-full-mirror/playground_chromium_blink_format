@@ -503,7 +503,7 @@ JITCompiler::Call SpeculativeJIT::cachedGetById(
     JITCompiler::Jump slowPathTarget,
     SpillRegistersMode spillMode) {
   JITCompiler::DataLabelPtr structureToCompare;
-  JITCompiler::Jump structureCheck = m_jit.branchPtrWithPatch(
+  JITCompiler::PatchableJump structureCheck = m_jit.patchableBranchPtrWithPatch(
       JITCompiler::NotEqual,
       JITCompiler::Address(baseGPR, JSCell::structureOffset()),
       structureToCompare,
@@ -518,7 +518,7 @@ JITCompiler::Call SpeculativeJIT::cachedGetById(
 
   JITCompiler::Jump done = m_jit.jump();
 
-  structureCheck.link(&m_jit);
+  structureCheck.m_jump.link(&m_jit);
 
   if (slowPathTarget.isSet())
     slowPathTarget.link(&m_jit);
@@ -560,7 +560,7 @@ void SpeculativeJIT::cachedPutById(CodeOrigin codeOrigin,
                                    PutKind putKind,
                                    JITCompiler::Jump slowPathTarget) {
   JITCompiler::DataLabelPtr structureToCompare;
-  JITCompiler::Jump structureCheck = m_jit.branchPtrWithPatch(
+  JITCompiler::PatchableJump structureCheck = m_jit.patchableBranchPtrWithPatch(
       JITCompiler::NotEqual,
       JITCompiler::Address(baseGPR, JSCell::structureOffset()),
       structureToCompare,
@@ -578,7 +578,7 @@ void SpeculativeJIT::cachedPutById(CodeOrigin codeOrigin,
 
   JITCompiler::Jump done = m_jit.jump();
 
-  structureCheck.link(&m_jit);
+  structureCheck.m_jump.link(&m_jit);
 
   if (slowPathTarget.isSet())
     slowPathTarget.link(&m_jit);

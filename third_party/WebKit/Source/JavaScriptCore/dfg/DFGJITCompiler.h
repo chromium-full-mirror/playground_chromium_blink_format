@@ -129,7 +129,7 @@ struct PropertyAccessRecord {
   PropertyAccessRecord(CodeOrigin codeOrigin,
                        MacroAssembler::DataLabelPtr deltaCheckImmToCall,
                        MacroAssembler::Call functionCall,
-                       MacroAssembler::Jump deltaCallToStructCheck,
+                       MacroAssembler::PatchableJump deltaCallToStructCheck,
                        MacroAssembler::DataLabelCompact deltaCallToLoadOrStore,
                        MacroAssembler::Label deltaCallToSlowCase,
                        MacroAssembler::Label deltaCallToDone,
@@ -142,7 +142,7 @@ struct PropertyAccessRecord {
       CodeOrigin codeOrigin,
       MacroAssembler::DataLabelPtr deltaCheckImmToCall,
       MacroAssembler::Call functionCall,
-      MacroAssembler::Jump deltaCallToStructCheck,
+      MacroAssembler::PatchableJump deltaCallToStructCheck,
       MacroAssembler::DataLabelCompact deltaCallToTagLoadOrStore,
       MacroAssembler::DataLabelCompact deltaCallToPayloadLoadOrStore,
       MacroAssembler::Label deltaCallToSlowCase,
@@ -182,7 +182,7 @@ struct PropertyAccessRecord {
   CodeOrigin m_codeOrigin;
   MacroAssembler::DataLabelPtr m_deltaCheckImmToCall;
   MacroAssembler::Call m_functionCall;
-  MacroAssembler::Jump m_deltaCallToStructCheck;
+  MacroAssembler::PatchableJump m_deltaCallToStructCheck;
 #if USE(JSVALUE64)
   MacroAssembler::DataLabelCompact m_deltaCallToLoadOrStore;
 #elif USE(JSVALUE32_64)
