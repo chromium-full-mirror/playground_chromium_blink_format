@@ -60,7 +60,8 @@ static v8::Handle<v8::Value> handlePostMessageCallback(
   }
   bool didThrow = false;
   RefPtr<SerializedScriptValue> message = SerializedScriptValue::create(
-      args[0], &ports, extendedTransfer ? &arrayBuffers : 0, didThrow);
+      args[0], &ports, extendedTransfer ? &arrayBuffers : 0, didThrow,
+      args.GetIsolate());
   if (didThrow)
     return v8::Undefined();
   ExceptionCode ec = 0;
