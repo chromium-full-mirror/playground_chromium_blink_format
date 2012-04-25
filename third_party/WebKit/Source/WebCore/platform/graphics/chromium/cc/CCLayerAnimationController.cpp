@@ -335,7 +335,8 @@ void CCLayerAnimationController::startAnimationsWaitingForNextTick(
         CCActiveAnimation::WaitingForNextTick) {
       m_activeAnimations[i]->setRunState(CCActiveAnimation::Running,
                                          monotonicTime);
-      m_activeAnimations[i]->setStartTime(monotonicTime);
+      if (!m_activeAnimations[i]->hasSetStartTime())
+        m_activeAnimations[i]->setStartTime(monotonicTime);
       if (events)
         events->append(CCAnimationStartedEvent(
             m_client->id(), m_activeAnimations[i]->group(),
@@ -401,7 +402,8 @@ void CCLayerAnimationController::startAnimationsWaitingForTargetAvailability(
       if (nullIntersection) {
         m_activeAnimations[i]->setRunState(CCActiveAnimation::Running,
                                            monotonicTime);
-        m_activeAnimations[i]->setStartTime(monotonicTime);
+        if (!m_activeAnimations[i]->hasSetStartTime())
+          m_activeAnimations[i]->setStartTime(monotonicTime);
         if (events)
           events->append(CCAnimationStartedEvent(
               m_client->id(), m_activeAnimations[i]->group(),
@@ -411,7 +413,8 @@ void CCLayerAnimationController::startAnimationsWaitingForTargetAvailability(
               m_activeAnimations[j]->group()) {
             m_activeAnimations[j]->setRunState(CCActiveAnimation::Running,
                                                monotonicTime);
-            m_activeAnimations[j]->setStartTime(monotonicTime);
+            if (!m_activeAnimations[j]->hasSetStartTime())
+              m_activeAnimations[j]->setStartTime(monotonicTime);
           }
         }
       }
