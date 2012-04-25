@@ -67,13 +67,6 @@ RenderSVGShape::RenderSVGShape(SVGStyledTransformableElement* node)
       ,
       m_fillFallback(false) {}
 
-RenderSVGShape::RenderSVGShape(SVGStyledTransformableElement* node,
-                               Path* path,
-                               bool isFillFallback)
-    : RenderSVGModelObject(node),
-      m_path(adoptPtr(path)),
-      m_fillFallback(isFillFallback) {}
-
 RenderSVGShape::~RenderSVGShape() {}
 
 void RenderSVGShape::createShape() {
