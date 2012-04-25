@@ -95,7 +95,7 @@ class OpaqueRegionSkia {
                const SkBitmap* sourceBitmap,
                bool fillsBounds,
                DrawType);
-  void didDrawUnbounded(const SkPaint&);
+  void didDrawUnbounded(const PlatformContextSkia*, const SkPaint&, DrawType);
   void applyOpaqueRegionFromLayer(const PlatformContextSkia*,
                                   const SkRect& layerOpaqueRect,
                                   const SkPaint&);

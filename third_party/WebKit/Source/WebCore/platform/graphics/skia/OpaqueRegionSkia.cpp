@@ -210,7 +210,7 @@ void OpaqueRegionSkia::didDrawRect(const PlatformContextSkia* context,
     bool fillsBounds = false;
 
     if (!paint.canComputeFastBounds())
-      didDrawUnbounded(paint);
+      didDrawUnbounded(context, paint, FillOrStroke);
     else {
       SkRect strokeRect;
       strokeRect = paint.computeFastBounds(fillRect, &strokeRect);
@@ -235,7 +235,7 @@ void OpaqueRegionSkia::didDrawPath(const PlatformContextSkia* context,
   bool fillsBounds = false;
 
   if (!paint.canComputeFastBounds())
-    didDrawUnbounded(paint);
+    didDrawUnbounded(context, paint, FillOrStroke);
   else {
     rect = paint.computeFastBounds(path.getBounds(), &rect);
     didDraw(context, rect, paint, 0, fillsBounds, FillOrStroke);
@@ -266,7 +266,7 @@ void OpaqueRegionSkia::didDrawPoints(const PlatformContextSkia* context,
   bool fillsBounds = false;
 
   if (!paint.canComputeFastBounds())
-    didDrawUnbounded(paint);
+    didDrawUnbounded(context, paint, FillOrStroke);
   else {
     rect = paint.computeFastBounds(rect, &rect);
     didDraw(context, rect, paint, 0, fillsBounds, FillOrStroke);
@@ -279,7 +279,7 @@ void OpaqueRegionSkia::didDrawBounded(const PlatformContextSkia* context,
   bool fillsBounds = false;
 
   if (!paint.canComputeFastBounds())
-    didDrawUnbounded(paint);
+    didDrawUnbounded(context, paint, FillOrStroke);
   else {
     SkRect rect;
     rect = paint.computeFastBounds(bounds, &rect);
@@ -317,14 +317,18 @@ void OpaqueRegionSkia::didDraw(const PlatformContextSkia* context,
     markRectAsNonOpaque(targetRect);
 }
 
-void OpaqueRegionSkia::didDrawUnbounded(const SkPaint& paint) {
-  bool drawsOpaque = paintIsOpaque(paint, FillOrStroke, 0);
+void OpaqueRegionSkia::didDrawUnbounded(const PlatformContextSkia* context,
+                                        const SkPaint& paint,
+                                        DrawType drawType) {
+  bool drawsOpaque = paintIsOpaque(paint, drawType, 0);
   bool preservesOpaque = xfermodePreservesOpaque(paint, drawsOpaque);
 
   if (preservesOpaque)
     return;
 
-  markAllAsNonOpaque();
+  SkRect deviceClipRect;
+  getDeviceClipAsRect(context, deviceClipRect);
+  markRectAsNonOpaque(deviceClipRect);
 }
 
 void OpaqueRegionSkia::applyOpaqueRegionFromLayer(
