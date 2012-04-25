@@ -73,6 +73,11 @@ class ScrollingTreeNode {
     return m_hasEnabledVerticalScrollbar;
   }
 
+  bool canHaveScrollbars() const {
+    return m_horizontalScrollbarMode != ScrollbarAlwaysOff &&
+           m_verticalScrollbarMode != ScrollbarAlwaysOff;
+  }
+
  private:
   ScrollingTree* m_scrollingTree;
 
@@ -86,6 +91,9 @@ class ScrollingTreeNode {
 
   bool m_hasEnabledHorizontalScrollbar;
   bool m_hasEnabledVerticalScrollbar;
+
+  ScrollbarMode m_horizontalScrollbarMode;
+  ScrollbarMode m_verticalScrollbarMode;
 };
 
 }  // namespace WebCore

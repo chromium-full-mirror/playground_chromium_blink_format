@@ -41,7 +41,9 @@ ScrollingTreeState::ScrollingTreeState()
       m_horizontalScrollElasticity(ScrollElasticityNone),
       m_verticalScrollElasticity(ScrollElasticityNone),
       m_hasEnabledHorizontalScrollbar(false),
-      m_hasEnabledVerticalScrollbar(false) {}
+      m_hasEnabledVerticalScrollbar(false),
+      m_horizontalScrollbarMode(ScrollbarAuto),
+      m_verticalScrollbarMode(ScrollbarAuto) {}
 
 ScrollingTreeState::~ScrollingTreeState() {}
 
@@ -124,6 +126,24 @@ void ScrollingTreeState::setHasEnabledVerticalScrollbar(
 
   m_hasEnabledVerticalScrollbar = hasEnabledVerticalScrollbar;
   m_changedProperties |= HasEnabledVerticalScrollbar;
+}
+
+void ScrollingTreeState::setHorizontalScrollbarMode(
+    ScrollbarMode horizontalScrollbarMode) {
+  if (m_horizontalScrollbarMode == horizontalScrollbarMode)
+    return;
+
+  m_horizontalScrollbarMode = horizontalScrollbarMode;
+  m_changedProperties |= HorizontalScrollbarMode;
+}
+
+void ScrollingTreeState::setVerticalScrollbarMode(
+    ScrollbarMode verticalScrollbarMode) {
+  if (m_verticalScrollbarMode == verticalScrollbarMode)
+    return;
+
+  m_verticalScrollbarMode = verticalScrollbarMode;
+  m_changedProperties |= VerticalScrollbarMode;
 }
 
 void ScrollingTreeState::setRequestedScrollPosition(

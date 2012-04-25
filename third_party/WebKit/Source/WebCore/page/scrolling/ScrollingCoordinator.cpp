@@ -161,6 +161,9 @@ void ScrollingCoordinator::frameViewLayoutUpdated(FrameView* frameView) {
   scrollParameters.hasEnabledVerticalScrollbar =
       frameView->verticalScrollbar() &&
       frameView->verticalScrollbar()->enabled();
+  scrollParameters.horizontalScrollbarMode =
+      frameView->horizontalScrollbarMode();
+  scrollParameters.verticalScrollbarMode = frameView->verticalScrollbarMode();
 
   scrollParameters.viewportRect =
       IntRect(IntPoint(), frameView->visibleContentRect().size());
@@ -387,6 +390,10 @@ void ScrollingCoordinator::setScrollParameters(
       scrollParameters.hasEnabledHorizontalScrollbar);
   m_scrollingTreeState->setHasEnabledVerticalScrollbar(
       scrollParameters.hasEnabledVerticalScrollbar);
+  m_scrollingTreeState->setHorizontalScrollbarMode(
+      scrollParameters.horizontalScrollbarMode);
+  m_scrollingTreeState->setVerticalScrollbarMode(
+      scrollParameters.verticalScrollbarMode);
 
   m_scrollingTreeState->setViewportRect(scrollParameters.viewportRect);
   m_scrollingTreeState->setContentsSize(scrollParameters.contentsSize);
