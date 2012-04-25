@@ -254,10 +254,8 @@ static FloatRect damageInSurfaceSpace(CCLayerImpl* renderSurfaceLayer,
   return surfaceDamageRect;
 }
 
-bool CCLayerTreeHostImpl::calculateRenderPasses(
-    CCRenderPassList& passes,
+void CCLayerTreeHostImpl::calculateRenderSurfaceLayerList(
     CCLayerList& renderSurfaceLayerList) {
-  ASSERT(passes.isEmpty());
   ASSERT(renderSurfaceLayerList.isEmpty());
   ASSERT(m_rootLayerImpl);
 
@@ -280,6 +278,14 @@ bool CCLayerTreeHostImpl::calculateRenderPasses(
         m_rootLayerImpl->renderSurface()->layerList(), &m_layerSorter,
         layerRendererCapabilities().maxTextureSize);
   }
+}
+
+bool CCLayerTreeHostImpl::calculateRenderPasses(
+    CCRenderPassList& passes,
+    CCLayerList& renderSurfaceLayerList) {
+  ASSERT(passes.isEmpty());
+
+  calculateRenderSurfaceLayerList(renderSurfaceLayerList);
 
   TRACE_EVENT1("webkit", "CCLayerTreeHostImpl::calculateRenderPasses",
                "renderSurfaceLayerList.size()",
@@ -727,11 +733,9 @@ bool CCLayerTreeHostImpl::ensureMostRecentRenderSurfaceLayerList() {
     return false;
 
   // If we are called after setRootLayer() but before prepareToDraw(), we need
-  // to recalculate
-  // the visible layers. The return value is ignored because we don't care about
-  // checkerboarding.
-  CCRenderPassList passes;
-  calculateRenderPasses(passes, m_mostRecentRenderSurfaceLayerList);
+  // to recalculate the visible layers. This prevents being unable to scroll
+  // during part of a commit.
+  calculateRenderSurfaceLayerList(m_mostRecentRenderSurfaceLayerList);
 
   return m_mostRecentRenderSurfaceLayerList.size();
 }

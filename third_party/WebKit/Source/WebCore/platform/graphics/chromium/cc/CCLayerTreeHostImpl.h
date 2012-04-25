@@ -207,6 +207,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   void updateMaxScrollPosition();
   void trackDamageForAllSurfaces(CCLayerImpl* rootDrawLayer,
                                  const CCLayerList& renderSurfaceLayerList);
+  void calculateRenderSurfaceLayerList(CCLayerList&);
   // Returns false if the frame should not be displayed.
   bool calculateRenderPasses(CCRenderPassList&,
                              CCLayerList& renderSurfaceLayerList);
