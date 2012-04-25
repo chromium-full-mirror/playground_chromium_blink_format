@@ -82,14 +82,14 @@ void SVGAnimatedIntegerAnimator::calculateAnimatedInteger(
     SVGAnimationElement* animationElement,
     float percentage,
     unsigned repeatCount,
-    int& animatedNumber,
-    int fromNumber,
-    int toNumber) {
-  float animatedFloat = animatedNumber;
+    int& animatedInteger,
+    int fromInteger,
+    int toInteger) {
+  float animatedNumber = animatedInteger;
   SVGAnimatedNumberAnimator::calculateAnimatedNumber(
-      animationElement, percentage, repeatCount, animatedFloat, fromNumber,
-      toNumber);
-  animatedNumber = static_cast<int>(roundf(animatedFloat));
+      animationElement, percentage, repeatCount, animatedNumber, fromInteger,
+      toInteger);
+  animatedInteger = static_cast<int>(roundf(animatedNumber));
 }
 
 void SVGAnimatedIntegerAnimator::calculateAnimatedValue(
@@ -101,18 +101,14 @@ void SVGAnimatedIntegerAnimator::calculateAnimatedValue(
   ASSERT(m_animationElement);
   ASSERT(m_contextElement);
 
-  SVGAnimateElement* animationElement =
-      static_cast<SVGAnimateElement*>(m_animationElement);
-  AnimationMode animationMode = animationElement->animationMode();
+  int& fromInteger = from->integer();
+  int& toInteger = to->integer();
+  int& animatedInteger = animated->integer();
+  m_animationElement->adjustFromToValues<int>(
+      0, fromInteger, toInteger, animatedInteger, percentage, m_contextElement);
 
-  // To animation uses contributions from the lower priority animations as the
-  // base value.
-  int& animatedInt = animated->integer();
-  if (animationMode == ToAnimation)
-    from->integer() = animatedInt;
-
-  calculateAnimatedInteger(animationElement, percentage, repeatCount,
-                           animatedInt, from->integer(), to->integer());
+  calculateAnimatedInteger(m_animationElement, percentage, repeatCount,
+                           animatedInteger, fromInteger, toInteger);
 }
 
 float SVGAnimatedIntegerAnimator::calculateDistance(const String& fromString,

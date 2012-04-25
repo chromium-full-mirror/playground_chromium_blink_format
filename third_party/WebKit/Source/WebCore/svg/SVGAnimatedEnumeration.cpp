@@ -166,13 +166,19 @@ void SVGAnimatedEnumerationAnimator::calculateAnimatedValue(
   ASSERT(m_animationElement);
   ASSERT(m_contextElement);
 
+  unsigned& fromEnumeration = from->enumeration();
+  unsigned& toEnumeration = to->enumeration();
+  unsigned& animatedEnumeration = animated->enumeration();
+  m_animationElement->adjustFromToValues<unsigned>(
+      0, fromEnumeration, toEnumeration, animatedEnumeration, percentage,
+      m_contextElement);
+
   AnimationMode animationMode = m_animationElement->animationMode();
-  unsigned& animateEnumeration = animated->enumeration();
   if ((animationMode == FromToAnimation && percentage > 0.5) ||
       animationMode == ToAnimation || percentage == 1)
-    animateEnumeration = to->enumeration();
+    animatedEnumeration = unsigned(toEnumeration);
   else
-    animateEnumeration = from->enumeration();
+    animatedEnumeration = unsigned(fromEnumeration);
 }
 
 float SVGAnimatedEnumerationAnimator::calculateDistance(const String&,

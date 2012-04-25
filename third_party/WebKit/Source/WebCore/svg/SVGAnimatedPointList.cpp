@@ -96,9 +96,14 @@ void SVGAnimatedPointListAnimator::calculateAnimatedValue(
   ASSERT(m_animationElement);
   ASSERT(m_contextElement);
 
-  SVGPointList& animatedPointList = animated->pointList();
   SVGPointList& fromPointList = from->pointList();
   SVGPointList& toPointList = to->pointList();
+  SVGPointList& animatedPointList = animated->pointList();
+  if (!m_animationElement->adjustFromToListValues<SVGPointList>(
+          0, fromPointList, toPointList, animatedPointList, percentage,
+          m_contextElement))
+    return;
+
   if (!percentage)
     animatedPointList = fromPointList;
   else if (percentage == 1)
@@ -110,8 +115,7 @@ void SVGAnimatedPointListAnimator::calculateAnimatedValue(
                                    animatedPointList, percentage);
 
     // Fall back to discrete animation if the points are not compatible
-    AnimationMode animationMode =
-        static_cast<SVGAnimateElement*>(m_animationElement)->animationMode();
+    AnimationMode animationMode = m_animationElement->animationMode();
     if (animatedPointList.isEmpty())
       animatedPointList =
           ((animationMode == FromToAnimation && percentage > 0.5) ||
@@ -119,7 +123,6 @@ void SVGAnimatedPointListAnimator::calculateAnimatedValue(
               ? toPointList
               : fromPointList;
   }
-  return;
 }
 
 float SVGAnimatedPointListAnimator::calculateDistance(const String&,

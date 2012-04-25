@@ -105,23 +105,18 @@ void SVGAnimatedNumberOptionalNumberAnimator::calculateAnimatedValue(
   ASSERT(m_animationElement);
   ASSERT(m_contextElement);
 
-  SVGAnimateElement* animationElement =
-      static_cast<SVGAnimateElement*>(m_animationElement);
-  AnimationMode animationMode = animationElement->animationMode();
-
-  // To animation uses contributions from the lower priority animations as the
-  // base value.
   pair<float, float>& fromNumberPair = from->numberOptionalNumber();
-  pair<float, float>& animatedNumberPair = animated->numberOptionalNumber();
-  if (animationMode == ToAnimation)
-    fromNumberPair = animatedNumberPair;
-
   pair<float, float>& toNumberPair = to->numberOptionalNumber();
+  pair<float, float>& animatedNumberPair = animated->numberOptionalNumber();
+  m_animationElement->adjustFromToValues<pair<float, float>>(
+      0, fromNumberPair, toNumberPair, animatedNumberPair, percentage,
+      m_contextElement);
+
   SVGAnimatedNumberAnimator::calculateAnimatedNumber(
-      animationElement, percentage, repeatCount, animatedNumberPair.first,
+      m_animationElement, percentage, repeatCount, animatedNumberPair.first,
       fromNumberPair.first, toNumberPair.first);
   SVGAnimatedNumberAnimator::calculateAnimatedNumber(
-      animationElement, percentage, repeatCount, animatedNumberPair.second,
+      m_animationElement, percentage, repeatCount, animatedNumberPair.second,
       fromNumberPair.second, toNumberPair.second);
 }
 

@@ -75,6 +75,11 @@ void SVGAnimatedStringAnimator::addAnimatedTypes(SVGAnimatedType* from,
   ASSERT_UNUSED(to, from->type() == to->type());
 }
 
+static String parseStringFromString(SVGAnimationElement*,
+                                    const String& string) {
+  return string;
+}
+
 void SVGAnimatedStringAnimator::calculateAnimatedValue(
     float percentage,
     unsigned,
@@ -83,16 +88,20 @@ void SVGAnimatedStringAnimator::calculateAnimatedValue(
     OwnPtr<SVGAnimatedType>& animated) {
   ASSERT(m_animationElement);
   ASSERT(m_contextElement);
-  SVGAnimateElement* animationElement =
-      static_cast<SVGAnimateElement*>(m_animationElement);
 
-  AnimationMode animationMode = animationElement->animationMode();
-  String& animateString = animated->string();
+  String& fromString = from->string();
+  String& toString = to->string();
+  String& animatedString = animated->string();
+  m_animationElement->adjustFromToValues<String>(
+      parseStringFromString, fromString, toString, animatedString, percentage,
+      m_contextElement);
+
+  AnimationMode animationMode = m_animationElement->animationMode();
   if ((animationMode == FromToAnimation && percentage > 0.5) ||
       animationMode == ToAnimation || percentage == 1)
-    animateString = to->string();
+    animatedString = String(toString);
   else
-    animateString = from->string();
+    animatedString = String(fromString);
 }
 
 float SVGAnimatedStringAnimator::calculateDistance(const String&,

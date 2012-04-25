@@ -21,13 +21,12 @@
 
 #ifndef SVGAnimateColorElement_h
 #define SVGAnimateColorElement_h
-#if ENABLE(SVG)
 
+#if ENABLE(SVG)
 #include "SVGAnimateElement.h"
 
 namespace WebCore {
 
-// SVGAnimateElement implements superset of the functionality.
 class SVGAnimateColorElement : public SVGAnimateElement {
  public:
   static PassRefPtr<SVGAnimateColorElement> create(const QualifiedName&,
@@ -35,11 +34,11 @@ class SVGAnimateColorElement : public SVGAnimateElement {
 
  private:
   SVGAnimateColorElement(const QualifiedName&, Document*);
+  virtual void determinePropertyValueTypes(const String& from,
+                                           const String& to);
 };
 
 }  // namespace WebCore
 
 #endif  // ENABLE(SVG)
 #endif  // SVGAnimateColorElement_h
-
-// vim:ts=4:noet

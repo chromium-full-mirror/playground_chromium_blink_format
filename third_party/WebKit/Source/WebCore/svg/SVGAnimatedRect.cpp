@@ -84,19 +84,14 @@ void SVGAnimatedRectAnimator::calculateAnimatedValue(
   ASSERT(m_animationElement);
   ASSERT(m_contextElement);
 
-  SVGAnimateElement* animationElement =
-      static_cast<SVGAnimateElement*>(m_animationElement);
-  AnimationMode animationMode = animationElement->animationMode();
-  // To animation uses contributions from the lower priority animations as the
-  // base value.
+  FloatRect& fromRect = from->rect();
+  FloatRect& toRect = to->rect();
   FloatRect& animatedRect = animated->rect();
-  if (animationMode == ToAnimation)
-    from->rect() = animatedRect;
+  m_animationElement->adjustFromToValues<FloatRect>(
+      0, fromRect, toRect, animatedRect, percentage, m_contextElement);
 
-  const FloatRect& fromRect = from->rect();
-  const FloatRect& toRect = to->rect();
   FloatRect newRect;
-  if (animationElement->calcMode() == CalcModeDiscrete)
+  if (m_animationElement->calcMode() == CalcModeDiscrete)
     newRect = percentage < 0.5 ? fromRect : toRect;
   else
     newRect = FloatRect(
@@ -111,12 +106,13 @@ void SVGAnimatedRectAnimator::calculateAnimatedValue(
   // just take into account after a complete cycle
   // of values-animaiton. See example at:
   // http://www.w3.org/TR/2001/REC-smil-animation-20010904/#RepeatingAnim
-  if (animationElement->isAccumulated() && repeatCount) {
+  if (m_animationElement->isAccumulated() && repeatCount) {
     newRect += toRect;
     newRect.scale(repeatCount);
   }
 
-  if (animationElement->isAdditive() && animationMode != ToAnimation)
+  if (m_animationElement->isAdditive() &&
+      m_animationElement->animationMode() != ToAnimation)
     animatedRect += newRect;
   else
     animatedRect = newRect;
