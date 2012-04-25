@@ -1624,7 +1624,6 @@ AnimatedPropertyID RenderLayerBacking::cssToGraphicsLayerProperty(
   return AnimatedPropertyInvalid;
 }
 
-#ifndef NDEBUG
 String RenderLayerBacking::nameForLayer() const {
   String name = renderer()->renderName();
   if (Node* node = renderer()->node()) {
@@ -1639,7 +1638,6 @@ String RenderLayerBacking::nameForLayer() const {
 
   return name;
 }
-#endif
 
 CompositingLayerType RenderLayerBacking::compositingLayerType() const {
   if (m_graphicsLayer->hasContentsLayer())
@@ -1650,6 +1648,29 @@ CompositingLayerType RenderLayerBacking::compositingLayerType() const {
                                               : NormalCompositingLayer;
 
   return ContainerCompositingLayer;
+}
+
+double RenderLayerBacking::backingStoreArea() const {
+  double backingArea;
+
+  // m_ancestorClippingLayer and m_clippingLayer are just used for masking, so
+  // have no backing.
+  backingArea = m_graphicsLayer->backingStoreArea();
+  if (m_foregroundLayer)
+    backingArea += m_foregroundLayer->backingStoreArea();
+  if (m_maskLayer)
+    backingArea += m_maskLayer->backingStoreArea();
+
+  if (m_layerForHorizontalScrollbar)
+    backingArea += m_layerForHorizontalScrollbar->backingStoreArea();
+
+  if (m_layerForVerticalScrollbar)
+    backingArea += m_layerForVerticalScrollbar->backingStoreArea();
+
+  if (m_layerForScrollCorner)
+    backingArea += m_layerForScrollCorner->backingStoreArea();
+
+  return backingArea;
 }
 
 }  // namespace WebCore
