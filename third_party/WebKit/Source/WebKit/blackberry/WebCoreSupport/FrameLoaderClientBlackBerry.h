@@ -295,10 +295,6 @@ class FrameLoaderClientBlackBerry : public FrameLoaderClient {
 
   virtual PassRefPtr<FrameNetworkingContext> createNetworkingContext();
 
-  // Schedule a script that was loaded manually by the user (eg. a
-  // bookmarklet) while page loading was deferred.
-  void setDeferredManualScript(const KURL&);
-
   void readyToRender(bool pageIsVisuallyNonEmpty);
 
   void doPendingFragmentScroll();
@@ -323,14 +319,10 @@ class FrameLoaderClientBlackBerry : public FrameLoaderClient {
   void delayPolicyCheckUntilFragmentExists(const String& fragment,
                                            FramePolicyFunction);
 
-  void deferredJobsTimerFired(Timer<FrameLoaderClientBlackBerry>*);
-
   Frame* m_frame;
   ResourceError m_loadError;
   BlackBerry::WebKit::WebPagePrivate* m_webPagePrivate;
 
-  Timer<FrameLoaderClientBlackBerry>* m_deferredJobsTimer;
-  KURL m_deferredManualScript;
   Geolocation* m_geolocation;
   bool m_sentReadyToRender;
 
