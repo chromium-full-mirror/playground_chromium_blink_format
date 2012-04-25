@@ -90,7 +90,7 @@ class AtomicHTMLToken : public AtomicMarkupTokenBase<HTMLToken> {
 
   AtomicHTMLToken(HTMLTokenTypes::Type type,
                   AtomicString name,
-                  const Vector<Attribute>& attributes = Vector<Attribute>())
+                  const AttributeVector& attributes = AttributeVector())
       : AtomicMarkupTokenBase<HTMLToken>(type, name, attributes) {}
 
   bool forceQuirks() const {

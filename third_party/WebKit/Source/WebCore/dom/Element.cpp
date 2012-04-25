@@ -756,7 +756,7 @@ static bool isAttributeToRemove(const QualifiedName& name,
 }
 
 void Element::parserSetAttributes(
-    const Vector<Attribute>& attributeVector,
+    const AttributeVector& attributeVector,
     FragmentScriptingPermission scriptingPermission) {
   ASSERT(!inDocument());
   ASSERT(!parentNode());
@@ -791,7 +791,7 @@ void Element::parserSetAttributes(
 
   // Store the set of attributes that changed on the stack in case
   // attributeChanged mutates m_attributeData.
-  Vector<Attribute> clonedAttributes = m_attributeData->clonedAttributeVector();
+  AttributeVector clonedAttributes = m_attributeData->clonedAttributeVector();
   for (unsigned i = 0; i < clonedAttributes.size(); ++i)
     attributeChanged(&clonedAttributes[i]);
 }
@@ -1796,7 +1796,7 @@ void Element::normalizeAttributes() {
   if (!attributeData || attributeData->isEmpty())
     return;
 
-  const Vector<Attribute>& attributes = attributeData->attributeVector();
+  const AttributeVector& attributes = attributeData->attributeVector();
   for (size_t i = 0; i < attributes.size(); ++i) {
     if (RefPtr<Attr> attr = attrIfExists(attributes[i].name()))
       attr->normalize();
