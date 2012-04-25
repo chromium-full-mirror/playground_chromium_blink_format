@@ -28,14 +28,9 @@
  */
 
 #include "config.h"
-#include "CSSStyleSelector.h"
+#include "StyleResolver.h"
 
 #include "Attribute.h"
-#include "CachedImage.h"
-#include "CalculationValue.h"
-#include "ContentData.h"
-#include "Counter.h"
-#include "CounterContent.h"
 #include "CSSBorderImage.h"
 #include "CSSCalculationValue.h"
 #include "CSSCursorImageValue.h"
@@ -56,6 +51,11 @@
 #include "CSSStyleSheet.h"
 #include "CSSTimingFunctionValue.h"
 #include "CSSValueList.h"
+#include "CachedImage.h"
+#include "CalculationValue.h"
+#include "ContentData.h"
+#include "Counter.h"
+#include "CounterContent.h"
 #include "CursorList.h"
 #include "FontFeatureValue.h"
 #include "FontValue.h"
@@ -103,9 +103,9 @@
 #include "SkewTransformOperation.h"
 #include "StyleBuilder.h"
 #include "StyleCachedImage.h"
+#include "StyleGeneratedImage.h"
 #include "StylePendingImage.h"
 #include "StyleRule.h"
-#include "StyleGeneratedImage.h"
 #include "StyleSheetList.h"
 #include "Text.h"
 #include "TransformationMatrix.h"
@@ -422,9 +422,8 @@ StyleResolver::StyleResolver(Document* document, bool matchAuthorAndUserStyles)
   if (!defaultStyle) {
     if (!root || elementCanUseSimpleDefaultStyle(root))
       loadSimpleDefaultStyle();
-    else {
+    else
       loadFullDefaultStyle();
-    }
   }
 
   // construct document root element default style. this is needed
@@ -1940,7 +1939,7 @@ void StyleResolver::keyframeStylesForAnimation(Element* e,
   // If the 0% keyframe is missing, create it (but only if there is at least one
   // other keyframe)
   int initialListSize = list.size();
-  if (initialListSize > 0 && list[0].key() != 0) {
+  if (initialListSize > 0 && list[0].key()) {
     static StyleKeyframe* zeroPercentKeyframe;
     if (!zeroPercentKeyframe) {
       zeroPercentKeyframe = StyleKeyframe::create().leakRef();
@@ -2146,7 +2145,7 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
     // If we have a <td> that specifies a float property, in quirks mode we just
     // drop the float
     // property.
-    // Sites also commonly use display:inline/block on <td>s and <table>s.  In
+    // Sites also commonly use display:inline/block on <td>s and <table>s. In
     // quirks mode we force
     // these tags to retain their display types.
     if (!m_checker.strictParsing() && e) {
@@ -2160,7 +2159,7 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
     if (e && (e->hasTagName(tdTag) || e->hasTagName(thTag))) {
       if (style->whiteSpace() == KHTML_NOWRAP) {
         // Figure out if we are really nowrapping or if we should just
-        // use normal instead.  If the width of the cell is fixed, then
+        // use normal instead. If the width of the cell is fixed, then
         // we don't actually use NOWRAP.
         if (style->width().isFixed())
           style->setWhiteSpace(NORMAL);
@@ -2178,8 +2177,8 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
 
     // Frames and framesets never honor position:relative or position:absolute.
     // This is necessary to
-    // fix a crash where a site tries to position these objects.  They also
-    // never honor display.
+    // fix a crash where a site tries to position these objects. They also never
+    // honor display.
     if (e && (e->hasTagName(frameTag) || e->hasTagName(framesetTag))) {
       style->setPosition(StaticPosition);
       style->setDisplay(BLOCK);
@@ -2215,9 +2214,9 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
         parentStyle && style->writingMode() != parentStyle->writingMode())
       style->setDisplay(INLINE_BLOCK);
 
-    // After performing the display mutation, check table rows.  We do not honor
+    // After performing the display mutation, check table rows. We do not honor
     // position:relative on
-    // table rows or cells.  This has been established in CSS2.1 (and caused a
+    // table rows or cells. This has been established in CSS2.1 (and caused a
     // crash in containingBlock()
     // on some sites).
     if ((style->display() == TABLE_HEADER_GROUP ||
@@ -2252,12 +2251,12 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
   if (style->position() == StaticPosition)
     style->setHasAutoZIndex();
 
-  // Auto z-index becomes 0 for the root element and transparent objects.  This
+  // Auto z-index becomes 0 for the root element and transparent objects. This
   // prevents
   // cases where objects that should be blended as a single unit end up with a
   // non-transparent
-  // object wedged in between them.  Auto z-index also becomes 0 for objects
-  // that specify transforms/masks/reflections.
+  // object wedged in between them. Auto z-index also becomes 0 for objects that
+  // specify transforms/masks/reflections.
   if (style->hasAutoZIndex() &&
       ((e && e->document()->documentElement() == e) ||
        style->opacity() < 1.0f || style->hasTransformRelatedProperty() ||
@@ -2330,7 +2329,7 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
   // adjusted the style, since the theme will
   // alter fonts and heights/widths.
   if (e && e->isFormControlElement() && style->fontSize() >= 11) {
-    // Don't apply intrinsic margins to image buttons.  The designer knows how
+    // Don't apply intrinsic margins to image buttons. The designer knows how
     // big the images are,
     // so we have to treat all image buttons as though they were explicitly
     // sized.
@@ -3580,16 +3579,16 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
 
   // What follows is a list that maps the CSS properties into their
   // corresponding front-end
-  // RenderStyle values.  Shorthands (e.g. border, background) occur in this
-  // list as well and
+  // RenderStyle values. Shorthands (e.g. border, background) occur in this list
+  // as well and
   // are only hit when mapping "inherit" or "initial" into front-end values.
   switch (id) {
     // lists
     case CSSPropertyContent:
       // list of string, uri, counter, attr, i
       {
-        // FIXME: In CSS3, it will be possible to inherit content.  In CSS2 it
-        // is not.  This
+        // FIXME: In CSS3, it will be possible to inherit content. In CSS2 it is
+        // not. This
         // note is a reminder that eventually "inherit" needs to be supported.
 
         if (isInitial) {
@@ -3732,7 +3731,9 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
             parentFontDescription.isSpecifiedFont());
         setFontDescription(fontDescription);
         return;
-      } else if (isInitial) {
+      }
+
+      if (isInitial) {
         FontDescription initialDesc = FontDescription();
         FontDescription fontDescription = m_style->fontDescription();
         // We need to adjust the size to account for the generic family change
@@ -3896,7 +3897,7 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
         RenderTheme::defaultTheme()->systemFont(primitiveValue->getIdent(),
                                                 fontDescription);
 
-        // Double-check and see if the theme did anything.  If not, don't bother
+        // Double-check and see if the theme did anything. If not, don't bother
         // updating the font.
         if (fontDescription.isAbsoluteSize()) {
           // Make sure the rendering mode and printer font settings are updated.
@@ -4962,20 +4963,20 @@ void StyleResolver::mapFillXPosition(CSSPropertyID,
   float zoomFactor = m_style->effectiveZoom();
 
   CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
-  Length l;
+  Length length;
   if (primitiveValue->isLength())
-    l = primitiveValue->computeLength<Length>(style(), m_rootElementStyle,
-                                              zoomFactor);
+    length = primitiveValue->computeLength<Length>(style(), m_rootElementStyle,
+                                                   zoomFactor);
   else if (primitiveValue->isPercentage())
-    l = Length(primitiveValue->getDoubleValue(), Percent);
+    length = Length(primitiveValue->getDoubleValue(), Percent);
   else if (primitiveValue->isCalculatedPercentageWithLength())
-    l = Length(primitiveValue->cssCalcValue()->toCalcValue(
+    length = Length(primitiveValue->cssCalcValue()->toCalcValue(
         style(), m_rootElementStyle, zoomFactor));
   else if (primitiveValue->isViewportPercentageLength())
-    l = primitiveValue->viewportPercentageLength();
+    length = primitiveValue->viewportPercentageLength();
   else
     return;
-  layer->setXPosition(l);
+  layer->setXPosition(length);
 }
 
 void StyleResolver::mapFillYPosition(CSSPropertyID,
@@ -4992,20 +4993,20 @@ void StyleResolver::mapFillYPosition(CSSPropertyID,
   float zoomFactor = m_style->effectiveZoom();
 
   CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
-  Length l;
+  Length length;
   if (primitiveValue->isLength())
-    l = primitiveValue->computeLength<Length>(style(), m_rootElementStyle,
-                                              zoomFactor);
+    length = primitiveValue->computeLength<Length>(style(), m_rootElementStyle,
+                                                   zoomFactor);
   else if (primitiveValue->isPercentage())
-    l = Length(primitiveValue->getDoubleValue(), Percent);
+    length = Length(primitiveValue->getDoubleValue(), Percent);
   else if (primitiveValue->isCalculatedPercentageWithLength())
-    l = Length(primitiveValue->cssCalcValue()->toCalcValue(
+    length = Length(primitiveValue->cssCalcValue()->toCalcValue(
         style(), m_rootElementStyle, zoomFactor));
   else if (primitiveValue->isViewportPercentageLength())
-    l = primitiveValue->viewportPercentageLength();
+    length = primitiveValue->viewportPercentageLength();
   else
     return;
-  layer->setYPosition(l);
+  layer->setYPosition(length);
 }
 
 void StyleResolver::mapAnimationDelay(Animation* animation, CSSValue* value) {
@@ -5465,7 +5466,7 @@ void StyleResolver::checkForGenericFamilyChange(RenderStyle* style,
     return;
 
   // We know the parent is monospace or the child is monospace, and that font
-  // size was unspecified.  We want to scale our font size as appropriate.
+  // size was unspecified. We want to scale our font size as appropriate.
   // If the font uses a keyword size, then we refetch from the table rather than
   // multiplying by our scale factor.
   float size;
@@ -5526,9 +5527,9 @@ float StyleResolver::getComputedSizeFromSpecifiedSize(
   if (fabsf(specifiedSize) < std::numeric_limits<float>::epsilon())
     return 0.0f;
 
-  // We support two types of minimum font size.  The first is a hard override
+  // We support two types of minimum font size. The first is a hard override
   // that applies to
-  // all fonts.  This is "minSize."  The second type of minimum font size is a
+  // all fonts. This is "minSize." The second type of minimum font size is a
   // "smart minimum"
   // that is applied only when the Web page can't know what size it really asked
   // for, e.g.,
@@ -5551,16 +5552,16 @@ float StyleResolver::getComputedSizeFromSpecifiedSize(
   int minLogicalSize = settings->minimumLogicalFontSize();
   float zoomedSize = specifiedSize * zoomFactor;
 
-  // Apply the hard minimum first.  We only apply the hard minimum if after
+  // Apply the hard minimum first. We only apply the hard minimum if after
   // zooming we're still too small.
   if (zoomedSize < minSize)
     zoomedSize = minSize;
 
-  // Now apply the "smart minimum."  This minimum is also only applied if we're
+  // Now apply the "smart minimum." This minimum is also only applied if we're
   // still too small
-  // after zooming.  The font size must either be relative to the user default
-  // or the original size
-  // must have been acceptable.  In other words, we only apply the smart minimum
+  // after zooming. The font size must either be relative to the user default or
+  // the original size
+  // must have been acceptable. In other words, we only apply the smart minimum
   // whenever we're positive
   // doing so won't disrupt the layout.
   if (useSmartMinimumForFontSize && zoomedSize < minLogicalSize &&
@@ -5577,7 +5578,7 @@ const int fontSizeTableMax = 16;
 const int fontSizeTableMin = 9;
 const int totalKeywords = 8;
 
-// WinIE/Nav4 table for font sizes.  Designed to match the legacy font mapping
+// WinIE/Nav4 table for font sizes. Designed to match the legacy font mapping
 // system of HTML.
 static const int quirksFontSizeTable[fontSizeTableMax - fontSizeTableMin +
                                      1][totalKeywords] = {
@@ -6531,10 +6532,9 @@ bool StyleResolver::createFilterOperations(CSSValue* inValue,
       }
       case WebKitCSSFilterValue::BlurFilterOperation: {
         Length stdDeviation = Length(0, Fixed);
-        if (filterValue->length() >= 1) {
+        if (filterValue->length() >= 1)
           stdDeviation =
               convertToFloatLength(firstValue, style, rootStyle, zoomFactor);
-        }
         if (stdDeviation.isUndefined())
           return false;
 

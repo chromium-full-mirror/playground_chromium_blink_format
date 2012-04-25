@@ -57,7 +57,6 @@
 #include "CSSRule.cpp"
 #include "CSSRuleList.cpp"
 #include "CSSSegmentedFontFace.cpp"
-#include "CSSSelector.cpp"
 #include "CSSSelectorList.cpp"
 #include "CSSStyleDeclaration.cpp"
 #include "CSSStyleRule.cpp"
@@ -72,3 +71,4 @@
 #include "StyleBuilder.cpp"
 #include "StylePropertySet.cpp"
 #include "StylePropertyShorthand.cpp"
+#include "StyleResolver.cpp"

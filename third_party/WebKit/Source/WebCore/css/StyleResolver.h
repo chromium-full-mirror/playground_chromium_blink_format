@@ -20,8 +20,8 @@
  *
  */
 
-#ifndef CSSStyleSelector_h
-#define CSSStyleSelector_h
+#ifndef StyleResolver_h
+#define StyleResolver_h
 
 #include "CSSRule.h"
 #include "CSSValueList.h"
@@ -683,4 +683,4 @@ class StyleResolver {
 
 }  // namespace WebCore
 
-#endif  // CSSStyleSelector_h
+#endif  // StyleResolver_h
