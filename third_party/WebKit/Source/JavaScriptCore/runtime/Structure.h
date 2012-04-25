@@ -49,6 +49,7 @@ class PropertyNameArray;
 class PropertyNameArrayData;
 class StructureChain;
 class SlotVisitor;
+class JSString;
 
 class Structure : public JSCell {
  public:
@@ -238,6 +239,14 @@ class Structure : public JSCell {
                                      PropertyNameArray&,
                                      EnumerationMode);
 
+  JSString* objectToStringValue() { return m_objectToStringValue.get(); }
+
+  void setObjectToStringValue(JSGlobalData& globalData,
+                              const JSCell* owner,
+                              JSString* value) {
+    m_objectToStringValue.set(globalData, owner, value);
+  }
+
   bool staticFunctionsReified() { return m_staticFunctionReified; }
 
   void setStaticFunctionsReified() { m_staticFunctionReified = true; }
@@ -359,6 +368,8 @@ class Structure : public JSCell {
   OwnPtr<PropertyTable> m_propertyTable;
 
   uint32_t m_propertyStorageCapacity;
+
+  WriteBarrier<JSString> m_objectToStringValue;
 
   // m_offset does not account for anonymous slots
   int m_offset;
