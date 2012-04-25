@@ -368,7 +368,7 @@ void RenderLayerCompositor::updateCompositingLayers(
     m_reevaluateCompositingAfterLayout = false;
 
 #if !LOG_DISABLED
-  double startTime;
+  double startTime = 0;
   if (compositingLogEnabled()) {
     ++m_rootLayerUpdateCount;
     startTime = currentTime();
