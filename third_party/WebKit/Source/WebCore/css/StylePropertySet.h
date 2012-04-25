@@ -138,6 +138,8 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
 
   String getShorthandValue(const StylePropertyShorthand&) const;
   String getCommonValue(const StylePropertyShorthand&) const;
+  enum CommonValueMode { OmitUncommonValues, ReturnNullOnUncommonValues };
+  String borderPropertyValue(CommonValueMode) const;
   String getLayeredShorthandValue(const StylePropertyShorthand&) const;
   String get4Values(const StylePropertyShorthand&) const;
   String borderSpacingValue(const StylePropertyShorthand&) const;
