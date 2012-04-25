@@ -749,6 +749,10 @@ void GraphicsLayerChromium::notifyAnimationStarted(double startTime) {
     m_client->notifyAnimationStarted(this, startTime);
 }
 
+void GraphicsLayerChromium::notifyAnimationFinished(double) {
+  // Do nothing.
+}
+
 }  // namespace WebCore
 
 #endif  // USE(ACCELERATED_COMPOSITING)
