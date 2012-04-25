@@ -238,6 +238,7 @@ bool TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point) {
       return true;
     }
     case Platform::TouchPoint::TouchReleased: {
+      unsigned spellLength = spellCheck(point);
       // Apply any suppressed changes. This does not eliminate the need
       // for the show after the handling of fat finger pressed as it may
       // have triggered a state change.
@@ -268,8 +269,6 @@ bool TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point) {
       m_lastFatFingersResult.reset();  // Reset the fat finger result as its no
                                        // longer valid when a user's finger is
                                        // not on the screen.
-
-      unsigned spellLength = spellCheck(point);
       if (spellLength) {
         unsigned end = m_webPage->m_inputHandler->caretPosition();
         unsigned start = end - spellLength;
@@ -302,7 +301,8 @@ unsigned TouchEventHandler::spellCheck(Platform::TouchPoint& touchPoint) {
   if (!m_lastFatFingersResult.isTextInput() || !elementUnderFatFinger)
     return 0;
 
-  IntPoint contentPos(m_webPage->mapFromViewportToContents(touchPoint.m_pos));
+  LayoutPoint contentPos(
+      m_webPage->mapFromViewportToContents(touchPoint.m_pos));
   contentPos = DOMSupport::convertPointToFrame(
       m_webPage->mainFrame(), m_webPage->focusedOrMainFrame(), contentPos);
 
@@ -315,8 +315,8 @@ unsigned TouchEventHandler::spellCheck(Platform::TouchPoint& touchPoint) {
     return 0;
 
   IntRect rect = marker->renderedRect();
-  IntPoint newContentPos =
-      IntPoint(rect.x() + rect.width(), rect.y() + rect.height() / 2);
+  LayoutPoint newContentPos =
+      LayoutPoint(rect.x() + rect.width(), rect.y() + rect.height() / 2);
   Frame* frame = m_webPage->focusedOrMainFrame();
   if (frame != m_webPage->mainFrame())
     newContentPos = m_webPage->mainFrame()->view()->windowToContents(
