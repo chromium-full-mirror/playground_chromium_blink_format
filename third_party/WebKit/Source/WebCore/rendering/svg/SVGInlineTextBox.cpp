@@ -297,7 +297,7 @@ void SVGInlineTextBox::paint(PaintInfo& paintInfo,
   ASSERT(svgStyle);
 
   bool hasFill = svgStyle->hasFill();
-  bool hasStroke = svgStyle->hasStroke();
+  bool hasVisibleStroke = svgStyle->hasVisibleStroke();
 
   RenderStyle* selectionStyle = style;
   if (hasSelection) {
@@ -308,8 +308,8 @@ void SVGInlineTextBox::paint(PaintInfo& paintInfo,
 
       if (!hasFill)
         hasFill = svgSelectionStyle->hasFill();
-      if (!hasStroke)
-        hasStroke = svgSelectionStyle->hasStroke();
+      if (!hasVisibleStroke)
+        hasVisibleStroke = svgSelectionStyle->hasVisibleStroke();
     } else
       selectionStyle = style;
   }
@@ -318,7 +318,7 @@ void SVGInlineTextBox::paint(PaintInfo& paintInfo,
       textRenderer->frame()->view()->paintBehavior() &
           PaintBehaviorRenderingSVGMask) {
     hasFill = true;
-    hasStroke = false;
+    hasVisibleStroke = false;
   }
 
   AffineTransform fragmentTransform;
@@ -349,7 +349,7 @@ void SVGInlineTextBox::paint(PaintInfo& paintInfo,
     }
 
     // Stroke text
-    if (hasStroke) {
+    if (hasVisibleStroke) {
       m_paintingResourceMode = ApplyToStrokeMode | ApplyToTextMode;
       paintText(paintInfo.context, style, selectionStyle, fragment,
                 hasSelection, paintSelectedTextOnly);
@@ -586,14 +586,14 @@ void SVGInlineTextBox::paintDecoration(GraphicsContext* context,
   ASSERT(svgDecorationStyle);
 
   bool hasDecorationFill = svgDecorationStyle->hasFill();
-  bool hasDecorationStroke = svgDecorationStyle->hasStroke();
+  bool hasVisibleDecorationStroke = svgDecorationStyle->hasVisibleStroke();
 
   if (hasDecorationFill) {
     m_paintingResourceMode = ApplyToFillMode;
     paintDecorationWithStyle(context, decoration, fragment, decorationRenderer);
   }
 
-  if (hasDecorationStroke) {
+  if (hasVisibleDecorationStroke) {
     m_paintingResourceMode = ApplyToStrokeMode;
     paintDecorationWithStyle(context, decoration, fragment, decorationRenderer);
   }

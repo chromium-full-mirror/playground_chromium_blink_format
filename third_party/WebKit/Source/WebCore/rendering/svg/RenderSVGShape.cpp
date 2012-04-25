@@ -92,7 +92,8 @@ FloatRect RenderSVGShape::objectBoundingBox() const {
 }
 
 void RenderSVGShape::strokeShape(GraphicsContext* context) const {
-  context->strokePath(path());
+  if (style()->svgStyle()->hasVisibleStroke())
+    context->strokePath(path());
 }
 
 bool RenderSVGShape::shapeDependentStrokeContains(
@@ -293,6 +294,8 @@ void RenderSVGShape::strokePath(
     bool nonScalingStroke,
     const AffineTransform& nonScalingStrokeTransform,
     int applyMode) {
+  if (!style->svgStyle()->hasVisibleStroke())
+    return;
   Path* usePath = path;
   if (nonScalingStroke) {
     usePath = nonScalingStrokePath(path, nonScalingStrokeTransform);

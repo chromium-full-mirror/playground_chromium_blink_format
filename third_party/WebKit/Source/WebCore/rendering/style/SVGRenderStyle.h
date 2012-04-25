@@ -430,6 +430,9 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
   bool hasStroke() const {
     return strokePaintType() != SVGPaint::SVG_PAINTTYPE_NONE;
   }
+  bool hasVisibleStroke() const {
+    return hasStroke() && !strokeWidth().isZero();
+  }
   bool hasFill() const {
     return fillPaintType() != SVGPaint::SVG_PAINTTYPE_NONE;
   }
