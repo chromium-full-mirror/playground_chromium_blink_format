@@ -486,12 +486,12 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void executeKeypressCommands(const Vector<WebCore::KeypressCommand>&,
                                bool& handled,
                                EditorState& newState);
-  void writeSelectionToPasteboard(
-      const WTF::String& pasteboardName,
-      const WTF::Vector<WTF::String>& pasteboardTypes,
-      bool& result);
   void readSelectionFromPasteboard(const WTF::String& pasteboardName,
                                    bool& result);
+  void getStringSelectionForPasteboard(WTF::String& stringValue);
+  void getDataSelectionForPasteboard(const WTF::String pasteboardType,
+                                     SharedMemory::Handle& handle,
+                                     uint64_t& size);
   void shouldDelayWindowOrderingEvent(const WebKit::WebMouseEvent&,
                                       bool& result);
   void acceptsFirstMouse(int eventNumber,
