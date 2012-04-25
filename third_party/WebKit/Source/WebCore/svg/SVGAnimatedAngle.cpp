@@ -88,34 +88,10 @@ void SVGAnimatedAngleAnimator::animValDidChange(
       properties);
 }
 
-void SVGAnimatedAngleAnimator::calculateFromAndToValues(
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    const String& fromString,
-    const String& toString) {
-  ASSERT(m_contextElement);
-  ASSERT(m_animationElement);
-  SVGAnimateElement* animationElement =
-      static_cast<SVGAnimateElement*>(m_animationElement);
-  animationElement->determinePropertyValueTypes(fromString, toString);
-
-  from = constructFromString(fromString);
-  to = constructFromString(toString);
-}
-
-void SVGAnimatedAngleAnimator::calculateFromAndByValues(
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    const String& fromString,
-    const String& byString) {
-  ASSERT(m_contextElement);
-  ASSERT(m_animationElement);
-  SVGAnimateElement* animationElement =
-      static_cast<SVGAnimateElement*>(m_animationElement);
-  animationElement->determinePropertyValueTypes(fromString, byString);
-
-  from = constructFromString(fromString);
-  to = constructFromString(byString);
+void SVGAnimatedAngleAnimator::addAnimatedTypes(SVGAnimatedType* from,
+                                                SVGAnimatedType* to) {
+  ASSERT(from->type() == AnimatedAngle);
+  ASSERT(from->type() == to->type());
 
   pair<SVGAngle, unsigned>& fromAngleAndEnumeration =
       from->angleAndEnumeration();

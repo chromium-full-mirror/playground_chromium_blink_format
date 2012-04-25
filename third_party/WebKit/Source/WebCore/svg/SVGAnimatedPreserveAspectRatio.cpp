@@ -71,30 +71,11 @@ void SVGAnimatedPreserveAspectRatioAnimator::animValDidChange(
   animValDidChangeForType<SVGAnimatedPreserveAspectRatio>(properties);
 }
 
-void SVGAnimatedPreserveAspectRatioAnimator::calculateFromAndToValues(
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    const String& fromString,
-    const String& toString) {
-  ASSERT(m_contextElement);
-  ASSERT(m_animationElement);
-
-  from = constructFromString(fromString);
-  to = constructFromString(toString);
-}
-
-void SVGAnimatedPreserveAspectRatioAnimator::calculateFromAndByValues(
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    const String& fromString,
-    const String& byString) {
-  ASSERT(m_contextElement);
-  ASSERT(m_animationElement);
-
-  // Not specified what to do on 'by'-animations with SVGPreserveAspectRatio.
-  // Fallback to 'to'-animation right now.
-  from = constructFromString(fromString);
-  to = constructFromString(byString);
+void SVGAnimatedPreserveAspectRatioAnimator::addAnimatedTypes(
+    SVGAnimatedType* from,
+    SVGAnimatedType* to) {
+  ASSERT_UNUSED(from, from->type() == AnimatedPreserveAspectRatio);
+  ASSERT_UNUSED(to, from->type() == to->type());
 }
 
 void SVGAnimatedPreserveAspectRatioAnimator::calculateAnimatedValue(

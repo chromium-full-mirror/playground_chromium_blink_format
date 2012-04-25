@@ -67,24 +67,10 @@ void SVGAnimatedRectAnimator::animValDidChange(
   animValDidChangeForType<SVGAnimatedRect>(properties);
 }
 
-void SVGAnimatedRectAnimator::calculateFromAndToValues(
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    const String& fromString,
-    const String& toString) {
-  from = constructFromString(fromString);
-  to = constructFromString(toString);
-}
-
-void SVGAnimatedRectAnimator::calculateFromAndByValues(
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    const String& fromString,
-    const String& byString) {
-  ASSERT(m_contextElement);
-
-  from = constructFromString(fromString);
-  to = constructFromString(byString);
+void SVGAnimatedRectAnimator::addAnimatedTypes(SVGAnimatedType* from,
+                                               SVGAnimatedType* to) {
+  ASSERT(from->type() == AnimatedRect);
+  ASSERT(from->type() == to->type());
 
   to->rect() += from->rect();
 }

@@ -85,34 +85,11 @@ void SVGAnimatedIntegerOptionalIntegerAnimator::animValDidChange(
   animValDidChangeForTypes<SVGAnimatedInteger, SVGAnimatedInteger>(properties);
 }
 
-void SVGAnimatedIntegerOptionalIntegerAnimator::calculateFromAndToValues(
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    const String& fromString,
-    const String& toString) {
-  ASSERT(m_contextElement);
-  ASSERT(m_animationElement);
-  SVGAnimateElement* animationElement =
-      static_cast<SVGAnimateElement*>(m_animationElement);
-  animationElement->determinePropertyValueTypes(fromString, toString);
-
-  from = constructFromString(fromString);
-  to = constructFromString(toString);
-}
-
-void SVGAnimatedIntegerOptionalIntegerAnimator::calculateFromAndByValues(
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    const String& fromString,
-    const String& byString) {
-  ASSERT(m_contextElement);
-  ASSERT(m_animationElement);
-  SVGAnimateElement* animationElement =
-      static_cast<SVGAnimateElement*>(m_animationElement);
-  animationElement->determinePropertyValueTypes(fromString, byString);
-
-  from = constructFromString(fromString);
-  to = constructFromString(byString);
+void SVGAnimatedIntegerOptionalIntegerAnimator::addAnimatedTypes(
+    SVGAnimatedType* from,
+    SVGAnimatedType* to) {
+  ASSERT(from->type() == AnimatedIntegerOptionalInteger);
+  ASSERT(from->type() == to->type());
 
   pair<int, int>& fromNumberPair = from->integerOptionalInteger();
   pair<int, int>& toNumberPair = to->integerOptionalInteger();

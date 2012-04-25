@@ -71,22 +71,10 @@ void SVGAnimatedPointListAnimator::animValDidChange(
   animValDidChangeForType<SVGAnimatedPointList>(properties);
 }
 
-void SVGAnimatedPointListAnimator::calculateFromAndToValues(
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    const String& fromString,
-    const String& toString) {
-  from = constructFromString(fromString);
-  to = constructFromString(toString);
-}
-
-void SVGAnimatedPointListAnimator::calculateFromAndByValues(
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    const String& fromString,
-    const String& byString) {
-  from = constructFromString(fromString);
-  to = constructFromString(byString);
+void SVGAnimatedPointListAnimator::addAnimatedTypes(SVGAnimatedType* from,
+                                                    SVGAnimatedType* to) {
+  ASSERT(from->type() == AnimatedPoints);
+  ASSERT(from->type() == to->type());
 
   SVGPointList& fromPointList = from->pointList();
   SVGPointList& toPointList = to->pointList();

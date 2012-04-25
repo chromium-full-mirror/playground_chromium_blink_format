@@ -73,34 +73,10 @@ void SVGAnimatedLengthListAnimator::animValDidChange(
   animValDidChangeForType<SVGAnimatedLengthList>(properties);
 }
 
-void SVGAnimatedLengthListAnimator::calculateFromAndToValues(
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    const String& fromString,
-    const String& toString) {
-  ASSERT(m_contextElement);
-  ASSERT(m_animationElement);
-  SVGAnimateElement* animationElement =
-      static_cast<SVGAnimateElement*>(m_animationElement);
-  animationElement->determinePropertyValueTypes(fromString, toString);
-
-  from = constructFromString(fromString);
-  to = constructFromString(toString);
-}
-
-void SVGAnimatedLengthListAnimator::calculateFromAndByValues(
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    const String& fromString,
-    const String& byString) {
-  ASSERT(m_contextElement);
-  ASSERT(m_animationElement);
-  SVGAnimateElement* animationElement =
-      static_cast<SVGAnimateElement*>(m_animationElement);
-  animationElement->determinePropertyValueTypes(fromString, byString);
-
-  from = constructFromString(fromString);
-  to = constructFromString(byString);
+void SVGAnimatedLengthListAnimator::addAnimatedTypes(SVGAnimatedType* from,
+                                                     SVGAnimatedType* to) {
+  ASSERT(from->type() == AnimatedLengthList);
+  ASSERT(from->type() == to->type());
 
   SVGLengthList& fromLengthList = from->lengthList();
   SVGLengthList& toLengthList = to->lengthList();

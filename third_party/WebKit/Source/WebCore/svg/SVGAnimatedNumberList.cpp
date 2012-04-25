@@ -71,28 +71,10 @@ void SVGAnimatedNumberListAnimator::animValDidChange(
   animValDidChangeForType<SVGAnimatedNumberList>(properties);
 }
 
-void SVGAnimatedNumberListAnimator::calculateFromAndToValues(
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    const String& fromString,
-    const String& toString) {
-  ASSERT(m_contextElement);
-  ASSERT(m_animationElement);
-
-  from = constructFromString(fromString);
-  to = constructFromString(toString);
-}
-
-void SVGAnimatedNumberListAnimator::calculateFromAndByValues(
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    const String& fromString,
-    const String& byString) {
-  ASSERT(m_contextElement);
-  ASSERT(m_animationElement);
-
-  from = constructFromString(fromString);
-  to = constructFromString(byString);
+void SVGAnimatedNumberListAnimator::addAnimatedTypes(SVGAnimatedType* from,
+                                                     SVGAnimatedType* to) {
+  ASSERT(from->type() == AnimatedNumberList);
+  ASSERT(from->type() == to->type());
 
   SVGNumberList& fromNumberList = from->numberList();
   SVGNumberList& toNumberList = to->numberList();
