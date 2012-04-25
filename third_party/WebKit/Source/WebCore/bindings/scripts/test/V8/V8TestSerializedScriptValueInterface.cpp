@@ -63,7 +63,8 @@ static void valueAttrSetter(v8::Local<v8::String> name,
   INC_STATS("DOM.TestSerializedScriptValueInterface.value._set");
   TestSerializedScriptValueInterface* imp =
       V8TestSerializedScriptValueInterface::toNative(info.Holder());
-  RefPtr<SerializedScriptValue> v = SerializedScriptValue::create(value);
+  RefPtr<SerializedScriptValue> v =
+      SerializedScriptValue::create(value, info.GetIsolate());
   imp->setValue(WTF::getPtr(v));
   return;
 }
@@ -101,7 +102,8 @@ static void cachedValueAttrSetter(v8::Local<v8::String> name,
   INC_STATS("DOM.TestSerializedScriptValueInterface.cachedValue._set");
   TestSerializedScriptValueInterface* imp =
       V8TestSerializedScriptValueInterface::toNative(info.Holder());
-  RefPtr<SerializedScriptValue> v = SerializedScriptValue::create(value);
+  RefPtr<SerializedScriptValue> v =
+      SerializedScriptValue::create(value, info.GetIsolate());
   imp->setCachedValue(WTF::getPtr(v));
   info.Holder()->DeleteHiddenValue(
       v8::String::NewSymbol("cachedValue"));  // Invalidate the cached value.
@@ -159,7 +161,7 @@ static v8::Handle<v8::Value> acceptTransferListCallback(
   bool dataDidThrow = false;
   RefPtr<SerializedScriptValue> data = SerializedScriptValue::create(
       args[0], &messagePortArrayTransferList, &arrayBufferArrayTransferList,
-      dataDidThrow);
+      dataDidThrow, args.GetIsolate());
   if (dataDidThrow)
     return v8::Undefined();
   if (args.Length() <= 1) {
@@ -187,7 +189,8 @@ static v8::Handle<v8::Value> multiTransferListCallback(
   }
   bool firstDidThrow = false;
   RefPtr<SerializedScriptValue> first = SerializedScriptValue::create(
-      args[0], &messagePortArrayTx, &arrayBufferArrayTx, firstDidThrow);
+      args[0], &messagePortArrayTx, &arrayBufferArrayTx, firstDidThrow,
+      args.GetIsolate());
   if (firstDidThrow)
     return v8::Undefined();
   if (args.Length() <= 1) {
@@ -207,7 +210,8 @@ static v8::Handle<v8::Value> multiTransferListCallback(
   }
   bool secondDidThrow = false;
   RefPtr<SerializedScriptValue> second = SerializedScriptValue::create(
-      args[2], &messagePortArrayTxx, &arrayBufferArrayTxx, secondDidThrow);
+      args[2], &messagePortArrayTxx, &arrayBufferArrayTxx, secondDidThrow,
+      args.GetIsolate());
   if (secondDidThrow)
     return v8::Undefined();
   if (args.Length() <= 3) {
@@ -282,7 +286,7 @@ v8::Handle<v8::Value> V8TestSerializedScriptValueInterface::constructorCallback(
   bool dataDidThrow = false;
   RefPtr<SerializedScriptValue> data = SerializedScriptValue::create(
       args[1], &messagePortArrayTransferList, &arrayBufferArrayTransferList,
-      dataDidThrow);
+      dataDidThrow, args.GetIsolate());
   if (dataDidThrow)
     return v8::Undefined();
 
