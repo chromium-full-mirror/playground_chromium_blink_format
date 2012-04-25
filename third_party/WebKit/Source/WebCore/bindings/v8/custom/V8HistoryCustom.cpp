@@ -55,7 +55,7 @@ v8::Handle<v8::Value> V8History::stateAccessorGetter(
     return value;
 
   SerializedScriptValue* serialized = history->state();
-  value = serialized ? serialized->deserialize()
+  value = serialized ? serialized->deserialize(0, info.GetIsolate())
                      : v8::Handle<v8::Value>(v8::Null());
   info.Holder()->SetHiddenValue(V8HiddenPropertyName::state(), value);
 

@@ -63,7 +63,8 @@ v8::Handle<v8::Value> V8MessageEvent::dataAccessorGetter(
     case MessageEvent::DataTypeSerializedScriptValue:
       if (SerializedScriptValue* serializedValue =
               event->dataAsSerializedScriptValue())
-        result = serializedValue->deserialize(event->ports());
+        result =
+            serializedValue->deserialize(event->ports(), info.GetIsolate());
       else
         result = v8::Null();
       break;
