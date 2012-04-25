@@ -313,7 +313,7 @@ class Writer {
   WTF_MAKE_NONCOPYABLE(Writer);
 
  public:
-  Writer() : m_position(0) {}
+  Writer(v8::Isolate* isolate) : m_position(0), m_isolate(isolate) {}
 
   // Write functions for primitive types.
 
@@ -586,6 +586,7 @@ class Writer {
 
   Vector<BufferValueType> m_buffer;
   unsigned m_position;
+  v8::Isolate* m_isolate;
 };
 
 class Serializer {
@@ -1226,8 +1227,12 @@ class CompositeCreator {
 // restoring information about saved objects of composite types.
 class Reader {
  public:
-  Reader(const uint8_t* buffer, int length)
-      : m_buffer(buffer), m_length(length), m_position(0), m_version(0) {
+  Reader(const uint8_t* buffer, int length, v8::Isolate* isolate)
+      : m_buffer(buffer),
+        m_length(length),
+        m_position(0),
+        m_version(0),
+        m_isolate(isolate) {
     ASSERT(length >= 0);
   }
 
@@ -1792,6 +1797,7 @@ class Reader {
   const unsigned m_length;
   unsigned m_position;
   uint32_t m_version;
+  v8::Isolate* m_isolate;
 };
 
 typedef Vector<WTF::ArrayBufferContents, 1> ArrayBufferContentsArray;
@@ -2066,7 +2072,7 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::createFromWire(
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
     const String& data,
     v8::Isolate* isolate) {
-  Writer writer;
+  Writer writer(isolate);
   writer.writeWebCoreString(data);
   String wireData = StringImpl::adopt(writer.data());
   return adoptRef(new SerializedScriptValue(wireData));
@@ -2076,12 +2082,12 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::create() {
   return adoptRef(new SerializedScriptValue());
 }
 
-SerializedScriptValue* SerializedScriptValue::nullValue() {
+SerializedScriptValue* SerializedScriptValue::nullValue(v8::Isolate* isolate) {
   // FIXME: This is not thread-safe. Move caching to callers.
   // https://bugs.webkit.org/show_bug.cgi?id=70833
   DEFINE_STATIC_LOCAL(RefPtr<SerializedScriptValue>, nullValue, (0));
   if (!nullValue) {
-    Writer writer;
+    Writer writer(isolate);
     writer.writeNull();
     String wireData = StringImpl::adopt(writer.data());
     nullValue = adoptRef(new SerializedScriptValue(wireData));
@@ -2091,7 +2097,7 @@ SerializedScriptValue* SerializedScriptValue::nullValue() {
 
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::undefinedValue(
     v8::Isolate* isolate) {
-  Writer writer;
+  Writer writer(isolate);
   writer.writeUndefined();
   String wireData = StringImpl::adopt(writer.data());
   return adoptRef(new SerializedScriptValue(wireData));
@@ -2100,7 +2106,7 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::undefinedValue(
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::booleanValue(
     bool value,
     v8::Isolate* isolate) {
-  Writer writer;
+  Writer writer(isolate);
   if (value)
     writer.writeTrue();
   else
@@ -2112,7 +2118,7 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::booleanValue(
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::numberValue(
     double value,
     v8::Isolate* isolate) {
-  Writer writer;
+  Writer writer(isolate);
   writer.writeNumber(value);
   String wireData = StringImpl::adopt(writer.data());
   return adoptRef(new SerializedScriptValue(wireData));
@@ -2179,7 +2185,7 @@ SerializedScriptValue::SerializedScriptValue(v8::Handle<v8::Value> value,
                                              bool& didThrow,
                                              v8::Isolate* isolate) {
   didThrow = false;
-  Writer writer;
+  Writer writer(isolate);
   Serializer::Status status;
   {
     v8::TryCatch tryCatch;
@@ -2235,7 +2241,7 @@ v8::Handle<v8::Value> SerializedScriptValue::deserialize(
     return v8::Null();
   COMPILE_ASSERT(sizeof(BufferValueType) == 2, BufferValueTypeIsTwoBytes);
   Reader reader(reinterpret_cast<const uint8_t*>(m_data.impl()->characters()),
-                2 * m_data.length());
+                2 * m_data.length(), isolate);
   Deserializer deserializer(reader, messagePorts,
                             m_arrayBufferContentsArray.get());
   return deserializer.deserialize();
