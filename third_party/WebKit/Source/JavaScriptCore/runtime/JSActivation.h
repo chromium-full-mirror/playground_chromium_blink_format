@@ -123,7 +123,8 @@ class JSActivation : public JSVariableObject {
   NEVER_INLINE PropertySlot::GetValueFunc getArgumentsGetter();
 
   int m_numCapturedArgs;
-  int m_numCapturedVars : 31;
+  int m_numCapturedVars : 30;
+  bool m_isTornOff : 1;
   bool m_requiresDynamicChecks : 1;
   int m_argumentsRegister;
 };
@@ -161,6 +162,7 @@ inline void JSActivation::tearOff(JSGlobalData& globalData) {
     registers[i].set(globalData, this, m_registers[i].get());
 
   setRegisters(registers, registerArray.release());
+  m_isTornOff = true;
 }
 
 }  // namespace JSC

@@ -248,9 +248,7 @@ struct Scope {
     m_scopeFlags |= scopeFlags;
   }
 
-  ALWAYS_INLINE bool needsFullActivation() const {
-    return m_scopeFlags & (UsesEvalFlag | UsesWithFlag | UsesCatchFlag);
-  }
+  ALWAYS_INLINE bool usesEval() const { return m_scopeFlags & UsesEvalFlag; }
   ALWAYS_INLINE bool strictMode() const {
     return m_scopeFlags & StrictModeFlag;
   }
@@ -368,7 +366,7 @@ struct Scope {
   }
 
   void getCapturedVariables(IdentifierSet& capturedVariables) {
-    if (needsFullActivation()) {
+    if (usesEval()) {
       capturedVariables.swap(m_declaredVariables);
       return;
     }
