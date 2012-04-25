@@ -360,12 +360,8 @@ inline bool isHostObject(v8::Handle<v8::Object> object) {
   // them; conveniently, this is also a quick way to detect DOM wrapper objects,
   // because
   // the mechanism for these relies on data stored in these fields. We should
-  // catch external array data and external pixel data as a special case (noting
-  // that CanvasPixelArrays
-  // can't be serialized without being wrapped by ImageData according to the
-  // standard).
+  // catch external array data as a special case.
   return object->InternalFieldCount() ||
-         object->HasIndexedPropertiesInPixelData() ||
          object->HasIndexedPropertiesInExternalArrayData();
 }
 

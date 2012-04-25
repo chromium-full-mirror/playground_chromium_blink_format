@@ -121,8 +121,6 @@ void AbstractState::initialize(Graph& graph) {
       root->valuesAtHead.argument(i).set(PredictInt32);
     else if (isArrayPrediction(prediction))
       root->valuesAtHead.argument(i).set(PredictArray);
-    else if (isByteArrayPrediction(prediction))
-      root->valuesAtHead.argument(i).set(PredictByteArray);
     else if (isBooleanPrediction(prediction))
       root->valuesAtHead.argument(i).set(PredictBoolean);
     else if (isInt8ArrayPrediction(prediction))
@@ -263,8 +261,6 @@ bool AbstractState::execute(unsigned indexInBlock) {
         forNode(node.child1()).filter(PredictInt32);
       else if (isArrayPrediction(predictedType))
         forNode(node.child1()).filter(PredictArray);
-      else if (isByteArrayPrediction(predictedType))
-        forNode(node.child1()).filter(PredictByteArray);
       else if (isBooleanPrediction(predictedType))
         forNode(node.child1()).filter(PredictBoolean);
 
@@ -526,12 +522,6 @@ bool AbstractState::execute(unsigned indexInBlock) {
         forNode(nodeIndex).set(PredictString);
         break;
       }
-      if (m_graph[node.child1()].shouldSpeculateByteArray()) {
-        forNode(node.child1()).filter(PredictByteArray);
-        forNode(node.child2()).filter(PredictInt32);
-        forNode(nodeIndex).set(PredictInt32);
-        break;
-      }
 
       if (m_graph[node.child1()].shouldSpeculateInt8Array()) {
         forNode(node.child1()).filter(PredictInt8Array);
@@ -610,15 +600,6 @@ bool AbstractState::execute(unsigned indexInBlock) {
         ASSERT(node.op() == PutByVal);
         clobberStructures(indexInBlock);
         forNode(nodeIndex).makeTop();
-        break;
-      }
-      if (m_graph[node.child1()].shouldSpeculateByteArray()) {
-        forNode(node.child1()).filter(PredictByteArray);
-        forNode(node.child2()).filter(PredictInt32);
-        if (m_graph[node.child3()].shouldSpeculateInteger())
-          forNode(node.child3()).filter(PredictInt32);
-        else
-          forNode(node.child3()).filter(PredictNumber);
         break;
       }
 
@@ -886,10 +867,6 @@ bool AbstractState::execute(unsigned indexInBlock) {
       forNode(nodeIndex).set(PredictInt32);
       break;
 
-    case GetByteArrayLength:
-      forNode(node.child1()).filter(PredictByteArray);
-      forNode(nodeIndex).set(PredictInt32);
-      break;
     case GetInt8ArrayLength:
       forNode(node.child1()).filter(PredictInt8Array);
       forNode(nodeIndex).set(PredictInt32);
@@ -951,11 +928,6 @@ bool AbstractState::execute(unsigned indexInBlock) {
       }
       if (m_graph[node.child1()].prediction() == PredictString) {
         forNode(node.child1()).filter(PredictString);
-        forNode(nodeIndex).clear();
-        break;
-      }
-      if (m_graph[node.child1()].shouldSpeculateByteArray()) {
-        forNode(node.child1()).filter(PredictByteArray);
         forNode(nodeIndex).clear();
         break;
       }

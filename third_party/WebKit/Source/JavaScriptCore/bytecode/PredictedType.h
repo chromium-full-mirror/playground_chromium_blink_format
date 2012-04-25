@@ -42,8 +42,6 @@ static const PredictedType PredictFinalObject =
     0x00000001;  // It's definitely a JSFinalObject.
 static const PredictedType PredictArray =
     0x00000002;  // It's definitely a JSArray.
-static const PredictedType PredictByteArray =
-    0x00000004;  // It's definitely a JSByteArray or one of its subclasses.
 static const PredictedType PredictFunction =
     0x00000008;  // It's definitely a JSFunction or one of its subclasses.
 static const PredictedType PredictInt8Array =
@@ -66,8 +64,8 @@ static const PredictedType PredictFloat32Array =
 static const PredictedType PredictFloat64Array =
     0x00001000;  // It's definitely an Uint16Array or one of its subclasses.
 static const PredictedType PredictObjectOther =
-    0x00002000;  // It's definitely an object but not JSFinalObject, JSArray,
-                 // JSByteArray, or JSFunction.
+    0x00002000;  // It's definitely an object but not JSFinalObject, JSArray, or
+                 // JSFunction.
 static const PredictedType PredictObjectMask =
     0x00003fff;  // Bitmask used for testing for any kind of object prediction.
 static const PredictedType PredictString =
@@ -98,10 +96,9 @@ static const PredictedType PredictEmpty =
 static const PredictedType PredictEmptyOrTop =
     0x1fffffff;  // It can be any of the above.
 static const PredictedType FixedIndexedStorageMask =
-    PredictByteArray | PredictInt8Array | PredictInt16Array |
-    PredictInt32Array | PredictUint8Array | PredictUint8ClampedArray |
-    PredictUint16Array | PredictUint32Array | PredictFloat32Array |
-    PredictFloat64Array;
+    PredictInt8Array | PredictInt16Array | PredictInt32Array |
+    PredictUint8Array | PredictUint8ClampedArray | PredictUint16Array |
+    PredictUint32Array | PredictFloat32Array | PredictFloat64Array;
 
 typedef bool (*PredictionChecker)(PredictedType);
 
@@ -136,10 +133,6 @@ inline bool isArrayPrediction(PredictedType value) {
 
 inline bool isFunctionPrediction(PredictedType value) {
   return value == PredictFunction;
-}
-
-inline bool isByteArrayPrediction(PredictedType value) {
-  return value == PredictByteArray;
 }
 
 inline bool isInt8ArrayPrediction(PredictedType value) {
@@ -179,9 +172,8 @@ inline bool isFloat64ArrayPrediction(PredictedType value) {
 }
 
 inline bool isActionableIntMutableArrayPrediction(PredictedType value) {
-  return isByteArrayPrediction(value) || isInt8ArrayPrediction(value) ||
-         isInt16ArrayPrediction(value) || isInt32ArrayPrediction(value) ||
-         isUint8ArrayPrediction(value) ||
+  return isInt8ArrayPrediction(value) || isInt16ArrayPrediction(value) ||
+         isInt32ArrayPrediction(value) || isUint8ArrayPrediction(value) ||
          isUint8ClampedArrayPrediction(value) ||
          isUint16ArrayPrediction(value) || isUint32ArrayPrediction(value);
 }

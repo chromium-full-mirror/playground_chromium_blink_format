@@ -138,15 +138,15 @@ namespace DFG {
                           GetArrayLength,                                                                                           \
                           NodeResultInt32) macro(GetStringLength,                                                                   \
                                                  NodeResultInt32)                                                                   \
-                          macro(GetByteArrayLength, NodeResultInt32) macro(                                                         \
-                              GetInt8ArrayLength,                                                                                   \
-                              NodeResultInt32) macro(GetInt16ArrayLength,                                                           \
+                          macro(GetInt8ArrayLength, NodeResultInt32) macro(                                                         \
+                              GetInt16ArrayLength,                                                                                  \
+                              NodeResultInt32) macro(GetInt32ArrayLength,                                                           \
                                                      NodeResultInt32)                                                               \
-                              macro(GetInt32ArrayLength, NodeResultInt32) macro(                                                    \
-                                  GetUint8ArrayLength,                                                                              \
-                                  NodeResultInt32) macro(GetUint8ClampedArrayLength,                                                \
+                              macro(GetUint8ArrayLength, NodeResultInt32) macro(                                                    \
+                                  GetUint8ClampedArrayLength,                                                                       \
+                                  NodeResultInt32) macro(GetUint16ArrayLength,                                                      \
                                                          NodeResultInt32)                                                           \
-                                  macro(GetUint16ArrayLength, NodeResultInt32) macro(                                               \
+                                  macro(                                                                                            \
                                       GetUint32ArrayLength,                                                                         \
                                       NodeResultInt32) macro(GetFloat32ArrayLength,                                                 \
                                                              NodeResultInt32)                                                       \
