@@ -40,6 +40,7 @@ class QtWebPageLoadClient {
 
  private:
   void didStartProvisionalLoadForFrame(const QUrl&);
+  void didReceiveServerRedirectForProvisionalLoadForFrame(const QUrl&);
   void didCommitLoadForFrame();
   void didSameDocumentNavigationForFrame();
   void didReceiveTitleForFrame();
@@ -47,7 +48,7 @@ class QtWebPageLoadClient {
   void didChangeBackForwardList();
 
   void dispatchLoadSucceeded();
-  void dispatchLoadFailed(WKErrorRef);
+  void dispatchLoadFailed(WKFrameRef, WKErrorRef);
   void setLoadProgress(int);
 
   // WKPageLoadClient callbacks.
@@ -55,6 +56,11 @@ class QtWebPageLoadClient {
                                               WKFrameRef,
                                               WKTypeRef userData,
                                               const void* clientInfo);
+  static void didReceiveServerRedirectForProvisionalLoadForFrame(
+      WKPageRef,
+      WKFrameRef,
+      WKTypeRef userData,
+      const void* clientInfo);
   static void didFailProvisionalLoadWithErrorForFrame(WKPageRef,
                                                       WKFrameRef,
                                                       WKErrorRef,

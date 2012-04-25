@@ -148,7 +148,9 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickFlickable {
   void setZoomFactor(qreal);
 
  public Q_SLOTS:
-  void loadHtml(const QString& html, const QUrl& baseUrl = QUrl());
+  void loadHtml(const QString& html,
+                const QUrl& baseUrl = QUrl(),
+                const QUrl& unreachableUrl = QUrl());
 
   void goBack();
   void goForward();
@@ -203,6 +205,8 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickFlickable {
 
   QQuickWebView(WKContextRef, WKPageGroupRef, QQuickItem* parent = 0);
   WKPageRef pageRef() const;
+
+  void emitUrlChangeIfNeeded();
 
   Q_PRIVATE_SLOT(d_func(), void _q_suspend());
   Q_PRIVATE_SLOT(d_func(), void _q_resume());
