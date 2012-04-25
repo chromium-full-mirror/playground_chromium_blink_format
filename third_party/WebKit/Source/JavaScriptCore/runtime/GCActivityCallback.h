@@ -45,7 +45,6 @@ class GCActivityCallback {
   virtual ~GCActivityCallback() {}
   virtual void didAllocate(size_t) {}
   virtual void willCollect() {}
-  virtual void didAbandonObjectGraph() {}
   virtual void synchronize() {}
 
  protected:
@@ -63,7 +62,6 @@ class DefaultGCActivityCallback : public GCActivityCallback {
 
   virtual void didAllocate(size_t);
   virtual void willCollect();
-  virtual void didAbandonObjectGraph();
   virtual void synchronize();
 
 #if USE(CF)
