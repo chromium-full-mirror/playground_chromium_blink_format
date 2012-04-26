@@ -1577,7 +1577,7 @@ class Reader {
     ASSERT(pixelArray->length() >= pixelDataLength);
     memcpy(pixelArray->data(), m_buffer + m_position, pixelDataLength);
     m_position += pixelDataLength;
-    *value = toV8(imageData.release());
+    *value = toV8(imageData.release(), m_isolate);
     return true;
   }
 
@@ -1598,7 +1598,7 @@ class Reader {
     RefPtr<ArrayBuffer> arrayBuffer = doReadArrayBuffer();
     if (!arrayBuffer)
       return false;
-    *value = toV8(arrayBuffer.release());
+    *value = toV8(arrayBuffer.release(), m_isolate);
     return true;
   }
 
@@ -1625,30 +1625,35 @@ class Reader {
     switch (subTag) {
       case ByteArrayTag:
         *value = toV8(
-            Int8Array::create(arrayBuffer.release(), byteOffset, byteLength));
+            Int8Array::create(arrayBuffer.release(), byteOffset, byteLength),
+            m_isolate);
         break;
       case UnsignedByteArrayTag:
         *value = toV8(
-            Uint8Array::create(arrayBuffer.release(), byteOffset, byteLength));
+            Uint8Array::create(arrayBuffer.release(), byteOffset, byteLength),
+            m_isolate);
         break;
       case UnsignedByteClampedArrayTag:
         *value = toV8(Uint8ClampedArray::create(arrayBuffer.release(),
-                                                byteOffset, byteLength));
+                                                byteOffset, byteLength),
+                      m_isolate);
         break;
       case ShortArrayTag: {
         uint32_t shortLength = byteLength / sizeof(int16_t);
         if (shortLength * sizeof(int16_t) != byteLength)
           return false;
         *value = toV8(
-            Int16Array::create(arrayBuffer.release(), byteOffset, shortLength));
+            Int16Array::create(arrayBuffer.release(), byteOffset, shortLength),
+            m_isolate);
         break;
       }
       case UnsignedShortArrayTag: {
         uint32_t shortLength = byteLength / sizeof(uint16_t);
         if (shortLength * sizeof(uint16_t) != byteLength)
           return false;
-        *value = toV8(Uint16Array::create(arrayBuffer.release(), byteOffset,
-                                          shortLength));
+        *value = toV8(
+            Uint16Array::create(arrayBuffer.release(), byteOffset, shortLength),
+            m_isolate);
         break;
       }
       case IntArrayTag: {
@@ -1656,7 +1661,8 @@ class Reader {
         if (intLength * sizeof(int32_t) != byteLength)
           return false;
         *value = toV8(
-            Int32Array::create(arrayBuffer.release(), byteOffset, intLength));
+            Int32Array::create(arrayBuffer.release(), byteOffset, intLength),
+            m_isolate);
         break;
       }
       case UnsignedIntArrayTag: {
@@ -1664,7 +1670,8 @@ class Reader {
         if (intLength * sizeof(uint32_t) != byteLength)
           return false;
         *value = toV8(
-            Uint32Array::create(arrayBuffer.release(), byteOffset, intLength));
+            Uint32Array::create(arrayBuffer.release(), byteOffset, intLength),
+            m_isolate);
         break;
       }
       case FloatArrayTag: {
@@ -1672,7 +1679,8 @@ class Reader {
         if (floatLength * sizeof(float) != byteLength)
           return false;
         *value = toV8(Float32Array::create(arrayBuffer.release(), byteOffset,
-                                           floatLength));
+                                           floatLength),
+                      m_isolate);
         break;
       }
       case DoubleArrayTag: {
@@ -1680,12 +1688,14 @@ class Reader {
         if (floatLength * sizeof(double) != byteLength)
           return false;
         *value = toV8(Float64Array::create(arrayBuffer.release(), byteOffset,
-                                           floatLength));
+                                           floatLength),
+                      m_isolate);
         break;
       }
       case DataViewTag:
         *value = toV8(
-            DataView::create(arrayBuffer.release(), byteOffset, byteLength));
+            DataView::create(arrayBuffer.release(), byteOffset, byteLength),
+            m_isolate);
         break;
       default:
         return false;
@@ -1722,7 +1732,7 @@ class Reader {
       return false;
     PassRefPtr<Blob> blob =
         Blob::create(KURL(ParsedURLString, url), type, size);
-    *value = toV8(blob);
+    *value = toV8(blob, m_isolate);
     return true;
   }
 
@@ -1738,7 +1748,7 @@ class Reader {
       return false;
     PassRefPtr<File> file =
         File::create(path, KURL(ParsedURLString, url), type);
-    *value = toV8(file);
+    *value = toV8(file, m_isolate);
     return true;
   }
 
@@ -1760,7 +1770,7 @@ class Reader {
       fileList->append(
           File::create(path, KURL(ParsedURLString, urlString), type));
     }
-    *value = toV8(fileList);
+    *value = toV8(fileList, m_isolate);
     return true;
   }
 
