@@ -72,10 +72,9 @@ void SVGAnimatedPreserveAspectRatioAnimator::animValDidChange(
 }
 
 void SVGAnimatedPreserveAspectRatioAnimator::addAnimatedTypes(
-    SVGAnimatedType* from,
-    SVGAnimatedType* to) {
-  ASSERT_UNUSED(from, from->type() == AnimatedPreserveAspectRatio);
-  ASSERT_UNUSED(to, from->type() == to->type());
+    SVGAnimatedType*,
+    SVGAnimatedType*) {
+  ASSERT_NOT_REACHED();
 }
 
 void SVGAnimatedPreserveAspectRatioAnimator::calculateAnimatedValue(
@@ -95,13 +94,9 @@ void SVGAnimatedPreserveAspectRatioAnimator::calculateAnimatedValue(
       0, fromPreserveAspectRatio, toPreserveAspectRatio,
       animatedPreserveAspectRatio, percentage, m_contextElement);
 
-  AnimationMode animationMode = m_animationElement->animationMode();
-  if ((animationMode == FromToAnimation && percentage > 0.5) ||
-      animationMode == ToAnimation || percentage == 1)
-    animatedPreserveAspectRatio = SVGPreserveAspectRatio(toPreserveAspectRatio);
-  else
-    animatedPreserveAspectRatio =
-        SVGPreserveAspectRatio(fromPreserveAspectRatio);
+  m_animationElement->animateDiscreteType<SVGPreserveAspectRatio>(
+      percentage, fromPreserveAspectRatio, toPreserveAspectRatio,
+      animatedPreserveAspectRatio);
 }
 
 float SVGAnimatedPreserveAspectRatioAnimator::calculateDistance(const String&,

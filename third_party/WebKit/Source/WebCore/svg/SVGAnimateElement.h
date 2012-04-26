@@ -54,6 +54,7 @@ class SVGAnimateElement : public SVGAnimationElement {
   virtual void applyResultsToTarget();
   virtual float calculateDistance(const String& fromString,
                                   const String& toString);
+  virtual bool isAdditive() const OVERRIDE;
 
   virtual void targetElementWillChange(SVGElement* currentTarget,
                                        SVGElement* oldTarget) OVERRIDE;

@@ -151,10 +151,9 @@ void SVGAnimatedEnumerationAnimator::animValDidChange(
   animValDidChangeForType<SVGAnimatedEnumeration>(properties);
 }
 
-void SVGAnimatedEnumerationAnimator::addAnimatedTypes(SVGAnimatedType* from,
-                                                      SVGAnimatedType* to) {
-  ASSERT_UNUSED(from, from->type() == AnimatedEnumeration);
-  ASSERT_UNUSED(to, from->type() == to->type());
+void SVGAnimatedEnumerationAnimator::addAnimatedTypes(SVGAnimatedType*,
+                                                      SVGAnimatedType*) {
+  ASSERT_NOT_REACHED();
 }
 
 void SVGAnimatedEnumerationAnimator::calculateAnimatedValue(
@@ -173,12 +172,8 @@ void SVGAnimatedEnumerationAnimator::calculateAnimatedValue(
       0, fromEnumeration, toEnumeration, animatedEnumeration, percentage,
       m_contextElement);
 
-  AnimationMode animationMode = m_animationElement->animationMode();
-  if ((animationMode == FromToAnimation && percentage > 0.5) ||
-      animationMode == ToAnimation || percentage == 1)
-    animatedEnumeration = unsigned(toEnumeration);
-  else
-    animatedEnumeration = unsigned(fromEnumeration);
+  m_animationElement->animateDiscreteType<unsigned>(
+      percentage, fromEnumeration, toEnumeration, animatedEnumeration);
 }
 
 float SVGAnimatedEnumerationAnimator::calculateDistance(const String&,
