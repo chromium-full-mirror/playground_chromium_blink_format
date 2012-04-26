@@ -534,6 +534,8 @@ class Element : public ContainerNode {
   void updateExtraNamedItemRegistration(const AtomicString& oldName,
                                         const AtomicString& newName);
 
+  void unregisterNamedFlowContentNode();
+
  private:
   mutable OwnPtr<ElementAttributeData> m_attributeData;
 };

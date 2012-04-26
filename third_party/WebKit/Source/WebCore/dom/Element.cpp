@@ -118,6 +118,16 @@ PassRefPtr<Element> Element::create(const QualifiedName& tagName,
 }
 
 Element::~Element() {
+#ifndef NDEBUG
+  if (document() && document()->renderer()) {
+    // When the document is not destroyed, an element that was part of a named
+    // flow
+    // content nodes should have been removed from the content nodes collection
+    // and the inNamedFlow flag reset.
+    ASSERT(!inNamedFlow());
+  }
+#endif
+
   if (shadowTree())
     rareData()->m_shadowTree.clear();
   if (m_attributeData)
@@ -967,9 +977,7 @@ void Element::attach() {
   resumePostAttachCallbacks();
 }
 
-void Element::detach() {
-  RenderWidget::suspendWidgetHierarchyUpdates();
-
+void Element::unregisterNamedFlowContentNode() {
   if (document()->cssRegionsEnabled() && inNamedFlow()) {
     if (document()->renderer() && document()->renderer()->view())
       document()
@@ -978,7 +986,11 @@ void Element::detach() {
           ->flowThreadController()
           ->unregisterNamedFlowContentNode(this);
   }
+}
 
+void Element::detach() {
+  RenderWidget::suspendWidgetHierarchyUpdates();
+  unregisterNamedFlowContentNode();
   cancelFocusAppearanceUpdate();
   if (hasRareData())
     rareData()->resetComputedStyle();
