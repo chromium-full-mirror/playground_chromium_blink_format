@@ -65,6 +65,7 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
   virtual void update(PassRefPtr<SerializedScriptValue>,
                       PassRefPtr<IDBCallbacks>,
                       ExceptionCode&);
+  virtual void advance(unsigned long, PassRefPtr<IDBCallbacks>, ExceptionCode&);
   virtual void continueFunction(PassRefPtr<IDBKey>,
                                 PassRefPtr<IDBCallbacks>,
                                 ExceptionCode&);
@@ -83,6 +84,10 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
                        IDBTransactionBackendInterface*,
                        IDBObjectStoreBackendInterface*);
 
+  static void advanceInternal(ScriptExecutionContext*,
+                              PassRefPtr<IDBCursorBackendImpl>,
+                              unsigned long,
+                              PassRefPtr<IDBCallbacks>);
   static void continueFunctionInternal(ScriptExecutionContext*,
                                        PassRefPtr<IDBCursorBackendImpl>,
                                        PassRefPtr<IDBKey>,

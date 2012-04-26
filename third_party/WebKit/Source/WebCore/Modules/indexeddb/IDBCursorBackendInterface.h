@@ -62,6 +62,9 @@ class IDBCursorBackendInterface
   virtual void update(PassRefPtr<SerializedScriptValue>,
                       PassRefPtr<IDBCallbacks>,
                       ExceptionCode&) = 0;
+  virtual void advance(unsigned long count,
+                       PassRefPtr<IDBCallbacks>,
+                       ExceptionCode&) = 0;
   virtual void continueFunction(PassRefPtr<IDBKey> key,
                                 PassRefPtr<IDBCallbacks>,
                                 ExceptionCode&) = 0;

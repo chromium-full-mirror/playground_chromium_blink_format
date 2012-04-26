@@ -72,6 +72,12 @@ void IDBCursorBackendProxy::update(PassRefPtr<SerializedScriptValue> value,
   m_idbCursor->update(value, new WebIDBCallbacksImpl(callbacks), ec);
 }
 
+void IDBCursorBackendProxy::advance(unsigned long count,
+                                    PassRefPtr<IDBCallbacks> callbacks,
+                                    ExceptionCode& ec) {
+  m_idbCursor->advance(count, new WebIDBCallbacksImpl(callbacks), ec);
+}
+
 void IDBCursorBackendProxy::continueFunction(PassRefPtr<IDBKey> key,
                                              PassRefPtr<IDBCallbacks> callbacks,
                                              ExceptionCode& ec) {

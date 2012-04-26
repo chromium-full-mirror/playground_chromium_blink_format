@@ -72,6 +72,7 @@ class IDBCursor : public RefCounted<IDBCursor> {
   PassRefPtr<IDBRequest> update(ScriptExecutionContext*,
                                 PassRefPtr<SerializedScriptValue>,
                                 ExceptionCode&);
+  void advance(unsigned long, ExceptionCode&);
   void continueFunction(PassRefPtr<IDBKey>, ExceptionCode&);
   PassRefPtr<IDBRequest> deleteFunction(ScriptExecutionContext*,
                                         ExceptionCode&);

@@ -50,6 +50,9 @@ class IDBCursorBackendProxy : public WebCore::IDBCursorBackendInterface {
   virtual void update(PassRefPtr<WebCore::SerializedScriptValue>,
                       PassRefPtr<WebCore::IDBCallbacks>,
                       WebCore::ExceptionCode&);
+  virtual void advance(unsigned long,
+                       PassRefPtr<WebCore::IDBCallbacks>,
+                       WebCore::ExceptionCode&);
   virtual void continueFunction(PassRefPtr<WebCore::IDBKey>,
                                 PassRefPtr<WebCore::IDBCallbacks>,
                                 WebCore::ExceptionCode&);
