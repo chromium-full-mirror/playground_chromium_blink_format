@@ -55,22 +55,11 @@ class WebIDBDatabaseImpl : public WebIDBDatabase {
   virtual WebString version() const;
   virtual WebDOMStringList objectStoreNames() const;
 
-  // FIXME: Remove WebString keyPath overload once callers are updated.
-  // http://webkit.org/b/84207
-  virtual WebIDBObjectStore* createObjectStore(const WebString&,
-                                               const WebString&,
-                                               bool,
+  virtual WebIDBObjectStore* createObjectStore(const WebString& name,
+                                               const WebString& keyPath,
+                                               bool autoIncrement,
                                                const WebIDBTransaction&,
                                                WebExceptionCode&);
-  virtual WebIDBObjectStore* createObjectStore(
-      const WebString& name,
-      const WebIDBKeyPath& keyPath,
-      bool autoIncrement,
-      const WebIDBTransaction& transaction,
-      WebExceptionCode& ec) {
-    return createObjectStore(name, keyPath.string(), autoIncrement, transaction,
-                             ec);
-  }
   virtual void deleteObjectStore(const WebString& name,
                                  const WebIDBTransaction&,
                                  WebExceptionCode&);
