@@ -504,11 +504,16 @@ void QtWebPageEventHandler::doneWithTouchEvent(const NativeWebTouchEvent& event,
   const int activeTouchPointCount = activeTouchPoints.size();
 
   if (!activeTouchPointCount) {
-    if (touchPointCount == 1)
+    if (touchPointCount == 1) {
       // No active touch points, one finger released.
+      if (!m_panGestureRecognizer.isRecognized())
+        m_tapGestureRecognizer.update(ev->type(), touchPoints.first());
       m_panGestureRecognizer.finish(touchPoints.first(), eventTimestampMillis);
-    else
+    } else
       m_pinchGestureRecognizer.finish();
+
+    // Early return since this was a touch-end event.
+    return;
   } else if (activeTouchPointCount == 1) {
     // If the pinch gesture recognizer was previously in active state the
     // content might
@@ -526,7 +531,7 @@ void QtWebPageEventHandler::doneWithTouchEvent(const NativeWebTouchEvent& event,
   }
 
   if (m_panGestureRecognizer.isRecognized() ||
-      m_pinchGestureRecognizer.isRecognized())
+      m_pinchGestureRecognizer.isRecognized() || m_webView->isMoving())
     m_tapGestureRecognizer.cancel();
   else if (touchPointCount == 1)
     m_tapGestureRecognizer.update(ev->type(), touchPoints.first());
