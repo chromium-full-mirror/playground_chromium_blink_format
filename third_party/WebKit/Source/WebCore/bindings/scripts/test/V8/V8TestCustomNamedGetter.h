@@ -49,7 +49,8 @@ class V8TestCustomNamedGetter {
   static const int internalFieldCount = v8DefaultWrapperInternalFieldCount + 0;
 
  private:
-  static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestCustomNamedGetter>);
+  static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestCustomNamedGetter>,
+                                         v8::Isolate*);
 };
 
 v8::Handle<v8::Object> V8TestCustomNamedGetter::wrap(
@@ -58,7 +59,7 @@ v8::Handle<v8::Object> V8TestCustomNamedGetter::wrap(
   v8::Handle<v8::Object> wrapper = getDOMObjectMap().get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
-  return V8TestCustomNamedGetter::wrapSlow(impl);
+  return V8TestCustomNamedGetter::wrapSlow(impl, isolate);
 }
 
 inline v8::Handle<v8::Value> toV8(TestCustomNamedGetter* impl,

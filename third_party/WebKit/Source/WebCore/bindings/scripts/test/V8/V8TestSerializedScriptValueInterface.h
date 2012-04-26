@@ -52,7 +52,8 @@ class V8TestSerializedScriptValueInterface {
 
  private:
   static v8::Handle<v8::Object> wrapSlow(
-      PassRefPtr<TestSerializedScriptValueInterface>);
+      PassRefPtr<TestSerializedScriptValueInterface>,
+      v8::Isolate*);
 };
 
 v8::Handle<v8::Object> V8TestSerializedScriptValueInterface::wrap(
@@ -61,7 +62,7 @@ v8::Handle<v8::Object> V8TestSerializedScriptValueInterface::wrap(
   v8::Handle<v8::Object> wrapper = getDOMObjectMap().get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
-  return V8TestSerializedScriptValueInterface::wrapSlow(impl);
+  return V8TestSerializedScriptValueInterface::wrapSlow(impl, isolate);
 }
 
 inline v8::Handle<v8::Value> toV8(TestSerializedScriptValueInterface* impl,

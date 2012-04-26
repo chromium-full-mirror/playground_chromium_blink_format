@@ -55,7 +55,8 @@ class V8TestActiveDOMObject {
                                    v8::Local<v8::Value> data);
 
  private:
-  static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestActiveDOMObject>);
+  static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestActiveDOMObject>,
+                                         v8::Isolate*);
 };
 
 v8::Handle<v8::Object> V8TestActiveDOMObject::wrap(TestActiveDOMObject* impl,
@@ -63,7 +64,7 @@ v8::Handle<v8::Object> V8TestActiveDOMObject::wrap(TestActiveDOMObject* impl,
   v8::Handle<v8::Object> wrapper = getDOMObjectMap().get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
-  return V8TestActiveDOMObject::wrapSlow(impl);
+  return V8TestActiveDOMObject::wrapSlow(impl, isolate);
 }
 
 inline v8::Handle<v8::Value> toV8(TestActiveDOMObject* impl,

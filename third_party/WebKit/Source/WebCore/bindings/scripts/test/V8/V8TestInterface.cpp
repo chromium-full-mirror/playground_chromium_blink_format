@@ -360,8 +360,8 @@ ActiveDOMObject* V8TestInterface::toActiveDOMObject(
   return toNative(object);
 }
 
-v8::Handle<v8::Object> V8TestInterface::wrapSlow(
-    PassRefPtr<TestInterface> impl) {
+v8::Handle<v8::Object> V8TestInterface::wrapSlow(PassRefPtr<TestInterface> impl,
+                                                 v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper;
   V8Proxy* proxy = 0;
   wrapper = V8DOMWrapper::instantiateV8Object(proxy, &info, impl.get());
