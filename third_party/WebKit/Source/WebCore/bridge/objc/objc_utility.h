@@ -77,10 +77,6 @@ JSValue convertObjcValueToValue(ExecState*,
                                 RootObject*);
 ObjcValueType objcValueTypeForType(const char* type);
 
-bool convertJSMethodNameToObjc(const char* JSName,
-                               char* buffer,
-                               size_t bufferSize);
-
 JSObject* throwError(ExecState*, NSString* message);
 
 }  // namespace Bindings
