@@ -100,6 +100,7 @@ class PageOverlay : public APIObject {
 
   FadeAnimationType m_fadeAnimationType;
   float m_fractionFadedIn;
+  bool m_pageOverlayShouldApplyFadeWhenPainting;
 };
 
 }  // namespace WebKit

@@ -61,6 +61,8 @@ class LayerTreeHostQt : public LayerTreeHost,
   virtual void didInstallPageOverlay();
   virtual void didUninstallPageOverlay();
   virtual void setPageOverlayNeedsDisplay(const WebCore::IntRect&);
+  virtual void setPageOverlayOpacity(float);
+  virtual bool pageOverlayShouldApplyFadeWhenPainting() const { return false; }
 
   virtual void pauseRendering() { m_isSuspended = true; }
   virtual void resumeRendering() {

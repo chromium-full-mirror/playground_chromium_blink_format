@@ -77,6 +77,8 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
   virtual void didInstallPageOverlay() = 0;
   virtual void didUninstallPageOverlay() = 0;
   virtual void setPageOverlayNeedsDisplay(const WebCore::IntRect&) = 0;
+  virtual void setPageOverlayOpacity(float) {}
+  virtual bool pageOverlayShouldApplyFadeWhenPainting() const { return true; }
 
   virtual void pauseRendering() {}
   virtual void resumeRendering() {}

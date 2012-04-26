@@ -54,7 +54,8 @@ PageOverlay::PageOverlay(Client* client)
       m_fadeAnimationStartTime(0.0),
       m_fadeAnimationDuration(fadeAnimationDuration),
       m_fadeAnimationType(NoAnimation),
-      m_fractionFadedIn(1.0) {}
+      m_fractionFadedIn(1.0),
+      m_pageOverlayShouldApplyFadeWhenPainting(true) {}
 
 PageOverlay::~PageOverlay() {}
 
@@ -77,6 +78,10 @@ void PageOverlay::setPage(WebPage* webPage) {
   m_client->willMoveToWebPage(this, webPage);
   m_webPage = webPage;
   m_client->didMoveToWebPage(this, webPage);
+
+  if (m_webPage)
+    m_pageOverlayShouldApplyFadeWhenPainting =
+        m_webPage->drawingArea()->pageOverlayShouldApplyFadeWhenPainting();
 
   m_fadeAnimationTimer.stop();
 }
@@ -148,7 +153,11 @@ void PageOverlay::fadeAnimationTimerFired() {
   m_fractionFadedIn = (m_fadeAnimationType == FadeInAnimation)
                           ? fadeAnimationValue
                           : 1 - fadeAnimationValue;
-  setNeedsDisplay();
+
+  if (m_pageOverlayShouldApplyFadeWhenPainting)
+    setNeedsDisplay();
+  else
+    m_webPage->drawingArea()->setPageOverlayOpacity(m_fractionFadedIn);
 
   if (animationProgress == 1.0) {
     m_fadeAnimationTimer.stop();
