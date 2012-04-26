@@ -112,6 +112,7 @@ static GC3Denum convertVFCFormatToGC3DFormat(
 
 void CCVideoLayerImpl::willDraw(LayerRendererChromium* layerRenderer) {
   ASSERT(CCProxy::isImplThread());
+  CCLayerImpl::willDraw(layerRenderer);
 
   MutexLocker locker(m_providerMutex);
 
@@ -157,6 +158,7 @@ void CCVideoLayerImpl::appendQuads(CCQuadCuller& quadList,
 
 void CCVideoLayerImpl::didDraw() {
   ASSERT(CCProxy::isImplThread());
+  CCLayerImpl::didDraw();
 
   MutexLocker locker(m_providerMutex);
 

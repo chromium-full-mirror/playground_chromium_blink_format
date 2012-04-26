@@ -46,6 +46,8 @@ CCScrollbarLayerImpl::CCScrollbarLayerImpl(int id)
     : CCLayerImpl(id), m_scrollLayer(0), m_scrollbar(this) {}
 
 void CCScrollbarLayerImpl::willDraw(LayerRendererChromium* layerRenderer) {
+  CCLayerImpl::willDraw(layerRenderer);
+
   if (bounds().isEmpty() || contentBounds().isEmpty())
     return;
 
@@ -99,6 +101,8 @@ void CCScrollbarLayerImpl::appendQuads(CCQuadCuller& quadList,
 }
 
 void CCScrollbarLayerImpl::didDraw() {
+  CCLayerImpl::didDraw();
+
   m_texture->unreserve();
 }
 
