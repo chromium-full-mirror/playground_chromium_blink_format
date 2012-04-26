@@ -148,6 +148,10 @@ PassRefPtr<CSSRule> StyleRuleBase::createCSSOMWrapper(
   return rule.release();
 }
 
+unsigned StyleRule::averageSizeInBytes() {
+  return sizeof(StyleRule) + StylePropertySet::averageSizeInBytes();
+}
+
 StyleRule::StyleRule(int sourceLine) : StyleRuleBase(Style, sourceLine) {}
 
 StyleRule::StyleRule(const StyleRule& o)
