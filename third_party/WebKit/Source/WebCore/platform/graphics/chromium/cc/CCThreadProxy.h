@@ -80,6 +80,7 @@ class CCThreadProxy : public CCProxy,
   virtual void start() OVERRIDE;
   virtual void stop() OVERRIDE;
   virtual size_t maxPartialTextureUpdates() const OVERRIDE;
+  virtual void acquireLayerTextures() OVERRIDE;
   virtual void setFontAtlas(PassOwnPtr<CCFontAtlas>) OVERRIDE;
   virtual void forceSerializeOnSwapBuffers() OVERRIDE;
 
@@ -103,6 +104,7 @@ class CCThreadProxy : public CCProxy,
   virtual void scheduledActionUpdateMoreResources() OVERRIDE;
   virtual void scheduledActionCommit() OVERRIDE;
   virtual void scheduledActionBeginContextRecreation() OVERRIDE;
+  virtual void scheduledActionAcquireLayerTexturesForMainThread() OVERRIDE;
 
  private:
   explicit CCThreadProxy(CCLayerTreeHost*);
@@ -151,6 +153,7 @@ class CCThreadProxy : public CCProxy,
   void setVisibleOnImplThread(CCCompletionEvent*, bool visible);
   void layerTreeHostClosedOnImplThread(CCCompletionEvent*);
   void setFullRootLayerDamageOnImplThread();
+  void acquireLayerTexturesForMainThreadOnImplThread(CCCompletionEvent*);
   void recreateContextOnImplThread(CCCompletionEvent*,
                                    GraphicsContext3D*,
                                    bool* recreateSucceeded,
@@ -170,8 +173,8 @@ class CCThreadProxy : public CCProxy,
   bool m_layerRendererInitialized;
   LayerRendererCapabilities m_layerRendererCapabilitiesMainThreadCopy;
   bool m_started;
+  bool m_texturesAcquired;
 
-  // Used on the CCThread only.
   OwnPtr<CCLayerTreeHostImpl> m_layerTreeHostImpl;
 
   OwnPtr<CCInputHandler> m_inputHandlerOnImplThread;
@@ -189,7 +192,7 @@ class CCThreadProxy : public CCProxy,
   // issued.
   CCCompletionEvent* m_beginFrameCompletionEventOnImplThread;
 
-  // Set when the main thread is waiing on a readback.
+  // Set when the main thread is waiting on a readback.
   ReadbackRequest* m_readbackRequestOnImplThread;
 
   // Set when the main thread is waiting on a finishAllRendering call.
@@ -197,6 +200,10 @@ class CCThreadProxy : public CCProxy,
 
   // Set when the main thread is waiting on a commit to complete.
   CCCompletionEvent* m_commitCompletionEventOnImplThread;
+
+  // Set when the main thread is waiting on layers to be drawn.
+  CCCompletionEvent* m_textureAcquisitionCompletionEventOnImplThread;
+
   OwnPtr<CCTextureUpdater> m_currentTextureUpdaterOnImplThread;
 
   // Set when the next draw should post didCommitAndDrawFrame to the main
