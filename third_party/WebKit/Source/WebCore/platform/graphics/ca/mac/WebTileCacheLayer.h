@@ -38,5 +38,6 @@ class TiledBacking;
 
 - (CALayer*)tileContainerLayer;
 - (WebCore::TiledBacking*)tiledBacking;
+- (void)invalidate;
 
 @end
