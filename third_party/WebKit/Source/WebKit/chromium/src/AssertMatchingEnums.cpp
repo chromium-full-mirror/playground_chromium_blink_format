@@ -434,27 +434,27 @@ COMPILE_ASSERT_MATCHING_ENUM(WebEditingActionDropped,
                              EditorInsertActionDropped);
 
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebBasicColorMatrixFilterOperation::FilterTypeGrayscale,
+    WebBasicColorMatrixFilterOperation::BasicColorMatrixFilterTypeGrayscale,
     FilterOperation::GRAYSCALE);
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebBasicColorMatrixFilterOperation::FilterTypeSepia,
+    WebBasicColorMatrixFilterOperation::BasicColorMatrixFilterTypeSepia,
     FilterOperation::SEPIA);
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebBasicColorMatrixFilterOperation::FilterTypeSaturate,
+    WebBasicColorMatrixFilterOperation::BasicColorMatrixFilterTypeSaturate,
     FilterOperation::SATURATE);
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebBasicColorMatrixFilterOperation::FilterTypeHueRotate,
+    WebBasicColorMatrixFilterOperation::BasicColorMatrixFilterTypeHueRotate,
     FilterOperation::HUE_ROTATE);
 
-COMPILE_ASSERT_MATCHING_ENUM(
-    WebBasicComponentTransferFilterOperation::FilterTypeInvert,
-    FilterOperation::INVERT);
-COMPILE_ASSERT_MATCHING_ENUM(
-    WebBasicComponentTransferFilterOperation::FilterTypeBrightness,
-    FilterOperation::BRIGHTNESS);
-COMPILE_ASSERT_MATCHING_ENUM(
-    WebBasicComponentTransferFilterOperation::FilterTypeContrast,
-    FilterOperation::CONTRAST);
+COMPILE_ASSERT_MATCHING_ENUM(WebBasicComponentTransferFilterOperation::
+                                 BasicComponentTransferFilterTypeInvert,
+                             FilterOperation::INVERT);
+COMPILE_ASSERT_MATCHING_ENUM(WebBasicComponentTransferFilterOperation::
+                                 BasicComponentTransferFilterTypeBrightness,
+                             FilterOperation::BRIGHTNESS);
+COMPILE_ASSERT_MATCHING_ENUM(WebBasicComponentTransferFilterOperation::
+                                 BasicComponentTransferFilterTypeContrast,
+                             FilterOperation::CONTRAST);
 
 COMPILE_ASSERT_MATCHING_ENUM(WebFontDescription::GenericFamilyNone,
                              FontDescription::NoFamily);
