@@ -35,9 +35,9 @@ void paintImage(CGContextRef,
                 CGRect source);
 void paintBitmapContext(CGContextRef,
                         CGContextRef bitmapContext,
+                        CGFloat scaleFactor,
                         CGPoint destination,
-                        CGRect source,
-                        CGFloat scaleFactor);
+                        CGRect source);
 
 }  // namespace WebKit
 
