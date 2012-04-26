@@ -57,10 +57,11 @@ void paintImage(CGContextRef context,
 void paintBitmapContext(CGContextRef context,
                         CGContextRef bitmapContext,
                         CGPoint destination,
-                        CGRect source) {
+                        CGRect source,
+                        CGFloat scaleFactor) {
   RetainPtr<CGImageRef> image(AdoptCF,
                               CGBitmapContextCreateImage(bitmapContext));
-  paintImage(context, image.get(), 1, destination, source);
+  paintImage(context, image.get(), scaleFactor, destination, source);
 }
 
 }  // namespace WebKit
