@@ -27,10 +27,9 @@
 #include "Timer.h"
 #include <BlackBerryPlatformGraphics.h>
 #include <BlackBerryPlatformGuardedPointer.h>
+#include <pthread.h>
 #include <wtf/HashMap.h>
 #include <wtf/Vector.h>
-
-#include <pthread.h>
 
 namespace WebCore {
 class IntRect;
@@ -348,6 +347,9 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
   void renderContents(BlackBerry::Platform::Graphics::Buffer*,
                       const Platform::IntPoint& surfaceOffset,
                       const Platform::IntRect& contentsRect) const;
+  void renderContents(BlackBerry::Platform::Graphics::Drawable* /*drawable*/,
+                      double /*scale*/,
+                      const Platform::IntRect& /*contentsRect*/) const;
 
   void blitToWindow(const Platform::IntRect& dstRect,
                     const BlackBerry::Platform::Graphics::Buffer* srcBuffer,
