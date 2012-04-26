@@ -25,6 +25,8 @@
 
 namespace WTF {
 
+template <typename KeyTraits, typename MappedTraits>
+struct HashMapValueTraits;
 template <typename PairType>
 struct PairFirstExtractor;
 
@@ -48,7 +50,7 @@ class HashMap {
  private:
   typedef KeyTraitsArg KeyTraits;
   typedef MappedTraitsArg MappedTraits;
-  typedef PairHashTraits<KeyTraits, MappedTraits> ValueTraits;
+  typedef HashMapValueTraits<KeyTraits, MappedTraits> ValueTraits;
 
  public:
   typedef typename KeyTraits::TraitType KeyType;
@@ -205,6 +207,16 @@ class HashMap {
   };
 
   HashTableType m_impl;
+};
+
+template <typename KeyTraits, typename MappedTraits>
+struct HashMapValueTraits : PairHashTraits<KeyTraits, MappedTraits> {
+  static const bool hasIsEmptyValueFunction = true;
+  static bool isEmptyValue(
+      const typename PairHashTraits<KeyTraits, MappedTraits>::TraitType&
+          value) {
+    return isHashTraitsEmptyValue<KeyTraits>(value.first);
+  }
 };
 
 template <typename PairType>
