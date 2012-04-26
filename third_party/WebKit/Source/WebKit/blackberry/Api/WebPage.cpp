@@ -581,7 +581,7 @@ void WebPagePrivate::init(const WebString& pageGroupName) {
 }
 
 class DeferredTaskLoadManualScript
-    : public DeferredTask<&WebPagePrivate::m_wouldSetFocused> {
+    : public DeferredTask<&WebPagePrivate::m_wouldLoadManualScript> {
  public:
   explicit DeferredTaskLoadManualScript(WebPagePrivate* webPagePrivate,
                                         const KURL& url)
