@@ -34,38 +34,14 @@ class CSSSelectorList;
 
 // this class represents a selector for a StyleRule
 class CSSSelector {
-  WTF_MAKE_NONCOPYABLE(CSSSelector);
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  CSSSelector()
-      : m_relation(Descendant),
-        m_match(None),
-        m_pseudoType(PseudoNotParsed),
-        m_parsedNth(false),
-        m_isLastInSelectorList(false),
-        m_isLastInTagHistory(true),
-        m_hasRareData(false),
-        m_isForPage(false),
-        m_tag(anyQName()) {}
+  CSSSelector();
+  CSSSelector(const QualifiedName&);
+  CSSSelector(const CSSSelector&);
 
-  CSSSelector(const QualifiedName& qName)
-      : m_relation(Descendant),
-        m_match(None),
-        m_pseudoType(PseudoNotParsed),
-        m_parsedNth(false),
-        m_isLastInSelectorList(false),
-        m_isLastInTagHistory(true),
-        m_hasRareData(false),
-        m_isForPage(false),
-        m_tag(qName) {}
-
-  ~CSSSelector() {
-    if (m_hasRareData)
-      delete m_data.m_rareData;
-    else if (m_data.m_value)
-      m_data.m_value->deref();
-  }
+  ~CSSSelector();
 
   /**
    * Re-create selector text from selector's data
@@ -277,12 +253,13 @@ class CSSSelector {
   unsigned specificityForPage() const;
   void extractPseudoType() const;
 
-  struct RareData {
-    WTF_MAKE_NONCOPYABLE(RareData);
-    WTF_MAKE_FAST_ALLOCATED;
+  // Hide.
+  CSSSelector& operator=(const CSSSelector&);
 
-   public:
-    RareData(PassRefPtr<AtomicStringImpl> value);
+  struct RareData : public RefCounted<RareData> {
+    static PassRefPtr<RareData> create(PassRefPtr<AtomicStringImpl> value) {
+      return adoptRef(new RareData(value));
+    }
     ~RareData();
 
     bool parseNth();
@@ -295,6 +272,9 @@ class CSSSelector {
     QualifiedName m_attribute;  // used for attribute selector
     AtomicString m_argument;    // Used for :contains, :lang and :nth-*
     OwnPtr<CSSSelectorList> m_selectorList;  // Used for :-webkit-any and :not
+
+   private:
+    RareData(PassRefPtr<AtomicStringImpl> value);
   };
   void createRareData();
 
@@ -362,6 +342,54 @@ inline void move(PassOwnPtr<CSSSelector> from, CSSSelector* to) {
   // don't want the destructor to run since it will affect the copy we've just
   // made.
   fastDeleteSkippingDestructor(from.leakPtr());
+}
+
+inline CSSSelector::CSSSelector()
+    : m_relation(Descendant),
+      m_match(None),
+      m_pseudoType(PseudoNotParsed),
+      m_parsedNth(false),
+      m_isLastInSelectorList(false),
+      m_isLastInTagHistory(true),
+      m_hasRareData(false),
+      m_isForPage(false),
+      m_tag(anyQName()) {}
+
+inline CSSSelector::CSSSelector(const QualifiedName& qName)
+    : m_relation(Descendant),
+      m_match(None),
+      m_pseudoType(PseudoNotParsed),
+      m_parsedNth(false),
+      m_isLastInSelectorList(false),
+      m_isLastInTagHistory(true),
+      m_hasRareData(false),
+      m_isForPage(false),
+      m_tag(qName) {}
+
+inline CSSSelector::CSSSelector(const CSSSelector& o)
+    : m_relation(o.m_relation),
+      m_match(o.m_match),
+      m_pseudoType(o.m_pseudoType),
+      m_parsedNth(o.m_parsedNth),
+      m_isLastInSelectorList(o.m_isLastInSelectorList),
+      m_isLastInTagHistory(o.m_isLastInTagHistory),
+      m_hasRareData(o.m_hasRareData),
+      m_isForPage(o.m_isForPage),
+      m_tag(o.m_tag) {
+  if (o.m_hasRareData) {
+    m_data.m_rareData = o.m_data.m_rareData;
+    m_data.m_rareData->ref();
+  } else if (o.m_data.m_value) {
+    m_data.m_value = o.m_data.m_value;
+    m_data.m_value->ref();
+  }
+}
+
+inline CSSSelector::~CSSSelector() {
+  if (m_hasRareData)
+    m_data.m_rareData->deref();
+  else if (m_data.m_value)
+    m_data.m_value->deref();
 }
 
 }  // namespace WebCore
