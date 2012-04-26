@@ -53,6 +53,8 @@ enum AutocorrectionResponseType {
 class AlternativeTextClient {
  public:
   virtual ~AlternativeTextClient() {}
+  virtual void pageDestroyed() = 0;
+
   virtual void showCorrectionAlternative(
       AlternativeTextType,
       const FloatRect& boundingBoxOfReplacedString,
