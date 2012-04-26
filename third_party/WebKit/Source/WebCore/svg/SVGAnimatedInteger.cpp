@@ -82,13 +82,12 @@ void SVGAnimatedIntegerAnimator::calculateAnimatedInteger(
     SVGAnimationElement* animationElement,
     float percentage,
     unsigned repeatCount,
-    int& animatedInteger,
     int fromInteger,
-    int toInteger) {
+    int toInteger,
+    int& animatedInteger) {
   float animatedNumber = animatedInteger;
-  SVGAnimatedNumberAnimator::calculateAnimatedNumber(
-      animationElement, percentage, repeatCount, animatedNumber, fromInteger,
-      toInteger);
+  animationElement->animateAdditiveNumber(percentage, repeatCount, fromInteger,
+                                          toInteger, animatedNumber);
   animatedInteger = static_cast<int>(roundf(animatedNumber));
 }
 
@@ -108,7 +107,7 @@ void SVGAnimatedIntegerAnimator::calculateAnimatedValue(
       0, fromInteger, toInteger, animatedInteger, percentage, m_contextElement);
 
   calculateAnimatedInteger(m_animationElement, percentage, repeatCount,
-                           animatedInteger, fromInteger, toInteger);
+                           fromInteger, toInteger, animatedInteger);
 }
 
 float SVGAnimatedIntegerAnimator::calculateDistance(const String& fromString,

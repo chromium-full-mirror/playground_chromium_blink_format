@@ -58,9 +58,9 @@ class SVGAnimatedIntegerAnimator : public SVGAnimatedTypeAnimator {
   static void calculateAnimatedInteger(SVGAnimationElement*,
                                        float percentage,
                                        unsigned repeatCount,
-                                       int& animatedNumber,
-                                       int fromNumber,
-                                       int toNumber);
+                                       int fromInteger,
+                                       int toInteger,
+                                       int& animatedInteger);
 
   virtual PassOwnPtr<SVGAnimatedType> constructFromString(const String&);
   virtual PassOwnPtr<SVGAnimatedType> startAnimValAnimation(

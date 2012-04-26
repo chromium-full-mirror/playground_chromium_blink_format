@@ -91,11 +91,11 @@ void SVGAnimatedIntegerOptionalIntegerAnimator::addAnimatedTypes(
   ASSERT(from->type() == AnimatedIntegerOptionalInteger);
   ASSERT(from->type() == to->type());
 
-  pair<int, int>& fromNumberPair = from->integerOptionalInteger();
-  pair<int, int>& toNumberPair = to->integerOptionalInteger();
+  pair<int, int>& fromIntegerPair = from->integerOptionalInteger();
+  pair<int, int>& toIntegerPair = to->integerOptionalInteger();
 
-  toNumberPair.first += fromNumberPair.first;
-  toNumberPair.second += fromNumberPair.second;
+  toIntegerPair.first += fromIntegerPair.first;
+  toIntegerPair.second += fromIntegerPair.second;
 }
 
 void SVGAnimatedIntegerOptionalIntegerAnimator::calculateAnimatedValue(
@@ -115,11 +115,11 @@ void SVGAnimatedIntegerOptionalIntegerAnimator::calculateAnimatedValue(
       m_contextElement);
 
   SVGAnimatedIntegerAnimator::calculateAnimatedInteger(
-      m_animationElement, percentage, repeatCount, animatedIntegerPair.first,
-      fromIntegerPair.first, toIntegerPair.first);
+      m_animationElement, percentage, repeatCount, fromIntegerPair.first,
+      toIntegerPair.first, animatedIntegerPair.first);
   SVGAnimatedIntegerAnimator::calculateAnimatedInteger(
-      m_animationElement, percentage, repeatCount, animatedIntegerPair.second,
-      fromIntegerPair.second, toIntegerPair.second);
+      m_animationElement, percentage, repeatCount, fromIntegerPair.second,
+      toIntegerPair.second, animatedIntegerPair.second);
 }
 
 float SVGAnimatedIntegerOptionalIntegerAnimator::calculateDistance(

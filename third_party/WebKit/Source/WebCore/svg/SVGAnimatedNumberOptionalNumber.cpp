@@ -112,12 +112,12 @@ void SVGAnimatedNumberOptionalNumberAnimator::calculateAnimatedValue(
       0, fromNumberPair, toNumberPair, animatedNumberPair, percentage,
       m_contextElement);
 
-  SVGAnimatedNumberAnimator::calculateAnimatedNumber(
-      m_animationElement, percentage, repeatCount, animatedNumberPair.first,
-      fromNumberPair.first, toNumberPair.first);
-  SVGAnimatedNumberAnimator::calculateAnimatedNumber(
-      m_animationElement, percentage, repeatCount, animatedNumberPair.second,
-      fromNumberPair.second, toNumberPair.second);
+  m_animationElement->animateAdditiveNumber(
+      percentage, repeatCount, fromNumberPair.first, toNumberPair.first,
+      animatedNumberPair.first);
+  m_animationElement->animateAdditiveNumber(
+      percentage, repeatCount, fromNumberPair.second, toNumberPair.second,
+      animatedNumberPair.second);
 }
 
 float SVGAnimatedNumberOptionalNumberAnimator::calculateDistance(
