@@ -43,6 +43,7 @@ class DRTPrinter : public TestEventPrinter {
   void handleTextHeader() const;
   void handleTextFooter() const;
   void handleAudioHeader() const;
+  void handleAudioFooter() const;
   void handleImage(const char* actualHash,
                    const char* expectedHash,
                    const unsigned char* imageData,
@@ -60,6 +61,7 @@ class TestShellPrinter : public TestEventPrinter {
   void handleTextHeader() const;
   void handleTextFooter() const;
   void handleAudioHeader() const;
+  void handleAudioFooter() const;
   void handleImage(const char* actualHash,
                    const char* expectedHash,
                    const unsigned char* imageData,
@@ -94,10 +96,16 @@ void DRTPrinter::handleTextHeader() const {
 
 void DRTPrinter::handleTextFooter() const {
   printf("#EOF\n");
+  fprintf(stderr, "#EOF\n");
 }
 
 void DRTPrinter::handleAudioHeader() const {
   printf("Content-Type: audio/wav\n");
+}
+
+void DRTPrinter::handleAudioFooter() const {
+  printf("#EOF\n");
+  fprintf(stderr, "#EOF\n");
 }
 
 void DRTPrinter::handleImage(const char* actualHash,
@@ -121,11 +129,9 @@ void DRTPrinter::handleImage(const char* actualHash,
   }
 }
 
-void DRTPrinter::handleImageFooter() const {
+void DRTPrinter::handleTestFooter(bool) const {
   printf("#EOF\n");
 }
-
-void DRTPrinter::handleTestFooter(bool) const {}
 
 // ----------------------------------------------------------------
 
@@ -143,6 +149,10 @@ void TestShellPrinter::handleTextFooter() const {}
 
 void TestShellPrinter::handleAudioHeader() const {
   printf("Content-Type: audio/wav\n");
+}
+
+void TestShellPrinter::handleAudioFooter() const {
+  printf("\n");
 }
 
 void TestShellPrinter::handleImage(const char* actualHash,
@@ -167,8 +177,6 @@ void TestShellPrinter::handleImage(const char* actualHash,
   }
   printf("#MD5:%s\n", actualHash);
 }
-
-void TestShellPrinter::handleImageFooter() const {}
 
 void TestShellPrinter::handleTestFooter(bool dumpedAnything) const {
   if (dumpedAnything)

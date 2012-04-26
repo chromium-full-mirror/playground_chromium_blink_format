@@ -549,8 +549,7 @@ void TestShell::dump() {
                webArrayBufferView.byteLength(),
                stdout) != webArrayBufferView.byteLength())
       FATAL("Short write to stdout, disk full?\n");
-    printf("\n");
-
+    m_printer->handleAudioFooter();
     m_printer->handleTestFooter(true);
 
     fflush(stdout);
@@ -640,7 +639,6 @@ void TestShell::dump() {
 
     dumpImage(m_webViewHost->canvas());
   }
-  m_printer->handleImageFooter();
   m_printer->handleTestFooter(dumpedAnything);
   fflush(stdout);
   fflush(stderr);
