@@ -264,7 +264,7 @@ String StylePropertySet::get4Values(
       !bottom->value() || !left || !left->value())
     return String();
   if (top->value()->isInitialValue() || right->value()->isInitialValue() ||
-      bottom->value()->isInitialValue() || bottom->value()->isInitialValue())
+      bottom->value()->isInitialValue() || left->value()->isInitialValue())
     return String();
   if (top->isImportant() != right->isImportant() ||
       right->isImportant() != bottom->isImportant() ||
