@@ -542,7 +542,8 @@ class StringImpl {
   ALWAYS_INLINE size_t find(const char* s, unsigned index = 0) {
     return find(reinterpret_cast<const LChar*>(s), index);
   };
-  WTF_EXPORT_PRIVATE size_t find(StringImpl*, unsigned index = 0);
+  WTF_EXPORT_PRIVATE size_t find(StringImpl*);
+  WTF_EXPORT_PRIVATE size_t find(StringImpl*, unsigned index);
   size_t findIgnoringCase(const LChar*, unsigned index = 0);
   ALWAYS_INLINE size_t findIgnoringCase(const char* s, unsigned index = 0) {
     return findIgnoringCase(reinterpret_cast<const LChar*>(s), index);
