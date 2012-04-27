@@ -157,6 +157,9 @@ class InspectorPageAgent
                                         double fontScaleFactor,
                                         bool fitWindow);
   virtual void setShowPaintRects(ErrorString*, bool show);
+  virtual void getScriptExecutionStatus(ErrorString*,
+                                        PageCommandHandler::Result::Enum*);
+  virtual void setScriptExecutionDisabled(ErrorString*, bool);
 
   // InspectorInstrumentation API
   void didClearWindowObjectInWorld(Frame*, DOMWrapperWorld*);
