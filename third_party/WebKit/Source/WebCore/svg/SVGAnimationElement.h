@@ -221,6 +221,10 @@ class SVGAnimationElement : public SVGSMILElement,
  protected:
   SVGAnimationElement(const QualifiedName&, Document*);
 
+  void computeCSSPropertyValue(SVGElement*,
+                               CSSPropertyID,
+                               String& value,
+                               bool includeSMILProperties);
   virtual void determinePropertyValueTypes(const String& from,
                                            const String& to);
 
@@ -236,7 +240,7 @@ class SVGAnimationElement : public SVGSMILElement,
   String fromValue() const;
 
   String targetAttributeBaseValue();
-  void setTargetAttributeAnimatedValue(SVGAnimatedType*);
+  void setTargetAttributeAnimatedCSSValue(SVGAnimatedType*);
 
   // from SVGSMILElement
   virtual void startedActiveInterval();

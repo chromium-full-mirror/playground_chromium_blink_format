@@ -1202,7 +1202,8 @@ void StyleResolver::sortMatchedRules() {
   std::sort(m_matchedRules.begin(), m_matchedRules.end(), compareRules);
 }
 
-void StyleResolver::matchAllRules(MatchResult& result) {
+void StyleResolver::matchAllRules(MatchResult& result,
+                                  bool includeSMILProperties) {
   matchUARules(result);
 
   // Now we check user sheet rules.
@@ -1254,7 +1255,7 @@ void StyleResolver::matchAllRules(MatchResult& result) {
 
 #if ENABLE(SVG)
   // Now check SMIL animation override style.
-  if (m_matchAuthorAndUserStyles && m_styledElement &&
+  if (includeSMILProperties && m_matchAuthorAndUserStyles && m_styledElement &&
       m_styledElement->isSVGElement())
     addElementStyleProperties(result, static_cast<SVGElement*>(m_styledElement)
                                           ->animatedSMILStyleProperties(),
@@ -1820,7 +1821,7 @@ PassRefPtr<RenderStyle> StyleResolver::styleForElement(
   if (matchingBehavior == MatchOnlyUserAgentRules)
     matchUARules(matchResult);
   else
-    matchAllRules(matchResult);
+    matchAllRules(matchResult, matchingBehavior != MatchAllRulesExcludingSMIL);
 
   applyMatchedProperties(matchResult);
 

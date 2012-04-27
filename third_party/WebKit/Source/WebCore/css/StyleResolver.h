@@ -117,6 +117,7 @@ enum StyleSharingBehavior {
 
 enum RuleMatchingBehavior {
   MatchAllRules,
+  MatchAllRulesExcludingSMIL,
   MatchOnlyUserAgentRules,
 };
 
@@ -426,7 +427,7 @@ class StyleResolver {
                                  StylePropertySet*,
                                  bool isCacheable = true);
 
-  void matchAllRules(MatchResult&);
+  void matchAllRules(MatchResult&, bool includeSMILProperties);
   void matchUARules(MatchResult&);
   void matchUARules(MatchResult&, RuleSet*);
   void matchAuthorRules(MatchResult&, bool includeEmptyRules);

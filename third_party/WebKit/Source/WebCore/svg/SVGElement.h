@@ -112,6 +112,7 @@ class SVGElement : public StyledElement {
 
   StylePropertySet* animatedSMILStyleProperties() const;
   StylePropertySet* ensureAnimatedSMILStyleProperties();
+  void setUseOverrideComputedStyle(bool);
 
   virtual bool haveLoadedRequiredResources();
 
@@ -135,6 +136,13 @@ class SVGElement : public StyledElement {
 
  private:
   friend class SVGElementInstance;
+
+  RenderStyle* computedStyle(PseudoId = NOPSEUDO);
+  virtual RenderStyle* virtualComputedStyle(
+      PseudoId pseudoElementSpecifier = NOPSEUDO) {
+    return computedStyle(pseudoElementSpecifier);
+  }
+  virtual bool willRecalcStyle(StyleChange);
 
   virtual bool rendererIsNeeded(const NodeRenderingContext&) { return false; }
 
