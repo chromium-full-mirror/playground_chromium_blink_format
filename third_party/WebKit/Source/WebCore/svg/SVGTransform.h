@@ -41,8 +41,10 @@ class SVGTransform {
     SVG_TRANSFORM_SKEWY = 6
   };
 
+  enum ConstructionMode { ConstructIdentityTransform, ConstructZeroTransform };
+
   SVGTransform();
-  SVGTransform(SVGTransformType);
+  SVGTransform(SVGTransformType, ConstructionMode = ConstructIdentityTransform);
   explicit SVGTransform(const AffineTransform&);
 
   SVGTransformType type() const { return m_type; }

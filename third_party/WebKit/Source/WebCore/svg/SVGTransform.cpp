@@ -36,7 +36,11 @@ namespace WebCore {
 
 SVGTransform::SVGTransform() : m_type(SVG_TRANSFORM_UNKNOWN), m_angle(0) {}
 
-SVGTransform::SVGTransform(SVGTransformType type) : m_type(type), m_angle(0) {}
+SVGTransform::SVGTransform(SVGTransformType type, ConstructionMode mode)
+    : m_type(type), m_angle(0) {
+  if (mode == ConstructZeroTransform)
+    m_matrix = AffineTransform(0, 0, 0, 0, 0, 0);
+}
 
 SVGTransform::SVGTransform(const AffineTransform& matrix)
     : m_type(SVG_TRANSFORM_MATRIX), m_angle(0), m_matrix(matrix) {}

@@ -150,7 +150,8 @@ class SVGAnimationElement : public SVGSMILElement,
       AnimatedType& toList,
       AnimatedType& animatedList,
       float& percentage,
-      SVGElement* contextElement) {
+      SVGElement* contextElement,
+      bool resizeAnimatedListIfNeeded = true) {
     adjustFromToValues(parseTypeFromString, fromList, toList, animatedList,
                        percentage, contextElement);
 
@@ -173,7 +174,7 @@ class SVGAnimationElement : public SVGSMILElement,
     }
 
     ASSERT(!fromListSize || fromListSize == toListSize);
-    if (animatedList.size() < toListSize)
+    if (resizeAnimatedListIfNeeded && animatedList.size() < toListSize)
       animatedList.resize(toListSize);
 
     return true;
