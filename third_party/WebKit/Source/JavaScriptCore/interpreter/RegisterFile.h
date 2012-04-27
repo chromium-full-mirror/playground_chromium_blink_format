@@ -66,14 +66,15 @@ class RegisterFile {
   RegisterFile(size_t capacity = defaultCapacity);
   ~RegisterFile();
 
-  void gatherConservativeRoots(ConservativeRoots&);
-  void gatherConservativeRoots(ConservativeRoots&, DFGCodeBlocks&);
+  void gatherConservativeRoots(JSGlobalData&, ConservativeRoots&);
+  void gatherConservativeRoots(JSGlobalData&,
+                               ConservativeRoots&,
+                               DFGCodeBlocks&);
 
   Register* begin() const {
     return static_cast<Register*>(m_reservation.base());
   }
-  Register* end() const { return m_end; }
-  size_t size() const { return end() - begin(); }
+  Register* commitEnd() const { return m_commitEnd; }
 
   bool grow(Register*);
   void shrink(Register*);
@@ -81,7 +82,7 @@ class RegisterFile {
   static size_t committedByteCount();
   static void initializeThreading();
 
-  Register* const* addressOfEnd() const { return &m_end; }
+  Register* const* addressOfEnd() const { return &m_commitEnd; }
 
  private:
   friend class LLIntOffsetsExtractor;
@@ -89,32 +90,28 @@ class RegisterFile {
   bool growSlowCase(Register*);
   void releaseExcessCapacity();
   void addToCommittedByteCount(long);
-  Register* m_end;
   Register* m_commitEnd;
   PageReservation m_reservation;
 };
 
-inline RegisterFile::RegisterFile(size_t capacity) : m_end(0) {
+inline RegisterFile::RegisterFile(size_t capacity) {
   ASSERT(capacity && isPageAligned(capacity));
 
   m_reservation = PageReservation::reserve(
       roundUpAllocationSize(capacity * sizeof(Register), commitSize),
       OSAllocator::JSVMStackPages);
-  m_end = static_cast<Register*>(m_reservation.base());
   m_commitEnd = static_cast<Register*>(m_reservation.base());
 }
 
 inline void RegisterFile::shrink(Register* newEnd) {
-  if (newEnd >= m_end)
-    return;
-  m_end = newEnd;
-  if (m_end == m_reservation.base() &&
+  ASSERT(newEnd <= m_commitEnd);
+  if (newEnd == m_reservation.base() &&
       (m_commitEnd - begin()) >= maxExcessCapacity)
     releaseExcessCapacity();
 }
 
 inline bool RegisterFile::grow(Register* newEnd) {
-  if (newEnd <= m_end)
+  if (newEnd <= m_commitEnd)
     return true;
   return growSlowCase(newEnd);
 }

@@ -74,7 +74,7 @@ ALWAYS_INLINE ExecState* arityCheckFor(ExecState* exec,
     dst[i] = jsUndefined();
 
   ExecState* newExec = ExecState::create(dst);
-  ASSERT((void*)newExec <= registerFile->end());
+  ASSERT((void*)newExec <= registerFile->commitEnd());
   return newExec;
 }
 
