@@ -48,30 +48,26 @@ DOMDataStoreHandle::~DOMDataStoreHandle() {
   V8BindingPerIsolateData::current()->unregisterDOMDataStore(m_store.get());
 }
 
-static inline DOMDataStore& getDOMDataStore() {
-  return DOMData::getCurrentStore();
-}
-
 void enableFasterDOMStoreAccess() {}
 
-DOMNodeMapping& getDOMNodeMap() {
-  return getDOMDataStore().domNodeMap();
+DOMNodeMapping& getDOMNodeMap(v8::Isolate* isolate) {
+  return DOMData::getCurrentStore(isolate).domNodeMap();
 }
 
-DOMNodeMapping& getActiveDOMNodeMap() {
-  return getDOMDataStore().activeDomNodeMap();
+DOMNodeMapping& getActiveDOMNodeMap(v8::Isolate* isolate) {
+  return DOMData::getCurrentStore(isolate).activeDomNodeMap();
 }
 
-DOMWrapperMap<void>& getDOMObjectMap() {
-  return getDOMDataStore().domObjectMap();
+DOMWrapperMap<void>& getDOMObjectMap(v8::Isolate* isolate) {
+  return DOMData::getCurrentStore(isolate).domObjectMap();
 }
 
-DOMWrapperMap<void>& getActiveDOMObjectMap() {
-  return getDOMDataStore().activeDomObjectMap();
+DOMWrapperMap<void>& getActiveDOMObjectMap(v8::Isolate* isolate) {
+  return DOMData::getCurrentStore(isolate).activeDomObjectMap();
 }
 
 void removeAllDOMObjects() {
-  DOMDataStore& store = getDOMDataStore();
+  DOMDataStore& store = DOMData::getCurrentStore();
 
   v8::HandleScope scope;
 

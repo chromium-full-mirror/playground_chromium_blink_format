@@ -56,7 +56,7 @@ class DOMData {
       DOMDataStore* store,
       AbstractWeakReferenceMap<T, v8::Object>& domMap);
 
-  static DOMDataStore& getCurrentStore();
+  static DOMDataStore& getCurrentStore(v8::Isolate* = 0);
 
  private:
   DOMData();
