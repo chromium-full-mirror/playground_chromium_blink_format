@@ -371,7 +371,7 @@ TEST_F(SelectPopupMenuTest, ClickItem) {
 // Tests that moving the mouse over an item and then clicking outside the select
 // popup
 // leaves the seleted item unchanged.
-TEST_F(SelectPopupMenuTest, DISABLED_MouseOverItemClickOutside) {
+TEST_F(SelectPopupMenuTest, MouseOverItemClickOutside) {
   showPopup();
 
   // Y of 18 to be on the item at index 1 (12 font plus border and more to be
@@ -394,7 +394,7 @@ TEST_F(SelectPopupMenuTest, DISABLED_MouseOverItemClickOutside) {
 // Tests that selecting an item with the keyboard and then clicking outside the
 // select
 // popup does select that item.
-TEST_F(SelectPopupMenuTest, DISABLED_SelectItemWithKeyboardItemClickOutside) {
+TEST_F(SelectPopupMenuTest, SelectItemWithKeyboardItemClickOutside) {
   showPopup();
 
   // Simulate selecting the 2nd item by pressing Down, Down.
@@ -462,7 +462,7 @@ TEST_F(SelectPopupMenuTest, DISABLED_SelectItemEventFire) {
                std::string(element.innerText().utf8()).c_str());
 }
 
-TEST_F(SelectPopupMenuTest, DISABLED_SelectItemKeyEvent) {
+TEST_F(SelectPopupMenuTest, FLAKY_SelectItemKeyEvent) {
   registerMockedURLLoad("select_event.html");
   m_webView->settings()->setJavaScriptEnabled(true);
   loadFrame(m_webView->mainFrame(), "select_event.html");
@@ -488,7 +488,7 @@ TEST_F(SelectPopupMenuTest, DISABLED_SelectItemKeyEvent) {
   EXPECT_STREQ("change", std::string(element.innerText().utf8()).c_str());
 }
 
-TEST_F(SelectPopupMenuTest, DISABLED_SelectItemRemoveSelectOnChange) {
+TEST_F(SelectPopupMenuTest, SelectItemRemoveSelectOnChange) {
   // Make sure no crash, even if select node is removed on 'change' event
   // handler.
   registerMockedURLLoad("select_event_remove_on_change.html");
@@ -516,7 +516,7 @@ TEST_F(SelectPopupMenuTest, DISABLED_SelectItemRemoveSelectOnChange) {
   EXPECT_STREQ("change", std::string(element.innerText().utf8()).c_str());
 }
 
-TEST_F(SelectPopupMenuTest, DISABLED_SelectItemRemoveSelectOnClick) {
+TEST_F(SelectPopupMenuTest, SelectItemRemoveSelectOnClick) {
   // Make sure no crash, even if select node is removed on 'click' event
   // handler.
   registerMockedURLLoad("select_event_remove_on_click.html");
