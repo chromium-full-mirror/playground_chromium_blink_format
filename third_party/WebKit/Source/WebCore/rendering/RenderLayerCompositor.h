@@ -312,10 +312,11 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   // collecting an array of child layers for the current compositing layer.
   void rebuildCompositingLayerTree(
       RenderLayer*,
-      Vector<GraphicsLayer*>& childGraphicsLayersOfEnclosingLayer);
+      Vector<GraphicsLayer*>& childGraphicsLayersOfEnclosingLayer,
+      int depth);
 
   // Recurses down the tree, updating layer geometry only.
-  void updateLayerTreeGeometry(RenderLayer*);
+  void updateLayerTreeGeometry(RenderLayer*, int depth);
 
   // Hook compositing layers together
   void setCompositingParent(RenderLayer* childLayer, RenderLayer* parentLayer);
@@ -366,7 +367,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
 
 #if !LOG_DISABLED
   const char* reasonForCompositing(const RenderLayer*);
-  void logLayerInfo(const RenderLayer*);
+  void logLayerInfo(const RenderLayer*, int depth);
 #endif
 
  private:
@@ -418,7 +419,8 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   int m_secondaryCompositedLayerCount;  // count of layers that have to be
                                         // composited because of stacking or
                                         // overlap.
-  double m_backingAreaMegaPixels;
+  double m_obligatoryBackingAreaMegaPixels;
+  double m_secondaryBackingAreaMegaPixels;
 #endif
 };
 
