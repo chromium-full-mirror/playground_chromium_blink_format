@@ -291,7 +291,7 @@ class SelectPopupMenuTest : public testing::Test {
 
 // Tests that show/hide and repeats.  Select popups are reused in web pages when
 // they are reopened, that what this is testing.
-TEST_F(SelectPopupMenuTest, DISABLED_ShowThenHide) {
+TEST_F(SelectPopupMenuTest, ShowThenHide) {
   for (int i = 0; i < 3; i++) {
     showPopup();
     hidePopup();
@@ -301,13 +301,13 @@ TEST_F(SelectPopupMenuTest, DISABLED_ShowThenHide) {
 // Tests that showing a select popup and deleting it does not cause problem.
 // This happens in real-life if a page navigates while a select popup is
 // showing.
-TEST_F(SelectPopupMenuTest, DISABLED_ShowThenDelete) {
+TEST_F(SelectPopupMenuTest, ShowThenDelete) {
   showPopup();
   // Nothing else to do, TearDown() deletes the popup.
 }
 
 // Tests that losing focus closes the select popup.
-TEST_F(SelectPopupMenuTest, DISABLED_ShowThenLoseFocus) {
+TEST_F(SelectPopupMenuTest, ShowThenLoseFocus) {
   showPopup();
   // Simulate losing focus.
   m_webView->setFocus(false);
@@ -317,7 +317,7 @@ TEST_F(SelectPopupMenuTest, DISABLED_ShowThenLoseFocus) {
 }
 
 // Tests that pressing ESC closes the popup.
-TEST_F(SelectPopupMenuTest, DISABLED_ShowThenPressESC) {
+TEST_F(SelectPopupMenuTest, ShowThenPressESC) {
   showPopup();
   simulateKeyDownEvent(VKEY_ESCAPE);
   // Popup should have closed.
@@ -325,7 +325,7 @@ TEST_F(SelectPopupMenuTest, DISABLED_ShowThenPressESC) {
 }
 
 // Tests selecting an item with the arrows and enter/esc/tab.
-TEST_F(SelectPopupMenuTest, DISABLED_SelectWithKeys) {
+TEST_F(SelectPopupMenuTest, SelectWithKeys) {
   showPopup();
   // Simulate selecting the 2nd item by pressing Down, Down, enter.
   simulateKeyDownEvent(VKEY_DOWN);
@@ -353,7 +353,7 @@ TEST_F(SelectPopupMenuTest, DISABLED_SelectWithKeys) {
 
 // Tests that selecting an item with the mouse does select the item and close
 // the popup.
-TEST_F(SelectPopupMenuTest, DISABLED_ClickItem) {
+TEST_F(SelectPopupMenuTest, ClickItem) {
   showPopup();
 
   // Y of 18 to be on the item at index 1 (12 font plus border and more to be
