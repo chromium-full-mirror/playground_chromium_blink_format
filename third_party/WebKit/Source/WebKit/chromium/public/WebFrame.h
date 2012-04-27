@@ -456,6 +456,8 @@ class WebFrame {
 
   virtual void selectRange(const WebPoint& start, const WebPoint& end) = 0;
 
+  virtual void selectRange(const WebRange&) = 0;
+
   // Printing ------------------------------------------------------------
 
   // Reformats the WebFrame for printing. pageSize is the page size in
