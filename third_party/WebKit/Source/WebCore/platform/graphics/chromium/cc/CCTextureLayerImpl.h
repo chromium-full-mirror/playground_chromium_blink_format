@@ -41,7 +41,6 @@ class CCTextureLayerImpl : public CCLayerImpl {
                            const CCSharedQuadState*,
                            bool& hadMissingTiles) OVERRIDE;
 
-  virtual void willDraw(LayerRendererChromium*) OVERRIDE;
   virtual void didLoseContext() OVERRIDE;
 
   virtual void dumpLayerProperties(TextStream&, int indent) const OVERRIDE;
@@ -53,7 +52,6 @@ class CCTextureLayerImpl : public CCLayerImpl {
   }
   void setFlipped(bool flipped) { m_flipped = flipped; }
   void setUVRect(const FloatRect& rect) { m_uvRect = rect; }
-  void setIOSurfaceProperties(const IntSize&, unsigned ioSurfaceId);
 
  private:
   explicit CCTextureLayerImpl(int);
@@ -66,12 +64,6 @@ class CCTextureLayerImpl : public CCLayerImpl {
   bool m_premultipliedAlpha;
   bool m_flipped;
   FloatRect m_uvRect;
-
-  // Internals for IOSurface-backed textures.
-  unsigned m_ioSurfaceId;
-  IntSize m_ioSurfaceSize;
-  bool m_ioSurfaceChanged;
-  unsigned m_ioSurfaceTextureId;
 };
 }
 

@@ -272,11 +272,8 @@ class LayerRendererChromium {
                          FragmentShaderRGBATexFlipAlpha>
       TextureProgramFlip;
   typedef ProgramBinding<VertexShaderPosTexTransform,
-                         FragmentShaderRGBATexRectAlpha>
-      TextureIOSurfaceProgram;
-  typedef ProgramBinding<VertexShaderPosTexTransform,
                          FragmentShaderRGBATexRectFlipAlpha>
-      TextureIOSurfaceProgramFlip;
+      TextureIOSurfaceProgram;
 
   // Video shaders.
   typedef ProgramBinding<VertexShaderVideoTransform,
@@ -309,7 +306,6 @@ class LayerRendererChromium {
   const TextureProgram* textureProgram();
   const TextureProgramFlip* textureProgramFlip();
   const TextureIOSurfaceProgram* textureIOSurfaceProgram();
-  const TextureIOSurfaceProgramFlip* textureIOSurfaceProgramFlip();
 
   const VideoYUVProgram* videoYUVProgram();
   const VideoStreamTextureProgram* videoStreamTextureProgram();
@@ -334,7 +330,6 @@ class LayerRendererChromium {
   OwnPtr<TextureProgram> m_textureProgram;
   OwnPtr<TextureProgramFlip> m_textureProgramFlip;
   OwnPtr<TextureIOSurfaceProgram> m_textureIOSurfaceProgram;
-  OwnPtr<TextureIOSurfaceProgramFlip> m_textureIOSurfaceProgramFlip;
 
   OwnPtr<VideoYUVProgram> m_videoYUVProgram;
   OwnPtr<VideoStreamTextureProgram> m_videoStreamTextureProgram;

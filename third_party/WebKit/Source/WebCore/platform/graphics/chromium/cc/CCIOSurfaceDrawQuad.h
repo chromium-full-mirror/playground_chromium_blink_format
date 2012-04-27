@@ -37,22 +37,18 @@ class CCIOSurfaceDrawQuad : public CCDrawQuad {
  public:
   static PassOwnPtr<CCIOSurfaceDrawQuad> create(const CCSharedQuadState*,
                                                 const IntRect&,
-                                                bool flipped,
                                                 const IntSize& ioSurfaceSize,
                                                 unsigned ioSurfaceTextureId);
 
-  bool flipped() const { return m_flipped; }
   const IntSize& ioSurfaceSize() const { return m_ioSurfaceSize; }
   unsigned ioSurfaceTextureId() const { return m_ioSurfaceTextureId; }
 
  private:
   CCIOSurfaceDrawQuad(const CCSharedQuadState*,
                       const IntRect&,
-                      bool flipped,
                       const IntSize& ioSurfaceSize,
                       unsigned ioSurfaceTextureId);
 
-  bool m_flipped;
   IntSize m_ioSurfaceSize;
   unsigned m_ioSurfaceTextureId;
 };
