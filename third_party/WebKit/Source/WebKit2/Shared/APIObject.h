@@ -120,7 +120,10 @@ class APIObject : public RefCounted<APIObject> {
 
     // Platform specific
     TypeEditCommandProxy,
-    TypeView
+    TypeView,
+#if USE(SOUP)
+    TypeSoupRequestManager,
+#endif
   };
 
   virtual ~APIObject() {}
