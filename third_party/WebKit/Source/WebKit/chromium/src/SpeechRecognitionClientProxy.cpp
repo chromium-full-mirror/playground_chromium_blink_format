@@ -118,8 +118,8 @@ void SpeechRecognitionClientProxy::didReceiveResult(
   Vector<RefPtr<SpeechRecognitionResult>> resultHistoryVector(
       resultHistory.size());
   for (size_t i = 0; i < resultHistory.size(); ++i)
-    resultHistoryVector.append(
-        static_cast<PassRefPtr<SpeechRecognitionResult>>(resultHistory[i]));
+    resultHistoryVector[i] =
+        static_cast<PassRefPtr<SpeechRecognitionResult>>(resultHistory[i]);
 
   recognition->didReceiveResult(
       result, resultIndex,
@@ -142,8 +142,8 @@ void SpeechRecognitionClientProxy::didDeleteResult(
   Vector<RefPtr<SpeechRecognitionResult>> resultHistoryVector(
       resultHistory.size());
   for (size_t i = 0; i < resultHistory.size(); ++i)
-    resultHistoryVector.append(
-        static_cast<PassRefPtr<SpeechRecognitionResult>>(resultHistory[i]));
+    resultHistoryVector[i] =
+        static_cast<PassRefPtr<SpeechRecognitionResult>>(resultHistory[i]);
 
   recognition->didDeleteResult(
       resultIndex, SpeechRecognitionResultList::create(resultHistoryVector));
