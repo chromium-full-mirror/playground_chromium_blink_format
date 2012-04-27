@@ -190,8 +190,6 @@ class V8Proxy {
   // Returns the window object associated with a context.
   static DOMWindow* retrieveWindow(v8::Handle<v8::Context>);
 
-  static DOMWindow* retriveWindowForCallingCOntext();
-
   // Returns V8Proxy object of the currently executing context.
   static V8Proxy* retrieve();
   // Returns V8Proxy object associated with a frame.
