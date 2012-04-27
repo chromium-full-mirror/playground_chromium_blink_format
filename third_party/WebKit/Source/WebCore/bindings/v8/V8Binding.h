@@ -101,8 +101,9 @@ class V8BindingPerIsolateData {
     return static_cast<V8BindingPerIsolateData*>(isolate->GetData());
   }
 
-  static V8BindingPerIsolateData* current() {
-    return get(v8::Isolate::GetCurrent());
+  static V8BindingPerIsolateData* current(v8::Isolate* isolate = 0) {
+    return isolate ? static_cast<V8BindingPerIsolateData*>(isolate->GetData())
+                   : get(v8::Isolate::GetCurrent());
   }
   static void dispose(v8::Isolate*);
 
@@ -243,9 +244,7 @@ inline v8::Local<v8::String> v8ExternalString(const String& string,
   if (!stringImpl)
     return v8::String::Empty();
 
-  V8BindingPerIsolateData* data =
-      isolate ? static_cast<V8BindingPerIsolateData*>(isolate->GetData())
-              : V8BindingPerIsolateData::current();
+  V8BindingPerIsolateData* data = V8BindingPerIsolateData::current(isolate);
   return data->stringCache()->v8ExternalString(stringImpl);
 }
 
