@@ -74,7 +74,7 @@ class ScrollingTreeNode {
   }
 
   bool canHaveScrollbars() const {
-    return m_horizontalScrollbarMode != ScrollbarAlwaysOff &&
+    return m_horizontalScrollbarMode != ScrollbarAlwaysOff ||
            m_verticalScrollbarMode != ScrollbarAlwaysOff;
   }
 
