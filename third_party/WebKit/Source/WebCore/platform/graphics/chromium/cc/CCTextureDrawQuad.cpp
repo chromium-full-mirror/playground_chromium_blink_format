@@ -35,12 +35,9 @@ PassOwnPtr<CCTextureDrawQuad> CCTextureDrawQuad::create(
     unsigned textureId,
     bool premultipliedAlpha,
     const FloatRect& uvRect,
-    bool flipped,
-    const IntSize& ioSurfaceSize,
-    unsigned ioSurfaceTextureId) {
+    bool flipped) {
   return adoptPtr(new CCTextureDrawQuad(sharedQuadState, quadRect, textureId,
-                                        premultipliedAlpha, uvRect, flipped,
-                                        ioSurfaceSize, ioSurfaceTextureId));
+                                        premultipliedAlpha, uvRect, flipped));
 }
 
 CCTextureDrawQuad::CCTextureDrawQuad(const CCSharedQuadState* sharedQuadState,
@@ -48,14 +45,10 @@ CCTextureDrawQuad::CCTextureDrawQuad(const CCSharedQuadState* sharedQuadState,
                                      unsigned textureId,
                                      bool premultipliedAlpha,
                                      const FloatRect& uvRect,
-                                     bool flipped,
-                                     const IntSize& ioSurfaceSize,
-                                     unsigned ioSurfaceTextureId)
+                                     bool flipped)
     : CCDrawQuad(sharedQuadState, CCDrawQuad::TextureContent, quadRect),
       m_textureId(textureId),
       m_premultipliedAlpha(premultipliedAlpha),
       m_uvRect(uvRect),
-      m_flipped(flipped),
-      m_ioSurfaceSize(ioSurfaceSize),
-      m_ioSurfaceTextureId(ioSurfaceTextureId) {}
+      m_flipped(flipped) {}
 }

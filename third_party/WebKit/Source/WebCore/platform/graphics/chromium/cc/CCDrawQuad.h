@@ -32,6 +32,7 @@ namespace WebCore {
 
 class CCCheckerboardDrawQuad;
 class CCDebugBorderDrawQuad;
+class CCIOSurfaceDrawQuad;
 class CCRenderSurfaceDrawQuad;
 class CCSolidColorDrawQuad;
 class CCTextureDrawQuad;
@@ -76,6 +77,7 @@ class CCDrawQuad {
     Invalid,
     Checkerboard,
     DebugBorder,
+    IOSurfaceContent,
     RenderSurface,
     TextureContent,
     SolidColor,
@@ -87,6 +89,7 @@ class CCDrawQuad {
 
   const CCCheckerboardDrawQuad* toCheckerboardDrawQuad() const;
   const CCDebugBorderDrawQuad* toDebugBorderDrawQuad() const;
+  const CCIOSurfaceDrawQuad* toIOSurfaceDrawQuad() const;
   const CCRenderSurfaceDrawQuad* toRenderSurfaceDrawQuad() const;
   const CCSolidColorDrawQuad* toSolidColorDrawQuad() const;
   const CCTextureDrawQuad* toTextureDrawQuad() const;
