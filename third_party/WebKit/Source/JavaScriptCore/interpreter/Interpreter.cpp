@@ -1165,7 +1165,7 @@ NEVER_INLINE HandlerInfo* Interpreter::throwException(CallFrame*& callFrame,
   CodeBlock* codeBlock = callFrame->codeBlock();
   bool isInterrupt = false;
 
-  ASSERT(exceptionValue.isEmpty());
+  ASSERT(!exceptionValue.isEmpty());
   ASSERT(!exceptionValue.isCell() || exceptionValue.asCell());
   // This shouldn't be possible (hence the assertions), but we're already in the
   // slowest of
