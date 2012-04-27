@@ -33,6 +33,7 @@
 namespace JSC {
 
 class JSString;
+class JSRopeString;
 class LLIntOffsetsExtractor;
 
 JSString* jsEmptyString(JSGlobalData*);
@@ -71,50 +72,19 @@ JSString* jsNontrivialString(ExecState*, const char*);
 JSString* jsOwnedString(JSGlobalData*, const UString&);
 JSString* jsOwnedString(ExecState*, const UString&);
 
-JSString* jsStringBuilder(JSGlobalData*);
+JSRopeString* jsStringBuilder(JSGlobalData*);
 
 class JSString : public JSCell {
  public:
   friend class JIT;
   friend class JSGlobalData;
   friend class SpecializedThunkJIT;
+  friend class JSRopeString;
   friend struct ThunkHelpers;
-  friend JSString* jsStringBuilder(JSGlobalData*);
 
   typedef JSCell Base;
 
   static void destroy(JSCell*);
-
-  class RopeBuilder {
-   public:
-    RopeBuilder(JSGlobalData& globalData)
-        : m_globalData(globalData),
-          m_jsString(jsStringBuilder(&globalData)),
-          m_index(0) {}
-
-    void append(JSString* jsString) {
-      if (m_index == JSString::s_maxInternalRopeLength)
-        expand();
-      m_jsString->m_fibers[m_index++].set(m_globalData, m_jsString, jsString);
-      m_jsString->m_length += jsString->m_length;
-      m_jsString->m_is8Bit = m_jsString->m_is8Bit && jsString->m_is8Bit;
-    }
-
-    JSString* release() {
-      JSString* tmp = m_jsString;
-      m_jsString = 0;
-      return tmp;
-    }
-
-    unsigned length() { return m_jsString->m_length; }
-
-   private:
-    void expand();
-
-    JSGlobalData& m_globalData;
-    JSString* m_jsString;
-    size_t m_index;
-  };
 
  private:
   JSString(JSGlobalData& globalData, PassRefPtr<StringImpl> value)
@@ -122,12 +92,6 @@ class JSString : public JSCell {
 
   JSString(JSGlobalData& globalData)
       : JSCell(globalData, globalData.stringStructure.get()) {}
-
-  void finishCreation(JSGlobalData& globalData) {
-    Base::finishCreation(globalData);
-    m_length = 0;
-    m_is8Bit = true;
-  }
 
   void finishCreation(JSGlobalData& globalData, size_t length) {
     ASSERT(!m_value.isNull());
@@ -143,6 +107,145 @@ class JSString : public JSCell {
     m_is8Bit = m_value.impl()->is8Bit();
     Heap::heap(this)->reportExtraMemoryCost(cost);
   }
+
+ protected:
+  void finishCreation(JSGlobalData& globalData) {
+    Base::finishCreation(globalData);
+    m_length = 0;
+    m_is8Bit = true;
+  }
+
+ public:
+  static JSString* create(JSGlobalData& globalData,
+                          PassRefPtr<StringImpl> value) {
+    ASSERT(value);
+    size_t length = value->length();
+    size_t cost = value->cost();
+    JSString* newString = new (NotNull, allocateCell<JSString>(globalData.heap))
+        JSString(globalData, value);
+    newString->finishCreation(globalData, length, cost);
+    return newString;
+  }
+  static JSString* createHasOtherOwner(JSGlobalData& globalData,
+                                       PassRefPtr<StringImpl> value) {
+    ASSERT(value);
+    size_t length = value->length();
+    JSString* newString = new (NotNull, allocateCell<JSString>(globalData.heap))
+        JSString(globalData, value);
+    newString->finishCreation(globalData, length);
+    return newString;
+  }
+
+  const UString& value(ExecState*) const;
+  const UString& tryGetValue() const;
+  unsigned length() { return m_length; }
+
+  JSValue toPrimitive(ExecState*, PreferredPrimitiveType) const;
+  JS_EXPORT_PRIVATE bool toBoolean(ExecState*) const;
+  bool getPrimitiveNumber(ExecState*, double& number, JSValue&) const;
+  JSObject* toObject(ExecState*, JSGlobalObject*) const;
+  double toNumber(ExecState*) const;
+
+  bool getStringPropertySlot(ExecState*,
+                             const Identifier& propertyName,
+                             PropertySlot&);
+  bool getStringPropertySlot(ExecState*, unsigned propertyName, PropertySlot&);
+  bool getStringPropertyDescriptor(ExecState*,
+                                   const Identifier& propertyName,
+                                   PropertyDescriptor&);
+
+  bool canGetIndex(unsigned i) { return i < m_length; }
+  JSString* getIndex(ExecState*, unsigned);
+
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
+                                    JSValue proto) {
+    return Structure::create(globalData, globalObject, proto,
+                             TypeInfo(StringType, OverridesGetOwnPropertySlot),
+                             &s_info);
+  }
+
+  static size_t offsetOfLength() { return OBJECT_OFFSETOF(JSString, m_length); }
+  static size_t offsetOfValue() { return OBJECT_OFFSETOF(JSString, m_value); }
+
+  static JS_EXPORTDATA const ClassInfo s_info;
+
+  static void visitChildren(JSCell*, SlotVisitor&);
+
+ protected:
+  bool isRope() const { return m_value.isNull(); }
+  bool is8Bit() const { return m_is8Bit; }
+
+  // A string is represented either by a UString or a rope of fibers.
+  bool m_is8Bit : 1;
+  unsigned m_length;
+  mutable UString m_value;
+
+ private:
+  friend class LLIntOffsetsExtractor;
+
+  static JSObject* toThisObject(JSCell*, ExecState*);
+
+  // Actually getPropertySlot, not getOwnPropertySlot (see JSCell).
+  static bool getOwnPropertySlot(JSCell*,
+                                 ExecState*,
+                                 const Identifier& propertyName,
+                                 PropertySlot&);
+  static bool getOwnPropertySlotByIndex(JSCell*,
+                                        ExecState*,
+                                        unsigned propertyName,
+                                        PropertySlot&);
+
+  UString& string() {
+    ASSERT(!isRope());
+    return m_value;
+  }
+
+  friend JSValue jsString(ExecState*, JSString*, JSString*);
+  friend JSString* jsSubstring(ExecState*,
+                               JSString*,
+                               unsigned offset,
+                               unsigned length);
+};
+
+class JSRopeString : public JSString {
+  friend class JSString;
+
+  friend JSRopeString* jsStringBuilder(JSGlobalData*);
+
+  class RopeBuilder {
+   public:
+    RopeBuilder(JSGlobalData& globalData)
+        : m_globalData(globalData),
+          m_jsString(jsStringBuilder(&globalData)),
+          m_index(0) {}
+
+    void append(JSString* jsString) {
+      if (m_index == JSRopeString::s_maxInternalRopeLength)
+        expand();
+      m_jsString->m_fibers[m_index++].set(m_globalData, m_jsString, jsString);
+      m_jsString->m_length += jsString->m_length;
+      m_jsString->m_is8Bit = m_jsString->m_is8Bit && jsString->m_is8Bit;
+    }
+
+    JSRopeString* release() {
+      JSRopeString* tmp = m_jsString;
+      m_jsString = 0;
+      return tmp;
+    }
+
+    unsigned length() { return m_jsString->m_length; }
+
+   private:
+    void expand();
+
+    JSGlobalData& m_globalData;
+    JSRopeString* m_jsString;
+    size_t m_index;
+  };
+
+ private:
+  JSRopeString(JSGlobalData& globalData) : JSString(globalData) {}
 
   void finishCreation(JSGlobalData& globalData, JSString* s1, JSString* s2) {
     Base::finishCreation(globalData);
@@ -164,29 +267,25 @@ class JSString : public JSCell {
     m_fibers[2].set(globalData, this, s3);
   }
 
-  static JSString* createNull(JSGlobalData& globalData) {
-    JSString* newString = new (NotNull, allocateCell<JSString>(globalData.heap))
-        JSString(globalData);
+  void finishCreation(JSGlobalData& globalData) {
+    JSString::finishCreation(globalData);
+  }
+
+  static JSRopeString* createNull(JSGlobalData& globalData) {
+    JSRopeString* newString =
+        new (NotNull, allocateCell<JSRopeString>(globalData.heap))
+            JSRopeString(globalData);
     newString->finishCreation(globalData);
     return newString;
   }
 
  public:
   static JSString* create(JSGlobalData& globalData,
-                          PassRefPtr<StringImpl> value) {
-    ASSERT(value);
-    size_t length = value->length();
-    size_t cost = value->cost();
-    JSString* newString = new (NotNull, allocateCell<JSString>(globalData.heap))
-        JSString(globalData, value);
-    newString->finishCreation(globalData, length, cost);
-    return newString;
-  }
-  static JSString* create(JSGlobalData& globalData,
                           JSString* s1,
                           JSString* s2) {
-    JSString* newString = new (NotNull, allocateCell<JSString>(globalData.heap))
-        JSString(globalData);
+    JSRopeString* newString =
+        new (NotNull, allocateCell<JSRopeString>(globalData.heap))
+            JSRopeString(globalData);
     newString->finishCreation(globalData, s1, s2);
     return newString;
   }
@@ -194,108 +293,29 @@ class JSString : public JSCell {
                           JSString* s1,
                           JSString* s2,
                           JSString* s3) {
-    JSString* newString = new (NotNull, allocateCell<JSString>(globalData.heap))
-        JSString(globalData);
+    JSRopeString* newString =
+        new (NotNull, allocateCell<JSRopeString>(globalData.heap))
+            JSRopeString(globalData);
     newString->finishCreation(globalData, s1, s2, s3);
     return newString;
   }
-  static JSString* createHasOtherOwner(JSGlobalData& globalData,
-                                       PassRefPtr<StringImpl> value) {
-    ASSERT(value);
-    size_t length = value->length();
-    JSString* newString = new (NotNull, allocateCell<JSString>(globalData.heap))
-        JSString(globalData, value);
-    newString->finishCreation(globalData, length);
-    return newString;
-  }
 
-  const UString& value(ExecState* exec) const {
-    if (isRope())
-      resolveRope(exec);
-    return m_value;
-  }
-  const UString& tryGetValue() const {
-    if (isRope())
-      resolveRope(0);
-    return m_value;
-  }
-  unsigned length() { return m_length; }
-
-  JSValue toPrimitive(ExecState*, PreferredPrimitiveType) const;
-  JS_EXPORT_PRIVATE bool toBoolean(ExecState*) const;
-  bool getPrimitiveNumber(ExecState*, double& number, JSValue&) const;
-  JSObject* toObject(ExecState*, JSGlobalObject*) const;
-  double toNumber(ExecState*) const;
-
-  bool getStringPropertySlot(ExecState*,
-                             const Identifier& propertyName,
-                             PropertySlot&);
-  bool getStringPropertySlot(ExecState*, unsigned propertyName, PropertySlot&);
-  bool getStringPropertyDescriptor(ExecState*,
-                                   const Identifier& propertyName,
-                                   PropertyDescriptor&);
-
-  bool canGetIndex(unsigned i) { return i < m_length; }
-  JSString* getIndex(ExecState*, unsigned);
-  JSString* getIndexSlowCase(ExecState*, unsigned);
-
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSGlobalObject* globalObject,
-                                    JSValue proto) {
-    return Structure::create(globalData, globalObject, proto,
-                             TypeInfo(StringType, OverridesGetOwnPropertySlot),
-                             &s_info);
-  }
-
-  static size_t offsetOfLength() { return OBJECT_OFFSETOF(JSString, m_length); }
-  static size_t offsetOfValue() { return OBJECT_OFFSETOF(JSString, m_value); }
-
-  static JS_EXPORTDATA const ClassInfo s_info;
-
-  static void visitChildren(JSCell*, SlotVisitor&);
+  void visitFibers(SlotVisitor&);
 
  private:
-  friend class LLIntOffsetsExtractor;
+  friend JSValue jsString(ExecState*, Register*, unsigned);
+  friend JSValue jsStringFromArguments(ExecState*, JSValue);
 
   JS_EXPORT_PRIVATE void resolveRope(ExecState*) const;
   void resolveRopeSlowCase8(LChar*) const;
   void resolveRopeSlowCase(UChar*) const;
   void outOfMemory(ExecState*) const;
 
-  static JSObject* toThisObject(JSCell*, ExecState*);
-
-  // Actually getPropertySlot, not getOwnPropertySlot (see JSCell).
-  static bool getOwnPropertySlot(JSCell*,
-                                 ExecState*,
-                                 const Identifier& propertyName,
-                                 PropertySlot&);
-  static bool getOwnPropertySlotByIndex(JSCell*,
-                                        ExecState*,
-                                        unsigned propertyName,
-                                        PropertySlot&);
+  JSString* getIndexSlowCase(ExecState*, unsigned);
 
   static const unsigned s_maxInternalRopeLength = 3;
 
-  // A string is represented either by a UString or a rope of fibers.
-  bool m_is8Bit : 1;
-  unsigned m_length;
-  mutable UString m_value;
   mutable FixedArray<WriteBarrier<JSString>, s_maxInternalRopeLength> m_fibers;
-
-  bool isRope() const { return m_value.isNull(); }
-  bool is8Bit() const { return m_is8Bit; }
-  UString& string() {
-    ASSERT(!isRope());
-    return m_value;
-  }
-
-  friend JSValue jsString(ExecState*, JSString*, JSString*);
-  friend JSValue jsString(ExecState*, Register*, unsigned count);
-  friend JSValue jsStringFromArguments(ExecState*, JSValue thisValue);
-  friend JSString* jsSubstring(ExecState*,
-                               JSString*,
-                               unsigned offset,
-                               unsigned length);
 };
 
 JSString* asString(JSValue);
@@ -339,10 +359,22 @@ inline JSString* jsNontrivialString(JSGlobalData* globalData,
   return JSString::create(*globalData, s.impl());
 }
 
+inline const UString& JSString::value(ExecState* exec) const {
+  if (isRope())
+    static_cast<const JSRopeString*>(this)->resolveRope(exec);
+  return m_value;
+}
+
+inline const UString& JSString::tryGetValue() const {
+  if (isRope())
+    static_cast<const JSRopeString*>(this)->resolveRope(0);
+  return m_value;
+}
+
 inline JSString* JSString::getIndex(ExecState* exec, unsigned i) {
   ASSERT(canGetIndex(i));
   if (isRope())
-    return getIndexSlowCase(exec, i);
+    return static_cast<JSRopeString*>(this)->getIndexSlowCase(exec, i);
   ASSERT(i < m_value.length());
   return jsSingleCharacterSubstring(exec, m_value, i);
 }
@@ -420,8 +452,8 @@ inline JSString* jsOwnedString(JSGlobalData* globalData, const UString& s) {
   return JSString::createHasOtherOwner(*globalData, s.impl());
 }
 
-inline JSString* jsStringBuilder(JSGlobalData* globalData) {
-  return JSString::createNull(*globalData);
+inline JSRopeString* jsStringBuilder(JSGlobalData* globalData) {
+  return JSRopeString::createNull(*globalData);
 }
 
 inline JSString* jsEmptyString(ExecState* exec) {

@@ -174,7 +174,7 @@ struct MethodTable {
       &ClassName::defineOwnProperty,         \
       &ClassName::getOwnPropertyDescriptor,  \
   },                                         \
-      sizeof(ClassName), ClassName::TypedArrayStorageType
+      ClassName::TypedArrayStorageType
 
 struct ClassInfo {
   /**
@@ -220,8 +220,6 @@ struct ClassInfo {
   const ClassPropHashTableGetterFunction classPropHashTableGetterFunction;
 
   MethodTable methodTable;
-
-  size_t cellSize;
 
   TypedArrayType typedArrayStorageType;
 };
