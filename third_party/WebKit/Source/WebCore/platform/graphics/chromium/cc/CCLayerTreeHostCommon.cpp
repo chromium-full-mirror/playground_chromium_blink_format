@@ -44,21 +44,6 @@
 
 namespace WebCore {
 
-template <typename LayerType>
-static inline bool backFaceIsVisible(LayerType* layer) {
-  // This is checked by computing the transformed normal of the layer in screen
-  // space.
-  FloatRect layerRect(FloatPoint(0, 0), FloatSize(layer->bounds()));
-  FloatQuad mappedLayer =
-      layer->screenSpaceTransform().mapQuad(FloatQuad(layerRect));
-  FloatSize horizontalDir = mappedLayer.p2() - mappedLayer.p1();
-  FloatSize verticalDir = mappedLayer.p4() - mappedLayer.p1();
-  FloatPoint3D xAxis(horizontalDir.width(), horizontalDir.height(), 0);
-  FloatPoint3D yAxis(verticalDir.width(), verticalDir.height(), 0);
-  FloatPoint3D zAxis = xAxis.cross(yAxis);
-  return zAxis.z() < 0;
-}
-
 IntRect CCLayerTreeHostCommon::calculateVisibleRect(
     const IntRect& targetSurfaceRect,
     const IntRect& layerBoundRect,
@@ -94,7 +79,8 @@ static IntRect calculateVisibleLayerRect(LayerType* layer) {
   // currently
   // and have their back face showing. In this case, their visible rect should
   // be empty.
-  if (!layer->doubleSided() && backFaceIsVisible(layer))
+  if (!layer->doubleSided() &&
+      layer->screenSpaceTransform().isBackFaceVisible())
     return IntRect();
 
   IntRect targetSurfaceRect = layer->targetRenderSurface()->contentRect();
@@ -182,7 +168,7 @@ static bool layerShouldBeSkipped(LayerType* layer) {
   // The layer should not be drawn if (1) it is not double-sided and (2) the
   // back of the layer is known to be facing the screen.
   if (!layer->doubleSided() && transformToScreenIsKnown(layer) &&
-      backFaceIsVisible(layer))
+      layer->screenSpaceTransform().isBackFaceVisible())
     return true;
 
   return false;
