@@ -1219,8 +1219,8 @@ void ApplyStyleCommand::removeInlineStyle(EditingStyle* style,
           // of the selection, it is clear we can set the new e offset to
           // the max range offset of prev.
           ASSERT(s.anchorType() == Position::PositionIsAfterAnchor ||
-                 s.offsetInContainerNode() >=
-                     lastOffsetInNode(s.containerNode()));
+                 !offsetIsBeforeLastNodeOffset(s.offsetInContainerNode(),
+                                               s.containerNode()));
           e = lastPositionInOrAfterNode(prev.get());
         }
       }
@@ -1406,7 +1406,7 @@ bool ApplyStyleCommand::mergeEndWithNextIfIdentical(const Position& start,
   int endOffset = end.computeOffsetInContainerNode();
 
   if (isAtomicNode(endNode)) {
-    if (endOffset < lastOffsetInNode(endNode))
+    if (offsetIsBeforeLastNodeOffset(endOffset, endNode))
       return false;
 
     unsigned parentLastOffset =
