@@ -361,8 +361,6 @@ void StyleResolver::applySVGProperty(CSSPropertyID id, CSSValue* value) {
       int type = primitiveValue->primitiveType();
       if (type == CSSPrimitiveValue::CSS_URI)
         s = primitiveValue->getStringValue();
-      else
-        return;
 
       svgstyle->setMarkerStartResource(
           SVGURIReference::fragmentIdentifierFromIRIString(
@@ -378,8 +376,6 @@ void StyleResolver::applySVGProperty(CSSPropertyID id, CSSValue* value) {
       int type = primitiveValue->primitiveType();
       if (type == CSSPrimitiveValue::CSS_URI)
         s = primitiveValue->getStringValue();
-      else
-        return;
 
       svgstyle->setMarkerMidResource(
           SVGURIReference::fragmentIdentifierFromIRIString(
@@ -395,8 +391,6 @@ void StyleResolver::applySVGProperty(CSSPropertyID id, CSSValue* value) {
       int type = primitiveValue->primitiveType();
       if (type == CSSPrimitiveValue::CSS_URI)
         s = primitiveValue->getStringValue();
-      else
-        return;
 
       svgstyle->setMarkerEndResource(
           SVGURIReference::fragmentIdentifierFromIRIString(
@@ -433,8 +427,6 @@ void StyleResolver::applySVGProperty(CSSPropertyID id, CSSValue* value) {
       int type = primitiveValue->primitiveType();
       if (type == CSSPrimitiveValue::CSS_URI)
         s = primitiveValue->getStringValue();
-      else
-        return;
 
       svgstyle->setFilterResource(
           SVGURIReference::fragmentIdentifierFromIRIString(
@@ -450,8 +442,6 @@ void StyleResolver::applySVGProperty(CSSPropertyID id, CSSValue* value) {
       int type = primitiveValue->primitiveType();
       if (type == CSSPrimitiveValue::CSS_URI)
         s = primitiveValue->getStringValue();
-      else
-        return;
 
       svgstyle->setMaskerResource(
           SVGURIReference::fragmentIdentifierFromIRIString(
@@ -467,8 +457,6 @@ void StyleResolver::applySVGProperty(CSSPropertyID id, CSSValue* value) {
       int type = primitiveValue->primitiveType();
       if (type == CSSPrimitiveValue::CSS_URI)
         s = primitiveValue->getStringValue();
-      else
-        return;
 
       svgstyle->setClipperResource(
           SVGURIReference::fragmentIdentifierFromIRIString(
