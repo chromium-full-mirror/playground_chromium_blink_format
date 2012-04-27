@@ -139,7 +139,7 @@ bool ThemePainter::s_hasInstance = false;
 
 static void getNonClientMetrics(NONCLIENTMETRICS* metrics) {
   static UINT size = (windowsVersion() >= WindowsVista)
-                         ? (sizeof NONCLIENTMETRICS)
+                         ? sizeof(NONCLIENTMETRICS)
                          : NONCLIENTMETRICS_SIZE_PRE_VISTA;
   metrics->cbSize = size;
   bool success =
