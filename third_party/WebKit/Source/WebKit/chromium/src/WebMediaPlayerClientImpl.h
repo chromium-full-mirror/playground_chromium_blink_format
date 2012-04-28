@@ -191,10 +191,8 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
   virtual void didReceiveFrame();
   virtual void didUpdateMatrix(const float*);
 
- protected:
-  WebMediaPlayerClientImpl();
-
  private:
+  WebMediaPlayerClientImpl();
   void startDelayedLoad();
   void loadInternal();
 
