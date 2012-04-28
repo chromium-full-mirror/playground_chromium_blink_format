@@ -1049,7 +1049,7 @@ QtRuntimeMethod::QtRuntimeMethod(QtRuntimeMethodData* dd,
                                  const Identifier& identifier)
     : InternalFunction(exec->lexicalGlobalObject(), structure), d_ptr(dd) {}
 
-void QtRuntimeMethod::finishCreation(ExecState*,
+void QtRuntimeMethod::finishCreation(ExecState* exec,
                                      const Identifier& identifier,
                                      PassRefPtr<QtInstance> instance) {
   Base::finishCreation(exec->globalData(), identifier);
