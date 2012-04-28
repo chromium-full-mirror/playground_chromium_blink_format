@@ -99,8 +99,10 @@ void DisplayRefreshMonitor::displayLinkFired(double nowSeconds,
 
   m_previousFrameDone = false;
 
-  double webKitNow = currentTime();
-  m_timestamp = webKitNow - nowSeconds + outputTimeSeconds;
+  double webKitMonotonicNow = monotonicallyIncreasingTime();
+  double timeUntilOutput = outputTimeSeconds - nowSeconds;
+  // FIXME: Should this be using webKitMonotonicNow?
+  m_monotonicAnimationStartTime = webKitMonotonicNow + timeUntilOutput;
 
   callOnMainThread(refreshDisplayOnMainThread, this);
 }
