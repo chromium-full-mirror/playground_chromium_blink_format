@@ -30,6 +30,7 @@
 #include "CompositeAnimation.h"
 
 #include "AnimationControllerPrivate.h"
+#include "CSSPropertyAnimation.h"
 #include "CSSPropertyNames.h"
 #include "ImplicitAnimation.h"
 #include "KeyframeAnimation.h"
@@ -111,11 +112,13 @@ void CompositeAnimation::updateTransitions(RenderObject* renderer,
       // case, we make only one pass
       // through the loop.
       for (int propertyIndex = 0;
-           propertyIndex < AnimationBase::getNumProperties(); ++propertyIndex) {
+           propertyIndex < CSSPropertyAnimation::getNumProperties();
+           ++propertyIndex) {
         if (all) {
           // Get the next property which is not a shorthand.
           bool isShorthand;
-          prop = AnimationBase::getPropertyAtIndex(propertyIndex, isShorthand);
+          prop = CSSPropertyAnimation::getPropertyAtIndex(propertyIndex,
+                                                          isShorthand);
           if (isShorthand)
             continue;
         }
@@ -165,7 +168,7 @@ void CompositeAnimation::updateTransitions(RenderObject* renderer,
             // with the _current_ value
             // of the property, so that restarted transitions use the correct
             // starting point.
-            if (AnimationBase::animationOfPropertyIsAccelerated(prop) &&
+            if (CSSPropertyAnimation::animationOfPropertyIsAccelerated(prop) &&
                 implAnim->isAccelerated()) {
               if (!modifiedCurrentStyle)
                 modifiedCurrentStyle = RenderStyle::clone(currentStyle);
@@ -181,8 +184,8 @@ void CompositeAnimation::updateTransitions(RenderObject* renderer,
         } else {
           // We need to start a transition if it is active and the properties
           // don't match
-          equal = !isActiveTransition ||
-                  AnimationBase::propertiesEqual(prop, fromStyle, targetStyle);
+          equal = !isActiveTransition || CSSPropertyAnimation::propertiesEqual(
+                                             prop, fromStyle, targetStyle);
         }
 
         // We can be in this loop with an inactive transition
@@ -605,7 +608,7 @@ bool CompositeAnimation::pauseTransitionAtTime(CSSPropertyID property,
     // Check to see if this property is being animated via a shorthand.
     // This code is only used for testing, so performance is not critical here.
     HashSet<CSSPropertyID> shorthandProperties =
-        AnimationBase::animatableShorthandsAffectingProperty(property);
+        CSSPropertyAnimation::animatableShorthandsAffectingProperty(property);
     bool anyPaused = false;
     HashSet<CSSPropertyID>::const_iterator end = shorthandProperties.end();
     for (HashSet<CSSPropertyID>::const_iterator it =
