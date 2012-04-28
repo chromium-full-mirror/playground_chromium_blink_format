@@ -108,7 +108,7 @@ class GraphicsLayerChromium : public GraphicsLayer,
                             double timeOffset);
   virtual void pauseAnimation(const String& animationName, double timeOffset);
   virtual void removeAnimation(const String& animationName);
-  virtual void suspendAnimations(double time);
+  virtual void suspendAnimations(double wallClockTime);
   virtual void resumeAnimations();
 
   virtual PlatformLayer* platformLayer() const;

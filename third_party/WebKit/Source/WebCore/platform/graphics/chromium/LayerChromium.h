@@ -288,8 +288,8 @@ class LayerChromium : public RefCounted<LayerChromium>,
   void pauseAnimation(int animationId, double timeOffset);
   void removeAnimation(int animationId);
 
-  void suspendAnimations(double time);
-  void resumeAnimations();
+  void suspendAnimations(double monotonicTime);
+  void resumeAnimations(double monotonicTime);
 
   CCLayerAnimationController* layerAnimationController() {
     return m_layerAnimationController.get();

@@ -141,6 +141,9 @@ PassOwnPtr<CCActiveAnimation> createActiveAnimation(
   // the corresponding impl thread animation.
   anim->setNeedsSynchronizedStartTime(true);
 
+  // If timeOffset > 0, then the animation has started in the past.
+  anim->setTimeOffset(timeOffset);
+
   return anim.release();
 }
 
@@ -180,6 +183,15 @@ bool CCLayerAnimationController::addAnimation(
         CCActiveAnimation::Opacity);
 
   if (toAdd.get()) {
+    // Remove any existing animations with the same animation id and target
+    // property.
+    for (size_t i = 0; i < m_activeAnimations.size();) {
+      if (m_activeAnimations[i]->id() == animationId &&
+          m_activeAnimations[i]->targetProperty() == toAdd->targetProperty())
+        m_activeAnimations.remove(i);
+      else
+        i++;
+    }
     m_activeAnimations.append(toAdd.release());
     return true;
   }
@@ -191,7 +203,9 @@ void CCLayerAnimationController::pauseAnimation(int animationId,
                                                 double timeOffset) {
   for (size_t i = 0; i < m_activeAnimations.size(); ++i) {
     if (m_activeAnimations[i]->id() == animationId)
-      m_activeAnimations[i]->setRunState(CCActiveAnimation::Paused, timeOffset);
+      m_activeAnimations[i]->setRunState(
+          CCActiveAnimation::Paused,
+          timeOffset + m_activeAnimations[i]->startTime());
   }
 }
 
@@ -205,11 +219,24 @@ void CCLayerAnimationController::removeAnimation(int animationId) {
 }
 
 // According to render layer backing, these are for testing only.
-void CCLayerAnimationController::suspendAnimations(double time) {}
+void CCLayerAnimationController::suspendAnimations(double monotonicTime) {
+  for (size_t i = 0; i < m_activeAnimations.size(); ++i) {
+    if (m_activeAnimations[i]->runState() != CCActiveAnimation::Finished &&
+        m_activeAnimations[i]->runState() != CCActiveAnimation::Aborted)
+      m_activeAnimations[i]->setRunState(CCActiveAnimation::Paused,
+                                         monotonicTime);
+  }
+}
 
 // Looking at GraphicsLayerCA, this appears to be the analog to
 // suspendAnimations, which is for testing.
-void CCLayerAnimationController::resumeAnimations() {}
+void CCLayerAnimationController::resumeAnimations(double monotonicTime) {
+  for (size_t i = 0; i < m_activeAnimations.size(); ++i) {
+    if (m_activeAnimations[i]->runState() == CCActiveAnimation::Paused)
+      m_activeAnimations[i]->setRunState(CCActiveAnimation::Running,
+                                         monotonicTime);
+  }
+}
 
 // Ensures that the list of active animations on the main thread and the impl
 // thread
@@ -218,6 +245,7 @@ void CCLayerAnimationController::pushAnimationUpdatesTo(
     CCLayerAnimationController* controllerImpl) {
   pushNewAnimationsToImplThread(controllerImpl);
   removeAnimationsCompletedOnMainThread(controllerImpl);
+  pushPropertiesToImplThread(controllerImpl);
 }
 
 void CCLayerAnimationController::animate(double monotonicTime,
@@ -237,7 +265,7 @@ void CCLayerAnimationController::add(PassOwnPtr<CCActiveAnimation> animation) {
 
 CCActiveAnimation* CCLayerAnimationController::getActiveAnimation(
     int groupId,
-    CCActiveAnimation::TargetProperty targetProperty) {
+    CCActiveAnimation::TargetProperty targetProperty) const {
   for (size_t i = 0; i < m_activeAnimations.size(); ++i)
     if (m_activeAnimations[i]->group() == groupId &&
         m_activeAnimations[i]->targetProperty() == targetProperty)
@@ -279,7 +307,7 @@ void CCLayerAnimationController::notifyAnimationStarted(
 }
 
 void CCLayerAnimationController::pushNewAnimationsToImplThread(
-    CCLayerAnimationController* controllerImpl) {
+    CCLayerAnimationController* controllerImpl) const {
   // Any new animations owned by the main thread's controller are cloned and
   // adde to the impl thread's controller.
   for (size_t i = 0; i < m_activeAnimations.size(); ++i) {
@@ -310,7 +338,7 @@ void CCLayerAnimationController::pushNewAnimationsToImplThread(
 }
 
 void CCLayerAnimationController::removeAnimationsCompletedOnMainThread(
-    CCLayerAnimationController* controllerImpl) {
+    CCLayerAnimationController* controllerImpl) const {
   // Delete all impl thread animations for which there is no corresponding main
   // thread animation.
   // Each iteration, controller->m_activeAnimations.size() is decremented or i
@@ -324,6 +352,17 @@ void CCLayerAnimationController::removeAnimationsCompletedOnMainThread(
       controllerImpl->m_activeAnimations.remove(i);
     else
       i++;
+  }
+}
+
+void CCLayerAnimationController::pushPropertiesToImplThread(
+    CCLayerAnimationController* controllerImpl) const {
+  for (size_t i = 0; i < m_activeAnimations.size(); ++i) {
+    CCActiveAnimation* currentImpl = controllerImpl->getActiveAnimation(
+        m_activeAnimations[i]->group(),
+        m_activeAnimations[i]->targetProperty());
+    if (currentImpl)
+      m_activeAnimations[i]->pushPropertiesTo(currentImpl);
   }
 }
 
@@ -494,7 +533,8 @@ void CCLayerAnimationController::purgeFinishedAnimations(
 
 void CCLayerAnimationController::tickAnimations(double monotonicTime) {
   for (size_t i = 0; i < m_activeAnimations.size(); ++i) {
-    if (m_activeAnimations[i]->runState() == CCActiveAnimation::Running) {
+    if (m_activeAnimations[i]->runState() == CCActiveAnimation::Running ||
+        m_activeAnimations[i]->runState() == CCActiveAnimation::Paused) {
       double trimmed =
           m_activeAnimations[i]->trimTimeToCurrentIteration(monotonicTime);
 
@@ -510,8 +550,7 @@ void CCLayerAnimationController::tickAnimations(double monotonicTime) {
               m_activeAnimations[i]->curve()->toTransformAnimationCurve();
           const TransformationMatrix matrix =
               transformAnimationCurve->getValue(trimmed, m_client->bounds());
-          if (m_activeAnimations[i]->isFinishedAt(monotonicTime) &&
-              !m_activeAnimations[i]->needsSynchronizedStartTime())
+          if (m_activeAnimations[i]->isFinishedAt(monotonicTime))
             m_activeAnimations[i]->setRunState(CCActiveAnimation::Finished,
                                                monotonicTime);
 
@@ -523,8 +562,7 @@ void CCLayerAnimationController::tickAnimations(double monotonicTime) {
           const CCFloatAnimationCurve* floatAnimationCurve =
               m_activeAnimations[i]->curve()->toFloatAnimationCurve();
           const float opacity = floatAnimationCurve->getValue(trimmed);
-          if (m_activeAnimations[i]->isFinishedAt(monotonicTime) &&
-              !m_activeAnimations[i]->needsSynchronizedStartTime())
+          if (m_activeAnimations[i]->isFinishedAt(monotonicTime))
             m_activeAnimations[i]->setRunState(CCActiveAnimation::Finished,
                                                monotonicTime);
 
