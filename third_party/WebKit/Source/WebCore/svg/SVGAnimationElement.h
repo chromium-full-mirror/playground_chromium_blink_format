@@ -222,10 +222,7 @@ class SVGAnimationElement : public SVGSMILElement,
  protected:
   SVGAnimationElement(const QualifiedName&, Document*);
 
-  void computeCSSPropertyValue(SVGElement*,
-                               CSSPropertyID,
-                               String& value,
-                               bool includeSMILProperties);
+  void computeCSSPropertyValue(SVGElement*, CSSPropertyID, String& value);
   virtual void determinePropertyValueTypes(const String& from,
                                            const String& to);
 

@@ -663,21 +663,15 @@ void SVGAnimationElement::updateAnimation(float percent,
 
 void SVGAnimationElement::computeCSSPropertyValue(SVGElement* element,
                                                   CSSPropertyID id,
-                                                  String& value,
-                                                  bool includeSMILProperties) {
+                                                  String& value) {
   ASSERT(element);
   ASSERT(element->isStyled());
 
-  // If includeSMILProperties=false, don't include any properties resulting from
+  // Don't include any properties resulting from CSS Transitions/Animations or
   // SMIL animations, as we want to retrieve the "base value".
-  if (!includeSMILProperties) {
-    ASSERT(element == targetElement());
-    element->setUseOverrideComputedStyle(true);
-  }
-
+  element->setUseOverrideComputedStyle(true);
   value = CSSComputedStyleDeclaration::create(element)->getPropertyValue(id);
-  if (!includeSMILProperties)
-    element->setUseOverrideComputedStyle(false);
+  element->setUseOverrideComputedStyle(false);
 }
 
 void SVGAnimationElement::adjustForInheritance(
@@ -698,7 +692,7 @@ void SVGAnimationElement::adjustForInheritance(
   if (!svgParent->isStyled())
     return;
   computeCSSPropertyValue(svgParent, cssPropertyID(attributeName.localName()),
-                          value, true);
+                          value);
 }
 
 static bool inheritsFromProperty(SVGElement* targetElement,
