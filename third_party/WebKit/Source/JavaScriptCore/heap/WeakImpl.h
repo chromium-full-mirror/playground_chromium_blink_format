@@ -67,6 +67,7 @@ inline WeakImpl::WeakImpl(JSValue jsValue,
       m_weakHandleOwner(weakHandleOwner),
       m_context(context) {
   ASSERT(state() == Live);
+  ASSERT(m_jsValue && m_jsValue.isCell());
 }
 
 inline WeakImpl::State WeakImpl::state() {

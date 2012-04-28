@@ -42,10 +42,7 @@ class Weak : public WeakImplAccessor<Weak<T>, T> {
 
   Weak();
   Weak(std::nullptr_t);
-  Weak(JSGlobalData&,
-       GetType = GetType(),
-       WeakHandleOwner* = 0,
-       void* context = 0);
+  Weak(JSGlobalData&, GetType, WeakHandleOwner* = 0, void* context = 0);
 
   enum HashTableDeletedValueTag { HashTableDeletedValue };
   bool isHashTableDeletedValue() const;
@@ -86,8 +83,10 @@ inline Weak<T>::Weak(JSGlobalData& globalData,
                      typename Weak<T>::GetType getType,
                      WeakHandleOwner* weakOwner,
                      void* context)
-    : m_impl(globalData.heap.weakSet()->allocate(getType, weakOwner, context)) {
-}
+    : m_impl(
+          getType
+              ? globalData.heap.weakSet()->allocate(getType, weakOwner, context)
+              : 0) {}
 
 template <typename T>
 inline bool Weak<T>::isHashTableDeletedValue() const {

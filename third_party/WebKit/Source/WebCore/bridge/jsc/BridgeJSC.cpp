@@ -48,8 +48,7 @@ Array::Array(PassRefPtr<RootObject> rootObject) : m_rootObject(rootObject) {
 Array::~Array() {}
 
 Instance::Instance(PassRefPtr<RootObject> rootObject)
-    : m_rootObject(rootObject),
-      m_runtimeObject(*WebCore::JSDOMWindowBase::commonJSGlobalData()) {
+    : m_rootObject(rootObject) {
   ASSERT(m_rootObject);
 }
 
