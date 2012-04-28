@@ -166,7 +166,7 @@ JSTestInterfaceConstructor::constructJSTestInterface(ExecState* exec) {
   JSTestInterfaceConstructor* castedThis =
       jsCast<JSTestInterfaceConstructor*>(exec->callee());
   if (exec->argumentCount() < 1)
-    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
   ExceptionCode ec = 0;
   const String& str1(ustringToString(
       MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).isEmpty()
@@ -463,7 +463,7 @@ jsTestInterfacePrototypeFunctionSupplementalMethod2(ExecState* exec) {
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestInterface::s_info);
   TestInterface* impl = static_cast<TestInterface*>(castedThis->impl());
   if (exec->argumentCount() < 2)
-    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
   ExceptionCode ec = 0;
   ScriptExecutionContext* scriptContext =
       jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())

@@ -236,7 +236,7 @@ jsTestCustomNamedGetterPrototypeFunctionAnotherFunction(ExecState* exec) {
   TestCustomNamedGetter* impl =
       static_cast<TestCustomNamedGetter*>(castedThis->impl());
   if (exec->argumentCount() < 1)
-    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
   const String& str(ustringToString(
       MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).isEmpty()
           ? UString()

@@ -116,7 +116,7 @@ JSTestNamedConstructorNamedConstructor::constructJSTestNamedConstructor(
   JSTestNamedConstructorNamedConstructor* castedThis =
       jsCast<JSTestNamedConstructorNamedConstructor*>(exec->callee());
   if (exec->argumentCount() < 1)
-    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
   ExceptionCode ec = 0;
   const String& str1(ustringToString(
       MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).isEmpty()

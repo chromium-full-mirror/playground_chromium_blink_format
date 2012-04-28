@@ -288,7 +288,7 @@ jsFloat64ArrayPrototypeFunctionFoo(ExecState* exec) {
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSFloat64Array::s_info);
   Float64Array* impl = static_cast<Float64Array*>(castedThis->impl());
   if (exec->argumentCount() < 1)
-    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
   Float32Array* array(
       toFloat32Array(MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
   if (exec->hadException())

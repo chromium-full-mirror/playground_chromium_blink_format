@@ -54,7 +54,7 @@ JSDeprecatedPeerConnectionConstructor::constructJSDeprecatedPeerConnection(
                                    "associated document is unavailable"));
 
   if (exec->argumentCount() < 2)
-    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
 
   String serverConfiguration =
       ustringToString(exec->argument(0).toString(exec)->value(exec));

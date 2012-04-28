@@ -245,7 +245,7 @@ jsTestActiveDOMObjectPrototypeFunctionExcitingFunction(ExecState* exec) {
   TestActiveDOMObject* impl =
       static_cast<TestActiveDOMObject*>(castedThis->impl());
   if (exec->argumentCount() < 1)
-    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
   Node* nextChild(toNode(MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
@@ -264,7 +264,7 @@ jsTestActiveDOMObjectPrototypeFunctionPostMessage(ExecState* exec) {
   TestActiveDOMObject* impl =
       static_cast<TestActiveDOMObject*>(castedThis->impl());
   if (exec->argumentCount() < 1)
-    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
   const String& message(ustringToString(
       MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).isEmpty()
           ? UString()
