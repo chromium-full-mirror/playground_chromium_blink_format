@@ -51,7 +51,7 @@ v8::Handle<v8::Value> V8DirectoryEntry::getDirectoryCallback(
   DirectoryEntry* imp = V8DirectoryEntry::toNative(args.Holder());
 
   if (args.Length() < 1)
-    return throwError("Not enough arguments", V8Proxy::TypeError);
+    return V8Proxy::throwNotEnoughArgumentsError();
 
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(V8Parameter<WithUndefinedOrNullCheck>,
                                         path, args[0]);
@@ -100,7 +100,7 @@ v8::Handle<v8::Value> V8DirectoryEntry::getFileCallback(
   DirectoryEntry* imp = V8DirectoryEntry::toNative(args.Holder());
 
   if (args.Length() < 1)
-    return throwError("Not enough arguments", V8Proxy::TypeError);
+    return V8Proxy::throwNotEnoughArgumentsError();
 
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(V8Parameter<WithUndefinedOrNullCheck>,
                                         path, args[0]);

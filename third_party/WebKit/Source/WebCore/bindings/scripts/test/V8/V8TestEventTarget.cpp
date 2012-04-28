@@ -47,7 +47,7 @@ void V8_USE(T) {}
 static v8::Handle<v8::Value> itemCallback(const v8::Arguments& args) {
   INC_STATS("DOM.TestEventTarget.item");
   if (args.Length() < 1)
-    return throwError("Not enough arguments", V8Proxy::TypeError);
+    return V8Proxy::throwNotEnoughArgumentsError();
   TestEventTarget* imp = V8TestEventTarget::toNative(args.Holder());
   ExceptionCode ec = 0;
   {
@@ -97,7 +97,7 @@ static v8::Handle<v8::Value> removeEventListenerCallback(
 static v8::Handle<v8::Value> dispatchEventCallback(const v8::Arguments& args) {
   INC_STATS("DOM.TestEventTarget.dispatchEvent");
   if (args.Length() < 1)
-    return throwError("Not enough arguments", V8Proxy::TypeError);
+    return V8Proxy::throwNotEnoughArgumentsError();
   TestEventTarget* imp = V8TestEventTarget::toNative(args.Holder());
   ExceptionCode ec = 0;
   {

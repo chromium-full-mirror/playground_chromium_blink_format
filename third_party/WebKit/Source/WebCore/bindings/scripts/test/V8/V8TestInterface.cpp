@@ -134,7 +134,7 @@ static v8::Handle<v8::Value> supplementalMethod2Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestInterface.supplementalMethod2");
   if (args.Length() < 2)
-    return throwError("Not enough arguments", V8Proxy::TypeError);
+    return V8Proxy::throwNotEnoughArgumentsError();
   TestInterface* imp = V8TestInterface::toNative(args.Holder());
   ExceptionCode ec = 0;
   {
@@ -251,7 +251,7 @@ v8::Handle<v8::Value> V8TestInterface::constructorCallback(
   if (ConstructorMode::current() == ConstructorMode::WrapExistingObject)
     return args.Holder();
   if (args.Length() < 1)
-    return throwError("Not enough arguments", V8Proxy::TypeError);
+    return V8Proxy::throwNotEnoughArgumentsError();
 
   ExceptionCode ec = 0;
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(

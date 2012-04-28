@@ -62,7 +62,7 @@ v8::Handle<v8::Value> V8WebKitMutationObserver::constructorCallback(
     return args.Holder();
 
   if (args.Length() < 1)
-    return throwError("Not enough arguments", V8Proxy::TypeError);
+    return V8Proxy::throwNotEnoughArgumentsError();
 
   v8::Local<v8::Value> arg = args[0];
   if (!arg->IsObject())
@@ -88,7 +88,7 @@ v8::Handle<v8::Value> V8WebKitMutationObserver::observeCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.WebKitMutationObserver.observe");
   if (args.Length() < 2)
-    return throwError("Not enough arguments", V8Proxy::TypeError);
+    return V8Proxy::throwNotEnoughArgumentsError();
   WebKitMutationObserver* imp =
       V8WebKitMutationObserver::toNative(args.Holder());
   EXCEPTION_BLOCK(Node*, target,

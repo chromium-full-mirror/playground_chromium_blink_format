@@ -82,7 +82,7 @@ v8::Handle<v8::Value> V8TestEventConstructor::constructorCallback(
     return args.Holder();
 
   if (args.Length() < 1)
-    return throwError("Not enough arguments", V8Proxy::TypeError);
+    return V8Proxy::throwNotEnoughArgumentsError();
 
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(V8Parameter<>, type, args[0]);
   TestEventConstructorInit eventInit;
