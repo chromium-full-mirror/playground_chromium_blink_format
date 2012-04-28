@@ -53,6 +53,7 @@ class WebDevToolsFrontendClient {
   virtual void save(const WebString& url,
                     const WebString& content,
                     bool saveAs) {}
+  virtual void append(const WebString& url, const WebString& content) {}
 
  protected:
   virtual ~WebDevToolsFrontendClient() {}
