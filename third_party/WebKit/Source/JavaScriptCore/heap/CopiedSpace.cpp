@@ -247,7 +247,7 @@ CheckedBoolean CopiedSpace::getFreshBlock(AllocationEffort allocationEffort,
   return true;
 }
 
-void CopiedSpace::destroy() {
+void CopiedSpace::freeAllBlocks() {
   while (!m_toSpace->isEmpty()) {
     CopiedBlock* block = static_cast<CopiedBlock*>(m_toSpace->removeHead());
     MutexLocker locker(m_heap->m_freeBlockLock);

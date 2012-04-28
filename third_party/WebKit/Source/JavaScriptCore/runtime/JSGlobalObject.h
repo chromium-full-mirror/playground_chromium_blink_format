@@ -83,8 +83,6 @@ class JSGlobalObject : public JSVariableObject {
   };
 
  protected:
-  RefPtr<JSGlobalData> m_globalData;
-
   size_t m_registerArraySize;
   Register m_globalCallFrame[RegisterFile::CallFrameHeaderSize];
 
@@ -378,7 +376,7 @@ class JSGlobalObject : public JSVariableObject {
 
   void resetPrototype(JSGlobalData&, JSValue prototype);
 
-  JSGlobalData& globalData() const { return *m_globalData.get(); }
+  JSGlobalData& globalData() const { return *Heap::heap(this)->globalData(); }
 
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSValue prototype) {

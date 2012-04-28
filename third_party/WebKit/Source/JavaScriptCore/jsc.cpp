@@ -81,7 +81,6 @@
 using namespace JSC;
 using namespace WTF;
 
-static void cleanupGlobalData(JSGlobalData*);
 static bool fillBufferWithContentsOfFile(const UString& fileName,
                                          Vector<char>& buffer);
 
@@ -436,14 +435,7 @@ EncodedJSValue JSC_HOST_CALL functionPreciseTime(ExecState*) {
   return JSValue::encode(jsNumber(currentTime()));
 }
 
-EncodedJSValue JSC_HOST_CALL functionQuit(ExecState* exec) {
-  // Technically, destroying the heap in the middle of JS execution is a no-no,
-  // but we want to maintain compatibility with the Mozilla test suite, so
-  // we pretend that execution has terminated to avoid ASSERTs, then tear down
-  // the heap.
-  exec->globalData().dynamicGlobalObject = 0;
-
-  cleanupGlobalData(&exec->globalData());
+EncodedJSValue JSC_HOST_CALL functionQuit(ExecState*) {
   exit(EXIT_SUCCESS);
 
 #if COMPILER(MSVC) && OS(WINCE)
@@ -470,7 +462,7 @@ EncodedJSValue JSC_HOST_CALL functionQuit(ExecState* exec) {
 #define EXCEPT(x)
 #endif
 
-int jscmain(int argc, char** argv, JSGlobalData*);
+int jscmain(int argc, char** argv);
 
 int main(int argc, char** argv) {
 #if PLATFORM(IOS)
@@ -517,20 +509,9 @@ int main(int argc, char** argv) {
   // We can't use destructors in the following code because it uses Windows
   // Structured Exception Handling
   int res = 0;
-  JSGlobalData* globalData =
-      JSGlobalData::create(ThreadStackTypeLarge, LargeHeap).leakRef();
-  TRY res = jscmain(argc, argv, globalData);
+  TRY res = jscmain(argc, argv);
   EXCEPT(res = 3)
-
-  cleanupGlobalData(globalData);
   return res;
-}
-
-static void cleanupGlobalData(JSGlobalData* globalData) {
-  JSLock lock(SilenceAssertionsOnly);
-  globalData->clearBuiltinStructures();
-  globalData->heap.destroy();
-  globalData->deref();
 }
 
 static bool runWithScripts(GlobalObject* globalObject,
@@ -663,8 +644,7 @@ static void runInteractive(GlobalObject* globalObject) {
   printf("\n");
 }
 
-static NO_RETURN void printUsageStatement(JSGlobalData* globalData,
-                                          bool help = false) {
+static NO_RETURN void printUsageStatement(bool help = false) {
   fprintf(stderr, "Usage: jsc [options] [files] [-- arguments]\n");
   fprintf(stderr, "  -d         Dumps bytecode (debug builds only)\n");
   fprintf(stderr, "  -e         Evaluate argument as script code\n");
@@ -679,26 +659,22 @@ static NO_RETURN void printUsageStatement(JSGlobalData* globalData,
           "platforms only)\n");
 #endif
 
-  cleanupGlobalData(globalData);
   exit(help ? EXIT_SUCCESS : EXIT_FAILURE);
 }
 
-static void parseArguments(int argc,
-                           char** argv,
-                           CommandLine& options,
-                           JSGlobalData* globalData) {
+static void parseArguments(int argc, char** argv, CommandLine& options) {
   int i = 1;
   for (; i < argc; ++i) {
     const char* arg = argv[i];
     if (!strcmp(arg, "-f")) {
       if (++i == argc)
-        printUsageStatement(globalData);
+        printUsageStatement();
       options.scripts.append(Script(true, argv[i]));
       continue;
     }
     if (!strcmp(arg, "-e")) {
       if (++i == argc)
-        printUsageStatement(globalData);
+        printUsageStatement();
       options.scripts.append(Script(false, argv[i]));
       continue;
     }
@@ -724,7 +700,7 @@ static void parseArguments(int argc,
       break;
     }
     if (!strcmp(arg, "-h") || !strcmp(arg, "--help"))
-      printUsageStatement(globalData, true);
+      printUsageStatement(true);
     options.scripts.append(Script(true, argv[i]));
   }
 
@@ -735,11 +711,14 @@ static void parseArguments(int argc,
     options.arguments.append(argv[i]);
 }
 
-int jscmain(int argc, char** argv, JSGlobalData* globalData) {
+int jscmain(int argc, char** argv) {
   JSLock lock(SilenceAssertionsOnly);
 
+  RefPtr<JSGlobalData> globalData =
+      JSGlobalData::create(ThreadStackTypeLarge, LargeHeap);
+
   CommandLine options;
-  parseArguments(argc, argv, options, globalData);
+  parseArguments(argc, argv, options);
 
   GlobalObject* globalObject = GlobalObject::create(
       *globalData, GlobalObject::createStructure(*globalData, jsNull()),

@@ -103,8 +103,7 @@ class LocalStack {
   typedef typename Handle<T>::ExternalType ExternalType;
 
  public:
-  LocalStack(JSGlobalData& globalData)
-      : m_globalData(&globalData), m_count(0) {}
+  LocalStack(JSGlobalData& globalData) : m_globalData(globalData), m_count(0) {}
 
   ExternalType peek() const {
     ASSERT(m_count > 0);
@@ -118,7 +117,7 @@ class LocalStack {
 
   void push(ExternalType value) {
     if (m_count == m_stack.size())
-      m_stack.append(Local<T>(*m_globalData, value));
+      m_stack.append(Local<T>(m_globalData, value));
     else
       m_stack[m_count] = value;
     m_count++;
@@ -128,7 +127,7 @@ class LocalStack {
   unsigned size() const { return m_count; }
 
  private:
-  RefPtr<JSGlobalData> m_globalData;
+  JSGlobalData& m_globalData;
   Vector<Local<T>, inlineCapacity> m_stack;
   unsigned m_count;
 };
