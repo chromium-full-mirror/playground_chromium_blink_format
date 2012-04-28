@@ -1049,13 +1049,13 @@ QtRuntimeMethod::QtRuntimeMethod(QtRuntimeMethodData* dd,
                                  const Identifier& identifier)
     : InternalFunction(exec->lexicalGlobalObject(), structure), d_ptr(dd) {}
 
-void QtRuntimeMethod::finishCreation(ExecState* exec,
+void QtRuntimeMethod::finishCreation(ExecState*,
                                      const Identifier& identifier,
                                      PassRefPtr<QtInstance> instance) {
   Base::finishCreation(exec->globalData(), identifier);
   QW_D(QtRuntimeMethod);
   d->m_instance = instance;
-  d->m_finalizer = PassWeak<QtRuntimeMethod>(exec->globalData(), this, d);
+  d->m_finalizer = PassWeak<QtRuntimeMethod>(this, d);
 }
 
 QtRuntimeMethod::~QtRuntimeMethod() {

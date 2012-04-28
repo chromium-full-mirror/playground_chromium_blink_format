@@ -40,13 +40,12 @@ class ScriptWrappable {
  public:
   JSDOMWrapper* wrapper() const { return m_wrapper.get(); }
 
-  void setWrapper(JSC::JSGlobalData& globalData,
+  void setWrapper(JSC::JSGlobalData&,
                   JSDOMWrapper* wrapper,
                   JSC::WeakHandleOwner* wrapperOwner,
                   void* context) {
     ASSERT(!m_wrapper);
-    m_wrapper =
-        JSC::PassWeak<JSDOMWrapper>(globalData, wrapper, wrapperOwner, context);
+    m_wrapper = JSC::PassWeak<JSDOMWrapper>(wrapper, wrapperOwner, context);
   }
 
   void clearWrapper(JSDOMWrapper* wrapper) {

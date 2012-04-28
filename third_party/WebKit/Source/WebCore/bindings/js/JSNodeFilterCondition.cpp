@@ -34,14 +34,13 @@ using namespace JSC;
 
 ASSERT_CLASS_FITS_IN_CELL(JSNodeFilterCondition);
 
-JSNodeFilterCondition::JSNodeFilterCondition(JSGlobalData& globalData,
+JSNodeFilterCondition::JSNodeFilterCondition(JSGlobalData&,
                                              NodeFilter* owner,
-                                             JSValue filter) {
-  if (!filter.isObject())
-    return;
-  m_filter = PassWeak<JSObject>(globalData, jsCast<JSObject*>(filter),
-                                &m_weakOwner, owner);
-}
+                                             JSValue filter)
+    : m_filter(filter.isObject() ? PassWeak<JSObject>(jsCast<JSObject*>(filter),
+                                                      &m_weakOwner,
+                                                      owner)
+                                 : 0) {}
 
 short JSNodeFilterCondition::acceptNode(JSC::ExecState* exec,
                                         Node* filterNode) const {
