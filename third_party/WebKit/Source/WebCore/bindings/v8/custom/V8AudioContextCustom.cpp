@@ -84,7 +84,7 @@ v8::Handle<v8::Value> V8AudioContext::constructorCallback(
     // new AudioContext(in unsigned long numberOfChannels, in unsigned long
     // numberOfFrames, in float sampleRate);
     if (args.Length() < 3)
-      return throwError("Not enough arguments", V8Proxy::SyntaxError);
+      return throwError("Not enough arguments", V8Proxy::TypeError);
 
     bool ok = false;
 
