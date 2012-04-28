@@ -41,4 +41,8 @@ int MemoryUsageSupport::actualMemoryUsageMB() {
   return 0;
 }
 
+int MemoryUsageSupport::lowMemoryUsageMB() {
+  return 0;
+}
+
 }  // namespace WebCore
