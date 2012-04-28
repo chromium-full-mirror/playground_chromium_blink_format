@@ -52,7 +52,7 @@ HTMLFormControlElement::HTMLFormControlElement(const QualifiedName& tagName,
     : LabelableElement(tagName, document),
       m_fieldSetAncestor(0),
       m_legendAncestor(0),
-      m_ancestorsValid(false),
+      m_fieldSetAncestorValid(false),
       m_disabled(false),
       m_readOnly(false),
       m_required(false),
@@ -61,8 +61,7 @@ HTMLFormControlElement::HTMLFormControlElement(const QualifiedName& tagName,
       m_willValidate(true),
       m_isValid(true),
       m_wasChangedSinceLastFormControlChangeEvent(false),
-      m_hasAutofocused(false),
-      m_hasDataListAncestor(false) {
+      m_hasAutofocused(false) {
   setForm(form ? form : findFormAncestor());
   setHasCustomWillOrDidRecalcStyle();
 }
@@ -97,22 +96,19 @@ bool HTMLFormControlElement::formNoValidate() const {
   return fastHasAttribute(formnovalidateAttr);
 }
 
-void HTMLFormControlElement::updateAncestors() const {
-  m_hasDataListAncestor = false;
+void HTMLFormControlElement::updateFieldSetAndLegendAncestor() const {
   m_fieldSetAncestor = 0;
   m_legendAncestor = 0;
   for (ContainerNode* ancestor = parentNode(); ancestor;
        ancestor = ancestor->parentNode()) {
-    if (!m_hasDataListAncestor && ancestor->hasTagName(datalistTag))
-      m_hasDataListAncestor = true;
     if (!m_legendAncestor && ancestor->hasTagName(legendTag))
       m_legendAncestor = static_cast<HTMLLegendElement*>(ancestor);
-    if (!m_fieldSetAncestor && ancestor->hasTagName(fieldsetTag))
+    if (ancestor->hasTagName(fieldsetTag)) {
       m_fieldSetAncestor = static_cast<HTMLFieldSetElement*>(ancestor);
-    if (m_hasDataListAncestor && m_fieldSetAncestor)
       break;
+    }
   }
-  m_ancestorsValid = true;
+  m_fieldSetAncestorValid = true;
 }
 
 void HTMLFormControlElement::parseAttribute(Attribute* attr) {
@@ -216,16 +212,13 @@ void HTMLFormControlElement::didMoveToNewDocument(Document* oldDocument) {
 
 Node::InsertionNotificationRequest HTMLFormControlElement::insertedInto(
     Node* insertionPoint) {
-  m_ancestorsValid = false;
-  setNeedsWillValidateCheck();
   HTMLElement::insertedInto(insertionPoint);
   FormAssociatedElement::insertedInto(insertionPoint);
   return InsertionDone;
 }
 
 void HTMLFormControlElement::removedFrom(Node* insertionPoint) {
-  m_ancestorsValid = false;
-  setNeedsWillValidateCheck();
+  m_fieldSetAncestorValid = false;
   HTMLElement::removedFrom(insertionPoint);
   FormAssociatedElement::removedFrom(insertionPoint);
 }
@@ -262,8 +255,8 @@ bool HTMLFormControlElement::disabled() const {
   if (m_disabled)
     return true;
 
-  if (!m_ancestorsValid)
-    updateAncestors();
+  if (!m_fieldSetAncestorValid)
+    updateFieldSetAndLegendAncestor();
 
   // Form controls in the first legend element inside a fieldset are not
   // affected by fieldset.disabled.
@@ -336,7 +329,7 @@ short HTMLFormControlElement::tabIndex() const {
 bool HTMLFormControlElement::recalcWillValidate() const {
   // FIXME: Should return false if this element has a datalist element as an
   // ancestor. See HTML5 4.10.10 'The datalist element.'
-  return !m_hasDataListAncestor && !m_disabled && !m_readOnly;
+  return !m_disabled && !m_readOnly;
 }
 
 bool HTMLFormControlElement::willValidate() const {
@@ -353,9 +346,6 @@ bool HTMLFormControlElement::willValidate() const {
 }
 
 void HTMLFormControlElement::setNeedsWillValidateCheck() {
-  if (!m_ancestorsValid)
-    updateAncestors();
-
   // We need to recalculate willValidate immediately because willValidate change
   // can causes style change.
   bool newWillValidate = recalcWillValidate();

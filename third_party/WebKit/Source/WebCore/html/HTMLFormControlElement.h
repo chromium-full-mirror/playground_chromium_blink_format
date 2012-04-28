@@ -54,7 +54,7 @@ class HTMLFormControlElement : public LabelableElement,
   void setFormMethod(const String&);
   bool formNoValidate() const;
 
-  void updateAncestors() const;
+  void updateFieldSetAndLegendAncestor() const;
 
   virtual void reset() {}
 
@@ -165,7 +165,7 @@ class HTMLFormControlElement : public LabelableElement,
   mutable HTMLFieldSetElement* m_fieldSetAncestor;
   mutable HTMLLegendElement* m_legendAncestor;
   OwnPtr<ValidationMessage> m_validationMessage;
-  mutable bool m_ancestorsValid : 1;
+  mutable bool m_fieldSetAncestorValid : 1;
   bool m_disabled : 1;
   bool m_readOnly : 1;
   bool m_required : 1;
@@ -184,7 +184,6 @@ class HTMLFormControlElement : public LabelableElement,
   bool m_wasChangedSinceLastFormControlChangeEvent : 1;
 
   bool m_hasAutofocused : 1;
-  mutable bool m_hasDataListAncestor : 1;
 };
 
 }  // namespace
