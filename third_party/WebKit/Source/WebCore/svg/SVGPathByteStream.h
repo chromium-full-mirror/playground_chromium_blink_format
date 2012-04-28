@@ -44,7 +44,6 @@ typedef union {
 } UnsignedShortByte;
 
 class SVGPathByteStream {
-  WTF_MAKE_NONCOPYABLE(SVGPathByteStream);
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
@@ -56,11 +55,6 @@ class SVGPathByteStream {
     return adoptPtr(new SVGPathByteStream(m_data));
   }
 
-  void initializeFrom(SVGPathByteStream* other) {
-    ASSERT(other);
-    m_data = other->m_data;
-  }
-
   typedef Vector<unsigned char> Data;
   typedef Data::const_iterator DataIterator;
 
@@ -69,6 +63,11 @@ class SVGPathByteStream {
   void append(unsigned char byte) { m_data.append(byte); }
   void clear() { m_data.clear(); }
   bool isEmpty() const { return !m_data.size(); }
+  unsigned size() const { return m_data.size(); }
+
+  // Only defined to let SVGAnimatedPathAnimator use the standard list code
+  // paths - this method is never called.
+  void resize(unsigned) {}
 
  private:
   SVGPathByteStream() {}

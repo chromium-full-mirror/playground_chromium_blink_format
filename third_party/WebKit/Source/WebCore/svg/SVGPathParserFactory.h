@@ -65,6 +65,10 @@ class SVGPathParserFactory {
                                       SVGPathByteStream*,
                                       SVGPathByteStream*,
                                       float);
+  bool addToSVGPathByteStream(SVGPathByteStream*,
+                              SVGPathByteStream*,
+                              unsigned repeatCount = 1);
+
   bool getSVGPathSegAtLengthFromSVGPathByteStream(SVGPathByteStream*,
                                                   float length,
                                                   unsigned& pathSeg);
