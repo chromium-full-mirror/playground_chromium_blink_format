@@ -56,33 +56,35 @@ SVGAnimatedIntegerOptionalIntegerAnimator::constructFromString(
 
 PassOwnPtr<SVGAnimatedType>
 SVGAnimatedIntegerOptionalIntegerAnimator::startAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
+    const SVGElementAnimatedPropertyList& animatedTypes) {
   return SVGAnimatedType::createIntegerOptionalInteger(
       constructFromBaseValues<SVGAnimatedInteger, SVGAnimatedInteger>(
-          properties));
+          animatedTypes));
 }
 
 void SVGAnimatedIntegerOptionalIntegerAnimator::stopAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
+    const SVGElementAnimatedPropertyList& animatedTypes) {
   stopAnimValAnimationForTypes<SVGAnimatedInteger, SVGAnimatedInteger>(
-      properties);
+      animatedTypes);
 }
 
 void SVGAnimatedIntegerOptionalIntegerAnimator::resetAnimValToBaseVal(
-    const Vector<SVGAnimatedProperty*>& properties,
+    const SVGElementAnimatedPropertyList& animatedTypes,
     SVGAnimatedType* type) {
   resetFromBaseValues<SVGAnimatedInteger, SVGAnimatedInteger>(
-      properties, type, &SVGAnimatedType::integerOptionalInteger);
+      animatedTypes, type, &SVGAnimatedType::integerOptionalInteger);
 }
 
 void SVGAnimatedIntegerOptionalIntegerAnimator::animValWillChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValWillChangeForTypes<SVGAnimatedInteger, SVGAnimatedInteger>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValWillChangeForTypes<SVGAnimatedInteger, SVGAnimatedInteger>(
+      animatedTypes);
 }
 
 void SVGAnimatedIntegerOptionalIntegerAnimator::animValDidChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValDidChangeForTypes<SVGAnimatedInteger, SVGAnimatedInteger>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValDidChangeForTypes<SVGAnimatedInteger, SVGAnimatedInteger>(
+      animatedTypes);
 }
 
 void SVGAnimatedIntegerOptionalIntegerAnimator::addAnimatedTypes(

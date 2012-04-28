@@ -44,31 +44,31 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedPointListAnimator::constructFromString(
 }
 
 PassOwnPtr<SVGAnimatedType> SVGAnimatedPointListAnimator::startAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
+    const SVGElementAnimatedPropertyList& animatedTypes) {
   return SVGAnimatedType::createPointList(
-      constructFromBaseValue<SVGAnimatedPointList>(properties));
+      constructFromBaseValue<SVGAnimatedPointList>(animatedTypes));
 }
 
 void SVGAnimatedPointListAnimator::stopAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  stopAnimValAnimationForType<SVGAnimatedPointList>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  stopAnimValAnimationForType<SVGAnimatedPointList>(animatedTypes);
 }
 
 void SVGAnimatedPointListAnimator::resetAnimValToBaseVal(
-    const Vector<SVGAnimatedProperty*>& properties,
+    const SVGElementAnimatedPropertyList& animatedTypes,
     SVGAnimatedType* type) {
-  resetFromBaseValue<SVGAnimatedPointList>(properties, type,
+  resetFromBaseValue<SVGAnimatedPointList>(animatedTypes, type,
                                            &SVGAnimatedType::pointList);
 }
 
 void SVGAnimatedPointListAnimator::animValWillChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValWillChangeForType<SVGAnimatedPointList>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValWillChangeForType<SVGAnimatedPointList>(animatedTypes);
 }
 
 void SVGAnimatedPointListAnimator::animValDidChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValDidChangeForType<SVGAnimatedPointList>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValDidChangeForType<SVGAnimatedPointList>(animatedTypes);
 }
 
 void SVGAnimatedPointListAnimator::addAnimatedTypes(SVGAnimatedType* from,

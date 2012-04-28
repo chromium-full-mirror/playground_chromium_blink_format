@@ -124,31 +124,31 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedEnumerationAnimator::constructFromString(
 
 PassOwnPtr<SVGAnimatedType>
 SVGAnimatedEnumerationAnimator::startAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
+    const SVGElementAnimatedPropertyList& animatedTypes) {
   return SVGAnimatedType::createEnumeration(
-      constructFromBaseValue<SVGAnimatedEnumeration>(properties));
+      constructFromBaseValue<SVGAnimatedEnumeration>(animatedTypes));
 }
 
 void SVGAnimatedEnumerationAnimator::stopAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  stopAnimValAnimationForType<SVGAnimatedEnumeration>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  stopAnimValAnimationForType<SVGAnimatedEnumeration>(animatedTypes);
 }
 
 void SVGAnimatedEnumerationAnimator::resetAnimValToBaseVal(
-    const Vector<SVGAnimatedProperty*>& properties,
+    const SVGElementAnimatedPropertyList& animatedTypes,
     SVGAnimatedType* type) {
-  resetFromBaseValue<SVGAnimatedEnumeration>(properties, type,
+  resetFromBaseValue<SVGAnimatedEnumeration>(animatedTypes, type,
                                              &SVGAnimatedType::enumeration);
 }
 
 void SVGAnimatedEnumerationAnimator::animValWillChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValWillChangeForType<SVGAnimatedEnumeration>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValWillChangeForType<SVGAnimatedEnumeration>(animatedTypes);
 }
 
 void SVGAnimatedEnumerationAnimator::animValDidChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValDidChangeForType<SVGAnimatedEnumeration>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValDidChangeForType<SVGAnimatedEnumeration>(animatedTypes);
 }
 
 void SVGAnimatedEnumerationAnimator::addAnimatedTypes(SVGAnimatedType*,

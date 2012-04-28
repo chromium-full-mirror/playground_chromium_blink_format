@@ -42,11 +42,11 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedPathAnimator::constructFromString(
 }
 
 PassOwnPtr<SVGAnimatedType> SVGAnimatedPathAnimator::startAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  ASSERT(properties.size() == 1);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  ASSERT(animatedTypes.size() == 1);
   SVGAnimatedPathSegListPropertyTearOff* property =
       castAnimatedPropertyToActualType<SVGAnimatedPathSegListPropertyTearOff>(
-          properties[0]);
+          animatedTypes[0].properties[0].get());
   const SVGPathSegList& baseValue = property->currentBaseValue();
 
   // Build initial path byte stream.
@@ -54,12 +54,17 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedPathAnimator::startAnimValAnimation(
   SVGPathParserFactory::self()->buildSVGPathByteStreamFromSVGPathSegList(
       baseValue, byteStream.get(), UnalteredParsing);
 
-  Vector<SVGAnimatedPathSegListPropertyTearOff*> result;
-  result.append(property);
+  Vector<RefPtr<SVGAnimatedPathSegListPropertyTearOff>> result;
+
+  SVGElementAnimatedPropertyList::const_iterator end = animatedTypes.end();
+  for (SVGElementAnimatedPropertyList::const_iterator it =
+           animatedTypes.begin();
+       it != end; ++it)
+    result.append(
+        castAnimatedPropertyToActualType<SVGAnimatedPathSegListPropertyTearOff>(
+            it->properties[0].get()));
 
   SVGElementInstance::InstanceUpdateBlocker blocker(property->contextElement());
-  collectAnimatedPropertiesFromInstances(result, 0, property->contextElement(),
-                                         property->attributeName());
 
   size_t resultSize = result.size();
   for (size_t i = 0; i < resultSize; ++i)
@@ -69,33 +74,34 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedPathAnimator::startAnimValAnimation(
 }
 
 void SVGAnimatedPathAnimator::stopAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
+    const SVGElementAnimatedPropertyList& animatedTypes) {
   stopAnimValAnimationForType<SVGAnimatedPathSegListPropertyTearOff>(
-      properties);
+      animatedTypes);
 }
 
 void SVGAnimatedPathAnimator::resetAnimValToBaseVal(
-    const Vector<SVGAnimatedProperty*>& properties,
+    const SVGElementAnimatedPropertyList& animatedTypes,
     SVGAnimatedType* type) {
-  ASSERT(properties.size() == 1);
+  ASSERT(animatedTypes.size() == 1);
   ASSERT(type);
   ASSERT(type->type() == m_type);
   const SVGPathSegList& baseValue =
       castAnimatedPropertyToActualType<SVGAnimatedPathSegListPropertyTearOff>(
-          properties[0])
+          animatedTypes[0].properties[0].get())
           ->currentBaseValue();
   SVGPathParserFactory::self()->buildSVGPathByteStreamFromSVGPathSegList(
       baseValue, type->path(), UnalteredParsing);
 }
 
 void SVGAnimatedPathAnimator::animValWillChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValWillChangeForType<SVGAnimatedPathSegListPropertyTearOff>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValWillChangeForType<SVGAnimatedPathSegListPropertyTearOff>(
+      animatedTypes);
 }
 
 void SVGAnimatedPathAnimator::animValDidChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValDidChangeForType<SVGAnimatedPathSegListPropertyTearOff>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValDidChangeForType<SVGAnimatedPathSegListPropertyTearOff>(animatedTypes);
 }
 
 void SVGAnimatedPathAnimator::addAnimatedTypes(SVGAnimatedType* from,

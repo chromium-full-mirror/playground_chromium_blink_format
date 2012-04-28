@@ -58,31 +58,31 @@ SVGAnimatedTransformListAnimator::constructFromString(const String& string) {
 
 PassOwnPtr<SVGAnimatedType>
 SVGAnimatedTransformListAnimator::startAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
+    const SVGElementAnimatedPropertyList& animatedTypes) {
   return SVGAnimatedType::createTransformList(
-      constructFromBaseValue<SVGAnimatedTransformList>(properties));
+      constructFromBaseValue<SVGAnimatedTransformList>(animatedTypes));
 }
 
 void SVGAnimatedTransformListAnimator::stopAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  stopAnimValAnimationForType<SVGAnimatedTransformList>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  stopAnimValAnimationForType<SVGAnimatedTransformList>(animatedTypes);
 }
 
 void SVGAnimatedTransformListAnimator::resetAnimValToBaseVal(
-    const Vector<SVGAnimatedProperty*>& properties,
+    const SVGElementAnimatedPropertyList& animatedTypes,
     SVGAnimatedType* type) {
-  resetFromBaseValue<SVGAnimatedTransformList>(properties, type,
+  resetFromBaseValue<SVGAnimatedTransformList>(animatedTypes, type,
                                                &SVGAnimatedType::transformList);
 }
 
 void SVGAnimatedTransformListAnimator::animValWillChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValWillChangeForType<SVGAnimatedTransformList>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValWillChangeForType<SVGAnimatedTransformList>(animatedTypes);
 }
 
 void SVGAnimatedTransformListAnimator::animValDidChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValDidChangeForType<SVGAnimatedTransformList>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValDidChangeForType<SVGAnimatedTransformList>(animatedTypes);
 }
 
 void SVGAnimatedTransformListAnimator::addAnimatedTypes(SVGAnimatedType* from,

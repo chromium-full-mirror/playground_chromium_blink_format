@@ -44,31 +44,31 @@ SVGAnimatedPreserveAspectRatioAnimator::constructFromString(
 
 PassOwnPtr<SVGAnimatedType>
 SVGAnimatedPreserveAspectRatioAnimator::startAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
+    const SVGElementAnimatedPropertyList& animatedTypes) {
   return SVGAnimatedType::createPreserveAspectRatio(
-      constructFromBaseValue<SVGAnimatedPreserveAspectRatio>(properties));
+      constructFromBaseValue<SVGAnimatedPreserveAspectRatio>(animatedTypes));
 }
 
 void SVGAnimatedPreserveAspectRatioAnimator::stopAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  stopAnimValAnimationForType<SVGAnimatedPreserveAspectRatio>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  stopAnimValAnimationForType<SVGAnimatedPreserveAspectRatio>(animatedTypes);
 }
 
 void SVGAnimatedPreserveAspectRatioAnimator::resetAnimValToBaseVal(
-    const Vector<SVGAnimatedProperty*>& properties,
+    const SVGElementAnimatedPropertyList& animatedTypes,
     SVGAnimatedType* type) {
   resetFromBaseValue<SVGAnimatedPreserveAspectRatio>(
-      properties, type, &SVGAnimatedType::preserveAspectRatio);
+      animatedTypes, type, &SVGAnimatedType::preserveAspectRatio);
 }
 
 void SVGAnimatedPreserveAspectRatioAnimator::animValWillChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValWillChangeForType<SVGAnimatedPreserveAspectRatio>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValWillChangeForType<SVGAnimatedPreserveAspectRatio>(animatedTypes);
 }
 
 void SVGAnimatedPreserveAspectRatioAnimator::animValDidChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValDidChangeForType<SVGAnimatedPreserveAspectRatio>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValDidChangeForType<SVGAnimatedPreserveAspectRatio>(animatedTypes);
 }
 
 void SVGAnimatedPreserveAspectRatioAnimator::addAnimatedTypes(

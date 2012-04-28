@@ -34,14 +34,14 @@ class SVGAnimatedColorAnimator : public SVGAnimatedTypeAnimator {
 
   virtual PassOwnPtr<SVGAnimatedType> constructFromString(const String&);
   virtual PassOwnPtr<SVGAnimatedType> startAnimValAnimation(
-      const Vector<SVGAnimatedProperty*>&) {
+      const SVGElementAnimatedPropertyList&) {
     return PassOwnPtr<SVGAnimatedType>();
   }
-  virtual void stopAnimValAnimation(const Vector<SVGAnimatedProperty*>&) {}
-  virtual void resetAnimValToBaseVal(const Vector<SVGAnimatedProperty*>&,
+  virtual void stopAnimValAnimation(const SVGElementAnimatedPropertyList&) {}
+  virtual void resetAnimValToBaseVal(const SVGElementAnimatedPropertyList&,
                                      SVGAnimatedType*) {}
-  virtual void animValWillChange(const Vector<SVGAnimatedProperty*>&) {}
-  virtual void animValDidChange(const Vector<SVGAnimatedProperty*>&) {}
+  virtual void animValWillChange(const SVGElementAnimatedPropertyList&) {}
+  virtual void animValDidChange(const SVGElementAnimatedPropertyList&) {}
 
   virtual void addAnimatedTypes(SVGAnimatedType*, SVGAnimatedType*);
   virtual void calculateAnimatedValue(float percentage,

@@ -47,31 +47,31 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedBooleanAnimator::constructFromString(
 }
 
 PassOwnPtr<SVGAnimatedType> SVGAnimatedBooleanAnimator::startAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
+    const SVGElementAnimatedPropertyList& animatedTypes) {
   return SVGAnimatedType::createBoolean(
-      constructFromBaseValue<SVGAnimatedBoolean>(properties));
+      constructFromBaseValue<SVGAnimatedBoolean>(animatedTypes));
 }
 
 void SVGAnimatedBooleanAnimator::stopAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  stopAnimValAnimationForType<SVGAnimatedBoolean>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  stopAnimValAnimationForType<SVGAnimatedBoolean>(animatedTypes);
 }
 
 void SVGAnimatedBooleanAnimator::resetAnimValToBaseVal(
-    const Vector<SVGAnimatedProperty*>& properties,
+    const SVGElementAnimatedPropertyList& animatedTypes,
     SVGAnimatedType* type) {
-  resetFromBaseValue<SVGAnimatedBoolean>(properties, type,
+  resetFromBaseValue<SVGAnimatedBoolean>(animatedTypes, type,
                                          &SVGAnimatedType::boolean);
 }
 
 void SVGAnimatedBooleanAnimator::animValWillChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValWillChangeForType<SVGAnimatedBoolean>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValWillChangeForType<SVGAnimatedBoolean>(animatedTypes);
 }
 
 void SVGAnimatedBooleanAnimator::animValDidChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValDidChangeForType<SVGAnimatedBoolean>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValDidChangeForType<SVGAnimatedBoolean>(animatedTypes);
 }
 
 void SVGAnimatedBooleanAnimator::addAnimatedTypes(SVGAnimatedType*,

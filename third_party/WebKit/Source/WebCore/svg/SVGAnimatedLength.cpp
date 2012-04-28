@@ -49,31 +49,31 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedLengthAnimator::constructFromString(
 }
 
 PassOwnPtr<SVGAnimatedType> SVGAnimatedLengthAnimator::startAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
+    const SVGElementAnimatedPropertyList& animatedTypes) {
   return SVGAnimatedType::createLength(
-      constructFromBaseValue<SVGAnimatedLength>(properties));
+      constructFromBaseValue<SVGAnimatedLength>(animatedTypes));
 }
 
 void SVGAnimatedLengthAnimator::stopAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  stopAnimValAnimationForType<SVGAnimatedLength>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  stopAnimValAnimationForType<SVGAnimatedLength>(animatedTypes);
 }
 
 void SVGAnimatedLengthAnimator::resetAnimValToBaseVal(
-    const Vector<SVGAnimatedProperty*>& properties,
+    const SVGElementAnimatedPropertyList& animatedTypes,
     SVGAnimatedType* type) {
-  resetFromBaseValue<SVGAnimatedLength>(properties, type,
+  resetFromBaseValue<SVGAnimatedLength>(animatedTypes, type,
                                         &SVGAnimatedType::length);
 }
 
 void SVGAnimatedLengthAnimator::animValWillChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValWillChangeForType<SVGAnimatedLength>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValWillChangeForType<SVGAnimatedLength>(animatedTypes);
 }
 
 void SVGAnimatedLengthAnimator::animValDidChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
-  animValDidChangeForType<SVGAnimatedLength>(properties);
+    const SVGElementAnimatedPropertyList& animatedTypes) {
+  animValDidChangeForType<SVGAnimatedLength>(animatedTypes);
 }
 
 void SVGAnimatedLengthAnimator::addAnimatedTypes(SVGAnimatedType* from,

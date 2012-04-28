@@ -57,35 +57,35 @@ PassOwnPtr<SVGAnimatedType> SVGAnimatedAngleAnimator::constructFromString(
 }
 
 PassOwnPtr<SVGAnimatedType> SVGAnimatedAngleAnimator::startAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
+    const SVGElementAnimatedPropertyList& animatedTypes) {
   return SVGAnimatedType::createAngleAndEnumeration(
       constructFromBaseValues<SVGAnimatedAngle, SVGAnimatedEnumeration>(
-          properties));
+          animatedTypes));
 }
 
 void SVGAnimatedAngleAnimator::stopAnimValAnimation(
-    const Vector<SVGAnimatedProperty*>& properties) {
+    const SVGElementAnimatedPropertyList& animatedTypes) {
   stopAnimValAnimationForTypes<SVGAnimatedAngle, SVGAnimatedEnumeration>(
-      properties);
+      animatedTypes);
 }
 
 void SVGAnimatedAngleAnimator::resetAnimValToBaseVal(
-    const Vector<SVGAnimatedProperty*>& properties,
+    const SVGElementAnimatedPropertyList& animatedTypes,
     SVGAnimatedType* type) {
   resetFromBaseValues<SVGAnimatedAngle, SVGAnimatedEnumeration>(
-      properties, type, &SVGAnimatedType::angleAndEnumeration);
+      animatedTypes, type, &SVGAnimatedType::angleAndEnumeration);
 }
 
 void SVGAnimatedAngleAnimator::animValWillChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
+    const SVGElementAnimatedPropertyList& animatedTypes) {
   animValWillChangeForTypes<SVGAnimatedAngle, SVGAnimatedEnumeration>(
-      properties);
+      animatedTypes);
 }
 
 void SVGAnimatedAngleAnimator::animValDidChange(
-    const Vector<SVGAnimatedProperty*>& properties) {
+    const SVGElementAnimatedPropertyList& animatedTypes) {
   animValDidChangeForTypes<SVGAnimatedAngle, SVGAnimatedEnumeration>(
-      properties);
+      animatedTypes);
 }
 
 void SVGAnimatedAngleAnimator::addAnimatedTypes(SVGAnimatedType* from,
