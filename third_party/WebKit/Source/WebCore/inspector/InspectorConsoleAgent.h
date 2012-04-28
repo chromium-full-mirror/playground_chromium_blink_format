@@ -28,6 +28,8 @@
 #ifndef InspectorConsoleAgent_h
 #define InspectorConsoleAgent_h
 
+#if ENABLE(INSPECTOR)
+
 #include "ConsoleTypes.h"
 #include "InspectorBaseAgent.h"
 #include "InspectorFrontend.h"
@@ -38,8 +40,6 @@
 #include <wtf/Vector.h>
 
 namespace WebCore {
-
-#if ENABLE(INSPECTOR)
 
 class ConsoleMessage;
 class DOMWindow;
@@ -127,8 +127,8 @@ class InspectorConsoleAgent
   HashMap<String, double> m_times;
 };
 
-#endif
-
 }  // namespace WebCore
+
+#endif  // ENABLE(INSPECTOR)
 
 #endif  // !defined(InspectorConsoleAgent_h)
