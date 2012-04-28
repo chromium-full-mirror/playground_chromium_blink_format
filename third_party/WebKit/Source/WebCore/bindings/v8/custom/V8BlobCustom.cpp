@@ -68,70 +68,69 @@ v8::Handle<v8::Value> V8Blob::constructorCallback(const v8::Arguments& args) {
     return throwError("Blob constructor associated document is unavailable",
                       V8Proxy::ReferenceError);
 
-  if (!args.Length())
+  if (!args.Length()) {
     RefPtr<Blob> blob = Blob::create();
-  return toV8(blob.get(), args.GetIsolate());
-}
+    return toV8(blob.get(), args.GetIsolate());
+  }
 
-v8::Local<v8::Value> firstArg = args[0];
-if (!firstArg->IsArray())
-  return throwError("First argument of the constructor is not of type Array",
-                    V8Proxy::TypeError);
+  v8::Local<v8::Value> firstArg = args[0];
+  if (!firstArg->IsArray())
+    return throwError("First argument of the constructor is not of type Array",
+                      V8Proxy::TypeError);
 
-EXCEPTION_BLOCK(v8::Local<v8::Array>,
-                blobParts,
-                v8::Local<v8::Array>::Cast(firstArg));
+  EXCEPTION_BLOCK(v8::Local<v8::Array>, blobParts,
+                  v8::Local<v8::Array>::Cast(firstArg));
 
-String type;
-String endings = "transparent";
+  String type;
+  String endings = "transparent";
 
-if (args.Length() > 1 && args[1]->IsObject()) {
-  Dictionary dictionary(args[1]);
+  if (args.Length() > 1 && args[1]->IsObject()) {
+    Dictionary dictionary(args[1]);
 
-  v8::TryCatch tryCatchType;
-  dictionary.get("type", type);
-  if (tryCatchType.HasCaught())
-    return throwError(tryCatchType.Exception());
+    v8::TryCatch tryCatchType;
+    dictionary.get("type", type);
+    if (tryCatchType.HasCaught())
+      return throwError(tryCatchType.Exception());
 
-  v8::TryCatch tryCatchEndings;
-  bool containsEndings = dictionary.get("endings", endings);
-  if (tryCatchEndings.HasCaught())
-    return throwError(tryCatchEndings.Exception());
+    v8::TryCatch tryCatchEndings;
+    bool containsEndings = dictionary.get("endings", endings);
+    if (tryCatchEndings.HasCaught())
+      return throwError(tryCatchEndings.Exception());
 
-  if (containsEndings) {
-    if (endings != "transparent" && endings != "native") {
-      V8Proxy::setDOMException(INVALID_STATE_ERR);
-      return v8::Undefined();
+    if (containsEndings) {
+      if (endings != "transparent" && endings != "native") {
+        V8Proxy::setDOMException(INVALID_STATE_ERR);
+        return v8::Undefined();
+      }
     }
   }
-}
 
-ASSERT(endings == "transparent" || endings == "native");
+  ASSERT(endings == "transparent" || endings == "native");
 
-RefPtr<WebKitBlobBuilder> blobBuilder = WebKitBlobBuilder::create();
-for (uint32_t i = 0; i < blobParts->Length(); ++i) {
-  v8::Local<v8::Value> item = blobParts->Get(v8::Uint32::New(i));
-  ASSERT(!item.IsEmpty());
+  RefPtr<WebKitBlobBuilder> blobBuilder = WebKitBlobBuilder::create();
+  for (uint32_t i = 0; i < blobParts->Length(); ++i) {
+    v8::Local<v8::Value> item = blobParts->Get(v8::Uint32::New(i));
+    ASSERT(!item.IsEmpty());
 #if ENABLE(BLOB)
-  if (V8ArrayBuffer::HasInstance(item)) {
-    ArrayBuffer* arrayBuffer =
-        V8ArrayBuffer::toNative(v8::Handle<v8::Object>::Cast(item));
-    ASSERT(arrayBuffer);
-    blobBuilder->append(arrayBuffer);
-  } else
+    if (V8ArrayBuffer::HasInstance(item)) {
+      ArrayBuffer* arrayBuffer =
+          V8ArrayBuffer::toNative(v8::Handle<v8::Object>::Cast(item));
+      ASSERT(arrayBuffer);
+      blobBuilder->append(arrayBuffer);
+    } else
 #endif
-      if (V8Blob::HasInstance(item)) {
-    Blob* blob = V8Blob::toNative(v8::Handle<v8::Object>::Cast(item));
-    ASSERT(blob);
-    blobBuilder->append(blob);
-  } else {
-    EXCEPTION_BLOCK(String, stringValue, toWebCoreString(item->ToString()));
-    blobBuilder->append(stringValue, endings, ASSERT_NO_EXCEPTION);
+        if (V8Blob::HasInstance(item)) {
+      Blob* blob = V8Blob::toNative(v8::Handle<v8::Object>::Cast(item));
+      ASSERT(blob);
+      blobBuilder->append(blob);
+    } else {
+      EXCEPTION_BLOCK(String, stringValue, toWebCoreString(item->ToString()));
+      blobBuilder->append(stringValue, endings, ASSERT_NO_EXCEPTION);
+    }
   }
-}
 
-RefPtr<Blob> blob = blobBuilder->getBlob(type);
-return toV8(blob.get(), args.GetIsolate());
+  RefPtr<Blob> blob = blobBuilder->getBlob(type);
+  return toV8(blob.get(), args.GetIsolate());
 }
 
 }  // namespace WebCore
