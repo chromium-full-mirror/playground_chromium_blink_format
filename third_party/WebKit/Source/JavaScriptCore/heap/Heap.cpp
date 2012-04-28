@@ -344,7 +344,7 @@ void Heap::lastChanceToFinalize() {
     WTFLogAlways(
         "ERROR: JavaScriptCore heap deallocated while %ld values were still "
         "protected",
-        size);
+        static_cast<unsigned long>(size));
 
   m_weakSet.finalizeAll();
   canonicalizeCellLivenessData();
