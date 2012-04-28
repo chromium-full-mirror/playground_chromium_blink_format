@@ -448,7 +448,6 @@ bool SVGPathBlender::blendAnimatedPath(float progress,
         break;
       case PathSegUnknown:
         return false;
-        ;
     }
 
     if (!fromSourceHadData)
