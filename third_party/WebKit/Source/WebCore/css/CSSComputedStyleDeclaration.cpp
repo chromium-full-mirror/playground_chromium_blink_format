@@ -401,9 +401,9 @@ static PassRefPtr<CSSValue> valueForNinePieceImage(
 }
 
 inline static PassRefPtr<CSSPrimitiveValue> zoomAdjustedPixelValue(
-    int value,
+    double value,
     const RenderStyle* style) {
-  return cssValuePool().createValue(adjustForAbsoluteZoom(value, style),
+  return cssValuePool().createValue(adjustFloatForAbsoluteZoom(value, style),
                                     CSSPrimitiveValue::CSS_PX);
 }
 

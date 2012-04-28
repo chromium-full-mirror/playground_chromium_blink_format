@@ -432,7 +432,7 @@ Length CSSPrimitiveValue::computeLength(RenderStyle* style,
                                         RenderStyle* rootStyle,
                                         float multiplier,
                                         bool computingFontSize) {
-  return Length(roundForImpreciseConversion<int>(computeLengthDouble(
+  return Length(roundForImpreciseConversion<float>(computeLengthDouble(
                     style, rootStyle, multiplier, computingFontSize)),
                 Fixed);
 }

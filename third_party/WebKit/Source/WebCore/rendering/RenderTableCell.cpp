@@ -144,7 +144,8 @@ Length RenderTableCell::styleOrColLogicalWidth() const {
     // See Bugzilla bug 8126 for details.
     if (colWidthSum.isFixed() && colWidthSum.value() > 0)
       colWidthSum = Length(
-          max(0, colWidthSum.value() - borderAndPaddingLogicalWidth()), Fixed);
+          max(0.0f, colWidthSum.value() - borderAndPaddingLogicalWidth()),
+          Fixed);
     return colWidthSum;
   }
 
