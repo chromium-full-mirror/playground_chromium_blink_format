@@ -24,6 +24,7 @@
 #ifndef Heap_h
 #define Heap_h
 
+#include "BlockAllocator.h"
 #include "DFGCodeBlocks.h"
 #include "HandleSet.h"
 #include "HandleStack.h"
@@ -35,8 +36,6 @@
 #include "WeakHandleOwner.h"
 #include "WeakSet.h"
 #include "WriteBarrierSupport.h"
-#include <wtf/DoublyLinkedList.h>
-#include <wtf/Forward.h>
 #include <wtf/HashCountedSet.h>
 #include <wtf/HashSet.h>
 
@@ -202,7 +201,6 @@ class Heap {
   void canonicalizeCellLivenessData();
 
   void resetAllocators();
-  void freeBlocks(MarkedBlock*);
 
   void clearMarks();
   void markRoots(bool fullGC);
@@ -211,15 +209,10 @@ class Heap {
   void harvestWeakReferences();
   void finalizeUnconditionalFinalizers();
 
-  void releaseFreeBlocks();
   void sweep();
 
   RegisterFile& registerFile();
-
-  void waitForRelativeTimeWhileHoldingLock(double relative);
-  void waitForRelativeTime(double relative);
-  void blockFreeingThreadMain();
-  static void blockFreeingThreadStartFunc(void* heap);
+  BlockAllocator& blockAllocator();
 
   const HeapSize m_heapSize;
   const size_t m_minBytesPerCycle;
@@ -232,13 +225,7 @@ class Heap {
   MarkedSpace m_objectSpace;
   CopiedSpace m_storageSpace;
 
-  DoublyLinkedList<HeapBlock> m_freeBlocks;
-  size_t m_numberOfFreeBlocks;
-
-  ThreadIdentifier m_blockFreeingThread;
-  Mutex m_freeBlockLock;
-  ThreadCondition m_freeBlockCondition;
-  bool m_blockFreeingThreadShouldQuit;
+  BlockAllocator m_blockAllocator;
 
 #if ENABLE(SIMPLE_HEAP_PROFILING)
   VTableSpectrum m_destroyedTypeCounts;
@@ -376,6 +363,10 @@ inline CheckedBoolean Heap::tryReallocateStorage(void** ptr,
                                                  size_t oldSize,
                                                  size_t newSize) {
   return m_storageSpace.tryReallocate(ptr, oldSize, newSize);
+}
+
+inline BlockAllocator& Heap::blockAllocator() {
+  return m_blockAllocator;
 }
 
 }  // namespace JSC
