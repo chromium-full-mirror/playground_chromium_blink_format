@@ -749,9 +749,11 @@ void LayoutTestController::syncLocalStorage() {
 }
 
 void LayoutTestController::setDomainRelaxationForbiddenForURLScheme(
-    bool,
-    JSStringRef) {
-  // FIXME: implement
+    bool forbidden,
+    JSStringRef scheme) {
+  GOwnPtr<gchar> urlScheme(JSStringCopyUTF8CString(scheme));
+  DumpRenderTreeSupportGtk::setDomainRelaxationForbiddenForURLScheme(
+      forbidden, urlScheme.get());
 }
 
 void LayoutTestController::goBack() {
