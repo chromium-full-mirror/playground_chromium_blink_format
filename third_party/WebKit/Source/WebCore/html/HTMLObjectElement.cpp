@@ -509,7 +509,7 @@ void HTMLObjectElement::addSubresourceAttributeURLs(
   // not seem like it would work. The image element has similar but not
   // identical code.
   const AtomicString& useMap = getAttribute(usemapAttr);
-  if (useMap.startsWith("#"))
+  if (useMap.startsWith('#'))
     addSubresourceURL(urls, document()->completeURL(useMap));
 }
 

@@ -423,7 +423,7 @@ bool elementPatternMatches(const char* pattern,
 
       // Is the regex specifying a character count?
       if (patternAttribute[patternString.length()] != '{' ||
-          !patternAttribute.endsWith("}"))
+          !patternAttribute.endsWith('}'))
         return false;
 
       // Make sure the number in the regex is actually a number.

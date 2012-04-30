@@ -197,7 +197,7 @@ bool CookieManager::shouldRejectForSecurityReason(const ParsedCookie* cookie,
   // and so on.
   String hostDomainName = url.host();
   hostDomainName =
-      hostDomainName.startsWith(".") ? hostDomainName : "." + hostDomainName;
+      hostDomainName.startsWith('.') ? hostDomainName : "." + hostDomainName;
   if (!hostDomainName.endsWith(cookie->domain(), false)) {
     LOG_ERROR(
         "Cookie %s is rejected because its domain does not domain match the "
