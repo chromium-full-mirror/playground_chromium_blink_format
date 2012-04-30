@@ -76,8 +76,7 @@ class CachedImage : public CachedResource, public ImageObserver {
       float multiplier);  // returns the size of the complete image.
   void computeIntrinsicDimensions(Length& intrinsicWidth,
                                   Length& intrinsicHeight,
-                                  FloatSize& intrinsicRatio,
-                                  float scaleFactor = 1);
+                                  FloatSize& intrinsicRatio);
 
   void removeClientForRenderer(RenderObject*);
   virtual void didAddClient(CachedResourceClient*);

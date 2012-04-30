@@ -104,8 +104,7 @@ class Image : public RefCounted<Image> {
   virtual bool hasRelativeHeight() const { return false; }
   virtual void computeIntrinsicDimensions(Length& intrinsicWidth,
                                           Length& intrinsicHeight,
-                                          FloatSize& intrinsicRatio,
-                                          float scaleFactor = 1);
+                                          FloatSize& intrinsicRatio);
 
   virtual IntSize size() const = 0;
   IntRect rect() const { return IntRect(IntPoint(), size()); }

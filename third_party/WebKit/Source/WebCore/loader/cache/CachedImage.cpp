@@ -273,11 +273,10 @@ IntSize CachedImage::imageSizeForRenderer(const RenderObject* renderer,
 
 void CachedImage::computeIntrinsicDimensions(Length& intrinsicWidth,
                                              Length& intrinsicHeight,
-                                             FloatSize& intrinsicRatio,
-                                             float scaleFactor) {
+                                             FloatSize& intrinsicRatio) {
   if (m_image)
     m_image->computeIntrinsicDimensions(intrinsicWidth, intrinsicHeight,
-                                        intrinsicRatio, scaleFactor);
+                                        intrinsicRatio);
 }
 
 void CachedImage::notifyObservers(const IntRect* changeRect) {

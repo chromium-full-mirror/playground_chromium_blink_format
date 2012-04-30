@@ -296,8 +296,7 @@ bool SVGImage::hasRelativeHeight() const {
 
 void SVGImage::computeIntrinsicDimensions(Length& intrinsicWidth,
                                           Length& intrinsicHeight,
-                                          FloatSize& intrinsicRatio,
-                                          float) {
+                                          FloatSize& intrinsicRatio) {
   if (!m_page)
     return;
   Frame* frame = m_page->mainFrame();
