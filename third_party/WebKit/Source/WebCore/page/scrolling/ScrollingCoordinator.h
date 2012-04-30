@@ -64,6 +64,7 @@ class ScrollingCoordinator : public ThreadSafeRefCounted<ScrollingCoordinator> {
 
 #if ENABLE(THREADED_SCROLLING)
   ScrollingTree* scrollingTree() const;
+  void commitTreeStateIfNeeded();
 #endif
 
   // Return whether this scrolling coordinator handles scrolling for the given
@@ -168,7 +169,6 @@ class ScrollingCoordinator : public ThreadSafeRefCounted<ScrollingCoordinator> {
   void scheduleTreeStateCommit();
 
   void scrollingTreeStateCommitterTimerFired(Timer<ScrollingCoordinator>*);
-  void commitTreeStateIfNeeded();
   void commitTreeState();
 
   OwnPtr<ScrollingTreeState> m_scrollingTreeState;

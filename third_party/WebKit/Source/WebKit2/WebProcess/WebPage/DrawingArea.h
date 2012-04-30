@@ -29,6 +29,7 @@
 #include "DrawingAreaInfo.h"
 #include <WebCore/FloatPoint.h>
 #include <WebCore/IntRect.h>
+#include <wtf/Forward.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/PassOwnPtr.h>
 
@@ -102,6 +103,9 @@ class DrawingArea {
 #if PLATFORM(WIN)
   virtual void scheduleChildWindowGeometryUpdate(const WindowGeometry&) = 0;
 #endif
+
+  virtual void dispatchAfterEnsuringUpdatedScrollPosition(
+      const Function<void()>&);
 
  protected:
   DrawingArea(DrawingAreaType, WebPage*);
