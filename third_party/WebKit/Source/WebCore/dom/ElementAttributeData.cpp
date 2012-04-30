@@ -72,14 +72,6 @@ void ElementAttributeData::removeAttr(Element* element,
   --m_attrCount;
 }
 
-void AttributeVector::removeAttribute(const QualifiedName& name) {
-  size_t index = getAttributeItemIndex(name);
-  if (index == notFound)
-    return;
-
-  remove(index);
-}
-
 ElementAttributeData::~ElementAttributeData() {}
 
 void ElementAttributeData::setClass(const String& className,

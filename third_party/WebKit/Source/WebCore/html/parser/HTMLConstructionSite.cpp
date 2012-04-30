@@ -438,7 +438,7 @@ PassRefPtr<Element> HTMLConstructionSite::createHTMLElementFromSavedElement(
 
   ASSERT(element->isHTMLElement());  // otherwise localName() might be wrong.
 
-  AttributeVector clonedAttributes;
+  Vector<Attribute> clonedAttributes;
   if (ElementAttributeData* attributeData = element->updatedAttributeData())
     clonedAttributes = attributeData->clonedAttributeVector();
 
