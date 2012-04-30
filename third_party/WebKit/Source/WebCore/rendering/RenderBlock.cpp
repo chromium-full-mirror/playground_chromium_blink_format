@@ -234,7 +234,6 @@ RenderBlock::RenderBlock(Node* node)
     : RenderBox(node),
       m_lineHeight(-1),
       m_beingDestroyed(false),
-      m_hasPositionedFloats(false),
       m_hasMarkupTruncation(false) {
   setChildrenInline(true);
   COMPILE_ASSERT(
@@ -1542,8 +1541,7 @@ bool RenderBlock::recomputeLogicalWidth() {
 }
 
 void RenderBlock::layoutBlock(bool relayoutChildren,
-                              LayoutUnit pageLogicalHeight,
-                              BlockLayoutPass layoutPass) {
+                              LayoutUnit pageLogicalHeight) {
   ASSERT(needsLayout());
 
   if (isInline() && !isInlineBlockOrInlineTable())  // Inline <form>s inside
@@ -1562,14 +1560,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
 
   m_overflow.clear();
 
-  // If nothing changed about our floating positioned objects, let's go ahead
-  // and try to place them as
-  // floats to avoid doing two passes.
-  BlockLayoutPass floatsLayoutPass = layoutPass;
-  if (floatsLayoutPass == NormalLayoutPass && !relayoutChildren &&
-      !positionedFloatsNeedRelayout())
-    floatsLayoutPass = PositionedFloatLayoutPass;
-  clearFloats(floatsLayoutPass);
+  clearFloats();
 
   LayoutUnit previousHeight = logicalHeight();
   setLogicalHeight(0);
@@ -1694,8 +1685,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
            child = child->nextSibling()) {
         if (child->isBlockFlow() && !child->isFloatingOrPositioned()) {
           RenderBlock* block = toRenderBlock(child);
-          if (block->lowestFloatLogicalBottomIncludingPositionedFloats() +
-                  block->logicalTop() >
+          if (block->lowestFloatLogicalBottom() + block->logicalTop() >
               newHeight)
             addOverhangingFloats(block, false);
         }
@@ -1706,8 +1696,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
   if (previousHeight != newHeight)
     relayoutChildren = true;
 
-  bool needAnotherLayoutPass =
-      layoutPositionedObjects(relayoutChildren || isRoot());
+  layoutPositionedObjects(relayoutChildren || isRoot());
 
   computeRegionRangeForBlock();
 
@@ -1787,11 +1776,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
     }
   }
 
-  if (needAnotherLayoutPass && layoutPass == NormalLayoutPass) {
-    setChildNeedsLayout(true, MarkOnlyThis);
-    layoutBlock(false, pageLogicalHeight, PositionedFloatLayoutPass);
-  } else
-    setNeedsLayout(false);
+  setNeedsLayout(false);
 }
 
 void RenderBlock::addOverflowFromChildren() {
@@ -1871,7 +1856,7 @@ void RenderBlock::addOverflowFromFloats() {
   for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
        ++it) {
     FloatingObject* r = *it;
-    if (r->isDescendant() && !r->m_renderer->isPositioned())
+    if (r->isDescendant())
       addOverflowFromChild(r->m_renderer,
                            IntSize(xPositionForFloatIncludingMargin(r),
                                    yPositionForFloatIncludingMargin(r)));
@@ -2576,8 +2561,7 @@ void RenderBlock::layoutBlockChild(RenderBox* child,
     // If an element might be affected by the presence of floats, then always
     // mark it for
     // layout.
-    LayoutUnit fb = max(previousFloatLogicalBottom,
-                        lowestFloatLogicalBottomIncludingPositionedFloats());
+    LayoutUnit fb = max(previousFloatLogicalBottom, lowestFloatLogicalBottom());
     if (fb > logicalTopEstimate)
       markDescendantsWithFloats = true;
   }
@@ -2588,9 +2572,7 @@ void RenderBlock::layoutBlockChild(RenderBox* child,
     if (!child->isWritingModeRoot())
       previousFloatLogicalBottom =
           max(previousFloatLogicalBottom,
-              oldLogicalTop +
-                  childRenderBlock
-                      ->lowestFloatLogicalBottomIncludingPositionedFloats());
+              oldLogicalTop + childRenderBlock->lowestFloatLogicalBottom());
   }
 
   if (!child->needsLayout())
@@ -2748,9 +2730,8 @@ bool RenderBlock::simplifiedLayout() {
     simplifiedNormalFlowLayout();
 
   // Lay out our positioned objects if our positioned child bit is set.
-  if (posChildNeedsLayout() && layoutPositionedObjects(false))
-    return false;  // If a positioned float is causing our normal flow to
-                   // change, then we have to bail and do a full layout.
+  if (posChildNeedsLayout())
+    layoutPositionedObjects(false);
 
   // Recompute our overflow information.
   // FIXME: We could do better here by computing a temporary overflow object
@@ -2773,39 +2754,9 @@ bool RenderBlock::simplifiedLayout() {
   return true;
 }
 
-bool RenderBlock::positionedFloatsNeedRelayout() {
-  if (!hasPositionedFloats())
-    return false;
-
-  RenderBox* positionedObject;
-  Iterator end = m_positionedObjects->end();
-  for (Iterator it = m_positionedObjects->begin(); it != end; ++it) {
-    positionedObject = *it;
-    if (!positionedObject->isFloating())
-      continue;
-
-    if (positionedObject->needsLayout())
-      return true;
-
-    if (positionedObject->style()->hasStaticBlockPosition(
-            isHorizontalWritingMode()) &&
-        positionedObject->parent() != this &&
-        positionedObject->parent()->isBlockFlow())
-      return true;
-
-    if (view()->layoutState()->pageLogicalHeightChanged() ||
-        (view()->layoutState()->pageLogicalHeight() &&
-         view()->layoutState()->pageLogicalOffset(logicalTop()) !=
-             pageLogicalOffset()))
-      return true;
-  }
-
-  return false;
-}
-
-bool RenderBlock::layoutPositionedObjects(bool relayoutChildren) {
+void RenderBlock::layoutPositionedObjects(bool relayoutChildren) {
   if (!m_positionedObjects)
-    return false;
+    return;
 
   if (hasColumns())
     view()->layoutState()->clearPaginationInformation();  // Positioned objects
@@ -2813,8 +2764,6 @@ bool RenderBlock::layoutPositionedObjects(bool relayoutChildren) {
                                                           // column flow, so
                                                           // they don't paginate
                                                           // with the columns.
-
-  bool didFloatingBoxRelayout = false;
 
   RenderBox* r;
   Iterator end = m_positionedObjects->end();
@@ -2839,12 +2788,6 @@ bool RenderBlock::layoutPositionedObjects(bool relayoutChildren) {
 
     if (!r->needsLayout())
       r->markForPaginationRelayoutIfNeeded();
-
-    // FIXME: Technically we could check the old placement and the new placement
-    // of the box and only invalidate if
-    // the margin box of the object actually changed.
-    if (r->needsLayout() && r->isFloating())
-      didFloatingBoxRelayout = true;
 
     // We don't have to do a full layout.  We just have to update our position.
     // Try that first. If we have shrink-to-fit width
@@ -2897,8 +2840,6 @@ bool RenderBlock::layoutPositionedObjects(bool relayoutChildren) {
     view()->layoutState()->m_columnInfo =
         columnInfo();  // FIXME: Kind of gross. We just put this back into the
                        // layout state so that pop() will work.
-
-  return didFloatingBoxRelayout;
 }
 
 void RenderBlock::markPositionedObjectsForLayout() {
@@ -4200,22 +4141,20 @@ RenderBlock::FloatingObject* RenderBlock::insertFloatingObject(RenderBox* o) {
   // Our location is irrelevant if we're unsplittable or no pagination is in
   // effect.
   // Just go ahead and lay out the float.
-  if (!o->isPositioned()) {
-    bool isChildRenderBlock = o->isRenderBlock();
-    if (isChildRenderBlock && !o->needsLayout() &&
-        view()->layoutState()->pageLogicalHeightChanged())
-      o->setChildNeedsLayout(true, MarkOnlyThis);
+  bool isChildRenderBlock = o->isRenderBlock();
+  if (isChildRenderBlock && !o->needsLayout() &&
+      view()->layoutState()->pageLogicalHeightChanged())
+    o->setChildNeedsLayout(true, MarkOnlyThis);
 
-    bool needsBlockDirectionLocationSetBeforeLayout =
-        isChildRenderBlock &&
-        view()->layoutState()->needsBlockDirectionLocationSetBeforeLayout();
-    if (!needsBlockDirectionLocationSetBeforeLayout ||
-        isWritingModeRoot())  // We are unsplittable if we're a block flow root.
-      o->layoutIfNeeded();
-    else {
-      o->computeLogicalWidth();
-      o->computeBlockDirectionMargins(this);
-    }
+  bool needsBlockDirectionLocationSetBeforeLayout =
+      isChildRenderBlock &&
+      view()->layoutState()->needsBlockDirectionLocationSetBeforeLayout();
+  if (!needsBlockDirectionLocationSetBeforeLayout ||
+      isWritingModeRoot())  // We are unsplittable if we're a block flow root.
+    o->layoutIfNeeded();
+  else {
+    o->computeLogicalWidth();
+    o->computeBlockDirectionMargins(this);
   }
   setLogicalWidthForFloat(
       newObj,
@@ -4404,11 +4343,8 @@ bool RenderBlock::positionNewFloats() {
     FloatingObject* floatingObject = *it;
     // The containing block is responsible for positioning floats, so if we have
     // floats in our
-    // list that come from somewhere else, do not attempt to position them. Also
-    // don't attempt to handle
-    // positioned floats, since the positioning layout code handles those.
-    if (floatingObject->renderer()->containingBlock() != this ||
-        floatingObject->renderer()->isPositioned())
+    // list that come from somewhere else, do not attempt to position them.
+    if (floatingObject->renderer()->containingBlock() != this)
       continue;
 
     RenderBox* childBox = floatingObject->renderer();
@@ -4839,47 +4775,9 @@ void RenderBlock::markLinesDirtyInBlockRange(LayoutUnit logicalTop,
   }
 }
 
-void RenderBlock::addPositionedFloats() {
-  if (!m_positionedObjects)
-    return;
-
-  Iterator end = m_positionedObjects->end();
-  for (Iterator it = m_positionedObjects->begin(); it != end; ++it) {
-    RenderBox* positionedObject = *it;
-    if (!positionedObject->isFloating())
-      continue;
-
-    ASSERT(!positionedObject->needsLayout());
-
-    // If we're a positioned float, then we need to insert ourselves as a
-    // floating object also. We only do
-    // this after the positioned object has received a layout, since otherwise
-    // the dimensions and placement
-    // won't be correct.
-    FloatingObject* floatingObject = insertFloatingObject(positionedObject);
-    setLogicalLeftForFloat(floatingObject,
-                           logicalLeftForChild(positionedObject) -
-                               marginLogicalLeftForChild(positionedObject));
-    setLogicalTopForFloat(floatingObject,
-                          logicalTopForChild(positionedObject) -
-                              marginBeforeForChild(positionedObject));
-    setLogicalHeightForFloat(floatingObject,
-                             logicalHeightForChild(positionedObject) +
-                                 marginBeforeForChild(positionedObject) +
-                                 marginAfterForChild(positionedObject));
-
-    m_floatingObjects->addPlacedObject(floatingObject);
-
-    m_hasPositionedFloats = true;
-  }
-}
-
-void RenderBlock::clearFloats(BlockLayoutPass layoutPass) {
+void RenderBlock::clearFloats() {
   if (m_floatingObjects)
     m_floatingObjects->setHorizontalWritingMode(isHorizontalWritingMode());
-
-  // Clear our positioned floats boolean.
-  m_hasPositionedFloats = false;
 
   HashSet<RenderBox*> oldIntrudingFloatSet;
   if (!childrenInline() && m_floatingObjects) {
@@ -4901,8 +4799,6 @@ void RenderBlock::clearFloats(BlockLayoutPass layoutPass) {
       deleteAllValues(m_floatingObjects->set());
       m_floatingObjects->clear();
     }
-    if (layoutPass == PositionedFloatLayoutPass)
-      addPositionedFloats();
     if (!oldIntrudingFloatSet.isEmpty())
       markAllDescendantsWithFloatsForLayout();
     return;
@@ -4925,9 +4821,6 @@ void RenderBlock::clearFloats(BlockLayoutPass layoutPass) {
     m_floatingObjects->clear();
   }
 
-  if (layoutPass == PositionedFloatLayoutPass)
-    addPositionedFloats();
-
   // We should not process floats if the parent node is not a RenderBlock.
   // Otherwise, we will add
   // floats in an invalid context. This will cause a crash arising from a bad
@@ -4943,7 +4836,7 @@ void RenderBlock::clearFloats(BlockLayoutPass layoutPass) {
   // objects that may have shifted
   // to avoid floats.
   RenderBlock* parentBlock = toRenderBlock(parent());
-  bool parentHasFloats = parentBlock->hasPositionedFloats();
+  bool parentHasFloats = false;
   RenderObject* prev = previousSibling();
   while (prev &&
          (prev->isFloatingOrPositioned() || !prev->isBox() ||
@@ -4962,7 +4855,7 @@ void RenderBlock::clearFloats(BlockLayoutPass layoutPass) {
   LayoutUnit logicalLeftOffset = 0;
   if (prev)
     logicalTopOffset -= toRenderBox(prev)->logicalTop();
-  else if (!parentHasFloats) {
+  else {
     prev = parentBlock;
     logicalLeftOffset += parentBlock->logicalLeftOffsetForContent();
   }
@@ -4970,9 +4863,8 @@ void RenderBlock::clearFloats(BlockLayoutPass layoutPass) {
   // Add overhanging floats from the previous RenderBlock, but only if it has a
   // float that intrudes into our space.
   RenderBlock* block = toRenderBlock(prev);
-  if (block && block->m_floatingObjects &&
-      block->lowestFloatLogicalBottomIncludingPositionedFloats() >
-          logicalTopOffset)
+  if (block->m_floatingObjects &&
+      block->lowestFloatLogicalBottom() > logicalTopOffset)
     addIntrudingFloats(block, logicalLeftOffset, logicalTopOffset);
 
   if (childrenInline()) {
@@ -8385,20 +8277,6 @@ LayoutUnit RenderBlock::marginAfterForChild(
   return child->marginBottom();
 }
 
-LayoutUnit RenderBlock::marginLogicalLeftForChild(
-    const RenderBoxModelObject* child) const {
-  if (isHorizontalWritingMode())
-    return child->marginLeft();
-  return child->marginTop();
-}
-
-LayoutUnit RenderBlock::marginLogicalRightForChild(
-    const RenderBoxModelObject* child) const {
-  if (isHorizontalWritingMode())
-    return child->marginRight();
-  return child->marginBottom();
-}
-
 LayoutUnit RenderBlock::marginStartForChild(
     const RenderBoxModelObject* child) const {
   if (isHorizontalWritingMode())
@@ -8573,27 +8451,22 @@ inline void RenderBlock::FloatingObjects::clear() {
   m_placedFloatsTree.clear();
   m_leftObjectsCount = 0;
   m_rightObjectsCount = 0;
-  m_positionedObjectsCount = 0;
 }
 
 inline void RenderBlock::FloatingObjects::increaseObjectsCount(
     FloatingObject::Type type) {
   if (type == FloatingObject::FloatLeft)
     m_leftObjectsCount++;
-  else if (type == FloatingObject::FloatRight)
-    m_rightObjectsCount++;
   else
-    m_positionedObjectsCount++;
+    m_rightObjectsCount++;
 }
 
 inline void RenderBlock::FloatingObjects::decreaseObjectsCount(
     FloatingObject::Type type) {
   if (type == FloatingObject::FloatLeft)
     m_leftObjectsCount--;
-  else if (type == FloatingObject::FloatRight)
-    m_rightObjectsCount--;
   else
-    m_positionedObjectsCount--;
+    m_rightObjectsCount--;
 }
 
 inline RenderBlock::FloatingObjectInterval

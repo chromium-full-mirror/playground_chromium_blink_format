@@ -108,10 +108,8 @@ class RenderBlock : public RenderBox {
   virtual void addChild(RenderObject* newChild, RenderObject* beforeChild = 0);
   virtual void removeChild(RenderObject*);
 
-  enum BlockLayoutPass { NormalLayoutPass, PositionedFloatLayoutPass };
   virtual void layoutBlock(bool relayoutChildren,
-                           LayoutUnit pageLogicalHeight = 0,
-                           BlockLayoutPass = NormalLayoutPass);
+                           LayoutUnit pageLogicalHeight = 0);
 
   void insertPositionedObject(RenderBox*);
   void removePositionedObject(RenderBox*);
@@ -414,9 +412,6 @@ class RenderBlock : public RenderBox {
   LayoutUnit logicalTopForChild(const RenderBox* child) {
     return isHorizontalWritingMode() ? child->y() : child->x();
   }
-  LayoutUnit logicalLeftForChild(const RenderBox* child) {
-    return isHorizontalWritingMode() ? child->x() : child->y();
-  }
   void setLogicalLeftForChild(RenderBox* child,
                               LayoutUnit logicalLeft,
                               ApplyLayoutDeltaMode = DoNotApplyLayoutDelta);
@@ -427,9 +422,6 @@ class RenderBlock : public RenderBox {
   LayoutUnit marginAfterForChild(const RenderBoxModelObject* child) const;
   LayoutUnit marginStartForChild(const RenderBoxModelObject* child) const;
   LayoutUnit marginEndForChild(const RenderBoxModelObject* child) const;
-  LayoutUnit marginLogicalLeftForChild(const RenderBoxModelObject* child) const;
-  LayoutUnit marginLogicalRightForChild(
-      const RenderBoxModelObject* child) const;
   void setMarginStartForChild(RenderBox* child, LayoutUnit);
   void setMarginEndForChild(RenderBox* child, LayoutUnit);
   void setMarginBeforeForChild(RenderBox* child, LayoutUnit);
@@ -608,7 +600,7 @@ class RenderBlock : public RenderBox {
 
   virtual void layout();
 
-  bool layoutPositionedObjects(bool relayoutChildren);
+  void layoutPositionedObjects(bool relayoutChildren);
 
   virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual void paintObject(PaintInfo&, const LayoutPoint&);
@@ -678,7 +670,7 @@ class RenderBlock : public RenderBox {
   void forceLayoutInlineChildren() {
     LayoutUnit repaintLogicalTop = 0;
     LayoutUnit repaintLogicalBottom = 0;
-    clearFloats(NormalLayoutPass);
+    clearFloats();
     layoutInlineChildren(true, repaintLogicalTop, repaintLogicalBottom);
   }
 #endif
@@ -777,22 +769,15 @@ class RenderBlock : public RenderBox {
     WTF_MAKE_FAST_ALLOCATED;
 
    public:
-    // FloatLeftRight is a mask to query for both left and right but not
-    // positioned.
-    // FloatAll is a mask to query for all types of floats.
-    enum Type {
-      FloatLeft = 1,
-      FloatRight = 2,
-      FloatLeftRight = 3,
-      FloatPositioned = 4,
-      FloatAll = 7
-    };
+    // Note that Type uses bits so you can use FloatLeftRight as a mask to query
+    // for both left and right.
+    enum Type { FloatLeft = 1, FloatRight = 2, FloatLeftRight = 3 };
 
     FloatingObject(EFloat type)
         : m_renderer(0),
           m_originatingLine(0),
           m_paginationStrut(0),
-          m_shouldPaint(false),
+          m_shouldPaint(true),
           m_isDescendant(false),
           m_isPlaced(false)
 #ifndef NDEBUG
@@ -805,8 +790,6 @@ class RenderBlock : public RenderBox {
         m_type = FloatLeft;
       else if (type == RightFloat)
         m_type = FloatRight;
-      else if (type == PositionedFloat)
-        m_type = FloatPositioned;
     }
 
     FloatingObject(Type type, const LayoutRect& frameRect)
@@ -815,7 +798,7 @@ class RenderBlock : public RenderBox {
           m_frameRect(frameRect),
           m_paginationStrut(0),
           m_type(type),
-          m_shouldPaint(type != FloatPositioned),
+          m_shouldPaint(true),
           m_isDescendant(false),
           m_isPlaced(true)
 #ifndef NDEBUG
@@ -911,7 +894,7 @@ class RenderBlock : public RenderBox {
     int m_paginationStrut;
 
    private:
-    unsigned m_type : 3;  // Type (left/right aligned or positioned)
+    unsigned m_type : 2;  // Type (left or right aligned)
     unsigned m_shouldPaint : 1;
     unsigned m_isDescendant : 1;
     unsigned m_isPlaced : 1;
@@ -1108,19 +1091,15 @@ class RenderBlock : public RenderBox {
   // Returns true if and only if it has positioned any floats.
   bool positionNewFloats();
 
-  bool hasPositionedFloats() const { return m_hasPositionedFloats; }
-  void addPositionedFloats();
-  bool positionedFloatsNeedRelayout();
+  void clearFloats();
 
-  void clearFloats(BlockLayoutPass);
   LayoutUnit getClearDelta(RenderBox* child, LayoutUnit yPos);
 
   virtual bool avoidsFloats() const;
 
   bool hasOverhangingFloats() {
     return parent() && !hasColumns() && containsFloats() &&
-           lowestFloatLogicalBottomIncludingPositionedFloats() >
-               logicalHeight();
+           lowestFloatLogicalBottom() > logicalHeight();
   }
   bool hasOverhangingFloat(RenderBox*);
   void addIntrudingFloats(RenderBlock* prev,
@@ -1129,13 +1108,8 @@ class RenderBlock : public RenderBox {
   LayoutUnit addOverhangingFloats(RenderBlock* child,
                                   bool makeChildPaintOtherFloats);
 
-  LayoutUnit lowestFloatLogicalBottom() const {
-    return lowestFloatLogicalBottom(FloatingObject::FloatLeftRight);
-  }
-  LayoutUnit lowestFloatLogicalBottomIncludingPositionedFloats() const {
-    return lowestFloatLogicalBottom(FloatingObject::FloatAll);
-  }
-  LayoutUnit lowestFloatLogicalBottom(FloatingObject::Type) const;
+  LayoutUnit lowestFloatLogicalBottom(
+      FloatingObject::Type = FloatingObject::FloatLeftRight) const;
   LayoutUnit nextFloatLogicalBottomBelow(LayoutUnit) const;
 
   virtual bool hitTestColumns(const HitTestRequest&,
@@ -1537,7 +1511,6 @@ class RenderBlock : public RenderBox {
         : m_placedFloatsTree(UninitializedTree),
           m_leftObjectsCount(0),
           m_rightObjectsCount(0),
-          m_positionedObjectsCount(0),
           m_horizontalWritingMode(horizontalWritingMode),
           m_renderer(renderer) {}
 
@@ -1552,7 +1525,6 @@ class RenderBlock : public RenderBox {
 
     bool hasLeftObjects() const { return m_leftObjectsCount > 0; }
     bool hasRightObjects() const { return m_rightObjectsCount > 0; }
-    bool hasPositionedObjects() const { return m_positionedObjectsCount > 0; }
     const FloatingObjectSet& set() const { return m_set; }
     const FloatingObjectTree& placedFloatsTree() {
       computePlacedFloatsTreeIfNeeded();
@@ -1573,7 +1545,6 @@ class RenderBlock : public RenderBox {
     FloatingObjectTree m_placedFloatsTree;
     unsigned m_leftObjectsCount;
     unsigned m_rightObjectsCount;
-    unsigned m_positionedObjectsCount;
     bool m_horizontalWritingMode;
     const RenderBlock* m_renderer;
   };
@@ -1626,9 +1597,8 @@ class RenderBlock : public RenderBox {
                                   // <div>Hello<br>world.</div> will have two
                                   // total lines for the <div>.
 
-  mutable signed m_lineHeight : 29;
+  mutable signed m_lineHeight : 30;
   unsigned m_beingDestroyed : 1;
-  unsigned m_hasPositionedFloats : 1;
   unsigned m_hasMarkupTruncation : 1;
 
   // RenderRubyBase objects need to be able to split and merge, moving their

@@ -2692,8 +2692,7 @@ void RenderLayer::updateScrollbarsAfterLayout() {
           RenderBlock* block = toRenderBlock(renderer());
           block->scrollbarsChanged(autoHorizontalScrollBarChanged,
                                    autoVerticalScrollBarChanged);
-          block->layoutBlock(true);  // FIXME: Need to handle positioned floats
-                                     // triggering extra relayouts.
+          block->layoutBlock(true);
         } else
           renderer()->layout();
         m_inOverflowRelayout = false;
