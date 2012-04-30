@@ -64,9 +64,11 @@ static Element* highestVisuallyEquivalentDivBelowRoot(Element* startBlock) {
 
 InsertParagraphSeparatorCommand::InsertParagraphSeparatorCommand(
     Document* document,
-    bool mustUseDefaultParagraphElement)
+    bool mustUseDefaultParagraphElement,
+    bool pasteBlockqutoeIntoUnquotedArea)
     : CompositeEditCommand(document),
-      m_mustUseDefaultParagraphElement(mustUseDefaultParagraphElement) {}
+      m_mustUseDefaultParagraphElement(mustUseDefaultParagraphElement),
+      m_pasteBlockqutoeIntoUnquotedArea(pasteBlockqutoeIntoUnquotedArea) {}
 
 bool InsertParagraphSeparatorCommand::preservesTypingStyle() const {
   return true;
@@ -243,9 +245,11 @@ void InsertParagraphSeparatorCommand::doApply() {
       // newline at the end and are trying to paste it
       // into an unquoted area. We then don't want the newline within the
       // blockquote or else it will also be quoted.
-      if (Node* highestBlockquote =
-              highestEnclosingNodeOfType(canonicalPos, &isMailBlockquote))
-        startBlock = static_cast<Element*>(highestBlockquote);
+      if (m_pasteBlockqutoeIntoUnquotedArea) {
+        if (Node* highestBlockquote =
+                highestEnclosingNodeOfType(canonicalPos, &isMailBlockquote))
+          startBlock = static_cast<Element*>(highestBlockquote);
+      }
 
       // Most of the time we want to stay at the nesting level of the startBlock
       // (e.g., when nesting within lists).  However,

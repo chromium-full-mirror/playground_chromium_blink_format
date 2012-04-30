@@ -297,9 +297,10 @@ void CompositeEditCommand::removeStyledElement(PassRefPtr<Element> element) {
 }
 
 void CompositeEditCommand::insertParagraphSeparator(
-    bool useDefaultParagraphElement) {
+    bool useDefaultParagraphElement,
+    bool pasteBlockqutoeIntoUnquotedArea) {
   applyCommandToComposite(InsertParagraphSeparatorCommand::create(
-      document(), useDefaultParagraphElement));
+      document(), useDefaultParagraphElement, pasteBlockqutoeIntoUnquotedArea));
 }
 
 void CompositeEditCommand::insertLineBreak() {
