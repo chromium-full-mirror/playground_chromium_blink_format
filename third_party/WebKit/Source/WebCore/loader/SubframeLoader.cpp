@@ -293,7 +293,10 @@ Frame* SubframeLoader::loadOrRedirectSubframe(
   else
     frame = loadSubframe(ownerElement, url, frameName,
                          m_frame->loader()->outgoingReferrer());
-  return frame;
+
+  ASSERT(ownerElement->contentFrame() == frame ||
+         !ownerElement->contentFrame());
+  return ownerElement->contentFrame();
 }
 
 Frame* SubframeLoader::loadSubframe(HTMLFrameOwnerElement* ownerElement,
