@@ -780,9 +780,11 @@ void MediaPlayer::setMediaPlayerProxy(WebMediaPlayerProxy* proxy) {
 void MediaPlayer::setControls(bool controls) {
   m_private->setControls(controls);
 }
+#endif
 
-void MediaPlayer::enterFullscreen() {
-  m_private->enterFullscreen();
+#if ENABLE(PLUGIN_PROXY_FOR_VIDEO) || ENABLE(NATIVE_FULLSCREEN_VIDEO)
+bool MediaPlayer::enterFullscreen() const {
+  return m_private->enterFullscreen();
 }
 
 void MediaPlayer::exitFullscreen() {
