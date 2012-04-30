@@ -36,7 +36,7 @@ namespace WebCore {
 
 StyleCachedImageSet::StyleCachedImageSet(CachedImage* image,
                                          float imageScaleFactor,
-                                         PassRefPtr<CSSImageSetValue> value)
+                                         CSSImageSetValue* value)
     : m_bestFitImage(image),
       m_imageScaleFactor(imageScaleFactor),
       m_imageSetValue(value) {
