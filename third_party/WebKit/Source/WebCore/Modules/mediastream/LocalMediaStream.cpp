@@ -52,21 +52,13 @@ LocalMediaStream::LocalMediaStream(ScriptExecutionContext* context,
     : MediaStream(context,
                   MediaStreamDescriptor::create(createCanonicalUUIDString(),
                                                 audioSources,
-                                                videoSources)),
-      m_stopTimer(this, &LocalMediaStream::stopTimerFired) {}
+                                                videoSources)) {}
 
 void LocalMediaStream::stopFunction() {
   stop();
 }
 
 void LocalMediaStream::stop() {
-  if (!m_stopTimer.isActive())
-    m_stopTimer.startOneShot(0);
-}
-
-void LocalMediaStream::stopTimerFired(Timer<LocalMediaStream>* timer) {
-  ASSERT_UNUSED(timer, timer == &m_stopTimer);
-
   if (readyState() == ENDED)
     return;
 

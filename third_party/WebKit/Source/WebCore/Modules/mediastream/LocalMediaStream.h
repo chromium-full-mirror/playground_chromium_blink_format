@@ -32,7 +32,6 @@
 #if ENABLE(MEDIA_STREAM)
 
 #include "MediaStream.h"
-#include "Timer.h"
 
 namespace WebCore {
 
@@ -56,10 +55,6 @@ class LocalMediaStream : public MediaStream {
   LocalMediaStream(ScriptExecutionContext*,
                    const MediaStreamSourceVector& audioSources,
                    const MediaStreamSourceVector& videoSources);
-
-  void stopTimerFired(Timer<LocalMediaStream>*);
-
-  Timer<LocalMediaStream> m_stopTimer;
 };
 
 }  // namespace WebCore
