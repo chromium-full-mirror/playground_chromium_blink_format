@@ -76,7 +76,11 @@ class FindController : private PageOverlay::Client {
                            bool isShowingOverlay,
                            bool shouldAnimate = true);
 
- private:
+  void updateFindUIAfterPageScroll(bool found,
+                                   const String&,
+                                   FindOptions,
+                                   unsigned maxMatchCount);
+
   WebPage* m_webPage;
   PageOverlay* m_findPageOverlay;
 
