@@ -235,8 +235,6 @@ class PlatformSupport {
   static PassRefPtr<Image> loadPlatformImageResource(const char* name);
 
 #if ENABLE(WEB_AUDIO)
-  static PassOwnPtr<AudioBus> loadPlatformAudioResource(const char* name,
-                                                        double sampleRate);
   static PassOwnPtr<AudioBus> decodeAudioFileData(const char* data,
                                                   size_t,
                                                   double sampleRate);
