@@ -540,12 +540,6 @@ PlatformSupport::injectIDBKeyIntoSerializedValue(
                                                                   keyPath);
 }
 
-// Language -------------------------------------------------------------------
-
-String PlatformSupport::computedDefaultLanguage() {
-  return webKitPlatformSupport()->defaultLocale();
-}
-
 // LayoutTestMode -------------------------------------------------------------
 
 bool PlatformSupport::layoutTestMode() {
