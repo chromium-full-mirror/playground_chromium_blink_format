@@ -463,7 +463,7 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
   virtual void runTest(bool threaded) {
     if (threaded) {
       m_webThread = adoptPtr(
-          webKitPlatformSupport()->createThread("CCLayerTreeHostTest"));
+          WebKit::Platform::current()->createThread("CCLayerTreeHostTest"));
       WebCompositor::initialize(m_webThread.get());
     } else
       WebCompositor::initialize(0);
