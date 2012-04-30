@@ -155,6 +155,10 @@ class DumpRenderTreeSupportGtk {
                                         const gchar* destinationProtocol,
                                         const gchar* destinationHost,
                                         bool allowDestinationSubdomains);
+  static void removeWhiteListAccessFromOrigin(const char* sourceOrigin,
+                                              const char* destinationProtocol,
+                                              const char* destinationHost,
+                                              bool allowDestinationSubdomains);
   static void resetOriginAccessWhiteLists();
   static unsigned int workerThreadCount();
 
