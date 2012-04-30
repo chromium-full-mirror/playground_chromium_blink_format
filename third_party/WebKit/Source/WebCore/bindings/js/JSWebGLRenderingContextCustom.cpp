@@ -143,7 +143,7 @@ static JSValue getObjectParameter(JSWebGLRenderingContext* obj,
                                   ExecState* exec,
                                   ObjectType objectType) {
   if (exec->argumentCount() != 2)
-    return throwSyntaxError(exec);
+    return throwError(exec, createNotEnoughArgumentsError(exec));
 
   ExceptionCode ec = 0;
   WebGLRenderingContext* context =
@@ -229,7 +229,7 @@ void JSWebGLRenderingContext::visitChildren(JSCell* cell,
 
 JSValue JSWebGLRenderingContext::getAttachedShaders(ExecState* exec) {
   if (exec->argumentCount() < 1)
-    return throwSyntaxError(exec);
+    return throwError(exec, createNotEnoughArgumentsError(exec));
   ExceptionCode ec = 0;
   WebGLRenderingContext* context = static_cast<WebGLRenderingContext*>(impl());
   if (exec->argumentCount() > 0 && !exec->argument(0).isUndefinedOrNull() &&
@@ -254,7 +254,7 @@ JSValue JSWebGLRenderingContext::getAttachedShaders(ExecState* exec) {
 
 JSValue JSWebGLRenderingContext::getExtension(ExecState* exec) {
   if (exec->argumentCount() < 1)
-    return throwSyntaxError(exec);
+    return throwError(exec, createNotEnoughArgumentsError(exec));
 
   WebGLRenderingContext* context = static_cast<WebGLRenderingContext*>(impl());
   const String& name =
@@ -272,7 +272,7 @@ JSValue JSWebGLRenderingContext::getBufferParameter(ExecState* exec) {
 JSValue JSWebGLRenderingContext::getFramebufferAttachmentParameter(
     ExecState* exec) {
   if (exec->argumentCount() != 3)
-    return throwSyntaxError(exec);
+    return throwError(exec, createNotEnoughArgumentsError(exec));
 
   ExceptionCode ec = 0;
   WebGLRenderingContext* context = static_cast<WebGLRenderingContext*>(impl());
@@ -296,7 +296,7 @@ JSValue JSWebGLRenderingContext::getFramebufferAttachmentParameter(
 
 JSValue JSWebGLRenderingContext::getParameter(ExecState* exec) {
   if (exec->argumentCount() != 1)
-    return throwSyntaxError(exec);
+    return throwError(exec, createNotEnoughArgumentsError(exec));
 
   ExceptionCode ec = 0;
   WebGLRenderingContext* context = static_cast<WebGLRenderingContext*>(impl());
@@ -313,7 +313,7 @@ JSValue JSWebGLRenderingContext::getParameter(ExecState* exec) {
 
 JSValue JSWebGLRenderingContext::getProgramParameter(ExecState* exec) {
   if (exec->argumentCount() != 2)
-    return throwSyntaxError(exec);
+    return throwError(exec, createNotEnoughArgumentsError(exec));
 
   ExceptionCode ec = 0;
   WebGLRenderingContext* context = static_cast<WebGLRenderingContext*>(impl());
@@ -338,7 +338,7 @@ JSValue JSWebGLRenderingContext::getRenderbufferParameter(ExecState* exec) {
 
 JSValue JSWebGLRenderingContext::getShaderParameter(ExecState* exec) {
   if (exec->argumentCount() != 2)
-    return throwSyntaxError(exec);
+    return throwError(exec, createNotEnoughArgumentsError(exec));
 
   ExceptionCode ec = 0;
   WebGLRenderingContext* context = static_cast<WebGLRenderingContext*>(impl());
@@ -374,7 +374,7 @@ JSValue JSWebGLRenderingContext::getTexParameter(ExecState* exec) {
 
 JSValue JSWebGLRenderingContext::getUniform(ExecState* exec) {
   if (exec->argumentCount() != 2)
-    return throwSyntaxError(exec);
+    return throwError(exec, createNotEnoughArgumentsError(exec));
 
   ExceptionCode ec = 0;
   WebGLRenderingContext* context = static_cast<WebGLRenderingContext*>(impl());
@@ -460,7 +460,7 @@ static JSC::JSValue dataFunctionf(DataFunctionToCall f,
                                   JSC::ExecState* exec,
                                   WebGLRenderingContext* context) {
   if (exec->argumentCount() != 2)
-    return throwSyntaxError(exec);
+    return throwError(exec, createNotEnoughArgumentsError(exec));
 
   WebGLUniformLocation* location = 0;
   long index = -1;
@@ -552,7 +552,7 @@ static JSC::JSValue dataFunctioni(DataFunctionToCall f,
                                   JSC::ExecState* exec,
                                   WebGLRenderingContext* context) {
   if (exec->argumentCount() != 2)
-    return throwSyntaxError(exec);
+    return throwError(exec, createNotEnoughArgumentsError(exec));
 
   if (exec->argumentCount() > 0 && !exec->argument(0).isUndefinedOrNull() &&
       !exec->argument(0).inherits(&JSWebGLUniformLocation::s_info))
@@ -618,7 +618,7 @@ static JSC::JSValue dataFunctionMatrix(DataFunctionMatrixToCall f,
                                        JSC::ExecState* exec,
                                        WebGLRenderingContext* context) {
   if (exec->argumentCount() != 3)
-    return throwSyntaxError(exec);
+    return throwError(exec, createNotEnoughArgumentsError(exec));
 
   if (exec->argumentCount() > 0 && !exec->argument(0).isUndefinedOrNull() &&
       !exec->argument(0).inherits(&JSWebGLUniformLocation::s_info))
