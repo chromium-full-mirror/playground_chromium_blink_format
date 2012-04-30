@@ -461,7 +461,7 @@ static IntPoint getLocationForKeyboardGeneratedContextMenu(Frame* frame) {
       (selection->selection().isCaret() &&
        !selection->selection().isContentEditable())) {
     if (Node* focusedNode = getFocusedNode(frame))
-      return focusedNode->getRect().location();
+      return focusedNode->getPixelSnappedRect().location();
 
     // There was no selection and no focused node, so just put the context
     // menu into the corner of the view, offset slightly.
@@ -1740,7 +1740,8 @@ static gboolean webkit_web_view_query_tooltip(GtkWidget* widget,
         String title = static_cast<Element*>(titleNode)->title();
         if (!title.isEmpty()) {
           if (FrameView* view = coreFrame->view()) {
-            GdkRectangle area = view->contentsToWindow(node->getRect());
+            GdkRectangle area =
+                view->contentsToWindow(node->getPixelSnappedRect());
             gtk_tooltip_set_tip_area(tooltip, &area);
           }
           gtk_tooltip_set_text(tooltip, title.utf8().data());

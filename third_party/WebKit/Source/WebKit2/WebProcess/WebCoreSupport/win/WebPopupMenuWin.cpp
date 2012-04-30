@@ -167,7 +167,7 @@ void WebPopupMenu::setUpPlatformData(const WebCore::IntRect& pageCoordinates,
       if (RenderTheme::defaultTheme()->popupOptionSupportsTextIndent() &&
           itemStyle.textDirection() == LTR)
         textX +=
-            minimumValueForLength(itemStyle.textIndent(), itemRect.width());
+            minimumIntValueForLength(itemStyle.textIndent(), itemRect.width());
       int textY = itemRect.y() + itemFont.fontMetrics().ascent() +
                   (itemRect.height() - itemFont.fontMetrics().height()) / 2;
 
