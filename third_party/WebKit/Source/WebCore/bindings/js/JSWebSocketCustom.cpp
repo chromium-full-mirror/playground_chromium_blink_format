@@ -62,7 +62,7 @@ JSWebSocketConstructor::constructJSWebSocket(ExecState* exec) {
             exec, "WebSocket constructor associated document is unavailable"));
 
   if (!exec->argumentCount())
-    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
 
   String urlString =
       ustringToString(exec->argument(0).toString(exec)->value(exec));
@@ -100,7 +100,7 @@ JSWebSocketConstructor::constructJSWebSocket(ExecState* exec) {
 
 JSValue JSWebSocket::send(ExecState* exec) {
   if (!exec->argumentCount())
-    return throwError(exec, createTypeError(exec, "Not enough arguments"));
+    return throwError(exec, createNotEnoughArgumentsError(exec));
 
   JSValue message = exec->argument(0);
   ExceptionCode ec = 0;
