@@ -1398,7 +1398,7 @@ void RenderBoxModelObject::calculateBackgroundImageGeometry(
   if (backgroundRepeatX == RepeatFill)
     geometry.setPhaseX(geometry.tileSize().width()
                            ? geometry.tileSize().width() -
-                                 (xPosition + left) %
+                                 roundToInt(xPosition + left) %
                                      geometry.tileSize().width()
                            : 0);
   else
@@ -1411,7 +1411,7 @@ void RenderBoxModelObject::calculateBackgroundImageGeometry(
   if (backgroundRepeatY == RepeatFill)
     geometry.setPhaseY(geometry.tileSize().height()
                            ? geometry.tileSize().height() -
-                                 (yPosition + top) %
+                                 roundToInt(yPosition + top) %
                                      geometry.tileSize().height()
                            : 0);
   else
