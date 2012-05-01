@@ -258,6 +258,9 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
                  transparentBackground)
   Q_PROPERTY(bool useDefaultContentItemSize WRITE setUseDefaultContentItemSize
                  READ useDefaultContentItemSize)
+  Q_PROPERTY(
+      int preferredMinimumContentsWidth WRITE setPreferredMinimumContentsWidth
+          READ preferredMinimumContentsWidth)
 
   Q_PROPERTY(QWebNavigationHistory* navigationHistory READ navigationHistory
                  CONSTANT FINAL)
@@ -346,6 +349,9 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
 
   bool useDefaultContentItemSize() const;
   void setUseDefaultContentItemSize(bool enable);
+
+  int preferredMinimumContentsWidth() const;
+  void setPreferredMinimumContentsWidth(int);
 
   // C++ only
   bool renderToOffscreenBuffer() const;
