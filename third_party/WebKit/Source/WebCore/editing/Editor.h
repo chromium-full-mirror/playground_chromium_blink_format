@@ -234,6 +234,10 @@ class Editor {
   bool insertLineBreak();
   bool insertParagraphSeparator();
 
+#if PLATFORM(MAC)
+  bool insertParagraphSeparatorInQuotedContent();
+#endif
+
   bool isContinuousSpellCheckingEnabled();
   void toggleContinuousSpellChecking();
   bool isGrammarCheckingEnabled();
