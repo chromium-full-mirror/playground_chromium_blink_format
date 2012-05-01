@@ -610,7 +610,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
               }
             }
           }
-        } while (abs(groupRemainingSpace) >= 1);
+        } while (absoluteValue(groupRemainingSpace) >= 1);
       }
 
       // We didn't find any children that could grow.
@@ -907,7 +907,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
               }
             }
           }
-        } while (abs(groupRemainingSpace) >= 1);
+        } while (absoluteValue(groupRemainingSpace) >= 1);
       }
 
       // We didn't find any children that could grow.
