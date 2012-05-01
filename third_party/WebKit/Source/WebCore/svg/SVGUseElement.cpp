@@ -640,6 +640,9 @@ void SVGUseElement::buildInstanceTree(SVGElement* target,
                                           targetInstance, newTarget);
     if (foundProblem)
       return;
+  } else if (isDisallowedElement(target)) {
+    foundProblem = true;
+    return;
   }
 
   // A general description from the SVG spec, describing what
