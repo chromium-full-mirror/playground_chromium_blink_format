@@ -391,7 +391,7 @@ void RenderTreeAsText::writeRenderObject(TextStream& ts,
 
   if (o.isTableCell()) {
     const RenderTableCell& c = *toRenderTableCell(&o);
-    ts << " [r=" << c.row() << " c=" << c.col() << " rs=" << c.rowSpan()
+    ts << " [r=" << c.rowIndex() << " c=" << c.col() << " rs=" << c.rowSpan()
        << " cs=" << c.colSpan() << "]";
   }
 

@@ -37,7 +37,8 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-RenderTableRow::RenderTableRow(Node* node) : RenderBox(node) {
+RenderTableRow::RenderTableRow(Node* node)
+    : RenderBox(node), m_rowIndex(unsetRowIndex) {
   // init RenderObject attributes
   setInline(false);  // our object is not Inline
 }
@@ -70,7 +71,7 @@ void RenderTableRow::styleDidChange(StyleDifference diff,
 
   if (section() && oldStyle &&
       style()->logicalHeight() != oldStyle->logicalHeight())
-    section()->rowLogicalHeightChanged(section()->rowIndexForRenderer(this));
+    section()->rowLogicalHeightChanged(rowIndex());
 
   // If border was changed, notify table.
   if (parent()) {
