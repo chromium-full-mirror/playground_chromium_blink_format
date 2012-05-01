@@ -1450,8 +1450,10 @@ bool IndexKeyCursorImpl::loadCurrentRow() {
       indexDataKey.databaseId(), indexDataKey.objectStoreId(), *m_primaryKey);
 
   Vector<char> result;
-  if (!m_transaction->get(primaryLevelDBKey, result))
+  if (!m_transaction->get(primaryLevelDBKey, result)) {
+    m_transaction->remove(m_iterator->key());
     return false;
+  }
 
   int64_t objectStoreDataVersion;
   const char* t =
@@ -1536,8 +1538,10 @@ bool IndexCursorImpl::loadCurrentRow() {
       indexDataKey.databaseId(), indexDataKey.objectStoreId(), *m_primaryKey);
 
   Vector<char> result;
-  if (!m_transaction->get(m_primaryLevelDBKey, result))
+  if (!m_transaction->get(m_primaryLevelDBKey, result)) {
+    m_transaction->remove(m_iterator->key());
     return false;
+  }
 
   int64_t objectStoreDataVersion;
   const char* t =
