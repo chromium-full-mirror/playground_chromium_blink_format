@@ -388,7 +388,7 @@ void TextFieldInputType::handleBeforeTextInsertedEvent(
 }
 
 bool TextFieldInputType::shouldRespectListAttribute() {
-  return true;
+  return InputType::themeSupportsDataListUI(this);
 }
 
 void TextFieldInputType::updatePlaceholderText() {

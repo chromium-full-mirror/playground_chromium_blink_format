@@ -62,6 +62,7 @@ class ColorInputType : public BaseClickableWithKeyInputType,
                         TextFieldEventBehavior) OVERRIDE;
   virtual void handleDOMActivateEvent(Event*) OVERRIDE;
   virtual void detach() OVERRIDE;
+  virtual bool shouldRespectListAttribute() OVERRIDE;
 
   Color valueAsColor() const;
   void endColorChooser();

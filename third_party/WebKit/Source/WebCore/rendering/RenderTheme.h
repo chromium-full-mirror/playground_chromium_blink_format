@@ -160,6 +160,10 @@ class RenderTheme : public RefCounted<RenderTheme> {
   // hovered.
   virtual bool supportsHover(const RenderStyle*) const { return false; }
 
+  // A method asking if the platform is able to show datalist suggestions for a
+  // given input type.
+  virtual bool supportsDataListUI(const AtomicString&) const { return false; }
+
   // Text selection colors.
   Color activeSelectionBackgroundColor() const;
   Color inactiveSelectionBackgroundColor() const;
