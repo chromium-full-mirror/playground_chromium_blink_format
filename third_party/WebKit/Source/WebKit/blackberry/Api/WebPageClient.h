@@ -210,7 +210,8 @@ class BLACKBERRY_EXPORT WebPageClient {
   virtual void notifySelectionDetailsChanged(
       const Platform::IntRect& start,
       const Platform::IntRect& end,
-      const Platform::IntRectRegion&) = 0;
+      const Platform::IntRectRegion&,
+      bool overrideTouchHandling = false) = 0;
   virtual void cancelSelectionVisuals() = 0;
   virtual void notifySelectionHandlesReversed() = 0;
   virtual void notifyCaretChanged(
