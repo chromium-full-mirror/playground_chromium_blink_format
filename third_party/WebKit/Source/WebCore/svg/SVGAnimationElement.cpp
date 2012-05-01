@@ -500,11 +500,13 @@ void SVGAnimationElement::currentValuesForValuesAnimation(
     float percent,
     float& effectivePercent,
     String& from,
-    String& to) {
+    String& to,
+    String& toAtEndOfDuration) {
   unsigned valuesCount = m_values.size();
   ASSERT(m_animationValid);
   ASSERT(valuesCount >= 1);
 
+  toAtEndOfDuration = m_values.last();
   if (percent == 1 || valuesCount == 1) {
     from = m_values[valuesCount - 1];
     to = m_values[valuesCount - 1];
@@ -548,7 +550,7 @@ void SVGAnimationElement::currentValuesForValuesAnimation(
     fromPercent = m_keyTimes[index];
     toPercent = m_keyTimes[index + 1];
   } else {
-    index = static_cast<unsigned>(percent * (valuesCount - 1));
+    index = static_cast<unsigned>(floorf(percent * (valuesCount - 1)));
     fromPercent = static_cast<float>(index) / (valuesCount - 1);
     toPercent = static_cast<float>(index + 1) / (valuesCount - 1);
   }
@@ -629,17 +631,19 @@ void SVGAnimationElement::startedActiveInterval() {
 }
 
 void SVGAnimationElement::updateAnimation(float percent,
-                                          unsigned repeat,
+                                          unsigned repeatCount,
                                           SVGSMILElement* resultElement) {
   if (!m_animationValid)
     return;
 
+  String toAtEndOfDuration;
   float effectivePercent;
   CalcMode mode = calcMode();
   if (animationMode() == ValuesAnimation) {
     String from;
     String to;
-    currentValuesForValuesAnimation(percent, effectivePercent, from, to);
+    currentValuesForValuesAnimation(percent, effectivePercent, from, to,
+                                    toAtEndOfDuration);
     if (from != m_lastValuesAnimationFrom || to != m_lastValuesAnimationTo) {
       m_animationValid = calculateFromAndToValues(from, to);
       if (!m_animationValid)
@@ -658,7 +662,8 @@ void SVGAnimationElement::updateAnimation(float percent,
   else
     effectivePercent = percent;
 
-  calculateAnimatedValue(effectivePercent, repeat, resultElement);
+  calculateAnimatedValue(effectivePercent, repeatCount, toAtEndOfDuration,
+                         resultElement);
 }
 
 void SVGAnimationElement::computeCSSPropertyValue(SVGElement* element,

@@ -59,12 +59,12 @@ class SVGAnimatedTypeAnimator {
   virtual void animValDidChange(const SVGElementAnimatedPropertyList&) = 0;
   virtual void addAnimatedTypes(SVGAnimatedType*, SVGAnimatedType*) = 0;
 
-  virtual void calculateAnimatedValue(
-      float percentage,
-      unsigned repeatCount,
-      OwnPtr<SVGAnimatedType>& fromValue,
-      OwnPtr<SVGAnimatedType>& toValue,
-      OwnPtr<SVGAnimatedType>& animatedValue) = 0;
+  virtual void calculateAnimatedValue(float percentage,
+                                      unsigned repeatCount,
+                                      SVGAnimatedType*,
+                                      SVGAnimatedType*,
+                                      SVGAnimatedType*,
+                                      SVGAnimatedType*) = 0;
   virtual float calculateDistance(const String& fromString,
                                   const String& toString) = 0;
 

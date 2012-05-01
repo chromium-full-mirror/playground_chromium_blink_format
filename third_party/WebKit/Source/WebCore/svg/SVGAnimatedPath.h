@@ -44,9 +44,10 @@ class SVGAnimatedPathAnimator : public SVGAnimatedTypeAnimator {
   virtual void addAnimatedTypes(SVGAnimatedType*, SVGAnimatedType*);
   virtual void calculateAnimatedValue(float percentage,
                                       unsigned repeatCount,
-                                      OwnPtr<SVGAnimatedType>& fromValue,
-                                      OwnPtr<SVGAnimatedType>& toValue,
-                                      OwnPtr<SVGAnimatedType>& animatedValue);
+                                      SVGAnimatedType*,
+                                      SVGAnimatedType*,
+                                      SVGAnimatedType*,
+                                      SVGAnimatedType*);
   virtual float calculateDistance(const String& fromString,
                                   const String& toString);
 };

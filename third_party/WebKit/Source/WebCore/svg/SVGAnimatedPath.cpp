@@ -119,20 +119,17 @@ void SVGAnimatedPathAnimator::addAnimatedTypes(SVGAnimatedType* from,
 void SVGAnimatedPathAnimator::calculateAnimatedValue(
     float percentage,
     unsigned repeatCount,
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    OwnPtr<SVGAnimatedType>& animated) {
+    SVGAnimatedType* from,
+    SVGAnimatedType* to,
+    SVGAnimatedType* toAtEndOfDuration,
+    SVGAnimatedType* animated) {
   ASSERT(m_animationElement);
   ASSERT(m_contextElement);
 
   SVGPathByteStream* fromPath = from->path();
-  ASSERT(fromPath);
-
   SVGPathByteStream* toPath = to->path();
-  ASSERT(toPath);
-
+  SVGPathByteStream* toAtEndOfDurationPath = toAtEndOfDuration->path();
   SVGPathByteStream* animatedPath = animated->path();
-  ASSERT(animatedPath);
 
   // Pass false to 'resizeAnimatedListIfNeeded' here, as the path animation is
   // not a regular Vector<SVGXXX> type, but a SVGPathByteStream, that works
@@ -157,7 +154,7 @@ void SVGAnimatedPathAnimator::calculateAnimatedValue(
 
   // Handle accumulate='sum'.
   if (m_animationElement->isAccumulated() && repeatCount)
-    addToSVGPathByteStream(animatedPath, toPath, repeatCount);
+    addToSVGPathByteStream(animatedPath, toAtEndOfDurationPath, repeatCount);
 }
 
 float SVGAnimatedPathAnimator::calculateDistance(const String&, const String&) {

@@ -107,14 +107,16 @@ static SVGLengthList parseLengthListFromString(
 void SVGAnimatedLengthListAnimator::calculateAnimatedValue(
     float percentage,
     unsigned repeatCount,
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    OwnPtr<SVGAnimatedType>& animated) {
+    SVGAnimatedType* from,
+    SVGAnimatedType* to,
+    SVGAnimatedType* toAtEndOfDuration,
+    SVGAnimatedType* animated) {
   ASSERT(m_animationElement);
   ASSERT(m_contextElement);
 
   SVGLengthList& fromLengthList = from->lengthList();
   SVGLengthList& toLengthList = to->lengthList();
+  SVGLengthList& toAtEndOfDurationLengthList = toAtEndOfDuration->lengthList();
   SVGLengthList& animatedLengthList = animated->lengthList();
   if (!m_animationElement->adjustFromToListValues<SVGLengthList>(
           parseLengthListFromString, fromLengthList, toLengthList,
@@ -138,7 +140,8 @@ void SVGAnimatedLengthListAnimator::calculateAnimatedValue(
 
     m_animationElement->animateAdditiveNumber(
         percentage, repeatCount, effectiveFrom,
-        toLengthList[i].value(lengthContext), animatedNumber);
+        toLengthList[i].value(lengthContext),
+        toAtEndOfDurationLengthList[i].value(lengthContext), animatedNumber);
     animatedLengthList[i].setValue(lengthContext, animatedNumber, m_lengthMode,
                                    unitType, ec);
     ASSERT(!ec);

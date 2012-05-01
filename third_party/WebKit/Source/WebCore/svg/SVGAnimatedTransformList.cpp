@@ -108,9 +108,10 @@ void SVGAnimatedTransformListAnimator::addAnimatedTypes(SVGAnimatedType* from,
 void SVGAnimatedTransformListAnimator::calculateAnimatedValue(
     float percentage,
     unsigned repeatCount,
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    OwnPtr<SVGAnimatedType>& animated) {
+    SVGAnimatedType* from,
+    SVGAnimatedType* to,
+    SVGAnimatedType* toAtEndOfDuration,
+    SVGAnimatedType* animated) {
   ASSERT(m_animationElement);
 
   // Spec: To animations provide specific functionality to get a smooth change
@@ -122,6 +123,8 @@ void SVGAnimatedTransformListAnimator::calculateAnimatedValue(
   // FIXME: This is not taken into account yet.
   SVGTransformList& fromTransformList = from->transformList();
   SVGTransformList& toTransformList = to->transformList();
+  SVGTransformList& toAtEndOfDurationTransformList =
+      toAtEndOfDuration->transformList();
   SVGTransformList& animatedTransformList = animated->transformList();
 
   // Pass false to 'resizeAnimatedListIfNeeded' here, as the special
@@ -148,10 +151,12 @@ void SVGAnimatedTransformListAnimator::calculateAnimatedValue(
       SVGTransformDistance(effectiveFrom, toTransform)
           .scaledDistance(percentage)
           .addToSVGTransform(effectiveFrom);
-  if (m_animationElement->isAccumulated() && repeatCount)
+  if (m_animationElement->isAccumulated() && repeatCount) {
+    SVGTransform& toAtEndOfDurationTransform =
+        toAtEndOfDurationTransformList[0];
     animatedTransformList.append(SVGTransformDistance::addSVGTransforms(
-        currentTransform, toTransform, repeatCount));
-  else
+        currentTransform, toAtEndOfDurationTransform, repeatCount));
+  } else
     animatedTransformList.append(currentTransform);
 }
 

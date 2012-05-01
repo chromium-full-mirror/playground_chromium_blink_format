@@ -49,7 +49,8 @@ class SVGAnimateElement : public SVGAnimationElement {
   virtual bool calculateFromAndByValues(const String& fromString,
                                         const String& byString);
   virtual void calculateAnimatedValue(float percentage,
-                                      unsigned repeat,
+                                      unsigned repeatCount,
+                                      const String& toAtEndOfDurationString,
                                       SVGSMILElement* resultElement);
   virtual void applyResultsToTarget();
   virtual float calculateDistance(const String& fromString,

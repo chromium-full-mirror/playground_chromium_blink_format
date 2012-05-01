@@ -67,14 +67,16 @@ static Color parseColorFromString(SVGAnimationElement*, const String& string) {
 void SVGAnimatedColorAnimator::calculateAnimatedValue(
     float percentage,
     unsigned repeatCount,
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    OwnPtr<SVGAnimatedType>& animated) {
+    SVGAnimatedType* from,
+    SVGAnimatedType* to,
+    SVGAnimatedType* toAtEndOfDuration,
+    SVGAnimatedType* animated) {
   ASSERT(m_animationElement);
   ASSERT(m_contextElement);
 
   Color& fromColor = from->color();
   Color& toColor = to->color();
+  Color& toAtEndOfDurationColor = toAtEndOfDuration->color();
   Color& animatedColor = animated->color();
   m_animationElement->adjustFromToValues<Color>(parseColorFromString, fromColor,
                                                 toColor, animatedColor,
@@ -88,21 +90,23 @@ void SVGAnimatedColorAnimator::calculateAnimatedValue(
 
   float animatedRed = animatedColor.red();
   m_animationElement->animateAdditiveNumber(
-      percentage, repeatCount, fromColor.red(), toColor.red(), animatedRed);
+      percentage, repeatCount, fromColor.red(), toColor.red(),
+      toAtEndOfDurationColor.red(), animatedRed);
 
   float animatedGreen = animatedColor.green();
-  m_animationElement->animateAdditiveNumber(percentage, repeatCount,
-                                            fromColor.green(), toColor.green(),
-                                            animatedGreen);
+  m_animationElement->animateAdditiveNumber(
+      percentage, repeatCount, fromColor.green(), toColor.green(),
+      toAtEndOfDurationColor.green(), animatedGreen);
 
   float animatedBlue = animatedColor.blue();
   m_animationElement->animateAdditiveNumber(
-      percentage, repeatCount, fromColor.blue(), toColor.blue(), animatedBlue);
+      percentage, repeatCount, fromColor.blue(), toColor.blue(),
+      toAtEndOfDurationColor.blue(), animatedBlue);
 
   float animatedAlpha = animatedColor.alpha();
-  m_animationElement->animateAdditiveNumber(percentage, repeatCount,
-                                            fromColor.alpha(), toColor.alpha(),
-                                            animatedAlpha);
+  m_animationElement->animateAdditiveNumber(
+      percentage, repeatCount, fromColor.alpha(), toColor.alpha(),
+      toAtEndOfDurationColor.alpha(), animatedAlpha);
 
   animatedColor =
       ColorDistance::clampColor(static_cast<int>(roundf(animatedRed)),

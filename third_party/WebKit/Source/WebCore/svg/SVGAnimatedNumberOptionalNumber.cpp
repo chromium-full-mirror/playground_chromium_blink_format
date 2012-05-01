@@ -100,14 +100,17 @@ void SVGAnimatedNumberOptionalNumberAnimator::addAnimatedTypes(
 void SVGAnimatedNumberOptionalNumberAnimator::calculateAnimatedValue(
     float percentage,
     unsigned repeatCount,
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    OwnPtr<SVGAnimatedType>& animated) {
+    SVGAnimatedType* from,
+    SVGAnimatedType* to,
+    SVGAnimatedType* toAtEndOfDuration,
+    SVGAnimatedType* animated) {
   ASSERT(m_animationElement);
   ASSERT(m_contextElement);
 
   pair<float, float>& fromNumberPair = from->numberOptionalNumber();
   pair<float, float>& toNumberPair = to->numberOptionalNumber();
+  pair<float, float>& toAtEndOfDurationNumberPair =
+      toAtEndOfDuration->numberOptionalNumber();
   pair<float, float>& animatedNumberPair = animated->numberOptionalNumber();
   m_animationElement->adjustFromToValues<pair<float, float>>(
       0, fromNumberPair, toNumberPair, animatedNumberPair, percentage,
@@ -115,10 +118,10 @@ void SVGAnimatedNumberOptionalNumberAnimator::calculateAnimatedValue(
 
   m_animationElement->animateAdditiveNumber(
       percentage, repeatCount, fromNumberPair.first, toNumberPair.first,
-      animatedNumberPair.first);
+      toAtEndOfDurationNumberPair.first, animatedNumberPair.first);
   m_animationElement->animateAdditiveNumber(
       percentage, repeatCount, fromNumberPair.second, toNumberPair.second,
-      animatedNumberPair.second);
+      toAtEndOfDurationNumberPair.second, animatedNumberPair.second);
 }
 
 float SVGAnimatedNumberOptionalNumberAnimator::calculateDistance(

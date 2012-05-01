@@ -102,14 +102,16 @@ static SVGLength parseLengthFromString(SVGAnimationElement* animationElement,
 void SVGAnimatedLengthAnimator::calculateAnimatedValue(
     float percentage,
     unsigned repeatCount,
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    OwnPtr<SVGAnimatedType>& animated) {
+    SVGAnimatedType* from,
+    SVGAnimatedType* to,
+    SVGAnimatedType* toAtEndOfDuration,
+    SVGAnimatedType* animated) {
   ASSERT(m_animationElement);
   ASSERT(m_contextElement);
 
   SVGLength& fromSVGLength = from->length();
   SVGLength& toSVGLength = to->length();
+  SVGLength& toAtEndOfDurationSVGLength = toAtEndOfDuration->length();
   SVGLength& animatedSVGLength = animated->length();
   m_animationElement->adjustFromToValues<SVGLength>(
       parseLengthFromString, fromSVGLength, toSVGLength, animatedSVGLength,
@@ -121,7 +123,8 @@ void SVGAnimatedLengthAnimator::calculateAnimatedValue(
       percentage < 0.5 ? fromSVGLength.unitType() : toSVGLength.unitType();
   m_animationElement->animateAdditiveNumber(
       percentage, repeatCount, fromSVGLength.value(lengthContext),
-      toSVGLength.value(lengthContext), animatedNumber);
+      toSVGLength.value(lengthContext),
+      toAtEndOfDurationSVGLength.value(lengthContext), animatedNumber);
 
   ExceptionCode ec = 0;
   animatedSVGLength.setValue(lengthContext, animatedNumber, m_lengthMode,

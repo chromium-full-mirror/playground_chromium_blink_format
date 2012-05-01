@@ -80,9 +80,10 @@ void SVGAnimatedPreserveAspectRatioAnimator::addAnimatedTypes(
 void SVGAnimatedPreserveAspectRatioAnimator::calculateAnimatedValue(
     float percentage,
     unsigned,
-    OwnPtr<SVGAnimatedType>& from,
-    OwnPtr<SVGAnimatedType>& to,
-    OwnPtr<SVGAnimatedType>& animated) {
+    SVGAnimatedType* from,
+    SVGAnimatedType* to,
+    SVGAnimatedType*,
+    SVGAnimatedType* animated) {
   ASSERT(m_animationElement);
   ASSERT(m_contextElement);
 
