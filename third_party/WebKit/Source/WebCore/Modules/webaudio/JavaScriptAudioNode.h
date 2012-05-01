@@ -29,6 +29,7 @@
 #define JavaScriptAudioNode_h
 
 #include "ActiveDOMObject.h"
+#include "AudioBus.h"
 #include "AudioNode.h"
 #include "EventListener.h"
 #include "EventTarget.h"
@@ -122,6 +123,11 @@ class JavaScriptAudioNode : public AudioNode, public EventTarget {
   size_t m_bufferSize;
   unsigned m_bufferReadWriteIndex;
   volatile bool m_isRequestOutstanding;
+
+  unsigned m_numberOfInputChannels;
+  unsigned m_numberOfOutputChannels;
+
+  AudioBus m_internalInputBus;
 };
 
 }  // namespace WebCore
