@@ -57,9 +57,11 @@ class LayerTreeHostProxy {
                          CoreIPC::ArgumentDecoder*);
   void purgeGLResources();
   void setContentsSize(const WebCore::FloatSize&);
-  void setVisibleContentsRect(const WebCore::IntRect&,
-                              float scale,
-                              const WebCore::FloatPoint& trajectory);
+  void setVisibleContentsRect(
+      const WebCore::IntRect&,
+      float scale,
+      const WebCore::FloatPoint& trajectory,
+      const WebCore::FloatPoint& accurateVisibleContentsPosition);
   void didRenderFrame();
   void createTileForLayer(int layerID,
                           int tileID,

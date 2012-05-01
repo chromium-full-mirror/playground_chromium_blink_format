@@ -29,6 +29,7 @@
 
 #include "BackingStore.h"
 #include "DrawingAreaInfo.h"
+#include <WebCore/FloatPoint.h>
 #include <WebCore/IntRect.h>
 #include <WebCore/IntSize.h>
 #include <stdint.h>
@@ -47,7 +48,6 @@ class MessageID;
 }
 
 namespace WebCore {
-class FloatPoint;
 class TransformationMatrix;
 }
 
@@ -101,7 +101,9 @@ class DrawingAreaProxy {
   virtual void setVisibleContentsRect(
       const WebCore::IntRect& visibleContentsRect,
       float scale,
-      const WebCore::FloatPoint& trajectoryVector) {}
+      const WebCore::FloatPoint& trajectoryVector,
+      const WebCore::FloatPoint& accurateVisibleContentsPosition =
+          WebCore::FloatPoint()) {}
   virtual void createTileForLayer(int layerID,
                                   int tileID,
                                   const WebKit::UpdateInfo&) {}

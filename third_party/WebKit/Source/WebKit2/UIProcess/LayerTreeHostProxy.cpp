@@ -140,9 +140,11 @@ void LayerTreeHostProxy::setContentsSize(const FloatSize& contentsSize) {
 void LayerTreeHostProxy::setVisibleContentsRect(
     const IntRect& rect,
     float scale,
-    const FloatPoint& trajectoryVector) {
+    const FloatPoint& trajectoryVector,
+    const WebCore::FloatPoint& accurateVisibleContentsPosition) {
   dispatchUpdate(bind(&WebLayerTreeRenderer::setVisibleContentsRect,
-                      m_renderer.get(), rect, scale));
+                      m_renderer.get(), rect, scale,
+                      accurateVisibleContentsPosition));
   m_drawingAreaProxy->page()->process()->send(
       Messages::LayerTreeHost::SetVisibleContentsRect(rect, scale,
                                                       trajectoryVector),
