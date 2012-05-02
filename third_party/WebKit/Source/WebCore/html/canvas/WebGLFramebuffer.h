@@ -78,6 +78,8 @@ class WebGLFramebuffer : public WebGLContextObject {
 
   void setHasEverBeenBound() { m_hasEverBeenBound = true; }
 
+  bool hasStencilBuffer() const;
+
  protected:
   WebGLFramebuffer(WebGLRenderingContext*);
 
