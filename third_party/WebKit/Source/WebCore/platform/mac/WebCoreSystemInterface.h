@@ -103,6 +103,7 @@ OBJC_CLASS NSView;
 OBJC_CLASS NSWindow;
 OBJC_CLASS QTMovie;
 OBJC_CLASS QTMovieView;
+OBJC_CLASS WebFilterEvaluator;
 
 extern "C" {
 
@@ -400,6 +401,18 @@ extern void (*wkCGPathAddRoundedRect)(CGMutablePathRef path,
                                       CGRect rect,
                                       CGFloat cornerWidth,
                                       CGFloat cornerHeight);
+#endif
+
+#if !defined(BUILDING_ON_SNOW_LEOPARD) && !defined(BUILDING_ON_LION) && \
+    !PLATFORM(IOS)
+extern BOOL (*wkFilterIsManagedSession)(void);
+extern WebFilterEvaluator* (*wkFilterCreateInstance)(NSURLResponse*);
+extern void (*wkFilterRelease)(WebFilterEvaluator*);
+extern BOOL (*wkFilterWasBlocked)(WebFilterEvaluator*);
+extern const char* (*wkFilterAddData)(WebFilterEvaluator*,
+                                      const char* data,
+                                      int* length);
+extern const char* (*wkFilterDataComplete)(WebFilterEvaluator*, int* length);
 #endif
 }
 
