@@ -1408,7 +1408,7 @@ failedJSONP:
     return checkedReturn(throwError(callFrame, error));
   CodeBlock* codeBlock = &program->generatedBytecode();
 
-  Register* oldEnd = callFrame->startOfReusableRegisterFile();
+  Register* oldEnd = m_registerFile.end();
   Register* newEnd = oldEnd + codeBlock->numParameters() +
                      RegisterFile::CallFrameHeaderSize +
                      codeBlock->m_numCalleeRegisters;
@@ -1468,7 +1468,7 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
     return checkedReturn(throwStackOverflowError(callFrame));
 
-  Register* oldEnd = callFrame->startOfReusableRegisterFile();
+  Register* oldEnd = m_registerFile.end();
   ASSERT(callFrame->frameExtent() <= oldEnd ||
          callFrame == callFrame->scopeChain()->globalObject->globalExec());
   int argCount = 1 + args.size();  // implicit "this" parameter
@@ -1580,7 +1580,7 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
     return checkedReturn(throwStackOverflowError(callFrame));
 
-  Register* oldEnd = callFrame->startOfReusableRegisterFile();
+  Register* oldEnd = m_registerFile.end();
   int argCount = 1 + args.size();  // implicit "this" parameter
   size_t registerOffset = argCount + RegisterFile::CallFrameHeaderSize;
 
@@ -1700,7 +1700,7 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
     return CallFrameClosure();
   }
 
-  Register* oldEnd = callFrame->startOfReusableRegisterFile();
+  Register* oldEnd = m_registerFile.end();
   size_t registerOffset =
       argumentCountIncludingThis + RegisterFile::CallFrameHeaderSize;
 
@@ -1847,6 +1847,7 @@ JSValue Interpreter::execute(EvalExecutable* eval,
     }
   }
 
+  Register* oldEnd = m_registerFile.end();
   Register* newEnd = m_registerFile.begin() + globalRegisterOffset +
                      codeBlock->m_numCalleeRegisters;
   if (!m_registerFile.grow(newEnd)) {
@@ -1895,6 +1896,7 @@ JSValue Interpreter::execute(EvalExecutable* eval,
   if (*profiler)
     (*profiler)->didExecute(callFrame, eval->sourceURL(), eval->lineNo());
 
+  m_registerFile.shrink(oldEnd);
   if (pushedScope)
     scopeChain->pop();
   return checkedReturn(result);
@@ -5010,7 +5012,6 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
             newCodeBlock, registerFile, callFrame, registerOffset, argCount);
         if (UNLIKELY(!callFrame)) {
           callFrame = previousCallFrame;
-          *topCallFrameSlot = callFrame;
           exceptionValue = createStackOverflowError(callFrame);
           goto vm_throw;
         }
@@ -5097,7 +5098,6 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         newCallFrame = slideRegisterWindowForCall(newCodeBlock, registerFile,
                                                   newCallFrame, 0, argCount);
         if (UNLIKELY(!newCallFrame)) {
-          *topCallFrameSlot = callFrame;
           exceptionValue = createStackOverflowError(callFrame);
           goto vm_throw;
         }
@@ -5441,7 +5441,6 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
             newCodeBlock, registerFile, callFrame, registerOffset, argCount);
         if (UNLIKELY(!callFrame)) {
           callFrame = previousCallFrame;
-          *topCallFrameSlot = callFrame;
           exceptionValue = createStackOverflowError(callFrame);
           goto vm_throw;
         }

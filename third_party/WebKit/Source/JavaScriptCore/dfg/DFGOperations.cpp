@@ -926,7 +926,6 @@ static void* handleHostCall(ExecState* execCallee,
     }
 
     ASSERT(callType == CallTypeNone);
-    NativeCallFrameTracer tracer(globalData, exec);
     exec->globalData().exception = createNotAFunctionError(exec, callee);
     return 0;
   }
@@ -950,7 +949,6 @@ static void* handleHostCall(ExecState* execCallee,
   }
 
   ASSERT(constructType == ConstructTypeNone);
-  NativeCallFrameTracer tracer(globalData, exec);
   exec->globalData().exception = createNotAConstructorError(exec, callee);
   return 0;
 }
@@ -960,14 +958,13 @@ inline void* linkFor(ExecState* execCallee,
                      CodeSpecializationKind kind) {
   ExecState* exec = execCallee->callerFrame();
   JSGlobalData* globalData = &exec->globalData();
-  TopCallFrameSetter tracer(*globalData, exec);
+  NativeCallFrameTracer tracer(globalData, exec);
 
   JSValue calleeAsValue = execCallee->calleeAsValue();
   JSCell* calleeAsFunctionCell = getJSFunction(calleeAsValue);
   if (!calleeAsFunctionCell)
     return handleHostCall(execCallee, calleeAsValue, kind);
 
-  TopCallFrameSetter calleeTracer(*globalData, execCallee);
   JSFunction* callee = jsCast<JSFunction*>(calleeAsFunctionCell);
   execCallee->setScopeChain(callee->scopeUnchecked());
   ExecutableBase* executable = callee->executable();
@@ -982,7 +979,6 @@ inline void* linkFor(ExecState* execCallee,
     JSObject* error =
         functionExecutable->compileFor(execCallee, callee->scope(), kind);
     if (error) {
-      TopCallFrameSetter tracer(*globalData, exec);
       globalData->exception = createStackOverflowError(exec);
       return 0;
     }
