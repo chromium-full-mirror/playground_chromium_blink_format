@@ -74,6 +74,12 @@ class TextureMapperGL : public TextureMapper {
   void platformUpdateContents(NativeImagePtr, const IntRect&, const IntRect&);
   virtual AccelerationMode accelerationMode() const { return OpenGLMode; }
 
+#if ENABLE(CSS_FILTERS)
+  void drawFiltered(const BitmapTexture& sourceTexture,
+                    const BitmapTexture& contentTexture,
+                    const FilterOperation&);
+#endif
+
  private:
   struct ClipState {
     IntRect scissorBox;
@@ -124,6 +130,12 @@ class BitmapTextureGL : public BitmapTexture {
                               const IntPoint& sourceOffset,
                               int bytesPerLine);
   virtual bool isBackedByOpenGL() const { return true; }
+
+#if ENABLE(CSS_FILTERS)
+  virtual PassRefPtr<BitmapTexture> applyFilters(
+      const BitmapTexture& contentTexture,
+      const FilterOperations&);
+#endif
 
  private:
   GLuint m_id;

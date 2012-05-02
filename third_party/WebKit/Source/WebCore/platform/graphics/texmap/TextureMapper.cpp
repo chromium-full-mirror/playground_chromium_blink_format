@@ -49,7 +49,7 @@ PassRefPtr<BitmapTexture> TextureMapper::acquireTextureFromPool(
     m_texturePool.append(selectedTexture);
   }
 
-  selectedTexture->reset(size);
+  selectedTexture->reset(size, BitmapTexture::SupportsAlpha);
   return selectedTexture;
 }
 

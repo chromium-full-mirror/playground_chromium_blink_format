@@ -114,6 +114,15 @@ void LayerTreeHostProxy::setCompositingLayerChildren(
                       id, children));
 }
 
+#if ENABLE(CSS_FILTERS)
+void LayerTreeHostProxy::setCompositingLayerFilters(
+    WebLayerID id,
+    const FilterOperations& filters) {
+  dispatchUpdate(bind(&WebLayerTreeRenderer::setLayerFilters, m_renderer.get(),
+                      id, filters));
+}
+#endif
+
 void LayerTreeHostProxy::didRenderFrame() {
   dispatchUpdate(
       bind(&WebLayerTreeRenderer::flushLayerChanges, m_renderer.get()));

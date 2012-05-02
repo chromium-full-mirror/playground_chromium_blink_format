@@ -259,6 +259,15 @@ void LayerTreeHostQt::syncLayerChildren(WebLayerID id,
       Messages::LayerTreeHostProxy::SetCompositingLayerChildren(id, children));
 }
 
+#if ENABLE(CSS_FILTERS)
+void LayerTreeHostQt::syncLayerFilters(WebLayerID id,
+                                       const FilterOperations& filters) {
+  m_shouldSyncFrame = true;
+  m_webPage->send(
+      Messages::LayerTreeHostProxy::SetCompositingLayerFilters(id, filters));
+}
+#endif
+
 void LayerTreeHostQt::attachLayer(WebGraphicsLayer* layer) {
   ASSERT(!m_registeredLayers.contains(layer));
   m_registeredLayers.add(layer);
