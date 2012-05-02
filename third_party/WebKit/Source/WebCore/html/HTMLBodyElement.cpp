@@ -222,8 +222,6 @@ void HTMLBodyElement::didNotifyDescendantInseretions(Node* insertionPoint) {
   // this.
   if (FrameView* view = document()->view())
     view->scheduleRelayout();
-
-  document()->updateViewportArguments();
 }
 
 bool HTMLBodyElement::isURLAttribute(Attribute* attr) const {

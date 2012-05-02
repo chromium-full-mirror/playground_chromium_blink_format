@@ -341,6 +341,11 @@ class Document : public ContainerNode,
 #endif
 
   ViewportArguments viewportArguments() const { return m_viewportArguments; }
+#ifndef NDEBUG
+  bool didDispatchViewportPropertiesChanged() const {
+    return m_didDispatchViewportPropertiesChanged;
+  }
+#endif
 
   ReferrerPolicy referrerPolicy() const { return m_referrerPolicy; }
 
@@ -1705,6 +1710,10 @@ class Document : public ContainerNode,
 
   bool m_visualUpdatesAllowed;
   Timer<Document> m_visualUpdatesSuppressionTimer;
+
+#ifndef NDEBUG
+  bool m_didDispatchViewportPropertiesChanged;
+#endif
 };
 
 // Put these methods here, because they require the Document definition, but we
