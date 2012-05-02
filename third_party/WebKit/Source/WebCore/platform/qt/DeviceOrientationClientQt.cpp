@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Nokia Corporation and/or its subsidiary(-ies)
+ * Copyright (C) 2012 Nokia Corporation and/or its subsidiary(-ies)
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -19,36 +19,36 @@
  */
 #include "config.h"
 #include "DeviceOrientationClientQt.h"
+
 #include "DeviceOrientationProviderQt.h"
 
 namespace WebCore {
 
-DeviceOrientationClientQt::DeviceOrientationClientQt()
-    : m_provider(new DeviceOrientationProviderQt) {}
-
-DeviceOrientationClientQt::~DeviceOrientationClientQt() {
-  delete m_provider;
+void DeviceOrientationClientQt::deviceOrientationControllerDestroyed() {
+  delete this;
 }
 
 void DeviceOrientationClientQt::setController(
     DeviceOrientationController* controller) {
+  // Initialize lazily.
+  if (!m_provider)
+    m_provider = adoptPtr(new DeviceOrientationProviderQt);
+
   m_provider->setController(controller);
 }
 
 void DeviceOrientationClientQt::startUpdating() {
-  m_provider->start();
+  if (m_provider)
+    m_provider->start();
 }
 
 void DeviceOrientationClientQt::stopUpdating() {
-  m_provider->stop();
+  if (m_provider)
+    m_provider->stop();
 }
 
 DeviceOrientation* DeviceOrientationClientQt::lastOrientation() const {
-  return m_provider->lastOrientation();
-}
-
-void DeviceOrientationClientQt::deviceOrientationControllerDestroyed() {
-  delete this;
+  return (m_provider) ? m_provider->lastOrientation() : 0;
 }
 
 }  // namespace WebCore
