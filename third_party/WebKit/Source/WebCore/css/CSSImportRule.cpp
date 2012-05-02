@@ -78,8 +78,8 @@ void StyleRuleImport::setCSSStyleSheet(
 
   Document* document =
       m_parentStyleSheet ? m_parentStyleSheet->singleOwnerDocument() : 0;
-  m_styleSheet->parseUserStyleSheet(cachedStyleSheet,
-                                    document ? document->securityOrigin() : 0);
+  m_styleSheet->parseAuthorStyleSheet(
+      cachedStyleSheet, document ? document->securityOrigin() : 0);
 
   m_loading = false;
 

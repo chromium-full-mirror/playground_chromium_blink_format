@@ -307,7 +307,7 @@ const AtomicString& StyleSheetInternal::determineNamespace(
   return it->second;
 }
 
-void StyleSheetInternal::parseUserStyleSheet(
+void StyleSheetInternal::parseAuthorStyleSheet(
     const CachedCSSStyleSheet* cachedStyleSheet,
     const SecurityOrigin* securityOrigin) {
   // Check to see if we should enforce the MIME type of the CSS resource in
