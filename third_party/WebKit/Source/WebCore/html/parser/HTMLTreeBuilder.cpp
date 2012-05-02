@@ -2066,6 +2066,7 @@ void HTMLTreeBuilder::processEndTag(AtomicHTMLToken& token) {
              insertionMode() == InSelectInTableMode);
       if (token.name() == optgroupTag) {
         if (m_tree.currentNode()->hasTagName(optionTag) &&
+            m_tree.oneBelowTop() &&
             m_tree.oneBelowTop()->hasTagName(optgroupTag))
           processFakeEndTag(optionTag);
         if (m_tree.currentNode()->hasTagName(optgroupTag)) {
