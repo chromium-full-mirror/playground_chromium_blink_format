@@ -921,7 +921,9 @@ void WebPage::sendViewportAttributesChanged() {
       settings->deviceWidth(), settings->deviceHeight(), settings->deviceDPI(),
       m_viewportSize);
 
-  setResizesToContentsUsingLayoutSize(attr.layoutSize);
+  setResizesToContentsUsingLayoutSize(
+      IntSize(static_cast<int>(attr.layoutSize.width()),
+              static_cast<int>(attr.layoutSize.height())));
   send(Messages::WebPageProxy::DidChangeViewportProperties(attr));
 }
 
@@ -3307,7 +3309,7 @@ String WebPage::viewportConfigurationAsText(int deviceDPI,
       attrs, IntSize(availableWidth, availableHeight));
   WebCore::restrictScaleFactorToInitialScaleIfNotUserScalable(attrs);
   return String::format(
-      "viewport size %dx%d scale %f with limits [%f, %f] and userScalable %f\n",
+      "viewport size %fx%f scale %f with limits [%f, %f] and userScalable %f\n",
       attrs.layoutSize.width(), attrs.layoutSize.height(), attrs.initialScale,
       attrs.minimumScale, attrs.maximumScale, attrs.userScalable);
 }
