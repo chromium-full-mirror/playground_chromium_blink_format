@@ -717,7 +717,7 @@ MediaPlayer::SupportsType WebMediaPlayerClientImpl::supportsType(
   String keySystem;
 #endif
   WebMimeRegistry::SupportsType supportsType =
-      webKitPlatformSupport()->mimeRegistry()->supportsMediaMIMEType(
+      WebKit::Platform::current()->mimeRegistry()->supportsMediaMIMEType(
           type, codecs, keySystem);
 
   switch (supportsType) {
