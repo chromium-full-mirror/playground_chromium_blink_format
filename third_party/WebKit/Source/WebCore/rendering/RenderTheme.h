@@ -110,6 +110,9 @@ class RenderTheme : public RefCounted<RenderTheme> {
 #if ENABLE(FULLSCREEN_API)
   virtual String extraFullScreenStyleSheet() { return String(); };
 #endif
+#if ENABLE(CALENDAR_PICKER)
+  virtual CString extraCalendarPickerStyleSheet();
+#endif
 
   // A method to obtain the baseline position for a "leaf" control.  This will
   // only be used if a baseline
