@@ -227,7 +227,7 @@ v8::Handle<v8::Object> V8TestActiveDOMObject::wrapSlow(
 
   if (!hasDependentLifetime)
     wrapperHandle.MarkIndependent();
-  V8DOMWrapper::setJSWrapperForDOMObject(impl, wrapperHandle);
+  V8DOMWrapper::setJSWrapperForDOMObject(impl, wrapperHandle, isolate);
   return wrapper;
 }
 

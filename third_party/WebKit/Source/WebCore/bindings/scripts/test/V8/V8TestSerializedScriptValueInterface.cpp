@@ -297,7 +297,8 @@ v8::Handle<v8::Value> V8TestSerializedScriptValueInterface::constructorCallback(
 
   V8DOMWrapper::setDOMWrapper(wrapper, &info, impl.get());
   V8DOMWrapper::setJSWrapperForDOMObject(
-      impl.release(), v8::Persistent<v8::Object>::New(wrapper));
+      impl.release(), v8::Persistent<v8::Object>::New(wrapper),
+      args.GetIsolate());
   return args.Holder();
 }
 
@@ -376,7 +377,7 @@ v8::Handle<v8::Object> V8TestSerializedScriptValueInterface::wrapSlow(
 
   if (!hasDependentLifetime)
     wrapperHandle.MarkIndependent();
-  V8DOMWrapper::setJSWrapperForDOMObject(impl, wrapperHandle);
+  V8DOMWrapper::setJSWrapperForDOMObject(impl, wrapperHandle, isolate);
   return wrapper;
 }
 

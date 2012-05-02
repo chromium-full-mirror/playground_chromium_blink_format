@@ -97,7 +97,8 @@ v8::Handle<v8::Value> V8TestEventConstructor::constructorCallback(
 
   V8DOMWrapper::setDOMWrapper(args.Holder(), &info, event.get());
   V8DOMWrapper::setJSWrapperForDOMObject(
-      event.release(), v8::Persistent<v8::Object>::New(args.Holder()));
+      event.release(), v8::Persistent<v8::Object>::New(args.Holder()),
+      args.GetIsolate());
   return args.Holder();
 }
 
@@ -170,7 +171,7 @@ v8::Handle<v8::Object> V8TestEventConstructor::wrapSlow(
 
   if (!hasDependentLifetime)
     wrapperHandle.MarkIndependent();
-  V8DOMWrapper::setJSWrapperForDOMObject(impl, wrapperHandle);
+  V8DOMWrapper::setJSWrapperForDOMObject(impl, wrapperHandle, isolate);
   return wrapper;
 }
 
