@@ -565,8 +565,6 @@ class RenderBlock : public RenderBox {
  protected:
   virtual void willBeDestroyed();
 
-  void updateScrollInfoAfterLayout();
-
   LayoutUnit maxPositiveMarginBefore() const {
     return m_rareData ? m_rareData->m_margins.positiveMarginBefore()
                       : RenderBlockRareData::positiveMarginBeforeDefault(this);
@@ -1227,6 +1225,8 @@ class RenderBlock : public RenderBox {
                                          RenderObject* newChild);
 
   bool expandsToEncloseOverhangingFloats() const;
+
+  void updateScrollInfoAfterLayout();
 
   void splitBlocks(RenderBlock* fromBlock,
                    RenderBlock* toBlock,

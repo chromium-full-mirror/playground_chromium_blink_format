@@ -88,8 +88,6 @@ class RenderTableRow : public RenderBox {
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction);
 
-  // We need to allocate a layer whenever we have an overflow clip as
-  // RenderTableSection::paintObject does not push rows' clips.
   virtual bool requiresLayer() const OVERRIDE {
     return isTransparent() || hasOverflowClip() || hasTransform() ||
            hasHiddenBackface() || hasMask() || hasFilter();
