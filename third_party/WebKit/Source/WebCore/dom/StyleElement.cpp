@@ -165,11 +165,11 @@ void StyleElement::createSheet(Element* e,
 
       m_sheet =
           CSSStyleSheet::createInline(e, KURL(), document->inputEncoding());
-      RefPtr<StyleSheetInternal> styleSheet = m_sheet->internal();
+      m_sheet->setMediaQueries(mediaQueries.release());
+      m_sheet->setTitle(e->title());
 
-      styleSheet->parseStringAtLine(text, startLineNumber);
-      styleSheet->setMediaQueries(mediaQueries.release());
-      styleSheet->setTitle(e->title());
+      m_sheet->internal()->parseStringAtLine(text, startLineNumber);
+
       m_loading = false;
     }
   }

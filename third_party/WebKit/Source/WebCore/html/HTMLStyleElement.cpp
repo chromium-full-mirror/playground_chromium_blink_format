@@ -76,7 +76,7 @@ PassRefPtr<HTMLStyleElement> HTMLStyleElement::create(
 
 void HTMLStyleElement::parseAttribute(Attribute* attr) {
   if (attr->name() == titleAttr && m_sheet)
-    m_sheet->internal()->setTitle(attr->value());
+    m_sheet->setTitle(attr->value());
   else if (attr->name() == onloadAttr)
     setAttributeEventListener(eventNames().loadEvent,
                               createAttributeEventListener(this, attr));
@@ -89,7 +89,6 @@ void HTMLStyleElement::parseAttribute(Attribute* attr) {
       registerWithScopingNode();
     else if (attr->isNull() && m_isRegisteredWithScopingNode)
       unregisterWithScopingNode();
-
   }
 #endif
   else

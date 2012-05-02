@@ -305,9 +305,10 @@ PassRefPtr<CSSStyleSheet> DOMImplementation::createCSSStyleSheet(
   // FIXME: Title should be set.
   // FIXME: Media could have wrong syntax, in which case we should generate an
   // exception.
-  RefPtr<StyleSheetInternal> sheet = StyleSheetInternal::create();
+  RefPtr<CSSStyleSheet> sheet =
+      CSSStyleSheet::create(StyleSheetInternal::create());
   sheet->setMediaQueries(MediaQuerySet::createAllowingDescriptionSyntax(media));
-  return CSSStyleSheet::create(sheet);
+  return sheet;
 }
 
 static const char* const validXMLMIMETypeChars =
