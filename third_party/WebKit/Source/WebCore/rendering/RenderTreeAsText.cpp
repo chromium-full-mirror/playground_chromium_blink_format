@@ -765,8 +765,7 @@ static void writeLayers(TextStream& ts,
                     clipRectToApply, outlineRect, true);
 
   // Ensure our lists are up-to-date.
-  l->updateZOrderLists();
-  l->updateNormalFlowList();
+  l->updateLayerListsIfNeeded();
 
   bool shouldPaint =
       (behavior & RenderAsTextShowAllLayers)

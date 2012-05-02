@@ -697,7 +697,6 @@ void RenderLayerCompositor::addToOverlapMapRecursive(OverlapMap& overlapMap,
     }
   }
 
-  ASSERT(!layer->m_normalFlowListDirty);
   if (Vector<RenderLayer*>* normalFlowList = layer->normalFlowList()) {
     size_t listSize = normalFlowList->size();
     for (size_t i = 0; i < listSize; ++i) {
@@ -736,8 +735,7 @@ void RenderLayerCompositor::computeCompositingRequirements(
     struct CompositingState& compositingState,
     bool& layersChanged) {
   layer->updateLayerPosition();
-  layer->updateZOrderLists();
-  layer->updateNormalFlowList();
+  layer->updateLayerListsIfNeeded();
 
   // Clear the flag
   layer->setHasCompositingDescendant(false);
@@ -797,7 +795,6 @@ void RenderLayerCompositor::computeCompositingRequirements(
 #endif
 
   if (layer->isStackingContext()) {
-    ASSERT(!layer->m_zOrderListsDirty);
     if (Vector<RenderLayer*>* negZOrderList = layer->negZOrderList()) {
       size_t listSize = negZOrderList->size();
       for (size_t i = 0; i < listSize; ++i) {
@@ -821,7 +818,6 @@ void RenderLayerCompositor::computeCompositingRequirements(
     }
   }
 
-  ASSERT(!layer->m_normalFlowListDirty);
   if (Vector<RenderLayer*>* normalFlowList = layer->normalFlowList()) {
     size_t listSize = normalFlowList->size();
     for (size_t i = 0; i < listSize; ++i) {
@@ -876,8 +872,11 @@ void RenderLayerCompositor::computeCompositingRequirements(
   }
 
   ASSERT(willBeComposited == needsToBeComposited(layer));
-  if (layer->reflectionLayer())
+  if (layer->reflectionLayer()) {
+    // FIXME: Shouldn't we call computeCompositingRequirements to handle a
+    // reflection overlapping with another renderer?
     layer->reflectionLayer()->setMustOverlapCompositedLayers(willBeComposited);
+  }
 
   // Subsequent layers in the parent stacking context also need to composite.
   if (childState.m_subtreeIsCompositing)
@@ -1018,8 +1017,6 @@ void RenderLayerCompositor::rebuildCompositingLayerTree(
 #endif
 
   if (layer->isStackingContext()) {
-    ASSERT(!layer->m_zOrderListsDirty);
-
     if (Vector<RenderLayer*>* negZOrderList = layer->negZOrderList()) {
       size_t listSize = negZOrderList->size();
       for (size_t i = 0; i < listSize; ++i) {
@@ -1034,7 +1031,6 @@ void RenderLayerCompositor::rebuildCompositingLayerTree(
       childList.append(layerBacking->foregroundLayer());
   }
 
-  ASSERT(!layer->m_normalFlowListDirty);
   if (Vector<RenderLayer*>* normalFlowList = layer->normalFlowList()) {
     size_t listSize = normalFlowList->size();
     for (size_t i = 0; i < listSize; ++i) {
@@ -1214,8 +1210,6 @@ void RenderLayerCompositor::updateLayerTreeGeometry(RenderLayer* layer,
 #endif
 
   if (layer->isStackingContext()) {
-    ASSERT(!layer->m_zOrderListsDirty);
-
     if (Vector<RenderLayer*>* negZOrderList = layer->negZOrderList()) {
       size_t listSize = negZOrderList->size();
       for (size_t i = 0; i < listSize; ++i)
@@ -1223,7 +1217,6 @@ void RenderLayerCompositor::updateLayerTreeGeometry(RenderLayer* layer,
     }
   }
 
-  ASSERT(!layer->m_normalFlowListDirty);
   if (Vector<RenderLayer*>* normalFlowList = layer->normalFlowList()) {
     size_t listSize = normalFlowList->size();
     for (size_t i = 0; i < listSize; ++i)
@@ -1525,7 +1518,11 @@ bool RenderLayerCompositor::requiresCompositingLayer(
 }
 
 bool RenderLayerCompositor::canBeComposited(const RenderLayer* layer) const {
-  return m_hasAcceleratedCompositing && layer->isSelfPaintingLayer();
+  // FIXME: We disable accelerated compositing for elements in a
+  // RenderFlowThread as it doesn't work properly.
+  // See http://webkit.org/b/84900 to re-enable it.
+  return m_hasAcceleratedCompositing && layer->isSelfPaintingLayer() &&
+         !layer->renderer()->inRenderFlowThread();
 }
 
 bool RenderLayerCompositor::requiresOwnBackingStore(
