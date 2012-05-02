@@ -2658,7 +2658,7 @@ bool EventHandler::handleGestureTap(const PlatformGestureEvent& gestureEvent,
   // FIXME: Refactor to avoid hit testing multiple times (this is only an
   // interim step).
   if (preTargetedNode)
-    adjustedPoint = preTargetedNode->getRect().center();
+    adjustedPoint = preTargetedNode->getPixelSnappedRect().center();
 
   bool defaultPrevented = false;
   PlatformMouseEvent fakeMouseMove(

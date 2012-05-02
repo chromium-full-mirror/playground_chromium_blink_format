@@ -1776,7 +1776,7 @@ Eina_Bool ewk_view_scale_set(Evas_Object* ewkView,
     return false;
 
   priv->page->setPageScaleFactor(scaleFactor,
-                                 WebCore::LayoutPoint(scrollX, scrollY));
+                                 WebCore::IntPoint(scrollX, scrollY));
   return true;
 }
 

@@ -543,8 +543,10 @@ IntRect WebGraphicsLayer::tiledBackingStoreVisibleRect() {
   // box of this quad,
   // so it might spread further than the real visible area (and then even more
   // amplified by the cover rect multiplier).
-  return m_layerTransform.combined().inverse().clampedBoundsOfProjectedQuad(
-      FloatQuad(FloatRect(m_webGraphicsLayerClient->visibleContentsRect())));
+  return enclosingIntRect(
+      m_layerTransform.combined().inverse().clampedBoundsOfProjectedQuad(
+          FloatQuad(
+              FloatRect(m_webGraphicsLayerClient->visibleContentsRect()))));
 }
 
 Color WebGraphicsLayer::tiledBackingStoreBackgroundColor() const {
