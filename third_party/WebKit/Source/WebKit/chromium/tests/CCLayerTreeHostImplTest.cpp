@@ -74,6 +74,9 @@ class CCLayerTreeHostImplTest : public testing::Test,
   virtual void postAnimationEventsToMainThreadOnImplThread(
       PassOwnPtr<CCAnimationEventsVector>,
       double wallClockTime) OVERRIDE {}
+  virtual void
+      postSetContentsMemoryAllocationLimitBytesToMainThreadOnImplThread(
+          size_t) OVERRIDE {}
 
   static void expectClearedScrollDeltasRecursive(CCLayerImpl* layer) {
     ASSERT_EQ(layer->scrollDelta(), IntSize());

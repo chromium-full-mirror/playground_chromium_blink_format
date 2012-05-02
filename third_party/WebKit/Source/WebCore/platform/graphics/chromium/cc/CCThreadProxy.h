@@ -92,6 +92,9 @@ class CCThreadProxy : public CCProxy,
   virtual void postAnimationEventsToMainThreadOnImplThread(
       PassOwnPtr<CCAnimationEventsVector>,
       double wallClockTime) OVERRIDE;
+  virtual void
+      postSetContentsMemoryAllocationLimitBytesToMainThreadOnImplThread(
+          size_t) OVERRIDE;
 
   // CCSchedulerClient implementation
   virtual bool canDraw() OVERRIDE;
@@ -126,6 +129,7 @@ class CCThreadProxy : public CCProxy,
   void didCompleteSwapBuffers();
   void setAnimationEvents(PassOwnPtr<CCAnimationEventsVector>,
                           double wallClockTime);
+  void setContentsMemoryAllocationLimitBytes(size_t);
   void beginContextRecreation();
   void tryToRecreateContext();
 

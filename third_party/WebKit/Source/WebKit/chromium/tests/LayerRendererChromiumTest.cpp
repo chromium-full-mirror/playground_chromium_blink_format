@@ -93,6 +93,7 @@ class FakeLayerRendererChromiumClient : public LayerRendererChromiumClient {
   virtual void setFullRootLayerDamage() OVERRIDE {
     m_setFullRootLayerDamageCount++;
   }
+  virtual void setContentsMemoryAllocationLimitBytes(size_t) OVERRIDE {}
 
   // Methods added for test.
   int setFullRootLayerDamageCount() const {

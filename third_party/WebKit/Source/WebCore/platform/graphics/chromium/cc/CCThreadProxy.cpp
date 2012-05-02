@@ -330,6 +330,14 @@ void CCThreadProxy::postAnimationEventsToMainThreadOnImplThread(
       this, &CCThreadProxy::setAnimationEvents, events, wallClockTime));
 }
 
+void CCThreadProxy::
+    postSetContentsMemoryAllocationLimitBytesToMainThreadOnImplThread(
+        size_t bytes) {
+  ASSERT(isImplThread());
+  m_mainThreadProxy->postTask(createCCThreadTask(
+      this, &CCThreadProxy::setContentsMemoryAllocationLimitBytes, bytes));
+}
+
 void CCThreadProxy::setNeedsRedraw() {
   ASSERT(isMainThread());
   TRACE_EVENT("CCThreadProxy::setNeedsRedraw", this, 0);
@@ -743,6 +751,13 @@ void CCThreadProxy::setAnimationEvents(
   if (!m_layerTreeHost)
     return;
   m_layerTreeHost->setAnimationEvents(events, wallClockTime);
+}
+
+void CCThreadProxy::setContentsMemoryAllocationLimitBytes(size_t bytes) {
+  ASSERT(isMainThread());
+  if (!m_layerTreeHost)
+    return;
+  m_layerTreeHost->setContentsMemoryAllocationLimitBytes(bytes);
 }
 
 class CCThreadProxyContextRecreationTimer : public CCTimer, CCTimerClient {

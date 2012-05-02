@@ -91,6 +91,9 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   virtual void postAnimationEventsToMainThreadOnImplThread(
       PassOwnPtr<CCAnimationEventsVector>,
       double wallClockTime) OVERRIDE;
+  virtual void
+      postSetContentsMemoryAllocationLimitBytesToMainThreadOnImplThread(
+          size_t) OVERRIDE;
 
   // Called by the legacy path where RenderWidget does the scheduling.
   void compositeImmediately();
