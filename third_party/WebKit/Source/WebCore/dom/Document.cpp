@@ -5625,6 +5625,11 @@ void Document::webkitWillEnterFullScreenForElement(Element* element) {
 
   m_fullScreenElement = element;
 
+#if USE(NATIVE_FULLSCREEN_VIDEO)
+  if (element && element->isMediaElement())
+    return;
+#endif
+
   // Create a placeholder block for a the full-screen element, to keep the page
   // from reflowing
   // when the element is removed from the normal flow.  Only do this for a
