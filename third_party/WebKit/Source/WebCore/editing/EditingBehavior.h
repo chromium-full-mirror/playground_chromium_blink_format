@@ -77,13 +77,6 @@ class EditingBehavior {
     return m_type == EditingMacBehavior;
   }
 
-  // On Windows, moving caret left or right by word moves the caret by word in
-  // visual order.
-  // It moves the caret by word in logical order in other platforms.
-  bool shouldMoveLeftRightByWordInVisualOrder() const {
-    return m_type == EditingWindowsBehavior;
-  }
-
   // On Mac and Windows, pressing backspace (when it isn't handled otherwise)
   // should navigate back.
   bool shouldNavigateBackOnBackspace() const {
@@ -97,6 +90,16 @@ class EditingBehavior {
   // to the other end of the line/word (Unix/Windows behavior).
   bool shouldExtendSelectionByWordOrLineAcrossCaret() const {
     return m_type != EditingMacBehavior;
+  }
+
+  // Based on native behavior, when using ctrl(alt)+arrow to move caret by word,
+  // ctrl(alt)+left arrow moves caret to
+  // immediately before the word in all platforms, for example, the word break
+  // positions are: "|abc |def |hij |opq".
+  // But ctrl+right arrow moves caret to "abc |def |hij |opq" on Windows and
+  // "abc| def| hij| opq|" on Mac and Linux.
+  bool shouldSkipSpaceWhenMovingRight() const {
+    return m_type == EditingWindowsBehavior;
   }
 
  private:
