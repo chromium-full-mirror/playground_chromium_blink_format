@@ -128,7 +128,7 @@ void IndentOutdentCommand::indentIntoBlockquote(
       insertNodeAt(targetBlockquote, start);
     else
       insertNodeBefore(targetBlockquote, outerBlock);
-    startOfContents = positionAfterNode(targetBlockquote.get());
+    startOfContents = positionInParentAfterNode(targetBlockquote.get());
   }
 
   moveParagraphWithClones(startOfContents, end, targetBlockquote.get(),
