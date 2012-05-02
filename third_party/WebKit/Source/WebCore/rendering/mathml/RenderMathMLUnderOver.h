@@ -44,7 +44,6 @@ class RenderMathMLUnderOver : public RenderMathMLBlock {
       bool firstLine,
       LineDirectionMode,
       LinePositionMode = PositionOnContainingLine) const;
-  virtual void stretchToHeight(int pixelHeight);
 
  private:
   virtual const char* renderName() const { return "RenderMathMLUnderOver"; }
