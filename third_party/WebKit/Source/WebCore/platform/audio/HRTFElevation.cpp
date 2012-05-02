@@ -63,7 +63,7 @@ const size_t ResponseFrameSize = 256;
 // on the audio hardware) when they are loaded.
 const float ResponseSampleRate = 44100;
 
-#if PLATFORM(GTK) || PLATFORM(MAC)
+#if PLATFORM(GTK) || PLATFORM(MAC) || PLATFORM(EFL)
 #define USE_CONCATENATED_IMPULSE_RESPONSES
 #endif
 
