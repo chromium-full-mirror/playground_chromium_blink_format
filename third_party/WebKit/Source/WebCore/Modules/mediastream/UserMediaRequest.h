@@ -44,6 +44,7 @@
 
 namespace WebCore {
 
+class Dictionary;
 class UserMediaController;
 
 class UserMediaRequest : public MediaStreamSourcesQueryClient,
@@ -52,7 +53,7 @@ class UserMediaRequest : public MediaStreamSourcesQueryClient,
   static PassRefPtr<UserMediaRequest> create(
       ScriptExecutionContext*,
       UserMediaController*,
-      const String& options,
+      const Dictionary& options,
       PassRefPtr<NavigatorUserMediaSuccessCallback>,
       PassRefPtr<NavigatorUserMediaErrorCallback>);
   ~UserMediaRequest();
@@ -73,10 +74,6 @@ class UserMediaRequest : public MediaStreamSourcesQueryClient,
   // MediaStreamSourcesQueryClient
   virtual bool audio() const { return m_audio; }
   virtual bool video() const { return m_video; }
-  virtual bool cameraPreferenceUser() const { return m_cameraPreferenceUser; }
-  virtual bool cameraPreferenceEnvironment() const {
-    return m_cameraPreferenceEnvironment;
-  }
   virtual void didCompleteQuery(const MediaStreamSourceVector& audioSources,
                                 const MediaStreamSourceVector& videoSources);
 
@@ -86,17 +83,12 @@ class UserMediaRequest : public MediaStreamSourcesQueryClient,
  private:
   UserMediaRequest(ScriptExecutionContext*,
                    UserMediaController*,
-                   const String& options,
+                   const Dictionary& options,
                    PassRefPtr<NavigatorUserMediaSuccessCallback>,
                    PassRefPtr<NavigatorUserMediaErrorCallback>);
 
-  void parseOptions(const String& options);
-
   bool m_audio;
   bool m_video;
-
-  bool m_cameraPreferenceUser;
-  bool m_cameraPreferenceEnvironment;
 
   UserMediaController* m_controller;
 

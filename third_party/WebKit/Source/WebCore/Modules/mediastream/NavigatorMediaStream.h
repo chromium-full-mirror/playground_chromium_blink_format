@@ -27,6 +27,7 @@
 
 namespace WebCore {
 
+class Dictionary;
 class Navigator;
 class NavigatorUserMediaErrorCallback;
 class NavigatorUserMediaSuccessCallback;
@@ -36,7 +37,7 @@ typedef int ExceptionCode;
 class NavigatorMediaStream {
  public:
   static void webkitGetUserMedia(Navigator*,
-                                 const String& options,
+                                 const Dictionary&,
                                  PassRefPtr<NavigatorUserMediaSuccessCallback>,
                                  PassRefPtr<NavigatorUserMediaErrorCallback>,
                                  ExceptionCode&);
