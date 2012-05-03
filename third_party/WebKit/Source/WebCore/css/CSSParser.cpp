@@ -364,9 +364,8 @@ static bool parseColorValue(StylePropertySet* declaration,
                             const String& string,
                             bool important,
                             CSSParserMode cssParserMode) {
+  ASSERT(!string.isEmpty());
   bool strict = isStrictParserMode(cssParserMode);
-  if (!string.length())
-    return false;
   if (!isColorPropertyID(propertyId))
     return false;
   CSSParserString cssString;
@@ -451,12 +450,10 @@ static bool parseSimpleLengthValue(StylePropertySet* declaration,
                                    const String& string,
                                    bool important,
                                    CSSParserMode cssParserMode) {
+  ASSERT(!string.isEmpty());
   bool acceptsNegativeNumbers;
   bool strict = isStrictParserMode(cssParserMode);
   unsigned length = string.length();
-
-  if (!length)
-    return false;
 
   double number;
   bool ok;
@@ -1017,8 +1014,7 @@ static bool parseKeywordValue(StylePropertySet* declaration,
                               CSSPropertyID propertyId,
                               const String& string,
                               bool important) {
-  if (string.isEmpty())
-    return false;
+  ASSERT(!string.isEmpty());
 
   if (!isKeywordPropertyID(propertyId))
     return false;
@@ -1048,6 +1044,8 @@ static bool parseKeywordValue(StylePropertySet* declaration,
 
 PassRefPtr<CSSValueList> CSSParser::parseFontFaceValue(
     const AtomicString& string) {
+  if (string.isEmpty())
+    return 0;
   RefPtr<StylePropertySet> dummyStyle = StylePropertySet::create();
   if (!parseValue(dummyStyle.get(), CSSPropertyFontFamily, string, false,
                   CSSQuirksMode, 0))
@@ -1062,6 +1060,7 @@ bool CSSParser::parseValue(StylePropertySet* declaration,
                            bool important,
                            CSSParserMode cssParserMode,
                            StyleSheetInternal* contextStyleSheet) {
+  ASSERT(!string.isEmpty());
   if (parseSimpleLengthValue(declaration, propertyID, string, important,
                              cssParserMode))
     return true;
