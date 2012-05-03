@@ -71,7 +71,7 @@ SelectorChecker::SelectorChecker(Document* document, bool strictParsing)
     : m_document(document),
       m_strictParsing(strictParsing),
       m_documentIsHTML(document->isHTMLDocument()),
-      m_isCollectingRulesOnly(false),
+      m_mode(ResolvingStyle),
       m_pseudoStyle(NOPSEUDO),
       m_hasUnknownPseudoElements(false) {}
 
@@ -549,7 +549,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       return checkSelector(nextContext, dynamicPseudo);
 
     case CSSSelector::DirectAdjacent:
-      if (!m_isCollectingRulesOnly && context.element->parentElement()) {
+      if (m_mode == ResolvingStyle && context.element->parentElement()) {
         RenderStyle* parentStyle =
             context.elementStyle ? context.elementParentStyle
                                  : context.element->parentNode()->renderStyle();
@@ -565,7 +565,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       return checkSelector(nextContext, dynamicPseudo);
 
     case CSSSelector::IndirectAdjacent:
-      if (!m_isCollectingRulesOnly && context.element->parentElement()) {
+      if (m_mode == ResolvingStyle && context.element->parentElement()) {
         RenderStyle* parentStyle =
             context.elementStyle ? context.elementParentStyle
                                  : context.element->parentNode()->renderStyle();
@@ -591,7 +591,8 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       // We make an exception for scrollbar pseudo elements and allow a set of
       // pseudo classes (but nothing else)
       // to follow the pseudo elements.
-      if ((context.elementStyle || m_isCollectingRulesOnly) &&
+      if ((context.elementStyle || m_mode == CollectingRules ||
+           m_mode == QueryingRules) &&
           dynamicPseudo != NOPSEUDO && dynamicPseudo != SELECTION &&
           !((RenderScrollbar::scrollbarForStyleResolve() ||
              dynamicPseudo == SCROLLBAR_CORNER || dynamicPseudo == RESIZER) &&
@@ -869,7 +870,7 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
             }
           }
         }
-        if (!m_isCollectingRulesOnly) {
+        if (m_mode == ResolvingStyle) {
           if (context.elementStyle)
             context.elementStyle->setEmptyState(result);
           else if (element->renderStyle() &&
@@ -885,7 +886,7 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
           bool result = false;
           if (!element->previousElementSibling())
             result = true;
-          if (!m_isCollectingRulesOnly) {
+          if (m_mode == ResolvingStyle) {
             RenderStyle* childStyle = context.elementStyle
                                           ? context.elementStyle
                                           : element->renderStyle();
@@ -912,7 +913,7 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
               break;
             }
           }
-          if (!m_isCollectingRulesOnly) {
+          if (m_mode == ResolvingStyle) {
             RenderStyle* parentStyle =
                 context.elementStyle ? context.elementParentStyle
                                      : element->parentNode()->renderStyle();
@@ -927,7 +928,7 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
         if (Element* parentElement = element->parentElement()) {
           bool result = parentElement->isFinishedParsingChildren() &&
                         !element->nextElementSibling();
-          if (!m_isCollectingRulesOnly) {
+          if (m_mode == ResolvingStyle) {
             RenderStyle* childStyle = context.elementStyle
                                           ? context.elementStyle
                                           : element->renderStyle();
@@ -945,7 +946,7 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
       case CSSSelector::PseudoLastOfType:
         // last-of-type matches the last element of its type
         if (Element* parentElement = element->parentElement()) {
-          if (!m_isCollectingRulesOnly) {
+          if (m_mode == ResolvingStyle) {
             RenderStyle* parentStyle = context.elementStyle
                                            ? context.elementParentStyle
                                            : parentElement->renderStyle();
@@ -970,7 +971,7 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
                            parentElement->isFinishedParsingChildren() &&
                            !element->nextElementSibling();
 
-          if (!m_isCollectingRulesOnly) {
+          if (m_mode == ResolvingStyle) {
             RenderStyle* childStyle = context.elementStyle
                                           ? context.elementStyle
                                           : element->renderStyle();
@@ -992,7 +993,7 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
       case CSSSelector::PseudoOnlyOfType:
         // FIXME: This selector is very slow.
         if (Element* parentElement = element->parentElement()) {
-          if (!m_isCollectingRulesOnly) {
+          if (m_mode == ResolvingStyle) {
             RenderStyle* parentStyle = context.elementStyle
                                            ? context.elementParentStyle
                                            : parentElement->renderStyle();
@@ -1033,7 +1034,7 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
             count++;
           }
 
-          if (!m_isCollectingRulesOnly) {
+          if (m_mode == ResolvingStyle) {
             RenderStyle* childStyle = context.elementStyle
                                           ? context.elementStyle
                                           : element->renderStyle();
@@ -1061,7 +1062,7 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
             if (sibling->hasTagName(type))
               ++count;
           }
-          if (!m_isCollectingRulesOnly) {
+          if (m_mode == ResolvingStyle) {
             RenderStyle* parentStyle = context.elementStyle
                                            ? context.elementParentStyle
                                            : parentElement->renderStyle();
@@ -1077,7 +1078,7 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
         if (!selector->parseNth())
           break;
         if (Element* parentElement = element->parentElement()) {
-          if (!m_isCollectingRulesOnly) {
+          if (m_mode == ResolvingStyle) {
             RenderStyle* parentStyle = context.elementStyle
                                            ? context.elementParentStyle
                                            : parentElement->renderStyle();
@@ -1098,7 +1099,7 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
         if (!selector->parseNth())
           break;
         if (Element* parentElement = element->parentElement()) {
-          if (!m_isCollectingRulesOnly) {
+          if (m_mode == ResolvingStyle) {
             RenderStyle* parentStyle = context.elementStyle
                                            ? context.elementParentStyle
                                            : parentElement->renderStyle();
@@ -1333,7 +1334,8 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
     return false;
   }
   if (selector->m_match == CSSSelector::PseudoElement) {
-    if (!context.elementStyle && !m_isCollectingRulesOnly)
+    if ((!context.elementStyle && m_mode == ResolvingStyle) ||
+        m_mode == QueryingRules)
       return false;
 
     if (selector->isUnknownPseudoElement()) {
