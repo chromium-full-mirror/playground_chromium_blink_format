@@ -58,4 +58,9 @@ const size_t APIClientTraits<WKPageLoaderClient>::interfaceSizesByVersion[] = {
 const size_t APIClientTraits<WKPageUIClient>::interfaceSizesByVersion[] = {
     offsetof(WKPageUIClient, createNewPage), sizeof(WKPageUIClient)};
 
+const size_t
+    APIClientTraits<WKBundlePageFormClient>::interfaceSizesByVersion[] = {
+        offsetof(WKBundlePageFormClient, willSendSubmitEvent),
+        sizeof(WKBundlePageFormClient)};
+
 }  // namespace WebKit

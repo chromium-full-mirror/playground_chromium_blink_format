@@ -69,6 +69,11 @@ class InjectedBundlePageFormClient
                       WebFrame* sourceFrame,
                       const Vector<std::pair<String, String>>&,
                       RefPtr<APIObject>& userData);
+  void willSendSubmitEvent(WebPage*,
+                           WebCore::HTMLFormElement*,
+                           WebFrame*,
+                           WebFrame* sourceFrame,
+                           const Vector<std::pair<String, String>>&);
 };
 
 }  // namespace WebKit

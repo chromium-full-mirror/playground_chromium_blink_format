@@ -574,10 +574,19 @@ typedef void (*WKBundlePageWillSubmitFormCallback)(
     WKDictionaryRef values,
     WKTypeRef* userData,
     const void* clientInfo);
+typedef void (*WKBundlePageWillSendSubmitEventCallback)(
+    WKBundlePageRef page,
+    WKBundleNodeHandleRef htmlFormElementHandle,
+    WKBundleFrameRef frame,
+    WKBundleFrameRef sourceFrame,
+    WKDictionaryRef values,
+    const void* clientInfo);
 
 struct WKBundlePageFormClient {
   int version;
   const void* clientInfo;
+
+  // Version 0.
   WKBundlePageTextFieldDidBeginEditingCallback textFieldDidBeginEditing;
   WKBundlePageTextFieldDidEndEditingCallback textFieldDidEndEditing;
   WKBundlePageTextDidChangeInTextFieldCallback textDidChangeInTextField;
@@ -585,10 +594,13 @@ struct WKBundlePageFormClient {
   WKBundlePageShouldPerformActionInTextFieldCallback
       shouldPerformActionInTextField;
   WKBundlePageWillSubmitFormCallback willSubmitForm;
+
+  // Version 1.
+  WKBundlePageWillSendSubmitEventCallback willSendSubmitEvent;
 };
 typedef struct WKBundlePageFormClient WKBundlePageFormClient;
 
-enum { kWKBundlePageFormClientCurrentVersion = 0 };
+enum { kWKBundlePageFormClientCurrentVersion = 1 };
 
 // ContextMenu client
 typedef void (*WKBundlePageGetContextMenuFromDefaultContextMenuCallback)(
