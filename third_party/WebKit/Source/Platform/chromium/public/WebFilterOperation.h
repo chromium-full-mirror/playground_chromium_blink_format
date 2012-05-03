@@ -74,7 +74,8 @@ struct WebBasicComponentTransferFilterOperation : public WebFilterOperation {
     BasicComponentTransferFilterTypeBrightness = 7,
     BasicComponentTransferFilterTypeContrast = 8
     // Opacity is missing because this is more expensive than just setting
-    // opacity on the layer.
+    // opacity on the layer,
+    // and opacity is not allowed for background filters.
   };
 
   WebBasicComponentTransferFilterOperation(

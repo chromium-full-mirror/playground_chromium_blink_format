@@ -74,11 +74,10 @@ class CCOcclusionTrackerBase {
                                 const IntRect& contentRect) const;
 
   // Gives an unoccluded sub-rect of |contentRect| in the content space of the
-  // surface owned by |layer|. Used when considering occlusion for a
-  // contributing surface
+  // surface. Used when considering occlusion for a contributing surface
   // that is rendering into another target surface.
   IntRect unoccludedContributingSurfaceContentRect(
-      const LayerType*,
+      const RenderSurfaceType*,
       bool forReplica,
       const IntRect& contentRect) const;
 
