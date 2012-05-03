@@ -92,7 +92,8 @@ void DumpRenderTreeSupport::dumpConfigurationForViewport(Frame* mainFrame,
   fprintf(
       stdout,
       "viewport size %dx%d scale %f with limits [%f, %f] and userScalable %f\n",
-      attrs.layoutSize.width(), attrs.layoutSize.height(), attrs.initialScale,
+      static_cast<int>(attrs.layoutSize.width()),
+      static_cast<int>(attrs.layoutSize.height()), attrs.initialScale,
       attrs.minimumScale, attrs.maximumScale, attrs.userScalable);
 }
 

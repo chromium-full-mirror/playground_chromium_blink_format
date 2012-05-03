@@ -573,8 +573,9 @@ void DumpRenderTreeSupportEfl::dumpConfigurationForViewport(
   fprintf(
       stdout,
       "viewport size %dx%d scale %f with limits [%f, %f] and userScalable %f\n",
-      attributes.layoutSize.width(), attributes.layoutSize.height(),
-      attributes.initialScale, attributes.minimumScale, attributes.maximumScale,
+      static_cast<int>(attributes.layoutSize.width()),
+      static_cast<int>(attributes.layoutSize.height()), attributes.initialScale,
+      attributes.minimumScale, attributes.maximumScale,
       attributes.userScalable);
 }
 
