@@ -44,13 +44,14 @@ class SVGAnimateElement : public SVGAnimationElement {
   SVGAnimateElement(const QualifiedName&, Document*);
 
   virtual void resetToBaseValue();
+  virtual bool calculateToAtEndOfDurationValue(
+      const String& toAtEndOfDurationString);
   virtual bool calculateFromAndToValues(const String& fromString,
                                         const String& toString);
   virtual bool calculateFromAndByValues(const String& fromString,
                                         const String& byString);
   virtual void calculateAnimatedValue(float percentage,
                                       unsigned repeatCount,
-                                      const String& toAtEndOfDurationString,
                                       SVGSMILElement* resultElement);
   virtual void applyResultsToTarget();
   virtual float calculateDistance(const String& fromString,
@@ -68,6 +69,7 @@ class SVGAnimateElement : public SVGAnimationElement {
 
   OwnPtr<SVGAnimatedType> m_fromType;
   OwnPtr<SVGAnimatedType> m_toType;
+  OwnPtr<SVGAnimatedType> m_toAtEndOfDurationType;
   OwnPtr<SVGAnimatedType> m_animatedType;
 
   SVGElementAnimatedPropertyList m_animatedProperties;

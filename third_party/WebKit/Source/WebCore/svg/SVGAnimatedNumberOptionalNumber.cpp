@@ -90,7 +90,7 @@ void SVGAnimatedNumberOptionalNumberAnimator::addAnimatedTypes(
   ASSERT(from->type() == AnimatedNumberOptionalNumber);
   ASSERT(from->type() == to->type());
 
-  pair<float, float>& fromNumberPair = from->numberOptionalNumber();
+  const pair<float, float>& fromNumberPair = from->numberOptionalNumber();
   pair<float, float>& toNumberPair = to->numberOptionalNumber();
 
   toNumberPair.first += fromNumberPair.first;
@@ -107,14 +107,14 @@ void SVGAnimatedNumberOptionalNumberAnimator::calculateAnimatedValue(
   ASSERT(m_animationElement);
   ASSERT(m_contextElement);
 
-  pair<float, float>& fromNumberPair = from->numberOptionalNumber();
-  pair<float, float>& toNumberPair = to->numberOptionalNumber();
-  pair<float, float>& toAtEndOfDurationNumberPair =
+  const pair<float, float>& fromNumberPair =
+      m_animationElement->animationMode() == ToAnimation
+          ? animated->numberOptionalNumber()
+          : from->numberOptionalNumber();
+  const pair<float, float>& toNumberPair = to->numberOptionalNumber();
+  const pair<float, float>& toAtEndOfDurationNumberPair =
       toAtEndOfDuration->numberOptionalNumber();
   pair<float, float>& animatedNumberPair = animated->numberOptionalNumber();
-  m_animationElement->adjustFromToValues<pair<float, float>>(
-      0, fromNumberPair, toNumberPair, animatedNumberPair, percentage,
-      m_contextElement);
 
   m_animationElement->animateAdditiveNumber(
       percentage, repeatCount, fromNumberPair.first, toNumberPair.first,
