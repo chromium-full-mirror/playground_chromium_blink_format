@@ -77,6 +77,14 @@ class IDBDatabase : public RefCounted<IDBDatabase>,
                                                ExceptionCode&);
   PassRefPtr<IDBTransaction> transaction(ScriptExecutionContext*,
                                          PassRefPtr<DOMStringList>,
+                                         const String& mode,
+                                         ExceptionCode&);
+  PassRefPtr<IDBTransaction> transaction(ScriptExecutionContext*,
+                                         const String&,
+                                         const String& mode,
+                                         ExceptionCode&);
+  PassRefPtr<IDBTransaction> transaction(ScriptExecutionContext*,
+                                         PassRefPtr<DOMStringList>,
                                          unsigned short mode,
                                          ExceptionCode&);
   PassRefPtr<IDBTransaction> transaction(ScriptExecutionContext*,
