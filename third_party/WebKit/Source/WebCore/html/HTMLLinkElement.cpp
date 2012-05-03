@@ -318,6 +318,7 @@ void HTMLLinkElement::setCSSStyleSheet(
 
   CSSParserContext parserContext(document(), baseURL, charset);
 
+#if ENABLE(PARSED_STYLE_SHEET_CACHING)
   if (RefPtr<StyleSheetInternal> restoredSheet =
           const_cast<CachedCSSStyleSheet*>(cachedStyleSheet)
               ->restoreParsedStyleSheet(parserContext)) {
@@ -334,6 +335,7 @@ void HTMLLinkElement::setCSSStyleSheet(
     notifyLoadedSheetAndAllCriticalSubresources(false);
     return;
   }
+#endif
 
   RefPtr<StyleSheetInternal> styleSheet =
       StyleSheetInternal::create(href, baseURL, parserContext);
@@ -350,9 +352,11 @@ void HTMLLinkElement::setCSSStyleSheet(
   styleSheet->notifyLoadedSheet(cachedStyleSheet);
   styleSheet->checkLoaded();
 
+#if ENABLE(PARSED_STYLE_SHEET_CACHING)
   if (styleSheet->isCacheable())
     const_cast<CachedCSSStyleSheet*>(cachedStyleSheet)
         ->saveParsedStyleSheet(styleSheet);
+#endif
 }
 
 bool HTMLLinkElement::styleSheetIsLoading() const {
