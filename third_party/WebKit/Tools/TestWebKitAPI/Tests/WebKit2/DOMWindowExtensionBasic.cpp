@@ -36,10 +36,10 @@ static bool finished;
 static int liveDOMExtensionCount;
 
 static const char* expectedMessages[] = {
-    "DidCreateGlobalObjectForFrame called",
-    "DidCreateGlobalObjectForFrame called",
-    "DidCreateGlobalObjectForFrame called",
-    "DidCreateGlobalObjectForFrame called", "Subframe finished loading",
+    "GlobalObjectIsAvailableForFrame called",
+    "GlobalObjectIsAvailableForFrame called",
+    "GlobalObjectIsAvailableForFrame called",
+    "GlobalObjectIsAvailableForFrame called", "Subframe finished loading",
     "Extension states:\nFirst page, main frame, standard world - "
     "Connected\nFirst page, main frame, non-standard world - Connected\nFirst "
     "page, subframe, standard world - Connected\nFirst page, subframe, "
@@ -55,8 +55,8 @@ static const char* expectedMessages[] = {
     "WillDisconnectDOMWindowExtensionFromGlobalObject called",
     "WillDisconnectDOMWindowExtensionFromGlobalObject called",
     "WillDisconnectDOMWindowExtensionFromGlobalObject called",
-    "DidCreateGlobalObjectForFrame called",
-    "DidCreateGlobalObjectForFrame called", "Main frame finished loading",
+    "GlobalObjectIsAvailableForFrame called",
+    "GlobalObjectIsAvailableForFrame called", "Main frame finished loading",
     "Extension states:\nFirst page, main frame, standard world - "
     "Disconnected\nFirst page, main frame, non-standard world - "
     "Disconnected\nFirst page, subframe, standard world - Disconnected\nFirst "
@@ -101,7 +101,7 @@ static void didReceiveMessageFromInjectedBundle(WKContextRef,
   messages.append(bodyString);
 
   if (WKStringIsEqualToUTF8CString(messageName,
-                                   "DidCreateGlobalObjectForFrame"))
+                                   "GlobalObjectIsAvailableForFrame"))
     liveDOMExtensionCount++;
   else if (WKStringIsEqualToUTF8CString(
                messageName, "WillDestroyGlobalObjectForDOMWindowExtension")) {

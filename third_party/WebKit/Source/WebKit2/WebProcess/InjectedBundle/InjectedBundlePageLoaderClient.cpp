@@ -322,19 +322,18 @@ void InjectedBundlePageLoaderClient::didHandleOnloadEventsForFrame(
                                          m_client.clientInfo);
 }
 
-void InjectedBundlePageLoaderClient::didCreateGlobalObjectForFrame(
+void InjectedBundlePageLoaderClient::globalObjectIsAvailableForFrame(
     WebPage* page,
-    JSObjectRef globalObject,
     WebFrame* frame,
     WebCore::DOMWrapperWorld* world) {
-  if (!m_client.didCreateGlobalObjectForFrame)
+  if (!m_client.globalObjectIsAvailableForFrame)
     return;
 
   RefPtr<InjectedBundleScriptWorld> injectedWorld =
       InjectedBundleScriptWorld::getOrCreate(world);
-  m_client.didCreateGlobalObjectForFrame(
-      toAPI(page), globalObject, toAPI(frame), toAPI(injectedWorld.get()),
-      m_client.clientInfo);
+  m_client.globalObjectIsAvailableForFrame(toAPI(page), toAPI(frame),
+                                           toAPI(injectedWorld.get()),
+                                           m_client.clientInfo);
 }
 
 void InjectedBundlePageLoaderClient::

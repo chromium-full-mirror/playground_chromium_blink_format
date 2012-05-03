@@ -42,11 +42,10 @@ static void didFinishLoadForFrameCallback(WKBundlePageRef,
                                           WKBundleFrameRef,
                                           WKTypeRef*,
                                           const void* clientInfo);
-static void didCreateGlobalObjectForFrameCallback(WKBundlePageRef,
-                                                  JSObjectRef,
-                                                  WKBundleFrameRef,
-                                                  WKBundleScriptWorldRef,
-                                                  const void* clientInfo);
+static void globalObjectIsAvailableForFrameCallback(WKBundlePageRef,
+                                                    WKBundleFrameRef,
+                                                    WKBundleScriptWorldRef,
+                                                    const void* clientInfo);
 static void willDisconnectDOMWindowExtensionFromGlobalObjectCallback(
     WKBundlePageRef,
     WKBundleDOMWindowExtensionRef,
@@ -77,7 +76,8 @@ class DOMWindowExtensionBasic : public InjectedBundleTest {
   virtual void initialize(WKBundleRef, WKTypeRef userData);
   virtual void didCreatePage(WKBundleRef, WKBundlePageRef);
 
-  void didCreateGlobalObjectForFrame(WKBundleFrameRef, WKBundleScriptWorldRef);
+  void globalObjectIsAvailableForFrame(WKBundleFrameRef,
+                                       WKBundleScriptWorldRef);
   void willDisconnectDOMWindowExtensionFromGlobalObject(
       WKBundleDOMWindowExtensionRef);
   void didReconnectDOMWindowExtensionToGlobalObject(
@@ -181,8 +181,8 @@ void DOMWindowExtensionBasic::didCreatePage(WKBundleRef bundle,
   pageLoaderClient.version = 1;
   pageLoaderClient.clientInfo = this;
   pageLoaderClient.didFinishLoadForFrame = didFinishLoadForFrameCallback;
-  pageLoaderClient.didCreateGlobalObjectForFrame =
-      didCreateGlobalObjectForFrameCallback;
+  pageLoaderClient.globalObjectIsAvailableForFrame =
+      globalObjectIsAvailableForFrameCallback;
   pageLoaderClient.willDisconnectDOMWindowExtensionFromGlobalObject =
       willDisconnectDOMWindowExtensionFromGlobalObjectCallback;
   pageLoaderClient.didReconnectDOMWindowExtensionToGlobalObject =
@@ -206,7 +206,7 @@ void DOMWindowExtensionBasic::sendBundleMessage(const char* message) {
   WKBundlePostMessage(m_bundle, wkMessage.get(), wkMessage.get());
 }
 
-void DOMWindowExtensionBasic::didCreateGlobalObjectForFrame(
+void DOMWindowExtensionBasic::globalObjectIsAvailableForFrame(
     WKBundleFrameRef frame,
     WKBundleScriptWorldRef world) {
   WKBundleDOMWindowExtensionRef extension =
@@ -225,7 +225,7 @@ void DOMWindowExtensionBasic::didCreateGlobalObjectForFrame(
   m_extensionToRecordMap.set(extension, index);
 
   updateExtensionStateRecord(extension, Connected);
-  sendBundleMessage("DidCreateGlobalObjectForFrame called");
+  sendBundleMessage("GlobalObjectIsAvailableForFrame called");
 }
 
 void DOMWindowExtensionBasic::willDisconnectDOMWindowExtensionFromGlobalObject(
@@ -262,13 +262,13 @@ static void didFinishLoadForFrameCallback(WKBundlePageRef,
   ((DOMWindowExtensionBasic*)clientInfo)->frameLoadFinished(frame);
 }
 
-static void didCreateGlobalObjectForFrameCallback(WKBundlePageRef,
-                                                  JSObjectRef,
-                                                  WKBundleFrameRef frame,
-                                                  WKBundleScriptWorldRef world,
-                                                  const void* clientInfo) {
+static void globalObjectIsAvailableForFrameCallback(
+    WKBundlePageRef,
+    WKBundleFrameRef frame,
+    WKBundleScriptWorldRef world,
+    const void* clientInfo) {
   ((DOMWindowExtensionBasic*)clientInfo)
-      ->didCreateGlobalObjectForFrame(frame, world);
+      ->globalObjectIsAvailableForFrame(frame, world);
 }
 
 static void willDisconnectDOMWindowExtensionFromGlobalObjectCallback(

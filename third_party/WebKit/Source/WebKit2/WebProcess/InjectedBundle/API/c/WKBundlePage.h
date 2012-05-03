@@ -191,9 +191,8 @@ typedef bool (*WKBundlePageShouldGoToBackForwardListItemCallback)(
     WKBundleBackForwardListItemRef item,
     WKTypeRef* userData,
     const void* clientInfo);
-typedef void (*WKBundlePageDidCreateGlobalObjectForFrameCallback)(
+typedef void (*WKBundlePageGlobalObjectIsAvailableForFrameCallback)(
     WKBundlePageRef page,
-    JSObjectRef globalObject,
     WKBundleFrameRef,
     WKBundleScriptWorldRef,
     const void* clientInfo);
@@ -255,8 +254,8 @@ struct WKBundlePageLoaderClient {
   WKBundlePageDidDetectXSSForFrameCallback didDetectXSSForFrame;
   WKBundlePageShouldGoToBackForwardListItemCallback
       shouldGoToBackForwardListItem;
-  WKBundlePageDidCreateGlobalObjectForFrameCallback
-      didCreateGlobalObjectForFrame;
+  WKBundlePageGlobalObjectIsAvailableForFrameCallback
+      globalObjectIsAvailableForFrame;
   WKBundlePageWillDisconnectDOMWindowExtensionFromGlobalObjectCallback
       willDisconnectDOMWindowExtensionFromGlobalObject;
   WKBundlePageDidReconnectDOMWindowExtensionToGlobalObjectCallback

@@ -112,10 +112,9 @@ class InjectedBundlePageLoaderClient
                                          double date);
   void didHandleOnloadEventsForFrame(WebPage*, WebFrame*);
 
-  void didCreateGlobalObjectForFrame(WebPage*,
-                                     JSObjectRef globalObject,
-                                     WebFrame*,
-                                     WebCore::DOMWrapperWorld*);
+  void globalObjectIsAvailableForFrame(WebPage*,
+                                       WebFrame*,
+                                       WebCore::DOMWrapperWorld*);
   void willDisconnectDOMWindowExtensionFromGlobalObject(
       WebPage*,
       WebCore::DOMWindowExtension*);
