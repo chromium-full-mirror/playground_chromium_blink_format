@@ -2266,6 +2266,7 @@ void RenderObject::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                        bool fixed,
                                        bool useTransforms,
                                        TransformState& transformState,
+                                       ApplyContainerFlipOrNot,
                                        bool* wasFixed) const {
   if (repaintContainer == this)
     return;
@@ -2290,7 +2291,7 @@ void RenderObject::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
     transformState.move(-toRenderBox(o)->scrolledContentOffset());
 
   o->mapLocalToContainer(repaintContainer, fixed, useTransforms, transformState,
-                         wasFixed);
+                         DoNotApplyContainerFlip, wasFixed);
 }
 
 void RenderObject::mapAbsoluteToLocalPoint(
@@ -2362,7 +2363,8 @@ FloatQuad RenderObject::localToContainerQuad(
   // transform to apply in multiple-column blocks.
   TransformState transformState(TransformState::ApplyTransformDirection,
                                 localQuad.boundingBox().center(), localQuad);
-  mapLocalToContainer(repaintContainer, fixed, true, transformState, wasFixed);
+  mapLocalToContainer(repaintContainer, fixed, true, transformState,
+                      ApplyContainerFlip, wasFixed);
   transformState.flatten();
 
   return transformState.lastPlanarQuad();
@@ -2375,7 +2377,8 @@ FloatPoint RenderObject::localToContainerPoint(
     bool* wasFixed) const {
   TransformState transformState(TransformState::ApplyTransformDirection,
                                 localPoint);
-  mapLocalToContainer(repaintContainer, fixed, true, transformState, wasFixed);
+  mapLocalToContainer(repaintContainer, fixed, true, transformState,
+                      ApplyContainerFlip, wasFixed);
   transformState.flatten();
 
   return transformState.lastPlanarPoint();

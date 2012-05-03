@@ -218,6 +218,7 @@ class RenderView : public RenderBlock {
                                    bool useTransforms,
                                    bool fixed,
                                    TransformState&,
+                                   ApplyContainerFlipOrNot = ApplyContainerFlip,
                                    bool* wasFixed = 0) const;
   virtual void mapAbsoluteToLocalPoint(bool fixed,
                                        bool useTransforms,

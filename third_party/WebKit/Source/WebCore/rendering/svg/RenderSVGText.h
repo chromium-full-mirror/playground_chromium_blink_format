@@ -103,6 +103,7 @@ class RenderSVGText : public RenderSVGBlock {
                                    bool useTransforms,
                                    bool fixed,
                                    TransformState&,
+                                   ApplyContainerFlipOrNot = ApplyContainerFlip,
                                    bool* wasFixed = 0) const;
   virtual void addChild(RenderObject* child, RenderObject* beforeChild = 0);
 

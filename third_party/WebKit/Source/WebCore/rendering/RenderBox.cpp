@@ -1529,6 +1529,7 @@ void RenderBox::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                     bool fixed,
                                     bool useTransforms,
                                     TransformState& transformState,
+                                    ApplyContainerFlipOrNot,
                                     bool* wasFixed) const {
   if (repaintContainer == this)
     return;
@@ -1596,12 +1597,13 @@ void RenderBox::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
         toRenderFlowThread(o)->mapFromFlowToRegion(transformState);
     if (region)
       region->mapLocalToContainer(region->containerForRepaint(), fixed,
-                                  useTransforms, transformState, wasFixed);
+                                  useTransforms, transformState,
+                                  DoNotApplyContainerFlip, wasFixed);
     return;
   }
 
   o->mapLocalToContainer(repaintContainer, fixed, useTransforms, transformState,
-                         wasFixed);
+                         DoNotApplyContainerFlip, wasFixed);
 }
 
 void RenderBox::mapAbsoluteToLocalPoint(bool fixed,

@@ -169,6 +169,7 @@ class RenderInline : public RenderBoxModelObject {
                                    bool fixed,
                                    bool useTransforms,
                                    TransformState&,
+                                   ApplyContainerFlipOrNot = ApplyContainerFlip,
                                    bool* wasFixed = 0) const;
 
   virtual VisiblePosition positionForPoint(const LayoutPoint&);

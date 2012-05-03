@@ -440,13 +440,15 @@ void RenderSVGRoot::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                         bool fixed,
                                         bool useTransforms,
                                         TransformState& transformState,
+                                        ApplyContainerFlipOrNot,
                                         bool* wasFixed) const {
   ASSERT(!fixed);  // We should have no fixed content in the SVG rendering tree.
   ASSERT(useTransforms);  // mapping a point through SVG w/o respecting
                           // trasnforms is useless.
 
   RenderReplaced::mapLocalToContainer(repaintContainer, fixed, useTransforms,
-                                      transformState, wasFixed);
+                                      transformState, ApplyContainerFlip,
+                                      wasFixed);
 }
 
 void RenderSVGRoot::updateCachedBoundaries() {

@@ -95,7 +95,7 @@ void SVGRenderSupport::mapLocalToContainer(
         toRenderSVGRoot(parent)->localToBorderBoxTransform());
 
   parent->mapLocalToContainer(repaintContainer, false, true, transformState,
-                              wasFixed);
+                              RenderObject::DoNotApplyContainerFlip, wasFixed);
 }
 
 // Update a bounding box taking into account the validity of the other bounding

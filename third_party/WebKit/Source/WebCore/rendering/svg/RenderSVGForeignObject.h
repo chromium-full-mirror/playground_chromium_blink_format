@@ -75,6 +75,7 @@ class RenderSVGForeignObject : public RenderSVGBlock {
                                    bool fixed,
                                    bool useTransforms,
                                    TransformState&,
+                                   ApplyContainerFlipOrNot = ApplyContainerFlip,
                                    bool* wasFixed = 0) const;
   virtual void setNeedsTransformUpdate() { m_needsTransformUpdate = true; }
 

@@ -214,6 +214,7 @@ void RenderSVGForeignObject::mapLocalToContainer(
     bool /* fixed */,
     bool /* useTransforms */,
     TransformState& transformState,
+    ApplyContainerFlipOrNot,
     bool* wasFixed) const {
   SVGRenderSupport::mapLocalToContainer(this, repaintContainer, transformState,
                                         wasFixed);

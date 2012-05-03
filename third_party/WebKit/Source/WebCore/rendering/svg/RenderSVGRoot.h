@@ -124,6 +124,7 @@ class RenderSVGRoot : public RenderReplaced {
                                    bool useTransforms,
                                    bool fixed,
                                    TransformState&,
+                                   ApplyContainerFlipOrNot = ApplyContainerFlip,
                                    bool* wasFixed = 0) const;
   virtual bool canBeSelectionLeaf() const { return false; }
   virtual bool canHaveChildren() const { return true; }

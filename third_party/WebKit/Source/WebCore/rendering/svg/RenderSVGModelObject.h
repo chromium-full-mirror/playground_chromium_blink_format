@@ -69,6 +69,7 @@ class RenderSVGModelObject : public RenderObject {
                                    bool useTransforms,
                                    bool fixed,
                                    TransformState&,
+                                   ApplyContainerFlipOrNot = ApplyContainerFlip,
                                    bool* wasFixed = 0) const;
   virtual void styleWillChange(StyleDifference, const RenderStyle* newStyle);
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);

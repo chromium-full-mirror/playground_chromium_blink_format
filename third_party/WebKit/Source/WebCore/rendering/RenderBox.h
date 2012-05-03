@@ -782,6 +782,7 @@ class RenderBox : public RenderBoxModelObject {
                                    bool fixed,
                                    bool useTransforms,
                                    TransformState&,
+                                   ApplyContainerFlipOrNot = ApplyContainerFlip,
                                    bool* wasFixed = 0) const;
   virtual void mapAbsoluteToLocalPoint(bool fixed,
                                        bool useTransforms,

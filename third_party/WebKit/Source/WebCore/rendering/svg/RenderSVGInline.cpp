@@ -85,6 +85,7 @@ void RenderSVGInline::mapLocalToContainer(
     bool /* useTransforms */,
     bool /* fixed */,
     TransformState& transformState,
+    ApplyContainerFlipOrNot,
     bool* wasFixed) const {
   SVGRenderSupport::mapLocalToContainer(this, repaintContainer, transformState,
                                         wasFixed);
