@@ -82,8 +82,8 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
   virtual void deleteObjectStoreRecord(int64_t databaseId,
                                        int64_t objectStoreId,
                                        const ObjectStoreRecordIdentifier*);
-  virtual int64_t nextAutoIncrementNumber(int64_t databaseId,
-                                          int64_t objectStoreId);
+  virtual double nextAutoIncrementNumber(int64_t databaseId,
+                                         int64_t objectStoreId);
   virtual bool keyExistsInObjectStore(
       int64_t databaseId,
       int64_t objectStoreId,

@@ -90,8 +90,8 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
   virtual void deleteObjectStoreRecord(int64_t databaseId,
                                        int64_t objectStoreId,
                                        const ObjectStoreRecordIdentifier*) = 0;
-  virtual int64_t nextAutoIncrementNumber(int64_t databaseId,
-                                          int64_t objectStoreId) = 0;
+  virtual double nextAutoIncrementNumber(int64_t databaseId,
+                                         int64_t objectStoreId) = 0;
   virtual bool keyExistsInObjectStore(
       int64_t databaseId,
       int64_t objectStoreId,
