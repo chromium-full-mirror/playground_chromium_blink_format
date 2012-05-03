@@ -231,7 +231,7 @@ class QWEBKIT_EXPORT QWebPage : public QObject {
     inline qreal devicePixelRatio() const { return m_devicePixelRatio; }
     inline bool isUserScalable() const { return m_isUserScalable; }
     inline bool isValid() const { return m_isValid; }
-    inline QSizeF size() const { return m_size; }
+    inline QSize size() const { return m_size; }
 
    private:
     QSharedDataPointer<QtViewportAttributesPrivate> d;
@@ -241,7 +241,7 @@ class QWEBKIT_EXPORT QWebPage : public QObject {
     qreal m_devicePixelRatio;
     bool m_isUserScalable;
     bool m_isValid;
-    QSizeF m_size;
+    QSize m_size;
 
     friend class WebCore::ChromeClientQt;
     friend class QWebPage;

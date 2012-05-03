@@ -821,7 +821,7 @@ QString DumpRenderTreeSupportQt::viewportAsText(QWebPage* page,
 
   QString res;
   res = res.sprintf(
-      "viewport size %fx%f scale %f with limits [%f, %f] and userScalable %f\n",
+      "viewport size %dx%d scale %f with limits [%f, %f] and userScalable %f\n",
       conf.layoutSize.width(), conf.layoutSize.height(), conf.initialScale,
       conf.minimumScale, conf.maximumScale, conf.userScalable);
 
