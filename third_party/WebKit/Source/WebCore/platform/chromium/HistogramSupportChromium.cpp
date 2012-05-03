@@ -42,4 +42,13 @@ void HistogramSupport::histogramEnumeration(const char* name,
                                                     boundaryValue);
 }
 
+void HistogramSupport::histogramCustomCounts(const char* name,
+                                             int sample,
+                                             int min,
+                                             int max,
+                                             int bucketCount) {
+  WebKit::Platform::current()->histogramCustomCounts(name, sample, min, max,
+                                                     bucketCount);
+}
+
 }  // namespace WebCore
