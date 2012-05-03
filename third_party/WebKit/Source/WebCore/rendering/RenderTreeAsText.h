@@ -33,6 +33,7 @@
 namespace WebCore {
 
 class Element;
+class FractionalLayoutPoint;
 class FloatPoint;
 class FloatSize;
 class Frame;
@@ -87,6 +88,7 @@ class RenderTreeAsText {
 
 TextStream& operator<<(TextStream&, const IntPoint&);
 TextStream& operator<<(TextStream&, const IntRect&);
+TextStream& operator<<(TextStream&, const FractionalLayoutPoint&);
 TextStream& operator<<(TextStream&, const FloatPoint&);
 TextStream& operator<<(TextStream&, const FloatSize&);
 

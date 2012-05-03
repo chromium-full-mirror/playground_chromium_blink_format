@@ -77,13 +77,12 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-static void writeLayers(
-    TextStream&,
-    const RenderLayer* rootLayer,
-    RenderLayer*,
-    const IntRect& paintDirtyRect,
-    int indent = 0,
-    RenderAsTextBehavior behavior = RenderAsTextBehaviorNormal);
+static void writeLayers(TextStream&,
+                        const RenderLayer* rootLayer,
+                        RenderLayer*,
+                        const LayoutRect& paintDirtyRect,
+                        int indent = 0,
+                        RenderAsTextBehavior = RenderAsTextBehaviorNormal);
 
 static inline bool hasFractions(double val) {
   static const double s_epsilon = 0.0001;
@@ -105,6 +104,12 @@ TextStream& operator<<(TextStream& ts, const IntRect& r) {
 
 TextStream& operator<<(TextStream& ts, const IntPoint& p) {
   return ts << "(" << p.x() << "," << p.y() << ")";
+}
+
+TextStream& operator<<(TextStream& ts, const FractionalLayoutPoint& p) {
+  // FIXME: These should be printed as floats. Keeping them ints for consistency
+  // with pervious test expectations.
+  return ts << "(" << p.x().toInt() << "," << p.y().toInt() << ")";
 }
 
 TextStream& operator<<(TextStream& ts, const FloatPoint& p) {
@@ -239,7 +244,7 @@ void RenderTreeAsText::writeRenderObject(TextStream& ts,
   RenderBlock* cb = o.containingBlock();
   bool adjustForTableCells = cb ? cb->isTableCell() : false;
 
-  IntRect r;
+  LayoutRect r;
   if (o.isText()) {
     // FIXME: Would be better to dump the bounding box x and y rather than the
     // first run's x and y, but that would involve updating
@@ -263,9 +268,9 @@ void RenderTreeAsText::writeRenderObject(TextStream& ts,
     // padding so that both bits of information are
     // captured by the results.
     const RenderTableCell& cell = *toRenderTableCell(&o);
-    r = IntRect(cell.x(), cell.y() + cell.intrinsicPaddingBefore(),
-                cell.width(), cell.height() - cell.intrinsicPaddingBefore() -
-                                  cell.intrinsicPaddingAfter());
+    r = LayoutRect(cell.x(), cell.y() + cell.intrinsicPaddingBefore(),
+                   cell.width(), cell.height() - cell.intrinsicPaddingBefore() -
+                                     cell.intrinsicPaddingAfter());
   } else if (o.isBox())
     r = toRenderBox(&o)->frameRect();
 
@@ -274,6 +279,11 @@ void RenderTreeAsText::writeRenderObject(TextStream& ts,
   if (adjustForTableCells)
     r.move(0,
            -toRenderTableCell(o.containingBlock())->intrinsicPaddingBefore());
+
+  // FIXME: Convert layout test results to report sub-pixel values, in the
+  // meantime using enclosingIntRect
+  // for consistency with old results.
+  r = enclosingIntRect(r);
 
   ts << " " << r;
 
@@ -623,13 +633,18 @@ enum LayerPaintPhase {
 
 static void write(TextStream& ts,
                   RenderLayer& l,
-                  const IntRect& layerBounds,
-                  const IntRect& backgroundClipRect,
-                  const IntRect& clipRect,
-                  const IntRect& outlineClipRect,
+                  const LayoutRect& layerBounds,
+                  const LayoutRect& backgroundClipRect,
+                  const LayoutRect& clipRect,
+                  const LayoutRect& outlineClipRect,
                   LayerPaintPhase paintPhase = LayerPaintPhaseAll,
                   int indent = 0,
                   RenderAsTextBehavior behavior = RenderAsTextBehaviorNormal) {
+  IntRect adjustedLayoutBounds = pixelSnappedIntRect(layerBounds);
+  IntRect adjustedBackgroundClipRect = pixelSnappedIntRect(backgroundClipRect);
+  IntRect adjustedClipRect = pixelSnappedIntRect(clipRect);
+  IntRect adjustedOutlineClipRect = pixelSnappedIntRect(outlineClipRect);
+
   writeIndent(ts, indent);
 
   ts << "layer ";
@@ -637,15 +652,15 @@ static void write(TextStream& ts,
   if (behavior & RenderAsTextShowAddresses)
     ts << static_cast<const void*>(&l) << " ";
 
-  ts << layerBounds;
+  ts << adjustedLayoutBounds;
 
-  if (!layerBounds.isEmpty()) {
-    if (!backgroundClipRect.contains(layerBounds))
-      ts << " backgroundClip " << backgroundClipRect;
-    if (!clipRect.contains(layerBounds))
-      ts << " clip " << clipRect;
-    if (!outlineClipRect.contains(layerBounds))
-      ts << " outlineClip " << outlineClipRect;
+  if (!adjustedLayoutBounds.isEmpty()) {
+    if (!adjustedBackgroundClipRect.contains(adjustedLayoutBounds))
+      ts << " backgroundClip " << adjustedBackgroundClipRect;
+    if (!adjustedClipRect.contains(adjustedLayoutBounds))
+      ts << " clip " << adjustedClipRect;
+    if (!adjustedOutlineClipRect.contains(adjustedLayoutBounds))
+      ts << " outlineClip " << adjustedOutlineClipRect;
   }
 
   if (l.renderer()->hasOverflowClip()) {
@@ -687,7 +702,7 @@ static void write(TextStream& ts,
 static void writeRenderNamedFlowThreads(TextStream& ts,
                                         RenderView* renderView,
                                         const RenderLayer* rootLayer,
-                                        const IntRect& paintRect,
+                                        const LayoutRect& paintRect,
                                         int indent,
                                         RenderAsTextBehavior behavior) {
   if (!renderView->hasRenderNamedFlowThreads())
@@ -744,22 +759,23 @@ static void writeRenderNamedFlowThreads(TextStream& ts,
 static void writeLayers(TextStream& ts,
                         const RenderLayer* rootLayer,
                         RenderLayer* l,
-                        const IntRect& paintRect,
+                        const LayoutRect& paintRect,
                         int indent,
                         RenderAsTextBehavior behavior) {
   // FIXME: Apply overflow to the root layer to not break every test.  Complete
   // hack.  Sigh.
-  IntRect paintDirtyRect(paintRect);
+  LayoutRect paintDirtyRect(paintRect);
   if (rootLayer == l) {
-    paintDirtyRect.setWidth(max(paintDirtyRect.width(),
-                                rootLayer->renderBox()->maxXLayoutOverflow()));
-    paintDirtyRect.setHeight(max(paintDirtyRect.height(),
-                                 rootLayer->renderBox()->maxYLayoutOverflow()));
-    l->setSize(l->size().expandedTo(l->renderBox()->maxLayoutOverflow()));
+    paintDirtyRect.setWidth(max<LayoutUnit>(
+        paintDirtyRect.width(), rootLayer->renderBox()->maxXLayoutOverflow()));
+    paintDirtyRect.setHeight(max<LayoutUnit>(
+        paintDirtyRect.height(), rootLayer->renderBox()->maxYLayoutOverflow()));
+    l->setSize(l->size().expandedTo(pixelSnappedIntSize(
+        l->renderBox()->maxLayoutOverflow(), LayoutPoint(0, 0))));
   }
 
   // Calculate the clip rects we should use.
-  IntRect layerBounds;
+  LayoutRect layerBounds;
   ClipRect damageRect, clipRectToApply, outlineRect;
   l->calculateRects(rootLayer, 0, paintDirtyRect, layerBounds, damageRect,
                     clipRectToApply, outlineRect, true);
