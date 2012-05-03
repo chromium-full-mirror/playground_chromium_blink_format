@@ -1402,25 +1402,19 @@ bool RenderLayerBacking::startAnimation(double timeOffset,
       m_graphicsLayer->addAnimation(
           transformVector,
           toRenderBox(renderer())->pixelSnappedBorderBoxRect().size(), anim,
-          keyframes.animationName(), timeOffset)) {
+          keyframes.animationName(), timeOffset))
     didAnimateTransform = true;
-    compositor()->didStartAcceleratedAnimation(CSSPropertyWebkitTransform);
-  }
 
   if (hasOpacity &&
       m_graphicsLayer->addAnimation(opacityVector, IntSize(), anim,
-                                    keyframes.animationName(), timeOffset)) {
+                                    keyframes.animationName(), timeOffset))
     didAnimateOpacity = true;
-    compositor()->didStartAcceleratedAnimation(CSSPropertyOpacity);
-  }
 
 #if ENABLE(CSS_FILTERS)
   if (hasFilter &&
       m_graphicsLayer->addAnimation(filterVector, IntSize(), anim,
-                                    keyframes.animationName(), timeOffset)) {
+                                    keyframes.animationName(), timeOffset))
     didAnimateFilter = true;
-    compositor()->didStartAcceleratedAnimation(CSSPropertyWebkitFilter);
-  }
 #endif
 
 #if ENABLE(CSS_FILTERS)
@@ -1518,17 +1512,6 @@ bool RenderLayerBacking::startTransition(double timeOffset,
       }
     }
   }
-#endif
-
-  if (didAnimateOpacity)
-    compositor()->didStartAcceleratedAnimation(CSSPropertyOpacity);
-
-  if (didAnimateTransform)
-    compositor()->didStartAcceleratedAnimation(CSSPropertyWebkitTransform);
-
-#if ENABLE(CSS_FILTERS)
-  if (didAnimateFilter)
-    compositor()->didStartAcceleratedAnimation(CSSPropertyWebkitFilter);
 #endif
 
 #if ENABLE(CSS_FILTERS)
