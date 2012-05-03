@@ -57,9 +57,16 @@ class NotificationPresenterImpl : public WebCore::NotificationClient {
   virtual void notificationControllerDestroyed();
   virtual WebCore::NotificationClient::Permission checkPermission(
       WebCore::ScriptExecutionContext*);
+#if ENABLE(LEGACY_NOTIFICATIONS)
   virtual void requestPermission(
       WebCore::ScriptExecutionContext*,
       WTF::PassRefPtr<WebCore::VoidCallback> callback);
+#endif
+#if ENABLE(NOTIFICATIONS)
+  virtual void requestPermission(
+      WebCore::ScriptExecutionContext*,
+      WTF::PassRefPtr<WebCore::NotificationPermissionCallback> callback) {}
+#endif
   virtual void cancelRequestsForPermission(WebCore::ScriptExecutionContext*) {}
 
  private:

@@ -120,6 +120,15 @@ bool WebNotificationManager::show(Notification* notification, WebPage* page) {
           .iterator;
   it->second.append(notificationID);
 
+#if ENABLE(NOTIFICATIONS)
+  m_process->connection()->send(
+      Messages::WebPageProxy::ShowNotification(
+          notification->title(), notification->body(),
+          notification->iconURL().string(), notification->tag(),
+          notification->scriptExecutionContext()->securityOrigin()->toString(),
+          notificationID),
+      page->pageID());
+#else
   m_process->connection()->send(
       Messages::WebPageProxy::ShowNotification(
           notification->title(), notification->body(),
@@ -127,6 +136,7 @@ bool WebNotificationManager::show(Notification* notification, WebPage* page) {
           notification->scriptExecutionContext()->securityOrigin()->toString(),
           notificationID),
       page->pageID());
+#endif
   return true;
 #else
   return false;

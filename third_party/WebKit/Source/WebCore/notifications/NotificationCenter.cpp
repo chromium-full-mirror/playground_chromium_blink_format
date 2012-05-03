@@ -55,6 +55,7 @@ NotificationCenter::NotificationCenter(ScriptExecutionContext* context,
                                        NotificationClient* client)
     : ActiveDOMObject(context, this), m_client(client) {}
 
+#if ENABLE(LEGACY_NOTIFICATIONS)
 int NotificationCenter::checkPermission() {
   if (!client() || !scriptExecutionContext())
     return NotificationClient::PermissionDenied;
@@ -71,7 +72,9 @@ int NotificationCenter::checkPermission() {
   ASSERT_NOT_REACHED();
   return m_client->checkPermission(scriptExecutionContext());
 }
+#endif
 
+#if ENABLE(LEGACY_NOTIFICATIONS)
 void NotificationCenter::requestPermission(PassRefPtr<VoidCallback> callback) {
   if (!client() || !scriptExecutionContext())
     return;
@@ -90,6 +93,7 @@ void NotificationCenter::requestPermission(PassRefPtr<VoidCallback> callback) {
   ASSERT_NOT_REACHED();
   m_client->requestPermission(scriptExecutionContext(), callback);
 }
+#endif
 
 void NotificationCenter::stop() {
   if (!m_client)
