@@ -141,6 +141,7 @@ IntSize SVGImage::size() const {
 void SVGImage::drawSVGToImageBuffer(ImageBuffer* buffer,
                                     const IntSize& size,
                                     float zoom,
+                                    float scale,
                                     ShouldClearBuffer shouldClear) {
   // FIXME: This doesn't work correctly with animations. If an image contains
   // animations, that say run for 2 seconds,
@@ -190,8 +191,12 @@ void SVGImage::drawSVGToImageBuffer(ImageBuffer* buffer,
   if (shouldClear == ClearImageBuffer)
     buffer->context()->clearRect(rect);
 
+  FloatRect scaledRect(rect);
+  scaledRect.scale(scale);
+
   // Draw SVG on top of ImageBuffer.
-  draw(buffer->context(), rect, rect, ColorSpaceDeviceRGB, CompositeSourceOver);
+  draw(buffer->context(), enclosingIntRect(scaledRect), rect,
+       ColorSpaceDeviceRGB, CompositeSourceOver);
 
   // Reset container size & zoom to initial state. Otherwhise the size() of this
   // image would return whatever last size was set by drawSVGToImageBuffer().

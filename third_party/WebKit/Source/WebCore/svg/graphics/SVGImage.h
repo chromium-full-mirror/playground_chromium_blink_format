@@ -51,6 +51,7 @@ class SVGImage : public Image {
   void drawSVGToImageBuffer(ImageBuffer*,
                             const IntSize&,
                             float zoom,
+                            float scale,
                             ShouldClearBuffer);
   RenderBox* embeddedContentBox() const;
   FrameView* frameView() const;
