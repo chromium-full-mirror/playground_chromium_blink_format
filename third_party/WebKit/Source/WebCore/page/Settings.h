@@ -767,6 +767,13 @@ class Settings {
     return m_shouldRespectImageOrientation;
   }
 
+  void setWantsBalancedSetDefersLoadingBehavior(bool flag) {
+    m_wantsBalancedSetDefersLoadingBehavior = flag;
+  }
+  bool wantsBalancedSetDefersLoadingBehavior() const {
+    return m_wantsBalancedSetDefersLoadingBehavior;
+  }
+
   void setIncrementalRenderingSuppressionTimeoutInSeconds(double timeout) {
     m_incrementalRenderingSuppressionTimeoutInSeconds = timeout;
   }
@@ -940,6 +947,7 @@ class Settings {
 #endif
   bool m_threadedAnimationEnabled : 1;
   bool m_shouldRespectImageOrientation : 1;
+  bool m_wantsBalancedSetDefersLoadingBehavior : 1;
 
   Timer<Settings> m_loadsImagesAutomaticallyTimer;
   void loadsImagesAutomaticallyTimerFired(Timer<Settings>*);

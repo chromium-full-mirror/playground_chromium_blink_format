@@ -446,6 +446,7 @@ class Page : public Supplementable<Page> {
 
   bool m_tabKeyCyclesThroughElements;
   bool m_defersLoading;
+  unsigned m_defersLoadingCallCount;
 
   bool m_inLowQualityInterpolationMode;
   bool m_cookieEnabled;
