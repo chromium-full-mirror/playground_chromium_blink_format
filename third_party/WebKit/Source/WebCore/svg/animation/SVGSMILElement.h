@@ -82,7 +82,10 @@ class SVGSMILElement : public SVGElement {
   SMILTime previousIntervalBegin() const { return m_previousIntervalBegin; }
   SMILTime simpleDuration() const;
 
-  void progress(SMILTime elapsed, SVGSMILElement* resultsElement);
+  void seekToIntervalCorrespondingToTime(SMILTime elapsed);
+  void progress(SMILTime elapsed,
+                SVGSMILElement* resultsElement,
+                bool seekToTime);
   SMILTime nextProgressTime() const;
 
   void reset();
@@ -130,7 +133,7 @@ class SVGSMILElement : public SVGElement {
                             SMILTime minimumTime,
                             bool equalsMinimumOK) const;
   void resolveFirstInterval();
-  void resolveNextInterval();
+  void resolveNextInterval(bool notifyDependents);
   void resolveInterval(bool first,
                        SMILTime& beginResult,
                        SMILTime& endResult) const;
