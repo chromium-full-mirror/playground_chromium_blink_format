@@ -38,6 +38,22 @@
 
 namespace WebCore {
 
+#ifdef NDEBUG
+
+#define REPORT_OVERFLOW(doesOverflow) ((void)0)
+
+#else
+
+#define REPORT_OVERFLOW(doesOverflow)                                  \
+  do                                                                   \
+    if (!(doesOverflow)) {                                             \
+      WTFReportError(__FILE__, __LINE__, WTF_PRETTY_FUNCTION, "!(%s)", \
+                     #doesOverflow);                                   \
+    }                                                                  \
+  while (0)
+
+#endif
+
 #if ENABLE(SUBPIXEL_LAYOUT)
 static const int kFixedPointDenominator = 60;
 #else
@@ -56,23 +72,23 @@ class FractionalLayoutUnit {
 
   FractionalLayoutUnit() : m_value(0) {}
   FractionalLayoutUnit(int value) {
-    ASSERT(isInBounds(value));
+    REPORT_OVERFLOW(isInBounds(value));
     m_value = value * kFixedPointDenominator;
   }
   FractionalLayoutUnit(unsigned short value) {
-    ASSERT(isInBounds(value));
+    REPORT_OVERFLOW(isInBounds(value));
     m_value = value * kFixedPointDenominator;
   }
   FractionalLayoutUnit(unsigned int value) {
-    ASSERT(isInBounds(value));
+    REPORT_OVERFLOW(isInBounds(value));
     m_value = value * kFixedPointDenominator;
   }
   FractionalLayoutUnit(float value) {
-    ASSERT(isInBounds(value));
+    REPORT_OVERFLOW(isInBounds(value));
     m_value = value * kFixedPointDenominator;
   }
   FractionalLayoutUnit(double value) {
-    ASSERT(isInBounds(value));
+    REPORT_OVERFLOW(isInBounds(value));
     m_value = value * kFixedPointDenominator;
   }
   FractionalLayoutUnit(const FractionalLayoutUnit& value) {
@@ -81,7 +97,7 @@ class FractionalLayoutUnit {
 
   inline int toInt() const { return m_value / kFixedPointDenominator; }
   inline unsigned toUnsigned() const {
-    ASSERT(m_value >= 0);
+    REPORT_OVERFLOW(m_value >= 0);
     return toInt();
   }
   inline float toFloat() const {
@@ -105,8 +121,8 @@ class FractionalLayoutUnit {
   inline int rawValue() const { return m_value; }
   inline void setRawValue(int value) { m_value = value; }
   inline void setRawValue(long long value) {
-    ASSERT(value > std::numeric_limits<int>::min() &&
-           value < std::numeric_limits<int>::max());
+    REPORT_OVERFLOW(value > std::numeric_limits<int>::min() &&
+                    value < std::numeric_limits<int>::max());
     m_value = static_cast<int>(value);
   }
 
