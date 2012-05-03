@@ -1832,7 +1832,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     // the child and rootLayer
     setTestLayerPropertiesForTesting(rootLayer.get(), 0, identityMatrix,
                                      FloatPoint(0, 0), FloatPoint(0, 0),
-                                     IntSize(100, 100), true);
+                                     IntSize(200, 200), true);
     setTestLayerPropertiesForTesting(
         child.get(), rootLayer.get(), childTransform, FloatPoint(0, 0),
         FloatPoint(30, 30), IntSize(500, 500), false);
@@ -1848,10 +1848,10 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 70, 60),
+    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 70, 60),
+    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -1859,7 +1859,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     // rootLayer.
     setLayerPropertiesForTesting(rootLayer.get(), 0, identityMatrix,
                                  FloatPoint(0, 0), FloatPoint(0, 0),
-                                 IntSize(100, 100), true);
+                                 IntSize(200, 200), true);
     setLayerPropertiesForTesting(child.get(), rootLayer.get(), childTransform,
                                  FloatPoint(0, 0), FloatPoint(30, 30),
                                  IntSize(500, 500), true);
@@ -1874,17 +1874,17 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 70, 60),
+    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 30, 70, 70),
+    EXPECT_EQ_RECT(IntRect(30, 30, 170, 170),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
     // Add a second child to the root layer and the regions should merge
     setTestLayerPropertiesForTesting(rootLayer.get(), 0, identityMatrix,
                                      FloatPoint(0, 0), FloatPoint(0, 0),
-                                     IntSize(100, 100), true);
+                                     IntSize(200, 200), true);
     setTestLayerPropertiesForTesting(
         child2.get(), rootLayer.get(), identityMatrix, FloatPoint(0, 0),
         FloatPoint(70, 20), IntSize(500, 500), true);
@@ -1902,20 +1902,20 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 70, 60),
+    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 30, 70, 70),
+    EXPECT_EQ_RECT(IntRect(30, 30, 170, 170),
                    child2->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 20, 70, 80),
+    EXPECT_EQ_RECT(IntRect(30, 20, 170, 180),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(2u, rootLayer->occludedScreenSpace().rects().size());
 
     // Move the second child to be sure.
     setTestLayerPropertiesForTesting(rootLayer.get(), 0, identityMatrix,
                                      FloatPoint(0, 0), FloatPoint(0, 0),
-                                     IntSize(100, 100), true);
+                                     IntSize(200, 200), true);
     setTestLayerPropertiesForTesting(
         child2.get(), rootLayer.get(), identityMatrix, FloatPoint(0, 0),
         FloatPoint(10, 70), IntSize(500, 500), true);
@@ -1933,13 +1933,13 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 70, 60),
+    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 30, 70, 70),
+    EXPECT_EQ_RECT(IntRect(30, 30, 170, 170),
                    child2->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 30, 90, 70),
+    EXPECT_EQ_RECT(IntRect(10, 30, 190, 170),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(2u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -1947,7 +1947,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     // occlusion on stuff below it
     setLayerPropertiesForTesting(rootLayer.get(), 0, identityMatrix,
                                  FloatPoint(0, 0), FloatPoint(0, 0),
-                                 IntSize(100, 100), true);
+                                 IntSize(200, 200), true);
     setLayerPropertiesForTesting(child2.get(), rootLayer.get(), identityMatrix,
                                  FloatPoint(0, 0), FloatPoint(10, 70),
                                  IntSize(500, 500), true);
@@ -1967,12 +1967,12 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 70, 60),
+    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child->occludedScreenSpace().rects().size());
     EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 90, 30),
+    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -1981,7 +1981,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     // the rootLayer
     setLayerPropertiesForTesting(rootLayer.get(), 0, identityMatrix,
                                  FloatPoint(0, 0), FloatPoint(0, 0),
-                                 IntSize(100, 100), true);
+                                 IntSize(200, 200), true);
     setLayerPropertiesForTesting(child.get(), rootLayer.get(), childTransform,
                                  FloatPoint(0, 0), FloatPoint(30, 30),
                                  IntSize(500, 500), true);
@@ -2001,13 +2001,13 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 90, 30),
+    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
                    grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 40, 90, 60),
+    EXPECT_EQ_RECT(IntRect(10, 40, 190, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(2u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 90, 30),
+    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -2015,7 +2015,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     // contribute to occlusion on stuff below it
     setTestLayerPropertiesForTesting(rootLayer.get(), 0, identityMatrix,
                                      FloatPoint(0, 0), FloatPoint(0, 0),
-                                     IntSize(100, 100), true);
+                                     IntSize(200, 200), true);
     setTestLayerPropertiesForTesting(
         child2.get(), rootLayer.get(), identityMatrix, FloatPoint(0, 0),
         FloatPoint(10, 70), IntSize(500, 500), true);
@@ -2036,12 +2036,12 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 70, 60),
+    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child->occludedScreenSpace().rects().size());
     EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 90, 30),
+    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -2050,7 +2050,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     // contribute to the rootLayer
     setTestLayerPropertiesForTesting(rootLayer.get(), 0, identityMatrix,
                                      FloatPoint(0, 0), FloatPoint(0, 0),
-                                     IntSize(100, 100), true);
+                                     IntSize(200, 200), true);
     setTestLayerPropertiesForTesting(
         child.get(), rootLayer.get(), childTransform, FloatPoint(0, 0),
         FloatPoint(30, 30), IntSize(500, 500), true);
@@ -2071,13 +2071,13 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 90, 30),
+    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
                    grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 40, 90, 60),
+    EXPECT_EQ_RECT(IntRect(10, 40, 190, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(2u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 90, 30),
+    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -2118,7 +2118,7 @@ class CCLayerTreeHostTestLayerOcclusionWithFilters
     // and child shouldn't contribute to the rootLayer
     setTestLayerPropertiesForTesting(rootLayer.get(), 0, identityMatrix,
                                      FloatPoint(0, 0), FloatPoint(0, 0),
-                                     IntSize(100, 100), true);
+                                     IntSize(200, 200), true);
     setTestLayerPropertiesForTesting(
         child.get(), rootLayer.get(), childTransform, FloatPoint(0, 0),
         FloatPoint(30, 30), IntSize(500, 500), true);
@@ -2144,13 +2144,13 @@ class CCLayerTreeHostTestLayerOcclusionWithFilters
 
     EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 90, 30),
+    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
                    grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 40, 90, 60),
+    EXPECT_EQ_RECT(IntRect(10, 40, 190, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(2u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 90, 30),
+    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -2160,7 +2160,7 @@ class CCLayerTreeHostTestLayerOcclusionWithFilters
     // and should not contribute to the rootLayer
     setTestLayerPropertiesForTesting(rootLayer.get(), 0, identityMatrix,
                                      FloatPoint(0, 0), FloatPoint(0, 0),
-                                     IntSize(100, 100), true);
+                                     IntSize(200, 200), true);
     setTestLayerPropertiesForTesting(
         child.get(), rootLayer.get(), childTransform, FloatPoint(0, 0),
         FloatPoint(30, 30), IntSize(500, 500), true);
@@ -2187,10 +2187,10 @@ class CCLayerTreeHostTestLayerOcclusionWithFilters
     EXPECT_EQ(0u, child2->occludedScreenSpace().rects().size());
     EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 70, 60),
+    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 90, 30),
+    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -2226,13 +2226,13 @@ class CCLayerTreeHostTestManySurfaces : public CCLayerTreeHostTest {
       if (!i) {
         setTestLayerPropertiesForTesting(layers.last().get(), 0, identityMatrix,
                                          FloatPoint(0, 0), FloatPoint(0, 0),
-                                         IntSize(100, 100), true);
+                                         IntSize(200, 200), true);
         layers.last()->createRenderSurface();
       } else {
         setTestLayerPropertiesForTesting(
             layers.last().get(), layers[layers.size() - 2].get(),
             identityMatrix, FloatPoint(0, 0), FloatPoint(1, 1),
-            IntSize(100 - i, 100 - i), true);
+            IntSize(200 - i, 200 - i), true);
         layers.last()->setMasksToBounds(true);
         layers.last()->setReplicaLayer(
             replica.get());  // Make it have a RenderSurface
@@ -2253,7 +2253,7 @@ class CCLayerTreeHostTestManySurfaces : public CCLayerTreeHostTest {
     m_layerTreeHost->commitComplete();
 
     for (int i = 0; i < numSurfaces - 1; ++i) {
-      IntRect expectedOcclusion(i + 1, i + 1, 100 - i - 1, 100 - i - 1);
+      IntRect expectedOcclusion(i + 1, i + 1, 200 - i - 1, 200 - i - 1);
 
       EXPECT_EQ_RECT(expectedOcclusion,
                      layers[i]->occludedScreenSpace().bounds());

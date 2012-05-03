@@ -44,10 +44,7 @@ CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::CCOcclusionTrackerBase(
     IntRect scissorRectInScreenSpace,
     bool recordMetricsForFrame)
     : m_scissorRectInScreenSpace(scissorRectInScreenSpace),
-      m_overdrawMetrics(CCOverdrawMetrics::create(recordMetricsForFrame)),
-      m_usePaintTracking(true)  // FIXME: Remove this when paint tracking is on
-                                // for paint culling.
-{}
+      m_overdrawMetrics(CCOverdrawMetrics::create(recordMetricsForFrame)) {}
 
 template <typename LayerType, typename RenderSurfaceType>
 void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::enterLayer(
@@ -405,7 +402,7 @@ static inline void addOcclusionBehindLayer(
     const TransformationMatrix& transform,
     const Region& opaqueContents,
     const IntRect& scissorRect,
-    bool usePaintTracking) {
+    const IntSize& minimumTrackingSize) {
   ASSERT(layer->visibleLayerRect().contains(opaqueContents.bounds()));
 
   bool clipped;
@@ -415,16 +412,16 @@ static inline void addOcclusionBehindLayer(
   if (clipped || !visibleTransformedQuad.isRectilinear())
     return;
 
-  if (usePaintTracking) {
-    Vector<IntRect> contentRects = opaqueContents.rects();
-    // We verify that the possible bounds of this region are not clipped above,
-    // so we can use mapRect() safely here.
-    for (size_t i = 0; i < contentRects.size(); ++i) {
-      IntRect transformedRect =
-          enclosedIntRect(transform.mapRect(FloatRect(contentRects[i])));
-      transformedRect.intersect(scissorRect);
+  Vector<IntRect> contentRects = opaqueContents.rects();
+  // We verify that the possible bounds of this region are not clipped above, so
+  // we can use mapRect() safely here.
+  for (size_t i = 0; i < contentRects.size(); ++i) {
+    IntRect transformedRect =
+        enclosedIntRect(transform.mapRect(FloatRect(contentRects[i])));
+    transformedRect.intersect(scissorRect);
+    if (transformedRect.width() >= minimumTrackingSize.width() ||
+        transformedRect.height() >= minimumTrackingSize.height())
       region.unite(transformedRect);
-    }
   }
 }
 
@@ -448,7 +445,7 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
     addOcclusionBehindLayer<LayerType>(
         m_stack.last().occlusionInTarget, layer,
         contentToTargetSurfaceTransform<LayerType>(layer), opaqueContents,
-        scissorInTarget, m_usePaintTracking);
+        scissorInTarget, m_minimumTrackingSize);
 
   // We must clip the occlusion within the layer's scissorInTarget within screen
   // space as well. If the scissor rect can't be moved to screen space and
@@ -470,7 +467,7 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
     addOcclusionBehindLayer<LayerType>(
         m_stack.last().occlusionInScreen, layer,
         contentToScreenSpaceTransform<LayerType>(layer), opaqueContents,
-        scissorInScreenRect, m_usePaintTracking);
+        scissorInScreenRect, m_minimumTrackingSize);
   }
 }
 

@@ -596,8 +596,8 @@ void CCLayerTreeHost::paintLayerContents(
       true;  // FIXME: In the future, disable this when about:tracing is off.
   CCOcclusionTracker occlusionTracker(IntRect(IntPoint(), viewportSize()),
                                       recordMetricsForFrame);
-  occlusionTracker.setUsePaintTracking(
-      true);  // FIXME: Remove this after m19 branch.
+  occlusionTracker.setMinimumTrackingSize(
+      CCOcclusionTracker::preferredMinimumTrackingSize());
 
   CCLayerIteratorType end = CCLayerIteratorType::end(&renderSurfaceLayerList);
   for (CCLayerIteratorType it =
