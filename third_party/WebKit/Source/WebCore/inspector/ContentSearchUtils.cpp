@@ -99,7 +99,8 @@ static PassRefPtr<TypeBuilder::Page::SearchMatch> buildObjectForSearchMatch(
     String lineContent) {
   return TypeBuilder::Page::SearchMatch::create()
       .setLineNumber(lineNumber)
-      .setLineContent(lineContent);
+      .setLineContent(lineContent)
+      .release();
 }
 
 RegularExpression createSearchRegex(const String& query,

@@ -60,7 +60,8 @@ ScriptCallFrame::buildInspectorObject() const {
       .setFunctionName(m_functionName)
       .setUrl(m_scriptName)
       .setLineNumber(m_lineNumber)
-      .setColumnNumber(m_column);
+      .setColumnNumber(m_column)
+      .release();
 }
 #endif
 

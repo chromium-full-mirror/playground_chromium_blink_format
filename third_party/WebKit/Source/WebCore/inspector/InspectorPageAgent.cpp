@@ -466,7 +466,8 @@ static PassRefPtr<TypeBuilder::Page::Cookie> buildObjectForCookie(
       .setSize((cookie.name.length() + cookie.value.length()))
       .setHttpOnly(cookie.httpOnly)
       .setSecure(cookie.secure)
-      .setSession(cookie.session);
+      .setSession(cookie.session)
+      .release();
 }
 
 static PassRefPtr<TypeBuilder::Array<TypeBuilder::Page::Cookie>>
@@ -679,7 +680,8 @@ static PassRefPtr<TypeBuilder::Page::SearchResult> buildObjectForSearchResult(
   return TypeBuilder::Page::SearchResult::create()
       .setUrl(url)
       .setFrameId(frameId)
-      .setMatchesCount(matchesCount);
+      .setMatchesCount(matchesCount)
+      .release();
 }
 
 void InspectorPageAgent::searchInResources(

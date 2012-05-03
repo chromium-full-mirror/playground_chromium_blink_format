@@ -189,7 +189,8 @@ InspectorApplicationCacheAgent::buildObjectForApplicationCache(
       .setCreationTime(applicationCacheInfo.m_creationTime)
       .setUpdateTime(applicationCacheInfo.m_updateTime)
       .setResources(
-          buildArrayForApplicationCacheResources(applicationCacheResources));
+          buildArrayForApplicationCacheResources(applicationCacheResources))
+      .release();
 }
 
 PassRefPtr<

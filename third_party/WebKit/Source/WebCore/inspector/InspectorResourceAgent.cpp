@@ -118,7 +118,8 @@ static PassRefPtr<TypeBuilder::Network::ResourceTiming> buildObjectForTiming(
       .setSslEnd(timing.sslEnd)
       .setSendStart(timing.sendStart)
       .setSendEnd(timing.sendEnd)
-      .setReceiveHeadersEnd(timing.receiveHeadersEnd);
+      .setReceiveHeadersEnd(timing.receiveHeadersEnd)
+      .release();
 }
 
 static PassRefPtr<TypeBuilder::Network::Request> buildObjectForResourceRequest(
@@ -467,8 +468,9 @@ InspectorResourceAgent::buildInitiatorObject(Document* document) {
   if (m_isRecalculatingStyle && m_styleRecalculationInitiator)
     return m_styleRecalculationInitiator;
 
-  return TypeBuilder::Network::Initiator::create().setType(
-      TypeBuilder::Network::Initiator::Type::Other);
+  return TypeBuilder::Network::Initiator::create()
+      .setType(TypeBuilder::Network::Initiator::Type::Other)
+      .release();
 }
 
 #if ENABLE(WEB_SOCKETS)
