@@ -118,9 +118,10 @@ class RenderLayerCompositor::OverlapMap {
 };
 
 struct CompositingState {
-  CompositingState(RenderLayer* compAncestor)
+  CompositingState(RenderLayer* compAncestor, bool testOverlap)
       : m_compositingAncestor(compAncestor),
-        m_subtreeIsCompositing(false)
+        m_subtreeIsCompositing(false),
+        m_testingOverlap(testOverlap)
 #ifndef NDEBUG
         ,
         m_depth(0)
@@ -128,8 +129,20 @@ struct CompositingState {
   {
   }
 
+  CompositingState(const CompositingState& other)
+      : m_compositingAncestor(other.m_compositingAncestor),
+        m_subtreeIsCompositing(other.m_subtreeIsCompositing),
+        m_testingOverlap(other.m_testingOverlap)
+#ifndef NDEBUG
+        ,
+        m_depth(other.m_depth + 1)
+#endif
+  {
+  }
+
   RenderLayer* m_compositingAncestor;
   bool m_subtreeIsCompositing;
+  bool m_testingOverlap;
 #ifndef NDEBUG
   int m_depth;
 #endif
@@ -381,7 +394,7 @@ void RenderLayerCompositor::updateCompositingLayers(
     // RenderLayers need compositing layers.
     // FIXME: we could maybe do this and the hierarchy udpate in one pass, but
     // the parenting logic would be more complex.
-    CompositingState compState(updateRoot);
+    CompositingState compState(updateRoot, m_compositingConsultsOverlap);
     bool layersChanged = false;
     if (m_compositingConsultsOverlap) {
       OverlapMap overlapTestRequestMap;
@@ -487,10 +500,6 @@ bool RenderLayerCompositor::updateBacking(
 
   if (needsToBeComposited(layer)) {
     enableCompositingMode();
-
-    // Non-identity 3D transforms turn off the testing of overlap.
-    if (hasNonIdentity3DTransform(layer->renderer()))
-      setCompositingConsultsOverlap(false);
 
     if (!layer->backing()) {
       // If we need to repaint, do so before making backing
@@ -732,7 +741,7 @@ void RenderLayerCompositor::addToOverlapMapRecursive(OverlapMap& overlapMap,
 void RenderLayerCompositor::computeCompositingRequirements(
     RenderLayer* layer,
     OverlapMap* overlapMap,
-    struct CompositingState& compositingState,
+    CompositingState& compositingState,
     bool& layersChanged) {
   layer->updateLayerPosition();
   layer->updateLayerListsIfNeeded();
@@ -744,7 +753,8 @@ void RenderLayerCompositor::computeCompositingRequirements(
 
   bool haveComputedBounds = false;
   IntRect absBounds;
-  if (overlapMap && !overlapMap->isEmpty()) {
+  if (overlapMap && !overlapMap->isEmpty() &&
+      compositingState.m_testingOverlap) {
     // If we're testing for overlap, we only need to composite if we overlap
     // something that is already composited.
     absBounds = layer->renderer()
@@ -763,10 +773,8 @@ void RenderLayerCompositor::computeCompositingRequirements(
   // The children of this layer don't need to composite, unless there is
   // a compositing layer among them, so start by inheriting the compositing
   // ancestor with m_subtreeIsCompositing set to false.
-  CompositingState childState(compositingState.m_compositingAncestor);
-#ifndef NDEBUG
-  childState.m_depth = compositingState.m_depth + 1;
-#endif
+  CompositingState childState(compositingState);
+  childState.m_subtreeIsCompositing = false;
 
   bool willBeComposited = needsToBeComposited(layer);
   if (willBeComposited) {
@@ -777,6 +785,13 @@ void RenderLayerCompositor::computeCompositingRequirements(
 
     if (overlapMap)
       overlapMap->pushCompositingContainer();
+
+    if (hasNonAffineTransform(layer->renderer()) ||
+        isRunningAcceleratedTransformAnimation(layer->renderer())) {
+      // If we have a 3D transform, or are animating transform, then turn
+      // overlap testing off.
+      childState.m_testingOverlap = false;
+    }
   }
 
 #if ENABLE(VIDEO)
@@ -882,20 +897,29 @@ void RenderLayerCompositor::computeCompositingRequirements(
   if (childState.m_subtreeIsCompositing)
     compositingState.m_subtreeIsCompositing = true;
 
+  // We have to keep overlap testing disabled for later layers.
+  if (!childState.m_testingOverlap)
+    compositingState.m_testingOverlap = false;
+
   // Set the flag to say that this SC has compositing children.
   layer->setHasCompositingDescendant(childState.m_subtreeIsCompositing);
 
   // setHasCompositingDescendant() may have changed the answer to
   // needsToBeComposited() when clipping,
   // so test that again.
-  if (!willBeComposited && canBeComposited(layer) &&
-      clipsCompositingDescendants(layer)) {
-    childState.m_compositingAncestor = layer;
-    if (overlapMap) {
-      overlapMap->pushCompositingContainer();
-      addToOverlapMapRecursive(*overlapMap, layer);
+  if (canBeComposited(layer) && clipsCompositingDescendants(layer)) {
+    if (!willBeComposited) {
+      childState.m_compositingAncestor = layer;
+      if (overlapMap) {
+        overlapMap->pushCompositingContainer();
+        addToOverlapMapRecursive(*overlapMap, layer);
+      }
+      willBeComposited = true;
     }
-    willBeComposited = true;
+
+    // We're done processing an element that clips. The container can keep
+    // testing overlap.
+    compositingState.m_testingOverlap = true;
   }
 
   if (overlapMap && childState.m_compositingAncestor == layer &&
@@ -1412,15 +1436,8 @@ void RenderLayerCompositor::updateRootLayerPosition() {
 #endif
 }
 
-void RenderLayerCompositor::didStartAcceleratedAnimation(
-    CSSPropertyID property) {
-  // If an accelerated animation or transition runs, we have to turn off overlap
-  // checking because
-  // we don't do layout for every frame, but we have to ensure that the layering
-  // is
-  // correct between the animating object and other objects on the page.
-  if (property == CSSPropertyWebkitTransform)
-    setCompositingConsultsOverlap(false);
+void RenderLayerCompositor::didStartAcceleratedAnimation(CSSPropertyID) {
+  // FIXME: remove this method.
 }
 
 bool RenderLayerCompositor::has3DContent() const {
@@ -1874,17 +1891,26 @@ bool RenderLayerCompositor::requiresCompositingForPosition(
   return true;
 }
 
-bool RenderLayerCompositor::hasNonIdentity3DTransform(
+bool RenderLayerCompositor::hasNonAffineTransform(
     RenderObject* renderer) const {
   if (!renderer->hasTransform())
     return false;
 
-  if (renderer->style()->hasPerspective())
-    return true;
-
   if (TransformationMatrix* transform =
           toRenderBoxModelObject(renderer)->layer()->transform())
     return !transform->isAffine();
+
+  return false;
+}
+
+bool RenderLayerCompositor::isRunningAcceleratedTransformAnimation(
+    RenderObject* renderer) const {
+  if (!(m_compositingTriggers & ChromeClient::AnimationTrigger))
+    return false;
+
+  if (AnimationController* animController = renderer->animation())
+    return animController->isRunningAnimationOnRenderer(
+        renderer, CSSPropertyWebkitTransform);
 
   return false;
 }
