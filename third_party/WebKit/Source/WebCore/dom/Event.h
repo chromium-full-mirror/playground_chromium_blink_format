@@ -44,7 +44,12 @@ struct EventInit {
 
 class Event : public RefCounted<Event> {
  public:
-  enum PhaseType { CAPTURING_PHASE = 1, AT_TARGET = 2, BUBBLING_PHASE = 3 };
+  enum PhaseType {
+    NONE = 0,
+    CAPTURING_PHASE = 1,
+    AT_TARGET = 2,
+    BUBBLING_PHASE = 3
+  };
 
   enum EventType {
     MOUSEDOWN = 1,
