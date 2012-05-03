@@ -95,6 +95,7 @@ class TileCache : public TiledBacking {
   RetainPtr<WebTileLayer> createTileLayer(const IntRect&);
 
   bool shouldShowRepaintCounters() const;
+  void drawRepaintCounter(WebTileLayer*, CGContextRef);
 
   WebTileCacheLayer* m_tileCacheLayer;
   RetainPtr<CALayer> m_tileContainerLayer;
