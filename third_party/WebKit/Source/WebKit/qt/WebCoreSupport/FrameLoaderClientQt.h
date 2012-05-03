@@ -171,7 +171,7 @@ class FrameLoaderClientQt : public QObject, public FrameLoaderClient {
 
   virtual void dispatchUnableToImplementPolicy(const WebCore::ResourceError&);
 
-  virtual void dispatchWillSendSubmitEvent(HTMLFormElement*) {}
+  virtual void dispatchWillSendSubmitEvent(PassRefPtr<FormState>) {}
   virtual void dispatchWillSubmitForm(FramePolicyFunction,
                                       PassRefPtr<FormState>);
 

@@ -855,6 +855,8 @@ void WebFrameLoaderClient::dispatchUnableToImplementPolicy(
       InjectedBundleUserMessageEncoder(userData.get())));
 }
 
+void WebFrameLoaderClient::dispatchWillSendSubmitEvent(PassRefPtr<FormState>) {}
+
 void WebFrameLoaderClient::dispatchWillSubmitForm(
     FramePolicyFunction function,
     PassRefPtr<FormState> prpFormState) {

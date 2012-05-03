@@ -794,11 +794,11 @@ void FrameLoaderClientBlackBerry::dispatchWillSubmitForm(
 }
 
 void FrameLoaderClientBlackBerry::dispatchWillSendSubmitEvent(
-    HTMLFormElement* form) {
+    PassRefPtr<FormState> prpFormState) {
 #if ENABLE(BLACKBERRY_CREDENTIAL_PERSIST)
   if (!m_webPagePrivate->m_webSettings->isPrivateBrowsingEnabled())
     credentialManager().saveCredentialIfConfirmed(
-        m_webPagePrivate, CredentialTransformData(form));
+        m_webPagePrivate, CredentialTransformData(prpFormState->form()));
 #else
   notImplemented();
 #endif

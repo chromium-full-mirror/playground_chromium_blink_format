@@ -117,6 +117,8 @@ class HTMLFormElement : public HTMLElement {
     return m_associatedElements;
   }
 
+  void getTextFieldValues(StringPairVector& fieldNamesAndValues) const;
+
  private:
   HTMLFormElement(const QualifiedName&, Document*);
 
