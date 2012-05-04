@@ -47,6 +47,7 @@ PassOwnPtr<GraphicsContext> GraphicsSurface::platformBeginPaint(
       new QImage(reinterpret_cast<uchar*>(bits), size.width(), size.height(),
                  stride, format, didReleaseImage, this);
   QPainter* painter = new QPainter(image);
+  painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
   OwnPtr<GraphicsContext> graphicsContext =
       adoptPtr(new GraphicsContext(painter));
   graphicsContext->takeOwnershipOfPlatformContext();
