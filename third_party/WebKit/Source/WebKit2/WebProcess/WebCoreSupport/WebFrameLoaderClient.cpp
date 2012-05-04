@@ -1003,8 +1003,6 @@ void WebFrameLoaderClient::committedLoad(DocumentLoader* loader,
 
 void WebFrameLoaderClient::finishedLoading(DocumentLoader* loader) {
   if (!m_pluginView) {
-    committedLoad(loader, 0, 0);
-
     if (m_frameHasCustomRepresentation) {
       WebPage* webPage = m_frame->page();
       if (!webPage)

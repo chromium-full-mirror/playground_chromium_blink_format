@@ -225,7 +225,6 @@ FrameLoaderClientQt::FrameLoaderClientQt()
       m_webFrame(0),
       m_pluginView(0),
       m_hasSentResponseToPlugin(false),
-      m_hasRepresentation(false),
       m_isOriginatingLoad(false) {}
 
 FrameLoaderClientQt::~FrameLoaderClientQt() {}
@@ -313,10 +312,6 @@ void FrameLoaderClientQt::didSaveToPageCache() {}
 void FrameLoaderClientQt::didRestoreFromPageCache() {}
 
 void FrameLoaderClientQt::dispatchDidBecomeFrameset(bool) {}
-
-void FrameLoaderClientQt::makeRepresentation(DocumentLoader*) {
-  m_hasRepresentation = true;
-}
 
 void FrameLoaderClientQt::forceLayout() {
   FrameView* view = m_frame->view();
@@ -540,10 +535,6 @@ void FrameLoaderClientQt::dispatchWillSubmitForm(FramePolicyFunction function,
   callPolicyFunction(function, PolicyUse);
 }
 
-void FrameLoaderClientQt::revertToProvisionalState(DocumentLoader*) {
-  m_hasRepresentation = true;
-}
-
 void FrameLoaderClientQt::postProgressStartedNotification() {
   if (m_webFrame && m_frame->page())
     m_isOriginatingLoad = true;
@@ -591,15 +582,9 @@ void FrameLoaderClientQt::didChangeTitle(DocumentLoader*) {
   // No need for, dispatchDidReceiveTitle is the right callback.
 }
 
-void FrameLoaderClientQt::finishedLoading(DocumentLoader* loader) {
-  if (!m_pluginView) {
-    // This is necessary to create an empty document. See bug 634004.
-    // However, we only want to do this if makeRepresentation has been called,
-    // to match the behavior on the Mac.
-    if (m_hasRepresentation)
-      loader->writer()->setEncoding("", false);
+void FrameLoaderClientQt::finishedLoading(DocumentLoader*) {
+  if (!m_pluginView)
     return;
-  }
   if (m_pluginView->isPluginView())
     m_pluginView->didFinishLoading();
   m_pluginView = 0;

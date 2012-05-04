@@ -49,7 +49,7 @@ class FrameLoaderClient : public WebCore::FrameLoaderClient {
 
   virtual bool hasWebView() const;
 
-  virtual void makeRepresentation(WebCore::DocumentLoader*);
+  virtual void makeRepresentation(WebCore::DocumentLoader*) {}
   virtual void forceLayout();
   virtual void forceLayoutForNonHTML();
 
@@ -145,7 +145,7 @@ class FrameLoaderClient : public WebCore::FrameLoaderClient {
   virtual void dispatchWillSubmitForm(WebCore::FramePolicyFunction,
                                       WTF::PassRefPtr<WebCore::FormState>);
 
-  virtual void revertToProvisionalState(WebCore::DocumentLoader*);
+  virtual void revertToProvisionalState(WebCore::DocumentLoader*) {}
   virtual void setMainDocumentError(WebCore::DocumentLoader*,
                                     const WebCore::ResourceError&);
 
@@ -273,8 +273,6 @@ class FrameLoaderClient : public WebCore::FrameLoaderClient {
   // Plugin view to redirect data to
   WebCore::PluginView* m_pluginView;
   bool m_hasSentResponseToPlugin;
-
-  bool m_hasRepresentation;
 };
 }
 

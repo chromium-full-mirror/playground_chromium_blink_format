@@ -362,13 +362,8 @@ void FrameLoaderClientWx::didChangeTitle(DocumentLoader* l) {
   setTitle(l->title(), l->url());
 }
 
-void FrameLoaderClientWx::finishedLoading(DocumentLoader* loader) {
-  if (!m_pluginView) {
-    if (m_firstData) {
-      loader->writer()->setEncoding(m_response.textEncodingName(), false);
-      m_firstData = false;
-    }
-  } else {
+void FrameLoaderClientWx::finishedLoading(DocumentLoader*) {
+  if (m_pluginView) {
     m_pluginView->didFinishLoading();
     m_pluginView = 0;
     m_hasSentResponseToPlugin = false;
@@ -537,10 +532,7 @@ bool FrameLoaderClientWx::canCachePage() const {
 
 void FrameLoaderClientWx::setMainDocumentError(WebCore::DocumentLoader* loader,
                                                const WebCore::ResourceError&) {
-  if (m_firstData) {
-    loader->writer()->setEncoding(m_response.textEncodingName(), false);
-    m_firstData = false;
-  }
+  notImplemented();
 }
 
 // FIXME: This function should be moved into WebCore.
@@ -668,7 +660,6 @@ void FrameLoaderClientWx::dispatchDidReceiveResponse(
     const ResourceResponse& response) {
   notImplemented();
   m_response = response;
-  m_firstData = true;
 }
 
 void FrameLoaderClientWx::dispatchDidReceiveContentLength(
@@ -686,10 +677,6 @@ void FrameLoaderClientWx::dispatchDidFinishLoading(DocumentLoader*,
 void FrameLoaderClientWx::dispatchDidFailLoading(DocumentLoader* loader,
                                                  unsigned long,
                                                  const ResourceError&) {
-  if (m_firstData) {
-    loader->writer()->setEncoding(m_response.textEncodingName(), false);
-    m_firstData = false;
-  }
   if (m_webView) {
     WebKit::WebViewLoadEvent wkEvent(m_webView);
     wkEvent.SetState(WEBVIEW_LOAD_FAILED);

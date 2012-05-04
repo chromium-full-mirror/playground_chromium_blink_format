@@ -438,11 +438,9 @@ String FrameLoaderClientWinCE::generatedMIMETypeForURLScheme(
   return String();
 }
 
-void FrameLoaderClientWinCE::finishedLoading(DocumentLoader* documentLoader) {
-  if (!m_pluginView) {
-    documentLoader->writer()->setEncoding(m_response.textEncodingName(), false);
+void FrameLoaderClientWinCE::finishedLoading(DocumentLoader*) {
+  if (!m_pluginView)
     return;
-  }
 
   m_pluginView->didFinishLoading();
   m_pluginView = 0;

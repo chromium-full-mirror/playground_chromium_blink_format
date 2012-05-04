@@ -69,8 +69,7 @@ FrameLoaderClientEfl::FrameLoaderClientEfl(Evas_Object* view)
       m_userAgent(""),
       m_customUserAgent(""),
       m_pluginView(0),
-      m_hasSentResponseToPlugin(false),
-      m_hasRepresentation(false) {}
+      m_hasSentResponseToPlugin(false) {}
 
 static String composeUserAgent() {
   return String(ewk_settings_default_user_agent_get());
@@ -561,10 +560,6 @@ void FrameLoaderClientEfl::didDetectXSS(const KURL& insecureURL,
   ewk_frame_xss_detected(m_frame, &xssInfo);
 }
 
-void FrameLoaderClientEfl::makeRepresentation(DocumentLoader*) {
-  m_hasRepresentation = true;
-}
-
 void FrameLoaderClientEfl::forceLayout() {
   ewk_frame_force_layout(m_frame);
 }
@@ -672,10 +667,6 @@ void FrameLoaderClientEfl::cancelPolicyCheck() {
   notImplemented();
 }
 
-void FrameLoaderClientEfl::revertToProvisionalState(DocumentLoader*) {
-  m_hasRepresentation = true;
-}
-
 void FrameLoaderClientEfl::willChangeTitle(DocumentLoader*) {
   // no need for, dispatchDidReceiveTitle is the right callback
 }
@@ -719,12 +710,9 @@ String FrameLoaderClientEfl::generatedMIMETypeForURLScheme(
   return String();
 }
 
-void FrameLoaderClientEfl::finishedLoading(DocumentLoader* documentLoader) {
-  if (!m_pluginView) {
-    if (m_hasRepresentation)
-      documentLoader->writer()->setEncoding("", false);
+void FrameLoaderClientEfl::finishedLoading(DocumentLoader*) {
+  if (!m_pluginView)
     return;
-  }
   m_pluginView->didFinishLoading();
   m_pluginView = 0;
   m_hasSentResponseToPlugin = false;
