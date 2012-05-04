@@ -48,11 +48,12 @@ WorkerRuntimeAgent::WorkerRuntimeAgent(
 
 WorkerRuntimeAgent::~WorkerRuntimeAgent() {}
 
-ScriptState* WorkerRuntimeAgent::scriptStateForFrameId(const String&) {
-  return 0;
-}
-
-ScriptState* WorkerRuntimeAgent::getDefaultInspectedState() {
+ScriptState* WorkerRuntimeAgent::scriptStateForEval(ErrorString* error,
+                                                    const String* frameId) {
+  if (frameId) {
+    *error = "Frame id is not supported for workers.";
+    return 0;
+  }
   return scriptStateFromWorkerContext(m_workerContext);
 }
 

@@ -98,15 +98,9 @@ void InspectorRuntimeAgent::evaluate(
     const bool* const returnByValue,
     RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
     TypeBuilder::OptOutput<bool>* wasThrown) {
-  ScriptState* scriptState = 0;
-  if (frameId) {
-    scriptState = scriptStateForFrameId(*frameId);
-    if (!scriptState) {
-      *errorString = "Frame with given id not found.";
-      return;
-    }
-  } else
-    scriptState = getDefaultInspectedState();
+  ScriptState* scriptState = scriptStateForEval(errorString, frameId);
+  if (!scriptState)
+    return;
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptFor(scriptState);
   if (injectedScript.hasNoValue()) {

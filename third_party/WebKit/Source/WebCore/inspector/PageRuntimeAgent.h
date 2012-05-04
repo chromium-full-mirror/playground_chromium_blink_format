@@ -61,8 +61,7 @@ class PageRuntimeAgent : public InspectorRuntimeAgent {
                    Page*,
                    InspectorPageAgent*);
 
-  virtual ScriptState* scriptStateForFrameId(const String& frameId);
-  virtual ScriptState* getDefaultInspectedState();
+  virtual ScriptState* scriptStateForEval(ErrorString*, const String* frameId);
   virtual void muteConsole();
   virtual void unmuteConsole();
   Page* m_inspectedPage;
