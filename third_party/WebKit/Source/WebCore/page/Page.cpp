@@ -225,14 +225,18 @@ Page::~Page() {
 #endif
 }
 
-size_t Page::renderTreeSize() const {
-  size_t size = 0;
+ArenaSize Page::renderTreeSize() const {
+  ArenaSize total(0, 0);
   for (Frame* frame = mainFrame(); frame;
        frame = frame->tree()->traverseNext()) {
-    if (frame->document() && frame->document()->renderArena())
-      size += frame->document()->renderArena()->totalRenderArenaSize();
+    if (!frame->document())
+      continue;
+    if (RenderArena* arena = frame->document()->renderArena()) {
+      total.treeSize += arena->totalRenderArenaSize();
+      total.allocated += arena->totalRenderArenaAllocatedBytes();
+    }
   }
-  return size;
+  return total;
 }
 
 ViewportArguments Page::viewportArguments() const {
@@ -1034,10 +1038,15 @@ void Page::setVisibilityState(PageVisibilityState visibilityState,
   m_visibilityState = visibilityState;
 
   if (!isInitialState && m_mainFrame) {
-    if (visibilityState == PageVisibilityStateHidden)
+    if (visibilityState == PageVisibilityStateHidden) {
+      ArenaSize size = renderTreeSize();
       HistogramSupport::histogramCustomCounts(
-          "WebCore.Page.renderTreeSizeBytes", renderTreeSize(), 1000, 500000000,
+          "WebCore.Page.renderTreeSizeBytes", size.treeSize, 1000, 500000000,
           50);
+      HistogramSupport::histogramCustomCounts(
+          "WebCore.Page.renderTreeAllocatedBytes", size.allocated, 1000,
+          500000000, 50);
+    }
     m_mainFrame->dispatchVisibilityStateChangeEvent();
   }
 }

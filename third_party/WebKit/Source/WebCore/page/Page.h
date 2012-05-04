@@ -92,6 +92,13 @@ enum FindDirection { FindDirectionForward, FindDirectionBackward };
 
 float deviceScaleFactor(Frame*);
 
+struct ArenaSize {
+  ArenaSize(size_t treeSize, size_t allocated)
+      : treeSize(treeSize), allocated(allocated) {}
+  size_t treeSize;
+  size_t allocated;
+};
+
 class Page : public Supplementable<Page> {
   WTF_MAKE_NONCOPYABLE(Page);
   friend class Settings;
@@ -123,7 +130,7 @@ class Page : public Supplementable<Page> {
   Page(PageClients&);
   ~Page();
 
-  size_t renderTreeSize() const;
+  ArenaSize renderTreeSize() const;
 
   void setNeedsRecalcStyleInAllFrames();
 

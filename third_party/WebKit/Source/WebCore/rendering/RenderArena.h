@@ -56,6 +56,7 @@ class RenderArena {
   void free(size_t, void*);
 
   size_t totalRenderArenaSize() const { return m_totalSize; }
+  size_t totalRenderArenaAllocatedBytes() const { return m_totalAllocated; }
 
  private:
   // Underlying arena pool
@@ -66,6 +67,7 @@ class RenderArena {
   void* m_recyclers[gMaxRecycledSize >> 2];
 
   size_t m_totalSize;
+  size_t m_totalAllocated;
 };
 
 }  // namespace WebCore

@@ -100,7 +100,9 @@ void InitArenaPool(ArenaPool* pool,
   pool->arenasize = size;
 }
 
-void* ArenaAllocate(ArenaPool* pool, unsigned int numBytes) {
+void* ArenaAllocate(ArenaPool* pool,
+                    unsigned int numBytes,
+                    unsigned int& bytesAllocated) {
   Arena* arena;
   char* returnPointer;
 
@@ -129,6 +131,7 @@ void* ArenaAllocate(ArenaPool* pool, unsigned int numBytes) {
     i++;
     printf("Malloc: %d\n", i);
 #endif
+    bytesAllocated = size;
     arena = (Arena*)fastMalloc(size);
     // fastMalloc will abort() if it fails, so we are guaranteed that a is not
     // 0.
