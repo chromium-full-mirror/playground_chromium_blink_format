@@ -40,6 +40,9 @@
 #if USE(SKIA)
 #include "NativeImageSkia.h"
 #include "SkColorPriv.h"
+#elif PLATFORM(QT)
+#include <QPixmap>
+#include <QImage>
 #endif
 
 namespace WebCore {
@@ -61,7 +64,7 @@ class ImageFrame {
     DisposeOverwritePrevious  // Clear frame to previous framebuffer
                               // contents
   };
-#if USE(SKIA)
+#if USE(SKIA) || (PLATFORM(QT) && USE(QT_IMAGE_DECODER))
   typedef uint32_t PixelData;
 #else
   typedef unsigned PixelData;
@@ -143,10 +146,18 @@ class ImageFrame {
   inline PixelData* getAddr(int x, int y) {
 #if USE(SKIA)
     return m_bitmap.bitmap().getAddr32(x, y);
+#elif PLATFORM(QT) && USE(QT_IMAGE_DECODER)
+    m_image = m_pixmap.toImage();
+    m_pixmap = QPixmap();
+    return reinterpret_cast_ptr<QRgb*>(m_image.scanLine(y)) + x;
 #else
     return m_bytes + (y * width()) + x;
 #endif
   }
+
+#if PLATFORM(QT) && USE(QT_IMAGE_DECODER)
+  void setPixmap(const QPixmap& pixmap);
+#endif
 
  private:
 #if USE(CG)
@@ -188,6 +199,11 @@ class ImageFrame {
 #if PLATFORM(CHROMIUM) && OS(DARWIN)
   ColorProfile m_colorProfile;
 #endif
+#elif PLATFORM(QT) && USE(QT_IMAGE_DECODER)
+  mutable QPixmap m_pixmap;
+  mutable QImage m_image;
+  bool m_hasAlpha;
+  IntSize m_size;
 #else
   NativeBackingStore m_backingStore;
   PixelData* m_bytes;  // The memory is backed by m_backingStore.
