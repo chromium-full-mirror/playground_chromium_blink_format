@@ -47,7 +47,7 @@ void SecurityContext::setSecurityOrigin(
 }
 
 void SecurityContext::setContentSecurityPolicy(
-    PassRefPtr<ContentSecurityPolicy> contentSecurityPolicy) {
+    PassOwnPtr<ContentSecurityPolicy> contentSecurityPolicy) {
   m_contentSecurityPolicy = contentSecurityPolicy;
 }
 
