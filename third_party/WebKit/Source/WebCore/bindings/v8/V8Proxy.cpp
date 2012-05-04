@@ -460,7 +460,10 @@ v8::Local<v8::Value> V8Proxy::newInstance(v8::Handle<v8::Function> constructor,
   // No artificial limitations on the depth of recursion, see comment in
   // V8Proxy::callFunction.
   v8::Local<v8::Value> result;
-  { result = constructor->NewInstance(argc, args); }
+  {
+    V8RecursionScope recursionScope(frame() ? frame()->document() : 0);
+    result = constructor->NewInstance(argc, args);
+  }
 
   if (v8::V8::IsDead())
     handleFatalErrorInV8();
