@@ -39,6 +39,8 @@ class AccessibilityMenuListOption : public AccessibilityMockObject {
     return adoptRef(new AccessibilityMenuListOption);
   }
 
+  virtual bool accessibilityIsIgnored() const;
+
   void setElement(HTMLElement*);
 
  private:
