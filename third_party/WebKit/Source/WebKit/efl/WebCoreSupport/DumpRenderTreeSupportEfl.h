@@ -97,6 +97,9 @@ class EAPI DumpRenderTreeSupportEfl {
                             JSValueRef nodeObject,
                             bool autofilled);
   static void setDefersLoading(Evas_Object* ewkView, bool defers);
+  static void setLoadsSiteIconsIgnoringImageLoadingSetting(
+      Evas_Object* ewkView,
+      bool loadsSiteIconsIgnoringImageLoadingPreferences);
 
   static void addUserStyleSheet(const Evas_Object* ewkView,
                                 const char* sourceCode,

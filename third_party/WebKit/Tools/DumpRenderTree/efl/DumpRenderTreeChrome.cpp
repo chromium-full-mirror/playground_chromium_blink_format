@@ -259,6 +259,8 @@ void DumpRenderTreeChrome::resetDefaultsToConsistentValues() {
   DumpRenderTreeSupportEfl::setEditingBehavior(mainView(),
                                                defaultEditingBehavior());
   DumpRenderTreeSupportEfl::setJavaScriptProfilingEnabled(mainView(), false);
+  DumpRenderTreeSupportEfl::setLoadsSiteIconsIgnoringImageLoadingSetting(
+      mainView(), false);
 }
 
 static CString pathSuitableForTestResult(const char* uriString) {
