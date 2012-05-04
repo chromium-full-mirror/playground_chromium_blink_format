@@ -86,6 +86,26 @@ class StringCache {
   RefPtr<StringImpl> m_lastStringImpl;
 };
 
+class ScriptGCEventListener;
+
+class GCEventData {
+ public:
+  typedef Vector<ScriptGCEventListener*> GCEventListeners;
+
+  GCEventData() : startTime(0.0), usedHeapSize(0) {}
+  void clear() {
+    startTime = 0.0;
+    usedHeapSize = 0;
+  }
+  GCEventListeners& listeners() { return m_listeners; }
+
+  double startTime;
+  size_t usedHeapSize;
+
+ private:
+  GCEventListeners m_listeners;
+};
+
 class ConstructorMode;
 
 #ifndef NDEBUG
@@ -161,6 +181,8 @@ class V8BindingPerIsolateData {
   }
 #endif
 
+  GCEventData& gcEventData() { return m_gcEventData; }
+
  private:
   explicit V8BindingPerIsolateData(v8::Isolate*);
   ~V8BindingPerIsolateData();
@@ -187,6 +209,7 @@ class V8BindingPerIsolateData {
   GlobalHandleMap m_globalHandleMap;
   int m_internalScriptRecursionLevel;
 #endif
+  GCEventData m_gcEventData;
 };
 
 class ConstructorMode {
