@@ -64,21 +64,13 @@ class IDBIndex : public RefCounted<IDBIndex> {
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext* context,
                                     PassRefPtr<IDBKeyRange> keyRange,
                                     ExceptionCode& ec) {
-    return openCursor(context, keyRange, IDBCursor::directionNext(), ec);
+    return openCursor(context, keyRange, IDBCursor::NEXT, ec);
   }
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext* context,
                                     PassRefPtr<IDBKey> key,
                                     ExceptionCode& ec) {
-    return openCursor(context, key, IDBCursor::directionNext(), ec);
+    return openCursor(context, key, IDBCursor::NEXT, ec);
   }
-  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
-                                    PassRefPtr<IDBKeyRange>,
-                                    const String& direction,
-                                    ExceptionCode&);
-  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
-                                    PassRefPtr<IDBKey>,
-                                    const String& direction,
-                                    ExceptionCode&);
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
                                     PassRefPtr<IDBKeyRange>,
                                     unsigned short direction,
@@ -105,21 +97,13 @@ class IDBIndex : public RefCounted<IDBIndex> {
   PassRefPtr<IDBRequest> openKeyCursor(ScriptExecutionContext* context,
                                        PassRefPtr<IDBKeyRange> keyRange,
                                        ExceptionCode& ec) {
-    return openKeyCursor(context, keyRange, IDBCursor::directionNext(), ec);
+    return openKeyCursor(context, keyRange, IDBCursor::NEXT, ec);
   }
   PassRefPtr<IDBRequest> openKeyCursor(ScriptExecutionContext* context,
                                        PassRefPtr<IDBKey> key,
                                        ExceptionCode& ec) {
-    return openKeyCursor(context, key, IDBCursor::directionNext(), ec);
+    return openKeyCursor(context, key, IDBCursor::NEXT, ec);
   }
-  PassRefPtr<IDBRequest> openKeyCursor(ScriptExecutionContext*,
-                                       PassRefPtr<IDBKeyRange>,
-                                       const String& direction,
-                                       ExceptionCode&);
-  PassRefPtr<IDBRequest> openKeyCursor(ScriptExecutionContext*,
-                                       PassRefPtr<IDBKey>,
-                                       const String& direction,
-                                       ExceptionCode&);
   PassRefPtr<IDBRequest> openKeyCursor(ScriptExecutionContext*,
                                        PassRefPtr<IDBKeyRange>,
                                        unsigned short direction,

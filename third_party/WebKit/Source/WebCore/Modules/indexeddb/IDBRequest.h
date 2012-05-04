@@ -62,9 +62,8 @@ class IDBRequest : public IDBCallbacks,
   PassRefPtr<IDBTransaction> transaction() const;
 
   // Defined in the IDL
-  enum ReadyState { PENDING = 1, DONE = 2, EarlyDeath = 3 };
-
-  const String& readyState() const;
+  enum ReadyState { LOADING = 1, DONE = 2, EarlyDeath = 3 };
+  unsigned short readyState() const;
 
   DEFINE_ATTRIBUTE_EVENT_LISTENER(success);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(error);
