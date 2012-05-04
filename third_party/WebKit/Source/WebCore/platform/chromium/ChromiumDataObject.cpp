@@ -196,9 +196,10 @@ Vector<String> ChromiumDataObject::filenames() const {
   return results;
 }
 
-void ChromiumDataObject::addFilename(const String& filename) {
-  internalAddFileItem(
-      ChromiumDataObjectItem::createFromFile(File::create(filename)));
+void ChromiumDataObject::addFilename(const String& filename,
+                                     const String& displayName) {
+  internalAddFileItem(ChromiumDataObjectItem::createFromFile(
+      File::createWithName(filename, displayName)));
 }
 
 void ChromiumDataObject::addSharedBuffer(const String& name,
