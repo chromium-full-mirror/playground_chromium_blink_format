@@ -187,7 +187,7 @@ void SharedWorkerScriptLoader::notifyFinished() {
     m_webWorker->startWorkerContext(
         m_url, m_name, m_worker->scriptExecutionContext()->userAgent(m_url),
         m_scriptLoader->script(),
-        m_worker->scriptExecutionContext()->contentSecurityPolicy()->policy(),
+        m_worker->scriptExecutionContext()->contentSecurityPolicy()->header(),
         static_cast<WebKit::WebContentSecurityPolicyType>(
             m_worker->scriptExecutionContext()
                 ->contentSecurityPolicy()
