@@ -349,7 +349,7 @@ PassRefPtr<Widget> FrameLoaderClientBlackBerry::createPlugin(
   String mimeType(mimeTypeIn);
   if (mimeType.isEmpty()) {
     mimeType = MIMETypeRegistry::getMIMETypeForPath(url.path());
-    mimeType = WebSettings::getNormalizedMIMEType(mimeType);
+    mimeType = MIMETypeRegistry::getNormalizedMIMEType(mimeType);
     if (mimeType != "application/x-shockwave-flash")
       mimeType = mimeTypeIn;
   }
@@ -492,7 +492,7 @@ bool FrameLoaderClientBlackBerry::canHandleRequest(
 bool FrameLoaderClientBlackBerry::canShowMIMEType(
     const String& mimeTypeIn) const {
   // Get normalized type.
-  String mimeType = WebSettings::getNormalizedMIMEType(mimeTypeIn);
+  String mimeType = MIMETypeRegistry::getNormalizedMIMEType(mimeTypeIn);
 
   // FIXME: Seems no other port checks empty MIME type in this function. Should
   // we do that?
@@ -855,7 +855,7 @@ ObjectContentType FrameLoaderClientBlackBerry::objectContentType(
     mimeType = MIMETypeRegistry::getMIMETypeForPath(url.path());
 
   // Get mapped type.
-  mimeType = WebSettings::getNormalizedMIMEType(mimeType);
+  mimeType = MIMETypeRegistry::getNormalizedMIMEType(mimeType);
 
   ObjectContentType defaultType = FrameLoader::defaultObjectContentType(
       url, mimeType, shouldPreferPlugInsForImages);
