@@ -1884,11 +1884,6 @@ void WebPageProxy::didStartProvisionalLoadForFrame(
 
   frame->didStartProvisionalLoad(url);
   m_loaderClient.didStartProvisionalLoadForFrame(this, frame, userData.get());
-
-#if ENABLE(FULLSCREEN_API)
-  if (m_fullScreenManager && m_fullScreenManager->isFullScreen())
-    m_fullScreenManager->close();
-#endif
 }
 
 void WebPageProxy::didReceiveServerRedirectForProvisionalLoadForFrame(

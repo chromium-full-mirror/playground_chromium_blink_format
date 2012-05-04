@@ -291,6 +291,7 @@ class InjectedBundlePage {
   static void beganExitFullScreen(WKBundlePageRef,
                                   WKRect initialFrame,
                                   WKRect finalFrame);
+  static void closeFullScreen(WKBundlePageRef);
 #endif
 
   // Editor client

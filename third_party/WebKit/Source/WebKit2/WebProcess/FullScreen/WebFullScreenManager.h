@@ -67,6 +67,8 @@ class WebFullScreenManager : public RefCounted<WebFullScreenManager> {
 
   WebCore::Element* element();
 
+  void close();
+
  protected:
   WebFullScreenManager(WebPage*);
 

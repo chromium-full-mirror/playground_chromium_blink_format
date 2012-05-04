@@ -100,6 +100,13 @@ void InjectedBundlePageFullScreenClient::beganExitFullScreen(
         initialFrame, finalFrame));
 }
 
+void InjectedBundlePageFullScreenClient::closeFullScreen(WebPage* page) {
+  if (m_client.closeFullScreen)
+    m_client.closeFullScreen(toAPI(page));
+  else
+    page->send(Messages::WebFullScreenManagerProxy::Close());
+}
+
 }  // namespace WebKit
 
 #endif  // ENABLE(FULLSCREEN_API)

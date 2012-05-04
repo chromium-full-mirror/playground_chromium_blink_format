@@ -637,6 +637,7 @@ typedef void (*WKBundlePageBeganEnterFullScreen)(WKBundlePageRef page,
 typedef void (*WKBundlePageBeganExitFullScreen)(WKBundlePageRef page,
                                                 WKRect initialFrame,
                                                 WKRect finalFrame);
+typedef void (*WKBundlePageCloseFullScreen)(WKBundlePageRef page);
 
 struct WKBundlePageFullScreenClient {
   int version;
@@ -650,6 +651,7 @@ struct WKBundlePageFullScreenClient {
   // Version 1:
   WKBundlePageBeganEnterFullScreen beganEnterFullScreen;
   WKBundlePageBeganExitFullScreen beganExitFullScreen;
+  WKBundlePageCloseFullScreen closeFullScreen;
 };
 typedef struct WKBundlePageFullScreenClient WKBundlePageFullScreenClient;
 
