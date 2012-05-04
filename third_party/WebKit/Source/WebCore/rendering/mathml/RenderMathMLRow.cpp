@@ -41,10 +41,8 @@ RenderMathMLRow::RenderMathMLRow(Node* node) : RenderMathMLBlock(node) {}
 // FIXME: Change all these createAnonymous... routines to return a PassOwnPtr<>.
 RenderMathMLRow* RenderMathMLRow::createAnonymousWithParentRenderer(
     const RenderObject* parent) {
-  RefPtr<RenderStyle> newStyle =
-      RenderStyle::createAnonymousStyle(parent->style());
-  newStyle->setDisplay(INLINE_BLOCK);
-
+  RefPtr<RenderStyle> newStyle = RenderStyle::createAnonymousStyleWithDisplay(
+      parent->style(), INLINE_BLOCK);
   RenderMathMLRow* newMRow = new (parent->renderArena())
       RenderMathMLRow(parent->document() /* is anonymous */);
   newMRow->setStyle(newStyle.release());

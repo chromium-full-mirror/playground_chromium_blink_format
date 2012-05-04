@@ -74,8 +74,7 @@ void RenderMathMLSubSup::addChild(RenderObject* child,
     // Make sure we have a script block for rendering.
     if (m_kind == SubSup && !m_scripts) {
       RefPtr<RenderStyle> scriptsStyle =
-          RenderStyle::createAnonymousStyle(style());
-      scriptsStyle->setDisplay(INLINE_BLOCK);
+          RenderStyle::createAnonymousStyleWithDisplay(style(), INLINE_BLOCK);
       scriptsStyle->setVerticalAlign(TOP);
       scriptsStyle->setMarginLeft(Length(gSubsupScriptMargin, Fixed));
       scriptsStyle->setTextAlign(LEFT);

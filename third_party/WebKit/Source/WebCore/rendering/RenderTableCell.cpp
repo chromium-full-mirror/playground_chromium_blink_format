@@ -1463,9 +1463,7 @@ void RenderTableCell::scrollbarsChanged(bool horizontalScrollbarChanged,
 RenderTableCell* RenderTableCell::createAnonymousWithParentRenderer(
     const RenderObject* parent) {
   RefPtr<RenderStyle> newStyle =
-      RenderStyle::createAnonymousStyle(parent->style());
-  newStyle->setDisplay(TABLE_CELL);
-
+      RenderStyle::createAnonymousStyleWithDisplay(parent->style(), TABLE_CELL);
   RenderTableCell* newCell = new (parent->renderArena())
       RenderTableCell(parent->document() /* is anonymous */);
   newCell->setStyle(newStyle.release());

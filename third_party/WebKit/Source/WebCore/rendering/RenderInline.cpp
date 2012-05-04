@@ -153,9 +153,8 @@ static void updateStyleOfAnonymousBlockContinuations(
         hasRelPositionedInlineAncestor(cont))
       continue;
     RefPtr<RenderStyle> blockStyle =
-        RenderStyle::createAnonymousStyle(block->style());
+        RenderStyle::createAnonymousStyleWithDisplay(block->style(), BLOCK);
     blockStyle->setPosition(newStyle->position());
-    blockStyle->setDisplay(BLOCK);
     block->setStyle(blockStyle);
   }
 }
@@ -305,8 +304,8 @@ void RenderInline::addChildIgnoringContinuation(RenderObject* newChild,
     // |newChild|.  We then make that block box a continuation of this inline.
     // We take all of
     // the children after |beforeChild| and put them in a clone of this object.
-    RefPtr<RenderStyle> newStyle = RenderStyle::createAnonymousStyle(style());
-    newStyle->setDisplay(BLOCK);
+    RefPtr<RenderStyle> newStyle =
+        RenderStyle::createAnonymousStyleWithDisplay(style(), BLOCK);
 
     // If inside an inline affected by relative positioning the block needs to
     // be affected by it too.

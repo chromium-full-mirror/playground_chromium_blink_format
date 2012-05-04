@@ -1551,10 +1551,8 @@ CollapsedBorderValue& RenderTableSection::cachedCollapsedBorder(
 
 RenderTableSection* RenderTableSection::createAnonymousWithParentRenderer(
     const RenderObject* parent) {
-  RefPtr<RenderStyle> newStyle =
-      RenderStyle::createAnonymousStyle(parent->style());
-  newStyle->setDisplay(TABLE_ROW_GROUP);
-
+  RefPtr<RenderStyle> newStyle = RenderStyle::createAnonymousStyleWithDisplay(
+      parent->style(), TABLE_ROW_GROUP);
   RenderTableSection* newSection = new (parent->renderArena())
       RenderTableSection(parent->document() /* is anonymous */);
   newSection->setStyle(newStyle.release());

@@ -1408,9 +1408,7 @@ bool RenderTable::nodeAtPoint(const HitTestRequest& request,
 RenderTable* RenderTable::createAnonymousWithParentRenderer(
     const RenderObject* parent) {
   RefPtr<RenderStyle> newStyle =
-      RenderStyle::createAnonymousStyle(parent->style());
-  newStyle->setDisplay(TABLE);
-
+      RenderStyle::createAnonymousStyleWithDisplay(parent->style(), TABLE);
   RenderTable* newTable = new (parent->renderArena())
       RenderTable(parent->document() /* is anonymous */);
   newTable->setStyle(newStyle.release());
