@@ -83,6 +83,12 @@ class JSEventListener : public EventListener {
 
 inline JSC::JSObject* JSEventListener::jsFunction(
     ScriptExecutionContext* scriptExecutionContext) const {
+  // initializeJSFunction can trigger code that deletes this event listener
+  // before we're done. It should always return 0 in this case.
+  RefPtr<JSEventListener> protect(const_cast<JSEventListener*>(this));
+  JSC::Strong<JSC::JSObject> wrapper(*m_isolatedWorld->globalData(),
+                                     m_wrapper.get());
+
   if (!m_jsFunction) {
     JSC::JSObject* function = initializeJSFunction(scriptExecutionContext);
     m_jsFunction.setMayBeNull(*scriptExecutionContext->globalData(),
