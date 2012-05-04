@@ -653,6 +653,11 @@ bool DumpRenderTreeSupportGtk::selectedRange(WebKitWebView* webView,
   return true;
 }
 
+void DumpRenderTreeSupportGtk::setDefersLoading(WebKitWebView* webView,
+                                                bool defers) {
+  core(webView)->setDefersLoading(defers);
+}
+
 void DumpRenderTreeSupportGtk::setSmartInsertDeleteEnabled(
     WebKitWebView* webView,
     bool enabled) {

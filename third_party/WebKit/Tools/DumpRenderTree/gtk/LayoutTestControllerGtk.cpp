@@ -762,11 +762,13 @@ void LayoutTestController::setDomainRelaxationForbiddenForURLScheme(
 }
 
 void LayoutTestController::goBack() {
-  // FIXME: implement to enable loader/navigation-while-deferring-loads.html
+  WebKitWebView* webView = webkit_web_frame_get_web_view(mainFrame);
+  webkit_web_view_go_back(webView);
 }
 
-void LayoutTestController::setDefersLoading(bool) {
-  // FIXME: implement to enable loader/navigation-while-deferring-loads.html
+void LayoutTestController::setDefersLoading(bool defers) {
+  WebKitWebView* webView = webkit_web_frame_get_web_view(mainFrame);
+  DumpRenderTreeSupportGtk::setDefersLoading(webView, defers);
 }
 
 void LayoutTestController::setAppCacheMaximumSize(unsigned long long size) {
