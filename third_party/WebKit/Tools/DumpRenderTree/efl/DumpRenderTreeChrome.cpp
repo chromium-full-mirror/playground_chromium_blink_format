@@ -649,6 +649,13 @@ void DumpRenderTreeChrome::onResponseReceived(void*,
                : "<unknown>",
            responseDescription.data());
   }
+
+  if (!done && gLayoutTestController->dumpResourceResponseMIMETypes()) {
+    printf(
+        "%s has MIME type %s\n",
+        KURL(ParsedURLString, response->url).lastPathComponent().utf8().data(),
+        response->mime_type);
+  }
 }
 
 void DumpRenderTreeChrome::onResourceLoadFinished(void*,

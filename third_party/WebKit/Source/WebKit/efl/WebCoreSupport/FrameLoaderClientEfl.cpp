@@ -194,15 +194,17 @@ void FrameLoaderClientEfl::dispatchWillSendRequest(
 
   Ewk_Frame_Resource_Response* redirectResponse;
   Ewk_Frame_Resource_Response responseBuffer;
-  CString redirectUrl;
+  CString redirectUrl, mimeType;
 
   if (coreResponse.isNull())
     redirectResponse = 0;
   else {
     redirectUrl = coreResponse.url().string().utf8();
+    mimeType = coreResponse.mimeType().utf8();
     responseBuffer.url = redirectUrl.data();
     responseBuffer.status_code = coreResponse.httpStatusCode();
     responseBuffer.identifier = identifier;
+    responseBuffer.mime_type = mimeType.data();
     redirectResponse = &responseBuffer;
   }
 
@@ -281,8 +283,9 @@ void FrameLoaderClientEfl::dispatchDidReceiveResponse(
 
   m_response = coreResponse;
 
+  CString mimeType = coreResponse.mimeType().utf8();
   Ewk_Frame_Resource_Response response = {0, coreResponse.httpStatusCode(),
-                                          identifier};
+                                          identifier, mimeType.data()};
   CString url = coreResponse.url().string().utf8();
   response.url = url.data();
 
