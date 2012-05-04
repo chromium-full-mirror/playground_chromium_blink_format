@@ -68,6 +68,4 @@ void WebContentLayerImpl::paintContents(GraphicsContext& gc,
   m_contentClient->paintContents(canvas, WebRect(clip));
 }
 
-void WebContentLayerImpl::didScroll(const WebCore::IntSize&) {}
-
 }  // namespace WebKit

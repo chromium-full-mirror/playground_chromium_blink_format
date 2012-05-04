@@ -154,11 +154,7 @@ class LayerChromium : public RefCounted<LayerChromium>,
   void setScrollPosition(const IntPoint&);
   const IntPoint& scrollPosition() const { return m_scrollPosition; }
 
-  void setMaxScrollPosition(const IntSize&);
-  const IntSize& maxScrollPosition() const { return m_maxScrollPosition; }
-
   void setScrollable(bool);
-  bool scrollable() const { return m_scrollable; }
   void setShouldScrollOnMainThread(bool);
   void setHaveWheelEventHandlers(bool);
   const Region& nonFastScrollableRegion() { return m_nonFastScrollableRegion; }
@@ -166,7 +162,6 @@ class LayerChromium : public RefCounted<LayerChromium>,
   void setNonFastScrollableRegionChanged() {
     m_nonFastScrollableRegionChanged = true;
   }
-  virtual void scrollBy(const IntSize&) {}
 
   void setDrawCheckerboardForMissingTiles(bool);
   bool drawCheckerboardForMissingTiles() const {
@@ -364,7 +359,6 @@ class LayerChromium : public RefCounted<LayerChromium>,
   IntSize m_bounds;
   IntRect m_visibleLayerRect;
   IntPoint m_scrollPosition;
-  IntSize m_maxScrollPosition;
   bool m_scrollable;
   bool m_shouldScrollOnMainThread;
   bool m_haveWheelEventHandlers;
