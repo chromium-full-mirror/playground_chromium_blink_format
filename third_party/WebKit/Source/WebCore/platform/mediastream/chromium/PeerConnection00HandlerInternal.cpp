@@ -130,7 +130,7 @@ PeerConnection00HandlerInternal::remoteDescription() {
 bool PeerConnection00HandlerInternal::startIce(
     PassRefPtr<IceOptions> iceOptions) {
   if (!m_webHandler)
-    return false;
+    return true;
 
   return m_webHandler->startIce(iceOptions);
 }
