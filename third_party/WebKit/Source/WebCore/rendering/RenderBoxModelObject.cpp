@@ -2205,20 +2205,20 @@ void RenderBoxModelObject::paintBorder(const PaintInfo& info,
   bool haveAlphaColor = false;
   bool haveAllSolidEdges = true;
   bool haveAllDoubleEdges = true;
-  bool allEdgesVisible = true;
+  int numEdgesVisible = 4;
   bool allEdgesShareColor = true;
   int firstVisibleEdge = -1;
 
   for (int i = BSTop; i <= BSLeft; ++i) {
     const BorderEdge& currEdge = edges[i];
     if (currEdge.presentButInvisible()) {
-      allEdgesVisible = false;
+      --numEdgesVisible;
       allEdgesShareColor = false;
       continue;
     }
 
     if (!currEdge.width) {
-      allEdgesVisible = false;
+      --numEdgesVisible;
       continue;
     }
 
@@ -2248,7 +2248,7 @@ void RenderBoxModelObject::paintBorder(const PaintInfo& info,
   if ((haveAllSolidEdges || haveAllDoubleEdges) && allEdgesShareColor &&
       innerBorder.isRenderable()) {
     // Fast path for drawing all solid edges and all unrounded double edges
-    if (allEdgesVisible && (outerBorder.isRounded() || haveAlphaColor) &&
+    if (numEdgesVisible == 4 && (outerBorder.isRounded() || haveAlphaColor) &&
         (haveAllSolidEdges ||
          (!outerBorder.isRounded() && !innerBorder.isRounded()))) {
       Path path;
@@ -2312,7 +2312,7 @@ void RenderBoxModelObject::paintBorder(const PaintInfo& info,
       return;
     }
     // Avoid creating transparent layers
-    if (haveAllSolidEdges && !allEdgesVisible && !outerBorder.isRounded() &&
+    if (haveAllSolidEdges && numEdgesVisible != 4 && !outerBorder.isRounded() &&
         haveAlphaColor) {
       Path path;
 
@@ -2346,7 +2346,9 @@ void RenderBoxModelObject::paintBorder(const PaintInfo& info,
       graphicsContext->clipOutRoundedRect(innerBorder);
   }
 
-  bool antialias = shouldAntialiasLines(graphicsContext);
+  // If only one edge visible antialiasing doesn't create seams
+  bool antialias =
+      shouldAntialiasLines(graphicsContext) || numEdgesVisible == 1;
   if (haveAlphaColor)
     paintTranslucentBorderSides(
         graphicsContext, style, outerBorder, innerBorder, edges, bleedAvoidance,
