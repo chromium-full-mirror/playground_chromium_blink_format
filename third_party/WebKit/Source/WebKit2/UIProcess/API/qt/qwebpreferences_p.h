@@ -33,6 +33,8 @@ class QWEBKIT_EXPORT QWebPreferences : public QObject {
 
   Q_PROPERTY(bool autoLoadImages READ autoLoadImages WRITE setAutoLoadImages
                  NOTIFY autoLoadImagesChanged FINAL)
+  Q_PROPERTY(bool fullScreenEnabled READ fullScreenEnabled WRITE
+                 setFullScreenEnabled NOTIFY fullScreenEnabledChanged FINAL)
   Q_PROPERTY(bool javascriptEnabled READ javascriptEnabled WRITE
                  setJavascriptEnabled NOTIFY javascriptEnabledChanged FINAL)
   Q_PROPERTY(bool pluginsEnabled READ pluginsEnabled WRITE setPluginsEnabled
@@ -83,6 +85,9 @@ class QWEBKIT_EXPORT QWebPreferences : public QObject {
 
   bool autoLoadImages() const;
   void setAutoLoadImages(bool enable);
+
+  bool fullScreenEnabled() const;
+  void setFullScreenEnabled(bool enable);
 
   bool javascriptEnabled() const;
   void setJavascriptEnabled(bool enable);
@@ -144,6 +149,7 @@ class QWEBKIT_EXPORT QWebPreferences : public QObject {
  Q_SIGNALS:
   void autoLoadImagesChanged();
   void pluginsEnabledChanged();
+  void fullScreenEnabledChanged();
   void javascriptEnabledChanged();
   void offlineWebApplicationCacheEnabledChanged();
   void localStorageEnabledChanged();

@@ -382,6 +382,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void proxyAuthenticationDialogChanged();
   void userAgentChanged();
   void devicePixelRatioChanged();
+  void enterFullScreenRequested();
+  void exitFullScreenRequested();
 
  private:
   QQuickWebView* q_ptr;
