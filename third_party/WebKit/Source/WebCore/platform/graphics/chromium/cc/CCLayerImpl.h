@@ -279,6 +279,8 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
 
   String layerTreeAsText() const;
 
+  void setStackingOrderChanged(bool);
+
   bool layerPropertyChanged() const { return m_layerPropertyChanged; }
   void resetAllChangeTrackingForSubtree();
 
