@@ -709,7 +709,7 @@ void Connection::enqueueIncomingMessage(IncomingMessage& incomingMessage) {
   MutexLocker locker(m_incomingMessagesLock);
   m_incomingMessages.append(incomingMessage);
 
-  m_clientRunLoop->dispatch(bind(&Connection::dispatchMessages, this));
+  m_clientRunLoop->dispatch(bind(&Connection::dispatchOneMessage, this));
 }
 
 void Connection::dispatchMessage(IncomingMessage& message) {
@@ -746,20 +746,18 @@ void Connection::dispatchMessage(IncomingMessage& message) {
   m_didReceiveInvalidMessage = oldDidReceiveInvalidMessage;
 }
 
-void Connection::dispatchMessages() {
-  while (true) {
-    IncomingMessage incomingMessage;
+void Connection::dispatchOneMessage() {
+  IncomingMessage incomingMessage;
 
-    {
-      MutexLocker locker(m_incomingMessagesLock);
-      if (m_incomingMessages.isEmpty())
-        break;
+  {
+    MutexLocker locker(m_incomingMessagesLock);
+    if (m_incomingMessages.isEmpty())
+      return;
 
-      incomingMessage = m_incomingMessages.takeFirst();
-    }
-
-    dispatchMessage(incomingMessage);
+    incomingMessage = m_incomingMessages.takeFirst();
   }
+
+  dispatchMessage(incomingMessage);
 }
 
 }  // namespace CoreIPC
