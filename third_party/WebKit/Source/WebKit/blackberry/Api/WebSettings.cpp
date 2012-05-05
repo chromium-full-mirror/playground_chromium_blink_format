@@ -68,6 +68,9 @@ DEFINE_STATIC_LOCAL(String,
                     BlackBerryOverZoomColor,
                     ("BlackBerryOverZoomColor"));
 DEFINE_STATIC_LOCAL(String,
+                    BlackBerryOverScrollImagePath,
+                    ("BlackBerryOverScrollImagePath"));
+DEFINE_STATIC_LOCAL(String,
                     BlackBerryRenderAnimationsOnScrollOrZoomEnabled,
                     ("BlackBerryRenderAnimationsOnScrollOrZoomEnabled"));
 DEFINE_STATIC_LOCAL(String,
@@ -226,6 +229,7 @@ WebSettings* WebSettings::standardSettings() {
   settings->m_private->setUnsigned(BlackBerryMaxPluginInstances, 1);
   settings->m_private->setUnsigned(BlackBerryOverZoomColor,
                                    WebCore::Color::white);
+  settings->m_private->setString(BlackBerryOverScrollImagePath, "");
   settings->m_private->setBoolean(BlackBerryScrollbarsEnabled, true);
 
   // FIXME: We should detect whether we are embedded in a browser or an email
@@ -660,6 +664,14 @@ unsigned WebSettings::overZoomColor() const {
 
 void WebSettings::setOverZoomColor(unsigned color) {
   m_private->setUnsigned(BlackBerryOverZoomColor, color);
+}
+
+WebString WebSettings::overScrollImagePath() const {
+  return m_private->getString(BlackBerryOverScrollImagePath);
+}
+
+void WebSettings::setOverScrollImagePath(const char* path) {
+  m_private->setString(BlackBerryOverScrollImagePath, path);
 }
 
 unsigned WebSettings::backgroundColor() const {
