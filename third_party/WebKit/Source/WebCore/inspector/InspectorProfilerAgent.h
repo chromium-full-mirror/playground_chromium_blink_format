@@ -106,11 +106,11 @@ class InspectorProfilerAgent
       bool incrementProfileNumber = false);
   virtual void getProfileHeaders(
       ErrorString*,
-      RefPtr<TypeBuilder::Array<InspectorObject>>& headers);
+      RefPtr<TypeBuilder::Array<TypeBuilder::Profiler::ProfileHeader>>&);
   virtual void getProfile(ErrorString*,
                           const String& type,
                           int uid,
-                          RefPtr<InspectorObject>& profileObject);
+                          RefPtr<TypeBuilder::Profiler::Profile>&);
   virtual void removeProfile(ErrorString*, const String& type, int uid);
 
   virtual void setFrontend(InspectorFrontend*);
@@ -141,9 +141,10 @@ class InspectorProfilerAgent
   void resetFrontendProfiles();
   void restoreEnablement();
 
-  PassRefPtr<InspectorObject> createProfileHeader(const ScriptProfile& profile);
-  PassRefPtr<InspectorObject> createSnapshotHeader(
-      const ScriptHeapSnapshot& snapshot);
+  PassRefPtr<TypeBuilder::Profiler::ProfileHeader> createProfileHeader(
+      const ScriptProfile&);
+  PassRefPtr<TypeBuilder::Profiler::ProfileHeader> createSnapshotHeader(
+      const ScriptHeapSnapshot&);
 
   InspectorConsoleAgent* m_consoleAgent;
   InjectedScriptManager* m_injectedScriptManager;

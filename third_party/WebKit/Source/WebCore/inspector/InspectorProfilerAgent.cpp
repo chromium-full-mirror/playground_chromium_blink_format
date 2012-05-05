@@ -206,23 +206,25 @@ void InspectorProfilerAgent::collectGarbage(WebCore::ErrorString*) {
   ScriptProfiler::collectGarbage();
 }
 
-PassRefPtr<InspectorObject> InspectorProfilerAgent::createProfileHeader(
-    const ScriptProfile& profile) {
-  RefPtr<InspectorObject> header = InspectorObject::create();
-  header->setString("title", profile.title());
-  header->setNumber("uid", profile.uid());
-  header->setString("typeId", String(CPUProfileType));
-  return header;
+PassRefPtr<TypeBuilder::Profiler::ProfileHeader>
+InspectorProfilerAgent::createProfileHeader(const ScriptProfile& profile) {
+  return TypeBuilder::Profiler::ProfileHeader::create()
+      .setTypeId(TypeBuilder::Profiler::ProfileHeader::TypeId::CPU)
+      .setUid(profile.uid())
+      .setTitle(profile.title())
+      .release();
 }
 
-PassRefPtr<InspectorObject> InspectorProfilerAgent::createSnapshotHeader(
+PassRefPtr<TypeBuilder::Profiler::ProfileHeader>
+InspectorProfilerAgent::createSnapshotHeader(
     const ScriptHeapSnapshot& snapshot) {
-  RefPtr<InspectorObject> header = InspectorObject::create();
-  header->setString("title", snapshot.title());
-  header->setNumber("uid", snapshot.uid());
-  header->setString("typeId", String(HeapProfileType));
-  header->setNumber("maxJSObjectId", snapshot.maxSnapshotJSObjectId());
-  return header;
+  RefPtr<TypeBuilder::Profiler::ProfileHeader> header =
+      TypeBuilder::Profiler::ProfileHeader::create()
+          .setTypeId(TypeBuilder::Profiler::ProfileHeader::TypeId::HEAP)
+          .setUid(snapshot.uid())
+          .setTitle(snapshot.title());
+  header->setMaxJSObjectId(snapshot.maxSnapshotJSObjectId());
+  return header.release();
 }
 
 void InspectorProfilerAgent::causesRecompilation(ErrorString*, bool* result) {
@@ -275,8 +277,8 @@ String InspectorProfilerAgent::getCurrentUserInitiatedProfileName(
 
 void InspectorProfilerAgent::getProfileHeaders(
     ErrorString*,
-    RefPtr<TypeBuilder::Array<InspectorObject>>& headers) {
-  headers = TypeBuilder::Array<InspectorObject>::create();
+    RefPtr<TypeBuilder::Array<TypeBuilder::Profiler::ProfileHeader>>& headers) {
+  headers = TypeBuilder::Array<TypeBuilder::Profiler::ProfileHeader>::create();
 
   ProfilesMap::iterator profilesEnd = m_profiles.end();
   for (ProfilesMap::iterator it = m_profiles.begin(); it != profilesEnd; ++it)
@@ -309,23 +311,22 @@ void InspectorProfilerAgent::getProfile(
     ErrorString*,
     const String& type,
     int rawUid,
-    RefPtr<InspectorObject>& profileObject) {
+    RefPtr<TypeBuilder::Profiler::Profile>& profileObject) {
   unsigned uid = static_cast<unsigned>(rawUid);
   if (type == CPUProfileType) {
     ProfilesMap::iterator it = m_profiles.find(uid);
     if (it != m_profiles.end()) {
-      profileObject = createProfileHeader(*it->second);
-      profileObject->setObject("head",
-                               it->second->buildInspectorObjectForHead());
+      profileObject = TypeBuilder::Profiler::Profile::create();
+      profileObject->setHead(it->second->buildInspectorObjectForHead());
       if (it->second->bottomUpHead())
-        profileObject->setObject(
-            "bottomUpHead", it->second->buildInspectorObjectForBottomUpHead());
+        profileObject->setBottomUpHead(
+            it->second->buildInspectorObjectForBottomUpHead());
     }
   } else if (type == HeapProfileType) {
     HeapSnapshotsMap::iterator it = m_snapshots.find(uid);
     if (it != m_snapshots.end()) {
       RefPtr<ScriptHeapSnapshot> snapshot = it->second;
-      profileObject = createSnapshotHeader(*snapshot);
+      profileObject = TypeBuilder::Profiler::Profile::create();
       if (m_frontend) {
         OutputStream stream(m_frontend, uid);
         snapshot->writeJSON(&stream);
