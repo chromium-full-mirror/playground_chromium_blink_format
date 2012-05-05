@@ -2177,7 +2177,7 @@ void IconDatabase::setIconURLForPageURLInSQLDatabase(const String& iconURL,
   if (!iconID) {
     LOG_ERROR("Failed to establish an ID for iconURL %s",
               urlForLogging(iconURL).ascii().data());
-    ASSERT(false);
+    ASSERT_NOT_REACHED();
     return;
   }
 
@@ -2195,7 +2195,7 @@ void IconDatabase::setIconIDForPageURLInSQLDatabase(int64_t iconID,
 
   int result = m_setIconIDForPageURLStatement->step();
   if (result != SQLResultDone) {
-    ASSERT(false);
+    ASSERT_NOT_REACHED();
     LOG_ERROR("setIconIDForPageURLQuery failed for url %s",
               urlForLogging(pageURL).ascii().data());
   }

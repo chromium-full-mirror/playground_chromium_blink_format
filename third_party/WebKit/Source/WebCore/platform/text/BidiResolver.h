@@ -907,7 +907,7 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
                                                              : EuropeanNumber;
             break;
           default:
-            ASSERT(false);
+            ASSERT_NOT_REACHED();
         }
         appendRun();
       }
