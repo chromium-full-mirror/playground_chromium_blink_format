@@ -245,6 +245,11 @@ WK_EXPORT void WKPreferencesSetJavaEnabledForLocalFiles(
 WK_EXPORT bool WKPreferencesGetJavaEnabledForLocalFiles(
     WKPreferencesRef preferences);
 
+// Defaults to true.
+WK_EXPORT void WKPreferencesSetRequestAnimationFrameEnabled(WKPreferencesRef,
+                                                            bool);
+WK_EXPORT bool WKPreferencesGetRequestAnimationFrameEnabled(WKPreferencesRef);
+
 WK_EXPORT void WKPreferencesResetTestRunnerOverrides(
     WKPreferencesRef preferencesRef);
 

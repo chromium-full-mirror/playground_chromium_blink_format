@@ -783,6 +783,13 @@ class Settings {
     return m_incrementalRenderingSuppressionTimeoutInSeconds;
   }
 
+  void setRequestAnimationFrameEnabled(bool enabled) {
+    m_requestAnimationFrameEnabled = enabled;
+  }
+  bool requestAnimationFrameEnabled() const {
+    return m_requestAnimationFrameEnabled;
+  }
+
 #if USE(JSC)
   static void setShouldRespectPriorityInCSSAttributeSetters(bool);
   static bool shouldRespectPriorityInCSSAttributeSetters();
@@ -950,6 +957,7 @@ class Settings {
   bool m_threadedAnimationEnabled : 1;
   bool m_shouldRespectImageOrientation : 1;
   bool m_wantsBalancedSetDefersLoadingBehavior : 1;
+  bool m_requestAnimationFrameEnabled : 1;
 
   Timer<Settings> m_loadsImagesAutomaticallyTimer;
   void loadsImagesAutomaticallyTimerFired(Timer<Settings>*);

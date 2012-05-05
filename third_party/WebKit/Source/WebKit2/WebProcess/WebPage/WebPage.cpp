@@ -2098,6 +2098,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getBoolValueForKey(WebPreferencesKey::mockScrollbarsEnabledKey()));
   settings->setHyperlinkAuditingEnabled(store.getBoolValueForKey(
       WebPreferencesKey::hyperlinkAuditingEnabledKey()));
+  settings->setRequestAnimationFrameEnabled(store.getBoolValueForKey(
+      WebPreferencesKey::requestAnimationFrameEnabledKey()));
 
 // <rdar://problem/10697417>: It is necessary to force compositing when
 // accelerate drawing
