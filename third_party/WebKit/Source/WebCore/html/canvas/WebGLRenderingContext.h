@@ -107,7 +107,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                          GC3Denum dstAlpha);
 
   void bufferData(GC3Denum target,
-                  long long size,
+                  GC3Dsizeiptr size,
                   GC3Denum usage,
                   ExceptionCode&);
   void bufferData(GC3Denum target,
@@ -119,11 +119,11 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                   GC3Denum usage,
                   ExceptionCode&);
   void bufferSubData(GC3Denum target,
-                     long long offset,
+                     GC3Dintptr offset,
                      ArrayBuffer* data,
                      ExceptionCode&);
   void bufferSubData(GC3Denum target,
-                     long long offset,
+                     GC3Dintptr offset,
                      ArrayBufferView* data,
                      ExceptionCode&);
 
@@ -203,7 +203,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   void drawElements(GC3Denum mode,
                     GC3Dsizei count,
                     GC3Denum type,
-                    long long offset,
+                    GC3Dintptr offset,
                     ExceptionCode&);
 
   void enable(GC3Denum cap);
@@ -268,7 +268,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                                                       const String&,
                                                       ExceptionCode&);
   WebGLGetInfo getVertexAttrib(GC3Duint index, GC3Denum pname, ExceptionCode&);
-  long long getVertexAttribOffset(GC3Duint index, GC3Denum pname);
+  GC3Dsizeiptr getVertexAttribOffset(GC3Duint index, GC3Denum pname);
 
   void hint(GC3Denum target, GC3Denum mode);
   GC3Dboolean isBuffer(WebGLBuffer*);
@@ -546,7 +546,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                            GC3Denum type,
                            GC3Dboolean normalized,
                            GC3Dsizei stride,
-                           long long offset,
+                           GC3Dintptr offset,
                            ExceptionCode&);
 
   void viewport(GC3Dint x, GC3Dint y, GC3Dsizei width, GC3Dsizei height);

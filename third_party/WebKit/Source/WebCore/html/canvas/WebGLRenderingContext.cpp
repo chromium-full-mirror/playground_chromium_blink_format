@@ -1079,7 +1079,7 @@ void WebGLRenderingContext::blendFuncSeparate(GC3Denum srcRGB,
 }
 
 void WebGLRenderingContext::bufferData(GC3Denum target,
-                                       long long size,
+                                       GC3Dsizeiptr size,
                                        GC3Denum usage,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
@@ -1163,7 +1163,7 @@ void WebGLRenderingContext::bufferData(GC3Denum target,
 }
 
 void WebGLRenderingContext::bufferSubData(GC3Denum target,
-                                          long long offset,
+                                          GC3Dintptr offset,
                                           ArrayBuffer* data,
                                           ExceptionCode& ec) {
   UNUSED_PARAM(ec);
@@ -1193,7 +1193,7 @@ void WebGLRenderingContext::bufferSubData(GC3Denum target,
 }
 
 void WebGLRenderingContext::bufferSubData(GC3Denum target,
-                                          long long offset,
+                                          GC3Dintptr offset,
                                           ArrayBufferView* data,
                                           ExceptionCode& ec) {
   UNUSED_PARAM(ec);
@@ -2074,7 +2074,7 @@ void WebGLRenderingContext::drawArrays(GC3Denum mode,
 void WebGLRenderingContext::drawElements(GC3Denum mode,
                                          GC3Dsizei count,
                                          GC3Denum type,
-                                         long long offset,
+                                         GC3Dintptr offset,
                                          ExceptionCode& ec) {
   UNUSED_PARAM(ec);
 
@@ -3359,8 +3359,8 @@ WebGLGetInfo WebGLRenderingContext::getVertexAttrib(GC3Duint index,
   }
 }
 
-long long WebGLRenderingContext::getVertexAttribOffset(GC3Duint index,
-                                                       GC3Denum pname) {
+GC3Dsizeiptr WebGLRenderingContext::getVertexAttribOffset(GC3Duint index,
+                                                          GC3Denum pname) {
   if (isContextLost())
     return 0;
   GC3Dsizeiptr result = m_context->getVertexAttribOffset(index, pname);
@@ -4838,7 +4838,7 @@ void WebGLRenderingContext::vertexAttribPointer(GC3Duint index,
                                                 GC3Denum type,
                                                 GC3Dboolean normalized,
                                                 GC3Dsizei stride,
-                                                long long offset,
+                                                GC3Dintptr offset,
                                                 ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   if (isContextLost())
