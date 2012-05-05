@@ -108,8 +108,6 @@ class InlineBox {
                            LayoutUnit lineTop,
                            LayoutUnit lineBottom);
 
-  InlineBox* next() const { return m_next; }
-
   // Overloaded new operator.
   void* operator new(size_t, RenderArena*);
 
