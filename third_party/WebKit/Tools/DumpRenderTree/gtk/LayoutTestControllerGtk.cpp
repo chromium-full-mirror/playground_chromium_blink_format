@@ -155,10 +155,6 @@ JSRetainPtr<JSStringRef> LayoutTestController::pageProperty(
   return propertyValue;
 }
 
-bool LayoutTestController::isPageBoxVisible(int pageNumber) const {
-  return DumpRenderTreeSupportGtk::isPageBoxVisible(mainFrame, pageNumber);
-}
-
 JSRetainPtr<JSStringRef> LayoutTestController::pageSizeAndMarginsInPixels(
     int pageNumber,
     int width,

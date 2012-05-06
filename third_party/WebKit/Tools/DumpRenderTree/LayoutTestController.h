@@ -89,7 +89,6 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
                                                       int marginRight,
                                                       int marginBottom,
                                                       int marginLeft) const;
-  bool isPageBoxVisible(int pageNumber) const;
   JSStringRef pathToLocalResource(JSContextRef, JSStringRef url);
   void queueBackNavigation(int howFarBackward);
   void queueForwardNavigation(int howFarForward);

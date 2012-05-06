@@ -924,11 +924,6 @@ void LayoutTestController::evaluateScriptInIsolatedWorld(
       m_drt->webPage()->mainFrame(), worldID, script);
 }
 
-bool LayoutTestController::isPageBoxVisible(int pageIndex) {
-  return DumpRenderTreeSupportQt::isPageBoxVisible(
-      m_drt->webPage()->mainFrame(), pageIndex);
-}
-
 QString LayoutTestController::pageSizeAndMarginsInPixels(int pageIndex,
                                                          int width,
                                                          int height,

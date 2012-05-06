@@ -236,8 +236,6 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
 
   static void setCustomPolicyDelegate(bool enabled, bool permissive);
 
-  static bool isPageBoxVisible(QWebFrame* frame, int pageIndex);
-
   static QString pageSizeAndMarginsInPixels(QWebFrame* frame,
                                             int pageIndex,
                                             int width,

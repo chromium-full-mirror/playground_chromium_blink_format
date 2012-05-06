@@ -77,7 +77,6 @@ class DumpRenderTreeSupportGtk {
   static WTF::CString pageProperty(WebKitWebFrame*,
                                    const char* propertyName,
                                    int pageNumber);
-  static bool isPageBoxVisible(WebKitWebFrame*, int pageNumber);
   static WTF::CString pageSizeAndMarginsInPixels(WebKitWebFrame*,
                                                  int pageNumber,
                                                  int width,

@@ -1418,11 +1418,6 @@ void LayoutTestController::apiTestNewWindowDataLoadBaseURL(
     JSStringRef utf8Data,
     JSStringRef baseURL) {}
 
-bool LayoutTestController::isPageBoxVisible(int pageNumber) const {
-  // FIXME: implement
-  return false;
-}
-
 JSRetainPtr<JSStringRef> LayoutTestController::pageSizeAndMarginsInPixels(
     int pageNumber,
     int width,

@@ -508,11 +508,6 @@ JSRetainPtr<JSStringRef> LayoutTestController::pageProperty(
   return 0;
 }
 
-bool LayoutTestController::isPageBoxVisible(int pageNumber) const {
-  // FIXME: Implement
-  return true;
-}
-
 JSRetainPtr<JSStringRef> LayoutTestController::pageSizeAndMarginsInPixels(
     int pageNumber,
     int width,

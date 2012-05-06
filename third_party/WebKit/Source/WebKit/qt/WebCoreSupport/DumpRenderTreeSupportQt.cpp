@@ -985,12 +985,6 @@ void DumpRenderTreeSupportQt::evaluateScriptInIsolatedWorld(
 #endif
 }
 
-bool DumpRenderTreeSupportQt::isPageBoxVisible(QWebFrame* frame,
-                                               int pageIndex) {
-  WebCore::Frame* coreFrame = QWebFramePrivate::core(frame);
-  return coreFrame->document()->isPageBoxVisible(pageIndex);
-}
-
 QString DumpRenderTreeSupportQt::pageSizeAndMarginsInPixels(QWebFrame* frame,
                                                             int pageIndex,
                                                             int width,
