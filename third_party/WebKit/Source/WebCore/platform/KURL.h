@@ -164,6 +164,7 @@ class KURL {
   bool protocolIsData() const { return protocolIs("data"); }
   bool protocolIsInHTTPFamily() const;
   bool isLocalFile() const;
+  bool isBlankURL() const;
 
   bool setProtocol(const String&);
   void setHost(const String&);
