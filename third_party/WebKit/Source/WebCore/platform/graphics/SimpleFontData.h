@@ -204,6 +204,7 @@ class SimpleFontData : public FontData {
   const SimpleFontData* getCompositeFontReferenceFontData(NSFont* key) const;
   NSFont* getNSFont() const { return m_platformData.font(); }
 #elif (PLATFORM(WX) && OS(DARWIN))
+  const SimpleFontData* getCompositeFontReferenceFontData(NSFont* key) const;
   NSFont* getNSFont() const { return m_platformData.nsFont(); }
 #endif
 
