@@ -49,6 +49,8 @@ class CSSPageRule : public CSSRule {
 
   String cssText() const;
 
+  void reattach(StyleRulePage*);
+
  private:
   CSSPageRule(StyleRulePage*, CSSStyleSheet*);
 
