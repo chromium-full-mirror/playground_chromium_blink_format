@@ -44,6 +44,7 @@
 
 namespace WebCore {
 class Event;
+class InspectorClient;
 class InspectorFrontend;
 class InspectorState;
 class InstrumentingAgents;
@@ -61,12 +62,18 @@ class InspectorTimelineAgent
 
  public:
   enum InspectorType { PageInspector, WorkerInspector };
+  enum FrameInstrumentationSupport {
+    FrameInstrumentationNotSupported,
+    FrameInstrumentationSupported
+  };
+
   static PassOwnPtr<InspectorTimelineAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorState* state,
-      InspectorType type) {
-    return adoptPtr(
-        new InspectorTimelineAgent(instrumentingAgents, state, type));
+      InspectorType type,
+      FrameInstrumentationSupport frameInstrumentationSupport) {
+    return adoptPtr(new InspectorTimelineAgent(instrumentingAgents, state, type,
+                                               frameInstrumentationSupport));
   }
 
   ~InspectorTimelineAgent();
@@ -78,6 +85,7 @@ class InspectorTimelineAgent
   virtual void start(ErrorString*, const int* maxCallStackDepth);
   virtual void stop(ErrorString*);
   virtual void setIncludeMemoryDetails(ErrorString*, bool);
+  virtual void supportsFrameInstrumentation(ErrorString*, bool*);
 
   int id() const { return m_id; }
 
@@ -158,7 +166,10 @@ class InspectorTimelineAgent
     bool cancelable;
   };
 
-  InspectorTimelineAgent(InstrumentingAgents*, InspectorState*, InspectorType);
+  InspectorTimelineAgent(InstrumentingAgents*,
+                         InspectorState*,
+                         InspectorType,
+                         FrameInstrumentationSupport);
 
   void pushCurrentRecord(PassRefPtr<InspectorObject>,
                          const String& type,
@@ -201,6 +212,7 @@ class InspectorTimelineAgent
   GCEvents m_gcEvents;
   int m_maxCallStackDepth;
   InspectorType m_inspectorType;
+  FrameInstrumentationSupport m_frameInstrumentationSupport;
 };
 
 }  // namespace WebCore

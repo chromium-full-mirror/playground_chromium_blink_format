@@ -127,9 +127,12 @@ InspectorController::InspectorController(Page* page,
   m_agents.append(domStorageAgentPtr.release());
   m_agents.append(InspectorMemoryAgent::create(
       m_instrumentingAgents.get(), m_state.get(), m_page, m_domAgent));
-  m_agents.append(
-      InspectorTimelineAgent::create(m_instrumentingAgents.get(), m_state.get(),
-                                     InspectorTimelineAgent::PageInspector));
+  m_agents.append(InspectorTimelineAgent::create(
+      m_instrumentingAgents.get(), m_state.get(),
+      InspectorTimelineAgent::PageInspector,
+      inspectorClient->supportsFrameInstrumentation()
+          ? InspectorTimelineAgent::FrameInstrumentationSupported
+          : InspectorTimelineAgent::FrameInstrumentationNotSupported));
   m_agents.append(InspectorApplicationCacheAgent::create(
       m_instrumentingAgents.get(), m_state.get(), pageAgent));
 
