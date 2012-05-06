@@ -42,7 +42,7 @@ using namespace std;
 
 namespace WebCore {
 
-ICULocale::ICULocale(const char* locale)
+LocaleICU::LocaleICU(const char* locale)
     : m_locale(locale),
       m_numberFormat(0),
       m_shortDateFormat(0),
@@ -55,26 +55,26 @@ ICULocale::ICULocale(const char* locale)
 {
 }
 
-ICULocale::~ICULocale() {
+LocaleICU::~LocaleICU() {
   unum_close(m_numberFormat);
   udat_close(m_shortDateFormat);
 }
 
-PassOwnPtr<ICULocale> ICULocale::create(const char* localeString) {
-  return adoptPtr(new ICULocale(localeString));
+PassOwnPtr<LocaleICU> LocaleICU::create(const char* localeString) {
+  return adoptPtr(new LocaleICU(localeString));
 }
 
-PassOwnPtr<ICULocale> ICULocale::createForCurrentLocale() {
-  return adoptPtr(new ICULocale(0));
+PassOwnPtr<LocaleICU> LocaleICU::createForCurrentLocale() {
+  return adoptPtr(new LocaleICU(0));
 }
 
-ICULocale* ICULocale::currentLocale() {
-  static ICULocale* currentICULocale =
-      ICULocale::createForCurrentLocale().leakPtr();
-  return currentICULocale;
+LocaleICU* LocaleICU::currentLocale() {
+  static LocaleICU* currentLocale =
+      LocaleICU::createForCurrentLocale().leakPtr();
+  return currentLocale;
 }
 
-void ICULocale::setDecimalSymbol(unsigned index, UNumberFormatSymbol symbol) {
+void LocaleICU::setDecimalSymbol(unsigned index, UNumberFormatSymbol symbol) {
   UErrorCode status = U_ZERO_ERROR;
   int32_t bufferLength = unum_getSymbol(m_numberFormat, symbol, 0, 0, &status);
   ASSERT(U_SUCCESS(status) || status == U_BUFFER_OVERFLOW_ERROR);
@@ -88,7 +88,7 @@ void ICULocale::setDecimalSymbol(unsigned index, UNumberFormatSymbol symbol) {
   m_decimalSymbols[index] = String::adopt(buffer);
 }
 
-void ICULocale::setDecimalTextAttribute(String& destination,
+void LocaleICU::setDecimalTextAttribute(String& destination,
                                         UNumberFormatTextAttribute tag) {
   UErrorCode status = U_ZERO_ERROR;
   int32_t bufferLength =
@@ -106,7 +106,7 @@ void ICULocale::setDecimalTextAttribute(String& destination,
   destination = String::adopt(buffer);
 }
 
-void ICULocale::initializeDecimalFormat() {
+void LocaleICU::initializeDecimalFormat() {
   if (m_didCreateDecimalFormat)
     return;
   m_didCreateDecimalFormat = true;
@@ -135,7 +135,7 @@ void ICULocale::initializeDecimalFormat() {
          !m_negativePrefix.isEmpty() || !m_negativeSuffix.isEmpty());
 }
 
-String ICULocale::convertToLocalizedNumber(const String& input) {
+String LocaleICU::convertToLocalizedNumber(const String& input) {
   initializeDecimalFormat();
   if (!m_numberFormat || input.isEmpty())
     return input;
@@ -192,7 +192,7 @@ static bool matches(const String& text, unsigned position, const String& part) {
   return true;
 }
 
-bool ICULocale::detectSignAndGetDigitRange(const String& input,
+bool LocaleICU::detectSignAndGetDigitRange(const String& input,
                                            bool& isNegative,
                                            unsigned& startIndex,
                                            unsigned& endIndex) {
@@ -225,7 +225,7 @@ bool ICULocale::detectSignAndGetDigitRange(const String& input,
   return true;
 }
 
-unsigned ICULocale::matchedDecimalSymbolIndex(const String& input,
+unsigned LocaleICU::matchedDecimalSymbolIndex(const String& input,
                                               unsigned& position) {
   for (unsigned symbolIndex = 0; symbolIndex < DecimalSymbolsSize;
        ++symbolIndex) {
@@ -238,7 +238,7 @@ unsigned ICULocale::matchedDecimalSymbolIndex(const String& input,
   return DecimalSymbolsSize;
 }
 
-String ICULocale::convertFromLocalizedNumber(const String& localized) {
+String LocaleICU::convertFromLocalizedNumber(const String& localized) {
   initializeDecimalFormat();
   String input = localized.stripWhiteSpace();
   if (!m_numberFormat || input.isEmpty())
@@ -271,7 +271,7 @@ String ICULocale::convertFromLocalizedNumber(const String& localized) {
   return builder.toString();
 }
 
-bool ICULocale::initializeShortDateFormat() {
+bool LocaleICU::initializeShortDateFormat() {
   if (m_didCreateShortDateFormat)
     return m_shortDateFormat;
   const UChar gmtTimezone[3] = {'G', 'M', 'T'};
@@ -283,7 +283,7 @@ bool ICULocale::initializeShortDateFormat() {
   return m_shortDateFormat;
 }
 
-double ICULocale::parseLocalizedDate(const String& input) {
+double LocaleICU::parseLocalizedDate(const String& input) {
   if (!initializeShortDateFormat())
     return numeric_limits<double>::quiet_NaN();
   if (input.length() > static_cast<unsigned>(numeric_limits<int32_t>::max()))
@@ -299,7 +299,7 @@ double ICULocale::parseLocalizedDate(const String& input) {
   return date;
 }
 
-String ICULocale::formatLocalizedDate(const DateComponents& dateComponents) {
+String LocaleICU::formatLocalizedDate(const DateComponents& dateComponents) {
   if (!initializeShortDateFormat())
     return String();
   double input = dateComponents.millisecondsSinceEpoch();
@@ -366,7 +366,7 @@ static String localizeFormat(const Vector<UChar>& buffer) {
   return builder.toString();
 }
 
-void ICULocale::initializeLocalizedDateFormatText() {
+void LocaleICU::initializeLocalizedDateFormatText() {
   if (!m_localizedDateFormatText.isNull())
     return;
   m_localizedDateFormatText = String("");
@@ -384,12 +384,12 @@ void ICULocale::initializeLocalizedDateFormatText() {
   m_localizedDateFormatText = localizeFormat(buffer);
 }
 
-String ICULocale::localizedDateFormatText() {
+String LocaleICU::localizedDateFormatText() {
   initializeLocalizedDateFormatText();
   return m_localizedDateFormatText;
 }
 
-PassOwnPtr<Vector<String>> ICULocale::createLabelVector(
+PassOwnPtr<Vector<String>> LocaleICU::createLabelVector(
     UDateFormatSymbolType type,
     int32_t startIndex,
     int32_t size) {
@@ -438,7 +438,7 @@ static PassOwnPtr<Vector<String>> createFallbackWeekDayShortLabels() {
   return labels.release();
 }
 
-void ICULocale::initializeCalendar() {
+void LocaleICU::initializeCalendar() {
   if (m_monthLabels && m_weekDayShortLabels)
     return;
 
@@ -461,17 +461,17 @@ void ICULocale::initializeCalendar() {
     m_weekDayShortLabels = createFallbackWeekDayShortLabels();
 }
 
-const Vector<String>& ICULocale::monthLabels() {
+const Vector<String>& LocaleICU::monthLabels() {
   initializeCalendar();
   return *m_monthLabels;
 }
 
-const Vector<String>& ICULocale::weekDayShortLabels() {
+const Vector<String>& LocaleICU::weekDayShortLabels() {
   initializeCalendar();
   return *m_weekDayShortLabels;
 }
 
-unsigned ICULocale::firstDayOfWeek() {
+unsigned LocaleICU::firstDayOfWeek() {
   initializeCalendar();
   return m_firstDayOfWeek;
 }

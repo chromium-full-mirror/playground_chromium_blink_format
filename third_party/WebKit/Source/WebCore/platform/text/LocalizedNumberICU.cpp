@@ -37,12 +37,12 @@ namespace WebCore {
 
 String convertToLocalizedNumber(const String& canonicalNumberString,
                                 unsigned fractionDigits) {
-  return ICULocale::currentLocale()->convertToLocalizedNumber(
+  return LocaleICU::currentLocale()->convertToLocalizedNumber(
       canonicalNumberString);
 }
 
 String convertFromLocalizedNumber(const String& localizedNumberString) {
-  return ICULocale::currentLocale()->convertFromLocalizedNumber(
+  return LocaleICU::currentLocale()->convertFromLocalizedNumber(
       localizedNumberString);
 }
 
