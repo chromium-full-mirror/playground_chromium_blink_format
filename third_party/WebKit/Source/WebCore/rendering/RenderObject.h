@@ -869,7 +869,8 @@ class RenderObject : public CachedImageClient {
                                Color& underline,
                                Color& overline,
                                Color& linethrough,
-                               bool quirksMode = false);
+                               bool quirksMode = false,
+                               bool firstlineStyle = false);
 
   // Return the RenderBox in the container chain which is responsible for
   // painting this object, or 0

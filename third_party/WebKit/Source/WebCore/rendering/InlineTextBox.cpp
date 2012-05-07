@@ -1112,7 +1112,7 @@ void InlineTextBox::paintDecoration(GraphicsContext* context,
   // Get the text decoration colors.
   Color underline, overline, linethrough;
   renderer()->getTextDecorationColors(deco, underline, overline, linethrough,
-                                      true);
+                                      true, isFirstLineStyle());
 
   // Use a special function for underlines to get the positioning exactly right.
   bool isPrinting = textRenderer()->document()->printing();
