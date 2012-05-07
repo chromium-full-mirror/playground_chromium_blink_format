@@ -36,14 +36,14 @@
 #include "AsyncFileWriterClient.h"
 #include "CrossThreadTask.h"
 #include "platform/WebCString.h"
-#include "platform/WebFileSystem.h"
 #include "WebFileWriter.h"
 #include "WebKit.h"
-#include "platform/WebKitPlatformSupport.h"
 #include "WebWorkerBase.h"
 #include "WorkerContext.h"
 #include "WorkerLoaderProxy.h"
 #include "WorkerThread.h"
+#include <public/Platform.h>
+#include <public/WebFileSystem.h>
 #include <wtf/MainThread.h>
 #include <wtf/Threading.h>
 
@@ -111,7 +111,7 @@ void WorkerFileWriterCallbacksBridge::initOnMainThread(
     const KURL& path) {
   ASSERT(!bridge->m_writer);
   bridge->m_writer =
-      adoptPtr(webKitPlatformSupport()->fileSystem()->createFileWriter(
+      adoptPtr(WebKit::Platform::current()->fileSystem()->createFileWriter(
           path, bridge.get()));
 }
 

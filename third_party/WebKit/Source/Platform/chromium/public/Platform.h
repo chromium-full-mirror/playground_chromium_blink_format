@@ -40,6 +40,7 @@
 namespace WebKit {
 
 class WebAudioBus;
+class WebFileSystem;
 class WebMediaStreamCenter;
 class WebMediaStreamCenterClient;
 class WebMimeRegistry;
@@ -71,6 +72,11 @@ class Platform {
                                             WebAudioDevice::RenderCallback*) {
     return 0;
   }
+
+  // FileSystem ----------------------------------------------------------
+
+  // Must return non-null.
+  virtual WebFileSystem* fileSystem() { return 0; }
 
   // Gamepad -------------------------------------------------------------
 
