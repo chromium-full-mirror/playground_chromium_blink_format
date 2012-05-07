@@ -119,7 +119,7 @@ void PingLoader::reportContentSecurityPolicyViolation(
   request.setTargetType(ResourceRequest::TargetIsSubresource);
 #endif
   request.setHTTPMethod("POST");
-  request.setHTTPContentType("application/x-www-form-urlencoded");
+  request.setHTTPContentType("application/json");
   request.setHTTPBody(report);
   frame->loader()->addExtraFieldsToSubresourceRequest(request);
 
