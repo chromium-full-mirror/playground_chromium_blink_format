@@ -290,8 +290,9 @@ void WorkerMessagingProxy::startWorkerContext(const KURL& scriptURL,
                                               WorkerThreadStartMode startMode) {
   RefPtr<DedicatedWorkerThread> thread = DedicatedWorkerThread::create(
       scriptURL, userAgent, sourceCode, *this, *this, startMode,
-      m_scriptExecutionContext->contentSecurityPolicy()->header(),
-      m_scriptExecutionContext->contentSecurityPolicy()->headerType());
+      m_scriptExecutionContext->contentSecurityPolicy()->deprecatedHeader(),
+      m_scriptExecutionContext->contentSecurityPolicy()
+          ->deprecatedHeaderType());
   workerThreadCreated(thread);
   thread->start();
   InspectorInstrumentation::didStartWorkerContext(
