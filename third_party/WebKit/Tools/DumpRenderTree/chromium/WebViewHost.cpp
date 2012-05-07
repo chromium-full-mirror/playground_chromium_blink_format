@@ -1660,14 +1660,10 @@ void WebViewHost::exitFullScreenNow() {
 }
 
 #if ENABLE(MEDIA_STREAM)
-webkit_support::MediaStreamUtil* WebViewHost::mediaStreamUtil() {
-  return userMediaClientMock();
-}
-
 webkit_support::TestMediaStreamClient* WebViewHost::testMediaStreamClient() {
   if (!m_testMediaStreamClient.get())
     m_testMediaStreamClient =
-        adoptPtr(new webkit_support::TestMediaStreamClient(mediaStreamUtil()));
+        adoptPtr(new webkit_support::TestMediaStreamClient());
   return m_testMediaStreamClient.get();
 }
 #endif

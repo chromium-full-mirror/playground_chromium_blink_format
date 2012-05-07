@@ -404,7 +404,6 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
 
 #if ENABLE(MEDIA_STREAM)
   WebKit::WebUserMediaClientMock* userMediaClientMock();
-  webkit_support::MediaStreamUtil* mediaStreamUtil();
   webkit_support::TestMediaStreamClient* testMediaStreamClient();
 #endif
 
