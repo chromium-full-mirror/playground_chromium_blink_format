@@ -49,7 +49,7 @@ namespace WebKit {
 
 WebFileSystemCallbacksImpl::WebFileSystemCallbacksImpl(
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
-    AsyncFileSystem::Type type,
+    FileSystemType type,
     WebCore::ScriptExecutionContext* context,
     bool synchronous)
     : m_callbacks(callbacks),

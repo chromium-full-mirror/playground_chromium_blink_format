@@ -34,21 +34,21 @@ bool AsyncFileSystem::isAvailable() {
   return false;
 }
 
-bool AsyncFileSystem::isValidType(Type type) {
+bool AsyncFileSystem::isValidType(FileSystemType type) {
   UNUSED_PARAM(type);
 
   notImplemented();
   return false;
 }
 
-PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create(Type type) {
+PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create(FileSystemType type) {
   return adoptPtr(new AsyncFileSystemBlackBerry(type));
 }
 
 void AsyncFileSystem::openFileSystem(
     const String& basePath,
     const String& storageIdentifier,
-    Type type,
+    FileSystemType type,
     bool,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(basePath);
@@ -61,7 +61,7 @@ void AsyncFileSystem::openFileSystem(
 }
 
 bool AsyncFileSystem::crackFileSystemURL(const KURL& url,
-                                         AsyncFileSystem::Type& type,
+                                         FileSystemType& type,
                                          String& filePath) {
   UNUSED_PARAM(url);
   UNUSED_PARAM(type);
@@ -71,7 +71,7 @@ bool AsyncFileSystem::crackFileSystemURL(const KURL& url,
   return false;
 }
 
-AsyncFileSystemBlackBerry::AsyncFileSystemBlackBerry(AsyncFileSystem::Type type)
+AsyncFileSystemBlackBerry::AsyncFileSystemBlackBerry(FileSystemType type)
     : AsyncFileSystem(type) {
   notImplemented();
 }

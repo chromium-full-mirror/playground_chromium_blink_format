@@ -31,9 +31,9 @@
 #ifndef WebFileSystemCallbacksImpl_h
 #define WebFileSystemCallbacksImpl_h
 
-#include "AsyncFileSystem.h"
-#include "platform/WebFileSystem.h"
+#include "FileSystemType.h"
 #include "WebFileSystemCallbacks.h"
+#include "platform/WebFileSystem.h"
 #include "platform/WebVector.h"
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
@@ -54,7 +54,7 @@ class WebFileSystemCallbacksImpl : public WebFileSystemCallbacks {
  public:
   WebFileSystemCallbacksImpl(
       PassOwnPtr<WebCore::AsyncFileSystemCallbacks>,
-      WebCore::AsyncFileSystem::Type = WebCore::AsyncFileSystem::Temporary,
+      WebCore::FileSystemType = WebCore::FileSystemTypeTemporary,
       WebCore::ScriptExecutionContext* = 0,
       bool synchronous = false);
   virtual ~WebFileSystemCallbacksImpl();
@@ -70,7 +70,7 @@ class WebFileSystemCallbacksImpl : public WebFileSystemCallbacks {
   OwnPtr<WebCore::AsyncFileSystemCallbacks> m_callbacks;
 
   // Used for openFileSystem callbacks.
-  WebCore::AsyncFileSystem::Type m_type;
+  WebCore::FileSystemType m_type;
 
   // Used for worker's openFileSystem callbacks.
   WebCore::ScriptExecutionContext* m_context;

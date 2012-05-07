@@ -33,12 +33,12 @@
 
 #if ENABLE(FILE_SYSTEM)
 
-#include "AsyncFileSystem.h"
 #include "CrossThreadTask.h"
 #include "Document.h"
 #include "ErrorCallback.h"
 #include "FileSystemCallback.h"
 #include "FileSystemCallbacks.h"
+#include "FileSystemType.h"
 #include "PlatformString.h"
 #include "WebFileError.h"
 #include "platform/WebFileSystem.h"
@@ -201,7 +201,7 @@ static void openFileSystemNotAllowed(
 }
 
 static void openFileSystemHelper(ScriptExecutionContext* context,
-                                 AsyncFileSystem::Type type,
+                                 FileSystemType type,
                                  PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
                                  bool synchronous,
                                  long long size,
@@ -248,7 +248,7 @@ static void openFileSystemHelper(ScriptExecutionContext* context,
 
 void LocalFileSystem::readFileSystem(
     ScriptExecutionContext* context,
-    AsyncFileSystem::Type type,
+    FileSystemType type,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
     bool synchronous) {
   openFileSystemHelper(context, type, callbacks, synchronous, 0, OpenExisting);
@@ -256,7 +256,7 @@ void LocalFileSystem::readFileSystem(
 
 void LocalFileSystem::requestFileSystem(
     ScriptExecutionContext* context,
-    AsyncFileSystem::Type type,
+    FileSystemType type,
     long long size,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
     bool synchronous) {

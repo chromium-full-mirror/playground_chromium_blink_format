@@ -62,8 +62,7 @@ void WorkerContextFileSystem::webkitRequestFileSystem(
     return;
   }
 
-  AsyncFileSystem::Type fileSystemType =
-      static_cast<AsyncFileSystem::Type>(type);
+  FileSystemType fileSystemType = static_cast<FileSystemType>(type);
   if (!AsyncFileSystem::isValidType(fileSystemType)) {
     DOMFileSystem::scheduleCallback(
         worker, errorCallback,
@@ -90,8 +89,7 @@ WorkerContextFileSystem::webkitRequestFileSystemSync(WorkerContext* worker,
     return 0;
   }
 
-  AsyncFileSystem::Type fileSystemType =
-      static_cast<AsyncFileSystem::Type>(type);
+  FileSystemType fileSystemType = static_cast<FileSystemType>(type);
   if (!AsyncFileSystem::isValidType(fileSystemType)) {
     ec = FileException::INVALID_MODIFICATION_ERR;
     return 0;
@@ -121,7 +119,7 @@ void WorkerContextFileSystem::webkitResolveLocalFileSystemURL(
     return;
   }
 
-  AsyncFileSystem::Type type;
+  FileSystemType type;
   String filePath;
   if (!completedURL.isValid() ||
       !AsyncFileSystem::crackFileSystemURL(completedURL, type, filePath)) {
@@ -150,7 +148,7 @@ WorkerContextFileSystem::webkitResolveLocalFileSystemSyncURL(
     return 0;
   }
 
-  AsyncFileSystem::Type type;
+  FileSystemType type;
   String filePath;
   if (!completedURL.isValid() ||
       !AsyncFileSystem::crackFileSystemURL(completedURL, type, filePath)) {
@@ -176,10 +174,10 @@ WorkerContextFileSystem::webkitResolveLocalFileSystemSyncURL(
 }
 
 COMPILE_ASSERT(static_cast<int>(WorkerContextFileSystem::TEMPORARY) ==
-                   static_cast<int>(AsyncFileSystem::Temporary),
+                   static_cast<int>(FileSystemTypeTemporary),
                enum_mismatch);
 COMPILE_ASSERT(static_cast<int>(WorkerContextFileSystem::PERSISTENT) ==
-                   static_cast<int>(AsyncFileSystem::Persistent),
+                   static_cast<int>(FileSystemTypePersistent),
                enum_mismatch);
 
 }  // namespace WebCore

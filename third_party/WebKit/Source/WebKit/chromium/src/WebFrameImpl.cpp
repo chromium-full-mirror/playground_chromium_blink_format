@@ -85,6 +85,7 @@
 #include "Editor.h"
 #include "EventHandler.h"
 #include "EventListenerWrapper.h"
+#include "FileSystemType.h"
 #include "FocusController.h"
 #include "FontCache.h"
 #include "FormState.h"
@@ -901,7 +902,7 @@ v8::Handle<v8::Value> WebFrameImpl::createFileSystem(WebFileSystem::Type type,
   return toV8(
       DOMFileSystem::create(frame()->document(), name,
                             AsyncFileSystemChromium::create(
-                                static_cast<AsyncFileSystem::Type>(type),
+                                static_cast<FileSystemType>(type),
                                 KURL(ParsedURLString, path.utf8().data()))));
 }
 
@@ -914,7 +915,7 @@ v8::Handle<v8::Value> WebFrameImpl::createFileEntry(
   RefPtr<DOMFileSystemBase> fileSystem = DOMFileSystem::create(
       frame()->document(), fileSystemName,
       AsyncFileSystemChromium::create(
-          static_cast<AsyncFileSystem::Type>(type),
+          static_cast<FileSystemType>(type),
           KURL(ParsedURLString, fileSystemPath.utf8().data())));
   if (isDirectory)
     return toV8(DirectoryEntry::create(fileSystem, filePath));

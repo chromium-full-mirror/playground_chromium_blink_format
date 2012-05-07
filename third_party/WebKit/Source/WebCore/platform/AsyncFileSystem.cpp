@@ -53,11 +53,11 @@ bool AsyncFileSystem::isAvailable() {
   return false;
 }
 
-bool AsyncFileSystem::isValidType(Type type) {
-  return type == Temporary || type == Persistent;
+bool AsyncFileSystem::isValidType(FileSystemType type) {
+  return type == FileSystemTypeTemporary || type == FileSystemTypePersistent;
 }
 
-PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create(Type) {
+PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create(FileSystemType) {
   notImplemented();
   return nullptr;
 }
@@ -65,7 +65,7 @@ PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create(Type) {
 void AsyncFileSystem::openFileSystem(
     const String& basePath,
     const String& storageIdentifier,
-    Type type,
+    FileSystemType,
     bool,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();

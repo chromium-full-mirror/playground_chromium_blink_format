@@ -34,7 +34,6 @@
 #if ENABLE(FILE_SYSTEM) && ENABLE(WORKERS)
 
 #include "AsyncFileSystemChromium.h"
-#include "PlatformString.h"
 #include <wtf/PassOwnPtr.h>
 #include <wtf/RefPtr.h>
 
@@ -54,7 +53,7 @@ class WorkerContext;
 class WorkerAsyncFileSystemChromium : public AsyncFileSystemChromium {
  public:
   static PassOwnPtr<AsyncFileSystem> create(ScriptExecutionContext* context,
-                                            AsyncFileSystem::Type type,
+                                            FileSystemType type,
                                             const WebKit::WebURL& rootURL,
                                             bool synchronous) {
     return adoptPtr(
@@ -98,7 +97,7 @@ class WorkerAsyncFileSystemChromium : public AsyncFileSystemChromium {
 
  private:
   WorkerAsyncFileSystemChromium(ScriptExecutionContext*,
-                                AsyncFileSystem::Type,
+                                FileSystemType,
                                 const WebKit::WebURL& rootURL,
                                 bool synchronous);
 

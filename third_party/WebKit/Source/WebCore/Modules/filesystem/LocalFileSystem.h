@@ -33,7 +33,8 @@
 
 #if ENABLE(FILE_SYSTEM)
 
-#include "AsyncFileSystem.h"
+#include "AsyncFileSystemCallbacks.h"
+#include "FileSystemType.h"
 #include "PlatformString.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
@@ -57,12 +58,12 @@ class LocalFileSystem {
 
   // Does not create the root path for file system, just reads it if available.
   void readFileSystem(ScriptExecutionContext*,
-                      AsyncFileSystem::Type,
+                      FileSystemType,
                       PassOwnPtr<AsyncFileSystemCallbacks>,
                       bool synchronous = false);
 
   void requestFileSystem(ScriptExecutionContext*,
-                         AsyncFileSystem::Type,
+                         FileSystemType,
                          long long size,
                          PassOwnPtr<AsyncFileSystemCallbacks>,
                          bool synchronous = false);

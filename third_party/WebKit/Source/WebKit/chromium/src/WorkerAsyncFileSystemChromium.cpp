@@ -59,7 +59,7 @@ static const char fileSystemOperationsMode[] = "fileSystemOperationsMode";
 
 WorkerAsyncFileSystemChromium::WorkerAsyncFileSystemChromium(
     ScriptExecutionContext* context,
-    AsyncFileSystem::Type type,
+    FileSystemType type,
     const WebKit::WebURL& rootURL,
     bool synchronous)
     : AsyncFileSystemChromium(type, rootURL),
