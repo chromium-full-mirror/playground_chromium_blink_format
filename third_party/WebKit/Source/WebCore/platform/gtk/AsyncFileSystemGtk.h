@@ -34,7 +34,7 @@ class AsyncFileSystemGtk : public AsyncFileSystem {
   AsyncFileSystemGtk(AsyncFileSystem::Type);
   virtual ~AsyncFileSystemGtk();
 
-  virtual String toURL(const String& originString, const String& fullPath);
+  virtual KURL toURL(const String& originString, const String& fullPath) const;
   virtual void move(const String& sourcePath,
                     const String& destinationPath,
                     PassOwnPtr<AsyncFileSystemCallbacks>);
