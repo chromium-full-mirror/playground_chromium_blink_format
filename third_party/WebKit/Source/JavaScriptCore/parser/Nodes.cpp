@@ -75,10 +75,10 @@ StatementNode* SourceElements::singleStatement() const {
 
 ScopeNode::ScopeNode(JSGlobalData* globalData,
                      int lineNumber,
-                     ScopeFlags scopeFlags)
+                     bool inStrictContext)
     : StatementNode(lineNumber),
       ParserArenaRefCounted(globalData),
-      m_scopeFlags(scopeFlags),
+      m_features(inStrictContext ? StrictModeFeature : NoFeatures),
       m_numConstants(0),
       m_statements(0) {}
 
@@ -89,11 +89,11 @@ ScopeNode::ScopeNode(JSGlobalData* globalData,
                      VarStack* varStack,
                      FunctionStack* funcStack,
                      IdentifierSet& capturedVariables,
-                     ScopeFlags scopeFlags,
+                     CodeFeatures features,
                      int numConstants)
     : StatementNode(lineNumber),
       ParserArenaRefCounted(globalData),
-      m_scopeFlags(scopeFlags),
+      m_features(features),
       m_source(source),
       m_numConstants(numConstants),
       m_statements(children) {
@@ -118,7 +118,7 @@ inline ProgramNode::ProgramNode(JSGlobalData* globalData,
                                 FunctionStack* funcStack,
                                 IdentifierSet& capturedVariables,
                                 const SourceCode& source,
-                                ScopeFlags scopeFlags,
+                                CodeFeatures features,
                                 int numConstants)
     : ScopeNode(globalData,
                 lineNumber,
@@ -127,7 +127,7 @@ inline ProgramNode::ProgramNode(JSGlobalData* globalData,
                 varStack,
                 funcStack,
                 capturedVariables,
-                scopeFlags,
+                features,
                 numConstants) {}
 
 PassRefPtr<ProgramNode> ProgramNode::create(JSGlobalData* globalData,
@@ -137,11 +137,11 @@ PassRefPtr<ProgramNode> ProgramNode::create(JSGlobalData* globalData,
                                             FunctionStack* funcStack,
                                             IdentifierSet& capturedVariables,
                                             const SourceCode& source,
-                                            ScopeFlags scopeFlags,
+                                            CodeFeatures features,
                                             int numConstants) {
   RefPtr<ProgramNode> node =
       new ProgramNode(globalData, lineNumber, children, varStack, funcStack,
-                      capturedVariables, source, scopeFlags, numConstants);
+                      capturedVariables, source, features, numConstants);
 
   ASSERT(node->m_arena.last() == node);
   node->m_arena.removeLast();
@@ -159,7 +159,7 @@ inline EvalNode::EvalNode(JSGlobalData* globalData,
                           FunctionStack* funcStack,
                           IdentifierSet& capturedVariables,
                           const SourceCode& source,
-                          ScopeFlags scopeFlags,
+                          CodeFeatures features,
                           int numConstants)
     : ScopeNode(globalData,
                 lineNumber,
@@ -168,7 +168,7 @@ inline EvalNode::EvalNode(JSGlobalData* globalData,
                 varStack,
                 funcStack,
                 capturedVariables,
-                scopeFlags,
+                features,
                 numConstants) {}
 
 PassRefPtr<EvalNode> EvalNode::create(JSGlobalData* globalData,
@@ -178,11 +178,11 @@ PassRefPtr<EvalNode> EvalNode::create(JSGlobalData* globalData,
                                       FunctionStack* funcStack,
                                       IdentifierSet& capturedVariables,
                                       const SourceCode& source,
-                                      ScopeFlags scopeFlags,
+                                      CodeFeatures features,
                                       int numConstants) {
   RefPtr<EvalNode> node =
       new EvalNode(globalData, lineNumber, children, varStack, funcStack,
-                   capturedVariables, source, scopeFlags, numConstants);
+                   capturedVariables, source, features, numConstants);
 
   ASSERT(node->m_arena.last() == node);
   node->m_arena.removeLast();
@@ -201,8 +201,8 @@ FunctionParameters::FunctionParameters(ParameterNode* firstParameter) {
 
 inline FunctionBodyNode::FunctionBodyNode(JSGlobalData* globalData,
                                           int lineNumber,
-                                          ScopeFlags scopeFlags)
-    : ScopeNode(globalData, lineNumber, scopeFlags) {}
+                                          bool inStrictContext)
+    : ScopeNode(globalData, lineNumber, inStrictContext) {}
 
 inline FunctionBodyNode::FunctionBodyNode(JSGlobalData* globalData,
                                           int lineNumber,
@@ -211,7 +211,7 @@ inline FunctionBodyNode::FunctionBodyNode(JSGlobalData* globalData,
                                           FunctionStack* funcStack,
                                           IdentifierSet& capturedVariables,
                                           const SourceCode& sourceCode,
-                                          ScopeFlags scopeFlags,
+                                          CodeFeatures features,
                                           int numConstants)
     : ScopeNode(globalData,
                 lineNumber,
@@ -220,7 +220,7 @@ inline FunctionBodyNode::FunctionBodyNode(JSGlobalData* globalData,
                 varStack,
                 funcStack,
                 capturedVariables,
-                scopeFlags,
+                features,
                 numConstants) {}
 
 void FunctionBodyNode::finishParsing(const SourceCode& source,
@@ -239,8 +239,8 @@ void FunctionBodyNode::finishParsing(PassRefPtr<FunctionParameters> parameters,
 
 FunctionBodyNode* FunctionBodyNode::create(JSGlobalData* globalData,
                                            int lineNumber,
-                                           ScopeFlags scopeFlags) {
-  return new FunctionBodyNode(globalData, lineNumber, scopeFlags);
+                                           bool inStrictContext) {
+  return new FunctionBodyNode(globalData, lineNumber, inStrictContext);
 }
 
 PassRefPtr<FunctionBodyNode> FunctionBodyNode::create(
@@ -251,11 +251,11 @@ PassRefPtr<FunctionBodyNode> FunctionBodyNode::create(
     FunctionStack* funcStack,
     IdentifierSet& capturedVariables,
     const SourceCode& sourceCode,
-    ScopeFlags scopeFlags,
+    CodeFeatures features,
     int numConstants) {
   RefPtr<FunctionBodyNode> node = new FunctionBodyNode(
       globalData, lineNumber, children, varStack, funcStack, capturedVariables,
-      sourceCode, scopeFlags, numConstants);
+      sourceCode, features, numConstants);
 
   ASSERT(node->m_arena.last() == node);
   node->m_arena.removeLast();

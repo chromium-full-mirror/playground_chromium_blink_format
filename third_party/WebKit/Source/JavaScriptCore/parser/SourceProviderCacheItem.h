@@ -58,7 +58,9 @@ class SourceProviderCacheItem {
 
   int closeBraceLine;
   int closeBracePos;
-  unsigned short scopeFlags;
+  bool usesEval;
+  bool strictMode;
+  bool needsFullActivation;
   Vector<RefPtr<StringImpl>> usedVariables;
   Vector<RefPtr<StringImpl>> writtenVariables;
 };
