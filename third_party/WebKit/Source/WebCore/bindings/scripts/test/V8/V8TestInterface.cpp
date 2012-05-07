@@ -95,7 +95,7 @@ static v8::Handle<v8::Value> supplementalNodeAttrGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestInterface.supplementalNode._get");
   TestInterface* imp = V8TestInterface::toNative(info.Holder());
-  return toV8(TestSupplemental::supplementalNode(imp));
+  return toV8(TestSupplemental::supplementalNode(imp), info.GetIsolate());
 }
 
 #endif  // ENABLE(Condition11) || ENABLE(Condition12)

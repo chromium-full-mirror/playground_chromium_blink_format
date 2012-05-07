@@ -61,7 +61,7 @@ class V8TestObj {
 };
 
 v8::Handle<v8::Object> V8TestObj::wrap(TestObj* impl, v8::Isolate* isolate) {
-  v8::Handle<v8::Object> wrapper = getDOMObjectMap().get(impl);
+  v8::Handle<v8::Object> wrapper = getDOMObjectMap(isolate).get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
   return V8TestObj::wrapSlow(impl, isolate);
