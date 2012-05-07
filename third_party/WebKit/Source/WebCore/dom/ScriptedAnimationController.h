@@ -68,7 +68,7 @@ class ScriptedAnimationController
 
   CallbackId registerCallback(PassRefPtr<RequestAnimationFrameCallback>);
   void cancelCallback(CallbackId);
-  void serviceScriptedAnimations(double monotonicTimeNow);
+  void serviceScriptedAnimations(DOMTimeStamp);
 
   void suspend();
   void resume();
@@ -90,11 +90,13 @@ class ScriptedAnimationController
 #if USE(REQUEST_ANIMATION_FRAME_TIMER)
   void animationTimerFired(Timer<ScriptedAnimationController>*);
   Timer<ScriptedAnimationController> m_animationTimer;
-  double m_lastAnimationFrameTimeMonotonic;
+  double m_lastAnimationFrameTime;
 
 #if USE(REQUEST_ANIMATION_FRAME_DISPLAY_MONITOR)
   // Override for DisplayRefreshMonitorClient
-  virtual void displayRefreshFired(double timestamp);
+  virtual void displayRefreshFired(double timestamp) {
+    serviceScriptedAnimations(convertSecondsToDOMTimeStamp(timestamp));
+  }
 
   bool m_useTimer;
 #endif

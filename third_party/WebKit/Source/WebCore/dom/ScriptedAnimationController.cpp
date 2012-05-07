@@ -33,7 +33,6 @@
 #if ENABLE(REQUEST_ANIMATION_FRAME)
 
 #include "Document.h"
-#include "DocumentLoader.h"
 #include "FrameView.h"
 #include "InspectorInstrumentation.h"
 #include "RequestAnimationFrameCallback.h"
@@ -61,7 +60,7 @@ ScriptedAnimationController::ScriptedAnimationController(
 #if USE(REQUEST_ANIMATION_FRAME_TIMER)
       ,
       m_animationTimer(this, &ScriptedAnimationController::animationTimerFired),
-      m_lastAnimationFrameTimeMonotonic(0)
+      m_lastAnimationFrameTime(0)
 #if USE(REQUEST_ANIMATION_FRAME_DISPLAY_MONITOR)
       ,
       m_useTimer(false)
@@ -114,18 +113,11 @@ void ScriptedAnimationController::cancelCallback(CallbackId id) {
   }
 }
 
-void ScriptedAnimationController::serviceScriptedAnimations(
-    double monotonicTimeNow) {
+void ScriptedAnimationController::serviceScriptedAnimations(DOMTimeStamp time) {
   if (!m_callbacks.size() || m_suspendCount ||
       (m_document->settings() &&
        !m_document->settings()->requestAnimationFrameEnabled()))
     return;
-
-  double highResNowMs =
-      1000.0 *
-      m_document->loader()
-          ->timing()
-          ->convertMonotonicTimeToZeroBasedDocumentTime(monotonicTimeNow);
 
   // First, generate a list of callbacks to consider.  Callbacks registered from
   // this point
@@ -144,7 +136,7 @@ void ScriptedAnimationController::serviceScriptedAnimations(
       InspectorInstrumentationCookie cookie =
           InspectorInstrumentation::willFireAnimationFrame(m_document,
                                                            callback->m_id);
-      callback->handleEvent(highResNowMs);
+      callback->handleEvent(time);
       InspectorInstrumentation::didFireAnimationFrame(cookie);
     }
   }
@@ -192,9 +184,7 @@ void ScriptedAnimationController::scheduleAnimation() {
     return;
 
   double scheduleDelay = max<double>(
-      MinimumAnimationInterval -
-          (monotonicallyIncreasingTime() - m_lastAnimationFrameTimeMonotonic),
-      0);
+      MinimumAnimationInterval - (currentTime() - m_lastAnimationFrameTime), 0);
   m_animationTimer.startOneShot(scheduleDelay);
 #else
   if (FrameView* frameView = m_document->view())
@@ -205,14 +195,10 @@ void ScriptedAnimationController::scheduleAnimation() {
 #if USE(REQUEST_ANIMATION_FRAME_TIMER)
 void ScriptedAnimationController::animationTimerFired(
     Timer<ScriptedAnimationController>*) {
-  m_lastAnimationFrameTimeMonotonic = monotonicallyIncreasingTime();
-  serviceScriptedAnimations(m_lastAnimationFrameTimeMonotonic);
+  m_lastAnimationFrameTime = currentTime();
+  serviceScriptedAnimations(
+      convertSecondsToDOMTimeStamp(m_lastAnimationFrameTime));
 }
-#if USE(REQUEST_ANIMATION_FRAME_DISPLAY_MONITOR)
-void ScriptedAnimationController::displayRefreshFired(double monotonicTimeNow) {
-  serviceScriptedAnimations(monotonicTimeNow);
-}
-#endif
 #endif
 }
 
