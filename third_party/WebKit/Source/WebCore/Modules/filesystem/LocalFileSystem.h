@@ -60,13 +60,13 @@ class LocalFileSystem {
   void readFileSystem(ScriptExecutionContext*,
                       FileSystemType,
                       PassOwnPtr<AsyncFileSystemCallbacks>,
-                      bool synchronous = false);
+                      FileSystemSynchronousType = AsynchronousFileSystem);
 
   void requestFileSystem(ScriptExecutionContext*,
                          FileSystemType,
                          long long size,
                          PassOwnPtr<AsyncFileSystemCallbacks>,
-                         bool synchronous = false);
+                         FileSystemSynchronousType = AsynchronousFileSystem);
 
 #if !PLATFORM(CHROMIUM)
   // This call is not thread-safe; must be called before any worker threads are

@@ -103,7 +103,7 @@ void LocalFileSystem::requestFileSystem(
     AsyncFileSystem::Type type,
     long long,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
-    bool) {
+    FileSystemSynchronousType) {
   // AsyncFileSystem::openFileSystem calls callbacks synchronously, so the
   // method needs to be called asynchronously.
   context->postTask(createCallbackTask(

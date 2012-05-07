@@ -34,6 +34,7 @@
 #if ENABLE(FILE_SYSTEM) && ENABLE(WORKERS)
 
 #include "AsyncFileSystemChromium.h"
+#include "FileSystemType.h"
 #include <wtf/PassOwnPtr.h>
 #include <wtf/RefPtr.h>
 
@@ -52,12 +53,13 @@ class WorkerContext;
 
 class WorkerAsyncFileSystemChromium : public AsyncFileSystemChromium {
  public:
-  static PassOwnPtr<AsyncFileSystem> create(ScriptExecutionContext* context,
-                                            FileSystemType type,
-                                            const WebKit::WebURL& rootURL,
-                                            bool synchronous) {
-    return adoptPtr(
-        new WorkerAsyncFileSystemChromium(context, type, rootURL, synchronous));
+  static PassOwnPtr<AsyncFileSystem> create(
+      ScriptExecutionContext* context,
+      FileSystemType type,
+      const WebKit::WebURL& rootURL,
+      FileSystemSynchronousType synchronousType) {
+    return adoptPtr(new WorkerAsyncFileSystemChromium(context, type, rootURL,
+                                                      synchronousType));
   }
 
   virtual ~WorkerAsyncFileSystemChromium();
@@ -99,7 +101,7 @@ class WorkerAsyncFileSystemChromium : public AsyncFileSystemChromium {
   WorkerAsyncFileSystemChromium(ScriptExecutionContext*,
                                 FileSystemType,
                                 const WebKit::WebURL& rootURL,
-                                bool synchronous);
+                                FileSystemSynchronousType);
 
   PassRefPtr<WebKit::WorkerFileSystemCallbacksBridge>
       createWorkerFileSystemCallbacksBridge(
@@ -110,7 +112,7 @@ class WorkerAsyncFileSystemChromium : public AsyncFileSystemChromium {
   WorkerContext* m_workerContext;
   RefPtr<WebKit::WorkerFileSystemCallbacksBridge> m_bridgeForCurrentOperation;
   String m_modeForCurrentOperation;
-  bool m_synchronous;
+  FileSystemSynchronousType m_synchronousType;
 };
 
 }  // namespace WebCore

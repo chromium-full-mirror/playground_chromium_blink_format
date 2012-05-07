@@ -165,7 +165,7 @@ void openFileSystemForWorker(WebCommonWorkerClient* commonClient,
                              long long size,
                              bool create,
                              WebFileSystemCallbacks* callbacks,
-                             bool synchronous) {
+                             FileSystemSynchronousType synchronousType) {
   WorkerScriptController* controller =
       WorkerScriptController::controllerForContext();
   WorkerContext* workerContext = controller->workerContext();
@@ -184,7 +184,7 @@ void openFileSystemForWorker(WebCommonWorkerClient* commonClient,
   bridge->postOpenFileSystemToMainThread(commonClient, type, size, create,
                                          mode);
 
-  if (synchronous) {
+  if (synchronousType == SynchronousFileSystem) {
     if (runLoop.runInMode(workerContext, mode) == MessageQueueTerminated)
       bridge->stop();
   }
@@ -203,7 +203,7 @@ static void openFileSystemNotAllowed(
 static void openFileSystemHelper(ScriptExecutionContext* context,
                                  FileSystemType type,
                                  PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
-                                 bool synchronous,
+                                 FileSystemSynchronousType synchronousType,
                                  long long size,
                                  CreationFlag create) {
   bool allowed = true;
@@ -229,11 +229,12 @@ static void openFileSystemHelper(ScriptExecutionContext* context,
     if (!allowFileSystemForWorker(webWorker->commonClient()))
       allowed = false;
     else
-      openFileSystemForWorker(
-          webWorker->commonClient(), static_cast<WebFileSystem::Type>(type),
-          size, create == CreateIfNotPresent,
-          new WebFileSystemCallbacksImpl(callbacks, type, context, synchronous),
-          synchronous);
+      openFileSystemForWorker(webWorker->commonClient(),
+                              static_cast<WebFileSystem::Type>(type), size,
+                              create == CreateIfNotPresent,
+                              new WebFileSystemCallbacksImpl(
+                                  callbacks, type, context, synchronousType),
+                              synchronousType);
 
 #else
     ASSERT_NOT_REACHED();
@@ -250,8 +251,9 @@ void LocalFileSystem::readFileSystem(
     ScriptExecutionContext* context,
     FileSystemType type,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
-    bool synchronous) {
-  openFileSystemHelper(context, type, callbacks, synchronous, 0, OpenExisting);
+    FileSystemSynchronousType synchronousType) {
+  openFileSystemHelper(context, type, callbacks, synchronousType, 0,
+                       OpenExisting);
 }
 
 void LocalFileSystem::requestFileSystem(
@@ -259,8 +261,8 @@ void LocalFileSystem::requestFileSystem(
     FileSystemType type,
     long long size,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
-    bool synchronous) {
-  openFileSystemHelper(context, type, callbacks, synchronous, size,
+    FileSystemSynchronousType synchronousType) {
+  openFileSystemHelper(context, type, callbacks, synchronousType, size,
                        CreateIfNotPresent);
 }
 

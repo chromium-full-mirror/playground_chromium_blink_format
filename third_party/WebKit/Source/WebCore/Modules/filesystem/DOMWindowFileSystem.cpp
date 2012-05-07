@@ -37,6 +37,7 @@
 #include "FileError.h"
 #include "FileSystemCallback.h"
 #include "FileSystemCallbacks.h"
+#include "FileSystemType.h"
 #include "LocalFileSystem.h"
 #include "SecurityOrigin.h"
 
@@ -77,7 +78,7 @@ void DOMWindowFileSystem::webkitRequestFileSystem(
   LocalFileSystem::localFileSystem().requestFileSystem(
       document, fileSystemType, size,
       FileSystemCallbacks::create(successCallback, errorCallback, document),
-      false);
+      AsynchronousFileSystem);
 }
 
 void DOMWindowFileSystem::webkitResolveLocalFileSystemURL(

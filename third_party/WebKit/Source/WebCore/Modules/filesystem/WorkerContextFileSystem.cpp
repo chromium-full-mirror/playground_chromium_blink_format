@@ -41,6 +41,7 @@
 #include "FileException.h"
 #include "FileSystemCallback.h"
 #include "FileSystemCallbacks.h"
+#include "FileSystemType.h"
 #include "LocalFileSystem.h"
 #include "SecurityOrigin.h"
 #include "SyncCallbackHelper.h"
@@ -73,7 +74,7 @@ void WorkerContextFileSystem::webkitRequestFileSystem(
   LocalFileSystem::localFileSystem().requestFileSystem(
       worker, fileSystemType, size,
       FileSystemCallbacks::create(successCallback, errorCallback, worker),
-      false);
+      AsynchronousFileSystem);
 }
 
 PassRefPtr<DOMFileSystemSync>
@@ -100,7 +101,7 @@ WorkerContextFileSystem::webkitRequestFileSystemSync(WorkerContext* worker,
       worker, fileSystemType, size,
       FileSystemCallbacks::create(helper.successCallback(),
                                   helper.errorCallback(), worker),
-      true);
+      SynchronousFileSystem);
   return helper.getResult(ec);
 }
 
@@ -161,7 +162,7 @@ WorkerContextFileSystem::webkitResolveLocalFileSystemSyncURL(
       worker, type,
       FileSystemCallbacks::create(readFileSystemHelper.successCallback(),
                                   readFileSystemHelper.errorCallback(), worker),
-      true);
+      SynchronousFileSystem);
   RefPtr<DOMFileSystemSync> fileSystem = readFileSystemHelper.getResult(ec);
   if (!fileSystem)
     return 0;

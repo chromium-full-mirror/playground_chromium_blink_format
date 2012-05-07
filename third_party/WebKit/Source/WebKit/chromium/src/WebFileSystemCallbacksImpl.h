@@ -56,7 +56,7 @@ class WebFileSystemCallbacksImpl : public WebFileSystemCallbacks {
       PassOwnPtr<WebCore::AsyncFileSystemCallbacks>,
       WebCore::FileSystemType = WebCore::FileSystemTypeTemporary,
       WebCore::ScriptExecutionContext* = 0,
-      bool synchronous = false);
+      WebCore::FileSystemSynchronousType = WebCore::AsynchronousFileSystem);
   virtual ~WebFileSystemCallbacksImpl();
 
   virtual void didSucceed();
@@ -74,7 +74,7 @@ class WebFileSystemCallbacksImpl : public WebFileSystemCallbacks {
 
   // Used for worker's openFileSystem callbacks.
   WebCore::ScriptExecutionContext* m_context;
-  bool m_synchronous;
+  WebCore::FileSystemSynchronousType m_synchronousType;
 };
 
 }  // namespace WebKit
