@@ -123,9 +123,8 @@ IntRect PluginView::windowClipRect() const {
 
   // Take our element and get the clip rect from the enclosing layer and frame
   // view.
-  RenderLayer* layer = m_element->renderer()->enclosingLayer();
   FrameView* parentView = m_element->document()->view();
-  clipRect.intersect(parentView->windowClipRectForLayer(layer, true));
+  clipRect.intersect(parentView->windowClipRectForFrameOwner(m_element, true));
 
   return clipRect;
 }
@@ -845,7 +844,7 @@ void PluginView::setParameters(const Vector<String>& paramNames,
 PluginView::PluginView(Frame* parentFrame,
                        const IntSize& size,
                        PluginPackage* plugin,
-                       Element* element,
+                       HTMLPlugInElement* element,
                        const KURL& url,
                        const Vector<String>& paramNames,
                        const Vector<String>& paramValues,
@@ -1010,7 +1009,7 @@ bool PluginView::isCallingPlugin() {
 
 PassRefPtr<PluginView> PluginView::create(Frame* parentFrame,
                                           const IntSize& size,
-                                          Element* element,
+                                          HTMLPlugInElement* element,
                                           const KURL& url,
                                           const Vector<String>& paramNames,
                                           const Vector<String>& paramValues,

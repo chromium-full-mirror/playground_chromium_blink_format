@@ -85,9 +85,9 @@ class Instance;
 #endif
 
 namespace WebCore {
-class Element;
 class Frame;
 class Image;
+class HTMLPlugInElement;
 class KeyboardEvent;
 class MouseEvent;
 class KURL;
@@ -155,7 +155,7 @@ class PluginView : public PluginViewBase
  public:
   static PassRefPtr<PluginView> create(Frame* parentFrame,
                                        const IntSize&,
-                                       Element*,
+                                       HTMLPlugInElement*,
                                        const KURL&,
                                        const Vector<String>& paramNames,
                                        const Vector<String>& paramValues,
@@ -315,7 +315,7 @@ class PluginView : public PluginViewBase
   PluginView(Frame* parentFrame,
              const IntSize&,
              PluginPackage*,
-             Element*,
+             HTMLPlugInElement*,
              const KURL&,
              const Vector<String>& paramNames,
              const Vector<String>& paramValues,
@@ -368,7 +368,7 @@ class PluginView : public PluginViewBase
 
   RefPtr<Frame> m_parentFrame;
   RefPtr<PluginPackage> m_plugin;
-  Element* m_element;
+  HTMLPlugInElement* m_element;
   bool m_isStarted;
   KURL m_url;
   PluginStatus m_status;
