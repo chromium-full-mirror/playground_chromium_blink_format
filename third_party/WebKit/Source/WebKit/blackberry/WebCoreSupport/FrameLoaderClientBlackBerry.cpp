@@ -1264,13 +1264,11 @@ FrameLoaderClientBlackBerry::createNetworkingContext() {
   return FrameNetworkingContextBlackBerry::create(m_frame);
 }
 
-void FrameLoaderClientBlackBerry::startDownload(
-    const ResourceRequest& request,
-    const String& /*suggestedName*/) {
-  // FIXME: use the suggestedName?
+void FrameLoaderClientBlackBerry::startDownload(const ResourceRequest& request,
+                                                const String& suggestedName) {
   m_webPagePrivate->load(request.url().string().utf8().data(), 0, "GET",
                          NetworkRequest::UseProtocolCachePolicy, 0, 0, 0, 0,
-                         false, false, true, "");
+                         false, false, true, "", suggestedName.utf8().data());
 }
 
 void FrameLoaderClientBlackBerry::download(ResourceHandle* handle,

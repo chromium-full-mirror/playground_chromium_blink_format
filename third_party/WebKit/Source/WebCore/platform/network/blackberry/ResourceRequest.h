@@ -127,6 +127,8 @@ class ResourceRequest : public ResourceRequestBase {
                                  bool isRedirect = false) const;
   void setForceDownload(bool forceDownload) { m_forceDownload = true; }
   bool forceDownload() const { return m_forceDownload; }
+  void setSuggestedSaveName(const String& name) { m_suggestedSaveName = name; }
+  String suggestedSaveName() const { return m_suggestedSaveName; }
 
   // What this request is for.
   TargetType targetType() const { return m_targetType; }
@@ -143,6 +145,7 @@ class ResourceRequest : public ResourceRequestBase {
   String m_token;
   String m_anchorText;
   String m_overrideContentType;
+  String m_suggestedSaveName;
   bool m_isXMLHTTPRequest;
   bool m_mustHandleInternally;
   bool m_isRequestedByPlugin;
@@ -162,6 +165,7 @@ struct CrossThreadResourceRequestData
   String m_token;
   String m_anchorText;
   String m_overrideContentType;
+  String m_suggestedSaveName;
   bool m_isXMLHTTPRequest;
   bool m_mustHandleInternally;
   bool m_isRequestedByPlugin;

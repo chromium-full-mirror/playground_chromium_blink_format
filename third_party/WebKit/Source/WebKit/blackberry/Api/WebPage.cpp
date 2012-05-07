@@ -608,7 +608,8 @@ void WebPagePrivate::load(const char* url,
                           bool isInitial,
                           bool mustHandleInternally,
                           bool forceDownload,
-                          const char* overrideContentType) {
+                          const char* overrideContentType,
+                          const char* suggestedSaveName) {
   stopCurrentLoad();
   DeferredTaskLoadManualScript::finishOrCancel(this);
 
@@ -652,6 +653,8 @@ void WebPagePrivate::load(const char* url,
   if (forceDownload)
     request.setForceDownload(true);
 
+  request.setSuggestedSaveName(suggestedSaveName);
+
   m_mainFrame->loader()->load(request, "" /* name */, false);
 }
 
@@ -689,7 +692,7 @@ void WebPage::loadFile(const char* path, const char* overrideContentType) {
 void WebPage::download(const Platform::NetworkRequest& request) {
   d->load(request.getUrlRef().c_str(), 0, "GET",
           Platform::NetworkRequest::UseProtocolCachePolicy, 0, 0, 0, 0, false,
-          false, true, "");
+          false, true, "", request.getSuggestedSaveName().c_str());
 }
 
 void WebPagePrivate::loadString(const char* string,

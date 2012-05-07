@@ -109,7 +109,8 @@ class WebPagePrivate : public PageClientBlackBerry,
             bool isInitial,
             bool mustHandleInternally = false,
             bool forceDownload = false,
-            const char* overrideContentType = "");
+            const char* overrideContentType = "",
+            const char* suggestedSaveName = "");
   void loadString(const char* string,
                   const char* baseURL,
                   const char* mimeType,
