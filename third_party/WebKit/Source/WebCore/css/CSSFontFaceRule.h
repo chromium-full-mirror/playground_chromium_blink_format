@@ -46,6 +46,8 @@ class CSSFontFaceRule : public CSSRule {
 
   String cssText() const;
 
+  void reattach(StyleRuleFontFace*);
+
  private:
   CSSFontFaceRule(StyleRuleFontFace*, CSSStyleSheet* parent);
 
