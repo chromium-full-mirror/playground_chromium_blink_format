@@ -1306,7 +1306,7 @@ bool BackingStorePrivate::ensureOverScrollImage() {
     return true;
 
   std::string imagePath =
-      Platform::Client::get()->getApplicationDirectory() + path;
+      Platform::Client::get()->getApplicationLocalDirectory() + path;
 
   SkBitmap bitmap;
 
