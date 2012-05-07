@@ -244,7 +244,8 @@ class InlineTextBox : public InlineBox {
   void paintSelection(GraphicsContext*,
                       const FloatPoint& boxOrigin,
                       RenderStyle*,
-                      const Font&);
+                      const Font&,
+                      Color textColor);
   void paintDocumentMarker(GraphicsContext*,
                            const FloatPoint& boxOrigin,
                            DocumentMarker*,
