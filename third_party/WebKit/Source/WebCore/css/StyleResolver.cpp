@@ -539,9 +539,6 @@ const ContainerNode* StyleResolver::determineScope(
   if (!RuntimeEnabledFeatures::styleScopedEnabled())
     return 0;
 
-  if (!sheet->hasOneClient())
-    return 0;
-
   Node* ownerNode = sheet->singleOwnerNode();
   if (!ownerNode || !ownerNode->isHTMLElement() ||
       !ownerNode->hasTagName(HTMLNames::styleTag))
