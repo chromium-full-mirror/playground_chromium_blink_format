@@ -40,10 +40,7 @@ PassRefPtr<LocalMediaStream> LocalMediaStream::create(
     ScriptExecutionContext* context,
     const MediaStreamSourceVector& audioSources,
     const MediaStreamSourceVector& videoSources) {
-  RefPtr<LocalMediaStream> stream =
-      adoptRef(new LocalMediaStream(context, audioSources, videoSources));
-  stream->suspendIfNeeded();
-  return stream.release();
+  return adoptRef(new LocalMediaStream(context, audioSources, videoSources));
 }
 
 LocalMediaStream::LocalMediaStream(ScriptExecutionContext* context,
@@ -53,10 +50,6 @@ LocalMediaStream::LocalMediaStream(ScriptExecutionContext* context,
                   MediaStreamDescriptor::create(createCanonicalUUIDString(),
                                                 audioSources,
                                                 videoSources)) {}
-
-void LocalMediaStream::stopFunction() {
-  stop();
-}
 
 void LocalMediaStream::stop() {
   if (readyState() == ENDED)
