@@ -44,11 +44,11 @@ void CredentialManager::autofillAuthenticationChallenge(
     const ProtectionSpace& protectionSpace,
     WebString& username,
     WebString& password) {
-  if (CredentialBackingStore::instance()->hasNeverRemember(protectionSpace))
+  if (credentialBackingStore().hasNeverRemember(protectionSpace))
     return;
 
   Credential savedCredential =
-      CredentialBackingStore::instance()->getLogin(protectionSpace);
+      credentialBackingStore().getLogin(protectionSpace);
   username = savedCredential.user();
   password = savedCredential.password();
 }
@@ -64,11 +64,11 @@ void CredentialManager::autofillPasswordForms(
     if (node && node->isHTMLElement()) {
       CredentialTransformData data(static_cast<HTMLFormElement*>(node));
       if (!data.isValid() ||
-          !CredentialBackingStore::instance()->hasLogin(data.url(),
-                                                        data.protectionSpace()))
+          !credentialBackingStore().hasLogin(data.url(),
+                                             data.protectionSpace()))
         continue;
       Credential savedCredential =
-          CredentialBackingStore::instance()->getLogin(data.url());
+          credentialBackingStore().getLogin(data.url());
       data.setCredential(savedCredential);
     }
   }
@@ -80,12 +80,10 @@ void CredentialManager::saveCredentialIfConfirmed(
   ASSERT(pageClient);
 
   if (!data.isValid() || data.credential().isEmpty() ||
-      CredentialBackingStore::instance()->hasNeverRemember(
-          data.protectionSpace()))
+      credentialBackingStore().hasNeverRemember(data.protectionSpace()))
     return;
 
-  Credential savedCredential =
-      CredentialBackingStore::instance()->getLogin(data.url());
+  Credential savedCredential = credentialBackingStore().getLogin(data.url());
   if (savedCredential == data.credential())
     return;
 
@@ -93,25 +91,24 @@ void CredentialManager::saveCredentialIfConfirmed(
       pageClient->notifyShouldSaveCredential(savedCredential.isEmpty());
   if (type == PageClientBlackBerry::SaveCredentialYes) {
     if (savedCredential.isEmpty())
-      CredentialBackingStore::instance()->addLogin(
-          data.url(), data.protectionSpace(), data.credential());
+      credentialBackingStore().addLogin(data.url(), data.protectionSpace(),
+                                        data.credential());
     else
-      CredentialBackingStore::instance()->updateLogin(
-          data.url(), data.protectionSpace(), data.credential());
+      credentialBackingStore().updateLogin(data.url(), data.protectionSpace(),
+                                           data.credential());
   } else if (type == PageClientBlackBerry::SaveCredentialNeverForThisSite) {
-    CredentialBackingStore::instance()->addNeverRemember(
-        data.url(), data.protectionSpace());
-    CredentialBackingStore::instance()->removeLogin(data.url(),
-                                                    data.protectionSpace());
+    credentialBackingStore().addNeverRemember(data.url(),
+                                              data.protectionSpace());
+    credentialBackingStore().removeLogin(data.url(), data.protectionSpace());
   }
 }
 
 void CredentialManager::clearCredentials() {
-  CredentialBackingStore::instance()->clearLogins();
+  credentialBackingStore().clearLogins();
 }
 
 void CredentialManager::clearNeverRememberSites() {
-  CredentialBackingStore::instance()->clearNeverRemember();
+  credentialBackingStore().clearNeverRemember();
 }
 
 }  // namespace WebCore
