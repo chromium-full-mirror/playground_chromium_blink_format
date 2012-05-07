@@ -132,6 +132,10 @@ bool WebInputElement::isChecked() const {
   return constUnwrap<HTMLInputElement>()->checked();
 }
 
+bool WebInputElement::isMultiple() const {
+  return constUnwrap<HTMLInputElement>()->multiple();
+}
+
 WebNodeCollection WebInputElement::dataListOptions() const {
 #if ENABLE(DATALIST)
   HTMLDataListElement* dataList = static_cast<HTMLDataListElement*>(
