@@ -41,7 +41,7 @@ class DOMSelection;
 class HTMLContentElement;
 class HTMLContentSelector;
 class InsertionPoint;
-class ShadowTree;
+class ElementShadow;
 
 class ShadowRoot : public DocumentFragment,
                    public TreeScope,
@@ -78,7 +78,7 @@ class ShadowRoot : public DocumentFragment,
   void setApplyAuthorSheets(bool);
 
   Element* host() const { return shadowHost(); }
-  ShadowTree* tree() const;
+  ElementShadow* owner() const;
 
   String innerHTML() const;
   void setInnerHTML(const String&, ExceptionCode&);

@@ -52,9 +52,9 @@ class TreeScopeAdopter {
   void moveNodeToNewDocument(Node*,
                              Document* oldDocument,
                              Document* newDocument) const;
-  void moveShadowTreeToNewDocument(ShadowTree*,
-                                   Document* oldDocument,
-                                   Document* newDocument) const;
+  void moveShadowToNewDocument(ElementShadow*,
+                               Document* oldDocument,
+                               Document* newDocument) const;
 
   Node* m_toAdopt;
   TreeScope* m_newScope;

@@ -33,6 +33,7 @@
 #include "RangeInputType.h"
 
 #include "AXObjectCache.h"
+#include "ElementShadow.h"
 #include "HTMLDivElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
@@ -42,7 +43,6 @@
 #include "PlatformMouseEvent.h"
 #include "RenderSlider.h"
 #include "ShadowRoot.h"
-#include "ShadowTree.h"
 #include "SliderThumbElement.h"
 #include "StepRange.h"
 #include <limits>
@@ -153,7 +153,7 @@ void RangeInputType::handleMouseDownEvent(MouseEvent* event) {
     return;
   ASSERT(element()->hasShadowRoot());
   if (targetNode != element() &&
-      !targetNode->isDescendantOf(element()->shadowTree()->oldestShadowRoot()))
+      !targetNode->isDescendantOf(element()->shadow()->oldestShadowRoot()))
     return;
   SliderThumbElement* thumb = sliderThumbElementOf(element());
   if (targetNode == thumb)
@@ -239,8 +239,7 @@ void RangeInputType::createShadowSubtree() {
   RefPtr<HTMLElement> container = SliderContainerElement::create(document);
   container->appendChild(track.release(), ec);
   container->appendChild(TrackLimiterElement::create(document), ec);
-  element()->shadowTree()->oldestShadowRoot()->appendChild(container.release(),
-                                                           ec);
+  element()->shadow()->oldestShadowRoot()->appendChild(container.release(), ec);
 }
 
 RenderObject* RangeInputType::createRenderer(RenderArena* arena,
