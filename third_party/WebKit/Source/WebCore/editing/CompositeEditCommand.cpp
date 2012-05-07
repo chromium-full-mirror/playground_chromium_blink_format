@@ -588,22 +588,24 @@ void CompositeEditCommand::insertNodeAtTabSpanPosition(PassRefPtr<Node> node,
 void CompositeEditCommand::deleteSelection(bool smartDelete,
                                            bool mergeBlocksAfterDelete,
                                            bool replace,
-                                           bool expandForSpecialElements) {
+                                           bool expandForSpecialElements,
+                                           bool sanitizeMarkup) {
   if (endingSelection().isRange())
     applyCommandToComposite(DeleteSelectionCommand::create(
         document(), smartDelete, mergeBlocksAfterDelete, replace,
-        expandForSpecialElements));
+        expandForSpecialElements, sanitizeMarkup));
 }
 
 void CompositeEditCommand::deleteSelection(const VisibleSelection& selection,
                                            bool smartDelete,
                                            bool mergeBlocksAfterDelete,
                                            bool replace,
-                                           bool expandForSpecialElements) {
+                                           bool expandForSpecialElements,
+                                           bool sanitizeMarkup) {
   if (selection.isRange())
     applyCommandToComposite(DeleteSelectionCommand::create(
         selection, smartDelete, mergeBlocksAfterDelete, replace,
-        expandForSpecialElements));
+        expandForSpecialElements, sanitizeMarkup));
 }
 
 void CompositeEditCommand::removeCSSProperty(PassRefPtr<StyledElement> element,

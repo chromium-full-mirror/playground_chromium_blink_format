@@ -119,7 +119,7 @@ void InsertTextCommand::doApply() {
   if (endingSelection().isRange()) {
     if (performTrivialReplace(m_text, m_selectInsertedText))
       return;
-    deleteSelection(false, true, true, false);
+    deleteSelection(false, true, true, false, false);
     // deleteSelection eventually makes a new endingSelection out of a Position.
     // If that Position doesn't have
     // a renderer (e.g. it is on a <frameset> in the DOM), the VisibleSelection

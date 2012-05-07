@@ -70,7 +70,8 @@ DeleteSelectionCommand::DeleteSelectionCommand(Document* document,
                                                bool smartDelete,
                                                bool mergeBlocksAfterDelete,
                                                bool replace,
-                                               bool expandForSpecialElements)
+                                               bool expandForSpecialElements,
+                                               bool sanitizeMarkup)
     : CompositeEditCommand(document),
       m_hasSelectionToDelete(false),
       m_smartDelete(smartDelete),
@@ -80,6 +81,7 @@ DeleteSelectionCommand::DeleteSelectionCommand(Document* document,
       m_expandForSpecialElements(expandForSpecialElements),
       m_pruneStartBlockIfNecessary(false),
       m_startsAtEmptyLine(false),
+      m_sanitizeMarkup(sanitizeMarkup),
       m_startBlock(0),
       m_endBlock(0),
       m_typingStyle(0),
@@ -90,7 +92,8 @@ DeleteSelectionCommand::DeleteSelectionCommand(
     bool smartDelete,
     bool mergeBlocksAfterDelete,
     bool replace,
-    bool expandForSpecialElements)
+    bool expandForSpecialElements,
+    bool sanitizeMarkup)
     : CompositeEditCommand(selection.start().anchorNode()->document()),
       m_hasSelectionToDelete(true),
       m_smartDelete(smartDelete),
@@ -100,6 +103,7 @@ DeleteSelectionCommand::DeleteSelectionCommand(
       m_expandForSpecialElements(expandForSpecialElements),
       m_pruneStartBlockIfNecessary(false),
       m_startsAtEmptyLine(false),
+      m_sanitizeMarkup(sanitizeMarkup),
       m_selectionToDelete(selection),
       m_startBlock(0),
       m_endBlock(0),
@@ -997,7 +1001,8 @@ void DeleteSelectionCommand::doApply() {
       m_needPlaceholder ? createBreakElement(document()).get() : 0;
 
   if (placeholder) {
-    removeRedundantBlocks();
+    if (m_sanitizeMarkup)
+      removeRedundantBlocks();
     insertNodeAt(placeholder.get(), m_endingPosition);
   }
 

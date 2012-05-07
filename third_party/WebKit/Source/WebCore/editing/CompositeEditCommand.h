@@ -125,12 +125,14 @@ class CompositeEditCommand : public EditCommand {
   void deleteSelection(bool smartDelete = false,
                        bool mergeBlocksAfterDelete = true,
                        bool replace = false,
-                       bool expandForSpecialElements = true);
+                       bool expandForSpecialElements = true,
+                       bool sanitizeMarkup = true);
   void deleteSelection(const VisibleSelection&,
                        bool smartDelete = false,
                        bool mergeBlocksAfterDelete = true,
                        bool replace = false,
-                       bool expandForSpecialElements = true);
+                       bool expandForSpecialElements = true,
+                       bool sanitizeMarkup = true);
   virtual void deleteTextFromNode(PassRefPtr<Text>,
                                   unsigned offset,
                                   unsigned count);
