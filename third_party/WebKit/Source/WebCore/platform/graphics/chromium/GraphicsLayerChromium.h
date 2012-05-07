@@ -44,6 +44,7 @@
 namespace WebCore {
 
 class LayerChromium;
+class LinkHighlightLayerDelegate;
 
 class GraphicsLayerChromium : public GraphicsLayer,
                               public ContentLayerDelegate,
@@ -111,6 +112,9 @@ class GraphicsLayerChromium : public GraphicsLayer,
   virtual void suspendAnimations(double wallClockTime);
   virtual void resumeAnimations();
 
+  virtual void addLinkHighlightLayer(const Path&);
+  virtual void didFinishLinkHighlightLayer();
+
   virtual PlatformLayer* platformLayer() const;
 
   virtual void setDebugBackgroundColor(const Color&);
@@ -165,6 +169,7 @@ class GraphicsLayerChromium : public GraphicsLayer,
   RefPtr<ContentLayerChromium> m_layer;
   RefPtr<LayerChromium> m_transformLayer;
   RefPtr<LayerChromium> m_contentsLayer;
+  RefPtr<LinkHighlightLayerDelegate> m_linkHighlightLayerDelegate;
 
   enum ContentsLayerPurpose {
     NoContentsLayer = 0,
