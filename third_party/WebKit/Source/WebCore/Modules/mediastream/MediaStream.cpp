@@ -84,7 +84,7 @@ PassRefPtr<MediaStream> MediaStream::create(
 
   RefPtr<MediaStreamDescriptor> descriptor = MediaStreamDescriptor::create(
       createCanonicalUUIDString(), audioSources, videoSources);
-  MediaStreamCenter::instance().didConstructMediaStream(descriptor.get());
+  MediaStreamCenter::instance().didCreateMediaStream(descriptor.get());
 
   return adoptRef(new MediaStream(context, descriptor.release()));
 }

@@ -66,8 +66,7 @@ void MediaStreamCenterGStreamer::didSetMediaStreamTrackEnabled(
 void MediaStreamCenterGStreamer::didStopLocalMediaStream(
     MediaStreamDescriptor*) {}
 
-void MediaStreamCenterGStreamer::didConstructMediaStream(
-    MediaStreamDescriptor*) {}
+void MediaStreamCenterGStreamer::didCreateMediaStream(MediaStreamDescriptor*) {}
 
 String MediaStreamCenterGStreamer::constructSDP(IceCandidateDescriptor*) {
   return "";

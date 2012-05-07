@@ -65,7 +65,7 @@ class MediaStreamCenterChromium : public MediaStreamCenter,
   virtual void didSetMediaStreamTrackEnabled(MediaStreamDescriptor*,
                                              MediaStreamComponent*) OVERRIDE;
   virtual void didStopLocalMediaStream(MediaStreamDescriptor*) OVERRIDE;
-  virtual void didConstructMediaStream(MediaStreamDescriptor*) OVERRIDE;
+  virtual void didCreateMediaStream(MediaStreamDescriptor*) OVERRIDE;
   virtual String constructSDP(IceCandidateDescriptor*) OVERRIDE;
   virtual String constructSDP(SessionDescriptionDescriptor*) OVERRIDE;
 
