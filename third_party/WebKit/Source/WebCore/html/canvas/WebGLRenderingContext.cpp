@@ -1079,7 +1079,7 @@ void WebGLRenderingContext::blendFuncSeparate(GC3Denum srcRGB,
 }
 
 void WebGLRenderingContext::bufferData(GC3Denum target,
-                                       GC3Dsizeiptr size,
+                                       long long size,
                                        GC3Denum usage,
                                        ExceptionCode& ec) {
   UNUSED_PARAM(ec);
@@ -1095,14 +1095,14 @@ void WebGLRenderingContext::bufferData(GC3Denum target,
     return;
   }
   if (!isErrorGeneratedOnOutOfBoundsAccesses()) {
-    if (!buffer->associateBufferData(size)) {
+    if (!buffer->associateBufferData(static_cast<GC3Dsizeiptr>(size))) {
       synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "bufferData",
                         "invalid buffer");
       return;
     }
   }
 
-  m_context->bufferData(target, size, usage);
+  m_context->bufferData(target, static_cast<GC3Dsizeiptr>(size), usage);
   cleanupAfterGraphicsCall(false);
 }
 
@@ -1163,7 +1163,7 @@ void WebGLRenderingContext::bufferData(GC3Denum target,
 }
 
 void WebGLRenderingContext::bufferSubData(GC3Denum target,
-                                          GC3Dintptr offset,
+                                          long long offset,
                                           ArrayBuffer* data,
                                           ExceptionCode& ec) {
   UNUSED_PARAM(ec);
@@ -1181,19 +1181,21 @@ void WebGLRenderingContext::bufferSubData(GC3Denum target,
   if (!data)
     return;
   if (!isErrorGeneratedOnOutOfBoundsAccesses()) {
-    if (!buffer->associateBufferSubData(offset, data)) {
+    if (!buffer->associateBufferSubData(static_cast<GC3Dintptr>(offset),
+                                        data)) {
       synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "bufferSubData",
                         "offset out of range");
       return;
     }
   }
 
-  m_context->bufferSubData(target, offset, data->byteLength(), data->data());
+  m_context->bufferSubData(target, static_cast<GC3Dintptr>(offset),
+                           data->byteLength(), data->data());
   cleanupAfterGraphicsCall(false);
 }
 
 void WebGLRenderingContext::bufferSubData(GC3Denum target,
-                                          GC3Dintptr offset,
+                                          long long offset,
                                           ArrayBufferView* data,
                                           ExceptionCode& ec) {
   UNUSED_PARAM(ec);
@@ -1211,15 +1213,16 @@ void WebGLRenderingContext::bufferSubData(GC3Denum target,
   if (!data)
     return;
   if (!isErrorGeneratedOnOutOfBoundsAccesses()) {
-    if (!buffer->associateBufferSubData(offset, data)) {
+    if (!buffer->associateBufferSubData(static_cast<GC3Dintptr>(offset),
+                                        data)) {
       synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "bufferSubData",
                         "offset out of range");
       return;
     }
   }
 
-  m_context->bufferSubData(target, offset, data->byteLength(),
-                           data->baseAddress());
+  m_context->bufferSubData(target, static_cast<GC3Dintptr>(offset),
+                           data->byteLength(), data->baseAddress());
   cleanupAfterGraphicsCall(false);
 }
 
@@ -2074,7 +2077,7 @@ void WebGLRenderingContext::drawArrays(GC3Denum mode,
 void WebGLRenderingContext::drawElements(GC3Denum mode,
                                          GC3Dsizei count,
                                          GC3Denum type,
-                                         GC3Dintptr offset,
+                                         long long offset,
                                          ExceptionCode& ec) {
   UNUSED_PARAM(ec);
 
@@ -2112,7 +2115,8 @@ void WebGLRenderingContext::drawElements(GC3Denum mode,
   int numElements = 0;
   if (!isErrorGeneratedOnOutOfBoundsAccesses()) {
     // Ensure we have a valid rendering state
-    if (!validateElementArraySize(count, type, offset)) {
+    if (!validateElementArraySize(count, type,
+                                  static_cast<GC3Dintptr>(offset))) {
       synthesizeGLError(
           GraphicsContext3D::INVALID_OPERATION, "drawElements",
           "request out of bounds for current ELEMENT_ARRAY_BUFFER");
@@ -2122,7 +2126,8 @@ void WebGLRenderingContext::drawElements(GC3Denum mode,
       return;
     if (!validateIndexArrayConservative(type, numElements) ||
         !validateRenderingState(numElements)) {
-      if (!validateIndexArrayPrecise(count, type, offset, numElements) ||
+      if (!validateIndexArrayPrecise(
+              count, type, static_cast<GC3Dintptr>(offset), numElements) ||
           !validateRenderingState(numElements)) {
         synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "drawElements",
                           "attempt to access out of bounds arrays");
@@ -2148,12 +2153,13 @@ void WebGLRenderingContext::drawElements(GC3Denum mode,
   bool vertexAttrib0Simulated = false;
   if (!isGLES2Compliant()) {
     if (!numElements)
-      validateIndexArrayPrecise(count, type, offset, numElements);
+      validateIndexArrayPrecise(count, type, static_cast<GC3Dintptr>(offset),
+                                numElements);
     vertexAttrib0Simulated = simulateVertexAttrib0(numElements);
   }
   if (!isGLES2NPOTStrict())
     handleNPOTTextures(true);
-  m_context->drawElements(mode, count, type, offset);
+  m_context->drawElements(mode, count, type, static_cast<GC3Dintptr>(offset));
   if (!isGLES2Compliant() && vertexAttrib0Simulated)
     restoreStatesAfterVertexAttrib0Simulation();
   if (!isGLES2NPOTStrict())
@@ -3359,13 +3365,13 @@ WebGLGetInfo WebGLRenderingContext::getVertexAttrib(GC3Duint index,
   }
 }
 
-GC3Dsizeiptr WebGLRenderingContext::getVertexAttribOffset(GC3Duint index,
-                                                          GC3Denum pname) {
+long long WebGLRenderingContext::getVertexAttribOffset(GC3Duint index,
+                                                       GC3Denum pname) {
   if (isContextLost())
     return 0;
   GC3Dsizeiptr result = m_context->getVertexAttribOffset(index, pname);
   cleanupAfterGraphicsCall(false);
-  return result;
+  return static_cast<long long>(result);
 }
 
 void WebGLRenderingContext::hint(GC3Denum target, GC3Denum mode) {
@@ -4838,7 +4844,7 @@ void WebGLRenderingContext::vertexAttribPointer(GC3Duint index,
                                                 GC3Denum type,
                                                 GC3Dboolean normalized,
                                                 GC3Dsizei stride,
-                                                GC3Dintptr offset,
+                                                long long offset,
                                                 ExceptionCode& ec) {
   UNUSED_PARAM(ec);
   if (isContextLost())
@@ -4878,7 +4884,7 @@ void WebGLRenderingContext::vertexAttribPointer(GC3Duint index,
                       "invalid type");
     return;
   }
-  if ((stride % typeSize) || (offset % typeSize)) {
+  if ((stride % typeSize) || (static_cast<GC3Dintptr>(offset) % typeSize)) {
     synthesizeGLError(GraphicsContext3D::INVALID_OPERATION,
                       "vertexAttribPointer",
                       "stride or offset not valid for type");
@@ -4897,8 +4903,9 @@ void WebGLRenderingContext::vertexAttribPointer(GC3Duint index,
   state.normalized = normalized;
   state.stride = validatedStride;
   state.originalStride = stride;
-  state.offset = offset;
-  m_context->vertexAttribPointer(index, size, type, normalized, stride, offset);
+  state.offset = static_cast<GC3Dintptr>(offset);
+  m_context->vertexAttribPointer(index, size, type, normalized, stride,
+                                 static_cast<GC3Dintptr>(offset));
   cleanupAfterGraphicsCall(false);
 }
 
