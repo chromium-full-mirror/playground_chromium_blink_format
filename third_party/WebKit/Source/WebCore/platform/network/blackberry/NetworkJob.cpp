@@ -329,9 +329,9 @@ void NetworkJob::handleNotifyHeaderReceived(const String& key,
           key, m_response.httpHeaderField(key) + "\r\n" + value);
       return;
     }
-  } else if (lowerKey == "www-authenticate")
+  } else if (m_extendedStatusCode == 401 && lowerKey == "www-authenticate")
     handleAuthHeader(ProtectionSpaceServerHTTP, value);
-  else if (lowerKey == "proxy-authenticate" &&
+  else if (m_extendedStatusCode == 407 && lowerKey == "proxy-authenticate" &&
            !BlackBerry::Platform::Client::get()->getProxyAddress().empty())
     handleAuthHeader(ProtectionSpaceProxyHTTP, value);
   else if (equalIgnoringCase(
