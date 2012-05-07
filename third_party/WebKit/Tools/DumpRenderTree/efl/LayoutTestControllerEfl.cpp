@@ -477,8 +477,10 @@ bool LayoutTestController::elementDoesAutoCompleteForElementWithId(
       mainFrame, elementId);
 }
 
-void LayoutTestController::execCommand(JSStringRef, JSStringRef) {
-  notImplemented();
+void LayoutTestController::execCommand(JSStringRef name, JSStringRef value) {
+  DumpRenderTreeSupportEfl::executeCoreCommandByName(
+      browser->mainView(), name->ustring().utf8().data(),
+      value->ustring().utf8().data());
 }
 
 bool LayoutTestController::findString(JSContextRef context,
@@ -522,7 +524,8 @@ bool LayoutTestController::findString(JSContextRef context,
 }
 
 bool LayoutTestController::isCommandEnabled(JSStringRef name) {
-  return false;
+  return DumpRenderTreeSupportEfl::isCommandEnabled(
+      browser->mainView(), name->ustring().utf8().data());
 }
 
 void LayoutTestController::setCacheModel(int) {
