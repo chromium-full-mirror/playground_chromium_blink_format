@@ -45,6 +45,7 @@
 namespace WebCore {
 
 class Dictionary;
+class MediaStreamDescriptor;
 class UserMediaController;
 
 class UserMediaRequest : public MediaStreamSourcesQueryClient,
@@ -69,6 +70,7 @@ class UserMediaRequest : public MediaStreamSourcesQueryClient,
 
   void succeed(const MediaStreamSourceVector& audioSources,
                const MediaStreamSourceVector& videoSources);
+  void succeed(PassRefPtr<MediaStreamDescriptor>);
   void fail();
 
   // MediaStreamSourcesQueryClient

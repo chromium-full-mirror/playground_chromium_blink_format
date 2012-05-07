@@ -41,6 +41,8 @@ class LocalMediaStream : public MediaStream {
       ScriptExecutionContext*,
       const MediaStreamSourceVector& audioSources,
       const MediaStreamSourceVector& videoSources);
+  static PassRefPtr<LocalMediaStream> create(ScriptExecutionContext*,
+                                             PassRefPtr<MediaStreamDescriptor>);
   virtual ~LocalMediaStream();
 
   void stop();
@@ -49,9 +51,7 @@ class LocalMediaStream : public MediaStream {
   virtual const AtomicString& interfaceName() const OVERRIDE;
 
  private:
-  LocalMediaStream(ScriptExecutionContext*,
-                   const MediaStreamSourceVector& audioSources,
-                   const MediaStreamSourceVector& videoSources);
+  LocalMediaStream(ScriptExecutionContext*, PassRefPtr<MediaStreamDescriptor>);
 };
 
 }  // namespace WebCore
