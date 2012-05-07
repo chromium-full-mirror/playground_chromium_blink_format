@@ -54,7 +54,9 @@ Texture::Texture(GraphicsContext3D* context,
                  int maxTextureSize)
     : m_context(context),
       m_format(format),
-      m_tiles(maxTextureSize, width, height, true),
+      m_tiles(IntSize(maxTextureSize, maxTextureSize),
+              IntSize(width, height),
+              true),
       m_tileTextureIds(tileTextureIds) {}
 
 Texture::~Texture() {
@@ -96,12 +98,13 @@ PassRefPtr<Texture> Texture::create(GraphicsContext3D* context,
                                     int height) {
   int maxTextureSize = 0;
   context->getIntegerv(GraphicsContext3D::MAX_TEXTURE_SIZE, &maxTextureSize);
-  TilingData tiling(maxTextureSize, width, height, true);
+  TilingData tiling(IntSize(maxTextureSize, maxTextureSize),
+                    IntSize(width, height), true);
 
   // Check for overflow.
   int numTiles = tiling.numTilesX() * tiling.numTilesY();
   if (numTiles / tiling.numTilesX() != tiling.numTilesY()) {
-    tiling.setTotalSize(0, 0);
+    tiling.setTotalSize(IntSize());
     numTiles = 0;
   }
 
@@ -168,14 +171,14 @@ static uint32_t* copySubRect(uint32_t* src,
 }
 
 void Texture::load(void* pixels) {
-  updateSubRect(pixels,
-                IntRect(0, 0, m_tiles.totalSizeX(), m_tiles.totalSizeY()));
+  updateSubRect(pixels, IntRect(0, 0, m_tiles.totalSize().width(),
+                                m_tiles.totalSize().height()));
 }
 
 void Texture::updateSubRect(void* pixels, const IntRect& updateRect) {
   IntRect updateRectSanitized(updateRect);
   updateRectSanitized.intersect(
-      IntRect(0, 0, m_tiles.totalSizeX(), m_tiles.totalSizeY()));
+      IntRect(0, 0, m_tiles.totalSize().width(), m_tiles.totalSize().height()));
 
   uint32_t* pixels32 = static_cast<uint32_t*>(pixels);
   unsigned int glFormat = 0;
@@ -189,9 +192,9 @@ void Texture::updateSubRect(void* pixels, const IntRect& updateRect) {
   }
   int tempBuffSize =  // Temporary buffer size is the smaller of the max texture
                       // size or the updateRectSanitized
-      min(m_tiles.maxTextureSize(),
+      min(m_tiles.maxTextureSize().width(),
           m_tiles.borderTexels() + updateRectSanitized.width()) *
-      min(m_tiles.maxTextureSize(),
+      min(m_tiles.maxTextureSize().height(),
           m_tiles.borderTexels() + updateRectSanitized.height());
   OwnArrayPtr<uint32_t> tempBuff = adoptArrayPtr(new uint32_t[tempBuffSize]);
 
@@ -217,12 +220,12 @@ void Texture::updateSubRect(void* pixels, const IntRect& updateRect) {
       uploadBuff = copySubRect<true>(
           pixels32, updateRectIntersected.x(), updateRectIntersected.y(),
           tempBuff.get(), updateRectIntersected.width(),
-          updateRectIntersected.height(), m_tiles.totalSizeX());
+          updateRectIntersected.height(), m_tiles.totalSize().width());
     } else {
       uploadBuff = copySubRect<false>(
           pixels32, updateRectIntersected.x(), updateRectIntersected.y(),
           tempBuff.get(), updateRectIntersected.width(),
-          updateRectIntersected.height(), m_tiles.totalSizeX());
+          updateRectIntersected.height(), m_tiles.totalSize().width());
     }
 
     m_context->bindTexture(GraphicsContext3D::TEXTURE_2D,
