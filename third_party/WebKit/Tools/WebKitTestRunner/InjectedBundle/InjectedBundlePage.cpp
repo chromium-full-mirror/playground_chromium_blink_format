@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 2010, 2011, 2012 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -354,6 +354,32 @@ void InjectedBundlePage::reset() {
 
 // Loader Client Callbacks
 
+// String output must be identical to -[WebFrame
+// _drt_descriptionSuitableForTestResult].
+static void dumpFrameDescriptionSuitableForTestResult(WKBundleFrameRef frame) {
+  WKRetainPtr<WKStringRef> name(AdoptWK, WKBundleFrameCopyName(frame));
+  if (WKBundleFrameIsMainFrame(frame)) {
+    if (WKStringIsEmpty(name.get())) {
+      InjectedBundle::shared().stringBuilder()->append("main frame");
+      return;
+    }
+
+    InjectedBundle::shared().stringBuilder()->append("main frame \"");
+    InjectedBundle::shared().stringBuilder()->append(toWTFString(name));
+    InjectedBundle::shared().stringBuilder()->append("\"");
+    return;
+  }
+
+  if (WKStringIsEmpty(name.get())) {
+    InjectedBundle::shared().stringBuilder()->append("frame (anonymous)");
+    return;
+  }
+
+  InjectedBundle::shared().stringBuilder()->append("frame \"");
+  InjectedBundle::shared().stringBuilder()->append(toWTFString(name));
+  InjectedBundle::shared().stringBuilder()->append("\"");
+}
+
 void InjectedBundlePage::didStartProvisionalLoadForFrame(
     WKBundlePageRef page,
     WKBundleFrameRef frame,
@@ -558,6 +584,14 @@ void InjectedBundlePage::didStartProvisionalLoadForFrame(
   if (!InjectedBundle::shared().isTestRunning())
     return;
 
+  if (InjectedBundle::shared()
+          .layoutTestController()
+          ->shouldDumpFrameLoadCallbacks()) {
+    dumpFrameDescriptionSuitableForTestResult(frame);
+    InjectedBundle::shared().stringBuilder()->append(
+        " - didStartProvisionalLoadForFrame\n");
+  }
+
   if (InjectedBundle::shared().topLoadingFrame())
     return;
   InjectedBundle::shared().setTopLoadingFrame(frame);
@@ -582,7 +616,19 @@ void InjectedBundlePage::didFailProvisionalLoadWithErrorForFrame(
   InjectedBundle::shared().done();
 }
 
-void InjectedBundlePage::didCommitLoadForFrame(WKBundleFrameRef frame) {}
+void InjectedBundlePage::didCommitLoadForFrame(WKBundleFrameRef frame) {
+  if (!InjectedBundle::shared().isTestRunning())
+    return;
+
+  if (!InjectedBundle::shared()
+           .layoutTestController()
+           ->shouldDumpFrameLoadCallbacks())
+    return;
+
+  dumpFrameDescriptionSuitableForTestResult(frame);
+  InjectedBundle::shared().stringBuilder()->append(
+      " - didCommitLoadForFrame\n");
+}
 
 enum FrameNamePolicy { ShouldNotIncludeFrameName, ShouldIncludeFrameName };
 
@@ -753,6 +799,14 @@ void InjectedBundlePage::didFinishLoadForFrame(WKBundleFrameRef frame) {
   if (!InjectedBundle::shared().isTestRunning())
     return;
 
+  if (InjectedBundle::shared()
+          .layoutTestController()
+          ->shouldDumpFrameLoadCallbacks()) {
+    dumpFrameDescriptionSuitableForTestResult(frame);
+    InjectedBundle::shared().stringBuilder()->append(
+        " - didFinishLoadForFrame\n");
+  }
+
   if (frame != InjectedBundle::shared().topLoadingFrame())
     return;
   InjectedBundle::shared().setTopLoadingFrame(0);
@@ -782,6 +836,15 @@ void InjectedBundlePage::didReceiveTitleForFrame(WKStringRef title,
                                                  WKBundleFrameRef frame) {
   if (!InjectedBundle::shared().isTestRunning())
     return;
+
+  if (InjectedBundle::shared()
+          .layoutTestController()
+          ->shouldDumpFrameLoadCallbacks()) {
+    dumpFrameDescriptionSuitableForTestResult(frame);
+    InjectedBundle::shared().stringBuilder()->append(" - didReceiveTitle: ");
+    InjectedBundle::shared().stringBuilder()->append(toWTFString(title));
+    InjectedBundle::shared().stringBuilder()->append("\n");
+  }
 
   if (!InjectedBundle::shared()
            .layoutTestController()
@@ -831,13 +894,40 @@ void InjectedBundlePage::didClearWindowForFrame(WKBundleFrameRef frame,
 }
 
 void InjectedBundlePage::didCancelClientRedirectForFrame(
-    WKBundleFrameRef frame) {}
+    WKBundleFrameRef frame) {
+  if (!InjectedBundle::shared().isTestRunning())
+    return;
+
+  if (!InjectedBundle::shared()
+           .layoutTestController()
+           ->shouldDumpFrameLoadCallbacks())
+    return;
+
+  dumpFrameDescriptionSuitableForTestResult(frame);
+  InjectedBundle::shared().stringBuilder()->append(
+      " - didCancelClientRedirectForFrame\n");
+}
 
 void InjectedBundlePage::willPerformClientRedirectForFrame(
     WKBundleFrameRef frame,
     WKURLRef url,
     double delay,
-    double date) {}
+    double date) {
+  if (!InjectedBundle::shared().isTestRunning())
+    return;
+
+  if (!InjectedBundle::shared()
+           .layoutTestController()
+           ->shouldDumpFrameLoadCallbacks())
+    return;
+
+  dumpFrameDescriptionSuitableForTestResult(frame);
+  InjectedBundle::shared().stringBuilder()->append(
+      " - willPerformClientRedirectToURL: ");
+  InjectedBundle::shared().stringBuilder()->append(
+      toWTFString(adoptWK(WKURLCopyString(url))));
+  InjectedBundle::shared().stringBuilder()->append(" \n");
+}
 
 void InjectedBundlePage::didSameDocumentNavigationForFrame(
     WKBundleFrameRef frame,
@@ -846,6 +936,14 @@ void InjectedBundlePage::didSameDocumentNavigationForFrame(
 void InjectedBundlePage::didFinishDocumentLoadForFrame(WKBundleFrameRef frame) {
   if (!InjectedBundle::shared().isTestRunning())
     return;
+
+  if (InjectedBundle::shared()
+          .layoutTestController()
+          ->shouldDumpFrameLoadCallbacks()) {
+    dumpFrameDescriptionSuitableForTestResult(frame);
+    InjectedBundle::shared().stringBuilder()->append(
+        " - didFinishDocumentLoadForFrame\n");
+  }
 
   unsigned pendingFrameUnloadEvents = WKBundleFrameGetPendingUnloadCount(frame);
   if (pendingFrameUnloadEvents) {
@@ -858,6 +956,16 @@ void InjectedBundlePage::didFinishDocumentLoadForFrame(WKBundleFrameRef frame) {
 }
 
 void InjectedBundlePage::didHandleOnloadEventsForFrame(WKBundleFrameRef frame) {
+  if (!InjectedBundle::shared().isTestRunning())
+    return;
+
+  if (InjectedBundle::shared()
+          .layoutTestController()
+          ->shouldDumpFrameLoadCallbacks()) {
+    dumpFrameDescriptionSuitableForTestResult(frame);
+    InjectedBundle::shared().stringBuilder()->append(
+        " - didHandleOnloadEventsForFrame\n");
+  }
 }
 
 void InjectedBundlePage::didDisplayInsecureContentForFrame(

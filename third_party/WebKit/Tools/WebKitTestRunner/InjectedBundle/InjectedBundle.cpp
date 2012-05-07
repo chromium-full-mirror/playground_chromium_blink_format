@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 2010, 2011, 2012 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -155,7 +155,7 @@ void InjectedBundle::didReceiveMessage(WKStringRef messageName,
         AdoptWK, WKStringCreateWithUTF8CString("BeginTest"));
     WKBundlePostMessage(m_bundle, ackMessageName.get(), ackMessageBody.get());
 
-    beginTesting();
+    beginTesting(messageBodyDictionary);
     return;
   } else if (WKStringIsEqualToUTF8CString(messageName, "Reset")) {
     ASSERT(messageBody);
@@ -205,7 +205,20 @@ void InjectedBundle::didReceiveMessage(WKStringRef messageName,
   WKBundlePostMessage(m_bundle, errorMessageName.get(), errorMessageBody.get());
 }
 
-void InjectedBundle::beginTesting() {
+bool InjectedBundle::booleanForKey(WKDictionaryRef dictionary,
+                                   const char* key) {
+  WKRetainPtr<WKStringRef> wkKey(AdoptWK, WKStringCreateWithUTF8CString(key));
+  WKTypeRef value = WKDictionaryGetItemForKey(dictionary, wkKey.get());
+  if (WKGetTypeID(value) != WKBooleanGetTypeID()) {
+    stringBuilder()->append("Boolean value for key \"");
+    stringBuilder()->append(key);
+    stringBuilder()->append("\" not found in dictionary\n");
+    return false;
+  }
+  return WKBooleanGetValue(static_cast<WKBooleanRef>(value));
+}
+
+void InjectedBundle::beginTesting(WKDictionaryRef settings) {
   m_state = Testing;
 
   m_pixelResult.clear();
@@ -228,6 +241,9 @@ void InjectedBundle::beginTesting() {
   WKBundleSetFrameFlatteningEnabled(m_bundle, m_pageGroup, false);
 
   WKBundleRemoveAllUserContent(m_bundle, m_pageGroup);
+
+  m_layoutTestController->setShouldDumpFrameLoadCallbacks(
+      booleanForKey(settings, "DumpFrameLoadDelegates"));
 
   page()->reset();
 
