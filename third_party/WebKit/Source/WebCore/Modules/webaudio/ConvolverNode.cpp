@@ -114,7 +114,6 @@ void ConvolverNode::uninitialize() {
 void ConvolverNode::setBuffer(AudioBuffer* buffer) {
   ASSERT(isMainThread());
 
-  ASSERT(buffer);
   if (!buffer)
     return;
 
