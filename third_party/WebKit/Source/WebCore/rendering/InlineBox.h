@@ -322,7 +322,9 @@ class InlineBox {
                                  float ellipsisWidth,
                                  bool&);
 
+#ifndef NDEBUG
   void setHasBadParent();
+#endif
 
   int expansion() const { return m_bitfields.expansion(); }
 
@@ -517,11 +519,11 @@ class InlineBox {
 inline InlineBox::~InlineBox() {}
 #endif
 
-inline void InlineBox::setHasBadParent() {
 #ifndef NDEBUG
+inline void InlineBox::setHasBadParent() {
   m_hasBadParent = true;
-#endif
 }
+#endif
 
 }  // namespace WebCore
 
