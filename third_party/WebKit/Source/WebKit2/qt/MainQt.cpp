@@ -25,7 +25,11 @@
  */
 
 #include <QApplication>
-
+#include <QByteArray>
+#include <QFile>
+#include <QPlatformIntegration>
+#include <QPlatformIntegrationPlugin>
+#include <QPluginLoader>
 #include <stdio.h>
 
 namespace WebKit {
@@ -40,6 +44,21 @@ static void messageHandler(QtMsgType type, const char* message) {
   }
 
   // Do nothing
+}
+
+static void initializeTestPlatformPluginForWTRIfRequired() {
+  QByteArray pluginPath = qgetenv("QT_WEBKIT2_TEST_PLATFORM_PLUGIN_PATH");
+  if (pluginPath.isEmpty())
+    return;
+
+  QPluginLoader loader(QFile::decodeName(pluginPath.data()));
+  QPlatformIntegrationPlugin* plugin =
+      qobject_cast<QPlatformIntegrationPlugin*>(loader.instance());
+  if (!plugin)
+    qFatal("cannot initialize test platform plugin\n");
+
+  qputenv("QT_QPA_PLATFORM_PLUGIN_PATH", pluginPath);
+  qputenv("QT_QPA_PLATFORM", "testplatform");
 }
 
 // The framework entry point.
@@ -58,6 +77,7 @@ int main(int argc, char** argv) {
   }
 #endif
 
+  initializeTestPlatformPluginForWTRIfRequired();
   WebKit::initializeWebKit2Theme();
 
   // Has to be done before QApplication is constructed in case
