@@ -195,6 +195,9 @@ class FakeTextureCopier : public WebCore::TextureCopier {
 
 class FakeTextureUploader : public WebCore::TextureUploader {
  public:
+  virtual bool isBusy() { return false; }
+  virtual void beginUploads() {}
+  virtual void endUploads() {}
   virtual void uploadTexture(WebCore::GraphicsContext3D* context,
                              WebCore::LayerTextureUpdater::Texture* texture,
                              WebCore::TextureAllocator* allocator,

@@ -47,6 +47,7 @@
 #include "RenderSurfaceChromium.h"
 #include "TextureCopier.h"
 #include "TextureManager.h"
+#include "ThrottledTextureUploader.h"
 #include "TraceEvent.h"
 #include "TrackingTextureAllocator.h"
 #include "cc/CCCheckerboardDrawQuad.h"
@@ -196,9 +197,10 @@ class LayerRendererGpuMemoryAllocationChangedCallbackAdapter
 
 PassOwnPtr<LayerRendererChromium> LayerRendererChromium::create(
     LayerRendererChromiumClient* client,
-    PassRefPtr<GraphicsContext3D> context) {
+    PassRefPtr<GraphicsContext3D> context,
+    PassOwnPtr<TextureUploader> uploader) {
   OwnPtr<LayerRendererChromium> layerRenderer(
-      adoptPtr(new LayerRendererChromium(client, context)));
+      adoptPtr(new LayerRendererChromium(client, context, uploader)));
   if (!layerRenderer->initialize())
     return nullptr;
 
@@ -207,11 +209,13 @@ PassOwnPtr<LayerRendererChromium> LayerRendererChromium::create(
 
 LayerRendererChromium::LayerRendererChromium(
     LayerRendererChromiumClient* client,
-    PassRefPtr<GraphicsContext3D> context)
+    PassRefPtr<GraphicsContext3D> context,
+    PassOwnPtr<TextureUploader> uploader)
     : m_client(client),
       m_currentRenderSurface(0),
       m_currentManagedTexture(0),
       m_offscreenFramebufferId(0),
+      m_textureUploader(uploader),
       m_context(context),
       m_defaultRenderSurface(0),
       m_sharedGeometryQuad(FloatRect(-0.5f, -0.5f, 1.0f, 1.0f)),
@@ -1599,7 +1603,6 @@ bool LayerRendererChromium::initializeSharedObjects() {
                              TextureManager::reclaimLimitBytes(viewportSize()),
                              m_capabilities.maxTextureSize);
   m_textureCopier = AcceleratedTextureCopier::create(m_context.get());
-  m_textureUploader = AcceleratedTextureUploader::create(m_context.get());
   m_contentsTextureAllocator =
       TrackingTextureAllocator::create(m_context.get());
   m_renderSurfaceTextureAllocator =
