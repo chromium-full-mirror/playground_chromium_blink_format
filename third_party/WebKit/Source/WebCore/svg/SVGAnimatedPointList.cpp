@@ -109,20 +109,24 @@ void SVGAnimatedPointListAnimator::calculateAnimatedValue(
 
   unsigned fromPointListSize = fromPointList.size();
   unsigned toPointListSize = toPointList.size();
+  unsigned toAtEndOfDurationSize = toAtEndOfDurationPointList.size();
 
   for (unsigned i = 0; i < toPointListSize; ++i) {
     FloatPoint effectiveFrom;
     if (fromPointListSize)
       effectiveFrom = fromPointList[i];
+    FloatPoint effectiveToAtEnd = i < toAtEndOfDurationSize
+                                      ? toAtEndOfDurationPointList[i]
+                                      : FloatPoint();
 
     float animatedX = animatedPointList[i].x();
     float animatedY = animatedPointList[i].y();
     m_animationElement->animateAdditiveNumber(
         percentage, repeatCount, effectiveFrom.x(), toPointList[i].x(),
-        toAtEndOfDurationPointList[i].x(), animatedX);
+        effectiveToAtEnd.x(), animatedX);
     m_animationElement->animateAdditiveNumber(
         percentage, repeatCount, effectiveFrom.y(), toPointList[i].y(),
-        toAtEndOfDurationPointList[i].y(), animatedY);
+        effectiveToAtEnd.y(), animatedY);
     animatedPointList[i] = FloatPoint(animatedX, animatedY);
   }
 }
