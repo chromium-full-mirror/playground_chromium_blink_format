@@ -441,6 +441,7 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
 
   static Platform::Graphics::Buffer* s_overScrollImage;
   static std::string s_overScrollImagePath;
+  static Platform::IntSize s_overScrollImageSize;
 
  protected:
   virtual ~BackingStorePrivate();
