@@ -852,4 +852,7 @@ void LayoutTestController::setPageVisibility(const char* visibility) {
   else if (newVisibility == "prerender")
     ewk_view_visibility_state_set(browser->mainView(),
                                   EWK_PAGE_VISIBILITY_STATE_PRERENDER, false);
+  else if (newVisibility == "preview")
+    ewk_view_visibility_state_set(browser->mainView(),
+                                  EWK_PAGE_VISIBILITY_STATE_PREVIEW, false);
 }
