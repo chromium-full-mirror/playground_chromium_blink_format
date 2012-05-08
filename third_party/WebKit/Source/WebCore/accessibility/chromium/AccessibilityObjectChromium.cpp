@@ -25,6 +25,9 @@
  */
 
 #include "config.h"
+
+#if HAVE(ACCESSIBILITY)
+
 #include "AccessibilityObject.h"
 
 namespace WebCore {
@@ -42,3 +45,5 @@ AccessibilityObject::accessibilityPlatformIncludesObject() const {
 }
 
 }  // namespace WebCore
+
+#endif  // HAVE(ACCESSIBILITY)
