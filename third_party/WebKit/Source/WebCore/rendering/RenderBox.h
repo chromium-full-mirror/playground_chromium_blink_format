@@ -659,6 +659,9 @@ class RenderBox : public RenderBoxModelObject {
       LineDirectionMode,
       LinePositionMode = PositionOnContainingLine) const;
 
+  virtual LayoutUnit offsetLeft() const OVERRIDE;
+  virtual LayoutUnit offsetTop() const OVERRIDE;
+
   LayoutPoint flipForWritingModeForChild(const RenderBox* child,
                                          const LayoutPoint&) const;
   LayoutUnit flipForWritingMode(LayoutUnit position) const;  // The offset is in

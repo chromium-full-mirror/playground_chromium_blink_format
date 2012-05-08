@@ -295,6 +295,8 @@ class RenderBoxModelObject : public RenderObject {
     IntSize m_tileSize;
   };
 
+  LayoutPoint offsetTopLeft(const LayoutPoint&) const;
+
   void calculateBackgroundImageGeometry(const FillLayer*,
                                         const LayoutRect& paintRect,
                                         BackgroundImageGeometry&);
