@@ -1412,7 +1412,8 @@ bool RenderBlock::isSelfCollapsingBlock() const {
   // (d) have a min-height
   // (e) have specified that one of our margins can't collapse using a CSS
   // extension
-  if (logicalHeight() > 0 || isTable() || borderAndPaddingLogicalHeight() ||
+  if (logicalHeight() > ZERO_LAYOUT_UNIT || isTable() ||
+      borderAndPaddingLogicalHeight() ||
       style()->logicalMinHeight().isPositive() ||
       style()->marginBeforeCollapse() == MSEPARATE ||
       style()->marginAfterCollapse() == MSEPARATE)
@@ -1568,7 +1569,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
   clearFloats();
 
   LayoutUnit previousHeight = logicalHeight();
-  setLogicalHeight(0);
+  setLogicalHeight(ZERO_LAYOUT_UNIT);
   bool hasSpecifiedPageLogicalHeight = false;
   bool pageLogicalHeightChanged = false;
   ColumnInfo* colInfo = columnInfo();
@@ -1579,11 +1580,11 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
       // avoid doing two layout passes.
       computeLogicalHeight();
       LayoutUnit columnHeight = contentLogicalHeight();
-      if (columnHeight > 0) {
+      if (columnHeight > ZERO_LAYOUT_UNIT) {
         pageLogicalHeight = columnHeight;
         hasSpecifiedPageLogicalHeight = true;
       }
-      setLogicalHeight(0);
+      setLogicalHeight(ZERO_LAYOUT_UNIT);
     }
     if (colInfo->columnHeight() != pageLogicalHeight && everHadLayout()) {
       colInfo->setColumnHeight(pageLogicalHeight);
@@ -1655,9 +1656,9 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
       layer()->setHasVerticalScrollbar(true);
   }
 
-  LayoutUnit repaintLogicalTop = 0;
-  LayoutUnit repaintLogicalBottom = 0;
-  LayoutUnit maxFloatLogicalBottom = 0;
+  LayoutUnit repaintLogicalTop = ZERO_LAYOUT_UNIT;
+  LayoutUnit repaintLogicalBottom = ZERO_LAYOUT_UNIT;
+  LayoutUnit maxFloatLogicalBottom = ZERO_LAYOUT_UNIT;
   if (!firstChild() && !isAnonymousBlock())
     setChildrenInline(true);
   if (childrenInline())
@@ -1823,13 +1824,13 @@ void RenderBlock::computeOverflow(LayoutUnit oldClientAfterEdge,
     LayoutRect clientRect(clientBoxRect());
     LayoutRect rectToApply;
     if (isHorizontalWritingMode())
-      rectToApply =
-          LayoutRect(clientRect.x(), clientRect.y(), 1,
-                     max<LayoutUnit>(0, oldClientAfterEdge - clientRect.y()));
+      rectToApply = LayoutRect(
+          clientRect.x(), clientRect.y(), 1,
+          max(ZERO_LAYOUT_UNIT, oldClientAfterEdge - clientRect.y()));
     else
       rectToApply = LayoutRect(
           clientRect.x(), clientRect.y(),
-          max<LayoutUnit>(0, oldClientAfterEdge - clientRect.x()), 1);
+          max(ZERO_LAYOUT_UNIT, oldClientAfterEdge - clientRect.x()), 1);
     addLayoutOverflow(rectToApply);
   }
 
@@ -2232,7 +2233,7 @@ LayoutUnit RenderBlock::clearFloatsIfNeeded(RenderBox* child,
     // Adjust our height such that we are ready to be collapsed with subsequent
     // siblings (or the bottom
     // of the parent block).
-    setLogicalHeight(child->y() - max<LayoutUnit>(0, marginInfo.margin()));
+    setLogicalHeight(child->y() - max(ZERO_LAYOUT_UNIT, marginInfo.margin()));
   } else
     // Increase our height by the amount we had to clear.
     setLogicalHeight(height() + heightIncrease);
@@ -3183,7 +3184,7 @@ void RenderBlock::paintChildren(PaintInfo& paintInfo,
         (absoluteChildY + child->height()) < paintInfo.rect.maxY()) {
       view()->setBestTruncatedAt(
           absoluteChildY + child->height() +
-              max<LayoutUnit>(0, child->collapsedMarginAfter()),
+              max(ZERO_LAYOUT_UNIT, child->collapsedMarginAfter()),
           this, true);
       return;
     }
@@ -3893,7 +3894,7 @@ LayoutRect RenderBlock::blockSelectionGap(
   LayoutUnit logicalHeight =
       blockDirectionOffset(rootBlock, offsetFromRootBlock) + logicalBottom -
       logicalTop;
-  if (logicalHeight <= static_cast<LayoutUnit>(0))
+  if (logicalHeight <= ZERO_LAYOUT_UNIT)
     return LayoutRect();
 
   // Get the selection offsets for the bottom of the gap
@@ -3902,7 +3903,7 @@ LayoutRect RenderBlock::blockSelectionGap(
   LayoutUnit logicalRight = min(
       lastLogicalRight, logicalRightSelectionOffset(rootBlock, logicalBottom));
   LayoutUnit logicalWidth = logicalRight - logicalLeft;
-  if (logicalWidth <= static_cast<LayoutUnit>(0))
+  if (logicalWidth <= ZERO_LAYOUT_UNIT)
     return LayoutRect();
 
   LayoutRect gapRect = rootBlock->logicalRectToPhysicalRect(
@@ -3934,7 +3935,7 @@ LayoutRect RenderBlock::logicalLeftSelectionGap(
           logicalRightSelectionOffset(rootBlock, logicalTop + logicalHeight)));
   LayoutUnit rootBlockLogicalWidth =
       rootBlockLogicalRight - rootBlockLogicalLeft;
-  if (rootBlockLogicalWidth <= static_cast<LayoutUnit>(0))
+  if (rootBlockLogicalWidth <= ZERO_LAYOUT_UNIT)
     return LayoutRect();
 
   LayoutRect gapRect = rootBlock->logicalRectToPhysicalRect(
@@ -3967,7 +3968,7 @@ LayoutRect RenderBlock::logicalRightSelectionGap(
           logicalRightSelectionOffset(rootBlock, logicalTop + logicalHeight));
   LayoutUnit rootBlockLogicalWidth =
       rootBlockLogicalRight - rootBlockLogicalLeft;
-  if (rootBlockLogicalWidth <= static_cast<LayoutUnit>(0))
+  if (rootBlockLogicalWidth <= ZERO_LAYOUT_UNIT)
     return LayoutRect();
 
   LayoutRect gapRect = rootBlock->logicalRectToPhysicalRect(
@@ -4271,8 +4272,8 @@ LayoutPoint RenderBlock::computeLogicalLocationForFloat(
                                 logicalRightOffset - logicalLeftOffset);
       }
     }
-    floatLogicalLeft = max<LayoutUnit>(
-        logicalLeftOffset - borderAndPaddingLogicalLeft(), floatLogicalLeft);
+    floatLogicalLeft = max(logicalLeftOffset - borderAndPaddingLogicalLeft(),
+                           floatLogicalLeft);
   } else {
     LayoutUnit heightRemainingLeft = 1;
     LayoutUnit heightRemainingRight = 1;
@@ -4744,8 +4745,8 @@ LayoutUnit RenderBlock::nextFloatLogicalBottomBelow(
 LayoutUnit RenderBlock::lowestFloatLogicalBottom(
     FloatingObject::Type floatType) const {
   if (!m_floatingObjects)
-    return 0;
-  LayoutUnit lowestFloatBottom = 0;
+    return ZERO_LAYOUT_UNIT;
+  LayoutUnit lowestFloatBottom = ZERO_LAYOUT_UNIT;
   const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
   FloatingObjectSetIterator end = floatingObjectSet.end();
   for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
@@ -5206,8 +5207,9 @@ LayoutUnit RenderBlock::getClearDelta(RenderBox* child, LayoutUnit logicalTop) {
 
   // We also clear floats if we are too big to sit on the same line as a float
   // (and wish to avoid floats by default).
-  LayoutUnit result = clearSet ? max<LayoutUnit>(0, logicalBottom - logicalTop)
-                               : ZERO_LAYOUT_UNIT;
+  LayoutUnit result = clearSet
+                          ? max(ZERO_LAYOUT_UNIT, logicalBottom - logicalTop)
+                          : ZERO_LAYOUT_UNIT;
   if (!result && child->avoidsFloats()) {
     LayoutUnit newLogicalTop = logicalTop;
     while (true) {
@@ -6780,8 +6782,10 @@ void RenderBlock::computeBlockPreferredLogicalWidths() {
   }
 
   // Always make sure these values are non-negative.
-  m_minPreferredLogicalWidth = max<LayoutUnit>(0, m_minPreferredLogicalWidth);
-  m_maxPreferredLogicalWidth = max<LayoutUnit>(0, m_maxPreferredLogicalWidth);
+  m_minPreferredLogicalWidth =
+      max(ZERO_LAYOUT_UNIT, m_minPreferredLogicalWidth);
+  m_maxPreferredLogicalWidth =
+      max(ZERO_LAYOUT_UNIT, m_maxPreferredLogicalWidth);
 
   m_maxPreferredLogicalWidth =
       max(floatLeftWidth + floatRightWidth, m_maxPreferredLogicalWidth);
@@ -7676,10 +7680,10 @@ void RenderBlock::addFocusRingRects(Vector<IntRect>& rects,
     bool prevInlineHasLineBox =
         toRenderInline(inlineElementContinuation()->node()->renderer())
             ->firstLineBox();
-    float topMargin = prevInlineHasLineBox ? collapsedMarginBefore()
-                                           : static_cast<LayoutUnit>(0);
-    float bottomMargin = nextInlineHasLineBox ? collapsedMarginAfter()
-                                              : static_cast<LayoutUnit>(0);
+    float topMargin =
+        prevInlineHasLineBox ? collapsedMarginBefore() : ZERO_LAYOUT_UNIT;
+    float bottomMargin =
+        nextInlineHasLineBox ? collapsedMarginAfter() : ZERO_LAYOUT_UNIT;
     LayoutRect rect(additionalOffset.x(), additionalOffset.y() - topMargin,
                     width(), height() + topMargin + bottomMargin);
     if (!rect.isEmpty())
@@ -8015,7 +8019,7 @@ void RenderBlock::adjustLinePositionForPagination(RootInlineBox* lineBox,
                                                 logicalOffset, lineHeight))
       return;
     LayoutUnit totalLogicalHeight =
-        lineHeight + max<LayoutUnit>(0, logicalOffset);
+        lineHeight + max(ZERO_LAYOUT_UNIT, logicalOffset);
     LayoutUnit pageLogicalHeightAtNewOffset =
         hasUniformPageLogicalHeight
             ? pageLogicalHeight
@@ -8025,7 +8029,7 @@ void RenderBlock::adjustLinePositionForPagination(RootInlineBox* lineBox,
         totalLogicalHeight < pageLogicalHeightAtNewOffset && !isPositioned() &&
         !isTableCell())
       setPaginationStrut(remainingLogicalHeight +
-                         max<LayoutUnit>(0, logicalOffset));
+                         max(ZERO_LAYOUT_UNIT, logicalOffset));
     else {
       delta += remainingLogicalHeight;
       lineBox->setPaginationStrut(remainingLogicalHeight);

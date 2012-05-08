@@ -153,11 +153,11 @@ class RenderBlock : public RenderBox {
       bool firstLine,
       RenderRegion* region,
       LayoutUnit offsetFromLogicalTopOfFirstPage) const {
-    return max<LayoutUnit>(
-        0, logicalRightOffsetForLine(position, firstLine, region,
-                                     offsetFromLogicalTopOfFirstPage) -
-               logicalLeftOffsetForLine(position, firstLine, region,
-                                        offsetFromLogicalTopOfFirstPage));
+    return max(ZERO_LAYOUT_UNIT,
+               logicalRightOffsetForLine(position, firstLine, region,
+                                         offsetFromLogicalTopOfFirstPage) -
+                   logicalLeftOffsetForLine(position, firstLine, region,
+                                            offsetFromLogicalTopOfFirstPage));
   }
   LayoutUnit logicalRightOffsetForLine(
       LayoutUnit position,
@@ -483,10 +483,11 @@ class RenderBlock : public RenderBox {
   LayoutUnit availableLogicalWidthForContent(
       RenderRegion* region,
       LayoutUnit offsetFromLogicalTopOfFirstPage) const {
-    return max<LayoutUnit>(0, logicalRightOffsetForContent(
-                                  region, offsetFromLogicalTopOfFirstPage) -
-                                  logicalLeftOffsetForContent(
-                                      region, offsetFromLogicalTopOfFirstPage));
+    return max(
+        ZERO_LAYOUT_UNIT,
+        logicalRightOffsetForContent(region, offsetFromLogicalTopOfFirstPage) -
+            logicalLeftOffsetForContent(region,
+                                        offsetFromLogicalTopOfFirstPage));
   }
   LayoutUnit startOffsetForContent(
       RenderRegion* region,
@@ -812,43 +813,47 @@ class RenderBlock : public RenderBox {
     bool isPlaced() const { return m_isPlaced; }
     void setIsPlaced(bool placed = true) { m_isPlaced = placed; }
 
-    LayoutUnit x() const {
+    inline LayoutUnit x() const {
       ASSERT(isPlaced());
       return m_frameRect.x();
     }
-    LayoutUnit maxX() const {
+    inline LayoutUnit maxX() const {
       ASSERT(isPlaced());
       return m_frameRect.maxX();
     }
-    LayoutUnit y() const {
+    inline LayoutUnit y() const {
       ASSERT(isPlaced());
       return m_frameRect.y();
     }
-    LayoutUnit maxY() const {
+    inline LayoutUnit maxY() const {
       ASSERT(isPlaced());
       return m_frameRect.maxY();
     }
-    LayoutUnit width() const { return m_frameRect.width(); }
-    LayoutUnit height() const { return m_frameRect.height(); }
+    inline LayoutUnit width() const { return m_frameRect.width(); }
+    inline LayoutUnit height() const { return m_frameRect.height(); }
 
-    int pixelSnappedX() const {
+    inline int pixelSnappedX() const {
       ASSERT(isPlaced());
       return m_frameRect.pixelSnappedX();
     }
-    int pixelSnappedMaxX() const {
+    inline int pixelSnappedMaxX() const {
       ASSERT(isPlaced());
       return m_frameRect.pixelSnappedMaxX();
     }
-    int pixelSnappedY() const {
+    inline int pixelSnappedY() const {
       ASSERT(isPlaced());
       return m_frameRect.pixelSnappedY();
     }
-    int pixelSnappedMaxY() const {
+    inline int pixelSnappedMaxY() const {
       ASSERT(isPlaced());
       return m_frameRect.pixelSnappedMaxY();
     }
-    int pixelSnappedWidth() const { return m_frameRect.pixelSnappedWidth(); }
-    int pixelSnappedHeight() const { return m_frameRect.pixelSnappedHeight(); }
+    inline int pixelSnappedWidth() const {
+      return m_frameRect.pixelSnappedWidth();
+    }
+    inline int pixelSnappedHeight() const {
+      return m_frameRect.pixelSnappedHeight();
+    }
 
     void setX(LayoutUnit x) {
       ASSERT(!isInPlacedTree());
@@ -1572,17 +1577,17 @@ class RenderBlock : public RenderBox {
           m_lineGridBox(0) {}
 
     static LayoutUnit positiveMarginBeforeDefault(const RenderBlock* block) {
-      return std::max<LayoutUnit>(block->marginBefore(), 0);
+      return std::max(block->marginBefore(), ZERO_LAYOUT_UNIT);
     }
 
     static LayoutUnit negativeMarginBeforeDefault(const RenderBlock* block) {
-      return std::max<LayoutUnit>(-block->marginBefore(), 0);
+      return std::max(-block->marginBefore(), ZERO_LAYOUT_UNIT);
     }
     static LayoutUnit positiveMarginAfterDefault(const RenderBlock* block) {
-      return std::max<LayoutUnit>(block->marginAfter(), 0);
+      return std::max(block->marginAfter(), ZERO_LAYOUT_UNIT);
     }
     static LayoutUnit negativeMarginAfterDefault(const RenderBlock* block) {
-      return std::max<LayoutUnit>(-block->marginAfter(), 0);
+      return std::max(-block->marginAfter(), ZERO_LAYOUT_UNIT);
     }
 
     MarginValues m_margins;
