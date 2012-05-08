@@ -109,8 +109,8 @@ void HTMLSourceElement::errorEventTimerFired(Timer<HTMLSourceElement>*) {
   dispatchEvent(Event::create(eventNames().errorEvent, false, true));
 }
 
-bool HTMLSourceElement::isURLAttribute(Attribute* attribute) const {
-  return attribute->name() == srcAttr || HTMLElement::isURLAttribute(attribute);
+bool HTMLSourceElement::isURLAttribute(const Attribute& attribute) const {
+  return attribute.name() == srcAttr || HTMLElement::isURLAttribute(attribute);
 }
 
 #if ENABLE(MICRODATA)

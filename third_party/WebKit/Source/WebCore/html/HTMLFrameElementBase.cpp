@@ -230,8 +230,9 @@ void HTMLFrameElementBase::setFocus(bool received) {
   }
 }
 
-bool HTMLFrameElementBase::isURLAttribute(Attribute* attr) const {
-  return attr->name() == srcAttr || HTMLFrameOwnerElement::isURLAttribute(attr);
+bool HTMLFrameElementBase::isURLAttribute(const Attribute& attribute) const {
+  return attribute.name() == srcAttr ||
+         HTMLFrameOwnerElement::isURLAttribute(attribute);
 }
 
 int HTMLFrameElementBase::width() {

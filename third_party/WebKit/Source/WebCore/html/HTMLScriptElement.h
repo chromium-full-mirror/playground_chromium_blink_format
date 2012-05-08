@@ -57,7 +57,7 @@ class HTMLScriptElement : public HTMLElement, public ScriptElement {
                                Node* afterChange = 0,
                                int childCountDelta = 0);
 
-  virtual bool isURLAttribute(Attribute*) const;
+  virtual bool isURLAttribute(const Attribute&) const OVERRIDE;
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
 

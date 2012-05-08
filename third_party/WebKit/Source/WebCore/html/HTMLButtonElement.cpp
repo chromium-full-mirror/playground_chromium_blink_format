@@ -175,9 +175,9 @@ void HTMLButtonElement::accessKeyAction(bool sendMouseEvents) {
   dispatchSimulatedClick(0, sendMouseEvents);
 }
 
-bool HTMLButtonElement::isURLAttribute(Attribute* attr) const {
-  return attr->name() == formactionAttr ||
-         HTMLFormControlElement::isURLAttribute(attr);
+bool HTMLButtonElement::isURLAttribute(const Attribute& attribute) const {
+  return attribute.name() == formactionAttr ||
+         HTMLFormControlElement::isURLAttribute(attribute);
 }
 
 String HTMLButtonElement::value() const {

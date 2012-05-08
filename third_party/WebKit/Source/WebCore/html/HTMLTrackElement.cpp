@@ -173,8 +173,8 @@ TextTrack* HTMLTrackElement::track() {
   return ensureTrack();
 }
 
-bool HTMLTrackElement::isURLAttribute(Attribute* attribute) const {
-  return attribute->name() == srcAttr || HTMLElement::isURLAttribute(attribute);
+bool HTMLTrackElement::isURLAttribute(const Attribute& attribute) const {
+  return attribute.name() == srcAttr || HTMLElement::isURLAttribute(attribute);
 }
 
 void HTMLTrackElement::scheduleLoad() {

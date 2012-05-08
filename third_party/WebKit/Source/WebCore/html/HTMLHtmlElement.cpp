@@ -51,8 +51,8 @@ PassRefPtr<HTMLHtmlElement> HTMLHtmlElement::create(
   return adoptRef(new HTMLHtmlElement(tagName, document));
 }
 
-bool HTMLHtmlElement::isURLAttribute(Attribute* attribute) const {
-  return attribute->name() == manifestAttr ||
+bool HTMLHtmlElement::isURLAttribute(const Attribute& attribute) const {
+  return attribute.name() == manifestAttr ||
          HTMLElement::isURLAttribute(attribute);
 }
 

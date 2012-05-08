@@ -255,8 +255,8 @@ void HTMLAnchorElement::accessKeyAction(bool sendMouseEvents) {
   dispatchSimulatedClick(0, sendMouseEvents);
 }
 
-bool HTMLAnchorElement::isURLAttribute(Attribute* attr) const {
-  return attr->name() == hrefAttr || HTMLElement::isURLAttribute(attr);
+bool HTMLAnchorElement::isURLAttribute(const Attribute& attribute) const {
+  return attribute.name() == hrefAttr || HTMLElement::isURLAttribute(attribute);
 }
 
 bool HTMLAnchorElement::canStartSelection() const {

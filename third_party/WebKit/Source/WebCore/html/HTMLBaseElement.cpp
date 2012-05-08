@@ -64,9 +64,8 @@ void HTMLBaseElement::removedFrom(Node* insertionPoint) {
     document()->processBaseElement();
 }
 
-bool HTMLBaseElement::isURLAttribute(Attribute* attribute) const {
-  return attribute->name() == hrefAttr ||
-         HTMLElement::isURLAttribute(attribute);
+bool HTMLBaseElement::isURLAttribute(const Attribute& attribute) const {
+  return attribute.name() == hrefAttr || HTMLElement::isURLAttribute(attribute);
 }
 
 String HTMLBaseElement::target() const {

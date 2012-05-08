@@ -526,8 +526,9 @@ void HTMLFormElement::removeFormElement(FormAssociatedElement* e) {
   removeFromVector(m_associatedElements, e);
 }
 
-bool HTMLFormElement::isURLAttribute(Attribute* attr) const {
-  return attr->name() == actionAttr || HTMLElement::isURLAttribute(attr);
+bool HTMLFormElement::isURLAttribute(const Attribute& attribute) const {
+  return attribute.name() == actionAttr ||
+         HTMLElement::isURLAttribute(attribute);
 }
 
 void HTMLFormElement::registerImgElement(HTMLImageElement* e) {

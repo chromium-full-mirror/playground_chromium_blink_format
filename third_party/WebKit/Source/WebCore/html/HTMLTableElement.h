@@ -74,7 +74,7 @@ class HTMLTableElement : public HTMLElement {
   virtual void parseAttribute(Attribute*) OVERRIDE;
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
   virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) OVERRIDE;
-  virtual bool isURLAttribute(Attribute*) const;
+  virtual bool isURLAttribute(const Attribute&) const OVERRIDE;
 
   // Used to obtain either a solid or outset border decl and to deal with the
   // frame and rules attributes.

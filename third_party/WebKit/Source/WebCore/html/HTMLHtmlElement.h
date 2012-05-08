@@ -38,7 +38,7 @@ class HTMLHtmlElement : public HTMLElement {
  private:
   HTMLHtmlElement(const QualifiedName&, Document*);
 
-  virtual bool isURLAttribute(Attribute*) const;
+  virtual bool isURLAttribute(const Attribute&) const OVERRIDE;
 };
 
 }  // namespace

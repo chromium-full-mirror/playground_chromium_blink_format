@@ -4215,8 +4215,8 @@ void HTMLMediaElement::mediaCanStart() {
   loadInternal();
 }
 
-bool HTMLMediaElement::isURLAttribute(Attribute* attribute) const {
-  return attribute->name() == srcAttr || HTMLElement::isURLAttribute(attribute);
+bool HTMLMediaElement::isURLAttribute(const Attribute& attribute) const {
+  return attribute.name() == srcAttr || HTMLElement::isURLAttribute(attribute);
 }
 
 void HTMLMediaElement::setShouldDelayLoadEvent(bool shouldDelay) {

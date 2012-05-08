@@ -142,8 +142,8 @@ void SVGScriptElement::childrenChanged(bool changedByParser,
   ScriptElement::childrenChanged();
 }
 
-bool SVGScriptElement::isURLAttribute(Attribute* attr) const {
-  return attr->name() == sourceAttributeValue();
+bool SVGScriptElement::isURLAttribute(const Attribute& attribute) const {
+  return attribute.name() == sourceAttributeValue();
 }
 
 void SVGScriptElement::finishParsingChildren() {

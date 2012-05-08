@@ -224,8 +224,9 @@ void HTMLBodyElement::didNotifyDescendantInseretions(Node* insertionPoint) {
     view->scheduleRelayout();
 }
 
-bool HTMLBodyElement::isURLAttribute(Attribute* attr) const {
-  return attr->name() == backgroundAttr || HTMLElement::isURLAttribute(attr);
+bool HTMLBodyElement::isURLAttribute(const Attribute& attribute) const {
+  return attribute.name() == backgroundAttr ||
+         HTMLElement::isURLAttribute(attribute);
 }
 
 bool HTMLBodyElement::supportsFocus() const {

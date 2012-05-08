@@ -58,7 +58,7 @@ class SVGScriptElement : public SVGElement,
                                int childCountDelta = 0);
 
   virtual void svgAttributeChanged(const QualifiedName&);
-  virtual bool isURLAttribute(Attribute*) const;
+  virtual bool isURLAttribute(const Attribute&) const OVERRIDE;
   virtual void finishParsingChildren();
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;

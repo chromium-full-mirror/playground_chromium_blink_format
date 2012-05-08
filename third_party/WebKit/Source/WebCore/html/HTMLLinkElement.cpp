@@ -410,8 +410,8 @@ void HTMLLinkElement::startLoadingDynamicSheet() {
   addPendingSheet(Blocking);
 }
 
-bool HTMLLinkElement::isURLAttribute(Attribute* attr) const {
-  return attr->name() == hrefAttr || HTMLElement::isURLAttribute(attr);
+bool HTMLLinkElement::isURLAttribute(const Attribute& attribute) const {
+  return attribute.name() == hrefAttr || HTMLElement::isURLAttribute(attribute);
 }
 
 KURL HTMLLinkElement::href() const {

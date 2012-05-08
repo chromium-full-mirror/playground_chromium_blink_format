@@ -50,8 +50,7 @@ Node::InsertionNotificationRequest HTMLQuoteElement::insertedInto(
   return HTMLElement::insertedInto(insertionPoint);
 }
 
-bool HTMLQuoteElement::isURLAttribute(Attribute* attribute) const {
-  return attribute->name() == citeAttr ||
-         HTMLElement::isURLAttribute(attribute);
+bool HTMLQuoteElement::isURLAttribute(const Attribute& attribute) const {
+  return attribute.name() == citeAttr || HTMLElement::isURLAttribute(attribute);
 }
 }

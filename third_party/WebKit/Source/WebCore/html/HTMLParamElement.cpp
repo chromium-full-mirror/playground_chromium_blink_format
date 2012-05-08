@@ -58,10 +58,10 @@ bool HTMLParamElement::isURLParameter(const String& name) {
          equalIgnoringCase(name, "src");
 }
 
-bool HTMLParamElement::isURLAttribute(Attribute* attr) const {
-  if (attr->name() == valueAttr && isURLParameter(name()))
+bool HTMLParamElement::isURLAttribute(const Attribute& attribute) const {
+  if (attribute.name() == valueAttr && isURLParameter(name()))
     return true;
-  return HTMLElement::isURLAttribute(attr);
+  return HTMLElement::isURLAttribute(attribute);
 }
 
 void HTMLParamElement::addSubresourceAttributeURLs(

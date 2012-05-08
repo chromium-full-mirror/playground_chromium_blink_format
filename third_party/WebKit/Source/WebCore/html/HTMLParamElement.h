@@ -39,7 +39,7 @@ class HTMLParamElement : public HTMLElement {
  private:
   HTMLParamElement(const QualifiedName&, Document*);
 
-  virtual bool isURLAttribute(Attribute*) const;
+  virtual bool isURLAttribute(const Attribute&) const OVERRIDE;
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
 };

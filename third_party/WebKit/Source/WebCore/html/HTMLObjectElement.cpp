@@ -383,10 +383,11 @@ void HTMLObjectElement::childrenChanged(bool changedByParser,
                                           afterChange, childCountDelta);
 }
 
-bool HTMLObjectElement::isURLAttribute(Attribute* attr) const {
-  return attr->name() == dataAttr ||
-         (attr->name() == usemapAttr && attr->value().string()[0] != '#') ||
-         HTMLPlugInImageElement::isURLAttribute(attr);
+bool HTMLObjectElement::isURLAttribute(const Attribute& attribute) const {
+  return attribute.name() == dataAttr ||
+         (attribute.name() == usemapAttr &&
+          attribute.value().string()[0] != '#') ||
+         HTMLPlugInImageElement::isURLAttribute(attribute);
 }
 
 const QualifiedName& HTMLObjectElement::imageSourceAttributeName() const {
