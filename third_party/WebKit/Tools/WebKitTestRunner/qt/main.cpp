@@ -31,6 +31,7 @@
 
 #include <stdio.h>
 #if !defined(NDEBUG) && defined(Q_OS_UNIX)
+#include <signal.h>
 #include <unistd.h>
 #endif
 
@@ -59,6 +60,10 @@ class Launcher : public QObject {
   char** m_argv;
 };
 
+#if !defined(NDEBUG) && defined(Q_OS_UNIX)
+static void sigcontHandler(int) {}
+#endif
+
 void messageHandler(QtMsgType type, const char* message) {
   if (type == QtCriticalMsg) {
     fprintf(stderr, "%s\n", message);
@@ -71,10 +76,17 @@ void messageHandler(QtMsgType type, const char* message) {
 int main(int argc, char** argv) {
 #if !defined(NDEBUG) && defined(Q_OS_UNIX)
   if (qgetenv("QT_WEBKIT_PAUSE_UI_PROCESS") == "1") {
+    struct sigaction newAction, oldAction;
+    newAction.sa_handler = sigcontHandler;
+    sigemptyset(&newAction.sa_mask);
+    newAction.sa_flags = 0;
+    sigaction(SIGCONT, &newAction, &oldAction);
     fprintf(stderr,
-            "Pausing UI process, please attach to PID %d and continue... ",
+            "Pausing UI process, please attach to PID %d and send signal "
+            "SIGCONT... ",
             getpid());
     pause();
+    sigaction(SIGCONT, &oldAction, 0);
     fprintf(stderr, " OK\n");
   }
 #endif
