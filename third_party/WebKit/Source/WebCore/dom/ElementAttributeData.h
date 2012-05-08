@@ -126,7 +126,7 @@ class ElementAttributeData {
   friend class Element;
   friend class HTMLConstructionSite;
 
-  ElementAttributeData() : m_attrCount(0) {}
+  ElementAttributeData() {}
 
   const Vector<Attribute>& attributeVector() const { return m_attributes; }
   Vector<Attribute> clonedAttributeVector() const { return m_attributes; }
@@ -145,8 +145,6 @@ class ElementAttributeData {
   SpaceSplitString m_classNames;
   AtomicString m_idForStyleResolution;
   Vector<Attribute> m_attributes;
-
-  unsigned m_attrCount;
 };
 
 inline void ElementAttributeData::removeAttribute(const QualifiedName& name,
