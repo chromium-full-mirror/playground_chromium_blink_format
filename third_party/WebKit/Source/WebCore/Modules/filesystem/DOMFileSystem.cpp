@@ -56,9 +56,11 @@ namespace WebCore {
 PassRefPtr<DOMFileSystem> DOMFileSystem::create(
     ScriptExecutionContext* context,
     const String& name,
+    FileSystemType type,
+    const KURL& rootURL,
     PassOwnPtr<AsyncFileSystem> asyncFileSystem) {
-  RefPtr<DOMFileSystem> fileSystem(
-      adoptRef(new DOMFileSystem(context, name, asyncFileSystem)));
+  RefPtr<DOMFileSystem> fileSystem(adoptRef(
+      new DOMFileSystem(context, name, type, rootURL, asyncFileSystem)));
   fileSystem->suspendIfNeeded();
   InspectorInstrumentation::didOpenFileSystem(fileSystem.get());
   return fileSystem.release();
@@ -66,8 +68,10 @@ PassRefPtr<DOMFileSystem> DOMFileSystem::create(
 
 DOMFileSystem::DOMFileSystem(ScriptExecutionContext* context,
                              const String& name,
+                             FileSystemType type,
+                             const KURL& rootURL,
                              PassOwnPtr<AsyncFileSystem> asyncFileSystem)
-    : DOMFileSystemBase(context, name, asyncFileSystem),
+    : DOMFileSystemBase(context, name, type, rootURL, asyncFileSystem),
       ActiveDOMObject(context, this) {}
 
 PassRefPtr<DirectoryEntry> DOMFileSystem::root() {
@@ -117,8 +121,8 @@ void DOMFileSystem::createWriter(const FileEntry* fileEntry,
       ConvertToFileWriterCallback::create(successCallback);
   OwnPtr<FileWriterBaseCallbacks> callbacks = FileWriterBaseCallbacks::create(
       fileWriter, conversionCallback, errorCallback);
-  m_asyncFileSystem->createWriter(fileWriter.get(), fileEntry->fullPath(),
-                                  callbacks.release());
+  m_asyncFileSystem->createWriter(
+      fileWriter.get(), createFileSystemURL(fileEntry), callbacks.release());
 }
 
 namespace {
@@ -165,7 +169,7 @@ void DOMFileSystem::createFile(const FileEntry* fileEntry,
                                PassRefPtr<FileCallback> successCallback,
                                PassRefPtr<ErrorCallback> errorCallback) {
   m_asyncFileSystem->createSnapshotFileAndReadMetadata(
-      fileEntry->fullPath(),
+      createFileSystemURL(fileEntry),
       GetPathCallback::create(this, fileEntry->name(), successCallback,
                               errorCallback));
 }

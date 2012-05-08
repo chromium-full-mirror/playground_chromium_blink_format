@@ -131,7 +131,7 @@ void DataTransferItemFileSystem::webkitGetAsEntry(
   String virtualPath =
       DOMFilePath::append("/", static_cast<File*>(file)->name());
   domFileSystem->asyncFileSystem()->readMetadata(
-      virtualPath,
+      domFileSystem->createFileSystemURL(virtualPath),
       GetAsEntryCallbacks::create(domFileSystem, virtualPath, callback));
 }
 

@@ -55,11 +55,9 @@ class WorkerAsyncFileSystemChromium : public AsyncFileSystemChromium {
  public:
   static PassOwnPtr<AsyncFileSystem> create(
       ScriptExecutionContext* context,
-      FileSystemType type,
-      const WebKit::WebURL& rootURL,
       FileSystemSynchronousType synchronousType) {
-    return adoptPtr(new WorkerAsyncFileSystemChromium(context, type, rootURL,
-                                                      synchronousType));
+    return adoptPtr(
+        new WorkerAsyncFileSystemChromium(context, synchronousType));
   }
 
   virtual ~WorkerAsyncFileSystemChromium();
@@ -67,40 +65,38 @@ class WorkerAsyncFileSystemChromium : public AsyncFileSystemChromium {
   // Runs one pending operation (to wait for completion in the sync-mode).
   virtual bool waitForOperationToComplete();
 
-  virtual void move(const String& sourcePath,
-                    const String& destinationPath,
+  virtual void move(const KURL& sourcePath,
+                    const KURL& destinationPath,
                     PassOwnPtr<AsyncFileSystemCallbacks>);
-  virtual void copy(const String& sourcePath,
-                    const String& destinationPath,
+  virtual void copy(const KURL& sourcePath,
+                    const KURL& destinationPath,
                     PassOwnPtr<AsyncFileSystemCallbacks>);
-  virtual void remove(const String& path, PassOwnPtr<AsyncFileSystemCallbacks>);
-  virtual void removeRecursively(const String& path,
+  virtual void remove(const KURL& path, PassOwnPtr<AsyncFileSystemCallbacks>);
+  virtual void removeRecursively(const KURL& path,
                                  PassOwnPtr<AsyncFileSystemCallbacks>);
-  virtual void readMetadata(const String& path,
+  virtual void readMetadata(const KURL& path,
                             PassOwnPtr<AsyncFileSystemCallbacks>);
-  virtual void createFile(const String& path,
+  virtual void createFile(const KURL& path,
                           bool exclusive,
                           PassOwnPtr<AsyncFileSystemCallbacks>);
-  virtual void createDirectory(const String& path,
+  virtual void createDirectory(const KURL& path,
                                bool exclusive,
                                PassOwnPtr<AsyncFileSystemCallbacks>);
-  virtual void fileExists(const String& path,
+  virtual void fileExists(const KURL& path,
                           PassOwnPtr<AsyncFileSystemCallbacks>);
-  virtual void directoryExists(const String& path,
+  virtual void directoryExists(const KURL& path,
                                PassOwnPtr<AsyncFileSystemCallbacks>);
-  virtual void readDirectory(const String& path,
+  virtual void readDirectory(const KURL& path,
                              PassOwnPtr<AsyncFileSystemCallbacks>);
-  virtual void createWriter(AsyncFileWriterClient* client,
-                            const String& path,
+  virtual void createWriter(AsyncFileWriterClient*,
+                            const KURL& path,
                             PassOwnPtr<AsyncFileSystemCallbacks>);
   virtual void createSnapshotFileAndReadMetadata(
-      const String& path,
+      const KURL& path,
       PassOwnPtr<AsyncFileSystemCallbacks>);
 
  private:
   WorkerAsyncFileSystemChromium(ScriptExecutionContext*,
-                                FileSystemType,
-                                const WebKit::WebURL& rootURL,
                                 FileSystemSynchronousType);
 
   PassRefPtr<WebKit::WorkerFileSystemCallbacksBridge>

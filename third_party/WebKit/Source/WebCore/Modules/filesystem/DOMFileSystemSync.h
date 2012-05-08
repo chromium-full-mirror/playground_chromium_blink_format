@@ -49,8 +49,11 @@ class DOMFileSystemSync : public DOMFileSystemBase {
   static PassRefPtr<DOMFileSystemSync> create(
       ScriptExecutionContext* context,
       const String& name,
+      FileSystemType type,
+      const KURL& rootURL,
       PassOwnPtr<AsyncFileSystem> asyncFileSystem) {
-    return adoptRef(new DOMFileSystemSync(context, name, asyncFileSystem));
+    return adoptRef(
+        new DOMFileSystemSync(context, name, type, rootURL, asyncFileSystem));
   }
 
   static PassRefPtr<DOMFileSystemSync> create(DOMFileSystemBase*);
@@ -65,6 +68,8 @@ class DOMFileSystemSync : public DOMFileSystemBase {
  private:
   DOMFileSystemSync(ScriptExecutionContext*,
                     const String& name,
+                    FileSystemType,
+                    const KURL& rootURL,
                     PassOwnPtr<AsyncFileSystem>);
 };
 }

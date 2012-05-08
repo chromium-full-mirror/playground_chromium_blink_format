@@ -51,6 +51,7 @@ class AsyncFileSystemCallbacks {
 
   // Called when a requested file system is opened.
   virtual void didOpenFileSystem(const String& name,
+                                 const KURL& rootURL,
                                  PassOwnPtr<AsyncFileSystem>) {
     ASSERT_NOT_REACHED();
   }

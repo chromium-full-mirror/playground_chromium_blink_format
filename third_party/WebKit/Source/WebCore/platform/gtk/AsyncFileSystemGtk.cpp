@@ -34,34 +34,20 @@ bool AsyncFileSystem::isAvailable() {
   return false;
 }
 
-bool AsyncFileSystem::isValidType(FileSystemType type) {
-  notImplemented();
-  return false;
-}
-
-PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create(FileSystemType type) {
-  return adoptPtr(new AsyncFileSystemGtk(type));
+PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create() {
+  return adoptPtr(new AsyncFileSystemGtk());
 }
 
 void AsyncFileSystem::openFileSystem(
-    const String& basePath,
+    const KURL& basePath,
     const String& storageIdentifier,
-    FileSystemType type,
     bool,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();
   callbacks->didFail(NOT_SUPPORTED_ERR);
 }
 
-bool AsyncFileSystem::crackFileSystemURL(const KURL& url,
-                                         FileSystemType& type,
-                                         String& filePath) {
-  notImplemented();
-  return false;
-}
-
-AsyncFileSystemGtk::AsyncFileSystemGtk(FileSystemType type)
-    : AsyncFileSystem(type) {
+AsyncFileSystemGtk::AsyncFileSystemGtk() {
   notImplemented();
 }
 
@@ -69,77 +55,71 @@ AsyncFileSystemGtk::~AsyncFileSystemGtk() {
   notImplemented();
 }
 
-KURL AsyncFileSystemGtk::toURL(const String& originString,
-                               const String& fullPath) const {
-  notImplemented();
-  return KURL();
-}
-
-void AsyncFileSystemGtk::move(const String& sourcePath,
-                              const String& destinationPath,
+void AsyncFileSystemGtk::move(const KURL& sourcePath,
+                              const KURL& destinationPath,
                               PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();
 }
 
-void AsyncFileSystemGtk::copy(const String& sourcePath,
-                              const String& destinationPath,
+void AsyncFileSystemGtk::copy(const KURL& sourcePath,
+                              const KURL& destinationPath,
                               PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();
 }
 
 void AsyncFileSystemGtk::remove(
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();
 }
 
 void AsyncFileSystemGtk::removeRecursively(
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();
 }
 
 void AsyncFileSystemGtk::readMetadata(
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();
 }
 
 void AsyncFileSystemGtk::createFile(
-    const String& path,
+    const KURL& path,
     bool exclusive,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();
 }
 
 void AsyncFileSystemGtk::createDirectory(
-    const String& path,
+    const KURL& path,
     bool exclusive,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();
 }
 
 void AsyncFileSystemGtk::fileExists(
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();
 }
 
 void AsyncFileSystemGtk::directoryExists(
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();
 }
 
 void AsyncFileSystemGtk::readDirectory(
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();
 }
 
 void AsyncFileSystemGtk::createWriter(
     AsyncFileWriterClient* client,
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();
 }

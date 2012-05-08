@@ -151,26 +151,30 @@ void EntriesCallbacks::didReadDirectoryEntries(bool hasMore) {
 PassOwnPtr<FileSystemCallbacks> FileSystemCallbacks::create(
     PassRefPtr<FileSystemCallback> successCallback,
     PassRefPtr<ErrorCallback> errorCallback,
-    ScriptExecutionContext* scriptExecutionContext) {
+    ScriptExecutionContext* scriptExecutionContext,
+    FileSystemType type) {
   return adoptPtr(new FileSystemCallbacks(successCallback, errorCallback,
-                                          scriptExecutionContext));
+                                          scriptExecutionContext, type));
 }
 
 FileSystemCallbacks::FileSystemCallbacks(
     PassRefPtr<FileSystemCallback> successCallback,
     PassRefPtr<ErrorCallback> errorCallback,
-    ScriptExecutionContext* context)
+    ScriptExecutionContext* context,
+    FileSystemType type)
     : FileSystemCallbacksBase(errorCallback),
       m_successCallback(successCallback),
-      m_scriptExecutionContext(context) {}
+      m_scriptExecutionContext(context),
+      m_type(type) {}
 
 void FileSystemCallbacks::didOpenFileSystem(
     const String& name,
+    const KURL& rootURL,
     PassOwnPtr<AsyncFileSystem> asyncFileSystem) {
   if (m_successCallback) {
     ASSERT(asyncFileSystem);
     RefPtr<DOMFileSystem> fileSystem = DOMFileSystem::create(
-        m_scriptExecutionContext.get(), name, asyncFileSystem);
+        m_scriptExecutionContext.get(), name, m_type, rootURL, asyncFileSystem);
     m_successCallback->handleEvent(fileSystem.get());
     m_scriptExecutionContext.clear();
   }
@@ -225,28 +229,32 @@ PassOwnPtr<ResolveURICallbacks> ResolveURICallbacks::create(
     PassRefPtr<EntryCallback> successCallback,
     PassRefPtr<ErrorCallback> errorCallback,
     ScriptExecutionContext* scriptExecutionContext,
+    FileSystemType type,
     const String& filePath) {
-  return adoptPtr(new ResolveURICallbacks(successCallback, errorCallback,
-                                          scriptExecutionContext, filePath));
+  return adoptPtr(new ResolveURICallbacks(
+      successCallback, errorCallback, scriptExecutionContext, type, filePath));
 }
 
 ResolveURICallbacks::ResolveURICallbacks(
     PassRefPtr<EntryCallback> successCallback,
     PassRefPtr<ErrorCallback> errorCallback,
     ScriptExecutionContext* context,
+    FileSystemType type,
     const String& filePath)
     : FileSystemCallbacksBase(errorCallback),
       m_successCallback(successCallback),
       m_scriptExecutionContext(context),
+      m_type(type),
       m_filePath(filePath) {}
 
 void ResolveURICallbacks::didOpenFileSystem(
     const String& name,
+    const KURL& rootURL,
     PassOwnPtr<AsyncFileSystem> asyncFileSystem) {
   ASSERT(asyncFileSystem);
   RefPtr<DirectoryEntry> root =
-      DOMFileSystem::create(m_scriptExecutionContext.get(), name,
-                            asyncFileSystem)
+      DOMFileSystem::create(m_scriptExecutionContext.get(), name, m_type,
+                            rootURL, asyncFileSystem)
           ->root();
   root->getDirectory(m_filePath, 0, m_successCallback,
                      ErrorCallbackWrapper::create(

@@ -34,6 +34,7 @@
 #if ENABLE(FILE_SYSTEM)
 
 #include "AsyncFileSystemCallbacks.h"
+#include "FileSystemType.h"
 #include "PlatformString.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/Vector.h>
@@ -116,16 +117,20 @@ class FileSystemCallbacks : public FileSystemCallbacksBase {
  public:
   static PassOwnPtr<FileSystemCallbacks> create(PassRefPtr<FileSystemCallback>,
                                                 PassRefPtr<ErrorCallback>,
-                                                ScriptExecutionContext*);
+                                                ScriptExecutionContext*,
+                                                FileSystemType);
   virtual void didOpenFileSystem(const String& name,
+                                 const KURL& rootURL,
                                  PassOwnPtr<AsyncFileSystem>);
 
  private:
   FileSystemCallbacks(PassRefPtr<FileSystemCallback>,
                       PassRefPtr<ErrorCallback>,
-                      ScriptExecutionContext*);
+                      ScriptExecutionContext*,
+                      FileSystemType);
   RefPtr<FileSystemCallback> m_successCallback;
   RefPtr<ScriptExecutionContext> m_scriptExecutionContext;
+  FileSystemType m_type;
 };
 
 class ResolveURICallbacks : public FileSystemCallbacksBase {
@@ -133,17 +138,21 @@ class ResolveURICallbacks : public FileSystemCallbacksBase {
   static PassOwnPtr<ResolveURICallbacks> create(PassRefPtr<EntryCallback>,
                                                 PassRefPtr<ErrorCallback>,
                                                 ScriptExecutionContext*,
+                                                FileSystemType,
                                                 const String& filePath);
   virtual void didOpenFileSystem(const String& name,
+                                 const KURL& rootURL,
                                  PassOwnPtr<AsyncFileSystem>);
 
  private:
   ResolveURICallbacks(PassRefPtr<EntryCallback>,
                       PassRefPtr<ErrorCallback>,
                       ScriptExecutionContext*,
+                      FileSystemType,
                       const String& filePath);
   RefPtr<EntryCallback> m_successCallback;
   RefPtr<ScriptExecutionContext> m_scriptExecutionContext;
+  FileSystemType m_type;
   String m_filePath;
 };
 

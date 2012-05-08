@@ -50,11 +50,24 @@
 
 namespace WebCore {
 
+const char DOMFileSystemBase::persistentPathPrefix[] = "persistent";
+const size_t DOMFileSystemBase::persistentPathPrefixLength =
+    sizeof(DOMFileSystemBase::persistentPathPrefix) - 1;
+const char DOMFileSystemBase::temporaryPathPrefix[] = "temporary";
+const size_t DOMFileSystemBase::temporaryPathPrefixLength =
+    sizeof(DOMFileSystemBase::temporaryPathPrefix) - 1;
+
 DOMFileSystemBase::DOMFileSystemBase(
     ScriptExecutionContext* context,
     const String& name,
+    FileSystemType type,
+    const KURL& rootURL,
     PassOwnPtr<AsyncFileSystem> asyncFileSystem)
-    : m_context(context), m_name(name), m_asyncFileSystem(asyncFileSystem) {}
+    : m_context(context),
+      m_name(name),
+      m_type(type),
+      m_filesystemRootURL(rootURL),
+      m_asyncFileSystem(asyncFileSystem) {}
 
 DOMFileSystemBase::~DOMFileSystemBase() {}
 
@@ -62,12 +75,16 @@ SecurityOrigin* DOMFileSystemBase::securityOrigin() const {
   return m_context->securityOrigin();
 }
 
+KURL DOMFileSystemBase::createFileSystemURL(const EntryBase* entry) const {
+  return createFileSystemURL(entry->fullPath());
+}
+
 bool DOMFileSystemBase::getMetadata(
     const EntryBase* entry,
     PassRefPtr<MetadataCallback> successCallback,
     PassRefPtr<ErrorCallback> errorCallback) {
   m_asyncFileSystem->readMetadata(
-      entry->fullPath(),
+      createFileSystemURL(entry),
       MetadataCallbacks::create(successCallback, errorCallback));
   return true;
 }
@@ -84,15 +101,18 @@ static bool verifyAndGetDestinationPathForCopyOrMove(const EntryBase* source,
   if (!newName.isEmpty() && !DOMFilePath::isValidName(newName))
     return false;
 
+  const bool isSameFileSystem =
+      (*source->filesystem() == *parent->filesystem());
+
   // It is an error to try to copy or move an entry inside itself at any depth
   // if it is a directory.
-  if (source->isDirectory() &&
+  if (source->isDirectory() && isSameFileSystem &&
       DOMFilePath::isParentOf(source->fullPath(), parent->fullPath()))
     return false;
 
   // It is an error to copy or move an entry into its parent if a name different
   // from its current one isn't provided.
-  if ((newName.isEmpty() || source->name() == newName) &&
+  if (isSameFileSystem && (newName.isEmpty() || source->name() == newName) &&
       DOMFilePath::getDirectory(source->fullPath()) == parent->fullPath())
     return false;
 
@@ -132,9 +152,11 @@ bool DOMFileSystemBase::move(const EntryBase* source,
     return false;
 
   m_asyncFileSystem->move(
-      source->fullPath(), destinationPath,
-      EntryCallbacks::create(successCallback, errorCallback, this,
-                             destinationPath, source->isDirectory()));
+      createFileSystemURL(source),
+      parent->filesystem()->createFileSystemURL(destinationPath),
+      EntryCallbacks::create(successCallback, errorCallback,
+                             parent->filesystem(), destinationPath,
+                             source->isDirectory()));
   return true;
 }
 
@@ -149,9 +171,11 @@ bool DOMFileSystemBase::copy(const EntryBase* source,
     return false;
 
   m_asyncFileSystem->copy(
-      source->fullPath(), destinationPath,
-      EntryCallbacks::create(successCallback, errorCallback, this,
-                             destinationPath, source->isDirectory()));
+      createFileSystemURL(source),
+      parent->filesystem()->createFileSystemURL(destinationPath),
+      EntryCallbacks::create(successCallback, errorCallback,
+                             parent->filesystem(), destinationPath,
+                             source->isDirectory()));
   return true;
 }
 
@@ -163,7 +187,8 @@ bool DOMFileSystemBase::remove(const EntryBase* entry,
   if (entry->fullPath() == String(DOMFilePath::root))
     return false;
   m_asyncFileSystem->remove(
-      entry->fullPath(), VoidCallbacks::create(successCallback, errorCallback));
+      createFileSystemURL(entry),
+      VoidCallbacks::create(successCallback, errorCallback));
   return true;
 }
 
@@ -176,7 +201,8 @@ bool DOMFileSystemBase::removeRecursively(
   if (entry->fullPath() == String(DOMFilePath::root))
     return false;
   m_asyncFileSystem->removeRecursively(
-      entry->fullPath(), VoidCallbacks::create(successCallback, errorCallback));
+      createFileSystemURL(entry),
+      VoidCallbacks::create(successCallback, errorCallback));
   return true;
 }
 
@@ -187,7 +213,7 @@ bool DOMFileSystemBase::getParent(const EntryBase* entry,
   String path = DOMFilePath::getDirectory(entry->fullPath());
 
   m_asyncFileSystem->directoryExists(
-      path,
+      createFileSystemURL(path),
       EntryCallbacks::create(successCallback, errorCallback, this, path, true));
   return true;
 }
@@ -198,16 +224,17 @@ bool DOMFileSystemBase::getFile(const EntryBase* entry,
                                 PassRefPtr<EntryCallback> successCallback,
                                 PassRefPtr<ErrorCallback> errorCallback) {
   String absolutePath;
-  if (!pathToAbsolutePath(m_asyncFileSystem->type(), entry, path, absolutePath))
+  if (!pathToAbsolutePath(m_type, entry, path, absolutePath))
     return false;
 
   OwnPtr<EntryCallbacks> callbacks = EntryCallbacks::create(
       successCallback, errorCallback, this, absolutePath, false);
   if (flags && flags->isCreate())
-    m_asyncFileSystem->createFile(absolutePath, flags->isExclusive(),
-                                  callbacks.release());
+    m_asyncFileSystem->createFile(createFileSystemURL(absolutePath),
+                                  flags->isExclusive(), callbacks.release());
   else
-    m_asyncFileSystem->fileExists(absolutePath, callbacks.release());
+    m_asyncFileSystem->fileExists(createFileSystemURL(absolutePath),
+                                  callbacks.release());
   return true;
 }
 
@@ -217,16 +244,18 @@ bool DOMFileSystemBase::getDirectory(const EntryBase* entry,
                                      PassRefPtr<EntryCallback> successCallback,
                                      PassRefPtr<ErrorCallback> errorCallback) {
   String absolutePath;
-  if (!pathToAbsolutePath(m_asyncFileSystem->type(), entry, path, absolutePath))
+  if (!pathToAbsolutePath(m_type, entry, path, absolutePath))
     return false;
 
   OwnPtr<EntryCallbacks> callbacks = EntryCallbacks::create(
       successCallback, errorCallback, this, absolutePath, true);
   if (flags && flags->isCreate())
-    m_asyncFileSystem->createDirectory(absolutePath, flags->isExclusive(),
+    m_asyncFileSystem->createDirectory(createFileSystemURL(absolutePath),
+                                       flags->isExclusive(),
                                        callbacks.release());
   else
-    m_asyncFileSystem->directoryExists(absolutePath, callbacks.release());
+    m_asyncFileSystem->directoryExists(createFileSystemURL(absolutePath),
+                                       callbacks.release());
   return true;
 }
 
@@ -237,7 +266,7 @@ bool DOMFileSystemBase::readDirectory(
     PassRefPtr<ErrorCallback> errorCallback) {
   ASSERT(DOMFilePath::isAbsolute(path));
   m_asyncFileSystem->readDirectory(
-      path,
+      createFileSystemURL(path),
       EntriesCallbacks::create(successCallback, errorCallback, reader, path));
   return true;
 }

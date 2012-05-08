@@ -68,7 +68,7 @@ void DOMWindowFileSystem::webkitRequestFileSystem(
   }
 
   FileSystemType fileSystemType = static_cast<FileSystemType>(type);
-  if (!AsyncFileSystem::isValidType(fileSystemType)) {
+  if (!DOMFileSystemBase::isValidType(fileSystemType)) {
     DOMFileSystem::scheduleCallback(
         document, errorCallback,
         FileError::create(FileError::INVALID_MODIFICATION_ERR));
@@ -77,7 +77,8 @@ void DOMWindowFileSystem::webkitRequestFileSystem(
 
   LocalFileSystem::localFileSystem().requestFileSystem(
       document, fileSystemType, size,
-      FileSystemCallbacks::create(successCallback, errorCallback, document),
+      FileSystemCallbacks::create(successCallback, errorCallback, document,
+                                  fileSystemType),
       AsynchronousFileSystem);
 }
 
@@ -106,15 +107,16 @@ void DOMWindowFileSystem::webkitResolveLocalFileSystemURL(
   FileSystemType type;
   String filePath;
   if (!completedURL.isValid() ||
-      !AsyncFileSystem::crackFileSystemURL(completedURL, type, filePath)) {
+      !DOMFileSystemBase::crackFileSystemURL(completedURL, type, filePath)) {
     DOMFileSystem::scheduleCallback(document, errorCallback,
                                     FileError::create(FileError::ENCODING_ERR));
     return;
   }
 
   LocalFileSystem::localFileSystem().readFileSystem(
-      document, type, ResolveURICallbacks::create(
-                          successCallback, errorCallback, document, filePath));
+      document, type,
+      ResolveURICallbacks::create(successCallback, errorCallback, document,
+                                  type, filePath));
 }
 
 COMPILE_ASSERT(static_cast<int>(DOMWindowFileSystem::TEMPORARY) ==

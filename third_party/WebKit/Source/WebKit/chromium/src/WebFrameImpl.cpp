@@ -899,11 +899,10 @@ v8::Local<v8::Context> WebFrameImpl::mainWorldScriptContext() const {
 v8::Handle<v8::Value> WebFrameImpl::createFileSystem(WebFileSystem::Type type,
                                                      const WebString& name,
                                                      const WebString& path) {
-  return toV8(
-      DOMFileSystem::create(frame()->document(), name,
-                            AsyncFileSystemChromium::create(
-                                static_cast<WebCore::FileSystemType>(type),
-                                KURL(ParsedURLString, path.utf8().data()))));
+  return toV8(DOMFileSystem::create(frame()->document(), name,
+                                    static_cast<WebCore::FileSystemType>(type),
+                                    KURL(ParsedURLString, path.utf8().data()),
+                                    AsyncFileSystemChromium::create()));
 }
 
 v8::Handle<v8::Value> WebFrameImpl::createFileEntry(
@@ -912,11 +911,11 @@ v8::Handle<v8::Value> WebFrameImpl::createFileEntry(
     const WebString& fileSystemPath,
     const WebString& filePath,
     bool isDirectory) {
-  RefPtr<DOMFileSystemBase> fileSystem = DOMFileSystem::create(
-      frame()->document(), fileSystemName,
-      AsyncFileSystemChromium::create(
-          static_cast<WebCore::FileSystemType>(type),
-          KURL(ParsedURLString, fileSystemPath.utf8().data())));
+  RefPtr<DOMFileSystemBase> fileSystem =
+      DOMFileSystem::create(frame()->document(), fileSystemName,
+                            static_cast<WebCore::FileSystemType>(type),
+                            KURL(ParsedURLString, fileSystemPath.utf8().data()),
+                            AsyncFileSystemChromium::create());
   if (isDirectory)
     return toV8(DirectoryEntry::create(fileSystem, filePath));
   return toV8(FileEntry::create(fileSystem, filePath));

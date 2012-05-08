@@ -31,7 +31,6 @@
 #if ENABLE(FILE_SYSTEM)
 
 #include "AsyncFileSystem.h"
-#include "DOMFileSystem.h"
 #include "DOMFileSystemBase.h"
 #include "DOMFileSystemSync.h"
 #include "DirectoryEntrySync.h"
@@ -64,7 +63,7 @@ void WorkerContextFileSystem::webkitRequestFileSystem(
   }
 
   FileSystemType fileSystemType = static_cast<FileSystemType>(type);
-  if (!AsyncFileSystem::isValidType(fileSystemType)) {
+  if (!DOMFileSystemBase::isValidType(fileSystemType)) {
     DOMFileSystem::scheduleCallback(
         worker, errorCallback,
         FileError::create(FileError::INVALID_MODIFICATION_ERR));
@@ -73,7 +72,8 @@ void WorkerContextFileSystem::webkitRequestFileSystem(
 
   LocalFileSystem::localFileSystem().requestFileSystem(
       worker, fileSystemType, size,
-      FileSystemCallbacks::create(successCallback, errorCallback, worker),
+      FileSystemCallbacks::create(successCallback, errorCallback, worker,
+                                  fileSystemType),
       AsynchronousFileSystem);
 }
 
@@ -91,7 +91,7 @@ WorkerContextFileSystem::webkitRequestFileSystemSync(WorkerContext* worker,
   }
 
   FileSystemType fileSystemType = static_cast<FileSystemType>(type);
-  if (!AsyncFileSystem::isValidType(fileSystemType)) {
+  if (!DOMFileSystemBase::isValidType(fileSystemType)) {
     ec = FileException::INVALID_MODIFICATION_ERR;
     return 0;
   }
@@ -100,7 +100,8 @@ WorkerContextFileSystem::webkitRequestFileSystemSync(WorkerContext* worker,
   LocalFileSystem::localFileSystem().requestFileSystem(
       worker, fileSystemType, size,
       FileSystemCallbacks::create(helper.successCallback(),
-                                  helper.errorCallback(), worker),
+                                  helper.errorCallback(), worker,
+                                  fileSystemType),
       SynchronousFileSystem);
   return helper.getResult(ec);
 }
@@ -123,7 +124,7 @@ void WorkerContextFileSystem::webkitResolveLocalFileSystemURL(
   FileSystemType type;
   String filePath;
   if (!completedURL.isValid() ||
-      !AsyncFileSystem::crackFileSystemURL(completedURL, type, filePath)) {
+      !DOMFileSystemBase::crackFileSystemURL(completedURL, type, filePath)) {
     DOMFileSystem::scheduleCallback(worker, errorCallback,
                                     FileError::create(FileError::ENCODING_ERR));
     return;
@@ -131,7 +132,7 @@ void WorkerContextFileSystem::webkitResolveLocalFileSystemURL(
 
   LocalFileSystem::localFileSystem().readFileSystem(
       worker, type, ResolveURICallbacks::create(successCallback, errorCallback,
-                                                worker, filePath));
+                                                worker, type, filePath));
 }
 
 PassRefPtr<EntrySync>
@@ -152,16 +153,16 @@ WorkerContextFileSystem::webkitResolveLocalFileSystemSyncURL(
   FileSystemType type;
   String filePath;
   if (!completedURL.isValid() ||
-      !AsyncFileSystem::crackFileSystemURL(completedURL, type, filePath)) {
+      !DOMFileSystemBase::crackFileSystemURL(completedURL, type, filePath)) {
     ec = FileException::ENCODING_ERR;
     return 0;
   }
 
   FileSystemSyncCallbackHelper readFileSystemHelper;
   LocalFileSystem::localFileSystem().readFileSystem(
-      worker, type,
-      FileSystemCallbacks::create(readFileSystemHelper.successCallback(),
-                                  readFileSystemHelper.errorCallback(), worker),
+      worker, type, FileSystemCallbacks::create(
+                        readFileSystemHelper.successCallback(),
+                        readFileSystemHelper.errorCallback(), worker, type),
       SynchronousFileSystem);
   RefPtr<DOMFileSystemSync> fileSystem = readFileSystemHelper.getResult(ec);
   if (!fileSystem)

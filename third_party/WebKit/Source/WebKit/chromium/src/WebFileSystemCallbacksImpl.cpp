@@ -49,11 +49,9 @@ namespace WebKit {
 
 WebFileSystemCallbacksImpl::WebFileSystemCallbacksImpl(
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
-    WebCore::FileSystemType type,
-    WebCore::ScriptExecutionContext* context,
+    ScriptExecutionContext* context,
     FileSystemSynchronousType synchronousType)
     : m_callbacks(callbacks),
-      m_type(type),
       m_context(context),
       m_synchronousType(synchronousType) {
   ASSERT(m_callbacks);
@@ -94,13 +92,13 @@ void WebFileSystemCallbacksImpl::didOpenFileSystem(const WebString& name,
 #if ENABLE(WORKERS)
   if (m_context && m_context->isWorkerContext()) {
     m_callbacks->didOpenFileSystem(
-        name, WorkerAsyncFileSystemChromium::create(m_context, m_type, rootURL,
-                                                    m_synchronousType));
+        name, rootURL,
+        WorkerAsyncFileSystemChromium::create(m_context, m_synchronousType));
     return;
   }
 #endif
-  m_callbacks->didOpenFileSystem(
-      name, AsyncFileSystemChromium::create(m_type, rootURL));
+  m_callbacks->didOpenFileSystem(name, rootURL,
+                                 AsyncFileSystemChromium::create());
 }
 
 void WebFileSystemCallbacksImpl::didFail(WebFileError error) {

@@ -79,28 +79,26 @@ String LocalFileSystem::fileSystemBasePath() const {
 static void openFileSystem(ScriptExecutionContext*,
                            const String& basePath,
                            const String& identifier,
-                           AsyncFileSystem::Type type,
                            bool create,
                            PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
-  AsyncFileSystem::openFileSystem(basePath, identifier, type, create,
-                                  callbacks);
+  AsyncFileSystem::openFileSystem(basePath, identifier, create, callbacks);
 }
 
 void LocalFileSystem::readFileSystem(
     ScriptExecutionContext* context,
-    AsyncFileSystem::Type type,
+    DOMFileSystemBase::Type,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
-    bool) {
+    FileSystemSynchronousMode) {
   // AsyncFileSystem::openFileSystem calls callbacks synchronously, so the
   // method needs to be called asynchronously.
   context->postTask(createCallbackTask(
       &openFileSystem, fileSystemBasePath(),
-      context->securityOrigin()->databaseIdentifier(), type, false, callbacks));
+      context->securityOrigin()->databaseIdentifier(), false, callbacks));
 }
 
 void LocalFileSystem::requestFileSystem(
     ScriptExecutionContext* context,
-    AsyncFileSystem::Type type,
+    DOMFileSystemBase::Type,
     long long,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
     FileSystemSynchronousType) {
@@ -108,7 +106,7 @@ void LocalFileSystem::requestFileSystem(
   // method needs to be called asynchronously.
   context->postTask(createCallbackTask(
       &openFileSystem, fileSystemBasePath(),
-      context->securityOrigin()->databaseIdentifier(), type, true, callbacks));
+      context->securityOrigin()->databaseIdentifier(), true, callbacks));
 }
 
 }  // namespace

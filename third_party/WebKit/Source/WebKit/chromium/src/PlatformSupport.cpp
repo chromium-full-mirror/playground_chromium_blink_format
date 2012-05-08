@@ -393,18 +393,8 @@ int PlatformSupport::writeToFile(PlatformFileHandle handle,
 }
 
 #if ENABLE(FILE_SYSTEM)
-String PlatformSupport::createIsolatedFileSystemName(
-    const String& storageIdentifier,
-    const String& filesystemId) {
-  return AsyncFileSystemChromium::createIsolatedFileSystemName(
-      storageIdentifier, filesystemId);
-}
-
-PassOwnPtr<AsyncFileSystem> PlatformSupport::createIsolatedFileSystem(
-    const String& originString,
-    const String& filesystemId) {
-  return AsyncFileSystemChromium::createIsolatedFileSystem(originString,
-                                                           filesystemId);
+PassOwnPtr<AsyncFileSystem> PlatformSupport::createAsyncFileSystem() {
+  return AsyncFileSystemChromium::create();
 }
 #endif
 

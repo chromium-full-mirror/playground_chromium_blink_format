@@ -49,6 +49,8 @@ class DOMFileSystem : public DOMFileSystemBase, public ActiveDOMObject {
  public:
   static PassRefPtr<DOMFileSystem> create(ScriptExecutionContext*,
                                           const String& name,
+                                          FileSystemType,
+                                          const KURL& rootURL,
                                           PassOwnPtr<AsyncFileSystem>);
 
   PassRefPtr<DirectoryEntry> root();
@@ -82,6 +84,8 @@ class DOMFileSystem : public DOMFileSystemBase, public ActiveDOMObject {
  private:
   DOMFileSystem(ScriptExecutionContext*,
                 const String& name,
+                FileSystemType,
+                const KURL& rootURL,
                 PassOwnPtr<AsyncFileSystem>);
 
   // A helper template to schedule a callback task.

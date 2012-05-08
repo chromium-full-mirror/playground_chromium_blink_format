@@ -53,27 +53,10 @@ class AsyncFileSystem {
  public:
   virtual ~AsyncFileSystem() {}
 
-  // Path prefixes that are used in the filesystem URLs (that can be obtained by
-  // toURL()).
-  // http://www.w3.org/TR/file-system-api/#widl-Entry-toURL
-  static const char persistentPathPrefix[];
-  static const size_t persistentPathPrefixLength;
-  static const char temporaryPathPrefix[];
-  static const size_t temporaryPathPrefixLength;
-
   virtual void stop() {}
   virtual bool hasPendingActivity() { return false; }
 
   static bool isAvailable();
-
-  static bool isValidType(FileSystemType);
-
-  static bool crackFileSystemURL(const KURL&,
-                                 FileSystemType&,
-                                 String& filePath);
-
-  virtual KURL toURL(const String& originString,
-                     const String& fullPath) const = 0;
 
   // Subclass must implement this if it supports synchronous operations.
   // This should return false if there are no pending operations.
@@ -81,13 +64,12 @@ class AsyncFileSystem {
 
   // Creates and returns a new platform-specific AsyncFileSystem instance if the
   // platform has its own implementation.
-  static PassOwnPtr<AsyncFileSystem> create(FileSystemType);
+  static PassOwnPtr<AsyncFileSystem> create();
 
   // Opens a new file system. The create parameter specifies whether or not to
   // create the path if it does not already exists.
   static void openFileSystem(const String& basePath,
                              const String& storageIdentifier,
-                             FileSystemType,
                              bool create,
                              PassOwnPtr<AsyncFileSystemCallbacks>);
 
@@ -95,16 +77,16 @@ class AsyncFileSystem {
   // AsyncFileSystemCallbacks::didSucceed() is called when the operation is
   // completed successfully.
   // AsyncFileSystemCallbacks::didFail() is called otherwise.
-  virtual void move(const String& srcPath,
-                    const String& destPath,
+  virtual void move(const KURL& srcPath,
+                    const KURL& destPath,
                     PassOwnPtr<AsyncFileSystemCallbacks>) = 0;
 
   // Copies a file or directory from srcPath to destPath.
   // AsyncFileSystemCallbacks::didSucceed() is called when the operation is
   // completed successfully.
   // AsyncFileSystemCallbacks::didFail() is called otherwise.
-  virtual void copy(const String& srcPath,
-                    const String& destPath,
+  virtual void copy(const KURL& srcPath,
+                    const KURL& destPath,
                     PassOwnPtr<AsyncFileSystemCallbacks>) = 0;
 
   // Deletes a file or directory at a given path.
@@ -112,14 +94,14 @@ class AsyncFileSystem {
   // AsyncFileSystemCallbacks::didSucceed() is called when the operation is
   // completed successfully.
   // AsyncFileSystemCallbacks::didFail() is called otherwise.
-  virtual void remove(const String& path,
+  virtual void remove(const KURL& path,
                       PassOwnPtr<AsyncFileSystemCallbacks>) = 0;
 
   // Recursively deletes a directory at a given path.
   // AsyncFileSystemCallbacks::didSucceed() is called when the operation is
   // completed successfully.
   // AsyncFileSystemCallbacks::didFail() is called otherwise.
-  virtual void removeRecursively(const String& path,
+  virtual void removeRecursively(const KURL& path,
                                  PassOwnPtr<AsyncFileSystemCallbacks>) = 0;
 
   // Retrieves the metadata information of the file or directory at a given
@@ -127,7 +109,7 @@ class AsyncFileSystem {
   // AsyncFileSystemCallbacks::didReadMetadata() is called when the operation is
   // completed successfully.
   // AsyncFileSystemCallbacks::didFail() is called otherwise.
-  virtual void readMetadata(const String& path,
+  virtual void readMetadata(const KURL& path,
                             PassOwnPtr<AsyncFileSystemCallbacks>) = 0;
 
   // Creates a file at a given path.  If exclusive flag is true, it fails if the
@@ -135,7 +117,7 @@ class AsyncFileSystem {
   // AsyncFileSystemCallbacks::didSucceed() is called when the operation is
   // completed successfully.
   // AsyncFileSystemCallbacks::didFail() is called otherwise.
-  virtual void createFile(const String& path,
+  virtual void createFile(const KURL& path,
                           bool exclusive,
                           PassOwnPtr<AsyncFileSystemCallbacks>) = 0;
 
@@ -144,20 +126,20 @@ class AsyncFileSystem {
   // AsyncFileSystemCallbacks::didSucceed() is called when the operation is
   // completed successfully.
   // AsyncFileSystemCallbacks::didFail() is called otherwise.
-  virtual void createDirectory(const String& path,
+  virtual void createDirectory(const KURL& path,
                                bool exclusive,
                                PassOwnPtr<AsyncFileSystemCallbacks>) = 0;
 
   // Checks if a file exists at a given path.
   // AsyncFileSystemCallbacks::didSucceed() is called if the file exists.
   // AsyncFileSystemCallbacks::didFail() is called otherwise.
-  virtual void fileExists(const String& path,
+  virtual void fileExists(const KURL& path,
                           PassOwnPtr<AsyncFileSystemCallbacks>) = 0;
 
   // Checks if a directory exists at a given path.
   // AsyncFileSystemCallbacks::didSucceed() is called if the directory exists.
   // AsyncFileSystemCallbacks::didFail() is called otherwise.
-  virtual void directoryExists(const String& path,
+  virtual void directoryExists(const KURL& path,
                                PassOwnPtr<AsyncFileSystemCallbacks>) = 0;
 
   // Reads directory entries of a given directory at path.
@@ -166,15 +148,15 @@ class AsyncFileSystem {
   // AsyncFileSystemCallbacks::didReadDirectoryEntries() is called after a chunk
   // of directory entries have been read.
   // AsyncFileSystemCallbacks::didFail() is when there is an error.
-  virtual void readDirectory(const String& path,
+  virtual void readDirectory(const KURL& path,
                              PassOwnPtr<AsyncFileSystemCallbacks>) = 0;
 
   // Creates an AsyncFileWriter for a given file path.
   // AsyncFileSystemCallbacks::didCreateFileWriter() is called when an
   // AsyncFileWriter is created successfully.
   // AsyncFileSystemCallbacks::didFail() is called otherwise.
-  virtual void createWriter(AsyncFileWriterClient* client,
-                            const String& path,
+  virtual void createWriter(AsyncFileWriterClient*,
+                            const KURL& path,
                             PassOwnPtr<AsyncFileSystemCallbacks>) = 0;
 
   // Creates a snapshot file and read its metadata for a new File object.
@@ -186,15 +168,11 @@ class AsyncFileSystem {
   // the snapshot file is successfully returned.
   // AsyncFileSystemCallbacks::didFail() is called otherwise.
   virtual void createSnapshotFileAndReadMetadata(
-      const String& path,
+      const KURL& path,
       PassOwnPtr<AsyncFileSystemCallbacks>) = 0;
 
-  FileSystemType type() const { return m_type; }
-
  protected:
-  AsyncFileSystem(FileSystemType type) : m_type(type) {}
-
-  FileSystemType m_type;
+  AsyncFileSystem() {}
 };
 
 }  // namespace WebCore

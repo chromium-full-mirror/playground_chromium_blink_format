@@ -34,45 +34,24 @@ bool AsyncFileSystem::isAvailable() {
   return false;
 }
 
-bool AsyncFileSystem::isValidType(FileSystemType type) {
-  UNUSED_PARAM(type);
-
-  notImplemented();
-  return false;
-}
-
-PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create(FileSystemType type) {
-  return adoptPtr(new AsyncFileSystemBlackBerry(type));
+PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create() {
+  return adoptPtr(new AsyncFileSystemBlackBerry());
 }
 
 void AsyncFileSystem::openFileSystem(
-    const String& basePath,
+    const KURL& basePath,
     const String& storageIdentifier,
-    FileSystemType type,
     bool,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(basePath);
   UNUSED_PARAM(storageIdentifier);
-  UNUSED_PARAM(type);
   UNUSED_PARAM(callbacks);
 
   notImplemented();
   callbacks->didFail(NOT_SUPPORTED_ERR);
 }
 
-bool AsyncFileSystem::crackFileSystemURL(const KURL& url,
-                                         FileSystemType& type,
-                                         String& filePath) {
-  UNUSED_PARAM(url);
-  UNUSED_PARAM(type);
-  UNUSED_PARAM(filePath);
-
-  notImplemented();
-  return false;
-}
-
-AsyncFileSystemBlackBerry::AsyncFileSystemBlackBerry(FileSystemType type)
-    : AsyncFileSystem(type) {
+AsyncFileSystemBlackBerry::AsyncFileSystemBlackBerry() {
   notImplemented();
 }
 
@@ -80,18 +59,9 @@ AsyncFileSystemBlackBerry::~AsyncFileSystemBlackBerry() {
   notImplemented();
 }
 
-KURL AsyncFileSystemBlackBerry::toURL(const String& originString,
-                                      const String& fullPath) const {
-  UNUSED_PARAM(originString);
-  UNUSED_PARAM(fullPath);
-
-  notImplemented();
-  return KURL();
-}
-
 void AsyncFileSystemBlackBerry::move(
-    const String& sourcePath,
-    const String& destinationPath,
+    const KURL& sourcePath,
+    const KURL& destinationPath,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(sourcePath);
   UNUSED_PARAM(destinationPath);
@@ -101,8 +71,8 @@ void AsyncFileSystemBlackBerry::move(
 }
 
 void AsyncFileSystemBlackBerry::copy(
-    const String& sourcePath,
-    const String& destinationPath,
+    const KURL& sourcePath,
+    const KURL& destinationPath,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(sourcePath);
   UNUSED_PARAM(destinationPath);
@@ -112,7 +82,7 @@ void AsyncFileSystemBlackBerry::copy(
 }
 
 void AsyncFileSystemBlackBerry::remove(
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(path);
   UNUSED_PARAM(callbacks);
@@ -121,7 +91,7 @@ void AsyncFileSystemBlackBerry::remove(
 }
 
 void AsyncFileSystemBlackBerry::removeRecursively(
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(path);
   UNUSED_PARAM(callbacks);
@@ -130,7 +100,7 @@ void AsyncFileSystemBlackBerry::removeRecursively(
 }
 
 void AsyncFileSystemBlackBerry::readMetadata(
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(path);
   UNUSED_PARAM(callbacks);
@@ -139,7 +109,7 @@ void AsyncFileSystemBlackBerry::readMetadata(
 }
 
 void AsyncFileSystemBlackBerry::createFile(
-    const String& path,
+    const KURL& path,
     bool exclusive,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(path);
@@ -150,7 +120,7 @@ void AsyncFileSystemBlackBerry::createFile(
 }
 
 void AsyncFileSystemBlackBerry::createDirectory(
-    const String& path,
+    const KURL& path,
     bool exclusive,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(path);
@@ -161,7 +131,7 @@ void AsyncFileSystemBlackBerry::createDirectory(
 }
 
 void AsyncFileSystemBlackBerry::fileExists(
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(path);
   UNUSED_PARAM(callbacks);
@@ -170,7 +140,7 @@ void AsyncFileSystemBlackBerry::fileExists(
 }
 
 void AsyncFileSystemBlackBerry::directoryExists(
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(path);
   UNUSED_PARAM(callbacks);
@@ -179,7 +149,7 @@ void AsyncFileSystemBlackBerry::directoryExists(
 }
 
 void AsyncFileSystemBlackBerry::readDirectory(
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(path);
   UNUSED_PARAM(callbacks);
@@ -189,7 +159,7 @@ void AsyncFileSystemBlackBerry::readDirectory(
 
 void AsyncFileSystemBlackBerry::createWriter(
     AsyncFileWriterClient* client,
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(client);
   UNUSED_PARAM(path);
@@ -199,7 +169,7 @@ void AsyncFileSystemBlackBerry::createWriter(
 }
 
 void AsyncFileSystemBlackBerry::createSnapshotFileAndReadMetadata(
-    const String& path,
+    const KURL& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(path);
   UNUSED_PARAM(callbacks);
