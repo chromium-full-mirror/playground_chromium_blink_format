@@ -205,13 +205,12 @@ class SVGAnimationElement : public SVGSMILElement,
   String fromValue() const;
 
   String targetAttributeBaseValue();
-  void setTargetAttributeAnimatedCSSValue(SVGAnimatedType*);
 
   // from SVGSMILElement
-  virtual void startedActiveInterval();
+  virtual void startedActiveInterval() OVERRIDE;
   virtual void updateAnimation(float percent,
                                unsigned repeat,
-                               SVGSMILElement* resultElement);
+                               SVGSMILElement* resultElement) OVERRIDE;
 
   AnimatedPropertyValueType m_fromPropertyValueType;
   AnimatedPropertyValueType m_toPropertyValueType;

@@ -119,9 +119,6 @@ class SVGAnimatedListPropertyTearOff : public SVGAnimatedProperty {
 
     m_animatedWrappers.clear();
     m_isAnimating = false;
-
-    ASSERT(contextElement());
-    contextElement()->svgAttributeChanged(attributeName());
   }
 
   void synchronizeWrappersIfNeeded() {
@@ -154,9 +151,6 @@ class SVGAnimatedListPropertyTearOff : public SVGAnimatedProperty {
     ASSERT(m_animVal);
     ASSERT(m_values.size() == m_wrappers.size());
     synchronizeWrappersIfNeeded();
-
-    ASSERT(contextElement());
-    contextElement()->svgAttributeChanged(attributeName());
   }
 
   static PassRefPtr<SVGAnimatedListPropertyTearOff<PropertyType>> create(

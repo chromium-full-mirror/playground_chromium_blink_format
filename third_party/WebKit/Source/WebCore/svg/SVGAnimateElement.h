@@ -43,7 +43,8 @@ class SVGAnimateElement : public SVGAnimationElement {
  protected:
   SVGAnimateElement(const QualifiedName&, Document*);
 
-  virtual void resetToBaseValue();
+  virtual void resetAnimatedType();
+  virtual void clearAnimatedType(SVGElement* targetElement);
   virtual bool calculateToAtEndOfDurationValue(
       const String& toAtEndOfDurationString);
   virtual bool calculateFromAndToValues(const String& fromString,

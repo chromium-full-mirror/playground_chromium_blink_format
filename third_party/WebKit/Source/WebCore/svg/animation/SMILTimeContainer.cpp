@@ -218,6 +218,7 @@ void SMILTimeContainer::updateAnimations(SMILTime elapsed, bool seekToTime) {
   typedef HashMap<ElementAttributePair, RefPtr<SVGSMILElement>>
       ResultElementMap;
   ResultElementMap resultsElements;
+  HashSet<SVGSMILElement*> contributingElements;
   for (unsigned n = 0; n < toAnimate.size(); ++n) {
     SVGSMILElement* animation = toAnimate[n];
     ASSERT(animation->timeContainer() == this);
@@ -242,13 +243,13 @@ void SMILTimeContainer::updateAnimations(SMILTime elapsed, bool seekToTime) {
       if (!animation->hasValidAttributeType())
         continue;
       resultElement = animation;
-      resultElement->resetToBaseValue();
       resultsElements.add(key, resultElement);
     }
 
     // This will calculate the contribution from the animation and add it to the
     // resultsElement.
-    animation->progress(elapsed, resultElement, seekToTime);
+    if (animation->progress(elapsed, resultElement, seekToTime))
+      contributingElements.add(resultElement);
 
     SMILTime nextFireTime = animation->nextProgressTime();
     if (nextFireTime.isFinite())
@@ -257,8 +258,18 @@ void SMILTimeContainer::updateAnimations(SMILTime elapsed, bool seekToTime) {
 
   Vector<SVGSMILElement*> animationsToApply;
   ResultElementMap::iterator end = resultsElements.end();
-  for (ResultElementMap::iterator it = resultsElements.begin(); it != end; ++it)
-    animationsToApply.append(it->second.get());
+  for (ResultElementMap::iterator it = resultsElements.begin(); it != end;
+       ++it) {
+    SVGSMILElement* animation = it->second.get();
+    if (contributingElements.contains(animation))
+      animationsToApply.append(animation);
+  }
+
+  unsigned animationsToApplySize = animationsToApply.size();
+  if (!animationsToApplySize) {
+    startTimer(earliersFireTime, animationFrameDelay);
+    return;
+  }
 
   // Sort <animateTranform> to be the last one to be applied. <animate> may
   // change transform attribute as
@@ -267,11 +278,10 @@ void SMILTimeContainer::updateAnimations(SMILTime elapsed, bool seekToTime) {
   sortByApplyOrder(animationsToApply);
 
   // Apply results to target elements.
-  for (unsigned n = 0; n < animationsToApply.size(); ++n)
-    animationsToApply[n]->applyResultsToTarget();
+  for (unsigned i = 0; i < animationsToApplySize; ++i)
+    animationsToApply[i]->applyResultsToTarget();
 
   startTimer(earliersFireTime, animationFrameDelay);
-
   Document::updateStyleForAllDocuments();
 }
 }
