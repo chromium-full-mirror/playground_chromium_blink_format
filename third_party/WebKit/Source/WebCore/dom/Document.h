@@ -1394,6 +1394,9 @@ class Document : public ContainerNode,
                                bool& requiresStyleResolverReset,
                                bool& requiresFullStyleRecalc);
 
+  void seamlessParentUpdatedStylesheets();
+  void notifySeamlessChildDocumentsOfStylesheetUpdate() const;
+
   void deleteCustomFonts();
 
   PassRefPtr<NodeList> handleZeroPadding(const HitTestRequest&,
