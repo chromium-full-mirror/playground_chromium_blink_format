@@ -100,6 +100,11 @@ class EAPI DumpRenderTreeSupportEfl {
       Evas_Object* ewkView,
       bool loadsSiteIconsIgnoringImageLoadingPreferences);
 
+  static void addUserScript(const Evas_Object* ewkView,
+                            const String& sourceCode,
+                            bool runAtStart,
+                            bool allFrames);
+  static void clearUserScripts(const Evas_Object* ewkView);
   static void addUserStyleSheet(const Evas_Object* ewkView,
                                 const String& sourceCode,
                                 bool allFrames);

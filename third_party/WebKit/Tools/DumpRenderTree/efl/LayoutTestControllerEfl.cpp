@@ -693,8 +693,12 @@ void LayoutTestController::overridePreference(JSStringRef key,
             value->ustring().utf8().data());
 }
 
-void LayoutTestController::addUserScript(JSStringRef, bool, bool) {
-  notImplemented();
+void LayoutTestController::addUserScript(JSStringRef source,
+                                         bool runAtStart,
+                                         bool allFrames) {
+  DumpRenderTreeSupportEfl::addUserScript(browser->mainView(),
+                                          String(source->ustring().impl()),
+                                          runAtStart, allFrames);
 }
 
 void LayoutTestController::addUserStyleSheet(JSStringRef source,
