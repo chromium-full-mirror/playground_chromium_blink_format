@@ -403,6 +403,10 @@ extern void (*wkCGPathAddRoundedRect)(CGMutablePathRef path,
                                       CGFloat cornerHeight);
 #endif
 
+#if !defined(BUILDING_ON_SNOW_LEOPARD)
+extern void (*wkCFURLRequestAllowAllPostCaching)(CFURLRequestRef);
+#endif
+
 #if !defined(BUILDING_ON_SNOW_LEOPARD) && !defined(BUILDING_ON_LION) && \
     !PLATFORM(IOS)
 extern BOOL (*wkFilterIsManagedSession)(void);
@@ -415,9 +419,5 @@ extern const char* (*wkFilterAddData)(WebFilterEvaluator*,
 extern const char* (*wkFilterDataComplete)(WebFilterEvaluator*, int* length);
 #endif
 }
-
-#if !defined(BUILDING_ON_SNOW_LEOPARD)
-extern void (*wkCFURLRequestAllowAllPostCaching)(CFURLRequestRef);
-#endif
 
 #endif
