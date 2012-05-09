@@ -47,8 +47,6 @@
 #include <bindings/js/GCController.h>
 #include <history/HistoryItem.h>
 #include <workers/WorkerThread.h>
-#include <wtf/OwnArrayPtr.h>
-#include <wtf/text/AtomicString.h>
 
 unsigned DumpRenderTreeSupportEfl::activeAnimationsCount(
     const Evas_Object* ewkFrame) {
@@ -360,7 +358,7 @@ void DumpRenderTreeSupportEfl::suspendAnimations(Evas_Object* ewkFrame) {
 
 void DumpRenderTreeSupportEfl::setValueForUser(JSContextRef context,
                                                JSValueRef nodeObject,
-                                               JSStringRef value) {
+                                               const String& value) {
   JSC::ExecState* exec = toJS(context);
   WebCore::Element* element = WebCore::toElement(toJS(exec, nodeObject));
   if (!element)
@@ -369,10 +367,7 @@ void DumpRenderTreeSupportEfl::setValueForUser(JSContextRef context,
   if (!inputElement)
     return;
 
-  size_t bufferSize = JSStringGetMaximumUTF8CStringSize(value);
-  OwnArrayPtr<char> valueBuffer = adoptArrayPtr(new char[bufferSize]);
-  JSStringGetUTF8CString(value, valueBuffer.get(), bufferSize);
-  inputElement->setValueForUser(String::fromUTF8(valueBuffer.get()));
+  inputElement->setValueForUser(value);
 }
 
 void DumpRenderTreeSupportEfl::setAutofilled(JSContextRef context,
@@ -411,7 +406,7 @@ void DumpRenderTreeSupportEfl::setLoadsSiteIconsIgnoringImageLoadingSetting(
 }
 
 void DumpRenderTreeSupportEfl::addUserStyleSheet(const Evas_Object* ewkView,
-                                                 const char* sourceCode,
+                                                 const String& sourceCode,
                                                  bool allFrames) {
   WebCore::Page* page = EWKPrivate::corePage(ewkView);
   if (!page)
@@ -439,14 +434,14 @@ void DumpRenderTreeSupportEfl::executeCoreCommandByName(
 }
 
 bool DumpRenderTreeSupportEfl::findString(const Evas_Object* ewkView,
-                                          const char* text,
+                                          const String& text,
                                           WebCore::FindOptions options) {
   WebCore::Page* page = EWKPrivate::corePage(ewkView);
 
   if (!page)
     return false;
 
-  return page->findString(String::fromUTF8(text), options);
+  return page->findString(text, options);
 }
 
 void DumpRenderTreeSupportEfl::setJavaScriptProfilingEnabled(

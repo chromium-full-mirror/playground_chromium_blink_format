@@ -91,7 +91,7 @@ class EAPI DumpRenderTreeSupportEfl {
   static void suspendAnimations(Evas_Object* ewkFrame);
   static void setValueForUser(JSContextRef,
                               JSValueRef nodeObject,
-                              JSStringRef value);
+                              const String& value);
   static void setAutofilled(JSContextRef,
                             JSValueRef nodeObject,
                             bool autofilled);
@@ -101,13 +101,13 @@ class EAPI DumpRenderTreeSupportEfl {
       bool loadsSiteIconsIgnoringImageLoadingPreferences);
 
   static void addUserStyleSheet(const Evas_Object* ewkView,
-                                const char* sourceCode,
+                                const String& sourceCode,
                                 bool allFrames);
   static void executeCoreCommandByName(const Evas_Object* ewkView,
                                        const char* name,
                                        const char* value);
   static bool findString(const Evas_Object* ewkView,
-                         const char* text,
+                         const String& text,
                          WebCore::FindOptions);
   static bool isCommandEnabled(const Evas_Object* ewkView, const char* name);
   static void setJavaScriptProfilingEnabled(const Evas_Object* ewkView,
