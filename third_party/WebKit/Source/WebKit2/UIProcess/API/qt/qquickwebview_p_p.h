@@ -68,6 +68,8 @@ class QQuickWebViewPrivate {
   virtual void initialize(WKContextRef contextRef = 0,
                           WKPageGroupRef pageGroupRef = 0);
 
+  virtual void onComponentComplete() {}
+
   virtual void enableMouseEvents() {}
   virtual void disableMouseEvents() {}
 
@@ -75,7 +77,6 @@ class QQuickWebViewPrivate {
   virtual void updateContentsSize(const QSizeF&) {}
 
   virtual void loadDidSucceed();
-  virtual void onComponentComplete();
   virtual void loadDidCommit() {}
   virtual void didFinishFirstNonEmptyLayout() {}
   virtual void didChangeViewportProperties(
@@ -218,7 +219,6 @@ class QQuickWebViewPrivate {
   bool m_renderToOffscreenBuffer;
   bool m_dialogActive;
   QUrl m_iconURL;
-  QUrl m_deferedUrlToLoad;
 };
 
 class QQuickWebViewLegacyPrivate : public QQuickWebViewPrivate {
@@ -244,11 +244,11 @@ class QQuickWebViewFlickablePrivate : public QQuickWebViewPrivate {
   virtual void initialize(WKContextRef contextRef = 0,
                           WKPageGroupRef pageGroupRef = 0);
 
+  virtual void onComponentComplete();
+
   virtual QPointF pageItemPos();
   virtual void updateContentsSize(const QSizeF&);
 
-  virtual void loadDidSucceed();
-  virtual void onComponentComplete();
   virtual void loadDidCommit();
   virtual void didFinishFirstNonEmptyLayout();
   virtual void didChangeViewportProperties(const WebCore::ViewportAttributes&);
@@ -267,7 +267,6 @@ class QQuickWebViewFlickablePrivate : public QQuickWebViewPrivate {
  private:
   QScopedPointer<WebKit::QtViewportInteractionEngine> interactionEngine;
   bool pageIsSuspended;
-  bool loadSuccessDispatchIsPending;
 };
 
 #endif  // qquickwebview_p_p_h
