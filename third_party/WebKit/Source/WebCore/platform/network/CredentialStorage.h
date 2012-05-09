@@ -53,6 +53,8 @@ class CredentialStorage {
                                                     // credentials could be
                                                     // updated.
   static Credential get(const KURL&);
+
+  static void setPrivateMode(bool);
 };
 
 }  // namespace WebCore
