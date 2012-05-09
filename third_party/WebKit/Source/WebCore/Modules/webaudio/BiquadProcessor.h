@@ -53,7 +53,8 @@ class BiquadProcessor : public AudioDSPKernelProcessor {
     Allpass = 7
   };
 
-  BiquadProcessor(float sampleRate,
+  BiquadProcessor(AudioContext*,
+                  float sampleRate,
                   size_t numberOfChannels,
                   bool autoInitialize);
 

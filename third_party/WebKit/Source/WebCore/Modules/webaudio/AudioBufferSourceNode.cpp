@@ -72,11 +72,9 @@ AudioBufferSourceNode::AudioBufferSourceNode(AudioContext* context,
       m_pannerNode(0) {
   setNodeType(NodeTypeAudioBufferSource);
 
-  m_gain = AudioGain::create("gain", 1.0, 0.0, 1.0);
-  m_playbackRate = AudioParam::create("playbackRate", 1.0, 0.0, MaxRate);
-
-  m_gain->setContext(context);
-  m_playbackRate->setContext(context);
+  m_gain = AudioGain::create(context, "gain", 1.0, 0.0, 1.0);
+  m_playbackRate =
+      AudioParam::create(context, "playbackRate", 1.0, 0.0, MaxRate);
 
   // Default to mono.  A call to setBuffer() will set the number of output
   // channels to that of the buffer.

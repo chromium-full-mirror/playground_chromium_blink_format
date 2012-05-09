@@ -40,7 +40,8 @@ class AudioDSPKernel;
 
 class DelayProcessor : public AudioDSPKernelProcessor {
  public:
-  DelayProcessor(float sampleRate,
+  DelayProcessor(AudioContext*,
+                 float sampleRate,
                  unsigned numberOfChannels,
                  double maxDelayTime);
   virtual ~DelayProcessor();
