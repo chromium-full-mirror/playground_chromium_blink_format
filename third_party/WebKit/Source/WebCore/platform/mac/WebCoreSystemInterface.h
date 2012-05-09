@@ -416,4 +416,8 @@ extern const char* (*wkFilterDataComplete)(WebFilterEvaluator*, int* length);
 #endif
 }
 
+#if !defined(BUILDING_ON_SNOW_LEOPARD)
+extern void (*wkCFURLRequestAllowAllPostCaching)(CFURLRequestRef);
+#endif
+
 #endif
