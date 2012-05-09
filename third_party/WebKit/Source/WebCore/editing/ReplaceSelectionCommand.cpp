@@ -1538,7 +1538,7 @@ bool ReplaceSelectionCommand::performTrivialReplace(
           endingSelection().start()))
     return false;
 
-  Node* nodeAfterInsertionPos =
+  RefPtr<Node> nodeAfterInsertionPos =
       endingSelection().end().downstream().anchorNode();
   Text* textNode = toText(fragment.firstChild());
   // Our fragment creation code handles tabs, spaces, and newlines, so we don't
@@ -1549,10 +1549,11 @@ bool ReplaceSelectionCommand::performTrivialReplace(
   if (end.isNull())
     return false;
 
-  if (nodeAfterInsertionPos && nodeAfterInsertionPos->hasTagName(brTag) &&
-      shouldRemoveEndBR(nodeAfterInsertionPos,
-                        positionBeforeNode(nodeAfterInsertionPos)))
-    removeNodeAndPruneAncestors(nodeAfterInsertionPos);
+  if (nodeAfterInsertionPos && nodeAfterInsertionPos->parentNode() &&
+      nodeAfterInsertionPos->hasTagName(brTag) &&
+      shouldRemoveEndBR(nodeAfterInsertionPos.get(),
+                        positionBeforeNode(nodeAfterInsertionPos.get())))
+    removeNodeAndPruneAncestors(nodeAfterInsertionPos.get());
 
   VisibleSelection selectionAfterReplace(m_selectReplacement ? start : end,
                                          end);
