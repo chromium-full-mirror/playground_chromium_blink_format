@@ -103,6 +103,13 @@ class CCActiveAnimation {
   void suspend(double monotonicTime);
   void resume(double monotonicTime);
 
+  // If alternatesDirection is true, on odd numbered iterations we reverse the
+  // curve.
+  bool alternatesDirection() const { return m_alternatesDirection; }
+  void setAlternatesDirection(bool alternates) {
+    m_alternatesDirection = alternates;
+  }
+
   bool isFinishedAt(double monotonicTime) const;
   bool isFinished() const {
     return m_runState == Finished || m_runState == Aborted;
@@ -156,6 +163,7 @@ class CCActiveAnimation {
   RunState m_runState;
   int m_iterations;
   double m_startTime;
+  bool m_alternatesDirection;
 
   // The time offset effectively pushes the start of the animation back in time.
   // This is
