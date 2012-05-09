@@ -962,7 +962,13 @@ class CCLayerTreeHostTestTickAnimationWhileBackgrounded
   int m_numAnimates;
 };
 
-TEST_F(CCLayerTreeHostTestTickAnimationWhileBackgrounded, runMultiThread) {
+#if OS(WINDOWS)
+// http://webkit.org/b/74623
+TEST_F(CCLayerTreeHostTestTickAnimationWhileBackgrounded, FLAKY_runMultiThread)
+#else
+TEST_F(CCLayerTreeHostTestTickAnimationWhileBackgrounded, runMultiThread)
+#endif
+{
   runTestThreaded();
 }
 
@@ -999,7 +1005,13 @@ class CCLayerTreeHostTestAddAnimationWithTimingFunction
  private:
 };
 
-TEST_F(CCLayerTreeHostTestAddAnimationWithTimingFunction, runMultiThread) {
+#if OS(WINDOWS)
+// http://webkit.org/b/74623
+TEST_F(CCLayerTreeHostTestAddAnimationWithTimingFunction, FLAKY_runMultiThread)
+#else
+TEST_F(CCLayerTreeHostTestAddAnimationWithTimingFunction, runMultiThread)
+#endif
+{
   runTestThreaded();
 }
 
