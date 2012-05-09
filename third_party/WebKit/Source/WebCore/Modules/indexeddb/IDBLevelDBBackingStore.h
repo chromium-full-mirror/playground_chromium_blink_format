@@ -170,7 +170,7 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
    public:
     static PassRefPtr<Transaction> create(IDBLevelDBBackingStore*);
     virtual void begin();
-    virtual void commit();
+    virtual bool commit();
     virtual void rollback();
 
    private:
