@@ -60,6 +60,7 @@ class MonthInputType : public BaseDateAndTimeInputType {
                                              DateComponents*) const OVERRIDE;
   virtual bool setMillisecondToDateComponents(double,
                                               DateComponents*) const OVERRIDE;
+  virtual bool isMonthField() const OVERRIDE;
 };
 
 }  // namespace WebCore

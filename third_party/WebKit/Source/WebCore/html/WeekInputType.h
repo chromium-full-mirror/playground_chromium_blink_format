@@ -57,6 +57,7 @@ class WeekInputType : public BaseDateAndTimeInputType {
                                              DateComponents*) const OVERRIDE;
   virtual bool setMillisecondToDateComponents(double,
                                               DateComponents*) const OVERRIDE;
+  virtual bool isWeekField() const OVERRIDE;
 };
 
 }  // namespace WebCore

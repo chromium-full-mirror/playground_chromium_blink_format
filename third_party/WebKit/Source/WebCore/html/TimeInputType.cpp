@@ -110,6 +110,10 @@ bool TimeInputType::setMillisecondToDateComponents(double value,
   return date->setMillisecondsSinceMidnight(value);
 }
 
+bool TimeInputType::isTimeField() const {
+  return true;
+}
+
 }  // namespace WebCore
 
 #endif

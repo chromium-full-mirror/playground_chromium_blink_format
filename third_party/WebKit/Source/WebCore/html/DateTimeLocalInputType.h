@@ -58,6 +58,7 @@ class DateTimeLocalInputType : public BaseDateAndTimeInputType {
                                              DateComponents*) const OVERRIDE;
   virtual bool setMillisecondToDateComponents(double,
                                               DateComponents*) const OVERRIDE;
+  virtual bool isDateTimeLocalField() const OVERRIDE;
 };
 
 }  // namespace WebCore

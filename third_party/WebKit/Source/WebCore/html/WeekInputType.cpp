@@ -100,6 +100,10 @@ bool WeekInputType::setMillisecondToDateComponents(double value,
   return date->setMillisecondsSinceEpochForWeek(value);
 }
 
+bool WeekInputType::isWeekField() const {
+  return true;
+}
+
 }  // namespace WebCore
 
 #endif

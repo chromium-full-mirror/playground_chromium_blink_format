@@ -100,6 +100,10 @@ bool DateTimeInputType::setMillisecondToDateComponents(
   return date->setMillisecondsSinceEpochForDateTime(value);
 }
 
+bool DateTimeInputType::isDateTimeField() const {
+  return true;
+}
+
 }  // namespace WebCore
 
 #endif

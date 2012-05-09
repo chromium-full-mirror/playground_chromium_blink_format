@@ -109,6 +109,10 @@ bool DateTimeLocalInputType::setMillisecondToDateComponents(
   return date->setMillisecondsSinceEpochForDateTimeLocal(value);
 }
 
+bool DateTimeLocalInputType::isDateTimeLocalField() const {
+  return true;
+}
+
 }  // namespace WebCore
 
 #endif

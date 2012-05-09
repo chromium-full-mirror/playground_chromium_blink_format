@@ -57,6 +57,7 @@ class TimeInputType : public BaseDateAndTimeInputType {
                                              DateComponents*) const OVERRIDE;
   virtual bool setMillisecondToDateComponents(double,
                                               DateComponents*) const OVERRIDE;
+  virtual bool isTimeField() const OVERRIDE;
 };
 
 }  // namespace WebCore
