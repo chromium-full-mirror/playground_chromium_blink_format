@@ -498,11 +498,6 @@ struct Region::Shape::UnionOperation {
       return true;
     }
 
-    if (shape2.isEmpty()) {
-      result = shape1;
-      return true;
-    }
-
     return false;
   }
 
@@ -520,19 +515,7 @@ Region::Shape Region::Shape::unionShapes(const Shape& shape1,
 }
 
 struct Region::Shape::IntersectOperation {
-  static bool trySimpleOperation(const Shape& shape1,
-                                 const Shape& shape2,
-                                 Shape& result) {
-    if (shape1.isEmpty()) {
-      result = Shape();
-      return true;
-    }
-
-    if (shape2.isEmpty()) {
-      result = shape1;
-      return true;
-    }
-
+  static bool trySimpleOperation(const Shape&, const Shape&, Shape&) {
     return false;
   }
 
@@ -550,14 +533,7 @@ Region::Shape Region::Shape::intersectShapes(const Shape& shape1,
 }
 
 struct Region::Shape::SubtractOperation {
-  static bool trySimpleOperation(const Shape& shape1,
-                                 const Shape& shape2,
-                                 Region::Shape& result) {
-    if (shape1.isEmpty() || shape2.isEmpty()) {
-      result = Shape();
-      return true;
-    }
-
+  static bool trySimpleOperation(const Shape&, const Shape&, Region::Shape&) {
     return false;
   }
 
@@ -583,6 +559,8 @@ void Region::dump() const {
 #endif
 
 void Region::intersect(const Region& region) {
+  if (m_bounds.isEmpty())
+    return;
   if (!m_bounds.intersects(region.m_bounds)) {
     m_shape = Shape();
     m_bounds = IntRect();
@@ -598,6 +576,17 @@ void Region::intersect(const Region& region) {
 void Region::unite(const Region& region) {
   if (region.isEmpty())
     return;
+  if (isRect() && m_bounds.contains(region.m_bounds))
+    return;
+  if (region.isRect() && region.m_bounds.contains(m_bounds)) {
+    m_shape = region.m_shape;
+    m_bounds = region.m_bounds;
+    return;
+  }
+  // FIXME: We may want another way to construct a Region without doing this
+  // test when we expect it to be false.
+  if (!isRect() && contains(region))
+    return;
 
   Shape unitedShape = Shape::unionShapes(m_shape, region.m_shape);
 
@@ -606,6 +595,8 @@ void Region::unite(const Region& region) {
 }
 
 void Region::subtract(const Region& region) {
+  if (m_bounds.isEmpty())
+    return;
   if (region.isEmpty())
     return;
   if (!m_bounds.intersects(region.m_bounds))
