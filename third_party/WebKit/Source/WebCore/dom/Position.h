@@ -221,6 +221,8 @@ class Position {
   static bool hasRenderedNonAnonymousDescendantsWithHeight(RenderObject*);
   static bool nodeIsUserSelectNone(Node*);
 
+  static ContainerNode* findParent(const Node*);
+
   void debugPosition(const char* msg = "") const;
 
 #ifndef NDEBUG
@@ -279,13 +281,13 @@ inline Position positionInParentBeforeNode(const Node* node) {
   // node (which is likely an error)
   // Specifically, editing/deleting/delete-ligature-001.html crashes with
   // ASSERT(node->parentNode())
-  return Position(node->nonShadowBoundaryParentNode(), node->nodeIndex(),
+  return Position(Position::findParent(node), node->nodeIndex(),
                   Position::PositionIsOffsetInAnchor);
 }
 
 inline Position positionInParentAfterNode(const Node* node) {
-  ASSERT(node->nonShadowBoundaryParentNode());
-  return Position(node->nonShadowBoundaryParentNode(), node->nodeIndex() + 1,
+  ASSERT(Position::findParent(node));
+  return Position(Position::findParent(node), node->nodeIndex() + 1,
                   Position::PositionIsOffsetInAnchor);
 }
 
