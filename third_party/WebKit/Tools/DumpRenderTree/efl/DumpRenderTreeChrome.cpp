@@ -112,6 +112,8 @@ Evas_Object* DumpRenderTreeChrome::createView() const {
   evas_object_smart_callback_add(view, "frame,created", onFrameCreated, 0);
 
   Evas_Object* mainFrame = ewk_view_frame_main_get(view);
+  evas_object_smart_callback_add(mainFrame, "icon,changed", onFrameIconChanged,
+                                 0);
   evas_object_smart_callback_add(mainFrame, "load,provisional",
                                  onFrameProvisionalLoad, 0);
   evas_object_smart_callback_add(mainFrame, "load,committed",
@@ -441,6 +443,16 @@ void DumpRenderTreeChrome::onStatusbarTextSet(void*,
   printf("UI DELEGATE STATUS CALLBACK: setStatusText:%s\n", statusbarText);
 }
 
+void DumpRenderTreeChrome::onFrameIconChanged(void*,
+                                              Evas_Object* frame,
+                                              void*) {
+  if (!done && gLayoutTestController->dumpIconChanges()) {
+    const String frameName(
+        DumpRenderTreeSupportEfl::suitableDRTFrameName(frame));
+    printf("%s - didChangeIcons\n", frameName.utf8().data());
+  }
+}
+
 void DumpRenderTreeChrome::onTitleChanged(void*,
                                           Evas_Object*,
                                           void* eventInfo) {
@@ -542,6 +554,7 @@ void DumpRenderTreeChrome::onFrameCreated(void*,
                                           void* eventInfo) {
   Evas_Object* frame = static_cast<Evas_Object*>(eventInfo);
 
+  evas_object_smart_callback_add(frame, "icon,changed", onFrameIconChanged, 0);
   evas_object_smart_callback_add(frame, "load,provisional",
                                  onFrameProvisionalLoad, 0);
   evas_object_smart_callback_add(frame, "load,committed", onFrameLoadCommitted,
