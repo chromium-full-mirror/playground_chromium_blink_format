@@ -45,6 +45,7 @@
 namespace WebCore {
 
 class LabelsNodeList;
+class RadioNodeList;
 class TreeScope;
 
 struct NodeListsNodeData {
@@ -74,6 +75,9 @@ struct NodeListsNodeData {
 #endif
 
   LabelsNodeList* m_labelsNodeListCache;
+
+  typedef HashMap<String, RadioNodeList*> RadioNodeListCache;
+  RadioNodeListCache m_radioNodeListCache;
 
   static PassOwnPtr<NodeListsNodeData> create() {
     return adoptPtr(new NodeListsNodeData);
