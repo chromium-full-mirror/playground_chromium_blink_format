@@ -227,9 +227,7 @@ class PlatformSupport {
   static NPObject* pluginScriptableObject(Widget*);
   static bool popupsAllowed(NPP);
 
-  // Resources ----------------------------------------------------------
-  static PassRefPtr<Image> loadPlatformImageResource(const char* name);
-
+// Resources ----------------------------------------------------------
 #if ENABLE(WEB_AUDIO)
   static PassOwnPtr<AudioBus> decodeAudioFileData(const char* data,
                                                   size_t,

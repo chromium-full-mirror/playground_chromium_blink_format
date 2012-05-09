@@ -29,16 +29,26 @@
  */
 
 #include "config.h"
+#include "BitmapImage.h"
 #include "Image.h"
+#include "SharedBuffer.h"
 
-#include "PlatformSupport.h"
+#include <public/Platform.h>
+#include <public/WebData.h>
 
 namespace WebCore {
 
 // Other Image methods are implemented in ImageSkia.cpp
 
 PassRefPtr<Image> Image::loadPlatformResource(const char* name) {
-  return PlatformSupport::loadPlatformImageResource(name);
+  const WebKit::WebData& resource =
+      WebKit::Platform::current()->loadResource(name);
+  if (resource.isEmpty())
+    return Image::nullImage();
+
+  RefPtr<Image> image = BitmapImage::create();
+  image->setData(resource, true);
+  return image.release();
 }
 
 }  // namespace WebCore
