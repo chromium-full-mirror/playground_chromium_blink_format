@@ -165,6 +165,7 @@ void ScrollingCoordinator::frameViewLayoutUpdated(FrameView* frameView) {
       frameView->horizontalScrollbarMode();
   scrollParameters.verticalScrollbarMode = frameView->verticalScrollbarMode();
 
+  scrollParameters.scrollOrigin = frameView->scrollOrigin();
   scrollParameters.viewportRect =
       IntRect(IntPoint(), frameView->visibleContentRect().size());
   scrollParameters.contentsSize = frameView->contentsSize();
@@ -386,6 +387,7 @@ void ScrollingCoordinator::setScrollParameters(
   m_scrollingTreeState->setVerticalScrollbarMode(
       scrollParameters.verticalScrollbarMode);
 
+  m_scrollingTreeState->setScrollOrigin(scrollParameters.scrollOrigin);
   m_scrollingTreeState->setViewportRect(scrollParameters.viewportRect);
   m_scrollingTreeState->setContentsSize(scrollParameters.contentsSize);
   scheduleTreeStateCommit();

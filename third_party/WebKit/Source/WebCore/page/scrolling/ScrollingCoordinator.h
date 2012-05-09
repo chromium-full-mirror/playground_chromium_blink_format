@@ -153,6 +153,8 @@ class ScrollingCoordinator : public ThreadSafeRefCounted<ScrollingCoordinator> {
     ScrollbarMode horizontalScrollbarMode;
     ScrollbarMode verticalScrollbarMode;
 
+    IntPoint scrollOrigin;
+
     IntRect viewportRect;
     IntSize contentsSize;
   };
