@@ -40,6 +40,7 @@ class QtWebError {
   QUrl url() const;
   int errorCode() const;
   QString description() const;
+  bool isCancellation() const;
 
   int errorCodeAsHttpStatusCode() const { return errorCode(); }
   QNetworkReply::NetworkError errorCodeAsNetworkError() const {

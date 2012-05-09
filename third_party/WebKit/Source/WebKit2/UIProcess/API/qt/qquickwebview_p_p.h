@@ -41,6 +41,7 @@ class DrawingAreaProxy;
 class QtDialogRunner;
 class QtViewportInteractionEngine;
 class QtWebContext;
+class QtWebError;
 class QtWebPageLoadClient;
 class QtWebPagePolicyClient;
 class WebPageProxy;
@@ -76,13 +77,19 @@ class QQuickWebViewPrivate {
   virtual QPointF pageItemPos();
   virtual void updateContentsSize(const QSizeF&) {}
 
+  virtual void provisionalLoadDidStart(const QUrl& url);
+  virtual void loadDidCommit();
+  virtual void didSameDocumentNavigation();
+  virtual void titleDidChange();
+  virtual void loadProgressDidChange(int loadProgress);
+  virtual void backForwardListDidChange();
   virtual void loadDidSucceed();
-  virtual void loadDidCommit() {}
-  virtual void didFinishFirstNonEmptyLayout() {}
+  virtual void loadDidFail(const WebKit::QtWebError& error);
+
   virtual void didChangeViewportProperties(
       const WebCore::ViewportAttributes& attr) {}
-  void didChangeBackForwardList();
 
+  int loadProgress() const { return m_loadProgress; }
   void setNeedsDisplay();
 
   virtual WebKit::QtViewportInteractionEngine* viewportInteractionEngine() {
@@ -219,6 +226,7 @@ class QQuickWebViewPrivate {
   bool m_renderToOffscreenBuffer;
   bool m_dialogActive;
   QUrl m_iconURL;
+  int m_loadProgress;
 };
 
 class QQuickWebViewLegacyPrivate : public QQuickWebViewPrivate {
@@ -249,8 +257,6 @@ class QQuickWebViewFlickablePrivate : public QQuickWebViewPrivate {
   virtual QPointF pageItemPos();
   virtual void updateContentsSize(const QSizeF&);
 
-  virtual void loadDidCommit();
-  virtual void didFinishFirstNonEmptyLayout();
   virtual void didChangeViewportProperties(const WebCore::ViewportAttributes&);
   virtual WebKit::QtViewportInteractionEngine* viewportInteractionEngine() {
     return interactionEngine.data();
