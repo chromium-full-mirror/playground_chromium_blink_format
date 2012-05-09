@@ -113,7 +113,7 @@ static void appendQuads(CCQuadList& quadList,
                         CCLayerIteratorType& it,
                         CCOcclusionTrackerImpl& occlusionTracker) {
   occlusionTracker.enterLayer(it);
-  CCQuadCuller quadCuller(quadList, layer, &occlusionTracker);
+  CCQuadCuller quadCuller(quadList, layer, &occlusionTracker, false);
   OwnPtr<CCSharedQuadState> sharedQuadState = layer->createSharedQuadState();
   bool hadMissingTiles = false;
   layer->appendQuads(quadCuller, sharedQuadState.get(), hadMissingTiles);
