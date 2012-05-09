@@ -55,7 +55,7 @@ class LayerTreeHostCAMac : public LayerTreeHostCA,
   virtual void setLayerHostingMode(LayerHostingMode) OVERRIDE;
 
   // LayerTreeHostCA
-  virtual void platformInitialize(LayerTreeContext&);
+  virtual void platformInitialize();
   virtual void didPerformScheduledLayerFlush();
 
   virtual bool flushPendingLayerChanges();

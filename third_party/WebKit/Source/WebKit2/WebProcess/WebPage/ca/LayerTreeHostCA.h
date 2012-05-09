@@ -58,6 +58,8 @@ class LayerTreeHostCA : public LayerTreeHost, WebCore::GraphicsLayerClient {
 
   bool m_layerFlushSchedulingEnabled;
 
+  LayerTreeContext m_layerTreeContext;
+
  private:
   // LayerTreeHost.
   virtual const LayerTreeContext& layerTreeContext();
@@ -86,13 +88,10 @@ class LayerTreeHostCA : public LayerTreeHost, WebCore::GraphicsLayerClient {
   virtual void didCommitChangesForLayer(const WebCore::GraphicsLayer*) const {}
 
   // LayerTreeHostCA
-  virtual void platformInitialize(LayerTreeContext&) = 0;
+  virtual void platformInitialize() = 0;
 
   void createPageOverlayLayer();
   void destroyPageOverlayLayer();
-
-  // The context for this layer tree.
-  LayerTreeContext m_layerTreeContext;
 
   // Whether the layer tree host is valid or not.
   bool m_isValid;

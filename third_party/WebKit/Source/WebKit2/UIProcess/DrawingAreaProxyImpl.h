@@ -71,6 +71,8 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
                                                const LayerTreeContext&);
   virtual void exitAcceleratedCompositingMode(uint64_t backingStoreStateID,
                                               const UpdateInfo&);
+  virtual void updateAcceleratedCompositingMode(uint64_t backingStoreStateID,
+                                                const LayerTreeContext&);
 
   void incorporateUpdate(const UpdateInfo&);
 
@@ -82,6 +84,7 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
 #if USE(ACCELERATED_COMPOSITING)
   void enterAcceleratedCompositingMode(const LayerTreeContext&);
   void exitAcceleratedCompositingMode();
+  void updateAcceleratedCompositingMode(const LayerTreeContext&);
 
   bool isInAcceleratedCompositingMode() const {
     return !m_layerTreeContext.isEmpty();
