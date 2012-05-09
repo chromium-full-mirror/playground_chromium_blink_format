@@ -64,7 +64,8 @@ class FractionalLayoutRect {
 
   IntPoint pixelSnappedLocation() const { return roundedIntPoint(m_location); }
   IntSize pixelSnappedSize() const {
-    return pixelSnappedIntSize(m_size, m_location);
+    return IntSize(snapSizeToPixel(m_size.width(), m_location.x()),
+                   snapSizeToPixel(m_size.height(), m_location.y()));
   }
 
   void setLocation(const FractionalLayoutPoint& location) {
@@ -229,9 +230,20 @@ inline bool operator!=(const FractionalLayoutRect& a,
   return a.location() != b.location() || a.size() != b.size();
 }
 
+inline IntRect pixelSnappedIntRect(const FractionalLayoutRect& rect) {
+#if ENABLE(SUBPIXEL_LAYOUT)
+  IntPoint roundedLocation = roundedIntPoint(rect.location());
+  return IntRect(
+      roundedLocation,
+      IntSize((rect.x() + rect.width()).round() - roundedLocation.x(),
+              (rect.y() + rect.height()).round() - roundedLocation.y()));
+#else
+  return IntRect(rect);
+#endif
+}
+
 IntRect enclosingIntRect(const FractionalLayoutRect&);
 FractionalLayoutRect enclosingFractionalLayoutRect(const FloatRect&);
-IntRect pixelSnappedIntRect(const FractionalLayoutRect&);
 
 }  // namespace WebCore
 
