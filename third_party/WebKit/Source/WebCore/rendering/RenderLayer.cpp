@@ -2386,8 +2386,8 @@ PassRefPtr<Scrollbar> RenderLayer::createScrollbar(
       actualRenderer->isBox() &&
       actualRenderer->style()->hasPseudoStyle(SCROLLBAR);
   if (hasCustomScrollbarStyle)
-    widget = RenderScrollbar::createCustomScrollbar(
-        this, orientation, toRenderBox(actualRenderer));
+    widget = RenderScrollbar::createCustomScrollbar(this, orientation,
+                                                    actualRenderer->node());
   else {
     widget =
         Scrollbar::createNativeScrollbar(this, orientation, RegularScrollbar);
@@ -2404,14 +2404,10 @@ void RenderLayer::destroyScrollbar(ScrollbarOrientation orientation) {
   RefPtr<Scrollbar>& scrollbar =
       orientation == HorizontalScrollbar ? m_hBar : m_vBar;
   if (scrollbar) {
-    if (scrollbar->isCustomScrollbar())
-      toRenderScrollbar(scrollbar.get())->clearOwningRenderer();
-    else {
-      if (orientation == HorizontalScrollbar)
-        willRemoveHorizontalScrollbar(scrollbar.get());
-      else
-        willRemoveVerticalScrollbar(scrollbar.get());
-    }
+    if (orientation == HorizontalScrollbar)
+      willRemoveHorizontalScrollbar(scrollbar.get());
+    else
+      willRemoveVerticalScrollbar(scrollbar.get());
 
     scrollbar->removeFromParent();
     scrollbar->disconnectFromScrollableArea();

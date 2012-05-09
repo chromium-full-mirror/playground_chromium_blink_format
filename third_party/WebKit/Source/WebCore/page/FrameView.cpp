@@ -468,15 +468,14 @@ PassRefPtr<Scrollbar> FrameView::createScrollbar(
   Element* body = doc ? doc->body() : 0;
   if (body && body->renderer() &&
       body->renderer()->style()->hasPseudoStyle(SCROLLBAR))
-    return RenderScrollbar::createCustomScrollbar(
-        this, orientation, body->renderer()->enclosingBox());
+    return RenderScrollbar::createCustomScrollbar(this, orientation, body);
 
   // If the <body> didn't have a custom style, then the root element might.
   Element* docElement = doc ? doc->documentElement() : 0;
   if (docElement && docElement->renderer() &&
       docElement->renderer()->style()->hasPseudoStyle(SCROLLBAR))
     return RenderScrollbar::createCustomScrollbar(this, orientation,
-                                                  docElement->renderBox());
+                                                  docElement);
 
   // If we have an owning iframe/frame element, then it can set the custom
   // scrollbar also.
@@ -2972,23 +2971,6 @@ bool FrameView::hasCustomScrollbars() const {
   }
 
   return false;
-}
-
-void FrameView::clearOwningRendererForCustomScrollbars(RenderBox* box) {
-  const HashSet<RefPtr<Widget>>* viewChildren = children();
-  HashSet<RefPtr<Widget>>::const_iterator end = viewChildren->end();
-  for (HashSet<RefPtr<Widget>>::const_iterator current = viewChildren->begin();
-       current != end; ++current) {
-    Widget* widget = current->get();
-    if (widget->isScrollbar()) {
-      Scrollbar* scrollbar = static_cast<Scrollbar*>(widget);
-      if (scrollbar->isCustomScrollbar()) {
-        RenderScrollbar* customScrollbar = toRenderScrollbar(scrollbar);
-        if (customScrollbar->owningRenderer() == box)
-          customScrollbar->clearOwningRenderer();
-      }
-    }
-  }
 }
 
 FrameView* FrameView::parentFrameView() const {

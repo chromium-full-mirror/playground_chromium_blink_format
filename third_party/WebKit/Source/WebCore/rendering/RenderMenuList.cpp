@@ -537,7 +537,7 @@ PassRefPtr<Scrollbar> RenderMenuList::createScrollbar(
   bool hasCustomScrollbarStyle = style()->hasPseudoStyle(SCROLLBAR);
   if (hasCustomScrollbarStyle)
     widget = RenderScrollbar::createCustomScrollbar(scrollableArea, orientation,
-                                                    this);
+                                                    this->node());
   else
     widget = Scrollbar::createNativeScrollbar(scrollableArea, orientation,
                                               controlSize);

@@ -370,8 +370,6 @@ class FrameView : public ScrollView {
 
   RenderBox* embeddedContentBox() const;
 
-  void clearOwningRendererForCustomScrollbars(RenderBox*);
-
   void setTracksRepaints(bool);
   bool isTrackingRepaints() const { return m_isTrackingRepaints; }
   void resetTrackedRepaints() { m_trackedRepaintRects.clear(); }
