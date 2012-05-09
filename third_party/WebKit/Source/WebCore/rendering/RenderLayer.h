@@ -420,7 +420,7 @@ class RenderLayer : public ScrollableArea {
   // that has a non-auto z-index.
   RenderLayer* stackingContext() const;
   bool isStackingContext() const {
-    return !hasAutoZIndex() || renderer()->isRenderView();
+    return isStackingContext(renderer()->style());
   }
 
   void dirtyZOrderLists();
@@ -492,7 +492,6 @@ class RenderLayer : public ScrollableArea {
   void convertToLayerCoords(const RenderLayer* ancestorLayer,
                             LayoutRect&) const;
 
-  bool hasAutoZIndex() const { return renderer()->style()->hasAutoZIndex(); }
   int zIndex() const { return renderer()->style()->zIndex(); }
 
   enum PaintLayerFlag {
@@ -729,6 +728,9 @@ class RenderLayer : public ScrollableArea {
 
   void updateNormalFlowList();
 
+  bool isStackingContext(const RenderStyle* style) const {
+    return !style->hasAutoZIndex() || renderer()->isRenderView();
+  }
   bool isDirtyStackingContext() const {
     return m_zOrderListsDirty && isStackingContext();
   }
@@ -746,6 +748,8 @@ class RenderLayer : public ScrollableArea {
                    const ClipRect&);
 
   bool shouldRepaintAfterLayout() const;
+
+  void updateStackingContextsAfterStyleChange(const RenderStyle* oldStyle);
 
   void updateScrollbarsAfterStyleChange(const RenderStyle* oldStyle);
   void updateScrollbarsAfterLayout();
@@ -1166,6 +1170,8 @@ class RenderLayer : public ScrollableArea {
 };
 
 inline void RenderLayer::clearZOrderLists() {
+  ASSERT(!isStackingContext());
+
   if (m_posZOrderList) {
     delete m_posZOrderList;
     m_posZOrderList = 0;
