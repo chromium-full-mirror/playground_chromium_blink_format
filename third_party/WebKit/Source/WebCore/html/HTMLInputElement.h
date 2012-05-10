@@ -260,6 +260,11 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 
   String defaultToolTip() const;
 
+#if ENABLE(MEDIA_CAPTURE)
+  String capture() const;
+  void setCapture(const String& value);
+#endif
+
   static const int maximumLength;
 
   unsigned height() const;
