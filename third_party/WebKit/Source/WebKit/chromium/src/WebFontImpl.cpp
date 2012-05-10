@@ -98,9 +98,7 @@ void WebFontImpl::drawText(WebCanvas* canvas,
   GraphicsContextBuilder builder(canvas);
   GraphicsContext& gc = builder.context();
 
-#if WEBKIT_USING_SKIA
   gc.platformContext()->setDrawingToImageBuffer(!canvasIsOpaque);
-#endif
 
   gc.save();
   gc.setFillColor(color, ColorSpaceDeviceRGB);

@@ -38,9 +38,7 @@
 
 #define USE_WGC3D_TYPES
 
-#if WEBKIT_USING_SKIA
 struct GrGLInterface;
-#endif
 
 namespace WebKit {
 
@@ -651,14 +649,10 @@ class WebGraphicsContext3D : public WebNonCopyable {
                                     WGC3Denum pname,
                                     WGC3Duint* params) {}
 
-#if WEBKIT_USING_SKIA
   GrGLInterface* createGrGLInterface();
-#endif
 
  protected:
-#if WEBKIT_USING_SKIA
   virtual GrGLInterface* onCreateGrGLInterface() { return 0; }
-#endif
 };
 
 }  // namespace WebKit
