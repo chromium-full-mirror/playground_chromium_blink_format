@@ -2712,8 +2712,9 @@ bool EventHandler::bestClickableNodeForTouchPoint(const IntPoint& touchCenter,
                                                   Node*& targetNode) {
   HitTestRequest::HitTestRequestType hitType =
       HitTestRequest::ReadOnly | HitTestRequest::Active;
+  IntPoint hitTestPoint = m_frame->view()->windowToContents(touchCenter);
   HitTestResult result = hitTestResultAtPoint(
-      touchCenter, /*allowShadowContent*/ false, /*ignoreClipping*/ false,
+      hitTestPoint, /*allowShadowContent*/ false, /*ignoreClipping*/ false,
       DontHitTestScrollbars, hitType, touchRadius);
 
   IntRect touchRect = result.rectForPoint(touchCenter);
@@ -2729,8 +2730,9 @@ bool EventHandler::bestZoomableAreaForTouchPoint(const IntPoint& touchCenter,
                                                  Node*& targetNode) {
   HitTestRequest::HitTestRequestType hitType =
       HitTestRequest::ReadOnly | HitTestRequest::Active;
+  IntPoint hitTestPoint = m_frame->view()->windowToContents(touchCenter);
   HitTestResult result = hitTestResultAtPoint(
-      touchCenter, /*allowShadowContent*/ false, /*ignoreClipping*/ false,
+      hitTestPoint, /*allowShadowContent*/ false, /*ignoreClipping*/ false,
       DontHitTestScrollbars, hitType, touchRadius);
 
   IntRect touchRect = result.rectForPoint(touchCenter);
