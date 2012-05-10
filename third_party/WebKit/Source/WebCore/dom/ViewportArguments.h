@@ -109,6 +109,10 @@ void restrictMinimumScaleFactorToViewportSize(ViewportAttributes& result,
                                               IntSize visibleViewport);
 void restrictScaleFactorToInitialScaleIfNotUserScalable(
     ViewportAttributes& result);
+float computeMinimumScaleFactorForContentContained(
+    const ViewportAttributes& result,
+    const IntSize& viewportSize,
+    const IntSize& contentSize);
 
 void setViewportFeature(const String& keyString,
                         const String& valueString,
