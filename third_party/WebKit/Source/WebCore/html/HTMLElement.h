@@ -113,7 +113,7 @@ class HTMLElement : public StyledElement {
   virtual bool isLabelable() const { return false; }
 
  protected:
-  HTMLElement(const QualifiedName& tagName, Document*);
+  HTMLElement(const QualifiedName& tagName, Document*, ConstructionType);
 
   void addHTMLLengthToStyle(StylePropertySet*,
                             CSSPropertyID,
@@ -175,8 +175,9 @@ inline const HTMLElement* toHTMLElement(const Node* node) {
 void toHTMLElement(const HTMLElement*);
 
 inline HTMLElement::HTMLElement(const QualifiedName& tagName,
-                                Document* document)
-    : StyledElement(tagName, document, CreateHTMLElement) {
+                                Document* document,
+                                ConstructionType type = CreateHTMLElement)
+    : StyledElement(tagName, document, type) {
   ASSERT(tagName.localName().impl());
 }
 

@@ -81,11 +81,14 @@ Node::InsertionNotificationRequest HTMLTrackElement::insertedInto(
   return InsertionDone;
 }
 
-void HTMLTrackElement::willRemove() {
-  if (HTMLMediaElement* parent = mediaElement())
+void HTMLTrackElement::removedFrom(Node* insertionPoint) {
+  HTMLMediaElement* parent = mediaElement();
+  if (!parent && WebCore::isMediaElement(insertionPoint))
+    parent = toMediaElement(insertionPoint);
+  if (parent)
     parent->willRemoveTrack(this);
 
-  HTMLElement::willRemove();
+  HTMLElement::removedFrom(insertionPoint);
 }
 
 void HTMLTrackElement::parseAttribute(Attribute* attribute) {

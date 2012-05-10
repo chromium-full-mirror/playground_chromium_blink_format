@@ -84,7 +84,6 @@ class ContainerNode : public Node {
 
   virtual void attach() OVERRIDE;
   virtual void detach() OVERRIDE;
-  virtual void willRemove() OVERRIDE;
   virtual LayoutRect getRect() const OVERRIDE;
   virtual void setFocus(bool = true) OVERRIDE;
   virtual void setActive(bool active = true, bool pause = false) OVERRIDE;
@@ -112,6 +111,8 @@ class ContainerNode : public Node {
   void detachAsNode();
   void detachChildren();
   void detachChildrenIfNeeded();
+
+  void disconnectDescendantFrames();
 
  protected:
   ContainerNode(Document*, ConstructionType = CreateContainer);

@@ -60,8 +60,6 @@ class ElementShadow {
                      ExceptionCode&);
   void removeAllShadowRoots();
 
-  void willRemove();
-
   void setParentTreeScope(TreeScope*);
 
   void attach();
