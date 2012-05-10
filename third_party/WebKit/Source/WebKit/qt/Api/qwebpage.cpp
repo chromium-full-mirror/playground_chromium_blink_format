@@ -3645,7 +3645,7 @@ void QWebPage::updatePositionDependentActions(const QPoint& pos) {
 
     \inmodule QtWebKit
 
-    \sa QWebPage::extension() QWebPage::ExtensionReturn
+    \sa QWebPage::extension(), QWebPage::ExtensionReturn
 */
 
 /*!
@@ -3656,7 +3656,7 @@ void QWebPage::updatePositionDependentActions(const QPoint& pos) {
 
     \inmodule QtWebKit
 
-    \sa QWebPage::extension() QWebPage::ExtensionOption
+    \sa QWebPage::extension(), QWebPage::ExtensionOption
 */
 
 /*!
@@ -3674,7 +3674,7 @@ void QWebPage::updatePositionDependentActions(const QPoint& pos) {
     The error itself is reported by an error \a domain, the \a error code as
    well as \a errorString.
 
-    \sa QWebPage::extension() QWebPage::ErrorPageExtensionReturn
+    \sa QWebPage::extension(), QWebPage::ErrorPageExtensionReturn
 */
 
 /*!
@@ -3726,7 +3726,7 @@ void QWebPage::updatePositionDependentActions(const QPoint& pos) {
    located relative to
     \a baseUrl.
 
-    \sa QWebPage::extension() QWebPage::ErrorPageExtensionOption,
+    \sa QWebPage::extension(), QWebPage::ErrorPageExtensionOption,
    QString::toUtf8()
 */
 
@@ -3771,7 +3771,7 @@ void QWebPage::updatePositionDependentActions(const QPoint& pos) {
    request
     and the suggested filenames which might be provided.
 
-    \sa QWebPage::extension() QWebPage::chooseFile(),
+    \sa QWebPage::extension(), QWebPage::chooseFile(),
    QWebPage::ChooseMultipleFilesExtensionReturn
 */
 
@@ -3802,7 +3802,7 @@ void QWebPage::updatePositionDependentActions(const QPoint& pos) {
    the user
     when the extension is invoked.
 
-    \sa QWebPage::extension() QWebPage::ChooseMultipleFilesExtensionOption
+    \sa QWebPage::extension(), QWebPage::ChooseMultipleFilesExtensionOption
 */
 
 /*!
