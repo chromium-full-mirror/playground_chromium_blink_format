@@ -282,7 +282,6 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 
  private:
   enum AutoCompleteSetting { Uninitialized, On, Off };
-  enum AnyStepHandling { RejectAny, AnyIsDefaultStep };
 
   virtual void willChangeForm() OVERRIDE;
   virtual void didChangeForm() OVERRIDE;
@@ -371,21 +370,6 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   void updateType();
 
   virtual void subtreeHasChanged();
-
-  bool getAllowedValueStepWithDecimalPlaces(AnyStepHandling,
-                                            double*,
-                                            unsigned*) const;
-
-  // Helper for stepUp()/stepDown().  Adds step value * count to the current
-  // value.
-  void applyStep(double count,
-                 AnyStepHandling,
-                 TextFieldEventBehavior,
-                 ExceptionCode&);
-  double alignValueForStep(double value,
-                           double step,
-                           unsigned currentDecimalPlaces,
-                           unsigned stepDecimalPlaces);
 
 #if ENABLE(DATALIST)
   HTMLDataListElement* dataList() const;
