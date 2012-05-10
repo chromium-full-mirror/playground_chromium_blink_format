@@ -728,9 +728,9 @@ static void feedOrQueueMouseEvent(MouseEventInfo* eventInfo,
                                   EventQueueStrategy strategy) {
   if (!delayedEventQueue().isEmpty()) {
     if (delayedEventQueue().last().eventInfo)
-      delayedEventQueue().last().eventInfo = eventInfo;
-    else
       delayedEventQueue().append(DelayedEvent(eventInfo));
+    else
+      delayedEventQueue().last().eventInfo = eventInfo;
 
     if (strategy == FeedQueuedEvents)
       feedQueuedMouseEvents();
