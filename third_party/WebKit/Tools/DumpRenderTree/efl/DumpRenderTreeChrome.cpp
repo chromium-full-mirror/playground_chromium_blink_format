@@ -382,7 +382,7 @@ void DumpRenderTreeChrome::onWindowObjectCleared(void* userData,
   ASSERT(!exception);
 
   JSRetainPtr<JSStringRef> controllerName(
-      JSStringCreateWithUTF8CString("eventSender"));
+      Adopt, JSStringCreateWithUTF8CString("eventSender"));
   JSObjectSetProperty(
       objectClearedInfo->context, objectClearedInfo->windowObject,
       controllerName.get(),

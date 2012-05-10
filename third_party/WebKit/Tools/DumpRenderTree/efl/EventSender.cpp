@@ -228,10 +228,11 @@ static EvasKeyModifier modifiersFromJSValue(JSContextRef context,
     return EvasKeyModifierNone;
 
   unsigned modifier = 0;
+  JSRetainPtr<JSStringRef> lengthProperty(
+      Adopt, JSStringCreateWithUTF8CString("length"));
   int modifiersCount = JSValueToNumber(
-      context, JSObjectGetProperty(context, modifiersArray,
-                                   JSStringCreateWithUTF8CString("length"), 0),
-      0);
+      context,
+      JSObjectGetProperty(context, modifiersArray, lengthProperty.get(), 0), 0);
   for (int i = 0; i < modifiersCount; ++i)
     modifier |= static_cast<unsigned>(modifierFromJSValue(
         context, JSObjectGetPropertyAtIndex(context, modifiersArray, i, 0)));
