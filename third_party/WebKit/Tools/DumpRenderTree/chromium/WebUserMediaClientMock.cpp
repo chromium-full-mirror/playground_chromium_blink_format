@@ -42,6 +42,11 @@
 
 namespace WebKit {
 
+class MockExtraData : public WebMediaStreamDescriptor::ExtraData {
+ public:
+  int foo;
+};
+
 PassOwnPtr<WebUserMediaClientMock> WebUserMediaClientMock::create() {
   return adoptPtr(new WebUserMediaClientMock());
 }
@@ -68,7 +73,12 @@ void WebUserMediaClientMock::requestUserMedia(
                                WebMediaStreamSource::TypeVideo,
                                "Mock video device");
 
-  request.requestSucceeded(audioSources, videoSources);
+  WebKit::WebMediaStreamDescriptor descriptor;
+  descriptor.initialize("foobar", audioSources, videoSources);
+
+  descriptor.setExtraData(new MockExtraData());
+
+  request.requestSucceeded(descriptor);
 }
 
 void WebUserMediaClientMock::cancelUserMediaRequest(
