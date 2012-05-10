@@ -25,14 +25,13 @@
 
 namespace WebCore {
 
-// FIXME: Add CSSPropertyBackgroundSize to the shorthand.
 const StylePropertyShorthand& backgroundShorthand() {
   static const CSSPropertyID backgroundProperties[] = {
       CSSPropertyBackgroundColor,      CSSPropertyBackgroundImage,
       CSSPropertyBackgroundRepeatX,    CSSPropertyBackgroundRepeatY,
-      CSSPropertyBackgroundAttachment, CSSPropertyBackgroundPositionX,
-      CSSPropertyBackgroundPositionY,  CSSPropertyBackgroundClip,
-      CSSPropertyBackgroundOrigin};
+      CSSPropertyBackgroundAttachment, CSSPropertyBackgroundClip,
+      CSSPropertyBackgroundOrigin,     CSSPropertyBackgroundPositionX,
+      CSSPropertyBackgroundPositionY,  CSSPropertyBackgroundSize};
   DEFINE_STATIC_LOCAL(
       StylePropertyShorthand, backgroundShorthand,
       (backgroundProperties, WTF_ARRAY_LENGTH(backgroundProperties)));
