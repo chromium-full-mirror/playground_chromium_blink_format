@@ -131,11 +131,11 @@ struct MouseEventInfo {
 };
 
 struct DelayedEvent {
-  DelayedEvent(MouseEventInfo* eventInfo, ulong delay = 0)
+  DelayedEvent(MouseEventInfo* eventInfo, unsigned long delay = 0)
       : eventInfo(eventInfo), delay(delay) {}
 
   MouseEventInfo* eventInfo;
-  ulong delay;
+  unsigned long delay;
 };
 
 WTF::Vector<DelayedEvent>& delayedEventQueue() {
@@ -330,7 +330,7 @@ static JSValueRef leapForwardCallback(JSContextRef context,
                                       const JSValueRef arguments[],
                                       JSValueRef* exception) {
   if (argumentCount > 0) {
-    const ulong leapForwardDelay =
+    const unsigned long leapForwardDelay =
         JSValueToNumber(context, arguments[0], exception);
     if (delayedEventQueue().isEmpty())
       delayedEventQueue().append(DelayedEvent(0, leapForwardDelay));
