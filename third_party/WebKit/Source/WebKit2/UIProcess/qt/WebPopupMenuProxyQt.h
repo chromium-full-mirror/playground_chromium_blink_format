@@ -31,8 +31,8 @@
 #include <QtCore/QObject>
 #include <wtf/OwnPtr.h>
 
-class QDeclarativeComponent;
-class QDeclarativeContext;
+class QQmlComponent;
+class QQmlContext;
 class QQuickWebView;
 class QQuickItem;
 
@@ -65,11 +65,11 @@ class WebPopupMenuProxyQt : public QObject, public WebPopupMenuProxy {
  private:
   WebPopupMenuProxyQt(WebPopupMenuProxy::Client*, QQuickWebView*);
   void createItem(QObject*);
-  void createContext(QDeclarativeComponent*, QObject*);
+  void createContext(QQmlComponent*, QObject*);
 
   void notifyValueChanged();
 
-  OwnPtr<QDeclarativeContext> m_context;
+  OwnPtr<QQmlContext> m_context;
   OwnPtr<QQuickItem> m_itemSelector;
 
   QQuickWebView* m_webView;

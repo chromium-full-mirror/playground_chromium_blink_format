@@ -27,8 +27,8 @@
 #include <wtf/OwnPtr.h>
 
 QT_BEGIN_NAMESPACE
-class QDeclarativeComponent;
-class QDeclarativeContext;
+class QQmlComponent;
+class QQmlContext;
 class QQuickItem;
 QT_END_NAMESPACE
 
@@ -41,34 +41,34 @@ class QtDialogRunner : public QEventLoop {
   QtDialogRunner();
   virtual ~QtDialogRunner();
 
-  bool initForAlert(QDeclarativeComponent*,
+  bool initForAlert(QQmlComponent*,
                     QQuickItem* dialogParent,
                     const QString& message);
-  bool initForConfirm(QDeclarativeComponent*,
+  bool initForConfirm(QQmlComponent*,
                       QQuickItem* dialogParent,
                       const QString& message);
-  bool initForPrompt(QDeclarativeComponent*,
+  bool initForPrompt(QQmlComponent*,
                      QQuickItem* dialogParent,
                      const QString& message,
                      const QString& defaultValue);
-  bool initForAuthentication(QDeclarativeComponent*,
+  bool initForAuthentication(QQmlComponent*,
                              QQuickItem* dialogParent,
                              const QString& hostname,
                              const QString& realm,
                              const QString& prefilledUsername);
-  bool initForCertificateVerification(QDeclarativeComponent*,
+  bool initForCertificateVerification(QQmlComponent*,
                                       QQuickItem*,
                                       const QString& hostname);
-  bool initForProxyAuthentication(QDeclarativeComponent*,
+  bool initForProxyAuthentication(QQmlComponent*,
                                   QQuickItem*,
                                   const QString& hostname,
                                   uint16_t port,
                                   const QString& prefilledUsername);
-  bool initForFilePicker(QDeclarativeComponent*,
+  bool initForFilePicker(QQmlComponent*,
                          QQuickItem*,
                          const QStringList& selectedFiles,
                          bool allowMultiple);
-  bool initForDatabaseQuotaDialog(QDeclarativeComponent*,
+  bool initForDatabaseQuotaDialog(QQmlComponent*,
                                   QQuickItem*,
                                   const QString& databaseName,
                                   const QString& displayName,
@@ -113,11 +113,11 @@ class QtDialogRunner : public QEventLoop {
   }
 
  private:
-  bool createDialog(QDeclarativeComponent*,
+  bool createDialog(QQmlComponent*,
                     QQuickItem* dialogParent,
                     QObject* contextObject);
 
-  OwnPtr<QDeclarativeContext> m_dialogContext;
+  OwnPtr<QQmlContext> m_dialogContext;
   OwnPtr<QQuickItem> m_dialog;
   QString m_result;
   bool m_wasAccepted;

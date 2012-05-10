@@ -494,8 +494,7 @@ void QQuickWebViewPrivate::_q_onReceivedResponseFromDownload(
     return;
 
   Q_Q(QQuickWebView);
-  QDeclarativeEngine::setObjectOwnership(
-      downloadItem, QDeclarativeEngine::JavaScriptOwnership);
+  QQmlEngine::setObjectOwnership(downloadItem, QQmlEngine::JavaScriptOwnership);
   emit q->experimental()->downloadRequested(downloadItem);
 }
 
@@ -1112,13 +1111,12 @@ void QQuickWebViewExperimental::postMessage(const QString& message) {
   d->context->postMessageToNavigatorQtObject(d->webPageProxy.get(), message);
 }
 
-QDeclarativeComponent* QQuickWebViewExperimental::alertDialog() const {
+QQmlComponent* QQuickWebViewExperimental::alertDialog() const {
   Q_D(const QQuickWebView);
   return d->alertDialog;
 }
 
-void QQuickWebViewExperimental::setAlertDialog(
-    QDeclarativeComponent* alertDialog) {
+void QQuickWebViewExperimental::setAlertDialog(QQmlComponent* alertDialog) {
   Q_D(QQuickWebView);
   if (d->alertDialog == alertDialog)
     return;
@@ -1126,13 +1124,12 @@ void QQuickWebViewExperimental::setAlertDialog(
   emit alertDialogChanged();
 }
 
-QDeclarativeComponent* QQuickWebViewExperimental::confirmDialog() const {
+QQmlComponent* QQuickWebViewExperimental::confirmDialog() const {
   Q_D(const QQuickWebView);
   return d->confirmDialog;
 }
 
-void QQuickWebViewExperimental::setConfirmDialog(
-    QDeclarativeComponent* confirmDialog) {
+void QQuickWebViewExperimental::setConfirmDialog(QQmlComponent* confirmDialog) {
   Q_D(QQuickWebView);
   if (d->confirmDialog == confirmDialog)
     return;
@@ -1144,7 +1141,7 @@ QWebNavigationHistory* QQuickWebViewExperimental::navigationHistory() const {
   return d_ptr->navigationHistory.get();
 }
 
-QDeclarativeComponent* QQuickWebViewExperimental::promptDialog() const {
+QQmlComponent* QQuickWebViewExperimental::promptDialog() const {
   Q_D(const QQuickWebView);
   return d->promptDialog;
 }
@@ -1156,8 +1153,7 @@ QWebPreferences* QQuickWebViewExperimental::preferences() const {
   return d->preferences.get();
 }
 
-void QQuickWebViewExperimental::setPromptDialog(
-    QDeclarativeComponent* promptDialog) {
+void QQuickWebViewExperimental::setPromptDialog(QQmlComponent* promptDialog) {
   Q_D(QQuickWebView);
   if (d->promptDialog == promptDialog)
     return;
@@ -1165,13 +1161,13 @@ void QQuickWebViewExperimental::setPromptDialog(
   emit promptDialogChanged();
 }
 
-QDeclarativeComponent* QQuickWebViewExperimental::authenticationDialog() const {
+QQmlComponent* QQuickWebViewExperimental::authenticationDialog() const {
   Q_D(const QQuickWebView);
   return d->authenticationDialog;
 }
 
 void QQuickWebViewExperimental::setAuthenticationDialog(
-    QDeclarativeComponent* authenticationDialog) {
+    QQmlComponent* authenticationDialog) {
   Q_D(QQuickWebView);
   if (d->authenticationDialog == authenticationDialog)
     return;
@@ -1179,28 +1175,27 @@ void QQuickWebViewExperimental::setAuthenticationDialog(
   emit authenticationDialogChanged();
 }
 
-QDeclarativeComponent* QQuickWebViewExperimental::proxyAuthenticationDialog()
-    const {
+QQmlComponent* QQuickWebViewExperimental::proxyAuthenticationDialog() const {
   Q_D(const QQuickWebView);
   return d->proxyAuthenticationDialog;
 }
 
 void QQuickWebViewExperimental::setProxyAuthenticationDialog(
-    QDeclarativeComponent* proxyAuthenticationDialog) {
+    QQmlComponent* proxyAuthenticationDialog) {
   Q_D(QQuickWebView);
   if (d->proxyAuthenticationDialog == proxyAuthenticationDialog)
     return;
   d->proxyAuthenticationDialog = proxyAuthenticationDialog;
   emit proxyAuthenticationDialogChanged();
 }
-QDeclarativeComponent*
-QQuickWebViewExperimental::certificateVerificationDialog() const {
+QQmlComponent* QQuickWebViewExperimental::certificateVerificationDialog()
+    const {
   Q_D(const QQuickWebView);
   return d->certificateVerificationDialog;
 }
 
 void QQuickWebViewExperimental::setCertificateVerificationDialog(
-    QDeclarativeComponent* certificateVerificationDialog) {
+    QQmlComponent* certificateVerificationDialog) {
   Q_D(QQuickWebView);
   if (d->certificateVerificationDialog == certificateVerificationDialog)
     return;
@@ -1208,13 +1203,12 @@ void QQuickWebViewExperimental::setCertificateVerificationDialog(
   emit certificateVerificationDialogChanged();
 }
 
-QDeclarativeComponent* QQuickWebViewExperimental::itemSelector() const {
+QQmlComponent* QQuickWebViewExperimental::itemSelector() const {
   Q_D(const QQuickWebView);
   return d->itemSelector;
 }
 
-void QQuickWebViewExperimental::setItemSelector(
-    QDeclarativeComponent* itemSelector) {
+void QQuickWebViewExperimental::setItemSelector(QQmlComponent* itemSelector) {
   Q_D(QQuickWebView);
   if (d->itemSelector == itemSelector)
     return;
@@ -1222,13 +1216,12 @@ void QQuickWebViewExperimental::setItemSelector(
   emit itemSelectorChanged();
 }
 
-QDeclarativeComponent* QQuickWebViewExperimental::filePicker() const {
+QQmlComponent* QQuickWebViewExperimental::filePicker() const {
   Q_D(const QQuickWebView);
   return d->filePicker;
 }
 
-void QQuickWebViewExperimental::setFilePicker(
-    QDeclarativeComponent* filePicker) {
+void QQuickWebViewExperimental::setFilePicker(QQmlComponent* filePicker) {
   Q_D(QQuickWebView);
   if (d->filePicker == filePicker)
     return;
@@ -1236,13 +1229,13 @@ void QQuickWebViewExperimental::setFilePicker(
   emit filePickerChanged();
 }
 
-QDeclarativeComponent* QQuickWebViewExperimental::databaseQuotaDialog() const {
+QQmlComponent* QQuickWebViewExperimental::databaseQuotaDialog() const {
   Q_D(const QQuickWebView);
   return d->databaseQuotaDialog;
 }
 
 void QQuickWebViewExperimental::setDatabaseQuotaDialog(
-    QDeclarativeComponent* databaseQuotaDialog) {
+    QQmlComponent* databaseQuotaDialog) {
   Q_D(QQuickWebView);
   if (d->databaseQuotaDialog == databaseQuotaDialog)
     return;
@@ -1347,7 +1340,7 @@ void QQuickWebViewExperimental::evaluateJavaScript(const QString& script,
 }
 
 QQuickUrlSchemeDelegate* QQuickWebViewExperimental::schemeDelegates_At(
-    QDeclarativeListProperty<QQuickUrlSchemeDelegate>* property,
+    QQmlListProperty<QQuickUrlSchemeDelegate>* property,
     int index) {
   const QObjectList children = property->object->children();
   if (index < children.count())
@@ -1356,7 +1349,7 @@ QQuickUrlSchemeDelegate* QQuickWebViewExperimental::schemeDelegates_At(
 }
 
 void QQuickWebViewExperimental::schemeDelegates_Append(
-    QDeclarativeListProperty<QQuickUrlSchemeDelegate>* property,
+    QQmlListProperty<QQuickUrlSchemeDelegate>* property,
     QQuickUrlSchemeDelegate* scheme) {
   QObject* schemeParent = property->object;
   scheme->setParent(schemeParent);
@@ -1370,12 +1363,12 @@ void QQuickWebViewExperimental::schemeDelegates_Append(
 }
 
 int QQuickWebViewExperimental::schemeDelegates_Count(
-    QDeclarativeListProperty<QQuickUrlSchemeDelegate>* property) {
+    QQmlListProperty<QQuickUrlSchemeDelegate>* property) {
   return property->object->children().count();
 }
 
 void QQuickWebViewExperimental::schemeDelegates_Clear(
-    QDeclarativeListProperty<QQuickUrlSchemeDelegate>* property) {
+    QQmlListProperty<QQuickUrlSchemeDelegate>* property) {
   const QObjectList children = property->object->children();
   for (int index = 0; index < children.count(); index++) {
     QObject* child = children.at(index);
@@ -1384,9 +1377,9 @@ void QQuickWebViewExperimental::schemeDelegates_Clear(
   }
 }
 
-QDeclarativeListProperty<QQuickUrlSchemeDelegate>
+QQmlListProperty<QQuickUrlSchemeDelegate>
 QQuickWebViewExperimental::schemeDelegates() {
-  return QDeclarativeListProperty<QQuickUrlSchemeDelegate>(
+  return QQmlListProperty<QQuickUrlSchemeDelegate>(
       schemeParent, 0, QQuickWebViewExperimental::schemeDelegates_Append,
       QQuickWebViewExperimental::schemeDelegates_Count,
       QQuickWebViewExperimental::schemeDelegates_At,
