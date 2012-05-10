@@ -159,6 +159,7 @@ bool PageWidgetDelegate::handleInputEvent(Page* page,
     case WebInputEvent::GestureTap:
     case WebInputEvent::GestureTapDown:
     case WebInputEvent::GestureDoubleTap:
+    case WebInputEvent::GestureLongPress:
       return handler.handleGestureEvent(
           *static_cast<const WebGestureEvent*>(&event));
 #endif
