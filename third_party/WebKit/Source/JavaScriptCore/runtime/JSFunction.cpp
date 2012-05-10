@@ -132,6 +132,18 @@ void JSFunction::finishCreation(ExecState* exec,
                   executable->nameValue());
 }
 
+Structure* JSFunction::cacheInheritorID(ExecState* exec) {
+  JSValue prototype = get(exec, exec->globalData().propertyNames->prototype);
+  if (prototype.isObject())
+    m_cachedInheritorID.set(
+        exec->globalData(), this,
+        asObject(prototype)->inheritorID(exec->globalData()));
+  else
+    m_cachedInheritorID.set(exec->globalData(), this,
+                            globalObject()->emptyObjectStructure());
+  return m_cachedInheritorID.get();
+}
+
 const UString& JSFunction::name(ExecState* exec) {
   return asString(getDirect(exec->globalData(),
                             exec->globalData().propertyNames->name))
@@ -401,6 +413,7 @@ void JSFunction::put(JSCell* cell,
     PropertySlot slot;
     thisObject->methodTable()->getOwnPropertySlot(thisObject, exec,
                                                   propertyName, slot);
+    thisObject->m_cachedInheritorID.clear();
   }
   if (thisObject->jsExecutable()->isStrictMode() &&
       (propertyName == exec->propertyNames().arguments ||
@@ -455,6 +468,7 @@ bool JSFunction::defineOwnProperty(JSObject* object,
     PropertySlot slot;
     thisObject->methodTable()->getOwnPropertySlot(thisObject, exec,
                                                   propertyName, slot);
+    thisObject->m_cachedInheritorID.clear();
     return Base::defineOwnProperty(object, exec, propertyName, descriptor,
                                    throwException);
   }

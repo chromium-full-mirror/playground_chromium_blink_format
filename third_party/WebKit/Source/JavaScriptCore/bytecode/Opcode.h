@@ -41,7 +41,7 @@ namespace JSC {
   macro(op_enter, 1) macro(op_create_activation, 2) macro(                     \
       op_init_lazy_reg,                                                        \
       2) macro(op_create_arguments,                                            \
-               2) macro(op_create_this, 3) macro(op_get_callee,                \
+               2) macro(op_create_this, 2) macro(op_get_callee,                \
                                                  2) macro(op_convert_this, 2)  \
                                                                                \
       macro(op_new_object, 2) macro(op_new_array, 4) macro(                    \

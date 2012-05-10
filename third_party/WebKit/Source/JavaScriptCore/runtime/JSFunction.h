@@ -127,6 +127,16 @@ class JSFunction : public JSNonFinalObject {
     return OBJECT_OFFSETOF(JSFunction, m_executable);
   }
 
+  Structure* cachedInheritorID(ExecState* exec) {
+    if (UNLIKELY(!m_cachedInheritorID))
+      return cacheInheritorID(exec);
+    return m_cachedInheritorID.get();
+  }
+
+  static size_t offsetOfCachedInheritorID() {
+    return OBJECT_OFFSETOF(JSFunction, m_cachedInheritorID);
+  }
+
  protected:
   const static unsigned StructureFlags =
       OverridesGetOwnPropertySlot | ImplementsHasInstance |
@@ -141,6 +151,8 @@ class JSFunction : public JSNonFinalObject {
                       int length,
                       const Identifier& name);
   void finishCreation(ExecState*, FunctionExecutable*, ScopeChainNode*);
+
+  Structure* cacheInheritorID(ExecState*);
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
@@ -183,6 +195,7 @@ class JSFunction : public JSNonFinalObject {
 
   WriteBarrier<ExecutableBase> m_executable;
   WriteBarrier<ScopeChainNode> m_scopeChain;
+  WriteBarrier<Structure> m_cachedInheritorID;
 };
 
 inline bool JSValue::isFunction() const {

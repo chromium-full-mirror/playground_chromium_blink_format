@@ -796,13 +796,10 @@ bool AbstractState::execute(unsigned indexInBlock) {
     }
 
     case CreateThis: {
-      Node& child = m_graph[node.child1()];
       AbstractValue& source = forNode(node.child1());
       AbstractValue& destination = forNode(nodeIndex);
 
-      if (child.shouldSpeculateFinalObject())
-        source.filter(PredictFinalObject);
-
+      source.filter(PredictFunction);
       destination.set(PredictFinalObject);
       break;
     }
