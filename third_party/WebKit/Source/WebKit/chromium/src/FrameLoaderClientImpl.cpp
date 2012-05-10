@@ -1366,6 +1366,10 @@ void FrameLoaderClientImpl::setTitle(const StringWithDirection& title,
 }
 
 String FrameLoaderClientImpl::userAgent(const KURL& url) {
+  WebString override;
+  if (m_webFrame->client()->userAgent(WebURL(url), & override))
+    return override;
+
   return WebKit::Platform::current()->userAgent(url);
 }
 
