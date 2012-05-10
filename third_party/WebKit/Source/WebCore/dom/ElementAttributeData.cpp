@@ -125,8 +125,6 @@ void ElementAttributeData::removeAttr(Element* element,
   ASSERT_NOT_REACHED();
 }
 
-ElementAttributeData::~ElementAttributeData() {}
-
 void ElementAttributeData::setClass(const String& className,
                                     bool shouldFoldCase) {
   m_classNames.set(className, shouldFoldCase);
