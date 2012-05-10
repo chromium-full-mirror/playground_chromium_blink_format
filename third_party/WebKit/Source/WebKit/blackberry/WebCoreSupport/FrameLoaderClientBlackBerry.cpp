@@ -20,6 +20,7 @@
 #include "config.h"
 #include "FrameLoaderClientBlackBerry.h"
 
+#include "AutofillManager.h"
 #include "BackForwardController.h"
 #include "BackForwardListImpl.h"
 #include "BackingStoreClient.h"
@@ -778,11 +779,13 @@ void FrameLoaderClientBlackBerry::dispatchDidFailProvisionalLoad(
 void FrameLoaderClientBlackBerry::dispatchWillSubmitForm(
     FramePolicyFunction function,
     PassRefPtr<FormState> formState) {
+  if (!m_webPagePrivate->m_webSettings->isPrivateBrowsingEnabled()) {
+    m_webPagePrivate->m_autofillManager->saveTextFields(formState->form());
 #if ENABLE(BLACKBERRY_CREDENTIAL_PERSIST)
-  if (!m_webPagePrivate->m_webSettings->isPrivateBrowsingEnabled())
     credentialManager().saveCredentialIfConfirmed(
         m_webPagePrivate, CredentialTransformData(formState->form()));
 #endif
+  }
 
   // FIXME: Stub.
   (m_frame->loader()->policyChecker()->*function)(PolicyUse);
@@ -790,13 +793,13 @@ void FrameLoaderClientBlackBerry::dispatchWillSubmitForm(
 
 void FrameLoaderClientBlackBerry::dispatchWillSendSubmitEvent(
     PassRefPtr<FormState> prpFormState) {
+  if (!m_webPagePrivate->m_webSettings->isPrivateBrowsingEnabled()) {
+    m_webPagePrivate->m_autofillManager->saveTextFields(prpFormState->form());
 #if ENABLE(BLACKBERRY_CREDENTIAL_PERSIST)
-  if (!m_webPagePrivate->m_webSettings->isPrivateBrowsingEnabled())
     credentialManager().saveCredentialIfConfirmed(
         m_webPagePrivate, CredentialTransformData(prpFormState->form()));
-#else
-  notImplemented();
 #endif
+  }
 }
 
 PassRefPtr<Frame> FrameLoaderClientBlackBerry::createFrame(

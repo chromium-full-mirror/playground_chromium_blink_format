@@ -21,6 +21,7 @@
 #include "WebPage.h"
 
 #include "ApplicationCacheStorage.h"
+#include "AutofillManager.h"
 #include "BackForwardController.h"
 #include "BackForwardListImpl.h"
 #include "BackingStoreClient.h"
@@ -311,6 +312,10 @@ class DeferredTask : public WebPagePrivate::DeferredTaskBase {
   typedef DeferredTask<isActive> DeferredTaskType;
 };
 
+void WebPage::autofillTextField(const string& item) {
+  d->m_autofillManager->autofillTextField(item.c_str());
+}
+
 WebPagePrivate::WebPagePrivate(WebPage* webPage,
                                WebPageClient* client,
                                const IntRect& rect)
@@ -399,7 +404,8 @@ WebPagePrivate::WebPagePrivate(WebPage* webPage,
       m_updateDelegatedOverlaysDispatched(false),
       m_deferredTasksTimer(this, &WebPagePrivate::deferredTasksTimerFired),
       m_selectPopup(0),
-      m_parentPopup(0) {
+      m_parentPopup(0),
+      m_autofillManager(AutofillManager::create(this)) {
   static bool isInitialized = false;
   if (!isInitialized) {
     isInitialized = true;
@@ -2256,6 +2262,15 @@ PageClientBlackBerry::SaveCredentialType
 WebPagePrivate::notifyShouldSaveCredential(bool isNew) {
   return static_cast<PageClientBlackBerry::SaveCredentialType>(
       m_client->notifyShouldSaveCredential(isNew));
+}
+
+void WebPagePrivate::notifyPopupAutofillDialog(
+    const Vector<String>& candidates,
+    const WebCore::IntRect& screenRect) {
+  vector<string> textItems;
+  for (size_t i = 0; i < candidates.size(); i++)
+    textItems.push_back(candidates[i].utf8().data());
+  m_client->notifyPopupAutofillDialog(textItems, screenRect);
 }
 
 bool WebPagePrivate::useFixedLayout() const {
@@ -5491,6 +5506,10 @@ void WebPage::clearCredentials() {
 #if ENABLE(BLACKBERRY_CREDENTIAL_PERSIST)
   credentialManager().clearCredentials();
 #endif
+}
+
+void WebPage::clearAutofillData() {
+  AutofillManager::clear();
 }
 
 void WebPage::clearNeverRememberSites() {

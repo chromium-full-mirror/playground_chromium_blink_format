@@ -21,6 +21,7 @@
 #include "config.h"
 #include "EditorClientBlackBerry.h"
 
+#include "AutofillManager.h"
 #include "DOMSupport.h"
 #include "DumpRenderTreeClient.h"
 #include "EditCommand.h"
@@ -496,8 +497,9 @@ void EditorClientBlackBerry::textFieldDidEndEditing(Element*) {
   notImplemented();
 }
 
-void EditorClientBlackBerry::textDidChangeInTextField(Element*) {
-  notImplemented();
+void EditorClientBlackBerry::textDidChangeInTextField(Element* element) {
+  if (HTMLInputElement* inputElement = element->toInputElement())
+    m_webPagePrivate->m_autofillManager->didChangeInTextField(inputElement);
 }
 
 bool EditorClientBlackBerry::doTextFieldCommandFromEvent(Element*,

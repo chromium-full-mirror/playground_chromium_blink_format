@@ -234,6 +234,7 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
   void clearCache();
   void clearLocalStorage();
   void clearCredentials();
+  void clearAutofillData();
   void clearNeverRememberSites();
 
   void runLayoutTests();
@@ -395,6 +396,8 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
   void popupClosed();
   bool hasOpenedPopup() const;
   WebCore::PagePopupBlackBerry* popup();
+
+  void autofillTextField(const std::string&);
 
  private:
   virtual ~WebPage();
