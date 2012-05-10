@@ -712,7 +712,13 @@ class CCLayerTreeHostTestSetNeedsCommit2
   int m_numDraws;
 };
 
-TEST_F(CCLayerTreeHostTestSetNeedsCommit2, runMultiThread) {
+#if OS(WINDOWS)
+// http://webkit.org/b/74623
+TEST_F(CCLayerTreeHostTestSetNeedsCommit2, FLAKY_runMultiThread)
+#else
+TEST_F(CCLayerTreeHostTestSetNeedsCommit2, runMultiThread)
+#endif
+{
   runTestThreaded();
 }
 
@@ -1078,7 +1084,14 @@ class CCLayerTreeHostTestDoNotSkipLayersWithAnimatedOpacity
   virtual void afterTest() {}
 };
 
-TEST_F(CCLayerTreeHostTestDoNotSkipLayersWithAnimatedOpacity, runMultiThread) {
+#if OS(WINDOWS)
+// http://webkit.org/b/74623
+TEST_F(CCLayerTreeHostTestDoNotSkipLayersWithAnimatedOpacity,
+       FLAKY_runMultiThread)
+#else
+TEST_F(CCLayerTreeHostTestDoNotSkipLayersWithAnimatedOpacity, runMultiThread)
+#endif
+{
   runTestThreaded();
 }
 
