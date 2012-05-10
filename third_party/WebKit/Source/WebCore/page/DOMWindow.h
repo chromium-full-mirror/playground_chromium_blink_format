@@ -446,6 +446,9 @@ class DOMWindow : public RefCounted<DOMWindow>,
   // by the document that is currently active in m_frame.
   bool isCurrentlyDisplayedInFrame() const;
 
+  void willDetachDocumentFromFrame();
+  void willDestroyCachedFrame();
+
  private:
   explicit DOMWindow(Frame*);
 
@@ -472,6 +475,7 @@ class DOMWindow : public RefCounted<DOMWindow>,
   void clearDOMWindowProperties();
   void disconnectDOMWindowProperties();
   void reconnectDOMWindowProperties();
+  void willDestroyDocumentInFrame();
 
   RefPtr<SecurityOrigin> m_securityOrigin;
   KURL m_url;

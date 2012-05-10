@@ -46,18 +46,22 @@ DOMApplicationCache::DOMApplicationCache(Frame* frame)
     cacheHost->setDOMApplicationCache(this);
 }
 
-void DOMApplicationCache::disconnectFrame() {
-  ApplicationCacheHost* cacheHost = applicationCacheHost();
-  if (cacheHost)
+void DOMApplicationCache::disconnectFrameForPageCache() {
+  if (ApplicationCacheHost* cacheHost = applicationCacheHost())
     cacheHost->setDOMApplicationCache(0);
-  DOMWindowProperty::disconnectFrame();
+  DOMWindowProperty::disconnectFrameForPageCache();
 }
 
-void DOMApplicationCache::reconnectFrame(Frame* frame) {
-  DOMWindowProperty::reconnectFrame(frame);
-  ApplicationCacheHost* cacheHost = applicationCacheHost();
-  if (cacheHost)
+void DOMApplicationCache::reconnectFrameFromPageCache(Frame* frame) {
+  DOMWindowProperty::reconnectFrameFromPageCache(frame);
+  if (ApplicationCacheHost* cacheHost = applicationCacheHost())
     cacheHost->setDOMApplicationCache(this);
+}
+
+void DOMApplicationCache::willDestroyGlobalObjectInFrame() {
+  if (ApplicationCacheHost* cacheHost = applicationCacheHost())
+    cacheHost->setDOMApplicationCache(0);
+  DOMWindowProperty::willDestroyGlobalObjectInFrame();
 }
 
 ApplicationCacheHost* DOMApplicationCache::applicationCacheHost() const {
