@@ -1155,7 +1155,7 @@ void PluginView::pluginProcessCrashed() {
 
   RenderEmbeddedObject* renderer =
       toRenderEmbeddedObject(m_pluginElement->renderer());
-  renderer->setShowsCrashedPluginIndicator();
+  renderer->setPluginUnavailabilityReason(RenderEmbeddedObject::PluginCrashed);
 
   Widget::invalidate();
 }

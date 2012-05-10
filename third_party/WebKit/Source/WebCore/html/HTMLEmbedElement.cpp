@@ -138,7 +138,7 @@ void HTMLEmbedElement::parametersForPlugin(Vector<String>& paramNames,
 // FIXME: This should be unified with HTMLObjectElement::updateWidget and
 // moved down into HTMLPluginImageElement.cpp
 void HTMLEmbedElement::updateWidget(PluginCreationOption pluginCreationOption) {
-  ASSERT(!renderEmbeddedObject()->pluginCrashedOrWasMissing());
+  ASSERT(!renderEmbeddedObject()->showsUnavailablePluginIndicator());
   ASSERT(needsWidgetUpdate());
   setNeedsWidgetUpdate(false);
 

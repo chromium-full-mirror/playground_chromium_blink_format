@@ -453,7 +453,8 @@ bool SubframeLoader::loadPlugin(HTMLPlugInImageElement* pluginElement,
       loadManually);
 
   if (!widget) {
-    renderer->setShowsMissingPluginIndicator();
+    renderer->setPluginUnavailabilityReason(
+        RenderEmbeddedObject::PluginMissing);
     return false;
   }
 

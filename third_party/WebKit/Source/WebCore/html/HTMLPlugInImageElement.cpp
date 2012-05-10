@@ -201,7 +201,7 @@ void HTMLPlugInImageElement::updateWidgetIfNecessary() {
     return;
 
   if (!renderEmbeddedObject() ||
-      renderEmbeddedObject()->pluginCrashedOrWasMissing())
+      renderEmbeddedObject()->showsUnavailablePluginIndicator())
     return;
 
   updateWidget(CreateOnlyNonNetscapePlugins);

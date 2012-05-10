@@ -176,8 +176,8 @@ void HTMLPlugInElement::defaultEventHandler(Event* event) {
 
   RenderObject* r = renderer();
   if (r && r->isEmbeddedObject() &&
-      toRenderEmbeddedObject(r)->showsMissingPluginIndicator()) {
-    toRenderEmbeddedObject(r)->handleMissingPluginIndicatorEvent(event);
+      toRenderEmbeddedObject(r)->showsUnavailablePluginIndicator()) {
+    toRenderEmbeddedObject(r)->handleUnavailablePluginIndicatorEvent(event);
     return;
   }
 
