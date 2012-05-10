@@ -92,10 +92,12 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   // by CppBoundClass, the parent to LayoutTestController).
   bindMethod("addFileToPasteboardOnDrag",
              &LayoutTestController::addFileToPasteboardOnDrag);
+#if ENABLE(INPUT_SPEECH)
   bindMethod("addMockSpeechInputResult",
              &LayoutTestController::addMockSpeechInputResult);
   bindMethod("setMockSpeechInputDumpRect",
              &LayoutTestController::setMockSpeechInputDumpRect);
+#endif
   bindMethod("addOriginAccessWhitelistEntry",
              &LayoutTestController::addOriginAccessWhitelistEntry);
   bindMethod("addUserScript", &LayoutTestController::addUserScript);
@@ -156,8 +158,10 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   bindMethod("execCommand", &LayoutTestController::execCommand);
   bindMethod("forceRedSelectionColors",
              &LayoutTestController::forceRedSelectionColors);
+#if ENABLE(NOTIFICATIONS)
   bindMethod("grantDesktopNotificationPermission",
              &LayoutTestController::grantDesktopNotificationPermission);
+#endif
   bindMethod("findString", &LayoutTestController::findString);
   bindMethod("isCommandEnabled", &LayoutTestController::isCommandEnabled);
   bindMethod("hasCustomPageSizeStyle",
@@ -281,8 +285,10 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   bindMethod("setAsynchronousSpellCheckingEnabled",
              &LayoutTestController::setAsynchronousSpellCheckingEnabled);
   bindMethod("showWebInspector", &LayoutTestController::showWebInspector);
+#if ENABLE(NOTIFICATIONS)
   bindMethod("simulateDesktopNotificationClick",
              &LayoutTestController::simulateDesktopNotificationClick);
+#endif
   bindMethod("startSpeechInput", &LayoutTestController::startSpeechInput);
   bindMethod("suspendAnimations", &LayoutTestController::suspendAnimations);
   bindMethod("testRepaint", &LayoutTestController::testRepaint);
@@ -1313,6 +1319,7 @@ void LayoutTestController::callShouldCloseOnWebView(const CppArgumentList&,
   result->set(m_shell->webView()->dispatchBeforeUnloadEvent());
 }
 
+#if ENABLE(NOTIFICATIONS)
 void LayoutTestController::grantDesktopNotificationPermission(
     const CppArgumentList& arguments,
     CppVariant* result) {
@@ -1342,6 +1349,7 @@ void LayoutTestController::simulateDesktopNotificationClick(
 #endif
     result->set(false);
 }
+#endif
 
 void LayoutTestController::setDomainRelaxationForbiddenForURLScheme(
     const CppArgumentList& arguments,
@@ -2177,6 +2185,7 @@ void LayoutTestController::abortModal(const CppArgumentList& arguments,
   result->setNull();
 }
 
+#if ENABLE(INPUT_SPEECH)
 void LayoutTestController::addMockSpeechInputResult(
     const CppArgumentList& arguments,
     CppVariant* result) {
@@ -2203,6 +2212,7 @@ void LayoutTestController::setMockSpeechInputDumpRect(
           m_shell->webViewHost()->speechInputControllerMock())
     controller->setDumpRect(arguments[0].value.boolValue);
 }
+#endif
 
 void LayoutTestController::startSpeechInput(const CppArgumentList& arguments,
                                             CppVariant* result) {
