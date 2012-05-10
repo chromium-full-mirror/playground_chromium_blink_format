@@ -35,6 +35,7 @@
 #include "cc/CCFontAtlas.h"
 #include "cc/CCLayerTreeHost.h"
 #include "cc/CCTextureUpdater.h"
+#include "cc/CCTimer.h"
 #include <wtf/CurrentTime.h>
 
 using namespace WTF;
@@ -65,6 +66,25 @@ class UnthrottledTextureUploader : public TextureUploader {
   UnthrottledTextureUploader() {}
 };
 
+class CCSingleThreadProxyAnimationTimer : public CCTimer, CCTimerClient {
+ public:
+  static PassOwnPtr<CCSingleThreadProxyAnimationTimer> create(
+      CCSingleThreadProxy* proxy) {
+    return adoptPtr(new CCSingleThreadProxyAnimationTimer(proxy));
+  }
+
+  virtual void onTimerFired() OVERRIDE { m_proxy->compositeImmediately(); }
+
+ private:
+  explicit CCSingleThreadProxyAnimationTimer(CCSingleThreadProxy* proxy)
+      : CCTimer(CCProxy::mainThread(), this), m_proxy(proxy) {}
+
+  CCSingleThreadProxy* m_proxy;
+};
+
+// Measured in seconds.
+static const double animationTimerDelay = 1 / 60.0;
+
 PassOwnPtr<CCProxy> CCSingleThreadProxy::create(
     CCLayerTreeHost* layerTreeHost) {
   return adoptPtr(new CCSingleThreadProxy(layerTreeHost));
@@ -74,6 +94,7 @@ CCSingleThreadProxy::CCSingleThreadProxy(CCLayerTreeHost* layerTreeHost)
     : m_layerTreeHost(layerTreeHost),
       m_contextLost(false),
       m_compositorIdentifier(-1),
+      m_animationTimer(CCSingleThreadProxyAnimationTimer::create(this)),
       m_layerRendererInitialized(false),
       m_nextFrameIsNewlyCommittedFrame(false) {
   TRACE_EVENT("CCSingleThreadProxy::CCSingleThreadProxy", this, 0);
@@ -285,6 +306,10 @@ void CCSingleThreadProxy::setVisible(bool visible) {
   setNeedsCommit();
 }
 
+void CCSingleThreadProxy::didAddAnimation() {
+  m_animationTimer->startOneShot(animationTimerDelay);
+}
+
 void CCSingleThreadProxy::stop() {
   TRACE_EVENT("CCSingleThreadProxy::stop", this, 0);
   ASSERT(CCProxy::isMainThread());
@@ -358,6 +383,7 @@ bool CCSingleThreadProxy::doComposite() {
     DebugScopedSetImplThread impl;
     double monotonicTime = monotonicallyIncreasingTime();
     double wallClockTime = currentTime();
+
     m_layerTreeHostImpl->animate(monotonicTime, wallClockTime);
 
     // We guard prepareToDraw() with canDraw() because it always returns a valid
@@ -365,7 +391,7 @@ bool CCSingleThreadProxy::doComposite() {
     // be used when such a frame is possible. Since drawLayers() depends on the
     // result of
     // prepareToDraw(), it is guarded on canDraw() as well.
-    if (!m_layerTreeHostImpl->canDraw())
+    if (!m_layerTreeHostImpl->canDraw() || !m_layerTreeHostImpl->visible())
       return false;
 
     CCLayerTreeHostImpl::FrameData frame;
