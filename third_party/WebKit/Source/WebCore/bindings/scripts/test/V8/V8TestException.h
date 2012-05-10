@@ -52,7 +52,7 @@ class V8TestException {
 
 v8::Handle<v8::Object> V8TestException::wrap(TestException* impl,
                                              v8::Isolate* isolate) {
-  v8::Handle<v8::Object> wrapper = getDOMObjectMap().get(impl);
+  v8::Handle<v8::Object> wrapper = getDOMObjectMap(isolate).get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
   return V8TestException::wrapSlow(impl, isolate);
