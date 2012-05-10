@@ -290,7 +290,6 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::simulateDesktopNotificationClick);
 #endif
   bindMethod("startSpeechInput", &LayoutTestController::startSpeechInput);
-  bindMethod("suspendAnimations", &LayoutTestController::suspendAnimations);
   bindMethod("testRepaint", &LayoutTestController::testRepaint);
   bindMethod("waitForPolicyDelegate",
              &LayoutTestController::waitForPolicyDelegate);
@@ -1184,18 +1183,6 @@ int LayoutTestController::numberOfActiveAnimations() {
   return controller->numberOfActiveAnimations();
 }
 
-void LayoutTestController::suspendAnimations() {
-  WebFrame* webFrame = m_shell->webView()->mainFrame();
-  if (!webFrame)
-    return;
-
-  WebAnimationController* controller = webFrame->animationController();
-  if (!controller)
-    return;
-
-  controller->suspendAnimations();
-}
-
 void LayoutTestController::resumeAnimations() {
   WebFrame* webFrame = m_shell->webView()->mainFrame();
   if (!webFrame)
@@ -1287,12 +1274,6 @@ void LayoutTestController::disableAutoResizeMode(
 void LayoutTestController::numberOfActiveAnimations(const CppArgumentList&,
                                                     CppVariant* result) {
   result->set(numberOfActiveAnimations());
-}
-
-void LayoutTestController::suspendAnimations(const CppArgumentList&,
-                                             CppVariant* result) {
-  suspendAnimations();
-  result->setNull();
 }
 
 void LayoutTestController::resumeAnimations(const CppArgumentList&,
