@@ -34,12 +34,14 @@
 #include "UnconditionalFinalizer.h"
 #include "VTableSpectrum.h"
 #include "WeakReferenceHarvester.h"
+#include <wtf/Forward.h>
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/Vector.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/OSAllocator.h>
 #include <wtf/PageBlock.h>
+#include <wtf/text/StringHash.h>
 
 namespace JSC {
 
@@ -166,12 +168,16 @@ class MarkStackThreadSharedData {
 
   void reset();
 
+#if ENABLE(PARALLEL_GC)
+  void resetChildren();
+#endif
+
  private:
   friend class MarkStack;
   friend class SlotVisitor;
 
 #if ENABLE(PARALLEL_GC)
-  void markingThreadMain();
+  void markingThreadMain(SlotVisitor*);
   static void markingThreadStartFunc(void* heap);
 #endif
 
@@ -181,6 +187,7 @@ class MarkStackThreadSharedData {
   MarkStackSegmentAllocator m_segmentAllocator;
 
   Vector<ThreadIdentifier> m_markingThreads;
+  Vector<MarkStack*> m_slaveMarkStacks;
 
   Mutex m_markingLock;
   ThreadCondition m_markingCondition;
@@ -219,6 +226,7 @@ class MarkStack {
   bool containsOpaqueRoot(void*);
   int opaqueRootCount();
 
+  MarkStackThreadSharedData& sharedData() { return m_shared; }
   bool isEmpty() { return m_stack.isEmpty(); }
 
   void reset();
@@ -248,6 +256,7 @@ class MarkStack {
 
   void internalAppend(JSCell*);
   void internalAppend(JSValue);
+  void internalAppend(JSValue*);
 
   JS_EXPORT_PRIVATE void mergeOpaqueRoots();
 
@@ -267,6 +276,8 @@ class MarkStack {
   MarkStackArray m_stack;
   HashSet<void*> m_opaqueRoots;  // Handle-owning data structures not visible to
                                  // the garbage collector.
+  typedef HashMap<StringImpl*, JSValue> UniqueStringMap;
+  UniqueStringMap m_uniqueStrings;
 
 #if !ASSERT_DISABLED
  public:
