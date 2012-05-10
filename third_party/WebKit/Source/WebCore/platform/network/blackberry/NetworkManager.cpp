@@ -166,11 +166,6 @@ bool NetworkManager::startJob(
 
   m_jobs.append(networkJob);
 
-  if (url.protocolIs("data")) {
-    networkJob->loadDataURL();
-    return true;
-  }
-
   if (url.protocolIs("about")) {
     // If the protocol matches "about", loadAboutURL should recognize and handle
     // it.
