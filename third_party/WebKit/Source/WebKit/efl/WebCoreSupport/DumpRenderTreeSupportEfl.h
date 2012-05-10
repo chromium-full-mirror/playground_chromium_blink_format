@@ -107,6 +107,7 @@ class EAPI DumpRenderTreeSupportEfl {
   static void addUserStyleSheet(const Evas_Object* ewkView,
                                 const String& sourceCode,
                                 bool allFrames);
+  static void clearUserStyleSheets(const Evas_Object* ewkView);
   static void executeCoreCommandByName(const Evas_Object* ewkView,
                                        const char* name,
                                        const char* value);
