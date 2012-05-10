@@ -254,8 +254,9 @@ void LayoutTestController::setMainFrameIsFirstResponder(bool) {
   notImplemented();
 }
 
-void LayoutTestController::setTabKeyCyclesThroughElements(bool) {
-  notImplemented();
+void LayoutTestController::setTabKeyCyclesThroughElements(bool cycles) {
+  DumpRenderTreeSupportEfl::setTabKeyCyclesThroughElements(browser->mainView(),
+                                                           cycles);
 }
 
 void LayoutTestController::setUseDashboardCompatibilityMode(bool) {

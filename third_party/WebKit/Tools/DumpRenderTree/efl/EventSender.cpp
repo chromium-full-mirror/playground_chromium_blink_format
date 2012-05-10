@@ -541,7 +541,12 @@ static JSValueRef keyDownCallback(JSContextRef context,
                                   JSValueRef* exception) {
   OwnPtr<KeyEventInfo> keyEventInfo = adoptPtr(
       createKeyEventInfo(context, argumentCount, arguments, exception));
-  sendKeyDown(evas_object_evas_get(browser->mainFrame()), keyEventInfo.get());
+  Evas_Object* mainFrame = browser->mainFrame();
+
+  // Focus of the main frame could be lost during the test
+  // Therefore, setting focus to the main frame
+  evas_object_focus_set(mainFrame, true);
+  sendKeyDown(evas_object_evas_get(mainFrame), keyEventInfo.get());
 
   return JSValueMakeUndefined(context);
 }
