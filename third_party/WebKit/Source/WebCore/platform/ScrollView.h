@@ -200,6 +200,7 @@ class ScrollView : public Widget, public ScrollableArea {
   virtual void setFixedVisibleContentRect(const IntRect& visibleContentRect) {
     m_fixedVisibleContentRect = visibleContentRect;
   }
+  IntRect fixedVisibleContentRect() const { return m_fixedVisibleContentRect; }
   int visibleWidth() const { return visibleContentRect().width(); }
   int visibleHeight() const { return visibleContentRect().height(); }
 
@@ -392,9 +393,6 @@ class ScrollView : public Widget, public ScrollableArea {
 
   virtual void visibleContentsResized() = 0;
   virtual void delegatesScrollingDidChange() {}
-
-  IntRect fixedVisibleContentRect() const { return m_fixedVisibleContentRect; }
-
   // These functions are used to create/destroy scrollbars.
   void setHasHorizontalScrollbar(bool);
   void setHasVerticalScrollbar(bool);
