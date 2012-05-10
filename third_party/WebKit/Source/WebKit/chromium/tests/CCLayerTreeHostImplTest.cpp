@@ -62,6 +62,9 @@ class CCLayerTreeHostImplTest : public testing::Test,
       : m_didRequestCommit(false), m_didRequestRedraw(false) {
     CCSettings settings;
     m_hostImpl = CCLayerTreeHostImpl::create(settings, this);
+    m_hostImpl->initializeLayerRenderer(createContext(),
+                                        adoptPtr(new FakeTextureUploader));
+    m_hostImpl->setViewportSize(IntSize(10, 10));
   }
 
   virtual void didLoseContextOnImplThread() OVERRIDE {}
@@ -277,9 +280,6 @@ TEST_F(CCLayerTreeHostImplTest, nonFastScrollableRegionBasic) {
 }
 
 TEST_F(CCLayerTreeHostImplTest, nonFastScrollableRegionWithOffset) {
-  m_hostImpl->initializeLayerRenderer(createContext(),
-                                      adoptPtr(new FakeTextureUploader));
-
   OwnPtr<CCLayerImpl> root = CCLayerImpl::create(0);
   root->setScrollable(true);
   root->setScrollPosition(IntPoint(0, 0));
@@ -462,51 +462,52 @@ class DidDrawCheckLayer : public CCTiledLayerImpl {
 };
 
 TEST_F(CCLayerTreeHostImplTest, didDrawNotCalledOnHiddenLayer) {
-  m_hostImpl->initializeLayerRenderer(createContext(),
-                                      adoptPtr(new FakeTextureUploader));
-
-  // Ensure visibleLayerRect for root layer is empty
-  m_hostImpl->setViewportSize(IntSize(0, 0));
-
+  // The root layer is always drawn, so run this test on a child layer that
+  // will be masked out by the root layer's bounds.
   m_hostImpl->setRootLayer(DidDrawCheckLayer::create(0));
   DidDrawCheckLayer* root =
       static_cast<DidDrawCheckLayer*>(m_hostImpl->rootLayer());
+  root->setMasksToBounds(true);
+
+  root->addChild(DidDrawCheckLayer::create(1));
+  DidDrawCheckLayer* layer =
+      static_cast<DidDrawCheckLayer*>(root->children()[0].get());
+  // Ensure visibleLayerRect for layer is empty
+  layer->setPosition(FloatPoint(100, 100));
+  layer->setBounds(IntSize(10, 10));
+  layer->setContentBounds(IntSize(10, 10));
 
   CCLayerTreeHostImpl::FrameData frame;
 
-  EXPECT_FALSE(root->willDrawCalled());
-  EXPECT_FALSE(root->didDrawCalled());
+  EXPECT_FALSE(layer->willDrawCalled());
+  EXPECT_FALSE(layer->didDrawCalled());
 
   EXPECT_TRUE(m_hostImpl->prepareToDraw(frame));
   m_hostImpl->drawLayers(frame);
   m_hostImpl->didDrawAllLayers(frame);
 
-  EXPECT_FALSE(root->willDrawCalled());
-  EXPECT_FALSE(root->didDrawCalled());
+  EXPECT_FALSE(layer->willDrawCalled());
+  EXPECT_FALSE(layer->didDrawCalled());
 
-  EXPECT_TRUE(root->visibleLayerRect().isEmpty());
+  EXPECT_TRUE(layer->visibleLayerRect().isEmpty());
 
-  // Ensure visibleLayerRect for root layer is not empty
-  m_hostImpl->setViewportSize(IntSize(10, 10));
+  // Ensure visibleLayerRect for layer layer is not empty
+  layer->setPosition(FloatPoint(0, 0));
 
-  EXPECT_FALSE(root->willDrawCalled());
-  EXPECT_FALSE(root->didDrawCalled());
+  EXPECT_FALSE(layer->willDrawCalled());
+  EXPECT_FALSE(layer->didDrawCalled());
 
   EXPECT_TRUE(m_hostImpl->prepareToDraw(frame));
   m_hostImpl->drawLayers(frame);
   m_hostImpl->didDrawAllLayers(frame);
 
-  EXPECT_TRUE(root->willDrawCalled());
-  EXPECT_TRUE(root->didDrawCalled());
+  EXPECT_TRUE(layer->willDrawCalled());
+  EXPECT_TRUE(layer->didDrawCalled());
 
-  EXPECT_FALSE(root->visibleLayerRect().isEmpty());
+  EXPECT_FALSE(layer->visibleLayerRect().isEmpty());
 }
 
 TEST_F(CCLayerTreeHostImplTest, didDrawCalledOnAllLayers) {
-  m_hostImpl->initializeLayerRenderer(createContext(),
-                                      adoptPtr(new FakeTextureUploader));
-  m_hostImpl->setViewportSize(IntSize(10, 10));
-
   m_hostImpl->setRootLayer(DidDrawCheckLayer::create(0));
   DidDrawCheckLayer* root =
       static_cast<DidDrawCheckLayer*>(m_hostImpl->rootLayer());
@@ -569,10 +570,6 @@ class MissingTextureAnimatingLayer : public DidDrawCheckLayer {
 
 TEST_F(CCLayerTreeHostImplTest,
        prepareToDrawFailsWhenAnimationUsesCheckerboard) {
-  m_hostImpl->initializeLayerRenderer(createContext(),
-                                      adoptPtr(new FakeTextureUploader));
-  m_hostImpl->setViewportSize(IntSize(10, 10));
-
   // When the texture is not missing, we draw as usual.
   m_hostImpl->setRootLayer(DidDrawCheckLayer::create(0));
   DidDrawCheckLayer* root =
@@ -700,10 +697,6 @@ class BlendStateCheckLayer : public CCLayerImpl {
 
 // https://bugs.webkit.org/show_bug.cgi?id=75783
 TEST_F(CCLayerTreeHostImplTest, blendingOffWhenDrawingOpaqueLayers) {
-  m_hostImpl->initializeLayerRenderer(createContext(),
-                                      adoptPtr(new FakeTextureUploader));
-  m_hostImpl->setViewportSize(IntSize(10, 10));
-
   {
     OwnPtr<CCLayerImpl> root = CCLayerImpl::create(0);
     root->setAnchorPoint(FloatPoint(0, 0));
@@ -1047,7 +1040,6 @@ TEST_F(CCLayerTreeHostImplTest, reshapeNotCalledUntilDraw) {
           GraphicsContext3D::RenderDirectlyToHostWindow);
   m_hostImpl->initializeLayerRenderer(context,
                                       adoptPtr(new FakeTextureUploader));
-  m_hostImpl->setViewportSize(IntSize(10, 10));
 
   CCLayerImpl* root = new FakeDrawableCCLayerImpl(1);
   root->setAnchorPoint(FloatPoint(0, 0));
@@ -1183,10 +1175,6 @@ class ContextLostNotificationCheckLayer : public CCLayerImpl {
 
 TEST_F(CCLayerTreeHostImplTest,
        contextLostAndRestoredNotificationSentToAllLayers) {
-  m_hostImpl->initializeLayerRenderer(createContext(),
-                                      adoptPtr(new FakeTextureUploader));
-  m_hostImpl->setViewportSize(IntSize(10, 10));
-
   m_hostImpl->setRootLayer(ContextLostNotificationCheckLayer::create(0));
   ContextLostNotificationCheckLayer* root =
       static_cast<ContextLostNotificationCheckLayer*>(m_hostImpl->rootLayer());
@@ -1243,10 +1231,6 @@ class ScrollbarLayerFakePaint : public CCScrollbarLayerImpl {
 };
 
 TEST_F(CCLayerTreeHostImplTest, scrollbarLayerLostContext) {
-  m_hostImpl->initializeLayerRenderer(createContext(),
-                                      adoptPtr(new FakeTextureUploader));
-  m_hostImpl->setViewportSize(IntSize(10, 10));
-
   m_hostImpl->setRootLayer(ScrollbarLayerFakePaint::create(0));
   ScrollbarLayerFakePaint* scrollbar =
       static_cast<ScrollbarLayerFakePaint*>(m_hostImpl->rootLayer());
@@ -1386,10 +1370,6 @@ class FakeVideoFrameProvider : public WebVideoFrameProvider {
 };
 
 TEST_F(CCLayerTreeHostImplTest, dontUseOldResourcesAfterLostContext) {
-  m_hostImpl->initializeLayerRenderer(createContext(),
-                                      adoptPtr(new FakeTextureUploader));
-  m_hostImpl->setViewportSize(IntSize(10, 10));
-
   OwnPtr<CCLayerImpl> rootLayer(CCLayerImpl::create(0));
   rootLayer->setBounds(IntSize(10, 10));
   rootLayer->setAnchorPoint(FloatPoint(0, 0));

@@ -426,12 +426,10 @@ IntSize CCLayerTreeHostImpl::contentSize() const {
 
 bool CCLayerTreeHostImpl::prepareToDraw(FrameData& frame) {
   TRACE_EVENT("CCLayerTreeHostImpl::prepareToDraw", this, 0);
+  ASSERT(canDraw());
 
   frame.renderPasses.clear();
   frame.renderSurfaceLayerList.clear();
-
-  if (!m_rootLayerImpl)
-    return false;
 
   if (!calculateRenderPasses(frame.renderPasses,
                              frame.renderSurfaceLayerList)) {
@@ -452,10 +450,7 @@ void CCLayerTreeHostImpl::setContentsMemoryAllocationLimitBytes(size_t bytes) {
 
 void CCLayerTreeHostImpl::drawLayers(const FrameData& frame) {
   TRACE_EVENT("CCLayerTreeHostImpl::drawLayers", this, 0);
-  ASSERT(m_layerRenderer);
-
-  if (!m_rootLayerImpl)
-    return;
+  ASSERT(canDraw());
 
   // FIXME: use the frame begin time from the overall compositor scheduler.
   // This value is currently inaccessible because it is up in Chromium's
