@@ -39,10 +39,9 @@ namespace JSC {
 
 #define FOR_EACH_OPCODE_ID(macro)                                              \
   macro(op_enter, 1) macro(op_create_activation, 2) macro(                     \
-      op_init_lazy_reg,                                                        \
-      2) macro(op_create_arguments,                                            \
-               2) macro(op_create_this, 2) macro(op_get_callee,                \
-                                                 2) macro(op_convert_this, 2)  \
+      op_init_lazy_reg, 2) macro(op_create_arguments,                          \
+                                 2) macro(op_create_this,                      \
+                                          2) macro(op_convert_this, 2)         \
                                                                                \
       macro(op_new_object, 2) macro(op_new_array, 4) macro(                    \
           op_new_array_buffer, 4) macro(op_new_regexp, 3) macro(op_mov, 3)     \
@@ -114,9 +113,9 @@ namespace JSC {
                                                                                \
           macro(op_jmp, 2) macro(op_jtrue, 3) macro(op_jfalse, 3) macro(       \
               op_jeq_null, 3) macro(op_jneq_null, 3) macro(op_jneq_ptr, 4)     \
-              macro(op_jless, 4) macro(op_jlesseq, 4) macro(                   \
-                  op_jgreater, 4) macro(op_jgreatereq, 4) macro(op_jnless, 4)  \
-                  macro(op_jnlesseq, 4) macro(op_jngreater, 4)                 \
+              macro(op_jless, 4) macro(op_jlesseq, 4) macro(op_jgreater, 4)    \
+                  macro(op_jgreatereq, 4) macro(op_jnless, 4) macro(           \
+                      op_jnlesseq, 4) macro(op_jngreater, 4)                   \
                       macro(op_jngreatereq, 4) macro(op_jmp_scopes, 3) macro(  \
                           op_loop, 2) macro(op_loop_if_true, 3)                \
                           macro(op_loop_if_false, 3) macro(                    \
