@@ -74,6 +74,10 @@ class MarkupAccumulator {
   virtual ~MarkupAccumulator();
 
   String serializeNodes(Node* targetNode, Node* nodeToSkip, EChildrenOnly);
+  String serializeNodes(Node* targetNode,
+                        Node* nodeToSkip,
+                        EChildrenOnly,
+                        Vector<QualifiedName>* tagNamesToSkip);
 
   static void appendComment(StringBuilder&, const String&);
 
@@ -121,7 +125,8 @@ class MarkupAccumulator {
   void serializeNodesWithNamespaces(Node* targetNode,
                                     Node* nodeToSkip,
                                     EChildrenOnly,
-                                    const Namespaces*);
+                                    const Namespaces*,
+                                    Vector<QualifiedName>* tagNamesToSkip);
 
   StringBuilder m_markup;
   const EAbsoluteURLs m_resolveURLsMethod;

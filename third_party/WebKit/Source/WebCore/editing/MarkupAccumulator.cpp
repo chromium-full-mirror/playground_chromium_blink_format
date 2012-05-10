@@ -89,7 +89,16 @@ MarkupAccumulator::~MarkupAccumulator() {}
 String MarkupAccumulator::serializeNodes(Node* targetNode,
                                          Node* nodeToSkip,
                                          EChildrenOnly childrenOnly) {
-  serializeNodesWithNamespaces(targetNode, nodeToSkip, childrenOnly, 0);
+  return serializeNodes(targetNode, nodeToSkip, childrenOnly, 0);
+}
+
+String MarkupAccumulator::serializeNodes(
+    Node* targetNode,
+    Node* nodeToSkip,
+    EChildrenOnly childrenOnly,
+    Vector<QualifiedName>* tagNamesToSkip) {
+  serializeNodesWithNamespaces(targetNode, nodeToSkip, childrenOnly, 0,
+                               tagNamesToSkip);
   return m_markup.toString();
 }
 
@@ -97,9 +106,17 @@ void MarkupAccumulator::serializeNodesWithNamespaces(
     Node* targetNode,
     Node* nodeToSkip,
     EChildrenOnly childrenOnly,
-    const Namespaces* namespaces) {
+    const Namespaces* namespaces,
+    Vector<QualifiedName>* tagNamesToSkip) {
   if (targetNode == nodeToSkip)
     return;
+
+  if (tagNamesToSkip) {
+    for (size_t i = 0; i < tagNamesToSkip->size(); ++i) {
+      if (targetNode->hasTagName(tagNamesToSkip->at(i)))
+        return;
+    }
+  }
 
   Namespaces namespaceHash;
   if (namespaces)
@@ -113,7 +130,7 @@ void MarkupAccumulator::serializeNodesWithNamespaces(
     for (Node* current = targetNode->firstChild(); current;
          current = current->nextSibling())
       serializeNodesWithNamespaces(current, nodeToSkip, IncludeNode,
-                                   &namespaceHash);
+                                   &namespaceHash, tagNamesToSkip);
   }
 
   if (!childrenOnly)

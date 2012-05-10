@@ -39,6 +39,7 @@ class DocumentFragment;
 class Element;
 class KURL;
 class Node;
+class QualifiedName;
 class Range;
 
 typedef int ExceptionCode;
@@ -83,7 +84,8 @@ String createMarkup(const Range*,
 String createMarkup(const Node*,
                     EChildrenOnly = IncludeNode,
                     Vector<Node*>* = 0,
-                    EAbsoluteURLs = DoNotResolveURLs);
+                    EAbsoluteURLs = DoNotResolveURLs,
+                    Vector<QualifiedName>* tagNamesToSkip = 0);
 
 String createFullMarkup(const Node*);
 String createFullMarkup(const Range*);
