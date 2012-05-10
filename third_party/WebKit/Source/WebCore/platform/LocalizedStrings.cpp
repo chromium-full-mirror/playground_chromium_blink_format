@@ -690,6 +690,12 @@ String crashedPluginText() {
       "Label text to be used if plugin host process has crashed");
 }
 
+String insecurePluginVersionText() {
+  return WEB_UI_STRING("Insecure Plug-In Version",
+                       "Label text to be used when an insecure plug-in version "
+                       "was blocked from loading");
+}
+
 String multipleFileUploadText(unsigned numberOfFiles) {
   return formatLocalizedString(
       WEB_UI_STRING("%d files",

@@ -41,6 +41,7 @@ class RenderEmbeddedObject : public RenderPart {
   enum PluginUnavailabilityReason {
     PluginMissing,
     PluginCrashed,
+    InsecurePluginVersion
   };
   void setPluginUnavailabilityReason(PluginUnavailabilityReason);
   bool showsUnavailablePluginIndicator() const;
