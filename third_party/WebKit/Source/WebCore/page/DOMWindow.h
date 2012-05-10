@@ -54,6 +54,7 @@ class History;
 class IDBFactory;
 class Location;
 class MediaQueryList;
+class MessageEvent;
 class Navigator;
 class Node;
 class Page;
@@ -61,6 +62,7 @@ class Performance;
 class PostMessageTimer;
 class ScheduledAction;
 class Screen;
+class ScriptCallStack;
 class SecurityOrigin;
 class SerializedScriptValue;
 class Storage;
@@ -276,6 +278,9 @@ class DOMWindow : public RefCounted<DOMWindow>,
                    DOMWindow* source,
                    ExceptionCode&);
   void postMessageTimerFired(PassOwnPtr<PostMessageTimer>);
+  void dispatchMessageEventWithOriginCheck(SecurityOrigin* intendedTargetOrigin,
+                                           PassRefPtr<Event>,
+                                           PassRefPtr<ScriptCallStack>);
 
   void scrollBy(int x, int y) const;
   void scrollTo(int x, int y) const;
