@@ -575,10 +575,8 @@ bool LayerChromium::addAnimation(const KeyframeValueList& values,
 
   bool addedAnimation = m_layerAnimationController->addAnimation(
       values, boxSize, animation, animationId, groupId, timeOffset);
-  if (addedAnimation) {
-    m_layerTreeHost->didAddAnimation();
+  if (addedAnimation)
     setNeedsCommit();
-  }
   return addedAnimation;
 }
 
