@@ -28,7 +28,6 @@
 #include "config.h"
 #include "LayerRendererChromium.h"
 
-#include "CCTiledLayerTestCommon.h"
 #include "FakeWebGraphicsContext3D.h"
 #include "GraphicsContext3D.h"
 #include "GraphicsContext3DPrivate.h"
@@ -39,7 +38,6 @@
 
 using namespace WebCore;
 using namespace WebKit;
-using namespace WebKitTests;
 
 class FrameCountingMemoryAllocationSettingContext
     : public FakeWebGraphicsContext3D {
@@ -113,9 +111,8 @@ class FakeLayerRendererChromiumClient : public LayerRendererChromiumClient {
 class FakeLayerRendererChromium : public LayerRendererChromium {
  public:
   FakeLayerRendererChromium(LayerRendererChromiumClient* client,
-                            PassRefPtr<GraphicsContext3D> context,
-                            PassOwnPtr<TextureUploader> uploader)
-      : LayerRendererChromium(client, context, uploader) {}
+                            PassRefPtr<GraphicsContext3D> context)
+      : LayerRendererChromium(client, context, UnthrottledUploader) {}
 
   // LayerRendererChromium methods.
 
@@ -136,9 +133,7 @@ class LayerRendererChromiumTest : public testing::Test {
             *static_cast<FrameCountingMemoryAllocationSettingContext*>(
                 GraphicsContext3DPrivate::extractWebGraphicsContext3D(
                     m_context.get()))),
-        m_layerRendererChromium(&m_mockClient,
-                                m_context.release(),
-                                adoptPtr(new FakeTextureUploader())) {}
+        m_layerRendererChromium(&m_mockClient, m_context.release()) {}
 
   virtual void SetUp() { m_layerRendererChromium.initialize(); }
 
@@ -379,8 +374,7 @@ TEST(LayerRendererChromiumTest2, initializationDoesNotMakeSynchronousCalls) {
       &mockClient,
       GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
           adoptPtr(new ForbidSynchronousCallContext),
-          GraphicsContext3D::RenderDirectlyToHostWindow),
-      adoptPtr(new FakeTextureUploader()));
+          GraphicsContext3D::RenderDirectlyToHostWindow));
 
   EXPECT_TRUE(layerRendererChromium.initialize());
 }
