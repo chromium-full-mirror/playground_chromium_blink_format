@@ -143,7 +143,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   int frameNumber() const { return m_frameNumber; }
 
   bool initializeLayerRenderer(PassRefPtr<GraphicsContext3D>,
-                               PassOwnPtr<TextureUploader>);
+                               TextureUploaderOption);
   bool isContextLost();
   LayerRendererChromium* layerRenderer() { return m_layerRenderer.get(); }
   const LayerRendererCapabilities& layerRendererCapabilities() const;

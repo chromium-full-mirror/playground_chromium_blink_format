@@ -571,9 +571,9 @@ void CCLayerTreeHostImpl::setVisible(bool visible) {
 
 bool CCLayerTreeHostImpl::initializeLayerRenderer(
     PassRefPtr<GraphicsContext3D> context,
-    PassOwnPtr<TextureUploader> uploader) {
+    TextureUploaderOption textureUploader) {
   OwnPtr<LayerRendererChromium> layerRenderer;
-  layerRenderer = LayerRendererChromium::create(this, context, uploader);
+  layerRenderer = LayerRendererChromium::create(this, context, textureUploader);
 
   // Since we now have a new context/layerRenderer, we cannot continue to use
   // the old
