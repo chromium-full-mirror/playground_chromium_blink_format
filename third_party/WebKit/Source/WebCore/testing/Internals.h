@@ -222,6 +222,7 @@ class Internals : public RefCounted<Internals>,
                              ExceptionCode&);
 
   void suspendAnimations(Document*, ExceptionCode&) const;
+  void resumeAnimations(Document*, ExceptionCode&) const;
 
 #if ENABLE(INSPECTOR)
   unsigned numberOfLiveNodes() const;

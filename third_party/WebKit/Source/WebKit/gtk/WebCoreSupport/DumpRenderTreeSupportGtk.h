@@ -101,7 +101,6 @@ class DumpRenderTreeSupportGtk {
                                             JSContextRef,
                                             JSValueRef nodeObject);
   static unsigned int numberOfActiveAnimations(WebKitWebFrame*);
-  static void resumeAnimations(WebKitWebFrame*);
   static void clearMainFrameName(WebKitWebFrame*);
   static AtkObject* getFocusedAccessibleElement(WebKitWebFrame*);
   static AtkObject* getRootAccessibleElement(WebKitWebFrame*);

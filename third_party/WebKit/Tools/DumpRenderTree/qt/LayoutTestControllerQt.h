@@ -209,7 +209,6 @@ class LayoutTestController : public QObject {
   bool elementDoesAutoCompleteForElementWithId(const QString& elementId);
 
   unsigned numberOfActiveAnimations() const;
-  void resumeAnimations() const;
 
   void addOriginAccessWhitelistEntry(const QString& sourceOrigin,
                                      const QString& destinationProtocol,

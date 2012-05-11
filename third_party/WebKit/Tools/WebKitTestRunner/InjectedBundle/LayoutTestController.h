@@ -139,7 +139,6 @@ class LayoutTestController : public JSWrappable {
                                             double time,
                                             JSStringRef elementId);
   void suspendAnimations();
-  void resumeAnimations();
 
   // Compositing testing.
   JSRetainPtr<JSStringRef> layerTreeAsText() const;
