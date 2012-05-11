@@ -1249,6 +1249,10 @@ void RenderLayerBacking::paintIntoLayer(
                                     paintBehavior, paintingRoot, 0, 0,
                                     paintFlags);
 
+  if (m_owningLayer->containsDirtyOverlayScrollbars())
+    m_owningLayer->paintOverlayScrollbars(context, paintDirtyRect,
+                                          paintBehavior, paintingRoot);
+
   ASSERT(!m_owningLayer->m_usedTransparency);
 }
 
