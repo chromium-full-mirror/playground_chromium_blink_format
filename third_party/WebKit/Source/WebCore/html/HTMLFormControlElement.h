@@ -111,7 +111,7 @@ class HTMLFormControlElement : public LabelableElement,
   // This must be called when a validation constraint or control value is
   // changed.
   void setNeedsValidityCheck();
-  virtual void setCustomValidity(const String&) OVERRIDE;
+  void setCustomValidity(const String&);
 
   bool readOnly() const { return m_readOnly; }
 

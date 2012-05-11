@@ -51,8 +51,7 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
                             bool allowMultipleSelection = false);
 
   // For ValidityState
-  virtual String validationMessage() const OVERRIDE;
-  virtual bool valueMissing() const OVERRIDE;
+  bool valueMissing() const;
 
   unsigned length() const;
 
