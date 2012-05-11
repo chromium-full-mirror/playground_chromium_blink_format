@@ -35,6 +35,14 @@
 #include "FractionalLayoutSize.h"
 #include <wtf/MathExtras.h>
 
+#if PLATFORM(QT)
+#include <qglobal.h>
+QT_BEGIN_NAMESPACE
+class QPoint;
+class QPointF;
+QT_END_NAMESPACE
+#endif
+
 namespace WebCore {
 
 class FractionalLayoutPoint {
@@ -85,6 +93,12 @@ class FractionalLayoutPoint {
   FractionalLayoutPoint transposedPoint() const {
     return FractionalLayoutPoint(m_y, m_x);
   }
+
+#if PLATFORM(QT)
+  explicit FractionalLayoutPoint(const QPoint&);
+  explicit FractionalLayoutPoint(const QPointF&);
+  operator QPointF() const;
+#endif
 
  private:
   FractionalLayoutUnit m_x, m_y;
