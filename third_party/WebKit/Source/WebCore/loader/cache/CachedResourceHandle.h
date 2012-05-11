@@ -79,6 +79,9 @@ class CachedResourceHandle : public CachedResourceHandleBase {
   CachedResourceHandle(R* res) : CachedResourceHandleBase(res) {}
   CachedResourceHandle(const CachedResourceHandle<R>& o)
       : CachedResourceHandleBase(o) {}
+  template <typename U>
+  CachedResourceHandle(const CachedResourceHandle<U>& o)
+      : CachedResourceHandleBase(o.get()) {}
 
   R* get() const {
     return reinterpret_cast<R*>(CachedResourceHandleBase::get());
@@ -93,6 +96,12 @@ class CachedResourceHandle : public CachedResourceHandleBase {
     setResource(o.get());
     return *this;
   }
+  template <typename U>
+  CachedResourceHandle& operator=(const CachedResourceHandle<U>& o) {
+    setResource(o.get());
+    return *this;
+  }
+
   bool operator==(const CachedResourceHandleBase& o) const {
     return get() == o.get();
   }

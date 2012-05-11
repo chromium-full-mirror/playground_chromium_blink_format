@@ -151,7 +151,7 @@ void ImageLoader::updateFromElement() {
 
   // Do not load any image if the 'src' attribute is missing or if it is
   // an empty string.
-  CachedImage* newImage = 0;
+  CachedResourceHandle<CachedImage> newImage = 0;
   if (!attr.isNull() && !stripLeadingAndTrailingHTMLSpaces(attr).isEmpty()) {
     ResourceRequest request =
         ResourceRequest(document->completeURL(sourceURI(attr)));
@@ -175,7 +175,7 @@ void ImageLoader::updateFromElement() {
       newImage->setLoading(true);
       newImage->setOwningCachedResourceLoader(document->cachedResourceLoader());
       document->cachedResourceLoader()->m_documentResources.set(newImage->url(),
-                                                                newImage);
+                                                                newImage.get());
       document->cachedResourceLoader()->setAutoLoadImages(autoLoadOtherImages);
     } else
       newImage = document->cachedResourceLoader()->requestImage(request);
