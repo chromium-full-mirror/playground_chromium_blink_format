@@ -49,6 +49,10 @@ ScriptObject ScriptProfiler::objectByHeapObjectId(unsigned) {
   return ScriptObject();
 }
 
+unsigned ScriptProfiler::getHeapObjectId(ScriptValue) {
+  return 0;
+}
+
 void ScriptProfiler::start(ScriptState* state, const String& title) {
   JSC::Profiler::profiler()->startProfiling(state, stringToUString(title));
 }

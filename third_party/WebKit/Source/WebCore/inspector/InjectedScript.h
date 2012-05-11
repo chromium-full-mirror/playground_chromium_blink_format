@@ -108,6 +108,8 @@ class InjectedScript {
   PassRefPtr<TypeBuilder::Runtime::RemoteObject> wrapSerializedObject(
       SerializedScriptValue*,
       const String& groupName) const;
+  ScriptValue findObjectById(const String& objectId) const;
+
   void inspectNode(Node*);
   void releaseObjectGroup(const String&);
   ScriptState* scriptState() const {

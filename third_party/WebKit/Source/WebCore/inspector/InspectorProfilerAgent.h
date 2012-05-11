@@ -122,9 +122,12 @@ class InspectorProfilerAgent
 
   virtual void getObjectByHeapObjectId(
       ErrorString*,
-      int id,
+      const String& heapSnapshotObjectId,
       const String* objectGroup,
       RefPtr<TypeBuilder::Runtime::RemoteObject>& result);
+  virtual void getHeapObjectId(ErrorString*,
+                               const String& objectId,
+                               String* heapSnapshotObjectId);
 
  protected:
   InspectorProfilerAgent(InstrumentingAgents*,

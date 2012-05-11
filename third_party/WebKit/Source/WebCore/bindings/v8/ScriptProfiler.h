@@ -43,6 +43,7 @@ namespace WebCore {
 class DOMWrapperVisitor;
 class Page;
 class ScriptObject;
+class ScriptValue;
 class WorkerContext;
 
 class ScriptProfiler {
@@ -60,6 +61,7 @@ class ScriptProfiler {
 
   static void collectGarbage();
   static ScriptObject objectByHeapObjectId(unsigned id);
+  static unsigned getHeapObjectId(ScriptValue);
   static void start(ScriptState* state, const String& title);
   static void startForPage(Page*, const String& title);
 #if ENABLE(WORKERS)
