@@ -98,12 +98,12 @@ class RenderEmbeddedObject : public RenderPart {
                                   Font&,
                                   TextRun&,
                                   float& textWidth) const;
-  String unavailablePluginReplacementText() const;
 
   bool m_hasFallbackContent;  // FIXME: This belongs on HTMLObjectElement.
 
   bool m_showsUnavailablePluginIndicator;
   PluginUnavailabilityReason m_pluginUnavailabilityReason;
+  String m_unavailablePluginReplacementText;
   bool m_unavailablePluginIndicatorIsPressed;
   bool m_mouseDownWasInUnavailablePluginIndicator;
 };
