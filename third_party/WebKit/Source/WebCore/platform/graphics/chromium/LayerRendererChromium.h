@@ -73,8 +73,6 @@ class LayerRendererChromiumClient {
   virtual void setContentsMemoryAllocationLimitBytes(size_t) = 0;
 };
 
-enum TextureUploaderOption { ThrottledUploader, UnthrottledUploader };
-
 // Class that handles drawing of composited render layers using GL.
 class LayerRendererChromium {
   WTF_MAKE_NONCOPYABLE(LayerRendererChromium);
@@ -82,7 +80,7 @@ class LayerRendererChromium {
  public:
   static PassOwnPtr<LayerRendererChromium> create(LayerRendererChromiumClient*,
                                                   PassRefPtr<GraphicsContext3D>,
-                                                  TextureUploaderOption);
+                                                  PassOwnPtr<TextureUploader>);
 
   ~LayerRendererChromium();
 
@@ -169,7 +167,7 @@ class LayerRendererChromium {
 
   LayerRendererChromium(LayerRendererChromiumClient*,
                         PassRefPtr<GraphicsContext3D>,
-                        TextureUploaderOption);
+                        PassOwnPtr<TextureUploader>);
   bool initialize();
 
  private:
@@ -355,7 +353,6 @@ class LayerRendererChromium {
 
   bool m_isViewportChanged;
   bool m_isFramebufferDiscarded;
-  TextureUploaderOption m_textureUploaderSetting;
 };
 
 // Setting DEBUG_GL_CALLS to 1 will call glGetError() after almost every GL
