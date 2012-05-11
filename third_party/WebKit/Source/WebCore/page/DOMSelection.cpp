@@ -56,14 +56,7 @@ static Node* selectionShadowAncestor(Frame* frame) {
   return shadowAncestor;
 }
 
-DOMSelection::DOMSelection(const TreeScope* treeScope)
-    : m_treeScope(treeScope),
-      m_frame(treeScope->rootNode()->document()->frame()) {}
-
-void DOMSelection::clearTreeScope() {
-  m_frame = 0;
-  m_treeScope = 0;
-}
+DOMSelection::DOMSelection(Frame* frame) : DOMWindowProperty(frame) {}
 
 const VisibleSelection& DOMSelection::visibleSelection() const {
   ASSERT(m_frame);
