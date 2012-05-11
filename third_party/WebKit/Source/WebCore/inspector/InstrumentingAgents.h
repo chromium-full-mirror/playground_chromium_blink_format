@@ -53,6 +53,7 @@ class InspectorRuntimeAgent;
 class InspectorTimelineAgent;
 class InspectorWorkerAgent;
 class Page;
+class PageRuntimeAgent;
 class WorkerContext;
 
 class InstrumentingAgents {
@@ -68,6 +69,7 @@ class InstrumentingAgents {
         m_inspectorDOMAgent(0),
         m_inspectorResourceAgent(0),
         m_inspectorRuntimeAgent(0),
+        m_pageRuntimeAgent(0),
         m_inspectorTimelineAgent(0),
         m_inspectorDOMStorageAgent(0)
 #if ENABLE(SQL_DATABASE)
@@ -133,6 +135,11 @@ class InstrumentingAgents {
   }
   void setInspectorRuntimeAgent(InspectorRuntimeAgent* agent) {
     m_inspectorRuntimeAgent = agent;
+  }
+
+  PageRuntimeAgent* pageRuntimeAgent() const { return m_pageRuntimeAgent; }
+  void setPageRuntimeAgent(PageRuntimeAgent* agent) {
+    m_pageRuntimeAgent = agent;
   }
 
   InspectorTimelineAgent* inspectorTimelineAgent() const {
@@ -214,6 +221,7 @@ class InstrumentingAgents {
   InspectorDOMAgent* m_inspectorDOMAgent;
   InspectorResourceAgent* m_inspectorResourceAgent;
   InspectorRuntimeAgent* m_inspectorRuntimeAgent;
+  PageRuntimeAgent* m_pageRuntimeAgent;
   InspectorTimelineAgent* m_inspectorTimelineAgent;
   InspectorDOMStorageAgent* m_inspectorDOMStorageAgent;
 #if ENABLE(SQL_DATABASE)

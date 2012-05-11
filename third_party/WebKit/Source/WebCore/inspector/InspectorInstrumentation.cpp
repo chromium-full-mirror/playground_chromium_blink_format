@@ -61,6 +61,7 @@
 #include "InspectorTimelineAgent.h"
 #include "InspectorWorkerAgent.h"
 #include "InstrumentingAgents.h"
+#include "PageRuntimeAgent.h"
 #include "ScriptArguments.h"
 #include "ScriptCallStack.h"
 #include "ScriptProfile.h"
@@ -119,6 +120,11 @@ void InspectorInstrumentation::didClearWindowObjectInWorldImpl(
       debuggerAgent->didClearMainFrameWindowObject();
   }
 #endif
+  if (PageRuntimeAgent* pageRuntimeAgent =
+          instrumentingAgents->pageRuntimeAgent()) {
+    if (world == mainThreadNormalWorld())
+      pageRuntimeAgent->didClearWindowObject(frame);
+  }
 }
 
 bool InspectorInstrumentation::isDebuggerPausedImpl(
@@ -433,6 +439,15 @@ void InspectorInstrumentation::didEvaluateScriptImpl(
     const InspectorInstrumentationCookie& cookie) {
   if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie))
     timelineAgent->didEvaluateScript();
+}
+
+void InspectorInstrumentation::didCreateIsolatedContextImpl(
+    InstrumentingAgents* instrumentingAgents,
+    Frame* frame,
+    ScriptState* scriptState,
+    SecurityOrigin* origin) {
+  if (PageRuntimeAgent* runtimeAgent = instrumentingAgents->pageRuntimeAgent())
+    runtimeAgent->didCreateIsolatedContext(frame, scriptState, origin);
 }
 
 InspectorInstrumentationCookie InspectorInstrumentation::willFireTimerImpl(

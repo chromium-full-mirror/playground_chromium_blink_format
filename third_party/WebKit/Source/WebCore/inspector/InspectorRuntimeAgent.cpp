@@ -94,19 +94,14 @@ void InspectorRuntimeAgent::evaluate(
     const String* const objectGroup,
     const bool* const includeCommandLineAPI,
     const bool* const doNotPauseOnExceptionsAndMuteConsole,
-    const String* const frameId,
+    const int* executionContextId,
     const bool* const returnByValue,
     RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
     TypeBuilder::OptOutput<bool>* wasThrown) {
-  ScriptState* scriptState = scriptStateForEval(errorString, frameId);
-  if (!scriptState)
-    return;
   InjectedScript injectedScript =
-      m_injectedScriptManager->injectedScriptFor(scriptState);
-  if (injectedScript.hasNoValue()) {
-    *errorString = "Inspected frame has gone";
+      injectedScriptForEval(errorString, executionContextId);
+  if (injectedScript.hasNoValue())
     return;
-  }
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   ScriptDebugServer::PauseOnExceptionsState previousPauseOnExceptionsState =
       ScriptDebugServer::DontPauseOnExceptions;
