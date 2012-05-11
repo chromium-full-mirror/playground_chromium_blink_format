@@ -26,6 +26,7 @@
 #include "config.h"
 #include "JSDictionary.h"
 
+#include "Dictionary.h"
 #include "JSDOMWindow.h"
 #include "JSEventTarget.h"
 #include "JSMessagePortCustom.h"
@@ -92,6 +93,12 @@ void JSDictionary::convertValue(ExecState* exec,
                                 JSValue value,
                                 double& result) {
   result = value.toNumber(exec);
+}
+
+void JSDictionary::convertValue(JSC::ExecState* exec,
+                                JSC::JSValue value,
+                                Dictionary& result) {
+  result = Dictionary(exec, value);
 }
 
 void JSDictionary::convertValue(ExecState* exec,

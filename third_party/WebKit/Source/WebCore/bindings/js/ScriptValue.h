@@ -68,6 +68,10 @@ class ScriptValue {
   PassRefPtr<SerializedScriptValue> serialize(
       ScriptState*,
       SerializationErrorMode = Throwing);
+  PassRefPtr<SerializedScriptValue> serialize(ScriptState*,
+                                              MessagePortArray*,
+                                              ArrayBufferArray*,
+                                              bool&);
   static ScriptValue deserialize(ScriptState*,
                                  SerializedScriptValue*,
                                  SerializationErrorMode = Throwing);
