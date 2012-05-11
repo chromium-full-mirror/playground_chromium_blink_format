@@ -783,18 +783,12 @@ void MediaPlayer::setControls(bool controls) {
 #endif
 
 #if ENABLE(PLUGIN_PROXY_FOR_VIDEO) || USE(NATIVE_FULLSCREEN_VIDEO)
-void MediaPlayer::enterFullscreen() {
-  m_private->enterFullscreen();
+bool MediaPlayer::enterFullscreen() const {
+  return m_private->enterFullscreen();
 }
 
 void MediaPlayer::exitFullscreen() {
   m_private->exitFullscreen();
-}
-#endif
-
-#if USE(NATIVE_FULLSCREEN_VIDEO)
-bool MediaPlayer::canEnterFullscreen() const {
-  return m_private->canEnterFullscreen();
 }
 #endif
 

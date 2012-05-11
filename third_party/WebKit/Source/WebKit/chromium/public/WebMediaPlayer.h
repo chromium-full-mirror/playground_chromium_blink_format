@@ -202,11 +202,10 @@ class WebMediaPlayer {
     return MediaKeyExceptionKeySystemNotSupported;
   }
 
-  // Instruct WebMediaPlayer to enter/exit fullscreen.
-  virtual void enterFullscreen() {}
-  virtual void exitFullscreen() {}
+  // Instuct WebMediaPlayer to enter/exit fullscreen.
   // Returns true if the player can enter fullscreen.
-  virtual bool canEnterFullscreen() const { return false; }
+  virtual bool enterFullscreen() { return false; }
+  virtual void exitFullscreen() {}
 };
 
 }  // namespace WebKit
