@@ -62,9 +62,6 @@ class WebStorageNamespace {
   virtual bool isSameNamespace(const WebStorageNamespace&) const {
     return false;
   }
-
-  // DEPRECATED
-  virtual void close() {}
 };
 
 }  // namespace WebKit
