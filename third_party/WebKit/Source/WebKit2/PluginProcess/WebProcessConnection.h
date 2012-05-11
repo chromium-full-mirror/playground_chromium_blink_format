@@ -84,6 +84,7 @@ class WebProcessConnection : public RefCounted<WebProcessConnection>,
       OwnPtr<CoreIPC::ArgumentEncoder>&);
   void createPlugin(const PluginCreationParameters&,
                     bool& result,
+                    bool& wantsWheelEvents,
                     uint32_t& remoteLayerClientID);
   void destroyPlugin(uint64_t pluginInstanceID);
 

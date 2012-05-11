@@ -64,6 +64,7 @@ PluginProxy::PluginProxy(const String& pluginPath)
       m_pluginBackingStoreContainsValidData(false),
       m_isStarted(false),
       m_waitingForPaintInResponseToUpdate(false),
+      m_wantsWheelEvents(false),
       m_remoteLayerClientID(0) {}
 
 PluginProxy::~PluginProxy() {}
@@ -101,18 +102,20 @@ bool PluginProxy::initialize(const Parameters& parameters) {
 #endif
 
   bool result = false;
+  bool wantsWheelEvents = false;
   uint32_t remoteLayerClientID = 0;
 
   if (!m_connection->connection()->sendSync(
           Messages::WebProcessConnection::CreatePlugin(creationParameters),
           Messages::WebProcessConnection::CreatePlugin::Reply(
-              result, remoteLayerClientID),
+              result, wantsWheelEvents, remoteLayerClientID),
           0) ||
       !result) {
     m_connection->removePluginProxy(this);
     return false;
   }
 
+  m_wantsWheelEvents = wantsWheelEvents;
   m_remoteLayerClientID = remoteLayerClientID;
   m_isStarted = true;
 
@@ -181,6 +184,10 @@ bool PluginProxy::isTransparent() {
   // This should never be called from the web process.
   ASSERT_NOT_REACHED();
   return false;
+}
+
+bool PluginProxy::wantsWheelEvents() {
+  return m_wantsWheelEvents;
 }
 
 void PluginProxy::geometryDidChange() {

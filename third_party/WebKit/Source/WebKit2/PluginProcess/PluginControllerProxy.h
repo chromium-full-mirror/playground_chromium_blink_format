@@ -70,6 +70,8 @@ class PluginControllerProxy : PluginController {
       CoreIPC::ArgumentDecoder*,
       OwnPtr<CoreIPC::ArgumentEncoder>&);
 
+  bool wantsWheelEvents() const;
+
 #if PLATFORM(MAC)
   uint32_t remoteLayerClientID() const;
 #endif
