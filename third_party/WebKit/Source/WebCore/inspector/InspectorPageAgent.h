@@ -49,6 +49,7 @@ class DocumentLoader;
 class Frame;
 class Frontend;
 class InjectedScriptManager;
+class InspectorAgent;
 class InspectorArray;
 class InspectorClient;
 class InspectorObject;
@@ -81,6 +82,7 @@ class InspectorPageAgent
 
   static PassOwnPtr<InspectorPageAgent> create(InstrumentingAgents*,
                                                Page*,
+                                               InspectorAgent*,
                                                InspectorState*,
                                                InjectedScriptManager*,
                                                InspectorClient*);
@@ -191,6 +193,7 @@ class InspectorPageAgent
  private:
   InspectorPageAgent(InstrumentingAgents*,
                      Page*,
+                     InspectorAgent*,
                      InspectorState*,
                      InjectedScriptManager*,
                      InspectorClient*);
@@ -200,6 +203,7 @@ class InspectorPageAgent
   PassRefPtr<TypeBuilder::Page::FrameResourceTree> buildObjectForFrameTree(
       Frame*);
   Page* m_page;
+  InspectorAgent* m_inspectorAgent;
   InjectedScriptManager* m_injectedScriptManager;
   InspectorClient* m_client;
   InspectorFrontend::Page* m_frontend;

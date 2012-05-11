@@ -55,6 +55,7 @@
 #include "HTMLNames.h"
 #include "IdentifiersFactory.h"
 #include "InjectedScriptManager.h"
+#include "InspectorAgent.h"
 #include "InspectorClient.h"
 #include "InspectorFrontend.h"
 #include "InspectorInstrumentation.h"
@@ -247,10 +248,12 @@ bool InspectorPageAgent::sharedBufferContent(PassRefPtr<SharedBuffer> buffer,
 PassOwnPtr<InspectorPageAgent> InspectorPageAgent::create(
     InstrumentingAgents* instrumentingAgents,
     Page* page,
+    InspectorAgent* inspectorAgent,
     InspectorState* state,
     InjectedScriptManager* injectedScriptManager,
     InspectorClient* client) {
-  return adoptPtr(new InspectorPageAgent(instrumentingAgents, page, state,
+  return adoptPtr(new InspectorPageAgent(instrumentingAgents, page,
+                                         inspectorAgent, state,
                                          injectedScriptManager, client));
 }
 
@@ -343,6 +346,7 @@ InspectorPageAgent::cachedResourceTypeJson(
 InspectorPageAgent::InspectorPageAgent(
     InstrumentingAgents* instrumentingAgents,
     Page* page,
+    InspectorAgent* inspectorAgent,
     InspectorState* inspectorState,
     InjectedScriptManager* injectedScriptManager,
     InspectorClient* client)
@@ -350,6 +354,7 @@ InspectorPageAgent::InspectorPageAgent(
                                              instrumentingAgents,
                                              inspectorState),
       m_page(page),
+      m_inspectorAgent(inspectorAgent),
       m_injectedScriptManager(injectedScriptManager),
       m_client(client),
       m_frontend(0),
@@ -382,6 +387,9 @@ void InspectorPageAgent::restore() {
         m_state->getDouble(PageAgentState::pageAgentFontScaleFactorOverride);
     bool fitWindow = m_state->getBoolean(PageAgentState::pageAgentFitWindow);
     updateViewMetrics(width, height, fontScaleFactor, fitWindow);
+
+    if (m_inspectorAgent->didCommitLoadFired())
+      frameNavigated(m_page->mainFrame()->loader()->documentLoader());
   }
 }
 
