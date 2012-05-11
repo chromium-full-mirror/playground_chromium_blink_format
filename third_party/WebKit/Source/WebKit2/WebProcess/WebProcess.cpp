@@ -805,14 +805,15 @@ WebPageGroupProxy* WebProcess::webPageGroup(
 
 static bool canPluginHandleResponse(const ResourceResponse& response) {
   String pluginPath;
+  bool blocked;
 
   if (!WebProcess::shared().connection()->sendSync(
           Messages::WebContext::GetPluginPath(response.mimeType(),
                                               response.url().string()),
-          Messages::WebContext::GetPluginPath::Reply(pluginPath), 0))
+          Messages::WebContext::GetPluginPath::Reply(pluginPath, blocked), 0))
     return false;
 
-  return !pluginPath.isEmpty();
+  return !blocked && !pluginPath.isEmpty();
 }
 
 bool WebProcess::shouldUseCustomRepresentationForResponse(

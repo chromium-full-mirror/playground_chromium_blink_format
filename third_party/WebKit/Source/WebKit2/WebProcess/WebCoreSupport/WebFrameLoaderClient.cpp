@@ -1492,7 +1492,8 @@ PassRefPtr<Widget> WebFrameLoaderClient::createPlugin(
   }
 #endif
 
-  RefPtr<Plugin> plugin = webPage->createPlugin(m_frame, parameters);
+  RefPtr<Plugin> plugin =
+      webPage->createPlugin(m_frame, pluginElement, parameters);
   if (!plugin)
     return 0;
 

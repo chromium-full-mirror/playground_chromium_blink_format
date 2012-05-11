@@ -195,16 +195,26 @@ void WebUIClient::mouseDidMoveOverElement(WebPageProxy* page,
                                    m_client.clientInfo);
 }
 
-void WebUIClient::missingPluginButtonClicked(WebPageProxy* page,
-                                             const String& mimeType,
-                                             const String& url,
-                                             const String& pluginsPageURL) {
-  if (!m_client.missingPluginButtonClicked)
+void WebUIClient::unavailablePluginButtonClicked(
+    WebPageProxy* page,
+    WKPluginUnavailabilityReason pluginUnavailabilityReason,
+    const String& mimeType,
+    const String& url,
+    const String& pluginsPageURL) {
+  if (pluginUnavailabilityReason ==
+      kWKPluginUnavailabilityReasonPluginMissing) {
+    if (m_client.missingPluginButtonClicked_deprecatedForUseWithV0)
+      m_client.missingPluginButtonClicked_deprecatedForUseWithV0(
+          toAPI(page), toAPI(mimeType.impl()), toAPI(url.impl()),
+          toAPI(pluginsPageURL.impl()), m_client.clientInfo);
+  }
+
+  if (!m_client.unavailablePluginButtonClicked)
     return;
 
-  m_client.missingPluginButtonClicked(
-      toAPI(page), toAPI(mimeType.impl()), toAPI(url.impl()),
-      toAPI(pluginsPageURL.impl()), m_client.clientInfo);
+  m_client.unavailablePluginButtonClicked(
+      toAPI(page), pluginUnavailabilityReason, toAPI(mimeType.impl()),
+      toAPI(url.impl()), toAPI(pluginsPageURL.impl()), m_client.clientInfo);
 }
 
 bool WebUIClient::implementsDidNotHandleKeyEvent() const {

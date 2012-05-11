@@ -271,7 +271,8 @@ class WebContext : public APIObject {
   void getPlugins(bool refresh, Vector<WebCore::PluginInfo>&);
   void getPluginPath(const String& mimeType,
                      const String& urlString,
-                     String& pluginPath);
+                     String& pluginPath,
+                     bool& blocked);
 #if !ENABLE(PLUGIN_PROCESS)
   void didGetSitesWithPluginData(const Vector<String>& sites,
                                  uint64_t callbackID);

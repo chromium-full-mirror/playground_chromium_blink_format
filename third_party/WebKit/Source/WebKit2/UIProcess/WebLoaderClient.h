@@ -118,6 +118,7 @@ class WebLoaderClient
                                    APIObject*);
 
   void didFailToInitializePlugin(WebPageProxy*, const String& mimeType);
+  void didBlockInsecurePluginVersion(WebPageProxy*, const String& mimeType);
 };
 
 }  // namespace WebKit

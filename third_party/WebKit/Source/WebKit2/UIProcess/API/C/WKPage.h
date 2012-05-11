@@ -27,6 +27,7 @@
 #define WKPage_h
 
 #include <WebKit2/WKBase.h>
+#include <WebKit2/WKError.h>
 #include <WebKit2/WKEvent.h>
 #include <WebKit2/WKFindOptions.h>
 #include <WebKit2/WKGeometry.h>
@@ -141,9 +142,6 @@ typedef bool (*WKPageShouldGoToBackForwardListItemCallback)(
     WKPageRef page,
     WKBackForwardListItemRef item,
     const void* clientInfo);
-typedef void (*WKPageDidFailToInitializePluginCallback)(WKPageRef page,
-                                                        WKStringRef mimeType,
-                                                        const void* clientInfo);
 typedef void (*WKPageDidNewFirstVisuallyNonEmptyLayoutCallback)(
     WKPageRef page,
     WKTypeRef userData,
@@ -152,6 +150,16 @@ typedef void (*WKPageWillGoToBackForwardListItemCallback)(
     WKPageRef page,
     WKBackForwardListItemRef item,
     WKTypeRef userData,
+    const void* clientInfo);
+typedef void (*WKPagePluginDidFailCallback)(WKPageRef page,
+                                            WKErrorCode errorCode,
+                                            WKStringRef mimeType,
+                                            const void* clientInfo);
+
+// Deprecated
+typedef void (*WKPageDidFailToInitializePluginCallback_deprecatedForUseWithV0)(
+    WKPageRef page,
+    WKStringRef mimeType,
     const void* clientInfo);
 
 struct WKPageLoaderClient {
@@ -192,7 +200,8 @@ struct WKPageLoaderClient {
   WKPageCallback processDidCrash;
   WKPageDidChangeBackForwardListCallback didChangeBackForwardList;
   WKPageShouldGoToBackForwardListItemCallback shouldGoToBackForwardListItem;
-  WKPageDidFailToInitializePluginCallback didFailToInitializePlugin;
+  WKPageDidFailToInitializePluginCallback_deprecatedForUseWithV0
+      didFailToInitializePlugin_deprecatedForUseWithV0;
 
   // Version 1
   WKPageDidDetectXSSForFrameCallback didDetectXSSForFrame;
@@ -205,6 +214,7 @@ struct WKPageLoaderClient {
   WKPageWillGoToBackForwardListItemCallback willGoToBackForwardListItem;
 
   WKPageCallback interactionOccurredWhileProcessUnresponsive;
+  WKPagePluginDidFailCallback pluginDidFail;
 };
 typedef struct WKPageLoaderClient WKPageLoaderClient;
 
@@ -331,6 +341,13 @@ typedef struct WKPageResourceLoadClient WKPageResourceLoadClient;
 
 enum { kWKPageResourceLoadClientCurrentVersion = 0 };
 
+enum {
+  kWKPluginUnavailabilityReasonPluginMissing,
+  kWKPluginUnavailabilityReasonPluginCrashed,
+  kWKPluginUnavailabilityReasonInsecurePluginVersion
+};
+typedef uint32_t WKPluginUnavailabilityReason;
+
 // UI Client
 typedef WKPageRef (*WKPageCreateNewPageCallback)(WKPageRef page,
                                                  WKURLRequestRef urlRequest,
@@ -365,12 +382,6 @@ typedef void (*WKPageMouseDidMoveOverElementCallback)(
     WKHitTestResultRef hitTestResult,
     WKEventModifiers modifiers,
     WKTypeRef userData,
-    const void* clientInfo);
-typedef void (*WKPageMissingPluginButtonClickedCallback)(
-    WKPageRef page,
-    WKStringRef mimeType,
-    WKStringRef url,
-    WKStringRef pluginsPageURL,
     const void* clientInfo);
 typedef void (*WKPageDidNotHandleKeyEventCallback)(WKPageRef page,
                                                    WKNativeEventPtr event,
@@ -462,6 +473,13 @@ typedef void (*WKPageDecidePolicyForNotificationPermissionRequestCallback)(
     WKSecurityOriginRef origin,
     WKNotificationPermissionRequestRef permissionRequest,
     const void* clientInfo);
+typedef void (*WKPageUnavailablePluginButtonClickedCallback)(
+    WKPageRef page,
+    WKPluginUnavailabilityReason pluginUnavailabilityReason,
+    WKStringRef mimeType,
+    WKStringRef url,
+    WKStringRef pluginsPageURL,
+    const void* clientInfo);
 
 // Deprecated
 typedef WKPageRef (*WKPageCreateNewPageCallback_deprecatedForUseWithV0)(
@@ -474,6 +492,12 @@ typedef void (*WKPageMouseDidMoveOverElementCallback_deprecatedForUseWithV0)(
     WKPageRef page,
     WKEventModifiers modifiers,
     WKTypeRef userData,
+    const void* clientInfo);
+typedef void (*WKPageMissingPluginButtonClickedCallback_deprecatedForUseWithV0)(
+    WKPageRef page,
+    WKStringRef mimeType,
+    WKStringRef url,
+    WKStringRef pluginsPageURL,
     const void* clientInfo);
 
 struct WKPageUIClient {
@@ -494,7 +518,8 @@ struct WKPageUIClient {
   WKPageSetStatusTextCallback setStatusText;
   WKPageMouseDidMoveOverElementCallback_deprecatedForUseWithV0
       mouseDidMoveOverElement_deprecatedForUseWithV0;
-  WKPageMissingPluginButtonClickedCallback missingPluginButtonClicked;
+  WKPageMissingPluginButtonClickedCallback_deprecatedForUseWithV0
+      missingPluginButtonClicked_deprecatedForUseWithV0;
   WKPageDidNotHandleKeyEventCallback didNotHandleKeyEvent;
   WKPageDidNotHandleWheelEventCallback didNotHandleWheelEvent;
   WKPageGetToolbarsAreVisibleCallback toolbarsAreVisible;
@@ -529,6 +554,7 @@ struct WKPageUIClient {
   WKPageMouseDidMoveOverElementCallback mouseDidMoveOverElement;
   WKPageDecidePolicyForNotificationPermissionRequestCallback
       decidePolicyForNotificationPermissionRequest;
+  WKPageUnavailablePluginButtonClickedCallback unavailablePluginButtonClicked;
 };
 typedef struct WKPageUIClient WKPageUIClient;
 

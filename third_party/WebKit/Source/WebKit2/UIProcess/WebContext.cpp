@@ -673,7 +673,8 @@ void WebContext::getPlugins(bool refresh, Vector<PluginInfo>& pluginInfos) {
 
 void WebContext::getPluginPath(const String& mimeType,
                                const String& urlString,
-                               String& pluginPath) {
+                               String& pluginPath,
+                               bool& blocked) {
   MESSAGE_CHECK_URL(urlString);
 
   String newMimeType = mimeType.lower();
@@ -682,6 +683,12 @@ void WebContext::getPluginPath(const String& mimeType,
       pluginInfoStore().findPlugin(newMimeType, KURL(KURL(), urlString));
   if (!plugin.path)
     return;
+
+  blocked = false;
+  if (pluginInfoStore().shouldBlockPlugin(plugin)) {
+    blocked = true;
+    return;
+  }
 
   pluginPath = plugin.path;
 }
