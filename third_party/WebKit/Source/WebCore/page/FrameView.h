@@ -256,6 +256,9 @@ class FrameView : public ScrollView {
   PaintBehavior paintBehavior() const;
   bool isPainting() const;
   bool hasEverPainted() const { return m_lastPaintTime; }
+  void setLastPaintTime(double lastPaintTime) {
+    m_lastPaintTime = lastPaintTime;
+  }
   void setNodeToDraw(Node*);
 
   virtual void paintOverhangAreas(GraphicsContext*,
