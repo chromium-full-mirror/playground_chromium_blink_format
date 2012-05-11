@@ -840,29 +840,6 @@ class RenderBlock : public RenderBox {
     inline LayoutUnit width() const { return m_frameRect.width(); }
     inline LayoutUnit height() const { return m_frameRect.height(); }
 
-    inline int pixelSnappedX() const {
-      ASSERT(isPlaced());
-      return m_frameRect.pixelSnappedX();
-    }
-    inline int pixelSnappedMaxX() const {
-      ASSERT(isPlaced());
-      return m_frameRect.pixelSnappedMaxX();
-    }
-    inline int pixelSnappedY() const {
-      ASSERT(isPlaced());
-      return m_frameRect.pixelSnappedY();
-    }
-    inline int pixelSnappedMaxY() const {
-      ASSERT(isPlaced());
-      return m_frameRect.pixelSnappedMaxY();
-    }
-    inline int pixelSnappedWidth() const {
-      return m_frameRect.pixelSnappedWidth();
-    }
-    inline int pixelSnappedHeight() const {
-      return m_frameRect.pixelSnappedHeight();
-    }
-
     void setX(LayoutUnit x) {
       ASSERT(!isInPlacedTree());
       m_frameRect.setX(x);
@@ -934,24 +911,20 @@ class RenderBlock : public RenderBox {
   }
 
   int pixelSnappedLogicalTopForFloat(const FloatingObject* child) const {
-    return isHorizontalWritingMode() ? child->pixelSnappedY()
-                                     : child->pixelSnappedX();
+    return isHorizontalWritingMode() ? child->frameRect().pixelSnappedY()
+                                     : child->frameRect().pixelSnappedX();
   }
   int pixelSnappedLogicalBottomForFloat(const FloatingObject* child) const {
-    return isHorizontalWritingMode() ? child->pixelSnappedMaxY()
-                                     : child->pixelSnappedMaxX();
+    return isHorizontalWritingMode() ? child->frameRect().pixelSnappedMaxY()
+                                     : child->frameRect().pixelSnappedMaxX();
   }
   int pixelSnappedLogicalLeftForFloat(const FloatingObject* child) const {
-    return isHorizontalWritingMode() ? child->pixelSnappedX()
-                                     : child->pixelSnappedY();
+    return isHorizontalWritingMode() ? child->frameRect().pixelSnappedX()
+                                     : child->frameRect().pixelSnappedY();
   }
   int pixelSnappedLogicalRightForFloat(const FloatingObject* child) const {
-    return isHorizontalWritingMode() ? child->pixelSnappedMaxX()
-                                     : child->pixelSnappedMaxY();
-  }
-  int pixelSnappedLogicalWidthForFloat(const FloatingObject* child) const {
-    return isHorizontalWritingMode() ? child->pixelSnappedWidth()
-                                     : child->pixelSnappedHeight();
+    return isHorizontalWritingMode() ? child->frameRect().pixelSnappedMaxX()
+                                     : child->frameRect().pixelSnappedMaxY();
   }
 
   void setLogicalTopForFloat(FloatingObject* child, LayoutUnit logicalTop) {
