@@ -42,8 +42,7 @@ namespace WebCore {
 ElementShadow::ElementShadow() : m_needsRecalculateContent(false) {}
 
 ElementShadow::~ElementShadow() {
-  if (hasShadowRoot())
-    removeAllShadowRoots();
+  removeAllShadowRoots();
 }
 
 static bool validateShadowRoot(Document* document,
@@ -88,9 +87,6 @@ void ElementShadow::addShadowRoot(Element* shadowHost,
 }
 
 void ElementShadow::removeAllShadowRoots() {
-  if (!hasShadowRoot())
-    return;
-
   // Dont protect this ref count.
   Element* shadowHost = host();
 

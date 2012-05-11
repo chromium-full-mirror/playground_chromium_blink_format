@@ -34,10 +34,6 @@
 
 namespace WebCore {
 
-static inline bool isShadowHost(const Node* node) {
-  return node && node->isElementNode() && toElement(node)->hasShadowRoot();
-}
-
 static inline ElementShadow* shadowFor(const Node* node) {
   if (node && node->isElementNode())
     return toElement(node)->shadow();
@@ -92,7 +88,7 @@ Node* ComposedShadowTreeWalker::traverseChild(
   ASSERT(node);
   if (canCrossUpperBoundary()) {
     ElementShadow* shadow = shadowFor(node);
-    return (shadow && shadow->hasShadowRoot())
+    return shadow
                ? traverseLightChildren(shadow->youngestShadowRoot(), direction)
                : traverseLightChildren(node, direction);
   }

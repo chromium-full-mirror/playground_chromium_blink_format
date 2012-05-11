@@ -108,7 +108,7 @@ RenderObject* HTMLDetailsElement::createRenderer(RenderArena* arena,
 }
 
 void HTMLDetailsElement::createShadowSubtree() {
-  ASSERT(!hasShadowRoot());
+  ASSERT(!shadow());
 
   RefPtr<ShadowRoot> root =
       ShadowRoot::create(this, ShadowRoot::CreatingUserAgentShadowRoot);

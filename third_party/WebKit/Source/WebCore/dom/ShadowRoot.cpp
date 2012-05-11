@@ -123,7 +123,7 @@ PassRefPtr<ShadowRoot> ShadowRoot::create(Element* element,
   if (ec)
     return 0;
   ASSERT(element == shadowRoot->host());
-  ASSERT(element->hasShadowRoot());
+  ASSERT(element->shadow());
   return shadowRoot.release();
 }
 

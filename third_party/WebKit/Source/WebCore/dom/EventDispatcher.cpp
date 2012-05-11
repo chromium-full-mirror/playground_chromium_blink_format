@@ -135,10 +135,6 @@ void EventDispatcher::dispatchSimulatedClick(Node* node,
   gNodesDispatchingSimulatedClicks->remove(node);
 }
 
-static inline bool isShadowHost(Node* node) {
-  return node->isElementNode() && toElement(node)->hasShadowRoot();
-}
-
 PassRefPtr<EventTarget> EventDispatcher::adjustToShadowBoundaries(
     PassRefPtr<Node> relatedTarget,
     const Vector<Node*> relatedTargetAncestors) {

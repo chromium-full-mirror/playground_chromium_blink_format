@@ -80,7 +80,6 @@ class Internals : public RefCounted<Internals>,
                                                         ExceptionCode&);
   ShadowRootIfShadowDOMEnabledOrNode* olderShadowRoot(Node* shadow,
                                                       ExceptionCode&);
-  void removeShadowRoot(Element* host, ExceptionCode&);
   Element* includerFor(Node*, ExceptionCode&);
   String shadowPseudoId(Element*, ExceptionCode&);
   PassRefPtr<Element> createContentElement(Document*, ExceptionCode&);

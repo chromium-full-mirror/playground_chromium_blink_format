@@ -248,7 +248,7 @@ VisiblePosition RenderFileUploadControl::positionForPoint(const LayoutPoint&) {
 HTMLInputElement* RenderFileUploadControl::uploadButton() const {
   HTMLInputElement* input = static_cast<HTMLInputElement*>(node());
 
-  ASSERT(input->hasShadowRoot());
+  ASSERT(input->shadow());
 
   Node* buttonNode = input->shadow()->oldestShadowRoot()->firstChild();
   return buttonNode && buttonNode->isHTMLElement() &&

@@ -289,7 +289,7 @@ bool FileInputType::isFileUpload() const {
 }
 
 void FileInputType::createShadowSubtree() {
-  ASSERT(element()->hasShadowRoot());
+  ASSERT(element()->shadow());
   ExceptionCode ec = 0;
   element()->shadow()->oldestShadowRoot()->appendChild(
       element()->multiple()
@@ -299,7 +299,7 @@ void FileInputType::createShadowSubtree() {
 }
 
 void FileInputType::multipleAttributeChanged() {
-  ASSERT(element()->hasShadowRoot());
+  ASSERT(element()->shadow());
   UploadButtonElement* button = static_cast<UploadButtonElement*>(
       element()->shadow()->oldestShadowRoot()->firstChild());
   if (button)

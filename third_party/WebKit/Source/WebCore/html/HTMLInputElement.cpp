@@ -117,7 +117,7 @@ PassRefPtr<HTMLInputElement> HTMLInputElement::create(
 }
 
 void HTMLInputElement::createShadowSubtree() {
-  ASSERT(!hasShadowRoot());
+  ASSERT(!shadow());
   ShadowRoot::create(this, ShadowRoot::CreatingUserAgentShadowRoot,
                      ASSERT_NO_EXCEPTION);
 

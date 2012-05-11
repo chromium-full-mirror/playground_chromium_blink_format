@@ -80,7 +80,7 @@ bool HTMLSummaryElement::childShouldCreateRenderer(
 }
 
 void HTMLSummaryElement::createShadowSubtree() {
-  ASSERT(!hasShadowRoot());
+  ASSERT(!shadow());
   RefPtr<ShadowRoot> root =
       ShadowRoot::create(this, ShadowRoot::CreatingUserAgentShadowRoot);
   root->appendChild(DetailsMarkerControl::create(document()),
