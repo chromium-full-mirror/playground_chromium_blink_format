@@ -63,8 +63,7 @@ TextRun SVGTextMetrics::constructTextRun(RenderSVGInlineText* text,
   ASSERT(style);
 
   TextRun run(
-      characters + position, length, false /* allowTabs */
-      ,
+      characters + position, length,
       0 /* xPos, only relevant with allowTabs=true */
       ,
       0 /* padding, only relevant for justified text, not relevant for SVG */

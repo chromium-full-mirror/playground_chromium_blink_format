@@ -810,7 +810,6 @@ ALWAYS_INLINE float RenderText::widthFromCache(
   if (f.isFixedPitch() && !f.isSmallCaps() && m_isAllASCII &&
       (!glyphOverflow || !glyphOverflow->computeBounds)) {
     float monospaceCharacterWidth = f.spaceWidth();
-    float tabWidth = allowTabs() ? monospaceCharacterWidth * 8 : 0;
     float w = 0;
     bool isSpace;
     bool previousCharWasSpace = true;  // FIXME: Preserves historical behavior,
@@ -824,8 +823,9 @@ ALWAYS_INLINE float RenderText::widthFromCache(
           w += monospaceCharacterWidth;
           isSpace = true;
         } else if (c == '\t') {
-          w += tabWidth ? tabWidth - fmodf(xPos + w, tabWidth)
-                        : monospaceCharacterWidth;
+          w += style()->collapseWhiteSpace()
+                   ? monospaceCharacterWidth
+                   : f.tabWidth(style()->tabSize(), xPos + w);
           isSpace = true;
         } else
           isSpace = false;
@@ -847,7 +847,7 @@ ALWAYS_INLINE float RenderText::widthFromCache(
   ASSERT(run.charactersLength() >= run.length());
 
   run.setCharacterScanForCodePath(!canUseSimpleFontCodePath());
-  run.setAllowTabs(allowTabs());
+  run.setTabSize(!style()->collapseWhiteSpace(), style()->tabSize());
   run.setXPos(xPos);
   return f.width(run, fallbackFonts, glyphOverflow);
 }
@@ -1178,8 +1178,7 @@ void RenderText::computePreferredLogicalWidths(
             RenderBlock::constructTextRun(this, f, txt + i, 1, styleToUse);
         run.setCharactersLength(len - i);
         ASSERT(run.charactersLength() >= run.length());
-
-        run.setAllowTabs(allowTabs());
+        run.setTabSize(!style()->collapseWhiteSpace(), style()->tabSize());
         run.setXPos(leadWidth + currMaxWidth);
 
         currMaxWidth += f.width(run);
@@ -1609,7 +1608,7 @@ float RenderText::width(unsigned from,
     ASSERT(run.charactersLength() >= run.length());
 
     run.setCharacterScanForCodePath(!canUseSimpleFontCodePath());
-    run.setAllowTabs(allowTabs());
+    run.setTabSize(!style()->collapseWhiteSpace(), style()->tabSize());
     run.setXPos(xPos);
     w = f.width(run, fallbackFonts, glyphOverflow);
   }

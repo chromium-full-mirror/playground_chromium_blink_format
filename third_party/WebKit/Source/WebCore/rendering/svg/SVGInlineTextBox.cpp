@@ -480,8 +480,6 @@ TextRun SVGInlineTextBox::constructTextRun(
 
   TextRun run(
       text->characters() + fragment.characterOffset, fragment.length,
-      false /* allowTabs */
-      ,
       0 /* xPos, only relevant with allowTabs=true */
       ,
       0 /* padding, only relevant for justified text, not relevant for SVG */

@@ -64,7 +64,8 @@ StyleRareInheritedData::StyleRareInheritedData()
       hyphenationLimitBefore(-1),
       hyphenationLimitAfter(-1),
       hyphenationLimitLines(-1),
-      m_lineGrid(RenderStyle::initialLineGrid())
+      m_lineGrid(RenderStyle::initialLineGrid()),
+      m_tabSize(RenderStyle::initialTabSize())
 #if ENABLE(TOUCH_EVENTS)
       ,
       tapHighlightColor(RenderStyle::initialTapHighlightColor())
@@ -119,7 +120,8 @@ StyleRareInheritedData::StyleRareInheritedData(const StyleRareInheritedData& o)
       hyphenationLimitLines(o.hyphenationLimitLines),
       locale(o.locale),
       textEmphasisCustomMark(o.textEmphasisCustomMark),
-      m_lineGrid(o.m_lineGrid)
+      m_lineGrid(o.m_lineGrid),
+      m_tabSize(o.m_tabSize)
 #if ENABLE(TOUCH_EVENTS)
       ,
       tapHighlightColor(o.tapHighlightColor)
@@ -171,8 +173,9 @@ bool StyleRareInheritedData::operator==(const StyleRareInheritedData& o) const {
          hyphenationString == o.hyphenationString && locale == o.locale &&
          textEmphasisCustomMark == o.textEmphasisCustomMark &&
          QuotesData::equal(quotes.get(), o.quotes.get()) &&
-         m_lineGrid == o.m_lineGrid && m_imageRendering == o.m_imageRendering &&
-         m_lineSnap == o.m_lineSnap && m_lineAlign == o.m_lineAlign;
+         m_tabSize == o.m_tabSize && m_lineGrid == o.m_lineGrid &&
+         m_imageRendering == o.m_imageRendering && m_lineSnap == o.m_lineSnap &&
+         m_lineAlign == o.m_lineAlign;
 }
 
 bool StyleRareInheritedData::shadowDataEquivalent(

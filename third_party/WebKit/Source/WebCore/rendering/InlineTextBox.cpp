@@ -1611,10 +1611,10 @@ TextRun InlineTextBox::constructTextRun(
 
   ASSERT(maximumLength >= length);
 
-  TextRun run(characters, length, textRenderer->allowTabs(), textPos(),
-              expansion(), expansionBehavior(), direction(),
-              dirOverride() || style->rtlOrdering() == VisualOrder,
+  TextRun run(characters, length, textPos(), expansion(), expansionBehavior(),
+              direction(), dirOverride() || style->rtlOrdering() == VisualOrder,
               !textRenderer->canUseSimpleFontCodePath());
+  run.setTabSize(!style->collapseWhiteSpace(), style->tabSize());
   if (textRunNeedsRenderingContext(font))
     run.setRenderingContext(SVGTextRunRenderingContext::create(textRenderer));
 

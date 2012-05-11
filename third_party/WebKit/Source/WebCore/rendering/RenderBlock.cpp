@@ -8623,7 +8623,7 @@ TextRun RenderBlock::constructTextRun(RenderObject* context,
       directionalOverride |= isOverride(style->unicodeBidi());
   }
 
-  TextRun run(characters, length, false, 0, 0, expansion, textDirection,
+  TextRun run(characters, length, 0, 0, expansion, textDirection,
               directionalOverride);
   if (textRunNeedsRenderingContext(font))
     run.setRenderingContext(SVGTextRunRenderingContext::create(context));

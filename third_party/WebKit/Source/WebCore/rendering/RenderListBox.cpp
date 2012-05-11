@@ -434,9 +434,7 @@ void RenderListBox::paintItemForeground(PaintInfo& paintInfo,
   ColorSpace colorSpace = itemStyle->colorSpace();
   paintInfo.context->setFillColor(textColor, colorSpace);
 
-  unsigned length = itemText.length();
-  const UChar* string = itemText.characters();
-  TextRun textRun(string, length, false, 0, 0, TextRun::AllowTrailingExpansion,
+  TextRun textRun(itemText, 0, 0, TextRun::AllowTrailingExpansion,
                   itemStyle->direction(), isOverride(itemStyle->unicodeBidi()),
                   true, TextRun::NoRounding);
   Font itemFont = style()->font();

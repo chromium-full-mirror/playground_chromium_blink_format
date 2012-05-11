@@ -110,13 +110,13 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyPageBreakBefore, CSSPropertyPageBreakInside,
     CSSPropertyPointerEvents, CSSPropertyPosition, CSSPropertyResize,
     CSSPropertyRight, CSSPropertySpeak, CSSPropertyTableLayout,
-    CSSPropertyTextAlign, CSSPropertyTextDecoration, CSSPropertyTextIndent,
-    CSSPropertyTextRendering, CSSPropertyTextShadow, CSSPropertyTextOverflow,
-    CSSPropertyTextTransform, CSSPropertyTop, CSSPropertyUnicodeBidi,
-    CSSPropertyVerticalAlign, CSSPropertyVisibility, CSSPropertyWhiteSpace,
-    CSSPropertyWidows, CSSPropertyWidth, CSSPropertyWordBreak,
-    CSSPropertyWordSpacing, CSSPropertyWordWrap, CSSPropertyZIndex,
-    CSSPropertyZoom,
+    CSSPropertyTabSize, CSSPropertyTextAlign, CSSPropertyTextDecoration,
+    CSSPropertyTextIndent, CSSPropertyTextRendering, CSSPropertyTextShadow,
+    CSSPropertyTextOverflow, CSSPropertyTextTransform, CSSPropertyTop,
+    CSSPropertyUnicodeBidi, CSSPropertyVerticalAlign, CSSPropertyVisibility,
+    CSSPropertyWhiteSpace, CSSPropertyWidows, CSSPropertyWidth,
+    CSSPropertyWordBreak, CSSPropertyWordSpacing, CSSPropertyWordWrap,
+    CSSPropertyZIndex, CSSPropertyZoom,
 
     CSSPropertyWebkitAnimationDelay, CSSPropertyWebkitAnimationDirection,
     CSSPropertyWebkitAnimationDuration, CSSPropertyWebkitAnimationFillMode,
@@ -1717,6 +1717,9 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       if (style->hasAutoColumnWidth())
         return cssValuePool().createIdentifierValue(CSSValueAuto);
       return zoomAdjustedPixelValue(style->columnWidth(), style.get());
+    case CSSPropertyTabSize:
+      return cssValuePool().createValue(style->tabSize(),
+                                        CSSPrimitiveValue::CSS_NUMBER);
     case CSSPropertyWebkitRegionBreakAfter:
       return cssValuePool().createValue(style->regionBreakAfter());
     case CSSPropertyWebkitRegionBreakBefore:

@@ -60,7 +60,6 @@ class TextRun {
 
   TextRun(const UChar* c,
           int len,
-          bool allowTabs = false,
           float xpos = 0,
           float expansion = 0,
           ExpansionBehavior expansionBehavior = AllowTrailingExpansion |
@@ -80,7 +79,7 @@ class TextRun {
         ,
         m_expansion(expansion),
         m_expansionBehavior(expansionBehavior),
-        m_allowTabs(allowTabs),
+        m_allowTabs(false),
         m_direction(direction),
         m_directionalOverride(directionalOverride),
         m_characterScanForCodePath(characterScanForCodePath),
@@ -88,11 +87,11 @@ class TextRun {
                            s_allowsRoundingHacks),
         m_applyWordRounding((roundingHacks & WordRounding) &&
                             s_allowsRoundingHacks),
-        m_disableSpacing(false) {
+        m_disableSpacing(false),
+        m_tabSize(0) {
   }
 
   TextRun(const String& s,
-          bool allowTabs = false,
           float xpos = 0,
           float expansion = 0,
           ExpansionBehavior expansionBehavior = AllowTrailingExpansion |
@@ -112,7 +111,7 @@ class TextRun {
         ,
         m_expansion(expansion),
         m_expansionBehavior(expansionBehavior),
-        m_allowTabs(allowTabs),
+        m_allowTabs(false),
         m_direction(direction),
         m_directionalOverride(directionalOverride),
         m_characterScanForCodePath(characterScanForCodePath),
@@ -120,7 +119,8 @@ class TextRun {
                            s_allowsRoundingHacks),
         m_applyWordRounding((roundingHacks & WordRounding) &&
                             s_allowsRoundingHacks),
-        m_disableSpacing(false) {
+        m_disableSpacing(false),
+        m_tabSize(0) {
   }
 
   UChar operator[](int i) const {
@@ -152,7 +152,9 @@ class TextRun {
 #endif
 
   bool allowTabs() const { return m_allowTabs; }
-  void setAllowTabs(bool allowTabs) { m_allowTabs = allowTabs; }
+  unsigned tabSize() const { return m_tabSize; }
+  void setTabSize(bool, unsigned);
+
   float xPos() const { return m_xpos; }
   void setXPos(float xPos) { m_xpos = xPos; }
   float expansion() const { return m_expansion; }
@@ -238,6 +240,7 @@ class TextRun {
 #if ENABLE(SVG)
   float m_horizontalGlyphStretch;
 #endif
+
   float m_expansion;
   ExpansionBehavior m_expansionBehavior : 2;
   unsigned m_allowTabs : 1;
@@ -248,8 +251,14 @@ class TextRun {
   unsigned m_applyRunRounding : 1;
   unsigned m_applyWordRounding : 1;
   unsigned m_disableSpacing : 1;
+  unsigned m_tabSize;
   RefPtr<RenderingContext> m_renderingContext;
 };
+
+inline void TextRun::setTabSize(bool allow, unsigned size) {
+  m_allowTabs = allow;
+  m_tabSize = size;
+}
 }
 
 #endif

@@ -2383,7 +2383,7 @@ static inline float textWidth(RenderText* text,
   ASSERT(run.charactersLength() >= run.length());
 
   run.setCharacterScanForCodePath(!text->canUseSimpleFontCodePath());
-  run.setAllowTabs(!collapseWhiteSpace);
+  run.setTabSize(!collapseWhiteSpace, text->style()->tabSize());
   run.setXPos(xPos);
   return font.width(run);
 }
@@ -2436,7 +2436,7 @@ static void tryHyphenating(RenderText* text,
   run.setCharactersLength(text->textLength() - lastSpace);
   ASSERT(run.charactersLength() >= run.length());
 
-  run.setAllowTabs(!collapseWhiteSpace);
+  run.setTabSize(!collapseWhiteSpace, text->style()->tabSize());
   run.setXPos(xPos + lastSpaceWordSpacing);
 
   unsigned prefixLength = font.offsetForPosition(run, maxPrefixWidth, false);

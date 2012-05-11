@@ -2613,6 +2613,11 @@ StyleBuilder::StyleBuilder() {
                            ETableLayout, &RenderStyle::setTableLayout,
                            ETableLayout,
                            &RenderStyle::initialTableLayout>::createHandler());
+  setPropertyHandler(
+      CSSPropertyTabSize,
+      ApplyPropertyDefault<unsigned, &RenderStyle::tabSize, unsigned,
+                           &RenderStyle::setTabSize, unsigned,
+                           &RenderStyle::initialTabSize>::createHandler());
   setPropertyHandler(CSSPropertyTextAlign,
                      ApplyPropertyTextAlign::createHandler());
   setPropertyHandler(CSSPropertyTextDecoration,

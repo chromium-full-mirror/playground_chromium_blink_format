@@ -497,6 +497,7 @@ StyleDifference RenderStyle::diff(
             other->rareInheritedData->textEmphasisPosition ||
         rareInheritedData->textEmphasisCustomMark !=
             other->rareInheritedData->textEmphasisCustomMark ||
+        rareInheritedData->m_tabSize != other->rareInheritedData->m_tabSize ||
         rareInheritedData->m_lineBoxContain !=
             other->rareInheritedData->m_lineBoxContain ||
         rareInheritedData->m_lineGrid != other->rareInheritedData->m_lineGrid ||
