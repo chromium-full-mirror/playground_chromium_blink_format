@@ -33,6 +33,7 @@
 namespace WebCore {
 
 class ContainerNode;
+class DOMSelection;
 class Element;
 class HTMLMapElement;
 class Node;
@@ -67,6 +68,8 @@ class TreeScope {
   }
   bool hasNodeListCaches() const { return m_numNodeListCaches; }
 
+  DOMSelection* getSelection() const;
+
   // Find first anchor with the given name.
   // First searches for an element with the given ID, but if that fails, then
   // looks
@@ -98,6 +101,8 @@ class TreeScope {
   DocumentOrderedMap m_imageMapsByName;
 
   unsigned m_numNodeListCaches;
+
+  mutable RefPtr<DOMSelection> m_selection;
 };
 
 inline bool TreeScope::hasElementWithId(AtomicStringImpl* id) const {
