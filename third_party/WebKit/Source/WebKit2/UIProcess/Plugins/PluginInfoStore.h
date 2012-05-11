@@ -27,6 +27,7 @@
 #define PluginInfoStore_h
 
 #include "PluginModuleInfo.h"
+#include <wtf/ThreadingPrimitives.h>
 
 namespace WebCore {
 class KURL;
@@ -95,6 +96,8 @@ class PluginInfoStore {
   Vector<String> m_additionalPluginsDirectories;
   Vector<PluginModuleInfo> m_plugins;
   bool m_pluginListIsUpToDate;
+
+  mutable Mutex m_pluginsLock;
 };
 
 }  // namespace WebKit

@@ -66,7 +66,7 @@ struct WebProcessCreationParameters;
 
 typedef GenericCallback<WKDictionaryRef> DictionaryCallback;
 
-class WebContext : public APIObject {
+class WebContext : public APIObject, private CoreIPC::Connection::QueueClient {
  public:
   static const Type APIType = TypeContext;
 
@@ -268,7 +268,7 @@ class WebContext : public APIObject {
                              uint64_t frameID);
 
   // Plugins
-  void getPlugins(bool refresh, Vector<WebCore::PluginInfo>&);
+  void getPlugins(CoreIPC::Connection*, uint64_t requestID, bool refresh);
   void getPluginPath(const String& mimeType,
                      const String& urlString,
                      String& pluginPath,
@@ -324,6 +324,17 @@ class WebContext : public APIObject {
                                        CoreIPC::MessageID,
                                        CoreIPC::ArgumentDecoder*,
                                        OwnPtr<CoreIPC::ArgumentEncoder>&);
+  void didReceiveWebContextMessageOnConnectionWorkQueue(
+      CoreIPC::Connection*,
+      CoreIPC::MessageID,
+      CoreIPC::ArgumentDecoder*,
+      bool& didHandleMessage);
+
+  virtual void didReceiveMessageOnConnectionWorkQueue(
+      CoreIPC::Connection*,
+      CoreIPC::MessageID,
+      CoreIPC::ArgumentDecoder*,
+      bool& didHandleMessage) OVERRIDE;
 
   static void languageChanged(void* context);
   void languageChanged();
@@ -335,6 +346,10 @@ class WebContext : public APIObject {
 
   String localStorageDirectory() const;
   String platformDefaultLocalStorageDirectory() const;
+
+  void handleGetPlugins(uint64_t requestID, bool refresh);
+  void sendDidGetPlugins(uint64_t requestID,
+                         const Vector<WebCore::PluginInfo>&);
 
   ProcessModel m_processModel;
 
@@ -402,6 +417,8 @@ class WebContext : public APIObject {
   bool m_processTerminationEnabled;
 
   HashMap<uint64_t, RefPtr<DictionaryCallback>> m_dictionaryCallbacks;
+
+  WorkQueue m_pluginWorkQueue;
 };
 
 template <typename U>
