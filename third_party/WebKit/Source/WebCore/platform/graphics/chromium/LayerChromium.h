@@ -290,6 +290,7 @@ class LayerChromium : public RefCounted<LayerChromium>,
     return m_layerAnimationController.get();
   }
   void setLayerAnimationController(PassOwnPtr<CCLayerAnimationController>);
+  PassOwnPtr<CCLayerAnimationController> releaseLayerAnimationController();
 
   void setLayerAnimationDelegate(
       CCLayerAnimationDelegate* layerAnimationDelegate) {
