@@ -185,39 +185,33 @@ String crashedPluginText() {
   return String("Plug-in Failure");
 }
 
-String insecurePluginVersionText)(
-{
+String insecurePluginVersionText() {
   notImplemented();
   return String();
 }
 
-String multipleFileUploadText(unsigned numberOfFiles)
-{
+String multipleFileUploadText(unsigned numberOfFiles) {
   return query(WebLocalizedString::MultipleFileUploadText,
                String::number(numberOfFiles));
 }
 
 // Used in FTPDirectoryDocument.cpp
-String unknownFileSizeText()
-{
+String unknownFileSizeText() {
   return String();
 }
 
 // The following two functions are not declared in LocalizedStrings.h.
 // They are used by the menu for the HTML keygen tag.
-String keygenMenuHighGradeKeySize()
-{
+String keygenMenuHighGradeKeySize() {
   return query(WebLocalizedString::KeygenMenuHighGradeKeySize);
 }
 
-String keygenMenuMediumGradeKeySize()
-{
+String keygenMenuMediumGradeKeySize() {
   return query(WebLocalizedString::KeygenMenuMediumGradeKeySize);
 }
 
 // Used in ImageDocument.cpp as the title for pages when that page is an image.
-String imageTitle(const String& filename, const IntSize& size)
-{
+String imageTitle(const String& filename, const IntSize& size) {
   StringBuilder result;
   result.append(filename);
   result.append(" (");
@@ -231,221 +225,248 @@ String imageTitle(const String& filename, const IntSize& size)
 // We don't use these strings, so they return an empty String. We can't just
 // make them asserts because webcore still calls them.
 String contextMenuItemTagOpenLinkInNewWindow() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagDownloadLinkToDisk() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagCopyLinkToClipboard() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagOpenImageInNewWindow() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagDownloadImageToDisk() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagCopyImageToClipboard() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagOpenFrameInNewWindow() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagCopy() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagGoBack() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagGoForward() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagStop() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagReload() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagCut() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagPaste() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagNoGuessesFound() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagIgnoreSpelling() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagLearnSpelling() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagSearchWeb() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagLookUpInDictionary(const String&) {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagOpenLink() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagIgnoreGrammar() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagSpellingMenu() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagCheckSpelling() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagCheckSpellingWhileTyping() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagCheckGrammarWithSpelling() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagFontMenu() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagBold() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagItalic() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagUnderline() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagOutline() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagWritingDirectionMenu() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagTextDirectionMenu() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagDefaultDirection() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagLeftToRight() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagRightToLeft() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagInspectElement() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagShowSpellingPanel(bool show) {
-  return String(); }
+  return String();
+}
 String mediaElementLiveBroadcastStateText() {
-  return String(); }
+  return String();
+}
 String mediaElementLoadingStateText() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagOpenVideoInNewWindow() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagOpenAudioInNewWindow() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagCopyVideoLinkToClipboard() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagCopyAudioLinkToClipboard() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagToggleMediaControls() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagToggleMediaLoop() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagEnterVideoFullscreen() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagMediaPlay() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagMediaPause() {
-  return String(); }
+  return String();
+}
 String contextMenuItemTagMediaMute() {
-  return String(); }
+  return String();
+}
 
-String localizedMediaControlElementString(const String& /*name*/)
-{
+String localizedMediaControlElementString(const String& /*name*/) {
   // FIXME: to be fixed.
   return String();
 }
 
-String localizedMediaControlElementHelpText(const String& /*name*/)
-{
+String localizedMediaControlElementHelpText(const String& /*name*/) {
   // FIXME: to be fixed.
   return String();
 }
 
-String localizedMediaTimeDescription(float /*time*/)
-{
+String localizedMediaTimeDescription(float /*time*/) {
   // FIXME: to be fixed.
   return String();
 }
 
-String validationMessageValueMissingText()
-{
+String validationMessageValueMissingText() {
   return query(WebLocalizedString::ValidationValueMissing);
 }
 
-String validationMessageValueMissingForCheckboxText()
-{
+String validationMessageValueMissingForCheckboxText() {
   return query(WebLocalizedString::ValidationValueMissingForCheckbox);
 }
 
-String validationMessageValueMissingForFileText()
-{
+String validationMessageValueMissingForFileText() {
   return query(WebLocalizedString::ValidationValueMissingForFile);
 }
 
-String validationMessageValueMissingForMultipleFileText()
-{
+String validationMessageValueMissingForMultipleFileText() {
   return query(WebLocalizedString::ValidationValueMissingForMultipleFile);
 }
 
-String validationMessageValueMissingForRadioText()
-{
+String validationMessageValueMissingForRadioText() {
   return query(WebLocalizedString::ValidationValueMissingForRadio);
 }
 
-String validationMessageValueMissingForSelectText()
-{
+String validationMessageValueMissingForSelectText() {
   return query(WebLocalizedString::ValidationValueMissingForSelect);
 }
 
-String validationMessageTypeMismatchText()
-{
+String validationMessageTypeMismatchText() {
   return query(WebLocalizedString::ValidationTypeMismatch);
 }
 
-String validationMessageTypeMismatchForEmailText()
-{
+String validationMessageTypeMismatchForEmailText() {
   return query(WebLocalizedString::ValidationTypeMismatchForEmail);
 }
 
-String validationMessageTypeMismatchForMultipleEmailText()
-{
+String validationMessageTypeMismatchForMultipleEmailText() {
   return query(WebLocalizedString::ValidationTypeMismatchForMultipleEmail);
 }
 
-String validationMessageTypeMismatchForURLText()
-{
+String validationMessageTypeMismatchForURLText() {
   return query(WebLocalizedString::ValidationTypeMismatchForURL);
 }
 
-String validationMessagePatternMismatchText()
-{
+String validationMessagePatternMismatchText() {
   return query(WebLocalizedString::ValidationPatternMismatch);
 }
 
-String validationMessageTooLongText(int valueLength, int maxLength)
-{
+String validationMessageTooLongText(int valueLength, int maxLength) {
   return query(WebLocalizedString::ValidationTooLong,
                String::number(valueLength), String::number(maxLength));
 }
 
-String validationMessageRangeUnderflowText(const String& minimum)
-{
+String validationMessageRangeUnderflowText(const String& minimum) {
   return query(WebLocalizedString::ValidationRangeUnderflow, minimum);
 }
 
-String validationMessageRangeOverflowText(const String& maximum)
-{
+String validationMessageRangeOverflowText(const String& maximum) {
   return query(WebLocalizedString::ValidationRangeOverflow, maximum);
 }
 
-String validationMessageStepMismatchText(const String& base, const String& step)
-{
+String validationMessageStepMismatchText(const String& base,
+                                         const String& step) {
   return query(WebLocalizedString::ValidationStepMismatch, base, step);
 }
 
 #if ENABLE(CALENDAR_PICKER)
-String calendarTodayText()
-{
+String calendarTodayText() {
   return query(WebLocalizedString::CalendarToday);
 }
 
-String calendarClearText()
-{
+String calendarClearText() {
   return query(WebLocalizedString::CalendarClear);
 }
 
-String dateFormatYearText()
-{
+String dateFormatYearText() {
   return query(WebLocalizedString::DateFormatYearLabel);
 }
 
-String dateFormatMonthText()
-{
+String dateFormatMonthText() {
   return query(WebLocalizedString::DateFormatMonthLabel);
 }
 
-String dateFormatDayInMonthText()
-{
+String dateFormatDayInMonthText() {
   return query(WebLocalizedString::DateFormatDayInMonthLabel);
 }
 #endif
