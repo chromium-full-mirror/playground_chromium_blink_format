@@ -1525,7 +1525,7 @@ Element* Node::enclosingBlockFlowElement() const {
 bool Node::isRootEditableElement() const {
   return rendererIsEditable() && isElementNode() &&
          (!parentNode() || !parentNode()->rendererIsEditable() ||
-          hasTagName(bodyTag));
+          !parentNode()->isElementNode() || hasTagName(bodyTag));
 }
 
 Element* Node::rootEditableElement(EditableType editableType) const {
