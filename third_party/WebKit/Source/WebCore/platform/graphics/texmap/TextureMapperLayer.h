@@ -99,7 +99,8 @@ class TextureMapperLayer : public TextureMapperAnimationClient {
         m_opacity(1),
         m_centerZ(0),
         m_shouldUpdateBackingStoreFromLayer(true),
-        m_textureMapper(0) {}
+        m_textureMapper(0),
+        m_debugBorderWidth(0) {}
 
   virtual ~TextureMapperLayer();
 
@@ -130,6 +131,8 @@ class TextureMapperLayer : public TextureMapperAnimationClient {
   void setScrollPositionDeltaIfNeeded(const IntPoint&);
   void setFixedToViewport(bool fixed) { m_fixedToViewport = fixed; }
 
+  void setDebugBorder(const Color&, float width);
+
  private:
   TextureMapperLayer* rootLayer();
   void computeTransformsRecursive();
@@ -158,7 +161,7 @@ class TextureMapperLayer : public TextureMapperAnimationClient {
   void paintSelf(const TextureMapperPaintOptions&);
   void paintSelfAndChildren(const TextureMapperPaintOptions&);
   void paintSelfAndChildrenWithReplica(const TextureMapperPaintOptions&);
-  void updateBackingStore(TextureMapper*, GraphicsLayer*);
+  void updateBackingStore(TextureMapper*, GraphicsLayerTextureMapper*);
 
   void syncAnimations();
   bool isVisible() const;
@@ -233,6 +236,8 @@ class TextureMapperLayer : public TextureMapperAnimationClient {
   TextureMapperAnimations m_animations;
   IntPoint m_scrollPositionDelta;
   bool m_fixedToViewport;
+  Color m_debugBorderColor;
+  float m_debugBorderWidth;
 };
 
 TextureMapperLayer* toTextureMapperLayer(GraphicsLayer*);

@@ -45,6 +45,11 @@ class TextureMapperGL : public TextureMapper {
   typedef int Flags;
 
   // reimps from TextureMapper
+  virtual void drawBorder(
+      const Color&,
+      float borderWidth,
+      const FloatRect& targetRect,
+      const TransformationMatrix& modelViewMatrix = TransformationMatrix());
   virtual void drawTexture(const BitmapTexture&,
                            const FloatRect&,
                            const TransformationMatrix&,
@@ -101,6 +106,11 @@ class TextureMapperGL : public TextureMapper {
     Vector<ClipState> clipStack;
   };
 
+  void drawRect(const FloatRect& targetRect,
+                const TransformationMatrix& modelViewMatrix,
+                TextureMapperShaderProgram*,
+                GLenum drawingMode,
+                bool needsBlending);
   bool beginScissorClip(const TransformationMatrix&, const FloatRect&);
   void bindDefaultSurface();
   ClipStack& clipStack();

@@ -56,6 +56,11 @@ class BitmapTextureImageBuffer : public BitmapTexture {
 
 class TextureMapperImageBuffer : public TextureMapper {
  public:
+  virtual void drawBorder(
+      const Color& color,
+      float borderWidth,
+      const FloatRect& targetRect,
+      const TransformationMatrix& modelViewMatrix = TransformationMatrix()){};
   virtual void drawTexture(const BitmapTexture&,
                            const FloatRect& targetRect,
                            const TransformationMatrix&,

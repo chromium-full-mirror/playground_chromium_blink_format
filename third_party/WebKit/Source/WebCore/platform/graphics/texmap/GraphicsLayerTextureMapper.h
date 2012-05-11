@@ -98,6 +98,8 @@ class GraphicsLayerTextureMapper : public GraphicsLayer {
     return enclosingIntRect(m_needsDisplayRect);
   }
 
+  virtual void setDebugBorder(const Color&, float width);
+
 #if ENABLE(CSS_FILTERS)
   virtual bool setFilters(const FilterOperations&);
 #endif

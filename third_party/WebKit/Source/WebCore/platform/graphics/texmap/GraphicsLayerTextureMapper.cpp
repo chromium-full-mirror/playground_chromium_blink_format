@@ -24,6 +24,12 @@
 
 namespace WebCore {
 
+PassOwnPtr<GraphicsLayer> GraphicsLayer::create(GraphicsLayerClient* client) {
+  if (s_graphicsLayerFactory)
+    return (*s_graphicsLayerFactory)(client);
+  return adoptPtr(new GraphicsLayerTextureMapper(client));
+}
+
 GraphicsLayerTextureMapper::GraphicsLayerTextureMapper(
     GraphicsLayerClient* client)
     : GraphicsLayer(client),
@@ -367,10 +373,9 @@ void GraphicsLayerTextureMapper::animationStartedTimerFired(
   client()->notifyAnimationStarted(this, /* DOM time */ WTF::currentTime());
 }
 
-PassOwnPtr<GraphicsLayer> GraphicsLayer::create(GraphicsLayerClient* client) {
-  if (s_graphicsLayerFactory)
-    return (*s_graphicsLayerFactory)(client);
-  return adoptPtr(new GraphicsLayerTextureMapper(client));
+void GraphicsLayerTextureMapper::setDebugBorder(const Color& color,
+                                                float width) {
+  m_layer->setDebugBorder(color, width);
 }
 
 #if ENABLE(CSS_FILTERS)

@@ -124,6 +124,11 @@ class TextureMapper {
       AccelerationMode newMode = SoftwareMode);
   virtual ~TextureMapper() {}
 
+  virtual void drawBorder(
+      const Color&,
+      float borderWidth,
+      const FloatRect& targetRect,
+      const TransformationMatrix& modelViewMatrix = TransformationMatrix()) = 0;
   virtual void drawTexture(
       const BitmapTexture&,
       const FloatRect& target,
