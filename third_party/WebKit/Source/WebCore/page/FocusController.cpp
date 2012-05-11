@@ -686,8 +686,7 @@ bool FocusController::setFocusedNode(Node* node,
     return true;
 
   // FIXME: Might want to disable this check for caretBrowsing
-  if (oldFocusedNode &&
-      oldFocusedNode->rootEditableElement() == oldFocusedNode &&
+  if (oldFocusedNode && oldFocusedNode->isRootEditableElement() &&
       !relinquishesEditingFocus(oldFocusedNode))
     return false;
 
