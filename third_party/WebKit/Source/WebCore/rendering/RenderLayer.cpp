@@ -3161,7 +3161,8 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
              !backing()->paintsIntoCompositedAncestor() &&
              !shouldDoSoftwarePaint(
                  this, paintFlags & PaintLayerPaintingReflection) &&
-             !rootLayer->containsDirtyOverlayScrollbars()) {
+             !(rootLayer->containsDirtyOverlayScrollbars() &&
+               (paintFlags & PaintLayerPaintingOverlayScrollbars))) {
       // If this RenderLayer should paint into its backing, that will be done
       // via RenderLayerBacking::paintIntoLayer().
       return;
