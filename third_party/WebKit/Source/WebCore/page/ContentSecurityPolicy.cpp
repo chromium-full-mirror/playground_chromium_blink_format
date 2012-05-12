@@ -513,7 +513,7 @@ class CSPDirectiveList {
   bool allowStyleFromSource(const KURL&) const;
   bool allowFontFromSource(const KURL&) const;
   bool allowMediaFromSource(const KURL&) const;
-  bool allowConnectFromSource(const KURL&) const;
+  bool allowConnectToSource(const KURL&) const;
 
  private:
   explicit CSPDirectiveList(ScriptExecutionContext*);
@@ -564,7 +564,7 @@ class CSPDirectiveList {
   OwnPtr<CSPDirective> m_mediaSrc;
   OwnPtr<CSPDirective> m_connectSrc;
 
-  Vector<KURL> m_reportURLs;
+  Vector<KURL> m_reportURIs;
 };
 
 CSPDirectiveList::CSPDirectiveList(
@@ -605,7 +605,7 @@ void CSPDirectiveList::reportViolation(const String& directiveText,
   m_scriptExecutionContext->addConsoleMessage(JSMessageSource, LogMessageType,
                                               ErrorMessageLevel, message);
 
-  if (m_reportURLs.isEmpty())
+  if (m_reportURIs.isEmpty())
     return;
 
   // FIXME: Support sending reports from worker.
@@ -648,8 +648,8 @@ void CSPDirectiveList::reportViolation(const String& directiveText,
   RefPtr<FormData> report =
       FormData::create(reportObject->toJSONString().utf8());
 
-  for (size_t i = 0; i < m_reportURLs.size(); ++i)
-    PingLoader::reportContentSecurityPolicyViolation(frame, m_reportURLs[i],
+  for (size_t i = 0; i < m_reportURIs.size(); ++i)
+    PingLoader::reportContentSecurityPolicyViolation(frame, m_reportURIs[i],
                                                      report);
 }
 
@@ -785,7 +785,7 @@ bool CSPDirectiveList::allowMediaFromSource(const KURL& url) const {
                                        url, type);
 }
 
-bool CSPDirectiveList::allowConnectFromSource(const KURL& url) const {
+bool CSPDirectiveList::allowConnectToSource(const KURL& url) const {
   DEFINE_STATIC_LOCAL(String, type, ("connect"));
   return checkSourceAndReportViolation(operativeDirective(m_connectSrc.get()),
                                        url, type);
@@ -873,7 +873,7 @@ void CSPDirectiveList::parseReportURI(const String& value) {
 
     if (urlBegin < position) {
       String url = String(urlBegin, position - urlBegin);
-      m_reportURLs.append(m_scriptExecutionContext->completeURL(url));
+      m_reportURIs.append(m_scriptExecutionContext->completeURL(url));
     }
   }
 }
@@ -926,7 +926,7 @@ void CSPDirectiveList::addDirective(const String& name, const String& value) {
     m_connectSrc = createCSPDirective(name, value);
   else if (!m_haveSandboxPolicy && equalIgnoringCase(name, sandbox))
     applySandboxPolicy(value);
-  else if (m_reportURLs.isEmpty() && equalIgnoringCase(name, reportURI))
+  else if (m_reportURIs.isEmpty() && equalIgnoringCase(name, reportURI))
     parseReportURI(value);
   else
     logUnrecognizedDirective(name);
@@ -1041,8 +1041,8 @@ bool ContentSecurityPolicy::allowMediaFromSource(const KURL& url) const {
                                                                  url);
 }
 
-bool ContentSecurityPolicy::allowConnectFromSource(const KURL& url) const {
-  return isAllowedByAll<&CSPDirectiveList::allowConnectFromSource>(m_policies,
-                                                                   url);
+bool ContentSecurityPolicy::allowConnectToSource(const KURL& url) const {
+  return isAllowedByAll<&CSPDirectiveList::allowConnectToSource>(m_policies,
+                                                                 url);
 }
 }

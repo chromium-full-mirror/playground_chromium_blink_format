@@ -509,9 +509,8 @@ void XMLHttpRequest::open(const String& method,
     return;
   }
 
-  if (!scriptExecutionContext()
-           ->contentSecurityPolicy()
-           ->allowConnectFromSource(url)) {
+  if (!scriptExecutionContext()->contentSecurityPolicy()->allowConnectToSource(
+          url)) {
     // FIXME: Should this be throwing an exception?
     ec = SECURITY_ERR;
     return;
