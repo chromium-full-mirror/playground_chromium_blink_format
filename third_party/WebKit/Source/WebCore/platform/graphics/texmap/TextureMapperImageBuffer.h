@@ -56,35 +56,40 @@ class BitmapTextureImageBuffer : public BitmapTexture {
 
 class TextureMapperImageBuffer : public TextureMapper {
  public:
-  virtual void drawBorder(
-      const Color& color,
-      float borderWidth,
-      const FloatRect& targetRect,
-      const TransformationMatrix& modelViewMatrix = TransformationMatrix()){};
+  static PassOwnPtr<TextureMapper> create() {
+    return adoptPtr(new TextureMapperImageBuffer);
+  }
+
+  // TextureMapper implementation
+  virtual void drawBorder(const Color& color,
+                          float borderWidth,
+                          const FloatRect& targetRect,
+                          const TransformationMatrix& modelViewMatrix =
+                              TransformationMatrix()) OVERRIDE{};
   virtual void drawTexture(const BitmapTexture&,
                            const FloatRect& targetRect,
                            const TransformationMatrix&,
                            float opacity,
-                           const BitmapTexture* maskTexture);
-  virtual void beginClip(const TransformationMatrix&, const FloatRect&);
-  virtual void bindSurface(BitmapTexture* surface) {
+                           const BitmapTexture* maskTexture) OVERRIDE;
+  virtual void beginClip(const TransformationMatrix&,
+                         const FloatRect&) OVERRIDE;
+  virtual void bindSurface(BitmapTexture* surface) OVERRIDE {
     m_currentSurface = surface;
   }
-  virtual void endClip() { graphicsContext()->restore(); }
-  static PassOwnPtr<TextureMapper> create() {
-    return adoptPtr(new TextureMapperImageBuffer);
-  }
-  PassRefPtr<BitmapTexture> createTexture() {
+  virtual void endClip() OVERRIDE { graphicsContext()->restore(); }
+  virtual PassRefPtr<BitmapTexture> createTexture() OVERRIDE {
     return BitmapTextureImageBuffer::create();
   }
+  virtual AccelerationMode accelerationMode() const OVERRIDE {
+    return SoftwareMode;
+  }
+
   inline GraphicsContext* currentContext() {
     return m_currentSurface
                ? static_cast<BitmapTextureImageBuffer*>(m_currentSurface.get())
                      ->graphicsContext()
                : graphicsContext();
   }
-
-  virtual AccelerationMode accelerationMode() const { return SoftwareMode; }
 
  private:
   RefPtr<BitmapTexture> m_currentSurface;

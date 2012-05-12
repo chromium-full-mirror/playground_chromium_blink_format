@@ -387,10 +387,6 @@ void TextureMapperGL::drawTexture(uint32_t texture,
            needsBlending);
 }
 
-const char* TextureMapperGL::type() const {
-  return "OpenGL";
-}
-
 bool BitmapTextureGL::canReuseWith(const IntSize& contentsSize, Flags) {
   return contentsSize == m_textureSize;
 }
