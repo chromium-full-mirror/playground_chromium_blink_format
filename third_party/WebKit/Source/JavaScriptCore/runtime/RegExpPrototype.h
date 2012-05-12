@@ -59,11 +59,11 @@ class RegExpPrototype : public RegExpObject {
  private:
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier&,
+                                 PropertyName,
                                  PropertySlot&);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
-                                       const Identifier&,
+                                       PropertyName,
                                        PropertyDescriptor&);
 };
 

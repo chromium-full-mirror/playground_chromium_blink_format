@@ -48,11 +48,11 @@ class StringPrototype : public StringObject {
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier& propertyName,
+                                 PropertyName,
                                  PropertySlot&);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
-                                       const Identifier&,
+                                       PropertyName,
                                        PropertyDescriptor&);
 
   static Structure* createStructure(JSGlobalData& globalData,

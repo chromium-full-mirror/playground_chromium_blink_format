@@ -45,11 +45,11 @@ class JSTestEventTarget : public JSDOMWrapper {
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier& propertyName,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier& propertyName,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static bool getOwnPropertySlotByIndex(JSC::JSCell*,
                                         JSC::ExecState*,
@@ -105,10 +105,10 @@ class JSTestEventTarget : public JSDOMWrapper {
  private:
   static bool canGetItemsForName(JSC::ExecState*,
                                  TestEventTarget*,
-                                 const JSC::Identifier&);
+                                 JSC::PropertyName);
   static JSC::JSValue nameGetter(JSC::ExecState*,
                                  JSC::JSValue,
-                                 const JSC::Identifier&);
+                                 JSC::PropertyName);
 };
 
 class JSTestEventTargetOwner : public JSC::WeakHandleOwner {
@@ -147,11 +147,11 @@ class JSTestEventTargetPrototype : public JSC::JSNonFinalObject {
   static const JSC::ClassInfo s_info;
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier&,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier&,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSGlobalObject* globalObject,
@@ -192,11 +192,11 @@ class JSTestEventTargetConstructor : public DOMConstructorObject {
 
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier&,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier&,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
@@ -227,7 +227,7 @@ jsTestEventTargetPrototypeFunctionDispatchEvent(JSC::ExecState*);
 
 JSC::JSValue jsTestEventTargetConstructor(JSC::ExecState*,
                                           JSC::JSValue,
-                                          const JSC::Identifier&);
+                                          JSC::PropertyName);
 
 }  // namespace WebCore
 

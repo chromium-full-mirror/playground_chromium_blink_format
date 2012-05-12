@@ -45,11 +45,11 @@ class JSFloat64Array : public JSArrayBufferView {
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier& propertyName,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier& propertyName,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static bool getOwnPropertySlotByIndex(JSC::JSCell*,
                                         JSC::ExecState*,
@@ -57,7 +57,7 @@ class JSFloat64Array : public JSArrayBufferView {
                                         JSC::PropertySlot&);
   static void put(JSC::JSCell*,
                   JSC::ExecState*,
-                  const JSC::Identifier& propertyName,
+                  JSC::PropertyName,
                   JSC::JSValue,
                   JSC::PutPropertySlot&);
   static void putByIndex(JSC::JSCell*,
@@ -119,11 +119,11 @@ class JSFloat64ArrayPrototype : public JSC::JSNonFinalObject {
   static const JSC::ClassInfo s_info;
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier&,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier&,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSGlobalObject* globalObject,
@@ -163,11 +163,11 @@ class JSFloat64ArrayConstructor : public DOMConstructorObject {
 
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier&,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier&,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
@@ -195,7 +195,7 @@ jsFloat64ArrayPrototypeFunctionFoo(JSC::ExecState*);
 
 JSC::JSValue jsFloat64ArrayConstructor(JSC::ExecState*,
                                        JSC::JSValue,
-                                       const JSC::Identifier&);
+                                       JSC::PropertyName);
 
 }  // namespace WebCore
 

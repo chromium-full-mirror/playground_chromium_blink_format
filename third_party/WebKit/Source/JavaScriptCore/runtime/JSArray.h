@@ -178,13 +178,13 @@ class JSArray : public JSNonFinalObject {
 
   JS_EXPORT_PRIVATE static bool defineOwnProperty(JSObject*,
                                                   ExecState*,
-                                                  const Identifier&,
+                                                  PropertyName,
                                                   PropertyDescriptor&,
                                                   bool throwException);
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier&,
+                                 PropertyName,
                                  PropertySlot&);
   JS_EXPORT_PRIVATE static bool getOwnPropertySlotByIndex(JSCell*,
                                                           ExecState*,
@@ -192,7 +192,7 @@ class JSArray : public JSNonFinalObject {
                                                           PropertySlot&);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
-                                       const Identifier&,
+                                       PropertyName,
                                        PropertyDescriptor&);
   static void putByIndex(JSCell*,
                          ExecState*,
@@ -317,15 +317,9 @@ class JSArray : public JSNonFinalObject {
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | OverridesVisitChildren |
       OverridesGetPropertyNames | JSObject::StructureFlags;
-  static void put(JSCell*,
-                  ExecState*,
-                  const Identifier& propertyName,
-                  JSValue,
-                  PutPropertySlot&);
+  static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
 
-  static bool deleteProperty(JSCell*,
-                             ExecState*,
-                             const Identifier& propertyName);
+  static bool deleteProperty(JSCell*, ExecState*, PropertyName);
   static bool deletePropertyByIndex(JSCell*, ExecState*, unsigned propertyName);
   static void getOwnPropertyNames(JSObject*,
                                   ExecState*,
@@ -428,16 +422,6 @@ inline bool isJSArray(JSCell* cell) {
 }
 inline bool isJSArray(JSValue v) {
   return v.isCell() && isJSArray(v.asCell());
-}
-
-// Rule from ECMA 15.2 about what an array index is.
-// Must exactly match string form of an unsigned integer, and be less than 2^32
-// - 1.
-inline unsigned Identifier::toArrayIndex(bool& ok) const {
-  unsigned i = toUInt32(ok);
-  if (ok && i >= 0xFFFFFFFFU)
-    ok = false;
-  return i;
 }
 
 // The definition of MAX_STORAGE_VECTOR_LENGTH is dependant on the definition

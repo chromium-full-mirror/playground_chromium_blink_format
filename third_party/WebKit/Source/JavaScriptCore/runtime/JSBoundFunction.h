@@ -43,7 +43,7 @@ class JSBoundFunction : public JSFunction {
                                  JSValue boundThis,
                                  JSValue boundArgs,
                                  int,
-                                 const Identifier&);
+                                 const UString&);
 
   static bool hasInstance(JSObject*, ExecState*, JSValue, JSValue proto);
 
@@ -75,7 +75,7 @@ class JSBoundFunction : public JSFunction {
                   JSValue boundThis,
                   JSValue boundArgs);
 
-  void finishCreation(ExecState*, NativeExecutable*, int, const Identifier&);
+  void finishCreation(ExecState*, NativeExecutable*, int, const UString&);
 
   WriteBarrier<JSObject> m_targetFunction;
   WriteBarrier<Unknown> m_boundThis;

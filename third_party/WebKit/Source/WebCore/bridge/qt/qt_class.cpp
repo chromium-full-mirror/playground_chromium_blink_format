@@ -62,7 +62,7 @@ const char* QtClass::name() const {
 // identifier.
 JSValue QtClass::fallbackObject(ExecState* exec,
                                 Instance* inst,
-                                const Identifier& identifier) {
+                                PropertyName identifier) {
   QtInstance* qtinst = static_cast<QtInstance*>(inst);
 
   const UString& ustring = identifier.ustring();
@@ -86,8 +86,7 @@ JSValue QtClass::fallbackObject(ExecState* exec,
     QMetaMethod m = m_metaObject->method(index);
     if (m.access() != QMetaMethod::Private) {
       QtRuntimeMetaMethod* val = QtRuntimeMetaMethod::create(
-          exec, identifier, static_cast<QtInstance*>(inst), index, normal,
-          false);
+          exec, ustring, static_cast<QtInstance*>(inst), index, normal, false);
       qtinst->m_methods.insert(
           name, WriteBarrier<JSObject>(exec->globalData(),
                                        qtinst->createRuntimeObject(exec), val));
@@ -113,8 +112,7 @@ JSValue QtClass::fallbackObject(ExecState* exec,
     if (normal == m.name()) {
 #endif
       QtRuntimeMetaMethod* val = QtRuntimeMetaMethod::create(
-          exec, identifier, static_cast<QtInstance*>(inst), index, normal,
-          false);
+          exec, ustring, static_cast<QtInstance*>(inst), index, normal, false);
       qtinst->m_methods.insert(
           name, WriteBarrier<JSObject>(exec->globalData(),
                                        qtinst->createRuntimeObject(exec), val));
@@ -126,15 +124,14 @@ JSValue QtClass::fallbackObject(ExecState* exec,
 }
 
 // This functionality is handled by the fallback case above...
-MethodList QtClass::methodsNamed(const Identifier&, Instance*) const {
+MethodList QtClass::methodsNamed(PropertyName, Instance*) const {
   return MethodList();
 }
 
 // ### we may end up with a different search order than QtScript by not
 // folding this code into the fallbackMethod above, but Fields propagate out
 // of the binding code
-Field* QtClass::fieldNamed(const Identifier& identifier,
-                           Instance* instance) const {
+Field* QtClass::fieldNamed(PropertyName identifier, Instance* instance) const {
   // Check static properties first
   QtInstance* qtinst = static_cast<QtInstance*>(instance);
 

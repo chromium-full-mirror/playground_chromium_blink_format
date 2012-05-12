@@ -60,8 +60,8 @@ class JSFunction : public JSNonFinalObject {
       ExecState*,
       JSGlobalObject*,
       int length,
-      const Identifier& name,
-      NativeFunction nativeFunction,
+      const UString& name,
+      NativeFunction,
       Intrinsic = NoIntrinsic,
       NativeFunction nativeConstructor = callHostFunctionAsConstructor);
 
@@ -149,18 +149,18 @@ class JSFunction : public JSNonFinalObject {
   void finishCreation(ExecState*,
                       NativeExecutable*,
                       int length,
-                      const Identifier& name);
+                      const UString& name);
   void finishCreation(ExecState*, FunctionExecutable*, ScopeChainNode*);
 
   Structure* cacheInheritorID(ExecState*);
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier&,
+                                 PropertyName,
                                  PropertySlot&);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
-                                       const Identifier&,
+                                       PropertyName,
                                        PropertyDescriptor&);
   static void getOwnPropertyNames(JSObject*,
                                   ExecState*,
@@ -168,19 +168,13 @@ class JSFunction : public JSNonFinalObject {
                                   EnumerationMode = ExcludeDontEnumProperties);
   static bool defineOwnProperty(JSObject*,
                                 ExecState*,
-                                const Identifier& propertyName,
+                                PropertyName,
                                 PropertyDescriptor&,
                                 bool shouldThrow);
 
-  static void put(JSCell*,
-                  ExecState*,
-                  const Identifier& propertyName,
-                  JSValue,
-                  PutPropertySlot&);
+  static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
 
-  static bool deleteProperty(JSCell*,
-                             ExecState*,
-                             const Identifier& propertyName);
+  static bool deleteProperty(JSCell*, ExecState*, PropertyName);
 
   static void visitChildren(JSCell*, SlotVisitor&);
 
@@ -189,9 +183,9 @@ class JSFunction : public JSNonFinalObject {
 
   JS_EXPORT_PRIVATE bool isHostFunctionNonInline() const;
 
-  static JSValue argumentsGetter(ExecState*, JSValue, const Identifier&);
-  static JSValue callerGetter(ExecState*, JSValue, const Identifier&);
-  static JSValue lengthGetter(ExecState*, JSValue, const Identifier&);
+  static JSValue argumentsGetter(ExecState*, JSValue, PropertyName);
+  static JSValue callerGetter(ExecState*, JSValue, PropertyName);
+  static JSValue lengthGetter(ExecState*, JSValue, PropertyName);
 
   WriteBarrier<ExecutableBase> m_executable;
   WriteBarrier<ScopeChainNode> m_scopeChain;

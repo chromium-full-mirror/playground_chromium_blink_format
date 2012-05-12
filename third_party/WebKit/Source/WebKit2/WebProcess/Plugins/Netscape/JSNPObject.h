@@ -98,21 +98,19 @@ class JSNPObject : public JSC::JSNonFinalObject {
 
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier& propertyName,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier& propertyName,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static void put(JSC::JSCell*,
                   JSC::ExecState*,
-                  const JSC::Identifier& propertyName,
+                  JSC::PropertyName,
                   JSC::JSValue,
                   JSC::PutPropertySlot&);
 
-  static bool deleteProperty(JSC::JSCell*,
-                             JSC::ExecState*,
-                             const JSC::Identifier& propertyName);
+  static bool deleteProperty(JSC::JSCell*, JSC::ExecState*, JSC::PropertyName);
   static bool deletePropertyByIndex(JSC::JSCell*,
                                     JSC::ExecState*,
                                     unsigned propertyName);
@@ -126,10 +124,10 @@ class JSNPObject : public JSC::JSNonFinalObject {
 
   static JSC::JSValue propertyGetter(JSC::ExecState*,
                                      JSC::JSValue,
-                                     const JSC::Identifier&);
+                                     JSC::PropertyName);
   static JSC::JSValue methodGetter(JSC::ExecState*,
                                    JSC::JSValue,
-                                   const JSC::Identifier&);
+                                   JSC::PropertyName);
   static JSC::JSObject* throwInvalidAccessError(JSC::ExecState*);
 
   NPRuntimeObjectMap* m_objectMap;

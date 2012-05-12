@@ -105,7 +105,7 @@ JSObject* pluginScriptObject(ExecState* exec, JSHTMLElement* jsHTMLElement) {
 
 JSValue runtimeObjectPropertyGetter(ExecState* exec,
                                     JSValue slotBase,
-                                    const Identifier& propertyName) {
+                                    PropertyName propertyName) {
   JSHTMLElement* element = jsCast<JSHTMLElement*>(asObject(slotBase));
   JSObject* scriptObject = pluginScriptObject(exec, element);
   if (!scriptObject)
@@ -115,7 +115,7 @@ JSValue runtimeObjectPropertyGetter(ExecState* exec,
 }
 
 bool runtimeObjectCustomGetOwnPropertySlot(ExecState* exec,
-                                           const Identifier& propertyName,
+                                           PropertyName propertyName,
                                            PropertySlot& slot,
                                            JSHTMLElement* element) {
   JSObject* scriptObject = pluginScriptObject(exec, element);
@@ -129,7 +129,7 @@ bool runtimeObjectCustomGetOwnPropertySlot(ExecState* exec,
 }
 
 bool runtimeObjectCustomGetOwnPropertyDescriptor(ExecState* exec,
-                                                 const Identifier& propertyName,
+                                                 PropertyName propertyName,
                                                  PropertyDescriptor& descriptor,
                                                  JSHTMLElement* element) {
   JSObject* scriptObject = pluginScriptObject(exec, element);
@@ -148,7 +148,7 @@ bool runtimeObjectCustomGetOwnPropertyDescriptor(ExecState* exec,
 }
 
 bool runtimeObjectCustomPut(ExecState* exec,
-                            const Identifier& propertyName,
+                            PropertyName propertyName,
                             JSValue value,
                             JSHTMLElement* element,
                             PutPropertySlot& slot) {

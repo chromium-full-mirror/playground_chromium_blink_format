@@ -66,9 +66,9 @@ class Class {
 
  public:
   Class() {}
-  virtual MethodList methodsNamed(const Identifier&, Instance*) const = 0;
-  virtual Field* fieldNamed(const Identifier&, Instance*) const = 0;
-  virtual JSValue fallbackObject(ExecState*, Instance*, const Identifier&) {
+  virtual MethodList methodsNamed(PropertyName, Instance*) const = 0;
+  virtual Field* fieldNamed(PropertyName, Instance*) const = 0;
+  virtual JSValue fallbackObject(ExecState*, Instance*, PropertyName) {
     return jsUndefined();
   }
 
@@ -95,14 +95,11 @@ class Instance : public RefCounted<Instance> {
   void willInvalidateRuntimeObject();
 
   // Returns false if the value was not set successfully.
-  virtual bool setValueOfUndefinedField(ExecState*,
-                                        const Identifier&,
-                                        JSValue) {
+  virtual bool setValueOfUndefinedField(ExecState*, PropertyName, JSValue) {
     return false;
   }
 
-  virtual JSValue getMethod(ExecState* exec,
-                            const Identifier& propertyName) = 0;
+  virtual JSValue getMethod(ExecState*, PropertyName) = 0;
   virtual JSValue invokeMethod(ExecState*, RuntimeMethod* method) = 0;
 
   virtual bool supportsInvokeDefaultMethod() const { return false; }
@@ -125,19 +122,19 @@ class Instance : public RefCounted<Instance> {
 
   virtual bool getOwnPropertySlot(JSObject*,
                                   ExecState*,
-                                  const Identifier&,
+                                  PropertyName,
                                   PropertySlot&) {
     return false;
   }
   virtual bool getOwnPropertyDescriptor(JSObject*,
                                         ExecState*,
-                                        const Identifier&,
+                                        PropertyName,
                                         PropertyDescriptor&) {
     return false;
   }
   virtual void put(JSObject*,
                    ExecState*,
-                   const Identifier&,
+                   PropertyName,
                    JSValue,
                    PutPropertySlot&) {}
 

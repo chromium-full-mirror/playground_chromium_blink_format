@@ -53,7 +53,7 @@ using namespace HTMLNames;
 
 bool JSHTMLDocument::canGetItemsForName(ExecState*,
                                         HTMLDocument* document,
-                                        const Identifier& propertyName) {
+                                        PropertyName propertyName) {
   AtomicStringImpl* atomicPropertyName = findAtomicString(propertyName);
   return atomicPropertyName &&
          (document->hasNamedItem(atomicPropertyName) ||
@@ -62,12 +62,12 @@ bool JSHTMLDocument::canGetItemsForName(ExecState*,
 
 JSValue JSHTMLDocument::nameGetter(ExecState* exec,
                                    JSValue slotBase,
-                                   const Identifier& propertyName) {
+                                   PropertyName propertyName) {
   JSHTMLDocument* thisObj = jsCast<JSHTMLDocument*>(asObject(slotBase));
   HTMLDocument* document = static_cast<HTMLDocument*>(thisObj->impl());
 
   HTMLCollection* collection =
-      document->documentNamedItems(identifierToAtomicString(propertyName));
+      document->documentNamedItems(propertyNameToAtomicString(propertyName));
 
   unsigned length = collection->length();
   if (!length)

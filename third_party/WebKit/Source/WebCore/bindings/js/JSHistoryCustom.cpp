@@ -38,32 +38,32 @@ using namespace JSC;
 
 namespace WebCore {
 
-static JSValue nonCachingStaticBackFunctionGetter(
-    ExecState* exec,
-    JSValue,
-    const Identifier& propertyName) {
-  return JSFunction::create(exec, exec->lexicalGlobalObject(), 0, propertyName,
+static JSValue nonCachingStaticBackFunctionGetter(ExecState* exec,
+                                                  JSValue,
+                                                  PropertyName propertyName) {
+  return JSFunction::create(exec, exec->lexicalGlobalObject(), 0,
+                            propertyName.impl(),
                             jsHistoryPrototypeFunctionBack);
 }
 
 static JSValue nonCachingStaticForwardFunctionGetter(
     ExecState* exec,
     JSValue,
-    const Identifier& propertyName) {
-  return JSFunction::create(exec, exec->lexicalGlobalObject(), 0, propertyName,
+    PropertyName propertyName) {
+  return JSFunction::create(exec, exec->lexicalGlobalObject(), 0,
+                            propertyName.impl(),
                             jsHistoryPrototypeFunctionForward);
 }
 
-static JSValue nonCachingStaticGoFunctionGetter(
-    ExecState* exec,
-    JSValue,
-    const Identifier& propertyName) {
-  return JSFunction::create(exec, exec->lexicalGlobalObject(), 1, propertyName,
-                            jsHistoryPrototypeFunctionGo);
+static JSValue nonCachingStaticGoFunctionGetter(ExecState* exec,
+                                                JSValue,
+                                                PropertyName propertyName) {
+  return JSFunction::create(exec, exec->lexicalGlobalObject(), 1,
+                            propertyName.impl(), jsHistoryPrototypeFunctionGo);
 }
 
 bool JSHistory::getOwnPropertySlotDelegate(ExecState* exec,
-                                           const Identifier& propertyName,
+                                           PropertyName propertyName,
                                            PropertySlot& slot) {
   // When accessing History cross-domain, functions are always the native
   // built-in ones.
@@ -108,7 +108,7 @@ bool JSHistory::getOwnPropertySlotDelegate(ExecState* exec,
 
 bool JSHistory::getOwnPropertyDescriptorDelegate(
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   if (!impl()->frame()) {
     descriptor.setUndefined();
@@ -159,7 +159,7 @@ bool JSHistory::getOwnPropertyDescriptorDelegate(
 }
 
 bool JSHistory::putDelegate(ExecState* exec,
-                            const Identifier&,
+                            PropertyName,
                             JSValue,
                             PutPropertySlot&) {
   // Only allow putting by frames in the same origin.
@@ -170,7 +170,7 @@ bool JSHistory::putDelegate(ExecState* exec,
 
 bool JSHistory::deleteProperty(JSCell* cell,
                                ExecState* exec,
-                               const Identifier& propertyName) {
+                               PropertyName propertyName) {
   JSHistory* thisObject = jsCast<JSHistory*>(cell);
   // Only allow deleting by frames in the same origin.
   if (!shouldAllowAccessToFrame(exec, thisObject->impl()->frame()))

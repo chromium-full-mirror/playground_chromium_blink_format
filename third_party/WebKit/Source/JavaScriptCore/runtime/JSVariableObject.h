@@ -54,13 +54,13 @@ class JSVariableObject : public JSNonFinalObject {
 
   static NO_RETURN_DUE_TO_ASSERT void putDirectVirtual(JSObject*,
                                                        ExecState*,
-                                                       const Identifier&,
+                                                       PropertyName,
                                                        JSValue,
                                                        unsigned attributes);
 
   JS_EXPORT_PRIVATE static bool deleteProperty(JSCell*,
                                                ExecState*,
-                                               const Identifier&);
+                                               PropertyName);
   JS_EXPORT_PRIVATE static void getOwnPropertyNames(JSObject*,
                                                     ExecState*,
                                                     PropertyNameArray&,
@@ -114,12 +114,12 @@ class JSVariableObject : public JSNonFinalObject {
   void setRegisters(WriteBarrier<Unknown>* registers,
                     PassOwnArrayPtr<WriteBarrier<Unknown>> registerArray);
 
-  bool symbolTableGet(const Identifier&, PropertySlot&);
-  JS_EXPORT_PRIVATE bool symbolTableGet(const Identifier&, PropertyDescriptor&);
-  bool symbolTableGet(const Identifier&, PropertySlot&, bool& slotIsWriteable);
-  bool symbolTablePut(ExecState*, const Identifier&, JSValue, bool shouldThrow);
+  bool symbolTableGet(PropertyName, PropertySlot&);
+  JS_EXPORT_PRIVATE bool symbolTableGet(PropertyName, PropertyDescriptor&);
+  bool symbolTableGet(PropertyName, PropertySlot&, bool& slotIsWriteable);
+  bool symbolTablePut(ExecState*, PropertyName, JSValue, bool shouldThrow);
   bool symbolTablePutWithAttributes(JSGlobalData&,
-                                    const Identifier&,
+                                    PropertyName,
                                     JSValue,
                                     unsigned attributes);
 
@@ -132,7 +132,7 @@ class JSVariableObject : public JSNonFinalObject {
                                                        // the register file.
 };
 
-inline bool JSVariableObject::symbolTableGet(const Identifier& propertyName,
+inline bool JSVariableObject::symbolTableGet(PropertyName propertyName,
                                              PropertySlot& slot) {
   SymbolTableEntry entry = symbolTable().inlineGet(propertyName.impl());
   if (!entry.isNull()) {
@@ -142,7 +142,7 @@ inline bool JSVariableObject::symbolTableGet(const Identifier& propertyName,
   return false;
 }
 
-inline bool JSVariableObject::symbolTableGet(const Identifier& propertyName,
+inline bool JSVariableObject::symbolTableGet(PropertyName propertyName,
                                              PropertySlot& slot,
                                              bool& slotIsWriteable) {
   SymbolTableEntry entry = symbolTable().inlineGet(propertyName.impl());
@@ -155,7 +155,7 @@ inline bool JSVariableObject::symbolTableGet(const Identifier& propertyName,
 }
 
 inline bool JSVariableObject::symbolTablePut(ExecState* exec,
-                                             const Identifier& propertyName,
+                                             PropertyName propertyName,
                                              JSValue value,
                                              bool shouldThrow) {
   JSGlobalData& globalData = exec->globalData();
@@ -175,7 +175,7 @@ inline bool JSVariableObject::symbolTablePut(ExecState* exec,
 
 inline bool JSVariableObject::symbolTablePutWithAttributes(
     JSGlobalData& globalData,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     JSValue value,
     unsigned attributes) {
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(this));

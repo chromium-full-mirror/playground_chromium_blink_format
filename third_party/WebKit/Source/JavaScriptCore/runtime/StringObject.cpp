@@ -44,7 +44,7 @@ void StringObject::finishCreation(JSGlobalData& globalData, JSString* string) {
 
 bool StringObject::getOwnPropertySlot(JSCell* cell,
                                       ExecState* exec,
-                                      const Identifier& propertyName,
+                                      PropertyName propertyName,
                                       PropertySlot& slot) {
   StringObject* thisObject = jsCast<StringObject*>(cell);
   if (thisObject->internalValue()->getStringPropertySlot(exec, propertyName,
@@ -67,7 +67,7 @@ bool StringObject::getOwnPropertySlotByIndex(JSCell* cell,
 
 bool StringObject::getOwnPropertyDescriptor(JSObject* object,
                                             ExecState* exec,
-                                            const Identifier& propertyName,
+                                            PropertyName propertyName,
                                             PropertyDescriptor& descriptor) {
   StringObject* thisObject = jsCast<StringObject*>(object);
   if (thisObject->internalValue()->getStringPropertyDescriptor(
@@ -79,7 +79,7 @@ bool StringObject::getOwnPropertyDescriptor(JSObject* object,
 
 void StringObject::put(JSCell* cell,
                        ExecState* exec,
-                       const Identifier& propertyName,
+                       PropertyName propertyName,
                        JSValue value,
                        PutPropertySlot& slot) {
   if (propertyName == exec->propertyNames().length) {
@@ -92,7 +92,7 @@ void StringObject::put(JSCell* cell,
 
 bool StringObject::defineOwnProperty(JSObject* object,
                                      ExecState* exec,
-                                     const Identifier& propertyName,
+                                     PropertyName propertyName,
                                      PropertyDescriptor& descriptor,
                                      bool throwException) {
   StringObject* thisObject = jsCast<StringObject*>(object);
@@ -156,14 +156,16 @@ bool StringObject::defineOwnProperty(JSObject* object,
 
 bool StringObject::deleteProperty(JSCell* cell,
                                   ExecState* exec,
-                                  const Identifier& propertyName) {
+                                  PropertyName propertyName) {
   StringObject* thisObject = jsCast<StringObject*>(cell);
   if (propertyName == exec->propertyNames().length)
     return false;
-  bool isStrictUInt32;
-  unsigned i = propertyName.toUInt32(isStrictUInt32);
-  if (isStrictUInt32 && thisObject->internalValue()->canGetIndex(i))
+  unsigned i = propertyName.asIndex();
+  if (thisObject->internalValue()->canGetIndex(i)) {
+    ASSERT(i != PropertyName::NotAnIndex);  // No need for an explicit check,
+                                            // the above test would always fail!
     return false;
+  }
   return JSObject::deleteProperty(thisObject, exec, propertyName);
 }
 

@@ -64,27 +64,21 @@ class JSActivation : public JSVariableObject {
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier&,
+                                 PropertyName,
                                  PropertySlot&);
   static void getOwnPropertyNames(JSObject*,
                                   ExecState*,
                                   PropertyNameArray&,
                                   EnumerationMode);
 
-  static void put(JSCell*,
-                  ExecState*,
-                  const Identifier&,
-                  JSValue,
-                  PutPropertySlot&);
+  static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
 
   static void putDirectVirtual(JSObject*,
                                ExecState*,
-                               const Identifier&,
+                               PropertyName,
                                JSValue,
                                unsigned attributes);
-  static bool deleteProperty(JSCell*,
-                             ExecState*,
-                             const Identifier& propertyName);
+  static bool deleteProperty(JSCell*, ExecState*, PropertyName);
 
   static JSObject* toThisObject(JSCell*, ExecState*);
 
@@ -110,16 +104,16 @@ class JSActivation : public JSVariableObject {
       JSVariableObject::StructureFlags;
 
  private:
-  bool symbolTableGet(const Identifier&, PropertySlot&);
-  bool symbolTableGet(const Identifier&, PropertyDescriptor&);
-  bool symbolTableGet(const Identifier&, PropertySlot&, bool& slotIsWriteable);
-  bool symbolTablePut(ExecState*, const Identifier&, JSValue, bool shouldThrow);
+  bool symbolTableGet(PropertyName, PropertySlot&);
+  bool symbolTableGet(PropertyName, PropertyDescriptor&);
+  bool symbolTableGet(PropertyName, PropertySlot&, bool& slotIsWriteable);
+  bool symbolTablePut(ExecState*, PropertyName, JSValue, bool shouldThrow);
   bool symbolTablePutWithAttributes(JSGlobalData&,
-                                    const Identifier&,
+                                    PropertyName,
                                     JSValue,
                                     unsigned attributes);
 
-  static JSValue argumentsGetter(ExecState*, JSValue, const Identifier&);
+  static JSValue argumentsGetter(ExecState*, JSValue, PropertyName);
   NEVER_INLINE PropertySlot::GetValueFunc getArgumentsGetter();
 
   int m_numCapturedArgs;

@@ -31,18 +31,18 @@ using namespace JSC;
 
 bool JSDOMMimeTypeArray::canGetItemsForName(ExecState*,
                                             DOMMimeTypeArray* mimeTypeArray,
-                                            const Identifier& propertyName) {
+                                            PropertyName propertyName) {
   return mimeTypeArray->canGetItemsForName(
-      identifierToAtomicString(propertyName));
+      propertyNameToAtomicString(propertyName));
 }
 
 JSValue JSDOMMimeTypeArray::nameGetter(ExecState* exec,
                                        JSValue slotBase,
-                                       const Identifier& propertyName) {
+                                       PropertyName propertyName) {
   JSDOMMimeTypeArray* thisObj = jsCast<JSDOMMimeTypeArray*>(asObject(slotBase));
   return toJS(
       exec, thisObj->globalObject(),
-      thisObj->impl()->namedItem(identifierToAtomicString(propertyName)));
+      thisObj->impl()->namedItem(propertyNameToAtomicString(propertyName)));
 }
 
 }  // namespace WebCore

@@ -67,7 +67,7 @@ ConstructType JSCell::getConstructData(JSCell*, ConstructData&) {
 
 bool JSCell::getOwnPropertySlot(JSCell* cell,
                                 ExecState* exec,
-                                const Identifier& identifier,
+                                PropertyName identifier,
                                 PropertySlot& slot) {
   // This is not a general purpose implementation of getOwnPropertySlot.
   // It should only be called by JSValue::get.
@@ -95,7 +95,7 @@ bool JSCell::getOwnPropertySlotByIndex(JSCell* cell,
 
 void JSCell::put(JSCell* cell,
                  ExecState* exec,
-                 const Identifier& identifier,
+                 PropertyName identifier,
                  JSValue value,
                  PutPropertySlot& slot) {
   if (cell->isString()) {
@@ -124,7 +124,7 @@ void JSCell::putByIndex(JSCell* cell,
 
 bool JSCell::deleteProperty(JSCell* cell,
                             ExecState* exec,
-                            const Identifier& identifier) {
+                            PropertyName identifier) {
   JSObject* thisObject = cell->toObject(exec, exec->lexicalGlobalObject());
   return thisObject->methodTable()->deleteProperty(thisObject, exec,
                                                    identifier);
@@ -210,7 +210,7 @@ bool JSCell::hasInstance(JSObject*, ExecState*, JSValue, JSValue) {
 
 void JSCell::putDirectVirtual(JSObject*,
                               ExecState*,
-                              const Identifier&,
+                              PropertyName,
                               JSValue,
                               unsigned) {
   ASSERT_NOT_REACHED();
@@ -218,7 +218,7 @@ void JSCell::putDirectVirtual(JSObject*,
 
 bool JSCell::defineOwnProperty(JSObject*,
                                ExecState*,
-                               const Identifier&,
+                               PropertyName,
                                PropertyDescriptor&,
                                bool) {
   ASSERT_NOT_REACHED();
@@ -227,7 +227,7 @@ bool JSCell::defineOwnProperty(JSObject*,
 
 bool JSCell::getOwnPropertyDescriptor(JSObject*,
                                       ExecState*,
-                                      const Identifier&,
+                                      PropertyName,
                                       PropertyDescriptor&) {
   ASSERT_NOT_REACHED();
   return false;

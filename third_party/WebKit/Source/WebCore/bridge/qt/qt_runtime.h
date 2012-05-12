@@ -146,7 +146,7 @@ class QtRuntimeMethod : public InternalFunction {
   }
 
  protected:
-  void finishCreation(ExecState*, const Identifier&, PassRefPtr<QtInstance>);
+  void finishCreation(ExecState*, const UString&, PassRefPtr<QtInstance>);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | OverridesGetPropertyNames |
       InternalFunction::StructureFlags | OverridesVisitChildren;
@@ -155,7 +155,7 @@ class QtRuntimeMethod : public InternalFunction {
   QtRuntimeMethod(QtRuntimeMethodData* dd,
                   ExecState*,
                   Structure*,
-                  const Identifier& name);
+                  const UString& name);
   QtRuntimeMethodData* d_ptr;
 };
 
@@ -164,7 +164,7 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
   typedef QtRuntimeMethod Base;
 
   static QtRuntimeMetaMethod* create(ExecState* exec,
-                                     const Identifier& name,
+                                     const UString& name,
                                      PassRefPtr<QtInstance> instance,
                                      int index,
                                      const QByteArray& signature,
@@ -181,11 +181,11 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier&,
+                                 PropertyName,
                                  PropertySlot&);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
-                                       const Identifier&,
+                                       PropertyName,
                                        PropertyDescriptor&);
   static void getOwnPropertyNames(JSObject*,
                                   ExecState*,
@@ -209,9 +209,9 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
   }
 
  private:
-  QtRuntimeMetaMethod(ExecState*, Structure*, const Identifier&);
+  QtRuntimeMetaMethod(ExecState*, Structure*, const UString&);
   void finishCreation(ExecState*,
-                      const Identifier&,
+                      const UString&,
                       PassRefPtr<QtInstance>,
                       int index,
                       const QByteArray& signature,
@@ -219,9 +219,9 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
 
   static CallType getCallData(JSCell*, CallData&);
   static EncodedJSValue JSC_HOST_CALL call(ExecState* exec);
-  static JSValue lengthGetter(ExecState*, JSValue, const Identifier&);
-  static JSValue connectGetter(ExecState*, JSValue, const Identifier&);
-  static JSValue disconnectGetter(ExecState*, JSValue, const Identifier&);
+  static JSValue lengthGetter(ExecState*, JSValue, PropertyName);
+  static JSValue connectGetter(ExecState*, JSValue, PropertyName);
+  static JSValue disconnectGetter(ExecState*, JSValue, PropertyName);
 };
 
 class QtConnectionObject;
@@ -230,7 +230,7 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
   typedef QtRuntimeMethod Base;
 
   static QtRuntimeConnectionMethod* create(ExecState* exec,
-                                           const Identifier& name,
+                                           const UString& name,
                                            bool isConnect,
                                            PassRefPtr<QtInstance> instance,
                                            int index,
@@ -246,11 +246,11 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier&,
+                                 PropertyName,
                                  PropertySlot&);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
-                                       const Identifier&,
+                                       PropertyName,
                                        PropertyDescriptor&);
   static void getOwnPropertyNames(JSObject*,
                                   ExecState*,
@@ -272,9 +272,9 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
   }
 
  private:
-  QtRuntimeConnectionMethod(ExecState*, Structure*, const Identifier&);
+  QtRuntimeConnectionMethod(ExecState*, Structure*, const UString&);
   void finishCreation(ExecState*,
-                      const Identifier&,
+                      const UString&,
                       bool isConnect,
                       PassRefPtr<QtInstance>,
                       int index,
@@ -282,7 +282,7 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
 
   static CallType getCallData(JSCell*, CallData&);
   static EncodedJSValue JSC_HOST_CALL call(ExecState* exec);
-  static JSValue lengthGetter(ExecState*, JSValue, const Identifier&);
+  static JSValue lengthGetter(ExecState*, JSValue, PropertyName);
   static QMultiMap<QObject*, QtConnectionObject*> connections;
   friend class QtConnectionObject;
 };

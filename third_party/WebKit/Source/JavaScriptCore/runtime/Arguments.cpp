@@ -138,14 +138,14 @@ void Arguments::createStrictModeCalleeIfNecessary(ExecState* exec) {
 
 bool Arguments::getOwnPropertySlot(JSCell* cell,
                                    ExecState* exec,
-                                   const Identifier& propertyName,
+                                   PropertyName propertyName,
                                    PropertySlot& slot) {
   Arguments* thisObject = jsCast<Arguments*>(cell);
-  bool isArrayIndex;
-  unsigned i = propertyName.toArrayIndex(isArrayIndex);
-  if (isArrayIndex && i < thisObject->d->numArguments &&
+  unsigned i = propertyName.asIndex();
+  if (i < thisObject->d->numArguments &&
       (!thisObject->d->deletedArguments ||
        !thisObject->d->deletedArguments[i])) {
+    ASSERT(i < PropertyName::NotAnIndex);
     slot.setValue(thisObject->argument(i).get());
     return true;
   }
@@ -174,14 +174,14 @@ bool Arguments::getOwnPropertySlot(JSCell* cell,
 
 bool Arguments::getOwnPropertyDescriptor(JSObject* object,
                                          ExecState* exec,
-                                         const Identifier& propertyName,
+                                         PropertyName propertyName,
                                          PropertyDescriptor& descriptor) {
   Arguments* thisObject = jsCast<Arguments*>(object);
-  bool isArrayIndex;
-  unsigned i = propertyName.toArrayIndex(isArrayIndex);
-  if (isArrayIndex && i < thisObject->d->numArguments &&
+  unsigned i = propertyName.asIndex();
+  if (i < thisObject->d->numArguments &&
       (!thisObject->d->deletedArguments ||
        !thisObject->d->deletedArguments[i])) {
+    ASSERT(i < PropertyName::NotAnIndex);
     descriptor.setDescriptor(thisObject->argument(i).get(), None);
     return true;
   }
@@ -245,15 +245,15 @@ void Arguments::putByIndex(JSCell* cell,
 
 void Arguments::put(JSCell* cell,
                     ExecState* exec,
-                    const Identifier& propertyName,
+                    PropertyName propertyName,
                     JSValue value,
                     PutPropertySlot& slot) {
   Arguments* thisObject = jsCast<Arguments*>(cell);
-  bool isArrayIndex;
-  unsigned i = propertyName.toArrayIndex(isArrayIndex);
-  if (isArrayIndex && i < thisObject->d->numArguments &&
+  unsigned i = propertyName.asIndex();
+  if (i < thisObject->d->numArguments &&
       (!thisObject->d->deletedArguments ||
        !thisObject->d->deletedArguments[i])) {
+    ASSERT(i < PropertyName::NotAnIndex);
     thisObject->argument(i).set(exec->globalData(), thisObject, value);
     return;
   }
@@ -308,14 +308,14 @@ bool Arguments::deletePropertyByIndex(JSCell* cell,
 
 bool Arguments::deleteProperty(JSCell* cell,
                                ExecState* exec,
-                               const Identifier& propertyName) {
+                               PropertyName propertyName) {
   if (exec->globalData().isInDefineOwnProperty())
     return Base::deleteProperty(cell, exec, propertyName);
 
   Arguments* thisObject = jsCast<Arguments*>(cell);
-  bool isArrayIndex;
-  unsigned i = propertyName.toArrayIndex(isArrayIndex);
-  if (isArrayIndex && i < thisObject->d->numArguments) {
+  unsigned i = propertyName.asIndex();
+  if (i < thisObject->d->numArguments) {
+    ASSERT(i < PropertyName::NotAnIndex);
     if (!Base::deleteProperty(cell, exec, propertyName))
       return false;
 
@@ -355,13 +355,13 @@ bool Arguments::deleteProperty(JSCell* cell,
 
 bool Arguments::defineOwnProperty(JSObject* object,
                                   ExecState* exec,
-                                  const Identifier& propertyName,
+                                  PropertyName propertyName,
                                   PropertyDescriptor& descriptor,
                                   bool shouldThrow) {
   Arguments* thisObject = jsCast<Arguments*>(object);
-  bool isArrayIndex;
-  unsigned i = propertyName.toArrayIndex(isArrayIndex);
-  if (isArrayIndex && i < thisObject->d->numArguments) {
+  unsigned i = propertyName.asIndex();
+  if (i < thisObject->d->numArguments) {
+    ASSERT(i < PropertyName::NotAnIndex);
     // If the property is not yet present on the object, and is not yet marked
     // as deleted, then add it now.
     PropertySlot slot;

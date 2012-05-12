@@ -48,7 +48,7 @@ struct MethodTable {
 
   typedef void (*PutFunctionPtr)(JSCell*,
                                  ExecState*,
-                                 const Identifier& propertyName,
+                                 PropertyName propertyName,
                                  JSValue,
                                  PutPropertySlot&);
   PutFunctionPtr put;
@@ -60,9 +60,7 @@ struct MethodTable {
                                         bool shouldThrow);
   PutByIndexFunctionPtr putByIndex;
 
-  typedef bool (*DeletePropertyFunctionPtr)(JSCell*,
-                                            ExecState*,
-                                            const Identifier&);
+  typedef bool (*DeletePropertyFunctionPtr)(JSCell*, ExecState*, PropertyName);
   DeletePropertyFunctionPtr deleteProperty;
 
   typedef bool (*DeletePropertyByIndexFunctionPtr)(JSCell*,
@@ -72,7 +70,7 @@ struct MethodTable {
 
   typedef bool (*GetOwnPropertySlotFunctionPtr)(JSCell*,
                                                 ExecState*,
-                                                const Identifier&,
+                                                PropertyName,
                                                 PropertySlot&);
   GetOwnPropertySlotFunctionPtr getOwnPropertySlot;
 
@@ -113,21 +111,21 @@ struct MethodTable {
 
   typedef void (*PutWithAttributesFunctionPtr)(JSObject*,
                                                ExecState*,
-                                               const Identifier& propertyName,
+                                               PropertyName propertyName,
                                                JSValue,
                                                unsigned attributes);
   PutWithAttributesFunctionPtr putDirectVirtual;
 
   typedef bool (*DefineOwnPropertyFunctionPtr)(JSObject*,
                                                ExecState*,
-                                               const Identifier&,
+                                               PropertyName,
                                                PropertyDescriptor&,
                                                bool);
   DefineOwnPropertyFunctionPtr defineOwnProperty;
 
   typedef bool (*GetOwnPropertyDescriptorFunctionPtr)(JSObject*,
                                                       ExecState*,
-                                                      const Identifier&,
+                                                      PropertyName,
                                                       PropertyDescriptor&);
   GetOwnPropertyDescriptorFunctionPtr getOwnPropertyDescriptor;
 };

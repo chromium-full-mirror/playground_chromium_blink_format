@@ -43,7 +43,7 @@ using namespace WebCore;
 
 namespace WebKit {
 
-static NPIdentifier npIdentifierFromIdentifier(const Identifier& identifier) {
+static NPIdentifier npIdentifierFromIdentifier(PropertyName identifier) {
   return static_cast<NPIdentifier>(
       IdentifierRep::get(identifier.ustring().utf8().data()));
 }
@@ -263,7 +263,7 @@ ConstructType JSNPObject::getConstructData(JSCell* cell,
 
 bool JSNPObject::getOwnPropertySlot(JSCell* cell,
                                     ExecState* exec,
-                                    const Identifier& propertyName,
+                                    PropertyName propertyName,
                                     PropertySlot& slot) {
   JSNPObject* thisObject = JSC::jsCast<JSNPObject*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -295,7 +295,7 @@ bool JSNPObject::getOwnPropertySlot(JSCell* cell,
 
 bool JSNPObject::getOwnPropertyDescriptor(JSObject* object,
                                           ExecState* exec,
-                                          const Identifier& propertyName,
+                                          PropertyName propertyName,
                                           PropertyDescriptor& descriptor) {
   JSNPObject* thisObject = jsCast<JSNPObject*>(object);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -332,7 +332,7 @@ bool JSNPObject::getOwnPropertyDescriptor(JSObject* object,
 
 void JSNPObject::put(JSCell* cell,
                      ExecState* exec,
-                     const Identifier& propertyName,
+                     PropertyName propertyName,
                      JSValue value,
                      PutPropertySlot&) {
   JSNPObject* thisObject = JSC::jsCast<JSNPObject*>(cell);
@@ -379,7 +379,7 @@ void JSNPObject::put(JSCell* cell,
 
 bool JSNPObject::deleteProperty(JSCell* cell,
                                 ExecState* exec,
-                                const Identifier& propertyName) {
+                                PropertyName propertyName) {
   return jsCast<JSNPObject*>(cell)->deleteProperty(
       exec, npIdentifierFromIdentifier(propertyName));
 }
@@ -480,7 +480,7 @@ void JSNPObject::getOwnPropertyNames(JSObject* object,
 
 JSValue JSNPObject::propertyGetter(ExecState* exec,
                                    JSValue slotBase,
-                                   const Identifier& propertyName) {
+                                   PropertyName propertyName) {
   JSNPObject* thisObj = static_cast<JSNPObject*>(asObject(slotBase));
   ASSERT_GC_OBJECT_INHERITS(thisObj, &s_info);
 
@@ -521,7 +521,7 @@ JSValue JSNPObject::propertyGetter(ExecState* exec,
 
 JSValue JSNPObject::methodGetter(ExecState* exec,
                                  JSValue slotBase,
-                                 const Identifier& methodName) {
+                                 PropertyName methodName) {
   JSNPObject* thisObj = static_cast<JSNPObject*>(asObject(slotBase));
   ASSERT_GC_OBJECT_INHERITS(thisObj, &s_info);
 
@@ -529,7 +529,7 @@ JSValue JSNPObject::methodGetter(ExecState* exec,
     return throwInvalidAccessError(exec);
 
   NPIdentifier npIdentifier = npIdentifierFromIdentifier(methodName);
-  return JSNPMethod::create(exec, thisObj->globalObject(), methodName,
+  return JSNPMethod::create(exec, thisObj->globalObject(), methodName.ustring(),
                             npIdentifier);
 }
 

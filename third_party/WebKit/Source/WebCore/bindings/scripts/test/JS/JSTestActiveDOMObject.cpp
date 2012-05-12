@@ -78,7 +78,7 @@ void JSTestActiveDOMObjectConstructor::finishCreation(
 bool JSTestActiveDOMObjectConstructor::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertySlot& slot) {
   return getStaticValueSlot<JSTestActiveDOMObjectConstructor, JSDOMWrapper>(
       exec, &JSTestActiveDOMObjectConstructorTable,
@@ -88,7 +88,7 @@ bool JSTestActiveDOMObjectConstructor::getOwnPropertySlot(
 bool JSTestActiveDOMObjectConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSTestActiveDOMObjectConstructor,
                                   JSDOMWrapper>(
@@ -125,7 +125,7 @@ JSObject* JSTestActiveDOMObjectPrototype::self(ExecState* exec,
 bool JSTestActiveDOMObjectPrototype::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertySlot& slot) {
   JSTestActiveDOMObjectPrototype* thisObject =
       jsCast<JSTestActiveDOMObjectPrototype*>(cell);
@@ -137,7 +137,7 @@ bool JSTestActiveDOMObjectPrototype::getOwnPropertySlot(
 bool JSTestActiveDOMObjectPrototype::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSTestActiveDOMObjectPrototype* thisObject =
       jsCast<JSTestActiveDOMObjectPrototype*>(object);
@@ -181,7 +181,7 @@ JSTestActiveDOMObject::~JSTestActiveDOMObject() {
 
 bool JSTestActiveDOMObject::getOwnPropertySlot(JSCell* cell,
                                                ExecState* exec,
-                                               const Identifier& propertyName,
+                                               PropertyName propertyName,
                                                PropertySlot& slot) {
   JSTestActiveDOMObject* thisObject = jsCast<JSTestActiveDOMObject*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -192,7 +192,7 @@ bool JSTestActiveDOMObject::getOwnPropertySlot(JSCell* cell,
 bool JSTestActiveDOMObject::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSTestActiveDOMObject* thisObject = jsCast<JSTestActiveDOMObject*>(object);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -204,7 +204,7 @@ bool JSTestActiveDOMObject::getOwnPropertyDescriptor(
 
 JSValue jsTestActiveDOMObjectExcitingAttr(ExecState* exec,
                                           JSValue slotBase,
-                                          const Identifier&) {
+                                          PropertyName) {
   JSTestActiveDOMObject* castedThis =
       jsCast<JSTestActiveDOMObject*>(asObject(slotBase));
   if (!castedThis->allowsAccessFrom(exec))
@@ -218,7 +218,7 @@ JSValue jsTestActiveDOMObjectExcitingAttr(ExecState* exec,
 
 JSValue jsTestActiveDOMObjectConstructor(ExecState* exec,
                                          JSValue slotBase,
-                                         const Identifier&) {
+                                         PropertyName) {
   JSTestActiveDOMObject* domObject =
       jsCast<JSTestActiveDOMObject*>(asObject(slotBase));
   if (!domObject->allowsAccessFrom(exec))

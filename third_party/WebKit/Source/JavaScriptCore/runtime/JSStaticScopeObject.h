@@ -50,17 +50,13 @@ class JSStaticScopeObject : public JSVariableObject {
   static JSObject* toThisObject(JSCell*, ExecState*);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier&,
+                                 PropertyName,
                                  PropertySlot&);
-  static void put(JSCell*,
-                  ExecState*,
-                  const Identifier&,
-                  JSValue,
-                  PutPropertySlot&);
+  static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
 
   static void putDirectVirtual(JSObject*,
                                ExecState*,
-                               const Identifier&,
+                               PropertyName,
                                JSValue,
                                unsigned attributes);
 

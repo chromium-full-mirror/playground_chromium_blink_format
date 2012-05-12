@@ -50,7 +50,7 @@ JSValue JSNotAnObject::defaultValue(const JSObject*,
 // JSObject methods
 bool JSNotAnObject::getOwnPropertySlot(JSCell*,
                                        ExecState* exec,
-                                       const Identifier&,
+                                       PropertyName,
                                        PropertySlot&) {
   ASSERT_UNUSED(exec, exec->hadException());
   return false;
@@ -66,7 +66,7 @@ bool JSNotAnObject::getOwnPropertySlotByIndex(JSCell*,
 
 bool JSNotAnObject::getOwnPropertyDescriptor(JSObject*,
                                              ExecState* exec,
-                                             const Identifier&,
+                                             PropertyName,
                                              PropertyDescriptor&) {
   ASSERT_UNUSED(exec, exec->hadException());
   return false;
@@ -74,7 +74,7 @@ bool JSNotAnObject::getOwnPropertyDescriptor(JSObject*,
 
 void JSNotAnObject::put(JSCell*,
                         ExecState* exec,
-                        const Identifier&,
+                        PropertyName,
                         JSValue,
                         PutPropertySlot&) {
   ASSERT_UNUSED(exec, exec->hadException());
@@ -88,9 +88,7 @@ void JSNotAnObject::putByIndex(JSCell*,
   ASSERT_UNUSED(exec, exec->hadException());
 }
 
-bool JSNotAnObject::deleteProperty(JSCell*,
-                                   ExecState* exec,
-                                   const Identifier&) {
+bool JSNotAnObject::deleteProperty(JSCell*, ExecState* exec, PropertyName) {
   ASSERT_UNUSED(exec, exec->hadException());
   return false;
 }

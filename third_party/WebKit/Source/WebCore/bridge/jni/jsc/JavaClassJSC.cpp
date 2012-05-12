@@ -119,8 +119,7 @@ JavaClass::~JavaClass() {
   m_methods.clear();
 }
 
-MethodList JavaClass::methodsNamed(const Identifier& identifier,
-                                   Instance*) const {
+MethodList JavaClass::methodsNamed(PropertyName identifier, Instance*) const {
   MethodList* methodList = m_methods.get(identifier.ustring().impl());
 
   if (methodList)
@@ -128,7 +127,7 @@ MethodList JavaClass::methodsNamed(const Identifier& identifier,
   return MethodList();
 }
 
-Field* JavaClass::fieldNamed(const Identifier& identifier, Instance*) const {
+Field* JavaClass::fieldNamed(PropertyName identifier, Instance*) const {
   return m_fields.get(identifier.ustring().impl());
 }
 

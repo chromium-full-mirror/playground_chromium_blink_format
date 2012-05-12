@@ -70,7 +70,7 @@ void JSWorkerContext::visitChildren(JSCell* cell, SlotVisitor& visitor) {
 }
 
 bool JSWorkerContext::getOwnPropertySlotDelegate(ExecState* exec,
-                                                 const Identifier& propertyName,
+                                                 PropertyName propertyName,
                                                  PropertySlot& slot) {
   // Look for overrides before looking at any of our own properties.
   if (JSGlobalObject::getOwnPropertySlot(this, exec, propertyName, slot))
@@ -80,7 +80,7 @@ bool JSWorkerContext::getOwnPropertySlotDelegate(ExecState* exec,
 
 bool JSWorkerContext::getOwnPropertyDescriptorDelegate(
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   // Look for overrides before looking at any of our own properties.
   if (JSGlobalObject::getOwnPropertyDescriptor(this, exec, propertyName,

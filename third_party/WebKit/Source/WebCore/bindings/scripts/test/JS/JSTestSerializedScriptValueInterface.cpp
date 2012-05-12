@@ -105,7 +105,7 @@ void JSTestSerializedScriptValueInterfaceConstructor::finishCreation(
 bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertySlot& slot) {
   return getStaticValueSlot<JSTestSerializedScriptValueInterfaceConstructor,
                             JSDOMWrapper>(
@@ -117,7 +117,7 @@ bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertySlot(
 bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<
       JSTestSerializedScriptValueInterfaceConstructor, JSDOMWrapper>(
@@ -192,7 +192,7 @@ JSObject* JSTestSerializedScriptValueInterfacePrototype::self(
 bool JSTestSerializedScriptValueInterfacePrototype::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertySlot& slot) {
   JSTestSerializedScriptValueInterfacePrototype* thisObject =
       jsCast<JSTestSerializedScriptValueInterfacePrototype*>(cell);
@@ -204,7 +204,7 @@ bool JSTestSerializedScriptValueInterfacePrototype::getOwnPropertySlot(
 bool JSTestSerializedScriptValueInterfacePrototype::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSTestSerializedScriptValueInterfacePrototype* thisObject =
       jsCast<JSTestSerializedScriptValueInterfacePrototype*>(object);
@@ -254,7 +254,7 @@ JSTestSerializedScriptValueInterface::~JSTestSerializedScriptValueInterface() {
 bool JSTestSerializedScriptValueInterface::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertySlot& slot) {
   JSTestSerializedScriptValueInterface* thisObject =
       jsCast<JSTestSerializedScriptValueInterface*>(cell);
@@ -267,7 +267,7 @@ bool JSTestSerializedScriptValueInterface::getOwnPropertySlot(
 bool JSTestSerializedScriptValueInterface::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSTestSerializedScriptValueInterface* thisObject =
       jsCast<JSTestSerializedScriptValueInterface*>(object);
@@ -279,7 +279,7 @@ bool JSTestSerializedScriptValueInterface::getOwnPropertyDescriptor(
 
 JSValue jsTestSerializedScriptValueInterfaceValue(ExecState* exec,
                                                   JSValue slotBase,
-                                                  const Identifier&) {
+                                                  PropertyName) {
   JSTestSerializedScriptValueInterface* castedThis =
       jsCast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
   UNUSED_PARAM(exec);
@@ -294,7 +294,7 @@ JSValue jsTestSerializedScriptValueInterfaceValue(ExecState* exec,
 
 JSValue jsTestSerializedScriptValueInterfaceReadonlyValue(ExecState* exec,
                                                           JSValue slotBase,
-                                                          const Identifier&) {
+                                                          PropertyName) {
   JSTestSerializedScriptValueInterface* castedThis =
       jsCast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
   UNUSED_PARAM(exec);
@@ -309,7 +309,7 @@ JSValue jsTestSerializedScriptValueInterfaceReadonlyValue(ExecState* exec,
 
 JSValue jsTestSerializedScriptValueInterfaceCachedValue(ExecState* exec,
                                                         JSValue slotBase,
-                                                        const Identifier&) {
+                                                        PropertyName) {
   JSTestSerializedScriptValueInterface* castedThis =
       jsCast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
   UNUSED_PARAM(exec);
@@ -327,7 +327,7 @@ JSValue jsTestSerializedScriptValueInterfaceCachedValue(ExecState* exec,
 
 JSValue jsTestSerializedScriptValueInterfacePorts(ExecState* exec,
                                                   JSValue slotBase,
-                                                  const Identifier&) {
+                                                  PropertyName) {
   JSTestSerializedScriptValueInterface* castedThis =
       jsCast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
   UNUSED_PARAM(exec);
@@ -341,7 +341,7 @@ JSValue jsTestSerializedScriptValueInterfacePorts(ExecState* exec,
 JSValue jsTestSerializedScriptValueInterfaceCachedReadonlyValue(
     ExecState* exec,
     JSValue slotBase,
-    const Identifier&) {
+    PropertyName) {
   JSTestSerializedScriptValueInterface* castedThis =
       jsCast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
   UNUSED_PARAM(exec);
@@ -359,7 +359,7 @@ JSValue jsTestSerializedScriptValueInterfaceCachedReadonlyValue(
 
 JSValue jsTestSerializedScriptValueInterfaceConstructor(ExecState* exec,
                                                         JSValue slotBase,
-                                                        const Identifier&) {
+                                                        PropertyName) {
   JSTestSerializedScriptValueInterface* domObject =
       jsCast<JSTestSerializedScriptValueInterface*>(asObject(slotBase));
   return JSTestSerializedScriptValueInterface::getConstructor(
@@ -368,7 +368,7 @@ JSValue jsTestSerializedScriptValueInterfaceConstructor(ExecState* exec,
 
 void JSTestSerializedScriptValueInterface::put(JSCell* cell,
                                                ExecState* exec,
-                                               const Identifier& propertyName,
+                                               PropertyName propertyName,
                                                JSValue value,
                                                PutPropertySlot& slot) {
   JSTestSerializedScriptValueInterface* thisObject =

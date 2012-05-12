@@ -47,32 +47,26 @@ class DebuggerActivation : public JSNonFinalObject {
   static UString className(const JSObject*);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier& propertyName,
+                                 PropertyName,
                                  PropertySlot&);
-  static void put(JSCell*,
-                  ExecState*,
-                  const Identifier& propertyName,
-                  JSValue,
-                  PutPropertySlot&);
+  static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
   static void putDirectVirtual(JSObject*,
                                ExecState*,
-                               const Identifier& propertyName,
+                               PropertyName,
                                JSValue,
                                unsigned attributes);
-  static bool deleteProperty(JSCell*,
-                             ExecState*,
-                             const Identifier& propertyName);
+  static bool deleteProperty(JSCell*, ExecState*, PropertyName);
   static void getOwnPropertyNames(JSObject*,
                                   ExecState*,
                                   PropertyNameArray&,
                                   EnumerationMode);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
-                                       const Identifier&,
+                                       PropertyName,
                                        PropertyDescriptor&);
   static bool defineOwnProperty(JSObject*,
                                 ExecState*,
-                                const Identifier& propertyName,
+                                PropertyName,
                                 PropertyDescriptor&,
                                 bool shouldThrow);
 

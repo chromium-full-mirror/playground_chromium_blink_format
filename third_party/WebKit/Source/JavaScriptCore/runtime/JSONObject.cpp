@@ -636,7 +636,7 @@ const ClassInfo JSONObject::s_info = {"JSON", &JSNonFinalObject::s_info, 0,
 
 bool JSONObject::getOwnPropertySlot(JSCell* cell,
                                     ExecState* exec,
-                                    const Identifier& propertyName,
+                                    PropertyName propertyName,
                                     PropertySlot& slot) {
   return getStaticFunctionSlot<JSObject>(exec, ExecState::jsonTable(exec),
                                          jsCast<JSONObject*>(cell),
@@ -645,7 +645,7 @@ bool JSONObject::getOwnPropertySlot(JSCell* cell,
 
 bool JSONObject::getOwnPropertyDescriptor(JSObject* object,
                                           ExecState* exec,
-                                          const Identifier& propertyName,
+                                          PropertyName propertyName,
                                           PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<JSObject>(exec, ExecState::jsonTable(exec),
                                                jsCast<JSONObject*>(object),

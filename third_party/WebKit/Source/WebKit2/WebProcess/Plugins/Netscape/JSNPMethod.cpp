@@ -49,8 +49,7 @@ JSNPMethod::JSNPMethod(JSGlobalObject* globalObject,
                        NPIdentifier npIdentifier)
     : InternalFunction(globalObject, structure), m_npIdentifier(npIdentifier) {}
 
-void JSNPMethod::finishCreation(JSGlobalData& globalData,
-                                const Identifier& name) {
+void JSNPMethod::finishCreation(JSGlobalData& globalData, const UString& name) {
   Base::finishCreation(globalData, name);
   ASSERT(inherits(&s_info));
 }

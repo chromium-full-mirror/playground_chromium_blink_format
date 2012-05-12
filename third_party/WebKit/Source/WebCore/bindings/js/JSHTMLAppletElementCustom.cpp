@@ -33,23 +33,22 @@ namespace WebCore {
 
 using namespace JSC;
 
-bool JSHTMLAppletElement::getOwnPropertySlotDelegate(
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
+bool JSHTMLAppletElement::getOwnPropertySlotDelegate(ExecState* exec,
+                                                     PropertyName propertyName,
+                                                     PropertySlot& slot) {
   return runtimeObjectCustomGetOwnPropertySlot(exec, propertyName, slot, this);
 }
 
 bool JSHTMLAppletElement::getOwnPropertyDescriptorDelegate(
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return runtimeObjectCustomGetOwnPropertyDescriptor(exec, propertyName,
                                                      descriptor, this);
 }
 
 bool JSHTMLAppletElement::putDelegate(ExecState* exec,
-                                      const Identifier& propertyName,
+                                      PropertyName propertyName,
                                       JSValue value,
                                       PutPropertySlot& slot) {
   return runtimeObjectCustomPut(exec, propertyName, value, this, slot);

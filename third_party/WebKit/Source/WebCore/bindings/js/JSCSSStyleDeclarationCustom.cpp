@@ -176,15 +176,15 @@ static inline void writeEpubPrefix(char*& buffer) {
 }
 
 static CSSPropertyInfo cssPropertyIDForJSCSSPropertyName(
-    const Identifier& propertyName) {
+    PropertyName propertyName) {
   CSSPropertyInfo propertyInfo = {CSSPropertyInvalid, false};
   bool hadPixelOrPosPrefix = false;
 
-  unsigned length = propertyName.length();
+  StringImpl* propertyNameString = propertyName.impl();
+  unsigned length = propertyNameString->length();
   if (!length)
     return propertyInfo;
 
-  StringImpl* propertyNameString = propertyName.impl();
   String stringForCache = String(propertyNameString);
   typedef HashMap<String, CSSPropertyInfo> CSSPropertyInfoMap;
   DEFINE_STATIC_LOCAL(CSSPropertyInfoMap, propertyInfoCache, ());
@@ -333,7 +333,7 @@ static JSValue cssPropertyGetterCallback(ExecState* exec,
 
 bool JSCSSStyleDeclaration::getOwnPropertySlotDelegate(
     ExecState*,
-    const Identifier& propertyIdentifier,
+    PropertyName propertyIdentifier,
     PropertySlot& slot) {
   CSSPropertyInfo propertyInfo =
       cssPropertyIDForJSCSSPropertyName(propertyIdentifier);
@@ -351,7 +351,7 @@ bool JSCSSStyleDeclaration::getOwnPropertySlotDelegate(
 
 bool JSCSSStyleDeclaration::getOwnPropertyDescriptorDelegate(
     JSC::ExecState* exec,
-    const JSC::Identifier& propertyIdentifier,
+    JSC::PropertyName propertyIdentifier,
     JSC::PropertyDescriptor& descriptor) {
   CSSPropertyInfo propertyInfo =
       cssPropertyIDForJSCSSPropertyName(propertyIdentifier);
@@ -369,7 +369,7 @@ bool JSCSSStyleDeclaration::getOwnPropertyDescriptorDelegate(
 }
 
 bool JSCSSStyleDeclaration::putDelegate(ExecState* exec,
-                                        const Identifier& propertyName,
+                                        PropertyName propertyName,
                                         JSValue value,
                                         PutPropertySlot&) {
   CSSPropertyInfo propertyInfo =

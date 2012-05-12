@@ -58,14 +58,14 @@ void RuntimeMethod::destroy(JSCell* cell) {
 }
 
 void RuntimeMethod::finishCreation(JSGlobalData& globalData,
-                                   const Identifier& ident) {
+                                   const UString& ident) {
   Base::finishCreation(globalData, ident);
   ASSERT(inherits(&s_info));
 }
 
 JSValue RuntimeMethod::lengthGetter(ExecState*,
                                     JSValue slotBase,
-                                    const Identifier&) {
+                                    PropertyName) {
   RuntimeMethod* thisObj = static_cast<RuntimeMethod*>(asObject(slotBase));
 
   // Ick!  There may be more than one method with this name.  Arbitrarily
@@ -79,7 +79,7 @@ JSValue RuntimeMethod::lengthGetter(ExecState*,
 
 bool RuntimeMethod::getOwnPropertySlot(JSCell* cell,
                                        ExecState* exec,
-                                       const Identifier& propertyName,
+                                       PropertyName propertyName,
                                        PropertySlot& slot) {
   RuntimeMethod* thisObject = jsCast<RuntimeMethod*>(cell);
   if (propertyName == exec->propertyNames().length) {
@@ -93,7 +93,7 @@ bool RuntimeMethod::getOwnPropertySlot(JSCell* cell,
 
 bool RuntimeMethod::getOwnPropertyDescriptor(JSObject* object,
                                              ExecState* exec,
-                                             const Identifier& propertyName,
+                                             PropertyName propertyName,
                                              PropertyDescriptor& descriptor) {
   RuntimeMethod* thisObject = jsCast<RuntimeMethod*>(object);
   if (propertyName == exec->propertyNames().length) {

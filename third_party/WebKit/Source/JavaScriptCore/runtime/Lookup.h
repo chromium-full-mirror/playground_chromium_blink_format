@@ -146,13 +146,13 @@ struct HashTable {
 
   // Find an entry in the table, and return the entry.
   ALWAYS_INLINE const HashEntry* entry(JSGlobalData* globalData,
-                                       const Identifier& identifier) const {
+                                       PropertyName identifier) const {
     initializeIfNeeded(globalData);
     return entry(identifier);
   }
 
   ALWAYS_INLINE const HashEntry* entry(ExecState* exec,
-                                       const Identifier& identifier) const {
+                                       PropertyName identifier) const {
     initializeIfNeeded(exec);
     return entry(identifier);
   }
@@ -203,7 +203,7 @@ struct HashTable {
   }
 
  private:
-  ALWAYS_INLINE const HashEntry* entry(const Identifier& identifier) const {
+  ALWAYS_INLINE const HashEntry* entry(PropertyName identifier) const {
     ASSERT(table);
 
     const HashEntry* entry =
@@ -228,7 +228,7 @@ struct HashTable {
 JS_EXPORT_PRIVATE bool setUpStaticFunctionSlot(ExecState*,
                                                const HashEntry*,
                                                JSObject* thisObject,
-                                               const Identifier& propertyName,
+                                               PropertyName,
                                                PropertySlot&);
 
 /**
@@ -241,7 +241,7 @@ template <class ThisImp, class ParentImp>
 inline bool getStaticPropertySlot(ExecState* exec,
                                   const HashTable* table,
                                   ThisImp* thisObj,
-                                  const Identifier& propertyName,
+                                  PropertyName propertyName,
                                   PropertySlot& slot) {
   const HashEntry* entry = table->entry(exec, propertyName);
 
@@ -259,7 +259,7 @@ template <class ThisImp, class ParentImp>
 inline bool getStaticPropertyDescriptor(ExecState* exec,
                                         const HashTable* table,
                                         ThisImp* thisObj,
-                                        const Identifier& propertyName,
+                                        PropertyName propertyName,
                                         PropertyDescriptor& descriptor) {
   const HashEntry* entry = table->entry(exec, propertyName);
 
@@ -293,7 +293,7 @@ template <class ParentImp>
 inline bool getStaticFunctionSlot(ExecState* exec,
                                   const HashTable* table,
                                   JSObject* thisObj,
-                                  const Identifier& propertyName,
+                                  PropertyName propertyName,
                                   PropertySlot& slot) {
   if (ParentImp::getOwnPropertySlot(thisObj, exec, propertyName, slot))
     return true;
@@ -316,7 +316,7 @@ template <class ParentImp>
 inline bool getStaticFunctionDescriptor(ExecState* exec,
                                         const HashTable* table,
                                         JSObject* thisObj,
-                                        const Identifier& propertyName,
+                                        PropertyName propertyName,
                                         PropertyDescriptor& descriptor) {
   if (ParentImp::getOwnPropertyDescriptor(static_cast<ParentImp*>(thisObj),
                                           exec, propertyName, descriptor))
@@ -345,7 +345,7 @@ template <class ThisImp, class ParentImp>
 inline bool getStaticValueSlot(ExecState* exec,
                                const HashTable* table,
                                ThisImp* thisObj,
-                               const Identifier& propertyName,
+                               PropertyName propertyName,
                                PropertySlot& slot) {
   const HashEntry* entry = table->entry(exec, propertyName);
 
@@ -368,7 +368,7 @@ template <class ThisImp, class ParentImp>
 inline bool getStaticValueDescriptor(ExecState* exec,
                                      const HashTable* table,
                                      ThisImp* thisObj,
-                                     const Identifier& propertyName,
+                                     PropertyName propertyName,
                                      PropertyDescriptor& descriptor) {
   const HashEntry* entry = table->entry(exec, propertyName);
 
@@ -391,7 +391,7 @@ inline bool getStaticValueDescriptor(ExecState* exec,
  */
 template <class ThisImp>
 inline bool lookupPut(ExecState* exec,
-                      const Identifier& propertyName,
+                      PropertyName propertyName,
                       JSValue value,
                       const HashTable* table,
                       ThisImp* thisObj,
@@ -420,7 +420,7 @@ inline bool lookupPut(ExecState* exec,
  */
 template <class ThisImp, class ParentImp>
 inline void lookupPut(ExecState* exec,
-                      const Identifier& propertyName,
+                      PropertyName propertyName,
                       JSValue value,
                       const HashTable* table,
                       ThisImp* thisObj,

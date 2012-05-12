@@ -43,17 +43,17 @@ JSC::JSObject* pluginScriptObject(JSC::ExecState* exec,
 
 JSC::JSValue runtimeObjectPropertyGetter(JSC::ExecState*,
                                          JSC::JSValue,
-                                         const JSC::Identifier&);
+                                         JSC::PropertyName);
 bool runtimeObjectCustomGetOwnPropertySlot(JSC::ExecState*,
-                                           const JSC::Identifier&,
+                                           JSC::PropertyName,
                                            JSC::PropertySlot&,
                                            JSHTMLElement*);
 bool runtimeObjectCustomGetOwnPropertyDescriptor(JSC::ExecState*,
-                                                 const JSC::Identifier&,
+                                                 JSC::PropertyName,
                                                  JSC::PropertyDescriptor&,
                                                  JSHTMLElement*);
 bool runtimeObjectCustomPut(JSC::ExecState*,
-                            const JSC::Identifier&,
+                            JSC::PropertyName,
                             JSC::JSValue,
                             JSHTMLElement*,
                             JSC::PutPropertySlot&);

@@ -94,7 +94,7 @@ class RegExpMatchesArray : public JSArray {
 
   static bool getOwnPropertySlot(JSCell* cell,
                                  ExecState* exec,
-                                 const Identifier& propertyName,
+                                 PropertyName propertyName,
                                  PropertySlot& slot) {
     RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
     thisObject->reifyAllPropertiesIfNecessary(exec);
@@ -116,7 +116,7 @@ class RegExpMatchesArray : public JSArray {
 
   static bool getOwnPropertyDescriptor(JSObject* object,
                                        ExecState* exec,
-                                       const Identifier& propertyName,
+                                       PropertyName propertyName,
                                        PropertyDescriptor& descriptor) {
     RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(object);
     thisObject->reifyAllPropertiesIfNecessary(exec);
@@ -126,7 +126,7 @@ class RegExpMatchesArray : public JSArray {
 
   static void put(JSCell* cell,
                   ExecState* exec,
-                  const Identifier& propertyName,
+                  PropertyName propertyName,
                   JSValue v,
                   PutPropertySlot& slot) {
     RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
@@ -146,7 +146,7 @@ class RegExpMatchesArray : public JSArray {
 
   static bool deleteProperty(JSCell* cell,
                              ExecState* exec,
-                             const Identifier& propertyName) {
+                             PropertyName propertyName) {
     RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(cell);
     thisObject->reifyAllPropertiesIfNecessary(exec);
     return JSArray::deleteProperty(thisObject, exec, propertyName);
@@ -172,7 +172,7 @@ class RegExpMatchesArray : public JSArray {
 
   static bool defineOwnProperty(JSObject* object,
                                 ExecState* exec,
-                                const Identifier& propertyName,
+                                PropertyName propertyName,
                                 PropertyDescriptor& descriptor,
                                 bool shouldThrow) {
     RegExpMatchesArray* thisObject = jsCast<RegExpMatchesArray*>(object);

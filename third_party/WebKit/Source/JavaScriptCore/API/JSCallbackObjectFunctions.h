@@ -122,11 +122,10 @@ UString JSCallbackObject<Parent>::className(const JSObject* object) {
 }
 
 template <class Parent>
-bool JSCallbackObject<Parent>::getOwnPropertySlot(
-    JSCell* cell,
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
+bool JSCallbackObject<Parent>::getOwnPropertySlot(JSCell* cell,
+                                                  ExecState* exec,
+                                                  PropertyName propertyName,
+                                                  PropertySlot& slot) {
   JSCallbackObject* thisObject = jsCast<JSCallbackObject*>(cell);
   JSContextRef ctx = toRef(exec);
   JSObjectRef thisRef = toRef(thisObject);
@@ -217,7 +216,7 @@ template <class Parent>
 bool JSCallbackObject<Parent>::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSCallbackObject* thisObject = jsCast<JSCallbackObject*>(object);
   PropertySlot slot;
@@ -243,7 +242,7 @@ bool JSCallbackObject<Parent>::getOwnPropertyDescriptor(
 template <class Parent>
 void JSCallbackObject<Parent>::put(JSCell* cell,
                                    ExecState* exec,
-                                   const Identifier& propertyName,
+                                   PropertyName propertyName,
                                    JSValue value,
                                    PutPropertySlot& slot) {
   JSCallbackObject* thisObject = jsCast<JSCallbackObject*>(cell);
@@ -313,7 +312,7 @@ void JSCallbackObject<Parent>::put(JSCell* cell,
 template <class Parent>
 bool JSCallbackObject<Parent>::deleteProperty(JSCell* cell,
                                               ExecState* exec,
-                                              const Identifier& propertyName) {
+                                              PropertyName propertyName) {
   JSCallbackObject* thisObject = jsCast<JSCallbackObject*>(cell);
   JSContextRef ctx = toRef(exec);
   JSObjectRef thisRef = toRef(thisObject);
@@ -561,9 +560,8 @@ bool JSCallbackObject<Parent>::inherits(JSClassRef c) const {
 }
 
 template <class Parent>
-JSValue JSCallbackObject<Parent>::getStaticValue(
-    ExecState* exec,
-    const Identifier& propertyName) {
+JSValue JSCallbackObject<Parent>::getStaticValue(ExecState* exec,
+                                                 PropertyName propertyName) {
   JSObjectRef thisRef = toRef(this);
   RefPtr<OpaqueJSString> propertyNameRef;
 
@@ -596,7 +594,7 @@ template <class Parent>
 JSValue JSCallbackObject<Parent>::staticFunctionGetter(
     ExecState* exec,
     JSValue slotParent,
-    const Identifier& propertyName) {
+    PropertyName propertyName) {
   JSCallbackObject* thisObj = asCallbackObject(slotParent);
 
   // Check for cached or override property.
@@ -613,7 +611,8 @@ JSValue JSCallbackObject<Parent>::staticFunctionGetter(
         if (JSObjectCallAsFunctionCallback callAsFunction =
                 entry->callAsFunction) {
           JSObject* o = JSCallbackFunction::create(
-              exec, thisObj->globalObject(), callAsFunction, propertyName);
+              exec, thisObj->globalObject(), callAsFunction,
+              propertyName.ustring());
           thisObj->putDirect(exec->globalData(), propertyName, o,
                              entry->attributes);
           return o;
@@ -629,10 +628,9 @@ JSValue JSCallbackObject<Parent>::staticFunctionGetter(
 }
 
 template <class Parent>
-JSValue JSCallbackObject<Parent>::callbackGetter(
-    ExecState* exec,
-    JSValue slotParent,
-    const Identifier& propertyName) {
+JSValue JSCallbackObject<Parent>::callbackGetter(ExecState* exec,
+                                                 JSValue slotParent,
+                                                 PropertyName propertyName) {
   JSCallbackObject* thisObj = asCallbackObject(slotParent);
 
   JSObjectRef thisRef = toRef(thisObj);

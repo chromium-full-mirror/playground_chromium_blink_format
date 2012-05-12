@@ -51,20 +51,14 @@ class RuntimeObject : public JSNonFinalObject {
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier& propertyName,
+                                 PropertyName,
                                  PropertySlot&);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
-                                       const Identifier& propertyName,
+                                       PropertyName,
                                        PropertyDescriptor&);
-  static void put(JSCell*,
-                  ExecState*,
-                  const Identifier& propertyName,
-                  JSValue,
-                  PutPropertySlot&);
-  static bool deleteProperty(JSCell*,
-                             ExecState*,
-                             const Identifier& propertyName);
+  static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
+  static bool deleteProperty(JSCell*, ExecState*, PropertyName);
   static JSValue defaultValue(const JSObject*,
                               ExecState*,
                               PreferredPrimitiveType);
@@ -104,9 +98,9 @@ class RuntimeObject : public JSNonFinalObject {
                                          Base::StructureFlags;
 
  private:
-  static JSValue fallbackObjectGetter(ExecState*, JSValue, const Identifier&);
-  static JSValue fieldGetter(ExecState*, JSValue, const Identifier&);
-  static JSValue methodGetter(ExecState*, JSValue, const Identifier&);
+  static JSValue fallbackObjectGetter(ExecState*, JSValue, PropertyName);
+  static JSValue fieldGetter(ExecState*, JSValue, PropertyName);
+  static JSValue methodGetter(ExecState*, JSValue, PropertyName);
 
   RefPtr<Instance> m_instance;
 };

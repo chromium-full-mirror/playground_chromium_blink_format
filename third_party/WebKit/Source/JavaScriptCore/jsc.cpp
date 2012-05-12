@@ -229,8 +229,8 @@ class GlobalObject : public JSGlobalObject {
                    unsigned arguments) {
     Identifier identifier(globalExec(), name);
     putDirect(globalData, identifier,
-              JSFunction::create(globalExec(), this, arguments, identifier,
-                                 function));
+              JSFunction::create(globalExec(), this, arguments,
+                                 identifier.ustring(), function));
   }
 
   void addConstructableFunction(JSGlobalData& globalData,
@@ -238,9 +238,10 @@ class GlobalObject : public JSGlobalObject {
                                 NativeFunction function,
                                 unsigned arguments) {
     Identifier identifier(globalExec(), name);
-    putDirect(globalData, identifier,
-              JSFunction::create(globalExec(), this, arguments, identifier,
-                                 function, NoIntrinsic, function));
+    putDirect(
+        globalData, identifier,
+        JSFunction::create(globalExec(), this, arguments, identifier.ustring(),
+                           function, NoIntrinsic, function));
   }
 };
 COMPILE_ASSERT(!IsInteger<GlobalObject>::value,

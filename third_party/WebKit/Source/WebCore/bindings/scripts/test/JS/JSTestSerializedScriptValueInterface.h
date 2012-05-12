@@ -49,15 +49,15 @@ class JSTestSerializedScriptValueInterface : public JSDOMWrapper {
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier& propertyName,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier& propertyName,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static void put(JSC::JSCell*,
                   JSC::ExecState*,
-                  const JSC::Identifier& propertyName,
+                  JSC::PropertyName,
                   JSC::JSValue,
                   JSC::PutPropertySlot&);
   static void destroy(JSC::JSCell*);
@@ -151,11 +151,11 @@ class JSTestSerializedScriptValueInterfacePrototype
   static const JSC::ClassInfo s_info;
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier&,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier&,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSGlobalObject* globalObject,
@@ -202,11 +202,11 @@ class JSTestSerializedScriptValueInterfaceConstructor
 
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier&,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier&,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
@@ -238,32 +238,30 @@ jsTestSerializedScriptValueInterfacePrototypeFunctionMultiTransferList(
 
 JSC::JSValue jsTestSerializedScriptValueInterfaceValue(JSC::ExecState*,
                                                        JSC::JSValue,
-                                                       const JSC::Identifier&);
+                                                       JSC::PropertyName);
 void setJSTestSerializedScriptValueInterfaceValue(JSC::ExecState*,
                                                   JSC::JSObject*,
                                                   JSC::JSValue);
 JSC::JSValue jsTestSerializedScriptValueInterfaceReadonlyValue(
     JSC::ExecState*,
     JSC::JSValue,
-    const JSC::Identifier&);
-JSC::JSValue jsTestSerializedScriptValueInterfaceCachedValue(
-    JSC::ExecState*,
-    JSC::JSValue,
-    const JSC::Identifier&);
+    JSC::PropertyName);
+JSC::JSValue jsTestSerializedScriptValueInterfaceCachedValue(JSC::ExecState*,
+                                                             JSC::JSValue,
+                                                             JSC::PropertyName);
 void setJSTestSerializedScriptValueInterfaceCachedValue(JSC::ExecState*,
                                                         JSC::JSObject*,
                                                         JSC::JSValue);
 JSC::JSValue jsTestSerializedScriptValueInterfacePorts(JSC::ExecState*,
                                                        JSC::JSValue,
-                                                       const JSC::Identifier&);
+                                                       JSC::PropertyName);
 JSC::JSValue jsTestSerializedScriptValueInterfaceCachedReadonlyValue(
     JSC::ExecState*,
     JSC::JSValue,
-    const JSC::Identifier&);
-JSC::JSValue jsTestSerializedScriptValueInterfaceConstructor(
-    JSC::ExecState*,
-    JSC::JSValue,
-    const JSC::Identifier&);
+    JSC::PropertyName);
+JSC::JSValue jsTestSerializedScriptValueInterfaceConstructor(JSC::ExecState*,
+                                                             JSC::JSValue,
+                                                             JSC::PropertyName);
 
 }  // namespace WebCore
 

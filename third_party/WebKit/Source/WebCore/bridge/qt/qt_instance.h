@@ -52,7 +52,7 @@ class QtInstance : public Instance {
 
   void visitAggregate(SlotVisitor&);
 
-  virtual JSValue getMethod(ExecState* exec, const Identifier& propertyName);
+  virtual JSValue getMethod(ExecState*, PropertyName);
   virtual JSValue invokeMethod(ExecState*, RuntimeMethod*);
 
   virtual void getPropertyNames(ExecState*, PropertyNameArray&);
@@ -71,11 +71,11 @@ class QtInstance : public Instance {
 
   virtual bool getOwnPropertySlot(JSObject*,
                                   ExecState*,
-                                  const Identifier&,
+                                  PropertyName,
                                   PropertySlot&);
   virtual void put(JSObject*,
                    ExecState*,
-                   const Identifier&,
+                   PropertyName,
                    JSValue,
                    PutPropertySlot&);
 

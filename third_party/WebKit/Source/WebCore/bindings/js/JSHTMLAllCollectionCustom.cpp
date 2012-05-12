@@ -43,9 +43,9 @@ namespace WebCore {
 
 static JSValue getNamedItems(ExecState* exec,
                              JSHTMLAllCollection* collection,
-                             const Identifier& propertyName) {
+                             PropertyName propertyName) {
   Vector<RefPtr<Node>> namedItems;
-  collection->impl()->namedItems(identifierToAtomicString(propertyName),
+  collection->impl()->namedItems(propertyNameToAtomicString(propertyName),
                                  namedItems);
 
   if (namedItems.isEmpty())
@@ -77,10 +77,9 @@ static EncodedJSValue JSC_HOST_CALL callHTMLAllCollection(ExecState* exec) {
 
   if (exec->argumentCount() == 1) {
     // Support for document.all(<index>) etc.
-    bool ok;
     UString string = exec->argument(0).toString(exec)->value(exec);
-    unsigned index = Identifier::toUInt32(string, ok);
-    if (ok)
+    unsigned index = toUInt32FromStringImpl(string.impl());
+    if (index != PropertyName::NotAnIndex)
       return JSValue::encode(
           toJS(exec, jsCollection->globalObject(), collection->item(index)));
 
@@ -90,11 +89,10 @@ static EncodedJSValue JSC_HOST_CALL callHTMLAllCollection(ExecState* exec) {
   }
 
   // The second arg, if set, is the index of the item we want
-  bool ok;
   UString string = exec->argument(0).toString(exec)->value(exec);
-  unsigned index =
-      Identifier::toUInt32(exec->argument(1).toString(exec)->value(exec), ok);
-  if (ok) {
+  unsigned index = toUInt32FromStringImpl(
+      exec->argument(1).toString(exec)->value(exec).impl());
+  if (index != PropertyName::NotAnIndex) {
     if (Node* node = collection->namedItemWithIndex(
             ustringToAtomicString(string), index))
       return JSValue::encode(toJS(exec, jsCollection->globalObject(), node));
@@ -110,23 +108,22 @@ CallType JSHTMLAllCollection::getCallData(JSCell*, CallData& callData) {
 
 bool JSHTMLAllCollection::canGetItemsForName(ExecState*,
                                              HTMLAllCollection* collection,
-                                             const Identifier& propertyName) {
-  return collection->hasNamedItem(identifierToAtomicString(propertyName));
+                                             PropertyName propertyName) {
+  return collection->hasNamedItem(propertyNameToAtomicString(propertyName));
 }
 
 JSValue JSHTMLAllCollection::nameGetter(ExecState* exec,
                                         JSValue slotBase,
-                                        const Identifier& propertyName) {
+                                        PropertyName propertyName) {
   JSHTMLAllCollection* thisObj =
       jsCast<JSHTMLAllCollection*>(asObject(slotBase));
   return getNamedItems(exec, thisObj, propertyName);
 }
 
 JSValue JSHTMLAllCollection::item(ExecState* exec) {
-  bool ok;
-  uint32_t index =
-      Identifier::toUInt32(exec->argument(0).toString(exec)->value(exec), ok);
-  if (ok)
+  uint32_t index = toUInt32FromStringImpl(
+      exec->argument(0).toString(exec)->value(exec).impl());
+  if (index != PropertyName::NotAnIndex)
     return toJS(exec, globalObject(), impl()->item(index));
   return getNamedItems(
       exec, this,

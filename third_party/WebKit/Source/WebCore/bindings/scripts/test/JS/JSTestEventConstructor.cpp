@@ -84,7 +84,7 @@ void JSTestEventConstructorConstructor::finishCreation(
 bool JSTestEventConstructorConstructor::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertySlot& slot) {
   return getStaticValueSlot<JSTestEventConstructorConstructor, JSDOMWrapper>(
       exec, &JSTestEventConstructorConstructorTable,
@@ -94,7 +94,7 @@ bool JSTestEventConstructorConstructor::getOwnPropertySlot(
 bool JSTestEventConstructorConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSTestEventConstructorConstructor,
                                   JSDOMWrapper>(
@@ -210,7 +210,7 @@ JSTestEventConstructor::~JSTestEventConstructor() {
 
 bool JSTestEventConstructor::getOwnPropertySlot(JSCell* cell,
                                                 ExecState* exec,
-                                                const Identifier& propertyName,
+                                                PropertyName propertyName,
                                                 PropertySlot& slot) {
   JSTestEventConstructor* thisObject = jsCast<JSTestEventConstructor*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -221,7 +221,7 @@ bool JSTestEventConstructor::getOwnPropertySlot(JSCell* cell,
 bool JSTestEventConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSTestEventConstructor* thisObject = jsCast<JSTestEventConstructor*>(object);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -231,7 +231,7 @@ bool JSTestEventConstructor::getOwnPropertyDescriptor(
 
 JSValue jsTestEventConstructorAttr1(ExecState* exec,
                                     JSValue slotBase,
-                                    const Identifier&) {
+                                    PropertyName) {
   JSTestEventConstructor* castedThis =
       jsCast<JSTestEventConstructor*>(asObject(slotBase));
   UNUSED_PARAM(exec);
@@ -243,7 +243,7 @@ JSValue jsTestEventConstructorAttr1(ExecState* exec,
 
 JSValue jsTestEventConstructorAttr2(ExecState* exec,
                                     JSValue slotBase,
-                                    const Identifier&) {
+                                    PropertyName) {
   JSTestEventConstructor* castedThis =
       jsCast<JSTestEventConstructor*>(asObject(slotBase));
   UNUSED_PARAM(exec);
@@ -255,7 +255,7 @@ JSValue jsTestEventConstructorAttr2(ExecState* exec,
 
 JSValue jsTestEventConstructorConstructor(ExecState* exec,
                                           JSValue slotBase,
-                                          const Identifier&) {
+                                          PropertyName) {
   JSTestEventConstructor* domObject =
       jsCast<JSTestEventConstructor*>(asObject(slotBase));
   return JSTestEventConstructor::getConstructor(exec,

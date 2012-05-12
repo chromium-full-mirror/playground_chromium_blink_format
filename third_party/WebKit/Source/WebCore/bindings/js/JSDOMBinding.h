@@ -304,13 +304,13 @@ JSC::JSValue jsStringOrFalse(JSC::ExecState*,
 // unlikely to save memory.
 JSC::JSValue jsOwnedStringOrNull(JSC::ExecState*, const String&);
 
-String identifierToString(const JSC::Identifier&);
+String propertyNameToString(JSC::PropertyName);
 String ustringToString(const JSC::UString&);
 JSC::UString stringToUString(const String&);
 
-AtomicString identifierToAtomicString(const JSC::Identifier&);
+AtomicString propertyNameToAtomicString(JSC::PropertyName);
 AtomicString ustringToAtomicString(const JSC::UString&);
-AtomicStringImpl* findAtomicString(const JSC::Identifier&);
+AtomicStringImpl* findAtomicString(JSC::PropertyName);
 
 String valueToStringWithNullCheck(JSC::ExecState*,
                                   JSC::JSValue);  // null if the value is null
@@ -402,7 +402,7 @@ DOMWindow* firstDOMWindow(JSC::ExecState*);
 void printErrorMessageForFrame(Frame*, const String& message);
 JSC::JSValue objectToStringFunctionGetter(JSC::ExecState*,
                                           JSC::JSValue,
-                                          const JSC::Identifier& propertyName);
+                                          JSC::PropertyName);
 
 inline JSC::JSValue jsString(JSC::ExecState* exec, const String& s) {
   StringImpl* stringImpl = s.impl();
@@ -432,17 +432,16 @@ inline JSC::UString stringToUString(const String& s) {
   return JSC::UString(s.impl());
 }
 
-inline String identifierToString(const JSC::Identifier& i) {
-  return i.impl();
+inline String propertyNameToString(JSC::PropertyName propertyName) {
+  return propertyName.impl();
 }
 
 inline AtomicString ustringToAtomicString(const JSC::UString& u) {
   return AtomicString(u.impl());
 }
 
-inline AtomicString identifierToAtomicString(
-    const JSC::Identifier& identifier) {
-  return AtomicString(identifier.impl());
+inline AtomicString propertyNameToAtomicString(JSC::PropertyName propertyName) {
+  return AtomicString(propertyName.impl());
 }
 
 inline Vector<unsigned long> jsUnsignedLongArrayToVector(JSC::ExecState* exec,

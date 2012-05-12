@@ -43,19 +43,15 @@ class NumberConstructor : public InternalFunction {
     return constructor;
   }
 
-  static void put(JSCell*,
-                  ExecState*,
-                  const Identifier& propertyName,
-                  JSValue,
-                  PutPropertySlot&);
+  static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier&,
+                                 PropertyName,
                                  PropertySlot&);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
-                                       const Identifier&,
+                                       PropertyName,
                                        PropertyDescriptor&);
   JSValue getValueProperty(ExecState*, int token) const;
 

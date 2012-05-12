@@ -56,7 +56,7 @@ JSObject* JSStaticScopeObject::toThisObject(JSCell*, ExecState* exec) {
 
 void JSStaticScopeObject::put(JSCell* cell,
                               ExecState* exec,
-                              const Identifier& propertyName,
+                              PropertyName propertyName,
                               JSValue value,
                               PutPropertySlot& slot) {
   JSStaticScopeObject* thisObject = jsCast<JSStaticScopeObject*>(cell);
@@ -85,7 +85,7 @@ void JSStaticScopeObject::put(JSCell* cell,
 
 void JSStaticScopeObject::putDirectVirtual(JSObject* object,
                                            ExecState* exec,
-                                           const Identifier& propertyName,
+                                           PropertyName propertyName,
                                            JSValue value,
                                            unsigned attributes) {
   JSStaticScopeObject* thisObject = jsCast<JSStaticScopeObject*>(object);
@@ -98,7 +98,7 @@ void JSStaticScopeObject::putDirectVirtual(JSObject* object,
 
 bool JSStaticScopeObject::getOwnPropertySlot(JSCell* cell,
                                              ExecState*,
-                                             const Identifier& propertyName,
+                                             PropertyName propertyName,
                                              PropertySlot& slot) {
   return jsCast<JSStaticScopeObject*>(cell)->symbolTableGet(propertyName, slot);
 }

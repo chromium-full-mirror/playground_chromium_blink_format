@@ -41,7 +41,7 @@ class JSNPMethod : public JSC::InternalFunction {
 
   static JSNPMethod* create(JSC::ExecState* exec,
                             JSC::JSGlobalObject* globalObject,
-                            const JSC::Identifier& name,
+                            const JSC::UString& name,
                             NPIdentifier npIdent) {
     JSC::Structure* structure = createStructure(
         exec->globalData(), globalObject, globalObject->functionPrototype());
@@ -56,7 +56,7 @@ class JSNPMethod : public JSC::InternalFunction {
   NPIdentifier npIdentifier() const { return m_npIdentifier; }
 
  protected:
-  void finishCreation(JSC::JSGlobalData&, const JSC::Identifier& name);
+  void finishCreation(JSC::JSGlobalData&, const JSC::UString& name);
 
  private:
   JSNPMethod(JSC::JSGlobalObject*, JSC::Structure*, NPIdentifier);

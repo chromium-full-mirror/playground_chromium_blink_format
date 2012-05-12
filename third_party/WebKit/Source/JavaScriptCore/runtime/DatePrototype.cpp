@@ -501,7 +501,7 @@ void DatePrototype::finishCreation(ExecState* exec, JSGlobalObject*) {
 
 bool DatePrototype::getOwnPropertySlot(JSCell* cell,
                                        ExecState* exec,
-                                       const Identifier& propertyName,
+                                       PropertyName propertyName,
                                        PropertySlot& slot) {
   return getStaticFunctionSlot<JSObject>(exec, ExecState::dateTable(exec),
                                          jsCast<DatePrototype*>(cell),
@@ -510,7 +510,7 @@ bool DatePrototype::getOwnPropertySlot(JSCell* cell,
 
 bool DatePrototype::getOwnPropertyDescriptor(JSObject* object,
                                              ExecState* exec,
-                                             const Identifier& propertyName,
+                                             PropertyName propertyName,
                                              PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<JSObject>(exec, ExecState::dateTable(exec),
                                                jsCast<DatePrototype*>(object),

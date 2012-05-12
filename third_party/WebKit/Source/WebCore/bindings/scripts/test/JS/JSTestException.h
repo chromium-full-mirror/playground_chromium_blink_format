@@ -45,11 +45,11 @@ class JSTestException : public JSDOMWrapper {
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier& propertyName,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier& propertyName,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static void destroy(JSC::JSCell*);
   ~JSTestException();
@@ -160,11 +160,11 @@ class JSTestExceptionConstructor : public DOMConstructorObject {
 
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier&,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier&,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
@@ -185,10 +185,10 @@ class JSTestExceptionConstructor : public DOMConstructorObject {
 
 JSC::JSValue jsTestExceptionName(JSC::ExecState*,
                                  JSC::JSValue,
-                                 const JSC::Identifier&);
+                                 JSC::PropertyName);
 JSC::JSValue jsTestExceptionConstructor(JSC::ExecState*,
                                         JSC::JSValue,
-                                        const JSC::Identifier&);
+                                        JSC::PropertyName);
 
 }  // namespace WebCore
 

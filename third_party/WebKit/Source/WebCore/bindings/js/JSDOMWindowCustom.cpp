@@ -94,19 +94,19 @@ void JSDOMWindow::visitChildren(JSCell* cell, SlotVisitor& visitor) {
 template <NativeFunction nativeFunction, int length>
 JSValue nonCachingStaticFunctionGetter(ExecState* exec,
                                        JSValue,
-                                       const Identifier& propertyName) {
+                                       PropertyName propertyName) {
   return JSFunction::create(exec, exec->lexicalGlobalObject(), length,
-                            propertyName, nativeFunction);
+                            propertyName.impl(), nativeFunction);
 }
 
 static JSValue childFrameGetter(ExecState* exec,
                                 JSValue slotBase,
-                                const Identifier& propertyName) {
+                                PropertyName propertyName) {
   return toJS(exec, jsCast<JSDOMWindow*>(asObject(slotBase))
                         ->impl()
                         ->frame()
                         ->tree()
-                        ->scopedChild(identifierToAtomicString(propertyName))
+                        ->scopedChild(propertyNameToAtomicString(propertyName))
                         ->domWindow());
 }
 
@@ -121,7 +121,7 @@ static JSValue indexGetter(ExecState* exec, JSValue slotBase, unsigned index) {
 
 static JSValue namedItemGetter(ExecState* exec,
                                JSValue slotBase,
-                               const Identifier& propertyName) {
+                               PropertyName propertyName) {
   JSDOMWindowBase* thisObj = jsCast<JSDOMWindow*>(asObject(slotBase));
   Document* document = thisObj->impl()->frame()->document();
 
@@ -130,7 +130,7 @@ static JSValue namedItemGetter(ExecState* exec,
   ASSERT(document->isHTMLDocument());
 
   HTMLCollection* collection =
-      document->windowNamedItems(identifierToAtomicString(propertyName));
+      document->windowNamedItems(propertyNameToAtomicString(propertyName));
   if (collection->length() == 1)
     return toJS(exec, thisObj, collection->firstItem());
   return toJS(exec, thisObj, collection);
@@ -138,7 +138,7 @@ static JSValue namedItemGetter(ExecState* exec,
 
 bool JSDOMWindow::getOwnPropertySlot(JSCell* cell,
                                      ExecState* exec,
-                                     const Identifier& propertyName,
+                                     PropertyName propertyName,
                                      PropertySlot& slot) {
   JSDOMWindow* thisObject = jsCast<JSDOMWindow*>(cell);
   // When accessing a Window cross-domain, functions are always the native
@@ -263,7 +263,7 @@ bool JSDOMWindow::getOwnPropertySlot(JSCell* cell,
   // are in Moz but not IE. Since we have some of these, we have to do
   // it the Moz way.
   if (thisObject->impl()->frame()->tree()->scopedChild(
-          identifierToAtomicString(propertyName))) {
+          propertyNameToAtomicString(propertyName))) {
     slot.setCustom(thisObject, childFrameGetter);
     return true;
   }
@@ -286,9 +286,9 @@ bool JSDOMWindow::getOwnPropertySlot(JSCell* cell,
   // We need to test the correct priority order.
 
   // allow window[1] or parent[1] etc. (#56983)
-  bool ok;
-  unsigned i = propertyName.toArrayIndex(ok);
-  if (ok && i < thisObject->impl()->frame()->tree()->scopedChildCount()) {
+  unsigned i = propertyName.asIndex();
+  if (i < thisObject->impl()->frame()->tree()->scopedChildCount()) {
+    ASSERT(i != PropertyName::NotAnIndex);
     slot.setCustomIndex(thisObject, i, indexGetter);
     return true;
   }
@@ -317,7 +317,7 @@ bool JSDOMWindow::getOwnPropertySlot(JSCell* cell,
 
 bool JSDOMWindow::getOwnPropertyDescriptor(JSObject* object,
                                            ExecState* exec,
-                                           const Identifier& propertyName,
+                                           PropertyName propertyName,
                                            PropertyDescriptor& descriptor) {
   JSDOMWindow* thisObject = jsCast<JSDOMWindow*>(object);
   // Never allow cross-domain getOwnPropertyDescriptor
@@ -370,7 +370,7 @@ bool JSDOMWindow::getOwnPropertyDescriptor(JSObject* object,
   // are in Moz but not IE. Since we have some of these, we have to do
   // it the Moz way.
   if (thisObject->impl()->frame()->tree()->scopedChild(
-          identifierToAtomicString(propertyName))) {
+          propertyNameToAtomicString(propertyName))) {
     PropertySlot slot;
     slot.setCustom(thisObject, childFrameGetter);
     descriptor.setDescriptor(slot.getValue(exec, propertyName),
@@ -378,9 +378,9 @@ bool JSDOMWindow::getOwnPropertyDescriptor(JSObject* object,
     return true;
   }
 
-  bool ok;
-  unsigned i = propertyName.toArrayIndex(ok);
-  if (ok && i < thisObject->impl()->frame()->tree()->scopedChildCount()) {
+  unsigned i = propertyName.asIndex();
+  if (i < thisObject->impl()->frame()->tree()->scopedChildCount()) {
+    ASSERT(i != PropertyName::NotAnIndex);
     PropertySlot slot;
     slot.setCustomIndex(thisObject, i, indexGetter);
     descriptor.setDescriptor(slot.getValue(exec, propertyName),
@@ -410,7 +410,7 @@ bool JSDOMWindow::getOwnPropertyDescriptor(JSObject* object,
 
 void JSDOMWindow::put(JSCell* cell,
                       ExecState* exec,
-                      const Identifier& propertyName,
+                      PropertyName propertyName,
                       JSValue value,
                       PutPropertySlot& slot) {
   JSDOMWindow* thisObject = jsCast<JSDOMWindow*>(cell);
@@ -435,7 +435,7 @@ void JSDOMWindow::put(JSCell* cell,
 
 bool JSDOMWindow::deleteProperty(JSCell* cell,
                                  ExecState* exec,
-                                 const Identifier& propertyName) {
+                                 PropertyName propertyName) {
   JSDOMWindow* thisObject = jsCast<JSDOMWindow*>(cell);
   // Only allow deleting properties by frames in the same origin.
   if (!thisObject->allowsAccessFrom(exec))
@@ -467,7 +467,7 @@ void JSDOMWindow::getOwnPropertyNames(JSObject* object,
 
 bool JSDOMWindow::defineOwnProperty(JSC::JSObject* object,
                                     JSC::ExecState* exec,
-                                    const JSC::Identifier& propertyName,
+                                    JSC::PropertyName propertyName,
                                     JSC::PropertyDescriptor& descriptor,
                                     bool shouldThrow) {
   JSDOMWindow* thisObject = jsCast<JSDOMWindow*>(object);
@@ -477,7 +477,8 @@ bool JSDOMWindow::defineOwnProperty(JSC::JSObject* object,
     return false;
 
   // Don't allow shadowing location using accessor properties.
-  if (descriptor.isAccessorDescriptor() && propertyName == "location")
+  if (descriptor.isAccessorDescriptor() &&
+      propertyName == Identifier(exec, "location"))
     return false;
 
   return Base::defineOwnProperty(thisObject, exec, propertyName, descriptor,

@@ -41,13 +41,13 @@ InternalFunction::InternalFunction(JSGlobalObject* globalObject,
     : JSNonFinalObject(globalObject->globalData(), structure) {}
 
 void InternalFunction::finishCreation(JSGlobalData& globalData,
-                                      const Identifier& name) {
+                                      const UString& name) {
   Base::finishCreation(globalData);
   ASSERT(inherits(&s_info));
   ASSERT(methodTable()->getCallData !=
          InternalFunction::s_info.methodTable.getCallData);
   putDirect(globalData, globalData.propertyNames->name,
-            jsString(&globalData, name.isNull() ? "" : name.ustring()),
+            jsString(&globalData, name.isNull() ? "" : name),
             DontDelete | ReadOnly | DontEnum);
 }
 

@@ -66,7 +66,7 @@ void RuntimeObject::invalidate() {
 
 JSValue RuntimeObject::fallbackObjectGetter(ExecState* exec,
                                             JSValue slotBase,
-                                            const Identifier& propertyName) {
+                                            PropertyName propertyName) {
   RuntimeObject* thisObj = static_cast<RuntimeObject*>(asObject(slotBase));
   RefPtr<Instance> instance = thisObj->m_instance;
 
@@ -85,7 +85,7 @@ JSValue RuntimeObject::fallbackObjectGetter(ExecState* exec,
 
 JSValue RuntimeObject::fieldGetter(ExecState* exec,
                                    JSValue slotBase,
-                                   const Identifier& propertyName) {
+                                   PropertyName propertyName) {
   RuntimeObject* thisObj = static_cast<RuntimeObject*>(asObject(slotBase));
   RefPtr<Instance> instance = thisObj->m_instance;
 
@@ -105,7 +105,7 @@ JSValue RuntimeObject::fieldGetter(ExecState* exec,
 
 JSValue RuntimeObject::methodGetter(ExecState* exec,
                                     JSValue slotBase,
-                                    const Identifier& propertyName) {
+                                    PropertyName propertyName) {
   RuntimeObject* thisObj = static_cast<RuntimeObject*>(asObject(slotBase));
   RefPtr<Instance> instance = thisObj->m_instance;
 
@@ -123,7 +123,7 @@ JSValue RuntimeObject::methodGetter(ExecState* exec,
 
 bool RuntimeObject::getOwnPropertySlot(JSCell* cell,
                                        ExecState* exec,
-                                       const Identifier& propertyName,
+                                       PropertyName propertyName,
                                        PropertySlot& slot) {
   RuntimeObject* thisObject = jsCast<RuntimeObject*>(cell);
   if (!thisObject->m_instance) {
@@ -174,7 +174,7 @@ bool RuntimeObject::getOwnPropertySlot(JSCell* cell,
 
 bool RuntimeObject::getOwnPropertyDescriptor(JSObject* object,
                                              ExecState* exec,
-                                             const Identifier& propertyName,
+                                             PropertyName propertyName,
                                              PropertyDescriptor& descriptor) {
   RuntimeObject* thisObject = jsCast<RuntimeObject*>(object);
   if (!thisObject->m_instance) {
@@ -232,7 +232,7 @@ bool RuntimeObject::getOwnPropertyDescriptor(JSObject* object,
 
 void RuntimeObject::put(JSCell* cell,
                         ExecState* exec,
-                        const Identifier& propertyName,
+                        PropertyName propertyName,
                         JSValue value,
                         PutPropertySlot& slot) {
   RuntimeObject* thisObject = jsCast<RuntimeObject*>(cell);
@@ -255,7 +255,7 @@ void RuntimeObject::put(JSCell* cell,
   instance->end();
 }
 
-bool RuntimeObject::deleteProperty(JSCell*, ExecState*, const Identifier&) {
+bool RuntimeObject::deleteProperty(JSCell*, ExecState*, PropertyName) {
   // Can never remove a property of a RuntimeObject.
   return false;
 }

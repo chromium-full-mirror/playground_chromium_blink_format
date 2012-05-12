@@ -97,7 +97,7 @@ UString JSDOMWindowShell::className(const JSObject* object) {
 
 bool JSDOMWindowShell::getOwnPropertySlot(JSCell* cell,
                                           ExecState* exec,
-                                          const Identifier& propertyName,
+                                          PropertyName propertyName,
                                           PropertySlot& slot) {
   JSDOMWindowShell* thisObject = jsCast<JSDOMWindowShell*>(cell);
   return thisObject->window()->methodTable()->getOwnPropertySlot(
@@ -107,7 +107,7 @@ bool JSDOMWindowShell::getOwnPropertySlot(JSCell* cell,
 bool JSDOMWindowShell::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSDOMWindowShell* thisObject = jsCast<JSDOMWindowShell*>(object);
   return thisObject->window()->methodTable()->getOwnPropertyDescriptor(
@@ -116,7 +116,7 @@ bool JSDOMWindowShell::getOwnPropertyDescriptor(
 
 void JSDOMWindowShell::put(JSCell* cell,
                            ExecState* exec,
-                           const Identifier& propertyName,
+                           PropertyName propertyName,
                            JSValue value,
                            PutPropertySlot& slot) {
   JSDOMWindowShell* thisObject = jsCast<JSDOMWindowShell*>(cell);
@@ -126,7 +126,7 @@ void JSDOMWindowShell::put(JSCell* cell,
 
 void JSDOMWindowShell::putDirectVirtual(JSObject* object,
                                         ExecState* exec,
-                                        const Identifier& propertyName,
+                                        PropertyName propertyName,
                                         JSValue value,
                                         unsigned attributes) {
   JSDOMWindowShell* thisObject = jsCast<JSDOMWindowShell*>(object);
@@ -136,7 +136,7 @@ void JSDOMWindowShell::putDirectVirtual(JSObject* object,
 
 bool JSDOMWindowShell::defineOwnProperty(JSC::JSObject* object,
                                          JSC::ExecState* exec,
-                                         const JSC::Identifier& propertyName,
+                                         JSC::PropertyName propertyName,
                                          JSC::PropertyDescriptor& descriptor,
                                          bool shouldThrow) {
   JSDOMWindowShell* thisObject = jsCast<JSDOMWindowShell*>(object);
@@ -146,7 +146,7 @@ bool JSDOMWindowShell::defineOwnProperty(JSC::JSObject* object,
 
 bool JSDOMWindowShell::deleteProperty(JSCell* cell,
                                       ExecState* exec,
-                                      const Identifier& propertyName) {
+                                      PropertyName propertyName) {
   JSDOMWindowShell* thisObject = jsCast<JSDOMWindowShell*>(cell);
   return thisObject->window()->methodTable()->deleteProperty(
       thisObject->window(), exec, propertyName);

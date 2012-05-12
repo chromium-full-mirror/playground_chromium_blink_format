@@ -124,7 +124,7 @@ void MathObject::finishCreation(ExecState* exec, JSGlobalObject* globalObject) {
 
 bool MathObject::getOwnPropertySlot(JSCell* cell,
                                     ExecState* exec,
-                                    const Identifier& propertyName,
+                                    PropertyName propertyName,
                                     PropertySlot& slot) {
   return getStaticFunctionSlot<JSObject>(exec, ExecState::mathTable(exec),
                                          jsCast<MathObject*>(cell),
@@ -133,7 +133,7 @@ bool MathObject::getOwnPropertySlot(JSCell* cell,
 
 bool MathObject::getOwnPropertyDescriptor(JSObject* object,
                                           ExecState* exec,
-                                          const Identifier& propertyName,
+                                          PropertyName propertyName,
                                           PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<JSObject>(exec, ExecState::mathTable(exec),
                                                jsCast<MathObject*>(object),

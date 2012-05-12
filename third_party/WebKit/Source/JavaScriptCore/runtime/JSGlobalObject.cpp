@@ -148,7 +148,7 @@ void JSGlobalObject::init(JSObject* thisValue) {
 
 void JSGlobalObject::put(JSCell* cell,
                          ExecState* exec,
-                         const Identifier& propertyName,
+                         PropertyName propertyName,
                          JSValue value,
                          PutPropertySlot& slot) {
   JSGlobalObject* thisObject = jsCast<JSGlobalObject*>(cell);
@@ -162,7 +162,7 @@ void JSGlobalObject::put(JSCell* cell,
 
 void JSGlobalObject::putDirectVirtual(JSObject* object,
                                       ExecState* exec,
-                                      const Identifier& propertyName,
+                                      PropertyName propertyName,
                                       JSValue value,
                                       unsigned attributes) {
   JSGlobalObject* thisObject = jsCast<JSGlobalObject*>(object);
@@ -186,7 +186,7 @@ void JSGlobalObject::putDirectVirtual(JSObject* object,
 
 bool JSGlobalObject::defineOwnProperty(JSObject* object,
                                        ExecState* exec,
-                                       const Identifier& propertyName,
+                                       PropertyName propertyName,
                                        PropertyDescriptor& descriptor,
                                        bool shouldThrow) {
   JSGlobalObject* thisObject = jsCast<JSGlobalObject*>(object);
@@ -250,10 +250,10 @@ void JSGlobalObject::reset(JSValue prototype) {
   GetterSetter* protoAccessor = GetterSetter::create(exec);
   protoAccessor->setGetter(
       exec->globalData(),
-      JSFunction::create(exec, this, 0, Identifier(), globalFuncProtoGetter));
+      JSFunction::create(exec, this, 0, "", globalFuncProtoGetter));
   protoAccessor->setSetter(
       exec->globalData(),
-      JSFunction::create(exec, this, 0, Identifier(), globalFuncProtoSetter));
+      JSFunction::create(exec, this, 0, "", globalFuncProtoSetter));
   m_objectPrototype->putDirectAccessor(exec->globalData(),
                                        exec->propertyNames().underscoreProto,
                                        protoAccessor, Accessor | DontEnum);
@@ -496,7 +496,7 @@ void JSGlobalObject::reset(JSValue prototype) {
 
   m_evalFunction.set(
       exec->globalData(), this,
-      JSFunction::create(exec, this, 1, exec->propertyNames().eval,
+      JSFunction::create(exec, this, 1, exec->propertyNames().eval.ustring(),
                          globalFuncEval));
   putDirectWithoutTransition(exec->globalData(), exec->propertyNames().eval,
                              m_evalFunction.get(), DontEnum);
@@ -529,7 +529,7 @@ void JSGlobalObject::reset(JSValue prototype) {
 
 void JSGlobalObject::createThrowTypeError(ExecState* exec) {
   JSFunction* thrower =
-      JSFunction::create(exec, this, 0, Identifier(), globalFuncThrowTypeError);
+      JSFunction::create(exec, this, 0, "", globalFuncThrowTypeError);
   GetterSetter* getterSetter = GetterSetter::create(exec);
   getterSetter->setGetter(exec->globalData(), thrower);
   getterSetter->setSetter(exec->globalData(), thrower);
@@ -655,7 +655,7 @@ void JSGlobalObject::addStaticGlobals(GlobalPropertyInfo* globals, int count) {
 
 bool JSGlobalObject::getOwnPropertySlot(JSCell* cell,
                                         ExecState* exec,
-                                        const Identifier& propertyName,
+                                        PropertyName propertyName,
                                         PropertySlot& slot) {
   JSGlobalObject* thisObject = jsCast<JSGlobalObject*>(cell);
   if (getStaticFunctionSlot<JSVariableObject>(
@@ -667,7 +667,7 @@ bool JSGlobalObject::getOwnPropertySlot(JSCell* cell,
 
 bool JSGlobalObject::getOwnPropertyDescriptor(JSObject* object,
                                               ExecState* exec,
-                                              const Identifier& propertyName,
+                                              PropertyName propertyName,
                                               PropertyDescriptor& descriptor) {
   JSGlobalObject* thisObject = jsCast<JSGlobalObject*>(object);
   if (getStaticFunctionDescriptor<JSVariableObject>(

@@ -152,7 +152,7 @@ void StringPrototype::finishCreation(ExecState* exec,
 
 bool StringPrototype::getOwnPropertySlot(JSCell* cell,
                                          ExecState* exec,
-                                         const Identifier& propertyName,
+                                         PropertyName propertyName,
                                          PropertySlot& slot) {
   return getStaticFunctionSlot<StringObject>(exec, ExecState::stringTable(exec),
                                              jsCast<StringPrototype*>(cell),
@@ -161,7 +161,7 @@ bool StringPrototype::getOwnPropertySlot(JSCell* cell,
 
 bool StringPrototype::getOwnPropertyDescriptor(JSObject* object,
                                                ExecState* exec,
-                                               const Identifier& propertyName,
+                                               PropertyName propertyName,
                                                PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<StringObject>(
       exec, ExecState::stringTable(exec), jsCast<StringPrototype*>(object),

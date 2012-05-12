@@ -47,11 +47,11 @@ class JSTestCustomNamedGetter : public JSDOMWrapper {
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier& propertyName,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier& propertyName,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static void destroy(JSC::JSCell*);
   ~JSTestCustomNamedGetter();
@@ -93,10 +93,10 @@ class JSTestCustomNamedGetter : public JSDOMWrapper {
  private:
   static bool canGetItemsForName(JSC::ExecState*,
                                  TestCustomNamedGetter*,
-                                 const JSC::Identifier&);
+                                 JSC::PropertyName);
   static JSC::JSValue nameGetter(JSC::ExecState*,
                                  JSC::JSValue,
-                                 const JSC::Identifier&);
+                                 JSC::PropertyName);
 };
 
 class JSTestCustomNamedGetterOwner : public JSC::WeakHandleOwner {
@@ -139,11 +139,11 @@ class JSTestCustomNamedGetterPrototype : public JSC::JSNonFinalObject {
   static const JSC::ClassInfo s_info;
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier&,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier&,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSGlobalObject* globalObject,
@@ -185,11 +185,11 @@ class JSTestCustomNamedGetterConstructor : public DOMConstructorObject {
 
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier&,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier&,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
@@ -214,7 +214,7 @@ jsTestCustomNamedGetterPrototypeFunctionAnotherFunction(JSC::ExecState*);
 
 JSC::JSValue jsTestCustomNamedGetterConstructor(JSC::ExecState*,
                                                 JSC::JSValue,
-                                                const JSC::Identifier&);
+                                                JSC::PropertyName);
 
 }  // namespace WebCore
 

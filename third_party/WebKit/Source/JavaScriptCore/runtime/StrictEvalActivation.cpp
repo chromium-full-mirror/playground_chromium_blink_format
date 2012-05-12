@@ -38,9 +38,7 @@ StrictEvalActivation::StrictEvalActivation(ExecState* exec)
                        exec->globalData().strictEvalActivationStructure.get()) {
 }
 
-bool StrictEvalActivation::deleteProperty(JSCell*,
-                                          ExecState*,
-                                          const Identifier&) {
+bool StrictEvalActivation::deleteProperty(JSCell*, ExecState*, PropertyName) {
   return false;
 }
 

@@ -1046,11 +1046,11 @@ const ClassInfo QtRuntimeMethod::s_info = {
 QtRuntimeMethod::QtRuntimeMethod(QtRuntimeMethodData* dd,
                                  ExecState* exec,
                                  Structure* structure,
-                                 const Identifier& identifier)
+                                 const UString& identifier)
     : InternalFunction(exec->lexicalGlobalObject(), structure), d_ptr(dd) {}
 
 void QtRuntimeMethod::finishCreation(ExecState* exec,
-                                     const Identifier& identifier,
+                                     const UString& identifier,
                                      PassRefPtr<QtInstance> instance) {
   Base::finishCreation(exec->globalData(), identifier);
   QW_D(QtRuntimeMethod);
@@ -1474,14 +1474,14 @@ const ClassInfo QtRuntimeMetaMethod::s_info = {
 
 QtRuntimeMetaMethod::QtRuntimeMetaMethod(ExecState* exec,
                                          Structure* structure,
-                                         const Identifier& identifier)
+                                         const UString& identifier)
     : QtRuntimeMethod(new QtRuntimeMetaMethodData(),
                       exec,
                       structure,
                       identifier) {}
 
 void QtRuntimeMetaMethod::finishCreation(ExecState* exec,
-                                         const Identifier& identifier,
+                                         const UString& identifier,
                                          PassRefPtr<QtInstance> instance,
                                          int index,
                                          const QByteArray& signature,
@@ -1551,16 +1551,18 @@ CallType QtRuntimeMetaMethod::getCallData(JSCell*, CallData& callData) {
 
 bool QtRuntimeMetaMethod::getOwnPropertySlot(JSCell* cell,
                                              ExecState* exec,
-                                             const Identifier& propertyName,
+                                             PropertyName propertyName,
                                              PropertySlot& slot) {
   QtRuntimeMetaMethod* thisObject = jsCast<QtRuntimeMetaMethod*>(cell);
-  if (propertyName == "connect") {
+  if (propertyName == Identifier(exec, "connect")) {
     slot.setCustom(thisObject, thisObject->connectGetter);
     return true;
-  } else if (propertyName == "disconnect") {
+  }
+  if (propertyName == Identifier(exec, "disconnect")) {
     slot.setCustom(thisObject, thisObject->disconnectGetter);
     return true;
-  } else if (propertyName == exec->propertyNames().length) {
+  }
+  if (propertyName == exec->propertyNames().length) {
     slot.setCustom(thisObject, thisObject->lengthGetter);
     return true;
   }
@@ -1572,10 +1574,10 @@ bool QtRuntimeMetaMethod::getOwnPropertySlot(JSCell* cell,
 bool QtRuntimeMetaMethod::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   QtRuntimeMetaMethod* thisObject = jsCast<QtRuntimeMetaMethod*>(object);
-  if (propertyName == "connect") {
+  if (propertyName == Identifier(exec, "connect")) {
     PropertySlot slot;
     slot.setCustom(thisObject, connectGetter);
     descriptor.setDescriptor(slot.getValue(exec, propertyName),
@@ -1583,7 +1585,7 @@ bool QtRuntimeMetaMethod::getOwnPropertyDescriptor(
     return true;
   }
 
-  if (propertyName == "disconnect") {
+  if (propertyName == Identifier(exec, "disconnect")) {
     PropertySlot slot;
     slot.setCustom(thisObject, disconnectGetter);
     descriptor.setDescriptor(slot.getValue(exec, propertyName),
@@ -1616,40 +1618,38 @@ void QtRuntimeMetaMethod::getOwnPropertyNames(JSObject* object,
   QtRuntimeMethod::getOwnPropertyNames(object, exec, propertyNames, mode);
 }
 
-JSValue QtRuntimeMetaMethod::lengthGetter(ExecState*,
-                                          JSValue,
-                                          const Identifier&) {
+JSValue QtRuntimeMetaMethod::lengthGetter(ExecState*, JSValue, PropertyName) {
   // QtScript always returns 0
   return jsNumber(0);
 }
 
 JSValue QtRuntimeMetaMethod::connectGetter(ExecState* exec,
                                            JSValue slotBase,
-                                           const Identifier& ident) {
+                                           PropertyName ident) {
   QtRuntimeMetaMethod* thisObj =
       static_cast<QtRuntimeMetaMethod*>(asObject(slotBase));
   QW_DS(QtRuntimeMetaMethod, thisObj);
 
   if (!d->m_connect)
-    d->m_connect.set(
-        exec->globalData(), thisObj,
-        QtRuntimeConnectionMethod::create(exec, ident, true, d->m_instance,
-                                          d->m_index, d->m_signature));
+    d->m_connect.set(exec->globalData(), thisObj,
+                     QtRuntimeConnectionMethod::create(
+                         exec, ident.ustring(), true, d->m_instance, d->m_index,
+                         d->m_signature));
   return d->m_connect.get();
 }
 
 JSValue QtRuntimeMetaMethod::disconnectGetter(ExecState* exec,
                                               JSValue slotBase,
-                                              const Identifier& ident) {
+                                              PropertyName ident) {
   QtRuntimeMetaMethod* thisObj =
       static_cast<QtRuntimeMetaMethod*>(asObject(slotBase));
   QW_DS(QtRuntimeMetaMethod, thisObj);
 
   if (!d->m_disconnect)
-    d->m_disconnect.set(
-        exec->globalData(), thisObj,
-        QtRuntimeConnectionMethod::create(exec, ident, false, d->m_instance,
-                                          d->m_index, d->m_signature));
+    d->m_disconnect.set(exec->globalData(), thisObj,
+                        QtRuntimeConnectionMethod::create(
+                            exec, ident.ustring(), false, d->m_instance,
+                            d->m_index, d->m_signature));
   return d->m_disconnect.get();
 }
 
@@ -1661,17 +1661,16 @@ const ClassInfo QtRuntimeConnectionMethod::s_info = {
     "QtRuntimeMethod", &Base::s_info, 0, 0,
     CREATE_METHOD_TABLE(QtRuntimeConnectionMethod)};
 
-QtRuntimeConnectionMethod::QtRuntimeConnectionMethod(
-    ExecState* exec,
-    Structure* structure,
-    const Identifier& identifier)
+QtRuntimeConnectionMethod::QtRuntimeConnectionMethod(ExecState* exec,
+                                                     Structure* structure,
+                                                     const UString& identifier)
     : QtRuntimeMethod(new QtRuntimeConnectionMethodData(),
                       exec,
                       structure,
                       identifier) {}
 
 void QtRuntimeConnectionMethod::finishCreation(ExecState* exec,
-                                               const Identifier& identifier,
+                                               const UString& identifier,
                                                bool isConnect,
                                                PassRefPtr<QtInstance> instance,
                                                int index,
@@ -1867,11 +1866,10 @@ CallType QtRuntimeConnectionMethod::getCallData(JSCell*, CallData& callData) {
   return CallTypeHost;
 }
 
-bool QtRuntimeConnectionMethod::getOwnPropertySlot(
-    JSCell* cell,
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
+bool QtRuntimeConnectionMethod::getOwnPropertySlot(JSCell* cell,
+                                                   ExecState* exec,
+                                                   PropertyName propertyName,
+                                                   PropertySlot& slot) {
   QtRuntimeConnectionMethod* thisObject =
       jsCast<QtRuntimeConnectionMethod*>(cell);
   if (propertyName == exec->propertyNames().length) {
@@ -1886,7 +1884,7 @@ bool QtRuntimeConnectionMethod::getOwnPropertySlot(
 bool QtRuntimeConnectionMethod::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   QtRuntimeConnectionMethod* thisObject =
       jsCast<QtRuntimeConnectionMethod*>(object);
@@ -1915,7 +1913,7 @@ void QtRuntimeConnectionMethod::getOwnPropertyNames(
 
 JSValue QtRuntimeConnectionMethod::lengthGetter(ExecState*,
                                                 JSValue,
-                                                const Identifier&) {
+                                                PropertyName) {
   // we have one formal argument, and one optional
   return jsNumber(1);
 }

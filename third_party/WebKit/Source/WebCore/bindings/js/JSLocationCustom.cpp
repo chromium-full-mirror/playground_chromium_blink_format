@@ -34,29 +34,30 @@ namespace WebCore {
 static JSValue nonCachingStaticReplaceFunctionGetter(
     ExecState* exec,
     JSValue,
-    const Identifier& propertyName) {
-  return JSFunction::create(exec, exec->lexicalGlobalObject(), 1, propertyName,
+    PropertyName propertyName) {
+  return JSFunction::create(exec, exec->lexicalGlobalObject(), 1,
+                            propertyName.impl(),
                             jsLocationPrototypeFunctionReplace);
 }
 
-static JSValue nonCachingStaticReloadFunctionGetter(
-    ExecState* exec,
-    JSValue,
-    const Identifier& propertyName) {
-  return JSFunction::create(exec, exec->lexicalGlobalObject(), 0, propertyName,
+static JSValue nonCachingStaticReloadFunctionGetter(ExecState* exec,
+                                                    JSValue,
+                                                    PropertyName propertyName) {
+  return JSFunction::create(exec, exec->lexicalGlobalObject(), 0,
+                            propertyName.impl(),
                             jsLocationPrototypeFunctionReload);
 }
 
-static JSValue nonCachingStaticAssignFunctionGetter(
-    ExecState* exec,
-    JSValue,
-    const Identifier& propertyName) {
-  return JSFunction::create(exec, exec->lexicalGlobalObject(), 1, propertyName,
+static JSValue nonCachingStaticAssignFunctionGetter(ExecState* exec,
+                                                    JSValue,
+                                                    PropertyName propertyName) {
+  return JSFunction::create(exec, exec->lexicalGlobalObject(), 1,
+                            propertyName.impl(),
                             jsLocationPrototypeFunctionAssign);
 }
 
 bool JSLocation::getOwnPropertySlotDelegate(ExecState* exec,
-                                            const Identifier& propertyName,
+                                            PropertyName propertyName,
                                             PropertySlot& slot) {
   Frame* frame = impl()->frame();
   if (!frame) {
@@ -105,7 +106,7 @@ bool JSLocation::getOwnPropertySlotDelegate(ExecState* exec,
 
 bool JSLocation::getOwnPropertyDescriptorDelegate(
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   Frame* frame = impl()->frame();
   if (!frame) {
@@ -152,7 +153,7 @@ bool JSLocation::getOwnPropertyDescriptorDelegate(
 }
 
 bool JSLocation::putDelegate(ExecState* exec,
-                             const Identifier& propertyName,
+                             PropertyName propertyName,
                              JSValue value,
                              PutPropertySlot& slot) {
   Frame* frame = impl()->frame();
@@ -186,7 +187,7 @@ bool JSLocation::putDelegate(ExecState* exec,
 
 bool JSLocation::deleteProperty(JSCell* cell,
                                 ExecState* exec,
-                                const Identifier& propertyName) {
+                                PropertyName propertyName) {
   JSLocation* thisObject = jsCast<JSLocation*>(cell);
   // Only allow deleting by frames in the same origin.
   if (!shouldAllowAccessToFrame(exec, thisObject->impl()->frame()))
@@ -207,7 +208,7 @@ void JSLocation::getOwnPropertyNames(JSObject* object,
 
 bool JSLocation::defineOwnProperty(JSObject* object,
                                    ExecState* exec,
-                                   const Identifier& propertyName,
+                                   PropertyName propertyName,
                                    PropertyDescriptor& descriptor,
                                    bool throwException) {
   if (descriptor.isAccessorDescriptor() &&
@@ -316,7 +317,7 @@ JSValue JSLocation::toStringFunction(ExecState* exec) {
 }
 
 bool JSLocationPrototype::putDelegate(ExecState* exec,
-                                      const Identifier& propertyName,
+                                      PropertyName propertyName,
                                       JSValue,
                                       PutPropertySlot&) {
   return (propertyName == exec->propertyNames().toString ||
@@ -325,7 +326,7 @@ bool JSLocationPrototype::putDelegate(ExecState* exec,
 
 bool JSLocationPrototype::defineOwnProperty(JSObject* object,
                                             ExecState* exec,
-                                            const Identifier& propertyName,
+                                            PropertyName propertyName,
                                             PropertyDescriptor& descriptor,
                                             bool throwException) {
   if (descriptor.isAccessorDescriptor() &&

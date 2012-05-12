@@ -146,12 +146,10 @@ class JSString : public JSCell {
   JSObject* toObject(ExecState*, JSGlobalObject*) const;
   double toNumber(ExecState*) const;
 
-  bool getStringPropertySlot(ExecState*,
-                             const Identifier& propertyName,
-                             PropertySlot&);
+  bool getStringPropertySlot(ExecState*, PropertyName, PropertySlot&);
   bool getStringPropertySlot(ExecState*, unsigned propertyName, PropertySlot&);
   bool getStringPropertyDescriptor(ExecState*,
-                                   const Identifier& propertyName,
+                                   PropertyName,
                                    PropertyDescriptor&);
 
   bool canGetIndex(unsigned i) { return i < m_length; }
@@ -189,7 +187,7 @@ class JSString : public JSCell {
   // Actually getPropertySlot, not getOwnPropertySlot (see JSCell).
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier& propertyName,
+                                 PropertyName,
                                  PropertySlot&);
   static bool getOwnPropertySlotByIndex(JSCell*,
                                         ExecState*,
@@ -488,18 +486,18 @@ inline JSString* jsOwnedString(ExecState* exec, const UString& s) {
   return jsOwnedString(&exec->globalData(), s);
 }
 
-ALWAYS_INLINE bool JSString::getStringPropertySlot(
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
+ALWAYS_INLINE bool JSString::getStringPropertySlot(ExecState* exec,
+                                                   PropertyName propertyName,
+                                                   PropertySlot& slot) {
   if (propertyName == exec->propertyNames().length) {
     slot.setValue(jsNumber(m_length));
     return true;
   }
 
-  bool isStrictUInt32;
-  unsigned i = propertyName.toUInt32(isStrictUInt32);
-  if (isStrictUInt32 && i < m_length) {
+  unsigned i = propertyName.asIndex();
+  if (i < m_length) {
+    ASSERT(i != PropertyName::NotAnIndex);  // No need for an explicit check,
+                                            // the above test would always fail!
     slot.setValue(getIndex(exec, i));
     return true;
   }

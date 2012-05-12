@@ -103,7 +103,7 @@ class ObjcFallbackObjectImp : public JSNonFinalObject {
   static ObjcFallbackObjectImp* create(ExecState* exec,
                                        JSGlobalObject* globalObject,
                                        ObjcInstance* instance,
-                                       const Identifier& propertyName) {
+                                       const UString& propertyName) {
     // FIXME: deprecatedGetDOMStructure uses the prototype off of the wrong
     // global object
     Structure* domStructure =
@@ -118,7 +118,7 @@ class ObjcFallbackObjectImp : public JSNonFinalObject {
 
   static const ClassInfo s_info;
 
-  const Identifier& propertyName() const { return _item; }
+  const UString& propertyName() const { return _item; }
 
   static ObjectPrototype* createPrototype(ExecState*,
                                           JSGlobalObject* globalObject) {
@@ -139,27 +139,21 @@ class ObjcFallbackObjectImp : public JSNonFinalObject {
   ObjcFallbackObjectImp(JSGlobalObject*,
                         Structure*,
                         ObjcInstance*,
-                        const Identifier& propertyName);
+                        const UString& propertyName);
   static void destroy(JSCell*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | JSObject::StructureFlags;
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier&,
+                                 PropertyName,
                                  PropertySlot&);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
-                                       const Identifier&,
+                                       PropertyName,
                                        PropertyDescriptor&);
-  static void put(JSCell*,
-                  ExecState*,
-                  const Identifier& propertyName,
-                  JSValue,
-                  PutPropertySlot&);
+  static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
   static CallType getCallData(JSCell*, CallData&);
-  static bool deleteProperty(JSCell*,
-                             ExecState*,
-                             const Identifier& propertyName);
+  static bool deleteProperty(JSCell*, ExecState*, PropertyName);
   static JSValue defaultValue(const JSObject*,
                               ExecState*,
                               PreferredPrimitiveType);
@@ -170,7 +164,7 @@ class ObjcFallbackObjectImp : public JSNonFinalObject {
                                      // longer term.
 
   RefPtr<ObjcInstance> _instance;
-  Identifier _item;
+  UString _item;
 };
 
 }  // namespace Bindings

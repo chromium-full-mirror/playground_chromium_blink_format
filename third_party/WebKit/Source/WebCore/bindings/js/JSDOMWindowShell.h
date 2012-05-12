@@ -89,25 +89,23 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
   static JSC::UString className(const JSC::JSObject*);
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier& propertyName,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier& propertyName,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static void put(JSC::JSCell*,
                   JSC::ExecState*,
-                  const JSC::Identifier& propertyName,
+                  JSC::PropertyName,
                   JSC::JSValue,
                   JSC::PutPropertySlot&);
   static void putDirectVirtual(JSC::JSObject*,
                                JSC::ExecState*,
-                               const JSC::Identifier& propertyName,
+                               JSC::PropertyName,
                                JSC::JSValue,
                                unsigned attributes);
-  static bool deleteProperty(JSC::JSCell*,
-                             JSC::ExecState*,
-                             const JSC::Identifier& propertyName);
+  static bool deleteProperty(JSC::JSCell*, JSC::ExecState*, JSC::PropertyName);
   static void getOwnPropertyNames(JSC::JSObject*,
                                   JSC::ExecState*,
                                   JSC::PropertyNameArray&,
@@ -118,7 +116,7 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
                                JSC::EnumerationMode);
   static bool defineOwnProperty(JSC::JSObject*,
                                 JSC::ExecState*,
-                                const JSC::Identifier& propertyName,
+                                JSC::PropertyName,
                                 JSC::PropertyDescriptor&,
                                 bool shouldThrow);
 

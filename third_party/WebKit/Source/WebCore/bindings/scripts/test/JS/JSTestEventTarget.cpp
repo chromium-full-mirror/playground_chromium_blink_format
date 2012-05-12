@@ -77,11 +77,10 @@ void JSTestEventTargetConstructor::finishCreation(
             DontDelete | ReadOnly);
 }
 
-bool JSTestEventTargetConstructor::getOwnPropertySlot(
-    JSCell* cell,
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
+bool JSTestEventTargetConstructor::getOwnPropertySlot(JSCell* cell,
+                                                      ExecState* exec,
+                                                      PropertyName propertyName,
+                                                      PropertySlot& slot) {
   return getStaticValueSlot<JSTestEventTargetConstructor, JSDOMWrapper>(
       exec, &JSTestEventTargetConstructorTable,
       jsCast<JSTestEventTargetConstructor*>(cell), propertyName, slot);
@@ -90,7 +89,7 @@ bool JSTestEventTargetConstructor::getOwnPropertySlot(
 bool JSTestEventTargetConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSTestEventTargetConstructor, JSDOMWrapper>(
       exec, &JSTestEventTargetConstructorTable,
@@ -129,11 +128,10 @@ JSObject* JSTestEventTargetPrototype::self(ExecState* exec,
   return getDOMPrototype<JSTestEventTarget>(exec, globalObject);
 }
 
-bool JSTestEventTargetPrototype::getOwnPropertySlot(
-    JSCell* cell,
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
+bool JSTestEventTargetPrototype::getOwnPropertySlot(JSCell* cell,
+                                                    ExecState* exec,
+                                                    PropertyName propertyName,
+                                                    PropertySlot& slot) {
   JSTestEventTargetPrototype* thisObject =
       jsCast<JSTestEventTargetPrototype*>(cell);
   return getStaticFunctionSlot<JSObject>(exec, &JSTestEventTargetPrototypeTable,
@@ -143,7 +141,7 @@ bool JSTestEventTargetPrototype::getOwnPropertySlot(
 bool JSTestEventTargetPrototype::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSTestEventTargetPrototype* thisObject =
       jsCast<JSTestEventTargetPrototype*>(object);
@@ -186,7 +184,7 @@ JSTestEventTarget::~JSTestEventTarget() {
 
 bool JSTestEventTarget::getOwnPropertySlot(JSCell* cell,
                                            ExecState* exec,
-                                           const Identifier& propertyName,
+                                           PropertyName propertyName,
                                            PropertySlot& slot) {
   JSTestEventTarget* thisObject = jsCast<JSTestEventTarget*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -215,7 +213,7 @@ bool JSTestEventTarget::getOwnPropertySlot(JSCell* cell,
 bool JSTestEventTarget::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSTestEventTarget* thisObject = jsCast<JSTestEventTarget*>(object);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -267,7 +265,7 @@ bool JSTestEventTarget::getOwnPropertySlotByIndex(JSCell* cell,
 
 JSValue jsTestEventTargetConstructor(ExecState* exec,
                                      JSValue slotBase,
-                                     const Identifier&) {
+                                     PropertyName) {
   JSTestEventTarget* domObject = jsCast<JSTestEventTarget*>(asObject(slotBase));
   return JSTestEventTarget::getConstructor(exec, domObject->globalObject());
 }

@@ -56,9 +56,8 @@ StringConstructor::StringConstructor(JSGlobalObject* globalObject,
 
 void StringConstructor::finishCreation(ExecState* exec,
                                        StringPrototype* stringPrototype) {
-  Base::finishCreation(
-      exec->globalData(),
-      Identifier(exec, stringPrototype->classInfo()->className));
+  Base::finishCreation(exec->globalData(),
+                       stringPrototype->classInfo()->className);
   putDirectWithoutTransition(exec->globalData(),
                              exec->propertyNames().prototype, stringPrototype,
                              ReadOnly | DontEnum | DontDelete);
@@ -68,7 +67,7 @@ void StringConstructor::finishCreation(ExecState* exec,
 
 bool StringConstructor::getOwnPropertySlot(JSCell* cell,
                                            ExecState* exec,
-                                           const Identifier& propertyName,
+                                           PropertyName propertyName,
                                            PropertySlot& slot) {
   return getStaticFunctionSlot<InternalFunction>(
       exec, ExecState::stringConstructorTable(exec),
@@ -78,7 +77,7 @@ bool StringConstructor::getOwnPropertySlot(JSCell* cell,
 bool StringConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<InternalFunction>(
       exec, ExecState::stringConstructorTable(exec),

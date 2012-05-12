@@ -83,7 +83,7 @@ DateConstructor::DateConstructor(JSGlobalObject* globalObject,
 void DateConstructor::finishCreation(ExecState* exec,
                                      DatePrototype* datePrototype) {
   Base::finishCreation(exec->globalData(),
-                       Identifier(exec, datePrototype->classInfo()->className));
+                       datePrototype->classInfo()->className);
   putDirectWithoutTransition(exec->globalData(),
                              exec->propertyNames().prototype, datePrototype,
                              DontEnum | DontDelete | ReadOnly);
@@ -93,7 +93,7 @@ void DateConstructor::finishCreation(ExecState* exec,
 
 bool DateConstructor::getOwnPropertySlot(JSCell* cell,
                                          ExecState* exec,
-                                         const Identifier& propertyName,
+                                         PropertyName propertyName,
                                          PropertySlot& slot) {
   return getStaticFunctionSlot<InternalFunction>(
       exec, ExecState::dateConstructorTable(exec),
@@ -102,7 +102,7 @@ bool DateConstructor::getOwnPropertySlot(JSCell* cell,
 
 bool DateConstructor::getOwnPropertyDescriptor(JSObject* object,
                                                ExecState* exec,
-                                               const Identifier& propertyName,
+                                               PropertyName propertyName,
                                                PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<InternalFunction>(
       exec, ExecState::dateConstructorTable(exec),

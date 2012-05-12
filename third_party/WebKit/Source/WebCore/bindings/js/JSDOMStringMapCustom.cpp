@@ -37,16 +37,16 @@ namespace WebCore {
 
 bool JSDOMStringMap::canGetItemsForName(ExecState*,
                                         DOMStringMap* impl,
-                                        const Identifier& propertyName) {
-  return impl->contains(identifierToAtomicString(propertyName));
+                                        PropertyName propertyName) {
+  return impl->contains(propertyNameToAtomicString(propertyName));
 }
 
 JSValue JSDOMStringMap::nameGetter(ExecState* exec,
                                    JSValue slotBase,
-                                   const Identifier& propertyName) {
+                                   PropertyName propertyName) {
   JSDOMStringMap* thisObj = jsCast<JSDOMStringMap*>(asObject(slotBase));
   return jsString(
-      exec, thisObj->impl()->item(identifierToAtomicString(propertyName)));
+      exec, thisObj->impl()->item(propertyNameToAtomicString(propertyName)));
 }
 
 void JSDOMStringMap::getOwnPropertyNames(JSObject* object,
@@ -65,9 +65,9 @@ void JSDOMStringMap::getOwnPropertyNames(JSObject* object,
 
 bool JSDOMStringMap::deleteProperty(JSCell* cell,
                                     ExecState* exec,
-                                    const Identifier& propertyName) {
+                                    PropertyName propertyName) {
   JSDOMStringMap* thisObject = jsCast<JSDOMStringMap*>(cell);
-  AtomicString stringName = identifierToAtomicString(propertyName);
+  AtomicString stringName = propertyNameToAtomicString(propertyName);
   if (!thisObject->m_impl->contains(stringName))
     return false;
   ExceptionCode ec = 0;
@@ -77,14 +77,14 @@ bool JSDOMStringMap::deleteProperty(JSCell* cell,
 }
 
 bool JSDOMStringMap::putDelegate(ExecState* exec,
-                                 const Identifier& propertyName,
+                                 PropertyName propertyName,
                                  JSValue value,
                                  PutPropertySlot&) {
   String stringValue = ustringToString(value.toString(exec)->value(exec));
   if (exec->hadException())
     return false;
   ExceptionCode ec = 0;
-  impl()->setItem(identifierToString(propertyName), stringValue, ec);
+  impl()->setItem(propertyNameToString(propertyName), stringValue, ec);
   setDOMException(exec, ec);
   return !ec;
 }

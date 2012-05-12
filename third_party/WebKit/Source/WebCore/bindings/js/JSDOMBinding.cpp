@@ -106,10 +106,10 @@ JSValue jsStringOrFalse(ExecState* exec, const KURL& url) {
   return jsString(exec, url.string());
 }
 
-AtomicStringImpl* findAtomicString(const Identifier& identifier) {
-  if (identifier.isNull())
+AtomicStringImpl* findAtomicString(PropertyName propertyName) {
+  StringImpl* impl = propertyName.impl();
+  if (!impl)
     return 0;
-  StringImpl* impl = identifier.impl();
   ASSERT(impl->existingHash());
   return AtomicString::find(impl->characters(), impl->length(),
                             impl->existingHash());
@@ -247,9 +247,9 @@ void printErrorMessageForFrame(Frame* frame, const String& message) {
 
 JSValue objectToStringFunctionGetter(ExecState* exec,
                                      JSValue,
-                                     const Identifier& propertyName) {
-  return JSFunction::create(exec, exec->lexicalGlobalObject(), 0, propertyName,
-                            objectProtoFuncToString);
+                                     PropertyName propertyName) {
+  return JSFunction::create(exec, exec->lexicalGlobalObject(), 0,
+                            propertyName.impl(), objectProtoFuncToString);
 }
 
 Structure* getCachedDOMStructure(JSDOMGlobalObject* globalObject,

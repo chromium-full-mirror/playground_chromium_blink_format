@@ -60,9 +60,8 @@ ArrayConstructor::ArrayConstructor(JSGlobalObject* globalObject,
 
 void ArrayConstructor::finishCreation(ExecState* exec,
                                       ArrayPrototype* arrayPrototype) {
-  Base::finishCreation(
-      exec->globalData(),
-      Identifier(exec, arrayPrototype->classInfo()->className));
+  Base::finishCreation(exec->globalData(),
+                       arrayPrototype->classInfo()->className);
   putDirectWithoutTransition(exec->globalData(),
                              exec->propertyNames().prototype, arrayPrototype,
                              DontEnum | DontDelete | ReadOnly);
@@ -72,7 +71,7 @@ void ArrayConstructor::finishCreation(ExecState* exec,
 
 bool ArrayConstructor::getOwnPropertySlot(JSCell* cell,
                                           ExecState* exec,
-                                          const Identifier& propertyName,
+                                          PropertyName propertyName,
                                           PropertySlot& slot) {
   return getStaticFunctionSlot<InternalFunction>(
       exec, ExecState::arrayConstructorTable(exec),
@@ -82,7 +81,7 @@ bool ArrayConstructor::getOwnPropertySlot(JSCell* cell,
 bool ArrayConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<InternalFunction>(
       exec, ExecState::arrayConstructorTable(exec),

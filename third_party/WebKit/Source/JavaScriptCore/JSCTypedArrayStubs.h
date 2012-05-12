@@ -58,11 +58,11 @@ namespace JSC {
                                                                                \
     static bool getOwnPropertySlot(JSC::JSCell*,                               \
                                    JSC::ExecState*,                            \
-                                   const JSC::Identifier& propertyName,        \
+                                   JSC::PropertyName propertyName,             \
                                    JSC::PropertySlot&);                        \
     static bool getOwnPropertyDescriptor(JSC::JSObject*,                       \
                                          JSC::ExecState*,                      \
-                                         const JSC::Identifier& propertyName,  \
+                                         JSC::PropertyName propertyName,       \
                                          JSC::PropertyDescriptor&);            \
     static bool getOwnPropertySlotByIndex(JSC::JSCell*,                        \
                                           JSC::ExecState*,                     \
@@ -70,7 +70,7 @@ namespace JSC {
                                           JSC::PropertySlot&);                 \
     static void put(JSC::JSCell*,                                              \
                     JSC::ExecState*,                                           \
-                    const JSC::Identifier& propertyName,                       \
+                    JSC::PropertyName propertyName,                            \
                     JSC::JSValue,                                              \
                     JSC::PutPropertySlot&);                                    \
     static void putByIndex(JSC::JSCell*,                                       \
@@ -136,13 +136,13 @@ namespace JSC {
   }                                                                            \
                                                                                \
   bool JS##name##Array::getOwnPropertySlot(JSCell* cell, ExecState* exec,      \
-                                           const Identifier& propertyName,     \
+                                           PropertyName propertyName,          \
                                            PropertySlot& slot) {               \
     JS##name##Array* thisObject = jsCast<JS##name##Array*>(cell);              \
     ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);                            \
-    bool ok;                                                                   \
-    unsigned index = propertyName.toUInt32(ok);                                \
-    if (ok && index < thisObject->m_storageLength) {                           \
+    unsigned index = propertyName.asIndex();                                   \
+    if (index < thisObject->m_storageLength) {                                 \
+      ASSERT(index != PropertyName::NotAnIndex);                               \
       slot.setValue(thisObject->getByIndex(exec, index));                      \
       return true;                                                             \
     }                                                                          \
@@ -150,13 +150,13 @@ namespace JSC {
   }                                                                            \
                                                                                \
   bool JS##name##Array::getOwnPropertyDescriptor(                              \
-      JSObject* object, ExecState* exec, const Identifier& propertyName,       \
+      JSObject* object, ExecState* exec, PropertyName propertyName,            \
       PropertyDescriptor& descriptor) {                                        \
     JS##name##Array* thisObject = jsCast<JS##name##Array*>(object);            \
     ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);                            \
-    bool ok;                                                                   \
-    unsigned index = propertyName.toUInt32(ok);                                \
-    if (ok && index < thisObject->m_storageLength) {                           \
+    unsigned index = propertyName.asIndex();                                   \
+    if (index < thisObject->m_storageLength) {                                 \
+      ASSERT(index != PropertyName::NotAnIndex);                               \
       descriptor.setDescriptor(thisObject->getByIndex(exec, index),            \
                                DontDelete);                                    \
       return true;                                                             \
@@ -179,13 +179,12 @@ namespace JSC {
   }                                                                            \
                                                                                \
   void JS##name##Array::put(JSCell* cell, ExecState* exec,                     \
-                            const Identifier& propertyName, JSValue value,     \
+                            PropertyName propertyName, JSValue value,          \
                             PutPropertySlot& slot) {                           \
     JS##name##Array* thisObject = jsCast<JS##name##Array*>(cell);              \
     ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);                            \
-    bool ok;                                                                   \
-    unsigned index = propertyName.toUInt32(ok);                                \
-    if (ok) {                                                                  \
+    unsigned index = propertyName.asIndex();                                   \
+    if (index != PropertyName::NotAnIndex) {                                   \
       thisObject->indexSetter(exec, index, value);                             \
       return;                                                                  \
     }                                                                          \

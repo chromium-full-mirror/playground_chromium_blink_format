@@ -69,7 +69,7 @@ void JSTestNodeConstructor::finishCreation(ExecState* exec,
 
 bool JSTestNodeConstructor::getOwnPropertySlot(JSCell* cell,
                                                ExecState* exec,
-                                               const Identifier& propertyName,
+                                               PropertyName propertyName,
                                                PropertySlot& slot) {
   return getStaticValueSlot<JSTestNodeConstructor, JSDOMWrapper>(
       exec, &JSTestNodeConstructorTable, jsCast<JSTestNodeConstructor*>(cell),
@@ -79,7 +79,7 @@ bool JSTestNodeConstructor::getOwnPropertySlot(JSCell* cell,
 bool JSTestNodeConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSTestNodeConstructor, JSDOMWrapper>(
       exec, &JSTestNodeConstructorTable, jsCast<JSTestNodeConstructor*>(object),
@@ -143,7 +143,7 @@ JSObject* JSTestNode::createPrototype(ExecState* exec,
 
 bool JSTestNode::getOwnPropertySlot(JSCell* cell,
                                     ExecState* exec,
-                                    const Identifier& propertyName,
+                                    PropertyName propertyName,
                                     PropertySlot& slot) {
   JSTestNode* thisObject = jsCast<JSTestNode*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -153,7 +153,7 @@ bool JSTestNode::getOwnPropertySlot(JSCell* cell,
 
 bool JSTestNode::getOwnPropertyDescriptor(JSObject* object,
                                           ExecState* exec,
-                                          const Identifier& propertyName,
+                                          PropertyName propertyName,
                                           PropertyDescriptor& descriptor) {
   JSTestNode* thisObject = jsCast<JSTestNode*>(object);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -161,9 +161,7 @@ bool JSTestNode::getOwnPropertyDescriptor(JSObject* object,
       exec, &JSTestNodeTable, thisObject, propertyName, descriptor);
 }
 
-JSValue jsTestNodeConstructor(ExecState* exec,
-                              JSValue slotBase,
-                              const Identifier&) {
+JSValue jsTestNodeConstructor(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestNode* domObject = jsCast<JSTestNode*>(asObject(slotBase));
   return JSTestNode::getConstructor(exec, domObject->globalObject());
 }

@@ -468,7 +468,7 @@ void JSTestObjConstructor::finishCreation(ExecState* exec,
 
 bool JSTestObjConstructor::getOwnPropertySlot(JSCell* cell,
                                               ExecState* exec,
-                                              const Identifier& propertyName,
+                                              PropertyName propertyName,
                                               PropertySlot& slot) {
   return getStaticPropertySlot<JSTestObjConstructor, JSDOMWrapper>(
       exec, &JSTestObjConstructorTable, jsCast<JSTestObjConstructor*>(cell),
@@ -478,7 +478,7 @@ bool JSTestObjConstructor::getOwnPropertySlot(JSCell* cell,
 bool JSTestObjConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticPropertyDescriptor<JSTestObjConstructor, JSDOMWrapper>(
       exec, &JSTestObjConstructorTable, jsCast<JSTestObjConstructor*>(object),
@@ -776,7 +776,7 @@ JSObject* JSTestObjPrototype::self(ExecState* exec,
 
 bool JSTestObjPrototype::getOwnPropertySlot(JSCell* cell,
                                             ExecState* exec,
-                                            const Identifier& propertyName,
+                                            PropertyName propertyName,
                                             PropertySlot& slot) {
   JSTestObjPrototype* thisObject = jsCast<JSTestObjPrototype*>(cell);
   return getStaticPropertySlot<JSTestObjPrototype, JSObject>(
@@ -786,7 +786,7 @@ bool JSTestObjPrototype::getOwnPropertySlot(JSCell* cell,
 bool JSTestObjPrototype::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSTestObjPrototype* thisObject = jsCast<JSTestObjPrototype*>(object);
   return getStaticPropertyDescriptor<JSTestObjPrototype, JSObject>(
@@ -827,7 +827,7 @@ JSTestObj::~JSTestObj() {
 
 bool JSTestObj::getOwnPropertySlot(JSCell* cell,
                                    ExecState* exec,
-                                   const Identifier& propertyName,
+                                   PropertyName propertyName,
                                    PropertySlot& slot) {
   JSTestObj* thisObject = jsCast<JSTestObj*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -837,7 +837,7 @@ bool JSTestObj::getOwnPropertySlot(JSCell* cell,
 
 bool JSTestObj::getOwnPropertyDescriptor(JSObject* object,
                                          ExecState* exec,
-                                         const Identifier& propertyName,
+                                         PropertyName propertyName,
                                          PropertyDescriptor& descriptor) {
   JSTestObj* thisObject = jsCast<JSTestObj*>(object);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -847,7 +847,7 @@ bool JSTestObj::getOwnPropertyDescriptor(JSObject* object,
 
 JSValue jsTestObjReadOnlyIntAttr(ExecState* exec,
                                  JSValue slotBase,
-                                 const Identifier&) {
+                                 PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -857,7 +857,7 @@ JSValue jsTestObjReadOnlyIntAttr(ExecState* exec,
 
 JSValue jsTestObjReadOnlyStringAttr(ExecState* exec,
                                     JSValue slotBase,
-                                    const Identifier&) {
+                                    PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -867,7 +867,7 @@ JSValue jsTestObjReadOnlyStringAttr(ExecState* exec,
 
 JSValue jsTestObjReadOnlyTestObjAttr(ExecState* exec,
                                      JSValue slotBase,
-                                     const Identifier&) {
+                                     PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -876,9 +876,7 @@ JSValue jsTestObjReadOnlyTestObjAttr(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjShortAttr(ExecState* exec,
-                           JSValue slotBase,
-                           const Identifier&) {
+JSValue jsTestObjShortAttr(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -888,7 +886,7 @@ JSValue jsTestObjShortAttr(ExecState* exec,
 
 JSValue jsTestObjUnsignedShortAttr(ExecState* exec,
                                    JSValue slotBase,
-                                   const Identifier&) {
+                                   PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -896,7 +894,7 @@ JSValue jsTestObjUnsignedShortAttr(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjIntAttr(ExecState* exec, JSValue slotBase, const Identifier&) {
+JSValue jsTestObjIntAttr(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -904,9 +902,7 @@ JSValue jsTestObjIntAttr(ExecState* exec, JSValue slotBase, const Identifier&) {
   return result;
 }
 
-JSValue jsTestObjLongLongAttr(ExecState* exec,
-                              JSValue slotBase,
-                              const Identifier&) {
+JSValue jsTestObjLongLongAttr(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -916,7 +912,7 @@ JSValue jsTestObjLongLongAttr(ExecState* exec,
 
 JSValue jsTestObjUnsignedLongLongAttr(ExecState* exec,
                                       JSValue slotBase,
-                                      const Identifier&) {
+                                      PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -924,9 +920,7 @@ JSValue jsTestObjUnsignedLongLongAttr(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjStringAttr(ExecState* exec,
-                            JSValue slotBase,
-                            const Identifier&) {
+JSValue jsTestObjStringAttr(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -934,9 +928,7 @@ JSValue jsTestObjStringAttr(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjTestObjAttr(ExecState* exec,
-                             JSValue slotBase,
-                             const Identifier&) {
+JSValue jsTestObjTestObjAttr(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -945,9 +937,7 @@ JSValue jsTestObjTestObjAttr(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjSequenceAttr(ExecState* exec,
-                              JSValue slotBase,
-                              const Identifier&) {
+JSValue jsTestObjSequenceAttr(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -958,7 +948,7 @@ JSValue jsTestObjSequenceAttr(ExecState* exec,
 
 JSValue jsTestObjIntSequenceAttr(ExecState* exec,
                                  JSValue slotBase,
-                                 const Identifier&) {
+                                 PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -969,7 +959,7 @@ JSValue jsTestObjIntSequenceAttr(ExecState* exec,
 
 JSValue jsTestObjShortSequenceAttr(ExecState* exec,
                                    JSValue slotBase,
-                                   const Identifier&) {
+                                   PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -980,7 +970,7 @@ JSValue jsTestObjShortSequenceAttr(ExecState* exec,
 
 JSValue jsTestObjLongSequenceAttr(ExecState* exec,
                                   JSValue slotBase,
-                                  const Identifier&) {
+                                  PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -991,7 +981,7 @@ JSValue jsTestObjLongSequenceAttr(ExecState* exec,
 
 JSValue jsTestObjLongLongSequenceAttr(ExecState* exec,
                                       JSValue slotBase,
-                                      const Identifier&) {
+                                      PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1002,7 +992,7 @@ JSValue jsTestObjLongLongSequenceAttr(ExecState* exec,
 
 JSValue jsTestObjUnsignedIntSequenceAttr(ExecState* exec,
                                          JSValue slotBase,
-                                         const Identifier&) {
+                                         PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1013,7 +1003,7 @@ JSValue jsTestObjUnsignedIntSequenceAttr(ExecState* exec,
 
 JSValue jsTestObjUnsignedShortSequenceAttr(ExecState* exec,
                                            JSValue slotBase,
-                                           const Identifier&) {
+                                           PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1024,7 +1014,7 @@ JSValue jsTestObjUnsignedShortSequenceAttr(ExecState* exec,
 
 JSValue jsTestObjUnsignedLongSequenceAttr(ExecState* exec,
                                           JSValue slotBase,
-                                          const Identifier&) {
+                                          PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1035,7 +1025,7 @@ JSValue jsTestObjUnsignedLongSequenceAttr(ExecState* exec,
 
 JSValue jsTestObjUnsignedLongLongSequenceAttr(ExecState* exec,
                                               JSValue slotBase,
-                                              const Identifier&) {
+                                              PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1046,7 +1036,7 @@ JSValue jsTestObjUnsignedLongLongSequenceAttr(ExecState* exec,
 
 JSValue jsTestObjFloatSequenceAttr(ExecState* exec,
                                    JSValue slotBase,
-                                   const Identifier&) {
+                                   PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1057,7 +1047,7 @@ JSValue jsTestObjFloatSequenceAttr(ExecState* exec,
 
 JSValue jsTestObjDoubleSequenceAttr(ExecState* exec,
                                     JSValue slotBase,
-                                    const Identifier&) {
+                                    PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1068,7 +1058,7 @@ JSValue jsTestObjDoubleSequenceAttr(ExecState* exec,
 
 JSValue jsTestObjBooleanSequenceAttr(ExecState* exec,
                                      JSValue slotBase,
-                                     const Identifier&) {
+                                     PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1079,7 +1069,7 @@ JSValue jsTestObjBooleanSequenceAttr(ExecState* exec,
 
 JSValue jsTestObjVoidSequenceAttr(ExecState* exec,
                                   JSValue slotBase,
-                                  const Identifier&) {
+                                  PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1090,7 +1080,7 @@ JSValue jsTestObjVoidSequenceAttr(ExecState* exec,
 
 JSValue jsTestObjDateSequenceAttr(ExecState* exec,
                                   JSValue slotBase,
-                                  const Identifier&) {
+                                  PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1099,9 +1089,7 @@ JSValue jsTestObjDateSequenceAttr(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjXMLObjAttr(ExecState* exec,
-                            JSValue slotBase,
-                            const Identifier&) {
+JSValue jsTestObjXMLObjAttr(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1110,7 +1098,7 @@ JSValue jsTestObjXMLObjAttr(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjCreate(ExecState* exec, JSValue slotBase, const Identifier&) {
+JSValue jsTestObjCreate(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1120,7 +1108,7 @@ JSValue jsTestObjCreate(ExecState* exec, JSValue slotBase, const Identifier&) {
 
 JSValue jsTestObjReflectedStringAttr(ExecState* exec,
                                      JSValue slotBase,
-                                     const Identifier&) {
+                                     PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1131,7 +1119,7 @@ JSValue jsTestObjReflectedStringAttr(ExecState* exec,
 
 JSValue jsTestObjReflectedIntegralAttr(ExecState* exec,
                                        JSValue slotBase,
-                                       const Identifier&) {
+                                       PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1142,7 +1130,7 @@ JSValue jsTestObjReflectedIntegralAttr(ExecState* exec,
 
 JSValue jsTestObjReflectedUnsignedIntegralAttr(ExecState* exec,
                                                JSValue slotBase,
-                                               const Identifier&) {
+                                               PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1154,7 +1142,7 @@ JSValue jsTestObjReflectedUnsignedIntegralAttr(ExecState* exec,
 
 JSValue jsTestObjReflectedBooleanAttr(ExecState* exec,
                                       JSValue slotBase,
-                                      const Identifier&) {
+                                      PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1165,7 +1153,7 @@ JSValue jsTestObjReflectedBooleanAttr(ExecState* exec,
 
 JSValue jsTestObjReflectedURLAttr(ExecState* exec,
                                   JSValue slotBase,
-                                  const Identifier&) {
+                                  PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1176,7 +1164,7 @@ JSValue jsTestObjReflectedURLAttr(ExecState* exec,
 
 JSValue jsTestObjReflectedStringAttr(ExecState* exec,
                                      JSValue slotBase,
-                                     const Identifier&) {
+                                     PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1188,7 +1176,7 @@ JSValue jsTestObjReflectedStringAttr(ExecState* exec,
 
 JSValue jsTestObjReflectedCustomIntegralAttr(ExecState* exec,
                                              JSValue slotBase,
-                                             const Identifier&) {
+                                             PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1199,7 +1187,7 @@ JSValue jsTestObjReflectedCustomIntegralAttr(ExecState* exec,
 
 JSValue jsTestObjReflectedCustomBooleanAttr(ExecState* exec,
                                             JSValue slotBase,
-                                            const Identifier&) {
+                                            PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1210,7 +1198,7 @@ JSValue jsTestObjReflectedCustomBooleanAttr(ExecState* exec,
 
 JSValue jsTestObjReflectedCustomURLAttr(ExecState* exec,
                                         JSValue slotBase,
-                                        const Identifier&) {
+                                        PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1222,7 +1210,7 @@ JSValue jsTestObjReflectedCustomURLAttr(ExecState* exec,
 
 JSValue jsTestObjAttrWithGetterException(ExecState* exec,
                                          JSValue slotBase,
-                                         const Identifier&) {
+                                         PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ExceptionCode ec = 0;
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1233,7 +1221,7 @@ JSValue jsTestObjAttrWithGetterException(ExecState* exec,
 
 JSValue jsTestObjAttrWithSetterException(ExecState* exec,
                                          JSValue slotBase,
-                                         const Identifier&) {
+                                         PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1243,7 +1231,7 @@ JSValue jsTestObjAttrWithSetterException(ExecState* exec,
 
 JSValue jsTestObjStringAttrWithGetterException(ExecState* exec,
                                                JSValue slotBase,
-                                               const Identifier&) {
+                                               PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ExceptionCode ec = 0;
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1254,7 +1242,7 @@ JSValue jsTestObjStringAttrWithGetterException(ExecState* exec,
 
 JSValue jsTestObjStringAttrWithSetterException(ExecState* exec,
                                                JSValue slotBase,
-                                               const Identifier&) {
+                                               PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1262,16 +1250,14 @@ JSValue jsTestObjStringAttrWithSetterException(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjCustomAttr(ExecState* exec,
-                            JSValue slotBase,
-                            const Identifier&) {
+JSValue jsTestObjCustomAttr(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   return castedThis->customAttr(exec);
 }
 
 JSValue jsTestObjWithScriptStateAttribute(ExecState* exec,
                                           JSValue slotBase,
-                                          const Identifier&) {
+                                          PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsNumber(impl->withScriptStateAttribute(exec));
@@ -1280,7 +1266,7 @@ JSValue jsTestObjWithScriptStateAttribute(ExecState* exec,
 
 JSValue jsTestObjWithScriptExecutionContextAttribute(ExecState* exec,
                                                      JSValue slotBase,
-                                                     const Identifier&) {
+                                                     PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ScriptExecutionContext* scriptContext =
       jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
@@ -1296,7 +1282,7 @@ JSValue jsTestObjWithScriptExecutionContextAttribute(ExecState* exec,
 
 JSValue jsTestObjWithScriptStateAttributeRaises(ExecState* exec,
                                                 JSValue slotBase,
-                                                const Identifier&) {
+                                                PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ExceptionCode ec = 0;
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1309,7 +1295,7 @@ JSValue jsTestObjWithScriptStateAttributeRaises(ExecState* exec,
 
 JSValue jsTestObjWithScriptExecutionContextAttributeRaises(ExecState* exec,
                                                            JSValue slotBase,
-                                                           const Identifier&) {
+                                                           PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ExceptionCode ec = 0;
   ScriptExecutionContext* scriptContext =
@@ -1329,7 +1315,7 @@ JSValue jsTestObjWithScriptExecutionContextAttributeRaises(ExecState* exec,
 JSValue jsTestObjWithScriptExecutionContextAndScriptStateAttribute(
     ExecState* exec,
     JSValue slotBase,
-    const Identifier&) {
+    PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ScriptExecutionContext* scriptContext =
       jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
@@ -1347,7 +1333,7 @@ JSValue jsTestObjWithScriptExecutionContextAndScriptStateAttribute(
 JSValue jsTestObjWithScriptExecutionContextAndScriptStateAttributeRaises(
     ExecState* exec,
     JSValue slotBase,
-    const Identifier&) {
+    PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ExceptionCode ec = 0;
   ScriptExecutionContext* scriptContext =
@@ -1367,7 +1353,7 @@ JSValue jsTestObjWithScriptExecutionContextAndScriptStateAttributeRaises(
 JSValue jsTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
     ExecState* exec,
     JSValue slotBase,
-    const Identifier&) {
+    PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   ScriptExecutionContext* scriptContext =
       jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
@@ -1385,7 +1371,7 @@ JSValue jsTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
 
 JSValue jsTestObjWithScriptArgumentsAndCallStackAttribute(ExecState* exec,
                                                           JSValue slotBase,
-                                                          const Identifier&) {
+                                                          PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector(exec));
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1398,7 +1384,7 @@ JSValue jsTestObjWithScriptArgumentsAndCallStackAttribute(ExecState* exec,
 #if ENABLE(Condition1)
 JSValue jsTestObjConditionalAttr1(ExecState* exec,
                                   JSValue slotBase,
-                                  const Identifier&) {
+                                  PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1411,7 +1397,7 @@ JSValue jsTestObjConditionalAttr1(ExecState* exec,
 #if ENABLE(Condition1) && ENABLE(Condition2)
 JSValue jsTestObjConditionalAttr2(ExecState* exec,
                                   JSValue slotBase,
-                                  const Identifier&) {
+                                  PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1424,7 +1410,7 @@ JSValue jsTestObjConditionalAttr2(ExecState* exec,
 #if ENABLE(Condition1) || ENABLE(Condition2)
 JSValue jsTestObjConditionalAttr3(ExecState* exec,
                                   JSValue slotBase,
-                                  const Identifier&) {
+                                  PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1437,7 +1423,7 @@ JSValue jsTestObjConditionalAttr3(ExecState* exec,
 #if ENABLE(Condition1)
 JSValue jsTestObjConditionalAttr4Constructor(ExecState* exec,
                                              JSValue slotBase,
-                                             const Identifier&) {
+                                             PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   return JSTestObjectA::getConstructor(exec, castedThis);
 }
@@ -1447,7 +1433,7 @@ JSValue jsTestObjConditionalAttr4Constructor(ExecState* exec,
 #if ENABLE(Condition1) && ENABLE(Condition2)
 JSValue jsTestObjConditionalAttr5Constructor(ExecState* exec,
                                              JSValue slotBase,
-                                             const Identifier&) {
+                                             PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   return JSTestObjectB::getConstructor(exec, castedThis);
 }
@@ -1457,7 +1443,7 @@ JSValue jsTestObjConditionalAttr5Constructor(ExecState* exec,
 #if ENABLE(Condition1) || ENABLE(Condition2)
 JSValue jsTestObjConditionalAttr6Constructor(ExecState* exec,
                                              JSValue slotBase,
-                                             const Identifier&) {
+                                             PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   return JSTestObjectC::getConstructor(exec, castedThis);
 }
@@ -1466,7 +1452,7 @@ JSValue jsTestObjConditionalAttr6Constructor(ExecState* exec,
 
 JSValue jsTestObjCachedAttribute1(ExecState* exec,
                                   JSValue slotBase,
-                                  const Identifier&) {
+                                  PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   if (JSValue cachedValue = castedThis->m_cachedAttribute1.get())
@@ -1482,7 +1468,7 @@ JSValue jsTestObjCachedAttribute1(ExecState* exec,
 
 JSValue jsTestObjCachedAttribute2(ExecState* exec,
                                   JSValue slotBase,
-                                  const Identifier&) {
+                                  PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   if (JSValue cachedValue = castedThis->m_cachedAttribute2.get())
@@ -1498,7 +1484,7 @@ JSValue jsTestObjCachedAttribute2(ExecState* exec,
 
 JSValue jsTestObjContentDocument(ExecState* exec,
                                  JSValue slotBase,
-                                 const Identifier&) {
+                                 PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   return shouldAllowAccessToNode(exec, impl->contentDocument())
@@ -1507,9 +1493,7 @@ JSValue jsTestObjContentDocument(ExecState* exec,
              : jsNull();
 }
 
-JSValue jsTestObjMutablePoint(ExecState* exec,
-                              JSValue slotBase,
-                              const Identifier&) {
+JSValue jsTestObjMutablePoint(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1522,7 +1506,7 @@ JSValue jsTestObjMutablePoint(ExecState* exec,
 
 JSValue jsTestObjImmutablePoint(ExecState* exec,
                                 JSValue slotBase,
-                                const Identifier&) {
+                                PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1532,9 +1516,7 @@ JSValue jsTestObjImmutablePoint(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjStrawberry(ExecState* exec,
-                            JSValue slotBase,
-                            const Identifier&) {
+JSValue jsTestObjStrawberry(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1542,9 +1524,7 @@ JSValue jsTestObjStrawberry(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjStrictFloat(ExecState* exec,
-                             JSValue slotBase,
-                             const Identifier&) {
+JSValue jsTestObjStrictFloat(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1552,9 +1532,7 @@ JSValue jsTestObjStrictFloat(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjDescription(ExecState* exec,
-                             JSValue slotBase,
-                             const Identifier&) {
+JSValue jsTestObjDescription(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1562,7 +1540,7 @@ JSValue jsTestObjDescription(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjId(ExecState* exec, JSValue slotBase, const Identifier&) {
+JSValue jsTestObjId(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1570,7 +1548,7 @@ JSValue jsTestObjId(ExecState* exec, JSValue slotBase, const Identifier&) {
   return result;
 }
 
-JSValue jsTestObjHash(ExecState* exec, JSValue slotBase, const Identifier&) {
+JSValue jsTestObjHash(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
@@ -1578,16 +1556,14 @@ JSValue jsTestObjHash(ExecState* exec, JSValue slotBase, const Identifier&) {
   return result;
 }
 
-JSValue jsTestObjConstructor(ExecState* exec,
-                             JSValue slotBase,
-                             const Identifier&) {
+JSValue jsTestObjConstructor(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* domObject = jsCast<JSTestObj*>(asObject(slotBase));
   return JSTestObj::getConstructor(exec, domObject->globalObject());
 }
 
 void JSTestObj::put(JSCell* cell,
                     ExecState* exec,
-                    const Identifier& propertyName,
+                    PropertyName propertyName,
                     JSValue value,
                     PutPropertySlot& slot) {
   JSTestObj* thisObject = jsCast<JSTestObj*>(cell);
@@ -3371,69 +3347,67 @@ void JSTestObj::visitChildren(JSCell* cell, SlotVisitor& visitor) {
 // Constant getters
 
 #if ENABLE(Condition1)
-JSValue jsTestObjCONDITIONAL_CONST(ExecState* exec,
-                                   JSValue,
-                                   const Identifier&) {
+JSValue jsTestObjCONDITIONAL_CONST(ExecState* exec, JSValue, PropertyName) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(0));
 }
 
 #endif
-JSValue jsTestObjCONST_VALUE_0(ExecState* exec, JSValue, const Identifier&) {
+JSValue jsTestObjCONST_VALUE_0(ExecState* exec, JSValue, PropertyName) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(0));
 }
 
-JSValue jsTestObjCONST_VALUE_1(ExecState* exec, JSValue, const Identifier&) {
+JSValue jsTestObjCONST_VALUE_1(ExecState* exec, JSValue, PropertyName) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(1));
 }
 
-JSValue jsTestObjCONST_VALUE_2(ExecState* exec, JSValue, const Identifier&) {
+JSValue jsTestObjCONST_VALUE_2(ExecState* exec, JSValue, PropertyName) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(2));
 }
 
-JSValue jsTestObjCONST_VALUE_4(ExecState* exec, JSValue, const Identifier&) {
+JSValue jsTestObjCONST_VALUE_4(ExecState* exec, JSValue, PropertyName) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(4));
 }
 
-JSValue jsTestObjCONST_VALUE_8(ExecState* exec, JSValue, const Identifier&) {
+JSValue jsTestObjCONST_VALUE_8(ExecState* exec, JSValue, PropertyName) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(8));
 }
 
-JSValue jsTestObjCONST_VALUE_9(ExecState* exec, JSValue, const Identifier&) {
+JSValue jsTestObjCONST_VALUE_9(ExecState* exec, JSValue, PropertyName) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(-1));
 }
 
-JSValue jsTestObjCONST_VALUE_10(ExecState* exec, JSValue, const Identifier&) {
+JSValue jsTestObjCONST_VALUE_10(ExecState* exec, JSValue, PropertyName) {
   return jsStringOrNull(exec, String("my constant string"));
 }
 
-JSValue jsTestObjCONST_VALUE_11(ExecState* exec, JSValue, const Identifier&) {
+JSValue jsTestObjCONST_VALUE_11(ExecState* exec, JSValue, PropertyName) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(0xffffffff));
 }
 
-JSValue jsTestObjCONST_VALUE_12(ExecState* exec, JSValue, const Identifier&) {
+JSValue jsTestObjCONST_VALUE_12(ExecState* exec, JSValue, PropertyName) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(0x01));
 }
 
-JSValue jsTestObjCONST_VALUE_13(ExecState* exec, JSValue, const Identifier&) {
+JSValue jsTestObjCONST_VALUE_13(ExecState* exec, JSValue, PropertyName) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(0X20));
 }
 
-JSValue jsTestObjCONST_VALUE_14(ExecState* exec, JSValue, const Identifier&) {
+JSValue jsTestObjCONST_VALUE_14(ExecState* exec, JSValue, PropertyName) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(0x1abc));
 }
 
-JSValue jsTestObjCONST_JAVASCRIPT(ExecState* exec, JSValue, const Identifier&) {
+JSValue jsTestObjCONST_JAVASCRIPT(ExecState* exec, JSValue, PropertyName) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(15));
 }

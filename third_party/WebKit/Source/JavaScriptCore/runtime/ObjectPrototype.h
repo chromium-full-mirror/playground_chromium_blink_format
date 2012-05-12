@@ -57,20 +57,16 @@ class ObjectPrototype : public JSNonFinalObject {
 
  private:
   ObjectPrototype(ExecState*, Structure*);
-  static void put(JSCell*,
-                  ExecState*,
-                  const Identifier&,
-                  JSValue,
-                  PutPropertySlot&);
+  static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
   static bool defineOwnProperty(JSObject*,
                                 ExecState*,
-                                const Identifier& propertyName,
+                                PropertyName,
                                 PropertyDescriptor&,
                                 bool shouldThrow);
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier&,
+                                 PropertyName,
                                  PropertySlot&);
   static bool getOwnPropertySlotByIndex(JSCell*,
                                         ExecState*,
@@ -78,7 +74,7 @@ class ObjectPrototype : public JSNonFinalObject {
                                         PropertySlot&);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
-                                       const Identifier&,
+                                       PropertyName,
                                        PropertyDescriptor&);
 
   bool m_hasNoPropertiesWithUInt32Names;

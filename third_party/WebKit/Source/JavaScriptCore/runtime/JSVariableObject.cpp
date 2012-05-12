@@ -43,7 +43,7 @@ void JSVariableObject::destroy(JSCell* cell) {
 
 bool JSVariableObject::deleteProperty(JSCell* cell,
                                       ExecState* exec,
-                                      const Identifier& propertyName) {
+                                      PropertyName propertyName) {
   JSVariableObject* thisObject = jsCast<JSVariableObject*>(cell);
   if (thisObject->symbolTable().contains(propertyName.impl()))
     return false;
@@ -67,7 +67,7 @@ void JSVariableObject::getOwnPropertyNames(JSObject* object,
   JSObject::getOwnPropertyNames(thisObject, exec, propertyNames, mode);
 }
 
-bool JSVariableObject::symbolTableGet(const Identifier& propertyName,
+bool JSVariableObject::symbolTableGet(PropertyName propertyName,
                                       PropertyDescriptor& descriptor) {
   SymbolTableEntry entry = symbolTable().inlineGet(propertyName.impl());
   if (!entry.isNull()) {
@@ -80,7 +80,7 @@ bool JSVariableObject::symbolTableGet(const Identifier& propertyName,
 
 void JSVariableObject::putDirectVirtual(JSObject*,
                                         ExecState*,
-                                        const Identifier&,
+                                        PropertyName,
                                         JSValue,
                                         unsigned) {
   ASSERT_NOT_REACHED();

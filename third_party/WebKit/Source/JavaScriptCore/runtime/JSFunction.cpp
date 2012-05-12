@@ -62,7 +62,7 @@ bool JSFunction::isHostFunctionNonInline() const {
 JSFunction* JSFunction::create(ExecState* exec,
                                JSGlobalObject* globalObject,
                                int length,
-                               const Identifier& name,
+                               const UString& name,
                                NativeFunction nativeFunction,
                                Intrinsic intrinsic,
                                NativeFunction nativeConstructor) {
@@ -105,12 +105,12 @@ JSFunction::JSFunction(ExecState* exec,
 void JSFunction::finishCreation(ExecState* exec,
                                 NativeExecutable* executable,
                                 int length,
-                                const Identifier& name) {
+                                const UString& name) {
   Base::finishCreation(exec->globalData());
   ASSERT(inherits(&s_info));
   m_executable.set(exec->globalData(), this, executable);
   putDirect(exec->globalData(), exec->globalData().propertyNames->name,
-            jsString(exec, name.isNull() ? "" : name.ustring()),
+            jsString(exec, name.isNull() ? "" : name),
             DontDelete | ReadOnly | DontEnum);
   putDirect(exec->globalData(), exec->propertyNames().length, jsNumber(length),
             DontDelete | ReadOnly | DontEnum);
@@ -205,7 +205,7 @@ CallType JSFunction::getCallData(JSCell* cell, CallData& callData) {
 
 JSValue JSFunction::argumentsGetter(ExecState* exec,
                                     JSValue slotBase,
-                                    const Identifier&) {
+                                    PropertyName) {
   JSFunction* thisObj = jsCast<JSFunction*>(slotBase);
   ASSERT(!thisObj->isHostFunction());
   return exec->interpreter()->retrieveArgumentsFromVMCode(exec, thisObj);
@@ -213,7 +213,7 @@ JSValue JSFunction::argumentsGetter(ExecState* exec,
 
 JSValue JSFunction::callerGetter(ExecState* exec,
                                  JSValue slotBase,
-                                 const Identifier&) {
+                                 PropertyName) {
   JSFunction* thisObj = jsCast<JSFunction*>(slotBase);
   ASSERT(!thisObj->isHostFunction());
   JSValue caller = exec->interpreter()->retrieveCallerFromVMCode(exec, thisObj);
@@ -228,9 +228,7 @@ JSValue JSFunction::callerGetter(ExecState* exec,
   return throwTypeError(exec, "Function.caller used to retrieve strict caller");
 }
 
-JSValue JSFunction::lengthGetter(ExecState*,
-                                 JSValue slotBase,
-                                 const Identifier&) {
+JSValue JSFunction::lengthGetter(ExecState*, JSValue slotBase, PropertyName) {
   JSFunction* thisObj = jsCast<JSFunction*>(slotBase);
   ASSERT(!thisObj->isHostFunction());
   return jsNumber(thisObj->jsExecutable()->parameterCount());
@@ -238,7 +236,7 @@ JSValue JSFunction::lengthGetter(ExecState*,
 
 bool JSFunction::getOwnPropertySlot(JSCell* cell,
                                     ExecState* exec,
-                                    const Identifier& propertyName,
+                                    PropertyName propertyName,
                                     PropertySlot& slot) {
   JSFunction* thisObject = jsCast<JSFunction*>(cell);
   if (thisObject->isHostFunction())
@@ -310,7 +308,7 @@ bool JSFunction::getOwnPropertySlot(JSCell* cell,
 
 bool JSFunction::getOwnPropertyDescriptor(JSObject* object,
                                           ExecState* exec,
-                                          const Identifier& propertyName,
+                                          PropertyName propertyName,
                                           PropertyDescriptor& descriptor) {
   JSFunction* thisObject = jsCast<JSFunction*>(object);
   if (thisObject->isHostFunction())
@@ -398,7 +396,7 @@ void JSFunction::getOwnPropertyNames(JSObject* object,
 
 void JSFunction::put(JSCell* cell,
                      ExecState* exec,
-                     const Identifier& propertyName,
+                     PropertyName propertyName,
                      JSValue value,
                      PutPropertySlot& slot) {
   JSFunction* thisObject = jsCast<JSFunction*>(cell);
@@ -437,7 +435,7 @@ void JSFunction::put(JSCell* cell,
 
 bool JSFunction::deleteProperty(JSCell* cell,
                                 ExecState* exec,
-                                const Identifier& propertyName) {
+                                PropertyName propertyName) {
   JSFunction* thisObject = jsCast<JSFunction*>(cell);
   // For non-host functions, don't let these properties by deleted - except by
   // DefineOwnProperty.
@@ -453,7 +451,7 @@ bool JSFunction::deleteProperty(JSCell* cell,
 
 bool JSFunction::defineOwnProperty(JSObject* object,
                                    ExecState* exec,
-                                   const Identifier& propertyName,
+                                   PropertyName propertyName,
                                    PropertyDescriptor& descriptor,
                                    bool throwException) {
   JSFunction* thisObject = jsCast<JSFunction*>(object);
@@ -572,7 +570,7 @@ UString getCalculatedDisplayName(CallFrame* callFrame, JSObject* object) {
     return function->calculatedDisplayName(callFrame);
   if (InternalFunction* function = jsDynamicCast<InternalFunction*>(object))
     return function->calculatedDisplayName(callFrame);
-  return callFrame->globalData().propertyNames->emptyIdentifier.ustring();
+  return "";
 }
 
 }  // namespace JSC

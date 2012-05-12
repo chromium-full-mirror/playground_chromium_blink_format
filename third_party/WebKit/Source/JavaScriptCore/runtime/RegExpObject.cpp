@@ -38,10 +38,10 @@
 
 namespace JSC {
 
-static JSValue regExpObjectGlobal(ExecState*, JSValue, const Identifier&);
-static JSValue regExpObjectIgnoreCase(ExecState*, JSValue, const Identifier&);
-static JSValue regExpObjectMultiline(ExecState*, JSValue, const Identifier&);
-static JSValue regExpObjectSource(ExecState*, JSValue, const Identifier&);
+static JSValue regExpObjectGlobal(ExecState*, JSValue, PropertyName);
+static JSValue regExpObjectIgnoreCase(ExecState*, JSValue, PropertyName);
+static JSValue regExpObjectMultiline(ExecState*, JSValue, PropertyName);
+static JSValue regExpObjectSource(ExecState*, JSValue, PropertyName);
 
 }  // namespace JSC
 
@@ -93,7 +93,7 @@ void RegExpObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
 
 bool RegExpObject::getOwnPropertySlot(JSCell* cell,
                                       ExecState* exec,
-                                      const Identifier& propertyName,
+                                      PropertyName propertyName,
                                       PropertySlot& slot) {
   if (propertyName == exec->propertyNames().lastIndex) {
     RegExpObject* regExp = asRegExpObject(cell);
@@ -107,7 +107,7 @@ bool RegExpObject::getOwnPropertySlot(JSCell* cell,
 
 bool RegExpObject::getOwnPropertyDescriptor(JSObject* object,
                                             ExecState* exec,
-                                            const Identifier& propertyName,
+                                            PropertyName propertyName,
                                             PropertyDescriptor& descriptor) {
   if (propertyName == exec->propertyNames().lastIndex) {
     RegExpObject* regExp = asRegExpObject(object);
@@ -124,7 +124,7 @@ bool RegExpObject::getOwnPropertyDescriptor(JSObject* object,
 
 bool RegExpObject::deleteProperty(JSCell* cell,
                                   ExecState* exec,
-                                  const Identifier& propertyName) {
+                                  PropertyName propertyName) {
   if (propertyName == exec->propertyNames().lastIndex)
     return false;
   return Base::deleteProperty(cell, exec, propertyName);
@@ -156,7 +156,7 @@ static bool reject(ExecState* exec, bool throwException, const char* message) {
 
 bool RegExpObject::defineOwnProperty(JSObject* object,
                                      ExecState* exec,
-                                     const Identifier& propertyName,
+                                     PropertyName propertyName,
                                      PropertyDescriptor& descriptor,
                                      bool shouldThrow) {
   if (propertyName == exec->propertyNames().lastIndex) {
@@ -194,23 +194,19 @@ bool RegExpObject::defineOwnProperty(JSObject* object,
                                  shouldThrow);
 }
 
-JSValue regExpObjectGlobal(ExecState*, JSValue slotBase, const Identifier&) {
+JSValue regExpObjectGlobal(ExecState*, JSValue slotBase, PropertyName) {
   return jsBoolean(asRegExpObject(slotBase)->regExp()->global());
 }
 
-JSValue regExpObjectIgnoreCase(ExecState*,
-                               JSValue slotBase,
-                               const Identifier&) {
+JSValue regExpObjectIgnoreCase(ExecState*, JSValue slotBase, PropertyName) {
   return jsBoolean(asRegExpObject(slotBase)->regExp()->ignoreCase());
 }
 
-JSValue regExpObjectMultiline(ExecState*, JSValue slotBase, const Identifier&) {
+JSValue regExpObjectMultiline(ExecState*, JSValue slotBase, PropertyName) {
   return jsBoolean(asRegExpObject(slotBase)->regExp()->multiline());
 }
 
-JSValue regExpObjectSource(ExecState* exec,
-                           JSValue slotBase,
-                           const Identifier&) {
+JSValue regExpObjectSource(ExecState* exec, JSValue slotBase, PropertyName) {
   UString pattern = asRegExpObject(slotBase)->regExp()->pattern();
   unsigned length = pattern.length();
   const UChar* characters = pattern.characters();
@@ -306,7 +302,7 @@ JSValue regExpObjectSource(ExecState* exec,
 
 void RegExpObject::put(JSCell* cell,
                        ExecState* exec,
-                       const Identifier& propertyName,
+                       PropertyName propertyName,
                        JSValue value,
                        PutPropertySlot& slot) {
   if (propertyName == exec->propertyNames().lastIndex) {

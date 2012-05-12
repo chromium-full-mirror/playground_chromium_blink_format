@@ -56,9 +56,7 @@ void RuntimeArray::destroy(JSCell* cell) {
   jsCast<RuntimeArray*>(cell)->RuntimeArray::~RuntimeArray();
 }
 
-JSValue RuntimeArray::lengthGetter(ExecState*,
-                                   JSValue slotBase,
-                                   const Identifier&) {
+JSValue RuntimeArray::lengthGetter(ExecState*, JSValue slotBase, PropertyName) {
   RuntimeArray* thisObj = static_cast<RuntimeArray*>(asObject(slotBase));
   return jsNumber(thisObj->getLength());
 }
@@ -87,7 +85,7 @@ void RuntimeArray::getOwnPropertyNames(JSObject* object,
 
 bool RuntimeArray::getOwnPropertySlot(JSCell* cell,
                                       ExecState* exec,
-                                      const Identifier& propertyName,
+                                      PropertyName propertyName,
                                       PropertySlot& slot) {
   RuntimeArray* thisObject = jsCast<RuntimeArray*>(cell);
   if (propertyName == exec->propertyNames().length) {
@@ -95,13 +93,11 @@ bool RuntimeArray::getOwnPropertySlot(JSCell* cell,
     return true;
   }
 
-  bool ok;
-  unsigned index = propertyName.toArrayIndex(ok);
-  if (ok) {
-    if (index < thisObject->getLength()) {
-      slot.setCustomIndex(thisObject, index, thisObject->indexGetter);
-      return true;
-    }
+  unsigned index = propertyName.asIndex();
+  if (index < thisObject->getLength()) {
+    ASSERT(index != PropertyName::NotAnIndex);
+    slot.setCustomIndex(thisObject, index, thisObject->indexGetter);
+    return true;
   }
 
   return JSObject::getOwnPropertySlot(thisObject, exec, propertyName, slot);
@@ -109,7 +105,7 @@ bool RuntimeArray::getOwnPropertySlot(JSCell* cell,
 
 bool RuntimeArray::getOwnPropertyDescriptor(JSObject* object,
                                             ExecState* exec,
-                                            const Identifier& propertyName,
+                                            PropertyName propertyName,
                                             PropertyDescriptor& descriptor) {
   RuntimeArray* thisObject = jsCast<RuntimeArray*>(object);
   if (propertyName == exec->propertyNames().length) {
@@ -120,16 +116,14 @@ bool RuntimeArray::getOwnPropertyDescriptor(JSObject* object,
     return true;
   }
 
-  bool ok;
-  unsigned index = propertyName.toArrayIndex(ok);
-  if (ok) {
-    if (index < thisObject->getLength()) {
-      PropertySlot slot;
-      slot.setCustomIndex(thisObject, index, indexGetter);
-      descriptor.setDescriptor(slot.getValue(exec, propertyName),
-                               DontDelete | DontEnum);
-      return true;
-    }
+  unsigned index = propertyName.asIndex();
+  if (index < thisObject->getLength()) {
+    ASSERT(index != PropertyName::NotAnIndex);
+    PropertySlot slot;
+    slot.setCustomIndex(thisObject, index, indexGetter);
+    descriptor.setDescriptor(slot.getValue(exec, propertyName),
+                             DontDelete | DontEnum);
+    return true;
   }
 
   return JSObject::getOwnPropertyDescriptor(thisObject, exec, propertyName,
@@ -151,7 +145,7 @@ bool RuntimeArray::getOwnPropertySlotByIndex(JSCell* cell,
 
 void RuntimeArray::put(JSCell* cell,
                        ExecState* exec,
-                       const Identifier& propertyName,
+                       PropertyName propertyName,
                        JSValue value,
                        PutPropertySlot& slot) {
   RuntimeArray* thisObject = jsCast<RuntimeArray*>(cell);
@@ -160,9 +154,8 @@ void RuntimeArray::put(JSCell* cell,
     return;
   }
 
-  bool ok;
-  unsigned index = propertyName.toArrayIndex(ok);
-  if (ok) {
+  unsigned index = propertyName.asIndex();
+  if (index != PropertyName::NotAnIndex) {
     thisObject->getConcreteArray()->setValueAt(exec, index, value);
     return;
   }
@@ -184,7 +177,7 @@ void RuntimeArray::putByIndex(JSCell* cell,
   thisObject->getConcreteArray()->setValueAt(exec, index, value);
 }
 
-bool RuntimeArray::deleteProperty(JSCell*, ExecState*, const Identifier&) {
+bool RuntimeArray::deleteProperty(JSCell*, ExecState*, PropertyName) {
   return false;
 }
 

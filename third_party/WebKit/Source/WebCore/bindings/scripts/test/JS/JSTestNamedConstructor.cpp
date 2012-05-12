@@ -73,7 +73,7 @@ void JSTestNamedConstructorConstructor::finishCreation(
 bool JSTestNamedConstructorConstructor::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertySlot& slot) {
   return getStaticValueSlot<JSTestNamedConstructorConstructor, JSDOMWrapper>(
       exec, &JSTestNamedConstructorConstructorTable,
@@ -83,7 +83,7 @@ bool JSTestNamedConstructorConstructor::getOwnPropertySlot(
 bool JSTestNamedConstructorConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSTestNamedConstructorConstructor,
                                   JSDOMWrapper>(
@@ -213,7 +213,7 @@ JSTestNamedConstructor::~JSTestNamedConstructor() {
 
 bool JSTestNamedConstructor::getOwnPropertySlot(JSCell* cell,
                                                 ExecState* exec,
-                                                const Identifier& propertyName,
+                                                PropertyName propertyName,
                                                 PropertySlot& slot) {
   JSTestNamedConstructor* thisObject = jsCast<JSTestNamedConstructor*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -224,7 +224,7 @@ bool JSTestNamedConstructor::getOwnPropertySlot(JSCell* cell,
 bool JSTestNamedConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSTestNamedConstructor* thisObject = jsCast<JSTestNamedConstructor*>(object);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -234,7 +234,7 @@ bool JSTestNamedConstructor::getOwnPropertyDescriptor(
 
 JSValue jsTestNamedConstructorConstructor(ExecState* exec,
                                           JSValue slotBase,
-                                          const Identifier&) {
+                                          PropertyName) {
   JSTestNamedConstructor* domObject =
       jsCast<JSTestNamedConstructor*>(asObject(slotBase));
   return JSTestNamedConstructor::getConstructor(exec,

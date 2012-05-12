@@ -76,12 +76,11 @@ class JSObject : public JSCell {
   friend class JIT;
   friend class JSCell;
   friend class MarkedBlock;
-  JS_EXPORT_PRIVATE friend bool setUpStaticFunctionSlot(
-      ExecState* exec,
-      const HashEntry* entry,
-      JSObject* thisObj,
-      const Identifier& propertyName,
-      PropertySlot& slot);
+  JS_EXPORT_PRIVATE friend bool setUpStaticFunctionSlot(ExecState*,
+                                                        const HashEntry*,
+                                                        JSObject*,
+                                                        PropertyName,
+                                                        PropertySlot&);
 
   enum PutMode {
     PutModePut,
@@ -101,20 +100,18 @@ class JSObject : public JSCell {
 
   Structure* inheritorID(JSGlobalData&);
 
-  JSValue get(ExecState*, const Identifier& propertyName) const;
+  JSValue get(ExecState*, PropertyName) const;
   JSValue get(ExecState*, unsigned propertyName) const;
 
-  bool getPropertySlot(ExecState*,
-                       const Identifier& propertyName,
-                       PropertySlot&);
+  bool getPropertySlot(ExecState*, PropertyName, PropertySlot&);
   bool getPropertySlot(ExecState*, unsigned propertyName, PropertySlot&);
   JS_EXPORT_PRIVATE bool getPropertyDescriptor(ExecState*,
-                                               const Identifier& propertyName,
+                                               PropertyName,
                                                PropertyDescriptor&);
 
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier& propertyName,
+                                 PropertyName,
                                  PropertySlot&);
   JS_EXPORT_PRIVATE static bool getOwnPropertySlotByIndex(JSCell*,
                                                           ExecState*,
@@ -122,14 +119,14 @@ class JSObject : public JSCell {
                                                           PropertySlot&);
   JS_EXPORT_PRIVATE static bool getOwnPropertyDescriptor(JSObject*,
                                                          ExecState*,
-                                                         const Identifier&,
+                                                         PropertyName,
                                                          PropertyDescriptor&);
 
   bool allowsAccessFrom(ExecState*);
 
   JS_EXPORT_PRIVATE static void put(JSCell*,
                                     ExecState*,
-                                    const Identifier& propertyName,
+                                    PropertyName,
                                     JSValue,
                                     PutPropertySlot&);
   JS_EXPORT_PRIVATE static void putByIndex(JSCell*,
@@ -145,36 +142,29 @@ class JSObject : public JSCell {
   //  with the given attributes)
   JS_EXPORT_PRIVATE static void putDirectVirtual(JSObject*,
                                                  ExecState*,
-                                                 const Identifier& propertyName,
+                                                 PropertyName,
                                                  JSValue,
                                                  unsigned attributes);
-  void putDirect(JSGlobalData&,
-                 const Identifier& propertyName,
-                 JSValue,
-                 unsigned attributes = 0);
-  void putDirect(JSGlobalData&,
-                 const Identifier& propertyName,
-                 JSValue,
-                 PutPropertySlot&);
+  void putDirect(JSGlobalData&, PropertyName, JSValue, unsigned attributes = 0);
+  void putDirect(JSGlobalData&, PropertyName, JSValue, PutPropertySlot&);
   void putDirectWithoutTransition(JSGlobalData&,
-                                  const Identifier& propertyName,
+                                  PropertyName,
                                   JSValue,
                                   unsigned attributes = 0);
   void putDirectAccessor(JSGlobalData&,
-                         const Identifier& propertyName,
+                         PropertyName,
                          JSValue,
                          unsigned attributes);
 
   bool propertyIsEnumerable(ExecState*, const Identifier& propertyName) const;
 
-  JS_EXPORT_PRIVATE bool hasProperty(ExecState*,
-                                     const Identifier& propertyName) const;
+  JS_EXPORT_PRIVATE bool hasProperty(ExecState*, PropertyName) const;
   JS_EXPORT_PRIVATE bool hasProperty(ExecState*, unsigned propertyName) const;
-  bool hasOwnProperty(ExecState*, const Identifier& propertyName) const;
+  bool hasOwnProperty(ExecState*, PropertyName) const;
 
   JS_EXPORT_PRIVATE static bool deleteProperty(JSCell*,
                                                ExecState*,
-                                               const Identifier& propertyName);
+                                               PropertyName);
   JS_EXPORT_PRIVATE static bool deletePropertyByIndex(JSCell*,
                                                       ExecState*,
                                                       unsigned propertyName);
@@ -209,25 +199,24 @@ class JSObject : public JSCell {
   JS_EXPORT_PRIVATE static JSObject* toThisObject(JSCell*, ExecState*);
   JSObject* unwrappedObject();
 
-  bool getPropertySpecificValue(ExecState* exec,
-                                const Identifier& propertyName,
+  bool getPropertySpecificValue(ExecState*,
+                                PropertyName,
                                 JSCell*& specificFunction) const;
 
   // This get function only looks at the property map.
-  JSValue getDirect(JSGlobalData& globalData,
-                    const Identifier& propertyName) const {
+  JSValue getDirect(JSGlobalData& globalData, PropertyName propertyName) const {
     size_t offset = structure()->get(globalData, propertyName);
     return offset != WTF::notFound ? getDirectOffset(offset) : JSValue();
   }
 
   WriteBarrierBase<Unknown>* getDirectLocation(JSGlobalData& globalData,
-                                               const Identifier& propertyName) {
+                                               PropertyName propertyName) {
     size_t offset = structure()->get(globalData, propertyName);
     return offset != WTF::notFound ? locationForOffset(offset) : 0;
   }
 
   WriteBarrierBase<Unknown>* getDirectLocation(JSGlobalData& globalData,
-                                               const Identifier& propertyName,
+                                               PropertyName propertyName,
                                                unsigned& attributes) {
     JSCell* specificFunction;
     size_t offset = structure()->get(globalData, propertyName, attributes,
@@ -241,7 +230,7 @@ class JSObject : public JSCell {
 
   void transitionTo(JSGlobalData&, Structure*);
 
-  void removeDirect(JSGlobalData&, const Identifier& propertyName);
+  void removeDirect(JSGlobalData&, PropertyName);
   bool hasCustomProperties() { return structure()->didTransition(); }
   bool hasGetterSetterProperties() {
     return structure()->hasGetterSetterProperties();
@@ -254,7 +243,7 @@ class JSObject : public JSCell {
   //  non-writable properties).
   // This is used by JSActivation.
   bool putOwnDataProperty(JSGlobalData&,
-                          const Identifier& propertyName,
+                          PropertyName,
                           JSValue,
                           PutPropertySlot&);
 
@@ -269,12 +258,11 @@ class JSObject : public JSCell {
     propertyStorage()[offset].setUndefined();
   }
 
-  JS_EXPORT_PRIVATE static bool defineOwnProperty(
-      JSObject*,
-      ExecState*,
-      const Identifier& propertyName,
-      PropertyDescriptor&,
-      bool shouldThrow);
+  JS_EXPORT_PRIVATE static bool defineOwnProperty(JSObject*,
+                                                  ExecState*,
+                                                  PropertyName,
+                                                  PropertyDescriptor&,
+                                                  bool shouldThrow);
 
   bool isGlobalObject() const;
   bool isVariableObject() const;
@@ -384,21 +372,18 @@ class JSObject : public JSCell {
 
   template <PutMode>
   bool putDirectInternal(JSGlobalData&,
-                         const Identifier& propertyName,
+                         PropertyName,
                          JSValue,
                          unsigned attr,
                          PutPropertySlot&,
                          JSCell*);
 
-  bool inlineGetOwnPropertySlot(ExecState*,
-                                const Identifier& propertyName,
-                                PropertySlot&);
+  bool inlineGetOwnPropertySlot(ExecState*, PropertyName, PropertySlot&);
   JS_EXPORT_PRIVATE void fillGetterPropertySlot(
       PropertySlot&,
       WriteBarrierBase<Unknown>* location);
 
-  const HashEntry* findPropertyHashEntry(ExecState*,
-                                         const Identifier& propertyName) const;
+  const HashEntry* findPropertyHashEntry(ExecState*, PropertyName) const;
   Structure* createInheritorID(JSGlobalData&);
 
   StorageBarrier m_propertyStorage;
@@ -632,10 +617,9 @@ inline JSObject* JSValue::toThisObject(ExecState* exec) const {
                   : toThisObjectSlowCase(exec);
 }
 
-ALWAYS_INLINE bool JSObject::inlineGetOwnPropertySlot(
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
+ALWAYS_INLINE bool JSObject::inlineGetOwnPropertySlot(ExecState* exec,
+                                                      PropertyName propertyName,
+                                                      PropertySlot& slot) {
   if (WriteBarrierBase<Unknown>* location =
           getDirectLocation(exec->globalData(), propertyName)) {
     if (structure()->hasGetterSetterProperties() && location->isGetterSetter())
@@ -655,16 +639,15 @@ ALWAYS_INLINE bool JSObject::inlineGetOwnPropertySlot(
 // base class call to this.
 ALWAYS_INLINE bool JSObject::getOwnPropertySlot(JSCell* cell,
                                                 ExecState* exec,
-                                                const Identifier& propertyName,
+                                                PropertyName propertyName,
                                                 PropertySlot& slot) {
   return jsCast<JSObject*>(cell)->inlineGetOwnPropertySlot(exec, propertyName,
                                                            slot);
 }
 
-ALWAYS_INLINE bool JSCell::fastGetOwnPropertySlot(
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
+ALWAYS_INLINE bool JSCell::fastGetOwnPropertySlot(ExecState* exec,
+                                                  PropertyName propertyName,
+                                                  PropertySlot& slot) {
   if (!structure()->typeInfo().overridesGetOwnPropertySlot())
     return asObject(this)->inlineGetOwnPropertySlot(exec, propertyName, slot);
   return methodTable()->getOwnPropertySlot(this, exec, propertyName, slot);
@@ -695,7 +678,7 @@ ALWAYS_INLINE JSValue JSCell::fastGetOwnProperty(ExecState* exec,
 // difference
 // since this is function very hot in variable lookup
 ALWAYS_INLINE bool JSObject::getPropertySlot(ExecState* exec,
-                                             const Identifier& propertyName,
+                                             PropertyName propertyName,
                                              PropertySlot& slot) {
   JSObject* object = this;
   while (true) {
@@ -723,8 +706,7 @@ ALWAYS_INLINE bool JSObject::getPropertySlot(ExecState* exec,
   }
 }
 
-inline JSValue JSObject::get(ExecState* exec,
-                             const Identifier& propertyName) const {
+inline JSValue JSObject::get(ExecState* exec, PropertyName propertyName) const {
   PropertySlot slot(this);
   if (const_cast<JSObject*>(this)->getPropertySlot(exec, propertyName, slot))
     return slot.getValue(exec, propertyName);
@@ -742,7 +724,7 @@ inline JSValue JSObject::get(ExecState* exec, unsigned propertyName) const {
 
 template <JSObject::PutMode mode>
 inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
-                                        const Identifier& propertyName,
+                                        PropertyName propertyName,
                                         JSValue value,
                                         unsigned attributes,
                                         PutPropertySlot& slot,
@@ -884,7 +866,7 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
 }
 
 inline bool JSObject::putOwnDataProperty(JSGlobalData& globalData,
-                                         const Identifier& propertyName,
+                                         PropertyName propertyName,
                                          JSValue value,
                                          PutPropertySlot& slot) {
   ASSERT(value);
@@ -896,7 +878,7 @@ inline bool JSObject::putOwnDataProperty(JSGlobalData& globalData,
 }
 
 inline void JSObject::putDirect(JSGlobalData& globalData,
-                                const Identifier& propertyName,
+                                PropertyName propertyName,
                                 JSValue value,
                                 unsigned attributes) {
   ASSERT(!value.isGetterSetter() && !(attributes & Accessor));
@@ -906,7 +888,7 @@ inline void JSObject::putDirect(JSGlobalData& globalData,
 }
 
 inline void JSObject::putDirect(JSGlobalData& globalData,
-                                const Identifier& propertyName,
+                                PropertyName propertyName,
                                 JSValue value,
                                 PutPropertySlot& slot) {
   ASSERT(!value.isGetterSetter());
@@ -915,7 +897,7 @@ inline void JSObject::putDirect(JSGlobalData& globalData,
 }
 
 inline void JSObject::putDirectWithoutTransition(JSGlobalData& globalData,
-                                                 const Identifier& propertyName,
+                                                 PropertyName propertyName,
                                                  JSValue value,
                                                  unsigned attributes) {
   ASSERT(!value.isGetterSetter() && !(attributes & Accessor));
@@ -943,14 +925,13 @@ inline JSValue JSObject::toPrimitive(
   return methodTable()->defaultValue(this, exec, preferredType);
 }
 
-inline JSValue JSValue::get(ExecState* exec,
-                            const Identifier& propertyName) const {
+inline JSValue JSValue::get(ExecState* exec, PropertyName propertyName) const {
   PropertySlot slot(asValue());
   return get(exec, propertyName, slot);
 }
 
 inline JSValue JSValue::get(ExecState* exec,
-                            const Identifier& propertyName,
+                            PropertyName propertyName,
                             PropertySlot& slot) const {
   if (UNLIKELY(!isCell())) {
     JSObject* prototype = synthesizePrototype(exec);
@@ -996,7 +977,7 @@ inline JSValue JSValue::get(ExecState* exec,
 }
 
 inline void JSValue::put(ExecState* exec,
-                         const Identifier& propertyName,
+                         PropertyName propertyName,
                          JSValue value,
                          PutPropertySlot& slot) {
   if (UNLIKELY(!isCell())) {

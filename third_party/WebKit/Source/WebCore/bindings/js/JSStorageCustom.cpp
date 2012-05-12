@@ -36,13 +36,13 @@ namespace WebCore {
 
 bool JSStorage::canGetItemsForName(ExecState*,
                                    Storage* impl,
-                                   const Identifier& propertyName) {
-  return impl->contains(identifierToString(propertyName));
+                                   PropertyName propertyName) {
+  return impl->contains(propertyNameToString(propertyName));
 }
 
 JSValue JSStorage::nameGetter(ExecState* exec,
                               JSValue slotBase,
-                              const Identifier& propertyName) {
+                              PropertyName propertyName) {
   JSStorage* thisObj = jsCast<JSStorage*>(asObject(slotBase));
 
   JSValue prototype = asObject(slotBase)->prototype();
@@ -51,12 +51,12 @@ JSValue JSStorage::nameGetter(ExecState* exec,
     return asObject(prototype)->get(exec, propertyName);
 
   return jsStringOrNull(
-      exec, thisObj->impl()->getItem(identifierToString(propertyName)));
+      exec, thisObj->impl()->getItem(propertyNameToString(propertyName)));
 }
 
 bool JSStorage::deleteProperty(JSCell* cell,
                                ExecState* exec,
-                               const Identifier& propertyName) {
+                               PropertyName propertyName) {
   JSStorage* thisObject = jsCast<JSStorage*>(cell);
   // Only perform the custom delete if the object doesn't have a native property
   // by this name.
@@ -73,7 +73,7 @@ bool JSStorage::deleteProperty(JSCell* cell,
       asObject(prototype)->hasProperty(exec, propertyName))
     return false;
 
-  thisObject->m_impl->removeItem(identifierToString(propertyName));
+  thisObject->m_impl->removeItem(propertyNameToString(propertyName));
   return true;
 }
 
@@ -91,7 +91,7 @@ void JSStorage::getOwnPropertyNames(JSObject* object,
 }
 
 bool JSStorage::putDelegate(ExecState* exec,
-                            const Identifier& propertyName,
+                            PropertyName propertyName,
                             JSValue value,
                             PutPropertySlot&) {
   // Only perform the custom put if the object doesn't have a native property by
@@ -114,7 +114,7 @@ bool JSStorage::putDelegate(ExecState* exec,
     return true;
 
   ExceptionCode ec = 0;
-  impl()->setItem(identifierToString(propertyName), stringValue, ec);
+  impl()->setItem(propertyNameToString(propertyName), stringValue, ec);
   setDOMException(exec, ec);
 
   return true;

@@ -95,7 +95,7 @@ void JSActivation::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   visitor.appendValues(registerArray + offset, thisObject->m_numCapturedVars);
 }
 
-inline bool JSActivation::symbolTableGet(const Identifier& propertyName,
+inline bool JSActivation::symbolTableGet(PropertyName propertyName,
                                          PropertySlot& slot) {
   SymbolTableEntry entry = symbolTable().inlineGet(propertyName.impl());
   if (entry.isNull())
@@ -108,7 +108,7 @@ inline bool JSActivation::symbolTableGet(const Identifier& propertyName,
 }
 
 inline bool JSActivation::symbolTablePut(ExecState* exec,
-                                         const Identifier& propertyName,
+                                         PropertyName propertyName,
                                          JSValue value,
                                          bool shouldThrow) {
   JSGlobalData& globalData = exec->globalData();
@@ -150,7 +150,7 @@ void JSActivation::getOwnPropertyNames(JSObject* object,
 
 inline bool JSActivation::symbolTablePutWithAttributes(
     JSGlobalData& globalData,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     JSValue value,
     unsigned attributes) {
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(this));
@@ -170,7 +170,7 @@ inline bool JSActivation::symbolTablePutWithAttributes(
 
 bool JSActivation::getOwnPropertySlot(JSCell* cell,
                                       ExecState* exec,
-                                      const Identifier& propertyName,
+                                      PropertyName propertyName,
                                       PropertySlot& slot) {
   JSActivation* thisObject = jsCast<JSActivation*>(cell);
   if (propertyName == exec->propertyNames().arguments) {
@@ -196,7 +196,7 @@ bool JSActivation::getOwnPropertySlot(JSCell* cell,
 
 void JSActivation::put(JSCell* cell,
                        ExecState* exec,
-                       const Identifier& propertyName,
+                       PropertyName propertyName,
                        JSValue value,
                        PutPropertySlot& slot) {
   JSActivation* thisObject = jsCast<JSActivation*>(cell);
@@ -216,7 +216,7 @@ void JSActivation::put(JSCell* cell,
 // FIXME: Make this function honor ReadOnly (const) and DontEnum
 void JSActivation::putDirectVirtual(JSObject* object,
                                     ExecState* exec,
-                                    const Identifier& propertyName,
+                                    PropertyName propertyName,
                                     JSValue value,
                                     unsigned attributes) {
   JSActivation* thisObject = jsCast<JSActivation*>(object);
@@ -235,7 +235,7 @@ void JSActivation::putDirectVirtual(JSObject* object,
 
 bool JSActivation::deleteProperty(JSCell* cell,
                                   ExecState* exec,
-                                  const Identifier& propertyName) {
+                                  PropertyName propertyName) {
   if (propertyName == exec->propertyNames().arguments)
     return false;
 
@@ -248,7 +248,7 @@ JSObject* JSActivation::toThisObject(JSCell*, ExecState* exec) {
 
 JSValue JSActivation::argumentsGetter(ExecState*,
                                       JSValue slotBase,
-                                      const Identifier&) {
+                                      PropertyName) {
   JSActivation* activation = asActivation(slotBase);
   CallFrame* callFrame =
       CallFrame::create(reinterpret_cast<Register*>(activation->m_registers));

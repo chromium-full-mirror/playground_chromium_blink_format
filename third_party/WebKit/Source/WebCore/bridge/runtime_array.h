@@ -59,7 +59,7 @@ class RuntimeArray : public JSArray {
                                   EnumerationMode);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier&,
+                                 PropertyName,
                                  PropertySlot&);
   static bool getOwnPropertySlotByIndex(JSCell*,
                                         ExecState*,
@@ -67,22 +67,16 @@ class RuntimeArray : public JSArray {
                                         PropertySlot&);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
-                                       const Identifier&,
+                                       PropertyName,
                                        PropertyDescriptor&);
-  static void put(JSCell*,
-                  ExecState*,
-                  const Identifier& propertyName,
-                  JSValue,
-                  PutPropertySlot&);
+  static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
   static void putByIndex(JSCell*,
                          ExecState*,
                          unsigned propertyName,
                          JSValue,
                          bool shouldThrow);
 
-  static bool deleteProperty(JSCell*,
-                             ExecState*,
-                             const Identifier& propertyName);
+  static bool deleteProperty(JSCell*, ExecState*, PropertyName);
   static bool deletePropertyByIndex(JSCell*, ExecState*, unsigned propertyName);
 
   unsigned getLength() const { return m_array->getLength(); }
@@ -112,7 +106,7 @@ class RuntimeArray : public JSArray {
 
  private:
   RuntimeArray(ExecState*, Structure*);
-  static JSValue lengthGetter(ExecState*, JSValue, const Identifier&);
+  static JSValue lengthGetter(ExecState*, JSValue, PropertyName);
   static JSValue indexGetter(ExecState*, JSValue, unsigned);
 
   BindingsArray* m_array;

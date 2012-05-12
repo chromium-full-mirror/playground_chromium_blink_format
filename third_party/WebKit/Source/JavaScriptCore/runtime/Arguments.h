@@ -116,7 +116,7 @@ class Arguments : public JSNonFinalObject {
   static void destroy(JSCell*);
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier& propertyName,
+                                 PropertyName,
                                  PropertySlot&);
   static bool getOwnPropertySlotByIndex(JSCell*,
                                         ExecState*,
@@ -124,29 +124,23 @@ class Arguments : public JSNonFinalObject {
                                         PropertySlot&);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
-                                       const Identifier&,
+                                       PropertyName,
                                        PropertyDescriptor&);
   static void getOwnPropertyNames(JSObject*,
                                   ExecState*,
                                   PropertyNameArray&,
                                   EnumerationMode);
-  static void put(JSCell*,
-                  ExecState*,
-                  const Identifier& propertyName,
-                  JSValue,
-                  PutPropertySlot&);
+  static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
   static void putByIndex(JSCell*,
                          ExecState*,
                          unsigned propertyName,
                          JSValue,
                          bool shouldThrow);
-  static bool deleteProperty(JSCell*,
-                             ExecState*,
-                             const Identifier& propertyName);
+  static bool deleteProperty(JSCell*, ExecState*, PropertyName);
   static bool deletePropertyByIndex(JSCell*, ExecState*, unsigned propertyName);
   static bool defineOwnProperty(JSObject*,
                                 ExecState*,
-                                const Identifier& propertyName,
+                                PropertyName,
                                 PropertyDescriptor&,
                                 bool shouldThrow);
   void createStrictModeCallerIfNecessary(ExecState*);

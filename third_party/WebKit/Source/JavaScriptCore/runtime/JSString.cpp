@@ -269,7 +269,7 @@ JSObject* JSString::toThisObject(JSCell* cell, ExecState* exec) {
 
 bool JSString::getOwnPropertySlot(JSCell* cell,
                                   ExecState* exec,
-                                  const Identifier& propertyName,
+                                  PropertyName propertyName,
                                   PropertySlot& slot) {
   JSString* thisObject = jsCast<JSString*>(cell);
   // The semantics here are really getPropertySlot, not getOwnPropertySlot.
@@ -290,7 +290,7 @@ bool JSString::getOwnPropertySlot(JSCell* cell,
 }
 
 bool JSString::getStringPropertyDescriptor(ExecState* exec,
-                                           const Identifier& propertyName,
+                                           PropertyName propertyName,
                                            PropertyDescriptor& descriptor) {
   if (propertyName == exec->propertyNames().length) {
     descriptor.setDescriptor(jsNumber(m_length),
@@ -298,9 +298,10 @@ bool JSString::getStringPropertyDescriptor(ExecState* exec,
     return true;
   }
 
-  bool isStrictUInt32;
-  unsigned i = propertyName.toUInt32(isStrictUInt32);
-  if (isStrictUInt32 && i < m_length) {
+  unsigned i = propertyName.asIndex();
+  if (i < m_length) {
+    ASSERT(i != PropertyName::NotAnIndex);  // No need for an explicit check,
+                                            // the above test would always fail!
     descriptor.setDescriptor(getIndex(exec, i), DontDelete | ReadOnly);
     return true;
   }

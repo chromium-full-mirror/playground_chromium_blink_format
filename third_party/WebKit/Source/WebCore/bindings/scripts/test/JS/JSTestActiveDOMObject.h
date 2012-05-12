@@ -46,11 +46,11 @@ class JSTestActiveDOMObject : public JSDOMWrapper {
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier& propertyName,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier& propertyName,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static void destroy(JSC::JSCell*);
   ~JSTestActiveDOMObject();
@@ -130,11 +130,11 @@ class JSTestActiveDOMObjectPrototype : public JSC::JSNonFinalObject {
   static const JSC::ClassInfo s_info;
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier&,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier&,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSGlobalObject* globalObject,
@@ -176,11 +176,11 @@ class JSTestActiveDOMObjectConstructor : public DOMConstructorObject {
 
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier&,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier&,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
@@ -207,10 +207,10 @@ jsTestActiveDOMObjectPrototypeFunctionPostMessage(JSC::ExecState*);
 
 JSC::JSValue jsTestActiveDOMObjectExcitingAttr(JSC::ExecState*,
                                                JSC::JSValue,
-                                               const JSC::Identifier&);
+                                               JSC::PropertyName);
 JSC::JSValue jsTestActiveDOMObjectConstructor(JSC::ExecState*,
                                               JSC::JSValue,
-                                              const JSC::Identifier&);
+                                              JSC::PropertyName);
 
 }  // namespace WebCore
 

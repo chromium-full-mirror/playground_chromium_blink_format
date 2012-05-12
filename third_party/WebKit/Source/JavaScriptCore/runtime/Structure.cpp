@@ -26,7 +26,6 @@
 #include "config.h"
 #include "Structure.h"
 
-#include "Identifier.h"
 #include "JSObject.h"
 #include "JSPropertyNameIterator.h"
 #include "Lookup.h"
@@ -292,7 +291,7 @@ void Structure::growPropertyStorageCapacity() {
 }
 
 void Structure::despecifyDictionaryFunction(JSGlobalData& globalData,
-                                            const Identifier& propertyName) {
+                                            PropertyName propertyName) {
   StringImpl* rep = propertyName.impl();
 
   materializePropertyMapIfNecessary(globalData);
@@ -307,7 +306,7 @@ void Structure::despecifyDictionaryFunction(JSGlobalData& globalData,
 
 Structure* Structure::addPropertyTransitionToExistingStructure(
     Structure* structure,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     unsigned attributes,
     JSCell* specificValue,
     size_t& offset) {
@@ -330,7 +329,7 @@ Structure* Structure::addPropertyTransitionToExistingStructure(
 
 Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
                                             Structure* structure,
-                                            const Identifier& propertyName,
+                                            PropertyName propertyName,
                                             unsigned attributes,
                                             JSCell* specificValue,
                                             size_t& offset) {
@@ -401,7 +400,7 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
 
 Structure* Structure::removePropertyTransition(JSGlobalData& globalData,
                                                Structure* structure,
-                                               const Identifier& propertyName,
+                                               PropertyName propertyName,
                                                size_t& offset) {
   ASSERT(!structure->isUncacheableDictionary());
 
@@ -433,7 +432,7 @@ Structure* Structure::changePrototypeTransition(JSGlobalData& globalData,
 Structure* Structure::despecifyFunctionTransition(
     JSGlobalData& globalData,
     Structure* structure,
-    const Identifier& replaceFunction) {
+    PropertyName replaceFunction) {
   ASSERT(structure->m_specificFunctionThrashCount <
          maxSpecificFunctionThrashCount);
   Structure* transition = create(globalData, structure);
@@ -460,7 +459,7 @@ Structure* Structure::despecifyFunctionTransition(
 
 Structure* Structure::attributeChangeTransition(JSGlobalData& globalData,
                                                 Structure* structure,
-                                                const Identifier& propertyName,
+                                                PropertyName propertyName,
                                                 unsigned attributes) {
   if (!structure->isUncacheableDictionary()) {
     Structure* transition = create(globalData, structure);
@@ -628,7 +627,7 @@ Structure* Structure::flattenDictionaryStructure(JSGlobalData& globalData,
 }
 
 size_t Structure::addPropertyWithoutTransition(JSGlobalData& globalData,
-                                               const Identifier& propertyName,
+                                               PropertyName propertyName,
                                                unsigned attributes,
                                                JSCell* specificValue) {
   ASSERT(!m_enumerationCache);
@@ -647,9 +646,8 @@ size_t Structure::addPropertyWithoutTransition(JSGlobalData& globalData,
   return offset;
 }
 
-size_t Structure::removePropertyWithoutTransition(
-    JSGlobalData& globalData,
-    const Identifier& propertyName) {
+size_t Structure::removePropertyWithoutTransition(JSGlobalData& globalData,
+                                                  PropertyName propertyName) {
   ASSERT(isUncacheableDictionary());
   ASSERT(!m_enumerationCache);
 
@@ -708,14 +706,16 @@ PassOwnPtr<PropertyTable> Structure::copyPropertyTableForPinning(
 }
 
 size_t Structure::get(JSGlobalData& globalData,
-                      StringImpl* propertyName,
+                      PropertyName propertyName,
                       unsigned& attributes,
                       JSCell*& specificValue) {
+  ASSERT(structure()->classInfo() == &s_info);
+
   materializePropertyMapIfNecessary(globalData);
   if (!m_propertyTable)
     return WTF::notFound;
 
-  PropertyMapEntry* entry = m_propertyTable->find(propertyName).first;
+  PropertyMapEntry* entry = m_propertyTable->find(propertyName.impl()).first;
   if (!entry)
     return WTF::notFound;
 
@@ -725,12 +725,11 @@ size_t Structure::get(JSGlobalData& globalData,
 }
 
 bool Structure::despecifyFunction(JSGlobalData& globalData,
-                                  const Identifier& propertyName) {
+                                  PropertyName propertyName) {
   materializePropertyMapIfNecessary(globalData);
   if (!m_propertyTable)
     return false;
 
-  ASSERT(!propertyName.isNull());
   PropertyMapEntry* entry = m_propertyTable->find(propertyName.impl()).first;
   if (!entry)
     return false;
@@ -752,10 +751,9 @@ void Structure::despecifyAllFunctions(JSGlobalData& globalData) {
 }
 
 size_t Structure::putSpecificValue(JSGlobalData& globalData,
-                                   const Identifier& propertyName,
+                                   PropertyName propertyName,
                                    unsigned attributes,
                                    JSCell* specificValue) {
-  ASSERT(!propertyName.isNull());
   ASSERT(get(globalData, propertyName) == notFound);
 
   checkConsistency();
@@ -781,9 +779,7 @@ size_t Structure::putSpecificValue(JSGlobalData& globalData,
   return newOffset;
 }
 
-size_t Structure::remove(const Identifier& propertyName) {
-  ASSERT(!propertyName.isNull());
-
+size_t Structure::remove(PropertyName propertyName) {
   checkConsistency();
 
   StringImpl* rep = propertyName.impl();

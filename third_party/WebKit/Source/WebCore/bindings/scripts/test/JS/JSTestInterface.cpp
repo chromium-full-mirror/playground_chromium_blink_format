@@ -141,11 +141,10 @@ void JSTestInterfaceConstructor::finishCreation(
             ReadOnly | DontDelete | DontEnum);
 }
 
-bool JSTestInterfaceConstructor::getOwnPropertySlot(
-    JSCell* cell,
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
+bool JSTestInterfaceConstructor::getOwnPropertySlot(JSCell* cell,
+                                                    ExecState* exec,
+                                                    PropertyName propertyName,
+                                                    PropertySlot& slot) {
   return getStaticPropertySlot<JSTestInterfaceConstructor, JSDOMWrapper>(
       exec, &JSTestInterfaceConstructorTable,
       jsCast<JSTestInterfaceConstructor*>(cell), propertyName, slot);
@@ -154,7 +153,7 @@ bool JSTestInterfaceConstructor::getOwnPropertySlot(
 bool JSTestInterfaceConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticPropertyDescriptor<JSTestInterfaceConstructor, JSDOMWrapper>(
       exec, &JSTestInterfaceConstructorTable,
@@ -253,11 +252,10 @@ JSObject* JSTestInterfacePrototype::self(ExecState* exec,
   return getDOMPrototype<JSTestInterface>(exec, globalObject);
 }
 
-bool JSTestInterfacePrototype::getOwnPropertySlot(
-    JSCell* cell,
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
+bool JSTestInterfacePrototype::getOwnPropertySlot(JSCell* cell,
+                                                  ExecState* exec,
+                                                  PropertyName propertyName,
+                                                  PropertySlot& slot) {
   JSTestInterfacePrototype* thisObject =
       jsCast<JSTestInterfacePrototype*>(cell);
   return getStaticPropertySlot<JSTestInterfacePrototype, JSObject>(
@@ -267,7 +265,7 @@ bool JSTestInterfacePrototype::getOwnPropertySlot(
 bool JSTestInterfacePrototype::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSTestInterfacePrototype* thisObject =
       jsCast<JSTestInterfacePrototype*>(object);
@@ -310,7 +308,7 @@ JSTestInterface::~JSTestInterface() {
 
 bool JSTestInterface::getOwnPropertySlot(JSCell* cell,
                                          ExecState* exec,
-                                         const Identifier& propertyName,
+                                         PropertyName propertyName,
                                          PropertySlot& slot) {
   JSTestInterface* thisObject = jsCast<JSTestInterface*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -320,7 +318,7 @@ bool JSTestInterface::getOwnPropertySlot(JSCell* cell,
 
 bool JSTestInterface::getOwnPropertyDescriptor(JSObject* object,
                                                ExecState* exec,
-                                               const Identifier& propertyName,
+                                               PropertyName propertyName,
                                                PropertyDescriptor& descriptor) {
   JSTestInterface* thisObject = jsCast<JSTestInterface*>(object);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -331,7 +329,7 @@ bool JSTestInterface::getOwnPropertyDescriptor(JSObject* object,
 #if ENABLE(Condition11) || ENABLE(Condition12)
 JSValue jsTestInterfaceSupplementalStr1(ExecState* exec,
                                         JSValue slotBase,
-                                        const Identifier&) {
+                                        PropertyName) {
   JSTestInterface* castedThis = jsCast<JSTestInterface*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestInterface* impl = static_cast<TestInterface*>(castedThis->impl());
@@ -344,7 +342,7 @@ JSValue jsTestInterfaceSupplementalStr1(ExecState* exec,
 #if ENABLE(Condition11) || ENABLE(Condition12)
 JSValue jsTestInterfaceSupplementalStr2(ExecState* exec,
                                         JSValue slotBase,
-                                        const Identifier&) {
+                                        PropertyName) {
   JSTestInterface* castedThis = jsCast<JSTestInterface*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestInterface* impl = static_cast<TestInterface*>(castedThis->impl());
@@ -357,7 +355,7 @@ JSValue jsTestInterfaceSupplementalStr2(ExecState* exec,
 #if ENABLE(Condition11) || ENABLE(Condition12)
 JSValue jsTestInterfaceSupplementalStr3(ExecState* exec,
                                         JSValue slotBase,
-                                        const Identifier&) {
+                                        PropertyName) {
   JSTestInterface* castedThis = jsCast<JSTestInterface*>(asObject(slotBase));
   return castedThis->supplementalStr3(exec);
 }
@@ -367,7 +365,7 @@ JSValue jsTestInterfaceSupplementalStr3(ExecState* exec,
 #if ENABLE(Condition11) || ENABLE(Condition12)
 JSValue jsTestInterfaceSupplementalNode(ExecState* exec,
                                         JSValue slotBase,
-                                        const Identifier&) {
+                                        PropertyName) {
   JSTestInterface* castedThis = jsCast<JSTestInterface*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestInterface* impl = static_cast<TestInterface*>(castedThis->impl());
@@ -380,14 +378,14 @@ JSValue jsTestInterfaceSupplementalNode(ExecState* exec,
 
 JSValue jsTestInterfaceConstructor(ExecState* exec,
                                    JSValue slotBase,
-                                   const Identifier&) {
+                                   PropertyName) {
   JSTestInterface* domObject = jsCast<JSTestInterface*>(asObject(slotBase));
   return JSTestInterface::getConstructor(exec, domObject->globalObject());
 }
 
 void JSTestInterface::put(JSCell* cell,
                           ExecState* exec,
-                          const Identifier& propertyName,
+                          PropertyName propertyName,
                           JSValue value,
                           PutPropertySlot& slot) {
   JSTestInterface* thisObject = jsCast<JSTestInterface*>(cell);
@@ -519,7 +517,7 @@ jsTestInterfaceConstructorFunctionSupplementalMethod4(ExecState* exec) {
 #if ENABLE(Condition11) || ENABLE(Condition12)
 JSValue jsTestInterfaceSUPPLEMENTALCONSTANT1(ExecState* exec,
                                              JSValue,
-                                             const Identifier&) {
+                                             PropertyName) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(1));
 }
@@ -528,7 +526,7 @@ JSValue jsTestInterfaceSUPPLEMENTALCONSTANT1(ExecState* exec,
 #if ENABLE(Condition11) || ENABLE(Condition12)
 JSValue jsTestInterfaceSUPPLEMENTALCONSTANT2(ExecState* exec,
                                              JSValue,
-                                             const Identifier&) {
+                                             PropertyName) {
   UNUSED_PARAM(exec);
   return jsNumber(static_cast<int>(2));
 }

@@ -74,7 +74,7 @@ void JSTestCustomNamedGetterConstructor::finishCreation(
 bool JSTestCustomNamedGetterConstructor::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertySlot& slot) {
   return getStaticValueSlot<JSTestCustomNamedGetterConstructor, JSDOMWrapper>(
       exec, &JSTestCustomNamedGetterConstructorTable,
@@ -84,7 +84,7 @@ bool JSTestCustomNamedGetterConstructor::getOwnPropertySlot(
 bool JSTestCustomNamedGetterConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSTestCustomNamedGetterConstructor,
                                   JSDOMWrapper>(
@@ -117,7 +117,7 @@ JSObject* JSTestCustomNamedGetterPrototype::self(ExecState* exec,
 bool JSTestCustomNamedGetterPrototype::getOwnPropertySlot(
     JSCell* cell,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertySlot& slot) {
   JSTestCustomNamedGetterPrototype* thisObject =
       jsCast<JSTestCustomNamedGetterPrototype*>(cell);
@@ -129,7 +129,7 @@ bool JSTestCustomNamedGetterPrototype::getOwnPropertySlot(
 bool JSTestCustomNamedGetterPrototype::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSTestCustomNamedGetterPrototype* thisObject =
       jsCast<JSTestCustomNamedGetterPrototype*>(object);
@@ -174,7 +174,7 @@ JSTestCustomNamedGetter::~JSTestCustomNamedGetter() {
 
 bool JSTestCustomNamedGetter::getOwnPropertySlot(JSCell* cell,
                                                  ExecState* exec,
-                                                 const Identifier& propertyName,
+                                                 PropertyName propertyName,
                                                  PropertySlot& slot) {
   JSTestCustomNamedGetter* thisObject = jsCast<JSTestCustomNamedGetter*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -191,7 +191,7 @@ bool JSTestCustomNamedGetter::getOwnPropertySlot(JSCell* cell,
 bool JSTestCustomNamedGetter::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSTestCustomNamedGetter* thisObject =
       jsCast<JSTestCustomNamedGetter*>(object);
@@ -212,7 +212,7 @@ bool JSTestCustomNamedGetter::getOwnPropertyDescriptor(
 
 JSValue jsTestCustomNamedGetterConstructor(ExecState* exec,
                                            JSValue slotBase,
-                                           const Identifier&) {
+                                           PropertyName) {
   JSTestCustomNamedGetter* domObject =
       jsCast<JSTestCustomNamedGetter*>(asObject(slotBase));
   return JSTestCustomNamedGetter::getConstructor(exec,

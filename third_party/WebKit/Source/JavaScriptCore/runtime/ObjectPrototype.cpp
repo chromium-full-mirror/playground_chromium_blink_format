@@ -80,33 +80,29 @@ void ObjectPrototype::finishCreation(JSGlobalData& globalData,
 
 void ObjectPrototype::put(JSCell* cell,
                           ExecState* exec,
-                          const Identifier& propertyName,
+                          PropertyName propertyName,
                           JSValue value,
                           PutPropertySlot& slot) {
   ObjectPrototype* thisObject = jsCast<ObjectPrototype*>(cell);
   Base::put(cell, exec, propertyName, value, slot);
 
-  if (thisObject->m_hasNoPropertiesWithUInt32Names) {
-    bool isUInt32;
-    propertyName.toUInt32(isUInt32);
-    thisObject->m_hasNoPropertiesWithUInt32Names = !isUInt32;
-  }
+  if (thisObject->m_hasNoPropertiesWithUInt32Names &&
+      propertyName.asIndex() != PropertyName::NotAnIndex)
+    thisObject->m_hasNoPropertiesWithUInt32Names = false;
 }
 
 bool ObjectPrototype::defineOwnProperty(JSObject* object,
                                         ExecState* exec,
-                                        const Identifier& propertyName,
+                                        PropertyName propertyName,
                                         PropertyDescriptor& descriptor,
                                         bool shouldThrow) {
   ObjectPrototype* thisObject = jsCast<ObjectPrototype*>(object);
   bool result = Base::defineOwnProperty(object, exec, propertyName, descriptor,
                                         shouldThrow);
 
-  if (thisObject->m_hasNoPropertiesWithUInt32Names) {
-    bool isUInt32;
-    propertyName.toUInt32(isUInt32);
-    thisObject->m_hasNoPropertiesWithUInt32Names = !isUInt32;
-  }
+  if (thisObject->m_hasNoPropertiesWithUInt32Names &&
+      propertyName.asIndex() != PropertyName::NotAnIndex)
+    thisObject->m_hasNoPropertiesWithUInt32Names = false;
 
   return result;
 }
@@ -123,7 +119,7 @@ bool ObjectPrototype::getOwnPropertySlotByIndex(JSCell* cell,
 
 bool ObjectPrototype::getOwnPropertySlot(JSCell* cell,
                                          ExecState* exec,
-                                         const Identifier& propertyName,
+                                         PropertyName propertyName,
                                          PropertySlot& slot) {
   return getStaticFunctionSlot<JSNonFinalObject>(
       exec, ExecState::objectPrototypeTable(exec),
@@ -132,7 +128,7 @@ bool ObjectPrototype::getOwnPropertySlot(JSCell* cell,
 
 bool ObjectPrototype::getOwnPropertyDescriptor(JSObject* object,
                                                ExecState* exec,
-                                               const Identifier& propertyName,
+                                               PropertyName propertyName,
                                                PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<JSNonFinalObject>(
       exec, ExecState::objectPrototypeTable(exec),

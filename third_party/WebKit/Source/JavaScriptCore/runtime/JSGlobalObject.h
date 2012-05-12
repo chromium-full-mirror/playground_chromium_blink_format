@@ -201,45 +201,44 @@ class JSGlobalObject : public JSVariableObject {
 
   JS_EXPORT_PRIVATE static bool getOwnPropertySlot(JSCell*,
                                                    ExecState*,
-                                                   const Identifier&,
+                                                   PropertyName,
                                                    PropertySlot&);
   JS_EXPORT_PRIVATE static bool getOwnPropertyDescriptor(JSObject*,
                                                          ExecState*,
-                                                         const Identifier&,
+                                                         PropertyName,
                                                          PropertyDescriptor&);
-  bool hasOwnPropertyForWrite(ExecState*, const Identifier&);
+  bool hasOwnPropertyForWrite(ExecState*, PropertyName);
   JS_EXPORT_PRIVATE static void put(JSCell*,
                                     ExecState*,
-                                    const Identifier&,
+                                    PropertyName,
                                     JSValue,
                                     PutPropertySlot&);
 
   JS_EXPORT_PRIVATE static void putDirectVirtual(JSObject*,
                                                  ExecState*,
-                                                 const Identifier& propertyName,
+                                                 PropertyName,
                                                  JSValue,
                                                  unsigned attributes);
 
   JS_EXPORT_PRIVATE static void defineGetter(JSObject*,
                                              ExecState*,
-                                             const Identifier& propertyName,
+                                             PropertyName,
                                              JSObject* getterFunc,
                                              unsigned attributes);
   JS_EXPORT_PRIVATE static void defineSetter(JSObject*,
                                              ExecState*,
-                                             const Identifier& propertyName,
+                                             PropertyName,
                                              JSObject* setterFunc,
                                              unsigned attributes);
-  JS_EXPORT_PRIVATE static bool defineOwnProperty(
-      JSObject*,
-      ExecState*,
-      const Identifier& propertyName,
-      PropertyDescriptor&,
-      bool shouldThrow);
+  JS_EXPORT_PRIVATE static bool defineOwnProperty(JSObject*,
+                                                  ExecState*,
+                                                  PropertyName,
+                                                  PropertyDescriptor&,
+                                                  bool shouldThrow);
 
   // We use this in the code generator as we perform symbol table
   // lookups prior to initializing the properties
-  bool symbolTableHasProperty(const Identifier& propertyName);
+  bool symbolTableHasProperty(PropertyName);
 
   // The following accessors return pristine values, even if a script
   // replaces the global object's associated property.
@@ -442,9 +441,8 @@ inline void JSGlobalObject::setRegisters(
   m_registerArraySize = count;
 }
 
-inline bool JSGlobalObject::hasOwnPropertyForWrite(
-    ExecState* exec,
-    const Identifier& propertyName) {
+inline bool JSGlobalObject::hasOwnPropertyForWrite(ExecState* exec,
+                                                   PropertyName propertyName) {
   PropertySlot slot;
   if (JSVariableObject::getOwnPropertySlot(this, exec, propertyName, slot))
     return true;
@@ -452,8 +450,7 @@ inline bool JSGlobalObject::hasOwnPropertyForWrite(
   return symbolTableGet(propertyName, slot, slotIsWriteable);
 }
 
-inline bool JSGlobalObject::symbolTableHasProperty(
-    const Identifier& propertyName) {
+inline bool JSGlobalObject::symbolTableHasProperty(PropertyName propertyName) {
   SymbolTableEntry entry = symbolTable().inlineGet(propertyName.impl());
   return !entry.isNull();
 }

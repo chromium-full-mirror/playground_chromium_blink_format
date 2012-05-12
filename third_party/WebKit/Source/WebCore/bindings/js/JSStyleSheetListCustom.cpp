@@ -37,16 +37,16 @@ namespace WebCore {
 
 bool JSStyleSheetList::canGetItemsForName(ExecState*,
                                           StyleSheetList* styleSheetList,
-                                          const Identifier& propertyName) {
-  return styleSheetList->getNamedItem(identifierToString(propertyName));
+                                          PropertyName propertyName) {
+  return styleSheetList->getNamedItem(propertyNameToString(propertyName));
 }
 
 JSValue JSStyleSheetList::nameGetter(ExecState* exec,
                                      JSValue slotBase,
-                                     const Identifier& propertyName) {
+                                     PropertyName propertyName) {
   JSStyleSheetList* thisObj = jsCast<JSStyleSheetList*>(asObject(slotBase));
   HTMLStyleElement* element =
-      thisObj->impl()->getNamedItem(identifierToString(propertyName));
+      thisObj->impl()->getNamedItem(propertyNameToString(propertyName));
   ASSERT(element);
   return toJS(exec, thisObj->globalObject(), element->sheet());
 }

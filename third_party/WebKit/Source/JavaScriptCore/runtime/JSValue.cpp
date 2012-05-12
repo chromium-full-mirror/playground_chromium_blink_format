@@ -107,7 +107,7 @@ JSObject* JSValue::synthesizePrototype(ExecState* exec) const {
 
 // ECMA 8.7.2
 void JSValue::putToPrimitive(ExecState* exec,
-                             const Identifier& propertyName,
+                             PropertyName propertyName,
                              JSValue value,
                              PutPropertySlot& slot) {
   JSGlobalData& globalData = exec->globalData();

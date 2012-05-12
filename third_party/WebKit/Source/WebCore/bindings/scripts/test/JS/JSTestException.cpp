@@ -71,11 +71,10 @@ void JSTestExceptionConstructor::finishCreation(
             DontDelete | ReadOnly);
 }
 
-bool JSTestExceptionConstructor::getOwnPropertySlot(
-    JSCell* cell,
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
+bool JSTestExceptionConstructor::getOwnPropertySlot(JSCell* cell,
+                                                    ExecState* exec,
+                                                    PropertyName propertyName,
+                                                    PropertySlot& slot) {
   return getStaticValueSlot<JSTestExceptionConstructor, JSDOMWrapper>(
       exec, &JSTestExceptionConstructorTable,
       jsCast<JSTestExceptionConstructor*>(cell), propertyName, slot);
@@ -84,7 +83,7 @@ bool JSTestExceptionConstructor::getOwnPropertySlot(
 bool JSTestExceptionConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSTestExceptionConstructor, JSDOMWrapper>(
       exec, &JSTestExceptionConstructorTable,
@@ -141,7 +140,7 @@ JSTestException::~JSTestException() {
 
 bool JSTestException::getOwnPropertySlot(JSCell* cell,
                                          ExecState* exec,
-                                         const Identifier& propertyName,
+                                         PropertyName propertyName,
                                          PropertySlot& slot) {
   JSTestException* thisObject = jsCast<JSTestException*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -151,7 +150,7 @@ bool JSTestException::getOwnPropertySlot(JSCell* cell,
 
 bool JSTestException::getOwnPropertyDescriptor(JSObject* object,
                                                ExecState* exec,
-                                               const Identifier& propertyName,
+                                               PropertyName propertyName,
                                                PropertyDescriptor& descriptor) {
   JSTestException* thisObject = jsCast<JSTestException*>(object);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -159,9 +158,7 @@ bool JSTestException::getOwnPropertyDescriptor(JSObject* object,
       exec, &JSTestExceptionTable, thisObject, propertyName, descriptor);
 }
 
-JSValue jsTestExceptionName(ExecState* exec,
-                            JSValue slotBase,
-                            const Identifier&) {
+JSValue jsTestExceptionName(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestException* castedThis = jsCast<JSTestException*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestException* impl = static_cast<TestException*>(castedThis->impl());
@@ -171,7 +168,7 @@ JSValue jsTestExceptionName(ExecState* exec,
 
 JSValue jsTestExceptionConstructor(ExecState* exec,
                                    JSValue slotBase,
-                                   const Identifier&) {
+                                   PropertyName) {
   JSTestException* domObject = jsCast<JSTestException*>(asObject(slotBase));
   return JSTestException::getConstructor(exec, domObject->globalObject());
 }

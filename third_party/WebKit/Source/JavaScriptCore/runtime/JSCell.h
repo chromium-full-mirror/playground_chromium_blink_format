@@ -108,20 +108,14 @@ class JSCell {
   const ClassInfo* classInfo() const;
   const ClassInfo* validatedClassInfo() const;
   const MethodTable* methodTable() const;
-  static void put(JSCell*,
-                  ExecState*,
-                  const Identifier& propertyName,
-                  JSValue,
-                  PutPropertySlot&);
+  static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
   static void putByIndex(JSCell*,
                          ExecState*,
                          unsigned propertyName,
                          JSValue,
                          bool shouldThrow);
 
-  static bool deleteProperty(JSCell*,
-                             ExecState*,
-                             const Identifier& propertyName);
+  static bool deleteProperty(JSCell*, ExecState*, PropertyName);
   static bool deletePropertyByIndex(JSCell*, ExecState*, unsigned propertyName);
 
   static JSObject* toThisObject(JSCell*, ExecState*);
@@ -134,9 +128,7 @@ class JSCell {
   // call this function, not its slower virtual counterpart. (For integer
   // property names, we want a similar interface with appropriate
   // optimizations.)
-  bool fastGetOwnPropertySlot(ExecState*,
-                              const Identifier& propertyName,
-                              PropertySlot&);
+  bool fastGetOwnPropertySlot(ExecState*, PropertyName, PropertySlot&);
   JSValue fastGetOwnProperty(ExecState*, const UString&);
 
   static ptrdiff_t structureOffset() {
@@ -162,7 +154,7 @@ class JSCell {
   // Base implementation; for non-object classes implements getPropertySlot.
   static bool getOwnPropertySlot(JSCell*,
                                  ExecState*,
-                                 const Identifier& propertyName,
+                                 PropertyName,
                                  PropertySlot&);
   static bool getOwnPropertySlotByIndex(JSCell*,
                                         ExecState*,
@@ -187,20 +179,19 @@ class JSCell {
                           ExecState*,
                           JSValue,
                           JSValue prototypeProperty);
-  static NO_RETURN_DUE_TO_ASSERT void putDirectVirtual(
-      JSObject*,
-      ExecState*,
-      const Identifier& propertyName,
-      JSValue,
-      unsigned attributes);
+  static NO_RETURN_DUE_TO_ASSERT void putDirectVirtual(JSObject*,
+                                                       ExecState*,
+                                                       PropertyName,
+                                                       JSValue,
+                                                       unsigned attributes);
   static bool defineOwnProperty(JSObject*,
                                 ExecState*,
-                                const Identifier& propertyName,
+                                PropertyName,
                                 PropertyDescriptor&,
                                 bool shouldThrow);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
-                                       const Identifier&,
+                                       PropertyName,
                                        PropertyDescriptor&);
 
  private:

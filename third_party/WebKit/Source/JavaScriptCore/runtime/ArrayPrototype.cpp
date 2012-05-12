@@ -128,7 +128,7 @@ void ArrayPrototype::finishCreation(JSGlobalObject* globalObject) {
 
 bool ArrayPrototype::getOwnPropertySlot(JSCell* cell,
                                         ExecState* exec,
-                                        const Identifier& propertyName,
+                                        PropertyName propertyName,
                                         PropertySlot& slot) {
   return getStaticFunctionSlot<JSArray>(
       exec, ExecState::arrayPrototypeTable(exec), jsCast<ArrayPrototype*>(cell),
@@ -137,7 +137,7 @@ bool ArrayPrototype::getOwnPropertySlot(JSCell* cell,
 
 bool ArrayPrototype::getOwnPropertyDescriptor(JSObject* object,
                                               ExecState* exec,
-                                              const Identifier& propertyName,
+                                              PropertyName propertyName,
                                               PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<JSArray>(
       exec, ExecState::arrayPrototypeTable(exec),
@@ -156,7 +156,7 @@ static JSValue getProperty(ExecState* exec, JSObject* obj, unsigned index) {
 
 static void putProperty(ExecState* exec,
                         JSObject* obj,
-                        const Identifier& propertyName,
+                        PropertyName propertyName,
                         JSValue value) {
   PutPropertySlot slot;
   obj->methodTable()->put(obj, exec, propertyName, value, slot);

@@ -93,7 +93,8 @@ ObjectConstructor::ObjectConstructor(JSGlobalObject* globalObject,
 
 void ObjectConstructor::finishCreation(ExecState* exec,
                                        ObjectPrototype* objectPrototype) {
-  Base::finishCreation(exec->globalData(), Identifier(exec, "Object"));
+  Base::finishCreation(exec->globalData(),
+                       Identifier(exec, "Object").ustring());
   // ECMA 15.2.3.1
   putDirectWithoutTransition(exec->globalData(),
                              exec->propertyNames().prototype, objectPrototype,
@@ -105,7 +106,7 @@ void ObjectConstructor::finishCreation(ExecState* exec,
 
 bool ObjectConstructor::getOwnPropertySlot(JSCell* cell,
                                            ExecState* exec,
-                                           const Identifier& propertyName,
+                                           PropertyName propertyName,
                                            PropertySlot& slot) {
   return getStaticFunctionSlot<JSObject>(
       exec, ExecState::objectConstructorTable(exec),
@@ -115,7 +116,7 @@ bool ObjectConstructor::getOwnPropertySlot(JSCell* cell,
 bool ObjectConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticFunctionDescriptor<JSObject>(
       exec, ExecState::objectConstructorTable(exec),

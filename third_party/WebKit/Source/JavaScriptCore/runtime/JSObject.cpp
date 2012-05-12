@@ -136,7 +136,7 @@ bool JSObject::getOwnPropertySlotByIndex(JSCell* cell,
 // ECMA 8.6.2.2
 void JSObject::put(JSCell* cell,
                    ExecState* exec,
-                   const Identifier& propertyName,
+                   PropertyName propertyName,
                    JSValue value,
                    PutPropertySlot& slot) {
   JSObject* thisObject = jsCast<JSObject*>(cell);
@@ -229,7 +229,7 @@ void JSObject::putByIndex(JSCell* cell,
 
 void JSObject::putDirectVirtual(JSObject* object,
                                 ExecState* exec,
-                                const Identifier& propertyName,
+                                PropertyName propertyName,
                                 JSValue value,
                                 unsigned attributes) {
   ASSERT(!value.isGetterSetter() && !(attributes & Accessor));
@@ -264,7 +264,7 @@ bool JSObject::allowsAccessFrom(ExecState* exec) {
 }
 
 void JSObject::putDirectAccessor(JSGlobalData& globalData,
-                                 const Identifier& propertyName,
+                                 PropertyName propertyName,
                                  JSValue value,
                                  unsigned attributes) {
   ASSERT(value.isGetterSetter() && (attributes & Accessor));
@@ -288,8 +288,7 @@ void JSObject::putDirectAccessor(JSGlobalData& globalData,
       propertyName == globalData.propertyNames->underscoreProto);
 }
 
-bool JSObject::hasProperty(ExecState* exec,
-                           const Identifier& propertyName) const {
+bool JSObject::hasProperty(ExecState* exec, PropertyName propertyName) const {
   PropertySlot slot;
   return const_cast<JSObject*>(this)->getPropertySlot(exec, propertyName, slot);
 }
@@ -302,7 +301,7 @@ bool JSObject::hasProperty(ExecState* exec, unsigned propertyName) const {
 // ECMA 8.6.2.5
 bool JSObject::deleteProperty(JSCell* cell,
                               ExecState* exec,
-                              const Identifier& propertyName) {
+                              PropertyName propertyName) {
   JSObject* thisObject = jsCast<JSObject*>(cell);
 
   if (!thisObject->staticFunctionsReified())
@@ -330,7 +329,7 @@ bool JSObject::deleteProperty(JSCell* cell,
 }
 
 bool JSObject::hasOwnProperty(ExecState* exec,
-                              const Identifier& propertyName) const {
+                              PropertyName propertyName) const {
   PropertySlot slot;
   return const_cast<JSObject*>(this)->methodTable()->getOwnPropertySlot(
       const_cast<JSObject*>(this), exec, propertyName, slot);
@@ -347,7 +346,7 @@ bool JSObject::deletePropertyByIndex(JSCell* cell,
 static ALWAYS_INLINE JSValue
 callDefaultValueFunction(ExecState* exec,
                          const JSObject* object,
-                         const Identifier& propertyName) {
+                         PropertyName propertyName) {
   JSValue function = object->get(exec, propertyName);
   CallData callData;
   CallType callType = getCallData(function, callData);
@@ -411,7 +410,7 @@ JSValue JSObject::defaultValue(const JSObject* object,
 
 const HashEntry* JSObject::findPropertyHashEntry(
     ExecState* exec,
-    const Identifier& propertyName) const {
+    PropertyName propertyName) const {
   for (const ClassInfo* info = classInfo(); info; info = info->parentClass) {
     if (const HashTable* propHashTable = info->propHashTable(exec)) {
       if (const HashEntry* entry = propHashTable->entry(exec, propertyName))
@@ -453,7 +452,7 @@ bool JSObject::propertyIsEnumerable(ExecState* exec,
 }
 
 bool JSObject::getPropertySpecificValue(ExecState* exec,
-                                        const Identifier& propertyName,
+                                        PropertyName propertyName,
                                         JSCell*& specificValue) const {
   unsigned attributes;
   if (structure()->get(exec->globalData(), propertyName, attributes,
@@ -589,7 +588,7 @@ void JSObject::reifyStaticFunctionsForDelete(ExecState* exec) {
 }
 
 void JSObject::removeDirect(JSGlobalData& globalData,
-                            const Identifier& propertyName) {
+                            PropertyName propertyName) {
   if (structure()->get(globalData, propertyName) == WTF::notFound)
     return;
 
@@ -673,7 +672,7 @@ void JSObject::allocatePropertyStorage(JSGlobalData& globalData,
 
 bool JSObject::getOwnPropertyDescriptor(JSObject* object,
                                         ExecState* exec,
-                                        const Identifier& propertyName,
+                                        PropertyName propertyName,
                                         PropertyDescriptor& descriptor) {
   unsigned attributes = 0;
   JSCell* cell = 0;
@@ -686,7 +685,7 @@ bool JSObject::getOwnPropertyDescriptor(JSObject* object,
 }
 
 bool JSObject::getPropertyDescriptor(ExecState* exec,
-                                     const Identifier& propertyName,
+                                     PropertyName propertyName,
                                      PropertyDescriptor& descriptor) {
   JSObject* object = this;
   while (true) {
@@ -702,7 +701,7 @@ bool JSObject::getPropertyDescriptor(ExecState* exec,
 
 static bool putDescriptor(ExecState* exec,
                           JSObject* target,
-                          const Identifier& propertyName,
+                          PropertyName propertyName,
                           PropertyDescriptor& descriptor,
                           unsigned attributes,
                           const PropertyDescriptor& oldDescriptor) {
@@ -760,7 +759,7 @@ class DefineOwnPropertyScope {
 
 bool JSObject::defineOwnProperty(JSObject* object,
                                  ExecState* exec,
-                                 const Identifier& propertyName,
+                                 PropertyName propertyName,
                                  PropertyDescriptor& descriptor,
                                  bool throwException) {
   // Track on the globaldata that we're in define property.

@@ -75,11 +75,10 @@ void JSFloat64ArrayConstructor::finishCreation(
             ReadOnly | DontDelete | DontEnum);
 }
 
-bool JSFloat64ArrayConstructor::getOwnPropertySlot(
-    JSCell* cell,
-    ExecState* exec,
-    const Identifier& propertyName,
-    PropertySlot& slot) {
+bool JSFloat64ArrayConstructor::getOwnPropertySlot(JSCell* cell,
+                                                   ExecState* exec,
+                                                   PropertyName propertyName,
+                                                   PropertySlot& slot) {
   return getStaticValueSlot<JSFloat64ArrayConstructor, JSDOMWrapper>(
       exec, &JSFloat64ArrayConstructorTable,
       jsCast<JSFloat64ArrayConstructor*>(cell), propertyName, slot);
@@ -88,7 +87,7 @@ bool JSFloat64ArrayConstructor::getOwnPropertySlot(
 bool JSFloat64ArrayConstructor::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSFloat64ArrayConstructor, JSDOMWrapper>(
       exec, &JSFloat64ArrayConstructorTable,
@@ -128,7 +127,7 @@ JSObject* JSFloat64ArrayPrototype::self(ExecState* exec,
 
 bool JSFloat64ArrayPrototype::getOwnPropertySlot(JSCell* cell,
                                                  ExecState* exec,
-                                                 const Identifier& propertyName,
+                                                 PropertyName propertyName,
                                                  PropertySlot& slot) {
   JSFloat64ArrayPrototype* thisObject = jsCast<JSFloat64ArrayPrototype*>(cell);
   return getStaticFunctionSlot<JSObject>(exec,
@@ -139,7 +138,7 @@ bool JSFloat64ArrayPrototype::getOwnPropertySlot(JSCell* cell,
 bool JSFloat64ArrayPrototype::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   JSFloat64ArrayPrototype* thisObject =
       jsCast<JSFloat64ArrayPrototype*>(object);
@@ -183,7 +182,7 @@ JSObject* JSFloat64Array::createPrototype(ExecState* exec,
 
 bool JSFloat64Array::getOwnPropertySlot(JSCell* cell,
                                         ExecState* exec,
-                                        const Identifier& propertyName,
+                                        PropertyName propertyName,
                                         PropertySlot& slot) {
   JSFloat64Array* thisObject = jsCast<JSFloat64Array*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -199,7 +198,7 @@ bool JSFloat64Array::getOwnPropertySlot(JSCell* cell,
 
 bool JSFloat64Array::getOwnPropertyDescriptor(JSObject* object,
                                               ExecState* exec,
-                                              const Identifier& propertyName,
+                                              PropertyName propertyName,
                                               PropertyDescriptor& descriptor) {
   JSFloat64Array* thisObject = jsCast<JSFloat64Array*>(object);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
@@ -229,14 +228,14 @@ bool JSFloat64Array::getOwnPropertySlotByIndex(JSCell* cell,
 
 JSValue jsFloat64ArrayConstructor(ExecState* exec,
                                   JSValue slotBase,
-                                  const Identifier&) {
+                                  PropertyName) {
   JSFloat64Array* domObject = jsCast<JSFloat64Array*>(asObject(slotBase));
   return JSFloat64Array::getConstructor(exec, domObject->globalObject());
 }
 
 void JSFloat64Array::put(JSCell* cell,
                          ExecState* exec,
-                         const Identifier& propertyName,
+                         PropertyName propertyName,
                          JSValue value,
                          PutPropertySlot& slot) {
   JSFloat64Array* thisObject = jsCast<JSFloat64Array*>(cell);

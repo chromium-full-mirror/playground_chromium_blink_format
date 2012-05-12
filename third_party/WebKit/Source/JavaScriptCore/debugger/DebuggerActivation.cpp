@@ -69,7 +69,7 @@ UString DebuggerActivation::className(const JSObject* object) {
 
 bool DebuggerActivation::getOwnPropertySlot(JSCell* cell,
                                             ExecState* exec,
-                                            const Identifier& propertyName,
+                                            PropertyName propertyName,
                                             PropertySlot& slot) {
   DebuggerActivation* thisObject = jsCast<DebuggerActivation*>(cell);
   return thisObject->m_activation->methodTable()->getOwnPropertySlot(
@@ -78,7 +78,7 @@ bool DebuggerActivation::getOwnPropertySlot(JSCell* cell,
 
 void DebuggerActivation::put(JSCell* cell,
                              ExecState* exec,
-                             const Identifier& propertyName,
+                             PropertyName propertyName,
                              JSValue value,
                              PutPropertySlot& slot) {
   DebuggerActivation* thisObject = jsCast<DebuggerActivation*>(cell);
@@ -88,7 +88,7 @@ void DebuggerActivation::put(JSCell* cell,
 
 void DebuggerActivation::putDirectVirtual(JSObject* object,
                                           ExecState* exec,
-                                          const Identifier& propertyName,
+                                          PropertyName propertyName,
                                           JSValue value,
                                           unsigned attributes) {
   DebuggerActivation* thisObject = jsCast<DebuggerActivation*>(object);
@@ -98,7 +98,7 @@ void DebuggerActivation::putDirectVirtual(JSObject* object,
 
 bool DebuggerActivation::deleteProperty(JSCell* cell,
                                         ExecState* exec,
-                                        const Identifier& propertyName) {
+                                        PropertyName propertyName) {
   DebuggerActivation* thisObject = jsCast<DebuggerActivation*>(cell);
   return thisObject->m_activation->methodTable()->deleteProperty(
       thisObject->m_activation.get(), exec, propertyName);
@@ -116,7 +116,7 @@ void DebuggerActivation::getOwnPropertyNames(JSObject* object,
 bool DebuggerActivation::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
-    const Identifier& propertyName,
+    PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   DebuggerActivation* thisObject = jsCast<DebuggerActivation*>(object);
   return thisObject->m_activation->methodTable()->getOwnPropertyDescriptor(
@@ -125,7 +125,7 @@ bool DebuggerActivation::getOwnPropertyDescriptor(
 
 bool DebuggerActivation::defineOwnProperty(JSObject* object,
                                            ExecState* exec,
-                                           const Identifier& propertyName,
+                                           PropertyName propertyName,
                                            PropertyDescriptor& descriptor,
                                            bool shouldThrow) {
   DebuggerActivation* thisObject = jsCast<DebuggerActivation*>(object);

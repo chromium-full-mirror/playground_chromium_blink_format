@@ -45,15 +45,15 @@ class JSTestObj : public JSDOMWrapper {
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier& propertyName,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier& propertyName,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static void put(JSC::JSCell*,
                   JSC::ExecState*,
-                  const JSC::Identifier& propertyName,
+                  JSC::PropertyName,
                   JSC::JSValue,
                   JSC::PutPropertySlot&);
   static void destroy(JSC::JSCell*);
@@ -141,11 +141,11 @@ class JSTestObjPrototype : public JSC::JSNonFinalObject {
   static const JSC::ClassInfo s_info;
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier&,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier&,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSGlobalObject* globalObject,
@@ -186,11 +186,11 @@ class JSTestObjConstructor : public DOMConstructorObject {
 
   static bool getOwnPropertySlot(JSC::JSCell*,
                                  JSC::ExecState*,
-                                 const JSC::Identifier&,
+                                 JSC::PropertyName,
                                  JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
-                                       const JSC::Identifier&,
+                                       JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
@@ -337,245 +337,240 @@ jsTestObjPrototypeFunctionStrictFunction(JSC::ExecState*);
 
 JSC::JSValue jsTestObjReadOnlyIntAttr(JSC::ExecState*,
                                       JSC::JSValue,
-                                      const JSC::Identifier&);
+                                      JSC::PropertyName);
 JSC::JSValue jsTestObjReadOnlyStringAttr(JSC::ExecState*,
                                          JSC::JSValue,
-                                         const JSC::Identifier&);
+                                         JSC::PropertyName);
 JSC::JSValue jsTestObjReadOnlyTestObjAttr(JSC::ExecState*,
                                           JSC::JSValue,
-                                          const JSC::Identifier&);
+                                          JSC::PropertyName);
 JSC::JSValue jsTestObjShortAttr(JSC::ExecState*,
                                 JSC::JSValue,
-                                const JSC::Identifier&);
+                                JSC::PropertyName);
 void setJSTestObjShortAttr(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjUnsignedShortAttr(JSC::ExecState*,
                                         JSC::JSValue,
-                                        const JSC::Identifier&);
+                                        JSC::PropertyName);
 void setJSTestObjUnsignedShortAttr(JSC::ExecState*,
                                    JSC::JSObject*,
                                    JSC::JSValue);
-JSC::JSValue jsTestObjIntAttr(JSC::ExecState*,
-                              JSC::JSValue,
-                              const JSC::Identifier&);
+JSC::JSValue jsTestObjIntAttr(JSC::ExecState*, JSC::JSValue, JSC::PropertyName);
 void setJSTestObjIntAttr(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjLongLongAttr(JSC::ExecState*,
                                    JSC::JSValue,
-                                   const JSC::Identifier&);
+                                   JSC::PropertyName);
 void setJSTestObjLongLongAttr(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjUnsignedLongLongAttr(JSC::ExecState*,
                                            JSC::JSValue,
-                                           const JSC::Identifier&);
+                                           JSC::PropertyName);
 void setJSTestObjUnsignedLongLongAttr(JSC::ExecState*,
                                       JSC::JSObject*,
                                       JSC::JSValue);
 JSC::JSValue jsTestObjStringAttr(JSC::ExecState*,
                                  JSC::JSValue,
-                                 const JSC::Identifier&);
+                                 JSC::PropertyName);
 void setJSTestObjStringAttr(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjTestObjAttr(JSC::ExecState*,
                                   JSC::JSValue,
-                                  const JSC::Identifier&);
+                                  JSC::PropertyName);
 void setJSTestObjTestObjAttr(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjSequenceAttr(JSC::ExecState*,
                                    JSC::JSValue,
-                                   const JSC::Identifier&);
+                                   JSC::PropertyName);
 void setJSTestObjSequenceAttr(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjIntSequenceAttr(JSC::ExecState*,
                                       JSC::JSValue,
-                                      const JSC::Identifier&);
+                                      JSC::PropertyName);
 void setJSTestObjIntSequenceAttr(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjShortSequenceAttr(JSC::ExecState*,
                                         JSC::JSValue,
-                                        const JSC::Identifier&);
+                                        JSC::PropertyName);
 void setJSTestObjShortSequenceAttr(JSC::ExecState*,
                                    JSC::JSObject*,
                                    JSC::JSValue);
 JSC::JSValue jsTestObjLongSequenceAttr(JSC::ExecState*,
                                        JSC::JSValue,
-                                       const JSC::Identifier&);
+                                       JSC::PropertyName);
 void setJSTestObjLongSequenceAttr(JSC::ExecState*,
                                   JSC::JSObject*,
                                   JSC::JSValue);
 JSC::JSValue jsTestObjLongLongSequenceAttr(JSC::ExecState*,
                                            JSC::JSValue,
-                                           const JSC::Identifier&);
+                                           JSC::PropertyName);
 void setJSTestObjLongLongSequenceAttr(JSC::ExecState*,
                                       JSC::JSObject*,
                                       JSC::JSValue);
 JSC::JSValue jsTestObjUnsignedIntSequenceAttr(JSC::ExecState*,
                                               JSC::JSValue,
-                                              const JSC::Identifier&);
+                                              JSC::PropertyName);
 void setJSTestObjUnsignedIntSequenceAttr(JSC::ExecState*,
                                          JSC::JSObject*,
                                          JSC::JSValue);
 JSC::JSValue jsTestObjUnsignedShortSequenceAttr(JSC::ExecState*,
                                                 JSC::JSValue,
-                                                const JSC::Identifier&);
+                                                JSC::PropertyName);
 void setJSTestObjUnsignedShortSequenceAttr(JSC::ExecState*,
                                            JSC::JSObject*,
                                            JSC::JSValue);
 JSC::JSValue jsTestObjUnsignedLongSequenceAttr(JSC::ExecState*,
                                                JSC::JSValue,
-                                               const JSC::Identifier&);
+                                               JSC::PropertyName);
 void setJSTestObjUnsignedLongSequenceAttr(JSC::ExecState*,
                                           JSC::JSObject*,
                                           JSC::JSValue);
 JSC::JSValue jsTestObjUnsignedLongLongSequenceAttr(JSC::ExecState*,
                                                    JSC::JSValue,
-                                                   const JSC::Identifier&);
+                                                   JSC::PropertyName);
 void setJSTestObjUnsignedLongLongSequenceAttr(JSC::ExecState*,
                                               JSC::JSObject*,
                                               JSC::JSValue);
 JSC::JSValue jsTestObjFloatSequenceAttr(JSC::ExecState*,
                                         JSC::JSValue,
-                                        const JSC::Identifier&);
+                                        JSC::PropertyName);
 void setJSTestObjFloatSequenceAttr(JSC::ExecState*,
                                    JSC::JSObject*,
                                    JSC::JSValue);
 JSC::JSValue jsTestObjDoubleSequenceAttr(JSC::ExecState*,
                                          JSC::JSValue,
-                                         const JSC::Identifier&);
+                                         JSC::PropertyName);
 void setJSTestObjDoubleSequenceAttr(JSC::ExecState*,
                                     JSC::JSObject*,
                                     JSC::JSValue);
 JSC::JSValue jsTestObjBooleanSequenceAttr(JSC::ExecState*,
                                           JSC::JSValue,
-                                          const JSC::Identifier&);
+                                          JSC::PropertyName);
 void setJSTestObjBooleanSequenceAttr(JSC::ExecState*,
                                      JSC::JSObject*,
                                      JSC::JSValue);
 JSC::JSValue jsTestObjVoidSequenceAttr(JSC::ExecState*,
                                        JSC::JSValue,
-                                       const JSC::Identifier&);
+                                       JSC::PropertyName);
 void setJSTestObjVoidSequenceAttr(JSC::ExecState*,
                                   JSC::JSObject*,
                                   JSC::JSValue);
 JSC::JSValue jsTestObjDateSequenceAttr(JSC::ExecState*,
                                        JSC::JSValue,
-                                       const JSC::Identifier&);
+                                       JSC::PropertyName);
 void setJSTestObjDateSequenceAttr(JSC::ExecState*,
                                   JSC::JSObject*,
                                   JSC::JSValue);
 JSC::JSValue jsTestObjXMLObjAttr(JSC::ExecState*,
                                  JSC::JSValue,
-                                 const JSC::Identifier&);
+                                 JSC::PropertyName);
 void setJSTestObjXMLObjAttr(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
-JSC::JSValue jsTestObjCreate(JSC::ExecState*,
-                             JSC::JSValue,
-                             const JSC::Identifier&);
+JSC::JSValue jsTestObjCreate(JSC::ExecState*, JSC::JSValue, JSC::PropertyName);
 void setJSTestObjCreate(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjReflectedStringAttr(JSC::ExecState*,
                                           JSC::JSValue,
-                                          const JSC::Identifier&);
+                                          JSC::PropertyName);
 void setJSTestObjReflectedStringAttr(JSC::ExecState*,
                                      JSC::JSObject*,
                                      JSC::JSValue);
 JSC::JSValue jsTestObjReflectedIntegralAttr(JSC::ExecState*,
                                             JSC::JSValue,
-                                            const JSC::Identifier&);
+                                            JSC::PropertyName);
 void setJSTestObjReflectedIntegralAttr(JSC::ExecState*,
                                        JSC::JSObject*,
                                        JSC::JSValue);
 JSC::JSValue jsTestObjReflectedUnsignedIntegralAttr(JSC::ExecState*,
                                                     JSC::JSValue,
-                                                    const JSC::Identifier&);
+                                                    JSC::PropertyName);
 void setJSTestObjReflectedUnsignedIntegralAttr(JSC::ExecState*,
                                                JSC::JSObject*,
                                                JSC::JSValue);
 JSC::JSValue jsTestObjReflectedBooleanAttr(JSC::ExecState*,
                                            JSC::JSValue,
-                                           const JSC::Identifier&);
+                                           JSC::PropertyName);
 void setJSTestObjReflectedBooleanAttr(JSC::ExecState*,
                                       JSC::JSObject*,
                                       JSC::JSValue);
 JSC::JSValue jsTestObjReflectedURLAttr(JSC::ExecState*,
                                        JSC::JSValue,
-                                       const JSC::Identifier&);
+                                       JSC::PropertyName);
 void setJSTestObjReflectedURLAttr(JSC::ExecState*,
                                   JSC::JSObject*,
                                   JSC::JSValue);
 JSC::JSValue jsTestObjReflectedStringAttr(JSC::ExecState*,
                                           JSC::JSValue,
-                                          const JSC::Identifier&);
+                                          JSC::PropertyName);
 void setJSTestObjReflectedStringAttr(JSC::ExecState*,
                                      JSC::JSObject*,
                                      JSC::JSValue);
 JSC::JSValue jsTestObjReflectedCustomIntegralAttr(JSC::ExecState*,
                                                   JSC::JSValue,
-                                                  const JSC::Identifier&);
+                                                  JSC::PropertyName);
 void setJSTestObjReflectedCustomIntegralAttr(JSC::ExecState*,
                                              JSC::JSObject*,
                                              JSC::JSValue);
 JSC::JSValue jsTestObjReflectedCustomBooleanAttr(JSC::ExecState*,
                                                  JSC::JSValue,
-                                                 const JSC::Identifier&);
+                                                 JSC::PropertyName);
 void setJSTestObjReflectedCustomBooleanAttr(JSC::ExecState*,
                                             JSC::JSObject*,
                                             JSC::JSValue);
 JSC::JSValue jsTestObjReflectedCustomURLAttr(JSC::ExecState*,
                                              JSC::JSValue,
-                                             const JSC::Identifier&);
+                                             JSC::PropertyName);
 void setJSTestObjReflectedCustomURLAttr(JSC::ExecState*,
                                         JSC::JSObject*,
                                         JSC::JSValue);
 JSC::JSValue jsTestObjAttrWithGetterException(JSC::ExecState*,
                                               JSC::JSValue,
-                                              const JSC::Identifier&);
+                                              JSC::PropertyName);
 void setJSTestObjAttrWithGetterException(JSC::ExecState*,
                                          JSC::JSObject*,
                                          JSC::JSValue);
 JSC::JSValue jsTestObjAttrWithSetterException(JSC::ExecState*,
                                               JSC::JSValue,
-                                              const JSC::Identifier&);
+                                              JSC::PropertyName);
 void setJSTestObjAttrWithSetterException(JSC::ExecState*,
                                          JSC::JSObject*,
                                          JSC::JSValue);
 JSC::JSValue jsTestObjStringAttrWithGetterException(JSC::ExecState*,
                                                     JSC::JSValue,
-                                                    const JSC::Identifier&);
+                                                    JSC::PropertyName);
 void setJSTestObjStringAttrWithGetterException(JSC::ExecState*,
                                                JSC::JSObject*,
                                                JSC::JSValue);
 JSC::JSValue jsTestObjStringAttrWithSetterException(JSC::ExecState*,
                                                     JSC::JSValue,
-                                                    const JSC::Identifier&);
+                                                    JSC::PropertyName);
 void setJSTestObjStringAttrWithSetterException(JSC::ExecState*,
                                                JSC::JSObject*,
                                                JSC::JSValue);
 JSC::JSValue jsTestObjCustomAttr(JSC::ExecState*,
                                  JSC::JSValue,
-                                 const JSC::Identifier&);
+                                 JSC::PropertyName);
 void setJSTestObjCustomAttr(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjWithScriptStateAttribute(JSC::ExecState*,
                                                JSC::JSValue,
-                                               const JSC::Identifier&);
+                                               JSC::PropertyName);
 void setJSTestObjWithScriptStateAttribute(JSC::ExecState*,
                                           JSC::JSObject*,
                                           JSC::JSValue);
-JSC::JSValue jsTestObjWithScriptExecutionContextAttribute(
-    JSC::ExecState*,
-    JSC::JSValue,
-    const JSC::Identifier&);
+JSC::JSValue jsTestObjWithScriptExecutionContextAttribute(JSC::ExecState*,
+                                                          JSC::JSValue,
+                                                          JSC::PropertyName);
 void setJSTestObjWithScriptExecutionContextAttribute(JSC::ExecState*,
                                                      JSC::JSObject*,
                                                      JSC::JSValue);
 JSC::JSValue jsTestObjWithScriptStateAttributeRaises(JSC::ExecState*,
                                                      JSC::JSValue,
-                                                     const JSC::Identifier&);
+                                                     JSC::PropertyName);
 void setJSTestObjWithScriptStateAttributeRaises(JSC::ExecState*,
                                                 JSC::JSObject*,
                                                 JSC::JSValue);
 JSC::JSValue jsTestObjWithScriptExecutionContextAttributeRaises(
     JSC::ExecState*,
     JSC::JSValue,
-    const JSC::Identifier&);
+    JSC::PropertyName);
 void setJSTestObjWithScriptExecutionContextAttributeRaises(JSC::ExecState*,
                                                            JSC::JSObject*,
                                                            JSC::JSValue);
 JSC::JSValue jsTestObjWithScriptExecutionContextAndScriptStateAttribute(
     JSC::ExecState*,
     JSC::JSValue,
-    const JSC::Identifier&);
+    JSC::PropertyName);
 void setJSTestObjWithScriptExecutionContextAndScriptStateAttribute(
     JSC::ExecState*,
     JSC::JSObject*,
@@ -583,7 +578,7 @@ void setJSTestObjWithScriptExecutionContextAndScriptStateAttribute(
 JSC::JSValue jsTestObjWithScriptExecutionContextAndScriptStateAttributeRaises(
     JSC::ExecState*,
     JSC::JSValue,
-    const JSC::Identifier&);
+    JSC::PropertyName);
 void setJSTestObjWithScriptExecutionContextAndScriptStateAttributeRaises(
     JSC::ExecState*,
     JSC::JSObject*,
@@ -592,7 +587,7 @@ JSC::JSValue
 jsTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
     JSC::ExecState*,
     JSC::JSValue,
-    const JSC::Identifier&);
+    JSC::PropertyName);
 void setJSTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
     JSC::ExecState*,
     JSC::JSObject*,
@@ -600,14 +595,14 @@ void setJSTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
 JSC::JSValue jsTestObjWithScriptArgumentsAndCallStackAttribute(
     JSC::ExecState*,
     JSC::JSValue,
-    const JSC::Identifier&);
+    JSC::PropertyName);
 void setJSTestObjWithScriptArgumentsAndCallStackAttribute(JSC::ExecState*,
                                                           JSC::JSObject*,
                                                           JSC::JSValue);
 #if ENABLE(Condition1)
 JSC::JSValue jsTestObjConditionalAttr1(JSC::ExecState*,
                                        JSC::JSValue,
-                                       const JSC::Identifier&);
+                                       JSC::PropertyName);
 void setJSTestObjConditionalAttr1(JSC::ExecState*,
                                   JSC::JSObject*,
                                   JSC::JSValue);
@@ -615,7 +610,7 @@ void setJSTestObjConditionalAttr1(JSC::ExecState*,
 #if ENABLE(Condition1) && ENABLE(Condition2)
 JSC::JSValue jsTestObjConditionalAttr2(JSC::ExecState*,
                                        JSC::JSValue,
-                                       const JSC::Identifier&);
+                                       JSC::PropertyName);
 void setJSTestObjConditionalAttr2(JSC::ExecState*,
                                   JSC::JSObject*,
                                   JSC::JSValue);
@@ -623,7 +618,7 @@ void setJSTestObjConditionalAttr2(JSC::ExecState*,
 #if ENABLE(Condition1) || ENABLE(Condition2)
 JSC::JSValue jsTestObjConditionalAttr3(JSC::ExecState*,
                                        JSC::JSValue,
-                                       const JSC::Identifier&);
+                                       JSC::PropertyName);
 void setJSTestObjConditionalAttr3(JSC::ExecState*,
                                   JSC::JSObject*,
                                   JSC::JSValue);
@@ -631,7 +626,7 @@ void setJSTestObjConditionalAttr3(JSC::ExecState*,
 #if ENABLE(Condition1)
 JSC::JSValue jsTestObjConditionalAttr4Constructor(JSC::ExecState*,
                                                   JSC::JSValue,
-                                                  const JSC::Identifier&);
+                                                  JSC::PropertyName);
 void setJSTestObjConditionalAttr4Constructor(JSC::ExecState*,
                                              JSC::JSObject*,
                                              JSC::JSValue);
@@ -639,7 +634,7 @@ void setJSTestObjConditionalAttr4Constructor(JSC::ExecState*,
 #if ENABLE(Condition1) && ENABLE(Condition2)
 JSC::JSValue jsTestObjConditionalAttr5Constructor(JSC::ExecState*,
                                                   JSC::JSValue,
-                                                  const JSC::Identifier&);
+                                                  JSC::PropertyName);
 void setJSTestObjConditionalAttr5Constructor(JSC::ExecState*,
                                              JSC::JSObject*,
                                              JSC::JSValue);
@@ -647,90 +642,88 @@ void setJSTestObjConditionalAttr5Constructor(JSC::ExecState*,
 #if ENABLE(Condition1) || ENABLE(Condition2)
 JSC::JSValue jsTestObjConditionalAttr6Constructor(JSC::ExecState*,
                                                   JSC::JSValue,
-                                                  const JSC::Identifier&);
+                                                  JSC::PropertyName);
 void setJSTestObjConditionalAttr6Constructor(JSC::ExecState*,
                                              JSC::JSObject*,
                                              JSC::JSValue);
 #endif
 JSC::JSValue jsTestObjCachedAttribute1(JSC::ExecState*,
                                        JSC::JSValue,
-                                       const JSC::Identifier&);
+                                       JSC::PropertyName);
 JSC::JSValue jsTestObjCachedAttribute2(JSC::ExecState*,
                                        JSC::JSValue,
-                                       const JSC::Identifier&);
+                                       JSC::PropertyName);
 JSC::JSValue jsTestObjContentDocument(JSC::ExecState*,
                                       JSC::JSValue,
-                                      const JSC::Identifier&);
+                                      JSC::PropertyName);
 JSC::JSValue jsTestObjMutablePoint(JSC::ExecState*,
                                    JSC::JSValue,
-                                   const JSC::Identifier&);
+                                   JSC::PropertyName);
 void setJSTestObjMutablePoint(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjImmutablePoint(JSC::ExecState*,
                                      JSC::JSValue,
-                                     const JSC::Identifier&);
+                                     JSC::PropertyName);
 void setJSTestObjImmutablePoint(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjStrawberry(JSC::ExecState*,
                                  JSC::JSValue,
-                                 const JSC::Identifier&);
+                                 JSC::PropertyName);
 void setJSTestObjStrawberry(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjStrictFloat(JSC::ExecState*,
                                   JSC::JSValue,
-                                  const JSC::Identifier&);
+                                  JSC::PropertyName);
 void setJSTestObjStrictFloat(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjDescription(JSC::ExecState*,
                                   JSC::JSValue,
-                                  const JSC::Identifier&);
-JSC::JSValue jsTestObjId(JSC::ExecState*, JSC::JSValue, const JSC::Identifier&);
+                                  JSC::PropertyName);
+JSC::JSValue jsTestObjId(JSC::ExecState*, JSC::JSValue, JSC::PropertyName);
 void setJSTestObjId(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
-JSC::JSValue jsTestObjHash(JSC::ExecState*,
-                           JSC::JSValue,
-                           const JSC::Identifier&);
+JSC::JSValue jsTestObjHash(JSC::ExecState*, JSC::JSValue, JSC::PropertyName);
 JSC::JSValue jsTestObjConstructor(JSC::ExecState*,
                                   JSC::JSValue,
-                                  const JSC::Identifier&);
+                                  JSC::PropertyName);
 // Constants
 
 #if ENABLE(Condition1)
 JSC::JSValue jsTestObjCONDITIONAL_CONST(JSC::ExecState*,
                                         JSC::JSValue,
-                                        const JSC::Identifier&);
+                                        JSC::PropertyName);
 #endif
 JSC::JSValue jsTestObjCONST_VALUE_0(JSC::ExecState*,
                                     JSC::JSValue,
-                                    const JSC::Identifier&);
+                                    JSC::PropertyName);
 JSC::JSValue jsTestObjCONST_VALUE_1(JSC::ExecState*,
                                     JSC::JSValue,
-                                    const JSC::Identifier&);
+                                    JSC::PropertyName);
 JSC::JSValue jsTestObjCONST_VALUE_2(JSC::ExecState*,
                                     JSC::JSValue,
-                                    const JSC::Identifier&);
+                                    JSC::PropertyName);
 JSC::JSValue jsTestObjCONST_VALUE_4(JSC::ExecState*,
                                     JSC::JSValue,
-                                    const JSC::Identifier&);
+                                    JSC::PropertyName);
 JSC::JSValue jsTestObjCONST_VALUE_8(JSC::ExecState*,
                                     JSC::JSValue,
-                                    const JSC::Identifier&);
+                                    JSC::PropertyName);
 JSC::JSValue jsTestObjCONST_VALUE_9(JSC::ExecState*,
                                     JSC::JSValue,
-                                    const JSC::Identifier&);
+                                    JSC::PropertyName);
 JSC::JSValue jsTestObjCONST_VALUE_10(JSC::ExecState*,
                                      JSC::JSValue,
-                                     const JSC::Identifier&);
+                                     JSC::PropertyName);
 JSC::JSValue jsTestObjCONST_VALUE_11(JSC::ExecState*,
                                      JSC::JSValue,
-                                     const JSC::Identifier&);
+                                     JSC::PropertyName);
 JSC::JSValue jsTestObjCONST_VALUE_12(JSC::ExecState*,
                                      JSC::JSValue,
-                                     const JSC::Identifier&);
+                                     JSC::PropertyName);
 JSC::JSValue jsTestObjCONST_VALUE_13(JSC::ExecState*,
                                      JSC::JSValue,
-                                     const JSC::Identifier&);
+                                     JSC::PropertyName);
 JSC::JSValue jsTestObjCONST_VALUE_14(JSC::ExecState*,
                                      JSC::JSValue,
-                                     const JSC::Identifier&);
+                                     JSC::PropertyName);
 JSC::JSValue jsTestObjCONST_JAVASCRIPT(JSC::ExecState*,
                                        JSC::JSValue,
-                                       const JSC::Identifier&);
+                                       JSC::PropertyName);
 
 }  // namespace WebCore
 
