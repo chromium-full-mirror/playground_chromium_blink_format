@@ -52,6 +52,7 @@ class WebLayerTreeView : public WebNonCopyable {
         : acceleratePainting(false),
           showFPSCounter(false),
           showPlatformLayerTree(false),
+          showPaintRects(false),
           refreshRate(0),
           perTilePainting(false),
           partialSwapEnabled(false),
@@ -60,6 +61,7 @@ class WebLayerTreeView : public WebNonCopyable {
     bool acceleratePainting;
     bool showFPSCounter;
     bool showPlatformLayerTree;
+    bool showPaintRects;
     double refreshRate;
     bool perTilePainting;
     bool partialSwapEnabled;
