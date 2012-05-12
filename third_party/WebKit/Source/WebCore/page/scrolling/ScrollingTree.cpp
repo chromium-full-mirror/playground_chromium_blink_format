@@ -129,9 +129,13 @@ void ScrollingTree::commitNewTreeState(
 
   if (scrollingTreeState->changedProperties() &
       (ScrollingTreeState::WheelEventHandlerCount |
-       ScrollingTreeState::NonFastScrollableRegion)) {
+       ScrollingTreeState::NonFastScrollableRegion |
+       ScrollingTreeState::ScrollLayer)) {
     MutexLocker lock(m_mutex);
 
+    if (scrollingTreeState->changedProperties() &
+        ScrollingTreeState::ScrollLayer)
+      m_mainFrameScrollPosition = IntPoint();
     if (scrollingTreeState->changedProperties() &
         ScrollingTreeState::WheelEventHandlerCount)
       m_hasWheelEventHandlers = scrollingTreeState->wheelEventHandlerCount();
