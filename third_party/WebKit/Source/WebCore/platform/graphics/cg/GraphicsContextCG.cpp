@@ -76,6 +76,10 @@ using namespace std;
 
 namespace WebCore {
 
+static RetainPtr<CGImageRef> subimage(CGImageRef image, const FloatRect& rect) {
+  return adoptCF(CGImageCreateWithImageInRect(image, rect));
+}
+
 static CGColorSpaceRef createLinearSRGBColorSpace() {
   // If we fail to load the linearized sRGB ICC profile, fall back to DeviceRGB.
   CGColorSpaceRef linearSRGBSpace = deviceRGBColorSpaceRef();
@@ -228,7 +232,7 @@ void GraphicsContext::drawNativeImage(NativeImagePtr imagePtr,
       subimageRect.setHeight(ceilf(subimageRect.height() + topPadding));
       adjustedDestRect.setHeight(subimageRect.height() / yScale);
 
-      image.adoptCF(CGImageCreateWithImageInRect(image.get(), subimageRect));
+      image = subimage(image.get(), subimageRect);
       if (currHeight < srcRect.maxY()) {
         ASSERT(CGImageGetHeight(image.get()) ==
                currHeight - CGRectIntegral(srcRect).origin.y);
