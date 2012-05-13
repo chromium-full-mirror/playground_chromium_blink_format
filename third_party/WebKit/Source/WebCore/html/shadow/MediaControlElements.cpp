@@ -254,8 +254,6 @@ void MediaControlPanelElement::makeTransparent() {
                          CSSPrimitiveValue::CSS_NUMBER);
 
   m_opaque = false;
-
-  startTimer();
 }
 
 void MediaControlPanelElement::defaultEventHandler(Event* event) {
@@ -319,6 +317,38 @@ const AtomicString& MediaControlTimelineContainerElement::shadowPseudoId()
 
 // ----------------------------
 
+class RenderMediaVolumeSliderContainer : public RenderBlock {
+ public:
+  RenderMediaVolumeSliderContainer(Node*);
+
+ private:
+  virtual void layout();
+};
+
+RenderMediaVolumeSliderContainer::RenderMediaVolumeSliderContainer(Node* node)
+    : RenderBlock(node) {}
+
+void RenderMediaVolumeSliderContainer::layout() {
+  RenderBlock::layout();
+
+  if (style()->display() == NONE || !nextSibling() || !nextSibling()->isBox())
+    return;
+
+  RenderBox* buttonBox = toRenderBox(nextSibling());
+  int absoluteOffsetTop =
+      buttonBox->localToAbsolute(FloatPoint(0, -size().height())).y();
+
+  LayoutStateDisabler layoutStateDisabler(view());
+
+  // If the slider would be rendered outside the page, it should be moved below
+  // the controls.
+  if (UNLIKELY(absoluteOffsetTop < 0))
+    setY(buttonBox->offsetTop() +
+         theme()
+             ->volumeSliderOffsetFromMuteButton(buttonBox, pixelSnappedSize())
+             .y());
+}
+
 inline MediaControlVolumeSliderContainerElement::
     MediaControlVolumeSliderContainerElement(Document* document)
     : MediaControlElement(document) {}
@@ -329,6 +359,12 @@ MediaControlVolumeSliderContainerElement::create(Document* document) {
       adoptRef(new MediaControlVolumeSliderContainerElement(document));
   element->hide();
   return element.release();
+}
+
+RenderObject* MediaControlVolumeSliderContainerElement::createRenderer(
+    RenderArena* arena,
+    RenderStyle*) {
+  return new (arena) RenderMediaVolumeSliderContainer(this);
 }
 
 void MediaControlVolumeSliderContainerElement::defaultEventHandler(
