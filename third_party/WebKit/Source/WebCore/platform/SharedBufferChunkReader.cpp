@@ -117,7 +117,7 @@ String SharedBufferChunkReader::nextChunkAsUTF8StringWithLatin1Fallback(
 
   return data.size()
              ? String::fromUTF8WithLatin1Fallback(data.data(), data.size())
-             : String("");
+             : emptyString();
 }
 
 size_t SharedBufferChunkReader::peek(Vector<char>& data, size_t requestedSize) {
