@@ -262,7 +262,7 @@ class GraphicsContext {
   void applyFillPattern();
   void drawPath(const Path&);
 
-  void drawNativeImage(CGImageRef,
+  void drawNativeImage(NativeImagePtr,
                        const FloatSize& selfSize,
                        ColorSpace styleColorSpace,
                        const FloatRect& destRect,
