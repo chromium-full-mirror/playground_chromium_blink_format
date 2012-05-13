@@ -34,8 +34,6 @@ PassRefPtr<WebCore::SharedBuffer> loadResourceIntoBuffer(const char*);
 
 namespace WebCore {
 
-void BitmapImage::initPlatformData() {}
-
 void BitmapImage::invalidatePlatformData() {}
 
 PassRefPtr<Image> Image::loadPlatformResource(const char* name) {

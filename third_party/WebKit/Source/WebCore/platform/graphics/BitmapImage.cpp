@@ -61,9 +61,7 @@ BitmapImage::BitmapImage(ImageObserver* observer)
       m_haveSize(false),
       m_sizeAvailable(false),
       m_hasUniformFrameSize(true),
-      m_haveFrameCount(false) {
-  initPlatformData();
-}
+      m_haveFrameCount(false) {}
 
 BitmapImage::~BitmapImage() {
   invalidatePlatformData();

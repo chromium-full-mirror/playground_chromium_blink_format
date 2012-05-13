@@ -37,8 +37,6 @@
 
 namespace WebCore {
 
-void BitmapImage::initPlatformData() {}
-
 void BitmapImage::invalidatePlatformData() {}
 
 static PassRefPtr<SharedBuffer> loadResourceSharedBufferFallback() {
