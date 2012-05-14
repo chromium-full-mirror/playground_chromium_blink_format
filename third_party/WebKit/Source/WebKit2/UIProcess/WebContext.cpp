@@ -175,8 +175,6 @@ WebContext::WebContext(ProcessModel processModel,
 }
 
 WebContext::~WebContext() {
-  m_pluginWorkQueue.invalidate();
-
   if (m_process && m_process->isValid())
     m_process->connection()->removeQueueClient(this);
 
