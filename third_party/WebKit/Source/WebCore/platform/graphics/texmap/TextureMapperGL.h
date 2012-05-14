@@ -64,7 +64,7 @@ class TextureMapperGL : public TextureMapper {
                            const FloatRect& targetRect,
                            const TransformationMatrix& modelViewMatrix,
                            float opacity,
-                           const BitmapTexture* maskTexture) OVERRIDE;
+                           const BitmapTexture* maskTexture);
   virtual void bindSurface(BitmapTexture* surface) OVERRIDE;
   virtual void beginClip(const TransformationMatrix&,
                          const FloatRect&) OVERRIDE;
