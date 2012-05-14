@@ -45,6 +45,7 @@ static HashMap<uint64_t, QtWebContext*> contextMap;
 QtWebContext* QtWebContext::s_defaultContext = 0;
 
 static void initInspectorServer() {
+#if ENABLE(INSPECTOR_SERVER)
   QString inspectorEnv =
       QString::fromUtf8(qgetenv("QTWEBKIT_INSPECTOR_SERVER"));
   if (!inspectorEnv.isEmpty()) {
@@ -85,6 +86,7 @@ static void initInspectorServer() {
           "interface).",
           qPrintable(bindAddress), port);
   }
+#endif
 }
 
 static void globalInitialization() {

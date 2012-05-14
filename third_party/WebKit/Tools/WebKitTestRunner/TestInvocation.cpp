@@ -129,9 +129,11 @@ static bool shouldLogFrameLoadDelegates(const char* pathOrURL) {
   return strstr(pathOrURL, "loading/");
 }
 
+#if ENABLE(INSPECTOR)
 static bool shouldOpenWebInspector(const char* pathOrURL) {
   return strstr(pathOrURL, "inspector/") || strstr(pathOrURL, "inspector\\");
 }
+#endif
 
 void TestInvocation::invoke() {
   sizeWebViewForCurrentTest(m_pathOrURL.c_str());
