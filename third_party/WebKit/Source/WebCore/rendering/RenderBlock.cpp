@@ -8054,8 +8054,13 @@ void RenderBlock::adjustLinePositionForPagination(RootInlineBox* lineBox,
   bool hasUniformPageLogicalHeight =
       !inRenderFlowThread() ||
       enclosingRenderFlowThread()->regionsHaveUniformLogicalHeight();
+  // If lineHeight is greater than pageLogicalHeight, but
+  // logicalVisualOverflow.height() still fits, we are
+  // still going to add a strut, so that the visible overflow fits on a single
+  // page.
   if (!pageLogicalHeight ||
-      (hasUniformPageLogicalHeight && lineHeight > pageLogicalHeight) ||
+      (hasUniformPageLogicalHeight &&
+       logicalVisualOverflow.height() > pageLogicalHeight) ||
       !hasNextPage(logicalOffset))
     return;
   LayoutUnit remainingLogicalHeight =
@@ -8067,6 +8072,14 @@ void RenderBlock::adjustLinePositionForPagination(RootInlineBox* lineBox,
         !pushToNextPageWithMinimumLogicalHeight(remainingLogicalHeight,
                                                 logicalOffset, lineHeight))
       return;
+    if (lineHeight > pageLogicalHeight) {
+      // Split the top margin in order to avoid splitting the visible part of
+      // the line.
+      remainingLogicalHeight -=
+          min(lineHeight - pageLogicalHeight,
+              max(ZERO_LAYOUT_UNIT,
+                  logicalVisualOverflow.y() - lineBox->lineTopWithLeading()));
+    }
     LayoutUnit totalLogicalHeight =
         lineHeight + max(ZERO_LAYOUT_UNIT, logicalOffset);
     LayoutUnit pageLogicalHeightAtNewOffset =
