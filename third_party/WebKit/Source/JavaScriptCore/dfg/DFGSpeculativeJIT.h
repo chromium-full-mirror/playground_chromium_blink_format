@@ -1400,6 +1400,17 @@ class SpeculativeJIT {
     return appendCallSetResult(operation, result);
   }
 #else
+
+// EncodedJSValue in JSVALUE32_64 is a 64-bit integer. When being compiled in
+// ARM EABI, it must be aligned even-numbered register (r0, r2 or [sp]).
+// To avoid assemblies from using wrong registers, let's occupy r1 or r3 with a
+// dummy argument when necessary.
+#if COMPILER_SUPPORTS(EABI) && CPU(ARM)
+#define EABI_32BIT_DUMMY_ARG TrustedImm32(0),
+#else
+#define EABI_32BIT_DUMMY_ARG
+#endif
+
   JITCompiler::Call callOperation(Z_DFGOperation_D operation,
                                   GPRReg result,
                                   FPRReg arg1) {
@@ -1485,7 +1496,7 @@ class SpeculativeJIT {
                                   GPRReg arg1Tag,
                                   GPRReg arg1Payload,
                                   void* pointer) {
-    m_jit.setupArgumentsWithExecState(arg1Payload, arg1Tag,
+    m_jit.setupArgumentsWithExecState(EABI_32BIT_DUMMY_ARG arg1Payload, arg1Tag,
                                       TrustedImmPtr(pointer));
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
@@ -1496,7 +1507,8 @@ class SpeculativeJIT {
                                   GPRReg arg1Tag,
                                   GPRReg arg1Payload,
                                   GPRReg arg2) {
-    m_jit.setupArgumentsWithExecState(arg1Payload, arg1Tag, arg2);
+    m_jit.setupArgumentsWithExecState(EABI_32BIT_DUMMY_ARG arg1Payload, arg1Tag,
+                                      arg2);
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
   }
@@ -1515,7 +1527,7 @@ class SpeculativeJIT {
                                   GPRReg arg1Tag,
                                   GPRReg arg1Payload,
                                   Identifier* identifier) {
-    m_jit.setupArgumentsWithExecState(arg1Payload, arg1Tag,
+    m_jit.setupArgumentsWithExecState(EABI_32BIT_DUMMY_ARG arg1Payload, arg1Tag,
                                       TrustedImmPtr(identifier));
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
@@ -1526,7 +1538,8 @@ class SpeculativeJIT {
                                   int32_t arg1Tag,
                                   GPRReg arg1Payload,
                                   Identifier* identifier) {
-    m_jit.setupArgumentsWithExecState(arg1Payload, TrustedImm32(arg1Tag),
+    m_jit.setupArgumentsWithExecState(EABI_32BIT_DUMMY_ARG arg1Payload,
+                                      TrustedImm32(arg1Tag),
                                       TrustedImmPtr(identifier));
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
@@ -1537,7 +1550,8 @@ class SpeculativeJIT {
                                   GPRReg arg1Tag,
                                   GPRReg arg1Payload,
                                   GPRReg arg2) {
-    m_jit.setupArgumentsWithExecState(arg1Payload, arg1Tag, arg2);
+    m_jit.setupArgumentsWithExecState(EABI_32BIT_DUMMY_ARG arg1Payload, arg1Tag,
+                                      arg2);
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
   }
@@ -1546,7 +1560,8 @@ class SpeculativeJIT {
                                   GPRReg resultPayload,
                                   GPRReg arg1Tag,
                                   GPRReg arg1Payload) {
-    m_jit.setupArgumentsWithExecState(arg1Payload, arg1Tag);
+    m_jit.setupArgumentsWithExecState(EABI_32BIT_DUMMY_ARG arg1Payload,
+                                      arg1Tag);
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
   }
@@ -1584,7 +1599,8 @@ class SpeculativeJIT {
                                   GPRReg result,
                                   GPRReg arg1Tag,
                                   GPRReg arg1Payload) {
-    m_jit.setupArgumentsWithExecState(arg1Payload, arg1Tag);
+    m_jit.setupArgumentsWithExecState(EABI_32BIT_DUMMY_ARG arg1Payload,
+                                      arg1Tag);
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
   JITCompiler::Call callOperation(S_DFGOperation_ECC operation,
@@ -1600,8 +1616,8 @@ class SpeculativeJIT {
                                   GPRReg arg1Payload,
                                   GPRReg arg2Tag,
                                   GPRReg arg2Payload) {
-    m_jit.setupArgumentsWithExecState(arg1Payload, arg1Tag, arg2Payload,
-                                      arg2Tag);
+    m_jit.setupArgumentsWithExecState(EABI_32BIT_DUMMY_ARG arg1Payload, arg1Tag,
+                                      arg2Payload, arg2Tag);
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
   JITCompiler::Call callOperation(J_DFGOperation_EJJ operation,
@@ -1611,8 +1627,8 @@ class SpeculativeJIT {
                                   GPRReg arg1Payload,
                                   GPRReg arg2Tag,
                                   GPRReg arg2Payload) {
-    m_jit.setupArgumentsWithExecState(arg1Payload, arg1Tag, arg2Payload,
-                                      arg2Tag);
+    m_jit.setupArgumentsWithExecState(EABI_32BIT_DUMMY_ARG arg1Payload, arg1Tag,
+                                      arg2Payload, arg2Tag);
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
   }
@@ -1622,8 +1638,8 @@ class SpeculativeJIT {
                                   GPRReg arg1Tag,
                                   GPRReg arg1Payload,
                                   MacroAssembler::TrustedImm32 imm) {
-    m_jit.setupArgumentsWithExecState(arg1Payload, arg1Tag, imm,
-                                      TrustedImm32(JSValue::Int32Tag));
+    m_jit.setupArgumentsWithExecState(EABI_32BIT_DUMMY_ARG arg1Payload, arg1Tag,
+                                      imm, TrustedImm32(JSValue::Int32Tag));
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
   }
@@ -1633,7 +1649,8 @@ class SpeculativeJIT {
                                   MacroAssembler::TrustedImm32 imm,
                                   GPRReg arg2Tag,
                                   GPRReg arg2Payload) {
-    m_jit.setupArgumentsWithExecState(imm, TrustedImm32(JSValue::Int32Tag),
+    m_jit.setupArgumentsWithExecState(EABI_32BIT_DUMMY_ARG imm,
+                                      TrustedImm32(JSValue::Int32Tag),
                                       arg2Payload, arg2Tag);
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
@@ -1666,8 +1683,8 @@ class SpeculativeJIT {
                                   GPRReg arg1Payload,
                                   GPRReg arg2,
                                   void* pointer) {
-    m_jit.setupArgumentsWithExecState(arg1Payload, arg1Tag, arg2,
-                                      TrustedImmPtr(pointer));
+    m_jit.setupArgumentsWithExecState(EABI_32BIT_DUMMY_ARG arg1Payload, arg1Tag,
+                                      arg2, TrustedImmPtr(pointer));
     return appendCallWithExceptionCheck(operation);
   }
   JITCompiler::Call callOperation(V_DFGOperation_EJCI operation,
@@ -1675,8 +1692,8 @@ class SpeculativeJIT {
                                   GPRReg arg1Payload,
                                   GPRReg arg2,
                                   Identifier* identifier) {
-    m_jit.setupArgumentsWithExecState(arg1Payload, arg1Tag, arg2,
-                                      TrustedImmPtr(identifier));
+    m_jit.setupArgumentsWithExecState(EABI_32BIT_DUMMY_ARG arg1Payload, arg1Tag,
+                                      arg2, TrustedImmPtr(identifier));
     return appendCallWithExceptionCheck(operation);
   }
   JITCompiler::Call callOperation(V_DFGOperation_ECJJ operation,
@@ -1694,7 +1711,8 @@ class SpeculativeJIT {
                                   GPRReg arg2,
                                   GPRReg arg3Tag,
                                   GPRReg arg3Payload) {
-    m_jit.setupArgumentsWithExecState(arg1, arg2, arg3Payload, arg3Tag);
+    m_jit.setupArgumentsWithExecState(
+        arg1, arg2, EABI_32BIT_DUMMY_ARG arg3Payload, arg3Tag);
     return appendCallWithExceptionCheck(operation);
   }
   JITCompiler::Call callOperation(V_DFGOperation_EAZJ operation,
@@ -1702,7 +1720,8 @@ class SpeculativeJIT {
                                   GPRReg arg2,
                                   GPRReg arg3Tag,
                                   GPRReg arg3Payload) {
-    m_jit.setupArgumentsWithExecState(arg1, arg2, arg3Payload, arg3Tag);
+    m_jit.setupArgumentsWithExecState(
+        arg1, arg2, EABI_32BIT_DUMMY_ARG arg3Payload, arg3Tag);
     return appendCallWithExceptionCheck(operation);
   }
 
@@ -1710,7 +1729,8 @@ class SpeculativeJIT {
                                   FPRReg result,
                                   GPRReg arg1Tag,
                                   GPRReg arg1Payload) {
-    m_jit.setupArgumentsWithExecState(arg1Payload, arg1Tag);
+    m_jit.setupArgumentsWithExecState(EABI_32BIT_DUMMY_ARG arg1Payload,
+                                      arg1Tag);
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
 
@@ -1728,6 +1748,9 @@ class SpeculativeJIT {
     m_jit.setupArguments(arg1, arg2);
     return appendCallSetResult(operation, result);
   }
+
+#undef EABI_32BIT_DUMMY_ARG
+
 #endif
 
 #ifndef NDEBUG
