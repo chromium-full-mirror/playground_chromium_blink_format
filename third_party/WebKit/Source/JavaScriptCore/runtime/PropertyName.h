@@ -35,7 +35,7 @@ ALWAYS_INLINE uint32_t toUInt32FromCharacters(const CharType* characters,
                                               unsigned length) {
   // An empty string is not a number.
   if (!length)
-    return 0;
+    return UINT_MAX;
 
   // Get the first character, turning it into a digit.
   uint32_t value = characters[0] - '0';
@@ -76,9 +76,7 @@ ALWAYS_INLINE uint32_t toUInt32FromStringImpl(StringImpl* impl) {
 
 class PropertyName {
  public:
-  PropertyName(const Identifier& propertyName) : m_impl(propertyName.impl()) {
-    ASSERT(!propertyName.isNull());
-  }
+  PropertyName(const Identifier& propertyName) : m_impl(propertyName.impl()) {}
 
   StringImpl* impl() const { return m_impl; }
   UString ustring() const { return m_impl; }
