@@ -206,7 +206,7 @@ void BitmapImage::draw(
     RespectImageOrientationEnum shouldRespectImageOrientation) {
   startAnimation();
 
-  RetainPtr<CGImageRef> image = frameAtIndex(m_currentFrame);
+  CGImageRef image = frameAtIndex(m_currentFrame);
   if (!image)  // If it's too early we won't have an image yet.
     return;
 
@@ -222,8 +222,8 @@ void BitmapImage::draw(
   if (shouldRespectImageOrientation == RespectImageOrientation)
     orientation = frameOrientationAtIndex(m_currentFrame);
 
-  ctxt->drawNativeImage(image.get(), selfSize, styleColorSpace, destRect,
-                        srcRect, compositeOp, orientation);
+  ctxt->drawNativeImage(image, selfSize, styleColorSpace, destRect, srcRect,
+                        compositeOp, orientation);
 
   if (imageObserver())
     imageObserver()->didDraw(this);
