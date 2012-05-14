@@ -2401,6 +2401,9 @@ void BackingStorePrivate::renderContents(
     const Platform::IntRect& contentsRect) const {
   if (!drawable || contentsRect.isEmpty())
     return;
+
+  requestLayoutIfNeeded();
+
   PlatformGraphicsContext* platformGraphicsContext =
       SurfacePool::globalSurfacePool()->createPlatformGraphicsContext(drawable);
   GraphicsContext graphicsContext(platformGraphicsContext);
