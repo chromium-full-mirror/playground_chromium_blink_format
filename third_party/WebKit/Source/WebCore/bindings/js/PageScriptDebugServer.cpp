@@ -68,20 +68,17 @@ PageScriptDebugServer& PageScriptDebugServer::shared() {
 PageScriptDebugServer::PageScriptDebugServer()
     : ScriptDebugServer(), m_pausedPage(0) {}
 
-PageScriptDebugServer::~PageScriptDebugServer() {
-  deleteAllValues(m_pageListenersMap);
-}
+PageScriptDebugServer::~PageScriptDebugServer() {}
 
 void PageScriptDebugServer::addListener(ScriptDebugListener* listener,
                                         Page* page) {
   ASSERT_ARG(listener, listener);
   ASSERT_ARG(page, page);
 
-  PageListenersMap::AddResult result = m_pageListenersMap.add(page, 0);
-  if (result.isNewEntry)
-    result.iterator->second = new ListenerSet;
-
-  ListenerSet* listeners = result.iterator->second;
+  OwnPtr<ListenerSet>& listeners =
+      m_pageListenersMap.add(page, nullptr).iterator->second;
+  if (!listeners)
+    listeners = adoptPtr(new ListenerSet);
   listeners->add(listener);
 
   recompileAllJSFunctionsSoon();
@@ -97,11 +94,10 @@ void PageScriptDebugServer::removeListener(ScriptDebugListener* listener,
   if (it == m_pageListenersMap.end())
     return;
 
-  ListenerSet* listeners = it->second;
+  ListenerSet* listeners = it->second.get();
   listeners->remove(listener);
   if (listeners->isEmpty()) {
     m_pageListenersMap.remove(it);
-    delete listeners;
     didRemoveLastListener(page);
   }
 }

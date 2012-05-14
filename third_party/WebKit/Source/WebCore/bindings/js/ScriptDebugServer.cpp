@@ -61,9 +61,7 @@ ScriptDebugServer::ScriptDebugServer()
       m_pauseOnCallFrame(0),
       m_recompileTimer(this, &ScriptDebugServer::recompileAllJSFunctions) {}
 
-ScriptDebugServer::~ScriptDebugServer() {
-  deleteAllValues(m_pageListenersMap);
-}
+ScriptDebugServer::~ScriptDebugServer() {}
 
 String ScriptDebugServer::setBreakpoint(
     const String& sourceID,
