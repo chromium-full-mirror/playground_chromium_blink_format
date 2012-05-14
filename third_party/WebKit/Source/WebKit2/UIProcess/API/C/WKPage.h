@@ -154,6 +154,8 @@ typedef void (*WKPageWillGoToBackForwardListItemCallback)(
 typedef void (*WKPagePluginDidFailCallback)(WKPageRef page,
                                             WKErrorCode errorCode,
                                             WKStringRef mimeType,
+                                            WKStringRef pluginIdentifier,
+                                            WKStringRef pluginVersion,
                                             const void* clientInfo);
 
 // Deprecated
