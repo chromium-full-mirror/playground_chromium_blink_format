@@ -235,6 +235,7 @@ class WebContext : public APIObject, private CoreIPC::Connection::QueueClient {
 
   void getWebCoreStatistics(PassRefPtr<DictionaryCallback>);
   void garbageCollectJavaScriptObjects();
+  void setJavaScriptGarbageCollectorTimerEnabled(bool flag);
 
 #if PLATFORM(MAC)
   static bool omitPDFSupport();

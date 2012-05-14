@@ -92,6 +92,11 @@ void GCController::garbageCollectOnAlternateThreadForDebugging(
   detachThread(threadID);
 }
 
+void GCController::setJavaScriptGarbageCollectorTimerEnabled(bool enable) {
+  JSDOMWindow::commonJSGlobalData()->heap.setGarbageCollectionTimerEnabled(
+      enable);
+}
+
 void GCController::discardAllCompiledCode() {
   JSLock lock(SilenceAssertionsOnly);
   JSDOMWindow::commonJSGlobalData()->heap.discardAllCompiledCode();

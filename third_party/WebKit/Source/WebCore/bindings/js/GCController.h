@@ -47,7 +47,7 @@ class GCController {
 
   void garbageCollectOnAlternateThreadForDebugging(
       bool waitUntilDone);  // Used for stress testing.
-
+  void setJavaScriptGarbageCollectorTimerEnabled(bool);
   void discardAllCompiledCode();
 
  private:
