@@ -81,12 +81,14 @@ void TiledBackingStore::coverWithTilesIfNeeded(
 }
 
 void TiledBackingStore::invalidate(const IntRect& contentsDirtyRect) {
-  IntRect dirtyRect(
-      intersection(mapFromContents(contentsDirtyRect), m_keepRect));
+  IntRect dirtyRect(mapFromContents(contentsDirtyRect));
 
-  Tile::Coordinate topLeft = tileCoordinateForPoint(dirtyRect.location());
+  // Only iterate on the part of the rect that we know we might have tiles.
+  IntRect coveredDirtyRect = intersection(dirtyRect, m_keepRect);
+  Tile::Coordinate topLeft =
+      tileCoordinateForPoint(coveredDirtyRect.location());
   Tile::Coordinate bottomRight =
-      tileCoordinateForPoint(innerBottomRight(dirtyRect));
+      tileCoordinateForPoint(innerBottomRight(coveredDirtyRect));
 
   for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
        ++yCoordinate) {
@@ -96,6 +98,8 @@ void TiledBackingStore::invalidate(const IntRect& contentsDirtyRect) {
           tileAt(Tile::Coordinate(xCoordinate, yCoordinate));
       if (!currentTile)
         continue;
+      // Pass the full rect to each tile as coveredDirtyRect might not
+      // contain them completely and we don't want partial tile redraws.
       currentTile->invalidate(dirtyRect);
     }
   }
