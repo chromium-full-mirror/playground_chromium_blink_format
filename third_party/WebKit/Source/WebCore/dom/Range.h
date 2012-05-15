@@ -141,7 +141,7 @@ class Range : public RefCounted<Range> {
   Node* firstNode() const;
   Node* pastLastNode() const;
 
-  Node* shadowTreeRootNode() const;
+  ShadowRoot* shadowTreeRootNode() const;
 
   IntRect boundingBox();
 
