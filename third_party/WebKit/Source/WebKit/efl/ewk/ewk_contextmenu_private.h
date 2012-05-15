@@ -1,6 +1,6 @@
 /*
     Copyright (C) 2009-2010 ProFUSION embedded systems
-    Copyright (C) 2009-2010 Samsung Electronics
+    Copyright (C) 2009-2012 Samsung Electronics
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Library General Public
@@ -18,18 +18,24 @@
     Boston, MA 02110-1301, USA.
 */
 
-/**
- * @file    ewk_util.h
- * @brief   Helpfull methods for WebKit-EFL.
- */
+#ifndef ewk_contextmenu_private_h
+#define ewk_contextmenu_private_h
 
-#ifndef ewk_util_h
-#define ewk_util_h
+// forward declarations
+namespace WebCore {
+struct ContextMenu;
+struct ContextMenuItem;
+}
 
-#include <Evas.h>
-#include <cairo.h>
+#if ENABLE(CONTEXT_MENUS)
+Ewk_Context_Menu* ewk_context_menu_new(
+    Evas_Object* view,
+    WebCore::ContextMenuController* controller);
+bool ewk_context_menu_free(Ewk_Context_Menu* menu);
+void ewk_context_menu_item_append(Ewk_Context_Menu* menu,
+                                  WebCore::ContextMenuItem& core);
+Ewk_Context_Menu* ewk_context_menu_customize(Ewk_Context_Menu* menu);
+void ewk_context_menu_show(Ewk_Context_Menu* menu);
+#endif
 
-Evas_Object* ewk_util_image_from_cairo_surface_add(Evas* canvas,
-                                                   cairo_surface_t* surface);
-
-#endif  // ewk_util_h
+#endif  // ewk_context_manu_private_h

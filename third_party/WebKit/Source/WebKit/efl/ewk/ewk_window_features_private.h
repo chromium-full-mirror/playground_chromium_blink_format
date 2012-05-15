@@ -1,6 +1,6 @@
 /*
     Copyright (C) 2009-2010 ProFUSION embedded systems
-    Copyright (C) 2009-2010 Samsung Electronics
+    Copyright (C) 2009-2012 Samsung Electronics
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Library General Public
@@ -18,19 +18,10 @@
     Boston, MA 02110-1301, USA.
 */
 
-/**
- * @file    ewk_logging.h
- * @brief   Provides macros for logging.
- */
+#ifndef ewk_window_features_private_h
+#define ewk_window_features_private_h
 
-#ifndef ewk_logging_h
-#define ewk_logging_h
+Ewk_Window_Features* ewk_window_features_new_from_core(
+    const WebCore::WindowFeatures* core);
 
-extern int _ewk_log_dom;
-#define CRITICAL(...) EINA_LOG_DOM_CRIT(_ewk_log_dom, __VA_ARGS__)
-#define ERR(...) EINA_LOG_DOM_ERR(_ewk_log_dom, __VA_ARGS__)
-#define WRN(...) EINA_LOG_DOM_WARN(_ewk_log_dom, __VA_ARGS__)
-#define INF(...) EINA_LOG_DOM_INFO(_ewk_log_dom, __VA_ARGS__)
-#define DBG(...) EINA_LOG_DOM_DBG(_ewk_log_dom, __VA_ARGS__)
-
-#endif  // ewk_logging_h
+#endif  // ewk_window_features_private_h

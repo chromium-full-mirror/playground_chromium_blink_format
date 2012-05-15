@@ -1,6 +1,6 @@
 /*
-    Copyright (C) 2009-2010 Samsung Electronics
     Copyright (C) 2009-2010 ProFUSION embedded systems
+    Copyright (C) 2009-2012 Samsung Electronics
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Library General Public
@@ -18,15 +18,14 @@
     Boston, MA 02110-1301, USA.
 */
 
-#ifndef ewk_tiled_private_h
-#define ewk_tiled_private_h
+#ifndef ewk_security_origin_private_h
+#define ewk_security_origin_private_h
 
-/* logging */
-extern int _ewk_tiled_log_dom;
+// forward declarations
+namespace WebCore {
+class SecurityOrigin;
+}
 
-#define CRITICAL(...) EINA_LOG_DOM_CRIT(_ewk_tiled_log_dom, __VA_ARGS__)
-#define ERR(...) EINA_LOG_DOM_ERR(_ewk_tiled_log_dom, __VA_ARGS__)
-#define WRN(...) EINA_LOG_DOM_WARN(_ewk_tiled_log_dom, __VA_ARGS__)
-#define INF(...) EINA_LOG_DOM_INFO(_ewk_tiled_log_dom, __VA_ARGS__)
-#define DBG(...) EINA_LOG_DOM_DBG(_ewk_tiled_log_dom, __VA_ARGS__)
-#endif  // ewk_tiled_private_h
+Ewk_Security_Origin* ewk_security_origin_new(WebCore::SecurityOrigin* origin);
+
+#endif  // ewk_security_origin_private_h
