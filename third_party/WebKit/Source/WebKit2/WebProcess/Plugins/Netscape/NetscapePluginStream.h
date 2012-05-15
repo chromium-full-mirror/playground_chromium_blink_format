@@ -26,6 +26,8 @@
 #ifndef NetscapePluginStream_h
 #define NetscapePluginStream_h
 
+#if ENABLE(NETSCAPE_PLUGIN_API)
+
 #include <WebCore/FileSystem.h>
 #include <WebCore/RunLoop.h>
 #include <WebCore/npruntime_internal.h>
@@ -125,5 +127,7 @@ class NetscapePluginStream : public RefCounted<NetscapePluginStream> {
 };
 
 }  // namespace WebKit
+
+#endif  // ENABLE(NETSCAPE_PLUGIN_API)
 
 #endif  // NetscapePluginStream_h

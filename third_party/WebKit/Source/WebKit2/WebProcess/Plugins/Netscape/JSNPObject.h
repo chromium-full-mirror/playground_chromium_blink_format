@@ -26,6 +26,8 @@
 #ifndef JSNPObject_h
 #define JSNPObject_h
 
+#if ENABLE(NETSCAPE_PLUGIN_API)
+
 #include <JavaScriptCore/JSGlobalObject.h>
 #include <JavaScriptCore/JSObject.h>
 #include <JavaScriptCore/ObjectPrototype.h>
@@ -135,5 +137,7 @@ class JSNPObject : public JSC::JSNonFinalObject {
 };
 
 }  // namespace WebKit
+
+#endif  // ENABLE(NETSCAPE_PLUGIN_API)
 
 #endif  // JSNPObject_h

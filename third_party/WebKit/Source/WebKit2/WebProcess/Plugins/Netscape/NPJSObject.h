@@ -26,6 +26,8 @@
 #ifndef NPJSObject_h
 #define NPJSObject_h
 
+#if ENABLE(NETSCAPE_PLUGIN_API)
+
 #include <JavaScriptCore/Strong.h>
 #include <WebCore/npruntime_internal.h>
 #include <wtf/Noncopyable.h>
@@ -123,5 +125,7 @@ class NPJSObject : public NPObject {
 };
 
 }  // namespace WebKit
+
+#endif  // ENABLE(NETSCAPE_PLUGIN_API)
 
 #endif  // NPJSObject_h
