@@ -137,6 +137,11 @@ class WebKit2PlatformWheelEvent : public WebCore::PlatformWheelEvent {
     m_momentumPhase =
         static_cast<WebCore::PlatformWheelEventPhase>(webEvent.momentumPhase());
     m_hasPreciseScrollingDeltas = webEvent.hasPreciseScrollingDeltas();
+    m_scrollCount = webEvent.scrollCount();
+    m_unacceleratedScrollingDeltaX =
+        webEvent.unacceleratedScrollingDelta().width();
+    m_unacceleratedScrollingDeltaY =
+        webEvent.unacceleratedScrollingDelta().height();
 #endif
   }
 };
