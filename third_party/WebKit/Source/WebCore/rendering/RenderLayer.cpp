@@ -772,20 +772,22 @@ bool RenderLayer::update3DTransformedDescendantStatus() {
   if (m_3DTransformedDescendantStatusDirty) {
     m_has3DTransformedDescendant = false;
 
+    updateZOrderLists();
+
     // Transformed or preserve-3d descendants can only be in the z-order lists,
     // not
     // in the normal flow list, so we only need to check those.
-    if (m_posZOrderList) {
-      for (unsigned i = 0; i < m_posZOrderList->size(); ++i)
+    if (Vector<RenderLayer*>* positiveZOrderList = posZOrderList()) {
+      for (unsigned i = 0; i < positiveZOrderList->size(); ++i)
         m_has3DTransformedDescendant |=
-            m_posZOrderList->at(i)->update3DTransformedDescendantStatus();
+            positiveZOrderList->at(i)->update3DTransformedDescendantStatus();
     }
 
     // Now check our negative z-index children.
-    if (m_negZOrderList) {
-      for (unsigned i = 0; i < m_negZOrderList->size(); ++i)
+    if (Vector<RenderLayer*>* negativeZOrderList = negZOrderList()) {
+      for (unsigned i = 0; i < negativeZOrderList->size(); ++i)
         m_has3DTransformedDescendant |=
-            m_negZOrderList->at(i)->update3DTransformedDescendantStatus();
+            negativeZOrderList->at(i)->update3DTransformedDescendantStatus();
     }
 
     m_3DTransformedDescendantStatusDirty = false;
@@ -3416,7 +3418,7 @@ void RenderLayer::paintLayerContents(RenderLayer* rootLayer,
     }
 
     // Now walk the sorted list of children with negative z-indices.
-    paintList(m_negZOrderList, rootLayer, context, paintDirtyRect,
+    paintList(negZOrderList(), rootLayer, context, paintDirtyRect,
               paintBehavior, paintingRoot, region, overlapTestRequests,
               localPaintFlags);
   }
@@ -3473,7 +3475,7 @@ void RenderLayer::paintLayerContents(RenderLayer* rootLayer,
               localPaintFlags);
 
     // Now walk the sorted list of children with positive z-indices.
-    paintList(m_posZOrderList, rootLayer, context, paintDirtyRect,
+    paintList(posZOrderList(), rootLayer, context, paintDirtyRect,
               paintBehavior, paintingRoot, region, overlapTestRequests,
               localPaintFlags);
   }
@@ -4008,7 +4010,7 @@ RenderLayer* RenderLayer::hitTestLayer(
   // Begin by walking our list of positive layers from highest z-index down to
   // the lowest z-index.
   RenderLayer* hitLayer = hitTestList(
-      m_posZOrderList, rootLayer, request, result, hitTestRect, hitTestPoint,
+      posZOrderList(), rootLayer, request, result, hitTestRect, hitTestPoint,
       localTransformState.get(), zOffsetForDescendantsPtr, zOffset,
       unflattenedTransformState.get(), depthSortDescendants);
   if (hitLayer) {
@@ -4053,7 +4055,7 @@ RenderLayer* RenderLayer::hitTestLayer(
   }
 
   // Now check our negative z-index children.
-  hitLayer = hitTestList(m_negZOrderList, rootLayer, request, result,
+  hitLayer = hitTestList(negZOrderList(), rootLayer, request, result,
                          hitTestRect, hitTestPoint, localTransformState.get(),
                          zOffsetForDescendantsPtr, zOffset,
                          unflattenedTransformState.get(), depthSortDescendants);
