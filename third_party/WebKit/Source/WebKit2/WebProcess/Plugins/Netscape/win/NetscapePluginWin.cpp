@@ -26,8 +26,6 @@
 #include "config.h"
 #include "NetscapePlugin.h"
 
-#if ENABLE(NETSCAPE_PLUGIN_API)
-
 #include "PluginController.h"
 #include "WebEvent.h"
 #include "WindowGeometry.h"
@@ -401,5 +399,3 @@ BOOL NetscapePlugin::hookedTrackPopupMenu(HMENU hMenu,
 }
 
 }  // namespace WebKit
-
-#endif  // ENABLE(NETSCAPE_PLUGIN_API)

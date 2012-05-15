@@ -26,8 +26,6 @@
 #ifndef NetscapePlugin_h
 #define NetscapePlugin_h
 
-#if ENABLE(NETSCAPE_PLUGIN_API)
-
 #include "NetscapePluginModule.h"
 #include "Plugin.h"
 #include <WebCore/AffineTransform.h>
@@ -431,7 +429,5 @@ class NetscapePlugin : public Plugin {
 };
 
 }  // namespace WebKit
-
-#endif  // ENABLE(NETSCAPE_PLUGIN_API)
 
 #endif  // NetscapePlugin_h
