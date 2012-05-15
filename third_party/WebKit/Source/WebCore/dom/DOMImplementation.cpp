@@ -413,7 +413,8 @@ PassRefPtr<Document> DOMImplementation::createDocument(const String& type,
   // MediaDocument
   // Key system is not applicable here.
   DOMImplementationSupportsTypeClient client(
-      frame->settings() && frame->settings()->needsSiteSpecificQuirks(),
+      frame && frame->settings() &&
+          frame->settings()->needsSiteSpecificQuirks(),
       url.host());
   if (MediaPlayer::supportsType(ContentType(type), String(), &client))
     return MediaDocument::create(frame, url);
