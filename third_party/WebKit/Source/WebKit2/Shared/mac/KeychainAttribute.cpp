@@ -26,6 +26,8 @@
 #include "config.h"
 #include "KeychainAttribute.h"
 
+#if USE(SECURITY_FRAMEWORK)
+
 #include "ArgumentCoders.h"
 #include "ArgumentCodersCF.h"
 
@@ -74,3 +76,5 @@ bool decode(CoreIPC::ArgumentDecoder* decoder,
 }
 
 }  // namespace CoreIPC
+
+#endif  // USE(SECURITY_FRAMEWORK)

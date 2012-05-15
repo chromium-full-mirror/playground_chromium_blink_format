@@ -47,7 +47,7 @@ class KURL;
 
 namespace WebKit {
 
-#if PLATFORM(MAC)
+#if USE(SECURITY_FRAMEWORK)
 class SecItemRequestData;
 class SecItemResponseData;
 #endif
@@ -169,7 +169,7 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
           Messages::WebProcessProxy::GetPluginProcessConnection::DelayedReply>);
   void pluginSyncMessageSendTimedOut(const String& pluginPath);
 #endif
-#if PLATFORM(MAC)
+#if USE(SECURITY_FRAMEWORK)
   void secItemRequest(CoreIPC::Connection*,
                       uint64_t requestID,
                       const SecItemRequestData&);

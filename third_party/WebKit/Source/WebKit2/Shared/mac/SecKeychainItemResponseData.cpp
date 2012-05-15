@@ -26,6 +26,8 @@
 #include "config.h"
 #include "SecKeychainItemResponseData.h"
 
+#if USE(SECURITY_FRAMEWORK)
+
 #include "ArgumentCoders.h"
 #include "ArgumentCodersCF.h"
 
@@ -118,3 +120,5 @@ bool SecKeychainItemResponseData::decode(
 }
 
 }  // namespace WebKit
+
+#endif  // USE(SECURITY_FRAMEWORK)
