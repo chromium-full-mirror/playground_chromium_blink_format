@@ -46,7 +46,8 @@ QtWebIconDatabaseClient::QtWebIconDatabaseClient(QtWebContext* qtWebContext) {
   // The setter calls the getter here as it triggers the startup of the icon
   // database.
   WebContext* context = qtWebContext->context();
-  context->setIconDatabasePath(context->iconDatabasePath());
+  if (!context->iconDatabase()->isOpen())
+    context->setIconDatabasePath(context->iconDatabasePath());
   m_iconDatabase = context->iconDatabase();
 
   WKIconDatabaseClient iconDatabaseClient;
