@@ -53,7 +53,7 @@ PassRefPtr<HTMLIFrameElement> HTMLIFrameElement::create(
 bool HTMLIFrameElement::isPresentationAttribute(
     const QualifiedName& name) const {
   if (name == widthAttr || name == heightAttr || name == alignAttr ||
-      name == frameborderAttr)
+      name == frameborderAttr || name == seamlessAttr)
     return true;
   return HTMLFrameElementBase::isPresentationAttribute(name);
 }
@@ -92,7 +92,12 @@ void HTMLIFrameElement::parseAttribute(Attribute* attr) {
     setSandboxFlags(attr->isNull()
                         ? SandboxNone
                         : SecurityContext::parseSandboxPolicy(attr->value()));
-  else
+  else if (attr->name() == seamlessAttr) {
+    // If we're adding or removing the seamless attribute, we need to force the
+    // content document to recalculate its StyleResolver.
+    if (contentDocument())
+      contentDocument()->styleResolverChanged(DeferRecalcStyle);
+  } else
     HTMLFrameElementBase::parseAttribute(attr);
 }
 
