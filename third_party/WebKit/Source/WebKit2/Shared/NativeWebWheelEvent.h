@@ -44,7 +44,7 @@ namespace WebKit {
 
 class NativeWebWheelEvent : public WebWheelEvent {
  public:
-#if PLATFORM(MAC)
+#if USE(APPKIT)
   NativeWebWheelEvent(NSEvent*, NSView*);
 #elif PLATFORM(WIN)
   NativeWebWheelEvent(HWND, UINT message, WPARAM, LPARAM);
@@ -58,7 +58,7 @@ class NativeWebWheelEvent : public WebWheelEvent {
   NativeWebWheelEvent(const Evas_Event_Mouse_Wheel*, const Evas_Point*);
 #endif
 
-#if PLATFORM(MAC)
+#if USE(APPKIT)
   NSEvent* nativeEvent() const { return m_nativeEvent.get(); }
 #elif PLATFORM(WIN)
   const MSG* nativeEvent() const { return &m_nativeEvent; }
@@ -71,7 +71,7 @@ class NativeWebWheelEvent : public WebWheelEvent {
 #endif
 
  private:
-#if PLATFORM(MAC)
+#if USE(APPKIT)
   RetainPtr<NSEvent> m_nativeEvent;
 #elif PLATFORM(WIN)
   MSG m_nativeEvent;
