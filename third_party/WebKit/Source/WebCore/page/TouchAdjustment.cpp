@@ -251,7 +251,7 @@ float zoomableIntersectionQuotient(const IntPoint& touchHotspot,
   // Check the rectangle is meaningful zoom target. It should at least contain
   // the hotspot.
   if (!rect.contains(touchHotspot))
-    return INFINITY;
+    return std::numeric_limits<float>::infinity();
   IntRect intersection = rect;
   intersection.intersect(touchArea);
 
@@ -272,7 +272,7 @@ bool findNodeWithLowestDistanceMetric(Node*& targetNode,
                                       SubtargetGeometryList& subtargets,
                                       DistanceFunction distanceFunction) {
   targetNode = 0;
-  float bestDistanceMetric = INFINITY;
+  float bestDistanceMetric = std::numeric_limits<float>::infinity();
   SubtargetGeometryList::const_iterator it = subtargets.begin();
   const SubtargetGeometryList::const_iterator end = subtargets.end();
   for (; it != end; ++it) {
