@@ -123,7 +123,8 @@ bool SVGElement::isOutermostSVGSVGElement() const {
   // for a <symbol> element or a cloned <svg> element in the referenced tree. In
   // that case
   // we're always an inner <svg> element.
-  if (isInShadowTree())
+  if (isInShadowTree() && parentOrHostElement() &&
+      parentOrHostElement()->isSVGElement())
     return false;
 
   // Element may not be in the document, pretend we're outermost for viewport(),
