@@ -40,6 +40,8 @@
 #include "ChromeClientImpl.h"
 #include "DrawingBuffer.h"
 #include "Extensions3DChromium.h"
+#include "GrContext.h"
+#include "GrGLInterface.h"
 #include "GraphicsContext3DPrivate.h"
 #include "HTMLCanvasElement.h"
 #include "HTMLImageElement.h"
@@ -51,18 +53,6 @@
 #include <stdio.h>
 #include <wtf/FastMalloc.h>
 #include <wtf/text/CString.h>
-
-#if USE(CG)
-#include "GraphicsContext.h"
-#include "WebGLRenderingContext.h"
-#include <CoreGraphics/CGContext.h>
-#include <CoreGraphics/CGImage.h>
-#endif
-
-#if USE(SKIA)
-#include "GrContext.h"
-#include "GrGLInterface.h"
-#endif
 
 namespace {
 
@@ -99,26 +89,14 @@ GraphicsContext3DPrivate::GraphicsContext3DPrivate(
       m_initializedAvailableExtensions(false),
       m_layerComposited(false),
       m_preserveDrawingBuffer(preserveDrawingBuffer),
-      m_resourceSafety(ResourceSafetyUnknown)
-#if USE(SKIA)
-      ,
-      m_grContext(0)
-#elif USE(CG)
-      ,
-      m_renderOutputSize(0)
-#else
-#error Must port to your platform
-#endif
-{
-}
+      m_resourceSafety(ResourceSafetyUnknown),
+      m_grContext(0) {}
 
 GraphicsContext3DPrivate::~GraphicsContext3DPrivate() {
-#if USE(SKIA)
   if (m_grContext) {
     m_grContext->contextDestroyed();
     GrSafeUnref(m_grContext);
   }
-#endif
 }
 
 PassRefPtr<GraphicsContext3D>
@@ -175,7 +153,6 @@ Platform3DObject GraphicsContext3DPrivate::platformTexture() const {
   return m_impl->getPlatformTextureId();
 }
 
-#if USE(SKIA)
 class GrMemoryAllocationChangedCallback
     : public Extensions3DChromium::GpuMemoryAllocationChangedCallbackCHROMIUM {
  public:
@@ -218,7 +195,6 @@ GrContext* GraphicsContext3DPrivate::grContext() {
   }
   return m_grContext;
 }
-#endif
 
 void GraphicsContext3DPrivate::prepareTexture() {
   m_impl->prepareTexture();
@@ -244,7 +220,7 @@ void GraphicsContext3DPrivate::paintFramebufferToCanvas(
     ImageBuffer* imageBuffer) {
   unsigned char* pixels = 0;
   size_t bufferSize = 4 * width * height;
-#if USE(SKIA)
+
   const SkBitmap* canvasBitmap =
       imageBuffer->context()->platformContext()->bitmap();
   const SkBitmap* readbackBitmap = 0;
@@ -270,16 +246,6 @@ void GraphicsContext3DPrivate::paintFramebufferToCanvas(
   // Read back the frame buffer.
   SkAutoLockPixels bitmapLock(*readbackBitmap);
   pixels = static_cast<unsigned char*>(readbackBitmap->getPixels());
-#elif USE(CG)
-  if (!m_renderOutput || m_renderOutputSize != bufferSize) {
-    m_renderOutput = adoptArrayPtr(new unsigned char[bufferSize]);
-    m_renderOutputSize = bufferSize;
-  }
-
-  pixels = m_renderOutput.get();
-#else
-#error Must port to your platform
-#endif
 
   m_impl->readBackFramebuffer(pixels, 4 * width * height, framebuffer, width,
                               height);
@@ -292,7 +258,6 @@ void GraphicsContext3DPrivate::paintFramebufferToCanvas(
     }
   }
 
-#if USE(SKIA)
   readbackBitmap->notifyPixelsChanged();
   if (m_resizingBitmap.readyToDraw()) {
     // We need to draw the resizing bitmap into the canvas's backing store.
@@ -303,13 +268,6 @@ void GraphicsContext3DPrivate::paintFramebufferToCanvas(
             SkIntToScalar(canvasBitmap->height()));
     canvas.drawBitmapRect(m_resizingBitmap, 0, dst);
   }
-#elif USE(CG)
-  GraphicsContext3D::paintToCanvas(pixels, width, height, imageBuffer->width(),
-                                   imageBuffer->height(),
-                                   imageBuffer->context()->platformContext());
-#else
-#error Must port to your platform
-#endif
 }
 
 void GraphicsContext3DPrivate::paintRenderingResultsToCanvas(
@@ -1189,11 +1147,9 @@ Platform3DObject GraphicsContext3D::platformTexture() const {
   return m_private->platformTexture();
 }
 
-#if USE(SKIA)
 GrContext* GraphicsContext3D::grContext() {
   return m_private->grContext();
 }
-#endif
 
 void GraphicsContext3D::prepareTexture() {
   return m_private->prepareTexture();
