@@ -98,6 +98,9 @@ DEFINE_STATIC_LOCAL(String,
                     BlackBerryZoomToFitOnLoadEnabled,
                     ("BlackBerryZoomToFitOnLoadEnabled"));
 DEFINE_STATIC_LOCAL(String,
+                    BlackBerryFullScreenVideoCapable,
+                    ("BlackBerryFullScreenVideoCapable"));
+DEFINE_STATIC_LOCAL(String,
                     SpatialNavigationEnabled,
                     ("SpatialNavigationEnabled"));
 DEFINE_STATIC_LOCAL(String, WebKitDatabasePath, ("WebKitDatabasePath"));
@@ -241,6 +244,7 @@ WebSettings* WebSettings::standardSettings() {
   settings->m_private->setBoolean(BlackBerryUseWebKitCache, true);
   settings->m_private->setBoolean(BlackBerryUserScalableEnabled, true);
   settings->m_private->setBoolean(BlackBerryZoomToFitOnLoadEnabled, true);
+  settings->m_private->setBoolean(BlackBerryFullScreenVideoCapable, false);
 
   settings->m_private->setInteger(WebKitDefaultFontSize, 16);
   settings->m_private->setInteger(WebKitDefaultFixedFontSize, 13);
@@ -737,6 +741,14 @@ bool WebSettings::isSpatialNavigationEnabled() const {
 
 void WebSettings::setSpatialNavigationEnabled(bool enable) {
   m_private->setBoolean(SpatialNavigationEnabled, enable);
+}
+
+bool WebSettings::fullScreenVideoCapable() const {
+  return m_private->getBoolean(BlackBerryFullScreenVideoCapable);
+}
+
+void WebSettings::setFullScreenVideoCapable(bool enable) {
+  m_private->setBoolean(BlackBerryFullScreenVideoCapable, enable);
 }
 
 }  // namespace WebKit
