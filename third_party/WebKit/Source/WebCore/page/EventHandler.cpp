@@ -2640,11 +2640,11 @@ bool EventHandler::handleGestureEvent(
   return false;
 }
 
-bool EventHandler::handleGestureTap(const PlatformGestureEvent& gestureEvent,
-                                    Node* preTargetedNode) {
+bool EventHandler::handleGestureTap(const PlatformGestureEvent& gestureEvent) {
+  // FIXME: Refactor this code to not hit test multiple times.
   IntPoint adjustedPoint = gestureEvent.position();
 #if ENABLE(TOUCH_ADJUSTMENT)
-  if (!gestureEvent.area().isEmpty() && !preTargetedNode) {
+  if (!gestureEvent.area().isEmpty()) {
     Node* targetNode = 0;
     // For now we use the adjusted position to ensure the later redundant
     // hit-tests hits the right node.
@@ -2656,10 +2656,6 @@ bool EventHandler::handleGestureTap(const PlatformGestureEvent& gestureEvent,
       return false;
   }
 #endif
-  // FIXME: Refactor to avoid hit testing multiple times (this is only an
-  // interim step).
-  if (preTargetedNode)
-    adjustedPoint = preTargetedNode->getPixelSnappedRect().center();
 
   bool defaultPrevented = false;
   PlatformMouseEvent fakeMouseMove(
