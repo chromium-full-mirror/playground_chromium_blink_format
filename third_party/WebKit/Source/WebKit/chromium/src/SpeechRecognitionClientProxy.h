@@ -74,7 +74,7 @@ class SpeechRecognitionClientProxy : public WebCore::SpeechRecognitionClient,
       const WebVector<WebSpeechRecognitionResult>& resultHistory) OVERRIDE;
   virtual void didReceiveError(const WebSpeechRecognitionHandle&,
                                const WebString& message,
-                               unsigned short code) OVERRIDE;
+                               WebSpeechRecognizerClient::ErrorCode) OVERRIDE;
   virtual void didStart(const WebSpeechRecognitionHandle&) OVERRIDE;
   virtual void didEnd(const WebSpeechRecognitionHandle&) OVERRIDE;
 

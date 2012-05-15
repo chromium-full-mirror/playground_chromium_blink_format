@@ -152,7 +152,7 @@ void SpeechRecognitionClientProxy::didDeleteResult(
 void SpeechRecognitionClientProxy::didReceiveError(
     const WebSpeechRecognitionHandle& handle,
     const WebString& message,
-    unsigned short code) {
+    WebSpeechRecognizerClient::ErrorCode code) {
   RefPtr<SpeechRecognition> recognition = PassRefPtr<SpeechRecognition>(handle);
   SpeechRecognitionError::Code errorCode =
       static_cast<SpeechRecognitionError::Code>(code);
