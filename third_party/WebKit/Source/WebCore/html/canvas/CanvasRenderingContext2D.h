@@ -1,5 +1,6 @@
 /*
- * Copyright (C) 2006, 2007, 2009 Apple Inc. All rights reserved.
+ * Copyright (C) 2006, 2007, 2009, 2010, 2011, 2012 Apple Inc. All rights
+ * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -69,9 +70,6 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
   }
   virtual ~CanvasRenderingContext2D();
 
-  virtual bool is2d() const { return true; }
-  virtual bool isAccelerated() const;
-
   CanvasStyle* strokeStyle() const;
   void setStrokeStyle(PassRefPtr<CanvasStyle>);
 
@@ -114,9 +112,8 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
   String globalCompositeOperation() const;
   void setGlobalCompositeOperation(const String&);
 
-  void save();
+  void save() { ++m_unrealizedSaveCount; }
   void restore();
-  void setAllAttributesToDefault();
 
   void scale(float sx, float sy);
   void rotate(float angleInRadians);
@@ -380,10 +377,6 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
   LineCap getLineCap() const { return state().m_lineCap; }
   LineJoin getLineJoin() const { return state().m_lineJoin; }
 
-#if ENABLE(ACCELERATED_2D_CANVAS) && USE(ACCELERATED_COMPOSITING)
-  virtual PlatformLayer* platformLayer() const;
-#endif
-
  private:
   struct State : FontSelectorClient {
     State();
@@ -392,7 +385,7 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
     State(const State&);
     State& operator=(const State&);
 
-    virtual void fontsNeedUpdate(FontSelector*);
+    virtual void fontsNeedUpdate(FontSelector*) OVERRIDE;
 
     String m_unparsedStrokeColor;
     String m_unparsedFillColor;
@@ -433,11 +426,13 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
                            bool usesCSSCompatibilityParseMode,
                            bool usesDashboardCompatibilityMode);
 
-  Path m_path;
-
-  State& state() { return m_stateStack.last(); }
+  State& modifiableState() {
+    ASSERT(!m_unrealizedSaveCount);
+    return m_stateStack.last();
+  }
   const State& state() const { return m_stateStack.last(); }
 
+  void setShadow(const FloatSize& offset, float blur, RGBA32 color);
   void applyShadow();
   bool shouldDrawShadows() const;
 
@@ -447,6 +442,11 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
   GraphicsContext* drawingContext() const;
 
   void unwindStateStack();
+  void realizeSaves() {
+    if (m_unrealizedSaveCount)
+      realizeSavesLoop();
+  }
+  void realizeSavesLoop();
 
   void applyStrokePattern();
   void applyFillPattern();
@@ -503,7 +503,16 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
                     float dirtyHeight,
                     ExceptionCode&);
 
+  virtual bool is2d() const OVERRIDE { return true; }
+  virtual bool isAccelerated() const OVERRIDE;
+
+#if ENABLE(ACCELERATED_2D_CANVAS) && USE(ACCELERATED_COMPOSITING)
+  virtual PlatformLayer* platformLayer() const OVERRIDE;
+#endif
+
+  Path m_path;
   Vector<State, 1> m_stateStack;
+  unsigned m_unrealizedSaveCount;
   bool m_usesCSSCompatibilityParseMode;
 #if ENABLE(DASHBOARD_SUPPORT)
   bool m_usesDashboardCompatibilityMode;
