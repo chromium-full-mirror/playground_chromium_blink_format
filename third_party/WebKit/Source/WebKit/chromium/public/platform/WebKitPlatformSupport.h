@@ -200,14 +200,6 @@ class WebKitPlatformSupport : public Platform {
   virtual WebSharedWorkerRepository* sharedWorkerRepository() { return 0; }
 
   // GPU ----------------------------------------------------------------
-  //
-  // May return null if GPU is not supported.
-  // Returns newly allocated and initialized offscreen WebGraphicsContext3D
-  // instance.
-  virtual WebGraphicsContext3D* createOffscreenGraphicsContext3D(
-      const WebGraphicsContext3D::Attributes&) {
-    return 0;
-  }
 
   // Returns true if the platform is capable of producing an offscreen context
   // suitable for accelerating 2d canvas.

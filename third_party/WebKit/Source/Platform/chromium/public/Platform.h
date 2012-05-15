@@ -35,6 +35,7 @@
 #include "WebCommon.h"
 #include "WebData.h"
 #include "WebGamepads.h"
+#include "WebGraphicsContext3D.h"
 #include "WebString.h"
 
 namespace WebKit {
@@ -317,6 +318,16 @@ class Platform {
   virtual void histogramEnumeration(const char* name,
                                     int sample,
                                     int boundaryValue) {}
+
+  // GPU ----------------------------------------------------------------
+  //
+  // May return null if GPU is not supported.
+  // Returns newly allocated and initialized offscreen WebGraphicsContext3D
+  // instance.
+  virtual WebGraphicsContext3D* createOffscreenGraphicsContext3D(
+      const WebGraphicsContext3D::Attributes&) {
+    return 0;
+  }
 
   // WebRTC ----------------------------------------------------------
 
