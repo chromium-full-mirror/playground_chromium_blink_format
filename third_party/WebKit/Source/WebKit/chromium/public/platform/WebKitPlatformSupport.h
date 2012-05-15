@@ -92,6 +92,14 @@ class WebKitPlatformSupport : public Platform {
     return 0;
   }
 
+  // DEPRECATED
+  virtual void dispatchStorageEvent(const WebString& key,
+                                    const WebString& oldValue,
+                                    const WebString& newValue,
+                                    const WebString& origin,
+                                    const WebURL& url,
+                                    bool isLocalStorage) {}
+
 // HTML5 Database ------------------------------------------------------
 
 #ifdef WIN32
