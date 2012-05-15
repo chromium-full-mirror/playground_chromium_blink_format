@@ -412,6 +412,11 @@ void JSFunction::put(JSCell* cell,
     thisObject->methodTable()->getOwnPropertySlot(thisObject, exec,
                                                   propertyName, slot);
     thisObject->m_cachedInheritorID.clear();
+    // Don't allow this to be cached, since a [[Put]] must clear
+    // m_cachedInheritorID.
+    PutPropertySlot dontCache;
+    Base::put(thisObject, exec, propertyName, value, dontCache);
+    return;
   }
   if (thisObject->jsExecutable()->isStrictMode() &&
       (propertyName == exec->propertyNames().arguments ||
