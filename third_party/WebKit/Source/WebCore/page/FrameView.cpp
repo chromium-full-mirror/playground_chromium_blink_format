@@ -1535,7 +1535,7 @@ bool FrameView::scrollContentsFastPath(const IntSize& scrollDelta,
       continue;
 #endif
     IntRect updateRect = pixelSnappedIntRect(
-        renderBox->layer()->repaintRectIncludingDescendants());
+        renderBox->layer()->repaintRectIncludingNonCompositingDescendants());
     updateRect = contentsToRootView(updateRect);
     if (!isCompositedContentLayer && clipsRepaints())
       updateRect.intersect(rectToScroll);
