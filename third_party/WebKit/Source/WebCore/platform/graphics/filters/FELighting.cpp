@@ -363,7 +363,7 @@ inline void FELighting::platformApplyGeneric(
 inline void FELighting::platformApply(LightingData& data,
                                       LightSource::PaintingData& paintingData) {
 // The selection here eventually should happen dynamically on some platforms.
-#if CPU(ARM_NEON) && COMPILER(GCC)
+#if CPU(ARM_NEON) && CPU(ARM_TRADITIONAL) && COMPILER(GCC)
   platformApplyNeon(data, paintingData);
 #else
   platformApplyGeneric(data, paintingData);
