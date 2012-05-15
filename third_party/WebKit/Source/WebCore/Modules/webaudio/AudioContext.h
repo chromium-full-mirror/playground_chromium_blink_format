@@ -58,6 +58,7 @@ class AudioChannelSplitter;
 class AudioGainNode;
 class AudioPannerNode;
 class AudioListener;
+class AudioSummingJunction;
 class BiquadFilterNode;
 class DelayNode;
 class Document;
@@ -268,8 +269,11 @@ class AudioContext : public ActiveDOMObject,
   void handleDeferredFinishDerefs();
 
   // Only accessed when the graph lock is held.
-  void markAudioNodeInputDirty(AudioNodeInput*);
+  void markSummingJunctionDirty(AudioSummingJunction*);
   void markAudioNodeOutputDirty(AudioNodeOutput*);
+
+  // Must be called on main thread.
+  void removeMarkedSummingJunction(AudioSummingJunction*);
 
   // EventTarget
   virtual const AtomicString& interfaceName() const;
@@ -349,9 +353,9 @@ class AudioContext : public ActiveDOMObject,
   bool m_isDeletionScheduled;
 
   // Only accessed when the graph lock is held.
-  HashSet<AudioNodeInput*> m_dirtyAudioNodeInputs;
+  HashSet<AudioSummingJunction*> m_dirtySummingJunctions;
   HashSet<AudioNodeOutput*> m_dirtyAudioNodeOutputs;
-  void handleDirtyAudioNodeInputs();
+  void handleDirtyAudioSummingJunctions();
   void handleDirtyAudioNodeOutputs();
 
   // For the sake of thread safety, we maintain a seperate Vector of automatic
