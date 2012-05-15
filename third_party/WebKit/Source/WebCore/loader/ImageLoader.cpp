@@ -206,7 +206,8 @@ void ImageLoader::updateFromElement() {
 
     if (newImage) {
       if (!m_element->document()->hasListenerType(
-              Document::BEFORELOAD_LISTENER))
+              Document::BEFORELOAD_LISTENER) ||
+          m_element->document()->isImageDocument())
         dispatchPendingBeforeLoadEvent();
       else
         beforeLoadEventSender().dispatchEventSoon(this);
