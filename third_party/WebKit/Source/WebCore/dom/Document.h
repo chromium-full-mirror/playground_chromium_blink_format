@@ -169,6 +169,10 @@ class ScriptedAnimationController;
 class MicroDataItemList;
 #endif
 
+#if ENABLE(LINK_PRERENDER)
+class Prerenderer;
+#endif
+
 typedef int ExceptionCode;
 
 class FormElementKey {
@@ -1327,6 +1331,10 @@ class Document : public ContainerNode,
 
   IntSize viewportSize() const;
 
+#if ENABLE(LINK_PRERENDER)
+  Prerenderer* prerenderer() { return m_prerenderer.get(); }
+#endif
+
  protected:
   Document(Frame*, const KURL&, bool isXHTML, bool isHTML);
 
@@ -1711,6 +1719,11 @@ class Document : public ContainerNode,
 
   Timer<Document> m_pendingTasksTimer;
   Vector<OwnPtr<Task>> m_pendingTasks;
+
+#if ENABLE(LINK_PRERENDER)
+  OwnPtr<Prerenderer> m_prerenderer;
+#endif
+
   bool m_scheduledTasksAreSuspended;
 
   bool m_visualUpdatesAllowed;

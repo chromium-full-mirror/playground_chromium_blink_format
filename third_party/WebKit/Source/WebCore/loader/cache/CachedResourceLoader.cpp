@@ -91,8 +91,6 @@ static CachedResource* createResource(CachedResource::Type type,
 #if ENABLE(LINK_PREFETCH)
     case CachedResource::LinkPrefetch:
       return new CachedResource(request, CachedResource::LinkPrefetch);
-    case CachedResource::LinkPrerender:
-      return new CachedResource(request, CachedResource::LinkPrerender);
     case CachedResource::LinkSubresource:
       return new CachedResource(request, CachedResource::LinkSubresource);
 #endif
@@ -278,7 +276,6 @@ CachedResourceHandle<CachedResource> CachedResourceLoader::requestLinkResource(
     ResourceLoadPriority priority) {
   ASSERT(frame());
   ASSERT(type == CachedResource::LinkPrefetch ||
-         type == CachedResource::LinkPrerender ||
          type == CachedResource::LinkSubresource);
   return requestResource(type, request, String(),
                          defaultCachedResourceOptions(), priority);
@@ -332,7 +329,6 @@ bool CachedResourceLoader::checkInsecureContent(CachedResource::Type type,
     case CachedResource::RawResource:
 #if ENABLE(LINK_PREFETCH)
     case CachedResource::LinkPrefetch:
-    case CachedResource::LinkPrerender:
     case CachedResource::LinkSubresource:
 // Prefetch cannot affect the current document.
 #endif
@@ -364,7 +360,6 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
     case CachedResource::RawResource:
 #if ENABLE(LINK_PREFETCH)
     case CachedResource::LinkPrefetch:
-    case CachedResource::LinkPrerender:
     case CachedResource::LinkSubresource:
 #endif
 #if ENABLE(VIDEO_TRACK)
@@ -436,7 +431,6 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
     case CachedResource::RawResource:
 #if ENABLE(LINK_PREFETCH)
     case CachedResource::LinkPrefetch:
-    case CachedResource::LinkPrerender:
     case CachedResource::LinkSubresource:
 #endif
       break;

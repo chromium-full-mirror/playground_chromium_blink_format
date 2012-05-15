@@ -54,7 +54,6 @@ class ResourceRequest : public ResourceRequestBase {
     TargetIsWorker,
     TargetIsSharedWorker,
     TargetIsPrefetch,
-    TargetIsPrerender,
     TargetIsFavicon,
     TargetIsXHR,
     TargetIsTextTrack,

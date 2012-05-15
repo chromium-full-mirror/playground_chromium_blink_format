@@ -37,9 +37,14 @@
 #include "LinkLoaderClient.h"
 #include "Timer.h"
 
+#include <wtf/RefPtr.h>
+
 namespace WebCore {
 
 struct LinkRelAttribute;
+#if ENABLE(LINK_PRERENDER)
+class PrerenderHandle;
+#endif
 
 // The LinkLoader can load link rel types icon, dns-prefetch, subresource,
 // prefetch and prerender.
@@ -51,6 +56,7 @@ class LinkLoader : public CachedResourceClient {
   // from CachedResourceClient
   virtual void notifyFinished(CachedResource*);
 
+  void released();
   bool loadLink(const LinkRelAttribute&,
                 const String& type,
                 const String& sizes,
@@ -66,6 +72,10 @@ class LinkLoader : public CachedResourceClient {
   CachedResourceHandle<CachedResource> m_cachedLinkResource;
   Timer<LinkLoader> m_linkLoadTimer;
   Timer<LinkLoader> m_linkLoadingErrorTimer;
+
+#if ENABLE(LINK_PRERENDER)
+  RefPtr<PrerenderHandle> m_prerenderHandle;
+#endif
 };
 }
 
