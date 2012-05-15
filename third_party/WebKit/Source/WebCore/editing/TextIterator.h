@@ -111,7 +111,7 @@ class TextIterator {
 
   static int rangeLength(const Range*, bool spacesForReplacedElements = false);
   static PassRefPtr<Range> rangeFromLocationAndLength(
-      Element* scope,
+      ContainerNode* scope,
       int rangeLocation,
       int rangeLength,
       bool spacesForReplacedElements = false);

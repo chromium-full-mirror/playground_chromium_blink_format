@@ -166,7 +166,7 @@ void InsertListCommand::doApply() {
         // code is executed.
         // But not using index is hard because there are so many ways we can
         // lose selection inside doApplyForSingleParagraph.
-        RefPtr<Element> scope;
+        RefPtr<ContainerNode> scope;
         int indexForEndOfSelection =
             indexForVisiblePosition(endOfSelection, scope);
         doApplyForSingleParagraph(forceCreateList, listTag,

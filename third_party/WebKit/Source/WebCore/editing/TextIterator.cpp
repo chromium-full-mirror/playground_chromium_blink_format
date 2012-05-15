@@ -2492,7 +2492,7 @@ PassRefPtr<Range> TextIterator::subrange(Range* entireRange,
 }
 
 PassRefPtr<Range> TextIterator::rangeFromLocationAndLength(
-    Element* scope,
+    ContainerNode* scope,
     int rangeLocation,
     int rangeLength,
     bool forSelectionPreservation) {
