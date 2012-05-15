@@ -81,6 +81,7 @@ typedef Vector<CueIntervalTree::IntervalType> CueList;
 
 class HTMLMediaElement : public HTMLElement,
                          public MediaPlayerClient,
+                         public MediaPlayerSupportsTypeClient,
                          private MediaCanStartListener,
                          public ActiveDOMObject,
                          public MediaControllerInterface
@@ -487,6 +488,9 @@ class HTMLMediaElement : public HTMLElement,
 
   virtual String mediaPlayerReferrer() const OVERRIDE;
   virtual String mediaPlayerUserAgent() const OVERRIDE;
+
+  virtual bool mediaPlayerNeedsSiteSpecificHacks() const OVERRIDE;
+  virtual String mediaPlayerDocumentHost() const OVERRIDE;
 
   void loadTimerFired(Timer<HTMLMediaElement>*);
   void progressEventTimerFired(Timer<HTMLMediaElement>*);
