@@ -147,10 +147,8 @@ void ShadowRoot::setInnerHTML(const String& markup, ExceptionCode& ec) {
     replaceChildrenWithFragment(this, fragment.release(), ec);
 }
 
-DOMSelection* ShadowRoot::selection() {
-  if (document())
-    return document()->getSelection();
-  return 0;
+DOMSelection* ShadowRoot::selection() const {
+  return getSelection();
 }
 
 bool ShadowRoot::childTypeAllowed(NodeType type) const {
