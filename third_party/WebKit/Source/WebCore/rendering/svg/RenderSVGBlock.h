@@ -34,6 +34,9 @@ class RenderSVGBlock : public RenderBlock {
 
   virtual LayoutRect visualOverflowRect() const;
 
+ protected:
+  virtual void willBeDestroyed() OVERRIDE;
+
  private:
   virtual void setStyle(PassRefPtr<RenderStyle>);
   virtual void updateBoxModelInfoFromStyle();
@@ -41,7 +44,6 @@ class RenderSVGBlock : public RenderBlock {
   virtual void absoluteRects(Vector<IntRect>&,
                              const LayoutPoint& accumulatedOffset) const;
 
-  virtual void willBeDestroyed();
   virtual void styleWillChange(StyleDifference, const RenderStyle* newStyle);
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
   virtual void updateFromElement();

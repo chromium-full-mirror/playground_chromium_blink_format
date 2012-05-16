@@ -76,41 +76,11 @@ RenderSVGInlineText::RenderSVGInlineText(Node* n, PassRefPtr<StringImpl> string)
       m_scalingFactor(1),
       m_layoutAttributes(this) {}
 
-void RenderSVGInlineText::willBeDestroyed() {
-  RenderSVGText* textRenderer =
-      RenderSVGText::locateRenderSVGTextAncestor(this);
-  if (!textRenderer) {
-    RenderText::willBeDestroyed();
-    return;
-  }
-
-  Vector<SVGTextLayoutAttributes*> affectedAttributes;
-  textRenderer->layoutAttributesWillBeDestroyed(this, affectedAttributes);
-
-  RenderText::willBeDestroyed();
-  if (affectedAttributes.isEmpty())
-    return;
-
-  if (!documentBeingDestroyed())
-    textRenderer->rebuildLayoutAttributes(affectedAttributes);
-}
-
 void RenderSVGInlineText::setTextInternal(PassRefPtr<StringImpl> text) {
   RenderText::setTextInternal(text);
-
-  // When the underlying text content changes, call both textDOMChanged() &
-  // layoutAttributesChanged()
-  // The former will clear the SVGTextPositioningElement cache, which depends on
-  // the textLength() of
-  // the RenderSVGInlineText objects, and thus needs to be rebuild. The latter
-  // will assure that the
-  // SVGTextLayoutAttributes associated with the RenderSVGInlineText will be
-  // updated.
   if (RenderSVGText* textRenderer =
-          RenderSVGText::locateRenderSVGTextAncestor(this)) {
-    textRenderer->invalidateTextPositioningElements();
-    textRenderer->layoutAttributesChanged(this);
-  }
+          RenderSVGText::locateRenderSVGTextAncestor(this))
+    textRenderer->subtreeTextDidChange(this);
 }
 
 void RenderSVGInlineText::styleDidChange(StyleDifference diff,
@@ -136,7 +106,7 @@ void RenderSVGInlineText::styleDidChange(StyleDifference diff,
   // The text metrics may be influenced by style changes.
   if (RenderSVGText* textRenderer =
           RenderSVGText::locateRenderSVGTextAncestor(this))
-    textRenderer->layoutAttributesChanged(this);
+    textRenderer->subtreeStyleDidChange(this);
 }
 
 InlineTextBox* RenderSVGInlineText::createTextBox() {
