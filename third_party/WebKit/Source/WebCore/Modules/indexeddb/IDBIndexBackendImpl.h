@@ -164,6 +164,9 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                                     PassRefPtr<IDBKeyRange>,
                                     PassRefPtr<IDBCallbacks>);
 
+  PassRefPtr<IDBBackingStore> backingStore() const { return m_backingStore; }
+  int64_t databaseId() const { return m_databaseId; }
+
   static const int64_t InvalidId = 0;
 
   RefPtr<IDBBackingStore> m_backingStore;

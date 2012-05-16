@@ -69,7 +69,6 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
     return m_id;
   }
   void setId(int64_t id) { m_id = id; }
-  int64_t databaseId() const { return m_databaseId; }
 
   virtual String name() const { return m_name; }
   virtual String keyPath() const { return m_keyPath; }
@@ -199,6 +198,9 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   static void revertAutoIncrementKeyCache(
       ScriptExecutionContext*,
       PassRefPtr<IDBObjectStoreBackendImpl>);
+
+  PassRefPtr<IDBBackingStore> backingStore() const { return m_backingStore; }
+  int64_t databaseId() const { return m_databaseId; }
 
   RefPtr<IDBBackingStore> m_backingStore;
 
