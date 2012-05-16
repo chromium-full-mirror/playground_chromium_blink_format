@@ -3120,6 +3120,7 @@ void WebPage::drawRectToPDF(uint64_t frameID,
 
   RetainPtr<CFMutableDataRef> pdfPageData(AdoptCF, CFDataCreateMutable(0, 0));
 
+#if USE(CG)
   if (coreFrame) {
 #if PLATFORM(MAC)
     ASSERT(coreFrame->document()->printing() ||
@@ -3158,6 +3159,7 @@ void WebPage::drawRectToPDF(uint64_t frameID,
     CGPDFContextEndPage(context.get());
     CGPDFContextClose(context.get());
   }
+#endif
 
   send(Messages::WebPageProxy::DataCallback(
       CoreIPC::DataReference(CFDataGetBytePtr(pdfPageData.get()),
@@ -3175,6 +3177,7 @@ void WebPage::drawPagesToPDF(uint64_t frameID,
 
   RetainPtr<CFMutableDataRef> pdfPageData(AdoptCF, CFDataCreateMutable(0, 0));
 
+#if USE(CG)
   if (coreFrame) {
 #if PLATFORM(MAC)
     ASSERT(coreFrame->document()->printing() ||
@@ -3225,6 +3228,7 @@ void WebPage::drawPagesToPDF(uint64_t frameID,
     }
     CGPDFContextClose(context.get());
   }
+#endif
 
   send(Messages::WebPageProxy::DataCallback(
       CoreIPC::DataReference(CFDataGetBytePtr(pdfPageData.get()),
