@@ -796,7 +796,7 @@ CollapsedBorderValue RenderTableCell::computeCollapsedBeforeBorder(
       return result;
 
     // (6) Previous row group's after border.
-    currSection = table->sectionAbove(currSection);
+    currSection = table->sectionAbove(currSection, SkipEmptySections);
     if (currSection) {
       result =
           chooseBorder(CollapsedBorderValue(
@@ -945,7 +945,7 @@ CollapsedBorderValue RenderTableCell::computeCollapsedAfterBorder(
       return result;
 
     // (6) Following row group's before border.
-    currSection = table->sectionBelow(currSection);
+    currSection = table->sectionBelow(currSection, SkipEmptySections);
     if (currSection) {
       result = chooseBorder(
           result, CollapsedBorderValue(
