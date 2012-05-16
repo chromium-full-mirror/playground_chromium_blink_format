@@ -230,6 +230,10 @@ struct _Ewk_View_Smart_Class {
                                      const char* defaultValue,
                                      char** value);
   Eina_Bool (*should_interrupt_javascript)(Ewk_View_Smart_Data* sd);
+  uint64_t (*exceeded_application_cache_quota)(Ewk_View_Smart_Data* sd,
+                                               Ewk_Security_Origin* origin,
+                                               int64_t defaultOriginQuota,
+                                               int64_t totalSpaceNeeded);
   uint64_t (*exceeded_database_quota)(Ewk_View_Smart_Data* sd,
                                       Evas_Object* frame,
                                       const char* databaseName,
@@ -252,7 +256,7 @@ struct _Ewk_View_Smart_Class {
  * The version you have to put into the version field
  * in the @a Ewk_View_Smart_Class structure.
  */
-#define EWK_VIEW_SMART_CLASS_VERSION 4UL
+#define EWK_VIEW_SMART_CLASS_VERSION 5UL
 
 /**
  * Initializes a whole @a Ewk_View_Smart_Class structure.
