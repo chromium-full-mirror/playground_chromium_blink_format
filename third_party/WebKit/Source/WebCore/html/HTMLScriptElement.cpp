@@ -66,21 +66,19 @@ void HTMLScriptElement::childrenChanged(bool changedByParser,
   ScriptElement::childrenChanged();
 }
 
-void HTMLScriptElement::parseAttribute(Attribute* attr) {
-  const QualifiedName& attrName = attr->name();
-
-  if (attrName == srcAttr)
-    handleSourceAttribute(attr->value());
-  else if (attr->name() == asyncAttr)
+void HTMLScriptElement::parseAttribute(const Attribute& attribute) {
+  if (attribute.name() == srcAttr)
+    handleSourceAttribute(attribute.value());
+  else if (attribute.name() == asyncAttr)
     handleAsyncAttribute();
-  else if (attrName == onloadAttr)
+  else if (attribute.name() == onloadAttr)
     setAttributeEventListener(eventNames().loadEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onbeforeloadAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onbeforeloadAttr)
     setAttributeEventListener(eventNames().beforeloadEvent,
-                              createAttributeEventListener(this, attr));
+                              createAttributeEventListener(this, attribute));
   else
-    HTMLElement::parseAttribute(attr);
+    HTMLElement::parseAttribute(attribute);
 }
 
 Node::InsertionNotificationRequest HTMLScriptElement::insertedInto(

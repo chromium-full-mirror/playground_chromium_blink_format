@@ -79,11 +79,11 @@ void HTMLContentElement::setSelect(const AtomicString& selectValue) {
   setAttribute(selectAttr, selectValue);
 }
 
-void HTMLContentElement::parseAttribute(Attribute* attr) {
-  if (attr->name() == selectAttr) {
+void HTMLContentElement::parseAttribute(const Attribute& attribute) {
+  if (attribute.name() == selectAttr) {
     if (ShadowRoot* root = shadowTreeRootNode())
       root->owner()->setNeedsRedistributing();
   } else
-    InsertionPoint::parseAttribute(attr);
+    InsertionPoint::parseAttribute(attribute);
 }
 }

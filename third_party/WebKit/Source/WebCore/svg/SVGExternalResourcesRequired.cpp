@@ -28,9 +28,9 @@
 
 namespace WebCore {
 
-bool SVGExternalResourcesRequired::parseAttribute(Attribute* attr) {
-  if (attr->name() == SVGNames::externalResourcesRequiredAttr) {
-    setExternalResourcesRequiredBaseValue(attr->value() == "true");
+bool SVGExternalResourcesRequired::parseAttribute(const Attribute& attribute) {
+  if (attribute.name() == SVGNames::externalResourcesRequiredAttr) {
+    setExternalResourcesRequiredBaseValue(attribute.value() == "true");
     return true;
   }
 

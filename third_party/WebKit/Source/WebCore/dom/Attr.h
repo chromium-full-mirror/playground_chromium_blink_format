@@ -100,7 +100,7 @@ class Attr : public ContainerNode {
     return namespaceURI();
   }
 
-  Attribute* elementAttribute();
+  Attribute& elementAttribute();
 
   // Attr wraps either an element/name, or a name/value pair (when it's a
   // standalone Node.)

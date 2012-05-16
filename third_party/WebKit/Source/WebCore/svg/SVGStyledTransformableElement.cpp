@@ -105,15 +105,15 @@ bool SVGStyledTransformableElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGStyledTransformableElement::parseAttribute(Attribute* attr) {
-  if (!isSupportedAttribute(attr->name())) {
-    SVGStyledLocatableElement::parseAttribute(attr);
+void SVGStyledTransformableElement::parseAttribute(const Attribute& attribute) {
+  if (!isSupportedAttribute(attribute.name())) {
+    SVGStyledLocatableElement::parseAttribute(attribute);
     return;
   }
 
-  if (attr->name() == SVGNames::transformAttr) {
+  if (attribute.name() == SVGNames::transformAttr) {
     SVGTransformList newList;
-    newList.parse(attr->value());
+    newList.parse(attribute.value());
     detachAnimatedTransformListWrappers(newList.size());
     setTransformBaseValue(newList);
     return;

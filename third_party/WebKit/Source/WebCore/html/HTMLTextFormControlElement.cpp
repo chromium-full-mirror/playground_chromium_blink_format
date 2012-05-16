@@ -438,17 +438,17 @@ void HTMLTextFormControlElement::selectionChanged(bool userTriggered) {
   }
 }
 
-void HTMLTextFormControlElement::parseAttribute(Attribute* attr) {
-  if (attr->name() == placeholderAttr)
+void HTMLTextFormControlElement::parseAttribute(const Attribute& attribute) {
+  if (attribute.name() == placeholderAttr)
     updatePlaceholderVisibility(true);
-  else if (attr->name() == onselectAttr)
+  else if (attribute.name() == onselectAttr)
     setAttributeEventListener(eventNames().selectEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attr->name() == onchangeAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onchangeAttr)
     setAttributeEventListener(eventNames().changeEvent,
-                              createAttributeEventListener(this, attr));
+                              createAttributeEventListener(this, attribute));
   else
-    HTMLFormControlElementWithState::parseAttribute(attr);
+    HTMLFormControlElementWithState::parseAttribute(attribute);
 }
 
 void HTMLTextFormControlElement::notifyFormStateChanged() {

@@ -109,17 +109,17 @@ bool SVGTests::isValid() const {
   return true;
 }
 
-bool SVGTests::parseAttribute(Attribute* attr) {
-  if (attr->name() == SVGNames::requiredFeaturesAttr) {
-    m_requiredFeatures.value.reset(attr->value());
+bool SVGTests::parseAttribute(const Attribute& attribute) {
+  if (attribute.name() == SVGNames::requiredFeaturesAttr) {
+    m_requiredFeatures.value.reset(attribute.value());
     return true;
   }
-  if (attr->name() == SVGNames::requiredExtensionsAttr) {
-    m_requiredExtensions.value.reset(attr->value());
+  if (attribute.name() == SVGNames::requiredExtensionsAttr) {
+    m_requiredExtensions.value.reset(attribute.value());
     return true;
   }
-  if (attr->name() == SVGNames::systemLanguageAttr) {
-    m_systemLanguage.value.reset(attr->value());
+  if (attribute.name() == SVGNames::systemLanguageAttr) {
+    m_systemLanguage.value.reset(attribute.value());
     return true;
   }
 

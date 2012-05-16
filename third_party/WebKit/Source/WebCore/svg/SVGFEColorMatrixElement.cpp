@@ -77,27 +77,27 @@ bool SVGFEColorMatrixElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGFEColorMatrixElement::parseAttribute(Attribute* attr) {
-  if (!isSupportedAttribute(attr->name())) {
-    SVGFilterPrimitiveStandardAttributes::parseAttribute(attr);
+void SVGFEColorMatrixElement::parseAttribute(const Attribute& attribute) {
+  if (!isSupportedAttribute(attribute.name())) {
+    SVGFilterPrimitiveStandardAttributes::parseAttribute(attribute);
     return;
   }
 
-  const AtomicString& value = attr->value();
-  if (attr->name() == SVGNames::typeAttr) {
+  const AtomicString& value = attribute.value();
+  if (attribute.name() == SVGNames::typeAttr) {
     ColorMatrixType propertyValue =
-        SVGPropertyTraits<ColorMatrixType>::fromString(attr->value());
+        SVGPropertyTraits<ColorMatrixType>::fromString(attribute.value());
     if (propertyValue > 0)
       setTypeBaseValue(propertyValue);
     return;
   }
 
-  if (attr->name() == SVGNames::inAttr) {
+  if (attribute.name() == SVGNames::inAttr) {
     setIn1BaseValue(value);
     return;
   }
 
-  if (attr->name() == SVGNames::valuesAttr) {
+  if (attribute.name() == SVGNames::valuesAttr) {
     SVGNumberList newList;
     newList.parse(value);
     detachAnimatedValuesListWrappers(newList.size());

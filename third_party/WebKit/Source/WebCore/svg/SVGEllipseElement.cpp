@@ -86,30 +86,30 @@ bool SVGEllipseElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGEllipseElement::parseAttribute(Attribute* attr) {
+void SVGEllipseElement::parseAttribute(const Attribute& attribute) {
   SVGParsingError parseError = NoError;
 
-  if (!isSupportedAttribute(attr->name()))
-    SVGStyledTransformableElement::parseAttribute(attr);
-  else if (attr->name() == SVGNames::cxAttr)
+  if (!isSupportedAttribute(attribute.name()))
+    SVGStyledTransformableElement::parseAttribute(attribute);
+  else if (attribute.name() == SVGNames::cxAttr)
     setCxBaseValue(
-        SVGLength::construct(LengthModeWidth, attr->value(), parseError));
-  else if (attr->name() == SVGNames::cyAttr)
+        SVGLength::construct(LengthModeWidth, attribute.value(), parseError));
+  else if (attribute.name() == SVGNames::cyAttr)
     setCyBaseValue(
-        SVGLength::construct(LengthModeHeight, attr->value(), parseError));
-  else if (attr->name() == SVGNames::rxAttr)
-    setRxBaseValue(SVGLength::construct(LengthModeWidth, attr->value(),
+        SVGLength::construct(LengthModeHeight, attribute.value(), parseError));
+  else if (attribute.name() == SVGNames::rxAttr)
+    setRxBaseValue(SVGLength::construct(LengthModeWidth, attribute.value(),
                                         parseError, ForbidNegativeLengths));
-  else if (attr->name() == SVGNames::ryAttr)
-    setRyBaseValue(SVGLength::construct(LengthModeHeight, attr->value(),
+  else if (attribute.name() == SVGNames::ryAttr)
+    setRyBaseValue(SVGLength::construct(LengthModeHeight, attribute.value(),
                                         parseError, ForbidNegativeLengths));
-  else if (SVGTests::parseAttribute(attr) ||
-           SVGLangSpace::parseAttribute(attr) ||
-           SVGExternalResourcesRequired::parseAttribute(attr)) {
+  else if (SVGTests::parseAttribute(attribute) ||
+           SVGLangSpace::parseAttribute(attribute) ||
+           SVGExternalResourcesRequired::parseAttribute(attribute)) {
   } else
     ASSERT_NOT_REACHED();
 
-  reportAttributeParsingError(parseError, attr);
+  reportAttributeParsingError(parseError, attribute);
 }
 
 void SVGEllipseElement::svgAttributeChanged(const QualifiedName& attrName) {

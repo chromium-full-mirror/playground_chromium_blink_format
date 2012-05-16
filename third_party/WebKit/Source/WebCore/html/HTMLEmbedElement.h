@@ -36,9 +36,10 @@ class HTMLEmbedElement : public HTMLPlugInImageElement {
  private:
   HTMLEmbedElement(const QualifiedName&, Document*, bool createdByParser);
 
-  virtual void parseAttribute(Attribute*) OVERRIDE;
+  virtual void parseAttribute(const Attribute&) OVERRIDE;
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
-  virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) OVERRIDE;
+  virtual void collectStyleForAttribute(const Attribute&,
+                                        StylePropertySet*) OVERRIDE;
 
   virtual bool rendererIsNeeded(const NodeRenderingContext&);
 

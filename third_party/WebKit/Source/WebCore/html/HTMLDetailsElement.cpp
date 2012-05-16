@@ -129,14 +129,14 @@ Element* HTMLDetailsElement::findMainSummary() const {
       ->fallbackSummary();
 }
 
-void HTMLDetailsElement::parseAttribute(Attribute* attr) {
-  if (attr->name() == openAttr) {
+void HTMLDetailsElement::parseAttribute(const Attribute& attribute) {
+  if (attribute.name() == openAttr) {
     bool oldValue = m_isOpen;
-    m_isOpen = !attr->value().isNull();
+    m_isOpen = !attribute.isNull();
     if (oldValue != m_isOpen)
       reattachIfAttached();
   } else
-    HTMLElement::parseAttribute(attr);
+    HTMLElement::parseAttribute(attribute);
 }
 
 bool HTMLDetailsElement::childShouldCreateRenderer(

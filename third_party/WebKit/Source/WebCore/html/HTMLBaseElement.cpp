@@ -43,8 +43,8 @@ PassRefPtr<HTMLBaseElement> HTMLBaseElement::create(
   return adoptRef(new HTMLBaseElement(tagName, document));
 }
 
-void HTMLBaseElement::parseAttribute(Attribute* attribute) {
-  if (attribute->name() == hrefAttr || attribute->name() == targetAttr)
+void HTMLBaseElement::parseAttribute(const Attribute& attribute) {
+  if (attribute.name() == hrefAttr || attribute.name() == targetAttr)
     document()->processBaseElement();
   else
     HTMLElement::parseAttribute(attribute);

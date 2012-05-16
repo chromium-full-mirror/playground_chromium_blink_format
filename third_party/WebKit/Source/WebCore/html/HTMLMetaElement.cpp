@@ -43,15 +43,15 @@ PassRefPtr<HTMLMetaElement> HTMLMetaElement::create(
   return adoptRef(new HTMLMetaElement(tagName, document));
 }
 
-void HTMLMetaElement::parseAttribute(Attribute* attr) {
-  if (attr->name() == http_equivAttr)
+void HTMLMetaElement::parseAttribute(const Attribute& attribute) {
+  if (attribute.name() == http_equivAttr)
     process();
-  else if (attr->name() == contentAttr)
+  else if (attribute.name() == contentAttr)
     process();
-  else if (attr->name() == nameAttr) {
+  else if (attribute.name() == nameAttr) {
     // Do nothing
   } else
-    HTMLElement::parseAttribute(attr);
+    HTMLElement::parseAttribute(attribute);
 }
 
 Node::InsertionNotificationRequest HTMLMetaElement::insertedInto(

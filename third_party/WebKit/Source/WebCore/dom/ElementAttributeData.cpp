@@ -184,7 +184,7 @@ void ElementAttributeData::addAttribute(
   m_attributes.append(attribute);
 
   if (element && inUpdateStyleAttribute == NotInUpdateStyleAttribute)
-    element->didAddAttribute(const_cast<Attribute*>(&attribute));
+    element->didAddAttribute(attribute);
 }
 
 void ElementAttributeData::removeAttribute(
@@ -287,7 +287,7 @@ void ElementAttributeData::setAttributes(const ElementAttributeData& other,
   clearAttributes(element);
   m_attributes = other.m_attributes;
   for (unsigned i = 0; i < m_attributes.size(); ++i)
-    element->attributeChanged(&m_attributes[i]);
+    element->attributeChanged(m_attributes[i]);
 }
 
 void ElementAttributeData::clearAttributes(Element* element) {
@@ -305,7 +305,7 @@ void ElementAttributeData::replaceAttribute(size_t index,
   element->willModifyAttribute(attribute.name(), m_attributes[index].value(),
                                attribute.value());
   m_attributes[index] = attribute;
-  element->didModifyAttribute(const_cast<Attribute*>(&attribute));
+  element->didModifyAttribute(attribute);
 }
 
 PassRefPtr<Attr> ElementAttributeData::getAttributeNode(

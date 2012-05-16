@@ -39,7 +39,7 @@ class HTMLDetailsElement : public HTMLElement {
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
   virtual bool childShouldCreateRenderer(
       const NodeRenderingContext&) const OVERRIDE;
-  virtual void parseAttribute(Attribute*) OVERRIDE;
+  virtual void parseAttribute(const Attribute&) OVERRIDE;
 
   void createShadowSubtree();
 

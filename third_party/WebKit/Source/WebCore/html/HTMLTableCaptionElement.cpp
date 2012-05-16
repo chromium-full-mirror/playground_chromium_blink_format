@@ -54,12 +54,13 @@ bool HTMLTableCaptionElement::isPresentationAttribute(
 }
 
 void HTMLTableCaptionElement::collectStyleForAttribute(
-    Attribute* attr,
+    const Attribute& attribute,
     StylePropertySet* style) {
-  if (attr->name() == alignAttr) {
-    if (!attr->isEmpty())
-      addPropertyToAttributeStyle(style, CSSPropertyCaptionSide, attr->value());
+  if (attribute.name() == alignAttr) {
+    if (!attribute.isEmpty())
+      addPropertyToAttributeStyle(style, CSSPropertyCaptionSide,
+                                  attribute.value());
   } else
-    HTMLElement::collectStyleForAttribute(attr, style);
+    HTMLElement::collectStyleForAttribute(attribute, style);
 }
 }

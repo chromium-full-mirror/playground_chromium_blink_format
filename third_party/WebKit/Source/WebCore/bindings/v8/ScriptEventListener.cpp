@@ -48,11 +48,11 @@ static const String& eventParameterName(bool isSVGEvent) {
   return isSVGEvent ? evtString : eventString;
 }
 
-PassRefPtr<V8LazyEventListener> createAttributeEventListener(Node* node,
-                                                             Attribute* attr) {
+PassRefPtr<V8LazyEventListener> createAttributeEventListener(
+    Node* node,
+    const Attribute& attribute) {
   ASSERT(node);
-  ASSERT(attr);
-  if (attr->isNull())
+  if (attribute.isNull())
     return 0;
 
   // FIXME: Very strange: we initialize zero-based number with '1'.
@@ -68,19 +68,19 @@ PassRefPtr<V8LazyEventListener> createAttributeEventListener(Node* node,
     sourceURL = node->document()->url().string();
   }
 
-  return V8LazyEventListener::create(attr->localName().string(),
+  return V8LazyEventListener::create(attribute.localName().string(),
                                      eventParameterName(node->isSVGElement()),
-                                     attr->value(), sourceURL, position, node,
-                                     WorldContextHandle(UseMainWorld));
+                                     attribute.value(), sourceURL, position,
+                                     node, WorldContextHandle(UseMainWorld));
 }
 
-PassRefPtr<V8LazyEventListener> createAttributeEventListener(Frame* frame,
-                                                             Attribute* attr) {
+PassRefPtr<V8LazyEventListener> createAttributeEventListener(
+    Frame* frame,
+    const Attribute& attribute) {
   if (!frame)
     return 0;
 
-  ASSERT(attr);
-  if (attr->isNull())
+  if (attribute.isNull())
     return 0;
 
   ScriptController* scriptController = frame->script();
@@ -91,8 +91,8 @@ PassRefPtr<V8LazyEventListener> createAttributeEventListener(Frame* frame,
   String sourceURL = frame->document()->url().string();
 
   return V8LazyEventListener::create(
-      attr->localName().string(),
-      eventParameterName(frame->document()->isSVGDocument()), attr->value(),
+      attribute.localName().string(),
+      eventParameterName(frame->document()->isSVGDocument()), attribute.value(),
       sourceURL, position, 0, WorldContextHandle(UseMainWorld));
 }
 

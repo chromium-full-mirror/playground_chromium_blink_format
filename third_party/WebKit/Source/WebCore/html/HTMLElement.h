@@ -122,12 +122,13 @@ class HTMLElement : public StyledElement {
                            CSSPropertyID,
                            const String& color);
 
-  void applyAlignmentAttributeToStyle(Attribute*, StylePropertySet*);
-  void applyBorderAttributeToStyle(Attribute*, StylePropertySet*);
+  void applyAlignmentAttributeToStyle(const Attribute&, StylePropertySet*);
+  void applyBorderAttributeToStyle(const Attribute&, StylePropertySet*);
 
-  virtual void parseAttribute(Attribute*) OVERRIDE;
+  virtual void parseAttribute(const Attribute&) OVERRIDE;
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
-  virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) OVERRIDE;
+  virtual void collectStyleForAttribute(const Attribute&,
+                                        StylePropertySet*) OVERRIDE;
 
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,
@@ -140,14 +141,14 @@ class HTMLElement : public StyledElement {
  private:
   virtual String nodeName() const;
 
-  void mapLanguageAttributeToLocale(Attribute*, StylePropertySet*);
+  void mapLanguageAttributeToLocale(const Attribute&, StylePropertySet*);
 
   virtual HTMLFormElement* virtualForm() const;
 
   Node* insertAdjacent(const String& where, Node* newChild, ExceptionCode&);
   PassRefPtr<DocumentFragment> textToFragment(const String&, ExceptionCode&);
 
-  void dirAttributeChanged(Attribute*);
+  void dirAttributeChanged(const Attribute&);
   void adjustDirectionalityIfNeededAfterChildAttributeChanged(Element* child);
   void adjustDirectionalityIfNeededAfterChildrenChanged(Node* beforeChange,
                                                         int childCountDelta);

@@ -78,25 +78,26 @@ bool SVGClipPathElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGClipPathElement::parseAttribute(Attribute* attr) {
-  if (!isSupportedAttribute(attr->name())) {
-    SVGStyledTransformableElement::parseAttribute(attr);
+void SVGClipPathElement::parseAttribute(const Attribute& attribute) {
+  if (!isSupportedAttribute(attribute.name())) {
+    SVGStyledTransformableElement::parseAttribute(attribute);
     return;
   }
 
-  if (attr->name() == SVGNames::clipPathUnitsAttr) {
+  if (attribute.name() == SVGNames::clipPathUnitsAttr) {
     SVGUnitTypes::SVGUnitType propertyValue =
-        SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(attr->value());
+        SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(
+            attribute.value());
     if (propertyValue > 0)
       setClipPathUnitsBaseValue(propertyValue);
     return;
   }
 
-  if (SVGTests::parseAttribute(attr))
+  if (SVGTests::parseAttribute(attribute))
     return;
-  if (SVGLangSpace::parseAttribute(attr))
+  if (SVGLangSpace::parseAttribute(attribute))
     return;
-  if (SVGExternalResourcesRequired::parseAttribute(attr))
+  if (SVGExternalResourcesRequired::parseAttribute(attribute))
     return;
 
   ASSERT_NOT_REACHED();

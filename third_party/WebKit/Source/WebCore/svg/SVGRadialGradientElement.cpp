@@ -91,30 +91,30 @@ bool SVGRadialGradientElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGRadialGradientElement::parseAttribute(Attribute* attr) {
+void SVGRadialGradientElement::parseAttribute(const Attribute& attribute) {
   SVGParsingError parseError = NoError;
 
-  if (!isSupportedAttribute(attr->name()))
-    SVGGradientElement::parseAttribute(attr);
-  else if (attr->name() == SVGNames::cxAttr)
+  if (!isSupportedAttribute(attribute.name()))
+    SVGGradientElement::parseAttribute(attribute);
+  else if (attribute.name() == SVGNames::cxAttr)
     setCxBaseValue(
-        SVGLength::construct(LengthModeWidth, attr->value(), parseError));
-  else if (attr->name() == SVGNames::cyAttr)
+        SVGLength::construct(LengthModeWidth, attribute.value(), parseError));
+  else if (attribute.name() == SVGNames::cyAttr)
     setCyBaseValue(
-        SVGLength::construct(LengthModeHeight, attr->value(), parseError));
-  else if (attr->name() == SVGNames::rAttr)
-    setRBaseValue(SVGLength::construct(LengthModeOther, attr->value(),
+        SVGLength::construct(LengthModeHeight, attribute.value(), parseError));
+  else if (attribute.name() == SVGNames::rAttr)
+    setRBaseValue(SVGLength::construct(LengthModeOther, attribute.value(),
                                        parseError, ForbidNegativeLengths));
-  else if (attr->name() == SVGNames::fxAttr)
+  else if (attribute.name() == SVGNames::fxAttr)
     setFxBaseValue(
-        SVGLength::construct(LengthModeWidth, attr->value(), parseError));
-  else if (attr->name() == SVGNames::fyAttr)
+        SVGLength::construct(LengthModeWidth, attribute.value(), parseError));
+  else if (attribute.name() == SVGNames::fyAttr)
     setFyBaseValue(
-        SVGLength::construct(LengthModeHeight, attr->value(), parseError));
+        SVGLength::construct(LengthModeHeight, attribute.value(), parseError));
   else
     ASSERT_NOT_REACHED();
 
-  reportAttributeParsingError(parseError, attr);
+  reportAttributeParsingError(parseError, attribute);
 }
 
 void SVGRadialGradientElement::svgAttributeChanged(

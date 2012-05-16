@@ -141,7 +141,7 @@ class SVGSVGElement : public SVGStyledLocatableElement,
 
   virtual bool isSVG() const { return true; }
 
-  virtual void parseAttribute(Attribute*) OVERRIDE;
+  virtual void parseAttribute(const Attribute&) OVERRIDE;
 
   virtual bool rendererIsNeeded(const NodeRenderingContext& context) {
     return StyledElement::rendererIsNeeded(context);

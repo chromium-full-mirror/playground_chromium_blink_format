@@ -61,14 +61,14 @@ bool SVGFETileElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGFETileElement::parseAttribute(Attribute* attr) {
-  if (!isSupportedAttribute(attr->name())) {
-    SVGFilterPrimitiveStandardAttributes::parseAttribute(attr);
+void SVGFETileElement::parseAttribute(const Attribute& attribute) {
+  if (!isSupportedAttribute(attribute.name())) {
+    SVGFilterPrimitiveStandardAttributes::parseAttribute(attribute);
     return;
   }
 
-  if (attr->name() == SVGNames::inAttr) {
-    setIn1BaseValue(attr->value());
+  if (attribute.name() == SVGNames::inAttr) {
+    setIn1BaseValue(attribute.value());
     return;
   }
 

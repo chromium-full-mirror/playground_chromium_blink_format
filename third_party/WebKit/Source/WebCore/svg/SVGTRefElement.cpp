@@ -198,13 +198,13 @@ bool SVGTRefElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGTRefElement::parseAttribute(Attribute* attr) {
-  if (!isSupportedAttribute(attr->name())) {
-    SVGTextPositioningElement::parseAttribute(attr);
+void SVGTRefElement::parseAttribute(const Attribute& attribute) {
+  if (!isSupportedAttribute(attribute.name())) {
+    SVGTextPositioningElement::parseAttribute(attribute);
     return;
   }
 
-  if (SVGURIReference::parseAttribute(attr)) {
+  if (SVGURIReference::parseAttribute(attribute)) {
     return;
   }
 

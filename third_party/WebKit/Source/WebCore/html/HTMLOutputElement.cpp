@@ -61,11 +61,11 @@ bool HTMLOutputElement::supportsFocus() const {
   return Node::supportsFocus() && !disabled();
 }
 
-void HTMLOutputElement::parseAttribute(Attribute* attr) {
-  if (attr->name() == HTMLNames::forAttr)
-    setFor(attr->value());
+void HTMLOutputElement::parseAttribute(const Attribute& attribute) {
+  if (attribute.name() == HTMLNames::forAttr)
+    setFor(attribute.value());
   else
-    HTMLFormControlElement::parseAttribute(attr);
+    HTMLFormControlElement::parseAttribute(attribute);
 }
 
 DOMSettableTokenList* HTMLOutputElement::htmlFor() const {

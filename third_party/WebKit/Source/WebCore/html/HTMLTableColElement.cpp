@@ -53,21 +53,21 @@ bool HTMLTableColElement::isPresentationAttribute(
   return HTMLTablePartElement::isPresentationAttribute(name);
 }
 
-void HTMLTableColElement::collectStyleForAttribute(Attribute* attr,
+void HTMLTableColElement::collectStyleForAttribute(const Attribute& attribute,
                                                    StylePropertySet* style) {
-  if (attr->name() == widthAttr)
-    addHTMLLengthToStyle(style, CSSPropertyWidth, attr->value());
+  if (attribute.name() == widthAttr)
+    addHTMLLengthToStyle(style, CSSPropertyWidth, attribute.value());
   else
-    HTMLTablePartElement::collectStyleForAttribute(attr, style);
+    HTMLTablePartElement::collectStyleForAttribute(attribute, style);
 }
 
-void HTMLTableColElement::parseAttribute(Attribute* attr) {
-  if (attr->name() == spanAttr) {
-    m_span = !attr->isNull() ? attr->value().toInt() : 1;
+void HTMLTableColElement::parseAttribute(const Attribute& attribute) {
+  if (attribute.name() == spanAttr) {
+    m_span = !attribute.isNull() ? attribute.value().toInt() : 1;
     if (renderer() && renderer()->isTableCol())
       renderer()->updateFromElement();
-  } else if (attr->name() == widthAttr) {
-    if (!attr->value().isEmpty()) {
+  } else if (attribute.name() == widthAttr) {
+    if (!attribute.isEmpty()) {
       if (renderer() && renderer()->isTableCol()) {
         RenderTableCol* col = toRenderTableCol(renderer());
         int newWidth = width().toInt();
@@ -76,7 +76,7 @@ void HTMLTableColElement::parseAttribute(Attribute* attr) {
       }
     }
   } else
-    HTMLTablePartElement::parseAttribute(attr);
+    HTMLTablePartElement::parseAttribute(attribute);
 }
 
 StylePropertySet* HTMLTableColElement::additionalAttributeStyle() {

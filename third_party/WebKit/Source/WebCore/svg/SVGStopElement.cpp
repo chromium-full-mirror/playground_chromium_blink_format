@@ -61,14 +61,14 @@ bool SVGStopElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGStopElement::parseAttribute(Attribute* attr) {
-  if (!isSupportedAttribute(attr->name())) {
-    SVGStyledElement::parseAttribute(attr);
+void SVGStopElement::parseAttribute(const Attribute& attribute) {
+  if (!isSupportedAttribute(attribute.name())) {
+    SVGStyledElement::parseAttribute(attribute);
     return;
   }
 
-  if (attr->name() == SVGNames::offsetAttr) {
-    const String& value = attr->value();
+  if (attribute.name() == SVGNames::offsetAttr) {
+    const String& value = attribute.value();
     if (value.endsWith('%'))
       setOffsetBaseValue(value.left(value.length() - 1).toFloat() / 100.0f);
     else

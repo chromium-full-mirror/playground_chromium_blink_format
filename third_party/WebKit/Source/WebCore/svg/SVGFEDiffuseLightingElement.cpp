@@ -109,30 +109,30 @@ bool SVGFEDiffuseLightingElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGFEDiffuseLightingElement::parseAttribute(Attribute* attr) {
-  if (!isSupportedAttribute(attr->name()) ||
-      attr->name() == SVGNames::lighting_colorAttr) {
-    SVGFilterPrimitiveStandardAttributes::parseAttribute(attr);
+void SVGFEDiffuseLightingElement::parseAttribute(const Attribute& attribute) {
+  if (!isSupportedAttribute(attribute.name()) ||
+      attribute.name() == SVGNames::lighting_colorAttr) {
+    SVGFilterPrimitiveStandardAttributes::parseAttribute(attribute);
     return;
   }
 
-  const AtomicString& value = attr->value();
-  if (attr->name() == SVGNames::inAttr) {
+  const AtomicString& value = attribute.value();
+  if (attribute.name() == SVGNames::inAttr) {
     setIn1BaseValue(value);
     return;
   }
 
-  if (attr->name() == SVGNames::surfaceScaleAttr) {
+  if (attribute.name() == SVGNames::surfaceScaleAttr) {
     setSurfaceScaleBaseValue(value.toFloat());
     return;
   }
 
-  if (attr->name() == SVGNames::diffuseConstantAttr) {
+  if (attribute.name() == SVGNames::diffuseConstantAttr) {
     setDiffuseConstantBaseValue(value.toFloat());
     return;
   }
 
-  if (attr->name() == SVGNames::kernelUnitLengthAttr) {
+  if (attribute.name() == SVGNames::kernelUnitLengthAttr) {
     float x, y;
     if (parseNumberOptionalNumber(value, x, y)) {
       setKernelUnitLengthXBaseValue(x);

@@ -67,7 +67,7 @@ class StyledElement : public Element {
 
   const SpaceSplitString& classNames() const;
 
-  virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) {}
+  virtual void collectStyleForAttribute(const Attribute&, StylePropertySet*) {}
 
  protected:
   StyledElement(const QualifiedName& name,
@@ -75,8 +75,8 @@ class StyledElement : public Element {
                 ConstructionType type)
       : Element(name, document, type) {}
 
-  virtual void attributeChanged(Attribute*) OVERRIDE;
-  virtual void parseAttribute(Attribute*);
+  virtual void attributeChanged(const Attribute&) OVERRIDE;
+  virtual void parseAttribute(const Attribute&);
   virtual void copyNonAttributeProperties(const Element*);
 
   virtual bool isPresentationAttribute(const QualifiedName&) const {

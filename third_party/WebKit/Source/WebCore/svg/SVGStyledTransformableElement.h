@@ -60,7 +60,7 @@ class SVGStyledTransformableElement : public SVGStyledLocatableElement,
                                 ConstructionType = CreateSVGElement);
 
   bool isSupportedAttribute(const QualifiedName&);
-  virtual void parseAttribute(Attribute*) OVERRIDE;
+  virtual void parseAttribute(const Attribute&) OVERRIDE;
   virtual void svgAttributeChanged(const QualifiedName&);
 
   BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGStyledTransformableElement)

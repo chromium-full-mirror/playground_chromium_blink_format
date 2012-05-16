@@ -51,11 +51,11 @@ static const String& eventParameterName(bool isSVGEvent) {
   return isSVGEvent ? evtString : eventString;
 }
 
-PassRefPtr<JSLazyEventListener> createAttributeEventListener(Node* node,
-                                                             Attribute* attr) {
+PassRefPtr<JSLazyEventListener> createAttributeEventListener(
+    Node* node,
+    const Attribute& attribute) {
   ASSERT(node);
-  ASSERT(attr);
-  if (attr->isNull())
+  if (attribute.isNull())
     return 0;
 
   TextPosition position = TextPosition::minimumPosition();
@@ -74,17 +74,17 @@ PassRefPtr<JSLazyEventListener> createAttributeEventListener(Node* node,
   }
 
   return JSLazyEventListener::create(
-      attr->localName().string(), eventParameterName(node->isSVGElement()),
-      attr->value(), node, sourceURL, position, 0, mainThreadNormalWorld());
+      attribute.localName().string(), eventParameterName(node->isSVGElement()),
+      attribute.value(), node, sourceURL, position, 0, mainThreadNormalWorld());
 }
 
-PassRefPtr<JSLazyEventListener> createAttributeEventListener(Frame* frame,
-                                                             Attribute* attr) {
+PassRefPtr<JSLazyEventListener> createAttributeEventListener(
+    Frame* frame,
+    const Attribute& attribute) {
   if (!frame)
     return 0;
 
-  ASSERT(attr);
-  if (attr->isNull())
+  if (attribute.isNull())
     return 0;
 
   ScriptController* scriptController = frame->script();
@@ -95,9 +95,9 @@ PassRefPtr<JSLazyEventListener> createAttributeEventListener(Frame* frame,
   String sourceURL = frame->document()->url().string();
   JSObject* wrapper = toJSDOMWindow(frame, mainThreadNormalWorld());
   return JSLazyEventListener::create(
-      attr->localName().string(),
-      eventParameterName(frame->document()->isSVGDocument()), attr->value(), 0,
-      sourceURL, position, wrapper, mainThreadNormalWorld());
+      attribute.localName().string(),
+      eventParameterName(frame->document()->isSVGDocument()), attribute.value(),
+      0, sourceURL, position, wrapper, mainThreadNormalWorld());
 }
 
 String eventListenerHandlerBody(Document* document,

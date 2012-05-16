@@ -38,7 +38,8 @@ class HTMLTablePartElement : public HTMLElement {
       : HTMLElement(tagName, document) {}
 
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
-  virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) OVERRIDE;
+  virtual void collectStyleForAttribute(const Attribute&,
+                                        StylePropertySet*) OVERRIDE;
 
   HTMLTableElement* findParentTable() const;
 };

@@ -75,7 +75,7 @@ class HTMLTrackElement : public HTMLElement, public TextTrackClient {
   HTMLTrackElement(const QualifiedName&, Document*);
   virtual ~HTMLTrackElement();
 
-  virtual void parseAttribute(Attribute*) OVERRIDE;
+  virtual void parseAttribute(const Attribute&) OVERRIDE;
 
   virtual InsertionNotificationRequest insertedInto(Node*) OVERRIDE;
 

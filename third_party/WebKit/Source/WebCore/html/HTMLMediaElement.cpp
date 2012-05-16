@@ -355,25 +355,21 @@ bool HTMLMediaElement::isMouseFocusable() const {
   return false;
 }
 
-void HTMLMediaElement::parseAttribute(Attribute* attr) {
-  const QualifiedName& attrName = attr->name();
-
-  if (attrName == srcAttr) {
+void HTMLMediaElement::parseAttribute(const Attribute& attribute) {
+  if (attribute.name() == srcAttr) {
     // Trigger a reload, as long as the 'src' attribute is present.
     if (fastHasAttribute(srcAttr))
       scheduleLoad(MediaResource);
-  } else if (attrName == controlsAttr)
+  } else if (attribute.name() == controlsAttr)
     configureMediaControls();
 #if PLATFORM(MAC)
-  else if (attrName == loopAttr)
+  else if (attribute.name() == loopAttr)
     updateDisableSleep();
 #endif
-  else if (attrName == preloadAttr) {
-    String value = attr->value();
-
-    if (equalIgnoringCase(value, "none"))
+  else if (attribute.name() == preloadAttr) {
+    if (equalIgnoringCase(attribute.value(), "none"))
       m_preload = MediaPlayer::None;
-    else if (equalIgnoringCase(value, "metadata"))
+    else if (equalIgnoringCase(attribute.value(), "metadata"))
       m_preload = MediaPlayer::MetaData;
     else {
       // The spec does not define an "invalid value default" but "auto" is
@@ -387,85 +383,85 @@ void HTMLMediaElement::parseAttribute(Attribute* attr) {
     if (!autoplay() && m_player)
       m_player->setPreload(m_preload);
 
-  } else if (attrName == mediagroupAttr)
-    setMediaGroup(attr->value());
-  else if (attrName == onabortAttr)
+  } else if (attribute.name() == mediagroupAttr)
+    setMediaGroup(attribute.value());
+  else if (attribute.name() == onabortAttr)
     setAttributeEventListener(eventNames().abortEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onbeforeloadAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onbeforeloadAttr)
     setAttributeEventListener(eventNames().beforeloadEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == oncanplayAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == oncanplayAttr)
     setAttributeEventListener(eventNames().canplayEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == oncanplaythroughAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == oncanplaythroughAttr)
     setAttributeEventListener(eventNames().canplaythroughEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == ondurationchangeAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == ondurationchangeAttr)
     setAttributeEventListener(eventNames().durationchangeEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onemptiedAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onemptiedAttr)
     setAttributeEventListener(eventNames().emptiedEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onendedAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onendedAttr)
     setAttributeEventListener(eventNames().endedEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onerrorAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onerrorAttr)
     setAttributeEventListener(eventNames().errorEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onloadeddataAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onloadeddataAttr)
     setAttributeEventListener(eventNames().loadeddataEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onloadedmetadataAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onloadedmetadataAttr)
     setAttributeEventListener(eventNames().loadedmetadataEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onloadstartAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onloadstartAttr)
     setAttributeEventListener(eventNames().loadstartEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onpauseAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onpauseAttr)
     setAttributeEventListener(eventNames().pauseEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onplayAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onplayAttr)
     setAttributeEventListener(eventNames().playEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onplayingAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onplayingAttr)
     setAttributeEventListener(eventNames().playingEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onprogressAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onprogressAttr)
     setAttributeEventListener(eventNames().progressEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onratechangeAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onratechangeAttr)
     setAttributeEventListener(eventNames().ratechangeEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onseekedAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onseekedAttr)
     setAttributeEventListener(eventNames().seekedEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onseekingAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onseekingAttr)
     setAttributeEventListener(eventNames().seekingEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onstalledAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onstalledAttr)
     setAttributeEventListener(eventNames().stalledEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onsuspendAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onsuspendAttr)
     setAttributeEventListener(eventNames().suspendEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == ontimeupdateAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == ontimeupdateAttr)
     setAttributeEventListener(eventNames().timeupdateEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onvolumechangeAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onvolumechangeAttr)
     setAttributeEventListener(eventNames().volumechangeEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onwaitingAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onwaitingAttr)
     setAttributeEventListener(eventNames().waitingEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onwebkitbeginfullscreenAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onwebkitbeginfullscreenAttr)
     setAttributeEventListener(eventNames().webkitbeginfullscreenEvent,
-                              createAttributeEventListener(this, attr));
-  else if (attrName == onwebkitendfullscreenAttr)
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onwebkitendfullscreenAttr)
     setAttributeEventListener(eventNames().webkitendfullscreenEvent,
-                              createAttributeEventListener(this, attr));
+                              createAttributeEventListener(this, attribute));
   else
-    HTMLElement::parseAttribute(attr);
+    HTMLElement::parseAttribute(attribute);
 }
 
 void HTMLMediaElement::finishParsingChildren() {

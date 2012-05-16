@@ -89,39 +89,40 @@ bool SVGGradientElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGGradientElement::parseAttribute(Attribute* attr) {
-  if (!isSupportedAttribute(attr->name())) {
-    SVGStyledElement::parseAttribute(attr);
+void SVGGradientElement::parseAttribute(const Attribute& attribute) {
+  if (!isSupportedAttribute(attribute.name())) {
+    SVGStyledElement::parseAttribute(attribute);
     return;
   }
 
-  if (attr->name() == SVGNames::gradientUnitsAttr) {
+  if (attribute.name() == SVGNames::gradientUnitsAttr) {
     SVGUnitTypes::SVGUnitType propertyValue =
-        SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(attr->value());
+        SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(
+            attribute.value());
     if (propertyValue > 0)
       setGradientUnitsBaseValue(propertyValue);
     return;
   }
 
-  if (attr->name() == SVGNames::gradientTransformAttr) {
+  if (attribute.name() == SVGNames::gradientTransformAttr) {
     SVGTransformList newList;
-    newList.parse(attr->value());
+    newList.parse(attribute.value());
     detachAnimatedGradientTransformListWrappers(newList.size());
     setGradientTransformBaseValue(newList);
     return;
   }
 
-  if (attr->name() == SVGNames::spreadMethodAttr) {
+  if (attribute.name() == SVGNames::spreadMethodAttr) {
     SVGSpreadMethodType propertyValue =
-        SVGPropertyTraits<SVGSpreadMethodType>::fromString(attr->value());
+        SVGPropertyTraits<SVGSpreadMethodType>::fromString(attribute.value());
     if (propertyValue > 0)
       setSpreadMethodBaseValue(propertyValue);
     return;
   }
 
-  if (SVGURIReference::parseAttribute(attr))
+  if (SVGURIReference::parseAttribute(attribute))
     return;
-  if (SVGExternalResourcesRequired::parseAttribute(attr))
+  if (SVGExternalResourcesRequired::parseAttribute(attribute))
     return;
 
   ASSERT_NOT_REACHED();

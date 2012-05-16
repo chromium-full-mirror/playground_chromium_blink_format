@@ -126,11 +126,10 @@ HTMLCanvasElement::~HTMLCanvasElement() {
   m_context.clear();  // Ensure this goes away before the ImageBuffer.
 }
 
-void HTMLCanvasElement::parseAttribute(Attribute* attr) {
-  const QualifiedName& attrName = attr->name();
-  if (attrName == widthAttr || attrName == heightAttr)
+void HTMLCanvasElement::parseAttribute(const Attribute& attribute) {
+  if (attribute.name() == widthAttr || attribute.name() == heightAttr)
     reset();
-  HTMLElement::parseAttribute(attr);
+  HTMLElement::parseAttribute(attribute);
 }
 
 RenderObject* HTMLCanvasElement::createRenderer(RenderArena* arena,

@@ -47,7 +47,7 @@ class SVGFitToViewBox {
                                                 float viewWidth,
                                                 float viewHeight);
 
-  bool parseAttribute(Document*, Attribute*);
+  bool parseAttribute(Document*, const Attribute&);
   bool isKnownAttribute(const QualifiedName&);
   void addSupportedAttributes(HashSet<QualifiedName>&);
 

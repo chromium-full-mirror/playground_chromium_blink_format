@@ -43,7 +43,7 @@ class HTMLKeygenElement : public HTMLFormControlElementWithState {
 
   virtual bool canStartSelection() const { return false; }
 
-  virtual void parseAttribute(Attribute*) OVERRIDE;
+  virtual void parseAttribute(const Attribute&) OVERRIDE;
 
   virtual bool appendFormData(FormDataList&, bool);
   virtual const AtomicString& formControlType() const;

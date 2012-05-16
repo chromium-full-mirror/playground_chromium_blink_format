@@ -39,7 +39,8 @@ class HTMLTableCaptionElement : public HTMLElement {
   HTMLTableCaptionElement(const QualifiedName&, Document*);
 
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
-  virtual void collectStyleForAttribute(Attribute*, StylePropertySet*) OVERRIDE;
+  virtual void collectStyleForAttribute(const Attribute&,
+                                        StylePropertySet*) OVERRIDE;
 };
 
 }  // namespace

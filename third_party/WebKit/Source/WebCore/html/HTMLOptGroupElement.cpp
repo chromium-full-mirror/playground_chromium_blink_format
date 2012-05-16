@@ -75,8 +75,8 @@ void HTMLOptGroupElement::childrenChanged(bool changedByParser,
                                childCountDelta);
 }
 
-void HTMLOptGroupElement::parseAttribute(Attribute* attr) {
-  HTMLElement::parseAttribute(attr);
+void HTMLOptGroupElement::parseAttribute(const Attribute& attribute) {
+  HTMLElement::parseAttribute(attribute);
   recalcSelectOptions();
 }
 

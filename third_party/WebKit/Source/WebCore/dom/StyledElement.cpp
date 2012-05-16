@@ -136,15 +136,15 @@ CSSStyleDeclaration* StyledElement::style() {
       ->ensureInlineCSSStyleDeclaration(this);
 }
 
-void StyledElement::attributeChanged(Attribute* attr) {
-  parseAttribute(attr);
+void StyledElement::attributeChanged(const Attribute& attribute) {
+  parseAttribute(attribute);
 
-  if (isPresentationAttribute(attr->name())) {
+  if (isPresentationAttribute(attribute.name())) {
     setAttributeStyleDirty();
     setNeedsStyleRecalc(InlineStyleChange);
   }
 
-  Element::attributeChanged(attr);
+  Element::attributeChanged(attribute);
 }
 
 void StyledElement::classAttributeChanged(const AtomicString& newClassString) {
@@ -166,15 +166,15 @@ void StyledElement::classAttributeChanged(const AtomicString& newClassString) {
   setNeedsStyleRecalc();
 }
 
-void StyledElement::parseAttribute(Attribute* attr) {
-  if (attr->name() == classAttr)
-    classAttributeChanged(attr->value());
-  else if (attr->name() == styleAttr) {
-    if (attr->isNull())
+void StyledElement::parseAttribute(const Attribute& attribute) {
+  if (attribute.name() == classAttr)
+    classAttributeChanged(attribute.value());
+  else if (attribute.name() == styleAttr) {
+    if (attribute.isNull())
       destroyInlineStyle();
     else if (document()->contentSecurityPolicy()->allowInlineStyle())
-      ensureAttributeData()->updateInlineStyleAvoidingMutation(this,
-                                                               attr->value());
+      ensureAttributeData()->updateInlineStyleAvoidingMutation(
+          this, attribute.value());
     setIsStyleAttributeValid();
     setNeedsStyleRecalc();
     InspectorInstrumentation::didInvalidateStyleAttr(document(), this);
@@ -313,7 +313,7 @@ void StyledElement::updateAttributeStyle() {
     unsigned size = attributeCount();
     for (unsigned i = 0; i < size; ++i) {
       Attribute* attribute = attributeItem(i);
-      collectStyleForAttribute(attribute, style.get());
+      collectStyleForAttribute(*attribute, style.get());
     }
   }
   clearAttributeStyleDirty();

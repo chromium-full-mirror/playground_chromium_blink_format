@@ -102,19 +102,19 @@ bool SVGStyleElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGStyleElement::parseAttribute(Attribute* attr) {
-  if (!isSupportedAttribute(attr->name())) {
-    SVGElement::parseAttribute(attr);
+void SVGStyleElement::parseAttribute(const Attribute& attribute) {
+  if (!isSupportedAttribute(attribute.name())) {
+    SVGElement::parseAttribute(attribute);
     return;
   }
 
-  if (attr->name() == SVGNames::titleAttr) {
+  if (attribute.name() == SVGNames::titleAttr) {
     if (m_sheet)
-      m_sheet->setTitle(attr->value());
+      m_sheet->setTitle(attribute.value());
     return;
   }
 
-  if (SVGLangSpace::parseAttribute(attr))
+  if (SVGLangSpace::parseAttribute(attribute))
     return;
 
   ASSERT_NOT_REACHED();
