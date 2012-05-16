@@ -476,7 +476,7 @@ void NetworkJob::handleNotifyClose(int status) {
     else if (isUnauthorized(m_extendedStatusCode))
       purgeCredentials();
 
-    if (shouldNotifyClientFinished()) {
+    if (shouldReleaseClientResource()) {
       if (isRedirect(m_extendedStatusCode) &&
           (m_redirectCount >= s_redirectMaximum))
         m_extendedStatusCode =
@@ -485,8 +485,7 @@ void NetworkJob::handleNotifyClose(int status) {
       sendResponseIfNeeded();
       if (isClientAvailable()) {
         RecursionGuard guard(m_callingClient);
-        if (isError(m_extendedStatusCode) && !m_dataReceived &&
-            m_handle->firstRequest().httpMethod() != "HEAD") {
+        if (shouldNotifyClientFailed()) {
           String domain = m_extendedStatusCode < 0
                               ? ResourceError::platformErrorDomain
                               : ResourceError::httpErrorDomain;
@@ -509,7 +508,7 @@ void NetworkJob::handleNotifyClose(int status) {
   m_multipartResponse = nullptr;
 }
 
-bool NetworkJob::shouldNotifyClientFinished() {
+bool NetworkJob::shouldReleaseClientResource() {
   if (m_redirectCount >= s_redirectMaximum)
     return true;
 
@@ -520,6 +519,12 @@ bool NetworkJob::shouldNotifyClientFinished() {
     return false;
 
   return true;
+}
+
+bool NetworkJob::shouldNotifyClientFailed() const {
+  if (m_handle->firstRequest().targetType() == ResourceRequest::TargetIsXHR)
+    return m_extendedStatusCode < 0;
+  return isError(m_extendedStatusCode) && !m_dataReceived;
 }
 
 bool NetworkJob::retryAsFTPDirectory() {
@@ -599,7 +604,7 @@ void NetworkJob::sendResponseIfNeeded() {
 
   m_responseSent = true;
 
-  if (isError(m_extendedStatusCode) && !m_dataReceived)
+  if (shouldNotifyClientFailed())
     return;
 
   String urlFilename;

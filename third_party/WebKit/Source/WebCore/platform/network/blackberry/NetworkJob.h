@@ -101,7 +101,8 @@ class NetworkJob : public BlackBerry::Platform::FilterStream {
 
   bool shouldSendClientData() const;
 
-  bool shouldNotifyClientFinished();
+  bool shouldReleaseClientResource();
+  bool shouldNotifyClientFailed() const;
 
   bool shouldDeferLoading() const {
     return isDeferringLoading() || m_deferredData.hasDeferredData();
@@ -139,7 +140,7 @@ class NetworkJob : public BlackBerry::Platform::FilterStream {
 
   void purgeCredentials();
 
-  bool isError(int statusCode) {
+  bool isError(int statusCode) const {
     return statusCode < 0 || (400 <= statusCode && statusCode < 600);
   }
 
