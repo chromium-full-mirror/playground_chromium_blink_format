@@ -41,6 +41,7 @@
 namespace WebKit {
 
 class WebAudioBus;
+class WebBlobRegistry;
 class WebClipboard;
 class WebFileSystem;
 class WebMediaStreamCenter;
@@ -77,6 +78,11 @@ class Platform {
                                             WebAudioDevice::RenderCallback*) {
     return 0;
   }
+
+  // Blob ----------------------------------------------------------------
+
+  // Must return non-null.
+  virtual WebBlobRegistry* blobRegistry() { return 0; }
 
   // FileSystem ----------------------------------------------------------
 
