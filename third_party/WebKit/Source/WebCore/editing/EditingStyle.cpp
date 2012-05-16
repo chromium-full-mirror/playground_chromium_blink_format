@@ -1737,7 +1737,7 @@ PassRefPtr<StylePropertySet> getPropertiesNotIn(
   diffTextDecorations(result.get(), CSSPropertyWebkitTextDecorationsInEffect,
                       baseTextDecorationsInEffect.get());
 
-  if (baseStyle->getPropertyCSSValueInternal(CSSPropertyFontSize) &&
+  if (baseStyle->getPropertyCSSValueInternal(CSSPropertyFontWeight) &&
       fontWeightIsBold(result.get()) == fontWeightIsBold(baseStyle))
     result->removeProperty(CSSPropertyFontWeight);
 
