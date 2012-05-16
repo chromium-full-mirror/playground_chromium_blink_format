@@ -44,8 +44,6 @@ class LLIntOffsetsExtractor;
 class ProgramCodeBlock;
 class ScopeChainNode;
 
-struct ExceptionInfo;
-
 enum CompilationKind { FirstCompilation, OptimizingCompilation };
 
 inline bool isCall(CodeSpecializationKind kind) {
