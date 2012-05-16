@@ -168,17 +168,13 @@ PassRefPtr<Element> Element::cloneElementWithoutChildren() {
   // This is a sanity check as HTML overloads some of the DOM methods.
   ASSERT(isHTMLElement() == clone->isHTMLElement());
 
-  clone->setAttributesFromElement(*this);
-  clone->copyNonAttributeProperties(this);
-
+  clone->cloneDataFromElement(*this);
   return clone.release();
 }
 
 PassRefPtr<Element> Element::cloneElementWithoutAttributesAndChildren() {
   return document()->createElement(tagQName(), false);
 }
-
-void Element::copyNonAttributeProperties(const Element*) {}
 
 PassRefPtr<Attr> Element::detachAttribute(size_t index) {
   if (!attributeData())
@@ -2161,6 +2157,20 @@ void Element::didRecalcStyle(StyleChange) {
 PassRefPtr<RenderStyle> Element::customStyleForRenderer() {
   ASSERT(hasCustomCallbacks());
   return 0;
+}
+
+void Element::cloneAttributesFromElement(const Element& other) {
+  if (ElementAttributeData* attributeData = other.updatedAttributeData())
+    ensureUpdatedAttributeData()->cloneDataFrom(*attributeData, other, *this);
+  else if (m_attributeData) {
+    m_attributeData->clearAttributes(this);
+    m_attributeData.clear();
+  }
+}
+
+void Element::cloneDataFromElement(const Element& other) {
+  cloneAttributesFromElement(other);
+  copyNonAttributePropertiesFromElement(other);
 }
 
 }  // namespace WebCore

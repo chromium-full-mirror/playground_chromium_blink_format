@@ -955,8 +955,7 @@ PassRefPtr<Node> Document::importNode(Node* importedNode,
       if (ec)
         return 0;
 
-      newElement->setAttributesFromElement(*oldElement);
-      newElement->copyNonAttributeProperties(oldElement);
+      newElement->cloneDataFromElement(*oldElement);
 
       if (deep) {
         for (Node* oldChild = oldElement->firstChild(); oldChild;

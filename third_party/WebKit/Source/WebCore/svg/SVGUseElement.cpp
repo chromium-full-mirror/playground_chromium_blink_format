@@ -840,8 +840,9 @@ void SVGUseElement::expandSymbolElementsInShadowTree(Node* element) {
     RefPtr<SVGSVGElement> svgElement =
         SVGSVGElement::create(SVGNames::svgTag, referencedDocument());
 
-    // Transfer all attributes from <symbol> to the new <svg> element
-    svgElement->setAttributesFromElement(*toElement(element));
+    // Transfer all data (attributes, etc.) from <symbol> to the new <svg>
+    // element.
+    svgElement->cloneDataFromElement(*toElement(element));
 
     // Only clone symbol children, and add them to the new <svg> element
     for (Node* child = element->firstChild(); child;
@@ -985,7 +986,7 @@ void SVGUseElement::transferUseAttributesToReplacedElement(
   ASSERT(from);
   ASSERT(to);
 
-  to->setAttributesFromElement(*from);
+  to->cloneDataFromElement(*from);
 
   to->removeAttribute(SVGNames::xAttr);
   to->removeAttribute(SVGNames::yAttr);

@@ -895,6 +895,16 @@ class Node : public EventTarget,
   Node* m_next;
   RenderObject* m_renderer;
 
+ public:
+  bool isStyleAttributeValid() const {
+    return getFlag(IsStyleAttributeValidFlag);
+  }
+  void setIsStyleAttributeValid(bool f) {
+    setFlag(f, IsStyleAttributeValidFlag);
+  }
+  void setIsStyleAttributeValid() const { setFlag(IsStyleAttributeValidFlag); }
+  void clearIsStyleAttributeValid() { clearFlag(IsStyleAttributeValidFlag); }
+
  protected:
   bool isParsingChildrenFinished() const {
     return getFlag(IsParsingChildrenFinishedFlag);
@@ -905,14 +915,6 @@ class Node : public EventTarget,
   void clearIsParsingChildrenFinished() {
     clearFlag(IsParsingChildrenFinishedFlag);
   }
-  bool isStyleAttributeValid() const {
-    return getFlag(IsStyleAttributeValidFlag);
-  }
-  void setIsStyleAttributeValid(bool f) {
-    setFlag(f, IsStyleAttributeValidFlag);
-  }
-  void setIsStyleAttributeValid() const { setFlag(IsStyleAttributeValidFlag); }
-  void clearIsStyleAttributeValid() { clearFlag(IsStyleAttributeValidFlag); }
 
 #if ENABLE(SVG)
   bool areSVGAttributesValid() const {

@@ -313,7 +313,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
                                         StylePropertySet*) OVERRIDE;
   virtual void finishParsingChildren();
 
-  virtual void copyNonAttributeProperties(const Element* source);
+  virtual void copyNonAttributePropertiesFromElement(const Element&);
 
   virtual void attach();
 
