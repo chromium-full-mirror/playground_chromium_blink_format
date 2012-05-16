@@ -111,6 +111,8 @@ typedef void (*WKBundlePageDidFinishDocumentLoadForFrameCallback)(
     WKBundleFrameRef frame,
     WKTypeRef* userData,
     const void* clientInfo);
+typedef void (*WKBundlePageDidFinishProgressCallback)(WKBundlePageRef page,
+                                                      const void* clientInfo);
 typedef void (*WKBundlePageDidFailLoadWithErrorForFrameCallback)(
     WKBundlePageRef page,
     WKBundleFrameRef frame,
@@ -262,6 +264,7 @@ struct WKBundlePageLoaderClient {
       didReconnectDOMWindowExtensionToGlobalObject;
   WKBundlePageWillDestroyGlobalObjectForDOMWindowExtensionCallback
       willDestroyGlobalObjectForDOMWindowExtension;
+  WKBundlePageDidFinishProgressCallback didFinishProgress;
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;
 

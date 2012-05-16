@@ -85,9 +85,15 @@ class LayoutTestController : public JSWrappable {
                                     int deviceHeight,
                                     int availableWidth,
                                     int availableHeight);
+  void dumpProgressFinishedCallback() {
+    setShouldDumpProgressFinishedCallback(true);
+  }
 
   void setShouldDumpFrameLoadCallbacks(bool value) {
     m_dumpFrameLoadCallbacks = value;
+  }
+  void setShouldDumpProgressFinishedCallback(bool value) {
+    m_dumpProgressFinishedCallback = value;
   }
 
   // Special options.
@@ -195,6 +201,9 @@ class LayoutTestController : public JSWrappable {
     return m_dumpFullScreenCallbacks;
   }
   bool shouldDumpFrameLoadCallbacks() const { return m_dumpFrameLoadCallbacks; }
+  bool shouldDumpProgressFinishedCallback() {
+    return m_dumpProgressFinishedCallback;
+  }
   bool isPolicyDelegateEnabled() const { return m_policyDelegateEnabled; }
   bool isPolicyDelegatePermissive() const { return m_policyDelegatePermissive; }
 
@@ -280,6 +289,7 @@ class LayoutTestController : public JSWrappable {
   bool m_dumpPixels;
   bool m_dumpFullScreenCallbacks;
   bool m_dumpFrameLoadCallbacks;
+  bool m_dumpProgressFinishedCallback;
   bool m_waitToDump;  // True if waitUntilDone() has been called, but
                       // notifyDone() has not yet been called.
   bool m_testRepaint;

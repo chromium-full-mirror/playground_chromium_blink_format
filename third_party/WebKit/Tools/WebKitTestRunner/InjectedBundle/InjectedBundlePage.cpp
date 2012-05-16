@@ -246,11 +246,12 @@ InjectedBundlePage::InjectedBundlePage(WKBundlePageRef page)
       0,  // didLayoutForFrame
       0,  // didNewFirstVisuallyNonEmptyLayoutForFrame
       didDetectXSSForFrame,
-      0,  // shouldGoToBackForwardListItem
-      0,  // didCreateGlobalObjectForFrame
-      0,  // willDisconnectDOMWindowExtensionFromGlobalObject
-      0,  // didReconnectDOMWindowExtensionToGlobalObject
-      0,  // willDestroyGlobalObjectForDOMWindowExtension
+      0,                  // shouldGoToBackForwardListItem
+      0,                  // didCreateGlobalObjectForFrame
+      0,                  // willDisconnectDOMWindowExtensionFromGlobalObject
+      0,                  // didReconnectDOMWindowExtensionToGlobalObject
+      0,                  // willDestroyGlobalObjectForDOMWindowExtension
+      didFinishProgress,  // didFinishProgress
   };
   WKBundlePageSetPageLoaderClient(m_page, &loaderClient);
 
@@ -422,6 +423,12 @@ void InjectedBundlePage::didFinishLoadForFrame(WKBundlePageRef page,
                                                const void* clientInfo) {
   static_cast<InjectedBundlePage*>(const_cast<void*>(clientInfo))
       ->didFinishLoadForFrame(frame);
+}
+
+void InjectedBundlePage::didFinishProgress(WKBundlePageRef,
+                                           const void* clientInfo) {
+  static_cast<InjectedBundlePage*>(const_cast<void*>(clientInfo))
+      ->didFinishProgress();
 }
 
 void InjectedBundlePage::didFinishDocumentLoadForFrame(WKBundlePageRef page,
@@ -628,6 +635,19 @@ void InjectedBundlePage::didCommitLoadForFrame(WKBundleFrameRef frame) {
   dumpFrameDescriptionSuitableForTestResult(frame);
   InjectedBundle::shared().stringBuilder()->append(
       " - didCommitLoadForFrame\n");
+}
+
+void InjectedBundlePage::didFinishProgress() {
+  if (!InjectedBundle::shared().isTestRunning())
+    return;
+
+  if (!InjectedBundle::shared()
+           .layoutTestController()
+           ->shouldDumpProgressFinishedCallback())
+    return;
+
+  InjectedBundle::shared().stringBuilder()->append(
+      "postProgressFinishedNotification\n");
 }
 
 enum FrameNamePolicy { ShouldNotIncludeFrameName, ShouldIncludeFrameName };

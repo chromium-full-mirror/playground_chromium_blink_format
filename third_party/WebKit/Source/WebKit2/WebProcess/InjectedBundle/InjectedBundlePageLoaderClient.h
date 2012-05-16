@@ -70,6 +70,7 @@ class InjectedBundlePageLoaderClient
                                      WebFrame*,
                                      RefPtr<APIObject>& userData);
   void didFinishLoadForFrame(WebPage*, WebFrame*, RefPtr<APIObject>& userData);
+  void didFinishProgress(WebPage*);
   void didFailLoadWithErrorForFrame(WebPage*,
                                     WebFrame*,
                                     const WebCore::ResourceError&,
