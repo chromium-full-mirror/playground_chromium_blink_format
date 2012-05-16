@@ -272,7 +272,7 @@ struct _Ewk_View_Smart_Class {
   {                                                                            \
     smart_class_init, EWK_VIEW_SMART_CLASS_VERSION, 0, 0, 0, 0, 0, 0, 0, 0, 0, \
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   \
-        0, 0                                                                   \
+        0, 0, 0                                                                \
   }
 
 /**
