@@ -254,7 +254,8 @@ class RenderTable : public RenderBlock {
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction);
 
-  virtual LayoutUnit firstLineBoxBaseline() const;
+  virtual LayoutUnit firstLineBoxBaseline() const OVERRIDE;
+  virtual LayoutUnit lastLineBoxBaseline() const OVERRIDE;
 
   virtual RenderBlock* firstLineBlock() const;
   virtual void updateFirstLetter();
