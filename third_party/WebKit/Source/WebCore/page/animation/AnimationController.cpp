@@ -58,7 +58,8 @@ AnimationControllerPrivate::AnimationControllerPrivate(Frame* frame)
       m_beginAnimationUpdateTime(cBeginAnimationUpdateTimeNotSet),
       m_animationsWaitingForStyle(),
       m_animationsWaitingForStartTimeResponse(),
-      m_waitingForAsyncStartNotification(false) {}
+      m_waitingForAsyncStartNotification(false),
+      m_previousTimeToNextService(0) {}
 
 AnimationControllerPrivate::~AnimationControllerPrivate() {}
 
@@ -120,7 +121,6 @@ double AnimationControllerPrivate::updateAnimations(
 
 void AnimationControllerPrivate::updateAnimationTimerForRenderer(
     RenderObject* renderer) {
-  static double previousTimeToNextService = 0;
   double timeToNextService = 0;
 
   RefPtr<CompositeAnimation> compAnim = m_compositeAnimations.get(renderer);
@@ -128,13 +128,13 @@ void AnimationControllerPrivate::updateAnimationTimerForRenderer(
     timeToNextService = compAnim->timeToNextService();
 
   if (m_animationTimer.isActive()) {
-    if (previousTimeToNextService < timeToNextService)
+    if (m_previousTimeToNextService < timeToNextService)
       return;
 
     m_animationTimer.stop();
   }
 
-  previousTimeToNextService = timeToNextService;
+  m_previousTimeToNextService = timeToNextService;
   m_animationTimer.startOneShot(timeToNextService);
 }
 
@@ -147,6 +147,8 @@ void AnimationControllerPrivate::updateAnimationTimer(
   if (!timeToNextService) {
     if (!m_animationTimer.isActive() || m_animationTimer.repeatInterval() == 0)
       m_animationTimer.startRepeating(cAnimationTimerDelay);
+
+    m_previousTimeToNextService = timeToNextService;
     return;
   }
 
@@ -161,6 +163,7 @@ void AnimationControllerPrivate::updateAnimationTimer(
   // Otherwise, we want to start a one-shot timer so we get here again
   if (m_animationTimer.isActive())
     m_animationTimer.stop();
+  m_previousTimeToNextService = timeToNextService;
   m_animationTimer.startOneShot(timeToNextService);
 }
 
