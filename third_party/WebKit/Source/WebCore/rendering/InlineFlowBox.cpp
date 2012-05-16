@@ -588,8 +588,8 @@ void InlineFlowBox::computeLogicalBoxHeights(
 
   if (isRootInlineBox()) {
     // Examine our root box.
-    LayoutUnit ascent = 0;
-    LayoutUnit descent = 0;
+    int ascent = 0;
+    int descent = 0;
     rootBox->ascentAndDescentForBox(rootBox, textBoxDataMap, ascent, descent,
                                     affectsAscent, affectsDescent);
     if (strictMode || hasTextChildren() ||
@@ -627,8 +627,8 @@ void InlineFlowBox::computeLogicalBoxHeights(
     curr->setLogicalTop(
         rootBox->verticalPositionForBox(curr, verticalPositionCache));
 
-    LayoutUnit ascent = 0;
-    LayoutUnit descent = 0;
+    int ascent = 0;
+    int descent = 0;
     rootBox->ascentAndDescentForBox(curr, textBoxDataMap, ascent, descent,
                                     affectsAscent, affectsDescent);
 

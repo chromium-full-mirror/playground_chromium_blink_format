@@ -848,10 +848,10 @@ LayoutRect RootInlineBox::paddedLayoutOverflowRect(
   return lineLayoutOverflow;
 }
 
-static void setAscentAndDescent(LayoutUnit& ascent,
-                                LayoutUnit& descent,
-                                LayoutUnit newAscent,
-                                LayoutUnit newDescent,
+static void setAscentAndDescent(int& ascent,
+                                int& descent,
+                                int newAscent,
+                                int newDescent,
                                 bool& ascentDescentSet) {
   if (!ascentDescentSet) {
     ascentDescentSet = true;
@@ -866,8 +866,8 @@ static void setAscentAndDescent(LayoutUnit& ascent,
 void RootInlineBox::ascentAndDescentForBox(
     InlineBox* box,
     GlyphOverflowAndFallbackFontsMap& textBoxDataMap,
-    LayoutUnit& ascent,
-    LayoutUnit& descent,
+    int& ascent,
+    int& descent,
     bool& affectsAscent,
     bool& affectsDescent) const {
   bool ascentDescentSet = false;
@@ -911,12 +911,11 @@ void RootInlineBox::ascentAndDescentForBox(
         box->renderer()->style(isFirstLineStyle())->font().primaryFont());
     for (size_t i = 0; i < usedFonts->size(); ++i) {
       const FontMetrics& fontMetrics = usedFonts->at(i)->fontMetrics();
-      LayoutUnit usedFontAscent = fontMetrics.ascent(baselineType());
-      LayoutUnit usedFontDescent = fontMetrics.descent(baselineType());
-      LayoutUnit halfLeading =
-          (fontMetrics.lineSpacing() - fontMetrics.height()) / 2;
-      LayoutUnit usedFontAscentAndLeading = usedFontAscent + halfLeading;
-      LayoutUnit usedFontDescentAndLeading =
+      int usedFontAscent = fontMetrics.ascent(baselineType());
+      int usedFontDescent = fontMetrics.descent(baselineType());
+      int halfLeading = (fontMetrics.lineSpacing() - fontMetrics.height()) / 2;
+      int usedFontAscentAndLeading = usedFontAscent + halfLeading;
+      int usedFontDescentAndLeading =
           fontMetrics.lineSpacing() - usedFontAscentAndLeading;
       if (includeFont) {
         setAscentAndDescent(ascent, descent, usedFontAscent, usedFontDescent,
@@ -937,8 +936,8 @@ void RootInlineBox::ascentAndDescentForBox(
 
   // If leading is included for the box, then we compute that box.
   if (includeLeading && !setUsedFontWithLeading) {
-    LayoutUnit ascentWithLeading = box->baselinePosition(baselineType());
-    LayoutUnit descentWithLeading = box->lineHeight() - ascentWithLeading;
+    int ascentWithLeading = box->baselinePosition(baselineType());
+    int descentWithLeading = box->lineHeight() - ascentWithLeading;
     setAscentAndDescent(ascent, descent, ascentWithLeading, descentWithLeading,
                         ascentDescentSet);
 
@@ -954,9 +953,9 @@ void RootInlineBox::ascentAndDescentForBox(
   }
 
   if (includeFontForBox(box) && !setUsedFont) {
-    LayoutUnit fontAscent =
+    int fontAscent =
         box->renderer()->style(isFirstLineStyle())->fontMetrics().ascent();
-    LayoutUnit fontDescent =
+    int fontDescent =
         box->renderer()->style(isFirstLineStyle())->fontMetrics().descent();
     setAscentAndDescent(ascent, descent, fontAscent, fontDescent,
                         ascentDescentSet);

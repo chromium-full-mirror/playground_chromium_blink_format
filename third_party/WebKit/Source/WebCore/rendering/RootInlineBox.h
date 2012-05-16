@@ -204,8 +204,8 @@ class RootInlineBox : public InlineFlowBox {
 
   void ascentAndDescentForBox(InlineBox*,
                               GlyphOverflowAndFallbackFontsMap&,
-                              LayoutUnit& ascent,
-                              LayoutUnit& descent,
+                              int& ascent,
+                              int& descent,
                               bool& affectsAscent,
                               bool& affectsDescent) const;
   LayoutUnit verticalPositionForBox(InlineBox*, VerticalPositionCache&);
