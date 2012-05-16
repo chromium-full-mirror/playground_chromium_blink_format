@@ -93,7 +93,7 @@ class IDBKey : public ThreadSafeRefCounted<IDBKey> {
   };
 
   Type type() const { return m_type; }
-  bool valid() const { return m_type != InvalidType; }
+  bool isValid() const { return m_type != InvalidType; }
 
   const KeyArray& array() const {
     ASSERT(m_type == ArrayType);

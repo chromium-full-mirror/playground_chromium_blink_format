@@ -400,7 +400,7 @@ static PassRefPtr<IDBKeyRange> idbKeyRangeFromKeyRange(
 }
 
 static PassRefPtr<Key> keyFromIDBKey(IDBKey* idbKey) {
-  if (!idbKey || !idbKey->valid())
+  if (!idbKey || !idbKey->isValid())
     return 0;
 
   RefPtr<Key> key;

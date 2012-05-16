@@ -219,7 +219,7 @@ void IDBObjectStoreBackendImpl::put(
     if (hasKeyPath) {
       RefPtr<IDBKey> keyPathKey =
           fetchKeyFromKeyPath(value.get(), objectStore->m_keyPath);
-      if (keyPathKey && !keyPathKey->valid()) {
+      if (keyPathKey && !keyPathKey->isValid()) {
         ec = IDBDatabaseException::DATA_ERR;
         return;
       }
@@ -237,7 +237,7 @@ void IDBObjectStoreBackendImpl::put(
         }
       }
     }
-    if (key && !key->valid()) {
+    if (key && !key->isValid()) {
       ec = IDBDatabaseException::DATA_ERR;
       return;
     }
@@ -246,7 +246,7 @@ void IDBObjectStoreBackendImpl::put(
       const RefPtr<IDBIndexBackendImpl>& index = it->second;
       RefPtr<IDBKey> indexKey =
           fetchKeyFromKeyPath(value.get(), index->keyPath());
-      if (indexKey && !indexKey->valid()) {
+      if (indexKey && !indexKey->isValid()) {
         ec = IDBDatabaseException::DATA_ERR;
         return;
       }
@@ -307,7 +307,7 @@ void IDBObjectStoreBackendImpl::putInternal(
     if (autoIncrement) {
       if (!key) {
         RefPtr<IDBKey> autoIncKey = objectStore->genAutoIncrementKey();
-        if (!autoIncKey->valid()) {
+        if (!autoIncKey->isValid()) {
           callbacks->onError(
               IDBDatabaseError::create(IDBDatabaseException::DATA_ERR,
                                        "Maximum key generator value reached."));
@@ -339,7 +339,7 @@ void IDBObjectStoreBackendImpl::putInternal(
     }
   }
 
-  ASSERT(key && key->valid());
+  ASSERT(key && key->isValid());
 
   RefPtr<IDBBackingStore::ObjectStoreRecordIdentifier> recordIdentifier =
       objectStore->backingStore()->createInvalidRecordIdentifier();
@@ -365,7 +365,7 @@ void IDBObjectStoreBackendImpl::putInternal(
       indexKeys.append(indexKey.release());
       continue;
     }
-    ASSERT(indexKey->valid());
+    ASSERT(indexKey->isValid());
 
     if ((!index->multiEntry() || indexKey->type() != IDBKey::ArrayType) &&
         !index->addingKeyAllowed(indexKey.get(), key.get())) {
@@ -473,7 +473,7 @@ void IDBObjectStoreBackendImpl::deleteFunction(
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStoreBackendImpl::delete");
   RefPtr<IDBKey> key = prpKey;
-  if (!key || !key->valid()) {
+  if (!key || !key->isValid()) {
     ec = IDBDatabaseException::DATA_ERR;
     return;
   }
