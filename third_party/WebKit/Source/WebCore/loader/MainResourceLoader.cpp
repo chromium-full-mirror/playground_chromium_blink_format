@@ -310,7 +310,8 @@ void MainResourceLoader::continueAfterContentPolicy(PolicyAction contentPolicy,
       bool isRemoteWebArchive =
           (equalIgnoringCase("application/x-webarchive", mimeType) ||
            equalIgnoringCase("multipart/related", mimeType)) &&
-          !m_substituteData.isValid() && !url.isLocalFile();
+          !m_substituteData.isValid() &&
+          !SchemeRegistry::shouldTreatURLSchemeAsLocal(url);
       if (!frameLoader()->client()->canShowMIMEType(mimeType) ||
           isRemoteWebArchive) {
         frameLoader()->policyChecker()->cannotShowMIMEType(r);
