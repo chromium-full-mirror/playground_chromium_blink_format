@@ -41,7 +41,7 @@ const size_t APIClientTraits<ClientInterface>::interfaceSizesByVersion[] = {
 
 template <>
 struct APIClientTraits<WKBundlePageLoaderClient> {
-  static const size_t interfaceSizesByVersion[2];
+  static const size_t interfaceSizesByVersion[3];
 };
 
 template <>
