@@ -298,7 +298,7 @@ void SVGElement::cursorImageValueRemoved() {
 
 SVGElement* SVGElement::correspondingElement() {
   ASSERT(!hasRareSVGData() || !rareSVGData()->correspondingElement() ||
-         shadowTreeRootNode());
+         shadowRoot());
   return hasRareSVGData() ? rareSVGData()->correspondingElement() : 0;
 }
 
@@ -364,7 +364,7 @@ static inline void collectInstancesForSVGElement(
     SVGElement* element,
     HashSet<SVGElementInstance*>& instances) {
   ASSERT(element);
-  if (element->shadowTreeRootNode())
+  if (element->shadowRoot())
     return;
 
   if (!element->isStyled())

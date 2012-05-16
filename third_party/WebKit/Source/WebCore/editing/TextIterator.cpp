@@ -688,7 +688,7 @@ bool TextIterator::handleReplacedElement() {
     if (HTMLElement* innerTextElement = toRenderTextControl(renderer)
                                             ->textFormControlElement()
                                             ->innerTextElement()) {
-      m_node = innerTextElement->shadowTreeRootNode();
+      m_node = innerTextElement->shadowRoot();
       pushFullyClippedState(m_fullyClippedStack, m_node);
       m_offset = 0;
       return false;
