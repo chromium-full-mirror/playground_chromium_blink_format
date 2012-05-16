@@ -93,7 +93,7 @@ class AudioNode {
   // how AudioNodes can continue processing (playing one-shot sound) after there
   // are no more
   // JavaScript references to the object.
-  enum RefType { RefTypeNormal, RefTypeConnection, RefTypeDisabled };
+  enum RefType { RefTypeNormal, RefTypeConnection };
 
   // Can be called from main thread or context's audio thread.
   void ref(RefType refType = RefTypeNormal);
@@ -180,6 +180,9 @@ class AudioNode {
   void silenceOutputs();
   void unsilenceOutputs();
 
+  void enableOutputsIfNecessary();
+  void disableOutputsIfNecessary();
+
  protected:
   // Inputs and outputs must be created before the AudioNode is initialized.
   void addInput(PassOwnPtr<AudioNodeInput>);
@@ -206,7 +209,6 @@ class AudioNode {
   // Ref-counting
   volatile int m_normalRefCount;
   volatile int m_connectionRefCount;
-  volatile int m_disabledRefCount;
 
   bool m_isMarkedForDeletion;
   bool m_isDisabled;
