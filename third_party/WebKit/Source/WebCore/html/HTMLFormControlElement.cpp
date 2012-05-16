@@ -64,7 +64,7 @@ HTMLFormControlElement::HTMLFormControlElement(const QualifiedName& tagName,
       m_wasChangedSinceLastFormControlChangeEvent(false),
       m_hasAutofocused(false) {
   setForm(form ? form : findFormAncestor());
-  setHasCustomWillOrDidRecalcStyle();
+  setHasCustomCallbacks();
 }
 
 HTMLFormControlElement::~HTMLFormControlElement() {}

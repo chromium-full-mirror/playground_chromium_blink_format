@@ -139,7 +139,7 @@ class HTMLFormControlElement : public LabelableElement,
   virtual bool isKeyboardFocusable(KeyboardEvent*) const;
   virtual bool isMouseFocusable() const;
 
-  virtual void didRecalcStyle(StyleChange);
+  virtual void didRecalcStyle(StyleChange) OVERRIDE;
 
   virtual void dispatchBlurEvent(PassRefPtr<Node> newFocusedNode);
   virtual void detach();

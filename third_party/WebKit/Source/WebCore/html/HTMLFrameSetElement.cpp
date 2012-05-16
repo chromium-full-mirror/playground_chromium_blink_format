@@ -56,7 +56,7 @@ HTMLFrameSetElement::HTMLFrameSetElement(const QualifiedName& tagName,
       m_noresize(false) {
   ASSERT(hasTagName(framesetTag));
 
-  setHasCustomWillOrDidRecalcStyle();
+  setHasCustomCallbacks();
 }
 
 PassRefPtr<HTMLFrameSetElement> HTMLFrameSetElement::create(

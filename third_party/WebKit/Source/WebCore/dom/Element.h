@@ -462,8 +462,9 @@ class Element : public ContainerNode {
                                Node* beforeChange = 0,
                                Node* afterChange = 0,
                                int childCountDelta = 0);
-  virtual bool willRecalcStyle(StyleChange) { return true; }
-  virtual void didRecalcStyle(StyleChange) {}
+
+  virtual bool willRecalcStyle(StyleChange);
+  virtual void didRecalcStyle(StyleChange);
   virtual PassRefPtr<RenderStyle> customStyleForRenderer();
 
   virtual bool shouldRegisterAsNamedItem() const { return false; }

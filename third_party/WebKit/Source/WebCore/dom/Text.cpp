@@ -253,7 +253,7 @@ void Text::attach() {
 }
 
 void Text::recalcTextStyle(StyleChange change) {
-  if (hasCustomWillOrDidRecalcStyle())
+  if (hasCustomCallbacks())
     willRecalcTextStyle(change);
 
   if (change != NoChange && parentNode() && parentNode()->renderer()) {
@@ -292,6 +292,10 @@ PassRefPtr<Text> Text::createWithLengthLimit(Document* document,
                            maxChars);
 
   return result;
+}
+
+void Text::willRecalcTextStyle(StyleChange) {
+  ASSERT_NOT_REACHED();
 }
 
 #ifndef NDEBUG

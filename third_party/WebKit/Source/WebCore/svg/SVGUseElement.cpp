@@ -95,10 +95,9 @@ inline SVGUseElement::SVGUseElement(const QualifiedName& tagName,
       m_wasInsertedByParser(wasInsertedByParser),
       m_haveFiredLoadEvent(false),
       m_needsShadowTreeRecreation(false) {
+  ASSERT(hasCustomCallbacks());
   ASSERT(hasTagName(SVGNames::useTag));
   registerAnimatedPropertiesForSVGUseElement();
-
-  setHasCustomWillOrDidRecalcStyle();
 }
 
 PassRefPtr<SVGUseElement> SVGUseElement::create(const QualifiedName& tagName,

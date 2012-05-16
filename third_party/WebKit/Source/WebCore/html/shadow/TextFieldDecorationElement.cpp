@@ -59,7 +59,7 @@ TextFieldDecorationElement::TextFieldDecorationElement(
     : HTMLDivElement(HTMLNames::divTag, document),
       m_textFieldDecorator(decorator) {
   ASSERT(decorator);
-  setHasCustomStyleForRenderer();
+  setHasCustomCallbacks();
 }
 
 PassRefPtr<TextFieldDecorationElement> TextFieldDecorationElement::create(
