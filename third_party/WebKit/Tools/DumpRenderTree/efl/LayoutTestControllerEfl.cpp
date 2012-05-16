@@ -726,10 +726,13 @@ void LayoutTestController::evaluateScriptInIsolatedWorldAndReturnValue(
   notImplemented();
 }
 
-void LayoutTestController::evaluateScriptInIsolatedWorld(unsigned,
-                                                         JSObjectRef,
-                                                         JSStringRef) {
-  notImplemented();
+void LayoutTestController::evaluateScriptInIsolatedWorld(
+    unsigned worldID,
+    JSObjectRef globalObject,
+    JSStringRef script) {
+  DumpRenderTreeSupportEfl::evaluateScriptInIsolatedWorld(
+      browser->mainFrame(), worldID, globalObject,
+      String(script->ustring().impl()));
 }
 
 void LayoutTestController::removeAllVisitedLinks() {
