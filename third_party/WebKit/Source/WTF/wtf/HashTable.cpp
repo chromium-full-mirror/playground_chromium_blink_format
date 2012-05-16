@@ -33,17 +33,22 @@ int HashTableStats::numRehashes;
 int HashTableStats::numRemoves;
 int HashTableStats::numReinserts;
 
-static HashTableStats logger;
-
 static Mutex& hashTableStatsMutex() {
   AtomicallyInitializedStatic(Mutex&, mutex = *new Mutex);
   return mutex;
 }
 
-HashTableStats::~HashTableStats() {
-  // Don't lock hashTableStatsMutex here because it can cause deadlocks at
-  // shutdown
-  // if any thread was killed while holding the mutex.
+void HashTableStats::recordCollisionAtCount(int count) {
+  MutexLocker lock(hashTableStatsMutex());
+  if (count > maxCollisions)
+    maxCollisions = count;
+  numCollisions++;
+  collisionGraph[count]++;
+}
+
+void HashTableStats::dumpStats() {
+  MutexLocker lock(hashTableStatsMutex());
+
   dataLog("\nWTF::HashTable statistics\n\n");
   dataLog("%d accesses\n", numAccesses);
   dataLog("%d total collisions, average %.2f probes per access\n",
@@ -59,14 +64,6 @@ HashTableStats::~HashTableStats() {
   }
   dataLog("%d rehashes\n", numRehashes);
   dataLog("%d reinserts\n", numReinserts);
-}
-
-void HashTableStats::recordCollisionAtCount(int count) {
-  MutexLocker lock(hashTableStatsMutex());
-  if (count > maxCollisions)
-    maxCollisions = count;
-  numCollisions++;
-  collisionGraph[count]++;
 }
 
 #endif
