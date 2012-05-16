@@ -855,6 +855,7 @@ void WebProcess::getSitesWithPluginData(const Vector<String>& pluginPaths,
 
   HashSet<String> sitesSet;
 
+#if ENABLE(NETSCAPE_PLUGIN_API)
   for (size_t i = 0; i < pluginPaths.size(); ++i) {
     RefPtr<NetscapePluginModule> netscapePluginModule =
         NetscapePluginModule::getOrCreate(pluginPaths[i]);
@@ -865,6 +866,7 @@ void WebProcess::getSitesWithPluginData(const Vector<String>& pluginPaths,
     for (size_t i = 0; i < sites.size(); ++i)
       sitesSet.add(sites[i]);
   }
+#endif
 
   Vector<String> sites;
   copyToVector(sitesSet, sites);
@@ -880,6 +882,7 @@ void WebProcess::clearPluginSiteData(const Vector<String>& pluginPaths,
                                      uint64_t callbackID) {
   LocalTerminationDisabler terminationDisabler(*this);
 
+#if ENABLE(NETSCAPE_PLUGIN_API)
   for (size_t i = 0; i < pluginPaths.size(); ++i) {
     RefPtr<NetscapePluginModule> netscapePluginModule =
         NetscapePluginModule::getOrCreate(pluginPaths[i]);
@@ -895,6 +898,7 @@ void WebProcess::clearPluginSiteData(const Vector<String>& pluginPaths,
     for (size_t i = 0; i < sites.size(); ++i)
       netscapePluginModule->clearSiteData(sites[i], flags, maxAgeInSeconds);
   }
+#endif
 
   connection()->send(Messages::WebContext::DidClearPluginSiteData(callbackID),
                      0);
