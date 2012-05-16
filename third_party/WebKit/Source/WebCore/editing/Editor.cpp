@@ -1010,6 +1010,8 @@ bool Editor::insertLineBreak() {
                         EditorInsertActionTyped))
     return true;
 
+  VisiblePosition caret = m_frame->selection()->selection().visibleStart();
+  bool alignToEdge = isEndOfDocument(caret);
   bool autocorrectionIsApplied =
       m_alternativeTextController
           ->applyAutocorrectionBeforeTypingIfAppropriate();
@@ -1017,7 +1019,9 @@ bool Editor::insertLineBreak() {
       m_frame->document(), autocorrectionIsApplied
                                ? TypingCommand::RetainAutocorrectionIndicator
                                : 0);
-  revealSelectionAfterEditingOperation();
+  revealSelectionAfterEditingOperation(
+      alignToEdge ? ScrollAlignment::alignToEdgeIfNeeded
+                  : ScrollAlignment::alignCenterIfNeeded);
 
   return true;
 }
@@ -1033,6 +1037,8 @@ bool Editor::insertParagraphSeparator() {
                         EditorInsertActionTyped))
     return true;
 
+  VisiblePosition caret = m_frame->selection()->selection().visibleStart();
+  bool alignToEdge = isEndOfDocument(caret);
   bool autocorrectionIsApplied =
       m_alternativeTextController
           ->applyAutocorrectionBeforeTypingIfAppropriate();
@@ -1040,7 +1046,9 @@ bool Editor::insertParagraphSeparator() {
       m_frame->document(), autocorrectionIsApplied
                                ? TypingCommand::RetainAutocorrectionIndicator
                                : 0);
-  revealSelectionAfterEditingOperation();
+  revealSelectionAfterEditingOperation(
+      alignToEdge ? ScrollAlignment::alignToEdgeIfNeeded
+                  : ScrollAlignment::alignCenterIfNeeded);
 
   return true;
 }
@@ -2541,11 +2549,12 @@ PassRefPtr<Range> Editor::rangeForPoint(const IntPoint& windowPoint) {
       m_deleteButtonController->containerElement());
 }
 
-void Editor::revealSelectionAfterEditingOperation() {
+void Editor::revealSelectionAfterEditingOperation(
+    const ScrollAlignment& alignment) {
   if (m_ignoreCompositionSelectionChange)
     return;
 
-  m_frame->selection()->revealSelection(ScrollAlignment::alignCenterIfNeeded);
+  m_frame->selection()->revealSelection(alignment);
 }
 
 void Editor::setIgnoreCompositionSelectionChange(bool ignore) {
