@@ -208,10 +208,12 @@ void ChromiumDataObject::addSharedBuffer(const String& name,
       ChromiumDataObjectItem::createFromSharedBuffer(name, buffer));
 }
 
-ChromiumDataObject::ChromiumDataObject() {}
+ChromiumDataObject::ChromiumDataObject() : m_modifierKeyState(0) {}
 
 ChromiumDataObject::ChromiumDataObject(const ChromiumDataObject& other)
-    : RefCounted<ChromiumDataObject>(), m_itemList(other.m_itemList) {}
+    : RefCounted<ChromiumDataObject>(),
+      m_itemList(other.m_itemList),
+      m_modifierKeyState(0) {}
 
 PassRefPtr<ChromiumDataObjectItem> ChromiumDataObject::findStringItem(
     const String& type) const {

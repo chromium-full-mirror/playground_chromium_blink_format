@@ -230,13 +230,27 @@ class WebViewImpl : public WebView,
       const WebPoint& clientPoint,
       const WebPoint& screenPoint,
       WebDragOperationsMask operationsAllowed);
+  virtual WebDragOperation dragTargetDragEnter(
+      const WebDragData&,
+      const WebPoint& clientPoint,
+      const WebPoint& screenPoint,
+      WebDragOperationsMask operationsAllowed,
+      int keyModifiers);
   virtual WebDragOperation dragTargetDragOver(
       const WebPoint& clientPoint,
       const WebPoint& screenPoint,
       WebDragOperationsMask operationsAllowed);
+  virtual WebDragOperation dragTargetDragOver(
+      const WebPoint& clientPoint,
+      const WebPoint& screenPoint,
+      WebDragOperationsMask operationsAllowed,
+      int keyModifiers);
   virtual void dragTargetDragLeave();
   virtual void dragTargetDrop(const WebPoint& clientPoint,
                               const WebPoint& screenPoint);
+  virtual void dragTargetDrop(const WebPoint& clientPoint,
+                              const WebPoint& screenPoint,
+                              int keyModifiers);
   virtual unsigned long createUniqueIdentifierForRequest();
   virtual void inspectElementAt(const WebPoint& point);
   virtual WebString inspectorSettings() const;
@@ -547,7 +561,8 @@ class WebViewImpl : public WebView,
   // should be true.
   WebDragOperation dragTargetDragEnterOrOver(const WebPoint& clientPoint,
                                              const WebPoint& screenPoint,
-                                             DragAction);
+                                             DragAction,
+                                             int keyModifiers);
 
   void configureAutoResizeMode();
 

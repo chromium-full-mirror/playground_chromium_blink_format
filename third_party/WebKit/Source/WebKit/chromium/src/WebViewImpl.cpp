@@ -238,6 +238,24 @@ static const PopupContainerSettings autofillPopupSettings = {
 
 static bool shouldUseExternalPopupMenus = false;
 
+static int webInputEventKeyStateToPlatformEventKeyState(
+    int webInputEventKeyState) {
+  int platformEventKeyState = 0;
+  if (webInputEventKeyState & WebInputEvent::ShiftKey)
+    platformEventKeyState =
+        platformEventKeyState | WebCore::PlatformEvent::ShiftKey;
+  if (webInputEventKeyState & WebInputEvent::ControlKey)
+    platformEventKeyState =
+        platformEventKeyState | WebCore::PlatformEvent::CtrlKey;
+  if (webInputEventKeyState & WebInputEvent::AltKey)
+    platformEventKeyState =
+        platformEventKeyState | WebCore::PlatformEvent::AltKey;
+  if (webInputEventKeyState & WebInputEvent::MetaKey)
+    platformEventKeyState =
+        platformEventKeyState | WebCore::PlatformEvent::MetaKey;
+  return platformEventKeyState;
+}
+
 // WebView ----------------------------------------------------------------
 
 WebView* WebView::create(WebViewClient* client) {
@@ -2584,21 +2602,41 @@ WebDragOperation WebViewImpl::dragTargetDragEnter(
     const WebPoint& clientPoint,
     const WebPoint& screenPoint,
     WebDragOperationsMask operationsAllowed) {
+  return dragTargetDragEnter(webDragData, clientPoint, screenPoint,
+                             operationsAllowed, 0);
+}
+
+WebDragOperation WebViewImpl::dragTargetDragEnter(
+    const WebDragData& webDragData,
+    const WebPoint& clientPoint,
+    const WebPoint& screenPoint,
+    WebDragOperationsMask operationsAllowed,
+    int keyModifiers) {
   ASSERT(!m_currentDragData);
 
   m_currentDragData = webDragData;
   m_operationsAllowed = operationsAllowed;
 
-  return dragTargetDragEnterOrOver(clientPoint, screenPoint, DragEnter);
+  return dragTargetDragEnterOrOver(clientPoint, screenPoint, DragEnter,
+                                   keyModifiers);
 }
 
 WebDragOperation WebViewImpl::dragTargetDragOver(
     const WebPoint& clientPoint,
     const WebPoint& screenPoint,
     WebDragOperationsMask operationsAllowed) {
+  return dragTargetDragOver(clientPoint, screenPoint, operationsAllowed, 0);
+}
+
+WebDragOperation WebViewImpl::dragTargetDragOver(
+    const WebPoint& clientPoint,
+    const WebPoint& screenPoint,
+    WebDragOperationsMask operationsAllowed,
+    int keyModifiers) {
   m_operationsAllowed = operationsAllowed;
 
-  return dragTargetDragEnterOrOver(clientPoint, screenPoint, DragOver);
+  return dragTargetDragEnterOrOver(clientPoint, screenPoint, DragOver,
+                                   keyModifiers);
 }
 
 void WebViewImpl::dragTargetDragLeave() {
@@ -2617,6 +2655,12 @@ void WebViewImpl::dragTargetDragLeave() {
 
 void WebViewImpl::dragTargetDrop(const WebPoint& clientPoint,
                                  const WebPoint& screenPoint) {
+  dragTargetDrop(clientPoint, screenPoint, 0);
+}
+
+void WebViewImpl::dragTargetDrop(const WebPoint& clientPoint,
+                                 const WebPoint& screenPoint,
+                                 int keyModifiers) {
   ASSERT(m_currentDragData);
 
   // If this webview transitions from the "drop accepting" state to the "not
@@ -2632,6 +2676,8 @@ void WebViewImpl::dragTargetDrop(const WebPoint& clientPoint,
     return;
   }
 
+  m_currentDragData->setModifierKeyState(
+      webInputEventKeyStateToPlatformEventKeyState(keyModifiers));
   DragData dragData(m_currentDragData.get(), clientPoint, screenPoint,
                     static_cast<DragOperation>(m_operationsAllowed));
 
@@ -2646,9 +2692,12 @@ void WebViewImpl::dragTargetDrop(const WebPoint& clientPoint,
 WebDragOperation WebViewImpl::dragTargetDragEnterOrOver(
     const WebPoint& clientPoint,
     const WebPoint& screenPoint,
-    DragAction dragAction) {
+    DragAction dragAction,
+    int keyModifiers) {
   ASSERT(m_currentDragData);
 
+  m_currentDragData->setModifierKeyState(
+      webInputEventKeyStateToPlatformEventKeyState(keyModifiers));
   DragData dragData(m_currentDragData.get(), clientPoint, screenPoint,
                     static_cast<DragOperation>(m_operationsAllowed));
 
