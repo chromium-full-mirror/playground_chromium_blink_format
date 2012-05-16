@@ -126,8 +126,6 @@ class CookieManager : public BlackBerry::Platform::GuardedPointerBase {
 
   void checkAndTreatCookie(ParsedCookie*, BackingStoreRemovalPolicy);
 
-  bool shouldRejectForSecurityReason(const ParsedCookie*, const KURL&);
-
   void addCookieToMap(CookieMap* targetMap,
                       ParsedCookie* candidateCookie,
                       BackingStoreRemovalPolicy postToBackingStore);
