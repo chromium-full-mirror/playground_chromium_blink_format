@@ -91,11 +91,13 @@ class V8DOMWrapper {
   static WrapperTypeInfo* domWrapperType(v8::Handle<v8::Object>);
 
   static v8::Handle<v8::Value> convertEventTargetToV8Object(
-      PassRefPtr<EventTarget> eventTarget) {
-    return convertEventTargetToV8Object(eventTarget.get());
+      PassRefPtr<EventTarget> eventTarget,
+      v8::Isolate* isolate = 0) {
+    return convertEventTargetToV8Object(eventTarget.get(), isolate);
   }
 
-  static v8::Handle<v8::Value> convertEventTargetToV8Object(EventTarget*);
+  static v8::Handle<v8::Value> convertEventTargetToV8Object(EventTarget*,
+                                                            v8::Isolate* = 0);
 
   static PassRefPtr<EventListener> getEventListener(v8::Local<v8::Value> value,
                                                     bool isAttribute,
