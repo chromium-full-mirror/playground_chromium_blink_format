@@ -52,8 +52,8 @@ void EditorClientEfl::setInputMethodState(bool active) {
   ewk_view_input_method_state_set(m_view, active);
 }
 
-bool EditorClientEfl::shouldDeleteRange(Range*) {
-  notImplemented();
+bool EditorClientEfl::shouldDeleteRange(Range* range) {
+  evas_object_smart_callback_call(m_view, "editorclient,range,delete", range);
   return true;
 }
 
@@ -76,33 +76,41 @@ int EditorClientEfl::spellCheckerDocumentTag() {
   return 0;
 }
 
-bool EditorClientEfl::shouldBeginEditing(Range*) {
-  notImplemented();
+bool EditorClientEfl::shouldBeginEditing(Range* range) {
+  evas_object_smart_callback_call(m_view, "editorclient,editing,begin", range);
   return true;
 }
 
-bool EditorClientEfl::shouldEndEditing(Range*) {
-  notImplemented();
+bool EditorClientEfl::shouldEndEditing(Range* range) {
+  evas_object_smart_callback_call(m_view, "editorclient,editing,end", range);
   return true;
 }
 
-bool EditorClientEfl::shouldInsertText(const String&,
-                                       Range*,
-                                       EditorInsertAction) {
-  notImplemented();
+bool EditorClientEfl::shouldInsertText(const String& text,
+                                       Range* range,
+                                       EditorInsertAction action) {
+  Ewk_Should_Insert_Text_Event shouldInsertTextEvent = {text.utf8().data(),
+                                                        range, action};
+  evas_object_smart_callback_call(m_view, "editorclient,text,insert",
+                                  &shouldInsertTextEvent);
   return true;
 }
 
-bool EditorClientEfl::shouldChangeSelectedRange(Range*,
-                                                Range*,
-                                                EAffinity,
-                                                bool) {
-  notImplemented();
+bool EditorClientEfl::shouldChangeSelectedRange(Range* fromRange,
+                                                Range* toRange,
+                                                EAffinity affinity,
+                                                bool stillSelecting) {
+  Ewk_Should_Change_Selected_Range_Event shouldChangeSelectedRangeEvent = {
+      fromRange, toRange, affinity, stillSelecting};
+  evas_object_smart_callback_call(m_view, "editorclient,selected,range,change",
+                                  &shouldChangeSelectedRangeEvent);
   return true;
 }
 
-bool EditorClientEfl::shouldApplyStyle(StylePropertySet*, Range*) {
-  notImplemented();
+bool EditorClientEfl::shouldApplyStyle(StylePropertySet* style, Range* range) {
+  Ewk_Should_Apply_Style_Event shouldApplyStyleEvent = {style, range};
+  evas_object_smart_callback_call(m_view, "editorclient,style,apply",
+                                  &shouldApplyStyleEvent);
   return true;
 }
 
@@ -112,7 +120,7 @@ bool EditorClientEfl::shouldMoveRangeAfterDelete(Range*, Range*) {
 }
 
 void EditorClientEfl::didBeginEditing() {
-  notImplemented();
+  evas_object_smart_callback_call(m_view, "editorclient,editing,began", 0);
 }
 
 void EditorClientEfl::respondToChangedContents() {
@@ -150,7 +158,7 @@ void EditorClientEfl::respondToChangedSelection(Frame* coreFrame) {
 }
 
 void EditorClientEfl::didEndEditing() {
-  notImplemented();
+  evas_object_smart_callback_call(m_view, "editorclient,editing,ended", 0);
 }
 
 void EditorClientEfl::didWriteSelectionToPasteboard() {
@@ -210,8 +218,12 @@ void EditorClientEfl::redo() {
   }
 }
 
-bool EditorClientEfl::shouldInsertNode(Node*, Range*, EditorInsertAction) {
-  notImplemented();
+bool EditorClientEfl::shouldInsertNode(Node* node,
+                                       Range* range,
+                                       EditorInsertAction action) {
+  Ewk_Should_Insert_Node_Event insertNodeEvent = {node, range, action};
+  evas_object_smart_callback_call(m_view, "editorclient,node,insert",
+                                  &insertNodeEvent);
   return true;
 }
 
