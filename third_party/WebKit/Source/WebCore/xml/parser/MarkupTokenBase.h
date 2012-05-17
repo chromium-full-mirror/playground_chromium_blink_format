@@ -368,7 +368,7 @@ class AtomicMarkupTokenBase {
 
   AtomicMarkupTokenBase(
       typename Token::Type::Type type,
-      AtomicString name,
+      const AtomicString& name,
       const Vector<Attribute>& attributes = Vector<Attribute>())
       : m_type(type),
         m_name(name),

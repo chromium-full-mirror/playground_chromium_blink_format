@@ -89,7 +89,7 @@ class AtomicHTMLToken : public AtomicMarkupTokenBase<HTMLToken> {
       : AtomicMarkupTokenBase<HTMLToken>(&token) {}
 
   AtomicHTMLToken(HTMLTokenTypes::Type type,
-                  AtomicString name,
+                  const AtomicString& name,
                   const Vector<Attribute>& attributes = Vector<Attribute>())
       : AtomicMarkupTokenBase<HTMLToken>(type, name, attributes) {}
 
