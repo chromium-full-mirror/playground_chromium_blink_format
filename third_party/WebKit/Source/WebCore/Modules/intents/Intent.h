@@ -59,6 +59,8 @@ class Intent : public RefCounted<Intent> {
                                    const Dictionary&,
                                    ExceptionCode&);
 
+  virtual ~Intent() {}
+
   const String& action() const { return m_action; }
   const String& type() const { return m_type; }
   SerializedScriptValue* data() const { return m_data.get(); }
