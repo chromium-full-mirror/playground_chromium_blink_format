@@ -156,7 +156,7 @@ static v8::Handle<v8::Value> acceptTransferListCallback(
   if (args.Length() > 1) {
     if (!extractTransferables(args[1], messagePortArrayTransferList,
                               arrayBufferArrayTransferList))
-      return throwError("Could not extract transferables", V8Proxy::TypeError);
+      return V8Proxy::throwTypeError("Could not extract transferables");
   }
   bool dataDidThrow = false;
   RefPtr<SerializedScriptValue> data = SerializedScriptValue::create(
@@ -185,7 +185,7 @@ static v8::Handle<v8::Value> multiTransferListCallback(
   ArrayBufferArray arrayBufferArrayTx;
   if (args.Length() > 1) {
     if (!extractTransferables(args[1], messagePortArrayTx, arrayBufferArrayTx))
-      return throwError("Could not extract transferables", V8Proxy::TypeError);
+      return V8Proxy::throwTypeError("Could not extract transferables");
   }
   bool firstDidThrow = false;
   RefPtr<SerializedScriptValue> first = SerializedScriptValue::create(
@@ -206,7 +206,7 @@ static v8::Handle<v8::Value> multiTransferListCallback(
   if (args.Length() > 3) {
     if (!extractTransferables(args[3], messagePortArrayTxx,
                               arrayBufferArrayTxx))
-      return throwError("Could not extract transferables", V8Proxy::TypeError);
+      return V8Proxy::throwTypeError("Could not extract transferables");
   }
   bool secondDidThrow = false;
   RefPtr<SerializedScriptValue> second = SerializedScriptValue::create(
@@ -266,8 +266,8 @@ v8::Handle<v8::Value> V8TestSerializedScriptValueInterface::constructorCallback(
   INC_STATS("DOM.TestSerializedScriptValueInterface.Constructor");
 
   if (!args.IsConstructCall())
-    return throwError("DOM object constructor cannot be called as a function.",
-                      V8Proxy::TypeError);
+    return V8Proxy::throwTypeError(
+        "DOM object constructor cannot be called as a function.");
 
   if (ConstructorMode::current() == ConstructorMode::WrapExistingObject)
     return args.Holder();
@@ -281,7 +281,7 @@ v8::Handle<v8::Value> V8TestSerializedScriptValueInterface::constructorCallback(
   if (args.Length() > 2) {
     if (!extractTransferables(args[2], messagePortArrayTransferList,
                               arrayBufferArrayTransferList))
-      return throwError("Could not extract transferables", V8Proxy::TypeError);
+      return V8Proxy::throwTypeError("Could not extract transferables");
   }
   bool dataDidThrow = false;
   RefPtr<SerializedScriptValue> data = SerializedScriptValue::create(
