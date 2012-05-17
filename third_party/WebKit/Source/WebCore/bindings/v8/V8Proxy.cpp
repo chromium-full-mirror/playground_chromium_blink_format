@@ -69,6 +69,7 @@
 #include <wtf/StdLibExtras.h>
 #include <wtf/StringExtras.h>
 #include <wtf/UnusedParam.h>
+#include <wtf/text/StringBuilder.h>
 #include <wtf/text/WTFString.h>
 
 #if PLATFORM(CHROMIUM)
@@ -407,6 +408,31 @@ v8::Local<v8::Value> V8Proxy::callFunction(v8::Handle<v8::Function> function,
                                            args);
 }
 
+static inline void resourceInfo(const v8::Handle<v8::Function> function,
+                                String& resourceName,
+                                int& lineNumber) {
+  v8::ScriptOrigin origin = function->GetScriptOrigin();
+  if (origin.ResourceName().IsEmpty()) {
+    resourceName = "undefined";
+    lineNumber = 1;
+  } else {
+    resourceName = toWebCoreString(origin.ResourceName());
+    lineNumber = function->GetScriptLineNumber() + 1;
+  }
+}
+
+static inline String resourceString(const v8::Handle<v8::Function> function) {
+  String resourceName;
+  int lineNumber;
+  resourceInfo(function, resourceName, lineNumber);
+
+  StringBuilder builder;
+  builder.append(resourceName);
+  builder.append(':');
+  builder.append(String::number(lineNumber));
+  return builder.toString();
+}
+
 v8::Local<v8::Value> V8Proxy::instrumentedCallFunction(
     Frame* frame,
     v8::Handle<v8::Function> function,
@@ -422,13 +448,9 @@ v8::Local<v8::Value> V8Proxy::instrumentedCallFunction(
 
   InspectorInstrumentationCookie cookie;
   if (InspectorInstrumentation::hasFrontends() && context) {
-    String resourceName("undefined");
-    int lineNumber = 1;
-    v8::ScriptOrigin origin = function->GetScriptOrigin();
-    if (!origin.ResourceName().IsEmpty()) {
-      resourceName = toWebCoreString(origin.ResourceName());
-      lineNumber = function->GetScriptLineNumber() + 1;
-    }
+    String resourceName;
+    int lineNumber;
+    resourceInfo(function, resourceName, lineNumber);
     cookie = InspectorInstrumentation::willCallFunction(context, resourceName,
                                                         lineNumber);
   }
@@ -436,7 +458,8 @@ v8::Local<v8::Value> V8Proxy::instrumentedCallFunction(
   v8::Local<v8::Value> result;
   {
 #if PLATFORM(CHROMIUM)
-    TRACE_EVENT0("v8", "v8.callFunction");
+    TRACE_EVENT1("v8", "v8.callFunction", "callsite",
+                 resourceString(function).utf8());
 #endif
     V8RecursionScope recursionScope(context);
     result = function->Call(receiver, argc, args);
