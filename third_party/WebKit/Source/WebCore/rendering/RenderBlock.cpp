@@ -6212,7 +6212,8 @@ void RenderBlock::computePreferredLogicalWidths() {
   RenderStyle* styleToUse = style();
   if (!isTableCell() && styleToUse->logicalWidth().isFixed() &&
       styleToUse->logicalWidth().value() >= 0 &&
-      style()->marqueeBehavior() != MALTERNATE)
+      style()->marqueeBehavior() != MALTERNATE &&
+      !(isDeprecatedFlexItem() && !styleToUse->logicalWidth().intValue()))
     m_minPreferredLogicalWidth = m_maxPreferredLogicalWidth =
         computeContentBoxLogicalWidth(styleToUse->logicalWidth().value());
   else {
