@@ -61,14 +61,6 @@ static Node* previousLeafWithSameEditability(Node* node,
   return 0;
 }
 
-static Node* enclosingNodeWithNonInlineRenderer(Node* node) {
-  for (; node; node = node->parentNode()) {
-    if (node->renderer() && !node->renderer()->isInline())
-      return node;
-  }
-  return 0;
-}
-
 static Node* nextLeafWithSameEditability(
     Node* node,
     EditableType editableType = ContentIsEditable) {
@@ -92,11 +84,10 @@ static Position previousRootInlineBoxCandidatePosition(
     EditableType editableType) {
   Node* highestRoot =
       highestEditableRoot(visiblePosition.deepEquivalent(), editableType);
-  Node* enclosingBlockNode = enclosingNodeWithNonInlineRenderer(node);
   Node* previousNode = previousLeafWithSameEditability(node, editableType);
 
   while (previousNode &&
-         enclosingBlockNode == enclosingNodeWithNonInlineRenderer(previousNode))
+         inSameLine(firstPositionInOrBeforeNode(previousNode), visiblePosition))
     previousNode = previousLeafWithSameEditability(previousNode, editableType);
 
   while (previousNode && !previousNode->isShadowRoot()) {
@@ -123,10 +114,9 @@ static Position nextRootInlineBoxCandidatePosition(
     EditableType editableType) {
   Node* highestRoot =
       highestEditableRoot(visiblePosition.deepEquivalent(), editableType);
-  Node* enclosingBlockNode = enclosingNodeWithNonInlineRenderer(node);
   Node* nextNode = nextLeafWithSameEditability(node, editableType);
   while (nextNode &&
-         enclosingBlockNode == enclosingNodeWithNonInlineRenderer(nextNode))
+         inSameLine(firstPositionInOrBeforeNode(nextNode), visiblePosition))
     nextNode = nextLeafWithSameEditability(nextNode, ContentIsEditable);
 
   while (nextNode && !nextNode->isShadowRoot()) {
