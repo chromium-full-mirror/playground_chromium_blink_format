@@ -633,8 +633,8 @@ v8::Handle<v8::Value> V8Proxy::throwError(ErrorType type,
   }
 }
 
-v8::Handle<v8::Value> V8Proxy::throwTypeError() {
-  return throwError(TypeError, "Type error");
+v8::Handle<v8::Value> V8Proxy::throwTypeError(const char* message) {
+  return throwError(TypeError, (message ? message : "Type error"));
 }
 
 v8::Handle<v8::Value> V8Proxy::throwNotEnoughArgumentsError() {
