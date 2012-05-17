@@ -51,16 +51,12 @@ WebTransformationMatrix::WebTransformationMatrix(
     const WebTransformationMatrix& t)
     : m_private(new TransformationMatrix(*t.m_private.get())) {}
 
-WebTransformationMatrix::~WebTransformationMatrix() {
-  // We need to call m_private.reset(0). See the comment of WebPrivateOwnPtr
-  // class.
-  m_private.reset(0);
-}
-
-#if WEBKIT_IMPLEMENTATION
 WebTransformationMatrix::WebTransformationMatrix(const TransformationMatrix& t)
     : m_private(new TransformationMatrix(t)) {}
-#endif
+
+void WebTransformationMatrix::reset() {
+  m_private.reset(0);
+}
 
 WebTransformationMatrix& WebTransformationMatrix::operator=(
     const WebTransformationMatrix& t) {
@@ -359,7 +355,6 @@ void WebTransformationMatrix::setF(double f) {
   m_private->setF(f);
 }
 
-#if WEBKIT_IMPLEMENTATION
 TransformationMatrix& WebTransformationMatrix::toWebCoreTransform() const {
   return *m_private.get();
 }
@@ -392,6 +387,5 @@ FloatPoint WebTransformationMatrix::projectPoint(const FloatPoint& p,
                                                  bool* clamped) const {
   return m_private->projectPoint(p, clamped);
 }
-#endif
 
 }  // namespace WebKit

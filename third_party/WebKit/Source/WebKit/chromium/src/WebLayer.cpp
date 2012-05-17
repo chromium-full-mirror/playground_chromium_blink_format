@@ -35,6 +35,7 @@
 #include <public/WebFloatPoint.h>
 #include <public/WebFloatRect.h>
 #include <public/WebSize.h>
+#include <public/WebTransformationMatrix.h>
 
 using namespace WebCore;
 
@@ -199,6 +200,10 @@ void WebLayer::setSublayerTransform(const SkMatrix44& matrix) {
   m_private->setSublayerTransform(transformationMatrixFromSkMatrix44(matrix));
 }
 
+void WebLayer::setSublayerTransform(const WebTransformationMatrix& matrix) {
+  m_private->setSublayerTransform(matrix.toWebCoreTransform());
+}
+
 SkMatrix44 WebLayer::sublayerTransform() const {
   return skMatrix44FromTransformationMatrix(m_private->sublayerTransform());
 }
@@ -207,16 +212,28 @@ void WebLayer::setTransform(const SkMatrix44& matrix) {
   m_private->setTransform(transformationMatrixFromSkMatrix44(matrix));
 }
 
+void WebLayer::setTransform(const WebTransformationMatrix& matrix) {
+  m_private->setTransform(matrix.toWebCoreTransform());
+}
+
 SkMatrix44 WebLayer::transform() const {
   return skMatrix44FromTransformationMatrix(m_private->transform());
 }
 
-void WebLayer::setDebugBorderColor(const WebColor& color) {
-  m_private->setDebugBorderColor(color);
+void WebLayer::setDrawsContent(bool drawsContent) {
+  m_private->setIsDrawable(drawsContent);
 }
 
-void WebLayer::setDebugBorderWidth(float width) {
-  m_private->setDebugBorderWidth(width);
+bool WebLayer::drawsContent() const {
+  return m_private->drawsContent();
+}
+
+void WebLayer::setPreserves3D(bool preserve3D) {
+  m_private->setPreserves3D(preserve3D);
+}
+
+void WebLayer::setBackgroundColor(WebColor color) {
+  m_private->setBackgroundColor(color);
 }
 
 void WebLayer::setFilters(const WebFilterOperations& filters) {
@@ -225,6 +242,14 @@ void WebLayer::setFilters(const WebFilterOperations& filters) {
 
 void WebLayer::setBackgroundFilters(const WebFilterOperations& filters) {
   m_private->setBackgroundFilters(filters.toFilterOperations());
+}
+
+void WebLayer::setDebugBorderColor(const WebColor& color) {
+  m_private->setDebugBorderColor(color);
+}
+
+void WebLayer::setDebugBorderWidth(float width) {
+  m_private->setDebugBorderWidth(width);
 }
 
 WebLayer::WebLayer(const PassRefPtr<LayerChromium>& node) : m_private(node) {}

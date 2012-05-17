@@ -38,8 +38,6 @@ class WebContentLayerImpl : public WebCore::ContentLayerChromium,
   static PassRefPtr<WebContentLayerImpl> create(
       WebContentLayerClient* contentClient);
 
-  void setDrawsContent(bool);
-
  protected:
   explicit WebContentLayerImpl(WebContentLayerClient* contentClient);
   virtual ~WebContentLayerImpl();

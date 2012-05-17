@@ -56,7 +56,8 @@ class WebTransformationMatrix {
                           double e,
                           double f);
   WebTransformationMatrix(const WebTransformationMatrix&);
-  ~WebTransformationMatrix();
+  ~WebTransformationMatrix() { reset(); }
+  void reset();
 
   // Operations that return a separate matrix and do not modify this one.
   WebTransformationMatrix inverse() const;
