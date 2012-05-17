@@ -52,7 +52,7 @@ BrowserWindow::BrowserWindow(WindowOptions* options)
   Utils* utils = new Utils(this);
   engine()->rootContext()->setContextProperty("utils", utils);
   engine()->rootContext()->setContextProperty("options", options);
-  setSource(QUrl("qrc:/qml/BrowserWindow.qml"));
+  setSource(QUrl("qrc:///qml/BrowserWindow.qml"));
   connect(rootObject(), SIGNAL(pageTitleChanged(QString)), this,
           SLOT(onTitleChanged(QString)));
   connect(rootObject(), SIGNAL(newWindow(QString)), this,
@@ -121,7 +121,7 @@ void BrowserWindow::updateVisualMockTouchPoints(
 
     if (!mockTouchPointItem) {
       QQmlComponent touchMockPointComponent(
-          engine(), QUrl("qrc:/qml/MockTouchPoint.qml"));
+          engine(), QUrl("qrc:///qml/MockTouchPoint.qml"));
       mockTouchPointItem =
           qobject_cast<QQuickItem*>(touchMockPointComponent.create());
       mockTouchPointItem->setObjectName(mockTouchPointIdentifier);
