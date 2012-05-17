@@ -1840,10 +1840,8 @@ JSValueRef SerializedScriptValue::deserialize(JSContextRef destinationContext,
   return deserialize(destinationContext, exception, 0);
 }
 
-SerializedScriptValue* SerializedScriptValue::nullValue() {
-  DEFINE_STATIC_LOCAL(RefPtr<SerializedScriptValue>, emptyValue,
-                      (SerializedScriptValue::create()));
-  return emptyValue.get();
+PassRefPtr<SerializedScriptValue> SerializedScriptValue::nullValue() {
+  return SerializedScriptValue::create();
 }
 
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::undefinedValue() {
