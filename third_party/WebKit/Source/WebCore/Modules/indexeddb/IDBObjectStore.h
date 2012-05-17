@@ -56,10 +56,12 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
   }
   ~IDBObjectStore() {}
 
+  // Implement the IDBObjectStore IDL
   String name() const;
   String keyPath() const;
   PassRefPtr<DOMStringList> indexNames() const;
   IDBTransaction* transaction() const;
+  bool autoIncrement() const;
 
   // FIXME: Try to modify the code generator so this is unneeded.
   PassRefPtr<IDBRequest> add(ScriptExecutionContext* context,

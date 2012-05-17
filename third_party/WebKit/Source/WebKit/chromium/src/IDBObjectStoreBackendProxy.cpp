@@ -68,6 +68,10 @@ PassRefPtr<DOMStringList> IDBObjectStoreBackendProxy::indexNames() const {
   return m_webIDBObjectStore->indexNames();
 }
 
+bool IDBObjectStoreBackendProxy::autoIncrement() const {
+  return m_webIDBObjectStore->autoIncrement();
+}
+
 void IDBObjectStoreBackendProxy::get(
     PassRefPtr<IDBKeyRange> keyRange,
     PassRefPtr<IDBCallbacks> callbacks,

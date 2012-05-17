@@ -47,6 +47,7 @@ class IDBObjectStoreBackendProxy
   virtual String name() const;
   virtual String keyPath() const;
   virtual PassRefPtr<WebCore::DOMStringList> indexNames() const;
+  virtual bool autoIncrement() const;
 
   virtual void get(PassRefPtr<WebCore::IDBKeyRange>,
                    PassRefPtr<WebCore::IDBCallbacks>,

@@ -54,6 +54,7 @@ class WebIDBObjectStoreImpl : public WebIDBObjectStore {
   // http://webkit.org/b/84207
   WebString keyPathString() const;
   WebDOMStringList indexNames() const;
+  bool autoIncrement() const;
 
   void get(const WebIDBKeyRange&,
            WebIDBCallbacks*,

@@ -67,6 +67,10 @@ WebDOMStringList WebIDBObjectStoreImpl::indexNames() const {
   return m_objectStore->indexNames();
 }
 
+bool WebIDBObjectStoreImpl::autoIncrement() const {
+  return m_objectStore->autoIncrement();
+}
+
 void WebIDBObjectStoreImpl::get(const WebIDBKeyRange& keyRange,
                                 WebIDBCallbacks* callbacks,
                                 const WebIDBTransaction& transaction,
