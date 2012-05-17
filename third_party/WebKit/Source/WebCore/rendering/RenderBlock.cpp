@@ -4002,6 +4002,7 @@ LayoutRect RenderBlock::logicalLeftSelectionGap(
       rootBlockPhysicalPosition,
       LayoutRect(rootBlockLogicalLeft, rootBlockLogicalTop,
                  rootBlockLogicalWidth, logicalHeight));
+  alignSelectionRectToDevicePixels(gapRect);
   if (paintInfo)
     paintInfo->context->fillRect(gapRect, selObj->selectionBackgroundColor(),
                                  selObj->style()->colorSpace());
@@ -4035,6 +4036,7 @@ LayoutRect RenderBlock::logicalRightSelectionGap(
       rootBlockPhysicalPosition,
       LayoutRect(rootBlockLogicalLeft, rootBlockLogicalTop,
                  rootBlockLogicalWidth, logicalHeight));
+  alignSelectionRectToDevicePixels(gapRect);
   if (paintInfo)
     paintInfo->context->fillRect(gapRect, selObj->selectionBackgroundColor(),
                                  selObj->style()->colorSpace());
