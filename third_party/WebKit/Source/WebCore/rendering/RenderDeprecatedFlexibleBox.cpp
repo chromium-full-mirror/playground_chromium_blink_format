@@ -314,7 +314,7 @@ void RenderDeprecatedFlexibleBox::layoutBlock(bool relayoutChildren,
 
   if (view()->layoutState()->pageLogicalHeight())
     setPageLogicalOffset(
-        view()->layoutState()->pageLogicalOffset(logicalTop()));
+        view()->layoutState()->pageLogicalOffset(this, logicalTop()));
 
   // Update our scrollbars if we're overflow:auto/scroll/hidden now that we know
   // if

@@ -1729,7 +1729,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
 
   if (renderView->layoutState()->m_pageLogicalHeight)
     setPageLogicalOffset(
-        renderView->layoutState()->pageLogicalOffset(logicalTop()));
+        renderView->layoutState()->pageLogicalOffset(this, logicalTop()));
 
   updateLayerTransform();
 
@@ -2915,7 +2915,7 @@ void RenderBlock::markForPaginationRelayoutIfNeeded() {
 
   if (view()->layoutState()->pageLogicalHeightChanged() ||
       (view()->layoutState()->pageLogicalHeight() &&
-       view()->layoutState()->pageLogicalOffset(logicalTop()) !=
+       view()->layoutState()->pageLogicalOffset(this, logicalTop()) !=
            pageLogicalOffset()))
     setChildNeedsLayout(true, MarkOnlyThis);
 }
@@ -5968,11 +5968,12 @@ bool RenderBlock::layoutColumns(bool hasSpecifiedPageLogicalHeight,
       // column height to the
       // maximum page break distance.
       if (!pageLogicalHeight) {
-        LayoutUnit distanceBetweenBreaks = max<LayoutUnit>(
-            colInfo->maximumDistanceBetweenForcedBreaks(),
-            view()->layoutState()->pageLogicalOffset(
-                borderBefore() + paddingBefore() + contentLogicalHeight()) -
-                colInfo->forcedBreakOffset());
+        LayoutUnit distanceBetweenBreaks =
+            max<LayoutUnit>(colInfo->maximumDistanceBetweenForcedBreaks(),
+                            view()->layoutState()->pageLogicalOffset(
+                                this, borderBefore() + paddingBefore() +
+                                          contentLogicalHeight()) -
+                                colInfo->forcedBreakOffset());
         columnHeight =
             max(colInfo->minimumColumnHeight(), distanceBetweenBreaks);
       }
@@ -7868,7 +7869,7 @@ LayoutUnit RenderBlock::applyBeforeBreak(RenderBox* child,
   if (checkBeforeAlways && inNormalFlow(child) &&
       hasNextPage(logicalOffset, IncludePageBoundary)) {
     if (checkColumnBreaks)
-      view()->layoutState()->addForcedColumnBreak(logicalOffset);
+      view()->layoutState()->addForcedColumnBreak(child, logicalOffset);
     return nextPageLogicalTop(logicalOffset, IncludePageBoundary);
   }
   return logicalOffset;
@@ -7894,7 +7895,7 @@ LayoutUnit RenderBlock::applyAfterBreak(RenderBox* child,
     marginInfo.setMarginAfterQuirk(
         true);  // Cause margins to be discarded for any following content.
     if (checkColumnBreaks)
-      view()->layoutState()->addForcedColumnBreak(logicalOffset);
+      view()->layoutState()->addForcedColumnBreak(child, logicalOffset);
     return nextPageLogicalTop(logicalOffset, IncludePageBoundary);
   }
   return logicalOffset;
