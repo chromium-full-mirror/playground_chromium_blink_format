@@ -143,7 +143,12 @@ void RenderImage::styleDidChange(StyleDifference diff,
 }
 
 void RenderImage::imageChanged(WrappedImagePtr newImage, const IntRect* rect) {
-  if (documentBeingDestroyed())
+  // FIXME (86669): Instead of the RenderImage determining whether its document
+  // is in the page
+  // cache, the RenderImage should remove itself as a client when its document
+  // is put into the
+  // page cache.
+  if (documentBeingDestroyed() || document()->inPageCache())
     return;
 
   if (hasBoxDecorations() || hasMask())
