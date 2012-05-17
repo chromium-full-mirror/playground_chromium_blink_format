@@ -746,10 +746,6 @@ static WTF::PassRefPtr<WebCore::Frame> _ewk_view_core_frame_new(
     WebCore::HTMLFrameOwnerElement* owner) {
   WebCore::FrameLoaderClientEfl* frameLoaderClient =
       new WebCore::FrameLoaderClientEfl(smartData->self);
-  if (!frameLoaderClient) {
-    CRITICAL("Could not create frame loader client.");
-    return 0;
-  }
   frameLoaderClient->setCustomUserAgent(
       String::fromUTF8(priv->settings.userAgent));
 
