@@ -1047,7 +1047,7 @@ class RenderObject : public CachedImageClient {
   virtual bool isStretchingChildren() const { return false; }
 
   // Virtual function helper for the new FlexibleBox Layout (display:
-  // -webkit-flexbox).
+  // -webkit-flex).
   virtual bool isFlexibleBox() const { return false; }
 
   bool isFlexibleBoxIncludingDeprecated() const {

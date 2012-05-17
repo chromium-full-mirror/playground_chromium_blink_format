@@ -2136,7 +2136,7 @@ static EDisplay equivalentBlockDisplay(EDisplay display,
     case BLOCK:
     case TABLE:
     case BOX:
-    case FLEXBOX:
+    case FLEX:
 #if ENABLE(CSS_GRID_LAYOUT)
     case GRID:
 #endif
@@ -2152,8 +2152,8 @@ static EDisplay equivalentBlockDisplay(EDisplay display,
       return TABLE;
     case INLINE_BOX:
       return BOX;
-    case INLINE_FLEXBOX:
-      return FLEXBOX;
+    case INLINE_FLEX:
+      return FLEX;
 #if ENABLE(CSS_GRID_LAYOUT)
     case INLINE_GRID:
       return GRID;
