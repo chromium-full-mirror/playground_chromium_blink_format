@@ -248,6 +248,9 @@ struct _Ewk_View_Private_Data {
   WebCore::ViewportArguments viewportArguments;
   Ewk_History* history;
   OwnPtr<PageClientEfl> pageClient;
+#if ENABLE(NETWORK_INFO)
+  OwnPtr<WebCore::NetworkInfoClientEfl> networkInfoClient;
+#endif
 #if ENABLE(INPUT_TYPE_COLOR)
   WebCore::ColorChooserClient* colorChooserClient;
 #endif
@@ -777,8 +780,9 @@ static Ewk_View_Private_Data* _ewk_view_priv_new(
 #endif
 
 #if ENABLE(NETWORK_INFO)
+  priv->networkInfoClient = adoptPtr(new WebCore::NetworkInfoClientEfl);
   WebCore::provideNetworkInfoTo(priv->page.get(),
-                                new WebCore::NetworkInfoClientEfl);
+                                priv->networkInfoClient.get());
 #endif
 
 #if ENABLE(VIBRATION)
