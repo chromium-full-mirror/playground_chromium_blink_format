@@ -72,9 +72,9 @@ v8::Handle<v8::Value> V8ArrayBuffer::constructorCallback(
   if (length >= 0)
     buffer = ArrayBuffer::create(static_cast<unsigned>(length), 1);
   if (!buffer.get())
-    return throwError(
-        "ArrayBuffer size is not a small enough positive integer.",
-        V8Proxy::RangeError);
+    return V8Proxy::throwError(
+        V8Proxy::RangeError,
+        "ArrayBuffer size is not a small enough positive integer.");
   // Transform the holder into a wrapper object for the array.
   V8DOMWrapper::setDOMWrapper(args.Holder(), &info, buffer.get());
   V8DOMWrapper::setJSWrapperForDOMObject(

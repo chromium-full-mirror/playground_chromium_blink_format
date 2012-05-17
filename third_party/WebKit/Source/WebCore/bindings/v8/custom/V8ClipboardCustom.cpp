@@ -75,8 +75,8 @@ v8::Handle<v8::Value> V8Clipboard::clearDataCallback(
   }
 
   if (args.Length() != 1)
-    return throwError("clearData: Invalid number of arguments",
-                      V8Proxy::SyntaxError);
+    return V8Proxy::throwError(V8Proxy::SyntaxError,
+                               "clearData: Invalid number of arguments");
 
   String type = toWebCoreString(args[0]);
   clipboard->clearData(type);
@@ -92,8 +92,8 @@ v8::Handle<v8::Value> V8Clipboard::setDragImageCallback(
     return v8::Undefined();
 
   if (args.Length() != 3)
-    return throwError("setDragImage: Invalid number of arguments",
-                      V8Proxy::SyntaxError);
+    return V8Proxy::throwError(V8Proxy::SyntaxError,
+                               "setDragImage: Invalid number of arguments");
 
   int x = toInt32(args[1]);
   int y = toInt32(args[2]);
