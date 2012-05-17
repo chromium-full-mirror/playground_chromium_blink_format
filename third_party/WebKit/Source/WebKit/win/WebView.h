@@ -868,8 +868,6 @@ class WebView : public IWebView,
   virtual HRESULT STDMETHODCALLTYPE
   geolocationDidFailWithError(IWebError* error);
 
-  virtual HRESULT STDMETHODCALLTYPE
-  setDomainRelaxationForbiddenForURLScheme(BOOL forbidden, BSTR scheme);
   virtual HRESULT STDMETHODCALLTYPE registerURLSchemeAsSecure(BSTR);
   virtual HRESULT STDMETHODCALLTYPE
       registerURLSchemeAsAllowingLocalStorageAccessInPrivateBrowsing(BSTR);
