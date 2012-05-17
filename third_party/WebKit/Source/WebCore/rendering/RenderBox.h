@@ -91,6 +91,15 @@ class RenderBox : public RenderBoxModelObject {
     return style()->isHorizontalWritingMode() ? height() : width();
   }
 
+  int pixelSnappedLogicalHeight() const {
+    return style()->isHorizontalWritingMode() ? pixelSnappedHeight()
+                                              : pixelSnappedWidth();
+  }
+  int pixelSnappedLogicalWidth() const {
+    return style()->isHorizontalWritingMode() ? pixelSnappedWidth()
+                                              : pixelSnappedHeight();
+  }
+
   void setLogicalLeft(LayoutUnit left) {
     if (style()->isHorizontalWritingMode())
       setX(left);
