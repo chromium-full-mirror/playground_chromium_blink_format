@@ -784,7 +784,7 @@ bool GraphicsContext3D::layerComposited() const {
 }
 
 void GraphicsContext3D::paintRenderingResultsToCanvas(
-    CanvasRenderingContext* context,
+    ImageBuffer*,
     DrawingBuffer* drawingBuffer) {
   notImplemented();
 }
@@ -795,8 +795,7 @@ PassRefPtr<ImageData> GraphicsContext3D::paintRenderingResultsToImageData(
   return 0;
 }
 
-bool GraphicsContext3D::paintCompositedResultsToCanvas(
-    CanvasRenderingContext*) {
+bool GraphicsContext3D::paintCompositedResultsToCanvas(ImageBuffer*) {
   return false;
 }
 
