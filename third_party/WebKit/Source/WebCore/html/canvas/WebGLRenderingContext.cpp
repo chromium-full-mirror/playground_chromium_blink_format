@@ -1237,9 +1237,12 @@ GC3Denum WebGLRenderingContext::checkFramebufferStatus(GC3Denum target) {
   }
   if (!m_framebufferBinding || !m_framebufferBinding->object())
     return GraphicsContext3D::FRAMEBUFFER_COMPLETE;
-  GC3Denum result = m_framebufferBinding->checkStatus();
-  if (result != GraphicsContext3D::FRAMEBUFFER_COMPLETE)
+  const char* reason = "framebuffer incomplete";
+  GC3Denum result = m_framebufferBinding->checkStatus(&reason);
+  if (result != GraphicsContext3D::FRAMEBUFFER_COMPLETE) {
+    printGLWarningToConsole("checkFramebufferStatus", reason);
     return result;
+  }
   result = m_context->checkFramebufferStatus(target);
   cleanupAfterGraphicsCall(false);
   return result;
@@ -1256,10 +1259,12 @@ void WebGLRenderingContext::clear(GC3Dbitfield mask) {
                       "invalid mask");
     return;
   }
+  const char* reason = "framebuffer incomplete";
   if (m_framebufferBinding &&
-      !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe())) {
+      !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe(),
+                                      &reason)) {
     synthesizeGLError(GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION, "clear",
-                      "can not render to framebuffer");
+                      reason);
     return;
   }
   if (!clearIfComposited(mask))
@@ -1448,10 +1453,12 @@ void WebGLRenderingContext::copyTexImage2D(GC3Denum target,
                       "level > 0 not power of 2");
     return;
   }
+  const char* reason = "framebuffer incomplete";
   if (m_framebufferBinding &&
-      !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe())) {
+      !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe(),
+                                      &reason)) {
     synthesizeGLError(GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION,
-                      "copyTexImage2D", "framebuffer not readable");
+                      "copyTexImage2D", reason);
     return;
   }
   clearIfComposited();
@@ -1518,10 +1525,12 @@ void WebGLRenderingContext::copyTexSubImage2D(GC3Denum target,
                       "framebuffer is incompatible format");
     return;
   }
+  const char* reason = "framebuffer incomplete";
   if (m_framebufferBinding &&
-      !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe())) {
+      !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe(),
+                                      &reason)) {
     synthesizeGLError(GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION,
-                      "copyTexSubImage2D", "framebuffer not readable");
+                      "copyTexSubImage2D", reason);
     return;
   }
   clearIfComposited();
@@ -2053,10 +2062,12 @@ void WebGLRenderingContext::drawArrays(GC3Denum mode,
     }
   }
 
+  const char* reason = "framebuffer incomplete";
   if (m_framebufferBinding &&
-      !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe())) {
+      !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe(),
+                                      &reason)) {
     synthesizeGLError(GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION,
-                      "drawArrays", "framebuffer can not be rendered to");
+                      "drawArrays", reason);
     return;
   }
 
@@ -2143,10 +2154,12 @@ void WebGLRenderingContext::drawElements(GC3Denum mode,
     }
   }
 
+  const char* reason = "framebuffer incomplete";
   if (m_framebufferBinding &&
-      !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe())) {
+      !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe(),
+                                      &reason)) {
     synthesizeGLError(GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION,
-                      "drawElements", "framebuffer can not be rendered to");
+                      "drawElements", reason);
     return;
   }
   clearIfComposited();
@@ -3593,10 +3606,12 @@ void WebGLRenderingContext::readPixels(GC3Dint x,
                       "ArrayBufferView not Uint8Array");
     return;
   }
+  const char* reason = "framebuffer incomplete";
   if (m_framebufferBinding &&
-      !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe())) {
+      !m_framebufferBinding->onAccess(graphicsContext3D(), !isResourceSafe(),
+                                      &reason)) {
     synthesizeGLError(GraphicsContext3D::INVALID_FRAMEBUFFER_OPERATION,
-                      "readPixels", "framebuffer not readable");
+                      "readPixels", reason);
     return;
   }
   // Calculate array size, taking into consideration of PACK_ALIGNMENT.
@@ -6300,6 +6315,15 @@ void WebGLRenderingContext::synthesizeGLError(GC3Denum error,
     printGLErrorToConsole(str);
   }
   m_context->synthesizeGLError(error);
+}
+
+void WebGLRenderingContext::printGLWarningToConsole(const char* functionName,
+                                                    const char* description) {
+  if (m_synthesizedErrorsToConsole) {
+    String str =
+        String("WebGL: ") + String(functionName) + ": " + String(description);
+    printGLErrorToConsole(str);
+  }
 }
 
 void WebGLRenderingContext::applyStencilTest() {
