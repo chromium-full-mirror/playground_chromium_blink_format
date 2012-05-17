@@ -31,6 +31,7 @@
 
 #include "AudioContext.h"
 #include "AudioParamTimeline.h"
+#include "AudioSummingJunction.h"
 #include "PlatformString.h"
 #include <sys/types.h>
 #include <wtf/Float32Array.h>
@@ -41,7 +42,7 @@ namespace WebCore {
 
 class AudioNodeOutput;
 
-class AudioParam : public RefCounted<AudioParam> {
+class AudioParam : public AudioSummingJunction, public RefCounted<AudioParam> {
  public:
   static const double DefaultSmoothingConstant;
   static const double SnapThreshold;
@@ -56,7 +57,9 @@ class AudioParam : public RefCounted<AudioParam> {
         new AudioParam(context, name, defaultValue, minValue, maxValue, units));
   }
 
-  AudioContext* context() { return m_context.get(); }
+  // AudioSummingJunction
+  virtual bool canUpdateState() OVERRIDE { return true; }
+  virtual void didUpdate() OVERRIDE {}
 
   float value();
   void setValue(float);
@@ -103,7 +106,7 @@ class AudioParam : public RefCounted<AudioParam> {
   }
 
   bool hasSampleAccurateValues() {
-    return m_timeline.hasValues() || m_audioRateSignal;
+    return m_timeline.hasValues() || numberOfRenderingConnections();
   }
 
   // Calculates numberOfValues parameter values starting at the context's
@@ -122,7 +125,7 @@ class AudioParam : public RefCounted<AudioParam> {
              double minValue,
              double maxValue,
              unsigned units = 0)
-      : m_context(context),
+      : AudioSummingJunction(context),
         m_name(name),
         m_value(defaultValue),
         m_defaultValue(defaultValue),
@@ -130,14 +133,12 @@ class AudioParam : public RefCounted<AudioParam> {
         m_maxValue(maxValue),
         m_units(units),
         m_smoothedValue(defaultValue),
-        m_smoothingConstant(DefaultSmoothingConstant),
-        m_audioRateSignal(0) {}
+        m_smoothingConstant(DefaultSmoothingConstant) {}
 
  private:
   void calculateAudioRateSignalValues(float* values, unsigned numberOfValues);
   void calculateTimelineValues(float* values, unsigned numberOfValues);
 
-  RefPtr<AudioContext> m_context;
   String m_name;
   double m_value;
   double m_defaultValue;
@@ -150,12 +151,6 @@ class AudioParam : public RefCounted<AudioParam> {
   double m_smoothingConstant;
 
   AudioParamTimeline m_timeline;
-
-  // An audio-rate signal directly providing parameter values.
-  // FIXME: support fan-in (multiple audio connections to this parameter with
-  // unity-gain summing).
-  // https://bugs.webkit.org/show_bug.cgi?id=83610
-  AudioNodeOutput* m_audioRateSignal;
 };
 
 }  // namespace WebCore
