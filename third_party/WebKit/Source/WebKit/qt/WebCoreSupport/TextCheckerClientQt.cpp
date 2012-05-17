@@ -46,6 +46,11 @@ static void convertToVectorList(const QStringList& list,
 
 namespace WebCore {
 
+bool TextCheckerClientQt::shouldEraseMarkersAfterChangeSelection(
+    TextCheckingType) const {
+  return true;
+}
+
 void TextCheckerClientQt::ignoreWordInSpellDocument(const String& word) {
   if (!loadSpellChecker())
     return;
