@@ -58,7 +58,7 @@ v8::Handle<v8::Value> toV8(HTMLElement* impl,
                            bool forceNewObject) {
   if (!impl)
     return v8::Null();
-  return createV8HTMLWrapper(impl, forceNewObject);
+  return createV8HTMLWrapper(impl, isolate, forceNewObject);
 }
 
 #if ENABLE(MICRODATA)
