@@ -661,7 +661,7 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
 
   RefPtr<IDBIndexBackendImpl> index =
       IDBIndexBackendImpl::create(backingStore().get(), databaseId(), this,
-                                  name, m_name, keyPath, unique, multiEntry);
+                                  name, keyPath, unique, multiEntry);
   ASSERT(index->name() == name);
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
@@ -850,8 +850,8 @@ void IDBObjectStoreBackendImpl::loadIndexes() {
   for (size_t i = 0; i < ids.size(); i++)
     m_indexes.set(names[i], IDBIndexBackendImpl::create(
                                 backingStore().get(), databaseId(), this,
-                                ids[i], names[i], m_name, keyPaths[i],
-                                uniqueFlags[i], multiEntryFlags[i]));
+                                ids[i], names[i], keyPaths[i], uniqueFlags[i],
+                                multiEntryFlags[i]));
 }
 
 void IDBObjectStoreBackendImpl::removeIndexFromMap(

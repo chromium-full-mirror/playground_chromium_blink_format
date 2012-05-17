@@ -43,29 +43,27 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
   static PassRefPtr<IDBIndexBackendImpl> create(
       IDBBackingStore* backingStore,
       int64_t databaseId,
-      const IDBObjectStoreBackendImpl* objectStoreBackend,
+      IDBObjectStoreBackendImpl* objectStoreBackend,
       int64_t id,
       const String& name,
-      const String& storeName,
-      const String& keyPath,
-      bool unique,
-      bool multiEntry) {
-    return adoptRef(new IDBIndexBackendImpl(
-        backingStore, databaseId, objectStoreBackend, id, name, storeName,
-        keyPath, unique, multiEntry));
-  }
-  static PassRefPtr<IDBIndexBackendImpl> create(
-      IDBBackingStore* backingStore,
-      int64_t databaseId,
-      const IDBObjectStoreBackendImpl* objectStoreBackend,
-      const String& name,
-      const String& storeName,
       const String& keyPath,
       bool unique,
       bool multiEntry) {
     return adoptRef(new IDBIndexBackendImpl(backingStore, databaseId,
-                                            objectStoreBackend, name, storeName,
+                                            objectStoreBackend, id, name,
                                             keyPath, unique, multiEntry));
+  }
+  static PassRefPtr<IDBIndexBackendImpl> create(
+      IDBBackingStore* backingStore,
+      int64_t databaseId,
+      IDBObjectStoreBackendImpl* objectStoreBackend,
+      const String& name,
+      const String& keyPath,
+      bool unique,
+      bool multiEntry) {
+    return adoptRef(new IDBIndexBackendImpl(backingStore, databaseId,
+                                            objectStoreBackend, name, keyPath,
+                                            unique, multiEntry));
   }
   virtual ~IDBIndexBackendImpl();
 
@@ -80,7 +78,6 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
 
   // Implements IDBIndexBackendInterface.
   virtual String name() { return m_name; }
-  virtual String storeName() { return m_storeName; }
   virtual String keyPath() { return m_keyPath; }
   virtual bool unique() { return m_unique; }
   virtual bool multiEntry() { return m_multiEntry; }
@@ -119,18 +116,16 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
  private:
   IDBIndexBackendImpl(IDBBackingStore*,
                       int64_t databaseId,
-                      const IDBObjectStoreBackendImpl*,
+                      IDBObjectStoreBackendImpl*,
                       int64_t id,
                       const String& name,
-                      const String& storeName,
                       const String& keyPath,
                       bool unique,
                       bool multiEntry);
   IDBIndexBackendImpl(IDBBackingStore*,
                       int64_t databaseId,
-                      const IDBObjectStoreBackendImpl*,
+                      IDBObjectStoreBackendImpl*,
                       const String& name,
-                      const String& storeName,
                       const String& keyPath,
                       bool unique,
                       bool multiEntry);
@@ -172,10 +167,9 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
   RefPtr<IDBBackingStore> m_backingStore;
 
   int64_t m_databaseId;
-  const IDBObjectStoreBackendImpl* m_objectStoreBackend;
+  IDBObjectStoreBackendImpl* m_objectStoreBackend;
   int64_t m_id;
   String m_name;
-  String m_storeName;
   String m_keyPath;
   bool m_unique;
   bool m_multiEntry;

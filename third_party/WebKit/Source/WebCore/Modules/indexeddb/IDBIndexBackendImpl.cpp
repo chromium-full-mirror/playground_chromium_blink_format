@@ -44,10 +44,9 @@ namespace WebCore {
 IDBIndexBackendImpl::IDBIndexBackendImpl(
     IDBBackingStore* backingStore,
     int64_t databaseId,
-    const IDBObjectStoreBackendImpl* objectStoreBackend,
+    IDBObjectStoreBackendImpl* objectStoreBackend,
     int64_t id,
     const String& name,
-    const String& storeName,
     const String& keyPath,
     bool unique,
     bool multiEntry)
@@ -56,7 +55,6 @@ IDBIndexBackendImpl::IDBIndexBackendImpl(
       m_objectStoreBackend(objectStoreBackend),
       m_id(id),
       m_name(name),
-      m_storeName(storeName),
       m_keyPath(keyPath),
       m_unique(unique),
       m_multiEntry(multiEntry) {}
@@ -64,9 +62,8 @@ IDBIndexBackendImpl::IDBIndexBackendImpl(
 IDBIndexBackendImpl::IDBIndexBackendImpl(
     IDBBackingStore* backingStore,
     int64_t databaseId,
-    const IDBObjectStoreBackendImpl* objectStoreBackend,
+    IDBObjectStoreBackendImpl* objectStoreBackend,
     const String& name,
-    const String& storeName,
     const String& keyPath,
     bool unique,
     bool multiEntry)
@@ -75,7 +72,6 @@ IDBIndexBackendImpl::IDBIndexBackendImpl(
       m_objectStoreBackend(objectStoreBackend),
       m_id(InvalidId),
       m_name(name),
-      m_storeName(storeName),
       m_keyPath(keyPath),
       m_unique(unique),
       m_multiEntry(multiEntry) {}
@@ -118,14 +114,9 @@ void IDBIndexBackendImpl::openCursorInternal(
     return;
   }
 
-  ExceptionCode ec = 0;
-  RefPtr<IDBObjectStoreBackendInterface> objectStore =
-      transaction->objectStore(index->m_storeName, ec);
-  ASSERT(objectStore && !ec);
-
   RefPtr<IDBCursorBackendInterface> cursor = IDBCursorBackendImpl::create(
       backingStoreCursor.get(), direction, cursorType, transaction.get(),
-      objectStore.get());
+      index->m_objectStoreBackend);
   callbacks->onSuccess(cursor.release());
 }
 
