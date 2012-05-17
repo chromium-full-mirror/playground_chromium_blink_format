@@ -662,6 +662,8 @@ _removeOriginAccessWhitelistEntryWithSourceOrigin:(NSString*)sourceOrigin
 */
 - (void)setCSSAnimationsSuspended:(BOOL)suspended;
 
++ (void)_setDomainRelaxationForbidden:(BOOL)forbidden
+                         forURLScheme:(NSString*)scheme;
 + (void)_registerURLSchemeAsSecure:(NSString*)scheme;
 + (void)_registerURLSchemeAsAllowingLocalStorageAccessInPrivateBrowsing:
     (NSString*)scheme;
