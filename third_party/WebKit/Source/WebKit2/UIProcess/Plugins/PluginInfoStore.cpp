@@ -66,6 +66,16 @@ typedef ListHashSet<String, 32, CaseFoldingHash> PathHashSet;
 typedef ListHashSet<String, 32> PathHashSet;
 #endif
 
+static inline Vector<PluginModuleInfo> deepIsolatedCopyPluginInfoVector(
+    const Vector<PluginModuleInfo>& vector) {
+  // Let the copy begin!
+  Vector<PluginModuleInfo> copy;
+  copy.reserveCapacity(vector.size());
+  for (unsigned i = 0; i < vector.size(); ++i)
+    copy.append(vector[i].isolatedCopy());
+  return copy;
+}
+
 void PluginInfoStore::loadPluginsIfNecessary() {
   if (m_pluginListIsUpToDate)
     return;
@@ -92,7 +102,8 @@ void PluginInfoStore::loadPluginsIfNecessary() {
        ++it)
     loadPlugin(plugins, *it);
 
-  m_plugins.swap(plugins);
+  m_plugins = deepIsolatedCopyPluginInfoVector(plugins);
+
   m_pluginListIsUpToDate = true;
 }
 
@@ -112,13 +123,7 @@ void PluginInfoStore::loadPlugin(Vector<PluginModuleInfo>& plugins,
 Vector<PluginModuleInfo> PluginInfoStore::plugins() {
   MutexLocker locker(m_pluginsLock);
   loadPluginsIfNecessary();
-
-  // Let the copy begin!
-  Vector<PluginModuleInfo> infos;
-  for (unsigned i = 0; i < m_plugins.size(); ++i)
-    infos.append(m_plugins[i].isolatedCopy());
-
-  return infos;
+  return deepIsolatedCopyPluginInfoVector(m_plugins);
 }
 
 PluginModuleInfo PluginInfoStore::findPluginForMIMEType(
