@@ -56,6 +56,7 @@ class WebURL;
 class WebURLLoader;
 class WebSocketStreamHandle;
 class WebThread;
+class WebWorkerRunLoop;
 
 class Platform {
  public:
@@ -365,6 +366,11 @@ class Platform {
       WebMediaStreamCenterClient*) {
     return 0;
   }
+
+  // WebWorker ----------------------------------------------------------
+
+  virtual void didStartWorkerRunLoop(const WebWorkerRunLoop&) {}
+  virtual void didStopWorkerRunLoop(const WebWorkerRunLoop&) {}
 
  protected:
   ~Platform() {}
