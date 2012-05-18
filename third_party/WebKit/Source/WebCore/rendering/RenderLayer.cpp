@@ -4745,6 +4745,11 @@ IntRect RenderLayer::calculateLayerBounds(const RenderLayer* layer,
     return IntRect();
 
   LayoutRect boundingBoxRect = layer->localBoundingBox();
+  if (layer->renderer()->isBox())
+    layer->renderBox()->flipForWritingMode(boundingBoxRect);
+  else
+    layer->renderer()->containingBlock()->flipForWritingMode(boundingBoxRect);
+
   if (layer->renderer()->isRoot()) {
     // If the root layer becomes composited (e.g. because some descendant with
     // negative z-index is composited),
