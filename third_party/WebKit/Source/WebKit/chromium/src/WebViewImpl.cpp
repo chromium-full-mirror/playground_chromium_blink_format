@@ -3370,6 +3370,10 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
     layerTreeViewSettings.threadedAnimationEnabled =
         page()->settings()->threadedAnimationEnabled();
 
+    layerTreeViewSettings.defaultTileSize = settingsImpl()->defaultTileSize();
+    layerTreeViewSettings.maxUntiledLayerSize =
+        settingsImpl()->maxUntiledLayerSize();
+
     m_nonCompositedContentHost = NonCompositedContentHost::create(
         WebViewImplContentPainter::create(this));
     m_nonCompositedContentHost->setShowDebugBorders(

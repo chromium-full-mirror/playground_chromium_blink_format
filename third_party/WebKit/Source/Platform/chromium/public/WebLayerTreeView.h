@@ -30,6 +30,7 @@
 #include "WebCommon.h"
 #include "WebNonCopyable.h"
 #include "WebPrivateOwnPtr.h"
+#include "WebSize.h"
 
 namespace WebCore {
 class CCLayerTreeHost;
@@ -43,7 +44,6 @@ class WebLayerTreeViewClient;
 class WebLayerTreeViewImpl;
 struct WebPoint;
 struct WebRect;
-struct WebSize;
 
 class WebLayerTreeView : public WebNonCopyable {
  public:
@@ -56,7 +56,9 @@ class WebLayerTreeView : public WebNonCopyable {
           refreshRate(0),
           perTilePainting(false),
           partialSwapEnabled(false),
-          threadedAnimationEnabled(false) {}
+          threadedAnimationEnabled(false),
+          defaultTileSize(WebSize(256, 256)),
+          maxUntiledLayerSize(WebSize(512, 512)) {}
 
     bool acceleratePainting;
     bool showFPSCounter;
@@ -66,6 +68,8 @@ class WebLayerTreeView : public WebNonCopyable {
     bool perTilePainting;
     bool partialSwapEnabled;
     bool threadedAnimationEnabled;
+    WebSize defaultTileSize;
+    WebSize maxUntiledLayerSize;
 #if WEBKIT_IMPLEMENTATION
     operator WebCore::CCSettings() const;
 #endif
