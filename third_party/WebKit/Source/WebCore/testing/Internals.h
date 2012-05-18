@@ -103,6 +103,8 @@ class Internals : public RefCounted<Internals>,
   void selectColorInColorChooser(Element*, const String& colorValue);
 #endif
 
+  PassRefPtr<ClientRect> absoluteCaretBounds(Document*, ExceptionCode&);
+
   PassRefPtr<ClientRect> boundingBox(Element*, ExceptionCode&);
 
   PassRefPtr<ClientRectList> inspectorHighlightRects(Document*, ExceptionCode&);
