@@ -68,7 +68,7 @@ PassRefPtr<GraphicsContext3D> GraphicsContext3D::create(
 }
 
 GraphicsContext3D::GraphicsContext3D(GraphicsContext3D::Attributes attributes,
-                                     HostWindow* hostWindow,
+                                     HostWindow*,
                                      bool)
     : m_currentWidth(0),
       m_currentHeight(0),
@@ -80,7 +80,7 @@ GraphicsContext3D::GraphicsContext3D(GraphicsContext3D::Attributes attributes,
       m_multisampleFBO(0),
       m_multisampleDepthStencilBuffer(0),
       m_multisampleColorBuffer(0),
-      m_private(GraphicsContext3DPrivate::create(this, hostWindow)) {
+      m_private(GraphicsContext3DPrivate::create(this)) {
   makeContextCurrent();
 
   validateAttributes();
