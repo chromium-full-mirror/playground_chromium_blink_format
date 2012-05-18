@@ -35,6 +35,7 @@
 #include "EditingStyle.h"
 #include "EditorInsertAction.h"
 #include "FindOptions.h"
+#include "FrameDestructionObserver.h"
 #include "FrameSelection.h"
 #include "TextChecking.h"
 #include "VisibleSelection.h"
@@ -89,7 +90,7 @@ enum EditorParagraphSeparator {
   EditorParagraphSeparatorIsP
 };
 
-class Editor {
+class Editor : public FrameDestructionObserver {
  public:
   Editor(Frame*);
   ~Editor();
@@ -485,7 +486,8 @@ class Editor {
   }
 
  private:
-  Frame* m_frame;
+  virtual void willDetachPage() OVERRIDE;
+
   OwnPtr<DeleteButtonController> m_deleteButtonController;
   RefPtr<CompositeEditCommand> m_lastEditCommand;
   RefPtr<Node> m_removedAnchor;

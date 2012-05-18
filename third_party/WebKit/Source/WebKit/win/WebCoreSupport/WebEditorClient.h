@@ -42,6 +42,7 @@ class WebEditorClient : public WebCore::EditorClient,
   ~WebEditorClient();
 
   virtual void pageDestroyed();
+  virtual void frameWillDetachPage(Frame*) {}
 
   virtual bool isContinuousSpellCheckingEnabled();
   virtual void toggleGrammarChecking();

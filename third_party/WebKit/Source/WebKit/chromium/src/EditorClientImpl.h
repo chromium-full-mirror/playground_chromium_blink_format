@@ -35,6 +35,7 @@
 #include "TextCheckerClient.h"
 #include "Timer.h"
 #include <wtf/Deque.h>
+#include <wtf/HashSet.h>
 
 namespace WebCore {
 class Frame;
@@ -44,6 +45,7 @@ class SpellChecker;
 
 namespace WebKit {
 class WebViewImpl;
+class WebTextCheckingCompletionImpl;
 
 class EditorClientImpl : public WebCore::EditorClient,
                          public WebCore::TextCheckerClient {
@@ -52,6 +54,7 @@ class EditorClientImpl : public WebCore::EditorClient,
 
   virtual ~EditorClientImpl();
   virtual void pageDestroyed();
+  virtual void frameWillDetachPage(WebCore::Frame*) OVERRIDE;
 
   virtual bool shouldShowDeleteInterface(WebCore::HTMLElement*);
   virtual bool smartInsertDeleteEnabled();
@@ -137,6 +140,8 @@ class EditorClientImpl : public WebCore::EditorClient,
 
   virtual WebCore::TextCheckerClient* textChecker() { return this; }
 
+  void didCheckString(WebTextCheckingCompletionImpl*);
+
  private:
   void modifySelection(WebCore::Frame*, WebCore::KeyboardEvent*);
 
@@ -160,6 +165,8 @@ class EditorClientImpl : public WebCore::EditorClient,
   // turned off. The default setting is SpellCheckAutomatic.
   enum { SpellCheckAutomatic, SpellCheckForcedOn, SpellCheckForcedOff };
   int m_spellCheckThisFieldStatus;
+
+  WTF::HashSet<WebTextCheckingCompletionImpl*> m_pendingTextChecks;
 };
 
 }  // namespace WebKit
