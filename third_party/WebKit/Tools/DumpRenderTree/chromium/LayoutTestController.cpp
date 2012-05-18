@@ -2465,6 +2465,10 @@ void LayoutTestController::setPageVisibility(const CppArgumentList& arguments,
   }
 }
 
+void LayoutTestController::setAutomaticLinkDetectionEnabled(bool) {
+  // Not Implemented
+}
+
 void LayoutTestController::setTextDirection(const CppArgumentList& arguments,
                                             CppVariant* result) {
   result->setNull();

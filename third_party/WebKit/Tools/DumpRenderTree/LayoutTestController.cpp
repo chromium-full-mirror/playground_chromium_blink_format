@@ -2540,6 +2540,23 @@ static JSValueRef setSmartInsertDeleteEnabledCallback(
   return JSValueMakeUndefined(context);
 }
 
+static JSValueRef setAutomaticLinkDetectionEnabledCallback(
+    JSContextRef context,
+    JSObjectRef function,
+    JSObjectRef thisObject,
+    size_t argumentCount,
+    const JSValueRef arguments[],
+    JSValueRef* exception) {
+  if (argumentCount < 1)
+    return JSValueMakeUndefined(context);
+
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  controller->setAutomaticLinkDetectionEnabled(
+      JSValueToBoolean(context, arguments[0]));
+  return JSValueMakeUndefined(context);
+}
+
 static JSValueRef setSelectTrailingWhitespaceEnabledCallback(
     JSContextRef context,
     JSObjectRef function,
@@ -3613,6 +3630,9 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
       {"setIconDatabaseEnabled", setIconDatabaseEnabledCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setJavaScriptProfilingEnabled", setJavaScriptProfilingEnabledCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"setAutomaticLinkDetectionEnabled",
+       setAutomaticLinkDetectionEnabledCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setMainFrameIsFirstResponder", setMainFrameIsFirstResponderCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},

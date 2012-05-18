@@ -117,6 +117,7 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
   void setIconDatabaseEnabled(bool iconDatabaseEnabled);
   void setJavaScriptProfilingEnabled(bool profilingEnabled);
   void setJavaScriptCanAccessClipboard(bool flag);
+  void setAutomaticLinkDetectionEnabled(bool flag);
   void setMainFrameIsFirstResponder(bool flag);
   void setMockDeviceOrientation(bool canProvideAlpha,
                                 double alpha,

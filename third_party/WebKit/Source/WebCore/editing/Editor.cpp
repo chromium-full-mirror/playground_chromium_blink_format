@@ -2163,6 +2163,7 @@ void Editor::markAndReplaceFor(PassRefPtr<SpellCheckRequest> request,
 
   bool shouldMarkSpelling = textCheckingOptions & TextCheckingTypeSpelling;
   bool shouldMarkGrammar = textCheckingOptions & TextCheckingTypeGrammar;
+  bool shouldMarkLink = textCheckingOptions & TextCheckingTypeLink;
   bool shouldPerformReplacement =
       textCheckingOptions & TextCheckingTypeReplacement;
   bool shouldShowCorrectionPanel =
@@ -2284,7 +2285,8 @@ void Editor::markAndReplaceFor(PassRefPtr<SpellCheckRequest> request,
           selectionOffset > resultLocation + resultLength + 1)
         continue;
 
-      if (!(shouldPerformReplacement || shouldShowCorrectionPanel) ||
+      if (!(shouldPerformReplacement || shouldShowCorrectionPanel ||
+            shouldMarkLink) ||
           !doReplacement)
         continue;
 
