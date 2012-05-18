@@ -2728,9 +2728,9 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
                 logicalHeight,
                 availableHeight - borderAndPaddingLogicalHeight());
           }
-          cb = cb->containingBlock();
           toRenderBlock(cb)->addPercentHeightDescendant(
               const_cast<RenderBox*>(this));
+          cb = cb->containingBlock();
         }
       }
       return computeContentBoxLogicalHeight(
