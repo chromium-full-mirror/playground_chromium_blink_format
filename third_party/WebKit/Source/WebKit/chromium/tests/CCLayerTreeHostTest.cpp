@@ -354,7 +354,10 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
 
  protected:
   CCLayerTreeHostTest()
-      : m_beginning(false), m_endWhenBeginReturns(false), m_timedOut(false) {}
+      : m_beginning(false),
+        m_endWhenBeginReturns(false),
+        m_timedOut(false),
+        m_finished(false) {}
 
   void doBeginTest();
 
@@ -364,16 +367,22 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
   }
 
   static void dispatchSetNeedsAnimate(void* self) {
-    ASSERT(isMainThread());
     CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
+    if (test->m_finished)
+      return;
+
+    ASSERT(isMainThread());
     ASSERT(test);
     if (test->m_layerTreeHost)
       test->m_layerTreeHost->setNeedsAnimate();
   }
 
   static void dispatchAddInstantAnimation(void* self) {
-    ASSERT(isMainThread());
     CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
+    if (test->m_finished)
+      return;
+
+    ASSERT(isMainThread());
     ASSERT(test);
     if (test->m_layerTreeHost && test->m_layerTreeHost->rootLayer())
       addOpacityTransitionToLayer(*test->m_layerTreeHost->rootLayer(), 0, 0,
@@ -381,8 +390,11 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
   }
 
   static void dispatchAddAnimation(void* self) {
-    ASSERT(isMainThread());
     CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
+    if (test->m_finished)
+      return;
+
+    ASSERT(isMainThread());
     ASSERT(test);
     if (test->m_layerTreeHost && test->m_layerTreeHost->rootLayer())
       addOpacityTransitionToLayer(*test->m_layerTreeHost->rootLayer(), 10, 0,
@@ -390,8 +402,11 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
   }
 
   static void dispatchSetNeedsAnimateAndCommit(void* self) {
-    ASSERT(isMainThread());
     CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
+    if (test->m_finished)
+      return;
+
+    ASSERT(isMainThread());
     ASSERT(test);
     if (test->m_layerTreeHost) {
       test->m_layerTreeHost->setNeedsAnimate();
@@ -400,40 +415,55 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
   }
 
   static void dispatchSetNeedsCommit(void* self) {
-    ASSERT(isMainThread());
     CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
+    if (test->m_finished)
+      return;
+
+    ASSERT(isMainThread());
     ASSERT_TRUE(test);
     if (test->m_layerTreeHost)
       test->m_layerTreeHost->setNeedsCommit();
   }
 
   static void dispatchAcquireLayerTextures(void* self) {
-    ASSERT(isMainThread());
     CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
+    if (test->m_finished)
+      return;
+
+    ASSERT(isMainThread());
     ASSERT_TRUE(test);
     if (test->m_layerTreeHost)
       test->m_layerTreeHost->acquireLayerTextures();
   }
 
   static void dispatchSetNeedsRedraw(void* self) {
-    ASSERT(isMainThread());
     CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
+    if (test->m_finished)
+      return;
+
+    ASSERT(isMainThread());
     ASSERT_TRUE(test);
     if (test->m_layerTreeHost)
       test->m_layerTreeHost->setNeedsRedraw();
   }
 
   static void dispatchSetVisible(void* self) {
-    ASSERT(isMainThread());
     CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
+    if (test->m_finished)
+      return;
+
+    ASSERT(isMainThread());
     ASSERT(test);
     if (test->m_layerTreeHost)
       test->m_layerTreeHost->setVisible(true);
   }
 
   static void dispatchSetInvisible(void* self) {
-    ASSERT(isMainThread());
     CCLayerTreeHostTest* test = static_cast<CCLayerTreeHostTest*>(self);
+    if (test->m_finished)
+      return;
+
+    ASSERT(isMainThread());
     ASSERT(test);
     if (test->m_layerTreeHost)
       test->m_layerTreeHost->setVisible(false);
@@ -515,6 +545,7 @@ class CCLayerTreeHostTest : public testing::Test, TestHooks {
   bool m_beginning;
   bool m_endWhenBeginReturns;
   bool m_timedOut;
+  bool m_finished;
 
   OwnPtr<WebThread> m_webThread;
   RefPtr<CCScopedThreadProxy> m_mainThreadProxy;
@@ -541,6 +572,8 @@ void CCLayerTreeHostTest::doBeginTest() {
 }
 
 void CCLayerTreeHostTest::endTest() {
+  m_finished = true;
+
   // If we are called from the CCThread, re-call endTest on the main thread.
   if (!isMainThread())
     m_mainThreadProxy->postTask(
@@ -830,8 +863,8 @@ class CCLayerTreeHostTestWriteLayersRedraw
   }
 
   virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
-    EXPECT_EQ(1, impl->sourceFrameNumber());
     m_numDraws++;
+    EXPECT_EQ(m_numDraws, m_numCommits);
   }
 
   virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) {
@@ -839,10 +872,7 @@ class CCLayerTreeHostTestWriteLayersRedraw
     endTest();
   }
 
-  virtual void afterTest() {
-    EXPECT_EQ(0, m_numDraws);
-    EXPECT_EQ(1, m_numCommits);
-  }
+  virtual void afterTest() { EXPECT_EQ(1, m_numCommits); }
 
  private:
   int m_numCommits;
