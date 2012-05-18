@@ -177,7 +177,7 @@ WK_EXPORT void WKBundleSwitchNetworkLoaderToNewTestingSession(
     WKBundleRef bundle);
 
 WK_EXPORT void WKBundleSetPageVisibilityState(WKBundleRef bundle,
-                                              WKBundlePageGroupRef pageGroup,
+                                              WKBundlePageRef page,
                                               int state,
                                               bool isInitialState);
 

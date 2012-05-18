@@ -631,14 +631,15 @@ void LayoutTestController::setPageVisibility(JSStringRef state) {
     visibilityState = WebCore::PageVisibilityStatePreview;
 
   WKBundleSetPageVisibilityState(InjectedBundle::shared().bundle(),
-                                 InjectedBundle::shared().pageGroup(),
+                                 InjectedBundle::shared().page()->page(),
                                  visibilityState, /* isInitialState */ false);
 }
 
 void LayoutTestController::resetPageVisibility() {
-  WKBundleSetPageVisibilityState(
-      InjectedBundle::shared().bundle(), InjectedBundle::shared().pageGroup(),
-      WebCore::PageVisibilityStateVisible, /* isInitialState */ true);
+  WKBundleSetPageVisibilityState(InjectedBundle::shared().bundle(),
+                                 InjectedBundle::shared().page()->page(),
+                                 WebCore::PageVisibilityStateVisible,
+                                 /* isInitialState */ true);
 }
 
 void LayoutTestController::dumpConfigurationForViewport(int deviceDPI,

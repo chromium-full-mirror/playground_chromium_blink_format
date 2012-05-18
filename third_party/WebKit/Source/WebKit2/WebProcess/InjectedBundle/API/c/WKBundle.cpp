@@ -310,9 +310,9 @@ bool WKBundleIsProcessingUserGesture(WKBundleRef) {
 }
 
 void WKBundleSetPageVisibilityState(WKBundleRef bundleRef,
-                                    WKBundlePageGroupRef pageGroupRef,
+                                    WKBundlePageRef pageRef,
                                     int state,
                                     bool isInitialState) {
-  toImpl(bundleRef)->setPageVisibilityState(toImpl(pageGroupRef), state,
+  toImpl(bundleRef)->setPageVisibilityState(toImpl(pageRef), state,
                                             isInitialState);
 }
