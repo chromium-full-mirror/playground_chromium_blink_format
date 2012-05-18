@@ -982,7 +982,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                                 bool pinnedToRightSide);
   void didChangePageCount(unsigned);
   void didFailToInitializePlugin(const String& mimeType);
-  void didBlockInsecurePluginVersion(const String& mimeType);
+  void didBlockInsecurePluginVersion(const String& mimeType,
+                                     const String& urlString);
   void setCanShortCircuitHorizontalWheelEvents(
       bool canShortCircuitHorizontalWheelEvents) {
     m_canShortCircuitHorizontalWheelEvents =

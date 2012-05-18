@@ -418,7 +418,7 @@ PassRefPtr<Plugin> WebPage::createPlugin(WebFrame* frame,
               RenderEmbeddedObject::InsecurePluginVersion);
 
     send(Messages::WebPageProxy::DidBlockInsecurePluginVersion(
-        parameters.mimeType));
+        parameters.mimeType, parameters.url.string()));
     return 0;
   }
 
