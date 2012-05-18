@@ -484,10 +484,8 @@ enum EDisplay {
   INLINE_BOX,
   FLEX,
   INLINE_FLEX,
-#if ENABLE(CSS_GRID_LAYOUT)
   GRID,
   INLINE_GRID,
-#endif
   NONE
 };
 

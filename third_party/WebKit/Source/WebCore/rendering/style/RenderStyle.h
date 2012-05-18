@@ -52,6 +52,8 @@
 #include "StyleBoxData.h"
 #include "StyleDeprecatedFlexibleBoxData.h"
 #include "StyleFlexibleBoxData.h"
+#include "StyleGridData.h"
+#include "StyleGridItemData.h"
 #include "StyleInheritedData.h"
 #include "StyleMarqueeData.h"
 #include "StyleMultiColData.h"
@@ -75,11 +77,6 @@
 #if ENABLE(CSS_FILTERS)
 #include "FilterOperations.h"
 #include "StyleFilterData.h"
-#endif
-
-#if ENABLE(CSS_GRID_LAYOUT)
-#include "StyleGridData.h"
-#include "StyleGridItemData.h"
 #endif
 
 #if ENABLE(DASHBOARD_SUPPORT)
@@ -1141,7 +1138,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
         rareNonInheritedData->m_flexibleBox->m_flexLinePack);
   }
 
-#if ENABLE(CSS_GRID_LAYOUT)
   const Vector<Length>& gridColumns() const {
     return rareNonInheritedData->m_grid->m_gridColumns;
   }
@@ -1155,7 +1151,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   const Length& gridItemRow() const {
     return rareNonInheritedData->m_gridItem->m_gridRow;
   }
-#endif
 
   const ShadowData* boxShadow() const {
     return rareNonInheritedData->m_boxShadow.get();
@@ -2035,14 +2030,12 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setFlexLinePack(EFlexLinePack p) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexLinePack, p);
   }
-#if ENABLE(CSS_GRID_LAYOUT)
   void setGridColumns(const Vector<Length>& lengths) {
     SET_VAR(rareNonInheritedData.access()->m_grid, m_gridColumns, lengths);
   }
   void setGridRows(const Vector<Length>& lengths) {
     SET_VAR(rareNonInheritedData.access()->m_grid, m_gridRows, lengths);
   }
-
   void setGridItemColumn(const Length& columnPosition) {
     SET_VAR(rareNonInheritedData.access()->m_gridItem, m_gridColumn,
             columnPosition);
@@ -2050,7 +2043,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setGridItemRow(const Length& rowPosition) {
     SET_VAR(rareNonInheritedData.access()->m_gridItem, m_gridRow, rowPosition);
   }
-#endif
 
   void setMarqueeIncrement(const Length& f) {
     SET_VAR(rareNonInheritedData.access()->m_marquee, increment, f);
@@ -2698,7 +2690,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return PrintColorAdjustEconomy;
   }
 
-#if ENABLE(CSS_GRID_LAYOUT)
   // The initial value is 'none' for grid tracks.
   static Vector<Length> initialGridTrackValue() {
     DEFINE_STATIC_LOCAL(Vector<Length>, defaultLength, ());
@@ -2713,7 +2704,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   // 'auto' is the default.
   static Length initialGridItemColumn() { return Length(); }
   static Length initialGridItemRow() { return Length(); }
-#endif
 
   static unsigned initialTabSize() { return 8; }
 

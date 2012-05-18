@@ -129,38 +129,40 @@ void InjectedBundle::overrideBoolPreferenceForTestRunner(
 
 // Map the names used in LayoutTests with the names used in WebCore::Settings
 // and WebPreferencesStore.
-#define FOR_EACH_OVERRIDE_BOOL_PREFERENCE(macro)                               \
-  macro(WebKitAcceleratedCompositingEnabled, AcceleratedCompositingEnabled,    \
-        acceleratedCompositingEnabled) macro(WebKitCSSCustomFilterEnabled,     \
-                                             CSSCustomFilterEnabled,           \
-                                             cssCustomFilterEnabled)           \
-      macro(                                                                   \
-          WebKitCSSRegionsEnabled, CSSRegionsEnabled,                          \
-          cssRegionsEnabled) macro(WebKitJavaEnabled, JavaEnabled,             \
-                                   javaEnabled) macro(WebKitJavaScriptEnabled, \
-                                                      ScriptEnabled,           \
-                                                      javaScriptEnabled)       \
-          macro(WebKitLoadSiteIconsKey,                                        \
-                LoadsSiteIconsIgnoringImageLoadingSetting,                     \
-                loadsSiteIconsIgnoringImageLoadingPreference)                  \
-              macro(WebKitOfflineWebApplicationCacheEnabled,                   \
-                    OfflineWebApplicationCacheEnabled,                         \
-                    offlineWebApplicationCacheEnabled)                         \
-                  macro(WebKitPageCacheSupportsPluginsPreferenceKey,           \
-                        PageCacheSupportsPlugins, pageCacheSupportsPlugins)    \
-                      macro(WebKitPluginsEnabled, PluginsEnabled,              \
-                            pluginsEnabled)                                    \
-                          macro(WebKitUsesPageCachePreferenceKey,              \
-                                UsesPageCache, usesPageCache)                  \
-                              macro(WebKitWebAudioEnabled, WebAudioEnabled,    \
-                                    webAudioEnabled) macro(WebKitWebGLEnabled, \
-                                                           WebGLEnabled,       \
-                                                           webGLEnabled)       \
-                                  macro(WebKitXSSAuditorEnabled,               \
-                                        XSSAuditorEnabled, xssAuditorEnabled)  \
-                                      macro(                                   \
-                                          WebKitShouldRespectImageOrientation, \
-                                          ShouldRespectImageOrientation,       \
+#define FOR_EACH_OVERRIDE_BOOL_PREFERENCE(macro)                                \
+  macro(WebKitAcceleratedCompositingEnabled, AcceleratedCompositingEnabled,     \
+        acceleratedCompositingEnabled) macro(WebKitCSSCustomFilterEnabled,      \
+                                             CSSCustomFilterEnabled,            \
+                                             cssCustomFilterEnabled)            \
+      macro(WebKitCSSRegionsEnabled, CSSRegionsEnabled,                         \
+            cssRegionsEnabled) macro(WebKitCSSGridLayoutEnabled,                \
+                                     CSSGridLayoutEnabled,                      \
+                                     cssGridLayoutEnabled)                      \
+          macro(WebKitJavaEnabled, JavaEnabled, javaEnabled) macro(             \
+              WebKitJavaScriptEnabled, ScriptEnabled, javaScriptEnabled)        \
+              macro(WebKitLoadSiteIconsKey,                                     \
+                    LoadsSiteIconsIgnoringImageLoadingSetting,                  \
+                    loadsSiteIconsIgnoringImageLoadingPreference)               \
+                  macro(WebKitOfflineWebApplicationCacheEnabled,                \
+                        OfflineWebApplicationCacheEnabled,                      \
+                        offlineWebApplicationCacheEnabled)                      \
+                      macro(                                                    \
+                          WebKitPageCacheSupportsPluginsPreferenceKey,          \
+                          PageCacheSupportsPlugins,                             \
+                          pageCacheSupportsPlugins) macro(WebKitPluginsEnabled, \
+                                                          PluginsEnabled,       \
+                                                          pluginsEnabled)       \
+                          macro(WebKitUsesPageCachePreferenceKey,               \
+                                UsesPageCache, usesPageCache)                   \
+                              macro(WebKitWebAudioEnabled, WebAudioEnabled,     \
+                                    webAudioEnabled) macro(WebKitWebGLEnabled,  \
+                                                           WebGLEnabled,        \
+                                                           webGLEnabled)        \
+                                  macro(WebKitXSSAuditorEnabled,                \
+                                        XSSAuditorEnabled, xssAuditorEnabled)   \
+                                      macro(                                    \
+                                          WebKitShouldRespectImageOrientation,  \
+                                          ShouldRespectImageOrientation,        \
                                           shouldRespectImageOrientation)
 
   if (preference == "WebKitAcceleratedCompositingEnabled")

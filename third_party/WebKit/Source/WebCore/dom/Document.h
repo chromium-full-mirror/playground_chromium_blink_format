@@ -399,6 +399,8 @@ class Document : public ContainerNode,
 
   bool regionBasedColumnsEnabled() const;
 
+  bool cssGridLayoutEnabled() const;
+
   /**
    * Retrieve all nodes that intersect a rect in the window's document, until it
    * is fully enclosed by

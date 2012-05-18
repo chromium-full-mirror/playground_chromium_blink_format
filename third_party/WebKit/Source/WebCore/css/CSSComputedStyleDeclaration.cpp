@@ -151,11 +151,8 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitFlexFlow, CSSPropertyWebkitFlexLinePack,
     CSSPropertyWebkitFlexWrap, CSSPropertyWebkitFontKerning,
     CSSPropertyWebkitFontSmoothing, CSSPropertyWebkitFontVariantLigatures,
-#if ENABLE(CSS_GRID_LAYOUT)
     CSSPropertyWebkitGridColumns, CSSPropertyWebkitGridRows,
-
     CSSPropertyWebkitGridColumn, CSSPropertyWebkitGridRow,
-#endif
     CSSPropertyWebkitHighlight, CSSPropertyWebkitHyphenateCharacter,
     CSSPropertyWebkitHyphenateLimitAfter, CSSPropertyWebkitHyphenateLimitBefore,
     CSSPropertyWebkitHyphenateLimitLines, CSSPropertyWebkitHyphens,
@@ -903,7 +900,6 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::valueForFilter(
 }
 #endif
 
-#if ENABLE(CSS_GRID_LAYOUT)
 static PassRefPtr<CSSValue> valueForGridTrackBreadth(const Length& trackLength,
                                                      const RenderStyle* style) {
   if (trackLength.isPercent())
@@ -937,7 +933,6 @@ static PassRefPtr<CSSValue> valueForGridPosition(const Length& position) {
   return cssValuePool().createValue(position.value(),
                                     CSSPrimitiveValue::CSS_NUMBER);
 }
-#endif
 
 static PassRefPtr<CSSValue> getDelayValue(const AnimationList* animList) {
   RefPtr<CSSValueList> list = CSSValueList::createCommaSeparated();
@@ -1837,7 +1832,6 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       }
       return list.release();
     }
-#if ENABLE(CSS_GRID_LAYOUT)
     case CSSPropertyWebkitGridColumns: {
       return valueForGridTrackList(style->gridColumns(), style.get());
     }
@@ -1849,7 +1843,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return valueForGridPosition(style->gridItemColumn());
     case CSSPropertyWebkitGridRow:
       return valueForGridPosition(style->gridItemRow());
-#endif
+
     case CSSPropertyHeight:
       if (renderer) {
         // According to

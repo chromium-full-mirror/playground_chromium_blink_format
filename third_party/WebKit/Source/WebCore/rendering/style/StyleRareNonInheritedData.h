@@ -45,10 +45,8 @@ class StyleDeprecatedFlexibleBoxData;
 class StyleFilterData;
 #endif
 class StyleFlexibleBoxData;
-#if ENABLE(CSS_GRID_LAYOUT)
 class StyleGridData;
 class StyleGridItemData;
-#endif
 class StyleMarqueeData;
 class StyleMultiColData;
 class StyleReflection;
@@ -129,10 +127,8 @@ class StyleRareNonInheritedData : public RefCounted<StyleRareNonInheritedData> {
       m_filter;  // Filter operations (url, sepia, blur, etc.)
 #endif
 
-#if ENABLE(CSS_GRID_LAYOUT)
   DataRef<StyleGridData> m_grid;
   DataRef<StyleGridItemData> m_gridItem;
-#endif
 
   OwnPtr<ContentData> m_content;
   OwnPtr<CounterDirectiveMap> m_counterDirectives;
