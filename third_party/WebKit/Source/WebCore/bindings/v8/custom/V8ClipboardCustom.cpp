@@ -103,7 +103,8 @@ v8::Handle<v8::Value> V8Clipboard::setDragImageCallback(
     node = V8Node::toNative(v8::Handle<v8::Object>::Cast(args[0]));
 
   if (!node || !node->isElementNode())
-    return throwError("setDragImageFromElement: Invalid first argument");
+    return V8Proxy::throwTypeError(
+        "setDragImageFromElement: Invalid first argument");
 
   if (static_cast<Element*>(node)->hasLocalName(HTMLNames::imgTag) &&
       !node->inDocument())

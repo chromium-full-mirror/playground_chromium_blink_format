@@ -82,7 +82,7 @@ v8::Handle<v8::Value> V8InjectedScriptHost::inspectedObjectCallback(
     return v8::Undefined();
 
   if (!args[0]->IsInt32()) {
-    throwError("argument has to be an integer");
+    V8Proxy::throwTypeError("argument has to be an integer");
     return v8::Undefined();
   }
 
