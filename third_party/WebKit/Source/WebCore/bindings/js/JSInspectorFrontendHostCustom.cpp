@@ -113,9 +113,9 @@ JSValue JSInspectorFrontendHost::showContextMenu(ExecState* exec) {
           (typeString == "checkbox" ? CheckableActionType : ActionType),
           typedId, ustringToString(label.toString(exec)->value(exec)));
       if (!enabled.isUndefined())
-        menuItem->setEnabled(enabled.toBoolean(exec));
+        menuItem->setEnabled(enabled.toBoolean());
       if (!checked.isUndefined())
-        menuItem->setChecked(checked.toBoolean(exec));
+        menuItem->setChecked(checked.toBoolean());
       items.append(menuItem);
     }
   }

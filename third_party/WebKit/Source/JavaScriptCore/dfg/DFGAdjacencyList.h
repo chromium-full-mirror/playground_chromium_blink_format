@@ -40,6 +40,8 @@ class AdjacencyList {
  public:
   enum Kind { Fixed, Variable };
 
+  enum { Size = 3 };
+
   AdjacencyList(Kind kind)
 #if !ASSERT_DISABLED
       : m_kind(kind)
@@ -71,19 +73,19 @@ class AdjacencyList {
   }
 
   const Edge& child(unsigned i) const {
-    ASSERT(i < 3);
+    ASSERT(i < Size);
     ASSERT(m_kind == Fixed);
     return m_words[i];
   }
 
   Edge& child(unsigned i) {
-    ASSERT(i < 3);
+    ASSERT(i < Size);
     ASSERT(m_kind == Fixed);
     return m_words[i];
   }
 
   void setChild(unsigned i, Edge nodeUse) {
-    ASSERT(i < 30);
+    ASSERT(i < Size);
     ASSERT(m_kind == Fixed);
     m_words[i] = nodeUse;
   }
@@ -140,7 +142,7 @@ class AdjacencyList {
   }
 
  private:
-  Edge m_words[3];
+  Edge m_words[Size];
 #if !ASSERT_DISABLED
   Kind m_kind;
 #endif

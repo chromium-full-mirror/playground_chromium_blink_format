@@ -130,8 +130,7 @@ bool ScriptDebugServer::hasBreakpoint(intptr_t sourceID,
     // An erroneous condition counts as "false".
     return false;
   }
-  return result.toBoolean(
-      m_currentCallFrame->scopeChain()->globalObject->globalExec());
+  return result.toBoolean();
 }
 
 void ScriptDebugServer::clearBreakpoints() {

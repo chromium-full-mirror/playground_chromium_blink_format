@@ -193,7 +193,8 @@ struct Node {
     m_op = JSConstant;
     if (m_flags & NodeMustGenerate)
       m_refCount--;
-    m_flags &= ~NodeMustGenerate;
+    ASSERT(!(m_flags & NodeClobbersWorld));
+    m_flags &= ~(NodeMustGenerate | NodeMightClobber);
     m_opInfo = constantNumber;
     children.reset();
   }
@@ -403,6 +404,34 @@ struct Node {
   BlockIndex notTakenBlockIndex() {
     ASSERT(isBranch());
     return m_opInfo2;
+  }
+
+  unsigned numSuccessors() {
+    switch (op()) {
+      case Jump:
+        return 1;
+      case Branch:
+        return 2;
+      default:
+        return 0;
+    }
+  }
+
+  BlockIndex successor(unsigned index) {
+    switch (index) {
+      case 0:
+        return takenBlockIndex();
+      case 1:
+        return notTakenBlockIndex();
+      default:
+        ASSERT_NOT_REACHED();
+        return NoBlock;
+    }
+  }
+
+  BlockIndex successorForCondition(bool condition) {
+    ASSERT(isBranch());
+    return condition ? takenBlockIndex() : notTakenBlockIndex();
   }
 
   bool hasHeapPrediction() {

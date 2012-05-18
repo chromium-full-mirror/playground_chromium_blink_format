@@ -47,7 +47,7 @@ class Graph;
 // running
 // this phase, we'll have full information for the expected type of each node.
 
-void performPredictionPropagation(Graph&);
+bool performPredictionPropagation(Graph&);
 }
 }  // namespace JSC::DFG::Phase
 

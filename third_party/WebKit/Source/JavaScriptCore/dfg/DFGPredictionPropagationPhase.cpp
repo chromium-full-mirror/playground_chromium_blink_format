@@ -39,7 +39,7 @@ class PredictionPropagationPhase : public Phase {
   PredictionPropagationPhase(Graph& graph)
       : Phase(graph, "prediction propagation") {}
 
-  void run() {
+  bool run() {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
     m_count = 0;
 #endif
@@ -75,6 +75,8 @@ class PredictionPropagationPhase : public Phase {
       doRoundOfDoubleVoting();
       propagateBackward();
     } while (m_changed);
+
+    return true;
   }
 
  private:
@@ -837,8 +839,8 @@ class PredictionPropagationPhase : public Phase {
 #endif
 };
 
-void performPredictionPropagation(Graph& graph) {
-  runPhase<PredictionPropagationPhase>(graph);
+bool performPredictionPropagation(Graph& graph) {
+  return runPhase<PredictionPropagationPhase>(graph);
 }
 }
 }  // namespace JSC::DFG

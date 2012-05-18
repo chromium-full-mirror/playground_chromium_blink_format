@@ -28,6 +28,8 @@
 
 #if ENABLE(DFG_JIT)
 
+#include "DFGValidate.h"
+
 namespace JSC {
 namespace DFG {
 
@@ -38,7 +40,9 @@ void Phase::beginPhase() {
   m_graph.dump();
 }
 
-void Phase::endPhase() {}
+void Phase::endPhase() {
+  validate(m_graph, DumpGraph);
+}
 #endif
 }
 }  // namespace JSC::DFG

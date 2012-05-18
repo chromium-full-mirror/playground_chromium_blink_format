@@ -501,10 +501,6 @@ void JSObject::getOwnPropertyNames(JSObject* object,
     getClassPropertyNames(exec, object->classInfo(), propertyNames, mode);
 }
 
-bool JSObject::toBoolean(ExecState*) const {
-  return true;
-}
-
 double JSObject::toNumber(ExecState* exec) const {
   JSValue primitive = toPrimitive(exec, PreferNumber);
   if (exec->hadException())  // should be picked up soon in Nodes.cpp

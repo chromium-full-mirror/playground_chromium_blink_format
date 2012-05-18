@@ -239,7 +239,7 @@ bool JSString::getPrimitiveNumber(ExecState* exec,
   return false;
 }
 
-bool JSString::toBoolean(ExecState*) const {
+bool JSString::toBoolean() const {
   return m_length;
 }
 

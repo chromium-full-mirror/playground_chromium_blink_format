@@ -40,7 +40,7 @@ class CFAPhase : public Phase {
   CFAPhase(Graph& graph)
       : Phase(graph, "control flow analysis"), m_state(graph) {}
 
-  void run() {
+  bool run() {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
     m_count = 0;
 #endif
@@ -72,11 +72,15 @@ class CFAPhase : public Phase {
       m_changed = false;
       performForwardCFA();
     } while (m_changed);
+
+    return true;
   }
 
  private:
   void performBlockCFA(BlockIndex blockIndex) {
     BasicBlock* block = m_graph.m_blocks[blockIndex].get();
+    if (!block)
+      return;
     if (!block->cfaShouldRevisit)
       return;
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
@@ -132,8 +136,8 @@ class CFAPhase : public Phase {
 #endif
 };
 
-void performCFA(Graph& graph) {
-  runPhase<CFAPhase>(graph);
+bool performCFA(Graph& graph) {
+  return runPhase<CFAPhase>(graph);
 }
 }
 }  // namespace JSC::DFG

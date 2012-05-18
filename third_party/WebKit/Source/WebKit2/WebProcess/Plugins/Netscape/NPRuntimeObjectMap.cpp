@@ -157,7 +157,7 @@ void NPRuntimeObjectMap::convertJSValueToNPVariant(ExecState* exec,
   }
 
   if (value.isBoolean()) {
-    BOOLEAN_TO_NPVARIANT(value.toBoolean(exec), variant);
+    BOOLEAN_TO_NPVARIANT(value.toBoolean(), variant);
     return;
   }
 

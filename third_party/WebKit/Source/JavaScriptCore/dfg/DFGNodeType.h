@@ -226,10 +226,10 @@ namespace DFG {
               IsBoolean, NodeResultBoolean) macro(IsNumber, NodeResultBoolean)                                                      \
               macro(IsString, NodeResultBoolean)                                                                                    \
                   macro(IsObject, NodeResultBoolean)                                                                                \
-                      macro(IsFunction, NodeResultBoolean) macro(                                                                   \
-                          LogicalNot, NodeResultBoolean | NodeMightClobber)                                                         \
-                          macro(ToPrimitive, NodeResultJS | NodeMustGenerate |                                                      \
-                                                 NodeClobbersWorld)                                                                 \
+                      macro(IsFunction, NodeResultBoolean)                                                                          \
+                          macro(LogicalNot, NodeResultBoolean) macro(                                                               \
+                              ToPrimitive, NodeResultJS | NodeMustGenerate |                                                        \
+                                               NodeClobbersWorld)                                                                   \
                               macro(StrCat, NodeResultJS | NodeMustGenerate |                                                       \
                                                 NodeHasVarArgs |                                                                    \
                                                 NodeClobbersWorld)                                                                  \

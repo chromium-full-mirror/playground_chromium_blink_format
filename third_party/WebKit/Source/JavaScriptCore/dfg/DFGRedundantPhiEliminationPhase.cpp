@@ -38,7 +38,7 @@ class RedundantPhiEliminationPhase : public Phase {
   RedundantPhiEliminationPhase(Graph& graph)
       : Phase(graph, "redundant phi elimination") {}
 
-  void run() {
+  bool run() {
     bool changed = false;
     do {
       changed = fixupPhis();
@@ -61,6 +61,8 @@ class RedundantPhiEliminationPhase : public Phase {
           break;
       }
     }
+
+    return true;
   }
 
  private:
@@ -163,8 +165,8 @@ class RedundantPhiEliminationPhase : public Phase {
   }
 };
 
-void performRedundantPhiElimination(Graph& graph) {
-  runPhase<RedundantPhiEliminationPhase>(graph);
+bool performRedundantPhiElimination(Graph& graph) {
+  return runPhase<RedundantPhiEliminationPhase>(graph);
 }
 }
 }  // namespace JSC::DFG
