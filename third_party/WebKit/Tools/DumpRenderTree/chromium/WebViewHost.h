@@ -197,7 +197,8 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   virtual void showContextMenu(WebKit::WebFrame*,
                                const WebKit::WebContextMenuData&);
   virtual void setStatusText(const WebKit::WebString&);
-  virtual void startDragging(const WebKit::WebDragData&,
+  virtual void startDragging(WebKit::WebFrame*,
+                             const WebKit::WebDragData&,
                              WebKit::WebDragOperationsMask,
                              const WebKit::WebImage&,
                              const WebKit::WebPoint&);
