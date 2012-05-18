@@ -58,7 +58,8 @@ class WebLayerTreeView : public WebNonCopyable {
           partialSwapEnabled(false),
           threadedAnimationEnabled(false),
           defaultTileSize(WebSize(256, 256)),
-          maxUntiledLayerSize(WebSize(512, 512)) {}
+          maxUntiledLayerSize(WebSize(512, 512)),
+          deviceScaleFactor(1) {}
 
     bool acceleratePainting;
     bool showFPSCounter;
@@ -70,6 +71,7 @@ class WebLayerTreeView : public WebNonCopyable {
     bool threadedAnimationEnabled;
     WebSize defaultTileSize;
     WebSize maxUntiledLayerSize;
+    float deviceScaleFactor;
 #if WEBKIT_IMPLEMENTATION
     operator WebCore::CCSettings() const;
 #endif

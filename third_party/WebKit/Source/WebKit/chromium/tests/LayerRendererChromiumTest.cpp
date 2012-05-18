@@ -80,7 +80,7 @@ class FakeLayerRendererChromiumClient : public LayerRendererChromiumClient {
   }
 
   // LayerRendererChromiumClient methods.
-  virtual const IntSize& viewportSize() const OVERRIDE {
+  virtual const IntSize& deviceViewportSize() const OVERRIDE {
     static IntSize fakeSize;
     return fakeSize;
   }

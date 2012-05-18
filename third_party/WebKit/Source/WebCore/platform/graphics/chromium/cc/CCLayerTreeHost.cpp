@@ -147,8 +147,8 @@ void CCLayerTreeHost::initializeLayerRenderer() {
       m_settings.maxPartialTextureUpdates, m_proxy->maxPartialTextureUpdates());
 
   m_contentsTextureManager = TextureManager::create(
-      TextureManager::highLimitBytes(viewportSize()),
-      TextureManager::reclaimLimitBytes(viewportSize()),
+      TextureManager::highLimitBytes(deviceViewportSize()),
+      TextureManager::reclaimLimitBytes(deviceViewportSize()),
       m_proxy->layerRendererCapabilities().maxTextureSize);
 
   m_layerRendererInitialized = true;
@@ -365,6 +365,10 @@ void CCLayerTreeHost::setViewportSize(const IntSize& viewportSize) {
     return;
 
   m_viewportSize = viewportSize;
+
+  m_deviceViewportSize = viewportSize;
+  m_deviceViewportSize.scale(m_settings.deviceScaleFactor);
+
   setNeedsCommit();
 }
 
@@ -489,9 +493,9 @@ void CCLayerTreeHost::updateLayers(LayerChromium* rootLayer,
   if (!rootLayer->renderSurface())
     rootLayer->createRenderSurface();
   rootLayer->renderSurface()->setContentRect(
-      IntRect(IntPoint(0, 0), viewportSize()));
+      IntRect(IntPoint(0, 0), deviceViewportSize()));
 
-  IntRect rootClipRect(IntPoint(), viewportSize());
+  IntRect rootClipRect(IntPoint(), deviceViewportSize());
   rootLayer->setClipRect(rootClipRect);
 
   LayerList updateList;
@@ -500,11 +504,13 @@ void CCLayerTreeHost::updateLayers(LayerChromium* rootLayer,
   RenderSurfaceChromium* rootRenderSurface = rootLayer->renderSurface();
   rootRenderSurface->clearLayerList();
 
-  TransformationMatrix identityMatrix;
   {
     TRACE_EVENT("CCLayerTreeHost::updateLayers::calcDrawEtc", this, 0);
+    TransformationMatrix identityMatrix;
+    TransformationMatrix deviceScaleTransform;
+    deviceScaleTransform.scale(m_settings.deviceScaleFactor);
     CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
-        rootLayer, rootLayer, identityMatrix, identityMatrix, updateList,
+        rootLayer, rootLayer, deviceScaleTransform, identityMatrix, updateList,
         rootRenderSurface->layerList(),
         layerRendererCapabilities().maxTextureSize);
   }
@@ -607,7 +613,7 @@ void CCLayerTreeHost::paintLayerContents(
 
   bool recordMetricsForFrame =
       true;  // FIXME: In the future, disable this when about:tracing is off.
-  CCOcclusionTracker occlusionTracker(IntRect(IntPoint(), viewportSize()),
+  CCOcclusionTracker occlusionTracker(IntRect(IntPoint(), deviceViewportSize()),
                                       recordMetricsForFrame);
   occlusionTracker.setMinimumTrackingSize(
       CCOcclusionTracker::preferredMinimumTrackingSize());

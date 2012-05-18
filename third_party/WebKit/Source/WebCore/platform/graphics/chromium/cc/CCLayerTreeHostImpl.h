@@ -123,8 +123,8 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   void didDrawAllLayers(const FrameData&);
 
   // LayerRendererChromiumClient implementation
-  virtual const IntSize& viewportSize() const OVERRIDE {
-    return m_viewportSize;
+  virtual const IntSize& deviceViewportSize() const OVERRIDE {
+    return m_deviceViewportSize;
   }
   virtual const CCSettings& settings() const OVERRIDE { return m_settings; }
   virtual void didLoseContext() OVERRIDE;
@@ -169,12 +169,13 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
     m_sourceFrameNumber = frameNumber;
   }
 
+  const IntSize& viewportSize() const { return m_viewportSize; }
   void setViewportSize(const IntSize&);
 
+  float pageScale() const { return m_pageScale; }
   void setPageScaleFactorAndLimits(float pageScale,
                                    float minPageScale,
                                    float maxPageScale);
-  float pageScale() const { return m_pageScale; }
 
   PassOwnPtr<CCScrollAndScaleSet> processScrollDeltas();
 
@@ -202,6 +203,9 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   void animatePageScale(double monotonicTime);
   void animateGestures(double monotonicTime);
 
+  // Exposed for testing.
+  void calculateRenderSurfaceLayerList(CCLayerList&);
+
   // Virtual for testing.
   virtual void animateLayers(double monotonicTime, double wallClockTime);
 
@@ -222,7 +226,6 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   void updateMaxScrollPosition();
   void trackDamageForAllSurfaces(CCLayerImpl* rootDrawLayer,
                                  const CCLayerList& renderSurfaceLayerList);
-  void calculateRenderSurfaceLayerList(CCLayerList&);
 
   // Returns false if the frame should not be displayed. This function should
   // only be called from prepareToDraw, as didDrawAllLayers must be called
@@ -246,6 +249,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   CCLayerImpl* m_scrollLayerImpl;
   CCSettings m_settings;
   IntSize m_viewportSize;
+  IntSize m_deviceViewportSize;
   bool m_visible;
 
   OwnPtr<CCHeadsUpDisplay> m_headsUpDisplay;
