@@ -242,6 +242,9 @@ class FrameLoaderClientEfl : public FrameLoaderClient {
   virtual void provisionalLoadStarted();
   virtual void didFinishLoad();
   virtual void prepareForDataSourceReplacement();
+#if ENABLE(WEB_INTENTS)
+  virtual void dispatchIntent(PassRefPtr<WebCore::IntentRequest>);
+#endif
 
   virtual WTF::PassRefPtr<DocumentLoader> createDocumentLoader(
       const ResourceRequest&,
