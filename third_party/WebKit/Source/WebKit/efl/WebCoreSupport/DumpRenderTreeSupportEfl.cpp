@@ -46,6 +46,7 @@
 #include <PageGroup.h>
 #include <PrintContext.h>
 #include <RenderTreeAsText.h>
+#include <ResourceLoadScheduler.h>
 #include <ScriptValue.h>
 #include <Settings.h>
 #include <TextIterator.h>
@@ -752,6 +753,10 @@ void DumpRenderTreeSupportEfl::setAuthorAndUserStylesEnabled(
     return;
 
   corePage->settings()->setAuthorAndUserStylesEnabled(enabled);
+}
+
+void DumpRenderTreeSupportEfl::setSerializeHTTPLoads(bool enabled) {
+  WebCore::resourceLoadScheduler()->setSerialLoadingEnabled(enabled);
 }
 
 void DumpRenderTreeSupportEfl::setComposition(Evas_Object* ewkView,

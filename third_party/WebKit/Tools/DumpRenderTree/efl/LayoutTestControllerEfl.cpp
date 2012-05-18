@@ -799,10 +799,8 @@ void LayoutTestController::dumpConfigurationForViewport(int deviceDPI,
       WebCore::IntSize(availableWidth, availableHeight));
 }
 
-void LayoutTestController::setSerializeHTTPLoads(bool) {
-  // FIXME: Implement if needed for
-  // https://bugs.webkit.org/show_bug.cgi?id=50758.
-  notImplemented();
+void LayoutTestController::setSerializeHTTPLoads(bool serialize) {
+  DumpRenderTreeSupportEfl::setSerializeHTTPLoads(serialize);
 }
 
 void LayoutTestController::setMinimumTimerInterval(

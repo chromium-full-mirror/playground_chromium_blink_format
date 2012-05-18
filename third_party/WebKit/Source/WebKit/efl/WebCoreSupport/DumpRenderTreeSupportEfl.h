@@ -151,6 +151,7 @@ class EAPI DumpRenderTreeSupportEfl {
                                                   bool enabled);
   static JSValueRef computedStyleIncludingVisitedInfo(JSContextRef, JSValueRef);
   static void setAuthorAndUserStylesEnabled(Evas_Object* ewkView, bool);
+  static void setSerializeHTTPLoads(bool);
 
   // TextInputController
   static void setComposition(Evas_Object*, const char*, int, int);

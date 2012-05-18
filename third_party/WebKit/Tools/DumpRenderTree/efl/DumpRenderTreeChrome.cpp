@@ -283,6 +283,7 @@ void DumpRenderTreeChrome::resetDefaultsToConsistentValues() {
   DumpRenderTreeSupportEfl::setJavaScriptProfilingEnabled(mainView(), false);
   DumpRenderTreeSupportEfl::setLoadsSiteIconsIgnoringImageLoadingSetting(
       mainView(), false);
+  DumpRenderTreeSupportEfl::setSerializeHTTPLoads(false);
 }
 
 static CString pathSuitableForTestResult(const char* uriString) {
