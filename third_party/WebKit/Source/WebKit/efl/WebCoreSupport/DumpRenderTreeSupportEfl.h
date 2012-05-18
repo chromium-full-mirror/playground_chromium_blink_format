@@ -132,6 +132,8 @@ class EAPI DumpRenderTreeSupportEfl {
                                             int worldID,
                                             JSObjectRef globalObject,
                                             const String& script);
+  static JSGlobalContextRef globalContextRefForFrame(
+      const Evas_Object* ewkFrame);
 
   static void setMockScrollbarsEnabled(bool);
 
