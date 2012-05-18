@@ -682,7 +682,8 @@ void SelectionHandler::selectAtPoint(const WebCore::IntPoint& location) {
   // FIXME: Factory this get right fat finger code into a helper.
   const FatFingersResult lastFatFingersResult =
       m_webPage->m_touchEventHandler->lastFatFingersResult();
-  if (lastFatFingersResult.positionWasAdjusted() &&
+  if (lastFatFingersResult.resultMatches(location, FatFingers::Text) &&
+      lastFatFingersResult.positionWasAdjusted() &&
       lastFatFingersResult.nodeAsElementIfApplicable()) {
     targetNode =
         lastFatFingersResult.node(FatFingersResult::ShadowContentNotAllowed);
