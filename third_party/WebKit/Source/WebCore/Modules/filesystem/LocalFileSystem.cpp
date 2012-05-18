@@ -86,9 +86,9 @@ static void openFileSystem(ScriptExecutionContext*,
 
 void LocalFileSystem::readFileSystem(
     ScriptExecutionContext* context,
-    DOMFileSystemBase::Type,
+    FileSystemType,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
-    FileSystemSynchronousMode) {
+    FileSystemSynchronousType) {
   // AsyncFileSystem::openFileSystem calls callbacks synchronously, so the
   // method needs to be called asynchronously.
   context->postTask(createCallbackTask(
@@ -98,7 +98,7 @@ void LocalFileSystem::readFileSystem(
 
 void LocalFileSystem::requestFileSystem(
     ScriptExecutionContext* context,
-    DOMFileSystemBase::Type,
+    FileSystemType,
     long long,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
     FileSystemSynchronousType) {

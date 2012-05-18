@@ -39,7 +39,7 @@ PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create() {
 }
 
 void AsyncFileSystem::openFileSystem(
-    const KURL& basePath,
+    const String& basePath,
     const String& storageIdentifier,
     bool,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
