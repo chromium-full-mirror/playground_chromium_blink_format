@@ -44,7 +44,8 @@ struct BasicBlock : Vector<NodeIndex, 8> {
       : bytecodeBegin(bytecodeBegin),
         isOSRTarget(false),
         cfaHasVisited(false),
-        cfaShouldRevisit(false)
+        cfaShouldRevisit(false),
+        cfaFoundConstants(false)
 #if !ASSERT_DISABLED
         ,
         isLinked(false)
@@ -72,6 +73,7 @@ struct BasicBlock : Vector<NodeIndex, 8> {
   bool isOSRTarget;
   bool cfaHasVisited;
   bool cfaShouldRevisit;
+  bool cfaFoundConstants;
 #if !ASSERT_DISABLED
   bool isLinked;
 #endif
