@@ -36,13 +36,18 @@ namespace WebCore {
 
 class ResourceResponse : public ResourceResponseBase {
  public:
+  // FIXME: move this to ResourceResponseBase and implement for all ports (see
+  // history in http://webkit.org/b/86522).
+  enum HTTPVersion { Unknown, HTTP_0_9, HTTP_1_0, HTTP_1_1 };
+
   class ExtraData : public RefCounted<ExtraData> {
    public:
     virtual ~ExtraData() {}
   };
 
   ResourceResponse()
-      : m_appCacheID(0),
+      : m_httpVersion(Unknown),
+        m_appCacheID(0),
         m_isMultipartPayload(false),
         m_wasFetchedViaSPDY(false),
         m_wasNpnNegotiated(false),
@@ -61,6 +66,7 @@ class ResourceResponse : public ResourceResponseBase {
                              expectedLength,
                              textEncodingName,
                              filename),
+        m_httpVersion(Unknown),
         m_appCacheID(0),
         m_isMultipartPayload(false),
         m_wasFetchedViaSPDY(false),
@@ -69,6 +75,9 @@ class ResourceResponse : public ResourceResponseBase {
         m_wasFetchedViaProxy(false),
         m_responseTime(0),
         m_remotePort(0) {}
+
+  HTTPVersion httpVersion() const { return m_httpVersion; }
+  void setHTTPVersion(HTTPVersion version) { m_httpVersion = version; }
 
   const CString& getSecurityInfo() const { return m_securityInfo; }
   void setSecurityInfo(const CString& securityInfo) {
@@ -133,6 +142,9 @@ class ResourceResponse : public ResourceResponseBase {
   PassOwnPtr<CrossThreadResourceResponseData> doPlatformCopyData(
       PassOwnPtr<CrossThreadResourceResponseData>) const;
   void doPlatformAdopt(PassOwnPtr<CrossThreadResourceResponseData>);
+
+  // HTTP version used in the response, if known.
+  HTTPVersion m_httpVersion;
 
   // The id of the appcache this response was retrieved from, or zero if
   // the response was not retrieved from an appcache.
