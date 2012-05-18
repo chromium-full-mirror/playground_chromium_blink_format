@@ -129,6 +129,8 @@ inline bool isX86() {
   return false;
 #endif
 }
+
+enum SpillRegistersMode { NeedToSpill, DontSpill };
 }
 }  // namespace JSC::DFG
 
