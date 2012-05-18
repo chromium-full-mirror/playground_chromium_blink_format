@@ -75,9 +75,8 @@ void MediaElementAudioSourceNode::setFormat(size_t numberOfChannels,
                                             float sourceSampleRate) {
   if (numberOfChannels != m_sourceNumberOfChannels ||
       sourceSampleRate != m_sourceSampleRate) {
-    // FIXME: implement multi-channel greater than stereo.
-    // https://bugs.webkit.org/show_bug.cgi?id=75119
-    if (!numberOfChannels || numberOfChannels > 2 ||
+    if (!numberOfChannels ||
+        numberOfChannels > AudioContext::maxNumberOfChannels() ||
         sourceSampleRate < minSampleRate || sourceSampleRate > maxSampleRate) {
       // process() will generate silence for these uninitialized values.
       LOG(Media,
