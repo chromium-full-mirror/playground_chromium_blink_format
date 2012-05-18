@@ -377,6 +377,9 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
   LineCap getLineCap() const { return state().m_lineCap; }
   LineJoin getLineJoin() const { return state().m_lineJoin; }
 
+  bool webkitImageSmoothingEnabled() const;
+  void setWebkitImageSmoothingEnabled(bool);
+
  private:
   struct State : FontSelectorClient {
     State();
@@ -517,6 +520,7 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
 #if ENABLE(DASHBOARD_SUPPORT)
   bool m_usesDashboardCompatibilityMode;
 #endif
+  bool m_imageSmoothingEnabled;
 };
 
 }  // namespace WebCore
