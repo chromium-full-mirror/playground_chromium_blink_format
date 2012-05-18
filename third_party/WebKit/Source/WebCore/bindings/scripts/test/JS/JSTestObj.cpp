@@ -1753,7 +1753,7 @@ void setJSTestObjXMLObjAttr(ExecState* exec,
 void setJSTestObjCreate(ExecState* exec, JSObject* thisObject, JSValue value) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  impl->setCreate(value.toBoolean(exec));
+  impl->setCreate(value.toBoolean());
 }
 
 void setJSTestObjReflectedStringAttr(ExecState* exec,
@@ -1790,7 +1790,7 @@ void setJSTestObjReflectedBooleanAttr(ExecState* exec,
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setBooleanAttribute(WebCore::HTMLNames::reflectedbooleanattrAttr,
-                            value.toBoolean(exec));
+                            value.toBoolean());
 }
 
 void setJSTestObjReflectedURLAttr(ExecState* exec,
@@ -1826,7 +1826,7 @@ void setJSTestObjReflectedCustomBooleanAttr(ExecState* exec,
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setBooleanAttribute(WebCore::HTMLNames::customContentBooleanAttrAttr,
-                            value.toBoolean(exec));
+                            value.toBoolean());
 }
 
 void setJSTestObjReflectedCustomURLAttr(ExecState* exec,
@@ -2422,7 +2422,7 @@ jsTestObjPrototypeFunctionAddEventListener(ExecState* exec) {
       ustringToAtomicString(exec->argument(0).toString(exec)->value(exec)),
       JSEventListener::create(asObject(listener), castedThis, false,
                               currentWorld(exec)),
-      exec->argument(2).toBoolean(exec));
+      exec->argument(2).toBoolean());
   return JSValue::encode(jsUndefined());
 }
 
@@ -2442,7 +2442,7 @@ jsTestObjPrototypeFunctionRemoveEventListener(ExecState* exec) {
       JSEventListener::create(asObject(listener), castedThis, false,
                               currentWorld(exec))
           .get(),
-      exec->argument(2).toBoolean(exec));
+      exec->argument(2).toBoolean());
   return JSValue::encode(jsUndefined());
 }
 
