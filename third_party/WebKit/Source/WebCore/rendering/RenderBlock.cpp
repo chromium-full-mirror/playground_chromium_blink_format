@@ -3975,6 +3975,12 @@ LayoutRect RenderBlock::blockSelectionGap(
   return gapRect;
 }
 
+static inline void alignSelectionRectToDevicePixels(LayoutRect& rect) {
+  LayoutUnit maxX = floorToInt(rect.maxX());
+  rect.setX(floorToInt(rect.x()));
+  rect.setWidth((maxX - rect.x()).round());
+}
+
 LayoutRect RenderBlock::logicalLeftSelectionGap(
     RenderBlock* rootBlock,
     const LayoutPoint& rootBlockPhysicalPosition,
