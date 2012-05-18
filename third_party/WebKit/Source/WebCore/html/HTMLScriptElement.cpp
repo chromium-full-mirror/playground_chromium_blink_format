@@ -48,9 +48,10 @@ inline HTMLScriptElement::HTMLScriptElement(const QualifiedName& tagName,
 PassRefPtr<HTMLScriptElement> HTMLScriptElement::create(
     const QualifiedName& tagName,
     Document* document,
-    bool wasInsertedByParser) {
-  return adoptRef(
-      new HTMLScriptElement(tagName, document, wasInsertedByParser, false));
+    bool wasInsertedByParser,
+    bool alreadyStarted) {
+  return adoptRef(new HTMLScriptElement(tagName, document, wasInsertedByParser,
+                                        alreadyStarted));
 }
 
 bool HTMLScriptElement::isURLAttribute(const Attribute& attribute) const {
