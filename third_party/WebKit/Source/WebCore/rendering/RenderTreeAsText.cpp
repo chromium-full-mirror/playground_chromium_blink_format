@@ -764,10 +764,12 @@ static void writeLayers(TextStream& ts,
   // hack.  Sigh.
   LayoutRect paintDirtyRect(paintRect);
   if (rootLayer == l) {
-    paintDirtyRect.setWidth(max<LayoutUnit>(
-        paintDirtyRect.width(), rootLayer->renderBox()->maxXLayoutOverflow()));
-    paintDirtyRect.setHeight(max<LayoutUnit>(
-        paintDirtyRect.height(), rootLayer->renderBox()->maxYLayoutOverflow()));
+    paintDirtyRect.setWidth(
+        max<LayoutUnit>(paintDirtyRect.width(),
+                        rootLayer->renderBox()->layoutOverflowRect().maxX()));
+    paintDirtyRect.setHeight(
+        max<LayoutUnit>(paintDirtyRect.height(),
+                        rootLayer->renderBox()->layoutOverflowRect().maxY()));
     l->setSize(l->size().expandedTo(pixelSnappedIntSize(
         l->renderBox()->maxLayoutOverflow(), LayoutPoint(0, 0))));
   }

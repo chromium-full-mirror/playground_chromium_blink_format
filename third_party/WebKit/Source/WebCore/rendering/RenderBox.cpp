@@ -516,9 +516,10 @@ int RenderBox::scrollWidth() const {
   // FIXME: Need to work right with writing modes.
   if (style()->isLeftToRightDirection())
     return snapSizeToPixel(
-        max(clientWidth(), maxXLayoutOverflow() - borderLeft()), clientLeft());
+        max(clientWidth(), layoutOverflowRect().maxX() - borderLeft()),
+        clientLeft());
   return clientWidth() -
-         min(ZERO_LAYOUT_UNIT, minXLayoutOverflow() - borderLeft());
+         min(ZERO_LAYOUT_UNIT, layoutOverflowRect().x() - borderLeft());
 }
 
 int RenderBox::scrollHeight() const {
@@ -527,7 +528,8 @@ int RenderBox::scrollHeight() const {
   // For objects with visible overflow, this matches IE.
   // FIXME: Need to work right with writing modes.
   return snapSizeToPixel(
-      max(clientHeight(), maxYLayoutOverflow() - borderTop()), clientTop());
+      max(clientHeight(), layoutOverflowRect().maxY() - borderTop()),
+      clientTop());
 }
 
 int RenderBox::scrollLeft() const {
@@ -4502,7 +4504,7 @@ void RenderBox::clearLayoutOverflow() {
     return;
   }
 
-  m_overflow->resetLayoutOverflow(borderBoxRect());
+  m_overflow->setLayoutOverflow(borderBoxRect());
 }
 
 static bool percentageLogicalHeightIsResolvable(const RenderBox* box) {

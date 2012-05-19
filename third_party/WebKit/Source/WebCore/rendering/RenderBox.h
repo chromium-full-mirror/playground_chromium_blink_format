@@ -211,56 +211,28 @@ class RenderBox : public RenderBoxModelObject {
   IntRect pixelSnappedLayoutOverflowRect() const {
     return pixelSnappedIntRect(layoutOverflowRect());
   }
-  LayoutUnit minYLayoutOverflow() const {
-    return m_overflow ? m_overflow->minYLayoutOverflow()
-                      : static_cast<LayoutUnit>(borderTop());
-  }
-  LayoutUnit maxYLayoutOverflow() const {
-    return m_overflow ? m_overflow->maxYLayoutOverflow()
-                      : static_cast<LayoutUnit>(borderTop()) + clientHeight();
-  }
-  LayoutUnit minXLayoutOverflow() const {
-    return m_overflow ? m_overflow->minXLayoutOverflow()
-                      : static_cast<LayoutUnit>(borderLeft());
-  }
-  LayoutUnit maxXLayoutOverflow() const {
-    return m_overflow ? m_overflow->maxXLayoutOverflow()
-                      : static_cast<LayoutUnit>(borderLeft()) + clientWidth();
-  }
   LayoutSize maxLayoutOverflow() const {
-    return LayoutSize(maxXLayoutOverflow(), maxYLayoutOverflow());
+    return LayoutSize(layoutOverflowRect().maxX(), layoutOverflowRect().maxY());
   }
   LayoutUnit logicalLeftLayoutOverflow() const {
-    return style()->isHorizontalWritingMode() ? minXLayoutOverflow()
-                                              : minYLayoutOverflow();
+    return style()->isHorizontalWritingMode() ? layoutOverflowRect().x()
+                                              : layoutOverflowRect().y();
   }
   LayoutUnit logicalRightLayoutOverflow() const {
-    return style()->isHorizontalWritingMode() ? maxXLayoutOverflow()
-                                              : maxYLayoutOverflow();
+    return style()->isHorizontalWritingMode() ? layoutOverflowRect().maxX()
+                                              : layoutOverflowRect().maxY();
   }
 
   virtual LayoutRect visualOverflowRect() const {
     return m_overflow ? m_overflow->visualOverflowRect() : borderBoxRect();
   }
-  LayoutUnit minYVisualOverflow() const {
-    return m_overflow ? m_overflow->minYVisualOverflow() : ZERO_LAYOUT_UNIT;
-  }
-  LayoutUnit maxYVisualOverflow() const {
-    return m_overflow ? m_overflow->maxYVisualOverflow() : height();
-  }
-  LayoutUnit minXVisualOverflow() const {
-    return m_overflow ? m_overflow->minXVisualOverflow() : ZERO_LAYOUT_UNIT;
-  }
-  LayoutUnit maxXVisualOverflow() const {
-    return m_overflow ? m_overflow->maxXVisualOverflow() : width();
-  }
   LayoutUnit logicalLeftVisualOverflow() const {
-    return style()->isHorizontalWritingMode() ? minXVisualOverflow()
-                                              : minYVisualOverflow();
+    return style()->isHorizontalWritingMode() ? visualOverflowRect().x()
+                                              : visualOverflowRect().y();
   }
   LayoutUnit logicalRightVisualOverflow() const {
-    return style()->isHorizontalWritingMode() ? maxXVisualOverflow()
-                                              : maxYVisualOverflow();
+    return style()->isHorizontalWritingMode() ? visualOverflowRect().maxX()
+                                              : visualOverflowRect().maxY();
   }
 
   void addLayoutOverflow(const LayoutRect&);

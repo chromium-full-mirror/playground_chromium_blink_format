@@ -187,8 +187,8 @@ bool RenderReplaced::shouldPaint(PaintInfo& paintInfo,
   LayoutPoint adjustedPaintOffset = paintOffset + location();
 
   // Early exit if the element touches the edges.
-  LayoutUnit top = adjustedPaintOffset.y() + minYVisualOverflow();
-  LayoutUnit bottom = adjustedPaintOffset.y() + maxYVisualOverflow();
+  LayoutUnit top = adjustedPaintOffset.y() + visualOverflowRect().y();
+  LayoutUnit bottom = adjustedPaintOffset.y() + visualOverflowRect().maxY();
   if (isSelected() && m_inlineBoxWrapper) {
     LayoutUnit selTop =
         paintOffset.y() + m_inlineBoxWrapper->root()->selectionTop();
@@ -200,9 +200,10 @@ bool RenderReplaced::shouldPaint(PaintInfo& paintInfo,
 
   LayoutRect localRepaintRect = paintInfo.rect;
   localRepaintRect.inflate(maximalOutlineSize(paintInfo.phase));
-  if (adjustedPaintOffset.x() + minXVisualOverflow() >=
+  if (adjustedPaintOffset.x() + visualOverflowRect().x() >=
           localRepaintRect.maxX() ||
-      adjustedPaintOffset.x() + maxXVisualOverflow() <= localRepaintRect.x())
+      adjustedPaintOffset.x() + visualOverflowRect().maxX() <=
+          localRepaintRect.x())
     return false;
 
   if (top >= localRepaintRect.maxY() || bottom <= localRepaintRect.y())
