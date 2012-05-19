@@ -23,6 +23,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#if ENABLE(DRAG_SUPPORT)
+
 #import <WebCore/DragClient.h>
 
 @class WebView;
@@ -55,3 +57,5 @@ class WebDragClient : public WebCore::DragClient {
  private:
   WebView* m_webView;
 };
+
+#endif  // ENABLE(DRAG_SUPPORT)

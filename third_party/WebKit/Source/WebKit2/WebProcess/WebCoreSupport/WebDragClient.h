@@ -26,6 +26,8 @@
 #ifndef WebDragClient_h
 #define WebDragClient_h
 
+#if ENABLE(DRAG_SUPPORT)
+
 #include <WebCore/DragClient.h>
 
 namespace WebKit {
@@ -68,5 +70,7 @@ class WebDragClient : public WebCore::DragClient {
 };
 
 }  // namespace WebKit
+
+#endif  // ENABLE(DRAG_SUPPORT)
 
 #endif  // WebDragClient_h
