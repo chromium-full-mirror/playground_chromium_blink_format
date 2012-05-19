@@ -460,6 +460,17 @@ void HTMLMediaElement::parseAttribute(const Attribute& attribute) {
   else if (attribute.name() == onwebkitendfullscreenAttr)
     setAttributeEventListener(eventNames().webkitendfullscreenEvent,
                               createAttributeEventListener(this, attribute));
+#if ENABLE(MEDIA_SOURCE)
+  else if (attribute.name() == onwebkitsourcecloseAttr)
+    setAttributeEventListener(eventNames().webkitsourcecloseEvent,
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onwebkitsourceendedAttr)
+    setAttributeEventListener(eventNames().webkitsourceendedEvent,
+                              createAttributeEventListener(this, attribute));
+  else if (attribute.name() == onwebkitsourceopenAttr)
+    setAttributeEventListener(eventNames().webkitsourceopenEvent,
+                              createAttributeEventListener(this, attribute));
+#endif
   else
     HTMLElement::parseAttribute(attribute);
 }
@@ -2437,6 +2448,7 @@ void HTMLMediaElement::pauseInternal() {
 }
 
 #if ENABLE(MEDIA_SOURCE)
+
 void HTMLMediaElement::webkitSourceAddId(const String& id,
                                          const String& type,
                                          ExceptionCode& ec) {
@@ -2461,7 +2473,15 @@ void HTMLMediaElement::webkitSourceAddId(const String& id,
     return;
   }
 
-  switch (m_player->sourceAddId(id, type)) {
+  ContentType contentType(type);
+  Vector<String> codecs = contentType.codecs();
+
+  if (!codecs.size()) {
+    ec = NOT_SUPPORTED_ERR;
+    return;
+  }
+
+  switch (m_player->sourceAddId(id, contentType.type(), codecs)) {
     case MediaPlayer::Ok:
       m_sourceIDs.add(id);
       return;
@@ -2493,18 +2513,59 @@ void HTMLMediaElement::webkitSourceRemoveId(const String& id,
   m_sourceIDs.remove(id);
 }
 
-void HTMLMediaElement::webkitSourceAppend(PassRefPtr<Uint8Array> data,
+PassRefPtr<TimeRanges> HTMLMediaElement::webkitSourceBuffered(
+    const String& id,
+    ExceptionCode& ec) {
+  if (!isValidSourceId(id, ec))
+    return 0;
+
+  if (!m_player || m_currentSrc != m_mediaSourceURL ||
+      m_sourceState == SOURCE_CLOSED) {
+    ec = INVALID_STATE_ERR;
+    return 0;
+  }
+
+  return m_player->sourceBuffered(id);
+}
+
+void HTMLMediaElement::webkitSourceAppend(const String& id,
+                                          PassRefPtr<Uint8Array> data,
                                           ExceptionCode& ec) {
+  if (!isValidSourceId(id, ec))
+    return;
+
   if (!m_player || m_currentSrc != m_mediaSourceURL ||
       m_sourceState != SOURCE_OPEN) {
     ec = INVALID_STATE_ERR;
     return;
   }
 
-  if (!data.get() || !m_player->sourceAppend(data->data(), data->length())) {
+  if (!data.get()) {
+    ec = INVALID_ACCESS_ERR;
+    return;
+  }
+
+  if (!data->length())
+    return;
+
+  if (!m_player->sourceAppend(id, data->data(), data->length())) {
     ec = SYNTAX_ERR;
     return;
   }
+}
+
+void HTMLMediaElement::webkitSourceAbort(const String& id, ExceptionCode& ec) {
+  if (!isValidSourceId(id, ec))
+    return;
+
+  if (!m_player || m_currentSrc != m_mediaSourceURL ||
+      m_sourceState != SOURCE_OPEN) {
+    ec = INVALID_STATE_ERR;
+    return;
+  }
+
+  if (!m_player->sourceAbort(id))
+    ASSERT_NOT_REACHED();
 }
 
 void HTMLMediaElement::webkitSourceEndOfStream(unsigned short status,
