@@ -551,6 +551,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void replaceSelectionWithText(WebCore::Frame*, const String&);
   void clearSelection();
+
+#if ENABLE(DRAG_SUPPORT)
 #if PLATFORM(WIN)
   void performDragControllerAction(uint64_t action,
                                    WebCore::IntPoint clientPosition,
@@ -576,6 +578,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void willPerformLoadDragDestinationAction();
   void mayPerformUploadDragDestinationAction();
+#endif  // ENABLE(DRAG_SUPPORT)
 
   void beginPrinting(uint64_t frameID, const PrintInfo&);
   void endPrinting();

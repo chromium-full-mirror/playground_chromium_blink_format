@@ -58,8 +58,6 @@
 #include "WebPopupMenuProxy.h"
 #include "WebResourceLoadClient.h"
 #include "WebUIClient.h"
-#include <WebCore/DragActions.h>
-#include <WebCore/DragSession.h>
 #include <WebCore/HitTestResult.h>
 #include <WebCore/Page.h>
 #include <WebCore/PlatformScreen.h>
@@ -73,6 +71,12 @@
 #include <wtf/RefPtr.h>
 #include <wtf/Vector.h>
 #include <wtf/text/WTFString.h>
+
+#if ENABLE(DRAG_SUPPORT)
+#include <WebCore/DragActions.h>
+#include <WebCore/DragSession.h>
+#endif
+
 #if PLATFORM(EFL)
 #include <Evas.h>
 #endif
@@ -587,6 +591,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   void backForwardRemovedItem(uint64_t itemID);
 
+#if ENABLE(DRAG_SUPPORT)
   // Drag and drop support.
   void dragEntered(WebCore::DragData*,
                    const String& dragStorageName = String());
@@ -633,6 +638,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void startDrag(const WebCore::DragData&,
                  const ShareableBitmap::Handle& dragImage);
 #endif
+#endif
+
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
@@ -681,8 +688,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
     return m_loadStateAtProcessExit;
   }
 
+#if ENABLE(DRAG_SUPPORT)
   WebCore::DragSession dragSession() const { return m_currentDragSession; }
   void resetDragOperation() { m_currentDragSession = WebCore::DragSession(); }
+#endif
 
   void preferencesDidChange();
 
@@ -1358,7 +1367,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   unsigned m_pendingLearnOrIgnoreWordMessageCount;
 
   bool m_mainFrameHasCustomRepresentation;
+
+#if ENABLE(DRAG_SUPPORT)
   WebCore::DragSession m_currentDragSession;
+#endif
 
   String m_pendingAPIRequestURL;
 
