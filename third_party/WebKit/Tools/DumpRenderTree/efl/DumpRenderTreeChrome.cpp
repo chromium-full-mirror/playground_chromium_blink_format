@@ -274,6 +274,7 @@ void DumpRenderTreeChrome::resetDefaultsToConsistentValues() {
   DumpRenderTreeSupportEfl::setInteractiveFormValidationEnabled(mainView(),
                                                                 true);
   DumpRenderTreeSupportEfl::setAuthorAndUserStylesEnabled(mainView(), true);
+  DumpRenderTreeSupportEfl::setCSSGridLayoutEnabled(mainView(), false);
   DumpRenderTreeSupportEfl::setSmartInsertDeleteEnabled(mainView(), false);
   DumpRenderTreeSupportEfl::setSelectTrailingWhitespaceEnabled(mainView(),
                                                                false);

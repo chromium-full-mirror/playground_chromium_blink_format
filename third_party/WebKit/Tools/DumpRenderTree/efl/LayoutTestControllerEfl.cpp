@@ -681,6 +681,9 @@ void LayoutTestController::overridePreference(JSStringRef key,
   else if (equals(key, "WebKitLoadSiteIconsKey"))
     DumpRenderTreeSupportEfl::setLoadsSiteIconsIgnoringImageLoadingSetting(
         browser->mainView(), toBool(value));
+  else if (equals(key, "WebKitCSSGridLayoutEnabled"))
+    DumpRenderTreeSupportEfl::setCSSGridLayoutEnabled(browser->mainView(),
+                                                      toBool(value));
   else
     fprintf(stderr,
             "LayoutTestController::overridePreference tried to override "
