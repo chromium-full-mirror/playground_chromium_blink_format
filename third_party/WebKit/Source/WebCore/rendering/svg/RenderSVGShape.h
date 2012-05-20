@@ -98,6 +98,9 @@ class RenderSVGShape : public RenderSVGModelObject {
   void processZeroLengthSubpaths();
 
   bool hasPath() const { return m_path.get(); }
+  bool hasNonScalingStroke() const {
+    return style()->svgStyle()->vectorEffect() == VE_NON_SCALING_STROKE;
+  }
 
  private:
   // Hit-detection separated for the fill and the stroke
@@ -128,10 +131,12 @@ class RenderSVGShape : public RenderSVGModelObject {
 
   void updateCachedBoundaries();
 
+  AffineTransform nonScalingStrokeTransform() const;
+  bool setupNonScalingStrokeContext(AffineTransform&,
+                                    GraphicsContextStateSaver&);
+  Path* nonScalingStrokePath(const Path*, const AffineTransform&) const;
+
   Path* zeroLengthLinecapPath(const FloatPoint&);
-  bool setupNonScalingStrokeTransform(AffineTransform&,
-                                      GraphicsContextStateSaver&);
-  Path* nonScalingStrokePath(const Path*, const AffineTransform&);
   bool shouldStrokeZeroLengthSubpath() const;
   FloatRect zeroLengthSubpathRect(const FloatPoint&, float) const;
 
@@ -141,8 +146,6 @@ class RenderSVGShape : public RenderSVGModelObject {
                   Path*,
                   RenderSVGResource*,
                   const Color&,
-                  bool,
-                  const AffineTransform&,
                   int);
   void fillAndStrokePath(GraphicsContext*);
   void inflateWithStrokeAndMarkerBounds();
