@@ -1093,8 +1093,9 @@ bool SVGSMILElement::progress(SMILTime elapsed,
   bool animationIsContributing = isContributing(elapsed);
 
   // Only reset the animated type to the base value once for the lowest priority
-  // animation that animates a particular element/attribute pair.
-  if (this == resultElement)
+  // animation that animates and contributes to a particular element/attribute
+  // pair.
+  if (this == resultElement && animationIsContributing)
     resetAnimatedType();
 
   if (animationIsContributing) {
