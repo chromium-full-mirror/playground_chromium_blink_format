@@ -26,6 +26,8 @@
 #ifndef WebPopupMenuProxyMac_h
 #define WebPopupMenuProxyMac_h
 
+#if USE(APPKIT)
+
 #include "WebPopupMenuProxy.h"
 #include <wtf/RetainPtr.h>
 
@@ -63,5 +65,7 @@ class WebPopupMenuProxyMac : public WebPopupMenuProxy {
 };
 
 }  // namespace WebKit
+
+#endif  // USE(APPKIT)
 
 #endif  // WebPopupMenuProxyMac_h
