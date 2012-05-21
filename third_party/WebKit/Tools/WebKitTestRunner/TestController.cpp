@@ -676,7 +676,6 @@ TestController::didReceiveSynchronousMessageFromInjectedBundle(
       return 0;
     }
 
-#if PLATFORM(MAC) || PLATFORM(QT) || PLATFORM(GTK)
     if (WKStringIsEqualToUTF8CString(subMessageName, "MouseDown") ||
         WKStringIsEqualToUTF8CString(subMessageName, "MouseUp")) {
       WKRetainPtr<WKStringRef> buttonKey =
@@ -747,7 +746,6 @@ TestController::didReceiveSynchronousMessageFromInjectedBundle(
       m_eventSenderProxy->leapForward(time);
       return 0;
     }
-#endif
 
 #if ENABLE(TOUCH_EVENTS)
     if (WKStringIsEqualToUTF8CString(subMessageName, "AddTouchPoint")) {
