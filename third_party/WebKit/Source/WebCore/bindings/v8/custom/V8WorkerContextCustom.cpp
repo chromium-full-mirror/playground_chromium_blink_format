@@ -114,7 +114,7 @@ v8::Handle<v8::Value> V8WorkerContext::importScriptsCallback(
   workerContext->importScripts(urls, ec);
 
   if (ec)
-    return throwError(ec);
+    return throwError(ec, args.GetIsolate());
 
   return v8::Undefined();
 }

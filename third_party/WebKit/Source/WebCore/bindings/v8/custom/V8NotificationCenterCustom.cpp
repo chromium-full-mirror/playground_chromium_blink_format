@@ -59,7 +59,7 @@ v8::Handle<v8::Value> V8NotificationCenter::createHTMLNotificationCallback(
       notificationCenter->createHTMLNotification(url, ec);
 
   if (ec)
-    return throwError(ec);
+    return throwError(ec, args.GetIsolate());
 
   notification->ref();
   return toV8(notification.get(), args.GetIsolate());
@@ -77,7 +77,7 @@ v8::Handle<v8::Value> V8NotificationCenter::createNotificationCallback(
       toWebCoreString(args[2]), ec);
 
   if (ec)
-    return throwError(ec);
+    return throwError(ec, args.GetIsolate());
 
   notification->ref();
   return toV8(notification.get(), args.GetIsolate());
@@ -93,11 +93,11 @@ v8::Handle<v8::Value> V8NotificationCenter::requestPermissionCallback(
 
   // Make sure that script execution context is valid.
   if (!context)
-    return throwError(INVALID_STATE_ERR);
+    return throwError(INVALID_STATE_ERR, args.GetIsolate());
 
   // Requesting permission is only valid from a page context.
   if (context->isWorkerContext())
-    return throwError(NOT_SUPPORTED_ERR);
+    return throwError(NOT_SUPPORTED_ERR, args.GetIsolate());
 
   RefPtr<V8CustomVoidCallback> callback;
   if (args.Length() > 0) {

@@ -62,13 +62,14 @@ static v8::Handle<v8::Value> v8HTMLImageElementConstructorCallback(
   if (!frame)
     return V8Proxy::throwError(
         V8Proxy::ReferenceError,
-        "Image constructor associated frame is unavailable");
+        "Image constructor associated frame is unavailable", args.GetIsolate());
 
   Document* document = frame->document();
   if (!document)
     return V8Proxy::throwError(
         V8Proxy::ReferenceError,
-        "Image constructor associated document is unavailable");
+        "Image constructor associated document is unavailable",
+        args.GetIsolate());
 
   // Make sure the document is added to the DOM Node map. Otherwise, the
   // HTMLImageElement instance

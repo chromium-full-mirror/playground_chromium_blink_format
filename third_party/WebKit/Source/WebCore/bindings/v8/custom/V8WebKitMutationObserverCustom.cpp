@@ -66,13 +66,14 @@ v8::Handle<v8::Value> V8WebKitMutationObserver::constructorCallback(
 
   v8::Local<v8::Value> arg = args[0];
   if (!arg->IsObject())
-    return throwError(TYPE_MISMATCH_ERR);
+    return throwError(TYPE_MISMATCH_ERR, args.GetIsolate());
 
   ScriptExecutionContext* context = getScriptExecutionContext();
   if (!context)
     return V8Proxy::throwError(
         V8Proxy::ReferenceError,
-        "WebKitMutationObserver constructor's associated frame unavailable");
+        "WebKitMutationObserver constructor's associated frame unavailable",
+        args.GetIsolate());
 
   RefPtr<MutationCallback> callback = V8MutationCallback::create(arg, context);
   RefPtr<WebKitMutationObserver> observer =
@@ -97,7 +98,7 @@ v8::Handle<v8::Value> V8WebKitMutationObserver::observeCallback(
                       : 0);
 
   if (!args[1]->IsObject())
-    return throwError(TYPE_MISMATCH_ERR);
+    return throwError(TYPE_MISMATCH_ERR, args.GetIsolate());
 
   Dictionary optionsObject(args[1]);
   unsigned options = 0;

@@ -113,7 +113,7 @@ static v8::Handle<v8::Value> storageSetter(v8::Local<v8::String> v8Name,
   ExceptionCode ec = 0;
   storage->setItem(name, value, ec);
   if (ec)
-    return throwError(ec);
+    return throwError(ec, info.GetIsolate());
 
   return v8Value;
 }

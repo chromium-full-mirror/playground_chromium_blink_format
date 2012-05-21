@@ -60,7 +60,7 @@ static v8::Handle<v8::Value> handlePostMessageCallback(
     return v8::Undefined();
   ExceptionCode ec = 0;
   messagePort->postMessage(message.release(), &portArray, ec);
-  return throwError(ec);
+  return throwError(ec, args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8MessagePort::postMessageCallback(

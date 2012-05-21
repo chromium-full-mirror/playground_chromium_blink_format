@@ -60,7 +60,8 @@ v8::Handle<v8::Value> V8XMLHttpRequest::constructorCallback(
   if (!context)
     return V8Proxy::throwError(
         V8Proxy::ReferenceError,
-        "XMLHttpRequest constructor's associated context is not available");
+        "XMLHttpRequest constructor's associated context is not available",
+        args.GetIsolate());
 
   RefPtr<SecurityOrigin> securityOrigin;
   if (V8IsolatedContext* isolatedContext = V8IsolatedContext::getEntered())

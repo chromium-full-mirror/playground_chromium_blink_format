@@ -85,7 +85,7 @@ v8::Handle<v8::Value> V8History::pushStateCallback(const v8::Arguments& args) {
   history->stateObjectAdded(historyState.release(), title, url,
                             History::StateObjectPush, ec);
   args.Holder()->DeleteHiddenValue(V8HiddenPropertyName::state());
-  return throwError(ec);
+  return throwError(ec, args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8History::replaceStateCallback(
@@ -112,7 +112,7 @@ v8::Handle<v8::Value> V8History::replaceStateCallback(
   history->stateObjectAdded(historyState.release(), title, url,
                             History::StateObjectReplace, ec);
   args.Holder()->DeleteHiddenValue(V8HiddenPropertyName::state());
-  return throwError(ec);
+  return throwError(ec, args.GetIsolate());
 }
 
 bool V8History::indexedSecurityCheck(v8::Local<v8::Object> host,
