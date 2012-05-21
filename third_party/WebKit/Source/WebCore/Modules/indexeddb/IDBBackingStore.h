@@ -60,11 +60,11 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
   virtual void getObjectStores(int64_t databaseId,
                                Vector<int64_t>& foundIds,
                                Vector<String>& foundNames,
-                               Vector<String>& foundKeyPaths,
+                               Vector<IDBKeyPath>& foundKeyPaths,
                                Vector<bool>& foundAutoIncrementFlags) = 0;
   virtual bool createObjectStore(int64_t databaseId,
                                  const String& name,
-                                 const String& keyPath,
+                                 const IDBKeyPath&,
                                  bool autoIncrement,
                                  int64_t& assignedObjectStoreId) = 0;
   virtual void deleteObjectStore(int64_t databaseId, int64_t objectStoreId) = 0;
@@ -112,13 +112,13 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                           int64_t objectStoreId,
                           Vector<int64_t>& foundIds,
                           Vector<String>& foundNames,
-                          Vector<String>& foundKeyPaths,
+                          Vector<IDBKeyPath>& foundKeyPaths,
                           Vector<bool>& foundUniqueFlags,
                           Vector<bool>& foundMultiEntryFlags) = 0;
   virtual bool createIndex(int64_t databaseId,
                            int64_t objectStoreId,
                            const String& name,
-                           const String& keyPath,
+                           const IDBKeyPath&,
                            bool isUnique,
                            bool isMultiEntry,
                            int64_t& indexId) = 0;

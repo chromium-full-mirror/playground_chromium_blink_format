@@ -49,7 +49,7 @@ class IDBDatabaseBackendProxy : public WebCore::IDBDatabaseBackendInterface {
 
   virtual PassRefPtr<WebCore::IDBObjectStoreBackendInterface> createObjectStore(
       const String& name,
-      const String& keyPath,
+      const WebCore::IDBKeyPath&,
       bool autoIncrement,
       WebCore::IDBTransactionBackendInterface*,
       WebCore::ExceptionCode&);

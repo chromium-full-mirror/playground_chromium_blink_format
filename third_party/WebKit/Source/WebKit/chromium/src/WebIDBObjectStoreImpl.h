@@ -50,9 +50,6 @@ class WebIDBObjectStoreImpl : public WebIDBObjectStore {
 
   WebString name() const;
   WebIDBKeyPath keyPath() const;
-  // FIXME: Remove this method once callers are updated.
-  // http://webkit.org/b/84207
-  WebString keyPathString() const;
   WebDOMStringList indexNames() const;
   bool autoIncrement() const;
 
@@ -76,23 +73,12 @@ class WebIDBObjectStoreImpl : public WebIDBObjectStore {
                       WebExceptionCode&);
   void clear(WebIDBCallbacks*, const WebIDBTransaction&, WebExceptionCode&);
 
-  // FIXME: Remove WebString keyPath overload once callers are updated.
-  // http://webkit.org/b/84207
-  WebIDBIndex* createIndex(const WebString&,
-                           const WebString&,
-                           bool,
-                           bool,
-                           const WebIDBTransaction&,
-                           WebExceptionCode&);
   WebIDBIndex* createIndex(const WebString& name,
-                           const WebIDBKeyPath& keyPath,
+                           const WebIDBKeyPath&,
                            bool unique,
                            bool multiEntry,
-                           const WebIDBTransaction& transaction,
-                           WebExceptionCode& ec) {
-    return createIndex(name, keyPath.string(), unique, multiEntry, transaction,
-                       ec);
-  }
+                           const WebIDBTransaction&,
+                           WebExceptionCode&);
   WebIDBIndex* index(const WebString& name, WebExceptionCode&);
   void deleteIndex(const WebString& name,
                    const WebIDBTransaction&,

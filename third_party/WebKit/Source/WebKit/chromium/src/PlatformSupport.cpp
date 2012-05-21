@@ -40,6 +40,7 @@
 #include "WebFrameClient.h"
 #include "WebFrameImpl.h"
 #include "WebIDBKey.h"
+#include "WebIDBKeyPath.h"
 #include "WebKit.h"
 #include "WebPluginContainerImpl.h"
 #include "WebPluginListBuilderImpl.h"
@@ -497,7 +498,7 @@ PassRefPtr<IDBFactoryBackendInterface> PlatformSupport::idbFactory() {
 
 void PlatformSupport::createIDBKeysFromSerializedValuesAndKeyPath(
     const Vector<RefPtr<SerializedScriptValue>>& values,
-    const String& keyPath,
+    const IDBKeyPath& keyPath,
     Vector<RefPtr<IDBKey>>& keys) {
   WebVector<WebSerializedScriptValue> webValues = values;
   WebVector<WebIDBKey> webKeys;
@@ -514,7 +515,7 @@ PassRefPtr<SerializedScriptValue>
 PlatformSupport::injectIDBKeyIntoSerializedValue(
     PassRefPtr<IDBKey> key,
     PassRefPtr<SerializedScriptValue> value,
-    const String& keyPath) {
+    const IDBKeyPath& keyPath) {
   return webKitPlatformSupport()->injectIDBKeyIntoSerializedValue(key, value,
                                                                   keyPath);
 }

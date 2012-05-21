@@ -72,7 +72,7 @@ PassRefPtr<DOMStringList> IDBDatabaseBackendProxy::objectStoreNames() const {
 PassRefPtr<IDBObjectStoreBackendInterface>
 IDBDatabaseBackendProxy::createObjectStore(
     const String& name,
-    const String& keyPath,
+    const IDBKeyPath& keyPath,
     bool autoIncrement,
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {

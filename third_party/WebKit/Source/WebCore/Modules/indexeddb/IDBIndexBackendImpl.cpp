@@ -47,7 +47,7 @@ IDBIndexBackendImpl::IDBIndexBackendImpl(
     IDBObjectStoreBackendImpl* objectStoreBackend,
     int64_t id,
     const String& name,
-    const String& keyPath,
+    const IDBKeyPath& keyPath,
     bool unique,
     bool multiEntry)
     : m_backingStore(backingStore),
@@ -64,7 +64,7 @@ IDBIndexBackendImpl::IDBIndexBackendImpl(
     int64_t databaseId,
     IDBObjectStoreBackendImpl* objectStoreBackend,
     const String& name,
-    const String& keyPath,
+    const IDBKeyPath& keyPath,
     bool unique,
     bool multiEntry)
     : m_backingStore(backingStore),

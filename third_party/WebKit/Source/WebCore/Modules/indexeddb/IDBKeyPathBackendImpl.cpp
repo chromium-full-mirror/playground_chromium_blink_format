@@ -40,7 +40,7 @@ namespace WebCore {
 
 void IDBKeyPathBackendImpl::createIDBKeysFromSerializedValuesAndKeyPath(
     const Vector<RefPtr<SerializedScriptValue>, 0>&,
-    const String&,
+    const IDBKeyPath&,
     Vector<RefPtr<IDBKey>, 0>&) {
   // FIXME: Implement this method once JSC supports WireFormat for
   // SerializedScriptValue.
@@ -50,7 +50,7 @@ PassRefPtr<SerializedScriptValue>
 IDBKeyPathBackendImpl::injectIDBKeyIntoSerializedValue(
     PassRefPtr<IDBKey>,
     PassRefPtr<SerializedScriptValue>,
-    const String&) {
+    const IDBKeyPath&) {
   // FIXME: Implement this method once JSC supports WireFormat for
   // SerializedScriptValue.
   return PassRefPtr<SerializedScriptValue>();

@@ -31,6 +31,7 @@
 #include "DOMStringList.h"
 #include "IDBCallbacksProxy.h"
 #include "IDBIndexBackendInterface.h"
+#include "IDBKeyPath.h"
 #include "IDBKeyRange.h"
 #include "IDBObjectStoreBackendInterface.h"
 #include "WebIDBIndexImpl.h"
@@ -54,12 +55,6 @@ WebString WebIDBObjectStoreImpl::name() const {
 }
 
 WebIDBKeyPath WebIDBObjectStoreImpl::keyPath() const {
-  return WebIDBKeyPath(m_objectStore->keyPath());
-}
-
-// FIXME: Remove this method once callers are updated.
-// http://webkit.org/b/84207
-WebString WebIDBObjectStoreImpl::keyPathString() const {
   return m_objectStore->keyPath();
 }
 
@@ -118,7 +113,7 @@ void WebIDBObjectStoreImpl::clear(WebIDBCallbacks* callbacks,
 
 WebIDBIndex* WebIDBObjectStoreImpl::createIndex(
     const WebString& name,
-    const WebString& keyPath,
+    const WebIDBKeyPath& keyPath,
     bool unique,
     bool multiEntry,
     const WebIDBTransaction& transaction,

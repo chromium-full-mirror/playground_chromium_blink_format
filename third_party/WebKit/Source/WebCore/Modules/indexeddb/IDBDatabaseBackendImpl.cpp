@@ -146,7 +146,7 @@ PassRefPtr<DOMStringList> IDBDatabaseBackendImpl::objectStoreNames() const {
 PassRefPtr<IDBObjectStoreBackendInterface>
 IDBDatabaseBackendImpl::createObjectStore(
     const String& name,
-    const String& keyPath,
+    const IDBKeyPath& keyPath,
     bool autoIncrement,
     IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
@@ -435,7 +435,7 @@ void IDBDatabaseBackendImpl::close(
 void IDBDatabaseBackendImpl::loadObjectStores() {
   Vector<int64_t> ids;
   Vector<String> names;
-  Vector<String> keyPaths;
+  Vector<IDBKeyPath> keyPaths;
   Vector<bool> autoIncrementFlags;
   m_backingStore->getObjectStores(m_id, ids, names, keyPaths,
                                   autoIncrementFlags);

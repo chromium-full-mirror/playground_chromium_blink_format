@@ -37,6 +37,7 @@ class DOMStringList;
 class IDBCallbacks;
 class IDBIndexBackendInterface;
 class IDBKey;
+class IDBKeyPath;
 class IDBKeyRange;
 class IDBTransactionBackendInterface;
 class SerializedScriptValue;
@@ -49,7 +50,7 @@ class IDBObjectStoreBackendInterface
   virtual ~IDBObjectStoreBackendInterface() {}
 
   virtual String name() const = 0;
-  virtual String keyPath() const = 0;
+  virtual IDBKeyPath keyPath() const = 0;
   virtual PassRefPtr<DOMStringList> indexNames() const = 0;
   virtual bool autoIncrement() const = 0;
 
@@ -80,7 +81,7 @@ class IDBObjectStoreBackendInterface
 
   virtual PassRefPtr<IDBIndexBackendInterface> createIndex(
       const String& name,
-      const String& keyPath,
+      const IDBKeyPath&,
       bool unique,
       bool multiEntry,
       IDBTransactionBackendInterface*,

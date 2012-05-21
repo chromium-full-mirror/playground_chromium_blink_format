@@ -60,8 +60,8 @@ String IDBObjectStoreBackendProxy::name() const {
   return m_webIDBObjectStore->name();
 }
 
-String IDBObjectStoreBackendProxy::keyPath() const {
-  return m_webIDBObjectStore->keyPath().string();
+IDBKeyPath IDBObjectStoreBackendProxy::keyPath() const {
+  return m_webIDBObjectStore->keyPath();
 }
 
 PassRefPtr<DOMStringList> IDBObjectStoreBackendProxy::indexNames() const {
@@ -149,7 +149,7 @@ void IDBObjectStoreBackendProxy::clear(
 
 PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendProxy::createIndex(
     const String& name,
-    const String& keyPath,
+    const IDBKeyPath& keyPath,
     bool unique,
     bool multiEntry,
     IDBTransactionBackendInterface* transaction,

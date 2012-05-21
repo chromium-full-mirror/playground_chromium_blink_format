@@ -60,11 +60,11 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
   virtual void getObjectStores(int64_t databaseId,
                                Vector<int64_t>& foundIds,
                                Vector<String>& foundNames,
-                               Vector<String>& foundKeyPaths,
+                               Vector<IDBKeyPath>& foundKeyPaths,
                                Vector<bool>& foundAutoIncrementFlags);
   virtual bool createObjectStore(int64_t databaseId,
                                  const String& name,
-                                 const String& keyPath,
+                                 const IDBKeyPath&,
                                  bool autoIncrement,
                                  int64_t& assignedObjectStoreId);
   virtual void deleteObjectStore(int64_t databaseId, int64_t objectStoreId);
@@ -98,13 +98,13 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
                           int64_t objectStoreId,
                           Vector<int64_t>& foundIds,
                           Vector<String>& foundNames,
-                          Vector<String>& foundKeyPaths,
+                          Vector<IDBKeyPath>& foundKeyPaths,
                           Vector<bool>& foundUniqueFlags,
                           Vector<bool>& foundMultiEntryFlags);
   virtual bool createIndex(int64_t databaseId,
                            int64_t objectStoreId,
                            const String& name,
-                           const String& keyPath,
+                           const IDBKeyPath&,
                            bool isUnique,
                            bool isMultiEntry,
                            int64_t& indexId);

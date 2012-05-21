@@ -34,16 +34,17 @@
 namespace WebCore {
 
 class IDBKey;
+class IDBKeyPath;
 class SerializedScriptValue;
 
 PassRefPtr<IDBKey> createIDBKeyFromValue(v8::Handle<v8::Value>);
 PassRefPtr<IDBKey> createIDBKeyFromSerializedValueAndKeyPath(
     PassRefPtr<SerializedScriptValue>,
-    const Vector<String, 0>&);
+    const IDBKeyPath&);
 PassRefPtr<SerializedScriptValue> injectIDBKeyIntoSerializedValue(
     PassRefPtr<IDBKey>,
     PassRefPtr<SerializedScriptValue>,
-    const Vector<String, 0>&);
+    const IDBKeyPath&);
 }
 
 #endif  // ENABLE(INDEXED_DATABASE)

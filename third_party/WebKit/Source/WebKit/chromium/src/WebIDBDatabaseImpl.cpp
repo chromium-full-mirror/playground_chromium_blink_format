@@ -62,7 +62,7 @@ WebDOMStringList WebIDBDatabaseImpl::objectStoreNames() const {
 
 WebIDBObjectStore* WebIDBDatabaseImpl::createObjectStore(
     const WebString& name,
-    const WebString& keyPath,
+    const WebIDBKeyPath& keyPath,
     bool autoIncrement,
     const WebIDBTransaction& transaction,
     WebExceptionCode& ec) {

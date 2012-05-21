@@ -26,6 +26,7 @@
 #ifndef IDBObjectStoreBackendImpl_h
 #define IDBObjectStoreBackendImpl_h
 
+#include "IDBKeyPath.h"
 #include "IDBObjectStoreBackendInterface.h"
 #include <wtf/HashMap.h>
 #include <wtf/text/StringHash.h>
@@ -47,7 +48,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
       int64_t databaseId,
       int64_t id,
       const String& name,
-      const String& keyPath,
+      const IDBKeyPath& keyPath,
       bool autoIncrement) {
     return adoptRef(new IDBObjectStoreBackendImpl(
         backingStore, databaseId, id, name, keyPath, autoIncrement));
@@ -56,7 +57,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
       IDBBackingStore* backingStore,
       int64_t databaseId,
       const String& name,
-      const String& keyPath,
+      const IDBKeyPath& keyPath,
       bool autoIncrement) {
     return adoptRef(new IDBObjectStoreBackendImpl(
         backingStore, databaseId, name, keyPath, autoIncrement));
@@ -71,7 +72,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   void setId(int64_t id) { m_id = id; }
 
   virtual String name() const { return m_name; }
-  virtual String keyPath() const { return m_keyPath; }
+  virtual IDBKeyPath keyPath() const { return m_keyPath; }
   virtual PassRefPtr<DOMStringList> indexNames() const;
   virtual bool autoIncrement() const { return m_autoIncrement; }
 
@@ -103,7 +104,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
 
   virtual PassRefPtr<IDBIndexBackendInterface> createIndex(
       const String& name,
-      const String& keyPath,
+      const IDBKeyPath&,
       bool unique,
       bool multiEntry,
       IDBTransactionBackendInterface*,
@@ -134,12 +135,12 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                             int64_t databaseId,
                             int64_t id,
                             const String& name,
-                            const String& keyPath,
+                            const IDBKeyPath&,
                             bool autoIncrement);
   IDBObjectStoreBackendImpl(IDBBackingStore*,
                             int64_t databaseId,
                             const String& name,
-                            const String& keyPath,
+                            const IDBKeyPath&,
                             bool autoIncrement);
 
   void loadIndexes();
@@ -207,7 +208,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   int64_t m_databaseId;
   int64_t m_id;
   String m_name;
-  String m_keyPath;
+  IDBKeyPath m_keyPath;
   bool m_autoIncrement;
 
   typedef HashMap<String, RefPtr<IDBIndexBackendImpl>> IndexMap;

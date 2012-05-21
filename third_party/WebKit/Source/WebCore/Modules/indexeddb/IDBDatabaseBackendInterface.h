@@ -38,6 +38,7 @@ class DOMStringList;
 class Frame;
 class IDBCallbacks;
 class IDBDatabaseCallbacks;
+class IDBKeyPath;
 class IDBObjectStoreBackendInterface;
 class IDBTransactionBackendInterface;
 
@@ -60,7 +61,7 @@ class IDBDatabaseBackendInterface
 
   virtual PassRefPtr<IDBObjectStoreBackendInterface> createObjectStore(
       const String& name,
-      const String& keyPath,
+      const IDBKeyPath&,
       bool autoIncrement,
       IDBTransactionBackendInterface*,
       ExceptionCode&) = 0;

@@ -30,6 +30,7 @@
 
 #include "IDBCursorBackendInterface.h"
 #include "IDBIndexBackendInterface.h"
+#include "IDBKeyPath.h"
 
 namespace WebCore {
 
@@ -46,7 +47,7 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
       IDBObjectStoreBackendImpl* objectStoreBackend,
       int64_t id,
       const String& name,
-      const String& keyPath,
+      const IDBKeyPath& keyPath,
       bool unique,
       bool multiEntry) {
     return adoptRef(new IDBIndexBackendImpl(backingStore, databaseId,
@@ -58,7 +59,7 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
       int64_t databaseId,
       IDBObjectStoreBackendImpl* objectStoreBackend,
       const String& name,
-      const String& keyPath,
+      const IDBKeyPath& keyPath,
       bool unique,
       bool multiEntry) {
     return adoptRef(new IDBIndexBackendImpl(backingStore, databaseId,
@@ -78,7 +79,7 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
 
   // Implements IDBIndexBackendInterface.
   virtual String name() { return m_name; }
-  virtual String keyPath() { return m_keyPath; }
+  virtual IDBKeyPath keyPath() { return m_keyPath; }
   virtual bool unique() { return m_unique; }
   virtual bool multiEntry() { return m_multiEntry; }
 
@@ -119,14 +120,14 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                       IDBObjectStoreBackendImpl*,
                       int64_t id,
                       const String& name,
-                      const String& keyPath,
+                      const IDBKeyPath&,
                       bool unique,
                       bool multiEntry);
   IDBIndexBackendImpl(IDBBackingStore*,
                       int64_t databaseId,
                       IDBObjectStoreBackendImpl*,
                       const String& name,
-                      const String& keyPath,
+                      const IDBKeyPath&,
                       bool unique,
                       bool multiEntry);
 
@@ -170,7 +171,7 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
   IDBObjectStoreBackendImpl* m_objectStoreBackend;
   int64_t m_id;
   String m_name;
-  String m_keyPath;
+  IDBKeyPath m_keyPath;
   bool m_unique;
   bool m_multiEntry;
 };

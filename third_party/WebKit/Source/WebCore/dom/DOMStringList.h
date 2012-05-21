@@ -52,6 +52,8 @@ class DOMStringList : public RefCounted<DOMStringList> {
   String item(unsigned index) const;
   bool contains(const String& str) const;
 
+  operator const Vector<String>&() const { return m_strings; }
+
  private:
   DOMStringList() {}
 

@@ -73,7 +73,7 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
 
   virtual PassRefPtr<IDBObjectStoreBackendInterface> createObjectStore(
       const String& name,
-      const String& keyPath,
+      const IDBKeyPath&,
       bool autoIncrement,
       IDBTransactionBackendInterface*,
       ExceptionCode&);

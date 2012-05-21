@@ -28,6 +28,7 @@
 
 #if ENABLE(INDEXED_DATABASE)
 
+#include "IDBKeyPath.h"
 #include "IDBObjectStoreBackendInterface.h"
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
@@ -45,7 +46,7 @@ class IDBObjectStoreBackendProxy
   virtual ~IDBObjectStoreBackendProxy();
 
   virtual String name() const;
-  virtual String keyPath() const;
+  virtual WebCore::IDBKeyPath keyPath() const;
   virtual PassRefPtr<WebCore::DOMStringList> indexNames() const;
   virtual bool autoIncrement() const;
 
@@ -73,7 +74,7 @@ class IDBObjectStoreBackendProxy
 
   PassRefPtr<WebCore::IDBIndexBackendInterface> createIndex(
       const String& name,
-      const String& keyPath,
+      const WebCore::IDBKeyPath&,
       bool unique,
       bool multiEntry,
       WebCore::IDBTransactionBackendInterface*,

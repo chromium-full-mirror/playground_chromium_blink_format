@@ -30,7 +30,6 @@
 #include "WebDOMStringList.h"
 #include "WebIDBCallbacks.h"
 #include "WebIDBKeyPath.h"
-#include "WebIDBTransaction.h"
 #include "platform/WebCommon.h"
 #include "platform/WebString.h"
 
@@ -49,11 +48,8 @@ class WebIDBObjectStore {
     return WebString();
   }
   virtual WebIDBKeyPath keyPath() const {
-    return WebIDBKeyPath(keyPathString());
-  }
-  virtual WebString keyPathString() const {
     WEBKIT_ASSERT_NOT_REACHED();
-    return WebString();
+    return WebIDBKeyPath::createNull();
   }
   virtual WebDOMStringList indexNames() const {
     WEBKIT_ASSERT_NOT_REACHED();
@@ -97,18 +93,6 @@ class WebIDBObjectStore {
                      const WebIDBTransaction&,
                      WebExceptionCode&) {
     WEBKIT_ASSERT_NOT_REACHED();
-  }
-
-  // FIXME: Remove WebString keyPath overload once callers are updated.
-  // http://webkit.org/b/84207
-  virtual WebIDBIndex* createIndex(const WebString& name,
-                                   const WebString& keyPath,
-                                   bool unique,
-                                   bool multiEntry,
-                                   const WebIDBTransaction& transaction,
-                                   WebExceptionCode& ec) {
-    return createIndex(name, WebIDBKeyPath(keyPath), unique, multiEntry,
-                       transaction, ec);
   }
   virtual WebIDBIndex* createIndex(const WebString&,
                                    const WebIDBKeyPath&,

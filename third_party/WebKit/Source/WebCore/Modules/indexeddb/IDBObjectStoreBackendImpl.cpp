@@ -54,7 +54,7 @@ IDBObjectStoreBackendImpl::IDBObjectStoreBackendImpl(
     int64_t databaseId,
     int64_t id,
     const String& name,
-    const String& keyPath,
+    const IDBKeyPath& keyPath,
     bool autoIncrement)
     : m_backingStore(backingStore),
       m_databaseId(databaseId),
@@ -70,7 +70,7 @@ IDBObjectStoreBackendImpl::IDBObjectStoreBackendImpl(
     IDBBackingStore* backingStore,
     int64_t databaseId,
     const String& name,
-    const String& keyPath,
+    const IDBKeyPath& keyPath,
     bool autoIncrement)
     : m_backingStore(backingStore),
       m_databaseId(databaseId),
@@ -163,8 +163,10 @@ void IDBObjectStoreBackendImpl::getInternal(
 }
 
 static PassRefPtr<IDBKey> fetchKeyFromKeyPath(SerializedScriptValue* value,
-                                              const String& keyPath) {
+                                              const IDBKeyPath& keyPath) {
   IDB_TRACE("IDBObjectStoreBackendImpl::fetchKeyFromKeyPath");
+  ASSERT(!keyPath.isNull());
+
   Vector<RefPtr<SerializedScriptValue>> values;
   values.append(value);
   Vector<RefPtr<IDBKey>> keys;
@@ -179,7 +181,7 @@ static PassRefPtr<IDBKey> fetchKeyFromKeyPath(SerializedScriptValue* value,
 static PassRefPtr<SerializedScriptValue> injectKeyIntoKeyPath(
     PassRefPtr<IDBKey> key,
     PassRefPtr<SerializedScriptValue> value,
-    const String& keyPath) {
+    const IDBKeyPath& keyPath) {
   IDB_TRACE("IDBObjectStoreBackendImpl::injectKeyIntoKeyPath");
   return IDBKeyPathBackendImpl::injectIDBKeyIntoSerializedValue(key, value,
                                                                 keyPath);
@@ -634,7 +636,7 @@ bool IDBObjectStoreBackendImpl::populateIndex(
 
 PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
     const String& name,
-    const String& keyPath,
+    const IDBKeyPath& keyPath,
     bool unique,
     bool multiEntry,
     IDBTransactionBackendInterface* transaction,
@@ -829,7 +831,7 @@ void IDBObjectStoreBackendImpl::countInternal(
 void IDBObjectStoreBackendImpl::loadIndexes() {
   Vector<int64_t> ids;
   Vector<String> names;
-  Vector<String> keyPaths;
+  Vector<IDBKeyPath> keyPaths;
   Vector<bool> uniqueFlags;
   Vector<bool> multiEntryFlags;
   backingStore()->getIndexes(databaseId(), m_id, ids, names, keyPaths,

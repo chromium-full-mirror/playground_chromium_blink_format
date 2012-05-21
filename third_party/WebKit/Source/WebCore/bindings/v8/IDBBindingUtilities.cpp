@@ -160,12 +160,18 @@ v8::Handle<v8::Value> ensureNthValueOnKeyPath(
 
 PassRefPtr<IDBKey> createIDBKeyFromSerializedValueAndKeyPath(
     PassRefPtr<SerializedScriptValue> value,
-    const Vector<String>& keyPath) {
+    const IDBKeyPath& keyPath) {
   IDB_TRACE("createIDBKeyFromSerializedValueAndKeyPath");
+  ASSERT(keyPath.type() == IDBKeyPath::StringType);
+  Vector<String> keyPathElements;
+  IDBKeyPathParseError error;
+  IDBParseKeyPath(keyPath.string(), keyPathElements, error);
+  ASSERT(error == IDBKeyPathParseErrorNone);
+
   V8AuxiliaryContext context;
   v8::Handle<v8::Value> v8Value(value->deserialize());
   v8::Handle<v8::Value> v8Key(
-      getNthValueOnKeyPath(v8Value, keyPath, keyPath.size()));
+      getNthValueOnKeyPath(v8Value, keyPathElements, keyPathElements.size()));
   if (v8Key.IsEmpty())
     return 0;
   return createIDBKeyFromValue(v8Key);
@@ -174,19 +180,26 @@ PassRefPtr<IDBKey> createIDBKeyFromSerializedValueAndKeyPath(
 PassRefPtr<SerializedScriptValue> injectIDBKeyIntoSerializedValue(
     PassRefPtr<IDBKey> key,
     PassRefPtr<SerializedScriptValue> value,
-    const Vector<String>& keyPath) {
+    const IDBKeyPath& keyPath) {
   IDB_TRACE("injectIDBKeyIntoSerializedValue");
-  V8AuxiliaryContext context;
-  if (!keyPath.size())
+
+  ASSERT(keyPath.type() == IDBKeyPath::StringType);
+  Vector<String> keyPathElements;
+  IDBKeyPathParseError error;
+  IDBParseKeyPath(keyPath.string(), keyPathElements, error);
+  ASSERT(error == IDBKeyPathParseErrorNone);
+
+  if (!keyPathElements.size())
     return 0;
 
+  V8AuxiliaryContext context;
   v8::Handle<v8::Value> v8Value(value->deserialize());
-  v8::Handle<v8::Value> parent(
-      ensureNthValueOnKeyPath(v8Value, keyPath, keyPath.size() - 1));
+  v8::Handle<v8::Value> parent(ensureNthValueOnKeyPath(
+      v8Value, keyPathElements, keyPathElements.size() - 1));
   if (parent.IsEmpty())
     return 0;
 
-  if (!set(parent, keyPath.last(), toV8(key.get())))
+  if (!set(parent, keyPathElements.last(), toV8(key.get())))
     return 0;
 
   return SerializedScriptValue::create(v8Value);

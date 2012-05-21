@@ -28,6 +28,7 @@
 
 #if ENABLE(INDEXED_DATABASE)
 
+#include "PlatformString.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
@@ -49,6 +50,7 @@ class IDBAny : public RefCounted<IDBAny> {
  public:
   static PassRefPtr<IDBAny> createInvalid();
   static PassRefPtr<IDBAny> createNull();
+  static PassRefPtr<IDBAny> createString(const String&);
   template <typename T>
   static PassRefPtr<IDBAny> create(T* idbObject) {
     RefPtr<IDBAny> any = IDBAny::createInvalid();
@@ -75,7 +77,8 @@ class IDBAny : public RefCounted<IDBAny> {
     IDBKeyType,
     IDBObjectStoreType,
     IDBTransactionType,
-    SerializedScriptValueType
+    SerializedScriptValueType,
+    StringType,
   };
 
   Type type() const { return m_type; }
@@ -90,6 +93,7 @@ class IDBAny : public RefCounted<IDBAny> {
   PassRefPtr<IDBObjectStore> idbObjectStore();
   PassRefPtr<IDBTransaction> idbTransaction();
   PassRefPtr<SerializedScriptValue> serializedScriptValue();
+  const String& string();
 
   // Set can only be called once.
   void setNull();
@@ -103,6 +107,7 @@ class IDBAny : public RefCounted<IDBAny> {
   void set(PassRefPtr<IDBObjectStore>);
   void set(PassRefPtr<IDBTransaction>);
   void set(PassRefPtr<SerializedScriptValue>);
+  void set(const String&);
 
  private:
   IDBAny();
@@ -120,6 +125,7 @@ class IDBAny : public RefCounted<IDBAny> {
   RefPtr<IDBObjectStore> m_idbObjectStore;
   RefPtr<IDBTransaction> m_idbTransaction;
   RefPtr<SerializedScriptValue> m_serializedScriptValue;
+  String m_string;
 };
 
 }  // namespace WebCore
