@@ -47,15 +47,10 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
       CSSParserMode cssParserMode = CSSQuirksMode) {
     return adoptRef(new StylePropertySet(cssParserMode));
   }
-  static PassRefPtr<StylePropertySet> create(const CSSProperty* properties,
-                                             int numProperties,
-                                             CSSParserMode cssParserMode) {
-    return adoptRef(
-        new StylePropertySet(properties, numProperties, cssParserMode));
-  }
   static PassRefPtr<StylePropertySet> create(
-      const Vector<CSSProperty>& properties) {
-    return adoptRef(new StylePropertySet(properties));
+      const Vector<CSSProperty>& properties,
+      CSSParserMode cssParserMode = CSSStrictMode) {
+    return adoptRef(new StylePropertySet(properties, cssParserMode));
   }
 
   unsigned propertyCount() const { return m_properties.size(); }
@@ -88,7 +83,7 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   void parseDeclaration(const String& styleDeclaration,
                         StyleSheetInternal* contextStyleSheet);
 
-  void addParsedProperties(const CSSProperty*, int numProperties);
+  void addParsedProperties(const Vector<CSSProperty>&);
   void addParsedProperty(const CSSProperty&);
 
   PassRefPtr<StylePropertySet> copyBlockProperties() const;
@@ -136,9 +131,8 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
 
  private:
   StylePropertySet(CSSParserMode);
-  StylePropertySet(const Vector<CSSProperty>&);
+  StylePropertySet(const Vector<CSSProperty>&, CSSParserMode);
   StylePropertySet(const StylePropertySet&);
-  StylePropertySet(const CSSProperty*, int numProperties, CSSParserMode);
 
   void setNeedsStyleRecalc();
 
