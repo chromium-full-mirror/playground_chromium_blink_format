@@ -101,7 +101,7 @@ class XMLDocumentParser : public ScriptableDocumentParser,
       const String&,
       DocumentFragment*,
       Element* parent = 0,
-      FragmentScriptingPermission = FragmentScriptingAllowed);
+      FragmentScriptingPermission = AllowScriptingContent);
 
   // FIXME: This function used to be used by WML. Can we remove it?
   virtual bool wellFormed() const { return !m_sawError; }

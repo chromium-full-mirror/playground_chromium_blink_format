@@ -183,9 +183,8 @@ PassRefPtr<DocumentFragment> Pasteboard::documentFragment(
   chosePlainText = false;
 
   if (dataObject->hasMarkup()) {
-    RefPtr<DocumentFragment> fragment =
-        createFragmentFromMarkup(frame->document(), dataObject->markup(), "",
-                                 FragmentScriptingNotAllowed);
+    RefPtr<DocumentFragment> fragment = createFragmentFromMarkup(
+        frame->document(), dataObject->markup(), "", DisallowScriptingContent);
     if (fragment)
       return fragment.release();
   }

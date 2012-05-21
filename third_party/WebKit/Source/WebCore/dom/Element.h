@@ -162,7 +162,7 @@ class Element : public ContainerNode {
                       const AtomicString& qualifiedName,
                       const AtomicString& value,
                       ExceptionCode&,
-                      FragmentScriptingPermission = FragmentScriptingAllowed);
+                      FragmentScriptingPermission = AllowScriptingContent);
 
   bool isIdAttributeName(const QualifiedName&) const;
   const AtomicString& getIdAttribute() const;

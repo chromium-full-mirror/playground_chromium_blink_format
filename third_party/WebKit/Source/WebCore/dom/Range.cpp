@@ -1259,8 +1259,7 @@ PassRefPtr<DocumentFragment> Range::createDocumentFragmentForElement(
 
 PassRefPtr<DocumentFragment> Range::createContextualFragment(
     const String& markup,
-    ExceptionCode& ec,
-    FragmentScriptingPermission scriptingPermission) {
+    ExceptionCode& ec) {
   if (!m_start.container()) {
     ec = INVALID_STATE_ERR;
     return 0;
@@ -1275,7 +1274,8 @@ PassRefPtr<DocumentFragment> Range::createContextualFragment(
   }
 
   RefPtr<DocumentFragment> fragment = createDocumentFragmentForElement(
-      markup, toElement(element), scriptingPermission);
+      markup, toElement(element),
+      AllowScriptingContentAndDoNotMarkAlreadyStarted);
 
   if (!fragment) {
     ec = NOT_SUPPORTED_ERR;

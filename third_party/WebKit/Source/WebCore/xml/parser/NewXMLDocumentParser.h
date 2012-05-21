@@ -63,7 +63,7 @@ class NewXMLDocumentParser : public ScriptableDocumentParser,
       const String&,
       DocumentFragment*,
       Element* parent = 0,
-      FragmentScriptingPermission = FragmentScriptingAllowed);
+      FragmentScriptingPermission = AllowScriptingContent);
 
   void pauseParsing() { m_parserPaused = true; }
   void resumeParsing();

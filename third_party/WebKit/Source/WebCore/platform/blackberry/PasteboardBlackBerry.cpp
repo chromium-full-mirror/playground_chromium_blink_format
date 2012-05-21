@@ -96,7 +96,7 @@ PassRefPtr<DocumentFragment> Pasteboard::documentFragment(
     String url =
         String::fromUTF8(BlackBerry::Platform::Clipboard::readURL().c_str());
     if (fragment = createFragmentFromMarkup(frame->document(), html, url,
-                                            FragmentScriptingNotAllowed))
+                                            DisallowScriptingContent))
       return fragment.release();
   }
 

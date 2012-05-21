@@ -545,7 +545,7 @@ XMLDocumentParser::XMLDocumentParser(Document* document, FrameView* frameView)
       m_pendingScript(0),
       m_scriptStartPosition(TextPosition::belowRangePosition()),
       m_parsingFragment(false),
-      m_scriptingPermission(FragmentScriptingAllowed) {}
+      m_scriptingPermission(AllowScriptingContent) {}
 
 XMLDocumentParser::XMLDocumentParser(
     DocumentFragment* fragment,
@@ -859,8 +859,8 @@ void XMLDocumentParser::endElementNs() {
       context()->depth <= depthTriggeringEntityExpansion())
     setDepthTriggeringEntityExpansion(-1);
 
-  if (m_scriptingPermission == FragmentScriptingNotAllowed &&
-      n->isElementNode() && toScriptElement(static_cast<Element*>(n.get()))) {
+  if (m_scriptingPermission == DisallowScriptingContent && n->isElementNode() &&
+      toScriptElement(static_cast<Element*>(n.get()))) {
     popCurrentNode();
     ExceptionCode ec;
     n->remove(ec);

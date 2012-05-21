@@ -134,7 +134,7 @@ PassRefPtr<DocumentFragment> DragData::asFragment(Frame* frame,
   if (m_platformDragData && m_platformDragData->hasHtml())
     return createFragmentFromMarkup(frame->document(),
                                     m_platformDragData->html(), "",
-                                    FragmentScriptingNotAllowed);
+                                    DisallowScriptingContent);
 
   return 0;
 }

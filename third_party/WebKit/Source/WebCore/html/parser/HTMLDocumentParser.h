@@ -80,7 +80,7 @@ class HTMLDocumentParser : public ScriptableDocumentParser,
       const String&,
       DocumentFragment*,
       Element* contextElement,
-      FragmentScriptingPermission = FragmentScriptingAllowed);
+      FragmentScriptingPermission = AllowScriptingContent);
 
   static bool usePreHTML5ParserQuirks(Document*);
   static unsigned maximumDOMTreeDepth(Document*);

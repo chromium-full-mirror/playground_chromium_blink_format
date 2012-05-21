@@ -35,10 +35,10 @@ class DocumentFragment : public ContainerNode {
 
   void parseHTML(const String&,
                  Element* contextElement,
-                 FragmentScriptingPermission = FragmentScriptingAllowed);
+                 FragmentScriptingPermission = AllowScriptingContent);
   bool parseXML(const String&,
                 Element* contextElement,
-                FragmentScriptingPermission = FragmentScriptingAllowed);
+                FragmentScriptingPermission = AllowScriptingContent);
 
   virtual bool canContainRangeEndPoint() const { return true; }
 

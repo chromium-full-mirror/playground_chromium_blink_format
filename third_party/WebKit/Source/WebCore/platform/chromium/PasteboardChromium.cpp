@@ -194,7 +194,7 @@ PassRefPtr<DocumentFragment> Pasteboard::documentFragment(
     if (!markup.isEmpty()) {
       RefPtr<DocumentFragment> fragment = createFragmentFromMarkupWithContext(
           frame->document(), markup, fragmentStart, fragmentEnd, srcURL,
-          FragmentScriptingNotAllowed);
+          DisallowScriptingContent);
       if (fragment)
         return fragment.release();
     }

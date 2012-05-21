@@ -53,7 +53,7 @@ PassRefPtr<DocumentFragment> createFragmentFromMarkup(
     Document*,
     const String& markup,
     const String& baseURL,
-    FragmentScriptingPermission = FragmentScriptingAllowed);
+    FragmentScriptingPermission = AllowScriptingContent);
 PassRefPtr<DocumentFragment> createFragmentFromMarkupWithContext(
     Document*,
     const String& markup,

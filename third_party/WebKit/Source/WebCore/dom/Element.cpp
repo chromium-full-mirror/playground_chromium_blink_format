@@ -777,7 +777,7 @@ void Element::parserSetAttributes(
 
   // If the element is created as result of a paste or drag-n-drop operation
   // we want to remove all the script and event handlers.
-  if (scriptingPermission == FragmentScriptingNotAllowed) {
+  if (scriptingPermission == DisallowScriptingContent) {
     unsigned i = 0;
     while (i < m_attributeData->length()) {
       const QualifiedName& attributeName =
@@ -1521,7 +1521,7 @@ void Element::setAttributeNS(const AtomicString& namespaceURI,
     return;
   }
 
-  if (scriptingPermission == FragmentScriptingNotAllowed &&
+  if (scriptingPermission == DisallowScriptingContent &&
       (isEventHandlerAttribute(qName) || isAttributeToRemove(qName, value)))
     return;
 

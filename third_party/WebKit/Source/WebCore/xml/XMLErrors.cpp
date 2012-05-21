@@ -105,7 +105,7 @@ static inline PassRefPtr<Element> createXHTMLParserErrorHeader(
       "display: block; white-space: pre; border: 2px solid #c77; padding: 0 "
       "1em 0 1em; margin: 1em; background-color: #fdd; color: black"));
   reportElement->parserSetAttributes(reportAttributes,
-                                     FragmentScriptingNotAllowed);
+                                     DisallowScriptingContent);
 
   RefPtr<Element> h3 = doc->createElement(h3Tag, true);
   reportElement->parserAddChild(h3.get());
@@ -116,7 +116,7 @@ static inline PassRefPtr<Element> createXHTMLParserErrorHeader(
   Vector<Attribute> fixedAttributes;
   fixedAttributes.append(
       Attribute(styleAttr, "font-family:monospace;font-size:12px"));
-  fixed->parserSetAttributes(fixedAttributes, FragmentScriptingNotAllowed);
+  fixed->parserSetAttributes(fixedAttributes, DisallowScriptingContent);
   reportElement->parserAddChild(fixed.get());
 
   fixed->parserAddChild(doc->createTextNode(errorMessages));
@@ -179,7 +179,7 @@ void XMLErrors::insertErrorMessageBlock() {
     Vector<Attribute> attributes;
     attributes.append(Attribute(styleAttr, "white-space: normal"));
     RefPtr<Element> paragraph = m_document->createElement(pTag, true);
-    paragraph->parserSetAttributes(attributes, FragmentScriptingNotAllowed);
+    paragraph->parserSetAttributes(attributes, DisallowScriptingContent);
     paragraph->parserAddChild(m_document->createTextNode(
         "This document was created as the result of an XSL transformation. The "
         "line and column numbers given are from the transformed result."));

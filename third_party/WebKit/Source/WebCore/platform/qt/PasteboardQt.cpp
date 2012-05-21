@@ -116,7 +116,7 @@ PassRefPtr<DocumentFragment> Pasteboard::documentFragment(
     QString html = mimeData->html();
     if (!html.isEmpty()) {
       RefPtr<DocumentFragment> fragment = createFragmentFromMarkup(
-          frame->document(), html, "", FragmentScriptingNotAllowed);
+          frame->document(), html, "", DisallowScriptingContent);
       if (fragment)
         return fragment.release();
     }

@@ -139,7 +139,7 @@ PassRefPtr<DocumentFragment> DragData::asFragment(Frame* frame,
     KURL baseURL;
     m_platformDragData->htmlAndBaseURL(html, baseURL);
     RefPtr<DocumentFragment> fragment = createFragmentFromMarkup(
-        frame->document(), html, baseURL, FragmentScriptingNotAllowed);
+        frame->document(), html, baseURL, DisallowScriptingContent);
     return fragment.release();
   }
 
