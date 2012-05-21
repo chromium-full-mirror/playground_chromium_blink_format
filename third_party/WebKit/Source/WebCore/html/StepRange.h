@@ -74,9 +74,7 @@ class StepRange {
         : defaultStep(1),
           defaultStepBase(0),
           stepScaleFactor(1),
-          stepValueShouldBe(StepValueShouldBeReal) {
-      ASSERT_NOT_REACHED();
-    }
+          stepValueShouldBe(StepValueShouldBeReal) {}
 
     double defaultValue() const { return defaultStep * stepScaleFactor; }
   };
