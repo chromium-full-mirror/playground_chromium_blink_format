@@ -35,6 +35,7 @@
 #include "ExceptionCode.h"
 #include "Frame.h"
 #include "SerializedScriptValue.h"
+#include <wtf/Vector.h>
 
 namespace WebCore {
 
@@ -62,7 +63,8 @@ DeliveredIntent::DeliveredIntent(Frame* frame,
              data,
              PassOwnPtr<MessagePortChannelArray>(),
              extras,
-             KURL()),
+             KURL(),
+             Vector<KURL>()),
       FrameDestructionObserver(frame),
       m_client(client),
       m_ports(ports) {}
