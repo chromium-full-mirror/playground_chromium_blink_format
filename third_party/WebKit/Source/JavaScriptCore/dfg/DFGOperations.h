@@ -188,8 +188,8 @@ EncodedJSValue DFG_OPERATION operationResolveGlobal(ExecState*,
                                                     GlobalResolveInfo*,
                                                     Identifier*);
 EncodedJSValue DFG_OPERATION operationToPrimitive(ExecState*, EncodedJSValue);
-EncodedJSValue DFG_OPERATION operationStrCat(ExecState*, void* start, size_t);
-EncodedJSValue DFG_OPERATION operationNewArray(ExecState*, void* start, size_t);
+EncodedJSValue DFG_OPERATION operationStrCat(ExecState*, void*, size_t);
+EncodedJSValue DFG_OPERATION operationNewArray(ExecState*, void*, size_t);
 EncodedJSValue DFG_OPERATION operationNewArrayBuffer(ExecState*,
                                                      size_t,
                                                      size_t);

@@ -94,9 +94,11 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
       GPRReg scratch = GPRInfo::regT0;
       if (scratch == exit.m_jsValueSource.base())
         scratch = GPRInfo::regT1;
-      EncodedJSValue* scratchBuffer = static_cast<EncodedJSValue*>(
-          m_jit.globalData()->scratchBufferForSize(sizeof(uint32_t)));
-      m_jit.store32(scratch, scratchBuffer);
+      ScratchBuffer* scratchBuffer =
+          m_jit.globalData()->scratchBufferForSize(sizeof(uint32_t));
+      EncodedJSValue* scratchDataBuffer =
+          static_cast<EncodedJSValue*>(scratchBuffer->dataBuffer());
+      m_jit.store32(scratch, scratchDataBuffer);
       m_jit.load32(exit.m_jsValueSource.asAddress(
                        OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)),
                    scratch);
@@ -108,7 +110,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
       m_jit.store32(
           scratch,
           &bitwise_cast<EncodedValueDescriptor*>(bucket)->asBits.payload);
-      m_jit.load32(scratchBuffer, scratch);
+      m_jit.load32(scratchDataBuffer, scratch);
     } else if (exit.m_jsValueSource.hasKnownTag()) {
       m_jit.store32(AssemblyHelpers::TrustedImm32(exit.m_jsValueSource.tag()),
                     &bitwise_cast<EncodedValueDescriptor*>(bucket)->asBits.tag);
@@ -223,10 +225,12 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
       ((numberOfDisplacedVirtualRegisters * 2) <= GPRInfo::numberOfRegisters
            ? 0
            : numberOfDisplacedVirtualRegisters);
-  EncodedJSValue* scratchBuffer =
-      static_cast<EncodedJSValue*>(m_jit.globalData()->scratchBufferForSize(
-          sizeof(EncodedJSValue) *
-          (scratchBufferLengthBeforeUInt32s + (haveUInt32s ? 2 : 0))));
+  ScratchBuffer* scratchBuffer = m_jit.globalData()->scratchBufferForSize(
+      sizeof(EncodedJSValue) *
+      (scratchBufferLengthBeforeUInt32s + (haveUInt32s ? 2 : 0)));
+  EncodedJSValue* scratchDataBuffer =
+      scratchBuffer ? static_cast<EncodedJSValue*>(scratchBuffer->dataBuffer())
+                    : 0;
 
   // From here on, the code assumes that it is profitable to maximize the
   // distance
@@ -285,7 +289,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
             poisonedVirtualRegisters[exit.variableForIndex(index)]) {
           m_jit.store32(
               recovery.gpr(),
-              reinterpret_cast<char*>(scratchBuffer + currentPoisonIndex) +
+              reinterpret_cast<char*>(scratchDataBuffer + currentPoisonIndex) +
                   OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
           m_poisonScratchIndices[exit.variableForIndex(index)] =
               currentPoisonIndex;
@@ -309,11 +313,11 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
             poisonedVirtualRegisters[exit.variableForIndex(index)]) {
           m_jit.store32(
               recovery.tagGPR(),
-              reinterpret_cast<char*>(scratchBuffer + currentPoisonIndex) +
+              reinterpret_cast<char*>(scratchDataBuffer + currentPoisonIndex) +
                   OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag));
           m_jit.store32(
               recovery.payloadGPR(),
-              reinterpret_cast<char*>(scratchBuffer + currentPoisonIndex) +
+              reinterpret_cast<char*>(scratchDataBuffer + currentPoisonIndex) +
                   OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
           m_poisonScratchIndices[exit.variableForIndex(index)] =
               currentPoisonIndex;
@@ -327,7 +331,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
         break;
       case UInt32InGPR: {
         EncodedJSValue* myScratch =
-            scratchBuffer + scratchBufferLengthBeforeUInt32s;
+            scratchDataBuffer + scratchBufferLengthBeforeUInt32s;
 
         GPRReg addressGPR = GPRInfo::regT0;
         if (addressGPR == recovery.gpr())
@@ -347,7 +351,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
             FPRInfo::fpRegT0);
         if (exit.isVariable(index) &&
             poisonedVirtualRegisters[exit.variableForIndex(index)]) {
-          m_jit.move(AssemblyHelpers::TrustedImmPtr(scratchBuffer +
+          m_jit.move(AssemblyHelpers::TrustedImmPtr(scratchDataBuffer +
                                                     currentPoisonIndex),
                      addressGPR);
           m_jit.storeDouble(FPRInfo::fpRegT0, addressGPR);
@@ -363,11 +367,11 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
             poisonedVirtualRegisters[exit.variableForIndex(index)]) {
           m_jit.store32(
               recovery.gpr(),
-              reinterpret_cast<char*>(scratchBuffer + currentPoisonIndex) +
+              reinterpret_cast<char*>(scratchDataBuffer + currentPoisonIndex) +
                   OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
           m_jit.store32(
               AssemblyHelpers::TrustedImm32(JSValue::Int32Tag),
-              reinterpret_cast<char*>(scratchBuffer + currentPoisonIndex) +
+              reinterpret_cast<char*>(scratchDataBuffer + currentPoisonIndex) +
                   OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag));
         } else {
           m_jit.store32(recovery.gpr(),
@@ -405,7 +409,8 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
         continue;
       if (exit.isVariable(index) &&
           poisonedVirtualRegisters[exit.variableForIndex(index)]) {
-        m_jit.storeDouble(recovery.fpr(), scratchBuffer + currentPoisonIndex);
+        m_jit.storeDouble(recovery.fpr(),
+                          scratchDataBuffer + currentPoisonIndex);
         m_poisonScratchIndices[exit.variableForIndex(index)] =
             currentPoisonIndex;
         currentPoisonIndex++;
@@ -515,11 +520,11 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
                          GPRInfo::regT1);
             m_jit.store32(
                 GPRInfo::regT0,
-                reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
+                reinterpret_cast<char*>(scratchDataBuffer + scratchIndex) +
                     OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
             m_jit.store32(
                 GPRInfo::regT1,
-                reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
+                reinterpret_cast<char*>(scratchDataBuffer + scratchIndex) +
                     OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag));
             scratchIndex++;
             break;
@@ -531,7 +536,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
                 GPRInfo::regT0);
             m_jit.store32(
                 GPRInfo::regT0,
-                reinterpret_cast<char*>(scratchBuffer + scratchIndex++) +
+                reinterpret_cast<char*>(scratchDataBuffer + scratchIndex++) +
                     OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
             break;
           default:
@@ -545,11 +550,11 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
         switch (recovery.technique()) {
           case DisplacedInRegisterFile:
             m_jit.load32(
-                reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
+                reinterpret_cast<char*>(scratchDataBuffer + scratchIndex) +
                     OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload),
                 GPRInfo::regT0);
             m_jit.load32(
-                reinterpret_cast<char*>(scratchBuffer + scratchIndex) +
+                reinterpret_cast<char*>(scratchDataBuffer + scratchIndex) +
                     OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag),
                 GPRInfo::regT1);
             m_jit.store32(GPRInfo::regT0,
@@ -562,7 +567,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
             break;
           case Int32DisplacedInRegisterFile:
             m_jit.load32(
-                reinterpret_cast<char*>(scratchBuffer + scratchIndex++) +
+                reinterpret_cast<char*>(scratchDataBuffer + scratchIndex++) +
                     OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload),
                 GPRInfo::regT0);
             m_jit.store32(AssemblyHelpers::TrustedImm32(JSValue::Int32Tag),
@@ -574,7 +579,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
             break;
           case CellDisplacedInRegisterFile:
             m_jit.load32(
-                reinterpret_cast<char*>(scratchBuffer + scratchIndex++) +
+                reinterpret_cast<char*>(scratchDataBuffer + scratchIndex++) +
                     OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload),
                 GPRInfo::regT0);
             m_jit.store32(AssemblyHelpers::TrustedImm32(JSValue::CellTag),
@@ -586,7 +591,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
             break;
           case BooleanDisplacedInRegisterFile:
             m_jit.load32(
-                reinterpret_cast<char*>(scratchBuffer + scratchIndex++) +
+                reinterpret_cast<char*>(scratchDataBuffer + scratchIndex++) +
                     OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload),
                 GPRInfo::regT0);
             m_jit.store32(AssemblyHelpers::TrustedImm32(JSValue::BooleanTag),
@@ -621,7 +626,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
         case UnboxedInt32InGPR:
         case UnboxedBooleanInGPR: {
           m_jit.load32(
-              reinterpret_cast<char*>(scratchBuffer +
+              reinterpret_cast<char*>(scratchDataBuffer +
                                       poisonIndex(virtualRegister)) +
                   OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload),
               GPRInfo::regT0);
@@ -644,11 +649,11 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
         case InPair:
         case UInt32InGPR:
           m_jit.load32(
-              reinterpret_cast<char*>(scratchBuffer +
+              reinterpret_cast<char*>(scratchDataBuffer +
                                       poisonIndex(virtualRegister)) +
                   OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload),
               GPRInfo::regT0);
-          m_jit.load32(reinterpret_cast<char*>(scratchBuffer +
+          m_jit.load32(reinterpret_cast<char*>(scratchDataBuffer +
                                                poisonIndex(virtualRegister)) +
                            OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag),
                        GPRInfo::regT1);
