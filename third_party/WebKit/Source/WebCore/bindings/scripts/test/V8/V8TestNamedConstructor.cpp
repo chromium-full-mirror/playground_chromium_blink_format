@@ -64,7 +64,8 @@ static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
   if (!frame)
     return V8Proxy::throwError(
         V8Proxy::ReferenceError,
-        "TestNamedConstructor constructor associated frame is unavailable");
+        "TestNamedConstructor constructor associated frame is unavailable",
+        args.GetIsolate());
 
   Document* document = frame->document();
 
@@ -102,7 +103,7 @@ static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
       args.GetIsolate());
   return args.Holder();
 fail:
-  return throwError(ec);
+  return throwError(ec, args.GetIsolate());
 }
 
 v8::Persistent<v8::FunctionTemplate>

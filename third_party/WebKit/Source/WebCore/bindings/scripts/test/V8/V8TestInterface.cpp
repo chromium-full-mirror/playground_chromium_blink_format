@@ -265,7 +265,8 @@ v8::Handle<v8::Value> V8TestInterface::constructorCallback(
   if (!context)
     return V8Proxy::throwError(
         V8Proxy::ReferenceError,
-        "TestInterface constructor's associated context is not available");
+        "TestInterface constructor's associated context is not available",
+        args.GetIsolate());
 
   RefPtr<TestInterface> impl = TestInterface::create(context, str1, str2, ec);
   v8::Handle<v8::Object> wrapper = args.Holder();
@@ -278,7 +279,7 @@ v8::Handle<v8::Value> V8TestInterface::constructorCallback(
       args.GetIsolate());
   return args.Holder();
 fail:
-  return throwError(ec);
+  return throwError(ec, args.GetIsolate());
 }
 
 static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestInterfaceTemplate(
