@@ -161,8 +161,8 @@ void FindController::findString(const String& string,
   bool found = m_webPage->corePage()->findString(string, core(options));
 
   m_webPage->drawingArea()->dispatchAfterEnsuringUpdatedScrollPosition(
-      bind(&FindController::updateFindUIAfterPageScroll, this, found, string,
-           options, maxMatchCount));
+      WTF::bind(&FindController::updateFindUIAfterPageScroll, this, found,
+                string, options, maxMatchCount));
 }
 
 void FindController::hideFindUI() {
