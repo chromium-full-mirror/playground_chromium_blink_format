@@ -148,8 +148,10 @@ void DrawingBuffer::prepareBackBuffer() {
         GraphicsContext3D::TEXTURE_2D, m_colorBuffer, 0);
   }
 
-  if (multisample())
+  if (multisample() && !m_framebufferBinding)
     bind();
+  else
+    restoreFramebufferBinding();
 }
 
 bool DrawingBuffer::requiresCopyFromBackToFrontBuffer() const {
