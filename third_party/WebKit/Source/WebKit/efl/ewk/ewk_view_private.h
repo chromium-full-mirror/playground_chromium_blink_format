@@ -209,7 +209,8 @@ void ewk_view_repaint_add(Ewk_View_Private_Data* priv,
 void ewk_view_layout_if_needed_recursive(Ewk_View_Private_Data* priv);
 
 bool ewk_view_navigation_policy_decision(Evas_Object* ewkView,
-                                         Ewk_Frame_Resource_Request* request);
+                                         Ewk_Frame_Resource_Request* request,
+                                         Ewk_Navigation_Type navigationType);
 
 void ewk_view_contents_size_changed(Evas_Object* ewkView,
                                     Evas_Coord width,

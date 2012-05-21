@@ -247,7 +247,8 @@ struct _Ewk_View_Smart_Class {
                               Eina_List** selected_filenames);
 
   Eina_Bool (*navigation_policy_decision)(Ewk_View_Smart_Data* sd,
-                                          Ewk_Frame_Resource_Request* request);
+                                          Ewk_Frame_Resource_Request* request,
+                                          Ewk_Navigation_Type navigation_type);
   Eina_Bool (*focus_can_cycle)(Ewk_View_Smart_Data* sd,
                                Ewk_Focus_Direction direction);
 };
