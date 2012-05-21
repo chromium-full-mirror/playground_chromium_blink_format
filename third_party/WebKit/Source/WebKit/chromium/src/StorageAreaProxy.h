@@ -38,6 +38,7 @@ namespace WebCore {
 class Frame;
 class KURL;
 class Page;
+class PageGroup;
 class SecurityOrigin;
 class Storage;
 
@@ -50,12 +51,12 @@ class StorageAreaProxy : public StorageArea {
   virtual unsigned length(Frame* sourceFrame) const;
   virtual String key(unsigned index, Frame* sourceFrame) const;
   virtual String getItem(const String& key, Frame* sourceFrame) const;
-  virtual String setItem(const String& key,
-                         const String& value,
-                         ExceptionCode& ec,
-                         Frame* sourceFrame);
-  virtual String removeItem(const String& key, Frame* sourceFrame);
-  virtual bool clear(Frame* sourceFrame);
+  virtual void setItem(const String& key,
+                       const String& value,
+                       ExceptionCode&,
+                       Frame* sourceFrame);
+  virtual void removeItem(const String& key, Frame* sourceFrame);
+  virtual void clear(Frame* sourceFrame);
   virtual bool contains(const String& key, Frame* sourceFrame) const;
 
   virtual bool disabledByPrivateBrowsingInFrame(const Frame*) const {
@@ -63,7 +64,7 @@ class StorageAreaProxy : public StorageArea {
   }
 
   static void dispatchLocalStorageEvent(
-      const String& pageGroupName,
+      PageGroup*,
       const String& key,
       const String& oldValue,
       const String& newValue,
@@ -72,7 +73,7 @@ class StorageAreaProxy : public StorageArea {
       WebKit::WebStorageArea* sourceAreaInstance,
       bool originatedInProcess);
   static void dispatchSessionStorageEvent(
-      const String& pageGroupName,
+      PageGroup*,
       const String& key,
       const String& oldValue,
       const String& newValue,
@@ -83,12 +84,6 @@ class StorageAreaProxy : public StorageArea {
       bool originatedInProcess);
 
  private:
-  void storageEvent(const String& key,
-                    const String& oldValue,
-                    const String& newValue,
-                    StorageType,
-                    SecurityOrigin*,
-                    Frame* sourceFrame);
   bool canAccessStorage(Frame*) const;
 
   static bool isEventSource(Storage*,

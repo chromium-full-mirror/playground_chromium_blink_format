@@ -62,16 +62,8 @@ class WebStorageEventDispatcher {
       WebStorageArea* sourceAreaInstance,
       bool originatedInProcess);
 
-  // DEPRECATED - The instance methods are going away soon in favor
-  // of the two static dispatch methods above.
-  WEBKIT_EXPORT static WebStorageEventDispatcher* create();
-  virtual ~WebStorageEventDispatcher() {}
-  virtual void dispatchStorageEvent(const WebString& key,
-                                    const WebString& oldValue,
-                                    const WebString& newValue,
-                                    const WebString& origin,
-                                    const WebURL& url,
-                                    bool isLocalStorage) = 0;
+ private:
+  WebStorageEventDispatcher() {}
 };
 
 }  // namespace WebKit
