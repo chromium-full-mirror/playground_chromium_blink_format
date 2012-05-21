@@ -1373,8 +1373,11 @@ void HTMLMediaElement::textTrackModeChanged(TextTrack* track) {
   configureTextTrackDisplay();
 }
 
-void HTMLMediaElement::textTrackKindChanged(TextTrack*) {
-  // FIXME(62885): Implement.
+void HTMLMediaElement::textTrackKindChanged(TextTrack* track) {
+  if (track->kind() != TextTrack::captionsKeyword() &&
+      track->kind() != TextTrack::subtitlesKeyword() &&
+      track->mode() == TextTrack::SHOWING)
+    track->setMode(TextTrack::HIDDEN, ASSERT_NO_EXCEPTION);
 }
 
 void HTMLMediaElement::textTrackAddCues(TextTrack*,
