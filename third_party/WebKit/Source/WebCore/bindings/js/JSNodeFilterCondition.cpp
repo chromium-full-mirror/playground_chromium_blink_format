@@ -40,7 +40,7 @@ JSNodeFilterCondition::JSNodeFilterCondition(JSGlobalData&,
     : m_filter(filter.isObject() ? PassWeak<JSObject>(jsCast<JSObject*>(filter),
                                                       &m_weakOwner,
                                                       owner)
-                                 : 0) {}
+                                 : nullptr) {}
 
 short JSNodeFilterCondition::acceptNode(JSC::ExecState* exec,
                                         Node* filterNode) const {
