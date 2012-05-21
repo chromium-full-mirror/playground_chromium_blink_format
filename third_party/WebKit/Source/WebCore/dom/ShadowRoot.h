@@ -27,6 +27,7 @@
 #ifndef ShadowRoot_h
 #define ShadowRoot_h
 
+#include "ContainerNode.h"
 #include "Document.h"
 #include "DocumentFragment.h"
 #include "Element.h"
@@ -75,7 +76,8 @@ class ShadowRoot : public DocumentFragment,
   virtual bool applyAuthorStyles() const OVERRIDE;
   void setApplyAuthorStyles(bool);
 
-  Element* host() const { return shadowHost(); }
+  Element* host() const;
+  void setHost(Element*);
   ElementShadow* owner() const;
 
   String innerHTML() const;
@@ -110,6 +112,14 @@ class ShadowRoot : public DocumentFragment,
   bool m_applyAuthorStyles : 1;
   InsertionPoint* m_insertionPointAssignedTo;
 };
+
+inline Element* ShadowRoot::host() const {
+  return toElement(parentOrHostNode());
+}
+
+inline void ShadowRoot::setHost(Element* host) {
+  setParentOrHostNode(host);
+}
 
 inline InsertionPoint* ShadowRoot::assignedTo() const {
   return m_insertionPointAssignedTo;

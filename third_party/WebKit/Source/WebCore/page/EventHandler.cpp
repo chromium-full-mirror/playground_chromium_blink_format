@@ -1705,7 +1705,7 @@ bool EventHandler::handleMousePressEvent(const PlatformMouseEvent& mouseEvent) {
     // widget and thus the
     // event target node can't still be the shadow node.
     if (targetNode(mev)->isShadowRoot() &&
-        targetNode(mev)->shadowHost()->hasTagName(inputTag)) {
+        toShadowRoot(targetNode(mev))->host()->hasTagName(inputTag)) {
       HitTestRequest request(HitTestRequest::ReadOnly | HitTestRequest::Active);
       mev = m_frame->document()->prepareMouseEvent(request, documentPoint,
                                                    mouseEvent);
@@ -2256,11 +2256,11 @@ static inline SVGElementInstance* instanceAssociatedWithShadowTreeElement(
   if (!referenceNode || !referenceNode->isSVGElement())
     return 0;
 
-  Node* shadowTreeElement = referenceNode->shadowRoot();
-  if (!shadowTreeElement)
+  ShadowRoot* shadowRoot = referenceNode->shadowRoot();
+  if (!shadowRoot)
     return 0;
 
-  Element* shadowTreeParentElement = shadowTreeElement->shadowHost();
+  Element* shadowTreeParentElement = shadowRoot->host();
   if (!shadowTreeParentElement)
     return 0;
 
@@ -2446,7 +2446,7 @@ bool EventHandler::dispatchMouseEvent(const AtomicString& eventType,
         // will set a selection inside it, which will call
         // setFocuseNodeIfNeeded.
         ExceptionCode ec = 0;
-        Node* n = node->isShadowRoot() ? node->shadowHost() : node;
+        Node* n = node->isShadowRoot() ? toShadowRoot(node)->host() : node;
         if (m_frame->selection()->isRange() &&
             m_frame->selection()->toNormalizedRange()->compareNode(n, ec) ==
                 Range::NODE_INSIDE &&
