@@ -27,11 +27,12 @@
 #include "ExceptionCode.h"
 #include "JSArray.h"
 #include "JSDOMBinding.h"
-#include "JSMessagePortArray.h"
-#include "MessagePortArray.h"
+#include "JSMessagePort.h"
+#include "MessagePort.h"
 #include "SerializedScriptValue.h"
 #include "TestSerializedScriptValueInterface.h"
 #include <runtime/Error.h>
+#include <runtime/JSArray.h>
 #include <wtf/GetPtr.h>
 
 using namespace JSC;
@@ -141,7 +142,7 @@ EncodedJSValue JSC_HOST_CALL JSTestSerializedScriptValueInterfaceConstructor::
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   RefPtr<SerializedScriptValue> data(SerializedScriptValue::create(
-      exec, MAYBE_MISSING_PARAMETER(exec, 1, DefaultIsUndefined)));
+      exec, MAYBE_MISSING_PARAMETER(exec, 1, DefaultIsUndefined), 0, 0));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   Array* transferList(
@@ -333,8 +334,7 @@ JSValue jsTestSerializedScriptValueInterfacePorts(ExecState* exec,
   UNUSED_PARAM(exec);
   TestSerializedScriptValueInterface* impl =
       static_cast<TestSerializedScriptValueInterface*>(castedThis->impl());
-  JSValue result =
-      toJS(exec, castedThis->globalObject(), WTF::getPtr(impl->ports()));
+  JSValue result = jsArray(exec, castedThis->globalObject(), *impl->ports());
   return result;
 }
 
@@ -387,7 +387,7 @@ void setJSTestSerializedScriptValueInterfaceValue(ExecState* exec,
       jsCast<JSTestSerializedScriptValueInterface*>(thisObject);
   TestSerializedScriptValueInterface* impl =
       static_cast<TestSerializedScriptValueInterface*>(castedThis->impl());
-  impl->setValue(SerializedScriptValue::create(exec, value));
+  impl->setValue(SerializedScriptValue::create(exec, value, 0, 0));
 }
 
 void setJSTestSerializedScriptValueInterfaceCachedValue(ExecState* exec,
@@ -398,7 +398,7 @@ void setJSTestSerializedScriptValueInterfaceCachedValue(ExecState* exec,
       jsCast<JSTestSerializedScriptValueInterface*>(thisObject);
   TestSerializedScriptValueInterface* impl =
       static_cast<TestSerializedScriptValueInterface*>(castedThis->impl());
-  impl->setCachedValue(SerializedScriptValue::create(exec, value));
+  impl->setCachedValue(SerializedScriptValue::create(exec, value, 0, 0));
 }
 
 JSValue JSTestSerializedScriptValueInterface::getConstructor(
@@ -423,7 +423,7 @@ jsTestSerializedScriptValueInterfacePrototypeFunctionAcceptTransferList(
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
   RefPtr<SerializedScriptValue> data(SerializedScriptValue::create(
-      exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
+      exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined), 0, 0));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -461,7 +461,7 @@ jsTestSerializedScriptValueInterfacePrototypeFunctionMultiTransferList(
   }
 
   RefPtr<SerializedScriptValue> first(SerializedScriptValue::create(
-      exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
+      exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined), 0, 0));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   if (argsCount <= 1) {
@@ -478,7 +478,7 @@ jsTestSerializedScriptValueInterfacePrototypeFunctionMultiTransferList(
   }
 
   RefPtr<SerializedScriptValue> second(SerializedScriptValue::create(
-      exec, MAYBE_MISSING_PARAMETER(exec, 2, DefaultIsUndefined)));
+      exec, MAYBE_MISSING_PARAMETER(exec, 2, DefaultIsUndefined), 0, 0));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   if (argsCount <= 3) {

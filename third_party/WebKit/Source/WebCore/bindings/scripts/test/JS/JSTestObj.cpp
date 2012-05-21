@@ -2378,7 +2378,7 @@ jsTestObjPrototypeFunctionSerializedValue(ExecState* exec) {
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
   RefPtr<SerializedScriptValue> serializedArg(SerializedScriptValue::create(
-      exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
+      exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined), 0, 0));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   impl->serializedValue(serializedArg);
