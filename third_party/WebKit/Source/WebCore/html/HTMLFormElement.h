@@ -116,6 +116,9 @@ class HTMLFormElement : public HTMLElement {
   const Vector<FormAssociatedElement*>& associatedElements() const {
     return m_associatedElements;
   }
+  const Vector<HTMLImageElement*>& imageElements() const {
+    return m_imageElements;
+  }
 
   void getTextFieldValues(StringPairVector& fieldNamesAndValues) const;
 
@@ -154,8 +157,6 @@ class HTMLFormElement : public HTMLElement {
   // are any invalid controls in this form.
   bool checkInvalidControlsAndCollectUnhandled(
       Vector<RefPtr<FormAssociatedElement>>&);
-
-  friend class HTMLFormCollection;
 
   typedef HashMap<RefPtr<AtomicStringImpl>, RefPtr<HTMLFormControlElement>>
       AliasMap;

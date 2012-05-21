@@ -28,16 +28,17 @@
 
 namespace WebCore {
 
-class HTMLFormElement;
+class FormAssociatedElement;
+class HTMLElement;
+class HTMLImageElement;
 class QualifiedName;
-
 // This class is just a big hack to find form elements even in malformed HTML
 // elements.
 // The famous <table><tr><form><td> problem.
 
 class HTMLFormCollection : public HTMLCollection {
  public:
-  static PassOwnPtr<HTMLFormCollection> create(HTMLFormElement*);
+  static PassOwnPtr<HTMLFormCollection> create(HTMLElement*);
 
   virtual ~HTMLFormCollection();
 
@@ -47,7 +48,7 @@ class HTMLFormCollection : public HTMLCollection {
   virtual Node* namedItem(const AtomicString& name) const;
 
  private:
-  HTMLFormCollection(HTMLFormElement*);
+  HTMLFormCollection(HTMLElement*);
 
   virtual void updateNameCache() const;
   virtual unsigned calcLength() const;
@@ -57,6 +58,10 @@ class HTMLFormCollection : public HTMLCollection {
   Element* getNamedFormItem(const QualifiedName& attrName,
                             const String& name,
                             int duplicateNumber) const;
+
+  const Vector<FormAssociatedElement*>& formControlElements() const;
+  const Vector<HTMLImageElement*>& formImageElements() const;
+  unsigned numberOfFormControlElements() const;
 
   mutable int currentPos;
 };
