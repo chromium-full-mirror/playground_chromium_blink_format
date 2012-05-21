@@ -63,13 +63,8 @@ class BaseDateAndTimeInputType : public TextFieldInputType {
                                 ExceptionCode&) const OVERRIDE;
   virtual bool typeMismatchFor(const String&) const OVERRIDE;
   virtual bool typeMismatch() const OVERRIDE;
-  virtual bool rangeUnderflow(const String&) const OVERRIDE;
-  virtual bool rangeOverflow(const String&) const OVERRIDE;
-  virtual bool supportsRangeLimitation() const OVERRIDE;
   virtual double defaultValueForStepUp() const OVERRIDE;
   virtual bool isSteppable() const OVERRIDE;
-  virtual bool stepMismatch(const String&, double) const OVERRIDE;
-  virtual double stepBase() const OVERRIDE;
   virtual void handleWheelEvent(WheelEvent*) OVERRIDE;
   virtual String serialize(double) const OVERRIDE;
   virtual String serializeWithMilliseconds(double) const;
