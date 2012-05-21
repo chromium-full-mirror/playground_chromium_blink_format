@@ -96,6 +96,7 @@ struct DefaultHash<JSC::RegExpKey> {
 
 template <>
 struct HashTraits<JSC::RegExpKey> : GenericHashTraits<JSC::RegExpKey> {
+  static const bool emptyValueIsZero = true;
   static void constructDeletedValue(JSC::RegExpKey& slot) {
     slot.flagsValue = JSC::DeletedValueFlags;
   }
