@@ -39,9 +39,7 @@ StepRange::StepRange()
       m_stepBase(0),
       m_stepBaseDecimalPlaces(0),
       m_stepDecimalPlaces(0),
-      m_hasStep(false) {
-  ASSERT_NOT_REACHED();
-}
+      m_hasStep(false) {}
 
 StepRange::StepRange(const StepRange& stepRange)
     : m_maximum(stepRange.m_maximum),
