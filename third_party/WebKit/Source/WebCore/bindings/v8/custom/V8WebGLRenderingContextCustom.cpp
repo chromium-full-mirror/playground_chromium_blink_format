@@ -223,7 +223,7 @@ enum ObjectType { kBuffer, kRenderbuffer, kTexture, kVertexAttrib };
 static v8::Handle<v8::Value> getObjectParameter(const v8::Arguments& args,
                                                 ObjectType objectType) {
   if (args.Length() != 2)
-    return V8Proxy::throwNotEnoughArgumentsError();
+    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
 
   ExceptionCode ec = 0;
   WebGLRenderingContext* context =
@@ -274,7 +274,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getAttachedShadersCallback(
   INC_STATS("DOM.WebGLRenderingContext.getAttachedShaders()");
 
   if (args.Length() < 1)
-    return V8Proxy::throwNotEnoughArgumentsError();
+    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
 
   ExceptionCode ec = 0;
   WebGLRenderingContext* context =
@@ -314,7 +314,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getExtensionCallback(
   INC_STATS("DOM.WebGLRenderingContext.getExtensionCallback()");
   WebGLRenderingContext* imp = V8WebGLRenderingContext::toNative(args.Holder());
   if (args.Length() < 1)
-    return V8Proxy::throwNotEnoughArgumentsError();
+    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(V8Parameter<>, name, args[0]);
   WebGLExtension* extension = imp->getExtension(name);
   return toV8Object(extension, args.Holder(), args.GetIsolate());
@@ -326,7 +326,7 @@ V8WebGLRenderingContext::getFramebufferAttachmentParameterCallback(
   INC_STATS("DOM.WebGLRenderingContext.getFramebufferAttachmentParameter()");
 
   if (args.Length() != 3)
-    return V8Proxy::throwNotEnoughArgumentsError();
+    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
 
   ExceptionCode ec = 0;
   WebGLRenderingContext* context =
@@ -348,7 +348,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getParameterCallback(
   INC_STATS("DOM.WebGLRenderingContext.getParameter()");
 
   if (args.Length() != 1)
-    return V8Proxy::throwNotEnoughArgumentsError();
+    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
 
   ExceptionCode ec = 0;
   WebGLRenderingContext* context =
@@ -367,7 +367,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getProgramParameterCallback(
   INC_STATS("DOM.WebGLRenderingContext.getProgramParameter()");
 
   if (args.Length() != 2)
-    return V8Proxy::throwNotEnoughArgumentsError();
+    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
 
   ExceptionCode ec = 0;
   WebGLRenderingContext* context =
@@ -401,7 +401,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getShaderParameterCallback(
   INC_STATS("DOM.WebGLRenderingContext.getShaderParameter()");
 
   if (args.Length() != 2)
-    return V8Proxy::throwNotEnoughArgumentsError();
+    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
 
   ExceptionCode ec = 0;
   WebGLRenderingContext* context =
@@ -451,7 +451,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getUniformCallback(
   INC_STATS("DOM.WebGLRenderingContext.getUniform()");
 
   if (args.Length() != 2)
-    return V8Proxy::throwNotEnoughArgumentsError();
+    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
 
   ExceptionCode ec = 0;
   WebGLRenderingContext* context =
@@ -534,7 +534,7 @@ static v8::Handle<v8::Value> vertexAttribAndUniformHelperf(
   // * glVertexAttrib4fv(GLint index, Float32Array data);
 
   if (args.Length() != 2)
-    return V8Proxy::throwNotEnoughArgumentsError();
+    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
 
   bool ok = false;
   int index = -1;
@@ -653,7 +653,7 @@ static v8::Handle<v8::Value> uniformHelperi(const v8::Arguments& args,
   // * glUniform4iv(GLUniformLocation location, Int32Array data);
 
   if (args.Length() != 2)
-    return V8Proxy::throwNotEnoughArgumentsError();
+    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
 
   WebGLRenderingContext* context =
       V8WebGLRenderingContext::toNative(args.Holder());
@@ -790,7 +790,7 @@ static v8::Handle<v8::Value> uniformMatrixHelper(const v8::Arguments& args,
   //
   // FIXME: need to change to accept Float32Array as well.
   if (args.Length() != 3)
-    return V8Proxy::throwNotEnoughArgumentsError();
+    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
 
   WebGLRenderingContext* context =
       V8WebGLRenderingContext::toNative(args.Holder());

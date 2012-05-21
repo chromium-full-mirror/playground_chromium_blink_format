@@ -76,7 +76,7 @@ static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
   toV8(document, args.GetIsolate());
 
   if (args.Length() < 1)
-    return V8Proxy::throwNotEnoughArgumentsError();
+    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
 
   ExceptionCode ec = 0;
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
