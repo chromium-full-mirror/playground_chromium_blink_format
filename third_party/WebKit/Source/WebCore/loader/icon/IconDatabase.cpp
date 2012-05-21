@@ -232,8 +232,7 @@ Image* IconDatabase::synchronousIconForPageURL(const String& pageURLOriginal,
 
   MutexLocker locker(m_urlAndIconLock);
 
-  if (m_retainOrReleaseIconRequested)
-    performPendingRetainAndReleaseOperations();
+  performPendingRetainAndReleaseOperations();
 
   String pageURLCopy;  // Creates a null string for easy testing
 
@@ -478,8 +477,12 @@ void IconDatabase::retainIconForPageURL(const String& pageURL) {
   if (!isEnabled() || !documentCanHaveIcon(pageURL))
     return;
 
-  MutexLocker locker(m_urlsToRetainOrReleaseLock);
-  m_urlsToRetain.add(pageURL);
+  {
+    MutexLocker locker(m_urlsToRetainOrReleaseLock);
+    m_urlsToRetain.add(pageURL);
+    m_retainOrReleaseIconRequested = true;
+  }
+
   scheduleOrDeferSyncTimer();
 }
 
@@ -530,9 +533,11 @@ void IconDatabase::releaseIconForPageURL(const String& pageURL) {
   if (!isEnabled() || !documentCanHaveIcon(pageURL))
     return;
 
-  MutexLocker locker(m_urlsToRetainOrReleaseLock);
-  m_urlsToRelease.add(pageURL);
-  m_retainOrReleaseIconRequested = true;
+  {
+    MutexLocker locker(m_urlsToRetainOrReleaseLock);
+    m_urlsToRelease.add(pageURL);
+    m_retainOrReleaseIconRequested = true;
+  }
   scheduleOrDeferSyncTimer();
 }
 
@@ -869,10 +874,7 @@ size_t IconDatabase::pageURLMappingCount() {
 
 size_t IconDatabase::retainedPageURLCount() {
   MutexLocker locker(m_urlAndIconLock);
-
-  if (m_retainOrReleaseIconRequested)
-    performPendingRetainAndReleaseOperations();
-
+  performPendingRetainAndReleaseOperations();
   return m_retainedPageURLs.size();
 }
 
@@ -1529,8 +1531,7 @@ void IconDatabase::performURLImport() {
   {
     MutexLocker locker(m_urlAndIconLock);
 
-    if (m_retainOrReleaseIconRequested)
-      performPendingRetainAndReleaseOperations();
+    performPendingRetainAndReleaseOperations();
 
     for (unsigned i = 0; i < urls.size(); ++i) {
       if (!m_retainedPageURLs.contains(urls[i])) {
@@ -1625,14 +1626,9 @@ void IconDatabase::syncThreadMainLoop() {
     if (m_threadTerminationRequested)
       break;
 
-    if (m_retainOrReleaseIconRequested) {
+    {
       MutexLocker locker(m_urlAndIconLock);
-      // Previous flag check was done outside of the lock and flag could be
-      // changed by another thread.
-      // Do not move mutex outside to avoid unnecessary locking on every loop,
-      // but recheck the flag under mutex.
-      if (m_retainOrReleaseIconRequested)
-        performPendingRetainAndReleaseOperations();
+      performPendingRetainAndReleaseOperations();
     }
 
     bool didAnyWork = true;
@@ -1735,25 +1731,34 @@ void IconDatabase::syncThreadMainLoop() {
 }
 
 void IconDatabase::performPendingRetainAndReleaseOperations() {
-  ASSERT(m_retainOrReleaseIconRequested);
-
   // NOTE: The caller is assumed to hold m_urlAndIconLock.
   ASSERT(!m_urlAndIconLock.tryLock());
 
-  MutexLocker vectorLocker(m_urlsToRetainOrReleaseLock);
+  HashCountedSet<String> toRetain;
+  HashCountedSet<String> toRelease;
 
-  for (HashCountedSet<String>::const_iterator it = m_urlsToRetain.begin(),
-                                              end = m_urlsToRetain.end();
+  {
+    MutexLocker pendingWorkLocker(m_urlsToRetainOrReleaseLock);
+    if (!m_retainOrReleaseIconRequested)
+      return;
+
+    // Make a copy of the URLs to retain and/or release so we can release
+    // m_urlsToRetainOrReleaseLock ASAP.
+    // Holding m_urlAndIconLock protects this function from being re-entered.
+
+    toRetain.swap(m_urlsToRetain);
+    toRelease.swap(m_urlsToRelease);
+    m_retainOrReleaseIconRequested = false;
+  }
+
+  for (HashCountedSet<String>::const_iterator it = toRetain.begin(),
+                                              end = toRetain.end();
        it != end; ++it)
     performRetainIconForPageURL(it->first, it->second);
-  for (HashCountedSet<String>::const_iterator it = m_urlsToRelease.begin(),
-                                              end = m_urlsToRelease.end();
+  for (HashCountedSet<String>::const_iterator it = toRelease.begin(),
+                                              end = toRelease.end();
        it != end; ++it)
     performReleaseIconForPageURL(it->first, it->second);
-
-  m_urlsToRetain.clear();
-  m_urlsToRelease.clear();
-  m_retainOrReleaseIconRequested = false;
 }
 
 bool IconDatabase::readFromDatabase() {

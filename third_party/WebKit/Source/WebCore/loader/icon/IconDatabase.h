@@ -173,7 +173,6 @@ class IconDatabase : public IconDatabaseBase {
   bool m_iconURLImportComplete;
   bool m_syncThreadHasWorkToDo;
   bool m_disabledSuddenTerminationForSyncThread;
-  bool m_retainOrReleaseIconRequested;
 
   Mutex m_urlAndIconLock;
   // Holding m_urlAndIconLock is required when accessing any of the following
@@ -201,6 +200,7 @@ class IconDatabase : public IconDatabaseBase {
   // following data structures.
   HashCountedSet<String> m_urlsToRetain;
   HashCountedSet<String> m_urlsToRelease;
+  bool m_retainOrReleaseIconRequested;
 
   // *** Sync Thread Only ***
  public:

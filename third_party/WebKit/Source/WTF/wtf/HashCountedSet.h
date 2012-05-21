@@ -44,6 +44,8 @@ class HashCountedSet {
 
   HashCountedSet() {}
 
+  void swap(HashCountedSet&);
+
   int size() const;
   int capacity() const;
   bool isEmpty() const;
@@ -79,6 +81,12 @@ class HashCountedSet {
  private:
   ImplType m_impl;
 };
+
+template <typename Value, typename HashFunctions, typename Traits>
+inline void HashCountedSet<Value, HashFunctions, Traits>::swap(
+    HashCountedSet& other) {
+  m_impl.swap(other.m_impl);
+}
 
 template <typename Value, typename HashFunctions, typename Traits>
 inline int HashCountedSet<Value, HashFunctions, Traits>::size() const {
