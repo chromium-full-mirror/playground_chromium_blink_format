@@ -306,8 +306,6 @@ class LayoutTestController : public QObject {
                            const QString& username,
                            const QString& password);
 
-  void setEditingBehavior(const QString& editingBehavior);
-
   void evaluateScriptInIsolatedWorldAndReturnValue(int worldID,
                                                    const QString& script);
   void evaluateScriptInIsolatedWorld(int worldID, const QString& script);

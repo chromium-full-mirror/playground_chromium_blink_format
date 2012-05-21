@@ -478,10 +478,6 @@ void LayoutTestController::authenticateSession(JSStringRef,
                                                JSStringRef,
                                                JSStringRef) {}
 
-void LayoutTestController::setEditingBehavior(const char* editingBehavior) {
-  // FIXME: Implement
-}
-
 void LayoutTestController::abortModal() {}
 
 void LayoutTestController::dumpConfigurationForViewport(

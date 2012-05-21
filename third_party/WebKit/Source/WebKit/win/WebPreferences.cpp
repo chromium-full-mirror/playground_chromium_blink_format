@@ -1263,17 +1263,14 @@ HRESULT STDMETHODCALLTYPE WebPreferences::setEditableLinkBehavior(
   return S_OK;
 }
 
-HRESULT STDMETHODCALLTYPE WebPreferences::editingBehavior(
-    /* [out, retval] */ WebKitEditingBehavior* editingBehavior) {
-  *editingBehavior = (WebKitEditingBehavior)integerValueForKey(
-      CFSTR(WebKitEditingBehaviorPreferenceKey));
-  return S_OK;
+HRESULT WebPreferences::unused5() {
+  ASSERT_NOT_REACHED();
+  return E_FAIL;
 }
 
-HRESULT STDMETHODCALLTYPE WebPreferences::setEditingBehavior(
-    /* [in] */ WebKitEditingBehavior behavior) {
-  setIntegerValue(CFSTR(WebKitEditingBehaviorPreferenceKey), behavior);
-  return S_OK;
+HRESULT WebPreferences::unused6() {
+  ASSERT_NOT_REACHED();
+  return E_FAIL;
 }
 
 HRESULT STDMETHODCALLTYPE WebPreferences::hyperlinkAuditingEnabled(

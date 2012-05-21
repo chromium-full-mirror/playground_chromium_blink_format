@@ -97,7 +97,8 @@ InternalSettings::InternalSettings(Frame* frame)
       ,
       m_originalShadowDOMEnabled(RuntimeEnabledFeatures::shadowDOMEnabled())
 #endif
-{
+      ,
+      m_originalEditingBehavior(settings()->editingBehaviorType()) {
 }
 
 void InternalSettings::restoreTo(Settings* settings) {
@@ -109,6 +110,7 @@ void InternalSettings::restoreTo(Settings* settings) {
 #if ENABLE(SHADOW_DOM)
   RuntimeEnabledFeatures::setShadowDOMEnabled(m_originalShadowDOMEnabled);
 #endif
+  settings->setEditingBehaviorType(m_originalEditingBehavior);
 }
 
 Settings* InternalSettings::settings() const {
@@ -339,5 +341,18 @@ void InternalSettings::setMediaPlaybackRequiresUserGesture(bool enabled,
                                                            ExceptionCode& ec) {
   InternalSettingsGuardForSettings();
   settings()->setMediaPlaybackRequiresUserGesture(enabled);
+}
+
+void InternalSettings::setEditingBehavior(const String& editingBehavior,
+                                          ExceptionCode& ec) {
+  InternalSettingsGuardForSettings();
+  if (equalIgnoringCase(editingBehavior, "win"))
+    settings()->setEditingBehaviorType(EditingWindowsBehavior);
+  else if (equalIgnoringCase(editingBehavior, "mac"))
+    settings()->setEditingBehaviorType(EditingMacBehavior);
+  else if (equalIgnoringCase(editingBehavior, "unix"))
+    settings()->setEditingBehaviorType(EditingUnixBehavior);
+  else
+    ec = SYNTAX_ERR;
 }
 }

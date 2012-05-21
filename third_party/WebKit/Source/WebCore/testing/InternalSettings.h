@@ -26,6 +26,7 @@
 #ifndef InternalSettings_h
 #define InternalSettings_h
 
+#include "EditingBehaviorTypes.h"
 #include "FrameDestructionObserver.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
@@ -91,6 +92,7 @@ class InternalSettings : public RefCounted<InternalSettings>,
   bool scrollAnimatorEnabled(ExceptionCode&);
   void setCSSExclusionsEnabled(bool enabled, ExceptionCode&);
   void setMediaPlaybackRequiresUserGesture(bool, ExceptionCode&);
+  void setEditingBehavior(const String&, ExceptionCode&);
 
   void restoreTo(Settings*);
 
@@ -107,6 +109,7 @@ class InternalSettings : public RefCounted<InternalSettings>,
 #if ENABLE(SHADOW_DOM)
   bool m_originalShadowDOMEnabled;
 #endif
+  EditingBehaviorType m_originalEditingBehavior;
 };
 
 }  // namespace WebCore
