@@ -148,9 +148,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 
   static void dumpStatistics();
 
-  void dump(ExecState*) const;
-  void printStructures(const Instruction*) const;
-  void printStructure(const char* name, const Instruction*, int operand) const;
+  void dump(ExecState*);
+  void printStructures(const Instruction*);
+  void printStructure(const char* name, const Instruction*, int operand);
 
   bool isStrictMode() const { return m_isStrictMode; }
 
@@ -385,17 +385,17 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   virtual void jettison() = 0;
   enum JITCompilationResult{AlreadyCompiled, CouldNotCompile,
                             CompiledSuccessfully};
-  JITCompilationResult jitCompile(JSGlobalData& globalData) {
+  JITCompilationResult jitCompile(ExecState* exec) {
     if (getJITType() != JITCode::InterpreterThunk) {
       ASSERT(getJITType() == JITCode::BaselineJIT);
       return AlreadyCompiled;
     }
 #if ENABLE(JIT)
-    if (jitCompileImpl(globalData))
+    if (jitCompileImpl(exec))
       return CompiledSuccessfully;
     return CouldNotCompile;
 #else
-    UNUSED_PARAM(globalData);
+    UNUSED_PARAM(exec);
     return CouldNotCompile;
 #endif
   }
@@ -1180,7 +1180,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 
  protected:
 #if ENABLE(JIT)
-  virtual bool jitCompileImpl(JSGlobalData&) = 0;
+  virtual bool jitCompileImpl(ExecState*) = 0;
 #endif
   virtual void visitWeakReferences(SlotVisitor&);
   virtual void finalizeUnconditionally();
@@ -1196,35 +1196,35 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 
   void dump(ExecState*,
             const Vector<Instruction>::const_iterator& begin,
-            Vector<Instruction>::const_iterator&) const;
+            Vector<Instruction>::const_iterator&);
 
   CString registerName(ExecState*, int r) const;
   void printUnaryOp(ExecState*,
                     int location,
                     Vector<Instruction>::const_iterator&,
-                    const char* op) const;
+                    const char* op);
   void printBinaryOp(ExecState*,
                      int location,
                      Vector<Instruction>::const_iterator&,
-                     const char* op) const;
+                     const char* op);
   void printConditionalJump(ExecState*,
                             const Vector<Instruction>::const_iterator&,
                             Vector<Instruction>::const_iterator&,
                             int location,
-                            const char* op) const;
+                            const char* op);
   void printGetByIdOp(ExecState*,
                       int location,
-                      Vector<Instruction>::const_iterator&,
-                      const char* op) const;
+                      Vector<Instruction>::const_iterator&);
+  void printGetByIdCacheStatus(ExecState*, int location);
   void printCallOp(ExecState*,
                    int location,
                    Vector<Instruction>::const_iterator&,
-                   const char* op) const;
+                   const char* op);
   void printPutByIdOp(ExecState*,
                       int location,
                       Vector<Instruction>::const_iterator&,
-                      const char* op) const;
-  void visitStructures(SlotVisitor&, Instruction* vPC) const;
+                      const char* op);
+  void visitStructures(SlotVisitor&, Instruction* vPC);
 
 #if ENABLE(DFG_JIT)
   bool shouldImmediatelyAssumeLivenessDuringScan() {
@@ -1464,7 +1464,7 @@ class ProgramCodeBlock : public GlobalCodeBlock {
  protected:
   virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
   virtual void jettison();
-  virtual bool jitCompileImpl(JSGlobalData&);
+  virtual bool jitCompileImpl(ExecState*);
   virtual CodeBlock* replacement();
   virtual bool canCompileWithDFGInternal();
 #endif
@@ -1503,7 +1503,7 @@ class EvalCodeBlock : public GlobalCodeBlock {
  protected:
   virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
   virtual void jettison();
-  virtual bool jitCompileImpl(JSGlobalData&);
+  virtual bool jitCompileImpl(ExecState*);
   virtual CodeBlock* replacement();
   virtual bool canCompileWithDFGInternal();
 #endif
@@ -1552,7 +1552,7 @@ class FunctionCodeBlock : public CodeBlock {
  protected:
   virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
   virtual void jettison();
-  virtual bool jitCompileImpl(JSGlobalData&);
+  virtual bool jitCompileImpl(ExecState*);
   virtual CodeBlock* replacement();
   virtual bool canCompileWithDFGInternal();
 #endif

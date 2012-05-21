@@ -26,6 +26,7 @@
 #ifndef DFGDriver_h
 #define DFGDriver_h
 
+#include "CallFrame.h"
 #include <wtf/Platform.h>
 
 namespace JSC {
@@ -38,16 +39,16 @@ class MacroAssemblerCodePtr;
 namespace DFG {
 
 #if ENABLE(DFG_JIT)
-bool tryCompile(JSGlobalData&, CodeBlock*, JITCode&);
-bool tryCompileFunction(JSGlobalData&,
+bool tryCompile(ExecState*, CodeBlock*, JITCode&);
+bool tryCompileFunction(ExecState*,
                         CodeBlock*,
                         JITCode&,
                         MacroAssemblerCodePtr& jitCodeWithArityCheck);
 #else
-inline bool tryCompile(JSGlobalData&, CodeBlock*, JITCode&) {
+inline bool tryCompile(ExecState*, CodeBlock*, JITCode&) {
   return false;
 }
-inline bool tryCompileFunction(JSGlobalData&,
+inline bool tryCompileFunction(ExecState*,
                                CodeBlock*,
                                JITCode&,
                                MacroAssemblerCodePtr&) {

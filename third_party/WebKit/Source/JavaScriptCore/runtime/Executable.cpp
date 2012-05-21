@@ -207,8 +207,8 @@ JSObject* EvalExecutable::compileOptimized(ExecState* exec,
 }
 
 #if ENABLE(JIT)
-bool EvalExecutable::jitCompile(JSGlobalData& globalData) {
-  return jitCompileIfAppropriate(globalData, m_evalCodeBlock, m_jitCodeForCall,
+bool EvalExecutable::jitCompile(ExecState* exec) {
+  return jitCompileIfAppropriate(exec, m_evalCodeBlock, m_jitCodeForCall,
                                  JITCode::bottomTierJIT(),
                                  JITCompilationCanFail);
 }
@@ -285,8 +285,7 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
   }
 
 #if ENABLE(JIT)
-  if (!prepareForExecution(*globalData, m_evalCodeBlock, m_jitCodeForCall,
-                           jitType))
+  if (!prepareForExecution(exec, m_evalCodeBlock, m_jitCodeForCall, jitType))
     return 0;
 #endif
 
@@ -373,9 +372,9 @@ JSObject* ProgramExecutable::compileOptimized(ExecState* exec,
 }
 
 #if ENABLE(JIT)
-bool ProgramExecutable::jitCompile(JSGlobalData& globalData) {
-  return jitCompileIfAppropriate(globalData, m_programCodeBlock,
-                                 m_jitCodeForCall, JITCode::bottomTierJIT(),
+bool ProgramExecutable::jitCompile(ExecState* exec) {
+  return jitCompileIfAppropriate(exec, m_programCodeBlock, m_jitCodeForCall,
+                                 JITCode::bottomTierJIT(),
                                  JITCompilationCanFail);
 }
 #endif
@@ -435,8 +434,7 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
   }
 
 #if ENABLE(JIT)
-  if (!prepareForExecution(*globalData, m_programCodeBlock, m_jitCodeForCall,
-                           jitType))
+  if (!prepareForExecution(exec, m_programCodeBlock, m_jitCodeForCall, jitType))
     return 0;
 #endif
 
@@ -542,16 +540,16 @@ JSObject* FunctionExecutable::compileOptimizedForConstruct(
 }
 
 #if ENABLE(JIT)
-bool FunctionExecutable::jitCompileForCall(JSGlobalData& globalData) {
+bool FunctionExecutable::jitCompileForCall(ExecState* exec) {
   return jitCompileFunctionIfAppropriate(
-      globalData, m_codeBlockForCall, m_jitCodeForCall,
+      exec, m_codeBlockForCall, m_jitCodeForCall,
       m_jitCodeForCallWithArityCheck, m_symbolTable, JITCode::bottomTierJIT(),
       JITCompilationCanFail);
 }
 
-bool FunctionExecutable::jitCompileForConstruct(JSGlobalData& globalData) {
+bool FunctionExecutable::jitCompileForConstruct(ExecState* exec) {
   return jitCompileFunctionIfAppropriate(
-      globalData, m_codeBlockForConstruct, m_jitCodeForConstruct,
+      exec, m_codeBlockForConstruct, m_jitCodeForConstruct,
       m_jitCodeForConstructWithArityCheck, m_symbolTable,
       JITCode::bottomTierJIT(), JITCompilationCanFail);
 }
@@ -639,9 +637,9 @@ JSObject* FunctionExecutable::compileForCallInternal(
   m_symbolTable = m_codeBlockForCall->sharedSymbolTable();
 
 #if ENABLE(JIT)
-  if (!prepareFunctionForExecution(
-          exec->globalData(), m_codeBlockForCall, m_jitCodeForCall,
-          m_jitCodeForCallWithArityCheck, m_symbolTable, jitType, CodeForCall))
+  if (!prepareFunctionForExecution(exec, m_codeBlockForCall, m_jitCodeForCall,
+                                   m_jitCodeForCallWithArityCheck,
+                                   m_symbolTable, jitType, CodeForCall))
     return 0;
 #endif
 
@@ -690,7 +688,7 @@ JSObject* FunctionExecutable::compileForConstructInternal(
   m_symbolTable = m_codeBlockForConstruct->sharedSymbolTable();
 
 #if ENABLE(JIT)
-  if (!prepareFunctionForExecution(exec->globalData(), m_codeBlockForConstruct,
+  if (!prepareFunctionForExecution(exec, m_codeBlockForConstruct,
                                    m_jitCodeForConstruct,
                                    m_jitCodeForConstructWithArityCheck,
                                    m_symbolTable, jitType, CodeForConstruct))

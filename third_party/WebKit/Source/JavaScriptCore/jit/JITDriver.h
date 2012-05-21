@@ -38,11 +38,13 @@
 namespace JSC {
 
 template <typename CodeBlockType>
-inline bool jitCompileIfAppropriate(JSGlobalData& globalData,
+inline bool jitCompileIfAppropriate(ExecState* exec,
                                     OwnPtr<CodeBlockType>& codeBlock,
                                     JITCode& jitCode,
                                     JITCode::JITType jitType,
                                     JITCompilationEffort effort) {
+  JSGlobalData& globalData = exec->globalData();
+
   if (jitType == codeBlock->getJITType())
     return true;
 
@@ -55,7 +57,7 @@ inline bool jitCompileIfAppropriate(JSGlobalData& globalData,
 
   bool dfgCompiled = false;
   if (jitType == JITCode::DFGJIT)
-    dfgCompiled = DFG::tryCompile(globalData, codeBlock.get(), jitCode);
+    dfgCompiled = DFG::tryCompile(exec, codeBlock.get(), jitCode);
   if (dfgCompiled) {
     if (codeBlock->alternative())
       codeBlock->alternative()->unlinkIncomingCalls();
@@ -78,13 +80,15 @@ inline bool jitCompileIfAppropriate(JSGlobalData& globalData,
 }
 
 inline bool jitCompileFunctionIfAppropriate(
-    JSGlobalData& globalData,
+    ExecState* exec,
     OwnPtr<FunctionCodeBlock>& codeBlock,
     JITCode& jitCode,
     MacroAssemblerCodePtr& jitCodeWithArityCheck,
     SharedSymbolTable*& symbolTable,
     JITCode::JITType jitType,
     JITCompilationEffort effort) {
+  JSGlobalData& globalData = exec->globalData();
+
   if (jitType == codeBlock->getJITType())
     return true;
 
@@ -98,7 +102,7 @@ inline bool jitCompileFunctionIfAppropriate(
 
   bool dfgCompiled = false;
   if (jitType == JITCode::DFGJIT)
-    dfgCompiled = DFG::tryCompileFunction(globalData, codeBlock.get(), jitCode,
+    dfgCompiled = DFG::tryCompileFunction(exec, codeBlock.get(), jitCode,
                                           jitCodeWithArityCheck);
   if (dfgCompiled) {
     if (codeBlock->alternative())

@@ -36,26 +36,26 @@
 namespace JSC {
 
 template <typename CodeBlockType>
-inline bool prepareForExecution(JSGlobalData& globalData,
+inline bool prepareForExecution(ExecState* exec,
                                 OwnPtr<CodeBlockType>& codeBlock,
                                 JITCode& jitCode,
                                 JITCode::JITType jitType) {
 #if ENABLE(LLINT)
   if (JITCode::isBaselineCode(jitType)) {
     // Start off in the low level interpreter.
-    LLInt::getEntrypoint(globalData, codeBlock.get(), jitCode);
+    LLInt::getEntrypoint(exec->globalData(), codeBlock.get(), jitCode);
     codeBlock->setJITCode(jitCode, MacroAssemblerCodePtr());
     return true;
   }
 #endif  // ENABLE(LLINT)
-  return jitCompileIfAppropriate(globalData, codeBlock, jitCode, jitType,
+  return jitCompileIfAppropriate(exec, codeBlock, jitCode, jitType,
                                  JITCode::isBaselineCode(jitType)
                                      ? JITCompilationMustSucceed
                                      : JITCompilationCanFail);
 }
 
 inline bool prepareFunctionForExecution(
-    JSGlobalData& globalData,
+    ExecState* exec,
     OwnPtr<FunctionCodeBlock>& codeBlock,
     JITCode& jitCode,
     MacroAssemblerCodePtr& jitCodeWithArityCheck,
@@ -65,7 +65,7 @@ inline bool prepareFunctionForExecution(
 #if ENABLE(LLINT)
   if (JITCode::isBaselineCode(jitType)) {
     // Start off in the low level interpreter.
-    LLInt::getFunctionEntrypoint(globalData, kind, jitCode,
+    LLInt::getFunctionEntrypoint(exec->globalData(), kind, jitCode,
                                  jitCodeWithArityCheck);
     codeBlock->setJITCode(jitCode, jitCodeWithArityCheck);
     return true;
@@ -74,9 +74,9 @@ inline bool prepareFunctionForExecution(
   UNUSED_PARAM(kind);
 #endif  // ENABLE(LLINT)
   return jitCompileFunctionIfAppropriate(
-      globalData, codeBlock, jitCode, jitCodeWithArityCheck, symbolTable,
-      jitType, JITCode::isBaselineCode(jitType) ? JITCompilationMustSucceed
-                                                : JITCompilationCanFail);
+      exec, codeBlock, jitCode, jitCodeWithArityCheck, symbolTable, jitType,
+      JITCode::isBaselineCode(jitType) ? JITCompilationMustSucceed
+                                       : JITCompilationCanFail);
 }
 
 }  // namespace JSC

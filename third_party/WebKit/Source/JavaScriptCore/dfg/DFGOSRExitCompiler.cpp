@@ -71,7 +71,7 @@ void compileOSRExit(ExecState* exec) {
         codeOrigin.inlineCallFrame->executable.get())
         ->baselineCodeBlockFor(
             codeOrigin.inlineCallFrame->isCall ? CodeForCall : CodeForConstruct)
-        ->jitCompile(*globalData);
+        ->jitCompile(exec);
   }
 
   SpeculationRecovery* recovery = 0;

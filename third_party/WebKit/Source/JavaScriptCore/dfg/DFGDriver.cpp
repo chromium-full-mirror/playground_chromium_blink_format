@@ -45,7 +45,7 @@ namespace DFG {
 
 enum CompileMode { CompileFunction, CompileOther };
 inline bool compile(CompileMode compileMode,
-                    JSGlobalData& globalData,
+                    ExecState* exec,
                     CodeBlock* codeBlock,
                     JITCode& jitCode,
                     MacroAssemblerCodePtr* jitCodeWithArityCheck) {
@@ -60,8 +60,8 @@ inline bool compile(CompileMode compileMode,
           codeBlock, codeBlock->alternative(), codeBlock->instructionCount());
 #endif
 
-  Graph dfg(globalData, codeBlock);
-  if (!parse(dfg))
+  Graph dfg(exec->globalData(), codeBlock);
+  if (!parse(exec, dfg))
     return false;
 
   if (compileMode == CompileFunction)
@@ -118,17 +118,15 @@ inline bool compile(CompileMode compileMode,
   return result;
 }
 
-bool tryCompile(JSGlobalData& globalData,
-                CodeBlock* codeBlock,
-                JITCode& jitCode) {
-  return compile(CompileOther, globalData, codeBlock, jitCode, 0);
+bool tryCompile(ExecState* exec, CodeBlock* codeBlock, JITCode& jitCode) {
+  return compile(CompileOther, exec, codeBlock, jitCode, 0);
 }
 
-bool tryCompileFunction(JSGlobalData& globalData,
+bool tryCompileFunction(ExecState* exec,
                         CodeBlock* codeBlock,
                         JITCode& jitCode,
                         MacroAssemblerCodePtr& jitCodeWithArityCheck) {
-  return compile(CompileFunction, globalData, codeBlock, jitCode,
+  return compile(CompileFunction, exec, codeBlock, jitCode,
                  &jitCodeWithArityCheck);
 }
 }
