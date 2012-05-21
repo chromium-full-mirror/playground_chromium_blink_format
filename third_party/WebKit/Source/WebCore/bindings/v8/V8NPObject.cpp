@@ -95,7 +95,8 @@ static v8::Handle<v8::Value> npObjectInvokeImpl(const v8::Arguments& args,
     // internal fields.
     if (args.Holder()->InternalFieldCount() != npObjectInternalFieldCount)
       return V8Proxy::throwError(V8Proxy::ReferenceError,
-                                 "NPMethod called on non-NPObject");
+                                 "NPMethod called on non-NPObject",
+                                 args.GetIsolate());
 
     npObject = v8ObjectToNPObject(args.Holder());
   }
@@ -103,7 +104,8 @@ static v8::Handle<v8::Value> npObjectInvokeImpl(const v8::Arguments& args,
   // Verify that our wrapper wasn't using a NPObject which has already been
   // deleted.
   if (!npObject || !_NPN_IsAlive(npObject))
-    return V8Proxy::throwError(V8Proxy::ReferenceError, "NPObject deleted");
+    return V8Proxy::throwError(V8Proxy::ReferenceError, "NPObject deleted",
+                               args.GetIsolate());
 
   // Wrap up parameters.
   int numArgs = args.Length();
@@ -141,7 +143,7 @@ static v8::Handle<v8::Value> npObjectInvokeImpl(const v8::Arguments& args,
 
   if (!retval)
     V8Proxy::throwError(V8Proxy::GeneralError,
-                        "Error calling method on NPObject.");
+                        "Error calling method on NPObject.", args.GetIsolate());
 
   for (int i = 0; i < numArgs; i++)
     _NPN_ReleaseVariantValue(&npArgs[i]);
@@ -341,7 +343,8 @@ v8::Handle<v8::Array> npObjectPropertyEnumerator(const v8::AccessorInfo& info,
   // Verify that our wrapper wasn't using a NPObject which
   // has already been deleted.
   if (!npObject || !_NPN_IsAlive(npObject))
-    V8Proxy::throwError(V8Proxy::ReferenceError, "NPObject deleted");
+    V8Proxy::throwError(V8Proxy::ReferenceError, "NPObject deleted",
+                        info.GetIsolate());
 
   if (NP_CLASS_STRUCT_VERSION_HAS_ENUM(npObject->_class) &&
       npObject->_class->enumerate) {
