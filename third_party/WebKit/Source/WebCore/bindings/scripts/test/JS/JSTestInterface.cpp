@@ -400,6 +400,7 @@ void JSTestInterface::put(JSCell* cell,
 void setJSTestInterfaceSupplementalStr2(ExecState* exec,
                                         JSObject* thisObject,
                                         JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestInterface* castedThis = jsCast<JSTestInterface*>(thisObject);
   TestInterface* impl = static_cast<TestInterface*>(castedThis->impl());
   TestSupplemental::setSupplementalStr2(
@@ -414,6 +415,7 @@ void setJSTestInterfaceSupplementalStr2(ExecState* exec,
 void setJSTestInterfaceSupplementalStr3(ExecState* exec,
                                         JSObject* thisObject,
                                         JSValue value) {
+  UNUSED_PARAM(exec);
   jsCast<JSTestInterface*>(thisObject)->setSupplementalStr3(exec, value);
 }
 
@@ -423,6 +425,7 @@ void setJSTestInterfaceSupplementalStr3(ExecState* exec,
 void setJSTestInterfaceSupplementalNode(ExecState* exec,
                                         JSObject* thisObject,
                                         JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestInterface* castedThis = jsCast<JSTestInterface*>(thisObject);
   TestInterface* impl = static_cast<TestInterface*>(castedThis->impl());
   TestSupplemental::setSupplementalNode(impl, toNode(value));

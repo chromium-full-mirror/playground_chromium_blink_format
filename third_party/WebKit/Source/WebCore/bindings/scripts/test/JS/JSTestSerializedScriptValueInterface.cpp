@@ -382,6 +382,7 @@ void JSTestSerializedScriptValueInterface::put(JSCell* cell,
 void setJSTestSerializedScriptValueInterfaceValue(ExecState* exec,
                                                   JSObject* thisObject,
                                                   JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestSerializedScriptValueInterface* castedThis =
       jsCast<JSTestSerializedScriptValueInterface*>(thisObject);
   TestSerializedScriptValueInterface* impl =
@@ -392,6 +393,7 @@ void setJSTestSerializedScriptValueInterfaceValue(ExecState* exec,
 void setJSTestSerializedScriptValueInterfaceCachedValue(ExecState* exec,
                                                         JSObject* thisObject,
                                                         JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestSerializedScriptValueInterface* castedThis =
       jsCast<JSTestSerializedScriptValueInterface*>(thisObject);
   TestSerializedScriptValueInterface* impl =

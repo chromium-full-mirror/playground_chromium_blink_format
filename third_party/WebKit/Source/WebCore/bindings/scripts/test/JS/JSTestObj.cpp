@@ -1575,6 +1575,7 @@ void JSTestObj::put(JSCell* cell,
 void setJSTestObjShortAttr(ExecState* exec,
                            JSObject* thisObject,
                            JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setShortAttr(value.toInt32(exec));
@@ -1583,12 +1584,14 @@ void setJSTestObjShortAttr(ExecState* exec,
 void setJSTestObjUnsignedShortAttr(ExecState* exec,
                                    JSObject* thisObject,
                                    JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setUnsignedShortAttr(value.toUInt32(exec));
 }
 
 void setJSTestObjIntAttr(ExecState* exec, JSObject* thisObject, JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setIntAttr(value.toInt32(exec));
@@ -1597,6 +1600,7 @@ void setJSTestObjIntAttr(ExecState* exec, JSObject* thisObject, JSValue value) {
 void setJSTestObjLongLongAttr(ExecState* exec,
                               JSObject* thisObject,
                               JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setLongLongAttr(static_cast<long long>(value.toInteger(exec)));
@@ -1605,6 +1609,7 @@ void setJSTestObjLongLongAttr(ExecState* exec,
 void setJSTestObjUnsignedLongLongAttr(ExecState* exec,
                                       JSObject* thisObject,
                                       JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setUnsignedLongLongAttr(
@@ -1614,6 +1619,7 @@ void setJSTestObjUnsignedLongLongAttr(ExecState* exec,
 void setJSTestObjStringAttr(ExecState* exec,
                             JSObject* thisObject,
                             JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setStringAttr(ustringToString(
@@ -1623,6 +1629,7 @@ void setJSTestObjStringAttr(ExecState* exec,
 void setJSTestObjTestObjAttr(ExecState* exec,
                              JSObject* thisObject,
                              JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setTestObjAttr(toTestObj(value));
@@ -1631,6 +1638,7 @@ void setJSTestObjTestObjAttr(ExecState* exec,
 void setJSTestObjSequenceAttr(ExecState* exec,
                               JSObject* thisObject,
                               JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setSequenceAttr(toNativeArray<ScriptProfile>(exec, value));
@@ -1639,6 +1647,7 @@ void setJSTestObjSequenceAttr(ExecState* exec,
 void setJSTestObjIntSequenceAttr(ExecState* exec,
                                  JSObject* thisObject,
                                  JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setIntSequenceAttr(toNativeArray<int>(exec, value));
@@ -1647,6 +1656,7 @@ void setJSTestObjIntSequenceAttr(ExecState* exec,
 void setJSTestObjShortSequenceAttr(ExecState* exec,
                                    JSObject* thisObject,
                                    JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setShortSequenceAttr(toNativeArray<short>(exec, value));
@@ -1655,6 +1665,7 @@ void setJSTestObjShortSequenceAttr(ExecState* exec,
 void setJSTestObjLongSequenceAttr(ExecState* exec,
                                   JSObject* thisObject,
                                   JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setLongSequenceAttr(toNativeArray<long>(exec, value));
@@ -1663,6 +1674,7 @@ void setJSTestObjLongSequenceAttr(ExecState* exec,
 void setJSTestObjLongLongSequenceAttr(ExecState* exec,
                                       JSObject* thisObject,
                                       JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setLongLongSequenceAttr(toNativeArray<long long>(exec, value));
@@ -1671,6 +1683,7 @@ void setJSTestObjLongLongSequenceAttr(ExecState* exec,
 void setJSTestObjUnsignedIntSequenceAttr(ExecState* exec,
                                          JSObject* thisObject,
                                          JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setUnsignedIntSequenceAttr(toNativeArray<unsigned int>(exec, value));
@@ -1679,6 +1692,7 @@ void setJSTestObjUnsignedIntSequenceAttr(ExecState* exec,
 void setJSTestObjUnsignedShortSequenceAttr(ExecState* exec,
                                            JSObject* thisObject,
                                            JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setUnsignedShortSequenceAttr(
@@ -1688,6 +1702,7 @@ void setJSTestObjUnsignedShortSequenceAttr(ExecState* exec,
 void setJSTestObjUnsignedLongSequenceAttr(ExecState* exec,
                                           JSObject* thisObject,
                                           JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setUnsignedLongSequenceAttr(toNativeArray<unsigned long>(exec, value));
@@ -1696,6 +1711,7 @@ void setJSTestObjUnsignedLongSequenceAttr(ExecState* exec,
 void setJSTestObjUnsignedLongLongSequenceAttr(ExecState* exec,
                                               JSObject* thisObject,
                                               JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setUnsignedLongLongSequenceAttr(
@@ -1705,6 +1721,7 @@ void setJSTestObjUnsignedLongLongSequenceAttr(ExecState* exec,
 void setJSTestObjFloatSequenceAttr(ExecState* exec,
                                    JSObject* thisObject,
                                    JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setFloatSequenceAttr(toNativeArray<float>(exec, value));
@@ -1713,6 +1730,7 @@ void setJSTestObjFloatSequenceAttr(ExecState* exec,
 void setJSTestObjDoubleSequenceAttr(ExecState* exec,
                                     JSObject* thisObject,
                                     JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setDoubleSequenceAttr(toNativeArray<double>(exec, value));
@@ -1721,6 +1739,7 @@ void setJSTestObjDoubleSequenceAttr(ExecState* exec,
 void setJSTestObjBooleanSequenceAttr(ExecState* exec,
                                      JSObject* thisObject,
                                      JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setBooleanSequenceAttr(toNativeArray<boolean>(exec, value));
@@ -1729,6 +1748,7 @@ void setJSTestObjBooleanSequenceAttr(ExecState* exec,
 void setJSTestObjVoidSequenceAttr(ExecState* exec,
                                   JSObject* thisObject,
                                   JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setVoidSequenceAttr(toNativeArray<void>(exec, value));
@@ -1737,6 +1757,7 @@ void setJSTestObjVoidSequenceAttr(ExecState* exec,
 void setJSTestObjDateSequenceAttr(ExecState* exec,
                                   JSObject* thisObject,
                                   JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setDateSequenceAttr(toNativeArray<Date>(exec, value));
@@ -1745,12 +1766,14 @@ void setJSTestObjDateSequenceAttr(ExecState* exec,
 void setJSTestObjXMLObjAttr(ExecState* exec,
                             JSObject* thisObject,
                             JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setXMLObjAttr(toTestObj(value));
 }
 
 void setJSTestObjCreate(ExecState* exec, JSObject* thisObject, JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setCreate(value.toBoolean());
@@ -1759,6 +1782,7 @@ void setJSTestObjCreate(ExecState* exec, JSObject* thisObject, JSValue value) {
 void setJSTestObjReflectedStringAttr(ExecState* exec,
                                      JSObject* thisObject,
                                      JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setAttribute(WebCore::HTMLNames::reflectedstringattrAttr,
@@ -1768,6 +1792,7 @@ void setJSTestObjReflectedStringAttr(ExecState* exec,
 void setJSTestObjReflectedIntegralAttr(ExecState* exec,
                                        JSObject* thisObject,
                                        JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setIntegralAttribute(WebCore::HTMLNames::reflectedintegralattrAttr,
@@ -1777,6 +1802,7 @@ void setJSTestObjReflectedIntegralAttr(ExecState* exec,
 void setJSTestObjReflectedUnsignedIntegralAttr(ExecState* exec,
                                                JSObject* thisObject,
                                                JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setUnsignedIntegralAttribute(
@@ -1787,6 +1813,7 @@ void setJSTestObjReflectedUnsignedIntegralAttr(ExecState* exec,
 void setJSTestObjReflectedBooleanAttr(ExecState* exec,
                                       JSObject* thisObject,
                                       JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setBooleanAttribute(WebCore::HTMLNames::reflectedbooleanattrAttr,
@@ -1796,6 +1823,7 @@ void setJSTestObjReflectedBooleanAttr(ExecState* exec,
 void setJSTestObjReflectedURLAttr(ExecState* exec,
                                   JSObject* thisObject,
                                   JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setAttribute(WebCore::HTMLNames::reflectedurlattrAttr,
@@ -1805,6 +1833,7 @@ void setJSTestObjReflectedURLAttr(ExecState* exec,
 void setJSTestObjReflectedStringAttr(ExecState* exec,
                                      JSObject* thisObject,
                                      JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setAttribute(WebCore::HTMLNames::customContentStringAttrAttr,
@@ -1814,6 +1843,7 @@ void setJSTestObjReflectedStringAttr(ExecState* exec,
 void setJSTestObjReflectedCustomIntegralAttr(ExecState* exec,
                                              JSObject* thisObject,
                                              JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setIntegralAttribute(WebCore::HTMLNames::customContentIntegralAttrAttr,
@@ -1823,6 +1853,7 @@ void setJSTestObjReflectedCustomIntegralAttr(ExecState* exec,
 void setJSTestObjReflectedCustomBooleanAttr(ExecState* exec,
                                             JSObject* thisObject,
                                             JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setBooleanAttribute(WebCore::HTMLNames::customContentBooleanAttrAttr,
@@ -1832,6 +1863,7 @@ void setJSTestObjReflectedCustomBooleanAttr(ExecState* exec,
 void setJSTestObjReflectedCustomURLAttr(ExecState* exec,
                                         JSObject* thisObject,
                                         JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setAttribute(WebCore::HTMLNames::customContentURLAttrAttr,
@@ -1841,6 +1873,7 @@ void setJSTestObjReflectedCustomURLAttr(ExecState* exec,
 void setJSTestObjAttrWithGetterException(ExecState* exec,
                                          JSObject* thisObject,
                                          JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
@@ -1851,6 +1884,7 @@ void setJSTestObjAttrWithGetterException(ExecState* exec,
 void setJSTestObjAttrWithSetterException(ExecState* exec,
                                          JSObject* thisObject,
                                          JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
@@ -1861,6 +1895,7 @@ void setJSTestObjAttrWithSetterException(ExecState* exec,
 void setJSTestObjStringAttrWithGetterException(ExecState* exec,
                                                JSObject* thisObject,
                                                JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
@@ -1874,6 +1909,7 @@ void setJSTestObjStringAttrWithGetterException(ExecState* exec,
 void setJSTestObjStringAttrWithSetterException(ExecState* exec,
                                                JSObject* thisObject,
                                                JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
@@ -1887,12 +1923,14 @@ void setJSTestObjStringAttrWithSetterException(ExecState* exec,
 void setJSTestObjCustomAttr(ExecState* exec,
                             JSObject* thisObject,
                             JSValue value) {
+  UNUSED_PARAM(exec);
   jsCast<JSTestObj*>(thisObject)->setCustomAttr(exec, value);
 }
 
 void setJSTestObjWithScriptStateAttribute(ExecState* exec,
                                           JSObject* thisObject,
                                           JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setWithScriptStateAttribute(exec, value.toInt32(exec));
@@ -1901,6 +1939,7 @@ void setJSTestObjWithScriptStateAttribute(ExecState* exec,
 void setJSTestObjWithScriptExecutionContextAttribute(ExecState* exec,
                                                      JSObject* thisObject,
                                                      JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ScriptExecutionContext* scriptContext =
@@ -1914,6 +1953,7 @@ void setJSTestObjWithScriptExecutionContextAttribute(ExecState* exec,
 void setJSTestObjWithScriptStateAttributeRaises(ExecState* exec,
                                                 JSObject* thisObject,
                                                 JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
@@ -1924,6 +1964,7 @@ void setJSTestObjWithScriptStateAttributeRaises(ExecState* exec,
 void setJSTestObjWithScriptExecutionContextAttributeRaises(ExecState* exec,
                                                            JSObject* thisObject,
                                                            JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
@@ -1941,6 +1982,7 @@ void setJSTestObjWithScriptExecutionContextAndScriptStateAttribute(
     ExecState* exec,
     JSObject* thisObject,
     JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ScriptExecutionContext* scriptContext =
@@ -1956,6 +1998,7 @@ void setJSTestObjWithScriptExecutionContextAndScriptStateAttributeRaises(
     ExecState* exec,
     JSObject* thisObject,
     JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ExceptionCode ec = 0;
@@ -1973,6 +2016,7 @@ void setJSTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
     ExecState* exec,
     JSObject* thisObject,
     JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   ScriptExecutionContext* scriptContext =
@@ -1987,6 +2031,7 @@ void setJSTestObjWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
 void setJSTestObjWithScriptArgumentsAndCallStackAttribute(ExecState* exec,
                                                           JSObject* thisObject,
                                                           JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector(exec));
@@ -1998,6 +2043,7 @@ void setJSTestObjWithScriptArgumentsAndCallStackAttribute(ExecState* exec,
 void setJSTestObjConditionalAttr1(ExecState* exec,
                                   JSObject* thisObject,
                                   JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setConditionalAttr1(value.toInt32(exec));
@@ -2009,6 +2055,7 @@ void setJSTestObjConditionalAttr1(ExecState* exec,
 void setJSTestObjConditionalAttr2(ExecState* exec,
                                   JSObject* thisObject,
                                   JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setConditionalAttr2(value.toInt32(exec));
@@ -2020,6 +2067,7 @@ void setJSTestObjConditionalAttr2(ExecState* exec,
 void setJSTestObjConditionalAttr3(ExecState* exec,
                                   JSObject* thisObject,
                                   JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setConditionalAttr3(value.toInt32(exec));
@@ -2031,6 +2079,7 @@ void setJSTestObjConditionalAttr3(ExecState* exec,
 void setJSTestObjConditionalAttr4Constructor(ExecState* exec,
                                              JSObject* thisObject,
                                              JSValue value) {
+  UNUSED_PARAM(exec);
   // Shadowing a built-in constructor
   jsCast<JSTestObj*>(thisObject)
       ->putDirect(exec->globalData(), Identifier(exec, "conditionalAttr4"),
@@ -2043,6 +2092,7 @@ void setJSTestObjConditionalAttr4Constructor(ExecState* exec,
 void setJSTestObjConditionalAttr5Constructor(ExecState* exec,
                                              JSObject* thisObject,
                                              JSValue value) {
+  UNUSED_PARAM(exec);
   // Shadowing a built-in constructor
   jsCast<JSTestObj*>(thisObject)
       ->putDirect(exec->globalData(), Identifier(exec, "conditionalAttr5"),
@@ -2055,6 +2105,7 @@ void setJSTestObjConditionalAttr5Constructor(ExecState* exec,
 void setJSTestObjConditionalAttr6Constructor(ExecState* exec,
                                              JSObject* thisObject,
                                              JSValue value) {
+  UNUSED_PARAM(exec);
   // Shadowing a built-in constructor
   jsCast<JSTestObj*>(thisObject)
       ->putDirect(exec->globalData(), Identifier(exec, "conditionalAttr6"),
@@ -2066,6 +2117,7 @@ void setJSTestObjConditionalAttr6Constructor(ExecState* exec,
 void setJSTestObjMutablePoint(ExecState* exec,
                               JSObject* thisObject,
                               JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setMutablePoint(toSVGPoint(value));
@@ -2074,6 +2126,7 @@ void setJSTestObjMutablePoint(ExecState* exec,
 void setJSTestObjImmutablePoint(ExecState* exec,
                                 JSObject* thisObject,
                                 JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setImmutablePoint(toSVGPoint(value));
@@ -2082,6 +2135,7 @@ void setJSTestObjImmutablePoint(ExecState* exec,
 void setJSTestObjStrawberry(ExecState* exec,
                             JSObject* thisObject,
                             JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setBlueberry(toint(value));
@@ -2090,12 +2144,14 @@ void setJSTestObjStrawberry(ExecState* exec,
 void setJSTestObjStrictFloat(ExecState* exec,
                              JSObject* thisObject,
                              JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setStrictFloat(value.toFloat(exec));
 }
 
 void setJSTestObjId(ExecState* exec, JSObject* thisObject, JSValue value) {
+  UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setId(value.toInt32(exec));
