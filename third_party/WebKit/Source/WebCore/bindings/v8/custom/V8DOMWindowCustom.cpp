@@ -360,7 +360,7 @@ static v8::Handle<v8::Value> handlePostMessageCallback(
 
   ExceptionCode ec = 0;
   window->postMessage(message.release(), &portArray, targetOrigin, source, ec);
-  return throwError(ec);
+  return throwError(ec, args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8DOMWindow::postMessageCallback(

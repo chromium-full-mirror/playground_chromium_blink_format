@@ -88,7 +88,7 @@ v8::Handle<v8::Value> V8DOMStringMap::namedPropertySetter(
   V8DOMStringMap::toNative(info.Holder())
       ->setItem(toWebCoreString(name), toWebCoreString(value), ec);
   if (ec)
-    return throwError(ec);
+    return throwError(ec, info.GetIsolate());
   return value;
 }
 

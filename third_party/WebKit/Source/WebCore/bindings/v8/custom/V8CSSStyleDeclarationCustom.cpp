@@ -246,7 +246,7 @@ v8::Handle<v8::Value> V8CSSStyleDeclaration::namedPropertySetter(
                            propertyValue, false, ec);
 
   if (ec)
-    throwError(ec);
+    throwError(ec, info.GetIsolate());
 
   return value;
 }

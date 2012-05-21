@@ -74,7 +74,8 @@ v8::Handle<v8::Value> V8ArrayBuffer::constructorCallback(
   if (!buffer.get())
     return V8Proxy::throwError(
         V8Proxy::RangeError,
-        "ArrayBuffer size is not a small enough positive integer.");
+        "ArrayBuffer size is not a small enough positive integer.",
+        args.GetIsolate());
   // Transform the holder into a wrapper object for the array.
   V8DOMWrapper::setDOMWrapper(args.Holder(), &info, buffer.get());
   V8DOMWrapper::setJSWrapperForDOMObject(

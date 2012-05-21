@@ -57,13 +57,15 @@ v8::Handle<v8::Value> V8AudioContext::constructorCallback(
   if (!frame)
     return V8Proxy::throwError(
         V8Proxy::ReferenceError,
-        "AudioContext constructor associated frame is unavailable");
+        "AudioContext constructor associated frame is unavailable",
+        args.GetIsolate());
 
   Document* document = frame->document();
   if (!document)
     return V8Proxy::throwError(
         V8Proxy::ReferenceError,
-        "AudioContext constructor associated document is unavailable");
+        "AudioContext constructor associated document is unavailable",
+        args.GetIsolate());
 
   RefPtr<AudioContext> audioContext;
 
@@ -72,11 +74,12 @@ v8::Handle<v8::Value> V8AudioContext::constructorCallback(
     ExceptionCode ec = 0;
     audioContext = AudioContext::create(document, ec);
     if (ec)
-      return throwError(ec);
+      return throwError(ec, args.GetIsolate());
     if (!audioContext.get())
       return V8Proxy::throwError(
           V8Proxy::SyntaxError,
-          "audio resources unavailable for AudioContext construction");
+          "audio resources unavailable for AudioContext construction",
+          args.GetIsolate());
   } else {
     // Constructor for offline (render-target) AudioContext which renders into
     // an AudioBuffer.
@@ -90,27 +93,29 @@ v8::Handle<v8::Value> V8AudioContext::constructorCallback(
     int32_t numberOfChannels = toInt32(args[0], ok);
     if (!ok || numberOfChannels <= 0 || numberOfChannels > 10)
       return V8Proxy::throwError(V8Proxy::SyntaxError,
-                                 "Invalid number of channels");
+                                 "Invalid number of channels",
+                                 args.GetIsolate());
 
     int32_t numberOfFrames = toInt32(args[1], ok);
     if (!ok || numberOfFrames <= 0)
       return V8Proxy::throwError(V8Proxy::SyntaxError,
-                                 "Invalid number of frames");
+                                 "Invalid number of frames", args.GetIsolate());
 
     float sampleRate = toFloat(args[2]);
     if (sampleRate <= 0)
-      return V8Proxy::throwError(V8Proxy::SyntaxError, "Invalid sample rate");
+      return V8Proxy::throwError(V8Proxy::SyntaxError, "Invalid sample rate",
+                                 args.GetIsolate());
 
     ExceptionCode ec = 0;
     audioContext = AudioContext::createOfflineContext(
         document, numberOfChannels, numberOfFrames, sampleRate, ec);
     if (ec)
-      return throwError(ec);
+      return throwError(ec, args.GetIsolate());
   }
 
   if (!audioContext.get())
-    return V8Proxy::throwError(V8Proxy::SyntaxError,
-                               "Error creating AudioContext");
+    return V8Proxy::throwError(
+        V8Proxy::SyntaxError, "Error creating AudioContext", args.GetIsolate());
 
   // Transform the holder into a wrapper object for the audio context.
   V8DOMWrapper::setDOMWrapper(args.Holder(), &info, audioContext.get());
