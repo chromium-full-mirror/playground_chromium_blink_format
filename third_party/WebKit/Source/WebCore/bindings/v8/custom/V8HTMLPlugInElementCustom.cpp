@@ -58,7 +58,7 @@ static v8::Handle<v8::Value> npObjectNamedGetter(v8::Local<v8::String> name,
   if (instance.IsEmpty())
     return notHandledByInterceptor();
 
-  return npObjectGetNamedProperty(instance, name);
+  return npObjectGetNamedProperty(instance, name, info);
 }
 
 template <class C>
@@ -75,7 +75,7 @@ static v8::Handle<v8::Value> npObjectNamedSetter(v8::Local<v8::String> name,
   if (instance.IsEmpty())
     return notHandledByInterceptor();
 
-  return npObjectSetNamedProperty(instance, name, value);
+  return npObjectSetNamedProperty(instance, name, value, info);
 }
 
 v8::Handle<v8::Value> V8HTMLAppletElement::namedPropertyGetter(
@@ -155,7 +155,7 @@ v8::Handle<v8::Value> npObjectIndexedGetter(uint32_t index,
   if (instance.IsEmpty())
     return notHandledByInterceptor();
 
-  return npObjectGetIndexedProperty(instance, index);
+  return npObjectGetIndexedProperty(instance, index, info);
 }
 
 template <class C>
@@ -173,7 +173,7 @@ v8::Handle<v8::Value> npObjectIndexedSetter(uint32_t index,
   if (instance.IsEmpty())
     return notHandledByInterceptor();
 
-  return npObjectSetIndexedProperty(instance, index, value);
+  return npObjectSetIndexedProperty(instance, index, value, info);
 }
 
 v8::Handle<v8::Value> V8HTMLAppletElement::indexedPropertyGetter(
