@@ -1011,7 +1011,7 @@ bool Editor::insertLineBreak() {
     return true;
 
   VisiblePosition caret = m_frame->selection()->selection().visibleStart();
-  bool alignToEdge = isEndOfDocument(caret);
+  bool alignToEdge = isEndOfEditableOrNonEditableContent(caret);
   bool autocorrectionIsApplied =
       m_alternativeTextController
           ->applyAutocorrectionBeforeTypingIfAppropriate();
@@ -1038,7 +1038,7 @@ bool Editor::insertParagraphSeparator() {
     return true;
 
   VisiblePosition caret = m_frame->selection()->selection().visibleStart();
-  bool alignToEdge = isEndOfDocument(caret);
+  bool alignToEdge = isEndOfEditableOrNonEditableContent(caret);
   bool autocorrectionIsApplied =
       m_alternativeTextController
           ->applyAutocorrectionBeforeTypingIfAppropriate();

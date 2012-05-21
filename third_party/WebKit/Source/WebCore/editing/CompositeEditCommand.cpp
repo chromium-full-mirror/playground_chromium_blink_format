@@ -1021,8 +1021,8 @@ CompositeEditCommand::moveParagraphContentsToNewBlockIfNecessary(
       ASSERT(upstreamStart.deprecatedNode()->isDescendantOf(
           enclosingBlock(upstreamEnd.deprecatedNode())));
       return 0;
-    } else if (isEndOfDocument(visibleEnd)) {
-      // At the end of the document. We can bail here as well.
+    } else if (isEndOfEditableOrNonEditableContent(visibleEnd)) {
+      // At the end of the editable region. We can bail here as well.
       return 0;
     }
   }
