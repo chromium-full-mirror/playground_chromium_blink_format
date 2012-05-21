@@ -309,10 +309,6 @@ bool PlatformSupport::getFileSize(const String& path, long long& result) {
                                                                    result);
 }
 
-void PlatformSupport::revealFolderInOS(const String& path) {
-  WebKit::Platform::current()->fileUtilities()->revealFolderInOS(path);
-}
-
 bool PlatformSupport::getFileModificationTime(const String& path,
                                               time_t& result) {
   double modificationTime;
