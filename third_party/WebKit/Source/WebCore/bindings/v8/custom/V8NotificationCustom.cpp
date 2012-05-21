@@ -40,8 +40,8 @@ v8::Handle<v8::Value> V8Notification::requestPermissionCallback(
 
   bool succeeded = false;
   RefPtr<V8NotificationPermissionCallback> callback =
-      createFunctionOnlyCallback<V8NotificationPermissionCallback>(args[0],
-                                                                   succeeded);
+      createFunctionOnlyCallback<V8NotificationPermissionCallback>(
+          args[0], succeeded, args.GetIsolate());
   if (!succeeded)
     return v8::Undefined();
   ASSERT(callback);
