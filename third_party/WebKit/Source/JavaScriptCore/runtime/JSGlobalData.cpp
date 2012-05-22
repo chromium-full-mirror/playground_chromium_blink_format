@@ -121,8 +121,8 @@ static bool enableAssembler(ExecutableAllocator& executableAllocator) {
 
 JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
                            ThreadStackType threadStackType,
-                           HeapSize heapSize)
-    : heap(this, heapSize),
+                           HeapType heapType)
+    : heap(this, heapType),
       globalDataType(globalDataType),
       clientData(0),
       topCallFrame(CallFrame::noCaller()),
@@ -326,18 +326,18 @@ JSGlobalData::~JSGlobalData() {
 }
 
 PassRefPtr<JSGlobalData> JSGlobalData::createContextGroup(ThreadStackType type,
-                                                          HeapSize heapSize) {
-  return adoptRef(new JSGlobalData(APIContextGroup, type, heapSize));
+                                                          HeapType heapType) {
+  return adoptRef(new JSGlobalData(APIContextGroup, type, heapType));
 }
 
 PassRefPtr<JSGlobalData> JSGlobalData::create(ThreadStackType type,
-                                              HeapSize heapSize) {
-  return adoptRef(new JSGlobalData(Default, type, heapSize));
+                                              HeapType heapType) {
+  return adoptRef(new JSGlobalData(Default, type, heapType));
 }
 
 PassRefPtr<JSGlobalData> JSGlobalData::createLeaked(ThreadStackType type,
-                                                    HeapSize heapSize) {
-  return create(type, heapSize);
+                                                    HeapType heapType) {
+  return create(type, heapType);
 }
 
 bool JSGlobalData::sharedInstanceExists() {

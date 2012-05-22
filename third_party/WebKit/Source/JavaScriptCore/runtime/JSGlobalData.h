@@ -162,12 +162,12 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 
   JS_EXPORT_PRIVATE static PassRefPtr<JSGlobalData> create(
       ThreadStackType,
-      HeapSize = SmallHeap);
+      HeapType = SmallHeap);
   JS_EXPORT_PRIVATE static PassRefPtr<JSGlobalData> createLeaked(
       ThreadStackType,
-      HeapSize = SmallHeap);
+      HeapType = SmallHeap);
   static PassRefPtr<JSGlobalData> createContextGroup(ThreadStackType,
-                                                     HeapSize = SmallHeap);
+                                                     HeapType = SmallHeap);
   JS_EXPORT_PRIVATE ~JSGlobalData();
 
   void makeUsableFromMultipleThreads() {
@@ -401,7 +401,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
  private:
   friend class LLIntOffsetsExtractor;
 
-  JSGlobalData(GlobalDataType, ThreadStackType, HeapSize);
+  JSGlobalData(GlobalDataType, ThreadStackType, HeapType);
   static JSGlobalData*& sharedInstanceInternal();
   void createNativeThunk();
 #if ENABLE(ASSEMBLER) && (ENABLE(CLASSIC_INTERPRETER) || ENABLE(LLINT))
