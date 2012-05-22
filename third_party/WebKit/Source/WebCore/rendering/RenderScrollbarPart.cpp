@@ -101,10 +101,10 @@ void RenderScrollbarPart::computeScrollbarWidth() {
 
   // Buttons and track pieces can all have margins along the axis of the
   // scrollbar.
-  m_marginLeft =
-      minimumValueForLength(style()->marginLeft(), visibleSize, renderView);
-  m_marginRight =
-      minimumValueForLength(style()->marginRight(), visibleSize, renderView);
+  m_marginBox.setLeft(
+      minimumValueForLength(style()->marginLeft(), visibleSize, renderView));
+  m_marginBox.setRight(
+      minimumValueForLength(style()->marginRight(), visibleSize, renderView));
 }
 
 void RenderScrollbarPart::computeScrollbarHeight() {
@@ -126,10 +126,10 @@ void RenderScrollbarPart::computeScrollbarHeight() {
 
   // Buttons and track pieces can all have margins along the axis of the
   // scrollbar.
-  m_marginTop =
-      minimumValueForLength(style()->marginTop(), visibleSize, renderView);
-  m_marginBottom =
-      minimumValueForLength(style()->marginBottom(), visibleSize, renderView);
+  m_marginBox.setTop(
+      minimumValueForLength(style()->marginTop(), visibleSize, renderView));
+  m_marginBox.setBottom(
+      minimumValueForLength(style()->marginBottom(), visibleSize, renderView));
 }
 
 void RenderScrollbarPart::computePreferredLogicalWidths() {

@@ -48,21 +48,21 @@ class RenderScrollbarPart : public RenderBlock {
   void paintIntoRect(GraphicsContext*, const LayoutPoint&, const LayoutRect&);
 
   // Scrollbar parts needs to be rendered at device pixel boundaries.
-  virtual LayoutUnit marginTop() const {
-    ASSERT(isIntegerValue(m_marginTop));
-    return m_marginTop;
+  virtual LayoutUnit marginTop() const OVERRIDE {
+    ASSERT(isIntegerValue(m_marginBox.top()));
+    return m_marginBox.top();
   }
-  virtual LayoutUnit marginBottom() const {
-    ASSERT(isIntegerValue(m_marginBottom));
-    return m_marginBottom;
+  virtual LayoutUnit marginBottom() const OVERRIDE {
+    ASSERT(isIntegerValue(m_marginBox.bottom()));
+    return m_marginBox.bottom();
   }
-  virtual LayoutUnit marginLeft() const {
-    ASSERT(isIntegerValue(m_marginLeft));
-    return m_marginLeft;
+  virtual LayoutUnit marginLeft() const OVERRIDE {
+    ASSERT(isIntegerValue(m_marginBox.left()));
+    return m_marginBox.left();
   }
-  virtual LayoutUnit marginRight() const {
-    ASSERT(isIntegerValue(m_marginRight));
-    return m_marginRight;
+  virtual LayoutUnit marginRight() const OVERRIDE {
+    ASSERT(isIntegerValue(m_marginBox.right()));
+    return m_marginBox.right();
   }
 
   virtual bool isRenderScrollbarPart() const { return true; }
