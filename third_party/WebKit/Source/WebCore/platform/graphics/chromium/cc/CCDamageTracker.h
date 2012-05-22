@@ -31,11 +31,14 @@
 #include <wtf/PassOwnPtr.h>
 #include <wtf/Vector.h>
 
+namespace WebKit {
+class WebFilterOperations;
+}
+
 namespace WebCore {
 
 class CCLayerImpl;
 class CCRenderSurface;
-class FilterOperations;
 
 // Computes the region where pixels have actually changed on a RenderSurface.
 // This region is used
@@ -53,7 +56,7 @@ class CCDamageTracker {
       bool targetSurfacePropertyChangedOnlyFromDescendant,
       const IntRect& targetSurfaceContentRect,
       CCLayerImpl* targetSurfaceMaskLayer,
-      const FilterOperations&);
+      const WebKit::WebFilterOperations&);
   const FloatRect& currentDamageRect() { return m_currentDamageRect; }
 
  private:

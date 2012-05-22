@@ -34,11 +34,11 @@
 
 #include "cc/CCDamageTracker.h"
 
-#include "FilterOperations.h"
 #include "cc/CCLayerImpl.h"
 #include "cc/CCLayerTreeHostCommon.h"
 #include "cc/CCMathUtil.h"
 #include "cc/CCRenderSurface.h"
+#include <public/WebFilterOperations.h>
 
 namespace WebCore {
 
@@ -55,7 +55,7 @@ CCDamageTracker::~CCDamageTracker() {}
 
 static inline void expandDamageRectWithFilters(
     FloatRect& damageRect,
-    const FilterOperations& filters) {
+    const WebKit::WebFilterOperations& filters) {
   int top, right, bottom, left;
   filters.getOutsets(top, right, bottom, left);
   damageRect.move(-left, -top);
@@ -65,7 +65,7 @@ static inline void expandDamageRectWithFilters(
 static inline void expandDamageRectInsideRectWithFilters(
     FloatRect& damageRect,
     const FloatRect& filterRect,
-    const FilterOperations& filters) {
+    const WebKit::WebFilterOperations& filters) {
   FloatRect expandedDamageRect = damageRect;
   expandDamageRectWithFilters(expandedDamageRect, filters);
   expandedDamageRect.intersect(filterRect);
@@ -79,7 +79,7 @@ void CCDamageTracker::updateDamageTrackingState(
     bool targetSurfacePropertyChangedOnlyFromDescendant,
     const IntRect& targetSurfaceContentRect,
     CCLayerImpl* targetSurfaceMaskLayer,
-    const FilterOperations& filters) {
+    const WebKit::WebFilterOperations& filters) {
   //
   // This function computes the "damage rect" of a target surface, and updates
   // the state

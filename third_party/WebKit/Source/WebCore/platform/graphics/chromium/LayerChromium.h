@@ -33,7 +33,6 @@
 
 #if USE(ACCELERATED_COMPOSITING)
 
-#include "FilterOperations.h"
 #include "FloatPoint.h"
 #include "GraphicsContext.h"
 #include "PlatformString.h"
@@ -45,6 +44,7 @@
 #include "cc/CCLayerAnimationController.h"
 #include "cc/CCOcclusionTracker.h"
 
+#include <public/WebFilterOperations.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
 #include <wtf/PassRefPtr.h>
@@ -120,15 +120,15 @@ class LayerChromium : public RefCounted<LayerChromium>,
   void setOpacity(float);
   bool opacityIsAnimating() const;
 
-  void setFilters(const FilterOperations&);
-  const FilterOperations& filters() const { return m_filters; }
+  void setFilters(const WebKit::WebFilterOperations&);
+  const WebKit::WebFilterOperations& filters() { return m_filters; }
 
   // Background filters are filters applied to what is behind this layer, when
   // they are viewed through non-opaque
   // regions in this layer. They are used through the WebLayer interface, and
   // are not exposed to HTML.
-  void setBackgroundFilters(const FilterOperations&);
-  const FilterOperations& backgroundFilters() const {
+  void setBackgroundFilters(const WebKit::WebFilterOperations&);
+  const WebKit::WebFilterOperations& backgroundFilters() {
     return m_backgroundFilters;
   }
 
@@ -376,8 +376,8 @@ class LayerChromium : public RefCounted<LayerChromium>,
   float m_debugBorderWidth;
   String m_debugName;
   float m_opacity;
-  FilterOperations m_filters;
-  FilterOperations m_backgroundFilters;
+  WebKit::WebFilterOperations m_filters;
+  WebKit::WebFilterOperations m_backgroundFilters;
   float m_anchorPointZ;
   bool m_isDrawable;
   bool m_masksToBounds;

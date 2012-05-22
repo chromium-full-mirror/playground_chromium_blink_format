@@ -31,7 +31,6 @@
 
 #include "CCAnimationTestCommon.h"
 #include "CCOcclusionTrackerTestCommon.h"
-#include "FilterOperations.h"
 #include "LayerChromium.h"
 #include "Region.h"
 #include "TransformationMatrix.h"
@@ -40,11 +39,13 @@
 #include "cc/CCLayerImpl.h"
 #include "cc/CCLayerTreeHostCommon.h"
 #include "cc/CCSingleThreadProxy.h"
-
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
+#include <public/WebFilterOperation.h>
+#include <public/WebFilterOperations.h>
 
 using namespace WebCore;
+using namespace WebKit;
 using namespace WebKitTests;
 
 #define EXPECT_EQ_RECT(a, b)       \
@@ -223,9 +224,8 @@ class CCOcclusionTrackerTest : public testing::Test {
       const IntSize& bounds) {
     typename Types::LayerType* layer =
         createLayer(parent, transform, position, bounds);
-    FilterOperations filters;
-    filters.operations().append(BasicComponentTransferFilterOperation::create(
-        0.5, FilterOperation::GRAYSCALE));
+    WebFilterOperations filters;
+    filters.append(WebFilterOperation::createGrayscaleFilter(0.5));
     layer->setFilters(filters);
     return layer;
   }
@@ -284,9 +284,8 @@ class CCOcclusionTrackerTest : public testing::Test {
       bool opaque) {
     typename Types::ContentLayerType* layer =
         createDrawingLayer(parent, transform, position, bounds, opaque);
-    FilterOperations filters;
-    filters.operations().append(BasicComponentTransferFilterOperation::create(
-        0.5, FilterOperation::GRAYSCALE));
+    WebFilterOperations filters;
+    filters.append(WebFilterOperation::createGrayscaleFilter(0.5));
     layer->setFilters(filters);
     return layer;
   }
@@ -1558,19 +1557,16 @@ class CCOcclusionTrackerTestFilters
     typename Types::ContentLayerType* opacityLayer = this->createDrawingLayer(
         parent, layerTransform, FloatPoint(30, 30), IntSize(500, 500), true);
 
-    FilterOperations filters;
-    filters.operations().append(BlurFilterOperation::create(
-        Length(10, WebCore::Percent), FilterOperation::BLUR));
+    WebFilterOperations filters;
+    filters.append(WebFilterOperation::createBlurFilter(10));
     blurLayer->setFilters(filters);
 
-    filters.operations().clear();
-    filters.operations().append(BasicComponentTransferFilterOperation::create(
-        0.5, FilterOperation::GRAYSCALE));
+    filters.clear();
+    filters.append(WebFilterOperation::createGrayscaleFilter(0.5));
     opaqueLayer->setFilters(filters);
 
-    filters.operations().clear();
-    filters.operations().append(BasicComponentTransferFilterOperation::create(
-        0.5, FilterOperation::OPACITY));
+    filters.clear();
+    filters.append(WebFilterOperation::createOpacityFilter(0.5));
     opacityLayer->setFilters(filters);
 
     this->calcDrawEtc(parent);
@@ -3256,9 +3252,8 @@ class CCOcclusionTrackerTestDontOccludePixelsNeededForBackgroundFilter
                                  FloatPoint(250, 50), IntSize(50, 50), true);
 
     // Filters make the layer own a surface.
-    FilterOperations filters;
-    filters.operations().append(BlurFilterOperation::create(
-        Length(10, WebCore::Fixed), FilterOperation::BLUR));
+    WebFilterOperations filters;
+    filters.append(WebFilterOperation::createBlurFilter(10));
     filteredSurface->setBackgroundFilters(filters);
 
     // Save the distance of influence for the blur effect.
@@ -3430,9 +3425,8 @@ class CCOcclusionTrackerTestTwoBackgroundFiltersReduceOcclusionTwice
                                  FloatPoint(100, 100), IntSize(50, 50), true);
 
     // Filters make the layers own surfaces.
-    FilterOperations filters;
-    filters.operations().append(BlurFilterOperation::create(
-        Length(3, WebCore::Fixed), FilterOperation::BLUR));
+    WebFilterOperations filters;
+    filters.append(WebFilterOperation::createBlurFilter(3));
     filteredSurface1->setBackgroundFilters(filters);
     filteredSurface2->setBackgroundFilters(filters);
 
@@ -3525,9 +3519,8 @@ class CCOcclusionTrackerTestDontOccludePixelsNeededForBackgroundFilterWithClip
 
     // Filters make the layer own a surface. This filter is large enough that it
     // goes outside the bottom of the clippingSurface.
-    FilterOperations filters;
-    filters.operations().append(BlurFilterOperation::create(
-        Length(12, WebCore::Fixed), FilterOperation::BLUR));
+    WebFilterOperations filters;
+    filters.append(WebFilterOperation::createBlurFilter(12));
     filteredSurface->setBackgroundFilters(filters);
 
     // Save the distance of influence for the blur effect.
@@ -3709,9 +3702,8 @@ class CCOcclusionTrackerTestDontReduceOcclusionBelowBackgroundFilter
                              FloatPoint(300, 0), IntSize());
 
     // Filters make the layer own a surface.
-    FilterOperations filters;
-    filters.operations().append(BlurFilterOperation::create(
-        Length(3, WebCore::Fixed), FilterOperation::BLUR));
+    WebFilterOperations filters;
+    filters.append(WebFilterOperation::createBlurFilter(3));
     filteredSurface->setBackgroundFilters(filters);
 
     this->calcDrawEtc(parent);
@@ -3776,9 +3768,8 @@ class CCOcclusionTrackerTestDontReduceOcclusionIfBackgroundFilterIsOccluded
                                  FloatPoint(200, 50), IntSize(50, 50), true);
 
     // Filters make the layer own a surface.
-    FilterOperations filters;
-    filters.operations().append(BlurFilterOperation::create(
-        Length(3, WebCore::Fixed), FilterOperation::BLUR));
+    WebFilterOperations filters;
+    filters.append(WebFilterOperation::createBlurFilter(3));
     filteredSurface->setBackgroundFilters(filters);
 
     this->calcDrawEtc(parent);
@@ -3849,9 +3840,8 @@ class
                                  FloatPoint(200, 40), IntSize(10, 10), true);
 
     // Filters make the layer own a surface.
-    FilterOperations filters;
-    filters.operations().append(BlurFilterOperation::create(
-        Length(3, WebCore::Fixed), FilterOperation::BLUR));
+    WebFilterOperations filters;
+    filters.append(WebFilterOperation::createBlurFilter(3));
     filteredSurface->setBackgroundFilters(filters);
 
     // Save the distance of influence for the blur effect.
