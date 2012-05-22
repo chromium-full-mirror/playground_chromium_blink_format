@@ -451,7 +451,7 @@ void RenderObjectChildList::updateBeforeAfterStyle(
   }
 }
 
-static RenderObject* createRenderForBeforeAfterContent(
+static RenderObject* createRendererForBeforeAfterContent(
     RenderObject* owner,
     const ContentData* content,
     RenderStyle* pseudoElementStyle) {
@@ -602,6 +602,11 @@ void RenderObjectChildList::updateBeforeAfterContent(
     insertBefore = insertBefore->firstChild();
   }
 
+  // Nothing goes before the intruded run-in, not even generated content.
+  if (insertBefore && insertBefore->isRunIn() && owner->isRenderBlock() &&
+      toRenderBlock(owner)->runInIsPlacedIntoSiblingBlock(insertBefore))
+    insertBefore = insertBefore->nextSibling();
+
   // Generated content consists of a single container that houses multiple
   // children (specified
   // by the content property).  This generated content container gets the
@@ -612,7 +617,7 @@ void RenderObjectChildList::updateBeforeAfterContent(
   for (const ContentData* content = pseudoElementStyle->contentData(); content;
        content = content->next()) {
     RenderObject* renderer =
-        createRenderForBeforeAfterContent(owner, content, pseudoElementStyle);
+        createRendererForBeforeAfterContent(owner, content, pseudoElementStyle);
 
     if (renderer) {
       if (!generatedContentContainer) {
@@ -653,6 +658,17 @@ void RenderObjectChildList::updateBeforeAfterContent(
         renderer->destroy();
     }
   }
+
+  if (!generatedContentContainer)
+    return;
+
+  // Handle placement of run-ins. We do the run-in placement at the end since
+  // generatedContentContainer can get destroyed.
+  RenderObject* generatedContentContainerImmediateParent =
+      generatedContentContainer->parent();
+  if (generatedContentContainerImmediateParent->isRenderBlock())
+    toRenderBlock(generatedContentContainerImmediateParent)
+        ->placeRunInIfNeeded(generatedContentContainer, PlaceGeneratedRunIn);
 }
 
 }  // namespace WebCore

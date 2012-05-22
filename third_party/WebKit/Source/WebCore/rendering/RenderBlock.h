@@ -555,6 +555,9 @@ class RenderBlock : public RenderBox {
       RenderRegion* = 0,
       LayoutUnit offsetFromLogicalTopOfFirstPage = 0);
 
+  void placeRunInIfNeeded(RenderObject* newChild, PlaceGeneratedRunInFlag);
+  bool runInIsPlacedIntoSiblingBlock(RenderObject* runIn);
+
 #ifndef NDEBUG
   void showLineTreeAndMark(const InlineBox* = 0,
                            const char* = 0,
