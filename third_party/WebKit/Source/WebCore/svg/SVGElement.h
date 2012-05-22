@@ -132,7 +132,8 @@ class SVGElement : public StyledElement {
 
   virtual void finishParsingChildren();
   virtual void attributeChanged(const Attribute&) OVERRIDE;
-  virtual bool childShouldCreateRenderer(const NodeRenderingContext&) const;
+  virtual bool childShouldCreateRenderer(
+      const NodeRenderingContext&) const OVERRIDE;
 
   virtual void removedFrom(Node*) OVERRIDE;
 
