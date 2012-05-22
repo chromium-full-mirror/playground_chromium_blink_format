@@ -163,6 +163,8 @@ class TextureMapperLayer : public TextureMapperAnimationClient {
   void paintSelfAndChildrenWithReplica(const TextureMapperPaintOptions&);
   void updateBackingStore(TextureMapper*, GraphicsLayerTextureMapper*);
 
+  void drawRepaintCounter(GraphicsContext*, GraphicsLayer*);
+
   void syncAnimations();
   bool isVisible() const;
   enum ContentsLayerCount {
