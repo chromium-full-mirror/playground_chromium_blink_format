@@ -413,12 +413,13 @@ bool V8DOMWindowShell::installDOMWindow(v8::Handle<v8::Context> context,
   if (jsWindow.IsEmpty())
     return false;
 
+  V8DOMWindow::installPerContextProperties(jsWindow, window);
+
   // Wrap the window.
   V8DOMWrapper::setDOMWrapper(jsWindow, &V8DOMWindow::info, window);
   V8DOMWrapper::setDOMWrapper(
       v8::Handle<v8::Object>::Cast(jsWindow->GetPrototype()),
       &V8DOMWindow::info, window);
-
   V8DOMWrapper::setJSWrapperForDOMObject(
       PassRefPtr<DOMWindow>(window), v8::Persistent<v8::Object>::New(jsWindow));
 
