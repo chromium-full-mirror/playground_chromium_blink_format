@@ -281,7 +281,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getAttachedShadersCallback(
       V8WebGLRenderingContext::toNative(args.Holder());
   if (args.Length() > 0 && !isUndefinedOrNull(args[0]) &&
       !V8WebGLProgram::HasInstance(args[0]))
-    return V8Proxy::throwTypeError();
+    return V8Proxy::throwTypeError(0, args.GetIsolate());
   WebGLProgram* program =
       V8WebGLProgram::HasInstance(args[0])
           ? V8WebGLProgram::toNative(v8::Handle<v8::Object>::Cast(args[0]))
@@ -372,7 +372,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getProgramParameterCallback(
       V8WebGLRenderingContext::toNative(args.Holder());
   if (args.Length() > 0 && !isUndefinedOrNull(args[0]) &&
       !V8WebGLProgram::HasInstance(args[0]))
-    return V8Proxy::throwTypeError();
+    return V8Proxy::throwTypeError(0, args.GetIsolate());
   WebGLProgram* program =
       V8WebGLProgram::HasInstance(args[0])
           ? V8WebGLProgram::toNative(v8::Handle<v8::Object>::Cast(args[0]))
@@ -404,7 +404,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getShaderParameterCallback(
       V8WebGLRenderingContext::toNative(args.Holder());
   if (args.Length() > 0 && !isUndefinedOrNull(args[0]) &&
       !V8WebGLShader::HasInstance(args[0]))
-    return V8Proxy::throwTypeError();
+    return V8Proxy::throwTypeError(0, args.GetIsolate());
   WebGLShader* shader =
       V8WebGLShader::HasInstance(args[0])
           ? V8WebGLShader::toNative(v8::Handle<v8::Object>::Cast(args[0]))
@@ -452,7 +452,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getUniformCallback(
       V8WebGLRenderingContext::toNative(args.Holder());
   if (args.Length() > 0 && !isUndefinedOrNull(args[0]) &&
       !V8WebGLProgram::HasInstance(args[0]))
-    return V8Proxy::throwTypeError();
+    return V8Proxy::throwTypeError(0, args.GetIsolate());
   WebGLProgram* program =
       V8WebGLProgram::HasInstance(args[0])
           ? V8WebGLProgram::toNative(v8::Handle<v8::Object>::Cast(args[0]))
@@ -460,7 +460,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getUniformCallback(
 
   if (args.Length() > 1 && !isUndefinedOrNull(args[1]) &&
       !V8WebGLUniformLocation::HasInstance(args[1]))
-    return V8Proxy::throwTypeError();
+    return V8Proxy::throwTypeError(0, args.GetIsolate());
   bool ok = false;
   WebGLUniformLocation* location = toWebGLUniformLocation(args[1], ok);
 
@@ -535,7 +535,7 @@ static v8::Handle<v8::Value> vertexAttribAndUniformHelperf(
   else {
     if (args.Length() > 0 && !isUndefinedOrNull(args[0]) &&
         !V8WebGLUniformLocation::HasInstance(args[0]))
-      return V8Proxy::throwTypeError();
+      return V8Proxy::throwTypeError(0, args.GetIsolate());
     location = toWebGLUniformLocation(args[0], ok);
   }
 
@@ -581,7 +581,7 @@ static v8::Handle<v8::Value> vertexAttribAndUniformHelperf(
   }
 
   if (args[1].IsEmpty() || !args[1]->IsArray())
-    return V8Proxy::throwTypeError();
+    return V8Proxy::throwTypeError(0, args.GetIsolate());
   v8::Handle<v8::Array> array = v8::Local<v8::Array>::Cast(args[1]);
   uint32_t len = array->Length();
   float* data = jsArrayToFloatArray(array, len);
@@ -645,7 +645,7 @@ static v8::Handle<v8::Value> uniformHelperi(const v8::Arguments& args,
       V8WebGLRenderingContext::toNative(args.Holder());
   if (args.Length() > 0 && !isUndefinedOrNull(args[0]) &&
       !V8WebGLUniformLocation::HasInstance(args[0]))
-    return V8Proxy::throwTypeError();
+    return V8Proxy::throwTypeError(0, args.GetIsolate());
   bool ok = false;
   WebGLUniformLocation* location = toWebGLUniformLocation(args[0], ok);
 
@@ -676,7 +676,7 @@ static v8::Handle<v8::Value> uniformHelperi(const v8::Arguments& args,
   }
 
   if (args[1].IsEmpty() || !args[1]->IsArray())
-    return V8Proxy::throwTypeError();
+    return V8Proxy::throwTypeError(0, args.GetIsolate());
   v8::Handle<v8::Array> array = v8::Local<v8::Array>::Cast(args[1]);
   uint32_t len = array->Length();
   int* data = jsArrayToIntArray(array, len);
@@ -779,7 +779,7 @@ static v8::Handle<v8::Value> uniformMatrixHelper(const v8::Arguments& args,
 
   if (args.Length() > 0 && !isUndefinedOrNull(args[0]) &&
       !V8WebGLUniformLocation::HasInstance(args[0]))
-    return V8Proxy::throwTypeError();
+    return V8Proxy::throwTypeError(0, args.GetIsolate());
   bool ok = false;
   WebGLUniformLocation* location = toWebGLUniformLocation(args[0], ok);
 
@@ -808,7 +808,7 @@ static v8::Handle<v8::Value> uniformMatrixHelper(const v8::Arguments& args,
   }
 
   if (args[2].IsEmpty() || !args[2]->IsArray())
-    return V8Proxy::throwTypeError();
+    return V8Proxy::throwTypeError(0, args.GetIsolate());
   v8::Handle<v8::Array> array = v8::Local<v8::Array>::Cast(args[2]);
   uint32_t len = array->Length();
   float* data = jsArrayToFloatArray(array, len);
