@@ -88,7 +88,7 @@ void SVGResourcesCache::removeResourcesFromRenderObject(RenderObject* object) {
 }
 
 static inline SVGResourcesCache* resourcesCacheFromRenderObject(
-    RenderObject* renderer) {
+    const RenderObject* renderer) {
   Document* document = renderer->document();
   ASSERT(document);
 
@@ -102,7 +102,7 @@ static inline SVGResourcesCache* resourcesCacheFromRenderObject(
 }
 
 SVGResources* SVGResourcesCache::cachedResourcesForRenderObject(
-    RenderObject* renderer) {
+    const RenderObject* renderer) {
   ASSERT(renderer);
   SVGResourcesCache* cache = resourcesCacheFromRenderObject(renderer);
   if (!cache->m_cache.contains(renderer))
@@ -172,8 +172,9 @@ void SVGResourcesCache::resourceDestroyed(
   // The resource itself may have clients, that need to be notified.
   cache->removeResourcesFromRenderObject(resource);
 
-  HashMap<RenderObject*, SVGResources*>::iterator end = cache->m_cache.end();
-  for (HashMap<RenderObject*, SVGResources*>::iterator it =
+  HashMap<const RenderObject*, SVGResources*>::iterator end =
+      cache->m_cache.end();
+  for (HashMap<const RenderObject*, SVGResources*>::iterator it =
            cache->m_cache.begin();
        it != end; ++it) {
     it->second->resourceDestroyed(resource);
