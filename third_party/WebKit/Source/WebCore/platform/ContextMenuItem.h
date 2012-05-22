@@ -223,6 +223,7 @@ struct PlatformMenuItemDescription {
   ContextMenuItemType type;
   ContextMenuAction action;
   String title;
+  Vector<ContextMenuItem> subMenuItems;
   bool checked;
   bool enabled;
 };

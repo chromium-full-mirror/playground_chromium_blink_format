@@ -39,12 +39,7 @@
 namespace WebKit {
 
 struct WebMenuItemInfo {
-  enum Type {
-    Option,
-    CheckableOption,
-    Group,
-    Separator,
-  };
+  enum Type { Option, CheckableOption, Group, Separator, SubMenu };
 
   WebMenuItemInfo()
       : type(Option),
@@ -59,6 +54,7 @@ struct WebMenuItemInfo {
   Type type;
   unsigned action;
   WebTextDirection textDirection;
+  WebVector<WebMenuItemInfo> subMenuItems;
   bool hasTextDirectionOverride;
   bool enabled;
   bool checked;
