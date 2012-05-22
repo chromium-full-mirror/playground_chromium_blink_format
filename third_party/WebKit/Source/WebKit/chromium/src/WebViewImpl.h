@@ -465,7 +465,6 @@ class WebViewImpl : public WebView,
 
 #if USE(ACCELERATED_COMPOSITING)
   bool allowsAcceleratedCompositing();
-  bool pageHasRTLStyle() const;
   void setRootGraphicsLayer(WebCore::GraphicsLayer*);
   void scheduleCompositingLayerSync();
   void scrollRootLayerRect(const WebCore::IntSize& scrollDelta,
