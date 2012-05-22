@@ -116,12 +116,11 @@ class MarkedBlock : public HeapBlock {
     ReturnType m_count;
   };
 
-  static MarkedBlock* create(Heap*, size_t cellSize, bool cellsNeedDestruction);
-  static MarkedBlock* recycle(MarkedBlock*,
-                              Heap*,
-                              size_t cellSize,
-                              bool cellsNeedDestruction);
-  static void destroy(MarkedBlock*);
+  static MarkedBlock* create(const PageAllocationAligned&,
+                             Heap*,
+                             size_t cellSize,
+                             bool cellsNeedDestruction);
+  static PageAllocationAligned destroy(MarkedBlock*);
 
   static bool isAtomAligned(const void*);
   static MarkedBlock* blockFor(const void*);
@@ -195,7 +194,7 @@ class MarkedBlock : public HeapBlock {
 
   typedef char Atom[atomSize];
 
-  MarkedBlock(PageAllocationAligned&,
+  MarkedBlock(const PageAllocationAligned&,
               Heap*,
               size_t cellSize,
               bool cellsNeedDestruction);
