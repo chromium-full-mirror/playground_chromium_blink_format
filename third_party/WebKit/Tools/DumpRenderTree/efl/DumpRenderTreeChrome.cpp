@@ -93,7 +93,6 @@ Evas_Object* DumpRenderTreeChrome::createView() const {
   evas_object_smart_callback_add(view, "load,resource,finished",
                                  onResourceLoadFinished, 0);
   evas_object_smart_callback_add(view, "load,started", onLoadStarted, 0);
-  evas_object_smart_callback_add(view, "title,changed", onTitleChanged, 0);
   evas_object_smart_callback_add(view, "window,object,cleared",
                                  onWindowObjectCleared, m_gcController.get());
   evas_object_smart_callback_add(view, "statusbar,text,set", onStatusbarTextSet,
@@ -131,6 +130,8 @@ Evas_Object* DumpRenderTreeChrome::createView() const {
                                  onFrameRedirectForProvisionalLoad, 0);
   evas_object_smart_callback_add(mainFrame, "redirect,requested",
                                  onFrameRedirectRequested, 0);
+  evas_object_smart_callback_add(mainFrame, "title,changed",
+                                 onFrameTitleChanged, 0);
   evas_object_smart_callback_add(mainFrame, "xss,detected", onDidDetectXSS, 0);
 
   return view;
@@ -447,14 +448,19 @@ void DumpRenderTreeChrome::onFrameIconChanged(void*,
   }
 }
 
-void DumpRenderTreeChrome::onTitleChanged(void*,
-                                          Evas_Object*,
-                                          void* eventInfo) {
-  if (!gLayoutTestController->dumpTitleChanges())
-    return;
-
+void DumpRenderTreeChrome::onFrameTitleChanged(void*,
+                                               Evas_Object* frame,
+                                               void* eventInfo) {
   const char* titleText = static_cast<const char*>(eventInfo);
-  printf("TITLE CHANGED: %s\n", titleText);
+
+  if (!done && gLayoutTestController->dumpFrameLoadCallbacks()) {
+    const String frameName(
+        DumpRenderTreeSupportEfl::suitableDRTFrameName(frame));
+    printf("%s - didReceiveTitle: %s\n", frameName.utf8().data(), titleText);
+  }
+
+  if (!done && gLayoutTestController->dumpTitleChanges())
+    printf("TITLE CHANGED: %s\n", titleText);
 }
 
 void DumpRenderTreeChrome::onDocumentLoadFinished(void*,
@@ -562,6 +568,8 @@ void DumpRenderTreeChrome::onFrameCreated(void*,
                                  onFrameRedirectForProvisionalLoad, 0);
   evas_object_smart_callback_add(frame, "redirect,requested",
                                  onFrameRedirectRequested, 0);
+  evas_object_smart_callback_add(frame, "title,changed", onFrameTitleChanged,
+                                 0);
   evas_object_smart_callback_add(frame, "xss,detected", onDidDetectXSS, 0);
 }
 
