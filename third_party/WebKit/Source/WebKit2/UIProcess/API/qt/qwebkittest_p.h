@@ -55,6 +55,7 @@ class QWEBKIT_EXPORT QWebKitTest : public QObject {
   void viewportChanged();
 
  public slots:
+  bool touchTap(QObject* item, qreal x, qreal y, int delay = -1);
   bool touchDoubleTap(QObject* item, qreal x, qreal y, int delay = -1);
 
  public:
