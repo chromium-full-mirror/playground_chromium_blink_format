@@ -276,7 +276,7 @@ JSValue QtInstance::getMethod(ExecState* exec, PropertyName propertyName) {
   return RuntimeMethod::create(
       exec, exec->lexicalGlobalObject(),
       WebCore::deprecatedGetDOMStructure<RuntimeMethod>(exec),
-      propertyName.ustring(), methodList);
+      propertyName.publicName(), methodList);
 }
 
 JSValue QtInstance::invokeMethod(ExecState*, RuntimeMethod*) {

@@ -96,7 +96,7 @@ JSValue nonCachingStaticFunctionGetter(ExecState* exec,
                                        JSValue,
                                        PropertyName propertyName) {
   return JSFunction::create(exec, exec->lexicalGlobalObject(), length,
-                            propertyName.impl(), nativeFunction);
+                            propertyName.publicName(), nativeFunction);
 }
 
 static JSValue childFrameGetter(ExecState* exec,

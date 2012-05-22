@@ -45,9 +45,11 @@ using namespace WebCore;
 
 namespace WebKit {
 
-static NPIdentifier npIdentifierFromIdentifier(PropertyName identifier) {
-  return static_cast<NPIdentifier>(
-      IdentifierRep::get(identifier.ustring().utf8().data()));
+static NPIdentifier npIdentifierFromIdentifier(PropertyName propertyName) {
+  UString name(propertyName.publicName());
+  if (name.isNull())
+    return 0;
+  return static_cast<NPIdentifier>(IdentifierRep::get(name.utf8().data()));
 }
 
 const ClassInfo JSNPObject::s_info = {"NPObject", &JSNonFinalObject::s_info, 0,
@@ -523,16 +525,16 @@ JSValue JSNPObject::propertyGetter(ExecState* exec,
 
 JSValue JSNPObject::methodGetter(ExecState* exec,
                                  JSValue slotBase,
-                                 PropertyName methodName) {
+                                 PropertyName propertyName) {
   JSNPObject* thisObj = static_cast<JSNPObject*>(asObject(slotBase));
   ASSERT_GC_OBJECT_INHERITS(thisObj, &s_info);
 
   if (!thisObj->m_npObject)
     return throwInvalidAccessError(exec);
 
-  NPIdentifier npIdentifier = npIdentifierFromIdentifier(methodName);
-  return JSNPMethod::create(exec, thisObj->globalObject(), methodName.ustring(),
-                            npIdentifier);
+  NPIdentifier npIdentifier = npIdentifierFromIdentifier(propertyName);
+  return JSNPMethod::create(exec, thisObj->globalObject(),
+                            propertyName.publicName(), npIdentifier);
 }
 
 JSObject* JSNPObject::throwInvalidAccessError(ExecState* exec) {

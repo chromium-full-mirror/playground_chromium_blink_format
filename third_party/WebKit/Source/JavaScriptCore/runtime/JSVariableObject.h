@@ -134,7 +134,7 @@ class JSVariableObject : public JSNonFinalObject {
 
 inline bool JSVariableObject::symbolTableGet(PropertyName propertyName,
                                              PropertySlot& slot) {
-  SymbolTableEntry entry = symbolTable().inlineGet(propertyName.impl());
+  SymbolTableEntry entry = symbolTable().inlineGet(propertyName.publicName());
   if (!entry.isNull()) {
     slot.setValue(registerAt(entry.getIndex()).get());
     return true;
@@ -145,7 +145,7 @@ inline bool JSVariableObject::symbolTableGet(PropertyName propertyName,
 inline bool JSVariableObject::symbolTableGet(PropertyName propertyName,
                                              PropertySlot& slot,
                                              bool& slotIsWriteable) {
-  SymbolTableEntry entry = symbolTable().inlineGet(propertyName.impl());
+  SymbolTableEntry entry = symbolTable().inlineGet(propertyName.publicName());
   if (!entry.isNull()) {
     slot.setValue(registerAt(entry.getIndex()).get());
     slotIsWriteable = !entry.isReadOnly();
@@ -161,7 +161,7 @@ inline bool JSVariableObject::symbolTablePut(ExecState* exec,
   JSGlobalData& globalData = exec->globalData();
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(this));
 
-  SymbolTableEntry entry = symbolTable().inlineGet(propertyName.impl());
+  SymbolTableEntry entry = symbolTable().inlineGet(propertyName.publicName());
   if (entry.isNull())
     return false;
   if (entry.isReadOnly()) {
@@ -180,7 +180,7 @@ inline bool JSVariableObject::symbolTablePutWithAttributes(
     unsigned attributes) {
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(this));
 
-  SymbolTable::iterator iter = symbolTable().find(propertyName.impl());
+  SymbolTable::iterator iter = symbolTable().find(propertyName.publicName());
   if (iter == symbolTable().end())
     return false;
   SymbolTableEntry& entry = iter->second;

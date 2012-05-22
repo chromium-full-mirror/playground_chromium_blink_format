@@ -83,9 +83,12 @@ bool setUpStaticFunctionSlot(ExecState* exec,
     if (thisObj->staticFunctionsReified())
       return false;
 
+    StringImpl* name = propertyName.publicName();
+    ASSERT(name);
+
     JSFunction* function = JSFunction::create(
-        exec, thisObj->globalObject(), entry->functionLength(),
-        propertyName.ustring(), entry->function(), entry->intrinsic());
+        exec, thisObj->globalObject(), entry->functionLength(), name,
+        entry->function(), entry->intrinsic());
     thisObj->putDirect(exec->globalData(), propertyName, function,
                        entry->attributes());
     location = thisObj->getDirectLocation(exec->globalData(), propertyName);

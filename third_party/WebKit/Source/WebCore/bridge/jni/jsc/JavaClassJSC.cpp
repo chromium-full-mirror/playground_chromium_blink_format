@@ -119,16 +119,16 @@ JavaClass::~JavaClass() {
   m_methods.clear();
 }
 
-MethodList JavaClass::methodsNamed(PropertyName identifier, Instance*) const {
-  MethodList* methodList = m_methods.get(identifier.ustring().impl());
+MethodList JavaClass::methodsNamed(PropertyName propertyName, Instance*) const {
+  MethodList* methodList = m_methods.get(propertyName.publicName());
 
   if (methodList)
     return *methodList;
   return MethodList();
 }
 
-Field* JavaClass::fieldNamed(PropertyName identifier, Instance*) const {
-  return m_fields.get(identifier.ustring().impl());
+Field* JavaClass::fieldNamed(PropertyName propertyName, Instance*) const {
+  return m_fields.get(propertyName.publicName());
 }
 
 bool JavaClass::isNumberClass() const {

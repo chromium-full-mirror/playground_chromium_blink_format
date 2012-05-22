@@ -50,6 +50,7 @@
 #include "LiteralParser.h"
 #include "JSStaticScopeObject.h"
 #include "JSString.h"
+#include "NameInstance.h"
 #include "ObjectPrototype.h"
 #include "Operations.h"
 #include "Parser.h"
@@ -3153,6 +3154,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       if (propName.getUInt32(i))
         callFrame->uncheckedR(dst) =
             jsBoolean(baseObj->hasProperty(callFrame, i));
+      else if (isName(propName))
+        callFrame->uncheckedR(dst) = jsBoolean(baseObj->hasProperty(
+            callFrame,
+            jsCast<NameInstance*>(propName.asCell())->privateName()));
       else {
         Identifier property(callFrame,
                             propName.toString(callFrame)->value(callFrame));
@@ -4221,7 +4226,11 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
           result = asString(baseValue)->getIndex(callFrame, i);
         else
           result = baseValue.get(callFrame, i);
-      } else {
+      } else if (isName(subscript))
+        result = baseValue.get(
+            callFrame,
+            jsCast<NameInstance*>(subscript.asCell())->privateName());
+      else {
         Identifier property(callFrame,
                             subscript.toString(callFrame)->value(callFrame));
         result = baseValue.get(callFrame, property);
@@ -4263,6 +4272,11 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         } else
           baseValue.putByIndex(callFrame, i, callFrame->r(value).jsValue(),
                                codeBlock->isStrictMode());
+      } else if (isName(subscript)) {
+        PutPropertySlot slot(codeBlock->isStrictMode());
+        baseValue.put(callFrame,
+                      jsCast<NameInstance*>(subscript.asCell())->privateName(),
+                      callFrame->r(value).jsValue(), slot);
       } else {
         Identifier property(callFrame,
                             subscript.toString(callFrame)->value(callFrame));
@@ -4299,6 +4313,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       if (subscript.getUInt32(i))
         result = baseObj->methodTable()->deletePropertyByIndex(baseObj,
                                                                callFrame, i);
+      else if (isName(subscript))
+        result = baseObj->methodTable()->deleteProperty(
+            baseObj, callFrame,
+            jsCast<NameInstance*>(subscript.asCell())->privateName());
       else {
         CHECK_FOR_EXCEPTION();
         Identifier property(callFrame,

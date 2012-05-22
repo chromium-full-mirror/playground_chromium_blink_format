@@ -56,6 +56,9 @@
 #include "Interpreter.h"
 #include "Lookup.h"
 #include "MathObject.h"
+#include "NameConstructor.h"
+#include "NameInstance.h"
+#include "NamePrototype.h"
 #include "NativeErrorConstructor.h"
 #include "NativeErrorPrototype.h"
 #include "NumberConstructor.h"
@@ -356,6 +359,14 @@ void JSGlobalObject::reset(JSValue prototype) {
       exec->globalData(), this,
       ErrorInstance::createStructure(exec->globalData(), this, errorPrototype));
 
+  NamePrototype* privateNamePrototype = NamePrototype::create(
+      exec, NamePrototype::createStructure(exec->globalData(), this,
+                                           m_objectPrototype.get()));
+  m_privateNameStructure.set(
+      exec->globalData(), this,
+      NameInstance::createStructure(exec->globalData(), this,
+                                    privateNamePrototype));
+
   // Constructors
 
   JSCell* objectConstructor = ObjectConstructor::create(
@@ -400,6 +411,10 @@ void JSGlobalObject::reset(JSValue prototype) {
           exec, this, ErrorConstructor::createStructure(
                           exec->globalData(), this, m_functionPrototype.get()),
           errorPrototype));
+  JSCell* privateNameConstructor = NameConstructor::create(
+      exec, this, NameConstructor::createStructure(exec->globalData(), this,
+                                                   m_functionPrototype.get()),
+      privateNamePrototype);
 
   Structure* nativeErrorPrototypeStructure =
       NativeErrorPrototype::createStructure(exec->globalData(), this,
@@ -460,6 +475,9 @@ void JSGlobalObject::reset(JSValue prototype) {
   errorPrototype->putDirectWithoutTransition(
       exec->globalData(), exec->propertyNames().constructor,
       m_errorConstructor.get(), DontEnum);
+  privateNamePrototype->putDirectWithoutTransition(
+      exec->globalData(), exec->propertyNames().constructor,
+      privateNameConstructor, DontEnum);
 
   putDirectWithoutTransition(exec->globalData(), Identifier(exec, "Object"),
                              objectConstructor, DontEnum);
@@ -493,6 +511,8 @@ void JSGlobalObject::reset(JSValue prototype) {
                              m_typeErrorConstructor.get(), DontEnum);
   putDirectWithoutTransition(exec->globalData(), Identifier(exec, "URIError"),
                              m_URIErrorConstructor.get(), DontEnum);
+  putDirectWithoutTransition(exec->globalData(), Identifier(exec, "Name"),
+                             privateNameConstructor, DontEnum);
 
   m_evalFunction.set(
       exec->globalData(), this,

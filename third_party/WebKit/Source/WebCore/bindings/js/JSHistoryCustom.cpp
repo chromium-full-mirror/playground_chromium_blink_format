@@ -42,7 +42,7 @@ static JSValue nonCachingStaticBackFunctionGetter(ExecState* exec,
                                                   JSValue,
                                                   PropertyName propertyName) {
   return JSFunction::create(exec, exec->lexicalGlobalObject(), 0,
-                            propertyName.impl(),
+                            propertyName.publicName(),
                             jsHistoryPrototypeFunctionBack);
 }
 
@@ -51,7 +51,7 @@ static JSValue nonCachingStaticForwardFunctionGetter(
     JSValue,
     PropertyName propertyName) {
   return JSFunction::create(exec, exec->lexicalGlobalObject(), 0,
-                            propertyName.impl(),
+                            propertyName.publicName(),
                             jsHistoryPrototypeFunctionForward);
 }
 
@@ -59,7 +59,8 @@ static JSValue nonCachingStaticGoFunctionGetter(ExecState* exec,
                                                 JSValue,
                                                 PropertyName propertyName) {
   return JSFunction::create(exec, exec->lexicalGlobalObject(), 1,
-                            propertyName.impl(), jsHistoryPrototypeFunctionGo);
+                            propertyName.publicName(),
+                            jsHistoryPrototypeFunctionGo);
 }
 
 bool JSHistory::getOwnPropertySlotDelegate(ExecState* exec,

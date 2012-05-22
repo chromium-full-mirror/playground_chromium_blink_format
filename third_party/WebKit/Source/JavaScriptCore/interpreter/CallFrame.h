@@ -126,6 +126,9 @@ class ExecState : private Register {
   static const HashTable* objectPrototypeTable(CallFrame* callFrame) {
     return callFrame->globalData().objectPrototypeTable;
   }
+  static const HashTable* privateNamePrototypeTable(CallFrame* callFrame) {
+    return callFrame->globalData().privateNamePrototypeTable;
+  }
   static const HashTable* regExpTable(CallFrame* callFrame) {
     return callFrame->globalData().regExpTable;
   }

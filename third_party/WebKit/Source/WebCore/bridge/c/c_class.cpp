@@ -71,9 +71,9 @@ CClass* CClass::classForIsA(NPClass* isa) {
   return aClass;
 }
 
-MethodList CClass::methodsNamed(PropertyName identifier,
+MethodList CClass::methodsNamed(PropertyName propertyName,
                                 Instance* instance) const {
-  UString name(identifier.impl());
+  UString name(propertyName.publicName());
 
   MethodList methodList;
 
@@ -98,8 +98,8 @@ MethodList CClass::methodsNamed(PropertyName identifier,
   return methodList;
 }
 
-Field* CClass::fieldNamed(PropertyName identifier, Instance* instance) const {
-  UString name(identifier.impl());
+Field* CClass::fieldNamed(PropertyName propertyName, Instance* instance) const {
+  UString name(propertyName.publicName());
 
   Field* aField = _fields.get(name.impl());
   if (aField)

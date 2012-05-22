@@ -36,6 +36,7 @@
 #include "JSActivation.h"
 #include "JSGlobalData.h"
 #include "JSStaticScopeObject.h"
+#include "NameInstance.h"
 #include "Operations.h"
 
 #if ENABLE(DFG_JIT)
@@ -220,6 +221,13 @@ operationPutByValInternal(ExecState* exec,
     }
   }
 
+  if (isName(property)) {
+    PutPropertySlot slot(strict);
+    baseValue.put(exec, jsCast<NameInstance*>(property.asCell())->privateName(),
+                  value, slot);
+    return;
+  }
+
   // Don't put to an object if toString throws an exception.
   Identifier ident(exec, property.toString(exec)->value(exec));
   if (!globalData->exception) {
@@ -335,6 +343,10 @@ EncodedJSValue DFG_OPERATION operationGetByVal(ExecState* exec,
     }
   }
 
+  if (isName(property))
+    return JSValue::encode(baseValue.get(
+        exec, jsCast<NameInstance*>(property.asCell())->privateName()));
+
   Identifier ident(exec, property.toString(exec)->value(exec));
   return JSValue::encode(baseValue.get(exec, ident));
 }
@@ -360,6 +372,10 @@ operationGetByValCell(ExecState* exec,
             base->fastGetOwnProperty(exec, asString(property)->value(exec)))
       return JSValue::encode(result);
   }
+
+  if (isName(property))
+    return JSValue::encode(JSValue(base).get(
+        exec, jsCast<NameInstance*>(property.asCell())->privateName()));
 
   Identifier ident(exec, property.toString(exec)->value(exec));
   return JSValue::encode(JSValue(base).get(exec, ident));

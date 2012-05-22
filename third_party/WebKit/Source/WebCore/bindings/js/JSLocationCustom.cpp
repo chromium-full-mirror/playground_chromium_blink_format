@@ -36,7 +36,7 @@ static JSValue nonCachingStaticReplaceFunctionGetter(
     JSValue,
     PropertyName propertyName) {
   return JSFunction::create(exec, exec->lexicalGlobalObject(), 1,
-                            propertyName.impl(),
+                            propertyName.publicName(),
                             jsLocationPrototypeFunctionReplace);
 }
 
@@ -44,7 +44,7 @@ static JSValue nonCachingStaticReloadFunctionGetter(ExecState* exec,
                                                     JSValue,
                                                     PropertyName propertyName) {
   return JSFunction::create(exec, exec->lexicalGlobalObject(), 0,
-                            propertyName.impl(),
+                            propertyName.publicName(),
                             jsLocationPrototypeFunctionReload);
 }
 
@@ -52,7 +52,7 @@ static JSValue nonCachingStaticAssignFunctionGetter(ExecState* exec,
                                                     JSValue,
                                                     PropertyName propertyName) {
   return JSFunction::create(exec, exec->lexicalGlobalObject(), 1,
-                            propertyName.impl(),
+                            propertyName.publicName(),
                             jsLocationPrototypeFunctionAssign);
 }
 

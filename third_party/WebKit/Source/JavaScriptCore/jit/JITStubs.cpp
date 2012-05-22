@@ -54,6 +54,7 @@
 #include "JSPropertyNameIterator.h"
 #include "JSStaticScopeObject.h"
 #include "JSString.h"
+#include "NameInstance.h"
 #include "ObjectPrototype.h"
 #include "Operations.h"
 #include "Parser.h"
@@ -2699,6 +2700,13 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_get_by_val) {
     return JSValue::encode(result);
   }
 
+  if (isName(subscript)) {
+    JSValue result = baseValue.get(
+        callFrame, jsCast<NameInstance*>(subscript.asCell())->privateName());
+    CHECK_FOR_EXCEPTION();
+    return JSValue::encode(result);
+  }
+
   Identifier property(callFrame,
                       subscript.toString(callFrame)->value(callFrame));
   JSValue result = baseValue.get(callFrame, property);
@@ -2726,7 +2734,10 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_get_by_val_string) {
         ctiPatchCallByReturnAddress(callFrame->codeBlock(), STUB_RETURN_ADDRESS,
                                     FunctionPtr(cti_op_get_by_val));
     }
-  } else {
+  } else if (isName(subscript))
+    result = baseValue.get(
+        callFrame, jsCast<NameInstance*>(subscript.asCell())->privateName());
+  else {
     Identifier property(callFrame,
                         subscript.toString(callFrame)->value(callFrame));
     result = baseValue.get(callFrame, property);
@@ -2774,6 +2785,11 @@ DEFINE_STUB_FUNCTION(void, op_put_by_val) {
     } else
       baseValue.putByIndex(callFrame, i, value,
                            callFrame->codeBlock()->isStrictMode());
+  } else if (isName(subscript)) {
+    PutPropertySlot slot(callFrame->codeBlock()->isStrictMode());
+    baseValue.put(callFrame,
+                  jsCast<NameInstance*>(subscript.asCell())->privateName(),
+                  value, slot);
   } else {
     Identifier property(callFrame,
                         subscript.toString(callFrame)->value(callFrame));
@@ -3516,6 +3532,10 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_in) {
   if (propName.getUInt32(i))
     return JSValue::encode(jsBoolean(baseObj->hasProperty(callFrame, i)));
 
+  if (isName(propName))
+    return JSValue::encode(jsBoolean(baseObj->hasProperty(
+        callFrame, jsCast<NameInstance*>(propName.asCell())->privateName())));
+
   Identifier property(callFrame,
                       propName.toString(callFrame)->value(callFrame));
   CHECK_FOR_EXCEPTION();
@@ -3639,6 +3659,10 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_del_by_val) {
   if (subscript.getUInt32(i))
     result =
         baseObj->methodTable()->deletePropertyByIndex(baseObj, callFrame, i);
+  else if (isName(subscript))
+    result = baseObj->methodTable()->deleteProperty(
+        baseObj, callFrame,
+        jsCast<NameInstance*>(subscript.asCell())->privateName());
   else {
     CHECK_FOR_EXCEPTION();
     Identifier property(callFrame,

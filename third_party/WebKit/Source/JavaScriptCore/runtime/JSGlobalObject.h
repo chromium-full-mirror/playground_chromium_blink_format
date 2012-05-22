@@ -127,6 +127,7 @@ class JSGlobalObject : public JSVariableObject {
   WriteBarrier<Structure> m_namedFunctionStructure;
   size_t m_functionNameOffset;
   WriteBarrier<Structure> m_numberObjectStructure;
+  WriteBarrier<Structure> m_privateNameStructure;
   WriteBarrier<Structure> m_regExpMatchesArrayStructure;
   WriteBarrier<Structure> m_regExpStructure;
   WriteBarrier<Structure> m_stringObjectStructure;
@@ -326,6 +327,9 @@ class JSGlobalObject : public JSVariableObject {
   Structure* numberObjectStructure() const {
     return m_numberObjectStructure.get();
   }
+  Structure* privateNameStructure() const {
+    return m_privateNameStructure.get();
+  }
   Structure* internalFunctionStructure() const {
     return m_internalFunctionStructure.get();
   }
@@ -451,7 +455,7 @@ inline bool JSGlobalObject::hasOwnPropertyForWrite(ExecState* exec,
 }
 
 inline bool JSGlobalObject::symbolTableHasProperty(PropertyName propertyName) {
-  SymbolTableEntry entry = symbolTable().inlineGet(propertyName.impl());
+  SymbolTableEntry entry = symbolTable().inlineGet(propertyName.publicName());
   return !entry.isNull();
 }
 
