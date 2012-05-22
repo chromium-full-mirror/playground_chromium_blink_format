@@ -44,7 +44,7 @@ static const size_t ramSizeGuess = 128 * MB;
 static size_t computeRAMSize() {
 #if OS(DARWIN)
   int mib[2];
-  int64_t ramSize;
+  size_t ramSize;
   size_t length;
 
   mib[0] = CTL_HW;
