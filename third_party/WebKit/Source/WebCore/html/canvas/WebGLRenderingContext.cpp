@@ -4186,8 +4186,13 @@ void WebGLRenderingContext::texSubImage2DImpl(GC3Denum target,
                       "bad image");
     return;
   }
+  if (m_unpackAlignment != 1)
+    m_context->pixelStorei(GraphicsContext3D::UNPACK_ALIGNMENT, 1);
   texSubImage2DBase(target, level, xoffset, yoffset, image->width(),
                     image->height(), format, type, data.data(), ec);
+  if (m_unpackAlignment != 1)
+    m_context->pixelStorei(GraphicsContext3D::UNPACK_ALIGNMENT,
+                           m_unpackAlignment);
 }
 
 void WebGLRenderingContext::texSubImage2D(GC3Denum target,
@@ -4242,8 +4247,13 @@ void WebGLRenderingContext::texSubImage2D(GC3Denum target,
                       "bad image data");
     return;
   }
+  if (m_unpackAlignment != 1)
+    m_context->pixelStorei(GraphicsContext3D::UNPACK_ALIGNMENT, 1);
   texSubImage2DBase(target, level, xoffset, yoffset, pixels->width(),
                     pixels->height(), format, type, data.data(), ec);
+  if (m_unpackAlignment != 1)
+    m_context->pixelStorei(GraphicsContext3D::UNPACK_ALIGNMENT,
+                           m_unpackAlignment);
 }
 
 void WebGLRenderingContext::texSubImage2D(GC3Denum target,
