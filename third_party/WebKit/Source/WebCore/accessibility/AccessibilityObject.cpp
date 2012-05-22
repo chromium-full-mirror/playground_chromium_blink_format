@@ -1282,6 +1282,7 @@ void AccessibilityObject::ariaTreeItemDisclosedRows(
   }
 }
 
+#if HAVE(ACCESSIBILITY)
 const String& AccessibilityObject::actionVerb() const {
   // FIXME: Need to add verbs for select elements.
   DEFINE_STATIC_LOCAL(const String, buttonAction, (AXButtonActionVerb()));
@@ -1319,6 +1320,7 @@ const String& AccessibilityObject::actionVerb() const {
       return noAction;
   }
 }
+#endif
 
 bool AccessibilityObject::ariaIsMultiline() const {
   return equalIgnoringCase(getAttribute(aria_multilineAttr), "true");
