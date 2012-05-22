@@ -28,6 +28,7 @@
 
 #if ENABLE(DFG_JIT)
 
+#include "Arguments.h"
 #include "DFGSlowPathGenerator.h"
 
 namespace JSC {
@@ -602,14 +603,14 @@ void SpeculativeJIT::cachedPutById(CodeOrigin codeOrigin,
   OwnPtr<SlowPathGenerator> slowPath;
   if (!slowPathTarget.isSet()) {
     slowPath =
-        slowPathCall(structureCheck.m_jump, this, optimizedCall, InvalidGPRReg,
+        slowPathCall(structureCheck.m_jump, this, optimizedCall, NoResult,
                      valueGPR, baseGPR, identifier(identifierNumber));
   } else {
     JITCompiler::JumpList slowCases;
     slowCases.append(structureCheck.m_jump);
     slowCases.append(slowPathTarget);
-    slowPath = slowPathCall(slowCases, this, optimizedCall, InvalidGPRReg,
-                            valueGPR, baseGPR, identifier(identifierNumber));
+    slowPath = slowPathCall(slowCases, this, optimizedCall, NoResult, valueGPR,
+                            baseGPR, identifier(identifierNumber));
   }
   m_jit.addPropertyAccess(PropertyAccessRecord(
       codeOrigin, structureToCompare, structureCheck,
@@ -2646,6 +2647,13 @@ void SpeculativeJIT::compile(Node& node) {
         break;
       }
 
+      if (at(node.child1()).shouldSpeculateArguments()) {
+        compileGetByValOnArguments(node);
+        if (!m_compileOkay)
+          return;
+        break;
+      }
+
       if (at(node.child1()).prediction() == PredictString) {
         compileGetByValOnString(node);
         if (!m_compileOkay)
@@ -2831,6 +2839,68 @@ void SpeculativeJIT::compile(Node& node) {
 
       SpeculateCellOperand base(this, node.child1());
       SpeculateStrictInt32Operand property(this, node.child2());
+      if (at(node.child1()).shouldSpeculateArguments()) {
+        JSValueOperand value(this, node.child3());
+        SpeculateCellOperand base(this, node.child1());
+        SpeculateStrictInt32Operand property(this, node.child2());
+        GPRTemporary scratch(this);
+        GPRTemporary scratch2(this);
+
+        GPRReg baseReg = base.gpr();
+        GPRReg propertyReg = property.gpr();
+        GPRReg valueReg = value.gpr();
+        GPRReg scratchReg = scratch.gpr();
+        GPRReg scratch2Reg = scratch2.gpr();
+
+        if (!m_compileOkay)
+          return;
+
+        if (!isArgumentsPrediction(m_state.forNode(node.child1()).m_type)) {
+          speculationCheck(
+              BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
+              m_jit.branchPtr(
+                  MacroAssembler::NotEqual,
+                  MacroAssembler::Address(baseReg, JSCell::classInfoOffset()),
+                  MacroAssembler::TrustedImmPtr(&Arguments::s_info)));
+        }
+
+        m_jit.loadPtr(
+            MacroAssembler::Address(baseReg, Arguments::offsetOfData()),
+            scratchReg);
+
+        // Two really lame checks.
+        speculationCheck(
+            Uncountable, JSValueSource(), NoNode,
+            m_jit.branchPtr(
+                MacroAssembler::AboveOrEqual, propertyReg,
+                MacroAssembler::Address(
+                    scratchReg, OBJECT_OFFSETOF(ArgumentsData, numArguments))));
+        speculationCheck(
+            Uncountable, JSValueSource(), NoNode,
+            m_jit.branchTestPtr(
+                MacroAssembler::NonZero,
+                MacroAssembler::Address(
+                    scratchReg,
+                    OBJECT_OFFSETOF(ArgumentsData, deletedArguments))));
+
+        m_jit.move(propertyReg, scratch2Reg);
+        m_jit.neg32(scratch2Reg);
+        m_jit.signExtend32ToPtr(scratch2Reg, scratch2Reg);
+        m_jit.loadPtr(
+            MacroAssembler::Address(scratchReg,
+                                    OBJECT_OFFSETOF(ArgumentsData, registers)),
+            scratchReg);
+
+        m_jit.storePtr(valueReg,
+                       MacroAssembler::BaseIndex(
+                           scratchReg, scratch2Reg, MacroAssembler::TimesEight,
+                           CallFrame::thisArgumentOffset() * sizeof(Register) -
+                               sizeof(Register)));
+
+        noResult(m_compileIndex);
+        break;
+      }
+
       if (at(node.child1()).shouldSpeculateInt8Array()) {
         compilePutByValForIntTypedArray(
             m_jit.globalData()->int8ArrayDescriptor(), base.gpr(),
@@ -3021,7 +3091,7 @@ void SpeculativeJIT::compile(Node& node) {
                        m_jit.codeBlock()->isStrictMode()
                            ? operationPutByValBeyondArrayBoundsStrict
                            : operationPutByValBeyondArrayBoundsNonStrict,
-                       InvalidGPRReg, baseReg, propertyReg, valueReg));
+                       NoResult, baseReg, propertyReg, valueReg));
 
       noResult(m_compileIndex, UseChildrenCalledExplicitly);
       break;
@@ -3257,8 +3327,8 @@ void SpeculativeJIT::compile(Node& node) {
       m_jit.orPtr(GPRInfo::tagTypeNumberRegister, storageLengthGPR);
 
       addSlowPathGenerator(slowPathCall(slowPath, this, operationArrayPush,
-                                        InvalidGPRReg, storageLengthGPR,
-                                        valueGPR, baseGPR));
+                                        NoResult, storageLengthGPR, valueGPR,
+                                        baseGPR));
 
       jsValueResult(storageLengthGPR, m_compileIndex);
       break;
@@ -3878,6 +3948,11 @@ void SpeculativeJIT::compile(Node& node) {
       break;
     }
 
+    case GetArgumentsLength: {
+      compileGetArgumentsLength(node);
+      break;
+    }
+
     case GetStringLength: {
       SpeculateCellOperand base(this, node.child1());
       GPRTemporary result(this);
@@ -4409,15 +4484,41 @@ void SpeculativeJIT::compile(Node& node) {
       break;
     }
 
-    case TearOffActivation: {
+    case CreateArguments: {
       JSValueOperand value(this, node.child1());
-      GPRReg valueGPR = value.gpr();
+      GPRTemporary result(this, value);
 
-      JITCompiler::Jump created =
-          m_jit.branchTestPtr(JITCompiler::NonZero, valueGPR);
+      GPRReg valueGPR = value.gpr();
+      GPRReg resultGPR = result.gpr();
+
+      m_jit.move(valueGPR, resultGPR);
+
+      JITCompiler::Jump notCreated =
+          m_jit.branchTestPtr(JITCompiler::Zero, resultGPR);
+
+      addSlowPathGenerator(
+          slowPathCall(notCreated, this, operationCreateArguments, resultGPR));
+
+      cellResult(resultGPR, m_compileIndex);
+      break;
+    }
+
+    case TearOffActivation: {
+      JSValueOperand activationValue(this, node.child1());
+      JSValueOperand argumentsValue(this, node.child2());
+      GPRReg activationValueGPR = activationValue.gpr();
+      GPRReg argumentsValueGPR = argumentsValue.gpr();
+
+      JITCompiler::JumpList created;
+      created.append(
+          m_jit.branchTestPtr(JITCompiler::NonZero, activationValueGPR));
+      created.append(
+          m_jit.branchTestPtr(JITCompiler::NonZero, argumentsValueGPR));
 
       addSlowPathGenerator(slowPathCall(
-          created, this, operationTearOffActivation, InvalidGPRReg, valueGPR));
+          created, this, operationTearOffActivation, NoResult,
+          activationValueGPR,
+          static_cast<int32_t>(node.unmodifiedArgumentsRegister())));
 
       noResult(m_compileIndex);
       break;

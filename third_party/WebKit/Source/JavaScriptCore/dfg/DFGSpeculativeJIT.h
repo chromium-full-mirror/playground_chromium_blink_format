@@ -684,6 +684,13 @@ class SpeculativeJIT {
   template <typename CollectionType>
   void silentSpillAllRegistersImpl(bool doSpill,
                                    CollectionType& plans,
+                                   NoResultTag) {
+    silentSpillAllRegistersImpl(doSpill, plans, InvalidGPRReg, InvalidGPRReg,
+                                InvalidFPRReg);
+  }
+  template <typename CollectionType>
+  void silentSpillAllRegistersImpl(bool doSpill,
+                                   CollectionType& plans,
                                    FPRReg exclude) {
     silentSpillAllRegistersImpl(doSpill, plans, InvalidGPRReg, InvalidGPRReg,
                                 exclude);
@@ -714,6 +721,7 @@ class SpeculativeJIT {
     return result;
   }
   static GPRReg pickCanTrample(FPRReg) { return GPRInfo::regT0; }
+  static GPRReg pickCanTrample(NoResultTag) { return GPRInfo::regT0; }
 
 #if USE(JSVALUE32_64)
   static GPRReg pickCanTrample(JSValueRegs exclude) {
@@ -1528,16 +1536,30 @@ class SpeculativeJIT {
     m_jit.setupArgumentsWithExecState(arg1, arg2, arg3);
     return appendCallWithExceptionCheck(operation);
   }
+  JITCompiler::Call callOperation(V_DFGOperation_ECZ operation,
+                                  GPRReg arg1,
+                                  int arg2) {
+    m_jit.setupArgumentsWithExecState(arg1, TrustedImm32(arg2));
+    return appendCallWithExceptionCheck(operation);
+  }
+  template <typename FunctionType,
+            typename ArgumentType1,
+            typename ArgumentType2>
+  JITCompiler::Call callOperation(FunctionType operation,
+                                  NoResultTag,
+                                  ArgumentType1 arg1,
+                                  ArgumentType2 arg2) {
+    return callOperation(operation, arg1, arg2);
+  }
   template <typename FunctionType,
             typename ArgumentType1,
             typename ArgumentType2,
             typename ArgumentType3>
   JITCompiler::Call callOperation(FunctionType operation,
-                                  GPRReg result,
+                                  NoResultTag,
                                   ArgumentType1 arg1,
                                   ArgumentType2 arg2,
                                   ArgumentType3 arg3) {
-    ASSERT_UNUSED(result, result == InvalidGPRReg);
     return callOperation(operation, arg1, arg2, arg3);
   }
   JITCompiler::Call callOperation(D_DFGOperation_EJ operation,
@@ -1873,6 +1895,12 @@ class SpeculativeJIT {
                                       arg3Tag);
     return appendCallWithExceptionCheck(operation);
   }
+  JITCompiler::Call callOperation(V_DFGOperation_ECZ operation,
+                                  GPRReg arg1,
+                                  int arg2) {
+    m_jit.setupArgumentsWithExecState(arg1, TrustedImm32(arg2));
+    return appendCallWithExceptionCheck(operation);
+  }
   JITCompiler::Call callOperation(V_DFGOperation_EPZJ operation,
                                   GPRReg arg1,
                                   GPRReg arg2,
@@ -1893,16 +1921,24 @@ class SpeculativeJIT {
   }
   template <typename FunctionType,
             typename ArgumentType1,
+            typename ArgumentType2>
+  JITCompiler::Call callOperation(FunctionType operation,
+                                  NoResultTag,
+                                  ArgumentType1 arg1,
+                                  ArgumentType2 arg2) {
+    return callOperation(operation, arg1, arg2);
+  }
+  template <typename FunctionType,
+            typename ArgumentType1,
             typename ArgumentType2,
             typename ArgumentType3,
             typename ArgumentType4>
   JITCompiler::Call callOperation(FunctionType operation,
-                                  GPRReg result,
+                                  NoResultTag,
                                   ArgumentType1 arg1,
                                   ArgumentType2 arg2,
                                   ArgumentType3 arg3,
                                   ArgumentType4 arg4) {
-    ASSERT_UNUSED(result, result == InvalidGPRReg);
     return callOperation(operation, arg1, arg2, arg3, arg4);
   }
   template <typename FunctionType,
@@ -1912,13 +1948,12 @@ class SpeculativeJIT {
             typename ArgumentType4,
             typename ArgumentType5>
   JITCompiler::Call callOperation(FunctionType operation,
-                                  GPRReg result,
+                                  NoResultTag,
                                   ArgumentType1 arg1,
                                   ArgumentType2 arg2,
                                   ArgumentType3 arg3,
                                   ArgumentType4 arg4,
                                   ArgumentType5 arg5) {
-    ASSERT_UNUSED(result, result == InvalidGPRReg);
     return callOperation(operation, arg1, arg2, arg3, arg4, arg5);
   }
 
@@ -2359,6 +2394,8 @@ class SpeculativeJIT {
 
   void compileGetCharCodeAt(Node&);
   void compileGetByValOnString(Node&);
+  void compileGetByValOnArguments(Node&);
+  void compileGetArgumentsLength(Node&);
   void compileValueToInt32(Node&);
   void compileUInt32ToNumber(Node&);
   void compileDoubleAsInt32(Node&);

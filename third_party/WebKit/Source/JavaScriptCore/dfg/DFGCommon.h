@@ -137,6 +137,8 @@ inline bool isX86() {
 }
 
 enum SpillRegistersMode { NeedToSpill, DontSpill };
+
+enum NoResultTag { NoResult };
 }
 }  // namespace JSC::DFG
 

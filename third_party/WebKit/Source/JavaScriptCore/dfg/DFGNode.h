@@ -253,6 +253,11 @@ struct Node {
 
   VirtualRegister local() { return variableAccessData()->local(); }
 
+  VirtualRegister unmodifiedArgumentsRegister() {
+    ASSERT(op() == TearOffActivation);
+    return static_cast<VirtualRegister>(m_opInfo);
+  }
+
   bool hasIdentifier() {
     switch (op()) {
       case GetById:
@@ -605,6 +610,10 @@ struct Node {
   }
 
   bool shouldSpeculateArray() { return isArrayPrediction(prediction()); }
+
+  bool shouldSpeculateArguments() {
+    return isArgumentsPrediction(prediction());
+  }
 
   bool shouldSpeculateInt8Array() {
     return isInt8ArrayPrediction(prediction());

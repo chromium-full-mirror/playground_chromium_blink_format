@@ -136,17 +136,17 @@ namespace DFG {
                           NodeResultStorage) macro(GetByOffset, NodeResultJS)                                                       \
                       macro(PutByOffset, NodeMustGenerate | NodeClobbersWorld) macro(                                               \
                           GetArrayLength,                                                                                           \
-                          NodeResultInt32) macro(GetStringLength,                                                                   \
+                          NodeResultInt32) macro(GetArgumentsLength,                                                                \
                                                  NodeResultInt32)                                                                   \
-                          macro(GetInt8ArrayLength, NodeResultInt32) macro(                                                         \
-                              GetInt16ArrayLength,                                                                                  \
-                              NodeResultInt32) macro(GetInt32ArrayLength,                                                           \
+                          macro(GetStringLength, NodeResultInt32) macro(                                                            \
+                              GetInt8ArrayLength,                                                                                   \
+                              NodeResultInt32) macro(GetInt16ArrayLength,                                                           \
                                                      NodeResultInt32)                                                               \
-                              macro(GetUint8ArrayLength, NodeResultInt32) macro(                                                    \
-                                  GetUint8ClampedArrayLength,                                                                       \
-                                  NodeResultInt32) macro(GetUint16ArrayLength,                                                      \
+                              macro(GetInt32ArrayLength, NodeResultInt32) macro(                                                    \
+                                  GetUint8ArrayLength,                                                                              \
+                                  NodeResultInt32) macro(GetUint8ClampedArrayLength,                                                \
                                                          NodeResultInt32)                                                           \
-                                  macro(                                                                                            \
+                                  macro(GetUint16ArrayLength, NodeResultInt32) macro(                                               \
                                       GetUint32ArrayLength,                                                                         \
                                       NodeResultInt32) macro(GetFloat32ArrayLength,                                                 \
                                                              NodeResultInt32)                                                       \
@@ -244,6 +244,10 @@ namespace DFG {
                                                                       */                                                            \
       macro(CreateActivation, NodeResultJS)                                                                                         \
           macro(TearOffActivation, NodeMustGenerate)                                                                                \
+                                                                                                                                    \
+      /* Nodes used for arguments. Similar to activation support, only it                                                           \
+         makes even less */ /* sense. */                                                                                            \
+      macro(CreateArguments, NodeResultJS)                                                                                          \
                                                                                                                                     \
       /* Nodes for creating functions. */                                                                                           \
       macro(NewFunctionNoCheck, NodeResultJS) macro(NewFunction, NodeResultJS)                                                      \

@@ -327,9 +327,19 @@ class Graph : public Vector<Node, 64> {
 #endif
   }
 
+  bool usesArguments() const {
+#if DFG_ENABLE(ALL_VARIABLES_CAPTURED)
+    return true;
+#else
+    return m_codeBlock->usesArguments();
+#endif
+  }
+
   // Pass an argument index. Currently it's ignored, but that's somewhat
   // of a bug.
-  bool argumentIsCaptured(int) const { return needsActivation(); }
+  bool argumentIsCaptured(int) const {
+    return needsActivation() || usesArguments();
+  }
   bool localIsCaptured(int operand) const {
 #if DFG_ENABLE(ALL_VARIABLES_CAPTURED)
     return operand < m_codeBlock->m_numVars;

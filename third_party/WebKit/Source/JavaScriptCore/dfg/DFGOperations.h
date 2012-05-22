@@ -125,6 +125,7 @@ typedef void DFG_OPERATION (*V_DFGOperation_ECJJ)(ExecState*,
                                                   JSCell*,
                                                   EncodedJSValue,
                                                   EncodedJSValue);
+typedef void DFG_OPERATION (*V_DFGOperation_ECZ)(ExecState*, JSCell*, int32_t);
 typedef void DFG_OPERATION (*V_DFGOperation_EJCI)(ExecState*,
                                                   EncodedJSValue,
                                                   JSCell*,
@@ -309,7 +310,11 @@ void* DFG_OPERATION operationLinkCall(ExecState*);
 void* DFG_OPERATION operationVirtualConstruct(ExecState*);
 void* DFG_OPERATION operationLinkConstruct(ExecState*);
 JSCell* DFG_OPERATION operationCreateActivation(ExecState*);
-void DFG_OPERATION operationTearOffActivation(ExecState*, JSCell*);
+JSCell* DFG_OPERATION operationCreateArguments(ExecState*);
+void DFG_OPERATION
+operationTearOffActivation(ExecState*,
+                           JSCell*,
+                           int32_t unmodifiedArgumentsRegister);
 JSCell* DFG_OPERATION operationNewFunction(ExecState*, JSCell*);
 JSCell* DFG_OPERATION operationNewFunctionExpression(ExecState*, JSCell*);
 double DFG_OPERATION operationFModOnInts(int32_t, int32_t);
