@@ -102,6 +102,8 @@
 #define WebKitForceFTPDirectoryListings @"WebKitForceFTPDirectoryListings"
 #define WebKitDeveloperExtrasEnabledPreferenceKey \
   @"WebKitDeveloperExtrasEnabledPreferenceKey"
+#define WebKitJavaScriptExperimentsEnabledPreferenceKey \
+  @"WebKitJavaScriptExperimentsEnabledPreferenceKey"
 #define WebKitAuthorAndUserStylesEnabledPreferenceKey \
   @"WebKitAuthorAndUserStylesEnabledPreferenceKey"
 #define WebKitApplicationChromeModeEnabledPreferenceKey \

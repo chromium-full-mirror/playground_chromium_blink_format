@@ -164,12 +164,17 @@ class GlobalObject : public JSGlobalObject {
   }
 
   static const ClassInfo s_info;
+  static const GlobalObjectMethodTable s_globalObjectMethodTable;
 
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSValue prototype) {
     return Structure::create(globalData, 0, prototype,
                              TypeInfo(GlobalObjectType, StructureFlags),
                              &s_info);
+  }
+
+  static bool javaScriptExperimentsEnabled(const JSGlobalObject*) {
+    return true;
   }
 
  protected:
@@ -251,9 +256,12 @@ ASSERT_CLASS_FITS_IN_CELL(GlobalObject);
 const ClassInfo GlobalObject::s_info = {"global", &JSGlobalObject::s_info, 0,
                                         ExecState::globalObjectTable,
                                         CREATE_METHOD_TABLE(GlobalObject)};
+const GlobalObjectMethodTable GlobalObject::s_globalObjectMethodTable = {
+    &allowsAccessFrom, &supportsProfiling, &supportsRichSourceInfo,
+    &shouldInterruptScript, &javaScriptExperimentsEnabled};
 
 GlobalObject::GlobalObject(JSGlobalData& globalData, Structure* structure)
-    : JSGlobalObject(globalData, structure) {}
+    : JSGlobalObject(globalData, structure, &s_globalObjectMethodTable) {}
 
 static inline SourceCode jscSource(const char* utf8, const UString& filename) {
   // Find the the first non-ascii character, or nul.

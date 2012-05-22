@@ -69,6 +69,10 @@ struct GlobalObjectMethodTable {
 
   typedef bool (*ShouldInterruptScriptFunctionPtr)(const JSGlobalObject*);
   ShouldInterruptScriptFunctionPtr shouldInterruptScript;
+
+  typedef bool (*JavaScriptExperimentsEnabledFunctionPtr)(
+      const JSGlobalObject*);
+  JavaScriptExperimentsEnabledFunctionPtr javaScriptExperimentsEnabled;
 };
 
 class JSGlobalObject : public JSVariableObject {
@@ -142,6 +146,7 @@ class JSGlobalObject : public JSVariableObject {
   SymbolTable m_symbolTable;
 
   bool m_evalEnabled;
+  bool m_experimentsEnabled;
 
   static JS_EXPORTDATA const GlobalObjectMethodTable s_globalObjectMethodTable;
   const GlobalObjectMethodTable* m_globalObjectMethodTable;
@@ -185,12 +190,16 @@ class JSGlobalObject : public JSVariableObject {
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);
     structure()->setGlobalObject(globalData, this);
+    m_experimentsEnabled =
+        m_globalObjectMethodTable->javaScriptExperimentsEnabled(this);
     init(this);
   }
 
   void finishCreation(JSGlobalData& globalData, JSGlobalThis* thisValue) {
     Base::finishCreation(globalData);
     structure()->setGlobalObject(globalData, this);
+    m_experimentsEnabled =
+        m_globalObjectMethodTable->javaScriptExperimentsEnabled(this);
     init(thisValue);
   }
 
@@ -369,6 +378,9 @@ class JSGlobalObject : public JSVariableObject {
   JS_EXPORT_PRIVATE ExecState* globalExec();
 
   static bool shouldInterruptScript(const JSGlobalObject*) { return true; }
+  static bool javaScriptExperimentsEnabled(const JSGlobalObject*) {
+    return false;
+  }
 
   bool isDynamicScope(bool& requiresDynamicChecks) const;
 

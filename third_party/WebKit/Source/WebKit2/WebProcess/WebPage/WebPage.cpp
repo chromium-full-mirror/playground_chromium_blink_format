@@ -2036,6 +2036,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getBoolValueForKey(WebPreferencesKey::privateBrowsingEnabledKey()));
   settings->setDeveloperExtrasEnabled(
       store.getBoolValueForKey(WebPreferencesKey::developerExtrasEnabledKey()));
+  settings->setJavaScriptExperimentsEnabled(store.getBoolValueForKey(
+      WebPreferencesKey::javaScriptExperimentsEnabledKey()));
   settings->setTextAreasAreResizable(
       store.getBoolValueForKey(WebPreferencesKey::textAreasAreResizableKey()));
   settings->setNeedsSiteSpecificQuirks(store.getBoolValueForKey(

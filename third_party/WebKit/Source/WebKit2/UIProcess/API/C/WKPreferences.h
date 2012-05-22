@@ -194,6 +194,13 @@ WK_EXPORT void WKPreferencesSetDeveloperExtrasEnabled(
 WK_EXPORT bool WKPreferencesGetDeveloperExtrasEnabled(
     WKPreferencesRef preferencesRef);
 
+// Defaults to false.
+WK_EXPORT void WKPreferencesSetJavaScriptExperimentsEnabled(
+    WKPreferencesRef preferencesRef,
+    bool enabled);
+WK_EXPORT bool WKPreferencesGetJavaScriptExperimentsEnabled(
+    WKPreferencesRef preferencesRef);
+
 // Defaults to true.
 WK_EXPORT void WKPreferencesSetTextAreasAreResizable(
     WKPreferencesRef preferencesRef,
