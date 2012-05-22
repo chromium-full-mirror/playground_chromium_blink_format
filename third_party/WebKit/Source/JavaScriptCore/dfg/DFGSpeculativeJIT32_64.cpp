@@ -3604,7 +3604,7 @@ void SpeculativeJIT::compile(Node& node) {
 
       callOperation(op == StrCat ? operationStrCat : operationNewArray,
                     resultTag.gpr(), resultPayload.gpr(),
-                    static_cast<void*>(scratchBuffer), node.numChildren());
+                    static_cast<void*>(buffer), node.numChildren());
 
       if (scratchSize) {
         GPRTemporary scratch(this);
