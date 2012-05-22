@@ -83,6 +83,8 @@ class PluginView : public WebCore::PluginViewBase,
   // renderer except the plug-in view itself.
   WebCore::RenderBoxModelObject* renderer() const;
 
+  void pageScaleFactorDidChange();
+
  private:
   PluginView(PassRefPtr<WebCore::HTMLPlugInElement>,
              PassRefPtr<Plugin>,

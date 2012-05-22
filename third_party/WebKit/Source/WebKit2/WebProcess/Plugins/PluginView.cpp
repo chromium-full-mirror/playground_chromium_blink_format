@@ -418,6 +418,10 @@ RenderBoxModelObject* PluginView::renderer() const {
   return toRenderBoxModelObject(m_pluginElement->renderer());
 }
 
+void PluginView::pageScaleFactorDidChange() {
+  viewGeometryDidChange();
+}
+
 #if PLATFORM(MAC)
 void PluginView::setWindowIsVisible(bool windowIsVisible) {
   if (!m_plugin)
@@ -774,11 +778,12 @@ void PluginView::viewGeometryDidChange() {
     return;
 
   ASSERT(frame());
-  float frameScaleFactor = frame()->frameScaleFactor();
+  float pageScaleFactor =
+      frame()->page() ? frame()->page()->pageScaleFactor() : 1;
 
   IntPoint scaledFrameRectLocation(
-      frameRect().location().x() * frameScaleFactor,
-      frameRect().location().y() * frameScaleFactor);
+      frameRect().location().x() * pageScaleFactor,
+      frameRect().location().y() * pageScaleFactor);
   IntPoint scaledLocationInRootViewCoordinates(
       parent()->contentsToRootView(scaledFrameRectLocation));
 
@@ -786,7 +791,7 @@ void PluginView::viewGeometryDidChange() {
   AffineTransform transform;
   transform.translate(scaledLocationInRootViewCoordinates.x(),
                       scaledLocationInRootViewCoordinates.y());
-  transform.scale(frameScaleFactor);
+  transform.scale(pageScaleFactor);
 
   // FIXME: The clip rect isn't correct.
   IntRect clipRect = boundsRect();
