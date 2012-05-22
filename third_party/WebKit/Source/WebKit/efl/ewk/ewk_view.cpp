@@ -893,7 +893,8 @@ static Ewk_View_Private_Data* _ewk_view_priv_new(
       priv->pageSettings->shouldDisplayTextDescriptions();
 #endif
   priv->settings.scriptsCanAccessClipboard =
-      priv->pageSettings->javaScriptCanAccessClipboard();
+      priv->pageSettings->javaScriptCanAccessClipboard() &&
+      priv->pageSettings->isDOMPasteAllowed();
   priv->settings.resizableTextareas =
       priv->pageSettings->textAreasAreResizable();
   priv->settings.privateBrowsing = priv->pageSettings->privateBrowsingEnabled();
@@ -2301,6 +2302,7 @@ Eina_Bool ewk_view_setting_scripts_can_access_clipboard_set(
   allow = !!allow;
   if (priv->settings.scriptsCanAccessClipboard != allow) {
     priv->pageSettings->setJavaScriptCanAccessClipboard(allow);
+    priv->pageSettings->setDOMPasteAllowed(allow);
     priv->settings.scriptsCanAccessClipboard = allow;
   }
   return true;
