@@ -60,7 +60,7 @@ v8::Handle<v8::Value> V8HTMLFrameSetElement::namedPropertyGetter(
     if (Frame* frame = doc->frame())
       return toV8(frame->domWindow(), info.GetIsolate());
   }
-  return notHandledByInterceptor();
+  return v8::Handle<v8::Value>();
 }
 
 }  // namespace WebCore

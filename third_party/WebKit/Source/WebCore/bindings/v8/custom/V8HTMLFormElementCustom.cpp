@@ -49,7 +49,7 @@ v8::Handle<v8::Value> V8HTMLFormElement::indexedPropertyGetter(
 
   RefPtr<Node> formElement = form->elements()->item(index);
   if (!formElement)
-    return notHandledByInterceptor();
+    return v8::Handle<v8::Value>();
   return toV8(formElement.release(), info.GetIsolate());
 }
 
@@ -67,7 +67,7 @@ v8::Handle<v8::Value> V8HTMLFormElement::namedPropertyGetter(
     Vector<RefPtr<Node>> elements;
     imp->getNamedElements(v, elements);
     if (elements.isEmpty())
-      return notHandledByInterceptor();
+      return v8::Handle<v8::Value>();
   }
 
   // Second call may return different results from the first call,

@@ -282,7 +282,7 @@ v8::Handle<v8::Value> V8DOMWrapper::convertEventTargetToV8Object(
   DOM_EVENT_TARGET_INTERFACES_FOR_EACH(TRY_TO_WRAP_WITH_INTERFACE)
 
   ASSERT_NOT_REACHED();
-  return notHandledByInterceptor();
+  return v8::Handle<v8::Value>();
 }
 
 PassRefPtr<EventListener> V8DOMWrapper::getEventListener(

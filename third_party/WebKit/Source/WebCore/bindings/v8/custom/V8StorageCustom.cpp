@@ -61,7 +61,7 @@ static v8::Handle<v8::Value> storageGetter(v8::Local<v8::String> v8Name,
   if (name != "length" && storage->contains(name))
     return v8String(storage->getItem(name));
 
-  return notHandledByInterceptor();
+  return v8::Handle<v8::Value>();
 }
 
 v8::Handle<v8::Value> V8Storage::indexedPropertyGetter(
@@ -77,7 +77,7 @@ v8::Handle<v8::Value> V8Storage::namedPropertyGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.Storage.NamedPropertyGetter");
   if (!info.Holder()->GetRealNamedPropertyInPrototypeChain(name).IsEmpty())
-    return notHandledByInterceptor();
+    return v8::Handle<v8::Value>();
   return storageGetter(name, info);
 }
 
@@ -108,7 +108,7 @@ static v8::Handle<v8::Value> storageSetter(v8::Local<v8::String> v8Name,
     return v8Value;
 
   if (!info.Holder()->GetRealNamedPropertyInPrototypeChain(v8Name).IsEmpty())
-    return notHandledByInterceptor();
+    return v8::Handle<v8::Value>();
 
   ExceptionCode ec = 0;
   storage->setItem(name, value, ec);

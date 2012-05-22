@@ -316,7 +316,7 @@ static v8::Handle<v8::Value> npObjectSetProperty(v8::Local<v8::Object> self,
     if (success)
       return value;  // Intercept the call.
   }
-  return notHandledByInterceptor();
+  return v8::Handle<v8::Value>();
 }
 
 v8::Handle<v8::Value> npObjectNamedPropertySetter(

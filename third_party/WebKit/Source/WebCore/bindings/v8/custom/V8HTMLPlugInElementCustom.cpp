@@ -51,12 +51,12 @@ static v8::Handle<v8::Value> npObjectNamedGetter(v8::Local<v8::String> name,
   HTMLPlugInElement* imp = C::toNative(info.Holder());
   ScriptInstance scriptInstance = imp->getInstance();
   if (!scriptInstance)
-    return notHandledByInterceptor();
+    return v8::Handle<v8::Value>();
 
   v8::Local<v8::Object> instance =
       v8::Local<v8::Object>::New(scriptInstance->instance());
   if (instance.IsEmpty())
-    return notHandledByInterceptor();
+    return v8::Handle<v8::Value>();
 
   return npObjectGetNamedProperty(instance, name, info);
 }
@@ -68,12 +68,12 @@ static v8::Handle<v8::Value> npObjectNamedSetter(v8::Local<v8::String> name,
   HTMLPlugInElement* imp = C::toNative(info.Holder());
   ScriptInstance scriptInstance = imp->getInstance();
   if (!scriptInstance)
-    return notHandledByInterceptor();
+    return v8::Handle<v8::Value>();
 
   v8::Local<v8::Object> instance =
       v8::Local<v8::Object>::New(scriptInstance->instance());
   if (instance.IsEmpty())
-    return notHandledByInterceptor();
+    return v8::Handle<v8::Value>();
 
   return npObjectSetNamedProperty(instance, name, value, info);
 }
@@ -148,12 +148,12 @@ v8::Handle<v8::Value> npObjectIndexedGetter(uint32_t index,
   HTMLPlugInElement* imp = C::toNative(info.Holder());
   ScriptInstance scriptInstance = imp->getInstance();
   if (!scriptInstance)
-    return notHandledByInterceptor();
+    return v8::Handle<v8::Value>();
 
   v8::Local<v8::Object> instance =
       v8::Local<v8::Object>::New(scriptInstance->instance());
   if (instance.IsEmpty())
-    return notHandledByInterceptor();
+    return v8::Handle<v8::Value>();
 
   return npObjectGetIndexedProperty(instance, index, info);
 }
@@ -166,12 +166,12 @@ v8::Handle<v8::Value> npObjectIndexedSetter(uint32_t index,
   HTMLPlugInElement* imp = C::toNative(info.Holder());
   ScriptInstance scriptInstance = imp->getInstance();
   if (!scriptInstance)
-    return notHandledByInterceptor();
+    return v8::Handle<v8::Value>();
 
   v8::Local<v8::Object> instance =
       v8::Local<v8::Object>::New(scriptInstance->instance());
   if (instance.IsEmpty())
-    return notHandledByInterceptor();
+    return v8::Handle<v8::Value>();
 
   return npObjectSetIndexedProperty(instance, index, value, info);
 }
