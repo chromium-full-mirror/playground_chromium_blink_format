@@ -798,20 +798,24 @@ LayoutUnit RenderInline::marginBottom() const {
   return computeMargin(this, style()->marginBottom());
 }
 
-LayoutUnit RenderInline::marginStart() const {
-  return computeMargin(this, style()->marginStart());
+LayoutUnit RenderInline::marginStart(const RenderStyle* otherStyle) const {
+  return computeMargin(
+      this, style()->marginStartUsing(otherStyle ? otherStyle : style()));
 }
 
-LayoutUnit RenderInline::marginEnd() const {
-  return computeMargin(this, style()->marginEnd());
+LayoutUnit RenderInline::marginEnd(const RenderStyle* otherStyle) const {
+  return computeMargin(
+      this, style()->marginEndUsing(otherStyle ? otherStyle : style()));
 }
 
-LayoutUnit RenderInline::marginBefore() const {
-  return computeMargin(this, style()->marginBefore());
+LayoutUnit RenderInline::marginBefore(const RenderStyle* otherStyle) const {
+  return computeMargin(
+      this, style()->marginBeforeUsing(otherStyle ? otherStyle : style()));
 }
 
-LayoutUnit RenderInline::marginAfter() const {
-  return computeMargin(this, style()->marginAfter());
+LayoutUnit RenderInline::marginAfter(const RenderStyle* otherStyle) const {
+  return computeMargin(
+      this, style()->marginAfterUsing(otherStyle ? otherStyle : style()));
 }
 
 const char* RenderInline::renderName() const {
