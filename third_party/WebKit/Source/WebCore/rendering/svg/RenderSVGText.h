@@ -57,7 +57,7 @@ class RenderSVGText : public RenderSVGBlock {
 
   void subtreeChildWasAdded(RenderObject*);
   void subtreeChildWillBeRemoved(
-      RenderSVGInlineText*,
+      RenderObject*,
       Vector<SVGTextLayoutAttributes*, 2>& affectedAttributes);
   void subtreeChildWasRemoved(
       const Vector<SVGTextLayoutAttributes*, 2>& affectedAttributes);
