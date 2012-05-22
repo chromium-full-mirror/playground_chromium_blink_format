@@ -677,9 +677,11 @@ void WebViewHost::postAccessibilityNotification(
   }
 }
 
+#if ENABLE(NOTIFICATIONS)
 WebNotificationPresenter* WebViewHost::notificationPresenter() {
   return m_shell->notificationPresenter();
 }
+#endif
 
 WebKit::WebGeolocationClient* WebViewHost::geolocationClient() {
   return geolocationClientMock();
@@ -691,6 +693,7 @@ WebKit::WebGeolocationClientMock* WebViewHost::geolocationClientMock() {
   return m_geolocationClientMock.get();
 }
 
+#if ENABLE(INPUT_SPEECH)
 WebSpeechInputController* WebViewHost::speechInputController(
     WebKit::WebSpeechInputListener* listener) {
   if (!m_speechInputControllerMock)
@@ -698,6 +701,7 @@ WebSpeechInputController* WebViewHost::speechInputController(
         MockWebSpeechInputController::create(listener);
   return m_speechInputControllerMock.get();
 }
+#endif
 
 WebDeviceOrientationClientMock* WebViewHost::deviceOrientationClientMock() {
   if (!m_deviceOrientationClientMock.get())
@@ -1444,8 +1448,10 @@ void WebViewHost::reset() {
   if (m_geolocationClientMock.get())
     m_geolocationClientMock->resetMock();
 
+#if ENABLE(INPUT_SPEECH)
   if (m_speechInputControllerMock.get())
     m_speechInputControllerMock->clearResults();
+#endif
 
   m_currentCursor = WebCursorInfo();
   m_windowRect = WebRect();
