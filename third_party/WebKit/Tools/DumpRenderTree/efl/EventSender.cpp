@@ -106,17 +106,17 @@ enum EventQueueStrategy { FeedQueuedEvents, DoNotFeedQueuedEvents };
 struct KeyEventInfo {
   KeyEventInfo(const CString& keyName,
                const CString& keyString,
-               EvasKeyModifier modifiers)
+               unsigned modifiers)
       : keyName(keyName), keyString(keyString), modifiers(modifiers) {}
 
   const CString keyName;
   const CString keyString;
-  EvasKeyModifier modifiers;
+  unsigned modifiers;
 };
 
 struct MouseEventInfo {
   MouseEventInfo(EvasMouseEvent event,
-                 EvasKeyModifier modifiers = EvasKeyModifierNone,
+                 unsigned modifiers = EvasKeyModifierNone,
                  EvasMouseButton button = EvasMouseButtonNone,
                  int horizontalDelta = 0,
                  int verticalDelta = 0)
@@ -127,7 +127,7 @@ struct MouseEventInfo {
         verticalDelta(verticalDelta) {}
 
   EvasMouseEvent event;
-  EvasKeyModifier modifiers;
+  unsigned modifiers;
   EvasMouseButton button;
   int horizontalDelta;
   int verticalDelta;
@@ -150,7 +150,7 @@ static void feedOrQueueMouseEvent(MouseEventInfo*, EventQueueStrategy);
 static void feedMouseEvent(MouseEventInfo*);
 static void feedQueuedMouseEvents();
 
-static void setEvasModifiers(Evas* evas, EvasKeyModifier modifiers) {
+static void setEvasModifiers(Evas* evas, unsigned modifiers) {
   static const char* modifierNames[] = {"Control", "Shift", "Alt", "Super"};
   for (unsigned modifier = 0; modifier < 4; ++modifier) {
     if (modifiers & (1 << modifier))
@@ -219,8 +219,8 @@ static EvasKeyModifier modifierFromJSValue(JSContextRef context,
   return EvasKeyModifierNone;
 }
 
-static EvasKeyModifier modifiersFromJSValue(JSContextRef context,
-                                            const JSValueRef modifiers) {
+static unsigned modifiersFromJSValue(JSContextRef context,
+                                     const JSValueRef modifiers) {
   // The value may either be a string with a single modifier or an array of
   // modifiers.
   if (JSValueIsString(context, modifiers))
@@ -230,16 +230,16 @@ static EvasKeyModifier modifiersFromJSValue(JSContextRef context,
   if (!modifiersArray)
     return EvasKeyModifierNone;
 
-  unsigned modifier = 0;
+  unsigned modifier = EvasKeyModifierNone;
   JSRetainPtr<JSStringRef> lengthProperty(
       Adopt, JSStringCreateWithUTF8CString("length"));
   int modifiersCount = JSValueToNumber(
       context,
       JSObjectGetProperty(context, modifiersArray, lengthProperty.get(), 0), 0);
   for (int i = 0; i < modifiersCount; ++i)
-    modifier |= static_cast<unsigned>(modifierFromJSValue(
-        context, JSObjectGetPropertyAtIndex(context, modifiersArray, i, 0)));
-  return static_cast<EvasKeyModifier>(modifier);
+    modifier |= modifierFromJSValue(
+        context, JSObjectGetPropertyAtIndex(context, modifiersArray, i, 0));
+  return modifier;
 }
 
 static JSValueRef mouseDownCallback(JSContextRef context,
@@ -265,9 +265,9 @@ static JSValueRef mouseDownCallback(JSContextRef context,
 
   updateClickCount(button);
 
-  EvasKeyModifier modifiers = argumentCount >= 2
-                                  ? modifiersFromJSValue(context, arguments[1])
-                                  : EvasKeyModifierNone;
+  unsigned modifiers = argumentCount >= 2
+                           ? modifiersFromJSValue(context, arguments[1])
+                           : EvasKeyModifierNone;
   MouseEventInfo* eventInfo = new MouseEventInfo(
       EvasMouseEventDown, modifiers, static_cast<EvasMouseButton>(button));
   feedOrQueueMouseEvent(eventInfo, FeedQueuedEvents);
@@ -295,9 +295,9 @@ static JSValueRef mouseUpCallback(JSContextRef context,
   gLastClickTimeOffset = gTimeOffset;
   gButtonCurrentlyDown = 0;
 
-  EvasKeyModifier modifiers = argumentCount >= 2
-                                  ? modifiersFromJSValue(context, arguments[1])
-                                  : EvasKeyModifierNone;
+  unsigned modifiers = argumentCount >= 2
+                           ? modifiersFromJSValue(context, arguments[1])
+                           : EvasKeyModifierNone;
   MouseEventInfo* eventInfo = new MouseEventInfo(
       EvasMouseEventUp, modifiers, translateMouseButtonNumber(button));
   feedOrQueueMouseEvent(eventInfo, FeedQueuedEvents);
@@ -401,7 +401,7 @@ static JSValueRef continuousMouseScrollByCallback(JSContextRef context,
 }
 
 static KeyEventInfo* keyPadNameFromJSValue(JSStringRef character,
-                                           EvasKeyModifier modifiers) {
+                                           unsigned modifiers) {
   if (equals(character, "leftArrow"))
     return new KeyEventInfo("KP_Left", "", modifiers);
   if (equals(character, "rightArrow"))
@@ -428,7 +428,7 @@ static KeyEventInfo* keyPadNameFromJSValue(JSStringRef character,
 }
 
 static KeyEventInfo* keyNameFromJSValue(JSStringRef character,
-                                        EvasKeyModifier modifiers) {
+                                        unsigned modifiers) {
   if (equals(character, "leftArrow"))
     return new KeyEventInfo("Left", "", modifiers);
   if (equals(character, "rightArrow"))
@@ -515,7 +515,7 @@ static KeyEventInfo* createKeyEventInfo(JSContextRef context,
   if (exception && *exception)
     return 0;
 
-  EvasKeyModifier modifiers = EvasKeyModifierNone;
+  unsigned modifiers = EvasKeyModifierNone;
   if (argumentCount >= 2)
     modifiers = modifiersFromJSValue(context, arguments[1]);
 
@@ -530,7 +530,7 @@ static void sendKeyDown(Evas* evas, KeyEventInfo* keyEventInfo) {
 
   const char* keyName = keyEventInfo->keyName.data();
   const char* keyString = keyEventInfo->keyString.data();
-  EvasKeyModifier modifiers = keyEventInfo->modifiers;
+  unsigned modifiers = keyEventInfo->modifiers;
 
   DumpRenderTreeSupportEfl::layoutFrame(browser->mainFrame());
 
