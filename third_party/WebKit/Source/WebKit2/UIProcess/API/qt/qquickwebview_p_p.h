@@ -75,9 +75,6 @@ class QQuickWebViewPrivate {
   virtual void enableMouseEvents() {}
   virtual void disableMouseEvents() {}
 
-  virtual QPointF pageItemPos();
-  virtual void updateContentsSize(const QSizeF&) {}
-
   virtual void provisionalLoadDidStart(const QUrl& url);
   virtual void loadDidCommit();
   virtual void didSameDocumentNavigation();
@@ -253,9 +250,6 @@ class QQuickWebViewFlickablePrivate : public QQuickWebViewPrivate {
                           WKPageGroupRef pageGroupRef = 0);
 
   virtual void onComponentComplete();
-
-  virtual QPointF pageItemPos();
-  virtual void updateContentsSize(const QSizeF&);
 
   virtual void didChangeViewportProperties(const WebCore::ViewportAttributes&);
   virtual WebKit::QtViewportInteractionEngine* viewportInteractionEngine() {
