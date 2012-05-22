@@ -32,6 +32,7 @@
 #include "Page.h"
 #include "RenderArena.h"
 #include "RenderBlock.h"
+#include "RenderFlowThread.h"
 #include "RenderLayer.h"
 #include "RenderTheme.h"
 #include "RenderView.h"
@@ -231,7 +232,9 @@ void RenderInline::updateAlwaysCreateLineBoxes(bool fullLayout) {
       (checkFonts &&
        (!parentStyle->font().fontMetrics().hasIdenticalAscentDescentAndLineGap(
             style()->font().fontMetrics()) ||
-        parentStyle->lineHeight() != style()->lineHeight()));
+        parentStyle->lineHeight() != style()->lineHeight())) ||
+      (inRenderFlowThread() &&
+       enclosingRenderFlowThread()->hasRegionsWithStyling());
 
   if (!alwaysCreateLineBoxes && checkFonts &&
       document()->usesFirstLineRules()) {
