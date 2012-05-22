@@ -27,6 +27,9 @@
  */
 
 #include "config.h"
+
+#if HAVE(ACCESSIBILITY)
+
 #include "AXObjectCache.h"
 
 #include "AccessibilityARIAGrid.h"
@@ -443,13 +446,11 @@ void AXObjectCache::removeAXID(AccessibilityObject* object) {
   m_idsInUse.remove(objID);
 }
 
-#if HAVE(ACCESSIBILITY)
 void AXObjectCache::contentChanged(RenderObject* renderer) {
   AccessibilityObject* object = getOrCreate(renderer);
   if (object)
     object->contentChanged();
 }
-#endif
 
 void AXObjectCache::childrenChanged(RenderObject* renderer) {
   if (!renderer)
@@ -488,7 +489,6 @@ void AXObjectCache::notificationPostTimerFired(Timer<AXObjectCache>*) {
   m_notificationsToPost.clear();
 }
 
-#if HAVE(ACCESSIBILITY)
 void AXObjectCache::postNotification(RenderObject* renderer,
                                      AXNotification notification,
                                      bool postToElement,
@@ -573,9 +573,6 @@ void AXObjectCache::frameLoadingEventNotification(Frame* frame,
   AccessibilityObject* obj = getOrCreate(contentRenderer);
   frameLoadingEventPlatformNotification(obj, loadingEvent);
 }
-#endif
-
-#if HAVE(ACCESSIBILITY)
 
 void AXObjectCache::handleScrollbarUpdate(ScrollView* view) {
   if (!view)
@@ -611,7 +608,6 @@ void AXObjectCache::handleAriaRoleChanged(RenderObject* renderer) {
   if (obj && obj->isAccessibilityRenderObject())
     static_cast<AccessibilityRenderObject*>(obj)->updateAccessibilityRole();
 }
-#endif
 
 VisiblePosition AXObjectCache::visiblePositionForTextMarkerData(
     TextMarkerData& textMarkerData) {
@@ -704,3 +700,5 @@ bool AXObjectCache::nodeIsTextControl(const Node* node) {
 }
 
 }  // namespace WebCore
+
+#endif  // HAVE(ACCESSIBILITY)
