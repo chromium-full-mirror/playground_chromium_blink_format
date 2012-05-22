@@ -49,7 +49,9 @@ class CCThreadTask0 : public CCThread::Task {
   CCThreadTask0(T* instance, Method method)
       : CCThread::Task(instance), m_method(method) {}
 
-  virtual void performTask() { (*static_cast<T*>(instance()).*m_method)(); }
+  virtual void performTask() OVERRIDE {
+    (*static_cast<T*>(instance()).*m_method)();
+  }
 
  private:
   Method m_method;
@@ -72,7 +74,7 @@ class CCThreadTask1 : public CCThread::Task {
   CCThreadTask1(T* instance, Method method, Param1 parameter1)
       : CCThread::Task(instance), m_method(method), m_parameter1(parameter1) {}
 
-  virtual void performTask() {
+  virtual void performTask() OVERRIDE {
     (*static_cast<T*>(instance()).*m_method)(m_parameter1);
   }
 
@@ -107,7 +109,7 @@ class CCThreadTask2 : public CCThread::Task {
         m_parameter1(parameter1),
         m_parameter2(parameter2) {}
 
-  virtual void performTask() {
+  virtual void performTask() OVERRIDE {
     (*static_cast<T*>(instance()).*m_method)(m_parameter1, m_parameter2);
   }
 
@@ -153,7 +155,7 @@ class CCThreadTask3 : public CCThread::Task {
         m_parameter2(parameter2),
         m_parameter3(parameter3) {}
 
-  virtual void performTask() {
+  virtual void performTask() OVERRIDE {
     (*static_cast<T*>(instance()).*m_method)(m_parameter1, m_parameter2,
                                              m_parameter3);
   }
@@ -207,7 +209,7 @@ class CCThreadTask4 : public CCThread::Task {
         m_parameter3(parameter3),
         m_parameter4(parameter4) {}
 
-  virtual void performTask() {
+  virtual void performTask() OVERRIDE {
     (*static_cast<T*>(instance()).*m_method)(m_parameter1, m_parameter2,
                                              m_parameter3, m_parameter4);
   }
@@ -270,7 +272,7 @@ class CCThreadTask5 : public CCThread::Task {
         m_parameter4(parameter4),
         m_parameter5(parameter5) {}
 
-  virtual void performTask() {
+  virtual void performTask() OVERRIDE {
     (*static_cast<T*>(instance()).*m_method)(
         m_parameter1, m_parameter2, m_parameter3, m_parameter4, m_parameter5);
   }
