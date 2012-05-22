@@ -75,10 +75,8 @@ v8::Handle<v8::Value> V8XMLHttpRequest::responseAccessorGetter(
     case XMLHttpRequest::ResponseTypeDocument: {
       ExceptionCode ec = 0;
       Document* document = xmlHttpRequest->responseXML(ec);
-      if (ec) {
-        V8Proxy::setDOMException(ec, info.GetIsolate());
-        return v8::Undefined();
-      }
+      if (ec)
+        return V8Proxy::setDOMException(ec, info.GetIsolate());
       return toV8(document, info.GetIsolate());
     }
 
@@ -87,10 +85,8 @@ v8::Handle<v8::Value> V8XMLHttpRequest::responseAccessorGetter(
     {
       ExceptionCode ec = 0;
       Blob* blob = xmlHttpRequest->responseBlob(ec);
-      if (ec) {
-        V8Proxy::setDOMException(ec, info.GetIsolate());
-        return v8::Undefined();
-      }
+      if (ec)
+        return V8Proxy::setDOMException(ec, info.GetIsolate());
       return toV8(blob, info.GetIsolate());
     }
 #else
@@ -100,10 +96,8 @@ v8::Handle<v8::Value> V8XMLHttpRequest::responseAccessorGetter(
     case XMLHttpRequest::ResponseTypeArrayBuffer: {
       ExceptionCode ec = 0;
       ArrayBuffer* arrayBuffer = xmlHttpRequest->responseArrayBuffer(ec);
-      if (ec) {
-        V8Proxy::setDOMException(ec, info.GetIsolate());
-        return v8::Undefined();
-      }
+      if (ec)
+        return V8Proxy::setDOMException(ec, info.GetIsolate());
       return toV8(arrayBuffer, info.GetIsolate());
     }
   }

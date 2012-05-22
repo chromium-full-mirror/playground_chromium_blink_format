@@ -249,10 +249,8 @@ static v8::Handle<v8::Value> getObjectParameter(const v8::Arguments& args,
       notImplemented();
       break;
   }
-  if (ec) {
-    V8Proxy::setDOMException(ec, args.GetIsolate());
-    return v8::Undefined();
-  }
+  if (ec)
+    return V8Proxy::setDOMException(ec, args.GetIsolate());
   return toV8Object(info, args.GetIsolate());
 }
 
@@ -334,10 +332,8 @@ V8WebGLRenderingContext::getFramebufferAttachmentParameterCallback(
   unsigned pname = toInt32(args[2]);
   WebGLGetInfo info =
       context->getFramebufferAttachmentParameter(target, attachment, pname, ec);
-  if (ec) {
-    V8Proxy::setDOMException(ec, args.GetIsolate());
-    return v8::Undefined();
-  }
+  if (ec)
+    return V8Proxy::setDOMException(ec, args.GetIsolate());
   return toV8Object(info, args.GetIsolate());
 }
 
@@ -353,10 +349,8 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getParameterCallback(
       V8WebGLRenderingContext::toNative(args.Holder());
   unsigned pname = toInt32(args[0]);
   WebGLGetInfo info = context->getParameter(pname, ec);
-  if (ec) {
-    V8Proxy::setDOMException(ec, args.GetIsolate());
-    return v8::Undefined();
-  }
+  if (ec)
+    return V8Proxy::setDOMException(ec, args.GetIsolate());
   return toV8Object(info, args.GetIsolate());
 }
 
@@ -379,10 +373,8 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getProgramParameterCallback(
           : 0;
   unsigned pname = toInt32(args[1]);
   WebGLGetInfo info = context->getProgramParameter(program, pname, ec);
-  if (ec) {
-    V8Proxy::setDOMException(ec, args.GetIsolate());
-    return v8::Undefined();
-  }
+  if (ec)
+    return V8Proxy::setDOMException(ec, args.GetIsolate());
   return toV8Object(info, args.GetIsolate());
 }
 
@@ -411,10 +403,8 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getShaderParameterCallback(
           : 0;
   unsigned pname = toInt32(args[1]);
   WebGLGetInfo info = context->getShaderParameter(shader, pname, ec);
-  if (ec) {
-    V8Proxy::setDOMException(ec, args.GetIsolate());
-    return v8::Undefined();
-  }
+  if (ec)
+    return V8Proxy::setDOMException(ec, args.GetIsolate());
   return toV8Object(info, args.GetIsolate());
 }
 
@@ -465,10 +455,8 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getUniformCallback(
   WebGLUniformLocation* location = toWebGLUniformLocation(args[1], ok);
 
   WebGLGetInfo info = context->getUniform(program, location, ec);
-  if (ec) {
-    V8Proxy::setDOMException(ec, args.GetIsolate());
-    return v8::Undefined();
-  }
+  if (ec)
+    return V8Proxy::setDOMException(ec, args.GetIsolate());
   return toV8Object(info, args.GetIsolate());
 }
 
@@ -576,7 +564,7 @@ static v8::Handle<v8::Value> vertexAttribAndUniformHelperf(
         break;
     }
     if (ec)
-      V8Proxy::setDOMException(ec, args.GetIsolate());
+      return V8Proxy::setDOMException(ec, args.GetIsolate());
     return v8::Undefined();
   }
 
@@ -587,8 +575,7 @@ static v8::Handle<v8::Value> vertexAttribAndUniformHelperf(
   float* data = jsArrayToFloatArray(array, len);
   if (!data) {
     // FIXME: consider different / better exception type.
-    V8Proxy::setDOMException(SYNTAX_ERR, args.GetIsolate());
-    return v8::Handle<v8::Value>();
+    return V8Proxy::setDOMException(SYNTAX_ERR, args.GetIsolate());
   }
   ExceptionCode ec = 0;
   switch (functionToCall) {
@@ -622,7 +609,7 @@ static v8::Handle<v8::Value> vertexAttribAndUniformHelperf(
   }
   fastFree(data);
   if (ec)
-    V8Proxy::setDOMException(ec, args.GetIsolate());
+    return V8Proxy::setDOMException(ec, args.GetIsolate());
   return v8::Undefined();
 }
 
@@ -671,7 +658,7 @@ static v8::Handle<v8::Value> uniformHelperi(const v8::Arguments& args,
         break;
     }
     if (ec)
-      V8Proxy::setDOMException(ec, args.GetIsolate());
+      return V8Proxy::setDOMException(ec, args.GetIsolate());
     return v8::Undefined();
   }
 
@@ -682,8 +669,7 @@ static v8::Handle<v8::Value> uniformHelperi(const v8::Arguments& args,
   int* data = jsArrayToIntArray(array, len);
   if (!data) {
     // FIXME: consider different / better exception type.
-    V8Proxy::setDOMException(SYNTAX_ERR, args.GetIsolate());
-    return v8::Handle<v8::Value>();
+    return V8Proxy::setDOMException(SYNTAX_ERR, args.GetIsolate());
   }
   ExceptionCode ec = 0;
   switch (functionToCall) {
@@ -705,7 +691,7 @@ static v8::Handle<v8::Value> uniformHelperi(const v8::Arguments& args,
   }
   fastFree(data);
   if (ec)
-    V8Proxy::setDOMException(ec, args.GetIsolate());
+    return V8Proxy::setDOMException(ec, args.GetIsolate());
   return v8::Undefined();
 }
 
@@ -803,7 +789,7 @@ static v8::Handle<v8::Value> uniformMatrixHelper(const v8::Arguments& args,
         break;
     }
     if (ec)
-      V8Proxy::setDOMException(ec, args.GetIsolate());
+      return V8Proxy::setDOMException(ec, args.GetIsolate());
     return v8::Undefined();
   }
 
@@ -814,8 +800,7 @@ static v8::Handle<v8::Value> uniformMatrixHelper(const v8::Arguments& args,
   float* data = jsArrayToFloatArray(array, len);
   if (!data) {
     // FIXME: consider different / better exception type.
-    V8Proxy::setDOMException(SYNTAX_ERR, args.GetIsolate());
-    return v8::Handle<v8::Value>();
+    return V8Proxy::setDOMException(SYNTAX_ERR, args.GetIsolate());
   }
   ExceptionCode ec = 0;
   switch (matrixSize) {
@@ -834,7 +819,7 @@ static v8::Handle<v8::Value> uniformMatrixHelper(const v8::Arguments& args,
   }
   fastFree(data);
   if (ec)
-    V8Proxy::setDOMException(ec, args.GetIsolate());
+    return V8Proxy::setDOMException(ec, args.GetIsolate());
   return v8::Undefined();
 }
 

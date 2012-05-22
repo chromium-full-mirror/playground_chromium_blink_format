@@ -122,7 +122,7 @@ v8::Handle<v8::Value> V8WebKitMutationObserver::observeCallback(
   ExceptionCode ec = 0;
   imp->observe(target, options, attributeFilter, ec);
   if (ec)
-    V8Proxy::setDOMException(ec, args.GetIsolate());
+    return V8Proxy::setDOMException(ec, args.GetIsolate());
   return v8::Handle<v8::Value>();
 }
 
