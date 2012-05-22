@@ -48,7 +48,8 @@ v8::Handle<v8::Value> V8Intent::constructorCallback(const v8::Arguments& args) {
 
   if (!args.IsConstructCall())
     return V8Proxy::throwTypeError(
-        "DOM object constructor cannot be called as a function.");
+        "DOM object constructor cannot be called as a function.",
+        args.GetIsolate());
 
   if (ConstructorMode::current() == ConstructorMode::WrapExistingObject)
     return args.Holder();
@@ -82,7 +83,8 @@ v8::Handle<v8::Value> V8Intent::constructorCallback(const v8::Arguments& args) {
   if (args.Length() > 3) {
     if (!extractTransferables(args[3], messagePortArrayTransferList,
                               arrayBufferArrayTransferList))
-      return V8Proxy::throwTypeError("Could not extract transferables");
+      return V8Proxy::throwTypeError("Could not extract transferables",
+                                     args.GetIsolate());
   }
   bool dataDidThrow = false;
   RefPtr<SerializedScriptValue> data = SerializedScriptValue::create(

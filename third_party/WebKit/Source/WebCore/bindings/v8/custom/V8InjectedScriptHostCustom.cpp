@@ -82,7 +82,8 @@ v8::Handle<v8::Value> V8InjectedScriptHost::inspectedObjectCallback(
     return v8::Undefined();
 
   if (!args[0]->IsInt32())
-    return V8Proxy::throwTypeError("argument has to be an integer");
+    return V8Proxy::throwTypeError("argument has to be an integer",
+                                   args.GetIsolate());
 
   InjectedScriptHost* host = V8InjectedScriptHost::toNative(args.Holder());
   InjectedScriptHost::InspectableObject* object =

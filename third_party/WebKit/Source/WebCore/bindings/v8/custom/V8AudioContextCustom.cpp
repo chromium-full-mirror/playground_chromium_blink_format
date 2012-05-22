@@ -48,7 +48,8 @@ v8::Handle<v8::Value> V8AudioContext::constructorCallback(
 
   if (!args.IsConstructCall())
     return V8Proxy::throwTypeError(
-        "AudioContext constructor cannot be called as a function.");
+        "AudioContext constructor cannot be called as a function.",
+        args.GetIsolate());
 
   if (ConstructorMode::current() == ConstructorMode::WrapExistingObject)
     return args.Holder();

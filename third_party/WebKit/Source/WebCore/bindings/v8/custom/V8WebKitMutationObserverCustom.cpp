@@ -56,7 +56,8 @@ v8::Handle<v8::Value> V8WebKitMutationObserver::constructorCallback(
 
   if (!args.IsConstructCall())
     return V8Proxy::throwTypeError(
-        "DOM object constructor cannot be called as a function.");
+        "DOM object constructor cannot be called as a function.",
+        args.GetIsolate());
 
   if (ConstructorMode::current() == ConstructorMode::WrapExistingObject)
     return args.Holder();

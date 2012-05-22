@@ -48,7 +48,8 @@ v8::Handle<v8::Value> V8HTMLInputElement::selectionStartAccessorGetter(
   if (!imp->canHaveSelection())
     return V8Proxy::throwTypeError(
         "Accessing selectionStart on an input element that cannot have a "
-        "selection.");
+        "selection.",
+        info.GetIsolate());
 
   int v = imp->selectionStart();
   return v8::Integer::New(v);
@@ -65,7 +66,8 @@ void V8HTMLInputElement::selectionStartAccessorSetter(
   if (!imp->canHaveSelection()) {
     V8Proxy::throwTypeError(
         "Accessing selectionStart on an input element that cannot have a "
-        "selection.");
+        "selection.",
+        info.GetIsolate());
     return;
   }
   imp->setSelectionStart(value->Int32Value());
@@ -81,7 +83,8 @@ v8::Handle<v8::Value> V8HTMLInputElement::selectionEndAccessorGetter(
   if (!imp->canHaveSelection())
     return V8Proxy::throwTypeError(
         "Accessing selectionEnd on an input element that cannot have a "
-        "selection.");
+        "selection.",
+        info.GetIsolate());
 
   int v = imp->selectionEnd();
   return v8::Integer::New(v);
@@ -98,7 +101,8 @@ void V8HTMLInputElement::selectionEndAccessorSetter(
   if (!imp->canHaveSelection()) {
     V8Proxy::throwTypeError(
         "Accessing selectionEnd on an input element that cannot have a "
-        "selection.");
+        "selection.",
+        info.GetIsolate());
     return;
   }
 
@@ -115,7 +119,8 @@ v8::Handle<v8::Value> V8HTMLInputElement::selectionDirectionAccessorGetter(
   if (!imp->canHaveSelection())
     return V8Proxy::throwTypeError(
         "Accessing selectionDirection on an input element that cannot have a "
-        "selection.");
+        "selection.",
+        info.GetIsolate());
 
   return v8String(imp->selectionDirection());
 }
@@ -131,7 +136,8 @@ void V8HTMLInputElement::selectionDirectionAccessorSetter(
   if (!imp->canHaveSelection()) {
     V8Proxy::throwTypeError(
         "Accessing selectionDirection on an input element that cannot have a "
-        "selection.");
+        "selection.",
+        info.GetIsolate());
     return;
   }
 
@@ -147,7 +153,8 @@ v8::Handle<v8::Value> V8HTMLInputElement::setSelectionRangeCallback(
   if (!imp->canHaveSelection())
     return V8Proxy::throwTypeError(
         "Calling setSelectionRange on an input element that cannot have a "
-        "selection.");
+        "selection.",
+        args.GetIsolate());
 
   int start = args[0]->Int32Value();
   int end = args[1]->Int32Value();

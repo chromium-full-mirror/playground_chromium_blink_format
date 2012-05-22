@@ -45,7 +45,8 @@ void V8HTMLMediaElement::controllerAccessorSetter(
     controller = V8MediaController::toNative(value->ToObject());
 
   if (!controller) {
-    V8Proxy::throwTypeError("Value is not of type MediaController");
+    V8Proxy::throwTypeError("Value is not of type MediaController",
+                            info.GetIsolate());
     return;
   }
 
