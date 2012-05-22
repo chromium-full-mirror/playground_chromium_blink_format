@@ -50,9 +50,9 @@ class IDBFactoryBackendImpl : public IDBFactoryBackendInterface {
   virtual ~IDBFactoryBackendImpl();
 
   // Notifications from weak pointers.
-  void removeIDBDatabaseBackend(const String& uniqueIdentifier);
+  virtual void removeIDBDatabaseBackend(const String& uniqueIdentifier);
   void addIDBBackingStore(const String& fileIdentifier, IDBBackingStore*);
-  void removeIDBBackingStore(const String& fileIdentifier);
+  virtual void removeIDBBackingStore(const String& fileIdentifier);
 
   virtual void getDatabaseNames(PassRefPtr<IDBCallbacks>,
                                 PassRefPtr<SecurityOrigin>,
@@ -75,10 +75,13 @@ class IDBFactoryBackendImpl : public IDBFactoryBackendInterface {
                               Frame*,
                               const String& dataDir);
 
- private:
+ protected:
   IDBFactoryBackendImpl();
-  PassRefPtr<IDBBackingStore> openBackingStore(PassRefPtr<SecurityOrigin>,
-                                               const String& dataDir);
+  virtual PassRefPtr<IDBBackingStore> openBackingStore(
+      PassRefPtr<SecurityOrigin>,
+      const String& dataDir);
+
+ private:
   void openInternal(const String& name,
                     IDBCallbacks*,
                     PassRefPtr<SecurityOrigin>,

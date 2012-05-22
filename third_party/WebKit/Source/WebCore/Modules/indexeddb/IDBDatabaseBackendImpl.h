@@ -48,12 +48,9 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
   static PassRefPtr<IDBDatabaseBackendImpl> create(
       const String& name,
       IDBBackingStore* database,
-      IDBTransactionCoordinator* coordinator,
-      IDBFactoryBackendImpl* factory,
-      const String& uniqueIdentifier) {
-    return adoptRef(new IDBDatabaseBackendImpl(name, database, coordinator,
-                                               factory, uniqueIdentifier));
-  }
+      IDBTransactionCoordinator*,
+      IDBFactoryBackendImpl*,
+      const String& uniqueIdentifier);
   virtual ~IDBDatabaseBackendImpl();
 
   PassRefPtr<IDBBackingStore> backingStore() const;
@@ -104,7 +101,7 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
                          IDBFactoryBackendImpl*,
                          const String& uniqueIdentifier);
 
-  void openInternal();
+  bool openInternal();
   void loadObjectStores();
   void processPendingCalls();
 
