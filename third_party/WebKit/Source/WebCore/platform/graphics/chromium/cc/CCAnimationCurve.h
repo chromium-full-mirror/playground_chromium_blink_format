@@ -61,7 +61,7 @@ class CCFloatAnimationCurve : public CCAnimationCurve {
   virtual float getValue(double t) const = 0;
 
   // Partial CCAnimation implementation.
-  virtual Type type() const { return Float; }
+  virtual Type type() const OVERRIDE { return Float; }
 };
 
 class CCTransformAnimationCurve : public CCAnimationCurve {
@@ -72,7 +72,7 @@ class CCTransformAnimationCurve : public CCAnimationCurve {
                                         const IntSize& layerSize) const = 0;
 
   // Partial CCAnimation implementation.
-  virtual Type type() const { return Transform; }
+  virtual Type type() const OVERRIDE { return Transform; }
 };
 
 }  // namespace WebCore
