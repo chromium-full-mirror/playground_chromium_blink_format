@@ -103,6 +103,10 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit preferredMainAxisContentExtentForChild(RenderBox* child) const;
 
   void layoutFlexItems(FlexOrderIterator&, WTF::Vector<LineContext>&);
+  LayoutUnit autoMarginOffsetInMainAxis(const OrderedFlexItemList&,
+                                        LayoutUnit& availableFreeSpace);
+  void updateAutoMarginsInMainAxis(RenderBox* child,
+                                   LayoutUnit autoMarginOffset);
   void repositionLogicalHeightDependentFlexItems(
       FlexOrderIterator&,
       WTF::Vector<LineContext>&,
