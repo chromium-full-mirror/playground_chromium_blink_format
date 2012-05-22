@@ -86,6 +86,7 @@ ChromeClient::ChromeClient(WebKitWebView* webView)
       m_adjustmentWatcher(webView),
       m_closeSoonTimer(0),
       m_displayTimer(this, &ChromeClient::paint),
+      m_forcePaint(false),
       m_lastDisplayTime(0),
       m_repaintSoonSourceId(0) {
   ASSERT(m_webView);
@@ -576,7 +577,7 @@ void ChromeClient::paint(WebCore::Timer<ChromeClient>*) {
   double timeSinceLastDisplay = currentTime() - m_lastDisplayTime;
   double timeUntilNextDisplay = minimumFrameInterval - timeSinceLastDisplay;
 
-  if (timeUntilNextDisplay > 0) {
+  if (timeUntilNextDisplay > 0 && !m_forcePaint) {
     m_displayTimer.startOneShot(timeUntilNextDisplay);
     return;
   }
@@ -620,6 +621,12 @@ void ChromeClient::paint(WebCore::Timer<ChromeClient>*) {
   if (focusedFrame && focusedFrame->editor()->canEdit())
     m_webView->priv->imFilter.setCursorRect(
         frame->selection()->absoluteCaretBounds());
+}
+
+void ChromeClient::forcePaint() {
+  m_forcePaint = true;
+  paint(0);
+  m_forcePaint = false;
 }
 
 void ChromeClient::invalidateRootView(const IntRect&, bool immediate) {}
