@@ -21,6 +21,7 @@
 #include "config.h"
 #include "V8TestObj.h"
 
+#include "ContextEnabledFeatures.h"
 #include "Dictionary.h"
 #include "ExceptionCode.h"
 #include "HTMLNames.h"
@@ -3149,7 +3150,7 @@ void V8TestObj::installPerContextProperties(v8::Handle<v8::Object> instance,
                                             TestObj* impl) {
   v8::Local<v8::Object> proto =
       v8::Local<v8::Object>::Cast(instance->GetPrototype());
-  if (RuntimeEnabledFeatures::enabledAtContextAttr1Allowed(impl)) {
+  if (ContextEnabledFeatures::enabledAtContextAttr1Enabled(impl)) {
     static const BatchedAttribute attrData =  // Attribute
                                               // 'enabledAtContextAttr1' (Type:
                                               // 'attribute' ExtAttr:
@@ -3163,7 +3164,7 @@ void V8TestObj::installPerContextProperties(v8::Handle<v8::Object> instance,
          0 /* on instance */};
     configureAttribute(instance, proto, attrData);
   }
-  if (RuntimeEnabledFeatures::featureNameAllowed(impl)) {
+  if (ContextEnabledFeatures::featureNameEnabled(impl)) {
     static const BatchedAttribute attrData =  // Attribute
                                               // 'enabledAtContextAttr2' (Type:
                                               // 'attribute' ExtAttr:
