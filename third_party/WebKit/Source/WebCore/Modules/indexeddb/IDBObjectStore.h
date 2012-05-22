@@ -63,7 +63,6 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
   IDBTransaction* transaction() const;
   bool autoIncrement() const;
 
-  // FIXME: Try to modify the code generator so this is unneeded.
   PassRefPtr<IDBRequest> add(ScriptExecutionContext* context,
                              PassRefPtr<SerializedScriptValue> value,
                              ExceptionCode& ec) {
@@ -73,11 +72,6 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
                              PassRefPtr<SerializedScriptValue> value,
                              ExceptionCode& ec) {
     return put(context, value, 0, ec);
-  }
-  PassRefPtr<IDBIndex> createIndex(const String& name,
-                                   const String& keyPath,
-                                   ExceptionCode& ec) {
-    return createIndex(name, keyPath, Dictionary(), ec);
   }
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext* context,
                                     ExceptionCode& ec) {
@@ -116,10 +110,25 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
                                         ExceptionCode&);
   PassRefPtr<IDBRequest> clear(ScriptExecutionContext*, ExceptionCode&);
 
+  // FIXME: Try to modify the code generator so this duplication is unneeded.
   PassRefPtr<IDBIndex> createIndex(const String& name,
                                    const String& keyPath,
                                    const Dictionary&,
                                    ExceptionCode&);
+  PassRefPtr<IDBIndex> createIndex(const String& name,
+                                   const String& keyPath,
+                                   ExceptionCode& ec) {
+    return createIndex(name, keyPath, Dictionary(), ec);
+  }
+  PassRefPtr<IDBIndex> createIndex(const String& name,
+                                   PassRefPtr<DOMStringList> keyPath,
+                                   const Dictionary&,
+                                   ExceptionCode&);
+  PassRefPtr<IDBIndex> createIndex(const String& name,
+                                   PassRefPtr<DOMStringList> keyPath,
+                                   ExceptionCode& ec) {
+    return createIndex(name, keyPath, Dictionary(), ec);
+  }
   PassRefPtr<IDBIndex> createIndex(const String&,
                                    const IDBKeyPath&,
                                    const Dictionary&,

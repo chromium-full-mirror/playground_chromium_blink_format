@@ -231,13 +231,25 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
   return createIndex(name, IDBKeyPath(keyPath), options, ec);
 }
 
+PassRefPtr<IDBIndex> IDBObjectStore::createIndex(
+    const String& name,
+    PassRefPtr<DOMStringList> keyPath,
+    const Dictionary& options,
+    ExceptionCode& ec) {
+  // FIXME: Binding code for DOMString[] should not match null.
+  // http://webkit.org/b/84217
+  if (!keyPath)
+    return createIndex(name, IDBKeyPath("null"), options, ec);
+  return createIndex(name, IDBKeyPath(*keyPath), options, ec);
+}
+
 PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
                                                  const IDBKeyPath& keyPath,
                                                  const Dictionary& options,
                                                  ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::createIndex");
   if (!keyPath.isValid()) {
-    ec = IDBDatabaseException::NON_TRANSIENT_ERR;
+    ec = SYNTAX_ERR;
     return 0;
   }
 
@@ -247,8 +259,10 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
   bool multiEntry = false;
   options.get("multiEntry", multiEntry);
 
-  // FIXME: When Array-type keyPaths are supported, throw exception if keyPath
-  // is Array and multiEntry is true.
+  if (keyPath.type() == IDBKeyPath::ArrayType && multiEntry) {
+    ec = NOT_SUPPORTED_ERR;
+    return 0;
+  }
 
   RefPtr<IDBIndexBackendInterface> indexBackend = m_backend->createIndex(
       name, keyPath, unique, multiEntry, m_transaction->backend(), ec);
