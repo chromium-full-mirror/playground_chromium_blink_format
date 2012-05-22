@@ -1278,6 +1278,11 @@ void WebFrameLoaderClient::restoreViewState() {
                            ->history()
                            ->currentItem()
                            ->pageScaleFactor();
+
+  // A scale factor of 0.0 means the history item actually has the "default
+  // scale factor" of 1.0.
+  if (!scaleFactor)
+    scaleFactor = 1.0;
   m_frame->page()->send(
       Messages::WebPageProxy::PageScaleFactorDidChange(scaleFactor));
 
