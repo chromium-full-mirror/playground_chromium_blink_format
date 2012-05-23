@@ -1259,9 +1259,11 @@ bool ByteCodeParser::handleInlining(bool usesResult,
   FunctionExecutable* executable = expectedFunction->jsExecutable();
 
   // Does the number of arguments we're passing match the arity of the target?
-  // We could
-  // inline arity check failures, but for simplicity we currently don't.
-  if (static_cast<int>(executable->parameterCount()) + 1 !=
+  // We currently
+  // inline only if the number of arguments passed is greater than or equal to
+  // the number
+  // arguments expected.
+  if (static_cast<int>(executable->parameterCount()) + 1 >
       argumentCountIncludingThis)
     return false;
 
@@ -1348,8 +1350,11 @@ bool ByteCodeParser::handleInlining(bool usesResult,
       (VirtualRegister)inlineCallFrameStart, kind);
 
   // Link up the argument variable access datas to their argument positions.
-  for (int i = 1; i < argumentCountIncludingThis; ++i)
+  for (int i = 1; i < argumentCountIncludingThis; ++i) {
+    if (static_cast<size_t>(i) >= inlineStackEntry.m_argumentPositions.size())
+      break;
     inlineStackEntry.m_argumentPositions[i]->addVariable(arguments[i - 1]);
+  }
 
   // This is where the actual inlining really happens.
   unsigned oldIndex = m_currentIndex;
