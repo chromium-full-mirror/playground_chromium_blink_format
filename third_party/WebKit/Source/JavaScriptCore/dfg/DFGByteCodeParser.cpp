@@ -2842,6 +2842,9 @@ void ByteCodeParser::processPhiStack() {
     PhiStackEntry entry = phiStack.last();
     phiStack.removeLast();
 
+    if (!entry.m_block->isReachable)
+      continue;
+
     PredecessorList& predecessors = entry.m_block->m_predecessors;
     unsigned varNo = entry.m_varNo;
     VariableAccessData* dataForPhi = m_graph[entry.m_phi].variableAccessData();
@@ -3356,13 +3359,6 @@ bool ByteCodeParser::parse() {
   linkBlocks(inlineStackEntry.m_unlinkedBlocks,
              inlineStackEntry.m_blockLinkingTargets);
   m_graph.determineReachability();
-  for (BlockIndex blockIndex = 0; blockIndex < m_graph.m_blocks.size();
-       ++blockIndex) {
-    BasicBlock* block = m_graph.m_blocks[blockIndex].get();
-    ASSERT(block);
-    if (!block->isReachable)
-      m_graph.m_blocks[blockIndex].clear();
-  }
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
   dataLog("Processing local variable phis.\n");
 #endif
@@ -3374,6 +3370,14 @@ bool ByteCodeParser::parse() {
   dataLog("Processing argument phis.\n");
 #endif
   processPhiStack<ArgumentPhiStack>();
+
+  for (BlockIndex blockIndex = 0; blockIndex < m_graph.m_blocks.size();
+       ++blockIndex) {
+    BasicBlock* block = m_graph.m_blocks[blockIndex].get();
+    ASSERT(block);
+    if (!block->isReachable)
+      m_graph.m_blocks[blockIndex].clear();
+  }
 
   fixVariableAccessPredictions();
 
