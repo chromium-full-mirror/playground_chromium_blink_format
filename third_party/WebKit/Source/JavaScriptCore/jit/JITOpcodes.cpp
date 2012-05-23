@@ -1606,6 +1606,7 @@ void JIT::emit_op_get_argument_by_val(Instruction* currentInstruction) {
                     CallFrame::thisArgumentOffset() *
                         static_cast<int>(sizeof(Register))),
           regT0);
+  emitValueProfilingSite();
   emitPutVirtualRegister(dst, regT0);
 }
 
