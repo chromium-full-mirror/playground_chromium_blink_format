@@ -70,6 +70,15 @@ class Arguments : public JSNonFinalObject {
     return arguments;
   }
 
+  static Arguments* create(JSGlobalData& globalData,
+                           CallFrame* callFrame,
+                           InlineCallFrame* inlineCallFrame) {
+    Arguments* arguments = new (
+        NotNull, allocateCell<Arguments>(globalData.heap)) Arguments(callFrame);
+    arguments->finishCreation(callFrame, inlineCallFrame);
+    return arguments;
+  }
+
   enum { MaxArguments = 0x10000 };
 
  private:
@@ -77,6 +86,10 @@ class Arguments : public JSNonFinalObject {
 
   Arguments(CallFrame*);
   Arguments(CallFrame*, NoParametersType);
+
+  void tearOffForInlineCallFrame(JSGlobalData& globalData,
+                                 Register*,
+                                 InlineCallFrame*);
 
  public:
   static const ClassInfo s_info;
@@ -93,6 +106,7 @@ class Arguments : public JSNonFinalObject {
 
   void copyToArguments(ExecState*, CallFrame*, uint32_t length);
   void tearOff(CallFrame*);
+  void tearOff(CallFrame*, InlineCallFrame*);
   bool isTornOff() const { return d->registerArray; }
   void didTearOffActivation(JSGlobalData& globalData,
                             JSActivation* activation) {
@@ -117,6 +131,7 @@ class Arguments : public JSNonFinalObject {
       OverridesGetPropertyNames | JSObject::StructureFlags;
 
   void finishCreation(CallFrame*);
+  void finishCreation(CallFrame*, InlineCallFrame*);
 
  private:
   static void destroy(JSCell*);
@@ -198,6 +213,30 @@ inline void Arguments::finishCreation(CallFrame* callFrame) {
   // declared parameters, so we need to tear off immediately.
   if (d->isStrictMode || !callee->jsExecutable()->parameterCount())
     tearOff(callFrame);
+}
+
+inline void Arguments::finishCreation(CallFrame* callFrame,
+                                      InlineCallFrame* inlineCallFrame) {
+  Base::finishCreation(callFrame->globalData());
+  ASSERT(inherits(&s_info));
+
+  JSFunction* callee = inlineCallFrame->callee.get();
+  d->numArguments = inlineCallFrame->arguments.size() - 1;
+  d->registers =
+      reinterpret_cast<WriteBarrier<Unknown>*>(callFrame->registers()) +
+      inlineCallFrame->stackOffset;
+  d->callee.set(callFrame->globalData(), this, callee);
+  d->overrodeLength = false;
+  d->overrodeCallee = false;
+  d->overrodeCaller = false;
+  d->isStrictMode =
+      jsCast<FunctionExecutable*>(inlineCallFrame->executable.get())
+          ->isStrictMode();
+
+  // The bytecode generator omits op_tear_off_activation in cases of no
+  // declared parameters, so we need to tear off immediately.
+  if (d->isStrictMode || !callee->jsExecutable()->parameterCount())
+    tearOff(callFrame, inlineCallFrame);
 }
 
 }  // namespace JSC

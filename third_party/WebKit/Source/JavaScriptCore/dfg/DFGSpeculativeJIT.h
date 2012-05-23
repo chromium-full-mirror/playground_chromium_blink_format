@@ -1405,6 +1405,19 @@ class SpeculativeJIT {
     m_jit.setupArgumentsWithExecState(arg1);
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
+  JITCompiler::Call callOperation(J_DFGOperation_EZ operation,
+                                  GPRReg result,
+                                  int32_t arg1) {
+    m_jit.setupArgumentsWithExecState(TrustedImm32(arg1));
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
+  JITCompiler::Call callOperation(J_DFGOperation_EZZ operation,
+                                  GPRReg result,
+                                  int32_t arg1,
+                                  GPRReg arg2) {
+    m_jit.setupArgumentsWithExecState(TrustedImm32(arg1), arg2);
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
   JITCompiler::Call callOperation(C_DFGOperation_E operation, GPRReg result) {
     m_jit.setupArgumentsExecState();
     return appendCallWithExceptionCheckSetResult(operation, result);
@@ -1426,6 +1439,12 @@ class SpeculativeJIT {
                                   GPRReg arg1,
                                   JSCell* cell) {
     m_jit.setupArgumentsWithExecState(arg1, TrustedImmPtr(cell));
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
+  JITCompiler::Call callOperation(C_DFGOperation_EIcf operation,
+                                  GPRReg result,
+                                  InlineCallFrame* inlineCallFrame) {
+    m_jit.setupArgumentsWithExecState(TrustedImmPtr(inlineCallFrame));
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
   JITCompiler::Call callOperation(S_DFGOperation_J operation,
@@ -1498,11 +1517,11 @@ class SpeculativeJIT {
     m_jit.setupArgumentsWithExecState(arg1);
     return appendCallWithExceptionCheck(operation);
   }
-  JITCompiler::Call callOperation(V_DFGOperation_EC operation,
-                                  GPRReg result,
-                                  GPRReg arg1) {
-    ASSERT_UNUSED(result, result == InvalidGPRReg);
-    return callOperation(operation, arg1);
+  JITCompiler::Call callOperation(V_DFGOperation_ECIcf operation,
+                                  GPRReg arg1,
+                                  InlineCallFrame* arg2) {
+    m_jit.setupArgumentsWithExecState(arg1, TrustedImmPtr(arg2));
+    return appendCallWithExceptionCheck(operation);
   }
   JITCompiler::Call callOperation(V_DFGOperation_EJPP operation,
                                   GPRReg arg1,
@@ -1779,6 +1798,23 @@ class SpeculativeJIT {
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
   }
+  JITCompiler::Call callOperation(J_DFGOperation_EZ operation,
+                                  GPRReg resultTag,
+                                  GPRReg resultPayload,
+                                  int32_t arg1) {
+    m_jit.setupArgumentsWithExecState(TrustedImm32(arg1));
+    return appendCallWithExceptionCheckSetResult(operation, resultPayload,
+                                                 resultTag);
+  }
+  JITCompiler::Call callOperation(J_DFGOperation_EZZ operation,
+                                  GPRReg resultTag,
+                                  GPRReg resultPayload,
+                                  int32_t arg1,
+                                  GPRReg arg2) {
+    m_jit.setupArgumentsWithExecState(TrustedImm32(arg1), arg2);
+    return appendCallWithExceptionCheckSetResult(operation, resultPayload,
+                                                 resultTag);
+  }
   JITCompiler::Call callOperation(C_DFGOperation_E operation, GPRReg result) {
     m_jit.setupArgumentsExecState();
     return appendCallWithExceptionCheckSetResult(operation, result);
@@ -1800,6 +1836,12 @@ class SpeculativeJIT {
                                   GPRReg arg1,
                                   JSCell* cell) {
     m_jit.setupArgumentsWithExecState(arg1, TrustedImmPtr(cell));
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
+  JITCompiler::Call callOperation(C_DFGOperation_EIcf operation,
+                                  GPRReg result,
+                                  InlineCallFrame* inlineCallFrame) {
+    m_jit.setupArgumentsWithExecState(TrustedImmPtr(inlineCallFrame));
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
   JITCompiler::Call callOperation(S_DFGOperation_J operation,
@@ -1892,11 +1934,11 @@ class SpeculativeJIT {
     m_jit.setupArgumentsWithExecState(arg1);
     return appendCallWithExceptionCheck(operation);
   }
-  JITCompiler::Call callOperation(V_DFGOperation_EC operation,
-                                  GPRReg result,
-                                  GPRReg arg1) {
-    ASSERT_UNUSED(result, result == InvalidGPRReg);
-    return callOperation(operation, arg1);
+  JITCompiler::Call callOperation(V_DFGOperation_ECIcf operation,
+                                  GPRReg arg1,
+                                  InlineCallFrame* inlineCallFrame) {
+    m_jit.setupArgumentsWithExecState(arg1, TrustedImmPtr(inlineCallFrame));
+    return appendCallWithExceptionCheck(operation);
   }
   JITCompiler::Call callOperation(V_DFGOperation_EJPP operation,
                                   GPRReg arg1Tag,

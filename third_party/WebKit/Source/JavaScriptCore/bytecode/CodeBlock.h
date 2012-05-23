@@ -1237,10 +1237,12 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
                       int location,
                       Vector<Instruction>::const_iterator&);
   void printGetByIdCacheStatus(ExecState*, int location);
+  enum CacheDumpMode { DumpCaches, DontDumpCaches };
   void printCallOp(ExecState*,
                    int location,
                    Vector<Instruction>::const_iterator&,
-                   const char* op);
+                   const char* op,
+                   CacheDumpMode);
   void printPutByIdOp(ExecState*,
                       int location,
                       Vector<Instruction>::const_iterator&,

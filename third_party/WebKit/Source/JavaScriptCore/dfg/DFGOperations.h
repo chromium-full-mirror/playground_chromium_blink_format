@@ -102,11 +102,16 @@ typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ESS)(ExecState*,
                                                            size_t,
                                                            size_t);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EZ)(ExecState*, int32_t);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EZZ)(ExecState*,
+                                                           int32_t,
+                                                           int32_t);
 typedef JSCell* DFG_OPERATION (*C_DFGOperation_E)(ExecState*);
 typedef JSCell* DFG_OPERATION (*C_DFGOperation_EC)(ExecState*, JSCell*);
 typedef JSCell* DFG_OPERATION (*C_DFGOperation_ECC)(ExecState*,
                                                     JSCell*,
                                                     JSCell*);
+typedef JSCell* DFG_OPERATION (*C_DFGOperation_EIcf)(ExecState*,
+                                                     InlineCallFrame*);
 typedef double DFG_OPERATION (*D_DFGOperation_DD)(double, double);
 typedef double DFG_OPERATION (*D_DFGOperation_ZZ)(int32_t, int32_t);
 typedef double DFG_OPERATION (*D_DFGOperation_EJ)(ExecState*, EncodedJSValue);
@@ -123,6 +128,10 @@ typedef void DFG_OPERATION (*V_DFGOperation_EAZJ)(ExecState*,
                                                   JSArray*,
                                                   int32_t,
                                                   EncodedJSValue);
+typedef void DFG_OPERATION (*V_DFGOperation_EC)(ExecState*, JSCell*);
+typedef void DFG_OPERATION (*V_DFGOperation_ECIcf)(ExecState*,
+                                                   JSCell*,
+                                                   InlineCallFrame*);
 typedef void DFG_OPERATION (*V_DFGOperation_ECJJ)(ExecState*,
                                                   JSCell*,
                                                   EncodedJSValue,
@@ -144,7 +153,6 @@ typedef void DFG_OPERATION (*V_DFGOperation_EPZJ)(ExecState*,
                                                   void*,
                                                   int32_t,
                                                   EncodedJSValue);
-typedef void DFG_OPERATION(V_DFGOperation_EC)(ExecState*, JSCell*);
 typedef void* DFG_OPERATION (*P_DFGOperation_E)(ExecState*);
 
 // These routines are provide callbacks out to C++ implementations of operations
@@ -313,13 +321,20 @@ void* DFG_OPERATION operationVirtualConstruct(ExecState*);
 void* DFG_OPERATION operationLinkConstruct(ExecState*);
 JSCell* DFG_OPERATION operationCreateActivation(ExecState*);
 JSCell* DFG_OPERATION operationCreateArguments(ExecState*);
+JSCell* DFG_OPERATION operationCreateInlinedArguments(ExecState*,
+                                                      InlineCallFrame*);
 void DFG_OPERATION
 operationTearOffActivation(ExecState*,
                            JSCell*,
                            int32_t unmodifiedArgumentsRegister);
 void DFG_OPERATION operationTearOffArguments(ExecState*, JSCell*);
-EncodedJSValue DFG_OPERATION operationGetArgumentsLength(ExecState*);
-EncodedJSValue DFG_OPERATION operationGetArgumentByVal(ExecState*, int32_t);
+void DFG_OPERATION operationTearOffInlinedArguments(ExecState*,
+                                                    JSCell*,
+                                                    InlineCallFrame*);
+EncodedJSValue DFG_OPERATION operationGetArgumentsLength(ExecState*, int32_t);
+EncodedJSValue DFG_OPERATION operationGetArgumentByVal(ExecState*,
+                                                       int32_t,
+                                                       int32_t);
 JSCell* DFG_OPERATION operationNewFunction(ExecState*, JSCell*);
 JSCell* DFG_OPERATION operationNewFunctionExpression(ExecState*, JSCell*);
 double DFG_OPERATION operationFModOnInts(int32_t, int32_t);
