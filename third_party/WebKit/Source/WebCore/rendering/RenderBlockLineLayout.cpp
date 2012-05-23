@@ -1836,7 +1836,6 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
         else if (layoutState.isFullLayout() || o->needsLayout()) {
           // Replaced elements
           toRenderBox(o)->dirtyLineBoxes(layoutState.isFullLayout());
-          o->layoutIfNeeded();
         }
       } else if (o->isText() ||
                  (o->isRenderInline() && !walker.atEndOfInline())) {
@@ -2782,6 +2781,7 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
                                 borderPaddingMarginEnd(flowBox));
     } else if (current.m_obj->isReplaced()) {
       RenderBox* replacedBox = toRenderBox(current.m_obj);
+      replacedBox->layoutIfNeeded();
 
       // Break on replaced elements if either has normal white-space.
       if ((autoWrap || RenderStyle::autoWrap(lastWS)) &&
