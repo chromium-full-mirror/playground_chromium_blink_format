@@ -65,6 +65,8 @@ class FontHolder : public WTF::RefCounted<FontHolder> {
 
   FontHolder(wxFont* font) : m_font(font) {}
 
+  ~FontHolder() { delete m_font; }
+
   wxFont* font() { return m_font; }
 
  private:
