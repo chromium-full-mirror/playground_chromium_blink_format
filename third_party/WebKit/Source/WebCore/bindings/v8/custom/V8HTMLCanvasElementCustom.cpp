@@ -89,7 +89,7 @@ v8::Handle<v8::Value> V8HTMLCanvasElement::getContextCallback(
 #endif
   CanvasRenderingContext* result = imp->getContext(contextId, attrs.get());
   if (!result)
-    return v8::Null();
+    return v8::Null(args.GetIsolate());
   if (result->is2d())
     return toV8(static_cast<CanvasRenderingContext2D*>(result),
                 args.GetIsolate());
@@ -98,7 +98,7 @@ v8::Handle<v8::Value> V8HTMLCanvasElement::getContextCallback(
     return toV8(static_cast<WebGLRenderingContext*>(result), args.GetIsolate());
 #endif
   ASSERT_NOT_REACHED();
-  return v8::Null();
+  return v8::Null(args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8HTMLCanvasElement::toDataURLCallback(
