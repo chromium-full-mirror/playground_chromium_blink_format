@@ -61,10 +61,10 @@ class PlatformTouchEvent : public PlatformEvent {
   }
 
 #if PLATFORM(EFL)
-  PlatformTouchEvent(Eina_List*,
+  PlatformTouchEvent(const Eina_List*,
                      const IntPoint,
                      PlatformEvent::Type,
-                     int metaState);
+                     PlatformEvent::Modifiers);
 #elif PLATFORM(BLACKBERRY)
   PlatformTouchEvent(BlackBerry::Platform::TouchEvent*);
 #endif
