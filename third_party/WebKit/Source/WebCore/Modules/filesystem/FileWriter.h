@@ -69,7 +69,6 @@ class FileWriter : public FileWriterBase,
 
   // ActiveDOMObject
   virtual bool canSuspend() const;
-  virtual bool hasPendingActivity() const;
   virtual void stop();
 
   // EventTarget
