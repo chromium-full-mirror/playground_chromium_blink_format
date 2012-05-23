@@ -800,6 +800,13 @@ class Settings {
     return m_requestAnimationFrameEnabled;
   }
 
+  void setNeedsDidFinishLoadOrderQuirk(bool needsQuirk) {
+    m_needsDidFinishLoadOrderQuirk = needsQuirk;
+  }
+  bool needsDidFinishLoadOrderQuirk() const {
+    return m_needsDidFinishLoadOrderQuirk;
+  }
+
 #if USE(JSC)
   static void setShouldRespectPriorityInCSSAttributeSetters(bool);
   static bool shouldRespectPriorityInCSSAttributeSetters();
@@ -970,6 +977,7 @@ class Settings {
   bool m_shouldRespectImageOrientation : 1;
   bool m_wantsBalancedSetDefersLoadingBehavior : 1;
   bool m_requestAnimationFrameEnabled : 1;
+  bool m_needsDidFinishLoadOrderQuirk : 1;
 
   Timer<Settings> m_loadsImagesAutomaticallyTimer;
   void loadsImagesAutomaticallyTimerFired(Timer<Settings>*);

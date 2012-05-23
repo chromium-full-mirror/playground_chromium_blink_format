@@ -293,6 +293,7 @@ Settings::Settings(Page* page)
       m_shouldRespectImageOrientation(false),
       m_wantsBalancedSetDefersLoadingBehavior(false),
       m_requestAnimationFrameEnabled(true),
+      m_needsDidFinishLoadOrderQuirk(false),
       m_loadsImagesAutomaticallyTimer(
           this,
           &Settings::loadsImagesAutomaticallyTimerFired),
