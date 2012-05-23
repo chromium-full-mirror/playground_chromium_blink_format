@@ -712,6 +712,14 @@ void DumpRenderTreeSupportEfl::setInteractiveFormValidationEnabled(
     corePage->settings()->setInteractiveFormValidationEnabled(enabled);
 }
 
+void DumpRenderTreeSupportEfl::setValidationMessageTimerMagnification(
+    Evas_Object* ewkView,
+    int value) {
+  WebCore::Page* corePage = EWKPrivate::corePage(ewkView);
+  if (corePage)
+    corePage->settings()->setValidationMessageTimerMagnification(value);
+}
+
 JSValueRef DumpRenderTreeSupportEfl::computedStyleIncludingVisitedInfo(
     JSContextRef context,
     JSValueRef value) {

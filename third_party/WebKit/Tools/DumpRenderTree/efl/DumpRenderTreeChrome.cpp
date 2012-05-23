@@ -262,6 +262,8 @@ void DumpRenderTreeChrome::resetDefaultsToConsistentValues() {
   DumpRenderTreeSupportEfl::clearUserStyleSheets(mainView());
   DumpRenderTreeSupportEfl::setInteractiveFormValidationEnabled(mainView(),
                                                                 true);
+  DumpRenderTreeSupportEfl::setValidationMessageTimerMagnification(mainView(),
+                                                                   -1);
   DumpRenderTreeSupportEfl::setAuthorAndUserStylesEnabled(mainView(), true);
   DumpRenderTreeSupportEfl::setCSSGridLayoutEnabled(mainView(), false);
   DumpRenderTreeSupportEfl::setSmartInsertDeleteEnabled(mainView(), false);
