@@ -34,15 +34,12 @@
 #include "WebCommon.h"
 #include "WebPrivatePtr.h"
 
-namespace WebCore {
-class SerializedScriptValue;
-}
+namespace WebCore { class SerializedScriptValue; }
 
 #if WEBKIT_USING_V8
 namespace v8 {
 class Value;
-template <class T>
-class Handle;
+template <class T> class Handle;
 }
 #endif
 
@@ -51,51 +48,49 @@ class WebString;
 
 // FIXME: Should this class be in platform?
 class WebSerializedScriptValue {
- public:
-  ~WebSerializedScriptValue() { reset(); }
+public:
+    ~WebSerializedScriptValue() { reset(); }
 
-  WebSerializedScriptValue() {}
-  WebSerializedScriptValue(const WebSerializedScriptValue& d) { assign(d); }
-  WebSerializedScriptValue& operator=(const WebSerializedScriptValue& d) {
-    assign(d);
-    return *this;
-  }
+    WebSerializedScriptValue() { }
+    WebSerializedScriptValue(const WebSerializedScriptValue& d) { assign(d); }
+    WebSerializedScriptValue& operator=(const WebSerializedScriptValue& d)
+    {
+        assign(d);
+        return *this;
+    }
 
-  WEBKIT_EXPORT static WebSerializedScriptValue fromString(const WebString&);
+    WEBKIT_EXPORT static WebSerializedScriptValue fromString(const WebString&);
 
 #if WEBKIT_USING_V8
-  WEBKIT_EXPORT static WebSerializedScriptValue serialize(
-      v8::Handle<v8::Value>);
+    WEBKIT_EXPORT static WebSerializedScriptValue serialize(v8::Handle<v8::Value>);
 #endif
 
-  // Create a WebSerializedScriptValue that represents a serialization error.
-  WEBKIT_EXPORT static WebSerializedScriptValue createInvalid();
+    // Create a WebSerializedScriptValue that represents a serialization error.
+    WEBKIT_EXPORT static WebSerializedScriptValue createInvalid();
 
-  WEBKIT_EXPORT void reset();
-  WEBKIT_EXPORT void assign(const WebSerializedScriptValue&);
+    WEBKIT_EXPORT void reset();
+    WEBKIT_EXPORT void assign(const WebSerializedScriptValue&);
 
-  bool isNull() const { return m_private.isNull(); }
+    bool isNull() const { return m_private.isNull(); }
 
-  // Returns a string representation of the WebSerializedScriptValue.
-  WEBKIT_EXPORT WebString toString() const;
+    // Returns a string representation of the WebSerializedScriptValue.
+    WEBKIT_EXPORT WebString toString() const;
 
 #if WEBKIT_USING_V8
-  // Convert the serialized value to a parsed v8 value.
-  WEBKIT_EXPORT v8::Handle<v8::Value> deserialize();
+    // Convert the serialized value to a parsed v8 value.
+    WEBKIT_EXPORT v8::Handle<v8::Value> deserialize();
 #endif
 
 #if WEBKIT_IMPLEMENTATION
-  WebSerializedScriptValue(
-      const WTF::PassRefPtr<WebCore::SerializedScriptValue>&);
-  WebSerializedScriptValue& operator=(
-      const WTF::PassRefPtr<WebCore::SerializedScriptValue>&);
-  operator WTF::PassRefPtr<WebCore::SerializedScriptValue>() const;
+    WebSerializedScriptValue(const WTF::PassRefPtr<WebCore::SerializedScriptValue>&);
+    WebSerializedScriptValue& operator=(const WTF::PassRefPtr<WebCore::SerializedScriptValue>&);
+    operator WTF::PassRefPtr<WebCore::SerializedScriptValue>() const;
 #endif
 
- private:
-  WebPrivatePtr<WebCore::SerializedScriptValue> m_private;
+private:
+    WebPrivatePtr<WebCore::SerializedScriptValue> m_private;
 };
 
-}  // namespace WebKit
+} // namespace WebKit
 
 #endif

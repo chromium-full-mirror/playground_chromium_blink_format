@@ -41,111 +41,89 @@
 #include "../../../../Platform/chromium/public/Platform.h"
 
 #ifdef WIN32
-typedef void* HANDLE;
+typedef void *HANDLE;
 #endif
 
 namespace WebKit {
 
-class WebApplicationCacheHost;        // FIXME: Does this belong in platform?
-class WebApplicationCacheHostClient;  // FIXME: Does this belong in platform?
-class WebIDBFactory;                  // FIXME: Does this belong in platform?
-class WebIDBKey;                      // FIXME: Does this belong in platform?
-class WebIDBKeyPath;                  // FIXME: Does this belong in platform?
-class WebMessagePortChannel;          // FIXME: Does this belong in platform?
-class WebPluginListBuilder;           // FIXME: Does this belong in platform?
+class WebApplicationCacheHost; // FIXME: Does this belong in platform?
+class WebApplicationCacheHostClient; // FIXME: Does this belong in platform?
+class WebIDBFactory; // FIXME: Does this belong in platform?
+class WebIDBKey; // FIXME: Does this belong in platform?
+class WebIDBKeyPath; // FIXME: Does this belong in platform?
+class WebMessagePortChannel; // FIXME: Does this belong in platform?
+class WebPluginListBuilder; // FIXME: Does this belong in platform?
 class WebSandboxSupport;
-class WebSharedWorkerRepository;  // FIXME: Does this belong in platform?
-class WebStorageNamespace;        // FIXME: Does this belong in platform?
-class WebThemeEngine;
+class WebSharedWorkerRepository; // FIXME: Does this belong in platform?
+class WebStorageNamespace; // FIXME: Does this belong in platform?
 
 // FIXME: Eventually all these API will need to move to WebKit::Platform.
 class WebKitPlatformSupport : public Platform {
- public:
-  // May return null if sandbox support is not necessary
-  virtual WebSandboxSupport* sandboxSupport() { return 0; }
+public:
+    // May return null if sandbox support is not necessary
+    virtual WebSandboxSupport* sandboxSupport() { return 0; }
 
-  // May return null on some platforms.
-  virtual WebThemeEngine* themeEngine() { return 0; }
+    // DOM Storage --------------------------------------------------
 
-  // DOM Storage --------------------------------------------------
+    // Return a LocalStorage namespace that corresponds to the following path.
+    virtual WebStorageNamespace* createLocalStorageNamespace(const WebString& path, unsigned quota) { return 0; }
 
-  // Return a LocalStorage namespace that corresponds to the following path.
-  virtual WebStorageNamespace* createLocalStorageNamespace(
-      const WebString& path,
-      unsigned quota) {
-    return 0;
-  }
 
-// HTML5 Database ------------------------------------------------------
+    // HTML5 Database ------------------------------------------------------
 
 #ifdef WIN32
-  typedef HANDLE FileHandle;
+    typedef HANDLE FileHandle;
 #else
-  typedef int FileHandle;
+    typedef int FileHandle;
 #endif
 
-  // Opens a database file; dirHandle should be 0 if the caller does not need
-  // a handle to the directory containing this file
-  virtual FileHandle databaseOpenFile(const WebString& vfsFileName,
-                                      int desiredFlags) {
-    return FileHandle();
-  }
+    // Opens a database file; dirHandle should be 0 if the caller does not need
+    // a handle to the directory containing this file
+    virtual FileHandle databaseOpenFile(
+        const WebString& vfsFileName, int desiredFlags) { return FileHandle(); }
 
-  // Deletes a database file and returns the error code
-  virtual int databaseDeleteFile(const WebString& vfsFileName, bool syncDir) {
-    return 0;
-  }
+    // Deletes a database file and returns the error code
+    virtual int databaseDeleteFile(const WebString& vfsFileName, bool syncDir) { return 0; }
 
-  // Returns the attributes of the given database file
-  virtual long databaseGetFileAttributes(const WebString& vfsFileName) {
-    return 0;
-  }
+    // Returns the attributes of the given database file
+    virtual long databaseGetFileAttributes(const WebString& vfsFileName) { return 0; }
 
-  // Returns the size of the given database file
-  virtual long long databaseGetFileSize(const WebString& vfsFileName) {
-    return 0;
-  }
+    // Returns the size of the given database file
+    virtual long long databaseGetFileSize(const WebString& vfsFileName) { return 0; }
 
-  // Returns the space available for the given origin
-  virtual long long databaseGetSpaceAvailableForOrigin(
-      const WebKit::WebString& originIdentifier) {
-    return 0;
-  }
+    // Returns the space available for the given origin
+    virtual long long databaseGetSpaceAvailableForOrigin(const WebKit::WebString& originIdentifier) { return 0; }
 
-  // Indexed Database ----------------------------------------------------
+    // Indexed Database ----------------------------------------------------
 
-  virtual WebIDBFactory* idbFactory() { return 0; }
-  virtual void createIDBKeysFromSerializedValuesAndKeyPath(
-      const WebVector<WebSerializedScriptValue>& values,
-      const WebIDBKeyPath& keyPath,
-      WebVector<WebIDBKey>& keys) {}
-  virtual WebSerializedScriptValue injectIDBKeyIntoSerializedValue(
-      const WebIDBKey& key,
-      const WebSerializedScriptValue& value,
-      const WebIDBKeyPath& keyPath) {
-    return WebSerializedScriptValue();
-  }
+    virtual WebIDBFactory* idbFactory() { return 0; }
+    virtual void createIDBKeysFromSerializedValuesAndKeyPath(const WebVector<WebSerializedScriptValue>& values,  const WebIDBKeyPath& keyPath, WebVector<WebIDBKey>& keys) { }
+    virtual WebSerializedScriptValue injectIDBKeyIntoSerializedValue(const WebIDBKey& key, const WebSerializedScriptValue& value, const WebIDBKeyPath& keyPath) { return WebSerializedScriptValue(); }
 
-  // Message Ports -------------------------------------------------------
 
-  // Creates a Message Port Channel. This can be called on any thread.
-  // The returned object should only be used on the thread it was created on.
-  virtual WebMessagePortChannel* createMessagePortChannel() { return 0; }
+    // Message Ports -------------------------------------------------------
 
-  // Plugins -------------------------------------------------------------
+    // Creates a Message Port Channel. This can be called on any thread.
+    // The returned object should only be used on the thread it was created on.
+    virtual WebMessagePortChannel* createMessagePortChannel() { return 0; }
 
-  // If refresh is true, then cached information should not be used to
-  // satisfy this call.
-  virtual void getPluginList(bool refresh, WebPluginListBuilder*) {}
 
-  // Shared Workers ------------------------------------------------------
+    // Plugins -------------------------------------------------------------
 
-  virtual WebSharedWorkerRepository* sharedWorkerRepository() { return 0; }
+    // If refresh is true, then cached information should not be used to
+    // satisfy this call.
+    virtual void getPluginList(bool refresh, WebPluginListBuilder*) { }
 
- protected:
-  ~WebKitPlatformSupport() {}
+
+    // Shared Workers ------------------------------------------------------
+
+    virtual WebSharedWorkerRepository* sharedWorkerRepository() { return 0; }
+
+
+protected:
+    ~WebKitPlatformSupport() { }
 };
 
-}  // namespace WebKit
+} // namespace WebKit
 
 #endif

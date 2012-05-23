@@ -37,11 +37,11 @@
 namespace WebKit {
 
 struct WebFontFamily {
-  WebCString name;
-  bool isBold;
-  bool isItalic;
+    WebCString name;
+    bool isBold;
+    bool isItalic;
 };
 
-}  // namespace WebKit
+} // namespace WebKit
 
-#endif  // WebFontFamily_h
+#endif // WebFontFamily_h

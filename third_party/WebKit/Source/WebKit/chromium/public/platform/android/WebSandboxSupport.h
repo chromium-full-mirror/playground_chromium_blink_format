@@ -35,9 +35,9 @@ namespace WebKit {
 
 // Empty class, as we need it to compile.
 class WebSandboxSupport {
- public:
+public:
 };
 
-}  // namespace WebKit
+} // namespace WebKit
 
 #endif
