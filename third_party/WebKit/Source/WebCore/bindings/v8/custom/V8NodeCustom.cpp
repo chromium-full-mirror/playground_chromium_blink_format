@@ -81,7 +81,7 @@ v8::Handle<v8::Value> V8Node::insertBeforeCallback(const v8::Arguments& args) {
     return V8Proxy::setDOMException(ec, args.GetIsolate());
   if (success)
     return args[0];
-  return v8::Null();
+  return v8::Null(args.GetIsolate());
 }
 
 // This function is customized to take advantage of the optional 4th argument:
@@ -102,7 +102,7 @@ v8::Handle<v8::Value> V8Node::replaceChildCallback(const v8::Arguments& args) {
     return V8Proxy::setDOMException(ec, args.GetIsolate());
   if (success)
     return args[1];
-  return v8::Null();
+  return v8::Null(args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8Node::removeChildCallback(const v8::Arguments& args) {
@@ -118,7 +118,7 @@ v8::Handle<v8::Value> V8Node::removeChildCallback(const v8::Arguments& args) {
     return V8Proxy::setDOMException(ec, args.GetIsolate());
   if (success)
     return args[0];
-  return v8::Null();
+  return v8::Null(args.GetIsolate());
 }
 
 // This function is customized to take advantage of the optional 4th argument:
@@ -136,14 +136,14 @@ v8::Handle<v8::Value> V8Node::appendChildCallback(const v8::Arguments& args) {
     return V8Proxy::setDOMException(ec, args.GetIsolate());
   if (success)
     return args[0];
-  return v8::Null();
+  return v8::Null(args.GetIsolate());
 }
 
 v8::Handle<v8::Value> toV8Slow(Node* impl,
                                v8::Isolate* isolate,
                                bool forceNewObject) {
   if (!impl)
-    return v8::Null();
+    return v8::Null(isolate);
 
   if (!forceNewObject) {
     v8::Handle<v8::Value> wrapper = V8DOMWrapper::getCachedWrapper(impl);

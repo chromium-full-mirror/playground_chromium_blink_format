@@ -65,7 +65,7 @@ v8::Handle<v8::Value> V8PopStateEvent::stateAccessorGetter(
 
   History* history = event->history();
   if (!history || !event->serializedState())
-    return cacheState(info.Holder(), v8::Null());
+    return cacheState(info.Holder(), v8::Null(info.GetIsolate()));
 
   // There's no cached value from a previous invocation, nor a state value was
   // provided by the
