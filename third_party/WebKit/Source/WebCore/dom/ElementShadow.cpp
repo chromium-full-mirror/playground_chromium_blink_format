@@ -38,7 +38,7 @@
 
 namespace WebCore {
 
-ElementShadow::ElementShadow() : m_needsRedistributing(false) {}
+ElementShadow::ElementShadow() {}
 
 ElementShadow::~ElementShadow() {
   removeAllShadowRoots();
@@ -200,7 +200,7 @@ void ElementShadow::recalcStyle(Node::StyleChange change) {
     styleResolver->popParentShadowRoot(youngest);
   }
 
-  clearNeedsRedistributing();
+  m_distributor.clearNeedsRedistributing();
   for (ShadowRoot* root = youngestShadowRoot(); root;
        root = root->olderShadowRoot()) {
     root->clearNeedsStyleRecalc();
@@ -209,7 +209,7 @@ void ElementShadow::recalcStyle(Node::StyleChange change) {
 }
 
 bool ElementShadow::needsRedistributing() {
-  return m_needsRedistributing ||
+  return m_distributor.needsRedistributing() ||
          (youngestShadowRoot() && youngestShadowRoot()->hasInsertionPoint());
 }
 
@@ -225,8 +225,7 @@ void ElementShadow::hostChildrenChanged() {
 }
 
 void ElementShadow::setNeedsRedistributing() {
-  m_needsRedistributing = true;
-
+  m_distributor.setNeedsRedistributing();
   host()->setNeedsStyleRecalc();
 }
 

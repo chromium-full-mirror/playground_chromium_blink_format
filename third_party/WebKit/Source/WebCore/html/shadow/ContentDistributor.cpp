@@ -33,7 +33,8 @@
 
 namespace WebCore {
 
-ContentDistributor::ContentDistributor() : m_phase(Prevented) {}
+ContentDistributor::ContentDistributor()
+    : m_phase(Prevented), m_needsRedistributing(false) {}
 
 ContentDistributor::~ContentDistributor() {
   ASSERT(m_pool.isEmpty());
