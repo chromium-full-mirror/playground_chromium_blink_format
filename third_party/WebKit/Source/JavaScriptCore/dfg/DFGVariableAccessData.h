@@ -51,12 +51,13 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
     clearVotes();
   }
 
-  VariableAccessData(VirtualRegister local)
+  VariableAccessData(VirtualRegister local, bool isCaptured)
       : m_local(local),
         m_prediction(PredictNone),
         m_argumentAwarePrediction(PredictNone),
         m_flags(0),
-        m_doubleFormatState(EmptyDoubleFormatState) {
+        m_doubleFormatState(EmptyDoubleFormatState),
+        m_isCaptured(isCaptured) {
     clearVotes();
   }
 
@@ -66,6 +67,16 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
   }
 
   int operand() { return static_cast<int>(local()); }
+
+  bool mergeIsCaptured(bool isCaptured) {
+    bool newIsCaptured = m_isCaptured | isCaptured;
+    if (newIsCaptured == m_isCaptured)
+      return false;
+    m_isCaptured = newIsCaptured;
+    return true;
+  }
+
+  bool isCaptured() { return m_isCaptured; }
 
   bool predict(PredictedType prediction) {
     VariableAccessData* self = find();
@@ -197,6 +208,8 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
 
   float m_votes[2];
   DoubleFormatState m_doubleFormatState;
+
+  bool m_isCaptured;
 };
 }
 }  // namespace JSC::DFG

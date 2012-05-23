@@ -873,7 +873,7 @@ class PredictionPropagationPhase : public Phase {
       if (!variableAccessData->isRoot())
         continue;
       if (operandIsArgument(variableAccessData->local()) ||
-          m_graph.isCaptured(variableAccessData->local()))
+          variableAccessData->isCaptured())
         continue;
       m_changed |= variableAccessData->tallyVotesForShouldUseDoubleFormat();
     }
@@ -884,7 +884,7 @@ class PredictionPropagationPhase : public Phase {
       if (!variableAccessData->isRoot())
         continue;
       if (operandIsArgument(variableAccessData->local()) ||
-          m_graph.isCaptured(variableAccessData->local()))
+          variableAccessData->isCaptured())
         continue;
       m_changed |= variableAccessData->makePredictionForDoubleFormat();
     }
