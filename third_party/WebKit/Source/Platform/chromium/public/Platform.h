@@ -36,7 +36,6 @@
 #include "WebData.h"
 #include "WebGamepads.h"
 #include "WebGraphicsContext3D.h"
-#include "WebLocalizedString.h"
 #include "WebString.h"
 
 namespace WebKit {
@@ -47,7 +46,6 @@ class WebClipboard;
 class WebCookieJar;
 class WebFileSystem;
 class WebFileUtilities;
-class WebLocalizedString;
 class WebMediaStreamCenter;
 class WebMediaStreamCenterClient;
 class WebMimeRegistry;
@@ -172,22 +170,6 @@ class Platform {
                              double responseTime,
                              const char* data,
                              size_t dataSize) {}
-
-  // Resources -----------------------------------------------------------
-
-  // Returns a localized string resource (with substitution parameters).
-  virtual WebString queryLocalizedString(WebLocalizedString::Name) {
-    return WebString();
-  }
-  virtual WebString queryLocalizedString(WebLocalizedString::Name,
-                                         const WebString& parameter) {
-    return WebString();
-  }
-  virtual WebString queryLocalizedString(WebLocalizedString::Name,
-                                         const WebString& parameter1,
-                                         const WebString& parameter2) {
-    return WebString();
-  }
 
   // Threads -------------------------------------------------------
 
