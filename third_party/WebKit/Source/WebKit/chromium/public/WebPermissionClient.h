@@ -132,6 +132,11 @@ class WebPermissionClient {
     return defaultValue;
   }
 
+  // Controls whether enabling Web Components API for this frame.
+  virtual bool allowWebComponents(WebFrame*, bool defaultValue) {
+    return defaultValue;
+  }
+
   // Notifies the client that the frame would have instantiated a plug-in if
   // plug-ins were enabled.
   virtual void didNotAllowPlugins(WebFrame*) {}
