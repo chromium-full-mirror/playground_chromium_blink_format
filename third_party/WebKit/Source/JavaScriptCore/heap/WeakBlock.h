@@ -61,6 +61,8 @@ class WeakBlock : public DoublyLinkedListNode<WeakBlock> {
 
   static WeakImpl* asWeakImpl(FreeCell*);
 
+  bool isEmpty();
+
   void sweep();
   const SweepResult& sweepResult();
   SweepResult takeSweepResult();
@@ -144,6 +146,10 @@ inline void WeakBlock::addToFreeList(FreeCell** freeList, WeakImpl* weakImpl) {
          (char*)freeCell < (char*)this + blockSize);
   freeCell->next = *freeList;
   *freeList = freeCell;
+}
+
+inline bool WeakBlock::isEmpty() {
+  return !m_sweepResult.isNull() && m_sweepResult.blockIsFree;
 }
 
 }  // namespace JSC

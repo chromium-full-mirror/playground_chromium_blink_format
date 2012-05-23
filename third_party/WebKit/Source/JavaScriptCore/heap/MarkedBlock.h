@@ -142,7 +142,7 @@ class MarkedBlock : public HeapBlock {
 
   void clearMarks();
   size_t markCount();
-  bool markCountIsZero();  // Faster than markCount().
+  bool isEmpty();
 
   size_t cellSize();
   bool cellsNeedDestruction();
@@ -267,7 +267,7 @@ inline size_t MarkedBlock::markCount() {
   return m_marks.count();
 }
 
-inline bool MarkedBlock::markCountIsZero() {
+inline bool MarkedBlock::isEmpty() {
   return m_marks.isEmpty();
 }
 
@@ -398,7 +398,7 @@ void MarkedBlock::gatherDirtyCells(DirtyCellVector& dirtyCells) {
   // blocks twice during GC.
   m_state = Marked;
 
-  if (markCountIsZero())
+  if (isEmpty())
     return;
 
   size_t cellSize = this->cellSize();
