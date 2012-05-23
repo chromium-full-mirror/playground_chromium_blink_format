@@ -65,9 +65,7 @@ PassRefPtr<Node> NamedNodeMap::removeNamedItem(const String& name,
     ec = NOT_FOUND_ERR;
     return 0;
   }
-  RefPtr<Attr> removedAttr = m_element->detachAttribute(index);
-  m_element->removeAttribute(index);
-  return removedAttr.release();
+  return m_element->detachAttribute(index);
 }
 
 PassRefPtr<Node> NamedNodeMap::removeNamedItemNS(const String& namespaceURI,
@@ -79,9 +77,7 @@ PassRefPtr<Node> NamedNodeMap::removeNamedItemNS(const String& namespaceURI,
     ec = NOT_FOUND_ERR;
     return 0;
   }
-  RefPtr<Attr> removedAttr = m_element->detachAttribute(index);
-  m_element->removeAttribute(index);
-  return removedAttr.release();
+  return m_element->detachAttribute(index);
 }
 
 PassRefPtr<Node> NamedNodeMap::setNamedItem(Node* node, ExceptionCode& ec) {
