@@ -31,6 +31,12 @@
 #include "IntPoint.h"
 #include <wtf/MathExtras.h>
 
+#if PLATFORM(QT)
+QT_BEGIN_NAMESPACE
+class QSizeF;
+QT_END_NAMESPACE
+#endif
+
 #if PLATFORM(BLACKBERRY)
 namespace BlackBerry {
 namespace Platform {
@@ -106,6 +112,11 @@ class FloatSize {
   }
 
   FloatSize transposedSize() const { return FloatSize(m_height, m_width); }
+
+#if PLATFORM(QT)
+  FloatSize(const QSizeF&);
+  operator QSizeF() const;
+#endif
 
 #if PLATFORM(BLACKBERRY)
   FloatSize(const BlackBerry::Platform::FloatSize&);
