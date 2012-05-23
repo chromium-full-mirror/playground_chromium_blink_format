@@ -29,7 +29,7 @@
 
 namespace WebCore {
 
-class StyleSheetInternal;
+class StyleSheetContents;
 
 // FIXME: The current CSSValue and subclasses should be turned into internal
 // types (StyleValue).
@@ -129,7 +129,7 @@ class CSSValue : public RefCounted<CSSValue> {
 
   PassRefPtr<CSSValue> cloneForCSSOM() const;
 
-  void addSubresourceStyleURLs(ListHashSet<KURL>&, const StyleSheetInternal*);
+  void addSubresourceStyleURLs(ListHashSet<KURL>&, const StyleSheetContents*);
 
  protected:
   static const size_t ClassTypeBits = 5;

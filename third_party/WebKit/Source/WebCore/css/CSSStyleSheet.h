@@ -47,28 +47,28 @@ class StyleRuleImport;
 
 typedef int ExceptionCode;
 
-class StyleSheetInternal : public RefCounted<StyleSheetInternal> {
+class StyleSheetContents : public RefCounted<StyleSheetContents> {
  public:
-  static PassRefPtr<StyleSheetInternal> create(
+  static PassRefPtr<StyleSheetContents> create(
       const CSSParserContext& context = CSSParserContext(CSSStrictMode)) {
-    return adoptRef(new StyleSheetInternal(0, String(), KURL(), context));
+    return adoptRef(new StyleSheetContents(0, String(), KURL(), context));
   }
-  static PassRefPtr<StyleSheetInternal> create(
+  static PassRefPtr<StyleSheetContents> create(
       const String& originalURL,
       const KURL& finalURL,
       const CSSParserContext& context) {
-    return adoptRef(new StyleSheetInternal(0, originalURL, finalURL, context));
+    return adoptRef(new StyleSheetContents(0, originalURL, finalURL, context));
   }
-  static PassRefPtr<StyleSheetInternal> create(
+  static PassRefPtr<StyleSheetContents> create(
       StyleRuleImport* ownerRule,
       const String& originalURL,
       const KURL& finalURL,
       const CSSParserContext& context) {
     return adoptRef(
-        new StyleSheetInternal(ownerRule, originalURL, finalURL, context));
+        new StyleSheetContents(ownerRule, originalURL, finalURL, context));
   }
 
-  ~StyleSheetInternal();
+  ~StyleSheetContents();
 
   const CSSParserContext& parserContext() const { return m_parserContext; }
 
@@ -85,7 +85,7 @@ class StyleSheetInternal : public RefCounted<StyleSheetInternal> {
   void checkLoaded();
   void startLoadingDynamicSheet();
 
-  StyleSheetInternal* rootStyleSheet() const;
+  StyleSheetContents* rootStyleSheet() const;
   Node* singleOwnerNode() const;
   Document* singleOwnerDocument() const;
 
@@ -124,7 +124,7 @@ class StyleSheetInternal : public RefCounted<StyleSheetInternal> {
 
   void notifyLoadedSheet(const CachedCSSStyleSheet*);
 
-  StyleSheetInternal* parentStyleSheet() const;
+  StyleSheetContents* parentStyleSheet() const;
   StyleRuleImport* ownerRule() const { return m_ownerRule; }
   void clearOwnerRule() { m_ownerRule = 0; }
 
@@ -146,8 +146,8 @@ class StyleSheetInternal : public RefCounted<StyleSheetInternal> {
   bool wrapperInsertRule(PassRefPtr<StyleRuleBase>, unsigned index);
   void wrapperDeleteRule(unsigned index);
 
-  PassRefPtr<StyleSheetInternal> copy() const {
-    return adoptRef(new StyleSheetInternal(*this));
+  PassRefPtr<StyleSheetContents> copy() const {
+    return adoptRef(new StyleSheetContents(*this));
   }
 
   void registerClient(CSSStyleSheet*);
@@ -162,11 +162,11 @@ class StyleSheetInternal : public RefCounted<StyleSheetInternal> {
   void removedFromMemoryCache();
 
  private:
-  StyleSheetInternal(StyleRuleImport* ownerRule,
+  StyleSheetContents(StyleRuleImport* ownerRule,
                      const String& originalURL,
                      const KURL& baseURL,
                      const CSSParserContext&);
-  StyleSheetInternal(const StyleSheetInternal&);
+  StyleSheetContents(const StyleSheetContents&);
 
   void clearCharsetRule();
 
@@ -196,11 +196,11 @@ class StyleSheetInternal : public RefCounted<StyleSheetInternal> {
 
 class CSSStyleSheet : public StyleSheet {
  public:
-  static RefPtr<CSSStyleSheet> create(PassRefPtr<StyleSheetInternal> sheet,
+  static RefPtr<CSSStyleSheet> create(PassRefPtr<StyleSheetContents> sheet,
                                       CSSImportRule* ownerRule = 0) {
     return adoptRef(new CSSStyleSheet(sheet, ownerRule));
   }
-  static RefPtr<CSSStyleSheet> create(PassRefPtr<StyleSheetInternal> sheet,
+  static RefPtr<CSSStyleSheet> create(PassRefPtr<StyleSheetContents> sheet,
                                       Node* ownerNode) {
     return adoptRef(new CSSStyleSheet(sheet, ownerNode));
   }
@@ -212,7 +212,7 @@ class CSSStyleSheet : public StyleSheet {
   virtual CSSStyleSheet* parentStyleSheet() const OVERRIDE;
   virtual Node* ownerNode() const OVERRIDE { return m_ownerNode; }
   virtual MediaList* media() const OVERRIDE;
-  virtual String href() const OVERRIDE { return m_internal->originalURL(); }
+  virtual String href() const OVERRIDE { return m_contents->originalURL(); }
   virtual String title() const OVERRIDE { return m_title; }
   virtual bool disabled() const OVERRIDE { return m_isDisabled; }
   virtual void setDisabled(bool) OVERRIDE;
@@ -236,8 +236,8 @@ class CSSStyleSheet : public StyleSheet {
 
   virtual void clearOwnerNode() OVERRIDE { m_ownerNode = 0; }
   virtual CSSImportRule* ownerRule() const OVERRIDE { return m_ownerRule; }
-  virtual KURL baseURL() const OVERRIDE { return m_internal->baseURL(); }
-  virtual bool isLoading() const OVERRIDE { return m_internal->isLoading(); }
+  virtual KURL baseURL() const OVERRIDE { return m_contents->baseURL(); }
+  virtual bool isLoading() const OVERRIDE { return m_contents->isLoading(); }
 
   void clearOwnerRule() { m_ownerRule = 0; }
   Document* ownerDocument() const;
@@ -264,16 +264,16 @@ class CSSStyleSheet : public StyleSheet {
   void clearChildRuleCSSOMWrappers();
   void reattachChildRuleCSSOMWrappers();
 
-  StyleSheetInternal* internal() const { return m_internal.get(); }
+  StyleSheetContents* contents() const { return m_contents.get(); }
 
  private:
-  CSSStyleSheet(PassRefPtr<StyleSheetInternal>, CSSImportRule* ownerRule);
-  CSSStyleSheet(PassRefPtr<StyleSheetInternal>, Node* ownerNode);
+  CSSStyleSheet(PassRefPtr<StyleSheetContents>, CSSImportRule* ownerRule);
+  CSSStyleSheet(PassRefPtr<StyleSheetContents>, Node* ownerNode);
 
   virtual bool isCSSStyleSheet() const { return true; }
   virtual String type() const { return "text/css"; }
 
-  RefPtr<StyleSheetInternal> m_internal;
+  RefPtr<StyleSheetContents> m_contents;
   bool m_isDisabled;
   String m_title;
   RefPtr<MediaQuerySet> m_mediaQueries;

@@ -60,7 +60,7 @@ String CSSReflectValue::customCssText() const {
 
 void CSSReflectValue::addSubresourceStyleURLs(
     ListHashSet<KURL>& urls,
-    const StyleSheetInternal* styleSheet) {
+    const StyleSheetContents* styleSheet) {
   if (m_mask)
     m_mask->addSubresourceStyleURLs(urls, styleSheet);
 }

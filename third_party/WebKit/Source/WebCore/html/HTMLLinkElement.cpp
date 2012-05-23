@@ -321,7 +321,7 @@ void HTMLLinkElement::setCSSStyleSheet(
   CSSParserContext parserContext(document(), baseURL, charset);
 
 #if ENABLE(PARSED_STYLE_SHEET_CACHING)
-  if (RefPtr<StyleSheetInternal> restoredSheet =
+  if (RefPtr<StyleSheetContents> restoredSheet =
           const_cast<CachedCSSStyleSheet*>(cachedStyleSheet)
               ->restoreParsedStyleSheet(parserContext)) {
     ASSERT(restoredSheet->isCacheable());
@@ -339,8 +339,8 @@ void HTMLLinkElement::setCSSStyleSheet(
   }
 #endif
 
-  RefPtr<StyleSheetInternal> styleSheet =
-      StyleSheetInternal::create(href, baseURL, parserContext);
+  RefPtr<StyleSheetContents> styleSheet =
+      StyleSheetContents::create(href, baseURL, parserContext);
 
   m_sheet = CSSStyleSheet::create(styleSheet, this);
   m_sheet->setMediaQueries(
@@ -366,7 +366,7 @@ bool HTMLLinkElement::styleSheetIsLoading() const {
     return true;
   if (!m_sheet)
     return false;
-  return m_sheet->internal()->isLoading();
+  return m_sheet->contents()->isLoading();
 }
 
 void HTMLLinkElement::linkLoaded() {
@@ -448,7 +448,7 @@ void HTMLLinkElement::addSubresourceAttributeURLs(
 
   // Walk the URLs linked by the linked-to stylesheet.
   if (CSSStyleSheet* styleSheet = const_cast<HTMLLinkElement*>(this)->sheet())
-    styleSheet->internal()->addSubresourceStyleURLs(urls);
+    styleSheet->contents()->addSubresourceStyleURLs(urls);
 }
 
 void HTMLLinkElement::addPendingSheet(PendingSheetType type) {

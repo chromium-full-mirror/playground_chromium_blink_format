@@ -101,7 +101,7 @@ CSSValue::Type CSSValue::cssValueType() const {
 }
 
 void CSSValue::addSubresourceStyleURLs(ListHashSet<KURL>& urls,
-                                       const StyleSheetInternal* styleSheet) {
+                                       const StyleSheetContents* styleSheet) {
   // This should get called for internal instances only.
   ASSERT(!isCSSOMSafe());
 

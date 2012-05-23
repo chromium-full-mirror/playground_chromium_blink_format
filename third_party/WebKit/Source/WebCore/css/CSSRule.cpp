@@ -158,7 +158,7 @@ void CSSRule::reattach(StyleRuleBase* rule) {
 
 const CSSParserContext& CSSRule::parserContext() const {
   CSSStyleSheet* styleSheet = parentStyleSheet();
-  return styleSheet ? styleSheet->internal()->parserContext()
+  return styleSheet ? styleSheet->contents()->parserContext()
                     : strictCSSParserContext();
 }
 

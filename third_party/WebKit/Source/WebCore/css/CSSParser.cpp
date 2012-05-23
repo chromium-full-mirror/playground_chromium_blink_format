@@ -299,7 +299,7 @@ void CSSParser::setupParser(const char* prefix,
   resetRuleBodyMarks();
 }
 
-void CSSParser::parseSheet(StyleSheetInternal* sheet,
+void CSSParser::parseSheet(StyleSheetContents* sheet,
                            const String& string,
                            int startLineNumber,
                            StyleRuleRangeMap* ruleRangeMap) {
@@ -319,7 +319,7 @@ void CSSParser::parseSheet(StyleSheetInternal* sheet,
   m_rule = 0;
 }
 
-PassRefPtr<StyleRuleBase> CSSParser::parseRule(StyleSheetInternal* sheet,
+PassRefPtr<StyleRuleBase> CSSParser::parseRule(StyleSheetContents* sheet,
                                                const String& string) {
   setStyleSheet(sheet);
   m_allowNamespaceDeclarations = false;
@@ -329,7 +329,7 @@ PassRefPtr<StyleRuleBase> CSSParser::parseRule(StyleSheetInternal* sheet,
 }
 
 PassRefPtr<StyleKeyframe> CSSParser::parseKeyframeRule(
-    StyleSheetInternal* sheet,
+    StyleSheetContents* sheet,
     const String& string) {
   setStyleSheet(sheet);
   setupParser("@-webkit-keyframe-rule{ ", string, "} ");
@@ -1092,7 +1092,7 @@ bool CSSParser::parseValue(StylePropertySet* declaration,
                            const String& string,
                            bool important,
                            CSSParserMode cssParserMode,
-                           StyleSheetInternal* contextStyleSheet) {
+                           StyleSheetContents* contextStyleSheet) {
   ASSERT(!string.isEmpty());
   if (parseSimpleLengthValue(declaration, propertyID, string, important,
                              cssParserMode))
@@ -1118,7 +1118,7 @@ bool CSSParser::parseValue(StylePropertySet* declaration,
                            CSSPropertyID propertyID,
                            const String& string,
                            bool important,
-                           StyleSheetInternal* contextStyleSheet) {
+                           StyleSheetContents* contextStyleSheet) {
   setStyleSheet(contextStyleSheet);
 
   setupParser("@-webkit-value{", string, "} ");
@@ -1197,7 +1197,7 @@ bool CSSParser::parseSystemColor(RGBA32& color,
 
 void CSSParser::parseSelector(const String& string,
                               CSSSelectorList& selectorList) {
-  RefPtr<StyleSheetInternal> dummyStyleSheet = StyleSheetInternal::create();
+  RefPtr<StyleSheetContents> dummyStyleSheet = StyleSheetContents::create();
   setStyleSheet(dummyStyleSheet.get());
   m_selectorListForParseSelector = &selectorList;
 
@@ -1215,7 +1215,7 @@ void CSSParser::parseSelector(const String& string,
 bool CSSParser::parseDeclaration(StylePropertySet* declaration,
                                  const String& string,
                                  RefPtr<CSSStyleSourceData>* styleSourceData,
-                                 StyleSheetInternal* contextStyleSheet) {
+                                 StyleSheetContents* contextStyleSheet) {
   // Length of the "@-webkit-decls{" prefix.
   static const unsigned prefixLength = 15;
 
@@ -1333,7 +1333,7 @@ void CSSParser::clearProperties() {
   m_hasFontFaceOnlyValues = false;
 }
 
-void CSSParser::setStyleSheet(StyleSheetInternal* styleSheet) {
+void CSSParser::setStyleSheet(StyleSheetContents* styleSheet) {
   m_styleSheet = styleSheet;
 }
 
@@ -7824,7 +7824,7 @@ bool CSSParser::cssGridLayoutEnabled() const {
 }
 
 bool CSSParser::parseFlowThread(const String& flowName) {
-  RefPtr<StyleSheetInternal> dummyStyleSheet = StyleSheetInternal::create();
+  RefPtr<StyleSheetContents> dummyStyleSheet = StyleSheetContents::create();
   setStyleSheet(dummyStyleSheet.get());
 
   setupParser("@-webkit-decls{-webkit-flow-into:", flowName, "}");

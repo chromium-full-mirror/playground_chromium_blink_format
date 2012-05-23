@@ -105,7 +105,7 @@ void WebKitCSSKeyframesRule::insertRule(const String& ruleText) {
   CSSParser parser(parserContext());
   CSSStyleSheet* styleSheet = parentStyleSheet();
   RefPtr<StyleKeyframe> keyframe = parser.parseKeyframeRule(
-      styleSheet ? styleSheet->internal() : 0, ruleText);
+      styleSheet ? styleSheet->contents() : 0, ruleText);
   if (!keyframe)
     return;
 

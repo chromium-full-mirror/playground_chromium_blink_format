@@ -164,7 +164,7 @@ void ElementAttributeData::updateInlineStyleAvoidingMutation(
         element->isHTMLElement() && !element->document()->inQuirksMode()));
   }
   m_inlineStyleDecl->parseDeclaration(
-      text, element->document()->elementSheet()->internal());
+      text, element->document()->elementSheet()->contents());
 }
 
 void ElementAttributeData::destroyInlineStyle(StyledElement* element) {

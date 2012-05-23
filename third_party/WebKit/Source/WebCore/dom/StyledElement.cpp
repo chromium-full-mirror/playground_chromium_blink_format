@@ -218,7 +218,7 @@ bool StyledElement::setInlineStyleProperty(CSSPropertyID propertyID,
                                            bool important) {
   bool changes =
       ensureAttributeData()->ensureMutableInlineStyle(this)->setProperty(
-          propertyID, value, important, document()->elementSheet()->internal());
+          propertyID, value, important, document()->elementSheet()->contents());
   if (changes)
     inlineStyleChanged();
   return changes;
@@ -239,7 +239,7 @@ void StyledElement::addSubresourceAttributeURLs(ListHashSet<KURL>& urls) const {
   if (StylePropertySet* inlineStyle =
           attributeData() ? attributeData()->inlineStyle() : 0)
     inlineStyle->addSubresourceStyleURLs(
-        urls, document()->elementSheet()->internal());
+        urls, document()->elementSheet()->contents());
 }
 
 static inline bool attributeNameSort(
@@ -369,6 +369,6 @@ void StyledElement::addPropertyToAttributeStyle(StylePropertySet* style,
                                                 CSSPropertyID propertyID,
                                                 const String& value) {
   style->setProperty(propertyID, value, false,
-                     document()->elementSheet()->internal());
+                     document()->elementSheet()->contents());
 }
 }

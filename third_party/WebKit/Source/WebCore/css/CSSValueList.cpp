@@ -132,7 +132,7 @@ String CSSValueList::customCssText() const {
 
 void CSSValueList::addSubresourceStyleURLs(
     ListHashSet<KURL>& urls,
-    const StyleSheetInternal* styleSheet) {
+    const StyleSheetContents* styleSheet) {
   size_t size = m_values.size();
   for (size_t i = 0; i < size; ++i)
     m_values[i]->addSubresourceStyleURLs(urls, styleSheet);

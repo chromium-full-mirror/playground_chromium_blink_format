@@ -529,7 +529,7 @@ bool StylePropertySet::isPropertyImplicit(CSSPropertyID propertyID) const {
 bool StylePropertySet::setProperty(CSSPropertyID propertyID,
                                    const String& value,
                                    bool important,
-                                   StyleSheetInternal* contextStyleSheet) {
+                                   StyleSheetContents* contextStyleSheet) {
   // Setting the value to an empty string just removes the property in both IE
   // and Gecko.
   // Setting it to null seems to produce less consistent results, but we treat
@@ -585,7 +585,7 @@ bool StylePropertySet::setProperty(CSSPropertyID propertyID,
 }
 
 void StylePropertySet::parseDeclaration(const String& styleDeclaration,
-                                        StyleSheetInternal* contextStyleSheet) {
+                                        StyleSheetContents* contextStyleSheet) {
   m_properties.clear();
 
   CSSParserContext context(cssParserMode());
@@ -854,7 +854,7 @@ void StylePropertySet::merge(const StylePropertySet* other,
 
 void StylePropertySet::addSubresourceStyleURLs(
     ListHashSet<KURL>& urls,
-    StyleSheetInternal* contextStyleSheet) {
+    StyleSheetContents* contextStyleSheet) {
   size_t size = m_properties.size();
   for (size_t i = 0; i < size; ++i)
     m_properties[i].value()->addSubresourceStyleURLs(urls, contextStyleSheet);

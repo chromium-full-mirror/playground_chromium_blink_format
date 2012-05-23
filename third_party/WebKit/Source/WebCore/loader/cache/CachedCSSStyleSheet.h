@@ -34,7 +34,7 @@ namespace WebCore {
 
 class CachedResourceClient;
 class SharedBuffer;
-class StyleSheetInternal;
+class StyleSheetContents;
 class TextResourceDecoder;
 struct CSSParserContext;
 
@@ -59,9 +59,9 @@ class CachedCSSStyleSheet : public CachedResource {
 
   void checkNotify();
 
-  PassRefPtr<StyleSheetInternal> restoreParsedStyleSheet(
+  PassRefPtr<StyleSheetContents> restoreParsedStyleSheet(
       const CSSParserContext&);
-  void saveParsedStyleSheet(PassRefPtr<StyleSheetInternal>);
+  void saveParsedStyleSheet(PassRefPtr<StyleSheetContents>);
 
  private:
   bool canUseSheet(bool enforceMIMEType, bool* hasValidMIMEType) const;
@@ -71,7 +71,7 @@ class CachedCSSStyleSheet : public CachedResource {
   RefPtr<TextResourceDecoder> m_decoder;
   String m_decodedSheetText;
 
-  RefPtr<StyleSheetInternal> m_parsedStyleSheetCache;
+  RefPtr<StyleSheetContents> m_parsedStyleSheetCache;
 };
 }
 

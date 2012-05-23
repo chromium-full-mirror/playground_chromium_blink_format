@@ -130,7 +130,7 @@ class SegmentedString;
 class Settings;
 class StyleResolver;
 class StyleSheet;
-class StyleSheetInternal;
+class StyleSheetContents;
 class StyleSheetList;
 class Text;
 class TextResourceDecoder;
@@ -745,7 +745,7 @@ class Document : public ContainerNode,
   const Vector<RefPtr<CSSStyleSheet>>* documentUserSheets() const {
     return m_userSheets.get();
   }
-  void addUserSheet(PassRefPtr<StyleSheetInternal> userSheet);
+  void addUserSheet(PassRefPtr<StyleSheetContents> userSheet);
 
   CSSStyleSheet* elementSheet();
 
@@ -1399,7 +1399,7 @@ class Document : public ContainerNode,
 
   bool updateActiveStylesheets(StyleResolverUpdateFlag);
   void collectActiveStylesheets(Vector<RefPtr<StyleSheet>>&);
-  bool testAddedStylesheetRequiresStyleRecalc(StyleSheetInternal*);
+  bool testAddedStylesheetRequiresStyleRecalc(StyleSheetContents*);
   void analyzeStylesheetChange(StyleResolverUpdateFlag,
                                const Vector<RefPtr<StyleSheet>>& newStylesheets,
                                bool& requiresStyleResolverReset,

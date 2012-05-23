@@ -168,7 +168,7 @@ void CachedCSSStyleSheet::destroyDecodedData() {
   setDecodedSize(0);
 }
 
-PassRefPtr<StyleSheetInternal> CachedCSSStyleSheet::restoreParsedStyleSheet(
+PassRefPtr<StyleSheetContents> CachedCSSStyleSheet::restoreParsedStyleSheet(
     const CSSParserContext& context) {
   if (!m_parsedStyleSheetCache)
     return 0;
@@ -186,7 +186,7 @@ PassRefPtr<StyleSheetInternal> CachedCSSStyleSheet::restoreParsedStyleSheet(
 }
 
 void CachedCSSStyleSheet::saveParsedStyleSheet(
-    PassRefPtr<StyleSheetInternal> sheet) {
+    PassRefPtr<StyleSheetContents> sheet) {
   ASSERT(sheet && sheet->isCacheable());
 
   if (m_parsedStyleSheetCache)

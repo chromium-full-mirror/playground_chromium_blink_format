@@ -84,7 +84,7 @@ class StyleRulePage;
 class StyleRuleRegion;
 class StyleShader;
 class StyleSheet;
-class StyleSheetInternal;
+class StyleSheetContents;
 class StyleSheetList;
 class StyledElement;
 class WebKitCSSFilterValue;
@@ -186,7 +186,7 @@ class StyleResolver {
   // selectors only apply to elements in subtrees where the root element matches
   // the scope.
   static bool determineStylesheetSelectorScopes(
-      StyleSheetInternal*,
+      StyleSheetContents*,
       HashSet<AtomicStringImpl*>& idScopes,
       HashSet<AtomicStringImpl*>& classScopes);
 

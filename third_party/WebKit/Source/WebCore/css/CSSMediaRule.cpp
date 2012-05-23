@@ -63,7 +63,7 @@ unsigned CSSMediaRule::insertRule(const String& ruleString,
   CSSParser parser(parserContext());
   CSSStyleSheet* styleSheet = parentStyleSheet();
   RefPtr<StyleRuleBase> newRule =
-      parser.parseRule(styleSheet ? styleSheet->internal() : 0, ruleString);
+      parser.parseRule(styleSheet ? styleSheet->contents() : 0, ruleString);
   if (!newRule) {
     // SYNTAX_ERR: Raised if the specified rule has a syntax error and is
     // unparsable.
