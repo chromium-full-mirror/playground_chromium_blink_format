@@ -65,6 +65,7 @@ class CopiedSpace {
   void pin(CopiedBlock*);
   bool isPinned(void*);
 
+  bool contains(CopiedBlock*);
   bool contains(void*, CopiedBlock*&);
 
   size_t size();
@@ -97,9 +98,8 @@ class CopiedSpace {
 
   CopiedAllocator m_allocator;
 
-  TinyBloomFilter m_toSpaceFilter;
-  TinyBloomFilter m_oversizeFilter;
-  HashSet<CopiedBlock*> m_toSpaceSet;
+  TinyBloomFilter m_blockFilter;
+  HashSet<CopiedBlock*> m_blockSet;
 
   Mutex m_toSpaceLock;
 
