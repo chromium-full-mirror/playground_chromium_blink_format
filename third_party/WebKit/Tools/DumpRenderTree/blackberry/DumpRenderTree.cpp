@@ -20,6 +20,7 @@
 #include "config.h"
 #include "DumpRenderTree.h"
 
+#include "APICast.h"
 #include "AccessibilityController.h"
 #include "BackForwardController.h"
 #include "BackForwardListImpl.h"
@@ -39,6 +40,7 @@
 #include "FrameView.h"
 #include "HistoryItem.h"
 #include "IntSize.h"
+#include "JSDOMBinding.h"
 #include "LayoutTestController.h"
 #include "NotImplemented.h"
 #include "OwnArrayPtr.h"
@@ -328,6 +330,12 @@ void DumpRenderTree::resetToConsistentStateBeforeTesting() {
     if (mainFrame = page->mainFrame()) {
       mainFrame->tree()->clearName();
       mainFrame->loader()->setOpener(0);
+      // [WebKit bug #86899] Reset JS state settings.
+      JSGlobalContextRef jsContext =
+          toGlobalRef(mainFrame->script()
+                          ->globalObject(WebCore::mainThreadNormalWorld())
+                          ->globalExec());
+      WebCoreTestSupport::resetInternalsObject(jsContext);
     }
   }
 
