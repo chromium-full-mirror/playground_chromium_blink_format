@@ -3507,9 +3507,16 @@ void AccessibilityRenderObject::contentChanged() {
                               true);
 
     if (parent->isARIATextControl() && !parent->isNativeTextControl() &&
-        !parent->node()->isContentEditable())
+        !parent->node()->isContentEditable()) {
+      // isContentEditable() might trigger a layout update and invalidate the
+      // parent.
+      ASSERT(!parent->renderer() || parent->renderer() == renderParent);
+      if (parent->isDetached())
+        break;
+
       cache->postNotification(renderParent, AXObjectCache::AXValueChanged,
                               true);
+    }
   }
 }
 

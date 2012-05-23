@@ -303,6 +303,7 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
  public:
   virtual ~AccessibilityObject();
   virtual void detach();
+  virtual bool isDetached() const { return true; }
 
   typedef Vector<RefPtr<AccessibilityObject>> AccessibilityChildrenVector;
 
@@ -757,7 +758,6 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
   virtual ScrollableArea* getScrollableAreaIfScrollable() const { return 0; }
   virtual void scrollTo(const IntPoint&) const {}
 
-  virtual bool isDetached() const { return true; }
   static bool isAccessibilityObjectSearchMatch(AccessibilityObject*,
                                                AccessibilitySearchCriteria*);
   static bool isAccessibilityTextSearchMatch(AccessibilityObject*,
