@@ -49,7 +49,8 @@ static inline ElementShadow* shadowOfParent(const Node* node) {
 ComposedShadowTreeWalker::ComposedShadowTreeWalker(const Node* node,
                                                    Policy policy)
     : m_node(node), m_policy(policy) {
-  assertPostcondition();
+  // FIXME: Refactor ComposedShadowTreeWalker so that we can assert node here.
+  // https://bugs.webkit.org/show_bug.cgi?id=87004
 }
 
 ComposedShadowTreeWalker ComposedShadowTreeWalker::fromFirstChild(
