@@ -51,10 +51,8 @@ int QtWebError::errorCode() const {
   return WKErrorGetErrorCode(error.get());
 }
 
-QUrl QtWebError::url() const {
-  WKRetainPtr<WKURLRef> failingURL =
-      adoptWK(WKErrorCopyFailingURL(error.get()));
-  return WKURLCopyQUrl(failingURL.get());
+QString QtWebError::url() const {
+  return toImpl(error.get())->failingURL();
 }
 
 QString QtWebError::description() const {
