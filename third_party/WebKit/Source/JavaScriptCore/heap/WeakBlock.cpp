@@ -56,7 +56,7 @@ WeakBlock::WeakBlock(PageAllocation& allocation) : m_allocation(allocation) {
   ASSERT(isEmpty());
 }
 
-void WeakBlock::finalizeAll() {
+void WeakBlock::lastChanceToFinalize() {
   for (size_t i = 0; i < weakImplCount(); ++i) {
     WeakImpl* weakImpl = &weakImpls()[i];
     if (weakImpl->state() >= WeakImpl::Finalized)

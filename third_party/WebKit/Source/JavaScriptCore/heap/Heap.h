@@ -156,7 +156,7 @@ class Heap {
 
   HashSet<MarkedArgumentBuffer*>& markListSet() {
     if (!m_markListSet)
-      m_markListSet = new HashSet<MarkedArgumentBuffer*>;
+      m_markListSet = adoptPtr(new HashSet<MarkedArgumentBuffer*>);
     return *m_markListSet;
   }
 
@@ -224,10 +224,9 @@ class Heap {
   size_t m_bytesAbandoned;
 
   OperationInProgress m_operationInProgress;
+  BlockAllocator m_blockAllocator;
   MarkedSpace m_objectSpace;
   CopiedSpace m_storageSpace;
-
-  BlockAllocator m_blockAllocator;
 
 #if ENABLE(SIMPLE_HEAP_PROFILING)
   VTableSpectrum m_destroyedTypeCounts;
@@ -235,7 +234,7 @@ class Heap {
 
   ProtectCountSet m_protectedValues;
   Vector<Vector<ValueStringPair>*> m_tempSortingVectors;
-  HashSet<MarkedArgumentBuffer*>* m_markListSet;
+  OwnPtr<HashSet<MarkedArgumentBuffer*>> m_markListSet;
 
   OwnPtr<GCActivityCallback> m_activityCallback;
 

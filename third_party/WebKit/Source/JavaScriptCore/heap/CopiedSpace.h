@@ -51,6 +51,7 @@ class CopiedSpace {
 
  public:
   CopiedSpace(Heap*);
+  ~CopiedSpace();
   void init();
 
   CheckedBoolean tryAllocate(size_t, void**);
@@ -71,7 +72,6 @@ class CopiedSpace {
   size_t size();
   size_t capacity();
 
-  void freeAllBlocks();
   bool isPagedOut(double deadline);
 
   static CopiedBlock* blockFor(void*);

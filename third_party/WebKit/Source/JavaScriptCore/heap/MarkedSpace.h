@@ -77,6 +77,8 @@ class MarkedSpace {
   static const size_t maxCellSize = 2048;
 
   MarkedSpace(Heap*);
+  ~MarkedSpace();
+  void lastChanceToFinalize();
 
   MarkedAllocator& firstAllocator();
   MarkedAllocator& allocatorFor(size_t);
@@ -103,7 +105,6 @@ class MarkedSpace {
   typename Functor::ReturnType forEachBlock();
 
   void shrink();
-  void freeAllBlocks();
   void freeBlocks(MarkedBlock* head);
 
   void didAddBlock(MarkedBlock*);

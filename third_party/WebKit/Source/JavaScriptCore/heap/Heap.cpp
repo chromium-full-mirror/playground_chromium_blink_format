@@ -235,7 +235,6 @@ Heap::Heap(JSGlobalData* globalData, HeapType heapType)
       m_operationInProgress(NoOperation),
       m_objectSpace(this),
       m_storageSpace(this),
-      m_markListSet(0),
       m_activityCallback(DefaultGCActivityCallback::create(this)),
       m_machineThreads(this),
       m_sharedData(globalData),
@@ -249,15 +248,7 @@ Heap::Heap(JSGlobalData* globalData, HeapType heapType)
   m_storageSpace.init();
 }
 
-Heap::~Heap() {
-  delete m_markListSet;
-
-  m_objectSpace.freeAllBlocks();
-  m_storageSpace.freeAllBlocks();
-
-  ASSERT(!size());
-  ASSERT(!capacity());
-}
+Heap::~Heap() {}
 
 bool Heap::isPagedOut(double deadline) {
   return m_objectSpace.isPagedOut(deadline) ||
@@ -277,11 +268,8 @@ void Heap::lastChanceToFinalize() {
         "protected",
         static_cast<unsigned long>(size));
 
-  m_weakSet.finalizeAll();
-  m_objectSpace.canonicalizeCellLivenessData();
-  m_objectSpace.clearMarks();
-  m_objectSpace.sweep();
-  m_globalData->smallStrings.finalizeSmallStrings();
+  m_weakSet.lastChanceToFinalize();
+  m_objectSpace.lastChanceToFinalize();
 
 #if ENABLE(SIMPLE_HEAP_PROFILING)
   m_slotVisitor.m_visitedTypeCounts.dump(WTF::dataFile(),
