@@ -93,6 +93,7 @@ class InternalSettings : public RefCounted<InternalSettings>,
   void setCSSExclusionsEnabled(bool enabled, ExceptionCode&);
   void setMediaPlaybackRequiresUserGesture(bool, ExceptionCode&);
   void setEditingBehavior(const String&, ExceptionCode&);
+  void setFixedPositionCreatesStackingContext(bool, ExceptionCode&);
 
   void restoreTo(Settings*);
 
@@ -110,6 +111,7 @@ class InternalSettings : public RefCounted<InternalSettings>,
   bool m_originalShadowDOMEnabled;
 #endif
   EditingBehaviorType m_originalEditingBehavior;
+  bool m_originalFixedPositionCreatesStackingContext;
 };
 
 }  // namespace WebCore
