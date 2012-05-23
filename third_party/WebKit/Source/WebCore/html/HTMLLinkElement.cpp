@@ -263,7 +263,7 @@ void HTMLLinkElement::clearSheet() {
 }
 
 Node::InsertionNotificationRequest HTMLLinkElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   HTMLElement::insertedInto(insertionPoint);
   if (!insertionPoint->inDocument())
     return InsertionDone;
@@ -278,7 +278,7 @@ Node::InsertionNotificationRequest HTMLLinkElement::insertedInto(
   return InsertionDone;
 }
 
-void HTMLLinkElement::removedFrom(Node* insertionPoint) {
+void HTMLLinkElement::removedFrom(ContainerNode* insertionPoint) {
   HTMLElement::removedFrom(insertionPoint);
   if (!insertionPoint->inDocument())
     return;

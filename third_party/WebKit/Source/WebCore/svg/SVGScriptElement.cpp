@@ -125,7 +125,7 @@ void SVGScriptElement::svgAttributeChanged(const QualifiedName& attrName) {
 }
 
 Node::InsertionNotificationRequest SVGScriptElement::insertedInto(
-    Node* rootParent) {
+    ContainerNode* rootParent) {
   SVGElement::insertedInto(rootParent);
   ScriptElement::insertedInto(rootParent);
   if (rootParent->inDocument())

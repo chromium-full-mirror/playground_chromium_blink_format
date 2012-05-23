@@ -31,10 +31,7 @@
 namespace WebCore {
 
 class DocumentFragment;
-class EditingStyle;
-class Node;
 class ReplacementFragment;
-class StylePropertySet;
 
 class ReplaceSelectionCommand : public CompositeEditCommand {
  public:
@@ -86,7 +83,7 @@ class ReplaceSelectionCommand : public CompositeEditCommand {
     RefPtr<Node> m_lastNodeInserted;
   };
 
-  Node* insertAsListItems(PassRefPtr<Node>,
+  Node* insertAsListItems(PassRefPtr<HTMLElement> listElement,
                           Node* insertionNode,
                           const Position&,
                           InsertedNodes&);

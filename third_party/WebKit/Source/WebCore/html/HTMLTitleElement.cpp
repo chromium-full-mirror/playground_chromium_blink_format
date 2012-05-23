@@ -46,14 +46,14 @@ PassRefPtr<HTMLTitleElement> HTMLTitleElement::create(
 }
 
 Node::InsertionNotificationRequest HTMLTitleElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   HTMLElement::insertedInto(insertionPoint);
   if (insertionPoint->inDocument())
     document()->setTitleElement(m_title, this);
   return InsertionDone;
 }
 
-void HTMLTitleElement::removedFrom(Node* insertionPoint) {
+void HTMLTitleElement::removedFrom(ContainerNode* insertionPoint) {
   HTMLElement::removedFrom(insertionPoint);
   if (insertionPoint->inDocument())
     document()->removeTitle(this);

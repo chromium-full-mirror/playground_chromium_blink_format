@@ -86,7 +86,7 @@ void SVGFontFaceUriElement::childrenChanged(bool changedByParser,
 }
 
 Node::InsertionNotificationRequest SVGFontFaceUriElement::insertedInto(
-    Node* rootParent) {
+    ContainerNode* rootParent) {
   loadFont();
   return SVGElement::insertedInto(rootParent);
 }

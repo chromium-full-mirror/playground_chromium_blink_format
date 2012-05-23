@@ -212,7 +212,7 @@ void HTMLFormControlElement::didMoveToNewDocument(Document* oldDocument) {
 }
 
 Node::InsertionNotificationRequest HTMLFormControlElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   m_dataListAncestorState = Unknown;
   setNeedsWillValidateCheck();
   HTMLElement::insertedInto(insertionPoint);
@@ -220,7 +220,7 @@ Node::InsertionNotificationRequest HTMLFormControlElement::insertedInto(
   return InsertionDone;
 }
 
-void HTMLFormControlElement::removedFrom(Node* insertionPoint) {
+void HTMLFormControlElement::removedFrom(ContainerNode* insertionPoint) {
   m_fieldSetAncestorValid = false;
   m_dataListAncestorState = Unknown;
   HTMLElement::removedFrom(insertionPoint);

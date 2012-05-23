@@ -40,7 +40,7 @@ PassRefPtr<SVGTitleElement> SVGTitleElement::create(
 }
 
 Node::InsertionNotificationRequest SVGTitleElement::insertedInto(
-    Node* rootParent) {
+    ContainerNode* rootParent) {
   SVGStyledElement::insertedInto(rootParent);
   if (!rootParent->inDocument())
     return InsertionDone;
@@ -50,7 +50,7 @@ Node::InsertionNotificationRequest SVGTitleElement::insertedInto(
   return InsertionDone;
 }
 
-void SVGTitleElement::removedFrom(Node* rootParent) {
+void SVGTitleElement::removedFrom(ContainerNode* rootParent) {
   SVGElement::removedFrom(rootParent);
   if (rootParent->inDocument())
     document()->removeTitle(this);

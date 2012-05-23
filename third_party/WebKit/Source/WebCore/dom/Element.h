@@ -462,8 +462,8 @@ class Element : public ContainerNode {
           ConstructionType type)
       : ContainerNode(document, type), m_tagName(tagName) {}
 
-  virtual InsertionNotificationRequest insertedInto(Node*) OVERRIDE;
-  virtual void removedFrom(Node*) OVERRIDE;
+  virtual InsertionNotificationRequest insertedInto(ContainerNode*) OVERRIDE;
+  virtual void removedFrom(ContainerNode*) OVERRIDE;
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,
                                Node* afterChange = 0,

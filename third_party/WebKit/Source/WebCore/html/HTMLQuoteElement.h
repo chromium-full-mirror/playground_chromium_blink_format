@@ -36,7 +36,7 @@ class HTMLQuoteElement : public HTMLElement {
  private:
   HTMLQuoteElement(const QualifiedName&, Document*);
 
-  virtual InsertionNotificationRequest insertedInto(Node*) OVERRIDE;
+  virtual InsertionNotificationRequest insertedInto(ContainerNode*) OVERRIDE;
   virtual bool isURLAttribute(const Attribute&) const OVERRIDE;
 };
 

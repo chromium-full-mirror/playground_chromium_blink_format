@@ -44,7 +44,7 @@ PassRefPtr<MathMLMathElement> MathMLMathElement::create(
 }
 
 Node::InsertionNotificationRequest MathMLMathElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   // There are sibling rules in the MathML default style.
   if (insertionPoint->inDocument())
     document()->setUsesSiblingRules(true);

@@ -359,13 +359,13 @@ bool HTMLObjectElement::rendererIsNeeded(const NodeRenderingContext& context) {
 }
 
 Node::InsertionNotificationRequest HTMLObjectElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   HTMLPlugInImageElement::insertedInto(insertionPoint);
   FormAssociatedElement::insertedInto(insertionPoint);
   return InsertionDone;
 }
 
-void HTMLObjectElement::removedFrom(Node* insertionPoint) {
+void HTMLObjectElement::removedFrom(ContainerNode* insertionPoint) {
   HTMLPlugInImageElement::removedFrom(insertionPoint);
   FormAssociatedElement::removedFrom(insertionPoint);
 }

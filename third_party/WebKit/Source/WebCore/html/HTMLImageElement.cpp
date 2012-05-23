@@ -176,7 +176,7 @@ void HTMLImageElement::attach() {
 }
 
 Node::InsertionNotificationRequest HTMLImageElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   if (!m_form) {
     // m_form can be non-null if it was set in constructor.
     for (ContainerNode* ancestor = parentNode(); ancestor;
@@ -197,7 +197,7 @@ Node::InsertionNotificationRequest HTMLImageElement::insertedInto(
   return HTMLElement::insertedInto(insertionPoint);
 }
 
-void HTMLImageElement::removedFrom(Node* insertionPoint) {
+void HTMLImageElement::removedFrom(ContainerNode* insertionPoint) {
   if (m_form)
     m_form->removeImgElement(this);
   m_form = 0;

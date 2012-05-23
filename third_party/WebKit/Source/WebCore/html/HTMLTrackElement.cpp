@@ -71,7 +71,7 @@ PassRefPtr<HTMLTrackElement> HTMLTrackElement::create(
 }
 
 Node::InsertionNotificationRequest HTMLTrackElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   HTMLElement::insertedInto(insertionPoint);
   if (insertionPoint->inDocument()) {
     if (HTMLMediaElement* parent = mediaElement())
@@ -81,7 +81,7 @@ Node::InsertionNotificationRequest HTMLTrackElement::insertedInto(
   return InsertionDone;
 }
 
-void HTMLTrackElement::removedFrom(Node* insertionPoint) {
+void HTMLTrackElement::removedFrom(ContainerNode* insertionPoint) {
   HTMLMediaElement* parent = mediaElement();
   if (!parent && WebCore::isMediaElement(insertionPoint))
     parent = toMediaElement(insertionPoint);

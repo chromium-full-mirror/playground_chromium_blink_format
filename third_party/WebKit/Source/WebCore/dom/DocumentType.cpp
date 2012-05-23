@@ -54,7 +54,7 @@ PassRefPtr<Node> DocumentType::cloneNode(bool /*deep*/) {
 }
 
 Node::InsertionNotificationRequest DocumentType::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   Node::insertedInto(insertionPoint);
   if (!insertionPoint->inDocument())
     return InsertionDone;
@@ -71,7 +71,7 @@ Node::InsertionNotificationRequest DocumentType::insertedInto(
   return InsertionDone;
 }
 
-void DocumentType::removedFrom(Node* insertionPoint) {
+void DocumentType::removedFrom(ContainerNode* insertionPoint) {
   if (insertionPoint->inDocument() && document() &&
       document()->doctype() == this)
     document()->setDocType(0);

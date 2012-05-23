@@ -83,7 +83,7 @@ void HTMLScriptElement::parseAttribute(const Attribute& attribute) {
 }
 
 Node::InsertionNotificationRequest HTMLScriptElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   HTMLElement::insertedInto(insertionPoint);
   ScriptElement::insertedInto(insertionPoint);
   return InsertionDone;

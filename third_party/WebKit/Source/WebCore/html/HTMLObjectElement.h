@@ -78,8 +78,8 @@ class HTMLObjectElement : public HTMLPlugInImageElement,
   virtual void collectStyleForAttribute(const Attribute&,
                                         StylePropertySet*) OVERRIDE;
 
-  virtual InsertionNotificationRequest insertedInto(Node*) OVERRIDE;
-  virtual void removedFrom(Node*) OVERRIDE;
+  virtual InsertionNotificationRequest insertedInto(ContainerNode*) OVERRIDE;
+  virtual void removedFrom(ContainerNode*) OVERRIDE;
 
   virtual bool rendererIsNeeded(const NodeRenderingContext&);
   virtual void didMoveToNewDocument(Document* oldDocument) OVERRIDE;

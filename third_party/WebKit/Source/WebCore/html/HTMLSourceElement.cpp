@@ -56,7 +56,7 @@ PassRefPtr<HTMLSourceElement> HTMLSourceElement::create(
 }
 
 Node::InsertionNotificationRequest HTMLSourceElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   HTMLElement::insertedInto(insertionPoint);
   Element* parent = parentElement();
   if (parent && parent->isMediaElement())
@@ -64,7 +64,7 @@ Node::InsertionNotificationRequest HTMLSourceElement::insertedInto(
   return InsertionDone;
 }
 
-void HTMLSourceElement::removedFrom(Node* removalRoot) {
+void HTMLSourceElement::removedFrom(ContainerNode* removalRoot) {
   Element* parent = parentElement();
   if (!parent && removalRoot->isElementNode())
     parent = toElement(removalRoot);

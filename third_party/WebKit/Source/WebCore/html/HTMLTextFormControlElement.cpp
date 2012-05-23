@@ -72,7 +72,7 @@ bool HTMLTextFormControlElement::childShouldCreateRenderer(
 }
 
 Node::InsertionNotificationRequest HTMLTextFormControlElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   HTMLFormControlElement::insertedInto(insertionPoint);
   if (!insertionPoint->inDocument())
     return InsertionDone;

@@ -292,14 +292,14 @@ void SVGTRefElement::buildPendingResource() {
 }
 
 Node::InsertionNotificationRequest SVGTRefElement::insertedInto(
-    Node* rootParent) {
+    ContainerNode* rootParent) {
   SVGStyledElement::insertedInto(rootParent);
   if (rootParent->inDocument())
     buildPendingResource();
   return InsertionDone;
 }
 
-void SVGTRefElement::removedFrom(Node* rootParent) {
+void SVGTRefElement::removedFrom(ContainerNode* rootParent) {
   SVGStyledElement::removedFrom(rootParent);
   if (rootParent->inDocument())
     clearEventListener();

@@ -126,14 +126,14 @@ void SVGStyleElement::finishParsingChildren() {
 }
 
 Node::InsertionNotificationRequest SVGStyleElement::insertedInto(
-    Node* rootParent) {
+    ContainerNode* rootParent) {
   SVGElement::insertedInto(rootParent);
   if (rootParent->inDocument())
     StyleElement::insertedIntoDocument(document(), this);
   return InsertionDone;
 }
 
-void SVGStyleElement::removedFrom(Node* rootParent) {
+void SVGStyleElement::removedFrom(ContainerNode* rootParent) {
   SVGElement::removedFrom(rootParent);
   if (rootParent->inDocument())
     StyleElement::removedFromDocument(document(), this);

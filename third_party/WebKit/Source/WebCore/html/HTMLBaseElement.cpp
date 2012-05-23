@@ -51,14 +51,14 @@ void HTMLBaseElement::parseAttribute(const Attribute& attribute) {
 }
 
 Node::InsertionNotificationRequest HTMLBaseElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   HTMLElement::insertedInto(insertionPoint);
   if (insertionPoint->inDocument())
     document()->processBaseElement();
   return InsertionDone;
 }
 
-void HTMLBaseElement::removedFrom(Node* insertionPoint) {
+void HTMLBaseElement::removedFrom(ContainerNode* insertionPoint) {
   HTMLElement::removedFrom(insertionPoint);
   if (insertionPoint->inDocument())
     document()->processBaseElement();

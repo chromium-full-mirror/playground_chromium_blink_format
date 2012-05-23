@@ -151,7 +151,7 @@ bool SVGTextPathElement::rendererIsNeeded(const NodeRenderingContext& context) {
 }
 
 Node::InsertionNotificationRequest SVGTextPathElement::insertedInto(
-    Node* rootParent) {
+    ContainerNode* rootParent) {
   SVGStyledElement::insertedInto(rootParent);
   if (!rootParent->inDocument())
     return InsertionDone;

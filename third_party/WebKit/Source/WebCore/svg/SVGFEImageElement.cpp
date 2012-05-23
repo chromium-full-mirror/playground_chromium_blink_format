@@ -181,13 +181,13 @@ void SVGFEImageElement::svgAttributeChanged(const QualifiedName& attrName) {
 }
 
 Node::InsertionNotificationRequest SVGFEImageElement::insertedInto(
-    Node* rootParent) {
+    ContainerNode* rootParent) {
   SVGFilterPrimitiveStandardAttributes::insertedInto(rootParent);
   buildPendingResource();
   return InsertionDone;
 }
 
-void SVGFEImageElement::removedFrom(Node* rootParent) {
+void SVGFEImageElement::removedFrom(ContainerNode* rootParent) {
   SVGFilterPrimitiveStandardAttributes::removedFrom(rootParent);
   if (rootParent->inDocument())
     clearResourceReferences();

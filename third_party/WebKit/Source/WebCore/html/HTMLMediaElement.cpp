@@ -535,7 +535,7 @@ bool HTMLMediaElement::childShouldCreateRenderer(
 }
 
 Node::InsertionNotificationRequest HTMLMediaElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   LOG(Media, "HTMLMediaElement::insertedInto");
   HTMLElement::insertedInto(insertionPoint);
   if (insertionPoint->inDocument() && !getAttribute(srcAttr).isEmpty() &&
@@ -545,7 +545,7 @@ Node::InsertionNotificationRequest HTMLMediaElement::insertedInto(
   return InsertionDone;
 }
 
-void HTMLMediaElement::removedFrom(Node* insertionPoint) {
+void HTMLMediaElement::removedFrom(ContainerNode* insertionPoint) {
   if (insertionPoint->inDocument()) {
     LOG(Media, "HTMLMediaElement::removedFromDocument");
     configureMediaControls();

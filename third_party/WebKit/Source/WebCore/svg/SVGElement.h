@@ -135,7 +135,7 @@ class SVGElement : public StyledElement {
   virtual bool childShouldCreateRenderer(
       const NodeRenderingContext&) const OVERRIDE;
 
-  virtual void removedFrom(Node*) OVERRIDE;
+  virtual void removedFrom(ContainerNode*) OVERRIDE;
 
   SVGElementRareData* rareSVGData() const;
   SVGElementRareData* ensureRareSVGData();

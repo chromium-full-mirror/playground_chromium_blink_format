@@ -338,7 +338,7 @@ void SVGFontFaceElement::rebuildFontFace() {
 }
 
 Node::InsertionNotificationRequest SVGFontFaceElement::insertedInto(
-    Node* rootParent) {
+    ContainerNode* rootParent) {
   SVGElement::insertedInto(rootParent);
   if (!rootParent->inDocument())
     return InsertionDone;
@@ -348,7 +348,7 @@ Node::InsertionNotificationRequest SVGFontFaceElement::insertedInto(
   return InsertionDone;
 }
 
-void SVGFontFaceElement::removedFrom(Node* rootParent) {
+void SVGFontFaceElement::removedFrom(ContainerNode* rootParent) {
   SVGElement::removedFrom(rootParent);
 
   if (rootParent->inDocument()) {

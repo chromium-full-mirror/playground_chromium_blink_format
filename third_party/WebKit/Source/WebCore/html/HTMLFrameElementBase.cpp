@@ -162,15 +162,15 @@ void HTMLFrameElementBase::setNameAndOpenURL() {
 }
 
 Node::InsertionNotificationRequest HTMLFrameElementBase::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   HTMLFrameOwnerElement::insertedInto(insertionPoint);
   if (insertionPoint->inDocument())
-    return InsertionShouldCallDidNotifyDescendantInseretions;
+    return InsertionShouldCallDidNotifyDescendantInsertions;
   return InsertionDone;
 }
 
-void HTMLFrameElementBase::didNotifyDescendantInseretions(
-    Node* insertionPoint) {
+void HTMLFrameElementBase::didNotifyDescendantInsertions(
+    ContainerNode* insertionPoint) {
   ASSERT_UNUSED(insertionPoint, insertionPoint->inDocument());
 
   // DocumentFragments don't kick of any loads.

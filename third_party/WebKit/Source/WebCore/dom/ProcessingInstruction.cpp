@@ -292,7 +292,7 @@ void ProcessingInstruction::addSubresourceAttributeURLs(
 }
 
 Node::InsertionNotificationRequest ProcessingInstruction::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   Node::insertedInto(insertionPoint);
   if (!insertionPoint->inDocument())
     return InsertionDone;
@@ -301,7 +301,7 @@ Node::InsertionNotificationRequest ProcessingInstruction::insertedInto(
   return InsertionDone;
 }
 
-void ProcessingInstruction::removedFrom(Node* insertionPoint) {
+void ProcessingInstruction::removedFrom(ContainerNode* insertionPoint) {
   Node::removedFrom(insertionPoint);
   if (!insertionPoint->inDocument())
     return;

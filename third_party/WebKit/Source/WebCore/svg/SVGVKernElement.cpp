@@ -41,7 +41,7 @@ PassRefPtr<SVGVKernElement> SVGVKernElement::create(
 }
 
 Node::InsertionNotificationRequest SVGVKernElement::insertedInto(
-    Node* rootParent) {
+    ContainerNode* rootParent) {
   if (rootParent->inDocument()) {
     ContainerNode* fontNode = parentNode();
     if (fontNode && fontNode->hasTagName(SVGNames::fontTag)) {
@@ -53,7 +53,7 @@ Node::InsertionNotificationRequest SVGVKernElement::insertedInto(
   return SVGElement::insertedInto(rootParent);
 }
 
-void SVGVKernElement::removedFrom(Node* rootParent) {
+void SVGVKernElement::removedFrom(ContainerNode* rootParent) {
   ContainerNode* fontNode = parentNode();
   if (fontNode && fontNode->hasTagName(SVGNames::fontTag)) {
     if (SVGFontElement* element = static_cast<SVGFontElement*>(fontNode))

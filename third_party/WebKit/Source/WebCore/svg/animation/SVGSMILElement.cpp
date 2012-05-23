@@ -194,7 +194,7 @@ void SVGSMILElement::reset() {
 }
 
 Node::InsertionNotificationRequest SVGSMILElement::insertedInto(
-    Node* rootParent) {
+    ContainerNode* rootParent) {
   SVGElement::insertedInto(rootParent);
   if (!rootParent->inDocument())
     return InsertionDone;
@@ -224,7 +224,7 @@ Node::InsertionNotificationRequest SVGSMILElement::insertedInto(
   return InsertionDone;
 }
 
-void SVGSMILElement::removedFrom(Node* rootParent) {
+void SVGSMILElement::removedFrom(ContainerNode* rootParent) {
   if (rootParent->inDocument()) {
     if (m_timeContainer) {
       m_timeContainer->unschedule(this);

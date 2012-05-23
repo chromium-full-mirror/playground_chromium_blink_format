@@ -128,13 +128,13 @@ HTMLCollection* HTMLMapElement::areas() {
 }
 
 Node::InsertionNotificationRequest HTMLMapElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   if (insertionPoint->inDocument())
     treeScope()->addImageMap(this);
   return HTMLElement::insertedInto(insertionPoint);
 }
 
-void HTMLMapElement::removedFrom(Node* insertionPoint) {
+void HTMLMapElement::removedFrom(ContainerNode* insertionPoint) {
   if (insertionPoint->inDocument())
     treeScope()->removeImageMap(this);
   HTMLElement::removedFrom(insertionPoint);

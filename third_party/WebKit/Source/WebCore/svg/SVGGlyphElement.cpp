@@ -61,12 +61,12 @@ void SVGGlyphElement::parseAttribute(const Attribute& attribute) {
 }
 
 Node::InsertionNotificationRequest SVGGlyphElement::insertedInto(
-    Node* rootParent) {
+    ContainerNode* rootParent) {
   invalidateGlyphCache();
   return SVGStyledElement::insertedInto(rootParent);
 }
 
-void SVGGlyphElement::removedFrom(Node* rootParent) {
+void SVGGlyphElement::removedFrom(ContainerNode* rootParent) {
   if (rootParent->inDocument())
     invalidateGlyphCache();
   SVGStyledElement::removedFrom(rootParent);

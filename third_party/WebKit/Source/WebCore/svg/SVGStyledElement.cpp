@@ -376,7 +376,7 @@ void SVGStyledElement::attach() {
 }
 
 Node::InsertionNotificationRequest SVGStyledElement::insertedInto(
-    Node* rootParent) {
+    ContainerNode* rootParent) {
   SVGElement::insertedInto(rootParent);
   updateRelativeLengthsInformation();
   buildPendingResourcesIfNeeded();
@@ -409,7 +409,7 @@ void SVGStyledElement::buildPendingResourcesIfNeeded() {
   }
 }
 
-void SVGStyledElement::removedFrom(Node* rootParent) {
+void SVGStyledElement::removedFrom(ContainerNode* rootParent) {
   if (rootParent->inDocument())
     updateRelativeLengthsInformation(false, this);
   SVGElement::removedFrom(rootParent);

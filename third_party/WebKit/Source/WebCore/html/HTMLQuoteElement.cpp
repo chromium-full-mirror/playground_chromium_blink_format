@@ -43,7 +43,7 @@ PassRefPtr<HTMLQuoteElement> HTMLQuoteElement::create(
 }
 
 Node::InsertionNotificationRequest HTMLQuoteElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   if (hasTagName(qTag))
     document()->setUsesBeforeAfterRules(true);
 

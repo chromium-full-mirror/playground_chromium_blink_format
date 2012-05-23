@@ -240,7 +240,7 @@ bool HTMLFrameSetElement::willRecalcStyle(StyleChange) {
 }
 
 Node::InsertionNotificationRequest HTMLFrameSetElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   HTMLElement::insertedInto(insertionPoint);
   if (insertionPoint->inDocument()) {
     if (Frame* frame = document()->frame())
@@ -251,7 +251,7 @@ Node::InsertionNotificationRequest HTMLFrameSetElement::insertedInto(
   return InsertionDone;
 }
 
-void HTMLFrameSetElement::removedFrom(Node* insertionPoint) {
+void HTMLFrameSetElement::removedFrom(ContainerNode* insertionPoint) {
   HTMLElement::removedFrom(insertionPoint);
   if (insertionPoint->inDocument()) {
     if (Frame* frame = document()->frame())

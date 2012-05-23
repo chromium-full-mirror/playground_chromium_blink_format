@@ -111,7 +111,7 @@ RenderObject* HTMLIFrameElement::createRenderer(RenderArena* arena,
 }
 
 Node::InsertionNotificationRequest HTMLIFrameElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   InsertionNotificationRequest result =
       HTMLFrameElementBase::insertedInto(insertionPoint);
   if (insertionPoint->inDocument() && document()->isHTMLDocument())
@@ -119,7 +119,7 @@ Node::InsertionNotificationRequest HTMLIFrameElement::insertedInto(
   return result;
 }
 
-void HTMLIFrameElement::removedFrom(Node* insertionPoint) {
+void HTMLIFrameElement::removedFrom(ContainerNode* insertionPoint) {
   HTMLFrameElementBase::removedFrom(insertionPoint);
   if (insertionPoint->inDocument() && document()->isHTMLDocument())
     static_cast<HTMLDocument*>(document())->removeExtraNamedItem(m_name);

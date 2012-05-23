@@ -306,7 +306,7 @@ bool HTMLOptionElement::disabled() const {
 }
 
 Node::InsertionNotificationRequest HTMLOptionElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   if (HTMLSelectElement* select = ownerSelectElement()) {
     select->setRecalcListItems();
     // Do not call selected() since calling updateListItemSelectedStates()

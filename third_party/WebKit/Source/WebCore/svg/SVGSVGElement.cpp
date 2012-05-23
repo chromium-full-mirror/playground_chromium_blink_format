@@ -484,13 +484,13 @@ RenderObject* SVGSVGElement::createRenderer(RenderArena* arena, RenderStyle*) {
 }
 
 Node::InsertionNotificationRequest SVGSVGElement::insertedInto(
-    Node* rootParent) {
+    ContainerNode* rootParent) {
   if (rootParent->inDocument())
     document()->accessSVGExtensions()->addTimeContainer(this);
   return SVGStyledLocatableElement::insertedInto(rootParent);
 }
 
-void SVGSVGElement::removedFrom(Node* rootParent) {
+void SVGSVGElement::removedFrom(ContainerNode* rootParent) {
   if (rootParent->inDocument())
     document()->accessSVGExtensions()->removeTimeContainer(this);
   SVGStyledLocatableElement::removedFrom(rootParent);

@@ -215,7 +215,7 @@ void SVGImageElement::attach() {
 }
 
 Node::InsertionNotificationRequest SVGImageElement::insertedInto(
-    Node* rootParent) {
+    ContainerNode* rootParent) {
   SVGStyledTransformableElement::insertedInto(rootParent);
   if (!rootParent->inDocument())
     return InsertionDone;

@@ -80,7 +80,7 @@ class HTMLOptionElement : public HTMLElement {
 
   virtual void parseAttribute(const Attribute&) OVERRIDE;
 
-  virtual InsertionNotificationRequest insertedInto(Node*) OVERRIDE;
+  virtual InsertionNotificationRequest insertedInto(ContainerNode*) OVERRIDE;
   virtual void accessKeyAction(bool);
 
   virtual void childrenChanged(bool changedByParser = false,

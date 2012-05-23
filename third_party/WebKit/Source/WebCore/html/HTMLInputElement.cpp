@@ -1295,7 +1295,7 @@ void HTMLInputElement::didChangeForm() {
 }
 
 Node::InsertionNotificationRequest HTMLInputElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   HTMLTextFormControlElement::insertedInto(insertionPoint);
   if (!insertionPoint->inDocument())
     return InsertionDone;
@@ -1304,7 +1304,7 @@ Node::InsertionNotificationRequest HTMLInputElement::insertedInto(
   return InsertionDone;
 }
 
-void HTMLInputElement::removedFrom(Node* insertionPoint) {
+void HTMLInputElement::removedFrom(ContainerNode* insertionPoint) {
   if (insertionPoint->inDocument())
     removeFromRadioButtonGroup();
   HTMLTextFormControlElement::removedFrom(insertionPoint);

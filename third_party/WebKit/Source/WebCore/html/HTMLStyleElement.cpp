@@ -155,7 +155,7 @@ void HTMLStyleElement::unregisterWithScopingNode(ContainerNode* scope) {
 #endif
 
 Node::InsertionNotificationRequest HTMLStyleElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   HTMLElement::insertedInto(insertionPoint);
   if (insertionPoint->inDocument()) {
     StyleElement::insertedIntoDocument(document(), this);
@@ -168,7 +168,7 @@ Node::InsertionNotificationRequest HTMLStyleElement::insertedInto(
   return InsertionDone;
 }
 
-void HTMLStyleElement::removedFrom(Node* insertionPoint) {
+void HTMLStyleElement::removedFrom(ContainerNode* insertionPoint) {
   HTMLElement::removedFrom(insertionPoint);
 
 #if ENABLE(STYLE_SCOPED)
@@ -179,10 +179,8 @@ void HTMLStyleElement::removedFrom(Node* insertionPoint) {
   // Now, if we want to register <style scoped> even if it's not inDocument,
   // we'd need to find a way to discern whether that is the case, or whether
   // <style scoped> itself is about to be removed.
-  if (m_isRegisteredWithScopingNode) {
-    Node* scope = parentNode() ? parentNode() : insertionPoint;
-    unregisterWithScopingNode(toContainerNode(scope));
-  }
+  if (m_isRegisteredWithScopingNode)
+    unregisterWithScopingNode(parentNode() ? parentNode() : insertionPoint);
 #endif
 
   if (insertionPoint->inDocument())

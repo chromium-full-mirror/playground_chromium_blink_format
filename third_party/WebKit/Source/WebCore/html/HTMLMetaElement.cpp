@@ -55,7 +55,7 @@ void HTMLMetaElement::parseAttribute(const Attribute& attribute) {
 }
 
 Node::InsertionNotificationRequest HTMLMetaElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   HTMLElement::insertedInto(insertionPoint);
   if (insertionPoint->inDocument())
     process();
