@@ -40,7 +40,15 @@ class SVGViewElement : public SVGStyledElement,
  public:
   static PassRefPtr<SVGViewElement> create(const QualifiedName&, Document*);
 
+  using SVGStyledElement::ref;
+  using SVGStyledElement::deref;
+
   SVGStringList& viewTarget() { return m_viewTarget; }
+
+  SVGZoomAndPanType zoomAndPan() const { return m_zoomAndPan; }
+  void setZoomAndPan(unsigned short zoomAndPan) {
+    m_zoomAndPan = SVGZoomAndPan::parseFromNumber(zoomAndPan);
+  }
 
  private:
   SVGViewElement(const QualifiedName&, Document*);
@@ -57,6 +65,7 @@ class SVGViewElement : public SVGStyledElement,
   DECLARE_ANIMATED_PRESERVEASPECTRATIO(PreserveAspectRatio, preserveAspectRatio)
   END_DECLARE_ANIMATED_PROPERTIES
 
+  SVGZoomAndPanType m_zoomAndPan;
   SVGStringList m_viewTarget;
 };
 
