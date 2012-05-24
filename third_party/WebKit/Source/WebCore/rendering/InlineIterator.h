@@ -466,7 +466,10 @@ class IsolateTracker {
     // call to createBidiRunsForLine.
     // We'll be called for every span inside the isolated span so we just ignore
     // subsequent calls.
-    if (m_haveAddedFakeRunForRootIsolate)
+    // We also avoid creating a fake run until we hit a child that warrants one,
+    // e.g. we skip floats.
+    if (m_haveAddedFakeRunForRootIsolate ||
+        RenderBlock::shouldSkipCreatingRunsForObject(obj))
       return;
     m_haveAddedFakeRunForRootIsolate = true;
     // obj and pos together denote a single position in the inline, from which

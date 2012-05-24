@@ -339,9 +339,7 @@ void RenderBlock::appendRunsForObject(BidiRunList<BidiRun>& runs,
                                       int end,
                                       RenderObject* obj,
                                       InlineBidiResolver& resolver) {
-  if (start > end || obj->isFloating() ||
-      (obj->isPositioned() && !obj->style()->isOriginalDisplayInlineType() &&
-       !obj->container()->isRenderInline()))
+  if (start > end || shouldSkipCreatingRunsForObject(obj))
     return;
 
   LineMidpointState& lineMidpointState = resolver.midpointState();
