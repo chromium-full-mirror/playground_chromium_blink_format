@@ -2979,6 +2979,26 @@ static JSValueRef setWebViewEditableCallback(JSContextRef context,
   return JSValueMakeUndefined(context);
 }
 
+static JSValueRef sendWebIntentResponseCallback(JSContextRef context,
+                                                JSObjectRef function,
+                                                JSObjectRef thisObject,
+                                                size_t argumentCount,
+                                                const JSValueRef arguments[],
+                                                JSValueRef* exception) {
+  JSRetainPtr<JSStringRef> response;
+  if (argumentCount == 1) {
+    response.adopt(JSValueToStringCopy(context, arguments[0], exception));
+    ASSERT(!*exception);
+  } else
+    response.adopt(JSStringCreateWithUTF8CString(0));
+
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  controller->sendWebIntentResponse(response.get());
+
+  return JSValueMakeUndefined(context);
+}
+
 static JSValueRef abortModalCallback(JSContextRef context,
                                      JSObjectRef function,
                                      JSObjectRef thisObject,
@@ -3539,6 +3559,8 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
       {"repaintSweepHorizontally", repaintSweepHorizontallyCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"resetPageVisibility", resetPageVisibilityCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"sendWebIntentResponse", sendWebIntentResponseCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setAcceptsEditing", setAcceptsEditingCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},

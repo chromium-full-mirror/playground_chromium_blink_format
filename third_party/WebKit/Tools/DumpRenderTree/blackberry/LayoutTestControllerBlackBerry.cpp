@@ -889,3 +889,7 @@ void LayoutTestController::setPageVisibility(const char*) {
 void LayoutTestController::setAutomaticLinkDetectionEnabled(bool) {
   notImplemented();
 }
+
+void LayoutTestController::sendWebIntentResponse(JSStringRef) {
+  notImplemented();
+}
