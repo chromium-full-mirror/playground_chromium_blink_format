@@ -554,6 +554,20 @@ void InspectorInstrumentation::didPaintImpl(
     pageAgent->didPaint();
 }
 
+void InspectorInstrumentation::willCompositeImpl(
+    InstrumentingAgents* instrumentingAgents) {
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent())
+    timelineAgent->willComposite();
+}
+
+void InspectorInstrumentation::didCompositeImpl(
+    InstrumentingAgents* instrumentingAgents) {
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent())
+    timelineAgent->didComposite();
+}
+
 InspectorInstrumentationCookie
 InspectorInstrumentation::willRecalculateStyleImpl(
     InstrumentingAgents* instrumentingAgents) {
