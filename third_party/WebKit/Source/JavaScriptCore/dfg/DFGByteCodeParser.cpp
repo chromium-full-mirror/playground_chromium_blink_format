@@ -2345,11 +2345,21 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
               CheckStructure,
               OpInfo(m_graph.addStructureSet(putByIdStatus.oldStructure())),
               base);
+          size_t offsetOffset;
+          NodeIndex propertyStorage;
+          if (putByIdStatus.oldStructure()->isUsingInlineStorage()) {
+            propertyStorage = base;
+            ASSERT(!(sizeof(JSObject) % sizeof(EncodedJSValue)));
+            offsetOffset = sizeof(JSObject) / sizeof(EncodedJSValue);
+          } else {
+            propertyStorage = addToGraph(GetPropertyStorage, base);
+            offsetOffset = 0;
+          }
           addToGraph(PutByOffset, OpInfo(m_graph.m_storageAccessData.size()),
-                     base, addToGraph(GetPropertyStorage, base), value);
+                     propertyStorage, base, value);
 
           StorageAccessData storageAccessData;
-          storageAccessData.offset = putByIdStatus.offset();
+          storageAccessData.offset = putByIdStatus.offset() + offsetOffset;
           storageAccessData.identifierNumber = identifierNumber;
           m_graph.m_storageAccessData.append(storageAccessData);
         } else if (!hasExitSite && putByIdStatus.isSimpleTransition() &&
@@ -2393,11 +2403,21 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
                   putByIdStatus.oldStructure(), putByIdStatus.newStructure()))),
               base);
 
+          size_t offsetOffset;
+          NodeIndex propertyStorage;
+          if (putByIdStatus.newStructure()->isUsingInlineStorage()) {
+            propertyStorage = base;
+            ASSERT(!(sizeof(JSObject) % sizeof(EncodedJSValue)));
+            offsetOffset = sizeof(JSObject) / sizeof(EncodedJSValue);
+          } else {
+            propertyStorage = addToGraph(GetPropertyStorage, base);
+            offsetOffset = 0;
+          }
           addToGraph(PutByOffset, OpInfo(m_graph.m_storageAccessData.size()),
-                     base, addToGraph(GetPropertyStorage, base), value);
+                     propertyStorage, base, value);
 
           StorageAccessData storageAccessData;
-          storageAccessData.offset = putByIdStatus.offset();
+          storageAccessData.offset = putByIdStatus.offset() + offsetOffset;
           storageAccessData.identifierNumber = identifierNumber;
           m_graph.m_storageAccessData.append(storageAccessData);
         } else {

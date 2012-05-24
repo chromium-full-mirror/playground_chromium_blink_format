@@ -323,7 +323,7 @@ class CSEPhase : public Phase {
         case PutByOffset:
           if (m_graph.m_storageAccessData[node.storageAccessDataIndex()]
                   .identifierNumber == identifierNumber) {
-            if (node.child2() == child1)
+            if (node.child1() == child1)  // Must be same property storage.
               return node.child3().index();
             return NoNode;
           }
