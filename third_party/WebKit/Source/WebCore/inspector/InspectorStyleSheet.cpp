@@ -752,12 +752,13 @@ NewLineAndWhitespace& InspectorStyle::newLineAndWhitespaceDelimiters() const {
 }
 
 PassRefPtr<InspectorStyleSheet> InspectorStyleSheet::create(
+    InspectorPageAgent* pageAgent,
     const String& id,
     PassRefPtr<CSSStyleSheet> pageStyleSheet,
-    TypeBuilder::CSS::CSSRule::Origin::Enum origin,
+    TypeBuilder::CSS::Origin::Enum origin,
     const String& documentURL,
     Listener* listener) {
-  return adoptRef(new InspectorStyleSheet(id, pageStyleSheet, origin,
+  return adoptRef(new InspectorStyleSheet(pageAgent, id, pageStyleSheet, origin,
                                           documentURL, listener));
 }
 
@@ -769,12 +770,14 @@ String InspectorStyleSheet::styleSheetURL(CSSStyleSheet* pageStyleSheet) {
 }
 
 InspectorStyleSheet::InspectorStyleSheet(
+    InspectorPageAgent* pageAgent,
     const String& id,
     PassRefPtr<CSSStyleSheet> pageStyleSheet,
-    TypeBuilder::CSS::CSSRule::Origin::Enum origin,
+    TypeBuilder::CSS::Origin::Enum origin,
     const String& documentURL,
     Listener* listener)
-    : m_id(id),
+    : m_pageAgent(pageAgent),
+      m_id(id),
       m_pageStyleSheet(pageStyleSheet),
       m_origin(origin),
       m_documentURL(documentURL),
@@ -950,12 +953,17 @@ InspectorStyleSheet::buildObjectForStyleSheetInfo() {
   if (!styleSheet)
     return 0;
 
+  Document* document = styleSheet->ownerDocument();
+  Frame* frame = document ? document->frame() : 0;
   RefPtr<TypeBuilder::CSS::CSSStyleSheetHeader> result =
       TypeBuilder::CSS::CSSStyleSheetHeader::create()
           .setStyleSheetId(id())
+          .setOrigin(m_origin)
           .setDisabled(styleSheet->disabled())
           .setSourceURL(finalURL())
-          .setTitle(styleSheet->title());
+          .setTitle(styleSheet->title())
+          .setFrameId(m_pageAgent->frameId(frame));
+
   return result.release();
 }
 
@@ -974,7 +982,7 @@ PassRefPtr<TypeBuilder::CSS::CSSRule> InspectorStyleSheet::buildObjectForRule(
 
   // "sourceURL" is present only for regular rules, otherwise "origin" should be
   // used in the frontend.
-  if (m_origin == TypeBuilder::CSS::CSSRule::Origin::Regular)
+  if (m_origin == TypeBuilder::CSS::Origin::Regular)
     result->setSourceURL(finalURL());
 
   if (canBind()) {
@@ -1290,8 +1298,8 @@ bool InspectorStyleSheet::originalStyleSheetText(String* result) const {
 }
 
 bool InspectorStyleSheet::resourceStyleSheetText(String* result) const {
-  if (m_origin == TypeBuilder::CSS::CSSRule::Origin::User ||
-      m_origin == TypeBuilder::CSS::CSSRule::Origin::User_agent)
+  if (m_origin == TypeBuilder::CSS::Origin::User ||
+      m_origin == TypeBuilder::CSS::Origin::User_agent)
     return false;
 
   if (!m_pageStyleSheet || !ownerDocument() || !ownerDocument()->frame())
@@ -1417,21 +1425,22 @@ void InspectorStyleSheet::collectFlatRules(PassRefPtr<CSSRuleList> ruleList,
 }
 
 PassRefPtr<InspectorStyleSheetForInlineStyle>
-InspectorStyleSheetForInlineStyle::create(
-    const String& id,
-    PassRefPtr<Element> element,
-    TypeBuilder::CSS::CSSRule::Origin::Enum origin,
-    Listener* listener) {
-  return adoptRef(
-      new InspectorStyleSheetForInlineStyle(id, element, origin, listener));
+InspectorStyleSheetForInlineStyle::create(InspectorPageAgent* pageAgent,
+                                          const String& id,
+                                          PassRefPtr<Element> element,
+                                          TypeBuilder::CSS::Origin::Enum origin,
+                                          Listener* listener) {
+  return adoptRef(new InspectorStyleSheetForInlineStyle(pageAgent, id, element,
+                                                        origin, listener));
 }
 
 InspectorStyleSheetForInlineStyle::InspectorStyleSheetForInlineStyle(
+    InspectorPageAgent* pageAgent,
     const String& id,
     PassRefPtr<Element> element,
-    TypeBuilder::CSS::CSSRule::Origin::Enum origin,
+    TypeBuilder::CSS::Origin::Enum origin,
     Listener* listener)
-    : InspectorStyleSheet(id, 0, origin, "", listener),
+    : InspectorStyleSheet(pageAgent, id, 0, origin, "", listener),
       m_element(element),
       m_ruleSourceData(0),
       m_isStyleTextValid(false) {

@@ -895,8 +895,8 @@ InspectorStyleSheetForInlineStyle* InspectorCSSAgent::asInspectorStyleSheet(
     String newStyleSheetId = String::number(m_lastStyleSheetId++);
     RefPtr<InspectorStyleSheetForInlineStyle> inspectorStyleSheet =
         InspectorStyleSheetForInlineStyle::create(
-            newStyleSheetId, element,
-            TypeBuilder::CSS::CSSRule::Origin::Regular, this);
+            m_domAgent->pageAgent(), newStyleSheetId, element,
+            TypeBuilder::CSS::Origin::Regular, this);
     m_idToInspectorStyleSheet.set(newStyleSheetId, inspectorStyleSheet);
     m_nodeToInspectorStyleSheet.set(element, inspectorStyleSheet);
     return inspectorStyleSheet.get();
@@ -943,7 +943,8 @@ InspectorStyleSheet* InspectorCSSAgent::bindStyleSheet(
     String id = String::number(m_lastStyleSheetId++);
     Document* document = styleSheet->ownerDocument();
     inspectorStyleSheet = InspectorStyleSheet::create(
-        id, styleSheet, detectOrigin(styleSheet, document),
+        m_domAgent->pageAgent(), id, styleSheet,
+        detectOrigin(styleSheet, document),
         InspectorDOMAgent::documentURLString(document), this);
     m_idToInspectorStyleSheet.set(id, inspectorStyleSheet);
     m_cssStyleSheetToInspectorStyleSheet.set(styleSheet, inspectorStyleSheet);
@@ -990,7 +991,8 @@ InspectorStyleSheet* InspectorCSSAgent::viaInspectorStyleSheet(
   CSSStyleSheet* cssStyleSheet = static_cast<CSSStyleSheet*>(styleSheet);
   String id = String::number(m_lastStyleSheetId++);
   inspectorStyleSheet = InspectorStyleSheet::create(
-      id, cssStyleSheet, TypeBuilder::CSS::CSSRule::Origin::Inspector,
+      m_domAgent->pageAgent(), id, cssStyleSheet,
+      TypeBuilder::CSS::Origin::Inspector,
       InspectorDOMAgent::documentURLString(document), this);
   m_idToInspectorStyleSheet.set(id, inspectorStyleSheet);
   m_cssStyleSheetToInspectorStyleSheet.set(cssStyleSheet, inspectorStyleSheet);
@@ -1010,23 +1012,22 @@ InspectorStyleSheet* InspectorCSSAgent::assertStyleSheetForId(
   return it->second.get();
 }
 
-TypeBuilder::CSS::CSSRule::Origin::Enum InspectorCSSAgent::detectOrigin(
+TypeBuilder::CSS::Origin::Enum InspectorCSSAgent::detectOrigin(
     CSSStyleSheet* pageStyleSheet,
     Document* ownerDocument) {
-  TypeBuilder::CSS::CSSRule::Origin::Enum origin =
-      TypeBuilder::CSS::CSSRule::Origin::Regular;
+  TypeBuilder::CSS::Origin::Enum origin = TypeBuilder::CSS::Origin::Regular;
   if (pageStyleSheet && !pageStyleSheet->ownerNode() &&
       pageStyleSheet->href().isEmpty())
-    origin = TypeBuilder::CSS::CSSRule::Origin::User_agent;
+    origin = TypeBuilder::CSS::Origin::User_agent;
   else if (pageStyleSheet && pageStyleSheet->ownerNode() &&
            pageStyleSheet->ownerNode()->nodeName() == "#document")
-    origin = TypeBuilder::CSS::CSSRule::Origin::User;
+    origin = TypeBuilder::CSS::Origin::User;
   else {
     InspectorStyleSheet* viaInspectorStyleSheetForOwner =
         viaInspectorStyleSheet(ownerDocument, false);
     if (viaInspectorStyleSheetForOwner &&
         pageStyleSheet == viaInspectorStyleSheetForOwner->pageStyleSheet())
-      origin = TypeBuilder::CSS::CSSRule::Origin::Inspector;
+      origin = TypeBuilder::CSS::Origin::Inspector;
   }
   return origin;
 }

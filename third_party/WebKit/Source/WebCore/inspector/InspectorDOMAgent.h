@@ -268,6 +268,9 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
 
   Node* assertNode(ErrorString*, int nodeId);
 
+  // Methods called from other agents.
+  InspectorPageAgent* pageAgent() { return m_pageAgent; }
+
  private:
   InspectorDOMAgent(InstrumentingAgents*,
                     InspectorPageAgent*,

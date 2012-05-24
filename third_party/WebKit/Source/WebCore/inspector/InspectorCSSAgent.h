@@ -201,9 +201,8 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   InspectorStyleSheet* bindStyleSheet(CSSStyleSheet*);
   InspectorStyleSheet* viaInspectorStyleSheet(Document*, bool createIfAbsent);
   InspectorStyleSheet* assertStyleSheetForId(ErrorString*, const String&);
-  TypeBuilder::CSS::CSSRule::Origin::Enum detectOrigin(
-      CSSStyleSheet* pageStyleSheet,
-      Document* ownerDocument);
+  TypeBuilder::CSS::Origin::Enum detectOrigin(CSSStyleSheet* pageStyleSheet,
+                                              Document* ownerDocument);
 
   PassRefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>>
   buildArrayForRuleList(CSSRuleList*, StyleResolver*);

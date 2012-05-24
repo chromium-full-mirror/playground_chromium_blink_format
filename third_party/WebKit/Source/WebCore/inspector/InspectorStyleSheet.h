@@ -52,6 +52,7 @@ class CSSStyleRule;
 class CSSStyleSheet;
 class Document;
 class Element;
+class InspectorPageAgent;
 class InspectorStyleSheet;
 class Node;
 
@@ -175,9 +176,10 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   typedef HashMap<CSSStyleDeclaration*, RefPtr<InspectorStyle>>
       InspectorStyleMap;
   static PassRefPtr<InspectorStyleSheet> create(
+      InspectorPageAgent*,
       const String& id,
       PassRefPtr<CSSStyleSheet> pageStyleSheet,
-      TypeBuilder::CSS::CSSRule::Origin::Enum,
+      TypeBuilder::CSS::Origin::Enum,
       const String& documentURL,
       Listener*);
   static String styleSheetURL(CSSStyleSheet* pageStyleSheet);
@@ -223,15 +225,16 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   }
 
  protected:
-  InspectorStyleSheet(const String& id,
+  InspectorStyleSheet(InspectorPageAgent*,
+                      const String& id,
                       PassRefPtr<CSSStyleSheet> pageStyleSheet,
-                      TypeBuilder::CSS::CSSRule::Origin::Enum,
+                      TypeBuilder::CSS::Origin::Enum,
                       const String& documentURL,
                       Listener*);
 
   bool canBind() const {
-    return m_origin != TypeBuilder::CSS::CSSRule::Origin::User_agent &&
-           m_origin != TypeBuilder::CSS::CSSRule::Origin::User;
+    return m_origin != TypeBuilder::CSS::Origin::User_agent &&
+           m_origin != TypeBuilder::CSS::Origin::User;
   }
   InspectorCSSId ruleOrStyleId(CSSStyleDeclaration* style) const;
   virtual Document* ownerDocument() const;
@@ -266,9 +269,10 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   PassRefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>>
   buildArrayForRuleList(CSSRuleList*);
 
+  InspectorPageAgent* m_pageAgent;
   String m_id;
   RefPtr<CSSStyleSheet> m_pageStyleSheet;
-  TypeBuilder::CSS::CSSRule::Origin::Enum m_origin;
+  TypeBuilder::CSS::Origin::Enum m_origin;
   String m_documentURL;
   bool m_isRevalidating;
   ParsedStyleSheet* m_parsedStyleSheet;
@@ -280,9 +284,10 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
 class InspectorStyleSheetForInlineStyle : public InspectorStyleSheet {
  public:
   static PassRefPtr<InspectorStyleSheetForInlineStyle> create(
+      InspectorPageAgent*,
       const String& id,
       PassRefPtr<Element>,
-      TypeBuilder::CSS::CSSRule::Origin::Enum,
+      TypeBuilder::CSS::Origin::Enum,
       Listener*);
 
   void didModifyElementAttribute();
@@ -293,9 +298,10 @@ class InspectorStyleSheetForInlineStyle : public InspectorStyleSheet {
   }
 
  protected:
-  InspectorStyleSheetForInlineStyle(const String& id,
+  InspectorStyleSheetForInlineStyle(InspectorPageAgent*,
+                                    const String& id,
                                     PassRefPtr<Element>,
-                                    TypeBuilder::CSS::CSSRule::Origin::Enum,
+                                    TypeBuilder::CSS::Origin::Enum,
                                     Listener*);
 
   virtual Document* ownerDocument() const;
