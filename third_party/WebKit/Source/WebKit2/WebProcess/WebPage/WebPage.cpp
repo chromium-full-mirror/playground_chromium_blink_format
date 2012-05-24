@@ -193,7 +193,7 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
       ,
       m_windowIsVisible(false),
       m_isSmartInsertDeleteEnabled(parameters.isSmartInsertDeleteEnabled),
-      m_layerHostingMode(LayerHostingModeDefault),
+      m_layerHostingMode(parameters.layerHostingMode),
       m_keyboardEventBeingInterpreted(0)
 #elif PLATFORM(WIN)
       ,

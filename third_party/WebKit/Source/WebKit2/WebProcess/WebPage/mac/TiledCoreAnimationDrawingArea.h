@@ -96,6 +96,8 @@ class TiledCoreAnimationDrawingArea : public DrawingArea,
   virtual void setDeviceScaleFactor(float) OVERRIDE;
   virtual void setLayerHostingMode(uint32_t) OVERRIDE;
 
+  void updateLayerHostingContext();
+
   void setRootCompositingLayer(CALayer*);
 
   void createPageOverlayLayer();
@@ -105,7 +107,6 @@ class TiledCoreAnimationDrawingArea : public DrawingArea,
   WebCore::LayerFlushScheduler m_layerFlushScheduler;
 
   OwnPtr<LayerHostingContext> m_layerHostingContext;
-  LayerHostingMode m_layerHostingMode;
 
   RetainPtr<CALayer> m_rootLayer;
   RetainPtr<CALayer> m_pendingRootCompositingLayer;

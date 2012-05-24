@@ -60,6 +60,7 @@ void WebPageCreationParameters::encode(
 
 #if PLATFORM(MAC)
   encoder->encode(isSmartInsertDeleteEnabled);
+  encoder->encodeEnum(layerHostingMode);
 #endif
 
 #if PLATFORM(WIN)
@@ -120,6 +121,8 @@ bool WebPageCreationParameters::decode(CoreIPC::ArgumentDecoder* decoder,
 
 #if PLATFORM(MAC)
   if (!decoder->decode(parameters.isSmartInsertDeleteEnabled))
+    return false;
+  if (!decoder->decodeEnum(parameters.layerHostingMode))
     return false;
 #endif
 
