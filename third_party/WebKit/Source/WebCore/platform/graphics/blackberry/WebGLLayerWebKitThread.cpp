@@ -34,10 +34,7 @@ WebGLLayerWebKitThread::WebGLLayerWebKitThread()
   setLayerProgramShader(LayerProgramShaderRGBA);
 }
 
-WebGLLayerWebKitThread::~WebGLLayerWebKitThread() {
-  if (m_frontBufferLock)
-    pthread_mutex_destroy(m_frontBufferLock);
-}
+WebGLLayerWebKitThread::~WebGLLayerWebKitThread() {}
 
 void WebGLLayerWebKitThread::setNeedsDisplay() {
   m_needsDisplay = true;
