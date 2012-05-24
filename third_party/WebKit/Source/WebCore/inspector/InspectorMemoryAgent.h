@@ -63,13 +63,15 @@ class InspectorMemoryAgent
     return adoptPtr(
         new InspectorMemoryAgent(instrumentingAgents, state, page, domAgent));
   }
+  virtual ~InspectorMemoryAgent();
 
-  void getDOMNodeCount(
+  virtual void getDOMNodeCount(
       ErrorString*,
       RefPtr<TypeBuilder::Array<TypeBuilder::Memory::DOMGroup>>& domGroups,
       RefPtr<TypeBuilder::Memory::StringStatistics>& strings);
-
-  ~InspectorMemoryAgent();
+  virtual void getProcessMemoryDistribution(
+      ErrorString*,
+      RefPtr<TypeBuilder::Memory::MemoryBlock>& processMemory);
 
  private:
   InspectorMemoryAgent(InstrumentingAgents*,
