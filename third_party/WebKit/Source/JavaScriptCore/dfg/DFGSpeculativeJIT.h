@@ -2605,6 +2605,7 @@ class SpeculativeJIT {
                         MacroAssembler::Jump jumpToFail) {
     if (!m_compileOkay)
       return;
+    ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
     m_jit.codeBlock()->appendOSRExit(
         OSRExit(kind, jsValueSource,
                 m_jit.graph().methodOfGettingAValueProfileFor(nodeIndex),
@@ -2614,6 +2615,7 @@ class SpeculativeJIT {
                         JSValueSource jsValueSource,
                         Edge nodeUse,
                         MacroAssembler::Jump jumpToFail) {
+    ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
     speculationCheck(kind, jsValueSource, nodeUse.index(), jumpToFail);
   }
   // Add a set of speculation checks without additional recovery.
@@ -2621,6 +2623,7 @@ class SpeculativeJIT {
                         JSValueSource jsValueSource,
                         NodeIndex nodeIndex,
                         MacroAssembler::JumpList& jumpsToFail) {
+    ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
     Vector<MacroAssembler::Jump, 16> jumpVector = jumpsToFail.jumps();
     for (unsigned i = 0; i < jumpVector.size(); ++i)
       speculationCheck(kind, jsValueSource, nodeIndex, jumpVector[i]);
@@ -2629,6 +2632,7 @@ class SpeculativeJIT {
                         JSValueSource jsValueSource,
                         Edge nodeUse,
                         MacroAssembler::JumpList& jumpsToFail) {
+    ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
     speculationCheck(kind, jsValueSource, nodeUse.index(), jumpsToFail);
   }
   // Add a speculation check with additional recovery.
@@ -2639,6 +2643,7 @@ class SpeculativeJIT {
                         const SpeculationRecovery& recovery) {
     if (!m_compileOkay)
       return;
+    ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
     m_jit.codeBlock()->appendSpeculationRecovery(recovery);
     m_jit.codeBlock()->appendOSRExit(OSRExit(
         kind, jsValueSource,
@@ -2650,6 +2655,7 @@ class SpeculativeJIT {
                         Edge nodeUse,
                         MacroAssembler::Jump jumpToFail,
                         const SpeculationRecovery& recovery) {
+    ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
     speculationCheck(kind, jsValueSource, nodeUse.index(), jumpToFail,
                      recovery);
   }
@@ -2658,6 +2664,7 @@ class SpeculativeJIT {
                                NodeIndex nodeIndex,
                                MacroAssembler::Jump jumpToFail,
                                const ValueRecovery& valueRecovery) {
+    ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
     speculationCheck(kind, jsValueSource, nodeIndex, jumpToFail);
 
     unsigned setLocalIndexInBlock = m_indexInBlock + 1;
@@ -2699,6 +2706,7 @@ class SpeculativeJIT {
                                NodeIndex nodeIndex,
                                MacroAssembler::JumpList& jumpsToFail,
                                const ValueRecovery& valueRecovery) {
+    ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
     Vector<MacroAssembler::Jump, 16> jumpVector = jumpsToFail.jumps();
     for (unsigned i = 0; i < jumpVector.size(); ++i)
       forwardSpeculationCheck(kind, jsValueSource, nodeIndex, jumpVector[i],
@@ -2709,6 +2717,7 @@ class SpeculativeJIT {
   void terminateSpeculativeExecution(ExitKind kind,
                                      JSValueRegs jsValueRegs,
                                      NodeIndex nodeIndex) {
+    ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
 #if DFG_ENABLE(DEBUG_VERBOSE)
     dataLog("SpeculativeJIT was terminated.\n");
 #endif
@@ -2720,6 +2729,7 @@ class SpeculativeJIT {
   void terminateSpeculativeExecution(ExitKind kind,
                                      JSValueRegs jsValueRegs,
                                      Edge nodeUse) {
+    ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
     terminateSpeculativeExecution(kind, jsValueRegs, nodeUse.index());
   }
 
@@ -2792,6 +2802,8 @@ class SpeculativeJIT {
   CodeOrigin m_codeOriginForOSR;
 
   AbstractState m_state;
+
+  bool m_isCheckingArgumentTypes;
 
   Vector<SlowPathGenerator*, 8> m_slowPathGenerators;  // doesn't use OwnPtr<>
                                                        // because I don't want
