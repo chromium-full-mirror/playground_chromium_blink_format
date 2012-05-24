@@ -89,7 +89,8 @@ void ewk_frame_did_perform_first_navigation(Evas_Object* ewkFrame);
 void ewk_frame_contents_size_changed(Evas_Object* ewkFrame,
                                      Evas_Coord width,
                                      Evas_Coord height);
-void ewk_frame_title_set(Evas_Object* ewkFrame, const char* title);
+void ewk_frame_title_set(Evas_Object* ewkFrame,
+                         const Ewk_Text_With_Direction* title);
 
 void ewk_frame_view_create_for_view(Evas_Object* ewkFrame, Evas_Object* view);
 bool ewk_frame_uri_changed(Evas_Object* ewkFrame);
