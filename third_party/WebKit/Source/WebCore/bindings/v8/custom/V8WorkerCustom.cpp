@@ -48,8 +48,7 @@
 namespace WebCore {
 
 static v8::Handle<v8::Value> handlePostMessageCallback(
-    const v8::Arguments& args,
-    bool extendedTransfer) {
+    const v8::Arguments& args) {
   INC_STATS("DOM.Worker.postMessage");
   Worker* worker = V8Worker::toNative(args.Holder());
   MessagePortArray ports;
@@ -60,8 +59,7 @@ static v8::Handle<v8::Value> handlePostMessageCallback(
   }
   bool didThrow = false;
   RefPtr<SerializedScriptValue> message = SerializedScriptValue::create(
-      args[0], &ports, extendedTransfer ? &arrayBuffers : 0, didThrow,
-      args.GetIsolate());
+      args[0], &ports, &arrayBuffers, didThrow, args.GetIsolate());
   if (didThrow)
     return v8::Undefined();
   ExceptionCode ec = 0;
@@ -71,13 +69,13 @@ static v8::Handle<v8::Value> handlePostMessageCallback(
 
 v8::Handle<v8::Value> V8Worker::postMessageCallback(const v8::Arguments& args) {
   INC_STATS("DOM.Worker.postMessage");
-  return handlePostMessageCallback(args, false);
+  return handlePostMessageCallback(args);
 }
 
 v8::Handle<v8::Value> V8Worker::webkitPostMessageCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.Worker.webkitPostMessage");
-  return handlePostMessageCallback(args, true);
+  return handlePostMessageCallback(args);
 }
 
 }  // namespace WebCore

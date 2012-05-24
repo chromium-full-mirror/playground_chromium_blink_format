@@ -43,8 +43,7 @@
 namespace WebCore {
 
 static v8::Handle<v8::Value> handlePostMessageCallback(
-    const v8::Arguments& args,
-    bool extendedTransfer) {
+    const v8::Arguments& args) {
   MessagePort* messagePort = V8MessagePort::toNative(args.Holder());
   MessagePortArray portArray;
   ArrayBufferArray arrayBufferArray;
@@ -54,8 +53,7 @@ static v8::Handle<v8::Value> handlePostMessageCallback(
   }
   bool didThrow = false;
   RefPtr<SerializedScriptValue> message = SerializedScriptValue::create(
-      args[0], &portArray, extendedTransfer ? &arrayBufferArray : 0, didThrow,
-      args.GetIsolate());
+      args[0], &portArray, &arrayBufferArray, didThrow, args.GetIsolate());
   if (didThrow)
     return v8::Undefined();
   ExceptionCode ec = 0;
@@ -66,13 +64,13 @@ static v8::Handle<v8::Value> handlePostMessageCallback(
 v8::Handle<v8::Value> V8MessagePort::postMessageCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.MessagePort.postMessage");
-  return handlePostMessageCallback(args, false);
+  return handlePostMessageCallback(args);
 }
 
 v8::Handle<v8::Value> V8MessagePort::webkitPostMessageCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.MessagePort.webkitPostMessage");
-  return handlePostMessageCallback(args, true);
+  return handlePostMessageCallback(args);
 }
 
 }  // namespace WebCore
