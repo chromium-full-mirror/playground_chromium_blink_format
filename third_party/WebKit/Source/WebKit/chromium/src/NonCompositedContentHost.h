@@ -63,7 +63,6 @@ class NonCompositedContentHost : public WebCore::GraphicsLayerClient {
                    const WebCore::IntPoint& scrollPosition,
                    float deviceScale,
                    int layerAdjustX);
-  void protectVisibleTileTextures();
   WebCore::GraphicsLayer* topLevelRootLayer() const {
     return m_graphicsLayer.get();
   }

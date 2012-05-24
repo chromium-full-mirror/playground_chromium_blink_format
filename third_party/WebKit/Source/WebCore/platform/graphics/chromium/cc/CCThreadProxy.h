@@ -74,9 +74,9 @@ class CCThreadProxy : public CCProxy,
   virtual void loseContext() OVERRIDE;
   virtual void setNeedsAnimate() OVERRIDE;
   virtual void setNeedsCommit() OVERRIDE;
+  virtual void setNeedsForcedCommit() OVERRIDE;
   virtual void setNeedsRedraw() OVERRIDE;
   virtual bool commitRequested() const OVERRIDE;
-  virtual void setVisible(bool) OVERRIDE;
   virtual void didAddAnimation() OVERRIDE {}
   virtual void start() OVERRIDE;
   virtual void stop() OVERRIDE;
@@ -155,7 +155,6 @@ class CCThreadProxy : public CCProxy,
   void initializeLayerRendererOnImplThread(CCCompletionEvent*,
                                            bool* initializeSucceeded,
                                            LayerRendererCapabilities*);
-  void setVisibleOnImplThread(CCCompletionEvent*, bool visible);
   void layerTreeHostClosedOnImplThread(CCCompletionEvent*);
   void setFullRootLayerDamageOnImplThread();
   void acquireLayerTexturesForMainThreadOnImplThread(CCCompletionEvent*);
@@ -167,10 +166,12 @@ class CCThreadProxy : public CCProxy,
       bool forcedDraw);
   void setFontAtlasOnImplThread(PassOwnPtr<CCFontAtlas>);
   void forceSerializeOnSwapBuffersOnImplThread(CCCompletionEvent*);
+  void setNeedsForcedCommitOnImplThread();
 
   // Accessed on main thread only.
   bool m_animateRequested;
   bool m_commitRequested;
+  bool m_forcedCommitRequested;
   bool m_contextLost;
   OwnPtr<CCThreadProxyContextRecreationTimer> m_contextRecreationTimer;
   CCLayerTreeHost* m_layerTreeHost;
