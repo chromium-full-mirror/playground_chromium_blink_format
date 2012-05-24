@@ -1670,6 +1670,9 @@ class X86Assembler {
 
   void nop() { m_formatter.oneByteOp(OP_NOP); }
 
+  // This is a no-op on x86
+  ALWAYS_INLINE static void cacheFlush(void*, size_t) {}
+
  private:
   static void setPointer(void* where, void* value) {
     reinterpret_cast<void**>(where)[-1] = value;
