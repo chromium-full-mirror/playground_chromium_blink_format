@@ -113,6 +113,7 @@ Node* DOMPatchSupport::patchNode(Node* node,
   }
 
   Node* previousSibling = node->previousSibling();
+  // FIXME: This code should use one of createFragment* in markup.h
   RefPtr<DocumentFragment> fragment = DocumentFragment::create(m_document);
   fragment->parseHTML(markup, node->parentElement()
                                   ? node->parentElement()

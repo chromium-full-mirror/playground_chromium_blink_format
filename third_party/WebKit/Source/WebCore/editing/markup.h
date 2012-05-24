@@ -63,9 +63,15 @@ PassRefPtr<DocumentFragment> createFragmentFromMarkupWithContext(
     FragmentScriptingPermission);
 PassRefPtr<DocumentFragment> createFragmentFromNodes(Document*,
                                                      const Vector<Node*>&);
-PassRefPtr<DocumentFragment> createFragmentFromSource(const String&,
-                                                      Element*,
-                                                      ExceptionCode&);
+PassRefPtr<DocumentFragment> createFragmentForInnerOuterHTML(const String&,
+                                                             Element*,
+                                                             ExceptionCode&);
+PassRefPtr<DocumentFragment> createFragmentForTransformToFragment(
+    const String&,
+    const String& sourceMIMEType,
+    Document* outputDoc);
+PassRefPtr<DocumentFragment>
+createContextualFragment(const String&, Element*, FragmentScriptingPermission);
 
 bool isPlainTextMarkup(Node* node);
 
