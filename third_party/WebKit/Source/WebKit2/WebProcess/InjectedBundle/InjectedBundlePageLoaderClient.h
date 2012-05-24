@@ -125,6 +125,8 @@ class InjectedBundlePageLoaderClient
   void willDestroyGlobalObjectForDOMWindowExtension(
       WebPage*,
       WebCore::DOMWindowExtension*);
+
+  bool shouldForceUniversalAccessFromLocalURL(WebPage*, const String& url);
 };
 
 }  // namespace WebKit

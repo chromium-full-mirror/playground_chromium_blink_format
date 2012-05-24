@@ -334,6 +334,9 @@ class WebFrameLoaderClient : public WebCore::FrameLoaderClient {
 
   virtual void didChangeScrollOffset() OVERRIDE;
 
+  virtual bool shouldForceUniversalAccessFromLocalURL(
+      const WebCore::KURL&) OVERRIDE;
+
   virtual PassRefPtr<WebCore::FrameNetworkingContext> createNetworkingContext()
       OVERRIDE;
 
