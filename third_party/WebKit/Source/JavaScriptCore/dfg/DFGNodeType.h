@@ -67,7 +67,7 @@ namespace DFG {
                                   accesses whose predictions originated */ /* as something other than a local access, and thus had their own profiling. */ \
       macro(GetLocalUnlinked, NodeResultJS)                                                                                                                \
                                                                                                                                                            \
-      /* Marker for arguments being set. */                                                                                                                \
+      /* Marker for an argument being set at the prologue of a function. */                                                                                \
       macro(SetArgument, 0)                                                                                                                                \
                                                                                                                                                            \
       /* Hint that inlining begins here. No code is generated for this node.                                                                               \
@@ -258,12 +258,14 @@ namespace DFG {
                                                                                                                                                            \
       /* Nodes used for arguments. Similar to activation support, only it                                                                                  \
          makes even less */ /* sense. */                                                                                                                   \
-      macro(CreateArguments, NodeResultJS)                                                                                                                 \
-          macro(TearOffArguments, NodeMustGenerate)                                                                                                        \
-              macro(GetMyArgumentsLength,                                                                                                                  \
+      macro(CreateArguments, NodeResultJS) macro(TearOffArguments,                                                                                         \
+                                                 NodeMustGenerate)                                                                                         \
+          macro(GetMyArgumentsLength, NodeResultJS | NodeMustGenerate) macro(                                                                              \
+              GetMyArgumentByVal, NodeResultJS | NodeMustGenerate)                                                                                         \
+              macro(GetMyArgumentsLengthSafe,                                                                                                              \
                     NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                                                   \
-                  macro(GetMyArgumentByVal,                                                                                                                \
-                        NodeResultJS | NodeMustGenerate | NodeMightClobber)                                                                                \
+                  macro(GetMyArgumentByValSafe,                                                                                                            \
+                        NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                                               \
                       macro(CheckArgumentsNotCreated, NodeMustGenerate)                                                                                    \
                                                                                                                                                            \
       /* Nodes for creating functions. */                                                                                                                  \

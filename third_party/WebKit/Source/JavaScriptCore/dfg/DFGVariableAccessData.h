@@ -47,7 +47,9 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
         m_prediction(PredictNone),
         m_argumentAwarePrediction(PredictNone),
         m_flags(0),
-        m_doubleFormatState(EmptyDoubleFormatState) {
+        m_doubleFormatState(EmptyDoubleFormatState),
+        m_isCaptured(false),
+        m_isArgumentsAlias(false) {
     clearVotes();
   }
 
@@ -57,7 +59,8 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
         m_argumentAwarePrediction(PredictNone),
         m_flags(0),
         m_doubleFormatState(EmptyDoubleFormatState),
-        m_isCaptured(isCaptured) {
+        m_isCaptured(isCaptured),
+        m_isArgumentsAlias(false) {
     clearVotes();
   }
 
@@ -77,6 +80,16 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
   }
 
   bool isCaptured() { return m_isCaptured; }
+
+  bool mergeIsArgumentsAlias(bool isArgumentsAlias) {
+    bool newIsArgumentsAlias = m_isArgumentsAlias | isArgumentsAlias;
+    if (newIsArgumentsAlias == m_isArgumentsAlias)
+      return false;
+    m_isArgumentsAlias = newIsArgumentsAlias;
+    return true;
+  }
+
+  bool isArgumentsAlias() { return m_isArgumentsAlias; }
 
   bool predict(PredictedType prediction) {
     VariableAccessData* self = find();
@@ -210,6 +223,7 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
   DoubleFormatState m_doubleFormatState;
 
   bool m_isCaptured;
+  bool m_isArgumentsAlias;
 };
 }
 }  // namespace JSC::DFG

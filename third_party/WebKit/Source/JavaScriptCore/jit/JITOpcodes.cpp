@@ -1630,7 +1630,7 @@ void JIT::emitSlow_op_get_argument_by_val(
   JITStubCall stubCall(this, cti_op_get_by_val);
   stubCall.addArgument(arguments, regT2);
   stubCall.addArgument(property, regT2);
-  stubCall.call(dst);
+  stubCall.callWithValueProfiling(dst);
 }
 
 #endif  // USE(JSVALUE64)

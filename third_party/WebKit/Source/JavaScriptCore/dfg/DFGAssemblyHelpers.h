@@ -346,13 +346,17 @@ class AssemblyHelpers : public MacroAssembler {
 
   CodeBlock* baselineCodeBlock() { return m_baselineCodeBlock; }
 
-  int argumentsRegisterFor(const CodeOrigin& codeOrigin) {
-    if (!codeOrigin.inlineCallFrame)
+  int argumentsRegisterFor(InlineCallFrame* inlineCallFrame) {
+    if (!inlineCallFrame)
       return codeBlock()->argumentsRegister();
 
-    return baselineCodeBlockForInlineCallFrame(codeOrigin.inlineCallFrame)
+    return baselineCodeBlockForInlineCallFrame(inlineCallFrame)
                ->argumentsRegister() +
-           codeOrigin.inlineCallFrame->stackOffset;
+           inlineCallFrame->stackOffset;
+  }
+
+  int argumentsRegisterFor(const CodeOrigin& codeOrigin) {
+    return argumentsRegisterFor(codeOrigin.inlineCallFrame);
   }
 
   Vector<BytecodeAndMachineOffset>& decodedCodeMapFor(CodeBlock*);

@@ -61,6 +61,8 @@ enum ValueRecoveryTechnique {
   DoubleDisplacedInRegisterFile,
   CellDisplacedInRegisterFile,
   BooleanDisplacedInRegisterFile,
+  // It's an Arguments object.
+  ArgumentsThatWereNotCreated,
   // It's a constant.
   Constant,
   // Don't know how to recover it.
@@ -177,6 +179,12 @@ class ValueRecovery {
     ValueRecovery result;
     result.m_technique = Constant;
     result.m_source.constant = JSValue::encode(value);
+    return result;
+  }
+
+  static ValueRecovery argumentsThatWereNotCreated() {
+    ValueRecovery result;
+    result.m_technique = ArgumentsThatWereNotCreated;
     return result;
   }
 
@@ -300,6 +308,9 @@ class ValueRecovery {
         break;
       case BooleanDisplacedInRegisterFile:
         fprintf(out, "*bool(%d)", virtualRegister());
+        break;
+      case ArgumentsThatWereNotCreated:
+        fprintf(out, "arguments");
         break;
       case Constant:
         fprintf(out, "[%s]", constant().description());
