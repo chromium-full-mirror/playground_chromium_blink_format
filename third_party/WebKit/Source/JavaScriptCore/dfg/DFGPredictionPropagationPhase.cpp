@@ -625,7 +625,8 @@ class PredictionPropagationPhase : public Phase {
       case GetFloat64ArrayLength:
       case GetStringLength:
       case Int32ToDouble:
-      case DoubleAsInt32: {
+      case DoubleAsInt32:
+      case GetLocalUnlinked: {
         // This node should never be visible at this stage of compilation. It is
         // inserted by fixup(), which follows this phase.
         ASSERT_NOT_REACHED();
