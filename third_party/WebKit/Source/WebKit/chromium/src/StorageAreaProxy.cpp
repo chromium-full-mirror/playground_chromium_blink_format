@@ -32,6 +32,7 @@
 #include "EventNames.h"
 #include "ExceptionCode.h"
 #include "Frame.h"
+#include "InspectorInstrumentation.h"
 #include "Page.h"
 #include "PageGroup.h"
 #include "SecurityOrigin.h"
@@ -134,6 +135,8 @@ void StorageAreaProxy::dispatchLocalStorageEvent(
             StorageEvent::create(eventNames().storageEvent, key, oldValue,
                                  newValue, pageURL, storage));
     }
+    InspectorInstrumentation::didDispatchDOMStorageEvent(
+        key, oldValue, newValue, LocalStorage, securityOrigin, *it);
   }
 }
 
@@ -175,6 +178,8 @@ void StorageAreaProxy::dispatchSessionStorageEvent(
           StorageEvent::create(eventNames().storageEvent, key, oldValue,
                                newValue, pageURL, storage));
   }
+  InspectorInstrumentation::didDispatchDOMStorageEvent(
+      key, oldValue, newValue, SessionStorage, securityOrigin, page);
 }
 
 bool StorageAreaProxy::isEventSource(

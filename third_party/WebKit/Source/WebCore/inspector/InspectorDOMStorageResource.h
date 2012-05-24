@@ -31,7 +31,6 @@
 #ifndef InspectorDOMStorageResource_h
 #define InspectorDOMStorageResource_h
 
-#include "EventListener.h"
 #include "InspectorFrontend.h"
 
 #include <wtf/PassRefPtr.h>
@@ -39,12 +38,13 @@
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
-
+class SecurityOrigin;
 class StorageArea;
 class Frame;
 class InspectorFrontend;
 
-class InspectorDOMStorageResource : public EventListener {
+class InspectorDOMStorageResource
+    : public RefCounted<InspectorDOMStorageResource> {
  public:
   static PassRefPtr<InspectorDOMStorageResource>
   create(StorageArea* storageArea, bool isLocalStorage, Frame* frame) {
@@ -52,21 +52,10 @@ class InspectorDOMStorageResource : public EventListener {
         new InspectorDOMStorageResource(storageArea, isLocalStorage, frame));
   }
 
-  static const InspectorDOMStorageResource* cast(
-      const EventListener* listener) {
-    return listener->type() == InspectorDOMStorageResourceType
-               ? static_cast<const InspectorDOMStorageResource*>(listener)
-               : 0;
-  }
-
-  void bind(InspectorFrontend* frontend);
+  void bind(InspectorFrontend*);
   void unbind();
-  void startReportingChangesToFrontend();
 
-  virtual void handleEvent(ScriptExecutionContext*, Event*);
-  virtual bool operator==(const EventListener& listener);
-
-  bool isSameHostAndType(Frame*, bool isLocalStorage) const;
+  bool isSameHostAndType(SecurityOrigin*, bool isLocalStorage) const;
   String id() const { return m_id; }
   StorageArea* storageArea() const { return m_storageArea.get(); }
   Frame* frame() const { return m_frame.get(); }
