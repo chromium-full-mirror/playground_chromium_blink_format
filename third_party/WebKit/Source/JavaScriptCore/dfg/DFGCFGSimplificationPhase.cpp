@@ -43,6 +43,8 @@ class CFGSimplificationPhase : public Phase {
   CFGSimplificationPhase(Graph& graph) : Phase(graph, "CFG simplification") {}
 
   bool run() {
+    const bool extremeLogging = false;
+
     bool outerChanged = false;
     bool innerChanged;
 
@@ -66,6 +68,8 @@ class CFGSimplificationPhase : public Phase {
               dataLog("CFGSimplify: Jump merge on Block #%u to Block #%u.\n",
                       blockIndex, m_graph.successor(block, 0));
 #endif
+              if (extremeLogging)
+                m_graph.dump();
               mergeBlocks(blockIndex, m_graph.successor(block, 0), NoBlock);
               innerChanged = outerChanged = true;
               break;
@@ -121,6 +125,8 @@ class CFGSimplificationPhase : public Phase {
                     m_graph.successorForCondition(block, condition),
                     m_graph.successorForCondition(block, !condition));
 #endif
+                if (extremeLogging)
+                  m_graph.dump();
                 mergeBlocks(blockIndex,
                             m_graph.successorForCondition(block, condition),
                             m_graph.successorForCondition(block, !condition));
@@ -133,6 +139,8 @@ class CFGSimplificationPhase : public Phase {
                     m_graph.successorForCondition(block, condition),
                     m_graph.successorForCondition(block, !condition));
 #endif
+                if (extremeLogging)
+                  m_graph.dump();
                 BlockIndex takenBlockIndex =
                     m_graph.successorForCondition(block, condition);
                 BlockIndex notTakenBlockIndex =
@@ -462,7 +470,8 @@ class CFGSimplificationPhase : public Phase {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
     dataLog(" Removing reference at child %u.", edgeIndex);
 #endif
-    m_graph.deref(myNodeIndex);
+    if (phiNode.shouldGenerate())
+      m_graph.deref(myNodeIndex);
     for (unsigned i = edgeIndex; i < AdjacencyList::Size - 1; ++i)
       phiNode.children.setChild(i, phiNode.children.child(i + 1));
     phiNode.children.setChild(AdjacencyList::Size - 1, Edge());
@@ -470,6 +479,9 @@ class CFGSimplificationPhase : public Phase {
 
   struct OperandSubstitution {
     OperandSubstitution() : oldChild(NoNode), newChild(NoNode) {}
+
+    explicit OperandSubstitution(NodeIndex oldChild)
+        : oldChild(oldChild), newChild(oldChild) {}
 
     OperandSubstitution(NodeIndex oldChild, NodeIndex newChild)
         : oldChild(oldChild), newChild(newChild) {
@@ -488,10 +500,29 @@ class CFGSimplificationPhase : public Phase {
   };
 
   NodeIndex skipGetLocal(NodeIndex nodeIndex) {
+    if (nodeIndex == NoNode)
+      return NoNode;
     Node& node = m_graph[nodeIndex];
     if (node.op() == GetLocal)
       return node.child1().index();
     return nodeIndex;
+  }
+
+  void recordPossibleIncomingReference(
+      BasicBlock* secondBlock,
+      Operands<OperandSubstitution>& substitutions,
+      int operand) {
+    substitutions.operand(operand) = OperandSubstitution(
+        skipGetLocal(secondBlock->variablesAtTail.operand(operand)));
+  }
+
+  void recordNewTarget(Operands<OperandSubstitution>& substitutions,
+                       int operand,
+                       NodeIndex nodeIndex) {
+    ASSERT(m_graph[nodeIndex].op() == SetLocal ||
+           m_graph[nodeIndex].op() == SetArgument ||
+           m_graph[nodeIndex].op() == Flush || m_graph[nodeIndex].op() == Phi);
+    substitutions.operand(operand).newChild = nodeIndex;
   }
 
   void fixTailOperand(BasicBlock* firstBlock,
@@ -523,8 +554,8 @@ class CFGSimplificationPhase : public Phase {
       case Phi: {
         // Keep what was in the first block.
         ASSERT(firstBlock->variablesAtTail.operand(operand) != NoNode);
-        substitutions.operand(operand) = OperandSubstitution(
-            atSecondTail,
+        recordNewTarget(
+            substitutions, operand,
             skipGetLocal(firstBlock->variablesAtTail.operand(operand)));
         break;
       }
@@ -535,6 +566,7 @@ class CFGSimplificationPhase : public Phase {
         // block doesn't even know about this variable.
         if (secondNode.variableAccessData()->isCaptured()) {
           firstBlock->variablesAtTail.operand(operand) = atSecondTail;
+          recordNewTarget(substitutions, operand, secondNode.child1().index());
           break;
         }
 
@@ -549,6 +581,8 @@ class CFGSimplificationPhase : public Phase {
           case SetArgument:
           case Phi:
             firstBlock->variablesAtTail.operand(operand) = atSecondTail;
+            recordNewTarget(substitutions, operand,
+                            secondNode.child1().index());
             break;
 
           default:
@@ -556,8 +590,8 @@ class CFGSimplificationPhase : public Phase {
             // account for
             // the fact that successors will refer to the child of the GetLocal.
             ASSERT(firstBlock->variablesAtTail.operand(operand) != NoNode);
-            substitutions.operand(operand) = OperandSubstitution(
-                secondNode.child1().index(),
+            recordNewTarget(
+                substitutions, operand,
                 skipGetLocal(firstBlock->variablesAtTail.operand(operand)));
             break;
         }
@@ -614,6 +648,19 @@ class CFGSimplificationPhase : public Phase {
     for (size_t i = 0; i < secondBlock->phis.size(); ++i)
       firstBlock->phis.append(secondBlock->phis[i]);
 
+    // Before we start changing the second block's graph, record what nodes
+    // would
+    // be referenced by successors of the second block.
+    Operands<OperandSubstitution> substitutions(
+        secondBlock->variablesAtTail.numberOfArguments(),
+        secondBlock->variablesAtTail.numberOfLocals());
+    for (size_t i = 0; i < secondBlock->variablesAtTail.numberOfArguments();
+         ++i)
+      recordPossibleIncomingReference(secondBlock, substitutions,
+                                      argumentToOperand(i));
+    for (size_t i = 0; i < secondBlock->variablesAtTail.numberOfLocals(); ++i)
+      recordPossibleIncomingReference(secondBlock, substitutions, i);
+
     for (size_t i = 0; i < secondBlock->size(); ++i) {
       NodeIndex nodeIndex = secondBlock->at(i);
       Node& node = m_graph[nodeIndex];
@@ -635,18 +682,24 @@ class CFGSimplificationPhase : public Phase {
           break;
         }
 
-        case Flush: {
-          // The flush could use a GetLocal, SetLocal, SetArgument, or a Phi.
+        case Flush:
+        case GetLocal: {
+          // A Flush could use a GetLocal, SetLocal, SetArgument, or a Phi.
           // If it uses a GetLocal, it'll be taken care of below. If it uses a
           // SetLocal or SetArgument, then it must be using a node from the
           // same block. But if it uses a Phi, then we should redirect it to
           // use whatever the first block advertised as a tail operand.
+          // Similarly for GetLocal; it could use any of those except for
+          // GetLocal. If it uses a Phi then it should be redirected to use a
+          // Phi from the tail operand.
           if (m_graph[node.child1()].op() != Phi)
             break;
 
           NodeIndex atFirstIndex =
               firstBlock->variablesAtTail.operand(node.local());
-          m_graph.changeEdge(node.children.child1(), Edge(atFirstIndex));
+          m_graph.changeEdge(node.children.child1(),
+                             Edge(skipGetLocal(atFirstIndex)),
+                             node.shouldGenerate());
           break;
         }
 
@@ -701,9 +754,6 @@ class CFGSimplificationPhase : public Phase {
       fixJettisonedPredecessors(firstBlockIndex, jettisonedBlockIndex);
 
     // Fix up the variables at tail.
-    Operands<OperandSubstitution> substitutions(
-        secondBlock->variablesAtHead.numberOfArguments(),
-        secondBlock->variablesAtHead.numberOfLocals());
     for (size_t i = 0; i < secondBlock->variablesAtHead.numberOfArguments();
          ++i)
       fixTailOperand(firstBlock, secondBlock, argumentToOperand(i),
@@ -721,6 +771,10 @@ class CFGSimplificationPhase : public Phase {
         bool changeRef = phiNode.shouldGenerate();
         OperandSubstitution substitution =
             substitutions.operand(phiNode.local());
+#if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
+        dataLog("    Performing operand substitution @%u -> @%u.\n",
+                substitution.oldChild, substitution.newChild);
+#endif
         if (!phiNode.child1())
           continue;
         if (phiNode.child1().index() == substitution.oldChild)

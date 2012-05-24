@@ -120,9 +120,11 @@ class Graph : public Vector<Node, 64> {
     edge.setIndex(newIndex);
   }
 
-  void changeEdge(Edge& edge, Edge newEdge) {
-    ref(newEdge);
-    deref(edge);
+  void changeEdge(Edge& edge, Edge newEdge, bool changeRef = true) {
+    if (changeRef) {
+      ref(newEdge);
+      deref(edge);
+    }
     edge = newEdge;
   }
 
