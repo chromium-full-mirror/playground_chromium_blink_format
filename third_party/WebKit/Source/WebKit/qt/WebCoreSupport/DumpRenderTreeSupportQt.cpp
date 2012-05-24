@@ -942,7 +942,8 @@ void DumpRenderTreeSupportQt::evaluateScriptInIsolatedWorld(
   ScriptSourceCode source(script);
   Vector<ScriptSourceCode> sources;
   sources.append(source);
-  proxy->evaluateInIsolatedWorld(0, sources, true);
+  Vector<ScriptValue> result;
+  proxy->evaluateInIsolatedWorld(0, sources, &result);
 #endif
 }
 
