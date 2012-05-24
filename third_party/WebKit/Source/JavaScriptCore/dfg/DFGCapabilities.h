@@ -246,13 +246,13 @@ inline bool mightInlineFunctionForConstruct(CodeBlock*) {
 }
 
 inline CapabilityLevel canCompileOpcode(OpcodeID, CodeBlock*, Instruction*) {
-  return false;
+  return CannotCompile;
 }
 inline bool canInlineOpcode(OpcodeID, CodeBlock*, Instruction*) {
   return false;
 }
 inline CapabilityLevel canCompileOpcodes(CodeBlock*) {
-  return false;
+  return CannotCompile;
 }
 inline bool canInlineOpcodes(CodeBlock*) {
   return false;

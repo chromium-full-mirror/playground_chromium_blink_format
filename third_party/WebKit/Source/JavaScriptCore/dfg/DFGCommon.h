@@ -136,6 +136,15 @@ inline bool isX86() {
 enum SpillRegistersMode { NeedToSpill, DontSpill };
 
 enum NoResultTag { NoResult };
+}
+}  // namespace JSC::DFG
+
+#endif  // ENABLE(DFG_JIT)
+
+namespace JSC {
+namespace DFG {
+
+// Put things here that must be defined even if ENABLE(DFG_JIT) is false.
 
 enum CapabilityLevel {
   CannotCompile,
@@ -145,7 +154,5 @@ enum CapabilityLevel {
 };
 }
 }  // namespace JSC::DFG
-
-#endif  // ENABLE(DFG_JIT)
 
 #endif  // DFGCommon_h
