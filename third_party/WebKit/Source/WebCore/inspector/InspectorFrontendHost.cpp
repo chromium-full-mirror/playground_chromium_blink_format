@@ -63,7 +63,7 @@ class FrontendMenuProvider : public ContextMenuProvider {
   static PassRefPtr<FrontendMenuProvider> create(
       InspectorFrontendHost* frontendHost,
       ScriptObject webInspector,
-      const Vector<ContextMenuItem*>& items) {
+      const Vector<ContextMenuItem>& items) {
     return adoptRef(
         new FrontendMenuProvider(frontendHost, webInspector, items));
   }
@@ -76,7 +76,7 @@ class FrontendMenuProvider : public ContextMenuProvider {
  private:
   FrontendMenuProvider(InspectorFrontendHost* frontendHost,
                        ScriptObject webInspector,
-                       const Vector<ContextMenuItem*>& items)
+                       const Vector<ContextMenuItem>& items)
       : m_frontendHost(frontendHost),
         m_webInspector(webInspector),
         m_items(items) {}
@@ -85,7 +85,7 @@ class FrontendMenuProvider : public ContextMenuProvider {
 
   virtual void populateContextMenu(ContextMenu* menu) {
     for (size_t i = 0; i < m_items.size(); ++i)
-      menu->appendItem(*m_items[i]);
+      menu->appendItem(m_items[i]);
   }
 
   virtual void contextMenuItemSelected(ContextMenuItem* item) {
@@ -106,13 +106,12 @@ class FrontendMenuProvider : public ContextMenuProvider {
 
       m_frontendHost->m_menuProvider = 0;
     }
-    deleteAllValues(m_items);
     m_items.clear();
   }
 
   InspectorFrontendHost* m_frontendHost;
   ScriptObject m_webInspector;
-  Vector<ContextMenuItem*> m_items;
+  Vector<ContextMenuItem> m_items;
 };
 #endif
 
@@ -241,7 +240,7 @@ void InspectorFrontendHost::sendMessageToBackend(const String& message) {
 #if ENABLE(CONTEXT_MENUS)
 void InspectorFrontendHost::showContextMenu(
     Event* event,
-    const Vector<ContextMenuItem*>& items) {
+    const Vector<ContextMenuItem>& items) {
   ASSERT(m_frontendPage);
   ScriptState* frontendScriptState =
       scriptStateFromPage(debuggerWorld(), m_frontendPage);
