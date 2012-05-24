@@ -626,22 +626,32 @@ class ArgumentsSimplificationPhase : public Phase {
       return;
 
     Node& child = m_graph[edge];
-    if (child.op() != GetLocal)
-      return;
+    switch (child.op()) {
+      case CreateArguments: {
+        m_createsArguments.add(child.codeOrigin.inlineCallFrame);
+        break;
+      }
 
-    if (child.local() ==
-        m_graph.uncheckedArgumentsRegisterFor(child.codeOrigin)) {
-      m_createsArguments.add(child.codeOrigin.inlineCallFrame);
-      return;
+      case GetLocal: {
+        if (child.local() ==
+            m_graph.uncheckedArgumentsRegisterFor(child.codeOrigin)) {
+          m_createsArguments.add(child.codeOrigin.inlineCallFrame);
+          break;
+        }
+
+        VariableAccessData* variableAccessData = child.variableAccessData();
+        if (variableAccessData->isCaptured())
+          break;
+
+        ArgumentsAliasingData& data =
+            m_argumentsAliasing.find(variableAccessData)->second;
+        data.escapes = true;
+        break;
+      }
+
+      default:
+        break;
     }
-
-    VariableAccessData* variableAccessData = child.variableAccessData();
-    if (variableAccessData->isCaptured())
-      return;
-
-    ArgumentsAliasingData& data =
-        m_argumentsAliasing.find(variableAccessData)->second;
-    data.escapes = true;
   }
 
   void observeBadArgumentsUses(Node& node) {
