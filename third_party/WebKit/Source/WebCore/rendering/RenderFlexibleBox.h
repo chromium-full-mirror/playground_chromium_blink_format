@@ -107,6 +107,9 @@ class RenderFlexibleBox : public RenderBlock {
                                         LayoutUnit& availableFreeSpace);
   void updateAutoMarginsInMainAxis(RenderBox* child,
                                    LayoutUnit autoMarginOffset);
+  bool hasAutoMarginsInCrossAxis(RenderBox* child);
+  bool updateAutoMarginsInCrossAxis(RenderBox* child,
+                                    LayoutUnit availableAlignmentSpace);
   void repositionLogicalHeightDependentFlexItems(
       FlexOrderIterator&,
       WTF::Vector<LineContext>&,
