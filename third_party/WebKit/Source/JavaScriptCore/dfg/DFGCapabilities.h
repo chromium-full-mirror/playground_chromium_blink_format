@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Apple Inc. All rights reserved.
+ * Copyright (C) 2011, 2012 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -27,6 +27,7 @@
 #define DFGCapabilities_h
 
 #include "Intrinsic.h"
+#include "DFGCommon.h"
 #include "DFGNode.h"
 #include "Executable.h"
 #include "Options.h"
@@ -69,7 +70,9 @@ inline bool mightInlineFunctionForConstruct(CodeBlock* codeBlock) {
 }
 
 // Opcode checking.
-inline bool canCompileOpcode(OpcodeID opcodeID) {
+inline CapabilityLevel canCompileOpcode(OpcodeID opcodeID,
+                                        CodeBlock*,
+                                        Instruction*) {
   switch (opcodeID) {
     case op_enter:
     case op_convert_this:
@@ -170,14 +173,20 @@ inline bool canCompileOpcode(OpcodeID opcodeID) {
     case op_new_func_exp:
     case op_get_argument_by_val:
     case op_get_arguments_length:
-      return true;
+    case op_jneq_ptr:
+      return CanCompile;
+
+    case op_call_varargs:
+      return ShouldProfile;
 
     default:
-      return false;
+      return CannotCompile;
   }
 }
 
-inline bool canInlineOpcode(OpcodeID opcodeID) {
+inline bool canInlineOpcode(OpcodeID opcodeID,
+                            CodeBlock* codeBlock,
+                            Instruction* pc) {
   switch (opcodeID) {
     // These opcodes would be easy to support with inlining, but we currently
     // don't do it.
@@ -194,7 +203,6 @@ inline bool canInlineOpcode(OpcodeID opcodeID) {
 
     // Inlining doesn't correctly remap regular expression operands.
     case op_new_regexp:
-      return false;
 
     // We don't support inlining code that creates activations or has nested
     // functions.
@@ -204,12 +212,18 @@ inline bool canInlineOpcode(OpcodeID opcodeID) {
     case op_new_func_exp:
       return false;
 
+    // Inlining supports op_call_varargs if it's a call that just forwards the
+    // caller's
+    // arguments.
+    case op_call_varargs:
+      return pc[3].u.operand == codeBlock->argumentsRegister();
+
     default:
-      return canCompileOpcode(opcodeID);
+      return canCompileOpcode(opcodeID, codeBlock, pc) == CanCompile;
   }
 }
 
-bool canCompileOpcodes(CodeBlock*);
+CapabilityLevel canCompileOpcodes(CodeBlock*);
 bool canInlineOpcodes(CodeBlock*);
 #else   // ENABLE(DFG_JIT)
 inline bool mightCompileEval(CodeBlock*) {
@@ -231,13 +245,13 @@ inline bool mightInlineFunctionForConstruct(CodeBlock*) {
   return false;
 }
 
-inline bool canCompileOpcode(OpcodeID) {
+inline CapabilityLevel canCompileOpcode(OpcodeID, CodeBlock*, Instruction*) {
   return false;
 }
-inline bool canInlineOpcode(OpcodeID) {
+inline bool canInlineOpcode(OpcodeID, CodeBlock*, Instruction*) {
   return false;
 }
-inline bool canCompileOpcodes(CodeBlock*) {
+inline CapabilityLevel canCompileOpcodes(CodeBlock*) {
   return false;
 }
 inline bool canInlineOpcodes(CodeBlock*) {
@@ -245,21 +259,32 @@ inline bool canInlineOpcodes(CodeBlock*) {
 }
 #endif  // ENABLE(DFG_JIT)
 
-inline bool canCompileEval(CodeBlock* codeBlock) {
-  return mightCompileEval(codeBlock) && canCompileOpcodes(codeBlock);
+inline CapabilityLevel canCompileEval(CodeBlock* codeBlock) {
+  if (!mightCompileEval(codeBlock))
+    return CannotCompile;
+
+  return canCompileOpcodes(codeBlock);
 }
 
-inline bool canCompileProgram(CodeBlock* codeBlock) {
-  return mightCompileProgram(codeBlock) && canCompileOpcodes(codeBlock);
+inline CapabilityLevel canCompileProgram(CodeBlock* codeBlock) {
+  if (!mightCompileProgram(codeBlock))
+    return CannotCompile;
+
+  return canCompileOpcodes(codeBlock);
 }
 
-inline bool canCompileFunctionForCall(CodeBlock* codeBlock) {
-  return mightCompileFunctionForCall(codeBlock) && canCompileOpcodes(codeBlock);
+inline CapabilityLevel canCompileFunctionForCall(CodeBlock* codeBlock) {
+  if (!mightCompileFunctionForCall(codeBlock))
+    return CannotCompile;
+
+  return canCompileOpcodes(codeBlock);
 }
 
-inline bool canCompileFunctionForConstruct(CodeBlock* codeBlock) {
-  return mightCompileFunctionForConstruct(codeBlock) &&
-         canCompileOpcodes(codeBlock);
+inline CapabilityLevel canCompileFunctionForConstruct(CodeBlock* codeBlock) {
+  if (!mightCompileFunctionForConstruct(codeBlock))
+    return CannotCompile;
+
+  return canCompileOpcodes(codeBlock);
 }
 
 inline bool canInlineFunctionForCall(CodeBlock* codeBlock) {

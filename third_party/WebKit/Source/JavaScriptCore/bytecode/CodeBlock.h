@@ -401,17 +401,13 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   }
   virtual CodeBlock* replacement() = 0;
 
-  enum CompileWithDFGState{CompileWithDFGFalse, CompileWithDFGTrue,
-                           CompileWithDFGUnset};
-
-  virtual bool canCompileWithDFGInternal() = 0;
-  bool canCompileWithDFG() {
-    bool result = canCompileWithDFGInternal();
-    m_canCompileWithDFGState =
-        result ? CompileWithDFGTrue : CompileWithDFGFalse;
+  virtual DFG::CapabilityLevel canCompileWithDFGInternal() = 0;
+  DFG::CapabilityLevel canCompileWithDFG() {
+    DFG::CapabilityLevel result = canCompileWithDFGInternal();
+    m_canCompileWithDFGState = result;
     return result;
   }
-  CompileWithDFGState canCompileWithDFGState() {
+  DFG::CapabilityLevel canCompileWithDFGState() {
     return m_canCompileWithDFGState;
   }
 
@@ -1434,7 +1430,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 #endif
   OwnPtr<RareData> m_rareData;
 #if ENABLE(JIT)
-  CompileWithDFGState m_canCompileWithDFGState;
+  DFG::CapabilityLevel m_canCompileWithDFGState;
 #endif
 };
 
@@ -1489,7 +1485,7 @@ class ProgramCodeBlock : public GlobalCodeBlock {
   virtual void jettison();
   virtual bool jitCompileImpl(ExecState*);
   virtual CodeBlock* replacement();
-  virtual bool canCompileWithDFGInternal();
+  virtual DFG::CapabilityLevel canCompileWithDFGInternal();
 #endif
 };
 
@@ -1528,7 +1524,7 @@ class EvalCodeBlock : public GlobalCodeBlock {
   virtual void jettison();
   virtual bool jitCompileImpl(ExecState*);
   virtual CodeBlock* replacement();
-  virtual bool canCompileWithDFGInternal();
+  virtual DFG::CapabilityLevel canCompileWithDFGInternal();
 #endif
 
  private:
@@ -1577,7 +1573,7 @@ class FunctionCodeBlock : public CodeBlock {
   virtual void jettison();
   virtual bool jitCompileImpl(ExecState*);
   virtual CodeBlock* replacement();
-  virtual bool canCompileWithDFGInternal();
+  virtual DFG::CapabilityLevel canCompileWithDFGInternal();
 #endif
 };
 

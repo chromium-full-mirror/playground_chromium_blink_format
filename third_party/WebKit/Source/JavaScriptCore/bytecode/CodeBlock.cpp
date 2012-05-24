@@ -404,11 +404,13 @@ void CodeBlock::printCallOp(ExecState* exec,
       dataLog(" llint(not set)");
 #endif
 #if ENABLE(JIT)
-    JSFunction* target = getCallLinkInfo(location).lastSeenCallee.get();
-    if (target)
-      dataLog(" jit(%p, exec %p)", target, target->executable());
-    else
-      dataLog(" jit(not set)");
+    if (numberOfCallLinkInfos()) {
+      JSFunction* target = getCallLinkInfo(location).lastSeenCallee.get();
+      if (target)
+        dataLog(" jit(%p, exec %p)", target, target->executable());
+      else
+        dataLog(" jit(not set)");
+    }
 #endif
   }
   dataLog("\n");
@@ -1774,7 +1776,7 @@ CodeBlock::CodeBlock(CopyParsedBlockTag, CodeBlock& other, SymbolTable* symTab)
       m_reoptimizationRetryCounter(0)
 #if ENABLE(JIT)
       ,
-      m_canCompileWithDFGState(CompileWithDFGUnset)
+      m_canCompileWithDFGState(DFG::CapabilityLevelNotSet)
 #endif
 {
   setNumParameters(other.numParameters());
@@ -2754,15 +2756,15 @@ JSObject* FunctionCodeBlock::compileOptimized(ExecState* exec,
   return error;
 }
 
-bool ProgramCodeBlock::canCompileWithDFGInternal() {
+DFG::CapabilityLevel ProgramCodeBlock::canCompileWithDFGInternal() {
   return DFG::canCompileProgram(this);
 }
 
-bool EvalCodeBlock::canCompileWithDFGInternal() {
+DFG::CapabilityLevel EvalCodeBlock::canCompileWithDFGInternal() {
   return DFG::canCompileEval(this);
 }
 
-bool FunctionCodeBlock::canCompileWithDFGInternal() {
+DFG::CapabilityLevel FunctionCodeBlock::canCompileWithDFGInternal() {
   if (m_isConstructor)
     return DFG::canCompileFunctionForConstruct(this);
   return DFG::canCompileFunctionForCall(this);

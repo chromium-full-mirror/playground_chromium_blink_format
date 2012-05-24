@@ -253,6 +253,7 @@ namespace DFG {
                     NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                            \
                   macro(GetMyArgumentByVal,                                                                                         \
                         NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                        \
+                      macro(CheckArgumentsNotCreated, NodeMustGenerate)                                                             \
                                                                                                                                     \
       /* Nodes for creating functions. */                                                                                           \
       macro(NewFunctionNoCheck, NodeResultJS) macro(NewFunction, NodeResultJS)                                                      \

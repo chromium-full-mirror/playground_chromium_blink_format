@@ -583,7 +583,7 @@ void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,
 // sure we
 // decrement the rare case counter.
 #if ENABLE(VALUE_PROFILER)
-  if (m_codeBlock->canCompileWithDFG()) {
+  if (m_codeBlock->canCompileWithDFG() >= DFG::ShouldProfile) {
     sub32(TrustedImm32(1),
           AbsoluteAddress(
               &m_codeBlock

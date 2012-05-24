@@ -136,6 +136,13 @@ inline bool isX86() {
 enum SpillRegistersMode { NeedToSpill, DontSpill };
 
 enum NoResultTag { NoResult };
+
+enum CapabilityLevel {
+  CannotCompile,
+  ShouldProfile,
+  CanCompile,
+  CapabilityLevelNotSet
+};
 }
 }  // namespace JSC::DFG
 
