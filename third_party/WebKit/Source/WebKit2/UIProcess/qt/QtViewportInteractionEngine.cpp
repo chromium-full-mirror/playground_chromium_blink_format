@@ -311,6 +311,9 @@ void QtViewportInteractionEngine::pagePositionRequest(
       m_viewport->boundingRect().size() / endItemScale);
 
   setItemRectVisible(endVisibleContentRect);
+
+  // Make sure that tiles all around the viewport will be requested.
+  emit contentViewportChanged(QPointF());
 }
 
 void QtViewportInteractionEngine::touchBegin() {
