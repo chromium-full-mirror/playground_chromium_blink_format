@@ -49,7 +49,7 @@ v8::Handle<v8::Value> V8TrackEvent::trackAccessorGetter(
   TrackBase* track = trackEvent->track();
 
   if (!track)
-    return v8::Null(info.GetIsolate());
+    return v8::Null();
 
   switch (track->type()) {
     case TrackBase::BaseTrack:
@@ -68,7 +68,7 @@ v8::Handle<v8::Value> V8TrackEvent::trackAccessorGetter(
       break;
   }
 
-  return v8::Null(info.GetIsolate());
+  return v8::Null();
 }
 
 }  // namespace WebCore
