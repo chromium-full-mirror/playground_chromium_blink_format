@@ -558,9 +558,13 @@ static inline bool isValidKeywordPropertyAndValue(
       // table-column-group | table-column | table-cell | table-caption |
       // -webkit-box | -webkit-inline-box | none | inherit
       // -webkit-flex | -webkit-inline-flex | -webkit-grid | -webkit-inline-grid
-      if ((valueID >= CSSValueInline && valueID <= CSSValueWebkitInlineFlex) ||
+      if ((valueID >= CSSValueInline && valueID <= CSSValueWebkitInlineBox) ||
           valueID == CSSValueNone)
         return true;
+#if ENABLE(CSS3_FLEXBOX)
+      if (valueID == CSSValueWebkitFlex || valueID == CSSValueWebkitInlineFlex)
+        return true;
+#endif
       if (parserContext.isCSSGridLayoutEnabled &&
           (valueID == CSSValueWebkitGrid ||
            valueID == CSSValueWebkitInlineGrid))
