@@ -1002,12 +1002,14 @@ void SpeculativeJIT::compile(BasicBlock& block) {
     if (m_jit.codeBlock()->localIsCaptured(
             at(block[0]).codeOrigin.inlineCallFrame, i))
       m_variables[i] = ValueSource(ValueInRegisterFile);
-    else if (nodeIndex == NoNode || !at(nodeIndex).refCount())
+    else if (nodeIndex == NoNode)
+      m_variables[i] = ValueSource(SourceIsDead);
+    else if (at(nodeIndex).variableAccessData()->isArgumentsAlias())
+      m_variables[i] = ValueSource(ArgumentsSource);
+    else if (!at(nodeIndex).refCount())
       m_variables[i] = ValueSource(SourceIsDead);
     else if (at(nodeIndex).variableAccessData()->shouldUseDoubleFormat())
       m_variables[i] = ValueSource(DoubleInRegisterFile);
-    else if (at(nodeIndex).variableAccessData()->isArgumentsAlias())
-      m_variables[i] = ValueSource(ArgumentsSource);
     else
       m_variables[i] = ValueSource::forPrediction(
           at(nodeIndex).variableAccessData()->prediction());
