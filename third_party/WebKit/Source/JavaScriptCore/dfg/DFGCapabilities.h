@@ -216,7 +216,8 @@ inline bool canInlineOpcode(OpcodeID opcodeID,
     // caller's
     // arguments.
     case op_call_varargs:
-      return pc[3].u.operand == codeBlock->argumentsRegister();
+      return codeBlock->usesArguments() &&
+             pc[3].u.operand == codeBlock->argumentsRegister();
 
     default:
       return canCompileOpcode(opcodeID, codeBlock, pc) == CanCompile;
