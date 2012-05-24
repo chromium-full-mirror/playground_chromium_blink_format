@@ -1237,6 +1237,7 @@ operationTearOffActivation(ExecState* exec,
       if (!exec->codeBlock()->isStrictMode())
         asArguments(v)->tearOff(exec);
     }
+    return;
   }
   JSActivation* activation = jsCast<JSActivation*>(activationCell);
   activation->tearOff(exec->globalData());
