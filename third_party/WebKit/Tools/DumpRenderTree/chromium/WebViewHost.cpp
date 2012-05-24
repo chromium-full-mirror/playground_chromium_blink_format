@@ -32,7 +32,6 @@
 #include "WebViewHost.h"
 
 #include "LayoutTestController.h"
-#include "MockGrammarCheck.h"
 #include "MockWebSpeechInputController.h"
 #include "TestNavigationController.h"
 #include "TestShell.h"
@@ -470,6 +469,7 @@ void WebViewHost::requestCheckingOfText(const WebString& text,
 
 void WebViewHost::finishLastTextCheck() {
   Vector<WebTextCheckingResult> results;
+  // FIXME: Do the grammar check.
   int offset = 0;
   String text(m_lastRequestedTextCheckString.data(),
               m_lastRequestedTextCheckString.length());
@@ -491,8 +491,7 @@ void WebViewHost::finishLastTextCheck() {
     text = text.substring(misspelledPosition + misspelledLength);
     offset += misspelledPosition + misspelledLength;
   }
-  MockGrammarCheck::checkGrammarOfString(m_lastRequestedTextCheckString,
-                                         &results);
+
   m_lastRequestedTextCheckingCompletion->didFinishCheckingText(results);
   m_lastRequestedTextCheckingCompletion = 0;
 }
