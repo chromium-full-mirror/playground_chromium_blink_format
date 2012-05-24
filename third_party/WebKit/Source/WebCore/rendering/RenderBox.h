@@ -484,7 +484,8 @@ class RenderBox : public RenderBoxModelObject {
 
   bool stretchesToViewport() const {
     return document()->inQuirksMode() && style()->logicalHeight().isAuto() &&
-           !isFloatingOrPositioned() && (isRoot() || isBody());
+           !isFloatingOrPositioned() && (isRoot() || isBody()) &&
+           !document()->shouldDisplaySeamlesslyWithParent();
   }
 
   virtual IntSize intrinsicSize() const { return IntSize(); }
