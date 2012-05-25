@@ -50,9 +50,7 @@ class WeakImplAccessor {
   T& operator*() const;
   GetType get() const;
 
-#if !ASSERT_DISABLED
   bool was(GetType) const;
-#endif
 };
 
 template <typename T>
@@ -114,7 +112,6 @@ WeakImplAccessor<Base, T>::get() const {
   return jsCast<T*>(static_cast<const Base*>(this)->m_impl->jsValue().asCell());
 }
 
-#if !ASSERT_DISABLED
 template <typename Base, typename T>
 inline bool WeakImplAccessor<Base, T>::was(
     typename WeakImplAccessor<Base, T>::GetType other) const {
@@ -122,7 +119,6 @@ inline bool WeakImplAccessor<Base, T>::was(
              static_cast<const Base*>(this)->m_impl->jsValue().asCell()) ==
          other;
 }
-#endif
 
 template <typename T>
 inline PassWeak<T>::PassWeak() : m_impl(0) {}

@@ -48,10 +48,7 @@ class ScriptWrappable {
     m_wrapper = JSC::PassWeak<JSDOMWrapper>(wrapper, wrapperOwner, context);
   }
 
-  void clearWrapper(JSDOMWrapper* wrapper) {
-    ASSERT_UNUSED(wrapper, m_wrapper.was(wrapper));
-    m_wrapper.clear();
-  }
+  void clearWrapper(JSDOMWrapper* wrapper) { weakClear(m_wrapper, wrapper); }
 
  private:
   JSC::Weak<JSDOMWrapper> m_wrapper;

@@ -97,7 +97,7 @@ class RootObject : public RefCounted<RootObject>, private JSC::WeakHandleOwner {
 
   ProtectCountSet m_protectCountSet;
   HashMap<RuntimeObject*, JSC::Weak<RuntimeObject>>
-      m_runtimeObjects;  // Really need a WeakGCSet, but this will do.
+      m_runtimeObjects;  // We use a map to implement a set.
 
   HashSet<InvalidationCallback*> m_invalidationCallbacks;
 };
