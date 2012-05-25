@@ -300,7 +300,8 @@ PlatformMenuDescription ContextMenuClientImpl::getCustomMenuFromDefaultItems(
       if (range.get()) {
         Vector<DocumentMarker*> markers =
             selectedFrame->document()->markers()->markersInRange(
-                range.get(), DocumentMarker::Spelling);
+                range.get(),
+                DocumentMarker::Spelling | DocumentMarker::Grammar);
         if (!markers.isEmpty()) {
           Vector<String> suggestions;
           for (size_t i = 0; i < markers.size(); ++i) {
