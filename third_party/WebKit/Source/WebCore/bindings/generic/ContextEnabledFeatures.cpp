@@ -62,4 +62,14 @@ bool ContextEnabledFeatures::styleScopedEnabled(Document* document) {
 }
 #endif
 
+#if ENABLE(PAGE_POPUP)
+bool ContextEnabledFeatures::pagePopupEnabled(DOMWindow* window) {
+  if (!window)
+    return false;
+  if (Frame* frame = window->frame())
+    return frame->loader()->client()->allowPagePopup();
+  return false;
+}
+#endif
+
 }  // namespace WebCore
