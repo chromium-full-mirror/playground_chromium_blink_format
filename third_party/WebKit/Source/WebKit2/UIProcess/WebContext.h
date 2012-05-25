@@ -350,7 +350,7 @@ class WebContext : public APIObject, private CoreIPC::Connection::QueueClient {
 
   void handleGetPlugins(uint64_t requestID, bool refresh);
   void sendDidGetPlugins(uint64_t requestID,
-                         const Vector<WebCore::PluginInfo>&);
+                         PassOwnPtr<Vector<WebCore::PluginInfo>>);
 
   ProcessModel m_processModel;
 
