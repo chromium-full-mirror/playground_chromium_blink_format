@@ -251,6 +251,8 @@ class MockLayerTreeHostClient : public CCLayerTreeHostClient {
 
   virtual void willBeginFrame() OVERRIDE {}
 
+  virtual void didBeginFrame() OVERRIDE {}
+
   virtual void updateAnimations(double monotonicTime) OVERRIDE {
     m_testHooks->updateAnimations(monotonicTime);
   }
@@ -272,6 +274,8 @@ class MockLayerTreeHostClient : public CCLayerTreeHostClient {
     return GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
         webContext.release(), GraphicsContext3D::RenderDirectlyToHostWindow);
   }
+
+  virtual void willCommit() OVERRIDE {}
 
   virtual void didCommit() OVERRIDE { m_testHooks->didCommit(); }
 

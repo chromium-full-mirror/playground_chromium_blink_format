@@ -56,6 +56,7 @@ class MockWebLayerTreeViewClient : public WebLayerTreeViewClient {
   MOCK_METHOD0(scheduleComposite, void());
 
   virtual void updateAnimations(double frameBeginTime) {}
+  virtual void didBeginFrame() {}
   virtual void layout() {}
   virtual void applyScrollAndScale(const WebSize& scrollDelta,
                                    float scaleFactor) {}
@@ -65,6 +66,7 @@ class MockWebLayerTreeViewClient : public WebLayerTreeViewClient {
         .leakPtr();
   }
   virtual void didRebindGraphicsContext(bool success) {}
+  virtual void willCommit() {}
   virtual void didCommitAndDrawFrame() {}
   virtual void didCompleteSwapBuffers() {}
 };

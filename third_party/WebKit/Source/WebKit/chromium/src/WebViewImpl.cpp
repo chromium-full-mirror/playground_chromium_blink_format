@@ -1490,6 +1490,10 @@ void WebViewImpl::willBeginFrame() {
   m_client->willBeginCompositorFrame();
 }
 
+void WebViewImpl::didBeginFrame() {
+  InspectorInstrumentation::didComposite(m_page.get());
+}
+
 void WebViewImpl::updateAnimations(double monotonicFrameBeginTime) {
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   TRACE_EVENT("WebViewImpl::updateAnimations", this, 0);
@@ -3538,6 +3542,10 @@ void WebViewImpl::applyScrollAndScale(const WebSize& scrollDelta,
                                 scrollOffset.height * pageScaleDelta);
     setPageScaleFactor(pageScaleFactor() * pageScaleDelta, scaledScrollOffset);
   }
+}
+
+void WebViewImpl::willCommit() {
+  InspectorInstrumentation::willComposite(m_page.get());
 }
 
 void WebViewImpl::didCommit() {
