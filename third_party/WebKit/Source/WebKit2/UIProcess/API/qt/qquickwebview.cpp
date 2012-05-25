@@ -831,8 +831,8 @@ void QQuickWebViewFlickablePrivate::onComponentComplete() {
   QObject::connect(interactionEngine.data(), SIGNAL(contentResumeRequested()),
                    q, SLOT(_q_resume()));
   QObject::connect(interactionEngine.data(),
-                   SIGNAL(contentViewportChanged(QPointF)), q,
-                   SLOT(_q_contentViewportChanged(QPointF)));
+                   SIGNAL(informVisibleContentChange(QPointF)), q,
+                   SLOT(_q_onInformVisibleContentChange(QPointF)));
 
   _q_resume();
 
@@ -886,10 +886,10 @@ void QQuickWebViewFlickablePrivate::updateViewportSize() {
   // it can resize the content accordingly.
   webPageProxy->setViewportSize(viewportSize);
 
-  _q_contentViewportChanged(QPointF());
+  _q_onInformVisibleContentChange(QPointF());
 }
 
-void QQuickWebViewFlickablePrivate::_q_contentViewportChanged(
+void QQuickWebViewFlickablePrivate::_q_onInformVisibleContentChange(
     const QPointF& trajectoryVector) {
   Q_Q(QQuickWebView);
 
@@ -924,7 +924,7 @@ void QQuickWebViewFlickablePrivate::_q_resume() {
   pageIsSuspended = false;
   webPageProxy->resumeActiveDOMObjectsAndAnimations();
 
-  _q_contentViewportChanged(QPointF());
+  _q_onInformVisibleContentChange(QPointF());
 }
 
 void QQuickWebViewFlickablePrivate::pageDidRequestScroll(const QPoint& pos) {
