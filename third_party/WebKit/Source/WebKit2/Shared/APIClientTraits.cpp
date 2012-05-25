@@ -50,6 +50,7 @@ const size_t
 const size_t
     APIClientTraits<WKPageContextMenuClient>::interfaceSizesByVersion[] = {
         offsetof(WKPageContextMenuClient, contextMenuDismissed),
+        offsetof(WKPageContextMenuClient, getContextMenuFromProposedMenu),
         sizeof(WKPageContextMenuClient)};
 
 const size_t APIClientTraits<WKPageLoaderClient>::interfaceSizesByVersion[] = {
