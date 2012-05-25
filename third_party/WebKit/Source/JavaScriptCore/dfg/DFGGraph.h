@@ -421,6 +421,8 @@ class Graph : public Vector<Node, 64> {
   void determineReachability();
   void resetReachability();
 
+  void resetExitStates();
+
   unsigned numChildren(Node& node) {
     if (node.flags() & NodeHasVarArgs)
       return node.numChildren();

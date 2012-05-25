@@ -136,6 +136,8 @@ inline bool isX86() {
 enum SpillRegistersMode { NeedToSpill, DontSpill };
 
 enum NoResultTag { NoResult };
+
+enum OptimizationFixpointState { FixpointConverged, FixpointNotConverged };
 }
 }  // namespace JSC::DFG
 
