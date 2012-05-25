@@ -68,6 +68,13 @@ void RenderSVGModelObject::mapLocalToContainer(
                                         wasFixed);
 }
 
+const RenderObject* RenderSVGModelObject::pushMappingToContainer(
+    const RenderBoxModelObject* ancestorToStopAt,
+    RenderGeometryMap& geometryMap) const {
+  return SVGRenderSupport::pushMappingToContainer(this, ancestorToStopAt,
+                                                  geometryMap);
+}
+
 // Copied from RenderBox, this method likely requires further refactoring to
 // work easily for both SVG and CSS Box Model content.
 // FIXME: This may also need to move into SVGRenderSupport as the RenderBox

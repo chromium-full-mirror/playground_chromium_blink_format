@@ -61,6 +61,7 @@ class RenderBoxModelObject;
 class RenderInline;
 class RenderBlock;
 class RenderFlowThread;
+class RenderGeometryMap;
 class RenderLayer;
 class RenderTable;
 class RenderTheme;
@@ -681,7 +682,7 @@ class RenderObject : public CachedImageClient {
   // If repaintContainer and repaintContainerSkipped are not null, on return
   // *repaintContainerSkipped
   // is true if the renderer returned is an ancestor of repaintContainer.
-  RenderObject* container(RenderBoxModelObject* repaintContainer = 0,
+  RenderObject* container(const RenderBoxModelObject* repaintContainer = 0,
                           bool* repaintContainerSkipped = 0) const;
 
   virtual RenderObject* hoverAncestor() const { return parent(); }
@@ -825,7 +826,8 @@ class RenderObject : public CachedImageClient {
   // different offsets apply at different points, so return the offset that
   // applies to the given point.
   virtual LayoutSize offsetFromContainer(RenderObject*,
-                                         const LayoutPoint&) const;
+                                         const LayoutPoint&,
+                                         bool* offsetDependsOnPoint = 0) const;
   // Return the offset from an object up the container() chain. Asserts that
   // none of the intermediate objects have transforms.
   LayoutSize offsetFromAncestorContainer(RenderObject*) const;
@@ -1099,6 +1101,14 @@ class RenderObject : public CachedImageClient {
   virtual void mapAbsoluteToLocalPoint(bool fixed,
                                        bool useTransforms,
                                        TransformState&) const;
+
+  // Pushes state onto RenderGeometryMap about how to map coordinates from this
+  // renderer to its container, or ancestorToStopAt (whichever is encountered
+  // first).
+  // Returns the renderer which was mapped to (container or ancestorToStopAt).
+  virtual const RenderObject* pushMappingToContainer(
+      const RenderBoxModelObject* ancestorToStopAt,
+      RenderGeometryMap&) const;
 
   bool shouldUseTransformFromContainer(const RenderObject* container) const;
   void getTransformFromContainer(const RenderObject* container,

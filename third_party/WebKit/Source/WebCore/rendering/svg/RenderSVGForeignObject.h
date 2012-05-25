@@ -77,6 +77,9 @@ class RenderSVGForeignObject : public RenderSVGBlock {
                                    TransformState&,
                                    ApplyContainerFlipOrNot = ApplyContainerFlip,
                                    bool* wasFixed = 0) const;
+  virtual const RenderObject* pushMappingToContainer(
+      const RenderBoxModelObject* ancestorToStopAt,
+      RenderGeometryMap&) const;
   virtual void setNeedsTransformUpdate() { m_needsTransformUpdate = true; }
 
  private:

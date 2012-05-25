@@ -101,6 +101,9 @@ class RenderSVGText : public RenderSVGBlock {
                                    TransformState&,
                                    ApplyContainerFlipOrNot = ApplyContainerFlip,
                                    bool* wasFixed = 0) const;
+  virtual const RenderObject* pushMappingToContainer(
+      const RenderBoxModelObject* ancestorToStopAt,
+      RenderGeometryMap&) const;
   virtual void addChild(RenderObject* child, RenderObject* beforeChild = 0);
   virtual void removeChild(RenderObject*) OVERRIDE;
   virtual void willBeDestroyed() OVERRIDE;

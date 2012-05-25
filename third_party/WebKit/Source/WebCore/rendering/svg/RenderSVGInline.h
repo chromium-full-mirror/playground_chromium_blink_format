@@ -57,6 +57,9 @@ class RenderSVGInline : public RenderInline {
                                    TransformState&,
                                    ApplyContainerFlipOrNot = ApplyContainerFlip,
                                    bool* wasFixed = 0) const;
+  virtual const RenderObject* pushMappingToContainer(
+      const RenderBoxModelObject* ancestorToStopAt,
+      RenderGeometryMap&) const;
   virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;
 
  private:

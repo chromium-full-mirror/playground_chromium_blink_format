@@ -45,6 +45,7 @@
 #include "RenderBoxRegionInfo.h"
 #include "RenderFlexibleBox.h"
 #include "RenderFlowThread.h"
+#include "RenderGeometryMap.h"
 #include "RenderInline.h"
 #include "RenderLayer.h"
 #include "RenderPart.h"
@@ -460,6 +461,7 @@ void RenderBox::updateLayerTransform() {
 }
 
 IntRect RenderBox::absoluteContentBox() const {
+  // This is wrong with transforms and flipped writing modes.
   IntRect rect = pixelSnappedIntRect(contentBoxRect());
   FloatPoint absPos = localToAbsolute(FloatPoint());
   rect.move(absPos.x(), absPos.y());
@@ -1494,6 +1496,53 @@ void RenderBox::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                          DoNotApplyContainerFlip, wasFixed);
 }
 
+const RenderObject* RenderBox::pushMappingToContainer(
+    const RenderBoxModelObject* ancestorToStopAt,
+    RenderGeometryMap& geometryMap) const {
+  ASSERT(ancestorToStopAt != this);
+
+  bool ancestorSkipped;
+  RenderObject* container = this->container(ancestorToStopAt, &ancestorSkipped);
+  if (!container)
+    return 0;
+
+  bool isFixedPos = style()->position() == FixedPosition;
+  bool hasTransform = hasLayer() && layer()->transform();
+
+  LayoutSize adjustmentForSkippedAncestor;
+  if (ancestorSkipped) {
+    // There can't be a transform between repaintContainer and o, because
+    // transforms create containers, so it should be safe
+    // to just subtract the delta between the ancestor and o.
+    adjustmentForSkippedAncestor =
+        -ancestorToStopAt->offsetFromAncestorContainer(container);
+  }
+
+  bool offsetDependsOnPoint = false;
+  LayoutSize containerOffset =
+      offsetFromContainer(container, LayoutPoint(), &offsetDependsOnPoint);
+
+  if (container->isRenderFlowThread())
+    offsetDependsOnPoint = true;
+
+  bool preserve3D = container->style()->preserves3D() || style()->preserves3D();
+  if (shouldUseTransformFromContainer(container)) {
+    TransformationMatrix t;
+    getTransformFromContainer(container, containerOffset, t);
+    t.translateRight(adjustmentForSkippedAncestor.width(),
+                     adjustmentForSkippedAncestor.height());
+
+    geometryMap.push(this, t, preserve3D, offsetDependsOnPoint, isFixedPos,
+                     hasTransform);
+  } else {
+    containerOffset += adjustmentForSkippedAncestor;
+    geometryMap.push(this, containerOffset, preserve3D, offsetDependsOnPoint,
+                     isFixedPos, hasTransform);
+  }
+
+  return ancestorSkipped ? ancestorToStopAt : container;
+}
+
 void RenderBox::mapAbsoluteToLocalPoint(bool fixed,
                                         bool useTransforms,
                                         TransformState& transformState) const {
@@ -1516,7 +1565,8 @@ void RenderBox::mapAbsoluteToLocalPoint(bool fixed,
 }
 
 LayoutSize RenderBox::offsetFromContainer(RenderObject* o,
-                                          const LayoutPoint& point) const {
+                                          const LayoutPoint& point,
+                                          bool* offsetDependsOnPoint) const {
   ASSERT(o == container());
 
   LayoutSize offset;
@@ -1535,6 +1585,9 @@ LayoutSize RenderBox::offsetFromContainer(RenderObject* o,
           block->flipForWritingModeIncludingColumns(toLayoutPoint(offset)));
       o->adjustForColumns(offset, columnPoint);
       offset = block->flipForWritingMode(offset);
+
+      if (offsetDependsOnPoint)
+        *offsetDependsOnPoint = true;
     } else
       offset += topLeftLocationOffset();
   }

@@ -71,6 +71,9 @@ class RenderSVGModelObject : public RenderObject {
                                    TransformState&,
                                    ApplyContainerFlipOrNot = ApplyContainerFlip,
                                    bool* wasFixed = 0) const;
+  virtual const RenderObject* pushMappingToContainer(
+      const RenderBoxModelObject* ancestorToStopAt,
+      RenderGeometryMap&) const;
   virtual void styleWillChange(StyleDifference, const RenderStyle* newStyle);
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
   virtual void updateFromElement();

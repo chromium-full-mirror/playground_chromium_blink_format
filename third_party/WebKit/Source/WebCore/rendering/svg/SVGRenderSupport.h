@@ -34,6 +34,7 @@ class FloatPoint;
 class FloatRect;
 class ImageBuffer;
 class RenderBoxModelObject;
+class RenderGeometryMap;
 class RenderObject;
 class RenderStyle;
 class RenderSVGRoot;
@@ -84,6 +85,10 @@ class SVGRenderSupport {
                                   RenderBoxModelObject* repaintContainer,
                                   TransformState&,
                                   bool* wasFixed = 0);
+  static const RenderObject* pushMappingToContainer(
+      const RenderObject*,
+      const RenderBoxModelObject* ancestorToStopAt,
+      RenderGeometryMap&);
 
   // Shared between SVG renderers and resources.
   static void applyStrokeStyleToContext(GraphicsContext*,

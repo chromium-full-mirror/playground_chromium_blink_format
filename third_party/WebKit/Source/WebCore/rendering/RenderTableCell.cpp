@@ -245,10 +245,12 @@ void RenderTableCell::setOverrideHeightFromRowHeight(LayoutUnit rowHeight) {
 
 LayoutSize RenderTableCell::offsetFromContainer(
     RenderObject* o,
-    const LayoutPoint& point) const {
+    const LayoutPoint& point,
+    bool* offsetDependsOnPoint) const {
   ASSERT(o == container());
 
-  LayoutSize offset = RenderBlock::offsetFromContainer(o, point);
+  LayoutSize offset =
+      RenderBlock::offsetFromContainer(o, point, offsetDependsOnPoint);
   if (parent())
     offset.expand(-parentBox()->x(), -parentBox()->y());
 

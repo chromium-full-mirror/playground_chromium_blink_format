@@ -52,7 +52,8 @@ class RenderInline : public RenderBoxModelObject {
   virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;
 
   virtual LayoutSize offsetFromContainer(RenderObject*,
-                                         const LayoutPoint&) const;
+                                         const LayoutPoint&,
+                                         bool* offsetDependsOnPoint = 0) const;
 
   IntRect linesBoundingBox() const;
   LayoutRect linesVisualOverflowBoundingBox() const;
@@ -172,6 +173,9 @@ class RenderInline : public RenderBoxModelObject {
                                    TransformState&,
                                    ApplyContainerFlipOrNot = ApplyContainerFlip,
                                    bool* wasFixed = 0) const;
+  virtual const RenderObject* pushMappingToContainer(
+      const RenderBoxModelObject* ancestorToStopAt,
+      RenderGeometryMap&) const;
 
   virtual VisiblePosition positionForPoint(const LayoutPoint&);
 

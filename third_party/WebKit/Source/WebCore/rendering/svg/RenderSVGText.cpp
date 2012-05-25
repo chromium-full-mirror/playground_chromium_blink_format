@@ -121,6 +121,13 @@ void RenderSVGText::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                         wasFixed);
 }
 
+const RenderObject* RenderSVGText::pushMappingToContainer(
+    const RenderBoxModelObject* ancestorToStopAt,
+    RenderGeometryMap& geometryMap) const {
+  return SVGRenderSupport::pushMappingToContainer(this, ancestorToStopAt,
+                                                  geometryMap);
+}
+
 static inline void collectLayoutAttributes(
     RenderObject* text,
     Vector<SVGTextLayoutAttributes*>& attributes) {

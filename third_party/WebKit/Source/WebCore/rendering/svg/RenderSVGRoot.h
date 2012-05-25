@@ -126,6 +126,10 @@ class RenderSVGRoot : public RenderReplaced {
                                    TransformState&,
                                    ApplyContainerFlipOrNot = ApplyContainerFlip,
                                    bool* wasFixed = 0) const;
+  virtual const RenderObject* pushMappingToContainer(
+      const RenderBoxModelObject* ancestorToStopAt,
+      RenderGeometryMap&) const;
+
   virtual bool canBeSelectionLeaf() const { return false; }
   virtual bool canHaveChildren() const { return true; }
 
