@@ -2935,6 +2935,7 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyDefault<EFlexWrap, &RenderStyle::flexWrap, EFlexWrap,
                            &RenderStyle::setFlexWrap, EFlexWrap,
                            &RenderStyle::initialFlexWrap>::createHandler());
+#if ENABLE(CSS_REGIONS)
   setPropertyHandler(
       CSSPropertyWebkitFlowFrom,
       ApplyPropertyString<MapNoneToNull, &RenderStyle::regionThread,
@@ -2945,6 +2946,7 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyString<MapNoneToNull, &RenderStyle::flowThread,
                           &RenderStyle::setFlowThread,
                           &RenderStyle::initialFlowThread>::createHandler());
+#endif
   setPropertyHandler(
       CSSPropertyWebkitFontKerning,
       ApplyPropertyFont<FontDescription::Kerning, &FontDescription::kerning,
@@ -3194,6 +3196,7 @@ StyleBuilder::StyleBuilder() {
           PrintColorAdjust, &RenderStyle::printColorAdjust, PrintColorAdjust,
           &RenderStyle::setPrintColorAdjust, PrintColorAdjust,
           &RenderStyle::initialPrintColorAdjust>::createHandler());
+#if ENABLE(CSS_REGIONS)
   setPropertyHandler(
       CSSPropertyWebkitRegionBreakAfter,
       ApplyPropertyDefault<EPageBreak, &RenderStyle::regionBreakAfter,
@@ -3218,6 +3221,7 @@ StyleBuilder::StyleBuilder() {
           RegionOverflow, &RenderStyle::regionOverflow, RegionOverflow,
           &RenderStyle::setRegionOverflow, RegionOverflow,
           &RenderStyle::initialRegionOverflow>::createHandler());
+#endif
   setPropertyHandler(
       CSSPropertyWebkitRtlOrdering,
       ApplyPropertyDefault<Order, &RenderStyle::rtlOrdering, Order,
@@ -3342,6 +3346,7 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyDefault<EUserSelect, &RenderStyle::userSelect, EUserSelect,
                            &RenderStyle::setUserSelect, EUserSelect,
                            &RenderStyle::initialUserSelect>::createHandler());
+#if ENABLE(CSS_EXCLUSIONS)
   setPropertyHandler(
       CSSPropertyWebkitWrap,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyWebkitWrapFlow,
@@ -3366,6 +3371,7 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyDefault<WrapThrough, &RenderStyle::wrapThrough, WrapThrough,
                            &RenderStyle::setWrapThrough, WrapThrough,
                            &RenderStyle::initialWrapThrough>::createHandler());
+#endif
   setPropertyHandler(
       CSSPropertyWhiteSpace,
       ApplyPropertyDefault<EWhiteSpace, &RenderStyle::whiteSpace, EWhiteSpace,

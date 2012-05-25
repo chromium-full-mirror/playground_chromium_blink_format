@@ -42,11 +42,6 @@
 #include "ContentData.h"
 #include "CounterContent.h"
 #include "CursorList.h"
-#if ENABLE(CSS_SHADERS)
-#include "CustomFilterNumberParameter.h"
-#include "CustomFilterOperation.h"
-#include "CustomFilterParameter.h"
-#endif
 #include "Document.h"
 #include "ExceptionCode.h"
 #include "FontFeatureSettings.h"
@@ -60,12 +55,19 @@
 #include "ShadowValue.h"
 #include "StylePropertySet.h"
 #include "StylePropertyShorthand.h"
+#include "WebKitCSSTransformValue.h"
+#include "WebKitFontFamilyNames.h"
+
+#if ENABLE(CSS_SHADERS)
+#include "CustomFilterNumberParameter.h"
+#include "CustomFilterOperation.h"
+#include "CustomFilterParameter.h"
+#endif
+
 #if ENABLE(CSS_FILTERS)
 #include "StyleCustomFilterProgram.h"
 #include "WebKitCSSFilterValue.h"
 #endif
-#include "WebKitCSSTransformValue.h"
-#include "WebKitFontFamilyNames.h"
 
 #if ENABLE(DASHBOARD_SUPPORT)
 #include "DashboardRegion.h"
@@ -175,7 +177,9 @@ static const CSSPropertyID computedProperties[] = {
 #endif
     CSSPropertyWebkitPerspective, CSSPropertyWebkitPerspectiveOrigin,
     CSSPropertyWebkitPrintColorAdjust, CSSPropertyWebkitRtlOrdering,
+#if ENABLE(CSS_EXCLUSIONS)
     CSSPropertyWebkitShapeInside, CSSPropertyWebkitShapeOutside,
+#endif
 #if ENABLE(TOUCH_EVENTS)
     CSSPropertyWebkitTapHighlightColor,
 #endif
@@ -189,14 +193,17 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitTransitionDuration, CSSPropertyWebkitTransitionProperty,
     CSSPropertyWebkitTransitionTimingFunction, CSSPropertyWebkitUserDrag,
     CSSPropertyWebkitUserModify, CSSPropertyWebkitUserSelect,
-    CSSPropertyWebkitWritingMode, CSSPropertyWebkitFlowInto,
-    CSSPropertyWebkitFlowFrom, CSSPropertyWebkitRegionOverflow,
-    CSSPropertyWebkitRegionBreakAfter, CSSPropertyWebkitRegionBreakBefore,
-    CSSPropertyWebkitRegionBreakInside, CSSPropertyWebkitWrapFlow,
-    CSSPropertyWebkitWrapMargin, CSSPropertyWebkitWrapPadding,
-    CSSPropertyWebkitWrapThrough
+    CSSPropertyWebkitWritingMode,
+#if ENABLE(CSS_REGIONS)
+    CSSPropertyWebkitFlowInto, CSSPropertyWebkitFlowFrom,
+    CSSPropertyWebkitRegionOverflow, CSSPropertyWebkitRegionBreakAfter,
+    CSSPropertyWebkitRegionBreakBefore, CSSPropertyWebkitRegionBreakInside,
+#endif
+#if ENABLE(CSS_EXCLUSIONS)
+    CSSPropertyWebkitWrapFlow, CSSPropertyWebkitWrapMargin,
+    CSSPropertyWebkitWrapPadding, CSSPropertyWebkitWrapThrough,
+#endif
 #if ENABLE(SVG)
-    ,
     CSSPropertyClipPath, CSSPropertyClipRule, CSSPropertyMask,
     CSSPropertyFilter, CSSPropertyFloodColor, CSSPropertyFloodOpacity,
     CSSPropertyLightingColor, CSSPropertyStopColor, CSSPropertyStopOpacity,
@@ -1716,12 +1723,14 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyTabSize:
       return cssValuePool().createValue(style->tabSize(),
                                         CSSPrimitiveValue::CSS_NUMBER);
+#if ENABLE(CSS_REGIONS)
     case CSSPropertyWebkitRegionBreakAfter:
       return cssValuePool().createValue(style->regionBreakAfter());
     case CSSPropertyWebkitRegionBreakBefore:
       return cssValuePool().createValue(style->regionBreakBefore());
     case CSSPropertyWebkitRegionBreakInside:
       return cssValuePool().createValue(style->regionBreakInside());
+#endif
     case CSSPropertyCursor: {
       RefPtr<CSSValueList> list;
       CursorList* cursors = style->cursors();
@@ -2562,6 +2571,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return counterToCSSValue(style.get(), propertyID);
     case CSSPropertyCounterReset:
       return counterToCSSValue(style.get(), propertyID);
+#if ENABLE(CSS_REGIONS)
     case CSSPropertyWebkitFlowInto:
       if (style->flowThread().isNull())
         return cssValuePool().createIdentifierValue(CSSValueNone);
@@ -2574,6 +2584,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
                                         CSSPrimitiveValue::CSS_STRING);
     case CSSPropertyWebkitRegionOverflow:
       return cssValuePool().createValue(style->regionOverflow());
+#endif
+#if ENABLE(CSS_EXCLUSIONS)
     case CSSPropertyWebkitWrapFlow:
       return cssValuePool().createValue(style->wrapFlow());
     case CSSPropertyWebkitWrapMargin:
@@ -2590,6 +2602,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return cssValuePool().createValue(style->wrapShapeOutside());
     case CSSPropertyWebkitWrapThrough:
       return cssValuePool().createValue(style->wrapThrough());
+#endif
 #if ENABLE(CSS_FILTERS)
     case CSSPropertyWebkitFilter:
       return valueForFilter(style.get());
@@ -2726,7 +2739,9 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWebkitTransformOriginY:
     case CSSPropertyWebkitTransformOriginZ:
     case CSSPropertyWebkitTransition:
+#if ENABLE(CSS_EXCLUSIONS)
     case CSSPropertyWebkitWrap:
+#endif
       break;
 
 #if ENABLE(SVG)

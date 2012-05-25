@@ -1151,6 +1151,8 @@ bool Document::cssGridLayoutEnabled() const {
   return settings() && settings()->cssGridLayoutEnabled();
 }
 
+#if ENABLE(CSS_REGIONS)
+
 static bool validFlowName(const String& flowName) {
   if (equalIgnoringCase(flowName, "auto") ||
       equalIgnoringCase(flowName, "default") ||
@@ -1188,6 +1190,8 @@ PassRefPtr<WebKitNamedFlow> Document::webkitGetFlowByName(
         ->ensureNamedFlow();
   return 0;
 }
+
+#endif
 
 PassRefPtr<Element> Document::createElementNS(const String& namespaceURI,
                                               const String& qualifiedName,

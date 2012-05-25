@@ -95,10 +95,12 @@ JSValue toJS(ExecState* exec, JSDOMGlobalObject* globalObject, CSSRule* rule) {
       wrapper =
           CREATE_DOM_WRAPPER(exec, globalObject, WebKitCSSKeyframesRule, rule);
       break;
+#if ENABLE(CSS_REGIONS)
     case CSSRule::WEBKIT_REGION_RULE:
       wrapper =
           CREATE_DOM_WRAPPER(exec, globalObject, WebKitCSSRegionRule, rule);
       break;
+#endif
     default:
       wrapper = CREATE_DOM_WRAPPER(exec, globalObject, CSSRule, rule);
   }

@@ -201,8 +201,12 @@ Settings::Settings(Page* page)
       m_canvasUsesAcceleratedDrawing(false),
       m_acceleratedDrawingEnabled(false),
       m_acceleratedFiltersEnabled(false),
-      m_isCSSCustomFilterEnabled(false),
-      m_cssRegionsEnabled(false),
+      m_isCSSCustomFilterEnabled(false)
+#if ENABLE(CSS_REGIONS)
+      ,
+      m_cssRegionsEnabled(false)
+#endif
+      ,
       m_regionBasedColumnsEnabled(false),
       m_cssGridLayoutEnabled(false)
       // FIXME: This should really be disabled by default as it makes platforms
