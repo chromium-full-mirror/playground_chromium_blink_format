@@ -193,7 +193,18 @@ struct Node {
 
   bool isWeakConstant() { return op() == WeakJSConstant; }
 
-  bool hasConstant() { return isConstant() || isWeakConstant(); }
+  bool isPhantomArguments() { return op() == PhantomArguments; }
+
+  bool hasConstant() {
+    switch (op()) {
+      case JSConstant:
+      case WeakJSConstant:
+      case PhantomArguments:
+        return true;
+      default:
+        return false;
+    }
+  }
 
   unsigned constantNumber() {
     ASSERT(isConstant());
@@ -221,11 +232,19 @@ struct Node {
   JSCell* weakConstant() { return bitwise_cast<JSCell*>(m_opInfo); }
 
   JSValue valueOfJSConstant(CodeBlock* codeBlock) {
-    if (op() == WeakJSConstant)
-      return JSValue(weakConstant());
-    return codeBlock
-        ->constantRegister(FirstConstantRegisterIndex + constantNumber())
-        .get();
+    switch (op()) {
+      case WeakJSConstant:
+        return JSValue(weakConstant());
+      case JSConstant:
+        return codeBlock
+            ->constantRegister(FirstConstantRegisterIndex + constantNumber())
+            .get();
+      case PhantomArguments:
+        return JSValue();
+      default:
+        ASSERT_NOT_REACHED();
+        return JSValue();  // Have to return something in release mode.
+    }
   }
 
   bool isInt32Constant(CodeBlock* codeBlock) {
@@ -507,7 +526,9 @@ struct Node {
     return reinterpret_cast<JSFunction*>(m_opInfo);
   }
 
-  bool hasStructureTransitionData() { return op() == PutStructure; }
+  bool hasStructureTransitionData() {
+    return op() == PutStructure || op() == PhantomPutStructure;
+  }
 
   StructureTransitionData& structureTransitionData() {
     ASSERT(hasStructureTransitionData());

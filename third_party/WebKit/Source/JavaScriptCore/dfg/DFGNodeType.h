@@ -39,11 +39,11 @@ namespace DFG {
 // populate NodeId, NodeType below.
 #define FOR_EACH_DFG_OP(macro)                                                                                                                             \
   /* A constant in the CodeBlock's constant pool. */                                                                                                       \
-  macro(JSConstant, NodeResultJS)                                                                                                                          \
+  macro(JSConstant, NodeResultJS | NodeDoesNotExit)                                                                                                        \
                                                                                                                                                            \
       /* A constant not in the CodeBlock's constant pool. Uses get patched to                                                                              \
          jumps that exit the */ /* code block. */                                                                                                          \
-      macro(WeakJSConstant, NodeResultJS)                                                                                                                  \
+      macro(WeakJSConstant, NodeResultJS | NodeDoesNotExit)                                                                                                \
                                                                                                                                                            \
       /* Nodes for handling functions (both as call and as construct). */                                                                                  \
       macro(ConvertThis, NodeResultJS) macro(                                                                                                              \
@@ -59,8 +59,9 @@ namespace DFG {
                                                                 predictions.                                                                               \
                                                                 */                                                                                         \
       macro(GetLocal, NodeResultJS) macro(SetLocal, 0)                                                                                                     \
-          macro(Phantom, NodeMustGenerate) macro(Nop, 0) macro(Phi, 0)                                                                                     \
-              macro(Flush, NodeMustGenerate)                                                                                                               \
+          macro(Phantom, NodeMustGenerate | NodeDoesNotExit)                                                                                               \
+              macro(Nop, 0 | NodeDoesNotExit) macro(Phi, 0 | NodeDoesNotExit)                                                                              \
+                  macro(Flush, NodeMustGenerate | NodeDoesNotExit)                                                                                         \
                                                                                                                                                            \
       /* Get the value of a local variable, without linking into the                                                                                       \
          VariableAccessData */ /* network. This is only valid for variable                                                                                 \
@@ -68,13 +69,13 @@ namespace DFG {
       macro(GetLocalUnlinked, NodeResultJS)                                                                                                                \
                                                                                                                                                            \
       /* Marker for an argument being set at the prologue of a function. */                                                                                \
-      macro(SetArgument, 0)                                                                                                                                \
+      macro(SetArgument, 0 | NodeDoesNotExit)                                                                                                              \
                                                                                                                                                            \
       /* Hint that inlining begins here. No code is generated for this node.                                                                               \
          It's only */ /* used for copying OSR data into inline frame data, to                                                                              \
                          support reification of */ /* call frames of inlined                                                                               \
                                                       functions. */                                                                                        \
-      macro(InlineStart, 0)                                                                                                                                \
+      macro(InlineStart, 0 | NodeDoesNotExit)                                                                                                              \
                                                                                                                                                            \
       /* Nodes for bitwise operations. */                                                                                                                  \
       macro(BitAnd, NodeResultInt32) macro(BitOr, NodeResultInt32)                                                                                         \
@@ -139,13 +140,15 @@ namespace DFG {
                                                         NodeClobbersWorld)                                                                                 \
               macro(PutByIdDirect, NodeMustGenerate | NodeClobbersWorld) macro(                                                                            \
                   CheckStructure,                                                                                                                          \
-                  NodeMustGenerate) macro(PutStructure, NodeMustGenerate |                                                                                 \
-                                                            NodeClobbersWorld)                                                                             \
+                  NodeMustGenerate) macro(PutStructure,                                                                                                    \
+                                          NodeMustGenerate) macro(PhantomPutStructure,                                                                     \
+                                                                  NodeMustGenerate |                                                                       \
+                                                                      NodeDoesNotExit)                                                                     \
                   macro(GetPropertyStorage, NodeResultStorage) macro(                                                                                      \
                       GetIndexedPropertyStorage,                                                                                                           \
                       NodeMustGenerate |                                                                                                                   \
                           NodeResultStorage) macro(GetByOffset, NodeResultJS)                                                                              \
-                      macro(PutByOffset, NodeMustGenerate | NodeClobbersWorld) macro(                                                                      \
+                      macro(PutByOffset, NodeMustGenerate) macro(                                                                                          \
                           GetArrayLength,                                                                                                                  \
                           NodeResultInt32) macro(GetArgumentsLength,                                                                                       \
                                                  NodeResultInt32)                                                                                          \
@@ -174,10 +177,8 @@ namespace DFG {
                                                   macro(GetGlobalVar,                                                                                      \
                                                         NodeResultJS |                                                                                     \
                                                             NodeMustGenerate)                                                                              \
-                                                      macro(                                                                                               \
-                                                          PutGlobalVar,                                                                                    \
-                                                          NodeMustGenerate |                                                                               \
-                                                              NodeClobbersWorld)                                                                           \
+                                                      macro(PutGlobalVar,                                                                                  \
+                                                            NodeMustGenerate)                                                                              \
                                                           macro(                                                                                           \
                                                               CheckFunction,                                                                               \
                                                               NodeMustGenerate)                                                                            \
@@ -258,15 +259,17 @@ namespace DFG {
                                                                                                                                                            \
       /* Nodes used for arguments. Similar to activation support, only it                                                                                  \
          makes even less */ /* sense. */                                                                                                                   \
-      macro(CreateArguments, NodeResultJS) macro(TearOffArguments,                                                                                         \
-                                                 NodeMustGenerate)                                                                                         \
-          macro(GetMyArgumentsLength, NodeResultJS | NodeMustGenerate) macro(                                                                              \
-              GetMyArgumentByVal, NodeResultJS | NodeMustGenerate)                                                                                         \
-              macro(GetMyArgumentsLengthSafe,                                                                                                              \
-                    NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                                                   \
-                  macro(GetMyArgumentByValSafe,                                                                                                            \
+      macro(CreateArguments, NodeResultJS) macro(                                                                                                          \
+          PhantomArguments, NodeResultJS | NodeDoesNotExit)                                                                                                \
+          macro(TearOffArguments, NodeMustGenerate) macro(                                                                                                 \
+              GetMyArgumentsLength, NodeResultJS | NodeMustGenerate)                                                                                       \
+              macro(GetMyArgumentByVal, NodeResultJS | NodeMustGenerate)                                                                                   \
+                  macro(GetMyArgumentsLengthSafe,                                                                                                          \
                         NodeResultJS | NodeMustGenerate | NodeClobbersWorld)                                                                               \
-                      macro(CheckArgumentsNotCreated, NodeMustGenerate)                                                                                    \
+                      macro(GetMyArgumentByValSafe, NodeResultJS |                                                                                         \
+                                                        NodeMustGenerate |                                                                                 \
+                                                        NodeClobbersWorld)                                                                                 \
+                          macro(CheckArgumentsNotCreated, NodeMustGenerate)                                                                                \
                                                                                                                                                            \
       /* Nodes for creating functions. */                                                                                                                  \
       macro(NewFunctionNoCheck, NodeResultJS) macro(NewFunction, NodeResultJS)                                                                             \

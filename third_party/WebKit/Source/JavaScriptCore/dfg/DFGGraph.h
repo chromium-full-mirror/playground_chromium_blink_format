@@ -320,6 +320,11 @@ class Graph : public Vector<Node, 64> {
            codeOrigin.inlineCallFrame->stackOffset;
   }
 
+  int uncheckedActivationRegisterFor(const CodeOrigin& codeOrigin) {
+    ASSERT_UNUSED(codeOrigin, !codeOrigin.inlineCallFrame);
+    return m_codeBlock->uncheckedActivationRegister();
+  }
+
   ValueProfile* valueProfileFor(NodeIndex nodeIndex) {
     if (nodeIndex == NoNode)
       return 0;
