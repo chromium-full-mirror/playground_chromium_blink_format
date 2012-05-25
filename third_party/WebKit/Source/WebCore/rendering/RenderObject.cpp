@@ -230,7 +230,7 @@ RenderObject::RenderObject(Node* node)
 }
 
 RenderObject::~RenderObject() {
-  ASSERT(documentBeingDestroyed() || !frame()->view() ||
+  ASSERT(!node() || documentBeingDestroyed() || !frame()->view() ||
          frame()->view()->layoutRoot() != this);
 #ifndef NDEBUG
   ASSERT(!m_hasAXObject);
@@ -2540,7 +2540,7 @@ bool RenderObject::isSelectionBorder() const {
 }
 
 inline void RenderObject::clearLayoutRootIfNeeded() const {
-  if (!documentBeingDestroyed() && frame()) {
+  if (node() && !documentBeingDestroyed() && frame()) {
     if (FrameView* view = frame()->view()) {
       if (view->layoutRoot() == this) {
         ASSERT_NOT_REACHED();
