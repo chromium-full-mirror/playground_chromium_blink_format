@@ -257,6 +257,10 @@ static bool subtreeShouldRenderToSeparateSurface(
   // of these rules hold:
   //
 
+  // If we force it.
+  if (layer->forceRenderSurface())
+    return true;
+
   // If the layer uses a mask.
   if (layer->maskLayer())
     return true;
