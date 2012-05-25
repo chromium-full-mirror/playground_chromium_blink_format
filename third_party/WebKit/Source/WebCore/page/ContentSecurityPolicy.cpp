@@ -31,11 +31,13 @@
 #include "FormData.h"
 #include "FormDataList.h"
 #include "Frame.h"
+#include "InspectorInstrumentation.h"
 #include "InspectorValues.h"
 #include "PingLoader.h"
 #include "ScriptCallStack.h"
 #include "SecurityOrigin.h"
 #include "TextEncoding.h"
+#include <wtf/text/TextPosition.h>
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
@@ -500,10 +502,14 @@ class CSPDirectiveList {
                         : ContentSecurityPolicy::EnforcePolicy;
   }
 
-  bool allowJavaScriptURLs() const;
-  bool allowInlineEventHandlers() const;
-  bool allowInlineScript() const;
-  bool allowInlineStyle() const;
+  bool allowJavaScriptURLs(const String& contextURL,
+                           const WTF::OrdinalNumber& contextLine) const;
+  bool allowInlineEventHandlers(const String& contextURL,
+                                const WTF::OrdinalNumber& contextLine) const;
+  bool allowInlineScript(const String& contextURL,
+                         const WTF::OrdinalNumber& contextLine) const;
+  bool allowInlineStyle(const String& contextURL,
+                        const WTF::OrdinalNumber& contextLine) const;
   bool allowEval(PassRefPtr<ScriptCallStack>) const;
 
   bool allowScriptFromSource(const KURL&) const;
@@ -532,18 +538,27 @@ class CSPDirectiveList {
                                               const String& value);
 
   CSPDirective* operativeDirective(CSPDirective*) const;
-  void reportViolation(const String& directiveText,
-                       const String& consoleMessage,
-                       const KURL& blockedURL = KURL(),
-                       PassRefPtr<ScriptCallStack> = 0) const;
+  void reportViolation(
+      const String& directiveText,
+      const String& consoleMessage,
+      const KURL& blockedURL = KURL(),
+      const String& contextURL = String(),
+      const WTF::OrdinalNumber& contextLine = WTF::OrdinalNumber::beforeFirst(),
+      PassRefPtr<ScriptCallStack> = 0) const;
   void logUnrecognizedDirective(const String& name) const;
   bool checkEval(CSPDirective*) const;
 
-  bool checkInlineAndReportViolation(CSPDirective*,
-                                     const String& consoleMessage) const;
-  bool checkEvalAndReportViolation(CSPDirective*,
-                                   const String& consoleMessage,
-                                   PassRefPtr<ScriptCallStack>) const;
+  bool checkInlineAndReportViolation(
+      CSPDirective*,
+      const String& consoleMessage,
+      const String& contextURL,
+      const WTF::OrdinalNumber& contextLine) const;
+  bool checkEvalAndReportViolation(
+      CSPDirective*,
+      const String& consoleMessage,
+      const String& contextURL = String(),
+      const WTF::OrdinalNumber& contextLine = WTF::OrdinalNumber::beforeFirst(),
+      PassRefPtr<ScriptCallStack> = 0) const;
   bool checkSourceAndReportViolation(CSPDirective*,
                                      const KURL&,
                                      const String& type) const;
@@ -603,12 +618,14 @@ void CSPDirectiveList::reportViolation(
     const String& directiveText,
     const String& consoleMessage,
     const KURL& blockedURL,
+    const String& contextURL,
+    const WTF::OrdinalNumber& contextLine,
     PassRefPtr<ScriptCallStack> callStack) const {
   String message =
       m_reportOnly ? "[Report Only] " + consoleMessage : consoleMessage;
-  m_scriptExecutionContext->addConsoleMessage(JSMessageSource, LogMessageType,
-                                              ErrorMessageLevel, message,
-                                              String(), 0, callStack);
+  m_scriptExecutionContext->addConsoleMessage(
+      JSMessageSource, LogMessageType, ErrorMessageLevel, message, contextURL,
+      contextLine.oneBasedInt(), callStack);
 
   if (m_reportURIs.isEmpty())
     return;
@@ -676,23 +693,28 @@ CSPDirective* CSPDirectiveList::operativeDirective(
 
 bool CSPDirectiveList::checkInlineAndReportViolation(
     CSPDirective* directive,
-    const String& consoleMessage) const {
+    const String& consoleMessage,
+    const String& contextURL,
+    const WTF::OrdinalNumber& contextLine) const {
   if (!directive || directive->allowInline())
     return true;
   reportViolation(directive->text(),
-                  consoleMessage + "\"" + directive->text() + "\".\n");
+                  consoleMessage + "\"" + directive->text() + "\".\n", KURL(),
+                  contextURL, contextLine);
   return denyIfEnforcingPolicy();
 }
 
 bool CSPDirectiveList::checkEvalAndReportViolation(
     CSPDirective* directive,
     const String& consoleMessage,
+    const String& contextURL,
+    const WTF::OrdinalNumber& contextLine,
     PassRefPtr<ScriptCallStack> callStack) const {
   if (checkEval(directive))
     return true;
   reportViolation(directive->text(),
                   consoleMessage + "\"" + directive->text() + "\".\n", KURL(),
-                  callStack);
+                  contextURL, contextLine, callStack);
   return denyIfEnforcingPolicy();
 }
 
@@ -711,45 +733,54 @@ bool CSPDirectiveList::checkSourceAndReportViolation(CSPDirective* directive,
   return denyIfEnforcingPolicy();
 }
 
-bool CSPDirectiveList::allowJavaScriptURLs() const {
+bool CSPDirectiveList::allowJavaScriptURLs(
+    const String& contextURL,
+    const WTF::OrdinalNumber& contextLine) const {
   DEFINE_STATIC_LOCAL(String, consoleMessage,
                       ("Refused to execute JavaScript URL because it violates "
                        "the following Content Security Policy directive: "));
   return checkInlineAndReportViolation(operativeDirective(m_scriptSrc.get()),
-                                       consoleMessage);
+                                       consoleMessage, contextURL, contextLine);
 }
 
-bool CSPDirectiveList::allowInlineEventHandlers() const {
+bool CSPDirectiveList::allowInlineEventHandlers(
+    const String& contextURL,
+    const WTF::OrdinalNumber& contextLine) const {
   DEFINE_STATIC_LOCAL(
       String, consoleMessage,
       ("Refused to execute inline event handler because it violates the "
        "following Content Security Policy directive: "));
   return checkInlineAndReportViolation(operativeDirective(m_scriptSrc.get()),
-                                       consoleMessage);
+                                       consoleMessage, contextURL, contextLine);
 }
 
-bool CSPDirectiveList::allowInlineScript() const {
+bool CSPDirectiveList::allowInlineScript(
+    const String& contextURL,
+    const WTF::OrdinalNumber& contextLine) const {
   DEFINE_STATIC_LOCAL(String, consoleMessage,
                       ("Refused to execute inline script because it violates "
                        "the following Content Security Policy directive: "));
   return checkInlineAndReportViolation(operativeDirective(m_scriptSrc.get()),
-                                       consoleMessage);
+                                       consoleMessage, contextURL, contextLine);
 }
 
-bool CSPDirectiveList::allowInlineStyle() const {
+bool CSPDirectiveList::allowInlineStyle(
+    const String& contextURL,
+    const WTF::OrdinalNumber& contextLine) const {
   DEFINE_STATIC_LOCAL(String, consoleMessage,
                       ("Refused to apply inline style because it violates the "
                        "following Content Security Policy directive: "));
   return checkInlineAndReportViolation(operativeDirective(m_styleSrc.get()),
-                                       consoleMessage);
+                                       consoleMessage, contextURL, contextLine);
 }
 
 bool CSPDirectiveList::allowEval(PassRefPtr<ScriptCallStack> callStack) const {
   DEFINE_STATIC_LOCAL(String, consoleMessage,
                       ("Refused to evaluate script because it violates the "
                        "following Content Security Policy directive: "));
-  return checkEvalAndReportViolation(operativeDirective(m_scriptSrc.get()),
-                                     consoleMessage, callStack);
+  return checkEvalAndReportViolation(
+      operativeDirective(m_scriptSrc.get()), consoleMessage, String(),
+      WTF::OrdinalNumber::beforeFirst(), callStack);
 }
 
 bool CSPDirectiveList::allowScriptFromSource(const KURL& url) const {
@@ -978,20 +1009,23 @@ ContentSecurityPolicy::HeaderType ContentSecurityPolicy::deprecatedHeaderType()
   return m_policies.isEmpty() ? EnforcePolicy : m_policies[0]->headerType();
 }
 
-template <bool (CSPDirectiveList::*allowed)() const>
-bool isAllowedByAll(const CSPDirectiveListVector& policies) {
-  for (size_t i = 0; i < policies.size(); ++i) {
-    if (!(policies[i].get()->*allowed)())
-      return false;
-  }
-  return true;
-}
-
 template <bool (CSPDirectiveList::*allowed)(PassRefPtr<ScriptCallStack>) const>
 bool isAllowedByAllWithCallStack(const CSPDirectiveListVector& policies,
                                  PassRefPtr<ScriptCallStack> callStack) {
   for (size_t i = 0; i < policies.size(); ++i) {
     if (!(policies[i].get()->*allowed)(callStack))
+      return false;
+  }
+  return true;
+}
+
+template <bool (CSPDirectiveList::*allowed)(const String&,
+                                            const WTF::OrdinalNumber&) const>
+bool isAllowedByAllWithContext(const CSPDirectiveListVector& policies,
+                               const String& contextURL,
+                               const WTF::OrdinalNumber& contextLine) {
+  for (size_t i = 0; i < policies.size(); ++i) {
+    if (!(policies[i].get()->*allowed)(contextURL, contextLine))
       return false;
   }
   return true;
@@ -1007,23 +1041,34 @@ bool isAllowedByAllWithURL(const CSPDirectiveListVector& policies,
   return true;
 }
 
-bool ContentSecurityPolicy::allowJavaScriptURLs() const {
-  return isAllowedByAll<&CSPDirectiveList::allowJavaScriptURLs>(m_policies);
+bool ContentSecurityPolicy::allowJavaScriptURLs(
+    const String& contextURL,
+    const WTF::OrdinalNumber& contextLine) const {
+  return isAllowedByAllWithContext<&CSPDirectiveList::allowJavaScriptURLs>(
+      m_policies, contextURL, contextLine);
 }
 
-bool ContentSecurityPolicy::allowInlineEventHandlers() const {
-  return isAllowedByAll<&CSPDirectiveList::allowInlineEventHandlers>(
-      m_policies);
+bool ContentSecurityPolicy::allowInlineEventHandlers(
+    const String& contextURL,
+    const WTF::OrdinalNumber& contextLine) const {
+  return isAllowedByAllWithContext<&CSPDirectiveList::allowInlineEventHandlers>(
+      m_policies, contextURL, contextLine);
 }
 
-bool ContentSecurityPolicy::allowInlineScript() const {
-  return isAllowedByAll<&CSPDirectiveList::allowInlineScript>(m_policies);
+bool ContentSecurityPolicy::allowInlineScript(
+    const String& contextURL,
+    const WTF::OrdinalNumber& contextLine) const {
+  return isAllowedByAllWithContext<&CSPDirectiveList::allowInlineScript>(
+      m_policies, contextURL, contextLine);
 }
 
-bool ContentSecurityPolicy::allowInlineStyle() const {
+bool ContentSecurityPolicy::allowInlineStyle(
+    const String& contextURL,
+    const WTF::OrdinalNumber& contextLine) const {
   if (m_overrideInlineStyleAllowed)
     return true;
-  return isAllowedByAll<&CSPDirectiveList::allowInlineStyle>(m_policies);
+  return isAllowedByAllWithContext<&CSPDirectiveList::allowInlineStyle>(
+      m_policies, contextURL, contextLine);
 }
 
 bool ContentSecurityPolicy::allowEval(

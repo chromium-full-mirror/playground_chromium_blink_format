@@ -22,6 +22,7 @@
 #define StyleElement_h
 
 #include "CSSStyleSheet.h"
+#include <wtf/text/TextPosition.h>
 
 namespace WebCore {
 
@@ -53,14 +54,14 @@ class StyleElement {
 
  private:
   void createSheet(Element*,
-                   int startLineNumber,
+                   WTF::OrdinalNumber startLineNumber,
                    const String& text = String());
   void process(Element*);
   void clearSheet();
 
   bool m_createdByParser;
   bool m_loading;
-  int m_startLineNumber;
+  WTF::OrdinalNumber m_startLineNumber;
 };
 }
 

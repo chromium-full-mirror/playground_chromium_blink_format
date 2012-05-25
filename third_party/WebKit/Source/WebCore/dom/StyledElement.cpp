@@ -37,9 +37,11 @@
 #include "Document.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
+#include "ScriptableDocumentParser.h"
 #include "StylePropertySet.h"
 #include "StyleResolver.h"
 #include <wtf/HashFunctions.h>
+#include <wtf/text/TextPosition.h>
 
 using namespace std;
 
@@ -126,6 +128,16 @@ void StyledElement::updateStyleAttribute() const {
         styleAttr, inlineStyle->asText(), InUpdateStyleAttribute);
 }
 
+StyledElement::StyledElement(const QualifiedName& name,
+                             Document* document,
+                             ConstructionType type)
+    : Element(name, document, type),
+      m_startLineNumber(WTF::OrdinalNumber::beforeFirst()) {
+  if (document && document->scriptableDocumentParser() &&
+      !document->isInDocumentWrite())
+    m_startLineNumber = document->scriptableDocumentParser()->lineNumber();
+}
+
 StyledElement::~StyledElement() {
   destroyInlineStyle();
 }
@@ -172,7 +184,8 @@ void StyledElement::styleAttributeChanged(
   if (shouldReparse) {
     if (newStyleString.isNull())
       destroyInlineStyle();
-    else if (document()->contentSecurityPolicy()->allowInlineStyle())
+    else if (document()->contentSecurityPolicy()->allowInlineStyle(
+                 document()->url(), m_startLineNumber))
       ensureAttributeData()->updateInlineStyleAvoidingMutation(this,
                                                                newStyleString);
     setIsStyleAttributeValid();

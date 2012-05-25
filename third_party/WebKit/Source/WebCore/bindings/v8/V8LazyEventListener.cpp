@@ -113,7 +113,7 @@ void V8LazyEventListener::prepareListenerObject(
   if (context->isDocument() &&
       !static_cast<Document*>(context)
            ->contentSecurityPolicy()
-           ->allowInlineEventHandlers())
+           ->allowInlineEventHandlers(m_sourceURL, m_position.m_line))
     return;
 
   v8::HandleScope handleScope;
