@@ -75,6 +75,7 @@ class TransformationMatrix {
   typedef double Matrix4[4][4];
 
   TransformationMatrix() { makeIdentity(); }
+  TransformationMatrix(const AffineTransform& t);
   TransformationMatrix(const TransformationMatrix& t) { *this = t; }
   TransformationMatrix(double a,
                        double b,
