@@ -50,7 +50,6 @@ namespace WebCore {
 
 class CSSRule;
 class CharacterData;
-class DOMFileSystem;
 class DOMWindow;
 class DOMWrapperWorld;
 class Database;
@@ -335,10 +334,6 @@ class InspectorInstrumentation {
                               const String& domain,
                               const String& name,
                               const String& version);
-#endif
-
-#if ENABLE(FILE_SYSTEM)
-  static void didOpenFileSystem(PassRefPtr<DOMFileSystem>);
 #endif
 
   static void didUseDOMStorage(Page*,
@@ -669,11 +664,6 @@ class InspectorInstrumentation {
                                   const String& domain,
                                   const String& name,
                                   const String& version);
-#endif
-
-#if ENABLE(FILE_SYSTEM)
-  static void didOpenFileSystemImpl(InstrumentingAgents*,
-                                    PassRefPtr<DOMFileSystem>);
 #endif
 
   static void didUseDOMStorageImpl(InstrumentingAgents*,

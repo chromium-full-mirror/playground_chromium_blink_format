@@ -53,9 +53,6 @@ class InspectorFileSystemAgent
                                                      InspectorState*);
   virtual ~InspectorFileSystemAgent();
 
-  void didOpenFileSystem(PassRefPtr<DOMFileSystem>);
-  void fileSystemInvalidated(PassRefPtr<DOMFileSystem>);
-
   virtual void enable(ErrorString*);
   virtual void disable(ErrorString*);
 
