@@ -31,6 +31,8 @@ namespace WebCore {
 RenderMultiColumnFlowThread::RenderMultiColumnFlowThread(Node* node)
     : RenderFlowThread(node) {}
 
+RenderMultiColumnFlowThread::~RenderMultiColumnFlowThread() {}
+
 const char* RenderMultiColumnFlowThread::renderName() const {
   return "RenderMultiColumnFlowThread";
 }

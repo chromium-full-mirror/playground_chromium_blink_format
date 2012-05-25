@@ -30,6 +30,8 @@
 
 namespace WebCore {
 
+class RenderMultiColumnFlowThread;
+
 class RenderMultiColumnBlock : public RenderBlock {
  public:
   RenderMultiColumnBlock(Node*);
@@ -40,7 +42,14 @@ class RenderMultiColumnBlock : public RenderBlock {
   virtual bool recomputeLogicalWidth();
   void computeColumnCountAndWidth();
 
+  virtual void addChild(RenderObject* newChild,
+                        RenderObject* beforeChild = 0) OVERRIDE;
+
+  RenderMultiColumnFlowThread* flowThread() const { return m_flowThread; }
+
  private:
+  RenderMultiColumnFlowThread* m_flowThread;
+
   unsigned m_columnCount;  // The default column count/width that are based off
                            // our containing block width. These values represent
                            // only the default,
