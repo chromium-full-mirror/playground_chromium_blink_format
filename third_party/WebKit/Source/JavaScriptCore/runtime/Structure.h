@@ -397,6 +397,12 @@ inline size_t Structure::get(JSGlobalData& globalData, const UString& name) {
   return entry ? entry->offset : notFound;
 }
 
+inline JSValue JSValue::structureOrUndefined() const {
+  if (isCell())
+    return JSValue(asCell()->structure());
+  return jsUndefined();
+}
+
 inline bool JSCell::isObject() const {
   return m_structure->isObject();
 }

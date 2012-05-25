@@ -488,8 +488,9 @@ BytecodeGenerator::BytecodeGenerator(FunctionBodyNode* functionBody,
   } else if (!codeBlock->isStrictMode() &&
              (functionBody->usesThis() || codeBlock->usesEval() ||
               m_shouldEmitDebugHooks)) {
-    emitOpcode(op_convert_this);
+    ValueProfile* profile = emitProfiledOpcode(op_convert_this);
     instructions().append(m_thisRegister.index());
+    instructions().append(profile);
   }
 }
 

@@ -244,6 +244,8 @@ class JSValue {
   JSCell* asCell() const;
   JS_EXPORT_PRIVATE bool isValidCallee();
 
+  JSValue structureOrUndefined() const;
+
   char* description() const;
 
   JS_EXPORT_PRIVATE JSObject* synthesizePrototype(ExecState*) const;
