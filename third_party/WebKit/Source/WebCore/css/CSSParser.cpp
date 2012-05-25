@@ -743,6 +743,7 @@ static inline bool isValidKeywordPropertyAndValue(
       if (valueID == CSSValueSrgb || valueID == CSSValueDefault)
         return true;
       break;
+#if ENABLE(CSS3_FLEXBOX)
     case CSSPropertyWebkitFlexAlign:
       if (valueID == CSSValueStart || valueID == CSSValueEnd ||
           valueID == CSSValueCenter || valueID == CSSValueBaseline ||
@@ -777,6 +778,7 @@ static inline bool isValidKeywordPropertyAndValue(
           valueID == CSSValueWrapReverse)
         return true;
       break;
+#endif
     case CSSPropertyWebkitFontKerning:
       if (valueID == CSSValueAuto || valueID == CSSValueNormal ||
           valueID == CSSValueNone)
@@ -1005,12 +1007,14 @@ static inline bool isKeywordPropertyID(CSSPropertyID propertyId) {
     case CSSPropertyWebkitColumnBreakBefore:
     case CSSPropertyWebkitColumnBreakInside:
     case CSSPropertyWebkitColumnRuleStyle:
+#if ENABLE(CSS3_FLEXBOX)
     case CSSPropertyWebkitFlexAlign:
     case CSSPropertyWebkitFlexDirection:
     case CSSPropertyWebkitFlexItemAlign:
     case CSSPropertyWebkitFlexLinePack:
     case CSSPropertyWebkitFlexPack:
     case CSSPropertyWebkitFlexWrap:
+#endif
     case CSSPropertyWebkitFontKerning:
     case CSSPropertyWebkitFontSmoothing:
     case CSSPropertyWebkitHyphens:
@@ -2268,6 +2272,7 @@ bool CSSParser::parseValue(CSSPropertyID propId, bool important) {
       }
       break;
 #endif
+#if ENABLE(CSS3_FLEXBOX)
     case CSSPropertyWebkitFlex:
       if (id == CSSValueNone)
         validPrimitive = true;
@@ -2285,6 +2290,7 @@ bool CSSParser::parseValue(CSSPropertyID propId, bool important) {
         m_valueList->next();
       }
       break;
+#endif
     case CSSPropertyWebkitMarquee:
       return parseShorthand(propId, webkitMarqueeShorthand(), important);
     case CSSPropertyWebkitMarqueeIncrement:
@@ -2628,8 +2634,10 @@ bool CSSParser::parseValue(CSSPropertyID propId, bool important) {
     case CSSPropertyPadding:
       // <padding-width>{1,4} | inherit
       return parse4Values(propId, paddingShorthand().properties(), important);
+#if ENABLE(CSS3_FLEXBOX)
     case CSSPropertyWebkitFlexFlow:
       return parseShorthand(propId, webkitFlexFlowShorthand(), important);
+#endif
     case CSSPropertyFont:
       // [ [ 'font-style' || 'font-variant' || 'font-weight' ]? 'font-size' [ /
       // 'line-height' ]?
@@ -2767,12 +2775,14 @@ bool CSSParser::parseValue(CSSPropertyID propId, bool important) {
     case CSSPropertyWebkitColumnBreakBefore:
     case CSSPropertyWebkitColumnBreakInside:
     case CSSPropertyWebkitColumnRuleStyle:
+#if ENABLE(CSS3_FLEXBOX)
     case CSSPropertyWebkitFlexAlign:
     case CSSPropertyWebkitFlexDirection:
     case CSSPropertyWebkitFlexItemAlign:
     case CSSPropertyWebkitFlexLinePack:
     case CSSPropertyWebkitFlexPack:
     case CSSPropertyWebkitFlexWrap:
+#endif
     case CSSPropertyWebkitFontKerning:
     case CSSPropertyWebkitFontSmoothing:
     case CSSPropertyWebkitHyphens:
@@ -5945,6 +5955,8 @@ bool CSSParser::parseReflect(CSSPropertyID propId, bool important) {
   return true;
 }
 
+#if ENABLE(CSS3_FLEXBOX)
+
 PassRefPtr<CSSValue> CSSParser::parseFlex(CSSParserValueList* args) {
   if (!args || !args->size() || args->size() > 3)
     return 0;
@@ -5994,6 +6006,8 @@ PassRefPtr<CSSValue> CSSParser::parseFlex(CSSParserValueList* args) {
   flex->append(preferredSize);
   return flex;
 }
+
+#endif
 
 struct BorderImageParseContext {
   BorderImageParseContext()

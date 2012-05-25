@@ -1060,6 +1060,7 @@ class ShorthandPropertyWrapper : public AnimationPropertyWrapperBase {
   Vector<AnimationPropertyWrapperBase*> m_propertyWrappers;
 };
 
+#if ENABLE(CSS3_FLEXBOX)
 class PropertyWrapperFlex : public AnimationPropertyWrapperBase {
  public:
   PropertyWrapperFlex() : AnimationPropertyWrapperBase(CSSPropertyWebkitFlex) {}
@@ -1090,6 +1091,7 @@ class PropertyWrapperFlex : public AnimationPropertyWrapperBase {
         blendFunc(anim, a->negativeFlex(), b->negativeFlex(), progress));
   }
 };
+#endif
 
 #if ENABLE(SVG)
 class PropertyWrapperSVGPaint : public AnimationPropertyWrapperBase {
@@ -1216,7 +1218,9 @@ void CSSPropertyAnimation::ensurePropertyMap() {
       new PropertyWrapper<Length>(CSSPropertyMaxHeight, &RenderStyle::maxHeight,
                                   &RenderStyle::setMaxHeight));
 
+#if ENABLE(CSS3_FLEXBOX)
   gPropertyWrappers->append(new PropertyWrapperFlex());
+#endif
 
   gPropertyWrappers->append(new PropertyWrapper<unsigned>(
       CSSPropertyBorderLeftWidth, &RenderStyle::borderLeftWidth,

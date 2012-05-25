@@ -2893,6 +2893,7 @@ StyleBuilder::StyleBuilder() {
           float, &RenderStyle::columnWidth, &RenderStyle::setColumnWidth,
           &RenderStyle::hasAutoColumnWidth, &RenderStyle::setHasAutoColumnWidth,
           ComputeLength>::createHandler());
+#if ENABLE(CSS3_FLEXBOX)
   setPropertyHandler(CSSPropertyWebkitFlex, ApplyPropertyFlex::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitFlexAlign,
@@ -2935,6 +2936,7 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyDefault<EFlexWrap, &RenderStyle::flexWrap, EFlexWrap,
                            &RenderStyle::setFlexWrap, EFlexWrap,
                            &RenderStyle::initialFlexWrap>::createHandler());
+#endif
 #if ENABLE(CSS_REGIONS)
   setPropertyHandler(
       CSSPropertyWebkitFlowFrom,

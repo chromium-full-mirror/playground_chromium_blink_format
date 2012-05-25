@@ -1108,12 +1108,14 @@ inline CSSPrimitiveValue::CSSPrimitiveValue(EDisplay e)
     case INLINE_BOX:
       m_value.ident = CSSValueWebkitInlineBox;
       break;
+#if ENABLE(CSS3_FLEXBOX)
     case FLEX:
       m_value.ident = CSSValueWebkitFlex;
       break;
     case INLINE_FLEX:
       m_value.ident = CSSValueWebkitInlineFlex;
       break;
+#endif
     case GRID:
       m_value.ident = CSSValueWebkitGrid;
       break;
@@ -1162,6 +1164,8 @@ inline CSSPrimitiveValue::operator EEmptyCell() const {
       return SHOW;
   }
 }
+
+#if ENABLE(CSS3_FLEXBOX)
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EFlexAlign e)
@@ -1367,6 +1371,8 @@ inline CSSPrimitiveValue::operator EFlexWrap() const {
       return FlexWrapNone;
   }
 }
+
+#endif
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EFloat e)
