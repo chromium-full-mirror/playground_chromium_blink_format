@@ -46,8 +46,7 @@ class QQuickWebViewExperimentalExtension : public QObject {
   }
 };
 
-class WebKitQmlExperimentalExtensionPlugin
-    : public QDeclarativeExtensionPlugin {
+class WebKitQmlExperimentalExtensionPlugin : public QQmlExtensionPlugin {
   Q_OBJECT
  public:
   virtual void registerTypes(const char* uri) {

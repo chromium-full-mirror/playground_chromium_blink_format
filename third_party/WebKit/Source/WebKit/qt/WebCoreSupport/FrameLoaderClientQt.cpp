@@ -873,8 +873,7 @@ WebCore::ResourceError FrameLoaderClientQt::cancelledError(
   ResourceError error = ResourceError(
       "QtNetwork", QNetworkReply::OperationCanceledError,
       request.url().string(),
-      QCoreApplication::translate("QWebFrame", "Request cancelled", 0,
-                                  QCoreApplication::UnicodeUTF8));
+      QCoreApplication::translate("QWebFrame", "Request cancelled", 0));
   error.setIsCancellation(true);
   return error;
 }
@@ -896,16 +895,14 @@ WebCore::ResourceError FrameLoaderClientQt::blockedError(
   return ResourceError(
       "WebKitErrorDomain", WebKitErrorCannotUseRestrictedPort,
       request.url().string(),
-      QCoreApplication::translate("QWebFrame", "Request blocked", 0,
-                                  QCoreApplication::UnicodeUTF8));
+      QCoreApplication::translate("QWebFrame", "Request blocked", 0));
 }
 
 WebCore::ResourceError FrameLoaderClientQt::cannotShowURLError(
     const WebCore::ResourceRequest& request) {
   return ResourceError(
       "WebKitErrorDomain", WebKitErrorCannotShowURL, request.url().string(),
-      QCoreApplication::translate("QWebFrame", "Cannot show URL", 0,
-                                  QCoreApplication::UnicodeUTF8));
+      QCoreApplication::translate("QWebFrame", "Cannot show URL", 0));
 }
 
 WebCore::ResourceError FrameLoaderClientQt::interruptedForPolicyChangeError(
@@ -913,9 +910,8 @@ WebCore::ResourceError FrameLoaderClientQt::interruptedForPolicyChangeError(
   return ResourceError(
       "WebKitErrorDomain", WebKitErrorFrameLoadInterruptedByPolicyChange,
       request.url().string(),
-      QCoreApplication::translate("QWebFrame",
-                                  "Frame load interrupted by policy change", 0,
-                                  QCoreApplication::UnicodeUTF8));
+      QCoreApplication::translate(
+          "QWebFrame", "Frame load interrupted by policy change", 0));
 }
 
 WebCore::ResourceError FrameLoaderClientQt::cannotShowMIMETypeError(
@@ -923,16 +919,14 @@ WebCore::ResourceError FrameLoaderClientQt::cannotShowMIMETypeError(
   return ResourceError(
       "WebKitErrorDomain", WebKitErrorCannotShowMIMEType,
       response.url().string(),
-      QCoreApplication::translate("QWebFrame", "Cannot show mimetype", 0,
-                                  QCoreApplication::UnicodeUTF8));
+      QCoreApplication::translate("QWebFrame", "Cannot show mimetype", 0));
 }
 
 WebCore::ResourceError FrameLoaderClientQt::fileDoesNotExistError(
     const WebCore::ResourceResponse& response) {
   return ResourceError(
       "QtNetwork", QNetworkReply::ContentNotFoundError, response.url().string(),
-      QCoreApplication::translate("QWebFrame", "File does not exist", 0,
-                                  QCoreApplication::UnicodeUTF8));
+      QCoreApplication::translate("QWebFrame", "File does not exist", 0));
 }
 
 WebCore::ResourceError FrameLoaderClientQt::pluginWillHandleLoadError(
@@ -940,8 +934,7 @@ WebCore::ResourceError FrameLoaderClientQt::pluginWillHandleLoadError(
   return ResourceError(
       "WebKit", WebKitErrorPluginWillHandleLoad, response.url().string(),
       QCoreApplication::translate("QWebFrame",
-                                  "Loading is handled by the media engine", 0,
-                                  QCoreApplication::UnicodeUTF8));
+                                  "Loading is handled by the media engine", 0));
 }
 
 bool FrameLoaderClientQt::shouldFallBack(const WebCore::ResourceError& error) {
