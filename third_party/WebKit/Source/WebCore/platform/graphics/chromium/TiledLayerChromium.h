@@ -28,6 +28,7 @@
 
 #if USE(ACCELERATED_COMPOSITING)
 
+#include "Font.h"
 #include "LayerChromium.h"
 #include "cc/CCLayerTilingData.h"
 #include "cc/CCTiledLayerImpl.h"
@@ -64,6 +65,8 @@ class TiledLayerChromium : public LayerChromium {
   virtual void reserveTextures() OVERRIDE;
 
   virtual Region visibleContentOpaqueRegion() const OVERRIDE;
+
+  void paintDebugTileInfo(GraphicsContext&, const IntRect&);
 
  protected:
   TiledLayerChromium();
@@ -143,6 +146,7 @@ class TiledLayerChromium : public LayerChromium {
 
   TilingOption m_tilingOption;
   OwnPtr<CCLayerTilingData> m_tiler;
+  OwnPtr<Font> m_debugInfoFont;
 };
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

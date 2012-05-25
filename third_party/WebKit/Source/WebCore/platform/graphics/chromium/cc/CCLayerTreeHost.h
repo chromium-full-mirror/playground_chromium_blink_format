@@ -82,6 +82,7 @@ class CCLayerTreeHostClient {
 struct CCSettings {
   CCSettings()
       : acceleratePainting(false),
+        debugShowTileInfo(false),
         showFPSCounter(false),
         showPlatformLayerTree(false),
         showPaintRects(false),
@@ -97,6 +98,7 @@ struct CCSettings {
         deviceScaleFactor(1) {}
 
   bool acceleratePainting;
+  bool debugShowTileInfo;
   bool showFPSCounter;
   bool showPlatformLayerTree;
   bool showPaintRects;
