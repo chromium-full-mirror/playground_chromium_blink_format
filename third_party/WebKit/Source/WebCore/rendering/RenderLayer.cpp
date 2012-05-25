@@ -126,22 +126,6 @@ using namespace HTMLNames;
 const int MinimumWidthWhileResizing = 100;
 const int MinimumHeightWhileResizing = 40;
 
-void* ClipRects::operator new(size_t sz, RenderArena* renderArena) {
-  return renderArena->allocate(sz);
-}
-
-void ClipRects::operator delete(void* ptr, size_t sz) {
-  // Stash size where destroy can find it.
-  *(size_t*)ptr = sz;
-}
-
-void ClipRects::destroy(RenderArena* renderArena) {
-  delete this;
-
-  // Recover the size left there for us by operator delete and free the memory.
-  renderArena->free(*(size_t*)this, this);
-}
-
 RenderLayer::RenderLayer(RenderBoxModelObject* renderer)
     : m_inResizeMode(false),
       m_scrollDimensionsDirty(true),
@@ -184,12 +168,6 @@ RenderLayer::RenderLayer(RenderBoxModelObject* renderer)
       m_posZOrderList(0),
       m_negZOrderList(0),
       m_normalFlowList(0),
-      m_clipRects(0)
-#ifndef NDEBUG
-      ,
-      m_clipRectsRoot(0)
-#endif
-      ,
       m_marquee(0),
       m_staticInlinePosition(0),
       m_staticBlockPosition(0),
@@ -257,9 +235,6 @@ RenderLayer::~RenderLayer() {
 #if USE(ACCELERATED_COMPOSITING)
   clearBacking(true);
 #endif
-
-  // Make sure we have no lingering clip rects.
-  ASSERT(!m_clipRects);
 
   if (m_scrollCorner)
     m_scrollCorner->destroy();
@@ -1125,7 +1100,7 @@ void RenderLayer::setFilterBackendNeedsRepaintingInRect(const LayoutRect& rect,
 }
 #endif
 
-RenderLayer* RenderLayer::clippingRoot() const {
+RenderLayer* RenderLayer::clippingRootForPainting() const {
 #if USE(ACCELERATED_COMPOSITING)
   if (isComposited())
     return const_cast<RenderLayer*>(this);
@@ -3218,7 +3193,9 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
     ClipRect clipRect = paintDirtyRect;
     if (parent()) {
       clipRect = backgroundClipRect(rootLayer, region,
-                                    paintFlags & PaintLayerTemporaryClipRects);
+                                    (paintFlags & PaintLayerTemporaryClipRects)
+                                        ? TemporaryClipRects
+                                        : PaintingClipRects);
       clipRect.intersect(paintDirtyRect);
 
       // Push the parent coordinate space's clip.
@@ -3358,9 +3335,11 @@ void RenderLayer::paintLayerContents(RenderLayer* rootLayer,
 #endif
 
   if (shouldPaintContent || shouldPaintOutline || isPaintingOverlayScrollbars) {
-    calculateRects(rootLayer, region, paintDirtyRect, layerBounds, damageRect,
-                   clipRectToApply, outlineRect,
-                   localPaintFlags & PaintLayerTemporaryClipRects);
+    calculateRects(
+        rootLayer, region,
+        (localPaintFlags & PaintLayerTemporaryClipRects) ? TemporaryClipRects
+                                                         : PaintingClipRects,
+        paintDirtyRect, layerBounds, damageRect, clipRectToApply, outlineRect);
     paintOffset = toPoint(layerBounds.location() - renderBoxLocation());
   }
 
@@ -3875,14 +3854,11 @@ RenderLayer* RenderLayer::hitTestLayer(
   // The natural thing would be to keep HitTestingTransformState on the stack,
   // but it's big, so we heap-allocate.
 
-  bool useTemporaryClipRects = false;
-#if USE(ACCELERATED_COMPOSITING)
-  useTemporaryClipRects = compositor()->inCompositingMode();
-#endif
-  useTemporaryClipRects |= renderer()
-                               ->view()
-                               ->frameView()
-                               ->containsScrollableAreaWithOverlayScrollbars();
+  bool useTemporaryClipRects =
+      renderer()
+          ->view()
+          ->frameView()
+          ->containsScrollableAreaWithOverlayScrollbars();
 
   LayoutRect hitTestArea = result.rectForPoint(hitTestPoint);
 
@@ -3890,9 +3866,10 @@ RenderLayer* RenderLayer::hitTestLayer(
   if (transform() && !appliedTransform) {
     // Make sure the parent's clip rects have been calculated.
     if (parent()) {
-      ClipRect clipRect =
-          backgroundClipRect(rootLayer, result.region(), useTemporaryClipRects,
-                             IncludeOverlayScrollbarSize);
+      ClipRect clipRect = backgroundClipRect(
+          rootLayer, result.region(),
+          useTemporaryClipRects ? TemporaryClipRects : RootRelativeClipRects,
+          IncludeOverlayScrollbarSize);
       // Go ahead and test the enclosing clip now.
       if (!clipRect.intersects(hitTestArea))
         return 0;
@@ -3971,9 +3948,11 @@ RenderLayer* RenderLayer::hitTestLayer(
   ClipRect bgRect;
   ClipRect fgRect;
   ClipRect outlineRect;
-  calculateRects(rootLayer, result.region(), hitTestRect, layerBounds, bgRect,
-                 fgRect, outlineRect, useTemporaryClipRects,
-                 IncludeOverlayScrollbarSize);
+  calculateRects(
+      rootLayer, result.region(),
+      useTemporaryClipRects ? TemporaryClipRects : RootRelativeClipRects,
+      hitTestRect, layerBounds, bgRect, fgRect, outlineRect,
+      IncludeOverlayScrollbarSize);
 
   // The following are used for keeping track of the z-depth of the hit point of
   // 3d-transformed
@@ -4323,9 +4302,11 @@ RenderLayer* RenderLayer::hitTestChildLayerColumns(
 
 void RenderLayer::updateClipRects(const RenderLayer* rootLayer,
                                   RenderRegion* region,
+                                  ClipRectsType clipRectsType,
                                   OverlayScrollbarSizeRelevancy relevancy) {
-  if (m_clipRects) {
-    ASSERT(rootLayer == m_clipRectsRoot);
+  ASSERT(clipRectsType < NumCachedClipRectsTypes);
+  if (m_clipRectsCache && m_clipRectsCache->m_clipRects[clipRectsType]) {
+    ASSERT(rootLayer == m_clipRectsCache->m_clipRectsRoot[clipRectsType]);
     return;  // We have the correct cached value.
   }
 
@@ -4334,33 +4315,40 @@ void RenderLayer::updateClipRects(const RenderLayer* rootLayer,
   // examine the parent.  We want to cache clip rects with us as the root.
   RenderLayer* parentLayer = rootLayer != this ? parent() : 0;
   if (parentLayer)
-    parentLayer->updateClipRects(rootLayer, region, relevancy);
+    parentLayer->updateClipRects(rootLayer, region, clipRectsType, relevancy);
 
   ClipRects clipRects;
-  calculateClipRects(rootLayer, region, clipRects, true, relevancy);
+  calculateClipRects(rootLayer, region, clipRectsType, clipRects, relevancy);
 
-  if (parentLayer && parentLayer->clipRects() &&
-      clipRects == *parentLayer->clipRects())
-    m_clipRects = parentLayer->clipRects();
+  if (!m_clipRectsCache)
+    m_clipRectsCache = adoptPtr(new ClipRectsCache);
+
+  if (parentLayer && parentLayer->clipRects(clipRectsType) &&
+      clipRects == *parentLayer->clipRects(clipRectsType))
+    m_clipRectsCache->m_clipRects[clipRectsType] =
+        parentLayer->clipRects(clipRectsType);
   else
-    m_clipRects = new (renderer()->renderArena()) ClipRects(clipRects);
-  m_clipRects->ref();
+    m_clipRectsCache->m_clipRects[clipRectsType] = ClipRects::create(clipRects);
+
+  m_clipRectsCache->m_clipRects[clipRectsType]->ref();
 #ifndef NDEBUG
-  m_clipRectsRoot = rootLayer;
+  m_clipRectsCache->m_clipRectsRoot[clipRectsType] = rootLayer;
 #endif
 }
 
 void RenderLayer::calculateClipRects(
     const RenderLayer* rootLayer,
     RenderRegion* region,
+    ClipRectsType clipRectsType,
     ClipRects& clipRects,
-    bool useCached,
     OverlayScrollbarSizeRelevancy relevancy) const {
   if (!parent()) {
     // The root layer's clip rect is always infinite.
     clipRects.reset(PaintInfo::infiniteRect());
     return;
   }
+
+  bool useCached = clipRectsType != TemporaryClipRects;
 
   // For transformed layers, the root layer was shifted to be us, so there is no
   // need to
@@ -4370,10 +4358,11 @@ void RenderLayer::calculateClipRects(
   // Ensure that our parent's clip has been calculated so that we can examine
   // the values.
   if (parentLayer) {
-    if (useCached && parentLayer->clipRects())
-      clipRects = *parentLayer->clipRects();
+    if (useCached && parentLayer->clipRects(clipRectsType))
+      clipRects = *parentLayer->clipRects(clipRectsType);
     else
-      parentLayer->calculateClipRects(rootLayer, region, clipRects);
+      parentLayer->calculateClipRects(rootLayer, region, clipRectsType,
+                                      clipRects);
   } else
     clipRects.reset(PaintInfo::infiniteRect());
 
@@ -4433,18 +4422,18 @@ void RenderLayer::calculateClipRects(
 void RenderLayer::parentClipRects(
     const RenderLayer* rootLayer,
     RenderRegion* region,
+    ClipRectsType clipRectsType,
     ClipRects& clipRects,
-    bool temporaryClipRects,
     OverlayScrollbarSizeRelevancy relevancy) const {
   ASSERT(parent());
-  if (temporaryClipRects) {
-    parent()->calculateClipRects(rootLayer, region, clipRects, false,
+  if (clipRectsType == TemporaryClipRects) {
+    parent()->calculateClipRects(rootLayer, region, clipRectsType, clipRects,
                                  relevancy);
     return;
   }
 
-  parent()->updateClipRects(rootLayer, region, relevancy);
-  clipRects = *parent()->clipRects();
+  parent()->updateClipRects(rootLayer, region, clipRectsType, relevancy);
+  clipRects = *parent()->clipRects(clipRectsType);
 }
 
 static inline ClipRect backgroundClipRectForPosition(
@@ -4462,12 +4451,11 @@ static inline ClipRect backgroundClipRectForPosition(
 ClipRect RenderLayer::backgroundClipRect(
     const RenderLayer* rootLayer,
     RenderRegion* region,
-    bool temporaryClipRects,
+    ClipRectsType clipRectsType,
     OverlayScrollbarSizeRelevancy relevancy) const {
   ASSERT(parent());
   ClipRects parentRects;
-  parentClipRects(rootLayer, region, parentRects, temporaryClipRects,
-                  relevancy);
+  parentClipRects(rootLayer, region, clipRectsType, parentRects, relevancy);
   ClipRect backgroundClipRect = backgroundClipRectForPosition(
       parentRects, renderer()->style()->position());
   RenderView* view = renderer()->view();
@@ -4486,16 +4474,16 @@ ClipRect RenderLayer::backgroundClipRect(
 void RenderLayer::calculateRects(
     const RenderLayer* rootLayer,
     RenderRegion* region,
+    ClipRectsType clipRectsType,
     const LayoutRect& paintDirtyRect,
     LayoutRect& layerBounds,
     ClipRect& backgroundRect,
     ClipRect& foregroundRect,
     ClipRect& outlineRect,
-    bool temporaryClipRects,
     OverlayScrollbarSizeRelevancy relevancy) const {
   if (rootLayer != this && parent()) {
     backgroundRect =
-        backgroundClipRect(rootLayer, region, temporaryClipRects, relevancy);
+        backgroundClipRect(rootLayer, region, clipRectsType, relevancy);
     backgroundRect.intersect(paintDirtyRect);
   } else
     backgroundRect = paintDirtyRect;
@@ -4556,11 +4544,12 @@ LayoutRect RenderLayer::childrenClipRect() const {
   // FIXME: border-radius not accounted for.
   // FIXME: Regions not accounted for.
   RenderView* renderView = renderer()->view();
-  RenderLayer* clippingRootLayer = clippingRoot();
+  RenderLayer* clippingRootLayer = clippingRootForPainting();
   LayoutRect layerBounds;
   ClipRect backgroundRect, foregroundRect, outlineRect;
-  calculateRects(clippingRootLayer, 0, renderView->unscaledDocumentRect(),
-                 layerBounds, backgroundRect, foregroundRect, outlineRect);
+  calculateRects(clippingRootLayer, 0, PaintingClipRects,
+                 renderView->unscaledDocumentRect(), layerBounds,
+                 backgroundRect, foregroundRect, outlineRect);
   return clippingRootLayer->renderer()
       ->localToAbsoluteQuad(FloatQuad(foregroundRect.rect()))
       .enclosingBoundingBox();
@@ -4570,11 +4559,12 @@ LayoutRect RenderLayer::selfClipRect() const {
   // FIXME: border-radius not accounted for.
   // FIXME: Regions not accounted for.
   RenderView* renderView = renderer()->view();
-  RenderLayer* clippingRootLayer = clippingRoot();
+  RenderLayer* clippingRootLayer = clippingRootForPainting();
   LayoutRect layerBounds;
   ClipRect backgroundRect, foregroundRect, outlineRect;
-  calculateRects(clippingRootLayer, 0, renderView->documentRect(), layerBounds,
-                 backgroundRect, foregroundRect, outlineRect);
+  calculateRects(clippingRootLayer, 0, PaintingClipRects,
+                 renderView->documentRect(), layerBounds, backgroundRect,
+                 foregroundRect, outlineRect);
   return clippingRootLayer->renderer()
       ->localToAbsoluteQuad(FloatQuad(backgroundRect.rect()))
       .enclosingBoundingBox();
@@ -4583,11 +4573,12 @@ LayoutRect RenderLayer::selfClipRect() const {
 LayoutRect RenderLayer::localClipRect() const {
   // FIXME: border-radius not accounted for.
   // FIXME: Regions not accounted for.
-  RenderLayer* clippingRootLayer = clippingRoot();
+  RenderLayer* clippingRootLayer = clippingRootForPainting();
   LayoutRect layerBounds;
   ClipRect backgroundRect, foregroundRect, outlineRect;
-  calculateRects(clippingRootLayer, 0, PaintInfo::infiniteRect(), layerBounds,
-                 backgroundRect, foregroundRect, outlineRect);
+  calculateRects(clippingRootLayer, 0, PaintingClipRects,
+                 PaintInfo::infiniteRect(), layerBounds, backgroundRect,
+                 foregroundRect, outlineRect);
 
   LayoutRect clipRect = backgroundRect.rect();
   if (clipRect == PaintInfo::infiniteRect())
@@ -4861,23 +4852,25 @@ IntRect RenderLayer::calculateLayerBounds(const RenderLayer* layer,
   return pixelSnappedIntRect(unionBounds);
 }
 
-void RenderLayer::clearClipRectsIncludingDescendants() {
-  if (!m_clipRects)
+void RenderLayer::clearClipRectsIncludingDescendants(
+    ClipRectsType typeToClear) {
+  // FIXME: it's not clear how this layer not having clip rects guarantees that
+  // no descendants have any.
+  if (!m_clipRectsCache)
     return;
 
-  clearClipRects();
+  clearClipRects(typeToClear);
 
   for (RenderLayer* l = firstChild(); l; l = l->nextSibling())
-    l->clearClipRectsIncludingDescendants();
+    l->clearClipRectsIncludingDescendants(typeToClear);
 }
 
-void RenderLayer::clearClipRects() {
-  if (m_clipRects) {
-    m_clipRects->deref(renderer()->renderArena());
-    m_clipRects = 0;
-#ifndef NDEBUG
-    m_clipRectsRoot = 0;
-#endif
+void RenderLayer::clearClipRects(ClipRectsType typeToClear) {
+  if (typeToClear == AllClipRectTypes)
+    m_clipRectsCache = nullptr;
+  else {
+    ASSERT(typeToClear < NumCachedClipRectsTypes);
+    m_clipRectsCache->m_clipRects[typeToClear] = nullptr;
   }
 }
 

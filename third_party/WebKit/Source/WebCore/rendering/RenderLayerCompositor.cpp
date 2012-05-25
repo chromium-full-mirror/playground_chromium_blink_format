@@ -566,6 +566,9 @@ bool RenderLayerCompositor::updateBacking(
       innerCompositor->updateRootLayerAttachment();
   }
 
+  if (layerChanged)
+    layer->clearClipRectsIncludingDescendants(PaintingClipRects);
+
   return layerChanged;
 }
 
@@ -677,9 +680,9 @@ void RenderLayerCompositor::addToOverlapMap(OverlapMap& overlapMap,
     boundsComputed = true;
   }
 
-  IntRect clipRect =
-      pixelSnappedIntRect(layer->backgroundClipRect(rootRenderLayer(), 0, true)
-                              .rect());  // FIXME: Incorrect for CSS regions.
+  IntRect clipRect = pixelSnappedIntRect(
+      layer->backgroundClipRect(rootRenderLayer(), 0, AbsoluteClipRects)
+          .rect());  // FIXME: Incorrect for CSS regions.
   clipRect.scale(pageScaleFactor());
   clipRect.intersect(layerBounds);
   overlapMap.add(layer, clipRect);
@@ -745,7 +748,6 @@ void RenderLayerCompositor::computeCompositingRequirements(
     OverlapMap* overlapMap,
     CompositingState& compositingState,
     bool& layersChanged) {
-  layer->updateLayerPosition();
   layer->updateLayerListsIfNeeded();
 
   // Clear the flag
@@ -1665,7 +1667,8 @@ bool RenderLayerCompositor::clippedByAncestor(RenderLayer* layer) const {
   if (!computeClipRoot || computeClipRoot == layer)
     return false;
 
-  return layer->backgroundClipRect(computeClipRoot, 0, true).rect() !=
+  return layer->backgroundClipRect(computeClipRoot, 0, TemporaryClipRects)
+             .rect() !=
          PaintInfo::infiniteRect();  // FIXME: Incorrect for CSS regions.
 }
 
