@@ -82,7 +82,8 @@ class PeerConnection00 : public RefCounted<PeerConnection00>,
 
   static PassRefPtr<PeerConnection00> create(ScriptExecutionContext*,
                                              const String& serverConfiguration,
-                                             PassRefPtr<IceCallback>);
+                                             PassRefPtr<IceCallback>,
+                                             ExceptionCode&);
   ~PeerConnection00();
 
   PassRefPtr<SessionDescription> createOffer(ExceptionCode&);
