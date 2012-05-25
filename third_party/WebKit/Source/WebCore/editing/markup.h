@@ -37,6 +37,7 @@ class ContainerNode;
 class Document;
 class DocumentFragment;
 class Element;
+class HTMLElement;
 class KURL;
 class Node;
 class QualifiedName;
@@ -63,15 +64,20 @@ PassRefPtr<DocumentFragment> createFragmentFromMarkupWithContext(
     FragmentScriptingPermission);
 PassRefPtr<DocumentFragment> createFragmentFromNodes(Document*,
                                                      const Vector<Node*>&);
-PassRefPtr<DocumentFragment> createFragmentForInnerOuterHTML(const String&,
-                                                             Element*,
-                                                             ExceptionCode&);
+PassRefPtr<DocumentFragment> createFragmentForInnerOuterHTML(
+    const String&,
+    Element*,
+    FragmentScriptingPermission,
+    ExceptionCode&);
 PassRefPtr<DocumentFragment> createFragmentForTransformToFragment(
     const String&,
     const String& sourceMIMEType,
     Document* outputDoc);
-PassRefPtr<DocumentFragment>
-createContextualFragment(const String&, Element*, FragmentScriptingPermission);
+PassRefPtr<DocumentFragment> createContextualFragment(
+    const String&,
+    HTMLElement*,
+    FragmentScriptingPermission,
+    ExceptionCode&);
 
 bool isPlainTextMarkup(Node* node);
 
