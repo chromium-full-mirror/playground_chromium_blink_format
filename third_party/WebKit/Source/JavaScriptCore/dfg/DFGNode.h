@@ -229,7 +229,10 @@ struct Node {
     children.reset();
   }
 
-  JSCell* weakConstant() { return bitwise_cast<JSCell*>(m_opInfo); }
+  JSCell* weakConstant() {
+    ASSERT(op() == WeakJSConstant);
+    return bitwise_cast<JSCell*>(m_opInfo);
+  }
 
   JSValue valueOfJSConstant(CodeBlock* codeBlock) {
     switch (op()) {
