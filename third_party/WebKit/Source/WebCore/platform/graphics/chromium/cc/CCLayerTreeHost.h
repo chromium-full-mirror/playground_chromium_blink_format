@@ -222,7 +222,7 @@ class CCLayerTreeHost : public RateLimiterClient {
 
   void setAnimationEvents(PassOwnPtr<CCAnimationEventsVector>,
                           double wallClockTime);
-  void didAddAnimation();
+  virtual void didAddAnimation();
 
   LayerChromium* rootLayer() { return m_rootLayer.get(); }
   const LayerChromium* rootLayer() const { return m_rootLayer.get(); }
