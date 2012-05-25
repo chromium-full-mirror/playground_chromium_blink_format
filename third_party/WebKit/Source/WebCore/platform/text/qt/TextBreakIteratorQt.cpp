@@ -24,6 +24,7 @@
 #include <QtCore/qtextboundaryfinder.h>
 #include <algorithm>
 #include <qdebug.h>
+#include <wtf/Atomics.h>
 
 // #define DEBUG_TEXT_ITERATORS
 #ifdef DEBUG_TEXT_ITERATORS
@@ -35,6 +36,7 @@
   qDebug
 #endif
 
+using namespace WTF;
 using namespace std;
 
 namespace WebCore {
@@ -73,14 +75,32 @@ TextBreakIterator* wordBreakIterator(const UChar* string, int length) {
                        string, length);
 }
 
-TextBreakIterator* characterBreakIterator(const UChar* string, int length) {
-  static TextBreakIterator staticCharacterBreakIterator;
-  return setUpIterator(staticCharacterBreakIterator,
-                       QTextBoundaryFinder::Grapheme, string, length);
+static TextBreakIterator* nonSharedCharacterBreakIterator;
+
+NonSharedCharacterBreakIterator::NonSharedCharacterBreakIterator(
+    const UChar* buffer,
+    int length) {
+  m_iterator = nonSharedCharacterBreakIterator;
+  bool createdIterator =
+      m_iterator && weakCompareAndSwap(reinterpret_cast<void**>(
+                                           &nonSharedCharacterBreakIterator),
+                                       m_iterator, 0);
+  if (!createdIterator)
+    m_iterator = new TextBreakIterator();
+  setUpIterator(*m_iterator, QTextBoundaryFinder::Grapheme, buffer, length);
+}
+
+NonSharedCharacterBreakIterator::~NonSharedCharacterBreakIterator() {
+  if (!weakCompareAndSwap(
+          reinterpret_cast<void**>(&nonSharedCharacterBreakIterator), 0,
+          m_iterator))
+    delete m_iterator;
 }
 
 TextBreakIterator* cursorMovementIterator(const UChar* string, int length) {
-  return characterBreakIterator(string, length);
+  static TextBreakIterator staticCursorMovementIterator;
+  return setUpIterator(staticCursorMovementIterator,
+                       QTextBoundaryFinder::Grapheme, string, length);
 }
 
 static TextBreakIterator* staticLineBreakIterator;

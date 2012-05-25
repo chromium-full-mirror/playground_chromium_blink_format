@@ -76,7 +76,7 @@ unsigned CharacterData::parserAppendData(const UChar* data,
   // We need at least two characters look-ahead to account for UTF-16
   // surrogates.
   if (end < dataLength) {
-    TextBreakIterator* it = characterBreakIterator(
+    NonSharedCharacterBreakIterator it(
         data, (end + 2 > dataLength) ? dataLength : end + 2);
     if (!isTextBreak(it, end))
       end = textBreakPreceding(it, end);
