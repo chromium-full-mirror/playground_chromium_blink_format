@@ -179,7 +179,7 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
       InspectorPageAgent*,
       const String& id,
       PassRefPtr<CSSStyleSheet> pageStyleSheet,
-      TypeBuilder::CSS::Origin::Enum,
+      TypeBuilder::CSS::StyleSheetOrigin::Enum,
       const String& documentURL,
       Listener*);
   static String styleSheetURL(CSSStyleSheet* pageStyleSheet);
@@ -228,13 +228,13 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   InspectorStyleSheet(InspectorPageAgent*,
                       const String& id,
                       PassRefPtr<CSSStyleSheet> pageStyleSheet,
-                      TypeBuilder::CSS::Origin::Enum,
+                      TypeBuilder::CSS::StyleSheetOrigin::Enum,
                       const String& documentURL,
                       Listener*);
 
   bool canBind() const {
-    return m_origin != TypeBuilder::CSS::Origin::User_agent &&
-           m_origin != TypeBuilder::CSS::Origin::User;
+    return m_origin != TypeBuilder::CSS::StyleSheetOrigin::User_agent &&
+           m_origin != TypeBuilder::CSS::StyleSheetOrigin::User;
   }
   InspectorCSSId ruleOrStyleId(CSSStyleDeclaration* style) const;
   virtual Document* ownerDocument() const;
@@ -272,7 +272,7 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   InspectorPageAgent* m_pageAgent;
   String m_id;
   RefPtr<CSSStyleSheet> m_pageStyleSheet;
-  TypeBuilder::CSS::Origin::Enum m_origin;
+  TypeBuilder::CSS::StyleSheetOrigin::Enum m_origin;
   String m_documentURL;
   bool m_isRevalidating;
   ParsedStyleSheet* m_parsedStyleSheet;
@@ -287,7 +287,7 @@ class InspectorStyleSheetForInlineStyle : public InspectorStyleSheet {
       InspectorPageAgent*,
       const String& id,
       PassRefPtr<Element>,
-      TypeBuilder::CSS::Origin::Enum,
+      TypeBuilder::CSS::StyleSheetOrigin::Enum,
       Listener*);
 
   void didModifyElementAttribute();
@@ -301,7 +301,7 @@ class InspectorStyleSheetForInlineStyle : public InspectorStyleSheet {
   InspectorStyleSheetForInlineStyle(InspectorPageAgent*,
                                     const String& id,
                                     PassRefPtr<Element>,
-                                    TypeBuilder::CSS::Origin::Enum,
+                                    TypeBuilder::CSS::StyleSheetOrigin::Enum,
                                     Listener*);
 
   virtual Document* ownerDocument() const;

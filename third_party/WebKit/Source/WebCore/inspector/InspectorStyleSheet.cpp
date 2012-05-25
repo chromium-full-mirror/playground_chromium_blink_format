@@ -755,7 +755,7 @@ PassRefPtr<InspectorStyleSheet> InspectorStyleSheet::create(
     InspectorPageAgent* pageAgent,
     const String& id,
     PassRefPtr<CSSStyleSheet> pageStyleSheet,
-    TypeBuilder::CSS::Origin::Enum origin,
+    TypeBuilder::CSS::StyleSheetOrigin::Enum origin,
     const String& documentURL,
     Listener* listener) {
   return adoptRef(new InspectorStyleSheet(pageAgent, id, pageStyleSheet, origin,
@@ -773,7 +773,7 @@ InspectorStyleSheet::InspectorStyleSheet(
     InspectorPageAgent* pageAgent,
     const String& id,
     PassRefPtr<CSSStyleSheet> pageStyleSheet,
-    TypeBuilder::CSS::Origin::Enum origin,
+    TypeBuilder::CSS::StyleSheetOrigin::Enum origin,
     const String& documentURL,
     Listener* listener)
     : m_pageAgent(pageAgent),
@@ -982,7 +982,7 @@ PassRefPtr<TypeBuilder::CSS::CSSRule> InspectorStyleSheet::buildObjectForRule(
 
   // "sourceURL" is present only for regular rules, otherwise "origin" should be
   // used in the frontend.
-  if (m_origin == TypeBuilder::CSS::Origin::Regular)
+  if (m_origin == TypeBuilder::CSS::StyleSheetOrigin::Regular)
     result->setSourceURL(finalURL());
 
   if (canBind()) {
@@ -1298,8 +1298,8 @@ bool InspectorStyleSheet::originalStyleSheetText(String* result) const {
 }
 
 bool InspectorStyleSheet::resourceStyleSheetText(String* result) const {
-  if (m_origin == TypeBuilder::CSS::Origin::User ||
-      m_origin == TypeBuilder::CSS::Origin::User_agent)
+  if (m_origin == TypeBuilder::CSS::StyleSheetOrigin::User ||
+      m_origin == TypeBuilder::CSS::StyleSheetOrigin::User_agent)
     return false;
 
   if (!m_pageStyleSheet || !ownerDocument() || !ownerDocument()->frame())
@@ -1425,11 +1425,12 @@ void InspectorStyleSheet::collectFlatRules(PassRefPtr<CSSRuleList> ruleList,
 }
 
 PassRefPtr<InspectorStyleSheetForInlineStyle>
-InspectorStyleSheetForInlineStyle::create(InspectorPageAgent* pageAgent,
-                                          const String& id,
-                                          PassRefPtr<Element> element,
-                                          TypeBuilder::CSS::Origin::Enum origin,
-                                          Listener* listener) {
+InspectorStyleSheetForInlineStyle::create(
+    InspectorPageAgent* pageAgent,
+    const String& id,
+    PassRefPtr<Element> element,
+    TypeBuilder::CSS::StyleSheetOrigin::Enum origin,
+    Listener* listener) {
   return adoptRef(new InspectorStyleSheetForInlineStyle(pageAgent, id, element,
                                                         origin, listener));
 }
@@ -1438,7 +1439,7 @@ InspectorStyleSheetForInlineStyle::InspectorStyleSheetForInlineStyle(
     InspectorPageAgent* pageAgent,
     const String& id,
     PassRefPtr<Element> element,
-    TypeBuilder::CSS::Origin::Enum origin,
+    TypeBuilder::CSS::StyleSheetOrigin::Enum origin,
     Listener* listener)
     : InspectorStyleSheet(pageAgent, id, 0, origin, "", listener),
       m_element(element),
