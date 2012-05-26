@@ -405,7 +405,7 @@ PassOwnPtr<AsyncFileSystem> PlatformSupport::createAsyncFileSystem() {
 
 #if OS(WINDOWS)
 bool PlatformSupport::ensureFontLoaded(HFONT font) {
-  WebSandboxSupport* ss = webKitPlatformSupport()->sandboxSupport();
+  WebSandboxSupport* ss = WebKit::Platform::current()->sandboxSupport();
 
   // if there is no sandbox, then we can assume the font
   // was able to be loaded successfully already
@@ -417,7 +417,7 @@ bool PlatformSupport::ensureFontLoaded(HFONT font) {
 bool PlatformSupport::loadFont(NSFont* srcFont,
                                CGFontRef* out,
                                uint32_t* fontID) {
-  WebSandboxSupport* ss = webKitPlatformSupport()->sandboxSupport();
+  WebSandboxSupport* ss = WebKit::Platform::current()->sandboxSupport();
   if (ss)
     return ss->loadFont(srcFont, out, fontID);
 
@@ -442,8 +442,8 @@ void PlatformSupport::getFontFamilyForCharacters(const UChar* characters,
   family->isItalic = false;
 #else
   WebFontFamily webFamily;
-  if (webKitPlatformSupport()->sandboxSupport())
-    webKitPlatformSupport()->sandboxSupport()->getFontFamilyForCharacters(
+  if (WebKit::Platform::current()->sandboxSupport())
+    WebKit::Platform::current()->sandboxSupport()->getFontFamilyForCharacters(
         characters, numCharacters, preferredLocale, &webFamily);
   else
     WebFontInfo::familyForChars(characters, numCharacters, preferredLocale,
@@ -461,8 +461,8 @@ void PlatformSupport::getRenderStyleForStrike(const char* font,
 #if !OS(ANDROID)
   WebFontRenderStyle style;
 
-  if (webKitPlatformSupport()->sandboxSupport())
-    webKitPlatformSupport()->sandboxSupport()->getRenderStyleForStrike(
+  if (WebKit::Platform::current()->sandboxSupport())
+    WebKit::Platform::current()->sandboxSupport()->getRenderStyleForStrike(
         font, sizeAndStyle, &style);
   else
     WebFontInfo::renderStyleForStrike(font, sizeAndStyle, &style);
