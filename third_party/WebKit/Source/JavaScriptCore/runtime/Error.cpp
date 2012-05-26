@@ -184,7 +184,7 @@ const ClassInfo StrictModeTypeErrorFunction::s_info = {
     CREATE_METHOD_TABLE(StrictModeTypeErrorFunction)};
 
 void StrictModeTypeErrorFunction::destroy(JSCell* cell) {
-  jsCast<StrictModeTypeErrorFunction*>(cell)
+  static_cast<StrictModeTypeErrorFunction*>(cell)
       ->StrictModeTypeErrorFunction::~StrictModeTypeErrorFunction();
 }
 

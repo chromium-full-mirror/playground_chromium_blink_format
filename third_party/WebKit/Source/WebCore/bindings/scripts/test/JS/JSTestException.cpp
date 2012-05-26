@@ -130,7 +130,7 @@ JSObject* JSTestException::createPrototype(ExecState* exec,
 }
 
 void JSTestException::destroy(JSC::JSCell* cell) {
-  JSTestException* thisObject = jsCast<JSTestException*>(cell);
+  JSTestException* thisObject = static_cast<JSTestException*>(cell);
   thisObject->JSTestException::~JSTestException();
 }
 
@@ -200,7 +200,7 @@ bool JSTestExceptionOwner::isReachableFromOpaqueRoots(
 void JSTestExceptionOwner::finalize(JSC::Handle<JSC::Unknown> handle,
                                     void* context) {
   JSTestException* jsTestException =
-      jsCast<JSTestException*>(handle.get().asCell());
+      static_cast<JSTestException*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestException->impl(), jsTestException);
   jsTestException->releaseImpl();

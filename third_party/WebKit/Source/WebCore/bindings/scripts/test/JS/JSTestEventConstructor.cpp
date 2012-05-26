@@ -200,7 +200,8 @@ JSObject* JSTestEventConstructor::createPrototype(
 }
 
 void JSTestEventConstructor::destroy(JSC::JSCell* cell) {
-  JSTestEventConstructor* thisObject = jsCast<JSTestEventConstructor*>(cell);
+  JSTestEventConstructor* thisObject =
+      static_cast<JSTestEventConstructor*>(cell);
   thisObject->JSTestEventConstructor::~JSTestEventConstructor();
 }
 
@@ -290,7 +291,7 @@ bool JSTestEventConstructorOwner::isReachableFromOpaqueRoots(
 void JSTestEventConstructorOwner::finalize(JSC::Handle<JSC::Unknown> handle,
                                            void* context) {
   JSTestEventConstructor* jsTestEventConstructor =
-      jsCast<JSTestEventConstructor*>(handle.get().asCell());
+      static_cast<JSTestEventConstructor*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestEventConstructor->impl(), jsTestEventConstructor);
   jsTestEventConstructor->releaseImpl();

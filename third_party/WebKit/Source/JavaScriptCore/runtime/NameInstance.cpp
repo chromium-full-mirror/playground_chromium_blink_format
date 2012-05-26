@@ -39,7 +39,7 @@ NameInstance::NameInstance(JSGlobalData& globalData,
 }
 
 void NameInstance::destroy(JSCell* cell) {
-  jsCast<NameInstance*>(cell)->NameInstance::~NameInstance();
+  static_cast<NameInstance*>(cell)->NameInstance::~NameInstance();
 }
 
 }  // namespace JSC

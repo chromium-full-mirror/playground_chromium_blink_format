@@ -171,7 +171,7 @@ JSObject* JSTestActiveDOMObject::createPrototype(ExecState* exec,
 }
 
 void JSTestActiveDOMObject::destroy(JSC::JSCell* cell) {
-  JSTestActiveDOMObject* thisObject = jsCast<JSTestActiveDOMObject*>(cell);
+  JSTestActiveDOMObject* thisObject = static_cast<JSTestActiveDOMObject*>(cell);
   thisObject->JSTestActiveDOMObject::~JSTestActiveDOMObject();
 }
 
@@ -298,7 +298,7 @@ bool JSTestActiveDOMObjectOwner::isReachableFromOpaqueRoots(
 void JSTestActiveDOMObjectOwner::finalize(JSC::Handle<JSC::Unknown> handle,
                                           void* context) {
   JSTestActiveDOMObject* jsTestActiveDOMObject =
-      jsCast<JSTestActiveDOMObject*>(handle.get().asCell());
+      static_cast<JSTestActiveDOMObject*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestActiveDOMObject->impl(), jsTestActiveDOMObject);
   jsTestActiveDOMObject->releaseImpl();

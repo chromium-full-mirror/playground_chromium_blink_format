@@ -164,7 +164,8 @@ JSObject* JSTestCustomNamedGetter::createPrototype(
 }
 
 void JSTestCustomNamedGetter::destroy(JSC::JSCell* cell) {
-  JSTestCustomNamedGetter* thisObject = jsCast<JSTestCustomNamedGetter*>(cell);
+  JSTestCustomNamedGetter* thisObject =
+      static_cast<JSTestCustomNamedGetter*>(cell);
   thisObject->JSTestCustomNamedGetter::~JSTestCustomNamedGetter();
 }
 
@@ -271,7 +272,7 @@ bool JSTestCustomNamedGetterOwner::isReachableFromOpaqueRoots(
 void JSTestCustomNamedGetterOwner::finalize(JSC::Handle<JSC::Unknown> handle,
                                             void* context) {
   JSTestCustomNamedGetter* jsTestCustomNamedGetter =
-      jsCast<JSTestCustomNamedGetter*>(handle.get().asCell());
+      static_cast<JSTestCustomNamedGetter*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestCustomNamedGetter->impl(),
                  jsTestCustomNamedGetter);

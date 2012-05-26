@@ -96,7 +96,7 @@ JSPropertyNameIterator* JSPropertyNameIterator::create(ExecState* exec,
 }
 
 void JSPropertyNameIterator::destroy(JSCell* cell) {
-  jsCast<JSPropertyNameIterator*>(cell)
+  static_cast<JSPropertyNameIterator*>(cell)
       ->JSPropertyNameIterator::~JSPropertyNameIterator();
 }
 

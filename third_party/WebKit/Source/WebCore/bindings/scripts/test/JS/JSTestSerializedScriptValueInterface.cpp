@@ -243,7 +243,7 @@ JSObject* JSTestSerializedScriptValueInterface::createPrototype(
 
 void JSTestSerializedScriptValueInterface::destroy(JSC::JSCell* cell) {
   JSTestSerializedScriptValueInterface* thisObject =
-      jsCast<JSTestSerializedScriptValueInterface*>(cell);
+      static_cast<JSTestSerializedScriptValueInterface*>(cell);
   thisObject->JSTestSerializedScriptValueInterface::
       ~JSTestSerializedScriptValueInterface();
 }
@@ -531,7 +531,7 @@ void JSTestSerializedScriptValueInterfaceOwner::finalize(
     JSC::Handle<JSC::Unknown> handle,
     void* context) {
   JSTestSerializedScriptValueInterface* jsTestSerializedScriptValueInterface =
-      jsCast<JSTestSerializedScriptValueInterface*>(handle.get().asCell());
+      static_cast<JSTestSerializedScriptValueInterface*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestSerializedScriptValueInterface->impl(),
                  jsTestSerializedScriptValueInterface);

@@ -63,7 +63,7 @@ JSCallbackConstructor::~JSCallbackConstructor() {
 }
 
 void JSCallbackConstructor::destroy(JSCell* cell) {
-  jsCast<JSCallbackConstructor*>(cell)
+  static_cast<JSCallbackConstructor*>(cell)
       ->JSCallbackConstructor::~JSCallbackConstructor();
 }
 

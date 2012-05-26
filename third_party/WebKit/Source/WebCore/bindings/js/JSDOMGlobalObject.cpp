@@ -54,7 +54,8 @@ JSDOMGlobalObject::JSDOMGlobalObject(
       m_world(world) {}
 
 void JSDOMGlobalObject::destroy(JSCell* cell) {
-  jsCast<JSDOMGlobalObject*>(cell)->JSDOMGlobalObject::~JSDOMGlobalObject();
+  static_cast<JSDOMGlobalObject*>(cell)
+      ->JSDOMGlobalObject::~JSDOMGlobalObject();
 }
 
 void JSDOMGlobalObject::finishCreation(JSGlobalData& globalData) {

@@ -39,7 +39,7 @@ StructureChain::StructureChain(JSGlobalData& globalData, Structure* structure)
     : JSCell(globalData, structure) {}
 
 void StructureChain::destroy(JSCell* cell) {
-  jsCast<StructureChain*>(cell)->StructureChain::~StructureChain();
+  static_cast<StructureChain*>(cell)->StructureChain::~StructureChain();
 }
 
 void StructureChain::visitChildren(JSCell* cell, SlotVisitor& visitor) {

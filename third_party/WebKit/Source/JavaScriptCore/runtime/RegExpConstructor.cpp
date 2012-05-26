@@ -112,7 +112,8 @@ void RegExpConstructor::finishCreation(ExecState* exec,
 }
 
 void RegExpConstructor::destroy(JSCell* cell) {
-  jsCast<RegExpConstructor*>(cell)->RegExpConstructor::~RegExpConstructor();
+  static_cast<RegExpConstructor*>(cell)
+      ->RegExpConstructor::~RegExpConstructor();
 }
 
 void RegExpConstructor::visitChildren(JSCell* cell, SlotVisitor& visitor) {

@@ -43,7 +43,7 @@ const ClassInfo ExecutableBase::s_info = {"Executable", 0, 0, 0,
 
 #if ENABLE(JIT)
 void ExecutableBase::destroy(JSCell* cell) {
-  jsCast<ExecutableBase*>(cell)->ExecutableBase::~ExecutableBase();
+  static_cast<ExecutableBase*>(cell)->ExecutableBase::~ExecutableBase();
 }
 #endif
 
@@ -73,7 +73,7 @@ const ClassInfo NativeExecutable::s_info = {
 
 #if ENABLE(JIT)
 void NativeExecutable::destroy(JSCell* cell) {
-  jsCast<NativeExecutable*>(cell)->NativeExecutable::~NativeExecutable();
+  static_cast<NativeExecutable*>(cell)->NativeExecutable::~NativeExecutable();
 }
 #endif
 
@@ -107,7 +107,7 @@ const ClassInfo ScriptExecutable::s_info = {
 
 #if ENABLE(JIT)
 void ScriptExecutable::destroy(JSCell* cell) {
-  jsCast<ScriptExecutable*>(cell)->ScriptExecutable::~ScriptExecutable();
+  static_cast<ScriptExecutable*>(cell)->ScriptExecutable::~ScriptExecutable();
 }
 #endif
 
@@ -124,7 +124,7 @@ EvalExecutable::EvalExecutable(ExecState* exec,
                        inStrictContext) {}
 
 void EvalExecutable::destroy(JSCell* cell) {
-  jsCast<EvalExecutable*>(cell)->EvalExecutable::~EvalExecutable();
+  static_cast<EvalExecutable*>(cell)->EvalExecutable::~EvalExecutable();
 }
 
 const ClassInfo ProgramExecutable::s_info = {
@@ -138,7 +138,8 @@ ProgramExecutable::ProgramExecutable(ExecState* exec, const SourceCode& source)
                        false) {}
 
 void ProgramExecutable::destroy(JSCell* cell) {
-  jsCast<ProgramExecutable*>(cell)->ProgramExecutable::~ProgramExecutable();
+  static_cast<ProgramExecutable*>(cell)
+      ->ProgramExecutable::~ProgramExecutable();
 }
 
 const ClassInfo FunctionExecutable::s_info = {
@@ -190,7 +191,8 @@ FunctionExecutable::FunctionExecutable(ExecState* exec,
       m_prev(0) {}
 
 void FunctionExecutable::destroy(JSCell* cell) {
-  jsCast<FunctionExecutable*>(cell)->FunctionExecutable::~FunctionExecutable();
+  static_cast<FunctionExecutable*>(cell)
+      ->FunctionExecutable::~FunctionExecutable();
 }
 
 JSObject* EvalExecutable::compileOptimized(ExecState* exec,

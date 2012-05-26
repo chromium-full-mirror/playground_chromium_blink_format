@@ -54,7 +54,7 @@ RuntimeMethod::RuntimeMethod(JSGlobalObject* globalObject,
       _methodList(adoptPtr(new MethodList(m))) {}
 
 void RuntimeMethod::destroy(JSCell* cell) {
-  jsCast<RuntimeMethod*>(cell)->RuntimeMethod::~RuntimeMethod();
+  static_cast<RuntimeMethod*>(cell)->RuntimeMethod::~RuntimeMethod();
 }
 
 void RuntimeMethod::finishCreation(JSGlobalData& globalData,
