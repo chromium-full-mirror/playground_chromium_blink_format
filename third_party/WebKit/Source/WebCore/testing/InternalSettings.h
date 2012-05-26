@@ -94,6 +94,7 @@ class InternalSettings : public RefCounted<InternalSettings>,
   void setMediaPlaybackRequiresUserGesture(bool, ExceptionCode&);
   void setEditingBehavior(const String&, ExceptionCode&);
   void setFixedPositionCreatesStackingContext(bool, ExceptionCode&);
+  void setSyncXHRInDocumentsEnabled(bool, ExceptionCode&);
 
   void restoreTo(Settings*);
 
@@ -112,6 +113,7 @@ class InternalSettings : public RefCounted<InternalSettings>,
 #endif
   EditingBehaviorType m_originalEditingBehavior;
   bool m_originalFixedPositionCreatesStackingContext;
+  bool m_originalSyncXHRInDocumentsEnabled;
 };
 
 }  // namespace WebCore

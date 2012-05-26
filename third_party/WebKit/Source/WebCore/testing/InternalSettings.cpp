@@ -100,7 +100,9 @@ InternalSettings::InternalSettings(Frame* frame)
       ,
       m_originalEditingBehavior(settings()->editingBehaviorType()),
       m_originalFixedPositionCreatesStackingContext(
-          settings()->fixedPositionCreatesStackingContext()) {
+          settings()->fixedPositionCreatesStackingContext()),
+      m_originalSyncXHRInDocumentsEnabled(
+          settings()->syncXHRInDocumentsEnabled()) {
 }
 
 void InternalSettings::restoreTo(Settings* settings) {
@@ -115,6 +117,7 @@ void InternalSettings::restoreTo(Settings* settings) {
   settings->setEditingBehaviorType(m_originalEditingBehavior);
   settings->setFixedPositionCreatesStackingContext(
       m_originalFixedPositionCreatesStackingContext);
+  settings->setSyncXHRInDocumentsEnabled(m_originalSyncXHRInDocumentsEnabled);
 }
 
 Settings* InternalSettings::settings() const {
@@ -365,5 +368,11 @@ void InternalSettings::setFixedPositionCreatesStackingContext(
     ExceptionCode& ec) {
   InternalSettingsGuardForFrameView();
   settings()->setFixedPositionCreatesStackingContext(creates);
+}
+
+void InternalSettings::setSyncXHRInDocumentsEnabled(bool creates,
+                                                    ExceptionCode& ec) {
+  InternalSettingsGuardForFrameView();
+  settings()->setSyncXHRInDocumentsEnabled(creates);
 }
 }
