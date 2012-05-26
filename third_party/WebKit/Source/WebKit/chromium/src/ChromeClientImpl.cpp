@@ -996,7 +996,7 @@ void ChromeClientImpl::addTextFieldDecorationsTo(HTMLInputElement* input) {
     RefPtr<TextFieldDecorationElement> decoration =
         TextFieldDecorationElement::create(input->document(),
                                            decorators[i].get());
-    decoration->decorate(input);
+    decoration->decorate(input, decorators[i]->visibleByDefault());
   }
 }
 

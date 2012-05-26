@@ -68,6 +68,16 @@ PassRefPtr<TextFieldDecorationElement> TextFieldDecorationElement::create(
   return adoptRef(new TextFieldDecorationElement(document, decorator));
 }
 
+TextFieldDecorationElement* TextFieldDecorationElement::fromShadowRoot(
+    ShadowRoot* shadowRoot) {
+  if (!shadowRoot->firstChild() || !shadowRoot->firstChild()->lastChild() ||
+      !shadowRoot->firstChild()->lastChild()->isElementNode() ||
+      !toElement(shadowRoot->firstChild()->lastChild())
+           ->isTextFieldDecoration())
+    return 0;
+  return toTextFieldDecorationElement(shadowRoot->firstChild()->lastChild());
+}
+
 static inline void getDecorationRootAndDecoratedRoot(
     HTMLInputElement* input,
     ShadowRoot*& decorationRoot,
@@ -90,7 +100,8 @@ static inline void getDecorationRootAndDecoratedRoot(
   decoratedRoot = existingRoot;
 }
 
-void TextFieldDecorationElement::decorate(HTMLInputElement* input) {
+void TextFieldDecorationElement::decorate(HTMLInputElement* input,
+                                          bool visible) {
   ASSERT(input);
   ShadowRoot* existingRoot;
   ShadowRoot* decorationRoot;
@@ -108,8 +119,8 @@ void TextFieldDecorationElement::decorate(HTMLInputElement* input) {
   box->appendChild(
       HTMLShadowElement::create(HTMLNames::shadowTag, input->document()));
 
-  setInlineStyleProperty(CSSPropertyWebkitBoxFlex, 0.0,
-                         CSSPrimitiveValue::CSS_NUMBER);
+  setInlineStyleProperty(CSSPropertyDisplay,
+                         visible ? CSSValueBlock : CSSValueNone);
   box->appendChild(this);
 }
 
