@@ -73,6 +73,15 @@ PassRefPtr<SVGTextPathElement> SVGTextPathElement::create(
   return adoptRef(new SVGTextPathElement(tagName, document));
 }
 
+SVGTextPathElement::~SVGTextPathElement() {
+  clearResourceReferences();
+}
+
+void SVGTextPathElement::clearResourceReferences() {
+  ASSERT(document());
+  document()->accessSVGExtensions()->removeAllTargetReferencesForElement(this);
+}
+
 bool SVGTextPathElement::isSupportedAttribute(const QualifiedName& attrName) {
   DEFINE_STATIC_LOCAL(HashSet<QualifiedName>, supportedAttributes, ());
   if (supportedAttributes.isEmpty()) {
@@ -119,6 +128,11 @@ void SVGTextPathElement::svgAttributeChanged(const QualifiedName& attrName) {
 
   SVGElementInstance::InvalidationGuard invalidationGuard(this);
 
+  if (SVGURIReference::isKnownAttribute(attrName)) {
+    buildPendingResource();
+    return;
+  }
+
   if (attrName == SVGNames::startOffsetAttr)
     updateRelativeLengthsInformation();
 
@@ -150,25 +164,40 @@ bool SVGTextPathElement::rendererIsNeeded(const NodeRenderingContext& context) {
   return false;
 }
 
-Node::InsertionNotificationRequest SVGTextPathElement::insertedInto(
-    ContainerNode* rootParent) {
-  SVGStyledElement::insertedInto(rootParent);
-  if (!rootParent->inDocument())
-    return InsertionDone;
+void SVGTextPathElement::buildPendingResource() {
+  clearResourceReferences();
+  if (!inDocument())
+    return;
 
   String id;
-  Element* targetElement =
+  Element* target =
       SVGURIReference::targetElementFromIRIString(href(), document(), &id);
-  if (!targetElement) {
+  if (!target) {
     if (hasPendingResources() || id.isEmpty())
-      return InsertionDone;
+      return;
 
-    ASSERT(!hasPendingResources());
     document()->accessSVGExtensions()->addPendingResource(id, this);
     ASSERT(hasPendingResources());
+  } else if (target->isSVGElement()) {
+    // Register us with the target in the dependencies map. Any change of
+    // hrefElement
+    // that leads to relayout/repainting now informs us, so we can react to it.
+    document()->accessSVGExtensions()->addElementReferencingTarget(
+        this, static_cast<SVGElement*>(target));
   }
+}
 
+Node::InsertionNotificationRequest SVGTextPathElement::insertedInto(
+    ContainerNode* rootParent) {
+  SVGTextContentElement::insertedInto(rootParent);
+  buildPendingResource();
   return InsertionDone;
+}
+
+void SVGTextPathElement::removedFrom(ContainerNode* rootParent) {
+  SVGTextContentElement::removedFrom(rootParent);
+  if (rootParent->inDocument())
+    clearResourceReferences();
 }
 
 bool SVGTextPathElement::selfHasRelativeLengths() const {
