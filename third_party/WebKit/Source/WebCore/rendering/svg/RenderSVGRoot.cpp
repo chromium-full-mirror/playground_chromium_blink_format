@@ -370,9 +370,14 @@ void RenderSVGRoot::styleDidChange(StyleDifference diff,
   SVGResourcesCache::clientStyleChanged(this, diff, style());
 }
 
-void RenderSVGRoot::updateFromElement() {
-  RenderReplaced::updateFromElement();
-  SVGResourcesCache::clientUpdatedFromElement(this, style());
+void RenderSVGRoot::addChild(RenderObject* child, RenderObject* beforeChild) {
+  RenderReplaced::addChild(child, beforeChild);
+  SVGResourcesCache::clientWasAddedToTree(child, child->style());
+}
+
+void RenderSVGRoot::removeChild(RenderObject* child) {
+  SVGResourcesCache::clientWillBeRemovedFromTree(child);
+  RenderReplaced::removeChild(child);
 }
 
 // RenderBox methods will expect coordinates w/o any transforms in coordinates

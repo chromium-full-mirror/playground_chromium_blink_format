@@ -126,11 +126,6 @@ void RenderSVGModelObject::styleDidChange(StyleDifference diff,
   SVGResourcesCache::clientStyleChanged(this, diff, style());
 }
 
-void RenderSVGModelObject::updateFromElement() {
-  RenderObject::updateFromElement();
-  SVGResourcesCache::clientUpdatedFromElement(this, style());
-}
-
 bool RenderSVGModelObject::nodeAtPoint(const HitTestRequest&,
                                        HitTestResult&,
                                        const LayoutPoint&,

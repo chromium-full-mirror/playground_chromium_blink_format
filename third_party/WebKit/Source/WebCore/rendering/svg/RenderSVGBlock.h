@@ -46,7 +46,6 @@ class RenderSVGBlock : public RenderBlock {
 
   virtual void styleWillChange(StyleDifference, const RenderStyle* newStyle);
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
-  virtual void updateFromElement();
 };
 }
 #endif

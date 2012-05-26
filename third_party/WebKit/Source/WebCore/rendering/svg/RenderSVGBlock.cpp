@@ -104,11 +104,6 @@ void RenderSVGBlock::styleDidChange(StyleDifference diff,
   RenderBlock::styleDidChange(diff, oldStyle);
   SVGResourcesCache::clientStyleChanged(this, diff, style());
 }
-
-void RenderSVGBlock::updateFromElement() {
-  RenderBlock::updateFromElement();
-  SVGResourcesCache::clientUpdatedFromElement(this, style());
-}
 }
 
 #endif

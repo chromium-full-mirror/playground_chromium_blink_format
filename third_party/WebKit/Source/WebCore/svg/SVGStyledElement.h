@@ -80,7 +80,6 @@ class SVGStyledElement : public SVGElement, public SVGStylable {
                                         StylePropertySet*) OVERRIDE;
   virtual void svgAttributeChanged(const QualifiedName&);
 
-  virtual void attach();
   virtual InsertionNotificationRequest insertedInto(ContainerNode*) OVERRIDE;
   virtual void removedFrom(ContainerNode*) OVERRIDE;
   virtual void childrenChanged(bool changedByParser = false,
