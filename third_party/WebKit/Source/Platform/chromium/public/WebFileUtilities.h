@@ -53,14 +53,6 @@ class WebFileUtilities {
   virtual bool fileExists(const WebString& path) { return false; }
   virtual bool deleteFile(const WebString& path) { return false; }
   virtual bool deleteEmptyDirectory(const WebString& path) { return false; }
-  // FIXME: Deprecate getFileSize and getFileModificationTime once getFileInfo
-  // is implemented.
-  virtual bool getFileSize(const WebString& path, long long& result) {
-    return false;
-  }
-  virtual bool getFileModificationTime(const WebString& path, double& result) {
-    return false;
-  }
   virtual bool getFileInfo(const WebString& path, WebFileInfo& result) {
     return false;
   }
