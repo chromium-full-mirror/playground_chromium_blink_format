@@ -129,7 +129,7 @@ class RenderFlexibleBox : public RenderBlock {
                            OrderedFlexItemList& orderedChildren,
                            LayoutUnit& preferredMainAxisExtent,
                            float& totalPositiveFlexibility,
-                           float& totalNegativeFlexibility,
+                           float& totalWeightedNegativeFlexibility,
                            LayoutUnit& minMaxAppliedMainAxisExtent);
   LayoutUnit computeAvailableFreeSpace(LayoutUnit preferredMainAxisExtent);
 
@@ -137,13 +137,13 @@ class RenderFlexibleBox : public RenderBlock {
                               const OrderedFlexItemList&,
                               LayoutUnit& availableFreeSpace,
                               float& totalPositiveFlexibility,
-                              float& totalNegativeFlexibility,
+                              float& totalWeightedNegativeFlexibility,
                               InflexibleFlexItemSize&,
                               WTF::Vector<LayoutUnit>& childSizes);
   void freezeViolations(const WTF::Vector<Violation>&,
                         LayoutUnit& availableFreeSpace,
                         float& totalPositiveFlexibility,
-                        float& totalNegativeFlexibility,
+                        float& totalWeightedNegativeFlexibility,
                         InflexibleFlexItemSize&);
 
   void setLogicalOverrideSize(RenderBox* child, LayoutUnit childPreferredSize);

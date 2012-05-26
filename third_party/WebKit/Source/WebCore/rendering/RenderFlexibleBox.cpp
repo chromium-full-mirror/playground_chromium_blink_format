@@ -35,6 +35,7 @@
 #include "RenderLayer.h"
 #include "RenderView.h"
 #include <limits>
+#include <wtf/MathExtras.h>
 
 namespace WebCore {
 
@@ -611,7 +612,9 @@ LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForChild(
                                     : child->maxPreferredLogicalWidth();
     return mainAxisExtent - mainAxisBorderAndPaddingExtentForChild(child);
   }
-  return minimumValueForLength(mainAxisLength, mainAxisContentExtent(), view());
+  return std::max(
+      LayoutUnit(0),
+      minimumValueForLength(mainAxisLength, mainAxisContentExtent(), view()));
 }
 
 LayoutUnit RenderFlexibleBox::computeAvailableFreeSpace(
@@ -649,13 +652,14 @@ void RenderFlexibleBox::layoutFlexItems(
   OrderedFlexItemList orderedChildren;
   LayoutUnit preferredMainAxisExtent;
   float totalPositiveFlexibility;
-  float totalNegativeFlexibility;
+  float totalWeightedNegativeFlexibility;
   LayoutUnit minMaxAppliedMainAxisExtent;
 
   LayoutUnit crossAxisOffset =
       flowAwareBorderBefore() + flowAwarePaddingBefore();
   while (computeNextFlexLine(iterator, orderedChildren, preferredMainAxisExtent,
-                             totalPositiveFlexibility, totalNegativeFlexibility,
+                             totalPositiveFlexibility,
+                             totalWeightedNegativeFlexibility,
                              minMaxAppliedMainAxisExtent)) {
     LayoutUnit availableFreeSpace =
         computeAvailableFreeSpace(preferredMainAxisExtent);
@@ -667,8 +671,9 @@ void RenderFlexibleBox::layoutFlexItems(
     WTF::Vector<LayoutUnit> childSizes;
     while (!resolveFlexibleLengths(
         flexSign, orderedChildren, availableFreeSpace, totalPositiveFlexibility,
-        totalNegativeFlexibility, inflexibleItems, childSizes)) {
-      ASSERT(totalPositiveFlexibility >= 0 && totalNegativeFlexibility >= 0);
+        totalWeightedNegativeFlexibility, inflexibleItems, childSizes)) {
+      ASSERT(totalPositiveFlexibility >= 0 &&
+             totalWeightedNegativeFlexibility >= 0);
       ASSERT(inflexibleItems.size() > 0);
     }
 
@@ -869,11 +874,11 @@ bool RenderFlexibleBox::computeNextFlexLine(
     OrderedFlexItemList& orderedChildren,
     LayoutUnit& preferredMainAxisExtent,
     float& totalPositiveFlexibility,
-    float& totalNegativeFlexibility,
+    float& totalWeightedNegativeFlexibility,
     LayoutUnit& minMaxAppliedMainAxisExtent) {
   orderedChildren.clear();
   preferredMainAxisExtent = 0;
-  totalPositiveFlexibility = totalNegativeFlexibility = 0;
+  totalPositiveFlexibility = totalWeightedNegativeFlexibility = 0;
   minMaxAppliedMainAxisExtent = 0;
 
   if (!iterator.currentChild())
@@ -903,7 +908,8 @@ bool RenderFlexibleBox::computeNextFlexLine(
     orderedChildren.append(child);
     preferredMainAxisExtent += childMainAxisMarginBoxExtent;
     totalPositiveFlexibility += child->style()->positiveFlex();
-    totalNegativeFlexibility += child->style()->negativeFlex();
+    totalWeightedNegativeFlexibility +=
+        child->style()->negativeFlex() * childMainAxisExtent;
 
     LayoutUnit childMinMaxAppliedMainAxisExtent = adjustChildSizeForMinAndMax(
         child, childMainAxisExtent, flexboxAvailableContentExtent);
@@ -918,15 +924,17 @@ void RenderFlexibleBox::freezeViolations(
     const WTF::Vector<Violation>& violations,
     LayoutUnit& availableFreeSpace,
     float& totalPositiveFlexibility,
-    float& totalNegativeFlexibility,
+    float& totalWeightedNegativeFlexibility,
     InflexibleFlexItemSize& inflexibleItems) {
   for (size_t i = 0; i < violations.size(); ++i) {
     RenderBox* child = violations[i].child;
     LayoutUnit childSize = violations[i].childSize;
-    availableFreeSpace -=
-        childSize - preferredMainAxisContentExtentForChild(child);
+    LayoutUnit preferredChildSize =
+        preferredMainAxisContentExtentForChild(child);
+    availableFreeSpace -= childSize - preferredChildSize;
     totalPositiveFlexibility -= child->style()->positiveFlex();
-    totalNegativeFlexibility -= child->style()->negativeFlex();
+    totalWeightedNegativeFlexibility -=
+        child->style()->negativeFlex() * preferredChildSize;
     inflexibleItems.set(child, childSize);
   }
 }
@@ -937,7 +945,7 @@ bool RenderFlexibleBox::resolveFlexibleLengths(
     const OrderedFlexItemList& children,
     LayoutUnit& availableFreeSpace,
     float& totalPositiveFlexibility,
-    float& totalNegativeFlexibility,
+    float& totalWeightedNegativeFlexibility,
     InflexibleFlexItemSize& inflexibleItems,
     WTF::Vector<LayoutUnit>& childSizes) {
   childSizes.clear();
@@ -960,15 +968,16 @@ bool RenderFlexibleBox::resolveFlexibleLengths(
           preferredMainAxisContentExtentForChild(child);
       LayoutUnit childSize = preferredChildSize;
       if (availableFreeSpace > 0 && totalPositiveFlexibility > 0 &&
-          flexSign == PositiveFlexibility)
+          flexSign == PositiveFlexibility && isfinite(totalPositiveFlexibility))
         childSize +=
             lroundf(availableFreeSpace * child->style()->positiveFlex() /
                     totalPositiveFlexibility);
-      else if (availableFreeSpace < 0 && totalNegativeFlexibility > 0 &&
-               flexSign == NegativeFlexibility)
+      else if (availableFreeSpace < 0 && totalWeightedNegativeFlexibility > 0 &&
+               flexSign == NegativeFlexibility &&
+               isfinite(totalWeightedNegativeFlexibility))
         childSize +=
-            lroundf(availableFreeSpace * child->style()->negativeFlex() /
-                    totalNegativeFlexibility);
+            lroundf(availableFreeSpace * child->style()->negativeFlex() *
+                    preferredChildSize / totalWeightedNegativeFlexibility);
 
       LayoutUnit adjustedChildSize = adjustChildSizeForMinAndMax(
           child, childSize, flexboxAvailableContentExtent);
@@ -987,7 +996,7 @@ bool RenderFlexibleBox::resolveFlexibleLengths(
   if (totalViolation)
     freezeViolations(totalViolation < 0 ? maxViolations : minViolations,
                      availableFreeSpace, totalPositiveFlexibility,
-                     totalNegativeFlexibility, inflexibleItems);
+                     totalWeightedNegativeFlexibility, inflexibleItems);
   else
     availableFreeSpace -= usedFreeSpace;
 
