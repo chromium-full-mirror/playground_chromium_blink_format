@@ -108,7 +108,7 @@ void WebPageCompositorPrivate::render(const IntRect& dstRect,
 }
 
 bool WebPageCompositorPrivate::drawsRootLayer() const {
-  return m_drawsRootLayer;
+  return m_rootLayer && m_drawsRootLayer;
 }
 
 bool WebPageCompositorPrivate::drawLayers(const IntRect& dstRect,
