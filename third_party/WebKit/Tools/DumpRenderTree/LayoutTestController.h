@@ -414,6 +414,11 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
     m_deferMainResourceDataLoad = flag;
   }
 
+  bool useDeferredFrameLoading() const { return m_useDeferredFrameLoading; }
+  void setUseDeferredFrameLoading(bool flag) {
+    m_useDeferredFrameLoading = flag;
+  }
+
   const std::string& testPathOrURL() const { return m_testPathOrURL; }
   const std::string& expectedPixelHash() const { return m_expectedPixelHash; }
 
@@ -584,6 +589,7 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
   bool m_handlesAuthenticationChallenges;
   bool m_isPrinting;
   bool m_deferMainResourceDataLoad;
+  bool m_useDeferredFrameLoading;
   bool m_shouldPaintBrokenImage;
   bool m_shouldStayOnPageAfterHandlingBeforeUnload;
   bool m_areDesktopNotificationPermissionRequestsIgnored;
