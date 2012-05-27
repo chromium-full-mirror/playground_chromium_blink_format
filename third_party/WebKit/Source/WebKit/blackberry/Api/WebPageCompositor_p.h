@@ -107,6 +107,7 @@ class WebPageCompositorPrivate : public RefCounted<WebPageCompositorPrivate>,
   void releaseLayerResources();
 
   WebPagePrivate* page() const { return m_webPage; }
+  void setPage(WebPagePrivate* page) { m_webPage = page; }
   WebPageCompositorClient* client() const { return m_client; }
   void compositorDestroyed();
 
