@@ -110,7 +110,7 @@ FloatRect RenderGeometryMap::absoluteRect(const FloatRect& rect) const {
     result.move(m_accumulatedOffset);
   } else {
     TransformState transformState(TransformState::ApplyTransformDirection,
-                                  rect);
+                                  rect.center(), rect);
     mapToAbsolute(transformState);
     result = transformState.lastPlanarQuad().boundingBox();
   }

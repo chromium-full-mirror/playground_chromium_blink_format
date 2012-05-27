@@ -1227,7 +1227,9 @@ LayoutSize RenderInline::offsetFromContainer(RenderObject* container,
     offset -= toRenderBox(container)->scrolledContentOffset();
 
   if (offsetDependsOnPoint)
-    *offsetDependsOnPoint = container->hasColumns();
+    *offsetDependsOnPoint = container->hasColumns() ||
+                            (container->isBox() &&
+                             container->style()->isFlippedBlocksWritingMode());
 
   return offset;
 }
@@ -1309,11 +1311,6 @@ const RenderObject* RenderInline::pushMappingToContainer(
   if (!container)
     return 0;
 
-  bool offsetDependsOnPoint = false;
-
-  if (container->isBox() && container->style()->isFlippedBlocksWritingMode())
-    offsetDependsOnPoint = true;
-
   LayoutSize adjustmentForSkippedAncestor;
   if (ancestorSkipped) {
     // There can't be a transform between repaintContainer and o, because
@@ -1323,6 +1320,7 @@ const RenderObject* RenderInline::pushMappingToContainer(
         -ancestorToStopAt->offsetFromAncestorContainer(container);
   }
 
+  bool offsetDependsOnPoint = false;
   LayoutSize containerOffset =
       offsetFromContainer(container, LayoutPoint(), &offsetDependsOnPoint);
 
