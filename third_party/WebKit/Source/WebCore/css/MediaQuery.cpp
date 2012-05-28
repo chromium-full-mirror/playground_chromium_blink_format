@@ -35,7 +35,6 @@
 
 namespace WebCore {
 
-// http://dev.w3.org/csswg/cssom/#serialize-a-media-query
 String MediaQuery::serialize() const {
   StringBuilder result;
 
@@ -65,6 +64,7 @@ String MediaQuery::serialize() const {
     result.append(" and ");
     result.append(m_expressions->at(i)->serialize());
   }
+
   return result.toString();
 }
 
@@ -73,32 +73,34 @@ static bool expressionCompare(const OwnPtr<MediaQueryExp>& a,
   return codePointCompare(a->serialize(), b->serialize()) < 0;
 }
 
-MediaQuery::MediaQuery(Restrictor r,
+MediaQuery::MediaQuery(Restrictor restrictor,
                        const String& mediaType,
-                       PassOwnPtr<Vector<OwnPtr<MediaQueryExp>>> exprs)
-    : m_restrictor(r),
+                       PassOwnPtr<ExpressionVector> expressions)
+    : m_restrictor(restrictor),
       m_mediaType(mediaType.lower()),
-      m_expressions(exprs),
+      m_expressions(expressions),
       m_ignored(false) {
   if (!m_expressions) {
-    m_expressions = adoptPtr(new Vector<OwnPtr<MediaQueryExp>>);
+    m_expressions = adoptPtr(new ExpressionVector);
     return;
   }
 
-  nonCopyingSort(m_expressions->begin(), m_expressions->end(),
-                 expressionCompare);
+  ExpressionVector& vector = *m_expressions;
 
-  // remove all duplicated expressions
-  String key;
-  for (int i = m_expressions->size() - 1; i >= 0; --i) {
-    // if not all of the expressions is valid the media query must be ignored.
-    if (!m_ignored)
-      m_ignored = !m_expressions->at(i)->isValid();
+  nonCopyingSort(vector.begin(), vector.end(), expressionCompare);
 
-    if (m_expressions->at(i)->serialize() == key)
-      m_expressions->remove(i);
-    else
-      key = m_expressions->at(i)->serialize();
+  String previousSerializedExpression;
+  for (size_t i = vector.size(); i;) {
+    --i;
+
+    // If any expression is invalid, the entire media query must be ignored.
+    m_ignored = m_ignored || !vector[i]->isValid();
+
+    // Remove duplicate expressions.
+    String serializedExpression = vector[i]->serialize();
+    if (serializedExpression == previousSerializedExpression)
+      vector.remove(i);
+    previousSerializedExpression = serializedExpression;
   }
 }
 
@@ -108,24 +110,25 @@ MediaQuery::MediaQuery(const MediaQuery& o)
       m_expressions(
           adoptPtr(new Vector<OwnPtr<MediaQueryExp>>(o.m_expressions->size()))),
       m_ignored(o.m_ignored),
-      m_serializationCache(o.m_serializationCache) {
+      m_serializedQuery(o.m_serializedQuery) {
   for (unsigned i = 0; i < m_expressions->size(); ++i)
     (*m_expressions)[i] = o.m_expressions->at(i)->copy();
 }
 
+PassOwnPtr<MediaQuery> MediaQuery::copy() const {
+  return adoptPtr(new MediaQuery(*this));
+}
+
 MediaQuery::~MediaQuery() {}
 
-// http://dev.w3.org/csswg/cssom/#compare-media-queries
 bool MediaQuery::operator==(const MediaQuery& other) const {
   return cssText() == other.cssText();
 }
 
-// http://dev.w3.org/csswg/cssom/#serialize-a-list-of-media-queries
-String MediaQuery::cssText() const {
-  if (m_serializationCache.isNull())
-    const_cast<MediaQuery*>(this)->m_serializationCache = serialize();
-
-  return m_serializationCache;
+const String& MediaQuery::cssText() const {
+  if (m_serializedQuery.isNull())
+    const_cast<MediaQuery*>(this)->m_serializedQuery = serialize();
+  return m_serializedQuery;
 }
 
-}  // namespace
+}  // namespace WebCore
