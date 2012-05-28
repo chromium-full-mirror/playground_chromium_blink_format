@@ -153,6 +153,7 @@ LayerRenderer::LayerRenderer(GLES2Context* context)
       m_checkerProgramObject(0),
       m_positionLocation(0),
       m_texCoordLocation(1),
+      m_scale(1.0),
       m_animationTime(-numeric_limits<double>::infinity()),
       m_fbo(0),
       m_currentLayerRendererSurface(0),
@@ -334,6 +335,12 @@ void LayerRenderer::compositeLayers(const TransformationMatrix& matrix,
 
   if (!rootLayer)
     return;
+
+  // Used to draw scale invariant layers. We assume uniform scale.
+  // The matrix maps to normalized device coordinates, a system that maps the
+  // viewport to the interval -1 to 1.
+  // So it has to scale down by a factor equal to one half the viewport.
+  m_scale = matrix.m11() * m_viewport.width() / 2;
 
   Vector<RefPtr<LayerCompositingThread>> surfaceLayers;
   const Vector<RefPtr<LayerCompositingThread>>& sublayers =
@@ -717,7 +724,9 @@ void LayerRenderer::updateLayersRecursive(
   // Where: P is the projection matrix
   //        M is the layer's matrix computed above
   //        S is the scale adjustment (to scale up to the layer size)
-  IntSize bounds = layer->bounds();
+  FloatSize bounds = layer->bounds();
+  if (layer->sizeIsScaleInvariant())
+    bounds.scale(1.0 / m_scale);
   FloatPoint anchorPoint = layer->anchorPoint();
   FloatPoint position = layer->position();
 
@@ -793,7 +802,7 @@ void LayerRenderer::updateLayersRecursive(
       surface->setReplicaDrawTransform(replicaMatrix);
     }
 
-    IntRect drawRect = IntRect(IntPoint(), bounds);
+    IntRect drawRect = enclosingIntRect(FloatRect(FloatPoint(), bounds));
     surface->setContentRect(drawRect);
 
     TransformationMatrix projectionMatrix =
@@ -808,7 +817,7 @@ void LayerRenderer::updateLayersRecursive(
     surfaceLayers.append(layer);
   }
 
-  layer->setDrawTransform(localMatrix);
+  layer->setDrawTransform(m_scale, localMatrix);
 
 #if ENABLE(VIDEO)
   bool layerVisible =
@@ -927,7 +936,7 @@ void LayerRenderer::compositeLayersRecursive(LayerCompositingThread* layer,
     if (!drawSurface) {
       glUseProgram(m_layerProgramObject[shader]);
       glUniform1f(m_alphaLocation[shader], layer->drawOpacity());
-      layer->drawTextures(m_positionLocation, m_texCoordLocation,
+      layer->drawTextures(m_scale, m_positionLocation, m_texCoordLocation,
                           m_visibleRect);
     } else {
       // Draw the reflection if it exists.
@@ -964,8 +973,8 @@ void LayerRenderer::compositeLayersRecursive(LayerCompositingThread* layer,
     if (layer->hasMissingTextures()) {
       glDisable(GL_BLEND);
       glUseProgram(m_checkerProgramObject);
-      layer->drawMissingTextures(m_positionLocation, m_texCoordLocation,
-                                 m_visibleRect);
+      layer->drawMissingTextures(m_scale, m_positionLocation,
+                                 m_texCoordLocation, m_visibleRect);
       glEnable(GL_BLEND);
       glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     }

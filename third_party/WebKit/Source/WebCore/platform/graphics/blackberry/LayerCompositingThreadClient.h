@@ -36,9 +36,9 @@ class LayerCompositingThreadClient {
 
   virtual void uploadTexturesIfNeeded(LayerCompositingThread*) = 0;
   virtual void drawTextures(LayerCompositingThread*,
+                            double scale,
                             int positionLocation,
-                            int texCoordLocation,
-                            double scale) = 0;
+                            int texCoordLocation) = 0;
   virtual void deleteTextures(LayerCompositingThread*) = 0;
 
   // Optional. Allows layers to serve as a mask for other layers
@@ -50,6 +50,7 @@ class LayerCompositingThreadClient {
     return false;
   }
   virtual void drawMissingTextures(LayerCompositingThread*,
+                                   double scale,
                                    int positionLocation,
                                    int texCoordLocation) {}
 

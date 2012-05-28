@@ -67,12 +67,14 @@ class LayerTiler : public ThreadSafeRefCounted<LayerTiler>,
   virtual void uploadTexturesIfNeeded(LayerCompositingThread*);
   virtual void bindContentsTexture(LayerCompositingThread*);
   virtual void drawTextures(LayerCompositingThread*,
+                            double scale,
                             int positionLocation,
                             int texCoordLocation);
   virtual bool hasMissingTextures(const LayerCompositingThread*) const {
     return m_hasMissingTextures;
   }
   virtual void drawMissingTextures(LayerCompositingThread*,
+                                   double scale,
                                    int positionLocation,
                                    int texCoordLocation);
   virtual void deleteTextures(LayerCompositingThread*);
@@ -181,6 +183,7 @@ class LayerTiler : public ThreadSafeRefCounted<LayerTiler>,
   void performTileJob(LayerTile*, const TextureJob&, const IntRect&);
   void processTextureJob(const TextureJob&, TileJobsMap&);
   void drawTexturesInternal(LayerCompositingThread*,
+                            double scale,
                             int positionLocation,
                             int texCoordLocation,
                             bool missing);

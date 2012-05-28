@@ -187,7 +187,7 @@ class LayerCompositingThread
   // The layer renderer must be set if the layer has been rendered
   void setLayerRenderer(LayerRenderer*);
 
-  void setDrawTransform(const TransformationMatrix&);
+  void setDrawTransform(double scale, const TransformationMatrix&);
   const TransformationMatrix& drawTransform() const { return m_drawTransform; }
 
   void setDrawOpacity(float opacity) { m_drawOpacity = opacity; }
@@ -215,11 +215,13 @@ class LayerCompositingThread
 
   void deleteTextures();
 
-  void drawTextures(int positionLocation,
+  void drawTextures(double scale,
+                    int positionLocation,
                     int texCoordLocation,
                     const FloatRect& visibleRect);
   bool hasMissingTextures() const;
-  void drawMissingTextures(int positionLocation,
+  void drawMissingTextures(double scale,
+                           int positionLocation,
                            int texCoordLocation,
                            const FloatRect& visibleRect);
   void drawSurface(const TransformationMatrix&,
