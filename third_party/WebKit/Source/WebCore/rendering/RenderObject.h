@@ -242,6 +242,7 @@ class RenderObject : public CachedImageClient {
   // RenderObject tree manipulation
   //////////////////////////////////////////
   virtual bool canHaveChildren() const { return virtualChildren(); }
+  virtual bool canHaveGeneratedChildren() const;
   virtual bool isChildAllowed(RenderObject*, RenderStyle*) const {
     return true;
   }
