@@ -69,6 +69,7 @@ class WebPageCompositor;
 class WebPageGroupLoadDeferrer;
 class WebPagePrivate;
 class WebSettings;
+class WebTapHighlight;
 class WebViewportArguments;
 
 enum JavaScriptDataType {
@@ -389,6 +390,9 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
 
   void setUserViewportArguments(const WebViewportArguments&);
   void resetUserViewportArguments();
+
+  WebTapHighlight* tapHighlight() const;
+  void setTapHighlight(WebTapHighlight*);
 
   // Popup client
   void initPopupWebView(BlackBerry::WebKit::WebPage*);
