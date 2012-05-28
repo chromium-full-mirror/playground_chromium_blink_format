@@ -2041,24 +2041,6 @@ static JSValueRef setIconDatabaseEnabledCallback(JSContextRef context,
   return JSValueMakeUndefined(context);
 }
 
-static JSValueRef setJavaScriptProfilingEnabledCallback(
-    JSContextRef context,
-    JSObjectRef function,
-    JSObjectRef thisObject,
-    size_t argumentCount,
-    const JSValueRef arguments[],
-    JSValueRef* exception) {
-  if (argumentCount < 1)
-    return JSValueMakeUndefined(context);
-
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
-  controller->setJavaScriptProfilingEnabled(
-      JSValueToBoolean(context, arguments[0]));
-
-  return JSValueMakeUndefined(context);
-}
-
 static JSValueRef setMainFrameIsFirstResponderCallback(
     JSContextRef context,
     JSObjectRef function,
@@ -3621,8 +3603,6 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
        setHandlesAuthenticationChallengesCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setIconDatabaseEnabled", setIconDatabaseEnabledCallback,
-       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"setJavaScriptProfilingEnabled", setJavaScriptProfilingEnabledCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setAutomaticLinkDetectionEnabled",
        setAutomaticLinkDetectionEnabledCallback,

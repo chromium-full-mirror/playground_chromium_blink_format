@@ -98,6 +98,8 @@ class InternalSettings : public RefCounted<InternalSettings>,
 
   void restoreTo(Settings*);
 
+  void setJavaScriptProfilingEnabled(bool enabled, ExceptionCode&);
+
  private:
   InternalSettings(Frame*);
 
@@ -114,6 +116,9 @@ class InternalSettings : public RefCounted<InternalSettings>,
   EditingBehaviorType m_originalEditingBehavior;
   bool m_originalFixedPositionCreatesStackingContext;
   bool m_originalSyncXHRInDocumentsEnabled;
+#if ENABLE(INSPECTOR) && ENABLE(JAVASCRIPT_DEBUGGER)
+  bool m_originalJavaScriptProfilingEnabled;
+#endif
 };
 
 }  // namespace WebCore
