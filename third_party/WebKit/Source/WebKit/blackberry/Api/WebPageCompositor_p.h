@@ -63,9 +63,6 @@ class WebPageCompositorPrivate : public RefCounted<WebPageCompositorPrivate>,
                                                    // takes transformed contents
               const WebCore::FloatRect& viewport);
 
-  // Internal
-  bool hardwareCompositing() const;
-
   Platform::Graphics::GLES2Context* context() const { return m_context; }
   void setContext(Platform::Graphics::GLES2Context*);
 
