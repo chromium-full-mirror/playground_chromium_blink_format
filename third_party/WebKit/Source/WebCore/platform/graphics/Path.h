@@ -187,6 +187,10 @@ class Path {
                                      const FloatSize& bottomRightRadius);
 #endif
 
+#if PLATFORM(BLACKBERRY)
+  Path(const SkPath&);
+#endif
+
  private:
   PlatformPathPtr m_path;
 };
