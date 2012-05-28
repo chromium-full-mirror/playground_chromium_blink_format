@@ -272,7 +272,7 @@ bool JSTestCustomNamedGetterOwner::isReachableFromOpaqueRoots(
 void JSTestCustomNamedGetterOwner::finalize(JSC::Handle<JSC::Unknown> handle,
                                             void* context) {
   JSTestCustomNamedGetter* jsTestCustomNamedGetter =
-      static_cast<JSTestCustomNamedGetter*>(handle.get().asCell());
+      jsCast<JSTestCustomNamedGetter*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestCustomNamedGetter->impl(),
                  jsTestCustomNamedGetter);

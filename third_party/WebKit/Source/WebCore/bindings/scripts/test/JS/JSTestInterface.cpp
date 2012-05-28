@@ -558,7 +558,7 @@ bool JSTestInterfaceOwner::isReachableFromOpaqueRoots(
 void JSTestInterfaceOwner::finalize(JSC::Handle<JSC::Unknown> handle,
                                     void* context) {
   JSTestInterface* jsTestInterface =
-      static_cast<JSTestInterface*>(handle.get().asCell());
+      jsCast<JSTestInterface*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
   uncacheWrapper(world, jsTestInterface->impl(), jsTestInterface);
   jsTestInterface->releaseImpl();
