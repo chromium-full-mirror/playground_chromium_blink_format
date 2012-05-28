@@ -150,14 +150,18 @@ String BaseDateAndTimeInputType::serializeWithMilliseconds(double value) const {
   return serialize(value);
 }
 
-String BaseDateAndTimeInputType::visibleValue() const {
-  String currentValue = element()->value();
+String BaseDateAndTimeInputType::localizeValue(
+    const String& proposedValue) const {
   DateComponents date;
-  if (!parseToDateComponents(currentValue, &date))
-    return currentValue;
+  if (!parseToDateComponents(proposedValue, &date))
+    return proposedValue;
 
   String localized = formatLocalizedDate(date);
-  return localized.isEmpty() ? currentValue : localized;
+  return localized.isEmpty() ? proposedValue : localized;
+}
+
+String BaseDateAndTimeInputType::visibleValue() const {
+  return localizeValue(element()->value());
 }
 
 String BaseDateAndTimeInputType::convertFromVisibleValue(
