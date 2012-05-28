@@ -66,7 +66,8 @@ LayerWebKitThread::LayerWebKitThread(LayerType type,
       m_scale(1.0),
       m_isDrawable(false),
       m_isMask(false),
-      m_animationsChanged(false) {
+      m_animationsChanged(false),
+      m_clearOverrideOnCommit(false) {
   if (type == Layer)
     m_tiler = LayerTiler::create(this);
   m_layerCompositingThread =
@@ -291,6 +292,10 @@ void LayerWebKitThread::commitOnCompositingThread() {
     m_layerCompositingThread->setRunningAnimations(m_runningAnimations);
     m_layerCompositingThread->setSuspendedAnimations(m_suspendedAnimations);
     m_animationsChanged = false;
+  }
+  if (m_clearOverrideOnCommit) {
+    m_layerCompositingThread->clearOverride();
+    m_clearOverrideOnCommit = false;
   }
   m_position = oldPosition;
   updateLayerHierarchy();
