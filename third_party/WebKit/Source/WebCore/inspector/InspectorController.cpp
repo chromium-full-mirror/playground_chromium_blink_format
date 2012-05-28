@@ -186,7 +186,7 @@ InspectorController::InspectorController(Page* page,
       databaseAgent
 #endif
       ,
-      domStorageAgent, m_domAgent);
+      domStorageAgent, m_domAgent, m_debuggerAgent);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   runtimeAgent->setScriptDebugServer(&m_debuggerAgent->scriptDebugServer());

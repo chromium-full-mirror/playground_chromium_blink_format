@@ -45,10 +45,12 @@ class InspectorConsoleAgent;
 class InspectorDOMAgent;
 class InspectorDOMStorageAgent;
 class InspectorDatabaseAgent;
+class InspectorDebuggerAgent;
 class InspectorFrontend;
 class InspectorObject;
 class InspectorValue;
 class Node;
+class ScriptDebugServer;
 class ScriptObject;
 class ScriptValue;
 class Storage;
@@ -68,7 +70,12 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
 #endif
             ,
             InspectorDOMStorageAgent* domStorageAgent,
-            InspectorDOMAgent* domAgent) {
+            InspectorDOMAgent* domAgent
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+            ,
+            InspectorDebuggerAgent* debuggerAgent
+#endif
+            ) {
     m_inspectorAgent = inspectorAgent;
     m_consoleAgent = consoleAgent;
 #if ENABLE(SQL_DATABASE)
@@ -76,6 +83,9 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
 #endif
     m_domStorageAgent = domStorageAgent;
     m_domAgent = domAgent;
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+    m_debuggerAgent = debuggerAgent;
+#endif
   }
 
   static Node* scriptValueAsNode(ScriptValue);
@@ -108,6 +118,10 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
   void didDestroyWorker(long id);
 #endif
 
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+  ScriptDebugServer& scriptDebugServer();
+#endif
+
  private:
   InjectedScriptHost();
 
@@ -118,6 +132,9 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
 #endif
   InspectorDOMStorageAgent* m_domStorageAgent;
   InspectorDOMAgent* m_domAgent;
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+  InspectorDebuggerAgent* m_debuggerAgent;
+#endif
   long m_lastWorkerId;
   Vector<OwnPtr<InspectableObject>> m_inspectedObjects;
   OwnPtr<InspectableObject> m_defaultInspectableObject;
