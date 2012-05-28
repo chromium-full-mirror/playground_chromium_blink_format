@@ -1272,12 +1272,13 @@ PassRefPtr<TypeBuilder::DOM::Node> InspectorDOMAgent::buildObjectForNode(
       break;
   }
 
-  RefPtr<TypeBuilder::DOM::Node> value = TypeBuilder::DOM::Node::create()
-                                             .setNodeId(id)
-                                             .setNodeType(node->nodeType())
-                                             .setNodeName(nodeName)
-                                             .setLocalName(localName)
-                                             .setNodeValue(nodeValue);
+  RefPtr<TypeBuilder::DOM::Node> value =
+      TypeBuilder::DOM::Node::create()
+          .setNodeId(id)
+          .setNodeType(static_cast<int>(node->nodeType()))
+          .setNodeName(nodeName)
+          .setLocalName(localName)
+          .setNodeValue(nodeValue);
 
   if (node->isContainerNode()) {
     int nodeCount = innerChildNodeCount(node);

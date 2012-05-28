@@ -331,7 +331,7 @@ static PassRefPtr<WebCore::TypeBuilder::Memory::MemoryBlock> jsHeapInfo() {
   RefPtr<WebCore::TypeBuilder::Memory::MemoryBlock> totalJsHeap =
       WebCore::TypeBuilder::Memory::MemoryBlock::create().setName(
           MemoryBlockName::totalJsHeap);
-  totalJsHeap->setSize(totalJSHeapSize);
+  totalJsHeap->setSize(static_cast<int>(totalJSHeapSize));
 
   RefPtr<TypeBuilder::Array<WebCore::TypeBuilder::Memory::MemoryBlock>>
       children = TypeBuilder::Array<
@@ -339,7 +339,7 @@ static PassRefPtr<WebCore::TypeBuilder::Memory::MemoryBlock> jsHeapInfo() {
   RefPtr<WebCore::TypeBuilder::Memory::MemoryBlock> usedJsHeap =
       WebCore::TypeBuilder::Memory::MemoryBlock::create().setName(
           MemoryBlockName::usedJsHeap);
-  usedJsHeap->setSize(usedJSHeapSize);
+  usedJsHeap->setSize(static_cast<int>(usedJSHeapSize));
   children->addItem(usedJsHeap);
 
   totalJsHeap->setChildren(children);
@@ -356,7 +356,7 @@ void InspectorMemoryAgent::getProcessMemoryDistribution(
 #endif
   processMemory = WebCore::TypeBuilder::Memory::MemoryBlock::create().setName(
       MemoryBlockName::processPrivateMemory);
-  processMemory->setSize(privateBytes);
+  processMemory->setSize(static_cast<int>(privateBytes));
 
   RefPtr<TypeBuilder::Array<WebCore::TypeBuilder::Memory::MemoryBlock>>
       children = TypeBuilder::Array<
