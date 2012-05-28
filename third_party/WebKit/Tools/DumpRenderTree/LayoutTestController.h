@@ -464,7 +464,6 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
   void evaluateScriptInIsolatedWorldAndReturnValue(unsigned worldID,
                                                    JSObjectRef globalObject,
                                                    JSStringRef script);
-  void allowRoundingHacks();
 
   bool shouldStayOnPageAfterHandlingBeforeUnload() const {
     return m_shouldStayOnPageAfterHandlingBeforeUnload;

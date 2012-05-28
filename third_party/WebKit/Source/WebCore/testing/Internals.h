@@ -226,6 +226,8 @@ class Internals : public RefCounted<Internals>,
   void suspendAnimations(Document*, ExceptionCode&) const;
   void resumeAnimations(Document*, ExceptionCode&) const;
 
+  void allowRoundingHacks() const;
+
 #if ENABLE(INSPECTOR)
   unsigned numberOfLiveNodes() const;
   unsigned numberOfLiveDocuments() const;
@@ -245,6 +247,7 @@ class Internals : public RefCounted<Internals>,
                            const String& markerType,
                            unsigned index,
                            ExceptionCode&);
+  void resetDefaultsToConsistentValues();
 
   RefPtr<InternalSettings> m_settings;
 };

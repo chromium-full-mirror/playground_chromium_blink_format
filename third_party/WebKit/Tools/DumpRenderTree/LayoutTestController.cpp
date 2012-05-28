@@ -3084,19 +3084,6 @@ static JSValueRef setSerializeHTTPLoadsCallback(JSContextRef context,
   return JSValueMakeUndefined(context);
 }
 
-static JSValueRef allowRoundingHacksCallback(JSContextRef context,
-                                             JSObjectRef,
-                                             JSObjectRef thisObject,
-                                             size_t argumentCount,
-                                             const JSValueRef arguments[],
-                                             JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
-
-  controller->allowRoundingHacks();
-  return JSValueMakeUndefined(context);
-}
-
 static JSValueRef setShouldStayOnPageAfterHandlingBeforeUnloadCallback(
     JSContextRef context,
     JSObjectRef,
@@ -3752,8 +3739,6 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
       {"setShouldPaintBrokenImage", setShouldPaintBrokenImageCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setTextDirection", setTextDirectionCallback,
-       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"allowRoundingHacks", allowRoundingHacksCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setShouldStayOnPageAfterHandlingBeforeUnload",
        setShouldStayOnPageAfterHandlingBeforeUnloadCallback,
