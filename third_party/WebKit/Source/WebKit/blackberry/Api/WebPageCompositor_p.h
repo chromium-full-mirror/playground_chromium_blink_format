@@ -74,6 +74,11 @@ class WebPageCompositorPrivate : public RefCounted<WebPageCompositorPrivate>,
   }
   void setRootLayer(WebCore::LayerCompositingThread*);
 
+  WebCore::LayerCompositingThread* overlayLayer() const {
+    return m_overlayLayer.get();
+  }
+  void setOverlayLayer(WebCore::LayerCompositingThread*);
+
   bool drawsRootLayer() const;
   void setDrawsRootLayer(bool drawsRootLayer) {
     m_drawsRootLayer = drawsRootLayer;
@@ -124,6 +129,7 @@ class WebPageCompositorPrivate : public RefCounted<WebPageCompositorPrivate>,
   Platform::Graphics::GLES2Context* m_context;
   OwnPtr<WebCore::LayerRenderer> m_layerRenderer;
   RefPtr<WebCore::LayerCompositingThread> m_rootLayer;
+  RefPtr<WebCore::LayerCompositingThread> m_overlayLayer;
   WebCore::IntRect m_layoutRectForCompositing;
   WebCore::IntSize m_contentsSizeForCompositing;
   WebCore::LayerRenderingResults m_lastCompositingResults;
