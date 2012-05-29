@@ -450,8 +450,6 @@ class SVGListProperty : public SVGProperty {
     return newItem.release();
   }
 
-  virtual SVGPropertyRole role() const { return m_role; }
-
   PropertyType& values() {
     ASSERT(m_values);
     return *m_values;

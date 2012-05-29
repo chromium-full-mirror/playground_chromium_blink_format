@@ -28,6 +28,8 @@ namespace WebCore {
 
 class SVGAnimatedProperty;
 
+enum AnimatedPropertyState { PropertyIsReadWrite, PropertyIsReadOnly };
+
 enum AnimatedPropertyType {
   AnimatedAngle,
   AnimatedBoolean,
@@ -55,12 +57,14 @@ struct SVGPropertyInfo {
       *LookupOrCreateWrapperForAnimatedProperty)(void*);
 
   SVGPropertyInfo(AnimatedPropertyType newType,
+                  AnimatedPropertyState newState,
                   const QualifiedName& newAttributeName,
                   const AtomicString& newPropertyIdentifier,
                   SynchronizeProperty newSynchronizeProperty,
                   LookupOrCreateWrapperForAnimatedProperty
                       newLookupOrCreateWrapperForAnimatedProperty)
       : animatedPropertyType(newType),
+        animatedPropertyState(newState),
         attributeName(newAttributeName),
         propertyIdentifier(newPropertyIdentifier),
         synchronizeProperty(newSynchronizeProperty),
@@ -68,6 +72,7 @@ struct SVGPropertyInfo {
             newLookupOrCreateWrapperForAnimatedProperty) {}
 
   AnimatedPropertyType animatedPropertyType;
+  AnimatedPropertyState animatedPropertyState;
   const QualifiedName& attributeName;
   const AtomicString& propertyIdentifier;
   SynchronizeProperty synchronizeProperty;

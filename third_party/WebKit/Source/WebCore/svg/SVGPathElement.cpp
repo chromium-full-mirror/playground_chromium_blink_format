@@ -51,8 +51,9 @@ const SVGPropertyInfo* SVGPathElement::dPropertyInfo() {
   static const SVGPropertyInfo* s_propertyInfo = 0;
   if (!s_propertyInfo) {
     s_propertyInfo = new SVGPropertyInfo(
-        AnimatedPath, SVGNames::dAttr, SVGNames::dAttr.localName(),
-        &SVGPathElement::synchronizeD, &SVGPathElement::lookupOrCreateDWrapper);
+        AnimatedPath, PropertyIsReadWrite, SVGNames::dAttr,
+        SVGNames::dAttr.localName(), &SVGPathElement::synchronizeD,
+        &SVGPathElement::lookupOrCreateDWrapper);
   }
   return s_propertyInfo;
 }
@@ -324,7 +325,7 @@ void SVGPathElement::svgAttributeChanged(const QualifiedName& attrName) {
   if (attrName == SVGNames::dAttr) {
     if (m_pathSegList.shouldSynchronize &&
         !SVGAnimatedProperty::lookupWrapper<
-             SVGPathElement, SVGAnimatedPathSegListPropertyTearOff, true>(
+             SVGPathElement, SVGAnimatedPathSegListPropertyTearOff>(
              this, dPropertyInfo())
              ->isAnimating()) {
       SVGPathSegList newList(PathSegUnalteredRole);
@@ -342,9 +343,10 @@ void SVGPathElement::svgAttributeChanged(const QualifiedName& attrName) {
 }
 
 SVGPathByteStream* SVGPathElement::pathByteStream() const {
-  SVGAnimatedProperty* property = SVGAnimatedProperty::lookupWrapper<
-      SVGPathElement, SVGAnimatedPathSegListPropertyTearOff, true>(
-      this, dPropertyInfo());
+  SVGAnimatedProperty* property =
+      SVGAnimatedProperty::lookupWrapper<SVGPathElement,
+                                         SVGAnimatedPathSegListPropertyTearOff>(
+          this, dPropertyInfo());
   if (!property || !property->isAnimating())
     return m_pathByteStream.get();
   return static_cast<SVGAnimatedPathSegListPropertyTearOff*>(property)
@@ -357,7 +359,7 @@ PassRefPtr<SVGAnimatedProperty> SVGPathElement::lookupOrCreateDWrapper(
   SVGPathElement* ownerType = static_cast<SVGPathElement*>(contextElement);
 
   if (SVGAnimatedProperty* property = SVGAnimatedProperty::lookupWrapper<
-          SVGPathElement, SVGAnimatedPathSegListPropertyTearOff, true>(
+          SVGPathElement, SVGAnimatedPathSegListPropertyTearOff>(
           ownerType, dPropertyInfo()))
     return property;
 
@@ -367,8 +369,8 @@ PassRefPtr<SVGAnimatedProperty> SVGPathElement::lookupOrCreateDWrapper(
                                     UnalteredParsing);
 
   return SVGAnimatedProperty::lookupOrCreateWrapper<
-      SVGPathElement, SVGAnimatedPathSegListPropertyTearOff, SVGPathSegList,
-      true>(ownerType, dPropertyInfo(), ownerType->m_pathSegList.value);
+      SVGPathElement, SVGAnimatedPathSegListPropertyTearOff, SVGPathSegList>(
+      ownerType, dPropertyInfo(), ownerType->m_pathSegList.value);
 }
 
 void SVGPathElement::synchronizeD(void* contextElement) {
@@ -376,7 +378,7 @@ void SVGPathElement::synchronizeD(void* contextElement) {
   SVGPathElement* ownerType = static_cast<SVGPathElement*>(contextElement);
   if (!ownerType->m_pathSegList.shouldSynchronize)
     return;
-  SVGAnimatedPropertySynchronizer<true>::synchronize(
+  ownerType->m_pathSegList.synchronize(
       ownerType, dPropertyInfo()->attributeName,
       ownerType->m_pathSegList.value.valueAsString());
 }

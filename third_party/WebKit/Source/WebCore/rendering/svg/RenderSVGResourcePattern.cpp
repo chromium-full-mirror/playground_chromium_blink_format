@@ -27,6 +27,7 @@
 #include "GraphicsContext.h"
 #include "PatternAttributes.h"
 #include "RenderSVGRoot.h"
+#include "SVGFitToViewBox.h"
 #include "SVGRenderSupport.h"
 #include "SVGRenderingContext.h"
 
@@ -243,7 +244,7 @@ bool RenderSVGResourcePattern::buildTileImageTransform(
   if (patternBoundaries.width() <= 0 || patternBoundaries.height() <= 0)
     return false;
 
-  AffineTransform viewBoxCTM = patternElement->viewBoxToViewTransform(
+  AffineTransform viewBoxCTM = SVGFitToViewBox::viewBoxToViewTransform(
       attributes.viewBox(), attributes.preserveAspectRatio(),
       patternBoundaries.width(), patternBoundaries.height());
 

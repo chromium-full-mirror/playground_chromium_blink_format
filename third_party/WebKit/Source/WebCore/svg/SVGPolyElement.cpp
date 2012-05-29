@@ -40,8 +40,8 @@ const SVGPropertyInfo* SVGPolyElement::pointsPropertyInfo() {
   static const SVGPropertyInfo* s_propertyInfo = 0;
   if (!s_propertyInfo) {
     s_propertyInfo = new SVGPropertyInfo(
-        AnimatedPoints, SVGNames::pointsAttr, SVGNames::pointsAttr.localName(),
-        &SVGPolyElement::synchronizePoints,
+        AnimatedPoints, PropertyIsReadWrite, SVGNames::pointsAttr,
+        SVGNames::pointsAttr.localName(), &SVGPolyElement::synchronizePoints,
         &SVGPolyElement::lookupOrCreatePointsWrapper);
   }
   return s_propertyInfo;
@@ -90,10 +90,8 @@ void SVGPolyElement::parseAttribute(const Attribute& attribute) {
       document()->accessSVGExtensions()->reportError(
           "Problem parsing points=\"" + value + "\"");
 
-    if (SVGAnimatedProperty* wrapper =
-            SVGAnimatedProperty::lookupWrapper<SVGPolyElement,
-                                               SVGAnimatedPointList, true>(
-                this, pointsPropertyInfo()))
+    if (SVGAnimatedProperty* wrapper = SVGAnimatedProperty::lookupWrapper<
+            SVGPolyElement, SVGAnimatedPointList>(this, pointsPropertyInfo()))
       static_cast<SVGAnimatedPointList*>(wrapper)->detachListWrappers(
           newList.size());
 
@@ -146,9 +144,9 @@ void SVGPolyElement::synchronizePoints(void* contextElement) {
   SVGPolyElement* ownerType = static_cast<SVGPolyElement*>(contextElement);
   if (!ownerType->m_points.shouldSynchronize)
     return;
-  SVGAnimatedPropertySynchronizer<true>::synchronize(
-      ownerType, pointsPropertyInfo()->attributeName,
-      ownerType->m_points.value.valueAsString());
+  ownerType->m_points.synchronize(ownerType,
+                                  pointsPropertyInfo()->attributeName,
+                                  ownerType->m_points.value.valueAsString());
 }
 
 PassRefPtr<SVGAnimatedProperty> SVGPolyElement::lookupOrCreatePointsWrapper(
@@ -156,7 +154,7 @@ PassRefPtr<SVGAnimatedProperty> SVGPolyElement::lookupOrCreatePointsWrapper(
   ASSERT(contextElement);
   SVGPolyElement* ownerType = static_cast<SVGPolyElement*>(contextElement);
   return SVGAnimatedProperty::lookupOrCreateWrapper<
-      SVGPolyElement, SVGAnimatedPointList, SVGPointList, true>(
+      SVGPolyElement, SVGAnimatedPointList, SVGPointList>(
       ownerType, pointsPropertyInfo(), ownerType->m_points.value);
 }
 

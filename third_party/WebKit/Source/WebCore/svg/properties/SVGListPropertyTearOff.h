@@ -40,6 +40,7 @@ class SVGListPropertyTearOff : public SVGListProperty<PropertyType> {
       typename SVGAnimatedListPropertyTearOff<PropertyType>::ListWrapperCache
           ListWrapperCache;
 
+  using Base::m_role;
   using Base::m_values;
   using Base::m_wrappers;
 
@@ -118,6 +119,14 @@ class SVGListPropertyTearOff : public SVGListProperty<PropertyType> {
                          ListWrapperCache& wrappers)
       : SVGListProperty<PropertyType>(role, values, &wrappers),
         m_animatedProperty(animatedProperty) {}
+
+  virtual bool isReadOnly() const {
+    if (m_role == AnimValRole)
+      return true;
+    if (m_animatedProperty && m_animatedProperty->isReadOnly())
+      return true;
+    return false;
+  }
 
   virtual void commitChange() {
     ASSERT(m_values);

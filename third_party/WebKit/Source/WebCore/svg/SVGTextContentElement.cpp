@@ -43,7 +43,7 @@ const SVGPropertyInfo* SVGTextContentElement::textLengthPropertyInfo() {
   static const SVGPropertyInfo* s_propertyInfo = 0;
   if (!s_propertyInfo) {
     s_propertyInfo = new SVGPropertyInfo(
-        AnimatedLength, SVGNames::textLengthAttr,
+        AnimatedLength, PropertyIsReadWrite, SVGNames::textLengthAttr,
         SVGNames::textLengthAttr.localName(),
         &SVGTextContentElement::synchronizeTextLength,
         &SVGTextContentElement::lookupOrCreateTextLengthWrapper);
@@ -87,7 +87,7 @@ void SVGTextContentElement::synchronizeTextLength(void* contextElement) {
     return;
   AtomicString value(
       SVGPropertyTraits<SVGLength>::toString(ownerType->m_specifiedTextLength));
-  SVGAnimatedPropertySynchronizer<true>::synchronize(
+  ownerType->m_textLength.synchronize(
       ownerType, textLengthPropertyInfo()->attributeName, value);
 }
 
@@ -97,7 +97,7 @@ SVGTextContentElement::lookupOrCreateTextLengthWrapper(void* contextElement) {
   SVGTextContentElement* ownerType =
       static_cast<SVGTextContentElement*>(contextElement);
   return SVGAnimatedProperty::lookupOrCreateWrapper<
-      SVGTextContentElement, SVGAnimatedLength, SVGLength, true>(
+      SVGTextContentElement, SVGAnimatedLength, SVGLength>(
       ownerType, textLengthPropertyInfo(), ownerType->m_textLength.value);
 }
 

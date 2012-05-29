@@ -39,8 +39,8 @@ const SVGPropertyInfo* SVGMarkerElement::orientTypePropertyInfo() {
   static const SVGPropertyInfo* s_propertyInfo = 0;
   if (!s_propertyInfo) {
     s_propertyInfo = new SVGPropertyInfo(
-        AnimatedEnumeration, SVGNames::orientAttr, orientTypeIdentifier(),
-        &SVGMarkerElement::synchronizeOrientType,
+        AnimatedEnumeration, PropertyIsReadWrite, SVGNames::orientAttr,
+        orientTypeIdentifier(), &SVGMarkerElement::synchronizeOrientType,
         &SVGMarkerElement::lookupOrCreateOrientTypeWrapper);
   }
   return s_propertyInfo;
@@ -177,7 +177,7 @@ void SVGMarkerElement::parseAttribute(const Attribute& attribute) {
       setOrientAngleBaseValue(angle);
   } else if (SVGLangSpace::parseAttribute(attribute) ||
              SVGExternalResourcesRequired::parseAttribute(attribute) ||
-             SVGFitToViewBox::parseAttribute(document(), attribute)) {
+             SVGFitToViewBox::parseAttribute(this, attribute)) {
   } else
     ASSERT_NOT_REACHED();
 
@@ -261,7 +261,7 @@ void SVGMarkerElement::synchronizeOrientType(void* contextElement) {
     return;
 
   DEFINE_STATIC_LOCAL(AtomicString, autoString, ("auto"));
-  SVGAnimatedPropertySynchronizer<true>::synchronize(
+  ownerType->m_orientType.synchronize(
       ownerType, orientTypePropertyInfo()->attributeName, autoString);
 }
 
@@ -272,8 +272,8 @@ SVGMarkerElement::lookupOrCreateOrientTypeWrapper(void* contextElement) {
   return SVGAnimatedProperty::lookupOrCreateWrapper<
       SVGMarkerElement,
       SVGAnimatedEnumerationPropertyTearOff<SVGMarkerOrientType>,
-      SVGMarkerOrientType, true>(ownerType, orientTypePropertyInfo(),
-                                 ownerType->m_orientType.value);
+      SVGMarkerOrientType>(ownerType, orientTypePropertyInfo(),
+                           ownerType->m_orientType.value);
 }
 
 PassRefPtr<SVGAnimatedEnumerationPropertyTearOff<SVGMarkerOrientType>>

@@ -36,10 +36,10 @@ namespace WebCore {
 const SVGPropertyInfo* SVGTests::requiredFeaturesPropertyInfo() {
   static const SVGPropertyInfo* s_propertyInfo = 0;
   if (!s_propertyInfo) {
-    s_propertyInfo =
-        new SVGPropertyInfo(AnimatedUnknown, SVGNames::requiredFeaturesAttr,
-                            SVGNames::requiredFeaturesAttr.localName(),
-                            &SVGElement::synchronizeRequiredFeatures, 0);
+    s_propertyInfo = new SVGPropertyInfo(
+        AnimatedUnknown, PropertyIsReadWrite, SVGNames::requiredFeaturesAttr,
+        SVGNames::requiredFeaturesAttr.localName(),
+        &SVGElement::synchronizeRequiredFeatures, 0);
   }
   return s_propertyInfo;
 }
@@ -48,10 +48,10 @@ const SVGPropertyInfo* SVGTests::requiredFeaturesPropertyInfo() {
 const SVGPropertyInfo* SVGTests::requiredExtensionsPropertyInfo() {
   static const SVGPropertyInfo* s_propertyInfo = 0;
   if (!s_propertyInfo) {
-    s_propertyInfo =
-        new SVGPropertyInfo(AnimatedUnknown, SVGNames::requiredExtensionsAttr,
-                            SVGNames::requiredExtensionsAttr.localName(),
-                            &SVGElement::synchronizeRequiredExtensions, 0);
+    s_propertyInfo = new SVGPropertyInfo(
+        AnimatedUnknown, PropertyIsReadWrite, SVGNames::requiredExtensionsAttr,
+        SVGNames::requiredExtensionsAttr.localName(),
+        &SVGElement::synchronizeRequiredExtensions, 0);
   }
   return s_propertyInfo;
 }
@@ -60,10 +60,10 @@ const SVGPropertyInfo* SVGTests::requiredExtensionsPropertyInfo() {
 const SVGPropertyInfo* SVGTests::systemLanguagePropertyInfo() {
   static const SVGPropertyInfo* s_propertyInfo = 0;
   if (!s_propertyInfo) {
-    s_propertyInfo =
-        new SVGPropertyInfo(AnimatedUnknown, SVGNames::systemLanguageAttr,
-                            SVGNames::systemLanguageAttr.localName(),
-                            &SVGElement::synchronizeSystemLanguage, 0);
+    s_propertyInfo = new SVGPropertyInfo(
+        AnimatedUnknown, PropertyIsReadWrite, SVGNames::systemLanguageAttr,
+        SVGNames::systemLanguageAttr.localName(),
+        &SVGElement::synchronizeSystemLanguage, 0);
   }
   return s_propertyInfo;
 }
@@ -159,7 +159,7 @@ void SVGTests::synchronizeRequiredFeatures(SVGElement* contextElement) {
   if (!m_requiredFeatures.shouldSynchronize)
     return;
   AtomicString value(m_requiredFeatures.value.valueAsString());
-  SVGAnimatedPropertySynchronizer<true>::synchronize(
+  m_requiredFeatures.synchronize(
       contextElement, requiredFeaturesPropertyInfo()->attributeName, value);
 }
 
@@ -168,7 +168,7 @@ void SVGTests::synchronizeRequiredExtensions(SVGElement* contextElement) {
   if (!m_requiredExtensions.shouldSynchronize)
     return;
   AtomicString value(m_requiredExtensions.value.valueAsString());
-  SVGAnimatedPropertySynchronizer<true>::synchronize(
+  m_requiredExtensions.synchronize(
       contextElement, requiredExtensionsPropertyInfo()->attributeName, value);
 }
 
@@ -177,7 +177,7 @@ void SVGTests::synchronizeSystemLanguage(SVGElement* contextElement) {
   if (!m_systemLanguage.shouldSynchronize)
     return;
   AtomicString value(m_systemLanguage.value.valueAsString());
-  SVGAnimatedPropertySynchronizer<true>::synchronize(
+  m_systemLanguage.synchronize(
       contextElement, systemLanguagePropertyInfo()->attributeName, value);
 }
 
