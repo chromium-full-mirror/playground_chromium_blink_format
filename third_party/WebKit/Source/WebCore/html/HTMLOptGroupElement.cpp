@@ -51,6 +51,10 @@ PassRefPtr<HTMLOptGroupElement> HTMLOptGroupElement::create(
   return adoptRef(new HTMLOptGroupElement(tagName, document));
 }
 
+bool HTMLOptGroupElement::disabled() const {
+  return fastHasAttribute(disabledAttr);
+}
+
 bool HTMLOptGroupElement::supportsFocus() const {
   return HTMLElement::supportsFocus();
 }
