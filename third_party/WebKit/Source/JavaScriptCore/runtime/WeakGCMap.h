@@ -71,8 +71,11 @@ class WeakGCMap : private WeakHandleOwner {
   }
 
   ExternalType get(const KeyType& key) const {
+    WeakImpl* impl = m_map.get(key);
+    if (!impl || impl->state() != WeakImpl::Live)
+      return ExternalType();
     return HandleTypes<MappedType>::getFromSlot(
-        const_cast<JSValue*>(&m_map.get(key)->jsValue()));
+        const_cast<JSValue*>(&impl->jsValue()));
   }
 
   void set(JSGlobalData&, const KeyType& key, ExternalType value) {
