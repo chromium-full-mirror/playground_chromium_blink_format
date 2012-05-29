@@ -426,7 +426,7 @@ class FrameLoaderClient {
     return enabledPerSettings;
   }
 
-  virtual bool shadowDOMAllowed(bool enabledAsRuntimeFeatures) {
+  virtual bool allowShadowDOM(bool enabledAsRuntimeFeatures) {
     return enabledAsRuntimeFeatures;
   }
   virtual bool allowStyleScoped(bool enabledAsRuntimeFeatures) {
