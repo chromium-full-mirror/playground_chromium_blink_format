@@ -587,6 +587,9 @@ void WebSocket::didClose(
     return;
   bool wasClean = m_state == CLOSING && !unhandledBufferedAmount &&
                   closingHandshakeCompletion == ClosingHandshakeComplete;
+  if (!m_useHixie76Protocol)
+    wasClean =
+        wasClean && code != WebSocketChannel::CloseEventCodeAbnormalClosure;
   m_state = CLOSED;
   m_bufferedAmount = unhandledBufferedAmount;
   ASSERT(scriptExecutionContext());
