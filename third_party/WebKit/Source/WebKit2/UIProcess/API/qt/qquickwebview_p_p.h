@@ -108,8 +108,7 @@ class QQuickWebViewPrivate {
   void _q_onVisibleChanged();
   void _q_onUrlChanged();
   void _q_onReceivedResponseFromDownload(QWebDownloadItem*);
-  void _q_onIconChangedForPageURL(const QUrl& pageURL,
-                                  const QUrl& iconURLString);
+  void _q_onIconChangedForPageURL(const QString&);
 
   void chooseFiles(WKOpenPanelResultListenerRef,
                    const QStringList& selectedFileNames,
@@ -145,7 +144,6 @@ class QQuickWebViewPrivate {
   }
   void setTransparentBackground(bool);
   void addAttachedPropertyTo(QObject*);
-  void setIcon(const QUrl&);
 
   bool navigatorQtObjectEnabled() const;
   bool renderToOffscreenBuffer() const { return m_renderToOffscreenBuffer; }
@@ -159,6 +157,8 @@ class QQuickWebViewPrivate {
   QRect visibleContentsRect() const;
 
   void setDialogActive(bool active) { m_dialogActive = active; }
+
+  void updateIcon();
 
   // PageClient.
   WebCore::IntSize viewSize() const;
@@ -227,7 +227,7 @@ class QQuickWebViewPrivate {
   bool m_renderToOffscreenBuffer;
   bool m_dialogActive;
   bool m_allowAnyHTTPSCertificateForLocalHost;
-  QUrl m_iconURL;
+  WTF::String m_iconUrl;
   int m_loadProgress;
   WTF::String m_currentUrl;
 };
