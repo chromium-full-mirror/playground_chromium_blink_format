@@ -50,7 +50,7 @@ class WebKitNamedFlow : public RefCounted<WebKitNamedFlow> {
   ~WebKitNamedFlow();
 
   String name() const;
-  bool overflow() const;
+  bool overset() const;
   PassRefPtr<NodeList> getRegionsByContentNode(Node*);
   PassRefPtr<NodeList> contentNodes() const;
 

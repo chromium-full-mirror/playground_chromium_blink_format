@@ -158,7 +158,7 @@ class RenderFlowThread : public RenderBlock {
 
   void computeOverflowStateForRegions(LayoutUnit oldClientAfterEdge);
 
-  bool overflow() const { return m_overflow; }
+  bool overset() const { return m_overset; }
 
   // Check if the object is in region and the region is part of this flow
   // thread.
@@ -204,7 +204,7 @@ class RenderFlowThread : public RenderBlock {
   bool m_regionsInvalidated;
   bool m_regionsHaveUniformLogicalWidth;
   bool m_regionsHaveUniformLogicalHeight;
-  bool m_overflow;
+  bool m_overset;
   bool m_hasRegionsWithStyling;
   Timer<RenderFlowThread> m_regionLayoutUpdateEventTimer;
 };
