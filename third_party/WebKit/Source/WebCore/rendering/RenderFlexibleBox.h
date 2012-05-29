@@ -55,6 +55,11 @@ class RenderFlexibleBox : public RenderBlock {
     NegativeFlexibility,
   };
 
+  enum PositionedLayoutMode {
+    FlipForRowReverse,
+    NoFlipForRowReverse,
+  };
+
   struct FlexOrderHashTraits;
   typedef HashSet<int, DefaultHash<int>::Hash, FlexOrderHashTraits>
       FlexOrderHashSet;
@@ -149,7 +154,8 @@ class RenderFlexibleBox : public RenderBlock {
   void setLogicalOverrideSize(RenderBox* child, LayoutUnit childPreferredSize);
   void prepareChildForPositionedLayout(RenderBox* child,
                                        LayoutUnit mainAxisOffset,
-                                       LayoutUnit crossAxisOffset);
+                                       LayoutUnit crossAxisOffset,
+                                       PositionedLayoutMode);
   void layoutAndPlaceChildren(LayoutUnit& crossAxisOffset,
                               const OrderedFlexItemList&,
                               const WTF::Vector<LayoutUnit>& childSizes,
