@@ -1550,32 +1550,10 @@ bool RenderBlock::recomputeLogicalWidth() {
   return oldWidth != logicalWidth() || oldColumnWidth != desiredColumnWidth();
 }
 
-void RenderBlock::layoutBlock(bool relayoutChildren,
-                              LayoutUnit pageLogicalHeight) {
-  ASSERT(needsLayout());
-
-  if (isInline() && !isInlineBlockOrInlineTable())  // Inline <form>s inside
-                                                    // various table elements
-                                                    // can
-    return;  // cause us to come in here.  Just bail.
-
-  if (!relayoutChildren && simplifiedLayout())
-    return;
-
-  LayoutRepainter repainter(*this,
-                            everHadLayout() && checkForRepaintDuringLayout());
-
-  if (recomputeLogicalWidth())
-    relayoutChildren = true;
-
-  m_overflow.clear();
-
-  clearFloats();
-
-  LayoutUnit previousHeight = logicalHeight();
-  setLogicalHeight(ZERO_LAYOUT_UNIT);
-  bool hasSpecifiedPageLogicalHeight = false;
-  bool pageLogicalHeightChanged = false;
+void RenderBlock::checkForPaginationLogicalHeightChange(
+    LayoutUnit& pageLogicalHeight,
+    bool& pageLogicalHeightChanged,
+    bool& hasSpecifiedPageLogicalHeight) {
   ColumnInfo* colInfo = columnInfo();
   if (hasColumns()) {
     if (!pageLogicalHeight) {
@@ -1600,6 +1578,38 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
 
     colInfo->setPaginationUnit(paginationUnit());
   }
+}
+
+void RenderBlock::layoutBlock(bool relayoutChildren,
+                              LayoutUnit pageLogicalHeight) {
+  ASSERT(needsLayout());
+
+  if (isInline() && !isInlineBlockOrInlineTable())  // Inline <form>s inside
+                                                    // various table elements
+                                                    // can
+    return;  // cause us to come in here.  Just bail.
+
+  if (!relayoutChildren && simplifiedLayout())
+    return;
+
+  LayoutRepainter repainter(*this,
+                            everHadLayout() && checkForRepaintDuringLayout());
+
+  if (recomputeLogicalWidth())
+    relayoutChildren = true;
+
+  m_overflow.clear();
+
+  clearFloats();
+
+  LayoutUnit previousHeight = logicalHeight();
+  setLogicalHeight(ZERO_LAYOUT_UNIT);
+
+  bool pageLogicalHeightChanged = false;
+  bool hasSpecifiedPageLogicalHeight = false;
+  checkForPaginationLogicalHeightChange(pageLogicalHeight,
+                                        pageLogicalHeightChanged,
+                                        hasSpecifiedPageLogicalHeight);
 
   RenderView* renderView = view();
   RenderStyle* styleToUse = style();
@@ -1607,7 +1617,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
       renderView, this, locationOffset(),
       hasColumns() || hasTransform() || hasReflection() ||
           styleToUse->isFlippedBlocksWritingMode(),
-      pageLogicalHeight, pageLogicalHeightChanged, colInfo);
+      pageLogicalHeight, pageLogicalHeightChanged, columnInfo());
 
   if (inRenderFlowThread()) {
     // Regions changing widths can force us to relayout our children.
