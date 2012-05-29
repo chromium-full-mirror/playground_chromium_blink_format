@@ -39,8 +39,8 @@ namespace WebCore {
 class RadioNodeList : public DynamicSubtreeNodeList {
  public:
   static PassRefPtr<RadioNodeList> create(const AtomicString& name,
-                                          Element* formElement) {
-    return adoptRef(new RadioNodeList(name, formElement));
+                                          Element* baseElement) {
+    return adoptRef(new RadioNodeList(name, baseElement));
   }
 
   ~RadioNodeList();
@@ -56,7 +56,7 @@ class RadioNodeList : public DynamicSubtreeNodeList {
   bool checkElementMatchesRadioNodeListFilter(Element*) const;
 
   AtomicString m_name;
-  RefPtr<Element> m_formElement;
+  RefPtr<Element> m_baseElement;
 };
 
 }  // namepsace
