@@ -1665,8 +1665,8 @@ PassRefPtr<Element> Node::querySelector(const String& selectors,
     return 0;
   }
 
-  SelectorQuery selectorQuery(this, querySelectorList);
-  return selectorQuery.queryFirst();
+  SelectorQuery selectorQuery(querySelectorList);
+  return selectorQuery.queryFirst(this);
 }
 
 PassRefPtr<NodeList> Node::querySelectorAll(const String& selectors,
@@ -1691,8 +1691,8 @@ PassRefPtr<NodeList> Node::querySelectorAll(const String& selectors,
     return 0;
   }
 
-  SelectorQuery selectorQuery(this, querySelectorList);
-  return selectorQuery.queryAll();
+  SelectorQuery selectorQuery(querySelectorList);
+  return selectorQuery.queryAll(this);
 }
 
 Document* Node::ownerDocument() const {

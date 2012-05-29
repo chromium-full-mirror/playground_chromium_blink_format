@@ -152,20 +152,20 @@ void SelectorDataList::execute(const SelectorChecker& selectorChecker,
   }
 }
 
-SelectorQuery::SelectorQuery(Node* rootNode,
-                             const CSSSelectorList& selectorList)
-    : m_rootNode(rootNode),
-      m_selectorChecker(rootNode->document(),
-                        !rootNode->document()->inQuirksMode()),
-      m_selectors(selectorList) {
-  m_selectorChecker.setMode(SelectorChecker::QueryingRules);
+SelectorQuery::SelectorQuery(const CSSSelectorList& selectorList)
+    : m_selectors(selectorList) {}
+
+PassRefPtr<NodeList> SelectorQuery::queryAll(Node* rootNode) const {
+  SelectorChecker selectorChecker(rootNode->document(),
+                                  !rootNode->document()->inQuirksMode());
+  selectorChecker.setMode(SelectorChecker::QueryingRules);
+  return m_selectors.queryAll(selectorChecker, rootNode);
 }
 
-PassRefPtr<NodeList> SelectorQuery::queryAll() const {
-  return m_selectors.queryAll(m_selectorChecker, m_rootNode);
-}
-
-PassRefPtr<Element> SelectorQuery::queryFirst() const {
-  return m_selectors.queryFirst(m_selectorChecker, m_rootNode);
+PassRefPtr<Element> SelectorQuery::queryFirst(Node* rootNode) const {
+  SelectorChecker selectorChecker(rootNode->document(),
+                                  !rootNode->document()->inQuirksMode());
+  selectorChecker.setMode(SelectorChecker::QueryingRules);
+  return m_selectors.queryFirst(selectorChecker, rootNode);
 }
 }
