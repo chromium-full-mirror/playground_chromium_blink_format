@@ -134,10 +134,10 @@ static uint64_t onExceededDatabaseQuota(Ewk_View_Smart_Data* smartData,
   return 5 * 1024 * 1024;
 }
 
-static uint64_t onExceededApplicationCacheQuota(Ewk_View_Smart_Data*,
-                                                Ewk_Security_Origin* origin,
-                                                int64_t defaultOriginQuota,
-                                                int64_t totalSpaceNeeded) {
+static int64_t onExceededApplicationCacheQuota(Ewk_View_Smart_Data*,
+                                               Ewk_Security_Origin* origin,
+                                               int64_t defaultOriginQuota,
+                                               int64_t totalSpaceNeeded) {
   if (gLayoutTestController->dumpApplicationCacheDelegateCallbacks()) {
     // For example, numbers from 30000 - 39999 will output as 30000.
     // Rounding up or down does not really matter for these tests. It's
@@ -147,7 +147,7 @@ static uint64_t onExceededApplicationCacheQuota(Ewk_View_Smart_Data*,
     printf(
         "UI DELEGATE APPLICATION CACHE CALLBACK: "
         "exceededApplicationCacheOriginQuotaForSecurityOrigin:{%s, %s, %i} "
-        "totalSpaceNeeded:~%llu\n",
+        "totalSpaceNeeded:~%lld\n",
         ewk_security_origin_protocol_get(origin),
         ewk_security_origin_host_get(origin),
         ewk_security_origin_port_get(origin), truncatedSpaceNeeded);
