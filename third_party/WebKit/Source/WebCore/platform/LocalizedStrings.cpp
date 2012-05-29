@@ -691,7 +691,7 @@ String crashedPluginText() {
 }
 
 String insecurePluginVersionText() {
-  return WEB_UI_STRING("Insecure Plug-In Version",
+  return WEB_UI_STRING("Blocked Plug-in",
                        "Label text to be used when an insecure plug-in version "
                        "was blocked from loading");
 }
