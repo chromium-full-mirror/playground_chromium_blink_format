@@ -55,7 +55,7 @@ class WebOverlayPrivate {
     nativeThread = pthread_self();
   }
 
-  virtual ~WebOverlayPrivate() { ASSERT(pthread_self() == d->nativeThread); }
+  virtual ~WebOverlayPrivate() { ASSERT(pthread_self() == nativeThread); }
 
   WebPagePrivate* page() const;
   void setPage(WebPagePrivate* page) { m_page = page; }
