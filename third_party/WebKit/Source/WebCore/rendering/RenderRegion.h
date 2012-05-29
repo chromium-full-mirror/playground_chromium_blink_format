@@ -107,6 +107,9 @@ class RenderRegion : public RenderReplaced {
     return m_dispatchRegionLayoutUpdateEvent;
   }
 
+  virtual LayoutUnit logicalWidthForFlowThreadContent() const;
+  virtual LayoutUnit logicalHeightForFlowThreadContent() const;
+
  private:
   virtual const char* renderName() const { return "RenderRegion"; }
 
