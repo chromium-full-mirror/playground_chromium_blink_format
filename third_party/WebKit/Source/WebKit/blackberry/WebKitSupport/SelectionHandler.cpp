@@ -33,6 +33,7 @@
 #include "TouchEventHandler.h"
 #include "WebPageClient.h"
 #include "WebPage_p.h"
+#include "WebSelectionOverlay.h"
 
 #include "htmlediting.h"
 #include "visible_units.h"
@@ -1152,6 +1153,9 @@ void SelectionHandler::selectionPositionChanged(bool visualChangeOnly) {
                   startCaret.x(), startCaret.y(), startCaret.width(),
                   startCaret.height(), endCaret.x(), endCaret.y(),
                   endCaret.width(), endCaret.height());
+
+  if (m_webPage->m_selectionOverlay)
+    m_webPage->m_selectionOverlay->draw(visibleSelectionRegion);
 
   m_webPage->m_client->notifySelectionDetailsChanged(
       startCaret, endCaret, visibleSelectionRegion, inputNodeOverridesTouch());
