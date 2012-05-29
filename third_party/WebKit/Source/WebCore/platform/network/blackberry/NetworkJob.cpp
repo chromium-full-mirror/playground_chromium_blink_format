@@ -209,6 +209,15 @@ void NetworkJob::handleNotifyStatusReceived(int status, const String& message) {
     m_response.setHTTPStatusCode(status);
 
   m_response.setHTTPStatusText(message);
+
+  if (!isError(m_extendedStatusCode))
+    storeCredentials();
+  else if (isUnauthorized(m_extendedStatusCode)) {
+    purgeCredentials();
+    BlackBerry::Platform::log(
+        BlackBerry::Platform::LogLevelCritical,
+        "Authentication failed, purge the stored credentials for this site.");
+  }
 }
 
 void NetworkJob::notifyHeadersReceived(
@@ -467,14 +476,6 @@ void NetworkJob::handleNotifyClose(int status) {
       notifyStatusReceived(
           BlackBerry::Platform::FilterStream::StatusNetworkError, 0);
     }
-
-    // If an HTTP authentication-enabled request is successful, save
-    // the credentials for later reuse. If the request fails, delete
-    // the saved credentials.
-    if (!isError(m_extendedStatusCode))
-      storeCredentials();
-    else if (isUnauthorized(m_extendedStatusCode))
-      purgeCredentials();
 
     if (shouldReleaseClientResource()) {
       if (isRedirect(m_extendedStatusCode) &&
