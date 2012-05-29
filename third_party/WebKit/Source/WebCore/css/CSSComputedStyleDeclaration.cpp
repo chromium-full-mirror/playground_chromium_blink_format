@@ -2907,7 +2907,7 @@ PassRefPtr<StylePropertySet> CSSComputedStyleDeclaration::copyPropertiesInSet(
     if (value)
       list.append(CSSProperty(set[i], value.release(), false));
   }
-  return StylePropertySet::adoptMutable(list);
+  return StylePropertySet::create(list);
 }
 
 CSSRule* CSSComputedStyleDeclaration::parentRule() const {
