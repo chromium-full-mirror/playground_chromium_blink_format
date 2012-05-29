@@ -358,6 +358,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                           const String& prefilledUsername,
                                           String& username,
                                           String& password);
+  void setUserScripts(const Vector<String>&);
 #endif  // PLATFORM(QT).
 
 #if PLATFORM(QT)
