@@ -498,6 +498,11 @@ HTMLElement* HTMLTextAreaElement::placeholderElement() const {
   return m_placeholder.get();
 }
 
+void HTMLTextAreaElement::attach() {
+  HTMLTextFormControlElement::attach();
+  fixPlaceholderRenderer(m_placeholder.get(), innerTextElement());
+}
+
 void HTMLTextAreaElement::updatePlaceholderText() {
   ExceptionCode ec = 0;
   String placeholderText = strippedPlaceholder();
@@ -513,11 +518,11 @@ void HTMLTextAreaElement::updatePlaceholderText() {
     m_placeholder = HTMLDivElement::create(document());
     m_placeholder->setShadowPseudoId("-webkit-input-placeholder");
     shadow()->oldestShadowRoot()->insertBefore(
-        m_placeholder,
-        shadow()->oldestShadowRoot()->firstChild()->nextSibling(), ec);
+        m_placeholder, innerTextElement()->nextSibling(), ec);
     ASSERT(!ec);
   }
   m_placeholder->setInnerText(placeholderText, ec);
   ASSERT(!ec);
+  fixPlaceholderRenderer(m_placeholder.get(), innerTextElement());
 }
 }

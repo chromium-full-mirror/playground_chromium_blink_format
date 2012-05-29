@@ -117,6 +117,7 @@ class HTMLTextAreaElement : public HTMLTextFormControlElement {
   virtual void accessKeyAction(bool sendMouseEvents);
 
   virtual bool shouldUseInputMethod();
+  virtual void attach() OVERRIDE;
 
   bool valueMissing(const String& value) const {
     return isRequiredFormControl() && !disabled() && !readOnly() &&
