@@ -37,6 +37,8 @@ class BLACKBERRY_EXPORT WebTapHighlight {
                     int alpha,
                     bool hideAfterScroll) = 0;
   virtual void hide() = 0;
+
+  virtual bool shouldHideAfterScroll() const = 0;
 };
 
 }  // namespace WebKit
