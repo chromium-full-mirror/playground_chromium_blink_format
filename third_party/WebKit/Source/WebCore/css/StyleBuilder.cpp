@@ -2782,6 +2782,13 @@ StyleBuilder::StyleBuilder() {
                            &RenderStyle::setBoxAlign, EBoxAlignment,
                            &RenderStyle::initialBoxAlign>::createHandler());
   setPropertyHandler(
+      CSSPropertyWebkitBoxDecorationBreak,
+      ApplyPropertyDefault<
+          EBoxDecorationBreak, &RenderStyle::boxDecorationBreak,
+          EBoxDecorationBreak, &RenderStyle::setBoxDecorationBreak,
+          EBoxDecorationBreak,
+          &RenderStyle::initialBoxDecorationBreak>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitBoxDirection,
       ApplyPropertyDefault<EBoxDirection, &RenderStyle::boxDirection,
                            EBoxDirection, &RenderStyle::setBoxDirection,

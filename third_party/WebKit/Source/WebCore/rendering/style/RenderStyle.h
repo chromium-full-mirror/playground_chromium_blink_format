@@ -1172,6 +1172,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
     getShadowBlockDirectionExtent(boxShadow(), logicalTop, logicalBottom);
   }
 
+  EBoxDecorationBreak boxDecorationBreak() const {
+    return m_box->boxDecorationBreak();
+  }
   StyleReflection* boxReflect() const {
     return rareNonInheritedData->m_boxReflect.get();
   }
@@ -1968,6 +1971,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setBoxAlign(EBoxAlignment a) {
     SET_VAR(rareNonInheritedData.access()->m_deprecatedFlexibleBox, align, a);
   }
+  void setBoxDecorationBreak(EBoxDecorationBreak b) {
+    SET_VAR(m_box, m_boxDecorationBreak, b);
+  }
   void setBoxDirection(EBoxDirection d) { inherited_flags._box_direction = d; }
   void setBoxFlex(float f) {
     SET_VAR(rareNonInheritedData.access()->m_deprecatedFlexibleBox, flex, f);
@@ -2589,6 +2595,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static int initialOutlineOffset() { return 0; }
   static float initialOpacity() { return 1.0f; }
   static EBoxAlignment initialBoxAlign() { return BSTRETCH; }
+  static EBoxDecorationBreak initialBoxDecorationBreak() { return DSLICE; }
   static EBoxDirection initialBoxDirection() { return BNORMAL; }
   static EBoxLines initialBoxLines() { return SINGLE; }
   static EBoxOrient initialBoxOrient() { return HORIZONTAL; }
