@@ -29,8 +29,9 @@
 #include <wtf/Vector.h>
 
 namespace WebCore {
-class Frame;
+class Credential;
 class DOMWrapperWorld;
+class Frame;
 class Range;
 }
 
@@ -118,6 +119,7 @@ class DumpRenderTree : public BlackBerry::WebKit::DumpRenderTreeClient {
   void setSelectTrailingWhitespaceEnabled(bool enabled) {
     s_selectTrailingWhitespaceEnabled = enabled;
   }
+  bool didReceiveAuthenticationChallenge(WebCore::Credential&);
 
  private:
   void runTest(const String& url);

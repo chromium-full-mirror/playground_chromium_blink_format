@@ -829,9 +829,6 @@ bool NetworkJob::sendRequestWithCredentials(
     String username;
     String password;
 
-    if (!m_frame || !m_frame->loader() || !m_frame->loader()->client())
-      return false;
-
     if (type == ProtectionSpaceProxyHTTP) {
       username =
           BlackBerry::Platform::Client::get()->getProxyUsername().c_str();
@@ -852,19 +849,18 @@ bool NetworkJob::sendRequestWithCredentials(
         m_handle->getInternal()->m_user = "";
         m_handle->getInternal()->m_pass = "";
       } else {
-        Credential inputCredential =
-            m_frame->page()
-                ->chrome()
-                ->client()
-                ->platformPageClient()
-                ->authenticationChallenge(newURL, protectionSpace);
+        Credential inputCredential;
+        if (!m_frame->page()
+                 ->chrome()
+                 ->client()
+                 ->platformPageClient()
+                 ->authenticationChallenge(newURL, protectionSpace,
+                                           inputCredential))
+          return false;
         username = inputCredential.user();
         password = inputCredential.password();
       }
     }
-
-    if (username.isEmpty() && password.isEmpty())
-      return false;
 
     credential =
         Credential(username, password, CredentialPersistenceForSession);
