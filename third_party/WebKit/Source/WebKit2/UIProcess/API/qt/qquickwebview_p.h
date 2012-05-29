@@ -298,8 +298,6 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
                  userAgentChanged)
   Q_PROPERTY(double devicePixelRatio READ devicePixelRatio WRITE
                  setDevicePixelRatio NOTIFY devicePixelRatioChanged)
-  Q_PROPERTY(QList<QUrl> userScripts READ userScripts WRITE setUserScripts
-                 NOTIFY userScriptsChanged)
   Q_ENUMS(NavigationRequestActionExperimental)
 
  public:
@@ -332,8 +330,6 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void setUserAgent(const QString& userAgent);
   double devicePixelRatio() const;
   void setDevicePixelRatio(double);
-  QList<QUrl> userScripts() const;
-  void setUserScripts(const QList<QUrl>& userScripts);
 
   QWebKitTest* test();
 
@@ -392,7 +388,6 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void devicePixelRatioChanged();
   void enterFullScreenRequested();
   void exitFullScreenRequested();
-  void userScriptsChanged();
 
  private:
   QQuickWebView* q_ptr;

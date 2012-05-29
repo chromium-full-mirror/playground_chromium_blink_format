@@ -662,7 +662,6 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void applicationSchemeReply(const QtNetworkReplyData&);
   void receivedApplicationSchemeRequest(const QNetworkRequest&,
                                         QtNetworkReply*);
-  void setUserScripts(const Vector<String>&);
 #endif
   void wheelEvent(const WebWheelEvent&);
 #if ENABLE(GESTURE_EVENTS)
