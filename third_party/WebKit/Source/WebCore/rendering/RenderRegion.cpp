@@ -49,9 +49,7 @@ RenderRegion::RenderRegion(Node* node, RenderFlowThread* flowThread)
       m_isValid(false),
       m_hasCustomRegionStyle(false),
       m_regionState(RegionUndefined),
-      m_dispatchRegionLayoutUpdateEvent(false) {
-  ASSERT(node->document()->cssRegionsEnabled());
-}
+      m_dispatchRegionLayoutUpdateEvent(false) {}
 
 LayoutRect RenderRegion::regionOverflowRect() const {
   // FIXME: Would like to just use hasOverflowClip() but we aren't a block yet.
