@@ -78,7 +78,7 @@ IDBTransactionBackendImpl::objectStore(const String& name, ExceptionCode& ec) {
   // Does a linear search, but it really shouldn't be that slow in practice.
   if (m_mode != IDBTransaction::VERSION_CHANGE &&
       !m_objectStoreNames->contains(name)) {
-    ec = IDBDatabaseException::NOT_FOUND_ERR;
+    ec = IDBDatabaseException::IDB_NOT_FOUND_ERR;
     return 0;
   }
 
@@ -92,7 +92,7 @@ IDBTransactionBackendImpl::objectStore(const String& name, ExceptionCode& ec) {
   //        impossible here, we
   //        can remove this check.
   if (!objectStore) {
-    ec = IDBDatabaseException::NOT_FOUND_ERR;
+    ec = IDBDatabaseException::IDB_NOT_FOUND_ERR;
     return 0;
   }
   return objectStore.release();

@@ -169,8 +169,8 @@ void IDBRequest::abort() {
   m_errorCode = 0;
   m_errorMessage = String();
   m_result.clear();
-  onError(IDBDatabaseError::create(
-      IDBDatabaseException::ABORT_ERR,
+  onError(IDBDatabaseError::createWithoutOffset(
+      ABORT_ERR,
       "The transaction was aborted, so the request cannot be fulfilled."));
 }
 

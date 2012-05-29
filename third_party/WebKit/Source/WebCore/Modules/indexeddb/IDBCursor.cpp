@@ -121,13 +121,13 @@ PassRefPtr<IDBRequest> IDBCursor::update(
   IDB_TRACE("IDBCursor::update");
 
   if (!m_gotValue) {
-    ec = INVALID_STATE_ERR;
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
     return 0;
   }
   RefPtr<SerializedScriptValue> value = prpValue;
   if (value->blobURLs().size() > 0) {
     // FIXME: Add Blob/File/FileList support
-    ec = DATA_CLONE_ERR;
+    ec = IDBDatabaseException::IDB_DATA_CLONE_ERR;
     return 0;
   }
 
@@ -144,7 +144,7 @@ PassRefPtr<IDBRequest> IDBCursor::update(
 void IDBCursor::advance(unsigned long count, ExceptionCode& ec) {
   IDB_TRACE("IDBCursor::advance");
   if (!m_gotValue) {
-    ec = INVALID_STATE_ERR;
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
     return;
   }
 
@@ -181,7 +181,7 @@ void IDBCursor::continueFunction(PassRefPtr<IDBKey> key, ExceptionCode& ec) {
   }
 
   if (!m_gotValue) {
-    ec = INVALID_STATE_ERR;
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
     return;
   }
 
@@ -202,7 +202,7 @@ PassRefPtr<IDBRequest> IDBCursor::deleteFunction(
     ExceptionCode& ec) {
   IDB_TRACE("IDBCursor::delete");
   if (!m_gotValue) {
-    ec = INVALID_STATE_ERR;
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
     return 0;
   }
   RefPtr<IDBRequest> request =

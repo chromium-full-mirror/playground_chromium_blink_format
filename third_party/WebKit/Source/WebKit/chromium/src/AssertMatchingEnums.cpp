@@ -640,7 +640,7 @@ COMPILE_ASSERT_MATCHING_ENUM(WebView::UserStyleInjectInSubsequentDocuments,
 COMPILE_ASSERT_MATCHING_ENUM(WebIDBDatabaseExceptionDataError,
                              IDBDatabaseException::DATA_ERR);
 COMPILE_ASSERT_MATCHING_ENUM(WebIDBDatabaseExceptionQuotaError,
-                             IDBDatabaseException::QUOTA_ERR);
+                             IDBDatabaseException::IDB_QUOTA_EXCEEDED_ERR);
 
 #if ENABLE(INDEXED_DATABASE)
 COMPILE_ASSERT_MATCHING_ENUM(WebIDBKey::InvalidType, IDBKey::InvalidType);
