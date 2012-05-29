@@ -206,6 +206,7 @@ class CCRenderSurface {
   }
 
   int owningLayerId() const;
+  CCRenderSurface* targetRenderSurface() const;
 
   bool hasReplica() const;
 
