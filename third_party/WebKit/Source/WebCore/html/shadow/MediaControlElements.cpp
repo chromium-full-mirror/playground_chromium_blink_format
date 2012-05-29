@@ -254,6 +254,7 @@ void MediaControlPanelElement::makeTransparent() {
                          CSSPrimitiveValue::CSS_NUMBER);
 
   m_opaque = false;
+  startTimer();
 }
 
 void MediaControlPanelElement::defaultEventHandler(Event* event) {
