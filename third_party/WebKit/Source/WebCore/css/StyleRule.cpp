@@ -177,6 +177,12 @@ StyleRule::StyleRule(const StyleRule& o)
 
 StyleRule::~StyleRule() {}
 
+StylePropertySet* StyleRule::mutableProperties() {
+  if (!m_properties->isMutable())
+    m_properties = m_properties->copy();
+  return m_properties.get();
+}
+
 void StyleRule::setProperties(PassRefPtr<StylePropertySet> properties) {
   m_properties = properties;
 }
@@ -190,6 +196,12 @@ StyleRulePage::StyleRulePage(const StyleRulePage& o)
 
 StyleRulePage::~StyleRulePage() {}
 
+StylePropertySet* StyleRulePage::mutableProperties() {
+  if (!m_properties->isMutable())
+    m_properties = m_properties->copy();
+  return m_properties.get();
+}
+
 void StyleRulePage::setProperties(PassRefPtr<StylePropertySet> properties) {
   m_properties = properties;
 }
@@ -200,6 +212,12 @@ StyleRuleFontFace::StyleRuleFontFace(const StyleRuleFontFace& o)
     : StyleRuleBase(o), m_properties(o.m_properties->copy()) {}
 
 StyleRuleFontFace::~StyleRuleFontFace() {}
+
+StylePropertySet* StyleRuleFontFace::mutableProperties() {
+  if (!m_properties->isMutable())
+    m_properties = m_properties->copy();
+  return m_properties.get();
+}
 
 void StyleRuleFontFace::setProperties(PassRefPtr<StylePropertySet> properties) {
   m_properties = properties;

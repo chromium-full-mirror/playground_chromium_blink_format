@@ -897,13 +897,13 @@ static void ensureDefaultStyleSheetsForElement(Element* element) {
 }
 
 void StyleResolver::addMatchedProperties(MatchResult& matchResult,
-                                         StylePropertySet* properties,
+                                         const StylePropertySet* properties,
                                          StyleRule* rule,
                                          unsigned linkMatchType,
                                          bool inRegionRule) {
   matchResult.matchedProperties.grow(matchResult.matchedProperties.size() + 1);
   MatchedProperties& newProperties = matchResult.matchedProperties.last();
-  newProperties.properties = properties;
+  newProperties.properties = const_cast<StylePropertySet*>(properties);
   newProperties.linkMatchType = linkMatchType;
   newProperties.isInRegionRule = inRegionRule;
   matchResult.matchedRules.append(rule);
@@ -1177,7 +1177,7 @@ void StyleResolver::collectMatchingRulesForList(const Vector<RuleData>* rules,
       }
       // If the rule has no properties to apply, then ignore it in the non-debug
       // mode.
-      StylePropertySet* properties = rule->properties();
+      const StylePropertySet* properties = rule->properties();
       if (!properties ||
           (properties->isEmpty() && !options.includeEmptyRules)) {
         InspectorInstrumentation::didMatchRule(cookie, false);
@@ -3345,7 +3345,7 @@ void StyleResolver::matchPageRulesForList(Vector<StyleRulePage*>& matchedRules,
       continue;
 
     // If the rule has no properties to apply, then ignore it.
-    StylePropertySet* properties = rule->properties();
+    const StylePropertySet* properties = rule->properties();
     if (!properties || properties->isEmpty())
       continue;
 

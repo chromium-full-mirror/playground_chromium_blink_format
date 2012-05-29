@@ -134,8 +134,7 @@ StylePropertySet* ElementAttributeData::ensureInlineStyle(
     StyledElement* element) {
   if (!m_inlineStyleDecl) {
     ASSERT(element->isStyledElement());
-    m_inlineStyleDecl = StylePropertySet::create();
-    m_inlineStyleDecl->setCSSParserMode(strictToCSSParserMode(
+    m_inlineStyleDecl = StylePropertySet::create(strictToCSSParserMode(
         element->isHTMLElement() && !element->document()->inQuirksMode()));
   }
   return m_inlineStyleDecl.get();
@@ -158,11 +157,9 @@ void ElementAttributeData::updateInlineStyleAvoidingMutation(
   // This makes wrapperless property sets immutable and so cacheable.
   if (m_inlineStyleDecl && !m_inlineStyleDecl->isMutable())
     m_inlineStyleDecl.clear();
-  if (!m_inlineStyleDecl) {
-    m_inlineStyleDecl = StylePropertySet::create();
-    m_inlineStyleDecl->setCSSParserMode(strictToCSSParserMode(
+  if (!m_inlineStyleDecl)
+    m_inlineStyleDecl = StylePropertySet::create(strictToCSSParserMode(
         element->isHTMLElement() && !element->document()->inQuirksMode()));
-  }
   m_inlineStyleDecl->parseDeclaration(
       text, element->document()->elementSheet()->contents());
 }

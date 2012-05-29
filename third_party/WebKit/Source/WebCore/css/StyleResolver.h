@@ -419,7 +419,7 @@ class StyleResolver {
 
   static void addMatchedProperties(
       MatchResult&,
-      StylePropertySet* properties,
+      const StylePropertySet* properties,
       StyleRule* = 0,
       unsigned linkMatchType = SelectorChecker::MatchAll,
       bool inRegionRule = false);

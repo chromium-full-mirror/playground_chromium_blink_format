@@ -49,10 +49,16 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
       CSSParserMode cssParserMode = CSSQuirksMode) {
     return adoptRef(new StylePropertySet(cssParserMode));
   }
-  static PassRefPtr<StylePropertySet> adopt(
-      StylePropertyVector& properties,
-      CSSParserMode cssParserMode = CSSStrictMode) {
+  static PassRefPtr<StylePropertySet> adopt(StylePropertyVector& properties,
+                                            CSSParserMode cssParserMode) {
     return adoptRef(new StylePropertySet(properties, cssParserMode));
+  }
+  static PassRefPtr<StylePropertySet> adoptMutable(
+      StylePropertyVector& properties) {
+    RefPtr<StylePropertySet> result =
+        adoptRef(new StylePropertySet(properties, CSSStrictMode));
+    result->m_isMutable = true;
+    return result.release();
   }
 
   unsigned propertyCount() const { return m_properties.size(); }
@@ -94,17 +100,16 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
 
   void merge(const StylePropertySet*, bool argOverridesOnConflict = true);
 
-  void setCSSParserMode(CSSParserMode cssParserMode) {
-    m_cssParserMode = cssParserMode;
-  }
+  void setCSSParserMode(CSSParserMode);
   CSSParserMode cssParserMode() const {
     return static_cast<CSSParserMode>(m_cssParserMode);
   }
 
   void addSubresourceStyleURLs(ListHashSet<KURL>&,
-                               StyleSheetContents* contextStyleSheet);
+                               StyleSheetContents* contextStyleSheet) const;
 
   PassRefPtr<StylePropertySet> copy() const;
+
   // Used by StyledElement::copyNonAttributeProperties().
   void copyPropertiesFrom(const StylePropertySet&);
 
@@ -122,8 +127,7 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   CSSStyleDeclaration* ensureInlineCSSStyleDeclaration(
       const StyledElement* parentElement) const;
 
-  // FIXME: Expand the concept of mutable/immutable StylePropertySet.
-  bool isMutable() const { return m_ownsCSSOMWrapper; }
+  bool isMutable() const { return m_isMutable; }
 
   static unsigned averageSizeInBytes();
 
@@ -159,6 +163,7 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
 
   unsigned m_cssParserMode : 2;
   mutable unsigned m_ownsCSSOMWrapper : 1;
+  mutable unsigned m_isMutable : 1;
 
   friend class PropertySetCSSStyleDeclaration;
 };

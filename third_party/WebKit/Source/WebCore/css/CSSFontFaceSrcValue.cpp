@@ -75,7 +75,7 @@ String CSSFontFaceSrcValue::customCssText() const {
 
 void CSSFontFaceSrcValue::addSubresourceStyleURLs(
     ListHashSet<KURL>& urls,
-    const StyleSheetContents* styleSheet) {
+    const StyleSheetContents* styleSheet) const {
   if (!isLocal())
     addSubresourceURL(urls, styleSheet->completeURL(m_resource));
 }
