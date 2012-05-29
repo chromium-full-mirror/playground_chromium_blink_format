@@ -64,6 +64,7 @@ class BackingStore;
 class BackingStoreClient;
 class BackingStorePrivate;
 class RenderQueue;
+class WebOverlay;
 class WebPageClient;
 class WebPageCompositor;
 class WebPageGroupLoadDeferrer;
@@ -393,6 +394,15 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
 
   WebTapHighlight* tapHighlight() const;
   void setTapHighlight(WebTapHighlight*);
+
+  // Adds an overlay that can be modified on the WebKit thread, and
+  // whose attributes can be overridden on the compositing thread.
+  void addOverlay(WebOverlay*);
+  void removeOverlay(WebOverlay*);
+
+  // Adds an overlay that can only be modified on the compositing thread.
+  void addCompositingThreadOverlay(WebOverlay*);
+  void removeCompositingThreadOverlay(WebOverlay*);
 
   // Popup client
   void initPopupWebView(BlackBerry::WebKit::WebPage*);

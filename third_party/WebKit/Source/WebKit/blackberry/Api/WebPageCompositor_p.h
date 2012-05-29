@@ -76,6 +76,10 @@ class WebPageCompositorPrivate : public RefCounted<WebPageCompositorPrivate>,
   }
   void setOverlayLayer(WebCore::LayerCompositingThread*);
 
+  WebCore::LayerCompositingThread* compositingThreadOverlayLayer() const {
+    return m_compositingThreadOverlayLayer.get();
+  }
+
   bool drawsRootLayer() const;
   void setDrawsRootLayer(bool drawsRootLayer) {
     m_drawsRootLayer = drawsRootLayer;
@@ -115,11 +119,15 @@ class WebPageCompositorPrivate : public RefCounted<WebPageCompositorPrivate>,
   WebPageCompositorClient* client() const { return m_client; }
   void compositorDestroyed();
 
+  void addOverlay(WebCore::LayerCompositingThread*);
+  void removeOverlay(WebCore::LayerCompositingThread*);
+
  protected:
   WebPageCompositorPrivate(WebPagePrivate*, WebPageCompositorClient*);
 
  private:
   void animationFrameChanged();
+  void compositeLayers(const WebCore::TransformationMatrix&);
 
   WebPageCompositorClient* m_client;
   WebPagePrivate* m_webPage;
@@ -127,6 +135,7 @@ class WebPageCompositorPrivate : public RefCounted<WebPageCompositorPrivate>,
   OwnPtr<WebCore::LayerRenderer> m_layerRenderer;
   RefPtr<WebCore::LayerCompositingThread> m_rootLayer;
   RefPtr<WebCore::LayerCompositingThread> m_overlayLayer;
+  RefPtr<WebCore::LayerCompositingThread> m_compositingThreadOverlayLayer;
   WebCore::IntRect m_layoutRectForCompositing;
   WebCore::IntSize m_contentsSizeForCompositing;
   WebCore::LayerRenderingResults m_lastCompositingResults;
