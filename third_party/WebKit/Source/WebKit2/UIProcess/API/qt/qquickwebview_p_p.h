@@ -273,6 +273,7 @@ class QQuickWebViewFlickablePrivate : public QQuickWebViewPrivate {
  private:
   QScopedPointer<WebKit::QtViewportInteractionEngine> interactionEngine;
   bool pageIsSuspended;
+  float lastCommittedScale;
 };
 
 #endif  // qquickwebview_p_p_h
