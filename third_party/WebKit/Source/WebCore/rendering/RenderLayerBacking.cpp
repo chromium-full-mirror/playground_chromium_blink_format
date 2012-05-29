@@ -1190,8 +1190,8 @@ bool RenderLayerBacking::paintsIntoWindow() const {
   return false;
 }
 
-void RenderLayerBacking::setRequiresOwnBackingStore(bool flag) {
-  if (flag == m_requiresOwnBackingStore)
+void RenderLayerBacking::setRequiresOwnBackingStore(bool requiresOwnBacking) {
+  if (requiresOwnBacking == m_requiresOwnBackingStore)
     return;
 
   // This affects the answer to paintsIntoCompositedAncestor(), which in turn
@@ -1199,7 +1199,9 @@ void RenderLayerBacking::setRequiresOwnBackingStore(bool flag) {
   // cached clip rects, so when it changes we have to clear clip rects on
   // descendants.
   m_owningLayer->clearClipRectsIncludingDescendants(PaintingClipRects);
-  m_requiresOwnBackingStore = flag;
+  m_requiresOwnBackingStore = requiresOwnBacking;
+
+  compositor()->repaintInCompositedAncestor(m_owningLayer, compositedBounds());
 }
 
 void RenderLayerBacking::setContentsNeedDisplay() {
