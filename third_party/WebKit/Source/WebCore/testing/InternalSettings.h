@@ -95,6 +95,7 @@ class InternalSettings : public RefCounted<InternalSettings>,
   void setEditingBehavior(const String&, ExceptionCode&);
   void setFixedPositionCreatesStackingContext(bool, ExceptionCode&);
   void setSyncXHRInDocumentsEnabled(bool, ExceptionCode&);
+  void setWindowFocusRestricted(bool, ExceptionCode&);
 
   void restoreTo(Settings*);
 
@@ -119,6 +120,7 @@ class InternalSettings : public RefCounted<InternalSettings>,
 #if ENABLE(INSPECTOR) && ENABLE(JAVASCRIPT_DEBUGGER)
   bool m_originalJavaScriptProfilingEnabled;
 #endif
+  bool m_originalWindowFocusRestricted;
 };
 
 }  // namespace WebCore

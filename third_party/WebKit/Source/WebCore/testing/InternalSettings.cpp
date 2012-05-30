@@ -109,7 +109,8 @@ InternalSettings::InternalSettings(Frame* frame)
           page() && page()->inspectorController() &&
           page()->inspectorController()->profilerEnabled())
 #endif
-{
+      ,
+      m_originalWindowFocusRestricted(settings()->windowFocusRestricted()) {
 }
 
 void InternalSettings::restoreTo(Settings* settings) {
@@ -130,6 +131,7 @@ void InternalSettings::restoreTo(Settings* settings) {
     page()->inspectorController()->setProfilerEnabled(
         m_originalJavaScriptProfilingEnabled);
 #endif
+  settings->setWindowFocusRestricted(m_originalWindowFocusRestricted);
 }
 
 Settings* InternalSettings::settings() const {
@@ -402,5 +404,11 @@ void InternalSettings::setJavaScriptProfilingEnabled(bool enabled,
   UNUSED_PARAM(ec);
   return;
 #endif
+}
+
+void InternalSettings::setWindowFocusRestricted(bool restricted,
+                                                ExceptionCode& ec) {
+  InternalSettingsGuardForSettings();
+  settings()->setWindowFocusRestricted(restricted);
 }
 }
