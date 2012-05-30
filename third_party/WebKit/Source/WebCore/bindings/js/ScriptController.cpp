@@ -235,7 +235,7 @@ TextPosition ScriptController::eventHandlerPosition() const {
       m_frame->document()->scriptableDocumentParser();
   if (parser)
     return parser->textPosition();
-  return TextPosition::belowRangePosition();
+  return TextPosition::minimumPosition();
 }
 
 void ScriptController::disableEval() {
