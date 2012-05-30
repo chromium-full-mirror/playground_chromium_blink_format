@@ -20,21 +20,23 @@
  */
 
 #include "config.h"
-
 #include "ImageDecoder.h"
-
-#include <algorithm>
-#include <cmath>
 
 #include "BMPImageDecoder.h"
 #include "GIFImageDecoder.h"
 #include "ICOImageDecoder.h"
+#if PLATFORM(QT)
+#include "ImageDecoderQt.h"
+#endif
 #include "JPEGImageDecoder.h"
 #include "PNGImageDecoder.h"
+#include "SharedBuffer.h"
 #if USE(WEBP)
 #include "WEBPImageDecoder.h"
 #endif
-#include "SharedBuffer.h"
+
+#include <algorithm>
+#include <cmath>
 
 using namespace std;
 
@@ -105,11 +107,18 @@ ImageDecoder* ImageDecoder::create(
   if (matchesGIFSignature(contents))
     return new GIFImageDecoder(alphaOption, gammaAndColorProfileOption);
 
+#if !PLATFORM(QT) || (PLATFORM(QT) && HAVE(LIBPNG))
   if (matchesPNGSignature(contents))
     return new PNGImageDecoder(alphaOption, gammaAndColorProfileOption);
 
+  if (matchesICOSignature(contents) || matchesCURSignature(contents))
+    return new ICOImageDecoder(alphaOption, gammaAndColorProfileOption);
+#endif
+
+#if !PLATFORM(QT) || (PLATFORM(QT) && HAVE(LIBJPEG))
   if (matchesJPEGSignature(contents))
     return new JPEGImageDecoder(alphaOption, gammaAndColorProfileOption);
+#endif
 
 #if USE(WEBP)
   if (matchesWebPSignature(contents))
@@ -119,9 +128,9 @@ ImageDecoder* ImageDecoder::create(
   if (matchesBMPSignature(contents))
     return new BMPImageDecoder(alphaOption, gammaAndColorProfileOption);
 
-  if (matchesICOSignature(contents) || matchesCURSignature(contents))
-    return new ICOImageDecoder(alphaOption, gammaAndColorProfileOption);
-
+#if PLATFORM(QT)
+  return new ImageDecoderQt(alphaOption, gammaAndColorProfileOption);
+#endif
   return 0;
 }
 
