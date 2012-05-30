@@ -1203,6 +1203,7 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
         break;
       case CSSSelector::PseudoEnabled:
         if (element && (element->isFormControlElement() ||
+                        element->hasTagName(optionTag) ||
                         element->hasTagName(optgroupTag)))
           return element->isEnabledFormControl();
         break;
