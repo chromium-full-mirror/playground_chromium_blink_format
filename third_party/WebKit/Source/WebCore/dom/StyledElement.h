@@ -100,7 +100,7 @@ class StyledElement : public Element {
                                    CSSPropertyID,
                                    const String& value);
 
-  virtual void collectSubresourceURLsFromAttributes(ListHashSet<KURL>&) const;
+  virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
 
   // classAttributeChanged() exists to share code between
   // parseAttribute (called via setAttribute()) and

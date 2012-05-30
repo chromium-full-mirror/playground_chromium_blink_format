@@ -217,10 +217,9 @@ PassRefPtr<FilterEffect> SVGFEImageElement::build(SVGFilterBuilder*,
                                          preserveAspectRatio());
 }
 
-void SVGFEImageElement::collectSubresourceURLsFromAttributes(
+void SVGFEImageElement::addSubresourceAttributeURLs(
     ListHashSet<KURL>& urls) const {
-  SVGFilterPrimitiveStandardAttributes::collectSubresourceURLsFromAttributes(
-      urls);
+  SVGFilterPrimitiveStandardAttributes::addSubresourceAttributeURLs(urls);
 
   addSubresourceURL(urls, document()->completeURL(href()));
 }

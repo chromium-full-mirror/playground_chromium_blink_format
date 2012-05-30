@@ -327,9 +327,9 @@ bool HTMLImageElement::complete() const {
   return m_imageLoader.imageComplete();
 }
 
-void HTMLImageElement::collectSubresourceURLsFromAttributes(
+void HTMLImageElement::addSubresourceAttributeURLs(
     ListHashSet<KURL>& urls) const {
-  HTMLElement::collectSubresourceURLsFromAttributes(urls);
+  HTMLElement::addSubresourceAttributeURLs(urls);
 
   addSubresourceURL(urls, src());
   // FIXME: What about when the usemap attribute begins with "#"?

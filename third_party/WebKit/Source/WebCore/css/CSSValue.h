@@ -129,8 +129,8 @@ class CSSValue : public RefCounted<CSSValue> {
 
   PassRefPtr<CSSValue> cloneForCSSOM() const;
 
-  void collectSubresourceURLs(ListHashSet<KURL>&,
-                              const StyleSheetContents*) const;
+  void addSubresourceStyleURLs(ListHashSet<KURL>&,
+                               const StyleSheetContents*) const;
 
  protected:
   static const size_t ClassTypeBits = 5;

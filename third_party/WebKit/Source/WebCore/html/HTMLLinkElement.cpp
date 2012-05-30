@@ -433,9 +433,9 @@ String HTMLLinkElement::type() const {
   return getAttribute(typeAttr);
 }
 
-void HTMLLinkElement::collectSubresourceURLsFromAttributes(
+void HTMLLinkElement::addSubresourceAttributeURLs(
     ListHashSet<KURL>& urls) const {
-  HTMLElement::collectSubresourceURLsFromAttributes(urls);
+  HTMLElement::addSubresourceAttributeURLs(urls);
 
   // Favicons are handled by a special case in LegacyWebArchive::create()
   if (m_relAttribute.m_iconType != InvalidIcon)
@@ -449,7 +449,7 @@ void HTMLLinkElement::collectSubresourceURLsFromAttributes(
 
   // Walk the URLs linked by the linked-to stylesheet.
   if (CSSStyleSheet* styleSheet = const_cast<HTMLLinkElement*>(this)->sheet())
-    styleSheet->contents()->collectSubresourceURLs(urls);
+    styleSheet->contents()->addSubresourceStyleURLs(urls);
 }
 
 void HTMLLinkElement::addPendingSheet(PendingSheetType type) {

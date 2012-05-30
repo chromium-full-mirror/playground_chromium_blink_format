@@ -229,9 +229,9 @@ const QualifiedName& SVGImageElement::imageSourceAttributeName() const {
   return XLinkNames::hrefAttr;
 }
 
-void SVGImageElement::collectSubresourceURLsFromAttributes(
+void SVGImageElement::addSubresourceAttributeURLs(
     ListHashSet<KURL>& urls) const {
-  SVGStyledTransformableElement::collectSubresourceURLsFromAttributes(urls);
+  SVGStyledTransformableElement::addSubresourceAttributeURLs(urls);
 
   addSubresourceURL(urls, document()->completeURL(href()));
 }

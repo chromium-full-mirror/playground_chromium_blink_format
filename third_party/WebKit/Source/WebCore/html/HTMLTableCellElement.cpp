@@ -147,9 +147,9 @@ String HTMLTableCellElement::scope() const {
   return getAttribute(scopeAttr);
 }
 
-void HTMLTableCellElement::collectSubresourceURLsFromAttributes(
+void HTMLTableCellElement::addSubresourceAttributeURLs(
     ListHashSet<KURL>& urls) const {
-  HTMLTablePartElement::collectSubresourceURLsFromAttributes(urls);
+  HTMLTablePartElement::addSubresourceAttributeURLs(urls);
 
   addSubresourceURL(urls,
                     document()->completeURL(getAttribute(backgroundAttr)));

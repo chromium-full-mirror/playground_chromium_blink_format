@@ -79,7 +79,7 @@ class HTMLStyleElement : public HTMLElement, private StyleElement {
     StyleElement::startLoadingDynamicSheet(document());
   }
 
-  virtual void collectSubresourceURLsFromAttributes(ListHashSet<KURL>&) const;
+  virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
 
   virtual const AtomicString& media() const;
   virtual const AtomicString& type() const;

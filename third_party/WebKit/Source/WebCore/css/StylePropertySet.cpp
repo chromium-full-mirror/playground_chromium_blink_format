@@ -916,12 +916,12 @@ void StylePropertySet::merge(const StylePropertySet* other,
   }
 }
 
-void StylePropertySet::collectSubresourceURLs(
+void StylePropertySet::addSubresourceStyleURLs(
     ListHashSet<KURL>& urls,
     StyleSheetContents* contextStyleSheet) const {
   unsigned size = propertyCount();
   for (unsigned i = 0; i < size; ++i)
-    propertyAt(i).value()->collectSubresourceURLs(urls, contextStyleSheet);
+    propertyAt(i).value()->addSubresourceStyleURLs(urls, contextStyleSheet);
 }
 
 // This is the list of properties we want to copy in the copyBlockProperties()

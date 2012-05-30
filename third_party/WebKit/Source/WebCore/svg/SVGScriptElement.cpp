@@ -159,9 +159,9 @@ void SVGScriptElement::setType(const String& type) {
   m_type = type;
 }
 
-void SVGScriptElement::collectSubresourceURLsFromAttributes(
+void SVGScriptElement::addSubresourceAttributeURLs(
     ListHashSet<KURL>& urls) const {
-  SVGElement::collectSubresourceURLsFromAttributes(urls);
+  SVGElement::addSubresourceAttributeURLs(urls);
 
   addSubresourceURL(urls, document()->completeURL(href()));
 }
