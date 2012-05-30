@@ -68,7 +68,17 @@ static CalculationCategory unitCategory(CSSPrimitiveValue::UnitTypes type) {
 }
 
 String CSSCalcValue::customCssText() const {
-  return "";
+  StringBuilder result;
+
+  result.append("-webkit-calc");
+  String expression = m_expression->customCssText();
+  bool expressionHasSingleTerm = expression[0] != '(';
+  if (expressionHasSingleTerm)
+    result.append('(');
+  result.append(expression);
+  if (expressionHasSingleTerm)
+    result.append(')');
+  return result.toString();
 }
 
 double CSSCalcValue::clampToPermittedRange(double value) const {
@@ -98,7 +108,7 @@ class CSSCalcPrimitiveValue : public CSSCalcExpressionNode {
 
   virtual bool isZero() const { return !m_value->getDoubleValue(); }
 
-  virtual String cssText() const { return m_value->cssText(); }
+  virtual String customCssText() const { return m_value->cssText(); }
 
   virtual PassOwnPtr<CalcExpressionNode> toCalcValue(RenderStyle* style,
                                                      RenderStyle* rootStyle,
@@ -250,6 +260,19 @@ class CSSCalcBinaryOperation : public CSSCalcExpressionNode {
     const double rightValue = m_rightSide->computeLengthPx(
         currentStyle, rootStyle, multiplier, computingFontSize);
     return evaluate(leftValue, rightValue);
+  }
+
+  virtual String customCssText() const {
+    StringBuilder result;
+    result.append('(');
+    result.append(m_leftSide->customCssText());
+    result.append(' ');
+    result.append(static_cast<char>(m_operator));
+    result.append(' ');
+    result.append(m_rightSide->customCssText());
+    result.append(')');
+
+    return result.toString();
   }
 
  private:

@@ -68,6 +68,7 @@ class CSSCalcExpressionNode : public RefCounted<CSSCalcExpressionNode> {
                                  RenderStyle* rootStyle,
                                  double multiplier = 1.0,
                                  bool computingFontSize = false) const = 0;
+  virtual String customCssText() const = 0;
 
   CalculationCategory category() const { return m_category; }
   bool isInteger() const { return m_isInteger; }
