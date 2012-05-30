@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2009, 2010, 2011 Research In Motion Limited. All rights
+ * Copyright (C) 2009, 2010, 2011, 2012 Research In Motion Limited. All rights
  * reserved.
  *
  * This library is free software; you can redistribute it and/or
@@ -805,8 +805,8 @@ bool NetworkJob::sendRequestWithCredentials(
       // that.
       if (!m_handle->getInternal()->m_user.isEmpty() &&
           !m_handle->getInternal()->m_pass.isEmpty()) {
-        username = m_handle->getInternal()->m_user.utf8().data();
-        password = m_handle->getInternal()->m_pass.utf8().data();
+        username = m_handle->getInternal()->m_user;
+        password = m_handle->getInternal()->m_pass;
 
         // Prevent them from been used again if they are wrong.
         // If they are correct, they will the put into CredentialStorage.
