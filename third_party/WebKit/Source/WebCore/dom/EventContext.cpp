@@ -41,7 +41,10 @@ EventContext::EventContext(PassRefPtr<Node> node,
     : m_node(node),
       m_currentTarget(currentTarget),
       m_target(target),
-      m_relatedTarget(0) {}
+      m_relatedTarget(0) {
+  ASSERT(m_node);
+  ASSERT(!m_target || m_target->toNode() || accessible(m_target->toNode()));
+}
 
 void EventContext::handleLocalEvents(Event* event) const {
   event->setTarget(m_target.get());
