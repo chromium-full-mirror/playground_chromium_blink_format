@@ -49,11 +49,14 @@ class RenderMultiColumnBlock : public RenderBlock {
 
   virtual const char* renderName() const;
 
-  virtual bool recomputeLogicalWidth();
+  virtual bool recomputeLogicalWidth() OVERRIDE;
   virtual void checkForPaginationLogicalHeightChange(
       LayoutUnit& pageLogicalHeight,
       bool& pageLogicalHeightChanged,
       bool& hasSpecifiedPageLogicalHeight) OVERRIDE;
+  virtual bool relayoutForPagination(bool hasSpecifiedPageLogicalHeight,
+                                     LayoutUnit pageLogicalHeight,
+                                     LayoutStateMaintainer&) OVERRIDE;
 
   virtual void addChild(RenderObject* newChild,
                         RenderObject* beforeChild = 0) OVERRIDE;
