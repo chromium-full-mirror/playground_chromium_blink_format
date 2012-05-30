@@ -641,6 +641,9 @@ void DumpRenderTreeChrome::onFrameLoadFinished(void*,
   if (error)
     return;
 
+  if (!done && gLayoutTestController->dumpProgressFinishedCallback())
+    printf("postProgressFinishedNotification\n");
+
   if (!done && gLayoutTestController->dumpFrameLoadCallbacks()) {
     const String frameName(
         DumpRenderTreeSupportEfl::suitableDRTFrameName(frame));
