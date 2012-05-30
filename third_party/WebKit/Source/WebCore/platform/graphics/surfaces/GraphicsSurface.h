@@ -66,7 +66,9 @@ class GraphicsSurface : public RefCounted<GraphicsSurface> {
                        uint32_t texture,
                        const IntRect& targetRect,
                        const IntPoint& sourceOffset);
+  void copyFromFramebuffer(uint32_t fbo, const IntRect& sourceRect);
   uint32_t exportToken();
+  uint32_t getTextureID();
   PassOwnPtr<GraphicsContext> beginPaint(const IntRect&, LockOptions);
   PassRefPtr<Image> createReadOnlyImage(const IntRect&);
 
@@ -76,12 +78,14 @@ class GraphicsSurface : public RefCounted<GraphicsSurface> {
   uint32_t platformExport();
   void platformDestroy();
 
+  uint32_t platformGetTextureID();
   char* platformLock(const IntRect&, int* stride, LockOptions);
   void platformUnlock();
   void platformCopyToGLTexture(uint32_t target,
                                uint32_t texture,
                                const IntRect&,
                                const IntPoint&);
+  void platformCopyFromFramebuffer(uint32_t fbo, const IntRect& sourceRect);
 
   PassOwnPtr<GraphicsContext> platformBeginPaint(const IntSize&,
                                                  char* bits,

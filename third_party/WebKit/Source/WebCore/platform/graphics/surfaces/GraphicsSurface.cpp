@@ -47,6 +47,10 @@ uint32_t GraphicsSurface::exportToken() {
   return platformExport();
 }
 
+uint32_t GraphicsSurface::getTextureID() {
+  return platformGetTextureID();
+}
+
 PassOwnPtr<GraphicsContext> GraphicsSurface::beginPaint(
     const IntRect& rect,
     LockOptions lockOptions) {
@@ -62,6 +66,11 @@ void GraphicsSurface::copyToGLTexture(uint32_t target,
                                       const IntRect& targetRect,
                                       const IntPoint& offset) {
   platformCopyToGLTexture(target, texture, targetRect, offset);
+}
+
+void GraphicsSurface::copyFromFramebuffer(uint32_t fbo,
+                                          const IntRect& sourceRect) {
+  platformCopyFromFramebuffer(fbo, sourceRect);
 }
 
 GraphicsSurface::GraphicsSurface(const IntSize& size, Flags flags)
