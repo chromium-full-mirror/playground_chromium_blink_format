@@ -487,7 +487,7 @@ void WebContext::postMessageToInjectedBundle(const String& messageName,
                                              APIObject* messageBody) {
   if (!m_process || !m_process->canSendMessage()) {
     m_pendingMessagesToPostToInjectedBundle.append(
-        make_pair(messageName, messageBody));
+        std::make_pair(messageName, messageBody));
     return;
   }
 

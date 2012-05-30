@@ -127,12 +127,12 @@ pair<Image*, float> CachedImage::brokenImage(float deviceScaleFactor) const {
     DEFINE_STATIC_LOCAL(
         Image*, brokenImageHiRes,
         (Image::loadPlatformResource("missingImage@2x").leakRef()));
-    return make_pair(brokenImageHiRes, 2);
+    return std::make_pair(brokenImageHiRes, 2);
   }
 
   DEFINE_STATIC_LOCAL(Image*, brokenImageLoRes,
                       (Image::loadPlatformResource("missingImage").leakRef()));
-  return make_pair(brokenImageLoRes, 1);
+  return std::make_pair(brokenImageLoRes, 1);
 }
 
 bool CachedImage::willPaintBrokenImage() const {

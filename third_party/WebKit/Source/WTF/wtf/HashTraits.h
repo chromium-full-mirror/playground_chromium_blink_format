@@ -231,21 +231,22 @@ inline bool isHashTraitsEmptyValue(const T& value) {
 
 template <typename FirstTraitsArg, typename SecondTraitsArg>
 struct PairHashTraits
-    : GenericHashTraits<pair<typename FirstTraitsArg::TraitType,
-                             typename SecondTraitsArg::TraitType>> {
+    : GenericHashTraits<std::pair<typename FirstTraitsArg::TraitType,
+                                  typename SecondTraitsArg::TraitType>> {
   typedef FirstTraitsArg FirstTraits;
   typedef SecondTraitsArg SecondTraits;
-  typedef pair<typename FirstTraits::TraitType,
-               typename SecondTraits::TraitType>
+  typedef std::pair<typename FirstTraits::TraitType,
+                    typename SecondTraits::TraitType>
       TraitType;
-  typedef pair<typename FirstTraits::EmptyValueType,
-               typename SecondTraits::EmptyValueType>
+  typedef std::pair<typename FirstTraits::EmptyValueType,
+                    typename SecondTraits::EmptyValueType>
       EmptyValueType;
 
   static const bool emptyValueIsZero =
       FirstTraits::emptyValueIsZero && SecondTraits::emptyValueIsZero;
   static EmptyValueType emptyValue() {
-    return make_pair(FirstTraits::emptyValue(), SecondTraits::emptyValue());
+    return std::make_pair(FirstTraits::emptyValue(),
+                          SecondTraits::emptyValue());
   }
 
   static const bool needsDestruction =
@@ -262,7 +263,7 @@ struct PairHashTraits
 };
 
 template <typename First, typename Second>
-struct HashTraits<pair<First, Second>>
+struct HashTraits<std::pair<First, Second>>
     : public PairHashTraits<HashTraits<First>, HashTraits<Second>> {};
 
 }  // namespace WTF

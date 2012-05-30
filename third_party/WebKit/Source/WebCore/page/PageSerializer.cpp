@@ -76,7 +76,7 @@ static bool isCharsetSpecifyingNode(Node* node) {
       // FIXME: We should deal appropriately with the attribute if they have a
       // namespace.
       attributes.append(
-          make_pair(item->name().toString(), item->value().string()));
+          std::make_pair(item->name().toString(), item->value().string()));
     }
   }
   TextEncoding textEncoding =
