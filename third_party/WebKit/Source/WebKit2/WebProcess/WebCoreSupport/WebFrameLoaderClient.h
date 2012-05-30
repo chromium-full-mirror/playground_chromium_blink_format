@@ -28,6 +28,12 @@
 
 #include <WebCore/FrameLoaderClient.h>
 
+namespace WebCore {
+#if ENABLE(WEB_INTENTS)
+class IntentRequest;
+#endif
+}
+
 namespace WebKit {
 
 class PluginView;
@@ -327,6 +333,10 @@ class WebFrameLoaderClient : public WebCore::FrameLoaderClient {
                                    const WebCore::ResourceResponse&,
                                    const unsigned char* data,
                                    unsigned long long length) OVERRIDE;
+#endif
+
+#if ENABLE(WEB_INTENTS)
+  virtual void dispatchIntent(PassRefPtr<WebCore::IntentRequest>) OVERRIDE;
 #endif
 
   virtual bool shouldUsePluginDocument(

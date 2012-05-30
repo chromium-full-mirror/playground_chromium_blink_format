@@ -191,6 +191,12 @@ class WebChromeClient : public WebCore::ChromeClient {
                                        const WebCore::IntRect&,
                                        const WebCore::IntRect&) OVERRIDE;
 
+#if ENABLE(INPUT_TYPE_COLOR)
+  virtual PassOwnPtr<WebCore::ColorChooser> createColorChooser(
+      WebCore::ColorChooserClient*,
+      const WebCore::Color&) OVERRIDE;
+#endif
+
   virtual void runOpenPanel(WebCore::Frame*,
                             PassRefPtr<WebCore::FileChooser>) OVERRIDE;
   virtual void loadIconForFiles(const Vector<String>&,
@@ -254,6 +260,13 @@ class WebChromeClient : public WebCore::ChromeClient {
 
   virtual void numWheelEventHandlersChanged(unsigned) OVERRIDE;
   virtual void numTouchEventHandlersChanged(unsigned) OVERRIDE {}
+
+#if ENABLE(REGISTER_PROTOCOL_HANDLER)
+  virtual void registerProtocolHandler(const String& scheme,
+                                       const String& baseURL,
+                                       const String& url,
+                                       const String& title) OVERRIDE {}
+#endif
 
   String m_cachedToolTip;
   mutable RefPtr<WebFrame> m_cachedFrameSetLargestFrame;
