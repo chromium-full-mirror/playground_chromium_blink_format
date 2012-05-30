@@ -4653,11 +4653,11 @@ LayoutRect RenderBox::layoutOverflowRectForPropagation(
 }
 
 LayoutUnit RenderBox::offsetLeft() const {
-  return offsetTopLeft(topLeftLocation()).x();
+  return adjustedPositionRelativeToOffsetParent(topLeftLocation()).x();
 }
 
 LayoutUnit RenderBox::offsetTop() const {
-  return offsetTopLeft(topLeftLocation()).y();
+  return adjustedPositionRelativeToOffsetParent(topLeftLocation()).y();
 }
 
 LayoutPoint RenderBox::flipForWritingModeForChild(
