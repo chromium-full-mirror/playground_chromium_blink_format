@@ -284,7 +284,7 @@ int ProcessingInstruction::maxCharacterOffset() const {
   return static_cast<int>(m_data.length());
 }
 
-void ProcessingInstruction::addSubresourceAttributeURLs(
+void ProcessingInstruction::collectSubresourceURLsFromAttributes(
     ListHashSet<KURL>& urls) const {
   if (!sheet())
     return;

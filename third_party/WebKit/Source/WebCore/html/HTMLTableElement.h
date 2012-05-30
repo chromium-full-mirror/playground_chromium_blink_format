@@ -81,7 +81,7 @@ class HTMLTableElement : public HTMLElement {
   // frame and rules attributes.
   virtual StylePropertySet* additionalAttributeStyle() OVERRIDE;
 
-  virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
+  virtual void collectSubresourceURLsFromAttributes(ListHashSet<KURL>&) const;
 
   enum TableRules {
     UnsetRules,

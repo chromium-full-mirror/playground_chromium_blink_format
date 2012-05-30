@@ -61,7 +61,7 @@ class SVGScriptElement : public SVGElement,
   virtual bool isURLAttribute(const Attribute&) const OVERRIDE;
   virtual void finishParsingChildren();
 
-  virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
+  virtual void collectSubresourceURLsFromAttributes(ListHashSet<KURL>&) const;
 
   virtual bool haveLoadedRequiredResources() {
     return SVGExternalResourcesRequired::haveLoadedRequiredResources();

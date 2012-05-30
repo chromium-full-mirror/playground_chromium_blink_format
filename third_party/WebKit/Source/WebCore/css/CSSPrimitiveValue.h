@@ -361,8 +361,8 @@ class CSSPrimitiveValue : public CSSValue {
 
   bool isQuirkValue() { return m_isQuirkValue; }
 
-  void addSubresourceStyleURLs(ListHashSet<KURL>&,
-                               const StyleSheetContents*) const;
+  void collectSubresourceURLs(ListHashSet<KURL>&,
+                              const StyleSheetContents*) const;
 
   Length viewportPercentageLength();
 

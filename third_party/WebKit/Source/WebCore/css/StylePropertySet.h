@@ -97,8 +97,8 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
     return static_cast<CSSParserMode>(m_cssParserMode);
   }
 
-  void addSubresourceStyleURLs(ListHashSet<KURL>&,
-                               StyleSheetContents* contextStyleSheet) const;
+  void collectSubresourceURLs(ListHashSet<KURL>&,
+                              StyleSheetContents* contextStyleSheet) const;
 
   PassRefPtr<StylePropertySet> copy() const;
 

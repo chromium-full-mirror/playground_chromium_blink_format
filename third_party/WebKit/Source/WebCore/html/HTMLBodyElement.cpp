@@ -346,9 +346,9 @@ int HTMLBodyElement::scrollWidth() {
   return view ? adjustForZoom(view->contentsWidth(), document) : 0;
 }
 
-void HTMLBodyElement::addSubresourceAttributeURLs(
+void HTMLBodyElement::collectSubresourceURLsFromAttributes(
     ListHashSet<KURL>& urls) const {
-  HTMLElement::addSubresourceAttributeURLs(urls);
+  HTMLElement::collectSubresourceURLsFromAttributes(urls);
 
   addSubresourceURL(urls,
                     document()->completeURL(getAttribute(backgroundAttr)));

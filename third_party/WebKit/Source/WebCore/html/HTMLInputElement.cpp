@@ -1334,9 +1334,9 @@ void HTMLInputElement::didMoveToNewDocument(Document* oldDocument) {
   HTMLTextFormControlElement::didMoveToNewDocument(oldDocument);
 }
 
-void HTMLInputElement::addSubresourceAttributeURLs(
+void HTMLInputElement::collectSubresourceURLsFromAttributes(
     ListHashSet<KURL>& urls) const {
-  HTMLTextFormControlElement::addSubresourceAttributeURLs(urls);
+  HTMLTextFormControlElement::collectSubresourceURLsFromAttributes(urls);
 
   addSubresourceURL(urls, src());
 }

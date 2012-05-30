@@ -119,9 +119,9 @@ KURL HTMLScriptElement::src() const {
   return document()->completeURL(sourceAttributeValue());
 }
 
-void HTMLScriptElement::addSubresourceAttributeURLs(
+void HTMLScriptElement::collectSubresourceURLsFromAttributes(
     ListHashSet<KURL>& urls) const {
-  HTMLElement::addSubresourceAttributeURLs(urls);
+  HTMLElement::collectSubresourceURLsFromAttributes(urls);
 
   addSubresourceURL(urls, src());
 }

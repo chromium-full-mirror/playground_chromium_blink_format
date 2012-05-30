@@ -605,9 +605,9 @@ String HTMLTableElement::summary() const {
   return getAttribute(summaryAttr);
 }
 
-void HTMLTableElement::addSubresourceAttributeURLs(
+void HTMLTableElement::collectSubresourceURLsFromAttributes(
     ListHashSet<KURL>& urls) const {
-  HTMLElement::addSubresourceAttributeURLs(urls);
+  HTMLElement::collectSubresourceURLsFromAttributes(urls);
 
   addSubresourceURL(urls,
                     document()->completeURL(getAttribute(backgroundAttr)));

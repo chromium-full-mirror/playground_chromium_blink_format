@@ -62,8 +62,8 @@ class CSSValueList : public CSSValue {
 
   String customCssText() const;
 
-  void addSubresourceStyleURLs(ListHashSet<KURL>&,
-                               const StyleSheetContents*) const;
+  void collectSubresourceURLs(ListHashSet<KURL>&,
+                              const StyleSheetContents*) const;
 
   PassRefPtr<CSSValueList> cloneForCSSOM() const;
 
