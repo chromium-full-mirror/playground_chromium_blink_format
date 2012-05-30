@@ -87,7 +87,11 @@ NonSharedCharacterBreakIterator::NonSharedCharacterBreakIterator(
                                        m_iterator, 0);
   if (!createdIterator)
     m_iterator = new TextBreakIterator();
-  setUpIterator(*m_iterator, QTextBoundaryFinder::Grapheme, buffer, length);
+  if (!setUpIterator(*m_iterator, QTextBoundaryFinder::Grapheme, buffer,
+                     length)) {
+    delete m_iterator;
+    m_iterator = 0;
+  }
 }
 
 NonSharedCharacterBreakIterator::~NonSharedCharacterBreakIterator() {
