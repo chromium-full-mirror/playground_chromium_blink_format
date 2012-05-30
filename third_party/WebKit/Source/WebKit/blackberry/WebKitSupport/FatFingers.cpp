@@ -572,8 +572,13 @@ void FatFingers::getNodesFromRect(
 
   HitTestRequest request(HitTestRequest::ReadOnly | HitTestRequest::Active |
                          HitTestRequest::IgnoreClipping);
+  // The user functions checkForText() and findIntersectingRegions() uses the
+  // Node.wholeText() to checkFingerIntersection()
+  // not the text in its shadow tree.
+  ShadowContentFilterPolicy allowShadow =
+      m_targetType == Text ? DoNotAllowShadowContent : AllowShadowContent;
   HitTestResult result(contentPos, topPadding, rightPadding, bottomPadding,
-                       leftPadding, HitTestShadowDOM);
+                       leftPadding, allowShadow);
 
   document->renderView()->layer()->hitTest(request, result);
   intersectedNodes = result.rectBasedTestResult();
