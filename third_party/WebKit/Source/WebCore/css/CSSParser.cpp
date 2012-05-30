@@ -767,14 +767,14 @@ static inline bool isValidKeywordPropertyAndValue(
       break;
     case CSSPropertyWebkitFlexLinePack:
       if (valueID == CSSValueStart || valueID == CSSValueEnd ||
-          valueID == CSSValueCenter || valueID == CSSValueJustify ||
-          valueID == CSSValueDistribute || valueID == CSSValueStretch)
+          valueID == CSSValueCenter || valueID == CSSValueSpaceBetween ||
+          valueID == CSSValueSpaceAround || valueID == CSSValueStretch)
         return true;
       break;
     case CSSPropertyWebkitFlexPack:
       if (valueID == CSSValueStart || valueID == CSSValueEnd ||
-          valueID == CSSValueCenter || valueID == CSSValueJustify ||
-          valueID == CSSValueDistribute)
+          valueID == CSSValueCenter || valueID == CSSValueSpaceBetween ||
+          valueID == CSSValueSpaceAround)
         return true;
       break;
     case CSSPropertyWebkitFlexWrap:
