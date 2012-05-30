@@ -4718,7 +4718,7 @@ LayoutUnit RenderBlock::logicalLeftOffsetForLine(
       *heightRemaining = 1;
 
     FloatIntervalSearchAdapter<FloatingObject::FloatLeft> adapter(
-        this, logicalTop, left, heightRemaining);
+        this, roundToInt(logicalTop), left, heightRemaining);
     m_floatingObjects->placedFloatsTree().allOverlapsWithAdapter(adapter);
   }
 
@@ -4783,7 +4783,7 @@ LayoutUnit RenderBlock::logicalRightOffsetForLine(
 
     LayoutUnit rightFloatOffset = fixedOffset;
     FloatIntervalSearchAdapter<FloatingObject::FloatRight> adapter(
-        this, logicalTop, rightFloatOffset, heightRemaining);
+        this, roundToInt(logicalTop), rightFloatOffset, heightRemaining);
     m_floatingObjects->placedFloatsTree().allOverlapsWithAdapter(adapter);
     right = min(right, rightFloatOffset);
   }
