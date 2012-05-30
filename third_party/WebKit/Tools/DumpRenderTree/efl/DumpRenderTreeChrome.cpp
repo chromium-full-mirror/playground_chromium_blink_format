@@ -788,7 +788,10 @@ void DumpRenderTreeChrome::onFrameIntentNew(void*,
   printf("Received Web Intent: action=%s type=%s\n",
          ewk_intent_action_get(intent), ewk_intent_type_get(intent));
 
-  // TODO: Display number of ports once Ewk_Intent exposes this information.
+  const MessagePortChannelArray* messagePorts =
+      DumpRenderTreeSupportEfl::intentMessagePorts(intent);
+  if (messagePorts)
+    printf("Have %d ports\n", static_cast<int>(messagePorts->size()));
 
   const char* service = ewk_intent_service_get(intent);
   if (service && strcmp(service, ""))
