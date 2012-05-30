@@ -32,6 +32,7 @@
 #if ENABLE(INDEXED_DATABASE)
 
 #include "ActiveDOMObject.h"
+#include "DOMError.h"
 #include "DOMStringList.h"
 #include "Event.h"
 #include "EventListener.h"
@@ -57,6 +58,7 @@ class IDBRequest : public IDBCallbacks,
 
   PassRefPtr<IDBAny> result(ExceptionCode&) const;
   unsigned short errorCode(ExceptionCode&) const;
+  PassRefPtr<DOMError> error(ExceptionCode&) const;
   String webkitErrorMessage(ExceptionCode&) const;
   PassRefPtr<IDBAny> source() const;
   PassRefPtr<IDBTransaction> transaction() const;
@@ -118,6 +120,7 @@ class IDBRequest : public IDBCallbacks,
   RefPtr<IDBAny> m_result;
   unsigned short m_errorCode;
   String m_errorMessage;
+  RefPtr<DOMError> m_error;
 
  private:
   // EventTarget

@@ -29,6 +29,7 @@
 #if ENABLE(INDEXED_DATABASE)
 
 #include "ActiveDOMObject.h"
+#include "DOMError.h"
 #include "DOMStringList.h"
 #include "Event.h"
 #include "EventListener.h"
@@ -71,6 +72,9 @@ class IDBTransaction : public IDBTransactionCallbacks,
 
   const String& mode() const;
   IDBDatabase* db() const;
+  PassRefPtr<DOMError> error(ExceptionCode&) const;
+  void setError(PassRefPtr<DOMError>);
+
   PassRefPtr<IDBObjectStore> objectStore(const String& name, ExceptionCode&);
   void abort();
 
@@ -137,6 +141,7 @@ class IDBTransaction : public IDBTransactionCallbacks,
                                // or allow any new requests? If not, we're
                                // finished.
   bool m_contextStopped;
+  RefPtr<DOMError> m_error;
 
   ListHashSet<IDBRequest*> m_childRequests;
 
