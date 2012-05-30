@@ -61,6 +61,7 @@ class FileInputType : public BaseClickableWithKeyInputType,
   virtual bool canSetStringValue() const OVERRIDE;
   virtual bool canChangeFromAnotherType() const OVERRIDE;
   virtual FileList* files() OVERRIDE;
+  virtual void setFiles(PassRefPtr<FileList>) OVERRIDE;
   virtual bool canSetValue(const String&) OVERRIDE;
   virtual bool getTypeSpecificValue(String&) OVERRIDE;  // Checked first, before
                                                         // internal storage or
@@ -81,7 +82,6 @@ class FileInputType : public BaseClickableWithKeyInputType,
   // FileIconLoaderClient implementation.
   virtual void updateRendering(PassRefPtr<Icon>) OVERRIDE;
 
-  void setFiles(PassRefPtr<FileList>);
   PassRefPtr<FileList> createFileList(
       const Vector<FileChooserFileInfo>& files) const;
 #if ENABLE(DIRECTORY_UPLOAD)
