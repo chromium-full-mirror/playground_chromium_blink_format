@@ -236,6 +236,15 @@ void InjectedBundle::setFrameFlatteningEnabled(WebPageGroupProxy* pageGroup,
     (*iter)->settings()->setFrameFlatteningEnabled(enabled);
 }
 
+void InjectedBundle::setPluginsEnabled(WebPageGroupProxy* pageGroup,
+                                       bool enabled) {
+  const HashSet<Page*>& pages =
+      PageGroup::pageGroup(pageGroup->identifier())->pages();
+  for (HashSet<Page*>::iterator iter = pages.begin(); iter != pages.end();
+       ++iter)
+    (*iter)->settings()->setPluginsEnabled(enabled);
+}
+
 void InjectedBundle::setGeoLocationPermission(WebPageGroupProxy* pageGroup,
                                               bool enabled) {
 #if ENABLE(GEOLOCATION)

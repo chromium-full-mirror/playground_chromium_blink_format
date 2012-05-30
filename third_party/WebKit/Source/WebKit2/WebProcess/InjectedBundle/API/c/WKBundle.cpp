@@ -187,6 +187,12 @@ void WKBundleSetFrameFlatteningEnabled(WKBundleRef bundleRef,
   toImpl(bundleRef)->setFrameFlatteningEnabled(toImpl(pageGroupRef), enabled);
 }
 
+void WKBundleSetPluginsEnabled(WKBundleRef bundleRef,
+                               WKBundlePageGroupRef pageGroupRef,
+                               bool enabled) {
+  toImpl(bundleRef)->setPluginsEnabled(toImpl(pageGroupRef), enabled);
+}
+
 void WKBundleSetGeolocationPermission(WKBundleRef bundleRef,
                                       WKBundlePageGroupRef pageGroupRef,
                                       bool enabled) {

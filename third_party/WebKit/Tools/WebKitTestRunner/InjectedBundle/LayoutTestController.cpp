@@ -404,6 +404,11 @@ void LayoutTestController::setFrameFlatteningEnabled(bool enabled) {
                                     enabled);
 }
 
+void LayoutTestController::setPluginsEnabled(bool enabled) {
+  WKBundleSetPluginsEnabled(InjectedBundle::shared().bundle(),
+                            InjectedBundle::shared().pageGroup(), enabled);
+}
+
 void LayoutTestController::setGeolocationPermission(bool enabled) {
   WKBundleSetGeolocationPermission(InjectedBundle::shared().bundle(),
                                    InjectedBundle::shared().pageGroup(),
