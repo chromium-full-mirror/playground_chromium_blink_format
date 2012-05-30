@@ -154,9 +154,9 @@ QtViewportInteractionEngine::QtViewportInteractionEngine(
       m_zoomOutScale(0.0) {
   reset();
 
-  connect(m_pageItem, SIGNAL(widthChanged()), SLOT(pageSizeChanged()),
+  connect(m_pageItem, SIGNAL(widthChanged()), SLOT(pageItemSizeChanged()),
           Qt::DirectConnection);
-  connect(m_pageItem, SIGNAL(heightChanged()), SLOT(pageSizeChanged()),
+  connect(m_pageItem, SIGNAL(heightChanged()), SLOT(pageItemSizeChanged()),
           Qt::DirectConnection);
   connect(m_viewportItem, SIGNAL(movementStarted()), SLOT(flickMoveStarted()),
           Qt::DirectConnection);
