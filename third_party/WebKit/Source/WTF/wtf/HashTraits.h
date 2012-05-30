@@ -37,9 +37,6 @@ class OwnPtr;
 template <typename T>
 class PassOwnPtr;
 
-using std::pair;
-using std::make_pair;
-
 template <typename T>
 struct HashTraits;
 
