@@ -67,7 +67,6 @@ class ShadowRoot : public DocumentFragment,
   void recalcShadowTreeStyle(StyleChange);
 
   InsertionPoint* insertionPointFor(Node*) const;
-  void hostChildrenChanged();
 
   virtual bool applyAuthorStyles() const OVERRIDE;
   void setApplyAuthorStyles(bool);
@@ -98,10 +97,13 @@ class ShadowRoot : public DocumentFragment,
  private:
   ShadowRoot(Document*);
   virtual ~ShadowRoot();
-
   virtual String nodeName() const;
   virtual PassRefPtr<Node> cloneNode(bool deep);
   virtual bool childTypeAllowed(NodeType) const;
+  virtual void childrenChanged(bool changedByParser,
+                               Node* beforeChange,
+                               Node* afterChange,
+                               int childCountDelta) OVERRIDE;
 
   ShadowRoot* m_prev;
   ShadowRoot* m_next;

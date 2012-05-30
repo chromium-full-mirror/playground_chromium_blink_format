@@ -127,8 +127,10 @@ Element::~Element() {
   }
 #endif
 
-  if (shadow())
+  if (ElementShadow* elementShadow = shadow()) {
+    elementShadow->removeAllShadowRoots();
     rareData()->m_shadow.clear();
+  }
 
   if (hasAttrList()) {
     ASSERT(m_attributeData);
@@ -1388,7 +1390,7 @@ void Element::childrenChanged(bool changedByParser,
                                 afterChange, childCountDelta);
 
   if (ElementShadow* shadow = this->shadow())
-    shadow->hostChildrenChanged();
+    shadow->invalidateDistribution();
 }
 
 void Element::beginParsingChildren() {

@@ -52,6 +52,7 @@ class ElementShadow {
   ShadowRoot* youngestShadowRoot() const;
   ShadowRoot* oldestShadowRoot() const;
 
+  void removeAllShadowRoots();
   void addShadowRoot(Element* shadowHost,
                      PassRefPtr<ShadowRoot>,
                      ExceptionCode&);
@@ -62,9 +63,9 @@ class ElementShadow {
   bool childNeedsStyleRecalc();
   bool needsStyleRecalc();
   void recalcStyle(Node::StyleChange);
-  void setNeedsRedistributing();
-  bool needsRedistributing();
-  void hostChildrenChanged();
+
+  void ensureDistribution();
+  void invalidateDistribution();
 
   InsertionPoint* insertionPointFor(const Node*) const;
 
@@ -72,8 +73,7 @@ class ElementShadow {
   const ContentDistributor& distributor() const;
 
  private:
-  void removeAllShadowRoots();
-  void reattachHostChildrenAndShadow();
+  void invalidateDistribution(Element* host);
 
   DoublyLinkedList<ShadowRoot> m_shadowRoots;
   ContentDistributor m_distributor;
