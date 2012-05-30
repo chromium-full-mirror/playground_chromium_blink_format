@@ -1127,6 +1127,7 @@ void CodeBlock::dump(ExecState* exec,
     }
     case op_method_check: {
       dataLog("[%4d] method_check", location);
+#if ENABLE(JIT)
       if (numberOfMethodCallLinkInfos()) {
         MethodCallLinkInfo& methodCall = getMethodCallLinkInfo(location);
         dataLog(" jit(");
@@ -1154,6 +1155,7 @@ void CodeBlock::dump(ExecState* exec,
         }
         dataLog(")");
       }
+#endif
       dataLog("\n");
       ++it;
       printGetByIdOp(exec, location, it);
