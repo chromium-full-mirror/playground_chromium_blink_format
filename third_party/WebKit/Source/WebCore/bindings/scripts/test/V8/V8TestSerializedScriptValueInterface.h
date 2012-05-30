@@ -69,7 +69,7 @@ v8::Handle<v8::Object> V8TestSerializedScriptValueInterface::wrap(
 inline v8::Handle<v8::Value> toV8(TestSerializedScriptValueInterface* impl,
                                   v8::Isolate* isolate = 0) {
   if (!impl)
-    return v8Null(isolate);
+    return v8NullWithCheck(isolate);
   return V8TestSerializedScriptValueInterface::wrap(impl, isolate);
 }
 inline v8::Handle<v8::Value> toV8(
