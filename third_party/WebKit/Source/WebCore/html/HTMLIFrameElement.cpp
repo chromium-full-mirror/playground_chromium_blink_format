@@ -127,8 +127,7 @@ void HTMLIFrameElement::removedFrom(ContainerNode* insertionPoint) {
 
 bool HTMLIFrameElement::shouldDisplaySeamlessly() const {
   return contentDocument() &&
-         contentDocument()->mayDisplaySeamlessWithParent() &&
-         hasAttribute(seamlessAttr);
+         contentDocument()->shouldDisplaySeamlesslyWithParent();
 }
 
 void HTMLIFrameElement::didRecalcStyle(StyleChange styleChange) {
