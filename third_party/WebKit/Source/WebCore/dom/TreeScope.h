@@ -117,6 +117,8 @@ inline bool TreeScope::containsMultipleElementsWithId(
   return m_elementsById.containsMultiple(id.impl());
 }
 
+TreeScope* commonTreeScope(Node*, Node*);
+
 }  // namespace WebCore
 
 #endif  // TreeScope_h
