@@ -33,16 +33,29 @@
 
 namespace WebCore {
 
-const int transformNameSize = 22;
-const char* const transformName[transformNameSize] = {
-    "",           "translate",   "translateX",
-    "translateY", "rotate",      "scale",
-    "scaleX",     "scaleY",      "skew",
-    "skewX",      "skewY",       "matrix",
-    "translateZ", "translate3d", "rotateX",
-    "rotateY",    "rotateZ",     "rotate3d",
-    "scaleZ",     "scale3d",     "perspective",
-    "matrix3d"};
+// These names must be kept in sync with TransformOperationType.
+const char* const transformName[] = {0,
+                                     "translate",
+                                     "translateX",
+                                     "translateY",
+                                     "rotate",
+                                     "scale",
+                                     "scaleX",
+                                     "scaleY",
+                                     "skew",
+                                     "skewX",
+                                     "skewY",
+                                     "matrix",
+                                     "translateZ",
+                                     "translate3d",
+                                     "rotateX",
+                                     "rotateY",
+                                     "rotateZ",
+                                     "rotate3d",
+                                     "scaleZ",
+                                     "scale3d",
+                                     "perspective",
+                                     "matrix3d"};
 
 WebKitCSSTransformValue::WebKitCSSTransformValue(TransformOperationType op)
     : CSSValueList(WebKitCSSTransformClass, CommaSeparator), m_type(op) {}
@@ -50,7 +63,7 @@ WebKitCSSTransformValue::WebKitCSSTransformValue(TransformOperationType op)
 String WebKitCSSTransformValue::customCssText() const {
   StringBuilder result;
   if (m_type != UnknownTransformOperation) {
-    ASSERT(m_type < transformNameSize);
+    ASSERT(static_cast<size_t>(m_type) < WTF_ARRAY_LENGTH(transformName));
     result.append(transformName[m_type]);
     result.append('(');
     result.append(CSSValueList::customCssText());
