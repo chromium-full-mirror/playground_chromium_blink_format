@@ -1297,7 +1297,7 @@ PassOwnPtr<MediaQuery> CSSParser::parseMediaQuery(const String& string) {
 static inline void filterProperties(
     bool important,
     const CSSParser::ParsedPropertyVector& input,
-    StylePropertyVector& output,
+    Vector<CSSProperty, 256>& output,
     size_t& unusedEntries,
     BitArray<numCSSProperties>& seenProperties) {
   // Add properties in reverse order so that highest priority definitions are
@@ -1317,7 +1317,7 @@ static inline void filterProperties(
 PassRefPtr<StylePropertySet> CSSParser::createStylePropertySet() {
   BitArray<numCSSProperties> seenProperties;
   size_t unusedEntries = m_parsedProperties.size();
-  StylePropertyVector results = Vector<CSSProperty>(unusedEntries);
+  Vector<CSSProperty, 256> results(unusedEntries);
 
   // Important properties have higher priority, so add them first. Duplicate
   // definitions can then be ignored when found.
@@ -1329,7 +1329,8 @@ PassRefPtr<StylePropertySet> CSSParser::createStylePropertySet() {
   if (unusedEntries)
     results.remove(0, unusedEntries);
 
-  return StylePropertySet::createImmutable(results, m_context.mode);
+  return StylePropertySet::createImmutable(results.data(), results.size(),
+                                           m_context.mode);
 }
 
 void CSSParser::addProperty(CSSPropertyID propId,
