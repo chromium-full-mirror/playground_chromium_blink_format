@@ -354,6 +354,7 @@ class BLACKBERRY_EXPORT WebPageClient {
   virtual void downloadRequested(Platform::FilterStream*,
                                  const WebString& suggestedFilename) = 0;
 
+  virtual int fullscreenStart() = 0;
   virtual int fullscreenStart(const char* contextName,
                               Platform::Graphics::Window*,
                               unsigned x,
