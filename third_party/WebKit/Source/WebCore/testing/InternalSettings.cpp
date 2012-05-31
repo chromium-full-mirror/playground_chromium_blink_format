@@ -110,7 +110,8 @@ InternalSettings::InternalSettings(Frame* frame)
           page()->inspectorController()->profilerEnabled())
 #endif
       ,
-      m_originalWindowFocusRestricted(settings()->windowFocusRestricted()) {
+      m_originalWindowFocusRestricted(settings()->windowFocusRestricted()),
+      m_originalDeviceSupportsTouch(settings()->deviceSupportsTouch()) {
 }
 
 void InternalSettings::restoreTo(Settings* settings) {
@@ -132,6 +133,7 @@ void InternalSettings::restoreTo(Settings* settings) {
         m_originalJavaScriptProfilingEnabled);
 #endif
   settings->setWindowFocusRestricted(m_originalWindowFocusRestricted);
+  settings->setDeviceSupportsTouch(m_originalDeviceSupportsTouch);
 }
 
 Settings* InternalSettings::settings() const {
@@ -269,6 +271,11 @@ void InternalSettings::setTouchEventEmulationEnabled(bool enabled,
   UNUSED_PARAM(enabled);
   UNUSED_PARAM(ec);
 #endif
+}
+
+void InternalSettings::setDeviceSupportsTouch(bool enabled, ExceptionCode& ec) {
+  InternalSettingsGuardForSettings();
+  settings()->setDeviceSupportsTouch(enabled);
 }
 
 typedef void (Settings::*SetFontFamilyFunction)(const AtomicString&,

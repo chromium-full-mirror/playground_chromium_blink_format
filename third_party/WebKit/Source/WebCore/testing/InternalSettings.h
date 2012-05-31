@@ -66,6 +66,7 @@ class InternalSettings : public RefCounted<InternalSettings>,
   void setPageScaleFactor(float scaleFactor, int x, int y, ExceptionCode&);
   void setPerTileDrawingEnabled(bool enabled, ExceptionCode&);
   void setTouchEventEmulationEnabled(bool enabled, ExceptionCode&);
+  void setDeviceSupportsTouch(bool enabled, ExceptionCode&);
   void setShadowDOMEnabled(bool enabled, ExceptionCode&);
   void setStandardFontFamily(const String& family,
                              const String& script,
@@ -121,6 +122,7 @@ class InternalSettings : public RefCounted<InternalSettings>,
   bool m_originalJavaScriptProfilingEnabled;
 #endif
   bool m_originalWindowFocusRestricted;
+  bool m_originalDeviceSupportsTouch;
 };
 
 }  // namespace WebCore
