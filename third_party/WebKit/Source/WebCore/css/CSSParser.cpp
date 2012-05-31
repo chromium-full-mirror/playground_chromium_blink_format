@@ -9761,6 +9761,15 @@ void CSSParser::addNamespace(const AtomicString& prefix,
     m_defaultNamespace = uri;
 }
 
+QualifiedName CSSParser::determineNameInNamespace(
+    const AtomicString& prefix,
+    const AtomicString& localName) {
+  if (!m_styleSheet)
+    return QualifiedName(prefix, localName, m_defaultNamespace);
+  return QualifiedName(prefix, localName,
+                       m_styleSheet->determineNamespace(prefix));
+}
+
 void CSSParser::updateSpecifiersWithElementName(
     const AtomicString& namespacePrefix,
     const AtomicString& elementName,
