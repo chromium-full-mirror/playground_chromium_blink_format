@@ -433,7 +433,7 @@ inline v8::Handle<v8::Value> v8StringOrUndefined(const String& str,
 
 inline v8::Handle<v8::Value> v8StringOrFalse(const String& str,
                                              v8::Isolate* isolate = 0) {
-  return str.isNull() ? v8::Handle<v8::Value>(v8::False())
+  return str.isNull() ? v8::Handle<v8::Value>(v8Boolean(false))
                       : v8::Handle<v8::Value>(v8String(str, isolate));
 }
 
