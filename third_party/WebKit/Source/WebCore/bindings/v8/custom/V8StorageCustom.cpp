@@ -142,7 +142,7 @@ static v8::Handle<v8::Boolean> storageDeleter(v8::Local<v8::String> v8Name,
 
   if (storage->contains(name)) {
     storage->removeItem(name);
-    return v8Boolean(true);
+    return v8Boolean(true, info.GetIsolate());
   }
 
   return v8::Handle<v8::Boolean>();

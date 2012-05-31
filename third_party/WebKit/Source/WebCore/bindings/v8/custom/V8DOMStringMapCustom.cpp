@@ -76,7 +76,7 @@ v8::Handle<v8::Boolean> V8DOMStringMap::namedPropertyDeleter(
   ExceptionCode ec = 0;
   V8DOMStringMap::toNative(info.Holder())
       ->deleteItem(toWebCoreString(name), ec);
-  return v8Boolean(!ec);
+  return v8Boolean(!ec, info.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8DOMStringMap::namedPropertySetter(
