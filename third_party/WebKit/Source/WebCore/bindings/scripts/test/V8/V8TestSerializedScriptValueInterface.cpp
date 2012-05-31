@@ -93,7 +93,7 @@ static v8::Handle<v8::Value> cachedValueAttrGetter(
       V8TestSerializedScriptValueInterface::toNative(info.Holder());
   SerializedScriptValue* serialized = imp->cachedValue();
   value = serialized ? serialized->deserialize()
-                     : v8::Handle<v8::Value>(v8::Null());
+                     : v8::Handle<v8::Value>(v8::Null(info.GetIsolate()));
   info.Holder()->SetHiddenValue(propertyName, value);
   return value;
 }
@@ -141,7 +141,7 @@ static v8::Handle<v8::Value> cachedReadonlyValueAttrGetter(
       V8TestSerializedScriptValueInterface::toNative(info.Holder());
   SerializedScriptValue* serialized = imp->cachedReadonlyValue();
   value = serialized ? serialized->deserialize()
-                     : v8::Handle<v8::Value>(v8::Null());
+                     : v8::Handle<v8::Value>(v8::Null(info.GetIsolate()));
   info.Holder()->SetHiddenValue(propertyName, value);
   return value;
 }
