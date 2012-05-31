@@ -269,7 +269,7 @@ LayoutRect RenderTableCell::clippedOverflowRectForRepaint(
   if (!table()->collapseBorders() || table()->needsSectionRecalc())
     return RenderBlock::clippedOverflowRectForRepaint(repaintContainer);
 
-  bool rtl = !table()->style()->isLeftToRightDirection();
+  bool rtl = !styleForCellFlow()->isLeftToRightDirection();
   int outlineSize = style()->outlineSize();
   int left = max(borderHalfLeft(true), outlineSize);
   int right = max(borderHalfRight(true), outlineSize);
@@ -454,18 +454,18 @@ CollapsedBorderValue RenderTableCell::computeCollapsedStartBorder(
 
   // For the start border, we need to check, in order of precedence:
   // (1) Our start border.
-  int startColorProperty =
-      includeColor
-          ? CSSProperty::resolveDirectionAwareProperty(
-                CSSPropertyWebkitBorderStartColor, table->style()->direction(),
-                table->style()->writingMode())
-          : 0;
-  int endColorProperty =
-      includeColor
-          ? CSSProperty::resolveDirectionAwareProperty(
-                CSSPropertyWebkitBorderEndColor, table->style()->direction(),
-                table->style()->writingMode())
-          : 0;
+  int startColorProperty = includeColor
+                               ? CSSProperty::resolveDirectionAwareProperty(
+                                     CSSPropertyWebkitBorderStartColor,
+                                     styleForCellFlow()->direction(),
+                                     styleForCellFlow()->writingMode())
+                               : 0;
+  int endColorProperty = includeColor
+                             ? CSSProperty::resolveDirectionAwareProperty(
+                                   CSSPropertyWebkitBorderEndColor,
+                                   styleForCellFlow()->direction(),
+                                   styleForCellFlow()->writingMode())
+                             : 0;
   CollapsedBorderValue result(
       style()->borderStart(),
       includeColor ? style()->visitedDependentColor(startColorProperty)
@@ -585,18 +585,18 @@ CollapsedBorderValue RenderTableCell::computeCollapsedEndBorder(
 
   // For end border, we need to check, in order of precedence:
   // (1) Our end border.
-  int startColorProperty =
-      includeColor
-          ? CSSProperty::resolveDirectionAwareProperty(
-                CSSPropertyWebkitBorderStartColor, table->style()->direction(),
-                table->style()->writingMode())
-          : 0;
-  int endColorProperty =
-      includeColor
-          ? CSSProperty::resolveDirectionAwareProperty(
-                CSSPropertyWebkitBorderEndColor, table->style()->direction(),
-                table->style()->writingMode())
-          : 0;
+  int startColorProperty = includeColor
+                               ? CSSProperty::resolveDirectionAwareProperty(
+                                     CSSPropertyWebkitBorderStartColor,
+                                     styleForCellFlow()->direction(),
+                                     styleForCellFlow()->writingMode())
+                               : 0;
+  int endColorProperty = includeColor
+                             ? CSSProperty::resolveDirectionAwareProperty(
+                                   CSSPropertyWebkitBorderEndColor,
+                                   styleForCellFlow()->direction(),
+                                   styleForCellFlow()->writingMode())
+                             : 0;
   CollapsedBorderValue result = CollapsedBorderValue(
       style()->borderEnd(),
       includeColor ? style()->visitedDependentColor(endColorProperty) : Color(),
@@ -717,18 +717,18 @@ CollapsedBorderValue RenderTableCell::computeCollapsedBeforeBorder(
 
   // For before border, we need to check, in order of precedence:
   // (1) Our before border.
-  int beforeColorProperty =
-      includeColor
-          ? CSSProperty::resolveDirectionAwareProperty(
-                CSSPropertyWebkitBorderBeforeColor, table->style()->direction(),
-                table->style()->writingMode())
-          : 0;
-  int afterColorProperty =
-      includeColor
-          ? CSSProperty::resolveDirectionAwareProperty(
-                CSSPropertyWebkitBorderAfterColor, table->style()->direction(),
-                table->style()->writingMode())
-          : 0;
+  int beforeColorProperty = includeColor
+                                ? CSSProperty::resolveDirectionAwareProperty(
+                                      CSSPropertyWebkitBorderBeforeColor,
+                                      styleForCellFlow()->direction(),
+                                      styleForCellFlow()->writingMode())
+                                : 0;
+  int afterColorProperty = includeColor
+                               ? CSSProperty::resolveDirectionAwareProperty(
+                                     CSSPropertyWebkitBorderAfterColor,
+                                     styleForCellFlow()->direction(),
+                                     styleForCellFlow()->writingMode())
+                               : 0;
   CollapsedBorderValue result = CollapsedBorderValue(
       style()->borderBefore(),
       includeColor ? style()->visitedDependentColor(beforeColorProperty)
@@ -874,18 +874,18 @@ CollapsedBorderValue RenderTableCell::computeCollapsedAfterBorder(
 
   // For after border, we need to check, in order of precedence:
   // (1) Our after border.
-  int beforeColorProperty =
-      includeColor
-          ? CSSProperty::resolveDirectionAwareProperty(
-                CSSPropertyWebkitBorderBeforeColor, table->style()->direction(),
-                table->style()->writingMode())
-          : 0;
-  int afterColorProperty =
-      includeColor
-          ? CSSProperty::resolveDirectionAwareProperty(
-                CSSPropertyWebkitBorderAfterColor, table->style()->direction(),
-                table->style()->writingMode())
-          : 0;
+  int beforeColorProperty = includeColor
+                                ? CSSProperty::resolveDirectionAwareProperty(
+                                      CSSPropertyWebkitBorderBeforeColor,
+                                      styleForCellFlow()->direction(),
+                                      styleForCellFlow()->writingMode())
+                                : 0;
+  int afterColorProperty = includeColor
+                               ? CSSProperty::resolveDirectionAwareProperty(
+                                     CSSPropertyWebkitBorderAfterColor,
+                                     styleForCellFlow()->direction(),
+                                     styleForCellFlow()->writingMode())
+                               : 0;
   CollapsedBorderValue result = CollapsedBorderValue(
       style()->borderAfter(),
       includeColor ? style()->visitedDependentColor(afterColorProperty)
@@ -1009,45 +1009,45 @@ CollapsedBorderValue RenderTableCell::computeCollapsedAfterBorder(
 }
 
 inline CollapsedBorderValue RenderTableCell::cachedCollapsedLeftBorder(
-    RenderStyle* tableStyle) const {
-  if (tableStyle->isHorizontalWritingMode())
-    return tableStyle->isLeftToRightDirection()
+    const RenderStyle* styleForCellFlow) const {
+  if (styleForCellFlow->isHorizontalWritingMode())
+    return styleForCellFlow->isLeftToRightDirection()
                ? section()->cachedCollapsedBorder(this, CBSStart)
                : section()->cachedCollapsedBorder(this, CBSEnd);
-  return tableStyle->isFlippedBlocksWritingMode()
+  return styleForCellFlow->isFlippedBlocksWritingMode()
              ? section()->cachedCollapsedBorder(this, CBSAfter)
              : section()->cachedCollapsedBorder(this, CBSBefore);
 }
 
 inline CollapsedBorderValue RenderTableCell::cachedCollapsedRightBorder(
-    RenderStyle* tableStyle) const {
-  if (tableStyle->isHorizontalWritingMode())
-    return tableStyle->isLeftToRightDirection()
+    const RenderStyle* styleForCellFlow) const {
+  if (styleForCellFlow->isHorizontalWritingMode())
+    return styleForCellFlow->isLeftToRightDirection()
                ? section()->cachedCollapsedBorder(this, CBSEnd)
                : section()->cachedCollapsedBorder(this, CBSStart);
-  return tableStyle->isFlippedBlocksWritingMode()
+  return styleForCellFlow->isFlippedBlocksWritingMode()
              ? section()->cachedCollapsedBorder(this, CBSBefore)
              : section()->cachedCollapsedBorder(this, CBSAfter);
 }
 
 inline CollapsedBorderValue RenderTableCell::cachedCollapsedTopBorder(
-    RenderStyle* tableStyle) const {
-  if (tableStyle->isHorizontalWritingMode())
-    return tableStyle->isFlippedBlocksWritingMode()
+    const RenderStyle* styleForCellFlow) const {
+  if (styleForCellFlow->isHorizontalWritingMode())
+    return styleForCellFlow->isFlippedBlocksWritingMode()
                ? section()->cachedCollapsedBorder(this, CBSAfter)
                : section()->cachedCollapsedBorder(this, CBSBefore);
-  return tableStyle->isLeftToRightDirection()
+  return styleForCellFlow->isLeftToRightDirection()
              ? section()->cachedCollapsedBorder(this, CBSStart)
              : section()->cachedCollapsedBorder(this, CBSEnd);
 }
 
 inline CollapsedBorderValue RenderTableCell::cachedCollapsedBottomBorder(
-    RenderStyle* tableStyle) const {
-  if (tableStyle->isHorizontalWritingMode())
-    return tableStyle->isFlippedBlocksWritingMode()
+    const RenderStyle* styleForCellFlow) const {
+  if (styleForCellFlow->isHorizontalWritingMode())
+    return styleForCellFlow->isFlippedBlocksWritingMode()
                ? section()->cachedCollapsedBorder(this, CBSBefore)
                : section()->cachedCollapsedBorder(this, CBSAfter);
-  return tableStyle->isLeftToRightDirection()
+  return styleForCellFlow->isLeftToRightDirection()
              ? section()->cachedCollapsedBorder(this, CBSEnd)
              : section()->cachedCollapsedBorder(this, CBSStart);
 }
@@ -1097,46 +1097,50 @@ int RenderTableCell::borderAfter() const {
 }
 
 int RenderTableCell::borderHalfLeft(bool outer) const {
-  RenderStyle* tableStyle = table()->style();
-  if (tableStyle->isHorizontalWritingMode())
-    return tableStyle->isLeftToRightDirection() ? borderHalfStart(outer)
-                                                : borderHalfEnd(outer);
-  return tableStyle->isFlippedBlocksWritingMode() ? borderHalfAfter(outer)
-                                                  : borderHalfBefore(outer);
+  const RenderStyle* styleForCellFlow = this->styleForCellFlow();
+  if (styleForCellFlow->isHorizontalWritingMode())
+    return styleForCellFlow->isLeftToRightDirection() ? borderHalfStart(outer)
+                                                      : borderHalfEnd(outer);
+  return styleForCellFlow->isFlippedBlocksWritingMode()
+             ? borderHalfAfter(outer)
+             : borderHalfBefore(outer);
 }
 
 int RenderTableCell::borderHalfRight(bool outer) const {
-  RenderStyle* tableStyle = table()->style();
-  if (tableStyle->isHorizontalWritingMode())
-    return tableStyle->isLeftToRightDirection() ? borderHalfEnd(outer)
-                                                : borderHalfStart(outer);
-  return tableStyle->isFlippedBlocksWritingMode() ? borderHalfBefore(outer)
-                                                  : borderHalfAfter(outer);
+  const RenderStyle* styleForCellFlow = this->styleForCellFlow();
+  if (styleForCellFlow->isHorizontalWritingMode())
+    return styleForCellFlow->isLeftToRightDirection() ? borderHalfEnd(outer)
+                                                      : borderHalfStart(outer);
+  return styleForCellFlow->isFlippedBlocksWritingMode()
+             ? borderHalfBefore(outer)
+             : borderHalfAfter(outer);
 }
 
 int RenderTableCell::borderHalfTop(bool outer) const {
-  RenderStyle* tableStyle = table()->style();
-  if (tableStyle->isHorizontalWritingMode())
-    return tableStyle->isFlippedBlocksWritingMode() ? borderHalfAfter(outer)
-                                                    : borderHalfBefore(outer);
-  return tableStyle->isLeftToRightDirection() ? borderHalfStart(outer)
-                                              : borderHalfEnd(outer);
+  const RenderStyle* styleForCellFlow = this->styleForCellFlow();
+  if (styleForCellFlow->isHorizontalWritingMode())
+    return styleForCellFlow->isFlippedBlocksWritingMode()
+               ? borderHalfAfter(outer)
+               : borderHalfBefore(outer);
+  return styleForCellFlow->isLeftToRightDirection() ? borderHalfStart(outer)
+                                                    : borderHalfEnd(outer);
 }
 
 int RenderTableCell::borderHalfBottom(bool outer) const {
-  RenderStyle* tableStyle = table()->style();
-  if (tableStyle->isHorizontalWritingMode())
-    return tableStyle->isFlippedBlocksWritingMode() ? borderHalfBefore(outer)
-                                                    : borderHalfAfter(outer);
-  return tableStyle->isLeftToRightDirection() ? borderHalfEnd(outer)
-                                              : borderHalfStart(outer);
+  const RenderStyle* styleForCellFlow = this->styleForCellFlow();
+  if (styleForCellFlow->isHorizontalWritingMode())
+    return styleForCellFlow->isFlippedBlocksWritingMode()
+               ? borderHalfBefore(outer)
+               : borderHalfAfter(outer);
+  return styleForCellFlow->isLeftToRightDirection() ? borderHalfEnd(outer)
+                                                    : borderHalfStart(outer);
 }
 
 int RenderTableCell::borderHalfStart(bool outer) const {
   CollapsedBorderValue border = collapsedStartBorder(DoNotIncludeBorderColor);
   if (border.exists())
     return (border.width() +
-            ((table()->style()->isLeftToRightDirection() ^ outer) ? 1 : 0)) /
+            ((styleForCellFlow()->isLeftToRightDirection() ^ outer) ? 1 : 0)) /
            2;  // Give the extra pixel to top and left.
   return 0;
 }
@@ -1145,7 +1149,7 @@ int RenderTableCell::borderHalfEnd(bool outer) const {
   CollapsedBorderValue border = collapsedEndBorder(DoNotIncludeBorderColor);
   if (border.exists())
     return (border.width() +
-            ((table()->style()->isLeftToRightDirection() ^ outer) ? 0 : 1)) /
+            ((styleForCellFlow()->isLeftToRightDirection() ^ outer) ? 0 : 1)) /
            2;
   return 0;
 }
@@ -1154,8 +1158,8 @@ int RenderTableCell::borderHalfBefore(bool outer) const {
   CollapsedBorderValue border = collapsedBeforeBorder(DoNotIncludeBorderColor);
   if (border.exists())
     return (border.width() +
-            ((table()->style()->isFlippedBlocksWritingMode() ^ outer) ? 0
-                                                                      : 1)) /
+            ((styleForCellFlow()->isFlippedBlocksWritingMode() ^ outer) ? 0
+                                                                        : 1)) /
            2;  // Give the extra pixel to top and left.
   return 0;
 }
@@ -1164,8 +1168,8 @@ int RenderTableCell::borderHalfAfter(bool outer) const {
   CollapsedBorderValue border = collapsedAfterBorder(DoNotIncludeBorderColor);
   if (border.exists())
     return (border.width() +
-            ((table()->style()->isFlippedBlocksWritingMode() ^ outer) ? 1
-                                                                      : 0)) /
+            ((styleForCellFlow()->isFlippedBlocksWritingMode() ^ outer) ? 1
+                                                                        : 0)) /
            2;
   return 0;
 }
@@ -1290,11 +1294,12 @@ void RenderTableCell::paintCollapsedBorders(PaintInfo& paintInfo,
   if (!table()->currentBorderValue() || graphicsContext->paintingDisabled())
     return;
 
-  RenderStyle* tableStyle = table()->style();
-  CollapsedBorderValue leftVal = cachedCollapsedLeftBorder(tableStyle);
-  CollapsedBorderValue rightVal = cachedCollapsedRightBorder(tableStyle);
-  CollapsedBorderValue topVal = cachedCollapsedTopBorder(tableStyle);
-  CollapsedBorderValue bottomVal = cachedCollapsedBottomBorder(tableStyle);
+  const RenderStyle* styleForCellFlow = this->styleForCellFlow();
+  CollapsedBorderValue leftVal = cachedCollapsedLeftBorder(styleForCellFlow);
+  CollapsedBorderValue rightVal = cachedCollapsedRightBorder(styleForCellFlow);
+  CollapsedBorderValue topVal = cachedCollapsedTopBorder(styleForCellFlow);
+  CollapsedBorderValue bottomVal =
+      cachedCollapsedBottomBorder(styleForCellFlow);
 
   // Adjust our x/y/width/height so that we paint the collapsed borders at the
   // correct location.
