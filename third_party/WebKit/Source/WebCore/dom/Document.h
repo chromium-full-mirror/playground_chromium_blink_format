@@ -1292,7 +1292,6 @@ class Document : public ContainerNode,
                                 float rotationAngle,
                                 float force,
                                 ExceptionCode&) const;
-  PassRefPtr<TouchList> createTouchList(ExceptionCode&) const;
 #endif
 
   const DocumentTiming* timing() const { return &m_documentTiming; }
