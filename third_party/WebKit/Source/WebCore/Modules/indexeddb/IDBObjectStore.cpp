@@ -260,7 +260,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
   options.get("multiEntry", multiEntry);
 
   if (keyPath.type() == IDBKeyPath::ArrayType && multiEntry) {
-    ec = NOT_SUPPORTED_ERR;
+    ec = IDBDatabaseException::IDB_NOT_SUPPORTED_ERR;
     return 0;
   }
 
