@@ -176,7 +176,7 @@ v8::Handle<v8::Array> V8CSSStyleDeclaration::namedPropertyEnumerator(
   for (unsigned i = 0; i < propertyNamesLength; ++i) {
     String key = propertyNames.at(i);
     ASSERT(!key.isNull());
-    properties->Set(v8::Integer::New(i), v8String(key));
+    properties->Set(v8::Integer::New(i), v8String(key, info.GetIsolate()));
   }
 
   return properties;
@@ -216,7 +216,7 @@ v8::Handle<v8::Value> V8CSSStyleDeclaration::namedPropertyGetter(
       return v8::Number::New(static_cast<CSSPrimitiveValue*>(cssValue.get())
                                  ->getFloatValue(CSSPrimitiveValue::CSS_PX));
     }
-    return v8StringOrNull(cssValue->cssText());
+    return v8StringOrNull(cssValue->cssText(), info.GetIsolate());
   }
 
   String result = imp->getPropertyValueInternal(
@@ -224,7 +224,7 @@ v8::Handle<v8::Value> V8CSSStyleDeclaration::namedPropertyGetter(
   if (result.isNull())
     result = "";  // convert null to empty string.
 
-  return v8String(result);
+  return v8String(result, info.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8CSSStyleDeclaration::namedPropertySetter(

@@ -58,7 +58,7 @@ v8::Handle<v8::Value> V8XMLHttpRequest::responseTextAccessorGetter(
   const String& text = xmlHttpRequest->responseText(ec);
   if (ec)
     return throwError(ec, info.GetIsolate());
-  return v8String(text);
+  return v8String(text, info.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8XMLHttpRequest::responseAccessorGetter(

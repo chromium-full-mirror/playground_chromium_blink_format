@@ -158,7 +158,7 @@ static v8::Handle<v8::Value> collectionStringOrNullIndexedPropertyGetter(
   ASSERT(V8DOMWrapper::maybeDOMWrapper(info.Holder()));
   Collection* collection = toNativeCollection<Collection>(info.Holder());
   String result = collection->item(index);
-  return v8StringOrNull(result);
+  return v8StringOrNull(result, info.GetIsolate());
 }
 
 // A template for indexed getters on collections of strings.
@@ -170,7 +170,7 @@ static v8::Handle<v8::Value> collectionStringIndexedPropertyGetter(
   ASSERT(V8DOMWrapper::maybeDOMWrapper(info.Holder()));
   Collection* collection = toNativeCollection<Collection>(info.Holder());
   String result = collection->item(index);
-  return v8String(result);
+  return v8String(result, info.GetIsolate());
 }
 
 // Add indexed getter to the function template for a collection.

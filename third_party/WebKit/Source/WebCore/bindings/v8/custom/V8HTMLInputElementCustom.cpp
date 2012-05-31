@@ -122,7 +122,7 @@ v8::Handle<v8::Value> V8HTMLInputElement::selectionDirectionAccessorGetter(
         "selection.",
         info.GetIsolate());
 
-  return v8String(imp->selectionDirection());
+  return v8String(imp->selectionDirection(), info.GetIsolate());
 }
 
 void V8HTMLInputElement::selectionDirectionAccessorSetter(

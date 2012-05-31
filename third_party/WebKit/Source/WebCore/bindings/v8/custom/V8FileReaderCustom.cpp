@@ -48,7 +48,7 @@ v8::Handle<v8::Value> V8FileReader::resultAccessorGetter(
   FileReader* imp = V8FileReader::toNative(holder);
   if (imp->readType() == FileReaderLoader::ReadAsArrayBuffer)
     return toV8(imp->arrayBufferResult(), info.GetIsolate());
-  return v8StringOrNull(imp->stringResult());
+  return v8StringOrNull(imp->stringResult(), info.GetIsolate());
 }
 
 }  // namespace WebCore

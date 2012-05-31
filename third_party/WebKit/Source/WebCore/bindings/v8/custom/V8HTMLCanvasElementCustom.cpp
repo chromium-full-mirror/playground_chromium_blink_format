@@ -117,7 +117,7 @@ v8::Handle<v8::Value> V8HTMLCanvasElement::toDataURLCallback(
 
   String result = canvas->toDataURL(type, qualityPtr, ec);
   V8Proxy::setDOMException(ec, args.GetIsolate());
-  return v8StringOrUndefined(result);
+  return v8StringOrUndefined(result, args.GetIsolate());
 }
 
 }  // namespace WebCore
