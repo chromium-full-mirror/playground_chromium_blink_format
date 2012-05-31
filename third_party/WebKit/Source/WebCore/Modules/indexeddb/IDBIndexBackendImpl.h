@@ -101,15 +101,7 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                    PassRefPtr<IDBCallbacks>,
                    IDBTransactionBackendInterface*,
                    ExceptionCode&);
-  virtual void get(PassRefPtr<IDBKey>,
-                   PassRefPtr<IDBCallbacks>,
-                   IDBTransactionBackendInterface*,
-                   ExceptionCode&);
   virtual void getKey(PassRefPtr<IDBKeyRange>,
-                      PassRefPtr<IDBCallbacks>,
-                      IDBTransactionBackendInterface*,
-                      ExceptionCode&);
-  virtual void getKey(PassRefPtr<IDBKey>,
                       PassRefPtr<IDBCallbacks>,
                       IDBTransactionBackendInterface*,
                       ExceptionCode&);
@@ -145,20 +137,12 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                             PassRefPtr<IDBTransactionBackendInterface>);
   static void getInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBIndexBackendImpl>,
-                          PassRefPtr<IDBKey>,
+                          PassRefPtr<IDBKeyRange>,
                           PassRefPtr<IDBCallbacks>);
-  static void getByRangeInternal(ScriptExecutionContext*,
-                                 PassRefPtr<IDBIndexBackendImpl>,
-                                 PassRefPtr<IDBKeyRange>,
-                                 PassRefPtr<IDBCallbacks>);
   static void getKeyInternal(ScriptExecutionContext*,
                              PassRefPtr<IDBIndexBackendImpl>,
-                             PassRefPtr<IDBKey>,
+                             PassRefPtr<IDBKeyRange>,
                              PassRefPtr<IDBCallbacks>);
-  static void getKeyByRangeInternal(ScriptExecutionContext*,
-                                    PassRefPtr<IDBIndexBackendImpl>,
-                                    PassRefPtr<IDBKeyRange>,
-                                    PassRefPtr<IDBCallbacks>);
 
   PassRefPtr<IDBBackingStore> backingStore() const { return m_backingStore; }
   int64_t databaseId() const { return m_databaseId; }

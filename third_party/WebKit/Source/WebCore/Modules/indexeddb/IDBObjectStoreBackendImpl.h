@@ -80,10 +80,6 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                    PassRefPtr<IDBCallbacks>,
                    IDBTransactionBackendInterface*,
                    ExceptionCode&);
-  virtual void get(PassRefPtr<IDBKey>,
-                   PassRefPtr<IDBCallbacks>,
-                   IDBTransactionBackendInterface*,
-                   ExceptionCode&);
   virtual void put(PassRefPtr<SerializedScriptValue>,
                    PassRefPtr<IDBKey>,
                    PutMode,
@@ -149,12 +145,8 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
 
   static void getInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBObjectStoreBackendImpl>,
-                          PassRefPtr<IDBKey>,
+                          PassRefPtr<IDBKeyRange>,
                           PassRefPtr<IDBCallbacks>);
-  static void getByRangeInternal(ScriptExecutionContext*,
-                                 PassRefPtr<IDBObjectStoreBackendImpl>,
-                                 PassRefPtr<IDBKeyRange>,
-                                 PassRefPtr<IDBCallbacks>);
   static void putInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBObjectStoreBackendImpl>,
                           PassRefPtr<SerializedScriptValue>,
