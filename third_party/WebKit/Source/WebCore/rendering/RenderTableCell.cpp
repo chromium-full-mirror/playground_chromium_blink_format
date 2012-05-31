@@ -524,15 +524,17 @@ CollapsedBorderValue RenderTableCell::computeCollapsedStartBorder(
             BCOL));
     if (!result.exists())
       return result;
-    if (colElt->parent()->isTableCol() && !colElt->previousSibling()) {
+    if (RenderTableCol* enclosingColumnGroup =
+            colElt->enclosingColumnGroupIfAdjacentBefore()) {
       result = chooseBorder(
-          result, CollapsedBorderValue(
-                      colElt->parent()->style()->borderStart(),
-                      includeColor
-                          ? colElt->parent()->style()->visitedDependentColor(
-                                startColorProperty)
-                          : Color(),
-                      BCOLGROUP));
+          result,
+          CollapsedBorderValue(
+              enclosingColumnGroup->style()->borderStart(),
+              includeColor
+                  ? enclosingColumnGroup->style()->visitedDependentColor(
+                        startColorProperty)
+                  : Color(),
+              BCOLGROUP));
       if (!result.exists())
         return result;
     }
@@ -658,15 +660,17 @@ CollapsedBorderValue RenderTableCell::computeCollapsedEndBorder(
             BCOL));
     if (!result.exists())
       return result;
-    if (colElt->parent()->isTableCol() && !colElt->nextSibling()) {
+    if (RenderTableCol* enclosingColumnGroup =
+            colElt->enclosingColumnGroupIfAdjacentAfter()) {
       result = chooseBorder(
-          result, CollapsedBorderValue(
-                      colElt->parent()->style()->borderEnd(),
-                      includeColor
-                          ? colElt->parent()->style()->visitedDependentColor(
-                                endColorProperty)
-                          : Color(),
-                      BCOLGROUP));
+          result,
+          CollapsedBorderValue(
+              enclosingColumnGroup->style()->borderEnd(),
+              includeColor
+                  ? enclosingColumnGroup->style()->visitedDependentColor(
+                        endColorProperty)
+                  : Color(),
+              BCOLGROUP));
       if (!result.exists())
         return result;
     }
@@ -830,15 +834,17 @@ CollapsedBorderValue RenderTableCell::computeCollapsedBeforeBorder(
               BCOL));
       if (!result.exists())
         return result;
-      if (colElt->parent()->isTableCol()) {
+      if (RenderTableCol* enclosingColumnGroup =
+              colElt->enclosingColumnGroup()) {
         result = chooseBorder(
-            result, CollapsedBorderValue(
-                        colElt->parent()->style()->borderBefore(),
-                        includeColor
-                            ? colElt->parent()->style()->visitedDependentColor(
-                                  beforeColorProperty)
-                            : Color(),
-                        BCOLGROUP));
+            result,
+            CollapsedBorderValue(
+                enclosingColumnGroup->style()->borderBefore(),
+                includeColor
+                    ? enclosingColumnGroup->style()->visitedDependentColor(
+                          beforeColorProperty)
+                    : Color(),
+                BCOLGROUP));
         if (!result.exists())
           return result;
       }
@@ -978,15 +984,17 @@ CollapsedBorderValue RenderTableCell::computeCollapsedAfterBorder(
               BCOL));
       if (!result.exists())
         return result;
-      if (colElt->parent()->isTableCol()) {
+      if (RenderTableCol* enclosingColumnGroup =
+              colElt->enclosingColumnGroup()) {
         result = chooseBorder(
-            result, CollapsedBorderValue(
-                        colElt->parent()->style()->borderAfter(),
-                        includeColor
-                            ? colElt->parent()->style()->visitedDependentColor(
-                                  afterColorProperty)
-                            : Color(),
-                        BCOLGROUP));
+            result,
+            CollapsedBorderValue(
+                enclosingColumnGroup->style()->borderAfter(),
+                includeColor
+                    ? enclosingColumnGroup->style()->visitedDependentColor(
+                          afterColorProperty)
+                    : Color(),
+                BCOLGROUP));
         if (!result.exists())
           return result;
       }

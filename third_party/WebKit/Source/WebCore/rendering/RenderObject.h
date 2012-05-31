@@ -353,7 +353,7 @@ class RenderObject : public CachedImageClient {
   virtual bool isSliderThumb() const { return false; }
   virtual bool isTable() const { return false; }
   virtual bool isTableCell() const { return false; }
-  virtual bool isTableCol() const { return false; }
+  virtual bool isRenderTableCol() const { return false; }
   virtual bool isTableCaption() const { return false; }
   virtual bool isTableRow() const { return false; }
   virtual bool isTableSection() const { return false; }
@@ -387,8 +387,8 @@ class RenderObject : public CachedImageClient {
   bool isHTMLMarquee() const;
 
   bool isTablePart() const {
-    return isTableCell() || isTableCol() || isTableCaption() || isTableRow() ||
-           isTableSection();
+    return isTableCell() || isRenderTableCol() || isTableCaption() ||
+           isTableRow() || isTableSection();
   }
 
   inline bool isBeforeContent() const;
