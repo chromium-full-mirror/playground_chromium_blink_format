@@ -17,6 +17,8 @@
     Boston, MA 02110-1301, USA.
 */
 
+#include "config.h"
+
 #include <QMetaEnum>
 #include <QMetaMethod>
 #include <QMetaObject>
@@ -153,7 +155,7 @@ static void gatherAPI(const QString& prefix,
   if (method.access() != QMetaMethod::Private) {
     const char* methodTypeName =
         !!strlen(method.typeName()) ? method.typeName() : "void";
-#if QT_VERSION >= QT_VERSION_CHECK(5, 0, 0)
+#if HAVE(QT5)
     *output << QString::fromLatin1("%1%2 --> %3")
                    .arg(prefix)
                    .arg(QString::fromLatin1(method.methodSignature()))

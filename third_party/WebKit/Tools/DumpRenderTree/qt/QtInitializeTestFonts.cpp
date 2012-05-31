@@ -69,7 +69,7 @@ void initializeTestFonts() {
 // (qtbase),
 // we use this hack to keep resolving to the same font Qt4 did for serif while
 // supporting both versions.
-#if QT_VERSION >= QT_VERSION_CHECK(5, 0, 0)
+#if HAVE(QT5)
   configFile = fontDir + "/fonts-qt5-wk1.conf";
   if (!FcConfigParseAndLoad(
           config, reinterpret_cast<const FcChar8*>(configFile.constData()),
