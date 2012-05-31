@@ -500,7 +500,13 @@ inline void Stringifier::startNewLine(UStringBuilder& builder) const {
 inline Stringifier::Holder::Holder(JSGlobalData& globalData, JSObject* object)
     : m_object(globalData, object),
       m_isArray(object->inherits(&JSArray::s_info)),
-      m_index(0) {}
+      m_index(0)
+#ifndef NDEBUG
+      ,
+      m_size(0)
+#endif
+{
+}
 
 bool Stringifier::Holder::appendNextProperty(Stringifier& stringifier,
                                              UStringBuilder& builder) {
