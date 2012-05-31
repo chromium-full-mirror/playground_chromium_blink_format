@@ -165,6 +165,8 @@ class MarkedBlock : public HeapBlock {
   bool isLiveCell(const void*);
   void setMarked(const void*);
 
+  bool needsSweeping();
+
 #if ENABLE(GGC)
   void setDirtyObject(const void* atom) {
     ASSERT(MarkedBlock::blockFor(atom) == this);
@@ -396,6 +398,10 @@ inline void MarkedBlock::forEachCell(Functor& functor) {
 
     functor(cell);
   }
+}
+
+inline bool MarkedBlock::needsSweeping() {
+  return m_state == Marked;
 }
 
 #if ENABLE(GGC)

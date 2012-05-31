@@ -49,6 +49,7 @@ class GCActivityCallback;
 class GlobalCodeBlock;
 class Heap;
 class HeapRootVisitor;
+class IncrementalSweeper;
 class JSCell;
 class JSGlobalData;
 class JSValue;
@@ -103,6 +104,8 @@ class Heap {
   JS_EXPORT_PRIVATE GCActivityCallback* activityCallback();
   JS_EXPORT_PRIVATE void setActivityCallback(PassOwnPtr<GCActivityCallback>);
   JS_EXPORT_PRIVATE void setGarbageCollectionTimerEnabled(bool);
+
+  IncrementalSweeper* sweeper();
 
   // true if an allocation or collection is in progress
   inline bool isBusy();
@@ -235,6 +238,7 @@ class Heap {
   OwnPtr<HashSet<MarkedArgumentBuffer*>> m_markListSet;
 
   OwnPtr<GCActivityCallback> m_activityCallback;
+  OwnPtr<IncrementalSweeper> m_sweeper;
 
   MachineThreads m_machineThreads;
 
