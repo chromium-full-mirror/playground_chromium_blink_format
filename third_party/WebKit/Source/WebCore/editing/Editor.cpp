@@ -1191,7 +1191,7 @@ int Editor::spellCheckerDocumentTag() {
   return client() ? client()->spellCheckerDocumentTag() : 0;
 }
 
-#if USE(AUTOMATIC_TEXT_REPLACEMENT)
+#if PLATFORM(MAC)
 
 void Editor::uppercaseWord() {
   if (client())
@@ -1207,6 +1207,10 @@ void Editor::capitalizeWord() {
   if (client())
     client()->capitalizeWord();
 }
+
+#endif
+
+#if USE(AUTOMATIC_TEXT_REPLACEMENT)
 
 void Editor::showSubstitutionsPanel() {
   if (!client()) {
