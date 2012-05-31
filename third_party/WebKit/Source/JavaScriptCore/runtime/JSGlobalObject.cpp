@@ -352,12 +352,14 @@ void JSGlobalObject::reset(JSValue prototype) {
 
   m_methodCallDummy.set(exec->globalData(), this, constructEmptyObject(exec));
 
-  ErrorPrototype* errorPrototype = ErrorPrototype::create(
-      exec, this, ErrorPrototype::createStructure(exec->globalData(), this,
-                                                  m_objectPrototype.get()));
-  m_errorStructure.set(
+  m_errorPrototype.set(
       exec->globalData(), this,
-      ErrorInstance::createStructure(exec->globalData(), this, errorPrototype));
+      ErrorPrototype::create(
+          exec, this, ErrorPrototype::createStructure(
+                          exec->globalData(), this, m_objectPrototype.get())));
+  m_errorStructure.set(exec->globalData(), this,
+                       ErrorInstance::createStructure(exec->globalData(), this,
+                                                      m_errorPrototype.get()));
 
   // Constructors
 
@@ -402,11 +404,11 @@ void JSGlobalObject::reset(JSValue prototype) {
       ErrorConstructor::create(
           exec, this, ErrorConstructor::createStructure(
                           exec->globalData(), this, m_functionPrototype.get()),
-          errorPrototype));
+          m_errorPrototype.get()));
 
   Structure* nativeErrorPrototypeStructure =
       NativeErrorPrototype::createStructure(exec->globalData(), this,
-                                            errorPrototype);
+                                            m_errorPrototype.get());
   Structure* nativeErrorStructure = NativeErrorConstructor::createStructure(
       exec->globalData(), this, m_functionPrototype.get());
   m_evalErrorConstructor.set(exec->globalData(), this,
@@ -460,7 +462,7 @@ void JSGlobalObject::reset(JSValue prototype) {
   m_regExpPrototype->putDirectWithoutTransition(
       exec->globalData(), exec->propertyNames().constructor,
       m_regExpConstructor.get(), DontEnum);
-  errorPrototype->putDirectWithoutTransition(
+  m_errorPrototype->putDirectWithoutTransition(
       exec->globalData(), exec->propertyNames().constructor,
       m_errorConstructor.get(), DontEnum);
 
@@ -603,6 +605,7 @@ void JSGlobalObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   visitIfNeeded(visitor, &thisObject->m_numberPrototype);
   visitIfNeeded(visitor, &thisObject->m_datePrototype);
   visitIfNeeded(visitor, &thisObject->m_regExpPrototype);
+  visitIfNeeded(visitor, &thisObject->m_errorPrototype);
 
   visitIfNeeded(visitor, &thisObject->m_argumentsStructure);
   visitIfNeeded(visitor, &thisObject->m_arrayStructure);

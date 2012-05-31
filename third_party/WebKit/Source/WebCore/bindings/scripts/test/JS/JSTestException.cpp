@@ -126,7 +126,7 @@ JSObject* JSTestException::createPrototype(ExecState* exec,
       exec->globalData(), globalObject,
       JSTestExceptionPrototype::createStructure(
           globalObject->globalData(), globalObject,
-          globalObject->objectPrototype()));
+          globalObject->errorPrototype()));
 }
 
 void JSTestException::destroy(JSC::JSCell* cell) {

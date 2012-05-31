@@ -36,7 +36,7 @@ namespace WebCore {
 
 WrapperTypeInfo V8TestEventConstructor::info = {
     V8TestEventConstructor::GetTemplate, V8TestEventConstructor::derefObject, 0,
-    0};
+    0, WrapperTypeObjectPrototype};
 
 namespace TestEventConstructorV8Internal {
 

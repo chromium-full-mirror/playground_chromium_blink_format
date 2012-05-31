@@ -47,6 +47,11 @@ typedef v8::Persistent<v8::FunctionTemplate> (*GetTemplateFunction)();
 typedef void (*DerefObjectFunction)(void*);
 typedef ActiveDOMObject* (*ToActiveDOMObjectFunction)(v8::Handle<v8::Object>);
 
+enum WrapperTypePrototype {
+  WrapperTypeObjectPrototype,
+  WrapperTypeErrorPrototype
+};
+
 // This struct provides a way to store a bunch of information that is helpful
 // when unwrapping
 // v8 objects. Each v8 bindings class has exactly one static WrapperTypeInfo
@@ -89,6 +94,7 @@ struct WrapperTypeInfo {
   const DerefObjectFunction derefObjectFunction;
   const ToActiveDOMObjectFunction toActiveDOMObjectFunction;
   const WrapperTypeInfo* parentClass;
+  const WrapperTypePrototype wrapperTypePrototype;
 };
 }
 
