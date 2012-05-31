@@ -57,11 +57,11 @@
 
 /* Specific compiler features */
 #define WTF_COMPILER_SUPPORTS_CXX_VARIADIC_TEMPLATES \
-  __has_feature(cxx_variadic_templates)
+  __has_extension(cxx_variadic_templates)
 #define WTF_COMPILER_SUPPORTS_CXX_RVALUE_REFERENCES \
-  __has_feature(cxx_rvalue_references)
+  __has_extension(cxx_rvalue_references)
 #define WTF_COMPILER_SUPPORTS_CXX_DELETED_FUNCTIONS \
-  __has_feature(cxx_deleted_functions)
+  __has_extension(cxx_deleted_functions)
 #define WTF_COMPILER_SUPPORTS_CXX_NULLPTR __has_feature(cxx_nullptr)
 #define WTF_COMPILER_SUPPORTS_BLOCKS __has_feature(blocks)
 #define WTF_COMPILER_SUPPORTS_C_STATIC_ASSERT __has_extension(c_static_assert)
