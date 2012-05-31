@@ -209,11 +209,14 @@ void LayoutTestController::setAlwaysAcceptCookies(bool alwaysAcceptCookies) {
                                              : EWK_COOKIE_JAR_ACCEPT_NEVER);
 }
 
-void LayoutTestController::setCustomPolicyDelegate(bool, bool) {
-  notImplemented();
+void LayoutTestController::setCustomPolicyDelegate(bool enabled,
+                                                   bool permissive) {
+  policyDelegateEnabled = enabled;
+  policyDelegatePermissive = permissive;
 }
 
 void LayoutTestController::waitForPolicyDelegate() {
+  setCustomPolicyDelegate(true, false);
   waitForPolicy = true;
   setWaitToDump(true);
 }
