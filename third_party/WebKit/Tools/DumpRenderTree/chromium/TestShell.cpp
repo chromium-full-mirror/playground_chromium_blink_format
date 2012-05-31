@@ -34,6 +34,7 @@
 #include "DRTDevToolsAgent.h"
 #include "DRTDevToolsClient.h"
 #include "LayoutTestController.h"
+#include "MockWebPrerenderingSupport.h"
 #include "platform/WebArrayBufferView.h"
 #include "WebCompositor.h"
 #include "WebDataSource.h"
@@ -145,6 +146,7 @@ void TestShell::initialize() {
   m_webPermissions = adoptPtr(new WebPermissions(this));
   m_accessibilityController = adoptPtr(new AccessibilityController(this));
   m_gamepadController = adoptPtr(new GamepadController(this));
+
   m_layoutTestController = adoptPtr(new LayoutTestController(this));
   m_eventSender = adoptPtr(new EventSender(this));
   m_textInputController = adoptPtr(new TextInputController(this));
@@ -153,6 +155,9 @@ void TestShell::initialize() {
 #endif
   m_printer = m_testShellMode ? TestEventPrinter::createTestShellPrinter()
                               : TestEventPrinter::createDRTPrinter();
+#if ENABLE(LINK_PRERENDER)
+  m_prerenderingSupport = adoptPtr(new MockWebPrerenderingSupport());
+#endif
 
   WTF::initializeThreading();
 

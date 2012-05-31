@@ -446,6 +446,12 @@ bool WebViewHost::handleCurrentKeyboardEvent() {
                                WebString::fromUTF8(m_editCommandValue));
 }
 
+// WebKit::WebPrerendererClient
+
+void WebViewHost::willAddPrerender(WebKit::WebPrerender*) {}
+
+// WebKit::WebSpellCheckClient
+
 void WebViewHost::spellCheck(const WebString& text,
                              int& misspelledOffset,
                              int& misspelledLength,
@@ -1400,6 +1406,7 @@ WebViewHost::~WebViewHost() {
 void WebViewHost::setWebWidget(WebKit::WebWidget* widget) {
   m_webWidget = widget;
   webView()->setSpellCheckClient(this);
+  webView()->setPrerendererClient(this);
   webView()->setCompositorSurfaceReady();
 }
 

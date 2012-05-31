@@ -38,6 +38,7 @@
 #include "WebCursorInfo.h"
 #include "WebFrameClient.h"
 #include "WebIntentRequest.h"
+#include "WebPrerendererClient.h"
 #include "WebSpellCheckClient.h"
 #include "WebViewClient.h"
 #include <wtf/HashMap.h>
@@ -74,10 +75,11 @@ class MediaStreamUtil;
 class TestMediaStreamClient;
 }
 
-class WebViewHost : public WebKit::WebSpellCheckClient,
-                    public WebKit::WebViewClient,
+class WebViewHost : public WebKit::WebViewClient,
                     public WebKit::WebFrameClient,
-                    public NavigationHost {
+                    public NavigationHost,
+                    public WebKit::WebPrerendererClient,
+                    public WebKit::WebSpellCheckClient {
  public:
   WebViewHost(TestShell*);
   virtual ~WebViewHost();
@@ -137,6 +139,9 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
 
   // NavigationHost
   virtual bool navigate(const TestNavigationEntry&, bool reload);
+
+  // WebKit::WebPrerendererClient
+  virtual void willAddPrerender(WebKit::WebPrerender*) OVERRIDE;
 
   // WebKit::WebSpellCheckClient
   virtual void spellCheck(
