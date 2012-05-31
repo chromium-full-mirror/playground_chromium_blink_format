@@ -95,7 +95,6 @@ TextRunComponent::TextRunComponent(const UChar* start,
                                    int o)
     : m_textRun(start,
                 length,
-                parentTextRun.allowTabs(),
                 0,
                 0,
                 parentTextRun.allowsTrailingExpansion()
@@ -105,6 +104,8 @@ TextRunComponent::TextRunComponent(const UChar* start,
                 parentTextRun.directionalOverride()),
       m_offset(o),
       m_spaces(0) {
+  m_textRun.setTabSize(parentTextRun.allowTabs(), parentTextRun.tabSize());
+
   WidthIterator it(&font, m_textRun);
   it.advance(m_textRun.length(), 0);
   m_width = it.m_runWidthSoFar;
