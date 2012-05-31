@@ -124,6 +124,14 @@ EAPI void ewk_security_origin_application_cache_quota_set(
     int64_t quota);
 
 /**
+ * Clears the application cache for a security origin.
+ *
+ * @param o security origin object.
+ */
+EAPI void ewk_security_origin_application_cache_clear(
+    const Ewk_Security_Origin* o);
+
+/**
  * Return the list of web databases in the security origin.
  *
  * Each item of the list should be release using ewk_web_database_free() or
@@ -148,6 +156,15 @@ EAPI Eina_List* ewk_security_origin_web_database_get_all(
  * @param o security origin object
  */
 EAPI void ewk_security_origin_free(Ewk_Security_Origin* o);
+
+/**
+ * Creates a security origin for a url.
+ *
+ * @param url the url for the security origin.
+ *
+ * @return the security origin object
+ */
+EAPI Ewk_Security_Origin* ewk_security_origin_new_from_string(const char* url);
 
 #ifdef __cplusplus
 }
