@@ -18,8 +18,8 @@
  *
  */
 
-#ifndef ewk_private_h
-#define ewk_private_h
+#ifndef ewk_view_private_h
+#define ewk_view_private_h
 
 #include <Evas.h>
 
@@ -33,4 +33,4 @@ void ewk_view_image_data_set(Evas_Object* ewkView,
                              void* imageData,
                              const WebCore::IntSize& size);
 
-#endif  // ewk_private_h
+#endif  // ewk_view_private_h
