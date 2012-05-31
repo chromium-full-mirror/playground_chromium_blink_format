@@ -94,32 +94,19 @@ static const struct IDBDatabaseExceptionNameDescription {
     {"DataCloneError",
      "The data being stored could not be cloned by the internal structured "
      "cloning algorithm.",
-     DATA_CLONE_ERR},
-    // FIXME: should be a JavaScript TypeError. See
-    // https://bugs.webkit.org/show_bug.cgi?id=85513
-    {"TypeMismatchError", "This should be a TypeError", TYPE_MISMATCH_ERR},
-    {"NotSupportedError", "Cannot use multiEntry indexed with an array keypath",
-     NOT_SUPPORTED_ERR},
-};
-
-static const IDBDatabaseExceptionNameDescription* getErrorEntry(
-    ExceptionCode ec) {
-  if (ec < IDBDatabaseException::IDBDatabaseExceptionOffset ||
-      ec > IDBDatabaseException::IDBDatabaseExceptionMax)
-    return 0;
-
-  size_t tableSize = WTF_ARRAY_LENGTH(idbDatabaseExceptions);
-  size_t tableIndex = ec - IDBDatabaseException::UNKNOWN_ERR;
-
-  return tableIndex < tableSize ? &idbDatabaseExceptions[tableIndex] : 0;
-}
+     DATA_CLONE_ERR}};
 
 bool IDBDatabaseException::initializeDescription(
     ExceptionCode ec,
     ExceptionCodeDescription* description) {
-  const IDBDatabaseExceptionNameDescription* entry = getErrorEntry(ec);
-  if (!entry)
+  if (ec < IDBDatabaseExceptionOffset || ec > IDBDatabaseExceptionMax)
     return false;
+
+  size_t tableSize = WTF_ARRAY_LENGTH(idbDatabaseExceptions);
+  size_t tableIndex = ec - IDBDatabaseException::UNKNOWN_ERR;
+
+  const IDBDatabaseExceptionNameDescription* entry =
+      tableIndex < tableSize ? &idbDatabaseExceptions[tableIndex] : 0;
 
   description->typeName = "DOM IDBDatabase";
   description->code = (entry && entry->legacyCode)
@@ -131,23 +118,6 @@ bool IDBDatabaseException::initializeDescription(
   description->description = entry ? entry->description : 0;
 
   return true;
-}
-
-String IDBDatabaseException::getErrorName(ExceptionCode ec) {
-  const IDBDatabaseExceptionNameDescription* entry = getErrorEntry(ec);
-  ASSERT(entry);
-  if (!entry)
-    return "UnknownError";
-
-  return entry->name;
-}
-
-ExceptionCode IDBDatabaseException::getLegacyErrorCode(ExceptionCode ec) {
-  const IDBDatabaseExceptionNameDescription* entry = getErrorEntry(ec);
-  ASSERT(entry);
-
-  return (entry && entry->legacyCode) ? entry->legacyCode
-                                      : ec - IDBDatabaseExceptionOffset;
 }
 
 }  // namespace WebCore
