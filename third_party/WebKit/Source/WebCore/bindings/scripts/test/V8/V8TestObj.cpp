@@ -519,7 +519,7 @@ static v8::Handle<v8::Value> createAttrGetter(v8::Local<v8::String> name,
                                               const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.create._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  return v8Boolean(imp->isCreate());
+  return v8Boolean(imp->isCreate(), info.GetIsolate());
 }
 
 static void createAttrSetter(v8::Local<v8::String> name,
@@ -600,7 +600,8 @@ static v8::Handle<v8::Value> reflectedBooleanAttrAttrGetter(
   INC_STATS("DOM.TestObj.reflectedBooleanAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Boolean(
-      imp->hasAttribute(WebCore::HTMLNames::reflectedbooleanattrAttr));
+      imp->hasAttribute(WebCore::HTMLNames::reflectedbooleanattrAttr),
+      info.GetIsolate());
 }
 
 static void reflectedBooleanAttrAttrSetter(v8::Local<v8::String> name,
@@ -682,7 +683,8 @@ static v8::Handle<v8::Value> reflectedCustomBooleanAttrAttrGetter(
   INC_STATS("DOM.TestObj.reflectedCustomBooleanAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Boolean(
-      imp->hasAttribute(WebCore::HTMLNames::customContentBooleanAttrAttr));
+      imp->hasAttribute(WebCore::HTMLNames::customContentBooleanAttrAttr),
+      info.GetIsolate());
 }
 
 static void reflectedCustomBooleanAttrAttrSetter(v8::Local<v8::String> name,
