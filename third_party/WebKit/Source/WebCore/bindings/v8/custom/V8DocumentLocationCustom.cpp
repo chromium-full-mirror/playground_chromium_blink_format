@@ -39,7 +39,7 @@ v8::Handle<v8::Value> V8Document::locationAccessorGetter(
     const v8::AccessorInfo& info) {
   Document* document = V8Document::toNative(info.Holder());
   if (!document->frame())
-    return v8::Null();
+    return v8::Null(info.GetIsolate());
 
   DOMWindow* window = document->frame()->domWindow();
   return toV8(window->location(), info.GetIsolate());
