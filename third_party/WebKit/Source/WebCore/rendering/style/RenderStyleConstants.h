@@ -224,20 +224,20 @@ enum EBoxDirection { BNORMAL, BREVERSE };
 
 // CSS3 Flexbox Properties
 
-enum EFlexPack {
-  PackStart,
-  PackEnd,
-  PackCenter,
-  PackSpaceBetween,
-  PackSpaceAround
-};
-enum EFlexAlign {
+enum EAlignItems {
   AlignAuto,
   AlignStart,
   AlignEnd,
   AlignCenter,
   AlignStretch,
   AlignBaseline
+};
+enum EFlexPack {
+  PackStart,
+  PackEnd,
+  PackCenter,
+  PackSpaceBetween,
+  PackSpaceAround
 };
 enum EFlexDirection { FlowRow, FlowRowReverse, FlowColumn, FlowColumnReverse };
 enum EFlexLinePack {

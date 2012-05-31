@@ -2901,12 +2901,17 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::hasAutoColumnWidth, &RenderStyle::setHasAutoColumnWidth,
           ComputeLength>::createHandler());
 #if ENABLE(CSS3_FLEXBOX)
-  setPropertyHandler(CSSPropertyWebkitFlex, ApplyPropertyFlex::createHandler());
   setPropertyHandler(
-      CSSPropertyWebkitFlexAlign,
-      ApplyPropertyDefault<EFlexAlign, &RenderStyle::flexAlign, EFlexAlign,
-                           &RenderStyle::setFlexAlign, EFlexAlign,
-                           &RenderStyle::initialFlexAlign>::createHandler());
+      CSSPropertyWebkitAlignItems,
+      ApplyPropertyDefault<EAlignItems, &RenderStyle::alignItems, EAlignItems,
+                           &RenderStyle::setAlignItems, EAlignItems,
+                           &RenderStyle::initialAlignItems>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitAlignSelf,
+      ApplyPropertyDefault<EAlignItems, &RenderStyle::alignSelf, EAlignItems,
+                           &RenderStyle::setAlignSelf, EAlignItems,
+                           &RenderStyle::initialAlignSelf>::createHandler());
+  setPropertyHandler(CSSPropertyWebkitFlex, ApplyPropertyFlex::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitFlexDirection,
       ApplyPropertyDefault<
@@ -2917,11 +2922,6 @@ StyleBuilder::StyleBuilder() {
       CSSPropertyWebkitFlexFlow,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyWebkitFlexDirection,
                              CSSPropertyWebkitFlexWrap>::createHandler());
-  setPropertyHandler(CSSPropertyWebkitFlexItemAlign,
-                     ApplyPropertyDefault<
-                         EFlexAlign, &RenderStyle::flexItemAlign, EFlexAlign,
-                         &RenderStyle::setFlexItemAlign, EFlexAlign,
-                         &RenderStyle::initialFlexItemAlign>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitFlexLinePack,
       ApplyPropertyDefault<EFlexLinePack, &RenderStyle::flexLinePack,

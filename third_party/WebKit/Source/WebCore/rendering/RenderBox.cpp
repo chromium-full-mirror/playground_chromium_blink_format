@@ -2068,10 +2068,10 @@ bool RenderBox::sizesToIntrinsicLogicalWidth(LogicalWidthType widthType) const {
     if (!parent()->style()->isColumnFlexDirection() ||
         parent()->style()->flexWrap() != FlexWrapNone)
       return true;
-    EFlexAlign itemAlign = style()->flexItemAlign();
+    EAlignItems itemAlign = style()->alignSelf();
     if (itemAlign != AlignStretch &&
         (itemAlign != AlignAuto ||
-         parent()->style()->flexAlign() != AlignStretch))
+         parent()->style()->alignItems() != AlignStretch))
       return true;
   }
 

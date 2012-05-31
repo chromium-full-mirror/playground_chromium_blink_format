@@ -1195,7 +1195,7 @@ inline CSSPrimitiveValue::operator EEmptyCell() const {
 #if ENABLE(CSS3_FLEXBOX)
 
 template <>
-inline CSSPrimitiveValue::CSSPrimitiveValue(EFlexAlign e)
+inline CSSPrimitiveValue::CSSPrimitiveValue(EAlignItems e)
     : CSSValue(PrimitiveClass) {
   m_primitiveUnitType = CSS_IDENT;
   switch (e) {
@@ -1221,7 +1221,7 @@ inline CSSPrimitiveValue::CSSPrimitiveValue(EFlexAlign e)
 }
 
 template <>
-inline CSSPrimitiveValue::operator EFlexAlign() const {
+inline CSSPrimitiveValue::operator EAlignItems() const {
   switch (m_value.ident) {
     case CSSValueAuto:
       return AlignAuto;

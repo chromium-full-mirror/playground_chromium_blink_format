@@ -1105,13 +1105,11 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<EFlexPack>(
         rareNonInheritedData->m_flexibleBox->m_flexPack);
   }
-  EFlexAlign flexAlign() const {
-    return static_cast<EFlexAlign>(
-        rareNonInheritedData->m_flexibleBox->m_flexAlign);
+  EAlignItems alignItems() const {
+    return static_cast<EAlignItems>(rareNonInheritedData->m_alignItems);
   }
-  EFlexAlign flexItemAlign() const {
-    return static_cast<EFlexAlign>(
-        rareNonInheritedData->m_flexibleBox->m_flexItemAlign);
+  EAlignItems alignSelf() const {
+    return static_cast<EAlignItems>(rareNonInheritedData->m_alignSelf);
   }
   EFlexDirection flexDirection() const {
     return static_cast<EFlexDirection>(
@@ -2016,11 +2014,11 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setFlexPack(EFlexPack p) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexPack, p);
   }
-  void setFlexAlign(EFlexAlign a) {
-    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexAlign, a);
+  void setAlignItems(EAlignItems a) {
+    SET_VAR(rareNonInheritedData, m_alignItems, a);
   }
-  void setFlexItemAlign(EFlexAlign a) {
-    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexItemAlign, a);
+  void setAlignSelf(EAlignItems a) {
+    SET_VAR(rareNonInheritedData, m_alignSelf, a);
   }
   void setFlexDirection(EFlexDirection direction) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexDirection,
@@ -2610,8 +2608,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static Length initialFlexPreferredSize() { return Length(Auto); }
   static int initialFlexOrder() { return 0; }
   static EFlexPack initialFlexPack() { return PackStart; }
-  static EFlexAlign initialFlexAlign() { return AlignStretch; }
-  static EFlexAlign initialFlexItemAlign() { return AlignAuto; }
+  static EAlignItems initialAlignItems() { return AlignStretch; }
+  static EAlignItems initialAlignSelf() { return AlignAuto; }
   static EFlexDirection initialFlexDirection() { return FlowRow; }
   static EFlexWrap initialFlexWrap() { return FlexWrapNone; }
   static EFlexLinePack initialFlexLinePack() { return LinePackStretch; }

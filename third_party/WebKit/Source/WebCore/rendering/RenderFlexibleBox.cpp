@@ -1070,10 +1070,10 @@ void RenderFlexibleBox::prepareChildForPositionedLayout(
   }
 }
 
-static EFlexAlign flexAlignForChild(RenderBox* child) {
-  EFlexAlign align = child->style()->flexItemAlign();
+static EAlignItems alignmentForChild(RenderBox* child) {
+  EAlignItems align = child->style()->alignSelf();
   if (align == AlignAuto)
-    align = child->parent()->style()->flexAlign();
+    align = child->parent()->style()->alignItems();
 
   if (child->parent()->style()->flexWrap() == FlexWrapReverse) {
     if (align == AlignStart)
@@ -1103,7 +1103,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
                                          : horizontalScrollbarHeight();
 
   LayoutUnit totalMainExtent = mainAxisExtent();
-  LayoutUnit maxAscent = 0, maxDescent = 0;  // Used when flex-align: baseline.
+  LayoutUnit maxAscent = 0, maxDescent = 0;  // Used when align-items: baseline.
   LayoutUnit maxChildCrossAxisExtent = 0;
   bool shouldFlipMainAxis = !isColumnFlow() && !isLeftToRightFlow();
   for (size_t i = 0; i < children.size(); ++i) {
@@ -1126,7 +1126,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     updateAutoMarginsInMainAxis(child, autoMarginOffset);
 
     LayoutUnit childCrossAxisMarginBoxExtent;
-    if (flexAlignForChild(child) == AlignBaseline &&
+    if (alignmentForChild(child) == AlignBaseline &&
         !hasAutoMarginsInCrossAxis(child)) {
       LayoutUnit ascent = marginBoxAscentForChild(child);
       LayoutUnit descent = (crossAxisMarginExtentForChild(child) +
@@ -1332,7 +1332,7 @@ void RenderFlexibleBox::alignChildren(
                                                   lineCrossAxisExtent, child)))
         continue;
 
-      switch (flexAlignForChild(child)) {
+      switch (alignmentForChild(child)) {
         case AlignAuto:
           ASSERT_NOT_REACHED();
           break;
@@ -1387,7 +1387,7 @@ void RenderFlexibleBox::alignChildren(
          childNumber < lineContexts[lineNumber].numberOfChildren;
          ++childNumber, child = iterator.next()) {
       ASSERT(child);
-      if (flexAlignForChild(child) == AlignBaseline &&
+      if (alignmentForChild(child) == AlignBaseline &&
           !hasAutoMarginsInCrossAxis(child) && minMarginAfterBaseline)
         adjustAlignmentForChild(child, minMarginAfterBaseline);
     }
