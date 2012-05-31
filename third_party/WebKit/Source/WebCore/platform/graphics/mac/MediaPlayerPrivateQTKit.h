@@ -122,7 +122,7 @@ class MediaPlayerPrivateQTKit : public MediaPlayerPrivateInterface {
 
   PassRefPtr<TimeRanges> buffered() const;
   float maxTimeSeekable() const;
-  unsigned bytesLoaded() const;
+  bool didLoadingProgress() const;
   unsigned totalBytes() const;
 
   void setVisible(bool);
@@ -222,6 +222,7 @@ class MediaPlayerPrivateQTKit : public MediaPlayerPrivateInterface {
   bool m_videoFrameHasDrawn;
   bool m_isAllowedToRender;
   bool m_privateBrowsing;
+  mutable float m_maxTimeLoadedAtLastDidLoadingProgress;
 #if DRAW_FRAME_RATE
   int m_frameCountWhilePlaying;
   double m_timeStartedPlaying;
