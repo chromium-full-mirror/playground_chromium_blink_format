@@ -88,7 +88,7 @@ class MediaPlayerPrivateQt : public QObject,
 
   PassRefPtr<TimeRanges> buffered() const;
   float maxTimeSeekable() const;
-  bool didLoadingProgress() const;
+  unsigned bytesLoaded() const;
   unsigned totalBytes() const;
 
   void setVisible(bool);
@@ -165,7 +165,6 @@ class MediaPlayerPrivateQt : public QObject,
   bool m_isSeeking;
   bool m_composited;
   MediaPlayer::Preload m_preload;
-  mutable unsigned m_bytesLoadedAtLastDidLoadingProgress;
   bool m_delayingLoad;
   String m_mediaUrl;
   bool m_suppressNextPlaybackChanged;

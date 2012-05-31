@@ -569,8 +569,10 @@ unsigned WebMediaPlayerClientImpl::totalBytes() const {
   return 0;
 }
 
-bool WebMediaPlayerClientImpl::didLoadingProgress() const {
-  return m_webMediaPlayer && m_webMediaPlayer->didLoadingProgress();
+unsigned WebMediaPlayerClientImpl::bytesLoaded() const {
+  if (m_webMediaPlayer)
+    return static_cast<unsigned>(m_webMediaPlayer->bytesLoaded());
+  return 0;
 }
 
 void WebMediaPlayerClientImpl::setSize(const IntSize& size) {

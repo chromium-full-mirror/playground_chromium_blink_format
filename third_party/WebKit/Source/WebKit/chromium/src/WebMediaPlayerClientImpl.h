@@ -135,7 +135,7 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
   virtual int dataRate() const;
   virtual bool totalBytesKnown() const;
   virtual unsigned totalBytes() const;
-  virtual bool didLoadingProgress() const;
+  virtual unsigned bytesLoaded() const;
   virtual void setSize(const WebCore::IntSize&);
   virtual void paint(WebCore::GraphicsContext*, const WebCore::IntRect&);
   virtual void paintCurrentFrameInContext(WebCore::GraphicsContext*,
