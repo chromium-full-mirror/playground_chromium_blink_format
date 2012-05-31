@@ -45,7 +45,6 @@ class CCQuadCuller {
   // entirely culled.
   virtual bool append(PassOwnPtr<CCDrawQuad> passDrawQuad);
   virtual bool appendSurface(PassOwnPtr<CCDrawQuad> passDrawQuad);
-  virtual bool appendReplica(PassOwnPtr<CCDrawQuad> passDrawQuad);
 
  private:
   CCQuadList& m_quadList;

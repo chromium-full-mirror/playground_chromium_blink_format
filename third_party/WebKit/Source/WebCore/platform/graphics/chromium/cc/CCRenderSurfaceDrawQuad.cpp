@@ -34,9 +34,13 @@ PassOwnPtr<CCRenderSurfaceDrawQuad> CCRenderSurfaceDrawQuad::create(
     const IntRect& quadRect,
     CCLayerImpl* layer,
     const FloatRect& surfaceDamageRect,
-    bool isReplica) {
-  return adoptPtr(new CCRenderSurfaceDrawQuad(sharedQuadState, quadRect, layer,
-                                              surfaceDamageRect, isReplica));
+    bool isReplica,
+    const WebKit::WebFilterOperations& filters,
+    const WebKit::WebFilterOperations& backgroundFilters,
+    unsigned maskTextureId) {
+  return adoptPtr(new CCRenderSurfaceDrawQuad(
+      sharedQuadState, quadRect, layer, surfaceDamageRect, isReplica, filters,
+      backgroundFilters, maskTextureId));
 }
 
 CCRenderSurfaceDrawQuad::CCRenderSurfaceDrawQuad(
@@ -44,11 +48,17 @@ CCRenderSurfaceDrawQuad::CCRenderSurfaceDrawQuad(
     const IntRect& quadRect,
     CCLayerImpl* layer,
     const FloatRect& surfaceDamageRect,
-    bool isReplica)
+    bool isReplica,
+    const WebKit::WebFilterOperations& filters,
+    const WebKit::WebFilterOperations& backgroundFilters,
+    unsigned maskTextureId)
     : CCDrawQuad(sharedQuadState, CCDrawQuad::RenderSurface, quadRect),
       m_layer(layer),
       m_surfaceDamageRect(surfaceDamageRect),
-      m_isReplica(isReplica) {
+      m_isReplica(isReplica),
+      m_filters(filters),
+      m_backgroundFilters(backgroundFilters),
+      m_maskTextureId(maskTextureId) {
   ASSERT(m_layer);
 }
 }

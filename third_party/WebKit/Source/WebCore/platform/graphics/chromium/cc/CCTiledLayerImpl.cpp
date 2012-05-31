@@ -74,8 +74,7 @@ CCTiledLayerImpl::CCTiledLayerImpl(int id)
 
 CCTiledLayerImpl::~CCTiledLayerImpl() {}
 
-void CCTiledLayerImpl::bindContentsTexture(
-    LayerRendererChromium* layerRenderer) {
+unsigned CCTiledLayerImpl::contentsTextureId() const {
   // This function is only valid for single texture layers, e.g. masks.
   ASSERT(m_tiler);
   ASSERT(m_tiler->numTilesX() == 1);
@@ -85,8 +84,7 @@ void CCTiledLayerImpl::bindContentsTexture(
   Platform3DObject textureId = tile ? tile->textureId() : 0;
   ASSERT(textureId);
 
-  layerRenderer->context()->bindTexture(GraphicsContext3D::TEXTURE_2D,
-                                        textureId);
+  return textureId;
 }
 
 void CCTiledLayerImpl::dumpLayerProperties(TextStream& ts, int indent) const {

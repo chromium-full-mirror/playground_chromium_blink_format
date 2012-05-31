@@ -165,8 +165,9 @@ void CCLayerImpl::appendDebugBorderQuad(
       sharedQuadState, layerRect, debugBorderColor(), debugBorderWidth()));
 }
 
-void CCLayerImpl::bindContentsTexture(LayerRendererChromium*) {
+unsigned CCLayerImpl::contentsTextureId() const {
   ASSERT_NOT_REACHED();
+  return 0;
 }
 
 void CCLayerImpl::scrollBy(const FloatSize& scroll) {

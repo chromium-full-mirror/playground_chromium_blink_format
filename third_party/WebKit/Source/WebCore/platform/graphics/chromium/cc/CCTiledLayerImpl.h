@@ -46,7 +46,7 @@ class CCTiledLayerImpl : public CCLayerImpl {
                            const CCSharedQuadState*,
                            bool& hadMissingTiles) OVERRIDE;
 
-  virtual void bindContentsTexture(LayerRendererChromium*) OVERRIDE;
+  virtual unsigned contentsTextureId() const OVERRIDE;
 
   virtual void dumpLayerProperties(TextStream&, int indent) const OVERRIDE;
 
