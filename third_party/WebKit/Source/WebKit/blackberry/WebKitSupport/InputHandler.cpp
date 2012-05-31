@@ -119,9 +119,12 @@ InputHandler::InputHandler(WebPagePrivate* page)
       m_composingTextStart(0),
       m_composingTextEnd(0),
       m_pendingKeyboardVisibilityChange(NoChange),
-      m_delayKeyboardVisibilityChange(false) {}
+      m_delayKeyboardVisibilityChange(false),
+      m_selectClient(0) {}
 
-InputHandler::~InputHandler() {}
+InputHandler::~InputHandler() {
+  delete m_selectClient;
+}
 
 static BlackBerryInputType convertInputType(
     const HTMLInputElement* inputElement) {
