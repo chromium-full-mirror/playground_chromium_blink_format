@@ -276,7 +276,7 @@ bool Decimal::EncodedData::operator==(const EncodedData& another) const {
 Decimal::Decimal(int32_t i32)
     : m_data(i32 < 0 ? Negative : Positive,
              0,
-             i32 < 0 ? static_cast<uint32_t>(-i32) : i32) {}
+             static_cast<uint32_t>(i32 < 0 ? -i32 : i32)) {}
 
 Decimal::Decimal(Sign sign, int exponent, uint64_t coefficient)
     : m_data(sign, exponent, coefficient) {}
