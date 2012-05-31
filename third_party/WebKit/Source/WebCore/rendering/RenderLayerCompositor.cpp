@@ -114,9 +114,12 @@ class RenderLayerCompositor::OverlapMap {
     m_overlapStack.removeLast();
   }
 
+  RenderGeometryMap& geometryMap() { return m_geometryMap; }
+
  private:
   Vector<Region> m_overlapStack;
   HashSet<const RenderLayer*> m_layers;
+  RenderGeometryMap m_geometryMap;
 };
 
 struct CompositingState {
@@ -403,12 +406,10 @@ void RenderLayerCompositor::updateCompositingLayers(
     bool layersChanged = false;
     if (m_compositingConsultsOverlap) {
       OverlapMap overlapTestRequestMap;
-      RenderGeometryMap geometryMap;
-      computeCompositingRequirements(0, updateRoot, &geometryMap,
-                                     &overlapTestRequestMap, compState,
-                                     layersChanged);
+      computeCompositingRequirements(0, updateRoot, &overlapTestRequestMap,
+                                     compState, layersChanged);
     } else
-      computeCompositingRequirements(0, updateRoot, 0, 0, compState,
+      computeCompositingRequirements(0, updateRoot, 0, compState,
                                      layersChanged);
 
     needHierarchyUpdate |= layersChanged;
@@ -676,8 +677,7 @@ RenderLayer* RenderLayerCompositor::enclosingNonStackingClippingLayer(
   return 0;
 }
 
-void RenderLayerCompositor::addToOverlapMap(RenderGeometryMap& geometryMap,
-                                            OverlapMap& overlapMap,
+void RenderLayerCompositor::addToOverlapMap(OverlapMap& overlapMap,
                                             RenderLayer* layer,
                                             IntRect& layerBounds,
                                             bool& boundsComputed) {
@@ -685,8 +685,8 @@ void RenderLayerCompositor::addToOverlapMap(RenderGeometryMap& geometryMap,
     return;
 
   if (!boundsComputed) {
-    layerBounds =
-        enclosingIntRect(geometryMap.absoluteRect(layer->localBoundingBox()));
+    layerBounds = enclosingIntRect(
+        overlapMap.geometryMap().absoluteRect(layer->localBoundingBox()));
     // Empty rects never intersect, but we need them to for the purposes of
     // overlap testing.
     if (layerBounds.isEmpty())
@@ -703,7 +703,6 @@ void RenderLayerCompositor::addToOverlapMap(RenderGeometryMap& geometryMap,
 }
 
 void RenderLayerCompositor::addToOverlapMapRecursive(
-    RenderGeometryMap& geometryMap,
     OverlapMap& overlapMap,
     RenderLayer* layer,
     RenderLayer* ancestorLayer) {
@@ -712,12 +711,12 @@ void RenderLayerCompositor::addToOverlapMapRecursive(
 
   // A null ancestorLayer is an indication that 'layer' has already been pushed.
   if (ancestorLayer)
-    geometryMap.pushMappingsToAncestor(layer->renderer(),
-                                       ancestorLayer->renderer());
+    overlapMap.geometryMap().pushMappingsToAncestor(layer->renderer(),
+                                                    ancestorLayer->renderer());
 
   IntRect bounds;
   bool haveComputedBounds = false;
-  addToOverlapMap(geometryMap, overlapMap, layer, bounds, haveComputedBounds);
+  addToOverlapMap(overlapMap, layer, bounds, haveComputedBounds);
 
 #if !ASSERT_DISABLED
   LayerListMutationDetector mutationChecker(layer);
@@ -728,7 +727,7 @@ void RenderLayerCompositor::addToOverlapMapRecursive(
       size_t listSize = negZOrderList->size();
       for (size_t i = 0; i < listSize; ++i) {
         RenderLayer* curLayer = negZOrderList->at(i);
-        addToOverlapMapRecursive(geometryMap, overlapMap, curLayer, layer);
+        addToOverlapMapRecursive(overlapMap, curLayer, layer);
       }
     }
   }
@@ -737,7 +736,7 @@ void RenderLayerCompositor::addToOverlapMapRecursive(
     size_t listSize = normalFlowList->size();
     for (size_t i = 0; i < listSize; ++i) {
       RenderLayer* curLayer = normalFlowList->at(i);
-      addToOverlapMapRecursive(geometryMap, overlapMap, curLayer, layer);
+      addToOverlapMapRecursive(overlapMap, curLayer, layer);
     }
   }
 
@@ -746,13 +745,13 @@ void RenderLayerCompositor::addToOverlapMapRecursive(
       size_t listSize = posZOrderList->size();
       for (size_t i = 0; i < listSize; ++i) {
         RenderLayer* curLayer = posZOrderList->at(i);
-        addToOverlapMapRecursive(geometryMap, overlapMap, curLayer, layer);
+        addToOverlapMapRecursive(overlapMap, curLayer, layer);
       }
     }
   }
 
   if (ancestorLayer)
-    geometryMap.popMappingsToAncestor(ancestorLayer->renderer());
+    overlapMap.geometryMap().popMappingsToAncestor(ancestorLayer->renderer());
 }
 
 //  Recurse through the layers in z-index and overflow order (which is
@@ -771,15 +770,13 @@ void RenderLayerCompositor::addToOverlapMapRecursive(
 void RenderLayerCompositor::computeCompositingRequirements(
     RenderLayer* ancestorLayer,
     RenderLayer* layer,
-    RenderGeometryMap* geometryMap,
     OverlapMap* overlapMap,
     CompositingState& compositingState,
     bool& layersChanged) {
   layer->updateLayerListsIfNeeded();
 
-  // Should geometryMap be part of the overlap map?
-  if (geometryMap)
-    geometryMap->pushMappingsToAncestor(
+  if (overlapMap)
+    overlapMap->geometryMap().pushMappingsToAncestor(
         layer->renderer(), ancestorLayer ? ancestorLayer->renderer() : 0);
 
   // Clear the flag
@@ -793,8 +790,8 @@ void RenderLayerCompositor::computeCompositingRequirements(
       compositingState.m_testingOverlap) {
     // If we're testing for overlap, we only need to composite if we overlap
     // something that is already composited.
-    absBounds =
-        enclosingIntRect(geometryMap->absoluteRect(layer->localBoundingBox()));
+    absBounds = enclosingIntRect(
+        overlapMap->geometryMap().absoluteRect(layer->localBoundingBox()));
 
     // Empty rects never intersect, but we need them to for the purposes of
     // overlap testing.
@@ -850,8 +847,8 @@ void RenderLayerCompositor::computeCompositingRequirements(
       size_t listSize = negZOrderList->size();
       for (size_t i = 0; i < listSize; ++i) {
         RenderLayer* curLayer = negZOrderList->at(i);
-        computeCompositingRequirements(layer, curLayer, geometryMap, overlapMap,
-                                       childState, layersChanged);
+        computeCompositingRequirements(layer, curLayer, overlapMap, childState,
+                                       layersChanged);
 
         // If we have to make a layer for this child, make one now so we can
         // have a contents layer
@@ -873,8 +870,8 @@ void RenderLayerCompositor::computeCompositingRequirements(
     size_t listSize = normalFlowList->size();
     for (size_t i = 0; i < listSize; ++i) {
       RenderLayer* curLayer = normalFlowList->at(i);
-      computeCompositingRequirements(layer, curLayer, geometryMap, overlapMap,
-                                     childState, layersChanged);
+      computeCompositingRequirements(layer, curLayer, overlapMap, childState,
+                                     layersChanged);
     }
   }
 
@@ -883,8 +880,8 @@ void RenderLayerCompositor::computeCompositingRequirements(
       size_t listSize = posZOrderList->size();
       for (size_t i = 0; i < listSize; ++i) {
         RenderLayer* curLayer = posZOrderList->at(i);
-        computeCompositingRequirements(layer, curLayer, geometryMap, overlapMap,
-                                       childState, layersChanged);
+        computeCompositingRequirements(layer, curLayer, overlapMap, childState,
+                                       layersChanged);
       }
     }
   }
@@ -903,8 +900,7 @@ void RenderLayerCompositor::computeCompositingRequirements(
   // compositing ancestor's backing, and so are still considered for overlap.
   if (overlapMap && childState.m_compositingAncestor &&
       !childState.m_compositingAncestor->isRootLayer())
-    addToOverlapMap(*geometryMap, *overlapMap, layer, absBounds,
-                    haveComputedBounds);
+    addToOverlapMap(*overlapMap, layer, absBounds, haveComputedBounds);
 
   // If we have a software transform, and we have layers under us, we need to
   // also
@@ -918,7 +914,7 @@ void RenderLayerCompositor::computeCompositingRequirements(
     childState.m_compositingAncestor = layer;
     if (overlapMap) {
       overlapMap->pushCompositingContainer();
-      addToOverlapMapRecursive(*geometryMap, *overlapMap, layer);
+      addToOverlapMapRecursive(*overlapMap, layer);
     }
     willBeComposited = true;
   }
@@ -949,7 +945,7 @@ void RenderLayerCompositor::computeCompositingRequirements(
       childState.m_compositingAncestor = layer;
       if (overlapMap) {
         overlapMap->pushCompositingContainer();
-        addToOverlapMapRecursive(*geometryMap, *overlapMap, layer);
+        addToOverlapMapRecursive(*overlapMap, layer);
       }
       willBeComposited = true;
     }
@@ -991,9 +987,9 @@ void RenderLayerCompositor::computeCompositingRequirements(
                                   CompositingChangeRepaintNow))
     layersChanged = true;
 
-  if (geometryMap)
-    geometryMap->popMappingsToAncestor(ancestorLayer ? ancestorLayer->renderer()
-                                                     : 0);
+  if (overlapMap)
+    overlapMap->geometryMap().popMappingsToAncestor(
+        ancestorLayer ? ancestorLayer->renderer() : 0);
 }
 
 void RenderLayerCompositor::setCompositingParent(RenderLayer* childLayer,

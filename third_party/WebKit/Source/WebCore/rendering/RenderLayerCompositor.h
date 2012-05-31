@@ -34,7 +34,6 @@ namespace WebCore {
 
 class GraphicsLayer;
 class RenderEmbeddedObject;
-class RenderGeometryMap;
 class RenderPart;
 class ScrollingCoordinator;
 #if ENABLE(VIDEO)
@@ -295,13 +294,11 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   // layers that intersect that rect.
   void recursiveRepaintLayerRect(RenderLayer*, const IntRect&);
 
-  void addToOverlapMap(RenderGeometryMap&,
-                       OverlapMap&,
+  void addToOverlapMap(OverlapMap&,
                        RenderLayer*,
                        IntRect& layerBounds,
                        bool& boundsComputed);
-  void addToOverlapMapRecursive(RenderGeometryMap&,
-                                OverlapMap&,
+  void addToOverlapMapRecursive(OverlapMap&,
                                 RenderLayer*,
                                 RenderLayer* ancestorLayer = 0);
 
@@ -310,7 +307,6 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   // Returns true if any layer's compositing changed
   void computeCompositingRequirements(RenderLayer* ancestorLayer,
                                       RenderLayer*,
-                                      RenderGeometryMap*,
                                       OverlapMap*,
                                       struct CompositingState&,
                                       bool& layersChanged);
