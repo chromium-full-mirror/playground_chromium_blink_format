@@ -2979,18 +2979,22 @@ void CSSComputedStyleDeclaration::setPropertyInternal(CSSPropertyID,
 
 PassRefPtr<CSSValueList>
 CSSComputedStyleDeclaration::getBackgroundShorthandValue() const {
-  // CSSPropertyBackgroundPosition should be at the end of the array so that
-  // CSSPropertyBackgroundSize can be appended followed by '/'.
-  static const CSSPropertyID properties[5] = {
+  static const CSSPropertyID propertiesBeforeSlashSeperator[5] = {
       CSSPropertyBackgroundColor, CSSPropertyBackgroundImage,
       CSSPropertyBackgroundRepeat, CSSPropertyBackgroundAttachment,
       CSSPropertyBackgroundPosition};
+  static const CSSPropertyID propertiesAfterSlashSeperator[3] = {
+      CSSPropertyBackgroundSize, CSSPropertyBackgroundOrigin,
+      CSSPropertyBackgroundClip};
 
   RefPtr<CSSValueList> list = CSSValueList::createSlashSeparated();
-  list->append(getCSSPropertyValuesForShorthandProperties(
-      StylePropertyShorthand(properties, WTF_ARRAY_LENGTH(properties))));
   list->append(
-      getPropertyCSSValue(CSSPropertyBackgroundSize, DoNotUpdateLayout));
+      getCSSPropertyValuesForShorthandProperties(StylePropertyShorthand(
+          propertiesBeforeSlashSeperator,
+          WTF_ARRAY_LENGTH(propertiesBeforeSlashSeperator))));
+  list->append(getCSSPropertyValuesForShorthandProperties(
+      StylePropertyShorthand(propertiesAfterSlashSeperator,
+                             WTF_ARRAY_LENGTH(propertiesAfterSlashSeperator))));
   return list.release();
 }
 
