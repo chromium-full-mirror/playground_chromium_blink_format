@@ -98,9 +98,6 @@ class QQuickWebViewPrivate {
   virtual void updateViewportSize() {}
   void updateTouchViewportSize();
 
-  virtual void _q_suspend() {}
-  virtual void _q_resume() {}
-
   virtual qreal zoomFactor() const { return 1; }
   virtual void setZoomFactor(qreal) {}
 
@@ -258,15 +255,11 @@ class QQuickWebViewFlickablePrivate : public QQuickWebViewPrivate {
   }
   virtual void updateViewportSize();
 
-  virtual void _q_suspend();
-  virtual void _q_resume();
-
   virtual void pageDidRequestScroll(const QPoint& pos);
   virtual void didChangeContentsSize(const QSize& newSize);
 
  private:
   QScopedPointer<WebKit::QtViewportInteractionEngine> interactionEngine;
-  bool pageIsSuspended;
 };
 
 #endif  // qquickwebview_p_p_h

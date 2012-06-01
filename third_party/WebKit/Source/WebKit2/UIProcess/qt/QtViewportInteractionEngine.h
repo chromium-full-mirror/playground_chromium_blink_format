@@ -98,10 +98,6 @@ class QtViewportInteractionEngine : public QObject {
   void flickMoveStarted();  // Called when panning starts.
   void flickMoveEnded();    //   Called when panning (+ kinetic animation) ends.
 
- Q_SIGNALS:
-  void contentSuspendRequested();
-  void contentResumeRequested();
-
  private:
   friend class ViewportUpdateDeferrer;
   friend class ::QWebKitTest;
@@ -129,6 +125,9 @@ class QtViewportInteractionEngine : public QObject {
 
   QRectF computePosRangeForPageItemAtScale(qreal itemScale) const;
   void scaleContent(const QPointF& centerInCSSCoordinates, qreal cssScale);
+
+  void suspendPageContent();
+  void resumePageContent();
 
   WebCore::ViewportAttributes m_rawAttributes;
 
