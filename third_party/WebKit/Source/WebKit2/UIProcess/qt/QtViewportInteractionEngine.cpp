@@ -761,11 +761,15 @@ void QtViewportInteractionEngine::informVisibleContentChange(
   if (!drawingArea)
     return;
 
+  if (m_lastVisibleContentsRect == visibleContentsRect())
+    return;
+
   qreal scale = m_pageItem->contentsScale();
 
   if (scale != m_lastCommittedScale)
     emit m_viewportItem->experimental()->test()->contentsScaleCommitted();
   m_lastCommittedScale = scale;
+  m_lastVisibleContentsRect = visibleContentsRect();
 
   drawingArea->setVisibleContentsRect(visibleContentsRect(), scale,
                                       trajectoryVector,
