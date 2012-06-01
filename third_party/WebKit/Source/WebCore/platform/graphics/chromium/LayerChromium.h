@@ -55,6 +55,7 @@
 
 namespace WebCore {
 
+class CCActiveAnimation;
 struct CCAnimationEvent;
 class CCLayerAnimationDelegate;
 class CCLayerImpl;
@@ -279,12 +280,7 @@ class LayerChromium : public RefCounted<LayerChromium>,
   }
   bool alwaysReserveTextures() const { return m_alwaysReserveTextures; }
 
-  bool addAnimation(const KeyframeValueList&,
-                    const IntSize& boxSize,
-                    const Animation*,
-                    int animationId,
-                    int groupId,
-                    double timeOffset);
+  bool addAnimation(PassOwnPtr<CCActiveAnimation>);
   void pauseAnimation(int animationId, double timeOffset);
   void removeAnimation(int animationId);
 
