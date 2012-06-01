@@ -51,6 +51,10 @@ void AutofillManager::didChangeInTextField(HTMLInputElement* element) {
                                               element->screenRect());
 }
 
+void AutofillManager::textFieldDidEndEditing(HTMLInputElement*) {
+  m_webPagePrivate->notifyDismissAutofillDialog();
+}
+
 void AutofillManager::autofillTextField(const String& value) {
   if (!m_element)
     return;

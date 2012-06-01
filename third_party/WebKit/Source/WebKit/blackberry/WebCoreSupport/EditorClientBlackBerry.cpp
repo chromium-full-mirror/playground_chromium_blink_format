@@ -493,8 +493,9 @@ void EditorClientBlackBerry::textFieldDidBeginEditing(Element*) {
   notImplemented();
 }
 
-void EditorClientBlackBerry::textFieldDidEndEditing(Element*) {
-  notImplemented();
+void EditorClientBlackBerry::textFieldDidEndEditing(Element* element) {
+  if (HTMLInputElement* inputElement = element->toInputElement())
+    m_webPagePrivate->m_autofillManager->textFieldDidEndEditing(inputElement);
 }
 
 void EditorClientBlackBerry::textDidChangeInTextField(Element* element) {

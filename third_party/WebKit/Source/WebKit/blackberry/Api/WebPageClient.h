@@ -331,6 +331,7 @@ class BLACKBERRY_EXPORT WebPageClient {
   virtual SaveCredentialType notifyShouldSaveCredential(bool isNew) = 0;
   virtual void notifyPopupAutofillDialog(const std::vector<std::string>&,
                                          const Platform::IntRect&) = 0;
+  virtual void notifyDismissAutofillDialog() = 0;
 
   virtual bool shouldPluginEnterFullScreen() = 0;
   virtual void didPluginEnterFullScreen() = 0;
