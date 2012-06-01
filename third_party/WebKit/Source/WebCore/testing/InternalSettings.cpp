@@ -391,10 +391,10 @@ void InternalSettings::setFixedPositionCreatesStackingContext(
   settings()->setFixedPositionCreatesStackingContext(creates);
 }
 
-void InternalSettings::setSyncXHRInDocumentsEnabled(bool creates,
+void InternalSettings::setSyncXHRInDocumentsEnabled(bool enabled,
                                                     ExceptionCode& ec) {
-  InternalSettingsGuardForFrameView();
-  settings()->setSyncXHRInDocumentsEnabled(creates);
+  InternalSettingsGuardForSettings();
+  settings()->setSyncXHRInDocumentsEnabled(enabled);
 }
 
 void InternalSettings::setJavaScriptProfilingEnabled(bool enabled,
