@@ -1089,6 +1089,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
         rareNonInheritedData->m_deprecatedFlexibleBox->pack);
   }
 
+  int order() const { return rareNonInheritedData->m_order; }
   float positiveFlex() const {
     return rareNonInheritedData->m_flexibleBox->m_positiveFlex;
   }
@@ -1097,9 +1098,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   Length flexPreferredSize() const {
     return rareNonInheritedData->m_flexibleBox->m_preferredSize;
-  }
-  int flexOrder() const {
-    return rareNonInheritedData->m_flexibleBox->m_flexOrder;
   }
   EFlexPack flexPack() const {
     return static_cast<EFlexPack>(
@@ -2008,9 +2006,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setFlexPreferredSize(Length l) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_preferredSize, l);
   }
-  void setFlexOrder(int o) {
-    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexOrder, o);
-  }
+  void setOrder(int o) { SET_VAR(rareNonInheritedData, m_order, o); }
   void setFlexPack(EFlexPack p) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexPack, p);
   }
@@ -2606,7 +2602,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static float initialPositiveFlex() { return 1; }
   static float initialNegativeFlex() { return 1; }
   static Length initialFlexPreferredSize() { return Length(Auto); }
-  static int initialFlexOrder() { return 0; }
+  static int initialOrder() { return 0; }
   static EFlexPack initialFlexPack() { return PackStart; }
   static EAlignItems initialAlignItems() { return AlignStretch; }
   static EAlignItems initialAlignSelf() { return AlignAuto; }

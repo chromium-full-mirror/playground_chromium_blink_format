@@ -44,7 +44,7 @@ namespace WebCore {
 // we make the two smallest int values invalid flex-order values (in the css
 // parser code we clamp them to
 // int min + 2).
-struct RenderFlexibleBox::FlexOrderHashTraits : WTF::GenericHashTraits<int> {
+struct RenderFlexibleBox::OrderHashTraits : WTF::GenericHashTraits<int> {
   static const bool emptyValueIsZero = false;
   static int emptyValue() { return std::numeric_limits<int>::min(); }
   static void constructDeletedValue(int& slot) {
@@ -55,14 +55,13 @@ struct RenderFlexibleBox::FlexOrderHashTraits : WTF::GenericHashTraits<int> {
   }
 };
 
-class RenderFlexibleBox::FlexOrderIterator {
+class RenderFlexibleBox::OrderIterator {
  public:
-  FlexOrderIterator(RenderFlexibleBox* flexibleBox,
-                    const FlexOrderHashSet& flexOrderValues)
+  OrderIterator(RenderFlexibleBox* flexibleBox, const OrderHashSet& orderValues)
       : m_flexibleBox(flexibleBox),
         m_currentChild(0),
         m_orderValuesIterator(0) {
-    copyToVector(flexOrderValues, m_orderValues);
+    copyToVector(orderValues, m_orderValues);
     std::sort(m_orderValues.begin(), m_orderValues.end());
     first();
   }
@@ -90,7 +89,7 @@ class RenderFlexibleBox::FlexOrderIterator {
       } else
         m_currentChild = m_currentChild->nextSiblingBox();
     } while (!m_currentChild ||
-             m_currentChild->style()->flexOrder() != *m_orderValuesIterator);
+             m_currentChild->style()->order() != *m_orderValuesIterator);
 
     return m_currentChild;
   }
@@ -284,9 +283,9 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren, LayoutUnit) {
   }
 
   WTF::Vector<LineContext> lineContexts;
-  FlexOrderHashSet flexOrderValues;
-  computeMainAxisPreferredSizes(relayoutChildren, flexOrderValues);
-  FlexOrderIterator flexIterator(this, flexOrderValues);
+  OrderHashSet orderValues;
+  computeMainAxisPreferredSizes(relayoutChildren, orderValues);
+  OrderIterator flexIterator(this, orderValues);
   layoutFlexItems(flexIterator, lineContexts);
 
   LayoutUnit oldClientAfterEdge = clientLogicalBottom();
@@ -320,7 +319,7 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren, LayoutUnit) {
 }
 
 void RenderFlexibleBox::repositionLogicalHeightDependentFlexItems(
-    FlexOrderIterator& iterator,
+    OrderIterator& iterator,
     WTF::Vector<LineContext>& lineContexts,
     LayoutUnit& oldClientAfterEdge) {
   LayoutUnit crossAxisStartEdge = lineContexts.isEmpty()
@@ -647,7 +646,7 @@ LayoutUnit RenderFlexibleBox::computeAvailableFreeSpace(
 }
 
 void RenderFlexibleBox::layoutFlexItems(
-    FlexOrderIterator& iterator,
+    OrderIterator& iterator,
     WTF::Vector<LineContext>& lineContexts) {
   OrderedFlexItemList orderedChildren;
   LayoutUnit preferredMainAxisExtent;
@@ -795,12 +794,12 @@ LayoutUnit RenderFlexibleBox::marginBoxAscentForChild(RenderBox* child) {
 
 void RenderFlexibleBox::computeMainAxisPreferredSizes(
     bool relayoutChildren,
-    FlexOrderHashSet& flexOrderValues) {
+    OrderHashSet& orderValues) {
   LayoutUnit flexboxAvailableContentExtent = mainAxisContentExtent();
   RenderView* renderView = view();
   for (RenderBox* child = firstChildBox(); child;
        child = child->nextSiblingBox()) {
-    flexOrderValues.add(child->style()->flexOrder());
+    orderValues.add(child->style()->order());
 
     if (child->isPositioned())
       continue;
@@ -874,7 +873,7 @@ LayoutUnit RenderFlexibleBox::adjustChildSizeForMinAndMax(
 }
 
 bool RenderFlexibleBox::computeNextFlexLine(
-    FlexOrderIterator& iterator,
+    OrderIterator& iterator,
     OrderedFlexItemList& orderedChildren,
     LayoutUnit& preferredMainAxisExtent,
     float& totalPositiveFlexibility,
@@ -1253,7 +1252,7 @@ static LayoutUnit linePackingSpaceBetweenChildren(LayoutUnit availableFreeSpace,
   return 0;
 }
 
-void RenderFlexibleBox::packFlexLines(FlexOrderIterator& iterator,
+void RenderFlexibleBox::packFlexLines(OrderIterator& iterator,
                                       WTF::Vector<LineContext>& lineContexts) {
   if (!isMultiline() || style()->flexLinePack() == LinePackStart)
     return;
@@ -1312,7 +1311,7 @@ void RenderFlexibleBox::adjustAlignmentForChild(RenderBox* child,
 }
 
 void RenderFlexibleBox::alignChildren(
-    FlexOrderIterator& iterator,
+    OrderIterator& iterator,
     const WTF::Vector<LineContext>& lineContexts) {
   // Keep track of the space between the baseline edge and the after edge of the
   // box for each line.
@@ -1427,7 +1426,7 @@ void RenderFlexibleBox::applyStretchAlignmentToChild(
   }
 }
 
-void RenderFlexibleBox::flipForRightToLeftColumn(FlexOrderIterator& iterator) {
+void RenderFlexibleBox::flipForRightToLeftColumn(OrderIterator& iterator) {
   if (style()->isLeftToRightDirection() || !isColumnFlow())
     return;
 
@@ -1442,7 +1441,7 @@ void RenderFlexibleBox::flipForRightToLeftColumn(FlexOrderIterator& iterator) {
 }
 
 void RenderFlexibleBox::flipForWrapReverse(
-    FlexOrderIterator& iterator,
+    OrderIterator& iterator,
     const WTF::Vector<LineContext>& lineContexts,
     LayoutUnit crossAxisStartEdge) {
   LayoutUnit contentExtent = crossAxisContentExtent();

@@ -60,11 +60,10 @@ class RenderFlexibleBox : public RenderBlock {
     NoFlipForRowReverse,
   };
 
-  struct FlexOrderHashTraits;
-  typedef HashSet<int, DefaultHash<int>::Hash, FlexOrderHashTraits>
-      FlexOrderHashSet;
+  struct OrderHashTraits;
+  typedef HashSet<int, DefaultHash<int>::Hash, OrderHashTraits> OrderHashSet;
 
-  class FlexOrderIterator;
+  class OrderIterator;
   typedef WTF::HashMap<const RenderBox*, LayoutUnit> InflexibleFlexItemSize;
   typedef WTF::Vector<RenderBox*> OrderedFlexItemList;
 
@@ -107,7 +106,7 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit mainAxisScrollbarExtentForChild(RenderBox* child) const;
   LayoutUnit preferredMainAxisContentExtentForChild(RenderBox* child) const;
 
-  void layoutFlexItems(FlexOrderIterator&, WTF::Vector<LineContext>&);
+  void layoutFlexItems(OrderIterator&, WTF::Vector<LineContext>&);
   LayoutUnit autoMarginOffsetInMainAxis(const OrderedFlexItemList&,
                                         LayoutUnit& availableFreeSpace);
   void updateAutoMarginsInMainAxis(RenderBox* child,
@@ -116,7 +115,7 @@ class RenderFlexibleBox : public RenderBlock {
   bool updateAutoMarginsInCrossAxis(RenderBox* child,
                                     LayoutUnit availableAlignmentSpace);
   void repositionLogicalHeightDependentFlexItems(
-      FlexOrderIterator&,
+      OrderIterator&,
       WTF::Vector<LineContext>&,
       LayoutUnit& oldClientAfterEdge);
 
@@ -124,13 +123,13 @@ class RenderFlexibleBox : public RenderBlock {
                                              RenderBox*);
   LayoutUnit marginBoxAscentForChild(RenderBox*);
 
-  void computeMainAxisPreferredSizes(bool relayoutChildren, FlexOrderHashSet&);
+  void computeMainAxisPreferredSizes(bool relayoutChildren, OrderHashSet&);
   LayoutUnit lineBreakLength();
   LayoutUnit adjustChildSizeForMinAndMax(
       RenderBox*,
       LayoutUnit childSize,
       LayoutUnit flexboxAvailableContentExtent);
-  bool computeNextFlexLine(FlexOrderIterator&,
+  bool computeNextFlexLine(OrderIterator&,
                            OrderedFlexItemList& orderedChildren,
                            LayoutUnit& preferredMainAxisExtent,
                            float& totalPositiveFlexibility,
@@ -165,11 +164,11 @@ class RenderFlexibleBox : public RenderBlock {
                            const WTF::Vector<LayoutUnit>& childSizes,
                            LayoutUnit crossAxisOffset,
                            LayoutUnit availableFreeSpace);
-  void packFlexLines(FlexOrderIterator&, WTF::Vector<LineContext>&);
-  void alignChildren(FlexOrderIterator&, const WTF::Vector<LineContext>&);
+  void packFlexLines(OrderIterator&, WTF::Vector<LineContext>&);
+  void alignChildren(OrderIterator&, const WTF::Vector<LineContext>&);
   void applyStretchAlignmentToChild(RenderBox*, LayoutUnit lineCrossAxisExtent);
-  void flipForRightToLeftColumn(FlexOrderIterator&);
-  void flipForWrapReverse(FlexOrderIterator&,
+  void flipForRightToLeftColumn(OrderIterator&);
+  void flipForWrapReverse(OrderIterator&,
                           const WTF::Vector<LineContext>&,
                           LayoutUnit crossAxisStartEdge);
 };

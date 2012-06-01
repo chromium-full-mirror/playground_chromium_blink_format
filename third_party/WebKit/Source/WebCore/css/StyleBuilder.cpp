@@ -2932,11 +2932,6 @@ StyleBuilder::StyleBuilder() {
                            EFlexLinePack,
                            &RenderStyle::initialFlexLinePack>::createHandler());
   setPropertyHandler(
-      CSSPropertyWebkitFlexOrder,
-      ApplyPropertyDefault<int, &RenderStyle::flexOrder, int,
-                           &RenderStyle::setFlexOrder, int,
-                           &RenderStyle::initialFlexOrder>::createHandler());
-  setPropertyHandler(
       CSSPropertyWebkitFlexPack,
       ApplyPropertyDefault<EFlexPack, &RenderStyle::flexPack, EFlexPack,
                            &RenderStyle::setFlexPack, EFlexPack,
@@ -3188,6 +3183,11 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyDefault<ENBSPMode, &RenderStyle::nbspMode, ENBSPMode,
                            &RenderStyle::setNBSPMode, ENBSPMode,
                            &RenderStyle::initialNBSPMode>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitOrder,
+      ApplyPropertyDefault<int, &RenderStyle::order, int,
+                           &RenderStyle::setOrder, int,
+                           &RenderStyle::initialOrder>::createHandler());
   setPropertyHandler(CSSPropertyWebkitPerspectiveOrigin,
                      ApplyPropertyExpanding<
                          SuppressValue, CSSPropertyWebkitPerspectiveOriginX,

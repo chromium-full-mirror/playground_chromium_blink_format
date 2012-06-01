@@ -149,10 +149,9 @@ static const CSSPropertyID computedProperties[] = {
 #endif
 #if ENABLE(CSS3_FLEXBOX)
     CSSPropertyWebkitAlignItems, CSSPropertyWebkitAlignSelf,
-    CSSPropertyWebkitFlex, CSSPropertyWebkitFlexOrder,
-    CSSPropertyWebkitFlexPack, CSSPropertyWebkitFlexDirection,
-    CSSPropertyWebkitFlexFlow, CSSPropertyWebkitFlexLinePack,
-    CSSPropertyWebkitFlexWrap,
+    CSSPropertyWebkitFlex, CSSPropertyWebkitFlexPack,
+    CSSPropertyWebkitFlexDirection, CSSPropertyWebkitFlexFlow,
+    CSSPropertyWebkitFlexLinePack, CSSPropertyWebkitFlexWrap,
 #endif
     CSSPropertyWebkitFontKerning, CSSPropertyWebkitFontSmoothing,
     CSSPropertyWebkitFontVariantLigatures, CSSPropertyWebkitGridColumns,
@@ -174,7 +173,7 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
     CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
     CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
-    CSSPropertyWebkitNbspMode,
+    CSSPropertyWebkitNbspMode, CSSPropertyWebkitOrder,
 #if ENABLE(OVERFLOW_SCROLLING)
     CSSPropertyWebkitOverflowScrolling,
 #endif
@@ -1778,8 +1777,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
 
       return list.release();
     }
-    case CSSPropertyWebkitFlexOrder:
-      return cssValuePool().createValue(style->flexOrder(),
+    case CSSPropertyWebkitOrder:
+      return cssValuePool().createValue(style->order(),
                                         CSSPrimitiveValue::CSS_NUMBER);
     case CSSPropertyWebkitFlexPack:
       return cssValuePool().createValue(style->flexPack());
