@@ -938,7 +938,7 @@ class Document : public ContainerNode,
    * attribute)
    */
   void processHttpEquiv(const String& equiv, const String& content);
-  void processViewport(const String& features);
+  void processViewport(const String& features, ViewportArguments::Type origin);
   void updateViewportArguments();
   void processReferrerPolicy(const String& policy);
 

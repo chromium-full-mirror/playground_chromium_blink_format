@@ -56,7 +56,16 @@ struct ViewportAttributes {
 };
 
 struct ViewportArguments {
-  enum Type { Implicit, ViewportMeta } type;
+  enum Type {
+    // These are ordered in increasing importance.
+    Implicit,
+#if USE(LEGACY_VIEWPORT_ADAPTION)
+    XHTMLMobileProfile,
+    HandheldFriendlyMeta,
+    MobileOptimizedMeta,
+#endif
+    ViewportMeta
+  } type;
 
   enum {
     ValueAuto = -1,
