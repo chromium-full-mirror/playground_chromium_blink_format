@@ -157,6 +157,14 @@ class RenderTableCell : public RenderBlock {
   // on all table parts and writing-mode on cells.
   const RenderStyle* styleForCellFlow() const { return table()->style(); }
 
+  const BorderValue& borderAdjoiningTableStart() const {
+    return style()->borderStart();
+  }
+
+  const BorderValue& borderAdjoiningTableEnd() const {
+    return style()->borderEnd();
+  }
+
  protected:
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
