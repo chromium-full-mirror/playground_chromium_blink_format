@@ -176,8 +176,7 @@ class WebEditorClient : public WebCore::EditorClient,
   virtual void willSetInputMethodState() OVERRIDE;
   virtual void setInputMethodState(bool enabled) OVERRIDE;
   virtual void requestCheckingOfString(
-      WebCore::SpellChecker*,
-      const WebCore::TextCheckingRequest&) OVERRIDE;
+      WTF::PassRefPtr<WebCore::TextCheckingRequest>) OVERRIDE;
 #if PLATFORM(GTK)
   virtual bool shouldShowUnicodeMenu() OVERRIDE;
 #endif

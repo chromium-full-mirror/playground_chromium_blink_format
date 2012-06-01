@@ -83,20 +83,7 @@ void EditorClientImpl::pageDestroyed() {
   // Our lifetime is bound to the WebViewImpl.
 }
 
-void EditorClientImpl::frameWillDetachPage(WebCore::Frame* frame) {
-  HashSet<WebTextCheckingCompletionImpl*> validRequests;
-
-  for (HashSet<WebTextCheckingCompletionImpl*>::iterator i =
-           m_pendingTextChecks.begin();
-       i != m_pendingTextChecks.end(); ++i) {
-    if (frame->editor()->spellChecker() == (*i)->spellChecker())
-      (*i)->invalidate();
-    else
-      validRequests.add(*i);
-  }
-
-  m_pendingTextChecks.swap(validRequests);
-}
+void EditorClientImpl::frameWillDetachPage(WebCore::Frame* frame) {}
 
 bool EditorClientImpl::shouldShowDeleteInterface(HTMLElement* elem) {
   // Normally, we don't care to show WebCore's deletion UI, so we only enable
@@ -697,21 +684,12 @@ void EditorClientImpl::checkSpellingOfString(const UChar* text,
 }
 
 void EditorClientImpl::requestCheckingOfString(
-    SpellChecker* sender,
-    const WebCore::TextCheckingRequest& request) {
-  if (!m_webView->spellCheckClient())
-    return;
-
-  WebTextCheckingCompletionImpl* completion =
-      new WebTextCheckingCompletionImpl(request.sequence(), sender, this);
-  m_pendingTextChecks.add(completion);
-  m_webView->spellCheckClient()->requestCheckingOfText(request.text(),
-                                                       completion);
-}
-
-void EditorClientImpl::didCheckString(
-    WebTextCheckingCompletionImpl* completion) {
-  m_pendingTextChecks.remove(completion);
+    WTF::PassRefPtr<WebCore::TextCheckingRequest> request) {
+  if (m_webView->spellCheckClient()) {
+    String text = request->text();
+    m_webView->spellCheckClient()->requestCheckingOfText(
+        text, new WebTextCheckingCompletionImpl(request));
+  }
 }
 
 String EditorClientImpl::getAutoCorrectSuggestionForMisspelledWord(

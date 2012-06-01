@@ -487,8 +487,7 @@ void WebEditorClient::setInputMethodState(bool) {
 }
 
 void WebEditorClient::requestCheckingOfString(
-    WebCore::SpellChecker*,
-    const WebCore::TextCheckingRequest&) {
+    WTF::PassRefPtr<WebCore::TextCheckingRequest>) {
   notImplemented();
 }
 

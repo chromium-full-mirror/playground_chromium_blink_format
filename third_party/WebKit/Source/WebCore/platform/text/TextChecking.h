@@ -31,6 +31,8 @@
 #ifndef TextChecking_h
 #define TextChecking_h
 
+#include <wtf/RefCounted.h>
+#include <wtf/Vector.h>
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
@@ -71,10 +73,25 @@ enum TextCheckingProcessType {
   TextCheckingProcessIncremental
 };
 
-class TextCheckingRequest {
+struct GrammarDetail {
+  int location;
+  int length;
+  Vector<String> guesses;
+  String userDescription;
+};
+
+struct TextCheckingResult {
+  TextCheckingType type;
+  int location;
+  int length;
+  Vector<GrammarDetail> details;
+  String replacement;
+};
+
+class TextCheckingRequest : public RefCounted<TextCheckingRequest> {
  public:
   TextCheckingRequest(int sequence,
-                      String text,
+                      const String& text,
                       TextCheckingTypeMask mask,
                       TextCheckingProcessType processType)
       : m_sequence(sequence),
@@ -82,13 +99,16 @@ class TextCheckingRequest {
         m_mask(mask),
         m_processType(processType) {}
 
-  void setSequence(int sequence) { m_sequence = sequence; }
+  virtual ~TextCheckingRequest() {}
+  virtual void didSucceed(const Vector<TextCheckingResult>&) = 0;
+  virtual void didCancel() = 0;
+
   int sequence() const { return m_sequence; }
   String text() const { return m_text; }
   TextCheckingTypeMask mask() const { return m_mask; }
   TextCheckingProcessType processType() const { return m_processType; }
 
- private:
+ protected:
   int m_sequence;
   String m_text;
   TextCheckingTypeMask m_mask;

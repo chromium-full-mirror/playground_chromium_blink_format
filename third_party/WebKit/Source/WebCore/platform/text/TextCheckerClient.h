@@ -31,28 +31,11 @@
 #include "TextChecking.h"
 
 #include <wtf/Forward.h>
+#include <wtf/PassRefPtr.h>
 #include <wtf/Vector.h>
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
-
-class SpellChecker;
-class TextCheckingRequest;
-
-struct GrammarDetail {
-  int location;
-  int length;
-  Vector<String> guesses;
-  String userDescription;
-};
-
-struct TextCheckingResult {
-  TextCheckingType type;
-  int location;
-  int length;
-  Vector<GrammarDetail> details;
-  String replacement;
-};
 
 class TextCheckerClient {
  public:
@@ -90,8 +73,7 @@ class TextCheckerClient {
   virtual void getGuessesForWord(const String& word,
                                  const String& context,
                                  Vector<String>& guesses) = 0;
-  virtual void requestCheckingOfString(SpellChecker*,
-                                       const TextCheckingRequest&) = 0;
+  virtual void requestCheckingOfString(PassRefPtr<TextCheckingRequest>) = 0;
 };
 }
 

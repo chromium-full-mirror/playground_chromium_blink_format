@@ -135,8 +135,8 @@ class WebEditorClient : public WebCore::EditorClient,
 
   virtual void willSetInputMethodState();
   virtual void setInputMethodState(bool);
-  virtual void requestCheckingOfString(WebCore::SpellChecker*,
-                                       const WebCore::TextCheckingRequest&) {}
+  virtual void requestCheckingOfString(
+      WTF::PassRefPtr<WebCore::TextCheckingRequest>) {}
 
   virtual WebCore::TextCheckerClient* textChecker() { return this; }
 

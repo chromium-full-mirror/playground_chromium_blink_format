@@ -164,8 +164,8 @@ class EditorClientEfl : public EditorClient, public TextCheckerClient {
                                  WTF::Vector<String>& guesses);
   virtual void willSetInputMethodState();
   virtual void setInputMethodState(bool enabled);
-  virtual void requestCheckingOfString(WebCore::SpellChecker*,
-                                       const WebCore::TextCheckingRequest&) {}
+  virtual void requestCheckingOfString(
+      WTF::PassRefPtr<WebCore::TextCheckingRequest>) {}
   virtual TextCheckerClient* textChecker() { return this; }
 
  private:

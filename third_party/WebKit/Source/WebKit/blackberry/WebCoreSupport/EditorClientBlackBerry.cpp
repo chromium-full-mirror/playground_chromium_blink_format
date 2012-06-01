@@ -553,8 +553,7 @@ void EditorClientBlackBerry::checkGrammarOfString(
 }
 
 void EditorClientBlackBerry::requestCheckingOfString(
-    SpellChecker*,
-    const TextCheckingRequest&) {
+    WTF::PassRefPtr<WebCore::TextCheckingRequest>) {
   notImplemented();
 }
 

@@ -169,8 +169,9 @@ class WebEditorClient : public WebCore::EditorClient,
   virtual void willSetInputMethodState() OVERRIDE;
   virtual void setInputMethodState(bool enabled) OVERRIDE;
   virtual void requestCheckingOfString(
-      WebCore::SpellChecker*,
-      const WebCore::TextCheckingRequest&) OVERRIDE;
+      PassRefPtr<WebCore::TextCheckingRequest>) OVERRIDE;
+
+  void didCheckSucceed(int sequence, NSArray* results);
 
  private:
   void registerUndoOrRedoStep(PassRefPtr<WebCore::UndoStep>, bool isRedo);
@@ -179,4 +180,5 @@ class WebEditorClient : public WebCore::EditorClient,
   WebView* m_webView;
   RetainPtr<WebEditorUndoTarget> m_undoTarget;
   bool m_haveUndoRedoOperations;
+  RefPtr<WebCore::TextCheckingRequest> m_textCheckingRequest;
 };

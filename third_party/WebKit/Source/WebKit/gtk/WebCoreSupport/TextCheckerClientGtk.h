@@ -60,8 +60,8 @@ class TextCheckerClientGtk : public WebCore::TextCheckerClient {
   virtual void getGuessesForWord(const WTF::String& word,
                                  const WTF::String& context,
                                  WTF::Vector<WTF::String>& guesses);
-  virtual void requestCheckingOfString(WebCore::SpellChecker*,
-                                       const WebCore::TextCheckingRequest&) {}
+  virtual void requestCheckingOfString(
+      WTF::PassRefPtr<WebCore::TextCheckingRequest>) {}
 
   void updateSpellCheckingLanguage(const char*);
 

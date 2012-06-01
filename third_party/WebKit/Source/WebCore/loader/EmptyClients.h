@@ -609,8 +609,7 @@ class EmptyTextCheckerClient : public TextCheckerClient {
   virtual void getGuessesForWord(const String&,
                                  const String&,
                                  Vector<String>&) {}
-  virtual void requestCheckingOfString(SpellChecker*,
-                                       const TextCheckingRequest&) {}
+  virtual void requestCheckingOfString(PassRefPtr<TextCheckingRequest>) {}
 };
 
 class EmptyEditorClient : public EditorClient {
