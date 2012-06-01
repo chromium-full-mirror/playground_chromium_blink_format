@@ -325,7 +325,7 @@ void RenderFlexibleBox::repositionLogicalHeightDependentFlexItems(
   LayoutUnit crossAxisStartEdge = lineContexts.isEmpty()
                                       ? ZERO_LAYOUT_UNIT
                                       : lineContexts[0].crossAxisOffset;
-  packFlexLines(iterator, lineContexts);
+  alignFlexLines(iterator, lineContexts);
 
   // If we have a single line flexbox, the line height is all the available
   // space.
@@ -1006,14 +1006,14 @@ bool RenderFlexibleBox::resolveFlexibleLengths(
   return !totalViolation;
 }
 
-static LayoutUnit initialPackingOffset(LayoutUnit availableFreeSpace,
-                                       EFlexPack flexPack,
-                                       unsigned numberOfChildren) {
-  if (flexPack == PackEnd)
+static LayoutUnit initialJustifyContentOffset(LayoutUnit availableFreeSpace,
+                                              EJustifyContent justifyContent,
+                                              unsigned numberOfChildren) {
+  if (justifyContent == JustifyEnd)
     return availableFreeSpace;
-  if (flexPack == PackCenter)
+  if (justifyContent == JustifyCenter)
     return availableFreeSpace / 2;
-  if (flexPack == PackSpaceAround) {
+  if (justifyContent == JustifySpaceAround) {
     if (availableFreeSpace > 0 && numberOfChildren)
       return availableFreeSpace / (2 * numberOfChildren);
     if (availableFreeSpace < 0)
@@ -1022,13 +1022,14 @@ static LayoutUnit initialPackingOffset(LayoutUnit availableFreeSpace,
   return 0;
 }
 
-static LayoutUnit packingSpaceBetweenChildren(LayoutUnit availableFreeSpace,
-                                              EFlexPack flexPack,
-                                              unsigned numberOfChildren) {
+static LayoutUnit justifyContentSpaceBetweenChildren(
+    LayoutUnit availableFreeSpace,
+    EJustifyContent justifyContent,
+    unsigned numberOfChildren) {
   if (availableFreeSpace > 0 && numberOfChildren > 1) {
-    if (flexPack == PackSpaceBetween)
+    if (justifyContent == JustifySpaceBetween)
       return availableFreeSpace / (numberOfChildren - 1);
-    if (flexPack == PackSpaceAround)
+    if (justifyContent == JustifySpaceAround)
       return availableFreeSpace / numberOfChildren;
   }
   return 0;
@@ -1095,8 +1096,8 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
   LayoutUnit autoMarginOffset =
       autoMarginOffsetInMainAxis(children, availableFreeSpace);
   LayoutUnit mainAxisOffset = flowAwareBorderStart() + flowAwarePaddingStart();
-  mainAxisOffset += initialPackingOffset(
-      availableFreeSpace, style()->flexPack(), childSizes.size());
+  mainAxisOffset += initialJustifyContentOffset(
+      availableFreeSpace, style()->justifyContent(), childSizes.size());
   if (style()->flexDirection() == FlowRowReverse)
     mainAxisOffset += isHorizontalFlow() ? verticalScrollbarWidth()
                                          : horizontalScrollbarHeight();
@@ -1110,8 +1111,8 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     if (child->isPositioned()) {
       prepareChildForPositionedLayout(child, mainAxisOffset, crossAxisOffset,
                                       FlipForRowReverse);
-      mainAxisOffset += packingSpaceBetweenChildren(
-          availableFreeSpace, style()->flexPack(), childSizes.size());
+      mainAxisOffset += justifyContentSpaceBetweenChildren(
+          availableFreeSpace, style()->justifyContent(), childSizes.size());
       continue;
     }
     LayoutUnit childPreferredSize =
@@ -1159,8 +1160,8 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     setFlowAwareLocationForChild(child, childLocation);
     mainAxisOffset += childMainExtent + flowAwareMarginEndForChild(child);
 
-    mainAxisOffset += packingSpaceBetweenChildren(
-        availableFreeSpace, style()->flexPack(), childSizes.size());
+    mainAxisOffset += justifyContentSpaceBetweenChildren(
+        availableFreeSpace, style()->justifyContent(), childSizes.size());
   }
 
   if (isColumnFlow())
@@ -1194,8 +1195,8 @@ void RenderFlexibleBox::layoutColumnReverse(
   // just moving the children to a new position.
   LayoutUnit mainAxisOffset =
       logicalHeight() - flowAwareBorderEnd() - flowAwarePaddingEnd();
-  mainAxisOffset -= initialPackingOffset(
-      availableFreeSpace, style()->flexPack(), childSizes.size());
+  mainAxisOffset -= initialJustifyContentOffset(
+      availableFreeSpace, style()->justifyContent(), childSizes.size());
   mainAxisOffset -= isHorizontalFlow() ? verticalScrollbarWidth()
                                        : horizontalScrollbarHeight();
 
@@ -1203,8 +1204,8 @@ void RenderFlexibleBox::layoutColumnReverse(
     RenderBox* child = children[i];
     if (child->isPositioned()) {
       child->layer()->setStaticBlockPosition(mainAxisOffset);
-      mainAxisOffset -= packingSpaceBetweenChildren(
-          availableFreeSpace, style()->flexPack(), childSizes.size());
+      mainAxisOffset -= justifyContentSpaceBetweenChildren(
+          availableFreeSpace, style()->justifyContent(), childSizes.size());
       continue;
     }
     mainAxisOffset -=
@@ -1219,19 +1220,19 @@ void RenderFlexibleBox::layoutColumnReverse(
       child->repaintDuringLayoutIfMoved(oldRect);
 
     mainAxisOffset -= flowAwareMarginStartForChild(child);
-    mainAxisOffset -= packingSpaceBetweenChildren(
-        availableFreeSpace, style()->flexPack(), childSizes.size());
+    mainAxisOffset -= justifyContentSpaceBetweenChildren(
+        availableFreeSpace, style()->justifyContent(), childSizes.size());
   }
 }
 
-static LayoutUnit initialLinePackingOffset(LayoutUnit availableFreeSpace,
-                                           EFlexLinePack linePack,
-                                           unsigned numberOfLines) {
-  if (linePack == LinePackEnd)
+static LayoutUnit initialAlignContentOffset(LayoutUnit availableFreeSpace,
+                                            EAlignContent alignContent,
+                                            unsigned numberOfLines) {
+  if (alignContent == AlignContentEnd)
     return availableFreeSpace;
-  if (linePack == LinePackCenter)
+  if (alignContent == AlignContentCenter)
     return availableFreeSpace / 2;
-  if (linePack == LinePackSpaceAround) {
+  if (alignContent == AlignContentSpaceAround) {
     if (availableFreeSpace > 0 && numberOfLines)
       return availableFreeSpace / (2 * numberOfLines);
     if (availableFreeSpace < 0)
@@ -1240,21 +1241,23 @@ static LayoutUnit initialLinePackingOffset(LayoutUnit availableFreeSpace,
   return 0;
 }
 
-static LayoutUnit linePackingSpaceBetweenChildren(LayoutUnit availableFreeSpace,
-                                                  EFlexLinePack linePack,
-                                                  unsigned numberOfLines) {
+static LayoutUnit alignContentSpaceBetweenChildren(
+    LayoutUnit availableFreeSpace,
+    EAlignContent alignContent,
+    unsigned numberOfLines) {
   if (availableFreeSpace > 0 && numberOfLines > 1) {
-    if (linePack == LinePackSpaceBetween)
+    if (alignContent == AlignContentSpaceBetween)
       return availableFreeSpace / (numberOfLines - 1);
-    if (linePack == LinePackSpaceAround || linePack == LinePackStretch)
+    if (alignContent == AlignContentSpaceAround ||
+        alignContent == AlignContentStretch)
       return availableFreeSpace / numberOfLines;
   }
   return 0;
 }
 
-void RenderFlexibleBox::packFlexLines(OrderIterator& iterator,
-                                      WTF::Vector<LineContext>& lineContexts) {
-  if (!isMultiline() || style()->flexLinePack() == LinePackStart)
+void RenderFlexibleBox::alignFlexLines(OrderIterator& iterator,
+                                       WTF::Vector<LineContext>& lineContexts) {
+  if (!isMultiline() || style()->alignContent() == AlignContentStart)
     return;
 
   LayoutUnit availableCrossAxisSpace = crossAxisContentExtent();
@@ -1262,8 +1265,8 @@ void RenderFlexibleBox::packFlexLines(OrderIterator& iterator,
     availableCrossAxisSpace -= lineContexts[i].crossAxisExtent;
 
   RenderBox* child = iterator.first();
-  LayoutUnit lineOffset = initialLinePackingOffset(
-      availableCrossAxisSpace, style()->flexLinePack(), lineContexts.size());
+  LayoutUnit lineOffset = initialAlignContentOffset(
+      availableCrossAxisSpace, style()->alignContent(), lineContexts.size());
   for (unsigned lineNumber = 0; lineNumber < lineContexts.size();
        ++lineNumber) {
     lineContexts[lineNumber].crossAxisOffset += lineOffset;
@@ -1272,13 +1275,13 @@ void RenderFlexibleBox::packFlexLines(OrderIterator& iterator,
          ++childNumber, child = iterator.next())
       adjustAlignmentForChild(child, lineOffset);
 
-    if (style()->flexLinePack() == LinePackStretch &&
+    if (style()->alignContent() == AlignContentStretch &&
         availableCrossAxisSpace > 0)
       lineContexts[lineNumber].crossAxisExtent +=
           availableCrossAxisSpace / static_cast<unsigned>(lineContexts.size());
 
-    lineOffset += linePackingSpaceBetweenChildren(
-        availableCrossAxisSpace, style()->flexLinePack(), lineContexts.size());
+    lineOffset += alignContentSpaceBetweenChildren(
+        availableCrossAxisSpace, style()->alignContent(), lineContexts.size());
   }
 }
 

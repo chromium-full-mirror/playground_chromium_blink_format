@@ -148,10 +148,10 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitFilter,
 #endif
 #if ENABLE(CSS3_FLEXBOX)
-    CSSPropertyWebkitAlignItems, CSSPropertyWebkitAlignSelf,
-    CSSPropertyWebkitFlex, CSSPropertyWebkitFlexPack,
+    CSSPropertyWebkitAlignContent, CSSPropertyWebkitAlignItems,
+    CSSPropertyWebkitAlignSelf, CSSPropertyWebkitFlex,
     CSSPropertyWebkitFlexDirection, CSSPropertyWebkitFlexFlow,
-    CSSPropertyWebkitFlexLinePack, CSSPropertyWebkitFlexWrap,
+    CSSPropertyWebkitFlexWrap, CSSPropertyWebkitJustifyContent,
 #endif
     CSSPropertyWebkitFontKerning, CSSPropertyWebkitFontSmoothing,
     CSSPropertyWebkitFontVariantLigatures, CSSPropertyWebkitGridColumns,
@@ -1780,8 +1780,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWebkitOrder:
       return cssValuePool().createValue(style->order(),
                                         CSSPrimitiveValue::CSS_NUMBER);
-    case CSSPropertyWebkitFlexPack:
-      return cssValuePool().createValue(style->flexPack());
+    case CSSPropertyWebkitJustifyContent:
+      return cssValuePool().createValue(style->justifyContent());
     case CSSPropertyWebkitAlignItems:
       return cssValuePool().createValue(style->alignItems());
     case CSSPropertyWebkitAlignSelf:
@@ -1797,8 +1797,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return cssValuePool().createValue(style->flexDirection());
     case CSSPropertyWebkitFlexWrap:
       return cssValuePool().createValue(style->flexWrap());
-    case CSSPropertyWebkitFlexLinePack:
-      return cssValuePool().createValue(style->flexLinePack());
+    case CSSPropertyWebkitAlignContent:
+      return cssValuePool().createValue(style->alignContent());
     case CSSPropertyWebkitFlexFlow: {
       RefPtr<CSSValueList> list = CSSValueList::createSpaceSeparated();
       list->append(cssValuePool().createValue(style->flexDirection()));

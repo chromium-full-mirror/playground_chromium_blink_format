@@ -164,7 +164,7 @@ class RenderFlexibleBox : public RenderBlock {
                            const WTF::Vector<LayoutUnit>& childSizes,
                            LayoutUnit crossAxisOffset,
                            LayoutUnit availableFreeSpace);
-  void packFlexLines(OrderIterator&, WTF::Vector<LineContext>&);
+  void alignFlexLines(OrderIterator&, WTF::Vector<LineContext>&);
   void alignChildren(OrderIterator&, const WTF::Vector<LineContext>&);
   void applyStretchAlignmentToChild(RenderBox*, LayoutUnit lineCrossAxisExtent);
   void flipForRightToLeftColumn(OrderIterator&);

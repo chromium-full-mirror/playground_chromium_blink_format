@@ -2905,6 +2905,12 @@ StyleBuilder::StyleBuilder() {
           ComputeLength>::createHandler());
 #if ENABLE(CSS3_FLEXBOX)
   setPropertyHandler(
+      CSSPropertyWebkitAlignContent,
+      ApplyPropertyDefault<EAlignContent, &RenderStyle::alignContent,
+                           EAlignContent, &RenderStyle::setAlignContent,
+                           EAlignContent,
+                           &RenderStyle::initialAlignContent>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitAlignItems,
       ApplyPropertyDefault<EAlignItems, &RenderStyle::alignItems, EAlignItems,
                            &RenderStyle::setAlignItems, EAlignItems,
@@ -2926,21 +2932,16 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyExpanding<SuppressValue, CSSPropertyWebkitFlexDirection,
                              CSSPropertyWebkitFlexWrap>::createHandler());
   setPropertyHandler(
-      CSSPropertyWebkitFlexLinePack,
-      ApplyPropertyDefault<EFlexLinePack, &RenderStyle::flexLinePack,
-                           EFlexLinePack, &RenderStyle::setFlexLinePack,
-                           EFlexLinePack,
-                           &RenderStyle::initialFlexLinePack>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitFlexPack,
-      ApplyPropertyDefault<EFlexPack, &RenderStyle::flexPack, EFlexPack,
-                           &RenderStyle::setFlexPack, EFlexPack,
-                           &RenderStyle::initialFlexPack>::createHandler());
-  setPropertyHandler(
       CSSPropertyWebkitFlexWrap,
       ApplyPropertyDefault<EFlexWrap, &RenderStyle::flexWrap, EFlexWrap,
                            &RenderStyle::setFlexWrap, EFlexWrap,
                            &RenderStyle::initialFlexWrap>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitJustifyContent,
+      ApplyPropertyDefault<
+          EJustifyContent, &RenderStyle::justifyContent, EJustifyContent,
+          &RenderStyle::setJustifyContent, EJustifyContent,
+          &RenderStyle::initialJustifyContent>::createHandler());
 #endif
 #if ENABLE(CSS_REGIONS)
   setPropertyHandler(

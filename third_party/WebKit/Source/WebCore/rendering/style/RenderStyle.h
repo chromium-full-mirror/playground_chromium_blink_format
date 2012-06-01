@@ -1099,9 +1099,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   Length flexPreferredSize() const {
     return rareNonInheritedData->m_flexibleBox->m_preferredSize;
   }
-  EFlexPack flexPack() const {
-    return static_cast<EFlexPack>(
-        rareNonInheritedData->m_flexibleBox->m_flexPack);
+  EAlignContent alignContent() const {
+    return static_cast<EAlignContent>(rareNonInheritedData->m_alignContent);
   }
   EAlignItems alignItems() const {
     return static_cast<EAlignItems>(rareNonInheritedData->m_alignItems);
@@ -1125,9 +1124,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<EFlexWrap>(
         rareNonInheritedData->m_flexibleBox->m_flexWrap);
   }
-  EFlexLinePack flexLinePack() const {
-    return static_cast<EFlexLinePack>(
-        rareNonInheritedData->m_flexibleBox->m_flexLinePack);
+  EJustifyContent justifyContent() const {
+    return static_cast<EJustifyContent>(rareNonInheritedData->m_justifyContent);
   }
 
   const Vector<Length>& gridColumns() const {
@@ -2007,8 +2005,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_preferredSize, l);
   }
   void setOrder(int o) { SET_VAR(rareNonInheritedData, m_order, o); }
-  void setFlexPack(EFlexPack p) {
-    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexPack, p);
+  void setAlignContent(EAlignContent p) {
+    SET_VAR(rareNonInheritedData, m_alignContent, p);
   }
   void setAlignItems(EAlignItems a) {
     SET_VAR(rareNonInheritedData, m_alignItems, a);
@@ -2023,8 +2021,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setFlexWrap(EFlexWrap w) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexWrap, w);
   }
-  void setFlexLinePack(EFlexLinePack p) {
-    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexLinePack, p);
+  void setJustifyContent(EJustifyContent p) {
+    SET_VAR(rareNonInheritedData, m_justifyContent, p);
   }
   void setGridColumns(const Vector<Length>& lengths) {
     SET_VAR(rareNonInheritedData.access()->m_grid, m_gridColumns, lengths);
@@ -2603,12 +2601,12 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static float initialNegativeFlex() { return 1; }
   static Length initialFlexPreferredSize() { return Length(Auto); }
   static int initialOrder() { return 0; }
-  static EFlexPack initialFlexPack() { return PackStart; }
+  static EAlignContent initialAlignContent() { return AlignContentStretch; }
   static EAlignItems initialAlignItems() { return AlignStretch; }
   static EAlignItems initialAlignSelf() { return AlignAuto; }
   static EFlexDirection initialFlexDirection() { return FlowRow; }
   static EFlexWrap initialFlexWrap() { return FlexWrapNone; }
-  static EFlexLinePack initialFlexLinePack() { return LinePackStretch; }
+  static EJustifyContent initialJustifyContent() { return JustifyStart; }
   static int initialMarqueeLoopCount() { return -1; }
   static int initialMarqueeSpeed() { return 85; }
   static Length initialMarqueeIncrement() { return Length(6, Fixed); }
