@@ -496,9 +496,8 @@ class tst_QObjectBridge : public QObject {
 
  private:
   QString evalJS(const QString& s) {
-    // Convert an undefined return variant to the string "undefined"
     QVariant ret = evalJSV(s);
-    if (ret.userType() == QMetaType::Void)
+    if (!ret.isValid())
       return "undefined";
     return ret.toString();
   }
@@ -517,7 +516,6 @@ class tst_QObjectBridge : public QObject {
     // convenience function)
     // Similarly, an array is an object, but we'd prefer to have a type of
     // 'array'
-    // Also, consider a QMetaType::Void QVariant to be undefined
     QString escaped = s;
     escaped.replace('\'', "\\'");  // Don't preescape your single quotes!
     QString code(
@@ -535,7 +533,7 @@ class tst_QObjectBridge : public QObject {
     evalJS(code.arg(escaped));
 
     QVariant ret = evalJSV("retvalue");
-    if (ret.userType() != QMetaType::Void)
+    if (ret.isValid())
       type = evalJS("typevalue");
     else {
       ret = QString("undefined");
