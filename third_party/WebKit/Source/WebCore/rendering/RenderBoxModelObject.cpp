@@ -1093,7 +1093,8 @@ static inline IntSize resolveAgainstIntrinsicRatio(
 
 IntSize RenderBoxModelObject::calculateImageIntrinsicDimensions(
     StyleImage* image,
-    const IntSize& positioningAreaSize) const {
+    const IntSize& positioningAreaSize,
+    ScaleByEffectiveZoomOrNot shouldScaleOrNot) const {
   // A generated image without a fixed size, will always return the container
   // size as intrinsic size.
   if (image->isGeneratedImage() && image->usesImageContainerSize())
@@ -1127,7 +1128,8 @@ IntSize RenderBoxModelObject::calculateImageIntrinsicDimensions(
                        intrinsicHeight.isFixed() ? intrinsicHeight.value() : 0);
   IntSize minimumSize(resolvedSize.width() > 0 ? 1 : 0,
                       resolvedSize.height() > 0 ? 1 : 0);
-  resolvedSize.scale(style()->effectiveZoom());
+  if (shouldScaleOrNot == ScaleByEffectiveZoom)
+    resolvedSize.scale(style()->effectiveZoom());
   resolvedSize.clampToMinimumSize(minimumSize);
 
   if (!resolvedSize.isEmpty())
@@ -1164,8 +1166,8 @@ IntSize RenderBoxModelObject::calculateFillTileSize(
   StyleImage* image = fillLayer->image();
   EFillSizeType type = fillLayer->size().type;
 
-  IntSize imageIntrinsicSize =
-      calculateImageIntrinsicDimensions(image, positioningAreaSize);
+  IntSize imageIntrinsicSize = calculateImageIntrinsicDimensions(
+      image, positioningAreaSize, ScaleByEffectiveZoom);
   imageIntrinsicSize.scale(1 / image->imageScaleFactor(),
                            1 / image->imageScaleFactor());
   RenderView* renderView = view();
@@ -1425,16 +1427,16 @@ bool RenderBoxModelObject::paintNinePieceImage(
       leftWithOutset, topWithOutset, rightWithOutset - leftWithOutset,
       bottomWithOutset - topWithOutset);
 
-  IntSize imageSize =
-      calculateImageIntrinsicDimensions(styleImage, borderImageRect.size());
+  IntSize imageSize = calculateImageIntrinsicDimensions(
+      styleImage, borderImageRect.size(), DoNotScaleByEffectiveZoom);
 
   // If both values are ‘auto’ then the intrinsic width and/or height of the
   // image should be used, if any.
   styleImage->setContainerSizeForRenderer(this, imageSize,
                                           style->effectiveZoom());
 
-  int imageWidth = imageSize.width() / style->effectiveZoom();
-  int imageHeight = imageSize.height() / style->effectiveZoom();
+  int imageWidth = imageSize.width();
+  int imageHeight = imageSize.height();
   RenderView* renderView = view();
 
   float imageScaleFactor = styleImage->imageScaleFactor();

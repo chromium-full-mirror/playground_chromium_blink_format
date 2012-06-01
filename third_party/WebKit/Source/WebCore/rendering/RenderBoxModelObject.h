@@ -364,9 +364,15 @@ class RenderBoxModelObject : public RenderObject {
 
   IntSize calculateFillTileSize(const FillLayer*,
                                 const IntSize& scaledPositioningAreaSize) const;
+
+  enum ScaleByEffectiveZoomOrNot {
+    ScaleByEffectiveZoom,
+    DoNotScaleByEffectiveZoom
+  };
   IntSize calculateImageIntrinsicDimensions(
       StyleImage*,
-      const IntSize& scaledPositioningAreaSize) const;
+      const IntSize& scaledPositioningAreaSize,
+      ScaleByEffectiveZoomOrNot) const;
 
   RoundedRect getBackgroundRoundedRect(const LayoutRect&,
                                        InlineFlowBox*,
