@@ -52,7 +52,7 @@ namespace WebCore {
 ScriptObject InjectedScriptManager::createInjectedScript(
     const String& source,
     ScriptState* scriptState,
-    long id) {
+    int id) {
   JSLock lock(SilenceAssertionsOnly);
 
   SourceCode sourceCode = makeSource(stringToUString(source));
@@ -103,7 +103,7 @@ InjectedScript InjectedScriptManager::injectedScriptFor(
   if (!m_inspectedStateAccessCheck(scriptState))
     return InjectedScript();
 
-  pair<long, ScriptObject> injectedScriptObject =
+  pair<int, ScriptObject> injectedScriptObject =
       injectScript(injectedScriptSource(), scriptState);
   globalObject->setInjectedScript(injectedScriptObject.second.jsObject());
   InjectedScript result(injectedScriptObject.second,

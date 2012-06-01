@@ -82,7 +82,7 @@ static v8::Local<v8::Object> createInjectedScriptHostV8Wrapper(
 ScriptObject InjectedScriptManager::createInjectedScript(
     const String& scriptSource,
     ScriptState* inspectedScriptState,
-    long id) {
+    int id) {
   v8::HandleScope scope;
 
   v8::Local<v8::Context> inspectedContext = inspectedScriptState->context();
@@ -164,7 +164,7 @@ InjectedScript InjectedScriptManager::injectedScriptFor(
   if (!m_inspectedStateAccessCheck(inspectedScriptState))
     return InjectedScript();
 
-  pair<long, ScriptObject> injectedScript =
+  pair<int, ScriptObject> injectedScript =
       injectScript(injectedScriptSource(), inspectedScriptState);
   InjectedScript result(injectedScript.second, m_inspectedStateAccessCheck);
   m_idToInjectedScript.set(injectedScript.first, result);
