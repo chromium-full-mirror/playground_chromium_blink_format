@@ -53,7 +53,7 @@ PassRefPtr<HTMLIntentElement> HTMLIntentElement::create(
 }
 
 Node::InsertionNotificationRequest HTMLIntentElement::insertedInto(
-    Node* insertionPoint) {
+    ContainerNode* insertionPoint) {
   HTMLElement::insertedInto(insertionPoint);
 
   if (insertionPoint->inDocument() && document()->frame()) {

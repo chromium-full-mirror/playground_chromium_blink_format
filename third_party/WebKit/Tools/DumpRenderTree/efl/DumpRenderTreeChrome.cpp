@@ -121,6 +121,8 @@ Evas_Object* DumpRenderTreeChrome::createView() const {
   evas_object_smart_callback_add(mainFrame, "icon,changed", onFrameIconChanged,
                                  0);
   evas_object_smart_callback_add(mainFrame, "intent,new", onFrameIntentNew, 0);
+  evas_object_smart_callback_add(mainFrame, "intent,service,register",
+                                 onFrameIntentServiceRegistration, 0);
   evas_object_smart_callback_add(mainFrame, "load,provisional",
                                  onFrameProvisionalLoad, 0);
   evas_object_smart_callback_add(mainFrame, "load,provisional,failed",
@@ -579,6 +581,8 @@ void DumpRenderTreeChrome::onFrameCreated(void*,
 
   evas_object_smart_callback_add(frame, "icon,changed", onFrameIconChanged, 0);
   evas_object_smart_callback_add(frame, "intent,new", onFrameIntentNew, 0);
+  evas_object_smart_callback_add(frame, "intent,service,register",
+                                 onFrameIntentServiceRegistration, 0);
   evas_object_smart_callback_add(frame, "load,provisional",
                                  onFrameProvisionalLoad, 0);
   evas_object_smart_callback_add(frame, "load,provisional,failed",
@@ -817,4 +821,16 @@ void DumpRenderTreeChrome::onFrameIntentNew(void*,
     printf("Have suggestion %s\n", static_cast<char*>(data));
     free(data);
   }
+}
+
+void DumpRenderTreeChrome::onFrameIntentServiceRegistration(void*,
+                                                            Evas_Object*,
+                                                            void* eventInfo) {
+  Ewk_Intent_Service_Info* serviceInfo =
+      static_cast<Ewk_Intent_Service_Info*>(eventInfo);
+  printf(
+      "Registered Web Intent Service: action=%s type=%s title=%s url=%s "
+      "disposition=%s\n",
+      serviceInfo->action, serviceInfo->type, serviceInfo->title,
+      serviceInfo->href, serviceInfo->disposition);
 }

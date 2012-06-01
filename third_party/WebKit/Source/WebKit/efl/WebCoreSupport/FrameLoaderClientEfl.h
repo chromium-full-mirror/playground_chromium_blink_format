@@ -245,6 +245,13 @@ class FrameLoaderClientEfl : public FrameLoaderClient {
 #if ENABLE(WEB_INTENTS)
   virtual void dispatchIntent(PassRefPtr<WebCore::IntentRequest>);
 #endif
+#if ENABLE(WEB_INTENTS_TAG)
+  virtual void registerIntentService(const String& action,
+                                     const String& type,
+                                     const KURL& href,
+                                     const String& title,
+                                     const String& disposition);
+#endif
 
   virtual WTF::PassRefPtr<DocumentLoader> createDocumentLoader(
       const ResourceRequest&,
