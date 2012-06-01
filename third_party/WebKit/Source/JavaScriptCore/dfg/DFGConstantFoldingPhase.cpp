@@ -82,7 +82,7 @@ class ConstantFoldingPhase : public Phase {
           } else {
             ASSERT(indexInBlock > 0);
             // Must search for the previous access to this local.
-            for (BlockIndex subIndexInBlock = indexInBlock - 1;
+            for (BlockIndex subIndexInBlock = indexInBlock;
                  subIndexInBlock--;) {
               NodeIndex subNodeIndex = block->at(subIndexInBlock);
               Node& subNode = m_graph[subNodeIndex];
