@@ -69,7 +69,7 @@ JSValue QtClass::fallbackObject(ExecState* exec,
   const QByteArray name =
       QString(reinterpret_cast<const QChar*>(ustring.characters()),
               ustring.length())
-          .toAscii();
+          .toLatin1();
 
   // First see if we have a cache hit
   JSObject* val = qtinst->m_methods.value(name).get();
@@ -139,7 +139,7 @@ Field* QtClass::fieldNamed(PropertyName identifier, Instance* instance) const {
   UString ustring(identifier.publicName());
   const QString name(reinterpret_cast<const QChar*>(ustring.characters()),
                      ustring.length());
-  const QByteArray ascii = name.toAscii();
+  const QByteArray ascii = name.toLatin1();
 
   // First check for a cached field
   QtField* f = qtinst->m_fields.value(name);
