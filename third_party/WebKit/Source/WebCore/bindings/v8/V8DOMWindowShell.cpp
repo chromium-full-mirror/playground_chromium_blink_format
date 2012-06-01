@@ -600,6 +600,8 @@ void V8DOMWindowShell::namedItemRemoved(HTMLDocument* doc,
 }
 
 void V8DOMWindowShell::updateSecurityOrigin() {
+  if (m_context.IsEmpty())
+    return;
   v8::HandleScope scope;
   setSecurityToken();
 }
