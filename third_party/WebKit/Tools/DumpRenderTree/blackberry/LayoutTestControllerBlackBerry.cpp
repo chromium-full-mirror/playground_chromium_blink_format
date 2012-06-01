@@ -883,3 +883,9 @@ void LayoutTestController::setAutomaticLinkDetectionEnabled(bool) {
 void LayoutTestController::sendWebIntentResponse(JSStringRef) {
   notImplemented();
 }
+
+void LayoutTestController::deliverWebIntent(JSStringRef,
+                                            JSStringRef,
+                                            JSStringRef) {
+  notImplemented();
+}
