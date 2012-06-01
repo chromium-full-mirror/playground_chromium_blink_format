@@ -100,10 +100,10 @@ FakeTransformTransition::FakeTransformTransition(double duration)
 
 FakeTransformTransition::~FakeTransformTransition() {}
 
-WebCore::TransformationMatrix FakeTransformTransition::getValue(
+WebKit::WebTransformationMatrix FakeTransformTransition::getValue(
     double time,
     const WebCore::IntSize& size) const {
-  return WebCore::TransformationMatrix();
+  return WebKit::WebTransformationMatrix();
 }
 
 PassOwnPtr<WebCore::CCAnimationCurve> FakeTransformTransition::clone() const {

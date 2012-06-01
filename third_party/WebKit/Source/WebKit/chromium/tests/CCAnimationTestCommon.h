@@ -28,6 +28,7 @@
 #ifndef CCAnimationTestCommon_h
 #define CCAnimationTestCommon_h
 
+#include "IntSize.h"
 #include "cc/CCAnimationCurve.h"
 #include "cc/CCLayerAnimationController.h"
 
@@ -56,7 +57,7 @@ class FakeTransformTransition : public WebCore::CCTransformAnimationCurve {
   virtual ~FakeTransformTransition();
 
   virtual double duration() const OVERRIDE { return m_duration; }
-  virtual WebCore::TransformationMatrix getValue(
+  virtual WebKit::WebTransformationMatrix getValue(
       double time,
       const WebCore::IntSize&) const OVERRIDE;
 
@@ -95,17 +96,17 @@ class FakeLayerAnimationControllerClient
   }
   virtual float opacity() const OVERRIDE { return m_opacity; }
   virtual void setTransformFromAnimation(
-      const WebCore::TransformationMatrix& transform) OVERRIDE {
+      const WebKit::WebTransformationMatrix& transform) OVERRIDE {
     m_transform = transform;
   }
-  virtual const WebCore::TransformationMatrix& transform() const OVERRIDE {
+  virtual const WebKit::WebTransformationMatrix& transform() const OVERRIDE {
     return m_transform;
   }
   virtual const WebCore::IntSize& bounds() const OVERRIDE { return m_bounds; }
 
  private:
   float m_opacity;
-  WebCore::TransformationMatrix m_transform;
+  WebKit::WebTransformationMatrix m_transform;
   WebCore::IntSize m_bounds;
 };
 

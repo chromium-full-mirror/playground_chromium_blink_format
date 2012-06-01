@@ -36,6 +36,10 @@
 #include <wtf/Noncopyable.h>
 #include <wtf/Vector.h>
 
+namespace WebKit {
+class WebTransformationMatrix;
+}
+
 namespace WebCore {
 
 class CCLayerSorter {
@@ -53,7 +57,7 @@ class CCLayerSorter {
     LayerShape() {}
     LayerShape(float width,
                float height,
-               const TransformationMatrix& drawTransform);
+               const WebKit::WebTransformationMatrix& drawTransform);
 
     float layerZFromProjectedPoint(const FloatPoint&) const;
 

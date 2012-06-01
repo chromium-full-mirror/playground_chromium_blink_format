@@ -33,7 +33,6 @@
 #include "IntRect.h"
 #include "LayerChromium.h"
 #include "RenderSurfaceChromium.h"
-#include "TransformationMatrix.h"
 #include "cc/CCActiveAnimation.h"
 #include "cc/CCLayerAnimationController.h"
 #include "cc/CCLayerImpl.h"
@@ -41,13 +40,16 @@
 #include "cc/CCLayerSorter.h"
 #include "cc/CCMathUtil.h"
 #include "cc/CCRenderSurface.h"
+#include <public/WebTransformationMatrix.h>
+
+using WebKit::WebTransformationMatrix;
 
 namespace WebCore {
 
 IntRect CCLayerTreeHostCommon::calculateVisibleRect(
     const IntRect& targetSurfaceRect,
     const IntRect& layerBoundRect,
-    const TransformationMatrix& transform) {
+    const WebTransformationMatrix& transform) {
   // Is this layer fully contained within the target surface?
   IntRect layerInSurfaceSpace =
       CCMathUtil::mapClippedRect(transform, layerBoundRect);
@@ -64,7 +66,7 @@ IntRect CCLayerTreeHostCommon::calculateVisibleRect(
   // This bounding rectangle may be larger than it needs to be (being
   // axis-aligned), but is a reasonable filter on the space to consider.
   // Non-invertible transforms will create an empty rect here.
-  const TransformationMatrix surfaceToLayer = transform.inverse();
+  const WebTransformationMatrix surfaceToLayer = transform.inverse();
   IntRect layerRect = enclosingIntRect(CCMathUtil::projectClippedRect(
       surfaceToLayer, FloatRect(minimalSurfaceRect)));
   layerRect.intersect(layerBoundRect);
@@ -112,7 +114,7 @@ static bool isLayerBackFaceVisible(LayerType* layer) {
 template <typename LayerType>
 static bool isSurfaceBackFaceVisible(
     LayerType* layer,
-    const TransformationMatrix& drawTransform) {
+    const WebTransformationMatrix& drawTransform) {
   if (layerIsInExisting3DRenderingContext(layer))
     return drawTransform.isBackFaceVisible();
 
@@ -143,7 +145,7 @@ static IntRect calculateVisibleLayerRect(LayerType* layer) {
   const IntSize& contentBounds = layer->contentBounds();
 
   const IntRect layerBoundRect = IntRect(IntPoint(), contentBounds);
-  TransformationMatrix transform = layer->drawTransform();
+  WebTransformationMatrix transform = layer->drawTransform();
 
   transform.scaleNonUniform(
       bounds.width() / static_cast<double>(contentBounds.width()),
@@ -156,7 +158,7 @@ static IntRect calculateVisibleLayerRect(LayerType* layer) {
   return visibleLayerRect;
 }
 
-static bool isScaleOrTranslation(const TransformationMatrix& m) {
+static bool isScaleOrTranslation(const WebTransformationMatrix& m) {
   return !m.m12() && !m.m13() && !m.m14() && !m.m21() && !m.m23() && !m.m24() &&
          !m.m31() && !m.m32() && !m.m43() && m.m44();
 }
@@ -314,8 +316,8 @@ template <typename LayerType,
 static bool calculateDrawTransformsAndVisibilityInternal(
     LayerType* layer,
     LayerType* rootLayer,
-    const TransformationMatrix& parentMatrix,
-    const TransformationMatrix& fullHierarchyMatrix,
+    const WebTransformationMatrix& parentMatrix,
+    const WebTransformationMatrix& fullHierarchyMatrix,
     RenderSurfaceType* nearestAncestorThatMovesPixels,
     LayerList& renderSurfaceLayerList,
     LayerList& layerList,
@@ -339,7 +341,7 @@ static bool calculateDrawTransformsAndVisibilityInternal(
   // 2. The anchor point, when given as a FloatPoint object, is specified in
   // "unit layer space",
   //    where the bounds of the layer map to [0, 1]. However, as a
-  //    TransformationMatrix object,
+  //    WebTransformationMatrix object,
   //    the transform to the anchor point is specified in "pixel layer space",
   //    where the bounds
   //    of the layer map to [bounds.width(), bounds.height()].
@@ -486,7 +488,7 @@ static bool calculateDrawTransformsAndVisibilityInternal(
   float centerOffsetX = (0.5 - anchorPoint.x()) * bounds.width();
   float centerOffsetY = (0.5 - anchorPoint.y()) * bounds.height();
 
-  TransformationMatrix layerLocalTransform;
+  WebTransformationMatrix layerLocalTransform;
   // LT = Tr[origin] * S[pageScaleDelta]
   layerLocalTransform.scale(layer->pageScaleDelta());
   // LT = Tr[origin] * S[pageScaleDelta] * Tr[origin2anchor]
@@ -499,8 +501,8 @@ static bool calculateDrawTransformsAndVisibilityInternal(
   layerLocalTransform.translate3d(centerOffsetX, centerOffsetY,
                                   -layer->anchorPointZ());
 
-  TransformationMatrix combinedTransform = parentMatrix;
-  combinedTransform = combinedTransform.multiply(layerLocalTransform);
+  WebTransformationMatrix combinedTransform = parentMatrix;
+  combinedTransform.multiply(layerLocalTransform);
 
   bool animatingTransformToTarget = layer->transformIsAnimating();
   bool animatingTransformToScreen = animatingTransformToTarget;
@@ -519,7 +521,7 @@ static bool calculateDrawTransformsAndVisibilityInternal(
   // space (except projection matrix) and the most recent RenderSurface's space.
   // nextHierarchyMatrix will only change if this layer uses a new
   // RenderSurface, otherwise remains the same.
-  TransformationMatrix nextHierarchyMatrix = fullHierarchyMatrix;
+  WebTransformationMatrix nextHierarchyMatrix = fullHierarchyMatrix;
 
   // FIXME: This seems like the wrong place to set this
   layer->setUsesLayerClipping(false);
@@ -539,7 +541,7 @@ static bool calculateDrawTransformsAndVisibilityInternal(
     renderSurface->clearLayerList();
 
     // The origin of the new surface is the upper left corner of the layer.
-    TransformationMatrix drawTransform;
+    WebTransformationMatrix drawTransform;
     drawTransform.translate3d(0.5 * bounds.width(), 0.5 * bounds.height(), 0);
     layer->setDrawTransform(drawTransform);
 
@@ -552,7 +554,7 @@ static bool calculateDrawTransformsAndVisibilityInternal(
     layer->setDrawOpacity(1);
     layer->setDrawOpacityIsAnimating(false);
 
-    TransformationMatrix surfaceOriginTransform = combinedTransform;
+    WebTransformationMatrix surfaceOriginTransform = combinedTransform;
     surfaceOriginTransform.translate3d(-0.5 * bounds.width(),
                                        -0.5 * bounds.height(), 0);
     renderSurface->setOriginTransform(surfaceOriginTransform);
@@ -637,7 +639,7 @@ static bool calculateDrawTransformsAndVisibilityInternal(
   // as local variable drawTransform.
   // layerScreenSpaceTransform represents the transform between root layer's
   // "screen space" and local layer space.
-  TransformationMatrix layerScreenSpaceTransform = nextHierarchyMatrix;
+  WebTransformationMatrix layerScreenSpaceTransform = nextHierarchyMatrix;
   layerScreenSpaceTransform.multiply(layer->drawTransform());
   layerScreenSpaceTransform.translate3d(-0.5 * bounds.width(),
                                         -0.5 * bounds.height(), 0);
@@ -653,7 +655,7 @@ static bool calculateDrawTransformsAndVisibilityInternal(
   } else
     layer->setDrawableContentRect(IntRect());
 
-  TransformationMatrix sublayerMatrix = layer->drawTransform();
+  WebTransformationMatrix sublayerMatrix = layer->drawTransform();
 
   // Flatten to 2D if the layer doesn't preserve 3D.
   if (!layer->preserves3D()) {
@@ -756,7 +758,7 @@ static bool calculateDrawTransformsAndVisibilityInternal(
 
     // Adjust the origin of the transform to be the center of the render
     // surface.
-    TransformationMatrix drawTransform = renderSurface->originTransform();
+    WebTransformationMatrix drawTransform = renderSurface->originTransform();
     drawTransform.translate3d(
         surfaceCenter.x() + centerOffsetDueToClipping.width(),
         surfaceCenter.y() + centerOffsetDueToClipping.height(), 0);
@@ -769,7 +771,7 @@ static bool calculateDrawTransformsAndVisibilityInternal(
     if (layer->replicaLayer()) {
       // Compute the transformation matrix used to draw the surface's replica to
       // the target surface.
-      TransformationMatrix replicaDrawTransform =
+      WebTransformationMatrix replicaDrawTransform =
           renderSurface->originTransform();
       replicaDrawTransform.translate(layer->replicaLayer()->position().x(),
                                      layer->replicaLayer()->position().y());
@@ -779,7 +781,7 @@ static bool calculateDrawTransformsAndVisibilityInternal(
           surfaceCenter.y() - anchorPoint.y() * bounds.height());
       renderSurface->setReplicaDrawTransform(replicaDrawTransform);
 
-      TransformationMatrix surfaceOriginToReplicaOriginTransform;
+      WebTransformationMatrix surfaceOriginToReplicaOriginTransform;
       surfaceOriginToReplicaOriginTransform.translate(
           layer->replicaLayer()->position().x(),
           layer->replicaLayer()->position().y());
@@ -791,14 +793,14 @@ static bool calculateDrawTransformsAndVisibilityInternal(
 
       // Compute the replica's "originTransform" that maps from the replica's
       // origin space to the target surface origin space.
-      TransformationMatrix replicaOriginTransform =
+      WebTransformationMatrix replicaOriginTransform =
           layer->renderSurface()->originTransform() *
           surfaceOriginToReplicaOriginTransform;
       renderSurface->setReplicaOriginTransform(replicaOriginTransform);
 
       // Compute the replica's "screenSpaceTransform" that maps from the
       // replica's origin space to the screen's origin space.
-      TransformationMatrix replicaScreenSpaceTransform =
+      WebTransformationMatrix replicaScreenSpaceTransform =
           layer->renderSurface()->screenSpaceTransform() *
           surfaceOriginToReplicaOriginTransform;
       renderSurface->setReplicaScreenSpaceTransform(
@@ -870,8 +872,8 @@ static void walkLayersAndCalculateVisibleLayerRects(
 void CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
     LayerChromium* layer,
     LayerChromium* rootLayer,
-    const TransformationMatrix& parentMatrix,
-    const TransformationMatrix& fullHierarchyMatrix,
+    const WebTransformationMatrix& parentMatrix,
+    const WebTransformationMatrix& fullHierarchyMatrix,
     Vector<RefPtr<LayerChromium>>& renderSurfaceLayerList,
     Vector<RefPtr<LayerChromium>>& layerList,
     int maxTextureSize) {
@@ -887,8 +889,8 @@ void CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
 void CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
     CCLayerImpl* layer,
     CCLayerImpl* rootLayer,
-    const TransformationMatrix& parentMatrix,
-    const TransformationMatrix& fullHierarchyMatrix,
+    const WebTransformationMatrix& parentMatrix,
+    const WebTransformationMatrix& fullHierarchyMatrix,
     Vector<CCLayerImpl*>& renderSurfaceLayerList,
     Vector<CCLayerImpl*>& layerList,
     CCLayerSorter* layerSorter,

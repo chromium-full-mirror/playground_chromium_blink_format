@@ -44,6 +44,7 @@
 #include <wtf/MathExtras.h>
 
 using namespace std;
+using WebKit::WebTransformationMatrix;
 
 namespace WebCore {
 
@@ -528,7 +529,7 @@ void TiledLayerChromium::updateTiles(bool idle,
 
       tile->texture()->prepareRect(sourceRect);
       if (occlusion)
-        occlusion->overdrawMetrics().didUpload(TransformationMatrix(),
+        occlusion->overdrawMetrics().didUpload(WebTransformationMatrix(),
                                                sourceRect, tile->opaqueRect());
 
       const IntPoint anchor = m_tiler->tileRect(tile).location();

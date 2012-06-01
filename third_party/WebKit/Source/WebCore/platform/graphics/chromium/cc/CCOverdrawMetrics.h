@@ -30,9 +30,12 @@
 
 #include <wtf/PassOwnPtr.h>
 
+namespace WebKit {
+class WebTransformationMatrix;
+}
+
 namespace WebCore {
 class IntRect;
-class TransformationMatrix;
 class CCLayerTreeHost;
 class CCLayerTreeHostImpl;
 
@@ -53,18 +56,19 @@ class CCOverdrawMetrics {
   // painted.
   void didCullTileForUpload();
   // Records pixels that were uploaded to texture memory.
-  void didUpload(const TransformationMatrix& transformToTarget,
+  void didUpload(const WebKit::WebTransformationMatrix& transformToTarget,
                  const IntRect& uploadRect,
                  const IntRect& opaqueRect);
 
   // These methods are used for saving metrics during draw.
 
   // Record pixels that were not drawn to screen.
-  void didCullForDrawing(const TransformationMatrix& transformToTarget,
-                         const IntRect& beforeCullRect,
-                         const IntRect& afterCullRect);
+  void didCullForDrawing(
+      const WebKit::WebTransformationMatrix& transformToTarget,
+      const IntRect& beforeCullRect,
+      const IntRect& afterCullRect);
   // Record pixels that were drawn to screen.
-  void didDraw(const TransformationMatrix& transformToTarget,
+  void didDraw(const WebKit::WebTransformationMatrix& transformToTarget,
                const IntRect& afterCullRect,
                const IntRect& opaqueRect);
 

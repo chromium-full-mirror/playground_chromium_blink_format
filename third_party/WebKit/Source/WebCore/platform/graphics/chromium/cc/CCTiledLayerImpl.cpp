@@ -38,6 +38,7 @@
 #include <wtf/text/WTFString.h>
 
 using namespace std;
+using WebKit::WebTransformationMatrix;
 
 namespace WebCore {
 
@@ -112,8 +113,8 @@ DrawableTile* CCTiledLayerImpl::createTile(int i, int j) {
   return addedTile;
 }
 
-TransformationMatrix CCTiledLayerImpl::quadTransform() const {
-  TransformationMatrix transform = drawTransform();
+WebTransformationMatrix CCTiledLayerImpl::quadTransform() const {
+  WebTransformationMatrix transform = drawTransform();
 
   if (contentBounds().isEmpty())
     return transform;

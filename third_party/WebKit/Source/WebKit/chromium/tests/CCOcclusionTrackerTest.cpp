@@ -34,16 +34,17 @@
 #include "CCOcclusionTrackerTestCommon.h"
 #include "LayerChromium.h"
 #include "Region.h"
-#include "TransformationMatrix.h"
 #include "TranslateTransformOperation.h"
 #include "cc/CCLayerAnimationController.h"
 #include "cc/CCLayerImpl.h"
 #include "cc/CCLayerTreeHostCommon.h"
+#include "cc/CCMathUtil.h"
 #include "cc/CCSingleThreadProxy.h"
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 #include <public/WebFilterOperation.h>
 #include <public/WebFilterOperations.h>
+#include <public/WebTransformationMatrix.h>
 
 using namespace WebCore;
 using namespace WebKit;
@@ -189,7 +190,7 @@ class CCOcclusionTrackerTest : public testing::Test {
   }
 
   typename Types::ContentLayerType* createRoot(
-      const TransformationMatrix& transform,
+      const WebTransformationMatrix& transform,
       const FloatPoint& position,
       const IntSize& bounds) {
     typename Types::ContentLayerPtrType layer(Types::createContentLayer());
@@ -201,10 +202,11 @@ class CCOcclusionTrackerTest : public testing::Test {
     return layerPtr;
   }
 
-  typename Types::LayerType* createLayer(typename Types::LayerType* parent,
-                                         const TransformationMatrix& transform,
-                                         const FloatPoint& position,
-                                         const IntSize& bounds) {
+  typename Types::LayerType* createLayer(
+      typename Types::LayerType* parent,
+      const WebTransformationMatrix& transform,
+      const FloatPoint& position,
+      const IntSize& bounds) {
     typename Types::LayerPtrType layer(Types::createLayer());
     typename Types::LayerType* layerPtr = layer.get();
     setProperties(layerPtr, transform, position, bounds);
@@ -214,7 +216,7 @@ class CCOcclusionTrackerTest : public testing::Test {
 
   typename Types::LayerType* createSurface(
       typename Types::LayerType* parent,
-      const TransformationMatrix& transform,
+      const WebTransformationMatrix& transform,
       const FloatPoint& position,
       const IntSize& bounds) {
     typename Types::LayerType* layer =
@@ -227,7 +229,7 @@ class CCOcclusionTrackerTest : public testing::Test {
 
   typename Types::ContentLayerType* createDrawingLayer(
       typename Types::LayerType* parent,
-      const TransformationMatrix& transform,
+      const WebTransformationMatrix& transform,
       const FloatPoint& position,
       const IntSize& bounds,
       bool opaque) {
@@ -251,7 +253,7 @@ class CCOcclusionTrackerTest : public testing::Test {
 
   typename Types::LayerType* createReplicaLayer(
       typename Types::LayerType* owningLayer,
-      const TransformationMatrix& transform,
+      const WebTransformationMatrix& transform,
       const FloatPoint& position,
       const IntSize& bounds) {
     typename Types::ContentLayerPtrType layer(Types::createContentLayer());
@@ -273,7 +275,7 @@ class CCOcclusionTrackerTest : public testing::Test {
 
   typename Types::ContentLayerType* createDrawingSurface(
       typename Types::LayerType* parent,
-      const TransformationMatrix& transform,
+      const WebTransformationMatrix& transform,
       const FloatPoint& position,
       const IntSize& bounds,
       bool opaque) {
@@ -374,29 +376,29 @@ class CCOcclusionTrackerTest : public testing::Test {
 
   void resetLayerIterator() { m_layerIterator = m_layerIteratorBegin; }
 
-  const TransformationMatrix identityMatrix;
+  const WebTransformationMatrix identityMatrix;
 
  private:
   void setBaseProperties(typename Types::LayerType* layer,
-                         const TransformationMatrix& transform,
+                         const WebTransformationMatrix& transform,
                          const FloatPoint& position,
                          const IntSize& bounds) {
     layer->setTransform(transform);
-    layer->setSublayerTransform(TransformationMatrix());
+    layer->setSublayerTransform(WebTransformationMatrix());
     layer->setAnchorPoint(FloatPoint(0, 0));
     layer->setPosition(position);
     layer->setBounds(bounds);
   }
 
   void setProperties(LayerChromium* layer,
-                     const TransformationMatrix& transform,
+                     const WebTransformationMatrix& transform,
                      const FloatPoint& position,
                      const IntSize& bounds) {
     setBaseProperties(layer, transform, position, bounds);
   }
 
   void setProperties(CCLayerImpl* layer,
-                     const TransformationMatrix& transform,
+                     const WebTransformationMatrix& transform,
                      const FloatPoint& position,
                      const IntSize& bounds) {
     setBaseProperties(layer, transform, position, bounds);
@@ -561,7 +563,7 @@ class CCOcclusionTrackerTestRotatedChild
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix layerTransform;
+    WebTransformationMatrix layerTransform;
     layerTransform.translate(250, 250);
     layerTransform.rotate(90);
     layerTransform.translate(-250, -250);
@@ -637,7 +639,7 @@ class CCOcclusionTrackerTestTranslatedChild
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix layerTransform;
+    WebTransformationMatrix layerTransform;
     layerTransform.translate(20, 20);
 
     typename Types::ContentLayerType* parent = this->createRoot(
@@ -737,7 +739,7 @@ class CCOcclusionTrackerTestChildInRotatedChild
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix childTransform;
+    WebTransformationMatrix childTransform;
     childTransform.translate(250, 250);
     childTransform.rotate(90);
     childTransform.translate(-250, -250);
@@ -851,7 +853,7 @@ class CCOcclusionTrackerTestVisitTargetTwoTimes
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix childTransform;
+    WebTransformationMatrix childTransform;
     childTransform.translate(250, 250);
     childTransform.rotate(90);
     childTransform.translate(-250, -250);
@@ -1078,12 +1080,12 @@ class CCOcclusionTrackerTestSurfaceRotatedOffAxis
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix childTransform;
+    WebTransformationMatrix childTransform;
     childTransform.translate(250, 250);
     childTransform.rotate(95);
     childTransform.translate(-250, -250);
 
-    TransformationMatrix layerTransform;
+    WebTransformationMatrix layerTransform;
     layerTransform.translate(10, 10);
 
     typename Types::ContentLayerType* parent = this->createRoot(
@@ -1101,7 +1103,7 @@ class CCOcclusionTrackerTestSurfaceRotatedOffAxis
     occlusion.setLayerScissorRect(IntRect(0, 0, 1000, 1000));
 
     IntRect clippedLayerInChild =
-        layerTransform.mapRect(layer->visibleLayerRect());
+        CCMathUtil::mapClippedRect(layerTransform, layer->visibleLayerRect());
 
     this->visitLayer(layer, occlusion);
     this->enterContributingSurface(child, occlusion);
@@ -1159,7 +1161,7 @@ class CCOcclusionTrackerTestSurfaceWithTwoOpaqueChildren
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix childTransform;
+    WebTransformationMatrix childTransform;
     childTransform.translate(250, 250);
     childTransform.rotate(90);
     childTransform.translate(-250, -250);
@@ -1277,7 +1279,7 @@ class CCOcclusionTrackerTestOverlappingSurfaceSiblings
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix childTransform;
+    WebTransformationMatrix childTransform;
     childTransform.translate(250, 250);
     childTransform.rotate(90);
     childTransform.translate(-250, -250);
@@ -1407,12 +1409,12 @@ class CCOcclusionTrackerTestOverlappingSurfaceSiblingsWithTwoTransforms
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix child1Transform;
+    WebTransformationMatrix child1Transform;
     child1Transform.translate(250, 250);
     child1Transform.rotate(-90);
     child1Transform.translate(-250, -250);
 
-    TransformationMatrix child2Transform;
+    WebTransformationMatrix child2Transform;
     child2Transform.translate(250, 250);
     child2Transform.rotate(90);
     child2Transform.translate(-250, -250);
@@ -1542,7 +1544,7 @@ class CCOcclusionTrackerTestFilters
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix layerTransform;
+    WebTransformationMatrix layerTransform;
     layerTransform.translate(250, 250);
     layerTransform.rotate(90);
     layerTransform.translate(-250, -250);
@@ -2329,7 +2331,7 @@ class CCOcclusionTrackerTest3dTransform
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix transform;
+    WebTransformationMatrix transform;
     transform.rotate3d(0, 30, 0);
 
     typename Types::ContentLayerType* parent = this->createRoot(
@@ -2360,7 +2362,7 @@ class CCOcclusionTrackerTestPerspectiveTransform
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix transform;
+    WebTransformationMatrix transform;
     transform.translate(150, 150);
     transform.applyPerspective(400);
     transform.rotate3d(1, 0, 0, -30);
@@ -2396,7 +2398,7 @@ class CCOcclusionTrackerTestPerspectiveTransformBehindCamera
   void runMyTest() {
     // This test is based on the platform/chromium/compositing/3d-corners.html
     // layout test.
-    TransformationMatrix transform;
+    WebTransformationMatrix transform;
     transform.translate(250, 50);
     transform.applyPerspective(10);
     transform.translate(-250, -50);
@@ -2435,7 +2437,7 @@ class CCOcclusionTrackerTestLayerBehindCameraDoesNotOcclude
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix transform;
+    WebTransformationMatrix transform;
     transform.translate(50, 50);
     transform.applyPerspective(100);
     transform.translate3d(0, 0, 110);
@@ -2468,7 +2470,7 @@ class CCOcclusionTrackerTestLargePixelsOccludeInsideClipRect
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix transform;
+    WebTransformationMatrix transform;
     transform.translate(50, 50);
     transform.applyPerspective(100);
     transform.translate3d(0, 0, 99);
@@ -2806,7 +2808,7 @@ class CCOcclusionTrackerTestSurfaceOcclusionTranslatesToParent
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix surfaceTransform;
+    WebTransformationMatrix surfaceTransform;
     surfaceTransform.translate(300, 300);
     surfaceTransform.scale(2);
     surfaceTransform.translate(-150, -150);
@@ -3281,7 +3283,7 @@ class CCOcclusionTrackerTestDontOccludePixelsNeededForBackgroundFilter
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix scaleByHalf;
+    WebTransformationMatrix scaleByHalf;
     scaleByHalf.scale(0.5);
 
     // Make a surface and its replica, each 50x50, that are completely
@@ -3464,7 +3466,7 @@ class CCOcclusionTrackerTestTwoBackgroundFiltersReduceOcclusionTwice
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix scaleByHalf;
+    WebTransformationMatrix scaleByHalf;
     scaleByHalf.scale(0.5);
 
     // Makes two surfaces that completely cover |parent|. The occlusion both
@@ -3738,7 +3740,7 @@ class CCOcclusionTrackerTestDontReduceOcclusionBelowBackgroundFilter
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix scaleByHalf;
+    WebTransformationMatrix scaleByHalf;
     scaleByHalf.scale(0.5);
 
     // Make a surface and its replica, each 50x50, with a smaller 30x30 layer
@@ -3804,7 +3806,7 @@ class CCOcclusionTrackerTestDontReduceOcclusionIfBackgroundFilterIsOccluded
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix scaleByHalf;
+    WebTransformationMatrix scaleByHalf;
     scaleByHalf.scale(0.5);
 
     // Make a surface and its replica, each 50x50, that are completely occluded
@@ -3870,7 +3872,7 @@ class
     : public CCOcclusionTrackerTest<Types, opaqueLayers> {
  protected:
   void runMyTest() {
-    TransformationMatrix scaleByHalf;
+    WebTransformationMatrix scaleByHalf;
     scaleByHalf.scale(0.5);
 
     // Make a surface and its replica, each 50x50, that are partially occluded

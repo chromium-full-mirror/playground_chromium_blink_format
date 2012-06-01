@@ -1869,12 +1869,12 @@ class CCLayerTreeHostTestDeviceScaleFactorScalesViewportAndLayers
     // The root render surface is the size of the viewport.
     EXPECT_EQ_RECT(IntRect(0, 0, 60, 60), root->renderSurface()->contentRect());
 
-    TransformationMatrix scaleTransform;
+    WebTransformationMatrix scaleTransform;
     scaleTransform.scale(impl->settings().deviceScaleFactor);
 
     // The root layer is scaled by 2x.
-    TransformationMatrix rootScreenSpaceTransform = scaleTransform;
-    TransformationMatrix rootDrawTransform = scaleTransform;
+    WebTransformationMatrix rootScreenSpaceTransform = scaleTransform;
+    WebTransformationMatrix rootDrawTransform = scaleTransform;
     rootDrawTransform.translate(root->bounds().width() * 0.5,
                                 root->bounds().height() * 0.5);
 
@@ -1883,9 +1883,9 @@ class CCLayerTreeHostTestDeviceScaleFactorScalesViewportAndLayers
 
     // The child is at position 2,2, so translate by 2,2 before applying the
     // scale by 2x.
-    TransformationMatrix childScreenSpaceTransform = scaleTransform;
+    WebTransformationMatrix childScreenSpaceTransform = scaleTransform;
     childScreenSpaceTransform.translate(2, 2);
-    TransformationMatrix childDrawTransform = scaleTransform;
+    WebTransformationMatrix childDrawTransform = scaleTransform;
     childDrawTransform.translate(2, 2);
     childDrawTransform.translate(child->bounds().width() * 0.5,
                                  child->bounds().height() * 0.5);
@@ -1995,13 +1995,14 @@ TEST_F(CCLayerTreeHostTestAtomicCommit, runMultiThread) {
   runTest(true);
 }
 
-static void setLayerPropertiesForTesting(LayerChromium* layer,
-                                         LayerChromium* parent,
-                                         const TransformationMatrix& transform,
-                                         const FloatPoint& anchor,
-                                         const FloatPoint& position,
-                                         const IntSize& bounds,
-                                         bool opaque) {
+static void setLayerPropertiesForTesting(
+    LayerChromium* layer,
+    LayerChromium* parent,
+    const WebTransformationMatrix& transform,
+    const FloatPoint& anchor,
+    const FloatPoint& position,
+    const IntSize& bounds,
+    bool opaque) {
   layer->removeAllChildren();
   if (parent)
     parent->addChild(layer);
@@ -2027,7 +2028,7 @@ class CCLayerTreeHostTestAtomicCommitWithPartialUpdate
     m_layerTreeHost->setRootLayer(m_parent);
     m_layerTreeHost->setViewportSize(IntSize(10, 20));
 
-    TransformationMatrix identityMatrix;
+    WebTransformationMatrix identityMatrix;
     setLayerPropertiesForTesting(m_parent.get(), 0, identityMatrix,
                                  FloatPoint(0, 0), FloatPoint(0, 0),
                                  IntSize(10, 20), true);
@@ -2198,7 +2199,7 @@ class TestLayerChromium : public LayerChromium {
 static void setTestLayerPropertiesForTesting(
     TestLayerChromium* layer,
     LayerChromium* parent,
-    const TransformationMatrix& transform,
+    const WebTransformationMatrix& transform,
     const FloatPoint& anchor,
     const FloatPoint& position,
     const IntSize& bounds,
@@ -2219,8 +2220,8 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     RefPtr<TestLayerChromium> grandChild = TestLayerChromium::create();
     RefPtr<TestLayerChromium> mask = TestLayerChromium::create();
 
-    TransformationMatrix identityMatrix;
-    TransformationMatrix childTransform;
+    WebTransformationMatrix identityMatrix;
+    WebTransformationMatrix childTransform;
     childTransform.translate(250, 250);
     childTransform.rotate(90);
     childTransform.translate(-250, -250);
@@ -2509,8 +2510,8 @@ class CCLayerTreeHostTestLayerOcclusionWithFilters
     RefPtr<TestLayerChromium> grandChild = TestLayerChromium::create();
     RefPtr<TestLayerChromium> mask = TestLayerChromium::create();
 
-    TransformationMatrix identityMatrix;
-    TransformationMatrix childTransform;
+    WebTransformationMatrix identityMatrix;
+    WebTransformationMatrix childTransform;
     childTransform.translate(250, 250);
     childTransform.rotate(90);
     childTransform.translate(-250, -250);
@@ -2617,7 +2618,7 @@ class CCLayerTreeHostTestManySurfaces : public CCLayerTreeHostTest {
     // We create enough RenderSurfaces that it will trigger Vector reallocation
     // while computing occlusion.
     Region occluded;
-    const TransformationMatrix identityMatrix;
+    const WebTransformationMatrix identityMatrix;
     Vector<RefPtr<TestLayerChromium>> layers;
     Vector<RefPtr<TestLayerChromium>> children;
     int numSurfaces = 20;

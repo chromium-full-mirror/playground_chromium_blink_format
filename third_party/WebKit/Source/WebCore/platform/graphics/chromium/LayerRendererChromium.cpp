@@ -73,18 +73,19 @@
 #include <wtf/MainThread.h>
 
 using namespace std;
+using WebKit::WebTransformationMatrix;
 
 namespace WebCore {
 
 namespace {
 
-static TransformationMatrix orthoMatrix(float left,
-                                        float right,
-                                        float bottom,
-                                        float top) {
+static WebTransformationMatrix orthoMatrix(float left,
+                                           float right,
+                                           float bottom,
+                                           float top) {
   float deltaX = right - left;
   float deltaY = top - bottom;
-  TransformationMatrix ortho;
+  WebTransformationMatrix ortho;
   if (!deltaX || !deltaY)
     return ortho;
   ortho.setM11(2.0f / deltaX);
@@ -100,8 +101,11 @@ static TransformationMatrix orthoMatrix(float left,
   return ortho;
 }
 
-static TransformationMatrix screenMatrix(int x, int y, int width, int height) {
-  TransformationMatrix screen;
+static WebTransformationMatrix screenMatrix(int x,
+                                            int y,
+                                            int width,
+                                            int height) {
+  WebTransformationMatrix screen;
 
   // Map to viewport.
   screen.translate3d(x, y, 0);
@@ -561,7 +565,7 @@ void LayerRendererChromium::drawCheckerboardQuad(
   GLC(context(), context()->useProgram(program->program()));
 
   IntRect tileRect = quad->quadRect();
-  TransformationMatrix tileTransform = quad->quadTransform();
+  WebTransformationMatrix tileTransform = quad->quadTransform();
   tileTransform.translate(tileRect.x() + tileRect.width() / 2.0,
                           tileRect.y() + tileRect.height() / 2.0);
 
@@ -593,7 +597,7 @@ void LayerRendererChromium::drawDebugBorderQuad(
   GLC(context(), context()->useProgram(program->program()));
 
   const IntRect& layerRect = quad->quadRect();
-  TransformationMatrix renderMatrix = quad->quadTransform();
+  WebTransformationMatrix renderMatrix = quad->quadTransform();
   renderMatrix.translate(0.5 * layerRect.width() + layerRect.x(),
                          0.5 * layerRect.height() + layerRect.y());
   renderMatrix.scaleNonUniform(layerRect.width(), layerRect.height());
@@ -641,7 +645,7 @@ static inline SkBitmap applyFilters(LayerRendererChromium* layerRenderer,
 
 void LayerRendererChromium::drawBackgroundFilters(
     const CCRenderSurfaceDrawQuad* quad,
-    const TransformationMatrix& contentsDeviceTransform) {
+    const WebTransformationMatrix& contentsDeviceTransform) {
   // This method draws a background filter, which applies a filter to any pixels
   // behind the quad and seen through its background.
   // The algorithm works as follows:
@@ -709,12 +713,12 @@ void LayerRendererChromium::drawBackgroundFilters(
                         quad->quadRect())) {
     // Copy the readback pixels from device to the background texture for the
     // surface.
-    TransformationMatrix deviceToSurfaceTransform;
+    WebTransformationMatrix deviceToSurfaceTransform;
     deviceToSurfaceTransform.translate(quad->quadRect().width() / 2.0,
                                        quad->quadRect().height() / 2.0);
     deviceToSurfaceTransform.scale3d(quad->quadRect().width(),
                                      quad->quadRect().height(), 1);
-    deviceToSurfaceTransform *= contentsDeviceTransform.inverse();
+    deviceToSurfaceTransform.multiply(contentsDeviceTransform.inverse());
     deviceToSurfaceTransform.translate(deviceRect.width() / 2.0,
                                        deviceRect.height() / 2.0);
     deviceToSurfaceTransform.translate(deviceRect.x(), deviceRect.y());
@@ -733,13 +737,13 @@ void LayerRendererChromium::drawRenderSurfaceQuad(
 
   CCRenderSurface* drawingSurface = quad->layer()->renderSurface();
 
-  TransformationMatrix renderTransform = quad->layerTransform();
+  WebTransformationMatrix renderTransform = quad->layerTransform();
   // Apply a scaling factor to size the quad from 1x1 to its intended size.
   renderTransform.scale3d(quad->quadRect().width(), quad->quadRect().height(),
                           1);
-  TransformationMatrix contentsDeviceTransform =
-      TransformationMatrix(windowMatrix() * projectionMatrix() *
-                           renderTransform)
+  WebTransformationMatrix contentsDeviceTransform =
+      WebTransformationMatrix(windowMatrix() * projectionMatrix() *
+                              renderTransform)
           .to2dTransform();
 
   // Can only draw surface if device matrix is invertible.
@@ -877,7 +881,7 @@ void LayerRendererChromium::drawSolidColorQuad(
 
   IntRect tileRect = quad->quadRect();
 
-  TransformationMatrix tileTransform = quad->quadTransform();
+  WebTransformationMatrix tileTransform = quad->quadTransform();
   tileTransform.translate(tileRect.x() + tileRect.width() / 2.0,
                           tileRect.y() + tileRect.height() / 2.0);
 
@@ -957,9 +961,9 @@ void LayerRendererChromium::drawTileQuad(const CCTileDrawQuad* quad) {
   float fragmentTexScaleY = clampRect.height() / textureSize.height();
 
   FloatQuad localQuad;
-  TransformationMatrix deviceTransform =
-      TransformationMatrix(windowMatrix() * projectionMatrix() *
-                           quad->quadTransform())
+  WebTransformationMatrix deviceTransform =
+      WebTransformationMatrix(windowMatrix() * projectionMatrix() *
+                              quad->quadTransform())
           .to2dTransform();
   if (!deviceTransform.isInvertible())
     return;
@@ -1060,7 +1064,7 @@ void LayerRendererChromium::drawTileQuad(const CCTileDrawQuad* quad) {
     CCLayerQuad deviceQuad(leftEdge, topEdge, rightEdge, bottomEdge);
 
     // Map quad to layer space.
-    TransformationMatrix inverseDeviceTransform = deviceTransform.inverse();
+    WebTransformationMatrix inverseDeviceTransform = deviceTransform.inverse();
     localQuad = inverseDeviceTransform.mapQuad(deviceQuad.floatQuad());
   } else {
     // Move fragment shader transform to vertex shader. We can do this while
@@ -1414,7 +1418,7 @@ void LayerRendererChromium::drawHeadsUpDisplay(ManagedTexture* hudTexture,
   GLC(m_context,
       m_context->uniform1i(program->fragmentShader().samplerLocation(), 0));
 
-  TransformationMatrix matrix;
+  WebTransformationMatrix matrix;
   matrix.translate3d(hudSize.width() * 0.5, hudSize.height() * 0.5, 0);
   drawTexturedQuad(matrix, hudSize.width(), hudSize.height(), 1,
                    sharedGeometryQuad(),
@@ -1441,7 +1445,7 @@ void LayerRendererChromium::finishDrawingFrame() {
 }
 
 void LayerRendererChromium::toGLMatrix(float* flattened,
-                                       const TransformationMatrix& m) {
+                                       const WebTransformationMatrix& m) {
   flattened[0] = m.m11();
   flattened[1] = m.m12();
   flattened[2] = m.m13();
@@ -1461,7 +1465,7 @@ void LayerRendererChromium::toGLMatrix(float* flattened,
 }
 
 void LayerRendererChromium::drawTexturedQuad(
-    const TransformationMatrix& drawMatrix,
+    const WebTransformationMatrix& drawMatrix,
     float width,
     float height,
     float opacity,
@@ -1471,7 +1475,7 @@ void LayerRendererChromium::drawTexturedQuad(
     int quadLocation) {
   static float glMatrix[16];
 
-  TransformationMatrix renderMatrix = drawMatrix;
+  WebTransformationMatrix renderMatrix = drawMatrix;
 
   // Apply a scaling factor to size the quad from 1x1 to its intended size.
   renderMatrix.scale3d(width, height, 1);
@@ -1506,7 +1510,7 @@ void LayerRendererChromium::drawTexturedQuad(
 void LayerRendererChromium::copyTextureToFramebuffer(
     int textureId,
     const IntSize& bounds,
-    const TransformationMatrix& drawMatrix) {
+    const WebTransformationMatrix& drawMatrix) {
   const RenderSurfaceProgram* program = renderSurfaceProgram();
 
   GLC(context(), context()->activeTexture(GraphicsContext3D::TEXTURE0));

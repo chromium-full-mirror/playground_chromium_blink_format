@@ -33,8 +33,10 @@
 #include "cc/CCLayerTreeHostCommon.h"
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
+#include <public/WebTransformationMatrix.h>
 
 using namespace WebCore;
+using WebKit::WebTransformationMatrix;
 using ::testing::Mock;
 using ::testing::_;
 using ::testing::AtLeast;
@@ -151,8 +153,8 @@ TEST(CCLayerIteratorTest, simpleTree) {
   Vector<RefPtr<LayerChromium>> layerList;
   renderSurfaceLayerList.append(rootLayer.get());
   CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
-      rootLayer.get(), rootLayer.get(), TransformationMatrix(),
-      TransformationMatrix(), renderSurfaceLayerList, layerList, 256);
+      rootLayer.get(), rootLayer.get(), WebTransformationMatrix(),
+      WebTransformationMatrix(), renderSurfaceLayerList, layerList, 256);
 
   iterateBackToFront(&renderSurfaceLayerList);
   EXPECT_COUNT(rootLayer, 0, -1, 1);
@@ -195,8 +197,8 @@ TEST(CCLayerIteratorTest, complexTree) {
   Vector<RefPtr<LayerChromium>> layerList;
   renderSurfaceLayerList.append(rootLayer.get());
   CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
-      rootLayer.get(), rootLayer.get(), TransformationMatrix(),
-      TransformationMatrix(), renderSurfaceLayerList, layerList, 256);
+      rootLayer.get(), rootLayer.get(), WebTransformationMatrix(),
+      WebTransformationMatrix(), renderSurfaceLayerList, layerList, 256);
 
   iterateBackToFront(&renderSurfaceLayerList);
   EXPECT_COUNT(rootLayer, 0, -1, 1);
@@ -251,8 +253,8 @@ TEST(CCLayerIteratorTest, complexTreeMultiSurface) {
   Vector<RefPtr<LayerChromium>> layerList;
   renderSurfaceLayerList.append(rootLayer.get());
   CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
-      rootLayer.get(), rootLayer.get(), TransformationMatrix(),
-      TransformationMatrix(), renderSurfaceLayerList, layerList, 256);
+      rootLayer.get(), rootLayer.get(), WebTransformationMatrix(),
+      WebTransformationMatrix(), renderSurfaceLayerList, layerList, 256);
 
   iterateBackToFront(&renderSurfaceLayerList);
   EXPECT_COUNT(rootLayer, 0, -1, 1);

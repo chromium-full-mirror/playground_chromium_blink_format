@@ -30,7 +30,7 @@
 
 #include "IntRect.h"
 #include "IntSize.h"
-#include "TransformationMatrix.h"
+#include <public/WebTransformationMatrix.h>
 #include <wtf/RefPtr.h>
 #include <wtf/Vector.h>
 
@@ -44,21 +44,21 @@ class CCLayerTreeHostCommon {
  public:
   static IntRect calculateVisibleRect(const IntRect& targetSurfaceRect,
                                       const IntRect& layerBoundRect,
-                                      const TransformationMatrix&);
+                                      const WebKit::WebTransformationMatrix&);
 
   static void calculateDrawTransformsAndVisibility(
       LayerChromium*,
       LayerChromium* rootLayer,
-      const TransformationMatrix& parentMatrix,
-      const TransformationMatrix& fullHierarchyMatrix,
+      const WebKit::WebTransformationMatrix& parentMatrix,
+      const WebKit::WebTransformationMatrix& fullHierarchyMatrix,
       Vector<RefPtr<LayerChromium>>& renderSurfaceLayerList,
       Vector<RefPtr<LayerChromium>>& layerList,
       int maxTextureSize);
   static void calculateDrawTransformsAndVisibility(
       CCLayerImpl*,
       CCLayerImpl* rootLayer,
-      const TransformationMatrix& parentMatrix,
-      const TransformationMatrix& fullHierarchyMatrix,
+      const WebKit::WebTransformationMatrix& parentMatrix,
+      const WebKit::WebTransformationMatrix& fullHierarchyMatrix,
       Vector<CCLayerImpl*>& renderSurfaceLayerList,
       Vector<CCLayerImpl*>& layerList,
       CCLayerSorter*,

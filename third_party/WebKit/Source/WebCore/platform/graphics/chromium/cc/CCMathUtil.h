@@ -30,13 +30,16 @@
 
 #include "FloatPoint.h"
 
+namespace WebKit {
+class WebTransformationMatrix;
+}
+
 namespace WebCore {
 
 class IntRect;
 class FloatPoint;
 class FloatRect;
 class FloatQuad;
-class TransformationMatrix;
 
 struct HomogeneousCoordinate {
   HomogeneousCoordinate(double newX, double newY, double newZ, double newW)
@@ -68,7 +71,7 @@ struct HomogeneousCoordinate {
 // eventually.
 class CCMathUtil {
  public:
-  // Background: TransformationMatrix code in WebCore does not do the right
+  // Background: WebTransformationMatrix code in WebCore does not do the right
   // thing in
   // mapRect / mapQuad / projectQuad when there is a perspective projection that
   // causes
@@ -81,10 +84,11 @@ class CCMathUtil {
   // These functions return the axis-aligned rect that encloses the correctly
   // clipped,
   // transformed polygon.
-  static IntRect mapClippedRect(const TransformationMatrix&, const IntRect&);
-  static FloatRect mapClippedRect(const TransformationMatrix&,
+  static IntRect mapClippedRect(const WebKit::WebTransformationMatrix&,
+                                const IntRect&);
+  static FloatRect mapClippedRect(const WebKit::WebTransformationMatrix&,
                                   const FloatRect&);
-  static FloatRect projectClippedRect(const TransformationMatrix&,
+  static FloatRect projectClippedRect(const WebKit::WebTransformationMatrix&,
                                       const FloatRect&);
 
   // Returns an array of vertices that represent the clipped polygon. After
@@ -93,7 +97,7 @@ class CCMathUtil {
   // numVerticesInClippedQuad may be zero, which means the entire quad was
   // clipped, and
   // none of the vertices in the array are valid.
-  static void mapClippedQuad(const TransformationMatrix&,
+  static void mapClippedQuad(const WebKit::WebTransformationMatrix&,
                              const FloatQuad& srcQuad,
                              FloatPoint clippedQuad[8],
                              int& numVerticesInClippedQuad);
@@ -108,10 +112,10 @@ class CCMathUtil {
   // NOTE: These functions do not do correct clipping against w = 0 plane, but
   // they
   // correctly detect the clipped condition via the boolean clipped.
-  static FloatQuad mapQuad(const TransformationMatrix&,
+  static FloatQuad mapQuad(const WebKit::WebTransformationMatrix&,
                            const FloatQuad&,
                            bool& clipped);
-  static FloatQuad projectQuad(const TransformationMatrix&,
+  static FloatQuad projectQuad(const WebKit::WebTransformationMatrix&,
                                const FloatQuad&,
                                bool& clipped);
 };

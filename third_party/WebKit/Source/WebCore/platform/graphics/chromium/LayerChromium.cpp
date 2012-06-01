@@ -44,9 +44,10 @@
 #include "cc/CCLayerTreeHost.h"
 #include "skia/ext/platform_canvas.h"
 
-namespace WebCore {
-
 using namespace std;
+using WebKit::WebTransformationMatrix;
+
+namespace WebCore {
 
 static int s_nextLayerId = 1;
 
@@ -337,14 +338,14 @@ void LayerChromium::setPosition(const FloatPoint& position) {
 }
 
 void LayerChromium::setSublayerTransform(
-    const TransformationMatrix& sublayerTransform) {
+    const WebTransformationMatrix& sublayerTransform) {
   if (m_sublayerTransform == sublayerTransform)
     return;
   m_sublayerTransform = sublayerTransform;
   setNeedsCommit();
 }
 
-void LayerChromium::setTransform(const TransformationMatrix& transform) {
+void LayerChromium::setTransform(const WebTransformationMatrix& transform) {
   if (m_transform == transform)
     return;
   m_transform = transform;
@@ -556,7 +557,7 @@ void LayerChromium::setOpacityFromAnimation(float opacity) {
 }
 
 void LayerChromium::setTransformFromAnimation(
-    const TransformationMatrix& transform) {
+    const WebTransformationMatrix& transform) {
   // This is called due to an ongoing accelerated animation. Since this
   // animation is
   // also being run on the impl thread, there is no need to request a commit to

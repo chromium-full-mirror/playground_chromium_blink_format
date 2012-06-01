@@ -40,11 +40,11 @@
 #include "Region.h"
 #include "RenderSurfaceChromium.h"
 #include "ShaderChromium.h"
-#include "TransformationMatrix.h"
 #include "cc/CCLayerAnimationController.h"
 #include "cc/CCOcclusionTracker.h"
 
 #include <public/WebFilterOperations.h>
+#include <public/WebTransformationMatrix.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
 #include <wtf/PassRefPtr.h>
@@ -76,8 +76,9 @@ class LayerChromium : public RefCounted<LayerChromium>,
   virtual int id() const OVERRIDE { return m_layerId; }
   virtual void setOpacityFromAnimation(float) OVERRIDE;
   virtual float opacity() const OVERRIDE { return m_opacity; }
-  virtual void setTransformFromAnimation(const TransformationMatrix&) OVERRIDE;
-  virtual const TransformationMatrix& transform() const OVERRIDE {
+  virtual void setTransformFromAnimation(
+      const WebKit::WebTransformationMatrix&) OVERRIDE;
+  virtual const WebKit::WebTransformationMatrix& transform() const OVERRIDE {
     return m_transform;
   }
   virtual const IntSize& bounds() const OVERRIDE { return m_bounds; }
@@ -138,12 +139,12 @@ class LayerChromium : public RefCounted<LayerChromium>,
   void setPosition(const FloatPoint&);
   FloatPoint position() const { return m_position; }
 
-  void setSublayerTransform(const TransformationMatrix&);
-  const TransformationMatrix& sublayerTransform() const {
+  void setSublayerTransform(const WebKit::WebTransformationMatrix&);
+  const WebKit::WebTransformationMatrix& sublayerTransform() const {
     return m_sublayerTransform;
   }
 
-  void setTransform(const TransformationMatrix&);
+  void setTransform(const WebKit::WebTransformationMatrix&);
   bool transformIsAnimating() const;
 
   const IntRect& visibleLayerRect() const { return m_visibleLayerRect; }
@@ -244,16 +245,18 @@ class LayerChromium : public RefCounted<LayerChromium>,
 
   // This moves from layer space, with origin in the center to target space with
   // origin in the top left
-  const TransformationMatrix& drawTransform() const { return m_drawTransform; }
-  void setDrawTransform(const TransformationMatrix& matrix) {
+  const WebKit::WebTransformationMatrix& drawTransform() const {
+    return m_drawTransform;
+  }
+  void setDrawTransform(const WebKit::WebTransformationMatrix& matrix) {
     m_drawTransform = matrix;
   }
   // This moves from layer space, with origin the top left to screen space with
   // origin in the top left
-  const TransformationMatrix& screenSpaceTransform() const {
+  const WebKit::WebTransformationMatrix& screenSpaceTransform() const {
     return m_screenSpaceTransform;
   }
-  void setScreenSpaceTransform(const TransformationMatrix& matrix) {
+  void setScreenSpaceTransform(const WebKit::WebTransformationMatrix& matrix) {
     m_screenSpaceTransform = matrix;
   }
   const IntRect& drawableContentRect() const { return m_drawableContentRect; }
@@ -391,8 +394,8 @@ class LayerChromium : public RefCounted<LayerChromium>,
   bool m_drawCheckerboardForMissingTiles;
   bool m_forceRenderSurface;
 
-  TransformationMatrix m_transform;
-  TransformationMatrix m_sublayerTransform;
+  WebKit::WebTransformationMatrix m_transform;
+  WebKit::WebTransformationMatrix m_sublayerTransform;
 
   // Replica layer used for reflections.
   RefPtr<LayerChromium> m_replicaLayer;
@@ -403,8 +406,8 @@ class LayerChromium : public RefCounted<LayerChromium>,
   bool m_drawOpacityIsAnimating;
   IntRect m_clipRect;
   RenderSurfaceChromium* m_targetRenderSurface;
-  TransformationMatrix m_drawTransform;
-  TransformationMatrix m_screenSpaceTransform;
+  WebKit::WebTransformationMatrix m_drawTransform;
+  WebKit::WebTransformationMatrix m_screenSpaceTransform;
   bool m_drawTransformIsAnimating;
   bool m_screenSpaceTransformIsAnimating;
   IntRect m_drawableContentRect;

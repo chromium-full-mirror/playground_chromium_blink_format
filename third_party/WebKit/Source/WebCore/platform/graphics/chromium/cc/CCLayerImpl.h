@@ -31,11 +31,11 @@
 #include "IntRect.h"
 #include "Region.h"
 #include "TextStream.h"
-#include "TransformationMatrix.h"
 #include "cc/CCLayerAnimationController.h"
 #include "cc/CCRenderSurface.h"
 #include "cc/CCSharedQuadState.h"
 #include <public/WebFilterOperations.h>
+#include <public/WebTransformationMatrix.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
@@ -60,8 +60,9 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   virtual int id() const OVERRIDE { return m_layerId; }
   virtual void setOpacityFromAnimation(float) OVERRIDE;
   virtual float opacity() const OVERRIDE { return m_opacity; }
-  virtual void setTransformFromAnimation(const TransformationMatrix&) OVERRIDE;
-  virtual const TransformationMatrix& transform() const OVERRIDE {
+  virtual void setTransformFromAnimation(
+      const WebKit::WebTransformationMatrix&) OVERRIDE;
+  virtual const WebKit::WebTransformationMatrix& transform() const OVERRIDE {
     return m_transform;
   }
   virtual const IntSize& bounds() const OVERRIDE { return m_bounds; }
@@ -145,8 +146,8 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   }
   bool isNonCompositedContent() const { return m_isNonCompositedContent; }
 
-  void setSublayerTransform(const TransformationMatrix&);
-  const TransformationMatrix& sublayerTransform() const {
+  void setSublayerTransform(const WebKit::WebTransformationMatrix&);
+  const WebKit::WebTransformationMatrix& sublayerTransform() const {
     return m_sublayerTransform;
   }
 
@@ -248,17 +249,19 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   // system.
   const IntRect getDrawRect() const;
 
-  void setTransform(const TransformationMatrix&);
+  void setTransform(const WebKit::WebTransformationMatrix&);
   bool transformIsAnimating() const;
 
-  const TransformationMatrix& drawTransform() const { return m_drawTransform; }
-  void setDrawTransform(const TransformationMatrix& matrix) {
+  const WebKit::WebTransformationMatrix& drawTransform() const {
+    return m_drawTransform;
+  }
+  void setDrawTransform(const WebKit::WebTransformationMatrix& matrix) {
     m_drawTransform = matrix;
   }
-  const TransformationMatrix& screenSpaceTransform() const {
+  const WebKit::WebTransformationMatrix& screenSpaceTransform() const {
     return m_screenSpaceTransform;
   }
-  void setScreenSpaceTransform(const TransformationMatrix& matrix) {
+  void setScreenSpaceTransform(const WebKit::WebTransformationMatrix& matrix) {
     m_screenSpaceTransform = matrix;
   }
 
@@ -305,7 +308,7 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   static void writeIndent(TextStream&, int indent);
 
   // Transformation used to transform quads provided in appendQuads.
-  virtual TransformationMatrix quadTransform() const;
+  virtual WebKit::WebTransformationMatrix quadTransform() const;
 
  private:
   void setParent(CCLayerImpl* parent) { m_parent = parent; }
@@ -359,8 +362,8 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   FloatPoint m_position;
   bool m_preserves3D;
   bool m_drawCheckerboardForMissingTiles;
-  TransformationMatrix m_sublayerTransform;
-  TransformationMatrix m_transform;
+  WebKit::WebTransformationMatrix m_sublayerTransform;
+  WebKit::WebTransformationMatrix m_transform;
   bool m_usesLayerClipping;
   bool m_isNonCompositedContent;
 
@@ -394,8 +397,8 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   WebKit::WebFilterOperations m_filters;
   WebKit::WebFilterOperations m_backgroundFilters;
 
-  TransformationMatrix m_drawTransform;
-  TransformationMatrix m_screenSpaceTransform;
+  WebKit::WebTransformationMatrix m_drawTransform;
+  WebKit::WebTransformationMatrix m_screenSpaceTransform;
   bool m_drawTransformIsAnimating;
   bool m_screenSpaceTransformIsAnimating;
 

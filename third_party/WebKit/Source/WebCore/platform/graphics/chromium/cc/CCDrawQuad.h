@@ -48,10 +48,10 @@ class CCDrawQuad {
 
  public:
   const IntRect& quadRect() const { return m_quadRect; }
-  const TransformationMatrix& quadTransform() const {
+  const WebKit::WebTransformationMatrix& quadTransform() const {
     return m_sharedQuadState->quadTransform();
   }
-  const TransformationMatrix& layerTransform() const {
+  const WebKit::WebTransformationMatrix& layerTransform() const {
     return m_sharedQuadState->layerTransform();
   }
   const IntRect& layerRect() const { return m_sharedQuadState->layerRect(); }

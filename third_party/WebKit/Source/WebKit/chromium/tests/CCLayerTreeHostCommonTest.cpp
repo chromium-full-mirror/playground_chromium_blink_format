@@ -32,26 +32,28 @@
 #include "CCAnimationTestCommon.h"
 #include "CCLayerTreeTestCommon.h"
 #include "LayerChromium.h"
-#include "TransformationMatrix.h"
 #include "TranslateTransformOperation.h"
 #include "cc/CCLayerAnimationController.h"
 #include "cc/CCMathUtil.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
+#include <public/WebTransformationMatrix.h>
 
 using namespace WebCore;
 using namespace WebKitTests;
+using WebKit::WebTransformationMatrix;
 
 namespace {
 
-void setLayerPropertiesForTesting(LayerChromium* layer,
-                                  const TransformationMatrix& transform,
-                                  const TransformationMatrix& sublayerTransform,
-                                  const FloatPoint& anchor,
-                                  const FloatPoint& position,
-                                  const IntSize& bounds,
-                                  bool preserves3D) {
+void setLayerPropertiesForTesting(
+    LayerChromium* layer,
+    const WebTransformationMatrix& transform,
+    const WebTransformationMatrix& sublayerTransform,
+    const FloatPoint& anchor,
+    const FloatPoint& position,
+    const IntSize& bounds,
+    bool preserves3D) {
   layer->setTransform(transform);
   layer->setSublayerTransform(sublayerTransform);
   layer->setAnchorPoint(anchor);
@@ -61,7 +63,7 @@ void setLayerPropertiesForTesting(LayerChromium* layer,
 }
 
 void executeCalculateDrawTransformsAndVisibility(LayerChromium* rootLayer) {
-  TransformationMatrix identityMatrix;
+  WebTransformationMatrix identityMatrix;
   Vector<RefPtr<LayerChromium>> dummyRenderSurfaceLayerList;
   Vector<RefPtr<LayerChromium>> dummyLayerList;
   int dummyMaxTextureSize = 512;
@@ -70,9 +72,9 @@ void executeCalculateDrawTransformsAndVisibility(LayerChromium* rootLayer) {
       dummyRenderSurfaceLayerList, dummyLayerList, dummyMaxTextureSize);
 }
 
-TransformationMatrix remove3DComponentOfMatrix(
-    const TransformationMatrix& mat) {
-  TransformationMatrix ret = mat;
+WebTransformationMatrix remove3DComponentOfMatrix(
+    const WebTransformationMatrix& mat) {
+  WebTransformationMatrix ret = mat;
   ret.setM13(0);
   ret.setM23(0);
   ret.setM31(0);
@@ -103,7 +105,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForNoOpLayer) {
   parent->addChild(child);
   child->addChild(grandChild);
 
-  TransformationMatrix identityMatrix;
+  WebTransformationMatrix identityMatrix;
   setLayerPropertiesForTesting(parent.get(), identityMatrix, identityMatrix,
                                FloatPoint(0.0f, 0.0f), FloatPoint(0.0f, 0.0f),
                                IntSize(0, 0), false);
@@ -136,13 +138,13 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
   // different position. When we initialize layers for testing here, we need to
   // initialize that unintutive position value.
 
-  TransformationMatrix identityMatrix;
+  WebTransformationMatrix identityMatrix;
   RefPtr<LayerChromium> layer = LayerChromium::create();
   layer->createRenderSurface();
 
   // Case 1: setting the sublayer transform should not affect this layer's draw
   // transform or screen-space transform.
-  TransformationMatrix arbitraryTranslation;
+  WebTransformationMatrix arbitraryTranslation;
   arbitraryTranslation.translate(10.0, 20.0);
   setLayerPropertiesForTesting(layer.get(), identityMatrix,
                                arbitraryTranslation, FloatPoint(0.0f, 0.0f),
@@ -156,7 +158,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
   // that translates to half the width and height.
   //         The screen-space transform should remain as the identity, because
   //         it does not deal with transforming to/from the center of the layer.
-  TransformationMatrix translationToCenter;
+  WebTransformationMatrix translationToCenter;
   translationToCenter.translate(5.0, 6.0);
   setLayerPropertiesForTesting(layer.get(), identityMatrix, identityMatrix,
                                FloatPoint(0.0f, 0.0f), FloatPoint(0.0f, 0.0f),
@@ -178,7 +180,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
 
   // Case 4: A change in "actual" position affects both the draw transform and
   // screen space transform.
-  TransformationMatrix positionTransform;
+  WebTransformationMatrix positionTransform;
   positionTransform.translate(0.0, 1.2);
   setLayerPropertiesForTesting(layer.get(), identityMatrix, identityMatrix,
                                FloatPoint(0.25f, 0.25f), FloatPoint(2.5f, 4.2f),
@@ -193,7 +195,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
   // pre-multiply the translationToCenter. This is easily tested by
   //         using a scale transform, because scale and translation are not
   //         commutative.
-  TransformationMatrix layerTransform;
+  WebTransformationMatrix layerTransform;
   layerTransform.scale3d(2.0, 2.0, 1.0);
   setLayerPropertiesForTesting(layer.get(), layerTransform, identityMatrix,
                                FloatPoint(0.0f, 0.0f), FloatPoint(0.0f, 0.0f),
@@ -205,9 +207,9 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
                                   layer->screenSpaceTransform());
 
   // Case 6: The layer transform should occur with respect to the anchor point.
-  TransformationMatrix translationToAnchor;
+  WebTransformationMatrix translationToAnchor;
   translationToAnchor.translate(5.0, 0.0);
-  TransformationMatrix expectedResult =
+  WebTransformationMatrix expectedResult =
       translationToAnchor * layerTransform * translationToAnchor.inverse();
   setLayerPropertiesForTesting(layer.get(), layerTransform, identityMatrix,
                                FloatPoint(0.5f, 0.0f), FloatPoint(5.0f, 0.0f),
@@ -235,7 +237,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
 }
 
 TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
-  TransformationMatrix identityMatrix;
+  WebTransformationMatrix identityMatrix;
   RefPtr<LayerChromium> parent = LayerChromium::create();
   RefPtr<LayerChromium> child = LayerChromium::create();
   RefPtr<LayerChromium> grandChild = LayerChromium::create();
@@ -244,7 +246,8 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
   child->addChild(grandChild);
 
   // Case 1: parent's anchorPoint should not affect child or grandChild.
-  TransformationMatrix childTranslationToCenter, grandChildTranslationToCenter;
+  WebTransformationMatrix childTranslationToCenter,
+      grandChildTranslationToCenter;
   childTranslationToCenter.translate(8.0, 9.0);
   grandChildTranslationToCenter.translate(38.0, 39.0);
   setLayerPropertiesForTesting(parent.get(), identityMatrix, identityMatrix,
@@ -267,7 +270,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
                                   grandChild->screenSpaceTransform());
 
   // Case 2: parent's position affects child and grandChild.
-  TransformationMatrix parentPositionTransform;
+  WebTransformationMatrix parentPositionTransform;
   parentPositionTransform.translate(0.0, 1.2);
   setLayerPropertiesForTesting(parent.get(), identityMatrix, identityMatrix,
                                FloatPoint(0.25f, 0.25f), FloatPoint(2.5f, 4.2f),
@@ -291,11 +294,11 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
                                   grandChild->screenSpaceTransform());
 
   // Case 3: parent's local transform affects child and grandchild
-  TransformationMatrix parentLayerTransform;
+  WebTransformationMatrix parentLayerTransform;
   parentLayerTransform.scale3d(2.0, 2.0, 1.0);
-  TransformationMatrix parentTranslationToAnchor;
+  WebTransformationMatrix parentTranslationToAnchor;
   parentTranslationToAnchor.translate(2.5, 3.0);
-  TransformationMatrix parentCompositeTransform =
+  WebTransformationMatrix parentCompositeTransform =
       parentTranslationToAnchor * parentLayerTransform *
       parentTranslationToAnchor.inverse();
   setLayerPropertiesForTesting(parent.get(), parentLayerTransform,
@@ -326,16 +329,16 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
   //         retain its 3D properties when given to child.
   //         But then, the child also does not preserve3D. When it gives its
   //         hierarchy to the grandChild, it should be flattened to 2D.
-  TransformationMatrix parentSublayerMatrix;
+  WebTransformationMatrix parentSublayerMatrix;
   parentSublayerMatrix.scale3d(10.0, 10.0, 3.3);
-  TransformationMatrix parentTranslationToCenter;
+  WebTransformationMatrix parentTranslationToCenter;
   parentTranslationToCenter.translate(5.0, 6.0);
   // Sublayer matrix is applied to the center of the parent layer.
   parentCompositeTransform = parentTranslationToAnchor * parentLayerTransform *
                              parentTranslationToAnchor.inverse() *
                              parentTranslationToCenter * parentSublayerMatrix *
                              parentTranslationToCenter.inverse();
-  TransformationMatrix flattenedCompositeTransform =
+  WebTransformationMatrix flattenedCompositeTransform =
       remove3DComponentOfMatrix(parentCompositeTransform);
   setLayerPropertiesForTesting(parent.get(), parentLayerTransform,
                                parentSublayerMatrix, FloatPoint(0.25f, 0.25f),
@@ -395,20 +398,20 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleRenderSurface) {
   // Child is set up so that a new render surface should be created.
   child->setOpacity(0.5f);
 
-  TransformationMatrix identityMatrix;
-  TransformationMatrix parentLayerTransform;
+  WebTransformationMatrix identityMatrix;
+  WebTransformationMatrix parentLayerTransform;
   parentLayerTransform.scale3d(2.0, 2.0, 1.0);
-  TransformationMatrix parentTranslationToAnchor;
+  WebTransformationMatrix parentTranslationToAnchor;
   parentTranslationToAnchor.translate(2.5, 3.0);
-  TransformationMatrix parentSublayerMatrix;
+  WebTransformationMatrix parentSublayerMatrix;
   parentSublayerMatrix.scale3d(10.0, 10.0, 3.3);
-  TransformationMatrix parentTranslationToCenter;
+  WebTransformationMatrix parentTranslationToCenter;
   parentTranslationToCenter.translate(5.0, 6.0);
-  TransformationMatrix parentCompositeTransform =
+  WebTransformationMatrix parentCompositeTransform =
       parentTranslationToAnchor * parentLayerTransform *
       parentTranslationToAnchor.inverse() * parentTranslationToCenter *
       parentSublayerMatrix * parentTranslationToCenter.inverse();
-  TransformationMatrix childTranslationToCenter;
+  WebTransformationMatrix childTranslationToCenter;
   childTranslationToCenter.translate(8.0, 9.0);
 
   // Child's render surface should not exist yet.
@@ -466,24 +469,24 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForReplica) {
   // Child is set up so that a new render surface should be created.
   child->setOpacity(0.5f);
 
-  TransformationMatrix identityMatrix;
-  TransformationMatrix parentLayerTransform;
+  WebTransformationMatrix identityMatrix;
+  WebTransformationMatrix parentLayerTransform;
   parentLayerTransform.scale3d(2.0, 2.0, 1.0);
-  TransformationMatrix parentTranslationToAnchor;
+  WebTransformationMatrix parentTranslationToAnchor;
   parentTranslationToAnchor.translate(2.5, 3.0);
-  TransformationMatrix parentSublayerMatrix;
+  WebTransformationMatrix parentSublayerMatrix;
   parentSublayerMatrix.scale3d(10.0, 10.0, 3.3);
-  TransformationMatrix parentTranslationToCenter;
+  WebTransformationMatrix parentTranslationToCenter;
   parentTranslationToCenter.translate(5.0, 6.0);
-  TransformationMatrix parentCompositeTransform =
+  WebTransformationMatrix parentCompositeTransform =
       parentTranslationToAnchor * parentLayerTransform *
       parentTranslationToAnchor.inverse() * parentTranslationToCenter *
       parentSublayerMatrix * parentTranslationToCenter.inverse();
-  TransformationMatrix childTranslationToCenter;
+  WebTransformationMatrix childTranslationToCenter;
   childTranslationToCenter.translate(8.0, 9.0);
-  TransformationMatrix replicaLayerTransform;
+  WebTransformationMatrix replicaLayerTransform;
   replicaLayerTransform.scale3d(3.0, 3.0, 1.0);
-  TransformationMatrix replicaCompositeTransform =
+  WebTransformationMatrix replicaCompositeTransform =
       parentCompositeTransform * replicaLayerTransform;
 
   // Child's render surface should not exist yet.
@@ -571,23 +574,23 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForRenderSurfaceHierarchy) {
   // right order (translation and scale are noncommutative).
   // y component has a translation by 1.0 for every ancestor, which indicates
   // the "depth" of the layer in the hierarchy.
-  TransformationMatrix translationToAnchor;
+  WebTransformationMatrix translationToAnchor;
   translationToAnchor.translate(2.5, 0.0);
-  TransformationMatrix translationToCenter;
+  WebTransformationMatrix translationToCenter;
   translationToCenter.translate(5.0, 5.0);
-  TransformationMatrix layerTransform;
+  WebTransformationMatrix layerTransform;
   layerTransform.translate(1.0, 1.0);
-  TransformationMatrix sublayerTransform;
+  WebTransformationMatrix sublayerTransform;
   sublayerTransform.scale3d(10.0, 1.0, 1.0);
-  TransformationMatrix replicaLayerTransform;
+  WebTransformationMatrix replicaLayerTransform;
   replicaLayerTransform.scale3d(-2.0, 5.0, 1.0);
 
-  TransformationMatrix A =
+  WebTransformationMatrix A =
       translationToAnchor * layerTransform * translationToAnchor.inverse();
-  TransformationMatrix B =
+  WebTransformationMatrix B =
       translationToCenter * sublayerTransform * translationToCenter.inverse();
-  TransformationMatrix R = A * translationToAnchor * replicaLayerTransform *
-                           translationToAnchor.inverse();
+  WebTransformationMatrix R = A * translationToAnchor * replicaLayerTransform *
+                              translationToAnchor.inverse();
 
   setLayerPropertiesForTesting(parent.get(), layerTransform, sublayerTransform,
                                FloatPoint(0.25f, 0.0f), FloatPoint(2.5f, 0.0f),
@@ -755,7 +758,7 @@ TEST(CCLayerTreeHostCommonTest, verifyRenderSurfaceListForClipLayer) {
       adoptRef(new LayerChromiumWithForcedDrawsContent());
   renderSurface1->setOpacity(0.9f);
 
-  const TransformationMatrix identityMatrix;
+  const WebTransformationMatrix identityMatrix;
   setLayerPropertiesForTesting(renderSurface1.get(), identityMatrix,
                                identityMatrix, FloatPoint::zero(),
                                FloatPoint::zero(), IntSize(10, 10), false);
@@ -793,7 +796,7 @@ TEST(CCLayerTreeHostCommonTest, verifyRenderSurfaceListForTransparentChild) {
       adoptRef(new LayerChromiumWithForcedDrawsContent());
   renderSurface1->setOpacity(0);
 
-  const TransformationMatrix identityMatrix;
+  const WebTransformationMatrix identityMatrix;
   setLayerPropertiesForTesting(renderSurface1.get(), identityMatrix,
                                identityMatrix, FloatPoint::zero(),
                                FloatPoint::zero(), IntSize(10, 10), false);
@@ -829,7 +832,7 @@ TEST(CCLayerTreeHostCommonTest, verifyForceRenderSurface) {
       adoptRef(new LayerChromiumWithForcedDrawsContent());
   renderSurface1->setForceRenderSurface(true);
 
-  const TransformationMatrix identityMatrix;
+  const WebTransformationMatrix identityMatrix;
   setLayerPropertiesForTesting(renderSurface1.get(), identityMatrix,
                                identityMatrix, FloatPoint::zero(),
                                FloatPoint::zero(), IntSize(10, 10), false);
@@ -880,7 +883,7 @@ TEST(CCLayerTreeHostCommonTest, verifyClipRectCullsRenderSurfaces) {
   // renderSurfaces.
   //
 
-  const TransformationMatrix identityMatrix;
+  const WebTransformationMatrix identityMatrix;
   RefPtr<LayerChromium> parent = LayerChromium::create();
   RefPtr<LayerChromium> child = LayerChromium::create();
   RefPtr<LayerChromium> grandChild = LayerChromium::create();
@@ -948,7 +951,7 @@ TEST(CCLayerTreeHostCommonTest, verifyClipRectCullsRenderSurfacesCrashRepro) {
   // it reproduces a crash bug
   // http://code.google.com/p/chromium/issues/detail?id=106734.
 
-  const TransformationMatrix identityMatrix;
+  const WebTransformationMatrix identityMatrix;
   RefPtr<LayerChromium> parent = LayerChromium::create();
   RefPtr<LayerChromium> child = LayerChromium::create();
   RefPtr<LayerChromium> grandChild = LayerChromium::create();
@@ -1044,7 +1047,7 @@ TEST(CCLayerTreeHostCommonTest,
   // this clipping should be avoided and we should keep the grandChild
   // in the renderSurfaceLayerList.
 
-  const TransformationMatrix identityMatrix;
+  const WebTransformationMatrix identityMatrix;
   RefPtr<LayerChromium> parent = LayerChromium::create();
   RefPtr<LayerChromium> child = LayerChromium::create();
   RefPtr<LayerChromium> grandChild = LayerChromium::create();
@@ -1128,7 +1131,7 @@ TEST(CCLayerTreeHostCommonTest, verifyClipRectIsPropagatedCorrectlyToLayers) {
   //   should be empty.
   //
 
-  const TransformationMatrix identityMatrix;
+  const WebTransformationMatrix identityMatrix;
   RefPtr<LayerChromium> parent = LayerChromium::create();
   RefPtr<LayerChromium> child = LayerChromium::create();
   RefPtr<LayerChromium> grandChild1 = LayerChromium::create();
@@ -1207,7 +1210,7 @@ TEST(CCLayerTreeHostCommonTest, verifyClipRectIsPropagatedCorrectlyToSurfaces) {
   // true.
   //
 
-  const TransformationMatrix identityMatrix;
+  const WebTransformationMatrix identityMatrix;
   RefPtr<LayerChromium> parent = LayerChromium::create();
   RefPtr<LayerChromium> child = LayerChromium::create();
   RefPtr<LayerChromium> grandChild1 = LayerChromium::create();
@@ -1348,9 +1351,9 @@ TEST(CCLayerTreeHostCommonTest, verifyAnimationsForRenderSurfaceHierarchy) {
   addOpacityTransitionToController(
       *grandChildOfRoot->layerAnimationController(), 10, 1, 0, false);
 
-  TransformationMatrix layerTransform;
+  WebTransformationMatrix layerTransform;
   layerTransform.translate(1.0, 1.0);
-  TransformationMatrix sublayerTransform;
+  WebTransformationMatrix sublayerTransform;
   sublayerTransform.scale3d(10.0, 1.0, 1.0);
 
   // In combination with descendantDrawsContent and masksToBounds, an animated
@@ -1496,7 +1499,7 @@ TEST(CCLayerTreeHostCommonTest, verifyVisibleRectForIdentityTransform) {
   // transforms.
 
   IntRect targetSurfaceRect = IntRect(IntPoint(0, 0), IntSize(100, 100));
-  TransformationMatrix layerToSurfaceTransform;
+  WebTransformationMatrix layerToSurfaceTransform;
 
   // Case 1: Layer is contained within the surface.
   IntRect layerContentRect = IntRect(IntPoint(10, 10), IntSize(30, 30));
@@ -1525,7 +1528,7 @@ TEST(CCLayerTreeHostCommonTest, verifyVisibleRectForTranslations) {
 
   IntRect targetSurfaceRect = IntRect(IntPoint(0, 0), IntSize(100, 100));
   IntRect layerContentRect = IntRect(IntPoint(0, 0), IntSize(30, 30));
-  TransformationMatrix layerToSurfaceTransform;
+  WebTransformationMatrix layerToSurfaceTransform;
 
   // Case 1: Layer is contained within the surface.
   layerToSurfaceTransform.makeIdentity();
@@ -1559,7 +1562,7 @@ TEST(CCLayerTreeHostCommonTest, verifyVisibleRectFor2DRotations) {
 
   IntRect targetSurfaceRect = IntRect(IntPoint(0, 0), IntSize(100, 100));
   IntRect layerContentRect = IntRect(IntPoint(0, 0), IntSize(30, 30));
-  TransformationMatrix layerToSurfaceTransform;
+  WebTransformationMatrix layerToSurfaceTransform;
 
   // Case 1: Layer is contained within the surface.
   layerToSurfaceTransform.makeIdentity();
@@ -1618,7 +1621,7 @@ TEST(CCLayerTreeHostCommonTest, verifyVisibleRectFor3dOrthographicTransform) {
 
   IntRect targetSurfaceRect = IntRect(IntPoint(0, 0), IntSize(100, 100));
   IntRect layerContentRect = IntRect(IntPoint(0, 0), IntSize(100, 100));
-  TransformationMatrix layerToSurfaceTransform;
+  WebTransformationMatrix layerToSurfaceTransform;
 
   // Case 1: Orthographic projection of a layer rotated about y-axis by 45
   // degrees, should be fully contained in the renderSurface.
@@ -1655,7 +1658,7 @@ TEST(CCLayerTreeHostCommonTest, verifyVisibleRectFor3dPerspectiveTransform) {
 
   IntRect targetSurfaceRect = IntRect(IntPoint(0, 0), IntSize(100, 100));
   IntRect layerContentRect = IntRect(IntPoint(-50, -50), IntSize(200, 200));
-  TransformationMatrix layerToSurfaceTransform;
+  WebTransformationMatrix layerToSurfaceTransform;
 
   // Case 1: Even though the layer is twice as large as the surface, due to
   // perspective
@@ -1711,7 +1714,7 @@ TEST(CCLayerTreeHostCommonTest,
 
   IntRect targetSurfaceRect = IntRect(IntPoint(0, 0), IntSize(100, 100));
   IntRect layerContentRect = IntRect(IntPoint(0, 0), IntSize(100, 100));
-  TransformationMatrix layerToSurfaceTransform;
+  WebTransformationMatrix layerToSurfaceTransform;
 
   // This sequence of transforms effectively rotates the layer about the y-axis
   // at the
@@ -1742,7 +1745,7 @@ TEST(CCLayerTreeHostCommonTest,
 
   IntRect targetSurfaceRect = IntRect(IntPoint(-50, -50), IntSize(100, 100));
   IntRect layerContentRect = IntRect(IntPoint(-10, -1), IntSize(20, 2));
-  TransformationMatrix layerToSurfaceTransform;
+  WebTransformationMatrix layerToSurfaceTransform;
 
   // The layer is positioned so that the right half of the layer should be in
   // front of
@@ -1783,7 +1786,7 @@ TEST(CCLayerTreeHostCommonTest, verifyVisibleRectForPerspectiveUnprojection) {
   // across the w = 0 plane, and should be clipped.
   IntRect targetSurfaceRect = IntRect(IntPoint(-50, -50), IntSize(100, 100));
   IntRect layerContentRect = IntRect(IntPoint(-10, -10), IntSize(20, 20));
-  TransformationMatrix layerToSurfaceTransform;
+  WebTransformationMatrix layerToSurfaceTransform;
   layerToSurfaceTransform.makeIdentity();
   layerToSurfaceTransform.applyPerspective(1);
   layerToSurfaceTransform.translate3d(0, 0, -5);
@@ -1817,7 +1820,7 @@ TEST(CCLayerTreeHostCommonTest, verifyBackFaceCullingWithoutPreserves3d) {
   // each
   // parent layer according to current W3C spec.
 
-  const TransformationMatrix identityMatrix;
+  const WebTransformationMatrix identityMatrix;
   RefPtr<LayerChromium> parent = LayerChromium::create();
   RefPtr<LayerChromiumWithForcedDrawsContent> frontFacingChild =
       adoptRef(new LayerChromiumWithForcedDrawsContent());
@@ -1860,7 +1863,7 @@ TEST(CCLayerTreeHostCommonTest, verifyBackFaceCullingWithoutPreserves3d) {
   frontFacingChildOfBackFacingSurface->setDoubleSided(false);
   backFacingChildOfBackFacingSurface->setDoubleSided(false);
 
-  TransformationMatrix backfaceMatrix;
+  WebTransformationMatrix backfaceMatrix;
   backfaceMatrix.translate(50, 50);
   backfaceMatrix.rotate3d(0, 1, 0, 180);
   backfaceMatrix.translate(-50, -50);
@@ -1958,7 +1961,7 @@ TEST(CCLayerTreeHostCommonTest, verifyBackFaceCullingWithPreserves3d) {
   // Verify the behavior of back-face culling when preserves-3d transform style
   // is used.
 
-  const TransformationMatrix identityMatrix;
+  const WebTransformationMatrix identityMatrix;
   RefPtr<LayerChromium> parent = LayerChromium::create();
   RefPtr<LayerChromiumWithForcedDrawsContent> frontFacingChild =
       adoptRef(new LayerChromiumWithForcedDrawsContent());
@@ -2005,7 +2008,7 @@ TEST(CCLayerTreeHostCommonTest, verifyBackFaceCullingWithPreserves3d) {
   frontFacingChildOfBackFacingSurface->setDoubleSided(false);
   backFacingChildOfBackFacingSurface->setDoubleSided(false);
 
-  TransformationMatrix backfaceMatrix;
+  WebTransformationMatrix backfaceMatrix;
   backfaceMatrix.translate(50, 50);
   backfaceMatrix.rotate3d(0, 1, 0, 180);
   backfaceMatrix.translate(-50, -50);
@@ -2111,7 +2114,7 @@ TEST(CCLayerTreeHostCommonTest, verifyBackFaceCullingWithAnimatingTransforms) {
   // showing.
   //
 
-  const TransformationMatrix identityMatrix;
+  const WebTransformationMatrix identityMatrix;
   RefPtr<LayerChromium> parent = LayerChromium::create();
   RefPtr<LayerChromiumWithForcedDrawsContent> child =
       adoptRef(new LayerChromiumWithForcedDrawsContent());
@@ -2138,7 +2141,7 @@ TEST(CCLayerTreeHostCommonTest, verifyBackFaceCullingWithAnimatingTransforms) {
   childOfAnimatingSurface->setDoubleSided(false);
   animatingChild->setDoubleSided(false);
 
-  TransformationMatrix backfaceMatrix;
+  WebTransformationMatrix backfaceMatrix;
   backfaceMatrix.translate(50, 50);
   backfaceMatrix.rotate3d(0, 1, 0, 180);
   backfaceMatrix.translate(-50, -50);
@@ -2232,7 +2235,7 @@ TEST(CCLayerTreeHostCommonTest,
   // created
   // when it flattens its subtree, and its parent has preserves-3d.
 
-  const TransformationMatrix identityMatrix;
+  const WebTransformationMatrix identityMatrix;
   RefPtr<LayerChromium> parent = LayerChromium::create();
   RefPtr<LayerChromiumWithForcedDrawsContent> frontFacingSurface =
       adoptRef(new LayerChromiumWithForcedDrawsContent());
@@ -2253,7 +2256,7 @@ TEST(CCLayerTreeHostCommonTest,
   frontFacingSurface->setDoubleSided(false);
   backFacingSurface->setDoubleSided(false);
 
-  TransformationMatrix backfaceMatrix;
+  WebTransformationMatrix backfaceMatrix;
   backfaceMatrix.translate(50, 50);
   backfaceMatrix.rotate3d(0, 1, 0, 180);
   backfaceMatrix.translate(-50, -50);

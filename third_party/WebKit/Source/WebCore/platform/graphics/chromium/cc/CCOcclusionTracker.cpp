@@ -36,6 +36,7 @@
 #include <algorithm>
 
 using namespace std;
+using WebKit::WebTransformationMatrix;
 
 namespace WebCore {
 
@@ -178,7 +179,7 @@ template <typename RenderSurfaceType>
 static inline Region transformSurfaceOpaqueRegion(
     const RenderSurfaceType* surface,
     const Region& region,
-    const TransformationMatrix& transform) {
+    const WebTransformationMatrix& transform) {
   // Verify that rects within the |surface| will remain rects in its target
   // surface after applying |transform|. If this is true, then
   // apply |transform| to each rect within |region| in order to transform the
@@ -252,7 +253,7 @@ template <typename RenderSurfaceType>
 static void reduceOcclusionBelowSurface(
     RenderSurfaceType* surface,
     const IntRect& surfaceRect,
-    const TransformationMatrix& surfaceTransform,
+    const WebTransformationMatrix& surfaceTransform,
     RenderSurfaceType* surfaceTarget,
     Region& occlusionInTarget,
     Region& occlusionInScreen) {
@@ -347,13 +348,13 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
 }
 
 template <typename LayerType>
-static inline TransformationMatrix contentToScreenSpaceTransform(
+static inline WebTransformationMatrix contentToScreenSpaceTransform(
     const LayerType* layer) {
   ASSERT(layerTransformsToScreenKnown(layer));
   IntSize boundsInLayerSpace = layer->bounds();
   IntSize boundsInContentSpace = layer->contentBounds();
 
-  TransformationMatrix transform = layer->screenSpaceTransform();
+  WebTransformationMatrix transform = layer->screenSpaceTransform();
 
   if (boundsInContentSpace.isEmpty())
     return transform;
@@ -369,13 +370,13 @@ static inline TransformationMatrix contentToScreenSpaceTransform(
 }
 
 template <typename LayerType>
-static inline TransformationMatrix contentToTargetSurfaceTransform(
+static inline WebTransformationMatrix contentToTargetSurfaceTransform(
     const LayerType* layer) {
   ASSERT(layerTransformsToTargetKnown(layer));
   IntSize boundsInLayerSpace = layer->bounds();
   IntSize boundsInContentSpace = layer->contentBounds();
 
-  TransformationMatrix transform = layer->drawTransform();
+  WebTransformationMatrix transform = layer->drawTransform();
 
   if (boundsInContentSpace.isEmpty())
     return transform;
@@ -399,7 +400,7 @@ template <typename LayerType>
 static inline void addOcclusionBehindLayer(
     Region& region,
     const LayerType* layer,
-    const TransformationMatrix& transform,
+    const WebTransformationMatrix& transform,
     const Region& opaqueContents,
     const IntRect& scissorRect,
     const IntSize& minimumTrackingSize) {
@@ -452,7 +453,7 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
   // remain rectilinear, then we don't add any occlusion in screen space.
 
   if (layerTransformsToScreenKnown(layer)) {
-    TransformationMatrix targetToScreenTransform =
+    WebTransformationMatrix targetToScreenTransform =
         m_stack.last().surface->screenSpaceTransform();
     bool clipped;
     FloatQuad scissorInScreenQuad =
@@ -473,7 +474,7 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
 
 static inline bool testContentRectOccluded(
     const IntRect& contentRect,
-    const TransformationMatrix& contentSpaceTransform,
+    const WebTransformationMatrix& contentSpaceTransform,
     const IntRect& scissorRect,
     const Region& occlusion) {
   FloatRect transformedRect =
@@ -524,7 +525,7 @@ static inline IntRect rectSubtractRegion(const IntRect& rect,
 
 static inline IntRect computeUnoccludedContentRect(
     const IntRect& contentRect,
-    const TransformationMatrix& contentSpaceTransform,
+    const WebTransformationMatrix& contentSpaceTransform,
     const IntRect& scissorRect,
     const Region& occlusion) {
   if (!contentSpaceTransform.isInvertible())
@@ -610,10 +611,10 @@ IntRect CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
   // found just below the top of the stack (if it exists).
   bool hasOcclusion = m_stack.size() > 1;
 
-  const TransformationMatrix& transformToScreen =
+  const WebTransformationMatrix& transformToScreen =
       forReplica ? surface->replicaScreenSpaceTransform()
                  : surface->screenSpaceTransform();
-  const TransformationMatrix& transformToTarget =
+  const WebTransformationMatrix& transformToTarget =
       forReplica ? surface->replicaOriginTransform()
                  : surface->originTransform();
 

@@ -31,9 +31,9 @@
 #include "FloatRect.h"
 #include "IntRect.h"
 #include "TextureManager.h"
-#include "TransformationMatrix.h"
 #include "cc/CCLayerQuad.h"
 #include <public/WebFilterOperations.h>
+#include <public/WebTransformationMatrix.h>
 #include <wtf/Noncopyable.h>
 
 namespace WebCore {
@@ -100,47 +100,50 @@ class CCRenderSurface {
     m_drawOpacityIsAnimating = drawOpacityIsAnimating;
   }
 
-  void setDrawTransform(const TransformationMatrix& drawTransform) {
+  void setDrawTransform(const WebKit::WebTransformationMatrix& drawTransform) {
     m_drawTransform = drawTransform;
   }
-  const TransformationMatrix& drawTransform() const { return m_drawTransform; }
+  const WebKit::WebTransformationMatrix& drawTransform() const {
+    return m_drawTransform;
+  }
 
-  void setOriginTransform(const TransformationMatrix& originTransform) {
+  void setOriginTransform(
+      const WebKit::WebTransformationMatrix& originTransform) {
     m_originTransform = originTransform;
   }
-  const TransformationMatrix& originTransform() const {
+  const WebKit::WebTransformationMatrix& originTransform() const {
     return m_originTransform;
   }
 
   void setScreenSpaceTransform(
-      const TransformationMatrix& screenSpaceTransform) {
+      const WebKit::WebTransformationMatrix& screenSpaceTransform) {
     m_screenSpaceTransform = screenSpaceTransform;
   }
-  const TransformationMatrix& screenSpaceTransform() const {
+  const WebKit::WebTransformationMatrix& screenSpaceTransform() const {
     return m_screenSpaceTransform;
   }
 
   void setReplicaDrawTransform(
-      const TransformationMatrix& replicaDrawTransform) {
+      const WebKit::WebTransformationMatrix& replicaDrawTransform) {
     m_replicaDrawTransform = replicaDrawTransform;
   }
-  const TransformationMatrix& replicaDrawTransform() const {
+  const WebKit::WebTransformationMatrix& replicaDrawTransform() const {
     return m_replicaDrawTransform;
   }
 
   void setReplicaOriginTransform(
-      const TransformationMatrix& replicaOriginTransform) {
+      const WebKit::WebTransformationMatrix& replicaOriginTransform) {
     m_replicaOriginTransform = replicaOriginTransform;
   }
-  const TransformationMatrix& replicaOriginTransform() const {
+  const WebKit::WebTransformationMatrix& replicaOriginTransform() const {
     return m_replicaOriginTransform;
   }
 
   void setReplicaScreenSpaceTransform(
-      const TransformationMatrix& replicaScreenSpaceTransform) {
+      const WebKit::WebTransformationMatrix& replicaScreenSpaceTransform) {
     m_replicaScreenSpaceTransform = replicaScreenSpaceTransform;
   }
-  const TransformationMatrix& replicaScreenSpaceTransform() const {
+  const WebKit::WebTransformationMatrix& replicaScreenSpaceTransform() const {
     return m_replicaScreenSpaceTransform;
   }
 
@@ -209,12 +212,12 @@ class CCRenderSurface {
 
   float m_drawOpacity;
   bool m_drawOpacityIsAnimating;
-  TransformationMatrix m_drawTransform;
-  TransformationMatrix m_originTransform;
-  TransformationMatrix m_screenSpaceTransform;
-  TransformationMatrix m_replicaDrawTransform;
-  TransformationMatrix m_replicaOriginTransform;
-  TransformationMatrix m_replicaScreenSpaceTransform;
+  WebKit::WebTransformationMatrix m_drawTransform;
+  WebKit::WebTransformationMatrix m_originTransform;
+  WebKit::WebTransformationMatrix m_screenSpaceTransform;
+  WebKit::WebTransformationMatrix m_replicaDrawTransform;
+  WebKit::WebTransformationMatrix m_replicaOriginTransform;
+  WebKit::WebTransformationMatrix m_replicaScreenSpaceTransform;
   bool m_targetSurfaceTransformsAreAnimating;
   bool m_screenSpaceTransformsAreAnimating;
   WebKit::WebFilterOperations m_filters;
