@@ -1009,7 +1009,7 @@ bool RenderFlexibleBox::resolveFlexibleLengths(
 static LayoutUnit initialJustifyContentOffset(LayoutUnit availableFreeSpace,
                                               EJustifyContent justifyContent,
                                               unsigned numberOfChildren) {
-  if (justifyContent == JustifyEnd)
+  if (justifyContent == JustifyFlexEnd)
     return availableFreeSpace;
   if (justifyContent == JustifyCenter)
     return availableFreeSpace / 2;
@@ -1076,10 +1076,10 @@ static EAlignItems alignmentForChild(RenderBox* child) {
     align = child->parent()->style()->alignItems();
 
   if (child->parent()->style()->flexWrap() == FlexWrapReverse) {
-    if (align == AlignStart)
-      align = AlignEnd;
-    else if (align == AlignEnd)
-      align = AlignStart;
+    if (align == AlignFlexStart)
+      align = AlignFlexEnd;
+    else if (align == AlignFlexEnd)
+      align = AlignFlexStart;
   }
 
   return align;
@@ -1228,7 +1228,7 @@ void RenderFlexibleBox::layoutColumnReverse(
 static LayoutUnit initialAlignContentOffset(LayoutUnit availableFreeSpace,
                                             EAlignContent alignContent,
                                             unsigned numberOfLines) {
-  if (alignContent == AlignContentEnd)
+  if (alignContent == AlignContentFlexEnd)
     return availableFreeSpace;
   if (alignContent == AlignContentCenter)
     return availableFreeSpace / 2;
@@ -1257,7 +1257,7 @@ static LayoutUnit alignContentSpaceBetweenChildren(
 
 void RenderFlexibleBox::alignFlexLines(OrderIterator& iterator,
                                        WTF::Vector<LineContext>& lineContexts) {
-  if (!isMultiline() || style()->alignContent() == AlignContentStart)
+  if (!isMultiline() || style()->alignContent() == AlignContentFlexStart)
     return;
 
   LayoutUnit availableCrossAxisSpace = crossAxisContentExtent();
@@ -1347,9 +1347,9 @@ void RenderFlexibleBox::alignChildren(
                                                lineCrossAxisExtent, child));
           break;
         }
-        case AlignStart:
+        case AlignFlexStart:
           break;
-        case AlignEnd:
+        case AlignFlexEnd:
           adjustAlignmentForChild(child, availableAlignmentSpaceForChild(
                                              lineCrossAxisExtent, child));
           break;

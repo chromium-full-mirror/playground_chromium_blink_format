@@ -225,8 +225,8 @@ enum EBoxDirection { BNORMAL, BREVERSE };
 // CSS3 Flexbox Properties
 
 enum EAlignContent {
-  AlignContentStart,
-  AlignContentEnd,
+  AlignContentFlexStart,
+  AlignContentFlexEnd,
   AlignContentCenter,
   AlignContentSpaceBetween,
   AlignContentSpaceAround,
@@ -234,8 +234,8 @@ enum EAlignContent {
 };
 enum EAlignItems {
   AlignAuto,
-  AlignStart,
-  AlignEnd,
+  AlignFlexStart,
+  AlignFlexEnd,
   AlignCenter,
   AlignStretch,
   AlignBaseline
@@ -243,8 +243,8 @@ enum EAlignItems {
 enum EFlexDirection { FlowRow, FlowRowReverse, FlowColumn, FlowColumnReverse };
 enum EFlexWrap { FlexWrapNone, FlexWrap, FlexWrapReverse };
 enum EJustifyContent {
-  JustifyStart,
-  JustifyEnd,
+  JustifyFlexStart,
+  JustifyFlexEnd,
   JustifyCenter,
   JustifySpaceBetween,
   JustifySpaceAround
