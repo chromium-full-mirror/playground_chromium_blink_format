@@ -586,6 +586,13 @@ struct Node {
     m_virtualRegister = virtualRegister;
   }
 
+  bool hasArgumentPositionStart() { return op() == InlineStart; }
+
+  unsigned argumentPositionStart() {
+    ASSERT(hasArgumentPositionStart());
+    return m_opInfo;
+  }
+
   bool shouldGenerate() { return m_refCount; }
 
   unsigned refCount() { return m_refCount; }

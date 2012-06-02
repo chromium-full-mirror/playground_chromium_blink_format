@@ -1234,9 +1234,13 @@ bool AbstractState::execute(unsigned indexInBlock) {
       break;
 
     case CheckArgumentsNotCreated:
-      node.setCanExit(!isEmptyPrediction(
-          m_variables.operand(m_graph.argumentsRegisterFor(node.codeOrigin))
-              .m_type));
+      if (isEmptyPrediction(
+              m_variables.operand(m_graph.argumentsRegisterFor(node.codeOrigin))
+                  .m_type)) {
+        node.setCanExit(false);
+        m_foundConstants = true;
+      } else
+        node.setCanExit(true);
       break;
 
     case GetMyArgumentsLength:
