@@ -33,6 +33,8 @@
 #include <wtf/StringHasher.h>
 #include <wtf/UnusedParam.h>
 
+using WTF::intHash;
+
 namespace WebCore {
 
 Gradient::Gradient(const FloatPoint& p0, const FloatPoint& p1)
@@ -45,7 +47,7 @@ Gradient::Gradient(const FloatPoint& p0, const FloatPoint& p1)
       m_stopsSorted(false),
       m_lastStop(0),
       m_spreadMethod(SpreadMethodPad),
-      m_hashCache(0) {
+      m_cachedHash(0) {
   platformInit();
 }
 
@@ -63,7 +65,7 @@ Gradient::Gradient(const FloatPoint& p0,
       m_stopsSorted(false),
       m_lastStop(0),
       m_spreadMethod(SpreadMethodPad),
-      m_hashCache(0) {
+      m_cachedHash(0) {
   platformInit();
 }
 
@@ -104,7 +106,7 @@ void Gradient::addColorStop(float value, const Color& color) {
   m_stopsSorted = false;
   platformDestroy();
 
-  clearHashCache();
+  invalidateHash();
 }
 
 void Gradient::addColorStop(const Gradient::ColorStop& stop) {
@@ -113,7 +115,7 @@ void Gradient::addColorStop(const Gradient::ColorStop& stop) {
   m_stopsSorted = false;
   platformDestroy();
 
-  clearHashCache();
+  invalidateHash();
 }
 
 static inline bool compareStops(const Gradient::ColorStop& a,
@@ -132,7 +134,7 @@ void Gradient::sortStopsIfNecessary() {
 
   std::stable_sort(m_stops.begin(), m_stops.end(), compareStops);
 
-  clearHashCache();
+  invalidateHash();
 }
 
 void Gradient::getColor(float value,
@@ -224,7 +226,7 @@ void Gradient::setSpreadMethod(GradientSpreadMethod spreadMethod) {
 
   m_spreadMethod = spreadMethod;
 
-  clearHashCache();
+  invalidateHash();
 }
 
 void Gradient::setGradientSpaceTransform(
@@ -235,16 +237,16 @@ void Gradient::setGradientSpaceTransform(
   m_gradientSpaceTransformation = gradientSpaceTransformation;
   setPlatformGradientSpaceTransform(gradientSpaceTransformation);
 
-  clearHashCache();
+  invalidateHash();
 }
 
 #if !USE(SKIA) && !USE(CAIRO)
 void Gradient::setPlatformGradientSpaceTransform(const AffineTransform&) {}
 #endif
 
-unsigned Gradient::hash() {
-  if (m_hashCache)
-    return m_hashCache;
+unsigned Gradient::hash() const {
+  if (m_cachedHash)
+    return m_cachedHash;
 
   struct {
     AffineTransform gradientSpaceTransformation;
@@ -258,6 +260,15 @@ unsigned Gradient::hash() {
     bool radial;
   } parameters;
 
+  // StringHasher requires that the memory it hashes be a multiple of two in
+  // size.
+  COMPILE_ASSERT(!(sizeof(parameters) % 2),
+                 Gradient_parameters_size_should_be_multiple_of_two);
+  COMPILE_ASSERT(!(sizeof(ColorStop) % 2),
+                 Color_stop_size_should_be_multiple_of_two);
+
+  // Ensure that any padding in the struct is zero-filled, so it will not affect
+  // the hash value.
   memset(&parameters, 0, sizeof(parameters));
 
   parameters.gradientSpaceTransformation = m_gradientSpaceTransformation;
@@ -272,16 +283,13 @@ unsigned Gradient::hash() {
 
   unsigned parametersHash =
       StringHasher::hashMemory(&parameters, sizeof(parameters));
+  unsigned stopHash = StringHasher::hashMemory(
+      m_stops.data(), m_stops.size() * sizeof(ColorStop));
 
-  ColorStop* stopData = m_stops.data();
-  unsigned stopHash =
-      StringHasher::hashMemory(stopData, m_stops.size() * sizeof(ColorStop));
+  m_cachedHash =
+      intHash((static_cast<uint64_t>(parametersHash) << 32) | stopHash);
 
-  std::pair<unsigned, unsigned> hashes(parametersHash, stopHash);
-
-  m_hashCache = DefaultHash<std::pair<unsigned, unsigned>>::Hash::hash(hashes);
-
-  return m_hashCache;
+  return m_cachedHash;
 }
 
 }  // namespace
