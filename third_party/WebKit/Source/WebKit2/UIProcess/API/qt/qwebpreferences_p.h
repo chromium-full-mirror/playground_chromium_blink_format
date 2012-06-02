@@ -61,6 +61,8 @@ class QWEBKIT_EXPORT QWebPreferences : public QObject {
   Q_PROPERTY(
       bool developerExtrasEnabled READ developerExtrasEnabled WRITE
           setDeveloperExtrasEnabled NOTIFY developerExtrasEnabledChanged FINAL)
+  Q_PROPERTY(bool webGLEnabled READ webGLEnabled WRITE setWebGLEnabled NOTIFY
+                 webGLEnabledChanged FINAL)
 
   Q_PROPERTY(QString standardFontFamily READ standardFontFamily WRITE
                  setStandardFontFamily NOTIFY standardFontFamilyChanged FINAL)
@@ -119,6 +121,9 @@ class QWEBKIT_EXPORT QWebPreferences : public QObject {
   bool developerExtrasEnabled() const;
   void setDeveloperExtrasEnabled(bool enable);
 
+  bool webGLEnabled() const;
+  void setWebGLEnabled(bool enable);
+
   QString standardFontFamily() const;
   void setStandardFontFamily(const QString& family);
 
@@ -159,6 +164,7 @@ class QWEBKIT_EXPORT QWebPreferences : public QObject {
   void navigatorQtObjectEnabledChanged();
   void frameFlatteningEnabledChanged();
   void developerExtrasEnabledChanged();
+  void webGLEnabledChanged();
 
   void standardFontFamilyChanged();
   void fixedFontFamilyChanged();
