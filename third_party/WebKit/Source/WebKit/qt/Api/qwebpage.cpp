@@ -2205,7 +2205,7 @@ void QWebPage::javaScriptAlert(QWebFrame* frame, const QString& msg) {
    otherwise returns false.
 
     The default implementation executes the query using QMessageBox::information
-   with QMessageBox::Yes and QMessageBox::No buttons.
+   with QMessageBox::Ok and QMessageBox::Cancel buttons.
 */
 bool QWebPage::javaScriptConfirm(QWebFrame* frame, const QString& msg) {
   Q_UNUSED(frame)
@@ -2218,8 +2218,8 @@ bool QWebPage::javaScriptConfirm(QWebFrame* frame, const QString& msg) {
       tr("JavaScript Confirm - %1").arg(mainFrame()->url().host()));
   box.setTextFormat(Qt::PlainText);
   box.setText(msg);
-  box.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
-  return QMessageBox::Yes == box.exec();
+  box.setStandardButtons(QMessageBox::Ok | QMessageBox::Cancel);
+  return QMessageBox::Ok == box.exec();
 #endif
 }
 
