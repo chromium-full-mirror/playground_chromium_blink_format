@@ -125,6 +125,7 @@ class ScriptableDocumentParser;
 class ScriptElementData;
 class ScriptRunner;
 class SecurityOrigin;
+class SelectorQueryCache;
 class SerializedScriptValue;
 class SegmentedString;
 class Settings;
@@ -283,6 +284,8 @@ class Document : public ContainerNode,
 
   Element* getElementByAccessKey(const String& key);
   void invalidateAccessKeyMap();
+
+  SelectorQueryCache* selectorQueryCache();
 
   // DOM methods & attributes for Document
 
@@ -1662,6 +1665,8 @@ class Document : public ContainerNode,
 
   HashMap<StringImpl*, Element*, CaseFoldingHash> m_elementsByAccessKey;
   bool m_accessKeyMapValid;
+
+  OwnPtr<SelectorQueryCache> m_selectorQueryCache;
 
   bool m_useSecureKeyboardEntryWhenActive;
 
