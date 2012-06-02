@@ -84,7 +84,7 @@ LinkHighlight::LinkHighlight(GraphicsLayerChromium* parent,
   OwnPtr<CCActiveAnimation> animation(CCActiveAnimation::create(
       curve.release(), animationId, groupId, CCActiveAnimation::Opacity));
   animation->setNeedsSynchronizedStartTime(true);
-  m_contentLayer->layerAnimationController()->addAnimation(animation.release());
+  m_contentLayer->layerAnimationController()->add(animation.release());
 }
 
 LinkHighlight::~LinkHighlight() {

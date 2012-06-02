@@ -57,7 +57,9 @@ class FakeTransformTransition : public WebCore::CCTransformAnimationCurve {
   virtual ~FakeTransformTransition();
 
   virtual double duration() const OVERRIDE { return m_duration; }
-  virtual WebKit::WebTransformationMatrix getValue(double time) const OVERRIDE;
+  virtual WebKit::WebTransformationMatrix getValue(
+      double time,
+      const WebCore::IntSize&) const OVERRIDE;
 
   virtual PassOwnPtr<WebCore::CCAnimationCurve> clone() const OVERRIDE;
 
@@ -100,10 +102,12 @@ class FakeLayerAnimationControllerClient
   virtual const WebKit::WebTransformationMatrix& transform() const OVERRIDE {
     return m_transform;
   }
+  virtual const WebCore::IntSize& bounds() const OVERRIDE { return m_bounds; }
 
  private:
   float m_opacity;
   WebKit::WebTransformationMatrix m_transform;
+  WebCore::IntSize m_bounds;
 };
 
 void addOpacityTransitionToController(WebCore::CCLayerAnimationController&,
