@@ -43,7 +43,7 @@ BitmapCanvasLayerTextureUpdater::Texture::Texture(
 BitmapCanvasLayerTextureUpdater::Texture::~Texture() {}
 
 void BitmapCanvasLayerTextureUpdater::Texture::updateRect(
-    GraphicsContext3D* context,
+    CCGraphicsContext* context,
     TextureAllocator* allocator,
     const IntRect& sourceRect,
     const IntRect& destRect) {
@@ -104,7 +104,7 @@ void BitmapCanvasLayerTextureUpdater::prepareToUpdate(
 }
 
 void BitmapCanvasLayerTextureUpdater::updateTextureRect(
-    GraphicsContext3D* context,
+    CCGraphicsContext* context,
     TextureAllocator* allocator,
     ManagedTexture* texture,
     const IntRect& sourceRect,

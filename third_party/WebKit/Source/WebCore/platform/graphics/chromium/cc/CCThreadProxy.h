@@ -61,7 +61,7 @@ class CCThreadProxy : public CCProxy,
                                        bool useAnchor,
                                        float scale,
                                        double duration) OVERRIDE;
-  virtual GraphicsContext3D* context() OVERRIDE;
+  virtual CCGraphicsContext* context() OVERRIDE;
   virtual void finishAllRendering() OVERRIDE;
   virtual bool isStarted() const OVERRIDE;
   virtual bool initializeContext() OVERRIDE;
@@ -151,7 +151,7 @@ class CCThreadProxy : public CCProxy,
   void finishAllRenderingOnImplThread(CCCompletionEvent*);
   void initializeImplOnImplThread(CCCompletionEvent*);
   void setSurfaceReadyOnImplThread();
-  void initializeContextOnImplThread(GraphicsContext3D*);
+  void initializeContextOnImplThread(CCGraphicsContext*);
   void initializeLayerRendererOnImplThread(CCCompletionEvent*,
                                            bool* initializeSucceeded,
                                            LayerRendererCapabilities*);
@@ -159,7 +159,7 @@ class CCThreadProxy : public CCProxy,
   void setFullRootLayerDamageOnImplThread();
   void acquireLayerTexturesForMainThreadOnImplThread(CCCompletionEvent*);
   void recreateContextOnImplThread(CCCompletionEvent*,
-                                   GraphicsContext3D*,
+                                   CCGraphicsContext*,
                                    bool* recreateSucceeded,
                                    LayerRendererCapabilities*);
   CCScheduledActionDrawAndSwapResult scheduledActionDrawAndSwapInternal(
@@ -189,10 +189,10 @@ class CCThreadProxy : public CCProxy,
 
   RefPtr<CCScopedThreadProxy> m_mainThreadProxy;
 
-  // Holds on to the GraphicsContext3D we might use for compositing in between
+  // Holds on to the context we might use for compositing in between
   // initializeContext()
   // and initializeLayerRenderer() calls.
-  RefPtr<GraphicsContext3D> m_contextBeforeInitializationOnImplThread;
+  RefPtr<CCGraphicsContext> m_contextBeforeInitializationOnImplThread;
 
   // Set when the main thread is waiting on a scheduledActionBeginFrame to be
   // issued.

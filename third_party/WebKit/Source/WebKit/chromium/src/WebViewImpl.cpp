@@ -3429,6 +3429,8 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
     layerTreeViewSettings.showPlatformLayerTree =
         settingsImpl()->showPlatformLayerTree();
     layerTreeViewSettings.showPaintRects = settingsImpl()->showPaintRects();
+    layerTreeViewSettings.forceSoftwareCompositing =
+        settings()->forceSoftwareCompositing();
 
     layerTreeViewSettings.perTilePainting =
         page()->settings()->perTileDrawingEnabled();
@@ -3488,6 +3490,9 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
 
 PassOwnPtr<WebKit::WebGraphicsContext3D>
 WebViewImpl::createCompositorGraphicsContext3D() {
+  if (settings()->forceSoftwareCompositing())
+    CRASH();
+
   // Explicitly disable antialiasing for the compositor. As of the time of
   // this writing, the only platform that supported antialiasing for the
   // compositor was Mac OS X, because the on-screen OpenGL context creation
@@ -3511,6 +3516,9 @@ WebViewImpl::createCompositorGraphicsContext3D() {
 }
 
 WebKit::WebGraphicsContext3D* WebViewImpl::createContext3D() {
+  if (settings()->forceSoftwareCompositing())
+    CRASH();
+
   OwnPtr<WebKit::WebGraphicsContext3D> webContext;
 
   // If we've already created an onscreen context for this view, return that.

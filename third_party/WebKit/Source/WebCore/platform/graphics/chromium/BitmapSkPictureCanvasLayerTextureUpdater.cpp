@@ -53,7 +53,7 @@ void BitmapSkPictureCanvasLayerTextureUpdater::Texture::prepareRect(
 }
 
 void BitmapSkPictureCanvasLayerTextureUpdater::Texture::updateRect(
-    GraphicsContext3D* context,
+    CCGraphicsContext* context,
     TextureAllocator* allocator,
     const IntRect& sourceRect,
     const IntRect& destRect) {
@@ -122,7 +122,7 @@ void BitmapSkPictureCanvasLayerTextureUpdater::paintContentsRect(
 }
 
 void BitmapSkPictureCanvasLayerTextureUpdater::updateTextureRect(
-    GraphicsContext3D* context,
+    CCGraphicsContext* context,
     GC3Denum format,
     const IntRect& destRect,
     const uint8_t* pixels) {

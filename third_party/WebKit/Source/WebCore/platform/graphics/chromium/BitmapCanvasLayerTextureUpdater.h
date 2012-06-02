@@ -46,7 +46,7 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
     Texture(BitmapCanvasLayerTextureUpdater*, PassOwnPtr<ManagedTexture>);
     virtual ~Texture();
 
-    virtual void updateRect(GraphicsContext3D*,
+    virtual void updateRect(CCGraphicsContext*,
                             TextureAllocator*,
                             const IntRect& sourceRect,
                             const IntRect& destRect);
@@ -72,7 +72,7 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
                                int borderTexels,
                                float contentsScale,
                                IntRect& resultingOpaqueRect);
-  void updateTextureRect(GraphicsContext3D*,
+  void updateTextureRect(CCGraphicsContext*,
                          TextureAllocator*,
                          ManagedTexture*,
                          const IntRect& sourceRect,

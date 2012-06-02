@@ -50,6 +50,7 @@ class WebLayerTreeView : public WebNonCopyable {
   struct Settings {
     Settings()
         : acceleratePainting(false),
+          forceSoftwareCompositing(false),
           showFPSCounter(false),
           showPlatformLayerTree(false),
           showPaintRects(false),
@@ -62,6 +63,7 @@ class WebLayerTreeView : public WebNonCopyable {
           deviceScaleFactor(1) {}
 
     bool acceleratePainting;
+    bool forceSoftwareCompositing;
     bool showFPSCounter;
     bool showPlatformLayerTree;
     bool showPaintRects;

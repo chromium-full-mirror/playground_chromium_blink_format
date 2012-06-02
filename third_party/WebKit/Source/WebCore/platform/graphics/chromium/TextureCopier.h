@@ -31,6 +31,7 @@
 #include "GraphicsContext3D.h"
 #include "ProgramBinding.h"
 #include "ShaderChromium.h"
+#include "cc/CCGraphicsContext.h"
 #include <wtf/PassRefPtr.h>
 
 namespace WebCore {
@@ -42,7 +43,7 @@ class TextureCopier {
   // must be complete and have a base level of |size| dimensions. The color
   // formats do not need
   // to match, but |destTextureId| must have a renderable format.
-  virtual void copyTexture(GraphicsContext3D*,
+  virtual void copyTexture(CCGraphicsContext*,
                            unsigned sourceTextureId,
                            unsigned destTextureId,
                            const IntSize&) = 0;
@@ -63,7 +64,7 @@ class AcceleratedTextureCopier : public TextureCopier {
   }
   virtual ~AcceleratedTextureCopier();
 
-  virtual void copyTexture(GraphicsContext3D*,
+  virtual void copyTexture(CCGraphicsContext*,
                            unsigned sourceTextureId,
                            unsigned destTextureId,
                            const IntSize&);

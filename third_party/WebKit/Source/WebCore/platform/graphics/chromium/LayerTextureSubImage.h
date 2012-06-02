@@ -35,7 +35,7 @@
 
 namespace WebCore {
 
-class GraphicsContext3D;
+class CCGraphicsContext;
 
 class LayerTextureSubImage {
  public:
@@ -48,7 +48,7 @@ class LayerTextureSubImage {
               const IntRect& sourceRect,
               const IntRect& destRect,
               GC3Denum format,
-              GraphicsContext3D*);
+              CCGraphicsContext*);
 
  private:
   void uploadWithTexSubImage(const uint8_t* image,
@@ -56,13 +56,13 @@ class LayerTextureSubImage {
                              const IntRect& sourceRect,
                              const IntRect& destRect,
                              GC3Denum format,
-                             GraphicsContext3D*);
+                             CCGraphicsContext*);
   void uploadWithMapTexSubImage(const uint8_t* image,
                                 const IntRect& imageRect,
                                 const IntRect& sourceRect,
                                 const IntRect& destRect,
                                 GC3Denum format,
-                                GraphicsContext3D*);
+                                CCGraphicsContext*);
 
   bool m_useMapTexSubImage;
   IntSize m_subImageSize;

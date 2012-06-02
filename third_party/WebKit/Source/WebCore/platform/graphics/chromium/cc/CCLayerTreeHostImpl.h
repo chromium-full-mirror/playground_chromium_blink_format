@@ -71,8 +71,7 @@ class CCLayerTreeHostImplClient {
 
 // CCLayerTreeHostImpl owns the CCLayerImpl tree as well as associated rendering
 // state
-class CCLayerTreeHostImpl : public CCInputHandlerClient,
-                            LayerRendererChromiumClient {
+class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   WTF_MAKE_NONCOPYABLE(CCLayerTreeHostImpl);
   typedef Vector<CCLayerImpl*> CCLayerList;
 
@@ -121,7 +120,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   // Must be called if and only if prepareToDraw was called.
   void didDrawAllLayers(const FrameData&);
 
-  // LayerRendererChromiumClient implementation
+  // CCRendererClient implementation
   virtual const IntSize& deviceViewportSize() const OVERRIDE {
     return m_deviceViewportSize;
   }
@@ -133,7 +132,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
 
   // Implementation
   bool canDraw();
-  GraphicsContext3D* context();
+  CCGraphicsContext* context();
 
   String layerTreeAsText() const;
   void setFontAtlas(PassOwnPtr<CCFontAtlas>);
@@ -141,10 +140,10 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   void finishAllRendering();
   int frameNumber() const { return m_frameNumber; }
 
-  bool initializeLayerRenderer(PassRefPtr<GraphicsContext3D>,
+  bool initializeLayerRenderer(PassRefPtr<CCGraphicsContext>,
                                TextureUploaderOption);
   bool isContextLost();
-  LayerRendererChromium* layerRenderer() { return m_layerRenderer.get(); }
+  CCRenderer* layerRenderer() { return m_layerRenderer.get(); }
   const LayerRendererCapabilities& layerRendererCapabilities() const;
   TextureAllocator* contentsTextureAllocator() const;
 
@@ -252,7 +251,8 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
 
   void dumpRenderSurfaces(TextStream&, int indent, const CCLayerImpl*) const;
 
-  OwnPtr<LayerRendererChromium> m_layerRenderer;
+  RefPtr<CCGraphicsContext> m_context;
+  OwnPtr<CCRenderer> m_layerRenderer;
   OwnPtr<CCLayerImpl> m_rootLayerImpl;
   CCLayerImpl* m_scrollLayerImpl;
   CCSettings m_settings;

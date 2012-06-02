@@ -741,12 +741,13 @@ TEST(TiledLayerChromiumTest, invalidateFromPrepare) {
   FakeTextureUploader fakeUploader;
   RefPtr<GraphicsContext3D> context =
       createCompositorMockGraphicsContext3D(GraphicsContext3D::Attributes());
+  RefPtr<CCGraphicsContext> ccContext = CCGraphicsContext::create3D(context);
 
   // The tile size is 100x100, so this invalidates and then paints two tiles.
   layer->setBounds(IntSize(100, 200));
   layer->invalidateRect(IntRect(0, 0, 100, 200));
   layer->updateLayerRect(updater, IntRect(0, 0, 100, 200), 0);
-  updater.update(context.get(), &fakeAllocator, &fakeCopier, &fakeUploader,
+  updater.update(ccContext.get(), &fakeAllocator, &fakeCopier, &fakeUploader,
                  1000);
   layer->pushPropertiesTo(layerImpl.get());
 
@@ -761,7 +762,7 @@ TEST(TiledLayerChromiumTest, invalidateFromPrepare) {
   // shouldn't be invoked on
   // the LayerTextureUpdater.
   layer->updateLayerRect(updater, IntRect(0, 0, 100, 200), 0);
-  updater.update(context.get(), &fakeAllocator, &fakeCopier, &fakeUploader,
+  updater.update(ccContext.get(), &fakeAllocator, &fakeCopier, &fakeUploader,
                  1000);
   EXPECT_EQ(0, layer->fakeLayerTextureUpdater()->prepareCount());
 
@@ -772,13 +773,13 @@ TEST(TiledLayerChromiumTest, invalidateFromPrepare) {
                                                         layer.get());
   layer->fakeLayerTextureUpdater()->clearPrepareCount();
   layer->updateLayerRect(updater, IntRect(0, 0, 100, 200), 0);
-  updater.update(context.get(), &fakeAllocator, &fakeCopier, &fakeUploader,
+  updater.update(ccContext.get(), &fakeAllocator, &fakeCopier, &fakeUploader,
                  1000);
   EXPECT_EQ(1, layer->fakeLayerTextureUpdater()->prepareCount());
   layer->fakeLayerTextureUpdater()->clearPrepareCount();
   // The layer should still be invalid as updateLayerRect invoked invalidate.
   layer->updateLayerRect(updater, IntRect(0, 0, 100, 200), 0);
-  updater.update(context.get(), &fakeAllocator, &fakeCopier, &fakeUploader,
+  updater.update(ccContext.get(), &fakeAllocator, &fakeCopier, &fakeUploader,
                  1000);
   EXPECT_EQ(1, layer->fakeLayerTextureUpdater()->prepareCount());
 }

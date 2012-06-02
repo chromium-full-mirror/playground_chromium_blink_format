@@ -85,7 +85,7 @@ class MockTextureAllocator : public TextureAllocator {
 class MockTextureCopier : public TextureCopier {
  public:
   MOCK_METHOD4(copyTexture,
-               void(GraphicsContext3D*, unsigned, unsigned, const IntSize&));
+               void(CCGraphicsContext*, unsigned, unsigned, const IntSize&));
 };
 
 class MockTextureUploader : public TextureUploader {
@@ -94,7 +94,7 @@ class MockTextureUploader : public TextureUploader {
   MOCK_METHOD0(beginUploads, void());
   MOCK_METHOD0(endUploads, void());
   MOCK_METHOD5(uploadTexture,
-               void(GraphicsContext3D*,
+               void(CCGraphicsContext*,
                     LayerTextureUpdater::Texture*,
                     TextureAllocator*,
                     const IntRect,
@@ -112,10 +112,14 @@ class Canvas2DLayerChromiumTest : public Test {
         GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
             adoptPtr(new MockCanvasContext()),
             GraphicsContext3D::RenderDirectlyToHostWindow);
+    RefPtr<CCGraphicsContext> ccMainContext =
+        CCGraphicsContext::create3D(mainContext);
     RefPtr<GraphicsContext3D> implContext =
         GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
             adoptPtr(new MockCanvasContext()),
             GraphicsContext3D::RenderDirectlyToHostWindow);
+    RefPtr<CCGraphicsContext> ccImplContext =
+        CCGraphicsContext::create3D(implContext);
 
     MockCanvasContext& mainMock = *static_cast<MockCanvasContext*>(
         GraphicsContext3DPrivate::extractWebGraphicsContext3D(
@@ -156,7 +160,7 @@ class Canvas2DLayerChromiumTest : public Test {
         // Create texture and do the copy (on the impl thread).
         EXPECT_CALL(allocatorMock, createTexture(size, GraphicsContext3D::RGBA))
             .WillOnce(Return(frontTextureId));
-        EXPECT_CALL(copierMock, copyTexture(implContext.get(), backTextureId,
+        EXPECT_CALL(copierMock, copyTexture(ccImplContext.get(), backTextureId,
                                             frontTextureId, size));
         EXPECT_CALL(implMock, flush());
 
@@ -184,7 +188,7 @@ class Canvas2DLayerChromiumTest : public Test {
       EXPECT_EQ(0u,
                 static_cast<CCTextureLayerImpl*>(layerImpl.get())->textureId());
 
-      updater.update(implContext.get(), &allocatorMock, &copierMock,
+      updater.update(ccImplContext.get(), &allocatorMock, &copierMock,
                      &uploaderMock, 1);
       canvas->pushPropertiesTo(layerImpl.get());
 

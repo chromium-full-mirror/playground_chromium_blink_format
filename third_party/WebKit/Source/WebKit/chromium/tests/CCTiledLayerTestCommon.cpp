@@ -39,7 +39,7 @@ FakeLayerTextureUpdater::Texture::Texture(FakeLayerTextureUpdater* layer,
 
 FakeLayerTextureUpdater::Texture::~Texture() {}
 
-void FakeLayerTextureUpdater::Texture::updateRect(GraphicsContext3D*,
+void FakeLayerTextureUpdater::Texture::updateRect(CCGraphicsContext*,
                                                   TextureAllocator* allocator,
                                                   const IntRect&,
                                                   const IntRect&) {

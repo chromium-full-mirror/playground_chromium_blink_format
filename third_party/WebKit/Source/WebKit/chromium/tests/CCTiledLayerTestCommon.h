@@ -28,7 +28,6 @@
 #ifndef CCTiledLayerTestCommon_h
 #define CCTiledLayerTestCommon_h
 
-#include "GraphicsContext3D.h"
 #include "IntRect.h"
 #include "IntSize.h"
 #include "LayerTextureUpdater.h"
@@ -37,6 +36,7 @@
 #include "TextureManager.h"
 #include "TextureUploader.h"
 #include "TiledLayerChromium.h"
+#include "cc/CCGraphicsContext.h"
 #include "cc/CCTextureUpdater.h"
 #include "cc/CCTiledLayerImpl.h"
 
@@ -51,7 +51,7 @@ class FakeLayerTextureUpdater : public WebCore::LayerTextureUpdater {
     Texture(FakeLayerTextureUpdater*, PassOwnPtr<WebCore::ManagedTexture>);
     virtual ~Texture();
 
-    virtual void updateRect(WebCore::GraphicsContext3D*,
+    virtual void updateRect(WebCore::CCGraphicsContext*,
                             WebCore::TextureAllocator*,
                             const WebCore::IntRect&,
                             const WebCore::IntRect&);
@@ -187,7 +187,7 @@ class FakeTextureAllocator : public WebCore::TextureAllocator {
 
 class FakeTextureCopier : public WebCore::TextureCopier {
  public:
-  virtual void copyTexture(WebCore::GraphicsContext3D*,
+  virtual void copyTexture(WebCore::CCGraphicsContext*,
                            unsigned,
                            unsigned,
                            const WebCore::IntSize&) {}
@@ -198,7 +198,7 @@ class FakeTextureUploader : public WebCore::TextureUploader {
   virtual bool isBusy() { return false; }
   virtual void beginUploads() {}
   virtual void endUploads() {}
-  virtual void uploadTexture(WebCore::GraphicsContext3D* context,
+  virtual void uploadTexture(WebCore::CCGraphicsContext* context,
                              WebCore::LayerTextureUpdater::Texture* texture,
                              WebCore::TextureAllocator* allocator,
                              const WebCore::IntRect sourceRect,

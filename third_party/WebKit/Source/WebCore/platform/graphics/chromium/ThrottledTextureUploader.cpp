@@ -122,7 +122,7 @@ void ThrottledTextureUploader::endUploads() {
 }
 
 void ThrottledTextureUploader::uploadTexture(
-    GraphicsContext3D* context,
+    CCGraphicsContext* context,
     LayerTextureUpdater::Texture* texture,
     TextureAllocator* allocator,
     const IntRect sourceRect,

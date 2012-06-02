@@ -30,11 +30,12 @@
 
 #include "ManagedTexture.h"
 #include "GraphicsTypes3D.h"
+#include "cc/CCGraphicsContext.h"
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
 
-class GraphicsContext3D;
+class CCGraphicsContext;
 class IntRect;
 class IntSize;
 class TextureAllocator;
@@ -49,7 +50,7 @@ class LayerTextureUpdater : public RefCounted<LayerTextureUpdater> {
 
     ManagedTexture* texture() { return m_texture.get(); }
     virtual void prepareRect(const IntRect& /* sourceRect */) {}
-    virtual void updateRect(GraphicsContext3D*,
+    virtual void updateRect(CCGraphicsContext*,
                             TextureAllocator*,
                             const IntRect& sourceRect,
                             const IntRect& destRect) = 0;

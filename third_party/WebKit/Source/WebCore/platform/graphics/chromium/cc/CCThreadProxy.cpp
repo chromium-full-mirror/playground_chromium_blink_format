@@ -162,7 +162,7 @@ void CCThreadProxy::requestStartPageScaleAnimationOnImplThread(
         duration);
 }
 
-GraphicsContext3D* CCThreadProxy::context() {
+CCGraphicsContext* CCThreadProxy::context() {
   return 0;
 }
 
@@ -184,14 +184,14 @@ bool CCThreadProxy::isStarted() const {
 
 bool CCThreadProxy::initializeContext() {
   TRACE_EVENT("CCThreadProxy::initializeContext", this, 0);
-  RefPtr<GraphicsContext3D> context = m_layerTreeHost->createContext();
+  RefPtr<CCGraphicsContext> context = m_layerTreeHost->createContext();
   if (!context)
     return false;
   ASSERT(context->hasOneRef());
 
   // Leak the context pointer so we can transfer ownership of it to the other
   // side...
-  GraphicsContext3D* contextPtr = context.release().leakRef();
+  CCGraphicsContext* contextPtr = context.release().leakRef();
   ASSERT(contextPtr->hasOneRef());
 
   CCProxy::implThread()->postTask(
@@ -238,10 +238,11 @@ bool CCThreadProxy::recreateContext() {
   ASSERT(isMainThread());
 
   // Try to create the context.
-  RefPtr<GraphicsContext3D> context = m_layerTreeHost->createContext();
+  RefPtr<CCGraphicsContext> context = m_layerTreeHost->createContext();
   if (!context)
     return false;
-  if (CCLayerTreeHost::needsFilterContext())
+  if (CCLayerTreeHost::needsFilterContext() &&
+      !m_layerTreeHost->settings().forceSoftwareCompositing)
     if (!SharedGraphicsContext3D::createForImplThread())
       return false;
 
@@ -249,7 +250,7 @@ bool CCThreadProxy::recreateContext() {
 
   // Leak the context pointer so we can transfer ownership of it to the other
   // side...
-  GraphicsContext3D* contextPtr = context.release().leakRef();
+  CCGraphicsContext* contextPtr = context.release().leakRef();
   ASSERT(contextPtr->hasOneRef());
 
   // Make a blocking call to recreateContextOnImplThread. The results of that
@@ -489,6 +490,7 @@ void CCThreadProxy::beginFrame() {
   }
 
   if (CCLayerTreeHost::needsFilterContext() &&
+      !m_layerTreeHost->settings().forceSoftwareCompositing &&
       !SharedGraphicsContext3D::haveForImplThread())
     SharedGraphicsContext3D::createForImplThread();
 
@@ -835,7 +837,7 @@ void CCThreadProxy::initializeImplOnImplThread(CCCompletionEvent* completion) {
   completion->signal();
 }
 
-void CCThreadProxy::initializeContextOnImplThread(GraphicsContext3D* context) {
+void CCThreadProxy::initializeContextOnImplThread(CCGraphicsContext* context) {
   TRACE_EVENT("CCThreadProxy::initializeContextOnImplThread", this, 0);
   ASSERT(isImplThread());
   m_contextBeforeInitializationOnImplThread = adoptRef(context);
@@ -894,7 +896,7 @@ void CCThreadProxy::setFontAtlasOnImplThread(
 
 void CCThreadProxy::recreateContextOnImplThread(
     CCCompletionEvent* completion,
-    GraphicsContext3D* contextPtr,
+    CCGraphicsContext* contextPtr,
     bool* recreateSucceeded,
     LayerRendererCapabilities* capabilities) {
   TRACE_EVENT0("cc", "CCThreadProxy::recreateContextOnImplThread");

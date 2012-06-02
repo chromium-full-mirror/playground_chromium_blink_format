@@ -47,7 +47,7 @@ class BitmapSkPictureCanvasLayerTextureUpdater
             PassOwnPtr<ManagedTexture>);
 
     virtual void prepareRect(const IntRect& sourceRect);
-    virtual void updateRect(GraphicsContext3D*,
+    virtual void updateRect(CCGraphicsContext*,
                             TextureAllocator*,
                             const IntRect& sourceRect,
                             const IntRect& destRect);
@@ -75,7 +75,7 @@ class BitmapSkPictureCanvasLayerTextureUpdater
                                float contentsScale,
                                IntRect& resultingOpaqueRect);
   void paintContentsRect(SkCanvas*, const IntRect& sourceRect);
-  void updateTextureRect(GraphicsContext3D*,
+  void updateTextureRect(CCGraphicsContext*,
                          GC3Denum format,
                          const IntRect& destRect,
                          const uint8_t* pixels);

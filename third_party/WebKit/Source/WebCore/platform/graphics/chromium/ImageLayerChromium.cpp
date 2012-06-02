@@ -53,7 +53,7 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
         : LayerTextureUpdater::Texture(texture),
           m_textureUpdater(textureUpdater) {}
 
-    virtual void updateRect(GraphicsContext3D* context,
+    virtual void updateRect(CCGraphicsContext* context,
                             TextureAllocator* allocator,
                             const IntRect& sourceRect,
                             const IntRect& destRect) {
@@ -92,7 +92,7 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
     m_texSubImage.setSubImageSize(tileSize);
   }
 
-  virtual void updateTextureRect(GraphicsContext3D* context,
+  virtual void updateTextureRect(CCGraphicsContext* context,
                                  TextureAllocator* allocator,
                                  ManagedTexture* texture,
                                  const IntRect& sourceRect,

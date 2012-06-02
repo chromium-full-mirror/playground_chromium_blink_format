@@ -162,7 +162,7 @@ class UnthrottledTextureUploader : public TextureUploader {
   virtual bool isBusy() { return false; }
   virtual void beginUploads() {}
   virtual void endUploads() {}
-  virtual void uploadTexture(GraphicsContext3D* context,
+  virtual void uploadTexture(CCGraphicsContext* context,
                              LayerTextureUpdater::Texture* texture,
                              TextureAllocator* allocator,
                              const IntRect sourceRect,
@@ -228,7 +228,7 @@ class LayerRendererGpuMemoryAllocationChangedCallbackAdapter
 };
 
 PassOwnPtr<LayerRendererChromium> LayerRendererChromium::create(
-    LayerRendererChromiumClient* client,
+    CCRendererClient* client,
     PassRefPtr<GraphicsContext3D> context,
     TextureUploaderOption textureUploaderSetting) {
   OwnPtr<LayerRendererChromium> layerRenderer(adoptPtr(
@@ -240,35 +240,37 @@ PassOwnPtr<LayerRendererChromium> LayerRendererChromium::create(
 }
 
 LayerRendererChromium::LayerRendererChromium(
-    LayerRendererChromiumClient* client,
+    CCRendererClient* client,
     PassRefPtr<GraphicsContext3D> context,
     TextureUploaderOption textureUploaderSetting)
-    : m_client(client),
+    : CCRenderer(client),
       m_currentRenderSurface(0),
       m_currentManagedTexture(0),
       m_offscreenFramebufferId(0),
+      m_sharedGeometryQuad(FloatRect(-0.5f, -0.5f, 1.0f, 1.0f)),
       m_context(context),
       m_defaultRenderSurface(0),
-      m_sharedGeometryQuad(FloatRect(-0.5f, -0.5f, 1.0f, 1.0f)),
       m_isViewportChanged(false),
       m_isFramebufferDiscarded(false),
-      m_textureUploaderSetting(textureUploaderSetting) {}
+      m_textureUploaderSetting(textureUploaderSetting) {
+  ASSERT(m_context.get());
+}
 
 class ContextLostCallbackAdapter
     : public GraphicsContext3D::ContextLostCallback {
  public:
   static PassOwnPtr<ContextLostCallbackAdapter> create(
-      LayerRendererChromiumClient* client) {
+      CCRendererClient* client) {
     return adoptPtr(new ContextLostCallbackAdapter(client));
   }
 
   virtual void onContextLost() { m_client->didLoseContext(); }
 
  private:
-  explicit ContextLostCallbackAdapter(LayerRendererChromiumClient* client)
+  explicit ContextLostCallbackAdapter(CCRendererClient* client)
       : m_client(client) {}
 
-  LayerRendererChromiumClient* m_client;
+  CCRendererClient* m_client;
 };
 
 bool LayerRendererChromium::initialize() {
@@ -1231,7 +1233,8 @@ void LayerRendererChromium::copyPlaneToTexture(const CCVideoDrawQuad* quad,
                                                int index) {
   CCVideoLayerImpl::Texture& texture = quad->textures()[index];
   TextureAllocator* allocator = renderSurfaceTextureAllocator();
-  texture.m_texture->bindTexture(context(), allocator);
+  RefPtr<CCGraphicsContext> ccContext = CCGraphicsContext::create3D(m_context);
+  texture.m_texture->bindTexture(ccContext.get(), allocator);
   GC3Denum format = texture.m_texture->format();
   IntSize dimensions = texture.m_texture->size();
 
@@ -1413,7 +1416,8 @@ void LayerRendererChromium::drawHeadsUpDisplay(ManagedTexture* hudTexture,
   const HeadsUpDisplayProgram* program = headsUpDisplayProgram();
   ASSERT(program && program->initialized());
   GLC(m_context, m_context->activeTexture(GraphicsContext3D::TEXTURE0));
-  hudTexture->bindTexture(m_context.get(), renderSurfaceTextureAllocator());
+  RefPtr<CCGraphicsContext> ccContext = CCGraphicsContext::create3D(m_context);
+  hudTexture->bindTexture(ccContext.get(), renderSurfaceTextureAllocator());
   GLC(m_context, m_context->useProgram(program->program()));
   GLC(m_context,
       m_context->uniform1i(program->fragmentShader().samplerLocation(), 0));
@@ -1689,7 +1693,8 @@ bool LayerRendererChromium::getFramebufferTexture(ManagedTexture* texture,
   if (!texture->reserve(deviceRect.size(), GraphicsContext3D::RGB))
     return false;
 
-  texture->bindTexture(m_context.get(), m_renderSurfaceTextureAllocator.get());
+  RefPtr<CCGraphicsContext> ccContext = CCGraphicsContext::create3D(m_context);
+  texture->bindTexture(ccContext.get(), m_renderSurfaceTextureAllocator.get());
   GLC(m_context, m_context->copyTexImage2D(GraphicsContext3D::TEXTURE_2D, 0,
                                            texture->format(), deviceRect.x(),
                                            deviceRect.y(), deviceRect.width(),
@@ -1737,7 +1742,8 @@ bool LayerRendererChromium::bindFramebufferToTexture(
   GLC(m_context, m_context->bindFramebuffer(GraphicsContext3D::FRAMEBUFFER,
                                             m_offscreenFramebufferId));
 
-  texture->framebufferTexture2D(m_context.get(),
+  RefPtr<CCGraphicsContext> ccContext = CCGraphicsContext::create3D(m_context);
+  texture->framebufferTexture2D(ccContext.get(),
                                 m_renderSurfaceTextureAllocator.get());
 
 #if !defined(NDEBUG)

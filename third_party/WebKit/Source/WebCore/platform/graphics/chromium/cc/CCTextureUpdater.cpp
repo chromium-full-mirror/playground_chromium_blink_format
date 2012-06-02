@@ -94,7 +94,7 @@ bool CCTextureUpdater::hasMoreUpdates() const {
          m_managedCopyEntries.size();
 }
 
-void CCTextureUpdater::update(GraphicsContext3D* context,
+void CCTextureUpdater::update(CCGraphicsContext* context,
                               TextureAllocator* allocator,
                               TextureCopier* copier,
                               TextureUploader* uploader,
@@ -154,8 +154,12 @@ void CCTextureUpdater::update(GraphicsContext3D* context,
   // before letting the main thread proceed as it may make draw calls to the
   // source texture of one of
   // our copy operations.
-  if (m_copyEntries.size() || m_managedCopyEntries.size())
-    context->flush();
+  if (m_copyEntries.size() || m_managedCopyEntries.size()) {
+    GraphicsContext3D* context3d = context->context3D();
+    if (context3d)
+      context3d->flush();
+    // FIXME: Implement this path for software compositing.
+  }
 
   // If no entries left to process, auto-clear.
   clear();

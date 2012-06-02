@@ -117,10 +117,11 @@ class CCLayerTreeHostImplTest : public testing::Test,
   }
 
  protected:
-  PassRefPtr<GraphicsContext3D> createContext() {
-    return GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-        adoptPtr(new FakeWebGraphicsContext3D()),
-        GraphicsContext3D::RenderDirectlyToHostWindow);
+  PassRefPtr<CCGraphicsContext> createContext() {
+    return CCGraphicsContext::create3D(
+        GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
+            adoptPtr(new FakeWebGraphicsContext3D()),
+            GraphicsContext3D::RenderDirectlyToHostWindow));
   }
 
   DebugScopedSetImplThread m_alwaysImplThread;
@@ -443,7 +444,9 @@ class DidDrawCheckLayer : public CCTiledLayerImpl {
 
   virtual void didDraw() { m_didDrawCalled = true; }
 
-  virtual void willDraw(LayerRendererChromium*) { m_willDrawCalled = true; }
+  virtual void willDraw(CCRenderer*, CCGraphicsContext*) {
+    m_willDrawCalled = true;
+  }
 
   bool didDrawCalled() const { return m_didDrawCalled; }
   bool willDrawCalled() const { return m_willDrawCalled; }
@@ -1037,7 +1040,8 @@ TEST_F(CCLayerTreeHostImplTest, reshapeNotCalledUntilDraw) {
       GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
           adoptPtr(reshapeTracker),
           GraphicsContext3D::RenderDirectlyToHostWindow);
-  m_hostImpl->initializeLayerRenderer(context, UnthrottledUploader);
+  RefPtr<CCGraphicsContext> ccContext = CCGraphicsContext::create3D(context);
+  m_hostImpl->initializeLayerRenderer(ccContext, UnthrottledUploader);
 
   CCLayerImpl* root = new FakeDrawableCCLayerImpl(1);
   root->setAnchorPoint(FloatPoint(0, 0));
@@ -1082,6 +1086,7 @@ TEST_F(CCLayerTreeHostImplTest, partialSwapReceivesDamageRect) {
       GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
           adoptPtr(partialSwapTracker),
           GraphicsContext3D::RenderDirectlyToHostWindow);
+  RefPtr<CCGraphicsContext> ccContext = CCGraphicsContext::create3D(context);
 
   // This test creates its own CCLayerTreeHostImpl, so
   // that we can force partial swap enabled.
@@ -1089,7 +1094,7 @@ TEST_F(CCLayerTreeHostImplTest, partialSwapReceivesDamageRect) {
   settings.partialSwapEnabled = true;
   OwnPtr<CCLayerTreeHostImpl> layerTreeHostImpl =
       CCLayerTreeHostImpl::create(settings, this);
-  layerTreeHostImpl->initializeLayerRenderer(context, UnthrottledUploader);
+  layerTreeHostImpl->initializeLayerRenderer(ccContext, UnthrottledUploader);
   layerTreeHostImpl->setViewportSize(IntSize(500, 500));
 
   CCLayerImpl* root = new FakeDrawableCCLayerImpl(1);
@@ -1207,9 +1212,10 @@ TEST_F(CCLayerTreeHostImplTest, finishAllRenderingAfterContextLost) {
   // The context initialization will fail, but we should still be able to call
   // finishAllRendering() without any ill effects.
   m_hostImpl->initializeLayerRenderer(
-      GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(new FakeWebGraphicsContext3DMakeCurrentFails),
-          GraphicsContext3D::RenderDirectlyToHostWindow),
+      CCGraphicsContext::create3D(
+          GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
+              adoptPtr(new FakeWebGraphicsContext3DMakeCurrentFails),
+              GraphicsContext3D::RenderDirectlyToHostWindow)),
       UnthrottledUploader);
   m_hostImpl->finishAllRendering();
 }
@@ -1409,7 +1415,9 @@ TEST_F(CCLayerTreeHostImplTest, dontUseOldResourcesAfterLostContext) {
   // Lose the context, replacing it with a StrictWebGraphicsContext3D, that
   // will warn if any resource from the previous context gets used.
   m_hostImpl->initializeLayerRenderer(
-      StrictWebGraphicsContext3D::createGraphicsContext(), UnthrottledUploader);
+      CCGraphicsContext::create3D(
+          StrictWebGraphicsContext3D::createGraphicsContext()),
+      UnthrottledUploader);
   EXPECT_TRUE(m_hostImpl->prepareToDraw(frame));
   m_hostImpl->drawLayers(frame);
   m_hostImpl->didDrawAllLayers(frame);

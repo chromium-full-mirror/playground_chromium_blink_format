@@ -61,6 +61,7 @@ TEST(TextureCopierTest, testDrawArraysCopy) {
           GraphicsContext3D::RenderDirectlyToHostWindow);
   MockContext& mockContext = *static_cast<MockContext*>(
       GraphicsContext3DPrivate::extractWebGraphicsContext3D(context.get()));
+  RefPtr<CCGraphicsContext> ccContext = CCGraphicsContext::create3D(context);
 
   {
     InSequence sequence;
@@ -102,7 +103,7 @@ TEST(TextureCopierTest, testDrawArraysCopy) {
   IntSize size(256, 128);
   OwnPtr<AcceleratedTextureCopier> copier(
       AcceleratedTextureCopier::create(context));
-  copier->copyTexture(context.get(), sourceTextureId, destTextureId, size);
+  copier->copyTexture(ccContext.get(), sourceTextureId, destTextureId, size);
 }
 
 }  // namespace

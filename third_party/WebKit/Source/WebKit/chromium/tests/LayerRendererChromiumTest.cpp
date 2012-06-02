@@ -72,14 +72,14 @@ class FrameCountingMemoryAllocationSettingContext
       m_memoryAllocationChangedCallback;
 };
 
-class FakeLayerRendererChromiumClient : public LayerRendererChromiumClient {
+class FakeCCRendererClient : public CCRendererClient {
  public:
-  FakeLayerRendererChromiumClient()
+  FakeCCRendererClient()
       : m_setFullRootLayerDamageCount(0), m_rootLayer(CCLayerImpl::create(1)) {
     m_rootLayer->createRenderSurface();
   }
 
-  // LayerRendererChromiumClient methods.
+  // CCRendererClient methods.
   virtual const IntSize& deviceViewportSize() const OVERRIDE {
     static IntSize fakeSize;
     return fakeSize;
@@ -110,7 +110,7 @@ class FakeLayerRendererChromiumClient : public LayerRendererChromiumClient {
 
 class FakeLayerRendererChromium : public LayerRendererChromium {
  public:
-  FakeLayerRendererChromium(LayerRendererChromiumClient* client,
+  FakeLayerRendererChromium(CCRendererClient* client,
                             PassRefPtr<GraphicsContext3D> context)
       : LayerRendererChromium(client, context, UnthrottledUploader) {}
 
@@ -144,7 +144,7 @@ class LayerRendererChromiumTest : public testing::Test {
 
   RefPtr<GraphicsContext3D> m_context;
   FrameCountingMemoryAllocationSettingContext& m_mockContext;
-  FakeLayerRendererChromiumClient m_mockClient;
+  FakeCCRendererClient m_mockClient;
   FakeLayerRendererChromium m_layerRendererChromium;
 };
 
@@ -369,7 +369,7 @@ class ForbidSynchronousCallContext : public FakeWebGraphicsContext3D {
 // This test isn't using the same fixture as LayerRendererChromiumTest, and you
 // can't mix TEST() and TEST_F() with the same name, hence LRC2.
 TEST(LayerRendererChromiumTest2, initializationDoesNotMakeSynchronousCalls) {
-  FakeLayerRendererChromiumClient mockClient;
+  FakeCCRendererClient mockClient;
   FakeLayerRendererChromium layerRendererChromium(
       &mockClient,
       GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
@@ -409,7 +409,7 @@ class LoseContextOnFirstGetContext : public FakeWebGraphicsContext3D {
 
 TEST(LayerRendererChromiumTest2,
      initializationWithQuicklyLostContextDoesNotAssert) {
-  FakeLayerRendererChromiumClient mockClient;
+  FakeCCRendererClient mockClient;
   FakeLayerRendererChromium layerRendererChromium(
       &mockClient,
       GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
