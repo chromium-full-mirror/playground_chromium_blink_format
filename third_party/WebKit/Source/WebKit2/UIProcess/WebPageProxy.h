@@ -104,7 +104,7 @@ struct WindowFeatures;
 class QQuickNetworkReply;
 #endif
 
-#if PLATFORM(MAC)
+#if USE(APPKIT)
 #ifdef __OBJC__
 @class WKView;
 #else
@@ -406,7 +406,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   bool shouldDelayWindowOrderingForEvent(const WebMouseEvent&);
   bool acceptsFirstMouse(int eventNumber, const WebMouseEvent&);
 
+#if USE(APPKIT)
   WKView* wkView() const;
+#endif
 #endif
 #if PLATFORM(WIN)
   void didChangeCompositionSelection(bool);
