@@ -27,12 +27,12 @@
 
 #include "EventDispatchMediator.h"
 #include "FloatPoint.h"
-#include "MouseEvent.h"
+#include "MouseRelatedEvent.h"
 
 namespace WebCore {
 
 // extension: mouse wheel event
-class WheelEvent : public MouseEvent {
+class WheelEvent : public MouseRelatedEvent {
  public:
   enum { tickMultiplier = 120 };
 
@@ -100,7 +100,7 @@ class WheelEvent : public MouseEvent {
   WheelEvent();
   WheelEvent(const FloatPoint& wheelTicks,
              const FloatPoint& rawDelta,
-             Granularity,
+             Granularity granularity,
              PassRefPtr<AbstractView>,
              const IntPoint& screenLocation,
              const IntPoint& pageLocation,
