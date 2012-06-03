@@ -92,7 +92,7 @@ void StyleCachedImage::addClient(RenderObject* renderer) {
 }
 
 void StyleCachedImage::removeClient(RenderObject* renderer) {
-  m_image->removeClientForRenderer(renderer);
+  m_image->removeClient(renderer);
 }
 
 PassRefPtr<Image> StyleCachedImage::image(RenderObject* renderer,

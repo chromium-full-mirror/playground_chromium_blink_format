@@ -69,7 +69,7 @@ class CachedRawResourceClient : public CachedResourceClient {
  public:
   virtual ~CachedRawResourceClient() {}
   static CachedResourceClientType expectedType() { return RawResourceType; }
-  virtual CachedResourceClientType resourceClientType() {
+  virtual CachedResourceClientType resourceClientType() const {
     return expectedType();
   }
 
