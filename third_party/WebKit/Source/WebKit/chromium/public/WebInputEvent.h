@@ -113,6 +113,7 @@ class WebInputEvent {
     GestureTap,
     GestureTapDown,
     GestureDoubleTap,
+    GestureTwoFingerTap,
     GestureLongPress,
     GesturePinchBegin,
     GesturePinchEnd,

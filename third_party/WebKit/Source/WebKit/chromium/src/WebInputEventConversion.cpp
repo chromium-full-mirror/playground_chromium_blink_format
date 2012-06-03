@@ -163,6 +163,9 @@ PlatformGestureEventBuilder::PlatformGestureEventBuilder(
     case WebInputEvent::GestureDoubleTap:
       m_type = PlatformEvent::GestureDoubleTap;
       break;
+    case WebInputEvent::GestureTwoFingerTap:
+      m_type = PlatformEvent::GestureTwoFingerTap;
+      break;
     case WebInputEvent::GestureLongPress:
       m_type = PlatformEvent::GestureLongPress;
       break;
