@@ -138,9 +138,10 @@ class MouseEvent : public MouseRelatedEvent {
              PassRefPtr<Clipboard> clipboard,
              bool isSimulated);
 
- private:
+ protected:
   MouseEvent();
 
+ private:
   unsigned short m_button;
   bool m_buttonDown;
   RefPtr<EventTarget> m_relatedTarget;
