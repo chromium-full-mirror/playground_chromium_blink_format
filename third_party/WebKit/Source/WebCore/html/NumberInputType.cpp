@@ -254,7 +254,7 @@ String NumberInputType::convertFromVisibleValue(
 bool NumberInputType::isAcceptableValue(const String& proposedValue) {
   String standardValue = convertFromVisibleValue(proposedValue);
   return standardValue.isEmpty() ||
-         parseToDoubleForNumberType(standardValue, 0);
+         isfinite(parseToDoubleForNumberType(standardValue));
 }
 
 String NumberInputType::sanitizeValue(const String& proposedValue) const {
