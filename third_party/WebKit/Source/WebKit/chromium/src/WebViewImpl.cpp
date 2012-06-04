@@ -2961,10 +2961,6 @@ void WebViewImpl::applyAutofillSuggestions(const WebNode& node,
 
   if (!m_autofillPopup) {
     PopupContainerSettings popupSettings = autofillPopupSettings;
-    popupSettings.defaultDeviceScaleFactor =
-        settingsImpl()->defaultDeviceScaleFactor();
-    if (!popupSettings.defaultDeviceScaleFactor)
-      popupSettings.defaultDeviceScaleFactor = 1;
     popupSettings.deviceSupportsTouch = settingsImpl()->deviceSupportsTouch();
     m_autofillPopup = PopupContainer::create(
         m_autofillPopupClient.get(), PopupContainer::Suggestion, popupSettings);
