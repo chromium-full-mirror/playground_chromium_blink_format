@@ -26,6 +26,7 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#define __STDC_FORMAT_MACROS
 #include "config.h"
 #include "DumpRenderTreeView.h"
 
@@ -39,6 +40,7 @@
 #include <Evas.h>
 #include <cstdio>
 #include <cstdlib>
+#include <inttypes.h>
 #include <wtf/NotFound.h>
 #include <wtf/text/CString.h>
 #include <wtf/text/WTFString.h>
@@ -148,7 +150,7 @@ static int64_t onExceededApplicationCacheQuota(Ewk_View_Smart_Data*,
     printf(
         "UI DELEGATE APPLICATION CACHE CALLBACK: "
         "exceededApplicationCacheOriginQuotaForSecurityOrigin:{%s, %s, %i} "
-        "totalSpaceNeeded:~%lld\n",
+        "totalSpaceNeeded:~%" PRId64 "\n",
         ewk_security_origin_protocol_get(origin),
         ewk_security_origin_host_get(origin),
         ewk_security_origin_port_get(origin), truncatedSpaceNeeded);
