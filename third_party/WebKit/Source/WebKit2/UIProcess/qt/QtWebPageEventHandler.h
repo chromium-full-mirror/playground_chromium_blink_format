@@ -77,7 +77,8 @@ class QtWebPageEventHandler : public QObject {
 
   void setViewportInteractionEngine(QtViewportInteractionEngine*);
 
-  void handlePotentialSingleTapEvent(const QTouchEvent::TouchPoint&);
+  void activateTapHighlight(const QTouchEvent::TouchPoint&);
+  void deactivateTapHighlight();
   void handleSingleTapEvent(const QTouchEvent::TouchPoint&);
   void handleDoubleTapEvent(const QTouchEvent::TouchPoint&);
 
@@ -117,6 +118,7 @@ class QtWebPageEventHandler : public QObject {
   Qt::MouseButton m_previousClickButton;
   int m_clickCount;
   bool m_postponeTextInputStateChanged;
+  bool m_isTapHighlightActive;
 };
 
 }  // namespace WebKit
