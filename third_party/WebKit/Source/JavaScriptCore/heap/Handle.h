@@ -113,7 +113,7 @@ template <typename T>
 class Handle : public HandleBase, public HandleConverter<Handle<T>, T> {
  public:
   template <typename A, typename B>
-  friend class HandleConverter;
+  friend struct HandleConverter;
   typedef typename HandleTypes<T>::ExternalType ExternalType;
   template <typename U>
   Handle(Handle<U> o) {
