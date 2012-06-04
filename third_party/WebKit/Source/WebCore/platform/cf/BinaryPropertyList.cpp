@@ -835,6 +835,6 @@ void BinaryPropertyListSerializer::addAggregateObjectReference(
 }
 
 void BinaryPropertyListWriter::writePropertyList() {
-  BinaryPropertyListSerializer(*this);
+  BinaryPropertyListSerializer serializer(*this);
 }
 }
