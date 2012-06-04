@@ -42,7 +42,6 @@ class CCRenderSurfaceDrawQuad : public CCDrawQuad {
       const CCSharedQuadState*,
       const IntRect&,
       CCLayerImpl*,
-      const FloatRect& surfaceDamageRect,
       bool isReplica,
       const WebKit::WebFilterOperations& filters,
       const WebKit::WebFilterOperations& backgroundFilters,
@@ -51,10 +50,6 @@ class CCRenderSurfaceDrawQuad : public CCDrawQuad {
   CCLayerImpl* layer() const { return m_layer; }
   bool isReplica() const { return m_isReplica; }
   unsigned maskTextureId() const { return m_maskTextureId; }
-
-  // The surface damage rect for the target surface this quad draws into.
-  // FIXME: This can be removed once render surfaces get their own layer type.
-  const FloatRect& surfaceDamageRect() const { return m_surfaceDamageRect; }
 
   const WebKit::WebFilterOperations& filters() const { return m_filters; }
   const WebKit::WebFilterOperations& backgroundFilters() const {
@@ -65,14 +60,12 @@ class CCRenderSurfaceDrawQuad : public CCDrawQuad {
   CCRenderSurfaceDrawQuad(const CCSharedQuadState*,
                           const IntRect&,
                           CCLayerImpl*,
-                          const FloatRect& surfaceDamageRect,
                           bool isReplica,
                           const WebKit::WebFilterOperations& filters,
                           const WebKit::WebFilterOperations& backgroundFilters,
                           unsigned maskTextureId);
 
   CCLayerImpl* m_layer;
-  FloatRect m_surfaceDamageRect;
   bool m_isReplica;
   WebKit::WebFilterOperations m_filters;
   WebKit::WebFilterOperations m_backgroundFilters;

@@ -37,10 +37,14 @@
 #include "cc/CCDamageTracker.h"
 #include "cc/CCDebugBorderDrawQuad.h"
 #include "cc/CCLayerImpl.h"
+#include "cc/CCMathUtil.h"
 #include "cc/CCQuadCuller.h"
 #include "cc/CCRenderSurfaceDrawQuad.h"
 #include "cc/CCSharedQuadState.h"
+#include <public/WebTransformationMatrix.h>
 #include <wtf/text/CString.h>
+
+using WebKit::WebTransformationMatrix;
 
 namespace WebCore {
 
@@ -135,23 +139,6 @@ bool CCRenderSurface::hasValidBackgroundTexture() const {
   return m_backgroundTexture && m_backgroundTexture->isReserved() &&
          m_backgroundTexture->isValid(m_contentRect.size(),
                                       GraphicsContext3D::RGBA);
-}
-
-void CCRenderSurface::setScissorRect(LayerRendererChromium* layerRenderer,
-                                     const FloatRect& surfaceDamageRect) const {
-  if (m_owningLayer->parent() && m_owningLayer->parent()->usesLayerClipping() &&
-      layerRenderer->capabilities().usingPartialSwap) {
-    FloatRect clipAndDamageRect = m_clipRect;
-    clipAndDamageRect.intersect(surfaceDamageRect);
-    layerRenderer->setScissorToRect(enclosingIntRect(clipAndDamageRect));
-  } else if (layerRenderer->capabilities().usingPartialSwap)
-    layerRenderer->setScissorToRect(enclosingIntRect(surfaceDamageRect));
-  else if (m_owningLayer->parent() &&
-           m_owningLayer->parent()->usesLayerClipping())
-    layerRenderer->setScissorToRect(m_clipRect);
-  else
-    GLC(layerRenderer->context(),
-        layerRenderer->context()->disable(GraphicsContext3D::SCISSOR_TEST));
 }
 
 String CCRenderSurface::name() const {
@@ -253,7 +240,7 @@ bool CCRenderSurface::surfacePropertyChangedOnlyFromDescendant() const {
 PassOwnPtr<CCSharedQuadState> CCRenderSurface::createSharedQuadState() const {
   bool isOpaque = false;
   return CCSharedQuadState::create(originTransform(), drawTransform(),
-                                   contentRect(), clipRect(), drawOpacity(),
+                                   contentRect(), m_scissorRect, drawOpacity(),
                                    isOpaque);
 }
 
@@ -262,13 +249,20 @@ PassOwnPtr<CCSharedQuadState> CCRenderSurface::createReplicaSharedQuadState()
   bool isOpaque = false;
   return CCSharedQuadState::create(replicaOriginTransform(),
                                    replicaDrawTransform(), contentRect(),
-                                   clipRect(), drawOpacity(), isOpaque);
+                                   m_scissorRect, drawOpacity(), isOpaque);
+}
+
+FloatRect CCRenderSurface::computeRootScissorRectInCurrentSurface(
+    const FloatRect& rootScissorRect) const {
+  WebTransformationMatrix inverseScreenSpaceTransform =
+      m_screenSpaceTransform.inverse();
+  return CCMathUtil::projectClippedRect(inverseScreenSpaceTransform,
+                                        rootScissorRect);
 }
 
 void CCRenderSurface::appendQuads(CCQuadCuller& quadList,
                                   CCSharedQuadState* sharedQuadState,
-                                  bool forReplica,
-                                  const FloatRect& surfaceDamageRect) {
+                                  bool forReplica) {
   ASSERT(!forReplica || hasReplica());
 
   if (m_owningLayer->hasDebugBorders()) {
@@ -309,8 +303,8 @@ void CCRenderSurface::appendQuads(CCQuadCuller& quadList,
   int maskTextureId = maskLayer ? maskLayer->contentsTextureId() : 0;
 
   quadList.appendSurface(CCRenderSurfaceDrawQuad::create(
-      sharedQuadState, contentRect(), m_owningLayer, surfaceDamageRect,
-      forReplica, filters(), backgroundFilters(), maskTextureId));
+      sharedQuadState, contentRect(), m_owningLayer, forReplica, filters(),
+      backgroundFilters(), maskTextureId));
 }
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

@@ -81,7 +81,9 @@ class LayerRendererChromium : public CCRenderer {
 
   virtual void beginDrawingFrame(
       CCRenderSurface* defaultRenderSurface) OVERRIDE;
-  virtual void drawRenderPass(const CCRenderPass*) OVERRIDE;
+  virtual void drawRenderPass(
+      const CCRenderPass*,
+      const FloatRect& rootScissorRectInCurrentSurface) OVERRIDE;
   virtual void finishDrawingFrame() OVERRIDE;
 
   virtual void drawHeadsUpDisplay(ManagedTexture*,
@@ -155,7 +157,7 @@ class LayerRendererChromium : public CCRenderer {
  private:
   static void toGLMatrix(float*, const WebKit::WebTransformationMatrix&);
 
-  void drawQuad(const CCDrawQuad*, const FloatRect& surfaceDamageRect);
+  void drawQuad(const CCDrawQuad*);
   void drawCheckerboardQuad(const CCCheckerboardDrawQuad*);
   void drawDebugBorderQuad(const CCDebugBorderDrawQuad*);
   void drawBackgroundFilters(
@@ -193,7 +195,7 @@ class LayerRendererChromium : public CCRenderer {
 
   void clearRenderSurface(CCRenderSurface*,
                           CCRenderSurface* rootRenderSurface,
-                          const FloatRect& surfaceDamageRect);
+                          const FloatRect& rootScissorRectInCurrentSurface);
 
   void releaseRenderSurfaceTextures();
 

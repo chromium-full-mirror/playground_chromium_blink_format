@@ -64,9 +64,11 @@ void executeCalculateDrawTransformsAndVisibility(
 
   root->renderSurface()->clearLayerList();
   renderSurfaceLayerList.append(root);
-  CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
+  CCLayerTreeHostCommon::calculateDrawTransforms(
       root, root, identityMatrix, identityMatrix, renderSurfaceLayerList,
       dummyLayerList, &layerSorter, dummyMaxTextureSize);
+  CCLayerTreeHostCommon::calculateVisibleAndScissorRects(
+      renderSurfaceLayerList, root->renderSurface()->contentRect());
 }
 
 void emulateDrawingOneFrame(CCLayerImpl* root) {

@@ -73,6 +73,50 @@ IntRect CCLayerTreeHostCommon::calculateVisibleRect(
   return layerRect;
 }
 
+template <typename LayerType, typename RenderSurfaceType>
+static IntRect calculateLayerScissorRect(LayerType* layer,
+                                         const FloatRect& rootScissorRect) {
+  RenderSurfaceType* targetSurface = layer->targetRenderSurface();
+
+  FloatRect rootScissorRectInTargetSurface =
+      targetSurface->computeRootScissorRectInCurrentSurface(rootScissorRect);
+  FloatRect clipAndDamage;
+  if (layer->usesLayerClipping())
+    clipAndDamage =
+        intersection(rootScissorRectInTargetSurface, layer->clipRect());
+  else
+    clipAndDamage = intersection(rootScissorRectInTargetSurface,
+                                 targetSurface->contentRect());
+
+  return enclosingIntRect(clipAndDamage);
+}
+
+template <typename LayerType, typename RenderSurfaceType>
+static IntRect calculateSurfaceScissorRect(LayerType* layer,
+                                           const FloatRect& rootScissorRect) {
+  LayerType* parentLayer = layer->parent();
+  RenderSurfaceType* targetSurface = parentLayer->targetRenderSurface();
+  ASSERT(targetSurface);
+
+  RenderSurfaceType* currentSurface = layer->renderSurface();
+  ASSERT(currentSurface);
+
+  FloatRect clipRect = currentSurface->clipRect();
+
+  // For surfaces, empty clipRect means the same as
+  // CCLayerImpl::usesLayerClipping being false
+  if (clipRect.isEmpty())
+    clipRect = intersection(targetSurface->contentRect(),
+                            currentSurface->drawableContentRect());
+
+  FloatRect rootScissorRectInTargetSurface =
+      targetSurface->computeRootScissorRectInCurrentSurface(rootScissorRect);
+
+  FloatRect clipAndDamage =
+      intersection(rootScissorRectInTargetSurface, clipRect);
+  return enclosingIntRect(clipAndDamage);
+}
+
 template <typename LayerType>
 static inline bool layerIsInExisting3DRenderingContext(LayerType* layer) {
   // According to current W3C spec on CSS transforms, a layer is part of an
@@ -313,7 +357,7 @@ template <typename LayerType,
           typename LayerList,
           typename RenderSurfaceType,
           typename LayerSorter>
-static bool calculateDrawTransformsAndVisibilityInternal(
+static bool calculateDrawTransformsInternal(
     LayerType* layer,
     LayerType* rootLayer,
     const WebTransformationMatrix& parentMatrix,
@@ -688,11 +732,12 @@ static bool calculateDrawTransformsAndVisibilityInternal(
 
   for (size_t i = 0; i < layer->children().size(); ++i) {
     LayerType* child = layer->children()[i].get();
-    bool drawsContent = calculateDrawTransformsAndVisibilityInternal<
-        LayerType, LayerList, RenderSurfaceType, LayerSorter>(
-        child, rootLayer, sublayerMatrix, nextHierarchyMatrix,
-        nearestAncestorThatMovesPixels, renderSurfaceLayerList, descendants,
-        layerSorter, maxTextureSize);
+    bool drawsContent =
+        calculateDrawTransformsInternal<LayerType, LayerList, RenderSurfaceType,
+                                        LayerSorter>(
+            child, rootLayer, sublayerMatrix, nextHierarchyMatrix,
+            nearestAncestorThatMovesPixels, renderSurfaceLayerList, descendants,
+            layerSorter, maxTextureSize);
 
     if (drawsContent) {
       if (child->renderSurface()) {
@@ -849,10 +894,11 @@ static bool calculateDrawTransformsAndVisibilityInternal(
 // second
 // tree pass, revise calculateVisibleLayerRect() so that this can be done in a
 // single
-// pass inside calculateDrawTransformsAndVisibilityInternal<>().
+// pass inside calculateDrawTransformsInternal<>().
 template <typename LayerType, typename LayerList, typename RenderSurfaceType>
-static void walkLayersAndCalculateVisibleLayerRects(
-    const LayerList& renderSurfaceLayerList) {
+static void calculateVisibleAndScissorRectsInternal(
+    const LayerList& renderSurfaceLayerList,
+    const FloatRect& rootScissorRect) {
   // Use BackToFront since it's cheap and this isn't order-dependent.
   typedef CCLayerIterator<LayerType, LayerList, RenderSurfaceType,
                           CCLayerIteratorActions::BackToFront>
@@ -866,10 +912,21 @@ static void walkLayersAndCalculateVisibleLayerRects(
       IntRect visibleLayerRect = calculateVisibleLayerRect(*it);
       it->setVisibleLayerRect(visibleLayerRect);
     }
+    if (it.representsItself()) {
+      IntRect scissorRect =
+          calculateLayerScissorRect<LayerType, RenderSurfaceType>(
+              *it, rootScissorRect);
+      it->setScissorRect(scissorRect);
+    } else if (it.representsContributingRenderSurface()) {
+      IntRect scissorRect =
+          calculateSurfaceScissorRect<LayerType, RenderSurfaceType>(
+              *it, rootScissorRect);
+      it->renderSurface()->setScissorRect(scissorRect);
+    }
   }
 }
 
-void CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
+void CCLayerTreeHostCommon::calculateDrawTransforms(
     LayerChromium* layer,
     LayerChromium* rootLayer,
     const WebTransformationMatrix& parentMatrix,
@@ -877,16 +934,14 @@ void CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
     Vector<RefPtr<LayerChromium>>& renderSurfaceLayerList,
     Vector<RefPtr<LayerChromium>>& layerList,
     int maxTextureSize) {
-  WebCore::calculateDrawTransformsAndVisibilityInternal<
-      LayerChromium, Vector<RefPtr<LayerChromium>>, RenderSurfaceChromium,
-      void>(layer, rootLayer, parentMatrix, fullHierarchyMatrix, 0,
-            renderSurfaceLayerList, layerList, 0, maxTextureSize);
-  walkLayersAndCalculateVisibleLayerRects<
-      LayerChromium, Vector<RefPtr<LayerChromium>>, RenderSurfaceChromium>(
-      renderSurfaceLayerList);
+  WebCore::calculateDrawTransformsInternal<LayerChromium,
+                                           Vector<RefPtr<LayerChromium>>,
+                                           RenderSurfaceChromium, void>(
+      layer, rootLayer, parentMatrix, fullHierarchyMatrix, 0,
+      renderSurfaceLayerList, layerList, 0, maxTextureSize);
 }
 
-void CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
+void CCLayerTreeHostCommon::calculateDrawTransforms(
     CCLayerImpl* layer,
     CCLayerImpl* rootLayer,
     const WebTransformationMatrix& parentMatrix,
@@ -895,13 +950,26 @@ void CCLayerTreeHostCommon::calculateDrawTransformsAndVisibility(
     Vector<CCLayerImpl*>& layerList,
     CCLayerSorter* layerSorter,
     int maxTextureSize) {
-  calculateDrawTransformsAndVisibilityInternal<
-      CCLayerImpl, Vector<CCLayerImpl*>, CCRenderSurface, CCLayerSorter>(
+  WebCore::calculateDrawTransformsInternal<CCLayerImpl, Vector<CCLayerImpl*>,
+                                           CCRenderSurface, CCLayerSorter>(
       layer, rootLayer, parentMatrix, fullHierarchyMatrix, 0,
       renderSurfaceLayerList, layerList, layerSorter, maxTextureSize);
-  walkLayersAndCalculateVisibleLayerRects<CCLayerImpl, Vector<CCLayerImpl*>,
+}
+
+void CCLayerTreeHostCommon::calculateVisibleAndScissorRects(
+    Vector<RefPtr<LayerChromium>>& renderSurfaceLayerList,
+    const FloatRect& rootScissorRect) {
+  calculateVisibleAndScissorRectsInternal<
+      LayerChromium, Vector<RefPtr<LayerChromium>>, RenderSurfaceChromium>(
+      renderSurfaceLayerList, rootScissorRect);
+}
+
+void CCLayerTreeHostCommon::calculateVisibleAndScissorRects(
+    Vector<CCLayerImpl*>& renderSurfaceLayerList,
+    const FloatRect& rootScissorRect) {
+  calculateVisibleAndScissorRectsInternal<CCLayerImpl, Vector<CCLayerImpl*>,
                                           CCRenderSurface>(
-      renderSurfaceLayerList);
+      renderSurfaceLayerList, rootScissorRect);
 }
 
 }  // namespace WebCore
