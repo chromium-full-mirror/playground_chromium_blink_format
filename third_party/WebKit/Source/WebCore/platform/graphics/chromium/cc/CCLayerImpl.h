@@ -45,6 +45,7 @@ namespace WebCore {
 
 class CCGraphicsContext;
 class CCLayerSorter;
+class CCLayerTreeHostImpl;
 class CCQuadCuller;
 class CCRenderer;
 class LayerChromium;
@@ -80,6 +81,11 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
 
   void setReplicaLayer(PassOwnPtr<CCLayerImpl>);
   CCLayerImpl* replicaLayer() const { return m_replicaLayer.get(); }
+
+  CCLayerTreeHostImpl* layerTreeHostImpl() const { return m_layerTreeHostImpl; }
+  void setLayerTreeHostImpl(CCLayerTreeHostImpl* hostImpl) {
+    m_layerTreeHostImpl = hostImpl;
+  }
 
   PassOwnPtr<CCSharedQuadState> createSharedQuadState() const;
   // willDraw must be called before appendQuads. If willDraw is called,
@@ -341,6 +347,7 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   int m_replicaLayerId;  // ditto
   OwnPtr<CCLayerImpl> m_replicaLayer;
   int m_layerId;
+  CCLayerTreeHostImpl* m_layerTreeHostImpl;
 
   // Properties synchronized from the associated LayerChromium.
   FloatPoint m_anchorPoint;

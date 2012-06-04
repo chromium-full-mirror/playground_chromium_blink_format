@@ -110,7 +110,7 @@ TEST(ScrollbarLayerChromiumTest, resolveScrollLayerPointer) {
     layerTreeRoot->addChild(child2);
 
     OwnPtr<CCLayerImpl> ccLayerTreeRoot =
-        TreeSynchronizer::synchronizeTrees(layerTreeRoot.get(), nullptr);
+        TreeSynchronizer::synchronizeTrees(layerTreeRoot.get(), nullptr, 0);
 
     CCLayerImpl* ccChild1 = ccLayerTreeRoot->children()[0].get();
     CCScrollbarLayerImpl* ccChild2 = static_cast<CCScrollbarLayerImpl*>(
@@ -129,7 +129,7 @@ TEST(ScrollbarLayerChromiumTest, resolveScrollLayerPointer) {
     layerTreeRoot->addChild(child2);
 
     OwnPtr<CCLayerImpl> ccLayerTreeRoot =
-        TreeSynchronizer::synchronizeTrees(layerTreeRoot.get(), nullptr);
+        TreeSynchronizer::synchronizeTrees(layerTreeRoot.get(), nullptr, 0);
 
     CCScrollbarLayerImpl* ccChild1 = static_cast<CCScrollbarLayerImpl*>(
         ccLayerTreeRoot->children()[0].get());

@@ -37,14 +37,15 @@ namespace WebCore {
 
 PassOwnPtr<CCLayerImpl> TreeSynchronizer::synchronizeTrees(
     LayerChromium* layerChromiumRoot,
-    PassOwnPtr<CCLayerImpl> oldCCLayerImplRoot) {
+    PassOwnPtr<CCLayerImpl> oldCCLayerImplRoot,
+    CCLayerTreeHostImpl* hostImpl) {
   OwnPtrCCLayerImplMap oldLayers;
   RawPtrCCLayerImplMap newLayers;
 
   collectExistingCCLayerImplRecursive(oldLayers, oldCCLayerImplRoot);
 
-  OwnPtr<CCLayerImpl> newTree =
-      synchronizeTreeRecursive(newLayers, oldLayers, layerChromiumRoot);
+  OwnPtr<CCLayerImpl> newTree = synchronizeTreeRecursive(
+      newLayers, oldLayers, layerChromiumRoot, hostImpl);
 
   updateScrollbarLayerPointersRecursive(newLayers, layerChromiumRoot);
 
@@ -88,7 +89,8 @@ PassOwnPtr<CCLayerImpl> TreeSynchronizer::reuseOrCreateCCLayerImpl(
 PassOwnPtr<CCLayerImpl> TreeSynchronizer::synchronizeTreeRecursive(
     RawPtrCCLayerImplMap& newLayers,
     OwnPtrCCLayerImplMap& oldLayers,
-    LayerChromium* layer) {
+    LayerChromium* layer,
+    CCLayerTreeHostImpl* hostImpl) {
   if (!layer)
     return nullptr;
 
@@ -98,15 +100,16 @@ PassOwnPtr<CCLayerImpl> TreeSynchronizer::synchronizeTreeRecursive(
   ccLayerImpl->clearChildList();
   const Vector<RefPtr<LayerChromium>>& children = layer->children();
   for (size_t i = 0; i < children.size(); ++i)
-    ccLayerImpl->addChild(
-        synchronizeTreeRecursive(newLayers, oldLayers, children[i].get()));
+    ccLayerImpl->addChild(synchronizeTreeRecursive(
+        newLayers, oldLayers, children[i].get(), hostImpl));
 
-  ccLayerImpl->setMaskLayer(
-      synchronizeTreeRecursive(newLayers, oldLayers, layer->maskLayer()));
-  ccLayerImpl->setReplicaLayer(
-      synchronizeTreeRecursive(newLayers, oldLayers, layer->replicaLayer()));
+  ccLayerImpl->setMaskLayer(synchronizeTreeRecursive(
+      newLayers, oldLayers, layer->maskLayer(), hostImpl));
+  ccLayerImpl->setReplicaLayer(synchronizeTreeRecursive(
+      newLayers, oldLayers, layer->replicaLayer(), hostImpl));
 
   layer->pushPropertiesTo(ccLayerImpl.get());
+  ccLayerImpl->setLayerTreeHostImpl(hostImpl);
   return ccLayerImpl.release();
 }
 

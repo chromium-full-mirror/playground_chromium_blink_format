@@ -34,6 +34,7 @@
 namespace WebCore {
 
 class CCLayerImpl;
+class CCLayerTreeHostImpl;
 class LayerChromium;
 
 class TreeSynchronizer {
@@ -46,7 +47,8 @@ class TreeSynchronizer {
   // oldCCLayerImplRoot if possible.
   static PassOwnPtr<CCLayerImpl> synchronizeTrees(
       LayerChromium* layerRoot,
-      PassOwnPtr<CCLayerImpl> oldCCLayerImplRoot);
+      PassOwnPtr<CCLayerImpl> oldCCLayerImplRoot,
+      CCLayerTreeHostImpl*);
 
  private:
   TreeSynchronizer();  // Not instantiable.
@@ -66,7 +68,8 @@ class TreeSynchronizer {
   static PassOwnPtr<CCLayerImpl> synchronizeTreeRecursive(
       RawPtrCCLayerImplMap& newLayers,
       OwnPtrCCLayerImplMap& oldLayers,
-      LayerChromium*);
+      LayerChromium*,
+      CCLayerTreeHostImpl*);
   static void updateScrollbarLayerPointersRecursive(
       const RawPtrCCLayerImplMap& newLayers,
       LayerChromium*);
