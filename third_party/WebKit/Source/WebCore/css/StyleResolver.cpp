@@ -1283,6 +1283,8 @@ void StyleResolver::matchAllRules(MatchResult& result,
     addElementStyleProperties(result, static_cast<SVGElement*>(m_styledElement)
                                           ->animatedSMILStyleProperties(),
                               false /* isCacheable */);
+#else
+  UNUSED_PARAM(includeSMILProperties);
 #endif
 }
 
