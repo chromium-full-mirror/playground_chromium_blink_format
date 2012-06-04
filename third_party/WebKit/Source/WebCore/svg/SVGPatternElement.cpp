@@ -275,6 +275,13 @@ void SVGPatternElement::collectPatternAttributes(
   }
 }
 
+AffineTransform SVGPatternElement::localCoordinateSpaceTransform(
+    SVGLocatable::CTMScope) const {
+  AffineTransform matrix;
+  patternTransform().concatenate(matrix);
+  return matrix;
+}
+
 bool SVGPatternElement::selfHasRelativeLengths() const {
   return x().isRelative() || y().isRelative() || width().isRelative() ||
          height().isRelative();
