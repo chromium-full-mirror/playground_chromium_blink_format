@@ -23,8 +23,8 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef CCRenderSurfaceDrawQuad_h
-#define CCRenderSurfaceDrawQuad_h
+#ifndef CCRenderPassDrawQuad_h
+#define CCRenderPassDrawQuad_h
 
 #include "cc/CCDrawQuad.h"
 #include <public/WebFilterOperations.h>
@@ -32,22 +32,22 @@
 
 namespace WebCore {
 
-class CCLayerImpl;
+class CCRenderPass;
 
-class CCRenderSurfaceDrawQuad : public CCDrawQuad {
-  WTF_MAKE_NONCOPYABLE(CCRenderSurfaceDrawQuad);
+class CCRenderPassDrawQuad : public CCDrawQuad {
+  WTF_MAKE_NONCOPYABLE(CCRenderPassDrawQuad);
 
  public:
-  static PassOwnPtr<CCRenderSurfaceDrawQuad> create(
+  static PassOwnPtr<CCRenderPassDrawQuad> create(
       const CCSharedQuadState*,
       const IntRect&,
-      CCLayerImpl*,
+      const CCRenderPass*,
       bool isReplica,
       const WebKit::WebFilterOperations& filters,
       const WebKit::WebFilterOperations& backgroundFilters,
       unsigned maskTextureId);
 
-  CCLayerImpl* layer() const { return m_layer; }
+  const CCRenderPass* renderPass() const { return m_renderPass; }
   bool isReplica() const { return m_isReplica; }
   unsigned maskTextureId() const { return m_maskTextureId; }
 
@@ -57,15 +57,15 @@ class CCRenderSurfaceDrawQuad : public CCDrawQuad {
   }
 
  private:
-  CCRenderSurfaceDrawQuad(const CCSharedQuadState*,
-                          const IntRect&,
-                          CCLayerImpl*,
-                          bool isReplica,
-                          const WebKit::WebFilterOperations& filters,
-                          const WebKit::WebFilterOperations& backgroundFilters,
-                          unsigned maskTextureId);
+  CCRenderPassDrawQuad(const CCSharedQuadState*,
+                       const IntRect&,
+                       const CCRenderPass*,
+                       bool isReplica,
+                       const WebKit::WebFilterOperations& filters,
+                       const WebKit::WebFilterOperations& backgroundFilters,
+                       unsigned maskTextureId);
 
-  CCLayerImpl* m_layer;
+  const CCRenderPass* m_renderPass;
   bool m_isReplica;
   WebKit::WebFilterOperations m_filters;
   WebKit::WebFilterOperations m_backgroundFilters;

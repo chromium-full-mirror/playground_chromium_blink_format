@@ -259,16 +259,16 @@ bool CCVideoLayerImpl::reserveTextures(const WebKit::WebVideoFrame& frame,
       return false;
     if (!m_textures[plane].m_texture) {
       m_textures[plane].m_texture =
-          ManagedTexture::create(layerRenderer->renderSurfaceTextureManager());
+          ManagedTexture::create(layerRenderer->implTextureManager());
       if (!m_textures[plane].m_texture)
         return false;
       m_textures[plane].m_visibleSize = IntSize();
     } else {
-      // The renderSurfaceTextureManager may have been destroyed and recreated
-      // since the last frame, so pass the new one.
+      // The implTextureManager may have been destroyed and recreated since the
+      // last frame, so pass the new one.
       // This is a no-op if the TextureManager is still around.
       m_textures[plane].m_texture->setTextureManager(
-          layerRenderer->renderSurfaceTextureManager());
+          layerRenderer->implTextureManager());
     }
     if (m_textures[plane].m_texture->size() != requiredTextureSize)
       m_textures[plane].m_visibleSize = computeVisibleSize(frame, plane);

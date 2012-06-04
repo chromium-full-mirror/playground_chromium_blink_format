@@ -42,7 +42,8 @@ PassOwnPtr<CCRenderPass> CCRenderPass::create(CCRenderSurface* targetSurface) {
 }
 
 CCRenderPass::CCRenderPass(CCRenderSurface* targetSurface)
-    : m_targetSurface(targetSurface) {
+    : m_targetSurface(targetSurface),
+      m_framebufferOutputRect(targetSurface->contentRect()) {
   ASSERT(m_targetSurface);
 }
 
@@ -60,6 +61,7 @@ void CCRenderPass::appendQuadsForLayer(CCLayerImpl* layer,
 
 void CCRenderPass::appendQuadsForRenderSurfaceLayer(
     CCLayerImpl* layer,
+    const CCRenderPass* contributingRenderPass,
     CCOcclusionTrackerImpl* occlusionTracker) {
   // FIXME: render surface layers should be a CCLayerImpl-derived class and
   // not be handled specially here.
@@ -70,7 +72,8 @@ void CCRenderPass::appendQuadsForRenderSurfaceLayer(
 
   OwnPtr<CCSharedQuadState> sharedQuadState = surface->createSharedQuadState();
   bool isReplica = false;
-  surface->appendQuads(quadCuller, sharedQuadState.get(), isReplica);
+  surface->appendQuads(quadCuller, sharedQuadState.get(), isReplica,
+                       contributingRenderPass);
   m_sharedQuadStateList.append(sharedQuadState.release());
 
   if (!surface->hasReplica())
@@ -80,7 +83,8 @@ void CCRenderPass::appendQuadsForRenderSurfaceLayer(
   OwnPtr<CCSharedQuadState> replicaSharedQuadState =
       surface->createReplicaSharedQuadState();
   isReplica = true;
-  surface->appendQuads(quadCuller, replicaSharedQuadState.get(), isReplica);
+  surface->appendQuads(quadCuller, replicaSharedQuadState.get(), isReplica,
+                       contributingRenderPass);
   m_sharedQuadStateList.append(replicaSharedQuadState.release());
 }
 

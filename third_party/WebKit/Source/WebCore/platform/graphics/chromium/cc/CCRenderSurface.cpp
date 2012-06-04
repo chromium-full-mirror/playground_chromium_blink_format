@@ -39,7 +39,7 @@
 #include "cc/CCLayerImpl.h"
 #include "cc/CCMathUtil.h"
 #include "cc/CCQuadCuller.h"
-#include "cc/CCRenderSurfaceDrawQuad.h"
+#include "cc/CCRenderPassDrawQuad.h"
 #include "cc/CCSharedQuadState.h"
 #include <public/WebTransformationMatrix.h>
 #include <wtf/text/CString.h>
@@ -85,7 +85,7 @@ FloatRect CCRenderSurface::drawableContentRect() const {
 
 bool CCRenderSurface::prepareContentsTexture(
     LayerRendererChromium* layerRenderer) {
-  TextureManager* textureManager = layerRenderer->renderSurfaceTextureManager();
+  TextureManager* textureManager = layerRenderer->implTextureManager();
 
   if (!m_contentsTexture)
     m_contentsTexture = ManagedTexture::create(textureManager);
@@ -114,7 +114,7 @@ bool CCRenderSurface::hasValidContentsTexture() const {
 
 bool CCRenderSurface::prepareBackgroundTexture(
     LayerRendererChromium* layerRenderer) {
-  TextureManager* textureManager = layerRenderer->renderSurfaceTextureManager();
+  TextureManager* textureManager = layerRenderer->implTextureManager();
 
   if (!m_backgroundTexture)
     m_backgroundTexture = ManagedTexture::create(textureManager);
@@ -262,7 +262,8 @@ FloatRect CCRenderSurface::computeRootScissorRectInCurrentSurface(
 
 void CCRenderSurface::appendQuads(CCQuadCuller& quadList,
                                   CCSharedQuadState* sharedQuadState,
-                                  bool forReplica) {
+                                  bool forReplica,
+                                  const CCRenderPass* renderPass) {
   ASSERT(!forReplica || hasReplica());
 
   if (m_owningLayer->hasDebugBorders()) {
@@ -302,8 +303,8 @@ void CCRenderSurface::appendQuads(CCQuadCuller& quadList,
 
   int maskTextureId = maskLayer ? maskLayer->contentsTextureId() : 0;
 
-  quadList.appendSurface(CCRenderSurfaceDrawQuad::create(
-      sharedQuadState, contentRect(), m_owningLayer, forReplica, filters(),
+  quadList.appendSurface(CCRenderPassDrawQuad::create(
+      sharedQuadState, contentRect(), renderPass, forReplica, filters(),
       backgroundFilters(), maskTextureId));
 }
 }

@@ -25,37 +25,37 @@
 
 #include "config.h"
 
-#include "cc/CCRenderSurfaceDrawQuad.h"
+#include "cc/CCRenderPassDrawQuad.h"
 
 namespace WebCore {
 
-PassOwnPtr<CCRenderSurfaceDrawQuad> CCRenderSurfaceDrawQuad::create(
+PassOwnPtr<CCRenderPassDrawQuad> CCRenderPassDrawQuad::create(
     const CCSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
-    CCLayerImpl* layer,
+    const CCRenderPass* renderPass,
     bool isReplica,
     const WebKit::WebFilterOperations& filters,
     const WebKit::WebFilterOperations& backgroundFilters,
     unsigned maskTextureId) {
-  return adoptPtr(
-      new CCRenderSurfaceDrawQuad(sharedQuadState, quadRect, layer, isReplica,
-                                  filters, backgroundFilters, maskTextureId));
+  return adoptPtr(new CCRenderPassDrawQuad(sharedQuadState, quadRect,
+                                           renderPass, isReplica, filters,
+                                           backgroundFilters, maskTextureId));
 }
 
-CCRenderSurfaceDrawQuad::CCRenderSurfaceDrawQuad(
+CCRenderPassDrawQuad::CCRenderPassDrawQuad(
     const CCSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
-    CCLayerImpl* layer,
+    const CCRenderPass* renderPass,
     bool isReplica,
     const WebKit::WebFilterOperations& filters,
     const WebKit::WebFilterOperations& backgroundFilters,
     unsigned maskTextureId)
-    : CCDrawQuad(sharedQuadState, CCDrawQuad::RenderSurface, quadRect),
-      m_layer(layer),
+    : CCDrawQuad(sharedQuadState, CCDrawQuad::RenderPass, quadRect),
+      m_renderPass(renderPass),
       m_isReplica(isReplica),
       m_filters(filters),
       m_backgroundFilters(backgroundFilters),
       m_maskTextureId(maskTextureId) {
-  ASSERT(m_layer);
+  ASSERT(m_renderPass);
 }
 }
