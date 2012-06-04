@@ -88,6 +88,7 @@ void PageWidgetDelegate::paint(Page* page,
     return;
   GraphicsContextBuilder builder(canvas);
   GraphicsContext& gc = builder.context();
+  gc.applyDeviceScaleFactor(page->deviceScaleFactor());
   IntRect dirtyRect(rect);
   gc.save();
   FrameView* view = mainFrameView(page);
