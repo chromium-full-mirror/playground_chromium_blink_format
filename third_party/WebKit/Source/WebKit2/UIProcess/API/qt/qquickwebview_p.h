@@ -47,7 +47,7 @@ class PlatformWebView;
 
 namespace WebKit {
 class QtRefCountedNetworkRequestData;
-class QtViewportInteractionEngine;
+class QtViewportHandler;
 class QtWebPageLoadClient;
 class QtWebPagePolicyClient;
 class QtWebPageUIClient;
@@ -222,7 +222,7 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickFlickable {
   QQuickWebViewExperimental* m_experimental;
 
   friend class QWebKitTest;
-  friend class WebKit::QtViewportInteractionEngine;
+  friend class WebKit::QtViewportHandler;
   friend class WebKit::QtWebPageLoadClient;
   friend class WebKit::QtWebPagePolicyClient;
   friend class WebKit::QtWebPageUIClient;

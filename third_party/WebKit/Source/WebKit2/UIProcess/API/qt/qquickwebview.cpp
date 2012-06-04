@@ -25,7 +25,7 @@
 #include "DrawingAreaProxyImpl.h"
 #include "QtDialogRunner.h"
 #include "QtDownloadManager.h"
-#include "QtViewportInteractionEngine.h"
+#include "QtViewportHandler.h"
 #include "QtWebContext.h"
 #include "QtWebError.h"
 #include "QtWebIconDatabaseClient.h"
@@ -843,7 +843,7 @@ QQuickWebViewFlickablePrivate::QQuickWebViewFlickablePrivate(
 }
 
 QQuickWebViewFlickablePrivate::~QQuickWebViewFlickablePrivate() {
-  interactionEngine->disconnect();
+  m_viewportHandler->disconnect();
 }
 
 void QQuickWebViewFlickablePrivate::initialize(WKContextRef contextRef,
@@ -855,10 +855,9 @@ void QQuickWebViewFlickablePrivate::initialize(WKContextRef contextRef,
 void QQuickWebViewFlickablePrivate::onComponentComplete() {
   Q_Q(QQuickWebView);
 
-  interactionEngine.reset(
-      new QtViewportInteractionEngine(webPageProxy.get(), q, pageView.data()));
-  pageView->eventHandler()->setViewportInteractionEngine(
-      interactionEngine.data());
+  m_viewportHandler.reset(
+      new QtViewportHandler(webPageProxy.get(), q, pageView.data()));
+  pageView->eventHandler()->setViewportHandler(m_viewportHandler.data());
 
   // Trigger setting of correct visibility flags after everything was allocated
   // and initialized.
@@ -867,18 +866,18 @@ void QQuickWebViewFlickablePrivate::onComponentComplete() {
 
 void QQuickWebViewFlickablePrivate::didChangeViewportProperties(
     const WebCore::ViewportAttributes& newAttributes) {
-  if (interactionEngine)
-    interactionEngine->viewportAttributesChanged(newAttributes);
+  if (m_viewportHandler)
+    m_viewportHandler->viewportAttributesChanged(newAttributes);
 }
 
 void QQuickWebViewFlickablePrivate::updateViewportSize() {
-  // FIXME: Examine why there is not an interactionEngine here in the beginning.
-  if (interactionEngine)
-    interactionEngine->viewportItemSizeChanged();
+  // FIXME: Examine why there is not an viewportHandler here in the beginning.
+  if (m_viewportHandler)
+    m_viewportHandler->viewportItemSizeChanged();
 }
 
 void QQuickWebViewFlickablePrivate::pageDidRequestScroll(const QPoint& pos) {
-  interactionEngine->pageContentPositionRequested(pos);
+  m_viewportHandler->pageContentPositionRequested(pos);
 }
 
 void QQuickWebViewFlickablePrivate::didChangeContentsSize(
@@ -886,7 +885,7 @@ void QQuickWebViewFlickablePrivate::didChangeContentsSize(
   Q_Q(QQuickWebView);
 
   pageView->setContentsSize(newSize);  // emits contentsSizeChanged()
-  interactionEngine->pageContentsSizeChanged(newSize,
+  m_viewportHandler->pageContentsSizeChanged(newSize,
                                              q->boundingRect().size().toSize());
 }
 
