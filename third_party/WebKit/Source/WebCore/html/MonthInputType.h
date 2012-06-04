@@ -48,7 +48,7 @@ class MonthInputType : public BaseDateAndTimeInputType {
   virtual DateComponents::Type dateType() const OVERRIDE;
   virtual double valueAsDate() const OVERRIDE;
   virtual String serializeWithMilliseconds(double) const OVERRIDE;
-  virtual double parseToDouble(const String&, double) const OVERRIDE;
+  virtual double parseToNumber(const String&, double) const OVERRIDE;
   virtual double defaultValueForStepUp() const OVERRIDE;
   virtual StepRange createStepRange(AnyStepHandling) const OVERRIDE;
   virtual bool parseToDateComponentsInternal(const UChar*,

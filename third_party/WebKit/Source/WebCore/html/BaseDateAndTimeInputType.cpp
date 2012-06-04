@@ -51,7 +51,7 @@ static const double msecPerMinute = 60 * 1000;
 static const double msecPerSecond = 1000;
 
 double BaseDateAndTimeInputType::valueAsDate() const {
-  return parseToDouble(element()->value(),
+  return parseToNumber(element()->value(),
                        DateComponents::invalidMilliseconds());
 }
 
@@ -61,7 +61,7 @@ void BaseDateAndTimeInputType::setValueAsDate(double value,
 }
 
 double BaseDateAndTimeInputType::valueAsNumber() const {
-  return parseToDouble(element()->value(), numeric_limits<double>::quiet_NaN());
+  return parseToNumber(element()->value(), numeric_limits<double>::quiet_NaN());
 }
 
 void BaseDateAndTimeInputType::setValueAsNumber(
@@ -103,7 +103,7 @@ void BaseDateAndTimeInputType::handleWheelEvent(WheelEvent* event) {
     handleWheelEventForSpinButton(event);
 }
 
-double BaseDateAndTimeInputType::parseToDouble(const String& src,
+double BaseDateAndTimeInputType::parseToNumber(const String& src,
                                                double defaultValue) const {
   DateComponents date;
   if (!parseToDateComponents(src, &date))

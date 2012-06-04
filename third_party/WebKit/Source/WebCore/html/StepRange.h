@@ -32,19 +32,19 @@ enum AnyStepHandling { RejectAny, AnyIsDefaultStep };
 
 class StepRange {
  public:
-  struct DoubleWithDecimalPlaces {
+  struct NumberWithDecimalPlaces {
     unsigned decimalPlaces;
     double value;
 
-    DoubleWithDecimalPlaces(double value = 0, unsigned decimalPlaces = 0)
+    NumberWithDecimalPlaces(double value = 0, unsigned decimalPlaces = 0)
         : decimalPlaces(decimalPlaces), value(value) {}
   };
 
-  struct DoubleWithDecimalPlacesOrMissing {
+  struct NumberWithDecimalPlacesOrMissing {
     bool hasValue;
-    DoubleWithDecimalPlaces value;
+    NumberWithDecimalPlaces value;
 
-    DoubleWithDecimalPlacesOrMissing(DoubleWithDecimalPlaces value,
+    NumberWithDecimalPlacesOrMissing(NumberWithDecimalPlaces value,
                                      bool hasValue = true)
         : hasValue(hasValue), value(value) {}
   };
@@ -81,10 +81,10 @@ class StepRange {
 
   StepRange();
   StepRange(const StepRange&);
-  StepRange(const DoubleWithDecimalPlaces& stepBase,
+  StepRange(const NumberWithDecimalPlaces& stepBase,
             double minimum,
             double maximum,
-            const DoubleWithDecimalPlacesOrMissing& step,
+            const NumberWithDecimalPlacesOrMissing& step,
             const StepDescription&);
   double acceptableError() const;
   double alignValueForStep(double currentValue,
@@ -94,7 +94,7 @@ class StepRange {
   bool hasStep() const { return m_hasStep; }
   double maximum() const { return m_maximum; }
   double minimum() const { return m_minimum; }
-  static DoubleWithDecimalPlacesOrMissing parseStep(AnyStepHandling,
+  static NumberWithDecimalPlacesOrMissing parseStep(AnyStepHandling,
                                                     const StepDescription&,
                                                     const String&);
   double step() const { return m_step; }

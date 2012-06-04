@@ -54,8 +54,8 @@ class NumberInputType : public TextFieldInputType {
   virtual StepRange createStepRange(AnyStepHandling) const OVERRIDE;
   virtual void handleKeydownEvent(KeyboardEvent*) OVERRIDE;
   virtual void handleWheelEvent(WheelEvent*) OVERRIDE;
-  virtual double parseToDouble(const String&, double) const OVERRIDE;
-  virtual double parseToDoubleWithDecimalPlaces(const String&,
+  virtual double parseToNumber(const String&, double) const OVERRIDE;
+  virtual double parseToNumberWithDecimalPlaces(const String&,
                                                 double,
                                                 unsigned*) const OVERRIDE;
   virtual String serialize(double) const OVERRIDE;
