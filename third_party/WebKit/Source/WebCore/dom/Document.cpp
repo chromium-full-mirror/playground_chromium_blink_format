@@ -707,6 +707,8 @@ void Document::removedLastRef() {
     m_fullScreenElementStack.clear();
 #endif
 
+    detachParser();
+
     // removeAllChildren() doesn't always unregister IDs,
     // so tear down scope information upfront to avoid having stale references
     // in the map.
@@ -714,8 +716,6 @@ void Document::removedLastRef() {
     removeAllChildren();
 
     m_markers->detach();
-
-    detachParser();
 
     m_cssCanvasElements.clear();
 
