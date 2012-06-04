@@ -65,12 +65,8 @@ class PlatformContextCairo {
                             const FloatRect& srcRect,
                             GraphicsContext*);
 
-  void setImageInterpolationQuality(InterpolationQuality quality) {
-    m_imageInterpolationQuality = quality;
-  }
-  InterpolationQuality imageInterpolationQuality() const {
-    return m_imageInterpolationQuality;
-  }
+  void setImageInterpolationQuality(InterpolationQuality);
+  InterpolationQuality imageInterpolationQuality() const;
 
   enum PatternAdjustment { NoAdjustment, AdjustPatternForGlobalAlpha };
   void prepareForFilling(const GraphicsContextState&, PatternAdjustment);
@@ -89,8 +85,6 @@ class PlatformContextCairo {
   // GraphicsContext is responsible for managing the state of the ShadowBlur,
   // so it does not need to be on the state stack.
   ShadowBlur m_shadowBlur;
-
-  InterpolationQuality m_imageInterpolationQuality;
 };
 
 }  // namespace WebCore
