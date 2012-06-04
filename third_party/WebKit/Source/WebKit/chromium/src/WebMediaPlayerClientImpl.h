@@ -49,6 +49,7 @@ class AudioSourceProviderClient;
 
 namespace WebKit {
 
+class WebHelperPluginImpl;
 class WebAudioSourceProvider;
 class WebMediaPlayer;
 
@@ -102,6 +103,8 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
                          const WebString& sessionId,
                          const unsigned char* initData,
                          unsigned initDataLength);
+  virtual void createHelperPlugin(const WebString& pluginType, WebFrame*);
+  virtual void closeHelperPlugin();
   virtual void disableAcceleratedCompositing();
 
   // MediaPlayerPrivateInterface methods:
@@ -234,6 +237,7 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
   String m_url;
   bool m_delayingLoad;
   WebCore::MediaPlayer::Preload m_preload;
+  RefPtr<WebHelperPluginImpl> m_helperPlugin;
 #if USE(ACCELERATED_COMPOSITING)
   WebVideoLayer m_videoLayer;
   bool m_supportsAcceleratedCompositing;

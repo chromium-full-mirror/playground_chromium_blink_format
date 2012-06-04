@@ -35,6 +35,7 @@
 
 namespace WebKit {
 
+class WebFrame;
 class WebRequest;
 class WebURL;
 
@@ -84,6 +85,8 @@ class WebMediaPlayerClient {
                          const WebString&,
                          const unsigned char* initData,
                          unsigned initDataLength) = 0;
+  virtual void createHelperPlugin(const WebString& pluginType, WebFrame*) = 0;
+  virtual void closeHelperPlugin() = 0;
   virtual void disableAcceleratedCompositing() = 0;
 
  protected:
