@@ -309,7 +309,8 @@ class RenderLayerCompositor : public GraphicsLayerClient {
                                       RenderLayer*,
                                       OverlapMap*,
                                       struct CompositingState&,
-                                      bool& layersChanged);
+                                      bool& layersChanged,
+                                      bool& descendantHas3DTransform);
 
   // Recurses down the tree, parenting descendant compositing layers and
   // collecting an array of child layers for the current compositing layer.
@@ -354,10 +355,14 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   bool requiresCompositingForCanvas(RenderObject*) const;
   bool requiresCompositingForPlugin(RenderObject*) const;
   bool requiresCompositingForFrame(RenderObject*) const;
-  bool requiresCompositingWhenDescendantsAreCompositing(RenderObject*) const;
   bool requiresCompositingForFilters(RenderObject*) const;
   bool requiresCompositingForScrollableFrame() const;
   bool requiresCompositingForPosition(RenderObject*, const RenderLayer*) const;
+  bool requiresCompositingForIndirectReason(
+      RenderObject*,
+      bool hasCompositedDescendants,
+      bool has3DTransformedDescendants,
+      RenderLayer::IndirectCompositingReason&) const;
 
   bool requiresScrollLayer(RootLayerAttachment) const;
   bool requiresHorizontalScrollbarLayer() const;

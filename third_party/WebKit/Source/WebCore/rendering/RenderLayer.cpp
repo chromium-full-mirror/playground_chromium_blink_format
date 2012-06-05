@@ -144,7 +144,7 @@ RenderLayer::RenderLayer(RenderBoxModelObject* renderer)
 #if USE(ACCELERATED_COMPOSITING)
       ,
       m_hasCompositingDescendant(false),
-      m_mustOverlapCompositedLayers(false)
+      m_indirectCompositingReason(NoIndirectCompositingReason)
 #endif
       ,
       m_containsDirtyOverlayScrollbars(false)

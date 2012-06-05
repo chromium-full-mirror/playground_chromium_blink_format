@@ -1026,11 +1026,21 @@ class RenderLayer : public ScrollableArea {
   bool hasCompositingDescendant() const { return m_hasCompositingDescendant; }
   void setHasCompositingDescendant(bool b) { m_hasCompositingDescendant = b; }
 
-  bool mustOverlapCompositedLayers() const {
-    return m_mustOverlapCompositedLayers;
+  enum IndirectCompositingReason{
+      NoIndirectCompositingReason,           IndirectCompositingForOverlap,
+      IndirectCompositingForBackgroundLayer,
+      IndirectCompositingForGraphicalEffect,  // opacity, mask, filter,
+                                              // transform etc.
+      IndirectCompositingForPerspective,     IndirectCompositingForPreserve3D};
+
+  void setIndirectCompositingReason(IndirectCompositingReason reason) {
+    m_indirectCompositingReason = reason;
   }
-  void setMustOverlapCompositedLayers(bool b) {
-    m_mustOverlapCompositedLayers = b;
+  IndirectCompositingReason indirectCompositingReason() const {
+    return static_cast<IndirectCompositingReason>(m_indirectCompositingReason);
+  }
+  bool mustCompositeForIndirectReasons() const {
+    return m_indirectCompositingReason;
   }
 #endif
 
@@ -1096,7 +1106,7 @@ class RenderLayer : public ScrollableArea {
 // in a preserves3D hierarchy. Hint to do 3D-aware hit testing.
 #if USE(ACCELERATED_COMPOSITING)
   bool m_hasCompositingDescendant : 1;  // In the z-order tree.
-  bool m_mustOverlapCompositedLayers : 1;
+  unsigned m_indirectCompositingReason : 3;
 #endif
 
   bool m_containsDirtyOverlayScrollbars : 1;
