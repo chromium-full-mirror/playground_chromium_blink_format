@@ -208,6 +208,15 @@ class ChromeClientEfl : public ChromeClient {
                                        const String& title);
 #endif
 
+#if ENABLE(CUSTOM_SCHEME_HANDLER)
+  virtual CustomHandlersState isProtocolHandlerRegistered(const String& scheme,
+                                                          const String& baseURL,
+                                                          const String& url);
+  virtual void unregisterProtocolHandler(const String& scheme,
+                                         const String& baseURL,
+                                         const String& url);
+#endif
+
   Evas_Object* m_view;
   KURL m_hoveredLinkURL;
 };
