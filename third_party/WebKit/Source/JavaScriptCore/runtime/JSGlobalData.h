@@ -70,6 +70,7 @@ class Keywords;
 class LLIntOffsetsExtractor;
 class NativeExecutable;
 class ParserArena;
+class Profiler;
 class RegExpCache;
 class Stringifier;
 class Structure;
@@ -249,6 +250,8 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 
   bool isInDefineOwnProperty() { return m_inDefineOwnProperty; }
 
+  Profiler* enabledProfiler() { return m_enabledProfiler; }
+
 #if ENABLE(ASSEMBLER)
   ExecutableAllocator executableAllocator;
 #endif
@@ -338,6 +341,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 
   int maxReentryDepth;
 
+  Profiler* m_enabledProfiler;
   RegExpCache* m_regExpCache;
   BumpPointerAllocator m_regExpAllocator;
 

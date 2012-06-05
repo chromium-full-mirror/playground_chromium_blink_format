@@ -171,6 +171,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       maxReentryDepth(threadStackType == ThreadStackTypeSmall
                           ? MaxSmallThreadReentryDepth
                           : MaxLargeThreadReentryDepth),
+      m_enabledProfiler(0),
       m_regExpCache(new RegExpCache(this))
 #if ENABLE(REGEXP_TRACING)
       ,

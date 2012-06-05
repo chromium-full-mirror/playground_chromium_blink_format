@@ -105,7 +105,7 @@ class JITCode {
                          JSGlobalData* globalData) {
     JSValue result = JSValue::decode(
         ctiTrampoline(m_ref.code().executableAddress(), registerFile, callFrame,
-                      0, Profiler::enabledProfilerReference(), globalData));
+                      0, 0, globalData));
     return globalData->exception ? jsNull() : result;
   }
 
