@@ -71,6 +71,8 @@ class Intent : public RefCounted<Intent> {
   const HashMap<String, String>& extras() const { return m_extras; }
   const Vector<KURL>& suggestions() const { return m_suggestions; }
 
+  void setExtras(const WTF::HashMap<String, String>&);
+
  protected:
   Intent(const String& action,
          const String& type,

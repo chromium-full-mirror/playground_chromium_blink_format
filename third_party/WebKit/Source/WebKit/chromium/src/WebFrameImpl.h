@@ -236,7 +236,9 @@ class WebFrameImpl : public WebFrame, public RefCounted<WebFrameImpl> {
       const WebSecurityOrigin& intendedTargetOrigin,
       const WebDOMEvent&);
 
-  virtual void deliverIntent(const WebIntent&, WebDeliveredIntentClient*);
+  virtual void deliverIntent(const WebIntent&,
+                             WebMessagePortChannelArray*,
+                             WebDeliveredIntentClient*);
 
   virtual WebString contentAsText(size_t maxChars) const;
   virtual WebString contentAsMarkup() const;

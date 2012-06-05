@@ -147,6 +147,10 @@ Intent::Intent(const String& action,
     m_data = SerializedScriptValue::nullValue();
 }
 
+void Intent::setExtras(const WTF::HashMap<String, String>& extras) {
+  m_extras = extras;
+}
+
 }  // namespace WebCore
 
 #endif  // ENABLE(WEB_INTENTS)
