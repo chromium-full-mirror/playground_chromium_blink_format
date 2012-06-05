@@ -2942,6 +2942,11 @@ StyleBuilder::StyleBuilder() {
           EJustifyContent, &RenderStyle::justifyContent, EJustifyContent,
           &RenderStyle::setJustifyContent, EJustifyContent,
           &RenderStyle::initialJustifyContent>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitOrder,
+      ApplyPropertyDefault<float, &RenderStyle::order, float,
+                           &RenderStyle::setOrder, float,
+                           &RenderStyle::initialOrder>::createHandler());
 #endif
 #if ENABLE(CSS_REGIONS)
   setPropertyHandler(
@@ -3184,11 +3189,6 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyDefault<ENBSPMode, &RenderStyle::nbspMode, ENBSPMode,
                            &RenderStyle::setNBSPMode, ENBSPMode,
                            &RenderStyle::initialNBSPMode>::createHandler());
-  setPropertyHandler(
-      CSSPropertyWebkitOrder,
-      ApplyPropertyDefault<int, &RenderStyle::order, int,
-                           &RenderStyle::setOrder, int,
-                           &RenderStyle::initialOrder>::createHandler());
   setPropertyHandler(CSSPropertyWebkitPerspectiveOrigin,
                      ApplyPropertyExpanding<
                          SuppressValue, CSSPropertyWebkitPerspectiveOriginX,

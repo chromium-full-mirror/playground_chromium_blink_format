@@ -173,7 +173,10 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
     CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
     CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
-    CSSPropertyWebkitNbspMode, CSSPropertyWebkitOrder,
+    CSSPropertyWebkitNbspMode,
+#if ENABLE(CSS3_FLEXBOX)
+    CSSPropertyWebkitOrder,
+#endif
 #if ENABLE(OVERFLOW_SCROLLING)
     CSSPropertyWebkitOverflowScrolling,
 #endif
@@ -1778,8 +1781,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return list.release();
     }
     case CSSPropertyWebkitOrder:
-      return cssValuePool().createValue(style->order(),
-                                        CSSPrimitiveValue::CSS_NUMBER);
+      return cssValuePool().createValue(style->order());
     case CSSPropertyWebkitJustifyContent:
       return cssValuePool().createValue(style->justifyContent());
     case CSSPropertyWebkitAlignItems:
