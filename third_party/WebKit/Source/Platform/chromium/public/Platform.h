@@ -58,6 +58,7 @@ class WebURL;
 class WebURLLoader;
 class WebSandboxSupport;
 class WebSocketStreamHandle;
+class WebStorageNamespace;
 class WebThemeEngine;
 class WebThread;
 class WebWorkerRunLoop;
@@ -102,6 +103,15 @@ class Platform {
 
   // Must return non-null.
   virtual WebBlobRegistry* blobRegistry() { return 0; }
+
+  // DOM Storage --------------------------------------------------
+
+  // Return a LocalStorage namespace that corresponds to the following path.
+  virtual WebStorageNamespace* createLocalStorageNamespace(
+      const WebString& path,
+      unsigned quota) {
+    return 0;
+  }
 
   // FileSystem ----------------------------------------------------------
 
