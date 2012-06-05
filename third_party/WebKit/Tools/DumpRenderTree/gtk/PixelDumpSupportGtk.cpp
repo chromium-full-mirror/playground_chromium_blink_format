@@ -71,5 +71,6 @@ createBitmapContextFromWebView(bool, bool, bool, bool drawSelectionRect) {
     cairo_stroke(context);
   }
 
+  cairo_surface_destroy(imageSurface);
   return BitmapContext::createByAdoptingBitmapAndContext(0, context);
 }
