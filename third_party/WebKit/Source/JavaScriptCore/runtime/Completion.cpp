@@ -61,6 +61,8 @@ JSValue evaluate(ExecState* exec,
   JSLock lock(exec);
   ASSERT(exec->globalData().identifierTable ==
          wtfThreadData().currentIdentifierTable());
+  if (exec->globalData().isCollectorBusy())
+    CRASH();
 
   CodeProfiling profile(source);
 
