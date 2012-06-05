@@ -2328,7 +2328,7 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
 #ifdef FIXED_POSITION_CREATES_STACKING_CONTEXT
        || style->position() == FixedPosition
 #else
-       || (style->position() == FixedPosition && e &&
+       || (style->position() == FixedPosition && e && e->document()->page() &&
            e->document()
                ->page()
                ->settings()
