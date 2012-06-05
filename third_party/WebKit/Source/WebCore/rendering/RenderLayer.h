@@ -137,7 +137,7 @@ class ClipRects {
     return adoptRef(new ClipRects(other));
   }
 
-  ClipRects() : m_refCnt(0), m_fixed(false) {}
+  ClipRects() : m_refCnt(1), m_fixed(false) {}
 
   void reset(const LayoutRect& r) {
     m_overflowClipRect = r;
@@ -183,14 +183,14 @@ class ClipRects {
       : m_overflowClipRect(r),
         m_fixedClipRect(r),
         m_posClipRect(r),
-        m_refCnt(0),
+        m_refCnt(1),
         m_fixed(false) {}
 
   ClipRects(const ClipRects& other)
       : m_overflowClipRect(other.overflowClipRect()),
         m_fixedClipRect(other.fixedClipRect()),
         m_posClipRect(other.posClipRect()),
-        m_refCnt(0),
+        m_refCnt(1),
         m_fixed(other.fixed()) {}
 
   ClipRect m_overflowClipRect;
