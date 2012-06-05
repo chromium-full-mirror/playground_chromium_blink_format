@@ -606,8 +606,7 @@ LayoutUnit RenderFlexibleBox::computeAvailableFreeSpace(
   if (!isColumnFlow())
     contentExtent = mainAxisContentExtent();
   else if (hasOverrideHeight())
-    contentExtent =
-        overrideHeight() - (logicalHeight() - contentLogicalHeight());
+    contentExtent = overrideLogicalContentHeight();
   else {
     LayoutUnit heightResult =
         computeContentLogicalHeightUsing(style()->logicalHeight());
@@ -1021,12 +1020,12 @@ static LayoutUnit justifyContentSpaceBetweenChildren(
 
 void RenderFlexibleBox::setLogicalOverrideSize(RenderBox* child,
                                                LayoutUnit childPreferredSize) {
-  // FIXME: Rename setOverrideWidth/setOverrideHeight to
-  // setOverrideLogicalWidth/setOverrideLogicalHeight.
   if (hasOrthogonalFlow(child))
-    child->setOverrideHeight(childPreferredSize);
+    child->setOverrideLogicalContentHeight(
+        childPreferredSize - child->borderAndPaddingLogicalHeight());
   else
-    child->setOverrideWidth(childPreferredSize);
+    child->setOverrideLogicalContentWidth(
+        childPreferredSize - child->borderAndPaddingLogicalWidth());
 }
 
 void RenderFlexibleBox::prepareChildForPositionedLayout(
@@ -1397,7 +1396,8 @@ void RenderFlexibleBox::applyStretchAlignmentToChild(
     // FIXME: Can avoid laying out here in some cases. See
     // https://webkit.org/b/87905.
     if (child->logicalHeight() != logicalHeightBefore) {
-      child->setOverrideHeight(child->logicalHeight());
+      child->setOverrideLogicalContentHeight(
+          child->logicalHeight() - child->borderAndPaddingLogicalHeight());
       child->setLogicalHeight(0);
       child->setChildNeedsLayout(true);
       child->layoutIfNeeded();
@@ -1407,7 +1407,8 @@ void RenderFlexibleBox::applyStretchAlignmentToChild(
     // FIXME: Handle min-width and max-width.
     LayoutUnit childWidth =
         lineCrossAxisExtent - crossAxisMarginExtentForChild(child);
-    child->setOverrideWidth(std::max(ZERO_LAYOUT_UNIT, childWidth));
+    child->setOverrideLogicalContentWidth(
+        std::max(ZERO_LAYOUT_UNIT, childWidth));
     child->setChildNeedsLayout(true);
     child->layoutIfNeeded();
   }
