@@ -956,15 +956,15 @@ bool RenderFlexibleBox::resolveFlexibleLengths(
       LayoutUnit childSize = preferredChildSize;
       if (availableFreeSpace > 0 && totalPositiveFlexibility > 0 &&
           flexSign == PositiveFlexibility && isfinite(totalPositiveFlexibility))
-        childSize +=
-            lroundf(availableFreeSpace * child->style()->positiveFlex() /
-                    totalPositiveFlexibility);
+        childSize += static_cast<int>(lroundf(availableFreeSpace *
+                                              child->style()->positiveFlex() /
+                                              totalPositiveFlexibility));
       else if (availableFreeSpace < 0 && totalWeightedNegativeFlexibility > 0 &&
                flexSign == NegativeFlexibility &&
                isfinite(totalWeightedNegativeFlexibility))
-        childSize +=
+        childSize += static_cast<int>(
             lroundf(availableFreeSpace * child->style()->negativeFlex() *
-                    preferredChildSize / totalWeightedNegativeFlexibility);
+                    preferredChildSize / totalWeightedNegativeFlexibility));
 
       LayoutUnit adjustedChildSize = adjustChildSizeForMinAndMax(
           child, childSize, flexboxAvailableContentExtent);
