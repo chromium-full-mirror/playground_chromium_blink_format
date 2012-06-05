@@ -3701,14 +3701,14 @@ static void clipOutPositionedObjects(
   }
 }
 
-static int blockDirectionOffset(RenderBlock* rootBlock,
-                                const LayoutSize& offsetFromRootBlock) {
+static LayoutUnit blockDirectionOffset(RenderBlock* rootBlock,
+                                       const LayoutSize& offsetFromRootBlock) {
   return rootBlock->isHorizontalWritingMode() ? offsetFromRootBlock.height()
                                               : offsetFromRootBlock.width();
 }
 
-static int inlineDirectionOffset(RenderBlock* rootBlock,
-                                 const LayoutSize& offsetFromRootBlock) {
+static LayoutUnit inlineDirectionOffset(RenderBlock* rootBlock,
+                                        const LayoutSize& offsetFromRootBlock) {
   return rootBlock->isHorizontalWritingMode() ? offsetFromRootBlock.width()
                                               : offsetFromRootBlock.height();
 }
@@ -4020,15 +4020,10 @@ LayoutRect RenderBlock::blockSelectionGap(
       rootBlockPhysicalPosition,
       LayoutRect(logicalLeft, logicalTop, logicalWidth, logicalHeight));
   if (paintInfo)
-    paintInfo->context->fillRect(gapRect, selectionBackgroundColor(),
+    paintInfo->context->fillRect(pixelSnappedIntRect(gapRect),
+                                 selectionBackgroundColor(),
                                  style()->colorSpace());
   return gapRect;
-}
-
-static inline void alignSelectionRectToDevicePixels(LayoutRect& rect) {
-  LayoutUnit maxX = floorToInt(rect.maxX());
-  rect.setX(floorToInt(rect.x()));
-  rect.setWidth((maxX - rect.x()).round());
 }
 
 LayoutRect RenderBlock::logicalLeftSelectionGap(
@@ -4046,7 +4041,8 @@ LayoutRect RenderBlock::logicalLeftSelectionGap(
       max(logicalLeftSelectionOffset(rootBlock, logicalTop),
           logicalLeftSelectionOffset(rootBlock, logicalTop + logicalHeight));
   LayoutUnit rootBlockLogicalRight = min(
-      inlineDirectionOffset(rootBlock, offsetFromRootBlock) + logicalLeft,
+      inlineDirectionOffset(rootBlock, offsetFromRootBlock) +
+          floorToInt(logicalLeft),
       min(logicalRightSelectionOffset(rootBlock, logicalTop),
           logicalRightSelectionOffset(rootBlock, logicalTop + logicalHeight)));
   LayoutUnit rootBlockLogicalWidth =
@@ -4058,9 +4054,9 @@ LayoutRect RenderBlock::logicalLeftSelectionGap(
       rootBlockPhysicalPosition,
       LayoutRect(rootBlockLogicalLeft, rootBlockLogicalTop,
                  rootBlockLogicalWidth, logicalHeight));
-  alignSelectionRectToDevicePixels(gapRect);
   if (paintInfo)
-    paintInfo->context->fillRect(gapRect, selObj->selectionBackgroundColor(),
+    paintInfo->context->fillRect(pixelSnappedIntRect(gapRect),
+                                 selObj->selectionBackgroundColor(),
                                  selObj->style()->colorSpace());
   return gapRect;
 }
@@ -4077,7 +4073,8 @@ LayoutRect RenderBlock::logicalRightSelectionGap(
   LayoutUnit rootBlockLogicalTop =
       blockDirectionOffset(rootBlock, offsetFromRootBlock) + logicalTop;
   LayoutUnit rootBlockLogicalLeft = max(
-      inlineDirectionOffset(rootBlock, offsetFromRootBlock) + logicalRight,
+      inlineDirectionOffset(rootBlock, offsetFromRootBlock) +
+          floorToInt(logicalRight),
       max(logicalLeftSelectionOffset(rootBlock, logicalTop),
           logicalLeftSelectionOffset(rootBlock, logicalTop + logicalHeight)));
   LayoutUnit rootBlockLogicalRight =
@@ -4092,9 +4089,9 @@ LayoutRect RenderBlock::logicalRightSelectionGap(
       rootBlockPhysicalPosition,
       LayoutRect(rootBlockLogicalLeft, rootBlockLogicalTop,
                  rootBlockLogicalWidth, logicalHeight));
-  alignSelectionRectToDevicePixels(gapRect);
   if (paintInfo)
-    paintInfo->context->fillRect(gapRect, selObj->selectionBackgroundColor(),
+    paintInfo->context->fillRect(pixelSnappedIntRect(gapRect),
+                                 selObj->selectionBackgroundColor(),
                                  selObj->style()->colorSpace());
   return gapRect;
 }
