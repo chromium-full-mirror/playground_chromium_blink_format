@@ -609,11 +609,6 @@ class Document : public ContainerNode,
   bool takeStateForFormElement(AtomicStringImpl* name,
                                AtomicStringImpl* type,
                                String& state);
-  typedef ListHashSet<HTMLFormControlElementWithState*, 64>
-      FormElementListHashSet;
-  const FormElementListHashSet* formElements() const {
-    return &m_formElementsWithState;
-  }
 
   void registerFormElementWithFormAttribute(FormAssociatedElement*);
   void unregisterFormElementWithFormAttribute(FormAssociatedElement*);
@@ -1533,6 +1528,8 @@ class Document : public ContainerNode,
                                    // provide stylesheets to the document
                                    // (<link>, <style>, <?xml-stylesheet>)
 
+  typedef ListHashSet<HTMLFormControlElementWithState*, 64>
+      FormElementListHashSet;
   FormElementListHashSet m_formElementsWithState;
   typedef ListHashSet<RefPtr<FormAssociatedElement>, 32>
       FormAssociatedElementListHashSet;
