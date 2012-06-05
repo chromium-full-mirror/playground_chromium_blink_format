@@ -74,12 +74,10 @@ void WebViewportArguments::setHeight(float height) {
 }
 
 float WebViewportArguments::targetDensityDpi() const {
-  return d->targetDensityDpi;
+  return 0;
 }
 
-void WebViewportArguments::setTargetDensityDpi(float dpi) {
-  d->targetDensityDpi = dpi;
-}
+void WebViewportArguments::setTargetDensityDpi(float) {}
 
 float WebViewportArguments::userScalable() const {
   return d->userScalable;

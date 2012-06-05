@@ -40,7 +40,7 @@ enum ViewportErrorCode {
   UnrecognizedViewportArgumentValueError,
   TruncatedViewportArgumentValueError,
   MaximumScaleTooLargeError,
-  TargetDensityDpiTooSmallOrLargeError
+  TargetDensityDpiUnsupported
 };
 
 struct ViewportAttributes {
@@ -85,7 +85,6 @@ struct ViewportArguments {
         maximumScale(ValueAuto),
         width(ValueAuto),
         height(ValueAuto),
-        targetDensityDpi(ValueAuto),
         userScalable(ValueAuto) {}
 
   float initialScale;
@@ -93,7 +92,6 @@ struct ViewportArguments {
   float maximumScale;
   float width;
   float height;
-  float targetDensityDpi;
   float userScalable;
 
   bool operator==(const ViewportArguments& other) const {
@@ -102,9 +100,7 @@ struct ViewportArguments {
     return initialScale == other.initialScale &&
            minimumScale == other.minimumScale &&
            maximumScale == other.maximumScale && width == other.width &&
-           height == other.height &&
-           targetDensityDpi == other.targetDensityDpi &&
-           userScalable == other.userScalable;
+           height == other.height && userScalable == other.userScalable;
   }
 };
 
