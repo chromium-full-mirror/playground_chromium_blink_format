@@ -192,6 +192,10 @@ static String getExpectedPixelHash(const String& testURL) {
              : String();
 }
 
+static inline bool isGlobalHistoryTest(const String& cTestPathOrURL) {
+  return cTestPathOrURL.contains("/globalhistory/");
+}
+
 static void createLayoutTestController(const String& testURL,
                                        const String& expectedPixelHash) {
   gLayoutTestController = LayoutTestController::create(
@@ -207,6 +211,8 @@ static void createLayoutTestController(const String& testURL,
     gLayoutTestController->setDumpFrameLoadCallbacks(true);
 
   gLayoutTestController->setDeveloperExtrasEnabled(true);
+  gLayoutTestController->setDumpHistoryDelegateCallbacks(
+      isGlobalHistoryTest(testURL));
 
   if (shouldDumpAsText(testURL)) {
     gLayoutTestController->setDumpAsText(true);
