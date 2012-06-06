@@ -932,7 +932,7 @@ void IconDatabase::notifyPendingLoadDecisions() {
   ASSERT(m_iconURLImportComplete);
   LOG(IconDatabase,
       "Notifying all DocumentLoaders that were waiting on a load decision for "
-      "thier icons");
+      "their icons");
 
   HashSet<RefPtr<DocumentLoader>>::iterator i =
       m_loadersPendingDecision.begin();
@@ -1824,8 +1824,8 @@ bool IconDatabase::readFromDatabase() {
           for (; iter != end; ++iter) {
             if (innerHash->contains(*iter)) {
               LOG(IconDatabase,
-                  "%s is interesting in the icon we just read.  Adding it to "
-                  "the list and removing it from the interested set",
+                  "%s is interested in the icon we just read. Adding it to the "
+                  "notification list and removing it from the interested set",
                   urlForLogging(*iter).ascii().data());
               urlsToNotify.add(*iter);
             }
