@@ -465,9 +465,6 @@ inline void JIT::emitAllocateBasicJSObject(StructureType structure,
   storePtr(TrustedImmPtr(&ClassType::s_info),
            Address(result, JSCell::classInfoOffset()));
 
-  // initialize the inheritor ID
-  storePtr(TrustedImmPtr(0), Address(result, JSObject::offsetOfInheritorID()));
-
   // initialize the object's property storage pointer
   addPtr(TrustedImm32(sizeof(JSObject)), result, storagePtr);
   storePtr(storagePtr, Address(result, ClassType::offsetOfPropertyStorage()));
