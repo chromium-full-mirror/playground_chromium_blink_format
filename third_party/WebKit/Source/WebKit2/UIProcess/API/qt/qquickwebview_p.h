@@ -260,7 +260,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
                  READ useDefaultContentItemSize)
   Q_PROPERTY(
       int preferredMinimumContentsWidth WRITE setPreferredMinimumContentsWidth
-          READ preferredMinimumContentsWidth)
+          READ preferredMinimumContentsWidth NOTIFY
+              preferredMinimumContentsWidthChanged)
 
   Q_PROPERTY(QWebNavigationHistory* navigationHistory READ navigationHistory
                  CONSTANT FINAL)
@@ -388,6 +389,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void enterFullScreenRequested();
   void exitFullScreenRequested();
   void userScriptsChanged();
+  void preferredMinimumContentsWidthChanged();
 
  private:
   QQuickWebView* q_ptr;
