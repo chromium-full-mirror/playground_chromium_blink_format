@@ -26,6 +26,8 @@
 #include "config.h"
 #include "WebContextMenuProxyGtk.h"
 
+#if ENABLE(CONTEXT_MENUS)
+
 #include "NativeWebMouseEvent.h"
 #include "WebContextMenuItemData.h"
 #include "WebPageProxy.h"
@@ -132,3 +134,4 @@ void WebContextMenuProxyGtk::menuPositionFunction(
 }
 
 }  // namespace WebKit
+#endif  // ENABLE(CONTEXT_MENUS)
