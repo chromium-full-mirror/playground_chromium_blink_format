@@ -126,6 +126,9 @@ DEFINE_STATIC_LOCAL(String,
                     WebKitGeolocationEnabled,
                     ("WebKitGeolocationEnabled"));
 DEFINE_STATIC_LOCAL(String,
+                    WebKitIndexedDataBasePath,
+                    ("WebKitIndexedDataBasePath"));
+DEFINE_STATIC_LOCAL(String,
                     WebKitJavaScriptCanOpenWindowsAutomaticallyEnabled,
                     ("WebKitJavaScriptCanOpenWindowsAutomaticallyEnabled"));
 DEFINE_STATIC_LOCAL(String,
@@ -615,6 +618,14 @@ WebString WebSettings::localStoragePath() const {
 
 void WebSettings::setLocalStoragePath(const WebString& path) {
   m_private->setString(WebKitLocalStoragePath, path);
+}
+
+WebString WebSettings::indexedDataBasePath() const {
+  return m_private->getString(WebKitIndexedDataBasePath);
+}
+
+void WebSettings::setIndexedDataBasePath(const WebString& path) {
+  m_private->setString(WebKitIndexedDataBasePath, path);
 }
 
 WebString WebSettings::databasePath() const {
