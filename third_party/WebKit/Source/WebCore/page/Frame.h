@@ -159,6 +159,7 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
                    const FloatSize& originalPageSize,
                    float maximumShrinkRatio,
                    AdjustViewSizeOrNot);
+  bool shouldUsePrintingLayout() const;
   FloatSize resizePageRectsKeepingRatio(const FloatSize& originalSize,
                                         const FloatSize& expectedSize);
 
