@@ -788,7 +788,7 @@ void RenderThemeEfl::adjustSliderThumbStyle(StyleResolver* styleResolver,
   adjustSliderTrackStyle(styleResolver, style, element);
 }
 
-void RenderThemeEfl::adjustSliderThumbSize(RenderStyle* style) const {
+void RenderThemeEfl::adjustSliderThumbSize(RenderStyle* style, Element*) const {
   ControlPart part = style->appearance();
   if (part == SliderThumbVerticalPart || part == SliderThumbHorizontalPart) {
     style->setWidth(Length(sliderThumbHeight, Fixed));

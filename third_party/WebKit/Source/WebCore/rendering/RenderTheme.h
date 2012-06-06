@@ -205,7 +205,7 @@ class RenderTheme : public RefCounted<RenderTheme> {
 
   virtual int minimumMenuListSize(RenderStyle*) const { return 0; }
 
-  virtual void adjustSliderThumbSize(RenderStyle*) const;
+  virtual void adjustSliderThumbSize(RenderStyle*, Element*) const;
 
   virtual int popupInternalPaddingLeft(RenderStyle*) const { return 0; }
   virtual int popupInternalPaddingRight(RenderStyle*) const { return 0; }
@@ -436,6 +436,9 @@ class RenderTheme : public RefCounted<RenderTheme> {
     return true;
   }
 
+  virtual void adjustMediaControlStyle(StyleResolver*,
+                                       RenderStyle*,
+                                       Element*) const;
   virtual bool paintMediaFullscreenButton(RenderObject*,
                                           const PaintInfo&,
                                           const IntRect&) {

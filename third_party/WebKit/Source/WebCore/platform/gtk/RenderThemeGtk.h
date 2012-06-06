@@ -192,7 +192,7 @@ class RenderThemeGtk : public RenderTheme {
                                       RenderStyle*,
                                       Element*) const;
 
-  virtual void adjustSliderThumbSize(RenderStyle*) const;
+  virtual void adjustSliderThumbSize(RenderStyle*, Element*) const;
 
 #if ENABLE(VIDEO)
   void initMediaColors();

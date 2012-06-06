@@ -224,6 +224,14 @@ void RenderTheme::adjustStyle(StyleResolver* styleResolver,
       return adjustMenuListStyle(styleResolver, style, e);
     case MenulistButtonPart:
       return adjustMenuListButtonStyle(styleResolver, style, e);
+    case MediaPlayButtonPart:
+    case MediaCurrentTimePart:
+    case MediaTimeRemainingPart:
+    case MediaEnterFullscreenButtonPart:
+    case MediaExitFullscreenButtonPart:
+    case MediaMuteButtonPart:
+    case MediaVolumeSliderContainerPart:
+      return adjustMediaControlStyle(styleResolver, style, e);
     case MediaSliderPart:
     case MediaVolumeSliderPart:
     case MediaFullScreenVolumeSliderPart:
@@ -1008,17 +1016,21 @@ void RenderTheme::adjustMenuListButtonStyle(StyleResolver*,
                                             RenderStyle*,
                                             Element*) const {}
 
+void RenderTheme::adjustMediaControlStyle(StyleResolver*,
+                                          RenderStyle*,
+                                          Element*) const {}
+
 void RenderTheme::adjustSliderTrackStyle(StyleResolver*,
                                          RenderStyle*,
                                          Element*) const {}
 
 void RenderTheme::adjustSliderThumbStyle(StyleResolver*,
                                          RenderStyle* style,
-                                         Element*) const {
-  adjustSliderThumbSize(style);
+                                         Element* element) const {
+  adjustSliderThumbSize(style, element);
 }
 
-void RenderTheme::adjustSliderThumbSize(RenderStyle*) const {}
+void RenderTheme::adjustSliderThumbSize(RenderStyle*, Element*) const {}
 
 void RenderTheme::adjustSearchFieldStyle(StyleResolver*,
                                          RenderStyle*,

@@ -814,7 +814,8 @@ ControlPart RenderThemeQStyle::initializeCommonQStyleOptions(
   return result;
 }
 
-void RenderThemeQStyle::adjustSliderThumbSize(RenderStyle* style) const {
+void RenderThemeQStyle::adjustSliderThumbSize(RenderStyle* style,
+                                              Element* element) const {
   const ControlPart part = style->appearance();
   if (part == SliderThumbHorizontalPart || part == SliderThumbVerticalPart) {
     QStyleOptionSlider option;
@@ -833,7 +834,7 @@ void RenderThemeQStyle::adjustSliderThumbSize(RenderStyle* style) const {
       style->setHeight(Length(thickness, Fixed));
     }
   } else
-    RenderThemeQt::adjustSliderThumbSize(style);
+    RenderThemeQt::adjustSliderThumbSize(style, element);
 }
 }
 

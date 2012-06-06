@@ -250,7 +250,7 @@ class RenderThemeEfl : public RenderTheme {
                                       RenderStyle*,
                                       Element*) const;
 
-  virtual void adjustSliderThumbSize(RenderStyle*) const;
+  virtual void adjustSliderThumbSize(RenderStyle*, Element*) const;
 
   virtual bool paintSliderThumb(RenderObject*,
                                 const PaintInfo&,

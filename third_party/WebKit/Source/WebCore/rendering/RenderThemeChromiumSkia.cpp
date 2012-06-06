@@ -464,7 +464,8 @@ bool RenderThemeChromiumSkia::paintMediaVolumeSliderTrack(
 #endif
 }
 
-void RenderThemeChromiumSkia::adjustSliderThumbSize(RenderStyle* style) const {
+void RenderThemeChromiumSkia::adjustSliderThumbSize(RenderStyle* style,
+                                                    Element*) const {
 #if ENABLE(VIDEO)
   RenderMediaControlsChromium::adjustMediaSliderThumbSize(style);
 #else
