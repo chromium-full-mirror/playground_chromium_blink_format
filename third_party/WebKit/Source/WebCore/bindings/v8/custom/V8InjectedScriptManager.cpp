@@ -129,7 +129,7 @@ ScriptObject InjectedScriptManager::createInjectedScript(
 #if ENABLE(WEBGL)
 ScriptObject InjectedScriptManager::injectWebGLScript(
     const String& scriptSource,
-    ScriptObject glContext) {
+    const ScriptObject& glContext) {
   v8::HandleScope scope;
 
   ScriptState* inspectedScriptState = glContext.scriptState();

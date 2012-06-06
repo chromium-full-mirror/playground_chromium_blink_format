@@ -174,7 +174,7 @@ pair<int, ScriptObject> InjectedScriptManager::injectScript(
 
 #if ENABLE(WEBGL)
 ScriptObject InjectedScriptManager::wrapWebGLRenderingContextForInstrumentation(
-    ScriptObject glContext) {
+    const ScriptObject& glContext) {
   return injectWebGLScript(injectedWebGLScriptSource(), glContext);
 }
 

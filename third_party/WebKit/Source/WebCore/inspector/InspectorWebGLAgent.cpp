@@ -93,7 +93,7 @@ void InspectorWebGLAgent::disable(ErrorString*) {
 }
 
 ScriptObject InspectorWebGLAgent::wrapWebGLRenderingContextForInstrumentation(
-    ScriptObject glContext) {
+    const ScriptObject& glContext) {
   return m_injectedScriptManager->wrapWebGLRenderingContextForInstrumentation(
       glContext);
 }

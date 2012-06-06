@@ -42,7 +42,7 @@ namespace WebCore {
 ScriptObject
 InspectorInstrumentation::wrapWebGLRenderingContextForInstrumentation(
     Document* document,
-    ScriptObject glContext) {
+    const ScriptObject& glContext) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document)) {
