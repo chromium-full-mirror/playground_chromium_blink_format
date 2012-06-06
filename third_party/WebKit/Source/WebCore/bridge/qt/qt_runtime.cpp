@@ -1070,8 +1070,8 @@ void QtRuntimeMethod::destroy(JSCell* cell) {
 
 QtRuntimeMethodData::~QtRuntimeMethodData() {}
 
-void QtRuntimeMethodData::finalize(Handle<Unknown> value, void*) {
-  m_instance->removeCachedMethod(static_cast<JSObject*>(value.get().asCell()));
+void QtRuntimeMethodData::finalize(Handle<Unknown>, void*) {
+  m_instance->removeUnusedMethods();
 }
 
 QtRuntimeMetaMethodData::~QtRuntimeMetaMethodData() {}
