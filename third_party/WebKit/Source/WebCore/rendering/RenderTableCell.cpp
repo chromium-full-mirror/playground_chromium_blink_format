@@ -559,7 +559,7 @@ CollapsedBorderValue RenderTableCell::computeCollapsedStartBorder(
     result = chooseBorder(
         result,
         CollapsedBorderValue(
-            table->style()->borderStart(),
+            table->tableStartBorderAdjoiningCell(this),
             includeColor
                 ? table->style()->visitedDependentColor(startColorProperty)
                 : Color(),
@@ -695,7 +695,7 @@ CollapsedBorderValue RenderTableCell::computeCollapsedEndBorder(
     result = chooseBorder(
         result,
         CollapsedBorderValue(
-            table->style()->borderEnd(),
+            table->tableEndBorderAdjoiningCell(this),
             includeColor
                 ? table->style()->visitedDependentColor(endColorProperty)
                 : Color(),
