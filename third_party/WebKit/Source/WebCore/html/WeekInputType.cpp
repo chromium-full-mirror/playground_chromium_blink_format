@@ -66,12 +66,14 @@ StepRange WeekInputType::createStepRange(
       (weekDefaultStep, weekDefaultStepBase, weekStepScaleFactor,
        StepRange::ParsedStepValueShouldBeInteger));
 
-  double stepBase =
+  const InputNumber stepBase =
       parseToNumber(element()->fastGetAttribute(minAttr), weekDefaultStepBase);
-  double minimum = parseToNumber(element()->fastGetAttribute(minAttr),
-                                 DateComponents::minimumWeek());
-  double maximum = parseToNumber(element()->fastGetAttribute(maxAttr),
-                                 DateComponents::maximumWeek());
+  const InputNumber minimum =
+      parseToNumber(element()->fastGetAttribute(minAttr),
+                    convertDoubleToInputNumber(DateComponents::minimumWeek()));
+  const InputNumber maximum =
+      parseToNumber(element()->fastGetAttribute(maxAttr),
+                    convertDoubleToInputNumber(DateComponents::maximumWeek()));
   StepRange::NumberWithDecimalPlacesOrMissing step = StepRange::parseStep(
       anyStepHandling, stepDescription, element()->fastGetAttribute(stepAttr));
   return StepRange(stepBase, minimum, maximum, step, stepDescription);

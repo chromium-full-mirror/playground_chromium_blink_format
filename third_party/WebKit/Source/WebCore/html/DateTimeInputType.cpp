@@ -59,8 +59,8 @@ DateComponents::Type DateTimeInputType::dateType() const {
   return DateComponents::DateTime;
 }
 
-double DateTimeInputType::defaultValueForStepUp() const {
-  return currentTimeMS();
+InputNumber DateTimeInputType::defaultValueForStepUp() const {
+  return convertDoubleToInputNumber(currentTimeMS());
 }
 
 StepRange DateTimeInputType::createStepRange(
@@ -70,11 +70,14 @@ StepRange DateTimeInputType::createStepRange(
       (dateTimeDefaultStep, dateTimeDefaultStepBase, dateTimeStepScaleFactor,
        StepRange::ScaledStepValueShouldBeInteger));
 
-  double stepBase = parseToNumber(element()->fastGetAttribute(minAttr), 0);
-  double minimum = parseToNumber(element()->fastGetAttribute(minAttr),
-                                 DateComponents::minimumDateTime());
-  double maximum = parseToNumber(element()->fastGetAttribute(maxAttr),
-                                 DateComponents::maximumDateTime());
+  const InputNumber stepBase =
+      parseToNumber(element()->fastGetAttribute(minAttr), 0);
+  const InputNumber minimum = parseToNumber(
+      element()->fastGetAttribute(minAttr),
+      convertDoubleToInputNumber(DateComponents::minimumDateTime()));
+  const InputNumber maximum = parseToNumber(
+      element()->fastGetAttribute(maxAttr),
+      convertDoubleToInputNumber(DateComponents::maximumDateTime()));
   StepRange::NumberWithDecimalPlacesOrMissing step = StepRange::parseStep(
       anyStepHandling, stepDescription, element()->fastGetAttribute(stepAttr));
   return StepRange(stepBase, minimum, maximum, step, stepDescription);

@@ -60,9 +60,9 @@ static const int rangeDefaultStep = 1;
 static const int rangeDefaultStepBase = 0;
 static const int rangeStepScaleFactor = 1;
 
-static double ensureMaximum(double proposedValue,
-                            double minimum,
-                            double fallbackValue) {
+static InputNumber ensureMaximum(const InputNumber& proposedValue,
+                                 const InputNumber& minimum,
+                                 const InputNumber& fallbackValue) {
   return proposedValue >= minimum ? proposedValue
                                   : std::max(minimum, fallbackValue);
 }
@@ -79,13 +79,13 @@ const AtomicString& RangeInputType::formControlType() const {
   return InputTypeNames::range();
 }
 
-double RangeInputType::valueAsNumber() const {
-  return parseToNumber(element()->value(), numeric_limits<double>::quiet_NaN());
+double RangeInputType::valueAsDouble() const {
+  return parseToDoubleForNumberType(element()->value());
 }
 
-void RangeInputType::setValueAsNumber(double newValue,
-                                      TextFieldEventBehavior eventBehavior,
-                                      ExceptionCode&) const {
+void RangeInputType::setValueAsInputNumber(const InputNumber& newValue,
+                                           TextFieldEventBehavior eventBehavior,
+                                           ExceptionCode&) const {
   element()->setValue(serialize(newValue), eventBehavior);
 }
 
@@ -99,9 +99,9 @@ StepRange RangeInputType::createStepRange(
       const StepRange::StepDescription, stepDescription,
       (rangeDefaultStep, rangeDefaultStepBase, rangeStepScaleFactor));
 
-  double minimum =
+  const InputNumber minimum =
       parseToNumber(element()->fastGetAttribute(minAttr), rangeDefaultMinimum);
-  double maximum = ensureMaximum(
+  const InputNumber maximum = ensureMaximum(
       parseToNumber(element()->fastGetAttribute(maxAttr), rangeDefaultMaximum),
       minimum, rangeDefaultMaximum);
 
@@ -145,26 +145,19 @@ void RangeInputType::handleKeydownEvent(KeyboardEvent* event) {
 
   const String& key = event->keyIdentifier();
 
-  double current =
-      parseToNumber(element()->value(), numeric_limits<double>::quiet_NaN());
+  const InputNumber current = parseToNumberOrNaN(element()->value());
   ASSERT(isfinite(current));
 
   StepRange stepRange(createStepRange(RejectAny));
 
-  double step, bigStep;
-  if (equalIgnoringCase(element()->fastGetAttribute(stepAttr), "any")) {
-    // FIXME: We can't use stepUp() for the step value "any". So, we increase
-    // or decrease the value by 1/100 of the value range. Is it reasonable?
-    step = (stepRange.maximum() - stepRange.minimum()) / 100;
-    bigStep = step * 10;
-  } else {
-    if (!element()->getAllowedValueStep(&step))
-      ASSERT_NOT_REACHED();
-
-    bigStep = (stepRange.maximum() - stepRange.minimum()) / 10;
-    if (bigStep < step)
-      bigStep = step;
-  }
+  // FIXME: We can't use stepUp() for the step value "any". So, we increase
+  // or decrease the value by 1/100 of the value range. Is it reasonable?
+  const InputNumber step =
+      equalIgnoringCase(element()->fastGetAttribute(stepAttr), "any")
+          ? (stepRange.maximum() - stepRange.minimum()) / 100
+          : stepRange.step();
+  const InputNumber bigStep =
+      max((stepRange.maximum() - stepRange.minimum()) / 10, step);
 
   bool isVertical = false;
   if (element()->renderer()) {
@@ -172,7 +165,7 @@ void RangeInputType::handleKeydownEvent(KeyboardEvent* event) {
     isVertical = part == SliderVerticalPart || part == MediaVolumeSliderPart;
   }
 
-  double newValue;
+  InputNumber newValue;
   if (key == "Up")
     newValue = current + step;
   else if (key == "Down")
@@ -197,7 +190,7 @@ void RangeInputType::handleKeydownEvent(KeyboardEvent* event) {
   if (newValue != current) {
     ExceptionCode ec;
     TextFieldEventBehavior eventBehavior = DispatchChangeEvent;
-    setValueAsNumber(newValue, eventBehavior, ec);
+    setValueAsInputNumber(newValue, eventBehavior, ec);
 
     if (AXObjectCache::accessibilityEnabled())
       element()->document()->axObjectCache()->postNotification(
@@ -227,12 +220,14 @@ RenderObject* RangeInputType::createRenderer(RenderArena* arena,
   return new (arena) RenderSlider(element());
 }
 
-double RangeInputType::parseToNumber(const String& src,
-                                     double defaultValue) const {
-  return parseToDoubleForNumberType(src, defaultValue);
+InputNumber RangeInputType::parseToNumber(
+    const String& src,
+    const InputNumber& defaultValue) const {
+  return convertDoubleToInputNumber(
+      parseToDoubleForNumberType(src, defaultValue));
 }
 
-String RangeInputType::serialize(double value) const {
+String RangeInputType::serialize(const InputNumber& value) const {
   if (!isfinite(value))
     return String();
   return serializeForNumberType(value);
@@ -274,9 +269,9 @@ String RangeInputType::fallbackValue() const {
 
 String RangeInputType::sanitizeValue(const String& proposedValue) const {
   StepRange stepRange(createStepRange(RejectAny));
-  double proposedDoubleValue =
+  const InputNumber proposedNumericValue =
       parseToNumber(proposedValue, stepRange.defaultValue());
-  return serializeForNumberType(stepRange.clampValue(proposedDoubleValue));
+  return serializeForNumberType(stepRange.clampValue(proposedNumericValue));
 }
 
 bool RangeInputType::shouldRespectListAttribute() {
