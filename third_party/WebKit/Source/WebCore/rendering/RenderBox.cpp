@@ -1395,6 +1395,9 @@ LayoutUnit RenderBox::containingBlockAvailableLineWidthInRegion(
 
 LayoutUnit RenderBox::perpendicularContainingBlockLogicalHeight() const {
   RenderBlock* cb = containingBlock();
+  if (cb->hasOverrideHeight())
+    return cb->overrideLogicalContentHeight();
+
   RenderStyle* containingBlockStyle = cb->style();
   Length logicalHeightLength = containingBlockStyle->logicalHeight();
 
