@@ -154,6 +154,7 @@ void WebMemorySampler::writeHeaders() {
 }
 
 void WebMemorySampler::sampleTimerFired(Timer<WebMemorySampler>*) {
+  sendMemoryPressureEvent();
   appendCurrentMemoryUsageToFile(m_sampleLogFile);
 }
 
