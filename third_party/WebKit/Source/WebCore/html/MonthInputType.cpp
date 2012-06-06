@@ -88,7 +88,7 @@ InputNumber MonthInputType::defaultValueForStepUp() const {
   date.setMillisecondsSinceEpochForMonth(current);
   double months = date.monthsSinceEpoch();
   ASSERT(isfinite(months));
-  return months;
+  return convertDoubleToInputNumber(months);
 }
 
 StepRange MonthInputType::createStepRange(
@@ -120,7 +120,7 @@ InputNumber MonthInputType::parseToNumber(
     return defaultValue;
   double months = date.monthsSinceEpoch();
   ASSERT(isfinite(months));
-  return months;
+  return convertDoubleToInputNumber(months);
 }
 
 bool MonthInputType::parseToDateComponentsInternal(const UChar* characters,
