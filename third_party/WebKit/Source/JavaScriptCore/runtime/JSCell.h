@@ -83,6 +83,8 @@ class JSCell {
   void setStructure(JSGlobalData&, Structure*);
   void clearStructure() { m_structure.clear(); }
 
+  const char* className();
+
   // Extracting the value.
   JS_EXPORT_PRIVATE bool getString(ExecState* exec, UString&) const;
   JS_EXPORT_PRIVATE UString
@@ -222,6 +224,8 @@ inline const ClassInfo* JSCell::classInfo() const {
 }
 
 inline void JSCell::visitChildren(JSCell* cell, SlotVisitor& visitor) {
+  MARK_LOG_PARENT(visitor, cell);
+
   visitor.append(&cell->m_structure);
 }
 
