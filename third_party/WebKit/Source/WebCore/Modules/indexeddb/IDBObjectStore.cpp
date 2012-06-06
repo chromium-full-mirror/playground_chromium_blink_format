@@ -365,7 +365,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
   RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
   if (ec)
     return 0;
-  return openCursor(context, key, direction, ec);
+  return openCursor(context, keyRange.release(), direction, ec);
 }
 
 PassRefPtr<IDBRequest> IDBObjectStore::count(ScriptExecutionContext* context,
