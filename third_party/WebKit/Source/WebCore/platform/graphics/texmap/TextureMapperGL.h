@@ -65,6 +65,7 @@ class TextureMapperGL : public TextureMapper {
                            const TransformationMatrix& modelViewMatrix,
                            float opacity,
                            const BitmapTexture* maskTexture);
+#if defined(GL_ARB_texture_rectangle)
   virtual void drawTextureRectangleARB(
       uint32_t texture,
       Flags,
@@ -73,6 +74,7 @@ class TextureMapperGL : public TextureMapper {
       const TransformationMatrix& modelViewMatrix,
       float opacity,
       const BitmapTexture* maskTexture);
+#endif
   virtual void bindSurface(BitmapTexture* surface) OVERRIDE;
   virtual void beginClip(const TransformationMatrix&,
                          const FloatRect&) OVERRIDE;

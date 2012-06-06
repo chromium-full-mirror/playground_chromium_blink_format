@@ -354,6 +354,7 @@ void TextureMapperGL::drawTexture(const BitmapTexture& texture,
               textureGL.size(), targetRect, matrix, opacity, mask);
 }
 
+#if defined(GL_ARB_texture_rectangle)
 void TextureMapperGL::drawTextureRectangleARB(
     uint32_t texture,
     Flags flags,
@@ -406,6 +407,7 @@ void TextureMapperGL::drawTextureRectangleARB(
   drawRect(targetRect, modelViewMatrix, shaderInfo.get(), GL_TRIANGLE_FAN,
            needsBlending);
 }
+#endif  // defined(GL_ARB_texture_rectangle)
 
 void TextureMapperGL::drawTexture(uint32_t texture,
                                   Flags flags,
