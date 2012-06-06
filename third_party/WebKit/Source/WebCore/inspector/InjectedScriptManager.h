@@ -65,6 +65,10 @@ class InjectedScriptManager {
   void discardInjectedScriptsFor(DOMWindow*);
   void releaseObjectGroup(const String& objectGroup);
 
+#if ENABLE(WEBGL)
+  ScriptObject wrapWebGLRenderingContextForInstrumentation(ScriptObject);
+#endif
+
  private:
   typedef bool (*InspectedStateAccessCheck)(ScriptState*);
   explicit InjectedScriptManager(InspectedStateAccessCheck);
@@ -72,6 +76,11 @@ class InjectedScriptManager {
   String injectedScriptSource();
   ScriptObject createInjectedScript(const String& source, ScriptState*, int id);
   void discardInjectedScript(ScriptState*);
+
+#if ENABLE(WEBGL)
+  String injectedWebGLScriptSource();
+  ScriptObject injectWebGLScript(const String& source, ScriptObject);
+#endif
 
   static bool canAccessInspectedWindow(ScriptState*);
   static bool canAccessInspectedWorkerContext(ScriptState*);

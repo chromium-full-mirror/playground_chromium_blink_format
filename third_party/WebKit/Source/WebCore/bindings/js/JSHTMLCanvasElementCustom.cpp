@@ -31,7 +31,9 @@
 #include "HTMLCanvasElement.h"
 #include "JSCanvasRenderingContext2D.h"
 #if ENABLE(WEBGL)
+#include "InspectorWebGLInstrumentation.h"
 #include "JSWebGLRenderingContext.h"
+#include "ScriptObject.h"
 #include "WebGLContextAttributes.h"
 #endif
 #include <wtf/GetPtr.h>
@@ -78,7 +80,18 @@ JSValue JSHTMLCanvasElement::getContext(ExecState* exec) {
       canvas->getContext(ustringToString(contextId), attrs.get());
   if (!context)
     return jsNull();
-  return toJS(exec, globalObject(), WTF::getPtr(context));
+  JSValue jsValue = toJS(exec, globalObject(), WTF::getPtr(context));
+#if ENABLE(WEBGL)
+  if (context->is3d() && InspectorInstrumentation::hasFrontends()) {
+    ScriptObject glContext(exec, jsValue.getObject());
+    ScriptObject wrapped =
+        InspectorInstrumentation::wrapWebGLRenderingContextForInstrumentation(
+            canvas->document(), glContext);
+    if (!wrapped.hasNoValue())
+      return wrapped.jsValue();
+  }
+#endif
+  return jsValue;
 }
 
 JSValue JSHTMLCanvasElement::toDataURL(ExecState* exec) {

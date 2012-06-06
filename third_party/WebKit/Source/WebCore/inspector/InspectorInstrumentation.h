@@ -68,6 +68,7 @@ class ResourceResponse;
 class ScriptArguments;
 class ScriptCallStack;
 class ScriptExecutionContext;
+class ScriptObject;
 class ScriptProfile;
 class SecurityOrigin;
 class ShadowRoot;
@@ -387,6 +388,11 @@ class InspectorInstrumentation {
   static void didReceiveWebSocketFrameError(Document*,
                                             unsigned long identifier,
                                             const String& errorMessage);
+#endif
+
+#if ENABLE(WEBGL)
+  static ScriptObject wrapWebGLRenderingContextForInstrumentation(Document*,
+                                                                  ScriptObject);
 #endif
 
   static void networkStateChanged(Page*);
