@@ -101,8 +101,6 @@ class TimeRanges;
 
 class MediaPlayerClient {
  public:
-  enum CORSMode { Unspecified, Anonymous, UseCredentials };
-
   virtual ~MediaPlayerClient() {}
 
   // Get the document which the media player is owned by
@@ -211,7 +209,6 @@ class MediaPlayerClient {
 
   virtual String mediaPlayerReferrer() const { return String(); }
   virtual String mediaPlayerUserAgent() const { return String(); }
-  virtual CORSMode mediaPlayerCORSMode() const { return Unspecified; }
 };
 
 class MediaPlayerSupportsTypeClient {
@@ -419,8 +416,6 @@ class MediaPlayer {
 #endif
 
   bool hasSingleSecurityOrigin() const;
-
-  bool didPassCORSAccessCheck() const;
 
   float mediaTimeForTimeValue(float) const;
 

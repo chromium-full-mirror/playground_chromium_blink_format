@@ -4649,15 +4649,6 @@ String HTMLMediaElement::mediaPlayerUserAgent() const {
   return frame->loader()->userAgent(m_currentSrc);
 }
 
-MediaPlayerClient::CORSMode HTMLMediaElement::mediaPlayerCORSMode() const {
-  if (!fastHasAttribute(HTMLNames::crossoriginAttr))
-    return Unspecified;
-  if (equalIgnoringCase(fastGetAttribute(HTMLNames::crossoriginAttr),
-                        "use-credentials"))
-    return UseCredentials;
-  return Anonymous;
-}
-
 bool HTMLMediaElement::mediaPlayerNeedsSiteSpecificHacks() const {
   Settings* settings = document()->settings();
   return settings && settings->needsSiteSpecificQuirks();

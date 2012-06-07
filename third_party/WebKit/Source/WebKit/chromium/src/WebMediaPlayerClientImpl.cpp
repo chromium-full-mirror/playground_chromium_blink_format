@@ -307,10 +307,7 @@ void WebMediaPlayerClientImpl::loadInternal() {
     // wrapper.
     m_audioSourceProvider.wrap(m_webMediaPlayer->audioSourceProvider());
 #endif
-    m_webMediaPlayer->load(
-        KURL(ParsedURLString, m_url),
-        static_cast<WebMediaPlayer::CORSMode>(
-            m_mediaPlayer->mediaPlayerClient()->mediaPlayerCORSMode()));
+    m_webMediaPlayer->load(KURL(ParsedURLString, m_url));
   }
 }
 
@@ -635,12 +632,6 @@ void WebMediaPlayerClientImpl::setPreload(MediaPlayer::Preload preload) {
 bool WebMediaPlayerClientImpl::hasSingleSecurityOrigin() const {
   if (m_webMediaPlayer)
     return m_webMediaPlayer->hasSingleSecurityOrigin();
-  return false;
-}
-
-bool WebMediaPlayerClientImpl::didPassCORSAccessCheck() const {
-  if (m_webMediaPlayer)
-    return m_webMediaPlayer->didPassCORSAccessCheck();
   return false;
 }
 

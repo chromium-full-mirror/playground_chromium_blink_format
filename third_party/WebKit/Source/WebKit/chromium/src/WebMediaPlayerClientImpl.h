@@ -145,7 +145,6 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
                                           const WebCore::IntRect&);
   virtual void setPreload(WebCore::MediaPlayer::Preload);
   virtual bool hasSingleSecurityOrigin() const;
-  virtual bool didPassCORSAccessCheck() const;
   virtual WebCore::MediaPlayer::MovieLoadType movieLoadType() const;
   virtual float mediaTimeForTimeValue(float timeValue) const;
   virtual unsigned decodedFrameCount() const;
