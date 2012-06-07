@@ -3613,7 +3613,13 @@ void WebPagePrivate::dispatchViewportPropertiesDidChange(
   if (arguments == m_viewportArguments)
     return;
 
-  m_viewportArguments = arguments;
+  // If the caller is trying to reset to default arguments, use the user
+  // supplied ones instead.
+  static const ViewportArguments defaultViewportArguments;
+  if (arguments == defaultViewportArguments)
+    m_viewportArguments = m_userViewportArguments;
+  else
+    m_viewportArguments = arguments;
 
   // 0 width or height in viewport arguments makes no sense, and results in a
   // very large initial scale.
