@@ -210,8 +210,6 @@ class FrameView : public ScrollView {
   // Functions for querying the current scrolled position, negating the effects
   // of overhang
   // and adjusting for page scale.
-  int scrollXForFixedPosition() const;
-  int scrollYForFixedPosition() const;
   IntSize scrollOffsetForFixedPosition() const;
 
   bool fixedElementsLayoutRelativeToFrame() const;

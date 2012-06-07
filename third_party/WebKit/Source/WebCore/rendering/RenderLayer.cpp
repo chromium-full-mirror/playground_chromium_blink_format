@@ -4470,8 +4470,7 @@ ClipRect RenderLayer::backgroundClipRect(
   // accidentally no longer be considered infinite.
   if (parentRects.fixed() && rootLayer->renderer() == view &&
       backgroundClipRect != PaintInfo::infiniteRect())
-    backgroundClipRect.move(view->frameView()->scrollXForFixedPosition(),
-                            view->frameView()->scrollYForFixedPosition());
+    backgroundClipRect.move(view->frameView()->scrollOffsetForFixedPosition());
 
   return backgroundClipRect;
 }

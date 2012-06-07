@@ -201,6 +201,7 @@ class ScrollView : public Widget, public ScrollableArea {
     m_fixedVisibleContentRect = visibleContentRect;
   }
   IntRect fixedVisibleContentRect() const { return m_fixedVisibleContentRect; }
+  IntSize visibleSize() const { return visibleContentRect().size(); }
   int visibleWidth() const { return visibleContentRect().width(); }
   int visibleHeight() const { return visibleContentRect().height(); }
 
@@ -208,6 +209,7 @@ class ScrollView : public Widget, public ScrollableArea {
   // contents. By default this is the same as the visible
   // content size. Explicitly setting a layout size value will cause webkit to
   // layout the contents using this size instead.
+  IntSize layoutSize() const;
   int layoutWidth() const;
   int layoutHeight() const;
   IntSize fixedLayoutSize() const;
