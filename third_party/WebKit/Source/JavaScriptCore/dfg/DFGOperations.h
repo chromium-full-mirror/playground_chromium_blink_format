@@ -102,6 +102,10 @@ typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ESS)(ExecState*,
                                                            size_t,
                                                            size_t);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EZ)(ExecState*, int32_t);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EZIcfZ)(ExecState*,
+                                                              int32_t,
+                                                              InlineCallFrame*,
+                                                              int32_t);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EZZ)(ExecState*,
                                                            int32_t,
                                                            int32_t);
@@ -332,6 +336,10 @@ void DFG_OPERATION operationTearOffInlinedArguments(ExecState*,
                                                     JSCell*,
                                                     InlineCallFrame*);
 EncodedJSValue DFG_OPERATION operationGetArgumentsLength(ExecState*, int32_t);
+EncodedJSValue DFG_OPERATION operationGetInlinedArgumentByVal(ExecState*,
+                                                              int32_t,
+                                                              InlineCallFrame*,
+                                                              int32_t);
 EncodedJSValue DFG_OPERATION operationGetArgumentByVal(ExecState*,
                                                        int32_t,
                                                        int32_t);
