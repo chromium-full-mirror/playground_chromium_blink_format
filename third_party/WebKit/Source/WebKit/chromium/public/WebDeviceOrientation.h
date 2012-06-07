@@ -40,6 +40,7 @@ namespace WebKit {
 
 class WebDeviceOrientation {
  public:
+  // FIXME: Remove once Chromium is updated.
   WebDeviceOrientation(bool canProvideAlpha,
                        double alpha,
                        bool canProvideBeta,
@@ -57,29 +58,6 @@ class WebDeviceOrientation {
         m_gamma(gamma),
         m_canProvideAbsolute(canProvideAbsolute),
         m_absolute(absolute) {}
-
-  static WebDeviceOrientation nullOrientation() {
-    return WebDeviceOrientation();
-  }
-
-  bool isNull() { return m_isNull; }
-  bool canProvideAlpha() { return m_canProvideAlpha; }
-  double alpha() { return m_alpha; }
-  bool canProvideBeta() { return m_canProvideBeta; }
-  double beta() { return m_beta; }
-  bool canProvideGamma() { return m_canProvideGamma; }
-  double gamma() { return m_gamma; }
-  bool canProvideAbsolute() { return m_canProvideAbsolute; }
-  bool absolute() { return m_absolute; }
-
-#if WEBKIT_IMPLEMENTATION
-  WebDeviceOrientation(const WTF::PassRefPtr<WebCore::DeviceOrientation>&);
-  WebDeviceOrientation& operator=(
-      const WTF::PassRefPtr<WebCore::DeviceOrientation>&);
-  operator WTF::PassRefPtr<WebCore::DeviceOrientation>() const;
-#endif
-
- private:
   WebDeviceOrientation()
       : m_isNull(true),
         m_canProvideAlpha(false),
@@ -91,6 +69,49 @@ class WebDeviceOrientation {
         m_canProvideAbsolute(false),
         m_absolute(false) {}
 
+  static WebDeviceOrientation nullOrientation() {
+    return WebDeviceOrientation();
+  }
+
+  void setNull(bool isNull) { m_isNull = isNull; }
+  bool isNull() { return m_isNull; }
+
+  void setAlpha(double alpha) {
+    m_canProvideAlpha = true;
+    m_alpha = alpha;
+  }
+  bool canProvideAlpha() { return m_canProvideAlpha; }
+  double alpha() { return m_alpha; }
+
+  void setBeta(double beta) {
+    m_canProvideBeta = true;
+    m_beta = beta;
+  }
+  bool canProvideBeta() { return m_canProvideBeta; }
+  double beta() { return m_beta; }
+
+  void setGamma(double gamma) {
+    m_canProvideGamma = true;
+    m_gamma = gamma;
+  }
+  bool canProvideGamma() { return m_canProvideGamma; }
+  double gamma() { return m_gamma; }
+
+  void setAbsolute(bool absolute) {
+    m_canProvideAbsolute = true;
+    m_absolute = absolute;
+  }
+  bool canProvideAbsolute() { return m_canProvideAbsolute; }
+  bool absolute() { return m_absolute; }
+
+#if WEBKIT_IMPLEMENTATION
+  WebDeviceOrientation(const WTF::PassRefPtr<WebCore::DeviceOrientation>&);
+  WebDeviceOrientation& operator=(
+      const WTF::PassRefPtr<WebCore::DeviceOrientation>&);
+  operator WTF::PassRefPtr<WebCore::DeviceOrientation>() const;
+#endif
+
+ private:
   bool m_isNull;
   bool m_canProvideAlpha;
   double m_alpha;
