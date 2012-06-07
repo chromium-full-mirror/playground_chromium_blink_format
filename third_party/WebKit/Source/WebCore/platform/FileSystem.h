@@ -131,8 +131,6 @@ enum FileOpenMode { OpenForRead = 0, OpenForWrite };
 
 enum FileSeekOrigin { SeekFromBeginning = 0, SeekFromCurrent, SeekFromEnd };
 
-const double invalidTime = std::numeric_limits<double>::quiet_NaN();
-
 #if OS(WINDOWS)
 static const char PlatformFilePathSeparator = '\\';
 #else
