@@ -29,7 +29,7 @@
 #include "DFGDoubleFormatState.h"
 #include "DFGNodeFlags.h"
 #include "Operands.h"
-#include "PredictedType.h"
+#include "SpeculatedType.h"
 #include "VirtualRegister.h"
 #include <wtf/Platform.h>
 #include <wtf/UnionFind.h>
@@ -44,8 +44,8 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
 
   VariableAccessData()
       : m_local(static_cast<VirtualRegister>(std::numeric_limits<int>::min())),
-        m_prediction(PredictNone),
-        m_argumentAwarePrediction(PredictNone),
+        m_prediction(SpecNone),
+        m_argumentAwarePrediction(SpecNone),
         m_flags(0),
         m_doubleFormatState(EmptyDoubleFormatState),
         m_isCaptured(false),
@@ -55,8 +55,8 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
 
   VariableAccessData(VirtualRegister local, bool isCaptured)
       : m_local(local),
-        m_prediction(PredictNone),
-        m_argumentAwarePrediction(PredictNone),
+        m_prediction(SpecNone),
+        m_argumentAwarePrediction(SpecNone),
         m_flags(0),
         m_doubleFormatState(EmptyDoubleFormatState),
         m_isCaptured(isCaptured),
@@ -91,24 +91,24 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
 
   bool isArgumentsAlias() { return m_isArgumentsAlias; }
 
-  bool predict(PredictedType prediction) {
+  bool predict(SpeculatedType prediction) {
     VariableAccessData* self = find();
-    bool result = mergePrediction(self->m_prediction, prediction);
+    bool result = mergeSpeculation(self->m_prediction, prediction);
     if (result)
-      mergePrediction(m_argumentAwarePrediction, m_prediction);
+      mergeSpeculation(m_argumentAwarePrediction, m_prediction);
     return result;
   }
 
-  PredictedType nonUnifiedPrediction() { return m_prediction; }
+  SpeculatedType nonUnifiedPrediction() { return m_prediction; }
 
-  PredictedType prediction() { return find()->m_prediction; }
+  SpeculatedType prediction() { return find()->m_prediction; }
 
-  PredictedType argumentAwarePrediction() {
+  SpeculatedType argumentAwarePrediction() {
     return find()->m_argumentAwarePrediction;
   }
 
-  bool mergeArgumentAwarePrediction(PredictedType prediction) {
-    return mergePrediction(find()->m_argumentAwarePrediction, prediction);
+  bool mergeArgumentAwarePrediction(SpeculatedType prediction) {
+    return mergeSpeculation(find()->m_argumentAwarePrediction, prediction);
   }
 
   void clearVotes() {
@@ -135,12 +135,12 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
 
     // If the variable is not a number prediction, then this doesn't
     // make any sense.
-    if (!isNumberPrediction(prediction()))
+    if (!isNumberSpeculation(prediction()))
       return false;
 
     // If the variable is predicted to hold only doubles, then it's a
     // no-brainer: it should be formatted as a double.
-    if (isDoublePrediction(prediction()))
+    if (isDoubleSpeculation(prediction()))
       return true;
 
     // If the variable is known to be used as an integer, then be safe -
@@ -195,7 +195,7 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
     if (m_doubleFormatState != UsingDoubleFormat)
       return false;
 
-    return mergePrediction(m_prediction, PredictDouble);
+    return mergeSpeculation(m_prediction, SpecDouble);
   }
 
   NodeFlags flags() const { return m_flags; }
@@ -215,8 +215,8 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
   // usage for variable access nodes do be significant.
 
   VirtualRegister m_local;
-  PredictedType m_prediction;
-  PredictedType m_argumentAwarePrediction;
+  SpeculatedType m_prediction;
+  SpeculatedType m_argumentAwarePrediction;
   NodeFlags m_flags;
 
   float m_votes[2];

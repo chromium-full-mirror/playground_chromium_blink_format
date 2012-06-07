@@ -119,9 +119,9 @@ class ByteCodeParser {
                        Intrinsic,
                        int registerOffset,
                        int argumentCountIncludingThis,
-                       PredictedType prediction);
+                       SpeculatedType prediction);
   void handleGetById(int destinationOperand,
-                     PredictedType,
+                     SpeculatedType,
                      NodeIndex base,
                      unsigned identifierNumber,
                      const GetByIdStatus&);
@@ -138,7 +138,7 @@ class ByteCodeParser {
   template <PhiStackType stackType>
   void processPhiStack();
 
-  void fixVariableAccessPredictions();
+  void fixVariableAccessSpeculations();
   // Add spill locations to nodes.
   void allocateVirtualRegisters();
 
@@ -184,15 +184,15 @@ class ByteCodeParser {
     setDirect(m_inlineStackTop->remapOperand(operand), value, setMode);
   }
 
-  NodeIndex injectLazyOperandPrediction(NodeIndex nodeIndex) {
+  NodeIndex injectLazyOperandSpeculation(NodeIndex nodeIndex) {
     Node& node = m_graph[nodeIndex];
     ASSERT(node.op() == GetLocal);
     ASSERT(node.codeOrigin.bytecodeIndex == m_currentIndex);
-    PredictedType prediction = m_inlineStackTop->m_lazyOperands.prediction(
+    SpeculatedType prediction = m_inlineStackTop->m_lazyOperands.prediction(
         LazyOperandValueProfileKey(m_currentIndex, node.local()));
 #if DFG_ENABLE(DEBUG_VERBOSE)
     dataLog("Lazy operand [@%u, bc#%u, r%d] prediction: %s\n", nodeIndex,
-            m_currentIndex, node.local(), predictionToString(prediction));
+            m_currentIndex, node.local(), speculationToString(prediction));
 #endif
     node.variableAccessData()->predict(prediction);
     return nodeIndex;
@@ -216,7 +216,7 @@ class ByteCodeParser {
           VariableAccessData* variableAccessData =
               flushChild.variableAccessData();
           variableAccessData->mergeIsCaptured(isCaptured);
-          nodeIndex = injectLazyOperandPrediction(
+          nodeIndex = injectLazyOperandSpeculation(
               addToGraph(GetLocal, OpInfo(variableAccessData), nodeIndex));
           m_currentBlock->variablesAtTail.local(operand) = nodeIndex;
           return nodeIndex;
@@ -238,7 +238,7 @@ class ByteCodeParser {
         if (nodePtr->op() == GetLocal)
           nodeIndex = nodePtr->child1().index();
 
-        return injectLazyOperandPrediction(addToGraph(
+        return injectLazyOperandSpeculation(addToGraph(
             GetLocal, OpInfo(nodePtr->variableAccessData()), nodeIndex));
       }
 
@@ -257,7 +257,7 @@ class ByteCodeParser {
 
     NodeIndex phi = addToGraph(Phi, OpInfo(variableAccessData));
     m_localPhiStack.append(PhiStackEntry(m_currentBlock, phi, operand));
-    nodeIndex = injectLazyOperandPrediction(
+    nodeIndex = injectLazyOperandSpeculation(
         addToGraph(GetLocal, OpInfo(variableAccessData), phi));
     m_currentBlock->variablesAtTail.local(operand) = nodeIndex;
 
@@ -307,7 +307,7 @@ class ByteCodeParser {
           VariableAccessData* variableAccessData =
               flushChild.variableAccessData();
           variableAccessData->mergeIsCaptured(isCaptured);
-          nodeIndex = injectLazyOperandPrediction(
+          nodeIndex = injectLazyOperandSpeculation(
               addToGraph(GetLocal, OpInfo(variableAccessData), nodeIndex));
           m_currentBlock->variablesAtTail.argument(argument) = nodeIndex;
           return nodeIndex;
@@ -324,7 +324,7 @@ class ByteCodeParser {
         // We're getting an argument in the first basic block; link
         // the GetLocal to the SetArgument.
         ASSERT(nodePtr->local() == static_cast<VirtualRegister>(operand));
-        nodeIndex = injectLazyOperandPrediction(addToGraph(
+        nodeIndex = injectLazyOperandSpeculation(addToGraph(
             GetLocal, OpInfo(nodePtr->variableAccessData()), nodeIndex));
         m_currentBlock->variablesAtTail.argument(argument) = nodeIndex;
         return nodeIndex;
@@ -333,7 +333,7 @@ class ByteCodeParser {
       if (isCaptured) {
         if (nodePtr->op() == GetLocal)
           nodeIndex = nodePtr->child1().index();
-        return injectLazyOperandPrediction(addToGraph(
+        return injectLazyOperandSpeculation(addToGraph(
             GetLocal, OpInfo(nodePtr->variableAccessData()), nodeIndex));
       }
 
@@ -349,7 +349,7 @@ class ByteCodeParser {
 
     NodeIndex phi = addToGraph(Phi, OpInfo(variableAccessData));
     m_argumentPhiStack.append(PhiStackEntry(m_currentBlock, phi, argument));
-    nodeIndex = injectLazyOperandPrediction(
+    nodeIndex = injectLazyOperandSpeculation(
         addToGraph(GetLocal, OpInfo(variableAccessData), phi));
     m_currentBlock->variablesAtTail.argument(argument) = nodeIndex;
 
@@ -792,11 +792,11 @@ class ByteCodeParser {
                     NodeType op) {
     Instruction* putInstruction = currentInstruction + OPCODE_LENGTH(op_call);
 
-    PredictedType prediction = PredictNone;
+    SpeculatedType prediction = SpecNone;
     if (interpreter->getOpcodeID(putInstruction->u.opcode) ==
         op_call_put_result) {
       m_currentProfilingIndex = m_currentIndex + OPCODE_LENGTH(op_call);
-      prediction = getPrediction();
+      prediction = getSpeculation();
     }
 
     addVarArgChild(get(currentInstruction[1].u.operand));
@@ -818,26 +818,26 @@ class ByteCodeParser {
     return call;
   }
 
-  PredictedType getPredictionWithoutOSRExit(NodeIndex nodeIndex,
-                                            unsigned bytecodeIndex) {
+  SpeculatedType getSpeculationWithoutOSRExit(NodeIndex nodeIndex,
+                                              unsigned bytecodeIndex) {
     UNUSED_PARAM(nodeIndex);
 
-    PredictedType prediction =
+    SpeculatedType prediction =
         m_inlineStackTop->m_profiledBlock
             ->valueProfilePredictionForBytecodeOffset(bytecodeIndex);
 #if DFG_ENABLE(DEBUG_VERBOSE)
     dataLog("Dynamic [@%u, bc#%u] prediction: %s\n", nodeIndex, bytecodeIndex,
-            predictionToString(prediction));
+            speculationToString(prediction));
 #endif
 
     return prediction;
   }
 
-  PredictedType getPrediction(NodeIndex nodeIndex, unsigned bytecodeIndex) {
-    PredictedType prediction =
-        getPredictionWithoutOSRExit(nodeIndex, bytecodeIndex);
+  SpeculatedType getSpeculation(NodeIndex nodeIndex, unsigned bytecodeIndex) {
+    SpeculatedType prediction =
+        getSpeculationWithoutOSRExit(nodeIndex, bytecodeIndex);
 
-    if (prediction == PredictNone) {
+    if (prediction == SpecNone) {
       // We have no information about what values this node generates. Give up
       // on executing this code, since we're likely to do more damage than good.
       addToGraph(ForceOSRExit);
@@ -846,12 +846,13 @@ class ByteCodeParser {
     return prediction;
   }
 
-  PredictedType getPredictionWithoutOSRExit() {
-    return getPredictionWithoutOSRExit(m_graph.size(), m_currentProfilingIndex);
+  SpeculatedType getSpeculationWithoutOSRExit() {
+    return getSpeculationWithoutOSRExit(m_graph.size(),
+                                        m_currentProfilingIndex);
   }
 
-  PredictedType getPrediction() {
-    return getPrediction(m_graph.size(), m_currentProfilingIndex);
+  SpeculatedType getSpeculation() {
+    return getSpeculation(m_graph.size(), m_currentProfilingIndex);
   }
 
   NodeIndex makeSafe(NodeIndex nodeIndex) {
@@ -1108,7 +1109,7 @@ class ByteCodeParser {
 
     VirtualRegister m_returnValue;
 
-    // Predictions about variable types collected from the profiled code block,
+    // Speculations about variable types collected from the profiled code block,
     // which are based on OSR exit profiles that past DFG compilatins of this
     // code block had gathered.
     LazyOperandValueProfileParser m_lazyOperands;
@@ -1233,13 +1234,13 @@ void ByteCodeParser::handleCall(Interpreter* interpreter,
     int resultOperand = 0;  // make compiler happy
     unsigned nextOffset = m_currentIndex + OPCODE_LENGTH(op_call);
     Instruction* putInstruction = currentInstruction + OPCODE_LENGTH(op_call);
-    PredictedType prediction = PredictNone;
+    SpeculatedType prediction = SpecNone;
     if (interpreter->getOpcodeID(putInstruction->u.opcode) ==
         op_call_put_result) {
       resultOperand = putInstruction[1].u.operand;
       usesResult = true;
       m_currentProfilingIndex = nextOffset;
-      prediction = getPrediction();
+      prediction = getSpeculation();
       nextOffset += OPCODE_LENGTH(op_call_put_result);
     }
     JSFunction* expectedFunction;
@@ -1591,7 +1592,7 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
                                      Intrinsic intrinsic,
                                      int registerOffset,
                                      int argumentCountIncludingThis,
-                                     PredictedType prediction) {
+                                     SpeculatedType prediction) {
   switch (intrinsic) {
     case AbsIntrinsic: {
       if (argumentCountIncludingThis == 1) {  // Math.abs()
@@ -1664,7 +1665,7 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
         return false;
 
       int thisOperand = registerOffset + argumentToOperand(0);
-      if (!(m_graph[get(thisOperand)].prediction() & PredictString))
+      if (!(m_graph[get(thisOperand)].prediction() & SpecString))
         return false;
 
       int indexOperand = registerOffset + argumentToOperand(1);
@@ -1684,7 +1685,7 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
         return false;
 
       int thisOperand = registerOffset + argumentToOperand(0);
-      if (!(m_graph[get(thisOperand)].prediction() & PredictString))
+      if (!(m_graph[get(thisOperand)].prediction() & SpecString))
         return false;
 
       int indexOperand = registerOffset + argumentToOperand(1);
@@ -1733,7 +1734,7 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
 }
 
 void ByteCodeParser::handleGetById(int destinationOperand,
-                                   PredictedType prediction,
+                                   SpeculatedType prediction,
                                    NodeIndex base,
                                    unsigned identifierNumber,
                                    const GetByIdStatus& getByIdStatus) {
@@ -1743,7 +1744,7 @@ void ByteCodeParser::handleGetById(int destinationOperand,
 
     // The implementation of GetByOffset does not know to terminate speculative
     // execution if it doesn't have a prediction, so we do it manually.
-    if (prediction == PredictNone)
+    if (prediction == SpecNone)
       addToGraph(ForceOSRExit);
 
     addToGraph(CheckStructure,
@@ -2258,7 +2259,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       // === Property access operations ===
 
       case op_get_by_val: {
-        PredictedType prediction = getPrediction();
+        SpeculatedType prediction = getSpeculation();
 
         NodeIndex base = get(currentInstruction[2].u.operand);
         NodeIndex property = get(currentInstruction[3].u.operand);
@@ -2286,7 +2287,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         Instruction* getInstruction =
             currentInstruction + OPCODE_LENGTH(op_method_check);
 
-        PredictedType prediction = getPrediction();
+        SpeculatedType prediction = getSpeculation();
 
         ASSERT(interpreter->getOpcodeID(getInstruction->u.opcode) ==
                op_get_by_id);
@@ -2334,7 +2335,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         continue;
       }
       case op_get_scoped_var: {
-        PredictedType prediction = getPrediction();
+        SpeculatedType prediction = getSpeculation();
         int dst = currentInstruction[1].u.operand;
         int slot = currentInstruction[2].u.operand;
         int depth = currentInstruction[3].u.operand;
@@ -2353,7 +2354,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         NEXT_OPCODE(op_put_scoped_var);
       }
       case op_get_by_id: {
-        PredictedType prediction = getPredictionWithoutOSRExit();
+        SpeculatedType prediction = getSpeculationWithoutOSRExit();
 
         NodeIndex base = get(currentInstruction[2].u.operand);
         unsigned identifierNumber =
@@ -2479,7 +2480,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       }
 
       case op_get_global_var: {
-        PredictedType prediction = getPrediction();
+        SpeculatedType prediction = getSpeculation();
 
         NodeIndex getGlobalVar =
             addToGraph(GetGlobalVar,
@@ -2773,12 +2774,12 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         Instruction* putInstruction =
             currentInstruction + OPCODE_LENGTH(op_call_varargs);
 
-        PredictedType prediction = PredictNone;
+        SpeculatedType prediction = SpecNone;
         if (interpreter->getOpcodeID(putInstruction->u.opcode) ==
             op_call_put_result) {
           m_currentProfilingIndex =
               m_currentIndex + OPCODE_LENGTH(op_call_varargs);
-          prediction = getPrediction();
+          prediction = getSpeculation();
         }
 
         addToGraph(CheckArgumentsNotCreated);
@@ -2816,7 +2817,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         LAST_OPCODE(op_jneq_ptr);
 
       case op_resolve: {
-        PredictedType prediction = getPrediction();
+        SpeculatedType prediction = getSpeculation();
 
         unsigned identifier =
             m_inlineStackTop
@@ -2830,7 +2831,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       }
 
       case op_resolve_base: {
-        PredictedType prediction = getPrediction();
+        SpeculatedType prediction = getSpeculation();
 
         unsigned identifier =
             m_inlineStackTop
@@ -2846,7 +2847,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       }
 
       case op_resolve_global: {
-        PredictedType prediction = getPrediction();
+        SpeculatedType prediction = getSpeculation();
 
         NodeIndex resolve = addToGraph(
             ResolveGlobal, OpInfo(m_graph.m_resolveGlobalData.size()),
@@ -2935,7 +2936,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         m_graph.m_hasArguments = true;
         set(currentInstruction[1].u.operand,
             addToGraph(GetMyArgumentByValSafe, OpInfo(0),
-                       OpInfo(getPrediction()),
+                       OpInfo(getSpeculation()),
                        get(currentInstruction[3].u.operand)));
         NEXT_OPCODE(op_get_argument_by_val);
       }
@@ -3140,7 +3141,7 @@ void ByteCodeParser::processPhiStack() {
   }
 }
 
-void ByteCodeParser::fixVariableAccessPredictions() {
+void ByteCodeParser::fixVariableAccessSpeculations() {
   for (unsigned i = 0; i < m_graph.m_variableAccessData.size(); ++i) {
     VariableAccessData* data = &m_graph.m_variableAccessData[i];
     data->find()->predict(data->nonUnifiedPrediction());
@@ -3529,7 +3530,7 @@ bool ByteCodeParser::parse() {
       m_graph.m_blocks[blockIndex].clear();
   }
 
-  fixVariableAccessPredictions();
+  fixVariableAccessSpeculations();
 
   m_graph.m_preservedVars = m_preservedVars;
   m_graph.m_localVars = m_numLocals;

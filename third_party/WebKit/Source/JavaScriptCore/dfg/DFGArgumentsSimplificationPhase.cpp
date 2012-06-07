@@ -278,7 +278,7 @@ class ArgumentsSimplificationPhase : public Phase {
               break;
             }
 
-            if (!isActionableArrayPrediction(
+            if (!isActionableArraySpeculation(
                     m_graph[node.child1()].prediction()) ||
                 !m_graph[node.child2()].shouldSpeculateInteger()) {
               observeBadArgumentsUses(node);
@@ -491,7 +491,7 @@ class ArgumentsSimplificationPhase : public Phase {
                 !m_graph[node.child2()].prediction())
               break;
 
-            if (!isActionableArrayPrediction(
+            if (!isActionableArraySpeculation(
                     m_graph[node.child1()].prediction()) ||
                 !m_graph[node.child2()].shouldSpeculateInteger())
               break;

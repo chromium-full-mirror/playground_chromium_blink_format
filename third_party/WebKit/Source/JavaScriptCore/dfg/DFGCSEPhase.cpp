@@ -538,9 +538,9 @@ class CSEPhase : public Phase {
       Node& node = m_graph[index];
       switch (node.op()) {
         case GetIndexedPropertyStorage: {
-          PredictedType basePrediction = m_graph[node.child2()].prediction();
+          SpeculatedType basePrediction = m_graph[node.child2()].prediction();
           bool nodeHasIntegerIndexPrediction =
-              !(!(basePrediction & PredictInt32) && basePrediction);
+              !(!(basePrediction & SpecInt32) && basePrediction);
           if (node.child1() == child1 &&
               hasIntegerIndexPrediction == nodeHasIntegerIndexPrediction)
             return index;
@@ -558,7 +558,7 @@ class CSEPhase : public Phase {
           break;
 
         case PutByVal:
-          if (isFixedIndexedStorageObjectPrediction(
+          if (isFixedIndexedStorageObjectSpeculation(
                   m_graph[node.child1()].prediction()) &&
               m_graph.byValIsPure(node))
             break;
@@ -923,13 +923,13 @@ class CSEPhase : public Phase {
           } else {
             if (variableAccessData->shouldUseDoubleFormat())
               break;
-            PredictedType prediction =
+            SpeculatedType prediction =
                 variableAccessData->argumentAwarePrediction();
-            if (isInt32Prediction(prediction))
+            if (isInt32Speculation(prediction))
               break;
-            if (isArrayPrediction(prediction))
+            if (isArraySpeculation(prediction))
               break;
-            if (isBooleanPrediction(prediction))
+            if (isBooleanSpeculation(prediction))
               break;
           }
         } else {
@@ -1042,9 +1042,9 @@ class CSEPhase : public Phase {
         break;
 
       case GetIndexedPropertyStorage: {
-        PredictedType basePrediction = m_graph[node.child2()].prediction();
+        SpeculatedType basePrediction = m_graph[node.child2()].prediction();
         bool nodeHasIntegerIndexPrediction =
-            !(!(basePrediction & PredictInt32) && basePrediction);
+            !(!(basePrediction & SpecInt32) && basePrediction);
         setReplacement(getIndexedPropertyStorageLoadElimination(
             node.child1().index(), nodeHasIntegerIndexPrediction));
         break;

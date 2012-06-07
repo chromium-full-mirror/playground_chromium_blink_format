@@ -1155,7 +1155,7 @@ GPRReg SpeculativeJIT::fillSpeculateIntInternal(NodeIndex nodeIndex,
 #if DFG_ENABLE(DEBUG_VERBOSE)
   dataLog("SpecInt@%d   ", nodeIndex);
 #endif
-  PredictedType type = m_state.forNode(nodeIndex).m_type;
+  SpeculatedType type = m_state.forNode(nodeIndex).m_type;
   Node& node = at(nodeIndex);
   VirtualRegister virtualRegister = node.virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
@@ -1216,7 +1216,7 @@ GPRReg SpeculativeJIT::fillSpeculateIntInternal(NodeIndex nodeIndex,
       // Check the value is an integer.
       GPRReg gpr = info.gpr();
       m_gprs.lock(gpr);
-      if (!isInt32Prediction(type))
+      if (!isInt32Speculation(type))
         speculationCheck(BadType, JSValueRegs(gpr), nodeIndex,
                          m_jit.branchPtr(MacroAssembler::Below, gpr,
                                          GPRInfo::tagTypeNumberRegister));
@@ -1307,7 +1307,7 @@ FPRReg SpeculativeJIT::fillSpeculateDouble(NodeIndex nodeIndex) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
   dataLog("SpecDouble@%d   ", nodeIndex);
 #endif
-  PredictedType type = m_state.forNode(nodeIndex).m_type;
+  SpeculatedType type = m_state.forNode(nodeIndex).m_type;
   Node& node = at(nodeIndex);
   VirtualRegister virtualRegister = node.virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
@@ -1400,7 +1400,7 @@ FPRReg SpeculativeJIT::fillSpeculateDouble(NodeIndex nodeIndex) {
           m_jit.branchPtr(MacroAssembler::AboveOrEqual, jsValueGpr,
                           GPRInfo::tagTypeNumberRegister);
 
-      if (!isNumberPrediction(type))
+      if (!isNumberSpeculation(type))
         speculationCheck(BadType, JSValueRegs(jsValueGpr), nodeIndex,
                          m_jit.branchTestPtr(MacroAssembler::Zero, jsValueGpr,
                                              GPRInfo::tagTypeNumberRegister));
@@ -1469,7 +1469,7 @@ GPRReg SpeculativeJIT::fillSpeculateCell(NodeIndex nodeIndex) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
   dataLog("SpecCell@%d   ", nodeIndex);
 #endif
-  PredictedType type = m_state.forNode(nodeIndex).m_type;
+  SpeculatedType type = m_state.forNode(nodeIndex).m_type;
   Node& node = at(nodeIndex);
   VirtualRegister virtualRegister = node.virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
@@ -1500,7 +1500,7 @@ GPRReg SpeculativeJIT::fillSpeculateCell(NodeIndex nodeIndex) {
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), gpr);
 
       info.fillJSValue(gpr, DataFormatJS);
-      if (!isCellPrediction(type))
+      if (!isCellSpeculation(type))
         speculationCheck(BadType, JSValueRegs(gpr), nodeIndex,
                          m_jit.branchTestPtr(MacroAssembler::NonZero, gpr,
                                              GPRInfo::tagMaskRegister));
@@ -1518,7 +1518,7 @@ GPRReg SpeculativeJIT::fillSpeculateCell(NodeIndex nodeIndex) {
     case DataFormatJS: {
       GPRReg gpr = info.gpr();
       m_gprs.lock(gpr);
-      if (!isCellPrediction(type))
+      if (!isCellSpeculation(type))
         speculationCheck(BadType, JSValueRegs(gpr), nodeIndex,
                          m_jit.branchTestPtr(MacroAssembler::NonZero, gpr,
                                              GPRInfo::tagMaskRegister));
@@ -1548,7 +1548,7 @@ GPRReg SpeculativeJIT::fillSpeculateBoolean(NodeIndex nodeIndex) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
   dataLog("SpecBool@%d   ", nodeIndex);
 #endif
-  PredictedType type = m_state.forNode(nodeIndex).m_type;
+  SpeculatedType type = m_state.forNode(nodeIndex).m_type;
   Node& node = at(nodeIndex);
   VirtualRegister virtualRegister = node.virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
@@ -1580,7 +1580,7 @@ GPRReg SpeculativeJIT::fillSpeculateBoolean(NodeIndex nodeIndex) {
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), gpr);
 
       info.fillJSValue(gpr, DataFormatJS);
-      if (!isBooleanPrediction(type)) {
+      if (!isBooleanSpeculation(type)) {
         m_jit.xorPtr(TrustedImm32(static_cast<int32_t>(ValueFalse)), gpr);
         speculationCheck(
             BadType, JSValueRegs(gpr), nodeIndex,
@@ -1603,7 +1603,7 @@ GPRReg SpeculativeJIT::fillSpeculateBoolean(NodeIndex nodeIndex) {
     case DataFormatJS: {
       GPRReg gpr = info.gpr();
       m_gprs.lock(gpr);
-      if (!isBooleanPrediction(type)) {
+      if (!isBooleanSpeculation(type)) {
         m_jit.xorPtr(TrustedImm32(static_cast<int32_t>(ValueFalse)), gpr);
         speculationCheck(
             BadType, JSValueRegs(gpr), nodeIndex,
@@ -1657,9 +1657,10 @@ JITCompiler::Jump SpeculativeJIT::convertToDouble(GPRReg value,
   return notNumber;
 }
 
-void SpeculativeJIT::compileObjectEquality(Node& node,
-                                           const ClassInfo* classInfo,
-                                           PredictionChecker predictionCheck) {
+void SpeculativeJIT::compileObjectEquality(
+    Node& node,
+    const ClassInfo* classInfo,
+    SpeculatedTypeChecker speculatedTypeChecker) {
   SpeculateCellOperand op1(this, node.child1());
   SpeculateCellOperand op2(this, node.child2());
   GPRTemporary result(this, op1);
@@ -1668,13 +1669,13 @@ void SpeculativeJIT::compileObjectEquality(Node& node,
   GPRReg op2GPR = op2.gpr();
   GPRReg resultGPR = result.gpr();
 
-  if (!predictionCheck(m_state.forNode(node.child1()).m_type))
+  if (!speculatedTypeChecker(m_state.forNode(node.child1()).m_type))
     speculationCheck(BadType, JSValueRegs(op1GPR), node.child1().index(),
                      m_jit.branchPtr(MacroAssembler::NotEqual,
                                      MacroAssembler::Address(
                                          op1GPR, JSCell::classInfoOffset()),
                                      MacroAssembler::TrustedImmPtr(classInfo)));
-  if (!predictionCheck(m_state.forNode(node.child2()).m_type))
+  if (!speculatedTypeChecker(m_state.forNode(node.child2()).m_type))
     speculationCheck(BadType, JSValueRegs(op2GPR), node.child2().index(),
                      m_jit.branchPtr(MacroAssembler::NotEqual,
                                      MacroAssembler::Address(
@@ -1696,7 +1697,7 @@ void SpeculativeJIT::compileObjectToObjectOrOtherEquality(
     Edge leftChild,
     Edge rightChild,
     const ClassInfo* classInfo,
-    PredictionChecker predictionCheck) {
+    SpeculatedTypeChecker speculatedTypeChecker) {
   SpeculateCellOperand op1(this, leftChild);
   JSValueOperand op2(this, rightChild);
   GPRTemporary result(this);
@@ -1705,7 +1706,7 @@ void SpeculativeJIT::compileObjectToObjectOrOtherEquality(
   GPRReg op2GPR = op2.gpr();
   GPRReg resultGPR = result.gpr();
 
-  if (!predictionCheck(m_state.forNode(leftChild).m_type)) {
+  if (!speculatedTypeChecker(m_state.forNode(leftChild).m_type)) {
     speculationCheck(BadType, JSValueRegs(op1GPR), leftChild.index(),
                      m_jit.branchPtr(MacroAssembler::NotEqual,
                                      MacroAssembler::Address(
@@ -1724,10 +1725,10 @@ void SpeculativeJIT::compileObjectToObjectOrOtherEquality(
   // tell us that the
   // proof, when filtered on cell, demonstrates that we have an object of the
   // desired type
-  // (predictionCheck() will test for FinalObject or Array, currently), then we
+  // (speculationCheck() will test for FinalObject or Array, currently), then we
   // can skip the
   // speculation.
-  if (!predictionCheck(m_state.forNode(rightChild).m_type & PredictCell)) {
+  if (!speculatedTypeChecker(m_state.forNode(rightChild).m_type & SpecCell)) {
     speculationCheck(BadType, JSValueRegs(op2GPR), rightChild.index(),
                      m_jit.branchPtr(MacroAssembler::NotEqual,
                                      MacroAssembler::Address(
@@ -1749,7 +1750,7 @@ void SpeculativeJIT::compileObjectToObjectOrOtherEquality(
   // We know that within this branch, rightChild must not be a cell. Check if
   // that is enough to
   // prove that it is either null or undefined.
-  if (!isOtherPrediction(m_state.forNode(rightChild).m_type & ~PredictCell)) {
+  if (!isOtherSpeculation(m_state.forNode(rightChild).m_type & ~SpecCell)) {
     m_jit.move(op2GPR, resultGPR);
     m_jit.andPtr(MacroAssembler::TrustedImm32(~TagBitUndefined), resultGPR);
 
@@ -1774,7 +1775,7 @@ void SpeculativeJIT::compilePeepHoleObjectToObjectOrOtherEquality(
     Edge rightChild,
     NodeIndex branchNodeIndex,
     const ClassInfo* classInfo,
-    PredictionChecker predictionCheck) {
+    SpeculatedTypeChecker speculatedTypeChecker) {
   Node& branchNode = at(branchNodeIndex);
   BlockIndex taken = branchNode.takenBlockIndex();
   BlockIndex notTaken = branchNode.notTakenBlockIndex();
@@ -1787,7 +1788,7 @@ void SpeculativeJIT::compilePeepHoleObjectToObjectOrOtherEquality(
   GPRReg op2GPR = op2.gpr();
   GPRReg resultGPR = result.gpr();
 
-  if (!predictionCheck(m_state.forNode(leftChild).m_type)) {
+  if (!speculatedTypeChecker(m_state.forNode(leftChild).m_type)) {
     speculationCheck(BadType, JSValueRegs(op1GPR), leftChild.index(),
                      m_jit.branchPtr(MacroAssembler::NotEqual,
                                      MacroAssembler::Address(
@@ -1806,10 +1807,10 @@ void SpeculativeJIT::compilePeepHoleObjectToObjectOrOtherEquality(
   // tell us that the
   // proof, when filtered on cell, demonstrates that we have an object of the
   // desired type
-  // (predictionCheck() will test for FinalObject or Array, currently), then we
+  // (speculationCheck() will test for FinalObject or Array, currently), then we
   // can skip the
   // speculation.
-  if (!predictionCheck(m_state.forNode(rightChild).m_type & PredictCell)) {
+  if (!speculatedTypeChecker(m_state.forNode(rightChild).m_type & SpecCell)) {
     speculationCheck(BadType, JSValueRegs(op2GPR), rightChild.index(),
                      m_jit.branchPtr(MacroAssembler::NotEqual,
                                      MacroAssembler::Address(
@@ -1827,7 +1828,7 @@ void SpeculativeJIT::compilePeepHoleObjectToObjectOrOtherEquality(
   // We know that within this branch, rightChild must not be a cell. Check if
   // that is enough to
   // prove that it is either null or undefined.
-  if (isOtherPrediction(m_state.forNode(rightChild).m_type & ~PredictCell))
+  if (isOtherSpeculation(m_state.forNode(rightChild).m_type & ~SpecCell))
     rightNotCell.link(&m_jit);
   else {
     jump(notTaken, ForceJump);
@@ -1932,15 +1933,15 @@ void SpeculativeJIT::compileObjectOrOtherLogicalNot(Edge nodeUse,
 
 void SpeculativeJIT::compileLogicalNot(Node& node) {
   if (at(node.child1()).shouldSpeculateFinalObjectOrOther()) {
-    compileObjectOrOtherLogicalNot(
-        node.child1(), &JSFinalObject::s_info,
-        !isFinalObjectOrOtherPrediction(m_state.forNode(node.child1()).m_type));
+    compileObjectOrOtherLogicalNot(node.child1(), &JSFinalObject::s_info,
+                                   !isFinalObjectOrOtherSpeculation(
+                                       m_state.forNode(node.child1()).m_type));
     return;
   }
   if (at(node.child1()).shouldSpeculateArrayOrOther()) {
     compileObjectOrOtherLogicalNot(
         node.child1(), &JSArray::s_info,
-        !isArrayOrOtherPrediction(m_state.forNode(node.child1()).m_type));
+        !isArrayOrOtherSpeculation(m_state.forNode(node.child1()).m_type));
     return;
   }
   if (at(node.child1()).shouldSpeculateInteger()) {
@@ -1965,9 +1966,9 @@ void SpeculativeJIT::compileLogicalNot(Node& node) {
     return;
   }
 
-  PredictedType prediction = m_jit.getPrediction(node.child1());
-  if (isBooleanPrediction(prediction)) {
-    if (isBooleanPrediction(m_state.forNode(node.child1()).m_type)) {
+  SpeculatedType prediction = m_jit.getSpeculation(node.child1());
+  if (isBooleanSpeculation(prediction)) {
+    if (isBooleanSpeculation(m_state.forNode(node.child1()).m_type)) {
       SpeculateBooleanOperand value(this, node.child1());
       GPRTemporary result(this, value);
 
@@ -2057,13 +2058,14 @@ void SpeculativeJIT::emitBranch(Node& node) {
   BlockIndex notTaken = node.notTakenBlockIndex();
 
   if (at(node.child1()).shouldSpeculateFinalObjectOrOther()) {
-    emitObjectOrOtherBranch(
-        node.child1(), taken, notTaken, &JSFinalObject::s_info,
-        !isFinalObjectOrOtherPrediction(m_state.forNode(node.child1()).m_type));
+    emitObjectOrOtherBranch(node.child1(), taken, notTaken,
+                            &JSFinalObject::s_info,
+                            !isFinalObjectOrOtherSpeculation(
+                                m_state.forNode(node.child1()).m_type));
   } else if (at(node.child1()).shouldSpeculateArrayOrOther()) {
     emitObjectOrOtherBranch(
         node.child1(), taken, notTaken, &JSArray::s_info,
-        !isArrayOrOtherPrediction(m_state.forNode(node.child1()).m_type));
+        !isArrayOrOtherSpeculation(m_state.forNode(node.child1()).m_type));
   } else if (at(node.child1()).shouldSpeculateNumber()) {
     if (at(node.child1()).shouldSpeculateInteger()) {
       bool invert = false;
@@ -2092,10 +2094,10 @@ void SpeculativeJIT::emitBranch(Node& node) {
     GPRReg valueGPR = value.gpr();
 
     bool predictBoolean =
-        isBooleanPrediction(m_jit.getPrediction(node.child1()));
+        isBooleanSpeculation(m_jit.getSpeculation(node.child1()));
 
     if (predictBoolean) {
-      if (isBooleanPrediction(m_state.forNode(node.child1()).m_type)) {
+      if (isBooleanSpeculation(m_state.forNode(node.child1()).m_type)) {
         MacroAssembler::ResultCondition condition = MacroAssembler::NonZero;
 
         if (taken == nextBlock()) {
@@ -2177,11 +2179,11 @@ void SpeculativeJIT::compile(Node& node) {
       break;
 
     case GetLocal: {
-      PredictedType prediction = node.variableAccessData()->prediction();
+      SpeculatedType prediction = node.variableAccessData()->prediction();
       AbstractValue& value = block()->valuesAtHead.operand(node.local());
 
       // If we have no prediction for this local, then don't attempt to compile.
-      if (prediction == PredictNone) {
+      if (prediction == SpecNone) {
         terminateSpeculativeExecution(InadequateCoverage, JSValueRegs(),
                                       NoNode);
         break;
@@ -2206,7 +2208,7 @@ void SpeculativeJIT::compile(Node& node) {
           break;
         }
 
-        if (isInt32Prediction(value.m_type)) {
+        if (isInt32Speculation(value.m_type)) {
           GPRTemporary result(this);
           m_jit.load32(JITCompiler::payloadFor(node.local()), result.gpr());
 
@@ -2233,9 +2235,9 @@ void SpeculativeJIT::compile(Node& node) {
       DataFormat format;
       if (node.variableAccessData()->isCaptured())
         format = DataFormatJS;
-      else if (isCellPrediction(value.m_type))
+      else if (isCellSpeculation(value.m_type))
         format = DataFormatJSCell;
-      else if (isBooleanPrediction(value.m_type))
+      else if (isBooleanSpeculation(value.m_type))
         format = DataFormatJSBoolean;
       else
         format = DataFormatJS;
@@ -2306,9 +2308,9 @@ void SpeculativeJIT::compile(Node& node) {
           break;
         }
 
-        PredictedType predictedType =
+        SpeculatedType predictedType =
             node.variableAccessData()->argumentAwarePrediction();
-        if (isInt32Prediction(predictedType)) {
+        if (isInt32Speculation(predictedType)) {
           SpeculateIntegerOperand value(this, node.child1());
           m_jit.store32(value.gpr(), JITCompiler::payloadFor(node.local()));
           noResult(m_compileIndex);
@@ -2316,10 +2318,10 @@ void SpeculativeJIT::compile(Node& node) {
               ValueSource(Int32InRegisterFile);
           break;
         }
-        if (isArrayPrediction(predictedType)) {
+        if (isArraySpeculation(predictedType)) {
           SpeculateCellOperand cell(this, node.child1());
           GPRReg cellGPR = cell.gpr();
-          if (!isArrayPrediction(m_state.forNode(node.child1()).m_type))
+          if (!isArraySpeculation(m_state.forNode(node.child1()).m_type))
             speculationCheck(
                 BadType, JSValueRegs(cellGPR), node.child1(),
                 m_jit.branchPtr(
@@ -2332,7 +2334,7 @@ void SpeculativeJIT::compile(Node& node) {
               ValueSource(CellInRegisterFile);
           break;
         }
-        if (isBooleanPrediction(predictedType)) {
+        if (isBooleanSpeculation(predictedType)) {
           SpeculateBooleanOperand boolean(this, node.child1());
           m_jit.storePtr(boolean.gpr(), JITCompiler::addressFor(node.local()));
           noResult(m_compileIndex);
@@ -2440,7 +2442,7 @@ void SpeculativeJIT::compile(Node& node) {
     }
 
     case CheckNumber: {
-      if (!isNumberPrediction(m_state.forNode(node.child1()).m_type)) {
+      if (!isNumberSpeculation(m_state.forNode(node.child1()).m_type)) {
         JSValueOperand op1(this, node.child1());
         JITCompiler::Jump isInteger =
             m_jit.branchPtr(MacroAssembler::AboveOrEqual, op1.gpr(),
@@ -2667,7 +2669,7 @@ void SpeculativeJIT::compile(Node& node) {
       }
 
       if (!at(node.child2()).shouldSpeculateInteger() ||
-          !isActionableArrayPrediction(at(node.child1()).prediction())) {
+          !isActionableArraySpeculation(at(node.child1()).prediction())) {
         JSValueOperand base(this, node.child1());
         JSValueOperand property(this, node.child2());
         GPRReg baseGPR = base.gpr();
@@ -2688,7 +2690,7 @@ void SpeculativeJIT::compile(Node& node) {
         break;
       }
 
-      if (at(node.child1()).prediction() == PredictString) {
+      if (at(node.child1()).prediction() == SpecString) {
         compileGetByValOnString(node);
         if (!m_compileOkay)
           return;
@@ -2698,7 +2700,7 @@ void SpeculativeJIT::compile(Node& node) {
       if (at(node.child1()).shouldSpeculateInt8Array()) {
         compileGetByValOnIntTypedArray(
             m_jit.globalData()->int8ArrayDescriptor(), node, sizeof(int8_t),
-            isInt8ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isInt8ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks,
             SignedTypedArray);
@@ -2710,7 +2712,7 @@ void SpeculativeJIT::compile(Node& node) {
       if (at(node.child1()).shouldSpeculateInt16Array()) {
         compileGetByValOnIntTypedArray(
             m_jit.globalData()->int16ArrayDescriptor(), node, sizeof(int16_t),
-            isInt16ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isInt16ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks,
             SignedTypedArray);
@@ -2722,7 +2724,7 @@ void SpeculativeJIT::compile(Node& node) {
       if (at(node.child1()).shouldSpeculateInt32Array()) {
         compileGetByValOnIntTypedArray(
             m_jit.globalData()->int32ArrayDescriptor(), node, sizeof(int32_t),
-            isInt32ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isInt32ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks,
             SignedTypedArray);
@@ -2734,7 +2736,7 @@ void SpeculativeJIT::compile(Node& node) {
       if (at(node.child1()).shouldSpeculateUint8Array()) {
         compileGetByValOnIntTypedArray(
             m_jit.globalData()->uint8ArrayDescriptor(), node, sizeof(uint8_t),
-            isUint8ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isUint8ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks,
             UnsignedTypedArray);
@@ -2746,10 +2748,10 @@ void SpeculativeJIT::compile(Node& node) {
       if (at(node.child1()).shouldSpeculateUint8ClampedArray()) {
         compileGetByValOnIntTypedArray(
             m_jit.globalData()->uint8ClampedArrayDescriptor(), node,
-            sizeof(uint8_t),
-            isUint8ClampedArrayPrediction(m_state.forNode(node.child1()).m_type)
-                ? NoTypedArrayTypeSpecCheck
-                : AllTypedArraySpecChecks,
+            sizeof(uint8_t), isUint8ClampedArraySpeculation(
+                                 m_state.forNode(node.child1()).m_type)
+                                 ? NoTypedArrayTypeSpecCheck
+                                 : AllTypedArraySpecChecks,
             UnsignedTypedArray);
         if (!m_compileOkay)
           return;
@@ -2759,7 +2761,7 @@ void SpeculativeJIT::compile(Node& node) {
       if (at(node.child1()).shouldSpeculateUint16Array()) {
         compileGetByValOnIntTypedArray(
             m_jit.globalData()->uint16ArrayDescriptor(), node, sizeof(uint16_t),
-            isUint16ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isUint16ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks,
             UnsignedTypedArray);
@@ -2771,7 +2773,7 @@ void SpeculativeJIT::compile(Node& node) {
       if (at(node.child1()).shouldSpeculateUint32Array()) {
         compileGetByValOnIntTypedArray(
             m_jit.globalData()->uint32ArrayDescriptor(), node, sizeof(uint32_t),
-            isUint32ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isUint32ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks,
             UnsignedTypedArray);
@@ -2783,7 +2785,7 @@ void SpeculativeJIT::compile(Node& node) {
       if (at(node.child1()).shouldSpeculateFloat32Array()) {
         compileGetByValOnFloatTypedArray(
             m_jit.globalData()->float32ArrayDescriptor(), node, sizeof(float),
-            isFloat32ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isFloat32ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks);
         if (!m_compileOkay)
@@ -2794,7 +2796,7 @@ void SpeculativeJIT::compile(Node& node) {
       if (at(node.child1()).shouldSpeculateFloat64Array()) {
         compileGetByValOnFloatTypedArray(
             m_jit.globalData()->float64ArrayDescriptor(), node, sizeof(double),
-            isFloat64ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isFloat64ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks);
         if (!m_compileOkay)
@@ -2815,7 +2817,7 @@ void SpeculativeJIT::compile(Node& node) {
       if (!m_compileOkay)
         return;
 
-      if (!isArrayPrediction(m_state.forNode(node.child1()).m_type))
+      if (!isArraySpeculation(m_state.forNode(node.child1()).m_type))
         speculationCheck(
             BadType, JSValueRegs(baseReg), node.child1(),
             m_jit.branchPtr(
@@ -2853,7 +2855,8 @@ void SpeculativeJIT::compile(Node& node) {
       }
 
       if (!at(node.child2()).shouldSpeculateInteger() ||
-          !isActionableMutableArrayPrediction(at(node.child1()).prediction())) {
+          !isActionableMutableArraySpeculation(
+              at(node.child1()).prediction())) {
         JSValueOperand arg1(this, node.child1());
         JSValueOperand arg2(this, node.child2());
         JSValueOperand arg3(this, node.child3());
@@ -2889,7 +2892,7 @@ void SpeculativeJIT::compile(Node& node) {
         if (!m_compileOkay)
           return;
 
-        if (!isArgumentsPrediction(m_state.forNode(node.child1()).m_type)) {
+        if (!isArgumentsSpeculation(m_state.forNode(node.child1()).m_type)) {
           speculationCheck(
               BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
               m_jit.branchPtr(
@@ -2939,7 +2942,7 @@ void SpeculativeJIT::compile(Node& node) {
         compilePutByValForIntTypedArray(
             m_jit.globalData()->int8ArrayDescriptor(), base.gpr(),
             property.gpr(), node, sizeof(int8_t),
-            isInt8ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isInt8ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks,
             SignedTypedArray);
@@ -2952,7 +2955,7 @@ void SpeculativeJIT::compile(Node& node) {
         compilePutByValForIntTypedArray(
             m_jit.globalData()->int16ArrayDescriptor(), base.gpr(),
             property.gpr(), node, sizeof(int16_t),
-            isInt16ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isInt16ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks,
             SignedTypedArray);
@@ -2965,7 +2968,7 @@ void SpeculativeJIT::compile(Node& node) {
         compilePutByValForIntTypedArray(
             m_jit.globalData()->int32ArrayDescriptor(), base.gpr(),
             property.gpr(), node, sizeof(int32_t),
-            isInt32ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isInt32ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks,
             SignedTypedArray);
@@ -2978,7 +2981,7 @@ void SpeculativeJIT::compile(Node& node) {
         compilePutByValForIntTypedArray(
             m_jit.globalData()->uint8ArrayDescriptor(), base.gpr(),
             property.gpr(), node, sizeof(uint8_t),
-            isUint8ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isUint8ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks,
             UnsignedTypedArray);
@@ -2991,7 +2994,8 @@ void SpeculativeJIT::compile(Node& node) {
         compilePutByValForIntTypedArray(
             m_jit.globalData()->uint8ClampedArrayDescriptor(), base.gpr(),
             property.gpr(), node, sizeof(uint8_t),
-            isUint8ClampedArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isUint8ClampedArraySpeculation(
+                m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks,
             UnsignedTypedArray, ClampRounding);
@@ -3002,7 +3006,7 @@ void SpeculativeJIT::compile(Node& node) {
         compilePutByValForIntTypedArray(
             m_jit.globalData()->uint16ArrayDescriptor(), base.gpr(),
             property.gpr(), node, sizeof(uint16_t),
-            isUint16ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isUint16ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks,
             UnsignedTypedArray);
@@ -3015,7 +3019,7 @@ void SpeculativeJIT::compile(Node& node) {
         compilePutByValForIntTypedArray(
             m_jit.globalData()->uint32ArrayDescriptor(), base.gpr(),
             property.gpr(), node, sizeof(uint32_t),
-            isUint32ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isUint32ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks,
             UnsignedTypedArray);
@@ -3028,7 +3032,7 @@ void SpeculativeJIT::compile(Node& node) {
         compilePutByValForFloatTypedArray(
             m_jit.globalData()->float32ArrayDescriptor(), base.gpr(),
             property.gpr(), node, sizeof(float),
-            isFloat32ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isFloat32ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks);
         if (!m_compileOkay)
@@ -3040,7 +3044,7 @@ void SpeculativeJIT::compile(Node& node) {
         compilePutByValForFloatTypedArray(
             m_jit.globalData()->float64ArrayDescriptor(), base.gpr(),
             property.gpr(), node, sizeof(double),
-            isFloat64ArrayPrediction(m_state.forNode(node.child1()).m_type)
+            isFloat64ArraySpeculation(m_state.forNode(node.child1()).m_type)
                 ? NoTypedArrayTypeSpecCheck
                 : AllTypedArraySpecChecks);
         if (!m_compileOkay)
@@ -3068,7 +3072,7 @@ void SpeculativeJIT::compile(Node& node) {
       // Check that base is an array, and that property is contained within
       // m_vector (< m_vectorLength).
       // If we have predicted the base to be type array, we can skip the check.
-      if (!isArrayPrediction(m_state.forNode(node.child1()).m_type))
+      if (!isArraySpeculation(m_state.forNode(node.child1()).m_type))
         speculationCheck(
             BadType, JSValueRegs(baseReg), node.child1(),
             m_jit.branchPtr(
@@ -3139,7 +3143,7 @@ void SpeculativeJIT::compile(Node& node) {
       }
 
       ASSERT(
-          isActionableMutableArrayPrediction(at(node.child1()).prediction()));
+          isActionableMutableArraySpeculation(at(node.child1()).prediction()));
       ASSERT(at(node.child2()).shouldSpeculateInteger());
 
       SpeculateCellOperand base(this, node.child1());
@@ -3322,7 +3326,7 @@ void SpeculativeJIT::compile(Node& node) {
       writeBarrier(baseGPR, valueGPR, node.child2(),
                    WriteBarrierForPropertyAccess, storageGPR, storageLengthGPR);
 
-      if (!isArrayPrediction(m_state.forNode(node.child1()).m_type))
+      if (!isArraySpeculation(m_state.forNode(node.child1()).m_type))
         speculationCheck(
             BadType, JSValueRegs(baseGPR), node.child1(),
             m_jit.branchPtr(
@@ -3379,7 +3383,7 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg storageGPR = storage.gpr();
       GPRReg storageLengthGPR = storageLength.gpr();
 
-      if (!isArrayPrediction(m_state.forNode(node.child1()).m_type))
+      if (!isArraySpeculation(m_state.forNode(node.child1()).m_type))
         speculationCheck(
             BadType, JSValueRegs(baseGPR), node.child1(),
             m_jit.branchPtr(
@@ -3534,7 +3538,7 @@ void SpeculativeJIT::compile(Node& node) {
       op1.use();
 
       if (!(m_state.forNode(node.child1()).m_type &
-            ~(PredictNumber | PredictBoolean)))
+            ~(SpecNumber | SpecBoolean)))
         m_jit.move(op1GPR, resultGPR);
       else {
         MacroAssembler::Jump alreadyPrimitive = m_jit.branchTestPtr(
@@ -3657,7 +3661,7 @@ void SpeculativeJIT::compile(Node& node) {
     }
 
     case ConvertThis: {
-      if (isObjectPrediction(m_state.forNode(node.child1()).m_type)) {
+      if (isObjectSpeculation(m_state.forNode(node.child1()).m_type)) {
         SpeculateCellOperand thisValue(this, node.child1());
         GPRTemporary result(this, thisValue);
         m_jit.move(thisValue.gpr(), result.gpr());
@@ -3665,13 +3669,13 @@ void SpeculativeJIT::compile(Node& node) {
         break;
       }
 
-      if (isOtherPrediction(at(node.child1()).prediction())) {
+      if (isOtherSpeculation(at(node.child1()).prediction())) {
         JSValueOperand thisValue(this, node.child1());
         GPRTemporary scratch(this, thisValue);
         GPRReg thisValueGPR = thisValue.gpr();
         GPRReg scratchGPR = scratch.gpr();
 
-        if (!isOtherPrediction(m_state.forNode(node.child1()).m_type)) {
+        if (!isOtherSpeculation(m_state.forNode(node.child1()).m_type)) {
           m_jit.move(thisValueGPR, scratchGPR);
           m_jit.andPtr(MacroAssembler::TrustedImm32(~TagBitUndefined),
                        scratchGPR);
@@ -3689,13 +3693,13 @@ void SpeculativeJIT::compile(Node& node) {
         break;
       }
 
-      if (isObjectPrediction(at(node.child1()).prediction())) {
+      if (isObjectSpeculation(at(node.child1()).prediction())) {
         SpeculateCellOperand thisValue(this, node.child1());
         GPRTemporary result(this, thisValue);
         GPRReg thisValueGPR = thisValue.gpr();
         GPRReg resultGPR = result.gpr();
 
-        if (!isObjectPrediction(m_state.forNode(node.child1()).m_type))
+        if (!isObjectSpeculation(m_state.forNode(node.child1()).m_type))
           speculationCheck(
               BadType, JSValueRegs(thisValueGPR), node.child1(),
               m_jit.branchPtr(
@@ -3856,7 +3860,7 @@ void SpeculativeJIT::compile(Node& node) {
         break;
       }
 
-      if (isCellPrediction(at(node.child1()).prediction())) {
+      if (isCellSpeculation(at(node.child1()).prediction())) {
         SpeculateCellOperand base(this, node.child1());
         GPRTemporary result(this, base);
 
@@ -3910,7 +3914,7 @@ void SpeculativeJIT::compile(Node& node) {
         break;
       }
 
-      if (isCellPrediction(at(node.child1()).prediction())) {
+      if (isCellSpeculation(at(node.child1()).prediction())) {
         SpeculateCellOperand base(this, node.child1());
         GPRReg baseGPR = base.gpr();
 
@@ -3960,7 +3964,7 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg baseGPR = base.gpr();
       GPRReg resultGPR = result.gpr();
 
-      if (!isArrayPrediction(m_state.forNode(node.child1()).m_type))
+      if (!isArraySpeculation(m_state.forNode(node.child1()).m_type))
         speculationCheck(
             BadType, JSValueRegs(baseGPR), node.child1(),
             m_jit.branchPtr(
@@ -3994,7 +3998,7 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg baseGPR = base.gpr();
       GPRReg resultGPR = result.gpr();
 
-      if (!isStringPrediction(m_state.forNode(node.child1()).m_type))
+      if (!isStringSpeculation(m_state.forNode(node.child1()).m_type))
         speculationCheck(
             BadType, JSValueRegs(baseGPR), node.child1(),
             m_jit.branchPtr(
@@ -4012,56 +4016,56 @@ void SpeculativeJIT::compile(Node& node) {
     case GetInt8ArrayLength: {
       compileGetTypedArrayLength(
           m_jit.globalData()->int8ArrayDescriptor(), node,
-          !isInt8ArrayPrediction(m_state.forNode(node.child1()).m_type));
+          !isInt8ArraySpeculation(m_state.forNode(node.child1()).m_type));
       break;
     }
     case GetInt16ArrayLength: {
       compileGetTypedArrayLength(
           m_jit.globalData()->int16ArrayDescriptor(), node,
-          !isInt16ArrayPrediction(m_state.forNode(node.child1()).m_type));
+          !isInt16ArraySpeculation(m_state.forNode(node.child1()).m_type));
       break;
     }
     case GetInt32ArrayLength: {
       compileGetTypedArrayLength(
           m_jit.globalData()->int32ArrayDescriptor(), node,
-          !isInt32ArrayPrediction(m_state.forNode(node.child1()).m_type));
+          !isInt32ArraySpeculation(m_state.forNode(node.child1()).m_type));
       break;
     }
     case GetUint8ArrayLength: {
       compileGetTypedArrayLength(
           m_jit.globalData()->uint8ArrayDescriptor(), node,
-          !isUint8ArrayPrediction(m_state.forNode(node.child1()).m_type));
+          !isUint8ArraySpeculation(m_state.forNode(node.child1()).m_type));
       break;
     }
     case GetUint8ClampedArrayLength: {
       compileGetTypedArrayLength(
           m_jit.globalData()->uint8ClampedArrayDescriptor(), node,
-          !isUint8ClampedArrayPrediction(
+          !isUint8ClampedArraySpeculation(
               m_state.forNode(node.child1()).m_type));
       break;
     }
     case GetUint16ArrayLength: {
       compileGetTypedArrayLength(
           m_jit.globalData()->uint16ArrayDescriptor(), node,
-          !isUint16ArrayPrediction(m_state.forNode(node.child1()).m_type));
+          !isUint16ArraySpeculation(m_state.forNode(node.child1()).m_type));
       break;
     }
     case GetUint32ArrayLength: {
       compileGetTypedArrayLength(
           m_jit.globalData()->uint32ArrayDescriptor(), node,
-          !isUint32ArrayPrediction(m_state.forNode(node.child1()).m_type));
+          !isUint32ArraySpeculation(m_state.forNode(node.child1()).m_type));
       break;
     }
     case GetFloat32ArrayLength: {
       compileGetTypedArrayLength(
           m_jit.globalData()->float32ArrayDescriptor(), node,
-          !isFloat32ArrayPrediction(m_state.forNode(node.child1()).m_type));
+          !isFloat32ArraySpeculation(m_state.forNode(node.child1()).m_type));
       break;
     }
     case GetFloat64ArrayLength: {
       compileGetTypedArrayLength(
           m_jit.globalData()->float64ArrayDescriptor(), node,
-          !isFloat64ArrayPrediction(m_state.forNode(node.child1()).m_type));
+          !isFloat64ArraySpeculation(m_state.forNode(node.child1()).m_type));
       break;
     }
     case CheckFunction: {
@@ -4075,7 +4079,7 @@ void SpeculativeJIT::compile(Node& node) {
     case CheckStructure: {
       AbstractValue& value = m_state.forNode(node.child1());
       if (value.m_structure.isSubsetOf(node.structureSet()) &&
-          isCellPrediction(value.m_type)) {
+          isCellSpeculation(value.m_type)) {
         noResult(m_compileIndex);
         break;
       }
@@ -4591,7 +4595,7 @@ void SpeculativeJIT::compile(Node& node) {
       GPRTemporary result(this);
       GPRReg resultGPR = result.gpr();
 
-      if (!isEmptyPrediction(
+      if (!isEmptySpeculation(
               m_state.variables()
                   .operand(m_jit.graph().argumentsRegisterFor(node.codeOrigin))
                   .m_type)) {
@@ -4650,7 +4654,7 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg indexGPR = index.gpr();
       GPRReg resultGPR = result.gpr();
 
-      if (!isEmptyPrediction(
+      if (!isEmptySpeculation(
               m_state.variables()
                   .operand(m_jit.graph().argumentsRegisterFor(node.codeOrigin))
                   .m_type)) {
@@ -4744,7 +4748,7 @@ void SpeculativeJIT::compile(Node& node) {
     }
 
     case CheckArgumentsNotCreated: {
-      ASSERT(!isEmptyPrediction(
+      ASSERT(!isEmptySpeculation(
           m_state.variables()
               .operand(m_jit.graph().argumentsRegisterFor(node.codeOrigin))
               .m_type));

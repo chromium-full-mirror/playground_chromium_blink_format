@@ -75,12 +75,12 @@ class ValueSource {
     ASSERT(kind() == HaveNode);
   }
 
-  static ValueSource forPrediction(PredictedType prediction) {
-    if (isInt32Prediction(prediction))
+  static ValueSource forSpeculation(SpeculatedType prediction) {
+    if (isInt32Speculation(prediction))
       return ValueSource(Int32InRegisterFile);
-    if (isArrayPrediction(prediction))
+    if (isArraySpeculation(prediction))
       return ValueSource(CellInRegisterFile);
-    if (isBooleanPrediction(prediction))
+    if (isBooleanSpeculation(prediction))
       return ValueSource(BooleanInRegisterFile);
     return ValueSource(ValueInRegisterFile);
   }
@@ -2466,17 +2466,17 @@ class SpeculativeJIT {
   void compilePeepHoleObjectEquality(Node&,
                                      NodeIndex branchNodeIndex,
                                      const ClassInfo*,
-                                     PredictionChecker);
+                                     SpeculatedTypeChecker);
   void compilePeepHoleObjectToObjectOrOtherEquality(Edge leftChild,
                                                     Edge rightChild,
                                                     NodeIndex branchNodeIndex,
                                                     const ClassInfo*,
-                                                    PredictionChecker);
-  void compileObjectEquality(Node&, const ClassInfo*, PredictionChecker);
+                                                    SpeculatedTypeChecker);
+  void compileObjectEquality(Node&, const ClassInfo*, SpeculatedTypeChecker);
   void compileObjectToObjectOrOtherEquality(Edge leftChild,
                                             Edge rightChild,
                                             const ClassInfo*,
-                                            PredictionChecker);
+                                            SpeculatedTypeChecker);
   void compileValueAdd(Node&);
   void compileObjectOrOtherLogicalNot(Edge value,
                                       const ClassInfo*,

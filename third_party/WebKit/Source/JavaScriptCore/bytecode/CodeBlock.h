@@ -594,7 +594,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
                .u.profile == result);
     return result;
   }
-  PredictedType valueProfilePredictionForBytecodeOffset(int bytecodeOffset) {
+  SpeculatedType valueProfilePredictionForBytecodeOffset(int bytecodeOffset) {
     return valueProfileForBytecodeOffset(bytecodeOffset)
         ->computeUpdatedPrediction();
   }
