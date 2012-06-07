@@ -55,6 +55,7 @@ class WebSoupRequestManagerProxy : public APIObject {
                            const String& mimeType,
                            uint64_t requestID);
   void didReceiveURIRequestData(const WebData*, uint64_t requestID);
+  void didFailToLoadURIRequest(uint64_t requestID);
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
@@ -73,6 +74,7 @@ class WebSoupRequestManagerProxy : public APIObject {
 
   WebContext* m_webContext;
   WebSoupRequestManagerClient m_client;
+  bool m_loadFailed;
 };
 
 }  // namespace WebKit

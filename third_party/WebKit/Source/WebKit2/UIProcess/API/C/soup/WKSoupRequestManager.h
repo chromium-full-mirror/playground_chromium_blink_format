@@ -38,11 +38,16 @@ typedef void (*WKSoupRequestManagerDidReceiveURIRequestCallback)(
     WKURLRef urlRef,
     uint64_t requestID,
     const void* clientInfo);
+typedef void (*WKSoupRequestManagerDidFailToLoadURIRequestCallback)(
+    WKSoupRequestManagerRef soupRequestManagerRef,
+    uint64_t requestID,
+    const void* clientInfo);
 
 struct WKSoupRequestManagerClient {
   int version;
   const void* clientInfo;
   WKSoupRequestManagerDidReceiveURIRequestCallback didReceiveURIRequest;
+  WKSoupRequestManagerDidFailToLoadURIRequestCallback didFailToLoadURIRequest;
 };
 typedef struct WKSoupRequestManagerClient WKSoupRequestManagerClient;
 

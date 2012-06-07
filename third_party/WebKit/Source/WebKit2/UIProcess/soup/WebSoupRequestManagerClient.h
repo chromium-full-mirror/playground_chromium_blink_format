@@ -35,6 +35,7 @@ class WebSoupRequestManagerClient
   bool didReceiveURIRequest(WebSoupRequestManagerProxy*,
                             WebURL*,
                             uint64_t requestID);
+  void didFailToLoadURIRequest(WebSoupRequestManagerProxy*, uint64_t requestID);
 };
 
 }  // namespace WebKit
