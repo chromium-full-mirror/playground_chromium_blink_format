@@ -97,7 +97,7 @@ static const struct IDBDatabaseExceptionNameDescription {
      DATA_CLONE_ERR},
     // FIXME: should be a JavaScript TypeError. See
     // https://bugs.webkit.org/show_bug.cgi?id=85513
-    {"TypeMismatchError", "This should be a TypeError", TYPE_MISMATCH_ERR},
+    {"TypeError", "This should be a TypeError", 0},
     {"NotSupportedError", "Cannot use multiEntry indexed with an array keypath",
      NOT_SUPPORTED_ERR},
 };

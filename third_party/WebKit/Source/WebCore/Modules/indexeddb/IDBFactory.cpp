@@ -86,7 +86,7 @@ PassRefPtr<IDBRequest> IDBFactory::open(ScriptExecutionContext* context,
   ASSERT(context->isDocument() || context->isWorkerContext());
 
   if (name.isNull()) {
-    ec = IDBDatabaseException::NON_TRANSIENT_ERR;
+    ec = IDBDatabaseException::IDB_TYPE_ERR;
     return 0;
   }
   if (context->isDocument()) {
@@ -125,7 +125,7 @@ PassRefPtr<IDBVersionChangeRequest> IDBFactory::deleteDatabase(
     return 0;
 
   if (name.isNull()) {
-    ec = IDBDatabaseException::NON_TRANSIENT_ERR;
+    ec = IDBDatabaseException::IDB_TYPE_ERR;
     return 0;
   }
 

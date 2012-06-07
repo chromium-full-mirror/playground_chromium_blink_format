@@ -615,7 +615,7 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
   if (name.isNull()) {
-    ec = IDBDatabaseException::NON_TRANSIENT_ERR;
+    ec = IDBDatabaseException::IDB_TYPE_ERR;
     return 0;
   }
   if (m_indexes.contains(name)) {
@@ -623,7 +623,7 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
     return 0;
   }
   if (transaction->mode() != IDBTransaction::VERSION_CHANGE) {
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
     return 0;
   }
 
@@ -687,7 +687,7 @@ void IDBObjectStoreBackendImpl::deleteIndex(
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
   if (transaction->mode() != IDBTransaction::VERSION_CHANGE) {
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
     return;
   }
 

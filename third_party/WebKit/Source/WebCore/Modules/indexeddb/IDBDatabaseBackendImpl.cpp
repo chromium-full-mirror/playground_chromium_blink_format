@@ -162,7 +162,6 @@ IDBDatabaseBackendImpl::createObjectStore(
     IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
   ASSERT(transactionPtr->mode() == IDBTransaction::VERSION_CHANGE);
-
   if (m_objectStores.contains(name)) {
     ec = IDBDatabaseException::CONSTRAINT_ERR;
     return 0;
@@ -180,7 +179,7 @@ IDBDatabaseBackendImpl::createObjectStore(
                              database, objectStore, transaction),
           createCallbackTask(&IDBDatabaseBackendImpl::removeObjectStoreFromMap,
                              database, objectStore))) {
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
     return 0;
   }
 
@@ -215,6 +214,7 @@ void IDBDatabaseBackendImpl::deleteObjectStore(
     const String& name,
     IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
+  ASSERT(transactionPtr->mode() == IDBTransaction::VERSION_CHANGE);
   RefPtr<IDBObjectStoreBackendImpl> objectStore = m_objectStores.get(name);
   if (!objectStore) {
     ec = IDBDatabaseException::IDB_NOT_FOUND_ERR;
@@ -227,7 +227,7 @@ void IDBDatabaseBackendImpl::deleteObjectStore(
                              database, objectStore, transaction),
           createCallbackTask(&IDBDatabaseBackendImpl::addObjectStoreToMap,
                              database, objectStore))) {
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
     return;
   }
   m_objectStores.remove(name);
@@ -288,7 +288,7 @@ void IDBDatabaseBackendImpl::setVersion(
                              database, version, callbacks, transaction),
           createCallbackTask(&IDBDatabaseBackendImpl::resetVersion, database,
                              m_version))) {
-    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
   }
 }
 
