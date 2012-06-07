@@ -49,7 +49,9 @@ namespace WebCore {
 AbstractWorker::AbstractWorker(ScriptExecutionContext* context)
     : ActiveDOMObject(context, this) {}
 
-AbstractWorker::~AbstractWorker() {}
+AbstractWorker::~AbstractWorker() {
+  onDestroyWorker();
+}
 
 void AbstractWorker::onDestroyWorker() {
   InspectorInstrumentation::didDestroyWorker(scriptExecutionContext(), asID());
