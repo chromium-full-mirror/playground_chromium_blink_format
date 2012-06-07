@@ -74,7 +74,6 @@ class WebSettings {
   virtual void setDefaultFixedFontSize(int) = 0;
   virtual void setMinimumFontSize(int) = 0;
   virtual void setMinimumLogicalFontSize(int) = 0;
-  virtual void setDefaultDeviceScaleFactor(int) = 0;
   virtual void setApplyDefaultDeviceScaleFactorInCompositor(bool) = 0;
   virtual void setFontBoostingEnabled(bool) = 0;
   virtual void setDefaultTextEncodingName(const WebString&) = 0;
@@ -170,6 +169,9 @@ class WebSettings {
   virtual void setSyncXHRInDocumentsEnabled(bool) = 0;
 
   virtual bool forceSoftwareCompositing() const = 0;
+
+  // DEPRECATED
+  virtual void setDefaultDeviceScaleFactor(int) {}
 
  protected:
   ~WebSettings() {}

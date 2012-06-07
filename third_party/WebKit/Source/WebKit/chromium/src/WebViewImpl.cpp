@@ -3464,11 +3464,10 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
         page()->settings()->showDebugBorders());
 
     if (m_webSettings->applyDefaultDeviceScaleFactorInCompositor() &&
-        page()->settings()->defaultDeviceScaleFactor() != 1) {
-      ASSERT(page()->settings()->defaultDeviceScaleFactor());
+        page()->deviceScaleFactor() != 1) {
+      ASSERT(page()->deviceScaleFactor());
 
-      m_deviceScaleInCompositor =
-          page()->settings()->defaultDeviceScaleFactor();
+      m_deviceScaleInCompositor = page()->deviceScaleFactor();
       layerTreeViewSettings.deviceScaleFactor = m_deviceScaleInCompositor;
       setDeviceScaleFactor(m_deviceScaleInCompositor);
     }
