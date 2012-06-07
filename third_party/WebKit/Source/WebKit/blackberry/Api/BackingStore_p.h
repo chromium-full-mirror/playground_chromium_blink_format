@@ -240,7 +240,8 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
   //                calling this.
   void compositeContents(WebCore::LayerRenderer*,
                          const WebCore::TransformationMatrix&,
-                         const WebCore::FloatRect& contents);
+                         const WebCore::FloatRect& contents,
+                         bool contentsOpaque);
 
   void blendCompositingSurface(const Platform::IntRect& dstRect);
   void clearCompositingSurface();

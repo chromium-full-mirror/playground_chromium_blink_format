@@ -1792,7 +1792,8 @@ void BackingStorePrivate::blitContents(const Platform::IntRect& dstRect,
 void BackingStorePrivate::compositeContents(
     WebCore::LayerRenderer* layerRenderer,
     const WebCore::TransformationMatrix& transform,
-    const WebCore::FloatRect& contents) {
+    const WebCore::FloatRect& contents,
+    bool contentsOpaque) {
   const Platform::IntRect transformedContentsRect = Platform::IntRect(
       Platform::IntPoint(0, 0), m_client->transformedContentsSize());
   Platform::IntRect transformedContents =
@@ -1855,10 +1856,10 @@ void BackingStorePrivate::compositeContents(
           transform, m_webPage->d->mapFromTransformedFloatRect(
                          Platform::FloatRect(dirtyRect)));
     else {
-      layerRenderer->compositeBuffer(transform,
-                                     m_webPage->d->mapFromTransformedFloatRect(
-                                         Platform::FloatRect(wholeRect)),
-                                     tileBuffer->nativeBuffer(), 1.0f);
+      layerRenderer->compositeBuffer(
+          transform, m_webPage->d->mapFromTransformedFloatRect(
+                         Platform::FloatRect(wholeRect)),
+          tileBuffer->nativeBuffer(), contentsOpaque, 1.0f);
 
       // Intersect the rendered region.
       Platform::IntRectRegion notRenderedRegion =

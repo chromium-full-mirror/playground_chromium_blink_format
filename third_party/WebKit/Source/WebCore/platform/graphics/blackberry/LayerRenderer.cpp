@@ -430,6 +430,7 @@ void LayerRenderer::compositeBuffer(
     const TransformationMatrix& transform,
     const FloatRect& contents,
     BlackBerry::Platform::Graphics::Buffer* buffer,
+    bool contentsOpaque,
     float opacity) {
   if (!buffer)
     return;
@@ -442,7 +443,8 @@ void LayerRenderer::compositeBuffer(
   if (!vertices.boundingBox().intersects(m_clipRect))
     return;
 
-  if (opacity < 1.0f) {
+  bool blending = !contentsOpaque || opacity < 1.0f;
+  if (blending) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
   }
@@ -461,7 +463,7 @@ void LayerRenderer::compositeBuffer(
     BlackBerry::Platform::Graphics::releaseBufferGLTexture(buffer);
   }
 
-  if (opacity < 1.0f)
+  if (blending)
     glDisable(GL_BLEND);
 }
 

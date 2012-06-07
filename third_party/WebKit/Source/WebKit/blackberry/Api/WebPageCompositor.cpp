@@ -137,8 +137,9 @@ void WebPageCompositorPrivate::render(const IntRect& targetRect,
   transform *= *m_webPage->m_transformationMatrix;
 
   if (!drawsRootLayer())
-    m_webPage->m_backingStore->d->compositeContents(m_layerRenderer.get(),
-                                                    transform, contents);
+    m_webPage->m_backingStore->d->compositeContents(
+        m_layerRenderer.get(), transform, contents,
+        !m_backgroundColor.hasAlpha());
 
   compositeLayers(transform);
 }
@@ -209,6 +210,10 @@ bool WebPageCompositorPrivate::drawLayers(const IntRect& dstRect,
   compositeLayers(transform);
 
   return true;
+}
+
+void WebPageCompositorPrivate::setBackgroundColor(const Color& color) {
+  m_backgroundColor = color;
 }
 
 void WebPageCompositorPrivate::releaseLayerResources() {

@@ -112,6 +112,9 @@ class WebPageCompositorPrivate : public RefCounted<WebPageCompositorPrivate>,
     m_lastCompositingResults = results;
   }
 
+  WebCore::Color backgroundColor() const { return m_backgroundColor; }
+  void setBackgroundColor(const WebCore::Color&);
+
   void releaseLayerResources();
 
   WebPagePrivate* page() const { return m_webPage; }
@@ -139,6 +142,7 @@ class WebPageCompositorPrivate : public RefCounted<WebPageCompositorPrivate>,
   WebCore::IntRect m_layoutRectForCompositing;
   WebCore::IntSize m_contentsSizeForCompositing;
   WebCore::LayerRenderingResults m_lastCompositingResults;
+  WebCore::Color m_backgroundColor;
   bool m_drawsRootLayer;
 };
 

@@ -129,6 +129,7 @@ class LayerRenderer {
   void compositeBuffer(const TransformationMatrix&,
                        const FloatRect& contents,
                        BlackBerry::Platform::Graphics::Buffer*,
+                       bool contentsOpaque,
                        float opacity);
   void drawCheckerboardPattern(const TransformationMatrix&,
                                const FloatRect& contents);
