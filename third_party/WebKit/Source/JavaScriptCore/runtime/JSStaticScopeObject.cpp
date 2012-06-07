@@ -69,15 +69,15 @@ void JSStaticScopeObject::put(JSCell* cell,
     // a pointer compare.
     PropertySlot slot;
     bool isWritable = true;
-    thisObject->symbolTableGet(propertyName, slot, isWritable);
+    symbolTableGet(thisObject, propertyName, slot, isWritable);
     if (!isWritable) {
       throwError(exec,
                  createTypeError(exec, StrictModeReadonlyPropertyWriteError));
       return;
     }
   }
-  if (thisObject->symbolTablePut(exec, propertyName, value,
-                                 slot.isStrictMode()))
+  if (symbolTablePut(thisObject, exec, propertyName, value,
+                     slot.isStrictMode()))
     return;
 
   ASSERT_NOT_REACHED();
@@ -89,8 +89,8 @@ void JSStaticScopeObject::putDirectVirtual(JSObject* object,
                                            JSValue value,
                                            unsigned attributes) {
   JSStaticScopeObject* thisObject = jsCast<JSStaticScopeObject*>(object);
-  if (thisObject->symbolTablePutWithAttributes(exec->globalData(), propertyName,
-                                               value, attributes))
+  if (symbolTablePutWithAttributes(thisObject, exec->globalData(), propertyName,
+                                   value, attributes))
     return;
 
   ASSERT_NOT_REACHED();
@@ -100,6 +100,6 @@ bool JSStaticScopeObject::getOwnPropertySlot(JSCell* cell,
                                              ExecState*,
                                              PropertyName propertyName,
                                              PropertySlot& slot) {
-  return jsCast<JSStaticScopeObject*>(cell)->symbolTableGet(propertyName, slot);
+  return symbolTableGet(jsCast<JSStaticScopeObject*>(cell), propertyName, slot);
 }
 }

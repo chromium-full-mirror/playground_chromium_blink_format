@@ -25,7 +25,7 @@
 #include "JSArray.h"
 #include "JSGlobalData.h"
 #include "JSGlobalThis.h"
-#include "JSVariableObject.h"
+#include "JSSegmentedVariableObject.h"
 #include "JSWeakObjectMapRefInternal.h"
 #include "NumberPrototype.h"
 #include "StringPrototype.h"
@@ -76,7 +76,7 @@ struct GlobalObjectMethodTable {
   JavaScriptExperimentsEnabledFunctionPtr javaScriptExperimentsEnabled;
 };
 
-class JSGlobalObject : public JSVariableObject {
+class JSGlobalObject : public JSSegmentedVariableObject {
  private:
   typedef HashSet<RefPtr<OpaqueJSWeakObjectMap>> WeakMapSet;
 
@@ -88,7 +88,6 @@ class JSGlobalObject : public JSVariableObject {
   };
 
  protected:
-  size_t m_registerArraySize;
   Register m_globalCallFrame[RegisterFile::CallFrameHeaderSize];
 
   WriteBarrier<ScopeChainNode> m_globalScopeChain;
@@ -161,7 +160,7 @@ class JSGlobalObject : public JSVariableObject {
   }
 
  public:
-  typedef JSVariableObject Base;
+  typedef JSSegmentedVariableObject Base;
 
   static JSGlobalObject* create(JSGlobalData& globalData,
                                 Structure* structure) {
@@ -179,8 +178,7 @@ class JSGlobalObject : public JSVariableObject {
       JSGlobalData& globalData,
       Structure* structure,
       const GlobalObjectMethodTable* globalObjectMethodTable = 0)
-      : JSVariableObject(globalData, structure, &m_symbolTable, 0),
-        m_registerArraySize(0),
+      : JSSegmentedVariableObject(globalData, structure, &m_symbolTable),
         m_globalScopeChain(),
         m_weakRandom(static_cast<unsigned>(
             randomNumber() * (std::numeric_limits<unsigned>::max() + 1.0))),
@@ -390,8 +388,6 @@ class JSGlobalObject : public JSVariableObject {
   void setEvalEnabled(bool enabled) { m_evalEnabled = enabled; }
   bool evalEnabled() { return m_evalEnabled; }
 
-  void resizeRegisters(size_t newSize);
-
   void resetPrototype(JSGlobalData&, JSValue prototype);
 
   JSGlobalData& globalData() const { return *Heap::heap(this)->globalData(); }
@@ -418,7 +414,7 @@ class JSGlobalObject : public JSVariableObject {
  protected:
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | OverridesVisitChildren |
-      OverridesGetPropertyNames | JSVariableObject::StructureFlags;
+      OverridesGetPropertyNames | JSSegmentedVariableObject::StructureFlags;
 
   struct GlobalPropertyInfo {
     GlobalPropertyInfo(const Identifier& i, JSValue v, unsigned a)
@@ -439,9 +435,6 @@ class JSGlobalObject : public JSVariableObject {
 
   void createThrowTypeError(ExecState*);
 
-  void setRegisters(WriteBarrier<Unknown>* registers,
-                    PassOwnArrayPtr<WriteBarrier<Unknown>> registerArray,
-                    size_t count);
   JS_EXPORT_PRIVATE static void clearRareData(JSCell*);
 };
 
@@ -452,21 +445,14 @@ inline JSGlobalObject* asGlobalObject(JSValue value) {
   return jsCast<JSGlobalObject*>(asObject(value));
 }
 
-inline void JSGlobalObject::setRegisters(
-    WriteBarrier<Unknown>* registers,
-    PassOwnArrayPtr<WriteBarrier<Unknown>> registerArray,
-    size_t count) {
-  JSVariableObject::setRegisters(registers, registerArray);
-  m_registerArraySize = count;
-}
-
 inline bool JSGlobalObject::hasOwnPropertyForWrite(ExecState* exec,
                                                    PropertyName propertyName) {
   PropertySlot slot;
-  if (JSVariableObject::getOwnPropertySlot(this, exec, propertyName, slot))
+  if (JSSegmentedVariableObject::getOwnPropertySlot(this, exec, propertyName,
+                                                    slot))
     return true;
   bool slotIsWriteable;
-  return symbolTableGet(propertyName, slot, slotIsWriteable);
+  return symbolTableGet(this, propertyName, slot, slotIsWriteable);
 }
 
 inline bool JSGlobalObject::symbolTableHasProperty(PropertyName propertyName) {

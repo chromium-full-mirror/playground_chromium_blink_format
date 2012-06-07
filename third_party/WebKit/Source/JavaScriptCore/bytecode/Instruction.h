@@ -215,12 +215,17 @@ struct Instruction {
 
   Instruction(ValueProfile* profile) { u.profile = profile; }
 
+  Instruction(WriteBarrier<Unknown>* registerPointer) {
+    u.registerPointer = registerPointer;
+  }
+
   union {
     Opcode opcode;
     int operand;
     WriteBarrierBase<Structure> structure;
     WriteBarrierBase<StructureChain> structureChain;
     WriteBarrierBase<JSCell> jsCell;
+    WriteBarrier<Unknown>* registerPointer;
     PropertySlot::GetValueFunc getterFunc;
     LLIntCallLinkInfo* callLinkInfo;
     ValueProfile* profile;

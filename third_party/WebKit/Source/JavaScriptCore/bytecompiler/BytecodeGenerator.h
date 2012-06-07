@@ -214,6 +214,7 @@ class ResolveResult {
     ASSERT(m_globalObject);
     return m_globalObject;
   }
+  WriteBarrier<Unknown>* registerPointer() const;
 
   bool isRegister() const { return m_type & RegisterFlag; }
   bool isDynamic() const { return m_type & DynamicFlag; }
@@ -679,6 +680,7 @@ class BytecodeGenerator {
   ValueProfile* emitProfiledOpcode(OpcodeID);
   void retrieveLastBinaryOp(int& dstIndex, int& src1Index, int& src2Index);
   void retrieveLastUnaryOp(int& dstIndex, int& srcIndex);
+  void retrieveLastUnaryOp(WriteBarrier<Unknown>*& dstPointer, int& srcIndex);
   ALWAYS_INLINE void rewindBinaryOp();
   ALWAYS_INLINE void rewindUnaryOp();
 

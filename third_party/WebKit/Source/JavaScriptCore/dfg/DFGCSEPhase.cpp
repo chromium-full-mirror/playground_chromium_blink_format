@@ -186,20 +186,17 @@ class CSEPhase : public Phase {
     return NoNode;
   }
 
-  NodeIndex globalVarLoadElimination(unsigned varNumber,
-                                     JSGlobalObject* globalObject) {
+  NodeIndex globalVarLoadElimination(WriteBarrier<Unknown>* registerPointer) {
     for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       Node& node = m_graph[index];
       switch (node.op()) {
         case GetGlobalVar:
-          if (node.varNumber() == varNumber &&
-              codeBlock()->globalObjectFor(node.codeOrigin) == globalObject)
+          if (node.registerPointer() == registerPointer)
             return index;
           break;
         case PutGlobalVar:
-          if (node.varNumber() == varNumber &&
-              codeBlock()->globalObjectFor(node.codeOrigin) == globalObject)
+          if (node.registerPointer() == registerPointer)
             return node.child1().index();
           break;
         default:
@@ -211,8 +208,7 @@ class CSEPhase : public Phase {
     return NoNode;
   }
 
-  NodeIndex globalVarStoreElimination(unsigned varNumber,
-                                      JSGlobalObject* globalObject) {
+  NodeIndex globalVarStoreElimination(WriteBarrier<Unknown>* registerPointer) {
     for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       Node& node = m_graph[index];
@@ -220,14 +216,12 @@ class CSEPhase : public Phase {
         continue;
       switch (node.op()) {
         case PutGlobalVar:
-          if (node.varNumber() == varNumber &&
-              codeBlock()->globalObjectFor(node.codeOrigin) == globalObject)
+          if (node.registerPointer() == registerPointer)
             return index;
           break;
 
         case GetGlobalVar:
-          if (node.varNumber() == varNumber &&
-              codeBlock()->globalObjectFor(node.codeOrigin) == globalObject)
+          if (node.registerPointer() == registerPointer)
             return NoNode;
           break;
 
@@ -1006,15 +1000,13 @@ class CSEPhase : public Phase {
       // still
       // optimize them provided that some subtle conditions are met.
       case GetGlobalVar:
-        setReplacement(globalVarLoadElimination(
-            node.varNumber(), codeBlock()->globalObjectFor(node.codeOrigin)));
+        setReplacement(globalVarLoadElimination(node.registerPointer()));
         break;
 
       case PutGlobalVar:
         if (m_fixpointState == FixpointNotConverged)
           break;
-        eliminate(globalVarStoreElimination(
-            node.varNumber(), codeBlock()->globalObjectFor(node.codeOrigin)));
+        eliminate(globalVarStoreElimination(node.registerPointer()));
         break;
 
       case GetByVal:
