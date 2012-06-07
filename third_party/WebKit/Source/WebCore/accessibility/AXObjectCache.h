@@ -229,8 +229,9 @@ class AXObjectCache {
 bool nodeHasRole(Node*, const String& role);
 
 #if !HAVE(ACCESSIBILITY)
-inline AXObjectCache::AXObjectCache(const Document*)
-    : m_document(0), m_notificationPostTimer(this, 0) {}
+inline AXObjectCache::AXObjectCache(const Document* doc)
+    : m_document(const_cast<Document*>(doc)),
+      m_notificationPostTimer(this, 0) {}
 inline AXObjectCache::~AXObjectCache() {}
 inline AccessibilityObject* AXObjectCache::focusedUIElementForPage(
     const Page*) {
