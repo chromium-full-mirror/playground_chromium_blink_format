@@ -101,7 +101,8 @@ enum ScrollGranularity {
   ScrollByPage,
   ScrollByDocument,
   ScrollByPixel,
-  ScrollByPixelVelocity
+  ScrollByPixelVelocity,
+  ScrollByPrecisePixel
 };
 
 enum ScrollElasticity {

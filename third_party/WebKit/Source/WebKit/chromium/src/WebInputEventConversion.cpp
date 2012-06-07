@@ -124,8 +124,8 @@ PlatformWheelEventBuilder::PlatformWheelEventBuilder(
   if (e.modifiers & WebInputEvent::MetaKey)
     m_modifiers |= PlatformEvent::MetaKey;
 
-#if OS(DARWIN)
   m_hasPreciseScrollingDeltas = e.hasPreciseScrollingDeltas;
+#if OS(DARWIN)
   m_phase = static_cast<WebCore::PlatformWheelEventPhase>(e.phase);
   m_momentumPhase =
       static_cast<WebCore::PlatformWheelEventPhase>(e.momentumPhase);

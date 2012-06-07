@@ -105,6 +105,7 @@ bool ScrollableArea::scroll(ScrollDirection direction,
       step = scrollbar->totalSize();
       break;
     case ScrollByPixel:
+    case ScrollByPrecisePixel:
       step = scrollbar->pixelStep();
       break;
     case ScrollByPixelVelocity:
