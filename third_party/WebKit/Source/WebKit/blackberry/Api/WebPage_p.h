@@ -185,7 +185,7 @@ class WebPagePrivate : public PageClientBlackBerry,
 
   void enqueueRenderingOfClippedContentOfScrollableNodeAfterInRegionScrolling(
       WebCore::Node*);
-  std::vector<Platform::ScrollViewBase> inRegionScrollableAreasForPoint(
+  std::vector<Platform::ScrollViewBase*> inRegionScrollableAreasForPoint(
       const Platform::IntPoint&);
   void notifyInRegionScrollStatusChanged(bool status);
   void setScrollOriginPoint(const Platform::IntPoint&);
