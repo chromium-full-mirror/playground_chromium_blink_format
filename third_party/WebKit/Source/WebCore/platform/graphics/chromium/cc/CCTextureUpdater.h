@@ -48,9 +48,6 @@ class CCTextureUpdater {
                            const IntRect& sourceRect,
                            const IntRect& destRect);
   void appendCopy(unsigned sourceTexture, unsigned destTexture, const IntSize&);
-  void appendManagedCopy(unsigned sourceTexture,
-                         ManagedTexture* destTexture,
-                         const IntSize&);
 
   bool hasMoreUpdates() const;
 
@@ -76,12 +73,6 @@ class CCTextureUpdater {
     unsigned destTexture;
   };
 
-  struct ManagedCopyEntry {
-    IntSize size;
-    unsigned sourceTexture;
-    ManagedTexture* destTexture;
-  };
-
   static void appendUpdate(LayerTextureUpdater::Texture*,
                            const IntRect& sourceRect,
                            const IntRect& destRect,
@@ -91,7 +82,6 @@ class CCTextureUpdater {
   Vector<UpdateEntry> m_entries;
   Vector<UpdateEntry> m_partialEntries;
   Vector<CopyEntry> m_copyEntries;
-  Vector<ManagedCopyEntry> m_managedCopyEntries;
 };
 }
 
