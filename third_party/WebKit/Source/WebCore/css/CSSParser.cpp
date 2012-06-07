@@ -6244,7 +6244,7 @@ class BorderImageSliceParseContext {
   BorderImageSliceParseContext(CSSParser* parser)
       : m_parser(parser),
         m_allowNumber(true),
-        m_allowFill(false),
+        m_allowFill(true),
         m_allowFinalCommit(false),
         m_fill(false) {}
 
@@ -6267,18 +6267,14 @@ class BorderImageSliceParseContext {
     }
 
     m_allowNumber = !m_left;
-    m_allowFill = true;
     m_allowFinalCommit = true;
   }
 
   void commitFill() {
     m_fill = true;
     m_allowFill = false;
-    m_allowNumber = false;
+    m_allowNumber = !m_top;
   }
-
-  void setAllowFinalCommit() { m_allowFinalCommit = true; }
-  void setTop(PassRefPtr<CSSPrimitiveValue> val) { m_top = val; }
 
   PassRefPtr<CSSBorderImageSliceValue> commitBorderImageSlice() {
     // We need to clone and repeat values for any omissions.
