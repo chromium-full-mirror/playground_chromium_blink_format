@@ -278,11 +278,6 @@ void CCLayerTreeHostImpl::calculateRenderSurfaceLayerList(
   }
 }
 
-static inline bool shouldDrawLayer(CCLayerImpl* layer) {
-  return !layer->visibleLayerRect().isEmpty() &&
-         !layer->scissorRect().isEmpty();
-}
-
 bool CCLayerTreeHostImpl::calculateRenderPasses(
     CCRenderPassList& passes,
     CCLayerList& renderSurfaceLayerList) {
@@ -345,7 +340,8 @@ bool CCLayerTreeHostImpl::calculateRenderPasses(
           surfacePassMap.get(it->renderSurface());
       pass->appendQuadsForRenderSurfaceLayer(*it, contributingRenderPass,
                                              &occlusionTracker);
-    } else if (it.representsItself() && shouldDrawLayer(*it)) {
+    } else if (it.representsItself() && !it->visibleLayerRect().isEmpty() &&
+               !it->scissorRect().isEmpty()) {
       it->willDraw(m_layerRenderer.get(), context());
       pass->appendQuadsForLayer(*it, &occlusionTracker, hadMissingTiles);
     }
@@ -496,7 +492,7 @@ void CCLayerTreeHostImpl::didDrawAllLayers(const FrameData& frame) {
   for (CCLayerIteratorType it =
            CCLayerIteratorType::begin(&frame.renderSurfaceLayerList);
        it != end; ++it) {
-    if (it.representsItself() && shouldDrawLayer(*it))
+    if (it.representsItself() && !it->visibleLayerRect().isEmpty())
       it->didDraw();
   }
 }
