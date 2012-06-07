@@ -45,12 +45,15 @@ struct FontRenderStyle {
         useHinting(0),
         hintStyle(0),
         useAntiAlias(0),
-        useSubpixel(0) {}
+        useSubpixelRendering(0),
+        useSubpixelPositioning(0) {}
 
   bool operator==(const FontRenderStyle& a) const {
     return useBitmaps == a.useBitmaps && useAutoHint == a.useAutoHint &&
            useHinting == a.useHinting && hintStyle == a.hintStyle &&
-           useAntiAlias == a.useAntiAlias && useSubpixel == a.useSubpixel;
+           useAntiAlias == a.useAntiAlias &&
+           useSubpixelRendering == a.useSubpixelRendering &&
+           useSubpixelPositioning == a.useSubpixelPositioning;
   }
 
   // Each of the use* members below can take one of three values:
@@ -62,7 +65,10 @@ struct FontRenderStyle {
   char useHinting;    // hint glyphs to the pixel grid
   char hintStyle;     // level of hinting, 0..3
   char useAntiAlias;  // antialias glyph shapes
-  char useSubpixel;   // use subpixel antialias
+  char
+      useSubpixelRendering;  // use subpixel rendering (partially-filled pixels)
+  char useSubpixelPositioning;  // use subpixel positioning (fractional X
+                                // positions for glyphs)
 };
 }
 
