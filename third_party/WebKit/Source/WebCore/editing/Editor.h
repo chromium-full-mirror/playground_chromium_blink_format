@@ -268,7 +268,7 @@ class Editor : public FrameDestructionObserver {
   void markAndReplaceFor(PassRefPtr<SpellCheckRequest>,
                          const Vector<TextCheckingResult>&);
 
-#if PLATFORM(MAC)
+#if USE(APPKIT)
   void uppercaseWord();
   void lowercaseWord();
   void capitalizeWord();
