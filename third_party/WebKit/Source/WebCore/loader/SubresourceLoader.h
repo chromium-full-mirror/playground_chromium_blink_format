@@ -80,7 +80,7 @@ class SubresourceLoader : public ResourceLoader {
 #endif
   virtual void releaseResources();
 
-  bool errorLoadingResource();
+  bool checkForHTTPStatusCodeError();
   void sendDataToResource(const char*, int);
 
   enum SubresourceLoaderState { Uninitialized, Initialized, Finishing };
