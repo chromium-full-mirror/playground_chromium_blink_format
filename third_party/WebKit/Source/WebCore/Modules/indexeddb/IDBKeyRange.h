@@ -90,6 +90,11 @@ class IDBKeyRange : public ThreadSafeRefCounted<IDBKeyRange> {
                                        bool upperOpen,
                                        ExceptionCode&);
 
+  bool isOnlyKey() {
+    return m_lower == m_upper && m_lowerType == LowerBoundOpen &&
+           m_upperType == UpperBoundClosed;
+  }
+
  private:
   IDBKeyRange(PassRefPtr<IDBKey> lower,
               PassRefPtr<IDBKey> upper,
