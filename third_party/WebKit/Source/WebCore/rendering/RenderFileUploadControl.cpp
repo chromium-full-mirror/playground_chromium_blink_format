@@ -104,10 +104,10 @@ void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
   GraphicsContextStateSaver stateSaver(*paintInfo.context, false);
   if (paintInfo.phase == PaintPhaseForeground ||
       paintInfo.phase == PaintPhaseChildBlockBackgrounds) {
-    IntRect clipRect = pixelSnappedIntRect(
+    IntRect clipRect = enclosingIntRect(LayoutRect(
         paintOffset.x() + borderLeft(), paintOffset.y() + borderTop(),
         width() - borderLeft() - borderRight(),
-        height() - borderBottom() - borderTop() + buttonShadowHeight);
+        height() - borderBottom() - borderTop() + buttonShadowHeight));
     if (clipRect.isEmpty())
       return;
     stateSaver.save();
