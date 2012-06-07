@@ -626,7 +626,10 @@ bool HitTestResult::addNodeToRectBasedTestResult(
 
   mutableRectBasedTestResult().add(node);
 
-  if (node->renderer()->isInline()) {
+  bool regionFilled = rect.contains(rectForPoint(pointInContainer));
+  // FIXME: This code (incorrectly) attempts to correct for culled inline nodes.
+  // See https://bugs.webkit.org/show_bug.cgi?id=85849.
+  if (node->renderer()->isInline() && !regionFilled) {
     for (RenderObject* curr = node->renderer()->parent(); curr;
          curr = curr->parent()) {
       if (!curr->isRenderInline())
@@ -642,7 +645,7 @@ bool HitTestResult::addNodeToRectBasedTestResult(
             currInline->node()->shadowAncestorNode());
     }
   }
-  return !rect.contains(rectForPoint(pointInContainer));
+  return !regionFilled;
 }
 
 bool HitTestResult::addNodeToRectBasedTestResult(
@@ -663,7 +666,10 @@ bool HitTestResult::addNodeToRectBasedTestResult(
 
   mutableRectBasedTestResult().add(node);
 
-  if (node->renderer()->isInline()) {
+  bool regionFilled = rect.contains(rectForPoint(pointInContainer));
+  // FIXME: This code (incorrectly) attempts to correct for culled inline nodes.
+  // See https://bugs.webkit.org/show_bug.cgi?id=85849.
+  if (node->renderer()->isInline() && !regionFilled) {
     for (RenderObject* curr = node->renderer()->parent(); curr;
          curr = curr->parent()) {
       if (!curr->isRenderInline())
@@ -679,7 +685,7 @@ bool HitTestResult::addNodeToRectBasedTestResult(
             currInline->node()->shadowAncestorNode());
     }
   }
-  return !rect.contains(rectForPoint(pointInContainer));
+  return !regionFilled;
 }
 
 void HitTestResult::append(const HitTestResult& other) {
