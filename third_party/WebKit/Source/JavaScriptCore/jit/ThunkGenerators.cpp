@@ -156,22 +156,22 @@ double jsRound(double d) {
 
 #if CPU(X86_64) && COMPILER(GCC) && (PLATFORM(MAC) || OS(LINUX))
 
-#define defineUnaryDoubleOpWrapper(function)                                                                                                                                                                                                                          \
+#define defineUnaryDoubleOpWrapper(function)                                                                                                                                                                                                                  \
   asm( \
         ".text\n" \
         ".globl " SYMBOL_STRING(function##Thunk) "\n" \
         HIDE_SYMBOL(function##Thunk) "\n" \
         SYMBOL_STRING(function##Thunk) ":" "\n" \
-        "call " SYMBOL_STRING_RELOCATION(function) "\n" \
+        "call " GLOBAL_REFERENCE(function) "\n" \
         "ret\n" \
     ); \
-  extern "C" {                                                                                                                                                                                                                                                        \
-  MathThunkCallingConvention function##Thunk(MathThunkCallingConvention);                                                                                                                                                                                             \
-  }                                                                                                                                                                                                                                                                   \
+  extern "C" {                                                                                                                                                                                                                                                \
+  MathThunkCallingConvention function##Thunk(MathThunkCallingConvention);                                                                                                                                                                                     \
+  }                                                                                                                                                                                                                                                           \
   static MathThunk UnaryDoubleOpWrapper(function) = &function##Thunk;
 
 #elif CPU(X86) && COMPILER(GCC) && (PLATFORM(MAC) || OS(LINUX))
-#define defineUnaryDoubleOpWrapper(function)                                                                                                                                                                                                                                                                                                                                                                                    \
+#define defineUnaryDoubleOpWrapper(function)                                                                                                                                                                                                                                                                                                                                                                            \
   asm( \
         ".text\n" \
         ".globl " SYMBOL_STRING(function##Thunk) "\n" \
@@ -179,15 +179,15 @@ double jsRound(double d) {
         SYMBOL_STRING(function##Thunk) ":" "\n" \
         "subl $8, %esp\n" \
         "movsd %xmm0, (%esp) \n" \
-        "call " SYMBOL_STRING_RELOCATION(function) "\n" \
+        "call " GLOBAL_REFERENCE(function) "\n" \
         "fstpl (%esp) \n" \
         "movsd (%esp), %xmm0 \n" \
         "addl $8, %esp\n" \
         "ret\n" \
     ); \
-  extern "C" {                                                                                                                                                                                                                                                                                                                                                                                                                  \
-  MathThunkCallingConvention function##Thunk(MathThunkCallingConvention);                                                                                                                                                                                                                                                                                                                                                       \
-  }                                                                                                                                                                                                                                                                                                                                                                                                                             \
+  extern "C" {                                                                                                                                                                                                                                                                                                                                                                                                          \
+  MathThunkCallingConvention function##Thunk(MathThunkCallingConvention);                                                                                                                                                                                                                                                                                                                                               \
+  }                                                                                                                                                                                                                                                                                                                                                                                                                     \
   static MathThunk UnaryDoubleOpWrapper(function) = &function##Thunk;
 
 #else
