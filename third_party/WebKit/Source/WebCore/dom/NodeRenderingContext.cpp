@@ -57,6 +57,7 @@ NodeRenderingContext::NodeRenderingContext(Node* node)
     : m_phase(AttachingNotInTree),
       m_node(node),
       m_parentNodeForRenderingAndStyle(0),
+      m_resetStyleInheritance(false),
       m_visualParentShadow(0),
       m_insertionPoint(0),
       m_style(0),
@@ -68,6 +69,7 @@ NodeRenderingContext::NodeRenderingContext(Node* node)
   if (parent->isShadowRoot() && toShadowRoot(parent)->isYoungest()) {
     m_phase = AttachingShadowChild;
     m_parentNodeForRenderingAndStyle = toShadowRoot(parent)->host();
+    m_resetStyleInheritance = toShadowRoot(parent)->resetStyleInheritance();
     return;
   }
 
@@ -84,9 +86,11 @@ NodeRenderingContext::NodeRenderingContext(Node* node)
                m_visualParentShadow->insertionPointFor(m_node))) {
         if (m_insertionPoint->shadowRoot()->isUsedForRendering()) {
           m_phase = AttachingDistributed;
+          NodeRenderingContext insertionPointContext(m_insertionPoint);
           m_parentNodeForRenderingAndStyle =
-              NodeRenderingContext(m_insertionPoint)
-                  .parentNodeForRenderingAndStyle();
+              insertionPointContext.parentNodeForRenderingAndStyle();
+          m_resetStyleInheritance =
+              insertionPointContext.resetStyleInheritance();
           return;
         }
       }
@@ -111,10 +115,12 @@ NodeRenderingContext::NodeRenderingContext(Node* node)
       else
         m_phase = AttachingFallbacked;
 
-      if (toInsertionPoint(parent)->isActive())
+      if (toInsertionPoint(parent)->isActive()) {
+        NodeRenderingContext parentContext(parent);
         m_parentNodeForRenderingAndStyle =
-            NodeRenderingContext(parent).parentNodeForRenderingAndStyle();
-      else
+            parentContext.parentNodeForRenderingAndStyle();
+        m_resetStyleInheritance = parentContext.resetStyleInheritance();
+      } else
         m_parentNodeForRenderingAndStyle = parent;
       return;
     }
@@ -128,6 +134,7 @@ NodeRenderingContext::NodeRenderingContext(Node* node, RenderStyle* style)
     : m_phase(Calculating),
       m_node(node),
       m_parentNodeForRenderingAndStyle(0),
+      m_resetStyleInheritance(false),
       m_visualParentShadow(0),
       m_insertionPoint(0),
       m_style(style),

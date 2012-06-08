@@ -51,6 +51,7 @@ class NodeRenderingContext {
 
   Node* node() const;
   ContainerNode* parentNodeForRenderingAndStyle() const;
+  bool resetStyleInheritance() const;
   RenderObject* parentRenderer() const;
   RenderObject* nextRenderer() const;
   RenderObject* previousRenderer() const;
@@ -85,6 +86,7 @@ class NodeRenderingContext {
   AttachingPhase m_phase;
   Node* m_node;
   ContainerNode* m_parentNodeForRenderingAndStyle;
+  bool m_resetStyleInheritance;
   ElementShadow* m_visualParentShadow;
   InsertionPoint* m_insertionPoint;
   RefPtr<RenderStyle> m_style;
@@ -100,6 +102,11 @@ inline ContainerNode* NodeRenderingContext::parentNodeForRenderingAndStyle()
     const {
   ASSERT(m_phase != Calculating);
   return m_parentNodeForRenderingAndStyle;
+}
+
+inline bool NodeRenderingContext::resetStyleInheritance() const {
+  ASSERT(m_phase != Calculating);
+  return m_resetStyleInheritance;
 }
 
 inline RenderStyle* NodeRenderingContext::style() const {

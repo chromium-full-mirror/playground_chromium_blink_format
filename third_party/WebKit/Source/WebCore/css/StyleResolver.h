@@ -257,6 +257,7 @@ class StyleResolver {
   void applyPropertyToCurrentStyle(CSSPropertyID, CSSValue*);
 
   void updateFont();
+  void initializeFontStyle(Settings*);
 
   static float getComputedSizeFromSpecifiedSize(
       Document*,
@@ -478,6 +479,8 @@ class StyleResolver {
                              bool isLeftPage,
                              bool isFirstPage,
                              const String& pageName);
+  Settings* documentSettings() { return m_checker.document()->settings(); }
+
   bool isLeftPage(int pageIndex) const;
   bool isRightPage(int pageIndex) const { return !isLeftPage(pageIndex); }
   bool isFirstPage(int pageIndex) const;
