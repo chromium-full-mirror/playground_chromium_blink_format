@@ -113,7 +113,7 @@ WorkerInspectorController::WorkerInspectorController(
       m_state.get(), m_injectedScriptManager.get());
 #endif
   m_timelineAgent = InspectorTimelineAgent::create(
-      m_instrumentingAgents.get(), m_state.get(),
+      m_instrumentingAgents.get(), 0, m_state.get(),
       InspectorTimelineAgent::WorkerInspector,
       InspectorTimelineAgent::FrameInstrumentationNotSupported);
 

@@ -457,28 +457,35 @@ class InspectorInstrumentation {
   static void willSendXMLHttpRequestImpl(InstrumentingAgents*,
                                          const String& url);
   static void didScheduleResourceRequestImpl(InstrumentingAgents*,
-                                             const String& url);
+                                             const String& url,
+                                             Frame*);
   static void didInstallTimerImpl(InstrumentingAgents*,
                                   int timerId,
                                   int timeout,
-                                  bool singleShot);
-  static void didRemoveTimerImpl(InstrumentingAgents*, int timerId);
+                                  bool singleShot,
+                                  ScriptExecutionContext*);
+  static void didRemoveTimerImpl(InstrumentingAgents*,
+                                 int timerId,
+                                 ScriptExecutionContext*);
 
   static InspectorInstrumentationCookie willCallFunctionImpl(
       InstrumentingAgents*,
       const String& scriptName,
-      int scriptLine);
+      int scriptLine,
+      ScriptExecutionContext*);
   static void didCallFunctionImpl(const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willChangeXHRReadyStateImpl(
       InstrumentingAgents*,
-      XMLHttpRequest*);
+      XMLHttpRequest*,
+      ScriptExecutionContext*);
   static void didChangeXHRReadyStateImpl(const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willDispatchEventImpl(
       InstrumentingAgents*,
       const Event&,
       DOMWindow*,
       Node*,
-      const Vector<EventContext>& ancestors);
+      const Vector<EventContext>& ancestors,
+      Document*);
   static InspectorInstrumentationCookie willHandleEventImpl(
       InstrumentingAgents*,
       Event*);
@@ -491,30 +498,36 @@ class InspectorInstrumentation {
   static InspectorInstrumentationCookie willEvaluateScriptImpl(
       InstrumentingAgents*,
       const String& url,
-      int lineNumber);
+      int lineNumber,
+      Frame*);
   static void didEvaluateScriptImpl(const InspectorInstrumentationCookie&);
   static void didCreateIsolatedContextImpl(InstrumentingAgents*,
                                            Frame*,
                                            ScriptState*,
                                            SecurityOrigin*);
-  static InspectorInstrumentationCookie willFireTimerImpl(InstrumentingAgents*,
-                                                          int timerId);
+  static InspectorInstrumentationCookie
+  willFireTimerImpl(InstrumentingAgents*, int timerId, ScriptExecutionContext*);
   static void didFireTimerImpl(const InspectorInstrumentationCookie&);
   static void didBeginFrameImpl(InstrumentingAgents*);
   static void didCancelFrameImpl(InstrumentingAgents*);
-  static InspectorInstrumentationCookie willLayoutImpl(InstrumentingAgents*);
+  static InspectorInstrumentationCookie willLayoutImpl(InstrumentingAgents*,
+                                                       Frame*);
   static void didLayoutImpl(const InspectorInstrumentationCookie&);
-  static InspectorInstrumentationCookie willLoadXHRImpl(InstrumentingAgents*,
-                                                        XMLHttpRequest*);
+  static InspectorInstrumentationCookie willLoadXHRImpl(
+      InstrumentingAgents*,
+      XMLHttpRequest*,
+      ScriptExecutionContext*);
   static void didLoadXHRImpl(const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willPaintImpl(InstrumentingAgents*,
                                                       GraphicsContext*,
-                                                      const LayoutRect&);
+                                                      const LayoutRect&,
+                                                      Frame*);
   static void didPaintImpl(const InspectorInstrumentationCookie&);
   static void willCompositeImpl(InstrumentingAgents*);
   static void didCompositeImpl(InstrumentingAgents*);
   static InspectorInstrumentationCookie willRecalculateStyleImpl(
-      InstrumentingAgents*);
+      InstrumentingAgents*,
+      Frame*);
   static void didRecalculateStyleImpl(const InspectorInstrumentationCookie&);
   static void didScheduleStyleRecalculationImpl(InstrumentingAgents*,
                                                 Document*);
@@ -549,12 +562,14 @@ class InspectorInstrumentation {
                                                  CachedResource*);
   static InspectorInstrumentationCookie willReceiveResourceDataImpl(
       InstrumentingAgents*,
-      unsigned long identifier);
+      unsigned long identifier,
+      Frame*);
   static void didReceiveResourceDataImpl(const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willReceiveResourceResponseImpl(
       InstrumentingAgents*,
       unsigned long identifier,
-      const ResourceResponse&);
+      const ResourceResponse&,
+      Frame*);
   static void didReceiveResourceResponseImpl(
       const InspectorInstrumentationCookie&,
       unsigned long identifier,
@@ -615,7 +630,8 @@ class InspectorInstrumentation {
   static InspectorInstrumentationCookie willWriteHTMLImpl(
       InstrumentingAgents*,
       unsigned int length,
-      unsigned int startLine);
+      unsigned int startLine,
+      Frame*);
   static void didWriteHTMLImpl(const InspectorInstrumentationCookie&,
                                unsigned int endLine);
 
@@ -644,11 +660,13 @@ class InspectorInstrumentation {
                                    PassRefPtr<ScriptArguments>);
 
   static void didRequestAnimationFrameImpl(InstrumentingAgents*,
-                                           int callbackId);
-  static void didCancelAnimationFrameImpl(InstrumentingAgents*, int callbackId);
-  static InspectorInstrumentationCookie willFireAnimationFrameImpl(
-      InstrumentingAgents*,
-      int callbackId);
+                                           int callbackId,
+                                           Frame*);
+  static void didCancelAnimationFrameImpl(InstrumentingAgents*,
+                                          int callbackId,
+                                          Frame*);
+  static InspectorInstrumentationCookie
+  willFireAnimationFrameImpl(InstrumentingAgents*, int callbackId, Frame*);
   static void didFireAnimationFrameImpl(const InspectorInstrumentationCookie&);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
@@ -956,7 +974,7 @@ inline void InspectorInstrumentation::didScheduleResourceRequest(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
-    didScheduleResourceRequestImpl(instrumentingAgents, url);
+    didScheduleResourceRequestImpl(instrumentingAgents, url, document->frame());
 #endif
 }
 
@@ -969,7 +987,8 @@ inline void InspectorInstrumentation::didInstallTimer(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
-    didInstallTimerImpl(instrumentingAgents, timerId, timeout, singleShot);
+    didInstallTimerImpl(instrumentingAgents, timerId, timeout, singleShot,
+                        context);
 #endif
 }
 
@@ -980,7 +999,7 @@ inline void InspectorInstrumentation::didRemoveTimer(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
-    didRemoveTimerImpl(instrumentingAgents, timerId);
+    didRemoveTimerImpl(instrumentingAgents, timerId, context);
 #endif
 }
 
@@ -992,7 +1011,8 @@ InspectorInstrumentation::willCallFunction(ScriptExecutionContext* context,
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
-    return willCallFunctionImpl(instrumentingAgents, scriptName, scriptLine);
+    return willCallFunctionImpl(instrumentingAgents, scriptName, scriptLine,
+                                context);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1014,7 +1034,7 @@ InspectorInstrumentation::willChangeXHRReadyState(
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
-    return willChangeXHRReadyStateImpl(instrumentingAgents, request);
+    return willChangeXHRReadyStateImpl(instrumentingAgents, request, context);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1040,7 +1060,7 @@ InspectorInstrumentation::willDispatchEvent(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     return willDispatchEventImpl(instrumentingAgents, event, window, node,
-                                 ancestors);
+                                 ancestors, document);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1105,7 +1125,7 @@ InspectorInstrumentation::willEvaluateScript(Frame* frame,
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
-    return willEvaluateScriptImpl(instrumentingAgents, url, lineNumber);
+    return willEvaluateScriptImpl(instrumentingAgents, url, lineNumber, frame);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1139,7 +1159,7 @@ inline InspectorInstrumentationCookie InspectorInstrumentation::willFireTimer(
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
-    return willFireTimerImpl(instrumentingAgents, timerId);
+    return willFireTimerImpl(instrumentingAgents, timerId, context);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1177,7 +1197,7 @@ inline InspectorInstrumentationCookie InspectorInstrumentation::willLayout(
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
-    return willLayoutImpl(instrumentingAgents);
+    return willLayoutImpl(instrumentingAgents, frame);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1198,7 +1218,7 @@ inline InspectorInstrumentationCookie InspectorInstrumentation::willLoadXHR(
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
-    return willLoadXHRImpl(instrumentingAgents, request);
+    return willLoadXHRImpl(instrumentingAgents, request, context);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1220,7 +1240,7 @@ inline InspectorInstrumentationCookie InspectorInstrumentation::willPaint(
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
-    return willPaintImpl(instrumentingAgents, context, rect);
+    return willPaintImpl(instrumentingAgents, context, rect, frame);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1258,7 +1278,7 @@ InspectorInstrumentation::willRecalculateStyle(Document* document) {
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
-    return willRecalculateStyleImpl(instrumentingAgents);
+    return willRecalculateStyleImpl(instrumentingAgents, document->frame());
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1436,7 +1456,7 @@ InspectorInstrumentation::willReceiveResourceData(Frame* frame,
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
-    return willReceiveResourceDataImpl(instrumentingAgents, identifier);
+    return willReceiveResourceDataImpl(instrumentingAgents, identifier, frame);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1459,7 +1479,7 @@ InspectorInstrumentation::willReceiveResourceResponse(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     return willReceiveResourceResponseImpl(instrumentingAgents, identifier,
-                                           response);
+                                           response, frame);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1669,7 +1689,8 @@ inline InspectorInstrumentationCookie InspectorInstrumentation::willWriteHTML(
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
-    return willWriteHTMLImpl(instrumentingAgents, length, startLine);
+    return willWriteHTMLImpl(instrumentingAgents, length, startLine,
+                             document->frame());
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1876,7 +1897,8 @@ inline void InspectorInstrumentation::didRequestAnimationFrame(
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
-    didRequestAnimationFrameImpl(instrumentingAgents, callbackId);
+    didRequestAnimationFrameImpl(instrumentingAgents, callbackId,
+                                 document->frame());
 #endif
 }
 
@@ -1886,7 +1908,8 @@ inline void InspectorInstrumentation::didCancelAnimationFrame(
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
-    didCancelAnimationFrameImpl(instrumentingAgents, callbackId);
+    didCancelAnimationFrameImpl(instrumentingAgents, callbackId,
+                                document->frame());
 #endif
 }
 
@@ -1896,7 +1919,8 @@ InspectorInstrumentation::willFireAnimationFrame(Document* document,
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
-    return willFireAnimationFrameImpl(instrumentingAgents, callbackId);
+    return willFireAnimationFrameImpl(instrumentingAgents, callbackId,
+                                      document->frame());
 #endif
   return InspectorInstrumentationCookie();
 }
