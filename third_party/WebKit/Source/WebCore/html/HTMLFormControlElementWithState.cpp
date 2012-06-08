@@ -25,6 +25,7 @@
 #include "config.h"
 #include "HTMLFormControlElementWithState.h"
 
+#include "FormController.h"
 #include "HTMLFormElement.h"
 
 namespace WebCore {
@@ -34,18 +35,18 @@ HTMLFormControlElementWithState::HTMLFormControlElementWithState(
     Document* doc,
     HTMLFormElement* f)
     : HTMLFormControlElement(tagName, doc, f) {
-  document()->registerFormElementWithState(this);
+  document()->formController()->registerFormElementWithState(this);
 }
 
 HTMLFormControlElementWithState::~HTMLFormControlElementWithState() {
-  document()->unregisterFormElementWithState(this);
+  document()->formController()->unregisterFormElementWithState(this);
 }
 
 void HTMLFormControlElementWithState::didMoveToNewDocument(
     Document* oldDocument) {
   if (oldDocument)
-    oldDocument->unregisterFormElementWithState(this);
-  document()->registerFormElementWithState(this);
+    oldDocument->formController()->unregisterFormElementWithState(this);
+  document()->formController()->registerFormElementWithState(this);
   HTMLFormControlElement::didMoveToNewDocument(oldDocument);
 }
 
@@ -72,9 +73,10 @@ void HTMLFormControlElementWithState::finishParsingChildren() {
     return;
 
   Document* doc = document();
-  if (doc->hasStateForNewFormElements()) {
+  if (doc->formController()->hasStateForNewFormElements()) {
     String state;
-    if (doc->takeStateForFormElement(name().impl(), type().impl(), state))
+    if (doc->formController()->takeStateForFormElement(name().impl(),
+                                                       type().impl(), state))
       restoreFormControlState(state);
   }
 }

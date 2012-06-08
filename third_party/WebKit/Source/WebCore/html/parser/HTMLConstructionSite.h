@@ -69,6 +69,7 @@ enum WhitespaceMode { AllWhitespace, NotAllWhitespace, WhitespaceUnknown };
 class AtomicHTMLToken;
 class Document;
 class Element;
+class HTMLFormElement;
 
 class HTMLConstructionSite {
   WTF_MAKE_NONCOPYABLE(HTMLConstructionSite);
