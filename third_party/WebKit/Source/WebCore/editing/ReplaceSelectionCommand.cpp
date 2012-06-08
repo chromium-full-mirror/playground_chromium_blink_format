@@ -89,7 +89,7 @@ class ReplacementFragment {
   }
 
   void removeNode(PassRefPtr<Node>);
-  void removeNodePreservingChildren(Node*);
+  void removeNodePreservingChildren(PassRefPtr<Node>);
 
  private:
   PassRefPtr<StyledElement> insertFragmentForTestRendering(
@@ -232,13 +232,13 @@ Node* ReplacementFragment::lastChild() const {
   return m_fragment ? m_fragment->lastChild() : 0;
 }
 
-void ReplacementFragment::removeNodePreservingChildren(Node* node) {
+void ReplacementFragment::removeNodePreservingChildren(PassRefPtr<Node> node) {
   if (!node)
     return;
 
   while (RefPtr<Node> n = node->firstChild()) {
     removeNode(n);
-    insertNodeBefore(n.release(), node);
+    insertNodeBefore(n.release(), node.get());
   }
   removeNode(node);
 }
@@ -348,18 +348,12 @@ void ReplacementFragment::removeInterchangeNodes(Node* container) {
 
   node = container->firstChild();
   while (node) {
-    Node* next = node->traverseNextNode();
+    RefPtr<Node> next = node->traverseNextNode();
     if (isInterchangeConvertedSpaceSpan(node)) {
-      RefPtr<Node> n = 0;
-      while ((n = node->firstChild())) {
-        removeNode(n);
-        insertNodeBefore(n, node);
-      }
-      removeNode(node);
-      if (n)
-        next = n->traverseNextNode();
+      next = node->traverseNextSibling();
+      removeNodePreservingChildren(node);
     }
-    node = next;
+    node = next.get();
   }
 }
 
