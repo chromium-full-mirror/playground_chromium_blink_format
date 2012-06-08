@@ -136,7 +136,6 @@ class MarkedBlock : public HeapBlock {
   FreeList sweep(SweepMode = SweepOnly);
 
   void shrink();
-  void resetAllocator();
 
   void visitWeakSet(HeapRootVisitor&);
   void reapWeakSet();
@@ -269,10 +268,6 @@ inline WeakSet& MarkedBlock::weakSet() {
 
 inline void MarkedBlock::shrink() {
   m_weakSet.shrink();
-}
-
-inline void MarkedBlock::resetAllocator() {
-  m_weakSet.resetAllocator();
 }
 
 inline void MarkedBlock::visitWeakSet(HeapRootVisitor& heapRootVisitor) {
