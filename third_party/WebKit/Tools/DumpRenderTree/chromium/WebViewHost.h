@@ -48,6 +48,7 @@
 
 class LayoutTestController;
 class MockWebSpeechInputController;
+class MockWebSpeechRecognizer;
 class SkCanvas;
 class TestShell;
 
@@ -124,6 +125,12 @@ class WebViewHost : public WebKit::WebViewClient,
 #if ENABLE(INPUT_SPEECH)
   MockWebSpeechInputController* speechInputControllerMock() {
     return m_speechInputControllerMock.get();
+  }
+#endif
+
+#if ENABLE(SCRIPTED_SPEECH)
+  MockWebSpeechRecognizer* mockSpeechRecognizer() {
+    return m_mockSpeechRecognizer.get();
   }
 #endif
 
@@ -223,6 +230,9 @@ class WebViewHost : public WebKit::WebViewClient,
 #if ENABLE(INPUT_SPEECH)
   virtual WebKit::WebSpeechInputController* speechInputController(
       WebKit::WebSpeechInputListener*);
+#endif
+#if ENABLE(SCRIPTED_SPEECH)
+  virtual WebKit::WebSpeechRecognizer* speechRecognizer() OVERRIDE;
 #endif
   virtual WebKit::WebDeviceOrientationClient* deviceOrientationClient();
 #if ENABLE(MEDIA_STREAM)
@@ -506,6 +516,10 @@ class WebViewHost : public WebKit::WebViewClient,
   OwnPtr<WebKit::WebDeviceOrientationClientMock> m_deviceOrientationClientMock;
 #if ENABLE(INPUT_SPEECH)
   OwnPtr<MockWebSpeechInputController> m_speechInputControllerMock;
+#endif
+
+#if ENABLE(SCRIPTED_SPEECH)
+  OwnPtr<MockWebSpeechRecognizer> m_mockSpeechRecognizer;
 #endif
 
 #if ENABLE(MEDIA_STREAM)
