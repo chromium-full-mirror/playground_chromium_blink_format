@@ -312,6 +312,7 @@ class JSObject : public JSCell {
 
   static size_t offsetOfInlineStorage();
   static size_t offsetOfPropertyStorage();
+  static size_t offsetOfInheritorID();
 
   static JS_EXPORTDATA const ClassInfo s_info;
 
@@ -342,9 +343,7 @@ class JSObject : public JSCell {
   // To create derived types you likely want JSNonFinalObject, below.
   JSObject(JSGlobalData&, Structure*, PropertyStorage inlineStorage);
 
-  void resetInheritorID(JSGlobalData& globalData) {
-    removeDirect(globalData, globalData.m_inheritorIDKey);
-  }
+  void resetInheritorID() { m_inheritorID.clear(); }
 
  private:
   friend class LLIntOffsetsExtractor;
@@ -388,21 +387,15 @@ class JSObject : public JSCell {
   Structure* createInheritorID(JSGlobalData&);
 
   StorageBarrier m_propertyStorage;
-
-#if USE(JSVALUE32_64)
-  // FIXME: keep the size of JSObject a multiple of 64-bits, so that the
-  // internal storage is aligned. We can remove this when we remove JSCell's
-  // direct ClassInfo pointer.
-  void* sixtyFourBitAlign;
-#endif
+  WriteBarrier<Structure> m_inheritorID;
 };
 
 #if USE(JSVALUE32_64)
 #define JSNonFinalObject_inlineStorageCapacity 4
 #define JSFinalObject_inlineStorageCapacity 6
 #else
-#define JSNonFinalObject_inlineStorageCapacity 3
-#define JSFinalObject_inlineStorageCapacity 5
+#define JSNonFinalObject_inlineStorageCapacity 2
+#define JSFinalObject_inlineStorageCapacity 4
 #endif
 
 COMPILE_ASSERT((JSFinalObject_inlineStorageCapacity >=
@@ -511,6 +504,10 @@ inline size_t JSObject::offsetOfPropertyStorage() {
   return OBJECT_OFFSETOF(JSObject, m_propertyStorage);
 }
 
+inline size_t JSObject::offsetOfInheritorID() {
+  return OBJECT_OFFSETOF(JSObject, m_inheritorID);
+}
+
 inline bool JSObject::isGlobalObject() const {
   return structure()->typeInfo().type() == GlobalObjectType;
 }
@@ -600,11 +597,9 @@ inline void JSObject::setPrototype(JSGlobalData& globalData,
 }
 
 inline Structure* JSObject::inheritorID(JSGlobalData& globalData) {
-  if (WriteBarrierBase<Unknown>* location =
-          getDirectLocation(globalData, globalData.m_inheritorIDKey)) {
-    Structure* inheritorID = jsCast<Structure*>(location->get());
-    ASSERT(inheritorID->isEmpty());
-    return inheritorID;
+  if (m_inheritorID) {
+    ASSERT(m_inheritorID->isEmpty());
+    return m_inheritorID.get();
   }
   return createInheritorID(globalData);
 }
