@@ -723,6 +723,8 @@ void LayoutTestController::overridePreference(JSStringRef key,
   else if (equals(key, "WebKitCSSGridLayoutEnabled"))
     DumpRenderTreeSupportEfl::setCSSGridLayoutEnabled(browser->mainView(),
                                                       toBool(value));
+  else if (equals(key, "WebKitWebAudioEnabled"))
+    ewk_view_setting_web_audio_set(browser->mainView(), toBool(value));
   else
     fprintf(stderr,
             "LayoutTestController::overridePreference tried to override "
