@@ -96,7 +96,8 @@ class TextureMapperGL : public TextureMapper {
 #if ENABLE(CSS_FILTERS)
   void drawFiltered(const BitmapTexture& sourceTexture,
                     const BitmapTexture& contentTexture,
-                    const FilterOperation&);
+                    const FilterOperation&,
+                    int pass);
 #endif
 
  private:
