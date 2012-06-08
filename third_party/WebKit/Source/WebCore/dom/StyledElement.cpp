@@ -131,12 +131,7 @@ void StyledElement::updateStyleAttribute() const {
 StyledElement::StyledElement(const QualifiedName& name,
                              Document* document,
                              ConstructionType type)
-    : Element(name, document, type),
-      m_startLineNumber(WTF::OrdinalNumber::beforeFirst()) {
-  if (document && document->scriptableDocumentParser() &&
-      !document->isInDocumentWrite())
-    m_startLineNumber = document->scriptableDocumentParser()->lineNumber();
-}
+    : Element(name, document, type) {}
 
 StyledElement::~StyledElement() {
   destroyInlineStyle();
@@ -182,10 +177,14 @@ void StyledElement::styleAttributeChanged(
     const AtomicString& newStyleString,
     ShouldReparseStyleAttribute shouldReparse) {
   if (shouldReparse) {
+    WTF::OrdinalNumber startLineNumber = WTF::OrdinalNumber::beforeFirst();
+    if (document() && document()->scriptableDocumentParser() &&
+        !document()->isInDocumentWrite())
+      startLineNumber = document()->scriptableDocumentParser()->lineNumber();
     if (newStyleString.isNull())
       destroyInlineStyle();
     else if (document()->contentSecurityPolicy()->allowInlineStyle(
-                 document()->url(), m_startLineNumber))
+                 document()->url(), startLineNumber))
       ensureAttributeData()->updateInlineStyleAvoidingMutation(this,
                                                                newStyleString);
     setIsStyleAttributeValid();
