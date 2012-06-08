@@ -197,7 +197,8 @@ static bool advanceCurrentStream(FormStreamFields* form) {
   } else {
 #if ENABLE(BLOB)
     // Check if the file has been changed or not if required.
-    if (isValidFileTime(nextInput.m_expectedFileModificationTime)) {
+    if (nextInput.m_expectedFileModificationTime !=
+        BlobDataItem::doNotCheckFileChange) {
       time_t fileModificationTime;
       if (!getFileModificationTime(nextInput.m_filename,
                                    fileModificationTime) ||

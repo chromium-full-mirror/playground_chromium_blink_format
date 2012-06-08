@@ -33,7 +33,6 @@
 #include "PlatformString.h"
 #include <time.h>
 #include <wtf/Forward.h>
-#include <wtf/MathExtras.h>
 #include <wtf/Vector.h>
 
 #if USE(CF)
@@ -163,13 +162,6 @@ CString fileSystemRepresentation(const String&);
 
 inline bool isHandleValid(const PlatformFileHandle& handle) {
   return handle != invalidPlatformFileHandle;
-}
-
-inline double invalidFileTime() {
-  return std::numeric_limits<double>::quiet_NaN();
-}
-inline bool isValidFileTime(double time) {
-  return isfinite(time);
 }
 
 // Prefix is what the filename should be prefixed with, not the full path.
