@@ -44,7 +44,7 @@ namespace JSC {
 
 class CopiedSpace;
 class CodeBlock;
-class FunctionExecutable;
+class ExecutableBase;
 class GCActivityCallback;
 class GlobalCodeBlock;
 class Heap;
@@ -126,8 +126,7 @@ class Heap {
 
   typedef void (*Finalizer)(JSCell*);
   JS_EXPORT_PRIVATE void addFinalizer(JSCell*, Finalizer);
-  void addFunctionExecutable(FunctionExecutable*);
-  void removeFunctionExecutable(FunctionExecutable*);
+  void addCompiledCode(ExecutableBase*);
 
   void notifyIsSafeToCollect() { m_isSafeToCollect = true; }
 
@@ -176,7 +175,7 @@ class Heap {
   double lastGCLength() { return m_lastGCLength; }
   void increaseLastGCLength(double amount) { m_lastGCLength += amount; }
 
-  JS_EXPORT_PRIVATE void discardAllCompiledCode();
+  JS_EXPORT_PRIVATE void deleteAllCompiledCode();
 
   void didAllocate(size_t);
   void didAbandon(size_t);
@@ -212,6 +211,7 @@ class Heap {
   void markTempSortVectors(HeapRootVisitor&);
   void harvestWeakReferences();
   void finalizeUnconditionalFinalizers();
+  void deleteUnmarkedCompiledCode();
 
   RegisterFile& registerFile();
   BlockAllocator& blockAllocator();
@@ -257,7 +257,7 @@ class Heap {
   double m_lastGCLength;
   double m_lastCodeDiscardTime;
 
-  DoublyLinkedList<FunctionExecutable> m_functions;
+  DoublyLinkedList<ExecutableBase> m_compiledCode;
 };
 
 inline bool Heap::shouldCollect() {

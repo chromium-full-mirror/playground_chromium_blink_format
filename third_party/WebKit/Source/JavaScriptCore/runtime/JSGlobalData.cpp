@@ -448,7 +448,7 @@ struct StackPreservingRecompiler : public MarkedBlock::VoidFunctor {
     FunctionExecutable* executable = jsCast<FunctionExecutable*>(cell);
     if (currentlyExecutingFunctions.contains(executable))
       return;
-    executable->discardCode();
+    executable->clearCodeIfNotCompiling();
   }
 };
 
