@@ -47,6 +47,11 @@
 #include "DatabaseTracker.h"
 #endif
 
+#if PLATFORM(CHROMIUM)
+#include <public/Platform.h>
+#include <public/WebWorkerRunLoop.h>
+#endif
+
 namespace WebCore {
 
 static Mutex& threadCountMutex() {
@@ -178,7 +183,8 @@ void WorkerThread::workerThread() {
 #if PLATFORM(CHROMIUM)
   // The corresponding call to didStopWorkerRunLoop is in
   // ~WorkerScriptController.
-  PlatformSupport::didStartWorkerRunLoop(&m_runLoop);
+  WebKit::Platform::current()->didStartWorkerRunLoop(
+      WebKit::WebWorkerRunLoop(&m_runLoop));
 #endif
 
   WorkerScriptController* script = m_workerContext->script();
