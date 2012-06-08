@@ -71,6 +71,7 @@ class WebIDBDatabaseImpl : public WebIDBDatabase {
                                          WebExceptionCode&);
   virtual void close();
 
+  // FIXME: Rename "open" to registerFrontendCallbacks.
   virtual void open(WebIDBDatabaseCallbacks*);
 
  private:

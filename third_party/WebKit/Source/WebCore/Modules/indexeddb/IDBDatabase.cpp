@@ -263,8 +263,8 @@ void IDBDatabase::onVersionChange(const String& version) {
       IDBVersionChangeEvent::create(version, eventNames().versionchangeEvent));
 }
 
-void IDBDatabase::open() {
-  m_backend->open(m_databaseCallbacks);
+void IDBDatabase::registerFrontendCallbacks() {
+  m_backend->registerFrontendCallbacks(m_databaseCallbacks);
 }
 
 void IDBDatabase::enqueueEvent(PassRefPtr<Event> event) {

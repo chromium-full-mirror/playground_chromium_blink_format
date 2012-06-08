@@ -247,7 +247,7 @@ void IDBRequest::onSuccess(PassRefPtr<IDBDatabaseBackendInterface> backend) {
 
   RefPtr<IDBDatabase> idbDatabase =
       IDBDatabase::create(scriptExecutionContext(), backend);
-  idbDatabase->open();
+  idbDatabase->registerFrontendCallbacks();
 
   m_result = IDBAny::create(idbDatabase.release());
   enqueueEvent(createSuccessEvent());

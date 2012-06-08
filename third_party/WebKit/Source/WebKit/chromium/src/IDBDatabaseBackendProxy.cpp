@@ -129,7 +129,7 @@ void IDBDatabaseBackendProxy::close(PassRefPtr<IDBDatabaseCallbacks>) {
   m_webIDBDatabase->close();
 }
 
-void IDBDatabaseBackendProxy::open(
+void IDBDatabaseBackendProxy::registerFrontendCallbacks(
     PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks) {
   m_webIDBDatabase->open(new WebIDBDatabaseCallbacksImpl(databaseCallbacks));
 }

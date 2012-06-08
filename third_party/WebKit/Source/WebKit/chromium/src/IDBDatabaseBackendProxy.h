@@ -66,7 +66,8 @@ class IDBDatabaseBackendProxy : public WebCore::IDBDatabaseBackendInterface {
       WebCore::ExceptionCode&);
   virtual void close(PassRefPtr<WebCore::IDBDatabaseCallbacks>);
 
-  virtual void open(PassRefPtr<WebCore::IDBDatabaseCallbacks>);
+  virtual void registerFrontendCallbacks(
+      PassRefPtr<WebCore::IDBDatabaseCallbacks>);
 
  private:
   IDBDatabaseBackendProxy(PassOwnPtr<WebIDBDatabase>);
