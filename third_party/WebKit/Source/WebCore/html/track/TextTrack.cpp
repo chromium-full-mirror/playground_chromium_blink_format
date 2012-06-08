@@ -78,6 +78,7 @@ TextTrack::TextTrack(ScriptExecutionContext* context,
                      const String& language,
                      TextTrackType type)
     : TrackBase(context, TrackBase::TextTrack),
+      m_cues(0),
       m_mediaElement(0),
       m_label(label),
       m_language(language),
