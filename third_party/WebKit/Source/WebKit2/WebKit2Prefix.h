@@ -24,8 +24,17 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#if defined(BUILDING_GTK__)
+#include "autotoolsconfig.h"
+#endif /* defined (BUILDING_GTK__) */
+
+#include <wtf/Platform.h>
+
 #ifdef __OBJC__
+#import <Foundation/Foundation.h>
+#if USE(APPKIT)
 #import <Cocoa/Cocoa.h>
+#endif
 #endif
 
 /* When C++ exceptions are disabled, the C++ library defines |try| and |catch|
