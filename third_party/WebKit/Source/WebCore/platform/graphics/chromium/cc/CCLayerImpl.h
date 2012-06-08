@@ -67,7 +67,6 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   virtual const WebKit::WebTransformationMatrix& transform() const OVERRIDE {
     return m_transform;
   }
-  virtual const IntSize& bounds() const OVERRIDE { return m_bounds; }
 
   // Tree structure.
   CCLayerImpl* parent() const { return m_parent; }
@@ -196,6 +195,7 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   }
 
   void setBounds(const IntSize&);
+  const IntSize& bounds() const { return m_bounds; }
 
   const IntSize& contentBounds() const { return m_contentBounds; }
   void setContentBounds(const IntSize&);

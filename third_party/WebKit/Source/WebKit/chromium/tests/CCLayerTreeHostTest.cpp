@@ -2830,7 +2830,7 @@ class CCLayerTreeHostTestLayerAddedWithAnimation : public CCLayerTreeHostTest {
     OwnPtr<CCActiveAnimation> animation(CCActiveAnimation::create(
         curve.release(), AnimationIdVendor::getNextAnimationId(),
         AnimationIdVendor::getNextGroupId(), CCActiveAnimation::Opacity));
-    layer->layerAnimationController()->add(animation.release());
+    layer->layerAnimationController()->addAnimation(animation.release());
 
     // We add the animation *before* attaching the layer to the tree.
     m_layerTreeHost->rootLayer()->addChild(layer);
