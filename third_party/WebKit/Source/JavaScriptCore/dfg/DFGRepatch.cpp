@@ -364,7 +364,7 @@ static bool tryCacheGetByID(ExecState* exec,
                        operationGetByIdProtoBuildList);
 
   stubInfo.initGetByIdChain(*globalData, codeBlock->ownerExecutable(),
-                            structure, prototypeChain);
+                            structure, prototypeChain, count, true);
   return true;
 }
 
