@@ -52,6 +52,7 @@ class SVGElementInstance : public TreeShared<SVGElementInstance>,
   }
 
   virtual ~SVGElementInstance();
+  virtual void removedLastRef() { delete this; };
 
   void setParentOrHostNode(SVGElementInstance* instance) {
     setParent(instance);
