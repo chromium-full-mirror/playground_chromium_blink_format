@@ -79,7 +79,7 @@ StepRange DateInputType::createStepRange(
   const InputNumber maximum =
       parseToNumber(element()->fastGetAttribute(maxAttr),
                     convertDoubleToInputNumber(DateComponents::maximumDate()));
-  StepRange::NumberWithDecimalPlacesOrMissing step = StepRange::parseStep(
+  const StepRange::NumberWithDecimalPlaces step = StepRange::parseStep(
       anyStepHandling, stepDescription, element()->fastGetAttribute(stepAttr));
   return StepRange(stepBase, minimum, maximum, step, stepDescription);
 }

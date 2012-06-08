@@ -51,15 +51,6 @@ class StepRange {
         : decimalPlaces(decimalPlaces), value(value) {}
   };
 
-  struct NumberWithDecimalPlacesOrMissing {
-    bool hasValue;
-    NumberWithDecimalPlaces value;
-
-    NumberWithDecimalPlacesOrMissing(NumberWithDecimalPlaces value,
-                                     bool hasValue = true)
-        : hasValue(hasValue), value(value) {}
-  };
-
   enum StepValueShouldBe {
     StepValueShouldBeReal,
     ParsedStepValueShouldBeInteger,
@@ -95,7 +86,7 @@ class StepRange {
   StepRange(const NumberWithDecimalPlaces& stepBase,
             const InputNumber& minimum,
             const InputNumber& maximum,
-            const NumberWithDecimalPlacesOrMissing& step,
+            const NumberWithDecimalPlaces& step,
             const StepDescription&);
   InputNumber acceptableError() const;
   InputNumber alignValueForStep(const InputNumber& currentValue,
@@ -105,9 +96,9 @@ class StepRange {
   bool hasStep() const { return m_hasStep; }
   InputNumber maximum() const { return m_maximum; }
   InputNumber minimum() const { return m_minimum; }
-  static NumberWithDecimalPlacesOrMissing parseStep(AnyStepHandling,
-                                                    const StepDescription&,
-                                                    const String&);
+  static NumberWithDecimalPlaces parseStep(AnyStepHandling,
+                                           const StepDescription&,
+                                           const String&);
   InputNumber step() const { return m_step; }
   InputNumber stepBase() const { return m_stepBase; }
   unsigned stepBaseDecimalPlaces() const { return m_stepBaseDecimalPlaces; }
