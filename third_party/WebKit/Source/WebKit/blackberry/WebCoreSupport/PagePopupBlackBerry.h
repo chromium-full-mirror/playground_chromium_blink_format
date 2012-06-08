@@ -32,7 +32,6 @@ class WebPagePrivate;
 namespace WebCore {
 class Frame;
 class Page;
-class PagePopupChromeClient;
 class PagePopupClient;
 class PlatformMouseEvent;
 
@@ -48,7 +47,6 @@ class PagePopupBlackBerry : public PagePopup {
   void closePopup();
   void installDomFunction(Frame*);
   void setRect();
-  void closeWebPage();
 
   bool handleMouseEvent(PlatformMouseEvent&);
 
@@ -56,10 +54,6 @@ class PagePopupBlackBerry : public PagePopup {
   BlackBerry::WebKit::WebPagePrivate* m_webPagePrivate;
   OwnPtr<PagePopupClient> m_client;
   IntRect m_rect;
-  OwnPtr<WebCore::Page> m_page;
-  OwnPtr<PagePopupChromeClient> m_chromeClient;
-
-  friend class PagePopupChromeClient;
 };
 }
 
