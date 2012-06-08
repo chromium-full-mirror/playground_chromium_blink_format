@@ -104,6 +104,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   struct FrameData {
     CCRenderPassList renderPasses;
     CCLayerList renderSurfaceLayerList;
+    CCLayerList willDrawLayers;
   };
 
   // Virtual for testing.
@@ -237,7 +238,8 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   // only be called from prepareToDraw, as didDrawAllLayers must be called
   // if this helper function is called.
   bool calculateRenderPasses(CCRenderPassList&,
-                             CCLayerList& renderSurfaceLayerList);
+                             CCLayerList& renderSurfaceLayerList,
+                             CCLayerList& willDrawLayers);
   void animateLayersRecursive(CCLayerImpl*,
                               double monotonicTime,
                               double wallClockTime,
