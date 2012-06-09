@@ -139,7 +139,6 @@ class MarkedBlock : public HeapBlock {
 
   void visitWeakSet(HeapRootVisitor&);
   void reapWeakSet();
-  void sweepWeakSet();
 
   // While allocating from a free list, MarkedBlock temporarily has bogus
   // cell liveness data. To restore accurate cell liveness data, call one
@@ -276,10 +275,6 @@ inline void MarkedBlock::visitWeakSet(HeapRootVisitor& heapRootVisitor) {
 
 inline void MarkedBlock::reapWeakSet() {
   m_weakSet.reap();
-}
-
-inline void MarkedBlock::sweepWeakSet() {
-  m_weakSet.sweep();
 }
 
 inline void MarkedBlock::didConsumeFreeList() {
