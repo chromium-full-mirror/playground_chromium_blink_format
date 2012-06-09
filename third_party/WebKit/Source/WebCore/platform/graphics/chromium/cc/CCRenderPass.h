@@ -75,6 +75,11 @@ class CCRenderPass {
     return m_framebufferOutputRect;
   }
 
+  bool hasTransparentBackground() const { return m_hasTransparentBackground; }
+  void setHasTransparentBackground(bool transparent) {
+    m_hasTransparentBackground = transparent;
+  }
+
  private:
   explicit CCRenderPass(CCRenderSurface*);
 
@@ -82,6 +87,7 @@ class CCRenderPass {
   CCQuadList m_quadList;
   IntRect m_framebufferOutputRect;
   Vector<OwnPtr<CCSharedQuadState>> m_sharedQuadStateList;
+  bool m_hasTransparentBackground;
 };
 
 typedef Vector<OwnPtr<CCRenderPass>> CCRenderPassList;

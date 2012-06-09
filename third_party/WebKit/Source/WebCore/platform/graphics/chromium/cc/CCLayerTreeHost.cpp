@@ -91,6 +91,7 @@ CCLayerTreeHost::CCLayerTreeHost(CCLayerTreeHostClient* client,
       m_maxPageScaleFactor(1),
       m_triggerIdlePaints(true),
       m_backgroundColor(Color::white),
+      m_hasTransparentBackground(false),
       m_partialTextureUpdateRequests(0) {
   ASSERT(CCProxy::isMainThread());
   numLayerTreeInstances++;
@@ -263,6 +264,7 @@ void CCLayerTreeHost::finishCommitOnImplThread(CCLayerTreeHostImpl* hostImpl) {
   hostImpl->setPageScaleFactorAndLimits(m_pageScaleFactor, m_minPageScaleFactor,
                                         m_maxPageScaleFactor);
   hostImpl->setBackgroundColor(m_backgroundColor);
+  hostImpl->setHasTransparentBackground(m_hasTransparentBackground);
   hostImpl->setVisible(m_visible);
   hostImpl->setSourceFrameCanBeDrawn(m_frameIsForDisplay);
 

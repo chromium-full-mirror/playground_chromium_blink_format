@@ -57,6 +57,7 @@ class NonCompositedContentHost : public WebCore::GraphicsLayerClient {
 
   void invalidateRect(const WebCore::IntRect&);
   void setBackgroundColor(const WebCore::Color&);
+  void setOpaque(bool);
   void setScrollLayer(WebCore::GraphicsLayer*);
   void setViewport(const WebCore::IntSize& viewportSize,
                    const WebCore::IntSize& contentsSize,

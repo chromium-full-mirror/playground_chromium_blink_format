@@ -193,7 +193,6 @@ class LayerRendererChromium : public CCRenderer {
   bool bindFramebufferToTexture(ManagedTexture*, const IntRect& viewportRect);
 
   void clearRenderPass(const CCRenderPass*,
-                       const CCRenderPass* rootRenderPass,
                        const FloatRect& framebufferDamageRect);
 
   void releaseRenderPassTextures();
