@@ -653,6 +653,7 @@ class Node : public EventTarget,
 
   PassRefPtr<RadioNodeList> radioNodeList(const AtomicString&);
   void removeCachedRadioNodeList(RadioNodeList*, const AtomicString&);
+  void resetCachedRadioNodeListRootNode();
 
   PassRefPtr<NodeList> getElementsByTagName(const AtomicString&);
   PassRefPtr<NodeList> getElementsByTagNameNS(const AtomicString& namespaceURI,
