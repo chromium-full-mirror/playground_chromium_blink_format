@@ -739,8 +739,14 @@ RenderBlock* RenderObject::containingBlock() const {
     o = toRenderScrollbarPart(this)->rendererOwningScrollbar();
   if (!isText() && m_style->position() == FixedPosition) {
     while (o && !o->isRenderView() &&
-           !(o->hasTransform() && o->isRenderBlock()))
+           !(o->hasTransform() && o->isRenderBlock())) {
+#if ENABLE(SVG)
+      // foreignObject is the containing block for its contents.
+      if (o->isSVGForeignObject())
+        break;
+#endif
       o = o->parent();
+    }
   } else if (!isText() && m_style->position() == AbsolutePosition) {
     while (o && (o->style()->position() == StaticPosition ||
                  (o->isInline() && !o->isReplaced())) &&
@@ -2451,6 +2457,11 @@ RenderObject* RenderObject::container(
     while (o && o->parent() && !(o->hasTransform() && o->isRenderBlock())) {
       if (repaintContainerSkipped && o == repaintContainer)
         *repaintContainerSkipped = true;
+#if ENABLE(SVG)
+      // foreignObject is the containing block for its contents.
+      if (o->isSVGForeignObject())
+        break;
+#endif
       o = o->parent();
     }
   } else if (pos == AbsolutePosition) {
