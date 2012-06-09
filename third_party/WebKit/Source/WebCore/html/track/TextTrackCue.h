@@ -108,6 +108,7 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   void setIsActive(bool);
 
   PassRefPtr<HTMLDivElement> getDisplayTree();
+  void updateDisplayTree(float);
   void removeDisplayTree();
 
   virtual const AtomicString& interfaceName() const;
@@ -178,6 +179,10 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   bool m_isActive;
   bool m_pauseOnExit;
   bool m_snapToLines;
+
+  bool m_hasInnerTimestamps;
+  RefPtr<HTMLDivElement> m_pastDocumentNodes;
+  RefPtr<HTMLDivElement> m_futureDocumentNodes;
 
   bool m_displayTreeShouldChange;
   RefPtr<HTMLDivElement> m_displayTree;
