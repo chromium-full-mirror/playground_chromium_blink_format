@@ -42,6 +42,8 @@ class StillImage : public Image {
     return adoptRef(new StillImage(pixmap));
   }
 
+  virtual bool currentFrameHasAlpha();
+
   // FIXME: StillImages are underreporting decoded sizes and will be unable
   // to prune because these functions are not implemented yet.
   virtual void destroyDecodedData(bool destroyAll = true) {
