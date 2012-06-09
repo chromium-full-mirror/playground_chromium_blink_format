@@ -155,6 +155,10 @@ void InspectorTimelineAgent::start(ErrorString*, const int* maxCallStackDepth) {
   m_state->setLong(TimelineAgentState::timelineMaxCallStackDepth,
                    m_maxCallStackDepth);
   m_timestampOffset = currentTime() - monotonicallyIncreasingTime();
+
+  if (m_client)
+    m_client->startMessageLoopMonitoring();
+
   m_instrumentingAgents->setInspectorTimelineAgent(this);
   ScriptGCEvent::addEventListener(this);
   m_state->setBoolean(TimelineAgentState::timelineAgentEnabled, true);
@@ -163,6 +167,10 @@ void InspectorTimelineAgent::start(ErrorString*, const int* maxCallStackDepth) {
 void InspectorTimelineAgent::stop(ErrorString*) {
   if (!m_state->getBoolean(TimelineAgentState::timelineAgentEnabled))
     return;
+
+  if (m_client)
+    m_client->stopMessageLoopMonitoring();
+
   m_instrumentingAgents->setInspectorTimelineAgent(0);
   ScriptGCEvent::removeEventListener(this);
 
@@ -178,7 +186,7 @@ void InspectorTimelineAgent::setIncludeMemoryDetails(ErrorString*, bool value) {
 
 void InspectorTimelineAgent::supportsFrameInstrumentation(ErrorString*,
                                                           bool* result) {
-  *result = m_frameInstrumentationSupport == FrameInstrumentationSupported;
+  *result = m_client && m_client->supportsFrameInstrumentation();
 }
 
 void InspectorTimelineAgent::didBeginFrame() {
@@ -427,6 +435,14 @@ void InspectorTimelineAgent::didFireAnimationFrame() {
   didCompleteCurrentRecord(TimelineRecordType::FireAnimationFrame);
 }
 
+void InspectorTimelineAgent::willProcessTask() {
+  // TODO: Record task processing start time.
+}
+
+void InspectorTimelineAgent::didProcessTask() {
+  // TODO: Record task processing end time.
+}
+
 void InspectorTimelineAgent::addRecordToTimeline(
     PassRefPtr<InspectorObject> record,
     const String& type,
@@ -504,7 +520,7 @@ InspectorTimelineAgent::InspectorTimelineAgent(
     InspectorPageAgent* pageAgent,
     InspectorState* state,
     InspectorType type,
-    FrameInstrumentationSupport frameInstrumentationSupport)
+    InspectorClient* client)
     : InspectorBaseAgent<InspectorTimelineAgent>("Timeline",
                                                  instrumentingAgents,
                                                  state),
@@ -514,7 +530,7 @@ InspectorTimelineAgent::InspectorTimelineAgent(
       m_id(1),
       m_maxCallStackDepth(5),
       m_inspectorType(type),
-      m_frameInstrumentationSupport(frameInstrumentationSupport) {}
+      m_client(client) {}
 
 void InspectorTimelineAgent::appendRecord(PassRefPtr<InspectorObject> data,
                                           const String& type,

@@ -667,6 +667,20 @@ void InspectorInstrumentation::didProcessRuleImpl(
     cssAgent->didProcessRule();
 }
 
+void InspectorInstrumentation::willProcessTaskImpl(
+    InstrumentingAgents* instrumentingAgents) {
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent())
+    timelineAgent->willProcessTask();
+}
+
+void InspectorInstrumentation::didProcessTaskImpl(
+    InstrumentingAgents* instrumentingAgents) {
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent())
+    timelineAgent->didProcessTask();
+}
+
 void InspectorInstrumentation::applyUserAgentOverrideImpl(
     InstrumentingAgents* instrumentingAgents,
     String* userAgent) {
