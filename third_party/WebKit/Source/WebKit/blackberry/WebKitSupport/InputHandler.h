@@ -38,7 +38,6 @@ class HTMLInputElement;
 class HTMLSelectElement;
 class IntRect;
 class Node;
-class SelectPopupClient;
 }
 
 namespace BlackBerry {
@@ -224,8 +223,6 @@ class InputHandler {
 
   PendingKeyboardStateChange m_pendingKeyboardVisibilityChange;
   bool m_delayKeyboardVisibilityChange;
-
-  WebCore::SelectPopupClient* m_selectClient;
 };
 }
 }
