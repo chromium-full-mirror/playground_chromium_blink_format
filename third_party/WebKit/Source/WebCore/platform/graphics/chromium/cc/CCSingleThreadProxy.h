@@ -104,6 +104,8 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   static double animationTimerDelay();
 
  private:
+  friend class CCSingleThreadProxyAnimationTimer;
+
   explicit CCSingleThreadProxy(CCLayerTreeHost*);
 
   bool commitAndComposite();

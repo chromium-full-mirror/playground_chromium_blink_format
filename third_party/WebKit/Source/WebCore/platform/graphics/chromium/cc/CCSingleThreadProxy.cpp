@@ -48,7 +48,10 @@ class CCSingleThreadProxyAnimationTimer : public CCTimer, CCTimerClient {
     return adoptPtr(new CCSingleThreadProxyAnimationTimer(proxy));
   }
 
-  virtual void onTimerFired() OVERRIDE { m_proxy->compositeImmediately(); }
+  virtual void onTimerFired() OVERRIDE {
+    if (m_proxy->m_layerRendererInitialized)
+      m_proxy->compositeImmediately();
+  }
 
  private:
   explicit CCSingleThreadProxyAnimationTimer(CCSingleThreadProxy* proxy)
