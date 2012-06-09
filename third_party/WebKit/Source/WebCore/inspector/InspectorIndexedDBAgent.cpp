@@ -70,6 +70,7 @@ using WebCore::TypeBuilder::IndexedDB::SecurityOriginWithDatabaseNames;
 using WebCore::TypeBuilder::IndexedDB::DatabaseWithObjectStores;
 using WebCore::TypeBuilder::IndexedDB::DataEntry;
 using WebCore::TypeBuilder::IndexedDB::Key;
+using WebCore::TypeBuilder::IndexedDB::KeyPath;
 using WebCore::TypeBuilder::IndexedDB::KeyRange;
 using WebCore::TypeBuilder::IndexedDB::ObjectStore;
 using WebCore::TypeBuilder::IndexedDB::ObjectStoreIndex;
@@ -252,22 +253,31 @@ static PassRefPtr<IDBIndexBackendInterface> indexForObjectStore(
   return idbIndex;
 }
 
-static String keyPathToString(const IDBKeyPath& keyPath) {
-  // FIXME: Replace with handlers for null/string/array types.
-  // https://bugs.webkit.org/show_bug.cgi?id=84303
-  switch (keyPath.type()) {
+static PassRefPtr<KeyPath> keyPathFromIDBKeyPath(const IDBKeyPath& idbKeyPath) {
+  RefPtr<KeyPath> keyPath;
+  switch (idbKeyPath.type()) {
     case IDBKeyPath::NullType:
-      return "(none)";
+      keyPath = KeyPath::create().setType(KeyPath::Type::Null);
       break;
     case IDBKeyPath::StringType:
-      return keyPath.string();
+      keyPath = KeyPath::create().setType(KeyPath::Type::String);
+      keyPath->setString(idbKeyPath.string());
       break;
-    case IDBKeyPath::ArrayType:
-      return "[...]";
+    case IDBKeyPath::ArrayType: {
+      keyPath = KeyPath::create().setType(KeyPath::Type::Array);
+      RefPtr<TypeBuilder::Array<String>> array =
+          TypeBuilder::Array<String>::create();
+      const Vector<String>& stringArray = idbKeyPath.array();
+      for (size_t i = 0; i < stringArray.size(); ++i)
+        array->addItem(stringArray[i]);
+      keyPath->setArray(array);
       break;
+    }
+    default:
+      ASSERT_NOT_REACHED();
   }
-  ASSERT_NOT_REACHED();
-  return String();
+
+  return keyPath.release();
 }
 
 class DatabaseLoaderCallback : public ExecutableWithDatabase {
@@ -314,7 +324,7 @@ class DatabaseLoaderCallback : public ExecutableWithDatabase {
         RefPtr<ObjectStoreIndex> objectStoreIndex =
             ObjectStoreIndex::create()
                 .setName(idbIndex->name())
-                .setKeyPath(keyPathToString(idbIndex->keyPath()))
+                .setKeyPath(keyPathFromIDBKeyPath(idbIndex->keyPath()))
                 .setUnique(idbIndex->unique())
                 .setMultiEntry(idbIndex->multiEntry());
         indexes->addItem(objectStoreIndex);
@@ -323,7 +333,7 @@ class DatabaseLoaderCallback : public ExecutableWithDatabase {
       RefPtr<ObjectStore> objectStore =
           ObjectStore::create()
               .setName(idbObjectStore->name())
-              .setKeyPath(keyPathToString(idbObjectStore->keyPath()))
+              .setKeyPath(keyPathFromIDBKeyPath(idbObjectStore->keyPath()))
               .setIndexes(indexes);
       objectStores->addItem(objectStore);
     }
