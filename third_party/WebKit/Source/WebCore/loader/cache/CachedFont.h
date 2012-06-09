@@ -92,7 +92,7 @@ class CachedFontClient : public CachedResourceClient {
  public:
   virtual ~CachedFontClient() {}
   static CachedResourceClientType expectedType() { return FontType; }
-  virtual CachedResourceClientType resourceClientType() const {
+  virtual CachedResourceClientType resourceClientType() {
     return expectedType();
   }
   virtual void fontLoaded(CachedFont*) {}

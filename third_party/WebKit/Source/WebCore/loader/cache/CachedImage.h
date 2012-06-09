@@ -78,8 +78,8 @@ class CachedImage : public CachedResource, public ImageObserver {
                                   Length& intrinsicHeight,
                                   FloatSize& intrinsicRatio);
 
+  void removeClientForRenderer(RenderObject*);
   virtual void didAddClient(CachedResourceClient*);
-  virtual void didRemoveClient(CachedResourceClient*);
 
   virtual void allClientsRemoved();
   virtual void destroyDecodedData();
@@ -131,7 +131,7 @@ class CachedImageClient : public CachedResourceClient {
  public:
   virtual ~CachedImageClient() {}
   static CachedResourceClientType expectedType() { return ImageType; }
-  virtual CachedResourceClientType resourceClientType() const {
+  virtual CachedResourceClientType resourceClientType() {
     return expectedType();
   }
 

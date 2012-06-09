@@ -31,8 +31,8 @@
 namespace WebCore {
 
 class CachedImage;
-class CachedImageClient;
 class ImageBuffer;
+class RenderObject;
 class SVGImage;
 
 class SVGImageCache {
@@ -54,13 +54,12 @@ class SVGImageCache {
     float scale;
   };
 
-  void removeClientFromCache(const CachedImageClient*);
+  void removeRendererFromCache(const RenderObject*);
 
-  void setRequestedSizeAndScales(const CachedImageClient*,
-                                 const SizeAndScales&);
-  SizeAndScales requestedSizeAndScales(const CachedImageClient*) const;
+  void setRequestedSizeAndScales(const RenderObject*, const SizeAndScales&);
+  SizeAndScales requestedSizeAndScales(const RenderObject*) const;
 
-  Image* lookupOrCreateBitmapImageForClient(const CachedImageClient*);
+  Image* lookupOrCreateBitmapImageForRenderer(const RenderObject*);
   void imageContentChanged();
 
  private:
@@ -86,8 +85,8 @@ class SVGImageCache {
     RefPtr<Image> image;
   };
 
-  typedef HashMap<const CachedImageClient*, SizeAndScales> SizeAndScalesMap;
-  typedef HashMap<const CachedImageClient*, ImageData> ImageDataMap;
+  typedef HashMap<const RenderObject*, SizeAndScales> SizeAndScalesMap;
+  typedef HashMap<const RenderObject*, ImageData> ImageDataMap;
 
   SVGImage* m_svgImage;
   SizeAndScalesMap m_sizeAndScalesMap;
