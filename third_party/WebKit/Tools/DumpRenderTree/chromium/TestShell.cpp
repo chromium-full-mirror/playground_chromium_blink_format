@@ -736,6 +736,8 @@ void TestShell::bindJSObjectsToWindow(WebFrame* frame) {
       frame, WebString::fromUTF8("gamepadController"));
   m_layoutTestController->bindToJavascript(
       frame, WebString::fromUTF8("layoutTestController"));
+  m_layoutTestController->bindToJavascript(frame,
+                                           WebString::fromUTF8("testRunner"));
   m_eventSender->bindToJavascript(frame, WebString::fromUTF8("eventSender"));
   m_textInputController->bindToJavascript(
       frame, WebString::fromUTF8("textInputController"));

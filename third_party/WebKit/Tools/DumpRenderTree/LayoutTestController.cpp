@@ -3340,6 +3340,9 @@ void LayoutTestController::makeWindowObject(JSContextRef context,
                                             JSValueRef* exception) {
   JSRetainPtr<JSStringRef> layoutTestContollerStr(
       Adopt, JSStringCreateWithUTF8CString("layoutTestController"));
+  JSRetainPtr<JSStringRef> testRunnerStr(
+      Adopt, JSStringCreateWithUTF8CString("testRunner"));
+  ref();
   ref();
 
   JSClassRef classRef = getJSClass();
@@ -3349,6 +3352,9 @@ void LayoutTestController::makeWindowObject(JSContextRef context,
   JSObjectSetProperty(
       context, windowObject, layoutTestContollerStr.get(),
       layoutTestContollerObject,
+      kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete, exception);
+  JSObjectSetProperty(
+      context, windowObject, testRunnerStr.get(), layoutTestContollerObject,
       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete, exception);
 }
 

@@ -531,6 +531,9 @@ void LayoutTestController::makeWindowObject(JSContextRef context,
   setProperty(context, windowObject, "layoutTestController", this,
               kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete,
               exception);
+  setProperty(context, windowObject, "testRunner", this,
+              kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete,
+              exception);
 }
 
 void LayoutTestController::showWebInspector() {
