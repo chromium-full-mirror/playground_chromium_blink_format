@@ -233,7 +233,6 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
 
   static void mainThreadCallback(void*);
 
-  float invalidTime() const { return -1.0f; }
   void invalidateCachedDuration();
 
   const String& assetURL() const { return m_assetURL; }
