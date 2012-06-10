@@ -106,10 +106,10 @@ class ExecutableBase : public JSCell,
   int m_numParametersForCall;
   int m_numParametersForConstruct;
 
-#if ENABLE(JIT)
  public:
   static void clearCodeVirtual(ExecutableBase*);
 
+#if ENABLE(JIT)
   JITCode& generatedJITCodeForCall() {
     ASSERT(m_jitCodeForCall);
     return m_jitCodeForCall;
@@ -795,7 +795,6 @@ inline bool isHostFunction(JSValue value, NativeFunction nativeFunction) {
   return function->nativeFunction() == nativeFunction;
 }
 
-#if ENABLE(JIT)
 inline void ExecutableBase::clearCodeVirtual(ExecutableBase* executable) {
   switch (executable->structure()->typeInfo().type()) {
     case EvalExecutableType:
@@ -808,7 +807,6 @@ inline void ExecutableBase::clearCodeVirtual(ExecutableBase* executable) {
       return jsCast<NativeExecutable*>(executable)->clearCode();
   }
 }
-#endif
 
 inline void ScriptExecutable::unlinkCalls() {
   switch (structure()->typeInfo().type()) {
