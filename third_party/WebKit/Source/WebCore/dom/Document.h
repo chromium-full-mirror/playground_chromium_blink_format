@@ -224,8 +224,6 @@ class Document : public ContainerNode,
     }
   }
 
-  virtual void removedLastRef();
-
   Element* getElementById(const AtomicString& id) const;
 
   virtual bool canContainRangeEndPoint() const { return true; }
@@ -1281,7 +1279,10 @@ class Document : public ContainerNode,
   void clearXMLVersion() { m_xmlVersion = String(); }
 
  private:
+  friend class Node;
   friend class IgnoreDestructiveWriteCountIncrementer;
+
+  void removedLastRef();
 
   void detachParser();
 

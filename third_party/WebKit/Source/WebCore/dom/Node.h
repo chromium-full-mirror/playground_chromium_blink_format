@@ -110,7 +110,7 @@ enum StyleChangeType {
 
 class Node : public EventTarget,
              public ScriptWrappable,
-             public TreeShared<ContainerNode> {
+             public TreeShared<Node, ContainerNode> {
   friend class Document;
   friend class TreeScope;
   friend class TreeScopeAdopter;
@@ -152,12 +152,6 @@ class Node : public EventTarget,
   static StyleChange diff(const RenderStyle*, const RenderStyle*, Document*);
 
   virtual ~Node();
-  virtual void removedLastRef() {
-#ifndef NDEBUG
-    m_deletionHasBegun = true;
-#endif
-    delete this;
-  }
 
   // DOM methods & attributes for Node
 
@@ -729,8 +723,8 @@ class Node : public EventTarget,
   // to event listeners, and prevents DOMActivate events from being sent at all.
   virtual bool disabled() const;
 
-  using TreeShared<ContainerNode>::ref;
-  using TreeShared<ContainerNode>::deref;
+  using TreeShared<Node, ContainerNode>::ref;
+  using TreeShared<Node, ContainerNode>::deref;
 
   virtual EventTargetData* eventTargetData();
   virtual EventTargetData* ensureEventTargetData();
@@ -851,6 +845,10 @@ class Node : public EventTarget,
   void setHasCustomCallbacks() { setFlag(true, HasCustomCallbacksFlag); }
 
  private:
+  friend class TreeShared<Node, ContainerNode>;
+
+  void removedLastRef();
+
   // These API should be only used for a tree scope migration.
   // setTreeScope() returns NodeRareData to save extra nodeRareData()
   // invocations on the caller site.
@@ -887,8 +885,8 @@ class Node : public EventTarget,
   // Use Node::parentNode as the consistent way of querying a parent node.
   // This method is made private to ensure a compiler error on call sites that
   // don't follow this rule.
-  using TreeShared<ContainerNode>::parent;
-  using TreeShared<ContainerNode>::setParent;
+  using TreeShared<Node, ContainerNode>::parent;
+  using TreeShared<Node, ContainerNode>::setParent;
 
   void trackForDebugging();
 
