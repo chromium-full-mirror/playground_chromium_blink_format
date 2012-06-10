@@ -2041,8 +2041,10 @@ void WebGLRenderingContext::drawArrays(GC3Denum mode,
     return;
   }
 
-  if (!count)
+  if (!count) {
+    cleanupAfterGraphicsCall(true);
     return;
+  }
 
   if (!isErrorGeneratedOnOutOfBoundsAccesses()) {
     // Ensure we have a valid rendering state
@@ -2115,8 +2117,10 @@ void WebGLRenderingContext::drawElements(GC3Denum mode,
     return;
   }
 
-  if (!count)
+  if (!count) {
+    cleanupAfterGraphicsCall(true);
     return;
+  }
 
   if (!m_boundVertexArrayObject->getElementArrayBuffer()) {
     synthesizeGLError(GraphicsContext3D::INVALID_OPERATION, "drawElements",
