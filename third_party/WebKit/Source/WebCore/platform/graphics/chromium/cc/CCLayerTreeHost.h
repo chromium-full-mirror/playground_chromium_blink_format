@@ -260,8 +260,9 @@ class CCLayerTreeHost : public RateLimiterClient {
                                double durationSec);
 
   void applyScrollAndScale(const CCScrollAndScaleSet&);
-  void startRateLimiter(GraphicsContext3D*);
-  void stopRateLimiter(GraphicsContext3D*);
+
+  void startRateLimiter(WebKit::WebGraphicsContext3D*);
+  void stopRateLimiter(WebKit::WebGraphicsContext3D*);
 
   // RateLimitClient implementation
   virtual void rateLimit() OVERRIDE;
@@ -327,7 +328,8 @@ class CCLayerTreeHost : public RateLimiterClient {
   size_t m_memoryAllocationBytes;
   bool m_memoryAllocationIsForDisplay;
 
-  typedef HashMap<GraphicsContext3D*, RefPtr<RateLimiter>> RateLimiterMap;
+  typedef HashMap<WebKit::WebGraphicsContext3D*, RefPtr<RateLimiter>>
+      RateLimiterMap;
   RateLimiterMap m_rateLimiters;
 
   float m_pageScaleFactor;
