@@ -258,13 +258,21 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
                  transparentBackground)
   Q_PROPERTY(bool useDefaultContentItemSize WRITE setUseDefaultContentItemSize
                  READ useDefaultContentItemSize)
+
   Q_PROPERTY(
       int preferredMinimumContentsWidth WRITE setPreferredMinimumContentsWidth
           READ preferredMinimumContentsWidth NOTIFY
               preferredMinimumContentsWidthChanged)
+  Q_PROPERTY(int deviceWidth WRITE setDeviceWidth READ deviceWidth NOTIFY
+                 deviceWidthChanged)
+  Q_PROPERTY(int deviceHeight WRITE setDeviceHeight READ deviceHeight NOTIFY
+                 deviceHeightChanged)
+  Q_PROPERTY(double devicePixelRatio READ devicePixelRatio WRITE
+                 setDevicePixelRatio NOTIFY devicePixelRatioChanged)
 
   Q_PROPERTY(QWebNavigationHistory* navigationHistory READ navigationHistory
                  CONSTANT FINAL)
+
   Q_PROPERTY(QQmlComponent* alertDialog READ alertDialog WRITE setAlertDialog
                  NOTIFY alertDialogChanged)
   Q_PROPERTY(QQmlComponent* confirmDialog READ confirmDialog WRITE
@@ -286,14 +294,13 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
                  NOTIFY filePickerChanged)
   Q_PROPERTY(QQmlComponent* databaseQuotaDialog READ databaseQuotaDialog WRITE
                  setDatabaseQuotaDialog NOTIFY databaseQuotaDialogChanged)
+
   Q_PROPERTY(QWebPreferences* preferences READ preferences CONSTANT FINAL)
   Q_PROPERTY(QWebKitTest* test READ test CONSTANT FINAL)
   Q_PROPERTY(QQmlListProperty<QQuickUrlSchemeDelegate> urlSchemeDelegates READ
                  schemeDelegates)
   Q_PROPERTY(QString userAgent READ userAgent WRITE setUserAgent NOTIFY
                  userAgentChanged)
-  Q_PROPERTY(double devicePixelRatio READ devicePixelRatio WRITE
-                 setDevicePixelRatio NOTIFY devicePixelRatioChanged)
   Q_PROPERTY(QList<QUrl> userScripts READ userScripts WRITE setUserScripts
                  NOTIFY userScriptsChanged)
   Q_ENUMS(NavigationRequestActionExperimental)
@@ -326,6 +333,10 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void setDatabaseQuotaDialog(QQmlComponent*);
   QString userAgent() const;
   void setUserAgent(const QString& userAgent);
+  int deviceWidth() const;
+  void setDeviceWidth(int);
+  int deviceHeight() const;
+  void setDeviceHeight(int);
   double devicePixelRatio() const;
   void setDevicePixelRatio(double);
   QList<QUrl> userScripts() const;
@@ -385,6 +396,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void messageReceived(const QVariantMap& message);
   void proxyAuthenticationDialogChanged();
   void userAgentChanged();
+  void deviceWidthChanged();
+  void deviceHeightChanged();
   void devicePixelRatioChanged();
   void enterFullScreenRequested();
   void exitFullScreenRequested();
