@@ -140,6 +140,7 @@ class CachedResource {
   }
 
   virtual void didAddClient(CachedResourceClient*);
+  virtual void didRemoveClient(CachedResourceClient*) {}
   virtual void allClientsRemoved() {}
 
   unsigned count() const { return m_clients.size(); }
