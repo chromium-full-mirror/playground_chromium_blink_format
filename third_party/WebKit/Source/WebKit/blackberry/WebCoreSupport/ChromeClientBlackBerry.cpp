@@ -741,11 +741,6 @@ void ChromeClientBlackBerry::fullScreenRendererChanged(
   // take into account
   // our port specific page scaling.
   if (fullScreenRenderer) {
-    // FIXME: Since we are setting an absolute width value here, it won't work
-    // for cases
-    // where we change the viewport size as we go. For example, rotate the
-    // device while
-    // in fullscreen mode.
     int width = m_webPagePrivate->m_mainFrame->view()
                     ->visibleContentRect()
                     .size()
