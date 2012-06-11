@@ -167,8 +167,6 @@ inline Frame::Frame(Page* page,
 #endif
       ,
       m_inViewSourceMode(false),
-      m_isDisconnected(false),
-      m_excludeFromTextSearch(false),
       m_activeDOMObjectsAndAnimationsSuspendedCount(0) {
   ASSERT(page);
   AtomicString::init();
