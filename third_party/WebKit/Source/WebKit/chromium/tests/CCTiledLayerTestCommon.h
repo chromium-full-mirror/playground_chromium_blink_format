@@ -191,6 +191,11 @@ class FakeTextureCopier : public WebCore::TextureCopier {
                            unsigned,
                            unsigned,
                            const WebCore::IntSize&) {}
+  virtual void copyToTexture(WebCore::CCGraphicsContext*,
+                             const void*,
+                             unsigned,
+                             const WebCore::IntSize&,
+                             GC3Denum) {}
 };
 
 class FakeTextureUploader : public WebCore::TextureUploader {
