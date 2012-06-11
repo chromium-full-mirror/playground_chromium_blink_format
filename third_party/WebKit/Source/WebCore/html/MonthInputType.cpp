@@ -107,7 +107,7 @@ StepRange MonthInputType::createStepRange(
   const InputNumber maximum =
       parseToNumber(element()->fastGetAttribute(maxAttr),
                     convertDoubleToInputNumber(DateComponents::maximumMonth()));
-  const StepRange::NumberWithDecimalPlaces step = StepRange::parseStep(
+  const InputNumber step = StepRange::parseStep(
       anyStepHandling, stepDescription, element()->fastGetAttribute(stepAttr));
   return StepRange(stepBase, minimum, maximum, step, stepDescription);
 }
