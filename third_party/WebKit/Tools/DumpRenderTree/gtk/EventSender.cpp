@@ -229,8 +229,10 @@ static JSValueRef contextClickCallback(JSContextRef context,
                                        JSValueRef* exception) {
   GdkEvent* pressEvent = gdk_event_new(GDK_BUTTON_PRESS);
 
-  if (!prepareMouseButtonEvent(pressEvent, 2, 0))
+  if (!prepareMouseButtonEvent(pressEvent, 2, 0)) {
+    gdk_event_free(pressEvent);
     return JSObjectMakeArray(context, 0, 0, 0);
+  }
 
   GdkEvent* releaseEvent = gdk_event_copy(pressEvent);
   sendOrQueueEvent(pressEvent);
@@ -355,13 +357,17 @@ static JSValueRef mouseDownCallback(JSContextRef context,
       argumentCount >= 2 ? gdkModifersFromJSValue(context, arguments[1]) : 0;
 
   GdkEvent* event = gdk_event_new(GDK_BUTTON_PRESS);
-  if (!prepareMouseButtonEvent(event, button, modifiers))
+  if (!prepareMouseButtonEvent(event, button, modifiers)) {
+    gdk_event_free(event);
     return JSValueMakeUndefined(context);
+  }
 
   // If the same mouse button is already in the down position don't send another
   // event as it may confuse Xvfb.
-  if (buttonCurrentlyDown == event->button.button)
+  if (buttonCurrentlyDown == event->button.button) {
+    gdk_event_free(event);
     return JSValueMakeUndefined(context);
+  }
 
   buttonCurrentlyDown = event->button.button;
 
@@ -410,8 +416,10 @@ static JSValueRef mouseUpCallback(JSContextRef context,
       argumentCount >= 2 ? gdkModifersFromJSValue(context, arguments[1]) : 0;
 
   GdkEvent* event = gdk_event_new(GDK_BUTTON_RELEASE);
-  if (!prepareMouseButtonEvent(event, button, modifiers))
+  if (!prepareMouseButtonEvent(event, button, modifiers)) {
+    gdk_event_free(event);
     return JSValueMakeUndefined(context);
+  }
 
   lastClickPositionX = lastMousePositionX;
   lastClickPositionY = lastMousePositionY;
