@@ -579,6 +579,10 @@ double RenderThemeChromiumSkia::caretBlinkIntervalInternal() const {
   return RenderTheme::caretBlinkInterval();
 }
 
+int RenderThemeChromiumSkia::menuListArrowPadding() const {
+  return ScrollbarTheme::theme()->scrollbarThickness();
+}
+
 // static
 void RenderThemeChromiumSkia::setSizeIfAuto(RenderStyle* style,
                                             const IntSize& size) {
@@ -601,7 +605,7 @@ int RenderThemeChromiumSkia::menuListInternalPadding(RenderStyle* style,
   // we don't draw a button, so don't reserve space for it.
   const int barType = style->direction() == LTR ? RightPadding : LeftPadding;
   if (paddingType == barType && style->appearance() != NoControlPart)
-    padding += ScrollbarTheme::theme()->scrollbarThickness();
+    padding += menuListArrowPadding();
 
   return padding;
 }
