@@ -26,18 +26,16 @@
 #include "config.h"
 #include "SharedTimer.h"
 
-#include "PlatformSupport.h"
-
 #include <public/Platform.h>
 
 namespace WebCore {
 
 void setSharedTimerFiredFunction(void (*f)()) {
-  PlatformSupport::setSharedTimerFiredFunction(f);
+  WebKit::Platform::current()->setSharedTimerFiredFunction(f);
 }
 
 void setSharedTimerFireInterval(double fireTime) {
-  PlatformSupport::setSharedTimerFireInterval(fireTime);
+  WebKit::Platform::current()->setSharedTimerFireInterval(fireTime);
 }
 
 void stopSharedTimer() {
