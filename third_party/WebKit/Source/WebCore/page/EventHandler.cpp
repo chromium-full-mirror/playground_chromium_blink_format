@@ -1147,7 +1147,8 @@ HitTestResult EventHandler::hitTestResultAtPoint(
                            : 0;
   if (Page* page = m_frame->page()) {
     Frame* mainFrame = page->mainFrame();
-    if (m_frame != mainFrame && resultFrame && resultFrame != mainFrame) {
+    if (m_frame != mainFrame && resultFrame && resultFrame != mainFrame &&
+        !resultFrame->editor()->insideVisibleArea(result.point())) {
       FrameView* resultView = resultFrame->view();
       FrameView* mainView = mainFrame->view();
       if (resultView && mainView) {

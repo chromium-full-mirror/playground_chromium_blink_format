@@ -3275,7 +3275,7 @@ Frame* FrameLoader::findFrameForNavigation(const AtomicString& name,
   if (frame == m_frame && name != "_self" &&
       m_frame->document()->shouldDisplaySeamlesslyWithParent()) {
     for (Frame* ancestor = m_frame; ancestor;
-         ancestor = ancestor->tree()->parent()) {
+         ancestor = ancestor->tree()->parent(true)) {
       if (!ancestor->document()->shouldDisplaySeamlesslyWithParent()) {
         frame = ancestor;
         break;
