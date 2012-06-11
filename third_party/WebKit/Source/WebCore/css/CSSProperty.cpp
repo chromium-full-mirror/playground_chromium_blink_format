@@ -305,6 +305,9 @@ bool CSSProperty::isInheritedProperty(CSSPropertyID propertyID) {
     case CSSPropertyFontVariant:
     case CSSPropertyFontWeight:
     case CSSPropertyImageRendering:
+#if ENABLE(CSS_IMAGE_RESOLUTION)
+    case CSSPropertyImageResolution:
+#endif
     case CSSPropertyLetterSpacing:
     case CSSPropertyLineHeight:
     case CSSPropertyListStyle:

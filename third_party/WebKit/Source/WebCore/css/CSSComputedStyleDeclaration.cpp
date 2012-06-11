@@ -99,16 +99,19 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyDirection, CSSPropertyDisplay, CSSPropertyEmptyCells,
     CSSPropertyFloat, CSSPropertyFontFamily, CSSPropertyFontSize,
     CSSPropertyFontStyle, CSSPropertyFontVariant, CSSPropertyFontWeight,
-    CSSPropertyHeight, CSSPropertyImageRendering, CSSPropertyLeft,
-    CSSPropertyLetterSpacing, CSSPropertyLineHeight, CSSPropertyListStyleImage,
-    CSSPropertyListStylePosition, CSSPropertyListStyleType,
-    CSSPropertyMarginBottom, CSSPropertyMarginLeft, CSSPropertyMarginRight,
-    CSSPropertyMarginTop, CSSPropertyMaxHeight, CSSPropertyMaxWidth,
-    CSSPropertyMinHeight, CSSPropertyMinWidth, CSSPropertyOpacity,
-    CSSPropertyOrphans, CSSPropertyOutlineColor, CSSPropertyOutlineStyle,
-    CSSPropertyOutlineWidth, CSSPropertyOverflowX, CSSPropertyOverflowY,
-    CSSPropertyPaddingBottom, CSSPropertyPaddingLeft, CSSPropertyPaddingRight,
-    CSSPropertyPaddingTop, CSSPropertyPageBreakAfter,
+    CSSPropertyHeight, CSSPropertyImageRendering,
+#if ENABLE(CSS_IMAGE_RESOLUTION)
+    CSSPropertyImageResolution,
+#endif
+    CSSPropertyLeft, CSSPropertyLetterSpacing, CSSPropertyLineHeight,
+    CSSPropertyListStyleImage, CSSPropertyListStylePosition,
+    CSSPropertyListStyleType, CSSPropertyMarginBottom, CSSPropertyMarginLeft,
+    CSSPropertyMarginRight, CSSPropertyMarginTop, CSSPropertyMaxHeight,
+    CSSPropertyMaxWidth, CSSPropertyMinHeight, CSSPropertyMinWidth,
+    CSSPropertyOpacity, CSSPropertyOrphans, CSSPropertyOutlineColor,
+    CSSPropertyOutlineStyle, CSSPropertyOutlineWidth, CSSPropertyOverflowX,
+    CSSPropertyOverflowY, CSSPropertyPaddingBottom, CSSPropertyPaddingLeft,
+    CSSPropertyPaddingRight, CSSPropertyPaddingTop, CSSPropertyPageBreakAfter,
     CSSPropertyPageBreakBefore, CSSPropertyPageBreakInside,
     CSSPropertyPointerEvents, CSSPropertyPosition, CSSPropertyResize,
     CSSPropertyRight, CSSPropertySpeak, CSSPropertyTableLayout,
@@ -1909,6 +1912,11 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return cssValuePool().createIdentifierValue(CSSValueLines);
     case CSSPropertyImageRendering:
       return CSSPrimitiveValue::create(style->imageRendering());
+#if ENABLE(CSS_IMAGE_RESOLUTION)
+    case CSSPropertyImageResolution:
+      return cssValuePool().createValue(style->imageResolution(),
+                                        CSSPrimitiveValue::CSS_DPPX);
+#endif
     case CSSPropertyLeft:
       return getPositionOffsetValue(style.get(), CSSPropertyLeft,
                                     m_node->document()->renderView());

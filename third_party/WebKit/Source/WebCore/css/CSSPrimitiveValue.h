@@ -98,6 +98,7 @@ class CSSPrimitiveValue : public CSSValue {
     CSS_VW = 26,
     CSS_VH = 27,
     CSS_VMIN = 28,
+    CSS_DPPX = 29,
     CSS_PAIR = 100,  // We envision this being exposed as a means of getting
                      // computed style values for pairs (border-spacing/radius,
                      // background-position, etc.)
@@ -143,6 +144,9 @@ class CSSPrimitiveValue : public CSSValue {
     UTime,
     UFrequency,
     UViewportPercentageLength,
+#if ENABLE(CSS_IMAGE_RESOLUTION)
+    UResolution,
+#endif
     UOther
   };
 
