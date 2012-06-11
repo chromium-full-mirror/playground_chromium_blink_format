@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2012 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -28,42 +28,33 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
+#ifndef DOMWindowQuota_h
+#define DOMWindowQuota_h
 
 #if ENABLE(QUOTA)
 
-#include "StorageInfo.h"
-
-#include "NotImplemented.h"
-#include "StorageInfoErrorCallback.h"
-#include "StorageInfoQuotaCallback.h"
-#include "StorageInfoUsageCallback.h"
+#include "DOMWindowProperty.h"
+#include "Supplementable.h"
 
 namespace WebCore {
 
-class ScriptExecutionContext;
+class DOMWindow;
+class StorageInfo;
 
-StorageInfo::StorageInfo() {}
+class DOMWindowQuota : public Supplement<DOMWindow>, public DOMWindowProperty {
+ public:
+  virtual ~DOMWindowQuota();
+  static DOMWindowQuota* from(DOMWindow*);
+  static StorageInfo* webkitStorageInfo(DOMWindow*);
+  StorageInfo* webkitStorageInfo() const;
 
-StorageInfo::~StorageInfo() {}
-
-#if !PLATFORM(CHROMIUM)
-void StorageInfo::queryUsageAndQuota(ScriptExecutionContext*,
-                                     int,
-                                     PassRefPtr<StorageInfoUsageCallback>,
-                                     PassRefPtr<StorageInfoErrorCallback>) {
-  notImplemented();
-}
-
-void StorageInfo::requestQuota(ScriptExecutionContext*,
-                               int,
-                               unsigned long long,
-                               PassRefPtr<StorageInfoQuotaCallback>,
-                               PassRefPtr<StorageInfoErrorCallback>) {
-  notImplemented();
-}
-#endif
+ private:
+  explicit DOMWindowQuota(DOMWindow*);
+  mutable RefPtr<StorageInfo> m_storageInfo;
+};
 
 }  // namespace WebCore
 
 #endif  // ENABLE(QUOTA)
+
+#endif  // DOMWindowQuota_h

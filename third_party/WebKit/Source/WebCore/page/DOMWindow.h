@@ -66,7 +66,6 @@ class ScriptCallStack;
 class SecurityOrigin;
 class SerializedScriptValue;
 class Storage;
-class StorageInfo;
 class StyleMedia;
 class WebKitPoint;
 
@@ -416,10 +415,6 @@ class DOMWindow : public RefCounted<DOMWindow>,
   Storage* optionalSessionStorage() const { return m_sessionStorage.get(); }
   Storage* optionalLocalStorage() const { return m_localStorage.get(); }
 
-#if ENABLE(QUOTA)
-  StorageInfo* webkitStorageInfo() const;
-#endif
-
   DOMApplicationCache* applicationCache() const;
   DOMApplicationCache* optionalApplicationCache() const {
     return m_applicationCache.get();
@@ -519,10 +514,6 @@ class DOMWindow : public RefCounted<DOMWindow>,
 
 #if ENABLE(BLOB)
   mutable RefPtr<DOMURL> m_domURL;
-#endif
-
-#if ENABLE(QUOTA)
-  mutable RefPtr<StorageInfo> m_storageInfo;
 #endif
 };
 
