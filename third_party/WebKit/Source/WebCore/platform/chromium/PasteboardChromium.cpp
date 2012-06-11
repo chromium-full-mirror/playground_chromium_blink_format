@@ -197,10 +197,6 @@ PassRefPtr<DocumentFragment> Pasteboard::documentFragment(
     WebKit::WebURL url;
     markup = WebKit::Platform::current()->clipboard()->readHTML(
         buffer, &url, &fragmentStart, &fragmentEnd);
-
-    //        PlatformSupport::clipboardReadHTML(buffer, &markup, &srcURL,
-    //        &fragmentStart, &fragmentEnd);
-
     if (!markup.isEmpty()) {
       RefPtr<DocumentFragment> fragment = createFragmentFromMarkupWithContext(
           frame->document(), markup, fragmentStart, fragmentEnd, KURL(url),
