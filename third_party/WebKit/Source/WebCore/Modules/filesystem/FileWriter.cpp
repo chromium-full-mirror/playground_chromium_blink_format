@@ -85,8 +85,6 @@ void FileWriter::stop() {
     return;
   doOperation(OperationAbort);
   m_readyState = DONE;
-
-  setPendingActivity(this);
 }
 
 void FileWriter::write(Blob* data, ExceptionCode& ec) {
@@ -105,8 +103,6 @@ void FileWriter::write(Blob* data, ExceptionCode& ec) {
     setError(FileError::SECURITY_ERR, ec);
     return;
   }
-
-  setPendingActivity(this);
 
   m_blobBeingWritten = data;
   m_readyState = WRITING;
@@ -148,8 +144,6 @@ void FileWriter::truncate(long long position, ExceptionCode& ec) {
     return;
   }
 
-  setPendingActivity(this);
-
   m_readyState = WRITING;
   m_bytesWritten = 0;
   m_bytesToWrite = 0;
@@ -190,15 +184,19 @@ void FileWriter::didWrite(long long bytes, bool complete) {
   setPosition(position() + bytes);
   if (position() > length())
     setLength(position());
+  if (complete) {
+    m_blobBeingWritten.clear();
+    m_operationInProgress = OperationNone;
+  }
   // TODO: Throttle to no more frequently than every 50ms.
   int numAborts = m_numAborts;
   fireEvent(eventNames().progressEvent);
   // We could get an abort in the handler for this event. If we do, it's
   // already handled the cleanup and signalCompletion call.
-  if (complete && numAborts == m_numAborts) {
-    m_blobBeingWritten.clear();
-    m_operationInProgress = OperationNone;
-    signalCompletion(FileError::OK);
+  if (complete) {
+    if (numAborts == m_numAborts)
+      signalCompletion(FileError::OK);
+    unsetPendingActivity(this);
   }
 }
 
@@ -214,6 +212,7 @@ void FileWriter::didTruncate() {
     setPosition(length());
   m_operationInProgress = OperationNone;
   signalCompletion(FileError::OK);
+  unsetPendingActivity(this);
 }
 
 void FileWriter::didFail(FileError::ErrorCode code) {
@@ -229,6 +228,7 @@ void FileWriter::didFail(FileError::ErrorCode code) {
   m_blobBeingWritten.clear();
   m_operationInProgress = OperationNone;
   signalCompletion(code);
+  unsetPendingActivity(this);
 }
 
 void FileWriter::completeAbort() {
@@ -237,6 +237,7 @@ void FileWriter::completeAbort() {
   Operation operation = m_queuedOperation;
   m_queuedOperation = OperationNone;
   doOperation(operation);
+  unsetPendingActivity(this);
 }
 
 void FileWriter::doOperation(Operation operation) {
@@ -246,12 +247,14 @@ void FileWriter::doOperation(Operation operation) {
       ASSERT(m_truncateLength == -1);
       ASSERT(m_blobBeingWritten.get());
       ASSERT(m_readyState == WRITING);
+      setPendingActivity(this);
       writer()->write(position(), m_blobBeingWritten.get());
       break;
     case OperationTruncate:
       ASSERT(m_operationInProgress == OperationNone);
       ASSERT(m_truncateLength >= 0);
       ASSERT(m_readyState == WRITING);
+      setPendingActivity(this);
       writer()->truncate(m_truncateLength);
       break;
     case OperationNone:
@@ -264,6 +267,8 @@ void FileWriter::doOperation(Operation operation) {
       if (m_operationInProgress == OperationWrite ||
           m_operationInProgress == OperationTruncate)
         writer()->abort();
+      else if (m_operationInProgress != OperationAbort)
+        operation = OperationNone;
       m_queuedOperation = OperationNone;
       m_blobBeingWritten.clear();
       m_truncateLength = -1;
@@ -285,9 +290,6 @@ void FileWriter::signalCompletion(FileError::ErrorCode code) {
   } else
     fireEvent(eventNames().writeEvent);
   fireEvent(eventNames().writeendEvent);
-
-  // All possible events have fired and we're done, no more pending activity.
-  unsetPendingActivity(this);
 }
 
 void FileWriter::fireEvent(const AtomicString& type) {
