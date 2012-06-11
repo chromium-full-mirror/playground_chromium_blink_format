@@ -75,6 +75,7 @@ class TestWebPlugin : public WebKit::WebPlugin {
   virtual void didFailLoadingFrameRequest(const WebKit::WebURL&,
                                           void* notifyData,
                                           const WebKit::WebURLError&) {}
+  virtual bool isPlaceholder() { return false; }
 
  private:
   enum Primitive { PrimitiveNone, PrimitiveTriangle };

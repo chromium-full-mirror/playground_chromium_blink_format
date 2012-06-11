@@ -103,7 +103,7 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
                          const WebString& sessionId,
                          const unsigned char* initData,
                          unsigned initDataLength);
-  virtual void createHelperPlugin(const WebString& pluginType, WebFrame*);
+  virtual WebPlugin* createHelperPlugin(const WebString& pluginType, WebFrame*);
   virtual void closeHelperPlugin();
   virtual void disableAcceleratedCompositing();
 
