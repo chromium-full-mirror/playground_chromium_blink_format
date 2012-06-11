@@ -107,7 +107,7 @@ ImageDecoder* ImageDecoder::create(
   if (matchesGIFSignature(contents))
     return new GIFImageDecoder(alphaOption, gammaAndColorProfileOption);
 
-#if !PLATFORM(QT) || (PLATFORM(QT) && HAVE(LIBPNG))
+#if !PLATFORM(QT) || (PLATFORM(QT) && USE(LIBPNG))
   if (matchesPNGSignature(contents))
     return new PNGImageDecoder(alphaOption, gammaAndColorProfileOption);
 
@@ -115,7 +115,7 @@ ImageDecoder* ImageDecoder::create(
     return new ICOImageDecoder(alphaOption, gammaAndColorProfileOption);
 #endif
 
-#if !PLATFORM(QT) || (PLATFORM(QT) && HAVE(LIBJPEG))
+#if !PLATFORM(QT) || (PLATFORM(QT) && USE(LIBJPEG))
   if (matchesJPEGSignature(contents))
     return new JPEGImageDecoder(alphaOption, gammaAndColorProfileOption);
 #endif
