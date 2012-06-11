@@ -420,6 +420,8 @@ class RenderLayer : public ScrollableArea {
   void updateLayerPositions(LayoutPoint* offsetFromRoot,
                             UpdateLayerPositionsFlags = defaultFlags);
 
+  bool isPaginated() const { return m_isPaginated; }
+
   void updateTransform();
 
   const LayoutSize& relativePositionOffset() const { return m_relativeOffset; }
@@ -1023,7 +1025,6 @@ class RenderLayer : public ScrollableArea {
   void drawPlatformResizerImage(GraphicsContext*, IntRect resizerCornerRect);
 
   void updatePagination();
-  bool isPaginated() const { return m_isPaginated; }
 
 #if USE(ACCELERATED_COMPOSITING)
   bool hasCompositingDescendant() const { return m_hasCompositingDescendant; }
