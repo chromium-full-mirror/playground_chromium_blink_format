@@ -432,7 +432,13 @@ class RenderStyle : public RefCounted<RenderStyle> {
       EDisplay);
   static PassRefPtr<RenderStyle> clone(const RenderStyle*);
 
-  void inheritFrom(const RenderStyle* inheritParent);
+  enum IsAtShadowBoundary {
+    AtShadowBoundary,
+    NotAtShadowBoundary,
+  };
+
+  void inheritFrom(const RenderStyle* inheritParent,
+                   IsAtShadowBoundary = NotAtShadowBoundary);
   void copyNonInheritedFrom(const RenderStyle*);
 
   PseudoId styleType() const {
