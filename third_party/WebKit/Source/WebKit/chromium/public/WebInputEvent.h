@@ -186,8 +186,9 @@ class WebInputEvent {
            type == GestureScrollUpdate || type == GestureFlingStart ||
            type == GestureFlingCancel || type == GestureTap ||
            type == GestureTapDown || type == GestureDoubleTap ||
-           type == GestureLongPress || type == GesturePinchBegin ||
-           type == GesturePinchEnd || type == GesturePinchUpdate;
+           type == GestureTwoFingerTap || type == GestureLongPress ||
+           type == GesturePinchBegin || type == GesturePinchEnd ||
+           type == GesturePinchUpdate;
   }
 };
 
