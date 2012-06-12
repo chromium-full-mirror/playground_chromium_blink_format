@@ -64,11 +64,6 @@ PassRefPtr<SpeechRecognitionEvent> SpeechRecognitionEvent::createResultDeleted(
                                              resultIndex, resultHistory));
 }
 
-PassRefPtr<SpeechRecognitionEvent> SpeechRecognitionEvent::createError(
-    PassRefPtr<SpeechRecognitionError> error) {
-  return adoptRef(new SpeechRecognitionEvent(error));
-}
-
 const AtomicString& SpeechRecognitionEvent::interfaceName() const {
   return eventNames().interfaceForSpeechRecognitionEvent;
 }
@@ -80,7 +75,6 @@ SpeechRecognitionEvent::SpeechRecognitionEvent(
     const SpeechRecognitionEventInit& initializer)
     : Event(eventName, initializer),
       m_result(initializer.result),
-      m_error(initializer.error),
       m_resultIndex(initializer.resultIndex),
       m_resultHistory(initializer.resultHistory) {}
 
@@ -91,19 +85,8 @@ SpeechRecognitionEvent::SpeechRecognitionEvent(
     PassRefPtr<SpeechRecognitionResultList> resultHistory)
     : Event(eventName, /*canBubble=*/false, /*cancelable=*/false),
       m_result(result),
-      m_error(0),
       m_resultIndex(resultIndex),
       m_resultHistory(resultHistory) {}
-
-SpeechRecognitionEvent::SpeechRecognitionEvent(
-    PassRefPtr<SpeechRecognitionError> error)
-    : Event(eventNames().errorEvent,
-            /*canBubble=*/false,
-            /*cancelable=*/false)  // FIXME: The spec should say whether these
-                                   // bubble or not.
-      ,
-      m_error(error),
-      m_resultIndex(0) {}
 
 }  // namespace WebCore
 

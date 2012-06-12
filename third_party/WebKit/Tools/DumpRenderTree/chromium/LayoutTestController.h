@@ -385,6 +385,7 @@ class LayoutTestController : public CppBoundClass {
 #endif
 #if ENABLE(SCRIPTED_SPEECH)
   void addMockSpeechRecognitionResult(const CppArgumentList&, CppVariant*);
+  void setMockSpeechRecognitionError(const CppArgumentList&, CppVariant*);
 #endif
   void startSpeechInput(const CppArgumentList&, CppVariant*);
 

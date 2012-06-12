@@ -117,7 +117,7 @@ void SpeechRecognition::didDeleteResult(
 
 void SpeechRecognition::didReceiveError(
     PassRefPtr<SpeechRecognitionError> error) {
-  dispatchEvent(SpeechRecognitionEvent::createError(error));
+  dispatchEvent(error);
 }
 
 void SpeechRecognition::didStart() {
