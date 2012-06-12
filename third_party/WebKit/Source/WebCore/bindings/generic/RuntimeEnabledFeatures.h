@@ -128,13 +128,10 @@ class RuntimeEnabledFeatures {
 #endif
 
 #if ENABLE(POINTER_LOCK)
-  static bool webkitPointerLockEnabled() { return isPointerLockEnabled; }
-  static void setWebkitPointerLockEnabled(bool isEnabled) {
+  static bool pointerLockEnabled() { return isPointerLockEnabled; }
+  static void setPointerLockEnabled(bool isEnabled) {
     isPointerLockEnabled = isEnabled;
   }
-  static bool webkitPointerEnabled() { return isPointerLockEnabled; }
-  static bool webkitMovementXEnabled() { return isPointerLockEnabled; }
-  static bool webkitMovementYEnabled() { return isPointerLockEnabled; }
 #endif
 
 #if ENABLE(VIDEO)
