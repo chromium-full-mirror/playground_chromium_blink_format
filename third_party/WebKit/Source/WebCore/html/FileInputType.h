@@ -39,6 +39,7 @@
 
 namespace WebCore {
 
+class DragData;
 class FileList;
 
 class FileInputType : public BaseClickableWithKeyInputType,
@@ -69,7 +70,7 @@ class FileInputType : public BaseClickableWithKeyInputType,
   virtual void setValue(const String&,
                         bool valueChanged,
                         TextFieldEventBehavior) OVERRIDE;
-  virtual void receiveDroppedFiles(const Vector<String>&) OVERRIDE;
+  virtual bool receiveDroppedFiles(const DragData*) OVERRIDE;
   virtual Icon* icon() const OVERRIDE;
   virtual bool isFileUpload() const OVERRIDE;
   virtual void createShadowSubtree() OVERRIDE;

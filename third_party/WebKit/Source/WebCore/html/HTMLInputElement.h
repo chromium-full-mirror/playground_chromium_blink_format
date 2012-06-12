@@ -31,6 +31,7 @@
 namespace WebCore {
 
 class CheckedRadioButtons;
+class DragData;
 class FileList;
 class HTMLDataListElement;
 class HTMLOptionElement;
@@ -230,7 +231,10 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 
   FileList* files();
   void setFiles(PassRefPtr<FileList>);
-  void receiveDroppedFiles(const Vector<String>&);
+
+  // Returns true if the given DragData has more than one dropped files.
+  bool receiveDroppedFiles(const DragData*);
+
   Icon* icon() const;
   // These functions are used for rendering the input active during a
   // drag-and-drop operation.
