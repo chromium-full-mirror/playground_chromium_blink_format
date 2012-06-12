@@ -87,7 +87,6 @@ class WorkerAsyncFileWriterChromium : public AsyncFileWriter {
                                 AsyncFileWriterClient*,
                                 WriterType);
   RefPtr<WebKit::WorkerFileWriterCallbacksBridge> m_bridge;
-  WriterType m_type;
 };
 
 }  // namespace

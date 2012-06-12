@@ -69,9 +69,6 @@ class TextCodecICU : public TextCodec {
                      UErrorCode& err);
 
   TextEncoding m_encoding;
-  unsigned m_numBufferedBytes;
-  unsigned char
-      m_bufferedBytes[16];  // bigger than any single multi-byte character
   mutable UConverter* m_converterICU;
   mutable bool m_needsGBKFallbacks;
 };

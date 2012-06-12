@@ -28,9 +28,8 @@
 
 namespace WebCore {
 
-class ExpectedTextRunSize {
+struct ExpectedTextRunSize {
   const void* pointer;
-  ;
   int integers[2];
   float float1;
 #if ENABLE(SVG)

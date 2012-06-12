@@ -29,7 +29,7 @@
 namespace WebCore {
 
 SVGPathTraversalStateBuilder::SVGPathTraversalStateBuilder()
-    : m_traversalState(0), m_desiredLength(0) {}
+    : m_traversalState(0) {}
 
 void SVGPathTraversalStateBuilder::moveTo(const FloatPoint& targetPoint,
                                           bool,

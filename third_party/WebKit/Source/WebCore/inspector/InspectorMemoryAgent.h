@@ -79,7 +79,6 @@ class InspectorMemoryAgent
                        Page*,
                        InspectorDOMAgent* domAgent);
   Page* m_page;
-  InspectorDOMAgent* m_domAgent;
 };
 
 }  // namespace WebCore

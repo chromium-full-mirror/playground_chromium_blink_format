@@ -35,10 +35,7 @@
 namespace WebCore {
 
 RenderSVGTextPath::RenderSVGTextPath(Node* n)
-    : RenderSVGInline(n),
-      m_startOffset(0),
-      m_exactAlignment(true),
-      m_stretchMethod(false) {}
+    : RenderSVGInline(n), m_exactAlignment(true), m_stretchMethod(false) {}
 
 Path RenderSVGTextPath::layoutPath() const {
   SVGTextPathElement* textPathElement =

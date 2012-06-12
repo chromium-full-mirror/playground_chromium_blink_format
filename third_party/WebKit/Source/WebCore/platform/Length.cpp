@@ -222,7 +222,7 @@ bool Length::isCalculatedEqual(const Length& o) const {
                             *calculationValue() == *o.calculationValue());
 }
 
-class SameSizeAsLength {
+struct SameSizeAsLength {
   int32_t value;
   int32_t metaData;
 };

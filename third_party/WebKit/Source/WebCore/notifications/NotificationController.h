@@ -55,7 +55,6 @@ class NotificationController : public Supplement<Page> {
  private:
   NotificationController(Page*, NotificationClient*);
 
-  Page* m_page;
   NotificationClient* m_client;
 };
 

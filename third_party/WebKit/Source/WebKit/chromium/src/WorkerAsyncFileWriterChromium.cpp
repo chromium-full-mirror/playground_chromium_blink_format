@@ -55,9 +55,8 @@ WorkerAsyncFileWriterChromium::WorkerAsyncFileWriterChromium(
     const WebURL& path,
     WorkerContext* workerContext,
     AsyncFileWriterClient* client,
-    WriterType type)
-    : m_type(type) {
-  ASSERT(m_type == Asynchronous);  // Synchronous is not implemented yet.
+    WriterType type) {
+  ASSERT(type == Asynchronous);  // Synchronous is not implemented yet.
 
   WorkerLoaderProxy* proxy = &workerContext->thread()->workerLoaderProxy();
   m_bridge = WorkerFileWriterCallbacksBridge::create(path, proxy, workerContext,

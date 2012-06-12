@@ -51,7 +51,7 @@ InspectorFrontendClientImpl::InspectorFrontendClientImpl(
     Page* frontendPage,
     WebDevToolsFrontendClient* client,
     WebDevToolsFrontendImpl* frontend)
-    : m_frontendPage(frontendPage), m_client(client), m_frontend(frontend) {}
+    : m_frontendPage(frontendPage), m_client(client) {}
 
 InspectorFrontendClientImpl::~InspectorFrontendClientImpl() {
   if (m_frontendHost)

@@ -24,8 +24,7 @@
 
 namespace WebCore {
 
-SVGPathByteStreamSource::SVGPathByteStreamSource(SVGPathByteStream* stream)
-    : m_stream(stream) {
+SVGPathByteStreamSource::SVGPathByteStreamSource(SVGPathByteStream* stream) {
   ASSERT(stream);
   m_streamCurrent = stream->begin();
   m_streamEnd = stream->end();

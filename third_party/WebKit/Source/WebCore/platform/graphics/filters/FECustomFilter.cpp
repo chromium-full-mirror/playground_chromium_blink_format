@@ -93,7 +93,6 @@ FECustomFilter::FECustomFilter(Filter* filter,
       m_parameters(parameters),
       m_meshRows(meshRows),
       m_meshColumns(meshColumns),
-      m_meshBoxType(meshBoxType),
       m_meshType(meshType) {}
 
 PassRefPtr<FECustomFilter> FECustomFilter::create(

@@ -244,6 +244,7 @@ WorkerAsyncFileSystemChromium::createWorkerFileSystemCallbacksBridge(
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   ASSERT(m_synchronousType == AsynchronousFileSystem ||
          !m_bridgeForCurrentOperation);
+  (void)m_synchronousType;
 
   m_modeForCurrentOperation = fileSystemOperationsMode;
   m_modeForCurrentOperation.append(

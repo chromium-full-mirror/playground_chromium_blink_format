@@ -45,7 +45,7 @@ using namespace VectorMath;
 
 ReverbConvolverStage::ReverbConvolverStage(
     const float* impulseResponse,
-    size_t responseLength,
+    size_t,
     size_t reverbTotalLatency,
     size_t stageOffset,
     size_t stageLength,
@@ -57,7 +57,6 @@ ReverbConvolverStage::ReverbConvolverStage(
     : m_accumulationBuffer(accumulationBuffer),
       m_accumulationReadIndex(0),
       m_inputReadIndex(0),
-      m_impulseResponseLength(responseLength),
       m_directMode(directMode) {
   ASSERT(impulseResponse);
   ASSERT(accumulationBuffer);

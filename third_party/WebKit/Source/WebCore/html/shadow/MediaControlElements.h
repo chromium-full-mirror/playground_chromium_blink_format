@@ -429,8 +429,6 @@ class MediaControlFullscreenButtonElement : public MediaControlInputElement {
   MediaControlFullscreenButtonElement(Document*, MediaControls*);
 
   virtual const AtomicString& shadowPseudoId() const;
-
-  MediaControls* m_controls;
 };
 
 // ----------------------------

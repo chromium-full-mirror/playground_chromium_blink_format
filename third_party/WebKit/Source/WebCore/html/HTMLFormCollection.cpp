@@ -38,7 +38,7 @@ using namespace HTMLNames;
 // calculation every time if anything has changed.
 
 HTMLFormCollection::HTMLFormCollection(HTMLElement* base)
-    : HTMLCollection(base, FormControls), currentPos(0) {}
+    : HTMLCollection(base, FormControls) {}
 
 PassOwnPtr<HTMLFormCollection> HTMLFormCollection::create(HTMLElement* base) {
   return adoptPtr(new HTMLFormCollection(base));

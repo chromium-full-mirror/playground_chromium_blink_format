@@ -205,10 +205,7 @@ void TextCodecICU::registerCodecs(TextCodecRegistrar registrar) {
 }
 
 TextCodecICU::TextCodecICU(const TextEncoding& encoding)
-    : m_encoding(encoding),
-      m_numBufferedBytes(0),
-      m_converterICU(0),
-      m_needsGBKFallbacks(false) {}
+    : m_encoding(encoding), m_converterICU(0), m_needsGBKFallbacks(false) {}
 
 TextCodecICU::~TextCodecICU() {
   releaseICUConverter();

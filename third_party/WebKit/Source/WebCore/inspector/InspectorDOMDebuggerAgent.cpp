@@ -85,13 +85,12 @@ InspectorDOMDebuggerAgent::InspectorDOMDebuggerAgent(
     InspectorState* inspectorState,
     InspectorDOMAgent* domAgent,
     InspectorDebuggerAgent* debuggerAgent,
-    InspectorAgent* inspectorAgent)
+    InspectorAgent*)
     : InspectorBaseAgent<InspectorDOMDebuggerAgent>("DOMDebugger",
                                                     instrumentingAgents,
                                                     inspectorState),
       m_domAgent(domAgent),
-      m_debuggerAgent(debuggerAgent),
-      m_inspectorAgent(inspectorAgent) {
+      m_debuggerAgent(debuggerAgent) {
   m_debuggerAgent->setListener(this);
 }
 

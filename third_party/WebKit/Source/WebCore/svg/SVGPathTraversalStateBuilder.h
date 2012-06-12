@@ -86,7 +86,6 @@ class SVGPathTraversalStateBuilder : public SVGPathConsumer {
   }
 
   PathTraversalState* m_traversalState;
-  float m_desiredLength;
 };
 
 }  // namespace WebCore

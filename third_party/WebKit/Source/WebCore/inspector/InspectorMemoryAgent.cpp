@@ -428,12 +428,11 @@ InspectorMemoryAgent::InspectorMemoryAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorState* state,
     Page* page,
-    InspectorDOMAgent* domAgent)
+    InspectorDOMAgent*)
     : InspectorBaseAgent<InspectorMemoryAgent>("Memory",
                                                instrumentingAgents,
                                                state),
-      m_page(page),
-      m_domAgent(domAgent) {}
+      m_page(page) {}
 
 }  // namespace WebCore
 

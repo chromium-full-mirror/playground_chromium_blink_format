@@ -40,7 +40,7 @@ namespace WebCore {
 
 class AudioParamTimeline {
  public:
-  AudioParamTimeline() : m_currentEventIndex(0), m_value(0) {}
+  AudioParamTimeline() {}
 
   void setValueAtTime(float value, float time);
   void linearRampToValueAtTime(float value, float time);
@@ -123,8 +123,6 @@ class AudioParamTimeline {
                                float controlRate);
 
   Vector<ParamEvent> m_events;
-  unsigned m_currentEventIndex;
-  float m_value;
 
   Mutex m_eventsLock;
 };

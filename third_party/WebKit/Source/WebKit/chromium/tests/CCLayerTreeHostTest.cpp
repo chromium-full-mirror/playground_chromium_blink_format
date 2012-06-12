@@ -973,7 +973,7 @@ TEST_F(CCLayerTreeHostTestStartPageScaleAnimation, runTest) {
 
 class CCLayerTreeHostTestSetVisible : public CCLayerTreeHostTest {
  public:
-  CCLayerTreeHostTestSetVisible() : m_numCommits(0), m_numDraws(0) {}
+  CCLayerTreeHostTestSetVisible() : m_numDraws(0) {}
 
   virtual void beginTest() {
     postSetVisibleToMainThread(false);
@@ -991,7 +991,6 @@ class CCLayerTreeHostTestSetVisible : public CCLayerTreeHostTest {
   virtual void afterTest() { EXPECT_EQ(1, m_numDraws); }
 
  private:
-  int m_numCommits;
   int m_numDraws;
 };
 

@@ -33,10 +33,9 @@
 namespace WebCore {
 
 DeviceOrientationController::DeviceOrientationController(
-    Page* page,
+    Page*,
     DeviceOrientationClient* client)
-    : m_page(page),
-      m_client(client),
+    : m_client(client),
       m_timer(this, &DeviceOrientationController::timerFired) {
   ASSERT(m_client);
   m_client->setController(this);

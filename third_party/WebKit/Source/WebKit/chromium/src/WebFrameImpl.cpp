@@ -494,7 +494,6 @@ class ChromePluginPrintContext : public ChromePrintContext {
   WebPluginContainerImpl* m_plugin;
   int m_pageCount;
   WebPrintParams m_printParams;
-  WebPrintScalingOption m_printScalingOption;
 };
 
 static WebDataSource* DataSourceForDocLoader(DocumentLoader* loader) {

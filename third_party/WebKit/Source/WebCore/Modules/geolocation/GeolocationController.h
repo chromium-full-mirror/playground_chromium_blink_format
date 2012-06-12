@@ -71,7 +71,6 @@ class GeolocationController : public Supplement<Page> {
  private:
   GeolocationController(Page*, GeolocationClient*);
 
-  Page* m_page;
   GeolocationClient* m_client;
 
   RefPtr<GeolocationPosition> m_lastPosition;

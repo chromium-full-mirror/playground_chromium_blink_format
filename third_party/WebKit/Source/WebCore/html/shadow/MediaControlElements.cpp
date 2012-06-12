@@ -973,9 +973,8 @@ const AtomicString& MediaControlFullscreenVolumeSliderElement::shadowPseudoId()
 
 inline MediaControlFullscreenButtonElement::MediaControlFullscreenButtonElement(
     Document* document,
-    MediaControls* controls)
-    : MediaControlInputElement(document, MediaEnterFullscreenButton),
-      m_controls(controls) {}
+    MediaControls*)
+    : MediaControlInputElement(document, MediaEnterFullscreenButton) {}
 
 PassRefPtr<MediaControlFullscreenButtonElement>
 MediaControlFullscreenButtonElement::create(Document* document,
