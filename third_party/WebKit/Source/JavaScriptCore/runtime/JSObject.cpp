@@ -63,7 +63,8 @@ const ClassInfo JSFinalObject::s_info = {"Object", &Base::s_info, 0, 0,
 static inline void getClassPropertyNames(ExecState* exec,
                                          const ClassInfo* classInfo,
                                          PropertyNameArray& propertyNames,
-                                         EnumerationMode mode) {
+                                         EnumerationMode mode,
+                                         bool didReify) {
   // Add properties from the static hashtables of properties
   for (; classInfo; classInfo = classInfo->parentClass) {
     const HashTable* table = classInfo->propHashTable(exec);
@@ -76,7 +77,8 @@ static inline void getClassPropertyNames(ExecState* exec,
     const HashEntry* entry = table->table;
     for (int i = 0; i <= hashSizeMask; ++i, ++entry) {
       if (entry->key() && (!(entry->attributes() & DontEnum) ||
-                           (mode == IncludeDontEnumProperties)))
+                           (mode == IncludeDontEnumProperties)) &&
+          !((entry->attributes() & Function) && didReify))
         propertyNames.add(entry->key());
     }
   }
@@ -495,8 +497,8 @@ void JSObject::getOwnPropertyNames(JSObject* object,
                                    ExecState* exec,
                                    PropertyNameArray& propertyNames,
                                    EnumerationMode mode) {
-  if (!object->staticFunctionsReified())
-    getClassPropertyNames(exec, object->classInfo(), propertyNames, mode);
+  getClassPropertyNames(exec, object->classInfo(), propertyNames, mode,
+                        object->staticFunctionsReified());
   object->structure()->getPropertyNamesFromStructure(exec->globalData(),
                                                      propertyNames, mode);
 }
