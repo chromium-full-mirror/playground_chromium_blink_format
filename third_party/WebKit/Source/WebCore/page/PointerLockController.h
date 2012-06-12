@@ -52,6 +52,7 @@ class PointerLockController {
                           PassRefPtr<VoidCallback> failureCallback);
   void requestPointerUnlock();
   bool isLocked();
+  Element* element() const;
 
   void didAcquirePointerLock();
   void didNotAcquirePointerLock();
