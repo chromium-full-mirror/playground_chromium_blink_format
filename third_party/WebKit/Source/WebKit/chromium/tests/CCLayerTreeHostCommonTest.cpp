@@ -92,6 +92,7 @@ void setLayerPropertiesForTesting(
   setLayerPropertiesForTesting<CCLayerImpl>(layer, transform, sublayerTransform,
                                             anchor, position, bounds,
                                             preserves3D);
+  layer->setContentBounds(bounds);
 }
 
 void executeCalculateDrawTransformsAndVisibility(LayerChromium* rootLayer) {
