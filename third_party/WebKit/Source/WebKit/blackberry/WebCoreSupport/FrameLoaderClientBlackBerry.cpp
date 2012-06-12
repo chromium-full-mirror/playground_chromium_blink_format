@@ -779,17 +779,7 @@ void FrameLoaderClientBlackBerry::dispatchDidFailProvisionalLoad(
 
 void FrameLoaderClientBlackBerry::dispatchWillSubmitForm(
     FramePolicyFunction function,
-    PassRefPtr<FormState> formState) {
-  if (!m_webPagePrivate->m_webSettings->isPrivateBrowsingEnabled()) {
-    if (m_webPagePrivate->m_webSettings->isFormAutofillEnabled())
-      m_webPagePrivate->m_autofillManager->saveTextFields(formState->form());
-#if ENABLE(BLACKBERRY_CREDENTIAL_PERSIST)
-    if (m_webPagePrivate->m_webSettings->isCredentialAutofillEnabled())
-      credentialManager().saveCredentialIfConfirmed(
-          m_webPagePrivate, CredentialTransformData(formState->form()));
-#endif
-  }
-
+    PassRefPtr<FormState>) {
   // FIXME: Stub.
   (m_frame->loader()->policyChecker()->*function)(PolicyUse);
 }
