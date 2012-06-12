@@ -132,6 +132,9 @@ void TreeSynchronizer::updateScrollbarLayerPointersRecursive(
   ASSERT(ccScrollbarLayerImpl);
   ccScrollbarLayerImpl->setScrollLayer(
       newLayers.get(scrollbarLayer->scrollLayerId()));
+
+  // Scrollbar layers in the tree should always point to a valid scroll layer
+  ASSERT(newLayers.get(scrollbarLayer->scrollLayerId()));
 }
 
 }  // namespace WebCore
