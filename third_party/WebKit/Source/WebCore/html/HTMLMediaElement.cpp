@@ -1808,7 +1808,8 @@ void HTMLMediaElement::setReadyState(MediaPlayer::ReadyState state) {
       scheduleEvent(eventNames().playingEvent);
 
     if (m_autoplaying && m_paused && autoplay() &&
-        !document()->isSandboxed(SandboxAutomaticFeatures)) {
+        !document()->isSandboxed(SandboxAutomaticFeatures) &&
+        !userGestureRequiredForRateChange()) {
       m_paused = false;
       invalidateCachedTime();
       scheduleEvent(eventNames().playEvent);
