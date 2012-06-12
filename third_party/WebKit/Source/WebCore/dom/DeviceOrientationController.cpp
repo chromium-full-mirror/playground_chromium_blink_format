@@ -33,7 +33,6 @@
 namespace WebCore {
 
 DeviceOrientationController::DeviceOrientationController(
-    Page*,
     DeviceOrientationClient* client)
     : m_client(client),
       m_timer(this, &DeviceOrientationController::timerFired) {
@@ -46,9 +45,8 @@ DeviceOrientationController::~DeviceOrientationController() {
 }
 
 PassOwnPtr<DeviceOrientationController> DeviceOrientationController::create(
-    Page* page,
     DeviceOrientationClient* client) {
-  return adoptPtr(new DeviceOrientationController(page, client));
+  return adoptPtr(new DeviceOrientationController(client));
 }
 
 void DeviceOrientationController::timerFired(
@@ -151,7 +149,7 @@ bool DeviceOrientationController::isActiveAt(Page* page) {
 void provideDeviceOrientationTo(Page* page, DeviceOrientationClient* client) {
   DeviceOrientationController::provideTo(
       page, DeviceOrientationController::supplementName(),
-      DeviceOrientationController::create(page, client));
+      DeviceOrientationController::create(client));
 }
 
 }  // namespace WebCore

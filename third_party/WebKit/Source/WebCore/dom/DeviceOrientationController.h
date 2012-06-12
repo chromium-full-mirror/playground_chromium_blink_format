@@ -42,7 +42,6 @@ class DeviceOrientationController : public Supplement<Page> {
   ~DeviceOrientationController();
 
   static PassOwnPtr<DeviceOrientationController> create(
-      Page*,
       DeviceOrientationClient*);
 
   void addListener(DOMWindow*);
@@ -66,7 +65,7 @@ class DeviceOrientationController : public Supplement<Page> {
   static bool isActiveAt(Page*);
 
  private:
-  DeviceOrientationController(Page*, DeviceOrientationClient*);
+  DeviceOrientationController(DeviceOrientationClient*);
 
   void timerFired(Timer<DeviceOrientationController>*);
 
