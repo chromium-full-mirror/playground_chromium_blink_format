@@ -80,6 +80,8 @@ class ImageLoader : public CachedImageClient {
   virtual void dispatchLoadEvent() = 0;
   virtual String sourceURI(const AtomicString&) const = 0;
 
+  void updatedHasPendingLoadEvent();
+
   void dispatchPendingBeforeLoadEvent();
   void dispatchPendingLoadEvent();
   void dispatchPendingErrorEvent();
@@ -95,6 +97,7 @@ class ImageLoader : public CachedImageClient {
   bool m_hasPendingErrorEvent : 1;
   bool m_imageComplete : 1;
   bool m_loadManually : 1;
+  bool m_elementIsProtected : 1;
 };
 }
 
