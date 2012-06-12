@@ -29,6 +29,7 @@
 #if ENABLE(VIDEO)
 #include "MediaControlRootElementChromium.h"
 
+#include "HTMLDivElement.h"
 #include "HTMLMediaElement.h"
 #include "HTMLNames.h"
 #include "MediaControlElements.h"
@@ -44,6 +45,22 @@
 using namespace std;
 
 namespace WebCore {
+
+MediaControlChromiumEnclosureElement::MediaControlChromiumEnclosureElement(
+    Document* document)
+    : HTMLDivElement(HTMLNames::divTag, document->document()),
+      m_mediaController(0) {}
+
+PassRefPtr<MediaControlChromiumEnclosureElement>
+MediaControlChromiumEnclosureElement::create(Document* document) {
+  return adoptRef(new MediaControlChromiumEnclosureElement(document));
+}
+
+const AtomicString& MediaControlChromiumEnclosureElement::shadowPseudoId()
+    const {
+  DEFINE_STATIC_LOCAL(AtomicString, id, ("-webkit-media-controls-enclosure"));
+  return id;
+}
 
 MediaControlRootElementChromium::MediaControlRootElementChromium(
     Document* document)
@@ -61,7 +78,8 @@ MediaControlRootElementChromium::MediaControlRootElementChromium(
       m_fullscreenButton(0)
 #endif
       ,
-      m_panel(0)
+      m_panel(0),
+      m_enclosure(0)
 #if ENABLE(VIDEO_TRACK)
       ,
       m_textDisplayContainer(0),
@@ -83,6 +101,11 @@ MediaControlRootElementChromium::create(Document* document) {
 
   RefPtr<MediaControlRootElementChromium> controls =
       adoptRef(new MediaControlRootElementChromium(document));
+
+  // Create an enclosing element for the panel so we can visually offset the
+  // controls correctly.
+  RefPtr<MediaControlChromiumEnclosureElement> enclosure =
+      MediaControlChromiumEnclosureElement::create(document);
 
   RefPtr<MediaControlPanelElement> panel =
       MediaControlPanelElement::create(document);
@@ -158,7 +181,12 @@ MediaControlRootElementChromium::create(Document* document) {
 #endif
 
   controls->m_panel = panel.get();
-  controls->appendChild(panel.release(), ec, true);
+  enclosure->appendChild(panel.release(), ec, true);
+  if (ec)
+    return 0;
+
+  controls->m_enclosure = enclosure.get();
+  controls->appendChild(enclosure.release(), ec, true);
   if (ec)
     return 0;
 
@@ -191,6 +219,8 @@ void MediaControlRootElementChromium::setMediaController(
 #endif
   if (m_panel)
     m_panel->setMediaController(controller);
+  if (m_enclosure)
+    m_enclosure->setMediaController(controller);
 #if ENABLE(VIDEO_TRACK)
   if (m_textDisplayContainer)
     m_textDisplayContainer->setMediaController(controller);
@@ -357,8 +387,8 @@ void MediaControlRootElementChromium::createTextTrackDisplay() {
 
   // Insert it before the first controller element so it always displays behind
   // the controls.
-  ExceptionCode ec;
-  insertBefore(textDisplayContainer.release(), m_panel, ec, true);
+  insertBefore(textDisplayContainer.release(), m_enclosure, ASSERT_NO_EXCEPTION,
+               true);
 }
 
 void MediaControlRootElementChromium::showTextTrackDisplay() {
