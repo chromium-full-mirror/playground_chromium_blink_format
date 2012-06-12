@@ -27,7 +27,7 @@
 #include "TreeScope.h"
 
 #include "ContainerNode.h"
-#include "ContextFeatures.h"
+#include "ContextEnabledFeatures.h"
 #include "DOMSelection.h"
 #include "DOMWindow.h"
 #include "Document.h"
@@ -143,7 +143,8 @@ DOMSelection* TreeScope::getSelection() const {
 // enabled.
 // See https://bugs.webkit.org/show_bug.cgi?id=82697
 #if ENABLE(SHADOW_DOM)
-  if (ContextFeatures::shadowDOMEnabled(rootNode()->document())) {
+  if (ContextEnabledFeatures::shadowDOMEnabled(
+          rootNode()->document()->domWindow())) {
     m_selection = DOMSelection::create(this);
     return m_selection.get();
   }

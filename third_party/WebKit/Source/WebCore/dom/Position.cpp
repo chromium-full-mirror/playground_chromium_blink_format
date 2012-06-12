@@ -27,7 +27,7 @@
 #include "Position.h"
 
 #include "CSSComputedStyleDeclaration.h"
-#include "ContextFeatures.h"
+#include "ContextEnabledFeatures.h"
 #include "HTMLNames.h"
 #include "InlineTextBox.h"
 #include "Logging.h"
@@ -82,8 +82,8 @@ Position::Position(PassRefPtr<Node> anchorNode, LegacyEditingOffset offset)
           anchorTypeForLegacyEditingPosition(m_anchorNode.get(), m_offset)),
       m_isLegacyEditingPosition(true) {
 #if ENABLE(SHADOW_DOM)
-  ASSERT((m_anchorNode &&
-          ContextFeatures::shadowDOMEnabled(m_anchorNode->document())) ||
+  ASSERT((m_anchorNode && ContextEnabledFeatures::shadowDOMEnabled(
+                              m_anchorNode->document()->domWindow())) ||
          !m_anchorNode || !m_anchorNode->isShadowRoot());
 #else
   ASSERT(!m_anchorNode || !m_anchorNode->isShadowRoot());
@@ -96,8 +96,8 @@ Position::Position(PassRefPtr<Node> anchorNode, AnchorType anchorType)
       m_anchorType(anchorType),
       m_isLegacyEditingPosition(false) {
 #if ENABLE(SHADOW_DOM)
-  ASSERT((m_anchorNode &&
-          ContextFeatures::shadowDOMEnabled(m_anchorNode->document())) ||
+  ASSERT((m_anchorNode && ContextEnabledFeatures::shadowDOMEnabled(
+                              m_anchorNode->document()->domWindow())) ||
          !m_anchorNode || !m_anchorNode->isShadowRoot());
 #else
   ASSERT(!m_anchorNode || !m_anchorNode->isShadowRoot());
@@ -118,8 +118,8 @@ Position::Position(PassRefPtr<Node> anchorNode,
       m_anchorType(anchorType),
       m_isLegacyEditingPosition(false) {
 #if ENABLE(SHADOW_DOM)
-  ASSERT((m_anchorNode &&
-          ContextFeatures::shadowDOMEnabled(m_anchorNode->document())) ||
+  ASSERT((m_anchorNode && ContextEnabledFeatures::shadowDOMEnabled(
+                              m_anchorNode->document()->domWindow())) ||
          !m_anchorNode || !editingIgnoresContent(m_anchorNode.get()) ||
          !m_anchorNode->isShadowRoot());
 #else
@@ -928,7 +928,7 @@ ContainerNode* Position::findParent(const Node* node) {
 // FIXME: See http://web.ug/82697
 
 #if ENABLE(SHADOW_DOM)
-  if (ContextFeatures::shadowDOMEnabled(node->document()))
+  if (ContextEnabledFeatures::shadowDOMEnabled(node->document()->domWindow()))
     return node->parentNode();
 #endif
 

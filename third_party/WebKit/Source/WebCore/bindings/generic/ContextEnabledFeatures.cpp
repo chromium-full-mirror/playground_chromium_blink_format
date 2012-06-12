@@ -28,28 +28,48 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef ContextFeaturesClientImpl_h
-#define ContextFeaturesClientImpl_h
+#include "config.h"
+#include "ContextEnabledFeatures.h"
 
-#include "ContextFeatures.h"
+#include "DOMWindow.h"
+#include "Document.h"
+#include "Frame.h"
+#include "FrameLoader.h"
+#include "FrameLoaderClient.h"
+#include "RuntimeEnabledFeatures.h"
 
-namespace WebKit {
+namespace WebCore {
 
-class WebPermissionClient;
+#if ENABLE(SHADOW_DOM)
+bool ContextEnabledFeatures::shadowDOMEnabled(DOMWindow* window) {
+  if (!window)
+    return false;
+  if (Frame* frame = window->frame())
+    return frame->loader()->client()->allowShadowDOM(
+        RuntimeEnabledFeatures::shadowDOMEnabled());
+  return false;
+}
+#endif
 
-class ContextFeaturesClientImpl : public WebCore::ContextFeaturesClient {
- public:
-  ContextFeaturesClientImpl() : m_client(0) {}
+#if ENABLE(STYLE_SCOPED)
+bool ContextEnabledFeatures::styleScopedEnabled(Document* document) {
+  if (!document)
+    return false;
+  if (Frame* frame = document->frame())
+    return frame->loader()->client()->allowStyleScoped(
+        RuntimeEnabledFeatures::styleScopedEnabled());
+  return false;
+}
+#endif
 
-  virtual bool isEnabled(WebCore::Document*,
-                         WebCore::ContextFeatures::FeatureType,
-                         bool defaultValue) OVERRIDE;
-  void setPermissionClient(WebPermissionClient* client) { m_client = client; }
+#if ENABLE(PAGE_POPUP)
+bool ContextEnabledFeatures::pagePopupEnabled(DOMWindow* window) {
+  if (!window)
+    return false;
+  if (Frame* frame = window->frame())
+    return frame->loader()->client()->allowPagePopup();
+  return false;
+}
+#endif
 
- private:
-  WebPermissionClient* m_client;
-};
-
-}  // namespace WebKit
-
-#endif  // ContextFeaturesClientImpl_h
+}  // namespace WebCore

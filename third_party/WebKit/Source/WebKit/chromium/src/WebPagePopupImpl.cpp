@@ -32,7 +32,6 @@
 #include "WebPagePopupImpl.h"
 
 #include "Chrome.h"
-#include "ContextFeatures.h"
 #include "DOMWindowPagePopup.h"
 #include "DocumentLoader.h"
 #include "EmptyClients.h"
@@ -127,19 +126,9 @@ class PagePopupChromeClient : public EmptyChromeClient {
   WebPagePopupImpl* m_popup;
 };
 
-class PagePopupFeaturesClient : public ContextFeaturesClient {
-  virtual bool isEnabled(Document*,
-                         ContextFeatures::FeatureType,
-                         bool) OVERRIDE;
+class PagePopupFrameLoaderClient : public EmptyFrameLoaderClient {
+  virtual bool allowPagePopup() OVERRIDE { return true; }
 };
-
-bool PagePopupFeaturesClient::isEnabled(Document*,
-                                        ContextFeatures::FeatureType type,
-                                        bool defaultValue) {
-  if (type == ContextFeatures::PagePopup)
-    return true;
-  return defaultValue;
-}
 
 // WebPagePopupImpl
 // ----------------------------------------------------------------
@@ -197,12 +186,10 @@ bool WebPagePopupImpl::initPage() {
   m_page->settings()->setScriptEnabled(true);
   m_page->settings()->setAllowScriptsToCloseWindows(true);
 
-  static ContextFeaturesClient* pagePopupFeaturesClient =
-      new PagePopupFeaturesClient();
-  provideContextFeaturesTo(m_page.get(), pagePopupFeaturesClient);
-  static FrameLoaderClient* emptyFrameLoaderClient =
-      new EmptyFrameLoaderClient();
-  RefPtr<Frame> frame = Frame::create(m_page.get(), 0, emptyFrameLoaderClient);
+  static FrameLoaderClient* pagePopupFrameLoaderClient =
+      new PagePopupFrameLoaderClient;
+  RefPtr<Frame> frame =
+      Frame::create(m_page.get(), 0, pagePopupFrameLoaderClient);
   frame->setView(FrameView::create(frame.get()));
   frame->init();
   frame->view()->resize(m_popupClient->contentSize());
