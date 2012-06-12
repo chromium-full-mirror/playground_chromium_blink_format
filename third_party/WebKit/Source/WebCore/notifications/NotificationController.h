@@ -42,7 +42,7 @@ class NotificationController : public Supplement<Page> {
  public:
   ~NotificationController();
 
-  static PassOwnPtr<NotificationController> create(Page*, NotificationClient*);
+  static PassOwnPtr<NotificationController> create(NotificationClient*);
   static const AtomicString& supplementName();
   static NotificationController* from(Page* page) {
     return static_cast<NotificationController*>(
@@ -53,7 +53,7 @@ class NotificationController : public Supplement<Page> {
   NotificationClient* client() { return m_client; }
 
  private:
-  NotificationController(Page*, NotificationClient*);
+  NotificationController(NotificationClient*);
 
   NotificationClient* m_client;
 };
