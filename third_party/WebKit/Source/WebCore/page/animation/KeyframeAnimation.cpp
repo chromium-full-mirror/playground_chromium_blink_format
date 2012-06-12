@@ -54,9 +54,11 @@ KeyframeAnimation::KeyframeAnimation(const Animation* animation,
       m_startEventDispatched(false),
       m_unanimatedStyle(unanimatedStyle) {
   // Get the keyframe RenderStyles
-  if (m_object && m_object->node() && m_object->node()->isElementNode())
+  if (m_object && m_object->styledGeneratingNode() &&
+      m_object->styledGeneratingNode()->isElementNode())
     m_object->document()->styleResolver()->keyframeStylesForAnimation(
-        static_cast<Element*>(m_object->node()), unanimatedStyle, m_keyframes);
+        static_cast<Element*>(m_object->styledGeneratingNode()),
+        unanimatedStyle, m_keyframes);
 
   // Update the m_transformFunctionListValid flag based on whether the function
   // lists in the keyframes match.
@@ -285,7 +287,7 @@ void KeyframeAnimation::pauseAnimation(double timeOffset) {
 #endif
   // Restore the original (unanimated) style
   if (!paused())
-    setNeedsStyleRecalc(m_object->node());
+    setNeedsStyleRecalc(m_object->styledGeneratingNode());
 }
 
 void KeyframeAnimation::endAnimation() {
@@ -299,7 +301,7 @@ void KeyframeAnimation::endAnimation() {
 #endif
   // Restore the original (unanimated) style
   if (!paused())
-    setNeedsStyleRecalc(m_object->node());
+    setNeedsStyleRecalc(m_object->styledGeneratingNode());
 }
 
 bool KeyframeAnimation::shouldSendEventForListener(
@@ -341,8 +343,9 @@ bool KeyframeAnimation::sendAnimationEvent(const AtomicString& eventType,
   if (shouldSendEventForListener(listenerType)) {
     // Dispatch the event
     RefPtr<Element> element;
-    if (m_object->node() && m_object->node()->isElementNode())
-      element = static_cast<Element*>(m_object->node());
+    if (m_object->styledGeneratingNode() &&
+        m_object->styledGeneratingNode()->isElementNode())
+      element = static_cast<Element*>(m_object->styledGeneratingNode());
 
     ASSERT(!element ||
            (element->document() && !element->document()->inPageCache()));

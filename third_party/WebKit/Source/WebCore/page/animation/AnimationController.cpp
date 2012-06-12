@@ -102,7 +102,7 @@ double AnimationControllerPrivate::updateAnimations(
         timeToNextService = t;
       if (!timeToNextService) {
         if (callSetChanged == CallSetChanged) {
-          Node* node = it->first->node();
+          Node* node = it->first->styledGeneratingNode();
           ASSERT(!node ||
                  (node->document() && !node->document()->inPageCache()));
           node->setNeedsStyleRecalc(SyntheticStyleChange);
@@ -353,7 +353,7 @@ bool AnimationControllerPrivate::pauseAnimationAtTime(RenderObject* renderer,
     return false;
 
   if (compAnim->pauseAnimationAtTime(name, t)) {
-    renderer->node()->setNeedsStyleRecalc(SyntheticStyleChange);
+    renderer->styledGeneratingNode()->setNeedsStyleRecalc(SyntheticStyleChange);
     startUpdateStyleIfNeededDispatcher();
     return true;
   }
@@ -372,7 +372,7 @@ bool AnimationControllerPrivate::pauseTransitionAtTime(RenderObject* renderer,
     return false;
 
   if (compAnim->pauseTransitionAtTime(cssPropertyID(property), t)) {
-    renderer->node()->setNeedsStyleRecalc(SyntheticStyleChange);
+    renderer->styledGeneratingNode()->setNeedsStyleRecalc(SyntheticStyleChange);
     startUpdateStyleIfNeededDispatcher();
     return true;
   }
@@ -543,7 +543,7 @@ void AnimationController::cancelAnimations(RenderObject* renderer) {
     return;
 
   if (m_data->clear(renderer)) {
-    Node* node = renderer->node();
+    Node* node = renderer->styledGeneratingNode();
     ASSERT(!node || (node->document() && !node->document()->inPageCache()));
     node->setNeedsStyleRecalc(SyntheticStyleChange);
   }
@@ -573,7 +573,6 @@ PassRefPtr<RenderStyle> AnimationController::updateAnimations(
   // have changed, we reset the animation.  We then do a blend to get new values
   // and we return
   // a new style.
-  ASSERT(renderer->node());  // FIXME: We do not animate generated content yet.
 
   RefPtr<CompositeAnimation> rendererAnimations =
       m_data->accessCompositeAnimation(renderer);
