@@ -51,7 +51,7 @@ RenderFlowThread::RenderFlowThread(Node* node)
       m_regionsInvalidated(false),
       m_regionsHaveUniformLogicalWidth(true),
       m_regionsHaveUniformLogicalHeight(true),
-      m_overset(false),
+      m_overset(true),
       m_regionLayoutUpdateEventTimer(
           this,
           &RenderFlowThread::regionLayoutUpdateEventTimerFired) {
@@ -818,11 +818,12 @@ void RenderFlowThread::computeOverflowStateForRegions(
       region->setDispatchRegionLayoutUpdateEvent(true);
   }
 
-  // With the regions overflow state computed we can also set the overflow for
-  // the named flow.
+  // With the regions overflow state computed we can also set the overset flag
+  // for the named flow.
+  // If there are no valid regions in the chain, overset is true
   RenderRegion* lastReg = lastRegion();
   m_overset =
-      lastReg && (lastReg->regionState() == RenderRegion::RegionOverflow);
+      lastReg ? lastReg->regionState() == RenderRegion::RegionOverflow : true;
 }
 
 void RenderFlowThread::regionLayoutUpdateEventTimerFired(
