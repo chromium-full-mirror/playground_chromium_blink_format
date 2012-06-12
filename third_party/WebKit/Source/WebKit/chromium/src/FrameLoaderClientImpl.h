@@ -270,8 +270,6 @@ class FrameLoaderClientImpl : public WebCore::FrameLoaderClient {
   virtual bool allowRunningInsecureContent(bool enabledPerSettings,
                                            WebCore::SecurityOrigin*,
                                            const WebCore::KURL&);
-  virtual bool allowShadowDOM(bool enabledAsRuntimeFeature) OVERRIDE;
-  virtual bool allowStyleScoped(bool enabledAsRuntimeFeature) OVERRIDE;
   virtual void didNotAllowScript();
   virtual void didNotAllowPlugins();
 
