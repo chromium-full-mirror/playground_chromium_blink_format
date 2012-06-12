@@ -121,7 +121,7 @@ void WebPageCompositorPrivate::render(const IntRect& targetRect,
   // embedder might call this before the round-trip to
   // WebPagePrivate::setCompositor() is
   // done.
-  if (m_webPage->compositor() != this)
+  if (!m_webPage || m_webPage->compositor() != this)
     return;
 
   m_layerRenderer->setClearSurfaceOnDrawLayers(false);
