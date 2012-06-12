@@ -169,6 +169,7 @@ class RenderThemeChromiumSkia : public RenderTheme {
   virtual bool hasOwnDisabledStateHandlingFor(ControlPart) const {
     return true;
   }
+  virtual bool usesVerticalVolumeSlider() const { return false; }
 #endif
 
   // Provide a way to pass the default font size from the Settings object

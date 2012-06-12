@@ -74,6 +74,7 @@ class RenderThemeChromiumMac : public RenderThemeMac {
   virtual bool hasOwnDisabledStateHandlingFor(ControlPart) const {
     return true;
   }
+  virtual bool usesVerticalVolumeSlider() const { return false; }
 #endif
 
   virtual bool usesTestModeFocusRingColor() const;

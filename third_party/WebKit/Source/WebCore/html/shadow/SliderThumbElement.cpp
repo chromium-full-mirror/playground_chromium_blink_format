@@ -60,8 +60,11 @@ inline static InputNumber sliderPosition(HTMLInputElement* element) {
 inline static bool hasVerticalAppearance(HTMLInputElement* input) {
   ASSERT(input->renderer());
   RenderStyle* sliderStyle = input->renderer()->style();
+  RenderTheme* sliderTheme = input->renderer()->theme();
+
   return sliderStyle->appearance() == SliderVerticalPart ||
-         sliderStyle->appearance() == MediaVolumeSliderPart;
+         (sliderStyle->appearance() == MediaVolumeSliderPart &&
+          sliderTheme->usesVerticalVolumeSlider());
 }
 
 SliderThumbElement* sliderThumbElementOf(Node* node) {
@@ -100,8 +103,7 @@ void RenderSliderThumb::layout() {
   // Do not cast node() to SliderThumbElement. This renderer is used for
   // TrackLimitElement too.
   HTMLInputElement* input = node()->shadowAncestorNode()->toInputElement();
-  bool isVertical = style()->appearance() == SliderThumbVerticalPart ||
-                    style()->appearance() == MediaVolumeSliderThumbPart;
+  bool isVertical = hasVerticalAppearance(input);
 
   double fraction = convertInputNumberToDouble(sliderPosition(input) * 100);
   if (isVertical)
