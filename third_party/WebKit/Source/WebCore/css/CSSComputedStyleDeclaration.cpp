@@ -133,17 +133,20 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitBackgroundSize, CSSPropertyWebkitBorderFit,
     CSSPropertyWebkitBorderHorizontalSpacing, CSSPropertyWebkitBorderImage,
     CSSPropertyWebkitBorderVerticalSpacing, CSSPropertyWebkitBoxAlign,
-    CSSPropertyWebkitBoxDecorationBreak, CSSPropertyWebkitBoxDirection,
-    CSSPropertyWebkitBoxFlex, CSSPropertyWebkitBoxFlexGroup,
-    CSSPropertyWebkitBoxLines, CSSPropertyWebkitBoxOrdinalGroup,
-    CSSPropertyWebkitBoxOrient, CSSPropertyWebkitBoxPack,
-    CSSPropertyWebkitBoxReflect, CSSPropertyWebkitBoxShadow,
-    CSSPropertyWebkitColorCorrection, CSSPropertyWebkitColumnBreakAfter,
-    CSSPropertyWebkitColumnBreakBefore, CSSPropertyWebkitColumnBreakInside,
-    CSSPropertyWebkitColumnAxis, CSSPropertyWebkitColumnCount,
-    CSSPropertyWebkitColumnGap, CSSPropertyWebkitColumnRuleColor,
-    CSSPropertyWebkitColumnRuleStyle, CSSPropertyWebkitColumnRuleWidth,
-    CSSPropertyWebkitColumnSpan, CSSPropertyWebkitColumnWidth,
+#if ENABLE(CSS_BOX_DECORATION_BREAK)
+    CSSPropertyWebkitBoxDecorationBreak,
+#endif
+    CSSPropertyWebkitBoxDirection, CSSPropertyWebkitBoxFlex,
+    CSSPropertyWebkitBoxFlexGroup, CSSPropertyWebkitBoxLines,
+    CSSPropertyWebkitBoxOrdinalGroup, CSSPropertyWebkitBoxOrient,
+    CSSPropertyWebkitBoxPack, CSSPropertyWebkitBoxReflect,
+    CSSPropertyWebkitBoxShadow, CSSPropertyWebkitColorCorrection,
+    CSSPropertyWebkitColumnBreakAfter, CSSPropertyWebkitColumnBreakBefore,
+    CSSPropertyWebkitColumnBreakInside, CSSPropertyWebkitColumnAxis,
+    CSSPropertyWebkitColumnCount, CSSPropertyWebkitColumnGap,
+    CSSPropertyWebkitColumnRuleColor, CSSPropertyWebkitColumnRuleStyle,
+    CSSPropertyWebkitColumnRuleWidth, CSSPropertyWebkitColumnSpan,
+    CSSPropertyWebkitColumnWidth,
 #if ENABLE(DASHBOARD_SUPPORT)
     CSSPropertyWebkitDashboardRegion,
 #endif
@@ -1659,10 +1662,12 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
                                     m_node->document()->renderView());
     case CSSPropertyWebkitBoxAlign:
       return cssValuePool().createValue(style->boxAlign());
+#if ENABLE(CSS_BOX_DECORATION_BREAK)
     case CSSPropertyWebkitBoxDecorationBreak:
       if (style->boxDecorationBreak() == DSLICE)
         return cssValuePool().createIdentifierValue(CSSValueSlice);
       return cssValuePool().createIdentifierValue(CSSValueClone);
+#endif
     case CSSPropertyWebkitBoxDirection:
       return cssValuePool().createValue(style->boxDirection());
     case CSSPropertyWebkitBoxFlex:

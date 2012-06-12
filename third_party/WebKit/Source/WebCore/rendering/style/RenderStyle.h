@@ -1172,9 +1172,11 @@ class RenderStyle : public RefCounted<RenderStyle> {
     getShadowBlockDirectionExtent(boxShadow(), logicalTop, logicalBottom);
   }
 
+#if ENABLE(CSS_BOX_DECORATION_BREAK)
   EBoxDecorationBreak boxDecorationBreak() const {
     return m_box->boxDecorationBreak();
   }
+#endif
   StyleReflection* boxReflect() const {
     return rareNonInheritedData->m_boxReflect.get();
   }
@@ -1981,9 +1983,11 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setBoxAlign(EBoxAlignment a) {
     SET_VAR(rareNonInheritedData.access()->m_deprecatedFlexibleBox, align, a);
   }
+#if ENABLE(CSS_BOX_DECORATION_BREAK)
   void setBoxDecorationBreak(EBoxDecorationBreak b) {
     SET_VAR(m_box, m_boxDecorationBreak, b);
   }
+#endif
   void setBoxDirection(EBoxDirection d) { inherited_flags._box_direction = d; }
   void setBoxFlex(float f) {
     SET_VAR(rareNonInheritedData.access()->m_deprecatedFlexibleBox, flex, f);
