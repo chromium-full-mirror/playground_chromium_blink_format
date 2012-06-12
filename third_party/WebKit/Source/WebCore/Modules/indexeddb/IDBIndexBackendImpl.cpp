@@ -42,16 +42,14 @@
 namespace WebCore {
 
 IDBIndexBackendImpl::IDBIndexBackendImpl(
-    IDBBackingStore* backingStore,
-    int64_t databaseId,
+    const IDBDatabaseBackendImpl* database,
     IDBObjectStoreBackendImpl* objectStoreBackend,
     int64_t id,
     const String& name,
     const IDBKeyPath& keyPath,
     bool unique,
     bool multiEntry)
-    : m_backingStore(backingStore),
-      m_databaseId(databaseId),
+    : m_database(database),
       m_objectStoreBackend(objectStoreBackend),
       m_id(id),
       m_name(name),
@@ -60,15 +58,13 @@ IDBIndexBackendImpl::IDBIndexBackendImpl(
       m_multiEntry(multiEntry) {}
 
 IDBIndexBackendImpl::IDBIndexBackendImpl(
-    IDBBackingStore* backingStore,
-    int64_t databaseId,
+    const IDBDatabaseBackendImpl* database,
     IDBObjectStoreBackendImpl* objectStoreBackend,
     const String& name,
     const IDBKeyPath& keyPath,
     bool unique,
     bool multiEntry)
-    : m_backingStore(backingStore),
-      m_databaseId(databaseId),
+    : m_database(database),
       m_objectStoreBackend(objectStoreBackend),
       m_id(InvalidId),
       m_name(name),

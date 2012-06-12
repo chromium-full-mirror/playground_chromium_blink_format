@@ -151,6 +151,7 @@ void IDBFactoryBackendImpl::deleteDatabase(
   if (databaseBackend) {
     m_databaseBackendMap.set(uniqueIdentifier, databaseBackend.get());
     databaseBackend->deleteDatabase(callbacks);
+    m_databaseBackendMap.remove(uniqueIdentifier);
   } else
     callbacks->onError(IDBDatabaseError::create(
         IDBDatabaseException::UNKNOWN_ERR, "Internal error."));

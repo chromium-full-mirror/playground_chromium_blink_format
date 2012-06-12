@@ -50,14 +50,12 @@ namespace WebCore {
 IDBObjectStoreBackendImpl::~IDBObjectStoreBackendImpl() {}
 
 IDBObjectStoreBackendImpl::IDBObjectStoreBackendImpl(
-    IDBBackingStore* backingStore,
-    int64_t databaseId,
+    const IDBDatabaseBackendImpl* database,
     int64_t id,
     const String& name,
     const IDBKeyPath& keyPath,
     bool autoIncrement)
-    : m_backingStore(backingStore),
-      m_databaseId(databaseId),
+    : m_database(database),
       m_id(id),
       m_name(name),
       m_keyPath(keyPath),
@@ -67,13 +65,11 @@ IDBObjectStoreBackendImpl::IDBObjectStoreBackendImpl(
 }
 
 IDBObjectStoreBackendImpl::IDBObjectStoreBackendImpl(
-    IDBBackingStore* backingStore,
-    int64_t databaseId,
+    const IDBDatabaseBackendImpl* database,
     const String& name,
     const IDBKeyPath& keyPath,
     bool autoIncrement)
-    : m_backingStore(backingStore),
-      m_databaseId(databaseId),
+    : m_database(database),
       m_id(InvalidId),
       m_name(name),
       m_keyPath(keyPath),
@@ -611,9 +607,8 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
     return 0;
   }
 
-  RefPtr<IDBIndexBackendImpl> index =
-      IDBIndexBackendImpl::create(backingStore().get(), databaseId(), this,
-                                  name, keyPath, unique, multiEntry);
+  RefPtr<IDBIndexBackendImpl> index = IDBIndexBackendImpl::create(
+      m_database, this, name, keyPath, unique, multiEntry);
   ASSERT(index->name() == name);
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
@@ -801,9 +796,8 @@ void IDBObjectStoreBackendImpl::loadIndexes() {
 
   for (size_t i = 0; i < ids.size(); i++)
     m_indexes.set(names[i], IDBIndexBackendImpl::create(
-                                backingStore().get(), databaseId(), this,
-                                ids[i], names[i], keyPaths[i], uniqueFlags[i],
-                                multiEntryFlags[i]));
+                                m_database, this, ids[i], names[i], keyPaths[i],
+                                uniqueFlags[i], multiEntryFlags[i]));
 }
 
 void IDBObjectStoreBackendImpl::removeIndexFromMap(

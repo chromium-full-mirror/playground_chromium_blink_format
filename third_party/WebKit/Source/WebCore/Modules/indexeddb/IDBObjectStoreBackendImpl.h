@@ -26,6 +26,7 @@
 #ifndef IDBObjectStoreBackendImpl_h
 #define IDBObjectStoreBackendImpl_h
 
+#include "IDBDatabaseBackendImpl.h"
 #include "IDBKeyPath.h"
 #include "IDBObjectStoreBackendInterface.h"
 #include <wtf/HashMap.h>
@@ -35,7 +36,6 @@
 
 namespace WebCore {
 
-class IDBBackingStore;
 class IDBDatabaseBackendImpl;
 class IDBIndexBackendImpl;
 class IDBTransactionBackendInterface;
@@ -44,23 +44,21 @@ class ScriptExecutionContext;
 class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
  public:
   static PassRefPtr<IDBObjectStoreBackendImpl> create(
-      IDBBackingStore* backingStore,
-      int64_t databaseId,
+      const IDBDatabaseBackendImpl* database,
       int64_t id,
       const String& name,
       const IDBKeyPath& keyPath,
       bool autoIncrement) {
-    return adoptRef(new IDBObjectStoreBackendImpl(
-        backingStore, databaseId, id, name, keyPath, autoIncrement));
+    return adoptRef(new IDBObjectStoreBackendImpl(database, id, name, keyPath,
+                                                  autoIncrement));
   }
   static PassRefPtr<IDBObjectStoreBackendImpl> create(
-      IDBBackingStore* backingStore,
-      int64_t databaseId,
+      const IDBDatabaseBackendImpl* database,
       const String& name,
       const IDBKeyPath& keyPath,
       bool autoIncrement) {
-    return adoptRef(new IDBObjectStoreBackendImpl(
-        backingStore, databaseId, name, keyPath, autoIncrement));
+    return adoptRef(
+        new IDBObjectStoreBackendImpl(database, name, keyPath, autoIncrement));
   }
   virtual ~IDBObjectStoreBackendImpl();
 
@@ -127,14 +125,12 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                             PassRefPtr<IDBIndexBackendImpl>);
 
  private:
-  IDBObjectStoreBackendImpl(IDBBackingStore*,
+  IDBObjectStoreBackendImpl(const IDBDatabaseBackendImpl*,
                             int64_t databaseId,
-                            int64_t id,
                             const String& name,
                             const IDBKeyPath&,
                             bool autoIncrement);
-  IDBObjectStoreBackendImpl(IDBBackingStore*,
-                            int64_t databaseId,
+  IDBObjectStoreBackendImpl(const IDBDatabaseBackendImpl*,
                             const String& name,
                             const IDBKeyPath&,
                             bool autoIncrement);
@@ -192,12 +188,12 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
       ScriptExecutionContext*,
       PassRefPtr<IDBObjectStoreBackendImpl>);
 
-  PassRefPtr<IDBBackingStore> backingStore() const { return m_backingStore; }
-  int64_t databaseId() const { return m_databaseId; }
+  PassRefPtr<IDBBackingStore> backingStore() const {
+    return m_database->backingStore();
+  }
+  int64_t databaseId() const { return m_database->id(); }
 
-  RefPtr<IDBBackingStore> m_backingStore;
-
-  int64_t m_databaseId;
+  const IDBDatabaseBackendImpl* m_database;
   int64_t m_id;
   String m_name;
   IDBKeyPath m_keyPath;

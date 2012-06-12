@@ -87,7 +87,7 @@ class IDBFactoryBackendImpl : public IDBFactoryBackendInterface {
                     PassRefPtr<SecurityOrigin>,
                     const String& dataDir);
 
-  typedef HashMap<String, IDBDatabaseBackendImpl*> IDBDatabaseBackendMap;
+  typedef HashMap<String, RefPtr<IDBDatabaseBackendImpl>> IDBDatabaseBackendMap;
   IDBDatabaseBackendMap m_databaseBackendMap;
 
   typedef HashMap<String, IDBBackingStore*> IDBBackingStoreMap;

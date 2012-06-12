@@ -73,14 +73,29 @@ IDBDatabase::~IDBDatabase() {
   m_databaseCallbacks->unregisterDatabase(this);
 }
 
-void IDBDatabase::setVersionChangeTransaction(IDBTransaction* transaction) {
-  ASSERT(!m_versionChangeTransaction);
-  m_versionChangeTransaction = transaction;
+void IDBDatabase::transactionCreated(IDBTransaction* transaction) {
+  ASSERT(transaction);
+  ASSERT(!m_transactions.contains(transaction));
+  m_transactions.add(transaction);
+
+  if (transaction->isVersionChange()) {
+    ASSERT(!m_versionChangeTransaction);
+    m_versionChangeTransaction = transaction;
+  }
 }
 
-void IDBDatabase::clearVersionChangeTransaction(IDBTransaction* transaction) {
-  ASSERT_UNUSED(transaction, m_versionChangeTransaction == transaction);
-  m_versionChangeTransaction = 0;
+void IDBDatabase::transactionFinished(IDBTransaction* transaction) {
+  ASSERT(transaction);
+  ASSERT(m_transactions.contains(transaction));
+  m_transactions.remove(transaction);
+
+  if (transaction->isVersionChange()) {
+    ASSERT(m_versionChangeTransaction == transaction);
+    m_versionChangeTransaction = 0;
+  }
+
+  if (m_closePending && m_transactions.isEmpty())
+    closeConnection();
 }
 
 PassRefPtr<IDBObjectStore> IDBDatabase::createObjectStore(
@@ -239,6 +254,15 @@ void IDBDatabase::close() {
     return;
 
   m_closePending = true;
+
+  if (m_transactions.isEmpty())
+    closeConnection();
+}
+
+void IDBDatabase::closeConnection() {
+  ASSERT(m_closePending);
+  ASSERT(m_transactions.isEmpty());
+
   m_backend->close(m_databaseCallbacks);
 
   if (m_contextStopped || !scriptExecutionContext())
