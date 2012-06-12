@@ -45,6 +45,7 @@ class GraphicsLayer;
 
 namespace WebKit {
 
+struct ColorSpaceData;
 class LayerTreeHost;
 class WebPage;
 struct WebPageCreationParameters;
@@ -130,6 +131,7 @@ class DrawingArea {
   // Used by TiledCoreAnimationDrawingArea.
   virtual void updateGeometry(const WebCore::IntSize& viewSize) {}
   virtual void setDeviceScaleFactor(float) {}
+  virtual void setColorSpace(const ColorSpaceData&) {}
 #endif
 };
 

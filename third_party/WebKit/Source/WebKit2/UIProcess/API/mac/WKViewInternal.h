@@ -43,6 +43,7 @@ namespace WebKit {
 class DrawingAreaProxy;
 class FindIndicator;
 class LayerTreeContext;
+struct ColorSpaceData;
 struct EditorState;
 }
 
@@ -119,6 +120,8 @@ _didFinishLoadingDataForCustomRepresentationWithSuggestedFilename:
 
 - (void)_didChangeScrollbarsForMainFrame;
 
+- (WebKit::ColorSpaceData)_colorSpace;
+
 #if ENABLE(FULLSCREEN_API)
 - (BOOL)hasFullScreenWindowController;
 - (WKFullScreenWindowController*)fullScreenWindowController;
@@ -129,5 +132,4 @@ _didFinishLoadingDataForCustomRepresentationWithSuggestedFilename:
 
 - (NSInteger)spellCheckerDocumentTag;
 - (void)handleCorrectionPanelResult:(NSString*)result;
-
 @end

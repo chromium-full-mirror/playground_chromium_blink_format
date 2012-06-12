@@ -95,6 +95,7 @@ class TiledCoreAnimationDrawingArea : public DrawingArea,
   virtual void updateGeometry(const WebCore::IntSize& viewSize) OVERRIDE;
   virtual void setDeviceScaleFactor(float) OVERRIDE;
   virtual void setLayerHostingMode(uint32_t) OVERRIDE;
+  virtual void setColorSpace(const ColorSpaceData&) OVERRIDE;
 
   void updateLayerHostingContext();
 
