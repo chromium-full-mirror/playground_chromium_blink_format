@@ -564,6 +564,7 @@ QRectF QtViewportHandler::initialRect() const {
 
   qreal endItemScale =
       itemScaleFromCSS(innerBoundedCSSScale(m_rawAttributes.initialScale));
+  const QRectF viewportRect = m_viewportItem->boundingRect();
   QRectF endVisibleContentRect(QPointF(0, 0),
                                viewportRect.size() / endItemScale);
 
