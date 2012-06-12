@@ -49,6 +49,7 @@ class CCDamageTracker {
   static PassOwnPtr<CCDamageTracker> create();
   ~CCDamageTracker();
 
+  void didDrawDamagedArea() { m_currentDamageRect = FloatRect(); }
   void forceFullDamageNextUpdate() { m_forceFullDamageNextUpdate = true; }
   void updateDamageTrackingState(
       const Vector<CCLayerImpl*>& layerList,
@@ -57,6 +58,7 @@ class CCDamageTracker {
       const IntRect& targetSurfaceContentRect,
       CCLayerImpl* targetSurfaceMaskLayer,
       const WebKit::WebFilterOperations&);
+
   const FloatRect& currentDamageRect() { return m_currentDamageRect; }
 
  private:
