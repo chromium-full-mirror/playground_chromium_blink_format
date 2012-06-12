@@ -119,6 +119,11 @@ PassRefPtr<IDBRequest> IDBObjectStore::add(
     PassRefPtr<IDBKey> key,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::add");
+  if (m_transaction->isReadOnly()) {
+    ec = IDBDatabaseException::READ_ONLY_ERR;
+    return 0;
+  }
+
   if (key && (key->type() == IDBKey::InvalidType)) {
     ec = IDBDatabaseException::DATA_ERR;
     return 0;
@@ -148,6 +153,11 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
     PassRefPtr<IDBKey> key,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::put");
+  if (m_transaction->isReadOnly()) {
+    ec = IDBDatabaseException::READ_ONLY_ERR;
+    return 0;
+  }
+
   if (key && (key->type() == IDBKey::InvalidType)) {
     ec = IDBDatabaseException::DATA_ERR;
     return 0;
@@ -176,6 +186,11 @@ PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
     PassRefPtr<IDBKeyRange> keyRange,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::delete");
+  if (m_transaction->isReadOnly()) {
+    ec = IDBDatabaseException::READ_ONLY_ERR;
+    return 0;
+  }
+
   if (!keyRange) {
     ec = IDBDatabaseException::DATA_ERR;
     return 0;
@@ -196,6 +211,11 @@ PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
     PassRefPtr<IDBKey> key,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::delete");
+  if (m_transaction->isReadOnly()) {
+    ec = IDBDatabaseException::READ_ONLY_ERR;
+    return 0;
+  }
+
   if (!key || !key->isValid()) {
     ec = IDBDatabaseException::DATA_ERR;
     return 0;
@@ -214,6 +234,11 @@ PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
 PassRefPtr<IDBRequest> IDBObjectStore::clear(ScriptExecutionContext* context,
                                              ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::clear");
+  if (m_transaction->isReadOnly()) {
+    ec = IDBDatabaseException::READ_ONLY_ERR;
+    return 0;
+  }
+
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_backend->clear(request, m_transaction->backend(), ec);

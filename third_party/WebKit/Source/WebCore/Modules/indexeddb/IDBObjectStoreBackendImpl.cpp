@@ -168,10 +168,8 @@ void IDBObjectStoreBackendImpl::put(
     IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStoreBackendImpl::put");
-  if (transactionPtr->mode() == IDBTransaction::READ_ONLY) {
-    ec = IDBDatabaseException::READ_ONLY_ERR;
-    return;
-  }
+
+  ASSERT(transactionPtr->mode() != IDBTransaction::READ_ONLY);
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<SerializedScriptValue> value = prpValue;
@@ -286,8 +284,6 @@ void IDBObjectStoreBackendImpl::putInternal(
             objectStore->resetAutoIncrementKeyCache();
             // Checks in put() ensure this should only happen if I/O error
             // occurs.
-            // FIXME: The Indexed Database specification does not have an error
-            // code dedicated to I/O errors.
             callbacks->onError(IDBDatabaseError::create(
                 IDBDatabaseException::UNKNOWN_ERR,
                 "Internal error inserting generated key into the object."));
@@ -339,7 +335,7 @@ void IDBObjectStoreBackendImpl::putInternal(
         !index->addingKeyAllowed(indexKey.get(), key.get())) {
       objectStore->resetAutoIncrementKeyCache();
       callbacks->onError(IDBDatabaseError::create(
-          IDBDatabaseException::CONSTRAINT_ERR,
+          IDBDatabaseException::DATA_ERR,
           "One of the derived (from a keyPath) keys for an index does not "
           "satisfy its uniqueness requirements."));
       return;
@@ -350,7 +346,7 @@ void IDBObjectStoreBackendImpl::putInternal(
         if (!index->addingKeyAllowed(indexKey->array()[j].get(), key.get())) {
           objectStore->resetAutoIncrementKeyCache();
           callbacks->onError(IDBDatabaseError::create(
-              IDBDatabaseException::CONSTRAINT_ERR,
+              IDBDatabaseException::DATA_ERR,
               "One of the derived (from a keyPath) keys for an index does not "
               "satisfy its uniqueness requirements."));
           return;
@@ -367,8 +363,6 @@ void IDBObjectStoreBackendImpl::putInternal(
   if (!objectStore->backingStore()->putObjectStoreRecord(
           objectStore->databaseId(), objectStore->id(), *key,
           value->toWireString(), recordIdentifier.get())) {
-    // FIXME: The Indexed Database specification does not have an error code
-    // dedicated to I/O errors.
     callbacks->onError(
         IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
                                  "Error writing data to stable storage."));
@@ -387,8 +381,6 @@ void IDBObjectStoreBackendImpl::putInternal(
     if (!objectStore->backingStore()->deleteIndexDataForRecord(
             objectStore->databaseId(), objectStore->id(), index->id(),
             recordIdentifier.get())) {
-      // FIXME: The Indexed Database specification does not have an error code
-      // dedicated to I/O errors.
       callbacks->onError(
           IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
                                    "Error writing data to stable storage."));
@@ -404,8 +396,6 @@ void IDBObjectStoreBackendImpl::putInternal(
       if (!objectStore->backingStore()->putIndexDataForRecord(
               objectStore->databaseId(), objectStore->id(), index->id(),
               *indexKey, recordIdentifier.get())) {
-        // FIXME: The Indexed Database specification does not have an error code
-        // dedicated to I/O errors.
         callbacks->onError(
             IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
                                      "Error writing data to stable storage."));
@@ -419,8 +409,6 @@ void IDBObjectStoreBackendImpl::putInternal(
         if (!objectStore->backingStore()->putIndexDataForRecord(
                 objectStore->databaseId(), objectStore->id(), index->id(),
                 *indexKey->array()[j], recordIdentifier.get())) {
-          // FIXME: The Indexed Database specification does not have an error
-          // code dedicated to I/O errors.
           callbacks->onError(IDBDatabaseError::create(
               IDBDatabaseException::UNKNOWN_ERR,
               "Error writing data to stable storage."));
@@ -459,10 +447,8 @@ void IDBObjectStoreBackendImpl::deleteFunction(
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStoreBackendImpl::delete");
-  if (transaction->mode() == IDBTransaction::READ_ONLY) {
-    ec = IDBDatabaseException::READ_ONLY_ERR;
-    return;
-  }
+
+  ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBKeyRange> keyRange = prpKeyRange;
@@ -518,10 +504,8 @@ void IDBObjectStoreBackendImpl::clear(
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStoreBackendImpl::clear");
-  if (transaction->mode() == IDBTransaction::READ_ONLY) {
-    ec = IDBDatabaseException::READ_ONLY_ERR;
-    return;
-  }
+
+  ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
