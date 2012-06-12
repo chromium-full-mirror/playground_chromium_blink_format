@@ -162,6 +162,8 @@ bool ChromeClientBlackBerry::runJavaScriptPrompt(Frame* frame,
 }
 
 void ChromeClientBlackBerry::chromeDestroyed() {
+  // Destroy popup if we have.
+  closePagePopup(0);
   delete this;
 }
 

@@ -121,9 +121,7 @@ InputHandler::InputHandler(WebPagePrivate* page)
       m_pendingKeyboardVisibilityChange(NoChange),
       m_delayKeyboardVisibilityChange(false) {}
 
-InputHandler::~InputHandler() {
-  m_webPage->m_page->chrome()->client()->closePagePopup(0);
-}
+InputHandler::~InputHandler() {}
 
 static BlackBerryInputType convertInputType(
     const HTMLInputElement* inputElement) {
