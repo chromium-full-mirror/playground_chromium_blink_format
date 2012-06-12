@@ -310,6 +310,19 @@ void ScrollbarThemeComposite::paintScrollCorner(ScrollView*,
   context->fillRect(cornerRect, Color::white, ColorSpaceDeviceRGB);
 }
 
+IntRect ScrollbarThemeComposite::thumbRect(ScrollbarThemeClient* scrollbar) {
+  if (!hasThumb(scrollbar))
+    return IntRect();
+
+  IntRect track = trackRect(scrollbar);
+  IntRect startTrackRect;
+  IntRect thumbRect;
+  IntRect endTrackRect;
+  splitTrack(scrollbar, track, startTrackRect, thumbRect, endTrackRect);
+
+  return thumbRect;
+}
+
 void ScrollbarThemeComposite::paintOverhangAreas(
     ScrollView*,
     GraphicsContext* context,

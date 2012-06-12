@@ -1288,9 +1288,12 @@ void LayerRendererChromium::drawTextureQuad(const CCTextureDrawQuad* quad) {
         context()->blendFunc(GraphicsContext3D::SRC_ALPHA,
                              GraphicsContext3D::ONE_MINUS_SRC_ALPHA));
 
-  const IntSize& bounds = quad->quadRect().size();
+  WebTransformationMatrix quadTransform = quad->quadTransform();
+  IntRect quadRect = quad->quadRect();
+  quadTransform.translate(quadRect.x() + quadRect.width() / 2.0,
+                          quadRect.y() + quadRect.height() / 2.0);
 
-  drawTexturedQuad(quad->layerTransform(), bounds.width(), bounds.height(),
+  drawTexturedQuad(quadTransform, quadRect.width(), quadRect.height(),
                    quad->opacity(), sharedGeometryQuad(),
                    binding.matrixLocation, binding.alphaLocation, -1);
 

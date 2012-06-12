@@ -32,20 +32,17 @@ namespace WebCore {
 
 class ScrollbarThemeComposite : public ScrollbarTheme {
  public:
+  // Implement ScrollbarTheme interface
   virtual bool paint(ScrollbarThemeClient*,
                      GraphicsContext*,
                      const IntRect& damageRect);
-
   virtual ScrollbarPart hitTest(ScrollbarThemeClient*,
                                 const PlatformMouseEvent&);
-
   virtual void invalidatePart(ScrollbarThemeClient*, ScrollbarPart);
-
   virtual int thumbPosition(ScrollbarThemeClient*);
   virtual int thumbLength(ScrollbarThemeClient*);
   virtual int trackPosition(ScrollbarThemeClient*);
   virtual int trackLength(ScrollbarThemeClient*);
-
   virtual void paintScrollCorner(ScrollView*,
                                  GraphicsContext*,
                                  const IntRect& cornerRect);
@@ -55,7 +52,6 @@ class ScrollbarThemeComposite : public ScrollbarTheme {
                                   const IntRect& verticalOverhangArea,
                                   const IntRect& dirtyRect);
 
- protected:
   virtual bool hasButtons(ScrollbarThemeClient*) = 0;
   virtual bool hasThumb(ScrollbarThemeClient*) = 0;
 
@@ -66,6 +62,7 @@ class ScrollbarThemeComposite : public ScrollbarTheme {
                                     ScrollbarPart,
                                     bool painting = false) = 0;
   virtual IntRect trackRect(ScrollbarThemeClient*, bool painting = false) = 0;
+  virtual IntRect thumbRect(ScrollbarThemeClient*);
 
   virtual void splitTrack(ScrollbarThemeClient*,
                           const IntRect& track,
