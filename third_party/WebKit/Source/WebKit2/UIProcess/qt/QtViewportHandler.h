@@ -112,6 +112,8 @@ class QtViewportHandler : public QObject {
   qreal innerBoundedCSSScale(qreal) const;
   qreal outerBoundedCSSScale(qreal) const;
 
+  void setInitialScaleIfNeeded();
+
   void setCSSScale(qreal);
   qreal currentCSSScale() const;
 
@@ -119,6 +121,7 @@ class QtViewportHandler : public QObject {
   void animatePageItemRectVisible(const QRectF&);
 
   QRect visibleContentsRect() const;
+  QRectF initialRect() const;
   QRectF nearestValidBounds() const;
 
   QRectF computePosRangeForPageItemAtScale(qreal itemScale) const;
