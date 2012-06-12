@@ -428,11 +428,6 @@ void LayoutTestController::setScrollbarPolicy(JSStringRef orientation,
   // FIXME: implement
 }
 
-JSRetainPtr<JSStringRef> LayoutTestController::counterValueForElementById(
-    JSStringRef id) {
-  return 0;
-}
-
 int LayoutTestController::pageNumberForElementById(JSStringRef, float, float) {
   // FIXME: implement
   return -1;

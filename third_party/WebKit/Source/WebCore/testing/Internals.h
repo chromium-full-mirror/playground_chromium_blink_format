@@ -234,6 +234,8 @@ class Internals : public RefCounted<Internals>,
   Vector<String> consoleMessageArgumentCounts(Document*) const;
 #endif
 
+  String counterValue(Element*);
+
 #if ENABLE(FULLSCREEN_API)
   void webkitWillEnterFullScreenForElement(Document*, Element*);
   void webkitDidEnterFullScreenForElement(Document*, Element*);
