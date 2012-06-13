@@ -157,6 +157,10 @@ typedef void (*WKPagePluginDidFailCallback)(WKPageRef page,
                                             WKStringRef pluginIdentifier,
                                             WKStringRef pluginVersion,
                                             const void* clientInfo);
+typedef void (*WKPageDidReceiveIntentForFrameCallback)(WKPageRef page,
+                                                       WKFrameRef frame,
+                                                       WKIntentDataRef intent,
+                                                       const void* clientInfo);
 
 // Deprecated
 typedef void (*WKPageDidFailToInitializePluginCallback_deprecatedForUseWithV0)(
@@ -217,10 +221,13 @@ struct WKPageLoaderClient {
 
   WKPageCallback interactionOccurredWhileProcessUnresponsive;
   WKPagePluginDidFailCallback pluginDidFail;
+
+  // Version 2
+  WKPageDidReceiveIntentForFrameCallback didReceiveIntentForFrame;
 };
 typedef struct WKPageLoaderClient WKPageLoaderClient;
 
-enum { kWKPageLoaderClientCurrentVersion = 1 };
+enum { kWKPageLoaderClientCurrentVersion = 2 };
 
 // Policy Client.
 typedef void (*WKPageDecidePolicyForNavigationActionCallback)(
