@@ -67,13 +67,7 @@ class SlotVisitor : public MarkStack {
  private:
   void* allocateNewSpace(void*, size_t);
 
-  void donateSlow();
-
-  void donateKnownParallel() {
-    if (!m_stack.canDonateSomeCells())
-      return;
-    donateSlow();
-  }
+  void donateKnownParallel();
 
   CopiedBlock* m_copyBlock;
 };

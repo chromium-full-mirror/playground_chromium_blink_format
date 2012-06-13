@@ -25,6 +25,7 @@
 #include <wtf/Locker.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/ThreadingPrimitives.h>
+#include <wtf/TCSpinlock.h>
 
 namespace JSC {
 
@@ -53,14 +54,10 @@ class ListableHandler {
     WTF_MAKE_NONCOPYABLE(List);
 
    public:
-    List() : m_first(0) {}
+    List() : m_first(0) { m_lock.Init(); }
 
     void addThreadSafe(T* handler) {
-      // NOTE: If we ever want this to be faster, we could turn it into
-      // a CAS loop, since this is a singly-linked-list that, in parallel
-      // tracing mode, can only grow. I.e. we don't have to worry about
-      // any ABA problems.
-      MutexLocker locker(m_lock);
+      SpinLockHolder locker(&m_lock);
       addNotThreadSafe(handler);
     }
 
@@ -89,7 +86,7 @@ class ListableHandler {
       m_first = handler;
     }
 
-    Mutex m_lock;
+    SpinLock m_lock;
     T* m_first;
   };
 

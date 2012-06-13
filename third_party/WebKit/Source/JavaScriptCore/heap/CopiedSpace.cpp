@@ -36,7 +36,9 @@ CopiedSpace::CopiedSpace(Heap* heap)
       m_toSpace(0),
       m_fromSpace(0),
       m_inCopyingPhase(false),
-      m_numberOfLoanedBlocks(0) {}
+      m_numberOfLoanedBlocks(0) {
+  m_toSpaceLock.Init();
+}
 
 CopiedSpace::~CopiedSpace() {
   while (!m_toSpace->isEmpty())
@@ -170,7 +172,7 @@ void CopiedSpace::doneFillingBlock(CopiedBlock* block) {
   }
 
   {
-    MutexLocker locker(m_toSpaceLock);
+    SpinLockHolder locker(&m_toSpaceLock);
     m_toSpace->push(block);
     m_blockSet.add(block);
     m_blockFilter.add(reinterpret_cast<Bits>(block));
