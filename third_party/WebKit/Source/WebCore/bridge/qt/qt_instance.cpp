@@ -96,7 +96,7 @@ QtRuntimeObject::QtRuntimeObject(ExecState* exec,
 // QtInstance
 QtInstance::QtInstance(QObject* o,
                        PassRefPtr<RootObject> rootObject,
-                       QScriptEngine::ValueOwnership ownership)
+                       ValueOwnership ownership)
     : Instance(rootObject),
       m_class(0),
       m_object(o),
@@ -116,13 +116,13 @@ QtInstance::~QtInstance() {
 
   if (m_object) {
     switch (m_ownership) {
-      case QScriptEngine::QtOwnership:
+      case QtOwnership:
         break;
-      case QScriptEngine::AutoOwnership:
+      case AutoOwnership:
         if (m_object.data()->parent())
           break;
       // fall through!
-      case QScriptEngine::ScriptOwnership:
+      case ScriptOwnership:
         delete m_object.data();
         break;
     }
@@ -132,7 +132,7 @@ QtInstance::~QtInstance() {
 PassRefPtr<QtInstance> QtInstance::getQtInstance(
     QObject* o,
     PassRefPtr<RootObject> rootObject,
-    QScriptEngine::ValueOwnership ownership) {
+    ValueOwnership ownership) {
   JSLock lock(SilenceAssertionsOnly);
 
   foreach (QtInstance* instance, cachedInstances.values(o))

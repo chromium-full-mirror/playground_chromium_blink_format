@@ -958,7 +958,7 @@ JSValue convertQVariantToValue(ExecState* exec,
     QObject* obj = variant.value<QObject*>();
     if (!obj)
       return jsNull();
-    return QtInstance::getQtInstance(obj, root, QScriptEngine::QtOwnership)
+    return QtInstance::getQtInstance(obj, root, QtInstance::QtOwnership)
         ->createRuntimeObject(exec);
   }
 
