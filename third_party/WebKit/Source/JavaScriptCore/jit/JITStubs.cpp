@@ -798,7 +798,7 @@ JITThunks::JITThunks(JSGlobalData* globalData)
          REGISTER_FILE_OFFSET);
   ASSERT(OBJECT_OFFSETOF(struct JITStackFrame, callFrame) == CALLFRAME_OFFSET);
   // The fifth argument is the first item already on the stack.
-  ASSERT(OBJECT_OFFSETOF(struct JITStackFrame, unused2) ==
+  ASSERT(OBJECT_OFFSETOF(struct JITStackFrame, unused1) ==
          FIRST_STACK_ARGUMENT);
 
   ASSERT(OBJECT_OFFSETOF(struct JITStackFrame, thunkReturnAddress) ==
