@@ -48,9 +48,6 @@ class RenderThemeChromiumMac : public RenderThemeMac {
   virtual bool paintMediaSliderTrack(RenderObject*,
                                      const PaintInfo&,
                                      const IntRect&);
-  virtual bool paintMediaControlsBackground(RenderObject*,
-                                            const PaintInfo&,
-                                            const IntRect&);
   virtual String extraMediaControlsStyleSheet();
 #if ENABLE(FULLSCREEN_API)
   virtual String extraFullScreenStyleSheet();

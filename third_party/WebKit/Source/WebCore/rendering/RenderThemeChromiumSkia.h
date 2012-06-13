@@ -111,9 +111,6 @@ class RenderThemeChromiumSkia : public RenderTheme {
                                              const PaintInfo&,
                                              const IntRect&);
 
-  virtual bool paintMediaControlsBackground(RenderObject*,
-                                            const PaintInfo&,
-                                            const IntRect&);
   virtual bool paintMediaSliderTrack(RenderObject*,
                                      const PaintInfo&,
                                      const IntRect&);
