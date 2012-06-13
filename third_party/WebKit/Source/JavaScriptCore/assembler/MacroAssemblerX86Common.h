@@ -1318,6 +1318,16 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
 
   void nop() { m_assembler.nop(); }
 
+  static void replaceWithJump(CodeLocationLabel instructionStart,
+                              CodeLocationLabel destination) {
+    X86Assembler::replaceWithJump(instructionStart.executableAddress(),
+                                  destination.executableAddress());
+  }
+
+  static ptrdiff_t maxJumpReplacementSize() {
+    return X86Assembler::maxJumpReplacementSize();
+  }
+
  protected:
   X86Assembler::Condition x86Condition(RelationalCondition cond) {
     return static_cast<X86Assembler::Condition>(cond);

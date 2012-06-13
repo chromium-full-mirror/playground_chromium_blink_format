@@ -54,6 +54,9 @@ class ConstantFoldingPhase : public Phase {
         continue;
       if (!block->cfaFoundConstants)
         continue;
+#if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
+      dataLog("Constant folding considering Block #%u.\n", blockIndex);
+#endif
       state.beginBasicBlock(block);
       for (unsigned indexInBlock = 0; indexInBlock < block->size();
            ++indexInBlock) {
@@ -89,8 +92,7 @@ class ConstantFoldingPhase : public Phase {
         }
 
         state.execute(indexInBlock);
-        if (!node.shouldGenerate() || m_graph.clobbersWorld(node) ||
-            node.hasConstant())
+        if (!node.shouldGenerate() || state.didClobber() || node.hasConstant())
           continue;
         JSValue value = state.forNode(nodeIndex).value();
         if (!value)

@@ -114,7 +114,9 @@ class ResolveResult {
     // The resolved binding is immutable.
     ReadOnlyFlag = 0x20,
     // The base object is the global object.
-    GlobalFlag = 0x40
+    GlobalFlag = 0x40,
+    // The property is being watched, so writes should be special.
+    WatchedFlag = 0x80
   };
   enum Type {
     // The property is local, and stored in a register.
@@ -134,6 +136,8 @@ class ResolveResult {
     // binding created with "var" at the top level. At runtime we'll
     // just index into the global object.
     IndexedGlobal = IndexedFlag | GlobalFlag | StaticFlag,
+    // Like IndexedGlobal, but the property is being watched.
+    WatchedIndexedGlobal = IndexedFlag | GlobalFlag | StaticFlag | WatchedFlag,
     // Like IndexedGlobal, but the property is also read-only, like NaN,
     // Infinity, or undefined.
     ReadOnlyIndexedGlobal =
@@ -507,8 +511,12 @@ class BytecodeGenerator {
     return emitBinaryOp(op_in, dst, property, base, OperandTypes());
   }
 
-  RegisterID* emitGetStaticVar(RegisterID* dst, const ResolveResult&);
-  RegisterID* emitPutStaticVar(const ResolveResult&, RegisterID* value);
+  RegisterID* emitGetStaticVar(RegisterID* dst,
+                               const ResolveResult&,
+                               const Identifier&);
+  RegisterID* emitPutStaticVar(const ResolveResult&,
+                               const Identifier&,
+                               RegisterID* value);
 
   RegisterID* emitResolve(RegisterID* dst,
                           const ResolveResult&,
@@ -721,7 +729,9 @@ class BytecodeGenerator {
   }
 
   // Returns the index of the added var.
-  int addGlobalVar(const Identifier&, bool isConstant);
+  enum ConstantMode { IsConstant, IsVariable };
+  enum FunctionMode { IsFunctionToSpecialize, NotFunctionOrNotSpecializable };
+  int addGlobalVar(const Identifier&, ConstantMode, FunctionMode);
 
   void addParameter(const Identifier&, int parameterIndex);
 
