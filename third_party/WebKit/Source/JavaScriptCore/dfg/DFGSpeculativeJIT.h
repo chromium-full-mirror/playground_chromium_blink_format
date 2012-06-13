@@ -1581,6 +1581,11 @@ class SpeculativeJIT {
     m_jit.setupArgumentsWithExecState(arg1, TrustedImm32(arg2));
     return appendCallWithExceptionCheck(operation);
   }
+  JITCompiler::Call callOperation(V_DFGOperation_W operation,
+                                  WatchpointSet* watchpointSet) {
+    m_jit.setupArguments(TrustedImmPtr(watchpointSet));
+    return appendCall(operation);
+  }
   template <typename FunctionType, typename ArgumentType1>
   JITCompiler::Call callOperation(FunctionType operation,
                                   NoResultTag,
@@ -2013,6 +2018,11 @@ class SpeculativeJIT {
         arg1, arg2, EABI_32BIT_DUMMY_ARG arg3Payload, arg3Tag);
     return appendCallWithExceptionCheck(operation);
   }
+  JITCompiler::Call callOperation(V_DFGOperation_W operation,
+                                  WatchpointSet* watchpointSet) {
+    m_jit.setupArguments(TrustedImmPtr(watchpointSet));
+    return appendCall(operation);
+  }
   template <typename FunctionType, typename ArgumentType1>
   JITCompiler::Call callOperation(FunctionType operation,
                                   NoResultTag,
@@ -2181,6 +2191,10 @@ class SpeculativeJIT {
     JITCompiler::Call call = m_jit.appendCall(function);
     m_jit.move(GPRInfo::returnValueGPR, result);
     return call;
+  }
+  JITCompiler::Call appendCall(const FunctionPtr& function) {
+    prepareForExternalCall();
+    return m_jit.appendCall(function);
   }
   JITCompiler::Call appendCallWithExceptionCheckSetResult(
       const FunctionPtr& function,
@@ -2678,6 +2692,38 @@ class SpeculativeJIT {
     ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
     speculationCheck(kind, jsValueSource, nodeUse.index(), jumpToFail,
                      recovery);
+  }
+  // Use this like you would use speculationCheck(), except that you don't pass
+  // it a jump
+  // (because you don't have to execute a branch; that's kind of the whole
+  // point), and you
+  // must register the returned Watchpoint with something relevant. In general,
+  // this should
+  // be used with extreme care. Use speculationCheck() unless you've got an
+  // amazing reason
+  // not to.
+  Watchpoint* speculationWatchpoint(ExitKind kind,
+                                    JSValueSource jsValueSource,
+                                    NodeIndex nodeIndex) {
+    if (!m_compileOkay)
+      return 0;
+    ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
+    OSRExit& exit = m_jit.codeBlock()->osrExit(m_jit.codeBlock()->appendOSRExit(
+        OSRExit(kind, jsValueSource,
+                m_jit.graph().methodOfGettingAValueProfileFor(nodeIndex),
+                JITCompiler::Jump(), this)));
+    exit.m_watchpointIndex = m_jit.codeBlock()->appendWatchpoint(
+        Watchpoint(m_jit.watchpointLabel()));
+    return &m_jit.codeBlock()->watchpoint(exit.m_watchpointIndex);
+  }
+  // The default for speculation watchpoints is that they're uncounted, because
+  // the
+  // act of firing a watchpoint invalidates it. So, future recompilations will
+  // not
+  // attempt to set this watchpoint again.
+  Watchpoint* speculationWatchpoint() {
+    return speculationWatchpoint(UncountableWatchpoint, JSValueSource(),
+                                 NoNode);
   }
   void forwardSpeculationCheck(ExitKind kind,
                                JSValueSource jsValueSource,
