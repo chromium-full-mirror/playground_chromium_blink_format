@@ -303,6 +303,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
                  userAgentChanged)
   Q_PROPERTY(QList<QUrl> userScripts READ userScripts WRITE setUserScripts
                  NOTIFY userScriptsChanged)
+  Q_PROPERTY(QUrl remoteInspectorUrl READ remoteInspectorUrl NOTIFY
+                 remoteInspectorUrlChanged FINAL)
   Q_ENUMS(NavigationRequestActionExperimental)
 
  public:
@@ -341,6 +343,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void setDevicePixelRatio(double);
   QList<QUrl> userScripts() const;
   void setUserScripts(const QList<QUrl>& userScripts);
+  QUrl remoteInspectorUrl() const;
 
   QWebKitTest* test();
 
@@ -403,6 +406,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void exitFullScreenRequested();
   void userScriptsChanged();
   void preferredMinimumContentsWidthChanged();
+  void remoteInspectorUrlChanged();
 
  private:
   QQuickWebView* q_ptr;
