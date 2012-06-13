@@ -62,7 +62,6 @@
 #include "UString.h"
 #include "UnconditionalFinalizer.h"
 #include "ValueProfile.h"
-#include "Watchpoint.h"
 #include <wtf/RefCountedArray.h>
 #include <wtf/FastAllocBase.h>
 #include <wtf/PassOwnPtr.h>
@@ -295,27 +294,16 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     return result;
   }
 
-  unsigned appendOSRExit(const DFG::OSRExit& osrExit) {
+  void appendOSRExit(const DFG::OSRExit& osrExit) {
     createDFGDataIfNecessary();
-    unsigned result = m_dfgData->osrExit.size();
     m_dfgData->osrExit.append(osrExit);
-    return result;
   }
 
   DFG::OSRExit& lastOSRExit() { return m_dfgData->osrExit.last(); }
 
-  unsigned appendSpeculationRecovery(const DFG::SpeculationRecovery& recovery) {
+  void appendSpeculationRecovery(const DFG::SpeculationRecovery& recovery) {
     createDFGDataIfNecessary();
-    unsigned result = m_dfgData->speculationRecovery.size();
     m_dfgData->speculationRecovery.append(recovery);
-    return result;
-  }
-
-  unsigned appendWatchpoint(const Watchpoint& watchpoint) {
-    createDFGDataIfNecessary();
-    unsigned result = m_dfgData->watchpoints.size();
-    m_dfgData->watchpoints.append(watchpoint);
-    return result;
   }
 
   unsigned numberOfOSRExits() {
@@ -330,20 +318,10 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     return m_dfgData->speculationRecovery.size();
   }
 
-  unsigned numberOfWatchpoints() {
-    if (!m_dfgData)
-      return 0;
-    return m_dfgData->watchpoints.size();
-  }
-
   DFG::OSRExit& osrExit(unsigned index) { return m_dfgData->osrExit[index]; }
 
   DFG::SpeculationRecovery& speculationRecovery(unsigned index) {
     return m_dfgData->speculationRecovery[index];
-  }
-
-  Watchpoint& watchpoint(unsigned index) {
-    return m_dfgData->watchpoints[index];
   }
 
   void appendWeakReference(JSCell* target) {
@@ -1377,7 +1355,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     Vector<DFG::OSREntryData> osrEntry;
     SegmentedVector<DFG::OSRExit, 8> osrExit;
     Vector<DFG::SpeculationRecovery> speculationRecovery;
-    SegmentedVector<Watchpoint, 1, 0> watchpoints;
     Vector<WeakReferenceTransition> transitions;
     Vector<WriteBarrier<JSCell>> weakReferences;
     bool mayBeExecuting;

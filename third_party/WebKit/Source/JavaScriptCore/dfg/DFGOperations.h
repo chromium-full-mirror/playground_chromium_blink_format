@@ -157,7 +157,6 @@ typedef void DFG_OPERATION (*V_DFGOperation_EPZJ)(ExecState*,
                                                   void*,
                                                   int32_t,
                                                   EncodedJSValue);
-typedef void DFG_OPERATION (*V_DFGOperation_W)(WatchpointSet*);
 typedef void* DFG_OPERATION (*P_DFGOperation_E)(ExecState*);
 
 // These routines are provide callbacks out to C++ implementations of operations
@@ -203,8 +202,6 @@ operationCallCustomGetter(ExecState*,
 EncodedJSValue DFG_OPERATION operationCallGetter(ExecState*,
                                                  JSCell*,
                                                  JSCell*) WTF_INTERNAL;
-void DFG_OPERATION operationNotifyGlobalVarWrite(WatchpointSet* watchpointSet)
-    WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationResolve(ExecState*,
                                               Identifier*) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationResolveBase(ExecState*,

@@ -34,15 +34,15 @@
 namespace WTF {
 
 // An iterator for SegmentedVector. It supports only the pre ++ operator
-template <typename T, size_t SegmentSize = 8, size_t InlineCapacity = 32>
+template <typename T, size_t SegmentSize>
 class SegmentedVector;
-template <typename T, size_t SegmentSize = 8, size_t InlineCapacity = 32>
+template <typename T, size_t SegmentSize>
 class SegmentedVectorIterator {
  private:
-  friend class SegmentedVector<T, SegmentSize, InlineCapacity>;
+  friend class SegmentedVector<T, SegmentSize>;
 
  public:
-  typedef SegmentedVectorIterator<T, SegmentSize, InlineCapacity> Iterator;
+  typedef SegmentedVectorIterator<T, SegmentSize> Iterator;
 
   ~SegmentedVectorIterator() {}
 
@@ -82,7 +82,7 @@ class SegmentedVectorIterator {
   }
 
   SegmentedVectorIterator& operator=(
-      const SegmentedVectorIterator<T, SegmentSize, InlineCapacity>& other) {
+      const SegmentedVectorIterator<T, SegmentSize>& other) {
     m_vector = other.m_vector;
     m_segment = other.m_segment;
     m_index = other.m_index;
@@ -90,28 +90,25 @@ class SegmentedVectorIterator {
   }
 
  private:
-  SegmentedVectorIterator(
-      SegmentedVector<T, SegmentSize, InlineCapacity>& vector,
-      size_t segment,
-      size_t index)
+  SegmentedVectorIterator(SegmentedVector<T, SegmentSize>& vector,
+                          size_t segment,
+                          size_t index)
       : m_vector(vector), m_segment(segment), m_index(index) {}
 
-  SegmentedVector<T, SegmentSize, InlineCapacity>& m_vector;
+  SegmentedVector<T, SegmentSize>& m_vector;
   size_t m_segment;
   size_t m_index;
 };
 
 // SegmentedVector is just like Vector, but it doesn't move the values
 // stored in its buffer when it grows. Therefore, it is safe to keep
-// pointers into a SegmentedVector. The default tuning values are
-// optimized for segmented vectors that get large; you may want to use
-// SegmentedVector<thingy, 1, 0> if you don't expect a lot of entries.
-template <typename T, size_t SegmentSize, size_t InlineCapacity>
+// pointers into a SegmentedVector.
+template <typename T, size_t SegmentSize>
 class SegmentedVector {
-  friend class SegmentedVectorIterator<T, SegmentSize, InlineCapacity>;
+  friend class SegmentedVectorIterator<T, SegmentSize>;
 
  public:
-  typedef SegmentedVectorIterator<T, SegmentSize, InlineCapacity> Iterator;
+  typedef SegmentedVectorIterator<T, SegmentSize> Iterator;
 
   SegmentedVector() : m_size(0) { m_segments.append(&m_inlineSegment); }
 
@@ -223,7 +220,7 @@ class SegmentedVector {
 
   size_t m_size;
   Segment m_inlineSegment;
-  Vector<Segment*, InlineCapacity> m_segments;
+  Vector<Segment*, 32> m_segments;
 };
 
 }  // namespace WTF

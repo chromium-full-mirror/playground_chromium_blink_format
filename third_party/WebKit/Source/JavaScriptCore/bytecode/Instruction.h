@@ -219,8 +219,6 @@ struct Instruction {
     u.registerPointer = registerPointer;
   }
 
-  Instruction(bool* predicatePointer) { u.predicatePointer = predicatePointer; }
-
   union {
     Opcode opcode;
     int operand;
@@ -232,7 +230,6 @@ struct Instruction {
     LLIntCallLinkInfo* callLinkInfo;
     ValueProfile* profile;
     void* pointer;
-    bool* predicatePointer;
   } u;
 
  private:

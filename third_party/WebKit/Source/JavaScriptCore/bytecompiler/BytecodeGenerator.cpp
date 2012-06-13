@@ -155,7 +155,6 @@ void ResolveResult::checkValidity() {
       return;
     case IndexedGlobal:
     case ReadOnlyIndexedGlobal:
-    case WatchedIndexedGlobal:
     case DynamicIndexedGlobal:
     case DynamicReadOnlyIndexedGlobal:
       ASSERT(m_index != missingSymbolMarker());
@@ -223,19 +222,12 @@ bool BytecodeGenerator::addVar(const Identifier& ident,
   return true;
 }
 
-int BytecodeGenerator::addGlobalVar(const Identifier& ident,
-                                    ConstantMode constantMode,
-                                    FunctionMode functionMode) {
-  UNUSED_PARAM(functionMode);
+int BytecodeGenerator::addGlobalVar(const Identifier& ident, bool isConstant) {
   int index = symbolTable().size();
-  SymbolTableEntry newEntry(index, (constantMode == IsConstant) ? ReadOnly : 0);
-  if (functionMode == IsFunctionToSpecialize)
-    newEntry.attemptToWatch();
+  SymbolTableEntry newEntry(index, isConstant ? ReadOnly : 0);
   SymbolTable::AddResult result = symbolTable().add(ident.impl(), newEntry);
-  if (!result.isNewEntry) {
-    result.iterator->second.notifyWrite();
+  if (!result.isNewEntry)
     index = result.iterator->second.getIndex();
-  }
   return index;
 }
 
@@ -310,15 +302,13 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
 
   for (size_t i = 0; i < functionStack.size(); ++i) {
     FunctionBodyNode* function = functionStack[i];
-    bool propertyDidExist = globalObject->removeDirect(
+    globalObject->removeDirect(
         *m_globalData, function->ident());  // Newly declared functions
                                             // overwrite existing properties.
 
     JSValue value =
         JSFunction::create(exec, makeFunction(exec, function), scopeChain);
-    int index = addGlobalVar(function->ident(), IsVariable,
-                             !propertyDidExist ? IsFunctionToSpecialize
-                                               : NotFunctionOrNotSpecializable);
+    int index = addGlobalVar(function->ident(), false);
     globalObject->registerAt(index).set(*m_globalData, globalObject, value);
   }
 
@@ -326,10 +316,7 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
     if (globalObject->hasProperty(exec, *varStack[i].first))
       continue;
     addGlobalVar(*varStack[i].first,
-                 (varStack[i].second & DeclarationStacks::IsConstant)
-                     ? IsConstant
-                     : IsVariable,
-                 NotFunctionOrNotSpecializable);
+                 varStack[i].second & DeclarationStacks::IsConstant);
   }
 }
 
@@ -1276,9 +1263,8 @@ ResolveResult BytecodeGenerator::resolve(const Identifier& property) {
         if (flags & ResolveResult::DynamicFlag)
           return ResolveResult::dynamicIndexedGlobalResolve(
               entry.getIndex(), depth, currentScope, flags);
-        return ResolveResult::indexedGlobalResolve(
-            entry.getIndex(), currentScope,
-            flags | (entry.couldBeWatched() ? ResolveResult::WatchedFlag : 0));
+        return ResolveResult::indexedGlobalResolve(entry.getIndex(),
+                                                   currentScope, flags);
       }
 #if !ASSERT_DISABLED
       if (JSActivation* activation =
@@ -1379,7 +1365,7 @@ RegisterID* BytecodeGenerator::emitResolve(RegisterID* dst,
                                            const ResolveResult& resolveResult,
                                            const Identifier& property) {
   if (resolveResult.isStatic())
-    return emitGetStaticVar(dst, resolveResult, property);
+    return emitGetStaticVar(dst, resolveResult);
 
   if (resolveResult.isGlobal() && !shouldAvoidResolveGlobal()) {
 #if ENABLE(JIT)
@@ -1471,7 +1457,7 @@ RegisterID* BytecodeGenerator::emitResolveWithBase(
 
     if (resolveResult.isStatic()) {
       // Directly index the property lookup across multiple scopes.
-      emitGetStaticVar(propDst, resolveResult, property);
+      emitGetStaticVar(propDst, resolveResult);
       return baseDst;
     }
 
@@ -1513,7 +1499,7 @@ RegisterID* BytecodeGenerator::emitResolveWithThis(
     const Identifier& property) {
   if (resolveResult.isStatic()) {
     emitLoad(baseDst, jsUndefined());
-    emitGetStaticVar(propDst, resolveResult, property);
+    emitGetStaticVar(propDst, resolveResult);
     return baseDst;
   }
 
@@ -1533,8 +1519,7 @@ RegisterID* BytecodeGenerator::emitResolveWithThis(
 
 RegisterID* BytecodeGenerator::emitGetStaticVar(
     RegisterID* dst,
-    const ResolveResult& resolveResult,
-    const Identifier& identifier) {
+    const ResolveResult& resolveResult) {
   ValueProfile* profile = 0;
 
   switch (resolveResult.type()) {
@@ -1570,18 +1555,6 @@ RegisterID* BytecodeGenerator::emitGetStaticVar(
       instructions().append(profile);
       return dst;
 
-    case ResolveResult::WatchedIndexedGlobal:
-      // Skip the peephole for now. It's not clear that it's profitable given
-      // the DFG's capabilities, and the fact that if it's watchable then we
-      // don't expect to see any put_global_var's anyway.
-      profile = emitProfiledOpcode(op_get_global_var_watchable);
-      instructions().append(dst->index());
-      instructions().append(resolveResult.registerPointer());
-      instructions().append(
-          addConstant(identifier));  // For the benefit of the DFG.
-      instructions().append(profile);
-      return dst;
-
     default:
       ASSERT_NOT_REACHED();
       return 0;
@@ -1590,7 +1563,6 @@ RegisterID* BytecodeGenerator::emitGetStaticVar(
 
 RegisterID* BytecodeGenerator::emitPutStaticVar(
     const ResolveResult& resolveResult,
-    const Identifier& identifier,
     RegisterID* value) {
   switch (resolveResult.type()) {
     case ResolveResult::Register:
@@ -1610,18 +1582,6 @@ RegisterID* BytecodeGenerator::emitPutStaticVar(
       emitOpcode(op_put_global_var);
       instructions().append(resolveResult.registerPointer());
       instructions().append(value->index());
-      return value;
-
-    case ResolveResult::WatchedIndexedGlobal:
-      emitOpcode(op_put_global_var_check);
-      instructions().append(resolveResult.registerPointer());
-      instructions().append(value->index());
-      instructions().append(
-          jsCast<JSGlobalObject*>(resolveResult.globalObject())
-              ->symbolTable()
-              .get(identifier.impl())
-              .addressOfIsWatched());
-      instructions().append(addConstant(identifier));
       return value;
 
     default:

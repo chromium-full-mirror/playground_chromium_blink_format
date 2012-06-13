@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008, 2012 Apple Inc. All rights reserved.
+ * Copyright (C) 2008 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -47,7 +47,6 @@ namespace JSC {
 
 class LinkBuffer;
 class RepatchBuffer;
-class Watchpoint;
 namespace DFG {
 class CorrectableJumpPoint;
 }
@@ -234,7 +233,6 @@ class AbstractMacroAssembler {
     friend class Jump;
     friend class MacroAssemblerCodeRef;
     friend class LinkBuffer;
-    friend class Watchpoint;
 
    public:
     Label() {}
@@ -461,12 +459,6 @@ class AbstractMacroAssembler {
 
   // Section 3: Misc admin methods
   Label label() { return Label(this); }
-
-  Label watchpointLabel() {
-    Label result;
-    result.m_label = m_assembler.labelForWatchpoint();
-    return result;
-  }
 
   Label align() {
     m_assembler.align(16);

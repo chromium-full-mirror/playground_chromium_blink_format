@@ -1024,33 +1024,12 @@ void CodeBlock::dump(ExecState* exec,
       it++;
       break;
     }
-    case op_get_global_var_watchable: {
-      int r0 = (++it)->u.operand;
-      WriteBarrier<Unknown>* registerPointer = (++it)->u.registerPointer;
-      dataLog("[%4d] get_global_var_watchable\t %s, g%d(%p)\n", location,
-              registerName(exec, r0).data(),
-              m_globalObject->findRegisterIndex(registerPointer),
-              registerPointer);
-      it++;
-      it++;
-      break;
-    }
     case op_put_global_var: {
       WriteBarrier<Unknown>* registerPointer = (++it)->u.registerPointer;
       int r0 = (++it)->u.operand;
       dataLog("[%4d] put_global_var\t g%d(%p), %s\n", location,
               m_globalObject->findRegisterIndex(registerPointer),
               registerPointer, registerName(exec, r0).data());
-      break;
-    }
-    case op_put_global_var_check: {
-      WriteBarrier<Unknown>* registerPointer = (++it)->u.registerPointer;
-      int r0 = (++it)->u.operand;
-      dataLog("[%4d] put_global_var_check\t g%d(%p), %s\n", location,
-              m_globalObject->findRegisterIndex(registerPointer),
-              registerPointer, registerName(exec, r0).data());
-      it++;
-      it++;
       break;
     }
     case op_resolve_base: {
@@ -1492,7 +1471,7 @@ void CodeBlock::dump(ExecState* exec,
     }
     case op_call_put_result: {
       int r0 = (++it)->u.operand;
-      dataLog("[%4d] call_put_result\t\t %s\n", location,
+      dataLog("[%4d] op_call_put_result\t\t %s\n", location,
               registerName(exec, r0).data());
       it++;
       break;

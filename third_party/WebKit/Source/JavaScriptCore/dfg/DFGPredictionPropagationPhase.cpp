@@ -495,8 +495,7 @@ class PredictionPropagationPhase : public Phase {
         break;
       }
 
-      case PutGlobalVar:
-      case PutGlobalVarCheck: {
+      case PutGlobalVar: {
         changed |= m_graph[node.child1()].mergeFlags(NodeUsedAsValue);
         break;
       }
@@ -680,7 +679,6 @@ class PredictionPropagationPhase : public Phase {
       case TearOffArguments:
       case CheckNumber:
       case CheckArgumentsNotCreated:
-      case GlobalVarWatchpoint:
         changed |= mergeDefaultFlags(node);
         break;
 

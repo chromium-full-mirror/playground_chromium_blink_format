@@ -68,8 +68,6 @@ class CorrectableJumpPoint {
 #endif
   }
 
-  bool isSet() { return m_codeOffset != std::numeric_limits<uint32_t>::max(); }
-
   void switchToLateJump(MacroAssembler::PatchableJump check) {
 #ifndef NDEBUG
     ASSERT(m_mode == InitialJump);
