@@ -60,7 +60,7 @@ void DeviceMotionClientBlackBerry::stopUpdating() {
     m_tracker->suspend();
 }
 
-DeviceMotionData* DeviceMotionClientBlackBerry::currentDeviceMotion() const {
+DeviceMotionData* DeviceMotionClientBlackBerry::lastMotion() const {
   return m_currentMotion.get();
 }
 
@@ -78,5 +78,5 @@ void DeviceMotionClientBlackBerry::onMotion(
   if (!m_controller)
     return;
 
-  m_controller->didChangeDeviceMotion(currentDeviceMotion());
+  m_controller->didChangeDeviceMotion(lastMotion());
 }

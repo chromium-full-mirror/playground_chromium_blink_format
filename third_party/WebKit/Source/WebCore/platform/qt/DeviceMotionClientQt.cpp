@@ -53,8 +53,8 @@ void DeviceMotionClientQt::stopUpdating() {
     m_provider->stop();
 }
 
-DeviceMotionData* DeviceMotionClientQt::currentDeviceMotion() const {
-  return m_provider->currentDeviceMotion();
+DeviceMotionData* DeviceMotionClientQt::lastMotion() const {
+  return m_provider->lastMotion();
 }
 
 }  // namespace WebCore
