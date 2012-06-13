@@ -120,6 +120,7 @@ JSBlobConstructor::constructJSBlob(ExecState* exec) {
       return throwVMError(
           exec,
           createSyntaxError(exec, "type must consist of ASCII characters"));
+    type.makeLower();
   }
 
   ASSERT(endings == "transparent" || endings == "native");
