@@ -1411,6 +1411,9 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
 
   switch (propertyID) {
     case CSSPropertyInvalid:
+#if ENABLE(CSS_VARIABLES)
+    case CSSPropertyVariable:
+#endif
       break;
 
     case CSSPropertyBackgroundColor:

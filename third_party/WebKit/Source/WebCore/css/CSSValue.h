@@ -60,6 +60,10 @@ class CSSValue : public RefCounted<CSSValue> {
 
   String cssText() const;
   void setCssText(const String&, ExceptionCode&) {}  // FIXME: Not implemented.
+#if ENABLE(CSS_VARIABLES)
+  String serializeResolvingVariables(
+      const HashMap<AtomicString, String>&) const;
+#endif
 
   bool isPrimitiveValue() const { return m_classType == PrimitiveClass; }
   bool isValueList() const { return m_classType >= ValueListClass; }
@@ -111,6 +115,9 @@ class CSSValue : public RefCounted<CSSValue> {
   }
 #endif
 #endif  // ENABLE(CSS_FILTERS)
+#if ENABLE(CSS_VARIABLES)
+  bool isVariableValue() const { return m_classType == VariableClass; }
+#endif
 #if ENABLE(SVG)
   bool isSVGColor() const {
     return m_classType == SVGColorClass || m_classType == SVGPaintClass;
@@ -170,6 +177,9 @@ class CSSValue : public RefCounted<CSSValue> {
     CalculationClass,
 #if ENABLE(CSS_FILTERS) && ENABLE(CSS_SHADERS)
     WebKitCSSShaderClass,
+#endif
+#if ENABLE(CSS_VARIABLES)
+    VariableClass,
 #endif
 #if ENABLE(SVG)
     SVGColorClass,

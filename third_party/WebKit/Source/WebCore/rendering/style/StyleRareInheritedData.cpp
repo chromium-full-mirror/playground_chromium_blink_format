@@ -75,6 +75,9 @@ StyleRareInheritedData::StyleRareInheritedData()
       tapHighlightColor(RenderStyle::initialTapHighlightColor())
 #endif
 {
+#if ENABLE(CSS_VARIABLES)
+  m_variables.init();
+#endif
 }
 
 StyleRareInheritedData::StyleRareInheritedData(const StyleRareInheritedData& o)
@@ -134,6 +137,10 @@ StyleRareInheritedData::StyleRareInheritedData(const StyleRareInheritedData& o)
       ,
       tapHighlightColor(o.tapHighlightColor)
 #endif
+#if ENABLE(CSS_VARIABLES)
+      ,
+      m_variables(o.m_variables)
+#endif
 {
 }
 
@@ -186,7 +193,11 @@ bool StyleRareInheritedData::operator==(const StyleRareInheritedData& o) const {
 #if ENABLE(CSS_IMAGE_RESOLUTION)
          && m_imageResolution == o.m_imageResolution
 #endif
-         && m_lineSnap == o.m_lineSnap && m_lineAlign == o.m_lineAlign;
+         && m_lineSnap == o.m_lineSnap
+#if ENABLE(CSS_VARIABLES)
+         && m_variables == o.m_variables
+#endif
+         && m_lineAlign == o.m_lineAlign;
 }
 
 bool StyleRareInheritedData::shadowDataEquivalent(

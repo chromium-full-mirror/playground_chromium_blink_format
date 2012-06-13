@@ -66,6 +66,10 @@ class WebKitCSSTransformValue : public CSSValueList {
   }
 
   String customCssText() const;
+#if ENABLE(CSS_VARIABLES)
+  String customSerializeResolvingVariables(
+      const HashMap<AtomicString, String>&) const;
+#endif
 
   TransformOperationType operationType() const { return m_type; }
 

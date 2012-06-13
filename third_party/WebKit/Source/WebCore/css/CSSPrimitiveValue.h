@@ -131,7 +131,11 @@ class CSSPrimitiveValue : public CSSValue {
 
     CSS_CALC = 112,
     CSS_CALC_PERCENTAGE_WITH_NUMBER = 113,
-    CSS_CALC_PERCENTAGE_WITH_LENGTH = 114
+    CSS_CALC_PERCENTAGE_WITH_LENGTH = 114,
+
+#if ENABLE(CSS_VARIABLES)
+    CSS_VARIABLE_NAME = 115,
+#endif
   };
 
   // This enum follows the CSSParser::Units enum augmented with UNIT_FREQUENCY
@@ -186,6 +190,9 @@ class CSSPrimitiveValue : public CSSValue {
   bool isCalculatedPercentageWithLength() const {
     return primitiveType() == CSS_CALC_PERCENTAGE_WITH_LENGTH;
   }
+#if ENABLE(CSS_VARIABLES)
+  bool isVariableName() const { return primitiveType() == CSS_VARIABLE_NAME; }
+#endif
   bool isViewportPercentageLength() const {
     return m_primitiveUnitType >= CSS_VW && m_primitiveUnitType <= CSS_VMIN;
   }
@@ -362,6 +369,10 @@ class CSSPrimitiveValue : public CSSValue {
   inline operator T() const;  // Defined in CSSPrimitiveValueMappings.h
 
   String customCssText() const;
+#if ENABLE(CSS_VARIABLES)
+  String customSerializeResolvingVariables(
+      const HashMap<AtomicString, String>&) const;
+#endif
 
   bool isQuirkValue() { return m_isQuirkValue; }
 

@@ -33,6 +33,7 @@
 #include <wtf/HashSet.h>
 #include <wtf/RefPtr.h>
 #include <wtf/Vector.h>
+#include <wtf/text/AtomicStringHash.h>
 #include <wtf/text/StringHash.h>
 
 namespace WebCore {
@@ -453,7 +454,13 @@ class StyleResolver {
   bool checkSelector(const RuleData&, const ContainerNode* scope = 0);
   bool checkRegionSelector(CSSSelector* regionSelector, Element* regionElement);
   void applyMatchedProperties(const MatchResult&, const Element*);
-  enum StyleApplicationPass { HighPriorityProperties, LowPriorityProperties };
+  enum StyleApplicationPass {
+#if ENABLE(CSS_VARIABLES)
+    VariableDefinitions,
+#endif
+    HighPriorityProperties,
+    LowPriorityProperties
+  };
   template <StyleApplicationPass pass>
   void applyMatchedProperties(const MatchResult&,
                               bool important,
@@ -466,7 +473,12 @@ class StyleResolver {
                        bool isImportant,
                        bool inheritedOnly,
                        bool filterRegionProperties);
-
+#if ENABLE(CSS_VARIABLES)
+  void resolveVariables(
+      CSSPropertyID,
+      CSSValue*,
+      Vector<std::pair<CSSPropertyID, String>>& knownExpressions);
+#endif
   static bool isValidRegionStyleProperty(CSSPropertyID);
 
   void matchPageRules(MatchResult&,
