@@ -28,31 +28,29 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef ContextEnabledFeatures_h
-#define ContextEnabledFeatures_h
+#include "config.h"
+#include "ContextFeaturesClientImpl.h"
 
-namespace WebCore {
+#include "Document.h"
+#include "WebDocument.h"
+#include "WebPermissionClient.h"
 
-class DOMWindow;
-class Document;
+namespace WebKit {
 
-// A class that stores static enablers for all experimental features. Note that
-// the method names must line up with the JavaScript method they enable for code
-// generation to work properly.
+bool ContextFeaturesClientImpl::isEnabled(
+    WebCore::Document* document,
+    WebCore::ContextFeatures::FeatureType type,
+    bool defaultValue) {
+  if (!m_client)
+    return defaultValue;
 
-class ContextEnabledFeatures {
- public:
-#if ENABLE(SHADOW_DOM)
-  static bool shadowDOMEnabled(DOMWindow*);
-#endif
-#if ENABLE(STYLE_SCOPED)
-  static bool styleScopedEnabled(Document*);
-#endif
-#if ENABLE(PAGE_POPUP)
-  static bool pagePopupEnabled(DOMWindow*);
-#endif
-};
+  switch (type) {
+    case WebCore::ContextFeatures::ShadowDOM:
+    case WebCore::ContextFeatures::StyleScoped:
+      return m_client->allowWebComponents(WebDocument(document), defaultValue);
+    default:
+      return defaultValue;
+  }
+}
 
-}  // namespace WebCore
-
-#endif  // ContextEnabledFeatures_h
+}  // namespace WebKit

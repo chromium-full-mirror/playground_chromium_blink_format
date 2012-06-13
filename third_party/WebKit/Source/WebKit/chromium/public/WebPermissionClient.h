@@ -33,6 +33,7 @@
 
 namespace WebKit {
 
+class WebDocument;
 class WebFrame;
 class WebSecurityOrigin;
 class WebString;
@@ -133,7 +134,7 @@ class WebPermissionClient {
   }
 
   // Controls whether enabling Web Components API for this frame.
-  virtual bool allowWebComponents(WebFrame*, bool defaultValue) {
+  virtual bool allowWebComponents(const WebDocument&, bool defaultValue) {
     return defaultValue;
   }
 
