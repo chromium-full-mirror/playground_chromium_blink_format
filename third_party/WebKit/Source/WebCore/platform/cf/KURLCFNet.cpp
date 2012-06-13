@@ -33,15 +33,13 @@ using namespace std;
 
 namespace WebCore {
 
-#if !USE(WTFURL)
-
 typedef Vector<char, 512> CharBuffer;
 
 CFURLRef createCFURLFromBuffer(const CharBuffer&);
 
 KURL::KURL(CFURLRef url) {
   if (!url) {
-    parse(0);
+    invalidate();
     return;
   }
 
@@ -50,7 +48,13 @@ KURL::KURL(CFURLRef url) {
   char* bytes = &buffer[0];
   CFURLGetBytes(url, reinterpret_cast<UInt8*>(bytes), bytesLength);
   bytes[bytesLength] = '\0';
+#if !USE(WTFURL)
   parse(bytes);
+#else
+  // FIXME: Add WTFURL Implementation.
+  UNUSED_PARAM(url);
+  invalidate();
+#endif  // USE(WTFURL)
 }
 
 CFURLRef createCFURLFromBuffer(const CharBuffer& buffer) {
@@ -73,6 +77,7 @@ CFURLRef createCFURLFromBuffer(const CharBuffer& buffer) {
 
 #if !PLATFORM(MAC) && !(PLATFORM(QT) && USE(QTKIT))
 CFURLRef KURL::createCFURL() const {
+#if !USE(WTFURL)
   // FIXME: What should this return for invalid URLs?
   // Currently it throws away the high bytes of the characters in the string in
   // that case,
@@ -80,10 +85,14 @@ CFURLRef KURL::createCFURL() const {
   CharBuffer buffer;
   copyToBuffer(buffer);
   return createCFURLFromBuffer(buffer);
+#else  // USE(WTFURL)
+  // FIXME: Add WTFURL Implementation.
+  return 0;
+#endif
 }
 #endif
 
-#if !(PLATFORM(QT) && USE(QTKIT))
+#if !USE(WTFURL) && !(PLATFORM(QT) && USE(QTKIT))
 String KURL::fileSystemPath() const {
   RetainPtr<CFURLRef> cfURL(AdoptCF, createCFURL());
   if (!cfURL)
@@ -99,18 +108,4 @@ String KURL::fileSystemPath() const {
       .get();
 }
 #endif
-
-#else  // USE(WTFURL)
-
-KURL::KURL(CFURLRef) {
-  // FIXME: Add WTFURL Implementation.
-  invalidate();
-}
-
-CFURLRef KURL::createCFURL() const {
-  // FIXME: Add WTFURL Implementation.
-  return 0;
-}
-
-#endif  // USE(WTFURL)
 }
