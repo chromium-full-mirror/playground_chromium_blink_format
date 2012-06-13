@@ -41,6 +41,8 @@
 
 namespace WebCore {
 
+class ScriptExecutionContext;
+
 class Blob : public RefCounted<Blob> {
  public:
   static PassRefPtr<Blob> create() { return adoptRef(new Blob); }
@@ -68,10 +70,18 @@ class Blob : public RefCounted<Blob> {
   virtual bool isFile() const { return false; }
 
 #if ENABLE(BLOB)
+  PassRefPtr<Blob> slice(long long start = 0,
+                         long long end = std::numeric_limits<long long>::max(),
+                         const String& contentType = String()) const;
+
+  // Prefixed version is going to be deprecated. This internally calls
+  // sliceInternal() (as slice() does) after showing a deprecation message.
   PassRefPtr<Blob> webkitSlice(
+      ScriptExecutionContext*,
       long long start = 0,
       long long end = std::numeric_limits<long long>::max(),
       const String& contentType = String()) const;
+
 #endif
 
  protected:
@@ -80,6 +90,12 @@ class Blob : public RefCounted<Blob> {
 
   // For deserialization.
   Blob(const KURL& srcURL, const String& type, long long size);
+
+#if ENABLE(BLOB)
+  PassRefPtr<Blob> sliceInternal(long long start,
+                                 long long end,
+                                 const String& contentType) const;
+#endif
 
   // This is an internal URL referring to the blob data associated with this
   // object. It serves

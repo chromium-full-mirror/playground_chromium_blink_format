@@ -44,11 +44,11 @@ gboolean webkit_dom_html_input_element_is_edited(
 }
 
 /* Compatibility */
-WebKitDOMBlob* webkit_dom_blob_slice(WebKitDOMBlob* self,
-                                     gint64 start,
-                                     gint64 end,
-                                     const gchar* content_type) {
-  return webkit_dom_blob_webkit_slice(self, start, end, content_type);
+WebKitDOMBlob* webkit_dom_blob_webkit_slice(WebKitDOMBlob* self,
+                                            gint64 start,
+                                            gint64 end,
+                                            const gchar* content_type) {
+  return webkit_dom_blob_slice(self, start, end, content_type);
 }
 
 void webkit_dom_html_form_element_dispatch_form_change(
