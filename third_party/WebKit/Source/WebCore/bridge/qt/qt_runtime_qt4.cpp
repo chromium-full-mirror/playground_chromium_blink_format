@@ -28,6 +28,7 @@
 #include "FunctionPrototype.h"
 #include "Interpreter.h"
 #include "JSArray.h"
+#include "JSContextRefPrivate.h"
 #include "JSDocument.h"
 #include "JSDOMBinding.h"
 #include "JSDOMWindow.h"
@@ -1793,9 +1794,8 @@ EncodedJSValue QtRuntimeConnectionMethod::call(ExecState* exec) {
         //  receiver function [from arguments]
         //  receiver this object [from arguments]
 
-        ExecState* globalExec = exec->lexicalGlobalObject()->globalExec();
         QtConnectionObject* conn = QtConnectionObject::createWithInternalJSC(
-            globalExec, d->m_instance, signalIndex, thisObject, funcObject);
+            exec, d->m_instance, signalIndex, thisObject, funcObject);
         bool ok = QMetaObject::connect(sender, signalIndex, conn,
                                        conn->metaObject()->methodOffset());
         if (!ok) {
@@ -1926,7 +1926,7 @@ QtConnectionObject::QtConnectionObject(JSContextRef context,
                                        JSObjectRef receiver,
                                        JSObjectRef receiverFunction)
     : QObject(senderInstance->getObject()),
-      m_context(context),
+      m_context(JSContextGetGlobalContext(context)),
       m_senderInstance(senderInstance),
       m_originalSender(m_senderInstance->getObject()),
       m_signalIndex(signalIndex),

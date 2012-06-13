@@ -329,7 +329,7 @@ class QtConnectionObject : public QObject {
       JSObject* receiverFunction);
 
  private:
-  JSContextRef m_context;
+  JSGlobalContextRef m_context;
   RefPtr<QtInstance> m_senderInstance;
 
   // We use this as key in active connections multimap.
