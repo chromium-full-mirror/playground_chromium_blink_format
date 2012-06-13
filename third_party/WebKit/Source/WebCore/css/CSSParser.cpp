@@ -9850,7 +9850,7 @@ void CSSParser::updateSpecifiersWithElementName(
   CSSParserSelector* history = specifiers;
   while (history->tagHistory()) {
     history = history->tagHistory();
-    if (history->hasShadowDescendant())
+    if (history->isUnknownPseudoElement() || history->hasShadowDescendant())
       lastShadowDescendant = history;
   }
 
