@@ -119,7 +119,7 @@ InspectorController::InspectorController(Page* page,
 
 #if ENABLE(FILE_SYSTEM)
   m_agents.append(InspectorFileSystemAgent::create(m_instrumentingAgents.get(),
-                                                   m_state.get()));
+                                                   pageAgent, m_state.get()));
 #endif
   OwnPtr<InspectorDOMStorageAgent> domStorageAgentPtr(
       InspectorDOMStorageAgent::create(m_instrumentingAgents.get(),
