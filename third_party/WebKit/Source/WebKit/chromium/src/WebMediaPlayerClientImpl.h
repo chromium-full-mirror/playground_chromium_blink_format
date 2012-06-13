@@ -153,7 +153,7 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
   virtual unsigned audioDecodedByteCount() const;
   virtual unsigned videoDecodedByteCount() const;
 #if USE(NATIVE_FULLSCREEN_VIDEO)
-  virtual void enterFullscreen();
+  virtual void enterFullscreen() const;
   virtual void exitFullscreen();
   virtual bool canEnterFullscreen() const;
 #endif
