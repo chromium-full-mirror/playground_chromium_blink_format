@@ -1376,6 +1376,8 @@ void WebFrameLoaderClient::transitionToCommittedForNewPage() {
                                    /* transparent */ false, IntSize(),
                                    shouldUseFixedLayout);
   m_frame->coreFrame()->view()->setTransparent(!webPage->drawsBackground());
+  if (shouldUseFixedLayout)
+    m_frame->coreFrame()->view()->setFixedVisibleContentRect(webPage->bounds());
 }
 
 void WebFrameLoaderClient::didSaveToPageCache() {
