@@ -80,6 +80,7 @@ GLContext* AcceleratedCompositingContext::glContext() {
 }
 
 bool AcceleratedCompositingContext::renderLayersToWindow(
+    cairo_t*,
     const IntRect& clipRect) {
   if (!enabled())
     return false;
@@ -191,7 +192,7 @@ void AcceleratedCompositingContext::syncLayersTimeout() {
   if (!m_rootGraphicsLayer)
     return;
 
-  renderLayersToWindow(IntRect());
+  renderLayersToWindow(0, IntRect());
 
   if (toTextureMapperLayer(m_rootGraphicsLayer.get())
           ->descendantsOrSelfHaveRunningAnimations())

@@ -52,6 +52,7 @@ bool AcceleratedCompositingContext::enabled() {
 }
 
 bool AcceleratedCompositingContext::renderLayersToWindow(
+    cairo_t*,
     const IntRect& clipRect) {
   notImplemented();
   return false;
@@ -144,7 +145,7 @@ void AcceleratedCompositingContext::syncLayersTimeout() {
   if (!m_rootGraphicsLayer)
     return;
 
-  renderLayersToWindow(IntRect());
+  renderLayersToWindow(0, IntRect());
 }
 
 void AcceleratedCompositingContext::notifyAnimationStarted(
