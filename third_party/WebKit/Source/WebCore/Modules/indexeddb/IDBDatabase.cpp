@@ -165,6 +165,11 @@ PassRefPtr<IDBVersionChangeRequest> IDBDatabase::setVersion(
     return 0;
   }
 
+  if (m_versionChangeTransaction) {
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    return 0;
+  }
+
   RefPtr<IDBVersionChangeRequest> request =
       IDBVersionChangeRequest::create(context, IDBAny::create(this), version);
   m_backend->setVersion(version, request, m_databaseCallbacks, ec);
@@ -182,11 +187,11 @@ PassRefPtr<IDBTransaction> IDBDatabase::transaction(
     return 0;
   }
 
-  unsigned short mode = IDBTransaction::stringToMode(modeString, ec);
+  IDBTransaction::Mode mode = IDBTransaction::stringToMode(modeString, ec);
   if (ec)
     return 0;
 
-  if (m_closePending) {
+  if (m_versionChangeTransaction || m_closePending) {
     ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
     return 0;
   }
@@ -205,7 +210,7 @@ PassRefPtr<IDBTransaction> IDBDatabase::transaction(
     return 0;
   }
   RefPtr<IDBTransaction> transaction =
-      IDBTransaction::create(context, transactionBackend, this);
+      IDBTransaction::create(context, transactionBackend, mode, this);
   transactionBackend->setCallbacks(transaction.get());
   return transaction.release();
 }
@@ -241,7 +246,8 @@ PassRefPtr<IDBTransaction> IDBDatabase::transaction(
        "Use \"readonly\" or \"readwrite\"."));
   context->addConsoleMessage(JSMessageSource, LogMessageType,
                              WarningMessageLevel, consoleMessage);
-  AtomicString modeString = IDBTransaction::modeToString(mode, ec);
+  AtomicString modeString =
+      IDBTransaction::modeToString(IDBTransaction::Mode(mode), ec);
   if (ec)
     return 0;
 

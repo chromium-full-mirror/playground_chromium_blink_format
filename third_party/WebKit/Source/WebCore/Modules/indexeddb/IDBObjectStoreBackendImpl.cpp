@@ -250,6 +250,7 @@ void IDBObjectStoreBackendImpl::putInternal(
     PassRefPtr<IDBCallbacks> callbacks,
     PassRefPtr<IDBTransactionBackendInterface> transaction) {
   IDB_TRACE("IDBObjectStoreBackendImpl::putInternal");
+  ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
   RefPtr<SerializedScriptValue> value = prpValue;
   RefPtr<IDBKey> key = prpKey;
 
