@@ -210,8 +210,6 @@ class RenderView : public RenderBlock {
   IntSize viewportSize() const { return document()->viewportSize(); }
 
   void setFixedPositionedObjectsNeedLayout();
-  void insertFixedPositionedObject(RenderBox*);
-  void removeFixedPositionedObject(RenderBox*);
 
  protected:
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
