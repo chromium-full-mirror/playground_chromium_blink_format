@@ -254,7 +254,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   void setBackgroundTickingEnabled(bool);
   IntSize contentSize() const;
   void sendDidLoseContextRecursive(CCLayerImpl*);
-  void clearRenderSurfacesOnCCLayerImplRecursive(CCLayerImpl*);
+  void clearRenderSurfaces();
 
   void dumpRenderSurfaces(TextStream&, int indent, const CCLayerImpl*) const;
 
