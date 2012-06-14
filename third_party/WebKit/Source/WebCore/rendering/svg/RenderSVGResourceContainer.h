@@ -40,6 +40,7 @@ class RenderSVGResourceContainer : public RenderSVGHiddenContainer,
     return this;
   }
 
+  static bool shouldTransformOnTextPainting(RenderObject*, AffineTransform&);
   static AffineTransform transformOnNonScalingStroke(
       RenderObject*,
       const AffineTransform& resourceTransform);

@@ -109,6 +109,7 @@ class SVGRenderingContext {
                                 OwnPtr<ImageBuffer>&,
                                 bool safeToClear);
 
+  static float calculateScreenFontSizeScalingFactor(const RenderObject*);
   static void calculateTransformationToOutermostSVGCoordinateSystem(
       const RenderObject*,
       AffineTransform& absoluteTransform);
