@@ -74,9 +74,6 @@ class JSDOMGlobalObject : public JSC::JSGlobalObject {
   void setCurrentEvent(Event*);
   Event* currentEvent() const;
 
-  void setInjectedScript(JSObject*);
-  JSObject* injectedScript() const;
-
   static void visitChildren(JSC::JSCell*, JSC::SlotVisitor&);
 
   DOMWrapperWorld* world() { return m_world.get(); }
@@ -96,7 +93,6 @@ class JSDOMGlobalObject : public JSC::JSGlobalObject {
 
   Event* m_currentEvent;
   RefPtr<DOMWrapperWorld> m_world;
-  JSC::WriteBarrier<JSObject> m_injectedScript;
 };
 
 template <class ConstructorClass>
