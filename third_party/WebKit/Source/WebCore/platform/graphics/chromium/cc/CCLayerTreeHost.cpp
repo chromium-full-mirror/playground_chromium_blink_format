@@ -41,6 +41,7 @@
 #include "cc/CCLayerTreeHostCommon.h"
 #include "cc/CCLayerTreeHostImpl.h"
 #include "cc/CCOcclusionTracker.h"
+#include "cc/CCSettings.h"
 #include "cc/CCSingleThreadProxy.h"
 #include "cc/CCThread.h"
 #include "cc/CCThreadProxy.h"
@@ -62,7 +63,7 @@ bool CCLayerTreeHost::anyLayerTreeHostInstanceExists() {
 
 PassOwnPtr<CCLayerTreeHost> CCLayerTreeHost::create(
     CCLayerTreeHostClient* client,
-    const CCSettings& settings) {
+    const CCLayerTreeSettings& settings) {
   OwnPtr<CCLayerTreeHost> layerTreeHost =
       adoptPtr(new CCLayerTreeHost(client, settings));
   if (!layerTreeHost->initialize())
@@ -71,7 +72,7 @@ PassOwnPtr<CCLayerTreeHost> CCLayerTreeHost::create(
 }
 
 CCLayerTreeHost::CCLayerTreeHost(CCLayerTreeHostClient* client,
-                                 const CCSettings& settings)
+                                 const CCLayerTreeSettings& settings)
     : m_compositorIdentifier(-1),
       m_animating(false),
       m_needsAnimateLayers(false),
@@ -709,7 +710,7 @@ void CCLayerTreeHost::deleteTextureAfterCommit(
 }
 
 void CCLayerTreeHost::animateLayers(double monotonicTime) {
-  if (!m_settings.threadedAnimationEnabled || !m_needsAnimateLayers)
+  if (!CCSettings::acceleratedAnimationEnabled() || !m_needsAnimateLayers)
     return;
 
   TRACE_EVENT("CCLayerTreeHostImpl::animateLayers", this, 0);
