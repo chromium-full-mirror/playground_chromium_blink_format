@@ -64,6 +64,8 @@ class DOMFileSystemBase : public RefCounted<DOMFileSystemBase> {
   static const size_t persistentPathPrefixLength;
   static const char temporaryPathPrefix[];
   static const size_t temporaryPathPrefixLength;
+  static const char isolatedPathPrefix[];
+  static const size_t isolatedPathPrefixLength;
 
   static PassRefPtr<DOMFileSystemBase> create(
       ScriptExecutionContext* context,

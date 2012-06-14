@@ -90,9 +90,12 @@ class SnapshotFileCallbacks : public AsyncFileSystemCallbacks {
 
 }  // namespace
 
-// static
 bool AsyncFileSystem::isAvailable() {
   return true;
+}
+
+PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create() {
+  return AsyncFileSystemChromium::create();
 }
 
 AsyncFileSystemChromium::AsyncFileSystemChromium()

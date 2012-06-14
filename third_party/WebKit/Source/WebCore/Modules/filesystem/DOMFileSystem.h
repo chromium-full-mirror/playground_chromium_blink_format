@@ -53,6 +53,11 @@ class DOMFileSystem : public DOMFileSystemBase, public ActiveDOMObject {
                                           const KURL& rootURL,
                                           PassOwnPtr<AsyncFileSystem>);
 
+  // Creates a new isolated file system for the given filesystemId.
+  static PassRefPtr<DOMFileSystem> createIsolatedFileSystem(
+      ScriptExecutionContext*,
+      const String& filesystemId);
+
   PassRefPtr<DirectoryEntry> root();
 
   // ActiveDOMObject methods.
