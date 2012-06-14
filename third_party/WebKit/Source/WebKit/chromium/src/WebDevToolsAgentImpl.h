@@ -36,6 +36,7 @@
 #include "WebDevToolsAgentPrivate.h"
 #include "WebPageOverlay.h"
 #include "platform/WebSize.h"
+#include "platform/WebThread.h"
 
 #include <wtf/Forward.h>
 #include <wtf/OwnPtr.h>
@@ -65,7 +66,8 @@ struct WebDevToolsMessageData;
 
 class WebDevToolsAgentImpl : public WebDevToolsAgentPrivate,
                              public WebCore::InspectorClient,
-                             public WebPageOverlay {
+                             public WebPageOverlay,
+                             public WebThread::TaskObserver {
  public:
   WebDevToolsAgentImpl(WebViewImpl* webViewImpl,
                        WebDevToolsAgentClient* client);
@@ -86,8 +88,6 @@ class WebDevToolsAgentImpl : public WebDevToolsAgentPrivate,
   virtual void inspectElementAt(const WebPoint& point);
   virtual void evaluateInWebInspector(long callId, const WebString& script);
   virtual void setProcessId(long);
-  virtual void instrumentWillProcessTask();
-  virtual void instrumentDidProcessTask();
 
   // InspectorClient implementation.
   virtual void inspectorDestroyed();
@@ -103,8 +103,8 @@ class WebDevToolsAgentImpl : public WebDevToolsAgentPrivate,
   virtual void clearBrowserCache();
   virtual void clearBrowserCookies();
 
-  virtual void startMessageLoopMonitoring();
-  virtual void stopMessageLoopMonitoring();
+  virtual void startMainThreadMonitoring();
+  virtual void stopMainThreadMonitoring();
 
   virtual void overrideDeviceMetrics(int width,
                                      int height,
@@ -116,6 +116,10 @@ class WebDevToolsAgentImpl : public WebDevToolsAgentPrivate,
 
   // WebPageOverlay
   virtual void paintPageOverlay(WebCanvas*);
+
+  // WebThread::TaskObserver
+  virtual void willProcessTask();
+  virtual void didProcessTask();
 
  private:
   WebCore::InspectorController* inspectorController();
