@@ -65,6 +65,7 @@ class CCActiveAnimation {
     WaitingForNextTick = 1,
     WaitingForTargetAvailability,
     WaitingForStartTime,
+    WaitingForDeletion,
     Running,
     Paused,
     Finished,
@@ -112,7 +113,8 @@ class CCActiveAnimation {
 
   bool isFinishedAt(double monotonicTime) const;
   bool isFinished() const {
-    return m_runState == Finished || m_runState == Aborted;
+    return m_runState == Finished || m_runState == Aborted ||
+           m_runState == WaitingForDeletion;
   }
 
   CCAnimationCurve* curve() { return m_curve.get(); }

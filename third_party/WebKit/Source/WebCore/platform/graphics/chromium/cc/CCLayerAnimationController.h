@@ -138,7 +138,9 @@ class CCLayerAnimationController {
   void startAnimationsWaitingForTargetAvailability(double monotonicTime,
                                                    CCAnimationEventsVector*);
   void resolveConflicts(double monotonicTime);
-  void purgeFinishedAnimations(double monotonicTime, CCAnimationEventsVector*);
+  void markAnimationsForDeletion(double monotonicTime,
+                                 CCAnimationEventsVector*);
+  void purgeAnimationsMarkedForDeletion();
 
   void tickAnimations(double monotonicTime);
 
