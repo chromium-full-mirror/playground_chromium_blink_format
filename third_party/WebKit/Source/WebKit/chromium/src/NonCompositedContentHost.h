@@ -40,18 +40,17 @@ class GraphicsContext;
 class IntPoint;
 class IntRect;
 class LayerChromium;
-class LayerPainterChromium;
 }
 
 namespace WebKit {
+class WebViewImpl;
 
 class NonCompositedContentHost : public WebCore::GraphicsLayerClient {
   WTF_MAKE_NONCOPYABLE(NonCompositedContentHost);
 
  public:
-  static PassOwnPtr<NonCompositedContentHost> create(
-      PassOwnPtr<WebCore::LayerPainterChromium> contentPaint) {
-    return adoptPtr(new NonCompositedContentHost(contentPaint));
+  static PassOwnPtr<NonCompositedContentHost> create(WebViewImpl* webView) {
+    return adoptPtr(new NonCompositedContentHost(webView));
   }
   virtual ~NonCompositedContentHost();
 
@@ -71,8 +70,7 @@ class NonCompositedContentHost : public WebCore::GraphicsLayerClient {
   void setShowDebugBorders(bool);
 
  protected:
-  explicit NonCompositedContentHost(
-      PassOwnPtr<WebCore::LayerPainterChromium> contentPaint);
+  explicit NonCompositedContentHost(WebViewImpl*);
 
  private:
   // GraphicsLayerClient
@@ -96,10 +94,11 @@ class NonCompositedContentHost : public WebCore::GraphicsLayerClient {
   WebCore::LayerChromium* scrollLayer();
 
   OwnPtr<WebCore::GraphicsLayer> m_graphicsLayer;
-  OwnPtr<WebCore::LayerPainterChromium> m_contentPaint;
+  WebViewImpl* m_webView;
   WebCore::IntSize m_viewportSize;
   WebCore::IntSize m_layerAdjust;
 
+  bool m_opaque;
   bool m_showDebugBorders;
   float m_deviceScaleFactor;
 };

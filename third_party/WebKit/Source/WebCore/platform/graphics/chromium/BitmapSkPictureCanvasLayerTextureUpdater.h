@@ -46,11 +46,11 @@ class BitmapSkPictureCanvasLayerTextureUpdater
     Texture(BitmapSkPictureCanvasLayerTextureUpdater*,
             PassOwnPtr<ManagedTexture>);
 
-    virtual void prepareRect(const IntRect& sourceRect);
+    virtual void prepareRect(const IntRect& sourceRect) OVERRIDE;
     virtual void updateRect(CCGraphicsContext*,
                             TextureAllocator*,
                             const IntRect& sourceRect,
-                            const IntRect& destRect);
+                            const IntRect& destRect) OVERRIDE;
 
    private:
     BitmapSkPictureCanvasLayerTextureUpdater* textureUpdater() {
@@ -67,13 +67,13 @@ class BitmapSkPictureCanvasLayerTextureUpdater
   virtual ~BitmapSkPictureCanvasLayerTextureUpdater();
 
   virtual PassOwnPtr<LayerTextureUpdater::Texture> createTexture(
-      TextureManager*);
-  virtual SampledTexelFormat sampledTexelFormat(GC3Denum textureFormat);
+      TextureManager*) OVERRIDE;
+  virtual SampledTexelFormat sampledTexelFormat(
+      GC3Denum textureFormat) OVERRIDE;
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
-                               int borderTexels,
                                float contentsScale,
-                               IntRect& resultingOpaqueRect);
+                               IntRect& resultingOpaqueRect) OVERRIDE;
   void paintContentsRect(SkCanvas*, const IntRect& sourceRect);
   void updateTextureRect(CCGraphicsContext*,
                          GC3Denum format,

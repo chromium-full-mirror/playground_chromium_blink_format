@@ -30,10 +30,11 @@
 
 #include "LayerTextureUpdater.h"
 
+class SkCanvas;
+
 namespace WebCore {
 
 class LayerPainterChromium;
-class PlatformContextSkia;
 
 // Base class for BitmapCanvasLayerTextureUpdater and
 // SkPictureCanvasLayerTextureUpdater that reduces code duplication between
@@ -45,8 +46,7 @@ class CanvasLayerTextureUpdater : public LayerTextureUpdater {
  protected:
   explicit CanvasLayerTextureUpdater(PassOwnPtr<LayerPainterChromium>);
 
-  void paintContents(GraphicsContext&,
-                     PlatformContextSkia&,
+  void paintContents(SkCanvas*,
                      const IntRect& contentRect,
                      float contentsScale,
                      IntRect& resultingOpaqueRect);

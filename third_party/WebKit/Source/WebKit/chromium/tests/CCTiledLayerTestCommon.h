@@ -54,8 +54,8 @@ class FakeLayerTextureUpdater : public WebCore::LayerTextureUpdater {
     virtual void updateRect(WebCore::CCGraphicsContext*,
                             WebCore::TextureAllocator*,
                             const WebCore::IntRect&,
-                            const WebCore::IntRect&);
-    virtual void prepareRect(const WebCore::IntRect&);
+                            const WebCore::IntRect&) OVERRIDE;
+    virtual void prepareRect(const WebCore::IntRect&) OVERRIDE;
 
    private:
     FakeLayerTextureUpdater* m_layer;
@@ -65,16 +65,15 @@ class FakeLayerTextureUpdater : public WebCore::LayerTextureUpdater {
   virtual ~FakeLayerTextureUpdater();
 
   virtual PassOwnPtr<WebCore::LayerTextureUpdater::Texture> createTexture(
-      WebCore::TextureManager*);
-  virtual SampledTexelFormat sampledTexelFormat(GC3Denum) {
+      WebCore::TextureManager*) OVERRIDE;
+  virtual SampledTexelFormat sampledTexelFormat(GC3Denum) OVERRIDE {
     return SampledTexelFormatRGBA;
   }
 
   virtual void prepareToUpdate(const WebCore::IntRect& contentRect,
                                const WebCore::IntSize&,
-                               int,
                                float,
-                               WebCore::IntRect& resultingOpaqueRect);
+                               WebCore::IntRect& resultingOpaqueRect) OVERRIDE;
   // Sets the rect to invalidate during the next call to prepareToUpdate().
   // After the next
   // call to prepareToUpdate() the rect is reset.

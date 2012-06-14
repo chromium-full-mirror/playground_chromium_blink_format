@@ -59,7 +59,6 @@ FakeLayerTextureUpdater::~FakeLayerTextureUpdater() {}
 
 void FakeLayerTextureUpdater::prepareToUpdate(const IntRect& contentRect,
                                               const IntSize&,
-                                              int,
                                               float,
                                               IntRect& resultingOpaqueRect) {
   m_prepareCount++;

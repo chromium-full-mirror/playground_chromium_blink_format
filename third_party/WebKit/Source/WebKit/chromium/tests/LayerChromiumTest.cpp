@@ -74,7 +74,7 @@ class MockCCLayerTreeHost : public CCLayerTreeHost {
 
 class MockLayerPainterChromium : public LayerPainterChromium {
  public:
-  virtual void paint(GraphicsContext&, const IntRect&) {}
+  virtual void paint(SkCanvas*, const IntRect&, IntRect&) {}
 };
 
 class LayerChromiumTest : public testing::Test {

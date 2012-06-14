@@ -3386,41 +3386,25 @@ void WebViewImpl::scheduleAnimation() {
 }
 #endif
 
-class WebViewImplContentPainter : public LayerPainterChromium {
-  WTF_MAKE_NONCOPYABLE(WebViewImplContentPainter);
+void WebViewImpl::paintRootLayer(GraphicsContext& context,
+                                 const IntRect& contentRect) {
+  double paintStart = currentTime();
+  if (!page())
+    return;
+  FrameView* view = page()->mainFrame()->view();
+  view->paintContents(&context, contentRect);
+  double paintEnd = currentTime();
+  double pixelsPerSec =
+      (contentRect.width() * contentRect.height()) / (paintEnd - paintStart);
+  WebKit::Platform::current()->histogramCustomCounts(
+      "Renderer4.AccelRootPaintDurationMS", (paintEnd - paintStart) * 1000, 0,
+      120, 30);
+  WebKit::Platform::current()->histogramCustomCounts(
+      "Renderer4.AccelRootPaintMegapixPerSecond", pixelsPerSec / 1000000, 10,
+      210, 30);
 
- public:
-  static PassOwnPtr<WebViewImplContentPainter*> create(
-      WebViewImpl* webViewImpl) {
-    return adoptPtr(new WebViewImplContentPainter(webViewImpl));
-  }
-
-  virtual void paint(GraphicsContext& context, const IntRect& contentRect) {
-    double paintStart = currentTime();
-    Page* page = m_webViewImpl->page();
-    if (!page)
-      return;
-    FrameView* view = page->mainFrame()->view();
-    view->paintContents(&context, contentRect);
-    double paintEnd = currentTime();
-    double pixelsPerSec =
-        (contentRect.width() * contentRect.height()) / (paintEnd - paintStart);
-    WebKit::Platform::current()->histogramCustomCounts(
-        "Renderer4.AccelRootPaintDurationMS", (paintEnd - paintStart) * 1000, 0,
-        120, 30);
-    WebKit::Platform::current()->histogramCustomCounts(
-        "Renderer4.AccelRootPaintMegapixPerSecond", pixelsPerSec / 1000000, 10,
-        210, 30);
-
-    m_webViewImpl->setBackgroundColor(view->documentBackgroundColor());
-  }
-
- private:
-  explicit WebViewImplContentPainter(WebViewImpl* webViewImpl)
-      : m_webViewImpl(webViewImpl) {}
-
-  WebViewImpl* m_webViewImpl;
-};
+  setBackgroundColor(view->documentBackgroundColor());
+}
 
 void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
   WebKit::Platform::current()->histogramEnumeration(
@@ -3468,8 +3452,7 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
     layerTreeViewSettings.maxUntiledLayerSize =
         settingsImpl()->maxUntiledLayerSize();
 
-    m_nonCompositedContentHost = NonCompositedContentHost::create(
-        WebViewImplContentPainter::create(this));
+    m_nonCompositedContentHost = NonCompositedContentHost::create(this);
     m_nonCompositedContentHost->setShowDebugBorders(
         page()->settings()->showDebugBorders());
     m_nonCompositedContentHost->setOpaque(!isTransparent());
