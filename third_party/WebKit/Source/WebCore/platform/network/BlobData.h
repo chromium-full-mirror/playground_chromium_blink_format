@@ -31,6 +31,7 @@
 #ifndef BlobData_h
 #define BlobData_h
 
+#include "FileSystem.h"
 #include "KURL.h"
 #include "PlatformString.h"
 #include <wtf/Forward.h>
@@ -56,14 +57,13 @@ class RawData : public ThreadSafeRefCounted<RawData> {
 
 struct BlobDataItem {
   static const long long toEndOfFile;
-  static const double doNotCheckFileChange;
 
   // Default constructor.
   BlobDataItem()
       : type(Data),
         offset(0),
         length(toEndOfFile),
-        expectedModificationTime(doNotCheckFileChange) {}
+        expectedModificationTime(invalidFileTime()) {}
 
   // Constructor for String type (complete string).
   explicit BlobDataItem(PassRefPtr<RawData> data)
@@ -71,7 +71,7 @@ struct BlobDataItem {
         data(data),
         offset(0),
         length(toEndOfFile),
-        expectedModificationTime(doNotCheckFileChange) {}
+        expectedModificationTime(invalidFileTime()) {}
 
   // Constructor for File type (complete file).
   explicit BlobDataItem(const String& path)
@@ -79,7 +79,7 @@ struct BlobDataItem {
         path(path),
         offset(0),
         length(toEndOfFile),
-        expectedModificationTime(doNotCheckFileChange) {}
+        expectedModificationTime(invalidFileTime()) {}
 
   // Constructor for File type (partial file).
   BlobDataItem(const String& path,
@@ -98,7 +98,7 @@ struct BlobDataItem {
         url(url),
         offset(offset),
         length(length),
-        expectedModificationTime(doNotCheckFileChange) {}
+        expectedModificationTime(invalidFileTime()) {}
 
   // Detaches from current thread so that it can be passed to another thread.
   void detachFromCurrentThread();
@@ -127,7 +127,7 @@ struct BlobDataItem {
         data(data),
         offset(offset),
         length(length),
-        expectedModificationTime(doNotCheckFileChange) {}
+        expectedModificationTime(invalidFileTime()) {}
 };
 
 typedef Vector<BlobDataItem> BlobDataItemList;
