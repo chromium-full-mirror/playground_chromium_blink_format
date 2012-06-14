@@ -176,9 +176,7 @@ class TestShell {
   void setAcceleratedPaintingEnabled(bool enabled) {
     m_acceleratedPaintingEnabled = enabled;
   }
-  void setPerTilePaintingEnabled(bool enabled) {
-    m_perTilePaintingEnabled = enabled;
-  }
+  void setPerTilePaintingEnabled(bool);
 #if defined(OS_WIN)
   // Access to the finished event. Used by the static WatchDog thread.
   HANDLE finishedEvent() { return m_finishedEvent; }

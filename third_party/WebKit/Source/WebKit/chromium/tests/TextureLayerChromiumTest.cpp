@@ -45,7 +45,8 @@ namespace {
 
 class MockCCLayerTreeHost : public CCLayerTreeHost {
  public:
-  MockCCLayerTreeHost() : CCLayerTreeHost(&m_fakeClient, CCSettings()) {
+  MockCCLayerTreeHost()
+      : CCLayerTreeHost(&m_fakeClient, CCLayerTreeSettings()) {
     initialize();
   }
 

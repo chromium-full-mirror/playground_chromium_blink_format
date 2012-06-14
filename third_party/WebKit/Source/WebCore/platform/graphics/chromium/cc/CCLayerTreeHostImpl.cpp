@@ -45,6 +45,7 @@
 #include "cc/CCLayerTreeHostCommon.h"
 #include "cc/CCMathUtil.h"
 #include "cc/CCPageScaleAnimation.h"
+#include "cc/CCSettings.h"
 #include "cc/CCSingleThreadProxy.h"
 #include "cc/CCThreadTask.h"
 #include <wtf/CurrentTime.h>
@@ -109,12 +110,12 @@ class CCLayerTreeHostImplTimeSourceAdapter : public CCTimeSourceClient {
 };
 
 PassOwnPtr<CCLayerTreeHostImpl> CCLayerTreeHostImpl::create(
-    const CCSettings& settings,
+    const CCLayerTreeSettings& settings,
     CCLayerTreeHostImplClient* client) {
   return adoptPtr(new CCLayerTreeHostImpl(settings, client));
 }
 
-CCLayerTreeHostImpl::CCLayerTreeHostImpl(const CCSettings& settings,
+CCLayerTreeHostImpl::CCLayerTreeHostImpl(const CCLayerTreeSettings& settings,
                                          CCLayerTreeHostImplClient* client)
     : m_client(client),
       m_sourceFrameNumber(-1),
@@ -914,7 +915,7 @@ void CCLayerTreeHostImpl::animatePageScale(double monotonicTime) {
 
 void CCLayerTreeHostImpl::animateLayers(double monotonicTime,
                                         double wallClockTime) {
-  if (!m_settings.threadedAnimationEnabled || !m_needsAnimateLayers ||
+  if (!CCSettings::acceleratedAnimationEnabled() || !m_needsAnimateLayers ||
       !m_rootLayerImpl)
     return;
 

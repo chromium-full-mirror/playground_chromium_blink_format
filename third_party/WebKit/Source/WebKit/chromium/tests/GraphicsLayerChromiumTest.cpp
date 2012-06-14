@@ -93,9 +93,7 @@ class MockLayerTreeHostClient : public CCLayerTreeHostClient {
 class MockLayerTreeHost : public CCLayerTreeHost {
  public:
   static PassOwnPtr<MockLayerTreeHost> create() {
-    // For these tests, we will enable threaded animations.
-    CCSettings settings;
-    settings.threadedAnimationEnabled = true;
+    CCLayerTreeSettings settings;
     OwnPtr<MockLayerTreeHost> layerTreeHost(adoptPtr(
         new MockLayerTreeHost(new MockLayerTreeHostClient(), settings)));
     bool success = layerTreeHost->initialize();
@@ -107,20 +105,20 @@ class MockLayerTreeHost : public CCLayerTreeHost {
 
   virtual PassOwnPtr<CCLayerTreeHostImpl> createLayerTreeHostImpl(
       CCLayerTreeHostImplClient* client) {
-    // For these tests, we will enable threaded animations.
-    CCSettings copySettings = settings();
-    copySettings.threadedAnimationEnabled = true;
-    return CCLayerTreeHostImpl::create(copySettings, client);
+    return CCLayerTreeHostImpl::create(settings(), client);
   }
 
  private:
-  MockLayerTreeHost(CCLayerTreeHostClient* client, const CCSettings& settings)
+  MockLayerTreeHost(CCLayerTreeHostClient* client,
+                    const CCLayerTreeSettings& settings)
       : CCLayerTreeHost(client, settings) {}
 };
 
 class GraphicsLayerChromiumTest : public testing::Test {
  public:
   GraphicsLayerChromiumTest() {
+    // For these tests, we will enable threaded animations.
+    WebCompositor::setAcceleratedAnimationEnabled(true);
     WebCompositor::initialize(0);
     m_graphicsLayer = static_pointer_cast<GraphicsLayerChromium>(
         GraphicsLayer::create(&m_client));

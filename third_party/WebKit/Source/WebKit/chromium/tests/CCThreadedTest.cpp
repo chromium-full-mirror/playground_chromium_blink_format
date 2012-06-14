@@ -137,7 +137,7 @@ PassRefPtr<GraphicsContext3D> TestHooks::createContext() {
 
 PassOwnPtr<MockLayerTreeHostImpl> MockLayerTreeHostImpl::create(
     TestHooks* testHooks,
-    const CCSettings& settings,
+    const CCLayerTreeSettings& settings,
     CCLayerTreeHostImplClient* client) {
   return adoptPtr(new MockLayerTreeHostImpl(testHooks, settings, client));
 }
@@ -174,9 +174,10 @@ double MockLayerTreeHostImpl::lowFrequencyAnimationInterval() const {
   return 1.0 / 60;
 }
 
-MockLayerTreeHostImpl::MockLayerTreeHostImpl(TestHooks* testHooks,
-                                             const CCSettings& settings,
-                                             CCLayerTreeHostImplClient* client)
+MockLayerTreeHostImpl::MockLayerTreeHostImpl(
+    TestHooks* testHooks,
+    const CCLayerTreeSettings& settings,
+    CCLayerTreeHostImplClient* client)
     : CCLayerTreeHostImpl(settings, client), m_testHooks(testHooks) {}
 
 // Adapts CCLayerTreeHost for test. Injects MockLayerTreeHostImpl.
@@ -186,13 +187,9 @@ class MockLayerTreeHost : public WebCore::CCLayerTreeHost {
       TestHooks* testHooks,
       WebCore::CCLayerTreeHostClient* client,
       PassRefPtr<WebCore::LayerChromium> rootLayer,
-      const WebCore::CCSettings& settings) {
-    // For these tests, we will enable threaded animations.
-    CCSettings settingsCopy = settings;
-    settingsCopy.threadedAnimationEnabled = true;
-
+      const WebCore::CCLayerTreeSettings& settings) {
     OwnPtr<MockLayerTreeHost> layerTreeHost(
-        adoptPtr(new MockLayerTreeHost(testHooks, client, settingsCopy)));
+        adoptPtr(new MockLayerTreeHost(testHooks, client, settings)));
     bool success = layerTreeHost->initialize();
     EXPECT_TRUE(success);
     layerTreeHost->setRootLayer(rootLayer);
@@ -207,10 +204,7 @@ class MockLayerTreeHost : public WebCore::CCLayerTreeHost {
 
   virtual PassOwnPtr<WebCore::CCLayerTreeHostImpl> createLayerTreeHostImpl(
       WebCore::CCLayerTreeHostImplClient* client) {
-    // For these tests, we will enable threaded animations.
-    CCSettings copySettings = settings();
-    copySettings.threadedAnimationEnabled = true;
-    return MockLayerTreeHostImpl::create(m_testHooks, copySettings, client);
+    return MockLayerTreeHostImpl::create(m_testHooks, settings(), client);
   }
 
   virtual void didAddAnimation() OVERRIDE {
@@ -221,7 +215,7 @@ class MockLayerTreeHost : public WebCore::CCLayerTreeHost {
  private:
   MockLayerTreeHost(TestHooks* testHooks,
                     WebCore::CCLayerTreeHostClient* client,
-                    const WebCore::CCSettings& settings)
+                    const WebCore::CCLayerTreeSettings& settings)
       : CCLayerTreeHost(client, settings), m_testHooks(testHooks) {}
 
   TestHooks* m_testHooks;
@@ -576,6 +570,9 @@ void CCThreadedTest::dispatchDidAddAnimation(void* self) {
 }
 
 void CCThreadedTest::runTest(bool threaded) {
+  // For these tests, we will enable threaded animations.
+  WebCompositor::setAcceleratedAnimationEnabled(true);
+
   if (threaded) {
     m_webThread =
         adoptPtr(WebKit::Platform::current()->createThread("CCThreadedTest"));
