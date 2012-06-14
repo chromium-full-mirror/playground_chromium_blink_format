@@ -37,7 +37,6 @@ class WebTransformationMatrix;
 namespace WebCore {
 
 class IntRect;
-class FloatPoint;
 class FloatRect;
 class FloatQuad;
 
@@ -118,6 +117,9 @@ class CCMathUtil {
   static FloatQuad projectQuad(const WebKit::WebTransformationMatrix&,
                                const FloatQuad&,
                                bool& clipped);
+  static FloatPoint projectPoint(const WebKit::WebTransformationMatrix&,
+                                 const FloatPoint&,
+                                 bool& clipped);
 };
 
 }  // namespace WebCore
