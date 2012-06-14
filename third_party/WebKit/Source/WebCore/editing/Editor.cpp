@@ -505,12 +505,14 @@ bool Editor::shouldShowDeleteInterface(HTMLElement* element) const {
   return client() && client()->shouldShowDeleteInterface(element);
 }
 
-void Editor::respondToChangedSelection(const VisibleSelection& oldSelection) {
+void Editor::notifyComponentsOnChangedSelection(
+    const VisibleSelection& oldSelection,
+    FrameSelection::SetSelectionOptions options) {
   if (client())
     client()->respondToChangedSelection(m_frame);
   setStartNewKillRingSequence(true);
   m_deleteButtonController->respondToChangedSelection(oldSelection);
-  m_alternativeTextController->respondToChangedSelection(oldSelection);
+  m_alternativeTextController->respondToChangedSelection(oldSelection, options);
 }
 
 void Editor::respondToChangedContents(const VisibleSelection& endingSelection) {
@@ -840,7 +842,9 @@ void Editor::appliedEditing(PassRefPtr<CompositeEditCommand> cmd) {
 
   // Don't clear the typing style with this selection change.  We do those
   // things elsewhere if necessary.
-  changeSelectionAfterCommand(newSelection, false, false);
+  FrameSelection::SetSelectionOptions options =
+      cmd->isDictationCommand() ? FrameSelection::DictationTriggered : 0;
+  changeSelectionAfterCommand(newSelection, options);
 
   if (!cmd->preservesTypingStyle())
     m_frame->selection()->clearTypingStyle();
@@ -866,7 +870,9 @@ void Editor::unappliedEditing(PassRefPtr<EditCommandComposition> cmd) {
                                        cmd->endingRootEditableElement());
 
   VisibleSelection newSelection(cmd->startingSelection());
-  changeSelectionAfterCommand(newSelection, true, true);
+  changeSelectionAfterCommand(
+      newSelection,
+      FrameSelection::CloseTyping | FrameSelection::ClearTypingStyle);
   m_alternativeTextController->respondToUnappliedEditing(cmd.get());
 
   m_lastEditCommand = 0;
@@ -882,7 +888,9 @@ void Editor::reappliedEditing(PassRefPtr<EditCommandComposition> cmd) {
                                        cmd->endingRootEditableElement());
 
   VisibleSelection newSelection(cmd->endingSelection());
-  changeSelectionAfterCommand(newSelection, true, true);
+  changeSelectionAfterCommand(
+      newSelection,
+      FrameSelection::CloseTyping | FrameSelection::ClearTypingStyle);
 
   m_lastEditCommand = 0;
   if (client())
@@ -2522,6 +2530,12 @@ void Editor::updateMarkersForWordsAffectedByEditing(
       Range::create(document, startOfFirstWord.deepEquivalent(),
                     endOfLastWord.deepEquivalent());
 
+  Vector<DocumentMarker*> markers = document->markers()->markersInRange(
+      wordRange.get(), DocumentMarker::DictationAlternatives);
+  for (size_t i = 0; i < markers.size(); ++i)
+    m_alternativeTextController->removeDictationAlternativesForMarker(
+        markers[i]);
+
   document->markers()->removeMarkers(
       wordRange.get(),
       DocumentMarker::Spelling | DocumentMarker::CorrectionIndicator |
@@ -2673,9 +2687,9 @@ void Editor::dismissCorrectionPanelAsIgnored() {
       ReasonForDismissingAlternativeTextIgnored);
 }
 
-void Editor::changeSelectionAfterCommand(const VisibleSelection& newSelection,
-                                         bool closeTyping,
-                                         bool clearTypingStyle) {
+void Editor::changeSelectionAfterCommand(
+    const VisibleSelection& newSelection,
+    FrameSelection::SetSelectionOptions options) {
   // If the new selection is orphaned, then don't update the selection.
   if (newSelection.start().isOrphan() || newSelection.end().isOrphan())
     return;
@@ -2690,14 +2704,8 @@ void Editor::changeSelectionAfterCommand(const VisibleSelection& newSelection,
   bool selectionDidNotChangeDOMPosition =
       newSelection == m_frame->selection()->selection();
   if (selectionDidNotChangeDOMPosition ||
-      m_frame->selection()->shouldChangeSelection(newSelection)) {
-    FrameSelection::SetSelectionOptions options = 0;
-    if (closeTyping)
-      options |= FrameSelection::CloseTyping;
-    if (clearTypingStyle)
-      options |= FrameSelection::ClearTypingStyle;
+      m_frame->selection()->shouldChangeSelection(newSelection))
     m_frame->selection()->setSelection(newSelection, options);
-  }
 
   // Some editing operations change the selection visually without affecting its
   // position within the DOM.
@@ -3175,7 +3183,7 @@ void Editor::respondToChangedSelection(
   if (!isContinuousGrammarCheckingEnabled)
     m_frame->document()->markers()->removeMarkers(DocumentMarker::Grammar);
 
-  respondToChangedSelection(oldSelection);
+  notifyComponentsOnChangedSelection(oldSelection, options);
 }
 
 static Node* findFirstMarkable(Node* node) {
@@ -3271,6 +3279,16 @@ bool Editor::unifiedTextCheckerEnabled() const {
 void Editor::willDetachPage() {
   if (EditorClient* editorClient = client())
     editorClient->frameWillDetachPage(frame());
+}
+
+Vector<String> Editor::dictationAlternativesForMarker(
+    const DocumentMarker* marker) {
+  return m_alternativeTextController->dictationAlternativesForMarker(marker);
+}
+
+void Editor::applyDictationAlternativelternative(
+    const String& alternativeString) {
+  m_alternativeTextController->applyDictationAlternative(alternativeString);
 }
 
 }  // namespace WebCore

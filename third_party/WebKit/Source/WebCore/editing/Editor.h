@@ -145,7 +145,6 @@ class Editor : public FrameDestructionObserver {
   bool shouldDeleteRange(Range*) const;
   bool shouldApplyStyle(StylePropertySet*, Range*);
 
-  void respondToChangedSelection(const VisibleSelection& oldSelection);
   void respondToChangedContents(const VisibleSelection& endingSelection);
 
   bool selectionStartHasStyle(CSSPropertyID, const String& value) const;
@@ -481,6 +480,8 @@ class Editor : public FrameDestructionObserver {
   void setDefaultParagraphSeparator(EditorParagraphSeparator separator) {
     m_defaultParagraphSeparator = separator;
   }
+  Vector<String> dictationAlternativesForMarker(const DocumentMarker*);
+  void applyDictationAlternativelternative(const String& alternativeString);
 
  private:
   virtual void willDetachPage() OVERRIDE;
@@ -519,8 +520,9 @@ class Editor : public FrameDestructionObserver {
   void setComposition(const String&, SetCompositionMode);
 
   void changeSelectionAfterCommand(const VisibleSelection& newSelection,
-                                   bool closeTyping,
-                                   bool clearTypingStyle);
+                                   FrameSelection::SetSelectionOptions);
+  void notifyComponentsOnChangedSelection(const VisibleSelection& oldSelection,
+                                          FrameSelection::SetSelectionOptions);
 
   Node* findEventTargetFromSelection() const;
 

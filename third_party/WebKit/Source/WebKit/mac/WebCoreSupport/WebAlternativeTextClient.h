@@ -36,6 +36,7 @@ class WebAlternativeTextClient : public WebCore::AlternativeTextClient {
   WebAlternativeTextClient(WebView*);
   virtual ~WebAlternativeTextClient();
   virtual void pageDestroyed() OVERRIDE;
+#if USE(AUTOCORRECTION_PANEL)
   virtual void showCorrectionAlternative(
       WebCore::AlternativeTextType,
       const WebCore::FloatRect& boundingBoxOfReplacedString,
@@ -50,7 +51,16 @@ class WebAlternativeTextClient : public WebCore::AlternativeTextClient {
       WebCore::AutocorrectionResponseType,
       const String& replacedString,
       const String& replacementString) OVERRIDE;
-
+#endif
+#if USE(DICTATION_ALTERNATIVES)
+  virtual void showDictationAlternativeUI(
+      const WebCore::FloatRect& boundingBoxOfDictatedText,
+      uint64_t dictationContext) OVERRIDE;
+  virtual void dismissDictationAlternativeUI() OVERRIDE;
+  virtual void removeDictationAlternatives(uint64_t dictationContext) OVERRIDE;
+  virtual Vector<String> dictationAlternatives(
+      uint64_t dictationContext) OVERRIDE;
+#endif
  private:
   WebView* m_webView;
 #if USE(AUTOCORRECTION_PANEL)

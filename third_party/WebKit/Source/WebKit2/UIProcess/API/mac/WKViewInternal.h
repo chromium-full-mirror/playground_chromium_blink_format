@@ -131,5 +131,6 @@ _didFinishLoadingDataForCustomRepresentationWithSuggestedFilename:
 - (void)_cacheWindowBottomCornerRect;
 
 - (NSInteger)spellCheckerDocumentTag;
-- (void)handleCorrectionPanelResult:(NSString*)result;
+- (void)handleAcceptedAlternativeText:(NSString*)text;
+
 @end

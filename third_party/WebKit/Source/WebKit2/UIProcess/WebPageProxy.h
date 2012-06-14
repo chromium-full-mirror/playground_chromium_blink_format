@@ -58,6 +58,9 @@
 #include "WebPopupMenuProxy.h"
 #include "WebResourceLoadClient.h"
 #include "WebUIClient.h"
+#include <WebCore/AlternativeTextClient.h>
+#include <WebCore/DragActions.h>
+#include <WebCore/DragSession.h>
 #include <WebCore/HitTestResult.h>
 #include <WebCore/Page.h>
 #include <WebCore/PlatformScreen.h>
@@ -95,6 +98,7 @@ class FloatRect;
 class IntSize;
 class ProtectionSpace;
 struct FileChooserSettings;
+struct TextAlternativeWithRange;
 struct TextCheckingResult;
 struct ViewportAttributes;
 struct WindowFeatures;
@@ -400,6 +404,11 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   bool insertText(const String& text,
                   uint64_t replacementRangeStart,
                   uint64_t replacementRangeEnd);
+  bool insertDictatedText(
+      const String& text,
+      uint64_t replacementRangeStart,
+      uint64_t replacementRangeEnd,
+      const Vector<WebCore::TextAlternativeWithRange>& dictationAlternatives);
   void getMarkedRange(uint64_t& location, uint64_t& length);
   void getSelectedRange(uint64_t& location, uint64_t& length);
   void getAttributedSubstringFromRange(uint64_t location,
@@ -1215,6 +1224,15 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                     const String& replacedString,
                                     const String& replacementString);
 #endif  // !defined(BUILDING_ON_SNOW_LEOPARD)
+
+#if USE(DICTATION_ALTERNATIVES)
+  void showDictationAlternativeUI(
+      const WebCore::FloatRect& boundingBoxOfDictatedText,
+      uint64_t dictationContext);
+  void dismissDictationAlternativeUI();
+  void removeDictationAlternatives(uint64_t dictationContext);
+  void dictationAlternatives(uint64_t dictationContext, Vector<String>& result);
+#endif
 #endif  // PLATFORM(MAC)
 
   void clearLoadDependentCallbacks();

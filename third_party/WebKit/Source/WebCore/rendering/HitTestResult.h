@@ -179,6 +179,8 @@ class HitTestResult : public HitTestPoint {
   // is const.
   const NodeSet& rectBasedTestResult() const;
 
+  Vector<String> dictationAlternatives() const;
+
  private:
   NodeSet& mutableRectBasedTestResult();  // See above.
 
