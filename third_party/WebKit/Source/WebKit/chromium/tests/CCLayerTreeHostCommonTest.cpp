@@ -1652,7 +1652,7 @@ TEST(CCLayerTreeHostCommonTest,
   CCLayerImpl* grandChild = child->children()[0].get();
 
   child->setIsContainerForFixedPositionLayers(true);
-  grandChild->setFixedToContainerLayerVisibleRect(true);
+  grandChild->setFixedToContainerLayer(true);
 
   // Case 1: scrollDelta of 0, 0
   child->setScrollDelta(IntSize(0, 0));
@@ -1715,7 +1715,7 @@ TEST(
   child->setTransform(nonUniformScale);
 
   child->setIsContainerForFixedPositionLayers(true);
-  grandChild->setFixedToContainerLayerVisibleRect(true);
+  grandChild->setFixedToContainerLayer(true);
 
   // Case 1: scrollDelta of 0, 0
   child->setScrollDelta(IntSize(0, 0));
@@ -1765,7 +1765,7 @@ TEST(CCLayerTreeHostCommonTest,
 
   child->setIsContainerForFixedPositionLayers(true);
   grandChild->setPosition(FloatPoint(8, 6));
-  greatGrandChild->setFixedToContainerLayerVisibleRect(true);
+  greatGrandChild->setFixedToContainerLayer(true);
 
   // Case 1: scrollDelta of 0, 0
   child->setScrollDelta(IntSize(0, 0));
@@ -1827,9 +1827,10 @@ TEST(
   child->setTransform(rotationAboutZ);
   grandChild->setPosition(FloatPoint(8, 6));
   grandChild->setTransform(rotationAboutZ);
-  greatGrandChild->setFixedToContainerLayerVisibleRect(
-      true);  // greatGrandChild is positioned upside-down with respect to the
-              // targetRenderSurface
+  greatGrandChild->setFixedToContainerLayer(true);  // greatGrandChild is
+                                                    // positioned upside-down
+                                                    // with respect to the
+                                                    // targetRenderSurface
 
   // Case 1: scrollDelta of 0, 0
   child->setScrollDelta(IntSize(0, 0));
@@ -1923,9 +1924,10 @@ TEST(CCLayerTreeHostCommonTest,
   child->setTransform(rotationAboutZ);
   grandChild->setPosition(FloatPoint(8, 6));
   grandChild->setTransform(rotationAboutZ);
-  greatGrandChild->setFixedToContainerLayerVisibleRect(
-      true);  // greatGrandChild is positioned upside-down with respect to the
-              // targetRenderSurface
+  greatGrandChild->setFixedToContainerLayer(true);  // greatGrandChild is
+                                                    // positioned upside-down
+                                                    // with respect to the
+                                                    // targetRenderSurface
 
   // Case 1: scrollDelta of 0, 0
   child->setScrollDelta(IntSize(0, 0));
@@ -2014,7 +2016,7 @@ TEST(
   child->setIsContainerForFixedPositionLayers(true);
   grandChild->setPosition(FloatPoint(8, 6));
   grandChild->setForceRenderSurface(true);
-  greatGrandChild->setFixedToContainerLayerVisibleRect(true);
+  greatGrandChild->setFixedToContainerLayer(true);
   greatGrandChild->setDrawsContent(true);
 
   WebTransformationMatrix rotationAboutZ;
@@ -2129,7 +2131,7 @@ TEST(
   grandChild->setForceRenderSurface(true);
   greatGrandChild->setPosition(FloatPoint(140, 120));
   greatGrandChild->setForceRenderSurface(true);
-  fixedPositionChild->setFixedToContainerLayerVisibleRect(true);
+  fixedPositionChild->setFixedToContainerLayer(true);
   fixedPositionChild->setDrawsContent(true);
 
   // The additional rotations, which are non-commutative with translations, help
@@ -2262,7 +2264,7 @@ TEST(
 
   child->setIsContainerForFixedPositionLayers(true);
   child->setForceRenderSurface(true);
-  grandChild->setFixedToContainerLayerVisibleRect(true);
+  grandChild->setFixedToContainerLayer(true);
   grandChild->setDrawsContent(true);
 
   // Case 1: scrollDelta of 0, 0
@@ -2322,7 +2324,7 @@ TEST(
   CCLayerImpl* grandChild = child->children()[0].get();
 
   child->setIsContainerForFixedPositionLayers(true);
-  grandChild->setFixedToContainerLayerVisibleRect(true);
+  grandChild->setFixedToContainerLayer(true);
 
   // This should not confuse the grandChild. If correct, the grandChild would
   // still be considered fixed to its container (i.e. "child").
@@ -2375,7 +2377,7 @@ TEST(CCLayerTreeHostCommonTest,
   rotationByZ.rotate3d(0, 0, 90);
 
   root->setTransform(rotationByZ);
-  grandChild->setFixedToContainerLayerVisibleRect(true);
+  grandChild->setFixedToContainerLayer(true);
 
   // Case 1: root scrollDelta of 0, 0
   root->setScrollDelta(IntSize(0, 0));

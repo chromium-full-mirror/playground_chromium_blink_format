@@ -188,4 +188,21 @@ void ScrollingCoordinator::setShouldUpdateScrollLayerPositionOnMainThread(
   if (LayerChromium* layer = m_private->scrollLayer())
     layer->setShouldScrollOnMainThread(should);
 }
+
+bool ScrollingCoordinator::supportsFixedPositionLayers() const {
+  return true;
+}
+
+void ScrollingCoordinator::setLayerIsContainerForFixedPositionLayers(
+    GraphicsLayer* layer,
+    bool enable) {
+  if (LayerChromium* platformLayer = layer->platformLayer())
+    platformLayer->setIsContainerForFixedPositionLayers(enable);
+}
+
+void ScrollingCoordinator::setLayerIsFixedToContainerLayer(GraphicsLayer* layer,
+                                                           bool enable) {
+  if (LayerChromium* platformLayer = layer->platformLayer())
+    platformLayer->setFixedToContainerLayer(enable);
+}
 }

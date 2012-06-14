@@ -147,13 +147,10 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
     return m_isContainerForFixedPositionLayers;
   }
 
-  void setFixedToContainerLayerVisibleRect(
-      bool fixedToContainerLayerVisibleRect = true) {
-    m_fixedToContainerLayerVisibleRect = fixedToContainerLayerVisibleRect;
+  void setFixedToContainerLayer(bool fixedToContainerLayer = true) {
+    m_fixedToContainerLayer = fixedToContainerLayer;
   }
-  bool fixedToContainerLayerVisibleRect() const {
-    return m_fixedToContainerLayerVisibleRect;
-  }
+  bool fixedToContainerLayer() const { return m_fixedToContainerLayer; }
 
   void setPreserves3D(bool);
   bool preserves3D() const { return m_preserves3D; }
@@ -403,7 +400,7 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   bool m_isContainerForFixedPositionLayers;
   // This is true if the layer should be fixed to the closest ancestor
   // container.
-  bool m_fixedToContainerLayerVisibleRect;
+  bool m_fixedToContainerLayer;
 
   FloatSize m_scrollDelta;
   IntSize m_sentScrollDelta;
