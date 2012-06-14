@@ -76,7 +76,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   typedef Vector<CCLayerImpl*> CCLayerList;
 
  public:
-  static PassOwnPtr<CCLayerTreeHostImpl> create(const CCLayerTreeSettings&,
+  static PassOwnPtr<CCLayerTreeHostImpl> create(const CCSettings&,
                                                 CCLayerTreeHostImplClient*);
   virtual ~CCLayerTreeHostImpl();
 
@@ -125,9 +125,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   virtual const IntSize& deviceViewportSize() const OVERRIDE {
     return m_deviceViewportSize;
   }
-  virtual const CCLayerTreeSettings& settings() const OVERRIDE {
-    return m_settings;
-  }
+  virtual const CCSettings& settings() const OVERRIDE { return m_settings; }
   virtual void didLoseContext() OVERRIDE;
   virtual void onSwapBuffersComplete() OVERRIDE;
   virtual void setFullRootLayerDamage() OVERRIDE;
@@ -209,7 +207,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   }
 
  protected:
-  CCLayerTreeHostImpl(const CCLayerTreeSettings&, CCLayerTreeHostImplClient*);
+  CCLayerTreeHostImpl(const CCSettings&, CCLayerTreeHostImplClient*);
 
   void animatePageScale(double monotonicTime);
   void animateGestures(double monotonicTime);
@@ -264,7 +262,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   OwnPtr<CCRenderer> m_layerRenderer;
   OwnPtr<CCLayerImpl> m_rootLayerImpl;
   CCLayerImpl* m_scrollLayerImpl;
-  CCLayerTreeSettings m_settings;
+  CCSettings m_settings;
   IntSize m_viewportSize;
   IntSize m_deviceViewportSize;
   bool m_visible;

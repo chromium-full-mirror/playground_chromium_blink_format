@@ -28,12 +28,10 @@
 #include "config.h"
 #include "LayerRendererChromium.h"
 
-#include "CCTestCommon.h"
 #include "FakeWebGraphicsContext3D.h"
 #include "GraphicsContext3D.h"
 #include "GraphicsContext3DPrivate.h"
 #include "WebCompositor.h"
-#include "cc/CCSettings.h"
 #include "cc/CCSingleThreadProxy.h"
 
 #include <gmock/gmock.h>
@@ -41,7 +39,6 @@
 
 using namespace WebCore;
 using namespace WebKit;
-using namespace WebKitTests;
 
 class FrameCountingMemoryAllocationSettingContext
     : public FakeWebGraphicsContext3D {
@@ -94,8 +91,8 @@ class FakeCCRendererClient : public CCRendererClient {
     static IntSize fakeSize;
     return fakeSize;
   }
-  virtual const CCLayerTreeSettings& settings() const OVERRIDE {
-    static CCLayerTreeSettings fakeSettings;
+  virtual const CCSettings& settings() const OVERRIDE {
+    static CCSettings fakeSettings;
     return fakeSettings;
   }
   virtual void didLoseContext() OVERRIDE {}
@@ -169,7 +166,6 @@ class LayerRendererChromiumTest : public testing::Test {
   FrameCountingMemoryAllocationSettingContext& m_mockContext;
   FakeCCRendererClient m_mockClient;
   FakeLayerRendererChromium m_layerRendererChromium;
-  CCScopedSettings m_scopedSettings;
 };
 
 // Test LayerRendererChromium discardFramebuffer functionality:
@@ -392,7 +388,6 @@ class ForbidSynchronousCallContext : public FakeWebGraphicsContext3D {
 // This test isn't using the same fixture as LayerRendererChromiumTest, and you
 // can't mix TEST() and TEST_F() with the same name, hence LRC2.
 TEST(LayerRendererChromiumTest2, initializationDoesNotMakeSynchronousCalls) {
-  CCScopedSettings scopedSettings;
   FakeCCRendererClient mockClient;
   FakeLayerRendererChromium layerRendererChromium(
       &mockClient,
@@ -433,7 +428,6 @@ class LoseContextOnFirstGetContext : public FakeWebGraphicsContext3D {
 
 TEST(LayerRendererChromiumTest2,
      initializationWithQuicklyLostContextDoesNotAssert) {
-  CCScopedSettings scopedSettings;
   FakeCCRendererClient mockClient;
   FakeLayerRendererChromium layerRendererChromium(
       &mockClient,

@@ -161,7 +161,7 @@ TEST(TreeSynchronizerTest, syncNullTree) {
 TEST(TreeSynchronizerTest, syncSimpleTreeFromEmpty) {
   DebugScopedSetImplThread impl;
 
-  CCLayerTreeSettings settings;
+  CCSettings settings;
   OwnPtr<CCLayerTreeHostImpl> hostImpl =
       CCLayerTreeHostImpl::create(settings, 0);
 
@@ -182,7 +182,7 @@ TEST(TreeSynchronizerTest, syncSimpleTreeReusingLayers) {
   DebugScopedSetImplThread impl;
   Vector<int> ccLayerDestructionList;
 
-  CCLayerTreeSettings settings;
+  CCSettings settings;
   OwnPtr<CCLayerTreeHostImpl> hostImpl =
       CCLayerTreeHostImpl::create(settings, 0);
 
@@ -220,7 +220,7 @@ TEST(TreeSynchronizerTest, syncSimpleTreeAndTrackStackingOrderChange) {
   DebugScopedSetImplThread impl;
   Vector<int> ccLayerDestructionList;
 
-  CCLayerTreeSettings settings;
+  CCSettings settings;
   OwnPtr<CCLayerTreeHostImpl> hostImpl =
       CCLayerTreeHostImpl::create(settings, 0);
 
@@ -256,7 +256,7 @@ TEST(TreeSynchronizerTest, syncSimpleTreeAndTrackStackingOrderChange) {
 TEST(TreeSynchronizerTest, syncSimpleTreeAndProperties) {
   DebugScopedSetImplThread impl;
 
-  CCLayerTreeSettings settings;
+  CCSettings settings;
   OwnPtr<CCLayerTreeHostImpl> hostImpl =
       CCLayerTreeHostImpl::create(settings, 0);
 
@@ -297,7 +297,7 @@ TEST(TreeSynchronizerTest, reuseCCLayersAfterStructuralChange) {
   DebugScopedSetImplThread impl;
   Vector<int> ccLayerDestructionList;
 
-  CCLayerTreeSettings settings;
+  CCSettings settings;
   OwnPtr<CCLayerTreeHostImpl> hostImpl =
       CCLayerTreeHostImpl::create(settings, 0);
 
@@ -354,7 +354,7 @@ TEST(TreeSynchronizerTest, syncSimpleTreeThenDestroy) {
   DebugScopedSetImplThread impl;
   Vector<int> ccLayerDestructionList;
 
-  CCLayerTreeSettings settings;
+  CCSettings settings;
   OwnPtr<CCLayerTreeHostImpl> hostImpl =
       CCLayerTreeHostImpl::create(settings, 0);
 
@@ -395,7 +395,7 @@ TEST(TreeSynchronizerTest, syncSimpleTreeThenDestroy) {
 TEST(TreeSynchronizerTest, syncMaskReplicaAndReplicaMaskLayers) {
   DebugScopedSetImplThread impl;
 
-  CCLayerTreeSettings settings;
+  CCSettings settings;
   OwnPtr<CCLayerTreeHostImpl> hostImpl =
       CCLayerTreeHostImpl::create(settings, 0);
 
@@ -449,7 +449,7 @@ TEST(TreeSynchronizerTest, syncMaskReplicaAndReplicaMaskLayers) {
 TEST(TreeSynchronizerTest, synchronizeAnimations) {
   DebugScopedSetImplThread impl;
 
-  CCLayerTreeSettings settings;
+  CCSettings settings;
   OwnPtr<CCLayerTreeHostImpl> hostImpl =
       CCLayerTreeHostImpl::create(settings, 0);
 

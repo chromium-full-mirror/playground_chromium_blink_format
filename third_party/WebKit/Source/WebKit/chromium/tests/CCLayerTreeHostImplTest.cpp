@@ -31,7 +31,6 @@
 
 #include "CCAnimationTestCommon.h"
 #include "CCLayerTestCommon.h"
-#include "CCTestCommon.h"
 #include "FakeWebGraphicsContext3D.h"
 #include "GraphicsContext3DPrivate.h"
 #include "LayerRendererChromium.h"
@@ -40,7 +39,6 @@
 #include "cc/CCLayerTilingData.h"
 #include "cc/CCQuadCuller.h"
 #include "cc/CCScrollbarLayerImpl.h"
-#include "cc/CCSettings.h"
 #include "cc/CCSingleThreadProxy.h"
 #include "cc/CCSolidColorDrawQuad.h"
 #include "cc/CCTextureLayerImpl.h"
@@ -70,7 +68,7 @@ class CCLayerTreeHostImplTest : public testing::Test,
  public:
   CCLayerTreeHostImplTest()
       : m_didRequestCommit(false), m_didRequestRedraw(false) {
-    CCLayerTreeSettings settings;
+    CCSettings settings;
     m_hostImpl = CCLayerTreeHostImpl::create(settings, this);
     m_hostImpl->initializeLayerRenderer(createContext(), UnthrottledUploader);
     m_hostImpl->setViewportSize(IntSize(10, 10));
@@ -95,9 +93,10 @@ class CCLayerTreeHostImplTest : public testing::Test,
       bool partialSwap,
       PassRefPtr<CCGraphicsContext> graphicsContext,
       PassOwnPtr<CCLayerImpl> rootPtr) {
-    CCSettings::setPartialSwapEnabled(partialSwap);
+    CCSettings settings;
 
-    CCLayerTreeSettings settings;
+    settings.partialSwapEnabled = partialSwap;
+
     OwnPtr<CCLayerTreeHostImpl> myHostImpl =
         CCLayerTreeHostImpl::create(settings, this);
 
@@ -166,7 +165,6 @@ class CCLayerTreeHostImplTest : public testing::Test,
   OwnPtr<CCLayerTreeHostImpl> m_hostImpl;
   bool m_didRequestCommit;
   bool m_didRequestRedraw;
-  CCScopedSettings m_scopedSettings;
 };
 
 TEST_F(CCLayerTreeHostImplTest, scrollDeltaNoLayers) {
@@ -1178,8 +1176,8 @@ TEST_F(CCLayerTreeHostImplTest, partialSwapReceivesDamageRect) {
 
   // This test creates its own CCLayerTreeHostImpl, so
   // that we can force partial swap enabled.
-  CCLayerTreeSettings settings;
-  CCSettings::setPartialSwapEnabled(true);
+  CCSettings settings;
+  settings.partialSwapEnabled = true;
   OwnPtr<CCLayerTreeHostImpl> layerTreeHostImpl =
       CCLayerTreeHostImpl::create(settings, this);
   layerTreeHostImpl->initializeLayerRenderer(ccContext, UnthrottledUploader);
@@ -1438,14 +1436,13 @@ class PartialSwapContext : public FakeWebGraphicsContext3D {
 static PassOwnPtr<CCLayerTreeHostImpl> setupLayersForOpacity(
     bool partialSwap,
     CCLayerTreeHostImplClient* client) {
-  CCSettings::setPartialSwapEnabled(partialSwap);
+  CCSettings settings;
+  settings.partialSwapEnabled = partialSwap;
 
   RefPtr<CCGraphicsContext> context = CCGraphicsContext::create3D(
       GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
           adoptPtr(new PartialSwapContext()),
           GraphicsContext3D::RenderDirectlyToHostWindow));
-
-  CCLayerTreeSettings settings;
   OwnPtr<CCLayerTreeHostImpl> myHostImpl =
       CCLayerTreeHostImpl::create(settings, client);
   myHostImpl->initializeLayerRenderer(context.release(), UnthrottledUploader);
@@ -1555,8 +1552,8 @@ TEST_F(CCLayerTreeHostImplTest, contributingLayerEmptyScissorNoPartialSwap) {
 }
 
 TEST_F(CCLayerTreeHostImplTest, didDrawNotCalledOnScissoredLayer) {
-  CCLayerTreeSettings settings;
-  CCSettings::setPartialSwapEnabled(true);
+  CCSettings settings;
+  settings.partialSwapEnabled = true;
 
   RefPtr<CCGraphicsContext> context = CCGraphicsContext::create3D(
       GraphicsContext3DPrivate::createGraphicsContextFromWebContext(

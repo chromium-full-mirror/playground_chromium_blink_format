@@ -39,7 +39,7 @@ class CCFrameRateCounter;
 class CCLayerTreeHostImpl;
 class GraphicsContext;
 class ManagedTexture;
-struct CCLayerTreeSettings;
+struct CCSettings;
 
 // Class that handles drawing of composited render layers using GL.
 class CCHeadsUpDisplay {
@@ -54,7 +54,7 @@ class CCHeadsUpDisplay {
 
   void setFontAtlas(PassOwnPtr<CCFontAtlas>);
 
-  bool enabled(const CCLayerTreeSettings&) const;
+  bool enabled(const CCSettings&) const;
   void draw(CCLayerTreeHostImpl*);
 
  private:
@@ -62,7 +62,7 @@ class CCHeadsUpDisplay {
 
   void drawHudContents(GraphicsContext*,
                        CCLayerTreeHostImpl*,
-                       const CCLayerTreeSettings&,
+                       const CCSettings&,
                        const IntSize& hudSize);
   void drawFPSCounter(GraphicsContext*,
                       CCFrameRateCounter*,
@@ -73,12 +73,10 @@ class CCHeadsUpDisplay {
                           int top,
                           int width,
                           int height);
-  void drawDebugRects(GraphicsContext*,
-                      CCDebugRectHistory*,
-                      const CCLayerTreeSettings&);
+  void drawDebugRects(GraphicsContext*, CCDebugRectHistory*, const CCSettings&);
 
-  bool showPlatformLayerTree(const CCLayerTreeSettings&) const;
-  bool showDebugRects(const CCLayerTreeSettings&) const;
+  bool showPlatformLayerTree(const CCSettings&) const;
+  bool showDebugRects(const CCSettings&) const;
 
   OwnPtr<ManagedTexture> m_hudTexture;
   OwnPtr<CCFontAtlas> m_fontAtlas;

@@ -52,18 +52,16 @@ void CCHeadsUpDisplay::setFontAtlas(PassOwnPtr<CCFontAtlas> fontAtlas) {
   m_fontAtlas = fontAtlas;
 }
 
-bool CCHeadsUpDisplay::enabled(const CCLayerTreeSettings& settings) const {
+bool CCHeadsUpDisplay::enabled(const CCSettings& settings) const {
   return showPlatformLayerTree(settings) || settings.showFPSCounter ||
          showDebugRects(settings);
 }
 
-bool CCHeadsUpDisplay::showPlatformLayerTree(
-    const CCLayerTreeSettings& settings) const {
+bool CCHeadsUpDisplay::showPlatformLayerTree(const CCSettings& settings) const {
   return settings.showPlatformLayerTree;
 }
 
-bool CCHeadsUpDisplay::showDebugRects(
-    const CCLayerTreeSettings& settings) const {
+bool CCHeadsUpDisplay::showDebugRects(const CCSettings& settings) const {
   return settings.showPaintRects || settings.showPropertyChangedRects ||
          settings.showSurfaceDamageRects;
 }
@@ -78,7 +76,7 @@ void CCHeadsUpDisplay::draw(CCLayerTreeHostImpl* layerTreeHostImpl) {
   if (!m_hudTexture)
     m_hudTexture = ManagedTexture::create(layerRenderer->implTextureManager());
 
-  const CCLayerTreeSettings& settings = layerTreeHostImpl->settings();
+  const CCSettings& settings = layerTreeHostImpl->settings();
   // Use a fullscreen texture only if we need to...
   IntSize hudSize;
   if (showPlatformLayerTree(settings) || showDebugRects(settings)) {
@@ -144,7 +142,7 @@ void CCHeadsUpDisplay::draw(CCLayerTreeHostImpl* layerTreeHostImpl) {
 
 void CCHeadsUpDisplay::drawHudContents(GraphicsContext* context,
                                        CCLayerTreeHostImpl* layerTreeHostImpl,
-                                       const CCLayerTreeSettings& settings,
+                                       const CCSettings& settings,
                                        const IntSize& hudSize) {
   if (showPlatformLayerTree(settings)) {
     context->setFillColor(Color(0, 0, 0, 192), ColorSpaceDeviceRGB);
@@ -251,7 +249,7 @@ void CCHeadsUpDisplay::drawFPSCounterText(GraphicsContext* context,
 
 void CCHeadsUpDisplay::drawDebugRects(GraphicsContext* context,
                                       CCDebugRectHistory* debugRectHistory,
-                                      const CCLayerTreeSettings& settings) {
+                                      const CCSettings& settings) {
   const Vector<CCDebugRect>& debugRects = debugRectHistory->debugRects();
   for (size_t i = 0; i < debugRects.size(); ++i) {
     if (debugRects[i].type == PaintRectType) {

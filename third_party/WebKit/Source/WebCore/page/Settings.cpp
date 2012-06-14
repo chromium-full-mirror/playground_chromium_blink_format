@@ -283,6 +283,8 @@ Settings::Settings(Page* page)
       m_shouldDisplayTextDescriptions(false)
 #endif
       ,
+      m_perTileDrawingEnabled(false),
+      m_partialSwapEnabled(false),
       m_scrollingCoordinatorEnabled(false),
       m_notificationsEnabled(true),
       m_needsIsLoadingInAPISenseQuirk(false)
@@ -291,6 +293,7 @@ Settings::Settings(Page* page)
       m_touchEventEmulationEnabled(false)
 #endif
       ,
+      m_threadedAnimationEnabled(false),
       m_shouldRespectImageOrientation(false),
       m_wantsBalancedSetDefersLoadingBehavior(false),
       m_requestAnimationFrameEnabled(true),

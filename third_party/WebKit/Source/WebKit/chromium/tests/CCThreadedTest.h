@@ -143,7 +143,7 @@ class CCThreadedTest : public testing::Test, public TestHooks {
 
   virtual void runTest(bool threaded);
 
-  WebCore::CCLayerTreeSettings m_settings;
+  WebCore::CCSettings m_settings;
   OwnPtr<MockCCLayerTreeHostClient> m_client;
   OwnPtr<WebCore::CCLayerTreeHost> m_layerTreeHost;
 
@@ -172,7 +172,7 @@ class MockLayerTreeHostImpl : public WebCore::CCLayerTreeHostImpl {
  public:
   static PassOwnPtr<MockLayerTreeHostImpl> create(
       TestHooks*,
-      const WebCore::CCLayerTreeSettings&,
+      const WebCore::CCSettings&,
       WebCore::CCLayerTreeHostImplClient*);
 
   virtual void beginCommit();
@@ -190,7 +190,7 @@ class MockLayerTreeHostImpl : public WebCore::CCLayerTreeHostImpl {
 
  private:
   MockLayerTreeHostImpl(TestHooks*,
-                        const WebCore::CCLayerTreeSettings&,
+                        const WebCore::CCSettings&,
                         WebCore::CCLayerTreeHostImplClient*);
 
   TestHooks* m_testHooks;

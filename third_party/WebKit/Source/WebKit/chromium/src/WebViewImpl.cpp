@@ -147,7 +147,6 @@
 #include "WebViewClient.h"
 #include "WheelEvent.h"
 #include "cc/CCProxy.h"
-#include "cc/CCSettings.h"
 #include "painting/GraphicsContextBuilder.h"
 #include "platform/WebKitPlatformSupport.h"
 #include "platform/WebString.h"
@@ -3457,6 +3456,13 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
     layerTreeViewSettings.showPaintRects = settingsImpl()->showPaintRects();
     layerTreeViewSettings.forceSoftwareCompositing =
         settings()->forceSoftwareCompositing();
+
+    layerTreeViewSettings.perTilePainting =
+        page()->settings()->perTileDrawingEnabled();
+    layerTreeViewSettings.partialSwapEnabled =
+        page()->settings()->partialSwapEnabled();
+    layerTreeViewSettings.threadedAnimationEnabled =
+        page()->settings()->threadedAnimationEnabled();
 
     layerTreeViewSettings.defaultTileSize = settingsImpl()->defaultTileSize();
     layerTreeViewSettings.maxUntiledLayerSize =
