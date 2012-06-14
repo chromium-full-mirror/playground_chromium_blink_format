@@ -185,6 +185,7 @@ class WebFrameImpl : public WebFrame, public RefCounted<WebFrameImpl> {
   virtual void enableContinuousSpellChecking(bool);
   virtual bool isContinuousSpellCheckingEnabled() const;
   virtual void requestTextChecking(const WebElement&);
+  virtual void replaceMisspelledRange(const WebString&);
   virtual bool hasSelection() const;
   virtual WebRange selectionRange() const;
   virtual WebString selectionAsText() const;
