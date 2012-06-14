@@ -88,6 +88,7 @@ class APIObject : public ThreadSafeRefCounted<APIObject> {
     TypeGrammarDetail,
     TypeIconDatabase,
     TypeInspector,
+    TypeIntentData,
     TypeKeyValueStorageManager,
     TypeMediaCacheManager,
     TypeNavigationData,
