@@ -46,6 +46,8 @@
 
 namespace WebCore {
 
+class DOMStringList;
+
 enum ParameterDefaultPolicy { DefaultIsUndefined, DefaultIsNullString };
 
 #define MAYBE_MISSING_PARAMETER(exec, index, policy)                       \
@@ -350,6 +352,10 @@ JSC::JSValue jsArray(JSC::ExecState* exec,
 
   return JSC::constructArray(exec, globalObject, list);
 }
+
+JSC::JSValue jsArray(JSC::ExecState*,
+                     JSDOMGlobalObject*,
+                     PassRefPtr<DOMStringList>);
 
 template <>
 inline JSC::JSValue jsArray(JSC::ExecState* exec,
