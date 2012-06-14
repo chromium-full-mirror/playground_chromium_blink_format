@@ -161,6 +161,11 @@ typedef void (*WKPageDidReceiveIntentForFrameCallback)(WKPageRef page,
                                                        WKFrameRef frame,
                                                        WKIntentDataRef intent,
                                                        const void* clientInfo);
+typedef void (*WKPageRegisterIntentServiceForFrameCallback)(
+    WKPageRef page,
+    WKFrameRef frame,
+    WKIntentServiceInfoRef serviceInfo,
+    const void* clientInfo);
 
 // Deprecated
 typedef void (*WKPageDidFailToInitializePluginCallback_deprecatedForUseWithV0)(
@@ -224,6 +229,7 @@ struct WKPageLoaderClient {
 
   // Version 2
   WKPageDidReceiveIntentForFrameCallback didReceiveIntentForFrame;
+  WKPageRegisterIntentServiceForFrameCallback registerIntentServiceForFrame;
 };
 typedef struct WKPageLoaderClient WKPageLoaderClient;
 

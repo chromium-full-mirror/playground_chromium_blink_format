@@ -160,6 +160,10 @@ class WebGestureEvent;
 struct IntentData;
 #endif
 
+#if ENABLE(WEB_INTENTS_TAG)
+struct IntentServiceInfo;
+#endif
+
 typedef GenericCallback<WKStringRef, StringImpl*> StringCallback;
 typedef GenericCallback<WKSerializedScriptValueRef, WebSerializedScriptValue*>
     ScriptValueCallback;
@@ -886,6 +890,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
 #if ENABLE(WEB_INTENTS)
   void didReceiveIntentForFrame(uint64_t frameID, const IntentData&);
+#endif
+#if ENABLE(WEB_INTENTS_TAG)
+  void registerIntentServiceForFrame(uint64_t frameID,
+                                     const IntentServiceInfo&);
 #endif
 
   void decidePolicyForNavigationAction(uint64_t frameID,
