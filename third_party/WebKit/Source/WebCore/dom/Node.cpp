@@ -928,30 +928,6 @@ unsigned Node::nodeIndex() const {
   return count;
 }
 
-static void removeNodeListCacheIfPossible(Node* node, NodeRareData* data) {
-  if (!data->nodeLists()->isEmpty())
-    return;
-  data->clearNodeLists();
-  node->treeScope()->removeNodeListCache();
-}
-
-// FIXME: Move this function to Document
-void Node::registerDynamicSubtreeNodeList(DynamicSubtreeNodeList* list) {
-  ASSERT(isDocumentNode());
-  NodeRareData* data = ensureRareData();
-  data->ensureNodeLists(this)->m_listsInvalidatedAtDocument.add(list);
-}
-
-// FIXME: Move this function to Document
-void Node::unregisterDynamicSubtreeNodeList(DynamicSubtreeNodeList* list) {
-  ASSERT(isDocumentNode());
-  ASSERT(hasRareData());
-  ASSERT(rareData()->nodeLists());
-  NodeRareData* data = rareData();
-  data->nodeLists()->m_listsInvalidatedAtDocument.remove(list);
-  removeNodeListCacheIfPossible(this, data);
-}
-
 void Node::invalidateNodeListsCacheAfterAttributeChanged(
     const QualifiedName& attrName,
     Element* attributeOwnerElement) {
@@ -986,6 +962,11 @@ void Node::invalidateNodeListsCacheAfterAttributeChanged(
       (attrName != idAttr || !attributeOwnerElement->isFormControlElement()))
     return;
 
+  if (document()->hasRareData()) {
+    if (NodeListsNodeData* nodeLists = document()->rareData()->nodeLists())
+      nodeLists->invalidateCachesForDocument();
+  }
+
   if (!treeScope()->hasNodeListCaches())
     return;
 
@@ -1004,6 +985,11 @@ void Node::invalidateNodeListsCacheAfterAttributeChanged(
 void Node::invalidateNodeListsCacheAfterChildrenChanged() {
   if (hasRareData())
     rareData()->clearChildNodeListCache();
+
+  if (document()->hasRareData()) {
+    if (NodeListsNodeData* nodeLists = document()->rareData()->nodeLists())
+      nodeLists->invalidateCachesForDocument();
+  }
 
   if (!treeScope()->hasNodeListCaches())
     return;
@@ -2352,15 +2338,16 @@ void NodeListsNodeData::invalidateCaches() {
   invalidateCachesThatDependOnAttributes();
 }
 
-void NodeListsNodeData::invalidateCachesThatDependOnAttributes() {
-  // Used by labels and region node lists on document.
+void NodeListsNodeData::invalidateCachesForDocument() {
   NodeListsNodeData::NodeListSet::iterator end =
       m_listsInvalidatedAtDocument.end();
   for (NodeListsNodeData::NodeListSet::iterator it =
            m_listsInvalidatedAtDocument.begin();
        it != end; ++it)
     (*it)->invalidateCache();
+}
 
+void NodeListsNodeData::invalidateCachesThatDependOnAttributes() {
   ClassNodeListCache::iterator classCacheEnd = m_classNodeListCache.end();
   for (ClassNodeListCache::iterator it = m_classNodeListCache.begin();
        it != classCacheEnd; ++it)
@@ -2969,7 +2956,7 @@ PassRefPtr<RadioNodeList> Node::radioNodeList(const AtomicString& name) {
   if (!result.isNewEntry)
     return PassRefPtr<RadioNodeList>(result.iterator->second);
 
-  RefPtr<RadioNodeList> list = RadioNodeList::create(name, toElement(this));
+  RefPtr<RadioNodeList> list = RadioNodeList::create(toElement(this), name);
   result.iterator->second = list.get();
   return list.release();
 }
@@ -2982,18 +2969,6 @@ void Node::removeCachedRadioNodeList(RadioNodeList* list,
   NodeListsNodeData* data = rareData()->nodeLists();
   ASSERT_UNUSED(list, list == data->m_radioNodeListCache.get(name));
   data->m_radioNodeListCache.remove(name);
-}
-
-void Node::resetCachedRadioNodeListRootNode() {
-  ASSERT(hasTagName(formTag));
-  if (!hasRareData() || !rareData()->nodeLists())
-    return;
-
-  NodeListsNodeData::RadioNodeListCache cache =
-      rareData()->nodeLists()->m_radioNodeListCache;
-  for (NodeListsNodeData::RadioNodeListCache::iterator it = cache.begin();
-       it != cache.end(); ++it)
-    it->second->setRootElement(toElement(this));
 }
 
 // It's important not to inline removedLastRef, because we don't want to inline

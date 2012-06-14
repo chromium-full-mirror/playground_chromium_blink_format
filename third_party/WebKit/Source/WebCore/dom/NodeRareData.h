@@ -84,6 +84,7 @@ struct NodeListsNodeData {
   }
 
   void invalidateCaches();
+  void invalidateCachesForDocument();
   void invalidateCachesThatDependOnAttributes();
 
   bool isEmpty() const;

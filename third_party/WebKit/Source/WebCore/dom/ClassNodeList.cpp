@@ -42,7 +42,7 @@ ClassNodeList::ClassNodeList(PassRefPtr<Node> rootNode,
       m_originalClassNames(classNames) {}
 
 ClassNodeList::~ClassNodeList() {
-  rootNode()->removeCachedClassNodeList(this, m_originalClassNames);
+  node()->removeCachedClassNodeList(this, m_originalClassNames);
 }
 
 bool ClassNodeList::nodeMatches(Element* testNode) const {

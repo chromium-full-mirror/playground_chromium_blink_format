@@ -35,7 +35,7 @@ NameNodeList::NameNodeList(PassRefPtr<Node> rootNode, const String& name)
     : DynamicSubtreeNodeList(rootNode), m_nodeName(name) {}
 
 NameNodeList::~NameNodeList() {
-  rootNode()->removeCachedNameNodeList(this, m_nodeName);
+  node()->removeCachedNameNodeList(this, m_nodeName);
 }
 
 bool NameNodeList::nodeMatches(Element* testNode) const {

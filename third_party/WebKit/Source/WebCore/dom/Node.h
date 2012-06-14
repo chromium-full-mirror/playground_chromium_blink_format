@@ -630,8 +630,6 @@ class Node : public EventTarget,
   void showTreeForThisAcrossFrame() const;
 #endif
 
-  void registerDynamicSubtreeNodeList(DynamicSubtreeNodeList*);
-  void unregisterDynamicSubtreeNodeList(DynamicSubtreeNodeList*);
   void invalidateNodeListsCacheAfterAttributeChanged(
       const QualifiedName&,
       Element* attributeOwnerElement);

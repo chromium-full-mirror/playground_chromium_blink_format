@@ -40,9 +40,9 @@ TagNodeList::TagNodeList(PassRefPtr<Node> rootNode,
 
 TagNodeList::~TagNodeList() {
   if (m_namespaceURI == starAtom)
-    rootNode()->removeCachedTagNodeList(this, m_localName);
+    node()->removeCachedTagNodeList(this, m_localName);
   else
-    rootNode()->removeCachedTagNodeList(
+    node()->removeCachedTagNodeList(
         this, QualifiedName(nullAtom, m_localName, m_namespaceURI));
 }
 
