@@ -34,7 +34,7 @@ class HTMLButtonElement : public HTMLFormControlElement {
                                               Document*,
                                               HTMLFormElement*);
 
-  void setType(const String&);
+  void setType(const AtomicString&);
 
   String value() const;
 

@@ -56,7 +56,7 @@ PassRefPtr<HTMLButtonElement> HTMLButtonElement::create(
   return adoptRef(new HTMLButtonElement(tagName, document, form));
 }
 
-void HTMLButtonElement::setType(const String& type) {
+void HTMLButtonElement::setType(const AtomicString& type) {
   setAttribute(typeAttr, type);
 }
 
