@@ -122,6 +122,7 @@ class WorkerThreadableWebSocketChannel
                           ClosingHandshakeCompletionStatus,
                           unsigned short code,
                           const String& reason) OVERRIDE;
+    virtual void didReceiveMessageError() OVERRIDE;
 
    private:
     Peer(PassRefPtr<ThreadableWebSocketChannelClientWrapper>,

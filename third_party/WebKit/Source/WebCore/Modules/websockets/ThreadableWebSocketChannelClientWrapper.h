@@ -97,6 +97,7 @@ class ThreadableWebSocketChannelClientWrapper
                 WebSocketChannelClient::ClosingHandshakeCompletionStatus,
                 unsigned short code,
                 const String& reason);
+  void didReceiveMessageError();
 
   void suspend();
   void resume();
@@ -133,6 +134,9 @@ class ThreadableWebSocketChannelClientWrapper
       unsigned short code,
       const String& reason);
   static void processPendingTasksCallback(
+      ScriptExecutionContext*,
+      PassRefPtr<ThreadableWebSocketChannelClientWrapper>);
+  static void didReceiveMessageErrorCallback(
       ScriptExecutionContext*,
       PassRefPtr<ThreadableWebSocketChannelClientWrapper>);
 

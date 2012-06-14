@@ -391,6 +391,21 @@ void WorkerThreadableWebSocketChannel::Peer::didClose(
       m_taskMode);
 }
 
+static void workerContextDidReceiveMessageError(
+    ScriptExecutionContext* context,
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper) {
+  ASSERT_UNUSED(context, context->isWorkerContext());
+  workerClientWrapper->didReceiveMessageError();
+}
+
+void WorkerThreadableWebSocketChannel::Peer::didReceiveMessageError() {
+  ASSERT(isMainThread());
+  m_loaderProxy.postTaskForModeToWorkerContext(
+      createCallbackTask(&workerContextDidReceiveMessageError,
+                         m_workerClientWrapper),
+      m_taskMode);
+}
+
 WorkerThreadableWebSocketChannel::Bridge::Bridge(
     PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
     PassRefPtr<WorkerContext> workerContext,
