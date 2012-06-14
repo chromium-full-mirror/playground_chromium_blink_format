@@ -666,9 +666,10 @@ void LayoutTestController::syncLocalStorage() {
 }
 
 void LayoutTestController::setDomainRelaxationForbiddenForURLScheme(
-    bool,
-    JSStringRef) {
-  notImplemented();
+    bool forbidden,
+    JSStringRef scheme) {
+  DumpRenderTreeSupportEfl::setDomainRelaxationForbiddenForURLScheme(
+      forbidden, WTF::String(scheme->ustring().impl()));
 }
 
 void LayoutTestController::goBack() {

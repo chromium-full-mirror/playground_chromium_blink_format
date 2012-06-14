@@ -51,6 +51,7 @@
 #include <PrintContext.h>
 #include <RenderTreeAsText.h>
 #include <ResourceLoadScheduler.h>
+#include <SchemeRegistry.h>
 #include <ScriptValue.h>
 #include <Settings.h>
 #include <TextIterator.h>
@@ -908,4 +909,11 @@ bool DumpRenderTreeSupportEfl::selectedRange(Evas_Object* ewkView,
   *length = WebCore::TextIterator::rangeLength(testRange.get());
 
   return true;
+}
+
+void DumpRenderTreeSupportEfl::setDomainRelaxationForbiddenForURLScheme(
+    bool forbidden,
+    const String& scheme) {
+  WebCore::SchemeRegistry::setDomainRelaxationForbiddenForURLScheme(forbidden,
+                                                                    scheme);
 }
