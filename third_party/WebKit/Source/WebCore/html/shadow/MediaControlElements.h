@@ -407,12 +407,14 @@ class MediaControlVolumeSliderElement : public MediaControlInputElement {
 
   virtual void defaultEventHandler(Event*);
   void setVolume(float);
+  void setClearMutedOnUserInteraction(bool);
 
  protected:
   MediaControlVolumeSliderElement(Document*);
 
  private:
   virtual const AtomicString& shadowPseudoId() const;
+  bool m_clearMutedOnUserInteraction;
 };
 
 // ----------------------------
