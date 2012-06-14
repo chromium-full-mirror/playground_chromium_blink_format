@@ -56,6 +56,9 @@ const size_t DOMFileSystemBase::persistentPathPrefixLength =
 const char DOMFileSystemBase::temporaryPathPrefix[] = "temporary";
 const size_t DOMFileSystemBase::temporaryPathPrefixLength =
     sizeof(DOMFileSystemBase::temporaryPathPrefix) - 1;
+const char DOMFileSystemBase::isolatedPathPrefix[] = "isolated";
+const size_t DOMFileSystemBase::isolatedPathPrefixLength =
+    sizeof(DOMFileSystemBase::isolatedPathPrefix) - 1;
 
 DOMFileSystemBase::DOMFileSystemBase(
     ScriptExecutionContext* context,
