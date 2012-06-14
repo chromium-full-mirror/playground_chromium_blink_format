@@ -380,6 +380,20 @@ static CFCachedURLResponseRef willCacheResponse(
     const void* clientInfo) {
   ResourceHandle* handle =
       static_cast<ResourceHandle*>(const_cast<void*>(clientInfo));
+  CFURLResponseRef wrappedResponse =
+      CFCachedURLResponseGetWrappedResponse(cachedResponse);
+
+  // Workaround for <rdar://problem/6300990> Caching does not respect Vary HTTP
+  // header.
+  // FIXME: WebCore cache has issues with Vary, too (bug 58797, bug 71509).
+  if (CFHTTPMessageRef httpResponse =
+          CFURLResponseGetHTTPResponse(wrappedResponse)) {
+    ASSERT(CFHTTPMessageIsHeaderComplete(httpResponse));
+    RetainPtr<CFStringRef> varyValue =
+        adoptCF(CFHTTPMessageCopyHeaderFieldValue(httpResponse, CFSTR("Vary")));
+    if (varyValue)
+      return 0;
+  }
 
 #if PLATFORM(WIN)
   if (handle->client() &&
@@ -404,14 +418,12 @@ static CFCachedURLResponseRef willCacheResponse(
     RetainPtr<CFArrayRef> receiverData(
         AdoptCF, CFCachedURLResponseCopyReceiverDataArray(cachedResponse));
     cachedResponse = CFCachedURLResponseCreateWithDataArray(
-        kCFAllocatorDefault,
-        CFCachedURLResponseGetWrappedResponse(cachedResponse),
-        receiverData.get(), CFCachedURLResponseGetUserInfo(cachedResponse),
+        kCFAllocatorDefault, wrappedResponse, receiverData.get(),
+        CFCachedURLResponseGetUserInfo(cachedResponse),
         static_cast<CFURLCacheStoragePolicy>(policy));
 #else
     cachedResponse = CFCachedURLResponseCreateWithUserInfo(
-        kCFAllocatorDefault,
-        CFCachedURLResponseGetWrappedResponse(cachedResponse),
+        kCFAllocatorDefault, wrappedResponse,
         CFCachedURLResponseGetReceiverData(cachedResponse),
         CFCachedURLResponseGetUserInfo(cachedResponse),
         static_cast<CFURLCacheStoragePolicy>(policy));
