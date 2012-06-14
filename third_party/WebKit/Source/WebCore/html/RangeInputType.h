@@ -46,9 +46,9 @@ class RangeInputType : public InputType {
   virtual bool isRangeControl() const OVERRIDE;
   virtual const AtomicString& formControlType() const OVERRIDE;
   virtual double valueAsDouble() const OVERRIDE;
-  virtual void setValueAsInputNumber(const InputNumber&,
-                                     TextFieldEventBehavior,
-                                     ExceptionCode&) const OVERRIDE;
+  virtual void setValueAsDecimal(const Decimal&,
+                                 TextFieldEventBehavior,
+                                 ExceptionCode&) const OVERRIDE;
   virtual bool supportsRequired() const OVERRIDE;
   virtual StepRange createStepRange(AnyStepHandling) const OVERRIDE;
   virtual bool isSteppable() const OVERRIDE;
@@ -57,9 +57,8 @@ class RangeInputType : public InputType {
   virtual RenderObject* createRenderer(RenderArena*,
                                        RenderStyle*) const OVERRIDE;
   virtual void createShadowSubtree() OVERRIDE;
-  virtual InputNumber parseToNumber(const String&,
-                                    const InputNumber&) const OVERRIDE;
-  virtual String serialize(const InputNumber&) const OVERRIDE;
+  virtual Decimal parseToNumber(const String&, const Decimal&) const OVERRIDE;
+  virtual String serialize(const Decimal&) const OVERRIDE;
   virtual void accessKeyAction(bool sendMouseEvents) OVERRIDE;
   virtual void minOrMaxAttributeChanged() OVERRIDE;
   virtual void setValue(const String&,

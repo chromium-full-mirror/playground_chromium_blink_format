@@ -71,15 +71,15 @@ StepRange DateInputType::createStepRange(
       (dateDefaultStep, dateDefaultStepBase, dateStepScaleFactor,
        StepRange::ParsedStepValueShouldBeInteger));
 
-  const InputNumber stepBase =
+  const Decimal stepBase =
       parseToNumber(element()->fastGetAttribute(minAttr), 0);
-  const InputNumber minimum =
+  const Decimal minimum =
       parseToNumber(element()->fastGetAttribute(minAttr),
-                    convertDoubleToInputNumber(DateComponents::minimumDate()));
-  const InputNumber maximum =
+                    Decimal::fromDouble(DateComponents::minimumDate()));
+  const Decimal maximum =
       parseToNumber(element()->fastGetAttribute(maxAttr),
-                    convertDoubleToInputNumber(DateComponents::maximumDate()));
-  const InputNumber step = StepRange::parseStep(
+                    Decimal::fromDouble(DateComponents::maximumDate()));
+  const Decimal step = StepRange::parseStep(
       anyStepHandling, stepDescription, element()->fastGetAttribute(stepAttr));
   return StepRange(stepBase, minimum, maximum, step, stepDescription);
 }

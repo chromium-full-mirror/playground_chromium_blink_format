@@ -61,7 +61,7 @@ DateComponents::Type TimeInputType::dateType() const {
   return DateComponents::Time;
 }
 
-InputNumber TimeInputType::defaultValueForStepUp() const {
+Decimal TimeInputType::defaultValueForStepUp() const {
   double current = currentTimeMS();
   double utcOffset = calculateUTCOffset();
   double dstOffset = calculateDSTOffset(current, utcOffset);
@@ -72,7 +72,7 @@ InputNumber TimeInputType::defaultValueForStepUp() const {
   date.setMillisecondsSinceMidnight(current);
   double milliseconds = date.millisecondsSinceEpoch();
   ASSERT(isfinite(milliseconds));
-  return convertDoubleToInputNumber(milliseconds);
+  return Decimal::fromDouble(milliseconds);
 }
 
 StepRange TimeInputType::createStepRange(
@@ -82,15 +82,15 @@ StepRange TimeInputType::createStepRange(
       (timeDefaultStep, timeDefaultStepBase, timeStepScaleFactor,
        StepRange::ScaledStepValueShouldBeInteger));
 
-  const InputNumber stepBase =
+  const Decimal stepBase =
       parseToNumber(element()->fastGetAttribute(minAttr), 0);
-  const InputNumber minimum =
+  const Decimal minimum =
       parseToNumber(element()->fastGetAttribute(minAttr),
-                    convertDoubleToInputNumber(DateComponents::minimumTime()));
-  const InputNumber maximum =
+                    Decimal::fromDouble(DateComponents::minimumTime()));
+  const Decimal maximum =
       parseToNumber(element()->fastGetAttribute(maxAttr),
-                    convertDoubleToInputNumber(DateComponents::maximumTime()));
-  const InputNumber step = StepRange::parseStep(
+                    Decimal::fromDouble(DateComponents::maximumTime()));
+  const Decimal step = StepRange::parseStep(
       anyStepHandling, stepDescription, element()->fastGetAttribute(stepAttr));
   return StepRange(stepBase, minimum, maximum, step, stepDescription);
 }

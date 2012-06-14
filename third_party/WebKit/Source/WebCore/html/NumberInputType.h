@@ -46,9 +46,9 @@ class NumberInputType : public TextFieldInputType {
   virtual void setValueAsDouble(double,
                                 TextFieldEventBehavior,
                                 ExceptionCode&) const OVERRIDE;
-  virtual void setValueAsInputNumber(const InputNumber&,
-                                     TextFieldEventBehavior,
-                                     ExceptionCode&) const OVERRIDE;
+  virtual void setValueAsDecimal(const Decimal&,
+                                 TextFieldEventBehavior,
+                                 ExceptionCode&) const OVERRIDE;
   virtual bool typeMismatchFor(const String&) const OVERRIDE;
   virtual bool typeMismatch() const OVERRIDE;
   virtual bool sizeShouldIncludeDecoration(int defaultSize,
@@ -57,9 +57,8 @@ class NumberInputType : public TextFieldInputType {
   virtual StepRange createStepRange(AnyStepHandling) const OVERRIDE;
   virtual void handleKeydownEvent(KeyboardEvent*) OVERRIDE;
   virtual void handleWheelEvent(WheelEvent*) OVERRIDE;
-  virtual InputNumber parseToNumber(const String&,
-                                    const InputNumber&) const OVERRIDE;
-  virtual String serialize(const InputNumber&) const OVERRIDE;
+  virtual Decimal parseToNumber(const String&, const Decimal&) const OVERRIDE;
+  virtual String serialize(const Decimal&) const OVERRIDE;
   virtual void handleBlurEvent() OVERRIDE;
   virtual String localizeValue(const String&) const OVERRIDE;
   virtual String visibleValue() const OVERRIDE;

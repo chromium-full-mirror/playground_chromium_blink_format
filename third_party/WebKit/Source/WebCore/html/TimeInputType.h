@@ -46,7 +46,7 @@ class TimeInputType : public BaseDateAndTimeInputType {
       : BaseDateAndTimeInputType(element) {}
   virtual const AtomicString& formControlType() const OVERRIDE;
   virtual DateComponents::Type dateType() const OVERRIDE;
-  virtual InputNumber defaultValueForStepUp() const OVERRIDE;
+  virtual Decimal defaultValueForStepUp() const OVERRIDE;
   virtual StepRange createStepRange(AnyStepHandling) const OVERRIDE;
   virtual bool parseToDateComponentsInternal(const UChar*,
                                              unsigned length,

@@ -63,8 +63,8 @@ double BaseDateAndTimeInputType::valueAsDouble() const {
   return parseToDouble(element()->value());
 }
 
-void BaseDateAndTimeInputType::setValueAsInputNumber(
-    const InputNumber& newValue,
+void BaseDateAndTimeInputType::setValueAsDecimal(
+    const Decimal& newValue,
     TextFieldEventBehavior eventBehavior,
     ExceptionCode&) const {
   element()->setValue(serialize(newValue), eventBehavior);
@@ -78,12 +78,12 @@ bool BaseDateAndTimeInputType::typeMismatch() const {
   return typeMismatchFor(element()->value());
 }
 
-InputNumber BaseDateAndTimeInputType::defaultValueForStepUp() const {
+Decimal BaseDateAndTimeInputType::defaultValueForStepUp() const {
   double ms = currentTimeMS();
   double utcOffset = calculateUTCOffset();
   double dstOffset = calculateDSTOffset(ms, utcOffset);
   int offset = static_cast<int>((utcOffset + dstOffset) / msPerMinute);
-  return convertDoubleToInputNumber(ms + (offset * msPerMinute));
+  return Decimal::fromDouble(ms + (offset * msPerMinute));
 }
 
 bool BaseDateAndTimeInputType::isSteppable() const {
@@ -111,11 +111,11 @@ double BaseDateAndTimeInputType::parseToDouble(const String& source) const {
   return msec;
 }
 
-InputNumber BaseDateAndTimeInputType::parseToNumber(
+Decimal BaseDateAndTimeInputType::parseToNumber(
     const String& source,
-    const InputNumber& defaultValue) const {
+    const Decimal& defaultValue) const {
   const double doubleValue = parseToDouble(source);
-  return isfinite(doubleValue) ? convertDoubleToInputNumber(doubleValue)
+  return isfinite(doubleValue) ? Decimal::fromDouble(doubleValue)
                                : defaultValue;
 }
 
@@ -131,18 +131,18 @@ bool BaseDateAndTimeInputType::parseToDateComponents(
                                        out);
 }
 
-String BaseDateAndTimeInputType::serialize(const InputNumber& value) const {
+String BaseDateAndTimeInputType::serialize(const Decimal& value) const {
   if (!value.isFinite())
     return String();
   DateComponents date;
-  if (!setMillisecondToDateComponents(convertInputNumberToDouble(value), &date))
+  if (!setMillisecondToDateComponents(value.toDouble(), &date))
     return String();
   return serializeWithComponents(date);
 }
 
 String BaseDateAndTimeInputType::serializeWithComponents(
     const DateComponents& date) const {
-  InputNumber step;
+  Decimal step;
   if (!element()->getAllowedValueStep(&step))
     return date.toString();
   if (step.remainder(msecPerMinute).isZero())
@@ -153,7 +153,7 @@ String BaseDateAndTimeInputType::serializeWithComponents(
 }
 
 String BaseDateAndTimeInputType::serializeWithMilliseconds(double value) const {
-  return serialize(convertDoubleToInputNumber(value));
+  return serialize(Decimal::fromDouble(value));
 }
 
 String BaseDateAndTimeInputType::localizeValue(
