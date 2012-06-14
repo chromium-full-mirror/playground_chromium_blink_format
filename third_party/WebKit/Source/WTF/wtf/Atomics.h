@@ -256,6 +256,23 @@ inline bool weakCompareAndSwapUIntPtr(volatile uintptr_t* location,
                             reinterpret_cast<void*>(newValue));
 }
 
+#if CPU(ARM_THUMB2)
+
+inline void memoryBarrierAfterLock() {
+  asm volatile("dmb" ::: "memory");
+}
+
+inline void memoryBarrierBeforeUnlock() {
+  asm volatile("dmb" ::: "memory");
+}
+
+#else
+
+inline void memoryBarrierAfterLock() {}
+inline void memoryBarrierBeforeUnlock() {}
+
+#endif
+
 }  // namespace WTF
 
 #if USE(LOCKFREE_THREADSAFEREFCOUNTED)
