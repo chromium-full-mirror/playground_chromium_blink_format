@@ -49,6 +49,9 @@ WKHitTestResultCopyLinkLabel(WKHitTestResultRef hitTestResult);
 WK_EXPORT WKStringRef
 WKHitTestResultCopyLinkTitle(WKHitTestResultRef hitTestResult);
 
+WK_EXPORT bool WKHitTestResultIsContentEditable(
+    WKHitTestResultRef hitTestResult);
+
 #ifdef __cplusplus
 }
 #endif

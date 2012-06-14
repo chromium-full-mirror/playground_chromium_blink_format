@@ -48,6 +48,7 @@ class WebHitTestResult : public APIObject {
     String absoluteMediaURL;
     String linkLabel;
     String linkTitle;
+    bool isContentEditable;
 
     Data() {}
 
@@ -57,7 +58,8 @@ class WebHitTestResult : public APIObject {
           absoluteLinkURL(hitTestResult.absoluteLinkURL().string()),
           absoluteMediaURL(hitTestResult.absoluteMediaURL().string()),
           linkLabel(hitTestResult.textContent()),
-          linkTitle(hitTestResult.titleDisplayString()) {}
+          linkTitle(hitTestResult.titleDisplayString()),
+          isContentEditable(hitTestResult.isContentEditable()) {}
 
     void encode(CoreIPC::ArgumentEncoder*) const;
     static bool decode(CoreIPC::ArgumentDecoder*, WebHitTestResult::Data&);
@@ -72,6 +74,8 @@ class WebHitTestResult : public APIObject {
 
   String linkLabel() const { return m_data.linkLabel; }
   String linkTitle() const { return m_data.linkTitle; }
+
+  bool isContentEditable() const { return m_data.isContentEditable; }
 
  private:
   explicit WebHitTestResult(const WebHitTestResult::Data& hitTestResultData)
