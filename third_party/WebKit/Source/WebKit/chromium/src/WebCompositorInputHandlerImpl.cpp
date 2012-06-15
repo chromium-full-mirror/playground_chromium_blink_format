@@ -199,7 +199,7 @@ WebCompositorInputHandlerImpl::handleInputEventInternal(
         // event to the main thread. Change back to DropEvent once we have
         // synchronization bugs sorted out.
         return DidNotHandle;
-      case CCInputHandlerClient::ScrollFailed:
+      case CCInputHandlerClient::ScrollOnMainThread:
         return DidNotHandle;
     }
   } else if (event.type == WebInputEvent::GestureScrollBegin) {
@@ -218,7 +218,7 @@ WebCompositorInputHandlerImpl::handleInputEventInternal(
       case CCInputHandlerClient::ScrollStarted:
         m_gestureScrollStarted = true;
         return DidHandle;
-      case CCInputHandlerClient::ScrollFailed:
+      case CCInputHandlerClient::ScrollOnMainThread:
         return DidNotHandle;
       case CCInputHandlerClient::ScrollIgnored:
         return DropEvent;
@@ -306,9 +306,10 @@ WebCompositorInputHandlerImpl::handleGestureFling(
       m_inputHandlerClient->scheduleAnimation();
       return DidHandle;
     }
-    case CCInputHandlerClient::ScrollFailed: {
-      TRACE_EVENT_INSTANT0(
-          "cc", "WebCompositorInputHandlerImpl::handleGestureFling::failed");
+    case CCInputHandlerClient::ScrollOnMainThread: {
+      TRACE_EVENT_INSTANT0("cc",
+                           "WebCompositorInputHandlerImpl::handleGestureFling::"
+                           "scrollOnMainThread");
       return DidNotHandle;
     }
     case CCInputHandlerClient::ScrollIgnored: {
