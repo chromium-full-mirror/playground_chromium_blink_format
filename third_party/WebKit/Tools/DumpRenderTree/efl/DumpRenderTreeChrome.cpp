@@ -507,6 +507,9 @@ void DumpRenderTreeChrome::onFrameTitleChanged(void*,
     printf("WebView updated the title for history URL \"%s\" to \"%s\".\n",
            ewk_frame_uri_get(frame),
            (titleText && titleText->string) ? titleText->string : "");
+
+  gLayoutTestController->setTitleTextDirection(
+      titleText->direction == EWK_TEXT_DIRECTION_LEFT_TO_RIGHT ? "ltr" : "rtl");
 }
 
 void DumpRenderTreeChrome::onDocumentLoadFinished(void*,

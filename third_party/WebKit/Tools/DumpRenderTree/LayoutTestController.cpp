@@ -96,7 +96,8 @@ LayoutTestController::LayoutTestController(const std::string& testPathOrURL,
       m_areDesktopNotificationPermissionRequestsIgnored(false),
       m_customFullScreenBehavior(false),
       m_testPathOrURL(testPathOrURL),
-      m_expectedPixelHash(expectedPixelHash) {}
+      m_expectedPixelHash(expectedPixelHash),
+      m_titleTextDirection("ltr") {}
 
 PassRefPtr<LayoutTestController> LayoutTestController::create(
     const std::string& testPathOrURL,
@@ -3211,6 +3212,18 @@ static JSValueRef getPlatformNameCallback(JSContextRef context,
 }
 #endif
 
+static JSValueRef getTitleTextDirectionCallback(JSContextRef context,
+                                                JSObjectRef thisObject,
+                                                JSStringRef propertyName,
+                                                JSValueRef* exception) {
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  JSRetainPtr<JSStringRef> titleDirection(
+      Adopt,
+      JSStringCreateWithUTF8CString(controller->titleTextDirection().c_str()));
+  return JSValueMakeString(context, titleDirection.get());
+}
+
 static bool setGlobalFlagCallback(JSContextRef context,
                                   JSObjectRef thisObject,
                                   JSStringRef propertyName,
@@ -3372,6 +3385,8 @@ JSStaticValue* LayoutTestController::staticValues() {
     {"platformName", getPlatformNameCallback, 0,
      kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
 #endif
+    {"titleTextDirection", getTitleTextDirectionCallback, 0,
+     kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
     {0, 0, 0, 0}
   };
   return staticValues;
