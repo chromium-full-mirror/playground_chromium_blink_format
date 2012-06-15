@@ -818,6 +818,21 @@ class ByteCodeParser {
     return call;
   }
 
+  void addStructureTransitionCheck(JSCell* object, Structure* structure) {
+    // Add a weak JS constant for the object regardless, since the code should
+    // be jettisoned if the object ever dies.
+    NodeIndex objectIndex = cellConstant(object);
+
+    if (object->structure() == structure &&
+        structure->transitionWatchpointSetIsStillValid()) {
+      addToGraph(StructureTransitionWatchpoint, OpInfo(structure), objectIndex);
+      return;
+    }
+
+    addToGraph(CheckStructure, OpInfo(m_graph.addStructureSet(structure)),
+               objectIndex);
+  }
+
   SpeculatedType getPredictionWithoutOSRExit(NodeIndex nodeIndex,
                                              unsigned bytecodeIndex) {
     UNUSED_PARAM(nodeIndex);
@@ -2364,12 +2379,11 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
               CheckStructure,
               OpInfo(m_graph.addStructureSet(methodCallStatus.structure())),
               base);
-          if (methodCallStatus.needsPrototypeCheck())
-            addToGraph(CheckStructure,
-                       OpInfo(m_graph.addStructureSet(
-                           methodCallStatus.prototypeStructure())),
-                       cellConstant(methodCallStatus.prototype()));
-
+          if (methodCallStatus.needsPrototypeCheck()) {
+            addStructureTransitionCheck(methodCallStatus.prototype(),
+                                        methodCallStatus.prototypeStructure());
+            addToGraph(Phantom, base);
+          }
           set(getInstruction[1].u.operand,
               cellConstant(methodCallStatus.function()));
         } else {
@@ -2493,6 +2507,8 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
                          cellConstant(prototype.asCell()));
             }
           }
+          ASSERT(putByIdStatus.oldStructure()
+                     ->transitionWatchpointSetHasBeenInvalidated());
           addToGraph(
               PutStructure,
               OpInfo(m_graph.addStructureTransitionData(StructureTransitionData(

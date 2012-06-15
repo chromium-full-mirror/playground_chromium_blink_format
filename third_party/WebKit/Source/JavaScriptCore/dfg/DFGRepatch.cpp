@@ -856,6 +856,8 @@ static void emitPutTransitionStub(ExecState* exec,
     needToRestoreScratch = true;
   }
 
+  ASSERT(oldStructure->transitionWatchpointSetHasBeenInvalidated());
+
   failureCases.append(stubJit.branchPtr(
       MacroAssembler::NotEqual,
       MacroAssembler::Address(baseGPR, JSCell::structureOffset()),
