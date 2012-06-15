@@ -897,6 +897,7 @@ void RenderThemeBlackBerry::adjustMediaControlStyle(StyleResolver*,
     case MediaVolumeSliderContainerPart:
       style->setWidth(controlsHeight);
       style->setHeight(volumeHeight);
+      style->setBottom(controlsHeight);
       break;
     default:
       break;
