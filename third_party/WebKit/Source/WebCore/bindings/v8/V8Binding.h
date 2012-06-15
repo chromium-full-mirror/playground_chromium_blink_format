@@ -310,6 +310,8 @@ inline v8::Handle<v8::Value> v8Array(const Vector<String>& iterator,
   return array;
 }
 
+v8::Handle<v8::Value> v8Array(PassRefPtr<DOMStringList>, v8::Isolate*);
+
 template <class T>
 Vector<T> toNativeArray(v8::Handle<v8::Value> value) {
   if (!value->IsArray())
