@@ -156,6 +156,10 @@ class WebViewHost : public WebKit::WebViewClient,
       int& offset,
       int& length,
       WebKit::WebVector<WebKit::WebString>* optionalSuggestions);
+  virtual void checkTextOfParagraph(
+      const WebKit::WebString&,
+      WebKit::WebTextCheckingTypeMask,
+      WebKit::WebVector<WebKit::WebTextCheckingResult>*);
   virtual void requestCheckingOfText(const WebKit::WebString&,
                                      WebKit::WebTextCheckingCompletion*);
   virtual WebKit::WebString autoCorrectWord(const WebKit::WebString&);

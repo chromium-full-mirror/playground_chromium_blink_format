@@ -2446,7 +2446,10 @@ void Editor::unappliedSpellCorrection(
 
 void Editor::updateMarkersForWordsAffectedByEditing(
     bool doNotRemoveIfSelectionAtWordBoundary) {
-  if (!m_alternativeTextController->shouldRemoveMarkersUponEditing())
+  if (!m_alternativeTextController->shouldRemoveMarkersUponEditing() &&
+      (!textChecker() ||
+       textChecker()->shouldEraseMarkersAfterChangeSelection(
+           TextCheckingTypeSpelling)))
     return;
 
   // We want to remove the markers from a word if an editing command will change
@@ -2537,10 +2540,10 @@ void Editor::updateMarkersForWordsAffectedByEditing(
         markers[i]);
 
   document->markers()->removeMarkers(
-      wordRange.get(),
-      DocumentMarker::Spelling | DocumentMarker::CorrectionIndicator |
-          DocumentMarker::SpellCheckingExemption |
-          DocumentMarker::DictationAlternatives,
+      wordRange.get(), DocumentMarker::Spelling | DocumentMarker::Grammar |
+                           DocumentMarker::CorrectionIndicator |
+                           DocumentMarker::SpellCheckingExemption |
+                           DocumentMarker::DictationAlternatives,
       DocumentMarkerController::RemovePartiallyOverlappingMarker);
   document->markers()->clearDescriptionOnMarkersIntersectingRange(
       wordRange.get(), DocumentMarker::Replacement);
