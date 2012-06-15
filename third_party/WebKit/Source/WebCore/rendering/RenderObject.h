@@ -527,6 +527,9 @@ class RenderObject : public CachedImageClient {
 #if ENABLE(FULLSCREEN_API)
            && !isRenderFullScreen() && !isRenderFullScreenPlaceholder()
 #endif
+#if ENABLE(MATHML)
+           && !isRenderMathMLBlock()
+#endif
         ;
   }
   bool isAnonymousColumnsBlock() const {

@@ -41,8 +41,11 @@ class RenderMathMLFenced : public RenderMathMLRow {
  private:
   virtual const char* renderName() const { return "RenderMathMLFenced"; }
 
-  PassRefPtr<RenderStyle> createOperatorStyle();
+  RenderMathMLOperator* createMathMLOperator(UChar);
   void makeFences();
+
+  virtual void styleDidChange(StyleDifference,
+                              const RenderStyle* oldStyle) OVERRIDE;
 
   UChar m_open;
   UChar m_close;
