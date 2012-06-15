@@ -760,10 +760,6 @@ LayoutRect RenderText::localCaretRect(InlineBox* inlineBox,
 
   bool rightAligned = false;
   switch (cbStyle->textAlign()) {
-    case TAAUTO:
-    case JUSTIFY:
-      rightAligned = !cbStyle->isLeftToRightDirection();
-      break;
     case RIGHT:
     case WEBKIT_RIGHT:
       rightAligned = true;
@@ -773,6 +769,7 @@ LayoutRect RenderText::localCaretRect(InlineBox* inlineBox,
     case CENTER:
     case WEBKIT_CENTER:
       break;
+    case JUSTIFY:
     case TASTART:
       rightAligned = !cbStyle->isLeftToRightDirection();
       break;

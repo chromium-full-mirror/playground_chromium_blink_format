@@ -2279,7 +2279,7 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
     if (e && e->hasTagName(tableTag) && (style->textAlign() == WEBKIT_LEFT ||
                                          style->textAlign() == WEBKIT_CENTER ||
                                          style->textAlign() == WEBKIT_RIGHT))
-      style->setTextAlign(TAAUTO);
+      style->setTextAlign(TASTART);
 
     // Frames and framesets never honor position:relative or position:absolute.
     // This is necessary to
@@ -2297,9 +2297,11 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
       style->setFloating(NoFloat);
     }
 
-    // Table headers with a text-align of auto will change the text-align to
-    // center.
-    if (e && e->hasTagName(thTag) && style->textAlign() == TAAUTO)
+    // FIXME: We shouldn't be overriding start/-webkit-auto like this. Do it in
+    // html.css instead.
+    // Table headers with a text-align of -webkit-auto will change the
+    // text-align to center.
+    if (e && e->hasTagName(thTag) && style->textAlign() == TASTART)
       style->setTextAlign(CENTER);
 
     if (e && e->hasTagName(legendTag))
