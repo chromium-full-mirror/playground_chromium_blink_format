@@ -301,8 +301,10 @@ void InspectorDebuggerAgent::setBreakpoint(
   String breakpointId = scriptId + ':' + String::number(lineNumber) + ':' +
                         String::number(columnNumber);
   if (m_breakpointIdToDebugServerBreakpointIds.find(breakpointId) !=
-      m_breakpointIdToDebugServerBreakpointIds.end())
+      m_breakpointIdToDebugServerBreakpointIds.end()) {
+    *errorString = "Breakpoint at specified location already exists.";
     return;
+  }
   ScriptBreakpoint breakpoint(lineNumber, columnNumber, condition);
   actualLocation = resolveBreakpoint(breakpointId, scriptId, breakpoint);
   if (actualLocation)
