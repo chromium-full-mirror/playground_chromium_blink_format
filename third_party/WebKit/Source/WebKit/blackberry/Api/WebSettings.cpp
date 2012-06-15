@@ -166,6 +166,9 @@ DEFINE_STATIC_LOCAL(String,
                     WebKitPrivateBrowsingEnabled,
                     ("WebKitPrivateBrowsingEnabled"));
 DEFINE_STATIC_LOCAL(String,
+                    WebKitDeviceSupportsMouse,
+                    ("WebKitDeviceSupportsMouse"));
+DEFINE_STATIC_LOCAL(String,
                     WebKitSansSeriffFontFamily,
                     ("WebKitSansSeriffFontFamily"));
 DEFINE_STATIC_LOCAL(String, WebKitSeriffFontFamily, ("WebKitSeriffFontFamily"));
@@ -339,6 +342,14 @@ bool WebSettings::isPrivateBrowsingEnabled() const {
 
 void WebSettings::setPrivateBrowsingEnabled(bool enabled) {
   m_private->setBoolean(WebKitPrivateBrowsingEnabled, enabled);
+}
+
+bool WebSettings::deviceSupportsMouse() const {
+  return m_private->getBoolean(WebKitDeviceSupportsMouse);
+}
+
+void WebSettings::setDeviceSupportsMouse(bool enabled) {
+  m_private->setBoolean(WebKitDeviceSupportsMouse, enabled);
 }
 
 int WebSettings::defaultFixedFontSize() const {
