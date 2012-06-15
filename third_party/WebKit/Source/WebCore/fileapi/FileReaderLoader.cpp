@@ -80,8 +80,7 @@ void FileReaderLoader::start(ScriptExecutionContext* scriptExecutionContext,
     failed(FileError::SECURITY_ERR);
     return;
   }
-  ThreadableBlobRegistry::registerBlobURL(
-      scriptExecutionContext->securityOrigin(), m_urlForReading, blob->url());
+  ThreadableBlobRegistry::registerBlobURL(m_urlForReading, blob->url());
 
   // Construct and load the request.
   ResourceRequest request(m_urlForReading);
