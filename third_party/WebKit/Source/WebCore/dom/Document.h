@@ -1204,6 +1204,7 @@ class Document : public ContainerNode,
 #endif
 
 #if ENABLE(POINTER_LOCK)
+  void webkitExitPointerLock();
   Element* webkitPointerLockElement() const;
 #endif
 
