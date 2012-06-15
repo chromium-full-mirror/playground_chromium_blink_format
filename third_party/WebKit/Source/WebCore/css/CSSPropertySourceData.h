@@ -86,6 +86,9 @@ struct CSSStyleSourceData : public RefCounted<CSSStyleSourceData> {
   Vector<CSSPropertySourceData> propertyData;
 };
 
+class CSSRuleSourceData;
+typedef Vector<RefPtr<CSSRuleSourceData>> RuleSourceDataList;
+
 struct CSSRuleSourceData : public RefCounted<CSSRuleSourceData> {
   static PassRefPtr<CSSRuleSourceData> create() {
     return adoptRef(new CSSRuleSourceData());

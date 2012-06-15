@@ -62,7 +62,7 @@ typedef String ErrorString;
 
 class InspectorCSSId {
  public:
-  InspectorCSSId() {}
+  InspectorCSSId() : m_ordinal(0) {}
 
   explicit InspectorCSSId(RefPtr<InspectorObject> value) {
     if (!value->getString("styleSheetId", &m_styleSheetId))
@@ -99,7 +99,7 @@ class InspectorCSSId {
 };
 
 struct InspectorStyleProperty {
-  InspectorStyleProperty() {}
+  InspectorStyleProperty() : hasSource(false), disabled(false) {}
 
   InspectorStyleProperty(CSSPropertySourceData sourceData,
                          bool hasSource,
@@ -252,8 +252,6 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
  private:
   friend class InspectorStyle;
 
-  static void fixUnparsedPropertyRanges(CSSRuleSourceData* ruleData,
-                                        const String& styleSheetText);
   static void collectFlatRules(PassRefPtr<CSSRuleList>,
                                Vector<CSSStyleRule*>* result);
   bool ensureText() const;
