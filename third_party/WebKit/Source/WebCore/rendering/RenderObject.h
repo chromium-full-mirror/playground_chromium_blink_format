@@ -177,6 +177,7 @@ class RenderObject : public CachedImageClient {
   RenderObject* nextInPreOrderAfterChildren(
       const RenderObject* stayWithin) const;
   RenderObject* previousInPreOrder() const;
+  RenderObject* previousInPreOrder(const RenderObject* stayWithin) const;
   RenderObject* childAt(unsigned) const;
 
   RenderObject* firstLeafChild() const;
