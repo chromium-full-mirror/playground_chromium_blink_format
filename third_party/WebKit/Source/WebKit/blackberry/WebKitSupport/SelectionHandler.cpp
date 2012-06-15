@@ -161,7 +161,7 @@ static VisiblePosition visiblePositionForPointIgnoringClipping(
   // visiblePositionAtPoint which which passes ignoreClipping=true.
   // See RIM Bug #4315.
   HitTestResult result = frame.eventHandler()->hitTestResultAtPoint(
-      framePoint, false /* allowShadowContent */, true /* ignoreClipping */);
+      framePoint, true /* allowShadowContent */, true /* ignoreClipping */);
 
   Node* node = result.innerNode();
   if (!node || node->document() != frame.document())
