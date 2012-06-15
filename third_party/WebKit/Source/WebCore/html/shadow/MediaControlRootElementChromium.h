@@ -130,6 +130,10 @@ class MediaControlRootElementChromium : public MediaControls {
   MediaControlRootElementChromium(Document*);
 
   virtual void defaultEventHandler(Event*);
+  void hideFullscreenControlsTimerFired(
+      Timer<MediaControlRootElementChromium>*);
+  void startHideFullscreenControlsTimer();
+  void stopHideFullscreenControlsTimer();
 
   virtual const AtomicString& shadowPseudoId() const;
 
@@ -154,7 +158,9 @@ class MediaControlRootElementChromium : public MediaControls {
 #endif
 
   bool m_opaque;
+  Timer<MediaControlRootElementChromium> m_hideFullscreenControlsTimer;
   bool m_isMouseOverControls;
+  bool m_isFullscreen;
 };
 }
 
