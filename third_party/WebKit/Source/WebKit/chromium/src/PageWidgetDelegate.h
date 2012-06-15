@@ -75,12 +75,17 @@ class PageWidgetEventHandler {
 // Common implementation of WebViewImpl and WebPagePopupImpl.
 class PageWidgetDelegate {
  public:
+  enum CanvasBackground {
+    Opaque,
+    Translucent,
+  };
   static void animate(WebCore::Page*, double monotonicFrameBeginTime);
   static void layout(WebCore::Page*);
   static void paint(WebCore::Page*,
                     PageOverlayList*,
                     WebCanvas*,
-                    const WebRect&);
+                    const WebRect&,
+                    CanvasBackground);
   static bool handleInputEvent(WebCore::Page*,
                                PageWidgetEventHandler&,
                                const WebInputEvent&);
