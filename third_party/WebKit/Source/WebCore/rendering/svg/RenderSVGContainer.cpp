@@ -165,11 +165,6 @@ void RenderSVGContainer::addFocusRingRects(Vector<IntRect>& rects,
 }
 
 void RenderSVGContainer::updateCachedBoundaries() {
-  m_objectBoundingBox = FloatRect();
-  m_objectBoundingBoxValid = false;
-  m_strokeBoundingBox = FloatRect();
-  m_repaintBoundingBox = FloatRect();
-
   SVGRenderSupport::computeContainerBoundingBoxes(
       this, m_objectBoundingBox, m_objectBoundingBoxValid, m_strokeBoundingBox,
       m_repaintBoundingBox);
