@@ -679,7 +679,7 @@ void ChromeClientImpl::runOpenPanel(Frame* frame,
 #else
   params.directory = false;
 #endif
-  params.acceptTypes = fileChooser->settings().acceptMIMETypes;
+  params.acceptTypes = fileChooser->settings().acceptTypes();
   params.selectedFiles = fileChooser->settings().selectedFiles;
   if (params.selectedFiles.size() > 0)
     params.initialValue = params.selectedFiles[0];

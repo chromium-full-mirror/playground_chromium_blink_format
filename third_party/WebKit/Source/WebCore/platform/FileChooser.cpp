@@ -90,4 +90,13 @@ void FileChooser::chooseFiles(const Vector<FileChooserFileInfo>& files) {
   if (m_client)
     m_client->filesChosen(files);
 }
+
+Vector<String> FileChooserSettings::acceptTypes() const {
+  Vector<String> acceptTypes;
+  acceptTypes.reserveCapacity(acceptMIMETypes.size() +
+                              acceptFileExtensions.size());
+  acceptTypes.append(acceptMIMETypes);
+  acceptTypes.append(acceptFileExtensions);
+  return acceptTypes;
+}
 }
