@@ -43,13 +43,18 @@ void WebFontRendering::setHinting(SkPaint::Hinting hinting) {
 }
 
 // static
-void WebFontRendering::setAntiAlias(bool isAntiAlias) {
-  FontPlatformData::setAntiAlias(isAntiAlias);
+void WebFontRendering::setAutoHint(bool useAutoHint) {
+  FontPlatformData::setAutoHint(useAutoHint);
 }
 
 // static
-void WebFontRendering::setSubpixelGlyphs(bool isSubpixelGlyphs) {
-  FontPlatformData::setSubpixelRendering(isSubpixelGlyphs);
+void WebFontRendering::setUseBitmaps(bool useBitmaps) {
+  FontPlatformData::setUseBitmaps(useBitmaps);
+}
+
+// static
+void WebFontRendering::setAntiAlias(bool useAntiAlias) {
+  FontPlatformData::setAntiAlias(useAntiAlias);
 }
 
 // static
