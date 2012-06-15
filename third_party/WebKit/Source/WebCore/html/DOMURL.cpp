@@ -82,7 +82,8 @@ String DOMURL::createObjectURL(ScriptExecutionContext* scriptExecutionContext,
   if (publicURL.isEmpty())
     return String();
 
-  ThreadableBlobRegistry::registerBlobURL(publicURL, blob->url());
+  ThreadableBlobRegistry::registerBlobURL(
+      scriptExecutionContext->securityOrigin(), publicURL, blob->url());
   scriptExecutionContext->publicURLManager().blobURLs().add(publicURL.string());
 
   return publicURL.string();
