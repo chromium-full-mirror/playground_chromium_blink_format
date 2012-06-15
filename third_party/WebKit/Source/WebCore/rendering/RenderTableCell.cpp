@@ -193,7 +193,7 @@ void RenderTableCell::layout() {
 }
 
 LayoutUnit RenderTableCell::paddingTop() const {
-  LayoutUnit result = computedCSSPaddingTop();
+  int result = computedCSSPaddingTop();
   if (!isHorizontalWritingMode())
     return result;
   return result + (style()->writingMode() == TopToBottomWritingMode
@@ -202,7 +202,7 @@ LayoutUnit RenderTableCell::paddingTop() const {
 }
 
 LayoutUnit RenderTableCell::paddingBottom() const {
-  LayoutUnit result = computedCSSPaddingBottom();
+  int result = computedCSSPaddingBottom();
   if (!isHorizontalWritingMode())
     return result;
   return result + (style()->writingMode() == TopToBottomWritingMode
@@ -211,7 +211,7 @@ LayoutUnit RenderTableCell::paddingBottom() const {
 }
 
 LayoutUnit RenderTableCell::paddingLeft() const {
-  LayoutUnit result = computedCSSPaddingLeft();
+  int result = computedCSSPaddingLeft();
   if (isHorizontalWritingMode())
     return result;
   return result + (style()->writingMode() == LeftToRightWritingMode
@@ -220,7 +220,7 @@ LayoutUnit RenderTableCell::paddingLeft() const {
 }
 
 LayoutUnit RenderTableCell::paddingRight() const {
-  LayoutUnit result = computedCSSPaddingRight();
+  int result = computedCSSPaddingRight();
   if (isHorizontalWritingMode())
     return result;
   return result + (style()->writingMode() == LeftToRightWritingMode
@@ -229,11 +229,12 @@ LayoutUnit RenderTableCell::paddingRight() const {
 }
 
 LayoutUnit RenderTableCell::paddingBefore() const {
-  return computedCSSPaddingBefore() + intrinsicPaddingBefore();
+  return static_cast<int>(computedCSSPaddingBefore()) +
+         intrinsicPaddingBefore();
 }
 
 LayoutUnit RenderTableCell::paddingAfter() const {
-  return computedCSSPaddingAfter() + intrinsicPaddingAfter();
+  return static_cast<int>(computedCSSPaddingAfter()) + intrinsicPaddingAfter();
 }
 
 void RenderTableCell::setOverrideLogicalContentHeightFromRowHeight(
