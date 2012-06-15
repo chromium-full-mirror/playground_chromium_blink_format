@@ -450,7 +450,7 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
   updateLayerFilters(renderer()->style());
 #endif
 
-  m_owningLayer->updateVisibilityStatus();
+  m_owningLayer->updateDescendantDependentFlags();
 
   // m_graphicsLayer is the corresponding GraphicsLayer for this RenderLayer and
   // its non-compositing
