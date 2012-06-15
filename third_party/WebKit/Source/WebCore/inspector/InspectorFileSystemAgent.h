@@ -46,6 +46,8 @@ class InspectorFrontend;
 class InspectorPageAgent;
 class InspectorState;
 class InstrumentingAgents;
+class ScriptExecutionContext;
+class SecurityOrigin;
 
 class InspectorFileSystemAgent
     : public InspectorBaseAgent<InspectorFileSystemAgent>,
@@ -63,7 +65,6 @@ class InspectorFileSystemAgent
 
   virtual void readDirectory(ErrorString*,
                              int requestId,
-                             const String& frameId,
                              const String& url) OVERRIDE;
 
   virtual void setFrontend(InspectorFrontend*) OVERRIDE;
@@ -74,6 +75,7 @@ class InspectorFileSystemAgent
   InspectorFileSystemAgent(InstrumentingAgents*,
                            InspectorPageAgent*,
                            InspectorState*);
+  ScriptExecutionContext* scriptExecutionContextForOrigin(SecurityOrigin*);
 
   InspectorPageAgent* m_pageAgent;
   RefPtr<FrontendProvider> m_frontendProvider;
