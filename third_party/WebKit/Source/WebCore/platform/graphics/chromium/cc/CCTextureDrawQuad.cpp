@@ -51,4 +51,8 @@ CCTextureDrawQuad::CCTextureDrawQuad(const CCSharedQuadState* sharedQuadState,
       m_premultipliedAlpha(premultipliedAlpha),
       m_uvRect(uvRect),
       m_flipped(flipped) {}
+
+void CCTextureDrawQuad::setNeedsBlending() {
+  m_needsBlending = true;
+}
 }

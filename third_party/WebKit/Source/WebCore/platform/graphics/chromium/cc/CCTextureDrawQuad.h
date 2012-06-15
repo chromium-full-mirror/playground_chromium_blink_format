@@ -47,6 +47,8 @@ class CCTextureDrawQuad : public CCDrawQuad {
   FloatRect uvRect() const { return m_uvRect; }
   bool flipped() const { return m_flipped; }
 
+  void setNeedsBlending();
+
  private:
   CCTextureDrawQuad(const CCSharedQuadState*,
                     const IntRect&,
