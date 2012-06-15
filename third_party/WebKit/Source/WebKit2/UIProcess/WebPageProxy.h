@@ -823,6 +823,11 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void widgetMapped(uint64_t nativeWindowId);
 #endif
 
+  void setSuppressVisibilityUpdates(bool flag) {
+    m_suppressVisibilityUpdates = flag;
+  }
+  bool suppressVisibilityUpdates() { return m_suppressVisibilityUpdates; }
+
  private:
   WebPageProxy(PageClient*,
                PassRefPtr<WebProcessProxy>,
@@ -1439,6 +1444,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   static WKPageDebugPaintFlags s_debugPaintFlags;
 
   bool m_shouldSendEventsSynchronously;
+
+  bool m_suppressVisibilityUpdates;
 
   float m_mediaVolume;
 
