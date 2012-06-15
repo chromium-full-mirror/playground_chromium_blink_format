@@ -143,6 +143,8 @@ class IDBIndex : public RefCounted<IDBIndex> {
                                 PassRefPtr<IDBKey>,
                                 ExceptionCode&);
 
+  void markDeleted() { m_deleted = true; }
+
  private:
   IDBIndex(PassRefPtr<IDBIndexBackendInterface>,
            IDBObjectStore*,
@@ -151,6 +153,7 @@ class IDBIndex : public RefCounted<IDBIndex> {
   RefPtr<IDBIndexBackendInterface> m_backend;
   RefPtr<IDBObjectStore> m_objectStore;
   RefPtr<IDBTransaction> m_transaction;
+  bool m_deleted;
 };
 
 }  // namespace WebCore

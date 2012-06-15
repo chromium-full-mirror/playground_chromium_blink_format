@@ -164,6 +164,7 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
                                PassRefPtr<IDBKey>,
                                ExceptionCode&);
 
+  void markDeleted() { m_deleted = true; }
   void transactionFinished();
 
  private:
@@ -172,6 +173,7 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
 
   RefPtr<IDBObjectStoreBackendInterface> m_backend;
   RefPtr<IDBTransaction> m_transaction;
+  bool m_deleted;
 
   typedef HashMap<String, RefPtr<IDBIndex>> IDBIndexMap;
   IDBIndexMap m_indexMap;

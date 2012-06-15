@@ -47,7 +47,7 @@ static const unsigned short defaultDirection = IDBCursor::NEXT;
 IDBObjectStore::IDBObjectStore(
     PassRefPtr<IDBObjectStoreBackendInterface> idbObjectStore,
     IDBTransaction* transaction)
-    : m_backend(idbObjectStore), m_transaction(transaction) {
+    : m_backend(idbObjectStore), m_transaction(transaction), m_deleted(false) {
   ASSERT(m_backend);
   ASSERT(m_transaction);
   // We pass a reference to this object before it can be adopted.
@@ -102,6 +102,11 @@ PassRefPtr<IDBRequest> IDBObjectStore::get(ScriptExecutionContext* context,
                                            PassRefPtr<IDBKey> key,
                                            ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::get");
+  if (m_deleted) {
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    return 0;
+  }
+
   if (!key || (key->type() == IDBKey::InvalidType)) {
     ec = IDBDatabaseException::DATA_ERR;
     return 0;
@@ -119,6 +124,10 @@ PassRefPtr<IDBRequest> IDBObjectStore::add(
     PassRefPtr<IDBKey> key,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::add");
+  if (m_deleted) {
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    return 0;
+  }
   if (m_transaction->isReadOnly()) {
     ec = IDBDatabaseException::READ_ONLY_ERR;
     return 0;
@@ -153,6 +162,10 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
     PassRefPtr<IDBKey> key,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::put");
+  if (m_deleted) {
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    return 0;
+  }
   if (m_transaction->isReadOnly()) {
     ec = IDBDatabaseException::READ_ONLY_ERR;
     return 0;
@@ -186,6 +199,10 @@ PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
     PassRefPtr<IDBKeyRange> keyRange,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::delete");
+  if (m_deleted) {
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    return 0;
+  }
   if (m_transaction->isReadOnly()) {
     ec = IDBDatabaseException::READ_ONLY_ERR;
     return 0;
@@ -211,6 +228,10 @@ PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
     PassRefPtr<IDBKey> key,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::delete");
+  if (m_deleted) {
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    return 0;
+  }
   if (m_transaction->isReadOnly()) {
     ec = IDBDatabaseException::READ_ONLY_ERR;
     return 0;
@@ -234,6 +255,10 @@ PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
 PassRefPtr<IDBRequest> IDBObjectStore::clear(ScriptExecutionContext* context,
                                              ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::clear");
+  if (m_deleted) {
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    return 0;
+  }
   if (m_transaction->isReadOnly()) {
     ec = IDBDatabaseException::READ_ONLY_ERR;
     return 0;
@@ -273,6 +298,11 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
                                                  const Dictionary& options,
                                                  ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::createIndex");
+  if (!m_transaction->isVersionChange() || m_deleted) {
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    return 0;
+  }
+
   if (!keyPath.isValid()) {
     ec = IDBDatabaseException::IDB_SYNTAX_ERR;
     return 0;
@@ -293,17 +323,23 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
       name, keyPath, unique, multiEntry, m_transaction->backend(), ec);
   ASSERT(!indexBackend != !ec);  // If we didn't get an index, we should have
                                  // gotten an exception code. And vice versa.
-  if (!indexBackend)
+  if (ec)
     return 0;
+
   RefPtr<IDBIndex> index =
       IDBIndex::create(indexBackend.release(), this, m_transaction.get());
   m_indexMap.set(name, index);
+
   return index.release();
 }
 
 PassRefPtr<IDBIndex> IDBObjectStore::index(const String& name,
                                            ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::index");
+  if (m_deleted) {
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    return 0;
+  }
   if (m_transaction->isFinished()) {
     ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
     return 0;
@@ -316,7 +352,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::index(const String& name,
   RefPtr<IDBIndexBackendInterface> indexBackend = m_backend->index(name, ec);
   ASSERT(!indexBackend != !ec);  // If we didn't get an index, we should have
                                  // gotten an exception code. And vice versa.
-  if (!indexBackend)
+  if (ec)
     return 0;
 
   RefPtr<IDBIndex> index =
@@ -326,7 +362,19 @@ PassRefPtr<IDBIndex> IDBObjectStore::index(const String& name,
 }
 
 void IDBObjectStore::deleteIndex(const String& name, ExceptionCode& ec) {
+  if (!m_transaction->isVersionChange() || m_deleted) {
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    return;
+  }
+
   m_backend->deleteIndex(name, m_transaction->backend(), ec);
+  if (!ec) {
+    IDBIndexMap::iterator it = m_indexMap.find(name);
+    if (it != m_indexMap.end()) {
+      it->second->markDeleted();
+      m_indexMap.remove(name);
+    }
+  }
 }
 
 PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
@@ -335,6 +383,10 @@ PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
     const String& directionString,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::openCursor");
+  if (m_deleted) {
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    return 0;
+  }
   unsigned short direction = IDBCursor::stringToDirection(directionString, ec);
   if (ec)
     return 0;
@@ -397,6 +449,10 @@ PassRefPtr<IDBRequest> IDBObjectStore::count(ScriptExecutionContext* context,
                                              PassRefPtr<IDBKeyRange> range,
                                              ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::count");
+  if (m_deleted) {
+    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    return 0;
+  }
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_backend->count(range, request, m_transaction->backend(), ec);
