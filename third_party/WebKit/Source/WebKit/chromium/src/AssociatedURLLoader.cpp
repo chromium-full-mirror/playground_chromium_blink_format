@@ -236,7 +236,9 @@ void AssociatedURLLoader::ClientAdapter::didReceiveResponse(
   HTTPResponseHeaderValidator validator(
       m_options.crossOriginRequestPolicy ==
       WebURLLoaderOptions::CrossOriginRequestPolicyUseAccessControl);
-  validatedResponse.visitHTTPHeaderFields(&validator);
+  if (!m_options.exposeAllResponseHeaders)
+    validatedResponse.visitHTTPHeaderFields(&validator);
+
   // If there are blocked headers, copy the response so we can remove them.
   const HTTPHeaderSet& blockedHeaders = validator.blockedHeaders();
   if (!blockedHeaders.isEmpty()) {

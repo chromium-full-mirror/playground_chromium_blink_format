@@ -45,6 +45,7 @@ struct WebURLLoaderOptions {
         sniffContent(false),
         allowCredentials(false),
         forcePreflight(false),
+        exposeAllResponseHeaders(false),
         crossOriginRequestPolicy(CrossOriginRequestPolicyDeny) {}
 
   bool untrustedHTTP;  // Whether to validate the method and headers as if this
@@ -54,6 +55,9 @@ struct WebURLLoaderOptions {
                           // the request.
   bool forcePreflight;  // If policy is to use access control, whether to force
                         // a preflight for GET, HEAD, and POST requests.
+  bool exposeAllResponseHeaders;  // If policy is to use access control, whether
+                                  // to expose non-whitelisted response headers
+                                  // to the client.
   CrossOriginRequestPolicy crossOriginRequestPolicy;
 };
 
