@@ -31,83 +31,47 @@
 #include "config.h"
 #include "WebFontRendering.h"
 
+#include "FontPlatformData.h"
+
 #if OS(LINUX)
 #include "WebFontInfo.h"
 #endif
 
-namespace {
-
-SkPaint::Hinting skiaHinting = SkPaint::kNormal_Hinting;
-bool useSkiaAutoHint = true;
-bool useSkiaBitmaps = true;
-bool useSkiaAntiAlias = true;
-bool useSkiaSubpixelRendering = false;
-bool useSkiaSubpixelPositioning = false;
-}
+using WebCore::FontPlatformData;
 
 namespace WebKit {
 
 // static
 void WebFontRendering::setHinting(SkPaint::Hinting hinting) {
-  skiaHinting = hinting;
-}
-
-// static
-SkPaint::Hinting WebFontRendering::hinting() {
-  return skiaHinting;
+  FontPlatformData::setHinting(hinting);
 }
 
 // static
 void WebFontRendering::setAutoHint(bool useAutoHint) {
-  useSkiaAutoHint = useAutoHint;
-}
-
-// static
-bool WebFontRendering::autoHint() {
-  return useSkiaAutoHint;
+  FontPlatformData::setAutoHint(useAutoHint);
 }
 
 // static
 void WebFontRendering::setUseBitmaps(bool useBitmaps) {
-  useSkiaBitmaps = useBitmaps;
-}
-
-// static
-bool WebFontRendering::useBitmaps() {
-  return useSkiaBitmaps;
+  FontPlatformData::setUseBitmaps(useBitmaps);
 }
 
 // static
 void WebFontRendering::setAntiAlias(bool useAntiAlias) {
-  useSkiaAntiAlias = useAntiAlias;
-}
-
-// static
-bool WebFontRendering::antiAlias() {
-  return useSkiaAntiAlias;
+  FontPlatformData::setAntiAlias(useAntiAlias);
 }
 
 // static
 void WebFontRendering::setSubpixelRendering(bool useSubpixelRendering) {
-  useSkiaSubpixelRendering = useSubpixelRendering;
-}
-
-// static
-bool WebFontRendering::subpixelRendering() {
-  return useSkiaSubpixelRendering;
+  FontPlatformData::setSubpixelRendering(useSubpixelRendering);
 }
 
 // static
 void WebFontRendering::setSubpixelPositioning(bool useSubpixelPositioning) {
-  useSkiaSubpixelPositioning = useSubpixelPositioning;
+  FontPlatformData::setSubpixelPositioning(useSubpixelPositioning);
 #if OS(LINUX)
   WebFontInfo::setSubpixelPositioning(useSubpixelPositioning);
 #endif
-}
-
-// static
-bool WebFontRendering::subpixelPositioning() {
-  return useSkiaSubpixelPositioning;
 }
 
 // static

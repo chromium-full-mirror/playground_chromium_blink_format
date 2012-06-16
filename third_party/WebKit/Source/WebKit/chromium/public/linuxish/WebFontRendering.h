@@ -31,7 +31,7 @@
 #ifndef WebFontRendering_h
 #define WebFontRendering_h
 
-#include "platform/WebCommon.h"
+#include "../platform/WebCommon.h"
 #include <SkFontHost.h>
 #include <SkPaint.h>
 
@@ -40,8 +40,6 @@ namespace WebKit {
 class WebFontRendering {
  public:
   // Set global font renderering preferences.
-  // Whether they work on particular platform depends on the implementation of
-  // Skia on the platform.
 
   WEBKIT_EXPORT static void setHinting(SkPaint::Hinting);
   WEBKIT_EXPORT static void setAutoHint(bool);
@@ -51,15 +49,6 @@ class WebFontRendering {
   WEBKIT_EXPORT static void setSubpixelPositioning(bool);
   WEBKIT_EXPORT static void setLCDOrder(SkFontHost::LCDOrder);
   WEBKIT_EXPORT static void setLCDOrientation(SkFontHost::LCDOrientation);
-
-#if WEBKIT_IMPLEMENTATION
-  static SkPaint::Hinting hinting();
-  static bool autoHint();
-  static bool useBitmaps();
-  static bool antiAlias();
-  static bool subpixelRendering();
-  static bool subpixelPositioning();
-#endif
 };
 
 }  // namespace WebKit
