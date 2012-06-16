@@ -51,7 +51,6 @@ void GraphicsLayerTextureMapper::notifyChange(
 }
 
 void GraphicsLayerTextureMapper::didSynchronize() {
-  m_syncQueued = false;
   m_changeMask = 0;
   m_needsDisplay = false;
   m_needsDisplayRect = IntRect();
