@@ -939,7 +939,7 @@ void WebPage::sendViewportAttributesChanged() {
 
   ViewportAttributes attr = computeViewportAttributes(
       m_page->viewportArguments(), minimumLayoutFallbackWidth, deviceWidth,
-      deviceHeight, static_cast<int>(160 * settings->devicePixelRatio()),
+      deviceHeight, static_cast<int>(160 * m_page->deviceScaleFactor()),
       m_viewportSize);
 
   setResizesToContentsUsingLayoutSize(
@@ -2099,8 +2099,6 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getUInt32ValueForKey(WebPreferencesKey::defaultFixedFontSizeKey()));
   settings->setLayoutFallbackWidth(
       store.getUInt32ValueForKey(WebPreferencesKey::layoutFallbackWidthKey()));
-  settings->setDevicePixelRatio(
-      store.getDoubleValueForKey(WebPreferencesKey::devicePixelRatioKey()));
   settings->setDeviceWidth(
       store.getUInt32ValueForKey(WebPreferencesKey::deviceWidthKey()));
   settings->setDeviceHeight(

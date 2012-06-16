@@ -221,9 +221,8 @@ namespace WebKit {
                                                                               bool,                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \
                                                                               true)
 
-#define FOR_EACH_WEBKIT_DOUBLE_PREFERENCE(macro)                 \
-  macro(DevicePixelRatio, devicePixelRatio, Double, double, 1.0) \
-      macro(PDFScaleFactor, pdfScaleFactor, Double, double, 0)
+#define FOR_EACH_WEBKIT_DOUBLE_PREFERENCE(macro) \
+  macro(PDFScaleFactor, pdfScaleFactor, Double, double, 0)
 
 #if PLATFORM(WIN)
 #define DEFAULT_WEBKIT_FONT_SMOOTHING_LEVEL FontSmoothingLevelWindows
