@@ -90,8 +90,7 @@ struct CCLayerTreeSettings {
         refreshRate(0),
         maxPartialTextureUpdates(std::numeric_limits<size_t>::max()),
         defaultTileSize(IntSize(256, 256)),
-        maxUntiledLayerSize(IntSize(512, 512)),
-        deviceScaleFactor(1) {}
+        maxUntiledLayerSize(IntSize(512, 512)) {}
 
   bool acceleratePainting;
   bool forceSoftwareCompositing;
@@ -104,7 +103,6 @@ struct CCLayerTreeSettings {
   size_t maxPartialTextureUpdates;
   IntSize defaultTileSize;
   IntSize maxUntiledLayerSize;
-  float deviceScaleFactor;
 };
 
 // Provides information on an Impl's rendering capabilities back to the
@@ -264,6 +262,9 @@ class CCLayerTreeHost : public RateLimiterClient {
   bool requestPartialTextureUpdate();
   void deleteTextureAfterCommit(PassOwnPtr<ManagedTexture>);
 
+  void setDeviceScaleFactor(float);
+  float deviceScaleFactor() const { return m_deviceScaleFactor; }
+
  protected:
   CCLayerTreeHost(CCLayerTreeHostClient*, const CCLayerTreeSettings&);
   bool initialize();
@@ -315,6 +316,7 @@ class CCLayerTreeHost : public RateLimiterClient {
 
   IntSize m_viewportSize;
   IntSize m_deviceViewportSize;
+  float m_deviceScaleFactor;
 
   bool m_visible;
 
