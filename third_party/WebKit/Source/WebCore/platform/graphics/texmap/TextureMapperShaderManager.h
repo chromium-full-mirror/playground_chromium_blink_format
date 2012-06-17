@@ -99,6 +99,7 @@ class StandardFilterProgram : public RefCounted<StandardFilterProgram> {
 
     struct {
       GLuint radius;
+      GLuint gaussianKernel;
     } blur;
 
     struct {
@@ -106,6 +107,7 @@ class StandardFilterProgram : public RefCounted<StandardFilterProgram> {
       GLuint color;
       GLuint offset;
       GLuint contentTexture;
+      GLuint gaussianKernel;
     } shadow;
   } m_uniformLocations;
 };
