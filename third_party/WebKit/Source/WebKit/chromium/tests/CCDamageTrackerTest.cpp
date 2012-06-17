@@ -1038,8 +1038,7 @@ TEST_F(CCDamageTrackerTest, verifyDamageForMask) {
 
   // Then test the property change.
   clearDamageForAllSurfaces(root.get());
-  maskLayer->setStackingOrderChanged(true);
-
+  maskLayer->setOpacity(0.5);
   emulateDrawingOneFrame(root.get());
   childDamageRect =
       child->renderSurface()->damageTracker()->currentDamageRect();
@@ -1111,7 +1110,7 @@ TEST_F(CCDamageTrackerTest, verifyDamageForReplicaMask) {
   // CASE 1: a property change on the mask should damage only the reflected
   // region on the target surface.
   clearDamageForAllSurfaces(root.get());
-  replicaMaskLayer->setStackingOrderChanged(true);
+  replicaMaskLayer->setOpacity(0.6f);
   emulateDrawingOneFrame(root.get());
 
   FloatRect grandChildDamageRect =
@@ -1184,8 +1183,7 @@ TEST_F(CCDamageTrackerTest, verifyDamageForReplicaMaskWithAnchor) {
   // A property change on the replicaMask should damage the reflected region on
   // the target surface.
   clearDamageForAllSurfaces(root.get());
-  replicaMaskLayer->setStackingOrderChanged(true);
-
+  replicaMaskLayer->setOpacity(0.6f);
   emulateDrawingOneFrame(root.get());
 
   FloatRect childDamageRect =
