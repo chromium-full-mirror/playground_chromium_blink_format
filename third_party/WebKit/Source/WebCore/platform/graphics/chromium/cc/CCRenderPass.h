@@ -80,7 +80,7 @@ class CCRenderPass {
     m_hasTransparentBackground = transparent;
   }
 
- private:
+ protected:
   explicit CCRenderPass(CCRenderSurface*);
 
   CCRenderSurface* m_targetSurface;
