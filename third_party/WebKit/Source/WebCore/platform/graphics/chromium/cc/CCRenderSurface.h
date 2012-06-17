@@ -53,9 +53,10 @@ class CCRenderSurface {
   explicit CCRenderSurface(CCLayerImpl*);
   ~CCRenderSurface();
 
-  bool prepareContentsTexture(LayerRendererChromium*);
+  virtual bool prepareContentsTexture(LayerRendererChromium*);
   void releaseContentsTexture();
   bool hasValidContentsTexture() const;
+  virtual bool hasCachedContentsTexture() const;
 
   bool prepareBackgroundTexture(LayerRendererChromium*);
   void releaseBackgroundTexture();
@@ -168,6 +169,8 @@ class CCRenderSurface {
     m_scissorRect = scissorRect;
   }
   const IntRect& scissorRect() const { return m_scissorRect; }
+
+  virtual bool contentsChanged() const;
 
   void setContentRect(const IntRect&);
   const IntRect& contentRect() const { return m_contentRect; }

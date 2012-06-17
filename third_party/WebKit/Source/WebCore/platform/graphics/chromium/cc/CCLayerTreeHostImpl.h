@@ -103,6 +103,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
 
   struct FrameData {
     CCRenderPassList renderPasses;
+    CCRenderPassList skippedPasses;
     CCLayerList* renderSurfaceLayerList;
     CCLayerList willDrawLayers;
   };
@@ -209,6 +210,11 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
     return m_debugRectHistory.get();
   }
 
+  // Removes all render passes for which we have cached textures, and which did
+  // not change their content.
+  static void removePassesWithCachedTextures(CCRenderPassList& passes,
+                                             CCRenderPassList& skippedPasses);
+
  protected:
   CCLayerTreeHostImpl(const CCLayerTreeSettings&, CCLayerTreeHostImplClient*);
 
@@ -243,9 +249,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   // Returns false if the frame should not be displayed. This function should
   // only be called from prepareToDraw, as didDrawAllLayers must be called
   // if this helper function is called.
-  bool calculateRenderPasses(CCRenderPassList&,
-                             CCLayerList& renderSurfaceLayerList,
-                             CCLayerList& willDrawLayers);
+  bool calculateRenderPasses(FrameData&);
   void animateLayersRecursive(CCLayerImpl*,
                               double monotonicTime,
                               double wallClockTime,
@@ -254,6 +258,12 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
                               bool& needsAnimateLayers);
   void setBackgroundTickingEnabled(bool);
   IntSize contentSize() const;
+
+  static void removeRenderPassesRecursive(CCRenderPassList& passes,
+                                          size_t bottomPass,
+                                          const CCRenderPass* firstToRemove,
+                                          CCRenderPassList& skippedPasses);
+
   void sendDidLoseContextRecursive(CCLayerImpl*);
   void clearRenderSurfaces();
   bool ensureRenderSurfaceLayerList();
