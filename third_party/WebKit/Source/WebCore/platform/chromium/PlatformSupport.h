@@ -65,7 +65,6 @@ typedef struct HFONT__* HFONT;
 
 namespace WebCore {
 
-class AsyncFileSystem;
 class Color;
 class Cursor;
 class Document;
@@ -100,10 +99,6 @@ class PlatformSupport {
                            const KURL&,
                            const String& cookieName);
   static bool cookiesEnabled(const Document*);
-
-#if ENABLE(FILE_SYSTEM)
-  static PassOwnPtr<AsyncFileSystem> createAsyncFileSystem();
-#endif
 
 // Font ---------------------------------------------------------------
 #if OS(WINDOWS)

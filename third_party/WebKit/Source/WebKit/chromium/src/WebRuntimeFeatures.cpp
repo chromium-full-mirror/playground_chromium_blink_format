@@ -242,18 +242,10 @@ bool WebRuntimeFeatures::isScriptedSpeechEnabled() {
 #endif
 }
 
-void WebRuntimeFeatures::enableXHRResponseBlob(bool enable) {
-#if ENABLE(XHR_RESPONSE_BLOB)
-  RuntimeEnabledFeatures::setXHRResponseBlobEnabled(enable);
-#endif
-}
+void WebRuntimeFeatures::enableXHRResponseBlob(bool enable) {}
 
 bool WebRuntimeFeatures::isXHRResponseBlobEnabled() {
-#if ENABLE(XHR_RESPONSE_BLOB)
-  return RuntimeEnabledFeatures::xhrResponseBlobEnabled();
-#else
-  return false;
-#endif
+  return true;
 }
 
 void WebRuntimeFeatures::enableFileSystem(bool enable) {

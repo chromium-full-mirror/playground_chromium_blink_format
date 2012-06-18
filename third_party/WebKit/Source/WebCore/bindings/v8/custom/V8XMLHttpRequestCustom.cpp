@@ -80,18 +80,13 @@ v8::Handle<v8::Value> V8XMLHttpRequest::responseAccessorGetter(
       return toV8(document, info.GetIsolate());
     }
 
-    case XMLHttpRequest::ResponseTypeBlob:
-#if ENABLE(XHR_RESPONSE_BLOB)
-    {
+    case XMLHttpRequest::ResponseTypeBlob: {
       ExceptionCode ec = 0;
       Blob* blob = xmlHttpRequest->responseBlob(ec);
       if (ec)
         return V8Proxy::setDOMException(ec, info.GetIsolate());
       return toV8(blob, info.GetIsolate());
     }
-#else
-      return v8::Undefined();
-#endif
 
     case XMLHttpRequest::ResponseTypeArrayBuffer: {
       ExceptionCode ec = 0;
