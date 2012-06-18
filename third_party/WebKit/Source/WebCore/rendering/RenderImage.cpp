@@ -142,7 +142,8 @@ void RenderImage::styleDidChange(StyleDifference diff,
   }
 #if ENABLE(CSS_IMAGE_RESOLUTION)
   if (diff == StyleDifferenceLayout &&
-      oldStyle->imageResolution() != style()->imageResolution())
+      (oldStyle->imageResolution() != style()->imageResolution() ||
+       oldStyle->imageResolutionSource() != style()->imageResolutionSource()))
     imageDimensionsChanged(true /* imageSizeChanged */);
 #endif
 }

@@ -92,6 +92,10 @@ StyleRareInheritedData::StyleRareInheritedData()
       ,
       useTouchOverflowScrolling(RenderStyle::initialUseTouchOverflowScrolling())
 #endif
+#if ENABLE(CSS_IMAGE_RESOLUTION)
+      ,
+      m_imageResolutionSource(RenderStyle::initialImageResolutionSource())
+#endif
       ,
       hyphenationLimitBefore(-1),
       hyphenationLimitAfter(-1),
@@ -151,6 +155,10 @@ StyleRareInheritedData::StyleRareInheritedData(const StyleRareInheritedData& o)
 #if ENABLE(OVERFLOW_SCROLLING)
       ,
       useTouchOverflowScrolling(o.useTouchOverflowScrolling)
+#endif
+#if ENABLE(CSS_IMAGE_RESOLUTION)
+      ,
+      m_imageResolutionSource(o.m_imageResolutionSource)
 #endif
       ,
       hyphenationString(o.hyphenationString),
@@ -223,7 +231,8 @@ bool StyleRareInheritedData::operator==(const StyleRareInheritedData& o) const {
          m_tabSize == o.m_tabSize && m_lineGrid == o.m_lineGrid &&
          m_imageRendering == o.m_imageRendering
 #if ENABLE(CSS_IMAGE_RESOLUTION)
-         && m_imageResolution == o.m_imageResolution
+         && m_imageResolutionSource == o.m_imageResolutionSource &&
+         m_imageResolution == o.m_imageResolution
 #endif
          && m_lineSnap == o.m_lineSnap
 #if ENABLE(CSS_VARIABLES)

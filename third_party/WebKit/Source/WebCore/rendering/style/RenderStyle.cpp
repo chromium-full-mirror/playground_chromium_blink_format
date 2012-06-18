@@ -516,6 +516,8 @@ StyleDifference RenderStyle::diff(
         rareInheritedData->m_lineGrid != other->rareInheritedData->m_lineGrid
 #if ENABLE(CSS_IMAGE_RESOLUTION)
         ||
+        rareInheritedData->m_imageResolutionSource !=
+            other->rareInheritedData->m_imageResolutionSource ||
         rareInheritedData->m_imageResolution !=
             other->rareInheritedData->m_imageResolution
 #endif

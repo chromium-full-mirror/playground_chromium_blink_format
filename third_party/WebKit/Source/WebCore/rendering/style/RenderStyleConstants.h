@@ -562,6 +562,11 @@ enum EImageRendering {
   ImageRenderingOptimizeContrast
 };
 
+enum ImageResolutionSource {
+  ImageResolutionSpecified = 0,
+  ImageResolutionFromImage
+};
+
 enum Order { LogicalOrder = 0, VisualOrder };
 
 enum RegionOverflow { AutoRegionOverflow, BreakRegionOverflow };
