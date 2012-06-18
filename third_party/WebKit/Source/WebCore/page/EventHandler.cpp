@@ -3943,7 +3943,7 @@ bool EventHandler::handleTouchEvent(const PlatformTouchEvent& event) {
 
   // Now iterate the changedTouches list and m_targets within it, sending events
   // to the targets as required.
-  bool defaultPrevented = false;
+  bool swallowedEvent = false;
   RefPtr<TouchList> emptyList = TouchList::create();
   for (unsigned state = 0; state != PlatformTouchPoint::TouchStateEnd;
        ++state) {
@@ -3974,11 +3974,12 @@ bool EventHandler::handleTouchEvent(const PlatformTouchEvent& event) {
           event.ctrlKey(), event.altKey(), event.shiftKey(), event.metaKey());
       ExceptionCode ec = 0;
       touchEventTarget->dispatchEvent(touchEvent.get(), ec);
-      defaultPrevented |= touchEvent->defaultPrevented();
+      swallowedEvent = swallowedEvent || touchEvent->defaultPrevented() ||
+                       touchEvent->defaultHandled();
     }
   }
 
-  return defaultPrevented;
+  return swallowedEvent;
 }
 
 bool EventHandler::dispatchSyntheticTouchEventIfEnabled(
