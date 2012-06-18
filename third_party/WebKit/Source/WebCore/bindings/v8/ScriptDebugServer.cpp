@@ -270,6 +270,11 @@ bool ScriptDebugServer::setScriptSource(const String& sourceID,
   return true;
 }
 
+void ScriptDebugServer::updateCallStack(ScriptValue* callFrame) {
+  if (isPaused())
+    *callFrame = currentCallFrame();
+}
+
 ScriptValue ScriptDebugServer::currentCallFrame() {
   ASSERT(isPaused());
   v8::Handle<v8::Value> argv[] = {m_executionState.get()};

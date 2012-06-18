@@ -95,6 +95,7 @@ class ScriptDebugServer : protected JSC::Debugger {
                        String* error,
                        ScriptValue* newCallFrames,
                        ScriptObject* result);
+  void updateCallStack(ScriptValue* callFrame);
 
   bool causesRecompilation() { return true; }
   // FIXME: Need to remove this. Refer to bug: 88759.
