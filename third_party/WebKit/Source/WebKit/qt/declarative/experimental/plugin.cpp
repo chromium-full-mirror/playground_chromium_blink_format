@@ -48,6 +48,8 @@ class QQuickWebViewExperimentalExtension : public QObject {
 
 class WebKitQmlExperimentalExtensionPlugin : public QQmlExtensionPlugin {
   Q_OBJECT
+  Q_PLUGIN_METADATA(IID "org.qt-project.Qt.QQmlExtensionInterface" FILE
+                        "plugin.json")
  public:
   virtual void registerTypes(const char* uri) {
     qWarning(
@@ -98,6 +100,3 @@ class WebKitQmlExperimentalExtensionPlugin : public QQmlExtensionPlugin {
 QT_END_NAMESPACE
 
 #include "plugin.moc"
-
-Q_EXPORT_PLUGIN2(qmlwebkitpluginexperimental,
-                 QT_PREPEND_NAMESPACE(WebKitQmlExperimentalExtensionPlugin));
