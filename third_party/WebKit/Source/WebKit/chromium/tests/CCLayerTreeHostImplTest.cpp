@@ -1729,6 +1729,8 @@ TEST_F(CCLayerTreeHostImplTest, partialSwapReceivesDamageRect) {
   EXPECT_EQ(expectedSwapRect.height(), actualSwapRect.height());
 }
 
+}  // namespace
+
 class FakeLayerWithQuads : public CCLayerImpl {
  public:
   static PassOwnPtr<FakeLayerWithQuads> create(int id) {
@@ -1748,6 +1750,8 @@ class FakeLayerWithQuads : public CCLayerImpl {
  private:
   FakeLayerWithQuads(int id) : CCLayerImpl(id) {}
 };
+
+namespace {
 
 class MockContext : public FakeWebGraphicsContext3D {
  public:
