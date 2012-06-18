@@ -78,22 +78,20 @@ class CopiedSpace {
   static CopiedBlock* blockFor(void*);
 
  private:
-  CheckedBoolean tryAllocateSlowCase(size_t, void**);
-  CheckedBoolean addNewBlock();
-  CheckedBoolean allocateNewBlock(CopiedBlock**);
-
   static void* allocateFromBlock(CopiedBlock*, size_t);
+  static bool isOversize(size_t);
+  static bool fitsInBlock(CopiedBlock*, size_t);
+  static CopiedBlock* oversizeBlockFor(void* ptr);
+
+  CheckedBoolean tryAllocateSlowCase(size_t, void**);
   CheckedBoolean tryAllocateOversize(size_t, void**);
   CheckedBoolean tryReallocateOversize(void**, size_t, size_t);
 
-  static bool isOversize(size_t);
+  void allocateBlock();
+  CopiedBlock* allocateBlockForCopyingPhase();
 
-  CheckedBoolean borrowBlock(CopiedBlock**);
-  CheckedBoolean getFreshBlock(AllocationEffort, CopiedBlock**);
   void doneFillingBlock(CopiedBlock*);
   void recycleBlock(CopiedBlock*);
-  static bool fitsInBlock(CopiedBlock*, size_t);
-  static CopiedBlock* oversizeBlockFor(void* ptr);
 
   Heap* m_heap;
 
