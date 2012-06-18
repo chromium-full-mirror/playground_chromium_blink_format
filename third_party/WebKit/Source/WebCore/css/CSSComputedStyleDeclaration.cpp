@@ -144,9 +144,9 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitColumnBreakAfter, CSSPropertyWebkitColumnBreakBefore,
     CSSPropertyWebkitColumnBreakInside, CSSPropertyWebkitColumnAxis,
     CSSPropertyWebkitColumnCount, CSSPropertyWebkitColumnGap,
-    CSSPropertyWebkitColumnRuleColor, CSSPropertyWebkitColumnRuleStyle,
-    CSSPropertyWebkitColumnRuleWidth, CSSPropertyWebkitColumnSpan,
-    CSSPropertyWebkitColumnWidth,
+    CSSPropertyWebkitColumnProgression, CSSPropertyWebkitColumnRuleColor,
+    CSSPropertyWebkitColumnRuleStyle, CSSPropertyWebkitColumnRuleWidth,
+    CSSPropertyWebkitColumnSpan, CSSPropertyWebkitColumnWidth,
 #if ENABLE(DASHBOARD_SUPPORT)
     CSSPropertyWebkitDashboardRegion,
 #endif
@@ -1715,6 +1715,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       if (style->hasNormalColumnGap())
         return cssValuePool().createIdentifierValue(CSSValueNormal);
       return zoomAdjustedPixelValue(style->columnGap(), style.get());
+    case CSSPropertyWebkitColumnProgression:
+      return cssValuePool().createValue(style->columnProgression());
     case CSSPropertyWebkitColumnRuleColor:
       return m_allowVisitedStyle
                  ? cssValuePool().createColorValue(

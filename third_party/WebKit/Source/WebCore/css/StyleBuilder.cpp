@@ -2913,6 +2913,12 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::hasNormalColumnGap, &RenderStyle::setHasNormalColumnGap,
           ComputeLength, CSSValueNormal>::createHandler());
   setPropertyHandler(
+      CSSPropertyWebkitColumnProgression,
+      ApplyPropertyDefault<
+          ColumnProgression, &RenderStyle::columnProgression, ColumnProgression,
+          &RenderStyle::setColumnProgression, ColumnProgression,
+          &RenderStyle::initialColumnProgression>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitColumnRuleColor,
       ApplyPropertyColor<NoInheritFromParent, &RenderStyle::columnRuleColor,
                          &RenderStyle::setColumnRuleColor,

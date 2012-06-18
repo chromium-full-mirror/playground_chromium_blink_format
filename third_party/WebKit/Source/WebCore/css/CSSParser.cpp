@@ -2554,6 +2554,10 @@ bool CSSParser::parseValue(CSSPropertyID propId, bool important) {
           id == CSSValueAuto)
         validPrimitive = true;
       break;
+    case CSSPropertyWebkitColumnProgression:
+      if (id == CSSValueNormal || id == CSSValueReverse)
+        validPrimitive = true;
+      break;
     case CSSPropertyWebkitColumnSpan:  // all | 1
       if (id == CSSValueAll)
         validPrimitive = true;

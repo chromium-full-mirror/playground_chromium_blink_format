@@ -37,7 +37,8 @@ StyleMultiColData::StyleMultiColData()
       m_breakBefore(RenderStyle::initialPageBreak()),
       m_breakAfter(RenderStyle::initialPageBreak()),
       m_breakInside(RenderStyle::initialPageBreak()),
-      m_axis(RenderStyle::initialColumnAxis()) {}
+      m_axis(RenderStyle::initialColumnAxis()),
+      m_progression(RenderStyle::initialColumnProgression()) {}
 
 StyleMultiColData::StyleMultiColData(const StyleMultiColData& o)
     : RefCounted<StyleMultiColData>(),
@@ -53,7 +54,8 @@ StyleMultiColData::StyleMultiColData(const StyleMultiColData& o)
       m_breakBefore(o.m_breakBefore),
       m_breakAfter(o.m_breakAfter),
       m_breakInside(o.m_breakInside),
-      m_axis(o.m_axis) {}
+      m_axis(o.m_axis),
+      m_progression(o.m_progression) {}
 
 bool StyleMultiColData::operator==(const StyleMultiColData& o) const {
   return m_width == o.m_width && m_count == o.m_count && m_gap == o.m_gap &&
@@ -62,7 +64,8 @@ bool StyleMultiColData::operator==(const StyleMultiColData& o) const {
          m_breakBefore == o.m_breakBefore && m_autoWidth == o.m_autoWidth &&
          m_autoCount == o.m_autoCount && m_normalGap == o.m_normalGap &&
          m_columnSpan == o.m_columnSpan && m_breakAfter == o.m_breakAfter &&
-         m_breakInside == o.m_breakInside && m_axis == o.m_axis;
+         m_breakInside == o.m_breakInside && m_axis == o.m_axis &&
+         m_progression == o.m_progression;
 }
 
 }  // namespace WebCore

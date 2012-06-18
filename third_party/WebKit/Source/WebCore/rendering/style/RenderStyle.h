@@ -1272,6 +1272,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return axis == AutoColumnAxis ||
            isHorizontalWritingMode() == (axis == HorizontalColumnAxis);
   }
+  ColumnProgression columnProgression() const {
+    return static_cast<ColumnProgression>(
+        rareNonInheritedData->m_multiCol->m_progression);
+  }
   float columnWidth() const {
     return rareNonInheritedData->m_multiCol->m_width;
   }
@@ -2133,6 +2137,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setColumnAxis(ColumnAxis axis) {
     SET_VAR(rareNonInheritedData.access()->m_multiCol, m_axis, axis);
   }
+  void setColumnProgression(ColumnProgression progression) {
+    SET_VAR(rareNonInheritedData.access()->m_multiCol, m_progression,
+            progression);
+  }
   void setColumnWidth(float f) {
     SET_VAR(rareNonInheritedData.access()->m_multiCol, m_autoWidth, false);
     SET_VAR(rareNonInheritedData.access()->m_multiCol, m_width, f);
@@ -2570,6 +2578,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static EClear initialClear() { return CNONE; }
   static ColorSpace initialColorSpace() { return ColorSpaceDeviceRGB; }
   static ColumnAxis initialColumnAxis() { return AutoColumnAxis; }
+  static ColumnProgression initialColumnProgression() {
+    return NormalColumnProgression;
+  }
   static TextDirection initialDirection() { return LTR; }
   static WritingMode initialWritingMode() { return TopToBottomWritingMode; }
   static TextCombine initialTextCombine() { return TextCombineNone; }
