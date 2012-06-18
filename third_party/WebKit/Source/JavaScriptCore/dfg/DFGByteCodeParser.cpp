@@ -818,7 +818,7 @@ class ByteCodeParser {
     return call;
   }
 
-  void addStructureTransitionCheck(JSCell* object, Structure* structure) {
+  NodeIndex addStructureTransitionCheck(JSCell* object, Structure* structure) {
     // Add a weak JS constant for the object regardless, since the code should
     // be jettisoned if the object ever dies.
     NodeIndex objectIndex = cellConstant(object);
@@ -826,11 +826,17 @@ class ByteCodeParser {
     if (object->structure() == structure &&
         structure->transitionWatchpointSetIsStillValid()) {
       addToGraph(StructureTransitionWatchpoint, OpInfo(structure), objectIndex);
-      return;
+      return objectIndex;
     }
 
     addToGraph(CheckStructure, OpInfo(m_graph.addStructureSet(structure)),
                objectIndex);
+
+    return objectIndex;
+  }
+
+  NodeIndex addStructureTransitionCheck(JSCell* object) {
+    return addStructureTransitionCheck(object, object->structure());
   }
 
   SpeculatedType getPredictionWithoutOSRExit(NodeIndex nodeIndex,
@@ -1785,9 +1791,7 @@ void ByteCodeParser::handleGetById(int destinationOperand,
       currentObject = asObject(
           currentStructure->prototypeForLookup(m_inlineStackTop->m_codeBlock));
       currentStructure = getByIdStatus.chain()[i];
-      base = addToGraph(WeakJSConstant, OpInfo(currentObject));
-      addToGraph(CheckStructure,
-                 OpInfo(m_graph.addStructureSet(currentStructure)), base);
+      base = addStructureTransitionCheck(currentObject, currentStructure);
     }
     useInlineStorage = currentStructure->isUsingInlineStorage();
   } else
@@ -1812,8 +1816,7 @@ void ByteCodeParser::handleGetById(int destinationOperand,
     ASSERT(getByIdStatus.specificValue().isCell());
 
     set(destinationOperand,
-        addToGraph(WeakJSConstant,
-                   OpInfo(getByIdStatus.specificValue().asCell())));
+        cellConstant(getByIdStatus.specificValue().asCell()));
     return;
   }
 
@@ -2484,16 +2487,10 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
               OpInfo(m_graph.addStructureSet(putByIdStatus.oldStructure())),
               base);
           if (!direct) {
-            if (!putByIdStatus.oldStructure()->storedPrototype().isNull())
-              addToGraph(
-                  CheckStructure,
-                  OpInfo(m_graph.addStructureSet(putByIdStatus.oldStructure()
-                                                     ->storedPrototype()
-                                                     .asCell()
-                                                     ->structure())),
-                  cellConstant(putByIdStatus.oldStructure()
-                                   ->storedPrototype()
-                                   .asCell()));
+            if (!putByIdStatus.oldStructure()->storedPrototype().isNull()) {
+              addStructureTransitionCheck(
+                  putByIdStatus.oldStructure()->storedPrototype().asCell());
+            }
 
             for (WriteBarrier<Structure>* it =
                      putByIdStatus.structureChain()->head();
@@ -2502,9 +2499,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
               if (prototype.isNull())
                 continue;
               ASSERT(prototype.isCell());
-              addToGraph(CheckStructure, OpInfo(m_graph.addStructureSet(
-                                             prototype.asCell()->structure())),
-                         cellConstant(prototype.asCell()));
+              addStructureTransitionCheck(prototype.asCell());
             }
           }
           ASSERT(putByIdStatus.oldStructure()
@@ -2613,7 +2608,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
             globalObject->registerAt(entry.getIndex()).get();
         ASSERT(specificValue.isCell());
         set(currentInstruction[1].u.operand,
-            addToGraph(WeakJSConstant, OpInfo(specificValue.asCell())));
+            cellConstant(specificValue.asCell()));
 
         NEXT_OPCODE(op_get_global_var_watchable);
       }
