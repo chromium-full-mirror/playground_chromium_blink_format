@@ -37,7 +37,7 @@
 #include "HTMLTextAreaElement.h"
 #include "MouseEvent.h"
 #include "Page.h"
-#include "RenderSearchField.h"
+#include "RenderTextControlSingleLine.h"
 #include "RenderView.h"
 #include "ScriptController.h"
 #include "ScrollbarTheme.h"
@@ -157,7 +157,8 @@ void SearchFieldResultsButtonElement::defaultEventHandler(Event* event) {
       static_cast<MouseEvent*>(event)->button() == LeftButton) {
     input->focus();
     input->select();
-    RenderSearchField* renderer = toRenderSearchField(input->renderer());
+    RenderTextControlSingleLine* renderer =
+        toRenderTextControlSingleLine(input->renderer());
     if (renderer->popupIsVisible())
       renderer->hidePopup();
     else if (input->maxResults() > 0)
