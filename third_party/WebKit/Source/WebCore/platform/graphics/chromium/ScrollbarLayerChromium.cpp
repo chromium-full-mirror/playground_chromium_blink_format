@@ -121,8 +121,6 @@ class ScrollbarBackgroundPainter : public LayerPainterChromium {
     PlatformContextSkia platformContext(canvas);
     platformContext.setDrawingToImageBuffer(true);
     GraphicsContext context(&platformContext);
-    context.clearRect(contentRect);
-    context.clip(contentRect);
 
     // The following is a simplification of ScrollbarThemeComposite::paint.
     m_theme->paintScrollbarBackground(&context, m_scrollbar);
@@ -191,8 +189,6 @@ class ScrollbarThumbPainter : public LayerPainterChromium {
     PlatformContextSkia platformContext(canvas);
     platformContext.setDrawingToImageBuffer(true);
     GraphicsContext context(&platformContext);
-
-    context.clearRect(contentRect);
 
     // Consider the thumb to be at the origin when painting.
     IntRect thumbRect =
