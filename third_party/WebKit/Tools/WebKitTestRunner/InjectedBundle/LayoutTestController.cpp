@@ -612,7 +612,8 @@ static CallbackMap& callbackMap() {
 enum {
   AddChromeInputFieldCallbackID = 1,
   RemoveChromeInputFieldCallbackID,
-  FocusWebViewCallbackID
+  FocusWebViewCallbackID,
+  SetBackingScaleFactorCallbackID
 };
 
 static void cacheLayoutTestControllerCallback(unsigned index,
@@ -654,6 +655,12 @@ void LayoutTestController::focusWebView(JSValueRef callback) {
   InjectedBundle::shared().postFocusWebView();
 }
 
+void LayoutTestController::setBackingScaleFactor(double backingScaleFactor,
+                                                 JSValueRef callback) {
+  cacheLayoutTestControllerCallback(SetBackingScaleFactorCallbackID, callback);
+  InjectedBundle::shared().postSetBackingScaleFactor(backingScaleFactor);
+}
+
 void LayoutTestController::setWindowIsKey(bool isKey) {
   InjectedBundle::shared().postSetWindowIsKey(isKey);
 }
@@ -668,6 +675,10 @@ void LayoutTestController::callRemoveChromeInputFieldCallback() {
 
 void LayoutTestController::callFocusWebViewCallback() {
   callLayoutTestControllerCallback(FocusWebViewCallbackID);
+}
+
+void LayoutTestController::callSetBackingScaleFactorCallback() {
+  callLayoutTestControllerCallback(SetBackingScaleFactorCallbackID);
 }
 
 void LayoutTestController::overridePreference(JSStringRef preference,
