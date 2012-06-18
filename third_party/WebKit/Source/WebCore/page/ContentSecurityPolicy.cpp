@@ -317,7 +317,7 @@ bool CSPSourceList::parseSource(const UChar* begin,
     return parseHost(beginHost, position, host, hostHasWildcard);
   }
 
-  if (*position == '/') {
+  if (position < end && *position == '/') {
     // host/path || host/ || /
     //     ^            ^    ^
     if (!parseHost(beginHost, position, host, hostHasWildcard) ||
@@ -326,7 +326,7 @@ bool CSPSourceList::parseSource(const UChar* begin,
     return true;
   }
 
-  if (*position == ':') {
+  if (position < end && *position == ':') {
     if (end - position == 1) {
       // scheme:
       //       ^
@@ -346,7 +346,7 @@ bool CSPSourceList::parseSource(const UChar* begin,
       skipWhile<isNotColonOrSlash>(position, end);
     }
 
-    if (*position == ':') {
+    if (position < end && *position == ':') {
       // host:port || scheme://host:port
       //     ^                     ^
       beginPort = position;
@@ -354,7 +354,7 @@ bool CSPSourceList::parseSource(const UChar* begin,
     }
   }
 
-  if (*position == '/') {
+  if (position < end && *position == '/') {
     // scheme://host/path || scheme://host:port/path
     //              ^                          ^
     if (position == beginHost)
