@@ -76,8 +76,6 @@ class PlatformContextCairo {
                           AlphaPreservation = PreserveAlpha);
 
  private:
-  void clipForPatternFilling(const GraphicsContextState&);
-
   RefPtr<cairo_t> m_cr;
 
   class State;
