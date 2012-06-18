@@ -61,9 +61,6 @@ extern "C" {
 #if USE(ICCJPEG)
 #include "iccjpeg.h"
 #endif
-#if USE(QCMSLIB)
-#include "qcms.h"
-#endif
 #include <setjmp.h>
 }
 
@@ -85,17 +82,11 @@ inline J_COLOR_SPACE rgbOutputColorSpace() {
 }
 #endif
 inline bool turboSwizzled(J_COLOR_SPACE colorSpace) {
-  return colorSpace == JCS_EXT_RGBA || colorSpace == JCS_EXT_BGRA;
-}
-inline bool colorSpaceHasAlpha(J_COLOR_SPACE colorSpace) {
-  return turboSwizzled(colorSpace);
+  return colorSpace == rgbOutputColorSpace();
 }
 #else
 inline J_COLOR_SPACE rgbOutputColorSpace() {
   return JCS_RGB;
-}
-inline bool colorSpaceHasAlpha(J_COLOR_SPACE) {
-  return false;
 }
 #endif
 
@@ -190,12 +181,7 @@ class JPEGImageReader {
         m_bufferLength(0),
         m_bytesToSkip(0),
         m_state(JPEG_HEADER),
-        m_samples(0)
-#if USE(QCMSLIB)
-        ,
-        m_transform(0)
-#endif
-  {
+        m_samples(0) {
     memset(&m_info, 0, sizeof(jpeg_decompress_struct));
 
     // We set up the normal JPEG error routines, then override error_exit.
@@ -238,11 +224,6 @@ class JPEGImageReader {
       fastFree(src);
     m_info.src = 0;
 
-#if USE(QCMSLIB)
-    if (m_transform)
-      qcms_transform_release(m_transform);
-    m_transform = 0;
-#endif
     jpeg_destroy_decompress(&m_info);
   }
 
@@ -330,15 +311,6 @@ class JPEGImageReader {
           ColorProfile rgbInputDeviceColorProfile = readColorProfile(info());
           if (!rgbInputDeviceColorProfile.isEmpty())
             m_decoder->setColorProfile(rgbInputDeviceColorProfile);
-#if USE(QCMSLIB)
-          createColorTransform(rgbInputDeviceColorProfile,
-                               colorSpaceHasAlpha(m_info.out_color_space));
-#if defined(TURBO_JPEG_RGB_SWIZZLE)
-          // Input RGBA data to qcms. Note: restored to BGRA on output.
-          if (m_transform && m_info.out_color_space == JCS_EXT_BGRA)
-            m_info.out_color_space = JCS_EXT_RGBA;
-#endif
-#endif
         }
 
         if (m_decodingSizeOnly) {
@@ -445,33 +417,6 @@ class JPEGImageReader {
   jpeg_decompress_struct* info() { return &m_info; }
   JSAMPARRAY samples() const { return m_samples; }
   JPEGImageDecoder* decoder() { return m_decoder; }
-#if USE(QCMSLIB)
-  qcms_transform* colorTransform() const { return m_transform; }
-
-  void createColorTransform(const ColorProfile& colorProfile, bool hasAlpha) {
-    if (m_transform)
-      qcms_transform_release(m_transform);
-    m_transform = 0;
-
-    if (colorProfile.isEmpty())
-      return;
-    qcms_profile* deviceProfile = ImageDecoder::qcmsOutputDeviceProfile();
-    if (!deviceProfile)
-      return;
-    qcms_profile* inputProfile =
-        qcms_profile_from_memory(colorProfile.data(), colorProfile.size());
-    if (!inputProfile)
-      return;
-    // We currently only support color profiles for RGB profiled images.
-    ASSERT(icSigRgbData == qcms_profile_get_color_space(inputProfile));
-    qcms_data_type dataFormat = hasAlpha ? QCMS_DATA_RGBA_8 : QCMS_DATA_RGB_8;
-    // FIXME: Don't force perceptual intent if the image profile contains an
-    // intent.
-    m_transform = qcms_transform_create(inputProfile, dataFormat, deviceProfile,
-                                        dataFormat, QCMS_INTENT_PERCEPTUAL);
-    qcms_profile_release(inputProfile);
-  }
-#endif
 
  private:
   JPEGImageDecoder* m_decoder;
@@ -484,10 +429,6 @@ class JPEGImageReader {
   jstate m_state;
 
   JSAMPARRAY m_samples;
-
-#if USE(QCMSLIB)
-  qcms_transform* m_transform;
-#endif
 };
 
 // Override the standard error method in the IJG JPEG decoder code.
@@ -588,13 +529,6 @@ bool JPEGImageDecoder::outputScanlines() {
           buffer.getAddr(0, info->output_scanline));
       if (jpeg_read_scanlines(info, &row, 1) != 1)
         return false;
-#if USE(QCMSLIB)
-      if (qcms_transform* transform = m_reader->colorTransform())
-        qcms_transform_data_type(transform, row, row, info->output_width,
-                                 rgbOutputColorSpace() == JCS_EXT_BGRA
-                                     ? QCMS_OUTPUT_BGRX
-                                     : QCMS_OUTPUT_RGBX);
-#endif
     }
     return true;
   }
@@ -613,11 +547,6 @@ bool JPEGImageDecoder::outputScanlines() {
     int destY = scaledY(sourceY);
     if (destY < 0)
       continue;
-#if USE(QCMSLIB)
-    if (m_reader->colorTransform() && info->out_color_space == JCS_RGB)
-      qcms_transform_data(m_reader->colorTransform(), *samples, *samples,
-                          info->output_width);
-#endif
     int width = m_scaled ? m_scaledColumns.size() : info->output_width;
     for (int x = 0; x < width; ++x) {
       JSAMPLE* jsample = *samples +
