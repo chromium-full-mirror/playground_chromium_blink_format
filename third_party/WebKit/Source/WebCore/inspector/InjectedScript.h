@@ -81,10 +81,6 @@ class InjectedScript {
                            bool returnByValue,
                            RefPtr<TypeBuilder::Runtime::RemoteObject>* result,
                            TypeBuilder::OptOutput<bool>* wasThrown);
-  void restartFrame(ErrorString*,
-                    const ScriptValue& callFrames,
-                    const String& callFrameId,
-                    RefPtr<InspectorObject>* result);
   void getFunctionDetails(
       ErrorString*,
       const String& functionId,
