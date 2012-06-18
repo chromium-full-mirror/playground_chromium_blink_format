@@ -208,8 +208,7 @@ PassRefPtr<FormSubmission> FormSubmission::create(
       if (input->isTextField()) {
         formValues.append(
             pair<String, String>(input->name().string(), input->value()));
-        if (input->isSearchField())
-          input->addSearchResult();
+        input->addSearchResult();
       }
       if (input->isPasswordField() && !input->value().isEmpty())
         containsPasswordData = true;

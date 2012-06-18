@@ -214,6 +214,7 @@ class InputType {
   virtual void handleBlurEvent();
   virtual void accessKeyAction(bool sendMouseEvents);
   virtual bool canBeSuccessfulSubmitButton();
+  virtual void subtreeHasChanged();
 
   // Shadow tree handling
 
@@ -235,6 +236,7 @@ class InputType {
 
   virtual bool rendererIsNeeded();
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*) const;
+  virtual void addSearchResult();
   virtual void attach();
   virtual void detach();
   virtual void minOrMaxAttributeChanged();
