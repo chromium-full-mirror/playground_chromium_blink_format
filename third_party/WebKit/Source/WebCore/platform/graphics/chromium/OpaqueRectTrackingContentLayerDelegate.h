@@ -28,7 +28,8 @@
 #ifndef OpaqueRectTrackingContentLayerDelegate_h
 #define OpaqueRectTrackingContentLayerDelegate_h
 
-#include "ContentLayerChromium.h"
+#include <public/WebContentLayerClient.h>
+#include <wtf/Noncopyable.h>
 #include <wtf/PassOwnPtr.h>
 
 class SkCanvas;
@@ -46,7 +47,8 @@ class GraphicsContextPainter {
   virtual ~GraphicsContextPainter() {}
 };
 
-class OpaqueRectTrackingContentLayerDelegate : public ContentLayerDelegate {
+class OpaqueRectTrackingContentLayerDelegate
+    : public WebKit::WebContentLayerClient {
   WTF_MAKE_NONCOPYABLE(OpaqueRectTrackingContentLayerDelegate);
 
  public:
@@ -58,10 +60,10 @@ class OpaqueRectTrackingContentLayerDelegate : public ContentLayerDelegate {
   // tracking opaqueness.
   void setOpaque(bool opaque) { m_opaque = opaque; }
 
-  // ContentLayerDelegate
+  // WebKit::WebContentLayerClient implementation.
   virtual void paintContents(SkCanvas*,
-                             const IntRect& clip,
-                             IntRect& opaque) OVERRIDE;
+                             const WebKit::WebRect& clip,
+                             WebKit::WebRect& opaque) OVERRIDE;
 
  private:
   GraphicsContextPainter* m_painter;

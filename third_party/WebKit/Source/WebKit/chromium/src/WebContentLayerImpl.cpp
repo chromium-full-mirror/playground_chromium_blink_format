@@ -52,10 +52,12 @@ WebContentLayerImpl::~WebContentLayerImpl() {
 
 void WebContentLayerImpl::paintContents(SkCanvas* canvas,
                                         const IntRect& clip,
-                                        IntRect&) {
+                                        IntRect& opaque) {
   if (!m_contentClient)
     return;
-  m_contentClient->paintContents(canvas, WebRect(clip));
+  WebRect webOpaque;
+  m_contentClient->paintContents(canvas, WebRect(clip), webOpaque);
+  opaque = webOpaque;
 }
 
 }  // namespace WebKit
