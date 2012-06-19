@@ -98,6 +98,7 @@ class LayerAnimation : public RefCounted<LayerAnimation> {
   // NOTE: Don't try to clone() an AnimationValue, that's not a threadsafe
   // operation since it mutates refcounts.
   const AnimationValue* valueAt(size_t i) const { return m_values.at(i); }
+  bool finished() const { return m_finished; }
 
   TransformationMatrix blendTransform(const TransformOperations* from,
                                       const TransformOperations*,
@@ -120,7 +121,8 @@ class LayerAnimation : public RefCounted<LayerAnimation> {
         m_timingFunction(0),
         m_duration(animation->duration()),
         m_iterationCount(animation->iterationCount()),
-        m_direction(animation->direction()) {
+        m_direction(animation->direction()),
+        m_finished(false) {
     if (animation->isTimingFunctionSet())
       m_timingFunction = animation->timingFunction();
 
@@ -139,7 +141,8 @@ class LayerAnimation : public RefCounted<LayerAnimation> {
         m_timingFunction(other.m_timingFunction),
         m_duration(other.m_duration),
         m_iterationCount(other.m_iterationCount),
-        m_direction(other.m_direction) {}
+        m_direction(other.m_direction),
+        m_finished(false) {}
 
   void validateTransformLists();
 
@@ -158,6 +161,7 @@ class LayerAnimation : public RefCounted<LayerAnimation> {
   double m_duration;
   int m_iterationCount;
   Animation::AnimationDirection m_direction;
+  bool m_finished;
 };
 }
 
