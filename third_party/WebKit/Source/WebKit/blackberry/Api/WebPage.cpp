@@ -3717,6 +3717,8 @@ void WebPagePrivate::resumeBackingStore() {
     if (m_backingStore->d->renderVisibleContents() &&
         !m_backingStore->d->isSuspended() && !directRendering)
       m_backingStore->d->blitVisibleContents();
+
+    m_client->notifyContentRendered(m_backingStore->d->visibleContentsRect());
   } else {
     if (m_backingStore->d->isOpenGLCompositing())
       setCompositorDrawsRootLayer(false);
