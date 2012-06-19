@@ -121,6 +121,12 @@ class InspectorDebuggerAgent
       RefPtr<TypeBuilder::Array<TypeBuilder::Debugger::CallFrame>>&
           newCallFrames,
       RefPtr<InspectorObject>& result);
+  virtual void restartFrame(
+      ErrorString*,
+      const String& callFrameId,
+      RefPtr<TypeBuilder::Array<TypeBuilder::Debugger::CallFrame>>&
+          newCallFrames,
+      RefPtr<InspectorObject>& result);
   virtual void getScriptSource(ErrorString*,
                                const String& scriptId,
                                String* scriptSource);

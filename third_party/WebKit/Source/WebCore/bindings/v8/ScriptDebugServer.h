@@ -86,6 +86,7 @@ class ScriptDebugServer {
                        String* error,
                        ScriptValue* newCallFrames,
                        ScriptObject* result);
+  void updateCallStack(ScriptValue* callFrame);
 
   bool causesRecompilation() { return false; }
   bool supportsNativeBreakpoints() { return true; }
