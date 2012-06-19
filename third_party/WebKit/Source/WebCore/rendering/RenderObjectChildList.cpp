@@ -219,7 +219,7 @@ void RenderObjectChildList::appendChildNode(RenderObject* owner,
       if (!layer)
         layer = owner->enclosingLayer();
       if (layer)
-        layer->setHasVisibleContent(true);
+        layer->setHasVisibleContent();
     }
 
     if (newChild->isListItem())
@@ -297,7 +297,7 @@ void RenderObjectChildList::insertChildNode(RenderObject* owner,
       if (!layer)
         layer = owner->enclosingLayer();
       if (layer)
-        layer->setHasVisibleContent(true);
+        layer->setHasVisibleContent();
     }
 
     if (child->isListItem())

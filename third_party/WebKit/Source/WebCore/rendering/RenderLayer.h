@@ -476,7 +476,8 @@ class RenderLayer : public ScrollableArea {
   // https://bugs.webkit.org/show_bug.cgi?id=71277
   bool hasVisibleContent() const { return m_hasVisibleContent; }
   bool hasVisibleDescendant() const { return m_hasVisibleDescendant; }
-  void setHasVisibleContent(bool);
+
+  void setHasVisibleContent();
   void dirtyVisibleContentStatus();
 
   // FIXME: We should ASSERT(!m_hasSelfPaintingLayerDescendantDirty); here but
@@ -979,8 +980,8 @@ class RenderLayer : public ScrollableArea {
 
   void updateScrollableAreaSet(bool hasOverflow);
 
-  void childVisibilityChanged(bool newVisibility);
-  void dirtyVisibleDescendantStatus();
+  void dirtyAncestorChainVisibleDescendantStatus();
+  void setAncestorChainHasVisibleDescendant();
 
   void updateDescendantDependentFlags();
 
