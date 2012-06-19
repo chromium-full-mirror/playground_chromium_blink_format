@@ -45,13 +45,13 @@ class DeviceOrientationClientMock : public DeviceOrientationClient {
   DeviceOrientationClientMock();
 
   // DeviceOrientationClient
-  virtual void setController(DeviceOrientationController*);
-  virtual void startUpdating();
-  virtual void stopUpdating();
-  virtual DeviceOrientation* lastOrientation() const {
+  virtual void setController(DeviceOrientationController*) OVERRIDE;
+  virtual void startUpdating() OVERRIDE;
+  virtual void stopUpdating() OVERRIDE;
+  virtual DeviceOrientation* lastOrientation() const OVERRIDE {
     return m_orientation.get();
   }
-  virtual void deviceOrientationControllerDestroyed() {}
+  virtual void deviceOrientationControllerDestroyed() OVERRIDE {}
 
   void setOrientation(PassRefPtr<DeviceOrientation>);
 

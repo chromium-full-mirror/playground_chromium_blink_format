@@ -32,7 +32,7 @@
 namespace WebKit {
 
 WebDeviceOrientation::WebDeviceOrientation(
-    const PassRefPtr<WebCore::DeviceOrientation>& orientation) {
+    const WebCore::DeviceOrientation* orientation) {
   if (!orientation) {
     m_isNull = true;
     m_canProvideAlpha = false;
@@ -58,7 +58,7 @@ WebDeviceOrientation::WebDeviceOrientation(
 }
 
 WebDeviceOrientation& WebDeviceOrientation::operator=(
-    const PassRefPtr<WebCore::DeviceOrientation>& orientation) {
+    const WebCore::DeviceOrientation* orientation) {
   if (!orientation) {
     m_isNull = true;
     m_canProvideAlpha = false;
