@@ -45,6 +45,10 @@
 #include "RenderLayerCompositor.h"
 #endif
 
+#if ENABLE(CSS_SHADERS) && ENABLE(WEBGL)
+#include "CustomFilterGlobalContext.h"
+#endif
+
 namespace WebCore {
 
 RenderView::RenderView(Node* node, FrameView* view)
@@ -944,6 +948,14 @@ void RenderView::willMoveOffscreen() {
     m_compositor->willMoveOffscreen();
 #endif
 }
+
+#if ENABLE(CSS_SHADERS) && ENABLE(WEBGL)
+CustomFilterGlobalContext* RenderView::customFilterGlobalContext() {
+  if (!m_customFilterGlobalContext)
+    m_customFilterGlobalContext = adoptPtr(new CustomFilterGlobalContext());
+  return m_customFilterGlobalContext.get();
+}
+#endif
 
 void RenderView::styleDidChange(StyleDifference diff,
                                 const RenderStyle* oldStyle) {

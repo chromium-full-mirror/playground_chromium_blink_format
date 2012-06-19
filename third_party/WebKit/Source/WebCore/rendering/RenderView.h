@@ -37,6 +37,10 @@ class RenderWidget;
 class RenderLayerCompositor;
 #endif
 
+#if ENABLE(CSS_SHADERS) && ENABLE(WEBGL)
+class CustomFilterGlobalContext;
+#endif
+
 class RenderView : public RenderBlock {
  public:
   RenderView(Node*, FrameView*);
@@ -195,6 +199,10 @@ class RenderView : public RenderBlock {
   bool usesCompositing() const;
 #endif
 
+#if ENABLE(CSS_SHADERS) && ENABLE(WEBGL)
+  CustomFilterGlobalContext* customFilterGlobalContext();
+#endif
+
   IntRect unscaledDocumentRect() const;
   LayoutRect backgroundRect(RenderBox* backgroundRenderer) const;
 
@@ -326,6 +334,9 @@ class RenderView : public RenderBlock {
   unsigned m_layoutStateDisableCount;
 #if USE(ACCELERATED_COMPOSITING)
   OwnPtr<RenderLayerCompositor> m_compositor;
+#endif
+#if ENABLE(CSS_SHADERS) && ENABLE(WEBGL)
+  OwnPtr<CustomFilterGlobalContext> m_customFilterGlobalContext;
 #endif
   OwnPtr<FlowThreadController> m_flowThreadController;
   RefPtr<IntervalArena> m_intervalArena;

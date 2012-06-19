@@ -45,20 +45,20 @@ class Uint8ClampedArray;
 namespace WebCore {
 
 class CachedShader;
+class CustomFilterGlobalContext;
 class CustomFilterMesh;
 class CustomFilterNumberParameter;
 class CustomFilterProgram;
 class CustomFilterShader;
 class DrawingBuffer;
 class GraphicsContext3D;
-class HostWindow;
 class IntSize;
 class Texture;
 
 class FECustomFilter : public FilterEffect {
  public:
   static PassRefPtr<FECustomFilter> create(Filter*,
-                                           HostWindow*,
+                                           CustomFilterGlobalContext*,
                                            PassRefPtr<CustomFilterProgram>,
                                            const CustomFilterParameterList&,
                                            unsigned meshRows,
@@ -73,7 +73,7 @@ class FECustomFilter : public FilterEffect {
 
  private:
   FECustomFilter(Filter*,
-                 HostWindow*,
+                 CustomFilterGlobalContext*,
                  PassRefPtr<CustomFilterProgram>,
                  const CustomFilterParameterList&,
                  unsigned meshRows,
@@ -93,7 +93,8 @@ class FECustomFilter : public FilterEffect {
   void bindProgramParameters();
   void bindProgramAndBuffers(Uint8ClampedArray* srcPixelArray);
 
-  HostWindow* m_hostWindow;
+  // No need to keep a reference here. It is owned by the RenderView.
+  CustomFilterGlobalContext* m_globalContext;
 
   RefPtr<GraphicsContext3D> m_context;
   RefPtr<Texture> m_inputTexture;
@@ -110,6 +111,7 @@ class FECustomFilter : public FilterEffect {
 
   unsigned m_meshRows;
   unsigned m_meshColumns;
+  CustomFilterOperation::MeshBoxType m_meshBoxType;
   CustomFilterOperation::MeshType m_meshType;
 };
 
