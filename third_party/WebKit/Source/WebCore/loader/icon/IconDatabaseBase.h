@@ -26,6 +26,7 @@
 #ifndef IconDatabaseBase_h
 #define IconDatabaseBase_h
 
+#include "ImageSource.h"
 #include "SharedBuffer.h"
 
 #include <wtf/Forward.h>
@@ -155,6 +156,10 @@ class IconDatabaseBase {
     return IconLoadNo;
   }
   virtual Image* synchronousIconForPageURL(const String&, const IntSize&) {
+    return 0;
+  }
+  virtual NativeImagePtr synchronousNativeIconForPageURL(const String&,
+                                                         const IntSize&) {
     return 0;
   }
 

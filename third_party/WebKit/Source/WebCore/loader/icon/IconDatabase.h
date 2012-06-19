@@ -104,6 +104,9 @@ class IconDatabase : public IconDatabaseBase {
                                     const String& pageURL);
 
   virtual Image* synchronousIconForPageURL(const String&, const IntSize&);
+  virtual NativeImagePtr synchronousNativeIconForPageURL(
+      const String& pageURLOriginal,
+      const IntSize&);
   virtual String synchronousIconURLForPageURL(const String&);
   virtual bool synchronousIconDataKnownForIconURL(const String&);
   virtual IconLoadDecision synchronousLoadDecisionForIconURL(const String&,
