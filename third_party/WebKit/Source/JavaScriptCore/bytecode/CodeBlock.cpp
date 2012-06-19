@@ -1807,7 +1807,8 @@ CodeBlock::CodeBlock(CopyParsedBlockTag, CodeBlock& other, SymbolTable* symTab)
       m_speculativeFailCounter(0),
       m_forcedOSRExitCounter(0),
       m_optimizationDelayCounter(0),
-      m_reoptimizationRetryCounter(0)
+      m_reoptimizationRetryCounter(0),
+      m_lineInfo(other.m_lineInfo)
 #if ENABLE(JIT)
       ,
       m_canCompileWithDFGState(DFG::CapabilityLevelNotSet)
@@ -1830,7 +1831,6 @@ CodeBlock::CodeBlock(CopyParsedBlockTag, CodeBlock& other, SymbolTable* symTab)
     m_rareData->m_stringSwitchJumpTables =
         other.m_rareData->m_stringSwitchJumpTables;
     m_rareData->m_expressionInfo = other.m_rareData->m_expressionInfo;
-    m_rareData->m_lineInfo = other.m_rareData->m_lineInfo;
   }
 }
 
@@ -2443,10 +2443,7 @@ HandlerInfo* CodeBlock::handlerForBytecodeOffset(unsigned bytecodeOffset) {
 int CodeBlock::lineNumberForBytecodeOffset(unsigned bytecodeOffset) {
   ASSERT(bytecodeOffset < instructions().size());
 
-  if (!m_rareData)
-    return m_ownerExecutable->source().firstLine();
-
-  Vector<LineInfo>& lineInfo = m_rareData->m_lineInfo;
+  Vector<LineInfo>& lineInfo = m_lineInfo;
 
   int low = 0;
   int high = lineInfo.size();
@@ -2572,6 +2569,7 @@ void CodeBlock::shrinkToFit(ShrinkMode shrinkMode) {
   }  // else don't shrink these, because we would have already pointed pointers
      // into these tables.
 
+  m_lineInfo.shrinkToFit();
   if (m_rareData) {
     m_rareData->m_exceptionHandlers.shrinkToFit();
     m_rareData->m_regexps.shrinkToFit();
@@ -2579,7 +2577,6 @@ void CodeBlock::shrinkToFit(ShrinkMode shrinkMode) {
     m_rareData->m_characterSwitchJumpTables.shrinkToFit();
     m_rareData->m_stringSwitchJumpTables.shrinkToFit();
     m_rareData->m_expressionInfo.shrinkToFit();
-    m_rareData->m_lineInfo.shrinkToFit();
 #if ENABLE(JIT)
     m_rareData->m_callReturnIndexVector.shrinkToFit();
 #endif
