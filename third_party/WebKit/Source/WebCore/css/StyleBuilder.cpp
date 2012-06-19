@@ -3241,15 +3241,6 @@ StyleBuilder::StyleBuilder() {
                              &FillLayer::size, &FillLayer::setSize,
                              &FillLayer::clearSize, &FillLayer::initialFillSize,
                              &StyleResolver::mapFillSize>::createHandler());
-  setPropertyHandler(CSSPropertyWebkitMatchNearestMailBlockquoteColor,
-                     ApplyPropertyDefault<
-                         EMatchNearestMailBlockquoteColor,
-                         &RenderStyle::matchNearestMailBlockquoteColor,
-                         EMatchNearestMailBlockquoteColor,
-                         &RenderStyle::setMatchNearestMailBlockquoteColor,
-                         EMatchNearestMailBlockquoteColor,
-                         &RenderStyle::initialMatchNearestMailBlockquoteColor>::
-                         createHandler());
   setPropertyHandler(
       CSSPropertyWebkitNbspMode,
       ApplyPropertyDefault<ENBSPMode, &RenderStyle::nbspMode, ENBSPMode,

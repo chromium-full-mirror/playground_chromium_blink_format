@@ -274,8 +274,6 @@ enum ENBSPMode { NBNORMAL, SPACE };
 
 enum EKHTMLLineBreak { LBNORMAL, AFTER_WHITE_SPACE };
 
-enum EMatchNearestMailBlockquoteColor { BCNORMAL, MATCH };
-
 enum EResize { RESIZE_NONE, RESIZE_BOTH, RESIZE_HORIZONTAL, RESIZE_VERTICAL };
 
 // The order of this enum must match the order of the list style types in

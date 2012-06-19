@@ -68,8 +68,6 @@ StyleRareNonInheritedData::StyleRareNonInheritedData()
       textOverflow(RenderStyle::initialTextOverflow()),
       marginBeforeCollapse(MCOLLAPSE),
       marginAfterCollapse(MCOLLAPSE),
-      matchNearestMailBlockquoteColor(
-          RenderStyle::initialMatchNearestMailBlockquoteColor()),
       m_appearance(RenderStyle::initialAppearance()),
       m_borderFit(RenderStyle::initialBorderFit()),
       m_textCombine(RenderStyle::initialTextCombine()),
@@ -150,7 +148,6 @@ StyleRareNonInheritedData::StyleRareNonInheritedData(
       textOverflow(o.textOverflow),
       marginBeforeCollapse(o.marginBeforeCollapse),
       marginAfterCollapse(o.marginAfterCollapse),
-      matchNearestMailBlockquoteColor(o.matchNearestMailBlockquoteColor),
       m_appearance(o.m_appearance),
       m_borderFit(o.m_borderFit),
       m_textCombine(o.m_textCombine),
@@ -216,7 +213,6 @@ bool StyleRareNonInheritedData::operator==(
          textOverflow == o.textOverflow &&
          marginBeforeCollapse == o.marginBeforeCollapse &&
          marginAfterCollapse == o.marginAfterCollapse &&
-         matchNearestMailBlockquoteColor == o.matchNearestMailBlockquoteColor &&
          m_appearance == o.m_appearance && m_borderFit == o.m_borderFit &&
          m_textCombine == o.m_textCombine && m_wrapFlow == o.m_wrapFlow &&
          m_wrapThrough == o.m_wrapThrough

@@ -1237,10 +1237,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   EKHTMLLineBreak khtmlLineBreak() const {
     return static_cast<EKHTMLLineBreak>(rareInheritedData->khtmlLineBreak);
   }
-  EMatchNearestMailBlockquoteColor matchNearestMailBlockquoteColor() const {
-    return static_cast<EMatchNearestMailBlockquoteColor>(
-        rareNonInheritedData->matchNearestMailBlockquoteColor);
-  }
   const AtomicString& highlight() const { return rareInheritedData->highlight; }
   Hyphens hyphens() const {
     return static_cast<Hyphens>(rareInheritedData->hyphens);
@@ -2115,9 +2111,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setKHTMLLineBreak(EKHTMLLineBreak b) {
     SET_VAR(rareInheritedData, khtmlLineBreak, b);
   }
-  void setMatchNearestMailBlockquoteColor(EMatchNearestMailBlockquoteColor c) {
-    SET_VAR(rareNonInheritedData, matchNearestMailBlockquoteColor, c);
-  }
   void setHighlight(const AtomicString& h) {
     SET_VAR(rareInheritedData, highlight, h);
   }
@@ -2669,10 +2662,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static EWordWrap initialWordWrap() { return NormalWordWrap; }
   static ENBSPMode initialNBSPMode() { return NBNORMAL; }
   static EKHTMLLineBreak initialKHTMLLineBreak() { return LBNORMAL; }
-  static EMatchNearestMailBlockquoteColor
-  initialMatchNearestMailBlockquoteColor() {
-    return BCNORMAL;
-  }
   static const AtomicString& initialHighlight() { return nullAtom; }
   static ESpeak initialSpeak() { return SpeakNormal; }
   static Hyphens initialHyphens() { return HyphensManual; }

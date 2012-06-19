@@ -181,14 +181,9 @@ class StyleRareNonInheritedData : public RefCounted<StyleRareNonInheritedData> {
                               // truncated with "..."
   unsigned marginBeforeCollapse : 2;  // EMarginCollapse
   unsigned marginAfterCollapse : 2;   // EMarginCollapse
-  unsigned
-      matchNearestMailBlockquoteColor : 1;  // EMatchNearestMailBlockquoteColor,
-                                            // FIXME: This property needs to be
-                                            // eliminated. It should never have
-                                            // been added.
-  unsigned m_appearance : 6;                // EAppearance
-  unsigned m_borderFit : 1;                 // EBorderFit
-  unsigned m_textCombine : 1;               // CSS3 text-combine properties
+  unsigned m_appearance : 6;          // EAppearance
+  unsigned m_borderFit : 1;           // EBorderFit
+  unsigned m_textCombine : 1;         // CSS3 text-combine properties
 
   unsigned m_wrapFlow : 3;     // WrapFlow
   unsigned m_wrapThrough : 1;  // WrapThrough
