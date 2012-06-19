@@ -193,9 +193,12 @@ bool RenderSVGModelObject::checkIntersection(RenderObject* renderer,
   if (!isGraphicsElement(renderer))
     return false;
   AffineTransform ctm;
-  getElementCTM(static_cast<SVGElement*>(renderer->node()), ctm);
+  SVGElement* svgElement = static_cast<SVGElement*>(renderer->node());
+  getElementCTM(svgElement, ctm);
+  ASSERT(svgElement->renderer());
   return intersectsAllowingEmpty(
-      rect, ctm.mapRect(renderer->repaintRectInLocalCoordinates()));
+      rect,
+      ctm.mapRect(svgElement->renderer()->repaintRectInLocalCoordinates()));
 }
 
 bool RenderSVGModelObject::checkEnclosure(RenderObject* renderer,
@@ -205,8 +208,11 @@ bool RenderSVGModelObject::checkEnclosure(RenderObject* renderer,
   if (!isGraphicsElement(renderer))
     return false;
   AffineTransform ctm;
-  getElementCTM(static_cast<SVGElement*>(renderer->node()), ctm);
-  return rect.contains(ctm.mapRect(renderer->repaintRectInLocalCoordinates()));
+  SVGElement* svgElement = static_cast<SVGElement*>(renderer->node());
+  getElementCTM(svgElement, ctm);
+  ASSERT(svgElement->renderer());
+  return rect.contains(
+      ctm.mapRect(svgElement->renderer()->repaintRectInLocalCoordinates()));
 }
 
 }  // namespace WebCore
