@@ -297,7 +297,7 @@ PlatformMenuDescription ContextMenuClientImpl::getCustomMenuFromDefaultItems(
     if (selectedFrame->settings() &&
         selectedFrame->settings()->asynchronousSpellCheckingEnabled()) {
       RefPtr<Range> range = selectedFrame->selection()->toNormalizedRange();
-      if (range.get() && range->collapsed()) {
+      if (range.get()) {
         Vector<DocumentMarker*> markers =
             selectedFrame->document()->markers()->markersInRange(
                 range.get(),
