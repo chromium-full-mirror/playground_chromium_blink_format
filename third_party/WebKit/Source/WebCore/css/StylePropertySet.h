@@ -89,7 +89,7 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   void removeBlockProperties();
   bool removePropertiesInSet(const CSSPropertyID* set, unsigned length);
 
-  void merge(const StylePropertySet*, bool argOverridesOnConflict = true);
+  void mergeAndOverrideOnConflict(const StylePropertySet*);
 
   void setCSSParserMode(CSSParserMode);
   CSSParserMode cssParserMode() const {

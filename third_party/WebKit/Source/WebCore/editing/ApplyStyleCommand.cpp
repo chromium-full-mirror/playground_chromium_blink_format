@@ -818,7 +818,7 @@ void ApplyStyleCommand::applyInlineStyleToNodeRange(
       HTMLElement* element = toHTMLElement(node.get());
       RefPtr<StylePropertySet> inlineStyle =
           element->ensureInlineStyle()->copy();
-      inlineStyle->merge(style->style());
+      inlineStyle->mergeAndOverrideOnConflict(style->style());
       setNodeAttribute(element, styleAttr, inlineStyle->asText());
       next = node->traverseNextSibling();
       continue;

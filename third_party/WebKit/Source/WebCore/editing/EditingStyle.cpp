@@ -558,7 +558,7 @@ void EditingStyle::overrideWithStyle(const StylePropertySet* style) {
     return;
   if (!m_mutableStyle)
     m_mutableStyle = StylePropertySet::create();
-  m_mutableStyle->merge(style);
+  m_mutableStyle->mergeAndOverrideOnConflict(style);
   extractFontSizeDelta();
 }
 
@@ -1216,10 +1216,10 @@ static PassRefPtr<StylePropertySet> styleFromMatchedRulesForElement(
   if (matchedRules) {
     for (unsigned i = 0; i < matchedRules->length(); i++) {
       if (matchedRules->item(i)->type() == CSSRule::STYLE_RULE)
-        style->merge(static_cast<CSSStyleRule*>(matchedRules->item(i))
-                         ->styleRule()
-                         ->properties(),
-                     true);
+        style->mergeAndOverrideOnConflict(
+            static_cast<CSSStyleRule*>(matchedRules->item(i))
+                ->styleRule()
+                ->properties());
     }
   }
 
@@ -1235,7 +1235,7 @@ void EditingStyle::mergeStyleFromRules(StyledElement* element) {
   // take precedence
   // over those from matched rules.
   if (m_mutableStyle)
-    styleFromMatchedRules->merge(m_mutableStyle.get());
+    styleFromMatchedRules->mergeAndOverrideOnConflict(m_mutableStyle.get());
 
   clear();
   m_mutableStyle = styleFromMatchedRules;
@@ -1267,7 +1267,7 @@ void EditingStyle::mergeStyleFromRulesForSerialization(StyledElement* element) {
       }
     }
   }
-  m_mutableStyle->merge(fromComputedStyle.get());
+  m_mutableStyle->mergeAndOverrideOnConflict(fromComputedStyle.get());
 }
 
 static void removePropertiesInStyle(
