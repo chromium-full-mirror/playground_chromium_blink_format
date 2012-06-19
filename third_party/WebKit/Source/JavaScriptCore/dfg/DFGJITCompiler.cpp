@@ -255,6 +255,9 @@ bool JITCompiler::compile(JITCode& entry) {
   speculative.linkOSREntries(linkBuffer);
 
   entry = JITCode(linkBuffer.finalizeCode(), JITCode::DFGJIT);
+#if DFG_ENABLE(DEBUG_VERBOSE)
+  entry.tryToDisassemble();
+#endif
   return true;
 }
 
@@ -357,6 +360,9 @@ bool JITCompiler::compileFunction(JITCode& entry,
 
   entryWithArityCheck = linkBuffer.locationOf(arityCheck);
   entry = JITCode(linkBuffer.finalizeCode(), JITCode::DFGJIT);
+#if DFG_ENABLE(DEBUG_VERBOSE)
+  entry.tryToDisassemble();
+#endif
   return true;
 }
 }
