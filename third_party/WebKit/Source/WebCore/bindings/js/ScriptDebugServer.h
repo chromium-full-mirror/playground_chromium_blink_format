@@ -98,8 +98,6 @@ class ScriptDebugServer : protected JSC::Debugger {
   void updateCallStack(ScriptValue* callFrame);
 
   bool causesRecompilation() { return true; }
-  // FIXME: Need to remove this. Refer to bug: 88759.
-  bool supportsNativeBreakpoints() { return true; }
 
   void recompileAllJSFunctionsSoon();
   virtual void recompileAllJSFunctions(Timer<ScriptDebugServer>* = 0) = 0;
