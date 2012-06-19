@@ -88,6 +88,14 @@ class SchemeRegistry {
   // Allow non-HTTP schemes to be registered to allow CORS requests.
   static void registerURLSchemeAsCORSEnabled(const String& scheme);
   static bool shouldTreatURLSchemeAsCORSEnabled(const String& scheme);
+
+  // Allow resources from some schemes to load on a page, regardless of its
+  // Content Security Policy.
+  static void registerURLSchemeAsBypassingContentSecurityPolicy(
+      const String& scheme);
+  static void removeURLSchemeRegisteredAsBypassingContentSecurityPolicy(
+      const String& scheme);
+  static bool schemeShouldBypassContentSecurityPolicy(const String& scheme);
 };
 
 }  // namespace WebCore

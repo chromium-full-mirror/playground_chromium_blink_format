@@ -250,6 +250,10 @@ class Internals : public RefCounted<Internals>,
   void webkitDidExitFullScreenForElement(Document*, Element*);
 #endif
 
+  void registerURLSchemeAsBypassingContentSecurityPolicy(const String& scheme);
+  void removeURLSchemeRegisteredAsBypassingContentSecurityPolicy(
+      const String& scheme);
+
  private:
   explicit Internals(Document*);
   DocumentMarker* markerAt(Node*,

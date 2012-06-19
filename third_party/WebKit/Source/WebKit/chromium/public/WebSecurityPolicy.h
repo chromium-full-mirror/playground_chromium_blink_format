@@ -65,6 +65,11 @@ class WebSecurityPolicy {
   // Registers a non-HTTP URL scheme which can be sent CORS requests.
   WEBKIT_EXPORT static void registerURLSchemeAsCORSEnabled(const WebString&);
 
+  // Registers a URL scheme whose resources can be loaded regardless of a page's
+  // Content Security Policy.
+  WEBKIT_EXPORT static void registerURLSchemeAsBypassingContentSecurityPolicy(
+      const WebString&);
+
   // Registers a URL scheme as strictly empty documents, allowing them to
   // commit synchronously.
   WEBKIT_EXPORT static void registerURLSchemeAsEmptyDocument(const WebString&);
