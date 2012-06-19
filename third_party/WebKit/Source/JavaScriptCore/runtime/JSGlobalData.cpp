@@ -107,7 +107,7 @@ static bool enableAssembler(ExecutableAllocator& executableAllocator) {
       AdoptCF, (CFBooleanRef)CFPreferencesCopyAppValue(
                    canUseJITKey.get(), kCFPreferencesCurrentApplication));
   if (canUseJIT)
-    return kCFBooleanTrue == canUseJIT;
+    return kCFBooleanTrue == canUseJIT.get();
 #endif
 
 #if USE(CF) || OS(UNIX)
