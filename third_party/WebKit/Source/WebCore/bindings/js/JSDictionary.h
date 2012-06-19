@@ -99,6 +99,9 @@ class JSDictionary {
   static void convertValue(JSC::ExecState*, JSC::JSValue, ScriptValue& result);
   static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
+                           Vector<String>& result);
+  static void convertValue(JSC::ExecState*,
+                           JSC::JSValue,
                            RefPtr<SerializedScriptValue>& result);
   static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
