@@ -71,9 +71,6 @@ class FileInputType : public BaseClickableWithKeyInputType,
                         bool valueChanged,
                         TextFieldEventBehavior) OVERRIDE;
   virtual bool receiveDroppedFiles(const DragData*) OVERRIDE;
-#if ENABLE(FILE_SYSTEM)
-  virtual String droppedFileSystemId() OVERRIDE;
-#endif
   virtual Icon* icon() const OVERRIDE;
   virtual bool isFileUpload() const OVERRIDE;
   virtual void createShadowSubtree() OVERRIDE;
@@ -95,10 +92,6 @@ class FileInputType : public BaseClickableWithKeyInputType,
 
   RefPtr<FileList> m_fileList;
   RefPtr<Icon> m_icon;
-
-#if ENABLE(FILE_SYSTEM)
-  String m_droppedFileSystemId;
-#endif
 };
 
 }  // namespace WebCore
