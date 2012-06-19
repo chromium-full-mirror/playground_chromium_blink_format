@@ -40,10 +40,12 @@
 #include "FileError.h"
 #include "FileException.h"
 #include "ProgressEvent.h"
+#include <wtf/CurrentTime.h>
 
 namespace WebCore {
 
 static const int kMaxRecursionDepth = 3;
+static const double progressNotificationIntervalMS = 50;
 
 PassRefPtr<FileWriter> FileWriter::create(ScriptExecutionContext* context) {
   RefPtr<FileWriter> fileWriter(adoptRef(new FileWriter(context)));
@@ -60,7 +62,8 @@ FileWriter::FileWriter(ScriptExecutionContext* context)
       m_bytesToWrite(0),
       m_truncateLength(-1),
       m_numAborts(0),
-      m_recursionDepth(0) {}
+      m_recursionDepth(0),
+      m_lastProgressNotificationTimeMS(0) {}
 
 FileWriter::~FileWriter() {
   ASSERT(!m_recursionDepth);
@@ -188,11 +191,18 @@ void FileWriter::didWrite(long long bytes, bool complete) {
     m_blobBeingWritten.clear();
     m_operationInProgress = OperationNone;
   }
-  // TODO: Throttle to no more frequently than every 50ms.
+
   int numAborts = m_numAborts;
-  fireEvent(eventNames().progressEvent);
   // We could get an abort in the handler for this event. If we do, it's
   // already handled the cleanup and signalCompletion call.
+  double now = currentTimeMS();
+  if (complete || !m_lastProgressNotificationTimeMS ||
+      (now - m_lastProgressNotificationTimeMS >
+       progressNotificationIntervalMS)) {
+    m_lastProgressNotificationTimeMS = now;
+    fireEvent(eventNames().progressEvent);
+  }
+
   if (complete) {
     if (numAborts == m_numAborts)
       signalCompletion(FileError::OK);
