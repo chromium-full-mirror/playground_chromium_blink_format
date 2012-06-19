@@ -115,7 +115,10 @@ void RadioInputType::handleKeyupEvent(KeyboardEvent* event) {
   dispatchSimulatedClickIfActive(event);
 }
 
-bool RadioInputType::isKeyboardFocusable() const {
+bool RadioInputType::isKeyboardFocusable(KeyboardEvent* event) const {
+  if (!InputType::isKeyboardFocusable(event))
+    return false;
+
   // When using Spatial Navigation, every radio button should be focusable.
   if (isSpatialNavigationEnabled(element()->document()->frame()))
     return true;
