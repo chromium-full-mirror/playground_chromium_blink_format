@@ -287,7 +287,13 @@ class Page : public Supplementable<Page> {
   void setDeviceScaleFactor(float);
 
   struct Pagination {
-    enum Mode { Unpaginated, HorizontallyPaginated, VerticallyPaginated };
+    enum Mode {
+      Unpaginated,
+      LeftToRightPaginated,
+      RightToLeftPaginated,
+      TopToBottomPaginated,
+      BottomToTopPaginated
+    };
 
     Pagination()
         : mode(Unpaginated), behavesLikeColumns(false), pageLength(0), gap(0){};

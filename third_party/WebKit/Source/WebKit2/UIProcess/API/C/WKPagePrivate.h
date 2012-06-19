@@ -63,8 +63,10 @@ WK_EXPORT WKStringRef
 
 enum {
   kWKPaginationModeUnpaginated,
-  kWKPaginationModeHorizontal,
-  kWKPaginationModeVertical,
+  kWKPaginationModeLeftToRight,
+  kWKPaginationModeRightToLeft,
+  kWKPaginationModeTopToBottom,
+  kWKPaginationModeBottomToTop,
 };
 typedef uint32_t WKPaginationMode;
 
