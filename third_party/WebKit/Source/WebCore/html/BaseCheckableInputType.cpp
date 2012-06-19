@@ -32,6 +32,7 @@
 #include "config.h"
 #include "BaseCheckableInputType.h"
 
+#include "FormController.h"
 #include "FormDataList.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
@@ -42,13 +43,13 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-bool BaseCheckableInputType::saveFormControlState(String& result) const {
-  result = element()->checked() ? "on" : "off";
-  return true;
+FormControlState BaseCheckableInputType::saveFormControlState() const {
+  return FormControlState(element()->checked() ? "on" : "off");
 }
 
-void BaseCheckableInputType::restoreFormControlState(const String& state) {
-  element()->setChecked(state == "on");
+void BaseCheckableInputType::restoreFormControlState(
+    const FormControlState& state) {
+  element()->setChecked(state.value() == "on");
 }
 
 bool BaseCheckableInputType::appendFormData(FormDataList& encoding,
