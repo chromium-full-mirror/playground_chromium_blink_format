@@ -93,9 +93,9 @@ bool GraphicsContext3D::computeFormatAndTypeParameters(
     unsigned int* bytesPerComponent) {
   switch (format) {
     case GraphicsContext3D::ALPHA:
-      *componentsPerPixel = 1;
-      break;
     case GraphicsContext3D::LUMINANCE:
+    case GraphicsContext3D::DEPTH_COMPONENT:
+    case GraphicsContext3D::DEPTH_STENCIL:
       *componentsPerPixel = 1;
       break;
     case GraphicsContext3D::LUMINANCE_ALPHA:
@@ -115,11 +115,18 @@ bool GraphicsContext3D::computeFormatAndTypeParameters(
     case GraphicsContext3D::UNSIGNED_BYTE:
       *bytesPerComponent = sizeof(GC3Dubyte);
       break;
+    case GraphicsContext3D::UNSIGNED_SHORT:
+      *bytesPerComponent = sizeof(GC3Dushort);
+      break;
     case GraphicsContext3D::UNSIGNED_SHORT_5_6_5:
     case GraphicsContext3D::UNSIGNED_SHORT_4_4_4_4:
     case GraphicsContext3D::UNSIGNED_SHORT_5_5_5_1:
       *componentsPerPixel = 1;
       *bytesPerComponent = sizeof(GC3Dushort);
+      break;
+    case GraphicsContext3D::UNSIGNED_INT_24_8:
+    case GraphicsContext3D::UNSIGNED_INT:
+      *bytesPerComponent = sizeof(GC3Duint);
       break;
     case GraphicsContext3D::FLOAT:  // OES_texture_float
       *bytesPerComponent = sizeof(GC3Dfloat);
