@@ -45,7 +45,6 @@
 
 namespace WebCore {
 
-#if ENABLE(SVG) || ENABLE(PAGE_POPUP)
 void fillWithEmptyClients(Page::PageClients& pageClients) {
 #if ENABLE(CONTEXT_MENUS)
   static ContextMenuClient* dummyContextMenuClient =
@@ -66,7 +65,6 @@ void fillWithEmptyClients(Page::PageClients& pageClients) {
       adoptPtr(new EmptyInspectorClient).leakPtr();
   pageClients.inspectorClient = dummyInspectorClient;
 }
-#endif
 
 class EmptyPopupMenu : public PopupMenu {
  public:
