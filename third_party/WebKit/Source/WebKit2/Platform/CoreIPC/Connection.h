@@ -214,6 +214,8 @@ class Connection : public ThreadSafeRefCounted<Connection> {
                           const U& reply,
                           double timeout = NoTimeout);
 
+  void wakeUpRunLoop();
+
  private:
   template <typename T>
   class Message {
