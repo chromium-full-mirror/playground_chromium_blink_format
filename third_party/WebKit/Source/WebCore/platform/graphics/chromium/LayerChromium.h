@@ -85,6 +85,10 @@ class LayerChromium : public RefCounted<LayerChromium>,
   virtual float opacity() const OVERRIDE { return m_opacity; }
   virtual void setTransformFromAnimation(
       const WebKit::WebTransformationMatrix&) OVERRIDE;
+  // A layer's transform operates layer space. That is, entirely in logical,
+  // non-page-scaled pixels (that is, they have page zoom baked in, but not page
+  // scale).
+  // The root layer is a special case -- it operates in physical pixels.
   virtual const WebKit::WebTransformationMatrix& transform() const OVERRIDE {
     return m_transform;
   }
@@ -109,6 +113,8 @@ class LayerChromium : public RefCounted<LayerChromium>,
   void setBackgroundColor(const Color&);
   Color backgroundColor() const { return m_backgroundColor; }
 
+  // A layer's bounds are in logical, non-page-scaled pixels (however, the
+  // root layer's bounds are in physical pixels).
   void setBounds(const IntSize&);
   const IntSize& bounds() const { return m_bounds; }
   virtual IntSize contentBounds() const { return bounds(); }
@@ -273,7 +279,10 @@ class LayerChromium : public RefCounted<LayerChromium>,
   }
 
   // This moves from layer space, with origin in the center to target space with
-  // origin in the top left
+  // origin in the top left.
+  // That is, it converts from logical, non-page-scaled, to target pixels (and
+  // if the target is the
+  // root render surface, then this converts to physical pixels).
   const WebKit::WebTransformationMatrix& drawTransform() const {
     return m_drawTransform;
   }
@@ -281,7 +290,8 @@ class LayerChromium : public RefCounted<LayerChromium>,
     m_drawTransform = matrix;
   }
   // This moves from layer space, with origin the top left to screen space with
-  // origin in the top left
+  // origin in the top left.
+  // It converts logical, non-page-scaled pixels to physical pixels.
   const WebKit::WebTransformationMatrix& screenSpaceTransform() const {
     return m_screenSpaceTransform;
   }
@@ -292,6 +302,10 @@ class LayerChromium : public RefCounted<LayerChromium>,
   void setDrawableContentRect(const IntRect& rect) {
     m_drawableContentRect = rect;
   }
+  // The contentsScale converts from logical, non-page-scaled pixels to target
+  // pixels.
+  // The contentsScale is 1 for the root layer as it is already in physical
+  // pixels.
   float contentsScale() const { return m_contentsScale; }
   void setContentsScale(float);
 
