@@ -133,8 +133,6 @@ void JSGlobalObject::destroy(JSCell* cell) {
 void JSGlobalObject::init(JSObject* thisValue) {
   ASSERT(JSLock::currentThreadIsHoldingLock());
 
-  structure()->disableSpecificFunctionTracking();
-
   m_globalScopeChain.set(
       globalData(), this,
       ScopeChainNode::create(0, this, &globalData(), this, thisValue));
