@@ -288,8 +288,8 @@ void Geolocation::getCurrentPosition(
     return;
 
   RefPtr<GeoNotifier> notifier =
-      startRequest(successCallback, errorCallback, options);
-  ASSERT(notifier);
+      GeoNotifier::create(this, successCallback, errorCallback, options);
+  startRequest(notifier.get());
 
   m_oneShots.add(notifier);
 }
@@ -301,8 +301,8 @@ int Geolocation::watchPosition(PassRefPtr<PositionCallback> successCallback,
     return 0;
 
   RefPtr<GeoNotifier> notifier =
-      startRequest(successCallback, errorCallback, options);
-  ASSERT(notifier);
+      GeoNotifier::create(this, successCallback, errorCallback, options);
+  startRequest(notifier.get());
 
   static int nextAvailableWatchId = firstAvailableWatchId;
   // In case of overflow, make sure the ID remains positive, but reuse the ID
@@ -313,13 +313,7 @@ int Geolocation::watchPosition(PassRefPtr<PositionCallback> successCallback,
   return nextAvailableWatchId++;
 }
 
-PassRefPtr<Geolocation::GeoNotifier> Geolocation::startRequest(
-    PassRefPtr<PositionCallback> successCallback,
-    PassRefPtr<PositionErrorCallback> errorCallback,
-    PassRefPtr<PositionOptions> options) {
-  RefPtr<GeoNotifier> notifier =
-      GeoNotifier::create(this, successCallback, errorCallback, options);
-
+void Geolocation::startRequest(GeoNotifier* notifier) {
   // Check whether permissions have already been denied. Note that if this is
   // the case,
   // the permission state can not change again in the lifetime of this page.
@@ -335,13 +329,11 @@ PassRefPtr<Geolocation::GeoNotifier> Geolocation::startRequest(
     // startUpdating()
     m_pendingForPermissionNotifiers.add(notifier);
     requestPermission();
-  } else if (startUpdating(notifier.get()))
+  } else if (startUpdating(notifier))
     notifier->startTimerIfNeeded();
   else
     notifier->setFatalError(PositionError::create(
         PositionError::POSITION_UNAVAILABLE, failedToStartServiceErrorMessage));
-
-  return notifier.release();
 }
 
 void Geolocation::fatalErrorOccurred(Geolocation::GeoNotifier* notifier) {

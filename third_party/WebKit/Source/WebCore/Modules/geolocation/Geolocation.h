@@ -169,9 +169,7 @@ class Geolocation : public RefCounted<Geolocation>, public ActiveDOMObject {
 
   void handlePendingPermissionNotifiers();
 
-  PassRefPtr<GeoNotifier> startRequest(PassRefPtr<PositionCallback>,
-                                       PassRefPtr<PositionErrorCallback>,
-                                       PassRefPtr<PositionOptions>);
+  void startRequest(GeoNotifier*);
 
   void fatalErrorOccurred(GeoNotifier*);
   void requestTimedOut(GeoNotifier*);
