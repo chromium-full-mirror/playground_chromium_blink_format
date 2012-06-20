@@ -139,4 +139,8 @@ FloatRect screenAvailableRect(Widget* widget) {
   return FloatRect(workArea.x, workArea.y, workArea.width, workArea.height);
 }
 
+void screenColorProfile(Widget*, const String&, ColorProfile&) {
+  notImplemented();
+}
+
 }  // namespace WebCore

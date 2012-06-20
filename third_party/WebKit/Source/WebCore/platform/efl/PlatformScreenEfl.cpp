@@ -84,4 +84,8 @@ FloatRect screenAvailableRect(Widget* widget) {
   notImplemented();
   return screenRect(widget);
 }
+
+void screenColorProfile(Widget*, const String&, ColorProfile&) {
+  notImplemented();
+}
 }

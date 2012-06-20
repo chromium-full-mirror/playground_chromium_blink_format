@@ -68,4 +68,8 @@ FloatRect screenRect(Widget* widget) {
           BlackBerry::Platform::Graphics::Screen::primaryScreen()->size())));
 }
 
+void screenColorProfile(Widget*, const String&, ColorProfile&) {
+  notImplemented();
+}
+
 }  // namespace WebCore
