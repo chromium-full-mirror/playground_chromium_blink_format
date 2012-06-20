@@ -41,7 +41,8 @@ class SpeechRecognitionClient {
   virtual void start(SpeechRecognition*,
                      const SpeechGrammarList*,
                      const String& lang,
-                     bool continuous) = 0;
+                     bool continuous,
+                     unsigned long maxAlternatives) = 0;
   virtual void stop(SpeechRecognition*) = 0;
   virtual void abort(SpeechRecognition*) = 0;
 

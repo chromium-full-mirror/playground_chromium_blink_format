@@ -48,7 +48,8 @@ PassRefPtr<SpeechRecognition> SpeechRecognition::create(
 void SpeechRecognition::start() {
   ASSERT(m_controller);  // FIXME: Spec should say what to do if we are already
                          // started.
-  m_controller->start(this, m_grammars.get(), m_lang, m_continuous);
+  m_controller->start(this, m_grammars.get(), m_lang, m_continuous,
+                      m_maxAlternatives);
 }
 
 void SpeechRecognition::stopFunction() {
@@ -145,6 +146,7 @@ SpeechRecognition::SpeechRecognition(ScriptExecutionContext* context)
                                                // grammars attribute.
       ,
       m_continuous(false),
+      m_maxAlternatives(1),
       m_controller(0) {
   ASSERT(scriptExecutionContext()->isDocument());
   Document* document = static_cast<Document*>(scriptExecutionContext());

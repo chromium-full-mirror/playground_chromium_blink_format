@@ -56,14 +56,15 @@ PassOwnPtr<SpeechRecognitionClientProxy> SpeechRecognitionClientProxy::create(
 void SpeechRecognitionClientProxy::start(SpeechRecognition* recognition,
                                          const SpeechGrammarList* grammarList,
                                          const String& lang,
-                                         bool continuous) {
+                                         bool continuous,
+                                         unsigned long maxAlternatives) {
   WebVector<WebSpeechGrammar> webSpeechGrammars(
       static_cast<size_t>(grammarList->length()));
   for (unsigned long i = 0; i < grammarList->length(); ++i)
     webSpeechGrammars[i] = grammarList->item(i);
 
   WebSpeechRecognitionParams params(
-      webSpeechGrammars, lang, continuous,
+      webSpeechGrammars, lang, continuous, maxAlternatives,
       WebSecurityOrigin(
           recognition->scriptExecutionContext()->securityOrigin()));
   m_recognizer->start(WebSpeechRecognitionHandle(recognition), params, this);
