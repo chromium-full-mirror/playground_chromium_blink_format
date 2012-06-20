@@ -146,6 +146,8 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
   // This will force any unload handlers to run.
   void prepareToDestroy();
 
+  void enableCrossSiteXHR();
+
   void reload();
   void reloadFromCache();
 

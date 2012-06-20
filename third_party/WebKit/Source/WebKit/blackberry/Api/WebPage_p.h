@@ -133,6 +133,8 @@ class WebPagePrivate : public PageClientBlackBerry,
   void stopCurrentLoad();
   void prepareToDestroy();
 
+  void enableCrossSiteXHR();
+
   LoadState loadState() const { return m_loadState; }
   bool isLoading() const {
     return m_loadState == WebPagePrivate::Provisional ||
