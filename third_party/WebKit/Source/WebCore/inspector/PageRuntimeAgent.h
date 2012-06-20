@@ -40,6 +40,7 @@
 
 namespace WebCore {
 
+class InspectorAgent;
 class InspectorPageAgent;
 class Page;
 class SecurityOrigin;
@@ -51,9 +52,11 @@ class PageRuntimeAgent : public InspectorRuntimeAgent {
       InspectorState* state,
       InjectedScriptManager* injectedScriptManager,
       Page* page,
-      InspectorPageAgent* pageAgent) {
-    return adoptPtr(new PageRuntimeAgent(
-        instrumentingAgents, state, injectedScriptManager, page, pageAgent));
+      InspectorPageAgent* pageAgent,
+      InspectorAgent* inspectorAgent) {
+    return adoptPtr(new PageRuntimeAgent(instrumentingAgents, state,
+                                         injectedScriptManager, page, pageAgent,
+                                         inspectorAgent));
   }
   virtual ~PageRuntimeAgent();
   virtual void setFrontend(InspectorFrontend*);
@@ -69,7 +72,8 @@ class PageRuntimeAgent : public InspectorRuntimeAgent {
                    InspectorState*,
                    InjectedScriptManager*,
                    Page*,
-                   InspectorPageAgent*);
+                   InspectorPageAgent*,
+                   InspectorAgent*);
 
   virtual InjectedScript injectedScriptForEval(ErrorString*,
                                                const int* executionContextId);
@@ -82,6 +86,7 @@ class PageRuntimeAgent : public InspectorRuntimeAgent {
 
   Page* m_inspectedPage;
   InspectorPageAgent* m_pageAgent;
+  InspectorAgent* m_inspectorAgent;
   InspectorFrontend::Runtime* m_frontend;
 };
 
