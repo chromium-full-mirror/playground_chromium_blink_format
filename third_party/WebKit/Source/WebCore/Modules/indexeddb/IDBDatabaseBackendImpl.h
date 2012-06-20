@@ -102,6 +102,7 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
 
   bool openInternal();
   void loadObjectStores();
+  int32_t connectionCount();
   void processPendingCalls();
 
   static void createObjectStoreInternal(
@@ -158,6 +159,11 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
 
   class PendingDeleteCall;
   Deque<RefPtr<PendingDeleteCall>> m_pendingDeleteCalls;
+
+  // FIXME: Eliminate the limbo state between openConnection() and
+  // registerFrontendCallbacks()
+  // that this counter tracks.
+  int32_t m_pendingConnectionCount;
 
   typedef ListHashSet<RefPtr<IDBDatabaseCallbacks>> DatabaseCallbacksSet;
   DatabaseCallbacksSet m_databaseCallbacksSet;

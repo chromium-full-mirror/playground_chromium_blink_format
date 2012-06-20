@@ -214,9 +214,8 @@ void IDBFactoryBackendImpl::openInternal(
                                      m_transactionCoordinator.get(), this,
                                      uniqueIdentifier);
   if (databaseBackend) {
-    callbacks->onSuccess(
-        RefPtr<IDBDatabaseBackendInterface>(databaseBackend.get()).release());
     m_databaseBackendMap.set(uniqueIdentifier, databaseBackend.get());
+    databaseBackend->openConnection(callbacks);
   } else
     callbacks->onError(IDBDatabaseError::create(
         IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
