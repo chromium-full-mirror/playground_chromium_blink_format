@@ -102,6 +102,7 @@ void UpdateAtlas::didSwapBuffers() {
 }
 
 PassOwnPtr<GraphicsContext> UpdateAtlas::beginPaintingOnAvailableBuffer(
+    ShareableSurface::Handle& handle,
     const WebCore::IntSize& size,
     IntPoint& offset) {
   buildLayoutIfNeeded();
@@ -110,6 +111,9 @@ PassOwnPtr<GraphicsContext> UpdateAtlas::beginPaintingOnAvailableBuffer(
   // No available buffer was found, returning null.
   if (index < 0)
     return PassOwnPtr<GraphicsContext>();
+
+  if (!m_surface->createHandle(handle))
+    return PassOwnPtr<WebCore::GraphicsContext>();
 
   // FIXME: Use tri-state buffers, to allow faster updates.
   m_bufferStates[index] = Taken;
