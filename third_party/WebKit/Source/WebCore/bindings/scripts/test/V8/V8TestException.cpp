@@ -32,9 +32,9 @@
 
 namespace WebCore {
 
-WrapperTypeInfo V8TestException::info = {
-    V8TestException::GetTemplate, V8TestException::derefObject, 0, 0, 0,
-    WrapperTypeErrorPrototype};
+WrapperTypeInfo V8TestException::info = {V8TestException::GetTemplate,
+                                         V8TestException::derefObject, 0, 0,
+                                         WrapperTypeErrorPrototype};
 
 namespace TestExceptionV8Internal {
 
