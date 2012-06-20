@@ -75,7 +75,7 @@ class MockIDBCallbacks : public IDBCallbacks {
   static PassRefPtr<MockIDBCallbacks> create() {
     return adoptRef(new MockIDBCallbacks());
   }
-  virtual ~MockIDBCallbacks() OVERRIDE { EXPECT_TRUE(m_wasSuccessDBCalled); }
+  virtual ~MockIDBCallbacks() { EXPECT_TRUE(m_wasSuccessDBCalled); }
   virtual void onError(PassRefPtr<IDBDatabaseError>) OVERRIDE {}
   virtual void onSuccess(PassRefPtr<DOMStringList>) OVERRIDE {}
   virtual void onSuccess(PassRefPtr<IDBCursorBackendInterface>) OVERRIDE {}
@@ -102,7 +102,7 @@ class FakeIDBDatabaseCallbacks : public IDBDatabaseCallbacks {
   static PassRefPtr<FakeIDBDatabaseCallbacks> create() {
     return adoptRef(new FakeIDBDatabaseCallbacks());
   }
-  virtual ~FakeIDBDatabaseCallbacks() OVERRIDE {}
+  virtual ~FakeIDBDatabaseCallbacks() {}
   virtual void onVersionChange(const String& version) OVERRIDE {}
 
  private:
