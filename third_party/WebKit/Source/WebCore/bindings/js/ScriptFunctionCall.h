@@ -93,7 +93,7 @@ class ScriptFunctionCall : public ScriptCallArgumentHandler {
 
 class ScriptCallback : public ScriptCallArgumentHandler {
  public:
-  ScriptCallback(ScriptState*, ScriptValue);
+  ScriptCallback(ScriptState*, const ScriptValue&);
 
   ScriptValue call();
   ScriptValue call(bool& hadException);

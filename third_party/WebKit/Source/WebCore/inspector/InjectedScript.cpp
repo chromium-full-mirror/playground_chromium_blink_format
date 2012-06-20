@@ -202,7 +202,7 @@ PassRefPtr<Array<CallFrame>> InjectedScript::wrapCallFrames(
 #endif
 
 PassRefPtr<TypeBuilder::Runtime::RemoteObject> InjectedScript::wrapObject(
-    ScriptValue value,
+    const ScriptValue& value,
     const String& groupName) const {
   ASSERT(!hasNoValue());
   ScriptFunctionCall wrapFunction(injectedScriptObject(), "wrapObject");

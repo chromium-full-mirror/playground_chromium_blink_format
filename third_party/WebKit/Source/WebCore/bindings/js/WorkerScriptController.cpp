@@ -187,7 +187,7 @@ void WorkerScriptController::evaluate(const ScriptSourceCode& sourceCode,
   }
 }
 
-void WorkerScriptController::setException(ScriptValue exception) {
+void WorkerScriptController::setException(const ScriptValue& exception) {
   throwError(m_workerContextWrapper->globalExec(), exception.jsValue());
 }
 

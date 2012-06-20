@@ -34,7 +34,7 @@ class MediaQueryList;
 
 class MediaQueryListListener : public RefCounted<MediaQueryListListener> {
  public:
-  static PassRefPtr<MediaQueryListListener> create(ScriptValue value) {
+  static PassRefPtr<MediaQueryListListener> create(const ScriptValue& value) {
     if (!value.isFunction())
       return 0;
     return adoptRef(new MediaQueryListListener(value));
@@ -46,7 +46,7 @@ class MediaQueryListListener : public RefCounted<MediaQueryListListener> {
   }
 
  private:
-  MediaQueryListListener(ScriptValue value) : m_value(value) {}
+  MediaQueryListListener(const ScriptValue& value) : m_value(value) {}
 
   ScriptValue m_value;
 };

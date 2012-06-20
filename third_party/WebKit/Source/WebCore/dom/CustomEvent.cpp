@@ -43,7 +43,7 @@ CustomEvent::~CustomEvent() {}
 void CustomEvent::initCustomEvent(const AtomicString& type,
                                   bool canBubble,
                                   bool cancelable,
-                                  ScriptValue detail) {
+                                  const ScriptValue& detail) {
   if (dispatched())
     return;
 

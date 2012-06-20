@@ -96,7 +96,7 @@ class ScriptValue {
     return *this;
   }
 
-  bool operator==(const ScriptValue value) const {
+  bool operator==(const ScriptValue& value) const {
     return m_value == value.m_value;
   }
 
@@ -106,7 +106,7 @@ class ScriptValue {
 
   bool isFunction() const { return m_value->IsFunction(); }
 
-  bool operator!=(const ScriptValue value) const { return !operator==(value); }
+  bool operator!=(const ScriptValue& value) const { return !operator==(value); }
 
   bool isNull() const { return m_value->IsNull(); }
 

@@ -132,7 +132,7 @@ class MessageEvent : public Event {
     DataTypeArrayBuffer
   };
   DataType dataType() const { return m_dataType; }
-  ScriptValue dataAsScriptValue() const {
+  const ScriptValue& dataAsScriptValue() const {
     ASSERT(m_dataType == DataTypeScriptValue);
     return m_dataAsScriptValue;
   }
