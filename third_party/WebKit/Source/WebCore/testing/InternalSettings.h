@@ -67,7 +67,6 @@ class InternalSettings : public RefCounted<InternalSettings>,
   void setTouchEventEmulationEnabled(bool enabled, ExceptionCode&);
   void setDeviceSupportsTouch(bool enabled, ExceptionCode&);
   void setDeviceSupportsMouse(bool enabled, ExceptionCode&);
-  void setDeviceScaleFactor(float scaleFactor, ExceptionCode&);
   void setShadowDOMEnabled(bool enabled, ExceptionCode&);
   void setStandardFontFamily(const String& family,
                              const String& script,
