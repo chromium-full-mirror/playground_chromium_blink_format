@@ -25,6 +25,7 @@
 #include "RenderSVGForeignObject.h"
 
 #include "GraphicsContext.h"
+#include "HitTestResult.h"
 #include "LayoutRepainter.h"
 #include "RenderObject.h"
 #include "RenderSVGResource.h"
@@ -189,20 +190,18 @@ bool RenderSVGForeignObject::nodeAtFloatPoint(const HitTestRequest& request,
     return false;
 
   // FOs establish a stacking context, so we need to hit-test all layers.
-  return RenderBlock::nodeAtPoint(request, result,
-                                  roundedLayoutPoint(localPoint), LayoutPoint(),
+  HitTestPoint hitTestPoint(roundedLayoutPoint(localPoint));
+  return RenderBlock::nodeAtPoint(request, result, hitTestPoint, LayoutPoint(),
                                   HitTestForeground) ||
-         RenderBlock::nodeAtPoint(request, result,
-                                  roundedLayoutPoint(localPoint), LayoutPoint(),
+         RenderBlock::nodeAtPoint(request, result, hitTestPoint, LayoutPoint(),
                                   HitTestFloat) ||
-         RenderBlock::nodeAtPoint(request, result,
-                                  roundedLayoutPoint(localPoint), LayoutPoint(),
+         RenderBlock::nodeAtPoint(request, result, hitTestPoint, LayoutPoint(),
                                   HitTestChildBlockBackgrounds);
 }
 
 bool RenderSVGForeignObject::nodeAtPoint(const HitTestRequest&,
                                          HitTestResult&,
-                                         const LayoutPoint&,
+                                         const HitTestPoint&,
                                          const LayoutPoint&,
                                          HitTestAction) {
   ASSERT_NOT_REACHED();

@@ -1202,14 +1202,14 @@ void InlineFlowBox::setOverflowFromLogicalRects(
 
 bool InlineFlowBox::nodeAtPoint(const HitTestRequest& request,
                                 HitTestResult& result,
-                                const LayoutPoint& pointInContainer,
+                                const HitTestPoint& pointInContainer,
                                 const LayoutPoint& accumulatedOffset,
                                 LayoutUnit lineTop,
                                 LayoutUnit lineBottom) {
   LayoutRect overflowRect(visualOverflowRect(lineTop, lineBottom));
   flipForWritingMode(overflowRect);
   overflowRect.moveBy(accumulatedOffset);
-  if (!overflowRect.intersects(result.rectForPoint(pointInContainer)))
+  if (!pointInContainer.intersects(overflowRect))
     return false;
 
   // Check children first.
@@ -1219,7 +1219,7 @@ bool InlineFlowBox::nodeAtPoint(const HitTestRequest& request,
         curr->nodeAtPoint(request, result, pointInContainer, accumulatedOffset,
                           lineTop, lineBottom)) {
       renderer()->updateHitTestResult(
-          result, pointInContainer - toLayoutSize(accumulatedOffset));
+          result, pointInContainer.point() - toLayoutSize(accumulatedOffset));
       return true;
     }
   }
@@ -1248,11 +1248,10 @@ bool InlineFlowBox::nodeAtPoint(const HitTestRequest& request,
   flipForWritingMode(rect);
   rect.moveBy(accumulatedOffset);
 
-  if (visibleToHitTesting() &&
-      rect.intersects(result.rectForPoint(pointInContainer))) {
+  if (visibleToHitTesting() && pointInContainer.intersects(rect)) {
     renderer()->updateHitTestResult(
         result,
-        flipForWritingMode(pointInContainer -
+        flipForWritingMode(pointInContainer.point() -
                            toLayoutSize(accumulatedOffset)));  // Don't add in
                                                                // m_x or m_y
                                                                // here, we want

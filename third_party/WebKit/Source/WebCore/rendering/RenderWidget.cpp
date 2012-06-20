@@ -392,7 +392,7 @@ RenderWidget* RenderWidget::find(const Widget* widget) {
 
 bool RenderWidget::nodeAtPoint(const HitTestRequest& request,
                                HitTestResult& result,
-                               const LayoutPoint& pointInContainer,
+                               const HitTestPoint& pointInContainer,
                                const LayoutPoint& accumulatedOffset,
                                HitTestAction action) {
   bool hadResult = result.innerNode();

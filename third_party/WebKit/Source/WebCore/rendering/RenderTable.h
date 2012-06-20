@@ -259,9 +259,9 @@ class RenderTable : public RenderBlock {
   virtual void computePreferredLogicalWidths();
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const LayoutPoint& pointInContainer,
+                           const HitTestPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
-                           HitTestAction);
+                           HitTestAction) OVERRIDE;
 
   virtual LayoutUnit firstLineBoxBaseline() const OVERRIDE;
   virtual LayoutUnit lastLineBoxBaseline() const OVERRIDE;

@@ -119,10 +119,10 @@ class SVGInlineTextBox : public InlineTextBox {
 
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const LayoutPoint& pointInContainer,
+                           const HitTestPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
                            LayoutUnit lineTop,
-                           LayoutUnit lineBottom);
+                           LayoutUnit lineBottom) OVERRIDE;
 
  private:
   float m_logicalHeight;

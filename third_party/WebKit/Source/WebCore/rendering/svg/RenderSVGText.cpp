@@ -34,6 +34,7 @@
 #include "FontCache.h"
 #include "GraphicsContext.h"
 #include "HitTestRequest.h"
+#include "HitTestResult.h"
 #include "LayoutRepainter.h"
 #include "PointerEventsHitRules.h"
 #include "RenderSVGInlineText.h"
@@ -497,9 +498,9 @@ bool RenderSVGText::nodeAtFloatPoint(const HitTestRequest& request,
       if (!SVGRenderSupport::pointInClippingArea(this, localPoint))
         return false;
 
-      return RenderBlock::nodeAtPoint(request, result,
-                                      flooredIntPoint(localPoint), IntPoint(),
-                                      hitTestAction);
+      HitTestPoint hitTestPoint(flooredIntPoint(localPoint));
+      return RenderBlock::nodeAtPoint(request, result, hitTestPoint,
+                                      LayoutPoint(), hitTestAction);
     }
   }
 
@@ -508,7 +509,7 @@ bool RenderSVGText::nodeAtFloatPoint(const HitTestRequest& request,
 
 bool RenderSVGText::nodeAtPoint(const HitTestRequest&,
                                 HitTestResult&,
-                                const LayoutPoint&,
+                                const HitTestPoint&,
                                 const LayoutPoint&,
                                 HitTestAction) {
   ASSERT_NOT_REACHED();

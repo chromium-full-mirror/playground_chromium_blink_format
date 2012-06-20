@@ -103,7 +103,7 @@ class InlineBox {
                      LayoutUnit lineBottom);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const LayoutPoint& pointInContainer,
+                           const HitTestPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
                            LayoutUnit lineTop,
                            LayoutUnit lineBottom);

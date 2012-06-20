@@ -65,9 +65,9 @@ class RenderWidget : public RenderReplaced, private OverlapTestRequestClient {
   virtual CursorDirective getCursor(const LayoutPoint&, Cursor&) const;
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const LayoutPoint& pointInContainer,
+                           const HitTestPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
-                           HitTestAction);
+                           HitTestAction) OVERRIDE;
 
  private:
   virtual bool isWidget() const { return true; }

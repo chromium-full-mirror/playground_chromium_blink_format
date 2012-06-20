@@ -118,6 +118,7 @@ class ClipRect {
 
   bool isEmpty() const { return m_rect.isEmpty(); }
   bool intersects(const LayoutRect& rect) { return m_rect.intersects(rect); }
+  bool intersects(const HitTestPoint&);
 
  private:
   LayoutRect m_rect;
@@ -879,7 +880,7 @@ class RenderLayer : public ScrollableArea {
                             const HitTestRequest& request,
                             HitTestResult& result,
                             const LayoutRect& hitTestRect,
-                            const LayoutPoint& hitTestPoint,
+                            const HitTestPoint&,
                             bool appliedTransform,
                             const HitTestingTransformState* transformState = 0,
                             double* zOffset = 0);
@@ -889,7 +890,7 @@ class RenderLayer : public ScrollableArea {
       const HitTestRequest& request,
       HitTestResult& result,
       const LayoutRect& hitTestRect,
-      const LayoutPoint& hitTestPoint,
+      const HitTestPoint&,
       const HitTestingTransformState* transformState,
       double* zOffsetForDescendants,
       double* zOffset,
@@ -901,7 +902,7 @@ class RenderLayer : public ScrollableArea {
       const HitTestRequest& request,
       HitTestResult& result,
       const LayoutRect& hitTestRect,
-      const LayoutPoint& hitTestPoint,
+      const HitTestPoint&,
       const HitTestingTransformState* transformState,
       double* zOffset);
   RenderLayer* hitTestChildLayerColumns(
@@ -910,7 +911,7 @@ class RenderLayer : public ScrollableArea {
       const HitTestRequest& request,
       HitTestResult& result,
       const LayoutRect& hitTestRect,
-      const LayoutPoint& hitTestPoint,
+      const HitTestPoint&,
       const HitTestingTransformState* transformState,
       double* zOffset,
       const Vector<RenderLayer*>& columnLayers,
@@ -920,13 +921,13 @@ class RenderLayer : public ScrollableArea {
       RenderLayer* rootLayer,
       RenderLayer* containerLayer,
       const LayoutRect& hitTestRect,
-      const LayoutPoint& hitTestPoint,
+      const HitTestPoint&,
       const HitTestingTransformState* containerTransformState) const;
 
   bool hitTestContents(const HitTestRequest&,
                        HitTestResult&,
                        const LayoutRect& layerBounds,
-                       const LayoutPoint& hitTestPoint,
+                       const HitTestPoint&,
                        HitTestFilter) const;
 
   void computeScrollDimensions();

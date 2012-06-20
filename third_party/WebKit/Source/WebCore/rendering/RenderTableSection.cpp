@@ -1493,7 +1493,7 @@ void RenderTableSection::splitColumn(unsigned pos, unsigned first) {
 // Hit Testing
 bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
                                      HitTestResult& result,
-                                     const LayoutPoint& pointInContainer,
+                                     const HitTestPoint& pointInContainer,
                                      const LayoutPoint& accumulatedOffset,
                                      HitTestAction action) {
   // If we have no children then we have nothing to do.
@@ -1505,8 +1505,8 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
   LayoutPoint adjustedLocation = accumulatedOffset + location();
 
   if (hasOverflowClip() &&
-      !overflowClipRect(adjustedLocation, result.region())
-           .intersects(result.rectForPoint(pointInContainer)))
+      !pointInContainer.intersects(
+          overflowClipRect(adjustedLocation, result.region())))
     return false;
 
   if (hasOverflowingCell()) {
@@ -1524,8 +1524,8 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
             flipForWritingModeForChild(toRenderBox(child), adjustedLocation);
         if (child->nodeAtPoint(request, result, pointInContainer, childPoint,
                                action)) {
-          updateHitTestResult(result,
-                              toLayoutPoint(pointInContainer - childPoint));
+          updateHitTestResult(
+              result, toLayoutPoint(pointInContainer.point() - childPoint));
           return true;
         }
       }
@@ -1535,7 +1535,7 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
 
   recalcCellsIfNeeded();
 
-  LayoutRect hitTestRect = result.rectForPoint(pointInContainer);
+  LayoutRect hitTestRect = result.rectForPoint(pointInContainer.point());
   hitTestRect.moveBy(-adjustedLocation);
 
   LayoutRect tableAlignedRect =
@@ -1560,8 +1560,8 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
             flipForWritingModeForChild(cell, adjustedLocation);
         if (static_cast<RenderObject*>(cell)->nodeAtPoint(
                 request, result, pointInContainer, cellPoint, action)) {
-          updateHitTestResult(result,
-                              toLayoutPoint(pointInContainer - cellPoint));
+          updateHitTestResult(
+              result, pointInContainer.point() - toLayoutSize(cellPoint));
           return true;
         }
       }

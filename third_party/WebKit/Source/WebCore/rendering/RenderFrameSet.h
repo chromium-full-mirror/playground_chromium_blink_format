@@ -103,9 +103,9 @@ class RenderFrameSet : public RenderBox {
   virtual void layout();
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const LayoutPoint& pointInContainer,
+                           const HitTestPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
-                           HitTestAction);
+                           HitTestAction) OVERRIDE;
   virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual bool isChildAllowed(RenderObject*, RenderStyle*) const;
   virtual CursorDirective getCursor(const LayoutPoint&, Cursor&) const;

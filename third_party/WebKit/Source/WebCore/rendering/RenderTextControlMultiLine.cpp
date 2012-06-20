@@ -43,7 +43,7 @@ RenderTextControlMultiLine::~RenderTextControlMultiLine() {
 bool RenderTextControlMultiLine::nodeAtPoint(
     const HitTestRequest& request,
     HitTestResult& result,
-    const LayoutPoint& pointInContainer,
+    const HitTestPoint& pointInContainer,
     const LayoutPoint& accumulatedOffset,
     HitTestAction hitTestAction) {
   if (!RenderTextControl::nodeAtPoint(request, result, pointInContainer,
@@ -51,7 +51,7 @@ bool RenderTextControlMultiLine::nodeAtPoint(
     return false;
 
   if (result.innerNode() == node() || result.innerNode() == innerTextElement())
-    hitInnerTextElement(result, pointInContainer, accumulatedOffset);
+    hitInnerTextElement(result, pointInContainer.point(), accumulatedOffset);
 
   return true;
 }

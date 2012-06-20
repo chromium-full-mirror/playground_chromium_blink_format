@@ -211,9 +211,9 @@ class RenderTableSection : public RenderBox {
 
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const LayoutPoint& pointInContainer,
+                           const HitTestPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
-                           HitTestAction);
+                           HitTestAction) OVERRIDE;
 
   void ensureRows(unsigned);
 

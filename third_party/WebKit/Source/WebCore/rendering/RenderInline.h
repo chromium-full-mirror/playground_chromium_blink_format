@@ -147,9 +147,9 @@ class RenderInline : public RenderBoxModelObject {
 
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const LayoutPoint& pointInContainer,
+                           const HitTestPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
-                           HitTestAction);
+                           HitTestAction) OVERRIDE;
 
   virtual bool requiresLayer() const {
     return isRelPositioned() || isTransparent() || hasMask() || hasFilter();

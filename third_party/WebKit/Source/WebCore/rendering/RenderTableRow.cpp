@@ -29,6 +29,7 @@
 #include "CachedImage.h"
 #include "Document.h"
 #include "HTMLNames.h"
+#include "HitTestResult.h"
 #include "PaintInfo.h"
 #include "RenderTableCell.h"
 #include "RenderView.h"
@@ -213,7 +214,7 @@ LayoutRect RenderTableRow::clippedOverflowRectForRepaint(
 // Hit Testing
 bool RenderTableRow::nodeAtPoint(const HitTestRequest& request,
                                  HitTestResult& result,
-                                 const LayoutPoint& pointInContainer,
+                                 const HitTestPoint& pointInContainer,
                                  const LayoutPoint& accumulatedOffset,
                                  HitTestAction action) {
   // Table rows cannot ever be hit tested.  Effectively they do not exist.
@@ -232,7 +233,8 @@ bool RenderTableRow::nodeAtPoint(const HitTestRequest& request,
           toRenderTableCell(child), accumulatedOffset);
       if (child->nodeAtPoint(request, result, pointInContainer, cellPoint,
                              action)) {
-        updateHitTestResult(result, pointInContainer - toLayoutSize(cellPoint));
+        updateHitTestResult(result,
+                            pointInContainer.point() - toLayoutSize(cellPoint));
         return true;
       }
     }

@@ -128,7 +128,7 @@ void RenderSVGModelObject::styleDidChange(StyleDifference diff,
 
 bool RenderSVGModelObject::nodeAtPoint(const HitTestRequest&,
                                        HitTestResult&,
-                                       const LayoutPoint&,
+                                       const HitTestPoint&,
                                        const LayoutPoint&,
                                        HitTestAction) {
   ASSERT_NOT_REACHED();

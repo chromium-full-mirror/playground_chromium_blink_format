@@ -37,9 +37,9 @@ class RenderTextControlMultiLine : public RenderTextControl {
 
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const LayoutPoint& pointInContainer,
+                           const HitTestPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
-                           HitTestAction);
+                           HitTestAction) OVERRIDE;
 
   virtual float getAvgCharWidth(AtomicString family);
   virtual LayoutUnit preferredContentWidth(float charWidth) const;

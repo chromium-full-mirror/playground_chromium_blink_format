@@ -252,7 +252,7 @@ void InlineBox::paint(PaintInfo& paintInfo,
 
 bool InlineBox::nodeAtPoint(const HitTestRequest& request,
                             HitTestResult& result,
-                            const LayoutPoint& pointInContainer,
+                            const HitTestPoint& pointInContainer,
                             const LayoutPoint& accumulatedOffset,
                             LayoutUnit /* lineTop */,
                             LayoutUnit /*lineBottom*/) {

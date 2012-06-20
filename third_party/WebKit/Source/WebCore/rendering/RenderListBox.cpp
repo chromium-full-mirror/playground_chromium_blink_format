@@ -723,7 +723,7 @@ void RenderListBox::setScrollTop(int newTop) {
 
 bool RenderListBox::nodeAtPoint(const HitTestRequest& request,
                                 HitTestResult& result,
-                                const LayoutPoint& pointInContainer,
+                                const HitTestPoint& pointInContainer,
                                 const LayoutPoint& accumulatedOffset,
                                 HitTestAction hitTestAction) {
   if (!RenderBlock::nodeAtPoint(request, result, pointInContainer,
@@ -735,12 +735,14 @@ bool RenderListBox::nodeAtPoint(const HitTestRequest& request,
   LayoutPoint adjustedLocation = accumulatedOffset + location();
 
   for (int i = 0; i < size; ++i) {
-    if (itemBoundingBoxRect(adjustedLocation, i).contains(pointInContainer)) {
+    if (itemBoundingBoxRect(adjustedLocation, i)
+            .contains(pointInContainer.point())) {
       if (Element* node = listItems[i]) {
         result.setInnerNode(node);
         if (!result.innerNonSharedNode())
           result.setInnerNonSharedNode(node);
-        result.setLocalPoint(pointInContainer - toLayoutSize(adjustedLocation));
+        result.setLocalPoint(pointInContainer.point() -
+                             toLayoutSize(adjustedLocation));
         break;
       }
     }

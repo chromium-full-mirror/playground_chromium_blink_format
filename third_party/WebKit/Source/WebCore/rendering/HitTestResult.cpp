@@ -610,7 +610,7 @@ bool HitTestResult::isContentEditable() const {
 
 bool HitTestResult::addNodeToRectBasedTestResult(
     Node* node,
-    const LayoutPoint& pointInContainer,
+    const HitTestPoint& pointInContainer,
     const IntRect& rect) {
   // If it is not a rect-based hit test, this method has to be no-op.
   // Return false, so the hit test stops.
@@ -626,7 +626,7 @@ bool HitTestResult::addNodeToRectBasedTestResult(
 
   mutableRectBasedTestResult().add(node);
 
-  bool regionFilled = rect.contains(rectForPoint(pointInContainer));
+  bool regionFilled = rect.contains(rectForPoint(pointInContainer.point()));
   // FIXME: This code (incorrectly) attempts to correct for culled inline nodes.
   // See https://bugs.webkit.org/show_bug.cgi?id=85849.
   if (node->renderer()->isInline() && !regionFilled) {
@@ -650,7 +650,7 @@ bool HitTestResult::addNodeToRectBasedTestResult(
 
 bool HitTestResult::addNodeToRectBasedTestResult(
     Node* node,
-    const LayoutPoint& pointInContainer,
+    const HitTestPoint& pointInContainer,
     const FloatRect& rect) {
   // If it is not a rect-based hit test, this method has to be no-op.
   // Return false, so the hit test stops.
@@ -666,7 +666,7 @@ bool HitTestResult::addNodeToRectBasedTestResult(
 
   mutableRectBasedTestResult().add(node);
 
-  bool regionFilled = rect.contains(rectForPoint(pointInContainer));
+  bool regionFilled = rect.contains(rectForPoint(pointInContainer.point()));
   // FIXME: This code (incorrectly) attempts to correct for culled inline nodes.
   // See https://bugs.webkit.org/show_bug.cgi?id=85849.
   if (node->renderer()->isInline() && !regionFilled) {

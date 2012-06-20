@@ -87,7 +87,7 @@ class RenderFlowThread : public RenderBlock {
   bool hitTestRegion(RenderRegion*,
                      const HitTestRequest&,
                      HitTestResult&,
-                     const LayoutPoint& pointInContainer,
+                     const HitTestPoint& pointInContainer,
                      const LayoutPoint& accumulatedOffset);
 
   bool hasRegions() const { return m_regionList.size(); }

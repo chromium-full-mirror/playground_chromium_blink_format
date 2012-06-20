@@ -60,10 +60,10 @@ class EllipsisBox : public InlineBox {
                      LayoutUnit lineBottom);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const LayoutPoint& pointInContainer,
+                           const HitTestPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
                            LayoutUnit lineTop,
-                           LayoutUnit lineBottom);
+                           LayoutUnit lineBottom) OVERRIDE;
   void setSelectionState(RenderObject::SelectionState s) {
     m_selectionState = s;
   }

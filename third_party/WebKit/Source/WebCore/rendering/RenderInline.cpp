@@ -862,7 +862,7 @@ const char* RenderInline::renderName() const {
 
 bool RenderInline::nodeAtPoint(const HitTestRequest& request,
                                HitTestResult& result,
-                               const LayoutPoint& pointInContainer,
+                               const HitTestPoint& pointInContainer,
                                const LayoutPoint& accumulatedOffset,
                                HitTestAction hitTestAction) {
   return m_lineBoxes.hitTest(this, request, result, pointInContainer,

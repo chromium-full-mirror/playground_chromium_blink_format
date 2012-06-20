@@ -392,9 +392,9 @@ class RenderBox : public RenderBoxModelObject {
   virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const LayoutPoint& pointInContainer,
+                           const HitTestPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
-                           HitTestAction);
+                           HitTestAction) OVERRIDE;
 
   virtual LayoutUnit minPreferredLogicalWidth() const;
   virtual LayoutUnit maxPreferredLogicalWidth() const;

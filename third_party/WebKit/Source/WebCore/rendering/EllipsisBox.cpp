@@ -133,7 +133,7 @@ void EllipsisBox::paintSelection(GraphicsContext* context,
 
 bool EllipsisBox::nodeAtPoint(const HitTestRequest&,
                               HitTestResult&,
-                              const LayoutPoint&,
+                              const HitTestPoint&,
                               const LayoutPoint&,
                               LayoutUnit,
                               LayoutUnit) {

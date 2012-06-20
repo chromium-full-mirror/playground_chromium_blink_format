@@ -530,12 +530,10 @@ HTMLMapElement* RenderImage::imageMap() const {
 
 bool RenderImage::nodeAtPoint(const HitTestRequest& request,
                               HitTestResult& result,
-                              const LayoutPoint& pointInContainer,
+                              const HitTestPoint& pointInContainer,
                               const LayoutPoint& accumulatedOffset,
                               HitTestAction hitTestAction) {
-  HitTestResult tempResult(result.point(), result.topPadding(),
-                           result.rightPadding(), result.bottomPadding(),
-                           result.leftPadding(),
+  HitTestResult tempResult(result.hitTestPoint(),
                            result.shadowContentFilterPolicy());
   bool inside = RenderReplaced::nodeAtPoint(
       request, tempResult, pointInContainer, accumulatedOffset, hitTestAction);
@@ -544,10 +542,10 @@ bool RenderImage::nodeAtPoint(const HitTestRequest& request,
     if (HTMLMapElement* map = imageMap()) {
       LayoutRect contentBox = contentBoxRect();
       float scaleFactor = 1 / style()->effectiveZoom();
-      LayoutPoint mapLocation(pointInContainer.x() - accumulatedOffset.x() -
-                                  this->x() - contentBox.x(),
-                              pointInContainer.y() - accumulatedOffset.y() -
-                                  this->y() - contentBox.y());
+      LayoutPoint mapLocation = pointInContainer.point() -
+                                toLayoutSize(accumulatedOffset) -
+                                LayoutSize(this->x(), this->y()) -
+                                toLayoutSize(contentBox.location());
       mapLocation.scale(scaleFactor, scaleFactor);
 
       if (map->mapMouseEvent(mapLocation, contentBox.size(), tempResult))

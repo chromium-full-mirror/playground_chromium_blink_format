@@ -48,9 +48,9 @@ class RenderRegion : public RenderReplaced {
   virtual void paintReplaced(PaintInfo&, const LayoutPoint&);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const LayoutPoint& pointInContainer,
+                           const HitTestPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
-                           HitTestAction);
+                           HitTestAction) OVERRIDE;
 
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 

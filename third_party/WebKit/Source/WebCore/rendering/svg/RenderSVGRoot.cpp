@@ -476,11 +476,11 @@ void RenderSVGRoot::updateCachedBoundaries() {
 
 bool RenderSVGRoot::nodeAtPoint(const HitTestRequest& request,
                                 HitTestResult& result,
-                                const LayoutPoint& pointInContainer,
+                                const HitTestPoint& pointInContainer,
                                 const LayoutPoint& accumulatedOffset,
                                 HitTestAction hitTestAction) {
   LayoutPoint pointInParent =
-      pointInContainer - toLayoutSize(accumulatedOffset);
+      pointInContainer.point() - toLayoutSize(accumulatedOffset);
   LayoutPoint pointInBorderBox(pointInParent.x() - x(),
                                pointInParent.y() - y());
 

@@ -205,9 +205,9 @@ class RenderText : public RenderObject {
   virtual void layout() { ASSERT_NOT_REACHED(); }
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
+                           const HitTestPoint&,
                            const LayoutPoint&,
-                           const LayoutPoint&,
-                           HitTestAction) {
+                           HitTestAction) OVERRIDE {
     ASSERT_NOT_REACHED();
     return false;
   }

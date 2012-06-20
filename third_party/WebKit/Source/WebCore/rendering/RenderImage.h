@@ -100,9 +100,9 @@ class RenderImage : public RenderReplaced {
   virtual void notifyFinished(CachedResource*);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const LayoutPoint& pointInContainer,
+                           const HitTestPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
-                           HitTestAction);
+                           HitTestAction) OVERRIDE;
 
   IntSize imageSizeForError(CachedImage*) const;
   void imageDimensionsChanged(bool imageSizeChanged, const IntRect* = 0);

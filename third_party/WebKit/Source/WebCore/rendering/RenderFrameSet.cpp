@@ -171,7 +171,7 @@ void RenderFrameSet::paint(PaintInfo& paintInfo,
 
 bool RenderFrameSet::nodeAtPoint(const HitTestRequest& request,
                                  HitTestResult& result,
-                                 const LayoutPoint& pointInContainer,
+                                 const HitTestPoint& pointInContainer,
                                  const LayoutPoint& accumulatedOffset,
                                  HitTestAction action) {
   if (action != HitTestForeground)

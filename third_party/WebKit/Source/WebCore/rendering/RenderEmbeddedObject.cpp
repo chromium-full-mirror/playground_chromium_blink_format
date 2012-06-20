@@ -289,7 +289,7 @@ void RenderEmbeddedObject::viewCleared() {
 
 bool RenderEmbeddedObject::nodeAtPoint(const HitTestRequest& request,
                                        HitTestResult& result,
-                                       const LayoutPoint& pointInContainer,
+                                       const HitTestPoint& pointInContainer,
                                        const LayoutPoint& accumulatedOffset,
                                        HitTestAction hitTestAction) {
   if (!RenderPart::nodeAtPoint(request, result, pointInContainer,
@@ -300,7 +300,7 @@ bool RenderEmbeddedObject::nodeAtPoint(const HitTestRequest& request,
     return true;
 
   PluginViewBase* view = static_cast<PluginViewBase*>(widget());
-  IntPoint roundedPoint = roundedIntPoint(pointInContainer);
+  IntPoint roundedPoint = pointInContainer.roundedPoint();
 
   if (Scrollbar* horizontalScrollbar = view->horizontalScrollbar()) {
     if (horizontalScrollbar->shouldParticipateInHitTesting() &&

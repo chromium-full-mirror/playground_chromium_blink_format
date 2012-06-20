@@ -648,9 +648,9 @@ class RenderBlock : public RenderBox {
 
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const LayoutPoint& pointInContainer,
+                           const HitTestPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
-                           HitTestAction);
+                           HitTestAction) OVERRIDE;
 
   virtual void computePreferredLogicalWidths();
 
@@ -1120,17 +1120,17 @@ class RenderBlock : public RenderBox {
 
   virtual bool hitTestColumns(const HitTestRequest&,
                               HitTestResult&,
-                              const LayoutPoint& pointInContainer,
+                              const HitTestPoint& pointInContainer,
                               const LayoutPoint& accumulatedOffset,
                               HitTestAction);
   virtual bool hitTestContents(const HitTestRequest&,
                                HitTestResult&,
-                               const LayoutPoint& pointInContainer,
+                               const HitTestPoint& pointInContainer,
                                const LayoutPoint& accumulatedOffset,
                                HitTestAction);
   bool hitTestFloats(const HitTestRequest&,
                      HitTestResult&,
-                     const LayoutPoint& pointInContainer,
+                     const HitTestPoint& pointInContainer,
                      const LayoutPoint& accumulatedOffset);
 
   virtual bool isPointInOverflowControl(HitTestResult&,

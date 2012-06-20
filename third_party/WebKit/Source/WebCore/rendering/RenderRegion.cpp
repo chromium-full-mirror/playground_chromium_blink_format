@@ -131,7 +131,7 @@ void RenderRegion::paintReplaced(PaintInfo& paintInfo,
 // Hit Testing
 bool RenderRegion::nodeAtPoint(const HitTestRequest& request,
                                HitTestResult& result,
-                               const LayoutPoint& pointInContainer,
+                               const HitTestPoint& pointInContainer,
                                const LayoutPoint& accumulatedOffset,
                                HitTestAction action) {
   if (!isValid())
@@ -145,7 +145,7 @@ bool RenderRegion::nodeAtPoint(const HitTestRequest& request,
   LayoutRect boundsRect = borderBoxRectInRegion(result.region());
   boundsRect.moveBy(adjustedLocation);
   if (visibleToHitTesting() && action == HitTestForeground &&
-      boundsRect.intersects(result.rectForPoint(pointInContainer))) {
+      pointInContainer.intersects(boundsRect)) {
     // Check the contents of the RenderFlowThread.
     if (m_flowThread &&
         m_flowThread->hitTestRegion(
@@ -153,8 +153,8 @@ bool RenderRegion::nodeAtPoint(const HitTestRequest& request,
             LayoutPoint(adjustedLocation.x() + borderLeft() + paddingLeft(),
                         adjustedLocation.y() + borderTop() + paddingTop())))
       return true;
-    updateHitTestResult(result,
-                        pointInContainer - toLayoutSize(adjustedLocation));
+    updateHitTestResult(
+        result, pointInContainer.point() - toLayoutSize(adjustedLocation));
     if (!result.addNodeToRectBasedTestResult(node(), pointInContainer,
                                              boundsRect))
       return true;

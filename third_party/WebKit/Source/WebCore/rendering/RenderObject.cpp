@@ -2673,7 +2673,7 @@ bool RenderObject::isComposited() const {
 
 bool RenderObject::hitTest(const HitTestRequest& request,
                            HitTestResult& result,
-                           const LayoutPoint& pointInContainer,
+                           const HitTestPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
                            HitTestFilter hitTestFilter) {
   bool inside = false;
@@ -2718,7 +2718,7 @@ void RenderObject::updateHitTestResult(HitTestResult& result,
 
 bool RenderObject::nodeAtPoint(const HitTestRequest&,
                                HitTestResult&,
-                               const LayoutPoint& /*pointInContainer*/,
+                               const HitTestPoint& /*pointInContainer*/,
                                const LayoutPoint& /*accumulatedOffset*/,
                                HitTestAction) {
   return false;

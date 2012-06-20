@@ -5414,7 +5414,7 @@ bool RenderBlock::isPointInOverflowControl(
 
 bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
                               HitTestResult& result,
-                              const LayoutPoint& pointInContainer,
+                              const HitTestPoint& pointInContainer,
                               const LayoutPoint& accumulatedOffset,
                               HitTestAction hitTestAction) {
   LayoutPoint adjustedLocation(accumulatedOffset + location());
@@ -5425,14 +5425,15 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
     LayoutRect overflowBox = visualOverflowRect();
     flipForWritingMode(overflowBox);
     overflowBox.moveBy(adjustedLocation);
-    if (!overflowBox.intersects(result.rectForPoint(pointInContainer)))
+    if (!pointInContainer.intersects(overflowBox))
       return false;
   }
 
   if ((hitTestAction == HitTestBlockBackground ||
        hitTestAction == HitTestChildBlockBackground) &&
-      isPointInOverflowControl(result, pointInContainer, adjustedLocation)) {
-    updateHitTestResult(result, pointInContainer - localOffset);
+      isPointInOverflowControl(result, pointInContainer.point(),
+                               adjustedLocation)) {
+    updateHitTestResult(result, pointInContainer.point() - localOffset);
     // FIXME: isPointInOverflowControl() doesn't handle rect-based tests yet.
     if (!result.addNodeToRectBasedTestResult(node(), pointInContainer))
       return true;
@@ -5441,14 +5442,13 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
   // If we have clipping, then we can't have any spillout.
   bool useOverflowClip = hasOverflowClip() && !hasSelfPaintingLayer();
   bool useClip = (hasControlClip() || useOverflowClip);
-  LayoutRect hitTestArea(result.rectForPoint(pointInContainer));
   bool checkChildren =
       !useClip ||
       (hasControlClip()
-           ? controlClipRect(adjustedLocation).intersects(hitTestArea)
-           : overflowClipRect(adjustedLocation, result.region(),
-                              IncludeOverlayScrollbarSize)
-                 .intersects(hitTestArea));
+           ? pointInContainer.intersects(controlClipRect(adjustedLocation))
+           : pointInContainer.intersects(
+                 overflowClipRect(adjustedLocation, result.region(),
+                                  IncludeOverlayScrollbarSize)));
   if (checkChildren) {
     // Hit test descendants first.
     LayoutSize scrolledOffset(localOffset);
@@ -5459,7 +5459,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
     if (!hasColumns()) {
       if (hitTestContents(request, result, pointInContainer,
                           toLayoutPoint(scrolledOffset), hitTestAction)) {
-        updateHitTestResult(result, pointInContainer - localOffset);
+        updateHitTestResult(result, pointInContainer.point() - localOffset);
         return true;
       }
       if (hitTestAction == HitTestFloat &&
@@ -5468,8 +5468,8 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
         return true;
     } else if (hitTestColumns(request, result, pointInContainer,
                               toLayoutPoint(scrolledOffset), hitTestAction)) {
-      updateHitTestResult(result,
-                          flipForWritingMode(pointInContainer - localOffset));
+      updateHitTestResult(
+          result, flipForWritingMode(pointInContainer.point() - localOffset));
       return true;
     }
   }
@@ -5478,10 +5478,9 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
   if (hitTestAction == HitTestBlockBackground ||
       hitTestAction == HitTestChildBlockBackground) {
     LayoutRect boundsRect(adjustedLocation, size());
-    if (visibleToHitTesting() &&
-        boundsRect.intersects(result.rectForPoint(pointInContainer))) {
-      updateHitTestResult(result,
-                          flipForWritingMode(pointInContainer - localOffset));
+    if (visibleToHitTesting() && pointInContainer.intersects(boundsRect)) {
+      updateHitTestResult(
+          result, flipForWritingMode(pointInContainer.point() - localOffset));
       if (!result.addNodeToRectBasedTestResult(node(), pointInContainer,
                                                boundsRect))
         return true;
@@ -5493,7 +5492,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
 
 bool RenderBlock::hitTestFloats(const HitTestRequest& request,
                                 HitTestResult& result,
-                                const LayoutPoint& pointInContainer,
+                                const HitTestPoint& pointInContainer,
                                 const LayoutPoint& accumulatedOffset) {
   if (!m_floatingObjects)
     return false;
@@ -5519,8 +5518,8 @@ bool RenderBlock::hitTestFloats(const HitTestRequest& request,
           floatingObject, adjustedLocation + LayoutSize(xOffset, yOffset));
       if (floatingObject->m_renderer->hitTest(request, result, pointInContainer,
                                               childPoint)) {
-        updateHitTestResult(result,
-                            pointInContainer - toLayoutSize(childPoint));
+        updateHitTestResult(
+            result, pointInContainer.point() - toLayoutSize(childPoint));
         return true;
       }
     }
@@ -5594,7 +5593,7 @@ class ColumnRectIterator {
 
 bool RenderBlock::hitTestColumns(const HitTestRequest& request,
                                  HitTestResult& result,
-                                 const LayoutPoint& pointInContainer,
+                                 const HitTestPoint& pointInContainer,
                                  const LayoutPoint& accumulatedOffset,
                                  HitTestAction hitTestAction) {
   // We need to do multiple passes, breaking up our hit testing into strips.
@@ -5602,10 +5601,10 @@ bool RenderBlock::hitTestColumns(const HitTestRequest& request,
     return false;
 
   for (ColumnRectIterator it(*this); it.hasMore(); it.advance()) {
-    LayoutRect hitRect = result.rectForPoint(pointInContainer);
+    LayoutRect hitRect = result.rectForPoint(pointInContainer.point());
     LayoutRect colRect = it.columnRect();
     colRect.moveBy(accumulatedOffset);
-    if (colRect.intersects(hitRect)) {
+    if (pointInContainer.intersects(colRect)) {
       // The point is inside this column.
       // Adjust accumulatedOffset to change where we hit test.
       LayoutSize offset;
@@ -5640,7 +5639,7 @@ void RenderBlock::adjustForColumnRect(
 
 bool RenderBlock::hitTestContents(const HitTestRequest& request,
                                   HitTestResult& result,
-                                  const LayoutPoint& pointInContainer,
+                                  const HitTestPoint& pointInContainer,
                                   const LayoutPoint& accumulatedOffset,
                                   HitTestAction hitTestAction) {
   if (childrenInline() && !isTable()) {

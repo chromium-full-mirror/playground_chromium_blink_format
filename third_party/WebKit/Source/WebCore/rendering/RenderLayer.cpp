@@ -126,6 +126,10 @@ using namespace HTMLNames;
 const int MinimumWidthWhileResizing = 100;
 const int MinimumHeightWhileResizing = 40;
 
+bool ClipRect::intersects(const HitTestPoint& hitTestPoint) {
+  return hitTestPoint.intersects(m_rect);
+}
+
 RenderLayer::RenderLayer(RenderBoxModelObject* renderer)
     : m_inResizeMode(false),
       m_scrollDimensionsDirty(true),
@@ -3765,7 +3769,7 @@ bool RenderLayer::hitTest(const HitTestRequest& request,
     hitTestArea.intersect(frameVisibleRect(renderer()));
 
   RenderLayer* insideLayer = hitTestLayer(this, 0, request, result, hitTestArea,
-                                          result.point(), false);
+                                          result.hitTestPoint(), false);
   if (!insideLayer) {
     // We didn't hit any layer. If we are the root layer and the mouse is -- or
     // just was -- down,
@@ -3826,7 +3830,7 @@ PassRefPtr<HitTestingTransformState> RenderLayer::createLocalTransformState(
     RenderLayer* rootLayer,
     RenderLayer* containerLayer,
     const LayoutRect& hitTestRect,
-    const LayoutPoint& hitTestPoint,
+    const HitTestPoint& hitTestPoint,
     const HitTestingTransformState* containerTransformState) const {
   RefPtr<HitTestingTransformState> transformState;
   LayoutPoint offset;
@@ -3839,8 +3843,8 @@ PassRefPtr<HitTestingTransformState> RenderLayer::createLocalTransformState(
     // If this is the first time we need to make transform state, then base it
     // off of hitTestPoint,
     // which is relative to rootLayer.
-    transformState =
-        HitTestingTransformState::create(hitTestPoint, FloatQuad(hitTestRect));
+    transformState = HitTestingTransformState::create(hitTestPoint.point(),
+                                                      FloatQuad(hitTestRect));
     convertToLayerCoords(rootLayer, offset);
   }
 
@@ -3907,7 +3911,7 @@ RenderLayer* RenderLayer::hitTestLayer(
     const HitTestRequest& request,
     HitTestResult& result,
     const LayoutRect& hitTestRect,
-    const LayoutPoint& hitTestPoint,
+    const HitTestPoint& hitTestPoint,
     bool appliedTransform,
     const HitTestingTransformState* transformState,
     double* zOffset) {
@@ -3920,8 +3924,6 @@ RenderLayer* RenderLayer::hitTestLayer(
           ->frameView()
           ->containsScrollableAreaWithOverlayScrollbars();
 
-  LayoutRect hitTestArea = result.rectForPoint(hitTestPoint);
-
   // Apply a transform if we have one.
   if (transform() && !appliedTransform) {
     // Make sure the parent's clip rects have been calculated.
@@ -3931,7 +3933,7 @@ RenderLayer* RenderLayer::hitTestLayer(
           useTemporaryClipRects ? TemporaryClipRects : RootRelativeClipRects,
           IncludeOverlayScrollbarSize);
       // Go ahead and test the enclosing clip now.
-      if (!clipRect.intersects(hitTestArea))
+      if (!clipRect.intersects(hitTestPoint))
         return 0;
     }
 
@@ -3958,10 +3960,13 @@ RenderLayer* RenderLayer::hitTestLayer(
     LayoutPoint localPoint =
         roundedLayoutPoint(newTransformState->mappedPoint());
     LayoutRect localHitTestRect = newTransformState->boundsOfMappedQuad();
+    HitTestPoint newHitTestPoint(result.hitTestPoint());
+    newHitTestPoint.setPoint(localPoint);
 
     // Now do a hit test with the root layer shifted to be us.
     return hitTestLayer(this, containerLayer, request, result, localHitTestRect,
-                        localPoint, true, newTransformState.get(), zOffset);
+                        newHitTestPoint, true, newTransformState.get(),
+                        zOffset);
   }
 
   // Ensure our lists and 3d status are up-to-date.
@@ -4068,7 +4073,7 @@ RenderLayer* RenderLayer::hitTestLayer(
 
   // Next we want to see if the mouse pos is inside the child RenderObjects of
   // the layer.
-  if (fgRect.intersects(hitTestArea) && isSelfPaintingLayer()) {
+  if (fgRect.intersects(hitTestPoint) && isSelfPaintingLayer()) {
     // Hit test with a temporary HitTestResult, because we only want to commit
     // to 'result' if we know we're frontmost.
     HitTestResult tempResult(result.hitTestPoint(),
@@ -4106,7 +4111,7 @@ RenderLayer* RenderLayer::hitTestLayer(
   if (candidateLayer)
     return candidateLayer;
 
-  if (bgRect.intersects(hitTestArea) && isSelfPaintingLayer()) {
+  if (bgRect.intersects(hitTestPoint) && isSelfPaintingLayer()) {
     HitTestResult tempResult(result.hitTestPoint(),
                              result.shadowContentFilterPolicy());
     if (hitTestContents(request, tempResult, layerBounds, hitTestPoint,
@@ -4128,7 +4133,7 @@ RenderLayer* RenderLayer::hitTestLayer(
 bool RenderLayer::hitTestContents(const HitTestRequest& request,
                                   HitTestResult& result,
                                   const LayoutRect& layerBounds,
-                                  const LayoutPoint& hitTestPoint,
+                                  const HitTestPoint& hitTestPoint,
                                   HitTestFilter hitTestFilter) const {
   if (!renderer()->hitTest(
           request, result, hitTestPoint,
@@ -4163,7 +4168,7 @@ RenderLayer* RenderLayer::hitTestList(
     const HitTestRequest& request,
     HitTestResult& result,
     const LayoutRect& hitTestRect,
-    const LayoutPoint& hitTestPoint,
+    const HitTestPoint& hitTestPoint,
     const HitTestingTransformState* transformState,
     double* zOffsetForDescendants,
     double* zOffset,
@@ -4212,7 +4217,7 @@ RenderLayer* RenderLayer::hitTestPaginatedChildLayer(
     const HitTestRequest& request,
     HitTestResult& result,
     const LayoutRect& hitTestRect,
-    const LayoutPoint& hitTestPoint,
+    const HitTestPoint& hitTestPoint,
     const HitTestingTransformState* transformState,
     double* zOffset) {
   Vector<RenderLayer*> columnLayers;
@@ -4239,7 +4244,7 @@ RenderLayer* RenderLayer::hitTestChildLayerColumns(
     const HitTestRequest& request,
     HitTestResult& result,
     const LayoutRect& hitTestRect,
-    const LayoutPoint& hitTestPoint,
+    const HitTestPoint& hitTestPoint,
     const HitTestingTransformState* transformState,
     double* zOffset,
     const Vector<RenderLayer*>& columnLayers,
@@ -4305,8 +4310,7 @@ RenderLayer* RenderLayer::hitTestChildLayerColumns(
     LayoutRect localClipRect(hitTestRect);
     localClipRect.intersect(colRect);
 
-    if (!localClipRect.isEmpty() &&
-        localClipRect.intersects(result.rectForPoint(hitTestPoint))) {
+    if (!localClipRect.isEmpty() && hitTestPoint.intersects(localClipRect)) {
       RenderLayer* hitLayer = 0;
       if (!columnIndex) {
         // Apply a translation transform to change where the layer paints.
@@ -4344,11 +4348,13 @@ RenderLayer* RenderLayer::hitTestChildLayerColumns(
             roundedLayoutPoint(newTransformState->mappedPoint());
         LayoutRect localHitTestRect =
             newTransformState->mappedQuad().enclosingBoundingBox();
+        HitTestPoint newHitTestPoint(result.hitTestPoint());
+        newHitTestPoint.setPoint(localPoint);
         newTransformState->flatten();
 
         hitLayer = hitTestChildLayerColumns(
             childLayer, columnLayers[columnIndex - 1], request, result,
-            localHitTestRect, localPoint, newTransformState.get(), zOffset,
+            localHitTestRect, newHitTestPoint, newTransformState.get(), zOffset,
             columnLayers, columnIndex - 1);
       }
 
