@@ -476,8 +476,7 @@ void WebPage::gestureDidScroll(const IntSize& size) {
       verticalScrollbar = view->verticalScrollbar();
   }
 
-  m_gestureTargetNode->renderer()->enclosingLayer()->scrollByRecursively(
-      size.width(), size.height());
+  m_gestureTargetNode->renderer()->enclosingLayer()->scrollByRecursively(size);
   bool gestureReachedScrollingLimit =
       verticalScrollbar && scrollbarAtTopOrBottomOfDocument(verticalScrollbar);
 

@@ -178,12 +178,15 @@ void TextFieldInputType::forwardEvent(Event* event) {
         toRenderTextControlSingleLine(element()->renderer());
     if (event->type() == eventNames().blurEvent) {
       if (RenderBox* innerTextRenderer = innerTextElement()->renderBox()) {
-        if (RenderLayer* innerLayer = innerTextRenderer->layer())
-          innerLayer->scrollToOffset(
+        if (RenderLayer* innerLayer = innerTextRenderer->layer()) {
+          IntSize scrollOffset(
               !renderTextControl->style()->isLeftToRightDirection()
                   ? innerLayer->scrollWidth()
                   : 0,
-              0, RenderLayer::ScrollOffsetClamped);
+              0);
+          innerLayer->scrollToOffset(scrollOffset,
+                                     RenderLayer::ScrollOffsetClamped);
+        }
       }
 
       renderTextControl->capsLockStateMayHaveChanged();

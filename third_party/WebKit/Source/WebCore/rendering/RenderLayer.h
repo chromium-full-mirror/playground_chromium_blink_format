@@ -305,14 +305,23 @@ class RenderLayer : public ScrollableArea {
   int scrollWidth() const;
   int scrollHeight() const;
 
-  void panScrollFromPoint(const LayoutPoint&);
+  void panScrollFromPoint(const IntPoint&);
 
   enum ScrollOffsetClamping { ScrollOffsetUnclamped, ScrollOffsetClamped };
 
   // Scrolling methods for layers that can scroll their overflow.
-  void scrollByRecursively(int xDelta,
-                           int yDelta,
+  void scrollByRecursively(const IntSize&,
                            ScrollOffsetClamping = ScrollOffsetUnclamped);
+  void scrollToOffset(const IntSize&,
+                      ScrollOffsetClamping = ScrollOffsetUnclamped);
+  void scrollToXOffset(int x,
+                       ScrollOffsetClamping clamp = ScrollOffsetUnclamped) {
+    scrollToOffset(IntSize(x, scrollYOffset()), clamp);
+  }
+  void scrollToYOffset(int y,
+                       ScrollOffsetClamping clamp = ScrollOffsetUnclamped) {
+    scrollToOffset(IntSize(scrollXOffset(), y), clamp);
+  }
 
   int scrollXOffset() const {
     return m_scrollOffset.width() + scrollOrigin().x();
@@ -322,16 +331,6 @@ class RenderLayer : public ScrollableArea {
   }
   IntSize scrollOffset() const {
     return IntSize(scrollXOffset(), scrollYOffset());
-  }
-
-  void scrollToOffset(int, int, ScrollOffsetClamping = ScrollOffsetUnclamped);
-  void scrollToXOffset(int x,
-                       ScrollOffsetClamping clamp = ScrollOffsetUnclamped) {
-    scrollToOffset(x, scrollYOffset(), clamp);
-  }
-  void scrollToYOffset(int y,
-                       ScrollOffsetClamping clamp = ScrollOffsetUnclamped) {
-    scrollToOffset(scrollXOffset(), y, clamp);
   }
 
   void scrollRectToVisible(const LayoutRect&,
@@ -798,6 +797,8 @@ class RenderLayer : public ScrollableArea {
 
   friend IntSize RenderBox::scrolledContentOffset() const;
   IntSize scrolledContentOffset() const { return m_scrollOffset; }
+
+  IntSize clampScrollOffset(const IntSize&) const;
 
   // The normal operator new is disallowed on all render objects.
   void* operator new(size_t) throw();

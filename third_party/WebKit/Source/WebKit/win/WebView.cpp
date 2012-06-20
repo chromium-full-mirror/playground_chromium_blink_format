@@ -1758,7 +1758,7 @@ bool WebView::gesture(WPARAM wParam, LPARAM lParam) {
       // We negate here since panning up moves the content up, but moves the
       // scrollbar down.
       m_gestureTargetNode->renderer()->enclosingLayer()->scrollByRecursively(
-          -deltaX, -deltaY);
+          IntSize(-deltaX, -deltaY));
 
       if (!(UpdatePanningFeedbackPtr() && BeginPanningFeedbackPtr() &&
             EndPanningFeedbackPtr())) {
