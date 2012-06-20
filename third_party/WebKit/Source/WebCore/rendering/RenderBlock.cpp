@@ -4679,16 +4679,45 @@ HashSet<RenderBox*>* RenderBlock::percentHeightDescendants() const {
                                       : 0;
 }
 
-#if !ASSERT_DISABLED
-bool RenderBlock::hasPercentHeightDescendant(RenderBox* descendant) {
-  ASSERT(descendant);
-  if (!gPercentHeightContainerMap)
-    return false;
-  HashSet<RenderBlock*>* containerSet =
-      gPercentHeightContainerMap->take(descendant);
-  return containerSet && containerSet->size();
+bool RenderBlock::hasPercentHeightContainerMap() {
+  return gPercentHeightContainerMap;
 }
-#endif
+
+bool RenderBlock::hasPercentHeightDescendant(RenderBox* descendant) {
+  // We don't null check gPercentHeightContainerMap since the caller
+  // already ensures this and we need to call this function on every
+  // descendant in clearPercentHeightDescendantsFrom().
+  ASSERT(gPercentHeightContainerMap);
+  return gPercentHeightContainerMap->contains(descendant);
+}
+
+void RenderBlock::removePercentHeightDescendantIfNeeded(RenderBox* descendant) {
+  // We query the map directly, rather than looking at style's
+  // logicalHeight()/logicalMinHeight()/logicalMaxHeight() since those
+  // can change with writing mode/directional changes.
+  if (!hasPercentHeightContainerMap())
+    return;
+
+  if (!hasPercentHeightDescendant(descendant))
+    return;
+
+  removePercentHeightDescendant(descendant);
+}
+
+void RenderBlock::clearPercentHeightDescendantsFrom(RenderBox* parent) {
+  ASSERT(gPercentHeightContainerMap);
+  for (RenderObject* curr = parent->firstChild(); curr;
+       curr = curr->nextInPreOrder(parent)) {
+    if (!curr->isBox())
+      continue;
+
+    RenderBox* box = toRenderBox(curr);
+    if (!hasPercentHeightDescendant(box))
+      continue;
+
+    removePercentHeightDescendant(box);
+  }
+}
 
 template <RenderBlock::FloatingObject::Type FloatTypeValue>
 inline void RenderBlock::FloatIntervalSearchAdapter<
