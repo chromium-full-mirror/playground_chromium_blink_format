@@ -233,6 +233,11 @@ void WebLayer::setPreserves3D(bool preserve3D) {
   m_private->setPreserves3D(preserve3D);
 }
 
+void WebLayer::setUseParentBackfaceVisibility(
+    bool useParentBackfaceVisibility) {
+  m_private->setUseParentBackfaceVisibility(useParentBackfaceVisibility);
+}
+
 void WebLayer::setBackgroundColor(WebColor color) {
   m_private->setBackgroundColor(color);
 }
