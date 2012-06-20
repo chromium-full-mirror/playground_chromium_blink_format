@@ -43,7 +43,7 @@ EventContext::EventContext(PassRefPtr<Node> node,
       m_target(target),
       m_relatedTarget(0) {
   ASSERT(m_node);
-  ASSERT(!m_target || m_target->toNode() || accessible(m_target->toNode()));
+  ASSERT(!isUnreachableNode(m_target.get()));
 }
 
 void EventContext::handleLocalEvents(Event* event) const {
