@@ -41,6 +41,10 @@ enum LengthType {
   Fixed,
   Intrinsic,
   MinIntrinsic,
+  MinContent,
+  MaxContent,
+  FillAvailable,
+  FitContent,
   Calculated,
   ViewportPercentageWidth,
   ViewportPercentageHeight,
@@ -202,7 +206,14 @@ struct Length {
   bool isPercent() const { return type() == Percent || type() == Calculated; }
   bool isFixed() const { return type() == Fixed; }
   bool isIntrinsicOrAuto() const {
-    return type() == Auto || type() == MinIntrinsic || type() == Intrinsic;
+    return type() == Auto || isLegacyIntrinsic() || isIntrinsic();
+  }
+  bool isLegacyIntrinsic() const {
+    return type() == Intrinsic || type() == MinIntrinsic;
+  }
+  bool isIntrinsic() const {
+    return type() == MinContent || type() == MaxContent ||
+           type() == FillAvailable || type() == FitContent;
   }
   bool isSpecified() const {
     return type() == Fixed || type() == Percent || type() == Calculated ||

@@ -412,16 +412,20 @@ class ApplyPropertyDirection {
 };
 
 enum LengthAuto { AutoDisabled = 0, AutoEnabled };
+enum LengthLegacyIntrinsic {
+  LegacyIntrinsicDisabled = 0,
+  LegacyIntrinsicEnabled
+};
 enum LengthIntrinsic { IntrinsicDisabled = 0, IntrinsicEnabled };
-enum LengthMinIntrinsic { MinIntrinsicDisabled = 0, MinIntrinsicEnabled };
 enum LengthNone { NoneDisabled = 0, NoneEnabled };
 enum LengthUndefined { UndefinedDisabled = 0, UndefinedEnabled };
 template <Length (RenderStyle::*getterFunction)() const,
           void (RenderStyle::*setterFunction)(Length),
           Length (*initialFunction)(),
           LengthAuto autoEnabled = AutoDisabled,
+          LengthLegacyIntrinsic legacyIntrinsicEnabled =
+              LegacyIntrinsicDisabled,
           LengthIntrinsic intrinsicEnabled = IntrinsicDisabled,
-          LengthMinIntrinsic minIntrinsicEnabled = MinIntrinsicDisabled,
           LengthNone noneEnabled = NoneDisabled,
           LengthUndefined noneUndefined = UndefinedDisabled>
 class ApplyPropertyLength {
@@ -434,38 +438,48 @@ class ApplyPropertyLength {
       return;
 
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
-    if (noneEnabled && primitiveValue->getIdent() == CSSValueNone)
+    if (noneEnabled && primitiveValue->getIdent() == CSSValueNone) {
       if (noneUndefined)
         setValue(styleResolver->style(), Length(Undefined));
       else
         setValue(styleResolver->style(), Length());
-    else if (intrinsicEnabled &&
-             primitiveValue->getIdent() == CSSValueIntrinsic)
-      setValue(styleResolver->style(), Length(Intrinsic));
-    else if (minIntrinsicEnabled &&
-             primitiveValue->getIdent() == CSSValueMinIntrinsic)
-      setValue(styleResolver->style(), Length(MinIntrinsic));
-    else if (autoEnabled && primitiveValue->getIdent() == CSSValueAuto)
-      setValue(styleResolver->style(), Length());
-    else {
-      if (primitiveValue->isLength()) {
-        Length length = primitiveValue->computeLength<Length>(
-            styleResolver->style(), styleResolver->rootElementStyle(),
-            styleResolver->style()->effectiveZoom());
-        length.setQuirk(primitiveValue->isQuirkValue());
-        setValue(styleResolver->style(), length);
-      } else if (primitiveValue->isPercentage())
-        setValue(styleResolver->style(),
-                 Length(primitiveValue->getDoubleValue(), Percent));
-      else if (primitiveValue->isCalculatedPercentageWithLength())
-        setValue(styleResolver->style(),
-                 Length(primitiveValue->cssCalcValue()->toCalcValue(
-                     styleResolver->style(), styleResolver->rootElementStyle(),
-                     styleResolver->style()->effectiveZoom())));
-      else if (primitiveValue->isViewportPercentageLength())
-        setValue(styleResolver->style(),
-                 primitiveValue->viewportPercentageLength());
     }
+    if (legacyIntrinsicEnabled) {
+      if (primitiveValue->getIdent() == CSSValueIntrinsic)
+        setValue(styleResolver->style(), Length(Intrinsic));
+      else if (primitiveValue->getIdent() == CSSValueMinIntrinsic)
+        setValue(styleResolver->style(), Length(MinIntrinsic));
+    }
+    if (intrinsicEnabled) {
+      if (primitiveValue->getIdent() == CSSValueWebkitMinContent)
+        setValue(styleResolver->style(), Length(MinContent));
+      else if (primitiveValue->getIdent() == CSSValueWebkitMaxContent)
+        setValue(styleResolver->style(), Length(MaxContent));
+      else if (primitiveValue->getIdent() == CSSValueWebkitFillAvailable)
+        setValue(styleResolver->style(), Length(FillAvailable));
+      else if (primitiveValue->getIdent() == CSSValueWebkitFitContent)
+        setValue(styleResolver->style(), Length(FitContent));
+    }
+
+    if (autoEnabled && primitiveValue->getIdent() == CSSValueAuto)
+      setValue(styleResolver->style(), Length());
+    else if (primitiveValue->isLength()) {
+      Length length = primitiveValue->computeLength<Length>(
+          styleResolver->style(), styleResolver->rootElementStyle(),
+          styleResolver->style()->effectiveZoom());
+      length.setQuirk(primitiveValue->isQuirkValue());
+      setValue(styleResolver->style(), length);
+    } else if (primitiveValue->isPercentage())
+      setValue(styleResolver->style(),
+               Length(primitiveValue->getDoubleValue(), Percent));
+    else if (primitiveValue->isCalculatedPercentageWithLength())
+      setValue(styleResolver->style(),
+               Length(primitiveValue->cssCalcValue()->toCalcValue(
+                   styleResolver->style(), styleResolver->rootElementStyle(),
+                   styleResolver->style()->effectiveZoom())));
+    else if (primitiveValue->isViewportPercentageLength())
+      setValue(styleResolver->style(),
+               primitiveValue->viewportPercentageLength());
   }
 
   static PropertyHandler createHandler() {
@@ -2465,8 +2479,8 @@ StyleBuilder::StyleBuilder() {
       CSSPropertyHeight,
       ApplyPropertyLength<&RenderStyle::height, &RenderStyle::setHeight,
                           &RenderStyle::initialSize, AutoEnabled,
-                          IntrinsicEnabled, MinIntrinsicEnabled, NoneDisabled,
-                          UndefinedDisabled>::createHandler());
+                          LegacyIntrinsicEnabled, IntrinsicDisabled,
+                          NoneDisabled, UndefinedDisabled>::createHandler());
   setPropertyHandler(
       CSSPropertyImageRendering,
       ApplyPropertyDefault<
@@ -2543,26 +2557,26 @@ StyleBuilder::StyleBuilder() {
       CSSPropertyMaxHeight,
       ApplyPropertyLength<&RenderStyle::maxHeight, &RenderStyle::setMaxHeight,
                           &RenderStyle::initialMaxSize, AutoEnabled,
-                          IntrinsicEnabled, MinIntrinsicEnabled, NoneEnabled,
-                          UndefinedEnabled>::createHandler());
+                          LegacyIntrinsicEnabled, IntrinsicDisabled,
+                          NoneEnabled, UndefinedEnabled>::createHandler());
   setPropertyHandler(
       CSSPropertyMaxWidth,
       ApplyPropertyLength<&RenderStyle::maxWidth, &RenderStyle::setMaxWidth,
                           &RenderStyle::initialMaxSize, AutoEnabled,
-                          IntrinsicEnabled, MinIntrinsicEnabled, NoneEnabled,
+                          LegacyIntrinsicEnabled, IntrinsicEnabled, NoneEnabled,
                           UndefinedEnabled>::createHandler());
   setPropertyHandler(
       CSSPropertyMinHeight,
       ApplyPropertyLength<&RenderStyle::minHeight, &RenderStyle::setMinHeight,
                           &RenderStyle::initialMinSize, AutoEnabled,
-                          IntrinsicEnabled,
-                          MinIntrinsicEnabled>::createHandler());
+                          LegacyIntrinsicEnabled,
+                          IntrinsicDisabled>::createHandler());
   setPropertyHandler(
       CSSPropertyMinWidth,
       ApplyPropertyLength<&RenderStyle::minWidth, &RenderStyle::setMinWidth,
                           &RenderStyle::initialMinSize, AutoEnabled,
-                          IntrinsicEnabled,
-                          MinIntrinsicEnabled>::createHandler());
+                          LegacyIntrinsicEnabled,
+                          IntrinsicEnabled>::createHandler());
   setPropertyHandler(
       CSSPropertyOrphans,
       ApplyPropertyDefault<short, &RenderStyle::orphans, short,
@@ -3452,8 +3466,8 @@ StyleBuilder::StyleBuilder() {
       CSSPropertyWidth,
       ApplyPropertyLength<&RenderStyle::width, &RenderStyle::setWidth,
                           &RenderStyle::initialSize, AutoEnabled,
-                          IntrinsicEnabled, MinIntrinsicEnabled, NoneDisabled,
-                          UndefinedDisabled>::createHandler());
+                          LegacyIntrinsicEnabled, IntrinsicEnabled,
+                          NoneDisabled, UndefinedDisabled>::createHandler());
   setPropertyHandler(
       CSSPropertyWordBreak,
       ApplyPropertyDefault<EWordBreak, &RenderStyle::wordBreak, EWordBreak,
