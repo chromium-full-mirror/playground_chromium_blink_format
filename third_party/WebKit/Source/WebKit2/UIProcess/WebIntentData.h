@@ -53,6 +53,7 @@ class WebIntentData : public APIObject {
   const Vector<WebCore::KURL>& suggestions() const {
     return m_store.suggestions;
   }
+  const IntentData& store() const { return m_store; }
 
  private:
   WebIntentData(const IntentData&);

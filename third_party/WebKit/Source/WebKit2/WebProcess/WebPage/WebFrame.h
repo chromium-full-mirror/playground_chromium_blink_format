@@ -52,6 +52,10 @@ class InjectedBundleRangeHandle;
 class InjectedBundleScriptWorld;
 class WebPage;
 
+#if ENABLE(WEB_INTENTS)
+struct IntentData;
+#endif
+
 class WebFrame : public APIObject {
  public:
   static const Type APIType = TypeBundleFrame;
@@ -81,6 +85,10 @@ class WebFrame : public APIObject {
   void convertHandleToDownload(WebCore::ResourceHandle*,
                                const WebCore::ResourceRequest&,
                                const WebCore::ResourceResponse&);
+
+#if ENABLE(WEB_INTENTS)
+  void deliverIntent(const IntentData&);
+#endif
 
   String source() const;
   String contentsAsString() const;
