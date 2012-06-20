@@ -102,6 +102,10 @@ struct ViewportArguments {
            maximumScale == other.maximumScale && width == other.width &&
            height == other.height && userScalable == other.userScalable;
   }
+
+  bool operator!=(const ViewportArguments& other) const {
+    return !(*this == other);
+  }
 };
 
 ViewportAttributes computeViewportAttributes(ViewportArguments args,

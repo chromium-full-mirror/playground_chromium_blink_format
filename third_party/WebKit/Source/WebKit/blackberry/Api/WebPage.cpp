@@ -1067,8 +1067,8 @@ void WebPagePrivate::setLoadState(LoadState state) {
       bool documentHasViewportArguments = false;
       FrameLoadType frameLoadType = FrameLoadTypeStandard;
       if (m_mainFrame && m_mainFrame->document() &&
-          !(m_mainFrame->document()->viewportArguments() ==
-            defaultViewportArguments))
+          m_mainFrame->document()->viewportArguments() !=
+              defaultViewportArguments)
         documentHasViewportArguments = true;
       if (m_mainFrame && m_mainFrame->loader())
         frameLoadType = m_mainFrame->loader()->loadType();
@@ -3877,7 +3877,7 @@ void WebPagePrivate::setViewportSize(
 
   // Recompute our virtual viewport.
   static ViewportArguments defaultViewportArguments;
-  if (!(m_viewportArguments == defaultViewportArguments)) {
+  if (m_viewportArguments != defaultViewportArguments) {
     // We may need to infer the width and height for the viewport with respect
     // to the rotation.
     IntSize newVirtualViewport =
