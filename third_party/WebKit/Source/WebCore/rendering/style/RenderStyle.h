@@ -1105,14 +1105,14 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 
   float order() const { return rareNonInheritedData->m_order; }
-  float positiveFlex() const {
-    return rareNonInheritedData->m_flexibleBox->m_positiveFlex;
+  float flexGrow() const {
+    return rareNonInheritedData->m_flexibleBox->m_flexGrow;
   }
-  float negativeFlex() const {
-    return rareNonInheritedData->m_flexibleBox->m_negativeFlex;
+  float flexShrink() const {
+    return rareNonInheritedData->m_flexibleBox->m_flexShrink;
   }
-  Length flexPreferredSize() const {
-    return rareNonInheritedData->m_flexibleBox->m_preferredSize;
+  Length flexBasis() const {
+    return rareNonInheritedData->m_flexibleBox->m_flexBasis;
   }
   EAlignContent alignContent() const {
     return static_cast<EAlignContent>(rareNonInheritedData->m_alignContent);
@@ -2031,14 +2031,14 @@ class RenderStyle : public RefCounted<RenderStyle> {
       rareNonInheritedData.access()->m_boxReflect = reflect;
   }
   void setBoxSizing(EBoxSizing s) { SET_VAR(m_box, m_boxSizing, s); }
-  void setPositiveFlex(float f) {
-    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_positiveFlex, f);
+  void setFlexGrow(float f) {
+    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexGrow, f);
   }
-  void setNegativeFlex(float f) {
-    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_negativeFlex, f);
+  void setFlexShrink(float f) {
+    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexShrink, f);
   }
-  void setFlexPreferredSize(Length l) {
-    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_preferredSize, l);
+  void setFlexBasis(Length length) {
+    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexBasis, length);
   }
   void setOrder(float o) { SET_VAR(rareNonInheritedData, m_order, o); }
   void setAlignContent(EAlignContent p) {
@@ -2637,9 +2637,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static unsigned int initialBoxOrdinalGroup() { return 1; }
   static EBoxSizing initialBoxSizing() { return CONTENT_BOX; }
   static StyleReflection* initialBoxReflect() { return 0; }
-  static float initialPositiveFlex() { return 0; }
-  static float initialNegativeFlex() { return 1; }
-  static Length initialFlexPreferredSize() { return Length(Auto); }
+  static float initialFlexGrow() { return 0; }
+  static float initialFlexShrink() { return 1; }
+  static Length initialFlexBasis() { return Length(Auto); }
   static float initialOrder() { return 0; }
   static EAlignContent initialAlignContent() { return AlignContentStretch; }
   static EAlignItems initialAlignItems() { return AlignStretch; }

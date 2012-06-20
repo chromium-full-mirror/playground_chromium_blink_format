@@ -74,7 +74,7 @@ class RenderFlexibleBox : public RenderBlock {
   bool isLeftToRightFlow() const;
   bool isMultiline() const;
   Length crossAxisLength() const;
-  Length preferredLengthForChild(RenderBox* child) const;
+  Length flexBasisForChild(RenderBox* child) const;
   void setCrossAxisExtent(LayoutUnit);
   LayoutUnit crossAxisExtentForChild(RenderBox* child);
   LayoutUnit mainAxisExtentForChild(RenderBox* child);
@@ -131,22 +131,22 @@ class RenderFlexibleBox : public RenderBlock {
   bool computeNextFlexLine(OrderIterator&,
                            OrderedFlexItemList& orderedChildren,
                            LayoutUnit& preferredMainAxisExtent,
-                           float& totalPositiveFlexibility,
-                           float& totalWeightedNegativeFlexibility,
+                           float& totalFlexGrow,
+                           float& totalWeightedFlexShrink,
                            LayoutUnit& minMaxAppliedMainAxisExtent);
   LayoutUnit computeAvailableFreeSpace(LayoutUnit preferredMainAxisExtent);
 
   bool resolveFlexibleLengths(FlexSign,
                               const OrderedFlexItemList&,
                               LayoutUnit& availableFreeSpace,
-                              float& totalPositiveFlexibility,
-                              float& totalWeightedNegativeFlexibility,
+                              float& totalFlexGrow,
+                              float& totalWeightedFlexShrink,
                               InflexibleFlexItemSize&,
                               WTF::Vector<LayoutUnit>& childSizes);
   void freezeViolations(const WTF::Vector<Violation>&,
                         LayoutUnit& availableFreeSpace,
-                        float& totalPositiveFlexibility,
-                        float& totalWeightedNegativeFlexibility,
+                        float& totalFlexGrow,
+                        float& totalWeightedFlexShrink,
                         InflexibleFlexItemSize&);
 
   void setLogicalOverrideSize(RenderBox* child, LayoutUnit childPreferredSize);
