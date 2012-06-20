@@ -70,6 +70,7 @@ DOMFileSystemBase::DOMFileSystemBase(
       m_name(name),
       m_type(type),
       m_filesystemRootURL(rootURL),
+      m_clonable(false),
       m_asyncFileSystem(asyncFileSystem) {}
 
 DOMFileSystemBase::~DOMFileSystemBase() {}
