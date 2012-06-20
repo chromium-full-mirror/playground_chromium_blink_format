@@ -140,6 +140,10 @@ enum SpillRegistersMode { NeedToSpill, DontSpill };
 enum NoResultTag { NoResult };
 
 enum OptimizationFixpointState { FixpointConverged, FixpointNotConverged };
+
+inline bool shouldShowDisassembly() {
+  return Options::showDisassembly || Options::showDFGDisassembly;
+}
 }
 }  // namespace JSC::DFG
 

@@ -1920,6 +1920,8 @@ class ARMv7Assembler {
 
   void nop() { m_formatter.oneWordOp8Imm8(OP_NOP_T1, 0); }
 
+  AssemblerLabel labelIgnoringWatchpoints() { return m_formatter.label(); }
+
   AssemblerLabel labelForWatchpoint() {
     AssemblerLabel result = m_formatter.label();
     if (static_cast<int>(result.m_offset) != m_indexOfLastWatchpoint)

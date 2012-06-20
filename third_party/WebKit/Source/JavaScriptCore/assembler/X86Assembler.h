@@ -1601,6 +1601,8 @@ class X86Assembler {
     return result;
   }
 
+  AssemblerLabel labelIgnoringWatchpoints() { return m_formatter.label(); }
+
   AssemblerLabel label() {
     AssemblerLabel result = m_formatter.label();
     while (UNLIKELY(static_cast<int>(result.m_offset) <

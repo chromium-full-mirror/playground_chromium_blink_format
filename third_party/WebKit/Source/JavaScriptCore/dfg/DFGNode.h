@@ -617,6 +617,10 @@ struct Node {
 
   bool shouldGenerate() { return m_refCount; }
 
+  bool willHaveCodeGen() {
+    return shouldGenerate() && op() != Phantom && op() != Nop;
+  }
+
   unsigned refCount() { return m_refCount; }
 
   // returns true when ref count passes from 0 to 1.
