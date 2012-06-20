@@ -48,6 +48,11 @@ ScriptObject::ScriptObject(ScriptState* scriptState, JSObject* object)
     : ScriptValue(scriptState->globalData(), object),
       m_scriptState(scriptState) {}
 
+ScriptObject::ScriptObject(ScriptState* scriptState,
+                           const ScriptValue& scriptValue)
+    : ScriptValue(scriptState->globalData(), scriptValue.jsValue()),
+      m_scriptState(scriptState) {}
+
 static bool handleException(ScriptState* scriptState) {
   if (!scriptState->hadException())
     return true;

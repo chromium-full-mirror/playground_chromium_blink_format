@@ -43,6 +43,7 @@ class ScriptState;
 class ScriptObject : public ScriptValue {
  public:
   ScriptObject(ScriptState*, v8::Handle<v8::Object>);
+  ScriptObject(ScriptState*, const ScriptValue&);
   ScriptObject() : m_scriptState(0){};
   virtual ~ScriptObject() {}
 

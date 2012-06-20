@@ -49,6 +49,10 @@ ScriptObject::ScriptObject(ScriptState* scriptState,
                            v8::Handle<v8::Object> v8Object)
     : ScriptValue(v8Object), m_scriptState(scriptState) {}
 
+ScriptObject::ScriptObject(ScriptState* scriptState,
+                           const ScriptValue& scriptValue)
+    : ScriptValue(scriptValue), m_scriptState(scriptState) {}
+
 v8::Local<v8::Object> ScriptObject::v8Object() const {
   ASSERT(v8Value()->IsObject());
   return v8::Local<v8::Object>(v8::Object::Cast(*v8Value()));

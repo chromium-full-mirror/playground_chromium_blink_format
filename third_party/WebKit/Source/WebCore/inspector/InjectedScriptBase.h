@@ -49,6 +49,7 @@ class InjectedScriptBase {
  public:
   virtual ~InjectedScriptBase() {}
 
+  const String& name() const { return m_name; }
   bool hasNoValue() const { return m_injectedScriptObject.hasNoValue(); }
   ScriptState* scriptState() const {
     return m_injectedScriptObject.scriptState();
@@ -56,9 +57,12 @@ class InjectedScriptBase {
 
  protected:
   typedef bool (*InspectedStateAccessCheck)(ScriptState*);
-  InjectedScriptBase();
-  InjectedScriptBase(ScriptObject, InspectedStateAccessCheck);
+  InjectedScriptBase(const String& name);
+  InjectedScriptBase(const String& name,
+                     ScriptObject,
+                     InspectedStateAccessCheck);
 
+  void initialize(ScriptObject, InspectedStateAccessCheck);
   bool canAccessInspectedWindow() const;
   const ScriptObject& injectedScriptObject() const;
   ScriptValue callFunctionWithEvalEnabled(ScriptFunctionCall&,
@@ -70,6 +74,7 @@ class InjectedScriptBase {
                     TypeBuilder::OptOutput<bool>* wasThrown);
 
  private:
+  String m_name;
   ScriptObject m_injectedScriptObject;
   InspectedStateAccessCheck m_inspectedStateAccessCheck;
 };
