@@ -225,7 +225,10 @@ static void generateProtoChainAccessStub(ExecState* exec,
   linkRestoreScratch(patchBuffer, needToRestoreScratch, success, fail,
                      failureCases, successLabel, slowCaseLabel);
 
-  stubRoutine = patchBuffer.finalizeCode();
+  stubRoutine = FINALIZE_CODE(
+      patchBuffer,
+      ("DFG prototype chain access stub for CodeBlock %p, return point %p",
+       exec->codeBlock(), successLabel.executableAddress()));
 }
 
 static bool tryCacheGetByID(ExecState* exec,
@@ -289,7 +292,13 @@ static bool tryCacheGetByID(ExecState* exec,
     linkRestoreScratch(patchBuffer, needToRestoreScratch, stubInfo, success,
                        fail, failureCases);
 
-    stubInfo.stubRoutine = patchBuffer.finalizeCode();
+    stubInfo.stubRoutine = FINALIZE_CODE(
+        patchBuffer,
+        ("DFG GetById array length stub for CodeBlock %p, return point %p",
+         exec->codeBlock(),
+         stubInfo.callReturnLocation
+             .labelAtOffset(stubInfo.patch.dfg.deltaCallToDone)
+             .executableAddress()));
 
     RepatchBuffer repatchBuffer(codeBlock);
     repatchBuffer.relink(stubInfo.callReturnLocation.jumpAtOffset(
@@ -552,7 +561,13 @@ static bool tryBuildGetByIDList(ExecState* exec,
       patchBuffer.link(handlerCall, lookupExceptionHandlerInStub);
     }
 
-    MacroAssemblerCodeRef stubRoutine = patchBuffer.finalizeCode();
+    MacroAssemblerCodeRef stubRoutine = FINALIZE_CODE(
+        patchBuffer, ("DFG GetById polymorphic list access for CodeBlock %p, "
+                      "return point %p",
+                      exec->codeBlock(),
+                      stubInfo.callReturnLocation
+                          .labelAtOffset(stubInfo.patch.dfg.deltaCallToDone)
+                          .executableAddress()));
 
     polymorphicStructureList->list[listIndex].set(
         *globalData, codeBlock->ownerExecutable(), stubRoutine, structure,
@@ -820,7 +835,12 @@ static void emitPutReplaceStub(ExecState* exec,
                                 stubInfo.patch.dfg.deltaCallToDone));
   patchBuffer.link(failure, failureLabel);
 
-  stubRoutine = patchBuffer.finalizeCode();
+  stubRoutine = FINALIZE_CODE(
+      patchBuffer,
+      ("DFG PutById replace stub for CodeBlock %p, return point %p",
+       exec->codeBlock(), stubInfo.callReturnLocation
+                              .labelAtOffset(stubInfo.patch.dfg.deltaCallToDone)
+                              .executableAddress()));
 }
 
 static void emitPutTransitionStub(ExecState* exec,
@@ -951,7 +971,12 @@ static void emitPutTransitionStub(ExecState* exec,
   else
     patchBuffer.link(failureCases, failureLabel);
 
-  stubRoutine = patchBuffer.finalizeCode();
+  stubRoutine = FINALIZE_CODE(
+      patchBuffer,
+      ("DFG PutById transition stub for CodeBlock %p, return point %p",
+       exec->codeBlock(), stubInfo.callReturnLocation
+                              .labelAtOffset(stubInfo.patch.dfg.deltaCallToDone)
+                              .executableAddress()));
 }
 
 static bool tryCachePutByID(ExecState* exec,

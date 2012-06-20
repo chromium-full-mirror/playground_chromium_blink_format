@@ -252,10 +252,9 @@ bool JITCompiler::compile(JITCode& entry) {
   link(linkBuffer);
   speculative.linkOSREntries(linkBuffer);
 
-  entry = JITCode(linkBuffer.finalizeCode(), JITCode::DFGJIT);
-#if DFG_ENABLE(DEBUG_VERBOSE)
-  entry.tryToDisassemble();
-#endif
+  entry = JITCode(
+      FINALIZE_CODE(linkBuffer, ("DFG program/eval CodeBlock %p", m_codeBlock)),
+      JITCode::DFGJIT);
   return true;
 }
 
@@ -357,10 +356,9 @@ bool JITCompiler::compileFunction(JITCode& entry,
                                       : cti_op_call_arityCheck);
 
   entryWithArityCheck = linkBuffer.locationOf(arityCheck);
-  entry = JITCode(linkBuffer.finalizeCode(), JITCode::DFGJIT);
-#if DFG_ENABLE(DEBUG_VERBOSE)
-  entry.tryToDisassemble();
-#endif
+  entry = JITCode(
+      FINALIZE_CODE(linkBuffer, ("DFG function CodeBlock %p", m_codeBlock)),
+      JITCode::DFGJIT);
   return true;
 }
 }

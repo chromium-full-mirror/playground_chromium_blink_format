@@ -119,8 +119,8 @@ class JITCode {
     return m_ref.size();
   }
 
-  bool tryToDisassemble() const {
-    return JSC::tryToDisassemble(m_ref.code(), size(), WTF::dataFile());
+  bool tryToDisassemble(const char* prefix) const {
+    return m_ref.tryToDisassemble(prefix);
   }
 
   ExecutableMemoryHandle* getExecutableMemory() {

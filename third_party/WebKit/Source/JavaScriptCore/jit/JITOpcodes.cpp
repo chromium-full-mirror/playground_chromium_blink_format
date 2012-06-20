@@ -236,7 +236,8 @@ PassRefPtr<ExecutableMemoryHandle> JIT::privateCompileCTIMachineTrampolines(
   patchBuffer.link(callConstructNotJSFunction,
                    FunctionPtr(cti_op_construct_NotJSConstruct));
 
-  CodeRef finalCode = patchBuffer.finalizeCode();
+  CodeRef finalCode =
+      FINALIZE_CODE(patchBuffer, ("JIT CTI machine trampolines"));
   RefPtr<ExecutableMemoryHandle> executableMemory =
       finalCode.executableMemory();
 

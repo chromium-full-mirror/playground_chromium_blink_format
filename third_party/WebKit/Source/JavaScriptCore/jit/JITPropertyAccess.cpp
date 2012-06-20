@@ -93,7 +93,7 @@ JIT::CodeRef JIT::stringGetByValStubGenerator(JSGlobalData* globalData) {
   jit.ret();
 
   LinkBuffer patchBuffer(*globalData, &jit, GLOBAL_THUNK_ID);
-  return patchBuffer.finalizeCode();
+  return FINALIZE_CODE(patchBuffer, ("String get_by_val stub"));
 }
 
 void JIT::emit_op_get_by_val(Instruction* currentInstruction) {
@@ -663,7 +663,10 @@ void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,
                      FunctionPtr(cti_op_put_by_id_transition_realloc));
   }
 
-  stubInfo->stubRoutine = patchBuffer.finalizeCode();
+  stubInfo->stubRoutine = FINALIZE_CODE(
+      patchBuffer,
+      ("Baseline put_by_id transition for CodeBlock %p, return point %p",
+       m_codeBlock, returnAddress.value()));
   RepatchBuffer repatchBuffer(m_codeBlock);
   repatchBuffer.relinkCallerToTrampoline(
       returnAddress, CodeLocationLabel(stubInfo->stubRoutine.code()));
@@ -754,7 +757,13 @@ void JIT::privateCompilePatchGetArrayLength(ReturnAddressPtr returnAddress) {
                                 stubInfo->patch.baseline.u.get.putResult));
 
   // Track the stub we have created so that it will be deleted later.
-  stubInfo->stubRoutine = patchBuffer.finalizeCode();
+  stubInfo->stubRoutine = FINALIZE_CODE(
+      patchBuffer,
+      ("Basline JIT get_by_id array length stub for CodeBlock %p, return point "
+       "%p",
+       m_codeBlock, stubInfo->hotPathBegin
+                        .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
+                        .executableAddress()));
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.
@@ -840,7 +849,12 @@ void JIT::privateCompileGetByIdProto(StructureStubInfo* stubInfo,
     }
   }
   // Track the stub we have created so that it will be deleted later.
-  stubInfo->stubRoutine = patchBuffer.finalizeCode();
+  stubInfo->stubRoutine = FINALIZE_CODE(
+      patchBuffer,
+      ("Baseline JIT get_by_id proto stub for CodeBlock %p, return point %p",
+       m_codeBlock, stubInfo->hotPathBegin
+                        .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
+                        .executableAddress()));
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.
@@ -917,7 +931,12 @@ void JIT::privateCompileGetByIdSelfList(
   patchBuffer.link(success, stubInfo->hotPathBegin.labelAtOffset(
                                 stubInfo->patch.baseline.u.get.putResult));
 
-  MacroAssemblerCodeRef stubCode = patchBuffer.finalizeCode();
+  MacroAssemblerCodeRef stubCode = FINALIZE_CODE(
+      patchBuffer,
+      ("Baseline JIT get_by_id list stub for CodeBlock %p, return point %p",
+       m_codeBlock, stubInfo->hotPathBegin
+                        .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
+                        .executableAddress()));
 
   polymorphicStructures->list[currentIndex].set(*m_globalData,
                                                 m_codeBlock->ownerExecutable(),
@@ -1007,7 +1026,13 @@ void JIT::privateCompileGetByIdProtoList(
   patchBuffer.link(success, stubInfo->hotPathBegin.labelAtOffset(
                                 stubInfo->patch.baseline.u.get.putResult));
 
-  MacroAssemblerCodeRef stubCode = patchBuffer.finalizeCode();
+  MacroAssemblerCodeRef stubCode = FINALIZE_CODE(
+      patchBuffer,
+      ("Baseline JIT get_by_id proto list stub for CodeBlock %p, return point "
+       "%p",
+       m_codeBlock, stubInfo->hotPathBegin
+                        .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
+                        .executableAddress()));
   prototypeStructures->list[currentIndex].set(
       *m_globalData, m_codeBlock->ownerExecutable(), stubCode, structure,
       prototypeStructure, isDirect);
@@ -1097,7 +1122,13 @@ void JIT::privateCompileGetByIdChainList(
   patchBuffer.link(success, stubInfo->hotPathBegin.labelAtOffset(
                                 stubInfo->patch.baseline.u.get.putResult));
 
-  CodeRef stubRoutine = patchBuffer.finalizeCode();
+  CodeRef stubRoutine = FINALIZE_CODE(
+      patchBuffer,
+      ("Baseline JIT get_by_id chain list stub for CodeBlock %p, return point "
+       "%p",
+       m_codeBlock, stubInfo->hotPathBegin
+                        .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
+                        .executableAddress()));
 
   // Track the stub we have created so that it will be deleted later.
   prototypeStructures->list[currentIndex].set(
@@ -1184,7 +1215,12 @@ void JIT::privateCompileGetByIdChain(StructureStubInfo* stubInfo,
                                 stubInfo->patch.baseline.u.get.putResult));
 
   // Track the stub we have created so that it will be deleted later.
-  CodeRef stubRoutine = patchBuffer.finalizeCode();
+  CodeRef stubRoutine = FINALIZE_CODE(
+      patchBuffer,
+      ("Baseline JIT get_by_id chain stub for CodeBlock %p, return point %p",
+       m_codeBlock, stubInfo->hotPathBegin
+                        .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
+                        .executableAddress()));
   stubInfo->stubRoutine = stubRoutine;
 
   // Finally patch the jump to slow case back in the hot path to jump here
