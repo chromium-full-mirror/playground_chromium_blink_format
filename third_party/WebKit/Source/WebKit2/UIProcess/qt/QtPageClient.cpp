@@ -26,6 +26,9 @@
 #include "QtWebPageEventHandler.h"
 #include "QtWebUndoController.h"
 #include "ShareableBitmap.h"
+#if ENABLE(INPUT_TYPE_COLOR)
+#include "WebColorChooserProxyQt.h"
+#endif
 #include "WebContextMenuProxyQt.h"
 #include "WebEditCommandProxy.h"
 #include "WebPopupMenuProxyQt.h"
@@ -198,10 +201,9 @@ PassRefPtr<WebContextMenuProxy> QtPageClient::createContextMenuProxy(
 
 #if ENABLE(INPUT_TYPE_COLOR)
 PassRefPtr<WebColorChooserProxy> QtPageClient::createColorChooserProxy(
-    WebPageProxy*,
-    const WebCore::Color&) {
-  notImplemented();
-  return 0;
+    WebPageProxy* webPageProxy,
+    const WebCore::Color& initialColor) {
+  return WebColorChooserProxyQt::create(webPageProxy, m_webView, initialColor);
 }
 #endif
 

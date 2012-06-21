@@ -294,6 +294,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
                  NOTIFY filePickerChanged)
   Q_PROPERTY(QQmlComponent* databaseQuotaDialog READ databaseQuotaDialog WRITE
                  setDatabaseQuotaDialog NOTIFY databaseQuotaDialogChanged)
+  Q_PROPERTY(QQmlComponent* colorChooser READ colorChooser WRITE setColorChooser
+                 NOTIFY colorChooserChanged)
 
   Q_PROPERTY(QWebPreferences* preferences READ preferences CONSTANT FINAL)
   Q_PROPERTY(QWebKitTest* test READ test CONSTANT FINAL)
@@ -333,6 +335,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void setFilePicker(QQmlComponent*);
   QQmlComponent* databaseQuotaDialog() const;
   void setDatabaseQuotaDialog(QQmlComponent*);
+  QQmlComponent* colorChooser() const;
+  void setColorChooser(QQmlComponent*);
   QString userAgent() const;
   void setUserAgent(const QString& userAgent);
   int deviceWidth() const;
@@ -394,6 +398,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void itemSelectorChanged();
   void filePickerChanged();
   void databaseQuotaDialogChanged();
+  void colorChooserChanged();
   void downloadRequested(QWebDownloadItem* downloadItem);
   void permissionRequested(QWebPermissionRequest* permission);
   void messageReceived(const QVariantMap& message);
