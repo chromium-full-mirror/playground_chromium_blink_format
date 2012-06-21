@@ -269,13 +269,13 @@ void CCLayerTreeHostImpl::calculateRenderSurfaceLayerList(
         m_rootLayerImpl->renderSurface()->layerList(), &m_layerSorter,
         layerRendererCapabilities().maxTextureSize);
 
-    trackDamageForAllSurfaces(m_rootLayerImpl.get(), renderSurfaceLayerList);
+    if (layerRendererCapabilities().usingPartialSwap ||
+        settings().showSurfaceDamageRects)
+      trackDamageForAllSurfaces(m_rootLayerImpl.get(), renderSurfaceLayerList);
+    m_rootScissorRect =
+        m_rootLayerImpl->renderSurface()->damageTracker()->currentDamageRect();
 
-    if (layerRendererCapabilities().usingPartialSwap)
-      m_rootScissorRect = m_rootLayerImpl->renderSurface()
-                              ->damageTracker()
-                              ->currentDamageRect();
-    else
+    if (!layerRendererCapabilities().usingPartialSwap)
       m_rootScissorRect = FloatRect(FloatPoint(0, 0), deviceViewportSize());
 
     CCLayerTreeHostCommon::calculateVisibleAndScissorRects(
