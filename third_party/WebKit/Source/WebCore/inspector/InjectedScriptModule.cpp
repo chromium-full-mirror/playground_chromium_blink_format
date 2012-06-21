@@ -45,10 +45,10 @@ InjectedScriptModule::InjectedScriptModule(const String& name)
     : InjectedScriptBase(name) {}
 
 void InjectedScriptModule::ensureInjected(
-    InjectedScriptManager& injectedScriptManager,
+    InjectedScriptManager* injectedScriptManager,
     ScriptState* scriptState) {
   InjectedScript injectedScript =
-      injectedScriptManager.injectedScriptFor(scriptState);
+      injectedScriptManager->injectedScriptFor(scriptState);
   ASSERT(!injectedScript.hasNoValue());
   if (injectedScript.hasNoValue())
     return;
@@ -74,7 +74,7 @@ void InjectedScriptModule::ensureInjected(
   }
 
   ScriptObject moduleObject(scriptState, resultValue);
-  initialize(moduleObject, injectedScriptManager.inspectedStateAccessCheck());
+  initialize(moduleObject, injectedScriptManager->inspectedStateAccessCheck());
 }
 
 }  // namespace WebCore
