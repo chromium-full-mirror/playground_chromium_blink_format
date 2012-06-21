@@ -684,7 +684,8 @@ void DumpRenderTree::processArgsLine(const QStringList& args) {
       m_standAloneModeTestList[i] =
           folderEntry.absoluteFilePath(m_standAloneModeTestList[i]);
   }
-  connect(this, SIGNAL(ready()), this, SLOT(loadNextTestInStandAloneMode()));
+  connect(this, SIGNAL(ready()), this, SLOT(loadNextTestInStandAloneMode()),
+          Qt::QueuedConnection);
 
   if (!m_standAloneModeTestList.isEmpty()) {
     QString first = m_standAloneModeTestList.takeFirst();
