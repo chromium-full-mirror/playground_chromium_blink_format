@@ -35,8 +35,12 @@
 namespace WebCore {
 
 WrapperTypeInfo V8TestNamedConstructor::info = {
-    V8TestNamedConstructor::GetTemplate, V8TestNamedConstructor::derefObject,
-    V8TestNamedConstructor::toActiveDOMObject, 0, WrapperTypeObjectPrototype};
+    V8TestNamedConstructor::GetTemplate,
+    V8TestNamedConstructor::derefObject,
+    V8TestNamedConstructor::toActiveDOMObject,
+    0,
+    0,
+    WrapperTypeObjectPrototype};
 
 namespace TestNamedConstructorV8Internal {
 
@@ -48,7 +52,10 @@ void V8_USE(T) {}
 WrapperTypeInfo V8TestNamedConstructorConstructor::info = {
     V8TestNamedConstructorConstructor::GetTemplate,
     V8TestNamedConstructor::derefObject,
-    V8TestNamedConstructor::toActiveDOMObject, 0, WrapperTypeObjectPrototype};
+    V8TestNamedConstructor::toActiveDOMObject,
+    0,
+    0,
+    WrapperTypeObjectPrototype};
 
 static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
     const v8::Arguments& args) {

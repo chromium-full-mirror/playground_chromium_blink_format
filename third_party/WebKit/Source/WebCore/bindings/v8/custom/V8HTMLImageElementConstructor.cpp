@@ -45,7 +45,11 @@
 namespace WebCore {
 
 WrapperTypeInfo V8HTMLImageElementConstructor::info = {
-    V8HTMLImageElementConstructor::GetTemplate, 0, 0, 0,
+    V8HTMLImageElementConstructor::GetTemplate,
+    0,
+    0,
+    0,
+    0,
     WrapperTypeObjectPrototype};
 
 static v8::Handle<v8::Value> v8HTMLImageElementConstructorCallback(
