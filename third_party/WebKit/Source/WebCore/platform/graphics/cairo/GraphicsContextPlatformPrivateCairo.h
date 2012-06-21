@@ -53,7 +53,8 @@ class GraphicsContextPlatformPrivate {
 #if PLATFORM(GTK)
         ,
         expose(0)
-#elif PLATFORM(WIN)
+#endif
+#if PLATFORM(WIN) || (PLATFORM(GTK) && OS(WINDOWS))
         // NOTE:  These may note be needed: review and remove once Cairo
         // implementation is complete
         ,
@@ -99,7 +100,8 @@ class GraphicsContextPlatformPrivate {
 
 #if PLATFORM(GTK)
   GdkEventExpose* expose;
-#elif PLATFORM(WIN)
+#endif
+#if PLATFORM(WIN) || (PLATFORM(GTK) && OS(WINDOWS))
   HDC m_hdc;
   bool m_shouldIncludeChildWindows;
 #endif

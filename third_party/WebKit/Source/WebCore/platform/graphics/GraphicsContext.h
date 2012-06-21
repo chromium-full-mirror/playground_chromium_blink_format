@@ -630,7 +630,8 @@ class GraphicsContext {
   void drawWindowsBitmap(WindowsBitmap*, const IntPoint&);
 #endif
 
-#if (PLATFORM(QT) && OS(WINDOWS)) || (PLATFORM(WX) && OS(WINDOWS))
+#if (PLATFORM(GTK) && OS(WINDOWS)) || (PLATFORM(QT) && OS(WINDOWS)) || \
+    (PLATFORM(WX) && OS(WINDOWS))
   HDC getWindowsContext(const IntRect&,
                         bool supportAlphaBlend = true,
                         bool mayCreateBitmap = true);

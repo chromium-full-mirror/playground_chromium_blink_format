@@ -1019,7 +1019,7 @@
 
 #if !ENABLE(NETSCAPE_PLUGIN_API) ||                                    \
     (ENABLE(NETSCAPE_PLUGIN_API) &&                                    \
-     ((OS(UNIX) && (PLATFORM(QT) || PLATFORM(WX))) || PLATFORM(GTK) || \
+     ((OS(UNIX) && (PLATFORM(GTK) || PLATFORM(QT) || PLATFORM(WX))) || \
       PLATFORM(EFL)))
 #define ENABLE_PLUGIN_PACKAGE_SIMPLE_HASH 1
 #endif
