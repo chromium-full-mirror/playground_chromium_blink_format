@@ -28,6 +28,7 @@
 
 #include "TextGranularity.h"
 #include "VisiblePosition.h"
+#include "htmlediting.h"
 
 namespace WebCore {
 
@@ -128,6 +129,7 @@ class VisibleSelection {
 
   Element* rootEditableElement() const;
   bool isContentEditable() const;
+  bool rendererIsEditable() const;
   bool isContentRichlyEditable() const;
   // Returns a shadow tree node for legacy shadow trees, a child of the
   // ShadowRoot node for new shadow trees, or 0 for non-shadow trees.
