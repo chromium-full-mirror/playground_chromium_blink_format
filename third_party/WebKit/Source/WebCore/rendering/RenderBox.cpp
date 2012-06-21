@@ -2143,8 +2143,10 @@ void RenderBox::computeInlineDirectionMargins(RenderBlock* containingBlock,
        containingBlock->style()->textAlign() == WEBKIT_CENTER)) {
     // Other browsers center the margin box for align=center elements so we
     // match them here.
-    LayoutUnit marginStartWidth = marginStartLength.value();
-    LayoutUnit marginEndWidth = marginEndLength.value();
+    LayoutUnit marginStartWidth =
+        minimumValueForLength(marginStartLength, containerWidth, renderView);
+    LayoutUnit marginEndWidth =
+        minimumValueForLength(marginEndLength, containerWidth, renderView);
     LayoutUnit centeredMarginBoxStart = max<LayoutUnit>(
         0,
         (containerWidth - childWidth - marginStartWidth - marginEndWidth) / 2);
