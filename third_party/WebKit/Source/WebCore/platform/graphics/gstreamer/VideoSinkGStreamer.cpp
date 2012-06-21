@@ -404,14 +404,8 @@ static void webkit_video_sink_class_init(WebKitVideoSinkClass* klass) {
 
   gst_element_class_add_pad_template(
       elementClass, gst_static_pad_template_get(&s_sinkTemplate));
-#ifdef GST_API_VERSION_1
-  gst_element_class_set_metadata(
-      elementClass,
-#else
-  gst_element_class_set_details_simple(
-      elementClass,
-#endif
-      "WebKit video sink", "Sink/Video",
+  setGstElementClassMetadata(
+      elementClass, "WebKit video sink", "Sink/Video",
       "Sends video data from a GStreamer pipeline to a Cairo surface",
       "Alp Toker <alp@atoker.com>");
 
