@@ -94,7 +94,12 @@ LayerChromium::LayerChromium()
       m_screenSpaceTransformIsAnimating(false),
       m_contentsScale(1.0),
       m_layerAnimationDelegate(0),
-      m_layerScrollDelegate(0) {}
+      m_layerScrollDelegate(0) {
+  if (m_layerId < 0) {
+    s_nextLayerId = 1;
+    m_layerId = s_nextLayerId++;
+  }
+}
 
 LayerChromium::~LayerChromium() {
   // Our parent should be holding a reference to us so there should be no
