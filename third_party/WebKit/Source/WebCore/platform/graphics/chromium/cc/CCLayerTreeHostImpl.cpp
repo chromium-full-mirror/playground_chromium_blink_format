@@ -774,10 +774,10 @@ static void applyPageScaleDeltaToScrollLayers(CCLayerImpl* layerImpl,
                                       pageScaleDelta);
 }
 
-void CCLayerTreeHostImpl::setDeviceScaleFactor(float newDeviceScaleFactor) {
-  if (newDeviceScaleFactor == deviceScaleFactor())
+void CCLayerTreeHostImpl::setDeviceScaleFactor(float deviceScaleFactor) {
+  if (deviceScaleFactor == m_deviceScaleFactor)
     return;
-  m_deviceScaleFactor = newDeviceScaleFactor;
+  m_deviceScaleFactor = deviceScaleFactor;
 
   m_deviceViewportSize = viewportSize();
   m_deviceViewportSize.scale(m_deviceScaleFactor);
