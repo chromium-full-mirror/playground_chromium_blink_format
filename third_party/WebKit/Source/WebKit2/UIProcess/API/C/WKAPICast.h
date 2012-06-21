@@ -368,4 +368,8 @@ inline ProxyingRefPtr<WebGrammarDetail> toAPI(
 #include "WKAPICastSoup.h"
 #endif
 
+#if defined(BUILDING_EFL__)
+#include "WKAPICastEfl.h"
+#endif
+
 #endif  // WKAPICast_h
