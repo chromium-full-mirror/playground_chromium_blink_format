@@ -97,7 +97,8 @@ GraphicsLayerChromium::GraphicsLayerChromium(GraphicsLayerClient* client)
   m_layer =
       WebContentLayer::create(m_opaqueRectTrackingContentLayerDelegate.get());
   m_layer.setDrawsContent(m_drawsContent && m_contentsVisible);
-
+  if (client)
+    deviceOrPageScaleFactorChanged();
   updateDebugIndicators();
 }
 

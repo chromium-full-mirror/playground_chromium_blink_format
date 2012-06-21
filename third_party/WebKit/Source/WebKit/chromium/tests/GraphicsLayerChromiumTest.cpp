@@ -68,6 +68,7 @@ class MockGraphicsLayerClient : public GraphicsLayerClient {
   virtual bool showRepaintCounter(const GraphicsLayer*) const OVERRIDE {
     return false;
   }
+  virtual float deviceScaleFactor() const OVERRIDE { return 2; }
 };
 
 class MockLayerTreeHostClient : public CCLayerTreeHostClient {
@@ -440,6 +441,10 @@ TEST_F(GraphicsLayerChromiumTest, createReversedAlternatingAnimation) {
 
   expectTranslateX(4, curve->getValue(0));
   expectTranslateX(2, curve->getValue(duration));
+}
+
+TEST_F(GraphicsLayerChromiumTest, shouldStartWithCorrectContentsScale) {
+  EXPECT_EQ(2, m_platformLayer->contentsScale());
 }
 
 }  // namespace
