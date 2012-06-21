@@ -84,10 +84,6 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                    PassRefPtr<IDBCallbacks>,
                    IDBTransactionBackendInterface*,
                    ExceptionCode&);
-  virtual void deleteFunction(PassRefPtr<IDBKey>,
-                              PassRefPtr<IDBCallbacks>,
-                              IDBTransactionBackendInterface*,
-                              ExceptionCode&);
   virtual void deleteFunction(PassRefPtr<IDBKeyRange>,
                               PassRefPtr<IDBCallbacks>,
                               IDBTransactionBackendInterface*,

@@ -86,15 +86,6 @@ void WebIDBObjectStoreImpl::put(const WebSerializedScriptValue& value,
       transaction.getIDBTransactionBackendInterface(), ec);
 }
 
-void WebIDBObjectStoreImpl::deleteFunction(const WebIDBKey& key,
-                                           WebIDBCallbacks* callbacks,
-                                           const WebIDBTransaction& transaction,
-                                           WebExceptionCode& ec) {
-  m_objectStore->deleteFunction(
-      key, IDBCallbacksProxy::create(adoptPtr(callbacks)),
-      transaction.getIDBTransactionBackendInterface(), ec);
-}
-
 void WebIDBObjectStoreImpl::deleteFunction(const WebIDBKeyRange& keyRange,
                                            WebIDBCallbacks* callbacks,
                                            const WebIDBTransaction& transaction,

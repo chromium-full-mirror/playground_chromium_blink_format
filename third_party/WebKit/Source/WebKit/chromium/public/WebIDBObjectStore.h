@@ -77,6 +77,7 @@ class WebIDBObjectStore {
                    WebExceptionCode&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
+  // FIXME: Remove the following overload when all callers are updated.
   virtual void deleteFunction(const WebIDBKey&,
                               WebIDBCallbacks*,
                               const WebIDBTransaction&,

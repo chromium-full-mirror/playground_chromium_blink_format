@@ -187,7 +187,10 @@ void IDBCursorBackendImpl::deleteFunction(PassRefPtr<IDBCallbacks> prpCallbacks,
     return;
   }
 
-  m_objectStore->deleteFunction(m_cursor->primaryKey(), prpCallbacks,
+  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(m_cursor->primaryKey(), ec);
+  ASSERT(!ec);
+
+  m_objectStore->deleteFunction(keyRange.release(), prpCallbacks,
                                 m_transaction.get(), ec);
 }
 
