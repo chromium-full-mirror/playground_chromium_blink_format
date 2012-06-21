@@ -36,7 +36,7 @@ class TouchEventHandler {
   TouchEventHandler(WebPagePrivate* webpage);
   ~TouchEventHandler();
 
-  bool handleTouchPoint(Platform::TouchPoint&);
+  bool handleTouchPoint(Platform::TouchPoint&, bool useFatFingers);
   void touchEventCancel();
   void touchHoldEvent();
 
