@@ -53,6 +53,7 @@ class PerformanceEntryList : public RefCounted<PerformanceEntryList> {
   PerformanceEntry* item(unsigned index);
 
   void append(PassRefPtr<PerformanceEntry>);
+  void appendAll(const Vector<RefPtr<PerformanceEntry>>&);
 
  private:
   PerformanceEntryList();

@@ -44,6 +44,8 @@ PerformanceEntry::PerformanceEntry(const String& name,
       m_startTime(startTime),
       m_duration(duration) {}
 
+PerformanceEntry::~PerformanceEntry() {}
+
 String PerformanceEntry::name() const {
   return m_name;
 }
