@@ -108,7 +108,8 @@ class MarkedSpace {
   typename Functor::ReturnType forEachBlock();
 
   void shrink();
-  void freeBlocks(MarkedBlock* head);
+  void freeBlock(MarkedBlock*);
+  void freeOrShrinkBlock(MarkedBlock*);
 
   void didAddBlock(MarkedBlock*);
   void didConsumeFreeList(MarkedBlock*);
