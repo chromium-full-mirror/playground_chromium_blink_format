@@ -254,6 +254,17 @@ class Graph : public Vector<Node, 64> {
       return false;
     return true;
   }
+  bool isInternalFunctionConstant(NodeIndex nodeIndex) {
+    if (!isJSConstant(nodeIndex))
+      return false;
+    JSValue value = valueOfJSConstant(nodeIndex);
+    if (!value.isCell() || !value)
+      return false;
+    JSCell* cell = value.asCell();
+    if (!cell->inherits(&InternalFunction::s_info))
+      return false;
+    return true;
+  }
   // Helper methods get constant values from nodes.
   JSValue valueOfJSConstant(NodeIndex nodeIndex) {
     return at(nodeIndex).valueOfJSConstant(m_codeBlock);
@@ -271,6 +282,9 @@ class Graph : public Vector<Node, 64> {
     JSCell* function = getJSFunction(valueOfJSConstant(nodeIndex));
     ASSERT(function);
     return jsCast<JSFunction*>(function);
+  }
+  InternalFunction* valueOfInternalFunctionConstant(NodeIndex nodeIndex) {
+    return jsCast<InternalFunction*>(valueOfJSConstant(nodeIndex).asCell());
   }
 
   static const char* opName(NodeType);
