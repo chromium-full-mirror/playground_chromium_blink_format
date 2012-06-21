@@ -39,7 +39,7 @@
 namespace WebCore {
 
 class GraphicsContext3D;
-class CustomFilterShader;
+class CustomFilterCompiledProgram;
 class CustomFilterProgramClient;
 
 // This is the base class for the StyleCustomFilterProgram class which knows how
@@ -55,7 +55,8 @@ class CustomFilterProgram : public RefCounted<CustomFilterProgram> {
   void removeClient(CustomFilterProgramClient*);
 
 #if ENABLE(WEBGL)
-  PassRefPtr<CustomFilterShader> createShaderWithContext(GraphicsContext3D*);
+  PassRefPtr<CustomFilterCompiledProgram> compileProgramWithContext(
+      GraphicsContext3D*);
 #endif
 
   // StyleCustomFilterProgram has the only implementation for the following
@@ -68,7 +69,7 @@ class CustomFilterProgram : public RefCounted<CustomFilterProgram> {
  protected:
   // StyleCustomFilterProgram can notify the clients that the cached resources
   // are
-  // loaded and it is ready to create CustomFilterShader objects.
+  // loaded and it is ready to create CustomFilterCompiledProgram objects.
   void notifyClients();
 
   virtual String vertexShaderString() const = 0;
