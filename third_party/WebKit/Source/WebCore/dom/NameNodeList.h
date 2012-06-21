@@ -34,18 +34,18 @@ namespace WebCore {
 class NameNodeList : public DynamicSubtreeNodeList {
  public:
   static PassRefPtr<NameNodeList> create(PassRefPtr<Node> rootNode,
-                                         const String& name) {
+                                         const AtomicString& name) {
     return adoptRef(new NameNodeList(rootNode, name));
   }
 
   virtual ~NameNodeList();
 
  private:
-  NameNodeList(PassRefPtr<Node> rootNode, const String& name);
+  NameNodeList(PassRefPtr<Node> rootNode, const AtomicString& name);
 
   virtual bool nodeMatches(Element*) const;
 
-  AtomicString m_nodeName;
+  AtomicString m_name;
 };
 
 }  // namespace WebCore

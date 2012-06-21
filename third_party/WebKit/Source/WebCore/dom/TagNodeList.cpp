@@ -25,6 +25,7 @@
 #include "TagNodeList.h"
 
 #include "Element.h"
+#include "NodeRareData.h"
 #include <wtf/Assertions.h>
 
 namespace WebCore {
@@ -32,7 +33,9 @@ namespace WebCore {
 TagNodeList::TagNodeList(PassRefPtr<Node> rootNode,
                          const AtomicString& namespaceURI,
                          const AtomicString& localName)
-    : DynamicSubtreeNodeList(rootNode),
+    : DynamicSubtreeNodeList(rootNode,
+                             RootedAtNode,
+                             DoNotInvalidateOnAttributeChange),
       m_namespaceURI(namespaceURI),
       m_localName(localName) {
   ASSERT(m_namespaceURI.isNull() || !m_namespaceURI.isEmpty());
@@ -40,10 +43,11 @@ TagNodeList::TagNodeList(PassRefPtr<Node> rootNode,
 
 TagNodeList::~TagNodeList() {
   if (m_namespaceURI == starAtom)
-    node()->removeCachedTagNodeList(this, m_localName);
+    m_node->nodeLists()->removeCacheWithAtomicName(
+        this, DynamicNodeList::TagNodeListType, m_localName);
   else
-    node()->removeCachedTagNodeList(
-        this, QualifiedName(nullAtom, m_localName, m_namespaceURI));
+    m_node->nodeLists()->removeCacheWithQualifiedName(this, m_namespaceURI,
+                                                      m_localName);
 }
 
 bool TagNodeList::nodeMatches(Element* testNode) const {
@@ -57,9 +61,8 @@ bool TagNodeList::nodeMatches(Element* testNode) const {
 }
 
 HTMLTagNodeList::HTMLTagNodeList(PassRefPtr<Node> rootNode,
-                                 const AtomicString& namespaceURI,
                                  const AtomicString& localName)
-    : TagNodeList(rootNode, namespaceURI, localName),
+    : TagNodeList(rootNode, starAtom, localName),
       m_loweredLocalName(localName.lower()) {}
 
 bool HTMLTagNodeList::nodeMatches(Element* testNode) const {
@@ -72,8 +75,8 @@ bool HTMLTagNodeList::nodeMatches(Element* testNode) const {
       return false;
   }
 
-  return m_namespaceURI == starAtom ||
-         m_namespaceURI == testNode->namespaceURI();
+  ASSERT(m_namespaceURI == starAtom);
+  return true;
 }
 
 }  // namespace WebCore
