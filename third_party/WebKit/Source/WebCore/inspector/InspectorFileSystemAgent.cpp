@@ -97,6 +97,40 @@ typedef InspectorFileSystemAgent::FrontendProvider FrontendProvider;
 
 namespace {
 
+template <typename BaseCallback, typename Handler, typename Argument>
+class CallbackDispatcher : public BaseCallback {
+ public:
+  typedef bool (Handler::*HandlingMethod)(Argument*);
+
+  static PassRefPtr<CallbackDispatcher> create(PassRefPtr<Handler> handler,
+                                               HandlingMethod handlingMethod) {
+    return adoptRef(new CallbackDispatcher(handler, handlingMethod));
+  }
+
+  virtual bool handleEvent(Argument* argument) OVERRIDE {
+    return (m_handler.get()->*m_handlingMethod)(argument);
+  }
+
+ private:
+  CallbackDispatcher(PassRefPtr<Handler> handler, HandlingMethod handlingMethod)
+      : m_handler(handler), m_handlingMethod(handlingMethod) {}
+
+  RefPtr<Handler> m_handler;
+  HandlingMethod m_handlingMethod;
+};
+
+template <typename BaseCallback>
+class CallbackDispatcherFactory {
+ public:
+  template <typename Handler, typename Argument>
+  static PassRefPtr<CallbackDispatcher<BaseCallback, Handler, Argument>> create(
+      Handler* handler,
+      bool (Handler::*handlingMethod)(Argument*)) {
+    return CallbackDispatcher<BaseCallback, Handler, Argument>::create(
+        PassRefPtr<Handler>(handler), handlingMethod);
+  }
+};
+
 class GetFileSystemRootTask : public RefCounted<GetFileSystemRootTask> {
   WTF_MAKE_NONCOPYABLE(GetFileSystemRootTask);
 
@@ -112,10 +146,8 @@ class GetFileSystemRootTask : public RefCounted<GetFileSystemRootTask> {
   void start(ScriptExecutionContext*);
 
  private:
-  class ErrorCallback;
-  class GetEntryCallback;
-
-  void gotEntry(Entry*);
+  bool didHitError(FileError*);
+  bool gotEntry(Entry*);
 
   void reportResult(FileError::ErrorCode errorCode,
                     PassRefPtr<TypeBuilder::FileSystem::Entry> entry) {
@@ -138,47 +170,10 @@ class GetFileSystemRootTask : public RefCounted<GetFileSystemRootTask> {
   String m_type;
 };
 
-class GetFileSystemRootTask::ErrorCallback : public WebCore::ErrorCallback {
-  WTF_MAKE_NONCOPYABLE(ErrorCallback);
-
- public:
-  static PassRefPtr<GetFileSystemRootTask::ErrorCallback> create(
-      PassRefPtr<GetFileSystemRootTask> getFileSystemRootTask) {
-    return adoptRef(
-        new GetFileSystemRootTask::ErrorCallback(getFileSystemRootTask));
-  }
-
-  virtual bool handleEvent(FileError* error) OVERRIDE {
-    m_getFileSystemRootTask->reportResult(error->code(), 0);
-    return true;
-  }
-
- private:
-  ErrorCallback(PassRefPtr<GetFileSystemRootTask> getFileSystemRootTask)
-      : m_getFileSystemRootTask(getFileSystemRootTask) {}
-  RefPtr<GetFileSystemRootTask> m_getFileSystemRootTask;
-};
-
-class GetFileSystemRootTask::GetEntryCallback : public WebCore::EntryCallback {
-  WTF_MAKE_NONCOPYABLE(GetEntryCallback);
-
- public:
-  static PassRefPtr<GetFileSystemRootTask::GetEntryCallback> create(
-      PassRefPtr<GetFileSystemRootTask> getFileSystemRootTask) {
-    return adoptRef(
-        new GetFileSystemRootTask::GetEntryCallback(getFileSystemRootTask));
-  }
-
-  virtual bool handleEvent(Entry* entry) OVERRIDE {
-    m_getFileSystemRootTask->gotEntry(entry);
-    return true;
-  }
-
- private:
-  GetEntryCallback(PassRefPtr<GetFileSystemRootTask> getFileSystemRootTask)
-      : m_getFileSystemRootTask(getFileSystemRootTask) {}
-  RefPtr<GetFileSystemRootTask> m_getFileSystemRootTask;
-};
+bool GetFileSystemRootTask::didHitError(FileError* error) {
+  reportResult(error->code(), 0);
+  return true;
+}
 
 void GetFileSystemRootTask::start(
     ScriptExecutionContext* scriptExecutionContext) {
@@ -193,9 +188,11 @@ void GetFileSystemRootTask::start(
   }
 
   RefPtr<EntryCallback> successCallback =
-      GetFileSystemRootTask::GetEntryCallback::create(this);
+      CallbackDispatcherFactory<EntryCallback>::create(
+          this, &GetFileSystemRootTask::gotEntry);
   RefPtr<ErrorCallback> errorCallback =
-      GetFileSystemRootTask::ErrorCallback::create(this);
+      CallbackDispatcherFactory<ErrorCallback>::create(
+          this, &GetFileSystemRootTask::didHitError);
   OwnPtr<ResolveURICallbacks> fileSystemCallbacks = ResolveURICallbacks::create(
       successCallback, errorCallback, scriptExecutionContext, type, "/");
 
@@ -203,13 +200,14 @@ void GetFileSystemRootTask::start(
       scriptExecutionContext, type, fileSystemCallbacks.release());
 }
 
-void GetFileSystemRootTask::gotEntry(Entry* entry) {
+bool GetFileSystemRootTask::gotEntry(Entry* entry) {
   RefPtr<TypeBuilder::FileSystem::Entry> result(
       TypeBuilder::FileSystem::Entry::create()
           .setUrl(entry->toURL())
           .setName("/")
           .setIsDirectory(true));
   reportResult(static_cast<FileError::ErrorCode>(0), result);
+  return true;
 }
 
 class ReadDirectoryTask : public RefCounted<ReadDirectoryTask> {
@@ -228,12 +226,13 @@ class ReadDirectoryTask : public RefCounted<ReadDirectoryTask> {
   void start(ScriptExecutionContext*);
 
  private:
-  class ErrorCallback;
-  class GetEntryCallback;
-  class ReadDirectoryEntriesCallback;
+  bool didHitError(FileError* error) {
+    reportResult(error->code(), 0);
+    return true;
+  }
 
-  void gotEntry(Entry*);
-  void didReadDirectoryEntries(EntryArray*);
+  bool gotEntry(Entry*);
+  bool didReadDirectoryEntries(EntryArray*);
 
   void reportResult(FileError::ErrorCode errorCode,
                     PassRefPtr<Array<TypeBuilder::FileSystem::Entry>> entries) {
@@ -260,69 +259,6 @@ class ReadDirectoryTask : public RefCounted<ReadDirectoryTask> {
   RefPtr<DirectoryReader> m_directoryReader;
 };
 
-class ReadDirectoryTask::ErrorCallback : public WebCore::ErrorCallback {
-  WTF_MAKE_NONCOPYABLE(ErrorCallback);
-
- public:
-  static PassRefPtr<ReadDirectoryTask::ErrorCallback> create(
-      PassRefPtr<ReadDirectoryTask> readDirectoryTask) {
-    return adoptRef(new ReadDirectoryTask::ErrorCallback(readDirectoryTask));
-  }
-
-  virtual bool handleEvent(FileError* error) OVERRIDE {
-    if (m_readDirectoryTask)
-      m_readDirectoryTask->reportResult(error->code(), 0);
-    return true;
-  }
-
- private:
-  ErrorCallback(PassRefPtr<ReadDirectoryTask> readDirectoryTask)
-      : m_readDirectoryTask(readDirectoryTask) {}
-  RefPtr<ReadDirectoryTask> m_readDirectoryTask;
-};
-
-class ReadDirectoryTask::GetEntryCallback : public EntryCallback {
-  WTF_MAKE_NONCOPYABLE(GetEntryCallback);
-
- public:
-  static PassRefPtr<ReadDirectoryTask::GetEntryCallback> create(
-      PassRefPtr<ReadDirectoryTask> readDirectoryTask) {
-    return adoptRef(new ReadDirectoryTask::GetEntryCallback(readDirectoryTask));
-  }
-
-  virtual bool handleEvent(Entry* fileSystem) OVERRIDE {
-    m_readDirectoryTask->gotEntry(fileSystem);
-    return true;
-  }
-
- private:
-  GetEntryCallback(PassRefPtr<ReadDirectoryTask> readDirectoryTask)
-      : m_readDirectoryTask(readDirectoryTask) {}
-  RefPtr<ReadDirectoryTask> m_readDirectoryTask;
-};
-
-class ReadDirectoryTask::ReadDirectoryEntriesCallback : public EntriesCallback {
-  WTF_MAKE_NONCOPYABLE(ReadDirectoryEntriesCallback);
-
- public:
-  static PassRefPtr<ReadDirectoryTask::ReadDirectoryEntriesCallback> create(
-      PassRefPtr<ReadDirectoryTask> readDirectoryTask) {
-    return adoptRef(
-        new ReadDirectoryTask::ReadDirectoryEntriesCallback(readDirectoryTask));
-  }
-
-  virtual bool handleEvent(EntryArray* entries) OVERRIDE {
-    ASSERT(entries);
-    m_readDirectoryTask->didReadDirectoryEntries(entries);
-    return true;
-  }
-
- private:
-  ReadDirectoryEntriesCallback(PassRefPtr<ReadDirectoryTask> readDirectoryTask)
-      : m_readDirectoryTask(readDirectoryTask) {}
-  RefPtr<ReadDirectoryTask> m_readDirectoryTask;
-};
-
 void ReadDirectoryTask::start(ScriptExecutionContext* scriptExecutionContext) {
   ASSERT(scriptExecutionContext);
 
@@ -334,9 +270,11 @@ void ReadDirectoryTask::start(ScriptExecutionContext* scriptExecutionContext) {
   }
 
   RefPtr<EntryCallback> successCallback =
-      ReadDirectoryTask::GetEntryCallback::create(this);
+      CallbackDispatcherFactory<EntryCallback>::create(
+          this, &ReadDirectoryTask::gotEntry);
   RefPtr<ErrorCallback> errorCallback =
-      ReadDirectoryTask::ErrorCallback::create(this);
+      CallbackDispatcherFactory<ErrorCallback>::create(
+          this, &ReadDirectoryTask::didHitError);
   OwnPtr<ResolveURICallbacks> fileSystemCallbacks = ResolveURICallbacks::create(
       successCallback, errorCallback, scriptExecutionContext, type, path);
 
@@ -344,15 +282,16 @@ void ReadDirectoryTask::start(ScriptExecutionContext* scriptExecutionContext) {
       scriptExecutionContext, type, fileSystemCallbacks.release());
 }
 
-void ReadDirectoryTask::gotEntry(Entry* entry) {
+bool ReadDirectoryTask::gotEntry(Entry* entry) {
   if (!entry->isDirectory()) {
     reportResult(FileError::TYPE_MISMATCH_ERR, 0);
-    return;
+    return true;
   }
 
   m_directoryReader = static_cast<DirectoryEntry*>(entry)->createReader();
   m_entries = Array<TypeBuilder::FileSystem::Entry>::create();
   readDirectoryEntries();
+  return true;
 }
 
 void ReadDirectoryTask::readDirectoryEntries() {
@@ -362,16 +301,18 @@ void ReadDirectoryTask::readDirectoryEntries() {
   }
 
   RefPtr<EntriesCallback> successCallback =
-      ReadDirectoryTask::ReadDirectoryEntriesCallback::create(this);
+      CallbackDispatcherFactory<EntriesCallback>::create(
+          this, &ReadDirectoryTask::didReadDirectoryEntries);
   RefPtr<ErrorCallback> errorCallback =
-      ReadDirectoryTask::ErrorCallback::create(this);
+      CallbackDispatcherFactory<ErrorCallback>::create(
+          this, &ReadDirectoryTask::didHitError);
   m_directoryReader->readEntries(successCallback, errorCallback);
 }
 
-void ReadDirectoryTask::didReadDirectoryEntries(EntryArray* entries) {
+bool ReadDirectoryTask::didReadDirectoryEntries(EntryArray* entries) {
   if (!entries->length()) {
     reportResult(static_cast<FileError::ErrorCode>(0), m_entries);
-    return;
+    return true;
   }
 
   for (unsigned i = 0; i < entries->length(); ++i) {
@@ -402,6 +343,7 @@ void ReadDirectoryTask::didReadDirectoryEntries(EntryArray* entries) {
     m_entries->addItem(entryForFrontend);
   }
   readDirectoryEntries();
+  return true;
 }
 }
 
