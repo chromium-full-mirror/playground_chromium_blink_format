@@ -44,6 +44,15 @@
 
 namespace JSC {
 
+JSCell* getCallableObjectSlow(JSCell* cell) {
+  Structure* structure = cell->structure();
+  if (structure->typeInfo().type() == JSFunctionType)
+    return cell;
+  if (structure->classInfo()->isSubClassOf(&InternalFunction::s_info))
+    return cell;
+  return 0;
+}
+
 ASSERT_CLASS_FITS_IN_CELL(JSObject);
 ASSERT_CLASS_FITS_IN_CELL(JSNonFinalObject);
 ASSERT_CLASS_FITS_IN_CELL(JSFinalObject);
@@ -154,9 +163,9 @@ void JSObject::put(JSCell* cell,
          obj = asObject(prototype)) {
       prototype = obj->prototype();
       if (prototype.isNull()) {
-        if (!thisObject->putDirectInternal<PutModePut>(globalData, propertyName,
-                                                       value, 0, slot,
-                                                       getJSFunction(value)) &&
+        if (!thisObject->putDirectInternal<PutModePut>(
+                globalData, propertyName, value, 0, slot,
+                getCallableObject(value)) &&
             slot.isStrictMode())
           throwTypeError(exec, StrictModeReadonlyPropertyWriteError);
         return;
@@ -212,7 +221,7 @@ void JSObject::put(JSCell* cell,
   }
 
   if (!thisObject->putDirectInternal<PutModePut>(
-          globalData, propertyName, value, 0, slot, getJSFunction(value)) &&
+          globalData, propertyName, value, 0, slot, getCallableObject(value)) &&
       slot.isStrictMode())
     throwTypeError(exec, StrictModeReadonlyPropertyWriteError);
   return;
@@ -238,7 +247,7 @@ void JSObject::putDirectVirtual(JSObject* object,
   PutPropertySlot slot;
   object->putDirectInternal<PutModeDefineOwnProperty>(
       exec->globalData(), propertyName, value, attributes, slot,
-      getJSFunction(value));
+      getCallableObject(value));
 }
 
 bool JSObject::setPrototypeWithCycleCheck(JSGlobalData& globalData,
@@ -272,8 +281,9 @@ void JSObject::putDirectAccessor(JSGlobalData& globalData,
   ASSERT(value.isGetterSetter() && (attributes & Accessor));
 
   PutPropertySlot slot;
-  putDirectInternal<PutModeDefineOwnProperty>(
-      globalData, propertyName, value, attributes, slot, getJSFunction(value));
+  putDirectInternal<PutModeDefineOwnProperty>(globalData, propertyName, value,
+                                              attributes, slot,
+                                              getCallableObject(value));
 
   // putDirect will change our Structure if we add a new property. For
   // getters and setters, though, we also need to change our Structure
