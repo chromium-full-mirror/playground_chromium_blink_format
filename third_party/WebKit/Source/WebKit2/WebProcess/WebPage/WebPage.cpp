@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2010, 2011 Apple Inc. All rights reserved.
+ * Copyright (C) 2012 Intel Corporation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -47,6 +48,7 @@
 #include "WebBackForwardListItem.h"
 #include "WebBackForwardListProxy.h"
 #include "WebChromeClient.h"
+#include "WebColorChooser.h"
 #include "WebContextMenu.h"
 #include "WebContextMenuClient.h"
 #include "WebContextMessages.h"
@@ -216,6 +218,10 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
       ,
       m_tapHighlightController(this)
 #endif
+#endif
+#if ENABLE(INPUT_TYPE_COLOR)
+      ,
+      m_activeColorChooser(0)
 #endif
 #if ENABLE(GEOLOCATION)
       ,
@@ -656,6 +662,13 @@ void WebPage::close() {
     m_activeOpenPanelResultListener->disconnectFromPage();
     m_activeOpenPanelResultListener = 0;
   }
+
+#if ENABLE(INPUT_TYPE_COLOR)
+  if (m_activeColorChooser) {
+    m_activeColorChooser->disconnectFromPage();
+    m_activeColorChooser = 0;
+  }
+#endif
 
   m_sandboxExtensionTracker.invalidate();
 
@@ -2531,6 +2544,20 @@ void WebPage::didRemoveEditCommand(uint64_t commandID) {
 void WebPage::setActivePopupMenu(WebPopupMenu* menu) {
   m_activePopupMenu = menu;
 }
+
+#if ENABLE(INPUT_TYPE_COLOR)
+void WebPage::setActiveColorChooser(WebColorChooser* colorChooser) {
+  m_activeColorChooser = colorChooser;
+}
+
+void WebPage::didEndColorChooser() {
+  m_activeColorChooser->didEndChooser();
+}
+
+void WebPage::didChooseColor(const WebCore::Color& color) {
+  m_activeColorChooser->didChooseColor(color);
+}
+#endif
 
 void WebPage::setActiveOpenPanelResultListener(
     PassRefPtr<WebOpenPanelResultListener> openPanelResultListener) {

@@ -104,6 +104,11 @@ class QtPageClient : public PageClient {
                                 bool wasEventHandled) {}
   virtual PassRefPtr<WebPopupMenuProxy> createPopupMenuProxy(WebPageProxy*);
   virtual PassRefPtr<WebContextMenuProxy> createContextMenuProxy(WebPageProxy*);
+#if ENABLE(INPUT_TYPE_COLOR)
+  virtual PassRefPtr<WebColorChooserProxy> createColorChooserProxy(
+      WebPageProxy*,
+      const WebCore::Color& intialColor);
+#endif
   virtual void setFindIndicator(PassRefPtr<FindIndicator>,
                                 bool fadeOut,
                                 bool animate) {}

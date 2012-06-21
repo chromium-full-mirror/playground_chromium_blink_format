@@ -1545,6 +1545,15 @@ PassRefPtr<WebContextMenuProxy> WebView::createContextMenuProxy(
   return WebContextMenuProxyWin::create(m_window, page);
 }
 
+#if ENABLE(INPUT_TYPE_COLOR)
+PassRefPtr<WebColorChooserProxy> WebView::createColorChooserProxy(
+    WebPageProxy*,
+    const WebCore::Color&) {
+  notImplemented();
+  return 0;
+}
+#endif
+
 void WebView::setFindIndicator(PassRefPtr<FindIndicator> prpFindIndicator,
                                bool fadeOut,
                                bool animate) {

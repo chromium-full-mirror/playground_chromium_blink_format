@@ -31,6 +31,7 @@
 #include "InjectedBundleNavigationAction.h"
 #include "InjectedBundleUserMessageCoders.h"
 #include "LayerTreeHost.h"
+#include "WebColorChooser.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebFrame.h"
 #include "WebFrameLoaderClient.h"
@@ -672,10 +673,12 @@ bool WebChromeClient::paintCustomOverhangArea(
 
 #if ENABLE(INPUT_TYPE_COLOR)
 PassOwnPtr<ColorChooser> WebChromeClient::createColorChooser(
-    ColorChooserClient*,
-    const Color&) {
-  notImplemented();
-  return nullptr;
+    ColorChooserClient* client,
+    const Color& initialColor) {
+  if (m_page->activeColorChooser())
+    return nullptr;
+
+  return adoptPtr(new WebColorChooser(m_page, client, initialColor));
 }
 #endif
 
