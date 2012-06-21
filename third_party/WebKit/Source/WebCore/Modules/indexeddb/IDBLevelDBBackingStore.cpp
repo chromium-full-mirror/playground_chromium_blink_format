@@ -673,6 +673,7 @@ bool IDBLevelDBBackingStore::putObjectStoreRecord(
     const IDBKey& key,
     const String& value,
     ObjectStoreRecordIdentifier* recordIdentifier) {
+  ASSERT(key.isValid());
   ASSERT(m_currentTransaction);
   int64_t version = getNewVersionNumber(m_currentTransaction.get(), databaseId,
                                         objectStoreId);
@@ -1017,6 +1018,7 @@ bool IDBLevelDBBackingStore::putIndexDataForRecord(
     int64_t indexId,
     const IDBKey& key,
     const ObjectStoreRecordIdentifier* recordIdentifier) {
+  ASSERT(key.isValid());
   ASSERT(indexId >= kMinimumIndexId);
   const LevelDBRecordIdentifier* levelDBRecordIdentifier =
       static_cast<const LevelDBRecordIdentifier*>(recordIdentifier);

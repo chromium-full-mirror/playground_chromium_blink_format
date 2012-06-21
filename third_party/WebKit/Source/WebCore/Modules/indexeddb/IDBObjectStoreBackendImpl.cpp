@@ -319,6 +319,10 @@ void IDBObjectStoreBackendImpl::putInternal(
 
     RefPtr<IDBKey> indexKey =
         fetchKeyFromKeyPath(value.get(), index->keyPath());
+    if (indexKey && index->multiEntry() &&
+        indexKey->type() == IDBKey::ArrayType)
+      indexKey = IDBKey::createMultiEntryArray(indexKey->array());
+
     if (!indexKey || !indexKey->isValid()) {
       // Null/invalid keys not added to index; null entry keeps iterator/vector
       // indexes consistent.
@@ -536,8 +540,10 @@ class PopulateIndexCallback
     } else {
       ASSERT(m_index->multiEntry());
       ASSERT(indexKey->type() == IDBKey::ArrayType);
+
+      indexKey = IDBKey::createMultiEntryArray(indexKey->array());
       for (size_t i = 0; i < indexKey->array().size(); ++i) {
-        if (!m_index->addingKeyAllowed(indexKey.get()))
+        if (!m_index->addingKeyAllowed(indexKey->array()[i].get()))
           return false;
         if (!m_backingStore.putIndexDataForRecord(
                 m_databaseId, m_objectStoreId, m_index->id(),
