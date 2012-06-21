@@ -148,7 +148,7 @@ inline Image* CachedImage::lookupOrCreateImageForRenderer(
   if (!m_image->isSVGImage())
     return m_image.get();
   Image* useImage =
-      m_svgImageCache->lookupOrCreateBitmapImageForClient(renderer);
+      m_svgImageCache->lookupOrCreateBitmapImageForRenderer(renderer);
   if (useImage == Image::nullImage())
     return m_image.get();
   return useImage;
@@ -206,13 +206,8 @@ void CachedImage::setContainerSizeForRenderer(const RenderObject* renderer,
     return;
   }
 
-  // FIXME (85335): This needs to take CSS transform scale into account as well.
-  float containerScale = renderer->document()->page()->deviceScaleFactor() *
-                         renderer->document()->page()->pageScaleFactor();
-
   m_svgImageCache->setRequestedSizeAndScales(
-      renderer, SVGImageCache::SizeAndScales(containerSize, containerZoom,
-                                             containerScale));
+      renderer, SVGImageCache::SizeAndScales(containerSize, containerZoom));
 #else
   UNUSED_PARAM(renderer);
   UNUSED_PARAM(containerZoom);
