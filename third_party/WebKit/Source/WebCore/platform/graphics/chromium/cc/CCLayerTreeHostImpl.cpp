@@ -32,6 +32,7 @@
 #include "LayerRendererChromium.h"
 #include "TextStream.h"
 #include "TraceEvent.h"
+#include "TrackingTextureAllocator.h"
 #include "cc/CCActiveGestureAnimation.h"
 #include "cc/CCDamageTracker.h"
 #include "cc/CCDebugRectHistory.h"
@@ -125,7 +126,9 @@ CCLayerTreeHostImpl::CCLayerTreeHostImpl(const CCLayerTreeSettings& settings,
       m_settings(settings),
       m_deviceScaleFactor(1),
       m_visible(true),
-      m_sourceFrameCanBeDrawn(true),
+      m_contentsTexturesWerePurgedSinceLastCommit(false),
+      m_memoryAllocationLimitBytes(
+          TextureManager::highLimitBytes(viewportSize())),
       m_headsUpDisplay(CCHeadsUpDisplay::create()),
       m_pageScale(1),
       m_pageScaleDelta(1),
@@ -155,6 +158,7 @@ void CCLayerTreeHostImpl::commitComplete() {
   // Recompute max scroll position; must be after layer content bounds are
   // updated.
   updateMaxScrollPosition();
+  m_contentsTexturesWerePurgedSinceLastCommit = false;
 }
 
 bool CCLayerTreeHostImpl::canDraw() {
@@ -164,12 +168,12 @@ bool CCLayerTreeHostImpl::canDraw() {
     return false;
   if (!m_layerRenderer)
     return false;
-  if (!m_sourceFrameCanBeDrawn)
+  if (m_contentsTexturesWerePurgedSinceLastCommit)
     return false;
   return true;
 }
 
-CCGraphicsContext* CCLayerTreeHostImpl::context() {
+CCGraphicsContext* CCLayerTreeHostImpl::context() const {
   return m_context.get();
 }
 
@@ -536,9 +540,18 @@ bool CCLayerTreeHostImpl::prepareToDraw(FrameData& frame) {
   return true;
 }
 
-void CCLayerTreeHostImpl::setContentsMemoryAllocationLimitBytes(size_t bytes) {
-  m_client->postSetContentsMemoryAllocationLimitBytesToMainThreadOnImplThread(
-      bytes);
+void CCLayerTreeHostImpl::releaseContentsTextures() {
+  contentsTextureAllocator()->deleteAllTextures();
+  m_contentsTexturesWerePurgedSinceLastCommit = true;
+}
+
+void CCLayerTreeHostImpl::setMemoryAllocationLimitBytes(size_t bytes) {
+  if (m_memoryAllocationLimitBytes == bytes)
+    return;
+  m_memoryAllocationLimitBytes = bytes;
+
+  ASSERT(bytes);
+  m_client->setNeedsCommitOnImplThread();
 }
 
 void CCLayerTreeHostImpl::drawLayers(const FrameData& frame) {

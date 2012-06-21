@@ -181,7 +181,7 @@ class CCLayerTreeHost : public RateLimiterClient {
   virtual void acquireLayerTextures();
   // Returns false if we should abort this frame due to initialization failure.
   bool initializeLayerRendererIfNeeded();
-  void updateLayers(CCTextureUpdater&);
+  void updateLayers(CCTextureUpdater&, size_t contentsMemoryLimitBytes);
 
   CCLayerTreeHostClient* client() { return m_client; }
 
@@ -212,7 +212,6 @@ class CCLayerTreeHost : public RateLimiterClient {
   void setNeedsAnimate();
   // virtual for testing
   virtual void setNeedsCommit();
-  void setNeedsForcedCommit();
   void setNeedsRedraw();
   bool commitRequested() const;
 
@@ -243,7 +242,12 @@ class CCLayerTreeHost : public RateLimiterClient {
   }
 
   TextureManager* contentsTextureManager() const;
-  void setContentsMemoryAllocationLimitBytes(size_t);
+
+  // This will cause contents texture manager to evict all textures, but
+  // without deleting them. This happens after all content textures have
+  // already been deleted on impl, after getting a 0 allocation limit.
+  // Set during a commit, but before updateLayers.
+  void evictAllContentTextures();
 
   bool visible() const { return m_visible; }
   void setVisible(bool);
@@ -304,7 +308,6 @@ class CCLayerTreeHost : public RateLimiterClient {
   CCLayerTreeHostClient* m_client;
 
   int m_frameNumber;
-  bool m_frameIsForDisplay;
 
   OwnPtr<CCProxy> m_proxy;
   bool m_layerRendererInitialized;
@@ -322,9 +325,6 @@ class CCLayerTreeHost : public RateLimiterClient {
   float m_deviceScaleFactor;
 
   bool m_visible;
-
-  size_t m_memoryAllocationBytes;
-  bool m_memoryAllocationIsForDisplay;
 
   typedef HashMap<WebKit::WebGraphicsContext3D*, RefPtr<RateLimiter>>
       RateLimiterMap;

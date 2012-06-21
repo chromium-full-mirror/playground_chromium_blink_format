@@ -62,9 +62,6 @@ class CCLayerTreeHostImplClient {
   virtual void postAnimationEventsToMainThreadOnImplThread(
       PassOwnPtr<CCAnimationEventsVector>,
       double wallClockTime) = 0;
-  virtual void
-      postSetContentsMemoryAllocationLimitBytesToMainThreadOnImplThread(
-          size_t) = 0;
 };
 
 // CCLayerTreeHostImpl owns the CCLayerImpl tree as well as associated rendering
@@ -130,11 +127,12 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   virtual void didLoseContext() OVERRIDE;
   virtual void onSwapBuffersComplete() OVERRIDE;
   virtual void setFullRootLayerDamage() OVERRIDE;
-  virtual void setContentsMemoryAllocationLimitBytes(size_t) OVERRIDE;
+  virtual void releaseContentsTextures() OVERRIDE;
+  virtual void setMemoryAllocationLimitBytes(size_t) OVERRIDE;
 
   // Implementation
   bool canDraw();
-  CCGraphicsContext* context();
+  CCGraphicsContext* context() const;
 
   String layerTreeAsText() const;
   void setFontAtlas(PassOwnPtr<CCFontAtlas>);
@@ -170,9 +168,11 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
     m_sourceFrameNumber = frameNumber;
   }
 
-  bool sourceFrameCanBeDrawn() const { return m_sourceFrameCanBeDrawn; }
-  void setSourceFrameCanBeDrawn(bool sourceFrameCanBeDrawn) {
-    m_sourceFrameCanBeDrawn = sourceFrameCanBeDrawn;
+  bool contentsTexturesWerePurgedSinceLastCommit() const {
+    return m_contentsTexturesWerePurgedSinceLastCommit;
+  }
+  size_t memoryAllocationLimitBytes() const {
+    return m_memoryAllocationLimitBytes;
   }
 
   const IntSize& viewportSize() const { return m_viewportSize; }
@@ -283,7 +283,8 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   IntSize m_deviceViewportSize;
   float m_deviceScaleFactor;
   bool m_visible;
-  bool m_sourceFrameCanBeDrawn;
+  bool m_contentsTexturesWerePurgedSinceLastCommit;
+  size_t m_memoryAllocationLimitBytes;
 
   OwnPtr<CCHeadsUpDisplay> m_headsUpDisplay;
 

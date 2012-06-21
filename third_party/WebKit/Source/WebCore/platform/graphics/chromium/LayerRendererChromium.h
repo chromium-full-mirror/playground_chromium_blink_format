@@ -33,6 +33,7 @@
 
 #if USE(ACCELERATED_COMPOSITING)
 
+#include "Extensions3DChromium.h"
 #include "TextureCopier.h"
 #include "TrackingTextureAllocator.h"
 #include "cc/CCRenderer.h"
@@ -52,7 +53,6 @@ class CCTileDrawQuad;
 class CCYUVVideoDrawQuad;
 class GeometryBinding;
 class GraphicsContext3D;
-class LayerRendererGpuMemoryAllocationChangedCallbackAdapter;
 class LayerRendererSwapBuffersCompleteCallbackAdapter;
 class ManagedTexture;
 class ScopedEnsureFramebufferAllocation;
@@ -142,9 +142,10 @@ class LayerRendererChromium : public CCRenderer {
       int textureId,
       const IntSize& bounds,
       const WebKit::WebTransformationMatrix& drawMatrix);
+  void setGpuMemoryAllocation(
+      Extensions3DChromium::GpuMemoryAllocationCHROMIUM);
 
  protected:
-  friend class LayerRendererGpuMemoryAllocationChangedCallbackAdapter;
   void discardFramebuffer();
   void ensureFramebuffer();
   bool isFramebufferDiscarded() const { return m_isFramebufferDiscarded; }
@@ -318,6 +319,7 @@ class LayerRendererChromium : public CCRenderer {
 
   bool m_isViewportChanged;
   bool m_isFramebufferDiscarded;
+  bool m_visible;
   TextureUploaderOption m_textureUploaderSetting;
 };
 

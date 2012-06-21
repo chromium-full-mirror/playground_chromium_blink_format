@@ -81,6 +81,8 @@ class CCProxy {
   // to use.
   virtual void setSurfaceReady() = 0;
 
+  virtual void setVisible(bool) = 0;
+
   // Attempts to initialize the layer renderer. Returns false if the context
   // isn't usable for compositing.
   virtual bool initializeLayerRenderer() = 0;
@@ -97,7 +99,6 @@ class CCProxy {
 
   virtual void setNeedsAnimate() = 0;
   virtual void setNeedsCommit() = 0;
-  virtual void setNeedsForcedCommit() = 0;
   virtual void setNeedsRedraw() = 0;
 
   virtual void didAddAnimation() = 0;
