@@ -256,9 +256,14 @@ VisiblePosition firstEditablePositionAfterPositionInRoot(
 
   Position p = position;
 
-  if (Node* shadowAncestor = p.deprecatedNode()->shadowAncestorNode())
-    if (shadowAncestor != p.deprecatedNode())
-      p = positionAfterNode(shadowAncestor);
+  if (position.deprecatedNode()->treeScope() != highestRoot->treeScope()) {
+    Node* shadowAncestor =
+        highestRoot->treeScope()->ancestorInThisScope(p.deprecatedNode());
+    if (!shadowAncestor)
+      return VisiblePosition();
+
+    p = positionAfterNode(shadowAncestor);
+  }
 
   while (p.deprecatedNode() && !isEditablePosition(p) &&
          p.deprecatedNode()->isDescendantOf(highestRoot))
@@ -282,9 +287,13 @@ VisiblePosition lastEditablePositionBeforePositionInRoot(
 
   Position p = position;
 
-  if (Node* shadowAncestor = p.deprecatedNode()->shadowAncestorNode()) {
-    if (shadowAncestor != p.deprecatedNode())
-      p = firstPositionInOrBeforeNode(shadowAncestor);
+  if (position.deprecatedNode()->treeScope() != highestRoot->treeScope()) {
+    Node* shadowAncestor =
+        highestRoot->treeScope()->ancestorInThisScope(p.deprecatedNode());
+    if (!shadowAncestor)
+      return VisiblePosition();
+
+    p = firstPositionInOrBeforeNode(shadowAncestor);
   }
 
   while (p.deprecatedNode() && !isEditablePosition(p) &&
