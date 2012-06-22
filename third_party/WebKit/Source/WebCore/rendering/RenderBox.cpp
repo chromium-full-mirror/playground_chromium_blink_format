@@ -4810,8 +4810,7 @@ RenderObject* RenderBox::splitAnonymousBoxesAroundChild(
       RenderBox* parentBox = toRenderBox(boxToSplit->parent());
       parentBox->virtualChildren()->insertChildNode(parentBox, postBox,
                                                     boxToSplit->nextSibling());
-      boxToSplit->moveChildrenTo(postBox, beforeChild, 0,
-                                 boxToSplit->hasLayer());
+      boxToSplit->moveChildrenTo(postBox, beforeChild, 0, true);
 
       markBoxForRelayoutAfterSplit(boxToSplit);
       markBoxForRelayoutAfterSplit(postBox);

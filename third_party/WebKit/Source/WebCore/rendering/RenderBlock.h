@@ -119,6 +119,9 @@ class RenderBlock : public RenderBox {
   PositionedObjectsListHashSet* positionedObjects() const {
     return m_positionedObjects.get();
   }
+  bool hasPositionedObjects() const {
+    return m_positionedObjects && !m_positionedObjects->isEmpty();
+  }
 
   void addPercentHeightDescendant(RenderBox*);
   static void removePercentHeightDescendant(RenderBox*);
