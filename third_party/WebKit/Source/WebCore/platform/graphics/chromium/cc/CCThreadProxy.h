@@ -64,7 +64,6 @@ class CCThreadProxy : public CCProxy,
   virtual bool isStarted() const OVERRIDE;
   virtual bool initializeContext() OVERRIDE;
   virtual void setSurfaceReady() OVERRIDE;
-  virtual void setVisible(bool) OVERRIDE;
   virtual bool initializeLayerRenderer() OVERRIDE;
   virtual bool recreateContext() OVERRIDE;
   virtual int compositorIdentifier() const OVERRIDE;
@@ -73,6 +72,7 @@ class CCThreadProxy : public CCProxy,
   virtual void loseContext() OVERRIDE;
   virtual void setNeedsAnimate() OVERRIDE;
   virtual void setNeedsCommit() OVERRIDE;
+  virtual void setNeedsForcedCommit() OVERRIDE;
   virtual void setNeedsRedraw() OVERRIDE;
   virtual bool commitRequested() const OVERRIDE;
   virtual void didAddAnimation() OVERRIDE {}
@@ -91,6 +91,9 @@ class CCThreadProxy : public CCProxy,
   virtual void postAnimationEventsToMainThreadOnImplThread(
       PassOwnPtr<CCAnimationEventsVector>,
       double wallClockTime) OVERRIDE;
+  virtual void
+      postSetContentsMemoryAllocationLimitBytesToMainThreadOnImplThread(
+          size_t) OVERRIDE;
 
   // CCSchedulerClient implementation
   virtual bool canDraw() OVERRIDE;
@@ -116,8 +119,6 @@ class CCThreadProxy : public CCProxy,
     double monotonicFrameBeginTime;
     OwnPtr<CCScrollAndScaleSet> scrollInfo;
     CCTextureUpdater* updater;
-    bool contentsTexturesWereDeleted;
-    size_t memoryAllocationLimitBytes;
   };
   OwnPtr<BeginFrameAndCommitState> m_pendingBeginFrameRequest;
 
@@ -127,6 +128,7 @@ class CCThreadProxy : public CCProxy,
   void didCompleteSwapBuffers();
   void setAnimationEvents(PassOwnPtr<CCAnimationEventsVector>,
                           double wallClockTime);
+  void setContentsMemoryAllocationLimitBytes(size_t);
   void beginContextRecreation();
   void tryToRecreateContext();
 
@@ -139,7 +141,6 @@ class CCThreadProxy : public CCProxy,
   };
   void forceBeginFrameOnImplThread(CCCompletionEvent*);
   void beginFrameCompleteOnImplThread(CCCompletionEvent*);
-  void beginFrameAbortedOnImplThread();
   void requestReadbackOnImplThread(ReadbackRequest*);
   void requestStartPageScaleAnimationOnImplThread(IntSize targetPosition,
                                                   bool useAnchor,
@@ -148,7 +149,6 @@ class CCThreadProxy : public CCProxy,
   void finishAllRenderingOnImplThread(CCCompletionEvent*);
   void initializeImplOnImplThread(CCCompletionEvent*);
   void setSurfaceReadyOnImplThread();
-  void setVisibleOnImplThread(CCCompletionEvent*, bool);
   void initializeContextOnImplThread(CCGraphicsContext*);
   void initializeLayerRendererOnImplThread(CCCompletionEvent*,
                                            bool* initializeSucceeded,
@@ -178,7 +178,6 @@ class CCThreadProxy : public CCProxy,
   LayerRendererCapabilities m_layerRendererCapabilitiesMainThreadCopy;
   bool m_started;
   bool m_texturesAcquired;
-  bool m_inCompositeAndReadback;
 
   OwnPtr<CCLayerTreeHostImpl> m_layerTreeHostImpl;
 

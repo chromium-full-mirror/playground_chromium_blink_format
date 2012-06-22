@@ -82,14 +82,8 @@ void CCScheduler::setMainThreadNeedsLayerTextures() {
 }
 
 void CCScheduler::beginFrameComplete() {
-  TRACE_EVENT0("cc", "CCScheduler::beginFrameComplete");
+  TRACE_EVENT("CCScheduler::beginFrameComplete", this, 0);
   m_stateMachine.beginFrameComplete();
-  processScheduledActions();
-}
-
-void CCScheduler::beginFrameAborted() {
-  TRACE_EVENT0("cc", "CCScheduler::beginFrameAborted");
-  m_stateMachine.beginFrameAborted();
   processScheduledActions();
 }
 
@@ -98,19 +92,19 @@ void CCScheduler::setMaxFramesPending(int maxFramesPending) {
 }
 
 void CCScheduler::didSwapBuffersComplete() {
-  TRACE_EVENT0("cc", "CCScheduler::didSwapBuffersComplete");
+  TRACE_EVENT("CCScheduler::didSwapBuffersComplete", this, 0);
   m_frameRateController->didFinishFrame();
 }
 
 void CCScheduler::didLoseContext() {
-  TRACE_EVENT0("cc", "CCScheduler::didLoseContext");
+  TRACE_EVENT("CCScheduler::didLoseContext", this, 0);
   m_frameRateController->didAbortAllPendingFrames();
   m_stateMachine.didLoseContext();
   processScheduledActions();
 }
 
 void CCScheduler::didRecreateContext() {
-  TRACE_EVENT0("cc", "CCScheduler::didRecreateContext");
+  TRACE_EVENT("CCScheduler::didRecreateContext", this, 0);
   m_stateMachine.didRecreateContext();
   processScheduledActions();
 }
@@ -121,7 +115,7 @@ void CCScheduler::vsyncTick() {
     m_stateMachine.beginUpdateMoreResourcesComplete(
         m_client->hasMoreResourceUpdates());
   }
-  TRACE_EVENT0("cc", "CCScheduler::vsyncTick");
+  TRACE_EVENT("CCScheduler::vsyncTick", this, 0);
 
   m_stateMachine.didEnterVSync();
   processScheduledActions();

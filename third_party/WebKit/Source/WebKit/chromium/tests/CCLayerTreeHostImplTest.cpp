@@ -89,6 +89,9 @@ class CCLayerTreeHostImplTest : public testing::Test,
   virtual void postAnimationEventsToMainThreadOnImplThread(
       PassOwnPtr<CCAnimationEventsVector>,
       double wallClockTime) OVERRIDE {}
+  virtual void
+      postSetContentsMemoryAllocationLimitBytesToMainThreadOnImplThread(
+          size_t) OVERRIDE {}
 
   PassOwnPtr<CCLayerTreeHostImpl> createLayerTreeHost(
       bool partialSwap,
@@ -2178,17 +2181,12 @@ class ScrollbarLayerFakePaint : public CCScrollbarLayerImpl {
 // FakeWebGraphicsContext3D have an id of 1).
 class StrictWebGraphicsContext3D : public FakeWebGraphicsContext3D {
  public:
-  StrictWebGraphicsContext3D() : FakeWebGraphicsContext3D() {
-    m_nextTextureId = 7;  // Start allocating texture ids larger than any other
-                          // resource IDs so we can tell if someone's mixing up
-                          // their resource types.
-  }
-
   virtual WebGLId createBuffer() { return 2; }
   virtual WebGLId createFramebuffer() { return 3; }
   virtual WebGLId createProgram() { return 4; }
   virtual WebGLId createRenderbuffer() { return 5; }
   virtual WebGLId createShader(WGC3Denum) { return 6; }
+  virtual WebGLId createTexture() { return 7; }
 
   virtual void deleteBuffer(WebGLId id) {
     if (id != 2)
@@ -2215,15 +2213,9 @@ class StrictWebGraphicsContext3D : public FakeWebGraphicsContext3D {
       ADD_FAILURE() << "Trying to delete shader id " << id;
   }
 
-  virtual WebGLId createTexture() {
-    unsigned textureId = FakeWebGraphicsContext3D::createTexture();
-    m_allocatedTextureIds.add(textureId);
-    return textureId;
-  }
   virtual void deleteTexture(WebGLId id) {
-    if (!m_allocatedTextureIds.contains(id))
+    if (id != 7)
       ADD_FAILURE() << "Trying to delete texture id " << id;
-    m_allocatedTextureIds.remove(id);
   }
 
   virtual void bindBuffer(WGC3Denum, WebGLId id) {
@@ -2253,7 +2245,7 @@ class StrictWebGraphicsContext3D : public FakeWebGraphicsContext3D {
   }
 
   virtual void bindTexture(WGC3Denum, WebGLId id) {
-    if (id && !m_allocatedTextureIds.contains(id))
+    if (id != 7 && id)
       ADD_FAILURE() << "Trying to bind texture id " << id;
   }
 
@@ -2262,9 +2254,6 @@ class StrictWebGraphicsContext3D : public FakeWebGraphicsContext3D {
         adoptPtr(new StrictWebGraphicsContext3D()),
         GraphicsContext3D::RenderDirectlyToHostWindow);
   }
-
- private:
-  HashSet<unsigned> m_allocatedTextureIds;
 };
 
 // Fake video frame that represents a 4x4 YUV video frame.
@@ -2412,11 +2401,11 @@ TEST_F(CCLayerTreeHostImplTest, dontUseOldResourcesAfterLostContext) {
 // Fake WebGraphicsContext3D that tracks the number of textures in use.
 class TrackingWebGraphicsContext3D : public FakeWebGraphicsContext3D {
  public:
-  TrackingWebGraphicsContext3D()
-      : FakeWebGraphicsContext3D(), m_numTextures(0) {}
+  TrackingWebGraphicsContext3D() : m_nextTextureId(1), m_numTextures(0) {}
 
   virtual WebGLId createTexture() OVERRIDE {
-    WebGLId id = FakeWebGraphicsContext3D::createTexture();
+    WebGLId id = m_nextTextureId;
+    ++m_nextTextureId;
 
     m_textures.set(id, true);
     ++m_numTextures;
@@ -2446,6 +2435,7 @@ class TrackingWebGraphicsContext3D : public FakeWebGraphicsContext3D {
   unsigned numTextures() const { return m_numTextures; }
 
  private:
+  WebGLId m_nextTextureId;
   HashMap<WebGLId, bool> m_textures;
   unsigned m_numTextures;
 };

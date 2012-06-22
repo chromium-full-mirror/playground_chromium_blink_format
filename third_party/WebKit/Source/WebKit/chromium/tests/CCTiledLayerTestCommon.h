@@ -178,13 +178,10 @@ class FakeTiledLayerWithScaledBounds : public FakeTiledLayerChromium {
 
 class FakeTextureAllocator : public WebCore::TextureAllocator {
  public:
-  virtual unsigned createTexture(const WebCore::IntSize&, GC3Denum) OVERRIDE {
+  virtual unsigned createTexture(const WebCore::IntSize&, GC3Denum) {
     return 1;
   }
-  virtual void deleteTexture(unsigned,
-                             const WebCore::IntSize&,
-                             GC3Denum) OVERRIDE {}
-  virtual void deleteAllTextures() OVERRIDE {}
+  virtual void deleteTexture(unsigned, const WebCore::IntSize&, GC3Denum) {}
 };
 
 class FakeTextureCopier : public WebCore::TextureCopier {

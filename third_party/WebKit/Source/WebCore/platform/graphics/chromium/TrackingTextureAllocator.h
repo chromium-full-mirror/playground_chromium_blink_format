@@ -30,7 +30,6 @@
 
 #include "GraphicsContext3D.h"
 #include "TextureManager.h"
-#include <wtf/HashSet.h>
 #include <wtf/PassRefPtr.h>
 
 namespace WebCore {
@@ -45,11 +44,8 @@ class TrackingTextureAllocator : public TextureAllocator {
   }
   virtual ~TrackingTextureAllocator();
 
-  virtual unsigned createTexture(const IntSize&, GC3Denum format) OVERRIDE;
-  virtual void deleteTexture(unsigned texture,
-                             const IntSize&,
-                             GC3Denum format) OVERRIDE;
-  virtual void deleteAllTextures() OVERRIDE;
+  virtual unsigned createTexture(const IntSize&, GC3Denum format);
+  virtual void deleteTexture(unsigned texture, const IntSize&, GC3Denum format);
 
   size_t currentMemoryUseBytes() const { return m_currentMemoryUseBytes; }
 
@@ -67,7 +63,6 @@ class TrackingTextureAllocator : public TextureAllocator {
   size_t m_currentMemoryUseBytes;
   TextureUsageHint m_textureUsageHint;
   bool m_useTextureStorageExt;
-  HashSet<unsigned> m_allocatedTextureIds;
 };
 }
 
