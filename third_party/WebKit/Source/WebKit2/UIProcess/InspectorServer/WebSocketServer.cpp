@@ -77,9 +77,8 @@ void WebSocketServer::close() {
 }
 
 void WebSocketServer::didAcceptConnection(
-    PassRefPtr<SocketStreamHandle> socketHandle) {
-  m_connections.append(
-      adoptPtr(new WebSocketServerConnection(socketHandle, m_client, this)));
+    PassOwnPtr<WebSocketServerConnection> connection) {
+  m_connections.append(connection);
 }
 
 void WebSocketServer::didCloseWebSocketServerConnection(

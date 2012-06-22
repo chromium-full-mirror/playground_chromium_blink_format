@@ -189,6 +189,8 @@ SocketStreamHandle::SocketStreamHandle(QTcpSocket* socket,
     : SocketStreamHandleBase(KURL(), client) {
   LOG(Network, "SocketStreamHandle %p new client %p", this, m_client);
   m_p = new SocketStreamHandlePrivate(this, socket);
+  if (socket->isOpen())
+    m_state = Open;
 }
 
 SocketStreamHandle::~SocketStreamHandle() {
