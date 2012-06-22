@@ -577,7 +577,7 @@ void WebPagePrivate::init(const WebString& pageGroupName) {
   m_mainFrame->init();
 
 #if ENABLE(WEBGL)
-  Platform::Settings* settings = Platform::Settings::get();
+  Platform::Settings* settings = Platform::Settings::instance();
   m_page->settings()->setWebGLEnabled(settings && settings->isWebGLSupported());
 #endif
 #if ENABLE(ACCELERATED_2D_CANVAS)
@@ -1470,7 +1470,7 @@ bool WebPagePrivate::shouldSendResizeEvent() {
   //                  the sanity provided in 'isLoadingInAPISense()' below.
   //
   static const bool unrestrictedResizeEvents =
-      Platform::Settings::get()->unrestrictedResizeEvents();
+      Platform::Settings::instance()->unrestrictedResizeEvents();
   if (unrestrictedResizeEvents)
     return true;
 

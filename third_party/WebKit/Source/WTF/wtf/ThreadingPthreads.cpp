@@ -174,7 +174,7 @@ ThreadIdentifier createThreadInternal(ThreadFunction entryPoint,
     LOG_ERROR("pthread_attr_getstack() failed: %d", errno);
   else {
     stackSize =
-        BlackBerry::Platform::Settings::get()->secondaryThreadStackSize();
+        BlackBerry::Platform::Settings::instance()->secondaryThreadStackSize();
     if (pthread_attr_setstack(&attr, stackAddr, stackSize))
       LOG_ERROR("pthread_attr_getstack() failed: %d", errno);
   }

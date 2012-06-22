@@ -52,7 +52,7 @@ void CacheClientBlackBerry::updateCacheCapacity() {
 // We're debugging memory usage. So keep it disabled.
 #else
   unsigned cacheCapacity =
-      BlackBerry::Platform::Settings::get()->getSuggestedCacheCapacity(
+      BlackBerry::Platform::Settings::instance()->getSuggestedCacheCapacity(
           memoryCache()->totalSize());
   if (m_lastCapacity == cacheCapacity) {
     // Suggested capacity hasn't been changed.

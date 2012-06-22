@@ -462,7 +462,7 @@ bool InputHandler::isInputModeEnabled() const {
   // Input mode is enabled when set, or when dump render tree or always show
   // keyboard setting is enabled.
   return m_inputModeEnabled || m_webPage->m_dumpRenderTree ||
-         Platform::Settings::get()->alwaysShowKeyboardOnFocus();
+         Platform::Settings::intsance()->alwaysShowKeyboardOnFocus();
 }
 
 void InputHandler::setInputModeEnabled(bool active) {
@@ -470,7 +470,7 @@ void InputHandler::setInputModeEnabled(bool active) {
            "InputHandler::setInputModeEnabled '%s', override is '%s'",
            active ? "true" : "false",
            m_webPage->m_dumpRenderTree ||
-                   Platform::Settings::get()->alwaysShowKeyboardOnFocus()
+                   Platform::Settings::instance()->alwaysShowKeyboardOnFocus()
                ? "true"
                : "false");
 
@@ -588,7 +588,8 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
       !m_currentFocusElement->document())
     return;
 
-  if (!Platform::Settings::get()->allowCenterScrollAdjustmentForInputFields() &&
+  if (!Platform::Settings::instance()
+           ->allowCenterScrollAdjustmentForInputFields() &&
       scrollType != EdgeIfNeeded)
     return;
 
