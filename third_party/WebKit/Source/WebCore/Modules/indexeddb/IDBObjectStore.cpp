@@ -30,6 +30,7 @@
 
 #include "DOMStringList.h"
 #include "IDBAny.h"
+#include "IDBDatabase.h"
 #include "IDBDatabaseException.h"
 #include "IDBIndex.h"
 #include "IDBKey.h"
@@ -45,38 +46,28 @@ namespace WebCore {
 static const unsigned short defaultDirection = IDBCursor::NEXT;
 
 IDBObjectStore::IDBObjectStore(
+    const IDBObjectStoreMetadata& metadata,
     PassRefPtr<IDBObjectStoreBackendInterface> idbObjectStore,
     IDBTransaction* transaction)
-    : m_backend(idbObjectStore), m_transaction(transaction), m_deleted(false) {
+    : m_metadata(metadata),
+      m_backend(idbObjectStore),
+      m_transaction(transaction),
+      m_deleted(false) {
   ASSERT(m_backend);
   ASSERT(m_transaction);
   // We pass a reference to this object before it can be adopted.
   relaxAdoptionRequirement();
 }
 
-String IDBObjectStore::name() const {
-  IDB_TRACE("IDBObjectStore::name");
-  return m_backend->name();
-}
-
-PassRefPtr<IDBAny> IDBObjectStore::keyPath() const {
-  IDB_TRACE("IDBObjectStore::keyPath");
-  return m_backend->keyPath();
-}
-
 PassRefPtr<DOMStringList> IDBObjectStore::indexNames() const {
   IDB_TRACE("IDBObjectStore::indexNames");
-  return m_backend->indexNames();
-}
-
-IDBTransaction* IDBObjectStore::transaction() const {
-  IDB_TRACE("IDBObjectStore::transaction");
-  return m_transaction.get();
-}
-
-bool IDBObjectStore::autoIncrement() const {
-  IDB_TRACE("IDBObjectStore::autoIncrement");
-  return m_backend->autoIncrement();
+  RefPtr<DOMStringList> indexNames = DOMStringList::create();
+  for (IDBObjectStoreMetadata::IndexMap::const_iterator it =
+           m_metadata.indexes.begin();
+       it != m_metadata.indexes.end(); ++it)
+    indexNames->append(it->first);
+  indexNames->sort();
+  return indexNames.release();
 }
 
 PassRefPtr<IDBRequest> IDBObjectStore::get(ScriptExecutionContext* context,
@@ -301,9 +292,11 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
   if (ec)
     return 0;
 
-  RefPtr<IDBIndex> index =
-      IDBIndex::create(indexBackend.release(), this, m_transaction.get());
+  IDBIndexMetadata metadata(name, keyPath, unique, multiEntry);
+  RefPtr<IDBIndex> index = IDBIndex::create(metadata, indexBackend.release(),
+                                            this, m_transaction.get());
   m_indexMap.set(name, index);
+  m_metadata.indexes.set(name, metadata);
 
   return index.release();
 }
@@ -330,8 +323,12 @@ PassRefPtr<IDBIndex> IDBObjectStore::index(const String& name,
   if (ec)
     return 0;
 
-  RefPtr<IDBIndex> index =
-      IDBIndex::create(indexBackend.release(), this, m_transaction.get());
+  IDBObjectStoreMetadata::IndexMap::const_iterator mdit =
+      m_metadata.indexes.find(name);
+  ASSERT(mdit != m_metadata.indexes.end());
+
+  RefPtr<IDBIndex> index = IDBIndex::create(
+      mdit->second, indexBackend.release(), this, m_transaction.get());
   m_indexMap.set(name, index);
   return index.release();
 }
@@ -349,6 +346,9 @@ void IDBObjectStore::deleteIndex(const String& name, ExceptionCode& ec) {
       it->second->markDeleted();
       m_indexMap.remove(name);
     }
+
+    ASSERT(m_metadata.indexes.contains(name));
+    m_metadata.indexes.remove(name);
   }
 }
 

@@ -31,6 +31,7 @@
 #include "DOMStringList.h"
 #include "IDBCallbacks.h"
 #include "IDBDatabaseCallbacks.h"
+#include "IDBMetadata.h"
 #include "IDBObjectStoreBackendProxy.h"
 #include "IDBTransactionBackendProxy.h"
 #include "WebDOMStringList.h"
@@ -56,6 +57,10 @@ IDBDatabaseBackendProxy::IDBDatabaseBackendProxy(
     : m_webIDBDatabase(database) {}
 
 IDBDatabaseBackendProxy::~IDBDatabaseBackendProxy() {}
+
+IDBDatabaseMetadata IDBDatabaseBackendProxy::metadata() const {
+  return m_webIDBDatabase->metadata();
+}
 
 String IDBDatabaseBackendProxy::name() const {
   return m_webIDBDatabase->name();

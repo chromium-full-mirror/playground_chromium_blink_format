@@ -65,6 +65,7 @@ IDBDatabase::IDBDatabase(ScriptExecutionContext* context,
   // We pass a reference of this object before it can be adopted.
   relaxAdoptionRequirement();
   m_databaseCallbacks = IDBDatabaseCallbacksImpl::create(this);
+  m_metadata = m_backend->metadata();
 }
 
 IDBDatabase::~IDBDatabase() {
@@ -80,6 +81,7 @@ void IDBDatabase::transactionCreated(IDBTransaction* transaction) {
   if (transaction->isVersionChange()) {
     ASSERT(!m_versionChangeTransaction);
     m_versionChangeTransaction = transaction;
+    m_metadata = m_backend->metadata();
   }
 }
 
@@ -91,10 +93,21 @@ void IDBDatabase::transactionFinished(IDBTransaction* transaction) {
   if (transaction->isVersionChange()) {
     ASSERT(m_versionChangeTransaction == transaction);
     m_versionChangeTransaction = 0;
+    m_metadata = m_backend->metadata();
   }
 
   if (m_closePending && m_transactions.isEmpty())
     closeConnection();
+}
+
+PassRefPtr<DOMStringList> IDBDatabase::objectStoreNames() const {
+  RefPtr<DOMStringList> objectStoreNames = DOMStringList::create();
+  for (IDBDatabaseMetadata::ObjectStoreMap::const_iterator it =
+           m_metadata.objectStores.begin();
+       it != m_metadata.objectStores.end(); ++it)
+    objectStoreNames->append(it->first);
+  objectStoreNames->sort();
+  return objectStoreNames.release();
 }
 
 PassRefPtr<IDBObjectStore> IDBDatabase::createObjectStore(
@@ -140,8 +153,11 @@ PassRefPtr<IDBObjectStore> IDBDatabase::createObjectStore(
     return 0;
   }
 
+  IDBObjectStoreMetadata metadata(name, keyPath, autoIncrement);
   RefPtr<IDBObjectStore> objectStore = IDBObjectStore::create(
-      objectStoreBackend.release(), m_versionChangeTransaction.get());
+      metadata, objectStoreBackend.release(), m_versionChangeTransaction.get());
+  m_metadata.objectStores.set(name, metadata);
+
   m_versionChangeTransaction->objectStoreCreated(name, objectStore);
   return objectStore.release();
 }
@@ -153,8 +169,10 @@ void IDBDatabase::deleteObjectStore(const String& name, ExceptionCode& ec) {
   }
 
   m_backend->deleteObjectStore(name, m_versionChangeTransaction->backend(), ec);
-  if (!ec)
+  if (!ec) {
     m_versionChangeTransaction->objectStoreDeleted(name);
+    m_metadata.objectStores.remove(name);
+  }
 }
 
 PassRefPtr<IDBVersionChangeRequest> IDBDatabase::setVersion(

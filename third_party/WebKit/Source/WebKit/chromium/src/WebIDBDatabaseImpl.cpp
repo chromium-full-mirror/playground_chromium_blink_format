@@ -32,9 +32,11 @@
 #include "IDBCallbacksProxy.h"
 #include "IDBDatabaseBackendInterface.h"
 #include "IDBDatabaseCallbacksProxy.h"
+#include "IDBMetadata.h"
 #include "IDBTransactionBackendInterface.h"
 #include "WebIDBCallbacks.h"
 #include "WebIDBDatabaseCallbacks.h"
+#include "WebIDBMetadata.h"
 #include "WebIDBObjectStoreImpl.h"
 #include "WebIDBTransactionImpl.h"
 
@@ -47,6 +49,10 @@ WebIDBDatabaseImpl::WebIDBDatabaseImpl(
     : m_databaseBackend(databaseBackend) {}
 
 WebIDBDatabaseImpl::~WebIDBDatabaseImpl() {}
+
+WebIDBMetadata WebIDBDatabaseImpl::metadata() const {
+  return m_databaseBackend->metadata();
+}
 
 WebString WebIDBDatabaseImpl::name() const {
   return m_databaseBackend->name();

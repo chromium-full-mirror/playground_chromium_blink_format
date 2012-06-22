@@ -36,6 +36,7 @@
 #include "IDBDatabaseException.h"
 #include "IDBKey.h"
 #include "IDBKeyRange.h"
+#include "IDBMetadata.h"
 #include "IDBObjectStoreBackendImpl.h"
 #include "IDBTracing.h"
 
@@ -73,6 +74,10 @@ IDBIndexBackendImpl::IDBIndexBackendImpl(
       m_multiEntry(multiEntry) {}
 
 IDBIndexBackendImpl::~IDBIndexBackendImpl() {}
+
+IDBIndexMetadata IDBIndexBackendImpl::metadata() const {
+  return IDBIndexMetadata(m_name, m_keyPath, m_unique, m_multiEntry);
+}
 
 void IDBIndexBackendImpl::openCursorInternal(
     ScriptExecutionContext*,
