@@ -36,7 +36,7 @@ NameNodeList::NameNodeList(PassRefPtr<Node> rootNode, const AtomicString& name)
     : DynamicSubtreeNodeList(rootNode), m_name(name) {}
 
 NameNodeList::~NameNodeList() {
-  m_node->nodeLists()->removeCacheWithAtomicName(
+  ownerNode()->nodeLists()->removeCacheWithAtomicName(
       this, DynamicNodeList::NameNodeListType, m_name);
 }
 

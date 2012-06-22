@@ -43,11 +43,11 @@ TagNodeList::TagNodeList(PassRefPtr<Node> rootNode,
 
 TagNodeList::~TagNodeList() {
   if (m_namespaceURI == starAtom)
-    m_node->nodeLists()->removeCacheWithAtomicName(
+    ownerNode()->nodeLists()->removeCacheWithAtomicName(
         this, DynamicNodeList::TagNodeListType, m_localName);
   else
-    m_node->nodeLists()->removeCacheWithQualifiedName(this, m_namespaceURI,
-                                                      m_localName);
+    ownerNode()->nodeLists()->removeCacheWithQualifiedName(this, m_namespaceURI,
+                                                           m_localName);
 }
 
 bool TagNodeList::nodeMatches(Element* testNode) const {

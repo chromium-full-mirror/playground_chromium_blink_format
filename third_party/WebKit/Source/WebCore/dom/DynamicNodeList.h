@@ -53,10 +53,10 @@ class DynamicNodeList : public NodeList {
     AlwaysInvalidate,
     DoNotInvalidateOnAttributeChange,
   };
-  DynamicNodeList(PassRefPtr<Node> node,
+  DynamicNodeList(PassRefPtr<Node> ownerNode,
                   RootType rootType,
                   InvalidationType invalidationType)
-      : m_node(node), m_caches(rootType, invalidationType) {}
+      : m_ownerNode(ownerNode), m_caches(rootType, invalidationType) {}
   virtual ~DynamicNodeList() {}
 
   // DOM methods & attributes for NodeList
@@ -65,20 +65,20 @@ class DynamicNodeList : public NodeList {
   virtual Node* itemWithName(const AtomicString&) const;
 
   // Other methods (not part of DOM)
-  Node* node() const {
-    if (m_caches.rootedAtDocument && m_node->inDocument())
-      return m_node->document();
-    return m_node.get();
-  }
-  Document* document() { return m_node->document(); }
-
+  Node* ownerNode() const { return m_ownerNode.get(); }
+  bool isRootedAtDocument() const { return m_caches.rootedAtDocument; }
   bool shouldInvalidateOnAttributeChange() const {
     return m_caches.shouldInvalidateOnAttributeChange;
   }
-
   void invalidateCache() { m_caches.reset(); }
 
  protected:
+  Node* rootNode() const {
+    if (m_caches.rootedAtDocument && m_ownerNode->inDocument())
+      return m_ownerNode->document();
+    return m_ownerNode.get();
+  }
+  Document* document() const { return m_ownerNode->document(); }
   virtual bool nodeMatches(Element*) const = 0;
 
   struct Caches {
@@ -108,7 +108,7 @@ class DynamicNodeList : public NodeList {
     unsigned shouldInvalidateOnAttributeChange : 1;
   };
 
-  RefPtr<Node> m_node;
+  RefPtr<Node> m_ownerNode;
   mutable Caches m_caches;
 
  private:
