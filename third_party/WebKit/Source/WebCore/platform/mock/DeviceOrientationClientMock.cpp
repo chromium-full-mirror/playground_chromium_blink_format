@@ -52,7 +52,7 @@ void DeviceOrientationClientMock::stopUpdating() {
 }
 
 void DeviceOrientationClientMock::setOrientation(
-    PassRefPtr<DeviceOrientation> orientation) {
+    PassRefPtr<DeviceOrientationData> orientation) {
   m_orientation = orientation;
   if (m_isUpdating && !m_timer.isActive())
     m_timer.startOneShot(0);

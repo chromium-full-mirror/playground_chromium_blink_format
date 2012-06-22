@@ -26,8 +26,8 @@
 #include "config.h"
 #include "DeviceOrientationController.h"
 
-#include "DeviceOrientation.h"
 #include "DeviceOrientationClient.h"
+#include "DeviceOrientationData.h"
 #include "DeviceOrientationEvent.h"
 
 namespace WebCore {
@@ -54,7 +54,7 @@ void DeviceOrientationController::timerFired(
   ASSERT_UNUSED(timer, timer == &m_timer);
   ASSERT(m_client->lastOrientation());
 
-  RefPtr<DeviceOrientation> orientation = m_client->lastOrientation();
+  RefPtr<DeviceOrientationData> orientation = m_client->lastOrientation();
   RefPtr<DeviceOrientationEvent> event = DeviceOrientationEvent::create(
       eventNames().deviceorientationEvent, orientation.get());
 
@@ -125,7 +125,7 @@ void DeviceOrientationController::resumeEventsForAllListeners(
 }
 
 void DeviceOrientationController::didChangeDeviceOrientation(
-    DeviceOrientation* orientation) {
+    DeviceOrientationData* orientation) {
   RefPtr<DeviceOrientationEvent> event = DeviceOrientationEvent::create(
       eventNames().deviceorientationEvent, orientation);
   Vector<RefPtr<DOMWindow>> listenersVector;

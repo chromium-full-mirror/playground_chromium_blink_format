@@ -24,7 +24,7 @@ namespace WebCore {
 
 DeviceOrientationProviderQt::DeviceOrientationProviderQt() : m_controller(0) {
   m_sensor.addFilter(this);
-  m_lastOrientation = DeviceOrientation::create();
+  m_lastOrientation = DeviceOrientationData::create();
 }
 
 DeviceOrientationProviderQt::~DeviceOrientationProviderQt() {}
@@ -60,9 +60,9 @@ bool DeviceOrientationProviderQt::filter(QRotationReading* reading) {
     // and
     // Y (gamma) axis are availble in this context.
     m_lastOrientation =
-        DeviceOrientation::create(hasAlpha(), reading->z(),
-                                  /* x available */ true, reading->x(),
-                                  /* y available */ true, reading->y());
+        DeviceOrientationData::create(hasAlpha(), reading->z(),
+                                      /* x available */ true, reading->x(),
+                                      /* y available */ true, reading->y());
     m_controller->didChangeDeviceOrientation(m_lastOrientation.get());
   }
 

@@ -34,7 +34,7 @@
 
 namespace WebCore {
 
-class DeviceOrientation;
+class DeviceOrientationData;
 class DeviceOrientationClient;
 
 class DeviceOrientationController : public Supplement<Page> {
@@ -51,7 +51,7 @@ class DeviceOrientationController : public Supplement<Page> {
   void suspendEventsForAllListeners(DOMWindow*);
   void resumeEventsForAllListeners(DOMWindow*);
 
-  void didChangeDeviceOrientation(DeviceOrientation*);
+  void didChangeDeviceOrientation(DeviceOrientationData*);
 
   bool isActive() { return !m_listeners.isEmpty(); }
 

@@ -28,7 +28,7 @@
 
 #if ENABLE(DEVICE_ORIENTATION)
 
-#include "DeviceOrientation.h"
+#include "DeviceOrientationData.h"
 #include "V8Binding.h"
 #include "V8BindingMacros.h"
 #include "V8Proxy.h"
@@ -100,7 +100,7 @@ V8DeviceOrientationEvent::initDeviceOrientationEventCallback(
   double gamma = args[5]->NumberValue();
   bool absoluteProvided = !isUndefinedOrNull(args[6]);
   bool absolute = args[6]->BooleanValue();
-  RefPtr<DeviceOrientation> orientation = DeviceOrientation::create(
+  RefPtr<DeviceOrientationData> orientation = DeviceOrientationData::create(
       alphaProvided, alpha, betaProvided, beta, gammaProvided, gamma,
       absoluteProvided, absolute);
   imp->initDeviceOrientationEvent(type, bubbles, cancelable, orientation.get());
