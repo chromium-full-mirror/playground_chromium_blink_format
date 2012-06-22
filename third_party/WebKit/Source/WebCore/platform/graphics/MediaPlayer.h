@@ -237,6 +237,7 @@ class MediaPlayer {
   static MediaPlayer::SupportsType supportsType(
       const ContentType&,
       const String& keySystem,
+      const KURL&,
       const MediaPlayerSupportsTypeClient*);
   static void getSupportedTypes(HashSet<String>&);
   static bool isAvailable();
@@ -473,7 +474,7 @@ class MediaPlayer {
   Timer<MediaPlayer> m_reloadTimer;
   OwnPtr<MediaPlayerPrivateInterface> m_private;
   MediaPlayerFactory* m_currentMediaEngine;
-  String m_url;
+  KURL m_url;
   String m_contentMIMEType;
   String m_contentTypeCodecs;
   String m_keySystem;
@@ -500,10 +501,13 @@ typedef void (*MediaEngineSupportedTypes)(HashSet<String>& types);
 typedef MediaPlayer::SupportsType (*MediaEngineSupportsType)(
     const String& type,
     const String& codecs,
-    const String& keySystem);
+    const String& keySystem,
+    const KURL& url);
 #else
-typedef MediaPlayer::SupportsType (
-    *MediaEngineSupportsType)(const String& type, const String& codecs);
+typedef MediaPlayer::SupportsType (*MediaEngineSupportsType)(
+    const String& type,
+    const String& codecs,
+    const KURL& url);
 #endif
 typedef void (*MediaEngineGetSitesInMediaCache)(Vector<String>&);
 typedef void (*MediaEngineClearMediaCache)();

@@ -130,7 +130,9 @@ class MediaPlayerPrivateGStreamer : public MediaPlayerPrivateInterface {
 
   static void getSupportedTypes(HashSet<String>&);
   static MediaPlayer::SupportsType supportsType(const String& type,
-                                                const String& codecs);
+                                                const String& codecs,
+                                                const KURL&);
+
   static bool isAvailable();
 
   void updateAudioSink();

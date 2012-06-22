@@ -420,7 +420,7 @@ PassRefPtr<Document> DOMImplementation::createDocument(const String& type,
       frame && frame->settings() &&
           frame->settings()->needsSiteSpecificQuirks(),
       url.host());
-  if (MediaPlayer::supportsType(ContentType(type), String(), &client))
+  if (MediaPlayer::supportsType(ContentType(type), String(), url, &client))
     return MediaDocument::create(frame, url);
 #endif
 

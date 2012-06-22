@@ -1583,7 +1583,8 @@ void MediaPlayerPrivateGStreamer::getSupportedTypes(HashSet<String>& types) {
 
 MediaPlayer::SupportsType MediaPlayerPrivateGStreamer::supportsType(
     const String& type,
-    const String& codecs) {
+    const String& codecs,
+    const KURL&) {
   if (type.isNull() || type.isEmpty())
     return MediaPlayer::IsNotSupported;
 

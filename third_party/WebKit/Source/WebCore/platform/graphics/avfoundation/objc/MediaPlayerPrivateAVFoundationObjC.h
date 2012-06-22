@@ -62,7 +62,8 @@ class MediaPlayerPrivateAVFoundationObjC
   static PassOwnPtr<MediaPlayerPrivateInterface> create(MediaPlayer*);
   static void getSupportedTypes(HashSet<String>& types);
   static MediaPlayer::SupportsType supportsType(const String& type,
-                                                const String& codecs);
+                                                const String& codecs,
+                                                const KURL&);
   static bool isAvailable();
 
   virtual void cancelLoad();
