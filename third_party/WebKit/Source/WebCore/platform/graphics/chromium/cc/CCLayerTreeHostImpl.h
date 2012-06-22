@@ -140,9 +140,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   void setFontAtlas(PassOwnPtr<CCFontAtlas>);
 
   void finishAllRendering();
-  int sourceAnimationFrameNumber() const {
-    return m_sourceAnimationFrameNumber;
-  }
+  int frameNumber() const { return m_frameNumber; }
 
   bool initializeLayerRenderer(PassRefPtr<CCGraphicsContext>,
                                TextureUploaderOption);
@@ -235,7 +233,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
 
   CCLayerTreeHostImplClient* m_client;
   int m_sourceFrameNumber;
-  int m_sourceAnimationFrameNumber;
+  int m_frameNumber;
 
  private:
   void computeDoubleTapZoomDeltas(CCScrollAndScaleSet* scrollInfo);

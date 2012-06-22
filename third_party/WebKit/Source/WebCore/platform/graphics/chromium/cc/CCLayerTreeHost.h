@@ -49,7 +49,6 @@ class CCGraphicsContext;
 class CCLayerChromium;
 class CCLayerTreeHostImpl;
 class CCLayerTreeHostImplClient;
-class CCRenderingStats;
 struct CCScrollAndScaleSet;
 class CCTextureUpdater;
 class ManagedTexture;
@@ -203,11 +202,7 @@ class CCLayerTreeHost : public RateLimiterClient {
 
   void finishAllRendering();
 
-  int animationFrameNumber() const { return m_animationFrameNumber; }
-
-  int commitNumber() const { return m_commitNumber; }
-
-  void renderingStats(CCRenderingStats&) const;
+  int frameNumber() const { return m_frameNumber; }
 
   const LayerRendererCapabilities& layerRendererCapabilities() const;
 
@@ -308,8 +303,7 @@ class CCLayerTreeHost : public RateLimiterClient {
 
   CCLayerTreeHostClient* m_client;
 
-  int m_animationFrameNumber;
-  int m_commitNumber;
+  int m_frameNumber;
   bool m_frameIsForDisplay;
 
   OwnPtr<CCProxy> m_proxy;
