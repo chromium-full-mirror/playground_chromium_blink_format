@@ -446,6 +446,8 @@ void DFG_OPERATION debugOperationPrintSpeculationFailure(ExecState*,
                                                          void*) WTF_INTERNAL;
 #endif
 
+void DFG_OPERATION triggerReoptimizationNow(CodeBlock*) WTF_INTERNAL;
+
 }  // extern "C"
 }
 }  // namespace JSC::DFG

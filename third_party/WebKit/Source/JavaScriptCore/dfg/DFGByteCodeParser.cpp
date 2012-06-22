@@ -3726,6 +3726,9 @@ void ByteCodeParser::parseCodeBlock() {
               UnlinkedBlock(m_graph.m_blocks.size()));
           m_inlineStackTop->m_blockLinkingTargets.append(
               m_graph.m_blocks.size());
+          // The first block is definitely an OSR target.
+          if (!m_graph.m_blocks.size())
+            block->isOSRTarget = true;
           m_graph.m_blocks.append(block.release());
           prepareToParseBlock();
         }

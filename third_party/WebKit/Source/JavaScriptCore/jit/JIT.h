@@ -1116,7 +1116,7 @@ class JIT : private JSInterfaceJIT {
                                RegisterID dst,
                                JumpList& failures);
 
-  enum OptimizationCheckKind { LoopOptimizationCheck, RetOptimizationCheck };
+  enum OptimizationCheckKind { LoopOptimizationCheck, EnterOptimizationCheck };
 #if ENABLE(DFG_JIT)
   void emitOptimizationCheck(OptimizationCheckKind);
 #else
