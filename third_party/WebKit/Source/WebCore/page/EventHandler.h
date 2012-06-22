@@ -48,6 +48,8 @@ class NSView;
 #include <wtf/HashMap.h>
 #endif
 
+class EventHandlerTest;
+
 namespace WebCore {
 
 class Clipboard;
@@ -253,6 +255,8 @@ class EventHandler {
 #endif
 
  private:
+  friend class ::EventHandlerTest;
+
 #if ENABLE(DRAG_SUPPORT)
   static DragState& dragState();
   static const double TextDragDelay;
@@ -298,7 +302,8 @@ class EventHandler {
                              ScrollGranularity,
                              Node* startingNode = 0);
 
-  bool shouldTurnVerticalTicksIntoHorizontal(const HitTestResult&) const;
+  bool shouldTurnVerticalTicksIntoHorizontal(const HitTestResult&,
+                                             const PlatformWheelEvent&) const;
   bool mouseDownMayStartSelect() const { return m_mouseDownMayStartSelect; }
 
   static bool isKeyboardOptionTab(KeyboardEvent*);
