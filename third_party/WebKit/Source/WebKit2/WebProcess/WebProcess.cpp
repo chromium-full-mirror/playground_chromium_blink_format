@@ -975,7 +975,7 @@ void WebProcess::getWebCoreStatistics(uint64_t callbackID) {
 
   // Gather JavaScript statistics.
   {
-    JSLock lock(SilenceAssertionsOnly);
+    JSLockHolder lock(JSDOMWindow::commonJSGlobalData());
     data.statisticsNumbers.set(
         "JavaScriptObjectsCount",
         JSDOMWindow::commonJSGlobalData()->heap.objectCount());

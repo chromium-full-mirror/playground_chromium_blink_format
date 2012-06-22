@@ -37,7 +37,7 @@ using namespace JSC;
 namespace WebCore {
 
 static void collect(void*) {
-  JSLock lock(SilenceAssertionsOnly);
+  JSLockHolder lock(JSDOMWindow::commonJSGlobalData());
   JSDOMWindow::commonJSGlobalData()->heap.collectAllGarbage();
 }
 
@@ -60,7 +60,7 @@ void GCController::garbageCollectSoon() {
 // down into WTF so that more platforms can take advantage of it, we will be
 // able to use reportAbandonedObjectGraph on more platforms.
 #if USE(CF)
-  JSLock lock(SilenceAssertionsOnly);
+  JSLockHolder lock(JSDOMWindow::commonJSGlobalData());
   JSDOMWindow::commonJSGlobalData()->heap.reportAbandonedObjectGraph();
 #else
   if (!m_GCTimer.isActive())
@@ -75,7 +75,7 @@ void GCController::gcTimerFired(Timer<GCController>*) {
 #endif
 
 void GCController::garbageCollectNow() {
-  JSLock lock(SilenceAssertionsOnly);
+  JSLockHolder lock(JSDOMWindow::commonJSGlobalData());
   if (!JSDOMWindow::commonJSGlobalData()->heap.isBusy())
     JSDOMWindow::commonJSGlobalData()->heap.collectAllGarbage();
 }
@@ -98,7 +98,7 @@ void GCController::setJavaScriptGarbageCollectorTimerEnabled(bool enable) {
 }
 
 void GCController::discardAllCompiledCode() {
-  JSLock lock(SilenceAssertionsOnly);
+  JSLockHolder lock(JSDOMWindow::commonJSGlobalData());
   JSDOMWindow::commonJSGlobalData()->heap.deleteAllCompiledCode();
 }
 

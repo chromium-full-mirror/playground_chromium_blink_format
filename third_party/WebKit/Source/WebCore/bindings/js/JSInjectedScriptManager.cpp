@@ -53,7 +53,7 @@ ScriptObject InjectedScriptManager::createInjectedScript(
     const String& source,
     ScriptState* scriptState,
     int id) {
-  JSLock lock(SilenceAssertionsOnly);
+  JSLockHolder lock(scriptState);
 
   SourceCode sourceCode = makeSource(stringToUString(source));
   JSDOMGlobalObject* globalObject =
@@ -86,7 +86,7 @@ ScriptObject InjectedScriptManager::createInjectedScript(
 }
 
 bool InjectedScriptManager::canAccessInspectedWindow(ScriptState* scriptState) {
-  JSLock lock(SilenceAssertionsOnly);
+  JSLockHolder lock(scriptState);
   JSDOMWindow* inspectedWindow =
       toJSDOMWindow(scriptState->lexicalGlobalObject());
   if (!inspectedWindow)

@@ -181,7 +181,7 @@ bool _NPN_InvokeDefault(NPP,
       return false;
 
     ExecState* exec = rootObject->globalObject()->globalExec();
-    JSLock lock(SilenceAssertionsOnly);
+    JSLockHolder lock(exec);
 
     // Call the function object.
     JSValue function = obj->imp;
@@ -235,7 +235,7 @@ bool _NPN_Invoke(NPP npp,
     if (!rootObject || !rootObject->isValid())
       return false;
     ExecState* exec = rootObject->globalObject()->globalExec();
-    JSLock lock(SilenceAssertionsOnly);
+    JSLockHolder lock(exec);
     JSValue function =
         obj->imp->get(exec, identifierFromNPIdentifier(exec, i->string()));
     CallData callData;
@@ -276,7 +276,7 @@ bool _NPN_Evaluate(NPP instance, NPObject* o, NPString* s, NPVariant* variant) {
     PluginView::keepAlive(instance);
 
     ExecState* exec = rootObject->globalObject()->globalExec();
-    JSLock lock(SilenceAssertionsOnly);
+    JSLockHolder lock(exec);
     String scriptString = convertNPStringToUTF16(s);
 
     JSValue returnValue =
@@ -307,7 +307,7 @@ bool _NPN_GetProperty(NPP,
     ExecState* exec = rootObject->globalObject()->globalExec();
     IdentifierRep* i = static_cast<IdentifierRep*>(propertyName);
 
-    JSLock lock(SilenceAssertionsOnly);
+    JSLockHolder lock(exec);
     JSValue result;
     if (i->isString())
       result =
@@ -342,7 +342,7 @@ bool _NPN_SetProperty(NPP,
       return false;
 
     ExecState* exec = rootObject->globalObject()->globalExec();
-    JSLock lock(SilenceAssertionsOnly);
+    JSLockHolder lock(exec);
     IdentifierRep* i = static_cast<IdentifierRep*>(propertyName);
 
     if (i->isString()) {
@@ -387,7 +387,7 @@ bool _NPN_RemoveProperty(NPP, NPObject* o, NPIdentifier propertyName) {
       }
     }
 
-    JSLock lock(SilenceAssertionsOnly);
+    JSLockHolder lock(exec);
     if (i->isString())
       obj->imp->methodTable()->deleteProperty(
           obj->imp, exec, identifierFromNPIdentifier(exec, i->string()));
@@ -411,7 +411,7 @@ bool _NPN_HasProperty(NPP, NPObject* o, NPIdentifier propertyName) {
 
     ExecState* exec = rootObject->globalObject()->globalExec();
     IdentifierRep* i = static_cast<IdentifierRep*>(propertyName);
-    JSLock lock(SilenceAssertionsOnly);
+    JSLockHolder lock(exec);
     if (i->isString()) {
       bool result = obj->imp->hasProperty(
           exec, identifierFromNPIdentifier(exec, i->string()));
@@ -443,7 +443,7 @@ bool _NPN_HasMethod(NPP, NPObject* o, NPIdentifier methodName) {
       return false;
 
     ExecState* exec = rootObject->globalObject()->globalExec();
-    JSLock lock(SilenceAssertionsOnly);
+    JSLockHolder lock(exec);
     JSValue func =
         obj->imp->get(exec, identifierFromNPIdentifier(exec, i->string()));
     exec->clearException();
@@ -474,7 +474,7 @@ bool _NPN_Enumerate(NPP,
       return false;
 
     ExecState* exec = rootObject->globalObject()->globalExec();
-    JSLock lock(SilenceAssertionsOnly);
+    JSLockHolder lock(exec);
     PropertyNameArray propertyNames(exec);
 
     obj->imp->methodTable()->getPropertyNames(obj->imp, exec, propertyNames,
@@ -517,7 +517,7 @@ bool _NPN_Construct(NPP,
       return false;
 
     ExecState* exec = rootObject->globalObject()->globalExec();
-    JSLock lock(SilenceAssertionsOnly);
+    JSLockHolder lock(exec);
 
     // Call the constructor object.
     JSValue constructor = obj->imp;

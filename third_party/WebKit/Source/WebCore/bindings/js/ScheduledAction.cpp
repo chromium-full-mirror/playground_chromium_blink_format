@@ -99,7 +99,7 @@ void ScheduledAction::executeFunctionInContext(
     JSValue thisValue,
     ScriptExecutionContext* context) {
   ASSERT(m_function);
-  JSLock lock(SilenceAssertionsOnly);
+  JSLockHolder lock(context->globalData());
 
   CallData callData;
   CallType callType = getCallData(m_function.get(), callData);
