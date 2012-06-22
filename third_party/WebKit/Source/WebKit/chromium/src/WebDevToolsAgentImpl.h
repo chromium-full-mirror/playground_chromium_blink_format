@@ -95,6 +95,7 @@ class WebDevToolsAgentImpl : public WebDevToolsAgentPrivate,
   virtual void bringFrontendToFront();
   virtual void highlight();
   virtual void hideHighlight();
+  virtual bool supportsInspectorStateUpdates() const { return true; }
   virtual void updateInspectorStateCookie(const WTF::String&);
   virtual bool sendMessageToFrontend(const WTF::String&);
 

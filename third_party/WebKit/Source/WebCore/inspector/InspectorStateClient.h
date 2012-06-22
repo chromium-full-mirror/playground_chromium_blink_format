@@ -40,6 +40,7 @@ class InspectorStateClient {
   // navigation (such as tracking resources
   // or recording timeline) and worker restart. Following callbacks allow
   // embedders to track these states.
+  virtual bool supportsInspectorStateUpdates() const { return false; }
   virtual void updateInspectorStateCookie(const String&){};
 };
 
