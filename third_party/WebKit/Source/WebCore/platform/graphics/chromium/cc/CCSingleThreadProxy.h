@@ -55,6 +55,7 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   virtual bool isStarted() const OVERRIDE;
   virtual bool initializeContext() OVERRIDE;
   virtual void setSurfaceReady() OVERRIDE;
+  virtual void setVisible(bool) OVERRIDE;
   virtual bool initializeLayerRenderer() OVERRIDE;
   virtual bool recreateContext() OVERRIDE;
   virtual int compositorIdentifier() const OVERRIDE {
@@ -65,7 +66,6 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   virtual void loseContext() OVERRIDE;
   virtual void setNeedsAnimate() OVERRIDE;
   virtual void setNeedsCommit() OVERRIDE;
-  virtual void setNeedsForcedCommit() OVERRIDE;
   virtual void setNeedsRedraw() OVERRIDE;
   virtual bool commitRequested() const OVERRIDE;
   virtual void didAddAnimation() OVERRIDE;
@@ -92,9 +92,6 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   virtual void postAnimationEventsToMainThreadOnImplThread(
       PassOwnPtr<CCAnimationEventsVector>,
       double wallClockTime) OVERRIDE;
-  virtual void
-      postSetContentsMemoryAllocationLimitBytesToMainThreadOnImplThread(
-          size_t) OVERRIDE;
 
   // Called by the legacy path where RenderWidget does the scheduling.
   void compositeImmediately();

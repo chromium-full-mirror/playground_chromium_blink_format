@@ -78,8 +78,8 @@ class CCVideoLayerImpl : public CCLayerImpl,
 
     FramePlane() : textureId(0) {}
 
-    bool allocateData(CCRenderer*);
-    void freeData(CCRenderer*);
+    bool allocateData(CCGraphicsContext*);
+    void freeData(CCGraphicsContext*);
   };
 
  private:
@@ -92,10 +92,10 @@ class CCVideoLayerImpl : public CCLayerImpl,
   }
 
   void willDrawInternal(CCRenderer*, CCGraphicsContext*);
-  bool allocatePlaneData(CCRenderer*);
+  bool allocatePlaneData(CCRenderer*, CCGraphicsContext*);
   bool copyPlaneData(CCRenderer*, CCGraphicsContext*);
-  void freePlaneData(CCRenderer*);
-  void freeUnusedPlaneData(CCRenderer*);
+  void freePlaneData(CCGraphicsContext*);
+  void freeUnusedPlaneData(CCGraphicsContext*);
 
   // Guards the destruction of m_provider and the frame that it provides
   Mutex m_providerMutex;
