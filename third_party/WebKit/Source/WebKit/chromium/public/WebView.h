@@ -186,6 +186,10 @@ class WebView : public WebWidget {
   // window space.
   virtual void scrollFocusedNodeIntoRect(const WebRect&) {}
 
+  // Advance the focus of the WebView forward to the next element or to the
+  // previous element in the tab sequence (if reverse is true).
+  virtual void advanceFocus(bool reverse) {}
+
   // Zoom ----------------------------------------------------------------
 
   // Returns the current zoom level.  0 is "original size", and each increment
