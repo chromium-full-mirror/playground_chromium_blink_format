@@ -91,6 +91,7 @@ class Internals : public RefCounted<Internals>,
                                       ExceptionCode&);
   bool isValidContentSelect(Element* insertionPoint, ExceptionCode&);
   Node* treeScopeRootNode(Node*, ExceptionCode&);
+  Node* parentTreeScope(Node*, ExceptionCode&);
 
   bool attached(Node*, ExceptionCode&);
 
