@@ -129,8 +129,7 @@ unsigned EventHandler::accessKeyModifiers() {
 // add the deltas and ticks here so that this behavior is consistent
 // for styled scrollbars.
 bool EventHandler::shouldTurnVerticalTicksIntoHorizontal(
-    const HitTestResult& result,
-    const PlatformWheelEvent&) const {
+    const HitTestResult& result) const {
   return result.scrollbar() &&
          result.scrollbar()->orientation() == HorizontalScrollbar;
 }

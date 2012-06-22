@@ -163,9 +163,8 @@ unsigned EventHandler::accessKeyModifiers() {
 // horizontal scrollbar while scrolling with the wheel.
 // This code comes from gtk/EventHandlerGtk.cpp.
 bool EventHandler::shouldTurnVerticalTicksIntoHorizontal(
-    const HitTestResult& result,
-    const PlatformWheelEvent& event) const {
-  return !event.hasPreciseScrollingDeltas() && result.scrollbar() &&
+    const HitTestResult& result) const {
+  return result.scrollbar() &&
          result.scrollbar()->orientation() == HorizontalScrollbar;
 }
 #endif
