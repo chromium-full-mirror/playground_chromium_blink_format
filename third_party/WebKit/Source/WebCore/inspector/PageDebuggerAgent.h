@@ -58,6 +58,9 @@ class PageDebuggerAgent : public InspectorDebuggerAgent {
   virtual void muteConsole();
   virtual void unmuteConsole();
 
+  virtual InjectedScript injectedScriptForEval(ErrorString*,
+                                               const int* executionContextId);
+
   PageDebuggerAgent(InstrumentingAgents*,
                     InspectorState*,
                     Page*,
