@@ -479,11 +479,11 @@ bool DragController::concludeEditDrag(DragData* dragData) {
   Element* element = elementUnderMouse(m_documentUnderMouse.get(), point);
   if (!element)
     return false;
-  Frame* innerFrame = element->ownerDocument()->frame();
+  RefPtr<Frame> innerFrame = element->ownerDocument()->frame();
   ASSERT(innerFrame);
 
   if (m_page->dragCaretController()->hasCaret() &&
-      !dispatchTextInputEventFor(innerFrame, dragData))
+      !dispatchTextInputEventFor(innerFrame.get(), dragData))
     return true;
 
   if (dragData->containsColor()) {
@@ -533,7 +533,7 @@ bool DragController::concludeEditDrag(DragData* dragData) {
       dragCaret.isContentRichlyEditable()) {
     bool chosePlainText = false;
     RefPtr<DocumentFragment> fragment = documentFragmentFromDragData(
-        dragData, innerFrame, range, true, chosePlainText);
+        dragData, innerFrame.get(), range, true, chosePlainText);
     if (!fragment ||
         !innerFrame->editor()->shouldInsertFragment(
             fragment, range, EditorInsertActionDropped)) {
@@ -554,7 +554,7 @@ bool DragController::concludeEditDrag(DragData* dragData) {
       applyCommand(MoveSelectionCommand::create(fragment, dragCaret.base(),
                                                 smartInsert, smartDelete));
     } else {
-      if (setSelectionToDragCaret(innerFrame, dragCaret, range, point)) {
+      if (setSelectionToDragCaret(innerFrame.get(), dragCaret, range, point)) {
         ReplaceSelectionCommand::CommandOptions options =
             ReplaceSelectionCommand::SelectReplacement |
             ReplaceSelectionCommand::PreventNesting;
@@ -567,7 +567,7 @@ bool DragController::concludeEditDrag(DragData* dragData) {
       }
     }
   } else {
-    String text = dragData->asPlainText(innerFrame);
+    String text = dragData->asPlainText(innerFrame.get());
     if (text.isEmpty() ||
         !innerFrame->editor()->shouldInsertText(text, range.get(),
                                                 EditorInsertActionDropped)) {
@@ -576,7 +576,7 @@ bool DragController::concludeEditDrag(DragData* dragData) {
 
     m_client->willPerformDragDestinationAction(DragDestinationActionEdit,
                                                dragData);
-    if (setSelectionToDragCaret(innerFrame, dragCaret, range, point))
+    if (setSelectionToDragCaret(innerFrame.get(), dragCaret, range, point))
       applyCommand(ReplaceSelectionCommand::create(
           m_documentUnderMouse.get(), createFragmentFromText(range.get(), text),
           ReplaceSelectionCommand::SelectReplacement |
