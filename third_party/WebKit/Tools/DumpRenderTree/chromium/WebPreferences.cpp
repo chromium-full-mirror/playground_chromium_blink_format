@@ -116,6 +116,7 @@ void WebPreferences::reset() {
   acceleratedPaintingEnabled = false;
   forceCompositingMode = false;
   hixie76WebSocketProtocolEnabled = true;
+  mediaPlaybackRequiresUserGesture = false;
   mockScrollbarsEnabled = false;
   cssCustomFilterEnabled = false;
 }
@@ -238,6 +239,8 @@ void WebPreferences::applyTo(WebView* webView) {
   settings->setDeferred2dCanvasEnabled(deferred2dCanvasEnabled);
   settings->setAcceleratedPaintingEnabled(acceleratedPaintingEnabled);
   settings->setHixie76WebSocketProtocolEnabled(hixie76WebSocketProtocolEnabled);
+  settings->setMediaPlaybackRequiresUserGesture(
+      mediaPlaybackRequiresUserGesture);
   settings->setMockScrollbarsEnabled(mockScrollbarsEnabled);
 
   // Fixed values.
