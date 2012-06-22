@@ -68,6 +68,8 @@ class Canvas2DLayerBridge : public WebKit::WebExternalTextureLayerClient {
   LayerChromium* layer() const;
   void contextAcquired();
 
+  unsigned backBufferTexture();
+
  private:
   Canvas2DLayerBridge(PassRefPtr<GraphicsContext3D>,
                       const IntSize&,

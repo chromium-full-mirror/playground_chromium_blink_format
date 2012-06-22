@@ -211,6 +211,16 @@ String Extensions3DOpenGL::getTranslatedShaderSourceANGLE(
   // supports().
 }
 
+void Extensions3DOpenGL::copyTextureCHROMIUM(GC3Denum,
+                                             Platform3DObject,
+                                             Platform3DObject,
+                                             GC3Dint,
+                                             GC3Denum) {
+  // FIXME: implement this function and add GL_CHROMIUM_copy_texture in
+  // supports().
+  return;
+}
+
 }  // namespace WebCore
 
 #endif  // ENABLE(WEBGL)
