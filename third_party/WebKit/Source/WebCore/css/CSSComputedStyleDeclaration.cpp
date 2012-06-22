@@ -156,8 +156,8 @@ static const CSSPropertyID computedProperties[] = {
 #if ENABLE(CSS3_FLEXBOX)
     CSSPropertyWebkitAlignContent, CSSPropertyWebkitAlignItems,
     CSSPropertyWebkitAlignSelf, CSSPropertyWebkitFlex,
-    CSSPropertyWebkitFlexDirection, CSSPropertyWebkitFlexFlow,
-    CSSPropertyWebkitFlexWrap, CSSPropertyWebkitJustifyContent,
+    CSSPropertyWebkitFlexDirection, CSSPropertyWebkitFlexWrap,
+    CSSPropertyWebkitJustifyContent,
 #endif
     CSSPropertyWebkitFontKerning, CSSPropertyWebkitFontSmoothing,
     CSSPropertyWebkitFontVariantLigatures, CSSPropertyWebkitGridColumns,
