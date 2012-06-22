@@ -337,6 +337,7 @@ class Editor : public FrameDestructionObserver {
   PassRefPtr<Range> compositionRange() const;
   bool getCompositionSelection(unsigned& selectionStart,
                                unsigned& selectionEnd) const;
+  bool setSelectionOffsets(int selectionStart, int selectionEnd);
 
   // getting international text input composition state (for use by
   // InlineTextBox)
