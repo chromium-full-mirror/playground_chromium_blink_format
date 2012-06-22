@@ -25,6 +25,7 @@
 #include "CSSPrimitiveValue.h"
 #include "CSSProperty.h"
 #include "CSSPropertyNames.h"
+#include "MemoryInstrumentation.h"
 #include <wtf/ListHashSet.h>
 #include <wtf/Vector.h>
 #include <wtf/text/WTFString.h>
@@ -125,6 +126,13 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
 #ifndef NDEBUG
   void showStyle();
 #endif
+
+  void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
+    memoryObjectInfo->reportObjectInfo(this, MemoryInstrumentation::CSS);
+    if (m_isMutable)
+      memoryObjectInfo->reportPointer(m_mutablePropertyVector,
+                                      MemoryInstrumentation::CSS);
+  }
 
  private:
   StylePropertySet(CSSParserMode);

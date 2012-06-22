@@ -21,6 +21,8 @@
 #ifndef QualifiedName_h
 #define QualifiedName_h
 
+#include "MemoryInstrumentation.h"
+
 #include <wtf/HashTraits.h>
 #include <wtf/RefCounted.h>
 #include <wtf/text/AtomicString.h>
@@ -50,6 +52,14 @@ class QualifiedName {
     const AtomicString m_localName;
     const AtomicString m_namespace;
     mutable AtomicString m_localNameUpper;
+
+    void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
+      memoryObjectInfo->reportObjectInfo(this, MemoryInstrumentation::DOM);
+      memoryObjectInfo->reportObject(m_prefix);
+      memoryObjectInfo->reportObject(m_localName);
+      memoryObjectInfo->reportObject(m_namespace);
+      memoryObjectInfo->reportObject(m_localNameUpper);
+    }
 
    private:
     QualifiedNameImpl(const AtomicString& prefix,
@@ -114,6 +124,11 @@ class QualifiedName {
 
   // Init routine for globals
   static void init();
+
+  void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
+    memoryObjectInfo->reportObjectInfo(this, MemoryInstrumentation::DOM);
+    memoryObjectInfo->reportInstrumentedPointer(m_impl);
+  }
 
  private:
   void init(const AtomicString& prefix,
