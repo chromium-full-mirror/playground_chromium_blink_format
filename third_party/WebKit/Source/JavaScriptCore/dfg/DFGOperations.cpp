@@ -1125,11 +1125,10 @@ operationResolveBaseStrictPut(ExecState* exec, Identifier* propertyName) {
 EncodedJSValue DFG_OPERATION
 operationResolveGlobal(ExecState* exec,
                        GlobalResolveInfo* resolveInfo,
+                       JSGlobalObject* globalObject,
                        Identifier* propertyName) {
   JSGlobalData* globalData = &exec->globalData();
   NativeCallFrameTracer tracer(globalData, exec);
-
-  JSGlobalObject* globalObject = exec->lexicalGlobalObject();
 
   PropertySlot slot(globalObject);
   if (globalObject->getPropertySlot(exec, *propertyName, slot)) {

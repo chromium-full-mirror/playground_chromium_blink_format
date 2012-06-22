@@ -4569,7 +4569,7 @@ void SpeculativeJIT::compile(Node& node) {
 
       addSlowPathGenerator(
           slowPathCall(structuresDontMatch, this, operationResolveGlobal,
-                       resultGPR, resolveInfoGPR,
+                       resultGPR, resolveInfoGPR, globalObjectGPR,
                        &m_jit.codeBlock()->identifier(data.identifierNumber)));
 
       jsValueResult(resultGPR, m_compileIndex);

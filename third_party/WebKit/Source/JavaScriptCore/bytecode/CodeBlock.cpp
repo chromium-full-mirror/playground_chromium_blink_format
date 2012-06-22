@@ -1789,7 +1789,7 @@ CodeBlock::CodeBlock(CopyParsedBlockTag, CodeBlock& other, SymbolTable* symTab)
       m_sourceOffset(other.m_sourceOffset)
 #if ENABLE(JIT)
       ,
-      m_globalResolveInfos(other.m_globalResolveInfos)
+      m_globalResolveInfos(other.m_globalResolveInfos.size())
 #endif
 #if ENABLE(VALUE_PROFILER)
       ,
@@ -1817,6 +1817,12 @@ CodeBlock::CodeBlock(CopyParsedBlockTag, CodeBlock& other, SymbolTable* symTab)
   setNumParameters(other.numParameters());
   optimizeAfterWarmUp();
   jitAfterWarmUp();
+
+#if ENABLE(JIT)
+  for (unsigned i = m_globalResolveInfos.size(); i--;)
+    m_globalResolveInfos[i] =
+        GlobalResolveInfo(other.m_globalResolveInfos[i].bytecodeOffset);
+#endif
 
   if (other.m_rareData) {
     createRareDataIfNecessary();
@@ -2556,7 +2562,8 @@ void CodeBlock::shrinkToFit(ShrinkMode shrinkMode) {
 #endif
 #if ENABLE(JIT)
   m_structureStubInfos.shrinkToFit();
-  m_globalResolveInfos.shrinkToFit();
+  if (shrinkMode == EarlyShrink)
+    m_globalResolveInfos.shrinkToFit();
   m_callLinkInfos.shrinkToFit();
   m_methodCallLinkInfos.shrinkToFit();
 #endif

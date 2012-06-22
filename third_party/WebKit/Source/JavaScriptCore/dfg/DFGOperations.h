@@ -72,9 +72,11 @@ typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ECI)(ExecState*,
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ECJ)(ExecState*,
                                                            JSCell*,
                                                            EncodedJSValue);
-typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EGI)(ExecState*,
-                                                           GlobalResolveInfo*,
-                                                           Identifier*);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EGriJsgI)(
+    ExecState*,
+    GlobalResolveInfo*,
+    JSGlobalObject*,
+    Identifier*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EI)(ExecState*,
                                                           Identifier*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJ)(ExecState*,
@@ -213,6 +215,7 @@ EncodedJSValue DFG_OPERATION
 operationResolveBaseStrictPut(ExecState*, Identifier*) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationResolveGlobal(ExecState*,
                                                     GlobalResolveInfo*,
+                                                    JSGlobalObject*,
                                                     Identifier*) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationToPrimitive(ExecState*,
                                                   EncodedJSValue) WTF_INTERNAL;
