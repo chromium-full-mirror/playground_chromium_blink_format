@@ -80,7 +80,7 @@ JSObject* Instance::createRuntimeObject(ExecState* exec) {
   if (RuntimeObject* existingObject = m_runtimeObject.get())
     return existingObject;
 
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
   RuntimeObject* newObject = newRuntimeObject(exec);
   m_runtimeObject = PassWeak<RuntimeObject>(newObject);
   m_rootObject->addRuntimeObject(exec->globalData(), newObject);
@@ -88,7 +88,7 @@ JSObject* Instance::createRuntimeObject(ExecState* exec) {
 }
 
 RuntimeObject* Instance::newRuntimeObject(ExecState* exec) {
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
 
   // FIXME: deprecatedGetDOMStructure uses the prototype off of the wrong global
   // object

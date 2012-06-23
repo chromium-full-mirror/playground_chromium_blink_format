@@ -103,7 +103,7 @@ void PageScriptDebugServer::removeListener(ScriptDebugListener* listener,
 }
 
 void PageScriptDebugServer::recompileAllJSFunctions(Timer<ScriptDebugServer>*) {
-  JSLockHolder lock(JSDOMWindow::commonJSGlobalData());
+  JSLock lock(SilenceAssertionsOnly);
   // If JavaScript stack is not empty postpone recompilation.
   if (JSDOMWindow::commonJSGlobalData()->dynamicGlobalObject)
     recompileAllJSFunctionsSoon();

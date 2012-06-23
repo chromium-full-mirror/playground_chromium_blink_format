@@ -175,7 +175,7 @@ jvalue convertValueToJValue(ExecState* exec,
                             JSValue value,
                             JavaType javaType,
                             const char* javaClassName) {
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
 
   jvalue result;
   memset(&result, 0, sizeof(jvalue));

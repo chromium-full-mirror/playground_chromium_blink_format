@@ -96,7 +96,7 @@ bool NPJSObject::hasMethod(NPIdentifier methodName) {
   if (!exec)
     return false;
 
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
 
   JSValue value =
       m_jsObject->get(exec, identifierFromIdentifierRep(exec, identifierRep));
@@ -119,7 +119,7 @@ bool NPJSObject::invoke(NPIdentifier methodName,
   if (!exec)
     return false;
 
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
 
   JSValue function =
       m_jsObject->get(exec, identifierFromIdentifierRep(exec, identifierRep));
@@ -134,7 +134,7 @@ bool NPJSObject::invokeDefault(const NPVariant* arguments,
   if (!exec)
     return false;
 
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
 
   JSValue function = m_jsObject.get();
   return invoke(exec, m_objectMap->globalObject(), function, arguments,
@@ -148,7 +148,7 @@ bool NPJSObject::hasProperty(NPIdentifier identifier) {
   if (!exec)
     return false;
 
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
 
   bool result;
   if (identifierRep->isString())
@@ -168,7 +168,7 @@ bool NPJSObject::getProperty(NPIdentifier propertyName, NPVariant* result) {
   if (!exec)
     return false;
 
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
   JSValue jsResult;
   if (identifierRep->isString())
     jsResult =
@@ -189,7 +189,7 @@ bool NPJSObject::setProperty(NPIdentifier propertyName,
   if (!exec)
     return false;
 
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
 
   JSValue jsValue = m_objectMap->convertNPVariantToJSValue(
       exec, m_objectMap->globalObject(), *value);
@@ -213,7 +213,7 @@ bool NPJSObject::removeProperty(NPIdentifier propertyName) {
   if (!exec)
     return false;
 
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
   if (identifierRep->isString()) {
     Identifier identifier = identifierFromIdentifierRep(exec, identifierRep);
 
@@ -244,7 +244,7 @@ bool NPJSObject::enumerate(NPIdentifier** identifiers,
   if (!exec)
     return false;
 
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
 
   PropertyNameArray propertyNames(exec);
   m_jsObject->methodTable()->getPropertyNames(
@@ -270,7 +270,7 @@ bool NPJSObject::construct(const NPVariant* arguments,
   if (!exec)
     return false;
 
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
 
   ConstructData constructData;
   ConstructType constructType =

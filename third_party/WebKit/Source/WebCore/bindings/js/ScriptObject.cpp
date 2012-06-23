@@ -64,7 +64,7 @@ static bool handleException(ScriptState* scriptState) {
 bool ScriptGlobalObject::set(ScriptState* scriptState,
                              const char* name,
                              const ScriptObject& value) {
-  JSLockHolder lock(scriptState);
+  JSLock lock(SilenceAssertionsOnly);
   scriptState->lexicalGlobalObject()->putDirect(scriptState->globalData(),
                                                 Identifier(scriptState, name),
                                                 value.jsObject());
@@ -75,7 +75,7 @@ bool ScriptGlobalObject::set(ScriptState* scriptState,
 bool ScriptGlobalObject::set(ScriptState* scriptState,
                              const char* name,
                              InspectorFrontendHost* value) {
-  JSLockHolder lock(scriptState);
+  JSLock lock(SilenceAssertionsOnly);
   JSDOMGlobalObject* globalObject =
       jsCast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
   globalObject->putDirect(scriptState->globalData(),
@@ -87,7 +87,7 @@ bool ScriptGlobalObject::set(ScriptState* scriptState,
 bool ScriptGlobalObject::set(ScriptState* scriptState,
                              const char* name,
                              InjectedScriptHost* value) {
-  JSLockHolder lock(scriptState);
+  JSLock lock(SilenceAssertionsOnly);
   JSDOMGlobalObject* globalObject =
       jsCast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
   globalObject->putDirect(scriptState->globalData(),
@@ -100,7 +100,7 @@ bool ScriptGlobalObject::set(ScriptState* scriptState,
 bool ScriptGlobalObject::get(ScriptState* scriptState,
                              const char* name,
                              ScriptObject& value) {
-  JSLockHolder lock(scriptState);
+  JSLock lock(SilenceAssertionsOnly);
   JSValue jsValue = scriptState->lexicalGlobalObject()->get(
       scriptState, Identifier(scriptState, name));
   if (!jsValue)
@@ -114,7 +114,7 @@ bool ScriptGlobalObject::get(ScriptState* scriptState,
 }
 
 bool ScriptGlobalObject::remove(ScriptState* scriptState, const char* name) {
-  JSLockHolder lock(scriptState);
+  JSLock lock(SilenceAssertionsOnly);
   scriptState->lexicalGlobalObject()->methodTable()->deleteProperty(
       scriptState->lexicalGlobalObject(), scriptState,
       Identifier(scriptState, name));

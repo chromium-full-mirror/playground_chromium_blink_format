@@ -63,7 +63,7 @@ class GCActivityCallback : public HeapTimer {
 
 class DefaultGCActivityCallback : public GCActivityCallback {
  public:
-  static DefaultGCActivityCallback* create(Heap*);
+  static PassOwnPtr<DefaultGCActivityCallback> create(Heap*);
 
   DefaultGCActivityCallback(Heap*);
 
@@ -85,9 +85,9 @@ class DefaultGCActivityCallback : public GCActivityCallback {
 #endif
 };
 
-inline DefaultGCActivityCallback* DefaultGCActivityCallback::create(
+inline PassOwnPtr<DefaultGCActivityCallback> DefaultGCActivityCallback::create(
     Heap* heap) {
-  return new DefaultGCActivityCallback(heap);
+  return adoptPtr(new DefaultGCActivityCallback(heap));
 }
 }
 

@@ -84,7 +84,6 @@ class JSMainThreadExecState {
                                JSC::JSValue thisValue,
                                JSC::JSValue* exception) {
     JSMainThreadExecState currentState(exec);
-    JSC::JSLockHolder lock(exec);
     return JSC::evaluate(exec, chain, source, thisValue, exception);
   };
 

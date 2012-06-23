@@ -515,7 +515,7 @@ void InjectedBundle::
 }
 
 size_t InjectedBundle::javaScriptObjectsCount() {
-  JSLockHolder lock(JSDOMWindow::commonJSGlobalData());
+  JSLock lock(SilenceAssertionsOnly);
   return JSDOMWindow::commonJSGlobalData()->heap.objectCount();
 }
 
@@ -524,8 +524,8 @@ void InjectedBundle::reportException(JSContextRef context,
   if (!context || !exception)
     return;
 
+  JSLock lock(JSC::SilenceAssertionsOnly);
   JSC::ExecState* execState = toJS(context);
-  JSLockHolder lock(execState);
 
   // Make sure the context has a DOMWindow global object, otherwise this context
   // didn't originate from a Page.

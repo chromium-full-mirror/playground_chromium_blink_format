@@ -96,9 +96,7 @@ JavaMethod::~JavaMethod() {
 // JNI method signatures use '/' between components of a class name, but
 // we get '.' between components from the reflection API.
 static void appendClassName(StringBuilder& builder, const char* className) {
-  ASSERT(JSC::JSGlobalData::sharedInstance()
-             .apiLock()
-             .currentThreadIsHoldingLock());
+  ASSERT(JSLock::lockCount() > 0);
 
   char* c = fastStrDup(className);
 
@@ -116,6 +114,8 @@ static void appendClassName(StringBuilder& builder, const char* className) {
 
 const char* JavaMethod::signature() const {
   if (!m_signature) {
+    JSLock lock(SilenceAssertionsOnly);
+
     StringBuilder signatureBuilder;
     signatureBuilder.append('(');
     for (unsigned int i = 0; i < m_parameters.size(); i++) {

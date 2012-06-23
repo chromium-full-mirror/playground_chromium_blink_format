@@ -117,6 +117,8 @@ static inline void visitIfNeeded(SlotVisitor& visitor, WriteBarrier<T>* v) {
 }
 
 JSGlobalObject::~JSGlobalObject() {
+  ASSERT(JSLock::currentThreadIsHoldingLock());
+
   if (m_debugger)
     m_debugger->detach(this);
 
@@ -129,7 +131,7 @@ void JSGlobalObject::destroy(JSCell* cell) {
 }
 
 void JSGlobalObject::init(JSObject* thisValue) {
-  ASSERT(globalData().apiLock().currentThreadIsHoldingLock());
+  ASSERT(JSLock::currentThreadIsHoldingLock());
 
   m_globalScopeChain.set(
       globalData(), this,

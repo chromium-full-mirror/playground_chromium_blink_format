@@ -653,7 +653,7 @@ JSValueRef WebFrame::jsWrapperForWorld(InjectedBundleNodeHandle* nodeHandle,
       m_coreFrame->script()->globalObject(world->coreWorld());
   ExecState* exec = globalObject->globalExec();
 
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
   return toRef(exec, toJS(exec, globalObject, nodeHandle->coreNode()));
 }
 
@@ -666,7 +666,7 @@ JSValueRef WebFrame::jsWrapperForWorld(InjectedBundleRangeHandle* rangeHandle,
       m_coreFrame->script()->globalObject(world->coreWorld());
   ExecState* exec = globalObject->globalExec();
 
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
   return toRef(exec, toJS(exec, globalObject, rangeHandle->coreRange()));
 }
 
@@ -685,7 +685,7 @@ JSValueRef WebFrame::computedStyleIncludingVisitedInfo(JSObjectRef element) {
       CSSComputedStyleDeclaration::create(
           static_cast<JSElement*>(toJS(element))->impl(), true);
 
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
   return toRef(exec, toJS(exec, globalObject, style.get()));
 }
 

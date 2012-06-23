@@ -424,7 +424,7 @@ bool PluginView::dispatchNPEvent(NPEvent& event) {
     return false;
 
   PluginView::setCurrentPluginView(this);
-  JSC::JSLock::DropAllLocks dropAllLocks(JSDOMWindowBase::commonJSGlobalData());
+  JSC::JSLock::DropAllLocks dropAllLocks(JSC::SilenceAssertionsOnly);
   setCallingPlugin(true);
 
   bool accepted = m_plugin->pluginFuncs()->event(m_instance, &event);
@@ -991,7 +991,7 @@ void PluginView::setNPWindowIfNeeded() {
         window->windowGroup();
 
   PluginView::setCurrentPluginView(this);
-  JSC::JSLock::DropAllLocks dropAllLocks(JSDOMWindowBase::commonJSGlobalData());
+  JSC::JSLock::DropAllLocks dropAllLocks(JSC::SilenceAssertionsOnly);
   setCallingPlugin(true);
 
   // FIXME: Passing zoomFactor to setwindow make windowed plugin scale
@@ -1252,8 +1252,7 @@ bool PluginView::platformStart() {
 
   if (m_plugin->pluginFuncs()->getvalue) {
     PluginView::setCurrentPluginView(this);
-    JSC::JSLock::DropAllLocks dropAllLocks(
-        JSDOMWindowBase::commonJSGlobalData());
+    JSC::JSLock::DropAllLocks dropAllLocks(JSC::SilenceAssertionsOnly);
     setCallingPlugin(true);
     m_plugin->pluginFuncs()->getvalue(m_instance, NPPVpluginNeedsXEmbed,
                                       &m_needsXEmbed);
@@ -1340,7 +1339,7 @@ void PluginView::getWindowInfo(Vector<PluginWindowInfo>& windowList) {
   void* valPtr = 0;
 
   PluginView::setCurrentPluginView(this);
-  JSC::JSLock::DropAllLocks dropAllLocks(JSDOMWindowBase::commonJSGlobalData());
+  JSC::JSLock::DropAllLocks dropAllLocks(JSC::SilenceAssertionsOnly);
   setCallingPlugin(true);
   m_plugin->pluginFuncs()->getvalue(m_instance, NPPVpluginScreenWindow,
                                     &valPtr);

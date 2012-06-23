@@ -105,7 +105,7 @@ bool PluginView::dispatchNPEvent(NPEvent& event) {
     return false;
 
   PluginView::setCurrentPluginView(this);
-  JSC::JSLock::DropAllLocks dropAllLocks(JSDOMWindowBase::commonJSGlobalData());
+  JSC::JSLock::DropAllLocks dropAllLocks(JSC::SilenceAssertionsOnly);
   setCallingPlugin(true);
 
   bool accepted = !m_plugin->pluginFuncs()->event(m_instance, &event);
@@ -277,7 +277,7 @@ void PluginView::paint(GraphicsContext* context, const IntRect& rect) {
 }
 
 void PluginView::handleKeyboardEvent(KeyboardEvent* event) {
-  JSC::JSLock::DropAllLocks dropAllLocks(JSDOMWindowBase::commonJSGlobalData());
+  JSC::JSLock::DropAllLocks dropAllLocks(JSC::SilenceAssertionsOnly);
 
   if (!m_isStarted || m_status != PluginStatusLoadedSuccessfully)
     return;
@@ -422,7 +422,7 @@ static void setXCrossingEventSpecificFields(XEvent* xEvent,
 #endif
 
 void PluginView::handleMouseEvent(MouseEvent* event) {
-  JSC::JSLock::DropAllLocks dropAllLocks(JSDOMWindowBase::commonJSGlobalData());
+  JSC::JSLock::DropAllLocks dropAllLocks(JSC::SilenceAssertionsOnly);
 
   if (!m_isStarted || m_status != PluginStatusLoadedSuccessfully)
     return;
@@ -561,7 +561,7 @@ void PluginView::setNPWindowIfNeeded() {
   }
 
   PluginView::setCurrentPluginView(this);
-  JSC::JSLock::DropAllLocks dropAllLocks(JSDOMWindowBase::commonJSGlobalData());
+  JSC::JSLock::DropAllLocks dropAllLocks(JSC::SilenceAssertionsOnly);
   setCallingPlugin(true);
   m_plugin->pluginFuncs()->setwindow(m_instance, &m_npWindow);
   setCallingPlugin(false);
@@ -888,8 +888,7 @@ bool PluginView::platformStart() {
 #if defined(XP_UNIX)
   if (m_plugin->pluginFuncs()->getvalue) {
     PluginView::setCurrentPluginView(this);
-    JSC::JSLock::DropAllLocks dropAllLocks(
-        JSDOMWindowBase::commonJSGlobalData());
+    JSC::JSLock::DropAllLocks dropAllLocks(JSC::SilenceAssertionsOnly);
     setCallingPlugin(true);
     m_plugin->pluginFuncs()->getvalue(m_instance, NPPVpluginNeedsXEmbed,
                                       &m_needsXEmbed);

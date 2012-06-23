@@ -38,7 +38,7 @@ namespace JSC {
 bool checkSyntax(ExecState* exec,
                  const SourceCode& source,
                  JSValue* returnedException) {
-  JSLockHolder lock(exec);
+  JSLock lock(exec);
   ASSERT(exec->globalData().identifierTable ==
          wtfThreadData().currentIdentifierTable());
 
@@ -58,7 +58,7 @@ JSValue evaluate(ExecState* exec,
                  const SourceCode& source,
                  JSValue thisValue,
                  JSValue* returnedException) {
-  JSLockHolder lock(exec);
+  JSLock lock(exec);
   ASSERT(exec->globalData().identifierTable ==
          wtfThreadData().currentIdentifierTable());
   if (exec->globalData().isCollectorBusy())

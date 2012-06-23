@@ -319,14 +319,14 @@ EncodedJSValue JSC_HOST_CALL functionJSCStack(ExecState* exec) {
 }
 
 EncodedJSValue JSC_HOST_CALL functionGC(ExecState* exec) {
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
   exec->heap()->collectAllGarbage();
   return JSValue::encode(jsUndefined());
 }
 
 #ifndef NDEBUG
 EncodedJSValue JSC_HOST_CALL functionReleaseExecutableMemory(ExecState* exec) {
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
   exec->globalData().releaseExecutableMemory();
   return JSValue::encode(jsUndefined());
 }
@@ -721,9 +721,10 @@ static void parseArguments(int argc, char** argv, CommandLine& options) {
 }
 
 int jscmain(int argc, char** argv) {
+  JSLock lock(SilenceAssertionsOnly);
+
   RefPtr<JSGlobalData> globalData =
       JSGlobalData::create(ThreadStackTypeLarge, LargeHeap);
-  JSLockHolder lock(globalData.get());
 
   CommandLine options;
   parseArguments(argc, argv, options);

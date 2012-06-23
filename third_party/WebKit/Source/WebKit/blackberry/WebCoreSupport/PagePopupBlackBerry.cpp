@@ -115,12 +115,13 @@ static JSStaticFunction popUpExtensionStaticFunctions[] = {{0, 0, 0},
 static JSStaticValue popUpExtensionStaticValues[] = {{0, 0, 0, 0}};
 
 void PagePopupBlackBerry::installDomFunction(Frame* frame) {
+  JSC::JSLock lock(JSC::SilenceAssertionsOnly);
+
   JSDOMWindow* window = toJSDOMWindow(frame, mainThreadNormalWorld());
   ASSERT(window);
 
   JSC::ExecState* exec = window->globalExec();
   ASSERT(exec);
-  JSC::JSLockHolder lock(exec);
 
   JSContextRef context = ::toRef(exec);
   JSObjectRef globalObject = JSContextGetGlobalObject(context);

@@ -438,7 +438,7 @@ JSObject* QtPixmapInstance::createPixmapRuntimeObject(
     ExecState* exec,
     PassRefPtr<RootObject> root,
     const QVariant& data) {
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
   RefPtr<QtPixmapInstance> instance =
       adoptRef(new QtPixmapInstance(root, data));
   return instance->createRuntimeObject(exec);

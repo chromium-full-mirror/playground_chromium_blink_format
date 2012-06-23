@@ -141,7 +141,7 @@ JSValue NPRuntimeObjectMap::convertNPVariantToJSValue(
 void NPRuntimeObjectMap::convertJSValueToNPVariant(ExecState* exec,
                                                    JSValue value,
                                                    NPVariant& variant) {
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
 
   VOID_TO_NPVARIANT(variant);
 
@@ -192,7 +192,7 @@ bool NPRuntimeObjectMap::evaluate(NPObject* npObject,
 
   ExecState* exec = globalObject->globalExec();
 
-  JSLockHolder lock(exec);
+  JSLock lock(SilenceAssertionsOnly);
   JSValue thisValue = getOrCreateJSObject(globalObject.get(), npObject);
 
   globalObject->globalData().timeoutChecker.start();
@@ -271,7 +271,7 @@ void NPRuntimeObjectMap::moveGlobalExceptionToExecState(ExecState* exec) {
     return;
 
   {
-    JSLockHolder lock(exec);
+    JSLock lock(SilenceAssertionsOnly);
     throwError(exec,
                createError(exec, stringToUString(globalExceptionString())));
   }

@@ -652,7 +652,7 @@ void DumpRenderTreeSupportGtk::gcCollectJavascriptObjectsOnAlternateThread(
 }
 
 unsigned long DumpRenderTreeSupportGtk::gcCountJavascriptObjects() {
-  JSC::JSLockHolder lock(JSDOMWindow::commonJSGlobalData());
+  JSC::JSLock lock(JSC::SilenceAssertionsOnly);
   return JSDOMWindow::commonJSGlobalData()->heap.objectCount();
 }
 
