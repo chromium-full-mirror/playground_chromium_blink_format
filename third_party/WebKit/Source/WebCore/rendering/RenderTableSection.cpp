@@ -1535,7 +1535,7 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
 
   recalcCellsIfNeeded();
 
-  LayoutRect hitTestRect = result.rectForPoint(pointInContainer.point());
+  LayoutRect hitTestRect = pointInContainer.boundingBox();
   hitTestRect.moveBy(-adjustedLocation);
 
   LayoutRect tableAlignedRect =

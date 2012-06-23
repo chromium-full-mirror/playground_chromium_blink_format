@@ -2718,7 +2718,7 @@ bool EventHandler::bestClickableNodeForTouchPoint(const IntPoint& touchCenter,
       hitTestPoint, /*allowShadowContent*/ false, /*ignoreClipping*/ false,
       DontHitTestScrollbars, hitType, touchRadius);
 
-  IntRect touchRect = result.rectForPoint(touchCenter);
+  IntRect touchRect(touchCenter - touchRadius, touchRadius + touchRadius);
   RefPtr<StaticHashSetNodeList> nodeList =
       StaticHashSetNodeList::adopt(result.rectBasedTestResult());
   return findBestClickableCandidate(targetNode, targetPoint, touchCenter,
@@ -2736,7 +2736,7 @@ bool EventHandler::bestZoomableAreaForTouchPoint(const IntPoint& touchCenter,
       hitTestPoint, /*allowShadowContent*/ false, /*ignoreClipping*/ false,
       DontHitTestScrollbars, hitType, touchRadius);
 
-  IntRect touchRect = result.rectForPoint(touchCenter);
+  IntRect touchRect(touchCenter - touchRadius, touchRadius + touchRadius);
   RefPtr<StaticHashSetNodeList> nodeList =
       StaticHashSetNodeList::adopt(result.rectBasedTestResult());
   return findBestZoomableArea(targetNode, targetArea, touchCenter, touchRect,
