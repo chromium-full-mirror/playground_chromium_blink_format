@@ -52,8 +52,7 @@ class NodeListsNodeData {
 
  public:
   template <typename StringType>
-  struct NodeListCacheMapEntryHash
-      : public WTF::PairHash<unsigned char, StringType> {
+  struct NodeListCacheMapEntryHash {
     static unsigned hash(const std::pair<unsigned char, StringType>& entry) {
       return DefaultHash<StringType>::Hash::hash(entry.second) + entry.first;
     }
