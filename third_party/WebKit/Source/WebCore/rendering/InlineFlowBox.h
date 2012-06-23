@@ -125,7 +125,7 @@ class InlineFlowBox : public InlineBox {
   virtual void attachLineBoxToRenderObject();
   virtual void removeLineBoxFromRenderObject();
 
-  virtual void clearTruncation();
+  virtual void clearTruncation() OVERRIDE;
 
   IntRect roundedFrameRect() const;
 
@@ -265,12 +265,13 @@ class InlineFlowBox : public InlineBox {
 
   virtual bool canAccommodateEllipsis(bool ltr,
                                       int blockEdge,
-                                      int ellipsisWidth);
+                                      int ellipsisWidth) const OVERRIDE;
   virtual float placeEllipsisBox(bool ltr,
                                  float blockLeftEdge,
                                  float blockRightEdge,
                                  float ellipsisWidth,
-                                 bool&);
+                                 float& truncatedWidth,
+                                 bool&) OVERRIDE;
 
   bool hasTextChildren() const { return m_hasTextChildren; }
   bool hasTextDescendants() const { return m_hasTextDescendants; }

@@ -165,7 +165,8 @@ class InlineTextBox : public InlineBox {
                                  float visibleLeftEdge,
                                  float visibleRightEdge,
                                  float ellipsisWidth,
-                                 bool& foundBox);
+                                 float& truncatedWidth,
+                                 bool& foundBox) OVERRIDE;
 
  public:
   virtual bool isLineBreak() const;

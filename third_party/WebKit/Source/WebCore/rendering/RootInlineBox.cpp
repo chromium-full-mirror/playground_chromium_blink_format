@@ -122,12 +122,12 @@ bool RootInlineBox::lineCanAccommodateEllipsis(bool ltr,
   return InlineFlowBox::canAccommodateEllipsis(ltr, blockEdge, ellipsisWidth);
 }
 
-void RootInlineBox::placeEllipsis(const AtomicString& ellipsisStr,
-                                  bool ltr,
-                                  float blockLeftEdge,
-                                  float blockRightEdge,
-                                  float ellipsisWidth,
-                                  InlineBox* markupBox) {
+float RootInlineBox::placeEllipsis(const AtomicString& ellipsisStr,
+                                   bool ltr,
+                                   float blockLeftEdge,
+                                   float blockRightEdge,
+                                   float ellipsisWidth,
+                                   InlineBox* markupBox) {
   // Create an ellipsis box.
   EllipsisBox* ellipsisBox = new (renderer()->renderArena()) EllipsisBox(
       renderer(), ellipsisStr, this,
@@ -142,7 +142,7 @@ void RootInlineBox::placeEllipsis(const AtomicString& ellipsisStr,
   // FIXME: Do we need an RTL version of this?
   if (ltr && (x() + logicalWidth() + ellipsisWidth) <= blockRightEdge) {
     ellipsisBox->setX(x() + logicalWidth());
-    return;
+    return logicalWidth() + ellipsisWidth;
   }
 
   // Now attempt to find the nearest glyph horizontally and place just to the
@@ -151,19 +151,26 @@ void RootInlineBox::placeEllipsis(const AtomicString& ellipsisStr,
   // not painting (as being
   // truncated).
   bool foundBox = false;
-  ellipsisBox->setX(placeEllipsisBox(ltr, blockLeftEdge, blockRightEdge,
-                                     ellipsisWidth, foundBox));
+  float truncatedWidth = 0;
+  float position = placeEllipsisBox(ltr, blockLeftEdge, blockRightEdge,
+                                    ellipsisWidth, truncatedWidth, foundBox);
+  ellipsisBox->setX(position);
+  return truncatedWidth;
 }
 
 float RootInlineBox::placeEllipsisBox(bool ltr,
                                       float blockLeftEdge,
                                       float blockRightEdge,
                                       float ellipsisWidth,
+                                      float& truncatedWidth,
                                       bool& foundBox) {
-  float result = InlineFlowBox::placeEllipsisBox(
-      ltr, blockLeftEdge, blockRightEdge, ellipsisWidth, foundBox);
-  if (result == -1)
+  float result =
+      InlineFlowBox::placeEllipsisBox(ltr, blockLeftEdge, blockRightEdge,
+                                      ellipsisWidth, truncatedWidth, foundBox);
+  if (result == -1) {
     result = ltr ? blockRightEdge - ellipsisWidth : blockLeftEdge;
+    truncatedWidth = blockRightEdge - blockLeftEdge;
+  }
   return result;
 }
 
@@ -263,6 +270,8 @@ void RootInlineBox::adjustPosition(float dx, float dy) {
   m_lineBottom += blockDirectionDelta;
   m_lineTopWithLeading += blockDirectionDelta;
   m_lineBottomWithLeading += blockDirectionDelta;
+  if (hasEllipsisBox())
+    ellipsisBox()->adjustPosition(dx, dy);
 }
 
 void RootInlineBox::childRemoved(InlineBox* box) {

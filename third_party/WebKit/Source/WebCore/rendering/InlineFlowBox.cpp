@@ -1740,7 +1740,7 @@ RenderObject::SelectionState InlineFlowBox::selectionState() {
 
 bool InlineFlowBox::canAccommodateEllipsis(bool ltr,
                                            int blockEdge,
-                                           int ellipsisWidth) {
+                                           int ellipsisWidth) const {
   for (InlineBox* box = firstChild(); box; box = box->nextOnLine()) {
     if (!box->canAccommodateEllipsis(ltr, blockEdge, ellipsisWidth))
       return false;
@@ -1752,6 +1752,7 @@ float InlineFlowBox::placeEllipsisBox(bool ltr,
                                       float blockLeftEdge,
                                       float blockRightEdge,
                                       float ellipsisWidth,
+                                      float& truncatedWidth,
                                       bool& foundBox) {
   float result = -1;
   // We iterate over all children, the foundBox variable tells us when we've
@@ -1769,8 +1770,9 @@ float InlineFlowBox::placeEllipsisBox(bool ltr,
   int visibleRightEdge = blockRightEdge;
 
   while (box) {
-    int currResult = box->placeEllipsisBox(
-        ltr, visibleLeftEdge, visibleRightEdge, ellipsisWidth, foundBox);
+    int currResult =
+        box->placeEllipsisBox(ltr, visibleLeftEdge, visibleRightEdge,
+                              ellipsisWidth, truncatedWidth, foundBox);
     if (currResult != -1 && result == -1)
       result = currResult;
 

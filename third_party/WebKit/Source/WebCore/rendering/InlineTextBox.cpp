@@ -241,6 +241,7 @@ float InlineTextBox::placeEllipsisBox(bool flowIsLTR,
                                       float visibleLeftEdge,
                                       float visibleRightEdge,
                                       float ellipsisWidth,
+                                      float& truncatedWidth,
                                       bool& foundBox) {
   if (foundBox) {
     m_truncation = cFullTruncation;
@@ -289,6 +290,7 @@ float InlineTextBox::placeEllipsisBox(bool flowIsLTR,
       // place the ellipsis at the min of our start
       // and the ellipsis edge.
       m_truncation = cFullTruncation;
+      truncatedWidth += ellipsisWidth;
       return min(ellipsisX, x());
     }
 
@@ -308,11 +310,13 @@ float InlineTextBox::placeEllipsisBox(bool flowIsLTR,
     // e.g. In the case of an LTR inline box truncated in an RTL flow then we
     // can
     // have a situation such as |Hello| -> |...He|
+    truncatedWidth += widthOfVisibleText + ellipsisWidth;
     if (flowIsLTR)
       return left() + widthOfVisibleText;
     else
       return right() - widthOfVisibleText - ellipsisWidth;
   }
+  truncatedWidth += logicalWidth();
   return -1;
 }
 

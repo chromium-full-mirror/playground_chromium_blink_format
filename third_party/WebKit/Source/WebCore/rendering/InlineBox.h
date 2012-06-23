@@ -84,6 +84,12 @@ class InlineBox {
   virtual bool isLineBreak() const { return false; }
 
   virtual void adjustPosition(float dx, float dy);
+  void adjustLogicalPosition(float deltaLogicalLeft, float deltaLogicalTop) {
+    if (isHorizontal())
+      adjustPosition(deltaLogicalLeft, deltaLogicalTop);
+    else
+      adjustPosition(deltaLogicalTop, deltaLogicalLeft);
+  }
   void adjustLineDirectionPosition(float delta) {
     if (isHorizontal())
       adjustPosition(delta, 0);
@@ -314,12 +320,13 @@ class InlineBox {
 
   virtual bool canAccommodateEllipsis(bool ltr,
                                       int blockEdge,
-                                      int ellipsisWidth);
+                                      int ellipsisWidth) const;
   // visibleLeftEdge, visibleRightEdge are in the parent's coordinate system.
   virtual float placeEllipsisBox(bool ltr,
                                  float visibleLeftEdge,
                                  float visibleRightEdge,
                                  float ellipsisWidth,
+                                 float& truncatedWidth,
                                  bool&);
 
 #ifndef NDEBUG
