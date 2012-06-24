@@ -34,14 +34,11 @@ namespace WebCore {
 using namespace HTMLNames;
 
 LabelsNodeList::LabelsNodeList(Node* forNode)
-    : DynamicSubtreeNodeList(forNode, RootedAtDocument) {
-  document()->registerDynamicSubtreeNodeList(this);
-}
+    : DynamicSubtreeNodeList(forNode, RootedAtDocument) {}
 
 LabelsNodeList::~LabelsNodeList() {
   ownerNode()->nodeLists()->removeCacheWithAtomicName(
       this, DynamicNodeList::LabelsNodeListType, starAtom);
-  document()->unregisterDynamicSubtreeNodeList(this);
 }
 
 bool LabelsNodeList::nodeMatches(Element* testNode) const {

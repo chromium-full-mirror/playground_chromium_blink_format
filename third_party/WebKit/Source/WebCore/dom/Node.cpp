@@ -495,9 +495,6 @@ OwnPtr<NodeRareData> Node::createRareData() {
 
 void Node::clearRareData() {
   ASSERT(hasRareData());
-  if (treeScope() && rareData()->nodeLists())
-    treeScope()->removeNodeListCache();
-
 #if ENABLE(MUTATION_OBSERVERS)
   ASSERT(!transientMutationObserverRegistry() ||
          transientMutationObserverRegistry()->isEmpty());
@@ -945,13 +942,13 @@ void Node::invalidateNodeListsCacheAfterAttributeChanged(
   // FIXME: Move the list of attributes each NodeList type cares about to be a
   // static on the
   // appropriate NodeList class. Then use those lists here and in
-  // invalidateCachesThatDependOnAttributes
+  // clearNodeListCaches
   // to only invalidate the cache types that depend on the attribute that
   // changed.
   // FIXME: Keep track of when we have no caches of a given type so that we can
   // avoid the for-loop
-  // below even if a related attribute changed (e.g. if we have no
-  // RadioNodeLists, we don't need
+  // in clearNodeListCaches even if a related attribute changed (e.g. if we have
+  // no RadioNodeLists, we don't need
   // to invalidate any caches when id attributes change.)
   if (attrName != classAttr
 #if ENABLE(MICRODATA)
@@ -962,41 +959,14 @@ void Node::invalidateNodeListsCacheAfterAttributeChanged(
       (attrName != idAttr || !attributeOwnerElement->isFormControlElement()))
     return;
 
-  document()->clearNodeListCaches();
-
-  if (!treeScope()->hasNodeListCaches())
-    return;
-
-  for (Node* node = this; node; node = node->parentNode()) {
-    ASSERT(this == node || !node->isAttributeNode());
-    if (!node->hasRareData())
-      continue;
-    NodeRareData* data = node->rareData();
-    if (!data->nodeLists())
-      continue;
-
-    data->nodeLists()->invalidateCaches(&attrName);
-  }
+  document()->clearNodeListCaches(&attrName);
 }
 
 void Node::invalidateNodeListsCacheAfterChildrenChanged() {
   if (hasRareData())
     rareData()->clearChildNodeListCache();
 
-  document()->clearNodeListCaches();
-
-  if (!treeScope()->hasNodeListCaches())
-    return;
-
-  for (Node* node = this; node; node = node->parentNode()) {
-    if (!node->hasRareData())
-      continue;
-    NodeRareData* data = node->rareData();
-    if (!data->nodeLists())
-      continue;
-
-    data->nodeLists()->invalidateCaches();
-  }
+  document()->clearNodeListCaches(0);
 }
 
 NodeListsNodeData* Node::nodeLists() {
@@ -1517,11 +1487,11 @@ PassRefPtr<NodeList> Node::getElementsByTagName(const AtomicString& localName) {
 
   if (document()->isHTMLDocument())
     return ensureRareData()
-        ->ensureNodeLists(this)
+        ->ensureNodeLists()
         ->addCacheWithAtomicName<HTMLTagNodeList>(
             this, DynamicNodeList::TagNodeListType, localName);
   return ensureRareData()
-      ->ensureNodeLists(this)
+      ->ensureNodeLists()
       ->addCacheWithAtomicName<TagNodeList>(
           this, DynamicNodeList::TagNodeListType, localName);
 }
@@ -1535,28 +1505,26 @@ PassRefPtr<NodeList> Node::getElementsByTagNameNS(
   if (namespaceURI == starAtom)
     return getElementsByTagName(localName);
 
-  return ensureRareData()->ensureNodeLists(this)->addCacheWithQualifiedName(
+  return ensureRareData()->ensureNodeLists()->addCacheWithQualifiedName(
       this, namespaceURI.isEmpty() ? nullAtom : namespaceURI, localName);
 }
 
 PassRefPtr<NodeList> Node::getElementsByName(const String& elementName) {
   return ensureRareData()
-      ->ensureNodeLists(this)
+      ->ensureNodeLists()
       ->addCacheWithAtomicName<NameNodeList>(
           this, DynamicNodeList::NameNodeListType, elementName);
 }
 
 PassRefPtr<NodeList> Node::getElementsByClassName(const String& classNames) {
-  return ensureRareData()
-      ->ensureNodeLists(this)
-      ->addCacheWithName<ClassNodeList>(
-          this, DynamicNodeList::ClassNodeListType, classNames);
+  return ensureRareData()->ensureNodeLists()->addCacheWithName<ClassNodeList>(
+      this, DynamicNodeList::ClassNodeListType, classNames);
 }
 
 PassRefPtr<RadioNodeList> Node::radioNodeList(const AtomicString& name) {
   ASSERT(hasTagName(formTag) || hasTagName(fieldsetTag));
   return ensureRareData()
-      ->ensureNodeLists(this)
+      ->ensureNodeLists()
       ->addCacheWithAtomicName<RadioNodeList>(
           this, DynamicNodeList::RadioNodeListType, name);
 }
@@ -2258,32 +2226,6 @@ void Node::showTreeForThisAcrossFrame() const {
 
 // --------
 
-void NodeListsNodeData::invalidateCaches(const QualifiedName* attrName) {
-  NodeListAtomicNameCacheMap::const_iterator atomicNameCacheEnd =
-      m_atomicNameCaches.end();
-  for (NodeListAtomicNameCacheMap::const_iterator it =
-           m_atomicNameCaches.begin();
-       it != atomicNameCacheEnd; ++it) {
-    if (!attrName || it->second->shouldInvalidateOnAttributeChange())
-      it->second->invalidateCache();
-  }
-
-  NodeListNameCacheMap::const_iterator nameCacheEnd = m_nameCaches.end();
-  for (NodeListNameCacheMap::const_iterator it = m_nameCaches.begin();
-       it != nameCacheEnd; ++it) {
-    if (!attrName || it->second->shouldInvalidateOnAttributeChange())
-      it->second->invalidateCache();
-  }
-
-  if (!attrName)
-    return;
-
-  TagNodeListCacheNS::iterator tagCacheEnd = m_tagNodeListCacheNS.end();
-  for (TagNodeListCacheNS::iterator it = m_tagNodeListCacheNS.begin();
-       it != tagCacheEnd; ++it)
-    it->second->invalidateCache();
-}
-
 void Node::getSubresourceURLs(ListHashSet<KURL>& urls) const {
   addSubresourceAttributeURLs(urls);
 }
@@ -2817,11 +2759,8 @@ HTMLPropertiesCollection* Node::properties() {
 }
 #endif
 
-void NodeRareData::createNodeLists(Node* node) {
-  ASSERT(node);
+void NodeRareData::createNodeLists() {
   setNodeLists(NodeListsNodeData::create());
-  if (TreeScope* treeScope = node->treeScope())
-    treeScope->addNodeListCache();
 }
 
 void NodeRareData::clearChildNodeListCache() {
