@@ -3830,7 +3830,7 @@ void StyleResolver::resolveVariables(
   // property validation lives inside the parser so we do it there.
   RefPtr<StylePropertySet> resultSet = StylePropertySet::create();
   if (!CSSParser::parseValue(resultSet.get(), id, expression.second, false,
-                             CSSStrictMode, 0))
+                             document()))
     return;  // expression failed to parse.
 
   for (unsigned i = 0; i < resultSet->propertyCount(); i++) {
