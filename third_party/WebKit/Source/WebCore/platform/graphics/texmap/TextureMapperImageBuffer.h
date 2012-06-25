@@ -80,9 +80,6 @@ class TextureMapperImageBuffer : public TextureMapper {
   virtual PassRefPtr<BitmapTexture> createTexture() OVERRIDE {
     return BitmapTextureImageBuffer::create();
   }
-  virtual AccelerationMode accelerationMode() const OVERRIDE {
-    return SoftwareMode;
-  }
 
   inline GraphicsContext* currentContext() {
     return m_currentSurface
@@ -92,6 +89,7 @@ class TextureMapperImageBuffer : public TextureMapper {
   }
 
  private:
+  TextureMapperImageBuffer() : TextureMapper(SoftwareMode) {}
   RefPtr<BitmapTexture> m_currentSurface;
 };
 }

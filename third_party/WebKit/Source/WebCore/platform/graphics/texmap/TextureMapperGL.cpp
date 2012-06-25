@@ -216,7 +216,9 @@ BitmapTextureGL* toBitmapTextureGL(BitmapTexture* texture) {
 }
 
 TextureMapperGL::TextureMapperGL()
-    : m_data(new TextureMapperGLData), m_context(0) {}
+    : TextureMapper(OpenGLMode),
+      m_data(new TextureMapperGLData),
+      m_context(0) {}
 
 TextureMapperGL::ClipStack& TextureMapperGL::clipStack() {
   return data().currentSurface

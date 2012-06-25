@@ -157,7 +157,7 @@ class TextureMapper {
     return m_interpolationQuality;
   }
   TextDrawingModeFlags textDrawingMode() const { return m_textDrawingMode; }
-  virtual AccelerationMode accelerationMode() const = 0;
+  AccelerationMode accelerationMode() const { return m_accelerationMode; }
 
   virtual void beginPainting(PaintFlags flags = 0) {}
   virtual void endPainting() {}
@@ -168,9 +168,10 @@ class TextureMapper {
   virtual PassRefPtr<BitmapTexture> acquireTextureFromPool(const IntSize&);
 
  protected:
-  TextureMapper()
+  TextureMapper(AccelerationMode accelerationMode)
       : m_interpolationQuality(InterpolationDefault),
-        m_textDrawingMode(TextModeFill) {}
+        m_textDrawingMode(TextModeFill),
+        m_accelerationMode(accelerationMode) {}
 
  private:
 #if USE(TEXTURE_MAPPER_GL)
@@ -184,6 +185,7 @@ class TextureMapper {
   TextDrawingModeFlags m_textDrawingMode;
   Vector<RefPtr<BitmapTexture>> m_texturePool;
   GraphicsContext* m_context;
+  AccelerationMode m_accelerationMode;
 };
 }
 
