@@ -236,6 +236,12 @@ class BLACKBERRY_EXPORT WebPageClient {
   virtual void resetBackForwardList(unsigned listSize,
                                     unsigned currentIndex) = 0;
 
+  virtual void openPopupList(bool multiple,
+                             int size,
+                             const ScopeArray<WebString>& labels,
+                             const bool* enableds,
+                             const int* itemType,
+                             const bool* selecteds) = 0;
   virtual void openDateTimePopup(int type,
                                  const WebString& value,
                                  const WebString& min,
@@ -382,7 +388,7 @@ class BLACKBERRY_EXPORT WebPageClient {
   virtual void clearCache() = 0;
 
   virtual bool hasKeyboardFocus() = 0;
-  virtual void createPopupWebView(const Platform::IntRect& webViewRect) = 0;
+  virtual bool createPopupWebView(const Platform::IntRect&) = 0;
   virtual void closePopupWebView() = 0;
 };
 }  // namespace WebKit

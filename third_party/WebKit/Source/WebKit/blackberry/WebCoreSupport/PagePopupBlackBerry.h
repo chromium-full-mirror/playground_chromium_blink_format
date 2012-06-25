@@ -42,7 +42,7 @@ class PagePopupBlackBerry : public PagePopup {
                       const IntRect&);
   ~PagePopupBlackBerry();
 
-  void sendCreatePopupWebViewRequest();
+  bool sendCreatePopupWebViewRequest();
   bool init(BlackBerry::WebKit::WebPage*);
   void closePopup();
   void installDomFunction(Frame*);

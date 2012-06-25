@@ -57,8 +57,8 @@ PagePopupBlackBerry::PagePopupBlackBerry(
 
 PagePopupBlackBerry::~PagePopupBlackBerry() {}
 
-void PagePopupBlackBerry::sendCreatePopupWebViewRequest() {
-  m_webPagePrivate->client()->createPopupWebView(m_rect);
+bool PagePopupBlackBerry::sendCreatePopupWebViewRequest() {
+  return m_webPagePrivate->client()->createPopupWebView(m_rect);
 }
 
 bool PagePopupBlackBerry::init(WebPage* webpage) {
