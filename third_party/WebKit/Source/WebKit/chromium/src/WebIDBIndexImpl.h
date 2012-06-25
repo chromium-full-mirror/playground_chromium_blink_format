@@ -45,11 +45,6 @@ class WebIDBIndexImpl : public WebIDBIndex {
   WebIDBIndexImpl(WTF::PassRefPtr<WebCore::IDBIndexBackendInterface>);
   virtual ~WebIDBIndexImpl();
 
-  virtual WebString name() const;
-  virtual WebIDBKeyPath keyPath() const;
-  virtual bool unique() const;
-  virtual bool multiEntry() const;
-
   virtual void openObjectCursor(const WebIDBKeyRange&,
                                 unsigned short direction,
                                 WebIDBCallbacks*,

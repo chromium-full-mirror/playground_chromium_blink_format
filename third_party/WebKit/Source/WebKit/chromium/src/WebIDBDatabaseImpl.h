@@ -53,9 +53,6 @@ class WebIDBDatabaseImpl : public WebIDBDatabase {
   virtual ~WebIDBDatabaseImpl();
 
   virtual WebIDBMetadata metadata() const;
-  virtual WebString name() const;
-  virtual WebString version() const;
-  virtual WebDOMStringList objectStoreNames() const;
 
   virtual WebIDBObjectStore* createObjectStore(const WebString& name,
                                                const WebIDBKeyPath&,

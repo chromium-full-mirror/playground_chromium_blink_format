@@ -72,10 +72,6 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   void setId(int64_t id) { m_id = id; }
 
   virtual IDBObjectStoreMetadata metadata() const;
-  virtual String name() const { return m_name; }
-  virtual IDBKeyPath keyPath() const { return m_keyPath; }
-  virtual PassRefPtr<DOMStringList> indexNames() const;
-  virtual bool autoIncrement() const { return m_autoIncrement; }
 
   virtual void get(PassRefPtr<IDBKeyRange>,
                    PassRefPtr<IDBCallbacks>,
@@ -122,6 +118,10 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                             int64_t databaseId,
                             int64_t objectStoreId,
                             PassRefPtr<IDBIndexBackendImpl>);
+
+  const String& name() { return m_name; }
+  const IDBKeyPath& keyPath() const { return m_keyPath; }
+  const bool& autoIncrement() const { return m_autoIncrement; }
 
  private:
   IDBObjectStoreBackendImpl(const IDBDatabaseBackendImpl*,

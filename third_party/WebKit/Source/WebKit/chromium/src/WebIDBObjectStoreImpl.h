@@ -48,11 +48,6 @@ class WebIDBObjectStoreImpl : public WebIDBObjectStore {
       WTF::PassRefPtr<WebCore::IDBObjectStoreBackendInterface>);
   ~WebIDBObjectStoreImpl();
 
-  WebString name() const;
-  WebIDBKeyPath keyPath() const;
-  WebDOMStringList indexNames() const;
-  bool autoIncrement() const;
-
   void get(const WebIDBKeyRange&,
            WebIDBCallbacks*,
            const WebIDBTransaction&,
