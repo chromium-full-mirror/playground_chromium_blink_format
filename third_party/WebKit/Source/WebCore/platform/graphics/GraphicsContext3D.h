@@ -570,58 +570,58 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
   // return the suggested GL error indicating the cause of the failure:
   //   INVALID_VALUE if width/height is negative or overflow happens.
   //   INVALID_ENUM if format/type is illegal.
-  GC3Denum computeImageSizeInBytes(GC3Denum format,
-                                   GC3Denum type,
-                                   GC3Dsizei width,
-                                   GC3Dsizei height,
-                                   GC3Dint alignment,
-                                   unsigned int* imageSizeInBytes,
-                                   unsigned int* paddingInBytes);
+  static GC3Denum computeImageSizeInBytes(GC3Denum format,
+                                          GC3Denum type,
+                                          GC3Dsizei width,
+                                          GC3Dsizei height,
+                                          GC3Dint alignment,
+                                          unsigned int* imageSizeInBytes,
+                                          unsigned int* paddingInBytes);
 
   // Extracts the contents of the given Image into the passed Vector,
   // packing the pixel data according to the given format and type,
   // and obeying the flipY, premultiplyAlpha, and ignoreGammaAndColorProfile
   // flags. Returns true upon success.
-  bool extractImageData(Image* image,
-                        GC3Denum format,
-                        GC3Denum type,
-                        bool flipY,
-                        bool premultiplyAlpha,
-                        bool ignoreGammaAndColorProfile,
-                        Vector<uint8_t>& data);
+  static bool extractImageData(Image*,
+                               GC3Denum format,
+                               GC3Denum type,
+                               bool flipY,
+                               bool premultiplyAlpha,
+                               bool ignoreGammaAndColorProfile,
+                               Vector<uint8_t>& data);
 
   // Extracts the contents of the given ImageData into the passed Vector,
   // packing the pixel data according to the given format and type,
   // and obeying the flipY and premultiplyAlpha flags. Returns true
   // upon success.
-  bool extractImageData(ImageData*,
-                        GC3Denum format,
-                        GC3Denum type,
-                        bool flipY,
-                        bool premultiplyAlpha,
-                        Vector<uint8_t>& data);
+  static bool extractImageData(ImageData*,
+                               GC3Denum format,
+                               GC3Denum type,
+                               bool flipY,
+                               bool premultiplyAlpha,
+                               Vector<uint8_t>& data);
 
   // Helper function which extracts the user-supplied texture
   // data, applying the flipY and premultiplyAlpha parameters.
   // If the data is not tightly packed according to the passed
   // unpackAlignment, the output data will be tightly packed.
   // Returns true if successful, false if any error occurred.
-  bool extractTextureData(unsigned int width,
-                          unsigned int height,
-                          GC3Denum format,
-                          GC3Denum type,
-                          unsigned int unpackAlignment,
-                          bool flipY,
-                          bool premultiplyAlpha,
-                          const void* pixels,
-                          Vector<uint8_t>& data);
+  static bool extractTextureData(unsigned int width,
+                                 unsigned int height,
+                                 GC3Denum format,
+                                 GC3Denum type,
+                                 unsigned int unpackAlignment,
+                                 bool flipY,
+                                 bool premultiplyAlpha,
+                                 const void* pixels,
+                                 Vector<uint8_t>& data);
 
   // Flips the given image data vertically, in-place.
-  void flipVertically(void* imageData,
-                      unsigned int width,
-                      unsigned int height,
-                      unsigned int bytesPerPixel,
-                      unsigned int unpackAlignment);
+  static void flipVertically(void* imageData,
+                             unsigned int width,
+                             unsigned int height,
+                             unsigned int bytesPerPixel,
+                             unsigned int unpackAlignment);
 
   // Attempt to enumerate all possible native image formats to
   // reduce the amount of temporary allocations during texture
@@ -1042,12 +1042,12 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
   //
   // No vertical flip of the image data is performed by this
   // method.
-  bool getImageData(Image* image,
-                    GC3Denum format,
-                    GC3Denum type,
-                    bool premultiplyAlpha,
-                    bool ignoreGammaAndColorProfile,
-                    Vector<uint8_t>& outputVector);
+  static bool getImageData(Image*,
+                           GC3Denum format,
+                           GC3Denum type,
+                           bool premultiplyAlpha,
+                           bool ignoreGammaAndColorProfile,
+                           Vector<uint8_t>& outputVector);
 
   // Possible alpha operations that may need to occur during
   // pixel packing. FIXME: kAlphaDoUnmultiply is lossy and must
@@ -1063,15 +1063,15 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
   // A sourceUnpackAlignment of zero indicates that the source
   // data is tightly packed. Non-zero values may take a slow path.
   // Destination data will have no gaps between rows.
-  bool packPixels(const uint8_t* sourceData,
-                  SourceDataFormat sourceDataFormat,
-                  unsigned int width,
-                  unsigned int height,
-                  unsigned int sourceUnpackAlignment,
-                  unsigned int destinationFormat,
-                  unsigned int destinationType,
-                  AlphaOp alphaOp,
-                  void* destinationData);
+  static bool packPixels(const uint8_t* sourceData,
+                         SourceDataFormat sourceDataFormat,
+                         unsigned int width,
+                         unsigned int height,
+                         unsigned int sourceUnpackAlignment,
+                         unsigned int destinationFormat,
+                         unsigned int destinationType,
+                         AlphaOp alphaOp,
+                         void* destinationData);
 
 #if PLATFORM(MAC) || PLATFORM(GTK) || PLATFORM(QT) || PLATFORM(EFL)
   // Take into account the user's requested context creation attributes,
