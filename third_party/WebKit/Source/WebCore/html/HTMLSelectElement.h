@@ -175,6 +175,9 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
   bool platformHandleKeydownEvent(KeyboardEvent*);
   void listBoxDefaultEventHandler(Event*);
   void setOptionsChangedOnRenderer();
+  size_t searchOptionsForValue(const String&,
+                               size_t listIndexStart,
+                               size_t listIndexEnd) const;
 
   enum SkipDirection { SkipBackwards = -1, SkipForwards = 1 };
   int nextValidIndex(int listIndex, SkipDirection, int skip) const;

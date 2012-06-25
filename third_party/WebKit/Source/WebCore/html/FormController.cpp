@@ -76,7 +76,7 @@ static String formStateSignature() {
   // attribute value of a form control. The following string literal should
   // contain some characters which are rarely used for name attribute values.
   DEFINE_STATIC_LOCAL(String, signature,
-                      ("\n\r?% WebKit serialized form state version 2 \n\r=&"));
+                      ("\n\r?% WebKit serialized form state version 3 \n\r=&"));
   return signature;
 }
 
