@@ -53,6 +53,8 @@ class MHTMLArchive : public Archive {
   // other browsers.
   static PassRefPtr<SharedBuffer> generateMHTMLDataUsingBinaryEncoding(Page*);
 
+  virtual ~MHTMLArchive();
+
  private:
   static PassRefPtr<SharedBuffer> generateMHTMLData(Page*,
                                                     bool useBinaryEncoding);

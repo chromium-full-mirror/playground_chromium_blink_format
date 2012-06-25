@@ -65,7 +65,11 @@ class Archive : public RefCounted<Archive> {
     m_subframeArchives.append(subframeArchive);
   }
 
+  void clearAllSubframeArchives();
+
  private:
+  void clearAllSubframeArchivesImpl(Vector<RefPtr<Archive>>* clearedArchives);
+
   RefPtr<ArchiveResource> m_mainResource;
   Vector<RefPtr<ArchiveResource>> m_subresources;
   Vector<RefPtr<Archive>> m_subframeArchives;
