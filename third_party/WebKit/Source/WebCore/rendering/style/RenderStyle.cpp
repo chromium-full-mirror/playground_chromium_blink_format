@@ -518,6 +518,8 @@ StyleDifference RenderStyle::diff(
         ||
         rareInheritedData->m_imageResolutionSource !=
             other->rareInheritedData->m_imageResolutionSource ||
+        rareInheritedData->m_imageResolutionSnap !=
+            other->rareInheritedData->m_imageResolutionSnap ||
         rareInheritedData->m_imageResolution !=
             other->rareInheritedData->m_imageResolution
 #endif

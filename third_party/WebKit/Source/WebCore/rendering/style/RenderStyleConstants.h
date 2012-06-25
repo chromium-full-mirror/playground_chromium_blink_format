@@ -565,6 +565,11 @@ enum ImageResolutionSource {
   ImageResolutionFromImage
 };
 
+enum ImageResolutionSnap {
+  ImageResolutionNoSnap = 0,
+  ImageResolutionSnapPixels
+};
+
 enum Order { LogicalOrder = 0, VisualOrder };
 
 enum RegionOverflow { AutoRegionOverflow, BreakRegionOverflow };

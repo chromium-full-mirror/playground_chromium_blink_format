@@ -7386,12 +7386,16 @@ PassRefPtr<CSSValue> CSSParser::parseImageResolution(
   RefPtr<CSSValueList> list = CSSValueList::createSpaceSeparated();
   bool haveResolution = false;
   bool haveFromImage = false;
+  bool haveSnap = false;
 
   CSSParserValue* value = valueList->current();
   while (value) {
     if (!haveFromImage && value->id == CSSValueFromImage) {
       list->append(cssValuePool().createIdentifierValue(value->id));
       haveFromImage = true;
+    } else if (!haveSnap && value->id == CSSValueSnap) {
+      list->append(cssValuePool().createIdentifierValue(value->id));
+      haveSnap = true;
     } else if (!haveResolution && validUnit(value, FResolution | FNonNeg) &&
                value->fValue > 0) {
       list->append(createPrimitiveNumericValue(value));
@@ -7401,6 +7405,8 @@ PassRefPtr<CSSValue> CSSParser::parseImageResolution(
     value = m_valueList->next();
   }
   if (!list->length())
+    return 0;
+  if (!haveFromImage && !haveResolution)
     return 0;
   return list;
 }
