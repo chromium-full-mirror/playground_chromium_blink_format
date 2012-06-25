@@ -510,8 +510,6 @@ class Editor : public FrameDestructionObserver {
   void pasteAsPlainTextWithPasteboard(Pasteboard*);
   void pasteWithPasteboard(Pasteboard*, bool allowPlainText);
 
-  enum RevealExtentOption { RevealExtent, DoNotRevealExtent };
-
   void revealSelectionAfterEditingOperation(
       const ScrollAlignment& = ScrollAlignment::alignCenterIfNeeded,
       RevealExtentOption = DoNotRevealExtent);

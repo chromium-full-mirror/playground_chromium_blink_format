@@ -329,7 +329,7 @@ void FrameSelection::setSelection(const VisibleSelection& newSelection,
                       ? ScrollAlignment::alignTopAlways
                       : ScrollAlignment::alignToEdgeIfNeeded;
 
-    revealSelection(alignment, true);
+    revealSelection(alignment, RevealExtent);
   }
 
   notifyAccessibilityForSelectionChange();
@@ -2108,7 +2108,7 @@ HTMLFormElement* FrameSelection::currentForm() const {
 }
 
 void FrameSelection::revealSelection(const ScrollAlignment& alignment,
-                                     bool revealExtent) {
+                                     RevealExtentOption revealExtentOption) {
   LayoutRect rect;
 
   switch (selectionType()) {
@@ -2118,8 +2118,9 @@ void FrameSelection::revealSelection(const ScrollAlignment& alignment,
       rect = absoluteCaretBounds();
       break;
     case VisibleSelection::RangeSelection:
-      rect = revealExtent ? VisiblePosition(extent()).absoluteCaretBounds()
-                          : enclosingIntRect(bounds(false));
+      rect = revealExtentOption == RevealExtent
+                 ? VisiblePosition(extent()).absoluteCaretBounds()
+                 : enclosingIntRect(bounds(false));
       break;
   }
 
