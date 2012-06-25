@@ -113,6 +113,8 @@ class WebThemeEngineDRTWin : public WebKit::WebThemeEngine {
                                 const WebKit::WebRect& valueRect,
                                 bool determinate,
                                 double time);
+
+  virtual WebKit::WebSize getSize(int part);
 };
 
 #endif  // WebThemeEngineDRTWin_h

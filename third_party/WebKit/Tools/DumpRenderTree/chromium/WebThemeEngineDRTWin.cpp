@@ -775,3 +775,7 @@ void WebThemeEngineDRTWin::paintProgressBar(WebKit::WebCanvas* canvas,
                   : WebThemeControlDRTWin::IndeterminateState;
   drawProgressBar(canvas, ctype, cstate, barRect, valueRect);
 }
+
+WebKit::WebSize WebThemeEngineDRTWin::getSize(int part) {
+  return WebKit::WebSize();
+}
