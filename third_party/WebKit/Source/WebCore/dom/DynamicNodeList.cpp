@@ -28,9 +28,7 @@
 
 namespace WebCore {
 
-DynamicSubtreeNodeList::~DynamicSubtreeNodeList() {
-  document()->unregisterDynamicSubtreeNodeList(this);
-}
+DynamicSubtreeNodeList::~DynamicSubtreeNodeList() {}
 
 unsigned DynamicSubtreeNodeList::length() const {
   if (m_caches.isLengthCacheValid)

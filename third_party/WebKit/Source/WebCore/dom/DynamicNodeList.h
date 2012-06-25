@@ -125,9 +125,7 @@ class DynamicSubtreeNodeList : public DynamicNodeList {
   DynamicSubtreeNodeList(PassRefPtr<Node> node,
                          RootType rootType = RootedAtNode,
                          InvalidationType invalidationType = AlwaysInvalidate)
-      : DynamicNodeList(node, rootType, invalidationType) {
-    document()->registerDynamicSubtreeNodeList(this);
-  }
+      : DynamicNodeList(node, rootType, invalidationType) {}
 
  private:
   Node* itemForwardsFromCurrent(Node* start,

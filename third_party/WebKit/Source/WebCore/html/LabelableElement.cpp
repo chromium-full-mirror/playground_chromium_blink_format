@@ -44,7 +44,7 @@ PassRefPtr<NodeList> LabelableElement::labels() {
     return 0;
 
   return Node::ensureRareData()
-      ->ensureNodeLists()
+      ->ensureNodeLists(this)
       ->addCacheWithAtomicName<LabelsNodeList>(
           this, DynamicNodeList::LabelsNodeListType, starAtom);
 }

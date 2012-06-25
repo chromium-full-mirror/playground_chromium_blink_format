@@ -59,7 +59,8 @@ void TreeScopeAdopter::moveTreeToNewScope(Node* root) const {
     NodeRareData* rareData =
         node->setTreeScope(newDocument == m_newScope ? 0 : m_newScope);
     if (rareData && rareData->nodeLists())
-      rareData->nodeLists()->adoptTreeScope(oldDocument, newDocument);
+      rareData->nodeLists()->adoptTreeScope(m_oldScope, m_newScope, oldDocument,
+                                            newDocument);
 
     if (willMoveToNewDocument)
       moveNodeToNewDocument(node, oldDocument, newDocument);
