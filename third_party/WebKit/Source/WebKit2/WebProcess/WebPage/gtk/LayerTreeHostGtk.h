@@ -83,7 +83,6 @@ class LayerTreeHostGtk : public LayerTreeHost, WebCore::GraphicsLayerClient {
                              const WebCore::IntRect& clipRect);
   virtual bool showDebugBorders(const WebCore::GraphicsLayer*) const;
   virtual bool showRepaintCounter(const WebCore::GraphicsLayer*) const;
-  virtual float deviceScaleFactor() const;
   virtual void didCommitChangesForLayer(const WebCore::GraphicsLayer*) const {}
 
   void createPageOverlayLayer();
