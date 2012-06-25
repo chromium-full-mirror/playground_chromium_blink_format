@@ -185,15 +185,9 @@ CSSParserContext::CSSParserContext(CSSParserMode mode, const KURL& baseURL)
       isHTMLDocument(false),
       isCSSCustomFilterEnabled(false),
       isCSSRegionsEnabled(false),
-      isCSSGridLayoutEnabled(false)
-#if ENABLE(CSS_VARIABLES)
-      ,
-      isCSSVariablesEnabled(false)
-#endif
-      ,
+      isCSSGridLayoutEnabled(false),
       needsSiteSpecificQuirks(false),
-      enforcesCSSMIMETypeInNoQuirksMode(true) {
-}
+      enforcesCSSMIMETypeInNoQuirksMode(true) {}
 
 CSSParserContext::CSSParserContext(Document* document,
                                    const KURL& baseURL,
@@ -207,32 +201,21 @@ CSSParserContext::CSSParserContext(Document* document,
               ? document->settings()->isCSSCustomFilterEnabled()
               : false),
       isCSSRegionsEnabled(document->cssRegionsEnabled()),
-      isCSSGridLayoutEnabled(document->cssGridLayoutEnabled())
-#if ENABLE(CSS_VARIABLES)
-      ,
-      isCSSVariablesEnabled(document->settings()
-                                ? document->settings()->cssVariablesEnabled()
-                                : false)
-#endif
-      ,
+      isCSSGridLayoutEnabled(document->cssGridLayoutEnabled()),
       needsSiteSpecificQuirks(
           document->settings() ? document->settings()->needsSiteSpecificQuirks()
                                : false),
       enforcesCSSMIMETypeInNoQuirksMode(
           !document->settings() ||
-          document->settings()->enforceCSSMIMETypeInNoQuirksMode()) {
-}
+          document->settings()->enforceCSSMIMETypeInNoQuirksMode()) {}
 
 bool operator==(const CSSParserContext& a, const CSSParserContext& b) {
   return a.baseURL == b.baseURL && a.charset == b.charset && a.mode == b.mode &&
          a.isHTMLDocument == b.isHTMLDocument &&
          a.isCSSCustomFilterEnabled == b.isCSSCustomFilterEnabled &&
          a.isCSSRegionsEnabled == b.isCSSRegionsEnabled &&
-         a.isCSSGridLayoutEnabled == b.isCSSGridLayoutEnabled
-#if ENABLE(CSS_VARIABLES)
-         && a.isCSSVariablesEnabled == b.isCSSVariablesEnabled
-#endif
-         && a.needsSiteSpecificQuirks == b.needsSiteSpecificQuirks &&
+         a.isCSSGridLayoutEnabled == b.isCSSGridLayoutEnabled &&
+         a.needsSiteSpecificQuirks == b.needsSiteSpecificQuirks &&
          a.enforcesCSSMIMETypeInNoQuirksMode ==
              b.enforcesCSSMIMETypeInNoQuirksMode;
 }
@@ -1211,30 +1194,6 @@ PassRefPtr<CSSValueList> CSSParser::parseFontFaceValue(
   return static_pointer_cast<CSSValueList>(
       dummyStyle->getPropertyCSSValue(CSSPropertyFontFamily));
 }
-
-#if ENABLE(CSS_VARIABLES)
-bool CSSParser::parseValue(StylePropertySet* declaration,
-                           CSSPropertyID propertyID,
-                           const String& string,
-                           bool important,
-                           Document* document) {
-  ASSERT(!string.isEmpty());
-
-  CSSParserContext context(document);
-
-  if (parseSimpleLengthValue(declaration, propertyID, string, important,
-                             context.mode))
-    return true;
-  if (parseColorValue(declaration, propertyID, string, important, context.mode))
-    return true;
-  if (parseKeywordValue(declaration, propertyID, string, important, context))
-    return true;
-
-  CSSParser parser(context);
-  return parser.parseValue(declaration, propertyID, string, important,
-                           static_cast<StyleSheetContents*>(0));
-}
-#endif
 
 bool CSSParser::parseValue(StylePropertySet* declaration,
                            CSSPropertyID propertyID,
@@ -3310,10 +3269,6 @@ bool CSSParser::parseFillShorthand(CSSPropertyID propId,
 }
 
 #if ENABLE(CSS_VARIABLES)
-bool CSSParser::cssVariablesEnabled() const {
-  return m_context.isCSSVariablesEnabled;
-}
-
 void CSSParser::storeVariableDeclaration(const CSSParserString& name,
                                          PassOwnPtr<CSSParserValueList> value,
                                          bool important) {
@@ -9230,8 +9185,7 @@ inline void CSSParser::detectDashToken(int length) {
              isEqualToCSSIdentifier(name + 1, "webkit-ma"))
       m_token = MAXFUNCTION;
 #if ENABLE(CSS_VARIABLES)
-    else if (cssVariablesEnabled() &&
-             isASCIIAlphaCaselessEqual(name[10], 'r') &&
+    else if (isASCIIAlphaCaselessEqual(name[10], 'r') &&
              isEqualToCSSIdentifier(name + 1, "webkit-va"))
       m_token = VARFUNCTION;
 #endif
@@ -9587,7 +9541,7 @@ restartAfterComment:
 
     case CharacterDash:
 #if ENABLE(CSS_VARIABLES)
-      if (cssVariablesEnabled() && m_currentCharacter[10] == '-' &&
+      if (m_currentCharacter[10] == '-' &&
           isEqualToCSSIdentifier(m_currentCharacter, "webkit-var") &&
           isIdentifierStartAfterDash(m_currentCharacter + 11)) {
         // handle variable declarations
