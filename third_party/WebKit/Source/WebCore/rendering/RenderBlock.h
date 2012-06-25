@@ -346,7 +346,7 @@ class RenderBlock : public RenderBox {
       const RenderObject* parent) const OVERRIDE;
 
   static bool shouldSkipCreatingRunsForObject(RenderObject* obj) {
-    return obj->isFloating() || (obj->isPositioned() &&
+    return obj->isFloating() || (obj->isOutOfFlowPositioned() &&
                                  !obj->style()->isOriginalDisplayInlineType() &&
                                  !obj->container()->isRenderInline());
   }

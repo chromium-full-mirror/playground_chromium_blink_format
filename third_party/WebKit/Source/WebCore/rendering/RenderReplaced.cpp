@@ -255,7 +255,7 @@ static inline bool hasAutoHeightOrContainingBlockWithAutoHeight(
   // explicitly (i.e., it depends
   // on content height), and this element is not absolutely positioned, the
   // value computes to 'auto'.
-  if (!logicalHeightLength.isPercent() || replaced->isPositioned() ||
+  if (!logicalHeightLength.isPercent() || replaced->isOutOfFlowPositioned() ||
       replaced->document()->inQuirksMode())
     return false;
 

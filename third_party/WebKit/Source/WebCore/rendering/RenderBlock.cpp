@@ -182,11 +182,12 @@ RenderBlock::MarginInfo::MarginInfo(RenderBlock* block,
   // we're positioned, floating, a table cell.
   RenderStyle* blockStyle = block->style();
   m_canCollapseWithChildren =
-      !block->isRenderView() && !block->isRoot() && !block->isPositioned() &&
-      !block->isFloating() && !block->isTableCell() &&
-      !block->hasOverflowClip() && !block->isInlineBlockOrInlineTable() &&
-      !block->isWritingModeRoot() && blockStyle->hasAutoColumnCount() &&
-      blockStyle->hasAutoColumnWidth() && !blockStyle->columnSpan();
+      !block->isRenderView() && !block->isRoot() &&
+      !block->isOutOfFlowPositioned() && !block->isFloating() &&
+      !block->isTableCell() && !block->hasOverflowClip() &&
+      !block->isInlineBlockOrInlineTable() && !block->isWritingModeRoot() &&
+      blockStyle->hasAutoColumnCount() && blockStyle->hasAutoColumnWidth() &&
+      !blockStyle->columnSpan();
 
   m_canCollapseMarginBeforeWithChildren =
       m_canCollapseWithChildren && !beforeBorderPadding &&
@@ -321,7 +322,7 @@ void RenderBlock::styleWillChange(StyleDifference diff,
                                   const RenderStyle* newStyle) {
   RenderStyle* oldStyle = style();
   s_canPropagateFloatIntoSibling =
-      oldStyle ? !isFloatingOrPositioned() && !avoidsFloats() : false;
+      oldStyle ? !isFloatingOrOutOfFlowPositioned() && !avoidsFloats() : false;
 
   setReplaced(newStyle->isDisplayInlineType());
 
@@ -353,7 +354,7 @@ void RenderBlock::styleWillChange(StyleDifference diff,
         toRenderBlock(cb)->removePositionedObjects(this);
     }
 
-    if (containsFloats() && !isFloating() && !isPositioned() &&
+    if (containsFloats() && !isFloating() && !isOutOfFlowPositioned() &&
         (newStyle->position() == AbsolutePosition ||
          newStyle->position() == FixedPosition))
       markAllDescendantsWithFloatsForLayout();
@@ -396,7 +397,7 @@ void RenderBlock::styleDidChange(StyleDifference diff,
   // sibling blocks that exist in our floating objects list. See bug 56299 and
   // 62875.
   bool canPropagateFloatIntoSibling =
-      !isFloatingOrPositioned() && !avoidsFloats();
+      !isFloatingOrOutOfFlowPositioned() && !avoidsFloats();
   if (diff == StyleDifferenceLayout && s_canPropagateFloatIntoSibling &&
       !canPropagateFloatIntoSibling && hasOverhangingFloats()) {
     RenderBlock* parentBlock = this;
@@ -474,7 +475,7 @@ void RenderBlock::addChildToContinuation(RenderObject* newChild,
       beforeChildParent = flow;
   }
 
-  if (newChild->isFloatingOrPositioned()) {
+  if (newChild->isFloatingOrOutOfFlowPositioned()) {
     beforeChildParent->addChildIgnoringContinuation(newChild, beforeChild);
     return;
   }
@@ -526,7 +527,7 @@ void RenderBlock::addChildToAnonymousColumnBlocks(RenderObject* newChild,
     beforeChildParent = toRenderBlock(lastChild());
 
   // If the new child is floating or positioned it can just go in that block.
-  if (newChild->isFloatingOrPositioned()) {
+  if (newChild->isFloatingOrOutOfFlowPositioned()) {
     beforeChildParent->addChildIgnoringAnonymousColumnBlocks(newChild,
                                                              beforeChild);
     return;
@@ -583,7 +584,7 @@ RenderBlock* RenderBlock::containingColumnsBlock(
     bool allowAnonymousColumnBlock) {
   RenderBlock* firstChildIgnoringAnonymousWrappers = 0;
   for (RenderObject* curr = this; curr; curr = curr->parent()) {
-    if (!curr->isRenderBlock() || curr->isFloatingOrPositioned() ||
+    if (!curr->isRenderBlock() || curr->isFloatingOrOutOfFlowPositioned() ||
         curr->isTableCell() || curr->isRoot() || curr->isRenderView() ||
         curr->hasOverflowClip() || curr->isInlineBlockOrInlineTable())
       return 0;
@@ -866,7 +867,7 @@ RenderBlock* RenderBlock::columnsBlockForSpanningElement(
   RenderBlock* columnsBlockAncestor = 0;
   if (!newChild->isText() && newChild->style()->columnSpan() &&
       !newChild->isBeforeOrAfterContent() &&
-      !newChild->isFloatingOrPositioned() && !newChild->isInline() &&
+      !newChild->isFloatingOrOutOfFlowPositioned() && !newChild->isInline() &&
       !isAnonymousColumnSpanBlock()) {
     columnsBlockAncestor = containingColumnsBlock(false);
     if (columnsBlockAncestor) {
@@ -1011,7 +1012,7 @@ void RenderBlock::addChildIgnoringAnonymousColumnBlocks(
   // inserted, we move all our
   // inline children into anonymous block boxes.
   if (childrenInline() && !newChild->isInline() &&
-      !newChild->isFloatingOrPositioned()) {
+      !newChild->isFloatingOrOutOfFlowPositioned()) {
     // This is a block with inline content. Wrap the inline content in anonymous
     // blocks.
     makeChildrenNonInline(beforeChild);
@@ -1023,7 +1024,8 @@ void RenderBlock::addChildIgnoringAnonymousColumnBlocks(
       ASSERT(beforeChild->parent() == this);
     }
   } else if (!childrenInline() &&
-             (newChild->isFloatingOrPositioned() || newChild->isInline())) {
+             (newChild->isFloatingOrOutOfFlowPositioned() ||
+              newChild->isInline())) {
     // If we're inserting an inline child but all of our children are blocks,
     // then we have to make sure
     // it is put into an anomyous block box. We try to use an existing anonymous
@@ -1097,7 +1099,8 @@ static void getInlineRun(RenderObject* start,
   RenderObject* curr = start;
   bool sawInline;
   do {
-    while (curr && !(curr->isInline() || curr->isFloatingOrPositioned()))
+    while (curr &&
+           !(curr->isInline() || curr->isFloatingOrOutOfFlowPositioned()))
       curr = curr->nextSibling();
 
     inlineRunStart = inlineRunEnd = curr;
@@ -1108,7 +1111,8 @@ static void getInlineRun(RenderObject* start,
     sawInline = curr->isInline();
 
     curr = curr->nextSibling();
-    while (curr && (curr->isInline() || curr->isFloatingOrPositioned()) &&
+    while (curr &&
+           (curr->isInline() || curr->isFloatingOrOutOfFlowPositioned()) &&
            (curr != boundary)) {
       inlineRunEnd = curr;
       if (curr->isInline())
@@ -1468,7 +1472,7 @@ bool RenderBlock::isSelfCollapsingBlock() const {
     // are also self-collapsing.
     for (RenderBox* child = firstChildBox(); child;
          child = child->nextSiblingBox()) {
-      if (child->isFloatingOrPositioned())
+      if (child->isFloatingOrOutOfFlowPositioned())
         continue;
       if (!child->isSelfCollapsingBlock())
         return false;
@@ -1720,7 +1724,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
       // us. We need to look for it.
       for (RenderObject* child = firstChild(); child;
            child = child->nextSibling()) {
-        if (child->isBlockFlow() && !child->isFloatingOrPositioned()) {
+        if (child->isBlockFlow() && !child->isFloatingOrOutOfFlowPositioned()) {
           RenderBlock* block = toRenderBlock(child);
           if (block->lowestFloatLogicalBottom() + block->logicalTop() >
               newHeight)
@@ -1879,7 +1883,7 @@ void RenderBlock::computeOverflow(LayoutUnit oldClientAfterEdge,
 void RenderBlock::addOverflowFromBlockChildren() {
   for (RenderBox* child = firstChildBox(); child;
        child = child->nextSiblingBox()) {
-    if (!child->isFloatingOrPositioned())
+    if (!child->isFloatingOrOutOfFlowPositioned())
       addOverflowFromChild(child);
   }
 }
@@ -1931,7 +1935,7 @@ void RenderBlock::addVisualOverflowFromTheme() {
 }
 
 bool RenderBlock::expandsToEncloseOverhangingFloats() const {
-  return isInlineBlockOrInlineTable() || isFloatingOrPositioned() ||
+  return isInlineBlockOrInlineTable() || isFloatingOrOutOfFlowPositioned() ||
          hasOverflowClip() ||
          (parent() && parent()->isDeprecatedFlexibleBox()) || hasColumns() ||
          isTableCell() || isTableCaption() || isFieldset() ||
@@ -2003,7 +2007,7 @@ bool RenderBlock::handleSpecialChild(RenderBox* child,
 
 bool RenderBlock::handlePositionedChild(RenderBox* child,
                                         const MarginInfo& marginInfo) {
-  if (child->isPositioned()) {
+  if (child->isOutOfFlowPositioned()) {
     child->containingBlock()->insertPositionedObject(child);
     adjustPositionedBlock(child, marginInfo);
     return true;
@@ -2124,7 +2128,7 @@ void RenderBlock::moveRunInUnderSiblingBlockIfNeeded(RenderObject* runIn) {
   if (curr->isRunIn() || (curr->firstChild() && curr->firstChild()->isRunIn()))
     return;
 
-  if (curr->isAnonymous() || curr->isFloatingOrPositioned())
+  if (curr->isAnonymous() || curr->isFloatingOrOutOfFlowPositioned())
     return;
 
   RenderBoxModelObject* oldRunIn = toRenderBoxModelObject(runIn);
@@ -2308,7 +2312,7 @@ LayoutUnit RenderBlock::collapseMargins(RenderBox* child,
   // or clear it anyway, so don't worry about any floating children it may
   // contain.
   RenderObject* prev = child->previousSibling();
-  if (prev && prev->isBlockFlow() && !prev->isFloatingOrPositioned()) {
+  if (prev && prev->isBlockFlow() && !prev->isFloatingOrOutOfFlowPositioned()) {
     RenderBlock* block = toRenderBlock(prev);
     if (block->containsFloats() &&
         block->lowestFloatLogicalBottom() > logicalTop)
@@ -2340,7 +2344,7 @@ LayoutUnit RenderBlock::clearFloatsIfNeeded(RenderBox* child,
     bool atBottomOfBlock = true;
     for (RenderBox* curr = child->nextSiblingBox(); curr && atBottomOfBlock;
          curr = curr->nextSiblingBox()) {
-      if (!curr->isFloatingOrPositioned())
+      if (!curr->isFloatingOrOutOfFlowPositioned())
         atBottomOfBlock = false;
     }
 
@@ -2814,7 +2818,7 @@ void RenderBlock::simplifiedNormalFlowLayout() {
     ListHashSet<RootInlineBox*> lineBoxes;
     for (InlineWalker walker(this); !walker.atEnd(); walker.advance()) {
       RenderObject* o = walker.current();
-      if (!o->isPositioned() && (o->isReplaced() || o->isFloating())) {
+      if (!o->isOutOfFlowPositioned() && (o->isReplaced() || o->isFloating())) {
         o->layoutIfNeeded();
         if (toRenderBox(o)->inlineBoxWrapper()) {
           RootInlineBox* box = toRenderBox(o)->inlineBoxWrapper()->root();
@@ -2835,7 +2839,7 @@ void RenderBlock::simplifiedNormalFlowLayout() {
     }
   } else {
     for (RenderBox* box = firstChildBox(); box; box = box->nextSiblingBox()) {
-      if (!box->isPositioned())
+      if (!box->isOutOfFlowPositioned())
         box->layoutIfNeeded();
     }
   }
@@ -3650,7 +3654,7 @@ bool RenderBlock::isSelectionRoot() const {
     return false;
 
   if (isBody() || isRoot() || hasOverflowClip() || isRelPositioned() ||
-      isFloatingOrPositioned() || isTableCell() ||
+      isFloatingOrOutOfFlowPositioned() || isTableCell() ||
       isInlineBlockOrInlineTable() || hasTransform() || hasReflection() ||
       hasMask() || isWritingModeRoot())
     return true;
@@ -3953,7 +3957,7 @@ GapRects RenderBlock::blockSelectionGaps(
     if (childState == SelectionBoth || childState == SelectionEnd)
       sawSelectionEnd = true;
 
-    if (curr->isFloatingOrPositioned())
+    if (curr->isFloatingOrOutOfFlowPositioned())
       continue;  // We must be a normal flow object in order to even be
                  // considered.
 
@@ -4974,7 +4978,7 @@ void RenderBlock::clearFloats() {
   // Inline blocks are covered by the isReplaced() check in the avoidFloats
   // method.
   if (avoidsFloats() || isRoot() || isRenderView() ||
-      isFloatingOrPositioned() || isTableCell()) {
+      isFloatingOrOutOfFlowPositioned() || isTableCell()) {
     if (m_floatingObjects) {
       deleteAllValues(m_floatingObjects->set());
       m_floatingObjects->clear();
@@ -5019,7 +5023,7 @@ void RenderBlock::clearFloats() {
   bool parentHasFloats = false;
   RenderObject* prev = previousSibling();
   while (prev &&
-         (prev->isFloatingOrPositioned() || !prev->isBox() ||
+         (prev->isFloatingOrOutOfFlowPositioned() || !prev->isBox() ||
           !prev->isRenderBlock() || toRenderBlock(prev)->avoidsFloats())) {
     if (prev->isFloating())
       parentHasFloats = true;
@@ -5318,7 +5322,7 @@ void RenderBlock::markAllDescendantsWithFloatsForLayout(
   if (!childrenInline()) {
     for (RenderObject* child = firstChild(); child;
          child = child->nextSibling()) {
-      if ((!floatToRemove && child->isFloatingOrPositioned()) ||
+      if ((!floatToRemove && child->isFloatingOrOutOfFlowPositioned()) ||
           !child->isRenderBlock())
         continue;
       RenderBlock* childBlock = toRenderBlock(child);
@@ -5339,7 +5343,7 @@ void RenderBlock::markSiblingsWithFloatsForLayout(RenderBox* floatToRemove) {
   FloatingObjectSetIterator end = floatingObjectSet.end();
 
   for (RenderObject* next = nextSibling(); next; next = next->nextSibling()) {
-    if (!next->isRenderBlock() || next->isFloatingOrPositioned() ||
+    if (!next->isRenderBlock() || next->isFloatingOrOutOfFlowPositioned() ||
         toRenderBlock(next)->avoidsFloats())
       continue;
 
@@ -5851,7 +5855,7 @@ VisiblePosition RenderBlock::positionForPointWithInlineChildren(
 
 static inline bool isChildHitTestCandidate(RenderBox* box) {
   return box->height() && box->style()->visibility() == VISIBLE &&
-         !box->isFloatingOrPositioned();
+         !box->isFloatingOrOutOfFlowPositioned();
 }
 
 VisiblePosition RenderBlock::positionForPoint(const LayoutPoint& point) {
@@ -6486,7 +6490,7 @@ RenderObject* InlineMinMaxIterator::next() {
   while (current || current == parent) {
     if (!oldEndOfInline && (current == parent ||
                             (!current->isFloating() && !current->isReplaced() &&
-                             !current->isPositioned())))
+                             !current->isOutOfFlowPositioned())))
       result = current->firstChild();
     if (!result) {
       // We hit the end of our inline. (It was empty, e.g., <span></span>.)
@@ -6512,7 +6516,7 @@ RenderObject* InlineMinMaxIterator::next() {
     if (!result)
       break;
 
-    if (!result->isPositioned() &&
+    if (!result->isOutOfFlowPositioned() &&
         (result->isText() || result->isFloating() || result->isReplaced() ||
          result->isRenderInline()))
       break;
@@ -6863,7 +6867,7 @@ void RenderBlock::computeBlockPreferredLogicalWidths() {
   LayoutUnit floatLeftWidth = 0, floatRightWidth = 0;
   while (child) {
     // Positioned children don't affect the min/max width
-    if (child->isPositioned()) {
+    if (child->isOutOfFlowPositioned()) {
       child = child->nextSibling();
       continue;
     }
@@ -7081,7 +7085,7 @@ LayoutUnit RenderBlock::firstLineBoxBaseline() const {
   } else {
     for (RenderBox* curr = firstChildBox(); curr;
          curr = curr->nextSiblingBox()) {
-      if (!curr->isFloatingOrPositioned()) {
+      if (!curr->isFloatingOrOutOfFlowPositioned()) {
         LayoutUnit result = curr->firstLineBoxBaseline();
         if (result != -1)
           return curr->logicalTop() +
@@ -7120,7 +7124,7 @@ LayoutUnit RenderBlock::lastLineBoxBaseline() const {
     bool haveNormalFlowChild = false;
     for (RenderBox* curr = lastChildBox(); curr;
          curr = curr->previousSiblingBox()) {
-      if (!curr->isFloatingOrPositioned()) {
+      if (!curr->isFloatingOrOutOfFlowPositioned()) {
         haveNormalFlowChild = true;
         LayoutUnit result = curr->lastLineBoxBaseline();
         if (result != -1)
@@ -7383,7 +7387,7 @@ void RenderBlock::updateFirstLetter() {
       break;
     if (currChild->isListMarker())
       currChild = currChild->nextSibling();
-    else if (currChild->isFloatingOrPositioned()) {
+    else if (currChild->isFloatingOrOutOfFlowPositioned()) {
       if (currChild->style()->styleType() == FIRST_LETTER) {
         currChild = currChild->firstChild();
         break;
@@ -7427,7 +7431,7 @@ void RenderBlock::updateFirstLetter() {
 // for line counts
 // (crawling into blocks).
 static bool shouldCheckLines(RenderObject* obj) {
-  return !obj->isFloatingOrPositioned() && !obj->isRunIn() &&
+  return !obj->isFloatingOrOutOfFlowPositioned() && !obj->isRunIn() &&
          obj->isBlockFlow() && obj->style()->height().isAuto() &&
          (!obj->isDeprecatedFlexibleBox() ||
           obj->style()->boxOrient() == VERTICAL);
@@ -7479,7 +7483,7 @@ static int getHeightForLineCount(RenderBlock* block,
             return result + obj->y() + (includeBottom ? (block->borderBottom() +
                                                          block->paddingBottom())
                                                       : ZERO_LAYOUT_UNIT);
-        } else if (!obj->isFloatingOrPositioned() && !obj->isRunIn())
+        } else if (!obj->isFloatingOrOutOfFlowPositioned() && !obj->isRunIn())
           normalFlowChildWithoutLines = obj;
       }
       if (normalFlowChildWithoutLines && l == 0)
@@ -7532,7 +7536,7 @@ void RenderBlock::adjustForBorderFit(LayoutUnit x,
       }
     } else {
       for (RenderBox* obj = firstChildBox(); obj; obj = obj->nextSiblingBox()) {
-        if (!obj->isFloatingOrPositioned()) {
+        if (!obj->isFloatingOrOutOfFlowPositioned()) {
           if (obj->isBlockFlow() && !obj->hasOverflowClip())
             toRenderBlock(obj)->adjustForBorderFit(x + obj->x(), left, right);
           else if (obj->style()->visibility() == VISIBLE) {
@@ -7894,7 +7898,7 @@ static bool inNormalFlow(RenderBox* child) {
   while (curr && curr != renderView) {
     if (curr->hasColumns() || curr->isRenderFlowThread())
       return true;
-    if (curr->isFloatingOrPositioned())
+    if (curr->isFloatingOrOutOfFlowPositioned())
       return false;
     curr = curr->containingBlock();
   }
@@ -8153,8 +8157,8 @@ void RenderBlock::adjustLinePositionForPagination(RootInlineBox* lineBox,
             : pageLogicalHeightForOffset(logicalOffset +
                                          remainingLogicalHeight);
     if (lineBox == firstRootBox() &&
-        totalLogicalHeight < pageLogicalHeightAtNewOffset && !isPositioned() &&
-        !isTableCell())
+        totalLogicalHeight < pageLogicalHeightAtNewOffset &&
+        !isOutOfFlowPositioned() && !isTableCell())
       setPaginationStrut(remainingLogicalHeight +
                          max(ZERO_LAYOUT_UNIT, logicalOffset));
     else {
@@ -8224,7 +8228,7 @@ LayoutUnit RenderBlock::adjustBlockChildForPagination(
     // the top of the block prior
     // to collapsing our margins, and as long as we didn't clear or move as a
     // result of other pagination.
-    if (atBeforeSideOfBlock && oldTop == result && !isPositioned() &&
+    if (atBeforeSideOfBlock && oldTop == result && !isOutOfFlowPositioned() &&
         !isTableCell()) {
       // FIXME: Should really check if we're exceeding the page height before
       // propagating the strut, but we don't
@@ -8459,7 +8463,7 @@ const char* RenderBlock::renderName() const {
 
   if (isFloating())
     return "RenderBlock (floating)";
-  if (isPositioned())
+  if (isOutOfFlowPositioned())
     return "RenderBlock (positioned)";
   if (isAnonymousColumnsBlock())
     return "RenderBlock (anonymous multi-column)";

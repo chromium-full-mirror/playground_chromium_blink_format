@@ -327,7 +327,7 @@ void RenderInline::addChildIgnoringContinuation(RenderObject* newChild,
   if (!beforeChild && isAfterContent(lastChild()))
     beforeChild = lastChild();
 
-  if (!newChild->isInline() && !newChild->isFloatingOrPositioned()) {
+  if (!newChild->isInline() && !newChild->isFloatingOrOutOfFlowPositioned()) {
     // We are placing a block inside an inline. We have to perform a split of
     // this
     // inline into continuations.  This involves creating an anonymous block box
@@ -559,7 +559,7 @@ void RenderInline::addChildToContinuation(RenderObject* newChild,
       beforeChildParent = flow;
   }
 
-  if (newChild->isFloatingOrPositioned())
+  if (newChild->isFloatingOrOutOfFlowPositioned())
     return beforeChildParent->addChildIgnoringContinuation(newChild,
                                                            beforeChild);
 
@@ -615,7 +615,7 @@ void RenderInline::generateCulledLineBoxRects(
   bool isHorizontal = style()->isHorizontalWritingMode();
 
   for (RenderObject* curr = firstChild(); curr; curr = curr->nextSibling()) {
-    if (curr->isFloatingOrPositioned())
+    if (curr->isFloatingOrOutOfFlowPositioned())
       continue;
 
     // We want to get the margin box in the inline direction, and then use our
@@ -955,7 +955,7 @@ IntRect RenderInline::linesBoundingBox() const {
 
 InlineBox* RenderInline::culledInlineFirstLineBox() const {
   for (RenderObject* curr = firstChild(); curr; curr = curr->nextSibling()) {
-    if (curr->isFloatingOrPositioned())
+    if (curr->isFloatingOrOutOfFlowPositioned())
       continue;
 
     // We want to get the margin box in the inline direction, and then use our
@@ -979,7 +979,7 @@ InlineBox* RenderInline::culledInlineFirstLineBox() const {
 
 InlineBox* RenderInline::culledInlineLastLineBox() const {
   for (RenderObject* curr = lastChild(); curr; curr = curr->previousSibling()) {
-    if (curr->isFloatingOrPositioned())
+    if (curr->isFloatingOrOutOfFlowPositioned())
       continue;
 
     // We want to get the margin box in the inline direction, and then use our
@@ -1008,7 +1008,7 @@ LayoutRect RenderInline::culledInlineVisualOverflowBoundingBox() const {
   LayoutRect result(enclosingLayoutRect(floatResult));
   bool isHorizontal = style()->isHorizontalWritingMode();
   for (RenderObject* curr = firstChild(); curr; curr = curr->nextSibling()) {
-    if (curr->isFloatingOrPositioned())
+    if (curr->isFloatingOrOutOfFlowPositioned())
       continue;
 
     // For overflow we just have to propagate by hand and recompute it all.
@@ -1182,7 +1182,7 @@ void RenderInline::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
 
   LayoutPoint topLeft = rect.location();
 
-  if (o->isBlockFlow() && !style()->isPositioned()) {
+  if (o->isBlockFlow() && !style()->isOutOfFlowPositioned()) {
     RenderBlock* cb = toRenderBlock(o);
     if (cb->hasColumns()) {
       LayoutRect repaintRect(topLeft, rect.size());
@@ -1420,7 +1420,7 @@ void RenderInline::dirtyLineBoxes(bool fullLayout) {
     // We have to grovel into our children in order to dirty the appropriate
     // lines.
     for (RenderObject* curr = firstChild(); curr; curr = curr->nextSibling()) {
-      if (curr->isFloatingOrPositioned())
+      if (curr->isFloatingOrOutOfFlowPositioned())
         continue;
       if (curr->isBox() && !curr->needsLayout()) {
         RenderBox* currBox = toRenderBox(curr);

@@ -613,7 +613,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   EPosition position() const {
     return static_cast<EPosition>(noninherited_flags._position);
   }
-  bool isPositioned() const {
+  bool isOutOfFlowPositioned() const {
     return position() == AbsolutePosition || position() == FixedPosition;
   }
   EFloat floating() const {

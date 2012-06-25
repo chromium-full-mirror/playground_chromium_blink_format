@@ -113,7 +113,7 @@ static bool isDeletableElement(const Node* node) {
       node->hasTagName(iframeTag))
     return true;
 
-  if (renderer->isPositioned())
+  if (renderer->isOutOfFlowPositioned())
     return true;
 
   if (renderer->isRenderBlock() && !renderer->isTableCell()) {

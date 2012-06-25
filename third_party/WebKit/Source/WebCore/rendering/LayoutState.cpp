@@ -51,7 +51,7 @@ LayoutState::LayoutState(LayoutState* prev,
 {
   ASSERT(m_next);
 
-  bool fixed = renderer->isPositioned() &&
+  bool fixed = renderer->isOutOfFlowPositioned() &&
                renderer->style()->position() == FixedPosition;
   if (fixed) {
     // FIXME: This doesn't work correctly with transforms.
@@ -61,7 +61,7 @@ LayoutState::LayoutState(LayoutState* prev,
   } else
     m_paintOffset = prev->m_paintOffset + offset;
 
-  if (renderer->isPositioned() && !fixed) {
+  if (renderer->isOutOfFlowPositioned() && !fixed) {
     if (RenderObject* container = renderer->container()) {
       if (container->isRelPositioned() && container->isRenderInline())
         m_paintOffset +=

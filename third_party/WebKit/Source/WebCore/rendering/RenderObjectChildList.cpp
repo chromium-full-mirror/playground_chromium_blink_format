@@ -85,7 +85,7 @@ RenderObject* RenderObjectChildList::removeChildNode(RenderObject* owner,
                                                      bool fullRemove) {
   ASSERT(oldChild->parent() == owner);
 
-  if (oldChild->isFloatingOrPositioned())
+  if (oldChild->isFloatingOrOutOfFlowPositioned())
     toRenderBox(oldChild)->removeFloatingOrPositionedChildFromBlockLists();
 
   // So that we'll get the appropriate dirty bit set (either that a normal flow
@@ -126,7 +126,7 @@ RenderObject* RenderObjectChildList::removeChildNode(RenderObject* owner,
     if (oldChild->isListItem())
       toRenderListItem(oldChild)->updateListMarkerNumbers();
 
-    if (oldChild->isPositioned() && owner->childrenInline())
+    if (oldChild->isOutOfFlowPositioned() && owner->childrenInline())
       owner->dirtyLinesFromChangedChild(oldChild);
 
     if (oldChild->isRenderRegion())

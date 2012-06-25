@@ -302,7 +302,7 @@ static void updateOffsetFromViewportForSelf(RenderLayer* renderLayer) {
   if (!style)
     return;
 
-  if (!renderLayer->renderer()->isPositioned() ||
+  if (!renderLayer->renderer()->isOutOfFlowPositioned() ||
       renderLayer->renderer()->style()->position() != FixedPosition)
     return;
 

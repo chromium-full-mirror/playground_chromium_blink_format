@@ -551,9 +551,12 @@ class RenderObject : public CachedImageClient {
   virtual RenderBoxModelObject* virtualContinuation() const { return 0; }
 
   bool isFloating() const { return m_bitfields.floating(); }
-  bool isPositioned() const {
+  bool isOutOfFlowPositioned() const {
     return m_bitfields.positioned();
   }  // absolute or fixed positioning
+  bool isInFlowPositioned() const {
+    return m_bitfields.relPositioned();
+  }  // relative positioning
   bool isRelPositioned() const {
     return m_bitfields.relPositioned();
   }  // relative positioning
@@ -610,7 +613,7 @@ class RenderObject : public CachedImageClient {
 
   bool isSelectionBorder() const;
 
-  bool hasClip() const { return isPositioned() && style()->hasClip(); }
+  bool hasClip() const { return isOutOfFlowPositioned() && style()->hasClip(); }
   bool hasOverflowClip() const { return m_bitfields.hasOverflowClip(); }
 
   bool hasTransform() const { return m_bitfields.hasTransform(); }
@@ -945,8 +948,8 @@ class RenderObject : public CachedImageClient {
 
   virtual unsigned int length() const { return 1; }
 
-  bool isFloatingOrPositioned() const {
-    return (isFloating() || isPositioned());
+  bool isFloatingOrOutOfFlowPositioned() const {
+    return (isFloating() || isOutOfFlowPositioned());
   }
 
   bool isTransparent() const { return style()->opacity() < 1.0f; }

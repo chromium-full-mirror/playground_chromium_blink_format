@@ -71,7 +71,8 @@ RenderRubyText* RenderRubyRun::rubyText() const {
   // If in future it becomes necessary to support floating or positioned ruby
   // text,
   // layout will have to be changed to handle them properly.
-  ASSERT(!child || !child->isRubyText() || !child->isFloatingOrPositioned());
+  ASSERT(!child || !child->isRubyText() ||
+         !child->isFloatingOrOutOfFlowPositioned());
   return child && child->isRubyText() ? static_cast<RenderRubyText*>(child) : 0;
 }
 

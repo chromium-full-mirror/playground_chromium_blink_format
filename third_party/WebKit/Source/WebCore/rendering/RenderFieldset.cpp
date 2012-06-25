@@ -132,7 +132,7 @@ RenderObject* RenderFieldset::layoutSpecialExcludedChild(
 RenderBox* RenderFieldset::findLegend() const {
   for (RenderObject* legend = firstChild(); legend;
        legend = legend->nextSibling()) {
-    if (!legend->isFloatingOrPositioned() && legend->node() &&
+    if (!legend->isFloatingOrOutOfFlowPositioned() && legend->node() &&
         (legend->node()->hasTagName(legendTag)))
       return toRenderBox(legend);
   }

@@ -2007,7 +2007,7 @@ bool RenderLayerCompositor::requiresCompositingForPosition(
   // opacity, transform) can get their own composited layer. A stacking context
   // is required otherwise
   // z-index and clipping will be broken.
-  if (!(renderer->isPositioned() &&
+  if (!(renderer->isOutOfFlowPositioned() &&
         renderer->style()->position() == FixedPosition &&
         layer->isStackingContext()))
     return false;

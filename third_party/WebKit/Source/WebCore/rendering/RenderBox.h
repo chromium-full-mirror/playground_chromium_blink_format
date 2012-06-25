@@ -46,9 +46,9 @@ class RenderBox : public RenderBoxModelObject {
   virtual ~RenderBox();
 
   virtual bool requiresLayer() const OVERRIDE {
-    return isRoot() || isPositioned() || isRelPositioned() || isTransparent() ||
-           hasOverflowClip() || hasTransform() || hasHiddenBackface() ||
-           hasMask() || hasReflection() || hasFilter() ||
+    return isRoot() || isOutOfFlowPositioned() || isRelPositioned() ||
+           isTransparent() || hasOverflowClip() || hasTransform() ||
+           hasHiddenBackface() || hasMask() || hasReflection() || hasFilter() ||
            style()->specifiesColumns();
   }
 
@@ -485,7 +485,7 @@ class RenderBox : public RenderBoxModelObject {
 
   bool stretchesToViewport() const {
     return document()->inQuirksMode() && style()->logicalHeight().isAuto() &&
-           !isFloatingOrPositioned() && (isRoot() || isBody()) &&
+           !isFloatingOrOutOfFlowPositioned() && (isRoot() || isBody()) &&
            !document()->shouldDisplaySeamlesslyWithParent();
   }
 
@@ -660,7 +660,7 @@ class RenderBox : public RenderBoxModelObject {
   }
 
   bool isDeprecatedFlexItem() const {
-    return !isInline() && !isFloatingOrPositioned() && parent() &&
+    return !isInline() && !isFloatingOrOutOfFlowPositioned() && parent() &&
            parent()->isDeprecatedFlexibleBox();
   }
 

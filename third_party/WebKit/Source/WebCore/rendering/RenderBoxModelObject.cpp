@@ -570,7 +570,7 @@ LayoutPoint RenderBoxModelObject::adjustedPositionRelativeToOffsetParent(
     if (offsetParent->isBox() && !offsetParent->isBody())
       referencePoint.move(-toRenderBox(offsetParent)->borderLeft(),
                           -toRenderBox(offsetParent)->borderTop());
-    if (!isPositioned()) {
+    if (!isOutOfFlowPositioned()) {
       if (isRelPositioned())
         referencePoint.move(relativePositionOffset());
       const RenderObject* curr = parent();
@@ -582,7 +582,8 @@ LayoutPoint RenderBoxModelObject::adjustedPositionRelativeToOffsetParent(
         curr = curr->parent();
       }
       if (offsetParent->isBox() && offsetParent->isBody() &&
-          !offsetParent->isRelPositioned() && !offsetParent->isPositioned())
+          !offsetParent->isRelPositioned() &&
+          !offsetParent->isOutOfFlowPositioned())
         referencePoint.moveBy(toRenderBox(offsetParent)->topLeftLocation());
     }
   }
@@ -3244,7 +3245,7 @@ void RenderBoxModelObject::mapAbsoluteToLocalPoint(
 
   LayoutSize containerOffset = offsetFromContainer(o, LayoutPoint());
 
-  if (!style()->isPositioned() && o->hasColumns()) {
+  if (!style()->isOutOfFlowPositioned() && o->hasColumns()) {
     RenderBlock* block = static_cast<RenderBlock*>(o);
     LayoutPoint point(roundedLayoutPoint(transformState.mappedPoint()));
     point -= containerOffset;

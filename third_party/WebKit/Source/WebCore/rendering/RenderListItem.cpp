@@ -193,7 +193,7 @@ static RenderObject* getParentOfFirstLineBox(RenderBlock* curr,
          curr->generatesLineBoxesForInlineChild(currChild)))
       return curr;
 
-    if (currChild->isFloating() || currChild->isPositioned())
+    if (currChild->isFloating() || currChild->isOutOfFlowPositioned())
       continue;
 
     if (currChild->isTable() || !currChild->isRenderBlock() ||

@@ -153,7 +153,7 @@ void RenderBox::willBeDestroyed() {
 }
 
 void RenderBox::removeFloatingOrPositionedChildFromBlockLists() {
-  ASSERT(isFloatingOrPositioned());
+  ASSERT(isFloatingOrOutOfFlowPositioned());
 
   if (documentBeingDestroyed())
     return;
@@ -179,7 +179,7 @@ void RenderBox::removeFloatingOrPositionedChildFromBlockLists() {
     }
   }
 
-  if (isPositioned()) {
+  if (isOutOfFlowPositioned()) {
     for (RenderObject* curr = parent(); curr; curr = curr->parent()) {
       if (curr->isRenderBlock())
         toRenderBlock(curr)->removePositionedObject(this);
@@ -209,9 +209,10 @@ void RenderBox::styleWillChange(StyleDifference diff,
       markContainingBlocksForLayout();
       if (oldStyle->position() == StaticPosition)
         repaint();
-      else if (newStyle->isPositioned())
+      else if (newStyle->isOutOfFlowPositioned())
         parent()->setChildNeedsLayout(true);
-      if (isFloating() && !isPositioned() && newStyle->isPositioned())
+      if (isFloating() && !isOutOfFlowPositioned() &&
+          newStyle->isOutOfFlowPositioned())
         removeFloatingOrPositionedChildFromBlockLists();
     }
   } else if (newStyle && isBody())
@@ -251,7 +252,7 @@ void RenderBox::styleDidChange(StyleDifference diff,
     // when the positioned object's margin-before is changed. In this case the
     // parent has to get a layout in order to run margin collapsing
     // to determine the new static position.
-    if (isPositioned() &&
+    if (isOutOfFlowPositioned() &&
         newStyle->hasStaticBlockPosition(isHorizontalWritingMode()) &&
         oldStyle->marginBefore() != newStyle->marginBefore() && parent() &&
         !parent()->normalChildNeedsLayout())
@@ -326,8 +327,8 @@ void RenderBox::updateBoxModelInfoFromStyle() {
   if (isRootObject || isViewObject)
     setHasBoxDecorations(true);
 
-  setPositioned(styleToUse->isPositioned());
-  setFloating(!isPositioned() && styleToUse->isFloating());
+  setPositioned(styleToUse->isOutOfFlowPositioned());
+  setFloating(!isOutOfFlowPositioned() && styleToUse->isFloating());
 
   // We also handle <body> and <html>, whose overflow applies to the viewport.
   if (styleToUse->overflowX() != OVISIBLE && !isRootObject &&
@@ -1577,7 +1578,7 @@ LayoutSize RenderBox::offsetFromContainer(RenderObject* o,
     offset += relativePositionOffset();
 
   if (!isInline() || isReplaced()) {
-    if (!style()->isPositioned() && o->hasColumns()) {
+    if (!style()->isOutOfFlowPositioned() && o->hasColumns()) {
       RenderBlock* block = toRenderBlock(o);
       LayoutRect columnRect(frameRect());
       block->adjustStartEdgeForWritingModeIncludingColumns(columnRect);
@@ -1620,7 +1621,7 @@ void RenderBox::dirtyLineBoxes(bool fullLayout) {
 }
 
 void RenderBox::positionLineBox(InlineBox* box) {
-  if (isPositioned()) {
+  if (isOutOfFlowPositioned()) {
     // Cache the x position only if we were an INLINE type originally.
     bool wasInline = style()->isOriginalDisplayInlineType();
     if (wasInline) {
@@ -1760,7 +1761,7 @@ void RenderBox::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
   if (!o)
     return;
 
-  if (isWritingModeRoot() && !isPositioned())
+  if (isWritingModeRoot() && !isOutOfFlowPositioned())
     flipForWritingMode(rect);
 
   LayoutPoint topLeft = rect.location();
@@ -1865,7 +1866,7 @@ void RenderBox::computeLogicalWidth() {
 void RenderBox::computeLogicalWidthInRegion(
     RenderRegion* region,
     LayoutUnit offsetFromLogicalTopOfFirstPage) {
-  if (isPositioned()) {
+  if (isOutOfFlowPositioned()) {
     // FIXME: This calculation is not patched for block-flow yet.
     // https://bugs.webkit.org/show_bug.cgi?id=46500
     computePositionedLogicalWidth(region, offsetFromLogicalTopOfFirstPage);
@@ -2257,14 +2258,15 @@ RenderBoxRegionInfo* RenderBox::renderBoxRegionInfo(
   LayoutUnit logicalWidthInRegion = logicalWidth();
   LayoutUnit logicalLeftInRegion = logicalLeft();
   LayoutUnit widthDelta = logicalWidthInRegion - oldLogicalWidth;
-  LayoutUnit logicalLeftDelta =
-      isPositioned() ? logicalLeftInRegion - oldLogicalLeft : startMarginDelta;
+  LayoutUnit logicalLeftDelta = isOutOfFlowPositioned()
+                                    ? logicalLeftInRegion - oldLogicalLeft
+                                    : startMarginDelta;
   LayoutUnit logicalRightInRegion =
       containingBlockLogicalWidthInRegion -
       (logicalLeftInRegion + logicalWidthInRegion);
   LayoutUnit oldLogicalRight =
       containingBlockLogicalWidth - (oldLogicalLeft + oldLogicalWidth);
-  LayoutUnit logicalRightDelta = isPositioned()
+  LayoutUnit logicalRightDelta = isOutOfFlowPositioned()
                                      ? logicalRightInRegion - oldLogicalRight
                                      : startMarginDelta;
 
@@ -2276,7 +2278,7 @@ RenderBoxRegionInfo* RenderBox::renderBoxRegionInfo(
 
   LayoutUnit logicalLeftOffset = 0;
 
-  if (!isPositioned() && avoidsFloats() && cb->containsFloats()) {
+  if (!isOutOfFlowPositioned() && avoidsFloats() && cb->containsFloats()) {
     LayoutUnit startPositionDelta =
         cb->computeStartPositionDeltaForChildAvoidingFloats(
             this, marginStartInRegion, region, offsetFromLogicalTopOfFirstPage);
@@ -2313,7 +2315,7 @@ void RenderBox::computeLogicalHeight() {
     return;
 
   Length h;
-  if (isPositioned())
+  if (isOutOfFlowPositioned())
     computePositionedLogicalHeight();
   else {
     RenderBlock* cb = containingBlock();
@@ -2476,7 +2478,8 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(const Length& height) {
   bool skippedAutoHeightContainingBlock = false;
   RenderBlock* cb = containingBlock();
   while (!cb->isRenderView() && !cb->isBody() && !cb->isTableCell() &&
-         !cb->isPositioned() && cb->style()->logicalHeight().isAuto()) {
+         !cb->isOutOfFlowPositioned() &&
+         cb->style()->logicalHeight().isAuto()) {
     if (!document()->inQuirksMode() && !cb->isAnonymousBlock())
       break;
     skippedAutoHeightContainingBlock = true;
@@ -2491,8 +2494,8 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(const Length& height) {
   // explicitly specified that can be used for any percentage computations.
   // FIXME: We can't just check top/bottom here.
   // https://bugs.webkit.org/show_bug.cgi?id=46500
-  bool isPositionedWithSpecifiedHeight =
-      cb->isPositioned() &&
+  bool isOutOfFlowPositionedWithSpecifiedHeight =
+      cb->isOutOfFlowPositioned() &&
       (!cbstyle->logicalHeight().isAuto() ||
        (!cbstyle->top().isAuto() && !cbstyle->bottom().isAuto()));
 
@@ -2538,7 +2541,7 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(const Length& height) {
     result =
         cb->computeContentBoxLogicalHeight(cbstyle->logicalHeight().value());
   else if (cbstyle->logicalHeight().isPercent() &&
-           !isPositionedWithSpecifiedHeight) {
+           !isOutOfFlowPositionedWithSpecifiedHeight) {
     // We need to recur and compute the percentage height for our containing
     // block.
     result = cb->computePercentageLogicalHeight(cbstyle->logicalHeight());
@@ -2546,7 +2549,7 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(const Length& height) {
       result = cb->computeContentBoxLogicalHeight(result);
   } else if (cb->isRenderView() ||
              (cb->isBody() && document()->inQuirksMode()) ||
-             isPositionedWithSpecifiedHeight) {
+             isOutOfFlowPositionedWithSpecifiedHeight) {
     // Don't allow this to affect the block' height() member variable, since
     // this
     // can get called while the block is still laying out its kids.
@@ -2554,7 +2557,7 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(const Length& height) {
     cb->computeLogicalHeight();
     result = cb->contentLogicalHeight();
     cb->setLogicalHeight(oldHeight);
-  } else if (cb->isRoot() && isPositioned())
+  } else if (cb->isRoot() && isOutOfFlowPositioned())
     // Match the positioned objects behavior, which is that positioned objects
     // will fill their viewport
     // always.  Note we could only hit this case by recurring into
@@ -2608,7 +2611,7 @@ LayoutUnit RenderBox::computeReplacedLogicalWidthUsing(
       // element's block-flow is perpendicular to the
       // containing block's block-flow.
       // https://bugs.webkit.org/show_bug.cgi?id=46496
-      const LayoutUnit cw = isPositioned()
+      const LayoutUnit cw = isOutOfFlowPositioned()
                                 ? containingBlockLogicalWidthForPositioned(
                                       toRenderBoxModelObject(container()))
                                 : containingBlockLogicalWidthForContent();
@@ -2645,7 +2648,8 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
       return computeContentBoxLogicalHeight(logicalHeight.value());
     case Percent:
     case Calculated: {
-      RenderObject* cb = isPositioned() ? container() : containingBlock();
+      RenderObject* cb =
+          isOutOfFlowPositioned() ? container() : containingBlock();
       while (cb->isAnonymous()) {
         cb = cb->containingBlock();
         toRenderBlock(cb)->addPercentHeightDescendant(
@@ -2654,7 +2658,7 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
 
       // FIXME: This calculation is not patched for block-flow yet.
       // https://bugs.webkit.org/show_bug.cgi?id=46500
-      if (cb->isPositioned() && cb->style()->height().isAuto() &&
+      if (cb->isOutOfFlowPositioned() && cb->style()->height().isAuto() &&
           !(cb->style()->top().isAuto() || cb->style()->bottom().isAuto())) {
         ASSERT(cb->isRenderBlock());
         RenderBlock* block = toRenderBlock(cb);
@@ -2672,7 +2676,7 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
       // containing block's block-flow.
       // https://bugs.webkit.org/show_bug.cgi?id=46496
       LayoutUnit availableHeight;
-      if (isPositioned())
+      if (isOutOfFlowPositioned())
         availableHeight = containingBlockLogicalHeightForPositioned(
             toRenderBoxModelObject(cb));
       else {
@@ -2740,7 +2744,7 @@ LayoutUnit RenderBox::availableLogicalHeightUsing(const Length& h) const {
     // block-level element,
     // the percentage is calculated with respect to the height of the padding
     // box of that element
-    if (isPositioned())
+    if (isOutOfFlowPositioned())
       availableHeight =
           containingBlockLogicalHeightForPositioned(containingBlock());
     else
@@ -2750,7 +2754,8 @@ LayoutUnit RenderBox::availableLogicalHeightUsing(const Length& h) const {
 
   // FIXME: We can't just check top/bottom here.
   // https://bugs.webkit.org/show_bug.cgi?id=46500
-  if (isRenderBlock() && isPositioned() && style()->height().isAuto() &&
+  if (isRenderBlock() && isOutOfFlowPositioned() &&
+      style()->height().isAuto() &&
       !(style()->top().isAuto() || style()->bottom().isAuto())) {
     RenderBlock* block = const_cast<RenderBlock*>(toRenderBlock(this));
     LayoutUnit oldHeight = block->logicalHeight();
@@ -4469,7 +4474,8 @@ static bool percentageLogicalHeightIsResolvable(const RenderBox* box) {
   // only at explicit containers.
   const RenderBlock* cb = box->containingBlock();
   while (!cb->isRenderView() && !cb->isBody() && !cb->isTableCell() &&
-         !cb->isPositioned() && cb->style()->logicalHeight().isAuto()) {
+         !cb->isOutOfFlowPositioned() &&
+         cb->style()->logicalHeight().isAuto()) {
     if (!box->document()->inQuirksMode() && !cb->isAnonymousBlock())
       break;
     cb = cb->containingBlock();
@@ -4480,8 +4486,8 @@ static bool percentageLogicalHeightIsResolvable(const RenderBox* box) {
   // explicitly specified that can be used for any percentage computations.
   // FIXME: We can't just check top/bottom here.
   // https://bugs.webkit.org/show_bug.cgi?id=46500
-  bool isPositionedWithSpecifiedHeight =
-      cb->isPositioned() &&
+  bool isOutOfFlowPositionedWithSpecifiedHeight =
+      cb->isOutOfFlowPositioned() &&
       (!cb->style()->logicalHeight().isAuto() ||
        (!cb->style()->top().isAuto() && !cb->style()->bottom().isAuto()));
 
@@ -4499,12 +4505,12 @@ static bool percentageLogicalHeightIsResolvable(const RenderBox* box) {
   if (cb->style()->logicalHeight().isFixed())
     return true;
   if (cb->style()->logicalHeight().isPercent() &&
-      !isPositionedWithSpecifiedHeight)
+      !isOutOfFlowPositionedWithSpecifiedHeight)
     return percentageLogicalHeightIsResolvable(cb);
   if (cb->isRenderView() || (cb->isBody() && box->document()->inQuirksMode()) ||
-      isPositionedWithSpecifiedHeight)
+      isOutOfFlowPositionedWithSpecifiedHeight)
     return true;
-  if (cb->isRoot() && box->isPositioned()) {
+  if (cb->isRoot() && box->isOutOfFlowPositioned()) {
     // Match the positioned objects behavior, which is that positioned objects
     // will fill their viewport
     // always.  Note we could only hit this case by recurring into

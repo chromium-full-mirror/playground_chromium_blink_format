@@ -152,7 +152,7 @@ void RenderFlexibleBox::computePreferredLogicalWidths() {
 
     for (RenderBox* child = firstChildBox(); child;
          child = child->nextSiblingBox()) {
-      if (child->isPositioned())
+      if (child->isOutOfFlowPositioned())
         continue;
 
       LayoutUnit margin = marginLogicalWidthForChild(child, style());
@@ -672,7 +672,7 @@ LayoutUnit RenderFlexibleBox::autoMarginOffsetInMainAxis(
   bool isHorizontal = isHorizontalFlow();
   for (size_t i = 0; i < children.size(); ++i) {
     RenderBox* child = children[i];
-    if (child->isPositioned())
+    if (child->isOutOfFlowPositioned())
       continue;
     if (isHorizontal) {
       if (child->style()->marginLeft().isAuto())
@@ -722,7 +722,7 @@ LayoutUnit RenderFlexibleBox::availableAlignmentSpaceForChild(
     LayoutUnit lineCrossAxisExtent,
     RenderBox* child) {
   LayoutUnit childCrossExtent = 0;
-  if (!child->isPositioned())
+  if (!child->isOutOfFlowPositioned())
     childCrossExtent =
         crossAxisMarginExtentForChild(child) + crossAxisExtentForChild(child);
   return lineCrossAxisExtent - childCrossExtent;
@@ -782,7 +782,7 @@ void RenderFlexibleBox::computeMainAxisPreferredSizes(
        child = child->nextSiblingBox()) {
     orderValues.add(child->style()->order());
 
-    if (child->isPositioned())
+    if (child->isOutOfFlowPositioned())
       continue;
 
     child->clearOverrideSize();
@@ -873,7 +873,7 @@ bool RenderFlexibleBox::computeNextFlexLine(
 
   for (RenderBox* child = iterator.currentChild(); child;
        child = iterator.next()) {
-    if (child->isPositioned()) {
+    if (child->isOutOfFlowPositioned()) {
       orderedChildren.append(child);
       continue;
     }
@@ -940,7 +940,7 @@ bool RenderFlexibleBox::resolveFlexibleLengths(
   WTF::Vector<Violation> maxViolations;
   for (size_t i = 0; i < children.size(); ++i) {
     RenderBox* child = children[i];
-    if (child->isPositioned()) {
+    if (child->isOutOfFlowPositioned()) {
       childSizes.append(0);
       continue;
     }
@@ -1030,7 +1030,7 @@ void RenderFlexibleBox::prepareChildForPositionedLayout(
     LayoutUnit mainAxisOffset,
     LayoutUnit crossAxisOffset,
     PositionedLayoutMode layoutMode) {
-  ASSERT(child->isPositioned());
+  ASSERT(child->isOutOfFlowPositioned());
   child->containingBlock()->insertPositionedObject(child);
   RenderLayer* childLayer = child->layer();
   LayoutUnit inlinePosition = isColumnFlow() ? crossAxisOffset : mainAxisOffset;
@@ -1088,7 +1088,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
   bool shouldFlipMainAxis = !isColumnFlow() && !isLeftToRightFlow();
   for (size_t i = 0; i < children.size(); ++i) {
     RenderBox* child = children[i];
-    if (child->isPositioned()) {
+    if (child->isOutOfFlowPositioned()) {
       prepareChildForPositionedLayout(child, mainAxisOffset, crossAxisOffset,
                                       FlipForRowReverse);
       mainAxisOffset += justifyContentSpaceBetweenChildren(
@@ -1182,7 +1182,7 @@ void RenderFlexibleBox::layoutColumnReverse(
 
   for (size_t i = 0; i < children.size(); ++i) {
     RenderBox* child = children[i];
-    if (child->isPositioned()) {
+    if (child->isOutOfFlowPositioned()) {
       child->layer()->setStaticBlockPosition(mainAxisOffset);
       mainAxisOffset -= justifyContentSpaceBetweenChildren(
           availableFreeSpace, style()->justifyContent(), childSizes.size());
@@ -1267,7 +1267,7 @@ void RenderFlexibleBox::alignFlexLines(OrderIterator& iterator,
 
 void RenderFlexibleBox::adjustAlignmentForChild(RenderBox* child,
                                                 LayoutUnit delta) {
-  if (child->isPositioned()) {
+  if (child->isOutOfFlowPositioned()) {
     LayoutUnit staticInlinePosition = child->layer()->staticInlinePosition();
     LayoutUnit staticBlockPosition = child->layer()->staticBlockPosition();
     LayoutUnit mainAxis =
@@ -1417,7 +1417,7 @@ void RenderFlexibleBox::flipForRightToLeftColumn(OrderIterator& iterator) {
 
   LayoutUnit crossExtent = crossAxisExtent();
   for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
-    if (child->isPositioned())
+    if (child->isOutOfFlowPositioned())
       continue;
     LayoutPoint location = flowAwareLocationForChild(child);
     location.setY(crossExtent - crossAxisExtentForChild(child) - location.y());
