@@ -32,6 +32,7 @@
 #include "CSSCalculationValue.h"
 #include "CSSCursorImageValue.h"
 #include "CSSPrimitiveValueMappings.h"
+#include "CSSToStyleMap.h"
 #include "CSSValueList.h"
 #include "CursorList.h"
 #include "Document.h"
@@ -617,7 +618,7 @@ template <
     typename FillLayerAccessorTypes<T>::Getter (*initialFunction)(
         EFillLayerType),
     void (
-        StyleResolver::*mapFillFunction)(CSSPropertyID, FillLayer*, CSSValue*)>
+        CSSToStyleMap::*mapFillFunction)(CSSPropertyID, FillLayer*, CSSValue*)>
 class ApplyPropertyFillLayer {
  public:
   static void applyInheritValue(StyleResolver* styleResolver) {
@@ -669,13 +670,14 @@ class ApplyPropertyFillLayer {
           currChild = new FillLayer(fillLayerType);
           prevChild->setNext(currChild);
         }
-        (styleResolver->*mapFillFunction)(propertyId, currChild,
-                                          valueList->itemWithoutBoundsCheck(i));
+        (styleResolver->styleMap()->*mapFillFunction)(
+            propertyId, currChild, valueList->itemWithoutBoundsCheck(i));
         prevChild = currChild;
         currChild = currChild->next();
       }
     } else {
-      (styleResolver->*mapFillFunction)(propertyId, currChild, value);
+      (styleResolver->styleMap()->*mapFillFunction)(propertyId, currChild,
+                                                    value);
       currChild = currChild->next();
     }
     while (currChild) {
@@ -1051,7 +1053,7 @@ class ApplyPropertyBorderImage {
     NinePieceImage image;
     if (borderImageType == Mask)
       image.setMaskDefaults();
-    styleResolver->mapNinePieceImage(property, value, image);
+    styleResolver->styleMap()->mapNinePieceImage(property, value, image);
     (styleResolver->style()->*setterFunction)(image);
   }
 
@@ -1133,16 +1135,18 @@ class ApplyPropertyBorderImageModifier {
     NinePieceImage image(getValue(styleResolver->style()));
     switch (modifier) {
       case Outset:
-        image.setOutset(styleResolver->mapNinePieceImageQuad(value));
+        image.setOutset(
+            styleResolver->styleMap()->mapNinePieceImageQuad(value));
         break;
       case Repeat:
-        styleResolver->mapNinePieceImageRepeat(value, image);
+        styleResolver->styleMap()->mapNinePieceImageRepeat(value, image);
         break;
       case Slice:
-        styleResolver->mapNinePieceImageSlice(value, image);
+        styleResolver->styleMap()->mapNinePieceImageSlice(value, image);
         break;
       case Width:
-        image.setBorderSlices(styleResolver->mapNinePieceImageQuad(value));
+        image.setBorderSlices(
+            styleResolver->styleMap()->mapNinePieceImageQuad(value));
         break;
     }
     setValue(styleResolver->style(), image);
@@ -1686,7 +1690,7 @@ template <typename T,
           bool (Animation::*testFunction)() const,
           void (Animation::*clearFunction)(),
           T (*initialFunction)(),
-          void (StyleResolver::*mapFunction)(Animation*, CSSValue*),
+          void (CSSToStyleMap::*mapFunction)(Animation*, CSSValue*),
           AnimationList* (RenderStyle::*animationGetterFunction)(),
           const AnimationList* (
               RenderStyle::*immutableAnimationGetterFunction)() const>
@@ -1706,7 +1710,7 @@ class ApplyPropertyAnimation {
   static void map(StyleResolver* styleResolver,
                   Animation* animation,
                   CSSValue* value) {
-    (styleResolver->*mapFunction)(animation, value);
+    (styleResolver->styleMap()->*mapFunction)(animation, value);
   }
   static AnimationList* accessAnimations(RenderStyle* style) {
     return (style->*animationGetterFunction)();
@@ -2169,7 +2173,7 @@ StyleBuilder::StyleBuilder() {
           &FillLayer::isAttachmentSet, &FillLayer::attachment,
           &FillLayer::setAttachment, &FillLayer::clearAttachment,
           &FillLayer::initialFillAttachment,
-          &StyleResolver::mapFillAttachment>::createHandler());
+          &CSSToStyleMap::mapFillAttachment>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundClip,
       ApplyPropertyFillLayer<
@@ -2177,7 +2181,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessBackgroundLayers, &RenderStyle::backgroundLayers,
           &FillLayer::isClipSet, &FillLayer::clip, &FillLayer::setClip,
           &FillLayer::clearClip, &FillLayer::initialFillClip,
-          &StyleResolver::mapFillClip>::createHandler());
+          &CSSToStyleMap::mapFillClip>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundColor,
       ApplyPropertyColor<NoInheritFromParent, &RenderStyle::backgroundColor,
@@ -2191,7 +2195,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessBackgroundLayers, &RenderStyle::backgroundLayers,
           &FillLayer::isImageSet, &FillLayer::image, &FillLayer::setImage,
           &FillLayer::clearImage, &FillLayer::initialFillImage,
-          &StyleResolver::mapFillImage>::createHandler());
+          &CSSToStyleMap::mapFillImage>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundOrigin,
       ApplyPropertyFillLayer<
@@ -2199,7 +2203,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessBackgroundLayers, &RenderStyle::backgroundLayers,
           &FillLayer::isOriginSet, &FillLayer::origin, &FillLayer::setOrigin,
           &FillLayer::clearOrigin, &FillLayer::initialFillOrigin,
-          &StyleResolver::mapFillOrigin>::createHandler());
+          &CSSToStyleMap::mapFillOrigin>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundPosition,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyBackgroundPositionX,
@@ -2212,7 +2216,7 @@ StyleBuilder::StyleBuilder() {
           &FillLayer::isXPositionSet, &FillLayer::xPosition,
           &FillLayer::setXPosition, &FillLayer::clearXPosition,
           &FillLayer::initialFillXPosition,
-          &StyleResolver::mapFillXPosition>::createHandler());
+          &CSSToStyleMap::mapFillXPosition>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundPositionY,
       ApplyPropertyFillLayer<
@@ -2221,7 +2225,7 @@ StyleBuilder::StyleBuilder() {
           &FillLayer::isYPositionSet, &FillLayer::yPosition,
           &FillLayer::setYPosition, &FillLayer::clearYPosition,
           &FillLayer::initialFillYPosition,
-          &StyleResolver::mapFillYPosition>::createHandler());
+          &CSSToStyleMap::mapFillYPosition>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundRepeat,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyBackgroundRepeatX,
@@ -2233,7 +2237,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessBackgroundLayers, &RenderStyle::backgroundLayers,
           &FillLayer::isRepeatXSet, &FillLayer::repeatX, &FillLayer::setRepeatX,
           &FillLayer::clearRepeatX, &FillLayer::initialFillRepeatX,
-          &StyleResolver::mapFillRepeatX>::createHandler());
+          &CSSToStyleMap::mapFillRepeatX>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundRepeatY,
       ApplyPropertyFillLayer<
@@ -2241,7 +2245,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessBackgroundLayers, &RenderStyle::backgroundLayers,
           &FillLayer::isRepeatYSet, &FillLayer::repeatY, &FillLayer::setRepeatY,
           &FillLayer::clearRepeatY, &FillLayer::initialFillRepeatY,
-          &StyleResolver::mapFillRepeatY>::createHandler());
+          &CSSToStyleMap::mapFillRepeatY>::createHandler());
   setPropertyHandler(
       CSSPropertyBackgroundSize,
       ApplyPropertyFillLayer<
@@ -2249,7 +2253,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessBackgroundLayers, &RenderStyle::backgroundLayers,
           &FillLayer::isSizeSet, &FillLayer::size, &FillLayer::setSize,
           &FillLayer::clearSize, &FillLayer::initialFillSize,
-          &StyleResolver::mapFillSize>::createHandler());
+          &CSSToStyleMap::mapFillSize>::createHandler());
   setPropertyHandler(
       CSSPropertyBorder,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyBorderStyle,
@@ -2747,7 +2751,7 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyAnimation<double, &Animation::delay, &Animation::setDelay,
                              &Animation::isDelaySet, &Animation::clearDelay,
                              &Animation::initialAnimationDelay,
-                             &StyleResolver::mapAnimationDelay,
+                             &CSSToStyleMap::mapAnimationDelay,
                              &RenderStyle::accessAnimations,
                              &RenderStyle::animations>::createHandler());
   setPropertyHandler(
@@ -2756,7 +2760,7 @@ StyleBuilder::StyleBuilder() {
           Animation::AnimationDirection, &Animation::direction,
           &Animation::setDirection, &Animation::isDirectionSet,
           &Animation::clearDirection, &Animation::initialAnimationDirection,
-          &StyleResolver::mapAnimationDirection, &RenderStyle::accessAnimations,
+          &CSSToStyleMap::mapAnimationDirection, &RenderStyle::accessAnimations,
           &RenderStyle::animations>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitAnimationDuration,
@@ -2764,7 +2768,7 @@ StyleBuilder::StyleBuilder() {
           double, &Animation::duration, &Animation::setDuration,
           &Animation::isDurationSet, &Animation::clearDuration,
           &Animation::initialAnimationDuration,
-          &StyleResolver::mapAnimationDuration, &RenderStyle::accessAnimations,
+          &CSSToStyleMap::mapAnimationDuration, &RenderStyle::accessAnimations,
           &RenderStyle::animations>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitAnimationFillMode,
@@ -2772,7 +2776,7 @@ StyleBuilder::StyleBuilder() {
           unsigned, &Animation::fillMode, &Animation::setFillMode,
           &Animation::isFillModeSet, &Animation::clearFillMode,
           &Animation::initialAnimationFillMode,
-          &StyleResolver::mapAnimationFillMode, &RenderStyle::accessAnimations,
+          &CSSToStyleMap::mapAnimationFillMode, &RenderStyle::accessAnimations,
           &RenderStyle::animations>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitAnimationIterationCount,
@@ -2780,7 +2784,7 @@ StyleBuilder::StyleBuilder() {
           double, &Animation::iterationCount, &Animation::setIterationCount,
           &Animation::isIterationCountSet, &Animation::clearIterationCount,
           &Animation::initialAnimationIterationCount,
-          &StyleResolver::mapAnimationIterationCount,
+          &CSSToStyleMap::mapAnimationIterationCount,
           &RenderStyle::accessAnimations,
           &RenderStyle::animations>::createHandler());
   setPropertyHandler(
@@ -2788,7 +2792,7 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyAnimation<
           const String&, &Animation::name, &Animation::setName,
           &Animation::isNameSet, &Animation::clearName,
-          &Animation::initialAnimationName, &StyleResolver::mapAnimationName,
+          &Animation::initialAnimationName, &CSSToStyleMap::mapAnimationName,
           &RenderStyle::accessAnimations,
           &RenderStyle::animations>::createHandler());
   setPropertyHandler(
@@ -2797,7 +2801,7 @@ StyleBuilder::StyleBuilder() {
           EAnimPlayState, &Animation::playState, &Animation::setPlayState,
           &Animation::isPlayStateSet, &Animation::clearPlayState,
           &Animation::initialAnimationPlayState,
-          &StyleResolver::mapAnimationPlayState, &RenderStyle::accessAnimations,
+          &CSSToStyleMap::mapAnimationPlayState, &RenderStyle::accessAnimations,
           &RenderStyle::animations>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitAnimationTimingFunction,
@@ -2806,7 +2810,7 @@ StyleBuilder::StyleBuilder() {
           &Animation::setTimingFunction, &Animation::isTimingFunctionSet,
           &Animation::clearTimingFunction,
           &Animation::initialAnimationTimingFunction,
-          &StyleResolver::mapAnimationTimingFunction,
+          &CSSToStyleMap::mapAnimationTimingFunction,
           &RenderStyle::accessAnimations,
           &RenderStyle::animations>::createHandler());
   setPropertyHandler(
@@ -2833,7 +2837,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::backgroundLayers, &FillLayer::isCompositeSet,
           &FillLayer::composite, &FillLayer::setComposite,
           &FillLayer::clearComposite, &FillLayer::initialFillComposite,
-          &StyleResolver::mapFillComposite>::createHandler());
+          &CSSToStyleMap::mapFillComposite>::createHandler());
   setPropertyHandler(CSSPropertyWebkitBackgroundOrigin,
                      CSSPropertyBackgroundOrigin);
   setPropertyHandler(CSSPropertyWebkitBackgroundSize,
@@ -3158,7 +3162,7 @@ StyleBuilder::StyleBuilder() {
           &FillLayer::isAttachmentSet, &FillLayer::attachment,
           &FillLayer::setAttachment, &FillLayer::clearAttachment,
           &FillLayer::initialFillAttachment,
-          &StyleResolver::mapFillAttachment>::createHandler());
+          &CSSToStyleMap::mapFillAttachment>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskBoxImage,
       ApplyPropertyBorderImage<Mask, CSSPropertyWebkitMaskBoxImage,
@@ -3189,7 +3193,7 @@ StyleBuilder::StyleBuilder() {
                              &RenderStyle::maskLayers, &FillLayer::isClipSet,
                              &FillLayer::clip, &FillLayer::setClip,
                              &FillLayer::clearClip, &FillLayer::initialFillClip,
-                             &StyleResolver::mapFillClip>::createHandler());
+                             &CSSToStyleMap::mapFillClip>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskComposite,
       ApplyPropertyFillLayer<
@@ -3198,7 +3202,7 @@ StyleBuilder::StyleBuilder() {
           &FillLayer::isCompositeSet, &FillLayer::composite,
           &FillLayer::setComposite, &FillLayer::clearComposite,
           &FillLayer::initialFillComposite,
-          &StyleResolver::mapFillComposite>::createHandler());
+          &CSSToStyleMap::mapFillComposite>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskImage,
       ApplyPropertyFillLayer<
@@ -3206,7 +3210,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessMaskLayers, &RenderStyle::maskLayers,
           &FillLayer::isImageSet, &FillLayer::image, &FillLayer::setImage,
           &FillLayer::clearImage, &FillLayer::initialFillImage,
-          &StyleResolver::mapFillImage>::createHandler());
+          &CSSToStyleMap::mapFillImage>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskOrigin,
       ApplyPropertyFillLayer<
@@ -3214,7 +3218,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessMaskLayers, &RenderStyle::maskLayers,
           &FillLayer::isOriginSet, &FillLayer::origin, &FillLayer::setOrigin,
           &FillLayer::clearOrigin, &FillLayer::initialFillOrigin,
-          &StyleResolver::mapFillOrigin>::createHandler());
+          &CSSToStyleMap::mapFillOrigin>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskPosition,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyWebkitMaskPositionX,
@@ -3227,7 +3231,7 @@ StyleBuilder::StyleBuilder() {
           &FillLayer::isXPositionSet, &FillLayer::xPosition,
           &FillLayer::setXPosition, &FillLayer::clearXPosition,
           &FillLayer::initialFillXPosition,
-          &StyleResolver::mapFillXPosition>::createHandler());
+          &CSSToStyleMap::mapFillXPosition>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskPositionY,
       ApplyPropertyFillLayer<
@@ -3236,7 +3240,7 @@ StyleBuilder::StyleBuilder() {
           &FillLayer::isYPositionSet, &FillLayer::yPosition,
           &FillLayer::setYPosition, &FillLayer::clearYPosition,
           &FillLayer::initialFillYPosition,
-          &StyleResolver::mapFillYPosition>::createHandler());
+          &CSSToStyleMap::mapFillYPosition>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskRepeat,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyBackgroundRepeatX,
@@ -3248,7 +3252,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessMaskLayers, &RenderStyle::maskLayers,
           &FillLayer::isRepeatXSet, &FillLayer::repeatX, &FillLayer::setRepeatX,
           &FillLayer::clearRepeatX, &FillLayer::initialFillRepeatX,
-          &StyleResolver::mapFillRepeatX>::createHandler());
+          &CSSToStyleMap::mapFillRepeatX>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskRepeatY,
       ApplyPropertyFillLayer<
@@ -3256,7 +3260,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::accessMaskLayers, &RenderStyle::maskLayers,
           &FillLayer::isRepeatYSet, &FillLayer::repeatY, &FillLayer::setRepeatY,
           &FillLayer::clearRepeatY, &FillLayer::initialFillRepeatY,
-          &StyleResolver::mapFillRepeatY>::createHandler());
+          &CSSToStyleMap::mapFillRepeatY>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskSize,
       ApplyPropertyFillLayer<FillSize, CSSPropertyWebkitMaskSize, MaskFillLayer,
@@ -3264,7 +3268,7 @@ StyleBuilder::StyleBuilder() {
                              &RenderStyle::maskLayers, &FillLayer::isSizeSet,
                              &FillLayer::size, &FillLayer::setSize,
                              &FillLayer::clearSize, &FillLayer::initialFillSize,
-                             &StyleResolver::mapFillSize>::createHandler());
+                             &CSSToStyleMap::mapFillSize>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitNbspMode,
       ApplyPropertyDefault<ENBSPMode, &RenderStyle::nbspMode, ENBSPMode,
@@ -3396,7 +3400,7 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyAnimation<double, &Animation::delay, &Animation::setDelay,
                              &Animation::isDelaySet, &Animation::clearDelay,
                              &Animation::initialAnimationDelay,
-                             &StyleResolver::mapAnimationDelay,
+                             &CSSToStyleMap::mapAnimationDelay,
                              &RenderStyle::accessTransitions,
                              &RenderStyle::transitions>::createHandler());
   setPropertyHandler(
@@ -3405,7 +3409,7 @@ StyleBuilder::StyleBuilder() {
           double, &Animation::duration, &Animation::setDuration,
           &Animation::isDurationSet, &Animation::clearDuration,
           &Animation::initialAnimationDuration,
-          &StyleResolver::mapAnimationDuration, &RenderStyle::accessTransitions,
+          &CSSToStyleMap::mapAnimationDuration, &RenderStyle::accessTransitions,
           &RenderStyle::transitions>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitTransitionProperty,
@@ -3413,7 +3417,7 @@ StyleBuilder::StyleBuilder() {
           CSSPropertyID, &Animation::property, &Animation::setProperty,
           &Animation::isPropertySet, &Animation::clearProperty,
           &Animation::initialAnimationProperty,
-          &StyleResolver::mapAnimationProperty, &RenderStyle::accessTransitions,
+          &CSSToStyleMap::mapAnimationProperty, &RenderStyle::accessTransitions,
           &RenderStyle::transitions>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitTransitionTimingFunction,
@@ -3422,7 +3426,7 @@ StyleBuilder::StyleBuilder() {
           &Animation::setTimingFunction, &Animation::isTimingFunctionSet,
           &Animation::clearTimingFunction,
           &Animation::initialAnimationTimingFunction,
-          &StyleResolver::mapAnimationTimingFunction,
+          &CSSToStyleMap::mapAnimationTimingFunction,
           &RenderStyle::accessTransitions,
           &RenderStyle::transitions>::createHandler());
   setPropertyHandler(
