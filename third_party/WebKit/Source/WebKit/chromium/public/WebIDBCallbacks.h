@@ -36,6 +36,7 @@ class WebIDBCursor;
 class WebIDBDatabase;
 class WebIDBDatabaseError;
 class WebIDBKey;
+class WebIDBKeyPath;
 class WebIDBIndex;
 class WebIDBObjectStore;
 class WebIDBTransaction;
@@ -58,6 +59,11 @@ class WebIDBCallbacks {
   virtual void onSuccess(const WebIDBKey&) { WEBKIT_ASSERT_NOT_REACHED(); }
   virtual void onSuccess(WebIDBTransaction*) { WEBKIT_ASSERT_NOT_REACHED(); }
   virtual void onSuccess(const WebSerializedScriptValue&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
+  virtual void onSuccess(const WebSerializedScriptValue&,
+                         const WebIDBKey&,
+                         const WebIDBKeyPath&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
   virtual void onSuccessWithContinuation() { WEBKIT_ASSERT_NOT_REACHED(); }
