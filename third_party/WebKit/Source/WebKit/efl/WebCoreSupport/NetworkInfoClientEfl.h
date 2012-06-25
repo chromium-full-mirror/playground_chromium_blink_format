@@ -46,6 +46,8 @@ class NetworkInfoClientEfl : public WebCore::NetworkInfoClient {
 
  private:
   NetworkInfoController* m_controller;
+
+  bool m_metered;
 };
 }
 
