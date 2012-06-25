@@ -104,6 +104,10 @@ class WebThemeEngine {
                                 const WebRect& valueRect,
                                 bool determinate,
                                 double animatedSeconds) {}
+
+  // Get dimensions of a particular part. Only supports SBP_ARROWBTN
+  // currently.
+  virtual WebSize getSize(int part) = 0;
 };
 
 }  // namespace WebKit

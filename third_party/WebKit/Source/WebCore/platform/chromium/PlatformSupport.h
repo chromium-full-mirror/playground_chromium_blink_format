@@ -235,6 +235,7 @@ class PlatformSupport {
                                const IntRect& valueRect,
                                bool determinate,
                                double animatedSeconds);
+  static IntSize getThemePartSize(int part);
 #elif OS(DARWIN)
   enum ThemePaintState {
     StateDisabled,
