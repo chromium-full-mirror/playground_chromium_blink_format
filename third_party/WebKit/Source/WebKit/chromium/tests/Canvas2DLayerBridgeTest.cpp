@@ -76,8 +76,7 @@ class Canvas2DLayerBridgeTest : public Test {
   void fullLifecycleTest(ThreadMode threadMode, DeferralMode deferralMode) {
     RefPtr<GraphicsContext3D> mainContext =
         GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-            adoptPtr(new MockCanvasContext),
-            GraphicsContext3D::RenderOffscreen);
+            adoptPtr(new MockCanvasContext));
     OwnPtr<CCGraphicsContext> ccImplContext =
         CCGraphicsContext::create3D(adoptPtr(new MockCanvasContext));
 
@@ -155,8 +154,7 @@ TEST(Canvas2DLayerBridgeTest2, testClearClient) {
 
   RefPtr<GraphicsContext3D> mainContext =
       GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(new MockCanvasContext),
-          GraphicsContext3D::RenderDirectlyToHostWindow);
+          adoptPtr(new MockCanvasContext));
   OwnPtr<Canvas2DLayerBridge> bridge = Canvas2DLayerBridge::create(
       mainContext.get(), IntSize(100, 100), Deferred, 1);
   RefPtr<LayerChromium> layer = bridge->layer();
