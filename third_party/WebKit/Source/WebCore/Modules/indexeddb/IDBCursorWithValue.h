@@ -47,6 +47,9 @@ class IDBCursorWithValue : public IDBCursor {
   // its IDL). This is to make the implementation more simple while matching
   // what the spec says.
 
+ protected:
+  virtual bool isKeyCursor() const OVERRIDE { return false; }
+
  private:
   IDBCursorWithValue(PassRefPtr<IDBCursorBackendInterface>,
                      IDBRequest*,

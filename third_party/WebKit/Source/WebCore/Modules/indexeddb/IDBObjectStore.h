@@ -166,6 +166,11 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
                                PassRefPtr<IDBKey>,
                                ExceptionCode&);
 
+  PassRefPtr<IDBRequest> put(IDBObjectStoreBackendInterface::PutMode,
+                             ScriptExecutionContext*,
+                             PassRefPtr<SerializedScriptValue>,
+                             PassRefPtr<IDBKey>,
+                             ExceptionCode&);
   void markDeleted() { m_deleted = true; }
   void transactionFinished();
 
@@ -178,7 +183,6 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
   IDBObjectStore(const IDBObjectStoreMetadata&,
                  PassRefPtr<IDBObjectStoreBackendInterface>,
                  IDBTransaction*);
-  void removeTransactionFromPendingList();
 
   IDBObjectStoreMetadata m_metadata;
   RefPtr<IDBObjectStoreBackendInterface> m_backend;
