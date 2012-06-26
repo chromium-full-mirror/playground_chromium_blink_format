@@ -599,7 +599,7 @@ void AutoTableLayout::layout() {
   if (nEffCols != m_layoutStruct.size()) {
     fullRecalc();
     // FIXME: Table layout shouldn't modify our table structure (but does due to
-    // columns and colum-groups).
+    // columns and column-groups).
     nEffCols = m_table->numEffCols();
   }
 

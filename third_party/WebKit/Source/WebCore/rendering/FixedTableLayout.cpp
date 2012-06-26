@@ -227,7 +227,7 @@ void FixedTableLayout::layout() {
   if (nEffCols != m_width.size()) {
     calcWidthArray(tableLogicalWidth);
     // FIXME: Table layout shouldn't modify our table structure (but does due to
-    // columns and colum-groups).
+    // columns and column-groups).
     nEffCols = m_table->numEffCols();
   }
 
