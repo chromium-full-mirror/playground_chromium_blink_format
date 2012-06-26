@@ -186,6 +186,10 @@ void QWebSettingsPrivate::apply() {
         QWebSettings::CSSRegionsEnabled,
         global->attributes.value(QWebSettings::CSSRegionsEnabled));
     settings->setCSSRegionsEnabled(value);
+    value = attributes.value(
+        QWebSettings::CSSGridLayoutEnabled,
+        global->attributes.value(QWebSettings::CSSGridLayoutEnabled));
+    settings->setCSSGridLayoutEnabled(value);
 
     value = attributes.value(
         QWebSettings::HyperlinkAuditingEnabled,
@@ -619,6 +623,7 @@ QWebSettings::QWebSettings() : d(new QWebSettingsPrivate) {
   d->attributes.insert(QWebSettings::AcceleratedCompositingEnabled, true);
   d->attributes.insert(QWebSettings::WebGLEnabled, false);
   d->attributes.insert(QWebSettings::CSSRegionsEnabled, false);
+  d->attributes.insert(QWebSettings::CSSGridLayoutEnabled, false);
   d->attributes.insert(QWebSettings::HyperlinkAuditingEnabled, false);
   d->attributes.insert(QWebSettings::TiledBackingStoreEnabled, false);
   d->attributes.insert(QWebSettings::FrameFlatteningEnabled, false);

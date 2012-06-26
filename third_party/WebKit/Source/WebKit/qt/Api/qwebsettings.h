@@ -78,7 +78,8 @@ class QWEBKIT_EXPORT QWebSettings {
     JavascriptCanCloseWindows,
     WebGLEnabled,
     CSSRegionsEnabled,
-    HyperlinkAuditingEnabled
+    HyperlinkAuditingEnabled,
+    CSSGridLayoutEnabled
   };
   enum WebGraphic {
     MissingImageGraphic,
