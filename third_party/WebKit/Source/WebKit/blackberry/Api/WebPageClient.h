@@ -200,6 +200,8 @@ class BLACKBERRY_EXPORT WebPageClient {
   virtual void requestSpellingSuggestionsForString(unsigned start,
                                                    unsigned end) = 0;
 
+  virtual int32_t checkSpellingOfStringAsync(wchar_t* text, int length) = 0;
+
   virtual void notifySelectionDetailsChanged(
       const Platform::IntRect& start,
       const Platform::IntRect& end,

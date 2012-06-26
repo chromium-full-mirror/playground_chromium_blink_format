@@ -4782,6 +4782,12 @@ void WebPage::setSpellCheckingEnabled(bool enabled) {
       ->enableSpellChecking(enabled);
 }
 
+void WebPage::spellCheckingRequestProcessed(
+    int32_t id,
+    spannable_string_t* spannableString) {
+  d->m_inputHandler->spellCheckingRequestProcessed(id, spannableString);
+}
+
 class DeferredTaskSelectionCancelled
     : public DeferredTask<&WebPagePrivate::m_wouldCancelSelection> {
  public:
