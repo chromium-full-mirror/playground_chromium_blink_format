@@ -90,7 +90,7 @@ class ListenerLeakTest : public testing::Test {
     std::string baseURL("http://www.example.com/");
     std::string fileName(filename);
     bool executeScript = true;
-    FrameTestHelpers::registerMockedURLLoad(baseURL, fileName);
+    FrameTestHelpers::registerMockedURLLoadAsHTML(baseURL, fileName);
     m_webView = FrameTestHelpers::createWebViewAndLoad(baseURL + fileName,
                                                        executeScript);
   }
