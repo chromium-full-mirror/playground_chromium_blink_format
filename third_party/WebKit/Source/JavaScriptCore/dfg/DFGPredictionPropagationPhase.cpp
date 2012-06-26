@@ -538,6 +538,13 @@ class PredictionPropagationPhase : public Phase {
         break;
       }
 
+      case NewArrayWithSize: {
+        changed |= setPrediction(SpecArray);
+        changed |=
+            m_graph[node.child1()].mergeFlags(NodeUsedAsNumber | NodeUsedAsInt);
+        break;
+      }
+
       case NewArrayBuffer: {
         changed |= setPrediction(SpecArray);
         break;

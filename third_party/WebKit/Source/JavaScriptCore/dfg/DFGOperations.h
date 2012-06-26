@@ -103,6 +103,15 @@ typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EPS)(ExecState*,
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ESS)(ExecState*,
                                                            size_t,
                                                            size_t);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ESt)(ExecState*,
+                                                           Structure*);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EStI)(ExecState*,
+                                                            Structure*,
+                                                            int32_t);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EStPS)(ExecState*,
+                                                             Structure*,
+                                                             void*,
+                                                             size_t);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EZ)(ExecState*, int32_t);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EZIcfZ)(ExecState*,
                                                               int32_t,
@@ -223,11 +232,17 @@ EncodedJSValue DFG_OPERATION operationStrCat(ExecState*,
                                              void*,
                                              size_t) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationNewArray(ExecState*,
+                                               Structure*,
                                                void*,
                                                size_t) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationNewArrayBuffer(ExecState*,
                                                      size_t,
                                                      size_t) WTF_INTERNAL;
+EncodedJSValue DFG_OPERATION operationNewEmptyArray(ExecState*,
+                                                    Structure*) WTF_INTERNAL;
+EncodedJSValue DFG_OPERATION operationNewArrayWithSize(ExecState*,
+                                                       Structure*,
+                                                       int32_t) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationNewRegexp(ExecState*, void*) WTF_INTERNAL;
 void DFG_OPERATION operationPutByValStrict(ExecState*,
                                            EncodedJSValue encodedBase,

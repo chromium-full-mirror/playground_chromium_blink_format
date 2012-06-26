@@ -1168,13 +1168,27 @@ EncodedJSValue DFG_OPERATION operationStrCat(ExecState* exec,
 }
 
 EncodedJSValue DFG_OPERATION operationNewArray(ExecState* exec,
+                                               Structure* arrayStructure,
                                                void* buffer,
                                                size_t size) {
   JSGlobalData* globalData = &exec->globalData();
   NativeCallFrameTracer tracer(globalData, exec);
 
+  return JSValue::encode(constructArray(exec, arrayStructure,
+                                        static_cast<JSValue*>(buffer), size));
+}
+
+EncodedJSValue DFG_OPERATION operationNewEmptyArray(ExecState* exec,
+                                                    Structure* arrayStructure) {
+  return JSValue::encode(JSArray::create(exec->globalData(), arrayStructure));
+}
+
+EncodedJSValue DFG_OPERATION
+operationNewArrayWithSize(ExecState* exec,
+                          Structure* arrayStructure,
+                          int32_t size) {
   return JSValue::encode(
-      constructArray(exec, static_cast<JSValue*>(buffer), size));
+      JSArray::create(exec->globalData(), arrayStructure, size));
 }
 
 EncodedJSValue DFG_OPERATION operationNewArrayBuffer(ExecState* exec,
