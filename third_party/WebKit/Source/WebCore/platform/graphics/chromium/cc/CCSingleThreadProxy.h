@@ -37,7 +37,6 @@
 namespace WebCore {
 
 class CCLayerTreeHost;
-class CCSingleThreadProxyAnimationTimer;
 
 class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
  public:
@@ -96,12 +95,7 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   // Called by the legacy path where RenderWidget does the scheduling.
   void compositeImmediately();
 
-  // Measured in seconds.
-  static double animationTimerDelay();
-
  private:
-  friend class CCSingleThreadProxyAnimationTimer;
-
   explicit CCSingleThreadProxy(CCLayerTreeHost*);
 
   bool commitAndComposite();
@@ -118,8 +112,6 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   // initializeLayerRenderer() calls. Shouldn't
   // be used for anything else.
   OwnPtr<CCGraphicsContext> m_contextBeforeInitialization;
-
-  OwnPtr<CCSingleThreadProxyAnimationTimer> m_animationTimer;
 
   // Used on the CCThread, but checked on main thread during
   // initialization/shutdown.
