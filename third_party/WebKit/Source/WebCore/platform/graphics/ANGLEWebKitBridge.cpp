@@ -32,8 +32,11 @@
 
 namespace WebCore {
 
-ANGLEWebKitBridge::ANGLEWebKitBridge()
-    : builtCompilers(false), m_fragmentCompiler(0), m_vertexCompiler(0) {
+ANGLEWebKitBridge::ANGLEWebKitBridge(ShShaderOutput shaderOutput)
+    : builtCompilers(false),
+      m_fragmentCompiler(0),
+      m_vertexCompiler(0),
+      m_shaderOutput(shaderOutput) {
   ShInitialize();
 }
 
@@ -66,9 +69,9 @@ bool ANGLEWebKitBridge::validateShaderSource(const char* shaderSource,
                                              String& shaderValidationLog) {
   if (!builtCompilers) {
     m_fragmentCompiler = ShConstructCompiler(SH_FRAGMENT_SHADER, SH_WEBGL_SPEC,
-                                             SH_GLSL_OUTPUT, &m_resources);
+                                             m_shaderOutput, &m_resources);
     m_vertexCompiler = ShConstructCompiler(SH_VERTEX_SHADER, SH_WEBGL_SPEC,
-                                           SH_GLSL_OUTPUT, &m_resources);
+                                           m_shaderOutput, &m_resources);
     if (!m_fragmentCompiler || !m_vertexCompiler) {
       cleanupCompilers();
       return false;
