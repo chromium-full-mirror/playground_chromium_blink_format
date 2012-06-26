@@ -6635,6 +6635,7 @@ void WebPagePrivate::didChangeSettings(WebSettings* webSettings) {
 
   m_page->group().groupSettings()->setLocalStorageQuotaBytes(
       webSettings->localStorageQuota());
+  coreSettings->setSessionStorageQuota(webSettings->sessionStorageQuota());
   coreSettings->setUsesPageCache(webSettings->maximumPagesInCache());
   coreSettings->setFrameFlatteningEnabled(
       webSettings->isFrameFlatteningEnabled());
