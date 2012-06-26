@@ -50,7 +50,7 @@ void WebContentLayer::setContentsScale(float scale) {
 }
 
 WebContentLayer::WebContentLayer(const PassRefPtr<ContentLayerChromium>& node)
-    : WebLayer(node) {}
+    : WebScrollableLayer(node) {}
 
 WebContentLayer& WebContentLayer::operator=(
     const PassRefPtr<ContentLayerChromium>& node) {

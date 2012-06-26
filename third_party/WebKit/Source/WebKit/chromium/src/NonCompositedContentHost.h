@@ -29,6 +29,7 @@
 #include "GraphicsLayerClient.h"
 #include "IntSize.h"
 
+#include <public/WebScrollableLayer.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
@@ -39,7 +40,6 @@ class GraphicsLayer;
 class GraphicsContext;
 class IntPoint;
 class IntRect;
-class LayerChromium;
 }
 
 namespace WebKit {
@@ -91,7 +91,8 @@ class NonCompositedContentHost : public WebCore::GraphicsLayerClient {
     return m_deviceScaleFactor;
   }
 
-  WebCore::LayerChromium* scrollLayer();
+  bool haveScrollLayer();
+  WebScrollableLayer scrollLayer();
 
   OwnPtr<WebCore::GraphicsLayer> m_graphicsLayer;
   WebViewImpl* m_webView;
