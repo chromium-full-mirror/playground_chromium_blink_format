@@ -20,9 +20,9 @@
 #include "config.h"
 
 #if USE(UI_SIDE_COMPOSITING)
-#include "LayerTreeHostProxy.h"
+#include "LayerTreeCoordinatorProxy.h"
 
-#include "LayerTreeHostMessages.h"
+#include "LayerTreeCoordinatorMessages.h"
 #include "UpdateInfo.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebLayerTreeInfo.h"
@@ -34,23 +34,25 @@ namespace WebKit {
 
 using namespace WebCore;
 
-LayerTreeHostProxy::LayerTreeHostProxy(DrawingAreaProxy* drawingAreaProxy)
+LayerTreeCoordinatorProxy::LayerTreeCoordinatorProxy(
+    DrawingAreaProxy* drawingAreaProxy)
     : m_drawingAreaProxy(drawingAreaProxy),
       m_renderer(adoptRef(new WebLayerTreeRenderer(this))) {}
 
-LayerTreeHostProxy::~LayerTreeHostProxy() {
+LayerTreeCoordinatorProxy::~LayerTreeCoordinatorProxy() {
   m_renderer->detach();
 }
 
-void LayerTreeHostProxy::updateViewport() {
+void LayerTreeCoordinatorProxy::updateViewport() {
   m_drawingAreaProxy->updateViewport();
 }
 
-void LayerTreeHostProxy::dispatchUpdate(const Function<void()>& function) {
+void LayerTreeCoordinatorProxy::dispatchUpdate(
+    const Function<void()>& function) {
   m_renderer->appendUpdate(function);
 }
 
-void LayerTreeHostProxy::createTileForLayer(
+void LayerTreeCoordinatorProxy::createTileForLayer(
     int layerID,
     int tileID,
     const IntRect& targetRect,
@@ -60,7 +62,7 @@ void LayerTreeHostProxy::createTileForLayer(
   updateTileForLayer(layerID, tileID, targetRect, updateInfo);
 }
 
-void LayerTreeHostProxy::updateTileForLayer(
+void LayerTreeCoordinatorProxy::updateTileForLayer(
     int layerID,
     int tileID,
     const IntRect& targetRect,
@@ -84,30 +86,31 @@ void LayerTreeHostProxy::updateTileForLayer(
                                        surface, updateInfo.surfaceOffset)));
 }
 
-void LayerTreeHostProxy::removeTileForLayer(int layerID, int tileID) {
+void LayerTreeCoordinatorProxy::removeTileForLayer(int layerID, int tileID) {
   dispatchUpdate(bind(&WebLayerTreeRenderer::removeTile, m_renderer.get(),
                       layerID, tileID));
 }
 
-void LayerTreeHostProxy::deleteCompositingLayer(WebLayerID id) {
+void LayerTreeCoordinatorProxy::deleteCompositingLayer(WebLayerID id) {
   dispatchUpdate(
       bind(&WebLayerTreeRenderer::deleteLayer, m_renderer.get(), id));
   updateViewport();
 }
 
-void LayerTreeHostProxy::setRootCompositingLayer(WebLayerID id) {
+void LayerTreeCoordinatorProxy::setRootCompositingLayer(WebLayerID id) {
   dispatchUpdate(
       bind(&WebLayerTreeRenderer::setRootLayerID, m_renderer.get(), id));
   updateViewport();
 }
 
-void LayerTreeHostProxy::setCompositingLayerState(WebLayerID id,
-                                                  const WebLayerInfo& info) {
+void LayerTreeCoordinatorProxy::setCompositingLayerState(
+    WebLayerID id,
+    const WebLayerInfo& info) {
   dispatchUpdate(
       bind(&WebLayerTreeRenderer::setLayerState, m_renderer.get(), id, info));
 }
 
-void LayerTreeHostProxy::setCompositingLayerChildren(
+void LayerTreeCoordinatorProxy::setCompositingLayerChildren(
     WebLayerID id,
     const Vector<WebLayerID>& children) {
   dispatchUpdate(bind(&WebLayerTreeRenderer::setLayerChildren, m_renderer.get(),
@@ -115,7 +118,7 @@ void LayerTreeHostProxy::setCompositingLayerChildren(
 }
 
 #if ENABLE(CSS_FILTERS)
-void LayerTreeHostProxy::setCompositingLayerFilters(
+void LayerTreeCoordinatorProxy::setCompositingLayerFilters(
     WebLayerID id,
     const FilterOperations& filters) {
   dispatchUpdate(bind(&WebLayerTreeRenderer::setLayerFilters, m_renderer.get(),
@@ -123,13 +126,13 @@ void LayerTreeHostProxy::setCompositingLayerFilters(
 }
 #endif
 
-void LayerTreeHostProxy::didRenderFrame() {
+void LayerTreeCoordinatorProxy::didRenderFrame() {
   dispatchUpdate(
       bind(&WebLayerTreeRenderer::flushLayerChanges, m_renderer.get()));
   updateViewport();
 }
 
-void LayerTreeHostProxy::createDirectlyCompositedImage(
+void LayerTreeCoordinatorProxy::createDirectlyCompositedImage(
     int64_t key,
     const WebKit::ShareableBitmap::Handle& handle) {
   RefPtr<ShareableBitmap> bitmap = ShareableBitmap::create(handle);
@@ -137,17 +140,17 @@ void LayerTreeHostProxy::createDirectlyCompositedImage(
       bind(&WebLayerTreeRenderer::createImage, m_renderer.get(), key, bitmap));
 }
 
-void LayerTreeHostProxy::destroyDirectlyCompositedImage(int64_t key) {
+void LayerTreeCoordinatorProxy::destroyDirectlyCompositedImage(int64_t key) {
   dispatchUpdate(
       bind(&WebLayerTreeRenderer::destroyImage, m_renderer.get(), key));
 }
 
-void LayerTreeHostProxy::setContentsSize(const FloatSize& contentsSize) {
+void LayerTreeCoordinatorProxy::setContentsSize(const FloatSize& contentsSize) {
   dispatchUpdate(bind(&WebLayerTreeRenderer::setContentsSize, m_renderer.get(),
                       contentsSize));
 }
 
-void LayerTreeHostProxy::setVisibleContentsRect(
+void LayerTreeCoordinatorProxy::setVisibleContentsRect(
     const IntRect& rect,
     float scale,
     const FloatPoint& trajectoryVector,
@@ -156,32 +159,33 @@ void LayerTreeHostProxy::setVisibleContentsRect(
                       m_renderer.get(), rect, scale,
                       accurateVisibleContentsPosition));
   m_drawingAreaProxy->page()->process()->send(
-      Messages::LayerTreeHost::SetVisibleContentsRect(rect, scale,
-                                                      trajectoryVector),
+      Messages::LayerTreeCoordinator::SetVisibleContentsRect(rect, scale,
+                                                             trajectoryVector),
       m_drawingAreaProxy->page()->pageID());
 }
 
-void LayerTreeHostProxy::renderNextFrame() {
+void LayerTreeCoordinatorProxy::renderNextFrame() {
   m_drawingAreaProxy->page()->process()->send(
-      Messages::LayerTreeHost::RenderNextFrame(),
+      Messages::LayerTreeCoordinator::RenderNextFrame(),
       m_drawingAreaProxy->page()->pageID());
 }
 
-void LayerTreeHostProxy::didChangeScrollPosition(const IntPoint& position) {
+void LayerTreeCoordinatorProxy::didChangeScrollPosition(
+    const IntPoint& position) {
   dispatchUpdate(bind(&WebLayerTreeRenderer::didChangeScrollPosition,
                       m_renderer.get(), position));
 }
 
-void LayerTreeHostProxy::syncCanvas(uint32_t id,
-                                    const IntSize& canvasSize,
-                                    uint32_t graphicsSurfaceToken) {
+void LayerTreeCoordinatorProxy::syncCanvas(uint32_t id,
+                                           const IntSize& canvasSize,
+                                           uint32_t graphicsSurfaceToken) {
   dispatchUpdate(bind(&WebLayerTreeRenderer::syncCanvas, m_renderer.get(), id,
                       canvasSize, graphicsSurfaceToken));
 }
 
-void LayerTreeHostProxy::purgeBackingStores() {
+void LayerTreeCoordinatorProxy::purgeBackingStores() {
   m_drawingAreaProxy->page()->process()->send(
-      Messages::LayerTreeHost::PurgeBackingStores(),
+      Messages::LayerTreeCoordinator::PurgeBackingStores(),
       m_drawingAreaProxy->page()->pageID());
 }
 }

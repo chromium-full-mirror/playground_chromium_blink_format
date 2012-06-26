@@ -2801,10 +2801,10 @@ void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
   }
 
 #if USE(TILED_BACKING_STORE) && USE(ACCELERATED_COMPOSITING)
-  if (messageID.is<CoreIPC::MessageClassLayerTreeHost>()) {
+  if (messageID.is<CoreIPC::MessageClassLayerTreeCoordinator>()) {
     if (m_drawingArea)
-      m_drawingArea->didReceiveLayerTreeHostMessage(connection, messageID,
-                                                    arguments);
+      m_drawingArea->didReceiveLayerTreeCoordinatorMessage(
+          connection, messageID, arguments);
     return;
   }
 #endif

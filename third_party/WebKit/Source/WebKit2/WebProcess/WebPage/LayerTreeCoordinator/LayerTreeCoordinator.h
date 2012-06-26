@@ -17,8 +17,8 @@
     Boston, MA 02110-1301, USA.
 */
 
-#ifndef LayerTreeHostQt_h
-#define LayerTreeHostQt_h
+#ifndef LayerTreeCoordinator_h
+#define LayerTreeCoordinator_h
 
 #include "LayerTreeContext.h"
 #include "LayerTreeHost.h"
@@ -33,12 +33,12 @@ namespace WebKit {
 class UpdateInfo;
 class WebPage;
 
-class LayerTreeHostQt : public LayerTreeHost,
-                        WebCore::GraphicsLayerClient,
-                        public WebGraphicsLayerClient {
+class LayerTreeCoordinator : public LayerTreeHost,
+                             WebCore::GraphicsLayerClient,
+                             public WebGraphicsLayerClient {
  public:
-  static PassRefPtr<LayerTreeHostQt> create(WebPage*);
-  virtual ~LayerTreeHostQt();
+  static PassRefPtr<LayerTreeCoordinator> create(WebPage*);
+  virtual ~LayerTreeCoordinator();
 
   static bool supportsAcceleratedCompositing();
 
@@ -89,6 +89,10 @@ class LayerTreeHostQt : public LayerTreeHost,
   virtual void setVisibleContentsRect(const WebCore::IntRect&,
                                       float scale,
                                       const WebCore::FloatPoint&);
+  virtual void didReceiveLayerTreeCoordinatorMessage(CoreIPC::Connection*,
+                                                     CoreIPC::MessageID,
+                                                     CoreIPC::ArgumentDecoder*);
+
   virtual void syncLayerState(WebLayerID, const WebLayerInfo&);
   virtual void syncLayerChildren(WebLayerID, const Vector<WebLayerID>&);
 #if ENABLE(CSS_FILTERS)
@@ -108,7 +112,7 @@ class LayerTreeHostQt : public LayerTreeHost,
       WebCore::IntPoint&);
 
  protected:
-  explicit LayerTreeHostQt(WebPage*);
+  explicit LayerTreeCoordinator(WebPage*);
 
  private:
   // GraphicsLayerClient
@@ -122,7 +126,7 @@ class LayerTreeHostQt : public LayerTreeHost,
   virtual bool showDebugBorders(const WebCore::GraphicsLayer*) const;
   virtual bool showRepaintCounter(const WebCore::GraphicsLayer*) const;
 
-  // LayerTreeHostQt
+  // LayerTreeCoordinator
   void createPageOverlayLayer();
   void destroyPageOverlayLayer();
   bool flushPendingLayerChanges();
@@ -154,10 +158,10 @@ class LayerTreeHostQt : public LayerTreeHost,
   LayerTreeContext m_layerTreeContext;
   bool m_shouldSyncFrame;
   bool m_shouldSyncRootLayer;
-  void layerFlushTimerFired(WebCore::Timer<LayerTreeHostQt>*);
-  WebCore::Timer<LayerTreeHostQt> m_layerFlushTimer;
+  void layerFlushTimerFired(WebCore::Timer<LayerTreeCoordinator>*);
+  WebCore::Timer<LayerTreeCoordinator> m_layerFlushTimer;
   bool m_layerFlushSchedulingEnabled;
 };
 }
 
-#endif  // LayerTreeHostQt_h
+#endif  // LayerTreeCoordinator_h

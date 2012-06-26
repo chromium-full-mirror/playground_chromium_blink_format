@@ -40,7 +40,7 @@
 namespace WebKit {
 
 class LayerBackingStore;
-class LayerTreeHostProxy;
+class LayerTreeCoordinatorProxy;
 class WebLayerInfo;
 class WebLayerUpdateInfo;
 
@@ -61,7 +61,7 @@ class WebLayerTreeRenderer : public ThreadSafeRefCounted<WebLayerTreeRenderer>,
           surface(newSurface),
           offset(newOffset) {}
   };
-  WebLayerTreeRenderer(LayerTreeHostProxy*);
+  WebLayerTreeRenderer(LayerTreeCoordinatorProxy*);
   virtual ~WebLayerTreeRenderer();
   void purgeGLResources();
   void paintToCurrentGLContext(const WebCore::TransformationMatrix&,
@@ -157,7 +157,7 @@ class WebLayerTreeRenderer : public ThreadSafeRefCounted<WebLayerTreeRenderer>,
   void renderNextFrame();
   void purgeBackingStores();
 
-  LayerTreeHostProxy* m_layerTreeHostProxy;
+  LayerTreeCoordinatorProxy* m_layerTreeCoordinatorProxy;
   OwnPtr<WebCore::GraphicsLayer> m_rootLayer;
   Vector<WebLayerID> m_layersToDelete;
 
