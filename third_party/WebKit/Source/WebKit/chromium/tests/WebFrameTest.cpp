@@ -66,11 +66,11 @@ class WebFrameTest : public testing::Test {
   virtual void TearDown() { webkit_support::UnregisterAllMockedURLs(); }
 
   void registerMockedHttpURLLoad(const std::string& fileName) {
-    FrameTestHelpers::registerMockedURLLoadAsHTML(m_baseURL, fileName);
+    FrameTestHelpers::registerMockedURLLoad(m_baseURL, fileName);
   }
 
   void registerMockedChromeURLLoad(const std::string& fileName) {
-    FrameTestHelpers::registerMockedURLLoadAsHTML(m_chromeURL, fileName);
+    FrameTestHelpers::registerMockedURLLoad(m_chromeURL, fileName);
   }
 
  protected:

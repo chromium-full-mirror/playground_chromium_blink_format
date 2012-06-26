@@ -47,16 +47,14 @@ namespace WebKit {
 namespace FrameTestHelpers {
 
 void registerMockedURLLoad(const std::string& base,
-                           const std::string& fileName,
-                           const std::string& mimeType) {
-  registerMockedURLLoad(GURL(base + fileName), fileName, mimeType);
+                           const std::string& fileName) {
+  registerMockedURLLoad(GURL(base + fileName), fileName);
 }
 
-void registerMockedURLLoad(const GURL& url,
-                           const std::string& fileName,
-                           const std::string& mimeType) {
-  WebURLResponse response(url);
-  response.setMIMEType(WebString::fromUTF8(mimeType));
+void registerMockedURLLoad(GURL url, const std::string& fileName) {
+  WebURLResponse response;
+  response.initialize();
+  response.setMIMEType("text/html");
 
   std::string filePath = webkit_support::GetWebKitRootDir().utf8();
   filePath += "/Source/WebKit/chromium/tests/data/";
@@ -64,15 +62,6 @@ void registerMockedURLLoad(const GURL& url,
 
   webkit_support::RegisterMockedURL(url, response,
                                     WebString::fromUTF8(filePath));
-}
-
-void registerMockedURLLoadAsHTML(const std::string& base,
-                                 const std::string& fileName) {
-  registerMockedURLLoadAsHTML(GURL(base + fileName), fileName);
-}
-
-void registerMockedURLLoadAsHTML(const GURL& url, const std::string& fileName) {
-  registerMockedURLLoad(url, fileName, "text/html");
 }
 
 void loadFrame(WebFrame* frame, const std::string& url) {
@@ -105,8 +94,6 @@ WebView* createWebViewAndLoad(const std::string& url,
   if (!webViewClient)
     webViewClient = defaultWebViewClient();
   WebView* webView = WebView::create(webViewClient);
-  webView->settings()->setImagesEnabled(true);
-  webView->settings()->setLoadsImagesAutomatically(true);
   webView->settings()->setJavaScriptEnabled(enableJavascript);
   webView->initializeMainFrame(webFrameClient);
 
