@@ -143,13 +143,13 @@ void CCOverdrawMetrics::recordMetricsInternal(
     const LayerTreeHostType* layerTreeHost) const {
   // This gives approximately 10x the percentage of pixels to fill the viewport
   // once.
-  float normalization = 1000.f / (layerTreeHost->viewportSize().width() *
-                                  layerTreeHost->viewportSize().height());
+  float normalization = 1000.f / (layerTreeHost->deviceViewportSize().width() *
+                                  layerTreeHost->deviceViewportSize().height());
   // This gives approximately 100x the percentage of tiles to fill the viewport
   // once, if all tiles were 256x256.
   float tileNormalization =
-      10000.f / (layerTreeHost->viewportSize().width() / 256.f *
-                 layerTreeHost->viewportSize().height() / 256.f);
+      10000.f / (layerTreeHost->deviceViewportSize().width() / 256.f *
+                 layerTreeHost->deviceViewportSize().height() / 256.f);
 
   switch (metricsType) {
     case DrawingToScreen:
@@ -167,9 +167,9 @@ void CCOverdrawMetrics::recordMetricsInternal(
           1000000, 50);
 
       {
-        TRACE_COUNTER_ID1("webkit", "DrawPixelsCulled", layerTreeHost,
+        TRACE_COUNTER_ID1("cc", "DrawPixelsCulled", layerTreeHost,
                           m_pixelsCulledForDrawing);
-        TRACE_EVENT2("webkit", "CCOverdrawMetrics", "PixelsDrawnOpaque",
+        TRACE_EVENT2("cc", "CCOverdrawMetrics", "PixelsDrawnOpaque",
                      m_pixelsDrawnOpaque, "PixelsDrawnTranslucent",
                      m_pixelsDrawnTranslucent);
       }
@@ -192,15 +192,15 @@ void CCOverdrawMetrics::recordMetricsInternal(
           10000000, 50);
 
       {
-        TRACE_COUNTER_ID1("webkit", "UploadTilesCulled", layerTreeHost,
+        TRACE_COUNTER_ID1("cc", "UploadTilesCulled", layerTreeHost,
                           m_tilesCulledForUpload);
-        TRACE_EVENT2("webkit", "CCOverdrawMetrics", "PixelsUploadedOpaque",
+        TRACE_EVENT2("cc", "CCOverdrawMetrics", "PixelsUploadedOpaque",
                      m_pixelsUploadedOpaque, "PixelsUploadedTranslucent",
                      m_pixelsUploadedTranslucent);
       }
       {
         // This must be in a different scope than the TRACE_EVENT2 above.
-        TRACE_EVENT1("webkit", "CCOverdrawPaintMetrics", "PixelsPainted",
+        TRACE_EVENT1("cc", "CCOverdrawPaintMetrics", "PixelsPainted",
                      m_pixelsPainted);
       }
       break;
