@@ -33,7 +33,6 @@
 #include "CCLayerTestCommon.h"
 #include "CCTestCommon.h"
 #include "FakeWebGraphicsContext3D.h"
-#include "GraphicsContext3DPrivate.h"
 #include "LayerRendererChromium.h"
 #include "ManagedTexture.h"
 #include "cc/CCIOSurfaceLayerImpl.h"
@@ -92,7 +91,7 @@ class CCLayerTreeHostImplTest : public testing::Test,
 
   PassOwnPtr<CCLayerTreeHostImpl> createLayerTreeHost(
       bool partialSwap,
-      PassRefPtr<CCGraphicsContext> graphicsContext,
+      PassOwnPtr<CCGraphicsContext> graphicsContext,
       PassOwnPtr<CCLayerImpl> rootPtr) {
     CCSettings::setPartialSwapEnabled(partialSwap);
 
@@ -174,11 +173,8 @@ class CCLayerTreeHostImplTest : public testing::Test,
   }
 
  protected:
-  PassRefPtr<CCGraphicsContext> createContext() {
-    return CCGraphicsContext::create3D(
-        GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-            adoptPtr(new FakeWebGraphicsContext3D()),
-            GraphicsContext3D::RenderDirectlyToHostWindow));
+  PassOwnPtr<CCGraphicsContext> createContext() {
+    return CCGraphicsContext::create3D(adoptPtr(new FakeWebGraphicsContext3D));
   }
 
   DebugScopedSetImplThread m_alwaysImplThread;
@@ -1605,13 +1601,11 @@ class FakeDrawableCCLayerImpl : public CCLayerImpl {
 // can leave the window at the wrong size if we never draw and the proper
 // viewport size is never set.
 TEST_F(CCLayerTreeHostImplTest, reshapeNotCalledUntilDraw) {
-  ReshapeTrackerContext* reshapeTracker = new ReshapeTrackerContext();
-  RefPtr<GraphicsContext3D> context =
-      GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(reshapeTracker),
-          GraphicsContext3D::RenderDirectlyToHostWindow);
-  RefPtr<CCGraphicsContext> ccContext = CCGraphicsContext::create3D(context);
-  m_hostImpl->initializeLayerRenderer(ccContext, UnthrottledUploader);
+  OwnPtr<CCGraphicsContext> ccContext =
+      CCGraphicsContext::create3D(adoptPtr(new ReshapeTrackerContext));
+  ReshapeTrackerContext* reshapeTracker =
+      static_cast<ReshapeTrackerContext*>(ccContext->context3D());
+  m_hostImpl->initializeLayerRenderer(ccContext.release(), UnthrottledUploader);
 
   CCLayerImpl* root = new FakeDrawableCCLayerImpl(1);
   root->setAnchorPoint(FloatPoint(0, 0));
@@ -1650,13 +1644,10 @@ class PartialSwapTrackerContext : public FakeWebGraphicsContext3D {
 // Make sure damage tracking propagates all the way to the graphics context,
 // where it should request to swap only the subBuffer that is damaged.
 TEST_F(CCLayerTreeHostImplTest, partialSwapReceivesDamageRect) {
+  OwnPtr<CCGraphicsContext> ccContext =
+      CCGraphicsContext::create3D(adoptPtr(new PartialSwapTrackerContext));
   PartialSwapTrackerContext* partialSwapTracker =
-      new PartialSwapTrackerContext();
-  RefPtr<GraphicsContext3D> context =
-      GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(partialSwapTracker),
-          GraphicsContext3D::RenderDirectlyToHostWindow);
-  RefPtr<CCGraphicsContext> ccContext = CCGraphicsContext::create3D(context);
+      static_cast<PartialSwapTrackerContext*>(ccContext->context3D());
 
   // This test creates its own CCLayerTreeHostImpl, so
   // that we can force partial swap enabled.
@@ -1664,7 +1655,8 @@ TEST_F(CCLayerTreeHostImplTest, partialSwapReceivesDamageRect) {
   CCSettings::setPartialSwapEnabled(true);
   OwnPtr<CCLayerTreeHostImpl> layerTreeHostImpl =
       CCLayerTreeHostImpl::create(settings, this);
-  layerTreeHostImpl->initializeLayerRenderer(ccContext, UnthrottledUploader);
+  layerTreeHostImpl->initializeLayerRenderer(ccContext.release(),
+                                             UnthrottledUploader);
   layerTreeHostImpl->setViewportSize(IntSize(500, 500));
 
   CCLayerImpl* root = new FakeDrawableCCLayerImpl(1);
@@ -1832,19 +1824,17 @@ class MockContextHarness {
 };
 
 TEST_F(CCLayerTreeHostImplTest, noPartialSwap) {
-  MockContext* mockContext = new MockContext();
-  RefPtr<CCGraphicsContext> context = CCGraphicsContext::create3D(
-      GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(mockContext),
-          GraphicsContext3D::RenderDirectlyToHostWindow));
+  OwnPtr<CCGraphicsContext> context =
+      CCGraphicsContext::create3D(adoptPtr(new MockContext));
+  MockContext* mockContext = static_cast<MockContext*>(context->context3D());
   MockContextHarness harness(mockContext);
 
   harness.mustDrawSolidQuad();
   harness.mustSetScissor(0, 0, 10, 10);
 
   // Run test case
-  OwnPtr<CCLayerTreeHostImpl> myHostImpl =
-      createLayerTreeHost(false, context, FakeLayerWithQuads::create(1));
+  OwnPtr<CCLayerTreeHostImpl> myHostImpl = createLayerTreeHost(
+      false, context.release(), FakeLayerWithQuads::create(1));
 
   CCLayerTreeHostImpl::FrameData frame;
   EXPECT_TRUE(myHostImpl->prepareToDraw(frame));
@@ -1854,18 +1844,16 @@ TEST_F(CCLayerTreeHostImplTest, noPartialSwap) {
 }
 
 TEST_F(CCLayerTreeHostImplTest, partialSwap) {
-  MockContext* mockContext = new MockContext();
-  RefPtr<CCGraphicsContext> context = CCGraphicsContext::create3D(
-      GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(mockContext),
-          GraphicsContext3D::RenderDirectlyToHostWindow));
+  OwnPtr<CCGraphicsContext> context =
+      CCGraphicsContext::create3D(adoptPtr(new MockContext));
+  MockContext* mockContext = static_cast<MockContext*>(context->context3D());
   MockContextHarness harness(mockContext);
 
   harness.mustDrawSolidQuad();
   harness.mustSetScissor(0, 0, 10, 10);
 
-  OwnPtr<CCLayerTreeHostImpl> myHostImpl =
-      createLayerTreeHost(true, context, FakeLayerWithQuads::create(1));
+  OwnPtr<CCLayerTreeHostImpl> myHostImpl = createLayerTreeHost(
+      true, context.release(), FakeLayerWithQuads::create(1));
 
   CCLayerTreeHostImpl::FrameData frame;
   EXPECT_TRUE(myHostImpl->prepareToDraw(frame));
@@ -1875,11 +1863,9 @@ TEST_F(CCLayerTreeHostImplTest, partialSwap) {
 }
 
 TEST_F(CCLayerTreeHostImplTest, partialSwapNoUpdate) {
-  MockContext* mockContext = new MockContext();
-  RefPtr<CCGraphicsContext> context = CCGraphicsContext::create3D(
-      GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(mockContext),
-          GraphicsContext3D::RenderDirectlyToHostWindow));
+  OwnPtr<CCGraphicsContext> context =
+      CCGraphicsContext::create3D(adoptPtr(new MockContext));
+  MockContext* mockContext = static_cast<MockContext*>(context->context3D());
   MockContextHarness harness(mockContext);
 
   harness.mustDrawSolidQuad();
@@ -1887,8 +1873,8 @@ TEST_F(CCLayerTreeHostImplTest, partialSwapNoUpdate) {
   harness.mustDrawSolidQuad();
   harness.mustSetScissor(0, 0, 10, 10);
 
-  OwnPtr<CCLayerTreeHostImpl> myHostImpl =
-      createLayerTreeHost(true, context, FakeLayerWithQuads::create(1));
+  OwnPtr<CCLayerTreeHostImpl> myHostImpl = createLayerTreeHost(
+      true, context.release(), FakeLayerWithQuads::create(1));
 
   // Draw once to make sure layer is not new
   CCLayerTreeHostImpl::FrameData frame;
@@ -1932,10 +1918,8 @@ static PassOwnPtr<CCLayerTreeHostImpl> setupLayersForOpacity(
     CCLayerTreeHostImplClient* client) {
   CCSettings::setPartialSwapEnabled(partialSwap);
 
-  RefPtr<CCGraphicsContext> context = CCGraphicsContext::create3D(
-      GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(new PartialSwapContext()),
-          GraphicsContext3D::RenderDirectlyToHostWindow));
+  OwnPtr<CCGraphicsContext> context =
+      CCGraphicsContext::create3D(adoptPtr(new PartialSwapContext));
 
   CCLayerTreeSettings settings;
   OwnPtr<CCLayerTreeHostImpl> myHostImpl =
@@ -2050,10 +2034,8 @@ TEST_F(CCLayerTreeHostImplTest, didDrawNotCalledOnScissoredLayer) {
   CCLayerTreeSettings settings;
   CCSettings::setPartialSwapEnabled(true);
 
-  RefPtr<CCGraphicsContext> context = CCGraphicsContext::create3D(
-      GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(new PartialSwapContext()),
-          GraphicsContext3D::RenderDirectlyToHostWindow));
+  OwnPtr<CCGraphicsContext> context =
+      CCGraphicsContext::create3D(adoptPtr(new PartialSwapContext));
   OwnPtr<CCLayerTreeHostImpl> myHostImpl =
       CCLayerTreeHostImpl::create(settings, this);
   myHostImpl->initializeLayerRenderer(context.release(), UnthrottledUploader);
@@ -2160,9 +2142,7 @@ TEST_F(CCLayerTreeHostImplTest, finishAllRenderingAfterContextLost) {
   // finishAllRendering() without any ill effects.
   m_hostImpl->initializeLayerRenderer(
       CCGraphicsContext::create3D(
-          GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-              adoptPtr(new FakeWebGraphicsContext3DMakeCurrentFails),
-              GraphicsContext3D::RenderDirectlyToHostWindow)),
+          adoptPtr(new FakeWebGraphicsContext3DMakeCurrentFails)),
       UnthrottledUploader);
   m_hostImpl->finishAllRendering();
 }
@@ -2263,12 +2243,6 @@ class StrictWebGraphicsContext3D : public FakeWebGraphicsContext3D {
       ADD_FAILURE() << "Trying to bind texture id " << id;
   }
 
-  static PassRefPtr<GraphicsContext3D> createGraphicsContext() {
-    return GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-        adoptPtr(new StrictWebGraphicsContext3D()),
-        GraphicsContext3D::RenderDirectlyToHostWindow);
-  }
-
  private:
   HashSet<unsigned> m_allocatedTextureIds;
 };
@@ -2320,12 +2294,6 @@ class StrictWebGraphicsContext3DWithIOSurface
 
     return WebString();
   }
-
-  static PassRefPtr<GraphicsContext3D> createGraphicsContext() {
-    return GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-        adoptPtr(new StrictWebGraphicsContext3DWithIOSurface()),
-        GraphicsContext3D::RenderDirectlyToHostWindow);
-  }
 };
 
 class FakeWebGraphicsContext3DWithIOSurface : public FakeWebGraphicsContext3D {
@@ -2335,12 +2303,6 @@ class FakeWebGraphicsContext3DWithIOSurface : public FakeWebGraphicsContext3D {
       return WebString("GL_CHROMIUM_iosurface GL_ARB_texture_rectangle");
 
     return WebString();
-  }
-
-  static PassRefPtr<GraphicsContext3D> createGraphicsContext() {
-    return GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-        adoptPtr(new FakeWebGraphicsContext3DWithIOSurface()),
-        GraphicsContext3D::RenderDirectlyToHostWindow);
   }
 };
 
@@ -2391,7 +2353,7 @@ TEST_F(CCLayerTreeHostImplTest, dontUseOldResourcesAfterLostContext) {
   // Use a context that supports IOSurfaces
   m_hostImpl->initializeLayerRenderer(
       CCGraphicsContext::create3D(
-          FakeWebGraphicsContext3DWithIOSurface::createGraphicsContext()),
+          adoptPtr(new FakeWebGraphicsContext3DWithIOSurface)),
       UnthrottledUploader);
 
   m_hostImpl->setRootLayer(rootLayer.release());
@@ -2407,7 +2369,7 @@ TEST_F(CCLayerTreeHostImplTest, dontUseOldResourcesAfterLostContext) {
   // that will warn if any resource from the previous context gets used.
   m_hostImpl->initializeLayerRenderer(
       CCGraphicsContext::create3D(
-          StrictWebGraphicsContext3DWithIOSurface::createGraphicsContext()),
+          adoptPtr(new StrictWebGraphicsContext3DWithIOSurface)),
       UnthrottledUploader);
   EXPECT_TRUE(m_hostImpl->prepareToDraw(frame));
   m_hostImpl->drawLayers(frame);
@@ -2442,11 +2404,6 @@ class TrackingWebGraphicsContext3D : public FakeWebGraphicsContext3D {
       return WebString("GL_CHROMIUM_iosurface GL_ARB_texture_rectangle");
 
     return WebString();
-  }
-
-  PassRefPtr<GraphicsContext3D> createGraphicsContext() {
-    return GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-        adoptPtr(this), GraphicsContext3D::RenderDirectlyToHostWindow);
   }
 
   unsigned numTextures() const { return m_numTextures; }
@@ -2500,15 +2457,13 @@ TEST_F(CCLayerTreeHostImplTest, layersFreeTextures) {
   ioSurfaceLayer->setLayerTreeHostImpl(m_hostImpl.get());
   rootLayer->addChild(ioSurfaceLayer.release());
 
-  // Lose the context, replacing it with a TrackingWebGraphicsContext3D, that
-  // tracks the number of textures allocated. This pointer is owned by its
-  // GraphicsContext3D.
+  // Lose the context, replacing it with a TrackingWebGraphicsContext3D (which
+  // the CCLayerTreeHostImpl takes ownership of).
+  OwnPtr<CCGraphicsContext> ccContext(
+      CCGraphicsContext::create3D(adoptPtr(new TrackingWebGraphicsContext3D)));
   TrackingWebGraphicsContext3D* trackingWebGraphicsContext =
-      new TrackingWebGraphicsContext3D();
-  m_hostImpl->initializeLayerRenderer(
-      CCGraphicsContext::create3D(
-          trackingWebGraphicsContext->createGraphicsContext()),
-      UnthrottledUploader);
+      static_cast<TrackingWebGraphicsContext3D*>(ccContext->context3D());
+  m_hostImpl->initializeLayerRenderer(ccContext.release(), UnthrottledUploader);
 
   m_hostImpl->setRootLayer(rootLayer.release());
 
@@ -2540,16 +2495,14 @@ class MockDrawQuadsToFillScreenContext : public FakeWebGraphicsContext3D {
 };
 
 TEST_F(CCLayerTreeHostImplTest, hasTransparentBackground) {
+  OwnPtr<CCGraphicsContext> context = CCGraphicsContext::create3D(
+      adoptPtr(new MockDrawQuadsToFillScreenContext));
   MockDrawQuadsToFillScreenContext* mockContext =
-      new MockDrawQuadsToFillScreenContext();
-  RefPtr<CCGraphicsContext> context = CCGraphicsContext::create3D(
-      GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(mockContext),
-          GraphicsContext3D::RenderDirectlyToHostWindow));
+      static_cast<MockDrawQuadsToFillScreenContext*>(context->context3D());
 
   // Run test case
   OwnPtr<CCLayerTreeHostImpl> myHostImpl =
-      createLayerTreeHost(false, context, CCLayerImpl::create(1));
+      createLayerTreeHost(false, context.release(), CCLayerImpl::create(1));
   myHostImpl->setBackgroundColor(Color::white);
 
   // Verify one quad is drawn when transparent background set is not set.
@@ -2576,10 +2529,8 @@ static void setupLayersForTextureCaching(CCLayerTreeHostImpl* layerTreeHostImpl,
                                          CCLayerImpl*& surfaceLayerPtr,
                                          CCLayerImpl*& childPtr,
                                          const IntSize& rootSize) {
-  RefPtr<CCGraphicsContext> context = CCGraphicsContext::create3D(
-      GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-          adoptPtr(new PartialSwapContext()),
-          GraphicsContext3D::RenderDirectlyToHostWindow));
+  OwnPtr<CCGraphicsContext> context =
+      CCGraphicsContext::create3D(adoptPtr(new PartialSwapContext));
 
   layerTreeHostImpl->initializeLayerRenderer(context.release(),
                                              UnthrottledUploader);

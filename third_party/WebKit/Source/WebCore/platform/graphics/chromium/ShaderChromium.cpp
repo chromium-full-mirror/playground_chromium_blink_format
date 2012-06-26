@@ -29,17 +29,18 @@
 
 #include "ShaderChromium.h"
 
-#include "GraphicsContext.h"
-#include "GraphicsContext3D.h"
+#include <public/WebGraphicsContext3D.h>
 
 #define SHADER0(Src) #Src
 #define SHADER(Src) SHADER0(Src)
+
+using WebKit::WebGraphicsContext3D;
 
 namespace WebCore {
 
 VertexShaderPosTex::VertexShaderPosTex() : m_matrixLocation(-1) {}
 
-void VertexShaderPosTex::init(GraphicsContext3D* context, unsigned program) {
+void VertexShaderPosTex::init(WebGraphicsContext3D* context, unsigned program) {
   m_matrixLocation = context->getUniformLocation(program, "matrix");
   ASSERT(m_matrixLocation != -1);
 }
@@ -57,7 +58,7 @@ VertexShaderPosTexYUVStretch::VertexShaderPosTexYUVStretch()
       m_yWidthScaleFactorLocation(-1),
       m_uvWidthScaleFactorLocation(-1) {}
 
-void VertexShaderPosTexYUVStretch::init(GraphicsContext3D* context,
+void VertexShaderPosTexYUVStretch::init(WebGraphicsContext3D* context,
                                         unsigned program) {
   m_matrixLocation = context->getUniformLocation(program, "matrix");
   m_yWidthScaleFactorLocation =
@@ -82,7 +83,7 @@ String VertexShaderPosTexYUVStretch::getShaderString() const {
 
 VertexShaderPos::VertexShaderPos() : m_matrixLocation(-1) {}
 
-void VertexShaderPos::init(GraphicsContext3D* context, unsigned program) {
+void VertexShaderPos::init(WebGraphicsContext3D* context, unsigned program) {
   m_matrixLocation = context->getUniformLocation(program, "matrix");
   ASSERT(m_matrixLocation != -1);
 }
@@ -95,7 +96,7 @@ String VertexShaderPos::getShaderString() const {
 VertexShaderPosTexTransform::VertexShaderPosTexTransform()
     : m_matrixLocation(-1), m_texTransformLocation(-1) {}
 
-void VertexShaderPosTexTransform::init(GraphicsContext3D* context,
+void VertexShaderPosTexTransform::init(WebGraphicsContext3D* context,
                                        unsigned program) {
   m_matrixLocation = context->getUniformLocation(program, "matrix");
   m_texTransformLocation = context->getUniformLocation(program, "texTransform");
@@ -122,7 +123,7 @@ String VertexShaderPosTexIdentity::getShaderString() const {
                 });
 }
 
-void VertexShaderQuad::init(GraphicsContext3D* context, unsigned program) {
+void VertexShaderQuad::init(WebGraphicsContext3D* context, unsigned program) {
   m_matrixLocation = context->getUniformLocation(program, "matrix");
   m_pointLocation = context->getUniformLocation(program, "point");
   ASSERT(m_matrixLocation != -1 && m_pointLocation != -1);
@@ -148,7 +149,7 @@ VertexShaderTile::VertexShaderTile()
       m_pointLocation(-1),
       m_vertexTexTransformLocation(-1) {}
 
-void VertexShaderTile::init(GraphicsContext3D* context, unsigned program) {
+void VertexShaderTile::init(WebGraphicsContext3D* context, unsigned program) {
   m_matrixLocation = context->getUniformLocation(program, "matrix");
   m_pointLocation = context->getUniformLocation(program, "point");
   m_vertexTexTransformLocation =
@@ -176,7 +177,7 @@ String VertexShaderTile::getShaderString() const {
 VertexShaderVideoTransform::VertexShaderVideoTransform()
     : m_matrixLocation(-1), m_texMatrixLocation(-1) {}
 
-bool VertexShaderVideoTransform::init(GraphicsContext3D* context,
+bool VertexShaderVideoTransform::init(WebGraphicsContext3D* context,
                                       unsigned program) {
   m_matrixLocation = context->getUniformLocation(program, "matrix");
   m_texMatrixLocation = context->getUniformLocation(program, "texMatrix");
@@ -196,7 +197,7 @@ String VertexShaderVideoTransform::getShaderString() const {
 FragmentTexAlphaBinding::FragmentTexAlphaBinding()
     : m_samplerLocation(-1), m_alphaLocation(-1) {}
 
-void FragmentTexAlphaBinding::init(GraphicsContext3D* context,
+void FragmentTexAlphaBinding::init(WebGraphicsContext3D* context,
                                    unsigned program) {
   m_samplerLocation = context->getUniformLocation(program, "s_texture");
   m_alphaLocation = context->getUniformLocation(program, "alpha");
@@ -206,7 +207,7 @@ void FragmentTexAlphaBinding::init(GraphicsContext3D* context,
 
 FragmentTexOpaqueBinding::FragmentTexOpaqueBinding() : m_samplerLocation(-1) {}
 
-void FragmentTexOpaqueBinding::init(GraphicsContext3D* context,
+void FragmentTexOpaqueBinding::init(WebGraphicsContext3D* context,
                                     unsigned program) {
   m_samplerLocation = context->getUniformLocation(program, "s_texture");
 
@@ -224,7 +225,7 @@ String FragmentShaderRGBATexFlipAlpha::getShaderString() const {
                 });
 }
 
-bool FragmentShaderOESImageExternal::init(GraphicsContext3D* context,
+bool FragmentShaderOESImageExternal::init(WebGraphicsContext3D* context,
                                           unsigned program) {
   m_samplerLocation = context->getUniformLocation(program, "s_texture");
 
@@ -322,7 +323,7 @@ String FragmentShaderRGBATexSwizzleOpaque::getShaderString() const {
 FragmentShaderRGBATexAlphaAA::FragmentShaderRGBATexAlphaAA()
     : m_samplerLocation(-1), m_alphaLocation(-1), m_edgeLocation(-1) {}
 
-void FragmentShaderRGBATexAlphaAA::init(GraphicsContext3D* context,
+void FragmentShaderRGBATexAlphaAA::init(WebGraphicsContext3D* context,
                                         unsigned program) {
   m_samplerLocation = context->getUniformLocation(program, "s_texture");
   m_alphaLocation = context->getUniformLocation(program, "alpha");
@@ -358,7 +359,7 @@ FragmentTexClampAlphaAABinding::FragmentTexClampAlphaAABinding()
       m_fragmentTexTransformLocation(-1),
       m_edgeLocation(-1) {}
 
-void FragmentTexClampAlphaAABinding::init(GraphicsContext3D* context,
+void FragmentTexClampAlphaAABinding::init(WebGraphicsContext3D* context,
                                           unsigned program) {
   m_samplerLocation = context->getUniformLocation(program, "s_texture");
   m_alphaLocation = context->getUniformLocation(program, "alpha");
@@ -418,7 +419,7 @@ String FragmentShaderRGBATexClampSwizzleAlphaAA::getShaderString() const {
 FragmentShaderRGBATexAlphaMask::FragmentShaderRGBATexAlphaMask()
     : m_samplerLocation(-1), m_maskSamplerLocation(-1), m_alphaLocation(-1) {}
 
-void FragmentShaderRGBATexAlphaMask::init(GraphicsContext3D* context,
+void FragmentShaderRGBATexAlphaMask::init(WebGraphicsContext3D* context,
                                           unsigned program) {
   m_samplerLocation = context->getUniformLocation(program, "s_texture");
   m_maskSamplerLocation = context->getUniformLocation(program, "s_mask");
@@ -445,7 +446,7 @@ FragmentShaderRGBATexAlphaMaskAA::FragmentShaderRGBATexAlphaMaskAA()
       m_alphaLocation(-1),
       m_edgeLocation(-1) {}
 
-void FragmentShaderRGBATexAlphaMaskAA::init(GraphicsContext3D* context,
+void FragmentShaderRGBATexAlphaMaskAA::init(WebGraphicsContext3D* context,
                                             unsigned program) {
   m_samplerLocation = context->getUniformLocation(program, "s_texture");
   m_maskSamplerLocation = context->getUniformLocation(program, "s_mask");
@@ -485,7 +486,7 @@ FragmentShaderYUVVideo::FragmentShaderYUVVideo()
       m_ccMatrixLocation(-1),
       m_yuvAdjLocation(-1) {}
 
-void FragmentShaderYUVVideo::init(GraphicsContext3D* context,
+void FragmentShaderYUVVideo::init(WebGraphicsContext3D* context,
                                   unsigned program) {
   m_yTextureLocation = context->getUniformLocation(program, "y_texture");
   m_uTextureLocation = context->getUniformLocation(program, "u_texture");
@@ -516,7 +517,8 @@ String FragmentShaderYUVVideo::getShaderString() const {
 
 FragmentShaderColor::FragmentShaderColor() : m_colorLocation(-1) {}
 
-void FragmentShaderColor::init(GraphicsContext3D* context, unsigned program) {
+void FragmentShaderColor::init(WebGraphicsContext3D* context,
+                               unsigned program) {
   m_colorLocation = context->getUniformLocation(program, "color");
   ASSERT(m_colorLocation != -1);
 }
@@ -531,7 +533,7 @@ FragmentShaderCheckerboard::FragmentShaderCheckerboard()
       m_texTransformLocation(-1),
       m_frequencyLocation(-1) {}
 
-void FragmentShaderCheckerboard::init(GraphicsContext3D* context,
+void FragmentShaderCheckerboard::init(WebGraphicsContext3D* context,
                                       unsigned program) {
   m_alphaLocation = context->getUniformLocation(program, "alpha");
   m_texTransformLocation = context->getUniformLocation(program, "texTransform");

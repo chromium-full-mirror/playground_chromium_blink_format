@@ -71,10 +71,8 @@ class CCSingleThreadProxyTestInitializeLayerRendererFailsAfterAddAnimation
     endTestAfterDelay(ceil(CCSingleThreadProxy::animationTimerDelay() * 1000));
   }
 
-  virtual PassRefPtr<GraphicsContext3D> createContext() OVERRIDE {
-    return GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-        adoptPtr(new FakeWebGraphicsContext3DMakeCurrentFails),
-        GraphicsContext3D::RenderDirectlyToHostWindow);
+  virtual PassOwnPtr<WebGraphicsContext3D> createContext() OVERRIDE {
+    return adoptPtr(new FakeWebGraphicsContext3DMakeCurrentFails);
   }
 
   virtual void afterTest() {}
@@ -110,10 +108,8 @@ class CCSingleThreadProxyTestDidAddAnimationBeforeInitializingLayerRenderer
     endTestAfterDelay(ceil(CCSingleThreadProxy::animationTimerDelay() * 1000));
   }
 
-  virtual PassRefPtr<GraphicsContext3D> createContext() OVERRIDE {
-    return GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-        adoptPtr(new FakeWebGraphicsContext3DMakeCurrentFails),
-        GraphicsContext3D::RenderDirectlyToHostWindow);
+  virtual PassOwnPtr<WebGraphicsContext3D> createContext() OVERRIDE {
+    return adoptPtr(new FakeWebGraphicsContext3DMakeCurrentFails);
   }
 
   virtual void afterTest() {}

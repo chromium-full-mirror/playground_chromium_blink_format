@@ -712,9 +712,9 @@ void CCLayerTreeHostImpl::setVisible(bool visible) {
 }
 
 bool CCLayerTreeHostImpl::initializeLayerRenderer(
-    PassRefPtr<CCGraphicsContext> context,
+    PassOwnPtr<CCGraphicsContext> context,
     TextureUploaderOption textureUploader) {
-  GraphicsContext3D* context3d = context->context3D();
+  WebKit::WebGraphicsContext3D* context3d = context->context3D();
   if (!context3d) {
     // FIXME: Implement this path for software compositing.
     return false;

@@ -39,6 +39,10 @@
 #include "cc/CCRenderer.h"
 #include <wtf/PassOwnPtr.h>
 
+namespace WebKit {
+class WebGraphicsContext3D;
+}
+
 namespace WebCore {
 
 class CCCheckerboardDrawQuad;
@@ -52,18 +56,22 @@ class CCTextureDrawQuad;
 class CCTileDrawQuad;
 class CCYUVVideoDrawQuad;
 class GeometryBinding;
-class GraphicsContext3D;
-class LayerRendererSwapBuffersCompleteCallbackAdapter;
 class ManagedTexture;
 class ScopedEnsureFramebufferAllocation;
 
 // Class that handles drawing of composited render layers using GL.
-class LayerRendererChromium : public CCRenderer {
+class LayerRendererChromium
+    : public CCRenderer,
+      public WebKit::WebGraphicsContext3D::
+          WebGraphicsSwapBuffersCompleteCallbackCHROMIUM,
+      public WebKit::WebGraphicsContext3D::
+          WebGraphicsMemoryAllocationChangedCallbackCHROMIUM,
+      public WebKit::WebGraphicsContext3D::WebGraphicsContextLostCallback {
   WTF_MAKE_NONCOPYABLE(LayerRendererChromium);
 
  public:
   static PassOwnPtr<LayerRendererChromium> create(CCRendererClient*,
-                                                  PassRefPtr<GraphicsContext3D>,
+                                                  WebKit::WebGraphicsContext3D*,
                                                   TextureUploaderOption);
 
   virtual ~LayerRendererChromium();
@@ -72,7 +80,7 @@ class LayerRendererChromium : public CCRenderer {
     return m_capabilities;
   }
 
-  GraphicsContext3D* context();
+  WebKit::WebGraphicsContext3D* context();
 
   virtual void viewportChanged() OVERRIDE;
 
@@ -96,7 +104,7 @@ class LayerRendererChromium : public CCRenderer {
   // puts backbuffer onscreen
   virtual bool swapBuffers(const IntRect& subBuffer) OVERRIDE;
 
-  static void debugGLCall(GraphicsContext3D*,
+  static void debugGLCall(WebKit::WebGraphicsContext3D*,
                           const char* command,
                           const char* file,
                           int line);
@@ -142,17 +150,13 @@ class LayerRendererChromium : public CCRenderer {
       int textureId,
       const IntSize& bounds,
       const WebKit::WebTransformationMatrix& drawMatrix);
-  void setGpuMemoryAllocation(
-      Extensions3DChromium::GpuMemoryAllocationCHROMIUM);
 
  protected:
-  void discardFramebuffer();
-  void ensureFramebuffer();
-  bool isFramebufferDiscarded() const { return m_isFramebufferDiscarded; }
-
   LayerRendererChromium(CCRendererClient*,
-                        PassRefPtr<GraphicsContext3D>,
+                        WebKit::WebGraphicsContext3D*,
                         TextureUploaderOption);
+
+  bool isFramebufferDiscarded() const { return m_isFramebufferDiscarded; }
   bool initialize();
 
  private:
@@ -192,8 +196,21 @@ class LayerRendererChromium : public CCRenderer {
   bool initializeSharedObjects();
   void cleanupSharedObjects();
 
-  friend class LayerRendererSwapBuffersCompleteCallbackAdapter;
-  void onSwapBuffersComplete();
+  // WebKit::WebGraphicsContext3D::WebGraphicsSwapBuffersCompleteCallbackCHROMIUM
+  // implementation.
+  virtual void onSwapBuffersComplete() OVERRIDE;
+
+  // WebKit::WebGraphicsContext3D::WebGraphicsMemoryAllocationChangedCallbackCHROMIUM
+  // implementation.
+  virtual void onMemoryAllocationChanged(
+      WebKit::WebGraphicsMemoryAllocation) OVERRIDE;
+  void onMemoryAllocationChangedOnImplThread(
+      WebKit::WebGraphicsMemoryAllocation);
+  void discardFramebuffer();
+  void ensureFramebuffer();
+
+  // WebGraphicsContext3D::WebGraphicsContextLostCallback implementation.
+  virtual void onContextLost() OVERRIDE;
 
   LayerRendererCapabilities m_capabilities;
 
@@ -313,7 +330,7 @@ class LayerRendererChromium : public CCRenderer {
   OwnPtr<TrackingTextureAllocator> m_contentsTextureAllocator;
   OwnPtr<TrackingTextureAllocator> m_implTextureAllocator;
 
-  RefPtr<GraphicsContext3D> m_context;
+  WebKit::WebGraphicsContext3D* m_context;
 
   const CCRenderPass* m_defaultRenderPass;
 

@@ -60,14 +60,8 @@ class WebLayerTreeViewClientAdapter : public WebCore::CCLayerTreeHostClient {
                                    float pageScale) OVERRIDE {
     m_client->applyScrollAndScale(scrollDelta, pageScale);
   }
-  virtual PassRefPtr<WebCore::GraphicsContext3D> createContext3D() OVERRIDE {
-    OwnPtr<WebGraphicsContext3D> webContext =
-        adoptPtr(m_client->createContext3D());
-    if (!webContext)
-      return 0;
-    return GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
-        webContext.release(), GraphicsContext3D::RenderDirectlyToHostWindow,
-        false /* preserveDrawingBuffer */);
+  virtual PassOwnPtr<WebGraphicsContext3D> createContext3D() OVERRIDE {
+    return adoptPtr(m_client->createContext3D());
   }
   virtual void didRecreateContext(bool success) OVERRIDE {
     m_client->didRebindGraphicsContext(success);

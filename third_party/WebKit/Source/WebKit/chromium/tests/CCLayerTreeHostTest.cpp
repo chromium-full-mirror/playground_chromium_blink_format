@@ -1207,8 +1207,7 @@ class CCLayerTreeHostTestAtomicCommit : public CCLayerTreeHostTest {
   virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) {
     CompositorFakeWebGraphicsContext3DWithTextureTracking* context =
         static_cast<CompositorFakeWebGraphicsContext3DWithTextureTracking*>(
-            GraphicsContext3DPrivate::extractWebGraphicsContext3D(
-                impl->context()->context3D()));
+            impl->context()->context3D());
 
     switch (impl->sourceFrameNumber()) {
       case 0:
@@ -1243,8 +1242,7 @@ class CCLayerTreeHostTestAtomicCommit : public CCLayerTreeHostTest {
   virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
     CompositorFakeWebGraphicsContext3DWithTextureTracking* context =
         static_cast<CompositorFakeWebGraphicsContext3DWithTextureTracking*>(
-            GraphicsContext3DPrivate::extractWebGraphicsContext3D(
-                impl->context()->context3D()));
+            impl->context()->context3D());
 
     // Number of textures used for draw should always be one.
     EXPECT_EQ(1, context->numUsedTextures());
@@ -1318,8 +1316,7 @@ class CCLayerTreeHostTestAtomicCommitWithPartialUpdate
   virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) {
     CompositorFakeWebGraphicsContext3DWithTextureTracking* context =
         static_cast<CompositorFakeWebGraphicsContext3DWithTextureTracking*>(
-            GraphicsContext3DPrivate::extractWebGraphicsContext3D(
-                impl->context()->context3D()));
+            impl->context()->context3D());
 
     switch (impl->sourceFrameNumber()) {
       case 0:
@@ -1389,8 +1386,7 @@ class CCLayerTreeHostTestAtomicCommitWithPartialUpdate
   virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
     CompositorFakeWebGraphicsContext3DWithTextureTracking* context =
         static_cast<CompositorFakeWebGraphicsContext3DWithTextureTracking*>(
-            GraphicsContext3DPrivate::extractWebGraphicsContext3D(
-                impl->context()->context3D()));
+            impl->context()->context3D());
 
     // Number of textures used for drawing should two except for frame 4
     // where the viewport only contains one layer.

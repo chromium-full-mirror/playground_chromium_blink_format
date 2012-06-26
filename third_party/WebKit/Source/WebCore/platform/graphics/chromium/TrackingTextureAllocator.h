@@ -28,10 +28,13 @@
 #ifndef TrackingTextureAllocator_h
 #define TrackingTextureAllocator_h
 
-#include "GraphicsContext3D.h"
 #include "TextureManager.h"
 #include <wtf/HashSet.h>
 #include <wtf/PassRefPtr.h>
+
+namespace WebKit {
+class WebGraphicsContext3D;
+}
 
 namespace WebCore {
 
@@ -40,7 +43,7 @@ class TrackingTextureAllocator : public TextureAllocator {
 
  public:
   static PassOwnPtr<TrackingTextureAllocator> create(
-      PassRefPtr<GraphicsContext3D> context) {
+      WebKit::WebGraphicsContext3D* context) {
     return adoptPtr(new TrackingTextureAllocator(context));
   }
   virtual ~TrackingTextureAllocator();
@@ -61,9 +64,9 @@ class TrackingTextureAllocator : public TextureAllocator {
   }
 
  protected:
-  explicit TrackingTextureAllocator(PassRefPtr<GraphicsContext3D>);
+  explicit TrackingTextureAllocator(WebKit::WebGraphicsContext3D*);
 
-  RefPtr<GraphicsContext3D> m_context;
+  WebKit::WebGraphicsContext3D* m_context;
   size_t m_currentMemoryUseBytes;
   TextureUsageHint m_textureUsageHint;
   bool m_useTextureStorageExt;

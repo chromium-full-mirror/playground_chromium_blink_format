@@ -75,7 +75,7 @@ class TestHooks : public WebCore::CCLayerAnimationDelegate {
   virtual void notifyAnimationStarted(double time) {}
   virtual void notifyAnimationFinished(double time) {}
 
-  virtual PassRefPtr<WebCore::GraphicsContext3D> createContext();
+  virtual PassOwnPtr<WebKit::WebGraphicsContext3D> createContext();
 };
 
 class TimeoutTask;

@@ -140,7 +140,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   void finishAllRendering();
   int frameNumber() const { return m_frameNumber; }
 
-  bool initializeLayerRenderer(PassRefPtr<CCGraphicsContext>,
+  bool initializeLayerRenderer(PassOwnPtr<CCGraphicsContext>,
                                TextureUploaderOption);
   bool isContextLost();
   CCRenderer* layerRenderer() { return m_layerRenderer.get(); }
@@ -272,7 +272,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
 
   void dumpRenderSurfaces(TextStream&, int indent, const CCLayerImpl*) const;
 
-  RefPtr<CCGraphicsContext> m_context;
+  OwnPtr<CCGraphicsContext> m_context;
   OwnPtr<CCRenderer> m_layerRenderer;
   OwnPtr<CCLayerImpl> m_rootLayerImpl;
   CCLayerImpl* m_rootScrollLayerImpl;

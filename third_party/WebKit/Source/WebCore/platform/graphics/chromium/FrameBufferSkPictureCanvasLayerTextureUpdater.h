@@ -66,7 +66,7 @@ class FrameBufferSkPictureCanvasLayerTextureUpdater
       TextureManager*) OVERRIDE;
   virtual SampledTexelFormat sampledTexelFormat(
       GC3Denum textureFormat) OVERRIDE;
-  void updateTextureRect(CCGraphicsContext*,
+  void updateTextureRect(PassRefPtr<GraphicsContext3D>,
                          TextureAllocator*,
                          ManagedTexture*,
                          const IntRect& sourceRect,
