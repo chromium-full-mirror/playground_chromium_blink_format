@@ -86,11 +86,6 @@ void WebKitMutationObserver::observe(Node* node,
     return;
   }
 
-  if (optionsDictionary.isUndefinedOrNull()) {
-    ec = TYPE_MISMATCH_ERR;
-    return;
-  }
-
   static const struct {
     const char* name;
     MutationObserverOptions value;
