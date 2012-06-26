@@ -213,6 +213,7 @@ class WebViewImpl : public WebView,
   virtual void setPageScaleFactorLimits(float minPageScale, float maxPageScale);
   virtual float minimumPageScaleFactor() const;
   virtual float maximumPageScaleFactor() const;
+  virtual void setIgnoreViewportTagMaximumScale(bool);
 
   virtual float deviceScaleFactor() const;
   virtual void setDeviceScaleFactor(float);
@@ -424,6 +425,10 @@ class WebViewImpl : public WebView,
   // Returns the emulated text zoom factor
   // (which may not be 1 in the device metrics emulation mode).
   float emulatedTextZoomFactor() const { return m_emulatedTextZoomFactor; }
+
+  bool ignoreViewportTagMaximumScale() const {
+    return m_ignoreViewportTagMaximumScale;
+  }
 
   // Determines whether a page should e.g. be opened in a background tab.
   // Returns false if it has no opinion, in which case it doesn't set *policy.
@@ -683,6 +688,8 @@ class WebViewImpl : public WebView,
   float m_pageDefinedMaximumPageScaleFactor;
   float m_minimumPageScaleFactor;
   float m_maximumPageScaleFactor;
+
+  bool m_ignoreViewportTagMaximumScale;
 
   bool m_pageScaleFactorIsSet;
 
