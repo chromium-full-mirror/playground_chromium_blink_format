@@ -271,6 +271,7 @@ class CSSPrimitiveValue : public CSSValue {
   template <typename T>
   T computeLength(RenderStyle* currStyle,
                   RenderStyle* rootStyle,
+                  RenderStyle* parentStyle,
                   float multiplier = 1.0f,
                   bool computingFontSize = false);
 
@@ -278,6 +279,7 @@ class CSSPrimitiveValue : public CSSValue {
   template <int>
   Length convertToLength(RenderStyle* currStyle,
                          RenderStyle* rootStyle,
+                         RenderStyle* parentStyle,
                          double multiplier = 1.0,
                          bool computingFontSize = false);
 
@@ -426,6 +428,7 @@ class CSSPrimitiveValue : public CSSValue {
 
   double computeLengthDouble(RenderStyle* currentStyle,
                              RenderStyle* rootStyle,
+                             RenderStyle* parentStyle,
                              float multiplier,
                              bool computingFontSize);
 

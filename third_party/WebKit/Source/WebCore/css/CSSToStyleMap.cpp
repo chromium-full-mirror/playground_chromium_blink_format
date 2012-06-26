@@ -51,6 +51,10 @@ RenderStyle* CSSToStyleMap::rootElementStyle() const {
   return m_resolver->rootElementStyle();
 }
 
+RenderStyle* CSSToStyleMap::parentStyle() const {
+  return m_resolver->parentStyle();
+}
+
 bool CSSToStyleMap::useSVGZoomRules() const {
   return m_resolver->useSVGZoomRules();
 }
@@ -207,12 +211,12 @@ void CSSToStyleMap::mapFillSize(CSSPropertyID,
     CSSPrimitiveValue* first = static_cast<CSSPrimitiveValue*>(pair->first());
     CSSPrimitiveValue* second = static_cast<CSSPrimitiveValue*>(pair->second());
     firstLength = first->convertToLength<AnyConversion>(
-        style(), rootElementStyle(), zoomFactor);
+        style(), rootElementStyle(), parentStyle(), zoomFactor);
     secondLength = second->convertToLength<AnyConversion>(
-        style(), rootElementStyle(), zoomFactor);
+        style(), rootElementStyle(), parentStyle(), zoomFactor);
   } else {
     firstLength = primitiveValue->convertToLength<AnyConversion>(
-        style(), rootElementStyle(), zoomFactor);
+        style(), rootElementStyle(), parentStyle(), zoomFactor);
     secondLength = Length();
   }
 
@@ -241,12 +245,12 @@ void CSSToStyleMap::mapFillXPosition(CSSPropertyID,
   Length length;
   if (primitiveValue->isLength())
     length = primitiveValue->computeLength<Length>(style(), rootElementStyle(),
-                                                   zoomFactor);
+                                                   parentStyle(), zoomFactor);
   else if (primitiveValue->isPercentage())
     length = Length(primitiveValue->getDoubleValue(), Percent);
   else if (primitiveValue->isCalculatedPercentageWithLength())
     length = Length(primitiveValue->cssCalcValue()->toCalcValue(
-        style(), rootElementStyle(), zoomFactor));
+        style(), rootElementStyle(), parentStyle(), zoomFactor));
   else if (primitiveValue->isViewportPercentageLength())
     length = primitiveValue->viewportPercentageLength();
   else
@@ -271,12 +275,12 @@ void CSSToStyleMap::mapFillYPosition(CSSPropertyID,
   Length length;
   if (primitiveValue->isLength())
     length = primitiveValue->computeLength<Length>(style(), rootElementStyle(),
-                                                   zoomFactor);
+                                                   parentStyle(), zoomFactor);
   else if (primitiveValue->isPercentage())
     length = Length(primitiveValue->getDoubleValue(), Percent);
   else if (primitiveValue->isCalculatedPercentageWithLength())
     length = Length(primitiveValue->cssCalcValue()->toCalcValue(
-        style(), rootElementStyle(), zoomFactor));
+        style(), rootElementStyle(), parentStyle(), zoomFactor));
   else if (primitiveValue->isViewportPercentageLength())
     length = primitiveValue->viewportPercentageLength();
   else
@@ -620,8 +624,8 @@ LengthBox CSSToStyleMap::mapNinePieceImageQuad(CSSValue* value) {
         Length(slices->top()->getDoubleValue(CSSPrimitiveValue::CSS_PERCENTAGE),
                Percent);
   else if (slices->top()->getIdent() != CSSValueAuto)
-    box.m_top =
-        slices->top()->computeLength<Length>(style(), rootElementStyle(), zoom);
+    box.m_top = slices->top()->computeLength<Length>(
+        style(), rootElementStyle(), parentStyle(), zoom);
 
   if (slices->right()->isNumber())
     box.m_right = Length(slices->right()->getIntValue(), Relative);
@@ -631,7 +635,7 @@ LengthBox CSSToStyleMap::mapNinePieceImageQuad(CSSValue* value) {
         Percent);
   else if (slices->right()->getIdent() != CSSValueAuto)
     box.m_right = slices->right()->computeLength<Length>(
-        style(), rootElementStyle(), zoom);
+        style(), rootElementStyle(), parentStyle(), zoom);
 
   if (slices->bottom()->isNumber())
     box.m_bottom = Length(slices->bottom()->getIntValue(), Relative);
@@ -641,7 +645,7 @@ LengthBox CSSToStyleMap::mapNinePieceImageQuad(CSSValue* value) {
         Percent);
   else if (slices->bottom()->getIdent() != CSSValueAuto)
     box.m_bottom = slices->bottom()->computeLength<Length>(
-        style(), rootElementStyle(), zoom);
+        style(), rootElementStyle(), parentStyle(), zoom);
 
   if (slices->left()->isNumber())
     box.m_left = Length(slices->left()->getIntValue(), Relative);
@@ -651,7 +655,7 @@ LengthBox CSSToStyleMap::mapNinePieceImageQuad(CSSValue* value) {
         Percent);
   else if (slices->left()->getIdent() != CSSValueAuto)
     box.m_left = slices->left()->computeLength<Length>(
-        style(), rootElementStyle(), zoom);
+        style(), rootElementStyle(), parentStyle(), zoom);
 
   return box;
 }

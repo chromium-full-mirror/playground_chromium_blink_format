@@ -37,6 +37,7 @@
 #include "CursorList.h"
 #include "Document.h"
 #include "Element.h"
+#include "NodeRenderStyle.h"
 #include "Pair.h"
 #include "Rect.h"
 #include "RenderObject.h"
@@ -270,6 +271,7 @@ class ApplyPropertyAuto {
       setValue(styleResolver->style(),
                primitiveValue->computeLength<T>(
                    styleResolver->style(), styleResolver->rootElementStyle(),
+                   styleResolver->parentStyle(),
                    styleResolver->style()->effectiveZoom()));
   }
 
@@ -285,7 +287,7 @@ class ApplyPropertyClip {
     return value->convertToLength<FixedIntegerConversion | PercentConversion |
                                   FractionConversion | AutoConversion>(
         styleResolver->style(), styleResolver->rootElementStyle(),
-        styleResolver->style()->effectiveZoom());
+        styleResolver->parentStyle(), styleResolver->style()->effectiveZoom());
   }
 
  public:
@@ -467,6 +469,7 @@ class ApplyPropertyLength {
     else if (primitiveValue->isLength()) {
       Length length = primitiveValue->computeLength<Length>(
           styleResolver->style(), styleResolver->rootElementStyle(),
+          styleResolver->parentStyle(),
           styleResolver->style()->effectiveZoom());
       length.setQuirk(primitiveValue->isQuirkValue());
       setValue(styleResolver->style(), length);
@@ -477,6 +480,7 @@ class ApplyPropertyLength {
       setValue(styleResolver->style(),
                Length(primitiveValue->cssCalcValue()->toCalcValue(
                    styleResolver->style(), styleResolver->rootElementStyle(),
+                   styleResolver->parentStyle(),
                    styleResolver->style()->effectiveZoom())));
     else if (primitiveValue->isViewportPercentageLength())
       setValue(styleResolver->style(),
@@ -557,6 +561,7 @@ class ApplyPropertyBorderRadius {
     } else
       radiusWidth = pair->first()->computeLength<Length>(
           styleResolver->style(), styleResolver->rootElementStyle(),
+          styleResolver->parentStyle(),
           styleResolver->style()->effectiveZoom());
     if (pair->second()->isPercentage())
       radiusHeight = Length(pair->second()->getDoubleValue(), Percent);
@@ -569,6 +574,7 @@ class ApplyPropertyBorderRadius {
     } else
       radiusHeight = pair->second()->computeLength<Length>(
           styleResolver->style(), styleResolver->rootElementStyle(),
+          styleResolver->parentStyle(),
           styleResolver->style()->effectiveZoom());
     int width = radiusWidth.value();
     int height = radiusHeight.value();
@@ -730,7 +736,8 @@ class ApplyPropertyComputeLength {
                        ? 1.0f
                        : styleResolver->style()->effectiveZoom();
       length = primitiveValue->computeLength<T>(
-          styleResolver->style(), styleResolver->rootElementStyle(), zoom);
+          styleResolver->style(), styleResolver->rootElementStyle(),
+          styleResolver->parentStyle(), zoom);
     } else {
       ASSERT_NOT_REACHED();
       length = 0;
@@ -884,16 +891,24 @@ class ApplyPropertyFontSize {
           parentIsAbsoluteSize ||
           !(primitiveValue->isPercentage() ||
             primitiveValue->isFontRelativeLength()));
+
+      RenderStyle* gpStyle = 0;
+      ContainerNode* parentNode = styleResolver->parentNode();
+      if (parentNode) {
+        ContainerNode* gpNode = parentNode->parentNodeForRenderingAndStyle();
+        gpStyle = gpNode ? gpNode->renderStyle() : 0;
+      }
+
       if (primitiveValue->isLength())
         size = primitiveValue->computeLength<float>(
             styleResolver->parentStyle(), styleResolver->rootElementStyle(),
-            1.0, true);
+            gpStyle, 1.0, true);
       else if (primitiveValue->isPercentage())
         size = (primitiveValue->getFloatValue() * parentSize) / 100.0f;
       else if (primitiveValue->isCalculatedPercentageWithLength())
         size = primitiveValue->cssCalcValue()
                    ->toCalcValue(styleResolver->parentStyle(),
-                                 styleResolver->rootElementStyle())
+                                 styleResolver->rootElementStyle(), gpStyle)
                    ->evaluate(parentSize);
       else if (primitiveValue->isViewportPercentageLength())
         size = valueForLength(primitiveValue->viewportPercentageLength(), 0,
@@ -1421,7 +1436,7 @@ class ApplyPropertyLineHeight {
       }
       lineHeight = primitiveValue->computeLength<Length>(
           styleResolver->style(), styleResolver->rootElementStyle(),
-          multiplier);
+          styleResolver->parentStyle(), multiplier);
     } else if (primitiveValue->isPercentage()) {
       // FIXME: percentage should not be restricted to an integer here.
       lineHeight = Length(
@@ -1451,11 +1466,11 @@ class ApplyPropertyPageSize {
  private:
   static Length mmLength(double mm) {
     return CSSPrimitiveValue::create(mm, CSSPrimitiveValue::CSS_MM)
-        ->computeLength<Length>(0, 0);
+        ->computeLength<Length>(0, 0, 0);
   }
   static Length inchLength(double inch) {
     return CSSPrimitiveValue::create(inch, CSSPrimitiveValue::CSS_IN)
-        ->computeLength<Length>(0, 0);
+        ->computeLength<Length>(0, 0, 0);
   }
   static bool getPageSizeFromName(CSSPrimitiveValue* pageSizeName,
                                   CSSPrimitiveValue* pageOrientation,
@@ -1557,9 +1572,11 @@ class ApplyPropertyPageSize {
           if (!second->isLength())
             return;
           width = first->computeLength<Length>(
-              styleResolver->style(), styleResolver->rootElementStyle());
+              styleResolver->style(), styleResolver->rootElementStyle(),
+              styleResolver->parentStyle());
           height = second->computeLength<Length>(
-              styleResolver->style(), styleResolver->rootElementStyle());
+              styleResolver->style(), styleResolver->rootElementStyle(),
+              styleResolver->parentStyle());
         } else {
           // <page-size> <orientation>
           // The value order is guaranteed. See CSSParser::parseSizeParameter.
@@ -1579,7 +1596,8 @@ class ApplyPropertyPageSize {
           // <length>
           pageSizeType = PAGE_SIZE_RESOLVED;
           width = height = primitiveValue->computeLength<Length>(
-              styleResolver->style(), styleResolver->rootElementStyle());
+              styleResolver->style(), styleResolver->rootElementStyle(),
+              styleResolver->parentStyle());
         } else {
           switch (primitiveValue->getIdent()) {
             case 0:
@@ -1865,6 +1883,7 @@ class ApplyPropertyVerticalAlign {
             FixedIntegerConversion | PercentConversion | CalculatedConversion |
             ViewportPercentageConversion>(
             styleResolver->style(), styleResolver->rootElementStyle(),
+            styleResolver->parentStyle(),
             styleResolver->style()->effectiveZoom()));
   }
 

@@ -91,10 +91,11 @@ double CSSCalcValue::doubleValue() const {
 
 double CSSCalcValue::computeLengthPx(RenderStyle* currentStyle,
                                      RenderStyle* rootStyle,
+                                     RenderStyle* parentStyle,
                                      double multiplier,
                                      bool computingFontSize) const {
   return clampToPermittedRange(m_expression->computeLengthPx(
-      currentStyle, rootStyle, multiplier, computingFontSize));
+      currentStyle, rootStyle, parentStyle, multiplier, computingFontSize));
 }
 
 CSSCalcExpressionNode::~CSSCalcExpressionNode() {}
@@ -112,18 +113,19 @@ class CSSCalcPrimitiveValue : public CSSCalcExpressionNode {
 
   virtual PassOwnPtr<CalcExpressionNode> toCalcValue(RenderStyle* style,
                                                      RenderStyle* rootStyle,
+                                                     RenderStyle* parentStyle,
                                                      double zoom) const {
     switch (m_category) {
       case CalcNumber:
         return adoptPtr(new CalcExpressionNumber(m_value->getFloatValue()));
       case CalcLength:
-        return adoptPtr(new CalcExpressionNumber(
-            m_value->computeLength<float>(style, rootStyle, zoom)));
+        return adoptPtr(new CalcExpressionNumber(m_value->computeLength<float>(
+            style, rootStyle, parentStyle, zoom)));
       case CalcPercent:
       case CalcPercentLength:
         return adoptPtr(
             new CalcExpressionLength(StyleResolver::convertToFloatLength(
-                m_value.get(), style, rootStyle, zoom)));
+                m_value.get(), style, rootStyle, parentStyle, zoom)));
       // Only types that could be part of a Length expression can be converted
       // to a CalcExpressionNode. CalcPercentNumber makes no sense as a Length.
       case CalcPercentNumber:
@@ -150,12 +152,14 @@ class CSSCalcPrimitiveValue : public CSSCalcExpressionNode {
 
   virtual double computeLengthPx(RenderStyle* currentStyle,
                                  RenderStyle* rootStyle,
+                                 RenderStyle* parentStyle,
                                  double multiplier,
                                  bool computingFontSize) const {
     switch (m_category) {
       case CalcLength:
         return m_value->computeLength<double>(currentStyle, rootStyle,
-                                              multiplier, computingFontSize);
+                                              parentStyle, multiplier,
+                                              computingFontSize);
       case CalcPercent:
       case CalcNumber:
         return m_value->getDoubleValue();
@@ -234,13 +238,14 @@ class CSSCalcBinaryOperation : public CSSCalcExpressionNode {
 
   virtual PassOwnPtr<CalcExpressionNode> toCalcValue(RenderStyle* style,
                                                      RenderStyle* rootStyle,
+                                                     RenderStyle* parentStyle,
                                                      double zoom) const {
     OwnPtr<CalcExpressionNode> left(
-        m_leftSide->toCalcValue(style, rootStyle, zoom));
+        m_leftSide->toCalcValue(style, rootStyle, parentStyle, zoom));
     if (!left)
       return nullptr;
     OwnPtr<CalcExpressionNode> right(
-        m_rightSide->toCalcValue(style, rootStyle, zoom));
+        m_rightSide->toCalcValue(style, rootStyle, parentStyle, zoom));
     if (!right)
       return nullptr;
     return adoptPtr(new CalcExpressionBinaryOperation(
@@ -253,12 +258,13 @@ class CSSCalcBinaryOperation : public CSSCalcExpressionNode {
 
   virtual double computeLengthPx(RenderStyle* currentStyle,
                                  RenderStyle* rootStyle,
+                                 RenderStyle* parentStyle,
                                  double multiplier,
                                  bool computingFontSize) const {
     const double leftValue = m_leftSide->computeLengthPx(
-        currentStyle, rootStyle, multiplier, computingFontSize);
+        currentStyle, rootStyle, parentStyle, multiplier, computingFontSize);
     const double rightValue = m_rightSide->computeLengthPx(
-        currentStyle, rootStyle, multiplier, computingFontSize);
+        currentStyle, rootStyle, parentStyle, multiplier, computingFontSize);
     return evaluate(leftValue, rightValue);
   }
 

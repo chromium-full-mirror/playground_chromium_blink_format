@@ -3803,16 +3803,19 @@ enum LengthConversion {
 template <int supported>
 Length CSSPrimitiveValue::convertToLength(RenderStyle* style,
                                           RenderStyle* rootStyle,
+                                          RenderStyle* parentStyle,
                                           double multiplier,
                                           bool computingFontSize) {
   if ((supported & (FixedIntegerConversion | FixedFloatConversion)) &&
       isFontRelativeLength() && (!style || !rootStyle))
     return Length(Undefined);
   if ((supported & FixedIntegerConversion) && isLength())
-    return computeLength<Length>(style, rootStyle, multiplier,
+    return computeLength<Length>(style, rootStyle, parentStyle, multiplier,
                                  computingFontSize);
   if ((supported & FixedFloatConversion) && isLength())
-    return Length(computeLength<double>(style, rootStyle, multiplier), Fixed);
+    return Length(
+        computeLength<double>(style, rootStyle, parentStyle, multiplier),
+        Fixed);
   if ((supported & PercentConversion) && isPercentage())
     return Length(getDoubleValue(), Percent);
   if ((supported & FractionConversion) && isNumber())
@@ -3820,7 +3823,8 @@ Length CSSPrimitiveValue::convertToLength(RenderStyle* style,
   if ((supported & AutoConversion) && getIdent() == CSSValueAuto)
     return Length(Auto);
   if ((supported & CalculatedConversion) && isCalculated())
-    return Length(cssCalcValue()->toCalcValue(style, rootStyle, multiplier));
+    return Length(
+        cssCalcValue()->toCalcValue(style, rootStyle, parentStyle, multiplier));
   if ((supported & ViewportPercentageConversion) &&
       isViewportPercentageLength())
     return viewportPercentageLength();

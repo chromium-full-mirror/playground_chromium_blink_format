@@ -86,6 +86,7 @@ class CSSGradientValue : public CSSImageGeneratorValue {
   void addStops(Gradient*,
                 RenderObject*,
                 RenderStyle* rootStyle,
+                RenderStyle* parentStyle,
                 float maxLengthForRepeat = 0);
 
   // Resolve points/radii to front end values.
@@ -93,6 +94,7 @@ class CSSGradientValue : public CSSImageGeneratorValue {
                              CSSPrimitiveValue*,
                              RenderStyle*,
                              RenderStyle* rootStyle,
+                             RenderStyle* parentStyle,
                              const IntSize&);
 
   bool isCacheable() const;
@@ -173,6 +175,7 @@ class CSSRadialGradientValue : public CSSGradientValue {
   float resolveRadius(CSSPrimitiveValue*,
                       RenderStyle*,
                       RenderStyle* rootStyle,
+                      RenderStyle* parentStyle,
                       float* widthOrHeight = 0);
 
   // These may be null for non-deprecated gradients.

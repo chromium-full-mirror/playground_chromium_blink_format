@@ -329,6 +329,7 @@ static bool computeLength(CSSValue* value,
                           bool strict,
                           RenderStyle* style,
                           RenderStyle* rootStyle,
+                          RenderStyle* parentStyle,
                           int& result) {
   if (!value->isPrimitiveValue())
     return false;
@@ -341,7 +342,7 @@ static bool computeLength(CSSValue* value,
   }
 
   if (primitiveValue->isLength()) {
-    result = primitiveValue->computeLength<int>(style, rootStyle);
+    result = primitiveValue->computeLength<int>(style, rootStyle, parentStyle);
     return true;
   }
 
@@ -356,11 +357,14 @@ static bool device_heightMediaFeatureEval(CSSValue* value,
     FloatRect sg = screenRect(frame->page()->mainFrame()->view());
     RenderStyle* rootStyle =
         frame->document()->documentElement()->renderStyle();
+    ContainerNode* parentNode =
+        frame->document()->documentElement()->parentNodeForRenderingAndStyle();
+    RenderStyle* parentStyle = parentNode ? parentNode->renderStyle() : 0;
     int length;
     long height = sg.height();
     InspectorInstrumentation::applyScreenHeightOverride(frame, &height);
     return computeLength(value, !frame->document()->inQuirksMode(), style,
-                         rootStyle, length) &&
+                         rootStyle, parentStyle, length) &&
            compareValue(static_cast<int>(height), length, op);
   }
   // ({,min-,max-}device-height)
@@ -376,11 +380,14 @@ static bool device_widthMediaFeatureEval(CSSValue* value,
     FloatRect sg = screenRect(frame->page()->mainFrame()->view());
     RenderStyle* rootStyle =
         frame->document()->documentElement()->renderStyle();
+    ContainerNode* parentNode =
+        frame->document()->documentElement()->parentNodeForRenderingAndStyle();
+    RenderStyle* parentStyle = parentNode ? parentNode->renderStyle() : 0;
     int length;
     long width = sg.width();
     InspectorInstrumentation::applyScreenWidthOverride(frame, &width);
     return computeLength(value, !frame->document()->inQuirksMode(), style,
-                         rootStyle, length) &&
+                         rootStyle, parentStyle, length) &&
            compareValue(static_cast<int>(width), length, op);
   }
   // ({,min-,max-}device-width)
@@ -397,9 +404,12 @@ static bool heightMediaFeatureEval(CSSValue* value,
   if (value) {
     RenderStyle* rootStyle =
         frame->document()->documentElement()->renderStyle();
+    ContainerNode* parentNode =
+        frame->document()->documentElement()->parentNodeForRenderingAndStyle();
+    RenderStyle* parentStyle = parentNode ? parentNode->renderStyle() : 0;
     int length;
     return computeLength(value, !frame->document()->inQuirksMode(), style,
-                         rootStyle, length) &&
+                         rootStyle, parentStyle, length) &&
            compareValue(view->layoutHeight(), length, op);
   }
 
@@ -415,9 +425,12 @@ static bool widthMediaFeatureEval(CSSValue* value,
   if (value) {
     RenderStyle* rootStyle =
         frame->document()->documentElement()->renderStyle();
+    ContainerNode* parentNode =
+        frame->document()->documentElement()->parentNodeForRenderingAndStyle();
+    RenderStyle* parentStyle = parentNode ? parentNode->renderStyle() : 0;
     int length;
     return computeLength(value, !frame->document()->inQuirksMode(), style,
-                         rootStyle, length) &&
+                         rootStyle, parentStyle, length) &&
            compareValue(view->layoutWidth(), length, op);
   }
 
