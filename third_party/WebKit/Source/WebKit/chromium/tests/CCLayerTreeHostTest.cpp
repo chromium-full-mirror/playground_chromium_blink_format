@@ -739,7 +739,7 @@ class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTestThreadOnly {
 
   virtual void layout() {
     LayerChromium* root = m_layerTreeHost->rootLayer();
-    if (!m_layerTreeHost->frameNumber())
+    if (!m_layerTreeHost->commitNumber())
       EXPECT_EQ(root->scrollPosition(), m_initialScroll);
     else {
       EXPECT_EQ(root->scrollPosition(), m_initialScroll + m_scrollAmount);
@@ -818,7 +818,7 @@ class CCLayerTreeHostTestScrollMultipleRedraw
     root->setScrollable(true);
     root->setMaxScrollPosition(IntSize(100, 100));
 
-    if (!impl->sourceFrameNumber() && impl->frameNumber() == 1) {
+    if (!impl->sourceFrameNumber() && impl->sourceAnimationFrameNumber() == 1) {
       // First draw after first commit.
       EXPECT_EQ(root->scrollDelta(), IntSize());
       root->scrollBy(m_scrollAmount);
@@ -826,7 +826,8 @@ class CCLayerTreeHostTestScrollMultipleRedraw
 
       EXPECT_EQ(root->scrollPosition(), m_initialScroll);
       postSetNeedsRedrawToMainThread();
-    } else if (!impl->sourceFrameNumber() && impl->frameNumber() == 2) {
+    } else if (!impl->sourceFrameNumber() &&
+               impl->sourceAnimationFrameNumber() == 2) {
       // Second draw after first commit.
       EXPECT_EQ(root->scrollDelta(), m_scrollAmount);
       root->scrollBy(m_scrollAmount);
@@ -836,7 +837,7 @@ class CCLayerTreeHostTestScrollMultipleRedraw
       postSetNeedsCommitToMainThread();
     } else if (impl->sourceFrameNumber() == 1) {
       // Third or later draw after second commit.
-      EXPECT_GE(impl->frameNumber(), 3);
+      EXPECT_GE(impl->sourceAnimationFrameNumber(), 3);
       EXPECT_EQ(root->scrollDelta(), IntSize());
       EXPECT_EQ(root->scrollPosition(),
                 m_initialScroll + m_scrollAmount + m_scrollAmount);
@@ -2156,19 +2157,19 @@ class CCLayerTreeHostTestScrollChildLayer : public CCLayerTreeHostTest,
 
   virtual void beginCommitOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     EXPECT_EQ(m_rootScrollLayer->scrollPosition(), IntPoint());
-    if (!m_layerTreeHost->frameNumber())
+    if (!m_layerTreeHost->commitNumber())
       EXPECT_EQ(m_childLayer->scrollPosition(), IntPoint());
     else
       EXPECT_EQ(m_childLayer->scrollPosition(), IntPoint() + m_scrollAmount);
   }
 
   virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
-    if (impl->frameNumber() == 1) {
+    if (impl->sourceAnimationFrameNumber() == 1) {
       EXPECT_EQ(impl->scrollBegin(IntPoint(5, 5), CCInputHandlerClient::Wheel),
                 CCInputHandlerClient::ScrollStarted);
       impl->scrollBy(m_scrollAmount);
       impl->scrollEnd();
-    } else if (impl->frameNumber() == 2)
+    } else if (impl->sourceAnimationFrameNumber() == 2)
       endTest();
   }
 

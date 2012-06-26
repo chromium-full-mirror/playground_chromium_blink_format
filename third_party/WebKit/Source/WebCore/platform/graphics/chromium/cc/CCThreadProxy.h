@@ -68,6 +68,7 @@ class CCThreadProxy : public CCProxy,
   virtual bool initializeLayerRenderer() OVERRIDE;
   virtual bool recreateContext() OVERRIDE;
   virtual int compositorIdentifier() const OVERRIDE;
+  virtual void implSideRenderingStats(CCRenderingStats&) OVERRIDE;
   virtual const LayerRendererCapabilities& layerRendererCapabilities()
       const OVERRIDE;
   virtual void loseContext() OVERRIDE;
@@ -160,6 +161,8 @@ class CCThreadProxy : public CCProxy,
                                    CCGraphicsContext*,
                                    bool* recreateSucceeded,
                                    LayerRendererCapabilities*);
+  void implSideRenderingStatsOnImplThread(CCCompletionEvent*,
+                                          CCRenderingStats*);
   CCScheduledActionDrawAndSwapResult scheduledActionDrawAndSwapInternal(
       bool forcedDraw);
   void setFontAtlasOnImplThread(PassOwnPtr<CCFontAtlas>);
