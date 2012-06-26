@@ -119,15 +119,9 @@ static WebTransformationMatrix screenMatrix(int x,
   return screen;
 }
 
-bool needsLionIOSurfaceReadbackWorkaround() {
+bool needsIOSurfaceReadbackWorkaround() {
 #if OS(DARWIN)
-  static SInt32 systemVersion = 0;
-  if (!systemVersion) {
-    if (Gestalt(gestaltSystemVersion, &systemVersion) != noErr)
-      return false;
-  }
-
-  return systemVersion >= 0x1070;
+  return true;
 #else
   return false;
 #endif
@@ -1443,14 +1437,14 @@ void LayerRendererChromium::getFramebufferPixels(void* pixels,
 
   makeContextCurrent();
 
-  bool doWorkaround = needsLionIOSurfaceReadbackWorkaround();
+  bool doWorkaround = needsIOSurfaceReadbackWorkaround();
 
   Platform3DObject temporaryTexture = NullPlatform3DObject;
   Platform3DObject temporaryFBO = NullPlatform3DObject;
 
   if (doWorkaround) {
-    // On Mac OS X 10.7, calling glReadPixels against an FBO whose color
-    // attachment is an
+    // On Mac OS X, calling glReadPixels against an FBO whose color attachment
+    // is an
     // IOSurface-backed texture causes corruption of future glReadPixels calls,
     // even those on
     // different OpenGL contexts. It is believed that this is the root cause of
