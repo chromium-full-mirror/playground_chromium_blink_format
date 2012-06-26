@@ -1096,6 +1096,17 @@ bool Internals::hasSpellingMarker(Document* document,
       DocumentMarker::Spelling, from, length);
 }
 
+bool Internals::hasAutocorrectedMarker(Document* document,
+                                       int from,
+                                       int length,
+                                       ExceptionCode&) {
+  if (!document || !document->frame())
+    return 0;
+
+  return document->frame()->editor()->selectionStartHasMarkerFor(
+      DocumentMarker::Autocorrected, from, length);
+}
+
 #if ENABLE(INSPECTOR)
 unsigned Internals::numberOfLiveNodes() const {
   return InspectorCounters::counterValue(InspectorCounters::NodeCounter);
