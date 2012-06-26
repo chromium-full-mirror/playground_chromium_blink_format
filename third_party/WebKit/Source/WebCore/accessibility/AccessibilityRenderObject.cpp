@@ -2442,9 +2442,8 @@ AccessibilityObject* AccessibilityRenderObject::accessibilityParentForImageMap(
 void AccessibilityRenderObject::getDocumentLinks(
     AccessibilityChildrenVector& result) {
   Document* document = m_renderer->document();
-  HTMLCollection* coll = document->links();
-  Node* curr = coll->firstItem();
-  while (curr) {
+  HTMLCollection* links = document->links();
+  for (unsigned i = 0; Node* curr = links->item(i); i++) {
     RenderObject* obj = curr->renderer();
     if (obj) {
       RefPtr<AccessibilityObject> axobj =
@@ -2466,7 +2465,6 @@ void AccessibilityRenderObject::getDocumentLinks(
         result.append(areaObject);
       }
     }
-    curr = coll->nextItem();
   }
 }
 

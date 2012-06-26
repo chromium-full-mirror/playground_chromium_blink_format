@@ -131,8 +131,8 @@ static JSValue namedItemGetter(ExecState* exec,
 
   HTMLCollection* collection =
       document->windowNamedItems(propertyNameToAtomicString(propertyName));
-  if (collection->length() == 1)
-    return toJS(exec, thisObj, collection->firstItem());
+  if (collection->hasExactlyOneItem())
+    return toJS(exec, thisObj, collection->item(0));
   return toJS(exec, thisObj, collection);
 }
 

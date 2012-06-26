@@ -78,8 +78,8 @@ bool HTMLMapElement::mapMouseEvent(LayoutPoint location,
 }
 
 HTMLImageElement* HTMLMapElement::imageElement() {
-  HTMLCollection* coll = document()->images();
-  for (Node* curr = coll->firstItem(); curr; curr = coll->nextItem()) {
+  HTMLCollection* images = document()->images();
+  for (unsigned i = 0; Node* curr = images->item(i); i++) {
     if (!curr->hasTagName(imgTag))
       continue;
 

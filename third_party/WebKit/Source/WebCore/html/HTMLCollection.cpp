@@ -37,15 +37,7 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-HTMLCollection::HTMLCollection(Node* base, CollectionType type)
-    : m_includeChildren(shouldIncludeChildren(type)),
-      m_type(type),
-      m_base(base) {
-  ASSERT(m_base);
-  m_cache.clear();
-}
-
-bool HTMLCollection::shouldIncludeChildren(CollectionType type) {
+static bool shouldIncludeChildren(CollectionType type) {
   switch (type) {
     case DocAll:
     case DocAnchors:
@@ -75,6 +67,14 @@ bool HTMLCollection::shouldIncludeChildren(CollectionType type) {
   }
   ASSERT_NOT_REACHED();
   return false;
+}
+
+HTMLCollection::HTMLCollection(Node* base, CollectionType type)
+    : m_includeChildren(shouldIncludeChildren(type)),
+      m_type(type),
+      m_base(base) {
+  ASSERT(m_base);
+  m_cache.clear();
 }
 
 PassOwnPtr<HTMLCollection> HTMLCollection::create(Node* base,
@@ -213,21 +213,6 @@ Node* HTMLCollection::item(unsigned index) const {
   m_cache.current = e;
   m_cache.position = index;
   return m_cache.current;
-}
-
-Node* HTMLCollection::firstItem() const {
-  return item(0);
-}
-
-Node* HTMLCollection::nextItem() const {
-  invalidateCacheIfNeeded();
-
-  // Look for the 'second' item. The first one is currentItem, already given
-  // back.
-  Element* retval = itemAfter(m_cache.current);
-  m_cache.current = retval;
-  m_cache.position++;
-  return retval;
 }
 
 static inline bool nameShouldBeVisibleInDocumentAll(HTMLElement* element) {
