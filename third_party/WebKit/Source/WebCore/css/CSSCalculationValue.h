@@ -62,12 +62,10 @@ class CSSCalcExpressionNode : public RefCounted<CSSCalcExpressionNode> {
   virtual PassOwnPtr<CalcExpressionNode> toCalcValue(
       RenderStyle*,
       RenderStyle* rootStyle,
-      RenderStyle* parentStyle,
       double zoom = 1.0) const = 0;
   virtual double doubleValue() const = 0;
   virtual double computeLengthPx(RenderStyle* currentStyle,
                                  RenderStyle* rootStyle,
-                                 RenderStyle* parentStyle,
                                  double multiplier = 1.0,
                                  bool computingFontSize = false) const = 0;
   virtual String customCssText() const = 0;
@@ -92,10 +90,9 @@ class CSSCalcValue : public CSSValue {
 
   PassRefPtr<CalculationValue> toCalcValue(RenderStyle* style,
                                            RenderStyle* rootStyle,
-                                           RenderStyle* parentStyle,
                                            double zoom = 1.0) const {
     return CalculationValue::create(
-        m_expression->toCalcValue(style, rootStyle, parentStyle, zoom),
+        m_expression->toCalcValue(style, rootStyle, zoom),
         m_nonNegative ? CalculationRangeNonNegative : CalculationRangeAll);
   }
   CalculationCategory category() const { return m_expression->category(); }
@@ -104,7 +101,6 @@ class CSSCalcValue : public CSSValue {
   bool isNegative() const { return m_expression->doubleValue() < 0; }
   double computeLengthPx(RenderStyle* currentStyle,
                          RenderStyle* rootStyle,
-                         RenderStyle* parentStyle,
                          double multiplier = 1.0,
                          bool computingFontSize = false) const;
 

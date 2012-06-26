@@ -3133,26 +3133,24 @@ void RuleSet::shrinkToFit() {
 Length StyleResolver::convertToIntLength(CSSPrimitiveValue* primitiveValue,
                                          RenderStyle* style,
                                          RenderStyle* rootStyle,
-                                         RenderStyle* parentStyle,
                                          double multiplier) {
   return primitiveValue
              ? primitiveValue->convertToLength<
                    FixedIntegerConversion | PercentConversion |
                    FractionConversion | ViewportPercentageConversion>(
-                   style, rootStyle, parentStyle, multiplier)
+                   style, rootStyle, multiplier)
              : Length(Undefined);
 }
 
 Length StyleResolver::convertToFloatLength(CSSPrimitiveValue* primitiveValue,
                                            RenderStyle* style,
                                            RenderStyle* rootStyle,
-                                           RenderStyle* parentStyle,
                                            double multiplier) {
   return primitiveValue
              ? primitiveValue->convertToLength<
                    FixedFloatConversion | PercentConversion |
                    FractionConversion | ViewportPercentageConversion>(
-                   style, rootStyle, parentStyle, multiplier)
+                   style, rootStyle, multiplier)
              : Length(Undefined);
 }
 
@@ -3747,7 +3745,7 @@ static bool createGridTrackBreadth(CSSPrimitiveValue* primitiveValue,
           ->convertToLength<FixedIntegerConversion | PercentConversion |
                             ViewportPercentageConversion | AutoConversion>(
               selector->style(), selector->rootElementStyle(),
-              selector->parentStyle(), selector->style()->effectiveZoom());
+              selector->style()->effectiveZoom());
   if (workingLength.isUndefined())
     return false;
 
@@ -4281,19 +4279,17 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
           continue;
         ShadowValue* item = static_cast<ShadowValue*>(currValue);
         int x = item->x->computeLength<int>(style(), m_rootElementStyle,
-                                            m_parentStyle, zoomFactor);
+                                            zoomFactor);
         int y = item->y->computeLength<int>(style(), m_rootElementStyle,
-                                            m_parentStyle, zoomFactor);
-        int blur =
-            item->blur
-                ? item->blur->computeLength<int>(style(), m_rootElementStyle,
-                                                 m_parentStyle, zoomFactor)
-                : 0;
-        int spread =
-            item->spread
-                ? item->spread->computeLength<int>(style(), m_rootElementStyle,
-                                                   m_parentStyle, zoomFactor)
-                : 0;
+                                            zoomFactor);
+        int blur = item->blur
+                       ? item->blur->computeLength<int>(
+                             style(), m_rootElementStyle, zoomFactor)
+                       : 0;
+        int spread = item->spread
+                         ? item->spread->computeLength<int>(
+                               style(), m_rootElementStyle, zoomFactor)
+                         : 0;
         ShadowStyle shadowStyle =
             item->style && item->style->getIdent() == CSSValueInset ? Inset
                                                                     : Normal;
@@ -4336,7 +4332,7 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
             reflectValue->offset()
                 ->convertToLength<FixedIntegerConversion | PercentConversion |
                                   CalculatedConversion>(
-                    style(), m_rootElementStyle, m_parentStyle, zoomFactor));
+                    style(), m_rootElementStyle, zoomFactor));
       NinePieceImage mask;
       mask.setMaskDefaults();
       m_styleMap.mapNinePieceImage(id, reflectValue->mask(), mask);
@@ -4423,8 +4419,8 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
             break;
         }
       } else {
-        Length marqueeLength = convertToIntLength(
-            primitiveValue, style(), m_rootElementStyle, m_parentStyle);
+        Length marqueeLength =
+            convertToIntLength(primitiveValue, style(), m_rootElementStyle);
         if (!marqueeLength.isUndefined())
           m_style->setMarqueeIncrement(marqueeLength);
       }
@@ -4471,14 +4467,14 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
 
       DashboardRegion* first = region;
       while (region) {
-        Length top = convertToIntLength(region->top(), style(),
-                                        m_rootElementStyle, m_parentStyle);
-        Length right = convertToIntLength(region->right(), style(),
-                                          m_rootElementStyle, m_parentStyle);
-        Length bottom = convertToIntLength(region->bottom(), style(),
-                                           m_rootElementStyle, m_parentStyle);
-        Length left = convertToIntLength(region->left(), style(),
-                                         m_rootElementStyle, m_parentStyle);
+        Length top =
+            convertToIntLength(region->top(), style(), m_rootElementStyle);
+        Length right =
+            convertToIntLength(region->right(), style(), m_rootElementStyle);
+        Length bottom =
+            convertToIntLength(region->bottom(), style(), m_rootElementStyle);
+        Length left =
+            convertToIntLength(region->left(), style(), m_rootElementStyle);
 
         if (top.isUndefined())
           top = Length();
@@ -4519,12 +4515,12 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
             result *= 5;
           width = CSSPrimitiveValue::create(result, CSSPrimitiveValue::CSS_EMS)
                       ->computeLength<float>(style(), m_rootElementStyle,
-                                             m_parentStyle, zoomFactor);
+                                             zoomFactor);
           break;
         }
         default:
           width = primitiveValue->computeLength<float>(
-              style(), m_rootElementStyle, m_parentStyle, zoomFactor);
+              style(), m_rootElementStyle, zoomFactor);
           break;
       }
       m_style->setTextStrokeWidth(width);
@@ -4533,8 +4529,7 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
     case CSSPropertyWebkitTransform: {
       HANDLE_INHERIT_AND_INITIAL(transform, Transform);
       TransformOperations operations;
-      createTransformOperations(value, style(), m_rootElementStyle,
-                                m_parentStyle, operations);
+      createTransformOperations(value, style(), m_rootElementStyle, operations);
       m_style->setTransform(operations);
       return;
     }
@@ -4552,14 +4547,13 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
       float perspectiveValue;
       if (primitiveValue->isLength())
         perspectiveValue = primitiveValue->computeLength<float>(
-            style(), m_rootElementStyle, m_parentStyle, zoomFactor);
+            style(), m_rootElementStyle, zoomFactor);
       else if (primitiveValue->isNumber()) {
         // For backward compatibility, treat valueless numbers as px.
         perspectiveValue =
             CSSPrimitiveValue::create(primitiveValue->getDoubleValue(),
                                       CSSPrimitiveValue::CSS_PX)
-                ->computeLength<float>(style(), m_rootElementStyle,
-                                       m_parentStyle, zoomFactor);
+                ->computeLength<float>(style(), m_rootElementStyle, zoomFactor);
       } else
         return;
 
@@ -5501,7 +5495,6 @@ bool StyleResolver::createTransformOperations(
     CSSValue* inValue,
     RenderStyle* style,
     RenderStyle* rootStyle,
-    RenderStyle* parentStyle,
     TransformOperations& outOperations) {
   if (!inValue || !inValue->isValueList()) {
     outOperations.clear();
@@ -5600,18 +5593,16 @@ bool StyleResolver::createTransformOperations(
         Length ty = Length(0, Fixed);
         if (transformValue->operationType() ==
             WebKitCSSTransformValue::TranslateYTransformOperation)
-          ty = convertToFloatLength(firstValue, style, rootStyle, parentStyle,
-                                    zoomFactor);
+          ty = convertToFloatLength(firstValue, style, rootStyle, zoomFactor);
         else {
-          tx = convertToFloatLength(firstValue, style, rootStyle, parentStyle,
-                                    zoomFactor);
+          tx = convertToFloatLength(firstValue, style, rootStyle, zoomFactor);
           if (transformValue->operationType() !=
               WebKitCSSTransformValue::TranslateXTransformOperation) {
             if (transformValue->length() > 1) {
               CSSPrimitiveValue* secondValue = static_cast<CSSPrimitiveValue*>(
                   transformValue->itemWithoutBoundsCheck(1));
               ty = convertToFloatLength(secondValue, style, rootStyle,
-                                        parentStyle, zoomFactor);
+                                        zoomFactor);
             }
           }
         }
@@ -5631,28 +5622,25 @@ bool StyleResolver::createTransformOperations(
         Length tz = Length(0, Fixed);
         if (transformValue->operationType() ==
             WebKitCSSTransformValue::TranslateZTransformOperation)
-          tz = convertToFloatLength(firstValue, style, rootStyle, parentStyle,
-                                    zoomFactor);
+          tz = convertToFloatLength(firstValue, style, rootStyle, zoomFactor);
         else if (transformValue->operationType() ==
                  WebKitCSSTransformValue::TranslateYTransformOperation)
-          ty = convertToFloatLength(firstValue, style, rootStyle, parentStyle,
-                                    zoomFactor);
+          ty = convertToFloatLength(firstValue, style, rootStyle, zoomFactor);
         else {
-          tx = convertToFloatLength(firstValue, style, rootStyle, parentStyle,
-                                    zoomFactor);
+          tx = convertToFloatLength(firstValue, style, rootStyle, zoomFactor);
           if (transformValue->operationType() !=
               WebKitCSSTransformValue::TranslateXTransformOperation) {
             if (transformValue->length() > 2) {
               CSSPrimitiveValue* thirdValue = static_cast<CSSPrimitiveValue*>(
                   transformValue->itemWithoutBoundsCheck(2));
               tz = convertToFloatLength(thirdValue, style, rootStyle,
-                                        parentStyle, zoomFactor);
+                                        zoomFactor);
             }
             if (transformValue->length() > 1) {
               CSSPrimitiveValue* secondValue = static_cast<CSSPrimitiveValue*>(
                   transformValue->itemWithoutBoundsCheck(1));
               ty = convertToFloatLength(secondValue, style, rootStyle,
-                                        parentStyle, zoomFactor);
+                                        zoomFactor);
             }
           }
         }
@@ -5822,8 +5810,7 @@ bool StyleResolver::createTransformOperations(
       case WebKitCSSTransformValue::PerspectiveTransformOperation: {
         Length p = Length(0, Fixed);
         if (firstValue->isLength())
-          p = convertToFloatLength(firstValue, style, rootStyle, parentStyle,
-                                   zoomFactor);
+          p = convertToFloatLength(firstValue, style, rootStyle, zoomFactor);
         else {
           // This is a quirk that should go away when 3d transforms are
           // finalized.
@@ -6242,8 +6229,8 @@ bool StyleResolver::createFilterOperations(CSSValue* inValue,
       case WebKitCSSFilterValue::BlurFilterOperation: {
         Length stdDeviation = Length(0, Fixed);
         if (filterValue->length() >= 1)
-          stdDeviation = convertToFloatLength(firstValue, style, rootStyle,
-                                              parentStyle(), zoomFactor);
+          stdDeviation =
+              convertToFloatLength(firstValue, style, rootStyle, zoomFactor);
         if (stdDeviation.isUndefined())
           return false;
 
@@ -6260,14 +6247,13 @@ bool StyleResolver::createFilterOperations(CSSValue* inValue,
           continue;
 
         ShadowValue* item = static_cast<ShadowValue*>(cssValue);
-        IntPoint location(item->x->computeLength<int>(
-                              style, rootStyle, m_parentStyle, zoomFactor),
-                          item->y->computeLength<int>(
-                              style, rootStyle, m_parentStyle, zoomFactor));
-        int blur = item->blur
-                       ? item->blur->computeLength<int>(
-                             style, rootStyle, m_parentStyle, zoomFactor)
-                       : 0;
+        IntPoint location(
+            item->x->computeLength<int>(style, rootStyle, zoomFactor),
+            item->y->computeLength<int>(style, rootStyle, zoomFactor));
+        int blur =
+            item->blur
+                ? item->blur->computeLength<int>(style, rootStyle, zoomFactor)
+                : 0;
         Color color;
         if (item->color)
           color = colorFromPrimitiveValue(item->color.get());

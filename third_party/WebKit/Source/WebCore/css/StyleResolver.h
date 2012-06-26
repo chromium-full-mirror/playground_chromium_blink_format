@@ -180,7 +180,6 @@ class StyleResolver {
     m_fontDirty |= style()->setTextSizeAdjust(b);
   }
   bool hasParentNode() const { return m_parentNode; }
-  ContainerNode* parentNode() const { return m_parentNode; }
 
   void appendAuthorStylesheets(unsigned firstNew,
                                const Vector<RefPtr<StyleSheet>>&);
@@ -309,7 +308,6 @@ class StyleResolver {
   static bool createTransformOperations(CSSValue* inValue,
                                         RenderStyle* inStyle,
                                         RenderStyle* rootStyle,
-                                        RenderStyle* parentStyle,
                                         TransformOperations& outOperations);
 
   void invalidateMatchedPropertiesCache();
@@ -540,12 +538,10 @@ class StyleResolver {
   static Length convertToIntLength(CSSPrimitiveValue*,
                                    RenderStyle*,
                                    RenderStyle* rootStyle,
-                                   RenderStyle* parentStyle,
                                    double multiplier = 1);
   static Length convertToFloatLength(CSSPrimitiveValue*,
                                      RenderStyle*,
                                      RenderStyle* rootStyle,
-                                     RenderStyle* parentStyle,
                                      double multiplier = 1);
 
   CSSToStyleMap* styleMap() { return &m_styleMap; }

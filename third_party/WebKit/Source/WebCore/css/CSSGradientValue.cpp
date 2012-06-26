@@ -107,7 +107,6 @@ struct GradientStop {
 void CSSGradientValue::addStops(Gradient* gradient,
                                 RenderObject* renderer,
                                 RenderStyle* rootStyle,
-                                RenderStyle* parentStyle,
                                 float maxLengthForRepeat) {
   RenderStyle* style = renderer->style();
 
@@ -172,11 +171,10 @@ void CSSGradientValue::addStops(Gradient* gradient,
         float length;
         if (stop.m_position->isLength())
           length = stop.m_position->computeLength<float>(
-              style, rootStyle, parentStyle, style->effectiveZoom());
+              style, rootStyle, style->effectiveZoom());
         else
           length = stop.m_position->cssCalcValue()
-                       ->toCalcValue(style, rootStyle, parentStyle,
-                                     style->effectiveZoom())
+                       ->toCalcValue(style, rootStyle, style->effectiveZoom())
                        ->evaluate(gradientLength);
         stops[i].offset = (gradientLength > 0) ? length / gradientLength : 0;
       } else {
@@ -408,7 +406,6 @@ void CSSGradientValue::addStops(Gradient* gradient,
 static float positionFromValue(CSSPrimitiveValue* value,
                                RenderStyle* style,
                                RenderStyle* rootStyle,
-                               RenderStyle* parentStyle,
                                const IntSize& size,
                                bool isHorizontal) {
   float zoomFactor = style->effectiveZoom();
@@ -422,7 +419,7 @@ static float positionFromValue(CSSPrimitiveValue* value,
 
   if (value->isCalculatedPercentageWithLength())
     return value->cssCalcValue()
-        ->toCalcValue(style, rootStyle, parentStyle, style->effectiveZoom())
+        ->toCalcValue(style, rootStyle, style->effectiveZoom())
         ->evaluate(edgeDistance);
 
   switch (value->getIdent()) {
@@ -440,24 +437,21 @@ static float positionFromValue(CSSPrimitiveValue* value,
       return size.width();
   }
 
-  return value->computeLength<float>(style, rootStyle, parentStyle, zoomFactor);
+  return value->computeLength<float>(style, rootStyle, zoomFactor);
 }
 
 FloatPoint CSSGradientValue::computeEndPoint(CSSPrimitiveValue* first,
                                              CSSPrimitiveValue* second,
                                              RenderStyle* style,
                                              RenderStyle* rootStyle,
-                                             RenderStyle* parentStyle,
                                              const IntSize& size) {
   FloatPoint result;
 
   if (first)
-    result.setX(
-        positionFromValue(first, style, rootStyle, parentStyle, size, true));
+    result.setX(positionFromValue(first, style, rootStyle, size, true));
 
   if (second)
-    result.setY(
-        positionFromValue(second, style, rootStyle, parentStyle, size, false));
+    result.setY(positionFromValue(second, style, rootStyle, size, false));
 
   return result;
 }
@@ -607,8 +601,6 @@ PassRefPtr<Gradient> CSSLinearGradientValue::createGradient(
 
   RenderStyle* rootStyle =
       renderer->document()->documentElement()->renderStyle();
-  RenderObject* parent = renderer->parent();
-  RenderStyle* parentStyle = parent ? parent->style() : 0;
 
   FloatPoint firstPoint;
   FloatPoint secondPoint;
@@ -616,14 +608,12 @@ PassRefPtr<Gradient> CSSLinearGradientValue::createGradient(
     float angle = m_angle->getFloatValue(CSSPrimitiveValue::CSS_DEG);
     endPointsFromAngle(angle, size, firstPoint, secondPoint);
   } else {
-    firstPoint =
-        computeEndPoint(m_firstX.get(), m_firstY.get(), renderer->style(),
-                        rootStyle, parentStyle, size);
+    firstPoint = computeEndPoint(m_firstX.get(), m_firstY.get(),
+                                 renderer->style(), rootStyle, size);
 
     if (m_secondX || m_secondY)
-      secondPoint =
-          computeEndPoint(m_secondX.get(), m_secondY.get(), renderer->style(),
-                          rootStyle, parentStyle, size);
+      secondPoint = computeEndPoint(m_secondX.get(), m_secondY.get(),
+                                    renderer->style(), rootStyle, size);
     else {
       if (m_firstX)
         secondPoint.setX(size.width() - firstPoint.x());
@@ -635,7 +625,7 @@ PassRefPtr<Gradient> CSSLinearGradientValue::createGradient(
   RefPtr<Gradient> gradient = Gradient::create(firstPoint, secondPoint);
 
   // Now add the stops.
-  addStops(gradient.get(), renderer, rootStyle, parentStyle, 1);
+  addStops(gradient.get(), renderer, rootStyle, 1);
 
   return gradient.release();
 }
@@ -715,7 +705,6 @@ String CSSRadialGradientValue::customCssText() const {
 float CSSRadialGradientValue::resolveRadius(CSSPrimitiveValue* radius,
                                             RenderStyle* style,
                                             RenderStyle* rootStyle,
-                                            RenderStyle* parentStyle,
                                             float* widthOrHeight) {
   float zoomFactor = style->effectiveZoom();
 
@@ -725,8 +714,7 @@ float CSSRadialGradientValue::resolveRadius(CSSPrimitiveValue* radius,
   else if (widthOrHeight && radius->isPercentage())
     result = *widthOrHeight * radius->getFloatValue() / 100;
   else
-    result =
-        radius->computeLength<float>(style, rootStyle, parentStyle, zoomFactor);
+    result = radius->computeLength<float>(style, rootStyle, zoomFactor);
 
   return result;
 }
@@ -819,20 +807,16 @@ PassRefPtr<Gradient> CSSRadialGradientValue::createGradient(
 
   RenderStyle* rootStyle =
       renderer->document()->documentElement()->renderStyle();
-  RenderObject* parent = renderer->parent();
-  RenderStyle* parentStyle = parent ? parent->style() : 0;
 
-  FloatPoint firstPoint =
-      computeEndPoint(m_firstX.get(), m_firstY.get(), renderer->style(),
-                      rootStyle, parentStyle, size);
+  FloatPoint firstPoint = computeEndPoint(m_firstX.get(), m_firstY.get(),
+                                          renderer->style(), rootStyle, size);
   if (!m_firstX)
     firstPoint.setX(size.width() / 2);
   if (!m_firstY)
     firstPoint.setY(size.height() / 2);
 
-  FloatPoint secondPoint =
-      computeEndPoint(m_secondX.get(), m_secondY.get(), renderer->style(),
-                      rootStyle, parentStyle, size);
+  FloatPoint secondPoint = computeEndPoint(m_secondX.get(), m_secondY.get(),
+                                           renderer->style(), rootStyle, size);
   if (!m_secondX)
     secondPoint.setX(size.width() / 2);
   if (!m_secondY)
@@ -840,22 +824,22 @@ PassRefPtr<Gradient> CSSRadialGradientValue::createGradient(
 
   float firstRadius = 0;
   if (m_firstRadius)
-    firstRadius = resolveRadius(m_firstRadius.get(), renderer->style(),
-                                rootStyle, parentStyle);
+    firstRadius =
+        resolveRadius(m_firstRadius.get(), renderer->style(), rootStyle);
 
   float secondRadius = 0;
   float aspectRatio = 1;  // width / height.
   if (m_secondRadius)
-    secondRadius = resolveRadius(m_secondRadius.get(), renderer->style(),
-                                 rootStyle, parentStyle);
+    secondRadius =
+        resolveRadius(m_secondRadius.get(), renderer->style(), rootStyle);
   else if (m_endHorizontalSize || m_endVerticalSize) {
     float width = size.width();
     float height = size.height();
     secondRadius = resolveRadius(m_endHorizontalSize.get(), renderer->style(),
-                                 rootStyle, parentStyle, &width);
+                                 rootStyle, &width);
     aspectRatio =
         secondRadius / resolveRadius(m_endVerticalSize.get(), renderer->style(),
-                                     rootStyle, parentStyle, &height);
+                                     rootStyle, &height);
   } else {
     enum GradientShape { Circle, Ellipse };
     GradientShape shape = Ellipse;
@@ -968,7 +952,7 @@ PassRefPtr<Gradient> CSSRadialGradientValue::createGradient(
   }
 
   // Now add the stops.
-  addStops(gradient.get(), renderer, rootStyle, parentStyle, maxExtent);
+  addStops(gradient.get(), renderer, rootStyle, maxExtent);
 
   return gradient.release();
 }
