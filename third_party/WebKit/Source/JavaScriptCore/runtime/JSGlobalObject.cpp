@@ -116,6 +116,22 @@ static inline void visitIfNeeded(SlotVisitor& visitor, WriteBarrier<T>* v) {
     visitor.append(v);
 }
 
+JSGlobalObject::JSGlobalObject(
+    JSGlobalData& globalData,
+    Structure* structure,
+    const GlobalObjectMethodTable* globalObjectMethodTable)
+    : JSSegmentedVariableObject(globalData, structure, &m_symbolTable),
+      m_globalScopeChain(),
+      m_weakRandom(Options::forceWeakRandomSeed
+                       ? Options::forcedWeakRandomSeed
+                       : static_cast<unsigned>(
+                             randomNumber() *
+                             (std::numeric_limits<unsigned>::max() + 1.0))),
+      m_evalEnabled(true),
+      m_globalObjectMethodTable(globalObjectMethodTable
+                                    ? globalObjectMethodTable
+                                    : &s_globalObjectMethodTable) {}
+
 JSGlobalObject::~JSGlobalObject() {
   ASSERT(JSLock::currentThreadIsHoldingLock());
 

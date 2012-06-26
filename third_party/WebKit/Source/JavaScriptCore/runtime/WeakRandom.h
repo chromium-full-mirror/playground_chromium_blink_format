@@ -59,6 +59,9 @@ class WeakRandom {
  public:
   WeakRandom(unsigned seed) : m_low(seed ^ 0x49616E42), m_high(seed) {}
 
+  // Returns the seed provided that you've never called get() or getUint32().
+  unsigned seedUnsafe() const { return m_high; }
+
   double get() { return advance() / (UINT_MAX + 1.0); }
 
   unsigned getUint32() { return advance(); }

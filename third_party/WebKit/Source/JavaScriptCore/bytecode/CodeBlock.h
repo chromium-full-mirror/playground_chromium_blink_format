@@ -993,8 +993,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     m_llintExecuteCounter.setNewThreshold(Options::thresholdForJITSoon, this);
   }
 
-  int32_t llintExecuteCounter() const {
-    return m_llintExecuteCounter.m_counter;
+  const ExecutionCounter& llintExecuteCounter() const {
+    return m_llintExecuteCounter;
   }
 
   // Functions for controlling when tiered compilation kicks in. This
@@ -1057,7 +1057,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
            OBJECT_OFFSETOF(ExecutionCounter, m_totalCount);
   }
 
-  int32_t jitExecuteCounter() const { return m_jitExecuteCounter.m_counter; }
+  const ExecutionCounter& jitExecuteCounter() const {
+    return m_jitExecuteCounter;
+  }
 
   unsigned optimizationDelayCounter() const {
     return m_optimizationDelayCounter;
@@ -1196,8 +1198,10 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 
 #if ENABLE(VALUE_PROFILER)
   bool shouldOptimizeNow();
+  void updateAllPredictions(OperationInProgress = NoOperation);
 #else
   bool shouldOptimizeNow() { return false; }
+  void updateAllPredictions(OperationInProgress = NoOperation) {}
 #endif
 
 #if ENABLE(JIT)
@@ -1229,6 +1233,12 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   void tallyFrequentExitSites();
 #else
   void tallyFrequentExitSites() {}
+#endif
+#if ENABLE(VALUE_PROFILER)
+  void updateAllPredictionsAndCountLiveness(
+      OperationInProgress,
+      unsigned& numberOfLiveNonArgumentValueProfiles,
+      unsigned& numberOfSamplesInProfiles);
 #endif
 
   void dump(ExecState*,

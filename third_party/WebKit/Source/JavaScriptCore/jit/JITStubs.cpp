@@ -2106,15 +2106,17 @@ DEFINE_STUB_FUNCTION(void, optimize) {
 
 #if ENABLE(JIT_VERBOSE_OSR)
   dataLog(
-      "%p: Entered optimize with bytecodeIndex = %u, executeCounter = %d, "
+      "%p: Entered optimize with bytecodeIndex = %u, executeCounter = %s, "
       "reoptimizationRetryCounter = %u, optimizationDelayCounter = %u\n",
-      codeBlock, bytecodeIndex, codeBlock->jitExecuteCounter(),
+      codeBlock, bytecodeIndex, codeBlock->jitExecuteCounter().status(),
       codeBlock->reoptimizationRetryCounter(),
       codeBlock->optimizationDelayCounter());
 #endif
 
-  if (!codeBlock->checkIfOptimizationThresholdReached())
+  if (!codeBlock->checkIfOptimizationThresholdReached()) {
+    codeBlock->updateAllPredictions();
     return;
+  }
 
   if (codeBlock->hasOptimizedReplacement()) {
 #if ENABLE(JIT_VERBOSE_OSR)
