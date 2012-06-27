@@ -54,7 +54,7 @@ CCSingleThreadProxy::CCSingleThreadProxy(CCLayerTreeHost* layerTreeHost)
       m_compositorIdentifier(-1),
       m_layerRendererInitialized(false),
       m_nextFrameIsNewlyCommittedFrame(false) {
-  TRACE_EVENT("CCSingleThreadProxy::CCSingleThreadProxy", this, 0);
+  TRACE_EVENT0("cc", "CCSingleThreadProxy::CCSingleThreadProxy");
   ASSERT(CCProxy::isMainThread());
 }
 
@@ -64,7 +64,7 @@ void CCSingleThreadProxy::start() {
 }
 
 CCSingleThreadProxy::~CCSingleThreadProxy() {
-  TRACE_EVENT("CCSingleThreadProxy::~CCSingleThreadProxy", this, 0);
+  TRACE_EVENT0("cc", "CCSingleThreadProxy::~CCSingleThreadProxy");
   ASSERT(CCProxy::isMainThread());
   ASSERT(!m_layerTreeHostImpl &&
          !m_layerTreeHost);  // make sure stop() got called.
@@ -72,7 +72,7 @@ CCSingleThreadProxy::~CCSingleThreadProxy() {
 
 bool CCSingleThreadProxy::compositeAndReadback(void* pixels,
                                                const IntRect& rect) {
-  TRACE_EVENT("CCSingleThreadProxy::compositeAndReadback", this, 0);
+  TRACE_EVENT0("cc", "CCSingleThreadProxy::compositeAndReadback");
   ASSERT(CCProxy::isMainThread());
 
   if (!commitAndComposite())
@@ -255,7 +255,7 @@ bool CCSingleThreadProxy::commitRequested() const {
 void CCSingleThreadProxy::didAddAnimation() {}
 
 void CCSingleThreadProxy::stop() {
-  TRACE_EVENT("CCSingleThreadProxy::stop", this, 0);
+  TRACE_EVENT0("cc", "CCSingleThreadProxy::stop");
   ASSERT(CCProxy::isMainThread());
   {
     DebugScopedSetMainThreadBlocked mainThreadBlocked;
