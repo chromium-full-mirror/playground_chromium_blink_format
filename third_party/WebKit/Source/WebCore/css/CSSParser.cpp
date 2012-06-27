@@ -9592,8 +9592,9 @@ restartAfterComment:
 
     case CharacterDash:
 #if ENABLE(CSS_VARIABLES)
-      if (cssVariablesEnabled() && m_currentCharacter[10] == '-' &&
+      if (cssVariablesEnabled() &&
           isEqualToCSSIdentifier(m_currentCharacter, "webkit-var") &&
+          m_currentCharacter[10] == '-' &&
           isIdentifierStartAfterDash(m_currentCharacter + 11)) {
         // handle variable declarations
         m_currentCharacter += 11;
