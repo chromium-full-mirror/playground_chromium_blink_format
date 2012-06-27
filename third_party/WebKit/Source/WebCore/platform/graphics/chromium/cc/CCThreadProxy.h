@@ -59,7 +59,6 @@ class CCThreadProxy : public CCProxy,
                                        bool useAnchor,
                                        float scale,
                                        double duration) OVERRIDE;
-  virtual CCGraphicsContext* context() OVERRIDE;
   virtual void finishAllRendering() OVERRIDE;
   virtual bool isStarted() const OVERRIDE;
   virtual bool initializeContext() OVERRIDE;

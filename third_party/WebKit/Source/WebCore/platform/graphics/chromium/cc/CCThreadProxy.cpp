@@ -167,10 +167,6 @@ void CCThreadProxy::requestStartPageScaleAnimationOnImplThread(
         duration);
 }
 
-CCGraphicsContext* CCThreadProxy::context() {
-  return 0;
-}
-
 void CCThreadProxy::finishAllRendering() {
   ASSERT(CCProxy::isMainThread());
 
