@@ -97,6 +97,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   virtual void scheduleAnimation();
 
   struct FrameData {
+    Vector<IntRect> occludingScreenSpaceRects;
     CCRenderPassList renderPasses;
     CCRenderPassList skippedPasses;
     CCLayerList* renderSurfaceLayerList;

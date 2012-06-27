@@ -41,12 +41,14 @@ CCDebugRectHistory::CCDebugRectHistory() {}
 
 bool CCDebugRectHistory::enabled(const CCLayerTreeSettings& settings) {
   return settings.showPaintRects || settings.showPropertyChangedRects ||
-         settings.showSurfaceDamageRects;
+         settings.showSurfaceDamageRects || settings.showScreenSpaceRects ||
+         settings.showReplicaScreenSpaceRects || settings.showOccludingRects;
 }
 
 void CCDebugRectHistory::saveDebugRectsForCurrentFrame(
     CCLayerImpl* rootLayer,
     const Vector<CCLayerImpl*>& renderSurfaceLayerList,
+    const Vector<IntRect>& occludingScreenSpaceRects,
     const CCLayerTreeSettings& settings) {
   // For now, clear all rects from previous frames. In the future we may want to
   // store
@@ -61,6 +63,12 @@ void CCDebugRectHistory::saveDebugRectsForCurrentFrame(
 
   if (settings.showSurfaceDamageRects)
     saveSurfaceDamageRects(renderSurfaceLayerList);
+
+  if (settings.showScreenSpaceRects)
+    saveScreenSpaceRects(renderSurfaceLayerList);
+
+  if (settings.showOccludingRects)
+    saveOccludingRects(occludingScreenSpaceRects);
 }
 
 void CCDebugRectHistory::savePaintRects(CCLayerImpl* layer) {
@@ -119,6 +127,34 @@ void CCDebugRectHistory::saveSurfaceDamageRects(
                         renderSurface->screenSpaceTransform(),
                         renderSurface->damageTracker()->currentDamageRect())));
   }
+}
+
+void CCDebugRectHistory::saveScreenSpaceRects(
+    const Vector<CCLayerImpl*>& renderSurfaceLayerList) {
+  for (int surfaceIndex = renderSurfaceLayerList.size() - 1; surfaceIndex >= 0;
+       --surfaceIndex) {
+    CCLayerImpl* renderSurfaceLayer = renderSurfaceLayerList[surfaceIndex];
+    CCRenderSurface* renderSurface = renderSurfaceLayer->renderSurface();
+    ASSERT(renderSurface);
+
+    m_debugRects.append(CCDebugRect(
+        ScreenSpaceRectType,
+        CCMathUtil::mapClippedRect(renderSurface->screenSpaceTransform(),
+                                   renderSurface->contentRect())));
+
+    if (renderSurfaceLayer->replicaLayer())
+      m_debugRects.append(
+          CCDebugRect(ReplicaScreenSpaceRectType,
+                      CCMathUtil::mapClippedRect(
+                          renderSurface->replicaScreenSpaceTransform(),
+                          renderSurface->contentRect())));
+  }
+}
+
+void CCDebugRectHistory::saveOccludingRects(
+    const Vector<IntRect>& occludingRects) {
+  for (size_t i = 0; i < occludingRects.size(); ++i)
+    m_debugRects.append(CCDebugRect(OccludingRectType, occludingRects[i]));
 }
 
 }  // namespace WebCore

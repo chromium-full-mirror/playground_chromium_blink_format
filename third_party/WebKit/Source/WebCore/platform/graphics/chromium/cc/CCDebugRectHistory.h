@@ -31,6 +31,7 @@
 #if USE(ACCELERATED_COMPOSITING)
 
 #include "FloatRect.h"
+#include "IntRect.h"
 #include <wtf/Noncopyable.h>
 #include <wtf/PassOwnPtr.h>
 #include <wtf/Vector.h>
@@ -40,7 +41,7 @@ namespace WebCore {
 class CCLayerImpl;
 struct CCLayerTreeSettings;
 
-// There are currently three types of debug rects:
+// There are currently six types of debug rects:
 //
 // - Paint rects (update rects): regions of a layer that needed to be
 // re-uploaded to the
@@ -59,10 +60,21 @@ struct CCLayerTreeSettings;
 //   (2) property-
 //   changed rects, and (3) newly exposed areas.
 //
+// - Screen space rects: this is the region the contents occupy in screen space.
+//
+// - Replica screen space rects: this is the region the replica's contents
+// occupy in screen space.
+//
+// - Occluding rects: these are the regions that contribute to the occluded
+// region.
+//
 enum DebugRectType {
   PaintRectType,
   PropertyChangedRectType,
-  SurfaceDamageRectType
+  SurfaceDamageRectType,
+  ScreenSpaceRectType,
+  ReplicaScreenSpaceRectType,
+  OccludingRectType
 };
 
 struct CCDebugRect {
@@ -91,6 +103,7 @@ class CCDebugRectHistory {
   void saveDebugRectsForCurrentFrame(
       CCLayerImpl* rootLayer,
       const Vector<CCLayerImpl*>& renderSurfaceLayerList,
+      const Vector<IntRect>& occludingScreenSpaceRects,
       const CCLayerTreeSettings&);
 
   const Vector<CCDebugRect>& debugRects() { return m_debugRects; }
@@ -103,6 +116,8 @@ class CCDebugRectHistory {
       const Vector<CCLayerImpl*>& renderSurfaceLayerList);
   void saveSurfaceDamageRects(
       const Vector<CCLayerImpl*>& renderSurfaceLayerList);
+  void saveScreenSpaceRects(const Vector<CCLayerImpl*>& renderSurfaceLayerList);
+  void saveOccludingRects(const Vector<IntRect>& occludingScreenSpaceRects);
 
   Vector<CCDebugRect> m_debugRects;
 };

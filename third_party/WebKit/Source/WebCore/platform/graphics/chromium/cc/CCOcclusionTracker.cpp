@@ -46,7 +46,8 @@ CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::CCOcclusionTrackerBase(
     IntRect scissorRectInScreenSpace,
     bool recordMetricsForFrame)
     : m_scissorRectInScreenSpace(scissorRectInScreenSpace),
-      m_overdrawMetrics(CCOverdrawMetrics::create(recordMetricsForFrame)) {}
+      m_overdrawMetrics(CCOverdrawMetrics::create(recordMetricsForFrame)),
+      m_occludingScreenSpaceRects(0) {}
 
 template <typename LayerType, typename RenderSurfaceType>
 void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::enterLayer(
@@ -412,7 +413,8 @@ static inline void addOcclusionBehindLayer(
     const WebTransformationMatrix& transform,
     const Region& opaqueContents,
     const IntRect& scissorRect,
-    const IntSize& minimumTrackingSize) {
+    const IntSize& minimumTrackingSize,
+    Vector<IntRect>* occludingScreenSpaceRects) {
   ASSERT(layer->visibleLayerRect().contains(opaqueContents.bounds()));
 
   bool clipped;
@@ -430,8 +432,11 @@ static inline void addOcclusionBehindLayer(
         enclosedIntRect(transform.mapRect(FloatRect(contentRects[i])));
     transformedRect.intersect(scissorRect);
     if (transformedRect.width() >= minimumTrackingSize.width() ||
-        transformedRect.height() >= minimumTrackingSize.height())
+        transformedRect.height() >= minimumTrackingSize.height()) {
+      if (occludingScreenSpaceRects)
+        occludingScreenSpaceRects->append(transformedRect);
       region.unite(transformedRect);
+    }
   }
 }
 
@@ -458,7 +463,7 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
     addOcclusionBehindLayer<LayerType>(
         m_stack.last().occlusionInTarget, layer,
         contentToTargetSurfaceTransform<LayerType>(layer), opaqueContents,
-        scissorInTarget, m_minimumTrackingSize);
+        scissorInTarget, m_minimumTrackingSize, 0);
 
   // We must clip the occlusion within the layer's scissorInTarget within screen
   // space as well. If the scissor rect can't be moved to screen space and
@@ -480,7 +485,8 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
     addOcclusionBehindLayer<LayerType>(
         m_stack.last().occlusionInScreen, layer,
         contentToScreenSpaceTransform<LayerType>(layer), opaqueContents,
-        scissorInScreenRect, m_minimumTrackingSize);
+        scissorInScreenRect, m_minimumTrackingSize,
+        m_occludingScreenSpaceRects);
   }
 }
 
