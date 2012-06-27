@@ -82,6 +82,8 @@ class WebBackForwardList : public APIObject {
       WebPageProxy::WebPageProxySessionStateFilterCallback,
       void* context) const;
   bool restoreFromCFDictionaryRepresentation(CFDictionaryRef);
+  bool restoreFromV0CFDictionaryRepresentation(CFDictionaryRef);
+  bool restoreFromV1CFDictionaryRepresentation(CFDictionaryRef);
 #endif
 
  private:
