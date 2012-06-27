@@ -2297,7 +2297,7 @@ void Editor::markAndReplaceFor(PassRefPtr<SpellCheckRequest> request,
           selectionOffset > resultLocation + resultLength + 1)
         continue;
 
-      if (!(shouldPerformReplacement || shouldCheckForCorrection ||
+      if (!(shouldPerformReplacement || shouldShowCorrectionPanel ||
             shouldMarkLink) ||
           !doReplacement)
         continue;
