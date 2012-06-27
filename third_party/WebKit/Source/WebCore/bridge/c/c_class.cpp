@@ -34,7 +34,7 @@
 #include "npruntime_impl.h"
 #include <runtime/ScopeChain.h>
 #include <runtime/Identifier.h>
-#include <runtime/JSLock.h>
+#include <runtime/JSGlobalObject.h>
 #include <runtime/JSObject.h>
 #include <wtf/text/StringHash.h>
 
@@ -46,8 +46,6 @@ CClass::CClass(NPClass* aClass) {
 }
 
 CClass::~CClass() {
-  JSLock lock(SilenceAssertionsOnly);
-
   deleteAllValues(_methods);
   _methods.clear();
 
@@ -88,10 +86,7 @@ MethodList CClass::methodsNamed(PropertyName propertyName,
   NPObject* obj = inst->getObject();
   if (_isa->hasMethod && _isa->hasMethod(obj, ident)) {
     Method* aMethod = new CMethod(ident);  // deleted in the CClass destructor
-    {
-      JSLock lock(SilenceAssertionsOnly);
-      _methods.set(name.impl(), aMethod);
-    }
+    _methods.set(name.impl(), aMethod);
     methodList.append(aMethod);
   }
 
@@ -110,10 +105,7 @@ Field* CClass::fieldNamed(PropertyName propertyName, Instance* instance) const {
   NPObject* obj = inst->getObject();
   if (_isa->hasProperty && _isa->hasProperty(obj, ident)) {
     aField = new CField(ident);  // deleted in the CClass destructor
-    {
-      JSLock lock(SilenceAssertionsOnly);
-      _fields.set(name.impl(), aField);
-    }
+    _fields.set(name.impl(), aField);
   }
   return aField;
 }

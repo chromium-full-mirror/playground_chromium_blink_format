@@ -34,8 +34,10 @@
 #include "CommonIdentifiers.h"
 #include "DebuggerActivation.h"
 #include "FunctionConstructor.h"
+#include "GCActivityCallback.h"
 #include "GetterSetter.h"
 #include "HostCallReturnValue.h"
+#include "IncrementalSweeper.h"
 #include "Interpreter.h"
 #include "JSActivation.h"
 #include "JSAPIValueWrapper.h"
@@ -197,13 +199,10 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       m_inDefineOwnProperty(false) {
   interpreter = new Interpreter;
 
-  if (isSharedInstance())
-    turnOffVerifier();
-
   // Need to be careful to keep everything consistent here
+  JSLockHolder lock(this);
   IdentifierTable* existingEntryIdentifierTable =
       wtfThreadData().setCurrentIdentifierTable(identifierTable);
-  JSLock lock(SilenceAssertionsOnly);
   structureStructure.set(*this, Structure::createStructure(*this));
   debuggerActivationStructure.set(
       *this, DebuggerActivation::createStructure(*this, 0, jsNull()));
@@ -259,6 +258,9 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
 }
 
 JSGlobalData::~JSGlobalData() {
+  ASSERT(!m_apiLock.currentThreadIsHoldingLock());
+  heap.activityCallback()->didStartVMShutdown();
+  heap.sweeper()->didStartVMShutdown();
   heap.lastChanceToFinalize();
 
   delete interpreter;
@@ -346,6 +348,7 @@ bool JSGlobalData::sharedInstanceExists() {
 }
 
 JSGlobalData& JSGlobalData::sharedInstance() {
+  GlobalJSLock globalLock;
   JSGlobalData*& instance = sharedInstanceInternal();
   if (!instance) {
     instance =
@@ -357,7 +360,6 @@ JSGlobalData& JSGlobalData::sharedInstance() {
 }
 
 JSGlobalData*& JSGlobalData::sharedInstanceInternal() {
-  ASSERT(JSLock::currentThreadIsHoldingLock());
   static JSGlobalData* sharedInstance;
   return sharedInstance;
 }

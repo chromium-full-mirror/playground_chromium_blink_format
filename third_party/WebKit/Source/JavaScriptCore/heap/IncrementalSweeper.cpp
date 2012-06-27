@@ -44,15 +44,14 @@ static const CFTimeInterval sweepTimeTotal = .10;
 static const CFTimeInterval sweepTimeMultiplier = 1.0 / sweepTimeTotal;
 
 void IncrementalSweeper::doWork() {
-  APIEntryShim shim(m_globalData);
   doSweep(WTF::monotonicallyIncreasingTime());
 }
 
 IncrementalSweeper::IncrementalSweeper(Heap* heap, CFRunLoopRef runLoop)
     : HeapTimer(heap->globalData(), runLoop), m_currentBlockToSweepIndex(0) {}
 
-PassOwnPtr<IncrementalSweeper> IncrementalSweeper::create(Heap* heap) {
-  return adoptPtr(new IncrementalSweeper(heap, CFRunLoopGetCurrent()));
+IncrementalSweeper* IncrementalSweeper::create(Heap* heap) {
+  return new IncrementalSweeper(heap, CFRunLoopGetCurrent());
 }
 
 void IncrementalSweeper::scheduleTimer() {
@@ -102,8 +101,8 @@ IncrementalSweeper::IncrementalSweeper(JSGlobalData* globalData)
 
 void IncrementalSweeper::doWork() {}
 
-PassOwnPtr<IncrementalSweeper> IncrementalSweeper::create(Heap* heap) {
-  return adoptPtr(new IncrementalSweeper(heap->globalData()));
+IncrementalSweeper* IncrementalSweeper::create(Heap* heap) {
+  return new IncrementalSweeper(heap->globalData());
 }
 
 void IncrementalSweeper::startSweeping(const HashSet<MarkedBlock*>&) {}

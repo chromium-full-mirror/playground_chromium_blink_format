@@ -79,7 +79,6 @@ JSGlobalContextRef JSGlobalContextCreate(JSClassRef globalObjectClass) {
   // we use a shared one for backwards compatibility.
   if (NSVersionOfLinkTimeLibrary("JavaScriptCore") <=
       webkitFirstVersionWithConcurrentGlobalContexts) {
-    JSLock lock(LockForReal);
     return JSGlobalContextCreateInGroup(toRef(&JSGlobalData::sharedInstance()),
                                         globalObjectClass);
   }
@@ -92,13 +91,11 @@ JSGlobalContextRef JSGlobalContextCreateInGroup(JSContextGroupRef group,
                                                 JSClassRef globalObjectClass) {
   initializeThreading();
 
-  JSLock lock(LockForReal);
   RefPtr<JSGlobalData> globalData =
       group ? PassRefPtr<JSGlobalData>(toJS(group))
             : JSGlobalData::createContextGroup(ThreadStackTypeSmall);
 
   APIEntryShim entryShim(globalData.get(), false);
-
   globalData->makeUsableFromMultipleThreads();
 
   if (!globalObjectClass) {
@@ -130,20 +127,21 @@ JSGlobalContextRef JSGlobalContextRetain(JSGlobalContextRef ctx) {
 }
 
 void JSGlobalContextRelease(JSGlobalContextRef ctx) {
+  IdentifierTable* savedIdentifierTable;
   ExecState* exec = toJS(ctx);
-  JSLock lock(exec);
+  {
+    JSLockHolder lock(exec);
 
-  JSGlobalData& globalData = exec->globalData();
-  IdentifierTable* savedIdentifierTable =
-      wtfThreadData().setCurrentIdentifierTable(globalData.identifierTable);
+    JSGlobalData& globalData = exec->globalData();
+    savedIdentifierTable =
+        wtfThreadData().setCurrentIdentifierTable(globalData.identifierTable);
 
-  bool protectCountIsZero = Heap::heap(exec->dynamicGlobalObject())
-                                ->unprotect(exec->dynamicGlobalObject());
-  if (protectCountIsZero) {
-    globalData.heap.activityCallback()->synchronize();
-    globalData.heap.reportAbandonedObjectGraph();
+    bool protectCountIsZero = Heap::heap(exec->dynamicGlobalObject())
+                                  ->unprotect(exec->dynamicGlobalObject());
+    if (protectCountIsZero)
+      globalData.heap.reportAbandonedObjectGraph();
+    globalData.deref();
   }
-  globalData.deref();
 
   wtfThreadData().setCurrentIdentifierTable(savedIdentifierTable);
 }
@@ -172,7 +170,7 @@ JSGlobalContextRef JSContextGetGlobalContext(JSContextRef ctx) {
 
 JSStringRef JSContextCreateBacktrace(JSContextRef ctx, unsigned maxStackSize) {
   ExecState* exec = toJS(ctx);
-  JSLock lock(exec);
+  JSLockHolder lock(exec);
 
   unsigned count = 0;
   UStringBuilder builder;

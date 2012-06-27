@@ -81,7 +81,7 @@ void JSEventListener::handleEvent(
       scriptExecutionContext->isJSExecutionForbidden())
     return;
 
-  JSLock lock(SilenceAssertionsOnly);
+  JSLockHolder lock(scriptExecutionContext->globalData());
 
   JSObject* jsFunction = this->jsFunction(scriptExecutionContext);
   if (!jsFunction)

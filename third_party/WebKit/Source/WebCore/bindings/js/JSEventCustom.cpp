@@ -54,7 +54,7 @@ JSValue JSEvent::clipboardData(ExecState* exec) const {
     return CREATE_DOM_WRAPPER(exec, globalObject, interfaceName, event);
 
 JSValue toJS(ExecState* exec, JSDOMGlobalObject* globalObject, Event* event) {
-  JSLock lock(SilenceAssertionsOnly);
+  JSLockHolder lock(exec);
 
   if (!event)
     return jsNull();

@@ -107,7 +107,10 @@ void clearMemoryCaches() {
           clearMemoryCachesInCompositingThread));
 #endif
 
-  collectJavascriptGarbageNow();
+  {
+    JSC::JSLockHolder lock(JSDOMWindow::commonJSGlobalData());
+    collectJavascriptGarbageNow();
+  }
 
   // Clean caches after JS garbage collection because JS GC can
   // generate more dead resources.

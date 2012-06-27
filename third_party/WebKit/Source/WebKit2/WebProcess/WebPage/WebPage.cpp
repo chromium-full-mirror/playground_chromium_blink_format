@@ -1890,7 +1890,7 @@ void WebPage::runJavaScriptInMainFrame(const String& script,
   RefPtr<SerializedScriptValue> serializedResultValue;
   CoreIPC::DataReference dataReference;
 
-  JSLock lock(SilenceAssertionsOnly);
+  JSLockHolder lock(JSDOMWindow::commonJSGlobalData());
   if (JSValue resultValue = m_mainFrame->coreFrame()
                                 ->script()
                                 ->executeScript(script, true)

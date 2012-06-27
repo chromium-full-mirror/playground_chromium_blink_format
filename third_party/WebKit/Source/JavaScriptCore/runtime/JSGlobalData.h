@@ -35,6 +35,7 @@
 #include "Heap.h"
 #include "Intrinsic.h"
 #include "JITStubs.h"
+#include "JSLock.h"
 #include "JSValue.h"
 #include "LLIntData.h"
 #include "NumericStrings.h"
@@ -46,8 +47,8 @@
 #include <wtf/BumpPointerAllocator.h>
 #include <wtf/Forward.h>
 #include <wtf/HashMap.h>
-#include <wtf/RefCounted.h>
 #include <wtf/SimpleStats.h>
+#include <wtf/ThreadSafeRefCounted.h>
 #include <wtf/ThreadSpecific.h>
 #include <wtf/WTFThreadData.h>
 #if ENABLE(REGEXP_TRACING)
@@ -140,7 +141,7 @@ struct ScratchBuffer {
 };
 #endif
 
-class JSGlobalData : public RefCounted<JSGlobalData> {
+class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
  public:
   // WebCore has a one-to-one mapping of threads to JSGlobalDatas;
   // either create() or createLeaked() should only be called once
@@ -175,6 +176,10 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
     heap.machineThreads().makeUsableFromMultipleThreads();
   }
 
+ private:
+  JSLock m_apiLock;
+
+ public:
   Heap heap;  // The heap is our first data member to ensure that it's
               // destructed after all the objects that reference it.
 
@@ -401,6 +406,8 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   registerTypedArrayFunction(float32, Float32);
   registerTypedArrayFunction(float64, Float64);
 #undef registerTypedArrayFunction
+
+  JSLock& apiLock() { return m_apiLock; }
 
  private:
   friend class LLIntOffsetsExtractor;

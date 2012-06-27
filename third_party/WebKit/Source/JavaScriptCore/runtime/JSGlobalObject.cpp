@@ -133,8 +133,6 @@ JSGlobalObject::JSGlobalObject(
                                     : &s_globalObjectMethodTable) {}
 
 JSGlobalObject::~JSGlobalObject() {
-  ASSERT(JSLock::currentThreadIsHoldingLock());
-
   if (m_debugger)
     m_debugger->detach(this);
 
@@ -147,7 +145,7 @@ void JSGlobalObject::destroy(JSCell* cell) {
 }
 
 void JSGlobalObject::init(JSObject* thisValue) {
-  ASSERT(JSLock::currentThreadIsHoldingLock());
+  ASSERT(globalData().apiLock().currentThreadIsHoldingLock());
 
   m_globalScopeChain.set(
       globalData(), this,
