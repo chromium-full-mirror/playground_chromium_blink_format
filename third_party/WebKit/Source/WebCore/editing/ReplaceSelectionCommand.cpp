@@ -137,6 +137,9 @@ static Position positionAvoidingPrecedingNodes(Position pos) {
   Node* enclosingBlockNode = enclosingBlock(pos.containerNode());
   for (Position nextPosition = pos;
        nextPosition.containerNode() != enclosingBlockNode; pos = nextPosition) {
+    if (lineBreakExistsAtPosition(pos))
+      break;
+
     if (pos.containerNode()->nonShadowBoundaryParentNode())
       nextPosition = positionInParentAfterNode(pos.containerNode());
 
