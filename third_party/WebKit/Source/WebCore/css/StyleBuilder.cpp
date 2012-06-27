@@ -2087,6 +2087,35 @@ class ApplyPropertyFlex {
   }
 };
 
+#if ENABLE(CSS_EXCLUSIONS)
+template <CSSWrapShape* (RenderStyle::*getterFunction)() const,
+          void (RenderStyle::*setterFunction)(PassRefPtr<CSSWrapShape>),
+          CSSWrapShape* (*initialFunction)()>
+class ApplyPropertyWrapShape {
+ public:
+  static void setValue(RenderStyle* style, PassRefPtr<CSSWrapShape> value) {
+    (style->*setterFunction)(value);
+  }
+  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+    if (value->isPrimitiveValue()) {
+      CSSPrimitiveValue* primitiveValue =
+          static_cast<CSSPrimitiveValue*>(value);
+      if (primitiveValue->getIdent() == CSSValueAuto)
+        setValue(styleResolver->style(), 0);
+      else if (primitiveValue->isShape())
+        setValue(styleResolver->style(), primitiveValue->getShapeValue());
+    }
+  }
+  static PropertyHandler createHandler() {
+    PropertyHandler handler = ApplyPropertyDefaultBase<
+        CSSWrapShape*, getterFunction, PassRefPtr<CSSWrapShape>, setterFunction,
+        CSSWrapShape*, initialFunction>::createHandler();
+    return PropertyHandler(handler.inheritFunction(), handler.initialFunction(),
+                           &applyValue);
+  }
+};
+#endif
+
 #if ENABLE(CSS_IMAGE_RESOLUTION)
 class ApplyPropertyImageResolution {
  public:
@@ -3469,6 +3498,16 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyDefault<WrapThrough, &RenderStyle::wrapThrough, WrapThrough,
                            &RenderStyle::setWrapThrough, WrapThrough,
                            &RenderStyle::initialWrapThrough>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitShapeInside,
+      ApplyPropertyWrapShape<
+          &RenderStyle::wrapShapeInside, &RenderStyle::setWrapShapeInside,
+          &RenderStyle::initialWrapShapeInside>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitShapeOutside,
+      ApplyPropertyWrapShape<
+          &RenderStyle::wrapShapeOutside, &RenderStyle::setWrapShapeOutside,
+          &RenderStyle::initialWrapShapeOutside>::createHandler());
 #endif
   setPropertyHandler(
       CSSPropertyWhiteSpace,
