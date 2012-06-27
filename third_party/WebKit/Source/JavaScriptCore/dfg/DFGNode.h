@@ -617,8 +617,20 @@ struct Node {
 
   bool shouldGenerate() { return m_refCount; }
 
-  bool willHaveCodeGen() {
-    return shouldGenerate() && op() != Phantom && op() != Nop;
+  bool willHaveCodeGenOrOSR() {
+    switch (op()) {
+      case SetLocal:
+      case Int32ToDouble:
+      case ValueToInt32:
+      case UInt32ToNumber:
+      case DoubleAsInt32:
+        return true;
+      case Phantom:
+      case Nop:
+        return false;
+      default:
+        return shouldGenerate();
+    }
   }
 
   unsigned refCount() { return m_refCount; }
