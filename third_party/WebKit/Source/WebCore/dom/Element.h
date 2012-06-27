@@ -541,9 +541,6 @@ class Element : public ContainerNode {
   QualifiedName m_tagName;
   virtual OwnPtr<NodeRareData> createRareData();
 
-  ElementRareData* elementRareData() const;
-  ElementRareData* ensureElementRareData();
-
   SpellcheckAttributeState spellcheckAttributeState() const;
 
   void updateNamedItemRegistration(const AtomicString& oldName,
@@ -554,6 +551,9 @@ class Element : public ContainerNode {
   void unregisterNamedFlowContentNode();
 
  private:
+  ElementRareData* elementRareData() const;
+  ElementRareData* ensureElementRareData();
+
   mutable OwnPtr<ElementAttributeData> m_attributeData;
 };
 
