@@ -104,6 +104,10 @@ class RenderImage : public RenderReplaced {
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction) OVERRIDE;
 
+  virtual bool boxShadowShouldBeAppliedToBackground(
+      BackgroundBleedAvoidance,
+      InlineFlowBox*) const OVERRIDE;
+
   IntSize imageSizeForError(CachedImage*) const;
   void imageDimensionsChanged(bool imageSizeChanged, const IntRect* = 0);
   bool updateIntrinsicSizeIfNeeded(const IntSize&, bool imageSizeChanged);

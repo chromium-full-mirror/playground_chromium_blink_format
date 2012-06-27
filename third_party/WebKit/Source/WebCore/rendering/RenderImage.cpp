@@ -494,6 +494,16 @@ void RenderImage::paintIntoRect(GraphicsContext* context,
       shouldRespectImageOrientation(), useLowQualityScaling);
 }
 
+bool RenderImage::boxShadowShouldBeAppliedToBackground(
+    BackgroundBleedAvoidance bleedAvoidance,
+    InlineFlowBox*) const {
+  if (!RenderBoxModelObject::boxShadowShouldBeAppliedToBackground(
+          bleedAvoidance))
+    return false;
+
+  return !backgroundIsObscured();
+}
+
 bool RenderImage::backgroundIsObscured() const {
   if (!m_imageResource->hasImage() || m_imageResource->errorOccurred())
     return false;
