@@ -1066,7 +1066,7 @@ void Internals::setBatteryStatus(Document* document,
 
 void Internals::setNetworkInformation(Document* document,
                                       const String& eventType,
-                                      long bandwidth,
+                                      double bandwidth,
                                       bool metered,
                                       ExceptionCode& ec) {
   if (!document || !document->page()) {

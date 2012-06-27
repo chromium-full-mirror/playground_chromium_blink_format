@@ -228,7 +228,7 @@ class Internals : public RefCounted<Internals>,
 
   void setNetworkInformation(Document*,
                              const String& eventType,
-                             long bandwidth,
+                             double bandwidth,
                              bool metered,
                              ExceptionCode&);
 
