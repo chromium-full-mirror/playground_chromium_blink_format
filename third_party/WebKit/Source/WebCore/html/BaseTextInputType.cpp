@@ -39,7 +39,7 @@ bool BaseTextInputType::isTextType() const {
 bool BaseTextInputType::patternMismatch(const String& value) const {
   const AtomicString& rawPattern = element()->fastGetAttribute(patternAttr);
   // Empty values can't be mismatched
-  if (rawPattern.isEmpty() || value.isEmpty())
+  if (rawPattern.isNull() || value.isEmpty())
     return false;
   String pattern = "^(" + rawPattern + ")$";
   int matchLength = 0;
