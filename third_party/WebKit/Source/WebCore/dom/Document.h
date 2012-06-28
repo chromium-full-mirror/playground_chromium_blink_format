@@ -113,6 +113,7 @@ class MediaQueryMatcher;
 class MouseEventWithHitTestResults;
 class NodeFilter;
 class NodeIterator;
+class NodeRareData;
 class Page;
 class PlatformMouseEvent;
 class ProcessingInstruction;
@@ -463,6 +464,9 @@ class Document : public ContainerNode,
   virtual bool isFrameSet() const { return false; }
 
   bool isSrcdocDocument() const { return m_isSrcdocDocument; }
+
+  NodeRareData* documentRareData() const { return m_documentRareData; };
+  void setDocumentRareData(NodeRareData*);
 
   StyleResolver* styleResolverIfExists() const { return m_styleResolver.get(); }
 
@@ -1621,6 +1625,8 @@ class Document : public ContainerNode,
   bool m_isViewSource;
   bool m_sawElementsInKnownNamespaces;
   bool m_isSrcdocDocument;
+
+  NodeRareData* m_documentRareData;
 
   RefPtr<DocumentEventQueue> m_eventQueue;
 
