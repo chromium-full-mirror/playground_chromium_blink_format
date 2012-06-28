@@ -145,6 +145,8 @@ class FrameLoader {
 
   void reload(bool endToEndReload = false);
   void reloadWithOverrideEncoding(const String& overrideEncoding);
+  void reloadWithOverrideURL(const KURL& overrideUrl,
+                             bool endToEndReload = false);
 
   void open(CachedFrameBase&);
   void loadItem(HistoryItem*, FrameLoadType);
@@ -447,6 +449,8 @@ class FrameLoader {
                FrameLoadType,
                PassRefPtr<Event>,
                PassRefPtr<FormState>);
+
+  void reloadWithRequest(const ResourceRequest&, bool endToEndReload);
 
   bool shouldReload(const KURL& currentURL, const KURL& destinationURL);
 
