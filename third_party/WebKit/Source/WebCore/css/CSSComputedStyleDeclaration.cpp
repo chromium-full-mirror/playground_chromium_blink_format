@@ -155,8 +155,7 @@ static const CSSPropertyID computedProperties[] = {
 #endif
 #if ENABLE(CSS3_FLEXBOX)
     CSSPropertyWebkitAlignContent, CSSPropertyWebkitAlignItems,
-    CSSPropertyWebkitAlignSelf, CSSPropertyWebkitFlexBasis,
-    CSSPropertyWebkitFlexGrow, CSSPropertyWebkitFlexShrink,
+    CSSPropertyWebkitAlignSelf, CSSPropertyWebkitFlex,
     CSSPropertyWebkitFlexDirection, CSSPropertyWebkitFlexWrap,
     CSSPropertyWebkitJustifyContent,
 #endif
@@ -1778,8 +1777,27 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyEmptyCells:
       return cssValuePool().createValue(style->emptyCells());
 #if ENABLE(CSS3_FLEXBOX)
-    case CSSPropertyWebkitAlignContent:
-      return cssValuePool().createValue(style->alignContent());
+    case CSSPropertyWebkitFlex: {
+      RefPtr<CSSValueList> list = CSSValueList::createSpaceSeparated();
+      list->append(cssValuePool().createValue(style->flexGrow()));
+      list->append(cssValuePool().createValue(style->flexShrink()));
+
+      Length flexBasis = style->flexBasis();
+      if (flexBasis.isAuto())
+        list->append(cssValuePool().createIdentifierValue(CSSValueAuto));
+      else if (flexBasis.isPercent())
+        list->append(cssValuePool().createValue(
+            flexBasis.value(), CSSPrimitiveValue::CSS_PERCENTAGE));
+      else
+        list->append(cssValuePool().createValue(flexBasis.value(),
+                                                CSSPrimitiveValue::CSS_PX));
+
+      return list.release();
+    }
+    case CSSPropertyWebkitOrder:
+      return cssValuePool().createValue(style->order());
+    case CSSPropertyWebkitJustifyContent:
+      return cssValuePool().createValue(style->justifyContent());
     case CSSPropertyWebkitAlignItems:
       return cssValuePool().createValue(style->alignItems());
     case CSSPropertyWebkitAlignSelf:
@@ -1791,25 +1809,18 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
         return cssValuePool().createValue(AlignStretch);
       }
       return cssValuePool().createValue(style->alignSelf());
-    case CSSPropertyWebkitFlex:
-      return getCSSPropertyValuesForShorthandProperties(webkitFlexShorthand());
-    case CSSPropertyWebkitFlexBasis:
-      return cssValuePool().createValue(style->flexBasis());
     case CSSPropertyWebkitFlexDirection:
       return cssValuePool().createValue(style->flexDirection());
-    case CSSPropertyWebkitFlexFlow:
-      return getCSSPropertyValuesForShorthandProperties(
-          webkitFlexFlowShorthand());
-    case CSSPropertyWebkitFlexGrow:
-      return cssValuePool().createValue(style->flexGrow());
-    case CSSPropertyWebkitFlexShrink:
-      return cssValuePool().createValue(style->flexShrink());
     case CSSPropertyWebkitFlexWrap:
       return cssValuePool().createValue(style->flexWrap());
-    case CSSPropertyWebkitJustifyContent:
-      return cssValuePool().createValue(style->justifyContent());
-    case CSSPropertyWebkitOrder:
-      return cssValuePool().createValue(style->order());
+    case CSSPropertyWebkitAlignContent:
+      return cssValuePool().createValue(style->alignContent());
+    case CSSPropertyWebkitFlexFlow: {
+      RefPtr<CSSValueList> list = CSSValueList::createSpaceSeparated();
+      list->append(cssValuePool().createValue(style->flexDirection()));
+      list->append(cssValuePool().createValue(style->flexWrap()));
+      return list.release();
+    }
 #endif
     case CSSPropertyFloat:
       return cssValuePool().createValue(style->floating());
