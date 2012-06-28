@@ -27,7 +27,6 @@
 
 #include "cc/CCRenderPass.h"
 
-#include "Color.h"
 #include "cc/CCLayerImpl.h"
 #include "cc/CCQuadCuller.h"
 #include "cc/CCSharedQuadState.h"
@@ -91,9 +90,9 @@ void CCRenderPass::appendQuadsForRenderSurfaceLayer(
 
 void CCRenderPass::appendQuadsToFillScreen(
     CCLayerImpl* rootLayer,
-    const Color& screenBackgroundColor,
+    SkColor screenBackgroundColor,
     const CCOcclusionTrackerImpl& occlusionTracker) {
-  if (!rootLayer || !screenBackgroundColor.isValid())
+  if (!rootLayer || !screenBackgroundColor)
     return;
 
   Region fillRegion = occlusionTracker.computeVisibleRegionInScreen();

@@ -290,7 +290,7 @@ void CCRenderSurface::appendQuads(CCQuadCuller& quadList,
                            : debugSurfaceBorderColorGreen;
     int blue =
         forReplica ? debugReplicaBorderColorBlue : debugSurfaceBorderColorBlue;
-    Color color(red, green, blue, debugSurfaceBorderAlpha);
+    SkColor color = SkColorSetARGB(debugSurfaceBorderAlpha, red, green, blue);
     quadList.appendSurface(CCDebugBorderDrawQuad::create(
         sharedQuadState, contentRect(), color, debugSurfaceBorderWidth));
   }

@@ -26,6 +26,7 @@
 #ifndef CCRenderPass_h
 #define CCRenderPass_h
 
+#include "SkColor.h"
 #include "cc/CCOcclusionTracker.h"
 #include <wtf/PassOwnPtr.h>
 #include <wtf/Vector.h>
@@ -36,7 +37,6 @@ class CCDrawQuad;
 class CCLayerImpl;
 class CCRenderSurface;
 class CCSharedQuadState;
-class Color;
 
 // A list of CCDrawQuad objects, sorted internally in front-to-back order.
 class CCQuadList : public Vector<OwnPtr<CCDrawQuad>> {
@@ -64,7 +64,7 @@ class CCRenderPass {
       const CCRenderPass* contributingRenderPass,
       CCOcclusionTrackerImpl*);
   void appendQuadsToFillScreen(CCLayerImpl* rootLayer,
-                               const Color& screenBackgroundColor,
+                               SkColor screenBackgroundColor,
                                const CCOcclusionTrackerImpl&);
 
   const CCQuadList& quadList() const { return m_quadList; }

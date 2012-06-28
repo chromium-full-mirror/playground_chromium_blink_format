@@ -28,7 +28,7 @@
 #ifndef CCLayerTreeHostImpl_h
 #define CCLayerTreeHostImpl_h
 
-#include "Color.h"
+#include "SkColor.h"
 #include "cc/CCAnimationEvents.h"
 #include "cc/CCInputHandler.h"
 #include "cc/CCLayerSorter.h"
@@ -196,8 +196,8 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
                                float scale,
                                double durationSec);
 
-  const Color& backgroundColor() const { return m_backgroundColor; }
-  void setBackgroundColor(const Color& color) { m_backgroundColor = color; }
+  SkColor backgroundColor() const { return m_backgroundColor; }
+  void setBackgroundColor(SkColor color) { m_backgroundColor = color; }
 
   bool hasTransparentBackground() const { return m_hasTransparentBackground; }
   void setHasTransparentBackground(bool transparent) {
@@ -296,7 +296,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   float m_sentPageScaleDelta;
   float m_minPageScale, m_maxPageScale;
 
-  Color m_backgroundColor;
+  SkColor m_backgroundColor;
   bool m_hasTransparentBackground;
 
   // If this is true, it is necessary to traverse the layer tree ticking the
