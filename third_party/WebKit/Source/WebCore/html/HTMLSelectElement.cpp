@@ -369,6 +369,12 @@ bool HTMLSelectElement::childShouldCreateRenderer(
              childContext);
 }
 
+HTMLCollection* HTMLSelectElement::selectedOptions() {
+  if (!m_selectedOptionsCollection)
+    m_selectedOptionsCollection = HTMLCollection::create(this, SelectedOptions);
+  return m_selectedOptionsCollection.get();
+}
+
 HTMLOptionsCollection* HTMLSelectElement::options() {
   if (!m_optionsCollection)
     m_optionsCollection = HTMLOptionsCollection::create(this);
@@ -720,6 +726,11 @@ const Vector<HTMLElement*>& HTMLSelectElement::listItems() const {
   return m_listItems;
 }
 
+void HTMLSelectElement::invalidateSelectedItems() {
+  if (m_selectedOptionsCollection)
+    m_selectedOptionsCollection->clearCache();
+}
+
 void HTMLSelectElement::setRecalcListItems() {
   m_shouldRecalcListItems = true;
   // Manual selection anchor is reset when manipulating the select
@@ -729,6 +740,8 @@ void HTMLSelectElement::setRecalcListItems() {
   setNeedsStyleRecalc();
   if (!inDocument() && m_optionsCollection)
     m_optionsCollection->invalidateCacheIfNeeded();
+  if (!inDocument() && m_selectedOptionsCollection)
+    m_selectedOptionsCollection->invalidateCacheIfNeeded();
 }
 
 void HTMLSelectElement::recalcListItems(bool updateSelectedStates) const {

@@ -35,7 +35,6 @@
 namespace WebCore {
 
 class HTMLOptionElement;
-class HTMLOptionsCollection;
 
 class HTMLSelectElement : public HTMLFormControlElementWithState {
  public:
@@ -69,10 +68,12 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
   void setValue(const String&);
 
   HTMLOptionsCollection* options();
+  HTMLCollection* selectedOptions();
 
   void optionElementChildrenChanged();
 
   void setRecalcListItems();
+  void invalidateSelectedItems();
   void updateListItemSelectedStates();
 
   const Vector<HTMLElement*>& listItems() const;
@@ -193,6 +194,7 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
                                int childCountDelta = 0);
 
   OwnPtr<HTMLOptionsCollection> m_optionsCollection;
+  OwnPtr<HTMLCollection> m_selectedOptionsCollection;
 
   // m_listItems contains HTMLOptionElement, HTMLOptGroupElement, and
   // HTMLHRElement objects.
