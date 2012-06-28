@@ -133,6 +133,7 @@ class SpeechRecognition : public RefCounted<SpeechRecognition>,
   EventTargetData m_eventTargetData;
 
   SpeechRecognitionController* m_controller;
+  bool m_stoppedByActiveDOMObject;
 };
 
 }  // namespace WebCore
