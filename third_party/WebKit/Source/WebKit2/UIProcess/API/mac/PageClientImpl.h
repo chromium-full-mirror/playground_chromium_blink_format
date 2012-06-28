@@ -45,6 +45,8 @@ class PageClientImpl : public PageClient {
   static PassOwnPtr<PageClientImpl> create(WKView*);
   virtual ~PageClientImpl();
 
+  void viewWillMoveToAnotherWindow();
+
  private:
   PageClientImpl(WKView*);
 
