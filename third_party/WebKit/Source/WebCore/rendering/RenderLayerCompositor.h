@@ -430,8 +430,8 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   int m_secondaryCompositedLayerCount;  // count of layers that have to be
                                         // composited because of stacking or
                                         // overlap.
-  double m_obligatoryBackingAreaMegaPixels;
-  double m_secondaryBackingAreaMegaPixels;
+  double m_obligatoryBackingStoreBytes;
+  double m_secondaryBackingStoreBytes;
 #endif
 };
 

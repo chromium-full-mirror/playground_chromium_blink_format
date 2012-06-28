@@ -194,7 +194,7 @@ class RenderLayerBacking : public GraphicsLayerClient {
 
   // Return an estimate of the backing store area (in pixels) allocated by this
   // object's GraphicsLayers.
-  double backingStoreArea() const;
+  double backingStoreMemoryEstimate() const;
 
   String nameForLayer() const;
 

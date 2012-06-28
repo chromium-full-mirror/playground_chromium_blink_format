@@ -188,7 +188,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
       const Vector<FloatRect>& dirtyRects) OVERRIDE;
   virtual float platformCALayerDeviceScaleFactor() OVERRIDE;
 
-  virtual double backingStoreArea() const;
+  virtual double backingStoreMemoryEstimate() const;
 
   void updateOpacityOnLayer();
 

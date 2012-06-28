@@ -488,9 +488,9 @@ class GraphicsLayer {
   String layerTreeAsText(
       LayerTreeAsTextBehavior = LayerTreeAsTextBehaviorNormal) const;
 
-  // Return an estimate of the backing store area (in pixels). May be incorrect
-  // for tiled layers.
-  virtual double backingStoreArea() const;
+  // Return an estimate of the backing store memory cost (in bytes). May be
+  // incorrect for tiled layers.
+  virtual double backingStoreMemoryEstimate() const;
 
   bool usingTiledLayer() const { return m_usingTiledLayer; }
 
