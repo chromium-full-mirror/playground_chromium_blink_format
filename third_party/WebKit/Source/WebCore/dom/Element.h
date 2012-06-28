@@ -151,7 +151,7 @@ class Element : public ContainerNode {
   bool hasAttributeNS(const String& namespaceURI,
                       const String& localName) const;
 
-  const AtomicString& getAttribute(const String& name) const;
+  const AtomicString& getAttribute(const AtomicString& name) const;
   const AtomicString& getAttributeNS(const String& namespaceURI,
                                      const String& localName) const;
 
@@ -186,7 +186,7 @@ class Element : public ContainerNode {
   size_t getAttributeItemIndex(const QualifiedName& name) const {
     return attributeData()->getAttributeItemIndex(name);
   }
-  size_t getAttributeItemIndex(const String& name,
+  size_t getAttributeItemIndex(const AtomicString& name,
                                bool shouldIgnoreAttributeCase) const {
     return attributeData()->getAttributeItemIndex(name,
                                                   shouldIgnoreAttributeCase);

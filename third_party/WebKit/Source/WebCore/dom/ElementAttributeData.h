@@ -98,7 +98,7 @@ class ElementAttributeData {
     return findAttributeInVector(m_attributes, name);
   }
   size_t getAttributeItemIndex(const QualifiedName&) const;
-  size_t getAttributeItemIndex(const String& name,
+  size_t getAttributeItemIndex(const AtomicString& name,
                                bool shouldIgnoreAttributeCase) const;
 
   // These functions do no error checking.
@@ -140,9 +140,9 @@ class ElementAttributeData {
   Vector<Attribute> clonedAttributeVector() const { return m_attributes; }
 
   void detachAttrObjectsFromElement(Element*);
-  Attribute* getAttributeItem(const String& name,
+  Attribute* getAttributeItem(const AtomicString& name,
                               bool shouldIgnoreAttributeCase) const;
-  size_t getAttributeItemIndexSlowCase(const String& name,
+  size_t getAttributeItemIndexSlowCase(const AtomicString& name,
                                        bool shouldIgnoreAttributeCase) const;
   void cloneDataFrom(const ElementAttributeData& sourceData,
                      const Element& sourceElement,
@@ -168,7 +168,7 @@ inline void ElementAttributeData::removeAttribute(const QualifiedName& name,
 }
 
 inline Attribute* ElementAttributeData::getAttributeItem(
-    const String& name,
+    const AtomicString& name,
     bool shouldIgnoreAttributeCase) const {
   size_t index = getAttributeItemIndex(name, shouldIgnoreAttributeCase);
   if (index != notFound)
@@ -190,7 +190,7 @@ inline size_t ElementAttributeData::getAttributeItemIndex(
 // can tune the behavior (hasAttribute is case sensitive whereas getAttribute is
 // not).
 inline size_t ElementAttributeData::getAttributeItemIndex(
-    const String& name,
+    const AtomicString& name,
     bool shouldIgnoreAttributeCase) const {
   unsigned len = length();
   bool doSlowCheck = shouldIgnoreAttributeCase;

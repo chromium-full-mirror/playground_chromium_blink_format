@@ -236,7 +236,7 @@ void ElementAttributeData::detachAttrObjectsFromElement(Element* element) {
 }
 
 size_t ElementAttributeData::getAttributeItemIndexSlowCase(
-    const String& name,
+    const AtomicString& name,
     bool shouldIgnoreAttributeCase) const {
   // Continue to checking case-insensitively and/or full namespaced names if
   // necessary:
