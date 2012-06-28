@@ -76,7 +76,7 @@ PassRefPtr<NodeList> WebKitNamedFlow::getRegionsByContentNode(
   return StaticNodeList::adopt(regionNodes);
 }
 
-PassRefPtr<NodeList> WebKitNamedFlow::contentNodes() const {
+PassRefPtr<NodeList> WebKitNamedFlow::getContent() {
   m_parentFlowThread->document()->updateLayoutIgnorePendingStylesheets();
 
   Vector<RefPtr<Node>> contentNodes;
