@@ -43,8 +43,6 @@ class HTMLFormCollection : public HTMLCollection {
   virtual ~HTMLFormCollection();
 
   virtual Node* item(unsigned index) const;
-  virtual Node* nextItem() const;
-
   virtual Node* namedItem(const AtomicString& name) const;
 
  private:
@@ -52,12 +50,6 @@ class HTMLFormCollection : public HTMLCollection {
 
   virtual void updateNameCache() const;
   virtual unsigned calcLength() const;
-
-  Element* getNamedItem(const QualifiedName& attrName,
-                        const AtomicString& name) const;
-  Element* getNamedFormItem(const QualifiedName& attrName,
-                            const String& name,
-                            int duplicateNumber) const;
 
   const Vector<FormAssociatedElement*>& formControlElements() const;
   const Vector<HTMLImageElement*>& formImageElements() const;
