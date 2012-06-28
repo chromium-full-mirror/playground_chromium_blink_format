@@ -46,7 +46,6 @@ class WebString;
 
 class WebDOMMessageEvent : public WebDOMEvent {
  public:
-  WebDOMMessageEvent() {}
   WEBKIT_EXPORT void initMessageEvent(
       const WebString& type,
       bool canBubble,
