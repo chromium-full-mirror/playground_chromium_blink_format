@@ -478,6 +478,11 @@ WebPagePrivate::~WebPagePrivate() {
   delete m_dumpRenderTree;
   m_dumpRenderTree = 0;
 #endif
+
+#if USE(ACCELERATED_COMPOSITING)
+  deleteGuardedObject(m_selectionOverlay);
+  m_selectionOverlay = 0;
+#endif
 }
 
 WebPage::~WebPage() {
@@ -6814,7 +6819,7 @@ void WebPage::setTapHighlight(WebTapHighlight* tapHighlight) {
 }
 
 WebSelectionOverlay* WebPage::selectionOverlay() const {
-  return d->m_selectionOverlay.get();
+  return d->m_selectionOverlay;
 }
 
 void WebPage::addOverlay(WebOverlay* overlay) {
