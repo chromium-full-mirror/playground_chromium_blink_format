@@ -957,6 +957,11 @@ void DumpRenderTreeSupportQt::addUserStyleSheet(QWebPage* page,
       WebCore::InjectInAllFrames);
 }
 
+void DumpRenderTreeSupportQt::removeUserStyleSheets(QWebPage* page) {
+  page->handle()->page->group().removeUserStyleSheetsFromWorld(
+      mainThreadNormalWorld());
+}
+
 void DumpRenderTreeSupportQt::simulateDesktopNotificationClick(
     const QString& title) {
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
