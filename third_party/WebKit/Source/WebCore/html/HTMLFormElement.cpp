@@ -92,6 +92,7 @@ PassRefPtr<HTMLFormElement> HTMLFormElement::create(
 }
 
 HTMLFormElement::~HTMLFormElement() {
+  document()->formController()->willDeleteForm(this);
   if (!shouldAutocomplete())
     document()->unregisterForPageCacheSuspensionCallbacks(this);
 
