@@ -375,6 +375,8 @@ void TextureMapperGL::drawTextureRectangleARB(
   GL_CMD(glUniform1i(program->sourceTextureLocation(), 0));
 
   GL_CMD(glUniform1f(program->flipLocation(), !!(flags & ShouldFlipTexture)));
+  GL_CMD(glUniform2f(program->textureSizeLocation(), textureSize.width(),
+                     textureSize.height()));
 
   if (TextureMapperShaderProgram::isValidUniformLocation(
           program->opacityLocation()))
