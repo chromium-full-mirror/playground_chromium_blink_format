@@ -204,6 +204,10 @@ Settings::Settings(Page* page)
       ,
       m_cssRegionsEnabled(false)
 #endif
+#if ENABLE(CSS_VARIABLES)
+      ,
+      m_cssVariablesEnabled(false)
+#endif
       ,
       m_regionBasedColumnsEnabled(false),
       m_cssGridLayoutEnabled(false)
