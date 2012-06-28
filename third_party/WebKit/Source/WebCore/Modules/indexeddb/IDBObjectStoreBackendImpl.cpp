@@ -127,6 +127,11 @@ void IDBObjectStoreBackendImpl::getInternal(
     return;
   }
 
+  if (objectStore->autoIncrement() && !objectStore->keyPath().isNull()) {
+    callbacks->onSuccess(SerializedScriptValue::createFromWire(wireData), key,
+                         objectStore->keyPath());
+    return;
+  }
   callbacks->onSuccess(SerializedScriptValue::createFromWire(wireData));
 }
 
