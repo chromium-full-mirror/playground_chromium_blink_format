@@ -541,7 +541,7 @@ v8::Handle<v8::Value> V8DOMWindow::namedPropertyGetter(
     if (static_cast<HTMLDocument*>(doc)->hasNamedItem(propName.impl()) ||
         doc->hasElementWithId(propName.impl())) {
       HTMLCollection* items = doc->windowNamedItems(propName);
-      if (items->hasAnyItem()) {
+      if (!items->isEmpty()) {
         if (items->hasExactlyOneItem())
           return toV8(items->item(0), info.GetIsolate());
         return toV8(items, info.GetIsolate());
