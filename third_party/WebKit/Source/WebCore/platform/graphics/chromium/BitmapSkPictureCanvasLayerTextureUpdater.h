@@ -71,7 +71,8 @@ class BitmapSkPictureCanvasLayerTextureUpdater
       GC3Denum textureFormat) OVERRIDE;
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
-                               float contentsScale,
+                               float contentsWidthScale,
+                               float contentsHeightScale,
                                IntRect& resultingOpaqueRect) OVERRIDE;
   void paintContentsRect(SkCanvas*, const IntRect& sourceRect);
   void updateTextureRect(CCGraphicsContext*,

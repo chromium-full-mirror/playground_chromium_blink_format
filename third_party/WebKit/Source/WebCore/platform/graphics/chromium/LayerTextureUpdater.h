@@ -80,7 +80,8 @@ class LayerTextureUpdater : public RefCounted<LayerTextureUpdater> {
   // area.
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
-                               float contentsScale,
+                               float contentsWidthScale,
+                               float contentsHeightScale,
                                IntRect& resultingOpaqueRect) {}
 
   // Set true by the layer when it is known that the entire output is going to

@@ -285,8 +285,12 @@ UpdatableTile* TiledLayerChromium::createTile(int i, int j) {
 }
 
 void TiledLayerChromium::setNeedsDisplayRect(const FloatRect& dirtyRect) {
+  float contentsWidthScale =
+      static_cast<float>(contentBounds().width()) / bounds().width();
+  float contentsHeightScale =
+      static_cast<float>(contentBounds().height()) / bounds().height();
   FloatRect scaledDirtyRect(dirtyRect);
-  scaledDirtyRect.scale(contentsScale());
+  scaledDirtyRect.scale(contentsWidthScale, contentsHeightScale);
   IntRect dirty = enclosingIntRect(scaledDirtyRect);
   invalidateRect(dirty);
   LayerChromium::setNeedsDisplayRect(dirtyRect);
@@ -487,7 +491,8 @@ void TiledLayerChromium::updateTiles(bool idle,
   RefPtr<LayerTextureUpdater> protector(textureUpdater());
   IntRect paintedOpaqueRect;
   textureUpdater()->prepareToUpdate(paintRect, m_tiler->tileSize(),
-                                    contentsScale(), paintedOpaqueRect);
+                                    1 / widthScale, 1 / heightScale,
+                                    paintedOpaqueRect);
   m_didPaint = true;
 
   for (int j = top; j <= bottom; ++j) {

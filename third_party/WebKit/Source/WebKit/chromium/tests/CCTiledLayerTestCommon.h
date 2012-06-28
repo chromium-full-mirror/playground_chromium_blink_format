@@ -73,6 +73,7 @@ class FakeLayerTextureUpdater : public WebCore::LayerTextureUpdater {
   virtual void prepareToUpdate(const WebCore::IntRect& contentRect,
                                const WebCore::IntSize&,
                                float,
+                               float,
                                WebCore::IntRect& resultingOpaqueRect) OVERRIDE;
   // Sets the rect to invalidate during the next call to prepareToUpdate().
   // After the next
@@ -150,12 +151,13 @@ class FakeTiledLayerChromium : public WebCore::TiledLayerChromium {
   }
   WebCore::FloatRect updateRect() { return m_updateRect; }
 
- private:
+ protected:
   virtual WebCore::LayerTextureUpdater* textureUpdater() const OVERRIDE {
     return m_fakeTextureUpdater.get();
   }
   virtual void createTextureUpdaterIfNeeded() OVERRIDE {}
 
+ private:
   RefPtr<FakeLayerTextureUpdater> m_fakeTextureUpdater;
   WebCore::TextureManager* m_textureManager;
   WebCore::FloatRect m_lastNeedsDisplayRect;

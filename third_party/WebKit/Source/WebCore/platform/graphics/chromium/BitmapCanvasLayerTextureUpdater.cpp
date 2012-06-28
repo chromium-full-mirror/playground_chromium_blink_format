@@ -85,7 +85,8 @@ BitmapCanvasLayerTextureUpdater::sampledTexelFormat(GC3Denum textureFormat) {
 void BitmapCanvasLayerTextureUpdater::prepareToUpdate(
     const IntRect& contentRect,
     const IntSize& tileSize,
-    float contentsScale,
+    float contentsWidthScale,
+    float contentsHeightScale,
     IntRect& resultingOpaqueRect) {
   m_texSubImage.setSubImageSize(tileSize);
 
@@ -95,8 +96,8 @@ void BitmapCanvasLayerTextureUpdater::prepareToUpdate(
         m_canvasSize.width(), m_canvasSize.height(), m_opaque));
   }
 
-  paintContents(m_canvas.get(), contentRect, contentsScale,
-                resultingOpaqueRect);
+  paintContents(m_canvas.get(), contentRect, contentsWidthScale,
+                contentsHeightScale, resultingOpaqueRect);
 }
 
 void BitmapCanvasLayerTextureUpdater::updateTextureRect(

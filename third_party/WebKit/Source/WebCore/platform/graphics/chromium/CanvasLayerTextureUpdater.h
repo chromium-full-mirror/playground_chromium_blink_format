@@ -48,7 +48,8 @@ class CanvasLayerTextureUpdater : public LayerTextureUpdater {
 
   void paintContents(SkCanvas*,
                      const IntRect& contentRect,
-                     float contentsScale,
+                     float contentsWidthScale,
+                     float contentsHeightScale,
                      IntRect& resultingOpaqueRect);
   const IntRect& contentRect() const { return m_contentRect; }
 

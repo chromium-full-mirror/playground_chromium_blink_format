@@ -53,7 +53,8 @@ class SkPictureCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
 
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
-                               float contentsScale,
+                               float contentsWidthScale,
+                               float contentsHeightScale,
                                IntRect& resultingOpaqueRect) OVERRIDE;
   void drawPicture(SkCanvas*);
 
