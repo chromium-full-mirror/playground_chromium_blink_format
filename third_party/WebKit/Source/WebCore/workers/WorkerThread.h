@@ -30,7 +30,6 @@
 #if ENABLE(WORKERS)
 
 #include "ContentSecurityPolicy.h"
-#include "GroupSettings.h"
 #include "WorkerRunLoop.h"
 #include <wtf/Forward.h>
 #include <wtf/OwnPtr.h>
@@ -67,7 +66,6 @@ class WorkerThread : public RefCounted<WorkerThread> {
 
   // Number of active worker threads.
   static unsigned workerThreadCount();
-  GroupSettings* groupSettings();
 
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   NotificationClient* getNotificationClient() { return m_notificationClient; }
@@ -79,7 +77,6 @@ class WorkerThread : public RefCounted<WorkerThread> {
  protected:
   WorkerThread(const KURL&,
                const String& userAgent,
-               const GroupSettings*,
                const String& sourceCode,
                WorkerLoaderProxy&,
                WorkerReportingProxy&,

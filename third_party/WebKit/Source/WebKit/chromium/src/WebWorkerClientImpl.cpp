@@ -39,13 +39,10 @@
 #include "ErrorEvent.h"
 #include "Frame.h"
 #include "FrameLoaderClient.h"
-#include "GroupSettings.h"
 #include "InspectorInstrumentation.h"
 #include "MessageEvent.h"
 #include "MessagePort.h"
 #include "MessagePortChannel.h"
-#include "Page.h"
-#include "PageGroup.h"
 #include "ScriptCallStack.h"
 #include "ScriptExecutionContext.h"
 #include "Worker.h"
@@ -93,14 +90,8 @@ void WebWorkerClientImpl::startWorkerContext(const KURL& scriptURL,
                                              const String& userAgent,
                                              const String& sourceCode,
                                              WorkerThreadStartMode startMode) {
-  ASSERT(m_scriptExecutionContext->isDocument());
-  GroupSettings* settings =
-      static_cast<Document*>(m_scriptExecutionContext.get())
-          ->page()
-          ->group()
-          .groupSettings();
   RefPtr<DedicatedWorkerThread> thread = DedicatedWorkerThread::create(
-      scriptURL, userAgent, settings, sourceCode, *this, *this, startMode,
+      scriptURL, userAgent, sourceCode, *this, *this, startMode,
       m_scriptExecutionContext->contentSecurityPolicy()->deprecatedHeader(),
       m_scriptExecutionContext->contentSecurityPolicy()
           ->deprecatedHeaderType());

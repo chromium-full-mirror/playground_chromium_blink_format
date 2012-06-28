@@ -44,7 +44,6 @@ class DedicatedWorkerThread : public WorkerThread {
   static PassRefPtr<DedicatedWorkerThread> create(
       const KURL& scriptURL,
       const String& userAgent,
-      const GroupSettings*,
       const String& sourceCode,
       WorkerLoaderProxy&,
       WorkerObjectProxy&,
@@ -65,7 +64,6 @@ class DedicatedWorkerThread : public WorkerThread {
  private:
   DedicatedWorkerThread(const KURL&,
                         const String& userAgent,
-                        const GroupSettings*,
                         const String& sourceCode,
                         WorkerLoaderProxy&,
                         WorkerObjectProxy&,
