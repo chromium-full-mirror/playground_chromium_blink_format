@@ -68,6 +68,12 @@ class LocaleICU {
   unsigned firstDayOfWeek();
 #endif
 
+#if ENABLE(INPUT_TYPE_TIME_MULTIPLE_FIELDS)
+  String localizedTimeFormatText();
+  String localizedShortTimeFormatText();
+  const Vector<String>& timeAMPMLabels();
+#endif
+
  private:
   static PassOwnPtr<LocaleICU> createForCurrentLocale();
   explicit LocaleICU(const char*);
@@ -87,11 +93,18 @@ class LocaleICU {
 
 #if ENABLE(CALENDAR_PICKER)
   void initializeLocalizedDateFormatText();
+  void initializeCalendar();
+#endif
+
+#if ENABLE(CALENDAR_PICKER) || ENABLE(INPUT_TYPE_TIME_MULTIPLE_FIELDS)
   PassOwnPtr<Vector<String>> createLabelVector(const UDateFormat*,
                                                UDateFormatSymbolType,
                                                int32_t startIndex,
                                                int32_t size);
-  void initializeCalendar();
+#endif
+
+#if ENABLE(INPUT_TYPE_TIME_MULTIPLE_FIELDS)
+  void initializeDateTimeFormat();
 #endif
 
   CString m_locale;
@@ -116,6 +129,15 @@ class LocaleICU {
   OwnPtr<Vector<String>> m_monthLabels;
   OwnPtr<Vector<String>> m_weekDayShortLabels;
   unsigned m_firstDayOfWeek;
+#endif
+
+#if ENABLE(INPUT_TYPE_TIME_MULTIPLE_FIELDS)
+  UDateFormat* m_mediumTimeFormat;
+  UDateFormat* m_shortTimeFormat;
+  String m_localizedTimeFormatText;
+  String m_localizedShortTimeFormatText;
+  OwnPtr<Vector<String>> m_timeAMPMLabels;
+  bool m_didCreateTimeFormat;
 #endif
 };
 }
