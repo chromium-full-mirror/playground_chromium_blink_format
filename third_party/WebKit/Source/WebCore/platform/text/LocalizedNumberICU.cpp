@@ -46,4 +46,11 @@ String convertFromLocalizedNumber(const String& localizedNumberString) {
       localizedNumberString);
 }
 
+#if ENABLE(INPUT_TYPE_TIME_MULTIPLE_FIELDS)
+
+String localizedDecimalSeparator() {
+  return LocaleICU::currentLocale()->localizedDecimalSeparator();
+}
+
+#endif
 }  // namespace WebCore
