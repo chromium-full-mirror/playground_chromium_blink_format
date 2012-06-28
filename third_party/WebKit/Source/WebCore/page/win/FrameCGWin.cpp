@@ -97,6 +97,8 @@ HBITMAP imageFromSelection(Frame* frame, bool forceBlackText) {
 }
 
 DragImageRef Frame::nodeImage(Node* node) {
+  document()->updateLayout();
+
   RenderObject* renderer = node->renderer();
   if (!renderer)
     return 0;
@@ -104,8 +106,6 @@ DragImageRef Frame::nodeImage(Node* node) {
   LayoutRect topLevelRect;
   IntRect paintingRect =
       pixelSnappedIntRect(renderer->paintingRootRect(topLevelRect));
-
-  document()->updateLayout();
 
   m_view->setNodeToDraw(node);  // invoke special sub-tree drawing mode
   HBITMAP result = imageFromRect(this, paintingRect);
