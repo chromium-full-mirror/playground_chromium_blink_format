@@ -42,6 +42,7 @@
 #include "InspectorInstrumentation.h"
 #include "MessageEvent.h"
 #include "NotImplemented.h"
+#include "PageGroup.h"
 #include "ScriptCallStack.h"
 #include "ScriptExecutionContext.h"
 #include "Worker.h"
@@ -289,8 +290,13 @@ void WorkerMessagingProxy::startWorkerContext(const KURL& scriptURL,
                                               const String& userAgent,
                                               const String& sourceCode,
                                               WorkerThreadStartMode startMode) {
+  GroupSettings* settings =
+      static_cast<Document*>(m_workerObject->scriptExecutionContext())
+          ->page()
+          ->group()
+          .groupSettings();
   RefPtr<DedicatedWorkerThread> thread = DedicatedWorkerThread::create(
-      scriptURL, userAgent, sourceCode, *this, *this, startMode,
+      scriptURL, userAgent, settings, sourceCode, *this, *this, startMode,
       m_scriptExecutionContext->contentSecurityPolicy()->deprecatedHeader(),
       m_scriptExecutionContext->contentSecurityPolicy()
           ->deprecatedHeaderType());

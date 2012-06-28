@@ -42,6 +42,7 @@ namespace WebCore {
 PassRefPtr<DedicatedWorkerThread> DedicatedWorkerThread::create(
     const KURL& scriptURL,
     const String& userAgent,
+    const GroupSettings* settings,
     const String& sourceCode,
     WorkerLoaderProxy& workerLoaderProxy,
     WorkerObjectProxy& workerObjectProxy,
@@ -49,13 +50,15 @@ PassRefPtr<DedicatedWorkerThread> DedicatedWorkerThread::create(
     const String& contentSecurityPolicy,
     ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
   return adoptRef(new DedicatedWorkerThread(
-      scriptURL, userAgent, sourceCode, workerLoaderProxy, workerObjectProxy,
-      startMode, contentSecurityPolicy, contentSecurityPolicyType));
+      scriptURL, userAgent, settings, sourceCode, workerLoaderProxy,
+      workerObjectProxy, startMode, contentSecurityPolicy,
+      contentSecurityPolicyType));
 }
 
 DedicatedWorkerThread::DedicatedWorkerThread(
     const KURL& url,
     const String& userAgent,
+    const GroupSettings* settings,
     const String& sourceCode,
     WorkerLoaderProxy& workerLoaderProxy,
     WorkerObjectProxy& workerObjectProxy,
@@ -64,6 +67,7 @@ DedicatedWorkerThread::DedicatedWorkerThread(
     ContentSecurityPolicy::HeaderType contentSecurityPolicyType)
     : WorkerThread(url,
                    userAgent,
+                   settings,
                    sourceCode,
                    workerLoaderProxy,
                    workerObjectProxy,

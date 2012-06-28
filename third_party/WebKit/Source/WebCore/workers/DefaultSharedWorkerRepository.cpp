@@ -42,6 +42,7 @@
 #include "MessageEvent.h"
 #include "MessagePort.h"
 #include "NotImplemented.h"
+#include "PageGroup.h"
 #include "PlatformString.h"
 #include "ScriptCallStack.h"
 #include "SecurityOrigin.h"
@@ -118,6 +119,9 @@ class SharedWorkerProxy : public ThreadSafeRefCounted<SharedWorkerProxy>,
   // the closing flag if this is the last document in the list.
   void documentDetached(Document*);
 
+  GroupSettings* groupSettings()
+      const;  // Page GroupSettings used by worker thread.
+
  private:
   SharedWorkerProxy(const String& name,
                     const KURL&,
@@ -192,6 +196,16 @@ bool SharedWorkerProxy::postTaskForModeToWorkerContext(
   ASSERT(m_thread);
   m_thread->runLoop().postTaskForMode(task, mode);
   return true;
+}
+
+GroupSettings* SharedWorkerProxy::groupSettings() const {
+  if (isClosing())
+    return 0;
+  ASSERT(m_workerDocuments.size());
+  // Just pick the first active document, and use the groupsettings of that
+  // page.
+  Document* document = *(m_workerDocuments.begin());
+  return document->page()->group().groupSettings();
 }
 
 static void postExceptionTask(ScriptExecutionContext* context,
@@ -413,9 +427,9 @@ void DefaultSharedWorkerRepository::workerScriptLoaded(
   // just send a connect to the pre-existing thread.
   if (!proxy.thread()) {
     RefPtr<SharedWorkerThread> thread = SharedWorkerThread::create(
-        proxy.name(), proxy.url(), userAgent, workerScript, proxy, proxy,
-        DontPauseWorkerContextOnStart, contentSecurityPolicy,
-        contentSecurityPolicyType);
+        proxy.name(), proxy.url(), userAgent, proxy.groupSettings(),
+        workerScript, proxy, proxy, DontPauseWorkerContextOnStart,
+        contentSecurityPolicy, contentSecurityPolicyType);
     proxy.setThread(thread);
     thread->start();
   }
