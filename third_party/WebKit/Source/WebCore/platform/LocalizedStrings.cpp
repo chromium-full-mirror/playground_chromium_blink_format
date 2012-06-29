@@ -240,8 +240,7 @@ String contextMenuItemTagSearchInSpotlight() {
 #endif
 
 String contextMenuItemTagSearchWeb() {
-#if PLATFORM(MAC) && !defined(BUILDING_ON_LEOPARD) && \
-    !defined(BUILDING_ON_SNOW_LEOPARD)
+#if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD)
   RetainPtr<CFStringRef> searchProviderName(
       AdoptCF, wkCopyDefaultSearchProviderDisplayName());
   return formatLocalizedString(

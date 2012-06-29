@@ -38,8 +38,7 @@ MemoryPressureHandler& memoryPressureHandler() {
 MemoryPressureHandler::MemoryPressureHandler()
     : m_installed(false), m_lastRespondTime(0) {}
 
-#if !PLATFORM(MAC) || defined(BUILDING_ON_LEOPARD) || \
-    defined(BUILDING_ON_SNOW_LEOPARD) || PLATFORM(IOS)
+#if !PLATFORM(MAC) || defined(BUILDING_ON_SNOW_LEOPARD) || PLATFORM(IOS)
 void MemoryPressureHandler::install() {}
 
 void MemoryPressureHandler::uninstall() {}

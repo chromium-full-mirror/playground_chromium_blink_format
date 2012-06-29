@@ -230,8 +230,7 @@ class PlatformCALayer : public RefCounted<PlatformCALayer> {
   void printTree() const;
 #endif
 
-#if PLATFORM(MAC) && !defined(BUILDING_ON_LEOPARD) && \
-    !defined(BUILDING_ON_SNOW_LEOPARD)
+#if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD)
   void synchronouslyDisplayTilesInRect(const FloatRect&);
 #endif
 

@@ -36,7 +36,7 @@ namespace WebCore {
 void disableSuddenTermination();
 void enableSuddenTermination();
 
-#if (!PLATFORM(MAC) || defined(BUILDING_ON_LEOPARD)) && !PLATFORM(CHROMIUM)
+#if !PLATFORM(MAC) && !PLATFORM(CHROMIUM)
 inline void disableSuddenTermination() {}
 inline void enableSuddenTermination() {}
 #endif
