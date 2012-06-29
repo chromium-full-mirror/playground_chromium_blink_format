@@ -136,6 +136,10 @@ StyledElement::StyledElement(const QualifiedName& name,
                              ConstructionType type)
     : Element(name, document, type) {}
 
+StyledElement::~StyledElement() {
+  destroyInlineStyle();
+}
+
 CSSStyleDeclaration* StyledElement::style() {
   return ensureAttributeData()
       ->ensureMutableInlineStyle(this)
@@ -180,8 +184,10 @@ void StyledElement::styleAttributeChanged(
     if (document() && document()->scriptableDocumentParser() &&
         !document()->isInDocumentWrite())
       startLineNumber = document()->scriptableDocumentParser()->lineNumber();
-    if (document()->contentSecurityPolicy()->allowInlineStyle(document()->url(),
-                                                              startLineNumber))
+    if (newStyleString.isNull())
+      destroyInlineStyle();
+    else if (document()->contentSecurityPolicy()->allowInlineStyle(
+                 document()->url(), startLineNumber))
       ensureAttributeData()->updateInlineStyleAvoidingMutation(this,
                                                                newStyleString);
     setIsStyleAttributeValid();
