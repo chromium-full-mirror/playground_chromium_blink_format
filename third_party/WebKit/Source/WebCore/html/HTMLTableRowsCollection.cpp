@@ -164,11 +164,13 @@ HTMLTableRowElement* HTMLTableRowsCollection::lastRow(HTMLTableElement* table) {
 // table to get at the collection cache. Order of argument evaluation is
 // undefined and can
 // differ between compilers.
-HTMLTableRowsCollection::HTMLTableRowsCollection(HTMLTableElement* table)
-    : HTMLCollection(table, OtherCollection) {}
+HTMLTableRowsCollection::HTMLTableRowsCollection(Element* table)
+    : HTMLCollection(table, TableRows) {
+  ASSERT(table->hasTagName(tableTag));
+}
 
 PassOwnPtr<HTMLTableRowsCollection> HTMLTableRowsCollection::create(
-    HTMLTableElement* table) {
+    Element* table) {
   return adoptPtr(new HTMLTableRowsCollection(table));
 }
 
