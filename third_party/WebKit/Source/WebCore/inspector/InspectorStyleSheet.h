@@ -320,7 +320,7 @@ class InspectorStyleSheetForInlineStyle : public InspectorStyleSheet {
  private:
   CSSStyleDeclaration* inlineStyle() const;
   const String& elementStyleText() const;
-  bool getStyleAttributeRanges(RefPtr<CSSStyleSourceData>* result) const;
+  bool getStyleAttributeRanges(CSSRuleSourceData* result) const;
 
   RefPtr<Element> m_element;
   RefPtr<CSSRuleSourceData> m_ruleSourceData;
