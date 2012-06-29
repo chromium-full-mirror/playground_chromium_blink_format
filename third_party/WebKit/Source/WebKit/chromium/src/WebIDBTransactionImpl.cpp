@@ -56,6 +56,10 @@ WebIDBObjectStore* WebIDBTransactionImpl::objectStore(const WebString& name,
   return new WebIDBObjectStoreImpl(objectStore);
 }
 
+void WebIDBTransactionImpl::commit() {
+  m_backend->commit();
+}
+
 void WebIDBTransactionImpl::abort() {
   m_backend->abort();
 }
