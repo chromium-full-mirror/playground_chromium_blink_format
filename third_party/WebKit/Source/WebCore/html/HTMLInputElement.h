@@ -255,11 +255,14 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   HTMLInputElement* checkedRadioButtonForGroup() const;
   bool isInRequiredRadioButtonGroup() const;
 
+  // Functions for InputType classes.
   void setValueInternal(const String&, TextFieldEventBehavior);
-
   bool isTextFormControlFocusable() const;
   bool isTextFormControlKeyboardFocusable(KeyboardEvent*) const;
   bool isTextFormControlMouseFocusable() const;
+  bool valueAttributeWasUpdatedAfterParsing() const {
+    return m_valueAttributeWasUpdatedAfterParsing;
+  }
 
   void cacheSelectionInResponseToSetValue(int caretOffset) {
     cacheSelection(caretOffset, caretOffset, SelectionHasNoDirection);
@@ -414,6 +417,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 #endif
   bool m_stateRestored : 1;
   bool m_parsingInProgress : 1;
+  bool m_valueAttributeWasUpdatedAfterParsing : 1;
   bool m_wasModifiedByUser : 1;
   bool m_canReceiveDroppedFiles : 1;
   OwnPtr<InputType> m_inputType;
