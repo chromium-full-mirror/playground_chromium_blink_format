@@ -1163,6 +1163,10 @@ class RenderObject : public CachedImageClient {
 
   Color selectionColor(int colorProperty) const;
 
+#ifndef NDEBUG
+  void checkBlockPositionedObjectsNeedLayout();
+#endif
+
   RefPtr<RenderStyle> m_style;
 
   Node* m_node;
@@ -1346,6 +1350,9 @@ inline void RenderObject::setNeedsLayout(bool needsLayout,
     setNormalChildNeedsLayout(false);
     setNeedsPositionedMovementLayout(false);
     setAncestorLineBoxDirty(false);
+#ifndef NDEBUG
+    checkBlockPositionedObjectsNeedLayout();
+#endif
   }
 }
 

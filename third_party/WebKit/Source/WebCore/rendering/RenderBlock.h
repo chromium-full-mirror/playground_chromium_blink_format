@@ -585,6 +585,7 @@ class RenderBlock : public RenderBox {
   bool runInIsPlacedIntoSiblingBlock(RenderObject* runIn);
 
 #ifndef NDEBUG
+  void checkPositionedObjectsNeedLayout();
   void showLineTreeAndMark(const InlineBox* = 0,
                            const char* = 0,
                            const InlineBox* = 0,
