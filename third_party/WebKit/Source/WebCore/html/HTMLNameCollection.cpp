@@ -38,7 +38,7 @@ HTMLNameCollection::HTMLNameCollection(Document* document,
                                        const AtomicString& name)
     : HTMLCollection(document, type), m_name(name) {}
 
-Element* HTMLNameCollection::itemAfter(Element* previous) const {
+Element* HTMLNameCollection::itemAfter(Node* previous) const {
   ASSERT(previous != base());
 
   Node* current;

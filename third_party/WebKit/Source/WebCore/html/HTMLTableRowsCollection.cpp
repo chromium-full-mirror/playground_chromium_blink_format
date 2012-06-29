@@ -172,8 +172,9 @@ PassOwnPtr<HTMLTableRowsCollection> HTMLTableRowsCollection::create(
   return adoptPtr(new HTMLTableRowsCollection(table));
 }
 
-Element* HTMLTableRowsCollection::itemAfter(Element* previous) const {
-  ASSERT(!previous || previous->hasLocalName(trTag));
+Element* HTMLTableRowsCollection::itemAfter(Node* previous) const {
+  ASSERT(!previous || (previous->isHTMLElement() &&
+                       toHTMLElement(previous)->hasLocalName(trTag)));
   return rowAfter(static_cast<HTMLTableElement*>(base()),
                   static_cast<HTMLTableRowElement*>(previous));
 }
