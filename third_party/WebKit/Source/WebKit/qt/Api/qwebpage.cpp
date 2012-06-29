@@ -2727,7 +2727,8 @@ QWebPage::ViewportAttributes QWebPage::viewportAttributesForSize(
 
   WebCore::ViewportAttributes conf = WebCore::computeViewportAttributes(
       d->viewportArguments(), desktopWidth, deviceWidth, deviceHeight,
-      qt_defaultDpi(), availableSize);
+      qt_defaultDpi() / WebCore::ViewportArguments::deprecatedTargetDPI,
+      availableSize);
   WebCore::restrictMinimumScaleFactorToViewportSize(conf, availableSize);
   WebCore::restrictScaleFactorToInitialScaleIfNotUserScalable(conf);
 

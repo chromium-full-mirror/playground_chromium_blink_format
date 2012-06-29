@@ -1327,7 +1327,9 @@ static WebCore::ViewportAttributes _ewk_view_viewport_attributes_compute(
 
   WebCore::ViewportAttributes attributes = WebCore::computeViewportAttributes(
       priv->viewportArguments, desktopWidth, deviceRect.width(),
-      deviceRect.height(), deviceDPI, availableRect.size());
+      deviceRect.height(),
+      deviceDPI / WebCore::ViewportArguments::deprecatedTargetDPI,
+      availableRect.size());
   WebCore::restrictMinimumScaleFactorToViewportSize(attributes,
                                                     availableRect.size());
   WebCore::restrictScaleFactorToInitialScaleIfNotUserScalable(attributes);

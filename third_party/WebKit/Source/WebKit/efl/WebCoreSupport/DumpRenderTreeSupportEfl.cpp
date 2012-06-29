@@ -651,7 +651,9 @@ void DumpRenderTreeSupportEfl::dumpConfigurationForViewport(
   WebCore::ViewportAttributes attributes = computeViewportAttributes(
       arguments,
       /* default layout width for non-mobile pages */ 980, deviceSize.width(),
-      deviceSize.height(), deviceDPI, availableSize);
+      deviceSize.height(),
+      deviceDPI / WebCore::ViewportArguments::deprecatedTargetDPI,
+      availableSize);
   restrictMinimumScaleFactorToViewportSize(attributes, availableSize);
   restrictScaleFactorToInitialScaleIfNotUserScalable(attributes);
   fprintf(

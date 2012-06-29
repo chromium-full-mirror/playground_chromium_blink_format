@@ -83,7 +83,8 @@ void DumpRenderTreeSupport::dumpConfigurationForViewport(Frame* mainFrame,
   ViewportArguments arguments = mainFrame->page()->viewportArguments();
   ViewportAttributes attrs = computeViewportAttributes(
       arguments, /* default layout width for non-mobile pages */ 980,
-      deviceWidth, deviceHeight, deviceDPI,
+      deviceWidth, deviceHeight,
+      deviceDPI / ViewportArguments::deprecatedTargetDPI,
       IntSize(availableWidth, availableHeight));
   restrictMinimumScaleFactorToViewportSize(
       attrs, IntSize(availableWidth, availableHeight));

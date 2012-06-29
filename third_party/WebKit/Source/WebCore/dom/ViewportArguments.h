@@ -72,10 +72,6 @@ struct ViewportArguments {
     ValueDesktopWidth = -2,
     ValueDeviceWidth = -3,
     ValueDeviceHeight = -4,
-    ValueDeviceDPI = -5,
-    ValueLowDPI = -6,
-    ValueMediumDPI = -7,
-    ValueHighDPI = -8
   };
 
   ViewportArguments(Type type = Implicit)
@@ -106,14 +102,18 @@ struct ViewportArguments {
   bool operator!=(const ViewportArguments& other) const {
     return !(*this == other);
   }
+  // FIXME: We're going to keep this constant around until all embedders
+  // refactor their code to no longer need it.
+  static const int deprecatedTargetDPI = 160;
 };
 
 ViewportAttributes computeViewportAttributes(ViewportArguments args,
                                              int desktopWidth,
                                              int deviceWidth,
                                              int deviceHeight,
-                                             int deviceDPI,
+                                             float devicePixelRatio,
                                              IntSize visibleViewport);
+
 void restrictMinimumScaleFactorToViewportSize(ViewportAttributes& result,
                                               IntSize visibleViewport);
 void restrictScaleFactorToInitialScaleIfNotUserScalable(

@@ -956,8 +956,7 @@ void WebPage::sendViewportAttributesChanged() {
 
   ViewportAttributes attr = computeViewportAttributes(
       m_page->viewportArguments(), minimumLayoutFallbackWidth, deviceWidth,
-      deviceHeight, static_cast<int>(160 * m_page->deviceScaleFactor()),
-      m_viewportSize);
+      deviceHeight, m_page->deviceScaleFactor(), m_viewportSize);
 
   setResizesToContentsUsingLayoutSize(
       IntSize(static_cast<int>(attr.layoutSize.width()),
@@ -3389,7 +3388,7 @@ String WebPage::viewportConfigurationAsText(int deviceDPI,
   ViewportArguments arguments = mainFrame()->document()->viewportArguments();
   ViewportAttributes attrs = WebCore::computeViewportAttributes(
       arguments, /* default layout width for non-mobile pages */ 980,
-      deviceWidth, deviceHeight, deviceDPI,
+      deviceWidth, deviceHeight, m_page->deviceScaleFactor(),
       IntSize(availableWidth, availableHeight));
   WebCore::restrictMinimumScaleFactorToViewportSize(
       attrs, IntSize(availableWidth, availableHeight));
