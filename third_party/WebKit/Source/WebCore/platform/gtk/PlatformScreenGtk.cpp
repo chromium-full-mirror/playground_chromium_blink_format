@@ -139,7 +139,7 @@ FloatRect screenAvailableRect(Widget* widget) {
   return FloatRect(workArea.x, workArea.y, workArea.width, workArea.height);
 }
 
-void screenColorProfile(Widget*, const String&, ColorProfile&) {
+void screenColorProfile(Widget*, ColorProfile&) {
   notImplemented();
 }
 

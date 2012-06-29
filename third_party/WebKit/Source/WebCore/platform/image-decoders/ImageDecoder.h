@@ -328,7 +328,7 @@ class ImageDecoder {
 #else
       // FIXME: add support for multiple monitors.
       ColorProfile profile;
-      screenColorProfile(0, "monitor", profile);
+      screenColorProfile(0, profile);
       if (!profile.isEmpty())
         outputDeviceProfile =
             qcms_profile_from_memory(profile.data(), profile.size());
