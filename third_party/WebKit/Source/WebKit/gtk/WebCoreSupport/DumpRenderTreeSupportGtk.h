@@ -170,6 +170,7 @@ class DumpRenderTreeSupportGtk {
 
   static void setHixie76WebSocketProtocolEnabled(WebKitWebView*, bool enabled);
   static void setPageCacheSupportsPlugins(WebKitWebView*, bool enabled);
+  static void setCSSGridLayoutEnabled(WebKitWebView*, bool enabled);
 
   static void deliverAllMutationsIfNecessary();
   static void setDomainRelaxationForbiddenForURLScheme(bool forbidden,

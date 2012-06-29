@@ -879,6 +879,11 @@ void DumpRenderTreeSupportGtk::setPageCacheSupportsPlugins(
   core(webView)->settings()->setPageCacheSupportsPlugins(enabled);
 }
 
+void DumpRenderTreeSupportGtk::setCSSGridLayoutEnabled(WebKitWebView* webView,
+                                                       bool enabled) {
+  core(webView)->settings()->setCSSGridLayoutEnabled(enabled);
+}
+
 bool DumpRenderTreeSupportGtk::elementDoesAutoCompleteForElementWithId(
     WebKitWebFrame* frame,
     JSStringRef id) {
