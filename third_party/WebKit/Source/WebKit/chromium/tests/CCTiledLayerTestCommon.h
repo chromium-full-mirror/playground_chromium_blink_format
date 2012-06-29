@@ -33,10 +33,10 @@
 #include "LayerTextureUpdater.h"
 #include "Region.h"
 #include "TextureCopier.h"
-#include "TextureManager.h"
 #include "TextureUploader.h"
 #include "TiledLayerChromium.h"
 #include "cc/CCGraphicsContext.h"
+#include "cc/CCPrioritizedTexture.h"
 #include "cc/CCTextureUpdater.h"
 #include "cc/CCTiledLayerImpl.h"
 
@@ -48,7 +48,8 @@ class FakeLayerTextureUpdater : public WebCore::LayerTextureUpdater {
  public:
   class Texture : public WebCore::LayerTextureUpdater::Texture {
    public:
-    Texture(FakeLayerTextureUpdater*, PassOwnPtr<WebCore::ManagedTexture>);
+    Texture(FakeLayerTextureUpdater*,
+            PassOwnPtr<WebCore::CCPrioritizedTexture>);
     virtual ~Texture();
 
     virtual void updateRect(WebCore::CCGraphicsContext*,
@@ -65,7 +66,7 @@ class FakeLayerTextureUpdater : public WebCore::LayerTextureUpdater {
   virtual ~FakeLayerTextureUpdater();
 
   virtual PassOwnPtr<WebCore::LayerTextureUpdater::Texture> createTexture(
-      WebCore::TextureManager*) OVERRIDE;
+      WebCore::CCPrioritizedTextureManager*) OVERRIDE;
   virtual SampledTexelFormat sampledTexelFormat(GC3Denum) OVERRIDE {
     return SampledTexelFormatRGBA;
   }
@@ -121,7 +122,7 @@ class FakeCCTiledLayerImpl : public WebCore::CCTiledLayerImpl {
 
 class FakeTiledLayerChromium : public WebCore::TiledLayerChromium {
  public:
-  explicit FakeTiledLayerChromium(WebCore::TextureManager*);
+  explicit FakeTiledLayerChromium(WebCore::CCPrioritizedTextureManager*);
   virtual ~FakeTiledLayerChromium();
 
   static WebCore::IntSize tileSize() { return WebCore::IntSize(100, 100); }
@@ -133,6 +134,7 @@ class FakeTiledLayerChromium : public WebCore::TiledLayerChromium {
   using WebCore::TiledLayerChromium::skipsDraw;
   using WebCore::TiledLayerChromium::numPaintedTiles;
   using WebCore::TiledLayerChromium::idlePaintRect;
+  using WebCore::TiledLayerChromium::setTexturePrioritiesInRect;
 
   virtual void setNeedsDisplayRect(const WebCore::FloatRect&) OVERRIDE;
   const WebCore::FloatRect& lastNeedsDisplayRect() const {
@@ -143,7 +145,8 @@ class FakeTiledLayerChromium : public WebCore::TiledLayerChromium {
   virtual void update(WebCore::CCTextureUpdater&,
                       const WebCore::CCOcclusionTracker*) OVERRIDE;
 
-  virtual WebCore::TextureManager* textureManager() const OVERRIDE {
+  virtual WebCore::CCPrioritizedTextureManager* textureManager()
+      const OVERRIDE {
     return m_textureManager;
   }
   FakeLayerTextureUpdater* fakeLayerTextureUpdater() {
@@ -159,13 +162,14 @@ class FakeTiledLayerChromium : public WebCore::TiledLayerChromium {
 
  private:
   RefPtr<FakeLayerTextureUpdater> m_fakeTextureUpdater;
-  WebCore::TextureManager* m_textureManager;
+  WebCore::CCPrioritizedTextureManager* m_textureManager;
   WebCore::FloatRect m_lastNeedsDisplayRect;
 };
 
 class FakeTiledLayerWithScaledBounds : public FakeTiledLayerChromium {
  public:
-  explicit FakeTiledLayerWithScaledBounds(WebCore::TextureManager*);
+  explicit FakeTiledLayerWithScaledBounds(
+      WebCore::CCPrioritizedTextureManager*);
 
   void setContentBounds(const WebCore::IntSize& contentBounds) {
     m_forcedContentBounds = contentBounds;

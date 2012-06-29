@@ -33,8 +33,9 @@ using namespace WebCore;
 
 namespace WebKitTests {
 
-FakeLayerTextureUpdater::Texture::Texture(FakeLayerTextureUpdater* layer,
-                                          PassOwnPtr<ManagedTexture> texture)
+FakeLayerTextureUpdater::Texture::Texture(
+    FakeLayerTextureUpdater* layer,
+    PassOwnPtr<CCPrioritizedTexture> texture)
     : LayerTextureUpdater::Texture(texture), m_layer(layer) {}
 
 FakeLayerTextureUpdater::Texture::~Texture() {}
@@ -44,7 +45,7 @@ void FakeLayerTextureUpdater::Texture::updateRect(CCGraphicsContext*,
                                                   const IntRect&,
                                                   const IntRect&) {
   if (allocator)
-    texture()->allocate(allocator);
+    texture()->acquireBackingTexture(allocator);
   m_layer->updateRect();
 }
 
@@ -80,15 +81,16 @@ void FakeLayerTextureUpdater::setRectToInvalidate(
 }
 
 PassOwnPtr<LayerTextureUpdater::Texture> FakeLayerTextureUpdater::createTexture(
-    TextureManager* manager) {
-  return adoptPtr(new Texture(this, ManagedTexture::create(manager)));
+    CCPrioritizedTextureManager* manager) {
+  return adoptPtr(new Texture(this, CCPrioritizedTexture::create(manager)));
 }
 
 FakeCCTiledLayerImpl::FakeCCTiledLayerImpl(int id) : CCTiledLayerImpl(id) {}
 
 FakeCCTiledLayerImpl::~FakeCCTiledLayerImpl() {}
 
-FakeTiledLayerChromium::FakeTiledLayerChromium(TextureManager* textureManager)
+FakeTiledLayerChromium::FakeTiledLayerChromium(
+    CCPrioritizedTextureManager* textureManager)
     : TiledLayerChromium(),
       m_fakeTextureUpdater(adoptRef(new FakeLayerTextureUpdater)),
       m_textureManager(textureManager) {
@@ -113,7 +115,7 @@ void FakeTiledLayerChromium::update(CCTextureUpdater& updater,
 }
 
 FakeTiledLayerWithScaledBounds::FakeTiledLayerWithScaledBounds(
-    TextureManager* textureManager)
+    CCPrioritizedTextureManager* textureManager)
     : FakeTiledLayerChromium(textureManager) {}
 
 }  // namespace

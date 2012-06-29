@@ -47,7 +47,7 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
   class Texture : public LayerTextureUpdater::Texture {
    public:
     Texture(ImageLayerTextureUpdater* textureUpdater,
-            PassOwnPtr<ManagedTexture> texture)
+            PassOwnPtr<CCPrioritizedTexture> texture)
         : LayerTextureUpdater::Texture(texture),
           m_textureUpdater(textureUpdater) {}
 
@@ -72,8 +72,8 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
   virtual ~ImageLayerTextureUpdater() {}
 
   virtual PassOwnPtr<LayerTextureUpdater::Texture> createTexture(
-      TextureManager* manager) {
-    return adoptPtr(new Texture(this, ManagedTexture::create(manager)));
+      CCPrioritizedTextureManager* manager) {
+    return adoptPtr(new Texture(this, CCPrioritizedTexture::create(manager)));
   }
 
   virtual SampledTexelFormat sampledTexelFormat(
@@ -85,7 +85,7 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
 
   void updateTextureRect(CCGraphicsContext* context,
                          TextureAllocator* allocator,
-                         ManagedTexture* texture,
+                         CCPrioritizedTexture* texture,
                          const IntRect& sourceRect,
                          const IntRect& destRect) {
     texture->bindTexture(context, allocator);
@@ -134,6 +134,14 @@ void ImageLayerChromium::setBitmap(const SkBitmap& bitmap) {
 
   m_bitmap = bitmap;
   setNeedsDisplay();
+}
+
+void ImageLayerChromium::setTexturePriorities(
+    const CCPriorityCalculator& priorityCalc) {
+  // Update the tile data before creating all the layer's tiles.
+  updateTileSizeAndTilingOption();
+
+  TiledLayerChromium::setTexturePriorities(priorityCalc);
 }
 
 void ImageLayerChromium::update(CCTextureUpdater& updater,

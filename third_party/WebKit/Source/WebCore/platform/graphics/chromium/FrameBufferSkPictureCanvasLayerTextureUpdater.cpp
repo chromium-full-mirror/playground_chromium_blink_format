@@ -37,11 +37,12 @@
 
 namespace WebCore {
 
-static PassOwnPtr<SkCanvas> createAcceleratedCanvas(GraphicsContext3D* context,
-                                                    TextureAllocator* allocator,
-                                                    ManagedTexture* texture) {
+static PassOwnPtr<SkCanvas> createAcceleratedCanvas(
+    GraphicsContext3D* context,
+    TextureAllocator* allocator,
+    CCPrioritizedTexture* texture) {
   // Allocate so that we have a valid texture id.
-  texture->allocate(allocator);
+  texture->acquireBackingTexture(allocator);
 
   GrContext* grContext = context->grContext();
   IntSize canvasSize = texture->size();
@@ -58,7 +59,7 @@ static PassOwnPtr<SkCanvas> createAcceleratedCanvas(GraphicsContext3D* context,
 
 FrameBufferSkPictureCanvasLayerTextureUpdater::Texture::Texture(
     FrameBufferSkPictureCanvasLayerTextureUpdater* textureUpdater,
-    PassOwnPtr<ManagedTexture> texture)
+    PassOwnPtr<CCPrioritizedTexture> texture)
     : LayerTextureUpdater::Texture(texture), m_textureUpdater(textureUpdater) {}
 
 FrameBufferSkPictureCanvasLayerTextureUpdater::Texture::~Texture() {}
@@ -93,8 +94,8 @@ FrameBufferSkPictureCanvasLayerTextureUpdater::
 
 PassOwnPtr<LayerTextureUpdater::Texture>
 FrameBufferSkPictureCanvasLayerTextureUpdater::createTexture(
-    TextureManager* manager) {
-  return adoptPtr(new Texture(this, ManagedTexture::create(manager)));
+    CCPrioritizedTextureManager* manager) {
+  return adoptPtr(new Texture(this, CCPrioritizedTexture::create(manager)));
 }
 
 LayerTextureUpdater::SampledTexelFormat
@@ -108,7 +109,7 @@ FrameBufferSkPictureCanvasLayerTextureUpdater::sampledTexelFormat(
 void FrameBufferSkPictureCanvasLayerTextureUpdater::updateTextureRect(
     PassRefPtr<GraphicsContext3D> prpContext,
     TextureAllocator* allocator,
-    ManagedTexture* texture,
+    CCPrioritizedTexture* texture,
     const IntRect& sourceRect,
     const IntRect& destRect) {
   RefPtr<GraphicsContext3D> context(prpContext);

@@ -31,13 +31,15 @@
 
 #include "LayerPainterChromium.h"
 #include "PlatformColor.h"
+#include "PlatformContextSkia.h"
+#include "cc/CCGraphicsContext.h"
 #include "skia/ext/platform_canvas.h"
 
 namespace WebCore {
 
 BitmapCanvasLayerTextureUpdater::Texture::Texture(
     BitmapCanvasLayerTextureUpdater* textureUpdater,
-    PassOwnPtr<ManagedTexture> texture)
+    PassOwnPtr<CCPrioritizedTexture> texture)
     : LayerTextureUpdater::Texture(texture), m_textureUpdater(textureUpdater) {}
 
 BitmapCanvasLayerTextureUpdater::Texture::~Texture() {}
@@ -69,8 +71,9 @@ BitmapCanvasLayerTextureUpdater::BitmapCanvasLayerTextureUpdater(
 BitmapCanvasLayerTextureUpdater::~BitmapCanvasLayerTextureUpdater() {}
 
 PassOwnPtr<LayerTextureUpdater::Texture>
-BitmapCanvasLayerTextureUpdater::createTexture(TextureManager* manager) {
-  return adoptPtr(new Texture(this, ManagedTexture::create(manager)));
+BitmapCanvasLayerTextureUpdater::createTexture(
+    CCPrioritizedTextureManager* manager) {
+  return adoptPtr(new Texture(this, CCPrioritizedTexture::create(manager)));
 }
 
 LayerTextureUpdater::SampledTexelFormat
@@ -103,7 +106,7 @@ void BitmapCanvasLayerTextureUpdater::prepareToUpdate(
 void BitmapCanvasLayerTextureUpdater::updateTextureRect(
     CCGraphicsContext* context,
     TextureAllocator* allocator,
-    ManagedTexture* texture,
+    CCPrioritizedTexture* texture,
     const IntRect& sourceRect,
     const IntRect& destRect) {
   const SkBitmap& bitmap = m_canvas->getDevice()->accessBitmap(false);

@@ -36,6 +36,7 @@ class SkCanvas;
 namespace WebCore {
 
 class LayerPainterChromium;
+class CCGraphicsContext;
 
 // This class rasterizes the contentRect into a skia bitmap canvas. It then
 // updates
@@ -45,7 +46,7 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
  public:
   class Texture : public LayerTextureUpdater::Texture {
    public:
-    Texture(BitmapCanvasLayerTextureUpdater*, PassOwnPtr<ManagedTexture>);
+    Texture(BitmapCanvasLayerTextureUpdater*, PassOwnPtr<CCPrioritizedTexture>);
     virtual ~Texture();
 
     virtual void updateRect(CCGraphicsContext*,
@@ -67,7 +68,7 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
   virtual ~BitmapCanvasLayerTextureUpdater();
 
   virtual PassOwnPtr<LayerTextureUpdater::Texture> createTexture(
-      TextureManager*);
+      CCPrioritizedTextureManager*);
   virtual SampledTexelFormat sampledTexelFormat(GC3Denum textureFormat);
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
@@ -76,7 +77,7 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
                                IntRect& resultingOpaqueRect) OVERRIDE;
   void updateTextureRect(CCGraphicsContext*,
                          TextureAllocator*,
-                         ManagedTexture*,
+                         CCPrioritizedTexture*,
                          const IntRect& sourceRect,
                          const IntRect& destRect);
 

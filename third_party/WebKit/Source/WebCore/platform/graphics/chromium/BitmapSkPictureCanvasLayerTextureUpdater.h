@@ -43,7 +43,7 @@ class BitmapSkPictureCanvasLayerTextureUpdater
   class Texture : public CanvasLayerTextureUpdater::Texture {
    public:
     Texture(BitmapSkPictureCanvasLayerTextureUpdater*,
-            PassOwnPtr<ManagedTexture>);
+            PassOwnPtr<CCPrioritizedTexture>);
 
     virtual void prepareRect(const IntRect& sourceRect) OVERRIDE;
     virtual void updateRect(CCGraphicsContext*,
@@ -66,7 +66,7 @@ class BitmapSkPictureCanvasLayerTextureUpdater
   virtual ~BitmapSkPictureCanvasLayerTextureUpdater();
 
   virtual PassOwnPtr<LayerTextureUpdater::Texture> createTexture(
-      TextureManager*) OVERRIDE;
+      CCPrioritizedTextureManager*) OVERRIDE;
   virtual SampledTexelFormat sampledTexelFormat(
       GC3Denum textureFormat) OVERRIDE;
   virtual void prepareToUpdate(const IntRect& contentRect,

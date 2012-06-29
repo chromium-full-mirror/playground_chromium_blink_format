@@ -33,12 +33,13 @@
 #include "PlatformColor.h"
 #include "SkCanvas.h"
 #include "SkDevice.h"
+#include "cc/CCGraphicsContext.h"
 
 namespace WebCore {
 
 BitmapSkPictureCanvasLayerTextureUpdater::Texture::Texture(
     BitmapSkPictureCanvasLayerTextureUpdater* textureUpdater,
-    PassOwnPtr<ManagedTexture> texture)
+    PassOwnPtr<CCPrioritizedTexture> texture)
     : CanvasLayerTextureUpdater::Texture(texture),
       m_textureUpdater(textureUpdater) {}
 
@@ -88,8 +89,8 @@ BitmapSkPictureCanvasLayerTextureUpdater::
 
 PassOwnPtr<LayerTextureUpdater::Texture>
 BitmapSkPictureCanvasLayerTextureUpdater::createTexture(
-    TextureManager* manager) {
-  return adoptPtr(new Texture(this, ManagedTexture::create(manager)));
+    CCPrioritizedTextureManager* manager) {
+  return adoptPtr(new Texture(this, CCPrioritizedTexture::create(manager)));
 }
 
 LayerTextureUpdater::SampledTexelFormat
