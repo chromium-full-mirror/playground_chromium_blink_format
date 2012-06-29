@@ -4812,8 +4812,7 @@ malloc_introspection_t jscore_fastmalloc_introspection = {
   0  // zone_locked will not be called on the zone unless it advertises itself
      // as version five or higher.
 #endif
-#if !defined(BUILDING_ON_LEOPARD) && !defined(BUILDING_ON_SNOW_LEOPARD) || \
-    OS(IOS)
+#if !defined(BUILDING_ON_SNOW_LEOPARD) || OS(IOS)
   ,
   0,
   0,
