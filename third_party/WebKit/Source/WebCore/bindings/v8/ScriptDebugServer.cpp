@@ -84,9 +84,9 @@ String ScriptDebugServer::setBreakpoint(
   v8::Local<v8::Object> args = v8::Object::New();
   args->Set(v8::String::New("sourceID"), v8String(sourceID));
   args->Set(v8::String::New("lineNumber"),
-            v8::Integer::New(scriptBreakpoint.lineNumber));
+            v8Integer(scriptBreakpoint.lineNumber));
   args->Set(v8::String::New("columnNumber"),
-            v8::Integer::New(scriptBreakpoint.columnNumber));
+            v8Integer(scriptBreakpoint.columnNumber));
   args->Set(v8::String::New("condition"), v8String(scriptBreakpoint.condition));
 
   v8::Handle<v8::Function> setBreakpointFunction =
@@ -465,8 +465,8 @@ void ScriptDebugServer::compileScript(ScriptState* state,
   v8::Local<v8::String> code = v8ExternalString(expression);
   v8::TryCatch tryCatch;
 
-  v8::ScriptOrigin origin(v8ExternalString(sourceURL), v8::Integer::New(0),
-                          v8::Integer::New(0));
+  v8::ScriptOrigin origin(v8ExternalString(sourceURL), v8Integer(0),
+                          v8Integer(0));
   v8::Handle<v8::Script> script = v8::Script::New(code, &origin);
 
   if (tryCatch.HasCaught()) {

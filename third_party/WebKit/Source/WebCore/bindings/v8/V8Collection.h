@@ -125,7 +125,7 @@ static v8::Handle<v8::Array> nodeCollectionIndexedPropertyEnumerator(
   for (int i = 0; i < length; ++i) {
     // FIXME: Do we need to check that the item function returns a non-null
     // value for this index?
-    v8::Handle<v8::Integer> integer = v8::Integer::New(i);
+    v8::Handle<v8::Integer> integer = v8Integer(i, info.GetIsolate());
     properties->Set(integer, integer);
   }
   return properties;
@@ -142,7 +142,7 @@ static v8::Handle<v8::Array> collectionIndexedPropertyEnumerator(
   for (int i = 0; i < length; ++i) {
     // FIXME: Do we need to check that the item function returns a non-null
     // value for this index?
-    v8::Handle<v8::Integer> integer = v8::Integer::New(i);
+    v8::Handle<v8::Integer> integer = v8Integer(i, info.GetIsolate());
     properties->Set(integer, integer);
   }
   return properties;

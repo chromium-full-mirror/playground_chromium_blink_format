@@ -59,9 +59,9 @@ v8::Local<v8::Value> V8WindowErrorHandler::callListenerFunction(
     v8::Local<v8::Function> callFunction =
         v8::Local<v8::Function>::Cast(listener);
     v8::Local<v8::Object> thisValue = v8::Context::GetCurrent()->Global();
-    v8::Handle<v8::Value> parameters[3] = {
-        v8String(errorEvent->message()), v8String(errorEvent->filename()),
-        v8::Integer::New(errorEvent->lineno())};
+    v8::Handle<v8::Value> parameters[3] = {v8String(errorEvent->message()),
+                                           v8String(errorEvent->filename()),
+                                           v8Integer(errorEvent->lineno())};
     v8::TryCatch tryCatch;
     tryCatch.SetVerbose(true);
     returnValue = V8Proxy::instrumentedCallFunction(0 /* frame */, callFunction,

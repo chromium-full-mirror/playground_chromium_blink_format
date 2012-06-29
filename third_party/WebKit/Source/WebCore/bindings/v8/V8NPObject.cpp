@@ -285,7 +285,7 @@ v8::Handle<v8::Integer> npObjectQueryProperty(v8::Local<v8::String> name,
   return npObjectGetProperty(info.Holder(), identifier, name, info.GetIsolate())
                  .IsEmpty()
              ? v8::Handle<v8::Integer>()
-             : v8::Integer::New(v8::None);
+             : v8Integer(0, info.GetIsolate());
 }
 
 static v8::Handle<v8::Value> npObjectSetProperty(v8::Local<v8::Object> self,
@@ -372,11 +372,11 @@ v8::Handle<v8::Array> npObjectPropertyEnumerator(const v8::AccessorInfo& info,
       for (uint32_t i = 0; i < count; ++i) {
         IdentifierRep* identifier = static_cast<IdentifierRep*>(identifiers[i]);
         if (namedProperty)
-          properties->Set(v8::Integer::New(i),
+          properties->Set(v8Integer(i, info.GetIsolate()),
                           v8::String::New(identifier->string()));
         else
-          properties->Set(v8::Integer::New(i),
-                          v8::Integer::New(identifier->number()));
+          properties->Set(v8Integer(i, info.GetIsolate()),
+                          v8Integer(identifier->number(), info.GetIsolate()));
       }
 
       return properties;

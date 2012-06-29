@@ -335,7 +335,7 @@ v8::Handle<v8::Value> v8Array(const Vector<T>& iterator, v8::Isolate* isolate) {
   typename Vector<T>::const_iterator end = iterator.end();
   for (typename Vector<T>::const_iterator iter = iterator.begin(); iter != end;
        ++iter)
-    result->Set(v8::Integer::New(index++), toV8(WTF::getPtr(*iter), isolate));
+    result->Set(v8Integer(index++, isolate), toV8(WTF::getPtr(*iter), isolate));
   return result;
 }
 
@@ -347,7 +347,7 @@ inline v8::Handle<v8::Value> v8Array(const Vector<String>& iterator,
   int index = 0;
   for (Vector<String>::const_iterator iter = iterator.begin(); iter != end;
        ++iter)
-    array->Set(v8::Integer::New(index++), v8String(*iter, isolate));
+    array->Set(v8Integer(index++, isolate), v8String(*iter, isolate));
   return array;
 }
 
@@ -545,7 +545,7 @@ Vector<T> v8NumberArrayToVector(v8::Handle<v8::Value> value) {
   v8::Local<v8::Array> v8Array = v8::Local<v8::Array>::Cast(v8Value);
   size_t length = v8Array->Length();
   for (size_t i = 0; i < length; ++i) {
-    v8::Local<v8::Value> indexedValue = v8Array->Get(v8::Integer::New(i));
+    v8::Local<v8::Value> indexedValue = v8Array->Get(v8Integer(i));
     result.append(static_cast<T>(indexedValue->NumberValue()));
   }
   return result;
