@@ -81,6 +81,9 @@ class Pattern : public RefCounted<Pattern> {
 #if USE(SKIA)
   PlatformPatternPtr platformPattern(
       const AffineTransform& userSpaceTransformation);
+#elif PLATFORM(QT)
+  // Qt ignores user space transformation and uses pattern's instead
+  PlatformPatternPtr createPlatformPattern() const;
 #else
   PlatformPatternPtr createPlatformPattern(
       const AffineTransform& userSpaceTransformation) const;
