@@ -564,6 +564,9 @@ SVGElement* SVGSMILElement::targetElement() {
   if (m_targetElement)
     return m_targetElement;
 
+  if (!inDocument())
+    return 0;
+
   String href = getAttribute(XLinkNames::hrefAttr);
   ContainerNode* target =
       href.isEmpty()
