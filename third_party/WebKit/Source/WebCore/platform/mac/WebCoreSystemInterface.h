@@ -110,7 +110,7 @@ extern "C" {
 // In alphabetical order.
 
 extern void (*wkAdvanceDefaultButtonPulseAnimation)(NSButtonCell*);
-#if !defined(BUILDING_ON_SNOW_LEOPARD)
+#if !defined(BUILDING_ON_LEOPARD) && !defined(BUILDING_ON_SNOW_LEOPARD)
 extern void (*wkCALayerEnumerateRectsBeingDrawnWithBlock)(
     CALayer*,
     CGContextRef,
@@ -271,7 +271,7 @@ extern bool (*wkGetVerticalGlyphsForCharacters)(CTFontRef,
 
 extern BOOL (*wkUseSharedMediaUI)();
 
-#if !defined(BUILDING_ON_SNOW_LEOPARD)
+#if !defined(BUILDING_ON_LEOPARD) && !defined(BUILDING_ON_SNOW_LEOPARD)
 extern void* wkGetHyphenationLocationBeforeIndex;
 #else
 extern CFIndex (*wkGetHyphenationLocationBeforeIndex)(CFStringRef string,
@@ -295,7 +295,7 @@ extern CTLineRef (*wkCreateCTLineWithUniCharProvider)(
     void (*dispose)(const UniChar* chars, void*),
     void*);
 
-#if !defined(BUILDING_ON_SNOW_LEOPARD)
+#if !defined(BUILDING_ON_LEOPARD) && !defined(BUILDING_ON_SNOW_LEOPARD)
 
 extern CTTypesetterRef (*wkCreateCTTypesetterWithUniCharProviderAndOptions)(
     const UniChar* (*provide)(CFIndex stringIndex,
@@ -383,7 +383,7 @@ extern void (*wkSetMetadataURL)(NSString* urlString,
                                 NSString* referrer,
                                 NSString* path);
 
-#if !defined(BUILDING_ON_SNOW_LEOPARD)
+#if !defined(BUILDING_ON_LEOPARD) && !defined(BUILDING_ON_SNOW_LEOPARD)
 #import <dispatch/dispatch.h>
 
 extern dispatch_source_t (*wkCreateVMPressureDispatchOnMainQueue)(void);
@@ -395,7 +395,7 @@ extern NSString* (*wkGetMacOSXVersionString)(void);
 extern bool (*wkExecutableWasLinkedOnOrBeforeLion)(void);
 #endif
 
-#if !defined(BUILDING_ON_SNOW_LEOPARD)
+#if !defined(BUILDING_ON_LEOPARD) && !defined(BUILDING_ON_SNOW_LEOPARD)
 extern void (*wkCGPathAddRoundedRect)(CGMutablePathRef path,
                                       const CGAffineTransform* matrix,
                                       CGRect rect,
