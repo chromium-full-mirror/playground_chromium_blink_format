@@ -232,7 +232,8 @@ const IntRect CCLayerImpl::getDrawRect() const {
   // bounds into the view space.
   FloatRect layerRect(-0.5 * bounds().width(), -0.5 * bounds().height(),
                       bounds().width(), bounds().height());
-  IntRect mappedRect = enclosingIntRect(drawTransform().mapRect(layerRect));
+  IntRect mappedRect =
+      enclosingIntRect(CCMathUtil::mapClippedRect(drawTransform(), layerRect));
   return mappedRect;
 }
 
