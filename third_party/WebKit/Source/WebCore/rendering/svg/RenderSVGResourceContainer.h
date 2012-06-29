@@ -26,6 +26,8 @@
 
 namespace WebCore {
 
+class RenderLayer;
+
 class RenderSVGResourceContainer : public RenderSVGHiddenContainer,
                                    public RenderSVGResource {
  public:
@@ -46,6 +48,8 @@ class RenderSVGResourceContainer : public RenderSVGHiddenContainer,
       const AffineTransform& resourceTransform);
 
   void idChanged();
+  void addClientRenderLayer(RenderLayer*);
+  void removeClientRenderLayer(RenderLayer*);
 
  protected:
   enum InvalidationMode {
@@ -73,6 +77,7 @@ class RenderSVGResourceContainer : public RenderSVGHiddenContainer,
   bool m_registered : 1;
   bool m_isInvalidating : 1;
   HashSet<RenderObject*> m_clients;
+  HashSet<RenderLayer*> m_clientLayers;
 };
 
 inline RenderSVGResourceContainer* getRenderSVGResourceContainerById(

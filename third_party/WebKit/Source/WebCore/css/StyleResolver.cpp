@@ -138,8 +138,12 @@
 #endif
 
 #if ENABLE(SVG)
+#include "CachedSVGDocument.h"
+#include "SVGDocument.h"
 #include "SVGElement.h"
 #include "SVGNames.h"
+#include "SVGURIReference.h"
+#include "WebKitCSSSVGDocumentValue.h"
 #endif
 
 #if ENABLE(CSS_SHADERS)
@@ -2032,13 +2036,8 @@ PassRefPtr<RenderStyle> StyleResolver::styleForKeyframe(
   // go ahead and update it a second time.
   updateFont();
 
-  // Start loading images referenced by this style.
-  loadPendingImages();
-
-#if ENABLE(CSS_SHADERS)
-  // Start loading the shaders referenced by this style.
-  loadPendingShaders();
-#endif
+  // Start loading resources referenced by this style.
+  loadPendingResources();
 
   // Add all the animating properties to the keyframe.
   if (StylePropertySet* styleDeclaration = keyframe->properties()) {
@@ -2166,13 +2165,8 @@ PassRefPtr<RenderStyle> StyleResolver::pseudoStyleForElement(
   // fixups).
   adjustRenderStyle(style(), parentStyle, 0);
 
-  // Start loading images referenced by this style.
-  loadPendingImages();
-
-#if ENABLE(CSS_SHADERS)
-  // Start loading the shaders referenced by this style.
-  loadPendingShaders();
-#endif
+  // Start loading resources referenced by this style.
+  loadPendingResources();
 
   // Now return the style.
   return m_style.release();
@@ -2215,13 +2209,8 @@ PassRefPtr<RenderStyle> StyleResolver::styleForPage(int pageIndex) {
   applyMatchedProperties<LowPriorityProperties>(
       result, false, 0, result.matchedProperties.size() - 1, inheritedOnly);
 
-  // Start loading images referenced by this style.
-  loadPendingImages();
-
-#if ENABLE(CSS_SHADERS)
-  // Start loading the shaders referenced by this style.
-  loadPendingShaders();
-#endif
+  // Start loading resources referenced by this style.
+  loadPendingResources();
 
   // Now return the style.
   return m_style.release();
@@ -3476,11 +3465,8 @@ void StyleResolver::applyMatchedProperties(const MatchResult& matchResult,
       matchResult, true, matchResult.ranges.firstUARule,
       matchResult.ranges.lastUARule, applyInheritedOnly);
 
-  loadPendingImages();
-
-#if ENABLE(CSS_SHADERS)
-  loadPendingShaders();
-#endif
+  // Start loading resources referenced by this style.
+  loadPendingResources();
 
   ASSERT(!m_fontDirty);
 
@@ -5869,6 +5855,37 @@ static FilterOperation::OperationType filterOperationForType(
   return FilterOperation::NONE;
 }
 
+#if ENABLE(CSS_FILTERS) && ENABLE(SVG)
+void StyleResolver::loadPendingSVGDocuments() {
+  if (!m_style->hasFilter() || m_pendingSVGDocuments.isEmpty())
+    return;
+
+  CachedResourceLoader* cachedResourceLoader =
+      m_element->document()->cachedResourceLoader();
+  Vector<RefPtr<FilterOperation>>& filterOperations =
+      m_style->filter().operations();
+  for (unsigned i = 0; i < filterOperations.size(); ++i) {
+    RefPtr<FilterOperation> filterOperation = filterOperations.at(i);
+    if (filterOperation->getOperationType() == FilterOperation::REFERENCE) {
+      ReferenceFilterOperation* referenceFilter =
+          static_cast<ReferenceFilterOperation*>(filterOperation.get());
+
+      WebKitCSSSVGDocumentValue* value =
+          m_pendingSVGDocuments.get(referenceFilter);
+      if (!value)
+        continue;
+      CachedSVGDocument* cachedDocument = value->load(cachedResourceLoader);
+      if (!cachedDocument)
+        continue;
+
+      // Stash the CachedSVGDocument on the reference filter.
+      referenceFilter->setData(cachedDocument);
+    }
+  }
+  m_pendingSVGDocuments.clear();
+}
+#endif
+
 #if ENABLE(CSS_SHADERS)
 StyleShader* StyleResolver::styleShader(CSSValue* value) {
   if (value->isWebKitCSSShaderValue())
@@ -6155,6 +6172,33 @@ bool StyleResolver::createFilterOperations(CSSValue* inValue,
       continue;
     }
 #endif
+    if (operationType == FilterOperation::REFERENCE) {
+#if ENABLE(SVG)
+      if (filterValue->length() != 1)
+        continue;
+      CSSValue* argument = filterValue->itemWithoutBoundsCheck(0);
+
+      if (!argument->isWebKitCSSSVGDocumentValue())
+        continue;
+
+      WebKitCSSSVGDocumentValue* svgDocumentValue =
+          static_cast<WebKitCSSSVGDocumentValue*>(argument);
+      KURL url = m_element->document()->completeURL(svgDocumentValue->url());
+
+      RefPtr<ReferenceFilterOperation> operation =
+          ReferenceFilterOperation::create(
+              svgDocumentValue->url(), url.fragmentIdentifier(), operationType);
+      if (SVGURIReference::isExternalURIReference(svgDocumentValue->url(),
+                                                  m_element->document())) {
+        if (!svgDocumentValue->loadRequested())
+          m_pendingSVGDocuments.set(operation.get(), svgDocumentValue);
+        else
+          operation->setData(svgDocumentValue->cachedSVGDocument());
+      }
+      operations.operations().append(operation);
+#endif
+      continue;
+    }
 
     // Check that all parameters are primitive values, with the
     // exception of drop shadow which has a ShadowValue parameter.
@@ -6175,12 +6219,6 @@ bool StyleResolver::createFilterOperations(CSSValue* inValue,
                                     filterValue->itemWithoutBoundsCheck(0))
                               : 0;
     switch (filterValue->operationType()) {
-      case WebKitCSSFilterValue::ReferenceFilterOperation: {
-        if (firstValue)
-          operations.operations().append(ReferenceFilterOperation::create(
-              firstValue->getStringValue(), operationType));
-        break;
-      }
       case WebKitCSSFilterValue::GrayscaleFilterOperation:
       case WebKitCSSFilterValue::SepiaFilterOperation:
       case WebKitCSSFilterValue::SaturateFilterOperation: {
@@ -6402,6 +6440,21 @@ void StyleResolver::loadPendingImages() {
   }
 
   m_pendingImageProperties.clear();
+}
+
+void StyleResolver::loadPendingResources() {
+  // Start loading images referenced by this style.
+  loadPendingImages();
+
+#if ENABLE(CSS_SHADERS)
+  // Start loading the shaders referenced by this style.
+  loadPendingShaders();
+#endif
+
+#if ENABLE(CSS_FILTERS) && ENABLE(SVG)
+  // Start loading the SVG Documents referenced by this style.
+  loadPendingSVGDocuments();
+#endif
 }
 
 }  // namespace WebCore

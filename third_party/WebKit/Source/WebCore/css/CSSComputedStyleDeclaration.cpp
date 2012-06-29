@@ -736,7 +736,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::valueForFilter(
         filterValue = WebKitCSSFilterValue::create(
             WebKitCSSFilterValue::ReferenceFilterOperation);
         filterValue->append(cssValuePool().createValue(
-            referenceOperation->reference(), CSSPrimitiveValue::CSS_STRING));
+            referenceOperation->url(), CSSPrimitiveValue::CSS_STRING));
         break;
       }
       case FilterOperation::GRAYSCALE: {
