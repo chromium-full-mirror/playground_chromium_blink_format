@@ -53,6 +53,8 @@ class CharacterData : public Node {
                             unsigned dataLength,
                             unsigned lengthLimit);
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const;
+
  protected:
   CharacterData(Document* document, const String& text, ConstructionType type)
       : Node(document, type), m_data(!text.isNull() ? text : emptyString()) {
