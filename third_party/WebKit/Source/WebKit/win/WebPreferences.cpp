@@ -256,6 +256,8 @@ void WebPreferences::initializeDefaultSettings() {
       kCFBooleanTrue);
   CFDictionaryAddValue(defaults, CFSTR(WebKitPluginsEnabledPreferenceKey),
                        kCFBooleanTrue);
+  CFDictionaryAddValue(defaults, CFSTR(WebKitCSSRegionsEnabledPreferenceKey),
+                       kCFBooleanTrue);
   CFDictionaryAddValue(defaults, CFSTR(WebKitDatabasesEnabledPreferenceKey),
                        kCFBooleanTrue);
   CFDictionaryAddValue(defaults, CFSTR(WebKitLocalStorageEnabledPreferenceKey),
@@ -983,6 +985,18 @@ HRESULT STDMETHODCALLTYPE WebPreferences::arePlugInsEnabled(
 HRESULT STDMETHODCALLTYPE WebPreferences::setPlugInsEnabled(
     /* [in] */ BOOL enabled) {
   setBoolValue(CFSTR(WebKitPluginsEnabledPreferenceKey), enabled);
+  return S_OK;
+}
+
+HRESULT STDMETHODCALLTYPE WebPreferences::isCSSRegionsEnabled(
+    /* [retval][out] */ BOOL* enabled) {
+  *enabled = boolValueForKey(CFSTR(WebKitCSSRegionsEnabledPreferenceKey));
+  return S_OK;
+}
+
+HRESULT STDMETHODCALLTYPE WebPreferences::setCSSRegionsEnabled(
+    /* [in] */ BOOL enabled) {
+  setBoolValue(CFSTR(WebKitCSSRegionsEnabledPreferenceKey), enabled);
   return S_OK;
 }
 
