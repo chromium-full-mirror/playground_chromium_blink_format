@@ -319,7 +319,7 @@ void ElementAttributeData::replaceAttribute(size_t index,
 }
 
 PassRefPtr<Attr> ElementAttributeData::getAttributeNode(
-    const AtomicString& name,
+    const String& name,
     bool shouldIgnoreAttributeCase,
     Element* element) const {
   ASSERT(element);
