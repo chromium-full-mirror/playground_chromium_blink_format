@@ -60,6 +60,7 @@ class BLACKBERRY_EXPORT BackingStore {
   bool isScrollingOrZooming() const;
   void setScrollingOrZooming(bool);
 
+  void blitVisibleContents();
   void blitContents(const BlackBerry::Platform::IntRect& dstRect,
                     const BlackBerry::Platform::IntRect& contents);
   void repaint(int x,
