@@ -431,8 +431,8 @@ void ResourceLoader::didReceiveData(ResourceHandle*,
                                     int length,
                                     int encodedDataLength) {
   InspectorInstrumentationCookie cookie =
-      InspectorInstrumentation::willReceiveResourceData(m_frame.get(),
-                                                        identifier());
+      InspectorInstrumentation::willReceiveResourceData(
+          m_frame.get(), identifier(), encodedDataLength);
   didReceiveData(data, length, encodedDataLength, false);
   InspectorInstrumentation::didReceiveResourceData(cookie);
 }

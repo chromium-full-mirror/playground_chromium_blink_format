@@ -144,7 +144,7 @@ class InspectorTimelineAgent
                                 bool didFail,
                                 double finishTime,
                                 Frame*);
-  void willReceiveResourceData(unsigned long identifier, Frame*);
+  void willReceiveResourceData(unsigned long identifier, Frame*, int length);
   void didReceiveResourceData();
 
   void didRequestAnimationFrame(int callbackId, Frame*);

@@ -209,9 +209,8 @@ class InspectorInstrumentation {
   static void didLoadResourceFromMemoryCache(Page*,
                                              DocumentLoader*,
                                              CachedResource*);
-  static InspectorInstrumentationCookie willReceiveResourceData(
-      Frame*,
-      unsigned long identifier);
+  static InspectorInstrumentationCookie
+  willReceiveResourceData(Frame*, unsigned long identifier, int length);
   static void didReceiveResourceData(const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willReceiveResourceResponse(
       Frame*,
@@ -567,7 +566,8 @@ class InspectorInstrumentation {
   static InspectorInstrumentationCookie willReceiveResourceDataImpl(
       InstrumentingAgents*,
       unsigned long identifier,
-      Frame*);
+      Frame*,
+      int length);
   static void didReceiveResourceDataImpl(const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willReceiveResourceResponseImpl(
       InstrumentingAgents*,
@@ -1473,12 +1473,14 @@ inline void InspectorInstrumentation::didLoadResourceFromMemoryCache(
 
 inline InspectorInstrumentationCookie
 InspectorInstrumentation::willReceiveResourceData(Frame* frame,
-                                                  unsigned long identifier) {
+                                                  unsigned long identifier,
+                                                  int length) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
-    return willReceiveResourceDataImpl(instrumentingAgents, identifier, frame);
+    return willReceiveResourceDataImpl(instrumentingAgents, identifier, frame,
+                                       length);
 #endif
   return InspectorInstrumentationCookie();
 }

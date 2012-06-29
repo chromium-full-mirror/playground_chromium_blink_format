@@ -87,7 +87,8 @@ class TimelineRecordFactory {
       const ResourceResponse&);
 
   static PassRefPtr<InspectorObject> createReceiveResourceData(
-      const String& requestId);
+      const String& requestId,
+      int length);
 
   static PassRefPtr<InspectorObject> createResourceFinishData(
       const String& requestId,

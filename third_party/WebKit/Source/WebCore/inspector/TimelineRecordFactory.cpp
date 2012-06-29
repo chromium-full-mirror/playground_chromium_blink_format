@@ -175,9 +175,11 @@ PassRefPtr<InspectorObject> TimelineRecordFactory::createResourceFinishData(
 }
 
 PassRefPtr<InspectorObject> TimelineRecordFactory::createReceiveResourceData(
-    const String& requestId) {
+    const String& requestId,
+    int length) {
   RefPtr<InspectorObject> data = InspectorObject::create();
   data->setString("requestId", requestId);
+  data->setNumber("encodedDataLength", length);
   return data.release();
 }
 
