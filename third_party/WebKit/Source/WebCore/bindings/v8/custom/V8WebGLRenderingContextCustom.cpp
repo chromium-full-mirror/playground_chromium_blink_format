@@ -123,20 +123,20 @@ static v8::Handle<v8::Value> toV8Object(const WebGLGetInfo& info,
       const Vector<bool>& value = info.getBoolArray();
       v8::Local<v8::Array> array = v8::Array::New(value.size());
       for (size_t ii = 0; ii < value.size(); ++ii)
-        array->Set(v8::Integer::New(ii), v8::Boolean::New(value[ii]));
+        array->Set(v8Integer(ii, isolate), v8::Boolean::New(value[ii]));
       return array;
     }
     case WebGLGetInfo::kTypeFloat:
       return v8::Number::New(info.getFloat());
     case WebGLGetInfo::kTypeInt:
-      return v8::Integer::New(info.getInt());
+      return v8Integer(info.getInt(), isolate);
     case WebGLGetInfo::kTypeNull:
       return v8::Null(isolate);
     case WebGLGetInfo::kTypeString:
       return v8::String::New(fromWebCoreString(info.getString()),
                              info.getString().length());
     case WebGLGetInfo::kTypeUnsignedInt:
-      return v8::Integer::NewFromUnsigned(info.getUnsignedInt());
+      return v8UnsignedInteger(info.getUnsignedInt(), isolate);
     case WebGLGetInfo::kTypeWebGLBuffer:
       return toV8(info.getWebGLBuffer(), isolate);
     case WebGLGetInfo::kTypeWebGLFloatArray:
@@ -300,7 +300,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getAttachedShadersCallback(
     return v8::Null(args.GetIsolate());
   v8::Local<v8::Array> array = v8::Array::New(shaders.size());
   for (size_t ii = 0; ii < shaders.size(); ++ii)
-    array->Set(v8::Integer::New(ii),
+    array->Set(v8Integer(ii, args.GetIsolate()),
                toV8(shaders[ii].get(), args.GetIsolate()));
   return array;
 }
@@ -425,7 +425,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getSupportedExtensionsCallback(
   v8::Local<v8::Array> array = v8::Array::New(value.size());
   for (size_t ii = 0; ii < value.size(); ++ii)
     array->Set(
-        v8::Integer::New(ii),
+        v8Integer(ii, args.GetIsolate()),
         v8::String::New(fromWebCoreString(value[ii]), value[ii].length()));
   return array;
 }

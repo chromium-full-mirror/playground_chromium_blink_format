@@ -52,7 +52,7 @@ v8::Handle<v8::Value> V8HTMLInputElement::selectionStartAccessorGetter(
         info.GetIsolate());
 
   int v = imp->selectionStart();
-  return v8::Integer::New(v);
+  return v8Integer(v, info.GetIsolate());
 }
 
 void V8HTMLInputElement::selectionStartAccessorSetter(
@@ -87,7 +87,7 @@ v8::Handle<v8::Value> V8HTMLInputElement::selectionEndAccessorGetter(
         info.GetIsolate());
 
   int v = imp->selectionEnd();
-  return v8::Integer::New(v);
+  return v8Integer(v, info.GetIsolate());
 }
 
 void V8HTMLInputElement::selectionEndAccessorSetter(

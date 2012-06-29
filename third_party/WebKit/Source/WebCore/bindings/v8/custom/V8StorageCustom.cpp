@@ -47,7 +47,8 @@ v8::Handle<v8::Array> V8Storage::namedPropertyEnumerator(
     String key = storage->key(i);
     ASSERT(!key.isNull());
     String val = storage->getItem(key);
-    properties->Set(v8::Integer::New(i), v8String(key, info.GetIsolate()));
+    properties->Set(v8Integer(i, info.GetIsolate()),
+                    v8String(key, info.GetIsolate()));
   }
 
   return properties;
@@ -68,7 +69,7 @@ v8::Handle<v8::Value> V8Storage::indexedPropertyGetter(
     uint32_t index,
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.Storage.IndexedPropertyGetter");
-  v8::Local<v8::Integer> indexV8 = v8::Integer::New(index);
+  v8::Handle<v8::Integer> indexV8 = v8Integer(index, info.GetIsolate());
   return storageGetter(indexV8->ToString(), info);
 }
 
@@ -90,7 +91,7 @@ v8::Handle<v8::Integer> V8Storage::namedPropertyQuery(
   String name = toWebCoreString(v8Name);
 
   if (name != "length" && storage->contains(name))
-    return v8::Integer::New(v8::None);
+    return v8Integer(0, info.GetIsolate());
 
   return v8::Handle<v8::Integer>();
 }
@@ -123,7 +124,7 @@ v8::Handle<v8::Value> V8Storage::indexedPropertySetter(
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.Storage.NamedPropertyGetter");
-  v8::Local<v8::Integer> indexV8 = v8::Integer::New(index);
+  v8::Handle<v8::Integer> indexV8 = v8Integer(index, info.GetIsolate());
   return storageSetter(indexV8->ToString(), value, info);
 }
 
@@ -152,7 +153,7 @@ v8::Handle<v8::Boolean> V8Storage::indexedPropertyDeleter(
     uint32_t index,
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.Storage.IndexedPropertyDeleter");
-  v8::Local<v8::Integer> indexV8 = v8::Integer::New(index);
+  v8::Handle<v8::Integer> indexV8 = v8Integer(index, info.GetIsolate());
   return storageDeleter(indexV8->ToString(), info);
 }
 

@@ -90,7 +90,7 @@ v8::Handle<v8::Value> SetTimeoutOrInterval(const v8::Arguments& args,
   } else
     return v8::Undefined();
 
-  return v8::Integer::New(timerId);
+  return v8Integer(timerId, args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8WorkerContext::importScriptsCallback(
