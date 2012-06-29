@@ -784,7 +784,6 @@ String htmlSelectMultipleItems(size_t count) {
 
 String imageTitle(const String& filename, const IntSize& size) {
 #if USE(CF)
-#if !defined(BUILDING_ON_LEOPARD)
   RetainPtr<CFStringRef> filenameCFString(AdoptCF, filename.createCFString());
   RetainPtr<CFLocaleRef> locale(AdoptCF, CFLocaleCopyCurrent());
   RetainPtr<CFNumberFormatterRef> formatter(
@@ -810,14 +809,6 @@ String imageTitle(const String& filename, const IntSize& size) {
                     "window title for a standalone image (uses multiplication "
                     "symbol, not x)"),
       filenameCFString.get(), widthString.get(), heightString.get());
-#else
-  RetainPtr<CFStringRef> filenameCFString(AdoptCF, filename.createCFString());
-  return formatLocalizedString(
-      WEB_UI_STRING("%@ %d×%d pixels",
-                    "window title for a standalone image (uses multiplication "
-                    "symbol, not x)"),
-      filenameCFString.get(), size.width(), size.height());
-#endif
 #else
   return formatLocalizedString(
              WEB_UI_STRING("<filename> %d×%d pixels",
