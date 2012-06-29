@@ -132,17 +132,17 @@ void PropertySetCSSStyleDeclaration::deref() {
 }
 
 unsigned PropertySetCSSStyleDeclaration::length() const {
-  return m_propertySet->propertyCount();
+  return propertySet()->propertyCount();
 }
 
 String PropertySetCSSStyleDeclaration::item(unsigned i) const {
-  if (i >= m_propertySet->propertyCount())
+  if (i >= propertySet()->propertyCount())
     return "";
-  return getPropertyName(m_propertySet->propertyAt(i).id());
+  return getPropertyName(propertySet()->propertyAt(i).id());
 }
 
 String PropertySetCSSStyleDeclaration::cssText() const {
-  return m_propertySet->asText();
+  return propertySet()->asText();
 }
 
 void PropertySetCSSStyleDeclaration::setCssText(const String& text,
@@ -154,7 +154,7 @@ void PropertySetCSSStyleDeclaration::setCssText(const String& text,
 
   ec = 0;
   // FIXME: Detect syntax errors and set ec.
-  m_propertySet->parseDeclaration(text, contextStyleSheet());
+  ensureMutablePropertySet()->parseDeclaration(text, contextStyleSheet());
 
   didMutate(PropertyChanged);
 
@@ -169,7 +169,7 @@ PassRefPtr<CSSValue> PropertySetCSSStyleDeclaration::getPropertyCSSValue(
   if (!propertyID)
     return 0;
   return cloneAndCacheForCSSOM(
-      m_propertySet->getPropertyCSSValue(propertyID).get());
+      propertySet()->getPropertyCSSValue(propertyID).get());
 }
 
 String PropertySetCSSStyleDeclaration::getPropertyValue(
@@ -177,7 +177,7 @@ String PropertySetCSSStyleDeclaration::getPropertyValue(
   CSSPropertyID propertyID = cssPropertyID(propertyName);
   if (!propertyID)
     return String();
-  return m_propertySet->getPropertyValue(propertyID);
+  return propertySet()->getPropertyValue(propertyID);
 }
 
 String PropertySetCSSStyleDeclaration::getPropertyPriority(
@@ -185,7 +185,7 @@ String PropertySetCSSStyleDeclaration::getPropertyPriority(
   CSSPropertyID propertyID = cssPropertyID(propertyName);
   if (!propertyID)
     return String();
-  return m_propertySet->propertyIsImportant(propertyID) ? "important" : "";
+  return propertySet()->propertyIsImportant(propertyID) ? "important" : "";
 }
 
 String PropertySetCSSStyleDeclaration::getPropertyShorthand(
@@ -193,7 +193,7 @@ String PropertySetCSSStyleDeclaration::getPropertyShorthand(
   CSSPropertyID propertyID = cssPropertyID(propertyName);
   if (!propertyID)
     return String();
-  CSSPropertyID shorthandID = m_propertySet->getPropertyShorthand(propertyID);
+  CSSPropertyID shorthandID = propertySet()->getPropertyShorthand(propertyID);
   if (!shorthandID)
     return String();
   return getPropertyName(shorthandID);
@@ -204,7 +204,7 @@ bool PropertySetCSSStyleDeclaration::isPropertyImplicit(
   CSSPropertyID propertyID = cssPropertyID(propertyName);
   if (!propertyID)
     return false;
-  return m_propertySet->isPropertyImplicit(propertyID);
+  return propertySet()->isPropertyImplicit(propertyID);
 }
 
 void PropertySetCSSStyleDeclaration::setProperty(const String& propertyName,
@@ -223,8 +223,8 @@ void PropertySetCSSStyleDeclaration::setProperty(const String& propertyName,
   willMutate();
 
   ec = 0;
-  bool changed = m_propertySet->setProperty(propertyID, value, important,
-                                            contextStyleSheet());
+  bool changed = ensureMutablePropertySet()->setProperty(
+      propertyID, value, important, contextStyleSheet());
 
   didMutate(changed ? PropertyChanged : NoChanges);
 
@@ -252,7 +252,8 @@ String PropertySetCSSStyleDeclaration::removeProperty(
 
   ec = 0;
   String result;
-  bool changed = m_propertySet->removeProperty(propertyID, &result);
+  bool changed =
+      ensureMutablePropertySet()->removeProperty(propertyID, &result);
 
   didMutate(changed ? PropertyChanged : NoChanges);
 
@@ -267,12 +268,12 @@ String PropertySetCSSStyleDeclaration::removeProperty(
 PassRefPtr<CSSValue>
 PropertySetCSSStyleDeclaration::getPropertyCSSValueInternal(
     CSSPropertyID propertyID) {
-  return m_propertySet->getPropertyCSSValue(propertyID);
+  return propertySet()->getPropertyCSSValue(propertyID);
 }
 
 String PropertySetCSSStyleDeclaration::getPropertyValueInternal(
     CSSPropertyID propertyID) {
-  return m_propertySet->getPropertyValue(propertyID);
+  return propertySet()->getPropertyValue(propertyID);
 }
 
 void PropertySetCSSStyleDeclaration::setPropertyInternal(
@@ -286,8 +287,8 @@ void PropertySetCSSStyleDeclaration::setPropertyInternal(
   willMutate();
 
   ec = 0;
-  bool changed = m_propertySet->setProperty(propertyID, value, important,
-                                            contextStyleSheet());
+  bool changed = ensureMutablePropertySet()->setProperty(
+      propertyID, value, important, contextStyleSheet());
 
   didMutate(changed ? PropertyChanged : NoChanges);
 
@@ -324,16 +325,16 @@ StyleSheetContents* PropertySetCSSStyleDeclaration::contextStyleSheet() const {
 }
 
 PassRefPtr<StylePropertySet> PropertySetCSSStyleDeclaration::copy() const {
-  return m_propertySet->copy();
+  return propertySet()->copy();
 }
 
 PassRefPtr<StylePropertySet> PropertySetCSSStyleDeclaration::makeMutable() {
-  return m_propertySet;
+  return ensureMutablePropertySet();
 }
 
 bool PropertySetCSSStyleDeclaration::cssPropertyMatches(
     const CSSProperty* property) const {
-  return m_propertySet->propertyMatches(property);
+  return propertySet()->propertyMatches(property);
 }
 
 StyleRuleCSSStyleDeclaration::StyleRuleCSSStyleDeclaration(
@@ -385,21 +386,39 @@ void StyleRuleCSSStyleDeclaration::reattach(StylePropertySet* propertySet) {
   m_propertySet->ref();
 }
 
+InlineCSSStyleDeclaration::InlineCSSStyleDeclaration(
+    StyledElement* parentElement)
+    : PropertySetCSSStyleDeclaration(
+          const_cast<StylePropertySet*>(parentElement->inlineStyle())),
+      m_parentElement(parentElement) {}
+
+void InlineCSSStyleDeclaration::ref() {
+  m_parentElement->ref();
+}
+
+void InlineCSSStyleDeclaration::deref() {
+  m_parentElement->deref();
+}
+
 void InlineCSSStyleDeclaration::didMutate(MutationType type) {
   if (type == NoChanges)
     return;
 
   m_cssomCSSValueClones.clear();
 
-  if (!m_parentElement)
-    return;
   m_parentElement->setNeedsStyleRecalc(InlineStyleChange);
   m_parentElement->invalidateStyleAttribute();
   StyleAttributeMutationScope(this).didInvalidateStyleAttr();
 }
 
 CSSStyleSheet* InlineCSSStyleDeclaration::parentStyleSheet() const {
-  return m_parentElement ? m_parentElement->document()->elementSheet() : 0;
+  return m_parentElement->document()->elementSheet();
+}
+
+StylePropertySet* InlineCSSStyleDeclaration::ensureMutablePropertySet() {
+  ASSERT(m_propertySet);
+  ASSERT(m_propertySet == m_parentElement->inlineStyle());
+  return m_propertySet;
 }
 
 }  // namespace WebCore
