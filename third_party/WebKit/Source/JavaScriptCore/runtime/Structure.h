@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008, 2009 Apple Inc. All rights reserved.
+ * Copyright (C) 2008, 2009, 2012 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -126,8 +126,21 @@ class Structure : public JSCell {
   bool isFrozen(JSGlobalData&);
   bool isExtensible() const { return !m_preventExtensions; }
   bool didTransition() const { return m_didTransition; }
-  bool shouldGrowPropertyStorage() {
-    return propertyStorageCapacity() == propertyStorageSize();
+  bool putWillGrowPropertyStorage() {
+    ASSERT(propertyStorageCapacity() >= propertyStorageSize());
+
+    if (!m_propertyTable) {
+      unsigned currentSize = static_cast<unsigned>(m_offset + 1);
+      ASSERT(propertyStorageCapacity() >= currentSize);
+      return currentSize == propertyStorageCapacity();
+    }
+
+    ASSERT(propertyStorageCapacity() >= m_propertyTable->propertyStorageSize());
+    if (m_propertyTable->hasDeletedOffset())
+      return false;
+
+    ASSERT(propertyStorageCapacity() >= m_propertyTable->size());
+    return m_propertyTable->size() == propertyStorageCapacity();
   }
   JS_EXPORT_PRIVATE size_t suggestedNewPropertyStorageSize();
 
@@ -186,6 +199,7 @@ class Structure : public JSCell {
     return (m_propertyTable ? m_propertyTable->propertyStorageSize()
                             : static_cast<unsigned>(m_offset + 1));
   }
+  size_t inlineStorageCapacity() const;
   bool isUsingInlineStorage() const;
 
   size_t get(JSGlobalData&, PropertyName);
