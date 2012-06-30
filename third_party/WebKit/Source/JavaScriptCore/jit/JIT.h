@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008, 2012 Apple Inc. All rights reserved.
+ * Copyright (C) 2008 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -599,6 +599,10 @@ class JIT : private JSInterfaceJIT {
   void emitAllocateJSFinalObject(T structure,
                                  RegisterID result,
                                  RegisterID storagePtr);
+  void emitAllocateJSFunction(FunctionExecutable*,
+                              RegisterID scopeChain,
+                              RegisterID result,
+                              RegisterID storagePtr);
   void emitAllocateJSArray(unsigned valuesRegister,
                            unsigned length,
                            RegisterID cellResult,
@@ -1045,6 +1049,8 @@ class JIT : private JSInterfaceJIT {
   void emitSlow_op_to_jsnumber(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_to_primitive(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_urshift(Instruction*, Vector<SlowCaseEntry>::iterator&);
+  void emitSlow_op_new_func(Instruction*, Vector<SlowCaseEntry>::iterator&);
+  void emitSlow_op_new_func_exp(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_new_array(Instruction*, Vector<SlowCaseEntry>::iterator&);
 
   void emitRightShift(Instruction*, bool isUnsigned);
