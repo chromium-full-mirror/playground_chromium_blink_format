@@ -449,7 +449,7 @@ class WebPagePrivate : public PageClientBlackBerry,
   // visible size.
   void setViewportSize(const WebCore::IntSize& transformedActualVisibleSize,
                        bool ensureFocusElementVisible);
-  void screenRotated();  // Helper method for setViewportSize().
+  void resizeSurfaceIfNeeded();  // Helper method for setViewportSize().
 
   void scheduleDeferrableTimer(WebCore::Timer<WebPagePrivate>*, double timeOut);
   void unscheduleAllDeferrableTimers();
@@ -666,6 +666,7 @@ class WebPagePrivate : public PageClientBlackBerry,
   bool m_suspendRootLayerCommit;
 #endif
 
+  bool m_hasPendingSurfaceSizeChange;
   int m_pendingOrientation;
 
   RefPtr<WebCore::Node> m_fullscreenVideoNode;
