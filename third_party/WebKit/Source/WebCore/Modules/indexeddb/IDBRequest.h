@@ -40,6 +40,7 @@
 #include "EventTarget.h"
 #include "IDBAny.h"
 #include "IDBCallbacks.h"
+#include "IDBCursor.h"
 
 namespace WebCore {
 
@@ -73,7 +74,8 @@ class IDBRequest : public IDBCallbacks,
 
   void markEarlyDeath();
   bool resetReadyState(IDBTransaction*);
-  void setCursorType(IDBCursorBackendInterface::CursorType);
+  void setCursorDetails(IDBCursorBackendInterface::CursorType,
+                        IDBCursor::Direction);
   void setCursor(PassRefPtr<IDBCursor>);
   void finishCursor();
   IDBAny* source();
@@ -147,6 +149,7 @@ class IDBRequest : public IDBCallbacks,
 
   // Only used if the result type will be a cursor.
   IDBCursorBackendInterface::CursorType m_cursorType;
+  IDBCursor::Direction m_cursorDirection;
   RefPtr<IDBCursor> m_cursor;
 
   EventTargetData m_eventTargetData;

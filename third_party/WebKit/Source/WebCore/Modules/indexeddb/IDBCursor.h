@@ -59,12 +59,13 @@ class IDBCursor : public RefCounted<IDBCursor> {
   static const AtomicString& directionPrev();
   static const AtomicString& directionPrevUnique();
 
-  static unsigned short stringToDirection(const String& modeString,
-                                          ExceptionCode&);
+  static IDBCursor::Direction stringToDirection(const String& modeString,
+                                                ExceptionCode&);
   static const AtomicString& directionToString(unsigned short mode,
                                                ExceptionCode&);
 
   static PassRefPtr<IDBCursor> create(PassRefPtr<IDBCursorBackendInterface>,
+                                      Direction,
                                       IDBRequest*,
                                       IDBAny* source,
                                       IDBTransaction*);
@@ -99,6 +100,7 @@ class IDBCursor : public RefCounted<IDBCursor> {
 
  protected:
   IDBCursor(PassRefPtr<IDBCursorBackendInterface>,
+            Direction,
             IDBRequest*,
             IDBAny* source,
             IDBTransaction*);
@@ -109,6 +111,7 @@ class IDBCursor : public RefCounted<IDBCursor> {
 
   RefPtr<IDBCursorBackendInterface> m_backend;
   RefPtr<IDBRequest> m_request;
+  const Direction m_direction;
   RefPtr<IDBAny> m_source;
   RefPtr<IDBTransaction> m_transaction;
   IDBTransaction::OpenCursorNotifier m_transactionNotifier;

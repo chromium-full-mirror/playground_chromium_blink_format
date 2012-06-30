@@ -35,11 +35,12 @@ namespace WebCore {
 
 PassRefPtr<IDBCursorWithValue> IDBCursorWithValue::create(
     PassRefPtr<IDBCursorBackendInterface> backend,
+    Direction direction,
     IDBRequest* request,
     IDBAny* source,
     IDBTransaction* transaction) {
   return adoptRef(
-      new IDBCursorWithValue(backend, request, source, transaction));
+      new IDBCursorWithValue(backend, direction, request, source, transaction));
 }
 
 PassRefPtr<IDBCursorWithValue> IDBCursorWithValue::fromCursor(
@@ -51,10 +52,11 @@ PassRefPtr<IDBCursorWithValue> IDBCursorWithValue::fromCursor(
 
 IDBCursorWithValue::IDBCursorWithValue(
     PassRefPtr<IDBCursorBackendInterface> backend,
+    Direction direction,
     IDBRequest* request,
     IDBAny* source,
     IDBTransaction* transaction)
-    : IDBCursor(backend, request, source, transaction) {}
+    : IDBCursor(backend, direction, request, source, transaction) {}
 
 IDBCursorWithValue::~IDBCursorWithValue() {}
 

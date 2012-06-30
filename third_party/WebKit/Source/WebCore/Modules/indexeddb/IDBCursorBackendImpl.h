@@ -57,7 +57,6 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
   }
   virtual ~IDBCursorBackendImpl();
 
-  virtual unsigned short direction() const;
   virtual PassRefPtr<IDBKey> key() const;
   virtual PassRefPtr<IDBKey> primaryKey() const;
   virtual PassRefPtr<SerializedScriptValue> value() const;

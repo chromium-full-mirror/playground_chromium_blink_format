@@ -36,6 +36,7 @@ class IDBCursorWithValue : public IDBCursor {
  public:
   static PassRefPtr<IDBCursorWithValue> create(
       PassRefPtr<IDBCursorBackendInterface>,
+      Direction,
       IDBRequest*,
       IDBAny* source,
       IDBTransaction*);
@@ -52,6 +53,7 @@ class IDBCursorWithValue : public IDBCursor {
 
  private:
   IDBCursorWithValue(PassRefPtr<IDBCursorBackendInterface>,
+                     Direction,
                      IDBRequest*,
                      IDBAny* source,
                      IDBTransaction*);
