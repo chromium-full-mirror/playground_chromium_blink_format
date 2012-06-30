@@ -33,11 +33,13 @@
 #include "GraphicsContext.h"
 #include "IntRect.h"
 #include "skia/ext/platform_canvas.h"
+#include <public/WebFloatRect.h>
 #include <public/WebRect.h>
 
 #include <gtest/gtest.h>
 
 using WebKit::WebRect;
+using WebKit::WebFloatRect;
 using namespace WebCore;
 
 namespace {
@@ -127,9 +129,9 @@ TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
 
   OpaqueRectTrackingContentLayerDelegate delegate(&painter);
 
-  WebRect opaqueRect;
+  WebFloatRect opaqueRect;
   delegate.paintContents(skCanvas(), canvasRect(), opaqueRect);
-  EXPECT_EQ_RECT(WebRect(0, 0, 400, 400), opaqueRect);
+  EXPECT_EQ_RECT(WebFloatRect(0, 0, 400, 400), opaqueRect);
 }
 
 TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
@@ -138,9 +140,9 @@ TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
   TestLayerPainterChromium painter(fillAlpha);
   OpaqueRectTrackingContentLayerDelegate delegate(&painter);
 
-  WebRect opaqueRect;
+  WebFloatRect opaqueRect;
   delegate.paintContents(skCanvas(), canvasRect(), opaqueRect);
-  EXPECT_EQ_RECT(WebRect(0, 0, 0, 0), opaqueRect);
+  EXPECT_EQ_RECT(WebFloatRect(0, 0, 0, 0), opaqueRect);
 }
 
 TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
@@ -151,9 +153,9 @@ TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
 
   delegate.setOpaque(true);
 
-  WebRect opaqueRect;
+  WebFloatRect opaqueRect;
   delegate.paintContents(skCanvas(), canvasRect(), opaqueRect);
-  EXPECT_EQ_RECT(WebRect(0, 0, 0, 0), opaqueRect);
+  EXPECT_EQ_RECT(WebFloatRect(0, 0, 0, 0), opaqueRect);
 }
 
 TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
@@ -164,9 +166,9 @@ TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
 
   delegate.setOpaque(true);
 
-  WebRect opaqueRect;
+  WebFloatRect opaqueRect;
   delegate.paintContents(skCanvas(), canvasRect(), opaqueRect);
-  EXPECT_EQ_RECT(WebRect(0, 0, 0, 0), opaqueRect);
+  EXPECT_EQ_RECT(WebFloatRect(0, 0, 0, 0), opaqueRect);
 }
 
 TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
@@ -176,10 +178,10 @@ TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
   TestLayerPainterChromium painter(fillPartial);
   OpaqueRectTrackingContentLayerDelegate delegate(&painter);
 
-  WebRect opaqueRect;
+  WebFloatRect opaqueRect;
   delegate.paintContents(skCanvas(), canvasRect(), opaqueRect);
-  EXPECT_EQ_RECT(WebRect(partialRect.x(), partialRect.y(), partialRect.width(),
-                         partialRect.height()),
+  EXPECT_EQ_RECT(WebFloatRect(partialRect.x(), partialRect.y(),
+                              partialRect.width(), partialRect.height()),
                  opaqueRect);
 }
 
@@ -190,11 +192,11 @@ TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
   TestLayerPainterChromium painter(fillPartial);
   OpaqueRectTrackingContentLayerDelegate delegate(&painter);
 
-  WebRect opaqueRect;
+  WebFloatRect opaqueRect;
   WebRect contentRect(11, 12, 389, 388);
   delegate.paintContents(skCanvas(), contentRect, opaqueRect);
-  EXPECT_EQ_RECT(WebRect(partialRect.x(), partialRect.y(), partialRect.width(),
-                         partialRect.height()),
+  EXPECT_EQ_RECT(WebFloatRect(partialRect.x(), partialRect.y(),
+                              partialRect.width(), partialRect.height()),
                  opaqueRect);
 }
 

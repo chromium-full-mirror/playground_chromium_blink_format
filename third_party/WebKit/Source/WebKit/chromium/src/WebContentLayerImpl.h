@@ -45,7 +45,7 @@ class WebContentLayerImpl : public WebCore::ContentLayerChromium,
   // ContentLayerDelegate implementation.
   virtual void paintContents(SkCanvas*,
                              const WebCore::IntRect& clip,
-                             WebCore::IntRect& opaque);
+                             WebCore::FloatRect& opaque) OVERRIDE;
 
   WebContentLayerClient* m_contentClient;
   bool m_drawsContent;

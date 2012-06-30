@@ -123,7 +123,7 @@ class ScrollbarBackgroundPainter : public LayerPainterChromium {
 
   virtual void paint(SkCanvas* canvas,
                      const IntRect& contentRect,
-                     IntRect&) OVERRIDE {
+                     FloatRect&) OVERRIDE {
     PlatformContextSkia platformContext(canvas);
     platformContext.setDrawingToImageBuffer(true);
     GraphicsContext context(&platformContext);
@@ -187,7 +187,7 @@ class ScrollbarThumbPainter : public LayerPainterChromium {
 
   virtual void paint(SkCanvas* canvas,
                      const IntRect& contentRect,
-                     IntRect& opaque) OVERRIDE {
+                     FloatRect& opaque) OVERRIDE {
     PlatformContextSkia platformContext(canvas);
     platformContext.setDrawingToImageBuffer(true);
     GraphicsContext context(&platformContext);

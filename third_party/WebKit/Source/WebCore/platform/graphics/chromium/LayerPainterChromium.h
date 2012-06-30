@@ -32,6 +32,7 @@ class SkCanvas;
 
 namespace WebCore {
 
+class FloatRect;
 class IntRect;
 
 class LayerPainterChromium {
@@ -39,7 +40,7 @@ class LayerPainterChromium {
   virtual ~LayerPainterChromium() {}
   virtual void paint(SkCanvas*,
                      const IntRect& contentRect,
-                     IntRect& opaque) = 0;
+                     FloatRect& opaque) = 0;
 };
 
 }  // namespace WebCore

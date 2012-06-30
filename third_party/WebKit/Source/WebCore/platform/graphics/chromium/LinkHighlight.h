@@ -52,7 +52,7 @@ class LinkHighlight : public RefCounted<LinkHighlight>,
   // ContentLayerDelegate implementation.
   virtual void paintContents(SkCanvas*,
                              const IntRect& clipRect,
-                             IntRect& opaque) OVERRIDE;
+                             FloatRect& opaque) OVERRIDE;
 
   // CCLayerAnimationDelegate implementation.
   virtual void notifyAnimationStarted(double time) OVERRIDE;

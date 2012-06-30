@@ -1716,7 +1716,9 @@ class TrackingLayerPainter : public LayerPainterChromium {
     return adoptPtr(new TrackingLayerPainter());
   }
 
-  virtual void paint(SkCanvas*, const IntRect& contentRect, IntRect&) {
+  virtual void paint(SkCanvas*,
+                     const IntRect& contentRect,
+                     FloatRect&) OVERRIDE {
     m_paintedRect = contentRect;
   }
 
