@@ -1384,8 +1384,6 @@ void RenderFlexibleBox::applyStretchAlignmentToChild(
     LayoutUnit stretchedLogicalHeight =
         child->logicalHeight() +
         availableAlignmentSpaceForChild(lineCrossAxisExtent, child);
-    if (stretchedLogicalHeight < logicalHeightBefore)
-      return;
 
     child->setLogicalHeight(stretchedLogicalHeight);
     child->computeLogicalHeight();
