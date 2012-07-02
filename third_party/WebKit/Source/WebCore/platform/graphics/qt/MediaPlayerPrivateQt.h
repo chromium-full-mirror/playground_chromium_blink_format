@@ -31,7 +31,7 @@ class QGraphicsVideoItem;
 class QGraphicsScene;
 QT_END_NAMESPACE
 
-#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+#if USE(ACCELERATED_COMPOSITING)
 #include "TextureMapper.h"
 #endif
 
@@ -39,7 +39,7 @@ namespace WebCore {
 
 class MediaPlayerPrivateQt : public QObject,
                              public MediaPlayerPrivateInterface
-#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+#if USE(ACCELERATED_COMPOSITING)
                              ,
                              public TextureMapperPlatformLayer
 #endif
@@ -105,7 +105,6 @@ class MediaPlayerPrivateQt : public QObject,
   bool supportsFullscreen() const { return true; }
 
 #if USE(ACCELERATED_COMPOSITING)
-#if USE(TEXTURE_MAPPER)
   // whether accelerated rendering is supported by the media engine for the
   // current media.
   virtual bool supportsAcceleratedRendering() const { return false; }
@@ -120,11 +119,6 @@ class MediaPlayerPrivateQt : public QObject,
                                     const TransformationMatrix&,
                                     float opacity,
                                     BitmapTexture* mask) const;
-#else
-  virtual bool supportsAcceleratedRendering() const { return false; }
-  virtual void acceleratedRenderingStateChanged() {}
-  virtual PlatformLayer* platformLayer() const { return 0; }
-#endif
 #endif
 
   virtual PlatformMedia platformMedia() const;

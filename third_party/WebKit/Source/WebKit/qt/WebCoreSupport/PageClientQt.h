@@ -43,7 +43,7 @@
 
 namespace WebCore {
 
-#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+#if USE(ACCELERATED_COMPOSITING)
 class TextureMapperLayerClientQt {
  public:
   TextureMapperLayerClientQt(QWebFrame*, GraphicsLayer*);
@@ -63,7 +63,7 @@ class PageClientQWidget : public QWebPageClient {
   PageClientQWidget(QWidget* newView, QWebPage* newPage)
       : view(newView),
         page(newPage)
-#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+#if USE(ACCELERATED_COMPOSITING)
         ,
         syncTimer(this, &PageClientQWidget::syncLayers)
 #endif
@@ -108,19 +108,19 @@ class PageClientQWidget : public QWebPageClient {
   QWidget* view;
   QWebPage* page;
 
-#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+#if USE(ACCELERATED_COMPOSITING)
   virtual void setRootGraphicsLayer(GraphicsLayer*);
   virtual void markForSync(bool scheduleSync);
   void syncLayers(Timer<PageClientQWidget>*);
 #endif
 
-#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+#if USE(ACCELERATED_COMPOSITING)
   virtual bool allowsAcceleratedCompositing() const { return true; }
 #else
   virtual bool allowsAcceleratedCompositing() const { return false; }
 #endif
 
-#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+#if USE(ACCELERATED_COMPOSITING)
   Timer<PageClientQWidget> syncTimer;
   OwnPtr<TextureMapperLayerClientQt> TextureMapperLayerClient;
 #endif
@@ -212,8 +212,6 @@ class PageClientQGraphicsWidget : public QWebPageClient {
                                                PlatformGraphicsSurface3D*);
 #endif
 
-  void createOrDeleteOverlay();
-
 #if USE(TILED_BACKING_STORE)
   void updateTiledBackingStoreScale();
   virtual QRectF graphicsItemVisibleRect() const;
@@ -236,11 +234,7 @@ class PageClientQGraphicsWidget : public QWebPageClient {
   bool viewResizesToContents;
 
 #if USE(ACCELERATED_COMPOSITING)
-#if USE(TEXTURE_MAPPER)
   OwnPtr<TextureMapperLayerClientQt> TextureMapperLayerClient;
-#else
-  QPointer<QGraphicsObject> rootGraphicsLayer;
-#endif
   // we have to flush quite often, so we use a meta-method instead of
   // QTimer::singleShot for putting the event in the queue
   Timer<PageClientQGraphicsWidget> syncTimer;

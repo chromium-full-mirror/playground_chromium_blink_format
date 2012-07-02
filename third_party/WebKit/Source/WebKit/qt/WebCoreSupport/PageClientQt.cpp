@@ -66,7 +66,7 @@ static void createPlatformGraphicsContext3DFromWidget(
 }
 #endif
 
-#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+#if USE(ACCELERATED_COMPOSITING)
 #include "TextureMapper.h"
 #include "texmap/TextureMapperLayer.h"
 #endif
@@ -86,7 +86,7 @@ QWindow* QWebPageClient::ownerWindow() const {
 
 namespace WebCore {
 
-#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+#if USE(ACCELERATED_COMPOSITING)
 TextureMapperLayerClientQt::TextureMapperLayerClientQt(QWebFrame* frame,
                                                        GraphicsLayer* layer)
     : m_frame(frame), m_rootGraphicsLayer(GraphicsLayer::create(0)) {
@@ -230,14 +230,6 @@ void PageClientQWidget::createPlatformGraphicsContext3D(
 #if !defined(QT_NO_GRAPHICSVIEW)
 PageClientQGraphicsWidget::~PageClientQGraphicsWidget() {
   delete overlay;
-#if USE(ACCELERATED_COMPOSITING) && !USE(TEXTURE_MAPPER)
-  if (!rootGraphicsLayer)
-    return;
-  // we don't need to delete the root graphics layer. The lifecycle is managed
-  // in GraphicsLayerQt.cpp.
-  rootGraphicsLayer.data()->setParentItem(0);
-  view->scene()->removeItem(rootGraphicsLayer.data());
-#endif
 }
 
 void PageClientQGraphicsWidget::scroll(int dx,
@@ -249,54 +241,19 @@ void PageClientQGraphicsWidget::scroll(int dx,
 void PageClientQGraphicsWidget::update(const QRect& dirtyRect) {
   view->update(dirtyRect);
 
-  createOrDeleteOverlay();
   if (overlay)
     overlay->update(QRectF(dirtyRect));
-#if USE(ACCELERATED_COMPOSITING) && !USE(TEXTURE_MAPPER)
-  syncLayers();
-#endif
-}
-
-void PageClientQGraphicsWidget::createOrDeleteOverlay() {
-// We don't use an overlay with TextureMapper. Instead, the overlay is drawn
-// inside QWebFrame.
-#if !USE(TEXTURE_MAPPER)
-  bool useOverlay = false;
-  if (!viewResizesToContents) {
-#if USE(ACCELERATED_COMPOSITING)
-    useOverlay = useOverlay || rootGraphicsLayer;
-#endif
-#if USE(TILED_BACKING_STORE)
-    useOverlay = useOverlay ||
-                 QWebFramePrivate::core(page->mainFrame())->tiledBackingStore();
-#endif
-  }
-  if (useOverlay == !!overlay)
-    return;
-
-  if (useOverlay) {
-    overlay = new QGraphicsItemOverlay(view, page);
-    overlay->setZValue(OverlayZValue);
-  } else {
-    // Changing the overlay might be done inside paint events.
-    overlay->deleteLater();
-    overlay = 0;
-  }
-#endif  // !USE(TEXTURE_MAPPER)
 }
 
 #if USE(ACCELERATED_COMPOSITING)
 void PageClientQGraphicsWidget::syncLayers() {
-#if USE(TEXTURE_MAPPER)
   if (TextureMapperLayerClient)
     TextureMapperLayerClient->syncRootLayer();
-#endif
 
   QWebFramePrivate::core(page->mainFrame())
       ->view()
       ->syncCompositingStateIncludingSubframes();
 
-#if USE(TEXTURE_MAPPER)
   if (!TextureMapperLayerClient)
     return;
 
@@ -305,10 +262,8 @@ void PageClientQGraphicsWidget::syncLayers() {
       !syncTimer.isActive())
     syncTimer.startOneShot(1.0 / 60.0);
   update(view->boundingRect().toAlignedRect());
-#endif
 }
 
-#if USE(TEXTURE_MAPPER)
 void PageClientQGraphicsWidget::setRootGraphicsLayer(GraphicsLayer* layer) {
   if (layer) {
     TextureMapperLayerClient =
@@ -327,25 +282,6 @@ void PageClientQGraphicsWidget::setRootGraphicsLayer(GraphicsLayer* layer) {
   }
   TextureMapperLayerClient.clear();
 }
-#else
-void PageClientQGraphicsWidget::setRootGraphicsLayer(GraphicsLayer* layer) {
-  if (rootGraphicsLayer) {
-    rootGraphicsLayer.data()->setParentItem(0);
-    view->scene()->removeItem(rootGraphicsLayer.data());
-    QWebFramePrivate::core(page->mainFrame())
-        ->view()
-        ->syncCompositingStateIncludingSubframes();
-  }
-
-  rootGraphicsLayer = layer ? layer->platformLayer() : 0;
-
-  if (rootGraphicsLayer) {
-    rootGraphicsLayer.data()->setParentItem(view);
-    rootGraphicsLayer.data()->setZValue(RootGraphicsLayerZValue);
-  }
-  createOrDeleteOverlay();
-}
-#endif
 
 void PageClientQGraphicsWidget::markForSync(bool scheduleSync) {
   if (syncTimer.isActive())

@@ -329,7 +329,7 @@ void QWebFramePrivate::renderFromTiledBackingStore(GraphicsContext* context,
     painter->restore();
   }
 
-#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+#if USE(ACCELERATED_COMPOSITING)
   renderCompositedLayers(context, IntRect(clip.boundingRect()));
   renderFrameExtras(context,
                     QFlags<QWebFrame::RenderLayer>(QWebFrame::ScrollBarLayer) |
@@ -339,7 +339,7 @@ void QWebFramePrivate::renderFromTiledBackingStore(GraphicsContext* context,
 }
 #endif
 
-#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+#if USE(ACCELERATED_COMPOSITING)
 void QWebFramePrivate::renderCompositedLayers(GraphicsContext* context,
                                               const IntRect& clip) {
   if (!rootTextureMapperLayer || !textureMapper)
@@ -406,7 +406,7 @@ void QWebFramePrivate::renderRelativeCoords(
 
       context->restore();
     }
-#if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
+#if USE(ACCELERATED_COMPOSITING)
     renderCompositedLayers(context, IntRect(clip.boundingRect()));
 #endif
   }

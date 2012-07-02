@@ -166,10 +166,8 @@ void QWebSettingsPrivate::apply() {
     settings->setAcceleratedCompositingEnabled(value);
     settings->setAcceleratedCompositingFor3DTransformsEnabled(value);
     settings->setAcceleratedCompositingForAnimationEnabled(value);
-#if USE(TEXTURE_MAPPER)
     settings->setAcceleratedCompositingForVideoEnabled(false);
     settings->setAcceleratedCompositingForPluginsEnabled(false);
-#endif
 #endif
 #if ENABLE(WEBGL)
     value =
