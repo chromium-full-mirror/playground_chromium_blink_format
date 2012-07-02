@@ -45,7 +45,6 @@ class MediaStream : public RefCounted<MediaStream>,
                     public EventTarget,
                     public ContextDestructionObserver {
  public:
-  // Must match the constants in the .idl file.
   enum ReadyState { LIVE = 1, ENDED = 2 };
 
   static PassRefPtr<MediaStream> create(ScriptExecutionContext*,
@@ -64,7 +63,8 @@ class MediaStream : public RefCounted<MediaStream>,
   MediaStreamTrackList* audioTracks() { return m_audioTracks.get(); }
   MediaStreamTrackList* videoTracks() { return m_videoTracks.get(); }
 
-  void streamEnded();
+  // MediaStreamDescriptorOwner
+  virtual void streamEnded() OVERRIDE;
 
   MediaStreamDescriptor* descriptor() const { return m_descriptor.get(); }
 
@@ -86,6 +86,10 @@ class MediaStream : public RefCounted<MediaStream>,
   // EventTarget
   virtual void refEventTarget() OVERRIDE { ref(); }
   virtual void derefEventTarget() OVERRIDE { deref(); }
+
+  // MediaStreamDescriptorOwner
+  virtual void addTrack(MediaStreamComponent*) OVERRIDE;
+  virtual void removeTrack(MediaStreamComponent*) OVERRIDE;
 
   EventTargetData m_eventTargetData;
 

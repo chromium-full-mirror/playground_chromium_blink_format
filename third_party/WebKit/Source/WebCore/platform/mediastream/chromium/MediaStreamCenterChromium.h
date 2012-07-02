@@ -42,6 +42,7 @@
 
 namespace WebKit {
 class WebMediaStreamCenter;
+class WebMediaStreamComponent;
 class WebMediaStreamDescriptor;
 }
 
@@ -64,6 +65,10 @@ class MediaStreamCenterChromium : public MediaStreamCenter,
       PassRefPtr<MediaStreamSourcesQueryClient>) OVERRIDE;
   virtual void didSetMediaStreamTrackEnabled(MediaStreamDescriptor*,
                                              MediaStreamComponent*) OVERRIDE;
+  virtual void didAddMediaStreamTrack(MediaStreamDescriptor*,
+                                      MediaStreamComponent*) OVERRIDE;
+  virtual void didRemoveMediaStreamTrack(MediaStreamDescriptor*,
+                                         MediaStreamComponent*) OVERRIDE;
   virtual void didStopLocalMediaStream(MediaStreamDescriptor*) OVERRIDE;
   virtual void didCreateMediaStream(MediaStreamDescriptor*) OVERRIDE;
   virtual String constructSDP(IceCandidateDescriptor*) OVERRIDE;
@@ -72,6 +77,12 @@ class MediaStreamCenterChromium : public MediaStreamCenter,
   // WebKit::WebMediaStreamCenterClient
   virtual void stopLocalMediaStream(
       const WebKit::WebMediaStreamDescriptor&) OVERRIDE;
+  virtual void addMediaStreamTrack(
+      const WebKit::WebMediaStreamDescriptor&,
+      const WebKit::WebMediaStreamComponent&) OVERRIDE;
+  virtual void removeMediaStreamTrack(
+      const WebKit::WebMediaStreamDescriptor&,
+      const WebKit::WebMediaStreamComponent&) OVERRIDE;
 
  private:
   OwnPtr<WebKit::WebMediaStreamCenter> m_private;

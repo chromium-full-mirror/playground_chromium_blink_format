@@ -57,6 +57,10 @@ class MediaStreamCenterGStreamer : public MediaStreamCenter {
       PassRefPtr<MediaStreamSourcesQueryClient>) OVERRIDE;
   virtual void didSetMediaStreamTrackEnabled(MediaStreamDescriptor*,
                                              MediaStreamComponent*) OVERRIDE;
+  virtual void didAddMediaStreamTrack(MediaStreamDescriptor*,
+                                      MediaStreamComponent*) OVERRIDE;
+  virtual void didRemoveMediaStreamTrack(MediaStreamDescriptor*,
+                                         MediaStreamComponent*) OVERRIDE;
   virtual void didStopLocalMediaStream(MediaStreamDescriptor*) OVERRIDE;
   virtual void didCreateMediaStream(MediaStreamDescriptor*) OVERRIDE;
   virtual String constructSDP(IceCandidateDescriptor*) OVERRIDE;

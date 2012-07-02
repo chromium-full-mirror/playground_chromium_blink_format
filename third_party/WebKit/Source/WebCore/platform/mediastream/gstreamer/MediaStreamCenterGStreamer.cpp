@@ -63,6 +63,14 @@ void MediaStreamCenterGStreamer::didSetMediaStreamTrackEnabled(
     MediaStreamDescriptor*,
     MediaStreamComponent*) {}
 
+void MediaStreamCenterGStreamer::didAddMediaStreamTrack(MediaStreamDescriptor*,
+                                                        MediaStreamComponent*) {
+}
+
+void MediaStreamCenterGStreamer::didRemoveMediaStreamTrack(
+    MediaStreamDescriptor*,
+    MediaStreamComponent*) {}
+
 void MediaStreamCenterGStreamer::didStopLocalMediaStream(
     MediaStreamDescriptor*) {}
 
