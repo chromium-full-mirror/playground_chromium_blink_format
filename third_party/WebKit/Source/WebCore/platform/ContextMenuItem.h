@@ -136,7 +136,6 @@ enum ContextMenuAction {
   ContextMenuItemTagRightToLeft,
   ContextMenuItemTagPDFSinglePageScrolling,
   ContextMenuItemTagPDFFacingPagesScrolling,
-  ContextMenuItemTagDictationAlternative,
 #if ENABLE(INSPECTOR)
   ContextMenuItemTagInspectElement,
 #endif
@@ -166,6 +165,7 @@ enum ContextMenuAction {
   ContextMenuItemTagEnterVideoFullscreen,
   ContextMenuItemTagMediaPlayPause,
   ContextMenuItemTagMediaMute,
+  ContextMenuItemTagDictationAlternative,
   ContextMenuItemBaseCustomTag = 5000,
   ContextMenuItemCustomTagNoAction = 5998,
   ContextMenuItemLastCustomTag = 5999,
