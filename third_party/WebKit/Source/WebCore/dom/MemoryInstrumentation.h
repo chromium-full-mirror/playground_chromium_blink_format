@@ -33,6 +33,7 @@
 
 #include <wtf/Forward.h>
 #include <wtf/OwnPtr.h>
+#include <wtf/PassOwnPtr.h>
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
@@ -60,11 +61,32 @@ class MemoryInstrumentation {
   template <typename HashMapType>
   void reportHashMap(const HashMapType&, ObjectType);
 
+ protected:
+  class InstrumentedPointerBase {
+   public:
+    virtual ~InstrumentedPointerBase() {}
+
+    virtual void process(MemoryInstrumentation*) = 0;
+  };
+
  private:
   friend class MemoryObjectInfo;
 
+  template <typename T>
+  class InstrumentedPointer : public InstrumentedPointerBase {
+   public:
+    explicit InstrumentedPointer(const T* pointer) : m_pointer(pointer) {}
+
+    virtual void process(MemoryInstrumentation*) OVERRIDE;
+
+   private:
+    const T* m_pointer;
+  };
+
   virtual void reportString(ObjectType, const String&) = 0;
   virtual void countObjectSize(ObjectType, size_t) = 0;
+  virtual void deferInstrumentedPointer(
+      PassOwnPtr<InstrumentedPointerBase>) = 0;
   virtual bool visited(const void*) = 0;
 };
 
@@ -122,9 +144,7 @@ template <typename T>
 void MemoryInstrumentation::reportInstrumentedPointer(const T* const object) {
   if (!object || visited(object))
     return;
-  MemoryObjectInfo memoryObjectInfo(this);
-  object->reportMemoryUsage(&memoryObjectInfo);
-  countObjectSize(memoryObjectInfo.objectType(), memoryObjectInfo.objectSize());
+  deferInstrumentedPointer(adoptPtr(new InstrumentedPointer<T>(object)));
 }
 
 template <typename T>
@@ -141,6 +161,15 @@ void MemoryInstrumentation::reportHashMap(const HashMapType& hashMap,
   size_t size = sizeof(HashMapType) +
                 hashMap.capacity() * sizeof(typename HashMapType::ValueType);
   countObjectSize(objectType, size);
+}
+
+template <typename T>
+void MemoryInstrumentation::InstrumentedPointer<T>::process(
+    MemoryInstrumentation* memoryInstrumentation) {
+  MemoryObjectInfo memoryObjectInfo(memoryInstrumentation);
+  m_pointer->reportMemoryUsage(&memoryObjectInfo);
+  memoryInstrumentation->countObjectSize(memoryObjectInfo.objectType(),
+                                         memoryObjectInfo.objectSize());
 }
 
 }  // namespace WebCore
