@@ -334,7 +334,7 @@ inline v8::Handle<v8::Integer> v8UnsignedInteger(unsigned value,
 }
 
 template <class T>
-struct Traits {
+struct V8ValueTraits {
   static inline v8::Handle<v8::Value> arrayV8Value(const T& value,
                                                    v8::Isolate* isolate) {
     return toV8(WTF::getPtr(value), isolate);
@@ -342,7 +342,7 @@ struct Traits {
 };
 
 template <>
-struct Traits<String> {
+struct V8ValueTraits<String> {
   static inline v8::Handle<v8::Value> arrayV8Value(const String& value,
                                                    v8::Isolate* isolate) {
     return v8String(value, isolate);
@@ -350,10 +350,26 @@ struct Traits<String> {
 };
 
 template <>
-struct Traits<unsigned long> {
+struct V8ValueTraits<unsigned long> {
   static inline v8::Handle<v8::Value> arrayV8Value(const unsigned long& value,
                                                    v8::Isolate* isolate) {
     return v8UnsignedInteger(value, isolate);
+  }
+};
+
+template <>
+struct V8ValueTraits<float> {
+  static inline v8::Handle<v8::Value> arrayV8Value(const float& value,
+                                                   v8::Isolate*) {
+    return v8::Number::New(value);
+  }
+};
+
+template <>
+struct V8ValueTraits<double> {
+  static inline v8::Handle<v8::Value> arrayV8Value(const double& value,
+                                                   v8::Isolate*) {
+    return v8::Number::New(value);
   }
 };
 
@@ -362,7 +378,7 @@ v8::Handle<v8::Value> v8Array(const Vector<T>& iterator, v8::Isolate* isolate) {
   v8::Local<v8::Array> result = v8::Array::New(iterator.size());
   int index = 0;
   typename Vector<T>::const_iterator end = iterator.end();
-  typedef Traits<T> TraitsType;
+  typedef V8ValueTraits<T> TraitsType;
   for (typename Vector<T>::const_iterator iter = iterator.begin(); iter != end;
        ++iter)
     result->Set(v8Integer(index++, isolate),
@@ -373,17 +389,44 @@ v8::Handle<v8::Value> v8Array(const Vector<T>& iterator, v8::Isolate* isolate) {
 v8::Handle<v8::Value> v8Array(PassRefPtr<DOMStringList>, v8::Isolate*);
 
 template <class T>
+struct NativeValueTraits;
+
+template <>
+struct NativeValueTraits<String> {
+  static inline String arrayNativeValue(const v8::Local<v8::Array>& array,
+                                        size_t i) {
+    return v8ValueToWebCoreString(array->Get(i));
+  }
+};
+
+template <>
+struct NativeValueTraits<float> {
+  static inline float arrayNativeValue(const v8::Local<v8::Array>& array,
+                                       size_t i) {
+    return static_cast<float>(array->Get(v8Integer(i))->NumberValue());
+  }
+};
+
+template <>
+struct NativeValueTraits<double> {
+  static inline double arrayNativeValue(const v8::Local<v8::Array>& array,
+                                        size_t i) {
+    return static_cast<double>(array->Get(v8Integer(i))->NumberValue());
+  }
+};
+
+template <class T>
 Vector<T> toNativeArray(v8::Handle<v8::Value> value) {
   if (!value->IsArray())
     return Vector<T>();
 
   Vector<T> result;
+  typedef NativeValueTraits<T> TraitsType;
   v8::Local<v8::Value> v8Value(v8::Local<v8::Value>::New(value));
   v8::Local<v8::Array> array = v8::Local<v8::Array>::Cast(v8Value);
   size_t length = array->Length();
-
   for (size_t i = 0; i < length; ++i) {
-    result.append(v8ValueToWebCoreString(array->Get(i)));
+    result.append(TraitsType::arrayNativeValue(array, i));
   }
   return result;
 }
@@ -514,15 +557,6 @@ inline v8::Handle<v8::Value> v8StringOrFalse(const String& str,
                       : v8::Handle<v8::Value>(v8String(str, isolate));
 }
 
-template <class T>
-v8::Handle<v8::Value> v8NumberArray(const Vector<T>& values) {
-  size_t size = values.size();
-  v8::Local<v8::Array> result = v8::Array::New(size);
-  for (size_t i = 0; i < size; ++i)
-    result->Set(i, v8::Number::New(values[i]));
-  return result;
-}
-
 inline double toWebCoreDate(v8::Handle<v8::Value> object) {
   return (object->IsDate() || object->IsNumber())
              ? object->NumberValue()
@@ -553,22 +587,6 @@ v8::Persistent<v8::String> getToStringName();
 v8::Persistent<v8::FunctionTemplate> getToStringTemplate();
 
 String int32ToWebCoreString(int value);
-
-template <class T>
-Vector<T> v8NumberArrayToVector(v8::Handle<v8::Value> value) {
-  v8::Local<v8::Value> v8Value(v8::Local<v8::Value>::New(value));
-  if (!v8Value->IsArray())
-    return Vector<T>();
-
-  Vector<T> result;
-  v8::Local<v8::Array> v8Array = v8::Local<v8::Array>::Cast(v8Value);
-  size_t length = v8Array->Length();
-  for (size_t i = 0; i < length; ++i) {
-    v8::Local<v8::Value> indexedValue = v8Array->Get(v8Integer(i));
-    result.append(static_cast<T>(indexedValue->NumberValue()));
-  }
-  return result;
-}
 
 PassRefPtr<DOMStringList> v8ValueToWebCoreDOMStringList(v8::Handle<v8::Value>);
 
