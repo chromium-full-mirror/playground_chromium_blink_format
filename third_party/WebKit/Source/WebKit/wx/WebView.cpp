@@ -377,7 +377,9 @@ bool WebView::Create(wxWindow* parent,
 
   m_impl = new WebViewPrivate();
 
+#if !LOG_DISABLED
   WebCore::initializeLoggingChannelsIfNecessary();
+#endif  // !LOG_DISABLED
   WebCore::HTMLFrameOwnerElement* parentFrame = 0;
 
   WebCore::EditorClientWx* editorClient = new WebCore::EditorClientWx();
