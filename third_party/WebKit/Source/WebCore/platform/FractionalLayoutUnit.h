@@ -190,7 +190,7 @@ class FractionalLayoutUnit {
 
   int floor() const { return toInt(); }
 
-  static float epsilon() { return 1 / kFixedPointDenominator; }
+  static float epsilon() { return 1.0f / kFixedPointDenominator; }
   static const FractionalLayoutUnit max() {
     FractionalLayoutUnit m;
     m.m_value = std::numeric_limits<int>::max();
