@@ -49,6 +49,7 @@ class DOMStringList;
 class EventListener;
 class EventTarget;
 class ExternalStringVisitor;
+class MemoryInstrumentation;
 
 // FIXME: Remove V8Binding.
 class V8Binding {};
@@ -75,6 +76,8 @@ class StringCache {
   }
 
   void remove(StringImpl*);
+
+  void reportMemoryUsage(MemoryInstrumentation*);
 
  private:
   v8::Local<v8::String> v8ExternalStringSlow(StringImpl*, v8::Isolate*);
@@ -212,6 +215,8 @@ class V8BindingPerIsolateData {
 #endif
 
   GCEventData& gcEventData() { return m_gcEventData; }
+
+  void reportMemoryUsage(MemoryInstrumentation*);
 
  private:
   explicit V8BindingPerIsolateData(v8::Isolate*);

@@ -32,6 +32,7 @@
 #define IntrusiveDOMWrapperMap_h
 
 #include "DOMDataStore.h"
+#include "MemoryInstrumentation.h"
 #include "V8Node.h"
 
 namespace WebCore {
@@ -99,6 +100,11 @@ class ChunkedTable {
                    visitor);
   }
 
+  void reportMemoryUsage(MemoryInstrumentation* instrumentation) {
+    for (Chunk* chunk = m_chunks; chunk; chunk = chunk->m_previous)
+      instrumentation->reportPointer(chunk, MemoryInstrumentation::Binding);
+  }
+
  private:
   struct Chunk {
     explicit Chunk(Chunk* previous) : m_previous(previous) {}
@@ -163,6 +169,12 @@ class IntrusiveDOMWrapperMap
   }
 
   virtual void clear() { m_table.clear(); }
+
+  virtual void reportMemoryUsage(
+      MemoryInstrumentation* instrumentation) OVERRIDE {
+    instrumentation->reportPointer(this, MemoryInstrumentation::Binding);
+    m_table.reportMemoryUsage(instrumentation);
+  }
 
  private:
   static int const numberOfEntries = (1 << 10) - 1;

@@ -34,6 +34,7 @@
 #include "BindingVisitors.h"
 #include "DOMStringList.h"
 #include "Element.h"
+#include "MemoryInstrumentation.h"
 #include "PlatformString.h"
 #include "QualifiedName.h"
 #include "V8DOMStringList.h"
@@ -82,6 +83,18 @@ void V8BindingPerIsolateData::dispose(v8::Isolate* isolate) {
   void* data = isolate->GetData();
   delete static_cast<V8BindingPerIsolateData*>(data);
   isolate->SetData(0);
+}
+
+void V8BindingPerIsolateData::reportMemoryUsage(
+    MemoryInstrumentation* instrumentation) {
+  instrumentation->reportPointer(this, MemoryInstrumentation::Binding);
+  instrumentation->reportHashMap(m_rawTemplates,
+                                 MemoryInstrumentation::Binding);
+  instrumentation->reportHashMap(m_templates, MemoryInstrumentation::Binding);
+  m_stringCache.reportMemoryUsage(instrumentation);
+
+  for (size_t i = 0; i < m_domDataList.size(); i++)
+    m_domDataList[i]->reportMemoryUsage(instrumentation);
 }
 
 // WebCoreStringResource is a helper class for v8ExternalString. It is used
@@ -564,6 +577,10 @@ v8::Persistent<v8::FunctionTemplate> getToStringTemplate() {
     toStringTemplate = v8::Persistent<v8::FunctionTemplate>::New(
         v8::FunctionTemplate::New(constructorToString));
   return toStringTemplate;
+}
+
+void StringCache::reportMemoryUsage(MemoryInstrumentation* instrumentation) {
+  instrumentation->reportHashMap(m_stringCache, MemoryInstrumentation::Binding);
 }
 
 PassRefPtr<DOMStringList> v8ValueToWebCoreDOMStringList(

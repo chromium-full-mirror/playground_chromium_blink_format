@@ -43,7 +43,7 @@ class MemoryInstrumentation {
  public:
   virtual ~MemoryInstrumentation() {}
 
-  enum ObjectType { Other, DOM, CSS, LastTypeEntry };
+  enum ObjectType { Other, DOM, CSS, Binding, LastTypeEntry };
 
   template <typename T>
   void reportInstrumentedObject(const T&);
@@ -57,6 +57,8 @@ class MemoryInstrumentation {
       return;
     countObjectSize(objectType, sizeof(T));
   }
+  template <typename HashMapType>
+  void reportHashMap(const HashMapType&, ObjectType);
 
  private:
   friend class MemoryObjectInfo;
@@ -131,6 +133,14 @@ void MemoryInstrumentation::reportInstrumentedObject(const T& object) {
     return;
   MemoryObjectInfo memoryObjectInfo(this);
   object.reportMemoryUsage(&memoryObjectInfo);
+}
+
+template <typename HashMapType>
+void MemoryInstrumentation::reportHashMap(const HashMapType& hashMap,
+                                          ObjectType objectType) {
+  size_t size = sizeof(HashMapType) +
+                hashMap.capacity() * sizeof(typename HashMapType::ValueType);
+  countObjectSize(objectType, size);
 }
 
 }  // namespace WebCore

@@ -90,6 +90,7 @@ static const char dom[] = "DOM";
 static const char domTreeOther[] = "DOMTreeOther";
 static const char domTreeDOM[] = "DOMTreeDOM";
 static const char domTreeCSS[] = "DOMTreeCSS";
+static const char domTreeBinding[] = "DOMTreeBinding";
 }
 
 namespace {
@@ -461,6 +462,8 @@ class MemoryInstrumentationImpl : public MemoryInstrumentation {
                       MemoryBlockName::domTreeDOM);
     addMemoryBlockFor(domChildren.get(), m_totalSizes[CSS],
                       MemoryBlockName::domTreeCSS);
+    addMemoryBlockFor(domChildren.get(), m_totalSizes[Binding],
+                      MemoryBlockName::domTreeBinding);
 
     RefPtr<InspectorMemoryBlock> dom =
         InspectorMemoryBlock::create().setName(MemoryBlockName::dom);
@@ -501,6 +504,10 @@ class DOMTreesIterator : public NodeWrapperVisitor {
     m_domMemoryUsage.reportInstrumentedPointer(node);
   }
 
+  void visitBindings() {
+    ScriptProfiler::collectBindingMemoryInfo(&m_domMemoryUsage);
+  }
+
   PassRefPtr<InspectorMemoryBlock> dumpStatistics() {
     return m_domMemoryUsage.dumpStatistics();
   }
@@ -523,6 +530,8 @@ static PassRefPtr<InspectorMemoryBlock> domTreeInfo(
     if (Document* doc = frame->document())
       domTreesIterator.visitNode(doc);
   }
+
+  domTreesIterator.visitBindings();
 
   return domTreesIterator.dumpStatistics();
 }
