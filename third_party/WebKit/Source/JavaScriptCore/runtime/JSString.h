@@ -80,6 +80,7 @@ class JSString : public JSCell {
   friend class JSGlobalData;
   friend class SpecializedThunkJIT;
   friend class JSRopeString;
+  friend class MarkStack;
   friend class SlotVisitor;
   friend struct ThunkHelpers;
 
@@ -89,31 +90,36 @@ class JSString : public JSCell {
 
  private:
   JSString(JSGlobalData& globalData, PassRefPtr<StringImpl> value)
-      : JSCell(globalData, globalData.stringStructure.get()), m_value(value) {}
+      : JSCell(globalData, globalData.stringStructure.get()),
+        m_flags(0),
+        m_value(value) {}
 
   JSString(JSGlobalData& globalData)
-      : JSCell(globalData, globalData.stringStructure.get()) {}
+      : JSCell(globalData, globalData.stringStructure.get()), m_flags(0) {}
 
   void finishCreation(JSGlobalData& globalData, size_t length) {
     ASSERT(!m_value.isNull());
     Base::finishCreation(globalData);
     m_length = length;
-    m_is8Bit = m_value.impl()->is8Bit();
+    setIs8Bit(m_value.impl()->is8Bit());
+    globalData.m_newStringsSinceLastHashConst++;
   }
 
   void finishCreation(JSGlobalData& globalData, size_t length, size_t cost) {
     ASSERT(!m_value.isNull());
     Base::finishCreation(globalData);
     m_length = length;
-    m_is8Bit = m_value.impl()->is8Bit();
+    setIs8Bit(m_value.impl()->is8Bit());
     Heap::heap(this)->reportExtraMemoryCost(cost);
+    globalData.m_newStringsSinceLastHashConst++;
   }
 
  protected:
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);
     m_length = 0;
-    m_is8Bit = true;
+    setIs8Bit(true);
+    globalData.m_newStringsSinceLastHashConst++;
   }
 
  public:
@@ -173,10 +179,25 @@ class JSString : public JSCell {
 
  protected:
   bool isRope() const { return m_value.isNull(); }
-  bool is8Bit() const { return m_is8Bit; }
+  bool is8Bit() const { return m_flags & Is8Bit; }
+  void setIs8Bit(bool flag) {
+    if (flag)
+      m_flags |= Is8Bit;
+    else
+      m_flags &= ~Is8Bit;
+  }
+  bool shouldTryHashConst();
+  bool isHashConstSingleton() const { return m_flags & IsHashConstSingleton; }
+  void clearHashConstSingleton() { m_flags &= ~IsHashConstSingleton; }
+  void setHashConstSingleton() { m_flags |= IsHashConstSingleton; }
+  bool tryHashConstLock();
+  void releaseHashConstLock();
+
+  unsigned m_flags;
+
+  enum { HashConstLock = 1u << 2, IsHashConstSingleton = 1u << 1, Is8Bit = 1u };
 
   // A string is represented either by a UString or a rope of fibers.
-  bool m_is8Bit : 1;
   unsigned m_length;
   mutable UString m_value;
 
@@ -247,7 +268,7 @@ class JSRopeString : public JSString {
   void finishCreation(JSGlobalData& globalData, JSString* s1, JSString* s2) {
     Base::finishCreation(globalData);
     m_length = s1->length() + s2->length();
-    m_is8Bit = (s1->is8Bit() && s2->is8Bit());
+    setIs8Bit(s1->is8Bit() && s2->is8Bit());
     m_fibers[0].set(globalData, this, s1);
     m_fibers[1].set(globalData, this, s2);
   }
@@ -258,7 +279,7 @@ class JSRopeString : public JSString {
                       JSString* s3) {
     Base::finishCreation(globalData);
     m_length = s1->length() + s2->length() + s3->length();
-    m_is8Bit = (s1->is8Bit() && s2->is8Bit() && s3->is8Bit());
+    setIs8Bit(s1->is8Bit() && s2->is8Bit() && s3->is8Bit());
     m_fibers[0].set(globalData, this, s1);
     m_fibers[1].set(globalData, this, s2);
     m_fibers[2].set(globalData, this, s3);
@@ -271,7 +292,7 @@ class JSRopeString : public JSString {
   void append(JSGlobalData& globalData, size_t index, JSString* jsString) {
     m_fibers[index].set(globalData, this, jsString);
     m_length += jsString->m_length;
-    m_is8Bit = m_is8Bit && jsString->m_is8Bit;
+    setIs8Bit(is8Bit() && jsString->is8Bit());
   }
 
   static JSRopeString* createNull(JSGlobalData& globalData) {

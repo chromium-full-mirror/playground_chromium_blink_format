@@ -187,6 +187,8 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       ,
       m_timeoutCount(512)
 #endif
+      ,
+      m_newStringsSinceLastHashConst(0)
 #if ENABLE(ASSEMBLER) && (ENABLE(CLASSIC_INTERPRETER) || ENABLE(LLINT))
       ,
       m_canUseAssembler(enableAssembler(executableAllocator))
