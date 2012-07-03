@@ -6079,6 +6079,16 @@ bool RenderBlock::relayoutForPagination(bool hasSpecifiedPageLogicalHeight,
   if (!hasColumns())
     return false;
 
+  OwnPtr<RenderOverflow> savedOverflow = m_overflow.release();
+  if (childrenInline())
+    addOverflowFromInlineChildren();
+  else
+    addOverflowFromBlockChildren();
+  LayoutUnit layoutOverflowLogicalBottom =
+      (isHorizontalWritingMode() ? layoutOverflowRect().maxY()
+                                 : layoutOverflowRect().maxX()) -
+      borderBefore() - paddingBefore();
+
   // FIXME: We don't balance properly at all in the presence of forced page
   // breaks.  We need to understand what
   // the distance between forced page breaks is so that we can avoid making the
@@ -6097,18 +6107,18 @@ bool RenderBlock::relayoutForPagination(bool hasSpecifiedPageLogicalHeight,
             max<LayoutUnit>(colInfo->maximumDistanceBetweenForcedBreaks(),
                             view()->layoutState()->pageLogicalOffset(
                                 this, borderBefore() + paddingBefore() +
-                                          contentLogicalHeight()) -
+                                          layoutOverflowLogicalBottom) -
                                 colInfo->forcedBreakOffset());
         columnHeight =
             max(colInfo->minimumColumnHeight(), distanceBetweenBreaks);
       }
-    } else if (contentLogicalHeight() >
+    } else if (layoutOverflowLogicalBottom >
                boundedMultiply(pageLogicalHeight, desiredColumnCount)) {
       // Now that we know the intrinsic height of the columns, we have to
       // rebalance them.
       columnHeight = max<LayoutUnit>(
           colInfo->minimumColumnHeight(),
-          ceilf((float)contentLogicalHeight() / desiredColumnCount));
+          ceilf((float)layoutOverflowLogicalBottom / desiredColumnCount));
     }
 
     if (columnHeight && columnHeight != pageLogicalHeight) {
@@ -6121,7 +6131,7 @@ bool RenderBlock::relayoutForPagination(bool hasSpecifiedPageLogicalHeight,
 
   if (pageLogicalHeight)
     colInfo->setColumnCountAndHeight(
-        ceilf((float)contentLogicalHeight() / pageLogicalHeight),
+        ceilf((float)layoutOverflowLogicalBottom / pageLogicalHeight),
         pageLogicalHeight);
 
   if (columnCount(colInfo)) {
@@ -6129,7 +6139,8 @@ bool RenderBlock::relayoutForPagination(bool hasSpecifiedPageLogicalHeight,
                      colInfo->columnHeight() + borderAfter() + paddingAfter() +
                      scrollbarLogicalHeight());
     m_overflow.clear();
-  }
+  } else
+    m_overflow = savedOverflow.release();
 
   return false;
 }
