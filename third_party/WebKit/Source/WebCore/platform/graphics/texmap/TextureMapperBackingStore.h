@@ -44,6 +44,10 @@ class TextureMapperBackingStore : public TextureMapperPlatformLayer,
                                     float,
                                     BitmapTexture*) = 0;
   virtual ~TextureMapperBackingStore() {}
+
+ protected:
+  static unsigned calculateExposedTileEdges(const FloatRect& totalRect,
+                                            const FloatRect& tileRect);
 };
 
 #if USE(GRAPHICS_SURFACE)
@@ -94,7 +98,8 @@ class TextureMapperTile {
   virtual void paint(TextureMapper*,
                      const TransformationMatrix&,
                      float,
-                     BitmapTexture*);
+                     BitmapTexture*,
+                     const unsigned exposedEdges);
   virtual ~TextureMapperTile() {}
 
   TextureMapperTile(const FloatRect& rect) : m_rect(rect) {}

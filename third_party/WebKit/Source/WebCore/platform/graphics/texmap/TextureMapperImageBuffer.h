@@ -70,7 +70,8 @@ class TextureMapperImageBuffer : public TextureMapper {
                            const FloatRect& targetRect,
                            const TransformationMatrix&,
                            float opacity,
-                           const BitmapTexture* maskTexture) OVERRIDE;
+                           const BitmapTexture* maskTexture,
+                           unsigned exposedEdges) OVERRIDE;
   virtual void beginClip(const TransformationMatrix&,
                          const FloatRect&) OVERRIDE;
   virtual void bindSurface(BitmapTexture* surface) OVERRIDE {

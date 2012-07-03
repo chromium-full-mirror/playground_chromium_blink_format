@@ -124,6 +124,15 @@ class TextureMapper {
       AccelerationMode newMode = SoftwareMode);
   virtual ~TextureMapper() {}
 
+  enum ExposedEdges {
+    NoEdges = 0,
+    LeftEdge = 1 << 0,
+    RightEdge = 1 << 1,
+    TopEdge = 1 << 2,
+    BottomEdge = 1 << 3,
+    AllEdges = LeftEdge | RightEdge | TopEdge | BottomEdge,
+  };
+
   virtual void drawBorder(
       const Color&,
       float borderWidth,
@@ -134,7 +143,8 @@ class TextureMapper {
       const FloatRect& target,
       const TransformationMatrix& modelViewMatrix = TransformationMatrix(),
       float opacity = 1.0f,
-      const BitmapTexture* maskTexture = 0) = 0;
+      const BitmapTexture* maskTexture = 0,
+      unsigned exposedEdges = AllEdges) = 0;
 
   // makes a surface the target for the following drawTexture calls.
   virtual void bindSurface(BitmapTexture* surface) = 0;

@@ -106,10 +106,11 @@ void TextureMapperTile::updateContents(TextureMapper* textureMapper,
 void TextureMapperTile::paint(TextureMapper* textureMapper,
                               const TransformationMatrix& transform,
                               float opacity,
-                              BitmapTexture* mask) {
+                              BitmapTexture* mask,
+                              const unsigned exposedEdges) {
   if (texture().get())
     textureMapper->drawTexture(*texture().get(), rect(), transform, opacity,
-                               mask);
+                               mask, exposedEdges);
 }
 
 TextureMapperTiledBackingStore::TextureMapperTiledBackingStore()
@@ -124,6 +125,21 @@ void TextureMapperTiledBackingStore::updateContentsFromImageIfNeeded(
   m_image.clear();
 }
 
+unsigned TextureMapperBackingStore::calculateExposedTileEdges(
+    const FloatRect& totalRect,
+    const FloatRect& tileRect) {
+  unsigned exposedEdges = TextureMapper::NoEdges;
+  if (!tileRect.x())
+    exposedEdges |= TextureMapper::LeftEdge;
+  if (!tileRect.y())
+    exposedEdges |= TextureMapper::TopEdge;
+  if (tileRect.width() + tileRect.x() >= totalRect.width())
+    exposedEdges |= TextureMapper::RightEdge;
+  if (tileRect.height() + tileRect.y() >= totalRect.height())
+    exposedEdges |= TextureMapper::BottomEdge;
+  return exposedEdges;
+}
+
 void TextureMapperTiledBackingStore::paintToTextureMapper(
     TextureMapper* textureMapper,
     const FloatRect& targetRect,
@@ -135,7 +151,8 @@ void TextureMapperTiledBackingStore::paintToTextureMapper(
   adjustedTransform.multiply(
       TransformationMatrix::rectToRect(rect(), targetRect));
   for (size_t i = 0; i < m_tiles.size(); ++i) {
-    m_tiles[i].paint(textureMapper, adjustedTransform, opacity, mask);
+    m_tiles[i].paint(textureMapper, adjustedTransform, opacity, mask,
+                     calculateExposedTileEdges(rect(), m_tiles[i].rect()));
     if (m_drawsDebugBorders)
       textureMapper->drawBorder(m_debugBorderColor, m_debugBorderWidth,
                                 m_tiles[i].rect(), adjustedTransform);

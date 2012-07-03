@@ -94,7 +94,8 @@ void TextureMapperImageBuffer::drawTexture(const BitmapTexture& texture,
                                            const FloatRect& targetRect,
                                            const TransformationMatrix& matrix,
                                            float opacity,
-                                           const BitmapTexture* maskTexture) {
+                                           const BitmapTexture* maskTexture,
+                                           unsigned /* exposedEdges */) {
   GraphicsContext* context = currentContext();
   if (!context)
     return;
