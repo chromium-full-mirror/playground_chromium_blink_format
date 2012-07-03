@@ -1392,9 +1392,9 @@ LayoutUnit RenderBox::containingBlockAvailableLineWidthInRegion(
                              logicalTopPosition + offsetFromLogicalTopOfRegion);
     containingBlockRegion = cb->clampToStartAndEndRegions(region);
   }
-  return cb->availableLogicalWidthForLine(logicalTopPosition, false,
-                                          containingBlockRegion,
-                                          adjustedPageOffsetForContainingBlock);
+  return cb->availableLogicalWidthForLine(
+      logicalTopPosition, false, containingBlockRegion,
+      adjustedPageOffsetForContainingBlock, availableLogicalHeight());
 }
 
 LayoutUnit RenderBox::perpendicularContainingBlockLogicalHeight() const {
