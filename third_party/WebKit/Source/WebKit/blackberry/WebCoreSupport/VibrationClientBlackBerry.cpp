@@ -31,9 +31,12 @@ void VibrationClientBlackBerry::vibrate(const unsigned long& time) {
   BlackBerryPlatformVibrate::vibrate(time, 1.);
 }
 
-void VibrationClientBlackBerry::cancelVibration() {}
+void VibrationClientBlackBerry::cancelVibration() {
+  BlackBerryPlatformVibrate::vibrate(0, 0.);
+}
 
 void VibrationClientBlackBerry::vibrationDestroyed() {
+  cancelVibration();
   delete this;
 }
 }
