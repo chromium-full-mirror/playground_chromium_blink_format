@@ -871,6 +871,7 @@ class ArgumentsSimplificationPhase : public Phase {
 };
 
 bool performArgumentsSimplification(Graph& graph) {
+  SamplingRegion samplingRegion("DFG Arguments Simplification Phase");
   return runPhase<ArgumentsSimplificationPhase>(graph);
 }
 }

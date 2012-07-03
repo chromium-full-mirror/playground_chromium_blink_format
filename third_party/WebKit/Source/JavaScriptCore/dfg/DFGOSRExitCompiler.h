@@ -45,7 +45,9 @@ class OSRExitCompiler {
  public:
   OSRExitCompiler(CCallHelpers& jit) : m_jit(jit) {}
 
-  void compileExit(const OSRExit&, SpeculationRecovery*);
+  void compileExit(const OSRExit&,
+                   const Operands<ValueRecovery>&,
+                   SpeculationRecovery*);
 
  private:
 #if !ASSERT_DISABLED

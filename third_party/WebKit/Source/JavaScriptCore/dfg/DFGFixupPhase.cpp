@@ -418,6 +418,7 @@ class FixupPhase : public Phase {
 };
 
 bool performFixup(Graph& graph) {
+  SamplingRegion samplingRegion("DFG Fixup Phase");
   return runPhase<FixupPhase>(graph);
 }
 }
