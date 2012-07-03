@@ -255,8 +255,10 @@ StyleRuleMedia::StyleRuleMedia(PassRefPtr<MediaQuerySet> media,
                                Vector<RefPtr<StyleRuleBase>>& adoptRules)
     : StyleRuleBlock(Media, adoptRules), m_mediaQueries(media) {}
 
-StyleRuleMedia::StyleRuleMedia(const StyleRuleMedia& o)
-    : StyleRuleBlock(o), m_mediaQueries(o.m_mediaQueries->copy()) {}
+StyleRuleMedia::StyleRuleMedia(const StyleRuleMedia& o) : StyleRuleBlock(o) {
+  if (o.m_mediaQueries)
+    m_mediaQueries = o.m_mediaQueries->copy();
+}
 
 StyleRuleRegion::StyleRuleRegion(Vector<OwnPtr<CSSParserSelector>>* selectors,
                                  Vector<RefPtr<StyleRuleBase>>& adoptRules)
