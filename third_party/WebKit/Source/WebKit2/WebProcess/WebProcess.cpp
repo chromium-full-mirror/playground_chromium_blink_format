@@ -148,6 +148,10 @@ WebProcess::WebProcess()
       ,
       m_textCheckerState(),
       m_geolocationManager(this)
+#if ENABLE(BATTERY_STATUS)
+      ,
+      m_batteryManager(this)
+#endif
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
       ,
       m_notificationManager(this)
@@ -670,6 +674,13 @@ void WebProcess::didReceiveMessage(CoreIPC::Connection* connection,
     m_geolocationManager.didReceiveMessage(connection, messageID, arguments);
     return;
   }
+
+#if ENABLE(BATTERY_STATUS)
+  if (messageID.is<CoreIPC::MessageClassWebBatteryManager>()) {
+    m_batteryManager.didReceiveMessage(connection, messageID, arguments);
+    return;
+  }
+#endif
 
   if (messageID.is<CoreIPC::MessageClassWebIconDatabaseProxy>()) {
     m_iconDatabaseProxy.didReceiveMessage(connection, messageID, arguments);

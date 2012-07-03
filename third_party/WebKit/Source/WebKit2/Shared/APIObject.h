@@ -72,6 +72,8 @@ class APIObject : public ThreadSafeRefCounted<APIObject> {
     TypeApplicationCacheManager,
     TypeBackForwardList,
     TypeBackForwardListItem,
+    TypeBatteryManager,
+    TypeBatteryStatus,
     TypeCacheManager,
     TypeContext,
     TypeCookieManager,
