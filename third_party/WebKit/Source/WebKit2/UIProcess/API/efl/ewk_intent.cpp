@@ -80,7 +80,7 @@ void ewk_intent_unref(Ewk_Intent* intent) {
   eina_stringshare_del(intent->action);
   eina_stringshare_del(intent->type);
   eina_stringshare_del(intent->service);
-  delete intent;
+  free(intent);
 #endif
 }
 
@@ -92,6 +92,7 @@ const char* ewk_intent_action_get(const Ewk_Intent* intent) {
   Ewk_Intent* ewkIntent = const_cast<Ewk_Intent*>(intent);
   eina_stringshare_replace(&ewkIntent->action,
                            toImpl(wkAction.get())->string().utf8().data());
+
   return intent->action;
 #else
   return 0;
@@ -106,6 +107,7 @@ const char* ewk_intent_type_get(const Ewk_Intent* intent) {
   Ewk_Intent* ewkIntent = const_cast<Ewk_Intent*>(intent);
   eina_stringshare_replace(&ewkIntent->type,
                            toImpl(wkType.get())->string().utf8().data());
+
   return intent->type;
 #else
   return 0;
@@ -120,6 +122,7 @@ const char* ewk_intent_service_get(const Ewk_Intent* intent) {
   Ewk_Intent* ewkIntent = const_cast<Ewk_Intent*>(intent);
   eina_stringshare_replace(&ewkIntent->service,
                            toImpl(wkService.get())->string().utf8().data());
+
   return intent->service;
 #else
   return 0;
@@ -141,6 +144,7 @@ Eina_List* ewk_intent_suggestions_get(const Ewk_Intent* intent) {
         eina_list_append(listOfSuggestions,
                          strdup(toImpl(wkSuggestion)->string().utf8().data()));
   }
+
   return listOfSuggestions;
 #else
   return 0;
@@ -157,6 +161,7 @@ char* ewk_intent_extra_get(const Ewk_Intent* intent, const char* key) {
   String value = toImpl(wkValue.get())->string();
   if (value.isEmpty())
     return 0;
+
   return strdup(value.utf8().data());
 #else
   return 0;
@@ -178,6 +183,7 @@ Eina_List* ewk_intent_extra_names_get(const Ewk_Intent* intent) {
     listOfKeys = eina_list_append(
         listOfKeys, strdup(toImpl(wkKey)->string().utf8().data()));
   }
+
   return listOfKeys;
 #else
   return 0;
@@ -192,6 +198,7 @@ Ewk_Intent* ewk_intent_new(WKIntentDataRef intentData) {
       static_cast<Ewk_Intent*>(calloc(1, sizeof(Ewk_Intent)));
   ewkIntent->__ref = 1;
   ewkIntent->wkIntent = intentData;
+
   return ewkIntent;
 }
 #endif
