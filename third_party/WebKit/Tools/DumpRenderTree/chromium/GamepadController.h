@@ -59,8 +59,6 @@ class GamepadController : public CppBoundClass {
   void setAxisData(const CppArgumentList&, CppVariant*);
   void fallbackCallback(const CppArgumentList&, CppVariant*);
 
-  TestShell* m_shell;
-
   WebKit::WebGamepads internalData;
 };
 
