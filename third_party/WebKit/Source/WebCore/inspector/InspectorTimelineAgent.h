@@ -192,7 +192,7 @@ class InspectorTimelineAgent
                          const String& type,
                          bool captureCallStack,
                          Frame*);
-  void setHeapSizeStatistic(InspectorObject* record);
+  void setHeapSizeStatistics(InspectorObject* record);
 
   void didCompleteCurrentRecord(const String& type);
   void appendRecord(PassRefPtr<InspectorObject> data,
