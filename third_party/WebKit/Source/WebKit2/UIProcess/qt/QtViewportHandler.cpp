@@ -244,6 +244,9 @@ void QtViewportHandler::viewportAttributesChanged(
 
 void QtViewportHandler::pageContentsSizeChanged(const QSize& newSize,
                                                 const QSize& viewportSize) {
+  if (viewportSize.isEmpty())
+    return;
+
   float minimumScale = WebCore::computeMinimumScaleFactorForContentContained(
       m_rawAttributes, viewportSize, newSize);
 
