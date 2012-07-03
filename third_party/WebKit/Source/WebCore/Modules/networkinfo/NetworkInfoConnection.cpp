@@ -54,16 +54,10 @@ NetworkInfoConnection::NetworkInfoConnection(Navigator* navigator)
 NetworkInfoConnection::~NetworkInfoConnection() {}
 
 double NetworkInfoConnection::bandwidth() const {
-  if (m_networkInfo)
-    return m_networkInfo->bandwidth();
-
   return m_controller->client()->bandwidth();
 }
 
 bool NetworkInfoConnection::metered() const {
-  if (m_networkInfo)
-    return m_networkInfo->metered();
-
   return m_controller->client()->metered();
 }
 
