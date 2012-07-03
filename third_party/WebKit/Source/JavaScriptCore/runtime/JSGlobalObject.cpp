@@ -122,8 +122,8 @@ JSGlobalObject::JSGlobalObject(
     const GlobalObjectMethodTable* globalObjectMethodTable)
     : JSSegmentedVariableObject(globalData, structure, &m_symbolTable),
       m_globalScopeChain(),
-      m_weakRandom(Options::forceWeakRandomSeed
-                       ? Options::forcedWeakRandomSeed
+      m_weakRandom(Options::forceWeakRandomSeed()
+                       ? Options::forcedWeakRandomSeed()
                        : static_cast<unsigned>(
                              randomNumber() *
                              (std::numeric_limits<unsigned>::max() + 1.0))),

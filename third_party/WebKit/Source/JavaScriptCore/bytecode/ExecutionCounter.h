@@ -48,11 +48,11 @@ class ExecutionCounter {
   template <typename T>
   static T clippedThreshold(JSGlobalObject* globalObject, T threshold) {
     int32_t maxThreshold;
-    if (Options::randomizeExecutionCountsBetweenCheckpoints)
+    if (Options::randomizeExecutionCountsBetweenCheckpoints())
       maxThreshold = globalObject->weakRandomInteger() %
-                     Options::maximumExecutionCountsBetweenCheckpoints;
+                     Options::maximumExecutionCountsBetweenCheckpoints();
     else
-      maxThreshold = Options::maximumExecutionCountsBetweenCheckpoints;
+      maxThreshold = Options::maximumExecutionCountsBetweenCheckpoints();
     if (threshold > maxThreshold)
       threshold = maxThreshold;
     return threshold;

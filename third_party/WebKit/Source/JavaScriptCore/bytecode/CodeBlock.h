@@ -699,9 +699,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
       return false;
     unsigned value =
         rareCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
-    return value >= Options::likelyToTakeSlowCaseMinimumCount &&
+    return value >= Options::likelyToTakeSlowCaseMinimumCount() &&
            static_cast<double>(value) / m_executionEntryCount >=
-               Options::likelyToTakeSlowCaseThreshold;
+               Options::likelyToTakeSlowCaseThreshold();
   }
 
   bool couldTakeSlowCase(int bytecodeOffset) {
@@ -709,9 +709,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
       return false;
     unsigned value =
         rareCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
-    return value >= Options::couldTakeSlowCaseMinimumCount &&
+    return value >= Options::couldTakeSlowCaseMinimumCount() &&
            static_cast<double>(value) / m_executionEntryCount >=
-               Options::couldTakeSlowCaseThreshold;
+               Options::couldTakeSlowCaseThreshold();
   }
 
   RareCaseProfile* addSpecialFastCaseProfile(int bytecodeOffset) {
@@ -736,9 +736,10 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
       return false;
     unsigned specialFastCaseCount =
         specialFastCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
-    return specialFastCaseCount >= Options::likelyToTakeSlowCaseMinimumCount &&
+    return specialFastCaseCount >=
+               Options::likelyToTakeSlowCaseMinimumCount() &&
            static_cast<double>(specialFastCaseCount) / m_executionEntryCount >=
-               Options::likelyToTakeSlowCaseThreshold;
+               Options::likelyToTakeSlowCaseThreshold();
   }
 
   bool likelyToTakeDeepestSlowCase(int bytecodeOffset) {
@@ -749,9 +750,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     unsigned specialFastCaseCount =
         specialFastCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
     unsigned value = slowCaseCount - specialFastCaseCount;
-    return value >= Options::likelyToTakeSlowCaseMinimumCount &&
+    return value >= Options::likelyToTakeSlowCaseMinimumCount() &&
            static_cast<double>(value) / m_executionEntryCount >=
-               Options::likelyToTakeSlowCaseThreshold;
+               Options::likelyToTakeSlowCaseThreshold();
   }
 
   bool likelyToTakeAnySlowCase(int bytecodeOffset) {
@@ -762,9 +763,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     unsigned specialFastCaseCount =
         specialFastCaseProfileForBytecodeOffset(bytecodeOffset)->m_counter;
     unsigned value = slowCaseCount + specialFastCaseCount;
-    return value >= Options::likelyToTakeSlowCaseMinimumCount &&
+    return value >= Options::likelyToTakeSlowCaseMinimumCount() &&
            static_cast<double>(value) / m_executionEntryCount >=
-               Options::likelyToTakeSlowCaseThreshold;
+               Options::likelyToTakeSlowCaseThreshold();
   }
 
   unsigned executionEntryCount() const { return m_executionEntryCount; }
@@ -1033,12 +1034,12 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   void dontJITAnytimeSoon() { m_llintExecuteCounter.deferIndefinitely(); }
 
   void jitAfterWarmUp() {
-    m_llintExecuteCounter.setNewThreshold(Options::thresholdForJITAfterWarmUp,
+    m_llintExecuteCounter.setNewThreshold(Options::thresholdForJITAfterWarmUp(),
                                           this);
   }
 
   void jitSoon() {
-    m_llintExecuteCounter.setNewThreshold(Options::thresholdForJITSoon, this);
+    m_llintExecuteCounter.setNewThreshold(Options::thresholdForJITSoon(), this);
   }
 
   const ExecutionCounter& llintExecuteCounter() const {
@@ -1068,23 +1069,23 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   // to avoid thrashing.
   unsigned reoptimizationRetryCounter() const {
     ASSERT(m_reoptimizationRetryCounter <=
-           Options::reoptimizationRetryCounterMax);
+           Options::reoptimizationRetryCounterMax());
     return m_reoptimizationRetryCounter;
   }
 
   void countReoptimization() {
     m_reoptimizationRetryCounter++;
-    if (m_reoptimizationRetryCounter > Options::reoptimizationRetryCounterMax)
-      m_reoptimizationRetryCounter = Options::reoptimizationRetryCounterMax;
+    if (m_reoptimizationRetryCounter > Options::reoptimizationRetryCounterMax())
+      m_reoptimizationRetryCounter = Options::reoptimizationRetryCounterMax();
   }
 
   int32_t counterValueForOptimizeAfterWarmUp() {
-    return Options::thresholdForOptimizeAfterWarmUp
+    return Options::thresholdForOptimizeAfterWarmUp()
            << reoptimizationRetryCounter();
   }
 
   int32_t counterValueForOptimizeAfterLongWarmUp() {
-    return Options::thresholdForOptimizeAfterLongWarmUp
+    return Options::thresholdForOptimizeAfterLongWarmUp()
            << reoptimizationRetryCounter();
   }
 
@@ -1171,7 +1172,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   // to trigger optimization if one of those functions becomes hot
   // in the baseline code.
   void optimizeSoon() {
-    m_jitExecuteCounter.setNewThreshold(Options::thresholdForOptimizeSoon
+    m_jitExecuteCounter.setNewThreshold(Options::thresholdForOptimizeSoon()
                                             << reoptimizationRetryCounter(),
                                         this);
   }
@@ -1203,12 +1204,12 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   }
 
   uint32_t exitCountThresholdForReoptimization() {
-    return adjustedExitCountThreshold(Options::osrExitCountForReoptimization);
+    return adjustedExitCountThreshold(Options::osrExitCountForReoptimization());
   }
 
   uint32_t exitCountThresholdForReoptimizationFromLoop() {
     return adjustedExitCountThreshold(
-        Options::osrExitCountForReoptimizationFromLoop);
+        Options::osrExitCountForReoptimizationFromLoop());
   }
 
   bool shouldReoptimizeNow() {

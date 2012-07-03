@@ -311,7 +311,7 @@ class MarkStack {
 
   void mergeOpaqueRootsIfProfitable() {
     if (static_cast<unsigned>(m_opaqueRoots.size()) <
-        Options::opaqueRootMergeThreshold)
+        Options::opaqueRootMergeThreshold())
       return;
     mergeOpaqueRoots();
   }
@@ -357,7 +357,7 @@ inline MarkStack::~MarkStack() {
 
 inline void MarkStack::addOpaqueRoot(void* root) {
 #if ENABLE(PARALLEL_GC)
-  if (Options::numberOfGCMarkers == 1) {
+  if (Options::numberOfGCMarkers() == 1) {
     // Put directly into the shared HashSet.
     m_shared.m_opaqueRoots.add(root);
     return;

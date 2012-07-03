@@ -42,30 +42,30 @@ namespace DFG {
 // check opcodes.
 inline bool mightCompileEval(CodeBlock* codeBlock) {
   return codeBlock->instructionCount() <=
-         Options::maximumOptimizationCandidateInstructionCount;
+         Options::maximumOptimizationCandidateInstructionCount();
 }
 inline bool mightCompileProgram(CodeBlock* codeBlock) {
   return codeBlock->instructionCount() <=
-         Options::maximumOptimizationCandidateInstructionCount;
+         Options::maximumOptimizationCandidateInstructionCount();
 }
 inline bool mightCompileFunctionForCall(CodeBlock* codeBlock) {
   return codeBlock->instructionCount() <=
-         Options::maximumOptimizationCandidateInstructionCount;
+         Options::maximumOptimizationCandidateInstructionCount();
 }
 inline bool mightCompileFunctionForConstruct(CodeBlock* codeBlock) {
   return codeBlock->instructionCount() <=
-         Options::maximumOptimizationCandidateInstructionCount;
+         Options::maximumOptimizationCandidateInstructionCount();
 }
 
 inline bool mightInlineFunctionForCall(CodeBlock* codeBlock) {
   return codeBlock->instructionCount() <=
-             Options::maximumFunctionForCallInlineCandidateInstructionCount &&
+             Options::maximumFunctionForCallInlineCandidateInstructionCount() &&
          !codeBlock->ownerExecutable()->needsActivation();
 }
 inline bool mightInlineFunctionForConstruct(CodeBlock* codeBlock) {
   return codeBlock->instructionCount() <=
              Options::
-                 maximumFunctionForConstructInlineCandidateInstructionCount &&
+                 maximumFunctionForConstructInlineCandidateInstructionCount() &&
          !codeBlock->ownerExecutable()->needsActivation();
 }
 

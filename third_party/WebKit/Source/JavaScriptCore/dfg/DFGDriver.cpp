@@ -40,6 +40,7 @@
 #include "DFGRedundantPhiEliminationPhase.h"
 #include "DFGValidate.h"
 #include "DFGVirtualRegisterAllocationPhase.h"
+#include "Options.h"
 
 namespace JSC {
 namespace DFG {
@@ -63,6 +64,9 @@ inline bool compile(CompileMode compileMode,
   ASSERT(codeBlock);
   ASSERT(codeBlock->alternative());
   ASSERT(codeBlock->alternative()->getJITType() == JITCode::BaselineJIT);
+
+  if (!Options::useDFGJIT())
+    return false;
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
   dataLog(

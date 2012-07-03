@@ -275,7 +275,7 @@ class LinkBuffer {
 // there.
 
 #define FINALIZE_CODE(linkBufferReference, dataLogArgumentsForHeading) \
-  FINALIZE_CODE_IF(Options::showDisassembly, linkBufferReference,      \
+  FINALIZE_CODE_IF(Options::showDisassembly(), linkBufferReference,    \
                    dataLogArgumentsForHeading)
 
 }  // namespace JSC

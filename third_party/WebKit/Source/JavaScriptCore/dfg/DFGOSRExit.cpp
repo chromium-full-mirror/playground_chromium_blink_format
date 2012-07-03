@@ -60,7 +60,7 @@ bool OSRExit::considerAddingAsFrequentExitSiteSlow(
     CodeBlock* dfgCodeBlock,
     CodeBlock* profiledCodeBlock) {
   if (static_cast<double>(m_count) / dfgCodeBlock->osrExitCounter() <=
-      Options::osrExitProminenceForFrequentExitSite)
+      Options::osrExitProminenceForFrequentExitSite())
     return false;
 
   FrequentExitSite exitSite;

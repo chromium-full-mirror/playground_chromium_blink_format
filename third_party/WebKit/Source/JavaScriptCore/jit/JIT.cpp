@@ -109,8 +109,8 @@ void JIT::emitOptimizationCheck(OptimizationCheckKind kind) {
 
   Jump skipOptimize = branchAdd32(
       Signed, TrustedImm32(kind == LoopOptimizationCheck
-                               ? Options::executionCounterIncrementForLoop
-                               : Options::executionCounterIncrementForReturn),
+                               ? Options::executionCounterIncrementForLoop()
+                               : Options::executionCounterIncrementForReturn()),
       AbsoluteAddress(m_codeBlock->addressOfJITExecuteCounter()));
   JITStubCall stubCall(this, cti_optimize);
   stubCall.addArgument(TrustedImm32(m_bytecodeOffset));

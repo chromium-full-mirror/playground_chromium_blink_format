@@ -52,7 +52,7 @@ static pthread_once_t initializeThreadingKeyOnce = PTHREAD_ONCE_INIT;
 static void initializeThreadingOnce() {
   WTF::double_conversion::initialize();
   WTF::initializeThreading();
-  Options::initializeOptions();
+  Options::initialize();
 #if ENABLE(WRITE_BARRIER_PROFILING)
   WriteBarrierCounters::initialize();
 #endif

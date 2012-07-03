@@ -1392,7 +1392,7 @@ bool ByteCodeParser::handleInlining(bool usesResult,
   for (InlineStackEntry* entry = m_inlineStackTop; entry;
        entry = entry->m_caller) {
     ++depth;
-    if (depth >= Options::maximumInliningDepth)
+    if (depth >= Options::maximumInliningDepth())
       return false;  // Depth exceeded.
 
     if (entry->executable() == executable)
