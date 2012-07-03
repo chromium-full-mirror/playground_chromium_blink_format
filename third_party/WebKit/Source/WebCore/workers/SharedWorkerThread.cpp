@@ -42,6 +42,7 @@ PassRefPtr<SharedWorkerThread> SharedWorkerThread::create(
     const String& name,
     const KURL& scriptURL,
     const String& userAgent,
+    const GroupSettings* settings,
     const String& sourceCode,
     WorkerLoaderProxy& workerLoaderProxy,
     WorkerReportingProxy& workerReportingProxy,
@@ -49,7 +50,7 @@ PassRefPtr<SharedWorkerThread> SharedWorkerThread::create(
     const String& contentSecurityPolicy,
     ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
   return adoptRef(
-      new SharedWorkerThread(name, scriptURL, userAgent, sourceCode,
+      new SharedWorkerThread(name, scriptURL, userAgent, settings, sourceCode,
                              workerLoaderProxy, workerReportingProxy, startMode,
                              contentSecurityPolicy, contentSecurityPolicyType));
 }
@@ -58,6 +59,7 @@ SharedWorkerThread::SharedWorkerThread(
     const String& name,
     const KURL& url,
     const String& userAgent,
+    const GroupSettings* settings,
     const String& sourceCode,
     WorkerLoaderProxy& workerLoaderProxy,
     WorkerReportingProxy& workerReportingProxy,
@@ -66,6 +68,7 @@ SharedWorkerThread::SharedWorkerThread(
     ContentSecurityPolicy::HeaderType contentSecurityPolicyType)
     : WorkerThread(url,
                    userAgent,
+                   settings,
                    sourceCode,
                    workerLoaderProxy,
                    workerReportingProxy,

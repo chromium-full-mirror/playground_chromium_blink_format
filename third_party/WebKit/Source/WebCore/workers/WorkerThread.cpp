@@ -74,17 +74,19 @@ struct WorkerThreadStartupData {
   static PassOwnPtr<WorkerThreadStartupData> create(
       const KURL& scriptURL,
       const String& userAgent,
+      const GroupSettings* settings,
       const String& sourceCode,
       WorkerThreadStartMode startMode,
       const String& contentSecurityPolicy,
       ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
     return adoptPtr(new WorkerThreadStartupData(
-        scriptURL, userAgent, sourceCode, startMode, contentSecurityPolicy,
-        contentSecurityPolicyType));
+        scriptURL, userAgent, settings, sourceCode, startMode,
+        contentSecurityPolicy, contentSecurityPolicyType));
   }
 
   KURL m_scriptURL;
   String m_userAgent;
+  OwnPtr<GroupSettings> m_groupSettings;
   String m_sourceCode;
   WorkerThreadStartMode m_startMode;
   String m_contentSecurityPolicy;
@@ -94,6 +96,7 @@ struct WorkerThreadStartupData {
   WorkerThreadStartupData(
       const KURL& scriptURL,
       const String& userAgent,
+      const GroupSettings*,
       const String& sourceCode,
       WorkerThreadStartMode,
       const String& contentSecurityPolicy,
@@ -103,6 +106,7 @@ struct WorkerThreadStartupData {
 WorkerThreadStartupData::WorkerThreadStartupData(
     const KURL& scriptURL,
     const String& userAgent,
+    const GroupSettings* settings,
     const String& sourceCode,
     WorkerThreadStartMode startMode,
     const String& contentSecurityPolicy,
@@ -112,11 +116,22 @@ WorkerThreadStartupData::WorkerThreadStartupData(
       m_sourceCode(sourceCode.isolatedCopy()),
       m_startMode(startMode),
       m_contentSecurityPolicy(contentSecurityPolicy.isolatedCopy()),
-      m_contentSecurityPolicyType(contentSecurityPolicyType) {}
+      m_contentSecurityPolicyType(contentSecurityPolicyType) {
+  if (!settings)
+    return;
+
+  m_groupSettings = GroupSettings::create();
+  m_groupSettings->setLocalStorageQuotaBytes(
+      settings->localStorageQuotaBytes());
+  m_groupSettings->setIndexedDBQuotaBytes(settings->indexedDBQuotaBytes());
+  m_groupSettings->setIndexedDBDatabasePath(
+      settings->indexedDBDatabasePath().isolatedCopy());
+}
 
 WorkerThread::WorkerThread(
     const KURL& scriptURL,
     const String& userAgent,
+    const GroupSettings* settings,
     const String& sourceCode,
     WorkerLoaderProxy& workerLoaderProxy,
     WorkerReportingProxy& workerReportingProxy,
@@ -128,6 +143,7 @@ WorkerThread::WorkerThread(
       m_workerReportingProxy(workerReportingProxy),
       m_startupData(WorkerThreadStartupData::create(scriptURL,
                                                     userAgent,
+                                                    settings,
                                                     sourceCode,
                                                     startMode,
                                                     contentSecurityPolicy,
@@ -225,6 +241,10 @@ void WorkerThread::workerThread() {
 void WorkerThread::runEventLoop() {
   // Does not return until terminated.
   m_runLoop.run(m_workerContext.get());
+}
+
+GroupSettings* WorkerThread::groupSettings() {
+  return m_startupData->m_groupSettings.get();
 }
 
 class WorkerThreadShutdownFinishTask : public ScriptExecutionContext::Task {
