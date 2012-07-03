@@ -3387,7 +3387,8 @@ String WebPage::viewportConfigurationAsText(int deviceDPI,
   ViewportArguments arguments = mainFrame()->document()->viewportArguments();
   ViewportAttributes attrs = WebCore::computeViewportAttributes(
       arguments, /* default layout width for non-mobile pages */ 980,
-      deviceWidth, deviceHeight, m_page->deviceScaleFactor(),
+      deviceWidth, deviceHeight,
+      deviceDPI / ViewportArguments::deprecatedTargetDPI,
       IntSize(availableWidth, availableHeight));
   WebCore::restrictMinimumScaleFactorToViewportSize(
       attrs, IntSize(availableWidth, availableHeight));
