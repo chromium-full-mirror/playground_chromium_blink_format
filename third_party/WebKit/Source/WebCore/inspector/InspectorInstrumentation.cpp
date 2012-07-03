@@ -1133,6 +1133,9 @@ void InspectorInstrumentation::consoleCountImpl(
 void InspectorInstrumentation::startConsoleTimingImpl(
     InstrumentingAgents* instrumentingAgents,
     const String& title) {
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent())
+    timelineAgent->time(title);
   if (InspectorConsoleAgent* consoleAgent =
           instrumentingAgents->inspectorConsoleAgent())
     consoleAgent->startTiming(title);
@@ -1145,6 +1148,9 @@ void InspectorInstrumentation::stopConsoleTimingImpl(
   if (InspectorConsoleAgent* consoleAgent =
           instrumentingAgents->inspectorConsoleAgent())
     consoleAgent->stopTiming(title, stack);
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent())
+    timelineAgent->timeEnd(title);
 }
 
 void InspectorInstrumentation::consoleTimeStampImpl(
