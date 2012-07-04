@@ -175,6 +175,8 @@ class BLACKBERRY_EXPORT WebPageClient {
                            bool isAtInitialZoom,
                            double newZoom) const = 0;
 
+  virtual void requestUpdateViewport(int width, int height) = 0;
+
   virtual void setPageTitle(const unsigned short* title,
                             unsigned titleLength) = 0;
 

@@ -55,6 +55,10 @@ class InspectorClientBlackBerry
   virtual bool canClearBrowserCookies() { return true; }
   virtual void paintInspectorOverlay(WebCore::GraphicsContext&);
 
+  virtual bool canOverrideDeviceMetrics();
+  virtual void overrideDeviceMetrics(int, int, float, bool);
+  virtual bool supportsFrameInstrumentation();
+
   virtual void updateInspectorStateCookie(const String&);
 
  private:

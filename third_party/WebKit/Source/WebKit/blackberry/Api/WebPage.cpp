@@ -6932,5 +6932,16 @@ void WebPagePrivate::setInspectorOverlayClient(
     }
   }
 }
+
+void WebPagePrivate::applySizeOverride(int overrideWidth, int overrideHeight) {
+  m_client->requestUpdateViewport(overrideWidth, overrideHeight);
+}
+
+void WebPagePrivate::setTextZoomFactor(float textZoomFactor) {
+  if (!m_mainFrame)
+    return;
+
+  m_mainFrame->setTextZoomFactor(textZoomFactor);
+}
 }
 }
