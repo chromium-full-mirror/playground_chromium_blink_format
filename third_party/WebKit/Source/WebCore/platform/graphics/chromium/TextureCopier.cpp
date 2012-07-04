@@ -38,8 +38,9 @@ namespace WebCore {
 
 #if USE(ACCELERATED_COMPOSITING)
 AcceleratedTextureCopier::AcceleratedTextureCopier(
-    WebKit::WebGraphicsContext3D* context)
-    : m_context(context) {
+    WebKit::WebGraphicsContext3D* context,
+    bool usingBindUniforms)
+    : m_context(context), m_usingBindUniforms(usingBindUniforms) {
   ASSERT(m_context);
   GLC(m_context, m_fbo = m_context->createFramebuffer());
   GLC(m_context, m_positionBuffer = m_context->createBuffer());
@@ -102,7 +103,7 @@ void AcceleratedTextureCopier::copyTexture(CCGraphicsContext* ccContext,
                                       GraphicsContext3D::NEAREST));
 
   if (!m_blitProgram->initialized())
-    m_blitProgram->initialize(context);
+    m_blitProgram->initialize(context, m_usingBindUniforms);
 
   // TODO: Use EXT_framebuffer_blit if available.
   GLC(context, context->useProgram(m_blitProgram->program()));

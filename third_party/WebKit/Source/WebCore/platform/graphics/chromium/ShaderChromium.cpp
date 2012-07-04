@@ -38,10 +38,47 @@ using WebKit::WebGraphicsContext3D;
 
 namespace WebCore {
 
+namespace {
+
+static void getProgramUniformLocations(WebGraphicsContext3D* context,
+                                       unsigned program,
+                                       const char** shaderUniforms,
+                                       size_t count,
+                                       size_t maxLocations,
+                                       int* locations,
+                                       bool usingBindUniform,
+                                       int* baseUniformIndex) {
+  for (size_t uniformIndex = 0; uniformIndex < count; uniformIndex++) {
+    ASSERT(uniformIndex < maxLocations);
+
+    if (usingBindUniform) {
+      locations[uniformIndex] = (*baseUniformIndex)++;
+      context->bindUniformLocationCHROMIUM(program, locations[uniformIndex],
+                                           shaderUniforms[uniformIndex]);
+    } else
+      locations[uniformIndex] =
+          context->getUniformLocation(program, shaderUniforms[uniformIndex]);
+  }
+}
+}
+
 VertexShaderPosTex::VertexShaderPosTex() : m_matrixLocation(-1) {}
 
-void VertexShaderPosTex::init(WebGraphicsContext3D* context, unsigned program) {
-  m_matrixLocation = context->getUniformLocation(program, "matrix");
+void VertexShaderPosTex::init(WebGraphicsContext3D* context,
+                              unsigned program,
+                              bool usingBindUniform,
+                              int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "matrix",
+  };
+  int locations[1];
+
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_matrixLocation = locations[0];
   ASSERT(m_matrixLocation != -1);
 }
 
@@ -59,12 +96,22 @@ VertexShaderPosTexYUVStretch::VertexShaderPosTexYUVStretch()
       m_uvWidthScaleFactorLocation(-1) {}
 
 void VertexShaderPosTexYUVStretch::init(WebGraphicsContext3D* context,
-                                        unsigned program) {
-  m_matrixLocation = context->getUniformLocation(program, "matrix");
-  m_yWidthScaleFactorLocation =
-      context->getUniformLocation(program, "y_widthScaleFactor");
-  m_uvWidthScaleFactorLocation =
-      context->getUniformLocation(program, "uv_widthScaleFactor");
+                                        unsigned program,
+                                        bool usingBindUniform,
+                                        int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "matrix", "y_widthScaleFactor", "uv_widthScaleFactor",
+  };
+  int locations[3];
+
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_matrixLocation = locations[0];
+  m_yWidthScaleFactorLocation = locations[1];
+  m_uvWidthScaleFactorLocation = locations[2];
   ASSERT(m_matrixLocation != -1 && m_yWidthScaleFactorLocation != -1 &&
          m_uvWidthScaleFactorLocation != -1);
 }
@@ -83,8 +130,21 @@ String VertexShaderPosTexYUVStretch::getShaderString() const {
 
 VertexShaderPos::VertexShaderPos() : m_matrixLocation(-1) {}
 
-void VertexShaderPos::init(WebGraphicsContext3D* context, unsigned program) {
-  m_matrixLocation = context->getUniformLocation(program, "matrix");
+void VertexShaderPos::init(WebGraphicsContext3D* context,
+                           unsigned program,
+                           bool usingBindUniform,
+                           int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "matrix",
+  };
+  int locations[1];
+
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_matrixLocation = locations[0];
   ASSERT(m_matrixLocation != -1);
 }
 
@@ -97,9 +157,21 @@ VertexShaderPosTexTransform::VertexShaderPosTexTransform()
     : m_matrixLocation(-1), m_texTransformLocation(-1) {}
 
 void VertexShaderPosTexTransform::init(WebGraphicsContext3D* context,
-                                       unsigned program) {
-  m_matrixLocation = context->getUniformLocation(program, "matrix");
-  m_texTransformLocation = context->getUniformLocation(program, "texTransform");
+                                       unsigned program,
+                                       bool usingBindUniform,
+                                       int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "matrix", "texTransform",
+  };
+  int locations[2];
+
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_matrixLocation = locations[0];
+  m_texTransformLocation = locations[1];
   ASSERT(m_matrixLocation != -1 && m_texTransformLocation != -1);
 }
 
@@ -123,9 +195,22 @@ String VertexShaderPosTexIdentity::getShaderString() const {
                 });
 }
 
-void VertexShaderQuad::init(WebGraphicsContext3D* context, unsigned program) {
-  m_matrixLocation = context->getUniformLocation(program, "matrix");
-  m_pointLocation = context->getUniformLocation(program, "point");
+void VertexShaderQuad::init(WebGraphicsContext3D* context,
+                            unsigned program,
+                            bool usingBindUniform,
+                            int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "matrix", "point",
+  };
+  int locations[2];
+
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_matrixLocation = locations[0];
+  m_pointLocation = locations[1];
   ASSERT(m_matrixLocation != -1 && m_pointLocation != -1);
 }
 
@@ -149,11 +234,23 @@ VertexShaderTile::VertexShaderTile()
       m_pointLocation(-1),
       m_vertexTexTransformLocation(-1) {}
 
-void VertexShaderTile::init(WebGraphicsContext3D* context, unsigned program) {
-  m_matrixLocation = context->getUniformLocation(program, "matrix");
-  m_pointLocation = context->getUniformLocation(program, "point");
-  m_vertexTexTransformLocation =
-      context->getUniformLocation(program, "vertexTexTransform");
+void VertexShaderTile::init(WebGraphicsContext3D* context,
+                            unsigned program,
+                            bool usingBindUniform,
+                            int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "matrix", "point", "vertexTexTransform",
+  };
+  int locations[3];
+
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_matrixLocation = locations[0];
+  m_pointLocation = locations[1];
+  m_vertexTexTransformLocation = locations[2];
   ASSERT(m_matrixLocation != -1 && m_pointLocation != -1 &&
          m_vertexTexTransformLocation != -1);
 }
@@ -178,9 +275,21 @@ VertexShaderVideoTransform::VertexShaderVideoTransform()
     : m_matrixLocation(-1), m_texMatrixLocation(-1) {}
 
 bool VertexShaderVideoTransform::init(WebGraphicsContext3D* context,
-                                      unsigned program) {
-  m_matrixLocation = context->getUniformLocation(program, "matrix");
-  m_texMatrixLocation = context->getUniformLocation(program, "texMatrix");
+                                      unsigned program,
+                                      bool usingBindUniform,
+                                      int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "matrix", "texMatrix",
+  };
+  int locations[2];
+
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_matrixLocation = locations[0];
+  m_texMatrixLocation = locations[1];
   return m_matrixLocation != -1 && m_texMatrixLocation != -1;
 }
 
@@ -198,19 +307,41 @@ FragmentTexAlphaBinding::FragmentTexAlphaBinding()
     : m_samplerLocation(-1), m_alphaLocation(-1) {}
 
 void FragmentTexAlphaBinding::init(WebGraphicsContext3D* context,
-                                   unsigned program) {
-  m_samplerLocation = context->getUniformLocation(program, "s_texture");
-  m_alphaLocation = context->getUniformLocation(program, "alpha");
+                                   unsigned program,
+                                   bool usingBindUniform,
+                                   int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "s_texture", "alpha",
+  };
+  int locations[2];
 
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_samplerLocation = locations[0];
+  m_alphaLocation = locations[1];
   ASSERT(m_samplerLocation != -1 && m_alphaLocation != -1);
 }
 
 FragmentTexOpaqueBinding::FragmentTexOpaqueBinding() : m_samplerLocation(-1) {}
 
 void FragmentTexOpaqueBinding::init(WebGraphicsContext3D* context,
-                                    unsigned program) {
-  m_samplerLocation = context->getUniformLocation(program, "s_texture");
+                                    unsigned program,
+                                    bool usingBindUniform,
+                                    int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "s_texture",
+  };
+  int locations[1];
 
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_samplerLocation = locations[0];
   ASSERT(m_samplerLocation != -1);
 }
 
@@ -226,9 +357,20 @@ String FragmentShaderRGBATexFlipAlpha::getShaderString() const {
 }
 
 bool FragmentShaderOESImageExternal::init(WebGraphicsContext3D* context,
-                                          unsigned program) {
-  m_samplerLocation = context->getUniformLocation(program, "s_texture");
+                                          unsigned program,
+                                          bool usingBindUniform,
+                                          int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "s_texture",
+  };
+  int locations[1];
 
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_samplerLocation = locations[0];
   return m_samplerLocation != -1;
 }
 
@@ -324,11 +466,22 @@ FragmentShaderRGBATexAlphaAA::FragmentShaderRGBATexAlphaAA()
     : m_samplerLocation(-1), m_alphaLocation(-1), m_edgeLocation(-1) {}
 
 void FragmentShaderRGBATexAlphaAA::init(WebGraphicsContext3D* context,
-                                        unsigned program) {
-  m_samplerLocation = context->getUniformLocation(program, "s_texture");
-  m_alphaLocation = context->getUniformLocation(program, "alpha");
-  m_edgeLocation = context->getUniformLocation(program, "edge");
+                                        unsigned program,
+                                        bool usingBindUniform,
+                                        int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "s_texture", "alpha", "edge",
+  };
+  int locations[3];
 
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_samplerLocation = locations[0];
+  m_alphaLocation = locations[1];
+  m_edgeLocation = locations[2];
   ASSERT(m_samplerLocation != -1 && m_alphaLocation != -1 &&
          m_edgeLocation != -1);
 }
@@ -360,13 +513,23 @@ FragmentTexClampAlphaAABinding::FragmentTexClampAlphaAABinding()
       m_edgeLocation(-1) {}
 
 void FragmentTexClampAlphaAABinding::init(WebGraphicsContext3D* context,
-                                          unsigned program) {
-  m_samplerLocation = context->getUniformLocation(program, "s_texture");
-  m_alphaLocation = context->getUniformLocation(program, "alpha");
-  m_fragmentTexTransformLocation =
-      context->getUniformLocation(program, "fragmentTexTransform");
-  m_edgeLocation = context->getUniformLocation(program, "edge");
+                                          unsigned program,
+                                          bool usingBindUniform,
+                                          int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "s_texture", "alpha", "fragmentTexTransform", "edge",
+  };
+  int locations[4];
 
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_samplerLocation = locations[0];
+  m_alphaLocation = locations[1];
+  m_fragmentTexTransformLocation = locations[2];
+  m_edgeLocation = locations[3];
   ASSERT(m_samplerLocation != -1 && m_alphaLocation != -1 &&
          m_fragmentTexTransformLocation != -1 && m_edgeLocation != -1);
 }
@@ -420,10 +583,22 @@ FragmentShaderRGBATexAlphaMask::FragmentShaderRGBATexAlphaMask()
     : m_samplerLocation(-1), m_maskSamplerLocation(-1), m_alphaLocation(-1) {}
 
 void FragmentShaderRGBATexAlphaMask::init(WebGraphicsContext3D* context,
-                                          unsigned program) {
-  m_samplerLocation = context->getUniformLocation(program, "s_texture");
-  m_maskSamplerLocation = context->getUniformLocation(program, "s_mask");
-  m_alphaLocation = context->getUniformLocation(program, "alpha");
+                                          unsigned program,
+                                          bool usingBindUniform,
+                                          int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "s_texture", "s_mask", "alpha",
+  };
+  int locations[3];
+
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_samplerLocation = locations[0];
+  m_maskSamplerLocation = locations[1];
+  m_alphaLocation = locations[2];
   ASSERT(m_samplerLocation != -1 && m_maskSamplerLocation != -1 &&
          m_alphaLocation != -1);
 }
@@ -447,11 +622,23 @@ FragmentShaderRGBATexAlphaMaskAA::FragmentShaderRGBATexAlphaMaskAA()
       m_edgeLocation(-1) {}
 
 void FragmentShaderRGBATexAlphaMaskAA::init(WebGraphicsContext3D* context,
-                                            unsigned program) {
-  m_samplerLocation = context->getUniformLocation(program, "s_texture");
-  m_maskSamplerLocation = context->getUniformLocation(program, "s_mask");
-  m_alphaLocation = context->getUniformLocation(program, "alpha");
-  m_edgeLocation = context->getUniformLocation(program, "edge");
+                                            unsigned program,
+                                            bool usingBindUniform,
+                                            int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "s_texture", "s_mask", "alpha", "edge",
+  };
+  int locations[4];
+
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_samplerLocation = locations[0];
+  m_maskSamplerLocation = locations[1];
+  m_alphaLocation = locations[2];
+  m_edgeLocation = locations[3];
   ASSERT(m_samplerLocation != -1 && m_maskSamplerLocation != -1 &&
          m_alphaLocation != -1 && m_edgeLocation != -1);
 }
@@ -487,13 +674,25 @@ FragmentShaderYUVVideo::FragmentShaderYUVVideo()
       m_yuvAdjLocation(-1) {}
 
 void FragmentShaderYUVVideo::init(WebGraphicsContext3D* context,
-                                  unsigned program) {
-  m_yTextureLocation = context->getUniformLocation(program, "y_texture");
-  m_uTextureLocation = context->getUniformLocation(program, "u_texture");
-  m_vTextureLocation = context->getUniformLocation(program, "v_texture");
-  m_alphaLocation = context->getUniformLocation(program, "alpha");
-  m_ccMatrixLocation = context->getUniformLocation(program, "cc_matrix");
-  m_yuvAdjLocation = context->getUniformLocation(program, "yuv_adj");
+                                  unsigned program,
+                                  bool usingBindUniform,
+                                  int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "y_texture", "u_texture", "v_texture", "alpha", "cc_matrix", "yuv_adj",
+  };
+  int locations[6];
+
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_yTextureLocation = locations[0];
+  m_uTextureLocation = locations[1];
+  m_vTextureLocation = locations[2];
+  m_alphaLocation = locations[3];
+  m_ccMatrixLocation = locations[4];
+  m_yuvAdjLocation = locations[5];
 
   ASSERT(m_yTextureLocation != -1 && m_uTextureLocation != -1 &&
          m_vTextureLocation != -1 && m_alphaLocation != -1 &&
@@ -518,8 +717,20 @@ String FragmentShaderYUVVideo::getShaderString() const {
 FragmentShaderColor::FragmentShaderColor() : m_colorLocation(-1) {}
 
 void FragmentShaderColor::init(WebGraphicsContext3D* context,
-                               unsigned program) {
-  m_colorLocation = context->getUniformLocation(program, "color");
+                               unsigned program,
+                               bool usingBindUniform,
+                               int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "color",
+  };
+  int locations[1];
+
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_colorLocation = locations[0];
   ASSERT(m_colorLocation != -1);
 }
 
@@ -534,10 +745,22 @@ FragmentShaderCheckerboard::FragmentShaderCheckerboard()
       m_frequencyLocation(-1) {}
 
 void FragmentShaderCheckerboard::init(WebGraphicsContext3D* context,
-                                      unsigned program) {
-  m_alphaLocation = context->getUniformLocation(program, "alpha");
-  m_texTransformLocation = context->getUniformLocation(program, "texTransform");
-  m_frequencyLocation = context->getUniformLocation(program, "frequency");
+                                      unsigned program,
+                                      bool usingBindUniform,
+                                      int* baseUniformIndex) {
+  static const char* shaderUniforms[] = {
+      "alpha", "texTransform", "frequency",
+  };
+  int locations[3];
+
+  getProgramUniformLocations(context, program, shaderUniforms,
+                             WTF_ARRAY_LENGTH(shaderUniforms),
+                             WTF_ARRAY_LENGTH(locations), locations,
+                             usingBindUniform, baseUniformIndex);
+
+  m_alphaLocation = locations[0];
+  m_texTransformLocation = locations[1];
+  m_frequencyLocation = locations[2];
   ASSERT(m_alphaLocation != -1 && m_texTransformLocation != -1 &&
          m_frequencyLocation != -1);
 }

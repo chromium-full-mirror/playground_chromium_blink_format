@@ -98,7 +98,7 @@ TEST(TextureCopierTest, testDrawArraysCopy) {
   int destTextureId = 2;
   IntSize size(256, 128);
   OwnPtr<AcceleratedTextureCopier> copier(
-      AcceleratedTextureCopier::create(ccContext->context3D()));
+      AcceleratedTextureCopier::create(ccContext->context3D(), false));
   copier->copyTexture(ccContext.get(), sourceTextureId, destTextureId, size);
 }
 

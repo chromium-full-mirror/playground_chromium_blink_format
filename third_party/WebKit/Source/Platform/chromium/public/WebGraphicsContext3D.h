@@ -652,6 +652,11 @@ class WebGraphicsContext3D : public WebNonCopyable {
                                     WGC3Denum pname,
                                     WGC3Duint* params) {}
 
+  // GL_CHROMIUM_bind_uniform_location
+  virtual void bindUniformLocationCHROMIUM(WebGLId program,
+                                           WGC3Dint location,
+                                           const WGC3Dchar* uniform) {}
+
   // GL_CHROMIUM_copy_texture
   virtual void copyTextureCHROMIUM(WGC3Denum target,
                                    WGC3Duint sourceId,

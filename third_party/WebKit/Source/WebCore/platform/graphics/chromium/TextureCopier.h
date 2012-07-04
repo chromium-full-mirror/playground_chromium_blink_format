@@ -63,8 +63,9 @@ class AcceleratedTextureCopier : public TextureCopier {
 
  public:
   static PassOwnPtr<AcceleratedTextureCopier> create(
-      WebKit::WebGraphicsContext3D* context) {
-    return adoptPtr(new AcceleratedTextureCopier(context));
+      WebKit::WebGraphicsContext3D* context,
+      bool usingBindUniforms) {
+    return adoptPtr(new AcceleratedTextureCopier(context, usingBindUniforms));
   }
   virtual ~AcceleratedTextureCopier();
 
@@ -74,7 +75,8 @@ class AcceleratedTextureCopier : public TextureCopier {
                            const IntSize&);
 
  protected:
-  explicit AcceleratedTextureCopier(WebKit::WebGraphicsContext3D*);
+  AcceleratedTextureCopier(WebKit::WebGraphicsContext3D*,
+                           bool usingBindUniforms);
 
  private:
   typedef ProgramBinding<VertexShaderPosTexIdentity, FragmentShaderRGBATex>
@@ -84,6 +86,7 @@ class AcceleratedTextureCopier : public TextureCopier {
   Platform3DObject m_fbo;
   Platform3DObject m_positionBuffer;
   OwnPtr<BlitProgram> m_blitProgram;
+  bool m_usingBindUniforms;
 };
 
 #endif  // USE(ACCELERATED_COMPOSITING)
