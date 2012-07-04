@@ -563,6 +563,7 @@ void TiledLayerChromium::setTexturePrioritiesInRect(
   resetUpdateState();
 
   IntRect prepaintRect = idlePaintRect(visibleRect);
+  bool drawsToRootSurface = !targetRenderSurface()->targetRenderSurface();
 
   // Minimally create the tiles in the desired pre-paint rect.
   if (!prepaintRect.isEmpty()) {
@@ -602,7 +603,7 @@ void TiledLayerChromium::setTexturePrioritiesInRect(
         tile->dirtyRect = m_tiler->tileRect(tile);
         LayerTextureUpdater::Texture* backBuffer = tile->texture();
         backBuffer->texture()->setRequestPriority(
-            priorityCalc.priorityFromVisibility(true));
+            priorityCalc.priorityFromVisibility(true, drawsToRootSurface));
         OwnPtr<CCPrioritizedTexture> frontBuffer = CCPrioritizedTexture::create(
             backBuffer->texture()->textureManager(),
             backBuffer->texture()->size(), backBuffer->texture()->format());
@@ -628,10 +629,11 @@ void TiledLayerChromium::setTexturePrioritiesInRect(
     // calculator and it can take care of this special case if we still need it.
     if (visibleRect.isEmpty() && !prepaintRect.isEmpty())
       tile->managedTexture()->setRequestPriority(
-          priorityCalc.priorityFromDistance(512));
+          priorityCalc.priorityFromDistance(512, drawsToRootSurface));
     else if (!visibleRect.isEmpty())
       tile->managedTexture()->setRequestPriority(
-          priorityCalc.priorityFromDistance(visibleRect, tileRect));
+          priorityCalc.priorityFromDistance(visibleRect, tileRect,
+                                            drawsToRootSurface));
   }
 }
 

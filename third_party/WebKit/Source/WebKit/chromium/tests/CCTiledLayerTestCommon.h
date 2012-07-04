@@ -134,7 +134,6 @@ class FakeTiledLayerChromium : public WebCore::TiledLayerChromium {
   using WebCore::TiledLayerChromium::skipsDraw;
   using WebCore::TiledLayerChromium::numPaintedTiles;
   using WebCore::TiledLayerChromium::idlePaintRect;
-  using WebCore::TiledLayerChromium::setTexturePrioritiesInRect;
 
   virtual void setNeedsDisplayRect(const WebCore::FloatRect&) OVERRIDE;
   const WebCore::FloatRect& lastNeedsDisplayRect() const {
@@ -144,6 +143,9 @@ class FakeTiledLayerChromium : public WebCore::TiledLayerChromium {
   // Updates the visibleLayerRect().
   virtual void update(WebCore::CCTextureUpdater&,
                       const WebCore::CCOcclusionTracker*) OVERRIDE;
+
+  virtual void setTexturePriorities(
+      const WebCore::CCPriorityCalculator&) OVERRIDE;
 
   virtual WebCore::CCPrioritizedTextureManager* textureManager()
       const OVERRIDE {

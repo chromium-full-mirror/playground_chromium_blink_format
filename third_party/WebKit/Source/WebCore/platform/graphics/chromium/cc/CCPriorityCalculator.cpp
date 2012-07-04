@@ -36,13 +36,18 @@ using namespace std;
 namespace WebCore {
 
 // static
-int CCPriorityCalculator::uiPriority() {
-  return -1;
+int CCPriorityCalculator::uiPriority(bool drawsToRootSurface) {
+  return drawsToRootSurface ? -1 : 2;
 }
 
 // static
-int CCPriorityCalculator::visiblePriority() {
-  return 0;
+int CCPriorityCalculator::visiblePriority(bool drawsToRootSurface) {
+  return drawsToRootSurface ? 0 : 3;
+}
+
+// static
+int CCPriorityCalculator::renderSurfacePriority() {
+  return 1;
 }
 
 // static
@@ -65,18 +70,26 @@ unsigned manhattanDistance(const IntRect& a, const IntRect& b) {
 }
 }
 
-int CCPriorityCalculator::priorityFromDistance(
-    const IntRect& visibleRect,
-    const IntRect& textureRect) const {
-  return visiblePriority() + manhattanDistance(visibleRect, textureRect);
+int CCPriorityCalculator::priorityFromDistance(const IntRect& visibleRect,
+                                               const IntRect& textureRect,
+                                               bool drawsToRootSurface) const {
+  unsigned distance = manhattanDistance(visibleRect, textureRect);
+  if (!distance)
+    return visiblePriority(drawsToRootSurface);
+  return visiblePriority(false) + distance;
 }
 
-int CCPriorityCalculator::priorityFromDistance(unsigned pixels) const {
-  return visiblePriority() + pixels;
+int CCPriorityCalculator::priorityFromDistance(unsigned pixels,
+                                               bool drawsToRootSurface) const {
+  if (!pixels)
+    return visiblePriority(drawsToRootSurface);
+  return visiblePriority(false) + pixels;
 }
 
-int CCPriorityCalculator::priorityFromVisibility(bool visible) const {
-  return visible ? visiblePriority() : lowestPriority();
+int CCPriorityCalculator::priorityFromVisibility(
+    bool visible,
+    bool drawsToRootSurface) const {
+  return visible ? visiblePriority(drawsToRootSurface) : lowestPriority();
 }
 
 }  // WebCore
