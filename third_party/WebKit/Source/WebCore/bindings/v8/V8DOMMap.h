@@ -184,7 +184,6 @@ void visitActiveDOMObjects(DOMWrapperMap<void>::Visitor*);
 // thread when it is tearing down.
 void removeAllDOMObjects();
 
-void enableFasterDOMStoreAccess();
 }  // namespace WebCore
 
 #endif  // V8DOMMap_h
