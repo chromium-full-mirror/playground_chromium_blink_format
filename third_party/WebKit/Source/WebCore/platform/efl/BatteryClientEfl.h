@@ -25,13 +25,13 @@
 #include "BatteryClient.h"
 #include "BatteryStatus.h"
 #include "Timer.h"
-#include <E_Ukit.h>
 #include <wtf/text/AtomicString.h>
+
+typedef struct DBusError DBusError;
 
 namespace WebCore {
 
 class BatteryController;
-class BatteryStatus;
 
 class BatteryClientEfl : public BatteryClient {
  public:
@@ -45,7 +45,7 @@ class BatteryClientEfl : public BatteryClient {
 
   void setBatteryStatus(const AtomicString& eventType,
                         PassRefPtr<BatteryStatus>);
-  BatteryStatus* batteryStatus() { return m_batteryStatus.get(); }
+  BatteryStatus* batteryStatus() const;
 
  private:
   void timerFired(Timer<BatteryClientEfl>*);
@@ -59,5 +59,5 @@ class BatteryClientEfl : public BatteryClient {
 };
 }
 
-#endif  // BATTERY_STATUS
+#endif  // ENABLE(BATTERY_STATUS)
 #endif  // BatteryClientEfl_h

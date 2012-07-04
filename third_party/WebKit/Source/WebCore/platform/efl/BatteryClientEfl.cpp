@@ -24,6 +24,7 @@
 
 #include "BatteryController.h"
 #include "EventNames.h"
+#include <E_Ukit.h>
 #include <limits>
 
 namespace WebCore {
@@ -32,6 +33,10 @@ BatteryClientEfl::BatteryClientEfl()
     : m_controller(0),
       m_timer(this, &BatteryClientEfl::timerFired),
       m_batteryStatusRefreshInterval(1.0) {}
+
+BatteryStatus* BatteryClientEfl::batteryStatus() const {
+  return m_batteryStatus.get();
+}
 
 void BatteryClientEfl::setController(BatteryController* controller) {
   m_controller = controller;
