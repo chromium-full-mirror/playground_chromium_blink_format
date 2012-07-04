@@ -60,7 +60,6 @@ using namespace WTF;
 namespace {
 
 class CCLayerTreeHostTest : public CCThreadedTest {};
-class CCLayerTreeHostTestThreadOnly : public CCThreadedTestThreadOnly {};
 
 // Shortlived layerTreeHosts shouldn't die.
 class CCLayerTreeHostTestShortlived1 : public CCLayerTreeHostTest {
@@ -120,7 +119,7 @@ SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestShortlived3)
 
 // Test interleaving of redraws and commits
 class CCLayerTreeHostTestCommitingWithContinuousRedraw
-    : public CCLayerTreeHostTestThreadOnly {
+    : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestCommitingWithContinuousRedraw()
       : m_numCompleteCommits(0), m_numDraws(0) {}
@@ -148,13 +147,12 @@ class CCLayerTreeHostTestCommitingWithContinuousRedraw
 };
 
 TEST_F(CCLayerTreeHostTestCommitingWithContinuousRedraw, runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
 // Two setNeedsCommits in a row should lead to at least 1 commit and at least 1
 // draw with frame 0.
-class CCLayerTreeHostTestSetNeedsCommit1
-    : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestSetNeedsCommit1 : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetNeedsCommit1() : m_numCommits(0), m_numDraws(0) {}
 
@@ -184,13 +182,12 @@ class CCLayerTreeHostTestSetNeedsCommit1
 };
 
 TEST_F(CCLayerTreeHostTestSetNeedsCommit1, DISABLED_runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
 // A setNeedsCommit should lead to 1 commit. Issuing a second commit after that
 // first committed frame draws should lead to another commit.
-class CCLayerTreeHostTestSetNeedsCommit2
-    : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestSetNeedsCommit2 : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetNeedsCommit2() : m_numCommits(0), m_numDraws(0) {}
 
@@ -224,12 +221,12 @@ TEST_F(CCLayerTreeHostTestSetNeedsCommit2, FLAKY_runMultiThread)
 TEST_F(CCLayerTreeHostTestSetNeedsCommit2, runMultiThread)
 #endif
 {
-  runTestThreaded();
+  runTest(true);
 }
 
 // 1 setNeedsRedraw after the first commit has completed should lead to 1
 // additional draw.
-class CCLayerTreeHostTestSetNeedsRedraw : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestSetNeedsRedraw : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetNeedsRedraw() : m_numCommits(0), m_numDraws(0) {}
 
@@ -261,12 +258,11 @@ class CCLayerTreeHostTestSetNeedsRedraw : public CCLayerTreeHostTestThreadOnly {
 };
 
 TEST_F(CCLayerTreeHostTestSetNeedsRedraw, runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
 // If the layerTreeHost says it can't draw, then we should not try to draw.
-class CCLayerTreeHostTestCanDrawBlocksDrawing
-    : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestCanDrawBlocksDrawing : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestCanDrawBlocksDrawing() : m_numCommits(0) {}
 
@@ -310,8 +306,7 @@ class CCLayerTreeHostTestCanDrawBlocksDrawing
 SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestCanDrawBlocksDrawing)
 
 // beginLayerWrite should prevent draws from executing until a commit occurs
-class CCLayerTreeHostTestWriteLayersRedraw
-    : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestWriteLayersRedraw : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestWriteLayersRedraw() : m_numCommits(0), m_numDraws(0) {}
 
@@ -339,7 +334,7 @@ class CCLayerTreeHostTestWriteLayersRedraw
 };
 
 TEST_F(CCLayerTreeHostTestWriteLayersRedraw, runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
 // Verify that when resuming visibility, requesting layer write permission
@@ -347,8 +342,7 @@ TEST_F(CCLayerTreeHostTestWriteLayersRedraw, runMultiThread) {
 // scheduled redraws. This behavior is critical for reliably surviving tab
 // switching. There are no failure conditions to this test, it just passes
 // by not timing out.
-class CCLayerTreeHostTestWriteLayersAfterVisible
-    : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestWriteLayersAfterVisible : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestWriteLayersAfterVisible() : m_numCommits(0) {}
 
@@ -373,13 +367,13 @@ class CCLayerTreeHostTestWriteLayersAfterVisible
 };
 
 TEST_F(CCLayerTreeHostTestWriteLayersAfterVisible, runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
 // A compositeAndReadback while invisible should force a normal commit without
 // assertion.
 class CCLayerTreeHostTestCompositeAndReadbackWhileInvisible
-    : public CCLayerTreeHostTestThreadOnly {
+    : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestCompositeAndReadbackWhileInvisible() : m_numCommits(0) {}
 
@@ -405,11 +399,10 @@ class CCLayerTreeHostTestCompositeAndReadbackWhileInvisible
 };
 
 TEST_F(CCLayerTreeHostTestCompositeAndReadbackWhileInvisible, runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
-class CCLayerTreeHostTestAbortFrameWhenInvisible
-    : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestAbortFrameWhenInvisible : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestAbortFrameWhenInvisible() {}
 
@@ -435,7 +428,7 @@ class CCLayerTreeHostTestAbortFrameWhenInvisible
 };
 
 TEST_F(CCLayerTreeHostTestAbortFrameWhenInvisible, runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
 // Trigger a frame with setNeedsCommit. Then, inside the resulting animate
@@ -444,7 +437,7 @@ TEST_F(CCLayerTreeHostTestAbortFrameWhenInvisible, runMultiThread) {
 // handling the case where setNeedsAnimate() is called inside the begin frame
 // flow.
 class CCLayerTreeHostTestSetNeedsAnimateInsideAnimationCallback
-    : public CCLayerTreeHostTestThreadOnly {
+    : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetNeedsAnimateInsideAnimationCallback()
       : m_numAnimates(0) {}
@@ -468,13 +461,13 @@ class CCLayerTreeHostTestSetNeedsAnimateInsideAnimationCallback
 
 TEST_F(CCLayerTreeHostTestSetNeedsAnimateInsideAnimationCallback,
        runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
 // Add a layer animation and confirm that CCLayerTreeHostImpl::animateLayers
 // does get
 // called and continues to get called.
-class CCLayerTreeHostTestAddAnimation : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestAddAnimation : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestAddAnimation()
       : m_numAnimates(0),
@@ -516,14 +509,14 @@ class CCLayerTreeHostTestAddAnimation : public CCLayerTreeHostTestThreadOnly {
 };
 
 TEST_F(CCLayerTreeHostTestAddAnimation, runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
 // Add a layer animation to a layer, but continually fail to draw. Confirm that
 // after
 // a while, we do eventually force a draw.
 class CCLayerTreeHostTestCheckerboardDoesNotStarveDraws
-    : public CCLayerTreeHostTestThreadOnly {
+    : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestCheckerboardDoesNotStarveDraws()
       : m_startedAnimating(false) {}
@@ -550,12 +543,12 @@ class CCLayerTreeHostTestCheckerboardDoesNotStarveDraws
 
 // Starvation can only be an issue with the MT compositor.
 TEST_F(CCLayerTreeHostTestCheckerboardDoesNotStarveDraws, runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
 // Ensures that animations continue to be ticked when we are backgrounded.
 class CCLayerTreeHostTestTickAnimationWhileBackgrounded
-    : public CCLayerTreeHostTestThreadOnly {
+    : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestTickAnimationWhileBackgrounded() : m_numAnimates(0) {}
 
@@ -589,7 +582,7 @@ SINGLE_AND_MULTI_THREAD_TEST_F(
 
 // Ensures that animations continue to be ticked when we are backgrounded.
 class CCLayerTreeHostTestAddAnimationWithTimingFunction
-    : public CCLayerTreeHostTestThreadOnly {
+    : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestAddAnimationWithTimingFunction() {}
 
@@ -628,7 +621,7 @@ SINGLE_AND_MULTI_THREAD_TEST_F(
 // Ensures that when opacity is being animated, this value does not cause the
 // subtree to be skipped.
 class CCLayerTreeHostTestDoNotSkipLayersWithAnimatedOpacity
-    : public CCLayerTreeHostTestThreadOnly {
+    : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestDoNotSkipLayersWithAnimatedOpacity() {}
 
@@ -660,13 +653,13 @@ TEST_F(CCLayerTreeHostTestDoNotSkipLayersWithAnimatedOpacity,
 TEST_F(CCLayerTreeHostTestDoNotSkipLayersWithAnimatedOpacity, runMultiThread)
 #endif
 {
-  runTestThreaded();
+  runTest(true);
 }
 
 // Ensures that main thread animations have their start times synchronized with
 // impl thread animations.
 class CCLayerTreeHostTestSynchronizeAnimationStartTimes
-    : public CCLayerTreeHostTestThreadOnly {
+    : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSynchronizeAnimationStartTimes()
       : m_layerTreeHostImpl(0) {}
@@ -707,8 +700,7 @@ SINGLE_AND_MULTI_THREAD_TEST_F(
 
 // Ensures that main thread animations have their start times synchronized with
 // impl thread animations.
-class CCLayerTreeHostTestAnimationFinishedEvents
-    : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestAnimationFinishedEvents : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestAnimationFinishedEvents() {}
 
@@ -723,7 +715,7 @@ class CCLayerTreeHostTestAnimationFinishedEvents
 
 SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestAnimationFinishedEvents)
 
-class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestScrollSimple()
       : m_initialScroll(IntPoint(10, 20)),
@@ -784,11 +776,10 @@ class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTestThreadOnly {
 };
 
 TEST_F(CCLayerTreeHostTestScrollSimple, DISABLED_runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
-class CCLayerTreeHostTestScrollMultipleRedraw
-    : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestScrollMultipleRedraw : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestScrollMultipleRedraw()
       : m_initialScroll(IntPoint(40, 10)),
@@ -860,7 +851,7 @@ class CCLayerTreeHostTestScrollMultipleRedraw
 };
 
 TEST_F(CCLayerTreeHostTestScrollMultipleRedraw, DISABLED_runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
 // This test verifies that properties on the layer tree host are commited to the
@@ -1934,8 +1925,7 @@ class CCLayerTreeHostTestManySurfaces : public CCLayerTreeHostTest {
 SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestManySurfaces)
 
 // A loseContext(1) should lead to a didRecreateContext(true)
-class CCLayerTreeHostTestSetSingleLostContext
-    : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestSetSingleLostContext : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetSingleLostContext() {}
 
@@ -1952,13 +1942,12 @@ class CCLayerTreeHostTestSetSingleLostContext
 };
 
 TEST_F(CCLayerTreeHostTestSetSingleLostContext, runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
 // A loseContext(10) should lead to a didRecreateContext(false), and
 // a finishAllRendering() should not hang.
-class CCLayerTreeHostTestSetRepeatedLostContext
-    : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestSetRepeatedLostContext : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetRepeatedLostContext() {}
 
@@ -1976,11 +1965,10 @@ class CCLayerTreeHostTestSetRepeatedLostContext
 };
 
 TEST_F(CCLayerTreeHostTestSetRepeatedLostContext, runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
-class CCLayerTreeHostTestFractionalScroll
-    : public CCLayerTreeHostTestThreadOnly {
+class CCLayerTreeHostTestFractionalScroll : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestFractionalScroll() : m_scrollAmount(1.75, 0) {}
 
@@ -2026,7 +2014,7 @@ class CCLayerTreeHostTestFractionalScroll
 };
 
 TEST_F(CCLayerTreeHostTestFractionalScroll, runMultiThread) {
-  runTestThreaded();
+  runTest(true);
 }
 
 class CCLayerTreeHostTestFinishAllRendering : public CCLayerTreeHostTest {
