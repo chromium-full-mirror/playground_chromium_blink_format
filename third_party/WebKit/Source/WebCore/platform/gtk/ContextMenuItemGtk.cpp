@@ -154,7 +154,19 @@ static PlatformMenuItemDescription createPlatformMenuItemDescription(
 
 // Extract the ActionType from the menu item
 ContextMenuItem::ContextMenuItem(PlatformMenuItemDescription item)
-    : m_platformDescription(item) {}
+    : m_platformDescription(item) {
+  // Don't show accel labels in context menu items.
+  GtkAction* action = gtkAction();
+  if (!action)
+    return;
+
+  if (!gtk_action_get_accel_path(action))
+    return;
+
+  GtkWidget* child = gtk_bin_get_child(GTK_BIN(item));
+  if (GTK_IS_ACCEL_LABEL(child))
+    gtk_accel_label_set_accel_closure(GTK_ACCEL_LABEL(child), 0);
+}
 
 ContextMenuItem::ContextMenuItem(ContextMenu* subMenu) {
   m_platformDescription = GTK_MENU_ITEM(gtk_menu_item_new());
