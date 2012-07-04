@@ -455,7 +455,6 @@ InspectorCSSAgent::InspectorCSSAgent(InstrumentingAgents* instrumentingAgents,
     : InspectorBaseAgent<InspectorCSSAgent>("CSS", instrumentingAgents, state),
       m_frontend(0),
       m_domAgent(domAgent),
-      m_lastPseudoState(0),
       m_lastStyleSheetId(1) {
   m_domAgent->setDOMListener(this);
   m_instrumentingAgents->setInspectorCSSAgent(this);
@@ -475,7 +474,7 @@ void InspectorCSSAgent::setFrontend(InspectorFrontend* frontend) {
 void InspectorCSSAgent::clearFrontend() {
   ASSERT(m_frontend);
   m_frontend = 0;
-  clearPseudoState(true);
+  resetPseudoStates();
   String errorString;
   stopSelectorProfilerImpl(&errorString, false);
 }
@@ -501,6 +500,7 @@ void InspectorCSSAgent::reset() {
   m_cssStyleSheetToInspectorStyleSheet.clear();
   m_nodeToInspectorStyleSheet.clear();
   m_documentToInspectorStyleSheet.clear();
+  resetPseudoStates();
 }
 
 void InspectorCSSAgent::enable(ErrorString*) {
@@ -518,18 +518,28 @@ void InspectorCSSAgent::mediaQueryResultChanged() {
 
 bool InspectorCSSAgent::forcePseudoState(Element* element,
                                          CSSSelector::PseudoType pseudoType) {
-  if (m_lastElementWithPseudoState != element)
+  if (m_nodeIdToForcedPseudoState.isEmpty())
     return false;
 
+  int nodeId = m_domAgent->boundNodeId(element);
+  if (!nodeId)
+    return false;
+
+  NodeIdToForcedPseudoState::iterator it =
+      m_nodeIdToForcedPseudoState.find(nodeId);
+  if (it == m_nodeIdToForcedPseudoState.end())
+    return false;
+
+  unsigned forcedPseudoState = it->second;
   switch (pseudoType) {
     case CSSSelector::PseudoActive:
-      return m_lastPseudoState & PseudoActive;
+      return forcedPseudoState & PseudoActive;
     case CSSSelector::PseudoFocus:
-      return m_lastPseudoState & PseudoFocus;
+      return forcedPseudoState & PseudoFocus;
     case CSSSelector::PseudoHover:
-      return m_lastPseudoState & PseudoHover;
+      return forcedPseudoState & PseudoHover;
     case CSSSelector::PseudoVisited:
-      return m_lastPseudoState & PseudoVisited;
+      return forcedPseudoState & PseudoVisited;
     default:
       return false;
   }
@@ -538,13 +548,24 @@ bool InspectorCSSAgent::forcePseudoState(Element* element,
 void InspectorCSSAgent::recalcStyleForPseudoStateIfNeeded(
     Element* element,
     InspectorArray* forcedPseudoClasses) {
-  unsigned forcePseudoState = computePseudoClassMask(forcedPseudoClasses);
-  bool needStyleRecalc = element != m_lastElementWithPseudoState ||
-                         forcePseudoState != m_lastPseudoState;
-  m_lastPseudoState = forcePseudoState;
-  m_lastElementWithPseudoState = element;
-  if (needStyleRecalc)
-    element->ownerDocument()->styleResolverChanged(RecalcStyleImmediately);
+  int nodeId = m_domAgent->boundNodeId(element);
+  if (!nodeId)
+    return;
+
+  unsigned forcedPseudoState = computePseudoClassMask(forcedPseudoClasses);
+  NodeIdToForcedPseudoState::iterator it =
+      m_nodeIdToForcedPseudoState.find(nodeId);
+  unsigned currentForcedPseudoState =
+      it == m_nodeIdToForcedPseudoState.end() ? 0 : it->second;
+  bool needStyleRecalc = forcedPseudoState != currentForcedPseudoState;
+  if (!needStyleRecalc)
+    return;
+
+  if (forcedPseudoState)
+    m_nodeIdToForcedPseudoState.set(nodeId, forcedPseudoState);
+  else
+    m_nodeIdToForcedPseudoState.remove(nodeId);
+  element->ownerDocument()->styleResolverChanged(RecalcStyleImmediately);
 }
 
 void InspectorCSSAgent::getMatchedStylesForNode(
@@ -913,7 +934,7 @@ Element* InspectorCSSAgent::elementForId(ErrorString* errorString, int nodeId) {
     *errorString = "Not an element node";
     return 0;
   }
-  return static_cast<Element*>(node);
+  return toElement(node);
 }
 
 void InspectorCSSAgent::collectStyleSheets(
@@ -1082,15 +1103,15 @@ InspectorCSSAgent::buildObjectForAttributesStyle(Element* element) {
 void InspectorCSSAgent::didRemoveDocument(Document* document) {
   if (document)
     m_documentToInspectorStyleSheet.remove(document);
-  clearPseudoState(false);
 }
 
 void InspectorCSSAgent::didRemoveDOMNode(Node* node) {
   if (!node)
     return;
 
-  if (m_lastElementWithPseudoState.get() == node)
-    clearPseudoState(false);
+  int nodeId = m_domAgent->boundNodeId(node);
+  if (nodeId)
+    m_nodeIdToForcedPseudoState.remove(nodeId);
 
   NodeToInspectorStyleSheet::iterator it =
       m_nodeToInspectorStyleSheet.find(node);
@@ -1118,15 +1139,22 @@ void InspectorCSSAgent::styleSheetChanged(InspectorStyleSheet* styleSheet) {
     m_frontend->styleSheetChanged(styleSheet->id());
 }
 
-void InspectorCSSAgent::clearPseudoState(bool recalcStyles) {
-  RefPtr<Element> element = m_lastElementWithPseudoState;
-  m_lastElementWithPseudoState = 0;
-  m_lastPseudoState = 0;
-  if (recalcStyles && element) {
-    Document* document = element->ownerDocument();
-    if (document)
-      document->styleResolverChanged(RecalcStyleImmediately);
+void InspectorCSSAgent::resetPseudoStates() {
+  HashSet<Document*> documentsToChange;
+  for (NodeIdToForcedPseudoState::iterator
+           it = m_nodeIdToForcedPseudoState.begin(),
+           end = m_nodeIdToForcedPseudoState.end();
+       it != end; ++it) {
+    Element* element = toElement(m_domAgent->nodeForId(it->first));
+    if (element && element->ownerDocument())
+      documentsToChange.add(element->ownerDocument());
   }
+
+  m_nodeIdToForcedPseudoState.clear();
+  for (HashSet<Document *>::iterator it = documentsToChange.begin(),
+                                     end = documentsToChange.end();
+       it != end; ++it)
+    (*it)->styleResolverChanged(RecalcStyleImmediately);
 }
 
 }  // namespace WebCore

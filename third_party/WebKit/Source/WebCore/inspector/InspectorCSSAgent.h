@@ -189,6 +189,7 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
                                   // styles
   typedef HashMap<RefPtr<Document>, RefPtr<InspectorStyleSheet>>
       DocumentToViaInspectorStyleSheet;  // "via inspector" stylesheets
+  typedef HashMap<int, unsigned> NodeIdToForcedPseudoState;
 
   void recalcStyleForPseudoStateIfNeeded(Element*,
                                          InspectorArray* forcedPseudoClasses);
@@ -218,7 +219,7 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   // InspectorCSSAgent::Listener implementation
   virtual void styleSheetChanged(InspectorStyleSheet*);
 
-  void clearPseudoState(bool recalcStyles);
+  void resetPseudoStates();
 
   InspectorFrontend::CSS* m_frontend;
   InspectorDOMAgent* m_domAgent;
@@ -227,9 +228,7 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   CSSStyleSheetToInspectorStyleSheet m_cssStyleSheetToInspectorStyleSheet;
   NodeToInspectorStyleSheet m_nodeToInspectorStyleSheet;
   DocumentToViaInspectorStyleSheet m_documentToInspectorStyleSheet;
-
-  RefPtr<Element> m_lastElementWithPseudoState;
-  unsigned m_lastPseudoState;
+  NodeIdToForcedPseudoState m_nodeIdToForcedPseudoState;
 
   int m_lastStyleSheetId;
 
