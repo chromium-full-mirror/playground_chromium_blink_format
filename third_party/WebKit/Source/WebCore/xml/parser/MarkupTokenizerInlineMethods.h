@@ -71,27 +71,26 @@ inline void advanceStringAndASSERT(SegmentedString& source,
 
 // We use this macro when the HTML5 spec says "consume the next input
 // character ... and switch to the <mumble> state."
-#define ADVANCE_TO(prefix, stateName)                             \
-  do {                                                            \
-    m_state = prefix::stateName;                                  \
-    if (!m_inputStreamPreprocessor.advance(source, m_lineNumber)) \
-      return haveBufferedCharacterToken();                        \
-    cc = m_inputStreamPreprocessor.nextInputCharacter();          \
-    goto stateName;                                               \
+#define ADVANCE_TO(prefix, stateName)                    \
+  do {                                                   \
+    m_state = prefix::stateName;                         \
+    if (!m_inputStreamPreprocessor.advance(source))      \
+      return haveBufferedCharacterToken();               \
+    cc = m_inputStreamPreprocessor.nextInputCharacter(); \
+    goto stateName;                                      \
   } while (false)
 
 // Sometimes there's more complicated logic in the spec that separates when
 // we consume the next input character and when we switch to a particular
 // state. We handle those cases by advancing the source directly and using
 // this macro to switch to the indicated state.
-#define SWITCH_TO(prefix, stateName)                           \
-  do {                                                         \
-    m_state = prefix::stateName;                               \
-    if (source.isEmpty() ||                                    \
-        !m_inputStreamPreprocessor.peek(source, m_lineNumber)) \
-      return haveBufferedCharacterToken();                     \
-    cc = m_inputStreamPreprocessor.nextInputCharacter();       \
-    goto stateName;                                            \
+#define SWITCH_TO(prefix, stateName)                                 \
+  do {                                                               \
+    m_state = prefix::stateName;                                     \
+    if (source.isEmpty() || !m_inputStreamPreprocessor.peek(source)) \
+      return haveBufferedCharacterToken();                           \
+    cc = m_inputStreamPreprocessor.nextInputCharacter();             \
+    goto stateName;                                                  \
   } while (false)
 }
 

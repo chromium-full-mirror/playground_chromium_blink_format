@@ -271,7 +271,7 @@ void HTMLDocumentParser::pumpTokenizer(SynchronousMode mode) {
   InspectorInstrumentationCookie cookie =
       InspectorInstrumentation::willWriteHTML(
           document(), m_input.current().length(),
-          m_tokenizer->lineNumber().zeroBasedInt());
+          m_input.current().currentLine().zeroBasedInt());
 
   while (canTakeNextToken(mode, session) && !session.needsYield) {
     if (!isParsingFragment())
@@ -312,7 +312,7 @@ void HTMLDocumentParser::pumpTokenizer(SynchronousMode mode) {
   }
 
   InspectorInstrumentation::didWriteHTML(
-      cookie, m_tokenizer->lineNumber().zeroBasedInt());
+      cookie, m_input.current().currentLine().zeroBasedInt());
 }
 
 bool HTMLDocumentParser::hasInsertionPoint() {
@@ -454,14 +454,13 @@ String HTMLDocumentParser::sourceForToken(const HTMLToken& token) {
 }
 
 OrdinalNumber HTMLDocumentParser::lineNumber() const {
-  return m_tokenizer->lineNumber();
+  return m_input.current().currentLine();
 }
 
 TextPosition HTMLDocumentParser::textPosition() const {
   const SegmentedString& currentString = m_input.current();
   OrdinalNumber line = currentString.currentLine();
   OrdinalNumber column = currentString.currentColumn();
-  ASSERT(m_tokenizer->lineNumber() == line);
 
   return TextPosition(line, column);
 }
