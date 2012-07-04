@@ -132,8 +132,12 @@ void WebSettingsImpl::setApplyDefaultDeviceScaleFactorInCompositor(
       applyDefaultDeviceScaleFactorInCompositor;
 }
 
-void WebSettingsImpl::setFontBoostingEnabled(bool enabled) {
-  m_settings->setFontBoostingEnabled(enabled);
+void WebSettingsImpl::setTextAutosizingEnabled(bool enabled) {
+#if ENABLE(TEXT_AUTOSIZING)
+  m_settings->setTextAutosizingEnabled(enabled);
+#else
+  UNUSED_PARAM(enabled);
+#endif
 }
 
 void WebSettingsImpl::setDefaultTextEncodingName(const WebString& encoding) {
