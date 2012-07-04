@@ -152,10 +152,50 @@ template <class Value, class Keyframe, class Curve>
 bool appendKeyframe(Curve& curve,
                     double keyTime,
                     const Value* value,
+                    const Value* lastValue,
                     PassOwnPtr<CCTimingFunction> timingFunction,
                     const FloatSize&) {
   curve.addKeyframe(Keyframe::create(keyTime, value->value(), timingFunction));
   return true;
+}
+
+bool isRotationType(TransformOperation::OperationType transformType) {
+  return transformType == TransformOperation::ROTATE ||
+         transformType == TransformOperation::ROTATE_X ||
+         transformType == TransformOperation::ROTATE_Y ||
+         transformType == TransformOperation::ROTATE_Z ||
+         transformType == TransformOperation::ROTATE_3D;
+}
+
+bool causesRotationOfAtLeast180Degrees(
+    const TransformAnimationValue* value,
+    const TransformAnimationValue* lastValue) {
+  if (!lastValue)
+    return false;
+
+  const TransformOperations& operations = *value->value();
+  const TransformOperations& lastOperations = *lastValue->value();
+
+  // We'll be doing matrix interpolation in this case. No risk of incorrect
+  // rotations here.
+  if (!operations.operationsMatch(lastOperations))
+    return false;
+
+  for (size_t i = 0; i < operations.size(); ++i) {
+    if (!isRotationType(operations.operations()[i]->getOperationType()))
+      continue;
+
+    RotateTransformOperation* rotation = static_cast<RotateTransformOperation*>(
+        operations.operations()[i].get());
+    RotateTransformOperation* lastRotation =
+        static_cast<RotateTransformOperation*>(
+            lastOperations.operations()[i].get());
+
+    if (fabs(rotation->angle() - lastRotation->angle()) >= 180)
+      return true;
+  }
+
+  return false;
 }
 
 template <>
@@ -165,8 +205,12 @@ bool appendKeyframe<TransformAnimationValue,
     CCKeyframedTransformAnimationCurve& curve,
     double keyTime,
     const TransformAnimationValue* value,
+    const TransformAnimationValue* lastValue,
     PassOwnPtr<CCTimingFunction> timingFunction,
     const FloatSize& boxSize) {
+  if (causesRotationOfAtLeast180Degrees(value, lastValue))
+    return false;
+
   WebTransformOperations operations =
       toWebTransformOperations(*value->value(), boxSize);
   if (operations.apply().isInvertible()) {
@@ -205,6 +249,11 @@ PassOwnPtr<CCActiveAnimation> createActiveAnimation(
     size_t index = reverse ? valueList.size() - i - 1 : i;
 
     const Value* originalValue = static_cast<const Value*>(valueList.at(index));
+    const Value* lastOriginalValue = 0;
+    if (valueList.size() > 1 &&
+        ((reverse && index + 1 < valueList.size()) || (!reverse && index > 0)))
+      lastOriginalValue = static_cast<const Value*>(
+          valueList.at(reverse ? index + 1 : index - 1));
 
     OwnPtr<CCTimingFunction> timingFunction;
     const TimingFunction* originalTimingFunction =
@@ -247,7 +296,8 @@ PassOwnPtr<CCActiveAnimation> createActiveAnimation(
       keyTime = duration - keyTime;
 
     bool addedKeyframe = appendKeyframe<Value, Keyframe, Curve>(
-        *curve, keyTime, originalValue, timingFunction.release(), boxSize);
+        *curve, keyTime, originalValue, lastOriginalValue,
+        timingFunction.release(), boxSize);
     if (!addedKeyframe)
       return nullptr;
   }
