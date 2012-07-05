@@ -47,7 +47,8 @@ SurroundingText::SurroundingText(const VisiblePosition& visiblePosition,
   CharacterIterator forwardIterator(
       makeRange(visiblePosition, endOfDocument(visiblePosition)).get(),
       TextIteratorStopsOnFormControls);
-  forwardIterator.advance(maxLength - halfMaxLength);
+  if (!forwardIterator.atEnd())
+    forwardIterator.advance(maxLength - halfMaxLength);
 
   Position position =
       visiblePosition.deepEquivalent().parentAnchoredEquivalent();
@@ -61,7 +62,8 @@ SurroundingText::SurroundingText(const VisiblePosition& visiblePosition,
   BackwardsCharacterIterator backwardsIterator(
       makeRange(startOfDocument(visiblePosition), visiblePosition).get(),
       TextIteratorStopsOnFormControls);
-  backwardsIterator.advance(halfMaxLength);
+  if (!backwardsIterator.atEnd())
+    backwardsIterator.advance(halfMaxLength);
 
   m_positionOffsetInContent =
       Range::create(document, backwardsIterator.range()->endPosition(),
