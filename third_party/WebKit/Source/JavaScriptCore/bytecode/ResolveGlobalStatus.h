@@ -27,6 +27,7 @@
 #define ResolveGlobalStatus_h
 
 #include "JSValue.h"
+#include "PropertyOffset.h"
 #include <wtf/NotFound.h>
 
 namespace JSC {
@@ -40,11 +41,11 @@ class ResolveGlobalStatus {
   enum State { NoInformation, Simple, TakesSlowPath };
 
   ResolveGlobalStatus()
-      : m_state(NoInformation), m_structure(0), m_offset(notFound) {}
+      : m_state(NoInformation), m_structure(0), m_offset(invalidOffset) {}
 
   ResolveGlobalStatus(State state,
                       Structure* structure = 0,
-                      size_t offset = notFound,
+                      PropertyOffset offset = invalidOffset,
                       JSValue specificValue = JSValue())
       : m_state(state),
         m_structure(structure),
@@ -63,13 +64,13 @@ class ResolveGlobalStatus {
   bool takesSlowPath() const { return m_state == TakesSlowPath; }
 
   Structure* structure() const { return m_structure; }
-  size_t offset() const { return m_offset; }
+  PropertyOffset offset() const { return m_offset; }
   JSValue specificValue() const { return m_specificValue; }
 
  private:
   State m_state;
   Structure* m_structure;
-  size_t m_offset;
+  PropertyOffset m_offset;
   JSValue m_specificValue;
 };  // class ResolveGlobalStatus
 

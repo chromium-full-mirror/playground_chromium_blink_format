@@ -48,7 +48,7 @@ static void dfgRepatchCall(CodeBlock* codeblock,
 static void dfgRepatchByIdSelfAccess(CodeBlock* codeBlock,
                                      StructureStubInfo& stubInfo,
                                      Structure* structure,
-                                     size_t offset,
+                                     PropertyOffset offset,
                                      const FunctionPtr& slowPathFunction,
                                      bool compact) {
   RepatchBuffer repatchBuffer(codeBlock);
@@ -60,37 +60,41 @@ static void dfgRepatchByIdSelfAccess(CodeBlock* codeBlock,
   repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabelPtrAtOffset(
                             -(intptr_t)stubInfo.patch.dfg.deltaCheckImmToCall),
                         structure);
+  repatchBuffer.setLoadInstructionIsActive(
+      stubInfo.callReturnLocation.convertibleLoadAtOffset(
+          stubInfo.patch.dfg.deltaCallToStorageLoad),
+      isOutOfLineOffset(offset));
 #if USE(JSVALUE64)
   if (compact)
     repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabelCompactAtOffset(
                               stubInfo.patch.dfg.deltaCallToLoadOrStore),
-                          sizeof(JSValue) * offset);
+                          offsetRelativeToPatchedStorage(offset));
   else
     repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabel32AtOffset(
                               stubInfo.patch.dfg.deltaCallToLoadOrStore),
-                          sizeof(JSValue) * offset);
+                          offsetRelativeToPatchedStorage(offset));
 #elif USE(JSVALUE32_64)
   if (compact) {
     repatchBuffer.repatch(
         stubInfo.callReturnLocation.dataLabelCompactAtOffset(
             stubInfo.patch.dfg.deltaCallToTagLoadOrStore),
-        sizeof(JSValue) * offset +
+        offsetRelativeToPatchedStorage(offset) +
             OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag));
     repatchBuffer.repatch(
         stubInfo.callReturnLocation.dataLabelCompactAtOffset(
             stubInfo.patch.dfg.deltaCallToPayloadLoadOrStore),
-        sizeof(JSValue) * offset +
+        offsetRelativeToPatchedStorage(offset) +
             OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
   } else {
     repatchBuffer.repatch(
         stubInfo.callReturnLocation.dataLabel32AtOffset(
             stubInfo.patch.dfg.deltaCallToTagLoadOrStore),
-        sizeof(JSValue) * offset +
+        offsetRelativeToPatchedStorage(offset) +
             OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag));
     repatchBuffer.repatch(
         stubInfo.callReturnLocation.dataLabel32AtOffset(
             stubInfo.patch.dfg.deltaCallToPayloadLoadOrStore),
-        sizeof(JSValue) * offset +
+        offsetRelativeToPatchedStorage(offset) +
             OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload));
   }
 #endif
@@ -154,7 +158,7 @@ static void generateProtoChainAccessStub(ExecState* exec,
                                          StructureStubInfo& stubInfo,
                                          StructureChain* chain,
                                          size_t count,
-                                         size_t offset,
+                                         PropertyOffset offset,
                                          Structure* structure,
                                          CodeLocationLabel successLabel,
                                          CodeLocationLabel slowCaseLabel,
@@ -197,23 +201,44 @@ static void generateProtoChainAccessStub(ExecState* exec,
     currStructure = it->get();
   }
 
-  stubJit.loadPtr(protoObject->addressOfPropertyStorage(), resultGPR);
+  if (isInlineOffset(offset)) {
 #if USE(JSVALUE64)
-  stubJit.loadPtr(MacroAssembler::Address(
-                      resultGPR, offset * sizeof(WriteBarrier<Unknown>)),
-                  resultGPR);
+    stubJit.loadPtr(protoObject->locationForOffset(offset), resultGPR);
 #elif USE(JSVALUE32_64)
-  stubJit.load32(
-      MacroAssembler::Address(
-          resultGPR, offset * sizeof(WriteBarrier<Unknown>) +
-                         OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)),
-      resultTagGPR);
-  stubJit.load32(MacroAssembler::Address(
-                     resultGPR, offset * sizeof(WriteBarrier<Unknown>) +
-                                    OBJECT_OFFSETOF(EncodedValueDescriptor,
-                                                    asBits.payload)),
-                 resultGPR);
+    stubJit.move(
+        MacroAssembler::TrustedImmPtr(protoObject->locationForOffset(offset)),
+        resultGPR);
+    stubJit.load32(
+        MacroAssembler::Address(
+            resultGPR, OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)),
+        resultTagGPR);
+    stubJit.load32(
+        MacroAssembler::Address(
+            resultGPR, OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)),
+        resultGPR);
 #endif
+  } else {
+    stubJit.loadPtr(protoObject->addressOfOutOfLineStorage(), resultGPR);
+#if USE(JSVALUE64)
+    stubJit.loadPtr(
+        MacroAssembler::Address(resultGPR, offsetInOutOfLineStorage(offset) *
+                                               sizeof(WriteBarrier<Unknown>)),
+        resultGPR);
+#elif USE(JSVALUE32_64)
+    stubJit.load32(
+        MacroAssembler::Address(
+            resultGPR,
+            offsetInOutOfLineStorage(offset) * sizeof(WriteBarrier<Unknown>) +
+                OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)),
+        resultTagGPR);
+    stubJit.load32(
+        MacroAssembler::Address(
+            resultGPR,
+            offsetInOutOfLineStorage(offset) * sizeof(WriteBarrier<Unknown>) +
+                OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)),
+        resultGPR);
+#endif
+  }
 
   MacroAssembler::Jump success, fail;
 
@@ -347,7 +372,7 @@ static bool tryCacheGetByID(ExecState* exec,
   if (slot.cachedPropertyType() != PropertySlot::Value)
     return false;
 
-  size_t offset = slot.cachedOffset();
+  PropertyOffset offset = slot.cachedOffset();
   size_t count = normalizePrototypeChain(exec, baseValue, slot.slotBase(),
                                          propertyName, offset);
   if (!count)
@@ -470,21 +495,34 @@ static bool tryBuildGetByIDList(ExecState* exec,
         slot.cachedPropertyType() == PropertySlot::Custom) {
       if (slot.cachedPropertyType() == PropertySlot::Getter) {
         ASSERT(baseGPR != scratchGPR);
-        stubJit.loadPtr(MacroAssembler::Address(
-                            baseGPR, JSObject::offsetOfPropertyStorage()),
-                        scratchGPR);
+        if (isInlineOffset(slot.cachedOffset())) {
 #if USE(JSVALUE64)
-        stubJit.loadPtr(MacroAssembler::Address(
-                            scratchGPR, slot.cachedOffset() * sizeof(JSValue)),
-                        scratchGPR);
-#elif USE(JSVALUE32_64)
-        stubJit.load32(
-            MacroAssembler::Address(
-                scratchGPR,
-                slot.cachedOffset() * sizeof(JSValue) +
-                    OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)),
-            scratchGPR);
+          stubJit.loadPtr(
+              MacroAssembler::Address(
+                  baseGPR, offsetRelativeToBase(slot.cachedOffset())),
+              scratchGPR);
+#else
+          stubJit.load32(
+              MacroAssembler::Address(
+                  baseGPR, offsetRelativeToBase(slot.cachedOffset())),
+              scratchGPR);
 #endif
+        } else {
+          stubJit.loadPtr(MacroAssembler::Address(
+                              baseGPR, JSObject::offsetOfOutOfLineStorage()),
+                          scratchGPR);
+#if USE(JSVALUE64)
+          stubJit.loadPtr(
+              MacroAssembler::Address(
+                  scratchGPR, offsetRelativeToBase(slot.cachedOffset())),
+              scratchGPR);
+#else
+          stubJit.load32(
+              MacroAssembler::Address(
+                  scratchGPR, offsetRelativeToBase(slot.cachedOffset())),
+              scratchGPR);
+#endif
+        }
         stubJit.setupArgumentsWithExecState(baseGPR, scratchGPR);
         operationFunction = operationCallGetter;
       } else {
@@ -519,25 +557,64 @@ static bool tryBuildGetByIDList(ExecState* exec,
       handlerCall = stubJit.call();
       stubJit.jump(GPRInfo::returnValueGPR2);
     } else {
-      stubJit.loadPtr(
-          MacroAssembler::Address(baseGPR, JSObject::offsetOfPropertyStorage()),
-          resultGPR);
+      if (isInlineOffset(slot.cachedOffset())) {
 #if USE(JSVALUE64)
-      stubJit.loadPtr(MacroAssembler::Address(
-                          resultGPR, slot.cachedOffset() * sizeof(JSValue)),
-                      resultGPR);
-#elif USE(JSVALUE32_64)
-      stubJit.load32(MacroAssembler::Address(
-                         resultGPR, slot.cachedOffset() * sizeof(JSValue) +
-                                        OBJECT_OFFSETOF(EncodedValueDescriptor,
-                                                        asBits.tag)),
-                     resultTagGPR);
-      stubJit.load32(MacroAssembler::Address(
-                         resultGPR, slot.cachedOffset() * sizeof(JSValue) +
-                                        OBJECT_OFFSETOF(EncodedValueDescriptor,
-                                                        asBits.payload)),
-                     resultGPR);
+        stubJit.loadPtr(MacroAssembler::Address(
+                            baseGPR, offsetRelativeToBase(slot.cachedOffset())),
+                        resultGPR);
+#else
+        if (baseGPR == resultTagGPR) {
+          stubJit.load32(
+              MacroAssembler::Address(
+                  baseGPR,
+                  offsetRelativeToBase(slot.cachedOffset()) +
+                      OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)),
+              resultGPR);
+          stubJit.load32(
+              MacroAssembler::Address(
+                  baseGPR,
+                  offsetRelativeToBase(slot.cachedOffset()) +
+                      OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)),
+              resultTagGPR);
+        } else {
+          stubJit.load32(
+              MacroAssembler::Address(
+                  baseGPR,
+                  offsetRelativeToBase(slot.cachedOffset()) +
+                      OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)),
+              resultTagGPR);
+          stubJit.load32(
+              MacroAssembler::Address(
+                  baseGPR,
+                  offsetRelativeToBase(slot.cachedOffset()) +
+                      OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)),
+              resultGPR);
+        }
 #endif
+      } else {
+        stubJit.loadPtr(MacroAssembler::Address(
+                            baseGPR, JSObject::offsetOfOutOfLineStorage()),
+                        resultGPR);
+#if USE(JSVALUE64)
+        stubJit.loadPtr(
+            MacroAssembler::Address(resultGPR,
+                                    offsetRelativeToBase(slot.cachedOffset())),
+            resultGPR);
+#else
+        stubJit.load32(
+            MacroAssembler::Address(
+                resultGPR,
+                offsetRelativeToBase(slot.cachedOffset()) +
+                    OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)),
+            resultTagGPR);
+        stubJit.load32(
+            MacroAssembler::Address(
+                resultGPR,
+                offsetRelativeToBase(slot.cachedOffset()) +
+                    OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)),
+            resultGPR);
+#endif
+      }
       success = stubJit.jump();
       isDirect = true;
     }
@@ -611,7 +688,7 @@ static bool tryBuildGetByIDProtoList(ExecState* exec,
 
   ASSERT(slot.slotBase().isObject());
 
-  size_t offset = slot.cachedOffset();
+  PropertyOffset offset = slot.cachedOffset();
   size_t count = normalizePrototypeChain(exec, baseValue, slot.slotBase(),
                                          propertyName, offset);
   if (!count)
@@ -751,7 +828,7 @@ static void emitPutReplaceStub(ExecState* exec,
   MacroAssembler stubJit;
 
   if (scratchGPR == InvalidGPRReg &&
-      (writeBarrierNeeded || !structure->isUsingInlineStorage())) {
+      (writeBarrierNeeded || isOutOfLineOffset(slot.cachedOffset()))) {
     scratchGPR = SpeculativeJIT::selectScratchGPR(baseGPR, valueGPR);
     needToRestoreScratch = true;
     stubJit.push(scratchGPR);
@@ -771,47 +848,53 @@ static void emitPutReplaceStub(ExecState* exec,
 #endif
 
 #if USE(JSVALUE64)
-  if (structure->isUsingInlineStorage())
-    stubJit.storePtr(valueGPR,
-                     MacroAssembler::Address(
-                         baseGPR, JSObject::offsetOfInlineStorage() +
-                                      slot.cachedOffset() * sizeof(JSValue)));
+  if (isInlineOffset(slot.cachedOffset()))
+    stubJit.storePtr(
+        valueGPR, MacroAssembler::Address(
+                      baseGPR, JSObject::offsetOfInlineStorage() +
+                                   offsetInInlineStorage(slot.cachedOffset()) *
+                                       sizeof(JSValue)));
   else {
     stubJit.loadPtr(
-        MacroAssembler::Address(baseGPR, JSObject::offsetOfPropertyStorage()),
+        MacroAssembler::Address(baseGPR, JSObject::offsetOfOutOfLineStorage()),
         scratchGPR);
-    stubJit.storePtr(valueGPR,
-                     MacroAssembler::Address(
-                         scratchGPR, slot.cachedOffset() * sizeof(JSValue)));
+    stubJit.storePtr(
+        valueGPR, MacroAssembler::Address(scratchGPR, offsetInOutOfLineStorage(
+                                                          slot.cachedOffset()) *
+                                                          sizeof(JSValue)));
   }
 #elif USE(JSVALUE32_64)
-  if (structure->isUsingInlineStorage()) {
-    stubJit.store32(valueGPR,
-                    MacroAssembler::Address(
-                        baseGPR, JSObject::offsetOfInlineStorage() +
-                                     slot.cachedOffset() * sizeof(JSValue) +
-                                     OBJECT_OFFSETOF(EncodedValueDescriptor,
-                                                     asBits.payload)));
+  if (isInlineOffset(slot.cachedOffset())) {
+    stubJit.store32(
+        valueGPR,
+        MacroAssembler::Address(
+            baseGPR,
+            JSObject::offsetOfInlineStorage() +
+                offsetInInlineStorage(slot.cachedOffset()) * sizeof(JSValue) +
+                OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)));
     stubJit.store32(
         valueTagGPR,
         MacroAssembler::Address(
-            baseGPR, JSObject::offsetOfInlineStorage() +
-                         slot.cachedOffset() * sizeof(JSValue) +
-                         OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)));
+            baseGPR,
+            JSObject::offsetOfInlineStorage() +
+                offsetInInlineStorage(slot.cachedOffset()) * sizeof(JSValue) +
+                OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)));
   } else {
     stubJit.loadPtr(
-        MacroAssembler::Address(baseGPR, JSObject::offsetOfPropertyStorage()),
+        MacroAssembler::Address(baseGPR, JSObject::offsetOfOutOfLineStorage()),
         scratchGPR);
-    stubJit.store32(valueGPR,
-                    MacroAssembler::Address(
-                        scratchGPR, slot.cachedOffset() * sizeof(JSValue) +
-                                        OBJECT_OFFSETOF(EncodedValueDescriptor,
-                                                        asBits.payload)));
-    stubJit.store32(valueTagGPR,
-                    MacroAssembler::Address(
-                        scratchGPR, slot.cachedOffset() * sizeof(JSValue) +
-                                        OBJECT_OFFSETOF(EncodedValueDescriptor,
-                                                        asBits.tag)));
+    stubJit.store32(
+        valueGPR,
+        MacroAssembler::Address(
+            scratchGPR,
+            offsetInOutOfLineStorage(slot.cachedOffset()) * sizeof(JSValue) +
+                OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)));
+    stubJit.store32(
+        valueTagGPR,
+        MacroAssembler::Address(
+            scratchGPR,
+            offsetInOutOfLineStorage(slot.cachedOffset()) * sizeof(JSValue) +
+                OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)));
   }
 #endif
 
@@ -906,47 +989,53 @@ static void emitPutTransitionStub(ExecState* exec,
   stubJit.storePtr(MacroAssembler::TrustedImmPtr(structure),
                    MacroAssembler::Address(baseGPR, JSCell::structureOffset()));
 #if USE(JSVALUE64)
-  if (structure->isUsingInlineStorage())
-    stubJit.storePtr(valueGPR,
-                     MacroAssembler::Address(
-                         baseGPR, JSObject::offsetOfInlineStorage() +
-                                      slot.cachedOffset() * sizeof(JSValue)));
+  if (isInlineOffset(slot.cachedOffset()))
+    stubJit.storePtr(
+        valueGPR, MacroAssembler::Address(
+                      baseGPR, JSObject::offsetOfInlineStorage() +
+                                   offsetInInlineStorage(slot.cachedOffset()) *
+                                       sizeof(JSValue)));
   else {
     stubJit.loadPtr(
-        MacroAssembler::Address(baseGPR, JSObject::offsetOfPropertyStorage()),
+        MacroAssembler::Address(baseGPR, JSObject::offsetOfOutOfLineStorage()),
         scratchGPR);
-    stubJit.storePtr(valueGPR,
-                     MacroAssembler::Address(
-                         scratchGPR, slot.cachedOffset() * sizeof(JSValue)));
+    stubJit.storePtr(
+        valueGPR, MacroAssembler::Address(scratchGPR, offsetInOutOfLineStorage(
+                                                          slot.cachedOffset()) *
+                                                          sizeof(JSValue)));
   }
 #elif USE(JSVALUE32_64)
-  if (structure->isUsingInlineStorage()) {
-    stubJit.store32(valueGPR,
-                    MacroAssembler::Address(
-                        baseGPR, JSObject::offsetOfInlineStorage() +
-                                     slot.cachedOffset() * sizeof(JSValue) +
-                                     OBJECT_OFFSETOF(EncodedValueDescriptor,
-                                                     asBits.payload)));
+  if (isInlineOffset(slot.cachedOffset())) {
+    stubJit.store32(
+        valueGPR,
+        MacroAssembler::Address(
+            baseGPR,
+            JSObject::offsetOfInlineStorage() +
+                offsetInInlineStorage(slot.cachedOffset()) * sizeof(JSValue) +
+                OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)));
     stubJit.store32(
         valueTagGPR,
         MacroAssembler::Address(
-            baseGPR, JSObject::offsetOfInlineStorage() +
-                         slot.cachedOffset() * sizeof(JSValue) +
-                         OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)));
+            baseGPR,
+            JSObject::offsetOfInlineStorage() +
+                offsetInInlineStorage(slot.cachedOffset()) * sizeof(JSValue) +
+                OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)));
   } else {
     stubJit.loadPtr(
-        MacroAssembler::Address(baseGPR, JSObject::offsetOfPropertyStorage()),
+        MacroAssembler::Address(baseGPR, JSObject::offsetOfOutOfLineStorage()),
         scratchGPR);
-    stubJit.store32(valueGPR,
-                    MacroAssembler::Address(
-                        scratchGPR, slot.cachedOffset() * sizeof(JSValue) +
-                                        OBJECT_OFFSETOF(EncodedValueDescriptor,
-                                                        asBits.payload)));
-    stubJit.store32(valueTagGPR,
-                    MacroAssembler::Address(
-                        scratchGPR, slot.cachedOffset() * sizeof(JSValue) +
-                                        OBJECT_OFFSETOF(EncodedValueDescriptor,
-                                                        asBits.tag)));
+    stubJit.store32(
+        valueGPR,
+        MacroAssembler::Address(
+            scratchGPR,
+            offsetInOutOfLineStorage(slot.cachedOffset()) * sizeof(JSValue) +
+                OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)));
+    stubJit.store32(
+        valueTagGPR,
+        MacroAssembler::Address(
+            scratchGPR,
+            offsetInOutOfLineStorage(slot.cachedOffset()) * sizeof(JSValue) +
+                OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)));
   }
 #endif
 
@@ -1006,8 +1095,7 @@ static bool tryCachePutByID(ExecState* exec,
         return false;
 
       // skip optimizing the case where we need a realloc
-      if (oldStructure->propertyStorageCapacity() !=
-          structure->propertyStorageCapacity())
+      if (oldStructure->outOfLineCapacity() != structure->outOfLineCapacity())
         return false;
 
       normalizePrototypeChain(exec, baseCell);
@@ -1089,8 +1177,7 @@ static bool tryBuildPutByIdList(ExecState* exec,
         return false;
 
       // skip optimizing the case where we need a realloc
-      if (oldStructure->propertyStorageCapacity() !=
-          structure->propertyStorageCapacity())
+      if (oldStructure->outOfLineCapacity() != structure->outOfLineCapacity())
         return false;
 
       normalizePrototypeChain(exec, baseCell);

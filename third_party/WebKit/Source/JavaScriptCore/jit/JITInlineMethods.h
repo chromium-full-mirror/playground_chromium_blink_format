@@ -469,12 +469,8 @@ inline void JIT::emitAllocateBasicJSObject(StructureType structure,
   storePtr(TrustedImmPtr(0), Address(result, JSObject::offsetOfInheritorID()));
 
   // initialize the object's property storage pointer
-  if (ClassType::hasInlineStorage()) {
-    addPtr(TrustedImm32(sizeof(JSObject)), result, storagePtr);
-    storePtr(storagePtr, Address(result, ClassType::offsetOfPropertyStorage()));
-  } else
-    storePtr(TrustedImmPtr(0),
-             Address(result, ClassType::offsetOfPropertyStorage()));
+  storePtr(TrustedImmPtr(0),
+           Address(result, ClassType::offsetOfOutOfLineStorage()));
 }
 
 template <typename T>

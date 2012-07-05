@@ -148,6 +148,7 @@ struct PropertyStubCompilationInfo {
   MacroAssembler::Label hotPathBegin;
   MacroAssembler::DataLabelPtr getStructureToCompare;
   MacroAssembler::PatchableJump getStructureCheck;
+  MacroAssembler::ConvertibleLoadLabel propertyStorageLoad;
 #if USE(JSVALUE64)
   MacroAssembler::DataLabelCompact getDisplacementLabel;
 #else
@@ -177,23 +178,22 @@ struct PropertyStubCompilationInfo {
       PropertyStubGetById_T,
       unsigned bytecodeIndex,
       MacroAssembler::Label hotPathBegin,
+      MacroAssembler::DataLabelPtr structureToCompare,
+      MacroAssembler::PatchableJump structureCheck,
+      MacroAssembler::ConvertibleLoadLabel propertyStorageLoad,
 #if USE(JSVALUE64)
-      MacroAssembler::DataLabelPtr structureToCompare,
-      MacroAssembler::PatchableJump structureCheck,
       MacroAssembler::DataLabelCompact displacementLabel,
-      MacroAssembler::Label putResult)
 #else
-      MacroAssembler::DataLabelPtr structureToCompare,
-      MacroAssembler::PatchableJump structureCheck,
       MacroAssembler::DataLabelCompact displacementLabel1,
       MacroAssembler::DataLabelCompact displacementLabel2,
-      MacroAssembler::Label putResult)
 #endif
+      MacroAssembler::Label putResult)
       : m_type(GetById),
         bytecodeIndex(bytecodeIndex),
         hotPathBegin(hotPathBegin),
         getStructureToCompare(structureToCompare),
-        getStructureCheck(structureCheck)
+        getStructureCheck(structureCheck),
+        propertyStorageLoad(propertyStorageLoad)
 #if USE(JSVALUE64)
         ,
         getDisplacementLabel(displacementLabel)
@@ -206,20 +206,23 @@ struct PropertyStubCompilationInfo {
         getPutResult(putResult) {
   }
 
-  PropertyStubCompilationInfo(PropertyStubPutById_T,
-                              unsigned bytecodeIndex,
-                              MacroAssembler::Label hotPathBegin,
+  PropertyStubCompilationInfo(
+      PropertyStubPutById_T,
+      unsigned bytecodeIndex,
+      MacroAssembler::Label hotPathBegin,
+      MacroAssembler::DataLabelPtr structureToCompare,
+      MacroAssembler::ConvertibleLoadLabel propertyStorageLoad,
 #if USE(JSVALUE64)
-                              MacroAssembler::DataLabelPtr structureToCompare,
-                              MacroAssembler::DataLabel32 displacementLabel)
+      MacroAssembler::DataLabel32 displacementLabel
 #else
-                              MacroAssembler::DataLabelPtr structureToCompare,
-                              MacroAssembler::DataLabel32 displacementLabel1,
-                              MacroAssembler::DataLabel32 displacementLabel2)
+      MacroAssembler::DataLabel32 displacementLabel1,
+      MacroAssembler::DataLabel32 displacementLabel2
 #endif
+      )
       : m_type(PutById),
         bytecodeIndex(bytecodeIndex),
         hotPathBegin(hotPathBegin),
+        propertyStorageLoad(propertyStorageLoad),
         putStructureToCompare(structureToCompare)
 #if USE(JSVALUE64)
         ,
@@ -323,7 +326,7 @@ class JIT : private JSInterfaceJIT {
                                   Structure* prototypeStructure,
                                   const Identifier& ident,
                                   const PropertySlot& slot,
-                                  size_t cachedOffset,
+                                  PropertyOffset cachedOffset,
                                   ReturnAddressPtr returnAddress) {
     JIT jit(globalData, codeBlock);
     jit.m_bytecodeOffset = stubInfo->bytecodeIndex;
@@ -341,7 +344,7 @@ class JIT : private JSInterfaceJIT {
       Structure* structure,
       const Identifier& ident,
       const PropertySlot& slot,
-      size_t cachedOffset) {
+      PropertyOffset cachedOffset) {
     JIT jit(globalData, codeBlock);
     jit.m_bytecodeOffset = stubInfo->bytecodeIndex;
     jit.privateCompileGetByIdSelfList(stubInfo, polymorphicStructures,
@@ -359,7 +362,7 @@ class JIT : private JSInterfaceJIT {
       Structure* prototypeStructure,
       const Identifier& ident,
       const PropertySlot& slot,
-      size_t cachedOffset) {
+      PropertyOffset cachedOffset) {
     JIT jit(globalData, codeBlock);
     jit.m_bytecodeOffset = stubInfo->bytecodeIndex;
     jit.privateCompileGetByIdProtoList(
@@ -378,7 +381,7 @@ class JIT : private JSInterfaceJIT {
       size_t count,
       const Identifier& ident,
       const PropertySlot& slot,
-      size_t cachedOffset) {
+      PropertyOffset cachedOffset) {
     JIT jit(globalData, codeBlock);
     jit.m_bytecodeOffset = stubInfo->bytecodeIndex;
     jit.privateCompileGetByIdChainList(stubInfo, prototypeStructureList,
@@ -395,7 +398,7 @@ class JIT : private JSInterfaceJIT {
                                   size_t count,
                                   const Identifier& ident,
                                   const PropertySlot& slot,
-                                  size_t cachedOffset,
+                                  PropertyOffset cachedOffset,
                                   ReturnAddressPtr returnAddress) {
     JIT jit(globalData, codeBlock);
     jit.m_bytecodeOffset = stubInfo->bytecodeIndex;
@@ -409,7 +412,7 @@ class JIT : private JSInterfaceJIT {
                                        StructureStubInfo* stubInfo,
                                        Structure* oldStructure,
                                        Structure* newStructure,
-                                       size_t cachedOffset,
+                                       PropertyOffset cachedOffset,
                                        StructureChain* chain,
                                        ReturnAddressPtr returnAddress,
                                        bool direct) {
@@ -444,19 +447,19 @@ class JIT : private JSInterfaceJIT {
 
   static void resetPatchGetById(RepatchBuffer&, StructureStubInfo*);
   static void resetPatchPutById(RepatchBuffer&, StructureStubInfo*);
-  static void patchGetByIdSelf(CodeBlock* codeblock,
+  static void patchGetByIdSelf(CodeBlock*,
                                StructureStubInfo*,
                                Structure*,
-                               size_t cachedOffset,
-                               ReturnAddressPtr returnAddress);
-  static void patchPutByIdReplace(CodeBlock* codeblock,
+                               PropertyOffset cachedOffset,
+                               ReturnAddressPtr);
+  static void patchPutByIdReplace(CodeBlock*,
                                   StructureStubInfo*,
                                   Structure*,
-                                  size_t cachedOffset,
-                                  ReturnAddressPtr returnAddress,
+                                  PropertyOffset cachedOffset,
+                                  ReturnAddressPtr,
                                   bool direct);
   static void patchMethodCallProto(JSGlobalData&,
-                                   CodeBlock* codeblock,
+                                   CodeBlock*,
                                    MethodCallLinkInfo&,
                                    StructureStubInfo&,
                                    JSObject*,
@@ -492,16 +495,16 @@ class JIT : private JSInterfaceJIT {
                                   Structure* prototypeStructure,
                                   const Identifier&,
                                   const PropertySlot&,
-                                  size_t cachedOffset,
-                                  ReturnAddressPtr returnAddress,
-                                  CallFrame* callFrame);
+                                  PropertyOffset cachedOffset,
+                                  ReturnAddressPtr,
+                                  CallFrame*);
   void privateCompileGetByIdSelfList(StructureStubInfo*,
                                      PolymorphicAccessStructureList*,
                                      int,
                                      Structure*,
                                      const Identifier&,
                                      const PropertySlot&,
-                                     size_t cachedOffset);
+                                     PropertyOffset cachedOffset);
   void privateCompileGetByIdProtoList(StructureStubInfo*,
                                       PolymorphicAccessStructureList*,
                                       int,
@@ -509,33 +512,33 @@ class JIT : private JSInterfaceJIT {
                                       Structure* prototypeStructure,
                                       const Identifier&,
                                       const PropertySlot&,
-                                      size_t cachedOffset,
-                                      CallFrame* callFrame);
+                                      PropertyOffset cachedOffset,
+                                      CallFrame*);
   void privateCompileGetByIdChainList(StructureStubInfo*,
                                       PolymorphicAccessStructureList*,
                                       int,
                                       Structure*,
-                                      StructureChain* chain,
+                                      StructureChain*,
                                       size_t count,
                                       const Identifier&,
                                       const PropertySlot&,
-                                      size_t cachedOffset,
-                                      CallFrame* callFrame);
+                                      PropertyOffset cachedOffset,
+                                      CallFrame*);
   void privateCompileGetByIdChain(StructureStubInfo*,
                                   Structure*,
                                   StructureChain*,
                                   size_t count,
                                   const Identifier&,
                                   const PropertySlot&,
-                                  size_t cachedOffset,
-                                  ReturnAddressPtr returnAddress,
-                                  CallFrame* callFrame);
+                                  PropertyOffset cachedOffset,
+                                  ReturnAddressPtr,
+                                  CallFrame*);
   void privateCompilePutByIdTransition(StructureStubInfo*,
                                        Structure*,
                                        Structure*,
-                                       size_t cachedOffset,
+                                       PropertyOffset cachedOffset,
                                        StructureChain*,
-                                       ReturnAddressPtr returnAddress,
+                                       ReturnAddressPtr,
                                        bool direct);
 
   PassRefPtr<ExecutableMemoryHandle> privateCompileCTIMachineTrampolines(
@@ -617,6 +620,8 @@ class JIT : private JSInterfaceJIT {
   void emitValueProfilingSite() {}
 #endif
 
+  enum FinalObjectMode { MayBeFinal, KnownNotFinal };
+
 #if USE(JSVALUE32_64)
   bool getOperandConstantImmediateInt(unsigned op1,
                                       unsigned op2,
@@ -681,19 +686,20 @@ class JIT : private JSInterfaceJIT {
   void compileGetDirectOffset(RegisterID base,
                               RegisterID resultTag,
                               RegisterID resultPayload,
-                              size_t cachedOffset);
+                              PropertyOffset cachedOffset);
   void compileGetDirectOffset(JSObject* base,
                               RegisterID resultTag,
                               RegisterID resultPayload,
-                              size_t cachedOffset);
+                              PropertyOffset cachedOffset);
   void compileGetDirectOffset(RegisterID base,
                               RegisterID resultTag,
                               RegisterID resultPayload,
-                              RegisterID offset);
+                              RegisterID offset,
+                              FinalObjectMode = MayBeFinal);
   void compilePutDirectOffset(RegisterID base,
                               RegisterID valueTag,
                               RegisterID valuePayload,
-                              size_t cachedOffset);
+                              PropertyOffset cachedOffset);
 
   // Arithmetic opcode helpers
   void emitAdd32Constant(unsigned dst,
@@ -806,17 +812,18 @@ class JIT : private JSInterfaceJIT {
                               bool isMethodCheck = false);
   void compileGetDirectOffset(RegisterID base,
                               RegisterID result,
-                              size_t cachedOffset);
+                              PropertyOffset cachedOffset);
   void compileGetDirectOffset(JSObject* base,
                               RegisterID result,
-                              size_t cachedOffset);
+                              PropertyOffset cachedOffset);
   void compileGetDirectOffset(RegisterID base,
                               RegisterID result,
                               RegisterID offset,
-                              RegisterID scratch);
+                              RegisterID scratch,
+                              FinalObjectMode = MayBeFinal);
   void compilePutDirectOffset(RegisterID base,
                               RegisterID value,
-                              size_t cachedOffset);
+                              PropertyOffset cachedOffset);
 
 #endif  // USE(JSVALUE32_64)
 

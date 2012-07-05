@@ -88,6 +88,7 @@ namespace JSC {
           macro(op_resolve_with_base, 5)  /* has value profiling */            \
       macro(op_resolve_with_this, 5)      /* has value profiling */            \
       macro(op_get_by_id, 9)              /* has value profiling */            \
+      macro(op_get_by_id_out_of_line, 9)  /* has value profiling */            \
       macro(op_get_by_id_self, 9)         /* has value profiling */            \
       macro(op_get_by_id_proto, 9)        /* has value profiling */            \
       macro(op_get_by_id_chain, 9)        /* has value profiling */            \
@@ -100,12 +101,17 @@ namespace JSC {
       macro(op_get_by_id_generic, 9)      /* has value profiling */            \
       macro(op_get_array_length, 9)       /* has value profiling */            \
       macro(op_get_string_length, 9)      /* has value profiling */            \
-      macro(op_get_arguments_length, 4) macro(op_put_by_id, 9) macro(          \
-          op_put_by_id_transition, 9) macro(op_put_by_id_transition_direct, 9) \
-          macro(op_put_by_id_transition_normal, 9)                             \
-              macro(op_put_by_id_replace, 9) macro(op_put_by_id_generic, 9)    \
-                  macro(op_del_by_id, 4)                                       \
-                      macro(op_get_by_val, 5) /* has value profiling */        \
+      macro(op_get_arguments_length, 4) macro(op_put_by_id, 9)                 \
+          macro(op_put_by_id_out_of_line, 9) macro(op_put_by_id_transition, 9) \
+              macro(op_put_by_id_transition_direct, 9)                         \
+                  macro(op_put_by_id_transition_direct_out_of_line, 9)         \
+                      macro(op_put_by_id_transition_normal, 9)                 \
+                          macro(op_put_by_id_transition_normal_out_of_line, 9) \
+                              macro(op_put_by_id_replace, 9)                   \
+                                  macro(op_put_by_id_generic, 9)               \
+                                      macro(op_del_by_id, 4)                   \
+                                          macro(op_get_by_val,                 \
+                                                5) /* has value profiling */   \
       macro(op_get_argument_by_val,                                            \
             5) /* must be the same size as op_get_by_val */                    \
       macro(op_get_by_pname, 7) macro(op_put_by_val, 4) macro(                 \

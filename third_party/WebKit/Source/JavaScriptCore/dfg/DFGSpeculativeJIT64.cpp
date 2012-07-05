@@ -529,9 +529,10 @@ void SpeculativeJIT::cachedGetById(CodeOrigin codeOrigin,
       structureToCompare,
       JITCompiler::TrustedImmPtr(reinterpret_cast<void*>(-1)));
 
-  m_jit.loadPtr(
-      JITCompiler::Address(baseGPR, JSObject::offsetOfPropertyStorage()),
-      resultGPR);
+  JITCompiler::ConvertibleLoadLabel propertyStorageLoad =
+      m_jit.convertibleLoadPtr(
+          JITCompiler::Address(baseGPR, JSObject::offsetOfOutOfLineStorage()),
+          resultGPR);
   JITCompiler::DataLabelCompact loadWithPatch =
       m_jit.loadPtrWithCompactAddressOffsetPatch(
           JITCompiler::Address(resultGPR, 0), resultGPR);
@@ -552,8 +553,8 @@ void SpeculativeJIT::cachedGetById(CodeOrigin codeOrigin,
                      baseGPR, identifier(identifierNumber), spillMode);
   }
   m_jit.addPropertyAccess(PropertyAccessRecord(
-      codeOrigin, structureToCompare, structureCheck, loadWithPatch,
-      slowPath.get(), doneLabel, safeCast<int8_t>(baseGPR),
+      codeOrigin, structureToCompare, structureCheck, propertyStorageLoad,
+      loadWithPatch, slowPath.get(), doneLabel, safeCast<int8_t>(baseGPR),
       safeCast<int8_t>(resultGPR), safeCast<int8_t>(scratchGPR),
       spillMode == NeedToSpill ? PropertyAccessRecord::RegistersInUse
                                : PropertyAccessRecord::RegistersFlushed));
@@ -582,9 +583,10 @@ void SpeculativeJIT::cachedPutById(CodeOrigin codeOrigin,
   writeBarrier(baseGPR, valueGPR, valueUse, WriteBarrierForPropertyAccess,
                scratchGPR);
 
-  m_jit.loadPtr(
-      JITCompiler::Address(baseGPR, JSObject::offsetOfPropertyStorage()),
-      scratchGPR);
+  JITCompiler::ConvertibleLoadLabel propertyStorageLoad =
+      m_jit.convertibleLoadPtr(
+          JITCompiler::Address(baseGPR, JSObject::offsetOfOutOfLineStorage()),
+          scratchGPR);
   JITCompiler::DataLabel32 storeWithPatch =
       m_jit.storePtrWithAddressOffsetPatch(valueGPR,
                                            JITCompiler::Address(scratchGPR, 0));
@@ -616,7 +618,7 @@ void SpeculativeJIT::cachedPutById(CodeOrigin codeOrigin,
                             baseGPR, identifier(identifierNumber));
   }
   m_jit.addPropertyAccess(PropertyAccessRecord(
-      codeOrigin, structureToCompare, structureCheck,
+      codeOrigin, structureToCompare, structureCheck, propertyStorageLoad,
       JITCompiler::DataLabelCompact(storeWithPatch.label()), slowPath.get(),
       doneLabel, safeCast<int8_t>(baseGPR), safeCast<int8_t>(valueGPR),
       safeCast<int8_t>(scratchGPR)));
@@ -4233,7 +4235,7 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg resultGPR = result.gpr();
 
       m_jit.loadPtr(
-          JITCompiler::Address(baseGPR, JSObject::offsetOfPropertyStorage()),
+          JITCompiler::Address(baseGPR, JSObject::offsetOfOutOfLineStorage()),
           resultGPR);
 
       storageResult(resultGPR, m_compileIndex);
@@ -4602,16 +4604,25 @@ void SpeculativeJIT::compile(Node& node) {
           JITCompiler::Address(globalObjectGPR, JSCell::structureOffset()));
 
       // Fast case
-      m_jit.loadPtr(JITCompiler::Address(globalObjectGPR,
-                                         JSObject::offsetOfPropertyStorage()),
-                    resultGPR);
       m_jit.load32(
           JITCompiler::Address(resolveInfoGPR,
                                OBJECT_OFFSETOF(GlobalResolveInfo, offset)),
           resolveInfoGPR);
-      m_jit.loadPtr(JITCompiler::BaseIndex(resultGPR, resolveInfoGPR,
-                                           JITCompiler::ScalePtr),
+#if DFG_ENABLE(JIT_ASSERT)
+      JITCompiler::Jump isOutOfLine =
+          m_jit.branch32(JITCompiler::GreaterThanOrEqual, resolveInfoGPR,
+                         TrustedImm32(inlineStorageCapacity));
+      m_jit.breakpoint();
+      isOutOfLine.link(&m_jit);
+#endif
+      m_jit.loadPtr(JITCompiler::Address(globalObjectGPR,
+                                         JSObject::offsetOfOutOfLineStorage()),
                     resultGPR);
+      m_jit.loadPtr(
+          JITCompiler::BaseIndex(
+              resultGPR, resolveInfoGPR, JITCompiler::ScalePtr,
+              -inlineStorageCapacity * static_cast<ptrdiff_t>(sizeof(JSValue))),
+          resultGPR);
 
       addSlowPathGenerator(
           slowPathCall(structuresDontMatch, this, operationResolveGlobal,

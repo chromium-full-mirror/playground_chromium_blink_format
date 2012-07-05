@@ -124,8 +124,11 @@ void Options::initialize() {
   overrideOptionWithHeuristic(name_(), "JSC_" #name_);
   JSC_OPTIONS(FOR_EACH_OPTION)
 #undef FOR_EACH_OPTION
-
 #endif  // RUN_TIME_HEURISTICS
+
+#if 0
+    ; // Deconfuse editors that do auto indentation
+#endif
 
   // Do range checks where needed and make corrections to the options:
   ASSERT(thresholdForOptimizeAfterLongWarmUp() >=

@@ -131,9 +131,9 @@ void JSValue::putToPrimitive(ExecState* exec,
   for (;; obj = asObject(prototype)) {
     unsigned attributes;
     JSCell* specificValue;
-    size_t offset = obj->structure()->get(globalData, propertyName, attributes,
-                                          specificValue);
-    if (offset != WTF::notFound) {
+    PropertyOffset offset = obj->structure()->get(globalData, propertyName,
+                                                  attributes, specificValue);
+    if (offset != invalidOffset) {
       if (attributes & ReadOnly) {
         if (slot.isStrictMode())
           throwError(exec, createTypeError(

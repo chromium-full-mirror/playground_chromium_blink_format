@@ -555,9 +555,11 @@ void SpeculativeJIT::cachedGetById(CodeOrigin codeOrigin,
       structureToCompare,
       JITCompiler::TrustedImmPtr(reinterpret_cast<void*>(-1)));
 
-  m_jit.loadPtr(
-      JITCompiler::Address(basePayloadGPR, JSObject::offsetOfPropertyStorage()),
-      resultPayloadGPR);
+  JITCompiler::ConvertibleLoadLabel propertyStorageLoad =
+      m_jit.convertibleLoadPtr(
+          JITCompiler::Address(basePayloadGPR,
+                               JSObject::offsetOfOutOfLineStorage()),
+          resultPayloadGPR);
   JITCompiler::DataLabelCompact tagLoadWithPatch =
       m_jit.load32WithCompactAddressOffsetPatch(
           JITCompiler::Address(
@@ -607,8 +609,8 @@ void SpeculativeJIT::cachedGetById(CodeOrigin codeOrigin,
     }
   }
   m_jit.addPropertyAccess(PropertyAccessRecord(
-      codeOrigin, structureToCompare, structureCheck, tagLoadWithPatch,
-      payloadLoadWithPatch, slowPath.get(), doneLabel,
+      codeOrigin, structureToCompare, structureCheck, propertyStorageLoad,
+      tagLoadWithPatch, payloadLoadWithPatch, slowPath.get(), doneLabel,
       safeCast<int8_t>(basePayloadGPR), safeCast<int8_t>(resultTagGPR),
       safeCast<int8_t>(resultPayloadGPR), safeCast<int8_t>(scratchGPR),
       spillMode == NeedToSpill ? PropertyAccessRecord::RegistersInUse
@@ -635,9 +637,11 @@ void SpeculativeJIT::cachedPutById(CodeOrigin codeOrigin,
   writeBarrier(basePayloadGPR, valueTagGPR, valueUse,
                WriteBarrierForPropertyAccess, scratchGPR);
 
-  m_jit.loadPtr(
-      JITCompiler::Address(basePayloadGPR, JSObject::offsetOfPropertyStorage()),
-      scratchGPR);
+  JITCompiler::ConvertibleLoadLabel propertyStorageLoad =
+      m_jit.convertibleLoadPtr(
+          JITCompiler::Address(basePayloadGPR,
+                               JSObject::offsetOfOutOfLineStorage()),
+          scratchGPR);
   JITCompiler::DataLabel32 tagStoreWithPatch =
       m_jit.store32WithAddressOffsetPatch(
           valueTagGPR,
@@ -677,7 +681,7 @@ void SpeculativeJIT::cachedPutById(CodeOrigin codeOrigin,
                             identifier(identifierNumber));
   }
   m_jit.addPropertyAccess(PropertyAccessRecord(
-      codeOrigin, structureToCompare, structureCheck,
+      codeOrigin, structureToCompare, structureCheck, propertyStorageLoad,
       JITCompiler::DataLabelCompact(tagStoreWithPatch.label()),
       JITCompiler::DataLabelCompact(payloadStoreWithPatch.label()),
       slowPath.get(), doneLabel, safeCast<int8_t>(basePayloadGPR),
@@ -4320,7 +4324,7 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg resultGPR = result.gpr();
 
       m_jit.loadPtr(
-          JITCompiler::Address(baseGPR, JSObject::offsetOfPropertyStorage()),
+          JITCompiler::Address(baseGPR, JSObject::offsetOfOutOfLineStorage()),
           resultGPR);
 
       storageResult(resultGPR, m_compileIndex);
@@ -4747,12 +4751,19 @@ void SpeculativeJIT::compile(Node& node) {
 
       // Fast case
       m_jit.loadPtr(JITCompiler::Address(globalObjectGPR,
-                                         JSObject::offsetOfPropertyStorage()),
+                                         JSObject::offsetOfOutOfLineStorage()),
                     resultPayloadGPR);
       m_jit.load32(
           JITCompiler::Address(resolveInfoGPR,
                                OBJECT_OFFSETOF(GlobalResolveInfo, offset)),
           resolveInfoGPR);
+#if DFG_ENABLE(JIT_ASSERT)
+      JITCompiler::Jump isOutOfLine =
+          m_jit.branch32(JITCompiler::GreaterThanOrEqual, resolveInfoGPR,
+                         TrustedImm32(inlineStorageCapacity));
+      m_jit.breakpoint();
+      isOutOfLine.link(&m_jit);
+#endif
       m_jit.load32(
           JITCompiler::BaseIndex(
               resultPayloadGPR, resolveInfoGPR, JITCompiler::TimesEight,

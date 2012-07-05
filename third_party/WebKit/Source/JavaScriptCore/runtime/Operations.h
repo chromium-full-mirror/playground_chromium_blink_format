@@ -309,7 +309,7 @@ inline size_t normalizePrototypeChain(CallFrame* callFrame,
                                       JSValue base,
                                       JSValue slotBase,
                                       const Identifier& propertyName,
-                                      size_t& slotOffset) {
+                                      PropertyOffset& slotOffset) {
   JSCell* cell = base.asCell();
   size_t count = 0;
 

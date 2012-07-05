@@ -23,6 +23,7 @@
 
 #include "JSValue.h"
 #include "PropertyName.h"
+#include "PropertyOffset.h"
 #include "Register.h"
 #include <wtf/Assertions.h>
 #include <wtf/NotFound.h>
@@ -78,7 +79,7 @@ class PropertySlot {
   CachedPropertyType cachedPropertyType() const { return m_cachedPropertyType; }
   bool isCacheable() const { return m_cachedPropertyType != Uncacheable; }
   bool isCacheableValue() const { return m_cachedPropertyType == Value; }
-  size_t cachedOffset() const {
+  PropertyOffset cachedOffset() const {
     ASSERT(isCacheable());
     return m_offset;
   }
@@ -91,7 +92,7 @@ class PropertySlot {
     m_value = value;
   }
 
-  void setValue(JSValue slotBase, JSValue value, size_t offset) {
+  void setValue(JSValue slotBase, JSValue value, PropertyOffset offset) {
     ASSERT(value);
     m_getValue = JSC_VALUE_MARKER;
     m_slotBase = slotBase;
@@ -145,7 +146,7 @@ class PropertySlot {
 
   void setCacheableGetterSlot(JSValue slotBase,
                               JSObject* getterFunc,
-                              unsigned offset) {
+                              PropertyOffset offset) {
     ASSERT(getterFunc);
     m_getValue = GETTER_FUNCTION_MARKER;
     m_thisValue = m_slotBase;
@@ -182,7 +183,7 @@ class PropertySlot {
     // used before.
     // (For other data members, we don't need to clear anything because reuse
     // would meaningfully overwrite them.)
-    m_offset = 0;
+    m_offset = invalidOffset;
     m_cachedPropertyType = Uncacheable;
   }
 
@@ -208,7 +209,7 @@ class PropertySlot {
   JSValue m_value;
   JSValue m_thisValue;
 
-  size_t m_offset;
+  PropertyOffset m_offset;
   CachedPropertyType m_cachedPropertyType;
 };
 

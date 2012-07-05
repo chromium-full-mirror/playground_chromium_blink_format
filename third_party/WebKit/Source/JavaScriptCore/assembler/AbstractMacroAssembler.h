@@ -248,6 +248,34 @@ class AbstractMacroAssembler {
     AssemblerLabel m_label;
   };
 
+  // ConvertibleLoadLabel:
+  //
+  // A ConvertibleLoadLabel records a loadPtr instruction that can be patched to
+  // an addPtr
+  // so that:
+  //
+  // loadPtr(Address(a, i), b)
+  //
+  // becomes:
+  //
+  // addPtr(TrustedImmPtr(i), a, b)
+  class ConvertibleLoadLabel {
+    template <class TemplateAssemblerType>
+    friend class AbstractMacroAssembler;
+    friend class LinkBuffer;
+
+   public:
+    ConvertibleLoadLabel() {}
+
+    ConvertibleLoadLabel(AbstractMacroAssembler<AssemblerType>* masm)
+        : m_label(masm->m_assembler.labelIgnoringWatchpoints()) {}
+
+    bool isSet() const { return m_label.isSet(); }
+
+   private:
+    AssemblerLabel m_label;
+  };
+
   // DataLabelPtr:
   //
   // A DataLabelPtr is used to refer to a location in the code containing a
@@ -466,6 +494,8 @@ class AbstractMacroAssembler {
     result.m_label = m_assembler.labelIgnoringWatchpoints();
     return result;
   }
+#else
+  Label labelIgnoringWatchpoints() { return label(); }
 #endif
 
   Label label() { return Label(this); }
@@ -559,6 +589,14 @@ class AbstractMacroAssembler {
 
   static void* readPointer(CodeLocationDataLabelPtr dataLabelPtr) {
     return AssemblerType::readPointer(dataLabelPtr.dataLocation());
+  }
+
+  static void replaceWithLoad(CodeLocationConvertibleLoad label) {
+    AssemblerType::replaceWithLoad(label.dataLocation());
+  }
+
+  static void replaceWithAddressComputation(CodeLocationConvertibleLoad label) {
+    AssemblerType::replaceWithAddressComputation(label.dataLocation());
   }
 };
 

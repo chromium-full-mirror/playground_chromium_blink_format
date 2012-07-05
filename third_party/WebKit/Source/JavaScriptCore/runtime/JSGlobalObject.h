@@ -130,7 +130,7 @@ class JSGlobalObject : public JSSegmentedVariableObject {
   WriteBarrier<Structure> m_functionStructure;
   WriteBarrier<Structure> m_boundFunctionStructure;
   WriteBarrier<Structure> m_namedFunctionStructure;
-  size_t m_functionNameOffset;
+  PropertyOffset m_functionNameOffset;
   WriteBarrier<Structure> m_numberObjectStructure;
   WriteBarrier<Structure> m_privateNameStructure;
   WriteBarrier<Structure> m_regExpMatchesArrayStructure;
@@ -324,7 +324,7 @@ class JSGlobalObject : public JSSegmentedVariableObject {
   Structure* namedFunctionStructure() const {
     return m_namedFunctionStructure.get();
   }
-  size_t functionNameOffset() const { return m_functionNameOffset; }
+  PropertyOffset functionNameOffset() const { return m_functionNameOffset; }
   Structure* numberObjectStructure() const {
     return m_numberObjectStructure.get();
   }

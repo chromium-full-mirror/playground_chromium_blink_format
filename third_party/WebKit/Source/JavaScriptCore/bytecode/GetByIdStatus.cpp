@@ -50,9 +50,9 @@ GetByIdStatus GetByIdStatus::computeFromLLInt(CodeBlock* profiledBlock,
 
   unsigned attributesIgnored;
   JSCell* specificValue;
-  size_t offset = structure->get(*profiledBlock->globalData(), ident,
-                                 attributesIgnored, specificValue);
-  if (offset == notFound)
+  PropertyOffset offset = structure->get(*profiledBlock->globalData(), ident,
+                                         attributesIgnored, specificValue);
+  if (!isValidOffset(offset))
     return GetByIdStatus(NoInformation, false);
 
   return GetByIdStatus(Simple, false, StructureSet(structure), offset,
@@ -95,7 +95,7 @@ void GetByIdStatus::computeForChain(GetByIdStatus& result,
 
   result.m_offset = currentStructure->get(*profiledBlock->globalData(), ident,
                                           attributesIgnored, specificValue);
-  if (result.m_offset == notFound)
+  if (!isValidOffset(result.m_offset))
     return;
 
   result.m_structureSet.add(structure);
@@ -166,12 +166,12 @@ GetByIdStatus GetByIdStatus::computeFor(CodeBlock* profiledBlock,
       result.m_offset = structure->get(*profiledBlock->globalData(), ident,
                                        attributesIgnored, specificValue);
 
-      if (result.m_offset != notFound) {
+      if (isValidOffset(result.m_offset)) {
         result.m_structureSet.add(structure);
         result.m_specificValue = JSValue(specificValue);
       }
 
-      if (result.m_offset != notFound)
+      if (isValidOffset(result.m_offset))
         ASSERT(result.m_structureSet.size());
       break;
     }
@@ -186,11 +186,12 @@ GetByIdStatus GetByIdStatus::computeFor(CodeBlock* profiledBlock,
 
         unsigned attributesIgnored;
         JSCell* specificValue;
-        size_t myOffset = structure->get(*profiledBlock->globalData(), ident,
-                                         attributesIgnored, specificValue);
+        PropertyOffset myOffset =
+            structure->get(*profiledBlock->globalData(), ident,
+                           attributesIgnored, specificValue);
 
-        if (myOffset == notFound) {
-          result.m_offset = notFound;
+        if (!isValidOffset(myOffset)) {
+          result.m_offset = invalidOffset;
           break;
         }
 
@@ -198,7 +199,7 @@ GetByIdStatus GetByIdStatus::computeFor(CodeBlock* profiledBlock,
           result.m_offset = myOffset;
           result.m_specificValue = JSValue(specificValue);
         } else if (result.m_offset != myOffset) {
-          result.m_offset = notFound;
+          result.m_offset = invalidOffset;
           break;
         } else if (result.m_specificValue != JSValue(specificValue))
           result.m_specificValue = JSValue();
@@ -206,7 +207,7 @@ GetByIdStatus GetByIdStatus::computeFor(CodeBlock* profiledBlock,
         result.m_structureSet.add(structure);
       }
 
-      if (result.m_offset != notFound)
+      if (isValidOffset(result.m_offset))
         ASSERT(result.m_structureSet.size());
       break;
     }
@@ -231,11 +232,11 @@ GetByIdStatus GetByIdStatus::computeFor(CodeBlock* profiledBlock,
     }
 
     default:
-      ASSERT(result.m_offset == notFound);
+      ASSERT(!isValidOffset(result.m_offset));
       break;
   }
 
-  if (result.m_offset == notFound) {
+  if (!isValidOffset(result.m_offset)) {
     result.m_state = TakesSlowPath;
     result.m_structureSet.clear();
     result.m_chain.clear();

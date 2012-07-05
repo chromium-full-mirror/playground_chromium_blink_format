@@ -342,7 +342,7 @@ ALWAYS_INLINE static void visitChildren(SlotVisitor& visitor,
   }
 
   if (isJSFinalObject(cell)) {
-    JSObject::visitChildren(const_cast<JSCell*>(cell), visitor);
+    JSFinalObject::visitChildren(const_cast<JSCell*>(cell), visitor);
     return;
   }
 

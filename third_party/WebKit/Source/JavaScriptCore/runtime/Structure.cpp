@@ -179,9 +179,8 @@ Structure::Structure(JSGlobalData& globalData,
       m_prototype(globalData, this, prototype),
       m_classInfo(classInfo),
       m_transitionWatchpointSet(InitializedWatching),
-      m_propertyStorageCapacity(
-          typeInfo.isFinalObject() ? JSFinalObject_inlineStorageCapacity : 0),
-      m_offset(noOffset),
+      m_outOfLineCapacity(0),
+      m_offset(invalidOffset),
       m_dictionaryKind(NoneDictionaryKind),
       m_isPinnedPropertyTable(false),
       m_hasGetterSetterProperties(false),
@@ -202,8 +201,8 @@ Structure::Structure(JSGlobalData& globalData)
       m_prototype(globalData, this, jsNull()),
       m_classInfo(&s_info),
       m_transitionWatchpointSet(InitializedWatching),
-      m_propertyStorageCapacity(0),
-      m_offset(noOffset),
+      m_outOfLineCapacity(0),
+      m_offset(invalidOffset),
       m_dictionaryKind(NoneDictionaryKind),
       m_isPinnedPropertyTable(false),
       m_hasGetterSetterProperties(false),
@@ -221,8 +220,8 @@ Structure::Structure(JSGlobalData& globalData, const Structure* previous)
       m_prototype(globalData, this, previous->storedPrototype()),
       m_classInfo(previous->m_classInfo),
       m_transitionWatchpointSet(InitializedWatching),
-      m_propertyStorageCapacity(previous->m_propertyStorageCapacity),
-      m_offset(noOffset),
+      m_outOfLineCapacity(previous->m_outOfLineCapacity),
+      m_offset(invalidOffset),
       m_dictionaryKind(previous->m_dictionaryKind),
       m_isPinnedPropertyTable(false),
       m_hasGetterSetterProperties(previous->m_hasGetterSetterProperties),
@@ -258,8 +257,9 @@ void Structure::materializePropertyMap(JSGlobalData& globalData) {
       ASSERT(structure->m_propertyTable);
       ASSERT(!structure->m_previous);
 
-      m_propertyTable =
-          structure->m_propertyTable->copy(globalData, 0, m_offset + 1);
+      m_propertyTable = structure->m_propertyTable->copy(
+          globalData, 0,
+          numberOfSlotsForLastOffset(m_offset, m_typeInfo.type()));
       break;
     }
 
@@ -267,7 +267,7 @@ void Structure::materializePropertyMap(JSGlobalData& globalData) {
   }
 
   if (!m_propertyTable)
-    createPropertyMap(m_offset + 1);
+    createPropertyMap(numberOfSlotsForLastOffset(m_offset, m_typeInfo.type()));
 
   for (ptrdiff_t i = structures.size() - 2; i >= 0; --i) {
     structure = structures[i];
@@ -279,19 +279,18 @@ void Structure::materializePropertyMap(JSGlobalData& globalData) {
   }
 }
 
-inline size_t nextPropertyStorageCapacity(size_t currentCapacity) {
+inline size_t nextOutOfLineStorageCapacity(size_t currentCapacity) {
   if (!currentCapacity)
     return 4;
   return currentCapacity * 2;
 }
 
-void Structure::growPropertyStorageCapacity() {
-  m_propertyStorageCapacity =
-      nextPropertyStorageCapacity(m_propertyStorageCapacity);
+void Structure::growOutOfLineCapacity() {
+  m_outOfLineCapacity = nextOutOfLineStorageCapacity(m_outOfLineCapacity);
 }
 
-size_t Structure::suggestedNewPropertyStorageSize() {
-  return nextPropertyStorageCapacity(m_propertyStorageCapacity);
+size_t Structure::suggestedNewOutOfLineStorageCapacity() {
+  return nextOutOfLineStorageCapacity(m_outOfLineCapacity);
 }
 
 void Structure::despecifyDictionaryFunction(JSGlobalData& globalData,
@@ -313,7 +312,7 @@ Structure* Structure::addPropertyTransitionToExistingStructure(
     PropertyName propertyName,
     unsigned attributes,
     JSCell* specificValue,
-    size_t& offset) {
+    PropertyOffset& offset) {
   ASSERT(!structure->isDictionary());
   ASSERT(structure->isObject());
 
@@ -323,7 +322,7 @@ Structure* Structure::addPropertyTransitionToExistingStructure(
         existingTransition->m_specificValueInPrevious.get();
     if (specificValueInPrevious && specificValueInPrevious != specificValue)
       return 0;
-    ASSERT(existingTransition->m_offset != noOffset);
+    validateOffset(existingTransition->m_offset, structure->m_typeInfo.type());
     offset = existingTransition->m_offset;
     return existingTransition;
   }
@@ -336,7 +335,7 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
                                             PropertyName propertyName,
                                             unsigned attributes,
                                             JSCell* specificValue,
-                                            size_t& offset) {
+                                            PropertyOffset& offset) {
   // If we have a specific function, we may have got to this point if there is
   // already a transition with the correct property name and attributes, but
   // specialized to a different function.  In this case we just want to give up
@@ -363,9 +362,8 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
     ASSERT(structure != transition);
     offset = transition->putSpecificValue(globalData, propertyName, attributes,
                                           specificValue);
-    if (transition->propertyStorageSize() >
-        transition->propertyStorageCapacity())
-      transition->growPropertyStorageCapacity();
+    if (transition->outOfLineSize() > transition->outOfLineCapacity())
+      transition->growOutOfLineCapacity();
     return transition;
   }
 
@@ -394,8 +392,8 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
 
   offset = transition->putSpecificValue(globalData, propertyName, attributes,
                                         specificValue);
-  if (transition->propertyStorageSize() > transition->propertyStorageCapacity())
-    transition->growPropertyStorageCapacity();
+  if (transition->outOfLineSize() > transition->outOfLineCapacity())
+    transition->growOutOfLineCapacity();
 
   transition->m_offset = offset;
   structure->m_transitionTable.add(globalData, transition);
@@ -405,7 +403,7 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
 Structure* Structure::removePropertyTransition(JSGlobalData& globalData,
                                                Structure* structure,
                                                PropertyName propertyName,
-                                               size_t& offset) {
+                                               PropertyOffset& offset) {
   ASSERT(!structure->isUncacheableDictionary());
 
   Structure* transition =
@@ -611,17 +609,18 @@ Structure* Structure::flattenDictionaryStructure(JSGlobalData& globalData,
     Vector<JSValue> values(propertyCount);
 
     unsigned i = 0;
+    PropertyOffset firstOffset = firstPropertyOffsetFor(m_typeInfo.type());
     PropertyTable::iterator end = m_propertyTable->end();
     for (PropertyTable::iterator iter = m_propertyTable->begin(); iter != end;
          ++iter, ++i) {
       values[i] = object->getDirectOffset(iter->offset);
       // Update property table to have the new property offsets
-      iter->offset = i;
+      iter->offset = i + firstOffset;
     }
 
     // Copy the original property values into their final locations
     for (unsigned i = 0; i < propertyCount; i++)
-      object->putDirectOffset(globalData, i, values[i]);
+      object->putDirectOffset(globalData, firstOffset + i, values[i]);
 
     m_propertyTable->clearDeletedOffsets();
   }
@@ -630,10 +629,11 @@ Structure* Structure::flattenDictionaryStructure(JSGlobalData& globalData,
   return this;
 }
 
-size_t Structure::addPropertyWithoutTransition(JSGlobalData& globalData,
-                                               PropertyName propertyName,
-                                               unsigned attributes,
-                                               JSCell* specificValue) {
+PropertyOffset Structure::addPropertyWithoutTransition(
+    JSGlobalData& globalData,
+    PropertyName propertyName,
+    unsigned attributes,
+    JSCell* specificValue) {
   ASSERT(!m_enumerationCache);
 
   if (m_specificFunctionThrashCount == maxSpecificFunctionThrashCount)
@@ -643,23 +643,23 @@ size_t Structure::addPropertyWithoutTransition(JSGlobalData& globalData,
 
   pin();
 
-  size_t offset =
+  PropertyOffset offset =
       putSpecificValue(globalData, propertyName, attributes, specificValue);
-  if (propertyStorageSize() > propertyStorageCapacity())
-    growPropertyStorageCapacity();
+  if (outOfLineSize() > outOfLineCapacity())
+    growOutOfLineCapacity();
   return offset;
 }
 
-size_t Structure::removePropertyWithoutTransition(JSGlobalData& globalData,
-                                                  PropertyName propertyName) {
+PropertyOffset Structure::removePropertyWithoutTransition(
+    JSGlobalData& globalData,
+    PropertyName propertyName) {
   ASSERT(isUncacheableDictionary());
   ASSERT(!m_enumerationCache);
 
   materializePropertyMapIfNecessaryForPinning(globalData);
 
   pin();
-  size_t offset = remove(propertyName);
-  return offset;
+  return remove(propertyName);
 }
 
 void Structure::pin() {
@@ -706,22 +706,23 @@ PassOwnPtr<PropertyTable> Structure::copyPropertyTableForPinning(
     Structure* owner) {
   return adoptPtr(m_propertyTable
                       ? new PropertyTable(globalData, owner, *m_propertyTable)
-                      : new PropertyTable(m_offset == noOffset ? 0 : m_offset));
+                      : new PropertyTable(numberOfSlotsForLastOffset(
+                            m_offset, m_typeInfo.type())));
 }
 
-size_t Structure::get(JSGlobalData& globalData,
-                      PropertyName propertyName,
-                      unsigned& attributes,
-                      JSCell*& specificValue) {
+PropertyOffset Structure::get(JSGlobalData& globalData,
+                              PropertyName propertyName,
+                              unsigned& attributes,
+                              JSCell*& specificValue) {
   ASSERT(structure()->classInfo() == &s_info);
 
   materializePropertyMapIfNecessary(globalData);
   if (!m_propertyTable)
-    return WTF::notFound;
+    return invalidOffset;
 
   PropertyMapEntry* entry = m_propertyTable->find(propertyName.uid()).first;
   if (!entry)
-    return WTF::notFound;
+    return invalidOffset;
 
   attributes = entry->attributes;
   specificValue = entry->specificValue.get();
@@ -754,11 +755,11 @@ void Structure::despecifyAllFunctions(JSGlobalData& globalData) {
     iter->specificValue.clear();
 }
 
-size_t Structure::putSpecificValue(JSGlobalData& globalData,
-                                   PropertyName propertyName,
-                                   unsigned attributes,
-                                   JSCell* specificValue) {
-  ASSERT(get(globalData, propertyName) == notFound);
+PropertyOffset Structure::putSpecificValue(JSGlobalData& globalData,
+                                           PropertyName propertyName,
+                                           unsigned attributes,
+                                           JSCell* specificValue) {
+  ASSERT(!JSC::isValidOffset(get(globalData, propertyName)));
 
   checkConsistency();
   if (attributes & DontEnum)
@@ -769,12 +770,7 @@ size_t Structure::putSpecificValue(JSGlobalData& globalData,
   if (!m_propertyTable)
     createPropertyMap();
 
-  unsigned newOffset;
-
-  if (m_propertyTable->hasDeletedOffset())
-    newOffset = m_propertyTable->getDeletedOffset();
-  else
-    newOffset = m_propertyTable->size();
+  PropertyOffset newOffset = m_propertyTable->nextOffset(m_typeInfo.type());
 
   m_propertyTable->add(PropertyMapEntry(globalData, this, rep, newOffset,
                                         attributes, specificValue));
@@ -783,19 +779,19 @@ size_t Structure::putSpecificValue(JSGlobalData& globalData,
   return newOffset;
 }
 
-size_t Structure::remove(PropertyName propertyName) {
+PropertyOffset Structure::remove(PropertyName propertyName) {
   checkConsistency();
 
   StringImpl* rep = propertyName.uid();
 
   if (!m_propertyTable)
-    return notFound;
+    return invalidOffset;
 
   PropertyTable::find_iterator position = m_propertyTable->find(rep);
   if (!position.first)
-    return notFound;
+    return invalidOffset;
 
-  size_t offset = position.first->offset;
+  PropertyOffset offset = position.first->offset;
 
   m_propertyTable->remove(position);
   m_propertyTable->addDeletedOffset(offset);

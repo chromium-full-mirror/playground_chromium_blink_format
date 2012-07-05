@@ -79,19 +79,13 @@ enum Attribute {
   Accessor = 1 << 5,  // property is a getter/setter
 };
 
-#if USE(JSVALUE32_64)
-#define JSFinalObject_inlineStorageCapacity 6
-#else
-#define JSFinalObject_inlineStorageCapacity 4
-#endif
-
-COMPILE_ASSERT((JSFinalObject_inlineStorageCapacity >= 0),
-               final_storage_non_negative);
+class JSFinalObject;
 
 class JSObject : public JSCell {
   friend class BatchedTransitionOptimizer;
   friend class JIT;
   friend class JSCell;
+  friend class JSFinalObject;
   friend class MarkedBlock;
   JS_EXPORT_PRIVATE friend bool setUpStaticFunctionSlot(ExecState*,
                                                         const HashEntry*,
@@ -221,27 +215,70 @@ class JSObject : public JSCell {
 
   // This get function only looks at the property map.
   JSValue getDirect(JSGlobalData& globalData, PropertyName propertyName) const {
-    size_t offset = structure()->get(globalData, propertyName);
-    return offset != WTF::notFound ? getDirectOffset(offset) : JSValue();
+    PropertyOffset offset = structure()->get(globalData, propertyName);
+    checkOffset(offset, structure()->typeInfo().type());
+    return offset != invalidOffset ? getDirectOffset(offset) : JSValue();
   }
 
   WriteBarrierBase<Unknown>* getDirectLocation(JSGlobalData& globalData,
                                                PropertyName propertyName) {
-    size_t offset = structure()->get(globalData, propertyName);
-    return offset != WTF::notFound ? locationForOffset(offset) : 0;
+    PropertyOffset offset = structure()->get(globalData, propertyName);
+    checkOffset(offset, structure()->typeInfo().type());
+    return offset != invalidOffset ? locationForOffset(offset) : 0;
   }
 
   WriteBarrierBase<Unknown>* getDirectLocation(JSGlobalData& globalData,
                                                PropertyName propertyName,
                                                unsigned& attributes) {
     JSCell* specificFunction;
-    size_t offset = structure()->get(globalData, propertyName, attributes,
-                                     specificFunction);
-    return offset != WTF::notFound ? locationForOffset(offset) : 0;
+    PropertyOffset offset = structure()->get(globalData, propertyName,
+                                             attributes, specificFunction);
+    return offset != invalidOffset ? locationForOffset(offset) : 0;
   }
 
-  size_t offsetForLocation(WriteBarrierBase<Unknown>* location) const {
-    return location - propertyStorage();
+  bool hasInlineStorage() const { return structure()->hasInlineStorage(); }
+  ConstPropertyStorage inlineStorageUnsafe() const {
+    return bitwise_cast<ConstPropertyStorage>(this + 1);
+  }
+  PropertyStorage inlineStorageUnsafe() {
+    return bitwise_cast<PropertyStorage>(this + 1);
+  }
+  ConstPropertyStorage inlineStorage() const {
+    ASSERT(hasInlineStorage());
+    return inlineStorageUnsafe();
+  }
+  PropertyStorage inlineStorage() {
+    ASSERT(hasInlineStorage());
+    return inlineStorageUnsafe();
+  }
+
+  ConstPropertyStorage outOfLineStorage() const {
+    return m_outOfLineStorage.get();
+  }
+  PropertyStorage outOfLineStorage() { return m_outOfLineStorage.get(); }
+
+  const WriteBarrierBase<Unknown>* locationForOffset(
+      PropertyOffset offset) const {
+    if (isInlineOffset(offset))
+      return &inlineStorage()[offsetInInlineStorage(offset)];
+    return &outOfLineStorage()[offsetInOutOfLineStorage(offset)];
+  }
+
+  WriteBarrierBase<Unknown>* locationForOffset(PropertyOffset offset) {
+    if (isInlineOffset(offset))
+      return &inlineStorage()[offsetInInlineStorage(offset)];
+    return &outOfLineStorage()[offsetInOutOfLineStorage(offset)];
+  }
+
+  PropertyOffset offsetForLocation(WriteBarrierBase<Unknown>* location) const {
+    PropertyOffset result;
+    size_t offsetInInlineStorage = location - inlineStorageUnsafe();
+    if (offsetInInlineStorage < static_cast<size_t>(inlineStorageCapacity))
+      result = offsetInInlineStorage;
+    else
+      result = location - outOfLineStorage() + firstOutOfLineOffset;
+    validateOffset(result, structure()->typeInfo().type());
+    return result;
   }
 
   void transitionTo(JSGlobalData&, Structure*);
@@ -265,14 +302,16 @@ class JSObject : public JSCell {
                           PutPropertySlot&);
 
   // Fast access to known property offsets.
-  JSValue getDirectOffset(size_t offset) const {
-    return propertyStorage()[offset].get();
+  JSValue getDirectOffset(PropertyOffset offset) const {
+    return locationForOffset(offset)->get();
   }
-  void putDirectOffset(JSGlobalData& globalData, size_t offset, JSValue value) {
-    propertyStorage()[offset].set(globalData, this, value);
+  void putDirectOffset(JSGlobalData& globalData,
+                       PropertyOffset offset,
+                       JSValue value) {
+    locationForOffset(offset)->set(globalData, this, value);
   }
-  void putUndefinedAtDirectOffset(size_t offset) {
-    propertyStorage()[offset].setUndefined();
+  void putUndefinedAtDirectOffset(PropertyOffset offset) {
+    locationForOffset(offset)->setUndefined();
   }
 
   JS_EXPORT_PRIVATE static bool defineOwnProperty(JSObject*,
@@ -304,17 +343,10 @@ class JSObject : public JSCell {
   }
   void reifyStaticFunctionsForDelete(ExecState* exec);
 
-  JS_EXPORT_PRIVATE PropertyStorage growPropertyStorage(JSGlobalData&,
-                                                        size_t oldSize,
-                                                        size_t newSize);
-  bool isUsingInlineStorage() const {
-    bool result = !m_propertyStorage.get() ||
-                  static_cast<const void*>(m_propertyStorage.get()) ==
-                      static_cast<const void*>(this + 1);
-    ASSERT(result == structure()->isUsingInlineStorage());
-    return result;
-  }
-  void setPropertyStorage(JSGlobalData&, PropertyStorage, Structure*);
+  JS_EXPORT_PRIVATE PropertyStorage growOutOfLineStorage(JSGlobalData&,
+                                                         size_t oldSize,
+                                                         size_t newSize);
+  void setOutOfLineStorage(JSGlobalData&, PropertyStorage, Structure*);
 
   bool reallocateStorageIfNecessary(JSGlobalData&,
                                     unsigned oldCapacity,
@@ -324,7 +356,7 @@ class JSObject : public JSCell {
                                                    Structure*);
   void setStructureAndReallocateStorageIfNecessary(JSGlobalData&, Structure*);
 
-  void* addressOfPropertyStorage() { return &m_propertyStorage; }
+  void* addressOfOutOfLineStorage() { return &m_outOfLineStorage; }
 
   void flattenDictionaryObject(JSGlobalData& globalData) {
     structure()->flattenDictionaryStructure(globalData, this);
@@ -338,7 +370,7 @@ class JSObject : public JSCell {
   }
 
   static size_t offsetOfInlineStorage();
-  static size_t offsetOfPropertyStorage();
+  static size_t offsetOfOutOfLineStorage();
   static size_t offsetOfInheritorID();
 
   static JS_EXPORTDATA const ClassInfo s_info;
@@ -347,7 +379,7 @@ class JSObject : public JSCell {
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);
     ASSERT(inherits(&s_info));
-    ASSERT(structure()->isUsingInlineStorage());
+    ASSERT(!structure()->outOfLineCapacity());
     ASSERT(structure()->isEmpty());
     ASSERT(prototype().isNull() || Heap::heap(this) == Heap::heap(prototype()));
     ASSERT(structure()->isObject());
@@ -365,7 +397,7 @@ class JSObject : public JSCell {
 
   // To instantiate objects you likely want JSFinalObject, below.
   // To create derived types you likely want JSNonFinalObject, below.
-  JSObject(JSGlobalData&, Structure*, PropertyStorage inlineStorage);
+  JSObject(JSGlobalData&, Structure*);
 
   void resetInheritorID() { m_inheritorID.clear(); }
 
@@ -380,19 +412,6 @@ class JSObject : public JSCell {
   void getString(ExecState* exec);
   void isObject();
   void isString();
-
-  ConstPropertyStorage propertyStorage() const {
-    return m_propertyStorage.get();
-  }
-  PropertyStorage propertyStorage() { return m_propertyStorage.get(); }
-
-  const WriteBarrierBase<Unknown>* locationForOffset(size_t offset) const {
-    return &propertyStorage()[offset];
-  }
-
-  WriteBarrierBase<Unknown>* locationForOffset(size_t offset) {
-    return &propertyStorage()[offset];
-  }
 
   template <PutMode>
   bool putDirectInternal(JSGlobalData&,
@@ -410,7 +429,7 @@ class JSObject : public JSCell {
   const HashEntry* findPropertyHashEntry(ExecState*, PropertyName) const;
   Structure* createInheritorID(JSGlobalData&);
 
-  StorageBarrier m_propertyStorage;
+  StorageBarrier m_outOfLineStorage;
   WriteBarrier<Structure> m_inheritorID;
 };
 
@@ -434,11 +453,11 @@ class JSNonFinalObject : public JSObject {
 
  protected:
   explicit JSNonFinalObject(JSGlobalData& globalData, Structure* structure)
-      : JSObject(globalData, structure, 0) {}
+      : JSObject(globalData, structure) {}
 
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);
-    ASSERT(!this->structure()->propertyStorageCapacity());
+    ASSERT(!this->structure()->totalStorageCapacity());
     ASSERT(classInfo());
   }
 };
@@ -462,16 +481,20 @@ class JSFinalObject : public JSObject {
                              &s_info);
   }
 
+  JS_EXPORT_PRIVATE static void visitChildren(JSCell*, SlotVisitor&);
+
   static JS_EXPORTDATA const ClassInfo s_info;
 
   static bool hasInlineStorage() { return true; }
 
  protected:
+  void visitChildrenCommon(SlotVisitor&);
+
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);
     ASSERT(!(OBJECT_OFFSETOF(JSFinalObject, m_inlineStorage) % sizeof(double)));
-    ASSERT(this->structure()->propertyStorageCapacity() ==
-           JSFinalObject_inlineStorageCapacity);
+    ASSERT(this->structure()->inlineCapacity() == inlineStorageCapacity);
+    ASSERT(this->structure()->totalStorageCapacity() == inlineStorageCapacity);
     ASSERT(classInfo());
   }
 
@@ -479,12 +502,11 @@ class JSFinalObject : public JSObject {
   friend class LLIntOffsetsExtractor;
 
   explicit JSFinalObject(JSGlobalData& globalData, Structure* structure)
-      : JSObject(globalData, structure, m_inlineStorage) {}
+      : JSObject(globalData, structure) {}
 
   static const unsigned StructureFlags = JSObject::StructureFlags;
 
-  WriteBarrierBase<Unknown>
-      m_inlineStorage[JSFinalObject_inlineStorageCapacity];
+  WriteBarrierBase<Unknown> m_inlineStorage[INLINE_STORAGE_CAPACITY];
 };
 
 inline JSFinalObject* JSFinalObject::create(ExecState* exec,
@@ -508,8 +530,8 @@ inline size_t JSObject::offsetOfInlineStorage() {
   return OBJECT_OFFSETOF(JSFinalObject, m_inlineStorage);
 }
 
-inline size_t JSObject::offsetOfPropertyStorage() {
-  return OBJECT_OFFSETOF(JSObject, m_propertyStorage);
+inline size_t JSObject::offsetOfOutOfLineStorage() {
+  return OBJECT_OFFSETOF(JSObject, m_outOfLineStorage);
 }
 
 inline size_t JSObject::offsetOfInheritorID() {
@@ -540,16 +562,19 @@ inline bool JSObject::isGlobalThis() const {
   return structure()->typeInfo().type() == GlobalThisType;
 }
 
-inline void JSObject::setPropertyStorage(JSGlobalData& globalData,
-                                         PropertyStorage storage,
-                                         Structure* structure) {
-  ASSERT(storage);
+inline void JSObject::setOutOfLineStorage(JSGlobalData& globalData,
+                                          PropertyStorage storage,
+                                          Structure* structure) {
   ASSERT(structure);
-  ASSERT(!structure->isUsingInlineStorage() ||
-         (classInfo() == &JSFinalObject::s_info &&
-          static_cast<void*>(storage) == static_cast<void*>(this + 1)));
+  if (!storage) {
+    ASSERT(!structure->outOfLineCapacity());
+    ASSERT(!structure->outOfLineSize());
+  } else {
+    ASSERT(structure->outOfLineCapacity());
+    ASSERT(structure->outOfLineSize());
+  }
   setStructure(globalData, structure);
-  m_propertyStorage.set(globalData, this, storage);
+  m_outOfLineStorage.set(globalData, this, storage);
 }
 
 inline JSObject* constructEmptyObject(ExecState* exec, Structure* structure) {
@@ -590,11 +615,8 @@ inline JSObject* asObject(JSValue value) {
   return asObject(value.asCell());
 }
 
-inline JSObject::JSObject(JSGlobalData& globalData,
-                          Structure* structure,
-                          PropertyStorage inlineStorage)
-    : JSCell(globalData, structure),
-      m_propertyStorage(globalData, this, inlineStorage) {}
+inline JSObject::JSObject(JSGlobalData& globalData, Structure* structure)
+    : JSCell(globalData, structure), m_outOfLineStorage(globalData, this, 0) {}
 
 inline JSValue JSObject::prototype() const {
   return structure()->storedPrototype();
@@ -613,17 +635,6 @@ inline Structure* JSObject::inheritorID(JSGlobalData& globalData) {
     return m_inheritorID.get();
   }
   return createInheritorID(globalData);
-}
-
-inline size_t Structure::inlineStorageCapacity() const {
-  if (classInfo() == &JSFinalObject::s_info)
-    return JSFinalObject_inlineStorageCapacity;
-  return 0;
-}
-
-inline bool Structure::isUsingInlineStorage() const {
-  ASSERT(propertyStorageCapacity() >= inlineStorageCapacity());
-  return propertyStorageCapacity() == inlineStorageCapacity();
 }
 
 inline bool JSCell::inherits(const ClassInfo* info) const {
@@ -691,11 +702,11 @@ ALWAYS_INLINE JSValue JSCell::fastGetOwnProperty(ExecState* exec,
                                                  const UString& name) {
   if (!structure()->typeInfo().overridesGetOwnPropertySlot() &&
       !structure()->hasGetterSetterProperties()) {
-    size_t offset =
+    PropertyOffset offset =
         name.impl()->hasHash()
             ? structure()->get(exec->globalData(), Identifier(exec, name))
             : structure()->get(exec->globalData(), name);
-    if (offset != WTF::notFound)
+    if (offset != invalidOffset)
       return asObject(this)->locationForOffset(offset)->get();
   }
   return JSValue();
@@ -763,9 +774,9 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
   if (structure()->isDictionary()) {
     unsigned currentAttributes;
     JSCell* currentSpecificFunction;
-    size_t offset = structure()->get(
+    PropertyOffset offset = structure()->get(
         globalData, propertyName, currentAttributes, currentSpecificFunction);
-    if (offset != WTF::notFound) {
+    if (offset != invalidOffset) {
       // If there is currently a specific function, and there now either isn't,
       // or the new value is different, then despecify.
       if (currentSpecificFunction &&
@@ -795,16 +806,17 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
     if ((mode == PutModePut) && !isExtensible())
       return false;
 
-    PropertyStorage newStorage = propertyStorage();
-    if (structure()->putWillGrowPropertyStorage())
-      newStorage = growPropertyStorage(
-          globalData, structure()->propertyStorageCapacity(),
-          structure()->suggestedNewPropertyStorageSize());
+    PropertyStorage newStorage = outOfLineStorage();
+    if (structure()->putWillGrowOutOfLineStorage())
+      newStorage = growOutOfLineStorage(
+          globalData, structure()->outOfLineCapacity(),
+          structure()->suggestedNewOutOfLineStorageCapacity());
     offset = structure()->addPropertyWithoutTransition(
         globalData, propertyName, attributes, specificFunction);
-    setPropertyStorage(globalData, newStorage, structure());
+    setOutOfLineStorage(globalData, newStorage, structure());
 
-    ASSERT(offset < structure()->propertyStorageCapacity());
+    validateOffset(offset);
+    ASSERT(structure()->isValidOffset(offset));
     putDirectOffset(globalData, offset, value);
     // See comment on setNewProperty call below.
     if (!specificFunction)
@@ -812,19 +824,20 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
     return true;
   }
 
-  size_t offset;
-  size_t currentCapacity = structure()->propertyStorageCapacity();
+  PropertyOffset offset;
+  size_t currentCapacity = structure()->outOfLineCapacity();
   if (Structure* structure =
           Structure::addPropertyTransitionToExistingStructure(
               this->structure(), propertyName, attributes, specificFunction,
               offset)) {
-    PropertyStorage newStorage = propertyStorage();
-    if (currentCapacity != structure->propertyStorageCapacity())
-      newStorage = growPropertyStorage(globalData, currentCapacity,
-                                       structure->propertyStorageCapacity());
+    PropertyStorage newStorage = outOfLineStorage();
+    if (currentCapacity != structure->outOfLineCapacity())
+      newStorage = growOutOfLineStorage(globalData, currentCapacity,
+                                        structure->outOfLineCapacity());
 
-    ASSERT(offset < structure->propertyStorageCapacity());
-    setPropertyStorage(globalData, newStorage, structure);
+    validateOffset(offset);
+    ASSERT(structure->isValidOffset(offset));
+    setOutOfLineStorage(globalData, newStorage, structure);
     putDirectOffset(globalData, offset, value);
     // This is a new property; transitions with specific values are not
     // currently cachable,
@@ -838,7 +851,7 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
   JSCell* currentSpecificFunction;
   offset = structure()->get(globalData, propertyName, currentAttributes,
                             currentSpecificFunction);
-  if (offset != WTF::notFound) {
+  if (offset != invalidOffset) {
     if ((mode == PutModePut) && currentAttributes & ReadOnly)
       return false;
 
@@ -880,7 +893,8 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
       globalData, this->structure(), propertyName, attributes, specificFunction,
       offset);
 
-  ASSERT(offset < structure->propertyStorageCapacity());
+  validateOffset(offset);
+  ASSERT(structure->isValidOffset(offset));
   setStructureAndReallocateStorageIfNecessary(globalData, structure);
 
   putDirectOffset(globalData, offset, value);
@@ -896,23 +910,23 @@ inline void JSObject::setStructureAndReallocateStorageIfNecessary(
     JSGlobalData& globalData,
     unsigned oldCapacity,
     Structure* newStructure) {
-  ASSERT(oldCapacity <= newStructure->propertyStorageCapacity());
+  ASSERT(oldCapacity <= newStructure->outOfLineCapacity());
 
-  if (oldCapacity == newStructure->propertyStorageCapacity()) {
+  if (oldCapacity == newStructure->outOfLineCapacity()) {
     setStructure(globalData, newStructure);
     return;
   }
 
-  PropertyStorage newStorage = growPropertyStorage(
-      globalData, oldCapacity, newStructure->propertyStorageCapacity());
-  setPropertyStorage(globalData, newStorage, newStructure);
+  PropertyStorage newStorage = growOutOfLineStorage(
+      globalData, oldCapacity, newStructure->outOfLineCapacity());
+  setOutOfLineStorage(globalData, newStorage, newStructure);
 }
 
 inline void JSObject::setStructureAndReallocateStorageIfNecessary(
     JSGlobalData& globalData,
     Structure* newStructure) {
   setStructureAndReallocateStorageIfNecessary(
-      globalData, structure()->propertyStorageCapacity(), newStructure);
+      globalData, structure()->outOfLineCapacity(), newStructure);
 }
 
 inline bool JSObject::putOwnDataProperty(JSGlobalData& globalData,
@@ -952,14 +966,14 @@ inline void JSObject::putDirectWithoutTransition(JSGlobalData& globalData,
                                                  JSValue value,
                                                  unsigned attributes) {
   ASSERT(!value.isGetterSetter() && !(attributes & Accessor));
-  PropertyStorage newStorage = propertyStorage();
-  if (structure()->putWillGrowPropertyStorage())
-    newStorage =
-        growPropertyStorage(globalData, structure()->propertyStorageCapacity(),
-                            structure()->suggestedNewPropertyStorageSize());
-  size_t offset = structure()->addPropertyWithoutTransition(
+  PropertyStorage newStorage = outOfLineStorage();
+  if (structure()->putWillGrowOutOfLineStorage())
+    newStorage = growOutOfLineStorage(
+        globalData, structure()->outOfLineCapacity(),
+        structure()->suggestedNewOutOfLineStorageCapacity());
+  PropertyOffset offset = structure()->addPropertyWithoutTransition(
       globalData, propertyName, attributes, getCallableObject(value));
-  setPropertyStorage(globalData, newStorage, structure());
+  setOutOfLineStorage(globalData, newStorage, structure());
   putDirectOffset(globalData, offset, value);
 }
 
@@ -1044,8 +1058,6 @@ inline void JSValue::putByIndex(ExecState* exec,
                                       shouldThrow);
 }
 
-// --- JSValue inlines ----------------------------
-
 ALWAYS_INLINE JSObject* Register::function() const {
   if (!jsValue())
     return 0;
@@ -1056,6 +1068,33 @@ ALWAYS_INLINE Register Register::withCallee(JSObject* callee) {
   Register r;
   r = JSValue(callee);
   return r;
+}
+
+// This is a helper for patching code where you want to emit a load or store and
+// the base is:
+// For inline offsets: a pointer to the out-of-line storage pointer.
+// For out-of-line offsets: the base of the out-of-line storage.
+inline size_t offsetRelativeToPatchedStorage(PropertyOffset offset) {
+  if (isOutOfLineOffset(offset))
+    return sizeof(EncodedJSValue) * offsetInOutOfLineStorage(offset);
+  return JSObject::offsetOfInlineStorage() -
+         JSObject::offsetOfOutOfLineStorage() +
+         sizeof(EncodedJSValue) * offsetInInlineStorage(offset);
+}
+
+inline int indexRelativeToBase(PropertyOffset offset) {
+  if (isOutOfLineOffset(offset))
+    return offsetInOutOfLineStorage(offset);
+  ASSERT(!(JSObject::offsetOfInlineStorage() % sizeof(EncodedJSValue)));
+  return JSObject::offsetOfInlineStorage() / sizeof(EncodedJSValue) +
+         offsetInInlineStorage(offset);
+}
+
+inline int offsetRelativeToBase(PropertyOffset offset) {
+  if (isOutOfLineOffset(offset))
+    return offsetInOutOfLineStorage(offset) * sizeof(EncodedJSValue);
+  return JSObject::offsetOfInlineStorage() +
+         offsetInInlineStorage(offset) * sizeof(EncodedJSValue);
 }
 
 }  // namespace JSC

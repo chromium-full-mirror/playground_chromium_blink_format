@@ -209,6 +209,7 @@ struct StructureStubInfo {
       int8_t valueGPR;
       int8_t scratchGPR;
       int32_t deltaCallToDone;
+      int32_t deltaCallToStorageLoad;
       int32_t deltaCallToStructCheck;
       int32_t deltaCallToSlowCase;
       int32_t deltaCheckImmToCall;
@@ -224,6 +225,7 @@ struct StructureStubInfo {
         struct {
           int16_t structureToCompare;
           int16_t structureCheck;
+          int16_t propertyStorageLoad;
 #if USE(JSVALUE64)
           int16_t displacementLabel;
 #else
@@ -235,6 +237,7 @@ struct StructureStubInfo {
         } get;
         struct {
           int16_t structureToCompare;
+          int16_t propertyStorageLoad;
 #if USE(JSVALUE64)
           int16_t displacementLabel;
 #else

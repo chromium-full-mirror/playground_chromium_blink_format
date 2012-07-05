@@ -2601,11 +2601,9 @@ class SpeculativeJIT {
         MacroAssembler::Address(resultGPR, JSObject::offsetOfInheritorID()));
 
     // Initialize the object's property storage pointer.
-    m_jit.addPtr(MacroAssembler::TrustedImm32(sizeof(JSObject)), resultGPR,
-                 scratchGPR);
-    m_jit.storePtr(scratchGPR,
+    m_jit.storePtr(MacroAssembler::TrustedImmPtr(0),
                    MacroAssembler::Address(
-                       resultGPR, ClassType::offsetOfPropertyStorage()));
+                       resultGPR, ClassType::offsetOfOutOfLineStorage()));
   }
 
   // It is acceptable to have structure be equal to scratch, so long as you're
