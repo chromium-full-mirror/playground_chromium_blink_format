@@ -62,7 +62,7 @@ class StillImage : public Image {
  private:
   StillImage(const QPixmap& pixmap);
   StillImage(const QPixmap* pixmap);
-  ~StillImage();
+  virtual ~StillImage();
 
   const QPixmap* m_pixmap;
   bool m_ownsPixmap;

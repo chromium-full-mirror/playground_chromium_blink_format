@@ -111,7 +111,7 @@ class BitmapImage : public Image {
   static PassRefPtr<BitmapImage> create(ImageObserver* observer = 0) {
     return adoptRef(new BitmapImage(observer));
   }
-  ~BitmapImage();
+  virtual ~BitmapImage();
 
   virtual bool isBitmapImage() const;
 
