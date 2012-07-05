@@ -237,7 +237,9 @@ void ComposedShadowTreeWalker::parent() {
   assertPostcondition();
 }
 
-inline Node* ComposedShadowTreeWalker::traverseParent(
+// FIXME: Use an iterative algorithm so that it can be inlined.
+// https://bugs.webkit.org/show_bug.cgi?id=90415
+Node* ComposedShadowTreeWalker::traverseParent(
     const Node* node,
     ParentTranversalDetails* details) const {
   if (!canCrossUpperBoundary() && node->isShadowRoot()) {
@@ -270,8 +272,7 @@ inline Node* ComposedShadowTreeWalker::traverseParentInCurrentTree(
   return 0;
 }
 
-inline Node*
-ComposedShadowTreeWalker::traverseParentBackToYoungerShadowRootOrHost(
+Node* ComposedShadowTreeWalker::traverseParentBackToYoungerShadowRootOrHost(
     const ShadowRoot* shadowRoot,
     ParentTranversalDetails* details) const {
   ASSERT(shadowRoot);
