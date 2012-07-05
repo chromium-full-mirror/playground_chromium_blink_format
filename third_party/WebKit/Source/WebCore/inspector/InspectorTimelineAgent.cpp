@@ -40,6 +40,7 @@
 #include "InspectorClient.h"
 #include "InspectorCounters.h"
 #include "InspectorFrontend.h"
+#include "InspectorInstrumentation.h"
 #include "InspectorPageAgent.h"
 #include "InspectorState.h"
 #include "InstrumentingAgents.h"
@@ -242,7 +243,7 @@ void InspectorTimelineAgent::didRecalculateStyle() {
 
 void InspectorTimelineAgent::willPaint(const LayoutRect& rect, Frame* frame) {
   pushCurrentRecord(TimelineRecordFactory::createPaintData(rect),
-                    TimelineRecordType::Paint, true, frame);
+                    TimelineRecordType::Paint, true, frame, true);
 }
 
 void InspectorTimelineAgent::didPaint() {
@@ -518,6 +519,11 @@ void InspectorTimelineAgent::didCompleteCurrentRecord(const String& type) {
   // the middle of
   // an event.  Don't treat as an error.
   if (!m_recordStack.isEmpty()) {
+    if (m_orphanEventsEnabledStackMark == m_recordStack.size()) {
+      m_orphanEventsEnabledStackMark = 0;
+      InspectorInstrumentation::setTimelineAgentForOrphanEvents(0);
+    }
+
     pushGCEventRecords();
     TimelineRecordEntry entry = m_recordStack.last();
     m_recordStack.removeLast();
@@ -543,6 +549,7 @@ InspectorTimelineAgent::InspectorTimelineAgent(
       m_timestampOffset(0),
       m_id(1),
       m_maxCallStackDepth(5),
+      m_orphanEventsEnabledStackMark(0),
       m_inspectorType(type),
       m_client(client) {}
 
@@ -564,7 +571,8 @@ void InspectorTimelineAgent::appendRecord(PassRefPtr<InspectorObject> data,
 void InspectorTimelineAgent::pushCurrentRecord(PassRefPtr<InspectorObject> data,
                                                const String& type,
                                                bool captureCallStack,
-                                               Frame* frame) {
+                                               Frame* frame,
+                                               bool hasOrphanDetails) {
   pushGCEventRecords();
   commitCancelableRecords();
   RefPtr<InspectorObject> record = TimelineRecordFactory::createGenericRecord(
@@ -574,6 +582,11 @@ void InspectorTimelineAgent::pushCurrentRecord(PassRefPtr<InspectorObject> data,
     frameId = m_pageAgent->frameId(frame);
   m_recordStack.append(TimelineRecordEntry(
       record.release(), data, InspectorArray::create(), type, frameId));
+  if (hasOrphanDetails && !m_orphanEventsEnabledStackMark &&
+      !InspectorInstrumentation::timelineAgentForOrphanEvents()) {
+    m_orphanEventsEnabledStackMark = m_recordStack.size();
+    InspectorInstrumentation::setTimelineAgentForOrphanEvents(this);
+  }
 }
 
 void InspectorTimelineAgent::pushCancelableRecord(

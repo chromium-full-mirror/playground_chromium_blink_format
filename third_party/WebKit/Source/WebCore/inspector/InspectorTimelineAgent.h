@@ -191,7 +191,8 @@ class InspectorTimelineAgent
   void pushCurrentRecord(PassRefPtr<InspectorObject>,
                          const String& type,
                          bool captureCallStack,
-                         Frame*);
+                         Frame*,
+                         bool hasOrphanDetails = false);
   void setHeapSizeStatistic(InspectorObject* record);
 
   void didCompleteCurrentRecord(const String& type);
@@ -237,6 +238,7 @@ class InspectorTimelineAgent
   typedef Vector<GCEvent> GCEvents;
   GCEvents m_gcEvents;
   int m_maxCallStackDepth;
+  unsigned m_orphanEventsEnabledStackMark;
   InspectorType m_inspectorType;
   InspectorClient* m_client;
 };
