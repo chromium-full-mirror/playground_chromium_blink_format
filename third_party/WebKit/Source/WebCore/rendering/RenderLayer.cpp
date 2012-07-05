@@ -4461,7 +4461,7 @@ void RenderLayer::calculateClipRects(
     clipRects.setOverflowClipRect(clipRects.posClipRect());
 
   // Update the clip rects that will be passed to child layers.
-  if (renderer()->hasOverflowClip() || renderer()->hasClip()) {
+  if (renderer()->hasClipOrOverflowClip()) {
     // This layer establishes a clip of some kind.
 
     // This offset cannot use convertToLayerCoords, because sometimes our
@@ -4577,7 +4577,7 @@ void RenderLayer::calculateRects(
   layerBounds = LayoutRect(offset, size());
 
   // Update the clip rects that will be passed to child layers.
-  if (renderer()->hasOverflowClip() || renderer()->hasClip()) {
+  if (renderer()->hasClipOrOverflowClip()) {
     // This layer establishes a clip of some kind.
     if (renderer()->hasOverflowClip()) {
       foregroundRect.intersect(
