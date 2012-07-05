@@ -91,7 +91,7 @@ class FPRInfo {
 
 #endif
 
-#if CPU(ARM_THUMB2)
+#if CPU(ARM)
 
 class FPRInfo {
  public:

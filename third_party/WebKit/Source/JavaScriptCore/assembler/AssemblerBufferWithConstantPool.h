@@ -130,8 +130,8 @@ class AssemblerBufferWithConstantPool : public AssemblerBuffer {
     AssemblerBuffer::ensureSpace(insnSpace);
   }
 
-  void ensureSpaceForAnyOneInstruction() {
-    flushIfNoSpaceFor(maxInstructionSize, sizeof(uint64_t));
+  void ensureSpaceForAnyInstruction(int amount = 1) {
+    flushIfNoSpaceFor(amount * maxInstructionSize, amount * sizeof(uint64_t));
   }
 
   bool isAligned(int alignment) {
