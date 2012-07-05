@@ -125,15 +125,33 @@ inline void FEGaussianBlur::platformApplyGeneric(
   for (int i = 0; i < 3; ++i) {
     if (kernelSizeX) {
       kernelPosition(i, kernelSizeX, dxLeft, dxRight);
+#if CPU(ARM_NEON) && COMPILER(GCC)
+      if (!isAlphaImage())
+        boxBlurNEON(src, dst, kernelSizeX, dxLeft, dxRight, 4, stride,
+                    paintSize.width(), paintSize.height());
+      else
+        boxBlur(src, dst, kernelSizeX, dxLeft, dxRight, 4, stride,
+                paintSize.width(), paintSize.height(), true);
+#else
       boxBlur(src, dst, kernelSizeX, dxLeft, dxRight, 4, stride,
               paintSize.width(), paintSize.height(), isAlphaImage());
+#endif
       swap(src, dst);
     }
 
     if (kernelSizeY) {
       kernelPosition(i, kernelSizeY, dyLeft, dyRight);
+#if CPU(ARM_NEON) && COMPILER(GCC)
+      if (!isAlphaImage())
+        boxBlurNEON(src, dst, kernelSizeY, dyLeft, dyRight, stride, 4,
+                    paintSize.height(), paintSize.width());
+      else
+        boxBlur(src, dst, kernelSizeY, dyLeft, dyRight, stride, 4,
+                paintSize.height(), paintSize.width(), true);
+#else
       boxBlur(src, dst, kernelSizeY, dyLeft, dyRight, stride, 4,
               paintSize.height(), paintSize.width(), isAlphaImage());
+#endif
       swap(src, dst);
     }
   }
@@ -147,15 +165,9 @@ inline void FEGaussianBlur::platformApplyGeneric(
 
 void FEGaussianBlur::platformApplyWorker(PlatformApplyParameters* parameters) {
   IntSize paintSize(parameters->width, parameters->height);
-#if CPU(ARM_NEON) && CPU(ARM_TRADITIONAL) && COMPILER(GCC)
-  parameters->filter->platformApplyNeon(
-      parameters->srcPixelArray.get(), parameters->dstPixelArray.get(),
-      parameters->kernelSizeX, parameters->kernelSizeY, paintSize);
-#else
   parameters->filter->platformApplyGeneric(
       parameters->srcPixelArray.get(), parameters->dstPixelArray.get(),
       parameters->kernelSizeX, parameters->kernelSizeY, paintSize);
-#endif
 }
 
 inline void FEGaussianBlur::platformApply(Uint8ClampedArray* srcPixelArray,
@@ -237,14 +249,9 @@ inline void FEGaussianBlur::platformApply(Uint8ClampedArray* srcPixelArray,
     // Fallback to single threaded mode.
   }
 
-// The selection here eventually should happen dynamically on some platforms.
-#if CPU(ARM_NEON) && CPU(ARM_TRADITIONAL) && COMPILER(GCC)
-  platformApplyNeon(srcPixelArray, tmpPixelArray, kernelSizeX, kernelSizeY,
-                    paintSize);
-#else
+  // The selection here eventually should happen dynamically on some platforms.
   platformApplyGeneric(srcPixelArray, tmpPixelArray, kernelSizeX, kernelSizeY,
                        paintSize);
-#endif
 }
 
 void FEGaussianBlur::calculateUnscaledKernelSize(unsigned& kernelSizeX,

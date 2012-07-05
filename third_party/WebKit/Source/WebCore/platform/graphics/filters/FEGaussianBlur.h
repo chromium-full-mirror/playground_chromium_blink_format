@@ -92,11 +92,6 @@ class FEGaussianBlur : public FilterEffect {
                                    unsigned kernelSizeX,
                                    unsigned kernelSizeY,
                                    IntSize& paintSize);
-  inline void platformApplyNeon(Uint8ClampedArray* srcPixelArray,
-                                Uint8ClampedArray* tmpPixelArray,
-                                unsigned kernelSizeX,
-                                unsigned kernelSizeY,
-                                IntSize& paintSize);
 #if USE(SKIA)
   virtual bool platformApplySkia();
 #endif
