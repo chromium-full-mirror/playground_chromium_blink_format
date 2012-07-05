@@ -6612,7 +6612,7 @@ static inline void stripTrailingSpace(float& inlineMax,
 
 static inline void updatePreferredWidth(LayoutUnit& preferredWidth,
                                         float& result) {
-  LayoutUnit snappedResult = ceilf(result);
+  LayoutUnit snappedResult = LayoutUnit::fromFloatCeil(result);
   preferredWidth = max(snappedResult, preferredWidth);
 }
 
