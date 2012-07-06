@@ -61,6 +61,10 @@ class QNetworkAccessManager;
 #include "WebBatteryManager.h"
 #endif
 
+#if ENABLE(NETWORK_INFO)
+#include "WebNetworkInfoManager.h"
+#endif
+
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
 #include "WebNotificationManager.h"
 #endif
@@ -159,6 +163,10 @@ class WebProcess : public ChildProcess,
 
 #if ENABLE(BATTERY_STATUS)
   WebBatteryManager& batteryManager() { return m_batteryManager; }
+#endif
+
+#if ENABLE(NETWORK_INFO)
+  WebNetworkInfoManager& networkInfoManager() { return m_networkInfoManager; }
 #endif
 
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
@@ -354,6 +362,9 @@ class WebProcess : public ChildProcess,
   WebGeolocationManager m_geolocationManager;
 #if ENABLE(BATTERY_STATUS)
   WebBatteryManager m_batteryManager;
+#endif
+#if ENABLE(NETWORK_INFO)
+  WebNetworkInfoManager m_networkInfoManager;
 #endif
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   WebNotificationManager m_notificationManager;

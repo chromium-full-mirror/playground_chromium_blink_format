@@ -80,6 +80,10 @@
 #include <wtf/PassRefPtr.h>
 #include <wtf/RandomNumber.h>
 
+#if ENABLE(NETWORK_INFO)
+#include "WebNetworkInfoManagerMessages.h"
+#endif
+
 #if !OS(WINDOWS)
 #include <unistd.h>
 #endif
@@ -151,6 +155,10 @@ WebProcess::WebProcess()
 #if ENABLE(BATTERY_STATUS)
       ,
       m_batteryManager(this)
+#endif
+#if ENABLE(NETWORK_INFO)
+      ,
+      m_networkInfoManager(this)
 #endif
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
       ,
@@ -678,6 +686,13 @@ void WebProcess::didReceiveMessage(CoreIPC::Connection* connection,
 #if ENABLE(BATTERY_STATUS)
   if (messageID.is<CoreIPC::MessageClassWebBatteryManager>()) {
     m_batteryManager.didReceiveMessage(connection, messageID, arguments);
+    return;
+  }
+#endif
+
+#if ENABLE(NETWORK_INFO)
+  if (messageID.is<CoreIPC::MessageClassWebNetworkInfoManager>()) {
+    m_networkInfoManager.didReceiveMessage(connection, messageID, arguments);
     return;
   }
 #endif
