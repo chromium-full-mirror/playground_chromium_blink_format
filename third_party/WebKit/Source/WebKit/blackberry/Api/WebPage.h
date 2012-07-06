@@ -28,6 +28,8 @@
 #include <BlackBerryPlatformWebContext.h>
 #include <imf/input_data.h>
 #include <network/NetworkRequest.h>
+#include <string>
+#include <vector>
 
 struct OpaqueJSContext;
 typedef const struct OpaqueJSContext* JSContextRef;
@@ -138,6 +140,11 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
   bool executeJavaScriptInIsolatedWorld(const std::wstring& script,
                                         JavaScriptDataType& returnType,
                                         WebString& returnValue);
+
+  bool executeJavaScriptFunction(const std::vector<std::string>& script,
+                                 const std::vector<std::string>& args,
+                                 JavaScriptDataType& returnType,
+                                 WebString& returnValue);
 
   void initializeIconDataBase();
 
