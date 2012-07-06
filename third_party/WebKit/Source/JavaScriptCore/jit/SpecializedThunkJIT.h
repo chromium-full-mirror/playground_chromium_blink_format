@@ -37,8 +37,7 @@ namespace JSC {
 class SpecializedThunkJIT : public JSInterfaceJIT {
  public:
   static const int ThisArgument = -1;
-  SpecializedThunkJIT(int expectedArgCount, JSGlobalData* globalData)
-      : m_expectedArgCount(expectedArgCount), m_globalData(globalData) {
+  SpecializedThunkJIT(int expectedArgCount) {
     // Check that we have the expected number of arguments
     m_failures.append(branch32(NotEqual,
                                payloadFor(RegisterFile::ArgumentCount),
@@ -162,8 +161,6 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
 #endif
   }
 
-  int m_expectedArgCount;
-  JSGlobalData* m_globalData;
   MacroAssembler::JumpList m_failures;
   Vector<std::pair<Call, FunctionPtr>> m_calls;
 };

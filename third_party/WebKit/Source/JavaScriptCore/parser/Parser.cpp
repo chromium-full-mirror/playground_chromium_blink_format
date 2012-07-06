@@ -292,15 +292,13 @@ TreeExpression Parser<LexerType>::parseVarDeclarationList(
       int varDivot = tokenStart() + 1;
       initStart = tokenStart();
       next(TreeBuilder::DontBuildStrings);  // consume '='
-      int initialAssignments = m_assignmentCount;
       TreeExpression initializer = parseAssignmentExpression(context);
       initEnd = lastTokenEnd();
       lastInitializer = initializer;
       failIfFalse(initializer);
 
       TreeExpression node = context.createAssignResolve(
-          m_lexer->lastLineNumber(), *name, initializer,
-          initialAssignments != m_assignmentCount, varStart, varDivot,
+          m_lexer->lastLineNumber(), *name, initializer, varStart, varDivot,
           lastTokenEnd());
       if (!varDecls)
         varDecls = node;
@@ -437,8 +435,7 @@ TreeStatement Parser<LexerType>::parseForStatement(TreeBuilder& context) {
     endLoop();
     failIfFalse(statement);
     return context.createForLoop(m_lexer->lastLineNumber(), decls, condition,
-                                 increment, statement, hasDeclaration,
-                                 startLine, endLine);
+                                 increment, statement, startLine, endLine);
   }
 
   // For-in loop

@@ -207,7 +207,6 @@ class SyntaxChecker {
   ExpressionType createAssignResolve(int,
                                      const Identifier&,
                                      ExpressionType,
-                                     bool,
                                      int,
                                      int,
                                      int) {
@@ -267,7 +266,7 @@ class SyntaxChecker {
   int createExprStatement(int, int, int, int) { return 1; }
   int createIfStatement(int, int, int, int, int) { return 1; }
   int createIfStatement(int, int, int, int, int, int) { return 1; }
-  int createForLoop(int, int, int, int, int, bool, int, int) { return 1; }
+  int createForLoop(int, int, int, int, int, int, int) { return 1; }
   int createForInLoop(int,
                       const Identifier*,
                       int,

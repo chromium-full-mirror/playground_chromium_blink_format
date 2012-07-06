@@ -307,14 +307,12 @@ inline PostfixDotNode::PostfixDotNode(int lineNumber,
       m_operator(oper) {}
 
 inline PostfixErrorNode::PostfixErrorNode(int lineNumber,
-                                          ExpressionNode* expr,
                                           Operator oper,
                                           unsigned divot,
                                           unsigned startOffset,
                                           unsigned endOffset)
     : ExpressionNode(lineNumber),
       ThrowableSubExpressionData(divot, startOffset, endOffset),
-      m_expr(expr),
       m_operator(oper) {}
 
 inline DeleteResolveNode::DeleteResolveNode(int lineNumber,
@@ -397,14 +395,12 @@ inline PrefixDotNode::PrefixDotNode(int lineNumber,
       m_operator(oper) {}
 
 inline PrefixErrorNode::PrefixErrorNode(int lineNumber,
-                                        ExpressionNode* expr,
                                         Operator oper,
                                         unsigned divot,
                                         unsigned startOffset,
                                         unsigned endOffset)
     : ExpressionNode(lineNumber),
       ThrowableExpressionData(divot, startOffset, endOffset),
-      m_expr(expr),
       m_operator(oper) {}
 
 inline UnaryOpNode::UnaryOpNode(int lineNumber,
@@ -734,12 +730,8 @@ inline ReadModifyResolveNode::ReadModifyResolveNode(int lineNumber,
 
 inline AssignResolveNode::AssignResolveNode(int lineNumber,
                                             const Identifier& ident,
-                                            ExpressionNode* right,
-                                            bool rightHasAssignments)
-    : ExpressionNode(lineNumber),
-      m_ident(ident),
-      m_right(right),
-      m_rightHasAssignments(rightHasAssignments) {}
+                                            ExpressionNode* right)
+    : ExpressionNode(lineNumber), m_ident(ident), m_right(right) {}
 
 inline ReadModifyBracketNode::ReadModifyBracketNode(
     int lineNumber,
@@ -811,17 +803,11 @@ inline ReadModifyDotNode::ReadModifyDotNode(int lineNumber,
       m_rightHasAssignments(rightHasAssignments) {}
 
 inline AssignErrorNode::AssignErrorNode(int lineNumber,
-                                        ExpressionNode* left,
-                                        Operator oper,
-                                        ExpressionNode* right,
                                         unsigned divot,
                                         unsigned startOffset,
                                         unsigned endOffset)
     : ExpressionNode(lineNumber),
-      ThrowableExpressionData(divot, startOffset, endOffset),
-      m_left(left),
-      m_operator(oper),
-      m_right(right) {}
+      ThrowableExpressionData(divot, startOffset, endOffset) {}
 
 inline CommaNode::CommaNode(int lineNumber,
                             ExpressionNode* expr1,
@@ -875,14 +861,12 @@ inline ForNode::ForNode(int lineNumber,
                         ExpressionNode* expr1,
                         ExpressionNode* expr2,
                         ExpressionNode* expr3,
-                        StatementNode* statement,
-                        bool expr1WasVarDecl)
+                        StatementNode* statement)
     : StatementNode(lineNumber),
       m_expr1(expr1),
       m_expr2(expr2),
       m_expr3(expr3),
-      m_statement(statement),
-      m_expr1WasVarDecl(expr1 && expr1WasVarDecl) {
+      m_statement(statement) {
   ASSERT(statement);
 }
 
@@ -990,13 +974,11 @@ inline ConstDeclNode::ConstDeclNode(int lineNumber,
 inline BlockNode::BlockNode(int lineNumber, SourceElements* statements)
     : StatementNode(lineNumber), m_statements(statements) {}
 
-inline ForInNode::ForInNode(JSGlobalData* globalData,
-                            int lineNumber,
+inline ForInNode::ForInNode(int lineNumber,
                             ExpressionNode* l,
                             ExpressionNode* expr,
                             StatementNode* statement)
     : StatementNode(lineNumber),
-      m_ident(globalData->propertyNames->nullIdentifier),
       m_init(0),
       m_lexpr(l),
       m_expr(expr),
@@ -1013,7 +995,6 @@ inline ForInNode::ForInNode(JSGlobalData* globalData,
                             int startOffset,
                             int endOffset)
     : StatementNode(lineNumber),
-      m_ident(ident),
       m_init(0),
       m_lexpr(new (globalData)
                   ResolveNode(lineNumber, ident, divot - startOffset)),
@@ -1022,7 +1003,7 @@ inline ForInNode::ForInNode(JSGlobalData* globalData,
       m_identIsVarDecl(true) {
   if (in) {
     AssignResolveNode* node =
-        new (globalData) AssignResolveNode(lineNumber, ident, in, true);
+        new (globalData) AssignResolveNode(lineNumber, ident, in);
     node->setExceptionSourceCode(divot, divot - startOffset, endOffset - divot);
     m_init = node;
   }

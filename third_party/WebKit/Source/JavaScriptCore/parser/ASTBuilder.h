@@ -347,14 +347,13 @@ class ASTBuilder {
   ExpressionNode* createAssignResolve(int lineNumber,
                                       const Identifier& ident,
                                       ExpressionNode* rhs,
-                                      bool rhsHasAssignment,
                                       int start,
                                       int divot,
                                       int end) {
     if (rhs->isFuncExprNode())
       static_cast<FuncExprNode*>(rhs)->body()->setInferredName(ident);
-    AssignResolveNode* node = new (m_globalData)
-        AssignResolveNode(lineNumber, ident, rhs, rhsHasAssignment);
+    AssignResolveNode* node =
+        new (m_globalData) AssignResolveNode(lineNumber, ident, rhs);
     setExceptionLocation(node, start, divot, end);
     return node;
   }
@@ -562,11 +561,10 @@ class ASTBuilder {
                                ExpressionNode* condition,
                                ExpressionNode* iter,
                                StatementNode* statements,
-                               bool b,
                                int start,
                                int end) {
     ForNode* result = new (m_globalData)
-        ForNode(lineNumber, initializer, condition, iter, statements, b);
+        ForNode(lineNumber, initializer, condition, iter, statements);
     result->setLoc(start, end);
     return result;
   }
@@ -600,8 +598,8 @@ class ASTBuilder {
                                  int eEnd,
                                  int start,
                                  int end) {
-    ForInNode* result = new (m_globalData)
-        ForInNode(m_globalData, lineNumber, lhs, iter, statements);
+    ForInNode* result =
+        new (m_globalData) ForInNode(lineNumber, lhs, iter, statements);
     result->setLoc(start, end);
     setExceptionLocation(result, eStart, eDivot, eEnd);
     return result;
@@ -1345,8 +1343,8 @@ ExpressionNode* ASTBuilder::makeAssignNode(int lineNumber,
                                            int divot,
                                            int end) {
   if (!loc->isLocation())
-    return new (m_globalData) AssignErrorNode(lineNumber, loc, op, expr, divot,
-                                              divot - start, end - divot);
+    return new (m_globalData)
+        AssignErrorNode(lineNumber, divot, divot - start, end - divot);
 
   if (loc->isResolveNode()) {
     ResolveNode* resolve = static_cast<ResolveNode*>(loc);
@@ -1354,8 +1352,8 @@ ExpressionNode* ASTBuilder::makeAssignNode(int lineNumber,
       if (expr->isFuncExprNode())
         static_cast<FuncExprNode*>(expr)->body()->setInferredName(
             resolve->identifier());
-      AssignResolveNode* node = new (m_globalData) AssignResolveNode(
-          lineNumber, resolve->identifier(), expr, exprHasAssignments);
+      AssignResolveNode* node = new (m_globalData)
+          AssignResolveNode(lineNumber, resolve->identifier(), expr);
       setExceptionLocation(node, start, divot, end);
       return node;
     }
@@ -1402,8 +1400,8 @@ ExpressionNode* ASTBuilder::makePrefixNode(int lineNumber,
                                            int divot,
                                            int end) {
   if (!expr->isLocation())
-    return new (m_globalData) PrefixErrorNode(lineNumber, expr, op, divot,
-                                              divot - start, end - divot);
+    return new (m_globalData)
+        PrefixErrorNode(lineNumber, op, divot, divot - start, end - divot);
 
   if (expr->isResolveNode()) {
     ResolveNode* resolve = static_cast<ResolveNode*>(expr);
@@ -1435,8 +1433,8 @@ ExpressionNode* ASTBuilder::makePostfixNode(int lineNumber,
                                             int divot,
                                             int end) {
   if (!expr->isLocation())
-    return new (m_globalData) PostfixErrorNode(lineNumber, expr, op, divot,
-                                               divot - start, end - divot);
+    return new (m_globalData)
+        PostfixErrorNode(lineNumber, op, divot, divot - start, end - divot);
 
   if (expr->isResolveNode()) {
     ResolveNode* resolve = static_cast<ResolveNode*>(expr);
