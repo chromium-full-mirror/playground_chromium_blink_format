@@ -4767,12 +4767,16 @@ void SpeculativeJIT::compile(Node& node) {
       m_jit.load32(
           JITCompiler::BaseIndex(
               resultPayloadGPR, resolveInfoGPR, JITCompiler::TimesEight,
-              OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)),
+              OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag) -
+                  inlineStorageCapacity *
+                      static_cast<ptrdiff_t>(sizeof(JSValue))),
           resultTagGPR);
       m_jit.load32(
           JITCompiler::BaseIndex(
               resultPayloadGPR, resolveInfoGPR, JITCompiler::TimesEight,
-              OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)),
+              OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload) -
+                  inlineStorageCapacity *
+                      static_cast<ptrdiff_t>(sizeof(JSValue))),
           resultPayloadGPR);
 
       addSlowPathGenerator(
