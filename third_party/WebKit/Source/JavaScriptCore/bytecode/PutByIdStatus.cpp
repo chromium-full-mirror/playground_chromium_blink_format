@@ -78,7 +78,7 @@ PutByIdStatus PutByIdStatus::computeFromLLInt(CodeBlock* profiledBlock,
   return PutByIdStatus(SimpleTransition, structure, newStructure, chain,
                        offset);
 #else
-  return PutByIdStatus(NoInformation, 0, 0, 0, notFound);
+  return PutByIdStatus(NoInformation, 0, 0, 0, invalidOffset);
 #endif
 }
 
