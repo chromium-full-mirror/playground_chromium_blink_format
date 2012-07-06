@@ -166,20 +166,17 @@ class InspectorTimelineAgent
                         PassRefPtr<InspectorObject> data,
                         PassRefPtr<InspectorArray> children,
                         const String& type,
-                        const String& frameId,
-                        bool cancelable = false)
+                        const String& frameId)
         : record(record),
           data(data),
           children(children),
           type(type),
-          frameId(frameId),
-          cancelable(cancelable) {}
+          frameId(frameId) {}
     RefPtr<InspectorObject> record;
     RefPtr<InspectorObject> data;
     RefPtr<InspectorArray> children;
     String type;
     String frameId;
-    bool cancelable;
   };
 
   InspectorTimelineAgent(InstrumentingAgents*,
@@ -196,15 +193,11 @@ class InspectorTimelineAgent
   void setHeapSizeStatistic(InspectorObject* record);
 
   void didCompleteCurrentRecord(const String& type);
+  void commitFrameRecord();
   void appendRecord(PassRefPtr<InspectorObject> data,
                     const String& type,
                     bool captureCallStack,
                     Frame*);
-  void pushCancelableRecord(PassRefPtr<InspectorObject>,
-                            const String& type,
-                            Frame*);
-  void commitCancelableRecords();
-  void cancelRecord(const String& type);
   void addRecordToTimeline(PassRefPtr<InspectorObject>,
                            const String& type,
                            const String& frameId);
@@ -239,6 +232,7 @@ class InspectorTimelineAgent
   GCEvents m_gcEvents;
   int m_maxCallStackDepth;
   unsigned m_orphanEventsEnabledStackMark;
+  RefPtr<InspectorObject> m_pendingFrameRecord;
   InspectorType m_inspectorType;
   InspectorClient* m_client;
 };
