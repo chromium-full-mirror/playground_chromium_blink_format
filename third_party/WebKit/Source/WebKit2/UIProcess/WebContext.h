@@ -108,9 +108,6 @@ class WebContext : public APIObject, private CoreIPC::Connection::QueueClient {
   void setInjectedBundleInitializationUserData(PassRefPtr<APIObject> userData) {
     m_injectedBundleInitializationUserData = userData;
   }
-  APIObject* injectedBundleInitializationUserData() const {
-    return m_injectedBundleInitializationUserData.get();
-  }
 
   void postMessageToInjectedBundle(const String&, APIObject*);
 
