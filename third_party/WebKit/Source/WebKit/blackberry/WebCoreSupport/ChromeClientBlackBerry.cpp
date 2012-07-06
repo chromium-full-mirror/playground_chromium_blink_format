@@ -819,11 +819,11 @@ PassOwnPtr<ColorChooser> ChromeClientBlackBerry::createColorChooser(
 }
 
 #if ENABLE(CUSTOM_SCHEME_HANDLER)
-CustomHandlersState ChromeClientBlackBerry::isProtocolHandlerRegistered(
-    const String&,
-    const String&,
-    const String&) {
-  return CustomHandlersDeclined;
+ChromeClient::CustomHandlersState
+ChromeClientBlackBerry::isProtocolHandlerRegistered(const String&,
+                                                    const String&,
+                                                    const String&) {
+  return ChromeClient::CustomHandlersDeclined;
 }
 
 void ChromeClientBlackBerry::unregisterProtocolHandler(const String&,
