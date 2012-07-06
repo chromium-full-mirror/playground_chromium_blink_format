@@ -51,18 +51,27 @@ typedef void (*WKContextDidReceiveSynchronousMessageFromInjectedBundleCallback)(
     WKTypeRef messageBody,
     WKTypeRef* returnData,
     const void* clientInfo);
+typedef WKTypeRef (*WKContextGetInjectedBundleInitializationUserDataCallback)(
+    WKContextRef context,
+    const void* clientInfo);
 
 struct WKContextInjectedBundleClient {
   int version;
   const void* clientInfo;
+
+  // Version 0.
   WKContextDidReceiveMessageFromInjectedBundleCallback
       didReceiveMessageFromInjectedBundle;
   WKContextDidReceiveSynchronousMessageFromInjectedBundleCallback
       didReceiveSynchronousMessageFromInjectedBundle;
+
+  // Version 1.
+  WKContextGetInjectedBundleInitializationUserDataCallback
+      getInjectedBundleInitializationUserData;
 };
 typedef struct WKContextInjectedBundleClient WKContextInjectedBundleClient;
 
-enum { kWKContextInjectedBundleClientCurrentVersion = 0 };
+enum { kWKContextInjectedBundleClientCurrentVersion = 1 };
 
 // History Client
 typedef void (*WKContextDidNavigateWithNavigationDataCallback)(

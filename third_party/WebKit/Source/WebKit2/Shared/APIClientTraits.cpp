@@ -65,4 +65,10 @@ const size_t
         offsetof(WKBundlePageFormClient, willSendSubmitEvent),
         sizeof(WKBundlePageFormClient)};
 
+const size_t APIClientTraits<
+    WKContextInjectedBundleClient>::interfaceSizesByVersion[] = {
+    offsetof(WKContextInjectedBundleClient,
+             getInjectedBundleInitializationUserData),
+    sizeof(WKContextInjectedBundleClient)};
+
 }  // namespace WebKit

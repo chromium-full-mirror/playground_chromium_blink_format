@@ -338,7 +338,9 @@ void TestController::initialize(int argc, const char* argv[]) {
   WKContextInjectedBundleClient injectedBundleClient = {
       kWKContextInjectedBundleClientCurrentVersion, this,
       didReceiveMessageFromInjectedBundle,
-      didReceiveSynchronousMessageFromInjectedBundle};
+      didReceiveSynchronousMessageFromInjectedBundle,
+      0  // getInjectedBundleInitializationUserData
+  };
   WKContextSetInjectedBundleClient(m_context.get(), &injectedBundleClient);
 
   WKContextSetAdditionalPluginsDirectory(m_context.get(),

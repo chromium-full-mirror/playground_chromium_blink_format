@@ -47,6 +47,7 @@ class WebContextInjectedBundleClient
       const String&,
       APIObject*,
       RefPtr<APIObject>& returnData);
+  PassRefPtr<APIObject> getInjectedBundleInitializationUserData(WebContext*);
 };
 
 }  // namespace WebKit
