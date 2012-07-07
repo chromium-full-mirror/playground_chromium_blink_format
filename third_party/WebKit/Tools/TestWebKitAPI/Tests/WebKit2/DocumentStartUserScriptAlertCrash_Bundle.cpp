@@ -49,9 +49,6 @@ class DocumentStartUserScriptAlertCrashTest : public InjectedBundleTest {
                           source.get(), 0, 0, 0, kWKInjectAtDocumentStart,
                           kWKInjectInAllFrames);
   }
-
- private:
-  WKBundlePageGroupRef m_pageGroup;
 };
 
 static InjectedBundleTest::Register<DocumentStartUserScriptAlertCrashTest>

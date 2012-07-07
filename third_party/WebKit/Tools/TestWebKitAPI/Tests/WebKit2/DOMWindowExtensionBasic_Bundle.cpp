@@ -99,7 +99,6 @@ class DOMWindowExtensionBasic : public InjectedBundleTest {
   void sendExtensionStateMessage();
   void sendBundleMessage(const char*);
 
-  WKBundlePageGroupRef m_pageGroup;
   WKBundleRef m_bundle;
   ExtensionRecord m_extensionRecords[6];
   HashMap<WKBundleDOMWindowExtensionRef, int> m_extensionToRecordMap;
