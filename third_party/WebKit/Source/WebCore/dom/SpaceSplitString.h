@@ -49,6 +49,7 @@ class SpaceSplitStringData : public RefCounted<SpaceSplitStringData> {
   void add(const AtomicString&);
   void remove(const AtomicString&);
 
+  bool isUnique() const { return m_keyString.isNull(); }
   size_t size() const { return m_vector.size(); }
   const AtomicString& operator[](size_t i) {
     ASSERT(i < size());
@@ -93,7 +94,7 @@ class SpaceSplitString {
 
  private:
   void ensureUnique() {
-    if (m_data && !m_data->hasOneRef())
+    if (m_data && !m_data->isUnique())
       m_data = SpaceSplitStringData::createUnique(*m_data);
   }
 
