@@ -88,6 +88,8 @@ class LayerRendererChromium
 
   virtual void decideRenderPassAllocationsForFrame(
       const CCRenderPassList&) OVERRIDE;
+  virtual bool haveCachedResourcesForRenderPassId(int id) const OVERRIDE;
+
   virtual void beginDrawingFrame(
       const CCRenderPass* defaultRenderPass) OVERRIDE;
   virtual void drawRenderPass(const CCRenderPass*,
@@ -159,13 +161,15 @@ class LayerRendererChromium
   bool isFramebufferDiscarded() const { return m_isFramebufferDiscarded; }
   bool initialize();
 
+  void releaseRenderPassTextures();
+
  private:
   static void toGLMatrix(float*, const WebKit::WebTransformationMatrix&);
 
   void drawQuad(const CCDrawQuad*);
   void drawCheckerboardQuad(const CCCheckerboardDrawQuad*);
   void drawDebugBorderQuad(const CCDebugBorderDrawQuad*);
-  void drawBackgroundFilters(
+  PassOwnPtr<ManagedTexture> drawBackgroundFilters(
       const CCRenderPassDrawQuad*,
       const WebKit::WebTransformationMatrix& deviceTransform);
   void drawRenderPassQuad(const CCRenderPassDrawQuad*);
@@ -188,8 +192,6 @@ class LayerRendererChromium
 
   void clearRenderPass(const CCRenderPass*,
                        const FloatRect& framebufferDamageRect);
-
-  void releaseRenderPassTextures();
 
   bool makeContextCurrent();
 
@@ -329,6 +331,8 @@ class LayerRendererChromium
   OwnPtr<TextureUploader> m_textureUploader;
   OwnPtr<TrackingTextureAllocator> m_contentsTextureAllocator;
   OwnPtr<TrackingTextureAllocator> m_implTextureAllocator;
+
+  HashMap<int, OwnPtr<ManagedTexture>> m_renderPassTextures;
 
   WebKit::WebGraphicsContext3D* m_context;
 

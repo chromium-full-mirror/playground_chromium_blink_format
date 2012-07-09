@@ -27,6 +27,8 @@
 
 #include "cc/CCRenderPassDrawQuad.h"
 
+#include "cc/CCRenderPass.h"
+
 namespace WebCore {
 
 PassOwnPtr<CCRenderPassDrawQuad> CCRenderPassDrawQuad::create(
@@ -36,10 +38,11 @@ PassOwnPtr<CCRenderPassDrawQuad> CCRenderPassDrawQuad::create(
     bool isReplica,
     const WebKit::WebFilterOperations& filters,
     const WebKit::WebFilterOperations& backgroundFilters,
-    unsigned maskTextureId) {
-  return adoptPtr(new CCRenderPassDrawQuad(sharedQuadState, quadRect,
-                                           renderPass, isReplica, filters,
-                                           backgroundFilters, maskTextureId));
+    unsigned maskTextureId,
+    const IntRect& contentsChangedSinceLastFrame) {
+  return adoptPtr(new CCRenderPassDrawQuad(
+      sharedQuadState, quadRect, renderPass, isReplica, filters,
+      backgroundFilters, maskTextureId, contentsChangedSinceLastFrame));
 }
 
 CCRenderPassDrawQuad::CCRenderPassDrawQuad(
@@ -49,13 +52,16 @@ CCRenderPassDrawQuad::CCRenderPassDrawQuad(
     bool isReplica,
     const WebKit::WebFilterOperations& filters,
     const WebKit::WebFilterOperations& backgroundFilters,
-    unsigned maskTextureId)
+    unsigned maskTextureId,
+    const IntRect& contentsChangedSinceLastFrame)
     : CCDrawQuad(sharedQuadState, CCDrawQuad::RenderPass, quadRect),
       m_renderPass(renderPass),
+      m_renderPassId(renderPass->id()),
       m_isReplica(isReplica),
       m_filters(filters),
       m_backgroundFilters(backgroundFilters),
-      m_maskTextureId(maskTextureId) {
+      m_maskTextureId(maskTextureId),
+      m_contentsChangedSinceLastFrame(contentsChangedSinceLastFrame) {
   ASSERT(m_renderPass);
 }
 }

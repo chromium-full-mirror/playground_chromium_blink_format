@@ -53,7 +53,7 @@ class CCTiledLayerImpl : public CCLayerImpl {
   void setTilingData(const CCLayerTilingData& tiler);
   void pushTileProperties(int,
                           int,
-                          Platform3DObject textureId,
+                          unsigned textureId,
                           const IntRect& opaqueRect);
 
   void setContentsSwizzled(bool contentsSwizzled) {

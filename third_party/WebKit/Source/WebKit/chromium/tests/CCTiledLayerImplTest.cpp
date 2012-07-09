@@ -48,7 +48,7 @@ static PassOwnPtr<CCTiledLayerImpl> createLayer(
     const IntSize& tileSize,
     const IntSize& layerSize,
     CCLayerTilingData::BorderTexelOption borderTexels) {
-  OwnPtr<CCTiledLayerImpl> layer = CCTiledLayerImpl::create(0);
+  OwnPtr<CCTiledLayerImpl> layer = CCTiledLayerImpl::create(1);
   OwnPtr<CCLayerTilingData> tiler =
       CCLayerTilingData::create(tileSize, borderTexels);
   tiler->setBounds(layerSize);

@@ -75,7 +75,7 @@ static PassOwnPtr<CCTiledLayerImpl> makeLayer(
     bool opaque,
     const IntRect& layerOpaqueRect,
     Vector<CCLayerImpl*>& surfaceLayerList) {
-  OwnPtr<CCTiledLayerImpl> layer = CCTiledLayerImpl::create(0);
+  OwnPtr<CCTiledLayerImpl> layer = CCTiledLayerImpl::create(1);
   OwnPtr<CCLayerTilingData> tiler = CCLayerTilingData::create(
       IntSize(100, 100), CCLayerTilingData::NoBorderTexels);
   tiler->setBounds(layerRect.size());

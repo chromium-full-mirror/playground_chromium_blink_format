@@ -106,7 +106,7 @@ TEST_F(TiledLayerChromiumTest, pushDirtyTiles) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(1)));
 
   // The tile size is 100x100, so this invalidates and then paints two tiles.
   layer->setBounds(IntSize(100, 200));
@@ -145,7 +145,7 @@ TEST_F(TiledLayerChromiumTest, pushOccludedDirtyTiles) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(1)));
   TestCCOcclusionTracker occluded;
 
   // The tile size is 100x100, so this invalidates and then paints two tiles.
@@ -196,7 +196,7 @@ TEST_F(TiledLayerChromiumTest, pushDeletedTiles) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(1)));
 
   // The tile size is 100x100, so this invalidates and then paints two tiles.
   layer->setBounds(IntSize(100, 200));
@@ -244,7 +244,7 @@ TEST_F(TiledLayerChromiumTest, pushIdlePaintTiles) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(1)));
 
   // The tile size is 100x100. Setup 5x5 tiles with one visible tile in the
   // center.
@@ -308,11 +308,11 @@ TEST_F(TiledLayerChromiumTest, pushTilesAfterIdlePaintFailed) {
   RefPtr<FakeTiledLayerChromium> layer1 =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   OwnPtr<FakeCCTiledLayerImpl> layerImpl1(
-      adoptPtr(new FakeCCTiledLayerImpl(0)));
+      adoptPtr(new FakeCCTiledLayerImpl(1)));
   RefPtr<FakeTiledLayerChromium> layer2 =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   OwnPtr<FakeCCTiledLayerImpl> layerImpl2(
-      adoptPtr(new FakeCCTiledLayerImpl(0)));
+      adoptPtr(new FakeCCTiledLayerImpl(2)));
 
   // For this test we have two layers. layer1 exhausts most texture memory,
   // leaving room for 2 more tiles from
@@ -400,7 +400,7 @@ TEST_F(TiledLayerChromiumTest, pushIdlePaintedOccludedTiles) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(1)));
   TestCCOcclusionTracker occluded;
 
   // The tile size is 100x100, so this invalidates one occluded tile, culls it
@@ -431,7 +431,7 @@ TEST_F(TiledLayerChromiumTest, pushTilesMarkedDirtyDuringPaint) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(1)));
 
   // The tile size is 100x100, so this invalidates and then paints two tiles.
   // However, during the paint, we invalidate one of the tiles. This should
@@ -463,9 +463,9 @@ TEST_F(TiledLayerChromiumTest,
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
   OwnPtr<FakeCCTiledLayerImpl> layer1Impl(
-      adoptPtr(new FakeCCTiledLayerImpl(0)));
+      adoptPtr(new FakeCCTiledLayerImpl(1)));
   OwnPtr<FakeCCTiledLayerImpl> layer2Impl(
-      adoptPtr(new FakeCCTiledLayerImpl(0)));
+      adoptPtr(new FakeCCTiledLayerImpl(2)));
 
   layer1->setBounds(IntSize(100, 200));
   layer1->setVisibleLayerRect(IntRect(0, 0, 100, 200));
@@ -507,9 +507,9 @@ TEST_F(TiledLayerChromiumTest,
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
   OwnPtr<FakeCCTiledLayerImpl> layer1Impl(
-      adoptPtr(new FakeCCTiledLayerImpl(0)));
+      adoptPtr(new FakeCCTiledLayerImpl(1)));
   OwnPtr<FakeCCTiledLayerImpl> layer2Impl(
-      adoptPtr(new FakeCCTiledLayerImpl(0)));
+      adoptPtr(new FakeCCTiledLayerImpl(2)));
 
   layer1->setBounds(IntSize(100, 200));
   layer1->setVisibleLayerRect(IntRect(0, 0, 100, 200));
@@ -555,7 +555,7 @@ TEST_F(TiledLayerChromiumTest, idlePaintOutOfMemory) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(1)));
 
   // Invalidates 9 tiles and then paints one visible tile.
   layer->setBounds(contentBounds);
@@ -590,7 +590,7 @@ TEST_F(TiledLayerChromiumTest, idlePaintZeroSizedLayer) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(1)));
 
   // The layer's bounds are empty.
   IntRect contentRect;
@@ -632,7 +632,7 @@ TEST_F(TiledLayerChromiumTest, idlePaintZeroSizedAnimatingLayer) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(1)));
 
   // Pretend the layer is animating.
   layer->setDrawTransformIsAnimating(true);
@@ -680,7 +680,7 @@ TEST_F(TiledLayerChromiumTest, idlePaintNonVisibleLayers) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(1)));
 
   // Invalidate the layer but make none of it visible, so nothing paints.
   IntRect visibleRect;
@@ -738,7 +738,7 @@ TEST_F(TiledLayerChromiumTest, idlePaintNonVisibleAnimatingLayers) {
       RefPtr<FakeTiledLayerChromium> layer =
           adoptRef(new FakeTiledLayerChromium(textureManager.get()));
       OwnPtr<FakeCCTiledLayerImpl> layerImpl(
-          adoptPtr(new FakeCCTiledLayerImpl(0)));
+          adoptPtr(new FakeCCTiledLayerImpl(1)));
 
       // Pretend the layer is animating.
       layer->setDrawTransformIsAnimating(true);
@@ -814,7 +814,7 @@ TEST_F(TiledLayerChromiumTest, invalidateFromPrepare) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(1)));
 
   FakeTextureAllocator fakeAllocator;
   FakeTextureCopier fakeCopier;
@@ -917,7 +917,7 @@ TEST_F(TiledLayerChromiumTest, verifyInvalidationWhenContentsScaleChanges) {
   RefPtr<FakeTiledLayerChromium> layer =
       adoptRef(new FakeTiledLayerChromium(textureManager.get()));
   DebugScopedSetImplThread implThread;
-  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(0)));
+  OwnPtr<FakeCCTiledLayerImpl> layerImpl(adoptPtr(new FakeCCTiledLayerImpl(1)));
 
   // Create a layer with one tile.
   layer->setBounds(IntSize(100, 100));
@@ -1092,7 +1092,7 @@ TEST_F(TiledLayerChromiumTest, partialUpdates) {
   {
     DebugScopedSetImplThread implThread;
     OwnPtr<FakeCCTiledLayerImpl> layerImpl(
-        adoptPtr(new FakeCCTiledLayerImpl(0)));
+        adoptPtr(new FakeCCTiledLayerImpl(1)));
     updateTextures(4);
     EXPECT_EQ(4, layer->fakeLayerTextureUpdater()->updateCount());
     EXPECT_TRUE(updater.hasMoreUpdates());
@@ -1111,7 +1111,7 @@ TEST_F(TiledLayerChromiumTest, partialUpdates) {
   {
     DebugScopedSetImplThread implThread;
     OwnPtr<FakeCCTiledLayerImpl> layerImpl(
-        adoptPtr(new FakeCCTiledLayerImpl(0)));
+        adoptPtr(new FakeCCTiledLayerImpl(1)));
     updateTextures(4);
     EXPECT_EQ(3, layer->fakeLayerTextureUpdater()->updateCount());
     EXPECT_TRUE(updater.hasMoreUpdates());
@@ -1129,7 +1129,7 @@ TEST_F(TiledLayerChromiumTest, partialUpdates) {
   {
     DebugScopedSetImplThread implThread;
     OwnPtr<FakeCCTiledLayerImpl> layerImpl(
-        adoptPtr(new FakeCCTiledLayerImpl(0)));
+        adoptPtr(new FakeCCTiledLayerImpl(1)));
     ccLayerTreeHost->updateLayers(updater, std::numeric_limits<size_t>::max());
     updateTextures(4);
     EXPECT_EQ(2, layer->fakeLayerTextureUpdater()->updateCount());
@@ -1148,7 +1148,7 @@ TEST_F(TiledLayerChromiumTest, partialUpdates) {
   {
     DebugScopedSetImplThread implThread;
     OwnPtr<FakeCCTiledLayerImpl> layerImpl(
-        adoptPtr(new FakeCCTiledLayerImpl(0)));
+        adoptPtr(new FakeCCTiledLayerImpl(1)));
     layer->pushPropertiesTo(layerImpl.get());
   }
   ccLayerTreeHost->commitComplete();
@@ -1158,7 +1158,7 @@ TEST_F(TiledLayerChromiumTest, partialUpdates) {
   {
     DebugScopedSetImplThread implThread;
     OwnPtr<FakeCCTiledLayerImpl> layerImpl(
-        adoptPtr(new FakeCCTiledLayerImpl(0)));
+        adoptPtr(new FakeCCTiledLayerImpl(1)));
     ccLayerTreeHost->updateLayers(updater, std::numeric_limits<size_t>::max());
     updateTextures(4);
     EXPECT_EQ(4, layer->fakeLayerTextureUpdater()->updateCount());
@@ -1177,7 +1177,7 @@ TEST_F(TiledLayerChromiumTest, partialUpdates) {
   {
     DebugScopedSetImplThread implThread;
     OwnPtr<FakeCCTiledLayerImpl> layerImpl(
-        adoptPtr(new FakeCCTiledLayerImpl(0)));
+        adoptPtr(new FakeCCTiledLayerImpl(1)));
     ccLayerTreeHost->updateLayers(updater, std::numeric_limits<size_t>::max());
     updateTextures(4);
     EXPECT_EQ(4, layer->fakeLayerTextureUpdater()->updateCount());

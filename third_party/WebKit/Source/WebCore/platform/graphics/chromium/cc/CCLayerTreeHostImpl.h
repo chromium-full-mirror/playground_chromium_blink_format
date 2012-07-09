@@ -217,7 +217,8 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   // Removes all render passes for which we have cached textures, and which did
   // not change their content.
   static void removePassesWithCachedTextures(CCRenderPassList& passes,
-                                             CCRenderPassList& skippedPasses);
+                                             CCRenderPassList& skippedPasses,
+                                             const CCRenderer*);
 
  protected:
   CCLayerTreeHostImpl(const CCLayerTreeSettings&, CCLayerTreeHostImplClient*);

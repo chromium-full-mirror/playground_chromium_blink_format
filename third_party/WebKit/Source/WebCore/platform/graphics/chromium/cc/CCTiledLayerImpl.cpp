@@ -29,6 +29,7 @@
 
 #include "cc/CCTiledLayerImpl.h"
 
+#include "GraphicsContext3D.h"
 #include "SkColor.h"
 #include "TextStream.h"
 #include "cc/CCCheckerboardDrawQuad.h"
@@ -232,7 +233,7 @@ void CCTiledLayerImpl::setTilingData(const CCLayerTilingData& tiler) {
 
 void CCTiledLayerImpl::pushTileProperties(int i,
                                           int j,
-                                          Platform3DObject textureId,
+                                          unsigned textureId,
                                           const IntRect& opaqueRect) {
   DrawableTile* tile = tileAt(i, j);
   if (!tile)
