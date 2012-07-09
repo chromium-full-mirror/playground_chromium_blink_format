@@ -104,7 +104,7 @@ class HTMLElement : public StyledElement {
 #if ENABLE(MICRODATA)
   void setItemValue(const String&, ExceptionCode&);
   PassRefPtr<MicroDataItemValue> itemValue() const;
-  HTMLPropertiesCollection* properties();
+  PassRefPtr<HTMLPropertiesCollection> properties();
 #endif
 
 #ifndef NDEBUG

@@ -54,7 +54,9 @@ PassRefPtr<HTMLPropertiesCollection> HTMLPropertiesCollection::create(
 }
 
 HTMLPropertiesCollection::HTMLPropertiesCollection(Node* itemNode)
-    : HTMLCollection(itemNode, ItemProperties) {}
+    : HTMLCollection(itemNode, ItemProperties) {
+  m_cache.clear();
+}
 
 HTMLPropertiesCollection::~HTMLPropertiesCollection() {}
 
