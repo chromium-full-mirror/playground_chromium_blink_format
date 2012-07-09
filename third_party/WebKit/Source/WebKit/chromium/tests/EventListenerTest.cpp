@@ -31,6 +31,7 @@
 #include "config.h"
 
 #include "FrameTestHelpers.h"
+#include "URLTestHelpers.h"
 #include "WebDOMEvent.h"
 #include "WebDOMEventListener.h"
 #include "WebDOMMutationEvent.h"
@@ -73,7 +74,9 @@ class WebDOMEventListenerTest : public testing::Test {
     std::string baseURL("http://www.example.com/");
     std::string fileName("listener/mutation_event_listener.html");
     bool executeScript = true;
-    FrameTestHelpers::registerMockedURLLoad(baseURL, fileName);
+    URLTestHelpers::registerMockedURLFromBaseURL(
+        WebString::fromUTF8(baseURL.c_str()),
+        WebString::fromUTF8(fileName.c_str()));
     m_webView = FrameTestHelpers::createWebViewAndLoad(baseURL + fileName,
                                                        executeScript);
   }
