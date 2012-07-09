@@ -49,12 +49,10 @@ void WebSurroundingText::initialize(const WebHitTestResult& hitTestInfo,
   if (!node || !node->renderer())
     return;
 
-  VisiblePosition visiblePosition(node->renderer()->positionForPoint(
-      static_cast<IntPoint>(hitTestInfo.localPoint())));
-  if (visiblePosition.isNull())
-    return;
-
-  m_private.reset(new SurroundingText(visiblePosition, maxLength));
+  m_private.reset(
+      new SurroundingText(VisiblePosition(node->renderer()->positionForPoint(
+                              static_cast<IntPoint>(hitTestInfo.localPoint()))),
+                          maxLength));
 }
 
 void WebSurroundingText::initialize(WebNode textNode,
