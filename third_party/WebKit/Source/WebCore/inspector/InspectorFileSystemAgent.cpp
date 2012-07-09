@@ -36,6 +36,7 @@
 
 #include "Base64.h"
 #include "DOMFileSystem.h"
+#include "DOMImplementation.h"
 #include "DirectoryEntry.h"
 #include "DirectoryReader.h"
 #include "Document.h"
@@ -61,6 +62,8 @@
 #include "MetadataCallback.h"
 #include "ScriptExecutionContext.h"
 #include "SecurityOrigin.h"
+#include "TextEncoding.h"
+#include "TextResourceDecoder.h"
 
 using WebCore::TypeBuilder::Array;
 
@@ -335,14 +338,21 @@ bool ReadDirectoryTask::didReadDirectoryEntries(EntryArray* entries) {
     if (!entry->isDirectory()) {
       String mimeType = MIMETypeRegistry::getMIMETypeForPath(entry->name());
       ResourceType::Enum resourceType;
-      if (MIMETypeRegistry::isSupportedImageMIMEType(mimeType))
+      if (MIMETypeRegistry::isSupportedImageMIMEType(mimeType)) {
         resourceType = ResourceType::Image;
-      else if (MIMETypeRegistry::isSupportedJavaScriptMIMEType(mimeType))
+        entryForFrontend->setIsTextFile(false);
+      } else if (MIMETypeRegistry::isSupportedJavaScriptMIMEType(mimeType)) {
         resourceType = ResourceType::Script;
-      else if (MIMETypeRegistry::isSupportedNonImageMIMEType(mimeType))
+        entryForFrontend->setIsTextFile(true);
+      } else if (MIMETypeRegistry::isSupportedNonImageMIMEType(mimeType)) {
         resourceType = ResourceType::Document;
-      else
+        entryForFrontend->setIsTextFile(true);
+      } else {
         resourceType = ResourceType::Other;
+        entryForFrontend->setIsTextFile(
+            DOMImplementation::isXMLMIMEType(mimeType) ||
+            DOMImplementation::isTextMIMEType(mimeType));
+      }
 
       entryForFrontend->setMimeType(mimeType);
       entryForFrontend->setResourceType(resourceType);
@@ -452,13 +462,15 @@ class ReadFileTask : public EventListener {
       PassRefPtr<FrontendProvider> frontendProvider,
       int requestId,
       const String& url,
+      bool readAsText,
       long long start,
-      long long end) {
-    return adoptRef(
-        new ReadFileTask(frontendProvider, requestId, url, start, end));
+      long long end,
+      const String& charset) {
+    return adoptRef(new ReadFileTask(frontendProvider, requestId, url,
+                                     readAsText, start, end, charset));
   }
 
-  virtual ~ReadFileTask() { reportResult(FileError::ABORT_ERR, 0); }
+  virtual ~ReadFileTask() { reportResult(FileError::ABORT_ERR, 0, 0); }
 
   void start(ScriptExecutionContext*);
 
@@ -475,7 +487,7 @@ class ReadFileTask : public EventListener {
 
  private:
   bool didHitError(FileError* error) {
-    reportResult(error->code(), 0);
+    reportResult(error->code(), 0, 0);
     return true;
   }
 
@@ -483,31 +495,40 @@ class ReadFileTask : public EventListener {
   bool didGetFile(File*);
   void didRead();
 
-  void reportResult(FileError::ErrorCode errorCode, const String* result) {
+  void reportResult(FileError::ErrorCode errorCode,
+                    const String* result,
+                    const String* charset) {
     if (!m_frontendProvider || !m_frontendProvider->frontend())
       return;
     m_frontendProvider->frontend()->fileContentReceived(
-        m_requestId, static_cast<int>(errorCode), result);
+        m_requestId, static_cast<int>(errorCode), result, charset);
     m_frontendProvider = 0;
   }
 
   ReadFileTask(PassRefPtr<FrontendProvider> frontendProvider,
                int requestId,
                const String& url,
+               bool readAsText,
                long long start,
-               long long end)
+               long long end,
+               const String& charset)
       : EventListener(EventListener::CPPEventListenerType),
         m_frontendProvider(frontendProvider),
         m_requestId(requestId),
         m_url(ParsedURLString, url),
+        m_readAsText(readAsText),
         m_start(start),
-        m_end(end) {}
+        m_end(end),
+        m_charset(charset) {}
 
   RefPtr<FrontendProvider> m_frontendProvider;
   int m_requestId;
   KURL m_url;
+  bool m_readAsText;
   int m_start;
   long long m_end;
+  String m_mimeType;
+  String m_charset;
 
   RefPtr<FileReader> m_reader;
 };
@@ -518,7 +539,7 @@ void ReadFileTask::start(ScriptExecutionContext* scriptExecutionContext) {
   FileSystemType type;
   String path;
   if (!DOMFileSystemBase::crackFileSystemURL(m_url, type, path)) {
-    reportResult(FileError::SYNTAX_ERR, 0);
+    reportResult(FileError::SYNTAX_ERR, 0, 0);
     return;
   }
 
@@ -537,12 +558,12 @@ void ReadFileTask::start(ScriptExecutionContext* scriptExecutionContext) {
 
 bool ReadFileTask::didGetEntry(Entry* entry) {
   if (entry->isDirectory()) {
-    reportResult(FileError::TYPE_MISMATCH_ERR, 0);
+    reportResult(FileError::TYPE_MISMATCH_ERR, 0, 0);
     return true;
   }
 
   if (!entry->filesystem()->scriptExecutionContext()) {
-    reportResult(FileError::ABORT_ERR, 0);
+    reportResult(FileError::ABORT_ERR, 0, 0);
     return true;
   }
 
@@ -555,6 +576,8 @@ bool ReadFileTask::didGetEntry(Entry* entry) {
   static_cast<FileEntry*>(entry)->file(successCallback, errorCallback);
 
   m_reader = FileReader::create(entry->filesystem()->scriptExecutionContext());
+  m_mimeType = MIMETypeRegistry::getMIMETypeForPath(entry->name());
+
   return true;
 }
 
@@ -569,10 +592,22 @@ bool ReadFileTask::didGetFile(File* file) {
 }
 
 void ReadFileTask::didRead() {
-  RefPtr<ArrayBuffer> result = m_reader->arrayBufferResult();
-  String encodedResult =
-      base64Encode(static_cast<char*>(result->data()), result->byteLength());
-  reportResult(static_cast<FileError::ErrorCode>(0), &encodedResult);
+  RefPtr<ArrayBuffer> buffer = m_reader->arrayBufferResult();
+
+  if (!m_readAsText) {
+    String result =
+        base64Encode(static_cast<char*>(buffer->data()), buffer->byteLength());
+    reportResult(static_cast<FileError::ErrorCode>(0), &result, 0);
+    return;
+  }
+
+  RefPtr<TextResourceDecoder> decoder =
+      TextResourceDecoder::create(m_mimeType, m_charset, true);
+  String result =
+      decoder->decode(static_cast<char*>(buffer->data()), buffer->byteLength());
+  result += decoder->flush();
+  m_charset = decoder->encoding().domName();
+  reportResult(static_cast<FileError::ErrorCode>(0), &result, &m_charset);
 }
 }
 
@@ -670,8 +705,10 @@ void InspectorFileSystemAgent::requestMetadata(ErrorString* error,
 
 void InspectorFileSystemAgent::requestFileContent(ErrorString* error,
                                                   const String& url,
+                                                  bool readAsText,
                                                   const int* start,
                                                   const int* end,
+                                                  const String* charset,
                                                   int* requestId) {
   if (!m_enabled || !m_frontendProvider) {
     *error = "FileSystem agent is not enabled";
@@ -684,13 +721,14 @@ void InspectorFileSystemAgent::requestFileContent(ErrorString* error,
   if (ScriptExecutionContext* scriptExecutionContext =
           scriptExecutionContextForOrigin(
               SecurityOrigin::createFromString(url).get()))
-    ReadFileTask::create(m_frontendProvider, *requestId, url,
+    ReadFileTask::create(m_frontendProvider, *requestId, url, readAsText,
                          start ? *start : 0,
-                         end ? *end : std::numeric_limits<long long>::max())
+                         end ? *end : std::numeric_limits<long long>::max(),
+                         charset ? *charset : "")
         ->start(scriptExecutionContext);
   else
     m_frontendProvider->frontend()->fileContentReceived(
-        *requestId, static_cast<int>(FileError::ABORT_ERR), 0);
+        *requestId, static_cast<int>(FileError::ABORT_ERR), 0, 0);
 }
 
 void InspectorFileSystemAgent::setFrontend(InspectorFrontend* frontend) {

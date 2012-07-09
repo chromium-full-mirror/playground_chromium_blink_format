@@ -75,8 +75,10 @@ class InspectorFileSystemAgent
                                int* requestId) OVERRIDE;
   virtual void requestFileContent(ErrorString*,
                                   const String& url,
+                                  bool readAsText,
                                   const int* start,
                                   const int* end,
+                                  const String* charset,
                                   int* requestId) OVERRIDE;
 
   virtual void setFrontend(InspectorFrontend*) OVERRIDE;
