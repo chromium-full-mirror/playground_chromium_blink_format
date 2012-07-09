@@ -44,13 +44,14 @@ class RenderSVGRect : public RenderSVGShape {
 
   virtual void createShape();
   virtual bool isEmpty() const {
-    return hasPath() ? RenderSVGShape::isEmpty() : m_boundingBox.isEmpty();
+    return m_usePathFallback ? RenderSVGShape::isEmpty()
+                             : m_boundingBox.isEmpty();
   };
   virtual void fillShape(GraphicsContext*) const;
   virtual void strokeShape(GraphicsContext*) const;
   virtual FloatRect objectBoundingBox() const;
   virtual FloatRect strokeBoundingBox() const;
-  virtual bool shapeDependentStrokeContains(const FloatPoint&) const;
+  virtual bool shapeDependentStrokeContains(const FloatPoint&);
   virtual bool shapeDependentFillContains(const FloatPoint&,
                                           const WindRule) const;
 
@@ -59,6 +60,7 @@ class RenderSVGRect : public RenderSVGShape {
   FloatRect m_innerStrokeRect;
   FloatRect m_outerStrokeRect;
   FloatRect m_strokeBoundingRect;
+  bool m_usePathFallback;
 };
 }
 
