@@ -48,6 +48,9 @@ namespace WebKit {
 
 class DownloadProxy;
 class WebApplicationCacheManagerProxy;
+#if ENABLE(BATTERY_STATUS)
+class WebBatteryManagerProxy;
+#endif
 class WebCookieManagerProxy;
 class WebDatabaseManagerProxy;
 class WebGeolocationManagerProxy;
@@ -171,6 +174,11 @@ class WebContext : public APIObject, private CoreIPC::Connection::QueueClient {
   WebApplicationCacheManagerProxy* applicationCacheManagerProxy() const {
     return m_applicationCacheManagerProxy.get();
   }
+#if ENABLE(BATTERY_STATUS)
+  WebBatteryManagerProxy* batteryManagerProxy() const {
+    return m_batteryManagerProxy.get();
+  }
+#endif
   WebCookieManagerProxy* cookieManagerProxy() const {
     return m_cookieManagerProxy.get();
   }
@@ -386,6 +394,9 @@ class WebContext : public APIObject, private CoreIPC::Connection::QueueClient {
   double m_memorySamplerInterval;
 
   RefPtr<WebApplicationCacheManagerProxy> m_applicationCacheManagerProxy;
+#if ENABLE(BATTERY_STATUS)
+  RefPtr<WebBatteryManagerProxy> m_batteryManagerProxy;
+#endif
   RefPtr<WebCookieManagerProxy> m_cookieManagerProxy;
   RefPtr<WebDatabaseManagerProxy> m_databaseManagerProxy;
   RefPtr<WebGeolocationManagerProxy> m_geolocationManagerProxy;
