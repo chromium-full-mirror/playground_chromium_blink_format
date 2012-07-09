@@ -52,7 +52,7 @@ class PutByIdAccess {
                                   Structure* oldStructure,
                                   Structure* newStructure,
                                   StructureChain* chain,
-                                  MacroAssemblerCodeRef stubRoutine) {
+                                  PassRefPtr<JITStubRoutine> stubRoutine) {
     PutByIdAccess result;
     result.m_type = Transition;
     result.m_oldStructure.set(globalData, owner, oldStructure);
@@ -65,7 +65,7 @@ class PutByIdAccess {
   static PutByIdAccess replace(JSGlobalData& globalData,
                                JSCell* owner,
                                Structure* structure,
-                               MacroAssemblerCodeRef stubRoutine) {
+                               PassRefPtr<JITStubRoutine> stubRoutine) {
     PutByIdAccess result;
     result.m_type = Replace;
     result.m_oldStructure.set(globalData, owner, structure);
@@ -109,7 +109,7 @@ class PutByIdAccess {
     return m_chain.get();
   }
 
-  MacroAssemblerCodeRef stubRoutine() const {
+  PassRefPtr<JITStubRoutine> stubRoutine() const {
     ASSERT(isTransition() || isReplace());
     return m_stubRoutine;
   }
@@ -121,7 +121,7 @@ class PutByIdAccess {
   WriteBarrier<Structure> m_oldStructure;
   WriteBarrier<Structure> m_newStructure;
   WriteBarrier<StructureChain> m_chain;
-  MacroAssemblerCodeRef m_stubRoutine;
+  RefPtr<JITStubRoutine> m_stubRoutine;
 };
 
 class PolymorphicPutByIdList {
@@ -147,7 +147,7 @@ class PolymorphicPutByIdList {
   ~PolymorphicPutByIdList();
 
   MacroAssemblerCodePtr currentSlowPathTarget() const {
-    return m_list.last().stubRoutine().code();
+    return m_list.last().stubRoutine()->code().code();
   }
 
   void addAccess(const PutByIdAccess&);

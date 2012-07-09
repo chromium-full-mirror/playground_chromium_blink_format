@@ -77,8 +77,9 @@ void RegisterFile::gatherConservativeRoots(
 }
 
 void RegisterFile::gatherConservativeRoots(ConservativeRoots& conservativeRoots,
+                                           JITStubRoutineSet& jitStubRoutines,
                                            DFGCodeBlocks& dfgCodeBlocks) {
-  conservativeRoots.add(begin(), end(), dfgCodeBlocks);
+  conservativeRoots.add(begin(), end(), jitStubRoutines, dfgCodeBlocks);
 }
 
 void RegisterFile::releaseExcessCapacity() {

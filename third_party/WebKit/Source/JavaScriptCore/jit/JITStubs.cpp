@@ -1853,8 +1853,7 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_get_by_id_self_fail) {
     if (stubInfo->accessType == access_get_by_id_self) {
       ASSERT(!stubInfo->stubRoutine);
       polymorphicStructureList = new PolymorphicAccessStructureList(
-          callFrame->globalData(), codeBlock->ownerExecutable(),
-          MacroAssemblerCodeRef(),
+          callFrame->globalData(), codeBlock->ownerExecutable(), 0,
           stubInfo->u.getByIdSelf.baseObjectStructure.get(), true);
       stubInfo->initGetByIdSelfList(polymorphicStructureList, 1);
     } else {
@@ -1892,7 +1891,7 @@ static PolymorphicAccessStructureList* getPolymorphicAccessStructureListSlot(
           globalData, owner, stubInfo->stubRoutine,
           stubInfo->u.getByIdProto.baseObjectStructure.get(),
           stubInfo->u.getByIdProto.prototypeStructure.get(), true);
-      stubInfo->stubRoutine = MacroAssemblerCodeRef();
+      stubInfo->stubRoutine.clear();
       stubInfo->initGetByIdProtoList(prototypeStructureList, 2);
       break;
     case access_get_by_id_chain:
@@ -1900,7 +1899,7 @@ static PolymorphicAccessStructureList* getPolymorphicAccessStructureListSlot(
           globalData, owner, stubInfo->stubRoutine,
           stubInfo->u.getByIdChain.baseObjectStructure.get(),
           stubInfo->u.getByIdChain.chain.get(), true);
-      stubInfo->stubRoutine = MacroAssemblerCodeRef();
+      stubInfo->stubRoutine.clear();
       stubInfo->initGetByIdProtoList(prototypeStructureList, 2);
       break;
     case access_get_by_id_proto_list:

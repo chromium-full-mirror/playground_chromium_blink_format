@@ -54,9 +54,7 @@ namespace JSC {
 
 class DemandExecutableAllocator : public MetaAllocator {
  public:
-  DemandExecutableAllocator()
-      : MetaAllocator(32)  // round up all allocations to 32 bytes
-  {
+  DemandExecutableAllocator() : MetaAllocator(jitAllocationGranule) {
     MutexLocker lock(allocatorsMutex());
     allocators().add(this);
     // Don't preallocate any memory here.

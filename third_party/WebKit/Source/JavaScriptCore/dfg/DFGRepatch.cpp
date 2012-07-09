@@ -30,6 +30,7 @@
 
 #include "DFGCCallHelpers.h"
 #include "DFGSpeculativeJIT.h"
+#include "GCAwareJITStubRoutine.h"
 #include "LinkBuffer.h"
 #include "Operations.h"
 #include "PolymorphicPutByIdList.h"
@@ -162,7 +163,7 @@ static void generateProtoChainAccessStub(ExecState* exec,
                                          Structure* structure,
                                          CodeLocationLabel successLabel,
                                          CodeLocationLabel slowCaseLabel,
-                                         MacroAssemblerCodeRef& stubRoutine) {
+                                         RefPtr<JITStubRoutine>& stubRoutine) {
   JSGlobalData* globalData = &exec->globalData();
 
   MacroAssembler stubJit;
@@ -250,7 +251,7 @@ static void generateProtoChainAccessStub(ExecState* exec,
   linkRestoreScratch(patchBuffer, needToRestoreScratch, success, fail,
                      failureCases, successLabel, slowCaseLabel);
 
-  stubRoutine = FINALIZE_CODE(
+  stubRoutine = FINALIZE_CODE_FOR_STUB(
       patchBuffer,
       ("DFG prototype chain access stub for CodeBlock %p, return point %p",
        exec->codeBlock(), successLabel.executableAddress()));
@@ -317,7 +318,7 @@ static bool tryCacheGetByID(ExecState* exec,
     linkRestoreScratch(patchBuffer, needToRestoreScratch, stubInfo, success,
                        fail, failureCases);
 
-    stubInfo.stubRoutine = FINALIZE_CODE(
+    stubInfo.stubRoutine = FINALIZE_CODE_FOR_STUB(
         patchBuffer,
         ("DFG GetById array length stub for CodeBlock %p, return point %p",
          exec->codeBlock(),
@@ -326,9 +327,10 @@ static bool tryCacheGetByID(ExecState* exec,
              .executableAddress()));
 
     RepatchBuffer repatchBuffer(codeBlock);
-    repatchBuffer.relink(stubInfo.callReturnLocation.jumpAtOffset(
-                             stubInfo.patch.dfg.deltaCallToStructCheck),
-                         CodeLocationLabel(stubInfo.stubRoutine.code()));
+    repatchBuffer.relink(
+        stubInfo.callReturnLocation.jumpAtOffset(
+            stubInfo.patch.dfg.deltaCallToStructCheck),
+        CodeLocationLabel(stubInfo.stubRoutine->code().code()));
     repatchBuffer.relink(stubInfo.callReturnLocation, operationGetById);
 
     return true;
@@ -393,7 +395,7 @@ static bool tryCacheGetByID(ExecState* exec,
   RepatchBuffer repatchBuffer(codeBlock);
   repatchBuffer.relink(stubInfo.callReturnLocation.jumpAtOffset(
                            stubInfo.patch.dfg.deltaCallToStructCheck),
-                       CodeLocationLabel(stubInfo.stubRoutine.code()));
+                       CodeLocationLabel(stubInfo.stubRoutine->code().code()));
   repatchBuffer.relink(stubInfo.callReturnLocation,
                        operationGetByIdProtoBuildList);
 
@@ -452,7 +454,7 @@ static bool tryBuildGetByIDList(ExecState* exec,
     ASSERT(!stubInfo.stubRoutine);
     polymorphicStructureList = new PolymorphicAccessStructureList(
         *globalData, codeBlock->ownerExecutable(),
-        MacroAssemblerCodeRef::createSelfManagedCodeRef(
+        JITStubRoutine::createSelfManagedRoutine(
             stubInfo.callReturnLocation.labelAtOffset(
                 stubInfo.patch.dfg.deltaCallToSlowCase)),
         stubInfo.u.getByIdSelf.baseObjectStructure.get(), true);
@@ -623,8 +625,10 @@ static bool tryBuildGetByIDList(ExecState* exec,
 
     CodeLocationLabel lastProtoBegin;
     if (listIndex)
-      lastProtoBegin = CodeLocationLabel(
-          polymorphicStructureList->list[listIndex - 1].stubRoutine.code());
+      lastProtoBegin =
+          CodeLocationLabel(polymorphicStructureList->list[listIndex - 1]
+                                .stubRoutine->code()
+                                .code());
     else
       lastProtoBegin = stubInfo.callReturnLocation.labelAtOffset(
           stubInfo.patch.dfg.deltaCallToSlowCase);
@@ -638,13 +642,17 @@ static bool tryBuildGetByIDList(ExecState* exec,
       patchBuffer.link(handlerCall, lookupExceptionHandlerInStub);
     }
 
-    MacroAssemblerCodeRef stubRoutine = FINALIZE_CODE(
-        patchBuffer, ("DFG GetById polymorphic list access for CodeBlock %p, "
-                      "return point %p",
-                      exec->codeBlock(),
-                      stubInfo.callReturnLocation
-                          .labelAtOffset(stubInfo.patch.dfg.deltaCallToDone)
-                          .executableAddress()));
+    RefPtr<JITStubRoutine> stubRoutine = createJITStubRoutine(
+        FINALIZE_CODE(patchBuffer,
+                      ("DFG GetById polymorphic list access for CodeBlock %p, "
+                       "return point %p",
+                       exec->codeBlock(),
+                       stubInfo.callReturnLocation
+                           .labelAtOffset(stubInfo.patch.dfg.deltaCallToDone)
+                           .executableAddress())),
+        *globalData, codeBlock->ownerExecutable(),
+        slot.cachedPropertyType() == PropertySlot::Getter ||
+            slot.cachedPropertyType() == PropertySlot::Custom);
 
     polymorphicStructureList->list[listIndex].set(
         *globalData, codeBlock->ownerExecutable(), stubRoutine, structure,
@@ -653,7 +661,8 @@ static bool tryBuildGetByIDList(ExecState* exec,
     CodeLocationJump jumpLocation = stubInfo.callReturnLocation.jumpAtOffset(
         stubInfo.patch.dfg.deltaCallToStructCheck);
     RepatchBuffer repatchBuffer(codeBlock);
-    repatchBuffer.relink(jumpLocation, CodeLocationLabel(stubRoutine.code()));
+    repatchBuffer.relink(jumpLocation,
+                         CodeLocationLabel(stubRoutine->code().code()));
 
     if (listIndex < (POLYMORPHIC_LIST_CACHE_SIZE - 1))
       return true;
@@ -708,7 +717,7 @@ static bool tryBuildGetByIDProtoList(ExecState* exec,
         *globalData, codeBlock->ownerExecutable(), stubInfo.stubRoutine,
         stubInfo.u.getByIdChain.baseObjectStructure.get(),
         stubInfo.u.getByIdChain.chain.get(), true);
-    stubInfo.stubRoutine = MacroAssemblerCodeRef();
+    stubInfo.stubRoutine.clear();
     stubInfo.initGetByIdProtoList(polymorphicStructureList, 1);
   } else {
     ASSERT(stubInfo.accessType == access_get_by_id_proto_list);
@@ -719,11 +728,13 @@ static bool tryBuildGetByIDProtoList(ExecState* exec,
   if (listIndex < POLYMORPHIC_LIST_CACHE_SIZE) {
     stubInfo.u.getByIdProtoList.listSize++;
 
-    CodeLocationLabel lastProtoBegin = CodeLocationLabel(
-        polymorphicStructureList->list[listIndex - 1].stubRoutine.code());
+    CodeLocationLabel lastProtoBegin =
+        CodeLocationLabel(polymorphicStructureList->list[listIndex - 1]
+                              .stubRoutine->code()
+                              .code());
     ASSERT(!!lastProtoBegin);
 
-    MacroAssemblerCodeRef stubRoutine;
+    RefPtr<JITStubRoutine> stubRoutine;
 
     generateProtoChainAccessStub(exec, stubInfo, prototypeChain, count, offset,
                                  structure,
@@ -738,7 +749,8 @@ static bool tryBuildGetByIDProtoList(ExecState* exec,
     CodeLocationJump jumpLocation = stubInfo.callReturnLocation.jumpAtOffset(
         stubInfo.patch.dfg.deltaCallToStructCheck);
     RepatchBuffer repatchBuffer(codeBlock);
-    repatchBuffer.relink(jumpLocation, CodeLocationLabel(stubRoutine.code()));
+    repatchBuffer.relink(jumpLocation,
+                         CodeLocationLabel(stubRoutine->code().code()));
 
     if (listIndex < (POLYMORPHIC_LIST_CACHE_SIZE - 1))
       return true;
@@ -809,7 +821,7 @@ static void emitPutReplaceStub(ExecState* exec,
                                PutKind,
                                Structure* structure,
                                CodeLocationLabel failureLabel,
-                               MacroAssemblerCodeRef& stubRoutine) {
+                               RefPtr<JITStubRoutine>& stubRoutine) {
   JSGlobalData* globalData = &exec->globalData();
   GPRReg baseGPR = static_cast<GPRReg>(stubInfo.patch.dfg.baseGPR);
 #if USE(JSVALUE32_64)
@@ -918,7 +930,7 @@ static void emitPutReplaceStub(ExecState* exec,
                                 stubInfo.patch.dfg.deltaCallToDone));
   patchBuffer.link(failure, failureLabel);
 
-  stubRoutine = FINALIZE_CODE(
+  stubRoutine = FINALIZE_CODE_FOR_STUB(
       patchBuffer,
       ("DFG PutById replace stub for CodeBlock %p, return point %p",
        exec->codeBlock(), stubInfo.callReturnLocation
@@ -936,7 +948,7 @@ static void emitPutTransitionStub(ExecState* exec,
                                   Structure* oldStructure,
                                   StructureChain* prototypeChain,
                                   CodeLocationLabel failureLabel,
-                                  MacroAssemblerCodeRef& stubRoutine) {
+                                  RefPtr<JITStubRoutine>& stubRoutine) {
   JSGlobalData* globalData = &exec->globalData();
 
   GPRReg baseGPR = static_cast<GPRReg>(stubInfo.patch.dfg.baseGPR);
@@ -1060,7 +1072,7 @@ static void emitPutTransitionStub(ExecState* exec,
   else
     patchBuffer.link(failureCases, failureLabel);
 
-  stubRoutine = FINALIZE_CODE(
+  stubRoutine = FINALIZE_CODE_FOR_STUB(
       patchBuffer,
       ("DFG PutById transition stub for CodeBlock %p, return point %p",
        exec->codeBlock(), stubInfo.callReturnLocation
@@ -1109,9 +1121,10 @@ static bool tryCachePutByID(ExecState* exec,
                             stubInfo.stubRoutine);
 
       RepatchBuffer repatchBuffer(codeBlock);
-      repatchBuffer.relink(stubInfo.callReturnLocation.jumpAtOffset(
-                               stubInfo.patch.dfg.deltaCallToStructCheck),
-                           CodeLocationLabel(stubInfo.stubRoutine.code()));
+      repatchBuffer.relink(
+          stubInfo.callReturnLocation.jumpAtOffset(
+              stubInfo.patch.dfg.deltaCallToStructCheck),
+          CodeLocationLabel(stubInfo.stubRoutine->code().code()));
       repatchBuffer.relink(
           stubInfo.callReturnLocation,
           appropriateListBuildingPutByIdFunction(slot, putKind));
@@ -1170,7 +1183,7 @@ static bool tryBuildPutByIdList(ExecState* exec,
   // Optimize self access.
   if (slot.base() == baseValue) {
     PolymorphicPutByIdList* list;
-    MacroAssemblerCodeRef stubRoutine;
+    RefPtr<JITStubRoutine> stubRoutine;
 
     if (slot.type() == PutPropertySlot::NewProperty) {
       if (structure->isDictionary())
@@ -1216,7 +1229,7 @@ static bool tryBuildPutByIdList(ExecState* exec,
     RepatchBuffer repatchBuffer(codeBlock);
     repatchBuffer.relink(stubInfo.callReturnLocation.jumpAtOffset(
                              stubInfo.patch.dfg.deltaCallToStructCheck),
-                         CodeLocationLabel(stubRoutine.code()));
+                         CodeLocationLabel(stubRoutine->code().code()));
 
     if (list->isFull())
       repatchBuffer.relink(stubInfo.callReturnLocation,

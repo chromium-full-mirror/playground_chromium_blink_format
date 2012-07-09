@@ -28,6 +28,7 @@
 #include "DFGCodeBlocks.h"
 #include "HandleSet.h"
 #include "HandleStack.h"
+#include "JITStubRoutineSet.h"
 #include "MarkedAllocator.h"
 #include "MarkedBlock.h"
 #include "MarkedBlockSet.h"
@@ -46,10 +47,12 @@ class CopiedSpace;
 class CodeBlock;
 class ExecutableBase;
 class GCActivityCallback;
+class GCAwareJITStubRoutine;
 class GlobalCodeBlock;
 class Heap;
 class HeapRootVisitor;
 class IncrementalSweeper;
+class JITStubRoutine;
 class JSCell;
 class JSGlobalData;
 class JSValue;
@@ -185,6 +188,8 @@ class Heap {
 
  private:
   friend class CodeBlock;
+  friend class GCAwareJITStubRoutine;
+  friend class JITStubRoutine;
   friend class LLIntOffsetsExtractor;
   friend class MarkedSpace;
   friend class MarkedAllocator;
@@ -247,6 +252,7 @@ class Heap {
   HandleSet m_handleSet;
   HandleStack m_handleStack;
   DFGCodeBlocks m_dfgCodeBlocks;
+  JITStubRoutineSet m_jitStubRoutines;
   FinalizerOwner m_finalizerOwner;
 
   bool m_isSafeToCollect;

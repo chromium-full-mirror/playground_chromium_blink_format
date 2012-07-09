@@ -32,6 +32,7 @@
 
 #include "CodeOrigin.h"
 #include "Instruction.h"
+#include "JITStubRoutine.h"
 #include "MacroAssembler.h"
 #include "Opcode.h"
 #include "Structure.h"
@@ -179,7 +180,7 @@ struct StructureStubInfo {
   void reset() {
     deref();
     accessType = access_unset;
-    stubRoutine = MacroAssemblerCodeRef();
+    stubRoutine.clear();
   }
 
   void deref();
@@ -292,7 +293,7 @@ struct StructureStubInfo {
     } putByIdList;
   } u;
 
-  MacroAssemblerCodeRef stubRoutine;
+  RefPtr<JITStubRoutine> stubRoutine;
   CodeLocationCall callReturnLocation;
   CodeLocationLabel hotPathBegin;
 };

@@ -43,7 +43,7 @@ PutByIdAccess PutByIdAccess::fromStructureStubInfo(
       result.m_oldStructure.copyFrom(
           stubInfo.u.putByIdReplace.baseObjectStructure);
       result.m_stubRoutine =
-          MacroAssemblerCodeRef::createSelfManagedCodeRef(initialSlowPath);
+          JITStubRoutine::createSelfManagedRoutine(initialSlowPath);
       break;
 
     case access_put_by_id_transition_direct:

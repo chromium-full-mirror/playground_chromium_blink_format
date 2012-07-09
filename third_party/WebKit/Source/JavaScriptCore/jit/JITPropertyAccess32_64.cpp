@@ -30,6 +30,7 @@
 #include "JIT.h"
 
 #include "CodeBlock.h"
+#include "GCAwareJITStubRoutine.h"
 #include "Interpreter.h"
 #include "JITInlineMethods.h"
 #include "JITStubCall.h"
@@ -704,13 +705,15 @@ void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,
                      FunctionPtr(cti_op_put_by_id_transition_realloc));
   }
 
-  stubInfo->stubRoutine = FINALIZE_CODE(
-      patchBuffer,
-      ("Baseline put_by_id transition stub for CodeBlock %p, return point %p",
-       m_codeBlock, returnAddress.value()));
+  stubInfo->stubRoutine = createJITStubRoutine(
+      FINALIZE_CODE(patchBuffer, ("Baseline put_by_id transition stub for "
+                                  "CodeBlock %p, return point %p",
+                                  m_codeBlock, returnAddress.value())),
+      *m_globalData, m_codeBlock->ownerExecutable(), willNeedStorageRealloc,
+      newStructure);
   RepatchBuffer repatchBuffer(m_codeBlock);
   repatchBuffer.relinkCallerToTrampoline(
-      returnAddress, CodeLocationLabel(stubInfo->stubRoutine.code()));
+      returnAddress, CodeLocationLabel(stubInfo->stubRoutine->code().code()));
 }
 
 void JIT::patchGetByIdSelf(CodeBlock* codeBlock,
@@ -817,7 +820,7 @@ void JIT::privateCompilePatchGetArrayLength(ReturnAddressPtr returnAddress) {
                                 stubInfo->patch.baseline.u.get.putResult));
 
   // Track the stub we have created so that it will be deleted later.
-  stubInfo->stubRoutine = FINALIZE_CODE(
+  stubInfo->stubRoutine = FINALIZE_CODE_FOR_STUB(
       patchBuffer,
       ("Baseline get_by_id array length stub for CodeBlock %p, return point %p",
        m_codeBlock, stubInfo->hotPathBegin
@@ -830,7 +833,7 @@ void JIT::privateCompilePatchGetArrayLength(ReturnAddressPtr returnAddress) {
       stubInfo->patch.baseline.u.get.structureCheck);
   RepatchBuffer repatchBuffer(m_codeBlock);
   repatchBuffer.relink(jumpLocation,
-                       CodeLocationLabel(stubInfo->stubRoutine.code()));
+                       CodeLocationLabel(stubInfo->stubRoutine->code().code()));
 
   // We don't want to patch more than once - in future go to
   // cti_op_put_by_id_generic.
@@ -911,12 +914,15 @@ void JIT::privateCompileGetByIdProto(StructureStubInfo* stubInfo,
   }
 
   // Track the stub we have created so that it will be deleted later.
-  stubInfo->stubRoutine = FINALIZE_CODE(
-      patchBuffer,
-      ("Baseline get_by_id proto stub for CodeBlock %p, return point %p",
-       m_codeBlock, stubInfo->hotPathBegin
-                        .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
-                        .executableAddress()));
+  stubInfo->stubRoutine = createJITStubRoutine(
+      FINALIZE_CODE(
+          patchBuffer,
+          ("Baseline get_by_id proto stub for CodeBlock %p, return point %p",
+           m_codeBlock,
+           stubInfo->hotPathBegin
+               .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
+               .executableAddress())),
+      *m_globalData, m_codeBlock->ownerExecutable(), needsStubLink);
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.
@@ -924,7 +930,7 @@ void JIT::privateCompileGetByIdProto(StructureStubInfo* stubInfo,
       stubInfo->patch.baseline.u.get.structureCheck);
   RepatchBuffer repatchBuffer(m_codeBlock);
   repatchBuffer.relink(jumpLocation,
-                       CodeLocationLabel(stubInfo->stubRoutine.code()));
+                       CodeLocationLabel(stubInfo->stubRoutine->code().code()));
 
   // We don't want to patch more than once - in future go to
   // cti_op_put_by_id_generic.
@@ -980,8 +986,9 @@ void JIT::privateCompileGetByIdSelfList(
   }
   // Use the patch information to link the failure cases back to the original
   // slow case routine.
-  CodeLocationLabel lastProtoBegin = CodeLocationLabel(
-      polymorphicStructures->list[currentIndex - 1].stubRoutine.code());
+  CodeLocationLabel lastProtoBegin =
+      CodeLocationLabel(JITStubRoutine::asCodePtr(
+          polymorphicStructures->list[currentIndex - 1].stubRoutine));
   if (!lastProtoBegin)
     lastProtoBegin = stubInfo->callReturnLocation.labelAtOffset(
         -stubInfo->patch.baseline.u.get.coldPathBegin);
@@ -993,12 +1000,16 @@ void JIT::privateCompileGetByIdSelfList(
   patchBuffer.link(success, stubInfo->hotPathBegin.labelAtOffset(
                                 stubInfo->patch.baseline.u.get.putResult));
 
-  MacroAssemblerCodeRef stubRoutine = FINALIZE_CODE(
-      patchBuffer,
-      ("Baseline get_by_id self list stub for CodeBlock %p, return point %p",
-       m_codeBlock, stubInfo->hotPathBegin
-                        .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
-                        .executableAddress()));
+  RefPtr<JITStubRoutine> stubRoutine = createJITStubRoutine(
+      FINALIZE_CODE(
+          patchBuffer,
+          ("Baseline get_by_id self list stub for CodeBlock %p, return point "
+           "%p",
+           m_codeBlock,
+           stubInfo->hotPathBegin
+               .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
+               .executableAddress())),
+      *m_globalData, m_codeBlock->ownerExecutable(), needsStubLink);
 
   polymorphicStructures->list[currentIndex].set(
       *m_globalData, m_codeBlock->ownerExecutable(), stubRoutine, structure,
@@ -1009,7 +1020,8 @@ void JIT::privateCompileGetByIdSelfList(
   CodeLocationJump jumpLocation = stubInfo->hotPathBegin.jumpAtOffset(
       stubInfo->patch.baseline.u.get.structureCheck);
   RepatchBuffer repatchBuffer(m_codeBlock);
-  repatchBuffer.relink(jumpLocation, CodeLocationLabel(stubRoutine.code()));
+  repatchBuffer.relink(jumpLocation,
+                       CodeLocationLabel(stubRoutine->code().code()));
 }
 
 void JIT::privateCompileGetByIdProtoList(
@@ -1077,8 +1089,9 @@ void JIT::privateCompileGetByIdProtoList(
   }
   // Use the patch information to link the failure cases back to the original
   // slow case routine.
-  CodeLocationLabel lastProtoBegin = CodeLocationLabel(
-      prototypeStructures->list[currentIndex - 1].stubRoutine.code());
+  CodeLocationLabel lastProtoBegin =
+      CodeLocationLabel(JITStubRoutine::asCodePtr(
+          prototypeStructures->list[currentIndex - 1].stubRoutine));
   patchBuffer.link(failureCases1, lastProtoBegin);
   patchBuffer.link(failureCases2, lastProtoBegin);
 
@@ -1087,12 +1100,16 @@ void JIT::privateCompileGetByIdProtoList(
   patchBuffer.link(success, stubInfo->hotPathBegin.labelAtOffset(
                                 stubInfo->patch.baseline.u.get.putResult));
 
-  MacroAssemblerCodeRef stubRoutine = FINALIZE_CODE(
-      patchBuffer,
-      ("Baseline get_by_id proto list stub for CodeBlock %p, return point %p",
-       m_codeBlock, stubInfo->hotPathBegin
-                        .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
-                        .executableAddress()));
+  RefPtr<JITStubRoutine> stubRoutine = createJITStubRoutine(
+      FINALIZE_CODE(
+          patchBuffer,
+          ("Baseline get_by_id proto list stub for CodeBlock %p, return point "
+           "%p",
+           m_codeBlock,
+           stubInfo->hotPathBegin
+               .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
+               .executableAddress())),
+      *m_globalData, m_codeBlock->ownerExecutable(), needsStubLink);
 
   prototypeStructures->list[currentIndex].set(
       callFrame->globalData(), m_codeBlock->ownerExecutable(), stubRoutine,
@@ -1103,7 +1120,8 @@ void JIT::privateCompileGetByIdProtoList(
   CodeLocationJump jumpLocation = stubInfo->hotPathBegin.jumpAtOffset(
       stubInfo->patch.baseline.u.get.structureCheck);
   RepatchBuffer repatchBuffer(m_codeBlock);
-  repatchBuffer.relink(jumpLocation, CodeLocationLabel(stubRoutine.code()));
+  repatchBuffer.relink(jumpLocation,
+                       CodeLocationLabel(stubRoutine->code().code()));
 }
 
 void JIT::privateCompileGetByIdChainList(
@@ -1173,8 +1191,9 @@ void JIT::privateCompileGetByIdChainList(
   }
   // Use the patch information to link the failure cases back to the original
   // slow case routine.
-  CodeLocationLabel lastProtoBegin = CodeLocationLabel(
-      prototypeStructures->list[currentIndex - 1].stubRoutine.code());
+  CodeLocationLabel lastProtoBegin =
+      CodeLocationLabel(JITStubRoutine::asCodePtr(
+          prototypeStructures->list[currentIndex - 1].stubRoutine));
 
   patchBuffer.link(bucketsOfFail, lastProtoBegin);
 
@@ -1183,12 +1202,16 @@ void JIT::privateCompileGetByIdChainList(
   patchBuffer.link(success, stubInfo->hotPathBegin.labelAtOffset(
                                 stubInfo->patch.baseline.u.get.putResult));
 
-  MacroAssemblerCodeRef stubRoutine = FINALIZE_CODE(
-      patchBuffer,
-      ("Baseline get_by_id chain list stub for CodeBlock %p, return point %p",
-       m_codeBlock, stubInfo->hotPathBegin
-                        .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
-                        .executableAddress()));
+  RefPtr<JITStubRoutine> stubRoutine = createJITStubRoutine(
+      FINALIZE_CODE(
+          patchBuffer,
+          ("Baseline get_by_id chain list stub for CodeBlock %p, return point "
+           "%p",
+           m_codeBlock,
+           stubInfo->hotPathBegin
+               .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
+               .executableAddress())),
+      *m_globalData, m_codeBlock->ownerExecutable(), needsStubLink);
 
   // Track the stub we have created so that it will be deleted later.
   prototypeStructures->list[currentIndex].set(
@@ -1200,7 +1223,8 @@ void JIT::privateCompileGetByIdChainList(
   CodeLocationJump jumpLocation = stubInfo->hotPathBegin.jumpAtOffset(
       stubInfo->patch.baseline.u.get.structureCheck);
   RepatchBuffer repatchBuffer(m_codeBlock);
-  repatchBuffer.relink(jumpLocation, CodeLocationLabel(stubRoutine.code()));
+  repatchBuffer.relink(jumpLocation,
+                       CodeLocationLabel(stubRoutine->code().code()));
 }
 
 void JIT::privateCompileGetByIdChain(StructureStubInfo* stubInfo,
@@ -1274,12 +1298,15 @@ void JIT::privateCompileGetByIdChain(StructureStubInfo* stubInfo,
                                 stubInfo->patch.baseline.u.get.putResult));
 
   // Track the stub we have created so that it will be deleted later.
-  MacroAssemblerCodeRef stubRoutine = FINALIZE_CODE(
-      patchBuffer,
-      ("Baseline get_by_id chain stub for CodeBlock %p, return point %p",
-       m_codeBlock, stubInfo->hotPathBegin
-                        .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
-                        .executableAddress()));
+  RefPtr<JITStubRoutine> stubRoutine = createJITStubRoutine(
+      FINALIZE_CODE(
+          patchBuffer,
+          ("Baseline get_by_id chain stub for CodeBlock %p, return point %p",
+           m_codeBlock,
+           stubInfo->hotPathBegin
+               .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
+               .executableAddress())),
+      *m_globalData, m_codeBlock->ownerExecutable(), needsStubLink);
   stubInfo->stubRoutine = stubRoutine;
 
   // Finally patch the jump to slow case back in the hot path to jump here
@@ -1287,7 +1314,8 @@ void JIT::privateCompileGetByIdChain(StructureStubInfo* stubInfo,
   CodeLocationJump jumpLocation = stubInfo->hotPathBegin.jumpAtOffset(
       stubInfo->patch.baseline.u.get.structureCheck);
   RepatchBuffer repatchBuffer(m_codeBlock);
-  repatchBuffer.relink(jumpLocation, CodeLocationLabel(stubRoutine.code()));
+  repatchBuffer.relink(jumpLocation,
+                       CodeLocationLabel(stubRoutine->code().code()));
 
   // We don't want to patch more than once - in future go to
   // cti_op_put_by_id_generic.

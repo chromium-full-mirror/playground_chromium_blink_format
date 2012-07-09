@@ -50,14 +50,17 @@ class MetaAllocatorHandle
  public:
   WTF_EXPORT_PRIVATE ~MetaAllocatorHandle();
 
-  void* start() { return m_start; }
+  void* start() const { return m_start; }
 
-  void* end() {
-    return reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(m_start) +
-                                   m_sizeInBytes);
+  void* end() const { return reinterpret_cast<void*>(endAsInteger()); }
+
+  uintptr_t startAsInteger() const {
+    return reinterpret_cast<uintptr_t>(m_start);
   }
 
-  size_t sizeInBytes() { return m_sizeInBytes; }
+  uintptr_t endAsInteger() const { return startAsInteger() + m_sizeInBytes; }
+
+  size_t sizeInBytes() const { return m_sizeInBytes; }
 
   WTF_EXPORT_PRIVATE void shrink(size_t newSizeInBytes);
 
