@@ -832,6 +832,11 @@ void LayoutTestController::overridePreference(JSStringRef key,
         webkit_web_frame_get_web_view(mainFrame),
         booleanFromValue(valueAsString.get()));
     return;
+  } else if (g_str_equal(originalName.get(), "WebKitCSSRegionsEnabled")) {
+    DumpRenderTreeSupportGtk::setCSSRegionsEnabled(
+        webkit_web_frame_get_web_view(mainFrame),
+        booleanFromValue(valueAsString.get()));
+    return;
   } else {
     fprintf(stderr,
             "LayoutTestController::overridePreference tried to override "
