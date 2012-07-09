@@ -317,13 +317,6 @@ class RuntimeEnabledFeatures {
   }
 #endif
 
-#if ENABLE(DIALOG_ELEMENT)
-  static bool dialogElementEnabled() { return isDialogElementEnabled; }
-  static void setDialogElementEnabled(bool isEnabled) {
-    isDialogElementEnabled = isEnabled;
-  }
-#endif
-
  private:
   // Never instantiate.
   RuntimeEnabledFeatures() {}
@@ -396,10 +389,6 @@ class RuntimeEnabledFeatures {
 
 #if ENABLE(INPUT_TYPE_DATE)
   static bool isInputTypeDateEnabled;
-#endif
-
-#if ENABLE(DIALOG_ELEMENT)
-  static bool isDialogElementEnabled;
 #endif
 };
 
