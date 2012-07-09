@@ -27,24 +27,24 @@ using namespace EWKUnitTests;
 /**
 * @brief Checking whether function properly returns correct value.
 */
-void ewkViewEditableGetCb(void* eventInfo, Evas_Object* o, void* data) {
+static void ewkViewEditableGetCb(void* eventInfo, Evas_Object* o, void* data) {
   ewk_view_editable_set(o, EINA_FALSE);
   EXPECT_EQ(EINA_FALSE, ewk_view_editable_get(o));
   END_TEST();
 }
 
 TEST(test_ewk_view, ewk_view_editable_get) {
-  RUN_TEST(ewkViewEditableGetCb, "load,finished", 0);
+  RUN_TEST(ewkViewEditableGetCb);
 }
 
 /**
 * @brief Checking whether function returns correct uri string.
 */
-void ewkViewUriGetCb(void* eventInfo, Evas_Object* o, void* data) {
+static void ewkViewUriGetCb(void* eventInfo, Evas_Object* o, void* data) {
   EXPECT_STREQ("http://www.webkit.org/", ewk_view_uri_get(o));
   END_TEST();
 }
 
 TEST(test_ewk_view, ewk_view_uri_get) {
-  RUN_TEST("http://www.webkit.org", ewkViewUriGetCb, "load,finished", 0);
+  RUN_TEST("http://www.webkit.org", ewkViewUriGetCb);
 }
