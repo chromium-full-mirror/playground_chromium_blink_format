@@ -47,7 +47,7 @@ PassRefPtr<HTMLDataListElement> HTMLDataListElement::create(
   return adoptRef(new HTMLDataListElement(tagName, document));
 }
 
-HTMLCollection* HTMLDataListElement::options() {
+PassRefPtr<HTMLCollection> HTMLDataListElement::options() {
   return ensureCachedHTMLCollection(DataListOptions);
 }
 

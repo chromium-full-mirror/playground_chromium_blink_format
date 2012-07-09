@@ -38,6 +38,16 @@ HTMLNameCollection::HTMLNameCollection(Document* document,
                                        const AtomicString& name)
     : HTMLCollection(document, type), m_name(name) {}
 
+HTMLNameCollection::~HTMLNameCollection() {
+  ASSERT(base());
+  ASSERT(base()->isDocumentNode());
+  ASSERT(type() == WindowNamedItems || type() == DocumentNamedItems);
+  if (type() == WindowNamedItems)
+    static_cast<Document*>(base())->removeWindowNamedItemCache(this, m_name);
+  else
+    static_cast<Document*>(base())->removeDocumentNamedItemCache(this, m_name);
+}
+
 Element* HTMLNameCollection::itemAfter(Node* previous) const {
   ASSERT(previous != base());
 

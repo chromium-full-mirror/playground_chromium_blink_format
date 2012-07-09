@@ -169,7 +169,7 @@ void retrieveResourcesForFrame(
     frameURLs->append(frameURL);
 
   // Now get the resources associated with each node of the document.
-  RefPtr<HTMLAllCollection> allNodes = frame->document()->all();
+  RefPtr<HTMLCollection> allNodes = frame->document()->all();
   for (unsigned i = 0; i < allNodes->length(); ++i) {
     Node* node = allNodes->item(i);
     // We are only interested in HTML resources.

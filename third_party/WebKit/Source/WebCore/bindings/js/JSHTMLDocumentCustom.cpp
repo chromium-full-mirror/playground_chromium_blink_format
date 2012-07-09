@@ -66,7 +66,7 @@ JSValue JSHTMLDocument::nameGetter(ExecState* exec,
   JSHTMLDocument* thisObj = jsCast<JSHTMLDocument*>(asObject(slotBase));
   HTMLDocument* document = static_cast<HTMLDocument*>(thisObj->impl());
 
-  HTMLCollection* collection =
+  RefPtr<HTMLCollection> collection =
       document->documentNamedItems(propertyNameToAtomicString(propertyName));
 
   if (collection->isEmpty())
@@ -83,7 +83,7 @@ JSValue JSHTMLDocument::nameGetter(ExecState* exec,
     return toJS(exec, thisObj->globalObject(), node);
   }
 
-  return toJS(exec, thisObj->globalObject(), collection);
+  return toJS(exec, thisObj->globalObject(), WTF::getPtr(collection));
 }
 
 // Custom attributes

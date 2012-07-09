@@ -587,11 +587,11 @@ bool HTMLTableElement::isURLAttribute(const Attribute& attribute) const {
          HTMLElement::isURLAttribute(attribute);
 }
 
-HTMLCollection* HTMLTableElement::rows() {
+PassRefPtr<HTMLCollection> HTMLTableElement::rows() {
   return ensureCachedHTMLCollection(TableRows);
 }
 
-HTMLCollection* HTMLTableElement::tBodies() {
+PassRefPtr<HTMLCollection> HTMLTableElement::tBodies() {
   return ensureCachedHTMLCollection(TableTBodies);
 }
 

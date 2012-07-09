@@ -40,7 +40,7 @@ class HTMLFieldSetElement : public HTMLFormControlElement {
                                                 HTMLFormElement*);
   HTMLLegendElement* legend() const;
 
-  HTMLCollection* elements();
+  PassRefPtr<HTMLCollection> elements();
 
   const Vector<FormAssociatedElement*>& associatedElements() const;
   unsigned length() const;

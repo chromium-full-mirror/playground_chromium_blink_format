@@ -806,7 +806,7 @@ void HTMLElement::setTranslate(bool enable) {
   setAttribute(translateAttr, enable ? "yes" : "no");
 }
 
-HTMLCollection* HTMLElement::children() {
+PassRefPtr<HTMLCollection> HTMLElement::children() {
   return ensureCachedHTMLCollection(NodeChildren);
 }
 
@@ -1065,7 +1065,7 @@ void HTMLElement::setItemValueText(const String& value, ExceptionCode& ec) {
 
 HTMLPropertiesCollection* HTMLElement::properties() {
   return static_cast<HTMLPropertiesCollection*>(
-      ensureCachedHTMLCollection(ItemProperties));
+      ensureCachedHTMLCollection(ItemProperties).get());
 }
 #endif
 

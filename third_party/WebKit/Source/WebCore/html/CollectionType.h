@@ -67,10 +67,18 @@ enum CollectionType {
 
 static const CollectionType FirstUnnamedDocumentCachedType = DocImages;
 static const unsigned NumUnnamedDocumentCachedTypes =
-    WindowNamedItems - DocImages + 1;
+    WindowNamedItems - DocImages;
 
 static const CollectionType FirstNodeCollectionType = NodeChildren;
 static const unsigned NumNodeCollectionTypes = FormControls - NodeChildren + 1;
+
+inline bool isUnnamedDocumentCachedType(CollectionType type) {
+  return static_cast<unsigned>(type) < NumUnnamedDocumentCachedTypes;
+}
+
+inline bool isNodeCollectionType(CollectionType type) {
+  return type >= FirstNodeCollectionType;
+}
 
 }  // namespace
 

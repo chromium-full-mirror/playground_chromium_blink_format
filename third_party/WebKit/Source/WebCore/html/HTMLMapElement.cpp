@@ -78,7 +78,7 @@ bool HTMLMapElement::mapMouseEvent(LayoutPoint location,
 }
 
 HTMLImageElement* HTMLMapElement::imageElement() {
-  HTMLCollection* images = document()->images();
+  RefPtr<HTMLCollection> images = document()->images();
   for (unsigned i = 0; Node* curr = images->item(i); i++) {
     if (!curr->hasTagName(imgTag))
       continue;
@@ -123,7 +123,7 @@ void HTMLMapElement::parseAttribute(const Attribute& attribute) {
   HTMLElement::parseAttribute(attribute);
 }
 
-HTMLCollection* HTMLMapElement::areas() {
+PassRefPtr<HTMLCollection> HTMLMapElement::areas() {
   return ensureCachedHTMLCollection(MapAreas);
 }
 
