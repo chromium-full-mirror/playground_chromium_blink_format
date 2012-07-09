@@ -136,7 +136,7 @@ class HTMLDocumentParser : public ScriptableDocumentParser,
   void pumpTokenizer(SynchronousMode);
   void pumpTokenizerIfPossible(SynchronousMode);
 
-  bool runScriptsForPausedTreeBuilder();
+  void runScriptsForPausedTreeBuilder();
   void resumeParsingAfterScriptExecution();
 
   void attemptToEnd();
