@@ -34,8 +34,8 @@
 #if ENABLE(MUTATION_OBSERVERS)
 
 #include "Document.h"
+#include "MutationObserver.h"
 #include "Node.h"
-#include "WebKitMutationObserver.h"
 #include <wtf/HashMap.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/OwnPtr.h>
@@ -48,7 +48,7 @@ class ChildListMutationScope {
  public:
   ChildListMutationScope(Node* target)
       : m_target(target->document()->hasMutationObserversOfType(
-                     WebKitMutationObserver::ChildList)
+                     MutationObserver::ChildList)
                      ? target
                      : 0) {
     if (m_target)

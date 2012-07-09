@@ -32,10 +32,10 @@
 #include "KURLHash.h"
 #include "LayoutTypes.h"
 #include "MemoryInstrumentation.h"
+#include "MutationObserver.h"
 #include "RenderStyleConstants.h"
 #include "ScriptWrappable.h"
 #include "TreeShared.h"
-#include "WebKitMutationObserver.h"
 #include <wtf/Forward.h>
 #include <wtf/ListHashSet.h>
 #include <wtf/text/AtomicString.h>
@@ -728,11 +728,11 @@ class Node : public EventTarget,
 
 #if ENABLE(MUTATION_OBSERVERS)
   void getRegisteredMutationObserversOfType(
-      HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>&,
-      WebKitMutationObserver::MutationType,
+      HashMap<MutationObserver*, MutationRecordDeliveryOptions>&,
+      MutationObserver::MutationType,
       const QualifiedName* attributeName);
   MutationObserverRegistration* registerMutationObserver(
-      PassRefPtr<WebKitMutationObserver>);
+      PassRefPtr<MutationObserver>);
   void unregisterMutationObserver(MutationObserverRegistration*);
   void registerTransientMutationObserver(MutationObserverRegistration*);
   void unregisterTransientMutationObserver(MutationObserverRegistration*);
@@ -886,9 +886,9 @@ class Node : public EventTarget,
   Vector<OwnPtr<MutationObserverRegistration>>* mutationObserverRegistry();
   HashSet<MutationObserverRegistration*>* transientMutationObserverRegistry();
   void collectMatchingObserversForMutation(
-      HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>&,
+      HashMap<MutationObserver*, MutationRecordDeliveryOptions>&,
       Node* fromNode,
-      WebKitMutationObserver::MutationType,
+      MutationObserver::MutationType,
       const QualifiedName* attributeName);
 #endif
 

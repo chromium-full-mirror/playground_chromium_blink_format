@@ -33,7 +33,7 @@
 
 #if ENABLE(MUTATION_OBSERVERS)
 
-#include "WebKitMutationObserver.h"
+#include "MutationObserver.h"
 #include <wtf/HashSet.h>
 #include <wtf/text/AtomicString.h>
 #include <wtf/text/AtomicStringHash.h>
@@ -45,7 +45,7 @@ class QualifiedName;
 class MutationObserverRegistration {
  public:
   static PassOwnPtr<MutationObserverRegistration> create(
-      PassRefPtr<WebKitMutationObserver>,
+      PassRefPtr<MutationObserver>,
       Node*);
 
   ~MutationObserverRegistration();
@@ -61,27 +61,27 @@ class MutationObserverRegistration {
   void unregister();
 
   bool shouldReceiveMutationFrom(Node*,
-                                 WebKitMutationObserver::MutationType,
+                                 MutationObserver::MutationType,
                                  const QualifiedName* attributeName);
   bool inline isSubtree() const {
-    return m_options & WebKitMutationObserver::Subtree;
+    return m_options & MutationObserver::Subtree;
   }
 
-  WebKitMutationObserver* observer() { return m_observer.get(); }
+  MutationObserver* observer() { return m_observer.get(); }
   MutationRecordDeliveryOptions deliveryOptions() const {
-    return m_options & (WebKitMutationObserver::AttributeOldValue |
-                        WebKitMutationObserver::CharacterDataOldValue);
+    return m_options & (MutationObserver::AttributeOldValue |
+                        MutationObserver::CharacterDataOldValue);
   }
   MutationObserverOptions mutationTypes() const {
-    return m_options & WebKitMutationObserver::AllMutationTypes;
+    return m_options & MutationObserver::AllMutationTypes;
   }
 
  private:
-  MutationObserverRegistration(PassRefPtr<WebKitMutationObserver>, Node*);
+  MutationObserverRegistration(PassRefPtr<MutationObserver>, Node*);
 
   const HashSet<AtomicString>& caseInsensitiveAttributeFilter();
 
-  RefPtr<WebKitMutationObserver> m_observer;
+  RefPtr<MutationObserver> m_observer;
   Node* m_registrationNode;
   RefPtr<Node> m_registrationNodeKeepAlive;
   typedef HashSet<RefPtr<Node>> NodeHashSet;

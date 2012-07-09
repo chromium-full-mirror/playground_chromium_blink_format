@@ -34,9 +34,9 @@
 #if ENABLE(MUTATION_OBSERVERS)
 
 #include "Document.h"
+#include "MutationObserver.h"
 #include "Node.h"
 #include "QualifiedName.h"
-#include "WebKitMutationObserver.h"
 #include <wtf/HashMap.h>
 #include <wtf/PassOwnPtr.h>
 
@@ -47,34 +47,32 @@ class MutationObserverInterestGroup {
   static PassOwnPtr<MutationObserverInterestGroup> createForChildListMutation(
       Node* target) {
     if (!target->document()->hasMutationObserversOfType(
-            WebKitMutationObserver::ChildList))
+            MutationObserver::ChildList))
       return nullptr;
 
     MutationRecordDeliveryOptions oldValueFlag = 0;
-    return createIfNeeded(target, WebKitMutationObserver::ChildList,
-                          oldValueFlag);
+    return createIfNeeded(target, MutationObserver::ChildList, oldValueFlag);
   }
 
   static PassOwnPtr<MutationObserverInterestGroup>
   createForCharacterDataMutation(Node* target) {
     if (!target->document()->hasMutationObserversOfType(
-            WebKitMutationObserver::CharacterData))
+            MutationObserver::CharacterData))
       return nullptr;
 
-    return createIfNeeded(target, WebKitMutationObserver::CharacterData,
-                          WebKitMutationObserver::CharacterDataOldValue);
+    return createIfNeeded(target, MutationObserver::CharacterData,
+                          MutationObserver::CharacterDataOldValue);
   }
 
   static PassOwnPtr<MutationObserverInterestGroup> createForAttributesMutation(
       Node* target,
       const QualifiedName& attributeName) {
     if (!target->document()->hasMutationObserversOfType(
-            WebKitMutationObserver::Attributes))
+            MutationObserver::Attributes))
       return nullptr;
 
-    return createIfNeeded(target, WebKitMutationObserver::Attributes,
-                          WebKitMutationObserver::AttributeOldValue,
-                          &attributeName);
+    return createIfNeeded(target, MutationObserver::Attributes,
+                          MutationObserver::AttributeOldValue, &attributeName);
   }
 
   bool isOldValueRequested();
@@ -83,19 +81,18 @@ class MutationObserverInterestGroup {
  private:
   static PassOwnPtr<MutationObserverInterestGroup> createIfNeeded(
       Node* target,
-      WebKitMutationObserver::MutationType,
+      MutationObserver::MutationType,
       MutationRecordDeliveryOptions oldValueFlag,
       const QualifiedName* attributeName = 0);
   MutationObserverInterestGroup(
-      HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>&
-          observers,
+      HashMap<MutationObserver*, MutationRecordDeliveryOptions>& observers,
       MutationRecordDeliveryOptions oldValueFlag);
 
   bool hasOldValue(MutationRecordDeliveryOptions options) {
     return options & m_oldValueFlag;
   }
 
-  HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions> m_observers;
+  HashMap<MutationObserver*, MutationRecordDeliveryOptions> m_observers;
   MutationRecordDeliveryOptions m_oldValueFlag;
 };
 }

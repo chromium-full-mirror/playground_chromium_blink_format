@@ -44,12 +44,12 @@ namespace WebCore {
 PassOwnPtr<MutationObserverInterestGroup>
 MutationObserverInterestGroup::createIfNeeded(
     Node* target,
-    WebKitMutationObserver::MutationType type,
+    MutationObserver::MutationType type,
     MutationRecordDeliveryOptions oldValueFlag,
     const QualifiedName* attributeName) {
-  ASSERT((type == WebKitMutationObserver::Attributes && attributeName) ||
+  ASSERT((type == MutationObserver::Attributes && attributeName) ||
          !attributeName);
-  HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions> observers;
+  HashMap<MutationObserver*, MutationRecordDeliveryOptions> observers;
   target->getRegisteredMutationObserversOfType(observers, type, attributeName);
   if (observers.isEmpty())
     return nullptr;
@@ -58,7 +58,7 @@ MutationObserverInterestGroup::createIfNeeded(
 }
 
 MutationObserverInterestGroup::MutationObserverInterestGroup(
-    HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>& observers,
+    HashMap<MutationObserver*, MutationRecordDeliveryOptions>& observers,
     MutationRecordDeliveryOptions oldValueFlag)
     : m_oldValueFlag(oldValueFlag) {
   ASSERT(!observers.isEmpty());
@@ -66,7 +66,7 @@ MutationObserverInterestGroup::MutationObserverInterestGroup(
 }
 
 bool MutationObserverInterestGroup::isOldValueRequested() {
-  for (HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>::iterator
+  for (HashMap<MutationObserver*, MutationRecordDeliveryOptions>::iterator
            iter = m_observers.begin();
        iter != m_observers.end(); ++iter) {
     if (hasOldValue(iter->second))
@@ -79,10 +79,10 @@ void MutationObserverInterestGroup::enqueueMutationRecord(
     PassRefPtr<MutationRecord> prpMutation) {
   RefPtr<MutationRecord> mutation = prpMutation;
   RefPtr<MutationRecord> mutationWithNullOldValue;
-  for (HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>::iterator
+  for (HashMap<MutationObserver*, MutationRecordDeliveryOptions>::iterator
            iter = m_observers.begin();
        iter != m_observers.end(); ++iter) {
-    WebKitMutationObserver* observer = iter->first;
+    MutationObserver* observer = iter->first;
     if (hasOldValue(iter->second)) {
       observer->enqueueMutationRecord(mutation);
       continue;

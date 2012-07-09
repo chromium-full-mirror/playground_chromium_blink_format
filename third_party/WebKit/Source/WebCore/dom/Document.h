@@ -40,6 +40,7 @@
 #include "InspectorCounters.h"
 #include "IntRect.h"
 #include "LayoutTypes.h"
+#include "MutationObserver.h"
 #include "PageVisibilityState.h"
 #include "PlatformScreen.h"
 #include "QualifiedName.h"
@@ -49,7 +50,6 @@
 #include "Timer.h"
 #include "TreeScope.h"
 #include "ViewportArguments.h"
-#include "WebKitMutationObserver.h"
 #include <wtf/Deque.h>
 #include <wtf/FixedArray.h>
 #include <wtf/OwnPtr.h>
@@ -857,8 +857,7 @@ class Document : public ContainerNode,
   void addListenerTypeIfNeeded(const AtomicString& eventType);
 
 #if ENABLE(MUTATION_OBSERVERS)
-  bool hasMutationObserversOfType(
-      WebKitMutationObserver::MutationType type) const {
+  bool hasMutationObserversOfType(MutationObserver::MutationType type) const {
     return m_mutationObserverTypes & type;
   }
   bool hasMutationObservers() const { return m_mutationObserverTypes; }

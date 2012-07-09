@@ -41,13 +41,13 @@
 namespace WebCore {
 
 PassOwnPtr<MutationObserverRegistration> MutationObserverRegistration::create(
-    PassRefPtr<WebKitMutationObserver> observer,
+    PassRefPtr<MutationObserver> observer,
     Node* registrationNode) {
   return adoptPtr(new MutationObserverRegistration(observer, registrationNode));
 }
 
 MutationObserverRegistration::MutationObserverRegistration(
-    PassRefPtr<WebKitMutationObserver> observer,
+    PassRefPtr<MutationObserver> observer,
     Node* registrationNode)
     : m_observer(observer), m_registrationNode(registrationNode), m_options(0) {
   m_observer->observationStarted(this);
@@ -108,9 +108,9 @@ void MutationObserverRegistration::unregister() {
 
 bool MutationObserverRegistration::shouldReceiveMutationFrom(
     Node* node,
-    WebKitMutationObserver::MutationType type,
+    MutationObserver::MutationType type,
     const QualifiedName* attributeName) {
-  ASSERT((type == WebKitMutationObserver::Attributes && attributeName) ||
+  ASSERT((type == MutationObserver::Attributes && attributeName) ||
          !attributeName);
   if (!(m_options & type))
     return false;
@@ -118,8 +118,8 @@ bool MutationObserverRegistration::shouldReceiveMutationFrom(
   if (m_registrationNode != node && !isSubtree())
     return false;
 
-  if (type != WebKitMutationObserver::Attributes ||
-      !(m_options & WebKitMutationObserver::AttributeFilter))
+  if (type != MutationObserver::Attributes ||
+      !(m_options & MutationObserver::AttributeFilter))
     return true;
 
   if (!attributeName->namespaceURI().isNull())

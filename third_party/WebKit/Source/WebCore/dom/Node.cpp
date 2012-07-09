@@ -2455,11 +2455,11 @@ Node::transientMutationObserverRegistry() {
 }
 
 void Node::collectMatchingObserversForMutation(
-    HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>& observers,
+    HashMap<MutationObserver*, MutationRecordDeliveryOptions>& observers,
     Node* fromNode,
-    WebKitMutationObserver::MutationType type,
+    MutationObserver::MutationType type,
     const QualifiedName* attributeName) {
-  ASSERT((type == WebKitMutationObserver::Attributes && attributeName) ||
+  ASSERT((type == MutationObserver::Attributes && attributeName) ||
          !attributeName);
   if (Vector<OwnPtr<MutationObserverRegistration>>* registry =
           fromNode->mutationObserverRegistry()) {
@@ -2469,9 +2469,8 @@ void Node::collectMatchingObserversForMutation(
       if (registration->shouldReceiveMutationFrom(this, type, attributeName)) {
         MutationRecordDeliveryOptions deliveryOptions =
             registration->deliveryOptions();
-        HashMap<WebKitMutationObserver*,
-                MutationRecordDeliveryOptions>::AddResult result =
-            observers.add(registration->observer(), deliveryOptions);
+        HashMap<MutationObserver*, MutationRecordDeliveryOptions>::AddResult
+            result = observers.add(registration->observer(), deliveryOptions);
         if (!result.isNewEntry)
           result.iterator->second |= deliveryOptions;
       }
@@ -2487,9 +2486,8 @@ void Node::collectMatchingObserversForMutation(
       if (registration->shouldReceiveMutationFrom(this, type, attributeName)) {
         MutationRecordDeliveryOptions deliveryOptions =
             registration->deliveryOptions();
-        HashMap<WebKitMutationObserver*,
-                MutationRecordDeliveryOptions>::AddResult result =
-            observers.add(registration->observer(), deliveryOptions);
+        HashMap<MutationObserver*, MutationRecordDeliveryOptions>::AddResult
+            result = observers.add(registration->observer(), deliveryOptions);
         if (!result.isNewEntry)
           result.iterator->second |= deliveryOptions;
       }
@@ -2498,10 +2496,10 @@ void Node::collectMatchingObserversForMutation(
 }
 
 void Node::getRegisteredMutationObserversOfType(
-    HashMap<WebKitMutationObserver*, MutationRecordDeliveryOptions>& observers,
-    WebKitMutationObserver::MutationType type,
+    HashMap<MutationObserver*, MutationRecordDeliveryOptions>& observers,
+    MutationObserver::MutationType type,
     const QualifiedName* attributeName) {
-  ASSERT((type == WebKitMutationObserver::Attributes && attributeName) ||
+  ASSERT((type == MutationObserver::Attributes && attributeName) ||
          !attributeName);
   collectMatchingObserversForMutation(observers, this, type, attributeName);
   for (Node* node = parentNode(); node; node = node->parentNode())
@@ -2509,7 +2507,7 @@ void Node::getRegisteredMutationObserversOfType(
 }
 
 MutationObserverRegistration* Node::registerMutationObserver(
-    PassRefPtr<WebKitMutationObserver> observer) {
+    PassRefPtr<MutationObserver> observer) {
   Vector<OwnPtr<MutationObserverRegistration>>* registry =
       ensureRareData()->ensureMutationObserverRegistry();
   for (size_t i = 0; i < registry->size(); ++i) {
