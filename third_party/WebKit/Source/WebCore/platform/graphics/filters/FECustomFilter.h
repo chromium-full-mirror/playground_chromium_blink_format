@@ -82,7 +82,7 @@ class FECustomFilter : public FilterEffect {
                  CustomFilterOperation::MeshType);
   ~FECustomFilter();
 
-  void initializeContext();
+  bool initializeContext();
   void deleteRenderBuffers();
   void resizeContext(const IntSize& newContextSize);
   void bindVertexAttribute(int attributeLocation,

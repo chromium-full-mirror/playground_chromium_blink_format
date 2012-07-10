@@ -272,6 +272,8 @@ CustomFilterMesh::CustomFilterMesh(GraphicsContext3D* context,
   m_indicesCount = generator.indicesCount();
   m_bytesPerVertex = generator.floatsPerVertex() * sizeof(float);
 
+  m_context->makeContextCurrent();
+
   m_verticesBufferObject = m_context->createBuffer();
   m_context->bindBuffer(GraphicsContext3D::ARRAY_BUFFER,
                         m_verticesBufferObject);
@@ -290,6 +292,7 @@ CustomFilterMesh::CustomFilterMesh(GraphicsContext3D* context,
 }
 
 CustomFilterMesh::~CustomFilterMesh() {
+  m_context->makeContextCurrent();
   m_context->deleteBuffer(m_verticesBufferObject);
   m_context->deleteBuffer(m_elementsBufferObject);
 }
