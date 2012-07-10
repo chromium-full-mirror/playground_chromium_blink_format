@@ -1027,3 +1027,7 @@ void LayoutTestController::deliverWebIntent(JSStringRef,
                                             JSStringRef) {
   // FIXME: Implement this.
 }
+
+void LayoutTestController::setStorageDatabaseIdleInterval(double) {
+  // FIXME: Implement this.
+}

@@ -540,6 +540,8 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
     return m_customFullScreenBehavior;
   }
 
+  void setStorageDatabaseIdleInterval(double);
+
  private:
   LayoutTestController(const std::string& testPathOrURL,
                        const std::string& expectedPixelHash);

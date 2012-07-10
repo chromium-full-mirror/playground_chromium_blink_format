@@ -946,3 +946,7 @@ void LayoutTestController::deliverWebIntent(JSStringRef action,
   DumpRenderTreeSupportEfl::deliverWebIntent(browser->mainFrame(), action, type,
                                              data);
 }
+
+void LayoutTestController::setStorageDatabaseIdleInterval(double) {
+  notImplemented();
+}

@@ -59,7 +59,9 @@ inline StorageAreaImpl::StorageAreaImpl(
       ,
       m_isShutdown(false)
 #endif
-{
+      ,
+      m_accessCount(0),
+      m_closeDatabaseTimer(this, &StorageAreaImpl::closeDatabaseTimerFired) {
   ASSERT(isMainThread());
   ASSERT(m_securityOrigin);
   ASSERT(m_storageMap);
@@ -105,7 +107,9 @@ StorageAreaImpl::StorageAreaImpl(StorageAreaImpl* area)
       ,
       m_isShutdown(area->m_isShutdown)
 #endif
-{
+      ,
+      m_accessCount(0),
+      m_closeDatabaseTimer(this, &StorageAreaImpl::closeDatabaseTimerFired) {
   ASSERT(isMainThread());
   ASSERT(m_securityOrigin);
   ASSERT(m_storageMap);
@@ -266,5 +270,30 @@ void StorageAreaImpl::sync() {
 void StorageAreaImpl::blockUntilImportComplete() const {
   if (m_storageAreaSync)
     m_storageAreaSync->blockUntilImportComplete();
+}
+
+void StorageAreaImpl::incrementAccessCount() {
+  m_accessCount++;
+
+  if (m_closeDatabaseTimer.isActive())
+    m_closeDatabaseTimer.stop();
+}
+
+void StorageAreaImpl::decrementAccessCount() {
+  --m_accessCount;
+  ASSERT(m_accessCount >= 0);
+
+  if (!m_accessCount) {
+    if (m_closeDatabaseTimer.isActive())
+      m_closeDatabaseTimer.stop();
+    m_closeDatabaseTimer.startOneShot(
+        StorageTracker::tracker().storageDatabaseIdleInterval());
+  }
+}
+
+void StorageAreaImpl::closeDatabaseTimerFired(Timer<StorageAreaImpl>*) {
+  blockUntilImportComplete();
+  if (m_storageAreaSync)
+    m_storageAreaSync->scheduleCloseDatabase();
 }
 }
