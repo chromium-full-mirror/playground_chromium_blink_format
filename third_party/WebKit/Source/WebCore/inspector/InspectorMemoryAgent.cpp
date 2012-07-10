@@ -78,6 +78,8 @@ static const char jsExternalResources[] = "JSExternalResources";
 static const char jsExternalArrays[] = "JSExternalArrays";
 static const char jsExternalStrings[] = "JSExternalStrings";
 static const char inspectorData[] = "InspectorData";
+static const char inspectorDOMData[] = "InspectorDOMData";
+static const char inspectorJSHeapData[] = "InspectorJSHeapData";
 static const char memoryCache[] = "MemoryCache";
 static const char processPrivateMemory[] = "ProcessPrivateMemory";
 
@@ -107,7 +109,7 @@ String nodeName(Node* node) {
 }
 
 size_t stringSize(StringImpl* string) {
-  // TODO: support substrings
+  // FIXME: support substrings
   size_t size = string->length();
   if (string->is8Bit()) {
     if (string->has16BitShadow()) {
@@ -361,6 +363,40 @@ class ExternalResourceVisitor : public ExternalStringVisitor,
   size_t m_externalArraySize;
 };
 
+class InspectorDataCounter {
+ public:
+  void addComponent(const String& name, size_t size) {
+    m_components.append(ComponentInfo(name, size));
+  }
+
+  PassRefPtr<InspectorMemoryBlock> dumpStatistics() {
+    size_t totalSize = 0;
+    RefPtr<InspectorMemoryBlock> block =
+        InspectorMemoryBlock::create().setName(MemoryBlockName::inspectorData);
+    for (Vector<ComponentInfo>::iterator it = m_components.begin();
+         it != m_components.end(); ++it) {
+      RefPtr<InspectorMemoryBlock> block =
+          InspectorMemoryBlock::create().setName(it->m_name);
+      block->setSize(it->m_size);
+      totalSize += it->m_size;
+    }
+    block->setSize(totalSize);
+    return block;
+  }
+
+ private:
+  class ComponentInfo {
+   public:
+    ComponentInfo(const String& name, size_t size)
+        : m_name(name), m_size(size) {}
+
+    const String m_name;
+    size_t m_size;
+  };
+
+  Vector<ComponentInfo> m_components;
+};
+
 }  // namespace
 
 InspectorMemoryAgent::~InspectorMemoryAgent() {}
@@ -406,14 +442,6 @@ static PassRefPtr<InspectorMemoryBlock> jsHeapInfo() {
   return jsHeapAllocated.release();
 }
 
-static PassRefPtr<InspectorMemoryBlock> inspectorData() {
-  size_t dataSize = ScriptProfiler::profilerSnapshotsSize();
-  RefPtr<InspectorMemoryBlock> inspectorData =
-      InspectorMemoryBlock::create().setName(MemoryBlockName::inspectorData);
-  inspectorData->setSize(dataSize);
-  return inspectorData.release();
-}
-
 static PassRefPtr<InspectorMemoryBlock> renderTreeInfo(Page* page) {
   ArenaSize arenaSize = page->renderTreeSize();
 
@@ -452,7 +480,14 @@ class MemoryInstrumentationImpl : public MemoryInstrumentation {
       m_totalSizes[i] = 0;
   }
 
-  PassRefPtr<InspectorMemoryBlock> dumpStatistics() {
+  PassRefPtr<InspectorMemoryBlock> dumpStatistics(
+      InspectorDataCounter* inspectorData) {
+    size_t inspectorSize =
+        calculateContainerSize(m_visitedObjects) +
+        calculateContainerSize(m_deferredInstrumentedPointers);
+    inspectorData->addComponent(MemoryBlockName::inspectorDOMData,
+                                inspectorSize);
+
     size_t totalSize = 0;
     for (int i = Other; i < LastTypeEntry; ++i)
       totalSize += m_totalSizes[i];
@@ -528,8 +563,9 @@ class DOMTreesIterator : public NodeWrapperVisitor {
     ScriptProfiler::collectBindingMemoryInfo(&m_domMemoryUsage);
   }
 
-  PassRefPtr<InspectorMemoryBlock> dumpStatistics() {
-    return m_domMemoryUsage.dumpStatistics();
+  PassRefPtr<InspectorMemoryBlock> dumpStatistics(
+      InspectorDataCounter* inspectorData) {
+    return m_domMemoryUsage.dumpStatistics(inspectorData);
   }
 
  private:
@@ -540,7 +576,8 @@ class DOMTreesIterator : public NodeWrapperVisitor {
 
 static PassRefPtr<InspectorMemoryBlock> domTreeInfo(
     Page* page,
-    VisitedObjects& visitedObjects) {
+    VisitedObjects& visitedObjects,
+    InspectorDataCounter* inspectorData) {
   DOMTreesIterator domTreesIterator(page, visitedObjects);
   ScriptProfiler::visitNodeWrappers(&domTreesIterator);
 
@@ -553,7 +590,7 @@ static PassRefPtr<InspectorMemoryBlock> domTreeInfo(
 
   domTreesIterator.visitBindings();
 
-  return domTreesIterator.dumpStatistics();
+  return domTreesIterator.dumpStatistics(inspectorData);
 }
 
 static PassRefPtr<InspectorMemoryBlock> memoryCacheInfo() {
@@ -612,24 +649,30 @@ static PassRefPtr<InspectorMemoryBlock> jsExternalResourcesInfo(
 void InspectorMemoryAgent::getProcessMemoryDistribution(
     ErrorString*,
     RefPtr<InspectorMemoryBlock>& processMemory) {
-  size_t privateBytes = 0;
-  size_t sharedBytes = 0;
-  MemoryUsageSupport::processMemorySizesInBytes(&privateBytes, &sharedBytes);
   processMemory = InspectorMemoryBlock::create().setName(
       MemoryBlockName::processPrivateMemory);
-  processMemory->setSize(privateBytes);
+
+  InspectorDataCounter inspectorData;
+  inspectorData.addComponent(MemoryBlockName::inspectorJSHeapData,
+                             ScriptProfiler::profilerSnapshotsSize());
 
   VisitedObjects visitedObjects;
   RefPtr<TypeBuilder::Array<InspectorMemoryBlock>> children =
       TypeBuilder::Array<InspectorMemoryBlock>::create();
   children->addItem(jsHeapInfo());
-  children->addItem(inspectorData());
   children->addItem(memoryCacheInfo());
-  children->addItem(renderTreeInfo(m_page));  // TODO: collect for all pages?
+  children->addItem(renderTreeInfo(m_page));  // FIXME: collect for all pages?
   children->addItem(
-      domTreeInfo(m_page, visitedObjects));  // TODO: collect for all pages?
+      domTreeInfo(m_page, visitedObjects,
+                  &inspectorData));  // FIXME: collect for all pages?
   children->addItem(jsExternalResourcesInfo(visitedObjects));
+  children->addItem(inspectorData.dumpStatistics());
   processMemory->setChildren(children);
+
+  size_t privateBytes = 0;
+  size_t sharedBytes = 0;
+  MemoryUsageSupport::processMemorySizesInBytes(&privateBytes, &sharedBytes);
+  processMemory->setSize(privateBytes);
 }
 
 InspectorMemoryAgent::InspectorMemoryAgent(
