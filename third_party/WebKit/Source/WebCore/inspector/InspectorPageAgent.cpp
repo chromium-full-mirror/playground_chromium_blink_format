@@ -51,6 +51,9 @@
 #include "DocumentLoader.h"
 #include "Frame.h"
 #include "FrameView.h"
+#include "GeolocationController.h"
+#include "GeolocationError.h"
+#include "GeolocationPosition.h"
 #include "HTMLFrameOwnerElement.h"
 #include "HTMLNames.h"
 #include "IdentifiersFactory.h"
@@ -360,7 +363,9 @@ InspectorPageAgent::InspectorPageAgent(
       m_frontend(0),
       m_lastScriptIdentifier(0),
       m_lastPaintContext(0),
-      m_didLoadEventFire(false) {}
+      m_didLoadEventFire(false),
+      m_geolocationError(),
+      m_geolocationPosition() {}
 
 void InspectorPageAgent::setFrontend(InspectorFrontend* frontend) {
   m_frontend = frontend->page();
@@ -1087,6 +1092,59 @@ void InspectorPageAgent::updateViewMetrics(int width,
   Document* document = mainFrame()->document();
   document->styleResolverChanged(RecalcStyleImmediately);
   InspectorInstrumentation::mediaQueryResultChanged(document);
+}
+
+void InspectorPageAgent::setGeolocationData(ErrorString*,
+                                            const double* longitude,
+                                            const double* latitude,
+                                            const double* accuracy,
+                                            const String* errorType) {
+#if ENABLE(GEOLOCATION)
+  GeolocationController* controller = GeolocationController::from(m_page);
+  if (!controller)
+    return;
+
+  clearGeolocationData(0);
+
+  if (*errorType == "PermissionDenied")
+    m_geolocationError =
+        GeolocationError::create(GeolocationError::PermissionDenied, *errorType)
+            .leakRef();
+  else if (*errorType == "PositionUnavailable")
+    m_geolocationError = GeolocationError::create(
+                             GeolocationError::PositionUnavailable, *errorType)
+                             .leakRef();
+
+  if (m_geolocationError.get()) {
+    controller->errorOccurred(m_geolocationError.get());
+    return;
+  }
+
+  m_geolocationPosition = GeolocationPosition::create(
+                              currentTimeMS(), *longitude, *latitude, *accuracy)
+                              .leakRef();
+  controller->positionChanged(m_geolocationPosition.get());
+#endif
+}
+
+void InspectorPageAgent::clearGeolocationData(ErrorString*) {
+#if ENABLE(GEOLOCATION)
+  m_geolocationError.clear();
+  m_geolocationPosition.clear();
+#endif
+}
+
+bool InspectorPageAgent::sendGeolocationError() {
+#if ENABLE(GEOLOCATION)
+  if (m_geolocationError.get()) {
+    GeolocationController* controller = GeolocationController::from(m_page);
+    if (controller) {
+      controller->errorOccurred(m_geolocationError.get());
+      return true;
+    }
+  }
+#endif
+  return false;
 }
 
 }  // namespace WebCore
