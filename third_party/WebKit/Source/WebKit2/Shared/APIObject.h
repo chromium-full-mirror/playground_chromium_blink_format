@@ -107,6 +107,7 @@ class APIObject : public ThreadSafeRefCounted<APIObject> {
     TypePluginSiteDataManager,
     TypePreferences,
     TypeTextChecker,
+    TypeVibration,
 
     // Bundle types
     TypeBundle,
