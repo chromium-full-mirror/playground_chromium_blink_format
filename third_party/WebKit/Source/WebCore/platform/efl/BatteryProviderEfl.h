@@ -17,8 +17,8 @@
  *  Boston, MA 02110-1301, USA.
  */
 
-#ifndef BatteryClientEfl_h
-#define BatteryClientEfl_h
+#ifndef BatteryProviderEfl_h
+#define BatteryProviderEfl_h
 
 #if ENABLE(BATTERY_STATUS)
 
@@ -31,33 +31,31 @@ typedef struct DBusError DBusError;
 
 namespace WebCore {
 
-class BatteryController;
+class BatteryProviderEflClient;
 
-class BatteryClientEfl : public BatteryClient {
+class BatteryProviderEfl {
  public:
-  BatteryClientEfl();
-  ~BatteryClientEfl(){};
+  BatteryProviderEfl(BatteryProviderEflClient*);
+  ~BatteryProviderEfl() {}
 
-  virtual void setController(BatteryController*);
   virtual void startUpdating();
   virtual void stopUpdating();
-  virtual void batteryControllerDestroyed();
 
   void setBatteryStatus(const AtomicString& eventType,
                         PassRefPtr<BatteryStatus>);
   BatteryStatus* batteryStatus() const;
 
  private:
-  void timerFired(Timer<BatteryClientEfl>*);
+  void timerFired(Timer<BatteryProviderEfl>*);
   static void getBatteryStatus(void* data, void* replyData, DBusError*);
   static void setBatteryClient(void* data, void* replyData, DBusError*);
 
-  BatteryController* m_controller;
-  Timer<BatteryClientEfl> m_timer;
+  BatteryProviderEflClient* m_client;
+  Timer<BatteryProviderEfl> m_timer;
   RefPtr<BatteryStatus> m_batteryStatus;
   const double m_batteryStatusRefreshInterval;
 };
 }
 
 #endif  // ENABLE(BATTERY_STATUS)
-#endif  // BatteryClientEfl_h
+#endif  // BatteryProviderEfl_h
