@@ -1048,7 +1048,7 @@ class Document : public ContainerNode,
     m_hasNodesWithPlaceholderStyle = true;
   }
 
-  const Vector<IconURL>& iconURLs();
+  const Vector<IconURL>& iconURLs() const;
   void addIconURL(const String& url,
                   const String& mimeType,
                   const String& size,

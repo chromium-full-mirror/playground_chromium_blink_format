@@ -4982,32 +4982,7 @@ PassRefPtr<XPathResult> Document::evaluate(const String& expression,
                                     result, ec);
 }
 
-const Vector<IconURL>& Document::iconURLs() {
-  static const char* const iconMIMEType = "image/x-icon";
-
-  m_iconURLs.clear();
-
-  // Include any icons where type = link, rel = "shortcut icon".
-  RefPtr<HTMLCollection> children = head()->children();
-  unsigned int length = children->length();
-  for (unsigned int i = 0; i < length; ++i) {
-    Node* child = children->item(i);
-    if (!child->hasTagName(linkTag))
-      continue;
-    HTMLLinkElement* linkElement = static_cast<HTMLLinkElement*>(child);
-    if (!equalIgnoringCase(linkElement->type(), iconMIMEType) ||
-        linkElement->iconType() != Favicon)
-      continue;
-    if (linkElement->href().isEmpty())
-      continue;
-
-    // Put it at the front to ensure that icons seen later take precedence as
-    // required by the spec.
-    IconURL newURL(linkElement->href(), linkElement->iconSizes(),
-                   linkElement->type(), linkElement->iconType());
-    m_iconURLs.prepend(newURL);
-  }
-
+const Vector<IconURL>& Document::iconURLs() const {
   return m_iconURLs;
 }
 
@@ -5021,6 +4996,7 @@ void Document::addIconURL(const String& url,
   // FIXME - <rdar://problem/4727645> - At some point in the future, we might
   // actually honor the "mimeType"
   IconURL newURL(KURL(ParsedURLString, url), sizes, mimeType, iconType);
+  m_iconURLs.append(newURL);
 
   if (Frame* f = frame()) {
     IconURL iconURL = f->loader()->icon()->iconURL(iconType);
