@@ -53,6 +53,11 @@ class TextureMapperGL : public TextureMapper {
                           const FloatRect& targetRect,
                           const TransformationMatrix& modelViewMatrix =
                               TransformationMatrix()) OVERRIDE;
+  virtual void drawRepaintCounter(int value,
+                                  int pointSize,
+                                  const FloatPoint&,
+                                  const TransformationMatrix& modelViewMatrix =
+                                      TransformationMatrix()) OVERRIDE;
   virtual void drawTexture(const BitmapTexture&,
                            const FloatRect&,
                            const TransformationMatrix&,
