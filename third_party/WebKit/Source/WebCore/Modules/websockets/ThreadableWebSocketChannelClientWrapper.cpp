@@ -49,7 +49,6 @@ ThreadableWebSocketChannelClientWrapper::
       m_peer(0),
       m_failedWebSocketChannelCreation(false),
       m_syncMethodDone(true),
-      m_useHixie76Protocol(true),
       m_sendRequestResult(ThreadableWebSocketChannel::SendFail),
       m_bufferedAmount(0),
       m_suspended(false) {}
@@ -79,10 +78,8 @@ ThreadableWebSocketChannelClientWrapper::peer() const {
 }
 
 void ThreadableWebSocketChannelClientWrapper::didCreateWebSocketChannel(
-    WorkerThreadableWebSocketChannel::Peer* peer,
-    bool useHixie76Protocol) {
+    WorkerThreadableWebSocketChannel::Peer* peer) {
   m_peer = peer;
-  m_useHixie76Protocol = useHixie76Protocol;
   m_syncMethodDone = true;
 }
 
@@ -98,10 +95,6 @@ bool ThreadableWebSocketChannelClientWrapper::failedWebSocketChannelCreation()
 void ThreadableWebSocketChannelClientWrapper::
     setFailedWebSocketChannelCreation() {
   m_failedWebSocketChannelCreation = true;
-}
-
-bool ThreadableWebSocketChannelClientWrapper::useHixie76Protocol() const {
-  return m_useHixie76Protocol;
 }
 
 String ThreadableWebSocketChannelClientWrapper::subprotocol() const {

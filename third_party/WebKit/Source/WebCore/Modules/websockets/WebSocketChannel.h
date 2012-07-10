@@ -75,7 +75,6 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
   bool send(const char* data, int length);
 
   // ThreadableWebSocketChannel functions.
-  virtual bool useHixie76Protocol() OVERRIDE;
   virtual void connect(const KURL&, const String& protocol) OVERRIDE;
   virtual String subprotocol() OVERRIDE;
   virtual String extensions() OVERRIDE;
@@ -156,7 +155,6 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
   void closingTimerFired(Timer<WebSocketChannel>*);
 
   bool processFrame();
-  bool processFrameHixie76();
 
   // It is allowed to send a Blob as a binary frame if hybi-10 protocol is in
   // use. Sending a Blob
@@ -171,9 +169,6 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
   // in the order they were put into the queue. Sending request of a Blob blocks
   // further processing
   // until the Blob is completely read and sent to the socket stream.
-  //
-  // When hixie-76 protocol is chosen, the queue is not used and messages are
-  // sent directly.
   enum QueuedFrameType {
     QueuedFrameTypeString,
     QueuedFrameTypeVector,
@@ -216,7 +211,6 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
   // frame queue
   // instead of call sendFrame() directly.
   bool sendFrame(WebSocketFrame::OpCode, const char* data, size_t dataLength);
-  bool sendFrameHixie76(const char* data, size_t dataLength);
 
 #if ENABLE(BLOB)
   enum BlobLoaderStatus {
@@ -245,8 +239,6 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
 
   unsigned long m_identifier;  // m_identifier == 0 means that we could not
                                // obtain a valid identifier.
-
-  bool m_useHixie76Protocol;
 
   // Private members only for hybi-10 protocol.
   bool m_hasContinuousFrame;

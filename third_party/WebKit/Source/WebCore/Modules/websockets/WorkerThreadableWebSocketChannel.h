@@ -68,7 +68,6 @@ class WorkerThreadableWebSocketChannel
   virtual ~WorkerThreadableWebSocketChannel();
 
   // ThreadableWebSocketChannel functions.
-  virtual bool useHixie76Protocol() OVERRIDE;
   virtual void connect(const KURL&, const String& protocol) OVERRIDE;
   virtual String subprotocol() OVERRIDE;
   virtual String extensions() OVERRIDE;
@@ -100,7 +99,6 @@ class WorkerThreadableWebSocketChannel
     }
     ~Peer();
 
-    bool useHixie76Protocol();
     void connect(const KURL&, const String& protocol);
     void send(const String& message);
     void send(const ArrayBuffer&);
@@ -178,8 +176,7 @@ class WorkerThreadableWebSocketChannel
         ScriptExecutionContext*,
         Bridge* thisPtr,
         Peer*,
-        PassRefPtr<ThreadableWebSocketChannelClientWrapper>,
-        bool useHixie76Protocol);
+        PassRefPtr<ThreadableWebSocketChannelClientWrapper>);
 
     // Executed on the main thread to create a Peer for this bridge.
     static void mainThreadInitialize(
