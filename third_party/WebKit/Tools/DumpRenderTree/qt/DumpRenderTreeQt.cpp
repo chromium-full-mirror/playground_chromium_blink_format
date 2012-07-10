@@ -215,8 +215,6 @@ void WebPage::resetSettings() {
 
   DumpRenderTreeSupportQt::setMinimumTimerInterval(
       this, DumpRenderTreeSupportQt::defaultMinimumTimerInterval());
-  DumpRenderTreeSupportQt::setHixie76WebSocketProtocolEnabled(
-      this, DumpRenderTreeSupportQt::defaultHixie76WebSocketProtocolEnabled());
 
   DumpRenderTreeSupportQt::resetInternalsObject(mainFrame());
 
