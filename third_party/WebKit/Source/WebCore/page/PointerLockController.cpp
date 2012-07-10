@@ -52,6 +52,11 @@ void PointerLockController::requestPointerLock(
   if (!target)
     return;
 
+  if (!target->inDocument()) {
+    enqueueEvent(eventNames().webkitpointerlockerrorEvent, target);
+    return;
+  }
+
   if (isLocked()) {
     // FIXME: Keep enqueueEvent usage.
     // (https://bugs.webkit.org/show_bug.cgi?id=84402)
