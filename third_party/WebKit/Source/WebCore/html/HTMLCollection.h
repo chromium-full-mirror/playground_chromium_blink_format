@@ -149,7 +149,7 @@ class HTMLCollection : public RefCounted<HTMLCollection>,
 
   Node* base() const { return m_base.get(); }
 
-  void invalidateCache();
+  void invalidateCache() const;
   void invalidateCacheIfNeeded() const;
 
  protected:
