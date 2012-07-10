@@ -30,7 +30,7 @@
 #ifndef CustomFilterMesh_h
 #define CustomFilterMesh_h
 
-#if ENABLE(CSS_SHADERS) && ENABLE(WEBGL)
+#if ENABLE(CSS_SHADERS) && USE(3D_GRAPHICS)
 
 #include "CustomFilterOperation.h"
 #include "FloatRect.h"
@@ -88,6 +88,6 @@ class CustomFilterMesh : public RefCounted<CustomFilterMesh> {
 
 }  // namespace WebCore
 
-#endif  // ENABLE(CSS_SHADERS) && ENABLE(WEBGL)
+#endif  // ENABLE(CSS_SHADERS) && USE(3D_GRAPHICS)
 
 #endif  // CustomFilterMesh_h
