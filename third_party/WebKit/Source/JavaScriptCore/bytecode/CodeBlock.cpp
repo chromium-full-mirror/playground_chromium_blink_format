@@ -1911,7 +1911,9 @@ CodeBlock::CodeBlock(CopyParsedBlockTag, CodeBlock& other, SymbolTable* symTab)
       m_functionDecls(other.m_functionDecls),
       m_functionExprs(other.m_functionExprs),
       m_symbolTable(symTab),
-      m_osrExitCounter(0),
+      m_speculativeSuccessCounter(0),
+      m_speculativeFailCounter(0),
+      m_forcedOSRExitCounter(0),
       m_optimizationDelayCounter(0),
       m_reoptimizationRetryCounter(0),
       m_lineInfo(other.m_lineInfo)
@@ -1983,7 +1985,8 @@ CodeBlock::CodeBlock(ScriptExecutable* ownerExecutable,
       ,
       m_symbolTable(symTab),
       m_alternative(alternative),
-      m_osrExitCounter(0),
+      m_speculativeSuccessCounter(0),
+      m_speculativeFailCounter(0),
       m_optimizationDelayCounter(0),
       m_reoptimizationRetryCounter(0)
 #if ENABLE(BYTECODE_COMMENTS)
