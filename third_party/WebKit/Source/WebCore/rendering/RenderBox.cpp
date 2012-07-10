@@ -2471,7 +2471,6 @@ LayoutUnit RenderBox::computeContentLogicalHeightUsing(SizeType heightType,
   if (height.isAuto())
     return heightType == MinSize ? 0 : -1;
 
-  LayoutUnit logicalHeight = -1;
   if (height.isFixed())
     return height.value();
   if (height.isPercent())
