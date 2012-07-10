@@ -155,7 +155,6 @@ class WebSettings {
   virtual void setShouldPrintBackgrounds(bool) = 0;
   virtual void setEnableScrollAnimator(bool) = 0;
   virtual bool scrollAnimatorEnabled() const = 0;
-  virtual void setHixie76WebSocketProtocolEnabled(bool) = 0;
   virtual void setVisualWordMovementEnabled(bool) = 0;
   virtual void setAcceleratedPaintingEnabled(bool) = 0;
   virtual void setViewportEnabled(bool) = 0;
@@ -171,6 +170,7 @@ class WebSettings {
 
   // DEPRECATED
   virtual void setDefaultDeviceScaleFactor(int) {}
+  virtual void setHixie76WebSocketProtocolEnabled(bool) {}
 
  protected:
   ~WebSettings() {}

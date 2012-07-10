@@ -635,13 +635,11 @@ bool WKPreferencesGetFileAccessFromFileURLsAllowed(
 
 void WKPreferencesSetHixie76WebSocketProtocolEnabled(
     WKPreferencesRef preferencesRef,
-    bool enabled) {
-  toImpl(preferencesRef)->setHixie76WebSocketProtocolEnabled(enabled);
-}
+    bool enabled) {}
 
 bool WKPreferencesGetHixie76WebSocketProtocolEnabled(
     WKPreferencesRef preferencesRef) {
-  return toImpl(preferencesRef)->hixie76WebSocketProtocolEnabled();
+  return false;
 }
 
 void WKPreferencesSetMediaPlaybackRequiresUserGesture(
