@@ -43,8 +43,9 @@ class TrackingTextureAllocator : public TextureAllocator {
 
  public:
   static PassOwnPtr<TrackingTextureAllocator> create(
-      WebKit::WebGraphicsContext3D* context) {
-    return adoptPtr(new TrackingTextureAllocator(context));
+      WebKit::WebGraphicsContext3D* context,
+      int maxTextureSize) {
+    return adoptPtr(new TrackingTextureAllocator(context, maxTextureSize));
   }
   virtual ~TrackingTextureAllocator();
 
@@ -64,9 +65,10 @@ class TrackingTextureAllocator : public TextureAllocator {
   }
 
  protected:
-  explicit TrackingTextureAllocator(WebKit::WebGraphicsContext3D*);
+  TrackingTextureAllocator(WebKit::WebGraphicsContext3D*, int maxTextureSize);
 
   WebKit::WebGraphicsContext3D* m_context;
+  int m_maxTextureSize;
   size_t m_currentMemoryUseBytes;
   TextureUsageHint m_textureUsageHint;
   bool m_useTextureStorageExt;

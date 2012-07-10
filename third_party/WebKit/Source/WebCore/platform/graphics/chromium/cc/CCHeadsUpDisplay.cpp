@@ -77,7 +77,8 @@ void CCHeadsUpDisplay::draw(CCLayerTreeHostImpl* layerTreeHostImpl) {
     return;
   }
   if (!m_hudTexture)
-    m_hudTexture = ManagedTexture::create(layerRenderer->implTextureManager());
+    m_hudTexture =
+        CCScopedTexture::create(layerRenderer->implTextureAllocator());
 
   const CCLayerTreeSettings& settings = layerTreeHostImpl->settings();
   // Use a fullscreen texture only if we need to...
@@ -92,7 +93,8 @@ void CCHeadsUpDisplay::draw(CCLayerTreeHostImpl* layerTreeHostImpl) {
     hudSize.setHeight(128);
   }
 
-  if (!m_hudTexture->reserve(hudSize, GraphicsContext3D::RGBA))
+  if (!m_hudTexture->id() &&
+      !m_hudTexture->allocate(hudSize, GraphicsContext3D::RGBA))
     return;
 
   // Render pixels into the texture.
@@ -110,8 +112,8 @@ void CCHeadsUpDisplay::draw(CCLayerTreeHostImpl* layerTreeHostImpl) {
   {
     PlatformCanvas::AutoLocker locker(&canvas);
 
-    m_hudTexture->bindTexture(layerTreeHostImpl->context(),
-                              layerRenderer->implTextureAllocator());
+    GLC(context, context->bindTexture(GraphicsContext3D::TEXTURE_2D,
+                                      m_hudTexture->id()));
     bool uploadedViaMap = false;
     if (layerRenderer->capabilities().usingMapSub) {
       uint8_t* pixelDest =
@@ -139,8 +141,6 @@ void CCHeadsUpDisplay::draw(CCLayerTreeHostImpl* layerTreeHostImpl) {
   }
 
   layerRenderer->drawHeadsUpDisplay(m_hudTexture.get(), hudSize);
-
-  m_hudTexture->unreserve();
 }
 
 void CCHeadsUpDisplay::drawHudContents(GraphicsContext* context,
