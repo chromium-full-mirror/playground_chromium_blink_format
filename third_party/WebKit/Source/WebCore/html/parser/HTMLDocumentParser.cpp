@@ -393,11 +393,8 @@ void HTMLDocumentParser::end() {
 void HTMLDocumentParser::attemptToRunDeferredScriptsAndEnd() {
   ASSERT(isStopping());
   ASSERT(!hasInsertionPoint());
-  if (m_scriptRunner) {
-    m_scriptRunner->executeScriptsWaitingForParsing();
-    if (isWaitingForScripts())
-      return;
-  }
+  if (m_scriptRunner && !m_scriptRunner->executeScriptsWaitingForParsing())
+    return;
   end();
 }
 
