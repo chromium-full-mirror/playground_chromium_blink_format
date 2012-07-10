@@ -1312,6 +1312,9 @@ LayoutUnit RenderBox::shrinkLogicalWidthToAvoidFloats(
                           logicalTopPosition, false, containingBlockRegion,
                           adjustedPageOffsetForContainingBlock) -
                       childMarginStart - childMarginEnd;
+  result = max(result, minPreferredLogicalWidth());  // Don't shrink below our
+                                                     // minimum preferred
+                                                     // logical width.
 
   // We need to see if margins on either the start side or the end side can
   // contain the floats in question. If they can,
@@ -2019,8 +2022,10 @@ LayoutUnit RenderBox::computeLogicalWidthInRegionUsing(
     // width: fill-available since no case matches and it returns the
     // logicalWidthResult from above.
     if (shrinkToAvoidFloats() && cb->containsFloats())
-      logicalWidthResult = shrinkLogicalWidthToAvoidFloats(
-          marginStart, marginEnd, cb, region, offsetFromLogicalTopOfFirstPage);
+      logicalWidthResult = min(
+          logicalWidthResult,
+          shrinkLogicalWidthToAvoidFloats(marginStart, marginEnd, cb, region,
+                                          offsetFromLogicalTopOfFirstPage));
 
     if (logicalWidth.type() == MinContent)
       logicalWidthResult = minPreferredLogicalWidth();

@@ -519,7 +519,7 @@ class RenderBlock : public RenderBox {
     LayoutUnit m_positiveMarginAfter;
     LayoutUnit m_negativeMarginAfter;
   };
-  MarginValues marginValuesForChild(RenderBox* child);
+  MarginValues marginValuesForChild(RenderBox* child) const;
 
   virtual void scrollbarsChanged(bool /*horizontalScrollbarChanged*/,
                                  bool /*verticalScrollbarChanged*/){};
@@ -1394,6 +1394,9 @@ class RenderBlock : public RenderBox {
   LayoutUnit estimateLogicalTopPosition(RenderBox* child,
                                         const MarginInfo&,
                                         LayoutUnit& estimateWithoutPagination);
+  void marginBeforeEstimateForChild(RenderBox* child,
+                                    LayoutUnit& positiveMarginBefore,
+                                    LayoutUnit& negativeMarginBefore) const;
   void determineLogicalLeftPositionForChild(RenderBox* child);
   void handleAfterSideOfBlock(LayoutUnit top, LayoutUnit bottom, MarginInfo&);
   void setCollapsedBottomMargin(const MarginInfo&);
