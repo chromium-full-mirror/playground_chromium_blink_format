@@ -348,7 +348,8 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
     bool includeMaxWidth) const {
   if (style()->logicalWidth().isSpecified())
     return computeReplacedLogicalWidthRespectingMinMaxWidth(
-        computeReplacedLogicalWidthUsing(style()->logicalWidth()),
+        computeReplacedLogicalWidthUsing(MainOrPreferredSize,
+                                         style()->logicalWidth()),
         includeMaxWidth);
 
   RenderBox* contentRenderer = embeddedContentBox();
@@ -389,8 +390,8 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
       if (intrinsicRatio &&
           ((heightIsAuto && !hasIntrinsicWidth && hasIntrinsicHeight) ||
            !heightIsAuto)) {
-        LayoutUnit logicalHeight =
-            computeReplacedLogicalHeightUsing(style()->logicalHeight());
+        LayoutUnit logicalHeight = computeReplacedLogicalHeightUsing(
+            MainOrPreferredSize, style()->logicalHeight());
         return computeReplacedLogicalWidthRespectingMinMaxWidth(
             roundToInt(round(logicalHeight * intrinsicRatio)));
       }
@@ -416,6 +417,7 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
           logicalWidth =
               blockWithWidth->computeReplacedLogicalWidthRespectingMinMaxWidth(
                   blockWithWidth->computeReplacedLogicalWidthUsing(
+                      MainOrPreferredSize,
                       blockWithWidth->style()->logicalWidth()),
                   false);
         else
@@ -467,7 +469,8 @@ LayoutUnit RenderReplaced::computeReplacedLogicalHeight() const {
   // http://www.w3.org/TR/CSS21/visudet.html#propdef-height
   if (hasReplacedLogicalHeight())
     return computeReplacedLogicalHeightRespectingMinMaxHeight(
-        computeReplacedLogicalHeightUsing(style()->logicalHeight()));
+        computeReplacedLogicalHeightUsing(MainOrPreferredSize,
+                                          style()->logicalHeight()));
 
   RenderBox* contentRenderer = embeddedContentBox();
 

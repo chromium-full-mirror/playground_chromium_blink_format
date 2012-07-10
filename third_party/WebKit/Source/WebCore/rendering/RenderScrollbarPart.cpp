@@ -74,12 +74,13 @@ void RenderScrollbarPart::layoutVerticalPart() {
   }
 }
 
-static int calcScrollbarThicknessUsing(const Length& length,
+static int calcScrollbarThicknessUsing(SizeType sizeType,
+                                       const Length& length,
                                        int containingLength,
                                        RenderView* renderView) {
-  if (length.isIntrinsicOrAuto())
-    return ScrollbarTheme::theme()->scrollbarThickness();
-  return minimumValueForLength(length, containingLength, renderView);
+  if (!length.isIntrinsicOrAuto() || (sizeType == MinSize && length.isAuto()))
+    return minimumValueForLength(length, containingLength, renderView);
+  return ScrollbarTheme::theme()->scrollbarThickness();
 }
 
 void RenderScrollbarPart::computeScrollbarWidth() {
@@ -89,13 +90,13 @@ void RenderScrollbarPart::computeScrollbarWidth() {
   int visibleSize = m_scrollbar->owningRenderer()->width() -
                     m_scrollbar->owningRenderer()->borderLeft() -
                     m_scrollbar->owningRenderer()->borderRight();
-  int w =
-      calcScrollbarThicknessUsing(style()->width(), visibleSize, renderView);
-  int minWidth =
-      calcScrollbarThicknessUsing(style()->minWidth(), visibleSize, renderView);
+  int w = calcScrollbarThicknessUsing(MainOrPreferredSize, style()->width(),
+                                      visibleSize, renderView);
+  int minWidth = calcScrollbarThicknessUsing(MinSize, style()->minWidth(),
+                                             visibleSize, renderView);
   int maxWidth = style()->maxWidth().isUndefined()
                      ? w
-                     : calcScrollbarThicknessUsing(style()->maxWidth(),
+                     : calcScrollbarThicknessUsing(MaxSize, style()->maxWidth(),
                                                    visibleSize, renderView);
   setWidth(max(minWidth, min(maxWidth, w)));
 
@@ -114,14 +115,15 @@ void RenderScrollbarPart::computeScrollbarHeight() {
   int visibleSize = m_scrollbar->owningRenderer()->height() -
                     m_scrollbar->owningRenderer()->borderTop() -
                     m_scrollbar->owningRenderer()->borderBottom();
-  int h =
-      calcScrollbarThicknessUsing(style()->height(), visibleSize, renderView);
-  int minHeight = calcScrollbarThicknessUsing(style()->minHeight(), visibleSize,
-                                              renderView);
-  int maxHeight = style()->maxHeight().isUndefined()
-                      ? h
-                      : calcScrollbarThicknessUsing(style()->maxHeight(),
-                                                    visibleSize, renderView);
+  int h = calcScrollbarThicknessUsing(MainOrPreferredSize, style()->height(),
+                                      visibleSize, renderView);
+  int minHeight = calcScrollbarThicknessUsing(MinSize, style()->minHeight(),
+                                              visibleSize, renderView);
+  int maxHeight =
+      style()->maxHeight().isUndefined()
+          ? h
+          : calcScrollbarThicknessUsing(MaxSize, style()->maxHeight(),
+                                        visibleSize, renderView);
   setHeight(max(minHeight, min(maxHeight, h)));
 
   // Buttons and track pieces can all have margins along the axis of the

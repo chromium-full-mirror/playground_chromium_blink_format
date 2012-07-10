@@ -143,6 +143,8 @@ void RenderFlexibleBox::computePreferredLogicalWidths() {
   ASSERT(preferredLogicalWidthsDirty());
 
   RenderStyle* styleToUse = style();
+  // FIXME: This should probably be checking for isSpecified since you should be
+  // able to use percentage, calc or viewport relative values for width.
   if (styleToUse->logicalWidth().isFixed() &&
       styleToUse->logicalWidth().value() > 0)
     m_minPreferredLogicalWidth = m_maxPreferredLogicalWidth =
@@ -207,6 +209,8 @@ void RenderFlexibleBox::computePreferredLogicalWidths() {
   m_maxPreferredLogicalWidth += scrollbarWidth;
   m_minPreferredLogicalWidth += scrollbarWidth;
 
+  // FIXME: This should probably be checking for isSpecified since you should be
+  // able to use percentage, calc or viewport relative values for min-width.
   if (styleToUse->logicalMinWidth().isFixed() &&
       styleToUse->logicalMinWidth().value() > 0) {
     m_maxPreferredLogicalWidth = std::max(
@@ -217,6 +221,8 @@ void RenderFlexibleBox::computePreferredLogicalWidths() {
         computeContentBoxLogicalWidth(styleToUse->logicalMinWidth().value()));
   }
 
+  // FIXME: This should probably be checking for isSpecified since you should be
+  // able to use percentage, calc or viewport relative values for maxWidth.
   if (styleToUse->logicalMaxWidth().isFixed()) {
     m_maxPreferredLogicalWidth = std::min(
         m_maxPreferredLogicalWidth,
@@ -608,16 +614,16 @@ LayoutUnit RenderFlexibleBox::computeAvailableFreeSpace(
   else if (hasOverrideHeight())
     contentExtent = overrideLogicalContentHeight();
   else {
-    LayoutUnit heightResult =
-        computeContentLogicalHeightUsing(style()->logicalHeight());
+    LayoutUnit heightResult = computeContentLogicalHeightUsing(
+        MainOrPreferredSize, style()->logicalHeight());
     if (heightResult == -1)
       heightResult = preferredMainAxisExtent;
     LayoutUnit minHeight = computeContentLogicalHeightUsing(
-        style()->logicalMinHeight());  // Leave as -1 if unset.
-    LayoutUnit maxHeight =
-        style()->logicalMaxHeight().isUndefined()
-            ? heightResult
-            : computeContentLogicalHeightUsing(style()->logicalMaxHeight());
+        MinSize, style()->logicalMinHeight());  // Leave as -1 if unset.
+    LayoutUnit maxHeight = style()->logicalMaxHeight().isUndefined()
+                               ? heightResult
+                               : computeContentLogicalHeightUsing(
+                                     MaxSize, style()->logicalMaxHeight());
     if (maxHeight == -1)
       maxHeight = heightResult;
     heightResult = std::min(maxHeight, heightResult);
@@ -819,12 +825,12 @@ LayoutUnit RenderFlexibleBox::lineBreakLength() {
   if (!isColumnFlow())
     return mainAxisContentExtent();
 
-  LayoutUnit height =
-      computeContentLogicalHeightUsing(style()->logicalHeight());
+  LayoutUnit height = computeContentLogicalHeightUsing(
+      MainOrPreferredSize, style()->logicalHeight());
   if (height == -1)
     height = MAX_LAYOUT_UNIT;
   LayoutUnit maxHeight =
-      computeContentLogicalHeightUsing(style()->logicalMaxHeight());
+      computeContentLogicalHeightUsing(MaxSize, style()->logicalMaxHeight());
   if (maxHeight != -1)
     height = std::min(height, maxHeight);
   return height;
@@ -846,6 +852,7 @@ LayoutUnit RenderFlexibleBox::adjustChildSizeForMinAndMax(
       childSize >
           valueForLength(max, flexboxAvailableContentExtent, renderView))
     childSize = valueForLength(max, flexboxAvailableContentExtent, renderView);
+  // FIXME: Treat auto min values as min-content.
   if (min.isSpecified() &&
       childSize <
           valueForLength(min, flexboxAvailableContentExtent, renderView))

@@ -33,7 +33,7 @@ class RenderBoxRegionInfo;
 class RenderRegion;
 struct PaintInfo;
 
-enum LogicalWidthType { LogicalWidth, MinLogicalWidth, MaxLogicalWidth };
+enum SizeType { MainOrPreferredSize, MinSize, MaxSize };
 
 enum OverlayScrollbarSizeRelevancy {
   IgnoreOverlayScrollbarSize,
@@ -503,7 +503,7 @@ class RenderBox : public RenderBoxModelObject {
   // filling the width
   // of a containing block).  HTML4 buttons, <select>s, <input>s, legends, and
   // floating/compact elements do this.
-  bool sizesLogicalWidthToFitContent(LogicalWidthType) const;
+  bool sizesLogicalWidthToFitContent(SizeType) const;
   virtual bool stretchesToMinIntrinsicLogicalWidth() const { return false; }
 
   LayoutUnit shrinkLogicalWidthToAvoidFloats(
@@ -514,18 +514,18 @@ class RenderBox : public RenderBoxModelObject {
       LayoutUnit offsetFromLogicalTopOfFirstPage);
 
   LayoutUnit computeLogicalWidthInRegionUsing(
-      LogicalWidthType,
+      SizeType,
       LayoutUnit availableLogicalWidth,
       const RenderBlock* containingBlock,
       RenderRegion*,
       LayoutUnit offsetFromLogicalTopOfFirstPage);
-  LayoutUnit computeLogicalHeightUsing(const Length& height);
-  LayoutUnit computeContentLogicalHeightUsing(const Length& height);
-  LayoutUnit computeReplacedLogicalWidthUsing(Length width) const;
+  LayoutUnit computeLogicalHeightUsing(SizeType, const Length& height);
+  LayoutUnit computeContentLogicalHeightUsing(SizeType, const Length& height);
+  LayoutUnit computeReplacedLogicalWidthUsing(SizeType, Length width) const;
   LayoutUnit computeReplacedLogicalWidthRespectingMinMaxWidth(
       LayoutUnit logicalWidth,
       bool includeMaxWidth = true) const;
-  LayoutUnit computeReplacedLogicalHeightUsing(Length height) const;
+  LayoutUnit computeReplacedLogicalHeightUsing(SizeType, Length height) const;
   LayoutUnit computeReplacedLogicalHeightRespectingMinMaxHeight(
       LayoutUnit logicalHeight) const;
 
@@ -835,6 +835,7 @@ class RenderBox : public RenderBoxModelObject {
 
   void computePositionedLogicalHeight();
   void computePositionedLogicalWidthUsing(
+      SizeType,
       Length logicalWidth,
       const RenderBoxModelObject* containerBlock,
       TextDirection containerDirection,
@@ -849,6 +850,7 @@ class RenderBox : public RenderBoxModelObject {
       LayoutUnit& marginLogicalRightValue,
       LayoutUnit& logicalLeftPos);
   void computePositionedLogicalHeightUsing(
+      SizeType,
       Length logicalHeight,
       const RenderBoxModelObject* containerBlock,
       LayoutUnit containerLogicalHeight,
