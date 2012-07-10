@@ -674,7 +674,7 @@ inline void Element::setAttributeInternal(
     old->setValue(value);
 
   if (inUpdateStyleAttribute == NotInUpdateStyleAttribute)
-    didModifyAttribute(*old);
+    didModifyAttribute(Attribute(old->name(), old->value()));
 }
 
 void Element::attributeChanged(const Attribute& attribute) {
