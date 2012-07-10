@@ -42,11 +42,6 @@ class IDBIndexBackendProxy : public WebCore::IDBIndexBackendInterface {
   static PassRefPtr<IDBIndexBackendInterface> create(PassOwnPtr<WebIDBIndex>);
   virtual ~IDBIndexBackendProxy();
 
-  virtual String name();
-  virtual WebCore::IDBKeyPath keyPath();
-  virtual bool unique();
-  virtual bool multiEntry();
-
   virtual void openCursor(PassRefPtr<WebCore::IDBKeyRange>,
                           unsigned short direction,
                           PassRefPtr<WebCore::IDBCallbacks>,

@@ -56,22 +56,6 @@ IDBObjectStoreBackendProxy::IDBObjectStoreBackendProxy(
 
 IDBObjectStoreBackendProxy::~IDBObjectStoreBackendProxy() {}
 
-String IDBObjectStoreBackendProxy::name() const {
-  return m_webIDBObjectStore->name();
-}
-
-IDBKeyPath IDBObjectStoreBackendProxy::keyPath() const {
-  return m_webIDBObjectStore->keyPath();
-}
-
-PassRefPtr<DOMStringList> IDBObjectStoreBackendProxy::indexNames() const {
-  return m_webIDBObjectStore->indexNames();
-}
-
-bool IDBObjectStoreBackendProxy::autoIncrement() const {
-  return m_webIDBObjectStore->autoIncrement();
-}
-
 void IDBObjectStoreBackendProxy::get(
     PassRefPtr<IDBKeyRange> keyRange,
     PassRefPtr<IDBCallbacks> callbacks,

@@ -44,9 +44,6 @@ class IDBDatabaseBackendProxy : public WebCore::IDBDatabaseBackendInterface {
   virtual ~IDBDatabaseBackendProxy();
 
   virtual WebCore::IDBDatabaseMetadata metadata() const;
-  virtual String name() const;
-  virtual String version() const;
-  virtual PassRefPtr<WebCore::DOMStringList> objectStoreNames() const;
 
   virtual PassRefPtr<WebCore::IDBObjectStoreBackendInterface> createObjectStore(
       const String& name,

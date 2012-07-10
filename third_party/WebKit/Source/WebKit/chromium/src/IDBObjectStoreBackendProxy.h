@@ -45,11 +45,6 @@ class IDBObjectStoreBackendProxy
       PassOwnPtr<WebIDBObjectStore>);
   virtual ~IDBObjectStoreBackendProxy();
 
-  virtual String name() const;
-  virtual WebCore::IDBKeyPath keyPath() const;
-  virtual PassRefPtr<WebCore::DOMStringList> indexNames() const;
-  virtual bool autoIncrement() const;
-
   virtual void get(PassRefPtr<WebCore::IDBKeyRange>,
                    PassRefPtr<WebCore::IDBCallbacks>,
                    WebCore::IDBTransactionBackendInterface*,
