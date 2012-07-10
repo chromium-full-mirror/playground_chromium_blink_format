@@ -297,13 +297,11 @@ class CCLayerTreeHost : public RateLimiterClient {
 
   void initializeLayerRenderer();
 
-  enum PaintType { PaintVisible, PaintIdle };
   static void update(LayerChromium*,
-                     PaintType,
                      CCTextureUpdater&,
                      const CCOcclusionTracker*);
-  void paintLayerContents(const LayerList&, PaintType, CCTextureUpdater&);
-  void paintMasksForRenderSurface(LayerChromium*, PaintType, CCTextureUpdater&);
+  bool paintLayerContents(const LayerList&, CCTextureUpdater&);
+  bool paintMasksForRenderSurface(LayerChromium*, CCTextureUpdater&);
 
   void updateLayers(LayerChromium*, CCTextureUpdater&);
 
@@ -348,7 +346,8 @@ class CCLayerTreeHost : public RateLimiterClient {
 
   float m_pageScaleFactor;
   float m_minPageScaleFactor, m_maxPageScaleFactor;
-  bool m_triggerIdlePaints;
+  bool m_triggerIdleUpdates;
+
   SkColor m_backgroundColor;
   bool m_hasTransparentBackground;
 
