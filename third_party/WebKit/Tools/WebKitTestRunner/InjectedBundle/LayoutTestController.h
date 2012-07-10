@@ -84,11 +84,6 @@ class LayoutTestController : public JSWrappable {
   void dumpTitleChanges() { m_dumpTitleChanges = true; }
   void dumpFullScreenCallbacks() { m_dumpFullScreenCallbacks = true; }
   void dumpFrameLoadCallbacks() { setShouldDumpFrameLoadCallbacks(true); }
-  void dumpConfigurationForViewport(int deviceDPI,
-                                    int deviceWidth,
-                                    int deviceHeight,
-                                    int availableWidth,
-                                    int availableHeight);
   void dumpProgressFinishedCallback() {
     setShouldDumpProgressFinishedCallback(true);
   }
