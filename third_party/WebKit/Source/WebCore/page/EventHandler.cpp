@@ -2019,9 +2019,14 @@ bool EventHandler::handleMouseReleaseEvent(
       dispatchMouseEvent(eventNames().mouseupEvent, targetNode(mev), true,
                          m_clickCount, mouseEvent, false);
 
+  Node* clickTarget = targetNode(mev);
+  if (clickTarget)
+    clickTarget = clickTarget->shadowAncestorNode();
+  Node* adjustedClickNode = m_clickNode ? m_clickNode->shadowAncestorNode() : 0;
+
   bool swallowClickEvent =
       m_clickCount > 0 && mouseEvent.button() != RightButton &&
-      targetNode(mev) == m_clickNode &&
+      clickTarget == adjustedClickNode &&
       dispatchMouseEvent(eventNames().clickEvent, targetNode(mev), true,
                          m_clickCount, mouseEvent, true);
 
