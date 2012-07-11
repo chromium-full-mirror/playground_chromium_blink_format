@@ -99,7 +99,7 @@ PassRefPtr<DocumentFragment> Pasteboard::documentFragment(
       wxTheClipboard->GetData(data);
       chosePlainText = false;
       fragment = createFragmentFromMarkup(frame->document(), data.GetHTML(), "",
-                                          FragmentScriptingNotAllowed);
+                                          DisallowScriptingContent);
     } else
 #endif
     {
