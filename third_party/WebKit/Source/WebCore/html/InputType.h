@@ -61,6 +61,7 @@ class Node;
 class RenderArena;
 class RenderObject;
 class RenderStyle;
+class TouchEvent;
 class WheelEvent;
 
 typedef int ExceptionCode;
@@ -204,6 +205,9 @@ class InputType {
   virtual void handleKeyupEvent(KeyboardEvent*);
   virtual void handleBeforeTextInsertedEvent(BeforeTextInsertedEvent*);
   virtual void handleWheelEvent(WheelEvent*);
+#if ENABLE(TOUCH_EVENTS)
+  virtual void handleTouchEvent(TouchEvent*);
+#endif
   virtual void forwardEvent(Event*);
   // Helpers for event handlers.
   virtual bool shouldSubmitImplicitly(Event*);
@@ -216,6 +220,9 @@ class InputType {
   virtual void accessKeyAction(bool sendMouseEvents);
   virtual bool canBeSuccessfulSubmitButton();
   virtual void subtreeHasChanged();
+#if ENABLE(TOUCH_EVENTS)
+  virtual bool hasTouchEventHandler() const;
+#endif
 
   // Shadow tree handling
 
