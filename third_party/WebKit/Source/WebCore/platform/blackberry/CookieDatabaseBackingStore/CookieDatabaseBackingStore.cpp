@@ -237,6 +237,8 @@ void CookieDatabaseBackingStore::invokeOpen(const String& cookieJar) {
   // This table schema is compliant with Mozilla's.
   createTableQuery += " (" + databaseFields + ", " + primaryKeyFields + ");";
 
+  m_db.setBusyTimeout(1000);
+
   if (!m_db.executeCommand(createTableQuery)) {
     LOG_ERROR(
         "Could not create the table to store the cookies into. No cookie will "
@@ -374,7 +376,8 @@ void CookieDatabaseBackingStore::getCookiesFromDatabase(
       &CookieDatabaseBackingStore::invokeGetCookiesWithLimit, &replyBuffer,
       this, limit));
   Vector<ParsedCookie*>* cookies = replyBuffer.pointer();
-  stackOfCookies.swap(*cookies);
+  if (cookies)
+    stackOfCookies.swap(*cookies);
   delete cookies;
 }
 
