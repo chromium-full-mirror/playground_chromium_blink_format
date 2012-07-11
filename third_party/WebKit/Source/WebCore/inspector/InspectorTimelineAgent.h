@@ -190,7 +190,7 @@ class InspectorTimelineAgent
                          bool captureCallStack,
                          Frame*,
                          bool hasOrphanDetails = false);
-  void setHeapSizeStatistic(InspectorObject* record);
+  void setHeapSizeStatistics(InspectorObject* record);
 
   void didCompleteCurrentRecord(const String& type);
   void commitFrameRecord();
