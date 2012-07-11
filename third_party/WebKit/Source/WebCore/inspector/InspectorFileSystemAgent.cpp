@@ -41,7 +41,6 @@
 #include "DirectoryReader.h"
 #include "Document.h"
 #include "EntriesCallback.h"
-#include "Entry.h"
 #include "EntryArray.h"
 #include "EntryCallback.h"
 #include "ErrorCallback.h"
@@ -142,16 +141,16 @@ class CallbackDispatcherFactory {
   }
 };
 
-class GetFileSystemRootTask : public RefCounted<GetFileSystemRootTask> {
-  WTF_MAKE_NONCOPYABLE(GetFileSystemRootTask);
+class FileSystemRootRequest : public RefCounted<FileSystemRootRequest> {
+  WTF_MAKE_NONCOPYABLE(FileSystemRootRequest);
 
  public:
-  static PassRefPtr<GetFileSystemRootTask> create(
+  static PassRefPtr<FileSystemRootRequest> create(
       PassRefPtr<FrontendProvider> frontendProvider,
       int requestId,
-      const String& type) {
+      FileSystemType type) {
     return adoptRef(
-        new GetFileSystemRootTask(frontendProvider, requestId, type));
+        new FileSystemRootRequest(frontendProvider, requestId, type));
   }
 
   void start(ScriptExecutionContext*);
@@ -169,70 +168,61 @@ class GetFileSystemRootTask : public RefCounted<GetFileSystemRootTask> {
     m_frontendProvider = 0;
   }
 
-  GetFileSystemRootTask(PassRefPtr<FrontendProvider> frontendProvider,
+  FileSystemRootRequest(PassRefPtr<FrontendProvider> frontendProvider,
                         int requestId,
-                        const String& type)
+                        FileSystemType type)
       : m_frontendProvider(frontendProvider),
         m_requestId(requestId),
         m_type(type) {}
 
   RefPtr<FrontendProvider> m_frontendProvider;
   int m_requestId;
-  String m_type;
+  FileSystemType m_type;
 };
 
-bool GetFileSystemRootTask::didHitError(FileError* error) {
+bool FileSystemRootRequest::didHitError(FileError* error) {
   reportResult(error->code(), 0);
   return true;
 }
 
-void GetFileSystemRootTask::start(
+void FileSystemRootRequest::start(
     ScriptExecutionContext* scriptExecutionContext) {
-  FileSystemType type;
-  if (m_type == DOMFileSystemBase::persistentPathPrefix)
-    type = FileSystemTypePersistent;
-  else if (m_type == DOMFileSystemBase::temporaryPathPrefix)
-    type = FileSystemTypeTemporary;
-  else {
-    reportResult(FileError::SYNTAX_ERR, 0);
-    return;
-  }
-
   RefPtr<EntryCallback> successCallback =
       CallbackDispatcherFactory<EntryCallback>::create(
-          this, &GetFileSystemRootTask::didGetEntry);
+          this, &FileSystemRootRequest::didGetEntry);
   RefPtr<ErrorCallback> errorCallback =
       CallbackDispatcherFactory<ErrorCallback>::create(
-          this, &GetFileSystemRootTask::didHitError);
+          this, &FileSystemRootRequest::didHitError);
   OwnPtr<ResolveURICallbacks> fileSystemCallbacks = ResolveURICallbacks::create(
-      successCallback, errorCallback, scriptExecutionContext, type, "/");
+      successCallback, errorCallback, scriptExecutionContext, m_type, "/");
 
   LocalFileSystem::localFileSystem().readFileSystem(
-      scriptExecutionContext, type, fileSystemCallbacks.release());
+      scriptExecutionContext, m_type, fileSystemCallbacks.release());
 }
 
-bool GetFileSystemRootTask::didGetEntry(Entry* entry) {
-  RefPtr<TypeBuilder::FileSystem::Entry> result(
+bool FileSystemRootRequest::didGetEntry(Entry* entry) {
+  RefPtr<TypeBuilder::FileSystem::Entry> result =
       TypeBuilder::FileSystem::Entry::create()
           .setUrl(entry->toURL())
           .setName("/")
-          .setIsDirectory(true));
+          .setIsDirectory(true);
   reportResult(static_cast<FileError::ErrorCode>(0), result);
   return true;
 }
 
-class ReadDirectoryTask : public RefCounted<ReadDirectoryTask> {
-  WTF_MAKE_NONCOPYABLE(ReadDirectoryTask);
+class DirectoryContentRequest : public RefCounted<DirectoryContentRequest> {
+  WTF_MAKE_NONCOPYABLE(DirectoryContentRequest);
 
  public:
-  static PassRefPtr<ReadDirectoryTask> create(
+  static PassRefPtr<DirectoryContentRequest> create(
       PassRefPtr<FrontendProvider> frontendProvider,
       int requestId,
       const String& url) {
-    return adoptRef(new ReadDirectoryTask(frontendProvider, requestId, url));
+    return adoptRef(
+        new DirectoryContentRequest(frontendProvider, requestId, url));
   }
 
-  virtual ~ReadDirectoryTask() { reportResult(FileError::ABORT_ERR, 0); }
+  virtual ~DirectoryContentRequest() { reportResult(FileError::ABORT_ERR, 0); }
 
   void start(ScriptExecutionContext*);
 
@@ -254,9 +244,9 @@ class ReadDirectoryTask : public RefCounted<ReadDirectoryTask> {
     m_frontendProvider = 0;
   }
 
-  ReadDirectoryTask(PassRefPtr<FrontendProvider> frontendProvider,
-                    int requestId,
-                    const String& url)
+  DirectoryContentRequest(PassRefPtr<FrontendProvider> frontendProvider,
+                          int requestId,
+                          const String& url)
       : m_frontendProvider(frontendProvider),
         m_requestId(requestId),
         m_url(ParsedURLString, url) {}
@@ -270,7 +260,8 @@ class ReadDirectoryTask : public RefCounted<ReadDirectoryTask> {
   RefPtr<DirectoryReader> m_directoryReader;
 };
 
-void ReadDirectoryTask::start(ScriptExecutionContext* scriptExecutionContext) {
+void DirectoryContentRequest::start(
+    ScriptExecutionContext* scriptExecutionContext) {
   ASSERT(scriptExecutionContext);
 
   FileSystemType type;
@@ -282,10 +273,10 @@ void ReadDirectoryTask::start(ScriptExecutionContext* scriptExecutionContext) {
 
   RefPtr<EntryCallback> successCallback =
       CallbackDispatcherFactory<EntryCallback>::create(
-          this, &ReadDirectoryTask::didGetEntry);
+          this, &DirectoryContentRequest::didGetEntry);
   RefPtr<ErrorCallback> errorCallback =
       CallbackDispatcherFactory<ErrorCallback>::create(
-          this, &ReadDirectoryTask::didHitError);
+          this, &DirectoryContentRequest::didHitError);
   OwnPtr<ResolveURICallbacks> fileSystemCallbacks = ResolveURICallbacks::create(
       successCallback, errorCallback, scriptExecutionContext, type, path);
 
@@ -293,7 +284,7 @@ void ReadDirectoryTask::start(ScriptExecutionContext* scriptExecutionContext) {
       scriptExecutionContext, type, fileSystemCallbacks.release());
 }
 
-bool ReadDirectoryTask::didGetEntry(Entry* entry) {
+bool DirectoryContentRequest::didGetEntry(Entry* entry) {
   if (!entry->isDirectory()) {
     reportResult(FileError::TYPE_MISMATCH_ERR, 0);
     return true;
@@ -305,7 +296,7 @@ bool ReadDirectoryTask::didGetEntry(Entry* entry) {
   return true;
 }
 
-void ReadDirectoryTask::readDirectoryEntries() {
+void DirectoryContentRequest::readDirectoryEntries() {
   if (!m_directoryReader->filesystem()->scriptExecutionContext()) {
     reportResult(FileError::ABORT_ERR, 0);
     return;
@@ -313,14 +304,14 @@ void ReadDirectoryTask::readDirectoryEntries() {
 
   RefPtr<EntriesCallback> successCallback =
       CallbackDispatcherFactory<EntriesCallback>::create(
-          this, &ReadDirectoryTask::didReadDirectoryEntries);
+          this, &DirectoryContentRequest::didReadDirectoryEntries);
   RefPtr<ErrorCallback> errorCallback =
       CallbackDispatcherFactory<ErrorCallback>::create(
-          this, &ReadDirectoryTask::didHitError);
+          this, &DirectoryContentRequest::didHitError);
   m_directoryReader->readEntries(successCallback, errorCallback);
 }
 
-bool ReadDirectoryTask::didReadDirectoryEntries(EntryArray* entries) {
+bool DirectoryContentRequest::didReadDirectoryEntries(EntryArray* entries) {
   if (!entries->length()) {
     reportResult(static_cast<FileError::ErrorCode>(0), m_entries);
     return true;
@@ -364,18 +355,18 @@ bool ReadDirectoryTask::didReadDirectoryEntries(EntryArray* entries) {
   return true;
 }
 
-class GetMetadataTask : public RefCounted<GetMetadataTask> {
-  WTF_MAKE_NONCOPYABLE(GetMetadataTask);
+class MetadataRequest : public RefCounted<MetadataRequest> {
+  WTF_MAKE_NONCOPYABLE(MetadataRequest);
 
  public:
-  static PassRefPtr<GetMetadataTask> create(
+  static PassRefPtr<MetadataRequest> create(
       PassRefPtr<FrontendProvider> frontendProvider,
       int requestId,
       const String& url) {
-    return adoptRef(new GetMetadataTask(frontendProvider, requestId, url));
+    return adoptRef(new MetadataRequest(frontendProvider, requestId, url));
   }
 
-  virtual ~GetMetadataTask() { reportResult(FileError::ABORT_ERR, 0); }
+  virtual ~MetadataRequest() { reportResult(FileError::ABORT_ERR, 0); }
 
   bool didHitError(FileError* error) {
     reportResult(error->code(), 0);
@@ -396,7 +387,7 @@ class GetMetadataTask : public RefCounted<GetMetadataTask> {
   }
 
  private:
-  GetMetadataTask(PassRefPtr<FrontendProvider> frontendProvider,
+  MetadataRequest(PassRefPtr<FrontendProvider> frontendProvider,
                   int requestId,
                   const String& url)
       : m_frontendProvider(frontendProvider),
@@ -410,16 +401,16 @@ class GetMetadataTask : public RefCounted<GetMetadataTask> {
   bool m_isDirectory;
 };
 
-void GetMetadataTask::start(ScriptExecutionContext* scriptExecutionContext) {
+void MetadataRequest::start(ScriptExecutionContext* scriptExecutionContext) {
   FileSystemType type;
   DOMFileSystemBase::crackFileSystemURL(m_url, type, m_path);
 
   RefPtr<EntryCallback> successCallback =
       CallbackDispatcherFactory<EntryCallback>::create(
-          this, &GetMetadataTask::didGetEntry);
+          this, &MetadataRequest::didGetEntry);
   RefPtr<ErrorCallback> errorCallback =
       CallbackDispatcherFactory<ErrorCallback>::create(
-          this, &GetMetadataTask::didHitError);
+          this, &MetadataRequest::didHitError);
 
   OwnPtr<ResolveURICallbacks> fileSystemCallbacks = ResolveURICallbacks::create(
       successCallback, errorCallback, scriptExecutionContext, type, m_path);
@@ -427,7 +418,7 @@ void GetMetadataTask::start(ScriptExecutionContext* scriptExecutionContext) {
       scriptExecutionContext, type, fileSystemCallbacks.release());
 }
 
-bool GetMetadataTask::didGetEntry(Entry* entry) {
+bool MetadataRequest::didGetEntry(Entry* entry) {
   if (!entry->filesystem()->scriptExecutionContext()) {
     reportResult(FileError::ABORT_ERR, 0);
     return true;
@@ -435,16 +426,16 @@ bool GetMetadataTask::didGetEntry(Entry* entry) {
 
   RefPtr<MetadataCallback> successCallback =
       CallbackDispatcherFactory<MetadataCallback>::create(
-          this, &GetMetadataTask::didGetMetadata);
+          this, &MetadataRequest::didGetMetadata);
   RefPtr<ErrorCallback> errorCallback =
       CallbackDispatcherFactory<ErrorCallback>::create(
-          this, &GetMetadataTask::didHitError);
+          this, &MetadataRequest::didHitError);
   entry->getMetadata(successCallback, errorCallback);
   m_isDirectory = entry->isDirectory();
   return true;
 }
 
-bool GetMetadataTask::didGetMetadata(Metadata* metadata) {
+bool MetadataRequest::didGetMetadata(Metadata* metadata) {
   using TypeBuilder::FileSystem::Metadata;
   RefPtr<Metadata> result =
       Metadata::create()
@@ -454,11 +445,11 @@ bool GetMetadataTask::didGetMetadata(Metadata* metadata) {
   return true;
 }
 
-class ReadFileTask : public EventListener {
-  WTF_MAKE_NONCOPYABLE(ReadFileTask);
+class FileContentRequest : public EventListener {
+  WTF_MAKE_NONCOPYABLE(FileContentRequest);
 
  public:
-  static PassRefPtr<ReadFileTask> create(
+  static PassRefPtr<FileContentRequest> create(
       PassRefPtr<FrontendProvider> frontendProvider,
       int requestId,
       const String& url,
@@ -466,11 +457,11 @@ class ReadFileTask : public EventListener {
       long long start,
       long long end,
       const String& charset) {
-    return adoptRef(new ReadFileTask(frontendProvider, requestId, url,
-                                     readAsText, start, end, charset));
+    return adoptRef(new FileContentRequest(frontendProvider, requestId, url,
+                                           readAsText, start, end, charset));
   }
 
-  virtual ~ReadFileTask() { reportResult(FileError::ABORT_ERR, 0, 0); }
+  virtual ~FileContentRequest() { reportResult(FileError::ABORT_ERR, 0, 0); }
 
   void start(ScriptExecutionContext*);
 
@@ -505,13 +496,13 @@ class ReadFileTask : public EventListener {
     m_frontendProvider = 0;
   }
 
-  ReadFileTask(PassRefPtr<FrontendProvider> frontendProvider,
-               int requestId,
-               const String& url,
-               bool readAsText,
-               long long start,
-               long long end,
-               const String& charset)
+  FileContentRequest(PassRefPtr<FrontendProvider> frontendProvider,
+                     int requestId,
+                     const String& url,
+                     bool readAsText,
+                     long long start,
+                     long long end,
+                     const String& charset)
       : EventListener(EventListener::CPPEventListenerType),
         m_frontendProvider(frontendProvider),
         m_requestId(requestId),
@@ -533,7 +524,7 @@ class ReadFileTask : public EventListener {
   RefPtr<FileReader> m_reader;
 };
 
-void ReadFileTask::start(ScriptExecutionContext* scriptExecutionContext) {
+void FileContentRequest::start(ScriptExecutionContext* scriptExecutionContext) {
   ASSERT(scriptExecutionContext);
 
   FileSystemType type;
@@ -545,10 +536,10 @@ void ReadFileTask::start(ScriptExecutionContext* scriptExecutionContext) {
 
   RefPtr<EntryCallback> successCallback =
       CallbackDispatcherFactory<EntryCallback>::create(
-          this, &ReadFileTask::didGetEntry);
+          this, &FileContentRequest::didGetEntry);
   RefPtr<ErrorCallback> errorCallback =
       CallbackDispatcherFactory<ErrorCallback>::create(
-          this, &ReadFileTask::didHitError);
+          this, &FileContentRequest::didHitError);
   OwnPtr<ResolveURICallbacks> fileSystemCallbacks = ResolveURICallbacks::create(
       successCallback, errorCallback, scriptExecutionContext, type, path);
 
@@ -556,7 +547,7 @@ void ReadFileTask::start(ScriptExecutionContext* scriptExecutionContext) {
       scriptExecutionContext, type, fileSystemCallbacks.release());
 }
 
-bool ReadFileTask::didGetEntry(Entry* entry) {
+bool FileContentRequest::didGetEntry(Entry* entry) {
   if (entry->isDirectory()) {
     reportResult(FileError::TYPE_MISMATCH_ERR, 0, 0);
     return true;
@@ -569,10 +560,10 @@ bool ReadFileTask::didGetEntry(Entry* entry) {
 
   RefPtr<FileCallback> successCallback =
       CallbackDispatcherFactory<FileCallback>::create(
-          this, &ReadFileTask::didGetFile);
+          this, &FileContentRequest::didGetFile);
   RefPtr<ErrorCallback> errorCallback =
       CallbackDispatcherFactory<ErrorCallback>::create(
-          this, &ReadFileTask::didHitError);
+          this, &FileContentRequest::didHitError);
   static_cast<FileEntry*>(entry)->file(successCallback, errorCallback);
 
   m_reader = FileReader::create(entry->filesystem()->scriptExecutionContext());
@@ -581,7 +572,7 @@ bool ReadFileTask::didGetEntry(Entry* entry) {
   return true;
 }
 
-bool ReadFileTask::didGetFile(File* file) {
+bool FileContentRequest::didGetFile(File* file) {
   RefPtr<Blob> blob = file->slice(m_start, m_end);
   m_reader->setOnload(this);
   m_reader->setOnerror(this);
@@ -591,7 +582,7 @@ bool ReadFileTask::didGetFile(File* file) {
   return true;
 }
 
-void ReadFileTask::didRead() {
+void FileContentRequest::didRead() {
   RefPtr<ArrayBuffer> buffer = m_reader->arrayBufferResult();
 
   if (!m_readAsText) {
@@ -642,7 +633,7 @@ void InspectorFileSystemAgent::disable(ErrorString*) {
 
 void InspectorFileSystemAgent::requestFileSystemRoot(ErrorString* error,
                                                      const String& origin,
-                                                     const String& type,
+                                                     const String& typeString,
                                                      int* requestId) {
   if (!m_enabled || !m_frontendProvider) {
     *error = "FileSystem agent is not enabled";
@@ -650,15 +641,25 @@ void InspectorFileSystemAgent::requestFileSystemRoot(ErrorString* error,
   }
   ASSERT(m_frontendProvider->frontend());
 
+  ScriptExecutionContext* scriptExecutionContext =
+      assertScriptExecutionContextForOrigin(
+          error, SecurityOrigin::createFromString(origin).get());
+  if (!scriptExecutionContext)
+    return;
+
+  FileSystemType type;
+  if (typeString == DOMFileSystemBase::persistentPathPrefix)
+    type = FileSystemTypePersistent;
+  else if (typeString == DOMFileSystemBase::temporaryPathPrefix)
+    type = FileSystemTypeTemporary;
+  else {
+    *error = "Invalid FileSystem type";
+    return;
+  }
+
   *requestId = m_nextRequestId++;
-  if (ScriptExecutionContext* scriptExecutionContext =
-          scriptExecutionContextForOrigin(
-              SecurityOrigin::createFromString(origin).get()))
-    GetFileSystemRootTask::create(m_frontendProvider, *requestId, type)
-        ->start(scriptExecutionContext);
-  else
-    m_frontendProvider->frontend()->fileSystemRootReceived(
-        *requestId, static_cast<int>(FileError::ABORT_ERR), 0);
+  FileSystemRootRequest::create(m_frontendProvider, *requestId, type)
+      ->start(scriptExecutionContext);
 }
 
 void InspectorFileSystemAgent::requestDirectoryContent(ErrorString* error,
@@ -670,16 +671,15 @@ void InspectorFileSystemAgent::requestDirectoryContent(ErrorString* error,
   }
   ASSERT(m_frontendProvider->frontend());
 
-  *requestId = m_nextRequestId++;
+  ScriptExecutionContext* scriptExecutionContext =
+      assertScriptExecutionContextForOrigin(
+          error, SecurityOrigin::createFromString(url).get());
+  if (!scriptExecutionContext)
+    return;
 
-  if (ScriptExecutionContext* scriptExecutionContext =
-          scriptExecutionContextForOrigin(
-              SecurityOrigin::createFromString(url).get()))
-    ReadDirectoryTask::create(m_frontendProvider, *requestId, url)
-        ->start(scriptExecutionContext);
-  else
-    m_frontendProvider->frontend()->directoryContentReceived(
-        *requestId, static_cast<int>(FileError::ABORT_ERR), 0);
+  *requestId = m_nextRequestId++;
+  DirectoryContentRequest::create(m_frontendProvider, *requestId, url)
+      ->start(scriptExecutionContext);
 }
 
 void InspectorFileSystemAgent::requestMetadata(ErrorString* error,
@@ -691,16 +691,15 @@ void InspectorFileSystemAgent::requestMetadata(ErrorString* error,
   }
   ASSERT(m_frontendProvider->frontend());
 
-  *requestId = m_nextRequestId++;
+  ScriptExecutionContext* scriptExecutionContext =
+      assertScriptExecutionContextForOrigin(
+          error, SecurityOrigin::createFromString(url).get());
+  if (!scriptExecutionContext)
+    return;
 
-  if (ScriptExecutionContext* scriptExecutionContext =
-          scriptExecutionContextForOrigin(
-              SecurityOrigin::createFromString(url).get()))
-    GetMetadataTask::create(m_frontendProvider, *requestId, url)
-        ->start(scriptExecutionContext);
-  else
-    m_frontendProvider->frontend()->metadataReceived(
-        *requestId, static_cast<int>(FileError::ABORT_ERR), 0);
+  *requestId = m_nextRequestId++;
+  MetadataRequest::create(m_frontendProvider, *requestId, url)
+      ->start(scriptExecutionContext);
 }
 
 void InspectorFileSystemAgent::requestFileContent(ErrorString* error,
@@ -716,19 +715,20 @@ void InspectorFileSystemAgent::requestFileContent(ErrorString* error,
   }
   ASSERT(m_frontendProvider->frontend());
 
+  ScriptExecutionContext* scriptExecutionContext =
+      assertScriptExecutionContextForOrigin(
+          error, SecurityOrigin::createFromString(url).get());
+  if (!scriptExecutionContext)
+    return;
+
   *requestId = m_nextRequestId++;
 
-  if (ScriptExecutionContext* scriptExecutionContext =
-          scriptExecutionContextForOrigin(
-              SecurityOrigin::createFromString(url).get()))
-    ReadFileTask::create(m_frontendProvider, *requestId, url, readAsText,
-                         start ? *start : 0,
-                         end ? *end : std::numeric_limits<long long>::max(),
-                         charset ? *charset : "")
-        ->start(scriptExecutionContext);
-  else
-    m_frontendProvider->frontend()->fileContentReceived(
-        *requestId, static_cast<int>(FileError::ABORT_ERR), 0, 0);
+  long long startPosition = start ? *start : 0;
+  long long endPosition = end ? *end : std::numeric_limits<long long>::max();
+  FileContentRequest::create(m_frontendProvider, *requestId, url, readAsText,
+                             startPosition, endPosition,
+                             charset ? *charset : "")
+      ->start(scriptExecutionContext);
 }
 
 void InspectorFileSystemAgent::setFrontend(InspectorFrontend* frontend) {
@@ -766,7 +766,8 @@ InspectorFileSystemAgent::InspectorFileSystemAgent(
 }
 
 ScriptExecutionContext*
-InspectorFileSystemAgent::scriptExecutionContextForOrigin(
+InspectorFileSystemAgent::assertScriptExecutionContextForOrigin(
+    ErrorString* error,
     SecurityOrigin* origin) {
   for (Frame* frame = m_pageAgent->mainFrame(); frame;
        frame = frame->tree()->traverseNext()) {
@@ -774,6 +775,8 @@ InspectorFileSystemAgent::scriptExecutionContextForOrigin(
         frame->document()->securityOrigin()->isSameSchemeHostPort(origin))
       return frame->document();
   }
+
+  *error = "No frame is available for the request";
   return 0;
 }
 
