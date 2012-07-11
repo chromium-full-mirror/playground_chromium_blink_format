@@ -47,9 +47,7 @@ NSDate* WKGetNSURLResponseLastModifiedDate(NSURLResponse* response);
 NSTimeInterval WKGetNSURLResponseFreshnessLifetime(NSURLResponse* response);
 NSString* WKCopyNSURLResponseStatusLine(NSURLResponse* response);
 
-#if MAC_OS_X_VERSION_MIN_REQUIRED >= 1060
 CFArrayRef WKCopyNSURLResponseCertificateChain(NSURLResponse* response);
-#endif
 
 CFStringEncoding WKGetWebDefaultCFStringEncoding(void);
 
@@ -103,7 +101,6 @@ void WKUnregisterUniqueIdForElement(id element);
 BOOL WKShouldBlockPlugin(NSString* bundleIdentifier,
                          NSString* bundleVersionString);
 
-#if MAC_OS_X_VERSION_MIN_REQUIRED >= 1060
 // Remote Accessibility API.
 void WKAXRegisterRemoteApp(void);
 void WKAXInitializeElementWithPresenterPid(id, pid_t);
@@ -112,7 +109,6 @@ id WKAXRemoteElementForToken(NSData*);
 void WKAXSetWindowForRemoteElement(id remoteWindow, id remoteElement);
 void WKAXRegisterRemoteProcess(bool registerProcess, pid_t);
 pid_t WKAXRemoteProcessIdentifier(id remoteElement);
-#endif
 
 void WKSetUpFontCache(void);
 
@@ -282,7 +278,7 @@ NSURL* WKQTMovieResolvedURL(QTMovie* movie);
 
 CFStringRef WKCopyFoundationCacheDirectory(void);
 
-#if MAC_OS_X_VERSION_MIN_REQUIRED <= 1060
+#if MAC_OS_X_VERSION_MIN_REQUIRED == 1060
 typedef struct __CFURLStorageSession* CFURLStorageSessionRef;
 #else
 typedef const struct __CFURLStorageSession* CFURLStorageSessionRef;
@@ -394,7 +390,6 @@ NSArray* WKQTGetSitesInMediaDownloadCache();
 void WKQTClearMediaDownloadCacheForSite(NSString* site);
 void WKQTClearMediaDownloadCache();
 
-#if MAC_OS_X_VERSION_MIN_REQUIRED >= 1060
 mach_port_t WKInitializeRenderServer(void);
 
 @class CALayer;
@@ -463,7 +458,6 @@ CFRunLoopSourceRef WKCreateMIGServerSource(mig_subsystem_t subsystem,
 
 NSUInteger WKGetInputPanelWindowStyle(void);
 UInt8 WKGetNSEventKeyChar(NSEvent*);
-#endif  // MAC_OS_X_VERSION_MIN_REQUIRED >= 1060
 
 @class CAPropertyAnimation;
 void WKSetCAAnimationValueFunction(CAPropertyAnimation*, NSString* function);
@@ -484,7 +478,7 @@ void WKSetCONNECTProxyAuthorizationForStream(
 CFHTTPMessageRef WKCopyCONNECTProxyResponse(CFReadStreamRef,
                                             CFURLRef responseURL);
 
-#if MAC_OS_X_VERSION_MIN_REQUIRED <= 1060
+#if MAC_OS_X_VERSION_MIN_REQUIRED == 1060
 typedef enum {
   WKEventPhaseNone = 0,
   WKEventPhaseBegan = 1,
@@ -500,7 +494,6 @@ void WKWindowSetScaledFrame(NSWindow* window,
                             NSRect scaleFrame,
                             NSRect nonScaledFrame);
 
-#if MAC_OS_X_VERSION_MIN_REQUIRED >= 1060
 void WKSyncSurfaceToView(NSView* view);
 
 void WKEnableSettingCursorWhenInBackground(void);
@@ -523,9 +516,7 @@ NSURLResponse* WKNSURLResponseFromSerializableRepresentation(
 ScriptCode WKGetScriptCodeFromCurrentKeyboardInputSource(void);
 #endif
 
-#endif
-
-#if MAC_OS_X_VERSION_MIN_REQUIRED <= 1060
+#if MAC_OS_X_VERSION_MIN_REQUIRED == 1060
 CFIndex WKGetHyphenationLocationBeforeIndex(CFStringRef string, CFIndex index);
 #endif
 
