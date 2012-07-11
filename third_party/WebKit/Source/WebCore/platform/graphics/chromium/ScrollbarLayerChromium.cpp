@@ -276,7 +276,7 @@ void ScrollbarLayerChromium::updatePart(LayerTextureUpdater* painter,
   texture->prepareRect(rect);
 
   IntRect destRect(IntPoint(), rect.size());
-  updater.appendUpdate(texture, rect, destRect);
+  updater.appendFullUpdate(texture, rect, destRect);
 }
 
 void ScrollbarLayerChromium::setTexturePriorities(const CCPriorityCalculator&) {

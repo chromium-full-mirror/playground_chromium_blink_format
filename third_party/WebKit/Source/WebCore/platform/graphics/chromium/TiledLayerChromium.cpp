@@ -549,7 +549,7 @@ void TiledLayerChromium::updateTiles(bool idle,
       if (tile->partialUpdate)
         updater.appendPartialUpdate(tile->texture(), sourceRect, destRect);
       else
-        updater.appendUpdate(tile->texture(), sourceRect, destRect);
+        updater.appendFullUpdate(tile->texture(), sourceRect, destRect);
     }
   }
 }
