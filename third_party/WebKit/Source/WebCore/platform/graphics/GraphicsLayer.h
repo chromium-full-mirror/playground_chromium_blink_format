@@ -541,6 +541,7 @@ class GraphicsLayer {
   bool m_maintainsPixelAlignment : 1;
   bool m_appliesPageScale : 1;  // Set for the layer which has the page scale
                                 // applied to it.
+  bool m_usingTileCache : 1;
 
   GraphicsLayerPaintingPhase m_paintingPhase;
   CompositingCoordinatesOrientation
