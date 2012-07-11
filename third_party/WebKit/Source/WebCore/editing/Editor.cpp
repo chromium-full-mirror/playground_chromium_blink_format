@@ -2297,7 +2297,7 @@ void Editor::markAndReplaceFor(PassRefPtr<SpellCheckRequest> request,
           selectionOffset > resultLocation + resultLength + 1)
         continue;
 
-      if (!(shouldPerformReplacement || shouldShowCorrectionPanel ||
+      if (!(shouldPerformReplacement || shouldCheckForCorrection ||
             shouldMarkLink) ||
           !doReplacement)
         continue;
@@ -2438,8 +2438,11 @@ void Editor::markMisspellingsAndBadGrammar(
   if (unifiedTextCheckerEnabled()) {
     if (!isContinuousSpellCheckingEnabled())
       return;
-    TextCheckingTypeMask textCheckingOptions =
-        TextCheckingTypeSpelling | TextCheckingTypeCorrection;
+
+    // markMisspellingsAndBadGrammar() is triggered by selection change, in
+    // which case we check spelling and grammar, but don't autocorrect
+    // misspellings.
+    TextCheckingTypeMask textCheckingOptions = TextCheckingTypeSpelling;
     if (markGrammar && isGrammarCheckingEnabled())
       textCheckingOptions |= TextCheckingTypeGrammar;
     markAllMisspellingsAndBadGrammarInRanges(
