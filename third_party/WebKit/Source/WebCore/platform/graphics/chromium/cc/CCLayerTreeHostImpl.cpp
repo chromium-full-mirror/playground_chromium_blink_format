@@ -332,7 +332,7 @@ bool CCLayerTreeHostImpl::calculateRenderPasses(FrameData& frame) {
   CCOcclusionTrackerImpl occlusionTracker(enclosingIntRect(m_rootScissorRect),
                                           recordMetricsForFrame);
   occlusionTracker.setMinimumTrackingSize(
-      CCOcclusionTrackerImpl::preferredMinimumTrackingSize());
+      m_settings.minimumOcclusionTrackingSize);
 
   if (settings().showOccludingRects)
     occlusionTracker.setOccludingScreenSpaceRectsContainer(

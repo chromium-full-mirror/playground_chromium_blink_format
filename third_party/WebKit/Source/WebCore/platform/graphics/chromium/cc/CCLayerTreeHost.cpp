@@ -596,7 +596,7 @@ bool CCLayerTreeHost::paintLayerContents(
   CCOcclusionTracker occlusionTracker(IntRect(IntPoint(), deviceViewportSize()),
                                       recordMetricsForFrame);
   occlusionTracker.setMinimumTrackingSize(
-      CCOcclusionTracker::preferredMinimumTrackingSize());
+      m_settings.minimumOcclusionTrackingSize);
 
   CCLayerIteratorType end = CCLayerIteratorType::end(&renderSurfaceLayerList);
   for (CCLayerIteratorType it =
