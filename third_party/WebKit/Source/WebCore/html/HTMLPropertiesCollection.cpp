@@ -117,7 +117,7 @@ static Node* nextNodeWithProperty(Node* base, Node* node) {
              : node->traverseNextSibling(base);
 }
 
-HTMLElement* HTMLPropertiesCollection::itemAfter(
+HTMLElement* HTMLPropertiesCollection::itemInArrayAfter(
     unsigned& offsetInArray,
     HTMLElement* previousItem) const {
   while (offsetInArray < m_itemRefElements.size()) {
