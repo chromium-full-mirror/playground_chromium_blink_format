@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2012 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,29 +25,35 @@
 
 #include "config.h"
 
-#include "cc/CCDebugBorderDrawQuad.h"
+#include <public/WebCompositorIOSurfaceQuad.h>
 
-namespace WebCore {
+using namespace WebCore;
 
-PassOwnPtr<CCDebugBorderDrawQuad> CCDebugBorderDrawQuad::create(
-    const CCSharedQuadState* sharedQuadState,
+namespace WebKit {
+
+PassOwnPtr<WebCompositorIOSurfaceQuad> WebCompositorIOSurfaceQuad::create(
+    const WebCompositorSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
-    SkColor color,
-    int width) {
-  return adoptPtr(
-      new CCDebugBorderDrawQuad(sharedQuadState, quadRect, color, width));
+    const IntSize& ioSurfaceSize,
+    unsigned ioSurfaceTextureId) {
+  return adoptPtr(new WebCompositorIOSurfaceQuad(
+      sharedQuadState, quadRect, ioSurfaceSize, ioSurfaceTextureId));
 }
 
-CCDebugBorderDrawQuad::CCDebugBorderDrawQuad(
-    const CCSharedQuadState* sharedQuadState,
+WebCompositorIOSurfaceQuad::WebCompositorIOSurfaceQuad(
+    const WebCompositorSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
-    SkColor color,
-    int width)
-    : CCDrawQuad(sharedQuadState, CCDrawQuad::DebugBorder, quadRect),
-      m_color(color),
-      m_width(width) {
-  m_quadOpaque = false;
-  if (SkColorGetA(m_color) < 255)
-    m_needsBlending = true;
+    const IntSize& ioSurfaceSize,
+    unsigned ioSurfaceTextureId)
+    : WebCompositorQuad(sharedQuadState,
+                        WebCompositorQuad::IOSurfaceContent,
+                        quadRect),
+      m_ioSurfaceSize(ioSurfaceSize),
+      m_ioSurfaceTextureId(ioSurfaceTextureId) {}
+
+const WebCompositorIOSurfaceQuad* WebCompositorIOSurfaceQuad::materialCast(
+    const WebCompositorQuad* quad) {
+  ASSERT(quad->material() == WebCompositorQuad::IOSurfaceContent);
+  return static_cast<const WebCompositorIOSurfaceQuad*>(quad);
 }
 }

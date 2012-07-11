@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2012 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,42 +25,47 @@
 
 #include "config.h"
 
-#include "cc/CCSharedQuadState.h"
+#include <public/WebCompositorSharedQuadState.h>
 
+#include "FloatQuad.h"
 #include "cc/CCMathUtil.h"
 
-using WebKit::WebTransformationMatrix;
+using WebCore::FloatQuad;
+using WebCore::IntRect;
 
-namespace WebCore {
+namespace WebKit {
 
-PassOwnPtr<CCSharedQuadState> CCSharedQuadState::create(
+WebCompositorSharedQuadState::WebCompositorSharedQuadState()
+    : opacity(0), opaque(opaque) {}
+
+PassOwnPtr<WebCompositorSharedQuadState> WebCompositorSharedQuadState::create(
     const WebTransformationMatrix& quadTransform,
     const IntRect& visibleContentRect,
     const IntRect& scissorRect,
     float opacity,
     bool opaque) {
-  return adoptPtr(new CCSharedQuadState(quadTransform, visibleContentRect,
-                                        scissorRect, opacity, opaque));
+  return adoptPtr(new WebCompositorSharedQuadState(
+      quadTransform, visibleContentRect, scissorRect, opacity, opaque));
 }
 
-CCSharedQuadState::CCSharedQuadState(
+WebCompositorSharedQuadState::WebCompositorSharedQuadState(
     const WebTransformationMatrix& quadTransform,
     const IntRect& visibleContentRect,
     const IntRect& scissorRect,
     float opacity,
     bool opaque)
-    : m_quadTransform(quadTransform),
-      m_visibleContentRect(visibleContentRect),
-      m_scissorRect(scissorRect),
-      m_opacity(opacity),
-      m_opaque(opaque) {}
+    : quadTransform(quadTransform),
+      visibleContentRect(visibleContentRect),
+      scissorRect(scissorRect),
+      opacity(opacity),
+      opaque(opaque) {}
 
-bool CCSharedQuadState::isLayerAxisAlignedIntRect() const {
+bool WebCompositorSharedQuadState::isLayerAxisAlignedIntRect() const {
   // Note: this doesn't consider window or projection matrices.
   // Assume that they're orthonormal and have integer scales and translations.
   bool clipped = false;
-  FloatQuad quad = CCMathUtil::mapQuad(
-      quadTransform(), FloatQuad(visibleContentRect()), clipped);
+  FloatQuad quad = WebCore::CCMathUtil::mapQuad(
+      quadTransform, FloatQuad(IntRect(visibleContentRect)), clipped);
   return !clipped && quad.isRectilinear() &&
          quad.boundingBox().isExpressibleAsIntRect();
 }

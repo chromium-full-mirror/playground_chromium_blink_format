@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2012 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,26 +25,37 @@
 
 #include "config.h"
 
-#include "cc/CCSolidColorDrawQuad.h"
+#include <public/WebCompositorSolidColorQuad.h>
 
-namespace WebCore {
+using namespace WebCore;
 
-PassOwnPtr<CCSolidColorDrawQuad> CCSolidColorDrawQuad::create(
-    const CCSharedQuadState* sharedQuadState,
+namespace WebKit {
+
+PassOwnPtr<WebCompositorSolidColorQuad> WebCompositorSolidColorQuad::create(
+    const WebKit::WebCompositorSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
     SkColor color) {
-  return adoptPtr(new CCSolidColorDrawQuad(sharedQuadState, quadRect, color));
+  return adoptPtr(
+      new WebCompositorSolidColorQuad(sharedQuadState, quadRect, color));
 }
 
-CCSolidColorDrawQuad::CCSolidColorDrawQuad(
-    const CCSharedQuadState* sharedQuadState,
+WebCompositorSolidColorQuad::WebCompositorSolidColorQuad(
+    const WebKit::WebCompositorSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
     SkColor color)
-    : CCDrawQuad(sharedQuadState, CCDrawQuad::SolidColor, quadRect),
+    : WebCompositorQuad(sharedQuadState,
+                        WebCompositorQuad::SolidColor,
+                        quadRect),
       m_color(color) {
   if (SkColorGetA(m_color) < 255)
     m_quadOpaque = false;
   else
     m_opaqueRect = quadRect;
+}
+
+const WebCompositorSolidColorQuad* WebCompositorSolidColorQuad::materialCast(
+    const WebCompositorQuad* quad) {
+  ASSERT(quad->material() == WebCompositorQuad::SolidColor);
+  return static_cast<const WebCompositorSolidColorQuad*>(quad);
 }
 }

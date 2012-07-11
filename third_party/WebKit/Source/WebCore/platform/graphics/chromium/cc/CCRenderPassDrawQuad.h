@@ -26,7 +26,7 @@
 #ifndef CCRenderPassDrawQuad_h
 #define CCRenderPassDrawQuad_h
 
-#include "cc/CCDrawQuad.h"
+#include <public/WebCompositorQuad.h>
 #include <public/WebFilterOperations.h>
 #include <public/WebTransformationMatrix.h>
 #include <wtf/PassOwnPtr.h>
@@ -35,12 +35,12 @@ namespace WebCore {
 
 class CCRenderPass;
 
-class CCRenderPassDrawQuad : public CCDrawQuad {
+class CCRenderPassDrawQuad : public WebKit::WebCompositorQuad {
   WTF_MAKE_NONCOPYABLE(CCRenderPassDrawQuad);
 
  public:
   static PassOwnPtr<CCRenderPassDrawQuad> create(
-      const CCSharedQuadState*,
+      const WebKit::WebCompositorSharedQuadState*,
       const IntRect&,
       const CCRenderPass*,
       bool isReplica,
@@ -69,8 +69,11 @@ class CCRenderPassDrawQuad : public CCDrawQuad {
     return m_backgroundFilters;
   }
 
+  static const CCRenderPassDrawQuad* materialCast(
+      const WebKit::WebCompositorQuad*);
+
  private:
-  CCRenderPassDrawQuad(const CCSharedQuadState*,
+  CCRenderPassDrawQuad(const WebKit::WebCompositorSharedQuadState*,
                        const IntRect&,
                        const CCRenderPass*,
                        bool isReplica,

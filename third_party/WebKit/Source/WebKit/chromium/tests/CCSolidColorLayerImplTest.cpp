@@ -79,7 +79,8 @@ TEST(CCSolidColorLayerImplTest, verifyCorrectBackgroundColorInQuad) {
   layer->appendQuads(quadCuller, sharedQuadState.get(), hadMissingTiles);
 
   ASSERT_EQ(quadCuller.quadList().size(), 1U);
-  EXPECT_EQ(quadCuller.quadList()[0]->toSolidColorDrawQuad()->color(),
+  EXPECT_EQ(CCSolidColorDrawQuad::materialCast(quadCuller.quadList()[0].get())
+                ->color(),
             testColor);
 }
 
@@ -103,7 +104,8 @@ TEST(CCSolidColorLayerImplTest, verifyCorrectOpacityInQuad) {
 
   ASSERT_EQ(quadCuller.quadList().size(), 1U);
   EXPECT_EQ(opacity,
-            quadCuller.quadList()[0]->toSolidColorDrawQuad()->opacity());
+            CCSolidColorDrawQuad::materialCast(quadCuller.quadList()[0].get())
+                ->opacity());
 }
 
 }  // namespace

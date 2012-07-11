@@ -23,36 +23,46 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
+#ifndef WebCompositorIOSurfaceQuad_h
+#define WebCompositorIOSurfaceQuad_h
 
-#include "cc/CCTextureDrawQuad.h"
+#include "WebCompositorQuad.h"
+#include "WebSize.h"
+#include <wtf/PassOwnPtr.h>
 
-namespace WebCore {
+namespace WebKit {
 
-PassOwnPtr<CCTextureDrawQuad> CCTextureDrawQuad::create(
-    const CCSharedQuadState* sharedQuadState,
-    const IntRect& quadRect,
-    unsigned textureId,
-    bool premultipliedAlpha,
-    const FloatRect& uvRect,
-    bool flipped) {
-  return adoptPtr(new CCTextureDrawQuad(sharedQuadState, quadRect, textureId,
-                                        premultipliedAlpha, uvRect, flipped));
+#pragma pack(push, 4)
+
+class WebCompositorIOSurfaceQuad : public WebCompositorQuad {
+ public:
+#if WEBKIT_IMPLEMENTATION
+  static PassOwnPtr<WebCompositorIOSurfaceQuad> create(
+      const WebCompositorSharedQuadState*,
+      const WebCore::IntRect&,
+      const WebCore::IntSize& ioSurfaceSize,
+      unsigned ioSurfaceTextureId);
+
+  WebCore::IntSize ioSurfaceSize() const { return m_ioSurfaceSize; }
+  unsigned ioSurfaceTextureId() const { return m_ioSurfaceTextureId; }
+#endif
+
+  static const WebCompositorIOSurfaceQuad* materialCast(
+      const WebCompositorQuad*);
+
+ private:
+#if WEBKIT_IMPLEMENTATION
+  WebCompositorIOSurfaceQuad(const WebCompositorSharedQuadState*,
+                             const WebCore::IntRect&,
+                             const WebCore::IntSize& ioSurfaceSize,
+                             unsigned ioSurfaceTextureId);
+#endif
+
+  WebSize m_ioSurfaceSize;
+  unsigned m_ioSurfaceTextureId;
+};
+
+#pragma pack(pop)
 }
 
-CCTextureDrawQuad::CCTextureDrawQuad(const CCSharedQuadState* sharedQuadState,
-                                     const IntRect& quadRect,
-                                     unsigned textureId,
-                                     bool premultipliedAlpha,
-                                     const FloatRect& uvRect,
-                                     bool flipped)
-    : CCDrawQuad(sharedQuadState, CCDrawQuad::TextureContent, quadRect),
-      m_textureId(textureId),
-      m_premultipliedAlpha(premultipliedAlpha),
-      m_uvRect(uvRect),
-      m_flipped(flipped) {}
-
-void CCTextureDrawQuad::setNeedsBlending() {
-  m_needsBlending = true;
-}
-}
+#endif

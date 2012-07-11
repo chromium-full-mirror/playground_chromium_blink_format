@@ -25,25 +25,46 @@
 
 #include "config.h"
 
-#include "cc/CCIOSurfaceDrawQuad.h"
+#include <public/WebCompositorTextureQuad.h>
 
-namespace WebCore {
+using namespace WebCore;
 
-PassOwnPtr<CCIOSurfaceDrawQuad> CCIOSurfaceDrawQuad::create(
-    const CCSharedQuadState* sharedQuadState,
+namespace WebKit {
+
+PassOwnPtr<WebCompositorTextureQuad> WebCompositorTextureQuad::create(
+    const WebKit::WebCompositorSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
-    const IntSize& ioSurfaceSize,
-    unsigned ioSurfaceTextureId) {
-  return adoptPtr(new CCIOSurfaceDrawQuad(sharedQuadState, quadRect,
-                                          ioSurfaceSize, ioSurfaceTextureId));
+    unsigned textureId,
+    bool premultipliedAlpha,
+    const FloatRect& uvRect,
+    bool flipped) {
+  return adoptPtr(new WebCompositorTextureQuad(sharedQuadState, quadRect,
+                                               textureId, premultipliedAlpha,
+                                               uvRect, flipped));
 }
 
-CCIOSurfaceDrawQuad::CCIOSurfaceDrawQuad(
-    const CCSharedQuadState* sharedQuadState,
+WebCompositorTextureQuad::WebCompositorTextureQuad(
+    const WebKit::WebCompositorSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
-    const IntSize& ioSurfaceSize,
-    unsigned ioSurfaceTextureId)
-    : CCDrawQuad(sharedQuadState, CCDrawQuad::IOSurfaceContent, quadRect),
-      m_ioSurfaceSize(ioSurfaceSize),
-      m_ioSurfaceTextureId(ioSurfaceTextureId) {}
+    unsigned textureId,
+    bool premultipliedAlpha,
+    const FloatRect& uvRect,
+    bool flipped)
+    : WebCompositorQuad(sharedQuadState,
+                        WebCompositorQuad::TextureContent,
+                        quadRect),
+      m_textureId(textureId),
+      m_premultipliedAlpha(premultipliedAlpha),
+      m_uvRect(uvRect),
+      m_flipped(flipped) {}
+
+void WebCompositorTextureQuad::setNeedsBlending() {
+  m_needsBlending = true;
+}
+
+const WebCompositorTextureQuad* WebCompositorTextureQuad::materialCast(
+    const WebKit::WebCompositorQuad* quad) {
+  ASSERT(quad->material() == WebCompositorQuad::TextureContent);
+  return static_cast<const WebCompositorTextureQuad*>(quad);
+}
 }

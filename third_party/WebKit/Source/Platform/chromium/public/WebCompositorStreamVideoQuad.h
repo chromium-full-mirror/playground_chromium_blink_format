@@ -23,20 +23,48 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
+#ifndef WebCompositorStreamVideoQuad_h
+#define WebCompositorStreamVideoQuad_h
 
-#include "cc/CCCheckerboardDrawQuad.h"
+#include "WebCompositorQuad.h"
+#include <public/WebTransformationMatrix.h>
+#if WEBKIT_IMPLEMENTATION
+#include <wtf/PassOwnPtr.h>
+#endif
 
-namespace WebCore {
+namespace WebKit {
 
-PassOwnPtr<CCCheckerboardDrawQuad> CCCheckerboardDrawQuad::create(
-    const CCSharedQuadState* sharedQuadState,
-    const IntRect& quadRect) {
-  return adoptPtr(new CCCheckerboardDrawQuad(sharedQuadState, quadRect));
+#pragma pack(push, 4)
+
+class WebCompositorStreamVideoQuad : public WebCompositorQuad {
+ public:
+#if WEBKIT_IMPLEMENTATION
+  static PassOwnPtr<WebCompositorStreamVideoQuad> create(
+      const WebCompositorSharedQuadState*,
+      const WebCore::IntRect&,
+      unsigned textureId,
+      const WebTransformationMatrix&);
+#endif
+
+  unsigned textureId() const { return m_textureId; }
+  const WebTransformationMatrix& matrix() const { return m_matrix; }
+
+  static const WebCompositorStreamVideoQuad* materialCast(
+      const WebCompositorQuad*);
+
+ private:
+#if WEBKIT_IMPLEMENTATION
+  WebCompositorStreamVideoQuad(const WebCompositorSharedQuadState*,
+                               const WebCore::IntRect&,
+                               unsigned textureId,
+                               const WebTransformationMatrix&);
+#endif
+
+  unsigned m_textureId;
+  WebTransformationMatrix m_matrix;
+};
+
+#pragma pack(pop)
 }
 
-CCCheckerboardDrawQuad::CCCheckerboardDrawQuad(
-    const CCSharedQuadState* sharedQuadState,
-    const IntRect& quadRect)
-    : CCDrawQuad(sharedQuadState, CCDrawQuad::Checkerboard, quadRect) {}
-}
+#endif
