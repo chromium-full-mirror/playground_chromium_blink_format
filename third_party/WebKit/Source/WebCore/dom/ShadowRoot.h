@@ -56,12 +56,9 @@ class ShadowRoot : public DocumentFragment,
   // subtrees
   // in several elements for a while.
   // See https://bugs.webkit.org/show_bug.cgi?id=77503 and related bugs.
-  enum ShadowRootCreationPurpose {
-    CreatingUserAgentShadowRoot,
-    CreatingAuthorShadowRoot,
-  };
+  enum ShadowRootType { UserAgentShadowRoot, AuthorShadowRoot };
   static PassRefPtr<ShadowRoot> create(Element*,
-                                       ShadowRootCreationPurpose,
+                                       ShadowRootType,
                                        ExceptionCode& = ASSERT_NO_EXCEPTION);
 
   void recalcShadowTreeStyle(StyleChange);
@@ -96,6 +93,10 @@ class ShadowRoot : public DocumentFragment,
   InsertionPoint* assignedTo() const;
   void setAssignedTo(InsertionPoint*);
 
+#ifndef NDEBUG
+  ShadowRootType type() const { return m_type; }
+#endif
+
  private:
   ShadowRoot(Document*);
   virtual ~ShadowRoot();
@@ -112,6 +113,10 @@ class ShadowRoot : public DocumentFragment,
   bool m_applyAuthorStyles : 1;
   bool m_resetStyleInheritance : 1;
   InsertionPoint* m_insertionPointAssignedTo;
+
+#ifndef NDEBUG
+  ShadowRootType m_type;
+#endif
 };
 
 inline Element* ShadowRoot::host() const {

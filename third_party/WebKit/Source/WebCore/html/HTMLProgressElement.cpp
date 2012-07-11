@@ -142,7 +142,7 @@ void HTMLProgressElement::createShadowSubtree() {
   bar->appendChild(m_value, ASSERT_NO_EXCEPTION);
 
   RefPtr<ShadowRoot> root = ShadowRoot::create(
-      this, ShadowRoot::CreatingUserAgentShadowRoot, ASSERT_NO_EXCEPTION);
+      this, ShadowRoot::UserAgentShadowRoot, ASSERT_NO_EXCEPTION);
   root->appendChild(bar, ASSERT_NO_EXCEPTION);
 }
 

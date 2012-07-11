@@ -93,7 +93,7 @@ PassRefPtr<HTMLTextAreaElement> HTMLTextAreaElement::create(
 void HTMLTextAreaElement::createShadowSubtree() {
   ASSERT(!shadow());
   RefPtr<ShadowRoot> root =
-      ShadowRoot::create(this, ShadowRoot::CreatingUserAgentShadowRoot);
+      ShadowRoot::create(this, ShadowRoot::UserAgentShadowRoot);
   root->appendChild(TextControlInnerTextElement::create(document()),
                     ASSERT_NO_EXCEPTION);
 }

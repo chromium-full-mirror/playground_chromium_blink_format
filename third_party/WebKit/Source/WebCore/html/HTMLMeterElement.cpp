@@ -218,7 +218,7 @@ void HTMLMeterElement::createShadowSubtree() {
   bar->appendChild(m_value, ec);
 
   RefPtr<ShadowRoot> root =
-      ShadowRoot::create(this, ShadowRoot::CreatingUserAgentShadowRoot);
+      ShadowRoot::create(this, ShadowRoot::UserAgentShadowRoot);
   root->appendChild(bar, ec);
 }
 

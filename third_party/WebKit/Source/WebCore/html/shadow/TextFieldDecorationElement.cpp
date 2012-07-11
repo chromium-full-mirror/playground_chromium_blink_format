@@ -94,7 +94,7 @@ static inline void getDecorationRootAndDecoratedRoot(
   if (newRoot)
     newRoot->removeChild(newRoot->firstChild());
   else
-    newRoot = ShadowRoot::create(input, ShadowRoot::CreatingUserAgentShadowRoot,
+    newRoot = ShadowRoot::create(input, ShadowRoot::UserAgentShadowRoot,
                                  ASSERT_NO_EXCEPTION)
                   .get();
   decorationRoot = newRoot;
