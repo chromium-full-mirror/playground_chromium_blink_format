@@ -54,7 +54,7 @@ static PassOwnPtr<CCTiledLayerImpl> createLayer(
   tiler->setBounds(layerSize);
   layer->setTilingData(*tiler);
   layer->setSkipsDraw(false);
-  layer->setVisibleLayerRect(IntRect(IntPoint(), layerSize));
+  layer->setVisibleContentRect(IntRect(IntPoint(), layerSize));
   layer->setDrawOpacity(1);
 
   int textureId = 1;
@@ -92,7 +92,7 @@ TEST(CCTiledLayerImplTest, emptyQuadList) {
   {
     OwnPtr<CCTiledLayerImpl> layer =
         createLayer(tileSize, layerSize, CCLayerTilingData::NoBorderTexels);
-    layer->setVisibleLayerRect(IntRect());
+    layer->setVisibleContentRect(IntRect());
 
     MockCCQuadCuller quadCuller;
     OwnPtr<CCSharedQuadState> sharedQuadState = layer->createSharedQuadState();
@@ -107,7 +107,7 @@ TEST(CCTiledLayerImplTest, emptyQuadList) {
         createLayer(tileSize, layerSize, CCLayerTilingData::NoBorderTexels);
 
     IntRect outsideBounds(IntPoint(-100, -100), IntSize(50, 50));
-    layer->setVisibleLayerRect(outsideBounds);
+    layer->setVisibleContentRect(outsideBounds);
 
     MockCCQuadCuller quadCuller;
     OwnPtr<CCSharedQuadState> sharedQuadState = layer->createSharedQuadState();
@@ -177,10 +177,10 @@ static PassOwnPtr<CCSharedQuadState> getQuads(
     IntSize tileSize,
     const IntSize& layerSize,
     CCLayerTilingData::BorderTexelOption borderTexelOption,
-    const IntRect& visibleLayerRect) {
+    const IntRect& visibleContentRect) {
   OwnPtr<CCTiledLayerImpl> layer =
       createLayer(tileSize, layerSize, borderTexelOption);
-  layer->setVisibleLayerRect(visibleLayerRect);
+  layer->setVisibleContentRect(visibleContentRect);
   layer->setBounds(layerSize);
 
   MockCCQuadCuller quadCuller(quads);
@@ -220,14 +220,14 @@ static void coverageVisibleRectIntersectsTiles(
   // This rect intersects the middle 3x3 of the 5x5 tiles.
   IntPoint topLeft(65, 73);
   IntPoint bottomRight(182, 198);
-  IntRect visibleLayerRect(topLeft, bottomRight - topLeft);
+  IntRect visibleContentRect(topLeft, bottomRight - topLeft);
 
   IntSize layerSize(250, 250);
   CCQuadList quads;
   OwnPtr<CCSharedQuadState> sharedState;
   sharedState = getQuads(quads, IntSize(50, 50), IntSize(250, 250),
-                         CCLayerTilingData::NoBorderTexels, visibleLayerRect);
-  verifyQuadsExactlyCoverRect(quads, visibleLayerRect);
+                         CCLayerTilingData::NoBorderTexels, visibleContentRect);
+  verifyQuadsExactlyCoverRect(quads, visibleContentRect);
 }
 WITH_AND_WITHOUT_BORDER_TEST(coverageVisibleRectIntersectsTiles);
 
@@ -236,12 +236,12 @@ static void coverageVisibleRectIntersectsBounds(
   DebugScopedSetImplThread scopedImplThread;
 
   IntSize layerSize(220, 210);
-  IntRect visibleLayerRect(IntPoint(), layerSize);
+  IntRect visibleContentRect(IntPoint(), layerSize);
   CCQuadList quads;
   OwnPtr<CCSharedQuadState> sharedState;
   sharedState = getQuads(quads, IntSize(100, 100), layerSize,
-                         CCLayerTilingData::NoBorderTexels, visibleLayerRect);
-  verifyQuadsExactlyCoverRect(quads, visibleLayerRect);
+                         CCLayerTilingData::NoBorderTexels, visibleContentRect);
+  verifyQuadsExactlyCoverRect(quads, visibleContentRect);
 }
 WITH_AND_WITHOUT_BORDER_TEST(coverageVisibleRectIntersectsBounds);
 

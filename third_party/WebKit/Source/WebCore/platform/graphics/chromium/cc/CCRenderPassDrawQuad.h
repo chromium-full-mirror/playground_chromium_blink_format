@@ -28,6 +28,7 @@
 
 #include "cc/CCDrawQuad.h"
 #include <public/WebFilterOperations.h>
+#include <public/WebTransformationMatrix.h>
 #include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
@@ -43,6 +44,7 @@ class CCRenderPassDrawQuad : public CCDrawQuad {
       const IntRect&,
       const CCRenderPass*,
       bool isReplica,
+      const WebKit::WebTransformationMatrix&,
       const WebKit::WebFilterOperations& filters,
       const WebKit::WebFilterOperations& backgroundFilters,
       unsigned maskTextureId,
@@ -56,6 +58,12 @@ class CCRenderPassDrawQuad : public CCDrawQuad {
     return m_contentsChangedSinceLastFrame;
   }
 
+  // FIXME: This should be removed and we should draw the RenderPass with the
+  // quadTransform.
+  const WebKit::WebTransformationMatrix& drawTransform() const {
+    return m_drawTransform;
+  }
+
   const WebKit::WebFilterOperations& filters() const { return m_filters; }
   const WebKit::WebFilterOperations& backgroundFilters() const {
     return m_backgroundFilters;
@@ -66,6 +74,7 @@ class CCRenderPassDrawQuad : public CCDrawQuad {
                        const IntRect&,
                        const CCRenderPass*,
                        bool isReplica,
+                       const WebKit::WebTransformationMatrix&,
                        const WebKit::WebFilterOperations& filters,
                        const WebKit::WebFilterOperations& backgroundFilters,
                        unsigned maskTextureId,
@@ -74,6 +83,7 @@ class CCRenderPassDrawQuad : public CCDrawQuad {
   const CCRenderPass* m_renderPass;
   int m_renderPassId;
   bool m_isReplica;
+  WebKit::WebTransformationMatrix m_drawTransform;
   WebKit::WebFilterOperations m_filters;
   WebKit::WebFilterOperations m_backgroundFilters;
   unsigned m_maskTextureId;

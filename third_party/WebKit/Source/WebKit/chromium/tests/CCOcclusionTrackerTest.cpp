@@ -61,7 +61,7 @@ class TestContentLayerChromium : public LayerChromium {
   virtual bool drawsContent() const OVERRIDE { return true; }
   virtual Region visibleContentOpaqueRegion() const OVERRIDE {
     if (m_overrideOpaqueContentsRect)
-      return intersection(m_opaqueContentsRect, visibleLayerRect());
+      return intersection(m_opaqueContentsRect, visibleContentRect());
     return LayerChromium::visibleContentOpaqueRegion();
   }
   void setOpaqueContentsRect(const IntRect& opaqueContentsRect) {
@@ -83,7 +83,7 @@ class TestContentLayerImpl : public CCLayerImpl {
 
   virtual Region visibleContentOpaqueRegion() const OVERRIDE {
     if (m_overrideOpaqueContentsRect)
-      return intersection(m_opaqueContentsRect, visibleLayerRect());
+      return intersection(m_opaqueContentsRect, visibleContentRect());
     return CCLayerImpl::visibleContentOpaqueRegion();
   }
   void setOpaqueContentsRect(const IntRect& opaqueContentsRect) {
@@ -940,7 +940,7 @@ class CCOcclusionTrackerTestVisitTargetTwoTimes
     // This extends past two adjacent sides of child2, and should included the
     // unoccluded parts of each side.
     // This also demonstrates that the rect can be arbitrary and does not get
-    // clipped to the layer's visibleLayerRect().
+    // clipped to the layer's visibleContentRect().
     EXPECT_INT_RECT_EQ(
         IntRect(-10, 430, 20, 70),
         occlusion.unoccludedContentRect(child, IntRect(-10, 430, 60, 70)));
@@ -1117,7 +1117,7 @@ class CCOcclusionTrackerTestSurfaceRotatedOffAxis
     occlusion.setLayerScissorRect(IntRect(0, 0, 1000, 1000));
 
     IntRect clippedLayerInChild =
-        CCMathUtil::mapClippedRect(layerTransform, layer->visibleLayerRect());
+        CCMathUtil::mapClippedRect(layerTransform, layer->visibleContentRect());
 
     this->visitLayer(layer, occlusion);
     this->enterContributingSurface(child, occlusion);
@@ -2559,8 +2559,8 @@ class CCOcclusionTrackerTestLargePixelsOccludeInsideClipRect
                                       typename Types::RenderSurfaceType>
         occlusion(IntRect(0, 0, 1000, 1000));
 
-    // This is very close to the camera, so pixels in its visibleLayerRect will
-    // actually go outside of the layer's clipRect.
+    // This is very close to the camera, so pixels in its visibleContentRect
+    // will actually go outside of the layer's clipRect.
     // Ensure that those pixels don't occlude things outside the clipRect.
     this->visitLayer(layer, occlusion);
     this->enterLayer(parent, occlusion);

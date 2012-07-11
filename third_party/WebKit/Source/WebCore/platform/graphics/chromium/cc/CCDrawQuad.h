@@ -52,10 +52,9 @@ class CCDrawQuad {
   const WebKit::WebTransformationMatrix& quadTransform() const {
     return m_sharedQuadState->quadTransform();
   }
-  const WebKit::WebTransformationMatrix& layerTransform() const {
-    return m_sharedQuadState->layerTransform();
+  const IntRect& visibleContentRect() const {
+    return m_sharedQuadState->visibleContentRect();
   }
-  const IntRect& layerRect() const { return m_sharedQuadState->layerRect(); }
   const IntRect& scissorRect() const {
     return m_sharedQuadState->scissorRect();
   }

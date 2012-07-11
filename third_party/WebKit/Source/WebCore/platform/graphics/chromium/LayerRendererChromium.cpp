@@ -687,7 +687,7 @@ void LayerRendererChromium::drawRenderPassQuad(
   if (!contentsTexture || !contentsTexture->id())
     return;
 
-  WebTransformationMatrix renderTransform = quad->layerTransform();
+  WebTransformationMatrix renderTransform = quad->drawTransform();
   // Apply a scaling factor to size the quad from 1x1 to its intended size.
   renderTransform.scale3d(quad->quadRect().width(), quad->quadRect().height(),
                           1);
@@ -718,7 +718,7 @@ void LayerRendererChromium::drawRenderPassQuad(
   if (backgroundTexture) {
     ASSERT(backgroundTexture->size() == quad->quadRect().size());
     copyTextureToFramebuffer(backgroundTexture->id(), quad->quadRect().size(),
-                             quad->layerTransform());
+                             quad->drawTransform());
   }
 
   bool clipped = false;
@@ -812,7 +812,7 @@ void LayerRendererChromium::drawRenderPassQuad(
       contentsDeviceTransform.inverse(), deviceLayerEdges.floatQuad(), clipped);
   ASSERT(!clipped);
 
-  drawTexturedQuad(quad->layerTransform(), quad->quadRect().width(),
+  drawTexturedQuad(quad->drawTransform(), quad->quadRect().width(),
                    quad->quadRect().height(), quad->opacity(), surfaceQuad,
                    shaderMatrixLocation, shaderAlphaLocation,
                    shaderQuadLocation);
@@ -915,7 +915,7 @@ void LayerRendererChromium::drawTileQuad(const CCTileDrawQuad* quad) {
 
   bool clipped = false;
   FloatQuad deviceLayerQuad = CCMathUtil::mapQuad(
-      deviceTransform, FloatQuad(quad->layerRect()), clipped);
+      deviceTransform, FloatQuad(quad->visibleContentRect()), clipped);
   ASSERT(!clipped);
 
   TileProgramUniforms uniforms;
@@ -1103,8 +1103,12 @@ void LayerRendererChromium::drawYUVVideoQuad(const CCYUVVideoDrawQuad* quad) {
   GLC(context(), context()->uniform3fv(
                      program->fragmentShader().yuvAdjLocation(), 1, yuvAdjust));
 
-  const IntSize& bounds = quad->quadRect().size();
-  drawTexturedQuad(quad->layerTransform(), bounds.width(), bounds.height(),
+  WebTransformationMatrix quadTransform = quad->quadTransform();
+  IntRect quadRect = quad->quadRect();
+  quadTransform.translate(quadRect.x() + quadRect.width() / 2.0,
+                          quadRect.y() + quadRect.height() / 2.0);
+
+  drawTexturedQuad(quadTransform, quadRect.width(), quadRect.height(),
                    quad->opacity(), FloatQuad(),
                    program->vertexShader().matrixLocation(),
                    program->fragmentShader().alphaLocation(), -1);
@@ -1135,8 +1139,12 @@ void LayerRendererChromium::drawStreamVideoQuad(
   GLC(context(),
       context()->uniform1i(program->fragmentShader().samplerLocation(), 0));
 
-  const IntSize& bounds = quad->quadRect().size();
-  drawTexturedQuad(quad->layerTransform(), bounds.width(), bounds.height(),
+  WebTransformationMatrix quadTransform = quad->quadTransform();
+  IntRect quadRect = quad->quadRect();
+  quadTransform.translate(quadRect.x() + quadRect.width() / 2.0,
+                          quadRect.y() + quadRect.height() / 2.0);
+
+  drawTexturedQuad(quadTransform, quadRect.width(), quadRect.height(),
                    quad->opacity(), sharedGeometryQuad(),
                    program->vertexShader().matrixLocation(),
                    program->fragmentShader().alphaLocation(), -1);
@@ -1269,9 +1277,12 @@ void LayerRendererChromium::drawIOSurfaceQuad(const CCIOSurfaceDrawQuad* quad) {
                                           GraphicsContext3D::TEXTURE_WRAP_T,
                                           GraphicsContext3D::CLAMP_TO_EDGE));
 
-  const IntSize& bounds = quad->quadRect().size();
+  WebTransformationMatrix quadTransform = quad->quadTransform();
+  IntRect quadRect = quad->quadRect();
+  quadTransform.translate(quadRect.x() + quadRect.width() / 2.0,
+                          quadRect.y() + quadRect.height() / 2.0);
 
-  drawTexturedQuad(quad->layerTransform(), bounds.width(), bounds.height(),
+  drawTexturedQuad(quadTransform, quadRect.width(), quadRect.height(),
                    quad->opacity(), sharedGeometryQuad(),
                    binding.matrixLocation, binding.alphaLocation, -1);
 

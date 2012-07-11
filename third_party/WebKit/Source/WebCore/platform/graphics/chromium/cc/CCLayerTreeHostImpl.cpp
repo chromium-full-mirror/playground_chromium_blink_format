@@ -370,8 +370,8 @@ bool CCLayerTreeHostImpl::calculateRenderPasses(FrameData& frame) {
       pass->appendQuadsForRenderSurfaceLayer(*it, contributingRenderPass,
                                              &occlusionTracker);
     } else if (it.representsItself() &&
-               !occlusionTracker.occluded(*it, it->visibleLayerRect()) &&
-               !it->visibleLayerRect().isEmpty() &&
+               !occlusionTracker.occluded(*it, it->visibleContentRect()) &&
+               !it->visibleContentRect().isEmpty() &&
                !it->scissorRect().isEmpty()) {
       it->willDraw(m_layerRenderer.get(), context());
       frame.willDrawLayers.append(*it);

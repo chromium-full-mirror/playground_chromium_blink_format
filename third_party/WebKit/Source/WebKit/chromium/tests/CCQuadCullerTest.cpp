@@ -83,7 +83,7 @@ static PassOwnPtr<CCTiledLayerImpl> makeLayer(
   layer->setSkipsDraw(false);
   layer->setDrawTransform(drawTransform);
   layer->setScreenSpaceTransform(drawTransform);
-  layer->setVisibleLayerRect(layerRect);
+  layer->setVisibleContentRect(layerRect);
   layer->setDrawOpacity(opacity);
   layer->setOpaque(opaque);
 

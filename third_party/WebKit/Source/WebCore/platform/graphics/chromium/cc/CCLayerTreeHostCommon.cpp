@@ -171,7 +171,7 @@ static bool isSurfaceBackFaceVisible(
 }
 
 template <typename LayerType>
-static IntRect calculateVisibleLayerRect(LayerType* layer) {
+static IntRect calculateVisibleContentRect(LayerType* layer) {
   ASSERT(layer->targetRenderSurface());
 
   IntRect targetSurfaceRect = layer->targetRenderSurface()->contentRect();
@@ -195,9 +195,9 @@ static IntRect calculateVisibleLayerRect(LayerType* layer) {
   transform.translate(-contentBounds.width() / 2.0,
                       -contentBounds.height() / 2.0);
 
-  IntRect visibleLayerRect = CCLayerTreeHostCommon::calculateVisibleRect(
+  IntRect visibleContentRect = CCLayerTreeHostCommon::calculateVisibleRect(
       targetSurfaceRect, layerBoundRect, transform);
-  return visibleLayerRect;
+  return visibleContentRect;
 }
 
 static bool isScaleOrTranslation(const WebTransformationMatrix& m) {
@@ -232,7 +232,7 @@ static bool layerShouldBeSkipped(LayerType* layer) {
   // Some additional conditions need to be computed at a later point after the
   // recursion is finished.
   //   - the intersection of render surface content and layer clipRect is empty
-  //   - the visibleLayerRect is empty
+  //   - the visibleContentRect is empty
   //
   // Note, if the layer should not have been drawn due to being fully
   // transparent,
@@ -1046,7 +1046,7 @@ static bool calculateDrawTransformsInternal(
 
 // FIXME: Instead of using the following function to set visibility rects on a
 // second
-// tree pass, revise calculateVisibleLayerRect() so that this can be done in a
+// tree pass, revise calculateVisibleContentRect() so that this can be done in a
 // single
 // pass inside calculateDrawTransformsInternal<>().
 template <typename LayerType, typename LayerList, typename RenderSurfaceType>
@@ -1065,16 +1065,16 @@ static void calculateVisibleAndScissorRectsInternal(
     if (it.representsTargetRenderSurface()) {
       LayerType* maskLayer = it->maskLayer();
       if (maskLayer)
-        maskLayer->setVisibleLayerRect(
+        maskLayer->setVisibleContentRect(
             IntRect(IntPoint(), it->contentBounds()));
       LayerType* replicaMaskLayer =
           it->replicaLayer() ? it->replicaLayer()->maskLayer() : 0;
       if (replicaMaskLayer)
-        replicaMaskLayer->setVisibleLayerRect(
+        replicaMaskLayer->setVisibleContentRect(
             IntRect(IntPoint(), it->contentBounds()));
     } else if (it.representsItself()) {
-      IntRect visibleLayerRect = calculateVisibleLayerRect(*it);
-      it->setVisibleLayerRect(visibleLayerRect);
+      IntRect visibleContentRect = calculateVisibleContentRect(*it);
+      it->setVisibleContentRect(visibleContentRect);
 
       IntRect scissorRect =
           calculateLayerScissorRect<LayerType, RenderSurfaceType>(

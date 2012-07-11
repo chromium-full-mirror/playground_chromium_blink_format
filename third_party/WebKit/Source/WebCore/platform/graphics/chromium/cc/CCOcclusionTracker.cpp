@@ -416,11 +416,11 @@ static inline void addOcclusionBehindLayer(
     const IntRect& scissorRect,
     const IntSize& minimumTrackingSize,
     Vector<IntRect>* occludingScreenSpaceRects) {
-  ASSERT(layer->visibleLayerRect().contains(opaqueContents.bounds()));
+  ASSERT(layer->visibleContentRect().contains(opaqueContents.bounds()));
 
   bool clipped;
   FloatQuad visibleTransformedQuad = CCMathUtil::mapQuad(
-      transform, FloatQuad(layer->visibleLayerRect()), clipped);
+      transform, FloatQuad(layer->visibleContentRect()), clipped);
   // FIXME: Find a rect interior to each transformed quad.
   if (clipped || !visibleTransformedQuad.isRectilinear())
     return;
