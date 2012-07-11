@@ -26,7 +26,7 @@
 #ifndef Internals_h
 #define Internals_h
 
-#include "FrameDestructionObserver.h"
+#include "ContextDestructionObserver.h"
 #include "NodeList.h"
 #include "PlatformString.h"
 #include <wtf/PassRefPtr.h>
@@ -41,21 +41,21 @@ class DOMStringList;
 class Document;
 class DocumentMarker;
 class Element;
+class Frame;
 class InternalSettings;
 class Node;
 class Range;
+class ScriptExecutionContext;
 class ShadowRoot;
 class WebKitPoint;
 
 typedef int ExceptionCode;
 
 class Internals : public RefCounted<Internals>,
-                  public FrameDestructionObserver {
+                  public ContextDestructionObserver {
  public:
   static PassRefPtr<Internals> create(Document*);
   virtual ~Internals();
-
-  void reset(Document*);
 
   String elementRenderTreeAsText(Element*, ExceptionCode&);
 
@@ -130,7 +130,6 @@ class Internals : public RefCounted<Internals>,
                                   ExceptionCode&);
 
   void setScrollViewPosition(Document*, long x, long y, ExceptionCode&);
-
   void setPagination(Document*, const String& mode, int gap, ExceptionCode&);
   String configurationForViewport(Document*,
                                   float devicePixelRatio,
@@ -223,7 +222,7 @@ class Internals : public RefCounted<Internals>,
 
   static const char* internalsId;
 
-  InternalSettings* settings() const { return m_settings.get(); }
+  InternalSettings* settings() const;
 
   void setBatteryStatus(Document*,
                         const String& eventType,
@@ -265,13 +264,13 @@ class Internals : public RefCounted<Internals>,
 
  private:
   explicit Internals(Document*);
+  Document* contextDocument() const;
+  Frame* frame() const;
+
   DocumentMarker* markerAt(Node*,
                            const String& markerType,
                            unsigned index,
                            ExceptionCode&);
-  void resetDefaultsToConsistentValues();
-
-  RefPtr<InternalSettings> m_settings;
 };
 
 }  // namespace WebCore
