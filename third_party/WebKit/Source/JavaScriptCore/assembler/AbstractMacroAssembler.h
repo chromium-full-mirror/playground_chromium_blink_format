@@ -45,6 +45,7 @@
 
 namespace JSC {
 
+class JumpReplacementWatchpoint;
 class LinkBuffer;
 class RepatchBuffer;
 class Watchpoint;
@@ -232,6 +233,7 @@ class AbstractMacroAssembler {
     friend class AbstractMacroAssembler;
     friend class DFG::CorrectableJumpPoint;
     friend class Jump;
+    friend class JumpReplacementWatchpoint;
     friend class MacroAssemblerCodeRef;
     friend class LinkBuffer;
     friend class Watchpoint;
