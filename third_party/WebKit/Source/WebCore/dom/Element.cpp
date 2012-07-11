@@ -1288,8 +1288,8 @@ static void checkForSiblingStyleChanges(Element* e,
 
     // We also have to handle node removal.
     if (childCountDelta < 0 && newFirstChild == firstElementAfterInsertion &&
-        newFirstChild && newFirstChild->renderStyle() &&
-        !newFirstChild->renderStyle()->firstChildState())
+        newFirstChild && (!newFirstChild->renderStyle() ||
+                          !newFirstChild->renderStyle()->firstChildState()))
       newFirstChild->setNeedsStyleRecalc();
   }
 
@@ -1324,8 +1324,8 @@ static void checkForSiblingStyleChanges(Element* e,
     // to match now.
     if ((childCountDelta < 0 || finishedParsingCallback) &&
         newLastChild == lastElementBeforeInsertion && newLastChild &&
-        newLastChild->renderStyle() &&
-        !newLastChild->renderStyle()->lastChildState())
+        (!newLastChild->renderStyle() ||
+         !newLastChild->renderStyle()->lastChildState()))
       newLastChild->setNeedsStyleRecalc();
   }
 
