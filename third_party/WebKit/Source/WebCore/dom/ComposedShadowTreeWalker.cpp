@@ -50,20 +50,20 @@ static inline ElementShadow* shadowOfParent(const Node* node) {
 }
 
 inline void
-ComposedShadowTreeWalker::ParentTranversalDetails::didTraverseInsertionPoint(
+ComposedShadowTreeWalker::ParentTraversalDetails::didTraverseInsertionPoint(
     InsertionPoint* insertionPoint) {
   if (!m_insertionPoint)
     m_insertionPoint = insertionPoint;
 }
 
 inline void
-ComposedShadowTreeWalker::ParentTranversalDetails::didTraverseShadowRoot(
+ComposedShadowTreeWalker::ParentTraversalDetails::didTraverseShadowRoot(
     const ShadowRoot* root) {
   m_resetStyleInheritance =
       m_resetStyleInheritance || root->resetStyleInheritance();
 }
 
-inline void ComposedShadowTreeWalker::ParentTranversalDetails::didFindNode(
+inline void ComposedShadowTreeWalker::ParentTraversalDetails::didFindNode(
     ContainerNode* node) {
   if (!m_outOfComposition)
     m_node = node;
@@ -78,7 +78,7 @@ ComposedShadowTreeWalker ComposedShadowTreeWalker::fromFirstChild(
 }
 
 void ComposedShadowTreeWalker::findParent(const Node* node,
-                                          ParentTranversalDetails* details) {
+                                          ParentTraversalDetails* details) {
   ComposedShadowTreeWalker walker(node, CrossUpperBoundary,
                                   CanStartFromShadowBoundary);
   ContainerNode* found =
@@ -220,7 +220,7 @@ inline Node* ComposedShadowTreeWalker::escapeFallbackContentElement(
 
 inline Node* ComposedShadowTreeWalker::traverseNodeEscapingFallbackContents(
     const Node* node,
-    ParentTranversalDetails* details) const {
+    ParentTraversalDetails* details) const {
   ASSERT(node);
   if (!isInsertionPoint(node))
     return const_cast<Node*>(node);
@@ -241,7 +241,7 @@ void ComposedShadowTreeWalker::parent() {
 // https://bugs.webkit.org/show_bug.cgi?id=90415
 Node* ComposedShadowTreeWalker::traverseParent(
     const Node* node,
-    ParentTranversalDetails* details) const {
+    ParentTraversalDetails* details) const {
   if (!canCrossUpperBoundary() && node->isShadowRoot()) {
     ASSERT(toShadowRoot(node)->isYoungest());
     return 0;
@@ -263,7 +263,7 @@ Node* ComposedShadowTreeWalker::traverseParent(
 
 inline Node* ComposedShadowTreeWalker::traverseParentInCurrentTree(
     const Node* node,
-    ParentTranversalDetails* details) const {
+    ParentTraversalDetails* details) const {
   if (Node* parent = node->parentNode())
     return parent->isShadowRoot()
                ? traverseParentBackToYoungerShadowRootOrHost(
@@ -274,7 +274,7 @@ inline Node* ComposedShadowTreeWalker::traverseParentInCurrentTree(
 
 Node* ComposedShadowTreeWalker::traverseParentBackToYoungerShadowRootOrHost(
     const ShadowRoot* shadowRoot,
-    ParentTranversalDetails* details) const {
+    ParentTraversalDetails* details) const {
   ASSERT(shadowRoot);
   if (shadowRoot->isYoungest()) {
     if (canCrossUpperBoundary()) {
