@@ -459,9 +459,11 @@ void LayoutTestController::setAutofilled(JSContextRef context,
 }
 
 void LayoutTestController::disableImageLoading() {
-  // FIXME: Implement for testing fix for
-  // https://bugs.webkit.org/show_bug.cgi?id=27896
-  // Also need to make sure image loading is re-enabled for each new test.
+  WebKitWebView* view = webkit_web_frame_get_web_view(mainFrame);
+  ASSERT(view);
+
+  WebKitWebSettings* settings = webkit_web_view_get_settings(view);
+  g_object_set(G_OBJECT(settings), "auto-load-images", FALSE, NULL);
 }
 
 void LayoutTestController::setMockDeviceOrientation(bool canProvideAlpha,
