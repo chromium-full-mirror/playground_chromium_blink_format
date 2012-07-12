@@ -39,7 +39,7 @@
 namespace WebCore {
 class DOMDataStore;
 class Node;
-class MemoryInstrumentation;
+class MemoryObjectInfo;
 
 template <class KeyType, class ValueType>
 class AbstractWeakReferenceMap {
@@ -71,7 +71,7 @@ class AbstractWeakReferenceMap {
     return m_weakReferenceCallback;
   }
 
-  virtual void reportMemoryUsage(MemoryInstrumentation*) = 0;
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const = 0;
 
  private:
   v8::WeakReferenceCallback m_weakReferenceCallback;
@@ -137,8 +137,9 @@ class WeakReferenceMap : public AbstractWeakReferenceMap<KeyType, ValueType> {
   }
 
   virtual void reportMemoryUsage(
-      MemoryInstrumentation* instrumentation) OVERRIDE {
-    instrumentation->reportHashMap(m_map, MemoryInstrumentation::Binding);
+      MemoryObjectInfo* memoryObjectInfo) const OVERRIDE {
+    memoryObjectInfo->reportObjectInfo(this, MemoryInstrumentation::Binding);
+    memoryObjectInfo->reportHashMap(m_map);
   }
 
  protected:

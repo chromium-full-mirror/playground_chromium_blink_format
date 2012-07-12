@@ -86,15 +86,15 @@ void V8BindingPerIsolateData::dispose(v8::Isolate* isolate) {
 }
 
 void V8BindingPerIsolateData::reportMemoryUsage(
-    MemoryInstrumentation* instrumentation) {
-  instrumentation->reportPointer(this, MemoryInstrumentation::Binding);
-  instrumentation->reportHashMap(m_rawTemplates,
-                                 MemoryInstrumentation::Binding);
-  instrumentation->reportHashMap(m_templates, MemoryInstrumentation::Binding);
-  m_stringCache.reportMemoryUsage(instrumentation);
+    MemoryObjectInfo* memoryObjectInfo) const {
+  memoryObjectInfo->reportObjectInfo(this, MemoryInstrumentation::Binding);
+  memoryObjectInfo->reportHashMap(m_rawTemplates);
+  memoryObjectInfo->reportHashMap(m_templates);
+  memoryObjectInfo->reportInstrumentedObject(m_stringCache);
+  memoryObjectInfo->reportVector(m_domDataList);
 
   for (size_t i = 0; i < m_domDataList.size(); i++)
-    m_domDataList[i]->reportMemoryUsage(instrumentation);
+    memoryObjectInfo->reportInstrumentedPointer(m_domDataList[i]);
 }
 
 // WebCoreStringResource is a helper class for v8ExternalString. It is used
@@ -579,8 +579,9 @@ v8::Persistent<v8::FunctionTemplate> getToStringTemplate() {
   return toStringTemplate;
 }
 
-void StringCache::reportMemoryUsage(MemoryInstrumentation* instrumentation) {
-  instrumentation->reportHashMap(m_stringCache, MemoryInstrumentation::Binding);
+void StringCache::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
+  memoryObjectInfo->reportObjectInfo(this, MemoryInstrumentation::Binding);
+  memoryObjectInfo->reportHashMap(m_stringCache);
 }
 
 PassRefPtr<DOMStringList> v8ValueToWebCoreDOMStringList(
