@@ -42,6 +42,9 @@ class RenderCounter : public RenderText {
                                    const RenderStyle* oldStyle,
                                    const RenderStyle* newStyle);
 
+ protected:
+  virtual void willBeDestroyed();
+
  private:
   virtual const char* renderName() const;
   virtual bool isCounter() const;

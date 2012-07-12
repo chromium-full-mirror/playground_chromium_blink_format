@@ -36,6 +36,7 @@ class RenderQuote : public RenderText {
 
  protected:
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
+  virtual void willBeDestroyed();
 
  private:
   virtual const char* renderName() const;

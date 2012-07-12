@@ -219,6 +219,26 @@ class RenderView : public RenderBlock {
 
   void setFixedPositionedObjectsNeedLayout();
 
+  // FIXME: This is a work around because the current implementation of counters
+  // and quotes
+  // requires walking the entire tree repeatedly and most pages don't actually
+  // use either
+  // feature so we shouldn't take the performance hit when not needed. Long term
+  // we should
+  // rewrite the counter and quotes code.
+  void addRenderQuote() { m_renderQuoteCount++; }
+  void removeRenderQuote() {
+    ASSERT(m_renderQuoteCount > 0);
+    m_renderQuoteCount--;
+  }
+  bool hasRenderQuotes() { return m_renderQuoteCount; }
+  void addRenderCounter() { m_renderCounterCount++; }
+  void removeRenderCounter() {
+    ASSERT(m_renderCounterCount > 0);
+    m_renderCounterCount--;
+  }
+  bool hasRenderCounters() { return m_renderCounterCount; }
+
  protected:
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool useTransforms,
@@ -340,6 +360,9 @@ class RenderView : public RenderBlock {
 #endif
   OwnPtr<FlowThreadController> m_flowThreadController;
   RefPtr<IntervalArena> m_intervalArena;
+
+  unsigned m_renderQuoteCount;
+  unsigned m_renderCounterCount;
 };
 
 inline RenderView* toRenderView(RenderObject* object) {
