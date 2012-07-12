@@ -24,11 +24,11 @@
 #include "FloatRect.h"
 #include "GraphicsContext.h"
 #include "GraphicsLayer.h"
+#include "GraphicsLayerAnimation.h"
+#include "GraphicsLayerTransform.h"
 #include "Image.h"
 #include "IntPointHash.h"
-#include "LayerTransform.h"
 #include "TextureMapper.h"
-#include "TextureMapperAnimation.h"
 #include "TextureMapperBackingStore.h"
 #include "Timer.h"
 #include "TransformOperations.h"
@@ -53,7 +53,7 @@ class TextureMapperPaintOptions {
   TextureMapperPaintOptions() : opacity(1), textureMapper(0) {}
 };
 
-class TextureMapperLayer : public TextureMapperAnimationClient {
+class TextureMapperLayer : public GraphicsLayerAnimation::Client {
  public:
   // This set of flags help us defer which properties of the layer have been
   // modified by the compositor, so we can know what to look for in the next
@@ -163,6 +163,12 @@ class TextureMapperLayer : public TextureMapperAnimationClient {
 
   void drawRepaintCounter(GraphicsContext*, GraphicsLayer*);
 
+  // GraphicsLayerAnimation::Client
+  void setAnimatedTransform(const TransformationMatrix& matrix) {
+    setTransform(matrix);
+  }
+  void setAnimatedOpacity(float opacity) { setOpacity(opacity); }
+
   void syncAnimations();
   bool isVisible() const;
   enum ContentsLayerCount {
@@ -174,7 +180,7 @@ class TextureMapperLayer : public TextureMapperAnimationClient {
   ContentsLayerCount countPotentialLayersWithContents() const;
   bool shouldPaintToIntermediateSurface() const;
 
-  LayerTransform m_transform;
+  GraphicsLayerTransform m_transform;
 
   inline FloatRect layerRect() const {
     return FloatRect(FloatPoint::zero(), m_size);
@@ -233,7 +239,7 @@ class TextureMapperLayer : public TextureMapperAnimationClient {
 
   State m_state;
   TextureMapper* m_textureMapper;
-  TextureMapperAnimations m_animations;
+  GraphicsLayerAnimations m_animations;
   IntPoint m_scrollPositionDelta;
   bool m_fixedToViewport;
   Color m_debugBorderColor;

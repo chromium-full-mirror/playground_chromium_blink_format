@@ -352,7 +352,7 @@ bool GraphicsLayerTextureMapper::addAnimation(
 
   m_animations.add(
       keyframesName,
-      TextureMapperAnimation(valueList, boxSize, anim, timeOffset, listsMatch));
+      GraphicsLayerAnimation(valueList, boxSize, anim, timeOffset, listsMatch));
   notifyChange(TextureMapperLayer::AnimationChange);
   m_animationStartedTimer.startOneShot(0);
   return true;

@@ -18,12 +18,11 @@
  */
 
 #include "config.h"
-#include "TextureMapperAnimation.h"
+#include "GraphicsLayerAnimation.h"
 
 #include "UnitBezier.h"
 #include <wtf/CurrentTime.h>
 
-#if USE(TEXTURE_MAPPER)
 namespace WebCore {
 
 static bool shouldReverseAnimationValue(Animation::AnimationDirection direction,
@@ -166,7 +165,7 @@ static TransformationMatrix applyTransformAnimation(
   return matrix;
 }
 
-TextureMapperAnimation::TextureMapperAnimation(
+GraphicsLayerAnimation::GraphicsLayerAnimation(
     const KeyframeValueList& keyframes,
     const IntSize& boxSize,
     const Animation* animation,
@@ -180,18 +179,18 @@ TextureMapperAnimation::TextureMapperAnimation(
       m_pauseTime(0),
       m_state(PlayingState) {}
 
-void TextureMapperAnimation::applyInternal(TextureMapperAnimationClient* client,
+void GraphicsLayerAnimation::applyInternal(Client* client,
                                            const AnimationValue* from,
                                            const AnimationValue* to,
                                            float progress) {
   switch (m_keyframes.property()) {
     case AnimatedPropertyOpacity:
-      client->setOpacity(applyOpacityAnimation(
+      client->setAnimatedOpacity(applyOpacityAnimation(
           (static_cast<const FloatAnimationValue*>(from)->value()),
           (static_cast<const FloatAnimationValue*>(to)->value()), progress));
       return;
     case AnimatedPropertyWebkitTransform:
-      client->setTransform(applyTransformAnimation(
+      client->setAnimatedTransform(applyTransformAnimation(
           static_cast<const TransformAnimationValue*>(from)->value(),
           static_cast<const TransformAnimationValue*>(to)->value(), progress,
           m_boxSize, m_listsMatch));
@@ -201,21 +200,21 @@ void TextureMapperAnimation::applyInternal(TextureMapperAnimationClient* client,
   }
 }
 
-bool TextureMapperAnimation::isActive() const {
+bool GraphicsLayerAnimation::isActive() const {
   if (state() != StoppedState)
     return true;
 
   return m_animation->fillsForwards();
 }
 
-bool TextureMapperAnimations::hasActiveAnimationsOfType(
+bool GraphicsLayerAnimations::hasActiveAnimationsOfType(
     AnimatedPropertyID type) const {
-  HashMap<String, Vector<TextureMapperAnimation>>::const_iterator end =
+  HashMap<String, Vector<GraphicsLayerAnimation>>::const_iterator end =
       m_animations.end();
-  for (HashMap<String, Vector<TextureMapperAnimation>>::const_iterator it =
+  for (HashMap<String, Vector<GraphicsLayerAnimation>>::const_iterator it =
            m_animations.begin();
        it != end; ++it) {
-    const Vector<TextureMapperAnimation>& animations = it->second;
+    const Vector<GraphicsLayerAnimation>& animations = it->second;
     for (size_t i = 0; i < animations.size(); ++i) {
       if (animations[i].isActive() && animations[i].property() == type)
         return true;
@@ -224,15 +223,15 @@ bool TextureMapperAnimations::hasActiveAnimationsOfType(
   return false;
 }
 
-bool TextureMapperAnimations::hasRunningAnimations() const {
-  HashMap<String, Vector<TextureMapperAnimation>>::const_iterator end =
+bool GraphicsLayerAnimations::hasRunningAnimations() const {
+  HashMap<String, Vector<GraphicsLayerAnimation>>::const_iterator end =
       m_animations.end();
-  for (HashMap<String, Vector<TextureMapperAnimation>>::const_iterator it =
+  for (HashMap<String, Vector<GraphicsLayerAnimation>>::const_iterator it =
            m_animations.begin();
        it != end; ++it) {
-    const Vector<TextureMapperAnimation>& animations = it->second;
+    const Vector<GraphicsLayerAnimation>& animations = it->second;
     for (size_t i = 0; i < animations.size(); ++i) {
-      if (animations[i].state() == TextureMapperAnimation::PlayingState)
+      if (animations[i].state() == GraphicsLayerAnimation::PlayingState)
         return true;
     }
   }
@@ -240,7 +239,7 @@ bool TextureMapperAnimations::hasRunningAnimations() const {
   return false;
 }
 
-void TextureMapperAnimation::apply(TextureMapperAnimationClient* client) {
+void GraphicsLayerAnimation::apply(Client* client) {
   if (state() == StoppedState)
     return;
 
@@ -288,28 +287,28 @@ void TextureMapperAnimation::apply(TextureMapperAnimationClient* client) {
   }
 }
 
-void TextureMapperAnimation::pause(double offset) {
+void GraphicsLayerAnimation::pause(double offset) {
   // FIXME: should apply offset here.
   setState(PausedState);
   m_pauseTime = WTF::currentTime() - offset;
 }
 
-void TextureMapperAnimations::add(const String& name,
-                                  const TextureMapperAnimation& animation) {
-  HashMap<String, Vector<TextureMapperAnimation>>::iterator it =
+void GraphicsLayerAnimations::add(const String& name,
+                                  const GraphicsLayerAnimation& animation) {
+  HashMap<String, Vector<GraphicsLayerAnimation>>::iterator it =
       m_animations.find(name);
   if (it != m_animations.end()) {
     it->second.append(animation);
     return;
   }
 
-  Vector<TextureMapperAnimation> animations;
+  Vector<GraphicsLayerAnimation> animations;
   animations.append(animation);
   m_animations.add(name, animations);
 }
 
-void TextureMapperAnimations::pause(const String& name, double offset) {
-  HashMap<String, Vector<TextureMapperAnimation>>::iterator it =
+void GraphicsLayerAnimations::pause(const String& name, double offset) {
+  HashMap<String, Vector<GraphicsLayerAnimation>>::iterator it =
       m_animations.find(name);
   if (it == m_animations.end())
     return;
@@ -318,10 +317,10 @@ void TextureMapperAnimations::pause(const String& name, double offset) {
     it->second[i].pause(offset);
 }
 
-void TextureMapperAnimations::apply(TextureMapperAnimationClient* client) {
-  HashMap<String, Vector<TextureMapperAnimation>>::iterator end =
+void GraphicsLayerAnimations::apply(GraphicsLayerAnimation::Client* client) {
+  HashMap<String, Vector<GraphicsLayerAnimation>>::iterator end =
       m_animations.end();
-  for (HashMap<String, Vector<TextureMapperAnimation>>::iterator it =
+  for (HashMap<String, Vector<GraphicsLayerAnimation>>::iterator it =
            m_animations.begin();
        it != end; ++it) {
     for (size_t i = 0; i < it->second.size(); ++i)
@@ -329,4 +328,3 @@ void TextureMapperAnimations::apply(TextureMapperAnimationClient* client) {
   }
 }
 }
-#endif
