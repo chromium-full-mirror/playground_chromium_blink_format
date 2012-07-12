@@ -62,7 +62,7 @@ PassRefPtr<IDBKeyRange> IDBKeyRange::lowerBound(PassRefPtr<IDBKey> bound,
   }
 
   return IDBKeyRange::create(bound, 0, open ? LowerBoundOpen : LowerBoundClosed,
-                             UpperBoundClosed);
+                             UpperBoundOpen);
 }
 
 PassRefPtr<IDBKeyRange> IDBKeyRange::upperBound(PassRefPtr<IDBKey> bound,
@@ -73,7 +73,7 @@ PassRefPtr<IDBKeyRange> IDBKeyRange::upperBound(PassRefPtr<IDBKey> bound,
     return 0;
   }
 
-  return IDBKeyRange::create(0, bound, LowerBoundClosed,
+  return IDBKeyRange::create(0, bound, LowerBoundOpen,
                              open ? UpperBoundOpen : UpperBoundClosed);
 }
 
