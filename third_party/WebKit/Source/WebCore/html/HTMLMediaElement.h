@@ -334,7 +334,7 @@ class HTMLMediaElement : public HTMLElement,
   bool closedCaptionsVisible() const;
   void setClosedCaptionsVisible(bool);
 
-  MediaControls* mediaControls();
+  MediaControls* mediaControls() const;
 
   void sourceWasRemoved(HTMLSourceElement*);
   void sourceWasAdded(HTMLSourceElement*);
@@ -592,7 +592,7 @@ class HTMLMediaElement : public HTMLElement,
   void invalidateCachedTime();
   void refreshCachedTime() const;
 
-  bool hasMediaControls();
+  bool hasMediaControls() const;
   bool createMediaControls();
   void configureMediaControls();
 
