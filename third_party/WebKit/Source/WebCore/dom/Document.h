@@ -192,6 +192,21 @@ enum StyleResolverUpdateFlag {
   RecalcStyleIfNeeded
 };
 
+enum NodeListRootType {
+  NodeListIsRootedAtNode,
+  NodeListIsRootedAtDocument,
+};
+
+enum NodeListInvalidationType {
+  DoNotInvalidateOnAttributeChanges = 0,
+  InvalidateOnClassAttrChange,
+  InvalidateOnNameAttrChange,
+  InvalidateOnForAttrChange,
+  InvalidateOnIdNameForAttrChange,
+  InvalidateOnItemAttrChange,
+};
+const int numNodeListInvalidationTypes = InvalidateOnItemAttrChange + 1;
+
 class Document : public ContainerNode,
                  public TreeScope,
                  public ScriptExecutionContext {
@@ -792,8 +807,14 @@ class Document : public ContainerNode,
   bool isPendingStyleRecalc() const;
   void styleRecalcTimerFired(Timer<Document>*);
 
-  void registerDynamicSubtreeNodeList(DynamicSubtreeNodeList*);
-  void unregisterDynamicSubtreeNodeList(DynamicSubtreeNodeList*);
+  void registerDynamicSubtreeNodeList(DynamicSubtreeNodeList*,
+                                      NodeListRootType,
+                                      NodeListInvalidationType);
+  void unregisterDynamicSubtreeNodeList(DynamicSubtreeNodeList*,
+                                        NodeListRootType,
+                                        NodeListInvalidationType);
+  bool shouldInvalidateDynamicSubtreeNodeList(
+      const QualifiedName* attrName = 0) const;
   void clearNodeListCaches();
 
   void attachNodeIterator(NodeIterator*);
@@ -1594,6 +1615,7 @@ class Document : public ContainerNode,
   InheritedBool m_designMode;
 
   HashSet<DynamicSubtreeNodeList*> m_listsInvalidatedAtDocument;
+  unsigned m_nodeListCounts[numNodeListInvalidationTypes];
 
   HTMLCollection* m_collections[NumUnnamedDocumentCachedTypes];
   typedef HashMap<AtomicString, HTMLNameCollection*> NamedCollectionMap;

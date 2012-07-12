@@ -151,10 +151,7 @@ class NodeListsNodeData {
            m_tagNodeListCacheNS.isEmpty();
   }
 
-  void adoptTreeScope(TreeScope* oldTreeScope,
-                      TreeScope* newTreeScope,
-                      Document* oldDocument,
-                      Document* newDocument) {
+  void adoptTreeScope(Document* oldDocument, Document* newDocument) {
     invalidateCaches();
 
     if (oldDocument != newDocument) {
@@ -165,8 +162,10 @@ class NodeListsNodeData {
            it != atomicNameCacheEnd; ++it) {
         DynamicSubtreeNodeList* list = it->second;
         if (list->isRootedAtDocument()) {
-          oldDocument->unregisterDynamicSubtreeNodeList(list);
-          newDocument->registerDynamicSubtreeNodeList(list);
+          oldDocument->unregisterDynamicSubtreeNodeList(
+              list, list->rootType(), list->invalidationType());
+          newDocument->registerDynamicSubtreeNodeList(list, list->rootType(),
+                                                      list->invalidationType());
         }
       }
 
@@ -175,15 +174,24 @@ class NodeListsNodeData {
            it != nameCacheEnd; ++it) {
         DynamicSubtreeNodeList* list = it->second;
         if (list->isRootedAtDocument()) {
-          oldDocument->unregisterDynamicSubtreeNodeList(list);
-          newDocument->registerDynamicSubtreeNodeList(list);
+          oldDocument->unregisterDynamicSubtreeNodeList(
+              list, list->rootType(), list->invalidationType());
+          newDocument->registerDynamicSubtreeNodeList(list, list->rootType(),
+                                                      list->invalidationType());
         }
       }
-    }
 
-    if (oldTreeScope)
-      oldTreeScope->removeNodeListCache();
-    newTreeScope->addNodeListCache();
+      TagNodeListCacheNS::const_iterator tagEnd = m_tagNodeListCacheNS.end();
+      for (TagNodeListCacheNS::const_iterator it = m_tagNodeListCacheNS.begin();
+           it != tagEnd; ++it) {
+        DynamicSubtreeNodeList* list = it->second;
+        ASSERT(!list->isRootedAtDocument());
+        oldDocument->unregisterDynamicSubtreeNodeList(list, list->rootType(),
+                                                      list->invalidationType());
+        newDocument->registerDynamicSubtreeNodeList(list, list->rootType(),
+                                                    list->invalidationType());
+      }
+    }
   }
 
  private:
@@ -246,9 +254,9 @@ class NodeRareData {
     m_nodeLists = lists;
   }
   NodeListsNodeData* nodeLists() const { return m_nodeLists.get(); }
-  NodeListsNodeData* ensureNodeLists(Node* node) {
+  NodeListsNodeData* ensureNodeLists() {
     if (!m_nodeLists)
-      createNodeLists(node);
+      createNodeLists();
     return m_nodeLists.get();
   }
   void clearChildNodeListCache();
@@ -373,7 +381,7 @@ class NodeRareData {
   }
 
  private:
-  void createNodeLists(Node*);
+  void createNodeLists();
 
   TreeScope* m_treeScope;
   OwnPtr<NodeListsNodeData> m_nodeLists;

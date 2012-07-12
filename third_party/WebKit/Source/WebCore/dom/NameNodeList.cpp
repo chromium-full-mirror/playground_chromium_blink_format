@@ -33,7 +33,8 @@ namespace WebCore {
 using namespace HTMLNames;
 
 NameNodeList::NameNodeList(PassRefPtr<Node> rootNode, const AtomicString& name)
-    : DynamicSubtreeNodeList(rootNode), m_name(name) {}
+    : DynamicSubtreeNodeList(rootNode, InvalidateOnNameAttrChange),
+      m_name(name) {}
 
 NameNodeList::~NameNodeList() {
   ownerNode()->nodeLists()->removeCacheWithAtomicName(

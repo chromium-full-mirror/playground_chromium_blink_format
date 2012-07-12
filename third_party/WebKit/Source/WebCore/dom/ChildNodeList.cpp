@@ -28,7 +28,9 @@
 namespace WebCore {
 
 ChildNodeList::ChildNodeList(PassRefPtr<Node> node)
-    : DynamicNodeList(node, RootedAtNode, DoNotInvalidateOnAttributeChange) {}
+    : DynamicNodeList(node,
+                      NodeListIsRootedAtNode,
+                      DoNotInvalidateOnAttributeChanges) {}
 
 ChildNodeList::~ChildNodeList() {
   ownerNode()->removeCachedChildNodeList();
