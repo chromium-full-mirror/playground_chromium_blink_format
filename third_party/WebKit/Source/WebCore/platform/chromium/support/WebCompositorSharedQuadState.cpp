@@ -36,7 +36,7 @@ using WebCore::IntRect;
 namespace WebKit {
 
 WebCompositorSharedQuadState::WebCompositorSharedQuadState()
-    : opacity(0), opaque(opaque) {}
+    : opacity(0), opaque(false) {}
 
 PassOwnPtr<WebCompositorSharedQuadState> WebCompositorSharedQuadState::create(
     const WebTransformationMatrix& quadTransform,
