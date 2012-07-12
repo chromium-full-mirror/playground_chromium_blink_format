@@ -1243,7 +1243,7 @@ class WebPageProxy : public APIObject
 
 #if PLATFORM(MAC)
   void substitutionsPanelIsShowing(bool&);
-#if !defined(BUILDING_ON_SNOW_LEOPARD)
+#if __MAC_OS_X_VERSION_MIN_REQUIRED >= 1070
   void showCorrectionPanel(
       int32_t panelType,
       const WebCore::FloatRect& boundingBoxOfReplacedString,
@@ -1255,7 +1255,7 @@ class WebPageProxy : public APIObject
   void recordAutocorrectionResponse(int32_t responseType,
                                     const String& replacedString,
                                     const String& replacementString);
-#endif  // !defined(BUILDING_ON_SNOW_LEOPARD)
+#endif  // __MAC_OS_X_VERSION_MIN_REQUIRED >= 1070
 
 #if USE(DICTATION_ALTERNATIVES)
   void showDictationAlternativeUI(

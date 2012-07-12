@@ -68,7 +68,7 @@ class KeyboardEvent;
 - (BOOL)_web_isDrawingIntoLayer;
 #endif
 
-#if USE(ACCELERATED_COMPOSITING) && defined(BUILDING_ON_LEOPARD)
+#if USE(ACCELERATED_COMPOSITING) && __MAC_OS_X_VERSION_MIN_REQUIRED == 1050
 - (void)_updateLayerHostingViewPosition;
 #endif
 

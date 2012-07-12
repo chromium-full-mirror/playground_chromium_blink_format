@@ -310,7 +310,7 @@ void Image::drawPattern(GraphicsContext* ctxt,
   float scaledTileWidth =
       tileRect.width() * narrowPrecisionToFloat(patternTransform.a());
   float w = CGImageGetWidth(tileImage);
-#ifdef BUILDING_ON_LEOPARD
+#if __MAC_OS_X_VERSION_MIN_REQUIRED == 1050
   if (w == size().width() && h == size().height() &&
       scaledTileWidth == tileRect.width() &&
       scaledTileHeight == tileRect.height())

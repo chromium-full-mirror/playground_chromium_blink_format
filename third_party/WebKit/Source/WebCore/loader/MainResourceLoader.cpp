@@ -58,8 +58,7 @@
 #include "PluginDatabase.h"
 #endif
 
-#if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD) && \
-    !defined(BUILDING_ON_LION) && !PLATFORM(IOS)
+#if PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 1080 && !PLATFORM(IOS)
 #include "WebCoreSystemInterface.h"
 #endif
 
@@ -85,8 +84,7 @@ MainResourceLoader::MainResourceLoader(Frame* frame)
       m_loadingMultipartContent(false),
       m_waitingForContentPolicy(false),
       m_timeOfLastDataReceived(0.0)
-#if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD) && \
-    !defined(BUILDING_ON_LION) && !PLATFORM(IOS)
+#if PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 1080 && !PLATFORM(IOS)
       ,
       m_filter(0)
 #endif
@@ -94,8 +92,7 @@ MainResourceLoader::MainResourceLoader(Frame* frame)
 }
 
 MainResourceLoader::~MainResourceLoader() {
-#if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD) && \
-    !defined(BUILDING_ON_LION) && !PLATFORM(IOS)
+#if PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 1080 && !PLATFORM(IOS)
   ASSERT(!m_filter);
 #endif
 }
@@ -148,8 +145,7 @@ void MainResourceLoader::didCancel(const ResourceError& error) {
   // try to finish.
   documentLoader()->mainReceivedError(error);
 
-#if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD) && \
-    !defined(BUILDING_ON_LION) && !PLATFORM(IOS)
+#if PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 1080 && !PLATFORM(IOS)
   if (m_filter) {
     wkFilterRelease(m_filter);
     m_filter = 0;
@@ -481,8 +477,7 @@ void MainResourceLoader::didReceiveResponse(const ResourceResponse& r) {
   }
 #endif
 
-#if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD) && \
-    !defined(BUILDING_ON_LION) && !PLATFORM(IOS)
+#if PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 1080 && !PLATFORM(IOS)
   if (r.url().protocolIs("https") && wkFilterIsManagedSession())
     m_filter = wkFilterCreateInstance(r.nsURLResponse());
 #endif
@@ -516,8 +511,7 @@ void MainResourceLoader::didReceiveData(const char* data,
   ASSERT(!defersLoading());
 #endif
 
-#if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD) && \
-    !defined(BUILDING_ON_LION) && !PLATFORM(IOS)
+#if PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 1080 && !PLATFORM(IOS)
   if (m_filter) {
     ASSERT(!wkFilterWasBlocked(m_filter));
     const char* blockedData = wkFilterAddData(m_filter, data, &length);
@@ -545,8 +539,7 @@ void MainResourceLoader::didReceiveData(const char* data,
 
   ResourceLoader::didReceiveData(data, length, encodedDataLength, allAtOnce);
 
-#if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD) && \
-    !defined(BUILDING_ON_LION) && !PLATFORM(IOS)
+#if PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 1080 && !PLATFORM(IOS)
   if (WebFilterEvaluator* filter = m_filter) {
     // If we got here, it means we know if we were blocked or not. If we were
     // blocked, we're
@@ -579,8 +572,7 @@ void MainResourceLoader::didFinishLoading(double finishTime) {
   RefPtr<MainResourceLoader> protect(this);
   RefPtr<DocumentLoader> dl = documentLoader();
 
-#if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD) && \
-    !defined(BUILDING_ON_LION) && !PLATFORM(IOS)
+#if PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 1080 && !PLATFORM(IOS)
   if (m_filter) {
     int length;
     const char* data = wkFilterDataComplete(m_filter, &length);
@@ -607,8 +599,7 @@ void MainResourceLoader::didFinishLoading(double finishTime) {
 }
 
 void MainResourceLoader::didFail(const ResourceError& error) {
-#if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD) && \
-    !defined(BUILDING_ON_LION) && !PLATFORM(IOS)
+#if PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 1080 && !PLATFORM(IOS)
   if (m_filter) {
     wkFilterRelease(m_filter);
     m_filter = 0;

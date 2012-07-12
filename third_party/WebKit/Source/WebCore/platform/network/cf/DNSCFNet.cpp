@@ -42,7 +42,7 @@
 #include <CFNetwork/CFNetwork.h>
 #endif
 
-#if defined(BUILDING_ON_LEOPARD)
+#if __MAC_OS_X_VERSION_MIN_REQUIRED == 1050
 #include <SystemConfiguration/SystemConfiguration.h>
 #endif
 
@@ -57,7 +57,7 @@ bool DNSResolveQueue::platformProxyIsEnabledInSystemPreferences() {
 // returns a fake internal address,
 // local caches may keep it even after re-connecting to another network.
 
-#if !defined(BUILDING_ON_LEOPARD)
+#if !PLATFORM(MAC) || __MAC_OS_X_VERSION_MIN_REQUIRED >= 1060
   RetainPtr<CFDictionaryRef> proxySettings(AdoptCF,
                                            CFNetworkCopySystemProxySettings());
 #else
