@@ -44,8 +44,8 @@ class StyledElement : public Element {
   const StylePropertySet* inlineStyle() const {
     return attributeData() ? attributeData()->inlineStyle() : 0;
   }
-  const StylePropertySet* ensureInlineStyle() {
-    return ensureAttributeData()->ensureInlineStyle(this);
+  StylePropertySet* ensureInlineStyle() {
+    return mutableAttributeData()->ensureMutableInlineStyle(this);
   }
 
   // Unlike StylePropertySet setters, these implement invalidation.

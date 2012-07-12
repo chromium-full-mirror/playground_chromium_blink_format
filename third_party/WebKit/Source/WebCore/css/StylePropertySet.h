@@ -134,6 +134,8 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
                                       MemoryInstrumentation::CSS);
   }
 
+  void adoptCSSOMWrapperFrom(StylePropertySet*);
+
  private:
   StylePropertySet(CSSParserMode);
   StylePropertySet(const CSSProperty* properties,
