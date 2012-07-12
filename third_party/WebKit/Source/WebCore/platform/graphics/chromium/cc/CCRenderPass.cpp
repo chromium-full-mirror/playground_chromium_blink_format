@@ -77,7 +77,7 @@ void CCRenderPass::appendQuadsForRenderSurfaceLayer(
   OwnPtr<CCSharedQuadState> sharedQuadState = surface->createSharedQuadState();
   bool isReplica = false;
   surface->appendQuads(quadCuller, sharedQuadState.get(), isReplica,
-                       contributingRenderPass);
+                       contributingRenderPass->id());
   m_sharedQuadStateList.append(sharedQuadState.release());
 
   if (!surface->hasReplica())
@@ -88,7 +88,7 @@ void CCRenderPass::appendQuadsForRenderSurfaceLayer(
       surface->createReplicaSharedQuadState();
   isReplica = true;
   surface->appendQuads(quadCuller, replicaSharedQuadState.get(), isReplica,
-                       contributingRenderPass);
+                       contributingRenderPass->id());
   m_sharedQuadStateList.append(replicaSharedQuadState.release());
 }
 

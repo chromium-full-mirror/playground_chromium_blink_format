@@ -207,7 +207,7 @@ FloatRect CCRenderSurface::computeRootScissorRectInCurrentSurface(
 void CCRenderSurface::appendQuads(CCQuadCuller& quadList,
                                   CCSharedQuadState* sharedQuadState,
                                   bool forReplica,
-                                  const CCRenderPass* renderPass) {
+                                  int renderPassId) {
   ASSERT(!forReplica || hasReplica());
 
   if (m_owningLayer->hasDebugBorders()) {
@@ -252,7 +252,7 @@ void CCRenderSurface::appendQuads(CCQuadCuller& quadList,
       contentsChanged() ? m_contentRect : IntRect();
 
   quadList.appendSurface(CCRenderPassDrawQuad::create(
-      sharedQuadState, contentRect(), renderPass, forReplica, drawTransform,
+      sharedQuadState, contentRect(), renderPassId, forReplica, drawTransform,
       filters(), backgroundFilters(), maskTextureId,
       contentsChangedSinceLastFrame));
 }

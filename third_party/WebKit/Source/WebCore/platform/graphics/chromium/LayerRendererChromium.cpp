@@ -341,7 +341,7 @@ void LayerRendererChromium::decideRenderPassAllocationsForFrame(
   HashMap<int, const CCRenderPass*> passesInFrame;
   for (size_t i = 0; i < renderPassesInDrawOrder.size(); ++i)
     passesInFrame.set(renderPassesInDrawOrder[i]->id(),
-                      renderPassesInDrawOrder[i].get());
+                      renderPassesInDrawOrder[i]);
 
   Vector<int> passesToDelete;
   HashMap<int, OwnPtr<CCScopedTexture>>::const_iterator passIterator;

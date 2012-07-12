@@ -42,7 +42,7 @@ class CCRenderPassDrawQuad : public WebKit::WebCompositorQuad {
   static PassOwnPtr<CCRenderPassDrawQuad> create(
       const WebKit::WebCompositorSharedQuadState*,
       const IntRect&,
-      const CCRenderPass*,
+      int renderPassId,
       bool isReplica,
       const WebKit::WebTransformationMatrix&,
       const WebKit::WebFilterOperations& filters,
@@ -50,7 +50,6 @@ class CCRenderPassDrawQuad : public WebKit::WebCompositorQuad {
       unsigned maskTextureId,
       const IntRect& contentsChangedSinceLastFrame);
 
-  const CCRenderPass* renderPass() const { return m_renderPass; }
   int renderPassId() const { return m_renderPassId; }
   bool isReplica() const { return m_isReplica; }
   unsigned maskTextureId() const { return m_maskTextureId; }
@@ -75,7 +74,7 @@ class CCRenderPassDrawQuad : public WebKit::WebCompositorQuad {
  private:
   CCRenderPassDrawQuad(const WebKit::WebCompositorSharedQuadState*,
                        const IntRect&,
-                       const CCRenderPass*,
+                       int renderPassId,
                        bool isReplica,
                        const WebKit::WebTransformationMatrix&,
                        const WebKit::WebFilterOperations& filters,
@@ -83,7 +82,6 @@ class CCRenderPassDrawQuad : public WebKit::WebCompositorQuad {
                        unsigned maskTextureId,
                        const IntRect& contentsChangedSinceLastFrame);
 
-  const CCRenderPass* m_renderPass;
   int m_renderPassId;
   bool m_isReplica;
   WebKit::WebTransformationMatrix m_drawTransform;

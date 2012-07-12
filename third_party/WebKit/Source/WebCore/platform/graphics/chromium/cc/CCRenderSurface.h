@@ -188,7 +188,7 @@ class CCRenderSurface {
   void appendQuads(CCQuadCuller&,
                    CCSharedQuadState*,
                    bool forReplica,
-                   const CCRenderPass*);
+                   int renderPassId);
 
   FloatRect computeRootScissorRectInCurrentSurface(
       const FloatRect& rootScissorRect) const;

@@ -27,8 +27,6 @@
 
 #include "cc/CCRenderPassDrawQuad.h"
 
-#include "cc/CCRenderPass.h"
-
 using WebKit::WebCompositorQuad;
 
 namespace WebCore {
@@ -36,7 +34,7 @@ namespace WebCore {
 PassOwnPtr<CCRenderPassDrawQuad> CCRenderPassDrawQuad::create(
     const WebKit::WebCompositorSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
-    const CCRenderPass* renderPass,
+    int renderPassId,
     bool isReplica,
     const WebKit::WebTransformationMatrix& drawTransform,
     const WebKit::WebFilterOperations& filters,
@@ -44,30 +42,32 @@ PassOwnPtr<CCRenderPassDrawQuad> CCRenderPassDrawQuad::create(
     unsigned maskTextureId,
     const IntRect& contentsChangedSinceLastFrame) {
   return adoptPtr(new CCRenderPassDrawQuad(
-      sharedQuadState, quadRect, renderPass, isReplica, drawTransform, filters,
-      backgroundFilters, maskTextureId, contentsChangedSinceLastFrame));
+      sharedQuadState, quadRect, renderPassId, isReplica, drawTransform,
+      filters, backgroundFilters, maskTextureId,
+      contentsChangedSinceLastFrame));
 }
 
 CCRenderPassDrawQuad::CCRenderPassDrawQuad(
     const WebKit::WebCompositorSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
-    const CCRenderPass* renderPass,
+    int renderPassId,
     bool isReplica,
     const WebKit::WebTransformationMatrix& drawTransform,
     const WebKit::WebFilterOperations& filters,
     const WebKit::WebFilterOperations& backgroundFilters,
     unsigned maskTextureId,
     const IntRect& contentsChangedSinceLastFrame)
-    : CCDrawQuad(sharedQuadState, CCDrawQuad::RenderPass, quadRect),
-      m_renderPass(renderPass),
-      m_renderPassId(renderPass->id()),
+    : WebCompositorQuad(sharedQuadState,
+                        WebCompositorQuad::RenderPass,
+                        quadRect),
+      m_renderPassId(renderPassId),
       m_isReplica(isReplica),
       m_drawTransform(drawTransform),
       m_filters(filters),
       m_backgroundFilters(backgroundFilters),
       m_maskTextureId(maskTextureId),
       m_contentsChangedSinceLastFrame(contentsChangedSinceLastFrame) {
-  ASSERT(m_renderPass);
+  ASSERT(m_renderPassId > 0);
 }
 
 const CCRenderPassDrawQuad* CCRenderPassDrawQuad::materialCast(
