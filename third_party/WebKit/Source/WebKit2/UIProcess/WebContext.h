@@ -57,6 +57,9 @@ class WebGeolocationManagerProxy;
 class WebIconDatabase;
 class WebKeyValueStorageManagerProxy;
 class WebMediaCacheManagerProxy;
+#if ENABLE(NETWORK_INFO)
+class WebNetworkInfoManagerProxy;
+#endif
 class WebNotificationManagerProxy;
 class WebPageGroup;
 class WebPageProxy;
@@ -195,6 +198,11 @@ class WebContext : public APIObject, private CoreIPC::Connection::QueueClient {
   WebMediaCacheManagerProxy* mediaCacheManagerProxy() const {
     return m_mediaCacheManagerProxy.get();
   }
+#if ENABLE(NETWORK_INFO)
+  WebNetworkInfoManagerProxy* networkInfoManagerProxy() const {
+    return m_networkInfoManagerProxy.get();
+  }
+#endif
   WebNotificationManagerProxy* notificationManagerProxy() const {
     return m_notificationManagerProxy.get();
   }
@@ -403,6 +411,9 @@ class WebContext : public APIObject, private CoreIPC::Connection::QueueClient {
   RefPtr<WebIconDatabase> m_iconDatabase;
   RefPtr<WebKeyValueStorageManagerProxy> m_keyValueStorageManagerProxy;
   RefPtr<WebMediaCacheManagerProxy> m_mediaCacheManagerProxy;
+#if ENABLE(NETWORK_INFO)
+  RefPtr<WebNetworkInfoManagerProxy> m_networkInfoManagerProxy;
+#endif
   RefPtr<WebNotificationManagerProxy> m_notificationManagerProxy;
   RefPtr<WebPluginSiteDataManager> m_pluginSiteDataManager;
   RefPtr<WebResourceCacheManagerProxy> m_resourceCacheManagerProxy;
