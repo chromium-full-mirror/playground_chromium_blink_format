@@ -1312,9 +1312,6 @@ LayoutUnit RenderBox::shrinkLogicalWidthToAvoidFloats(
                           logicalTopPosition, false, containingBlockRegion,
                           adjustedPageOffsetForContainingBlock) -
                       childMarginStart - childMarginEnd;
-  result = max(result, minPreferredLogicalWidth());  // Don't shrink below our
-                                                     // minimum preferred
-                                                     // logical width.
 
   // We need to see if margins on either the start side or the end side can
   // contain the floats in question. If they can,
