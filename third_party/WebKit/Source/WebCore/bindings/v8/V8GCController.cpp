@@ -481,25 +481,7 @@ class GCEpilogueVisitor : public DOMWrapperMap<T>::Visitor {
 
 int V8GCController::workingSetEstimateMB = 0;
 
-namespace {
-
-int getMemoryUsageInMB() {
-#if PLATFORM(CHROMIUM)
-  return MemoryUsageSupport::memoryUsageMB();
-#else
-  return 0;
-#endif
-}
-
-int getActualMemoryUsageInMB() {
-#if PLATFORM(CHROMIUM)
-  return MemoryUsageSupport::actualMemoryUsageMB();
-#else
-  return 0;
-#endif
-}
-
-}  // anonymous namespace
+namespace {}  // anonymous namespace
 
 void V8GCController::gcEpilogue() {
   v8::HandleScope scope;
@@ -515,7 +497,7 @@ void V8GCController::gcEpilogue() {
       epilogueNodeVisitor;
   visitActiveDOMNodes(&epilogueNodeVisitor);
 
-  workingSetEstimateMB = getActualMemoryUsageInMB();
+  workingSetEstimateMB = MemoryUsageSupport::actualMemoryUsageMB();
 
 #ifndef NDEBUG
   // Check all survivals are weak.
@@ -538,7 +520,7 @@ void V8GCController::checkMemoryUsage() {
   const int lowMemoryUsageMB = MemoryUsageSupport::lowMemoryUsageMB();
   const int highMemoryUsageMB = MemoryUsageSupport::highMemoryUsageMB();
   const int highUsageDeltaMB = MemoryUsageSupport::highUsageDeltaMB();
-  int memoryUsageMB = getMemoryUsageInMB();
+  int memoryUsageMB = MemoryUsageSupport::memoryUsageMB();
   if ((memoryUsageMB > lowMemoryUsageMB &&
        memoryUsageMB > 2 * workingSetEstimateMB) ||
       (memoryUsageMB > highMemoryUsageMB &&
