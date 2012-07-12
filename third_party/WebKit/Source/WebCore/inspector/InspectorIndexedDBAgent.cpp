@@ -202,7 +202,7 @@ class ExecutableWithDatabase : public RefCounted<ExecutableWithDatabase> {
   virtual ~ExecutableWithDatabase(){};
   void start(IDBFactoryBackendInterface*,
              SecurityOrigin*,
-             Frame*,
+             ScriptExecutionContext*,
              const String& databaseName);
   virtual void execute(PassRefPtr<IDBDatabaseBackendInterface>) = 0;
 };
@@ -249,10 +249,10 @@ class OpenDatabaseCallback : public InspectorIDBCallback {
 
 void ExecutableWithDatabase::start(IDBFactoryBackendInterface* idbFactory,
                                    SecurityOrigin* securityOrigin,
-                                   Frame* frame,
+                                   ScriptExecutionContext* context,
                                    const String& databaseName) {
   RefPtr<OpenDatabaseCallback> callback = OpenDatabaseCallback::create(this);
-  idbFactory->open(databaseName, callback.get(), securityOrigin, frame,
+  idbFactory->open(databaseName, callback.get(), securityOrigin, context,
                    String());
 }
 
@@ -817,7 +817,7 @@ void InspectorIndexedDBAgent::requestDatabaseNamesForFrame(
                                        document->securityOrigin()->toString());
   GroupSettings* groupSettings = document->page()->group().groupSettings();
   idbFactory->getDatabaseNames(callback.get(), document->securityOrigin(),
-                               document->frame(),
+                               document,
                                groupSettings->indexedDBDatabasePath());
 }
 
@@ -836,7 +836,7 @@ void InspectorIndexedDBAgent::requestDatabase(ErrorString* errorString,
   RefPtr<DatabaseLoaderCallback> databaseLoaderCallback =
       DatabaseLoaderCallback::create(m_frontendProvider.get(), requestId);
   databaseLoaderCallback->start(idbFactory, document->securityOrigin(),
-                                document->frame(), databaseName);
+                                document, databaseName);
 }
 
 void InspectorIndexedDBAgent::requestData(
@@ -873,8 +873,8 @@ void InspectorIndexedDBAgent::requestData(
   RefPtr<DataLoaderCallback> dataLoaderCallback = DataLoaderCallback::create(
       m_frontendProvider, requestId, injectedScript, objectStoreName, indexName,
       idbKeyRange, skipCount, pageSize);
-  dataLoaderCallback->start(idbFactory, document->securityOrigin(),
-                            document->frame(), databaseName);
+  dataLoaderCallback->start(idbFactory, document->securityOrigin(), document,
+                            databaseName);
 }
 
 }  // namespace WebCore

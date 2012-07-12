@@ -35,7 +35,6 @@
 #include "IDBDatabaseException.h"
 #include "IDBLevelDBBackingStore.h"
 #include "IDBTransactionCoordinator.h"
-#include "SecurityOrigin.h"
 #include <wtf/Threading.h>
 #include <wtf/UnusedParam.h>
 
@@ -79,7 +78,7 @@ void IDBFactoryBackendImpl::removeIDBBackingStore(
 void IDBFactoryBackendImpl::getDatabaseNames(
     PassRefPtr<IDBCallbacks> callbacks,
     PassRefPtr<SecurityOrigin> securityOrigin,
-    Frame*,
+    ScriptExecutionContext*,
     const String& dataDirectory) {
   RefPtr<IDBBackingStore> backingStore =
       openBackingStore(securityOrigin, dataDirectory);
@@ -100,28 +99,11 @@ void IDBFactoryBackendImpl::getDatabaseNames(
   callbacks->onSuccess(databaseNames.release());
 }
 
-void IDBFactoryBackendImpl::open(const String& name,
-                                 IDBCallbacks* callbacks,
-                                 PassRefPtr<SecurityOrigin> securityOrigin,
-                                 Frame*,
-                                 const String& dataDirectory) {
-  openInternal(name, callbacks, securityOrigin, dataDirectory);
-}
-
-void IDBFactoryBackendImpl::openFromWorker(
-    const String& name,
-    IDBCallbacks* callbacks,
-    PassRefPtr<SecurityOrigin> securityOrigin,
-    WorkerContext*,
-    const String& dataDirectory) {
-  openInternal(name, callbacks, securityOrigin, dataDirectory);
-}
-
 void IDBFactoryBackendImpl::deleteDatabase(
     const String& name,
     PassRefPtr<IDBCallbacks> callbacks,
     PassRefPtr<SecurityOrigin> securityOrigin,
-    Frame*,
+    ScriptExecutionContext*,
     const String& dataDirectory) {
   const String uniqueIdentifier =
       computeUniqueIdentifier(name, securityOrigin.get());
@@ -182,11 +164,11 @@ PassRefPtr<IDBBackingStore> IDBFactoryBackendImpl::openBackingStore(
   return 0;
 }
 
-void IDBFactoryBackendImpl::openInternal(
-    const String& name,
-    IDBCallbacks* callbacks,
-    PassRefPtr<SecurityOrigin> prpSecurityOrigin,
-    const String& dataDirectory) {
+void IDBFactoryBackendImpl::open(const String& name,
+                                 PassRefPtr<IDBCallbacks> callbacks,
+                                 PassRefPtr<SecurityOrigin> prpSecurityOrigin,
+                                 ScriptExecutionContext*,
+                                 const String& dataDirectory) {
   RefPtr<SecurityOrigin> securityOrigin = prpSecurityOrigin;
   const String uniqueIdentifier =
       computeUniqueIdentifier(name, securityOrigin.get());

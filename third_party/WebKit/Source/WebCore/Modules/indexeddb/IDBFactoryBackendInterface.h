@@ -58,23 +58,17 @@ class IDBFactoryBackendInterface
 
   virtual void getDatabaseNames(PassRefPtr<IDBCallbacks>,
                                 PassRefPtr<SecurityOrigin>,
-                                Frame*,
+                                ScriptExecutionContext*,
                                 const String& dataDir) = 0;
-
   virtual void open(const String& name,
-                    IDBCallbacks*,
+                    PassRefPtr<IDBCallbacks>,
                     PassRefPtr<SecurityOrigin>,
-                    Frame*,
+                    ScriptExecutionContext*,
                     const String& dataDir) = 0;
-  virtual void openFromWorker(const String& name,
-                              IDBCallbacks*,
-                              PassRefPtr<SecurityOrigin>,
-                              WorkerContext*,
-                              const String& dataDir) = 0;
   virtual void deleteDatabase(const String& name,
                               PassRefPtr<IDBCallbacks>,
                               PassRefPtr<SecurityOrigin>,
-                              Frame*,
+                              ScriptExecutionContext*,
                               const String& dataDir) = 0;
 };
 
