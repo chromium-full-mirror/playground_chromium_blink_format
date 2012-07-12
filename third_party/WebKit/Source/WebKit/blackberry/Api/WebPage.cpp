@@ -973,10 +973,9 @@ bool WebPage::executeJavaScriptFunction(
 
   JSObjectRef functionObject = obj;
   JSValueRef result = 0;
-  JSValueRef exception;
   if (functionObject && thisObject)
     result = JSObjectCallAsFunction(ctx, functionObject, thisObject,
-                                    args.size(), argListRef.data(), &exception);
+                                    args.size(), argListRef.data(), 0);
 
   for (unsigned i = 0; i < args.size(); ++i)
     JSStringRelease(argList[i]);
@@ -985,11 +984,6 @@ bool WebPage::executeJavaScriptFunction(
 
   if (!value) {
     returnType = JSException;
-    JSStringRef stringRef = JSValueToStringCopy(ctx, exception, 0);
-    size_t bufferSize = JSStringGetMaximumUTF8CStringSize(stringRef);
-    WTF::Vector<char> buffer(bufferSize);
-    JSStringGetUTF8CString(stringRef, buffer.data(), bufferSize);
-    returnValue = WebString::fromUtf8(buffer.data());
     return false;
   }
 
