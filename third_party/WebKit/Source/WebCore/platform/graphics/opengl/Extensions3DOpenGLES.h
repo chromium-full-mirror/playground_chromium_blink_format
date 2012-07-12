@@ -67,10 +67,9 @@ class Extensions3DOpenGLES : public Extensions3DOpenGLCommon {
   bool m_supportsOESvertexArrayObject;
   bool m_supportsIMGMultisampledRenderToTexture;
 
-  PFNGLFRAMEBUFFERTEXTURE2DMULTISAMPLEIMGPROC
+  PFNGLFRAMEBUFFERTEXTURE2DMULTISAMPLEIMG
       m_glFramebufferTexture2DMultisampleIMG;
-  PFNGLRENDERBUFFERSTORAGEMULTISAMPLEIMGPROC
-      m_glRenderbufferStorageMultisampleIMG;
+  PFNGLRENDERBUFFERSTORAGEMULTISAMPLEIMG m_glRenderbufferStorageMultisampleIMG;
   PFNGLBINDVERTEXARRAYOESPROC m_glBindVertexArrayOES;
   PFNGLDELETEVERTEXARRAYSOESPROC m_glDeleteVertexArraysOES;
   PFNGLGENVERTEXARRAYSOESPROC m_glGenVertexArraysOES;
