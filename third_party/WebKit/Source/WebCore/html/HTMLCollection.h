@@ -66,7 +66,6 @@ class HTMLCollectionCacheBase : public DynamicNodeListCacheBase {
     m_hasNameCache = false;
   }
 
-  using DynamicNodeListCacheBase::setItemCache;
   void setItemCache(Node* item,
                     unsigned offset,
                     unsigned elementsArrayOffset) const {
@@ -103,6 +102,7 @@ class HTMLCollectionCacheBase : public DynamicNodeListCacheBase {
   using DynamicNodeListCacheBase::isRootedAtDocument;
   using DynamicNodeListCacheBase::shouldInvalidateOnAttributeChange;
   using DynamicNodeListCacheBase::clearCache;
+  using DynamicNodeListCacheBase::setItemCache;
 
   mutable NodeCacheMap m_idCache;
   mutable NodeCacheMap m_nameCache;
@@ -124,7 +124,7 @@ class HTMLCollection : public RefCounted<HTMLCollection>,
 
   // DOM API
   unsigned length() const;
-  virtual Node* item(unsigned index) const;
+  Node* item(unsigned index) const;
   virtual Node* namedItem(const AtomicString& name) const;
   PassRefPtr<NodeList> tags(const String&);
 
@@ -157,30 +157,17 @@ class HTMLCollection : public RefCounted<HTMLCollection>,
   HTMLCollection(Node* base, CollectionType);
 
   virtual void updateNameCache() const;
-  virtual Element* itemAfter(Node*) const;
+  virtual Element* itemAfter(unsigned& offsetInArray, Element*) const;
 
  private:
   bool checkForNameMatch(Element*,
                          bool checkName,
                          const AtomicString& name) const;
 
-  virtual unsigned calcLength() const;
-
+  Element* itemAfterCachedItem(unsigned) const;
   bool isAcceptableElement(Element*) const;
 
   RefPtr<Node> m_base;
-};
-
-class HTMLCollectionWithArrayStorage : public HTMLCollection {
- public:
-  HTMLCollectionWithArrayStorage(Node* base, CollectionType type)
-      : HTMLCollection(base, type) {}
-
-  virtual Node* item(unsigned index) const OVERRIDE;
-
- private:
-  virtual HTMLElement* itemInArrayAfter(unsigned& offsetInArray,
-                                        HTMLElement* previousItem) const = 0;
 };
 
 }  // namespace

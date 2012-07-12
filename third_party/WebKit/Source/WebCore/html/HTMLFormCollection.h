@@ -36,7 +36,7 @@ class QualifiedName;
 // elements.
 // The famous <table><tr><form><td> problem.
 
-class HTMLFormCollection : public HTMLCollectionWithArrayStorage {
+class HTMLFormCollection : public HTMLCollection {
  public:
   static PassRefPtr<HTMLFormCollection> create(Element*);
 
@@ -48,12 +48,10 @@ class HTMLFormCollection : public HTMLCollectionWithArrayStorage {
   HTMLFormCollection(Element*);
 
   virtual void updateNameCache() const;
-  virtual unsigned calcLength() const;
 
   const Vector<FormAssociatedElement*>& formControlElements() const;
   const Vector<HTMLImageElement*>& formImageElements() const;
-  HTMLElement* itemInArrayAfter(unsigned& offset,
-                                HTMLElement* previousItem) const OVERRIDE;
+  virtual Element* itemAfter(unsigned& offsetInArray, Element*) const OVERRIDE;
 };
 
 }  // namespace
