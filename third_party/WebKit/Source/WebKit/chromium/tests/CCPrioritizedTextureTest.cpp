@@ -31,6 +31,7 @@
 
 #include "CCTiledLayerTestCommon.h"
 #include "cc/CCPrioritizedTextureManager.h"
+#include "cc/CCTexture.h"
 #include <gtest/gtest.h>
 
 using namespace WebCore;
@@ -47,7 +48,7 @@ class CCPrioritizedTextureTest : public testing::Test {
   virtual ~CCPrioritizedTextureTest() {}
 
   size_t texturesMemorySize(size_t textureCount) {
-    return TextureManager::memoryUseBytes(m_textureSize, m_textureFormat) *
+    return CCTexture::memorySizeBytes(m_textureSize, m_textureFormat) *
            textureCount;
   }
 

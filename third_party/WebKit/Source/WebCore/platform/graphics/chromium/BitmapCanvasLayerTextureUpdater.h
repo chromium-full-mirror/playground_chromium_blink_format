@@ -37,6 +37,7 @@ namespace WebCore {
 
 class LayerPainterChromium;
 class CCGraphicsContext;
+class TextureAllocator;
 
 // This class rasterizes the contentRect into a skia bitmap canvas. It then
 // updates
