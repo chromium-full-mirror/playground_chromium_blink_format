@@ -91,7 +91,8 @@ class SVGUseElement : public SVGStyledTransformableElement,
   // Instance tree handling
   void buildInstanceTree(SVGElement* target,
                          SVGElementInstance* targetInstance,
-                         bool& foundCycle);
+                         bool& foundCycle,
+                         bool foundUse);
   bool hasCycleUseReferencing(SVGUseElement*,
                               SVGElementInstance* targetInstance,
                               SVGElement*& newTarget);
