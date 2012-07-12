@@ -245,6 +245,7 @@ class WebPagePrivate : public PageClientBlackBerry,
                                        const WebCore::ProtectionSpace&,
                                        WebCore::Credential&);
   virtual SaveCredentialType notifyShouldSaveCredential(bool);
+  virtual void syncProxyCredential(const WebCore::Credential&);
 
   // Called from within WebKit via ChromeClientBlackBerry.
   void enterFullscreenForNode(WebCore::Node*);
