@@ -2167,7 +2167,8 @@ class SpeculativeJIT {
   JITCompiler::Call appendCallWithExceptionCheck(const FunctionPtr& function) {
     prepareForExternalCall();
     CodeOrigin codeOrigin = at(m_compileIndex).codeOrigin;
-    CallBeginToken token = m_jit.beginCall();
+    CallBeginToken token;
+    m_jit.beginCall(codeOrigin, token);
     JITCompiler::Call call = m_jit.appendCall(function);
     m_jit.addExceptionCheck(call, codeOrigin, token);
     return call;

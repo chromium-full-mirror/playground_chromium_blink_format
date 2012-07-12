@@ -848,8 +848,8 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck,
     CallLinkInfo& info = m_codeBlock->callLinkInfo(i);
     info.callType = m_callStructureStubCompilationInfo[i].callType;
     info.bytecodeIndex = m_callStructureStubCompilationInfo[i].bytecodeIndex;
-    info.callReturnLocation = CodeLocationLabel(patchBuffer.locationOfNearCall(
-        m_callStructureStubCompilationInfo[i].callReturnLocation));
+    info.callReturnLocation = patchBuffer.locationOfNearCall(
+        m_callStructureStubCompilationInfo[i].callReturnLocation);
     info.hotPathBegin = patchBuffer.locationOf(
         m_callStructureStubCompilationInfo[i].hotPathBegin);
     info.hotPathOther = patchBuffer.locationOfNearCall(
@@ -929,13 +929,13 @@ void JIT::linkFor(JSFunction* callee,
 
   // Patch the slow patch so we do not continue to try to link.
   if (kind == CodeForCall) {
-    repatchBuffer.relink(CodeLocationNearCall(callLinkInfo->callReturnLocation),
+    repatchBuffer.relink(callLinkInfo->callReturnLocation,
                          globalData->jitStubs->ctiVirtualCall());
     return;
   }
 
   ASSERT(kind == CodeForConstruct);
-  repatchBuffer.relink(CodeLocationNearCall(callLinkInfo->callReturnLocation),
+  repatchBuffer.relink(callLinkInfo->callReturnLocation,
                        globalData->jitStubs->ctiVirtualConstruct());
 }
 

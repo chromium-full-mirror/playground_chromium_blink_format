@@ -47,11 +47,12 @@ class AssemblyHelpers : public MacroAssembler {
   AssemblyHelpers(JSGlobalData* globalData, CodeBlock* codeBlock)
       : m_globalData(globalData),
         m_codeBlock(codeBlock),
-        m_baselineCodeBlock(codeBlock->baselineVersion()) {
-    ASSERT(m_codeBlock);
-    ASSERT(m_baselineCodeBlock);
-    ASSERT(!m_baselineCodeBlock->alternative());
-    ASSERT(m_baselineCodeBlock->getJITType() == JITCode::BaselineJIT);
+        m_baselineCodeBlock(codeBlock ? codeBlock->baselineVersion() : 0) {
+    if (m_codeBlock) {
+      ASSERT(m_baselineCodeBlock);
+      ASSERT(!m_baselineCodeBlock->alternative());
+      ASSERT(m_baselineCodeBlock->getJITType() == JITCode::BaselineJIT);
+    }
   }
 
   CodeBlock* codeBlock() { return m_codeBlock; }
