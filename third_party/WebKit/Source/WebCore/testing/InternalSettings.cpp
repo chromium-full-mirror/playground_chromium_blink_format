@@ -100,6 +100,11 @@ InternalSettings::Backup::Backup(Page* page, Settings* settings)
       m_originalTextAutosizingWindowSizeOverride(
           settings->textAutosizingWindowSizeOverride())
 #endif
+#if ENABLE(DIALOG_ELEMENT)
+      ,
+      m_originalDialogElementEnabled(
+          RuntimeEnabledFeatures::dialogElementEnabled())
+#endif
 {
 }
 
@@ -128,6 +133,10 @@ void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
   settings->setTextAutosizingEnabled(m_originalTextAutosizingEnabled);
   settings->setTextAutosizingWindowSizeOverride(
       m_originalTextAutosizingWindowSizeOverride);
+#endif
+#if ENABLE(DIALOG_ELEMENT)
+  RuntimeEnabledFeatures::setDialogElementEnabled(
+      m_originalDialogElementEnabled);
 #endif
 }
 
@@ -459,6 +468,16 @@ void InternalSettings::setWindowFocusRestricted(bool restricted,
                                                 ExceptionCode& ec) {
   InternalSettingsGuardForSettings();
   settings()->setWindowFocusRestricted(restricted);
+}
+
+void InternalSettings::setDialogElementEnabled(bool enabled,
+                                               ExceptionCode& ec) {
+  UNUSED_PARAM(ec);
+#if ENABLE(DIALOG_ELEMENT)
+  RuntimeEnabledFeatures::setDialogElementEnabled(enabled);
+#else
+  UNUSED_PARAM(enabled);
+#endif
 }
 
 void InternalSettings::allowRoundingHacks() const {
