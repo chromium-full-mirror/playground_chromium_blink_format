@@ -47,10 +47,11 @@ class DedicatedWorkerContext : public WorkerContext {
   static PassRefPtr<DedicatedWorkerContext> create(
       const KURL& url,
       const String& userAgent,
+      PassOwnPtr<GroupSettings> settings,
       DedicatedWorkerThread* thread,
       const String& contentSecurityPolicy,
       ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
-    return adoptRef(new DedicatedWorkerContext(url, userAgent, thread,
+    return adoptRef(new DedicatedWorkerContext(url, userAgent, settings, thread,
                                                contentSecurityPolicy,
                                                contentSecurityPolicyType));
   }
@@ -80,6 +81,7 @@ class DedicatedWorkerContext : public WorkerContext {
  private:
   DedicatedWorkerContext(const KURL&,
                          const String& userAgent,
+                         PassOwnPtr<GroupSettings>,
                          DedicatedWorkerThread*,
                          const String& contentSecurityPolicy,
                          ContentSecurityPolicy::HeaderType);

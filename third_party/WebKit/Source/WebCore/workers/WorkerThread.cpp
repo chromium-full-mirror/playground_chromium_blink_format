@@ -186,6 +186,7 @@ void WorkerThread::workerThread() {
     MutexLocker lock(m_threadCreationMutex);
     m_workerContext = createWorkerContext(
         m_startupData->m_scriptURL, m_startupData->m_userAgent,
+        m_startupData->m_groupSettings.release(),
         m_startupData->m_contentSecurityPolicy,
         m_startupData->m_contentSecurityPolicyType);
 
@@ -241,10 +242,6 @@ void WorkerThread::workerThread() {
 void WorkerThread::runEventLoop() {
   // Does not return until terminated.
   m_runLoop.run(m_workerContext.get());
-}
-
-GroupSettings* WorkerThread::groupSettings() {
-  return m_startupData->m_groupSettings.get();
 }
 
 class WorkerThreadShutdownFinishTask : public ScriptExecutionContext::Task {

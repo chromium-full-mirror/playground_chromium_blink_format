@@ -48,11 +48,12 @@ class SharedWorkerContext : public WorkerContext {
       const String& name,
       const KURL& url,
       const String& userAgent,
+      PassOwnPtr<GroupSettings> settings,
       SharedWorkerThread* thread,
       const String& contentSecurityPolicy,
       ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
-    return adoptRef(new SharedWorkerContext(name, url, userAgent, thread,
-                                            contentSecurityPolicy,
+    return adoptRef(new SharedWorkerContext(name, url, userAgent, settings,
+                                            thread, contentSecurityPolicy,
                                             contentSecurityPolicyType));
   }
   virtual ~SharedWorkerContext();
@@ -71,7 +72,8 @@ class SharedWorkerContext : public WorkerContext {
  private:
   SharedWorkerContext(const String& name,
                       const KURL&,
-                      const String&,
+                      const String& userAgent,
+                      PassOwnPtr<GroupSettings>,
                       SharedWorkerThread*,
                       const String& contentSecurityPolicy,
                       ContentSecurityPolicy::HeaderType);

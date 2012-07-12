@@ -33,6 +33,7 @@
 #include "EventListener.h"
 #include "EventNames.h"
 #include "EventTarget.h"
+#include "GroupSettings.h"
 #include "ScriptExecutionContext.h"
 #include "WorkerEventQueue.h"
 #include "WorkerScriptController.h"
@@ -70,6 +71,7 @@ class WorkerContext : public RefCounted<WorkerContext>,
   const KURL& url() const { return m_url; }
   KURL completeURL(const String&) const;
 
+  const GroupSettings* groupSettings() { return m_groupSettings.get(); }
   virtual String userAgent(const KURL&) const;
 
   virtual void disableEval();
@@ -147,7 +149,8 @@ class WorkerContext : public RefCounted<WorkerContext>,
 
  protected:
   WorkerContext(const KURL&,
-                const String&,
+                const String& userAgent,
+                PassOwnPtr<GroupSettings>,
                 WorkerThread*,
                 const String& contentSecurityPolicy,
                 ContentSecurityPolicy::HeaderType);
@@ -188,6 +191,7 @@ class WorkerContext : public RefCounted<WorkerContext>,
 
   KURL m_url;
   String m_userAgent;
+  OwnPtr<GroupSettings> m_groupSettings;
 
   mutable RefPtr<WorkerLocation> m_location;
   mutable RefPtr<WorkerNavigator> m_navigator;

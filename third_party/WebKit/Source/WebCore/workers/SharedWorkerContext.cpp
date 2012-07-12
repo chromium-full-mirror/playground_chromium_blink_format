@@ -54,11 +54,13 @@ SharedWorkerContext::SharedWorkerContext(
     const String& name,
     const KURL& url,
     const String& userAgent,
+    PassOwnPtr<GroupSettings> settings,
     SharedWorkerThread* thread,
     const String& contentSecurityPolicy,
     ContentSecurityPolicy::HeaderType contentSecurityPolicyType)
     : WorkerContext(url,
                     userAgent,
+                    settings,
                     thread,
                     contentSecurityPolicy,
                     contentSecurityPolicyType),

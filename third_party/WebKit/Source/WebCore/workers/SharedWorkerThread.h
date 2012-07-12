@@ -55,7 +55,8 @@ class SharedWorkerThread : public WorkerThread {
  protected:
   virtual PassRefPtr<WorkerContext> createWorkerContext(
       const KURL&,
-      const String&,
+      const String& userAgent,
+      PassOwnPtr<GroupSettings>,
       const String& contentSecurityPolicy,
       ContentSecurityPolicy::HeaderType);
 

@@ -58,6 +58,7 @@ class DedicatedWorkerThread : public WorkerThread {
   virtual PassRefPtr<WorkerContext> createWorkerContext(
       const KURL&,
       const String& userAgent,
+      PassOwnPtr<GroupSettings>,
       const String& contentSecurityPolicy,
       ContentSecurityPolicy::HeaderType);
   virtual void runEventLoop();

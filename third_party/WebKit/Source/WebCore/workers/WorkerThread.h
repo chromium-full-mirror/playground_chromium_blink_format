@@ -67,7 +67,6 @@ class WorkerThread : public RefCounted<WorkerThread> {
 
   // Number of active worker threads.
   static unsigned workerThreadCount();
-  GroupSettings* groupSettings();
 
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   NotificationClient* getNotificationClient() { return m_notificationClient; }
@@ -91,6 +90,7 @@ class WorkerThread : public RefCounted<WorkerThread> {
   virtual PassRefPtr<WorkerContext> createWorkerContext(
       const KURL&,
       const String& userAgent,
+      PassOwnPtr<GroupSettings>,
       const String& contentSecurityPolicy,
       ContentSecurityPolicy::HeaderType) = 0;
 
