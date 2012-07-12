@@ -2005,8 +2005,6 @@ LayoutUnit RenderBox::computeLogicalWidthInRegionUsing(
 
   ASSERT(!logicalWidth.isUndefined());
 
-  // FIXME: minWidth:auto on a flex-item needs to go down the intrinsicOrAuto
-  // path below.
   if (widthType == MinSize && logicalWidth.isAuto())
     return computeBorderBoxLogicalWidth(0);
 
@@ -2464,10 +2462,8 @@ LayoutUnit RenderBox::computeLogicalHeightUsing(SizeType heightType,
 
 LayoutUnit RenderBox::computeContentLogicalHeightUsing(SizeType heightType,
                                                        const Length& height) {
-  // FIXME: For flexboxes, minHeight:auto should be min-content.
   if (height.isAuto())
     return heightType == MinSize ? 0 : -1;
-
   if (height.isFixed())
     return height.value();
   if (height.isPercent())
@@ -2614,7 +2610,6 @@ LayoutUnit RenderBox::computeReplacedLogicalWidthRespectingMinMaxWidth(
 LayoutUnit RenderBox::computeReplacedLogicalWidthUsing(
     SizeType sizeType,
     Length logicalWidth) const {
-  // FIXME: For flexboxes, minWidth:auto should be min-content.
   if (sizeType == MinSize && logicalWidth.isAuto())
     return computeContentBoxLogicalWidth(0);
 
@@ -2671,7 +2666,6 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightRespectingMinMaxHeight(
 LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
     SizeType sizeType,
     Length logicalHeight) const {
-  // FIXME: For flexboxes, minWidth:auto should be min-content.
   if (sizeType == MinSize && logicalHeight.isAuto())
     return computeContentBoxLogicalHeight(0);
 
@@ -3232,8 +3226,6 @@ void RenderBox::computePositionedLogicalWidthUsing(
     LayoutUnit& marginLogicalLeftValue,
     LayoutUnit& marginLogicalRightValue,
     LayoutUnit& logicalLeftPos) {
-  // FIXME: What should flex items do here since min-width:auto ==
-  // min-width:min-content instead of min-width:auto == min-width:0.
   if (widthSizeType == MinSize && logicalWidth.isAuto())
     logicalWidth = Length(0, Fixed);
 
@@ -3653,8 +3645,6 @@ void RenderBox::computePositionedLogicalHeightUsing(
     LayoutUnit& marginBeforeValue,
     LayoutUnit& marginAfterValue,
     LayoutUnit& logicalTopPos) {
-  // FIXME: What should flex items do here since min-height:auto ==
-  // min-height:min-content instead of min-height:auto == min-height:0.
   if (heightSizeType == MinSize && logicalHeightLength.isAuto())
     logicalHeightLength = Length(0, Fixed);
 
@@ -3666,8 +3656,6 @@ void RenderBox::computePositionedLogicalHeightUsing(
 
   LayoutUnit logicalTopValue = 0;
 
-  // FIXME: For non-flexboxes + min-height, this needs to treat non-flexboxes as
-  // 0.
   bool logicalHeightIsAuto = logicalHeightLength.isAuto();
   bool logicalTopIsAuto = logicalTop.isAuto();
   bool logicalBottomIsAuto = logicalBottom.isAuto();
