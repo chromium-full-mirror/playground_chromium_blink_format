@@ -99,6 +99,8 @@ void FindController::updateFindUIAfterPageScroll(bool found,
   bool shouldShowOverlay = false;
 
   if (!found) {
+    m_webPage->corePage()->unmarkAllTextMatches();
+
     // Clear the selection.
     if (selectedFrame)
       selectedFrame->selection()->clear();
@@ -115,6 +117,7 @@ void FindController::updateFindUIAfterPageScroll(bool found,
       if (maxMatchCount == numeric_limits<unsigned>::max())
         --maxMatchCount;
 
+      m_webPage->corePage()->unmarkAllTextMatches();
       matchCount = m_webPage->corePage()->markAllMatchesForText(
           string, core(options), shouldShowHighlight, maxMatchCount + 1);
 
@@ -156,8 +159,6 @@ void FindController::updateFindUIAfterPageScroll(bool found,
 void FindController::findString(const String& string,
                                 FindOptions options,
                                 unsigned maxMatchCount) {
-  m_webPage->corePage()->unmarkAllTextMatches();
-
   bool found = m_webPage->corePage()->findString(string, core(options));
 
   m_webPage->drawingArea()->dispatchAfterEnsuringUpdatedScrollPosition(
