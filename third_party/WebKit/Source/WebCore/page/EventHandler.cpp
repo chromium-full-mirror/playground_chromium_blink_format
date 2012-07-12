@@ -2488,7 +2488,8 @@ bool EventHandler::dispatchMouseEvent(const AtomicString& eventType,
 
 #if !PLATFORM(GTK) && !(PLATFORM(CHROMIUM) && (OS(UNIX) && !OS(DARWIN)))
 bool EventHandler::shouldTurnVerticalTicksIntoHorizontal(
-    const HitTestResult&) const {
+    const HitTestResult&,
+    const PlatformWheelEvent&) const {
   return false;
 }
 #endif
@@ -2544,7 +2545,7 @@ bool EventHandler::handleWheelEvent(const PlatformWheelEvent& e) {
   // appropriately.
   PlatformWheelEvent event = e;
   if (m_baseEventType == PlatformEvent::NoType &&
-      shouldTurnVerticalTicksIntoHorizontal(result))
+      shouldTurnVerticalTicksIntoHorizontal(result, e))
     event = event.copyTurningVerticalTicksIntoHorizontalTicks();
 
   if (node) {
