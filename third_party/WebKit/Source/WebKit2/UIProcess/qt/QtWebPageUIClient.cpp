@@ -48,6 +48,8 @@ QtWebPageUIClient::QtWebPageUIClient(WKPageRef pageRef, QQuickWebView* webView)
   uiClient.exceededDatabaseQuota = exceededDatabaseQuota;
   uiClient.decidePolicyForGeolocationPermissionRequest =
       policyForGeolocationPermissionRequest;
+  uiClient.decidePolicyForNotificationPermissionRequest =
+      policyForNotificationPermissionRequest;
   WKPageSetPageUIClient(pageRef, &uiClient);
 }
 
@@ -196,6 +198,18 @@ void QtWebPageUIClient::policyForGeolocationPermissionRequest(
     WKFrameRef frame,
     WKSecurityOriginRef origin,
     WKGeolocationPermissionRequestRef request,
+    const void* clientInfo) {
+  if (!request)
+    return;
+
+  QWebPermissionRequest* req = QWebPermissionRequest::create(origin, request);
+  toQtWebPageUIClient(clientInfo)->permissionRequest(req);
+}
+
+void QtWebPageUIClient::policyForNotificationPermissionRequest(
+    WKPageRef page,
+    WKSecurityOriginRef origin,
+    WKNotificationPermissionRequestRef request,
     const void* clientInfo) {
   if (!request)
     return;

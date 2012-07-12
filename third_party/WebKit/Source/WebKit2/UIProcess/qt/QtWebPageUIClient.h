@@ -99,6 +99,11 @@ class QtWebPageUIClient {
       WKSecurityOriginRef,
       WKGeolocationPermissionRequestRef,
       const void*);
+  static void policyForNotificationPermissionRequest(
+      WKPageRef,
+      WKSecurityOriginRef,
+      WKNotificationPermissionRequestRef,
+      const void*);
 
   QQuickWebView* m_webView;
   QUrl m_lastHoveredURL;

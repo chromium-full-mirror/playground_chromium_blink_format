@@ -26,6 +26,7 @@
 #include <QtCore/QObject>
 #include <QtCore/qshareddata.h>
 #include <WebKit2/WKGeolocationPermissionRequest.h>
+#include <WebKit2/WKNotificationPermissionRequest.h>
 #include <WebKit2/WKSecurityOrigin.h>
 
 class QWebPermissionRequestPrivate;
@@ -38,10 +39,12 @@ class QWEBKIT_EXPORT QWebPermissionRequest : public QObject {
   Q_ENUMS(RequestType)
 
  public:
-  enum RequestType { Geolocation };
+  enum RequestType { Geolocation, Notification };
 
   static QWebPermissionRequest* create(WKSecurityOriginRef,
                                        WKGeolocationPermissionRequestRef);
+  static QWebPermissionRequest* create(WKSecurityOriginRef,
+                                       WKNotificationPermissionRequestRef);
   virtual ~QWebPermissionRequest();
 
   RequestType type() const;
@@ -54,7 +57,9 @@ class QWEBKIT_EXPORT QWebPermissionRequest : public QObject {
  private:
   friend class QWebPermissionRequestPrivate;
   QWebPermissionRequest(WKSecurityOriginRef securityOrigin,
-                        WKGeolocationPermissionRequestRef permissionRequest,
+                        WKGeolocationPermissionRequestRef geo = 0,
+                        WKNotificationPermissionRequestRef notify = 0,
+                        QWebPermissionRequest::RequestType type = Geolocation,
                         QObject* parent = 0);
 
  private:
