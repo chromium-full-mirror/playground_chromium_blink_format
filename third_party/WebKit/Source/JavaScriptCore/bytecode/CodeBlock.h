@@ -104,6 +104,7 @@ namespace JSC {
 class DFGCodeBlocks;
 class ExecState;
 class LLIntOffsetsExtractor;
+class RepatchBuffer;
 
 inline int unmodifiedArgumentsRegister(int argumentsRegister) {
   return argumentsRegister - 1;
@@ -226,6 +227,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
         m_structureStubInfos.begin(), m_structureStubInfos.size(),
         bytecodeIndex));
   }
+
+  void resetStub(StructureStubInfo&);
 
   CallLinkInfo& getCallLinkInfo(ReturnAddressPtr returnAddress) {
     return *(binarySearch<CallLinkInfo, void*, getCallLinkInfoReturnLocation>(
@@ -1341,6 +1344,10 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     if (!m_rareData)
       m_rareData = adoptPtr(new RareData);
   }
+
+#if ENABLE(JIT)
+  void resetStubInternal(RepatchBuffer&, StructureStubInfo&);
+#endif
 
   int m_numParameters;
 

@@ -36,6 +36,8 @@
 #include "MacroAssembler.h"
 #include "Opcode.h"
 #include "Structure.h"
+#include "StructureStubClearingWatchpoint.h"
+#include <wtf/OwnPtr.h>
 
 namespace JSC {
 
@@ -181,6 +183,7 @@ struct StructureStubInfo {
     deref();
     accessType = access_unset;
     stubRoutine.clear();
+    watchpoints.clear();
   }
 
   void deref();
@@ -190,6 +193,11 @@ struct StructureStubInfo {
   bool seenOnce() { return seen; }
 
   void setSeen() { seen = true; }
+
+  StructureStubClearingWatchpoint* addWatchpoint(CodeBlock* codeBlock) {
+    return WatchpointsOnStructureStubInfo::ensureReferenceAndAddWatchpoint(
+        watchpoints, codeBlock, this);
+  }
 
   unsigned bytecodeIndex;
 
@@ -296,6 +304,7 @@ struct StructureStubInfo {
   RefPtr<JITStubRoutine> stubRoutine;
   CodeLocationCall callReturnLocation;
   CodeLocationLabel hotPathBegin;
+  RefPtr<WatchpointsOnStructureStubInfo> watchpoints;
 };
 
 inline void* getStructureStubInfoReturnLocation(
