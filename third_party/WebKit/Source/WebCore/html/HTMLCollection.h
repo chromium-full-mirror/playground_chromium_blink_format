@@ -40,21 +40,10 @@ class NodeList;
 
 class HTMLCollectionCacheBase : public DynamicNodeListCacheBase {
  public:
-  HTMLCollectionCacheBase(CollectionType type, bool includeChildren)
-      : DynamicNodeListCacheBase(
-            NodeListIsRootedAtNode,
-            DoNotInvalidateOnAttributeChanges)  // These two flags are never
-                                                // used
-        ,
+  HTMLCollectionCacheBase(CollectionType type)
+      : DynamicNodeListCacheBase(type),
         m_cachedElementsArrayOffset(0),
-        m_cacheTreeVersion(0),
-        m_hasNameCache(false),
-        m_type(type),
-        m_includeChildren(includeChildren) {
-    ASSERT(static_cast<CollectionType>(m_type) == type);
-  }
-
-  CollectionType type() const { return static_cast<CollectionType>(m_type); }
+        m_cacheTreeVersion(0) {}
 
  protected:
   void clearCache(uint64_t currentDomTreeVersion) const {
@@ -63,7 +52,6 @@ class HTMLCollectionCacheBase : public DynamicNodeListCacheBase {
     m_nameCache.clear();
     m_cachedElementsArrayOffset = 0;
     m_cacheTreeVersion = currentDomTreeVersion;
-    m_hasNameCache = false;
   }
 
   void setItemCache(Node* item,
@@ -76,7 +64,6 @@ class HTMLCollectionCacheBase : public DynamicNodeListCacheBase {
     return m_cachedElementsArrayOffset;
   }
 
-  bool includeChildren() const { return m_includeChildren; }
   uint64_t cacheTreeVersion() const { return m_cacheTreeVersion; }
 
   typedef HashMap<AtomicStringImpl*, OwnPtr<Vector<Element*>>> NodeCacheMap;
@@ -93,9 +80,6 @@ class HTMLCollectionCacheBase : public DynamicNodeListCacheBase {
     append(m_nameCache, name, element);
   }
 
-  bool hasNameCache() const { return m_hasNameCache; }
-  void setHasNameCache() const { m_hasNameCache = true; }
-
   static void append(NodeCacheMap&, const AtomicString&, Element*);
 
  private:
@@ -108,12 +92,6 @@ class HTMLCollectionCacheBase : public DynamicNodeListCacheBase {
   mutable NodeCacheMap m_nameCache;
   mutable unsigned m_cachedElementsArrayOffset;
   mutable uint64_t m_cacheTreeVersion;
-
-  // FIXME: Move these bit flags to DynamicNodeListCacheBase to pack them
-  // better.
-  mutable unsigned m_hasNameCache : 1;
-  const unsigned m_type : 5;  // CollectionType
-  const unsigned m_includeChildren : 1;
 };
 
 class HTMLCollection : public RefCounted<HTMLCollection>,
