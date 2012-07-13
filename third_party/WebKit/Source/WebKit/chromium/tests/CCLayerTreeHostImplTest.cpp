@@ -3414,7 +3414,7 @@ static void verifyRenderPassTestData(TestCase& testCase,
                                                       << testCase.name;
 }
 
-TEST_F(CCLayerTreeHostImplTest, testRemoveRenderPasses) {
+TEST_F(CCLayerTreeHostImplTest, DISABLED_testRemoveRenderPasses) {
   OwnPtr<CCGraphicsContext> context(createContext());
   WebKit::WebGraphicsContext3D* context3d = context->context3D();
   ASSERT_TRUE(context3d);
