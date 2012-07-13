@@ -65,12 +65,16 @@ static bool validateShadowRoot(Document* document,
 
 void ElementShadow::addShadowRoot(Element* shadowHost,
                                   PassRefPtr<ShadowRoot> shadowRoot,
+                                  ShadowRoot::ShadowRootType type,
                                   ExceptionCode& ec) {
   ASSERT(shadowHost);
   ASSERT(shadowRoot);
 
   if (!validateShadowRoot(shadowHost->document(), shadowRoot.get(), ec))
     return;
+
+  if (type == ShadowRoot::AuthorShadowRoot)
+    shadowHost->willAddAuthorShadowRoot();
 
   shadowRoot->setHost(shadowHost);
   shadowRoot->setParentTreeScope(shadowHost->treeScope());
