@@ -508,44 +508,16 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return hasBackgroundImage();
   }
 
-  void getImageOutsets(const NinePieceImage&,
-                       LayoutUnit& top,
-                       LayoutUnit& right,
-                       LayoutUnit& bottom,
-                       LayoutUnit& left) const;
+  LayoutBoxExtent imageOutsets(const NinePieceImage&) const;
   bool hasBorderImageOutsets() const {
     return borderImage().hasImage() && borderImage().outset().nonZero();
   }
-  void getBorderImageOutsets(LayoutUnit& top,
-                             LayoutUnit& right,
-                             LayoutUnit& bottom,
-                             LayoutUnit& left) const {
-    return getImageOutsets(borderImage(), top, right, bottom, left);
-  }
-  void getBorderImageHorizontalOutsets(LayoutUnit& left,
-                                       LayoutUnit& right) const {
-    return getImageHorizontalOutsets(borderImage(), left, right);
-  }
-  void getBorderImageVerticalOutsets(LayoutUnit& top,
-                                     LayoutUnit& bottom) const {
-    return getImageVerticalOutsets(borderImage(), top, bottom);
-  }
-  void getBorderImageInlineDirectionOutsets(LayoutUnit& logicalLeft,
-                                            LayoutUnit& logicalRight) const {
-    return getImageInlineDirectionOutsets(borderImage(), logicalLeft,
-                                          logicalRight);
-  }
-  void getBorderImageBlockDirectionOutsets(LayoutUnit& logicalTop,
-                                           LayoutUnit& logicalBottom) const {
-    return getImageBlockDirectionOutsets(borderImage(), logicalTop,
-                                         logicalBottom);
+  LayoutBoxExtent borderImageOutsets() const {
+    return imageOutsets(borderImage());
   }
 
-  void getMaskBoxImageOutsets(LayoutUnit& top,
-                              LayoutUnit& right,
-                              LayoutUnit& bottom,
-                              LayoutUnit& left) const {
-    return getImageOutsets(maskBoxImage(), top, right, bottom, left);
+  LayoutBoxExtent maskBoxImageOutsets() const {
+    return imageOutsets(maskBoxImage());
   }
 
 #if ENABLE(CSS_FILTERS)
@@ -2854,28 +2826,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return isHorizontalWritingMode()
                ? getShadowVerticalExtent(shadow, logicalTop, logicalBottom)
                : getShadowHorizontalExtent(shadow, logicalTop, logicalBottom);
-  }
-
-  // Helpers for obtaining border image outsets for overflow.
-  void getImageHorizontalOutsets(const NinePieceImage&,
-                                 LayoutUnit& left,
-                                 LayoutUnit& right) const;
-  void getImageVerticalOutsets(const NinePieceImage&,
-                               LayoutUnit& top,
-                               LayoutUnit& bottom) const;
-  void getImageInlineDirectionOutsets(const NinePieceImage& image,
-                                      LayoutUnit& logicalLeft,
-                                      LayoutUnit& logicalRight) const {
-    return isHorizontalWritingMode()
-               ? getImageHorizontalOutsets(image, logicalLeft, logicalRight)
-               : getImageVerticalOutsets(image, logicalLeft, logicalRight);
-  }
-  void getImageBlockDirectionOutsets(const NinePieceImage& image,
-                                     LayoutUnit& logicalTop,
-                                     LayoutUnit& logicalBottom) const {
-    return isHorizontalWritingMode()
-               ? getImageVerticalOutsets(image, logicalTop, logicalBottom)
-               : getImageHorizontalOutsets(image, logicalTop, logicalBottom);
   }
 
   // Color accessors are all private to make sure callers use
