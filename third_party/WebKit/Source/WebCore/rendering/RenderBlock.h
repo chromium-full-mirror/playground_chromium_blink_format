@@ -464,16 +464,16 @@ class RenderBlock : public RenderBox {
   LayoutUnit marginEndForChild(const RenderBoxModelObject* child) const {
     return child->marginEnd(style());
   }
-  void setMarginStartForChild(RenderBox* child, LayoutUnit value) {
+  void setMarginStartForChild(RenderBox* child, LayoutUnit value) const {
     child->setMarginStart(value, style());
   }
-  void setMarginEndForChild(RenderBox* child, LayoutUnit value) {
+  void setMarginEndForChild(RenderBox* child, LayoutUnit value) const {
     child->setMarginEnd(value, style());
   }
-  void setMarginBeforeForChild(RenderBox* child, LayoutUnit value) {
+  void setMarginBeforeForChild(RenderBox* child, LayoutUnit value) const {
     child->setMarginBefore(value, style());
   }
-  void setMarginAfterForChild(RenderBox* child, LayoutUnit value) {
+  void setMarginAfterForChild(RenderBox* child, LayoutUnit value) const {
     child->setMarginAfter(value, style());
   }
   LayoutUnit collapsedMarginBeforeForChild(const RenderBox* child) const;

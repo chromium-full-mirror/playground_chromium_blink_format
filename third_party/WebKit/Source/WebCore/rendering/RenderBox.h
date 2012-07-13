@@ -427,7 +427,7 @@ class RenderBox : public RenderBoxModelObject {
                                      LayoutUnit childWidth);
 
   // Used to resolve margins in the containing block's block-flow direction.
-  void computeBlockDirectionMargins(RenderBlock* containingBlock);
+  void computeBlockDirectionMargins(const RenderBlock* containingBlock);
 
   enum RenderBoxRegionInfoFlags {
     CacheRenderBoxRegionInfo,
