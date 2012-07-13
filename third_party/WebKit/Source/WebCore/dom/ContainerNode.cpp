@@ -696,7 +696,7 @@ void ContainerNode::childrenChanged(bool changedByParser,
   document()->incDOMTreeVersion();
   if (!changedByParser && childCountDelta)
     document()->updateRangesAfterChildrenChanged(this);
-  invalidateNodeListsCacheAfterChildrenChanged();
+  invalidateNodeListCachesInAncestors();
 }
 
 void ContainerNode::cloneChildNodes(ContainerNode* clone) {
