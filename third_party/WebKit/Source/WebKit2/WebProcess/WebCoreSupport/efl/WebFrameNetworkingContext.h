@@ -37,7 +37,7 @@ class WebFrameNetworkingContext : public WebCore::FrameNetworkingContext {
   }
 
  private:
-  WebFrameNetworkingContext(WebKit::WebFrame* frame)
+  explicit WebFrameNetworkingContext(WebKit::WebFrame* frame)
       : WebCore::FrameNetworkingContext(frame->coreFrame()) {}
 
   virtual WTF::String userAgent() const;
