@@ -207,6 +207,12 @@ class Image : public RefCounted<Image> {
                     const FloatRect& srcRect,
                     ColorSpace styleColorSpace,
                     CompositeOperator) = 0;
+  virtual void draw(GraphicsContext*,
+                    const FloatRect& dstRect,
+                    const FloatRect& srcRect,
+                    ColorSpace styleColorSpace,
+                    CompositeOperator,
+                    RespectImageOrientationEnum);
   void drawTiled(GraphicsContext*,
                  const FloatRect& dstRect,
                  const FloatPoint& srcPoint,

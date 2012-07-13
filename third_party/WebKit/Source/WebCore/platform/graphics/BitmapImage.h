@@ -210,12 +210,14 @@ class BitmapImage : public Image {
                     const FloatRect& srcRect,
                     ColorSpace styleColorSpace,
                     CompositeOperator);
-  void draw(GraphicsContext*,
-            const FloatRect& dstRect,
-            const FloatRect& srcRect,
-            ColorSpace styleColorSpace,
-            CompositeOperator,
-            RespectImageOrientationEnum);
+#if USE(CG)
+  virtual void draw(GraphicsContext*,
+                    const FloatRect& dstRect,
+                    const FloatRect& srcRect,
+                    ColorSpace styleColorSpace,
+                    CompositeOperator,
+                    RespectImageOrientationEnum);
+#endif
 
 #if (OS(WINCE) && !PLATFORM(QT))
   virtual void drawPattern(GraphicsContext*,

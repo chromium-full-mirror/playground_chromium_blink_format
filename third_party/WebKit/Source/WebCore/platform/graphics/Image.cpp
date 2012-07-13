@@ -86,6 +86,15 @@ void Image::fillWithSolidColor(GraphicsContext* ctxt,
   ctxt->setCompositeOperation(previousOperator);
 }
 
+void Image::draw(GraphicsContext* ctx,
+                 const FloatRect& dstRect,
+                 const FloatRect& srcRect,
+                 ColorSpace styleColorSpace,
+                 CompositeOperator op,
+                 RespectImageOrientationEnum) {
+  draw(ctx, dstRect, srcRect, styleColorSpace, op);
+}
+
 void Image::drawTiled(GraphicsContext* ctxt,
                       const FloatRect& destRect,
                       const FloatPoint& srcPoint,
