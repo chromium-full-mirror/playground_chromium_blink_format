@@ -63,6 +63,7 @@ class Node;
 class Page;
 class PagePopup;
 class PagePopupClient;
+class PagePopupDriver;
 class PopupMenuClient;
 class SecurityOrigin;
 class GraphicsContext3D;
@@ -369,6 +370,9 @@ class ChromeClient {
   virtual PagePopup* openPagePopup(PagePopupClient*,
                                    const IntRect& originBoundsInRootView) = 0;
   virtual void closePagePopup(PagePopup*) = 0;
+  // For testing.
+  virtual void setPagePopupDriver(PagePopupDriver*) = 0;
+  virtual void resetPagePopupDriver() = 0;
 #endif
   // This function is called whenever a text field <input> is
   // created. The implementation should return true if it wants

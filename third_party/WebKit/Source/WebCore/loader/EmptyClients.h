@@ -150,6 +150,8 @@ class EmptyChromeClient : public ChromeClient {
     return 0;
   }
   virtual void closePagePopup(PagePopup*) OVERRIDE {}
+  virtual void setPagePopupDriver(PagePopupDriver*) OVERRIDE {}
+  virtual void resetPagePopupDriver() OVERRIDE {}
 #endif
 
 #if ENABLE(REGISTER_PROTOCOL_HANDLER)
