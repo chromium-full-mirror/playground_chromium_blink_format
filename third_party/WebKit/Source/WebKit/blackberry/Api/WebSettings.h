@@ -206,11 +206,11 @@ class BLACKBERRY_EXPORT WebSettings {
   bool shouldRenderAnimationsOnScrollOrZoom() const;
   void setShouldRenderAnimationsOnScrollOrZoom(bool enable);
 
-  unsigned overZoomColor() const;
-  void setOverZoomColor(unsigned);
+  unsigned overScrollColor() const;
+  void setOverScrollColor(unsigned);
 
-  WebString overScrollImagePath() const;
-  void setOverScrollImagePath(const char*);
+  bool isEnableDefaultOverScrollBackground() const;
+  void setEnableDefaultOverScrollBackground(bool);
 
   unsigned backgroundColor() const;
   void setBackgroundColor(unsigned);

@@ -70,11 +70,11 @@ DEFINE_STATIC_LOCAL(String,
                     BlackBerryMaxPluginInstances,
                     ("BlackBerryMaxPluginInstances"));
 DEFINE_STATIC_LOCAL(String,
-                    BlackBerryOverZoomColor,
-                    ("BlackBerryOverZoomColor"));
+                    BlackBerryOverScrollColor,
+                    ("BlackBerryOverScrollColor"));
 DEFINE_STATIC_LOCAL(String,
-                    BlackBerryOverScrollImagePath,
-                    ("BlackBerryOverScrollImagePath"));
+                    BlackBerryEnableDefaultOverScrollBackground,
+                    ("BlackBerryEnableDefaultOverScrollBackground"));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryRenderAnimationsOnScrollOrZoomEnabled,
                     ("BlackBerryRenderAnimationsOnScrollOrZoomEnabled"));
@@ -253,9 +253,10 @@ WebSettings* WebSettings::standardSettings() {
   settings->m_private->setBoolean(BlackBerryCookiesEnabled, true);
   settings->m_private->setDouble(BlackBerryInitialScale, -1);
   settings->m_private->setUnsigned(BlackBerryMaxPluginInstances, 1);
-  settings->m_private->setUnsigned(BlackBerryOverZoomColor,
+  settings->m_private->setUnsigned(BlackBerryOverScrollColor,
                                    WebCore::Color::white);
-  settings->m_private->setString(BlackBerryOverScrollImagePath, "");
+  settings->m_private->setBoolean(BlackBerryEnableDefaultOverScrollBackground,
+                                  true);
   settings->m_private->setBoolean(BlackBerryScrollbarsEnabled, true);
 
   // FIXME: We should detect whether we are embedded in a browser or an email
@@ -732,20 +733,20 @@ void WebSettings::setShouldRenderAnimationsOnScrollOrZoom(bool enable) {
                         enable);
 }
 
-unsigned WebSettings::overZoomColor() const {
-  return m_private->getUnsigned(BlackBerryOverZoomColor);
+unsigned WebSettings::overScrollColor() const {
+  return m_private->getUnsigned(BlackBerryOverScrollColor);
 }
 
-void WebSettings::setOverZoomColor(unsigned color) {
-  m_private->setUnsigned(BlackBerryOverZoomColor, color);
+void WebSettings::setOverScrollColor(unsigned color) {
+  m_private->setUnsigned(BlackBerryOverScrollColor, color);
 }
 
-WebString WebSettings::overScrollImagePath() const {
-  return m_private->getString(BlackBerryOverScrollImagePath);
+bool WebSettings::isEnableDefaultOverScrollBackground() const {
+  return m_private->getBoolean(BlackBerryEnableDefaultOverScrollBackground);
 }
 
-void WebSettings::setOverScrollImagePath(const char* path) {
-  m_private->setString(BlackBerryOverScrollImagePath, path);
+void WebSettings::setEnableDefaultOverScrollBackground(bool enabled) {
+  m_private->setBoolean(BlackBerryEnableDefaultOverScrollBackground, enabled);
 }
 
 unsigned WebSettings::backgroundColor() const {

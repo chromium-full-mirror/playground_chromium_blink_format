@@ -369,9 +369,10 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
                     const Platform::IntRect& srcRect,
                     bool blend,
                     unsigned char globalAlpha);
-  void checkerWindow(const Platform::IntRect& dstRect,
-                     const Platform::IntPoint& contentsOrigin,
-                     double contentsScale);
+  void fillWindow(Platform::Graphics::FillPattern,
+                  const Platform::IntRect& dstRect,
+                  const Platform::IntPoint& contentsOrigin,
+                  double contentsScale);
 
   void invalidateWindow();
   void invalidateWindow(const Platform::IntRect& dst);
@@ -407,8 +408,6 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
   // made public instead.
   BlackBerry::Platform::IntSize surfaceSize() const;
   BlackBerry::Platform::Graphics::Buffer* buffer() const;
-
-  bool ensureOverScrollImage();
 
   static WebPage* s_currentBackingStoreOwner;
 
@@ -451,10 +450,6 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
       m_needsDrawLayersOnCommit;  // Not thread safe, WebKit thread only
   bool m_isDirectRenderingAnimationMessageScheduled;
 #endif
-
-  static Platform::Graphics::Buffer* s_overScrollImage;
-  static std::string s_overScrollImagePath;
-  static Platform::IntSize s_overScrollImageSize;
 
  protected:
   virtual ~BackingStorePrivate();
