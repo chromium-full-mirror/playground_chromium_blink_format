@@ -151,9 +151,9 @@ class FormController {
   Vector<String> formElementsState() const;
   // This should be callled only by Document::setStateForNewFormElements().
   void setStateForNewFormElements(const Vector<String>&);
-  FormControlState takeStateForFormElement(
-      const HTMLFormControlElementWithState&);
   void willDeleteForm(HTMLFormElement*);
+  void restoreControlStateFor(HTMLFormControlElementWithState&);
+  void restoreControlStateIn(HTMLFormElement&);
 
   void registerFormElementWithFormAttribute(FormAssociatedElement*);
   void unregisterFormElementWithFormAttribute(FormAssociatedElement*);
@@ -161,6 +161,8 @@ class FormController {
 
  private:
   FormController();
+  FormControlState takeStateForFormElement(
+      const HTMLFormControlElementWithState&);
 
   CheckedRadioButtons m_checkedRadioButtons;
 
