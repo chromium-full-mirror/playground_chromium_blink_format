@@ -71,8 +71,6 @@ class WebKitNamedFlow : public RefCounted<WebKitNamedFlow> {
 
   RefPtr<WebKitNamedFlowCollection> m_flowManager;
   RenderNamedFlowThread* m_parentFlowThread;
-
-  FlowState m_state;
 };
 }
 

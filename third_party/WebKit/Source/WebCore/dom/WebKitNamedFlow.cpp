@@ -41,8 +41,7 @@ WebKitNamedFlow::WebKitNamedFlow(PassRefPtr<WebKitNamedFlowCollection> manager,
                                  const AtomicString& flowThreadName)
     : m_flowThreadName(flowThreadName),
       m_flowManager(manager),
-      m_parentFlowThread(0),
-      m_state(FlowStateCreated) {}
+      m_parentFlowThread(0) {}
 
 WebKitNamedFlow::~WebKitNamedFlow() {
   // The named flow is not "strong" referenced from anywhere at this time so it
