@@ -46,8 +46,7 @@
 namespace WebKit {
 
 static uint64_t getCacheDiskFreeSize(SoupCache* cache) {
-  if (!cache)
-    return 0;
+  ASSERT(cache);
 
   GOwnPtr<char> cacheDir;
   g_object_get(G_OBJECT(cache), "cache-dir", &cacheDir.outPtr(), NULL);
@@ -86,8 +85,8 @@ void WebProcess::platformSetCacheModel(CacheModel cacheModel) {
   unsigned long urlCacheDiskCapacity = 0;
 
   SoupSession* session = WebCore::ResourceHandle::defaultSession();
-  SoupCache* cache = reinterpret_cast<SoupCache*>(
-      soup_session_get_feature(session, SOUP_TYPE_CACHE));
+  SoupCache* cache =
+      SOUP_CACHE(soup_session_get_feature(session, SOUP_TYPE_CACHE));
   uint64_t diskFreeSize = getCacheDiskFreeSize(cache) / 1024 / 1024;
 
   uint64_t memSize = getMemorySize();
@@ -102,14 +101,18 @@ void WebProcess::platformSetCacheModel(CacheModel cacheModel) {
       deadDecodedDataDeletionInterval);
   WebCore::pageCache()->setCapacity(pageCacheCapacity);
 
-  if (cache) {
-    if (urlCacheDiskCapacity > soup_cache_get_max_size(cache))
-      soup_cache_set_max_size(cache, urlCacheDiskCapacity);
-  }
+  if (urlCacheDiskCapacity > soup_cache_get_max_size(cache))
+    soup_cache_set_max_size(cache, urlCacheDiskCapacity);
 }
 
-void WebProcess::platformClearResourceCaches(ResourceCachesToClear) {
-  notImplemented();
+void WebProcess::platformClearResourceCaches(
+    ResourceCachesToClear cachesToClear) {
+  if (cachesToClear == InMemoryResourceCachesOnly)
+    return;
+
+  SoupSession* session = WebCore::ResourceHandle::defaultSession();
+  soup_cache_clear(
+      SOUP_CACHE(soup_session_get_feature(session, SOUP_TYPE_CACHE)));
 }
 
 void WebProcess::platformInitializeWebProcess(
@@ -118,6 +121,12 @@ void WebProcess::platformInitializeWebProcess(
   notImplemented();
 }
 
-void WebProcess::platformTerminate() {}
+void WebProcess::platformTerminate() {
+  SoupSession* session = WebCore::ResourceHandle::defaultSession();
+  SoupCache* cache =
+      SOUP_CACHE(soup_session_get_feature(session, SOUP_TYPE_CACHE));
+  soup_cache_flush(cache);
+  soup_cache_dump(cache);
+}
 
 }  // namespace WebKit
