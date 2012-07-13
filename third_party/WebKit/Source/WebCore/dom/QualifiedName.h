@@ -54,12 +54,11 @@ class QualifiedName {
     mutable AtomicString m_localNameUpper;
 
     void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-      MemoryClassInfo<QualifiedNameImpl> info(memoryObjectInfo, this,
-                                              MemoryInstrumentation::DOM);
-      info.reportObject(m_prefix);
-      info.reportObject(m_localName);
-      info.reportObject(m_namespace);
-      info.reportObject(m_localNameUpper);
+      memoryObjectInfo->reportObjectInfo(this, MemoryInstrumentation::DOM);
+      memoryObjectInfo->reportObject(m_prefix);
+      memoryObjectInfo->reportObject(m_localName);
+      memoryObjectInfo->reportObject(m_namespace);
+      memoryObjectInfo->reportObject(m_localNameUpper);
     }
 
    private:
@@ -127,9 +126,8 @@ class QualifiedName {
   static void init();
 
   void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo<QualifiedName> info(memoryObjectInfo, this,
-                                        MemoryInstrumentation::DOM);
-    info.reportInstrumentedPointer(m_impl);
+    memoryObjectInfo->reportObjectInfo(this, MemoryInstrumentation::DOM);
+    memoryObjectInfo->reportInstrumentedPointer(m_impl);
   }
 
  private:

@@ -120,11 +120,10 @@ class ContainerNode : public Node {
   Node* traverseNextNode(const Node* stayWithin) const;
 
   virtual void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo<ContainerNode> info(memoryObjectInfo, this,
-                                        MemoryInstrumentation::DOM);
-    info.visitBaseClass<Node>(this);
-    info.reportInstrumentedPointer(m_firstChild);
-    info.reportInstrumentedPointer(m_lastChild);
+    memoryObjectInfo->reportObjectInfo(this, MemoryInstrumentation::DOM);
+    Node::reportMemoryUsage(memoryObjectInfo);
+    memoryObjectInfo->reportInstrumentedPointer(m_firstChild);
+    memoryObjectInfo->reportInstrumentedPointer(m_lastChild);
   }
 
  protected:
