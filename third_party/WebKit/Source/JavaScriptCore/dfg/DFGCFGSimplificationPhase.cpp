@@ -713,19 +713,6 @@ class CFGSimplificationPhase : public Phase {
                              Edge(skipGetLocal(atFirstIndex)),
                              node.shouldGenerate());
           childrenAlreadyFixed = true;
-
-          if (node.op() != GetLocal)
-            break;
-
-          NodeIndex atFirstHeadIndex =
-              firstBlock->variablesAtHead.operand(node.local());
-          if (atFirstHeadIndex == NoNode)
-            break;
-
-          if (m_graph[atFirstHeadIndex].op() != Phi)
-            break;
-
-          firstBlock->variablesAtHead.operand(node.local()) = nodeIndex;
           break;
         }
 
