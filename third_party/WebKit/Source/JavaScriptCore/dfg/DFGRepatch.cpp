@@ -1325,7 +1325,7 @@ void dfgResetGetByID(RepatchBuffer& repatchBuffer,
                      StructureStubInfo& stubInfo) {
   repatchBuffer.relink(stubInfo.callReturnLocation, operationGetByIdOptimize);
   repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabelPtrAtOffset(
-                            -(uintptr_t)stubInfo.patch.dfg.deltaCheckImmToCall),
+                            -(intptr_t)stubInfo.patch.dfg.deltaCheckImmToCall),
                         reinterpret_cast<void*>(-1));
 #if USE(JSVALUE64)
   repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabelCompactAtOffset(
@@ -1367,7 +1367,7 @@ void dfgResetPutByID(RepatchBuffer& repatchBuffer,
   }
   repatchBuffer.relink(stubInfo.callReturnLocation, optimizedFunction);
   repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabelPtrAtOffset(
-                            -(uintptr_t)stubInfo.patch.dfg.deltaCheckImmToCall),
+                            -(intptr_t)stubInfo.patch.dfg.deltaCheckImmToCall),
                         reinterpret_cast<void*>(-1));
 #if USE(JSVALUE64)
   repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabel32AtOffset(
