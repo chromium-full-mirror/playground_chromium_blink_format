@@ -54,7 +54,7 @@ class HTMLPropertiesCollection : public HTMLCollection {
   virtual PassRefPtr<NodeList> namedItem(const String&) const OVERRIDE;
   virtual bool hasNamedItem(const AtomicString&) const OVERRIDE;
 
-  void clearCache() const {
+  void invalidateCache() const {
     m_itemRefElements.clear();
     m_propertyNames.clear();
     m_propertyCache.clear();

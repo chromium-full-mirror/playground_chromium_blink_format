@@ -40,20 +40,13 @@ class NodeList;
 
 class HTMLCollectionCacheBase : public DynamicNodeListCacheBase {
  public:
-  HTMLCollectionCacheBase(CollectionType type)
-      : DynamicNodeListCacheBase(type),
-        m_cachedElementsArrayOffset(0),
-        m_cacheTreeVersion(0) {}
+  HTMLCollectionCacheBase(NodeListRootType rootType,
+                          NodeListInvalidationType invalidationType,
+                          CollectionType collectionType)
+      : DynamicNodeListCacheBase(rootType, invalidationType, collectionType),
+        m_cachedElementsArrayOffset(0) {}
 
  protected:
-  void clearCache(uint64_t currentDomTreeVersion) const {
-    DynamicNodeListCacheBase::clearCache();
-    m_idCache.clear();
-    m_nameCache.clear();
-    m_cachedElementsArrayOffset = 0;
-    m_cacheTreeVersion = currentDomTreeVersion;
-  }
-
   void setItemCache(Node* item,
                     unsigned offset,
                     unsigned elementsArrayOffset) const {
@@ -63,8 +56,6 @@ class HTMLCollectionCacheBase : public DynamicNodeListCacheBase {
   unsigned cachedElementsArrayOffset() const {
     return m_cachedElementsArrayOffset;
   }
-
-  uint64_t cacheTreeVersion() const { return m_cacheTreeVersion; }
 
   typedef HashMap<AtomicStringImpl*, OwnPtr<Vector<Element*>>> NodeCacheMap;
   Vector<Element*>* idCache(const AtomicString& name) const {
@@ -85,13 +76,13 @@ class HTMLCollectionCacheBase : public DynamicNodeListCacheBase {
  private:
   using DynamicNodeListCacheBase::isRootedAtDocument;
   using DynamicNodeListCacheBase::shouldInvalidateOnAttributeChange;
-  using DynamicNodeListCacheBase::clearCache;
   using DynamicNodeListCacheBase::setItemCache;
 
   mutable NodeCacheMap m_idCache;
   mutable NodeCacheMap m_nameCache;
   mutable unsigned m_cachedElementsArrayOffset;
-  mutable uint64_t m_cacheTreeVersion;
+
+  friend void DynamicNodeListCacheBase::invalidateCache() const;
 };
 
 class HTMLCollection : public RefCounted<HTMLCollection>,
@@ -110,7 +101,6 @@ class HTMLCollection : public RefCounted<HTMLCollection>,
   virtual bool hasNamedItem(const AtomicString& name) const;
   void namedItems(const AtomicString& name, Vector<RefPtr<Node>>&) const;
   bool isEmpty() const {
-    invalidateCacheIfNeeded();
     if (isLengthCacheValid())
       return !cachedLength();
     if (isItemCacheValid())
@@ -118,7 +108,6 @@ class HTMLCollection : public RefCounted<HTMLCollection>,
     return !item(0);
   }
   bool hasExactlyOneItem() const {
-    invalidateCacheIfNeeded();
     if (isLengthCacheValid())
       return cachedLength() == 1;
     if (isItemCacheValid())
@@ -127,9 +116,6 @@ class HTMLCollection : public RefCounted<HTMLCollection>,
   }
 
   Node* base() const { return m_base.get(); }
-
-  void invalidateCache() const;
-  void invalidateCacheIfNeeded() const;
 
  protected:
   HTMLCollection(Node* base, CollectionType);

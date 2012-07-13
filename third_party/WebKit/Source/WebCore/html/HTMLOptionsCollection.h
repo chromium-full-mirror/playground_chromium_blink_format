@@ -46,8 +46,6 @@ class HTMLOptionsCollection : public HTMLCollection {
 
   void setLength(unsigned, ExceptionCode&);
 
-  using HTMLCollection::invalidateCacheIfNeeded;
-
  private:
   HTMLOptionsCollection(Element*);
 };

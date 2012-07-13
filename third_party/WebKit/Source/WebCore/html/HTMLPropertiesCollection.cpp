@@ -148,7 +148,6 @@ HTMLElement* HTMLPropertiesCollection::itemAfter(HTMLElement* base,
 }
 
 void HTMLPropertiesCollection::updateNameCache() const {
-  invalidateCacheIfNeeded();
   if (m_hasPropertyNameCache)
     return;
 
