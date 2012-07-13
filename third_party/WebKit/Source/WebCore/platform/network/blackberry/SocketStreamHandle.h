@@ -64,6 +64,7 @@ class SocketStreamHandle : public RefCounted<SocketStreamHandle>,
   virtual void notifyDataReceived(BlackBerry::Platform::NetworkBuffer*);
   virtual void notifyReadyToSendData();
   virtual void notifyClose(int status);
+  virtual int status() const { return m_status; }
 
  protected:
   virtual int platformSend(const char* data, int length);
@@ -75,6 +76,7 @@ class SocketStreamHandle : public RefCounted<SocketStreamHandle>,
                      SocketStreamHandleClient*);
 
   OwnPtr<BlackBerry::Platform::FilterStream> m_socketStream;
+  int m_status;
 };
 
 }  // namespace WebCore
