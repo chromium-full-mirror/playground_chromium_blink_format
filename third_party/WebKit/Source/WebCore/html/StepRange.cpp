@@ -69,7 +69,9 @@ Decimal StepRange::acceptableError() const {
   // HTML5 specification.
   DEFINE_STATIC_LOCAL(const Decimal, twoPowerOfFloatMantissaBits,
                       (Decimal::Positive, 0, UINT64_C(1) << FLT_MANT_DIG));
-  return m_step / twoPowerOfFloatMantissaBits;
+  return m_stepDescription.stepValueShouldBe == StepValueShouldBeReal
+             ? m_step / twoPowerOfFloatMantissaBits
+             : Decimal(0);
 }
 
 Decimal StepRange::alignValueForStep(const Decimal& currentValue,
