@@ -3236,7 +3236,7 @@ static void configureRenderPassTestData(const char* testScript,
       }
     }
     testData.renderPasses.insert(0, renderPass.get());
-    testData.renderPassesById.add(renderPass->id(), renderPass.release());
+    testData.renderPassesById.add(renderPassId, renderPass.release());
     if (*currentChar)
       currentChar++;
   }
@@ -3414,7 +3414,7 @@ static void verifyRenderPassTestData(TestCase& testCase,
                                                       << testCase.name;
 }
 
-TEST_F(CCLayerTreeHostImplTest, DISABLED_testRemoveRenderPasses) {
+TEST_F(CCLayerTreeHostImplTest, testRemoveRenderPasses) {
   OwnPtr<CCGraphicsContext> context(createContext());
   WebKit::WebGraphicsContext3D* context3d = context->context3D();
   ASSERT_TRUE(context3d);
