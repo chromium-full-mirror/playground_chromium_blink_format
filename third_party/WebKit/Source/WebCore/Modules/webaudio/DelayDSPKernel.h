@@ -67,6 +67,7 @@ class DelayDSPKernel : public AudioDSPKernel {
   DelayProcessor* delayProcessor() {
     return static_cast<DelayProcessor*>(processor());
   }
+  size_t bufferLengthForDelay(double delayTime, double sampleRate) const;
 };
 
 }  // namespace WebCore
