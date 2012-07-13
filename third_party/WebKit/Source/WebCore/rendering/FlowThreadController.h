@@ -75,6 +75,8 @@ class FlowThreadController {
   void registerNamedFlowContentNode(Node*, RenderNamedFlowThread*);
   void unregisterNamedFlowContentNode(Node*);
 
+  void removeFlowThread(RenderNamedFlowThread*);
+
  protected:
   FlowThreadController(RenderView*);
 
