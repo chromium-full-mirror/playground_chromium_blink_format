@@ -186,7 +186,9 @@ class BLACKBERRY_EXPORT WebPageClient {
   virtual void resizeSurfaceIfNeeded() = 0;
 
   virtual void inputFocusGained(Platform::BlackBerryInputType,
-                                int inputStyle) = 0;
+                                int inputStyle,
+                                Platform::VirtualKeyboardType,
+                                Platform::VirtualKeyboardEnterKeyType) = 0;
   virtual void inputFocusLost() = 0;
   virtual void inputTextChanged() = 0;
   virtual void inputSelectionChanged(unsigned selectionStart,
