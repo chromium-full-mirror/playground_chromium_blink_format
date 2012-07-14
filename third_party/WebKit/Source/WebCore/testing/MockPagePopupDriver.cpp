@@ -107,7 +107,9 @@ PassOwnPtr<MockPagePopupDriver> MockPagePopupDriver::create(Frame* mainFrame) {
   return adoptPtr(new MockPagePopupDriver(mainFrame));
 }
 
-MockPagePopupDriver::~MockPagePopupDriver() {}
+MockPagePopupDriver::~MockPagePopupDriver() {
+  closePagePopup(m_mockPagePopup.get());
+}
 
 PagePopup* MockPagePopupDriver::openPagePopup(
     PagePopupClient* client,
