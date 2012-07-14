@@ -36,7 +36,7 @@ using namespace HTMLNames;
 HTMLNameCollection::HTMLNameCollection(Document* document,
                                        CollectionType type,
                                        const AtomicString& name)
-    : HTMLCollection(document, type), m_name(name) {}
+    : HTMLCollection(document, type, DoNotSupportItemBefore), m_name(name) {}
 
 HTMLNameCollection::~HTMLNameCollection() {
   ASSERT(base());

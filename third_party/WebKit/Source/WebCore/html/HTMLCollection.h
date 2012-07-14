@@ -42,8 +42,12 @@ class HTMLCollectionCacheBase : public DynamicNodeListCacheBase {
  public:
   HTMLCollectionCacheBase(NodeListRootType rootType,
                           NodeListInvalidationType invalidationType,
-                          CollectionType collectionType)
-      : DynamicNodeListCacheBase(rootType, invalidationType, collectionType),
+                          CollectionType collectionType,
+                          ItemBeforeSupportType itemBeforeSupportType)
+      : DynamicNodeListCacheBase(rootType,
+                                 invalidationType,
+                                 collectionType,
+                                 itemBeforeSupportType),
         m_cachedElementsArrayOffset(0) {}
 
  protected:
@@ -117,7 +121,7 @@ class HTMLCollection : public RefCounted<HTMLCollection>,
   Node* base() const { return m_base.get(); }
 
  protected:
-  HTMLCollection(Node* base, CollectionType);
+  HTMLCollection(Node* base, CollectionType, ItemBeforeSupportType);
 
   virtual void updateNameCache() const;
   virtual Element* itemAfter(unsigned& offsetInArray, Element*) const;
@@ -127,8 +131,9 @@ class HTMLCollection : public RefCounted<HTMLCollection>,
                          bool checkName,
                          const AtomicString& name) const;
 
-  Element* itemAfterCachedItem(unsigned) const;
-  bool isAcceptableElement(Element*) const;
+  Element* itemBefore(unsigned& offsetInArray, Element*) const;
+  bool shouldSearchFromFirstItem(unsigned offset) const;
+  Element* itemBeforeOrAfterCachedItem(unsigned offset) const;
 
   RefPtr<Node> m_base;
 };

@@ -43,17 +43,24 @@ enum NodeListRootType {
 
 class DynamicNodeListCacheBase {
  public:
+  enum ItemBeforeSupportType {
+    DoNotSupportItemBefore,
+    SupportItemBefore,
+  };
+
   DynamicNodeListCacheBase(
       NodeListRootType rootType,
       NodeListInvalidationType invalidationType,
-      CollectionType collectionType = InvalidCollectionType)
+      CollectionType collectionType = InvalidCollectionType,
+      ItemBeforeSupportType itemBeforeSupportType = DoNotSupportItemBefore)
       : m_cachedItem(0),
         m_isLengthCacheValid(false),
         m_isItemCacheValid(false),
         m_rootedAtDocument(rootType == NodeListIsRootedAtDocument),
         m_invalidationType(invalidationType),
         m_isNameCacheValid(false),
-        m_collectionType(collectionType) {
+        m_collectionType(collectionType),
+        m_supportsItemBefore(itemBeforeSupportType == SupportItemBefore) {
     ASSERT(m_invalidationType == static_cast<unsigned>(invalidationType));
     ASSERT(m_collectionType == static_cast<unsigned>(collectionType));
   }
@@ -73,6 +80,8 @@ class DynamicNodeListCacheBase {
                                                     const QualifiedName&);
 
  protected:
+  bool supportsItemBefore() const { return m_supportsItemBefore; }
+
   ALWAYS_INLINE bool isItemCacheValid() const { return m_isItemCacheValid; }
   ALWAYS_INLINE Node* cachedItem() const { return m_cachedItem; }
   ALWAYS_INLINE unsigned cachedItemOffset() const { return m_cachedItemOffset; }
@@ -84,7 +93,7 @@ class DynamicNodeListCacheBase {
     m_isLengthCacheValid = true;
   }
   ALWAYS_INLINE void setItemCache(Node* item, unsigned offset) const {
-    // FIXME: Assert that item is not null once we've updated DynamicNodeList.
+    ASSERT(item);
     m_cachedItem = item;
     m_cachedItemOffset = offset;
     m_isItemCacheValid = true;
@@ -105,6 +114,7 @@ class DynamicNodeListCacheBase {
   // From HTMLCollection
   mutable unsigned m_isNameCacheValid : 1;
   const unsigned m_collectionType : 5;
+  const unsigned m_supportsItemBefore : 1;
 };
 
 ALWAYS_INLINE bool

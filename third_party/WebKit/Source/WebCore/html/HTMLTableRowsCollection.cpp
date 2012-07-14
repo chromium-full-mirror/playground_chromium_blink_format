@@ -165,7 +165,7 @@ HTMLTableRowElement* HTMLTableRowsCollection::lastRow(HTMLTableElement* table) {
 // undefined and can
 // differ between compilers.
 HTMLTableRowsCollection::HTMLTableRowsCollection(Element* table)
-    : HTMLCollection(table, TableRows) {
+    : HTMLCollection(table, TableRows, DoNotSupportItemBefore) {
   ASSERT(table->hasTagName(tableTag));
 }
 
