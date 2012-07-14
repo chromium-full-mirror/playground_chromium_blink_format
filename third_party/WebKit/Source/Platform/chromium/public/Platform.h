@@ -263,8 +263,7 @@ class Platform {
 
   // Screen -------------------------------------------------------------
 
-  // Supplies the system monitor color profile ("monitor") or a named ICC
-  // profile.
+  // Supplies the system monitor color profile.
   virtual void screenColorProfile(WebVector<char>* profile) {}
 
   // Sudden Termination --------------------------------------------------
