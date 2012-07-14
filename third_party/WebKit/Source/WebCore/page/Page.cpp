@@ -25,7 +25,6 @@
 #include "AlternativeTextClient.h"
 #include "BackForwardController.h"
 #include "BackForwardList.h"
-#include "Base64.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "ContextMenuClient.h"
@@ -79,6 +78,7 @@
 #include <wtf/HashMap.h>
 #include <wtf/RefCountedLeakCounter.h>
 #include <wtf/StdLibExtras.h>
+#include <wtf/text/Base64.h>
 #include <wtf/text/StringHash.h>
 
 namespace WebCore {
@@ -800,7 +800,7 @@ void Page::userStyleSheetLocationChanged() {
 
     Vector<char> styleSheetAsUTF8;
     if (base64Decode(decodeURLEscapeSequences(url.string().substring(35)),
-                     styleSheetAsUTF8, IgnoreWhitespace))
+                     styleSheetAsUTF8, Base64IgnoreWhitespace))
       m_userStyleSheet =
           String::fromUTF8(styleSheetAsUTF8.data(), styleSheetAsUTF8.size());
   }
