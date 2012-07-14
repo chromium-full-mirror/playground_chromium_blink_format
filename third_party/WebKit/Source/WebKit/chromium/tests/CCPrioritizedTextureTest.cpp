@@ -94,7 +94,7 @@ TEST_F(CCPrioritizedTextureTest, requestTextureExceedingMaxLimit) {
     textures[i]->setRequestPriority(100 + i);
 
   // Only lower half should be available.
-  textureManager->prioritizeTextures(0);
+  textureManager->prioritizeTextures();
   EXPECT_TRUE(validateTexture(textures[0], false));
   EXPECT_TRUE(validateTexture(textures[7], false));
   EXPECT_FALSE(validateTexture(textures[8], false));
@@ -105,7 +105,7 @@ TEST_F(CCPrioritizedTextureTest, requestTextureExceedingMaxLimit) {
     textures[i]->setRequestPriority(100 - i);
 
   // Only upper half should be available.
-  textureManager->prioritizeTextures(0);
+  textureManager->prioritizeTextures();
   EXPECT_FALSE(validateTexture(textures[0], false));
   EXPECT_FALSE(validateTexture(textures[7], false));
   EXPECT_TRUE(validateTexture(textures[8], false));
@@ -132,7 +132,7 @@ TEST_F(CCPrioritizedTextureTest, changeMemoryLimits) {
 
   // Set max limit to 8 textures
   textureManager->setMaxMemoryLimitBytes(texturesMemorySize(8));
-  textureManager->prioritizeTextures(0);
+  textureManager->prioritizeTextures();
   for (size_t i = 0; i < maxTextures; ++i)
     validateTexture(textures[i], false);
   textureManager->reduceMemory(allocator());
@@ -143,7 +143,7 @@ TEST_F(CCPrioritizedTextureTest, changeMemoryLimits) {
 
   // Set max limit to 5 textures
   textureManager->setMaxMemoryLimitBytes(texturesMemorySize(5));
-  textureManager->prioritizeTextures(0);
+  textureManager->prioritizeTextures();
   for (size_t i = 0; i < maxTextures; ++i)
     EXPECT_EQ(validateTexture(textures[i], false), i < 5);
   textureManager->reduceMemory(allocator());
@@ -154,7 +154,7 @@ TEST_F(CCPrioritizedTextureTest, changeMemoryLimits) {
 
   // Set max limit to 4 textures
   textureManager->setMaxMemoryLimitBytes(texturesMemorySize(4));
-  textureManager->prioritizeTextures(0);
+  textureManager->prioritizeTextures();
   for (size_t i = 0; i < maxTextures; ++i)
     EXPECT_EQ(validateTexture(textures[i], false), i < 4);
   textureManager->reduceMemory(allocator());
@@ -182,7 +182,7 @@ TEST_F(CCPrioritizedTextureTest, textureManagerPartialUpdateTextures) {
 
   for (size_t i = 0; i < numTextures; ++i)
     textures[i]->setRequestPriority(200 + i);
-  textureManager->prioritizeTextures(0);
+  textureManager->prioritizeTextures();
 
   // Allocate textures which are currently high priority.
   EXPECT_TRUE(validateTexture(textures[0], false));
@@ -197,7 +197,7 @@ TEST_F(CCPrioritizedTextureTest, textureManagerPartialUpdateTextures) {
 
   for (size_t i = 0; i < numTextures; ++i)
     moreTextures[i]->setRequestPriority(100 + i);
-  textureManager->prioritizeTextures(0);
+  textureManager->prioritizeTextures();
 
   // Textures are now below cutoff.
   EXPECT_FALSE(validateTexture(textures[0], false));
@@ -243,7 +243,7 @@ TEST_F(CCPrioritizedTextureTest, textureManagerPrioritiesAreEqual) {
 
   // Set max limit to 8 textures
   textureManager->setMaxMemoryLimitBytes(texturesMemorySize(8));
-  textureManager->prioritizeTextures(0);
+  textureManager->prioritizeTextures();
 
   // The two high priority textures should be available, others should not.
   for (size_t i = 0; i < 2; ++i)
@@ -277,7 +277,7 @@ TEST_F(CCPrioritizedTextureTest, textureManagerDestroyedFirst) {
   EXPECT_FALSE(texture->haveBackingTexture());
 
   texture->setRequestPriority(100);
-  textureManager->prioritizeTextures(0);
+  textureManager->prioritizeTextures();
 
   EXPECT_TRUE(validateTexture(texture, false));
   EXPECT_TRUE(texture->canAcquireBackingTexture());
@@ -300,7 +300,7 @@ TEST_F(CCPrioritizedTextureTest, textureMovedToNewManager) {
   EXPECT_FALSE(texture->haveBackingTexture());
 
   texture->setRequestPriority(100);
-  textureManagerOne->prioritizeTextures(0);
+  textureManagerOne->prioritizeTextures();
 
   EXPECT_TRUE(validateTexture(texture, false));
   EXPECT_TRUE(texture->canAcquireBackingTexture());
@@ -316,7 +316,7 @@ TEST_F(CCPrioritizedTextureTest, textureMovedToNewManager) {
 
   texture->setTextureManager(textureManagerTwo.get());
 
-  textureManagerTwo->prioritizeTextures(0);
+  textureManagerTwo->prioritizeTextures();
 
   EXPECT_TRUE(validateTexture(texture, false));
   EXPECT_TRUE(texture->canAcquireBackingTexture());
@@ -331,8 +331,13 @@ TEST_F(CCPrioritizedTextureTest,
   OwnPtr<CCPrioritizedTextureManager> textureManager =
       createManager(maxTextures);
 
-  // Half of the memory is taken by surfaces.
-  const size_t renderSurfacesBytes = texturesMemorySize(4);
+  // Half of the memory is taken by surfaces (with high priority place-holder)
+  OwnPtr<CCPrioritizedTexture> renderSurfacePlaceHolder =
+      textureManager->createTexture(m_textureSize, m_textureFormat);
+  renderSurfacePlaceHolder->setToSelfManagedMemoryPlaceholder(
+      texturesMemorySize(4));
+  renderSurfacePlaceHolder->setRequestPriority(
+      CCPriorityCalculator::renderSurfacePriority());
 
   // Create textures to fill our memory limit.
   OwnPtr<CCPrioritizedTexture> textures[maxTextures];
@@ -345,7 +350,7 @@ TEST_F(CCPrioritizedTextureTest,
     textures[i]->setRequestPriority(100 + i);
 
   // Only lower half should be available.
-  textureManager->prioritizeTextures(renderSurfacesBytes);
+  textureManager->prioritizeTextures();
   EXPECT_TRUE(validateTexture(textures[0], false));
   EXPECT_TRUE(validateTexture(textures[3], false));
   EXPECT_FALSE(validateTexture(textures[4], false));
@@ -356,7 +361,7 @@ TEST_F(CCPrioritizedTextureTest,
     textures[i]->setRequestPriority(100 - i);
 
   // Only upper half should be available.
-  textureManager->prioritizeTextures(renderSurfacesBytes);
+  textureManager->prioritizeTextures();
   EXPECT_FALSE(validateTexture(textures[0], false));
   EXPECT_FALSE(validateTexture(textures[3], false));
   EXPECT_TRUE(validateTexture(textures[4], false));
@@ -364,7 +369,7 @@ TEST_F(CCPrioritizedTextureTest,
 
   EXPECT_EQ(texturesMemorySize(4), textureManager->memoryAboveCutoffBytes());
   EXPECT_EQ(texturesMemorySize(4),
-            textureManager->memoryForRenderSurfacesBytes());
+            textureManager->memoryForSelfManagedTextures());
   EXPECT_LE(textureManager->memoryUseBytes(),
             textureManager->memoryAboveCutoffBytes());
 
@@ -377,8 +382,13 @@ TEST_F(CCPrioritizedTextureTest,
   OwnPtr<CCPrioritizedTextureManager> textureManager =
       createManager(maxTextures);
 
-  // Half of the memory is taken by surfaces.
-  const size_t renderSurfacesBytes = texturesMemorySize(4);
+  // Half of the memory is taken by surfaces (with high priority place-holder)
+  OwnPtr<CCPrioritizedTexture> renderSurfacePlaceHolder =
+      textureManager->createTexture(m_textureSize, m_textureFormat);
+  renderSurfacePlaceHolder->setToSelfManagedMemoryPlaceholder(
+      texturesMemorySize(4));
+  renderSurfacePlaceHolder->setRequestPriority(
+      CCPriorityCalculator::renderSurfacePriority());
 
   // Create textures to fill our memory limit.
   OwnPtr<CCPrioritizedTexture> textures[maxTextures];
@@ -391,7 +401,7 @@ TEST_F(CCPrioritizedTextureTest,
     textures[i]->setRequestPriority(100);
 
   // The first four to be requested late will be available.
-  textureManager->prioritizeTextures(renderSurfacesBytes);
+  textureManager->prioritizeTextures();
   for (unsigned i = 0; i < maxTextures; ++i)
     EXPECT_FALSE(validateTexture(textures[i], false));
   for (unsigned i = 0; i < maxTextures; i += 2)
@@ -401,7 +411,7 @@ TEST_F(CCPrioritizedTextureTest,
 
   EXPECT_EQ(texturesMemorySize(4), textureManager->memoryAboveCutoffBytes());
   EXPECT_EQ(texturesMemorySize(4),
-            textureManager->memoryForRenderSurfacesBytes());
+            textureManager->memoryForSelfManagedTextures());
   EXPECT_LE(textureManager->memoryUseBytes(),
             textureManager->memoryAboveCutoffBytes());
 
@@ -414,8 +424,13 @@ TEST_F(CCPrioritizedTextureTest,
   OwnPtr<CCPrioritizedTextureManager> textureManager =
       createManager(maxTextures);
 
-  // Half of the memory is taken by surfaces.
-  const size_t renderSurfacesBytes = texturesMemorySize(4);
+  // Half of the memory is taken by surfaces (with high priority place-holder)
+  OwnPtr<CCPrioritizedTexture> renderSurfacePlaceHolder =
+      textureManager->createTexture(m_textureSize, m_textureFormat);
+  renderSurfacePlaceHolder->setToSelfManagedMemoryPlaceholder(
+      texturesMemorySize(4));
+  renderSurfacePlaceHolder->setRequestPriority(
+      CCPriorityCalculator::renderSurfacePriority());
 
   // Create textures to fill our memory limit.
   OwnPtr<CCPrioritizedTexture> textures[maxTextures];
@@ -431,7 +446,7 @@ TEST_F(CCPrioritizedTextureTest,
     textures[i]->setRequestPriority(
         CCPriorityCalculator::visiblePriority(false));
 
-  textureManager->prioritizeTextures(renderSurfacesBytes);
+  textureManager->prioritizeTextures();
 
   // Unable to requestLate textures in the child surface.
   EXPECT_FALSE(validateTexture(textures[6], true));
@@ -443,7 +458,7 @@ TEST_F(CCPrioritizedTextureTest,
 
   EXPECT_EQ(texturesMemorySize(6), textureManager->memoryAboveCutoffBytes());
   EXPECT_EQ(texturesMemorySize(2),
-            textureManager->memoryForRenderSurfacesBytes());
+            textureManager->memoryForSelfManagedTextures());
   EXPECT_LE(textureManager->memoryUseBytes(),
             textureManager->memoryAboveCutoffBytes());
 

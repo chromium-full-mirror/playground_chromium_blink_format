@@ -47,6 +47,7 @@ CCPrioritizedTexture::CCPrioritizedTexture(CCPrioritizedTextureManager* manager,
       m_bytes(0),
       m_priority(CCPriorityCalculator::lowestPriority()),
       m_isAbovePriorityCutoff(false),
+      m_isSelfManaged(false),
       m_backing(0),
       m_manager(0) {
   // m_manager is set in registerTexture() so validity can be checked.
@@ -147,6 +148,12 @@ void CCPrioritizedTexture::unlink() {
 
   m_backing->m_owner = 0;
   m_backing = 0;
+}
+
+void CCPrioritizedTexture::setToSelfManagedMemoryPlaceholder(size_t bytes) {
+  setDimensions(IntSize(), GraphicsContext3D::RGBA);
+  setIsSelfManaged(true);
+  m_bytes = bytes;
 }
 
 }  // namespace WebCore
