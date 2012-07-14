@@ -74,7 +74,7 @@ static String formatLocalizedString(String format, ...) {
 #endif
 }
 
-#if !PLATFORM(MAC) || __MAC_OS_X_VERSION_MIN_REQUIRED >= 1070
+#if !PLATFORM(MAC) || PLATFORM(IOS) || __MAC_OS_X_VERSION_MIN_REQUIRED >= 1070
 static String truncatedStringForLookupMenuItem(const String& original) {
   if (original.isEmpty())
     return original;
@@ -240,7 +240,7 @@ String contextMenuItemTagSearchInSpotlight() {
 #endif
 
 String contextMenuItemTagSearchWeb() {
-#if PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 1070
+#if PLATFORM(MAC) && (PLATFORM(IOS) || __MAC_OS_X_VERSION_MIN_REQUIRED >= 1070)
   RetainPtr<CFStringRef> searchProviderName(
       AdoptCF, wkCopyDefaultSearchProviderDisplayName());
   return formatLocalizedString(
@@ -255,7 +255,7 @@ String contextMenuItemTagSearchWeb() {
 }
 
 String contextMenuItemTagLookUpInDictionary(const String& selectedString) {
-#if __MAC_OS_X_VERSION_MIN_REQUIRED <= 1060
+#if !PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED <= 1060
   UNUSED_PARAM(selectedString);
   return WEB_UI_STRING("Look Up in Dictionary",
                        "Look Up in Dictionary context menu item");
@@ -784,7 +784,7 @@ String htmlSelectMultipleItems(size_t count) {
 
 String imageTitle(const String& filename, const IntSize& size) {
 #if USE(CF)
-#if !PLATFORM(MAC) || __MAC_OS_X_VERSION_MIN_REQUIRED >= 1060
+#if !PLATFORM(MAC) || PLATFORM(IOS) || __MAC_OS_X_VERSION_MIN_REQUIRED >= 1060
   RetainPtr<CFStringRef> filenameCFString(AdoptCF, filename.createCFString());
   RetainPtr<CFLocaleRef> locale(AdoptCF, CFLocaleCopyCurrent());
   RetainPtr<CFNumberFormatterRef> formatter(

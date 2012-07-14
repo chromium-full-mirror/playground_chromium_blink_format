@@ -26,7 +26,7 @@
 #include "config.h"
 #include "Hyphenation.h"
 
-#if (!PLATFORM(MAC) && !PLATFORM(CHROMIUM)) || \
+#if (!PLATFORM(MAC) && !PLATFORM(CHROMIUM)) || PLATFORM(IOS) || \
     __MAC_OS_X_VERSION_MIN_REQUIRED >= 1070
 
 #include "AtomicStringKeyedMRUCache.h"
@@ -88,4 +88,5 @@ size_t lastHyphenLocation(const UChar* characters,
 
 }  // namespace WebCore
 
-#endif  // !PLATFORM(MAC) || __MAC_OS_X_VERSION_MIN_REQUIRED >= 1070
+#endif  // (!PLATFORM(MAC) && !PLATFORM(CHROMIUM)) || PLATFORM(IOS) ||
+        // __MAC_OS_X_VERSION_MIN_REQUIRED >= 1070
