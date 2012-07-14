@@ -132,7 +132,6 @@ DynamicNodeListCacheBase::shouldInvalidateTypeOnAttributeChange(
              attrName == HTMLNames::itemtypeAttr;
 #endif  // Intentionally fall through
     case DoNotInvalidateOnAttributeChanges:
-      ASSERT_NOT_REACHED();
       return false;
     case InvalidateOnAnyAttrChange:
       return true;
