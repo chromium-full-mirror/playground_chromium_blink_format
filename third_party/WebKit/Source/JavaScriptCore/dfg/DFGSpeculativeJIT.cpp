@@ -2194,8 +2194,8 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
     TypedArraySpeculationRequirements speculationRequirements,
     TypedArraySignedness signedness,
     TypedArrayRounding rounding) {
-  Edge baseUse = node.child1();
-  Edge valueUse = node.child3();
+  Edge baseUse = m_jit.graph().varArgChild(node, 0);
+  Edge valueUse = m_jit.graph().varArgChild(node, 2);
 
   if (speculationRequirements != NoTypedArrayTypeSpecCheck)
     speculationCheck(
@@ -2365,8 +2365,8 @@ void SpeculativeJIT::compilePutByValForFloatTypedArray(
     Node& node,
     size_t elementSize,
     TypedArraySpeculationRequirements speculationRequirements) {
-  Edge baseUse = node.child1();
-  Edge valueUse = node.child3();
+  Edge baseUse = m_jit.graph().varArgChild(node, 0);
+  Edge valueUse = m_jit.graph().varArgChild(node, 2);
 
   SpeculateDoubleOperand valueOp(this, valueUse);
 
