@@ -175,6 +175,11 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
 
   void add32(TrustedImm32 imm, RegisterID dest) { add32(imm, dest, dest); }
 
+  void add32(AbsoluteAddress src, RegisterID dest) {
+    load32(src.m_ptr, dataTempRegister);
+    add32(dataTempRegister, dest);
+  }
+
   void add32(TrustedImm32 imm, RegisterID src, RegisterID dest) {
     ARMThumbImmediate armImm =
         ARMThumbImmediate::makeUInt12OrEncodedImm(imm.m_value);

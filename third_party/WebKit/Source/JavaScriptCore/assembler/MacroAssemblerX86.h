@@ -61,6 +61,10 @@ class MacroAssemblerX86 : public MacroAssemblerX86Common {
     m_assembler.addl_im(imm.m_value, address.m_ptr);
   }
 
+  void add32(AbsoluteAddress address, RegisterID dest) {
+    m_assembler.addl_mr(address.m_ptr, dest);
+  }
+
   void add64(TrustedImm32 imm, AbsoluteAddress address) {
     m_assembler.addl_im(imm.m_value, address.m_ptr);
     m_assembler.adcl_im(

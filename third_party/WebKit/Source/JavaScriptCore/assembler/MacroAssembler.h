@@ -283,6 +283,10 @@ class MacroAssembler : public MacroAssemblerBase {
 // FIXME: should this use a test for 32-bitness instead of this specific
 // exception?
 #if !CPU(X86_64)
+  void addPtr(Address src, RegisterID dest) { add32(src, dest); }
+
+  void addPtr(AbsoluteAddress src, RegisterID dest) { add32(src, dest); }
+
   void addPtr(RegisterID src, RegisterID dest) { add32(src, dest); }
 
   void addPtr(TrustedImm32 imm, RegisterID srcDest) { add32(imm, srcDest); }
@@ -302,6 +306,8 @@ class MacroAssembler : public MacroAssemblerBase {
   void andPtr(RegisterID src, RegisterID dest) { and32(src, dest); }
 
   void andPtr(TrustedImm32 imm, RegisterID srcDest) { and32(imm, srcDest); }
+
+  void negPtr(RegisterID dest) { neg32(dest); }
 
   void orPtr(RegisterID src, RegisterID dest) { or32(src, dest); }
 

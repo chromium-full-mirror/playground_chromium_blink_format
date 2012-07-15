@@ -595,9 +595,7 @@ class JIT : private JSInterfaceJIT {
   void emitAllocateBasicJSObject(StructureType,
                                  RegisterID result,
                                  RegisterID storagePtr);
-  void emitAllocateBasicStorage(size_t,
-                                RegisterID result,
-                                RegisterID storagePtr);
+  void emitAllocateBasicStorage(size_t, RegisterID result);
   template <typename T>
   void emitAllocateJSFinalObject(T structure,
                                  RegisterID result,

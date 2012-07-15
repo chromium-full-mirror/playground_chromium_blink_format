@@ -69,11 +69,11 @@ class SlotVisitor : public MarkStack {
 
   void donateKnownParallel();
 
-  CopiedBlock* m_copyBlock;
+  CopiedAllocator m_copiedAllocator;
 };
 
 inline SlotVisitor::SlotVisitor(MarkStackThreadSharedData& shared)
-    : MarkStack(shared), m_copyBlock(0) {}
+    : MarkStack(shared) {}
 
 }  // namespace JSC
 
