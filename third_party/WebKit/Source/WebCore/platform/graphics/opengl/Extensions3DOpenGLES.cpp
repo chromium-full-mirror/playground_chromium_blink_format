@@ -94,7 +94,11 @@ void Extensions3DOpenGLES::renderbufferStorageMultisample(
     unsigned long internalformat,
     unsigned long width,
     unsigned long height) {
-  notImplemented();
+  if (m_glRenderbufferStorageMultisampleIMG)
+    renderbufferStorageMultisampleIMG(target, samples, internalformat, width,
+                                      height);
+  else
+    notImplemented();
 }
 
 void Extensions3DOpenGLES::copyTextureCHROMIUM(GC3Denum,

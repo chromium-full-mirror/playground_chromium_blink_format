@@ -108,10 +108,20 @@ void GraphicsContext3D::readPixels(GC3Dint x,
   }
 
   delete[] canvasData;
+#if PLATFORM(BLACKBERRY)
+  // Imagination specific fix
+  if (m_isImaginationHardware)
+    readPixelsIMG(x, y, width, height, format, type, data);
+  else
+    ::glReadPixels(x, y, width, height, format, type, data);
+
+// Note: BlackBerries have a different anti-aliasing pipeline.
+#else
   ::glReadPixels(x, y, width, height, format, type, data);
 
   if (m_attrs.antialias && m_boundFBO == m_multisampleFBO)
     ::glBindFramebufferEXT(GraphicsContext3D::FRAMEBUFFER, m_multisampleFBO);
+#endif
 }
 
 void GraphicsContext3D::readPixelsAndConvertToBGRAIfNecessary(
@@ -128,6 +138,9 @@ void GraphicsContext3D::readPixelsAndConvertToBGRAIfNecessary(
   }
 }
 
+#if !PLATFORM(BLACKBERRY)
+// The BlackBerry port uses a special implementation of reshapeFBOs. See
+// GraphicsContext3DBlackBerry.cpp
 bool GraphicsContext3D::reshapeFBOs(const IntSize& size) {
   const int width = size.width();
   const int height = size.height();
@@ -215,6 +228,7 @@ bool GraphicsContext3D::reshapeFBOs(const IntSize& size) {
 
   return mustRestoreFBO;
 }
+#endif
 
 void GraphicsContext3D::resolveMultisamplingIfNecessary(const IntRect& rect) {
   // FIXME: We don't support antialiasing yet.
