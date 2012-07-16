@@ -25,13 +25,13 @@
 #ifndef StyleRareNonInheritedData_h
 #define StyleRareNonInheritedData_h
 
-#include "CSSWrapShapes.h"
 #include "CounterDirectives.h"
 #include "CursorData.h"
 #include "DataRef.h"
 #include "FillLayer.h"
 #include "LineClampValue.h"
 #include "NinePieceImage.h"
+#include "WrapShapes.h"
 #include <wtf/OwnPtr.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/Vector.h>
@@ -145,8 +145,8 @@ class StyleRareNonInheritedData : public RefCounted<StyleRareNonInheritedData> {
 
   LengthSize m_pageSize;
 
-  RefPtr<CSSWrapShape> m_wrapShapeInside;
-  RefPtr<CSSWrapShape> m_wrapShapeOutside;
+  RefPtr<WrapShape> m_wrapShapeInside;
+  RefPtr<WrapShape> m_wrapShapeOutside;
   Length m_wrapMargin;
   Length m_wrapPadding;
 

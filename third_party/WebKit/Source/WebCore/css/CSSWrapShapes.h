@@ -47,7 +47,7 @@ class CSSWrapShape : public RefCounted<CSSWrapShape> {
     CSS_WRAP_SHAPE_POLYGON = 4
   };
 
-  virtual Type type() = 0;
+  virtual Type type() const = 0;
   virtual String cssText() const = 0;
 
  public:
@@ -81,7 +81,7 @@ class CSSWrapShapeRectangle : public CSSWrapShape {
     m_radiusY = radiusY;
   }
 
-  virtual Type type() { return CSS_WRAP_SHAPE_RECTANGLE; }
+  virtual Type type() const { return CSS_WRAP_SHAPE_RECTANGLE; }
   virtual String cssText() const;
 
  private:
@@ -109,7 +109,7 @@ class CSSWrapShapeCircle : public CSSWrapShape {
   void setTop(PassRefPtr<CSSPrimitiveValue> top) { m_top = top; }
   void setRadius(PassRefPtr<CSSPrimitiveValue> radius) { m_radius = radius; }
 
-  virtual Type type() { return CSS_WRAP_SHAPE_CIRCLE; }
+  virtual Type type() const { return CSS_WRAP_SHAPE_CIRCLE; }
   virtual String cssText() const;
 
  private:
@@ -140,7 +140,7 @@ class CSSWrapShapeEllipse : public CSSWrapShape {
     m_radiusY = radiusY;
   }
 
-  virtual Type type() { return CSS_WRAP_SHAPE_ELLIPSE; }
+  virtual Type type() const { return CSS_WRAP_SHAPE_ELLIPSE; }
   virtual String cssText() const;
 
  private:
@@ -164,17 +164,18 @@ class CSSWrapShapePolygon : public CSSWrapShape {
     m_values.append(y);
   }
 
-  PassRefPtr<CSSPrimitiveValue> getXAt(unsigned i) {
+  PassRefPtr<CSSPrimitiveValue> getXAt(unsigned i) const {
     return m_values.at(i * 2);
   }
-  PassRefPtr<CSSPrimitiveValue> getYAt(unsigned i) {
+  PassRefPtr<CSSPrimitiveValue> getYAt(unsigned i) const {
     return m_values.at(i * 2 + 1);
   }
+  const Vector<RefPtr<CSSPrimitiveValue>>& values() const { return m_values; }
 
   void setWindRule(WindRule w) { m_windRule = w; }
   WindRule windRule() const { return m_windRule; }
 
-  virtual Type type() { return CSS_WRAP_SHAPE_POLYGON; }
+  virtual Type type() const { return CSS_WRAP_SHAPE_POLYGON; }
   virtual String cssText() const;
 
  private:

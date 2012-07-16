@@ -58,6 +58,12 @@
 #include "WebKitCSSTransformValue.h"
 #include "WebKitFontFamilyNames.h"
 
+#if ENABLE(CSS_EXCLUSIONS)
+#include "CSSWrapShapes.h"
+#include "WrapShapeFunctions.h"
+#include "WrapShapes.h"
+#endif
+
 #if ENABLE(CSS_SHADERS)
 #include "CustomFilterNumberParameter.h"
 #include "CustomFilterOperation.h"
@@ -2616,11 +2622,11 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWebkitShapeInside:
       if (!style->wrapShapeInside())
         return cssValuePool().createIdentifierValue(CSSValueAuto);
-      return cssValuePool().createValue(style->wrapShapeInside());
+      return valueForWrapShape(style->wrapShapeInside());
     case CSSPropertyWebkitShapeOutside:
       if (!style->wrapShapeOutside())
         return cssValuePool().createIdentifierValue(CSSValueAuto);
-      return cssValuePool().createValue(style->wrapShapeOutside());
+      return valueForWrapShape(style->wrapShapeOutside());
     case CSSPropertyWebkitWrapThrough:
       return cssValuePool().createValue(style->wrapThrough());
 #endif
