@@ -506,7 +506,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleRenderSurface) {
 
   // Render surface should have been created now.
   ASSERT_TRUE(child->renderSurface());
-  ASSERT_EQ(child->renderSurface(), child->targetRenderSurface());
+  ASSERT_EQ(child, child->renderTarget());
 
   // The child layer's draw transform should refer to its new render surface;
   // they only differ by a translation to center.
@@ -520,15 +520,16 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleRenderSurface) {
   // particular case) should be the same.
   EXPECT_TRANSFORMATION_MATRIX_EQ(
       parentCompositeTransform,
-      child->targetRenderSurface()->originTransform());
+      child->renderTarget()->renderSurface()->originTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(
-      parentCompositeTransform, child->targetRenderSurface()->drawTransform());
+      parentCompositeTransform,
+      child->renderTarget()->renderSurface()->drawTransform());
 
   // The screen space is the same as the target since the child surface draws
   // into the root.
   EXPECT_TRANSFORMATION_MATRIX_EQ(
       parentCompositeTransform,
-      child->targetRenderSurface()->screenSpaceTransform());
+      child->renderTarget()->renderSurface()->screenSpaceTransform());
 }
 
 TEST(CCLayerTreeHostCommonTest, scissorRectNoClip) {
@@ -630,14 +631,15 @@ TEST(CCLayerTreeHostCommonTest, scissorRectNoClip) {
   CCLayerTreeHostCommon::calculateVisibleAndScissorRects(renderSurfaceLayerList,
                                                          rootDamage);
 
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
 
   // child surface doesn't have a clip rect, therefore it will be computed as
   // intersection
   // between root surface's contentrect and child surface's drawable content
   // rect.
   EXPECT_EQ(
-      childPtr->targetRenderSurface()->scissorRect(),
+      childPtr->renderTarget()->renderSurface()->scissorRect(),
       IntRect(childRect.x(), childRect.y(), rootRect.width() - childRect.x(),
               rootRect.height() - childRect.y()));
 
@@ -662,8 +664,9 @@ TEST(CCLayerTreeHostCommonTest, scissorRectNoClip) {
                                                          rootDamage);
 
   // Empty damage == empty scissor
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
-  EXPECT_EQ(childPtr->targetRenderSurface()->scissorRect(),
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
+  EXPECT_EQ(childPtr->renderTarget()->renderSurface()->scissorRect(),
             IntRect(0, 0, 0, 0));
 
   EXPECT_EQ(root->scissorRect(), IntRect(0, 0, 0, 0));
@@ -676,10 +679,12 @@ TEST(CCLayerTreeHostCommonTest, scissorRectNoClip) {
                                                          rootDamage);
 
   // Scissors are not computed for root
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
 
   // Entire damage rect is within the root surface
-  EXPECT_EQ(childPtr->targetRenderSurface()->scissorRect(), rootDamage);
+  EXPECT_EQ(childPtr->renderTarget()->renderSurface()->scissorRect(),
+            rootDamage);
 
   // Entire damage rect is within the layer
   EXPECT_EQ(root->scissorRect(), rootDamage);
@@ -703,10 +708,12 @@ TEST(CCLayerTreeHostCommonTest, scissorRectNoClip) {
                                                          rootDamage);
 
   // Scissors are not computed for root
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
 
   // Entire damage rect is within the root surface
-  EXPECT_EQ(childPtr->targetRenderSurface()->scissorRect(), rootDamage);
+  EXPECT_EQ(childPtr->renderTarget()->renderSurface()->scissorRect(),
+            rootDamage);
 
   // Entire damage rect is within the layer
   EXPECT_EQ(root->scissorRect(), rootDamage);
@@ -730,13 +737,14 @@ TEST(CCLayerTreeHostCommonTest, scissorRectNoClip) {
                                                          rootDamage);
 
   // Scissors are not computed for root
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
 
   // Root surface does not have a clipRect, so its contentRect will be used to
   // intersect with damage.
   // Result is that root damage rect is clipped at root layer boundary
   EXPECT_EQ(
-      childPtr->targetRenderSurface()->scissorRect(),
+      childPtr->renderTarget()->renderSurface()->scissorRect(),
       IntRect(rootDamage.x(), rootDamage.y(), rootRect.width() - rootDamage.x(),
               rootRect.height() - rootDamage.y()));
 
@@ -863,8 +871,10 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClip) {
   CCLayerTreeHostCommon::calculateVisibleAndScissorRects(renderSurfaceLayerList,
                                                          rootDamage);
 
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
-  EXPECT_EQ(childPtr->targetRenderSurface()->scissorRect(), IntRect(rootRect));
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
+  EXPECT_EQ(childPtr->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(rootRect));
 
   EXPECT_EQ(root->scissorRect(), IntRect(rootRect));
 
@@ -887,8 +897,9 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClip) {
                                                          rootDamage);
 
   // Empty damage == empty scissor
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
-  EXPECT_EQ(childPtr->targetRenderSurface()->scissorRect(),
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
+  EXPECT_EQ(childPtr->renderTarget()->renderSurface()->scissorRect(),
             IntRect(0, 0, 0, 0));
 
   EXPECT_EQ(root->scissorRect(), IntRect(0, 0, 0, 0));
@@ -901,10 +912,12 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClip) {
                                                          rootDamage);
 
   // Scissors are not computed for root
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
 
   // Entire damage rect is within the root surface
-  EXPECT_EQ(childPtr->targetRenderSurface()->scissorRect(), rootDamage);
+  EXPECT_EQ(childPtr->renderTarget()->renderSurface()->scissorRect(),
+            rootDamage);
 
   // Entire damage rect is within the layer
   EXPECT_EQ(root->scissorRect(), rootDamage);
@@ -928,10 +941,12 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClip) {
                                                          rootDamage);
 
   // Scissors are not computed for root
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
 
   // Entire damage rect is within the root surface
-  EXPECT_EQ(childPtr->targetRenderSurface()->scissorRect(), rootDamage);
+  EXPECT_EQ(childPtr->renderTarget()->renderSurface()->scissorRect(),
+            rootDamage);
 
   // Entire damage rect is within the layer
   EXPECT_EQ(root->scissorRect(), rootDamage);
@@ -955,13 +970,14 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClip) {
                                                          rootDamage);
 
   // Scissors are not computed for root
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
 
   // Root surface does not have a clipRect, so its contentRect will be used to
   // intersect with damage.
   // Result is that root damage rect is clipped at root layer boundary
   EXPECT_EQ(
-      childPtr->targetRenderSurface()->scissorRect(),
+      childPtr->renderTarget()->renderSurface()->scissorRect(),
       IntRect(rootDamage.x(), rootDamage.y(), rootRect.width() - rootDamage.x(),
               rootRect.height() - rootDamage.y()));
 
@@ -1102,8 +1118,10 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClipAndSpaceTransform) {
   CCLayerTreeHostCommon::calculateVisibleAndScissorRects(renderSurfaceLayerList,
                                                          rootDamage);
 
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
-  EXPECT_EQ(childPtr->targetRenderSurface()->scissorRect(), IntRect(rootRect));
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
+  EXPECT_EQ(childPtr->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(rootRect));
 
   EXPECT_EQ(root->scissorRect(), IntRect(rootRect));
 
@@ -1125,8 +1143,9 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClipAndSpaceTransform) {
                                                          rootDamage);
 
   // Empty damage == empty scissor
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
-  EXPECT_EQ(childPtr->targetRenderSurface()->scissorRect(),
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
+  EXPECT_EQ(childPtr->renderTarget()->renderSurface()->scissorRect(),
             IntRect(0, 0, 0, 0));
 
   EXPECT_EQ(root->scissorRect(), IntRect(0, 0, 0, 0));
@@ -1139,10 +1158,12 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClipAndSpaceTransform) {
                                                          rootDamage);
 
   // Scissors are not computed for root
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
 
   // Entire damage rect is within the root surface
-  EXPECT_EQ(childPtr->targetRenderSurface()->scissorRect(), rootDamage);
+  EXPECT_EQ(childPtr->renderTarget()->renderSurface()->scissorRect(),
+            rootDamage);
 
   // Entire damage rect is within the layer
   EXPECT_EQ(root->scissorRect(), rootDamage);
@@ -1166,10 +1187,12 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClipAndSpaceTransform) {
                                                          rootDamage);
 
   // Scissors are not computed for root
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
 
   // Entire damage rect is within the root surface
-  EXPECT_EQ(childPtr->targetRenderSurface()->scissorRect(), rootDamage);
+  EXPECT_EQ(childPtr->renderTarget()->renderSurface()->scissorRect(),
+            rootDamage);
 
   // Entire damage rect is within the layer
   EXPECT_EQ(root->scissorRect(), rootDamage);
@@ -1193,13 +1216,14 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClipAndSpaceTransform) {
                                                          rootDamage);
 
   // Scissors are not computed for root
-  EXPECT_EQ(root->targetRenderSurface()->scissorRect(), IntRect(0, 0, 0, 0));
+  EXPECT_EQ(root->renderTarget()->renderSurface()->scissorRect(),
+            IntRect(0, 0, 0, 0));
 
   // Root surface does not have a clipRect, so its contentRect will be used to
   // intersect with damage.
   // Result is that root damage rect is clipped at root layer boundary
   EXPECT_EQ(
-      childPtr->targetRenderSurface()->scissorRect(),
+      childPtr->renderTarget()->renderSurface()->scissorRect(),
       IntRect(rootDamage.x(), rootDamage.y(), rootRect.width() - rootDamage.x(),
               rootRect.height() - rootDamage.y()));
 
@@ -1278,14 +1302,14 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForReplica) {
 
   // Render surface should have been created now.
   ASSERT_TRUE(child->renderSurface());
-  ASSERT_EQ(child->renderSurface(), child->targetRenderSurface());
+  ASSERT_EQ(child, child->renderTarget());
 
   EXPECT_TRANSFORMATION_MATRIX_EQ(
       replicaCompositeTransform,
-      child->targetRenderSurface()->replicaOriginTransform());
+      child->renderTarget()->renderSurface()->replicaOriginTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(
       replicaCompositeTransform,
-      child->targetRenderSurface()->replicaScreenSpaceTransform());
+      child->renderTarget()->renderSurface()->replicaScreenSpaceTransform());
 }
 
 TEST(CCLayerTreeHostCommonTest, verifyTransformsForRenderSurfaceHierarchy) {
@@ -1300,7 +1324,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForRenderSurfaceHierarchy) {
   //   - Sanity check on recursion: verify transforms of layers described w.r.t.
   //   a render surface that is described w.r.t. an ancestor render surface.
   //   - verifying that each layer has a reference to the correct renderSurface
-  //   and targetRenderSurface values.
+  //   and renderTarget values.
 
   RefPtr<LayerChromium> parent = LayerChromium::create();
   RefPtr<LayerChromium> renderSurface1 = LayerChromium::create();
@@ -1413,23 +1437,19 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForRenderSurfaceHierarchy) {
   ASSERT_FALSE(childOfRS2->renderSurface());
   ASSERT_FALSE(grandChildOfRS2->renderSurface());
 
-  // Verify all targetRenderSurface accessors
+  // Verify all renderTarget accessors
   //
-  EXPECT_EQ(parent->renderSurface(), parent->targetRenderSurface());
-  EXPECT_EQ(parent->renderSurface(), childOfRoot->targetRenderSurface());
-  EXPECT_EQ(parent->renderSurface(), grandChildOfRoot->targetRenderSurface());
+  EXPECT_EQ(parent, parent->renderTarget());
+  EXPECT_EQ(parent, childOfRoot->renderTarget());
+  EXPECT_EQ(parent, grandChildOfRoot->renderTarget());
 
-  EXPECT_EQ(renderSurface1->renderSurface(),
-            renderSurface1->targetRenderSurface());
-  EXPECT_EQ(renderSurface1->renderSurface(), childOfRS1->targetRenderSurface());
-  EXPECT_EQ(renderSurface1->renderSurface(),
-            grandChildOfRS1->targetRenderSurface());
+  EXPECT_EQ(renderSurface1, renderSurface1->renderTarget());
+  EXPECT_EQ(renderSurface1, childOfRS1->renderTarget());
+  EXPECT_EQ(renderSurface1, grandChildOfRS1->renderTarget());
 
-  EXPECT_EQ(renderSurface2->renderSurface(),
-            renderSurface2->targetRenderSurface());
-  EXPECT_EQ(renderSurface2->renderSurface(), childOfRS2->targetRenderSurface());
-  EXPECT_EQ(renderSurface2->renderSurface(),
-            grandChildOfRS2->targetRenderSurface());
+  EXPECT_EQ(renderSurface2, renderSurface2->renderTarget());
+  EXPECT_EQ(renderSurface2, childOfRS2->renderTarget());
+  EXPECT_EQ(renderSurface2, grandChildOfRS2->renderTarget());
 
   // Verify layer draw transforms
   //  note that draw transforms are described with respect to the nearest
@@ -1710,7 +1730,7 @@ TEST(
   CCLayerImpl* grandChild = child->children()[0].get();
 
   // This scale will cause child and grandChild to be effectively 200 x 800 with
-  // respect to the targetRenderSurface.
+  // respect to the renderTarget.
   WebTransformationMatrix nonUniformScale;
   nonUniformScale.scaleNonUniform(2, 8);
   child->setTransform(nonUniformScale);
@@ -1831,7 +1851,7 @@ TEST(
   greatGrandChild->setFixedToContainerLayer(true);  // greatGrandChild is
                                                     // positioned upside-down
                                                     // with respect to the
-                                                    // targetRenderSurface
+                                                    // renderTarget.
 
   // Case 1: scrollDelta of 0, 0
   child->setScrollDelta(IntSize(0, 0));
@@ -1928,7 +1948,7 @@ TEST(CCLayerTreeHostCommonTest,
   greatGrandChild->setFixedToContainerLayer(true);  // greatGrandChild is
                                                     // positioned upside-down
                                                     // with respect to the
-                                                    // targetRenderSurface
+                                                    // renderTarget.
 
   // Case 1: scrollDelta of 0, 0
   child->setScrollDelta(IntSize(0, 0));
@@ -2254,8 +2274,7 @@ TEST(
   // container
   // itself has a renderSurface. In this case, the container layer should be
   // treated
-  // like a layer that contributes to a targetRenderSurface, and that
-  // targetRenderSurface
+  // like a layer that contributes to a renderTarget, and that renderTarget
   // is completely irrelevant; it should not affect the scroll compensation.
   DebugScopedSetImplThread scopedImplThread;
 
@@ -2979,23 +2998,19 @@ TEST(CCLayerTreeHostCommonTest, verifyAnimationsForRenderSurfaceHierarchy) {
   ASSERT_FALSE(childOfRS2->renderSurface());
   ASSERT_FALSE(grandChildOfRS2->renderSurface());
 
-  // Verify all targetRenderSurface accessors
+  // Verify all renderTarget accessors
   //
-  EXPECT_EQ(parent->renderSurface(), parent->targetRenderSurface());
-  EXPECT_EQ(parent->renderSurface(), childOfRoot->targetRenderSurface());
-  EXPECT_EQ(parent->renderSurface(), grandChildOfRoot->targetRenderSurface());
+  EXPECT_EQ(parent, parent->renderTarget());
+  EXPECT_EQ(parent, childOfRoot->renderTarget());
+  EXPECT_EQ(parent, grandChildOfRoot->renderTarget());
 
-  EXPECT_EQ(renderSurface1->renderSurface(),
-            renderSurface1->targetRenderSurface());
-  EXPECT_EQ(renderSurface1->renderSurface(), childOfRS1->targetRenderSurface());
-  EXPECT_EQ(renderSurface1->renderSurface(),
-            grandChildOfRS1->targetRenderSurface());
+  EXPECT_EQ(renderSurface1, renderSurface1->renderTarget());
+  EXPECT_EQ(renderSurface1, childOfRS1->renderTarget());
+  EXPECT_EQ(renderSurface1, grandChildOfRS1->renderTarget());
 
-  EXPECT_EQ(renderSurface2->renderSurface(),
-            renderSurface2->targetRenderSurface());
-  EXPECT_EQ(renderSurface2->renderSurface(), childOfRS2->targetRenderSurface());
-  EXPECT_EQ(renderSurface2->renderSurface(),
-            grandChildOfRS2->targetRenderSurface());
+  EXPECT_EQ(renderSurface2, renderSurface2->renderTarget());
+  EXPECT_EQ(renderSurface2, childOfRS2->renderTarget());
+  EXPECT_EQ(renderSurface2, grandChildOfRS2->renderTarget());
 
   // Verify drawOpacityIsAnimating values
   //
@@ -5001,7 +5016,7 @@ TEST(CCLayerTreeHostCommonTest, verifySubtreeSearch) {
 //  - if possible, test all conditions under which render surfaces are not
 //  created
 //  - verify that the layer lists of render surfaces are correct, verify that
-//  "targetRenderSurface" values for each layer are correct.
+//  renderTarget's RenderSurface values for each layer are correct.
 //  - test the computation of clip rects and content rects
 //  - test the special cases for mask layers and replica layers
 //  - test the other functions in CCLayerTreeHostCommon

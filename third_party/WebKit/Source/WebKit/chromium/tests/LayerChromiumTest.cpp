@@ -521,8 +521,8 @@ TEST_F(LayerChromiumTest, checkPropertyChangeCausesCorrectBehavior) {
                                                testLayer->setDrawOpacity(0.5f));
   EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
       0, testLayer->setClipRect(IntRect(3, 3, 8, 8)));
-  EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
-      0, testLayer->setTargetRenderSurface(0));
+  EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(0,
+                                               testLayer->setRenderTarget(0));
   EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(
       0, testLayer->setDrawTransform(WebTransformationMatrix()));
   EXECUTE_AND_VERIFY_SET_NEEDS_COMMIT_BEHAVIOR(

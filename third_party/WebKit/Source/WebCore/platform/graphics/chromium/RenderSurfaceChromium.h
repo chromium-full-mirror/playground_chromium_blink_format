@@ -163,8 +163,6 @@ class RenderSurfaceChromium {
     return m_nearestAncestorThatMovesPixels;
   }
 
-  RenderSurfaceChromium* targetRenderSurface() const;
-
   bool hasReplica() const;
 
   bool hasMask() const;

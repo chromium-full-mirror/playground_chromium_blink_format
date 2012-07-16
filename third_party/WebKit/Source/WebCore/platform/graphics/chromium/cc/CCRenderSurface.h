@@ -169,7 +169,6 @@ class CCRenderSurface {
   Vector<CCLayerImpl*>& layerList() { return m_layerList; }
 
   int owningLayerId() const;
-  CCRenderSurface* targetRenderSurface() const;
 
   bool hasReplica() const;
 
