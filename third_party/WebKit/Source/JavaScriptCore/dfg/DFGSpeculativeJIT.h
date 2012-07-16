@@ -246,6 +246,21 @@ class SpeculativeJIT {
   }
   void use(Edge nodeUse) { use(nodeUse.index()); }
 
+  RegisterSet usedRegisters() {
+    RegisterSet result;
+    for (unsigned i = GPRInfo::numberOfRegisters; i--;) {
+      GPRReg gpr = GPRInfo::toRegister(i);
+      if (m_gprs.isInUse(gpr))
+        result.set(gpr);
+    }
+    for (unsigned i = FPRInfo::numberOfRegisters; i--;) {
+      FPRReg fpr = FPRInfo::toRegister(i);
+      if (m_fprs.isInUse(fpr))
+        result.set(fpr);
+    }
+    return result;
+  }
+
   static void markCellCard(MacroAssembler&,
                            GPRReg ownerGPR,
                            GPRReg scratchGPR1,
@@ -993,7 +1008,6 @@ class SpeculativeJIT {
   void cachedGetById(CodeOrigin,
                      GPRReg baseGPR,
                      GPRReg resultGPR,
-                     GPRReg scratchGPR,
                      unsigned identifierNumber,
                      JITCompiler::Jump slowPathTarget = JITCompiler::Jump(),
                      SpillRegistersMode = NeedToSpill);
@@ -1011,7 +1025,6 @@ class SpeculativeJIT {
                      GPRReg basePayloadGPR,
                      GPRReg resultTagGPR,
                      GPRReg resultPayloadGPR,
-                     GPRReg scratchGPR,
                      unsigned identifierNumber,
                      JITCompiler::Jump slowPathTarget = JITCompiler::Jump(),
                      SpillRegistersMode = NeedToSpill);

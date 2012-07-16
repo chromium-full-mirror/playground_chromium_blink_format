@@ -544,7 +544,6 @@ void SpeculativeJIT::cachedGetById(CodeOrigin codeOrigin,
                                    GPRReg basePayloadGPR,
                                    GPRReg resultTagGPR,
                                    GPRReg resultPayloadGPR,
-                                   GPRReg scratchGPR,
                                    unsigned identifierNumber,
                                    JITCompiler::Jump slowPathTarget,
                                    SpillRegistersMode spillMode) {
@@ -612,7 +611,7 @@ void SpeculativeJIT::cachedGetById(CodeOrigin codeOrigin,
       codeOrigin, structureToCompare, structureCheck, propertyStorageLoad,
       tagLoadWithPatch, payloadLoadWithPatch, slowPath.get(), doneLabel,
       safeCast<int8_t>(basePayloadGPR), safeCast<int8_t>(resultTagGPR),
-      safeCast<int8_t>(resultPayloadGPR), safeCast<int8_t>(scratchGPR),
+      safeCast<int8_t>(resultPayloadGPR), usedRegisters(),
       spillMode == NeedToSpill ? PropertyAccessRecord::RegistersInUse
                                : PropertyAccessRecord::RegistersFlushed));
   addSlowPathGenerator(slowPath.release());
@@ -680,13 +679,18 @@ void SpeculativeJIT::cachedPutById(CodeOrigin codeOrigin,
                             valueTagGPR, valuePayloadGPR, basePayloadGPR,
                             identifier(identifierNumber));
   }
+  RegisterSet currentlyUsedRegisters = usedRegisters();
+  currentlyUsedRegisters.clear(scratchGPR);
+  ASSERT(currentlyUsedRegisters.get(basePayloadGPR));
+  ASSERT(currentlyUsedRegisters.get(valueTagGPR));
+  ASSERT(currentlyUsedRegisters.get(valuePayloadGPR));
   m_jit.addPropertyAccess(PropertyAccessRecord(
       codeOrigin, structureToCompare, structureCheck, propertyStorageLoad,
       JITCompiler::DataLabelCompact(tagStoreWithPatch.label()),
       JITCompiler::DataLabelCompact(payloadStoreWithPatch.label()),
       slowPath.get(), doneLabel, safeCast<int8_t>(basePayloadGPR),
       safeCast<int8_t>(valueTagGPR), safeCast<int8_t>(valuePayloadGPR),
-      safeCast<int8_t>(scratchGPR)));
+      usedRegisters()));
   addSlowPathGenerator(slowPath.release());
 }
 
@@ -3993,17 +3997,11 @@ void SpeculativeJIT::compile(Node& node) {
         GPRReg baseGPR = base.gpr();
         GPRReg resultTagGPR = resultTag.gpr();
         GPRReg resultPayloadGPR = resultPayload.gpr();
-        GPRReg scratchGPR;
-
-        if (resultTagGPR == baseGPR)
-          scratchGPR = resultPayloadGPR;
-        else
-          scratchGPR = resultTagGPR;
 
         base.use();
 
         cachedGetById(node.codeOrigin, InvalidGPRReg, baseGPR, resultTagGPR,
-                      resultPayloadGPR, scratchGPR, node.identifierNumber());
+                      resultPayloadGPR, node.identifierNumber());
 
         jsValueResult(resultTagGPR, resultPayloadGPR, m_compileIndex,
                       UseChildrenCalledExplicitly);
@@ -4018,12 +4016,6 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg basePayloadGPR = base.payloadGPR();
       GPRReg resultTagGPR = resultTag.gpr();
       GPRReg resultPayloadGPR = resultPayload.gpr();
-      GPRReg scratchGPR;
-
-      if (resultTagGPR == basePayloadGPR)
-        scratchGPR = resultPayloadGPR;
-      else
-        scratchGPR = resultTagGPR;
 
       base.use();
 
@@ -4031,8 +4023,7 @@ void SpeculativeJIT::compile(Node& node) {
           JITCompiler::NotEqual, baseTagGPR, TrustedImm32(JSValue::CellTag));
 
       cachedGetById(node.codeOrigin, baseTagGPR, basePayloadGPR, resultTagGPR,
-                    resultPayloadGPR, scratchGPR, node.identifierNumber(),
-                    notCell);
+                    resultPayloadGPR, node.identifierNumber(), notCell);
 
       jsValueResult(resultTagGPR, resultPayloadGPR, m_compileIndex,
                     UseChildrenCalledExplicitly);
@@ -4056,15 +4047,12 @@ void SpeculativeJIT::compile(Node& node) {
         GPRReg resultTagGPR = resultTag.gpr();
         GPRReg resultPayloadGPR = resultPayload.gpr();
 
-        GPRReg scratchGPR =
-            selectScratchGPR(baseGPR, resultTagGPR, resultPayloadGPR);
-
         base.use();
 
         flushRegisters();
 
         cachedGetById(node.codeOrigin, InvalidGPRReg, baseGPR, resultTagGPR,
-                      resultPayloadGPR, scratchGPR, node.identifierNumber(),
+                      resultPayloadGPR, node.identifierNumber(),
                       JITCompiler::Jump(), DontSpill);
 
         jsValueResult(resultTagGPR, resultPayloadGPR, m_compileIndex,
@@ -4081,9 +4069,6 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg resultTagGPR = resultTag.gpr();
       GPRReg resultPayloadGPR = resultPayload.gpr();
 
-      GPRReg scratchGPR = selectScratchGPR(baseTagGPR, basePayloadGPR,
-                                           resultTagGPR, resultPayloadGPR);
-
       base.use();
 
       flushRegisters();
@@ -4092,8 +4077,8 @@ void SpeculativeJIT::compile(Node& node) {
           JITCompiler::NotEqual, baseTagGPR, TrustedImm32(JSValue::CellTag));
 
       cachedGetById(node.codeOrigin, baseTagGPR, basePayloadGPR, resultTagGPR,
-                    resultPayloadGPR, scratchGPR, node.identifierNumber(),
-                    notCell, DontSpill);
+                    resultPayloadGPR, node.identifierNumber(), notCell,
+                    DontSpill);
 
       jsValueResult(resultTagGPR, resultPayloadGPR, m_compileIndex,
                     UseChildrenCalledExplicitly);
