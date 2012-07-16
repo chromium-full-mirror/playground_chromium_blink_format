@@ -284,10 +284,6 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(
     PassRefPtr<DOMStringList> keyPath,
     const Dictionary& options,
     ExceptionCode& ec) {
-  // FIXME: Binding code for DOMString[] should not match null.
-  // http://webkit.org/b/84217
-  if (!keyPath)
-    return createIndex(name, IDBKeyPath("null"), options, ec);
   return createIndex(name, IDBKeyPath(*keyPath), options, ec);
 }
 
