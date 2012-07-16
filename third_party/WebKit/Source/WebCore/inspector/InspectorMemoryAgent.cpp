@@ -520,7 +520,7 @@ class MemoryInstrumentationImpl : public MemoryInstrumentation {
   }
 
  private:
-  virtual void addString(const String& string, ObjectType objectType) {
+  virtual void reportString(ObjectType objectType, const String& string) {
     if (string.isNull() || visited(string.impl()))
       return;
     countObjectSize(objectType, stringSize(string.impl()));
@@ -555,7 +555,7 @@ class DOMTreesIterator : public NodeWrapperVisitor {
         m_page != node->document()->frame()->page())
       return;
 
-    m_domMemoryUsage.addInstrumentedMember(node);
+    m_domMemoryUsage.reportInstrumentedPointer(node);
     m_domMemoryUsage.processDeferredInstrumentedPointers();
   }
 

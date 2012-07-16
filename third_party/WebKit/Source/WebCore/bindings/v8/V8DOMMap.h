@@ -140,7 +140,7 @@ class WeakReferenceMap : public AbstractWeakReferenceMap<KeyType, ValueType> {
       MemoryObjectInfo* memoryObjectInfo) const OVERRIDE {
     MemoryClassInfo<WeakReferenceMap<KeyType, ValueType>> info(
         memoryObjectInfo, this, MemoryInstrumentation::Binding);
-    info.addHashMap(m_map);
+    info.reportHashMap(m_map);
   }
 
  protected:

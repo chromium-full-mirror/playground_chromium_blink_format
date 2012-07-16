@@ -102,7 +102,7 @@ void CharacterData::reportMemoryUsage(
   MemoryClassInfo<CharacterData> info(memoryObjectInfo, this,
                                       MemoryInstrumentation::DOM);
   info.visitBaseClass<Node>(this);
-  info.addString(m_data);
+  info.reportString(m_data);
 }
 
 void CharacterData::appendData(const String& data, ExceptionCode&) {

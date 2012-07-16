@@ -47,78 +47,29 @@ class MemoryInstrumentation {
   enum ObjectType { Other, DOM, CSS, Binding, LastTypeEntry };
 
   template <typename T>
-  void addInstrumentedMember(const T& t) {
-    OwningTraits<T>::addInstrumentedMember(this, t);
-  }
-
+  void reportInstrumentedObject(const T&);
   template <typename T>
-  void addMember(const T& t, ObjectType objectType) {
-    OwningTraits<T>::addMember(this, t, objectType);
-  }
-
-  template <typename HashMapType>
-  void addHashMap(const HashMapType&, ObjectType, bool contentOnly = false);
-  template <typename HashSetType>
-  void addHashSet(const HashSetType&, ObjectType, bool contentOnly = false);
-  template <typename ListHashSetType>
-  void addListHashSet(const ListHashSetType&,
-                      ObjectType,
-                      bool contentOnly = false);
-  template <typename VectorType>
-  void addVector(const VectorType&, ObjectType, bool contentOnly = false);
-
- protected:
-  enum OwningType { byPointer, byReference };
-
+  void reportObject(const T&) {}
   template <typename T>
-  struct OwningTraits {  // Default byReference implementation.
-    static void addInstrumentedMember(MemoryInstrumentation* instrumentation,
-                                      const T& t) {
-      instrumentation->addInstrumentedMemberImpl(&t, byReference);
-    }
-    static void addMember(MemoryInstrumentation* instrumentation,
-                          const T& t,
-                          MemoryInstrumentation::ObjectType objectType) {
-      instrumentation->addMemberImpl(&t, objectType, byReference);
-    }
-  };
-
+  void reportInstrumentedPointer(const T*);
   template <typename T>
-  struct OwningTraits<T*> {  // Custom byPointer implementation.
-    static void addInstrumentedMember(MemoryInstrumentation* instrumentation,
-                                      const T* const& t) {
-      instrumentation->addInstrumentedMemberImpl(t, byPointer);
-    }
-    static void addMember(MemoryInstrumentation* instrumentation,
-                          const T* const& t,
-                          MemoryInstrumentation::ObjectType objectType) {
-      instrumentation->addMemberImpl(t, objectType, byPointer);
-    }
-  };
-
-  template <typename T>
-  void addInstrumentedMemberImpl(const T* const& object,
-                                 OwningType owningType) {
+  void reportPointer(const T* object, ObjectType objectType) {
     if (!object || visited(object))
-      return;
-    if (owningType == byReference) {
-      MemoryObjectInfo memoryObjectInfo(this);
-      object->reportMemoryUsage(&memoryObjectInfo);
-    } else
-      deferInstrumentedPointer(adoptPtr(new InstrumentedPointer<T>(object)));
-  }
-
-  template <typename T>
-  void addMemberImpl(const T* const& object,
-                     ObjectType objectType,
-                     OwningType owningType) {
-    if (!object || visited(object))
-      return;
-    if (owningType == byReference)
       return;
     countObjectSize(objectType, sizeof(T));
   }
+  template <typename HashMapType>
+  void reportHashMap(const HashMapType&, ObjectType, bool contentOnly = false);
+  template <typename HashSetType>
+  void reportHashSet(const HashSetType&, ObjectType, bool contentOnly = false);
+  template <typename ListHashSetType>
+  void reportListHashSet(const ListHashSetType&,
+                         ObjectType,
+                         bool contentOnly = false);
+  template <typename VectorType>
+  void reportVector(const VectorType&, ObjectType, bool contentOnly = false);
 
+ protected:
   class InstrumentedPointerBase {
    public:
     virtual ~InstrumentedPointerBase() {}
@@ -147,7 +98,7 @@ class MemoryInstrumentation {
     const T* m_pointer;
   };
 
-  virtual void addString(const String&, ObjectType) = 0;
+  virtual void reportString(ObjectType, const String&) = 0;
   virtual void countObjectSize(ObjectType, size_t) = 0;
   virtual void deferInstrumentedPointer(
       PassOwnPtr<InstrumentedPointerBase>) = 0;
@@ -203,34 +154,43 @@ class MemoryClassInfo {
     ptr->P::reportMemoryUsage(m_memoryObjectInfo);
   }
 
-  template <typename M>
-  void addInstrumentedMember(const M& member) {
-    m_memoryInstrumentation->addInstrumentedMember(member);
+  template <typename P>
+  void reportInstrumentedPointer(const P* memberPointer) {
+    m_memoryInstrumentation->reportInstrumentedPointer(memberPointer);
   }
-  template <typename M>
-  void addMember(const M& member) {
-    m_memoryInstrumentation->addMember(member, m_objectType);
+  template <typename O>
+  void reportInstrumentedObject(const O& memberObject) {
+    m_memoryInstrumentation->reportInstrumentedObject(memberObject);
+  }
+
+  template <typename P>
+  void reportPointer(const P* pointer) {
+    m_memoryInstrumentation->reportPointer(pointer, m_objectType);
+  }
+  template <typename O>
+  void reportObject(const O& object) {
+    m_memoryInstrumentation->reportObject(object);
   }
 
   template <typename HashMapType>
-  void addHashMap(const HashMapType& map) {
-    m_memoryInstrumentation->addHashMap(map, m_objectType, true);
+  void reportHashMap(const HashMapType& map) {
+    m_memoryInstrumentation->reportHashMap(map, m_objectType, true);
   }
   template <typename HashSetType>
-  void addHashSet(const HashSetType& set) {
-    m_memoryInstrumentation->addHashSet(set, m_objectType, true);
+  void reportHashSet(const HashSetType& set) {
+    m_memoryInstrumentation->reportHashSet(set, m_objectType, true);
   }
   template <typename ListHashSetType>
-  void addListHashSet(const ListHashSetType& set) {
-    m_memoryInstrumentation->addListHashSet(set, m_objectType, true);
+  void reportListHashSet(const ListHashSetType& set) {
+    m_memoryInstrumentation->reportListHashSet(set, m_objectType, true);
   }
   template <typename VectorType>
-  void addVector(const VectorType& vector) {
-    m_memoryInstrumentation->addVector(vector, m_objectType, true);
+  void reportVector(const VectorType& vector) {
+    m_memoryInstrumentation->reportVector(vector, m_objectType, true);
   }
 
-  void addString(const String& string) {
-    m_memoryInstrumentation->addString(string, m_objectType);
+  void reportString(const String& string) {
+    m_memoryInstrumentation->reportString(m_objectType, string);
   }
 
  private:
@@ -239,26 +199,41 @@ class MemoryClassInfo {
   MemoryInstrumentation::ObjectType m_objectType;
 };
 
+template <typename T>
+void MemoryInstrumentation::reportInstrumentedPointer(const T* const object) {
+  if (!object || visited(object))
+    return;
+  deferInstrumentedPointer(adoptPtr(new InstrumentedPointer<T>(object)));
+}
+
+template <typename T>
+void MemoryInstrumentation::reportInstrumentedObject(const T& object) {
+  if (visited(&object))
+    return;
+  MemoryObjectInfo memoryObjectInfo(this);
+  object.reportMemoryUsage(&memoryObjectInfo);
+}
+
 template <typename HashMapType>
-void MemoryInstrumentation::addHashMap(const HashMapType& hashMap,
-                                       ObjectType objectType,
-                                       bool contentOnly) {
+void MemoryInstrumentation::reportHashMap(const HashMapType& hashMap,
+                                          ObjectType objectType,
+                                          bool contentOnly) {
   countObjectSize(objectType, calculateContainerSize(hashMap, contentOnly));
 }
 
 template <typename HashSetType>
-void MemoryInstrumentation::addHashSet(const HashSetType& hashSet,
-                                       ObjectType objectType,
-                                       bool contentOnly) {
+void MemoryInstrumentation::reportHashSet(const HashSetType& hashSet,
+                                          ObjectType objectType,
+                                          bool contentOnly) {
   if (visited(&hashSet))
     return;
   countObjectSize(objectType, calculateContainerSize(hashSet, contentOnly));
 }
 
 template <typename ListHashSetType>
-void MemoryInstrumentation::addListHashSet(const ListHashSetType& hashSet,
-                                           ObjectType objectType,
-                                           bool contentOnly) {
+void MemoryInstrumentation::reportListHashSet(const ListHashSetType& hashSet,
+                                              ObjectType objectType,
+                                              bool contentOnly) {
   if (visited(&hashSet))
     return;
   size_t size = (contentOnly ? 0 : sizeof(ListHashSetType)) +
@@ -269,9 +244,9 @@ void MemoryInstrumentation::addListHashSet(const ListHashSetType& hashSet,
 }
 
 template <typename VectorType>
-void MemoryInstrumentation::addVector(const VectorType& vector,
-                                      ObjectType objectType,
-                                      bool contentOnly) {
+void MemoryInstrumentation::reportVector(const VectorType& vector,
+                                         ObjectType objectType,
+                                         bool contentOnly) {
   if (visited(vector.data()))
     return;
   countObjectSize(objectType, calculateContainerSize(vector, contentOnly));
