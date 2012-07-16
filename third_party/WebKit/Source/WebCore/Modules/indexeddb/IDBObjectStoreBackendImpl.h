@@ -83,6 +83,14 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                    PassRefPtr<IDBCallbacks>,
                    IDBTransactionBackendInterface*,
                    ExceptionCode&);
+  virtual void putWithIndexKeys(PassRefPtr<SerializedScriptValue>,
+                                PassRefPtr<IDBKey>,
+                                PutMode,
+                                PassRefPtr<IDBCallbacks>,
+                                IDBTransactionBackendInterface*,
+                                const Vector<String>&,
+                                const Vector<IndexKeys>&,
+                                ExceptionCode&);
   virtual void deleteFunction(PassRefPtr<IDBKeyRange>,
                               PassRefPtr<IDBCallbacks>,
                               IDBTransactionBackendInterface*,
@@ -148,7 +156,9 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                           PassRefPtr<IDBKey>,
                           PutMode,
                           PassRefPtr<IDBCallbacks>,
-                          PassRefPtr<IDBTransactionBackendInterface>);
+                          PassRefPtr<IDBTransactionBackendInterface>,
+                          PassOwnPtr<Vector<String>> popIndexNames,
+                          PassOwnPtr<Vector<IndexKeys>>);
   static void deleteInternal(ScriptExecutionContext*,
                              PassRefPtr<IDBObjectStoreBackendImpl>,
                              PassRefPtr<IDBKeyRange>,

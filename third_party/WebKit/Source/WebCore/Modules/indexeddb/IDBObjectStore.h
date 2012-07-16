@@ -179,6 +179,9 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
     m_metadata = metadata;
   }
 
+  typedef Vector<RefPtr<IDBKey>> IndexKeys;
+  typedef HashMap<String, IndexKeys> IndexKeyMap;
+
  private:
   IDBObjectStore(const IDBObjectStoreMetadata&,
                  PassRefPtr<IDBObjectStoreBackendInterface>,

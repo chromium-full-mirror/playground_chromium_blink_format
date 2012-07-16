@@ -278,6 +278,7 @@ void IDBCursor::setValueReady() {
       const IDBKeyPath& keyPath = objectStore->metadata().keyPath;
       RefPtr<IDBKey> expectedKey =
           createIDBKeyFromSerializedValueAndKeyPath(value, keyPath);
+      ASSERT(m_currentPrimaryKey);
       ASSERT(expectedKey->isEqual(m_currentPrimaryKey.get()));
     }
   }

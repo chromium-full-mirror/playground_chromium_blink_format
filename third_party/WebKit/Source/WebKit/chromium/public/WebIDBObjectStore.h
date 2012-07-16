@@ -52,12 +52,24 @@ class WebIDBObjectStore {
 
   enum PutMode { AddOrUpdate, AddOnly, CursorUpdate };
 
+  typedef WebVector<WebIDBKey> WebIndexKeys;
+
   virtual void put(const WebSerializedScriptValue&,
                    const WebIDBKey&,
                    PutMode,
                    WebIDBCallbacks*,
                    const WebIDBTransaction&,
                    WebExceptionCode&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
+  virtual void putWithIndexKeys(const WebSerializedScriptValue&,
+                                const WebIDBKey&,
+                                PutMode,
+                                WebIDBCallbacks*,
+                                const WebIDBTransaction&,
+                                const WebVector<WebString>& indexNames,
+                                const WebVector<WebIndexKeys>&,
+                                WebExceptionCode&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
   virtual void deleteFunction(const WebIDBKeyRange&,
