@@ -104,7 +104,7 @@ class ChunkedTable {
     MemoryClassInfo<ChunkedTable> info(memoryObjectInfo, this,
                                        MemoryInstrumentation::Binding);
     for (Chunk* chunk = m_chunks; chunk; chunk = chunk->m_previous)
-      info.reportPointer(chunk);
+      info.addMember(chunk);
   }
 
  private:
@@ -176,7 +176,7 @@ class IntrusiveDOMWrapperMap
       MemoryObjectInfo* memoryObjectInfo) const OVERRIDE {
     MemoryClassInfo<IntrusiveDOMWrapperMap> info(
         memoryObjectInfo, this, MemoryInstrumentation::Binding);
-    info.reportInstrumentedObject(m_table);
+    info.addInstrumentedMember(m_table);
   }
 
  private:
