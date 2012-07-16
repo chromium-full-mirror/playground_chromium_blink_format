@@ -543,6 +543,7 @@ bool InternalSettings::shouldDisplayTrackKind(const String& kind,
 
 void InternalSettings::setPagination(const String& mode,
                                      int gap,
+                                     int pageLength,
                                      ExceptionCode& ec) {
   if (!page()) {
     ec = INVALID_ACCESS_ERR;
@@ -566,6 +567,7 @@ void InternalSettings::setPagination(const String& mode,
   }
 
   pagination.gap = gap;
+  pagination.pageLength = pageLength;
   page()->setPagination(pagination);
 }
 

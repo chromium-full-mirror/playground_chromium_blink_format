@@ -640,8 +640,9 @@ void Internals::setScrollViewPosition(Document* document,
 void Internals::setPagination(Document*,
                               const String& mode,
                               int gap,
+                              int pageLength,
                               ExceptionCode& ec) {
-  settings()->setPagination(mode, gap, ec);
+  settings()->setPagination(mode, gap, pageLength, ec);
 }
 
 String Internals::configurationForViewport(Document*,
