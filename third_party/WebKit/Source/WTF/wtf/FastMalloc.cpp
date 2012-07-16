@@ -4807,12 +4807,12 @@ malloc_introspection_t jscore_fastmalloc_introspection = {
   &FastMallocZone::forceUnlock,
   &FastMallocZone::statistics
 
-#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 1060 || OS(IOS)
+#if OS(IOS) || __MAC_OS_X_VERSION_MAX_ALLOWED >= 1060
   ,
   0  // zone_locked will not be called on the zone unless it advertises itself
      // as version five or higher.
 #endif
-#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 1070 || OS(IOS)
+#if OS(IOS) || __MAC_OS_X_VERSION_MAX_ALLOWED >= 1070
   ,
   0,
   0,
