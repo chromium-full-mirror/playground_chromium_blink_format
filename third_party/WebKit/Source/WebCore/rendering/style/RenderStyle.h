@@ -1122,10 +1122,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return rareNonInheritedData->m_grid->m_gridRows;
   }
 
-  const Length& gridItemColumn() const {
+  Length gridItemColumn() const {
     return rareNonInheritedData->m_gridItem->m_gridColumn;
   }
-  const Length& gridItemRow() const {
+  Length gridItemRow() const {
     return rareNonInheritedData->m_gridItem->m_gridRow;
   }
 
