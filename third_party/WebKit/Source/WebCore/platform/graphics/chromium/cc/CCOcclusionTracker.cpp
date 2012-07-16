@@ -169,7 +169,7 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::finishedRenderTarget(
   // the surface's subtree, then clear the occlusion here so it won't be used.
   if (finishedTarget->maskLayer() || !surfaceOpacityKnown(surface) ||
       surface->drawOpacity() < 1 ||
-      surface->filters().hasFilterThatAffectsOpacity()) {
+      finishedTarget->filters().hasFilterThatAffectsOpacity()) {
     m_stack.last().occlusionInScreen = Region();
     m_stack.last().occlusionInTarget = Region();
   } else {
@@ -272,8 +272,8 @@ static void reduceOcclusionBelowSurface(
     boundsInTarget.intersect(contributingLayer->renderSurface()->clipRect());
 
   int outsetTop, outsetRight, outsetBottom, outsetLeft;
-  contributingLayer->renderSurface()->backgroundFilters().getOutsets(
-      outsetTop, outsetRight, outsetBottom, outsetLeft);
+  contributingLayer->backgroundFilters().getOutsets(outsetTop, outsetRight,
+                                                    outsetBottom, outsetLeft);
 
   // The filter can move pixels from outside of the clip, so allow affectedArea
   // to expand outside the clip.
@@ -313,7 +313,7 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::leaveToRenderTarget(
       transformSurfaceOpaqueRegion<RenderSurfaceType>(
           oldSurface, m_stack[lastIndex].occlusionInTarget,
           oldSurface->originTransform());
-  if (oldSurface->hasReplica() && !oldSurface->replicaHasMask())
+  if (oldTarget->hasReplica() && !oldTarget->replicaHasMask())
     oldTargetOcclusionInNewTarget.unite(
         transformSurfaceOpaqueRegion<RenderSurfaceType>(
             oldSurface, m_stack[lastIndex].occlusionInTarget,
@@ -321,10 +321,10 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::leaveToRenderTarget(
 
   IntRect unoccludedSurfaceRect;
   IntRect unoccludedReplicaRect;
-  if (oldSurface->backgroundFilters().hasFilterThatMovesPixels()) {
+  if (oldTarget->backgroundFilters().hasFilterThatMovesPixels()) {
     unoccludedSurfaceRect = unoccludedContributingSurfaceContentRect(
         oldTarget, false, oldSurface->contentRect());
-    if (oldSurface->hasReplica())
+    if (oldTarget->hasReplica())
       unoccludedReplicaRect = unoccludedContributingSurfaceContentRect(
           oldTarget, true, oldSurface->contentRect());
   }
@@ -343,12 +343,12 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::leaveToRenderTarget(
     m_stack.last().occlusionInTarget = oldTargetOcclusionInNewTarget;
   }
 
-  if (oldSurface->backgroundFilters().hasFilterThatMovesPixels()) {
+  if (oldTarget->backgroundFilters().hasFilterThatMovesPixels()) {
     reduceOcclusionBelowSurface(oldTarget, unoccludedSurfaceRect,
                                 oldSurface->originTransform(), newTarget,
                                 m_stack.last().occlusionInTarget,
                                 m_stack.last().occlusionInScreen);
-    if (oldSurface->hasReplica())
+    if (oldTarget->hasReplica())
       reduceOcclusionBelowSurface(oldTarget, unoccludedReplicaRect,
                                   oldSurface->replicaOriginTransform(),
                                   newTarget, m_stack.last().occlusionInTarget,

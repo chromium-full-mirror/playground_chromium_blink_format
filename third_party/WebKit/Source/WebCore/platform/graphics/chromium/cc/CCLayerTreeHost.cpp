@@ -566,7 +566,7 @@ size_t CCLayerTreeHost::calculateMemoryForRenderSurfaces(
         renderSurface->contentRect().size(), GraphicsContext3D::RGBA);
     contentsTextureBytes += bytes;
 
-    if (renderSurface->backgroundFilters().isEmpty())
+    if (renderSurfaceLayer->backgroundFilters().isEmpty())
       continue;
 
     if (bytes > maxBackgroundTextureBytes)

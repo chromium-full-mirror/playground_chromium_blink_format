@@ -76,7 +76,7 @@ FloatRect CCRenderSurface::drawableContentRect() const {
                              m_contentRect.width(), m_contentRect.height());
   FloatRect drawableContentRect =
       CCMathUtil::mapClippedRect(m_drawTransform, localContentRect);
-  if (hasReplica())
+  if (m_owningLayer->hasReplica())
     drawableContentRect.unite(
         CCMathUtil::mapClippedRect(m_replicaDrawTransform, localContentRect));
 
@@ -121,19 +121,6 @@ void CCRenderSurface::dumpSurface(TextStream& ts, int indent) const {
 
 int CCRenderSurface::owningLayerId() const {
   return m_owningLayer ? m_owningLayer->id() : 0;
-}
-
-bool CCRenderSurface::hasReplica() const {
-  return m_owningLayer->replicaLayer();
-}
-
-bool CCRenderSurface::hasMask() const {
-  return m_owningLayer->maskLayer();
-}
-
-bool CCRenderSurface::replicaHasMask() const {
-  return hasReplica() && (m_owningLayer->maskLayer() ||
-                          m_owningLayer->replicaLayer()->maskLayer());
 }
 
 void CCRenderSurface::setClipRect(const IntRect& clipRect) {
@@ -201,7 +188,7 @@ void CCRenderSurface::appendQuads(CCQuadCuller& quadList,
                                   CCSharedQuadState* sharedQuadState,
                                   bool forReplica,
                                   int renderPassId) {
-  ASSERT(!forReplica || hasReplica());
+  ASSERT(!forReplica || m_owningLayer->hasReplica());
 
   if (m_owningLayer->hasDebugBorders()) {
     int red =
@@ -244,9 +231,13 @@ void CCRenderSurface::appendQuads(CCQuadCuller& quadList,
   IntRect contentsChangedSinceLastFrame =
       contentsChanged() ? m_contentRect : IntRect();
 
+  const WebKit::WebFilterOperations& filters = m_owningLayer->filters();
+  const WebKit::WebFilterOperations& backgroundFilters =
+      m_owningLayer->backgroundFilters();
+
   quadList.appendSurface(CCRenderPassDrawQuad::create(
       sharedQuadState, contentRect(), renderPassId, forReplica, drawTransform,
-      filters(), backgroundFilters(), maskTextureId,
+      filters, backgroundFilters, maskTextureId,
       contentsChangedSinceLastFrame));
 }
 }
