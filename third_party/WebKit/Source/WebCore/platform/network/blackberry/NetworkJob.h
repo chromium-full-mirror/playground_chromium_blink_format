@@ -174,6 +174,7 @@ class NetworkJob : public BlackBerry::Platform::FilterStream {
   bool m_callingClient;
   bool m_needsRetryAsFTPDirectory;
   bool m_isOverrideContentType;
+  bool m_newJobWithCredentialsStarted;
 
   // If an HTTP status code is received, m_extendedStatusCode and
   // m_response.httpStatusCode will both be set to it.
