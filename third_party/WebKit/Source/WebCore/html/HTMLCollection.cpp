@@ -254,6 +254,13 @@ static Node* nextNode(Node* base,
                                      : previous->traversePreviousNode(base);
 }
 
+static inline Node* lastDescendent(Node* node) {
+  node = node->lastChild();
+  for (Node* current = node; current; current = current->lastChild())
+    node = current;
+  return node;
+}
+
 template <bool forward>
 static Element* itemBeforeOrAfter(CollectionType type,
                                   Node* base,
@@ -262,9 +269,16 @@ static Element* itemBeforeOrAfter(CollectionType type,
   ASSERT_UNUSED(offsetInArray, !offsetInArray);
   bool onlyIncludeDirectChildren = shouldOnlyIncludeDirectChildren(type);
   Node* rootNode = base;
-  Node* current = previous ? nextNode<forward>(rootNode, previous,
-                                               onlyIncludeDirectChildren)
-                           : (forward ? base->firstChild() : base->lastChild());
+  Node* current;
+  if (previous)
+    current = nextNode<forward>(rootNode, previous, onlyIncludeDirectChildren);
+  else {
+    if (forward)
+      current = rootNode->firstChild();
+    else
+      current = onlyIncludeDirectChildren ? rootNode->lastChild()
+                                          : lastDescendent(rootNode);
+  }
 
   for (; current; current = nextNode<forward>(rootNode, current,
                                               onlyIncludeDirectChildren)) {
