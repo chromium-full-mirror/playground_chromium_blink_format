@@ -26,12 +26,9 @@
 
 namespace WebCore {
 
-BatteryClientBlackBerry::BatteryClientBlackBerry()
-    : m_tracker(0), m_controller(0) {}
-
-void BatteryClientBlackBerry::setController(BatteryController* controller) {
-  m_controller = controller;
-}
+BatteryClientBlackBerry::BatteryClientBlackBerry(
+    BlackBerry::WebKit::WebPagePrivate* webPagePrivate)
+    : m_webPagePrivate(webPagePrivate) : m_tracker(0) {}
 
 void BatteryClientBlackBerry::startUpdating() {
   if (m_tracker)
@@ -53,48 +50,40 @@ void BatteryClientBlackBerry::onLevelChange(bool charging,
                                             double chargingTime,
                                             double dischargingTime,
                                             double level) {
-  if (!m_controller)
-    return;
-
-  m_controller->didChangeBatteryStatus(
-      "levelchange",
-      BatteryStatus::create(charging, chargingTime, dischargingTime, level));
+  BatteryController::from(m_webPagePrivate->m_page)
+      ->didChangeBatteryStatus("levelchange",
+                               BatteryStatus::create(charging, chargingTime,
+                                                     dischargingTime, level));
 }
 
 void BatteryClientBlackBerry::onChargingChange(bool charging,
                                                double chargingTime,
                                                double dischargingTime,
                                                double level) {
-  if (!m_controller)
-    return;
-
-  m_controller->didChangeBatteryStatus(
-      "chargingchange",
-      BatteryStatus::create(charging, chargingTime, dischargingTime, level));
+  BatteryController::from(m_webPagePrivate->m_page)
+      ->didChangeBatteryStatus("chargingchange",
+                               BatteryStatus::create(charging, chargingTime,
+                                                     dischargingTime, level));
 }
 
 void BatteryClientBlackBerry::onChargingTimeChange(bool charging,
                                                    double chargingTime,
                                                    double dischargingTime,
                                                    double level) {
-  if (!m_controller)
-    return;
-
-  m_controller->didChangeBatteryStatus(
-      "chargingtimechange",
-      BatteryStatus::create(charging, chargingTime, dischargingTime, level));
+  BatteryController::from(m_webPagePrivate->m_page)
+      ->didChangeBatteryStatus("chargingtimechange",
+                               BatteryStatus::create(charging, chargingTime,
+                                                     dischargingTime, level));
 }
 
 void BatteryClientBlackBerry::onDischargingTimeChange(bool charging,
                                                       double chargingTime,
                                                       double dischargingTime,
                                                       double level) {
-  if (!m_controller)
-    return;
-
-  m_controller->didChangeBatteryStatus(
-      "dischargingtimechange",
-      BatteryStatus::create(charging, chargingTime, dischargingTime, level));
+  BatteryController::from(m_webPagePrivate->m_page)
+      ->didChangeBatteryStatus("dischargingtimechange",
+                               BatteryStatus::create(charging, chargingTime,
+                                                     dischargingTime, level));
 }
 }
 

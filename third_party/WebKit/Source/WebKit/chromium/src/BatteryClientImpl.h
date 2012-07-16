@@ -36,6 +36,10 @@
 #include "BatteryClient.h"
 #include "WebBatteryStatus.h"
 
+namespace WebCore {
+class BatteryController;
+}
+
 namespace WebKit {
 
 class WebBatteryStatusClient;
@@ -46,9 +50,9 @@ class BatteryClientImpl : public WebCore::BatteryClient {
   virtual ~BatteryClientImpl() {}
 
   void updateBatteryStatus(const WebBatteryStatus&);
+  void setController(WebCore::BatteryController*);
 
   // WebCore::BatteryClient methods:
-  virtual void setController(WebCore::BatteryController*) OVERRIDE;
   virtual void startUpdating() OVERRIDE;
   virtual void stopUpdating() OVERRIDE;
   virtual void batteryControllerDestroyed() OVERRIDE;
