@@ -51,8 +51,9 @@ class ScriptWrappable {
   void clearWrapper(JSDOMWrapper* wrapper) { weakClear(m_wrapper, wrapper); }
 
   void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    memoryObjectInfo->reportObjectInfo(this, MemoryInstrumentation::DOM);
-    memoryObjectInfo->reportObject(m_wrapper);
+    MemoryClassInfo<ScriptWrappable> info(memoryObjectInfo, this,
+                                          MemoryInstrumentation::DOM);
+    info.reportObject(m_wrapper);
   }
 
  private:
