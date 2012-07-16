@@ -154,8 +154,9 @@ QDateTime QWebHistoryItem::lastVisited() const {
 */
 QIcon QWebHistoryItem::icon() const {
   if (d->item)
-    return *WebCore::iconDatabase().synchronousNativeIconForPageURL(
-        d->item->url(), WebCore::IntSize(16, 16));
+    return QPixmap::fromImage(
+        *WebCore::iconDatabase().synchronousNativeIconForPageURL(
+            d->item->url(), WebCore::IntSize(16, 16)));
 
   return QIcon();
 }

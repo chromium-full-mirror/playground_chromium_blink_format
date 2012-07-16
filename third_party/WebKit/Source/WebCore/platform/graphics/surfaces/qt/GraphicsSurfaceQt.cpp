@@ -60,9 +60,9 @@ PassRefPtr<Image> GraphicsSurface::createReadOnlyImage(const IntRect& rect) {
                               ? QImage::Format_ARGB32_Premultiplied
                               : QImage::Format_RGB32;
   char* data = platformLock(rect, &stride, RetainPixels | ReadOnly);
-  QImage image(reinterpret_cast<uchar*>(data), rect.width(), rect.height(),
-               stride, format, didReleaseImage, this);
-  return BitmapImage::create(new QPixmap(QPixmap::fromImage(image)));
+  return BitmapImage::create(new QImage(reinterpret_cast<uchar*>(data),
+                                        rect.width(), rect.height(), stride,
+                                        format, didReleaseImage, this));
 }
 }
 #endif
