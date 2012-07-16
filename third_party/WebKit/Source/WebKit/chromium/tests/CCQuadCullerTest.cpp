@@ -69,7 +69,7 @@ typedef CCLayerIterator<CCLayerImpl,
 
 static PassOwnPtr<CCTiledLayerImpl> makeLayer(
     CCTiledLayerImpl* parent,
-    const WebTransformationMatrix& drawTransform,
+    const WebTransformationMatrix& originTransform,
     const IntRect& layerRect,
     float opacity,
     bool opaque,
@@ -81,11 +81,15 @@ static PassOwnPtr<CCTiledLayerImpl> makeLayer(
   tiler->setBounds(layerRect.size());
   layer->setTilingData(*tiler);
   layer->setSkipsDraw(false);
+  WebTransformationMatrix drawTransform = originTransform;
+  drawTransform.translate(0.5 * layerRect.width(), 0.5 * layerRect.height());
   layer->setDrawTransform(drawTransform);
-  layer->setScreenSpaceTransform(drawTransform);
+  layer->setScreenSpaceTransform(originTransform);
   layer->setVisibleContentRect(layerRect);
   layer->setDrawOpacity(opacity);
   layer->setOpaque(opaque);
+  layer->setBounds(layerRect.size());
+  layer->setContentBounds(layerRect.size());
 
   int textureId = 1;
   for (int i = 0; i < tiler->numTilesX(); ++i)
@@ -244,7 +248,7 @@ TEST(CCQuadCullerTest, verifyCullCenterTileOnly) {
   appendQuads(quadList, sharedStateList, childLayer.get(), it,
               occlusionTracker);
   appendQuads(quadList, sharedStateList, rootLayer.get(), it, occlusionTracker);
-  EXPECT_EQ(quadList.size(), 12u);
+  ASSERT_EQ(quadList.size(), 12u);
 
   IntRect quadVisibleRect1 = quadList[5].get()->quadVisibleRect();
   EXPECT_EQ(quadVisibleRect1.height(), 50);
