@@ -66,6 +66,20 @@ EAPI const char* ewk_security_origin_protocol_get(const Ewk_Security_Origin* o);
 EAPI const char* ewk_security_origin_host_get(const Ewk_Security_Origin* o);
 
 /**
+ * Convert this Ewk_Security_Origin into a string.
+ * The string representation of a security origin is similar to a URL, except it
+ * lacks a path component.
+ * The string representation does not encode the value of the security origin's
+ * domain property.
+ *
+ * @param o security origin object
+ *
+ * @return the string representation of security origin or @c 0 if there is not
+ * a proper security origin scheme
+ */
+EAPI const char* ewk_security_origin_string_get(const Ewk_Security_Origin* o);
+
+/**
  * Returns the port of the security origin.
  *
  * @param o security origin object
