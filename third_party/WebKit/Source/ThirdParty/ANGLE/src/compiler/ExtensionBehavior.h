@@ -7,7 +7,8 @@
 #ifndef _EXTENSION_BEHAVIOR_INCLUDED_
 #define _EXTENSION_BEHAVIOR_INCLUDED_
 
-#include "compiler/Common.h"
+#include <map>
+#include <string>
 
 typedef enum {
   EBhRequire,
@@ -32,6 +33,7 @@ inline const char* getBehaviorString(TBehavior b) {
   }
 }
 
-typedef TMap<TString, TBehavior> TExtensionBehavior;
+// Mapping between extension name and behavior.
+typedef std::map<std::string, TBehavior> TExtensionBehavior;
 
 #endif  // _EXTENSION_TABLE_INCLUDED_

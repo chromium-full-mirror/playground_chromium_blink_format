@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2002-2010 The ANGLE Project Authors. All rights reserved.
+// Copyright (c) 2002-2012 The ANGLE Project Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 //
@@ -465,7 +465,7 @@ TIntermTyped* TIntermediate::addUnaryMath(TOperator op,
 // their operator to EOpSequence.
 //
 // Returns an aggregate node, which could be the one passed in if
-// it was already an aggregate.
+// it was already an aggregate but no operator was set.
 //
 TIntermAggregate* TIntermediate::setAggregateOperator(TIntermNode* node,
                                                       TOperator op,
@@ -707,10 +707,14 @@ TIntermNode* TIntermediate::addSelection(TIntermTyped* cond,
     if (cond->getAsTyped()
             ->getAsConstantUnion()
             ->getUnionArrayPointer()
-            ->getBConst())
-      return nodePair.node1;
+            ->getBConst() == true)
+      return nodePair.node1 ? setAggregateOperator(nodePair.node1, EOpSequence,
+                                                   nodePair.node1->getLine())
+                            : NULL;
     else
-      return nodePair.node2;
+      return nodePair.node2 ? setAggregateOperator(nodePair.node2, EOpSequence,
+                                                   nodePair.node2->getLine())
+                            : NULL;
   }
 
   TIntermSelection* node =
@@ -778,6 +782,7 @@ TIntermTyped* TIntermediate::addSelection(TIntermTyped* cond,
   //
   TIntermSelection* node =
       new TIntermSelection(cond, trueBlock, falseBlock, trueBlock->getType());
+  node->getTypePointer()->setQualifier(EvqTemporary);
   node->setLine(line);
 
   return node;
@@ -1628,10 +1633,4 @@ TIntermTyped* TIntermediate::promoteConstantUnion(TBasicType promoteTo,
                           TType(promoteTo, t.getPrecision(), t.getQualifier(),
                                 t.getNominalSize(), t.isMatrix(), t.isArray()),
                           node->getLine());
-}
-
-void TIntermAggregate::addToPragmaTable(const TPragmaTable& pTable) {
-  assert(!pragmaTable);
-  pragmaTable = new TPragmaTable();
-  *pragmaTable = pTable;
 }

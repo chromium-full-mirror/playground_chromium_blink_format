@@ -264,7 +264,7 @@ class VertexDeclarationCache {
  private:
   UINT mMaxLru;
 
-  enum { NUM_VERTEX_DECL_CACHE_ENTRIES = 16 };
+  enum { NUM_VERTEX_DECL_CACHE_ENTRIES = 32 };
 
   struct VBData {
     unsigned int serial;
@@ -294,7 +294,8 @@ class Context {
 
   void makeCurrent(egl::Display* display, egl::Surface* surface);
 
-  void markAllStateDirty();
+  virtual void markAllStateDirty();
+  void markDxUniformsDirty();
 
   virtual void markContextLost();
   bool isContextLost();
@@ -540,6 +541,7 @@ class Context {
   bool supportsFloat16RenderableTextures() const;
   bool supportsLuminanceTextures() const;
   bool supportsLuminanceAlphaTextures() const;
+  bool supportsDepthTextures() const;
   bool supports32bitIndices() const;
   bool supportsNonPower2Texture() const;
   bool supportsInstancing() const;
@@ -675,6 +677,7 @@ class Context {
   bool mSupportsFloat16RenderableTextures;
   bool mSupportsLuminanceTextures;
   bool mSupportsLuminanceAlphaTextures;
+  bool mSupportsDepthTextures;
   bool mSupports32bitIndices;
   int mNumCompressedTextureFormats;
 

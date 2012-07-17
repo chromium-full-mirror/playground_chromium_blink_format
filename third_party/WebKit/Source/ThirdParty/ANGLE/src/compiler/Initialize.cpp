@@ -482,7 +482,8 @@ static TString DefaultPrecisionFragment() {
 // Implementation dependent built-in constants.
 //
 //============================================================================
-static TString BuiltInConstants(const ShBuiltInResources& resources) {
+static TString BuiltInConstants(ShShaderSpec spec,
+                                const ShBuiltInResources& resources) {
   TStringStream s;
 
   s << "const int gl_MaxVertexAttribs = " << resources.MaxVertexAttribs << ";";
@@ -499,7 +500,9 @@ static TString BuiltInConstants(const ShBuiltInResources& resources) {
     << ";";
   s << "const int gl_MaxFragmentUniformVectors = "
     << resources.MaxFragmentUniformVectors << ";";
-  s << "const int gl_MaxDrawBuffers = " << resources.MaxDrawBuffers << ";";
+
+  if (spec != SH_CSS_SHADERS_SPEC)
+    s << "const int gl_MaxDrawBuffers = " << resources.MaxDrawBuffers << ";";
 
   return s.str();
 }
@@ -526,7 +529,7 @@ void TBuiltIns::initialize(ShShaderType type,
       assert(false && "Language not supported");
   }
 
-  builtInStrings.push_back(BuiltInConstants(resources));
+  builtInStrings.push_back(BuiltInConstants(spec, resources));
 }
 
 void IdentifyBuiltIns(ShShaderType type,
@@ -546,14 +549,30 @@ void IdentifyBuiltIns(ShShaderType type,
           *new TVariable(NewPoolTString("gl_FrontFacing"),
                          TType(EbtBool, EbpUndefined, EvqFrontFacing, 1)));
       symbolTable.insert(
-          *new TVariable(NewPoolTString("gl_FragColor"),
-                         TType(EbtFloat, EbpMedium, EvqFragColor, 4)));
-      symbolTable.insert(
-          *new TVariable(NewPoolTString("gl_FragData[gl_MaxDrawBuffers]"),
-                         TType(EbtFloat, EbpMedium, EvqFragData, 4)));
-      symbolTable.insert(
           *new TVariable(NewPoolTString("gl_PointCoord"),
                          TType(EbtFloat, EbpMedium, EvqPointCoord, 2)));
+
+      //
+      // In CSS Shaders, gl_FragColor, gl_FragData, and gl_MaxDrawBuffers are
+      // not available.
+      // Instead, css_MixColor and css_ColorMatrix are available.
+      //
+      if (spec != SH_CSS_SHADERS_SPEC) {
+        symbolTable.insert(
+            *new TVariable(NewPoolTString("gl_FragColor"),
+                           TType(EbtFloat, EbpMedium, EvqFragColor, 4)));
+        symbolTable.insert(
+            *new TVariable(NewPoolTString("gl_FragData[gl_MaxDrawBuffers]"),
+                           TType(EbtFloat, EbpMedium, EvqFragData, 4)));
+      } else {
+        symbolTable.insert(
+            *new TVariable(NewPoolTString("css_MixColor"),
+                           TType(EbtFloat, EbpMedium, EvqGlobal, 4)));
+        symbolTable.insert(
+            *new TVariable(NewPoolTString("css_ColorMatrix"),
+                           TType(EbtFloat, EbpMedium, EvqGlobal, 4, true)));
+      }
+
       break;
 
     case SH_VERTEX_SHADER:
@@ -649,13 +668,15 @@ void IdentifyBuiltIns(ShShaderType type,
 
   // Finally add resource-specific variables.
   switch (type) {
-    case SH_FRAGMENT_SHADER: {
-      // Set up gl_FragData.  The array size.
-      TType fragData(EbtFloat, EbpMedium, EvqFragData, 4, false, true);
-      fragData.setArraySize(resources.MaxDrawBuffers);
-      symbolTable.insert(
-          *new TVariable(NewPoolTString("gl_FragData"), fragData));
-    } break;
+    case SH_FRAGMENT_SHADER:
+      if (spec != SH_CSS_SHADERS_SPEC) {
+        // Set up gl_FragData.  The array size.
+        TType fragData(EbtFloat, EbpMedium, EvqFragData, 4, false, true);
+        fragData.setArraySize(resources.MaxDrawBuffers);
+        symbolTable.insert(
+            *new TVariable(NewPoolTString("gl_FragData"), fragData));
+      }
+      break;
     default:
       break;
   }

@@ -88,12 +88,12 @@ int Shader::getInfoLogLength() const {
 void Shader::getInfoLog(GLsizei bufSize, GLsizei* length, char* infoLog) {
   int index = 0;
 
-  if (mInfoLog) {
-    index = std::min(bufSize - 1, (int)strlen(mInfoLog));
-    memcpy(infoLog, mInfoLog, index);
-  }
+  if (bufSize > 0) {
+    if (mInfoLog) {
+      index = std::min(bufSize - 1, (int)strlen(mInfoLog));
+      memcpy(infoLog, mInfoLog, index);
+    }
 
-  if (bufSize) {
     infoLog[index] = '\0';
   }
 
@@ -124,12 +124,12 @@ void Shader::getSourceImpl(char* source,
                            char* buffer) {
   int index = 0;
 
-  if (source) {
-    index = std::min(bufSize - 1, (int)strlen(source));
-    memcpy(buffer, source, index);
-  }
+  if (bufSize > 0) {
+    if (source) {
+      index = std::min(bufSize - 1, (int)strlen(source));
+      memcpy(buffer, source, index);
+    }
 
-  if (bufSize) {
     buffer[index] = '\0';
   }
 
