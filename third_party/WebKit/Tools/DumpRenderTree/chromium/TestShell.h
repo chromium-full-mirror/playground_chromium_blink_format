@@ -38,7 +38,6 @@
 #include "NotificationPresenter.h"
 #include "TestEventPrinter.h"
 #include "TestInterfaces.h"
-#include "TextInputController.h"
 #include "WebPreferences.h"
 #include "WebViewHost.h"
 #include <string>
@@ -98,7 +97,7 @@ class TestShell {
   }
   EventSender* eventSender() const { return m_eventSender.get(); }
   AccessibilityController* accessibilityController() const {
-    return m_accessibilityController.get();
+    return m_testInterfaces->accessibilityController();
   }
 #if ENABLE(NOTIFICATIONS)
   NotificationPresenter* notificationPresenter() const {
@@ -254,11 +253,9 @@ class TestShell {
   OwnPtr<WebPermissions> m_webPermissions;
   OwnPtr<DRTDevToolsAgent> m_drtDevToolsAgent;
   OwnPtr<DRTDevToolsClient> m_drtDevToolsClient;
-  OwnPtr<AccessibilityController> m_accessibilityController;
   OwnPtr<TestInterfaces> m_testInterfaces;
   OwnPtr<EventSender> m_eventSender;
   OwnPtr<LayoutTestController> m_layoutTestController;
-  OwnPtr<TextInputController> m_textInputController;
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   OwnPtr<NotificationPresenter> m_notificationPresenter;
 #endif
