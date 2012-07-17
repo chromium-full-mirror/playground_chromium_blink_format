@@ -762,9 +762,8 @@ namespace {
 class AbsoluteQuadsGeneratorContext {
  public:
   AbsoluteQuadsGeneratorContext(const RenderInline* renderer,
-                                Vector<FloatQuad>& quads,
-                                bool* wasFixed)
-      : m_quads(quads), m_wasFixed(wasFixed), m_geometryMap() {
+                                Vector<FloatQuad>& quads)
+      : m_quads(quads), m_geometryMap() {
     m_geometryMap.pushMappingsToAncestor(renderer, 0);
   }
 
@@ -774,7 +773,6 @@ class AbsoluteQuadsGeneratorContext {
 
  private:
   Vector<FloatQuad>& m_quads;
-  bool* m_wasFixed;
   RenderGeometryMap m_geometryMap;
 };
 
@@ -782,7 +780,7 @@ class AbsoluteQuadsGeneratorContext {
 
 void RenderInline::absoluteQuads(Vector<FloatQuad>& quads,
                                  bool* wasFixed) const {
-  AbsoluteQuadsGeneratorContext context(this, quads, wasFixed);
+  AbsoluteQuadsGeneratorContext context(this, quads);
   generateLineBoxRects(context);
 
   if (continuation())
