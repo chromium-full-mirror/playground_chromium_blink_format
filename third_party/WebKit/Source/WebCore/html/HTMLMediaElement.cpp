@@ -4207,7 +4207,7 @@ void HTMLMediaElement::enterFullscreen() {
   if (document() && document()->settings() &&
       document()->settings()->fullScreenEnabled()) {
     document()->requestFullScreenForElement(
-        this, 0, Document::ExemptIFrameAllowFulScreenRequirement);
+        this, 0, Document::ExemptIFrameAllowFullScreenRequirement);
     return;
   }
 #endif

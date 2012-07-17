@@ -1013,7 +1013,7 @@ void MediaControlFullscreenButtonElement::defaultEventHandler(Event* event) {
       else
         document()->requestFullScreenForElement(
             toParentMediaElement(this), 0,
-            Document::ExemptIFrameAllowFulScreenRequirement);
+            Document::ExemptIFrameAllowFullScreenRequirement);
     } else
 #endif
       mediaController()->enterFullscreen();

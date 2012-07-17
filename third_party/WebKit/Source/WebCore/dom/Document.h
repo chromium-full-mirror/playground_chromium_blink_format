@@ -1191,8 +1191,8 @@ class Document : public ContainerNode,
   }
 
   enum FullScreenCheckType{
-      EnforceIFrameAllowFulScreenRequirement,
-      ExemptIFrameAllowFulScreenRequirement,
+      EnforceIFrameAllowFullScreenRequirement,
+      ExemptIFrameAllowFullScreenRequirement,
   };
 
   void requestFullScreenForElement(Element*,

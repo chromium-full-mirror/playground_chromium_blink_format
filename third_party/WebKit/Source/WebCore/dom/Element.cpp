@@ -1917,13 +1917,13 @@ bool Element::childShouldCreateRenderer(
 void Element::webkitRequestFullscreen() {
   document()->requestFullScreenForElement(
       this, ALLOW_KEYBOARD_INPUT,
-      Document::EnforceIFrameAllowFulScreenRequirement);
+      Document::EnforceIFrameAllowFullScreenRequirement);
 }
 
 void Element::webkitRequestFullScreen(unsigned short flags) {
   document()->requestFullScreenForElement(
       this, (flags | LEGACY_MOZILLA_REQUEST),
-      Document::EnforceIFrameAllowFulScreenRequirement);
+      Document::EnforceIFrameAllowFullScreenRequirement);
 }
 
 bool Element::containsFullScreenElement() const {
