@@ -454,6 +454,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
     return m_sandboxExtensionTracker;
   }
 
+#if PLATFORM(EFL)
+  void setThemePath(const String&);
+#endif
+
 #if PLATFORM(QT)
   void setComposition(const String& text,
                       Vector<WebCore::CompositionUnderline> underlines,
