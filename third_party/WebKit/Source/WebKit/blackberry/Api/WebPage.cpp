@@ -1398,7 +1398,6 @@ bool WebPagePrivate::zoomAboutPoint(double unclampedScale,
 
   // Clear window to make sure there are no artifacts.
   if (shouldRender) {
-    m_backingStore->d->clearWindow();
     // Resume all screen updates to the backingstore and render+blit visible
     // contents to screen.
     m_backingStore->d->resumeScreenAndBackingStoreUpdates(
@@ -3385,7 +3384,6 @@ void WebPagePrivate::zoomBlock() {
   }
 
   notifyTransformChanged();
-  m_backingStore->d->clearWindow();
   m_backingStore->d->resumeScreenAndBackingStoreUpdates(
       BackingStore::RenderAndBlit);
   m_client->zoomChanged(m_webPage->isMinZoomed(), m_webPage->isMaxZoomed(),

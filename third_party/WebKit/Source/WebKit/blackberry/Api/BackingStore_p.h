@@ -376,7 +376,6 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
 
   void invalidateWindow();
   void invalidateWindow(const Platform::IntRect& dst);
-  void clearWindow();
   void clearWindow(const Platform::IntRect&,
                    unsigned char red,
                    unsigned char green,
