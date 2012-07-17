@@ -797,6 +797,9 @@ class WebViewImpl : public WebView,
 #if ENABLE(MEDIA_STREAM)
   UserMediaClientImpl m_userMediaClientImpl;
 #endif
+#if ENABLE(REGISTER_PROTOCOL_HANDLER)
+  OwnPtr<RegisterProtocolHandlerClientImpl> m_registerProtocolHandlerClient;
+#endif
   OwnPtr<WebCore::ActivePlatformGestureAnimation> m_gestureAnimation;
   WebPoint m_lastWheelPosition;
   WebPoint m_lastWheelGlobalPosition;

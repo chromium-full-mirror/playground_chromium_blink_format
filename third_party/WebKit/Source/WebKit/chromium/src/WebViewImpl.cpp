@@ -437,6 +437,11 @@ WebViewImpl::WebViewImpl(WebViewClient* client)
       ,
       m_userMediaClientImpl(this)
 #endif
+#if ENABLE(REGISTER_PROTOCOL_HANDLER)
+      ,
+      m_registerProtocolHandlerClient(
+          RegisterProtocolHandlerClientImpl::create(this))
+#endif
       ,
       m_flingModifier(0) {
   // WebKit/win/WebView.cpp does the same thing, except they call the
@@ -465,6 +470,10 @@ WebViewImpl::WebViewImpl(WebViewClient* client)
 #endif
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   provideNotification(m_page.get(), notificationPresenterImpl());
+#endif
+#if ENABLE(REGISTER_PROTOCOL_HANDLER)
+  provideRegisterProtocolHandlerTo(m_page.get(),
+                                   m_registerProtocolHandlerClient.get());
 #endif
 
   provideContextFeaturesTo(m_page.get(), m_featureSwitchClient.get());
