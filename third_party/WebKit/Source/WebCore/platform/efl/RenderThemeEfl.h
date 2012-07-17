@@ -322,6 +322,9 @@ class RenderThemeEfl : public RenderTheme {
                                      const IntRect&);
 #endif
 
+  void setThemePath(const String&);
+  String themePath() { return m_themePath; }
+
  protected:
   static float defaultFontSize;
 
@@ -354,6 +357,8 @@ class RenderThemeEfl : public RenderTheme {
   Color m_mediaPanelColor;
   Color m_mediaSliderColor;
 #endif
+
+  String m_themePath;
   Ecore_Evas* m_canvas;
   Evas_Object* m_edje;
 
