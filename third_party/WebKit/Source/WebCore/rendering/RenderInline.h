@@ -121,9 +121,9 @@ class RenderInline : public RenderBoxModelObject {
   InlineBox* culledInlineLastLineBox() const;
 
   template <typename GeneratorContext>
-  void generateLineBoxRects(GeneratorContext yield) const;
+  void generateLineBoxRects(GeneratorContext& yield) const;
   template <typename GeneratorContext>
-  void generateCulledLineBoxRects(GeneratorContext yield,
+  void generateCulledLineBoxRects(GeneratorContext& yield,
                                   const RenderInline* container) const;
 
   void addChildToContinuation(RenderObject* newChild,
