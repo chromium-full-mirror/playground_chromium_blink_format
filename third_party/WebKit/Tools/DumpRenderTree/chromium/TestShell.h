@@ -70,8 +70,6 @@ struct TestParams {
   bool debugLayerTree;
   bool printSeparators;
   WebKit::WebURL testUrl;
-  // Resultant image file name. Required only if the test_shell mode.
-  std::string pixelFileName;
   std::string pixelHash;
 
   TestParams()
@@ -155,7 +153,6 @@ class TestShell {
     m_allowExternalPages = allowExternalPages;
   }
 
-  void setTestShellMode(bool testShellMode) { m_testShellMode = testShellMode; }
   void setAcceleratedCompositingForVideoEnabled(bool enabled) {
     m_acceleratedCompositingForVideoEnabled = enabled;
   }
@@ -246,7 +243,6 @@ class TestShell {
   bool m_isLoading;
   WebKit::WebView* m_webView;
   WebKit::WebWidget* m_focusedWidget;
-  bool m_testShellMode;
   WebViewHost* m_devTools;
 
   // Be careful of the destruction order of the following objects.
