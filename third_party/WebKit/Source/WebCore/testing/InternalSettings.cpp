@@ -155,6 +155,12 @@ InternalSettings::~InternalSettings() {}
 InternalSettings::InternalSettings(Page* page)
     : m_page(page), m_backup(page, page->settings()) {}
 
+#if ENABLE(PAGE_POPUP)
+PagePopupController* InternalSettings::pagePopupController() {
+  return m_pagePopupDriver ? m_pagePopupDriver->pagePopupController() : 0;
+}
+#endif
+
 void InternalSettings::reset() {
   TextRun::setAllowsRoundingHacks(false);
   setUserPreferredLanguages(Vector<String>());

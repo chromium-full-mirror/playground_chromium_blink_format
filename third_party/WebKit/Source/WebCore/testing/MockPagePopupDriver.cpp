@@ -54,13 +54,12 @@ class MockPagePopup : public PagePopup {
 
   PagePopupClient* m_popupClient;
   RefPtr<HTMLIFrameElement> m_iframe;
-  RefPtr<PagePopupController> m_controller;
 };
 
 inline MockPagePopup::MockPagePopup(PagePopupClient* client,
                                     const IntRect& originBoundsInRootView,
                                     Frame* mainFrame)
-    : m_popupClient(client), m_controller(PagePopupController::create(client)) {
+    : m_popupClient(client) {
   Document* document = mainFrame->document();
   m_iframe = HTMLIFrameElement::create(HTMLNames::iframeTag, document);
   m_iframe->setIdAttribute("mock-page-popup");
@@ -80,11 +79,13 @@ inline MockPagePopup::MockPagePopup(PagePopupClient* client,
   writer->setMIMEType("text/html");
   writer->setEncoding("UTF-8", false);
   writer->begin();
+  const char scriptToSetUpPagePopupController[] =
+      "<script>window.pagePopupController = "
+      "parent.internals.pagePopupController;</script>";
+  writer->addData(scriptToSetUpPagePopupController,
+                  sizeof(scriptToSetUpPagePopupController));
   m_popupClient->writeDocument(*writer);
   writer->end();
-
-  WebCoreTestSupport::injectPagePopupController(contentFrame,
-                                                m_controller.get());
 }
 
 PassOwnPtr<MockPagePopup> MockPagePopup::create(
@@ -118,6 +119,7 @@ PagePopup* MockPagePopupDriver::openPagePopup(
     closePagePopup(m_mockPagePopup.get());
   if (!client || !m_mainFrame)
     return 0;
+  m_pagePopupController = PagePopupController::create(client);
   m_mockPagePopup =
       MockPagePopup::create(client, originBoundsInRootView, m_mainFrame);
   return m_mockPagePopup.get();
@@ -127,6 +129,7 @@ void MockPagePopupDriver::closePagePopup(PagePopup* popup) {
   if (!popup || popup != m_mockPagePopup.get())
     return;
   m_mockPagePopup.clear();
+  m_pagePopupController.clear();
 }
 }
 #endif

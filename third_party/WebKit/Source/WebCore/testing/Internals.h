@@ -44,6 +44,7 @@ class Element;
 class Frame;
 class InternalSettings;
 class Node;
+class PagePopupController;
 class Range;
 class ScriptExecutionContext;
 class ShadowRoot;
@@ -110,6 +111,9 @@ class Internals : public RefCounted<Internals>,
       ExceptionCode&);
   void setFormControlStateOfPreviousHistoryItem(PassRefPtr<DOMStringList>,
                                                 ExceptionCode&);
+#if ENABLE(PAGE_POPUP)
+  PassRefPtr<PagePopupController> pagePopupController();
+#endif
 
   PassRefPtr<ClientRect> absoluteCaretBounds(Document*, ExceptionCode&);
 
