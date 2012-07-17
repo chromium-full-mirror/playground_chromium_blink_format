@@ -131,6 +131,7 @@ class WebFrame;
 class WebFullScreenManager;
 class WebImage;
 class WebInspector;
+class WebInspectorClient;
 class WebKeyboardEvent;
 class WebMouseEvent;
 class WebNotificationClient;
@@ -1070,6 +1071,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 #if ENABLE(PAGE_VISIBILITY_API)
   WebCore::PageVisibilityState m_visibilityState;
 #endif
+  WebInspectorClient* m_inspectorClient;
 };
 
 }  // namespace WebKit

@@ -21,6 +21,7 @@
 #define InspectorClientBlackBerry_h
 
 #include "InspectorClient.h"
+#include "InspectorFrontendChannel.h"
 #include "InspectorOverlay.h"
 #include "PlatformString.h"
 #include <wtf/HashMap.h>
@@ -35,6 +36,7 @@ namespace WebCore {
 
 class InspectorClientBlackBerry
     : public InspectorClient,
+      public InspectorFrontendChannel,
       public InspectorOverlay::InspectorOverlayClient {
  public:
   InspectorClientBlackBerry(BlackBerry::WebKit::WebPagePrivate*);
@@ -43,7 +45,7 @@ class InspectorClientBlackBerry
   virtual void highlight();
   virtual void hideHighlight();
 
-  virtual void openInspectorFrontend(InspectorController*);
+  virtual InspectorFrontendChannel* openInspectorFrontend(InspectorController*);
   virtual void closeInspectorFrontend();
   virtual void bringFrontendToFront();
 
