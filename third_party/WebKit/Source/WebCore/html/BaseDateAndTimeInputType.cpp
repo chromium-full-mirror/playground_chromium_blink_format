@@ -60,7 +60,9 @@ void BaseDateAndTimeInputType::setValueAsDate(double value,
 }
 
 double BaseDateAndTimeInputType::valueAsDouble() const {
-  return parseToDouble(element()->value());
+  const Decimal value = parseToNumber(element()->value(), Decimal::nan());
+  return value.isFinite() ? value.toDouble()
+                          : DateComponents::invalidMilliseconds();
 }
 
 void BaseDateAndTimeInputType::setValueAsDecimal(
@@ -102,21 +104,15 @@ void BaseDateAndTimeInputType::handleWheelEvent(WheelEvent* event) {
     handleWheelEventForSpinButton(event);
 }
 
-double BaseDateAndTimeInputType::parseToDouble(const String& source) const {
-  DateComponents date;
-  if (!parseToDateComponents(source, &date))
-    return DateComponents::invalidMilliseconds();
-  double msec = date.millisecondsSinceEpoch();
-  ASSERT(isfinite(msec));
-  return msec;
-}
-
 Decimal BaseDateAndTimeInputType::parseToNumber(
     const String& source,
     const Decimal& defaultValue) const {
-  const double doubleValue = parseToDouble(source);
-  return isfinite(doubleValue) ? Decimal::fromDouble(doubleValue)
-                               : defaultValue;
+  DateComponents date;
+  if (!parseToDateComponents(source, &date))
+    return defaultValue;
+  double msec = date.millisecondsSinceEpoch();
+  ASSERT(isfinite(msec));
+  return Decimal::fromDouble(msec);
 }
 
 bool BaseDateAndTimeInputType::parseToDateComponents(
