@@ -410,7 +410,7 @@ int RenderBox::scrollWidth() const {
   if (style()->isLeftToRightDirection())
     return snapSizeToPixel(
         max(clientWidth(), layoutOverflowRect().maxX() - borderLeft()),
-        clientLeft());
+        x() + clientLeft());
   return clientWidth() -
          min(ZERO_LAYOUT_UNIT, layoutOverflowRect().x() - borderLeft());
 }
@@ -422,7 +422,7 @@ int RenderBox::scrollHeight() const {
   // FIXME: Need to work right with writing modes.
   return snapSizeToPixel(
       max(clientHeight(), layoutOverflowRect().maxY() - borderTop()),
-      clientTop());
+      y() + clientTop());
 }
 
 int RenderBox::scrollLeft() const {
