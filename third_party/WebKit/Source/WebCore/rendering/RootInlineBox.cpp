@@ -1066,10 +1066,12 @@ LayoutUnit RootInlineBox::verticalPositionForBox(
           renderer->baselinePosition(baselineType(), firstLine, lineDirection) -
           fontMetrics.ascent(baselineType());
     else if (verticalAlign == MIDDLE)
-      verticalPosition +=
-          -static_cast<int>(fontMetrics.xHeight() / 2) -
-          renderer->lineHeight(firstLine, lineDirection) / 2 +
-          renderer->baselinePosition(baselineType(), firstLine, lineDirection);
+      verticalPosition =
+          (verticalPosition -
+           static_cast<LayoutUnit>(fontMetrics.xHeight() / 2) -
+           renderer->lineHeight(firstLine, lineDirection) / 2 +
+           renderer->baselinePosition(baselineType(), firstLine, lineDirection))
+              .round();
     else if (verticalAlign == TEXT_BOTTOM) {
       verticalPosition += fontMetrics.descent(baselineType());
       // lineHeight - baselinePosition is always 0 for replaced elements (except
