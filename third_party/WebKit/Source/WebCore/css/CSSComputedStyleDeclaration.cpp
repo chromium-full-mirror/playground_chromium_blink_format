@@ -105,7 +105,11 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyDirection, CSSPropertyDisplay, CSSPropertyEmptyCells,
     CSSPropertyFloat, CSSPropertyFontFamily, CSSPropertyFontSize,
     CSSPropertyFontStyle, CSSPropertyFontVariant, CSSPropertyFontWeight,
-    CSSPropertyHeight, CSSPropertyImageRendering,
+    CSSPropertyHeight,
+#if ENABLE(CSS_IMAGE_ORIENTATION)
+    CSSPropertyImageOrientation,
+#endif
+    CSSPropertyImageRendering,
 #if ENABLE(CSS_IMAGE_RESOLUTION)
     CSSPropertyImageResolution,
 #endif
@@ -1916,6 +1920,10 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       if (style->borderFit() == BorderFitBorder)
         return cssValuePool().createIdentifierValue(CSSValueBorder);
       return cssValuePool().createIdentifierValue(CSSValueLines);
+#if ENABLE(CSS_IMAGE_ORIENTATION)
+    case CSSPropertyImageOrientation:
+      return cssValuePool().createValue(style->imageOrientation());
+#endif
     case CSSPropertyImageRendering:
       return CSSPrimitiveValue::create(style->imageRendering());
 #if ENABLE(CSS_IMAGE_RESOLUTION)

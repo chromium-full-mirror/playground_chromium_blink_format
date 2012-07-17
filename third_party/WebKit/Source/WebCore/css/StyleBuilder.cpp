@@ -2478,6 +2478,15 @@ StyleBuilder::StyleBuilder() {
                           &RenderStyle::initialSize, AutoEnabled,
                           LegacyIntrinsicEnabled, IntrinsicDisabled,
                           NoneDisabled, UndefinedDisabled>::createHandler());
+#if ENABLE(CSS_IMAGE_ORIENTATION)
+  setPropertyHandler(
+      CSSPropertyImageOrientation,
+      ApplyPropertyDefault<
+          ImageOrientationEnum, &RenderStyle::imageOrientation,
+          ImageOrientationEnum, &RenderStyle::setImageOrientation,
+          ImageOrientationEnum,
+          &RenderStyle::initialImageOrientation>::createHandler());
+#endif
   setPropertyHandler(
       CSSPropertyImageRendering,
       ApplyPropertyDefault<

@@ -1482,6 +1482,13 @@ class RenderStyle : public RefCounted<RenderStyle> {
            writingMode() == BottomToTopWritingMode;
   }
 
+#if ENABLE(CSS_IMAGE_ORIENTATION)
+  ImageOrientationEnum imageOrientation() const {
+    return static_cast<ImageOrientationEnum>(
+        rareInheritedData->m_imageOrientation);
+  }
+#endif
+
   EImageRendering imageRendering() const {
     return static_cast<EImageRendering>(rareInheritedData->m_imageRendering);
   }
@@ -1785,6 +1792,13 @@ class RenderStyle : public RefCounted<RenderStyle> {
   bool setZoom(float);
   void setZoomWithoutReturnValue(float f) { setZoom(f); }
   bool setEffectiveZoom(float);
+
+#if ENABLE(CSS_IMAGE_ORIENTATION)
+  void setImageOrientation(ImageOrientationEnum v) {
+    SET_VAR(rareInheritedData, m_imageOrientation, static_cast<int>(v))
+  }
+#endif
+
   void setImageRendering(EImageRendering v) {
     SET_VAR(rareInheritedData, m_imageRendering, v)
   }
@@ -2700,6 +2714,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   static LineBoxContain initialLineBoxContain() {
     return LineBoxContainBlock | LineBoxContainInline | LineBoxContainReplaced;
+  }
+  static ImageOrientationEnum initialImageOrientation() {
+    return OriginTopLeft;
   }
   static EImageRendering initialImageRendering() { return ImageRenderingAuto; }
   static ImageResolutionSource initialImageResolutionSource() {

@@ -101,7 +101,10 @@ class StyleRareInheritedData : public RefCounted<StyleRareInheritedData> {
   unsigned textEmphasisMark : 3;      // TextEmphasisMark
   unsigned textEmphasisPosition : 1;  // TextEmphasisPosition
   unsigned m_lineBoxContain : 7;      // LineBoxContain
-  // CSS Image Values Level 3
+                                      // CSS Image Values Level 3
+#if ENABLE(CSS_IMAGE_ORIENTATION)
+  unsigned m_imageOrientation : 4;  // ImageOrientationEnum
+#endif
   unsigned m_imageRendering : 2;  // EImageRendering
   unsigned m_lineSnap : 2;        // LineSnap
   unsigned m_lineAlign : 1;       // LineAlign
