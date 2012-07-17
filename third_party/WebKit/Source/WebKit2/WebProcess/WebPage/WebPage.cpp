@@ -1373,6 +1373,11 @@ static bool handleMouseEvent(const WebMouseEvent& mouseEvent,
       if (isContextClick(platformMouseEvent))
         handled = handleContextMenuEvent(platformMouseEvent, page);
 #endif
+#if PLATFORM(GTK)
+      bool gtkMouseButtonPressHandled =
+          page->handleMousePressedEvent(platformMouseEvent);
+      handled = handled || gtkMouseButtonPressHandled;
+#endif
 
       return handled;
     }
