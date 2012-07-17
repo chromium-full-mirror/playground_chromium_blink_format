@@ -77,6 +77,7 @@ WebView* createWebViewAndLoad(const std::string& url,
     webViewClient = defaultWebViewClient();
   WebView* webView = WebView::create(webViewClient);
   webView->settings()->setJavaScriptEnabled(enableJavascript);
+  webView->settings()->setDeviceSupportsMouse(false);
   webView->initializeMainFrame(webFrameClient);
 
   loadFrame(webView->mainFrame(), url);
