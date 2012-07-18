@@ -270,6 +270,8 @@ class Interpreter {
   void startSampling();
   void stopSampling();
 
+  JS_EXPORT_PRIVATE void dumpCallFrame(CallFrame*);
+
  private:
   enum ExecutionFlag { Normal, InitializeAndReturn };
 
@@ -333,7 +335,6 @@ class Interpreter {
 
   JSValue privateExecute(ExecutionFlag, RegisterFile*, CallFrame*);
 
-  void dumpCallFrame(CallFrame*);
   void dumpRegisters(CallFrame*);
 
   bool isCallBytecode(Opcode opcode) {
