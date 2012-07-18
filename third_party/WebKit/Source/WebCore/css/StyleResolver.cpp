@@ -2967,7 +2967,7 @@ void RuleSet::addRegionRule(StyleRuleRegion* regionRule,
 
 void RuleSet::addRulesFromSheet(StyleSheetContents* sheet,
                                 const MediaQueryEvaluator& medium,
-                                StyleResolver* styleSelector,
+                                StyleResolver* resolver,
                                 const ContainerNode* scope) {
   ASSERT(sheet);
 
@@ -2976,12 +2976,12 @@ void RuleSet::addRulesFromSheet(StyleSheetContents* sheet,
     StyleRuleImport* importRule = importRules[i].get();
     if (importRule->styleSheet() &&
         (!importRule->mediaQueries() ||
-         medium.eval(importRule->mediaQueries(), styleSelector)))
-      addRulesFromSheet(importRule->styleSheet(), medium, styleSelector, scope);
+         medium.eval(importRule->mediaQueries(), resolver)))
+      addRulesFromSheet(importRule->styleSheet(), medium, resolver, scope);
   }
   bool hasDocumentSecurityOrigin =
-      styleSelector &&
-      styleSelector->document()->securityOrigin()->canRequest(sheet->baseURL());
+      resolver &&
+      resolver->document()->securityOrigin()->canRequest(sheet->baseURL());
 
   const Vector<RefPtr<StyleRuleBase>>& rules = sheet->childRules();
   for (unsigned i = 0; i < rules.size(); ++i) {
@@ -2997,7 +2997,7 @@ void RuleSet::addRulesFromSheet(StyleSheetContents* sheet,
       StyleRuleMedia* mediaRule = static_cast<StyleRuleMedia*>(rule);
 
       if ((!mediaRule->mediaQueries() ||
-           medium.eval(mediaRule->mediaQueries(), styleSelector))) {
+           medium.eval(mediaRule->mediaQueries(), resolver))) {
         // Traverse child elements of the @media rule.
         const Vector<RefPtr<StyleRuleBase>>& childRules =
             mediaRule->childRules();
@@ -3008,7 +3008,7 @@ void RuleSet::addRulesFromSheet(StyleSheetContents* sheet,
                          hasDocumentSecurityOrigin, !scope);
           else if (childRule->isPageRule())
             addPageRule(static_cast<StyleRulePage*>(childRule));
-          else if (childRule->isFontFaceRule() && styleSelector) {
+          else if (childRule->isFontFaceRule() && resolver) {
             // Add this font face to our set.
             // FIXME(BUG 72461): We don't add @font-face rules of scoped style
             // sheets for the moment.
@@ -3016,20 +3016,20 @@ void RuleSet::addRulesFromSheet(StyleSheetContents* sheet,
               continue;
             const StyleRuleFontFace* fontFaceRule =
                 static_cast<StyleRuleFontFace*>(childRule);
-            styleSelector->fontSelector()->addFontFaceRule(fontFaceRule);
-            styleSelector->invalidateMatchedPropertiesCache();
-          } else if (childRule->isKeyframesRule() && styleSelector) {
+            resolver->fontSelector()->addFontFaceRule(fontFaceRule);
+            resolver->invalidateMatchedPropertiesCache();
+          } else if (childRule->isKeyframesRule() && resolver) {
             // Add this keyframe rule to our set.
             // FIXME(BUG 72462): We don't add @keyframe rules of scoped style
             // sheets for the moment.
             if (scope)
               continue;
-            styleSelector->addKeyframeStyle(
+            resolver->addKeyframeStyle(
                 static_cast<StyleRuleKeyframes*>(childRule));
           }
         }  // for rules
       }    // if rules
-    } else if (rule->isFontFaceRule() && styleSelector) {
+    } else if (rule->isFontFaceRule() && resolver) {
       // Add this font face to our set.
       // FIXME(BUG 72461): We don't add @font-face rules of scoped style sheets
       // for the moment.
@@ -3037,17 +3037,17 @@ void RuleSet::addRulesFromSheet(StyleSheetContents* sheet,
         continue;
       const StyleRuleFontFace* fontFaceRule =
           static_cast<StyleRuleFontFace*>(rule);
-      styleSelector->fontSelector()->addFontFaceRule(fontFaceRule);
-      styleSelector->invalidateMatchedPropertiesCache();
-    } else if (rule->isKeyframesRule() && styleSelector) {
+      resolver->fontSelector()->addFontFaceRule(fontFaceRule);
+      resolver->invalidateMatchedPropertiesCache();
+    } else if (rule->isKeyframesRule() && resolver) {
       // FIXME (BUG 72462): We don't add @keyframe rules of scoped style sheets
       // for the moment.
       if (scope)
         continue;
-      styleSelector->addKeyframeStyle(static_cast<StyleRuleKeyframes*>(rule));
+      resolver->addKeyframeStyle(static_cast<StyleRuleKeyframes*>(rule));
     }
 #if ENABLE(CSS_REGIONS)
-    else if (rule->isRegionRule() && styleSelector) {
+    else if (rule->isRegionRule() && resolver) {
       // FIXME (BUG 72472): We don't add @-webkit-region rules of scoped style
       // sheets for the moment.
       if (scope)
