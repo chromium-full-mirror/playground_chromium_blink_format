@@ -90,7 +90,7 @@ class InspectorOverlay {
   void drawOutline(GraphicsContext&, const LayoutRect&, const Color&);
   void getHighlight(Highlight*) const;
 
-  void setPausedInDebugger(bool);
+  void setPausedInDebuggerMessage(const String*);
 
   void hideHighlight();
   void highlightNode(Node*);
@@ -108,7 +108,7 @@ class InspectorOverlay {
 
   Page* m_page;
   InspectorClient* m_client;
-  bool m_pausedInDebugger;
+  String m_pausedInDebuggerMessage;
   OwnPtr<HighlightData> m_highlightData;
 };
 

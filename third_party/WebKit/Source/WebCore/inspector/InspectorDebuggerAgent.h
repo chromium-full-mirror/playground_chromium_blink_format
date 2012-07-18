@@ -169,6 +169,7 @@ class InspectorDebuggerAgent
                  const bool* doNotPauseOnExceptionsAndMuteConsole,
                  RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
                  TypeBuilder::OptOutput<bool>* wasThrown);
+  virtual void setOverlayMessage(ErrorString*, const String*);
 
   class Listener {
    public:

@@ -101,21 +101,8 @@ InjectedScript PageDebuggerAgent::injectedScriptForEval(
   return injectedScript;
 }
 
-void PageDebuggerAgent::disable() {
-  InspectorDebuggerAgent::disable();
-  m_overlay->setPausedInDebugger(false);
-}
-
-void PageDebuggerAgent::didPause(ScriptState* scriptState,
-                                 const ScriptValue& callFrames,
-                                 const ScriptValue& exception) {
-  InspectorDebuggerAgent::didPause(scriptState, callFrames, exception);
-  m_overlay->setPausedInDebugger(true);
-}
-
-void PageDebuggerAgent::didContinue() {
-  InspectorDebuggerAgent::didContinue();
-  m_overlay->setPausedInDebugger(false);
+void PageDebuggerAgent::setOverlayMessage(ErrorString*, const String* message) {
+  m_overlay->setPausedInDebuggerMessage(message);
 }
 
 }  // namespace WebCore
