@@ -113,7 +113,7 @@ PassRefPtr<IDBRequest> IDBIndex::openCursor(ScriptExecutionContext* context,
   RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
   if (ec)
     return 0;
-  return openCursor(context, keyRange.release(), ec);
+  return openCursor(context, keyRange.release(), direction, ec);
 }
 
 PassRefPtr<IDBRequest> IDBIndex::openCursor(ScriptExecutionContext* context,
@@ -124,7 +124,7 @@ PassRefPtr<IDBRequest> IDBIndex::openCursor(ScriptExecutionContext* context,
   RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
   if (ec)
     return 0;
-  return openCursor(context, keyRange.release(), ec);
+  return openCursor(context, keyRange.release(), direction, ec);
 }
 
 PassRefPtr<IDBRequest> IDBIndex::count(ScriptExecutionContext* context,
@@ -215,7 +215,7 @@ PassRefPtr<IDBRequest> IDBIndex::openKeyCursor(ScriptExecutionContext* context,
   RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
   if (ec)
     return 0;
-  return openKeyCursor(context, keyRange.release(), ec);
+  return openKeyCursor(context, keyRange.release(), direction, ec);
 }
 
 PassRefPtr<IDBRequest> IDBIndex::openKeyCursor(ScriptExecutionContext* context,
@@ -226,7 +226,7 @@ PassRefPtr<IDBRequest> IDBIndex::openKeyCursor(ScriptExecutionContext* context,
   RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
   if (ec)
     return 0;
-  return openKeyCursor(context, keyRange.release(), ec);
+  return openKeyCursor(context, keyRange.release(), direction, ec);
 }
 
 PassRefPtr<IDBRequest> IDBIndex::get(ScriptExecutionContext* context,

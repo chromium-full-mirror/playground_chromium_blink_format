@@ -440,7 +440,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
   DEFINE_STATIC_LOCAL(
       String, consoleMessage,
       ("Numeric direction values are deprecated in IDBObjectStore.openCursor. "
-       "Use\"next\", \"nextunique\", \"prev\", or \"prevunique\"."));
+       "Use \"next\", \"nextunique\", \"prev\", or \"prevunique\"."));
   context->addConsoleMessage(JSMessageSource, LogMessageType,
                              WarningMessageLevel, consoleMessage);
   const String& directionString = IDBCursor::directionToString(direction, ec);
@@ -458,7 +458,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
   RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
   if (ec)
     return 0;
-  return openCursor(context, keyRange.release(), ec);
+  return openCursor(context, keyRange.release(), direction, ec);
 }
 
 PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
