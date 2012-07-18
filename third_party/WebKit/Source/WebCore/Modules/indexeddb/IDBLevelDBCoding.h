@@ -41,7 +41,7 @@ class LevelDBSlice;
 
 namespace IDBLevelDBCoding {
 
-const unsigned char kMinimumIndexId = 30;
+const unsigned char MinimumIndexId = 30;
 
 Vector<char> encodeByte(unsigned char);
 Vector<char> maxIDBKey();
@@ -90,12 +90,12 @@ class KeyPrefix {
   int compare(const KeyPrefix& other) const;
 
   enum Type {
-    kGlobalMetaData,
-    kDatabaseMetaData,
-    kObjectStoreData,
-    kExistsEntry,
-    kIndexData,
-    kInvalidType
+    GlobalMetaData,
+    DatabaseMetaData,
+    ObjectStoreData,
+    ExistsEntry,
+    IndexData,
+    InvalidType
   };
 
   Type type() const;
@@ -104,7 +104,7 @@ class KeyPrefix {
   int64_t m_objectStoreId;
   int64_t m_indexId;
 
-  static const int64_t kInvalidId = -1;
+  static const int64_t InvalidId = -1;
 };
 
 class SchemaVersionKey {
@@ -152,10 +152,10 @@ class DatabaseNameKey {
 class DatabaseMetaDataKey {
  public:
   enum MetaDataType {
-    kOriginName = 0,
-    kDatabaseName = 1,
-    kUserVersion = 2,
-    kMaxObjectStoreId = 3
+    OriginName = 0,
+    DatabaseName = 1,
+    UserVersion = 2,
+    MaxObjectStoreId = 3
   };
 
   static Vector<char> encode(int64_t databaseId, MetaDataType);
@@ -164,14 +164,14 @@ class DatabaseMetaDataKey {
 class ObjectStoreMetaDataKey {
  public:
   enum MetaDataType {
-    kName = 0,
-    kKeyPath = 1,
-    kAutoIncrement = 2,
-    kEvictable = 3,
-    kLastVersion = 4,
-    kMaxIndexId = 5,
-    kHasKeyPath = 6,
-    kKeyGeneratorCurrentNumber = 7
+    Name = 0,
+    KeyPath = 1,
+    AutoIncrement = 2,
+    Evictable = 3,
+    LastVersion = 4,
+    MaxIndexId = 5,
+    HasKeyPath = 6,
+    KeyGeneratorCurrentNumber = 7
   };
 
   ObjectStoreMetaDataKey();
@@ -194,7 +194,7 @@ class ObjectStoreMetaDataKey {
 
 class IndexMetaDataKey {
  public:
-  enum MetaDataType { kName = 0, kUnique = 1, kKeyPath = 2, kMultiEntry = 3 };
+  enum MetaDataType { Name = 0, Unique = 1, KeyPath = 2, MultiEntry = 3 };
 
   IndexMetaDataKey();
   static const char* decode(const char* start,
@@ -301,7 +301,7 @@ class ObjectStoreDataKey {
                              const IDBKey& userKey);
   int compare(const ObjectStoreDataKey& other);
   PassRefPtr<IDBKey> userKey() const;
-  static const int64_t kSpecialIndexNumber;
+  static const int64_t SpecialIndexNumber;
 
  private:
   Vector<char> m_encodedUserKey;
@@ -321,7 +321,7 @@ class ExistsEntryKey {
   int compare(const ExistsEntryKey& other);
   PassRefPtr<IDBKey> userKey() const;
 
-  static const int64_t kSpecialIndexNumber;
+  static const int64_t SpecialIndexNumber;
 
  private:
   Vector<char> m_encodedUserKey;

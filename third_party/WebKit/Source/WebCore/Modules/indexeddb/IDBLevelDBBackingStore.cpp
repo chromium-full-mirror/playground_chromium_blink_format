@@ -256,7 +256,7 @@ bool IDBLevelDBBackingStore::getIDBDatabaseMetaData(const String& name,
     return false;
 
   ok = getString(m_db.get(), DatabaseMetaDataKey::encode(
-                                 foundId, DatabaseMetaDataKey::kUserVersion),
+                                 foundId, DatabaseMetaDataKey::UserVersion),
                  foundVersion);
   if (!ok)
     return false;
@@ -289,7 +289,7 @@ bool IDBLevelDBBackingStore::createIDBDatabaseMetaData(const String& name,
   if (!putInt(m_db.get(), key, rowId))
     return false;
   if (!putString(m_db.get(), DatabaseMetaDataKey::encode(
-                                 rowId, DatabaseMetaDataKey::kUserVersion),
+                                 rowId, DatabaseMetaDataKey::UserVersion),
                  version))
     return false;
   return true;
@@ -300,7 +300,7 @@ bool IDBLevelDBBackingStore::updateIDBDatabaseMetaData(int64_t rowId,
   ASSERT(m_currentTransaction);
   if (!putString(
           m_currentTransaction.get(),
-          DatabaseMetaDataKey::encode(rowId, DatabaseMetaDataKey::kUserVersion),
+          DatabaseMetaDataKey::encode(rowId, DatabaseMetaDataKey::UserVersion),
           version))
     return false;
 
@@ -332,9 +332,9 @@ bool IDBLevelDBBackingStore::deleteDatabase(const String& name) {
   }
 
   const Vector<char> startKey =
-      DatabaseMetaDataKey::encode(databaseId, DatabaseMetaDataKey::kOriginName);
+      DatabaseMetaDataKey::encode(databaseId, DatabaseMetaDataKey::OriginName);
   const Vector<char> stopKey = DatabaseMetaDataKey::encode(
-      databaseId + 1, DatabaseMetaDataKey::kOriginName);
+      databaseId + 1, DatabaseMetaDataKey::OriginName);
   if (!deleteRange(transaction.get(), startKey, stopKey)) {
     transaction->rollback();
     return false;
@@ -388,7 +388,7 @@ void IDBLevelDBBackingStore::getObjectStores(
     ObjectStoreMetaDataKey metaDataKey;
     p = ObjectStoreMetaDataKey::decode(p, limit, &metaDataKey);
     ASSERT(p);
-    if (metaDataKey.metaDataType() != ObjectStoreMetaDataKey::kName) {
+    if (metaDataKey.metaDataType() != ObjectStoreMetaDataKey::Name) {
       LOG_ERROR("Internal Indexed DB error.");
       // Possible stale metadata, but don't fail the load.
       it->next();
@@ -403,7 +403,7 @@ void IDBLevelDBBackingStore::getObjectStores(
 
     it->next();
     if (!checkObjectStoreAndMetaDataType(it.get(), stopKey, objectStoreId,
-                                         ObjectStoreMetaDataKey::kKeyPath)) {
+                                         ObjectStoreMetaDataKey::KeyPath)) {
       LOG_ERROR("Internal Indexed DB error.");
       return;
     }
@@ -413,7 +413,7 @@ void IDBLevelDBBackingStore::getObjectStores(
     it->next();
     if (!checkObjectStoreAndMetaDataType(
             it.get(), stopKey, objectStoreId,
-            ObjectStoreMetaDataKey::kAutoIncrement)) {
+            ObjectStoreMetaDataKey::AutoIncrement)) {
       LOG_ERROR("Internal Indexed DB error.");
       return;
     }
@@ -421,29 +421,28 @@ void IDBLevelDBBackingStore::getObjectStores(
 
     it->next();  // Is evicatble.
     if (!checkObjectStoreAndMetaDataType(it.get(), stopKey, objectStoreId,
-                                         ObjectStoreMetaDataKey::kEvictable)) {
+                                         ObjectStoreMetaDataKey::Evictable)) {
       LOG_ERROR("Internal Indexed DB error.");
       return;
     }
 
     it->next();  // Last version.
-    if (!checkObjectStoreAndMetaDataType(
-            it.get(), stopKey, objectStoreId,
-            ObjectStoreMetaDataKey::kLastVersion)) {
+    if (!checkObjectStoreAndMetaDataType(it.get(), stopKey, objectStoreId,
+                                         ObjectStoreMetaDataKey::LastVersion)) {
       LOG_ERROR("Internal Indexed DB error.");
       return;
     }
 
     it->next();  // Maximum index id allocated.
     if (!checkObjectStoreAndMetaDataType(it.get(), stopKey, objectStoreId,
-                                         ObjectStoreMetaDataKey::kMaxIndexId)) {
+                                         ObjectStoreMetaDataKey::MaxIndexId)) {
       LOG_ERROR("Internal Indexed DB error.");
       return;
     }
 
     it->next();  // [optional] has key path (is not null)
     if (checkObjectStoreAndMetaDataType(it.get(), stopKey, objectStoreId,
-                                        ObjectStoreMetaDataKey::kHasKeyPath)) {
+                                        ObjectStoreMetaDataKey::HasKeyPath)) {
       bool hasKeyPath = decodeBool(it->value().begin(), it->value().end());
       // This check accounts for two layers of legacy coding:
       // (1) Initially, hasKeyPath was added to distinguish null vs. string.
@@ -462,7 +461,7 @@ void IDBLevelDBBackingStore::getObjectStores(
     int64_t keyGeneratorCurrentNumber = -1;
     if (checkObjectStoreAndMetaDataType(
             it.get(), stopKey, objectStoreId,
-            ObjectStoreMetaDataKey::kKeyGeneratorCurrentNumber)) {
+            ObjectStoreMetaDataKey::KeyGeneratorCurrentNumber)) {
       keyGeneratorCurrentNumber =
           decodeInt(it->value().begin(), it->value().end());
       // FIXME: Return keyGeneratorCurrentNumber, cache in object store, and
@@ -484,7 +483,7 @@ static int64_t getNewObjectStoreId(LevelDBTransaction* transaction,
                                    int64_t databaseId) {
   int64_t maxObjectStoreId = -1;
   const Vector<char> maxObjectStoreIdKey = DatabaseMetaDataKey::encode(
-      databaseId, DatabaseMetaDataKey::kMaxObjectStoreId);
+      databaseId, DatabaseMetaDataKey::MaxObjectStoreId);
   if (!getInt(transaction, maxObjectStoreIdKey, maxObjectStoreId))
     maxObjectStoreId = 0;
 
@@ -509,23 +508,23 @@ bool IDBLevelDBBackingStore::createObjectStore(int64_t databaseId,
     return false;
 
   const Vector<char> nameKey = ObjectStoreMetaDataKey::encode(
-      databaseId, objectStoreId, ObjectStoreMetaDataKey::kName);
+      databaseId, objectStoreId, ObjectStoreMetaDataKey::Name);
   const Vector<char> keyPathKey = ObjectStoreMetaDataKey::encode(
-      databaseId, objectStoreId, ObjectStoreMetaDataKey::kKeyPath);
+      databaseId, objectStoreId, ObjectStoreMetaDataKey::KeyPath);
   const Vector<char> autoIncrementKey = ObjectStoreMetaDataKey::encode(
-      databaseId, objectStoreId, ObjectStoreMetaDataKey::kAutoIncrement);
+      databaseId, objectStoreId, ObjectStoreMetaDataKey::AutoIncrement);
   const Vector<char> evictableKey = ObjectStoreMetaDataKey::encode(
-      databaseId, objectStoreId, ObjectStoreMetaDataKey::kEvictable);
+      databaseId, objectStoreId, ObjectStoreMetaDataKey::Evictable);
   const Vector<char> lastVersionKey = ObjectStoreMetaDataKey::encode(
-      databaseId, objectStoreId, ObjectStoreMetaDataKey::kLastVersion);
+      databaseId, objectStoreId, ObjectStoreMetaDataKey::LastVersion);
   const Vector<char> maxIndexIdKey = ObjectStoreMetaDataKey::encode(
-      databaseId, objectStoreId, ObjectStoreMetaDataKey::kMaxIndexId);
+      databaseId, objectStoreId, ObjectStoreMetaDataKey::MaxIndexId);
   const Vector<char> hasKeyPathKey = ObjectStoreMetaDataKey::encode(
-      databaseId, objectStoreId, ObjectStoreMetaDataKey::kHasKeyPath);
+      databaseId, objectStoreId, ObjectStoreMetaDataKey::HasKeyPath);
   const Vector<char> keyGeneratorCurrentNumberKey =
       ObjectStoreMetaDataKey::encode(
           databaseId, objectStoreId,
-          ObjectStoreMetaDataKey::kKeyGeneratorCurrentNumber);
+          ObjectStoreMetaDataKey::KeyGeneratorCurrentNumber);
   const Vector<char> namesKey = ObjectStoreNamesKey::encode(databaseId, name);
 
   bool ok = putString(m_currentTransaction.get(), nameKey, name);
@@ -558,7 +557,7 @@ bool IDBLevelDBBackingStore::createObjectStore(int64_t databaseId,
     return false;
   }
 
-  ok = putInt(m_currentTransaction.get(), maxIndexIdKey, kMinimumIndexId);
+  ok = putInt(m_currentTransaction.get(), maxIndexIdKey, MinimumIndexId);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
@@ -595,7 +594,7 @@ void IDBLevelDBBackingStore::deleteObjectStore(int64_t databaseId,
   String objectStoreName;
   getString(m_currentTransaction.get(),
             ObjectStoreMetaDataKey::encode(databaseId, objectStoreId,
-                                           ObjectStoreMetaDataKey::kName),
+                                           ObjectStoreMetaDataKey::Name),
             objectStoreName);
 
   if (!deleteRange(
@@ -677,7 +676,7 @@ static int64_t getNewVersionNumber(LevelDBTransaction* transaction,
                                    int64_t databaseId,
                                    int64_t objectStoreId) {
   const Vector<char> lastVersionKey = ObjectStoreMetaDataKey::encode(
-      databaseId, objectStoreId, ObjectStoreMetaDataKey::kLastVersion);
+      databaseId, objectStoreId, ObjectStoreMetaDataKey::LastVersion);
 
   int64_t lastVersion = -1;
   if (!getInt(transaction, lastVersionKey, lastVersion))
@@ -768,7 +767,7 @@ int64_t IDBLevelDBBackingStore::getKeyGeneratorCurrentNumber(
   const Vector<char> keyGeneratorCurrentNumberKey =
       ObjectStoreMetaDataKey::encode(
           databaseId, objectStoreId,
-          ObjectStoreMetaDataKey::kKeyGeneratorCurrentNumber);
+          ObjectStoreMetaDataKey::KeyGeneratorCurrentNumber);
 
   int64_t keyGeneratorCurrentNumber = -1;
   Vector<char> data;
@@ -828,7 +827,7 @@ bool IDBLevelDBBackingStore::maybeUpdateKeyGeneratorCurrentNumber(
   const Vector<char> keyGeneratorCurrentNumberKey =
       ObjectStoreMetaDataKey::encode(
           databaseId, objectStoreId,
-          ObjectStoreMetaDataKey::kKeyGeneratorCurrentNumber);
+          ObjectStoreMetaDataKey::KeyGeneratorCurrentNumber);
   bool ok = putInt(m_currentTransaction.get(), keyGeneratorCurrentNumberKey,
                    newNumber);
   if (!ok) {
@@ -945,7 +944,7 @@ void IDBLevelDBBackingStore::getIndexes(int64_t databaseId,
     IndexMetaDataKey metaDataKey;
     p = IndexMetaDataKey::decode(p, limit, &metaDataKey);
     ASSERT(p);
-    if (metaDataKey.metaDataType() != IndexMetaDataKey::kName) {
+    if (metaDataKey.metaDataType() != IndexMetaDataKey::Name) {
       LOG_ERROR("Internal Indexed DB error.");
       // Possible stale metadata due to http://webkit.org/b/85557 but don't fail
       // the load.
@@ -959,7 +958,7 @@ void IDBLevelDBBackingStore::getIndexes(int64_t databaseId,
 
     it->next();  // unique flag
     if (!checkIndexAndMetaDataKey(it.get(), stopKey, indexId,
-                                  IndexMetaDataKey::kUnique)) {
+                                  IndexMetaDataKey::Unique)) {
       LOG_ERROR("Internal Indexed DB error.");
       return;
     }
@@ -967,7 +966,7 @@ void IDBLevelDBBackingStore::getIndexes(int64_t databaseId,
 
     it->next();  // keyPath
     if (!checkIndexAndMetaDataKey(it.get(), stopKey, indexId,
-                                  IndexMetaDataKey::kKeyPath)) {
+                                  IndexMetaDataKey::KeyPath)) {
       LOG_ERROR("Internal Indexed DB error.");
       return;
     }
@@ -977,7 +976,7 @@ void IDBLevelDBBackingStore::getIndexes(int64_t databaseId,
     it->next();  // [optional] multiEntry flag
     bool indexMultiEntry = false;
     if (checkIndexAndMetaDataKey(it.get(), stopKey, indexId,
-                                 IndexMetaDataKey::kMultiEntry)) {
+                                 IndexMetaDataKey::MultiEntry)) {
       indexMultiEntry = decodeBool(it->value().begin(), it->value().end());
       it->next();
     }
@@ -995,9 +994,9 @@ static int64_t getNewIndexId(LevelDBTransaction* transaction,
                              int64_t objectStoreId) {
   int64_t maxIndexId = -1;
   const Vector<char> maxIndexIdKey = ObjectStoreMetaDataKey::encode(
-      databaseId, objectStoreId, ObjectStoreMetaDataKey::kMaxIndexId);
+      databaseId, objectStoreId, ObjectStoreMetaDataKey::MaxIndexId);
   if (!getInt(transaction, maxIndexIdKey, maxIndexId))
-    maxIndexId = kMinimumIndexId;
+    maxIndexId = MinimumIndexId;
 
   ASSERT(maxIndexId >= 0);
 
@@ -1022,13 +1021,13 @@ bool IDBLevelDBBackingStore::createIndex(int64_t databaseId,
     return false;
 
   const Vector<char> nameKey = IndexMetaDataKey::encode(
-      databaseId, objectStoreId, indexId, IndexMetaDataKey::kName);
+      databaseId, objectStoreId, indexId, IndexMetaDataKey::Name);
   const Vector<char> uniqueKey = IndexMetaDataKey::encode(
-      databaseId, objectStoreId, indexId, IndexMetaDataKey::kUnique);
+      databaseId, objectStoreId, indexId, IndexMetaDataKey::Unique);
   const Vector<char> keyPathKey = IndexMetaDataKey::encode(
-      databaseId, objectStoreId, indexId, IndexMetaDataKey::kKeyPath);
+      databaseId, objectStoreId, indexId, IndexMetaDataKey::KeyPath);
   const Vector<char> multiEntryKey = IndexMetaDataKey::encode(
-      databaseId, objectStoreId, indexId, IndexMetaDataKey::kMultiEntry);
+      databaseId, objectStoreId, indexId, IndexMetaDataKey::MultiEntry);
 
   bool ok = putString(m_currentTransaction.get(), nameKey, name);
   if (!ok) {
@@ -1091,7 +1090,7 @@ bool IDBLevelDBBackingStore::putIndexDataForRecord(
     const IDBKey& key,
     const ObjectStoreRecordIdentifier* recordIdentifier) {
   ASSERT(key.isValid());
-  ASSERT(indexId >= kMinimumIndexId);
+  ASSERT(indexId >= MinimumIndexId);
   const LevelDBRecordIdentifier* levelDBRecordIdentifier =
       static_cast<const LevelDBRecordIdentifier*>(recordIdentifier);
 
