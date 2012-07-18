@@ -457,6 +457,9 @@ class String {
   static String createUninitialized(unsigned length, UChar*& data) {
     return StringImpl::createUninitialized(length, data);
   }
+  static String createUninitialized(unsigned length, LChar*& data) {
+    return StringImpl::createUninitialized(length, data);
+  }
 
   WTF_EXPORT_PRIVATE void split(const String& separator,
                                 Vector<String>& result) const;
