@@ -251,7 +251,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
   WebTransformationMatrix positionTransform;
   positionTransform.translate(0, 1.2);
   setLayerPropertiesForTesting(layer.get(), identityMatrix, identityMatrix,
-                               FloatPoint(0.25, 0.25), FloatPoint(0, 1.2),
+                               FloatPoint(0.25, 0.25), FloatPoint(0, 1.2f),
                                IntSize(10, 12), false);
   executeCalculateDrawTransformsAndVisibility(layer.get());
   EXPECT_TRANSFORMATION_MATRIX_EQ(positionTransform * translationToCenter,
@@ -295,7 +295,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
   expectedResult = positionTransform * translationToAnchor * layerTransform *
                    translationToAnchor.inverse();
   setLayerPropertiesForTesting(layer.get(), layerTransform, identityMatrix,
-                               FloatPoint(0.5, 0), FloatPoint(0, 1.2),
+                               FloatPoint(0.5, 0), FloatPoint(0, 1.2f),
                                IntSize(10, 12), false);
   executeCalculateDrawTransformsAndVisibility(layer.get());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedResult * translationToCenter,
@@ -341,7 +341,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
   WebTransformationMatrix parentPositionTransform;
   parentPositionTransform.translate(0, 1.2);
   setLayerPropertiesForTesting(parent.get(), identityMatrix, identityMatrix,
-                               FloatPoint(0.25, 0.25), FloatPoint(0, 1.2),
+                               FloatPoint(0.25, 0.25), FloatPoint(0, 1.2f),
                                IntSize(10, 12), false);
   setLayerPropertiesForTesting(child.get(), identityMatrix, identityMatrix,
                                FloatPoint(0, 0), FloatPoint(0, 0),
@@ -1346,7 +1346,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForRenderSurfaceHierarchy) {
   // In combination with descendantDrawsContent, opacity != 1 forces the layer
   // to have a new renderSurface.
   renderSurface1->setOpacity(0.5);
-  renderSurface2->setOpacity(0.33);
+  renderSurface2->setOpacity(0.33f);
 
   // All layers in the tree are initialized with an anchor at .25 and a size of
   // (10,10).
@@ -1538,7 +1538,7 @@ TEST(CCLayerTreeHostCommonTest, verifyRenderSurfaceListForClipLayer) {
   RefPtr<LayerChromium> renderSurface1 = LayerChromium::create();
   RefPtr<LayerChromiumWithForcedDrawsContent> child =
       adoptRef(new LayerChromiumWithForcedDrawsContent());
-  renderSurface1->setOpacity(0.9);
+  renderSurface1->setOpacity(0.9f);
 
   const WebTransformationMatrix identityMatrix;
   setLayerPropertiesForTesting(renderSurface1.get(), identityMatrix,
@@ -2486,9 +2486,9 @@ TEST(CCLayerTreeHostCommonTest, verifyClipRectCullsRenderSurfaces) {
                                IntSize(20, 20), false);
 
   child->setMasksToBounds(true);
-  child->setOpacity(0.4);
+  child->setOpacity(0.4f);
   grandChild->setOpacity(0.5);
-  greatGrandChild->setOpacity(0.4);
+  greatGrandChild->setOpacity(0.4f);
 
   Vector<RefPtr<LayerChromium>> renderSurfaceLayerList;
   Vector<RefPtr<LayerChromium>> dummyLayerList;
@@ -2558,9 +2558,9 @@ TEST(CCLayerTreeHostCommonTest, verifyClipRectCullsRenderSurfacesCrashRepro) {
                                IntSize(20, 20), false);
 
   child->setMasksToBounds(true);
-  child->setOpacity(0.4);
+  child->setOpacity(0.4f);
   grandChild->setOpacity(0.5);
-  greatGrandChild->setOpacity(0.4);
+  greatGrandChild->setOpacity(0.4f);
 
   // Contaminate the grandChild and greatGrandChild's clipRect to reproduce the
   // crash
@@ -2641,8 +2641,8 @@ TEST(CCLayerTreeHostCommonTest,
                                IntSize(10, 10), false);
 
   parent->setMasksToBounds(true);
-  child->setOpacity(0.4);
-  grandChild->setOpacity(0.4);
+  child->setOpacity(0.4f);
+  grandChild->setOpacity(0.4f);
 
   Vector<RefPtr<LayerChromium>> renderSurfaceLayerList;
   Vector<RefPtr<LayerChromium>> dummyLayerList;
@@ -2740,7 +2740,7 @@ TEST(CCLayerTreeHostCommonTest, verifyClipRectIsPropagatedCorrectlyToLayers) {
   grandChild4->setMasksToBounds(true);
 
   // Force everyone to be a render surface.
-  child->setOpacity(0.4);
+  child->setOpacity(0.4f);
   grandChild1->setOpacity(0.5);
   grandChild2->setOpacity(0.5);
   grandChild3->setOpacity(0.5);
@@ -2849,7 +2849,7 @@ TEST(CCLayerTreeHostCommonTest, verifyClipRectIsPropagatedCorrectlyToSurfaces) {
   grandChild4->setMasksToBounds(true);
 
   // Force everyone to be a render surface.
-  child->setOpacity(0.4);
+  child->setOpacity(0.4f);
   grandChild1->setOpacity(0.5);
   grandChild2->setOpacity(0.5);
   grandChild3->setOpacity(0.5);
