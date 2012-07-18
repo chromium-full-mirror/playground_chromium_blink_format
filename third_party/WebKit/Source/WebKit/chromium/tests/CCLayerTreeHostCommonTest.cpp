@@ -3179,7 +3179,7 @@ TEST(CCLayerTreeHostCommonTest, verifyVisibleRectFor2DRotations) {
   //         the
   //         layer's right half.
   layerToSurfaceTransform.makeIdentity();
-  layerToSurfaceTransform.translate(0, -sqrt(2) * 15);
+  layerToSurfaceTransform.translate(0, -sqrt(2.0) * 15);
   layerToSurfaceTransform.rotate(45);
   expected =
       IntRect(IntPoint(15, 0), IntSize(15, 30));  // right half of layer bounds.
@@ -3211,8 +3211,8 @@ TEST(CCLayerTreeHostCommonTest, verifyVisibleRectFor3dOrthographicTransform) {
   //         visible on
   //         the surface.
   double halfWidthOfRotatedLayer =
-      (100 / sqrt(2)) * 0.5;  // 100 is the un-rotated layer width; divided by
-                              // sqrt(2) is the rotated width.
+      (100 / sqrt(2.0)) * 0.5;  // 100 is the un-rotated layer width; divided by
+                                // sqrt(2) is the rotated width.
   layerToSurfaceTransform.makeIdentity();
   layerToSurfaceTransform.translate(-halfWidthOfRotatedLayer, 0);
   layerToSurfaceTransform.rotate3d(
