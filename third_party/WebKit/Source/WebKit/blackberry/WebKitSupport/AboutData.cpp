@@ -18,8 +18,8 @@
 
 #include "config.h"
 #include "AboutData.h"
-#include "AboutTemplate.html.cpp"
 
+#include "AboutTemplate.html.cpp"
 #include "CString.h"
 #include "JSDOMWindow.h"
 #include "MemoryCache.h"
@@ -27,14 +27,17 @@
 #include "SurfacePool.h"
 #include "WebKitVersion.h"
 
-#include <process.h>
 #include <BlackBerryPlatformSettings.h>
 #include <heap/Heap.h>
+#include <process.h>
 #include <runtime/JSGlobalData.h>
 #include <sys/stat.h>
 #include <sys/utsname.h>
 
-namespace WebCore {
+using namespace WebCore;
+
+namespace BlackBerry {
+namespace WebKit {
 
 static String writeFeatures(const Vector<String>& trueList,
                             const Vector<String>& falseList) {
@@ -70,30 +73,31 @@ String numberToHTMLTr<bool>(const String& description, bool truth) {
 String configPage() {
   String page;
 #if !defined(PUBLIC_BUILD) || !PUBLIC_BUILD
-  page = writeHeader("Configuration");
-  +"<div class=\"box\"><div class=\"box-title\">Compiler "
-   "Information</div><table class='fixed-table'><col width=75%><col width=25%>"
+  page = writeHeader("Configuration") +
+         "<div class=\"box\"><div class=\"box-title\">Compiler "
+         "Information</div><table class='fixed-table'><col width=75%><col "
+         "width=25%>"
 #if COMPILER(MSVC)
-      + "<tr><td>Microsoft Visual C++</td><td>MSVC</td></tr>" +
-      "<tr><td>_MSC_VER</td><td>" + String::number(_MSC_VER) + "</td></tr>" +
-      "<tr><td>_MSC_FULL_VER</td><td>" + String::number(_MSC_FULL_VER) +
-      "</td></tr>" + "<tr><td>_MSC_BUILD</td><td>" +
-      String::number(_MSC_BUILD) + "</td></tr>"
+         + "<tr><td>Microsoft Visual C++</td><td>MSVC</td></tr>" +
+         "<tr><td>_MSC_VER</td><td>" + String::number(_MSC_VER) + "</td></tr>" +
+         "<tr><td>_MSC_FULL_VER</td><td>" + String::number(_MSC_FULL_VER) +
+         "</td></tr>" + "<tr><td>_MSC_BUILD</td><td>" +
+         String::number(_MSC_BUILD) + "</td></tr>"
 #elif COMPILER(RVCT)
-      + "<tr><td>ARM RealView Compiler Toolkit</td><td>RVCT</td></tr>" +
-      "<tr><td>__ARMCC_VERSION</td><td>" + String::number(__ARMCC_VERSION) +
-      "</td></tr>"
+         + "<tr><td>ARM RealView Compiler Toolkit</td><td>RVCT</td></tr>" +
+         "<tr><td>__ARMCC_VERSION</td><td>" + String::number(__ARMCC_VERSION) +
+         "</td></tr>"
 #if COMPILER(RVCT4GNU)
-      + "<tr><td>RVCT 4+ in --gnu mode</td><td>1</td></tr>"
+         + "<tr><td>RVCT 4+ in --gnu mode</td><td>1</td></tr>"
 #endif
 #elif COMPILER(GCC)
-      + "<tr><td>GCC</td><td>" + String::number(__GNUC__) + "." +
-      String::number(__GNUC_MINOR__) + "." +
-      String::number(__GNUC_PATCHLEVEL__) + "</td></tr>"
+         + "<tr><td>GCC</td><td>" + String::number(__GNUC__) + "." +
+         String::number(__GNUC_MINOR__) + "." +
+         String::number(__GNUC_PATCHLEVEL__) + "</td></tr>"
 #endif
 
-      // Add "" to satisfy check-webkit-style.
-      + "";
+         // Add "" to satisfy check-webkit-style.
+         + "";
 
   page += String(
               "</table></div><br><div class='box'><div class='box-title'>CPU "
@@ -326,8 +330,9 @@ String memoryPage() {
       "summary</div><table class='fixed-table'><col width=75%><col width=25%>";
 
   page += numberToHTMLTr("Total memory usage (malloc + JSC)",
-                         mallocInfo.arena + jscMemoryStat.stackBytes +
-                             jscMemoryStat.JITBytes + mainHeap.capacity());
+                         mallocInfo.usmblks + mallocInfo.uordblks +
+                             jscMemoryStat.stackBytes + jscMemoryStat.JITBytes +
+                             mainHeap.capacity());
 
   struct stat processInfo;
   if (!stat(String::format("/proc/%u/as", getpid()).latin1().data(),
@@ -389,4 +394,6 @@ String memoryPage() {
   page += "</body></html>";
   return page;
 }
-}
+
+}  // namespace WebKit
+}  // namespace BlackBerry

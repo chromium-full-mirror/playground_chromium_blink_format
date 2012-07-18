@@ -166,13 +166,6 @@ bool NetworkManager::startJob(
 
   m_jobs.append(networkJob);
 
-  if (url.protocolIs("about")) {
-    // If the protocol matches "about", loadAboutURL should recognize and handle
-    // it.
-    networkJob->loadAboutURL();
-    return true;
-  }
-
   int result = networkJob->streamOpen();
   if (result)
     return false;

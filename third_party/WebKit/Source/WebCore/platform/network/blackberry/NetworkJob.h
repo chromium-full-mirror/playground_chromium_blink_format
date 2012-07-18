@@ -61,7 +61,6 @@ class NetworkJob : public BlackBerry::Platform::FilterStream {
   bool isRunning() const { return m_isRunning; }
 #endif
   bool isCancelled() const { return m_cancelled; }
-  void loadAboutURL();
   int cancelJob();
   bool isDeferringLoading() const { return m_deferLoadingCount > 0; }
   void updateDeferLoadingCount(int delta);
@@ -124,11 +123,7 @@ class NetworkJob : public BlackBerry::Platform::FilterStream {
   void sendResponseIfNeeded();
   void sendMultipartResponseIfNeeded();
 
-  void fireLoadAboutTimer(Timer<NetworkJob>*) { handleAbout(); }
-
   void fireDeleteJobTimer(Timer<NetworkJob>*);
-
-  void handleAbout();
 
   bool handleFTPHeader(const String& header);
 
@@ -153,7 +148,6 @@ class NetworkJob : public BlackBerry::Platform::FilterStream {
   String m_pageGroupName;
   RefPtr<ResourceHandle> m_handle;
   ResourceResponse m_response;
-  Timer<NetworkJob> m_loadAboutTimer;
   OwnPtr<ResourceResponse> m_multipartResponse;
   Timer<NetworkJob> m_deleteJobTimer;
   String m_contentType;
@@ -161,7 +155,6 @@ class NetworkJob : public BlackBerry::Platform::FilterStream {
   String m_contentDisposition;
   BlackBerry::Platform::NetworkStreamFactory* m_streamFactory;
   bool m_isFile;
-  bool m_isAbout;
   bool m_isFTP;
   bool m_isFTPDir;
 #ifndef NDEBUG
