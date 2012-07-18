@@ -2040,7 +2040,7 @@ PassRefPtr<RenderStyle> StyleResolver::styleForKeyframe(
   loadPendingResources();
 
   // Add all the animating properties to the keyframe.
-  if (StylePropertySet* styleDeclaration = keyframe->properties()) {
+  if (const StylePropertySet* styleDeclaration = keyframe->properties()) {
     unsigned propertyCount = styleDeclaration->propertyCount();
     for (unsigned i = 0; i < propertyCount; ++i) {
       CSSPropertyID property = styleDeclaration->propertyAt(i).id();
