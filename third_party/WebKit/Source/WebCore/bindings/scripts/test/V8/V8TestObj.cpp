@@ -1208,6 +1208,14 @@ static v8::Handle<v8::Value> hashAttrGetter(v8::Local<v8::String> name,
   return v8String(imp->hash(), info.GetIsolate());
 }
 
+static v8::Handle<v8::Value> replaceableAttributeAttrGetter(
+    v8::Local<v8::String> name,
+    const v8::AccessorInfo& info) {
+  INC_STATS("DOM.TestObj.replaceableAttribute._get");
+  TestObj* imp = V8TestObj::toNative(info.Holder());
+  return v8Integer(imp->replaceableAttribute(), info.GetIsolate());
+}
+
 static v8::Handle<v8::Value> TestObjConstructorGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
@@ -1216,6 +1224,13 @@ static v8::Handle<v8::Value> TestObjConstructorGetter(
   ASSERT(data->IsExternal() || data->IsNumber());
   WrapperTypeInfo* type = WrapperTypeInfo::unwrap(data);
   return v8::Handle<v8::Value>();
+}
+
+static void TestObjReplaceableAttrSetter(v8::Local<v8::String> name,
+                                         v8::Local<v8::Value> value,
+                                         const v8::AccessorInfo& info) {
+  INC_STATS("DOM.TestObj.replaceable._set");
+  info.This()->ForceSet(name, value);
 }
 
 static v8::Handle<v8::Value> voidMethodCallback(const v8::Arguments& args) {
@@ -2413,21 +2428,24 @@ static const BatchedAttribute TestObjAttrs[] = {
 #endif  // ENABLE(Condition1) || ENABLE(Condition2)
 #if ENABLE(Condition1)
     // Attribute 'conditionalAttr4' (Type: 'attribute' ExtAttr: 'Conditional')
-    {"conditionalAttr4", TestObjV8Internal::TestObjConstructorGetter, 0,
-     &V8TestObjectA::info, static_cast<v8::AccessControl>(v8::DEFAULT),
-     static_cast<v8::PropertyAttribute>(v8::ReadOnly), 0 /* on instance */},
+    {"conditionalAttr4", TestObjV8Internal::TestObjConstructorGetter,
+     TestObjV8Internal::TestObjReplaceableAttrSetter, &V8TestObjectA::info,
+     static_cast<v8::AccessControl>(v8::DEFAULT),
+     static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
 #endif  // ENABLE(Condition1)
 #if ENABLE(Condition1) && ENABLE(Condition2)
     // Attribute 'conditionalAttr5' (Type: 'attribute' ExtAttr: 'Conditional')
-    {"conditionalAttr5", TestObjV8Internal::TestObjConstructorGetter, 0,
-     &V8TestObjectB::info, static_cast<v8::AccessControl>(v8::DEFAULT),
-     static_cast<v8::PropertyAttribute>(v8::ReadOnly), 0 /* on instance */},
+    {"conditionalAttr5", TestObjV8Internal::TestObjConstructorGetter,
+     TestObjV8Internal::TestObjReplaceableAttrSetter, &V8TestObjectB::info,
+     static_cast<v8::AccessControl>(v8::DEFAULT),
+     static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
 #endif  // ENABLE(Condition1) && ENABLE(Condition2)
 #if ENABLE(Condition1) || ENABLE(Condition2)
     // Attribute 'conditionalAttr6' (Type: 'attribute' ExtAttr: 'Conditional')
-    {"conditionalAttr6", TestObjV8Internal::TestObjConstructorGetter, 0,
-     &V8TestObjectC::info, static_cast<v8::AccessControl>(v8::DEFAULT),
-     static_cast<v8::PropertyAttribute>(v8::ReadOnly), 0 /* on instance */},
+    {"conditionalAttr6", TestObjV8Internal::TestObjConstructorGetter,
+     TestObjV8Internal::TestObjReplaceableAttrSetter, &V8TestObjectC::info,
+     static_cast<v8::AccessControl>(v8::DEFAULT),
+     static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
 #endif  // ENABLE(Condition1) || ENABLE(Condition2)
     // Attribute 'cachedAttribute1' (Type: 'readonly attribute' ExtAttr:
     // 'CachedAttribute')
@@ -2484,6 +2502,12 @@ static const BatchedAttribute TestObjAttrs[] = {
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
     // Attribute 'hash' (Type: 'readonly attribute' ExtAttr: '')
     {"hash", TestObjV8Internal::hashAttrGetter, 0, 0 /* no data */,
+     static_cast<v8::AccessControl>(v8::DEFAULT),
+     static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
+    // Attribute 'replaceableAttribute' (Type: 'attribute' ExtAttr:
+    // 'Replaceable')
+    {"replaceableAttribute", TestObjV8Internal::replaceableAttributeAttrGetter,
+     TestObjV8Internal::TestObjReplaceableAttrSetter, 0 /* no data */,
      static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
 };

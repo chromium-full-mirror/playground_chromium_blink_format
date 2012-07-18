@@ -143,6 +143,7 @@ class WebDOMTestObj : public WebDOMObject {
   int id() const;
   void setId(int);
   WebDOMString hash() const;
+  int replaceableAttribute() const;
 
   void voidMethod();
   void voidMethodWithArgs(int intArg,
