@@ -30,6 +30,7 @@
 
 #include "config.h"
 
+#include "MockWebKitPlatformSupport.h"
 #include "TestShell.h"
 #include "WebCompositor.h"
 #include "webkit/support/webkit_support.h"
@@ -77,7 +78,9 @@ static const char optionWebCoreLogChannels[] = "--webcore-log-channels=";
 
 class WebKitSupportTestEnvironment {
  public:
-  WebKitSupportTestEnvironment() { webkit_support::SetUpTestEnvironment(); }
+  WebKitSupportTestEnvironment() {
+    webkit_support::SetUpTestEnvironment(MockWebKitPlatformSupport::create());
+  }
   ~WebKitSupportTestEnvironment() { webkit_support::TearDownTestEnvironment(); }
 };
 
