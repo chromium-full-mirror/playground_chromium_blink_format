@@ -253,7 +253,7 @@ LayoutSize RenderTableCell::offsetFromContainer(
   LayoutSize offset =
       RenderBlock::offsetFromContainer(o, point, offsetDependsOnPoint);
   if (parent())
-    offset.expand(-parentBox()->x(), -parentBox()->y());
+    offset -= parentBox()->locationOffset();
 
   return offset;
 }

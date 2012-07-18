@@ -2753,7 +2753,7 @@ void RenderBlock::layoutBlockChild(RenderBox* child,
 
   // Cache our old rect so that we can dirty the proper repaint rects if the
   // child moves.
-  LayoutRect oldRect(child->x(), child->y(), child->width(), child->height());
+  LayoutRect oldRect = child->frameRect();
   LayoutUnit oldLogicalTop = logicalTopForChild(child);
 
 #if !ASSERT_DISABLED
@@ -2864,7 +2864,7 @@ void RenderBlock::layoutBlockChild(RenderBox* child,
         max(maxFloatLogicalBottom,
             addOverhangingFloats(toRenderBlock(child), !childNeededLayout));
 
-  LayoutSize childOffset(child->x() - oldRect.x(), child->y() - oldRect.y());
+  LayoutSize childOffset = child->location() - oldRect.location();
   if (childOffset.width() || childOffset.height()) {
     view()->addLayoutDelta(childOffset);
 
@@ -4587,8 +4587,7 @@ bool RenderBlock::positionNewFloats() {
                                             ? marginStartForChild(childBox)
                                             : marginEndForChild(childBox);
 
-    LayoutRect oldRect(childBox->x(), childBox->y(), childBox->width(),
-                       childBox->height());
+    LayoutRect oldRect = childBox->frameRect();
 
     if (childBox->style()->clear() & CLEFT)
       logicalTop =
