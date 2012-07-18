@@ -498,19 +498,7 @@ static bool calculateDrawTransformsInternal(
   //    where the bounds
   //    of the layer map to [bounds.width(), bounds.height()].
   //
-  // 3. The value of layer->position() is actually the position of the anchor
-  // point with respect to the position
-  //    of the layer's origin. That is:
-  //        layer->position() = positionOfLayerOrigin + anchorPoint (in pixel
-  //        units)
-  //
-  //    Or, equivalently,
-  //        positionOfLayerOrigin.x =  layer->position.x - (layer->anchorPoint.x
-  //        * bounds.width)
-  //        positionOfLayerOrigin.y =  layer->position.y - (layer->anchorPoint.y
-  //        * bounds.height)
-  //
-  // 4. Definition of various transforms used:
+  // 3. Definition of various transforms used:
   //        M[parent] is the parent matrix, with respect to the nearest render
   //        surface, passed down recursively.
   //        M[root] is the full hierarchy, with respect to the root, passed down
@@ -529,8 +517,6 @@ static bool calculateDrawTransformsInternal(
   //
   //    Some shortcuts and substitutions are used in the code to reduce matrix
   //    multiplications:
-  //        Translating by the value of layer->position(), Tr[layer->position()]
-  //        = Tr[origin] * Tr[origin2anchor]
   //        Tr[anchor2center] = Tr[origin2anchor].inverse() * Tr[origin2center]
   //
   //    Some composite transforms can help in understanding the sequence of
@@ -544,7 +530,7 @@ static bool calculateDrawTransformsInternal(
   //    sublayer transform is
   //    applied about the center of the layer.
   //
-  // 5. When a layer (or render surface) is drawn, it is drawn into a "target
+  // 4. When a layer (or render surface) is drawn, it is drawn into a "target
   // render surface". Therefore the draw
   //    transform does not necessarily transform from screen space to local
   //    layer space. Instead, the draw transform
@@ -611,17 +597,17 @@ static bool calculateDrawTransformsInternal(
   //
   // The replica draw transform is:
   //        M[replicaDraw] = M[surfaceOrigin] * S[contentsScale] *
-  //        Tr[replica->position()] * Tr[replica] * Tr[anchor2center] *
-  //        S[contentsScale].inverse()
+  //        Tr[replica->position() + replica->anchor()] * Tr[replica] *
+  //        Tr[anchor2center] * S[contentsScale].inverse()
   //                       = M[owningLayer->draw] * Tr[origin2center].inverse()
-  //                       * S[contentsScale] * Tr[replica->position()] *
-  //                       Tr[replica] * Tr[anchor2clippedCenter] *
-  //                       S[contentsScale].inverse()
+  //                       * S[contentsScale] * Tr[replica->position() +
+  //                       replica->anchor()] * Tr[replica] *
+  //                       Tr[anchor2clippedCenter] * S[contentsScale].inverse()
   //
   // The replica origin transform to its target surface origin is:
   //        M[replicaOrigin] = S[contentsScale] * M[surfaceOrigin] *
-  //        Tr[replica->position()] * Tr[replica] * Tr[origin2anchor].inverse()
-  //        * S[contentsScale].invers()
+  //        Tr[replica->position() + replica->anchor()] * Tr[replica] *
+  //        Tr[origin2anchor].inverse() * S[contentsScale].invers()
   //
   // The replica origin transform to the root (screen space) origin is:
   //        M[replica2root] = M[surface2root] * Tr[replica->position()] *
@@ -647,14 +633,15 @@ static bool calculateDrawTransformsInternal(
   float centerOffsetY = (0.5 - anchorPoint.y()) * bounds.height();
 
   WebTransformationMatrix layerLocalTransform;
-  // LT = Tr[origin] * S[pageScaleDelta]
+  // LT = S[pageScaleDelta]
   layerLocalTransform.scale(layer->pageScaleDelta());
-  // LT = Tr[origin] * S[pageScaleDelta] * Tr[origin2anchor]
-  layerLocalTransform.translate3d(position.x(), position.y(),
-                                  layer->anchorPointZ());
-  // LT = Tr[origin] * S[pageScaleDelta] * Tr[origin2anchor] * M[layer]
+  // LT = S[pageScaleDelta] * Tr[origin] * Tr[origin2anchor]
+  layerLocalTransform.translate3d(
+      position.x() + anchorPoint.x() * bounds.width(),
+      position.y() + anchorPoint.y() * bounds.height(), layer->anchorPointZ());
+  // LT = S[pageScaleDelta] * Tr[origin] * Tr[origin2anchor] * M[layer]
   layerLocalTransform.multiply(layer->transform());
-  // LT = Tr[origin] * S[pageScaleDelta] * Tr[origin2anchor] * M[layer] *
+  // LT = S[pageScaleDelta] * Tr[origin] * Tr[origin2anchor] * M[layer] *
   // Tr[anchor2center]
   layerLocalTransform.translate3d(centerOffsetX, centerOffsetY,
                                   -layer->anchorPointZ());
@@ -972,14 +959,19 @@ static bool calculateDrawTransformsInternal(
           renderSurface->originTransform();
 
       replicaDrawTransform.scale(contentsScale);
-      replicaDrawTransform.translate(layer->replicaLayer()->position().x(),
-                                     layer->replicaLayer()->position().y());
+      replicaDrawTransform.translate(
+          layer->replicaLayer()->position().x() +
+              layer->replicaLayer()->anchorPoint().x() * bounds.width(),
+          layer->replicaLayer()->position().y() +
+              layer->replicaLayer()->anchorPoint().y() * bounds.height());
       replicaDrawTransform.multiply(layer->replicaLayer()->transform());
       FloatPoint layerSpaceSurfaceCenter = surfaceCenter;
       layerSpaceSurfaceCenter.scale(1 / contentsScale, 1 / contentsScale);
       replicaDrawTransform.translate(
-          layerSpaceSurfaceCenter.x() - anchorPoint.x() * bounds.width(),
-          layerSpaceSurfaceCenter.y() - anchorPoint.y() * bounds.height());
+          layerSpaceSurfaceCenter.x() -
+              layer->replicaLayer()->anchorPoint().x() * bounds.width(),
+          layerSpaceSurfaceCenter.y() -
+              layer->replicaLayer()->anchorPoint().y() * bounds.height());
       replicaDrawTransform.scale(1 / contentsScale);
 
       renderSurface->setReplicaDrawTransform(replicaDrawTransform);
@@ -987,13 +979,15 @@ static bool calculateDrawTransformsInternal(
       WebTransformationMatrix surfaceOriginToReplicaOriginTransform;
       surfaceOriginToReplicaOriginTransform.scale(contentsScale);
       surfaceOriginToReplicaOriginTransform.translate(
-          layer->replicaLayer()->position().x(),
-          layer->replicaLayer()->position().y());
+          layer->replicaLayer()->position().x() +
+              layer->replicaLayer()->anchorPoint().x() * bounds.width(),
+          layer->replicaLayer()->position().y() +
+              layer->replicaLayer()->anchorPoint().y() * bounds.height());
       surfaceOriginToReplicaOriginTransform.multiply(
           layer->replicaLayer()->transform());
       surfaceOriginToReplicaOriginTransform.translate(
-          -anchorPoint.x() * bounds.width(),
-          -anchorPoint.y() * bounds.height());
+          -layer->replicaLayer()->anchorPoint().x() * bounds.width(),
+          -layer->replicaLayer()->anchorPoint().y() * bounds.height());
       surfaceOriginToReplicaOriginTransform.scale(1 / contentsScale);
 
       // Compute the replica's "originTransform" that maps from the replica's

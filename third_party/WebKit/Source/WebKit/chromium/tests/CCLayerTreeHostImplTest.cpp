@@ -145,6 +145,8 @@ class CCLayerTreeHostImplTest : public testing::Test,
     root->setScrollable(true);
     root->setScrollPosition(IntPoint(0, 0));
     root->setMaxScrollPosition(contentSize);
+    root->setBounds(contentSize);
+    root->setContentBounds(contentSize);
     OwnPtr<CCLayerImpl> contents = CCLayerImpl::create(2);
     contents->setDrawsContent(true);
     contents->setBounds(contentSize);
@@ -907,7 +909,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollNonCompositedRoot) {
 TEST_F(CCLayerTreeHostImplTest, scrollChildCallsCommitAndRedraw) {
   IntSize surfaceSize(10, 10);
   OwnPtr<CCLayerImpl> root = CCLayerImpl::create(1);
-  root->addChild(createScrollableLayer(2, FloatPoint(5, 5), surfaceSize));
+  root->addChild(createScrollableLayer(2, FloatPoint(0, 0), surfaceSize));
   m_hostImpl->setRootLayer(root.release());
   m_hostImpl->setViewportSize(surfaceSize);
   initializeLayerRendererAndDrawFrame();
@@ -924,7 +926,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollChildCallsCommitAndRedraw) {
 TEST_F(CCLayerTreeHostImplTest, scrollMissesChild) {
   IntSize surfaceSize(10, 10);
   OwnPtr<CCLayerImpl> root = CCLayerImpl::create(1);
-  root->addChild(createScrollableLayer(2, FloatPoint(5, 5), surfaceSize));
+  root->addChild(createScrollableLayer(2, FloatPoint(0, 0), surfaceSize));
   m_hostImpl->setRootLayer(root.release());
   m_hostImpl->setViewportSize(surfaceSize);
   initializeLayerRendererAndDrawFrame();
@@ -942,7 +944,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollMissesBackfacingChild) {
   IntSize surfaceSize(10, 10);
   OwnPtr<CCLayerImpl> root = CCLayerImpl::create(1);
   OwnPtr<CCLayerImpl> child =
-      createScrollableLayer(2, FloatPoint(5, 5), surfaceSize);
+      createScrollableLayer(2, FloatPoint(0, 0), surfaceSize);
   m_hostImpl->setViewportSize(surfaceSize);
 
   WebTransformationMatrix matrix;
@@ -967,12 +969,12 @@ TEST_F(CCLayerTreeHostImplTest, scrollMissesBackfacingChild) {
 TEST_F(CCLayerTreeHostImplTest, scrollBlockedByContentLayer) {
   IntSize surfaceSize(10, 10);
   OwnPtr<CCLayerImpl> contentLayer =
-      createScrollableLayer(1, FloatPoint(5, 5), surfaceSize);
+      createScrollableLayer(1, FloatPoint(0, 0), surfaceSize);
   contentLayer->setShouldScrollOnMainThread(true);
   contentLayer->setScrollable(false);
 
   OwnPtr<CCLayerImpl> scrollLayer =
-      createScrollableLayer(2, FloatPoint(5, 5), surfaceSize);
+      createScrollableLayer(2, FloatPoint(0, 0), surfaceSize);
   scrollLayer->addChild(contentLayer.release());
 
   m_hostImpl->setRootLayer(scrollLayer.release());
@@ -990,7 +992,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollRootAndChangePageScaleOnMainThread) {
   IntSize surfaceSize(10, 10);
   float pageScale = 2;
   OwnPtr<CCLayerImpl> root =
-      createScrollableLayer(1, FloatPoint(5, 5), surfaceSize);
+      createScrollableLayer(1, FloatPoint(0, 0), surfaceSize);
   m_hostImpl->setRootLayer(root.release());
   m_hostImpl->setViewportSize(surfaceSize);
   initializeLayerRendererAndDrawFrame();
@@ -1025,7 +1027,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollRootAndChangePageScaleOnImplThread) {
   IntSize surfaceSize(10, 10);
   float pageScale = 2;
   OwnPtr<CCLayerImpl> root =
-      createScrollableLayer(1, FloatPoint(5, 5), surfaceSize);
+      createScrollableLayer(1, FloatPoint(0, 0), surfaceSize);
   m_hostImpl->setRootLayer(root.release());
   m_hostImpl->setViewportSize(surfaceSize);
   m_hostImpl->setPageScaleFactorAndLimits(1, 1, pageScale);
@@ -1068,7 +1070,7 @@ TEST_F(CCLayerTreeHostImplTest, pageScaleDeltaAppliedToRootScrollLayerOnly) {
   CCLayerImpl* child = root->children()[0].get();
 
   OwnPtr<CCLayerImpl> scrollableChild =
-      createScrollableLayer(3, FloatPoint(5, 5), surfaceSize);
+      createScrollableLayer(3, FloatPoint(0, 0), surfaceSize);
   child->addChild(scrollableChild.release());
   CCLayerImpl* grandChild = child->children()[0].get();
 
@@ -1092,6 +1094,8 @@ TEST_F(CCLayerTreeHostImplTest, pageScaleDeltaAppliedToRootScrollLayerOnly) {
 
   WebTransformationMatrix pageScaleTransform;
   pageScaleTransform.scale(newPageScale);
+  pageScaleTransform.translate(0.5 * surfaceSize.width(),
+                               0.5 * surfaceSize.height());
   EXPECT_EQ(root->drawTransform(), pageScaleTransform);
   EXPECT_EQ(child->drawTransform(), pageScaleTransform);
   EXPECT_EQ(grandChild->drawTransform(), pageScaleTransform);
@@ -1104,7 +1108,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollChildAndChangePageScaleOnMainThread) {
   root->setScrollable(true);
   int scrollLayerId = 2;
   root->addChild(
-      createScrollableLayer(scrollLayerId, FloatPoint(5, 5), surfaceSize));
+      createScrollableLayer(scrollLayerId, FloatPoint(0, 0), surfaceSize));
   m_hostImpl->setRootLayer(root.release());
   m_hostImpl->setViewportSize(surfaceSize);
   initializeLayerRendererAndDrawFrame();
@@ -1142,14 +1146,14 @@ TEST_F(CCLayerTreeHostImplTest, scrollChildBeyondLimit) {
   // scroll.
   IntSize surfaceSize(10, 10);
   OwnPtr<CCLayerImpl> root =
-      createScrollableLayer(1, FloatPoint(5, 5), surfaceSize);
+      createScrollableLayer(1, FloatPoint(0, 0), surfaceSize);
 
   OwnPtr<CCLayerImpl> grandChild =
-      createScrollableLayer(3, FloatPoint(5, 5), surfaceSize);
+      createScrollableLayer(3, FloatPoint(0, 0), surfaceSize);
   grandChild->setScrollPosition(IntPoint(0, 5));
 
   OwnPtr<CCLayerImpl> child =
-      createScrollableLayer(2, FloatPoint(5, 5), surfaceSize);
+      createScrollableLayer(2, FloatPoint(0, 0), surfaceSize);
   child->setScrollPosition(IntPoint(3, 0));
   child->addChild(grandChild.release());
 
@@ -1182,9 +1186,9 @@ TEST_F(CCLayerTreeHostImplTest, scrollEventBubbling) {
   // should be applied to one of its ancestors if possible.
   IntSize surfaceSize(10, 10);
   OwnPtr<CCLayerImpl> root =
-      createScrollableLayer(1, FloatPoint(5, 5), surfaceSize);
+      createScrollableLayer(1, FloatPoint(0, 0), surfaceSize);
   OwnPtr<CCLayerImpl> child =
-      createScrollableLayer(2, FloatPoint(5, 5), surfaceSize);
+      createScrollableLayer(2, FloatPoint(0, 0), surfaceSize);
 
   child->setScrollable(false);
   root->addChild(child.release());
@@ -1212,7 +1216,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollEventBubbling) {
 TEST_F(CCLayerTreeHostImplTest, scrollBeforeRedraw) {
   IntSize surfaceSize(10, 10);
   m_hostImpl->setRootLayer(
-      createScrollableLayer(1, FloatPoint(5, 5), surfaceSize));
+      createScrollableLayer(1, FloatPoint(0, 0), surfaceSize));
   m_hostImpl->setViewportSize(surfaceSize);
 
   // Draw one frame and then immediately rebuild the layer tree to mimic a tree
@@ -1220,7 +1224,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollBeforeRedraw) {
   initializeLayerRendererAndDrawFrame();
   m_hostImpl->detachLayerTree();
   m_hostImpl->setRootLayer(
-      createScrollableLayer(2, FloatPoint(5, 5), surfaceSize));
+      createScrollableLayer(2, FloatPoint(0, 0), surfaceSize));
 
   // Scrolling should still work even though we did not draw yet.
   EXPECT_EQ(

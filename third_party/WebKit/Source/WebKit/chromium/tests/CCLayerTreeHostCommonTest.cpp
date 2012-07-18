@@ -206,14 +206,6 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForNoOpLayer) {
 }
 
 TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
-  // NOTE CAREFULLY:
-  // LayerChromium::position is actually the sum of anchorPoint (in pixel space)
-  // and actual position. Because of this, the
-  // value of LayerChromium::position() changes if the anchor changes, even
-  // though the layer is not actually located in a
-  // different position. When we initialize layers for testing here, we need to
-  // initialize that unintutive position value.
-
   WebTransformationMatrix identityMatrix;
   RefPtr<LayerChromium> layer = LayerChromium::create();
   layer->createRenderSurface();
@@ -247,19 +239,19 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
   // Case 3: The anchor point by itself (without a layer transform) should have
   // no effect on the transforms.
   setLayerPropertiesForTesting(layer.get(), identityMatrix, identityMatrix,
-                               FloatPoint(0.25f, 0.25f), FloatPoint(2.5f, 3.0f),
+                               FloatPoint(0.25f, 0.25f), FloatPoint(0.0f, 0.0f),
                                IntSize(10, 12), false);
   executeCalculateDrawTransformsAndVisibility(layer.get());
   EXPECT_TRANSFORMATION_MATRIX_EQ(translationToCenter, layer->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix,
                                   layer->screenSpaceTransform());
 
-  // Case 4: A change in "actual" position affects both the draw transform and
+  // Case 4: A change in actual position affects both the draw transform and
   // screen space transform.
   WebTransformationMatrix positionTransform;
   positionTransform.translate(0.0, 1.2);
   setLayerPropertiesForTesting(layer.get(), identityMatrix, identityMatrix,
-                               FloatPoint(0.25f, 0.25f), FloatPoint(2.5f, 4.2f),
+                               FloatPoint(0.25f, 0.25f), FloatPoint(0.0f, 1.2f),
                                IntSize(10, 12), false);
   executeCalculateDrawTransformsAndVisibility(layer.get());
   EXPECT_TRANSFORMATION_MATRIX_EQ(positionTransform * translationToCenter,
@@ -288,7 +280,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
   WebTransformationMatrix expectedResult =
       translationToAnchor * layerTransform * translationToAnchor.inverse();
   setLayerPropertiesForTesting(layer.get(), layerTransform, identityMatrix,
-                               FloatPoint(0.5f, 0.0f), FloatPoint(5.0f, 0.0f),
+                               FloatPoint(0.5f, 0.0f), FloatPoint(0.0f, 0.0f),
                                IntSize(10, 12), false);
   executeCalculateDrawTransformsAndVisibility(layer.get());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedResult * translationToCenter,
@@ -303,7 +295,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
   expectedResult = positionTransform * translationToAnchor * layerTransform *
                    translationToAnchor.inverse();
   setLayerPropertiesForTesting(layer.get(), layerTransform, identityMatrix,
-                               FloatPoint(0.5f, 0.0f), FloatPoint(5.0f, 1.2f),
+                               FloatPoint(0.5f, 0.0f), FloatPoint(0.0f, 1.2f),
                                IntSize(10, 12), false);
   executeCalculateDrawTransformsAndVisibility(layer.get());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedResult * translationToCenter,
@@ -327,7 +319,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
   childTranslationToCenter.translate(8.0, 9.0);
   grandChildTranslationToCenter.translate(38.0, 39.0);
   setLayerPropertiesForTesting(parent.get(), identityMatrix, identityMatrix,
-                               FloatPoint(0.25f, 0.25f), FloatPoint(2.5f, 3.0f),
+                               FloatPoint(0.25f, 0.25f), FloatPoint(0.0f, 0.0f),
                                IntSize(10, 12), false);
   setLayerPropertiesForTesting(child.get(), identityMatrix, identityMatrix,
                                FloatPoint(0.0f, 0.0f), FloatPoint(0.0f, 0.0f),
@@ -349,7 +341,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
   WebTransformationMatrix parentPositionTransform;
   parentPositionTransform.translate(0.0, 1.2);
   setLayerPropertiesForTesting(parent.get(), identityMatrix, identityMatrix,
-                               FloatPoint(0.25f, 0.25f), FloatPoint(2.5f, 4.2f),
+                               FloatPoint(0.25f, 0.25f), FloatPoint(0.0f, 1.2f),
                                IntSize(10, 12), false);
   setLayerPropertiesForTesting(child.get(), identityMatrix, identityMatrix,
                                FloatPoint(0.0f, 0.0f), FloatPoint(0.0f, 0.0f),
@@ -379,7 +371,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
       parentTranslationToAnchor.inverse();
   setLayerPropertiesForTesting(parent.get(), parentLayerTransform,
                                identityMatrix, FloatPoint(0.25f, 0.25f),
-                               FloatPoint(2.5f, 3.0f), IntSize(10, 12), false);
+                               FloatPoint(0.0f, 0.0f), IntSize(10, 12), false);
   setLayerPropertiesForTesting(child.get(), identityMatrix, identityMatrix,
                                FloatPoint(0.0f, 0.0f), FloatPoint(0.0f, 0.0f),
                                IntSize(16, 18), false);
@@ -418,7 +410,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
       remove3DComponentOfMatrix(parentCompositeTransform);
   setLayerPropertiesForTesting(parent.get(), parentLayerTransform,
                                parentSublayerMatrix, FloatPoint(0.25f, 0.25f),
-                               FloatPoint(2.5f, 3.0f), IntSize(10, 12), false);
+                               FloatPoint(0.0f, 0.0f), IntSize(10, 12), false);
   setLayerPropertiesForTesting(child.get(), identityMatrix, identityMatrix,
                                FloatPoint(0.0f, 0.0f), FloatPoint(0.0f, 0.0f),
                                IntSize(16, 18), false);
@@ -442,7 +434,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
   //
   setLayerPropertiesForTesting(parent.get(), parentLayerTransform,
                                parentSublayerMatrix, FloatPoint(0.25f, 0.25f),
-                               FloatPoint(2.5f, 3.0f), IntSize(10, 12), false);
+                               FloatPoint(0.0f, 0.0f), IntSize(10, 12), false);
   setLayerPropertiesForTesting(child.get(), identityMatrix, identityMatrix,
                                FloatPoint(0.0f, 0.0f), FloatPoint(0.0f, 0.0f),
                                IntSize(16, 18), true);
@@ -495,7 +487,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleRenderSurface) {
 
   setLayerPropertiesForTesting(parent.get(), parentLayerTransform,
                                parentSublayerMatrix, FloatPoint(0.25f, 0.25f),
-                               FloatPoint(2.5f, 3.0f), IntSize(10, 12), false);
+                               FloatPoint(0.0f, 0.0f), IntSize(10, 12), false);
   setLayerPropertiesForTesting(child.get(), identityMatrix, identityMatrix,
                                FloatPoint(0.0f, 0.0f), FloatPoint(0.0f, 0.0f),
                                IntSize(16, 18), false);
@@ -1288,7 +1280,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForReplica) {
 
   setLayerPropertiesForTesting(parent.get(), parentLayerTransform,
                                parentSublayerMatrix, FloatPoint(0.25f, 0.25f),
-                               FloatPoint(2.5f, 3.0f), IntSize(10, 12), false);
+                               FloatPoint(0.0f, 0.0f), IntSize(10, 12), false);
   setLayerPropertiesForTesting(child.get(), identityMatrix, identityMatrix,
                                FloatPoint(0.0f, 0.0f), FloatPoint(0.0f, 0.0f),
                                IntSize(16, 18), false);
@@ -1356,7 +1348,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForRenderSurfaceHierarchy) {
   renderSurface1->setOpacity(0.5f);
   renderSurface2->setOpacity(0.33f);
 
-  // All layers in the tree are initialized with an anchor at 2.5 and a size of
+  // All layers in the tree are initialized with an anchor at .25 and a size of
   // (10,10).
   // matrix "A" is the composite layer transform used in all layers, centered
   // about the anchor point
@@ -1387,38 +1379,38 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForRenderSurfaceHierarchy) {
                               translationToAnchor.inverse();
 
   setLayerPropertiesForTesting(parent.get(), layerTransform, sublayerTransform,
-                               FloatPoint(0.25f, 0.0f), FloatPoint(2.5f, 0.0f),
+                               FloatPoint(0.25f, 0.0f), FloatPoint(0.0f, 0.0f),
                                IntSize(10, 10), false);
   setLayerPropertiesForTesting(renderSurface1.get(), layerTransform,
                                sublayerTransform, FloatPoint(0.25f, 0.0f),
-                               FloatPoint(2.5f, 0.0f), IntSize(10, 10), false);
+                               FloatPoint(0.0f, 0.0f), IntSize(10, 10), false);
   setLayerPropertiesForTesting(renderSurface2.get(), layerTransform,
                                sublayerTransform, FloatPoint(0.25f, 0.0f),
-                               FloatPoint(2.5f, 0.0f), IntSize(10, 10), false);
+                               FloatPoint(0.0f, 0.0f), IntSize(10, 10), false);
   setLayerPropertiesForTesting(childOfRoot.get(), layerTransform,
                                sublayerTransform, FloatPoint(0.25f, 0.0f),
-                               FloatPoint(2.5f, 0.0f), IntSize(10, 10), false);
+                               FloatPoint(0.0f, 0.0f), IntSize(10, 10), false);
   setLayerPropertiesForTesting(childOfRS1.get(), layerTransform,
                                sublayerTransform, FloatPoint(0.25f, 0.0f),
-                               FloatPoint(2.5f, 0.0f), IntSize(10, 10), false);
+                               FloatPoint(0.0f, 0.0f), IntSize(10, 10), false);
   setLayerPropertiesForTesting(childOfRS2.get(), layerTransform,
                                sublayerTransform, FloatPoint(0.25f, 0.0f),
-                               FloatPoint(2.5f, 0.0f), IntSize(10, 10), false);
+                               FloatPoint(0.0f, 0.0f), IntSize(10, 10), false);
   setLayerPropertiesForTesting(grandChildOfRoot.get(), layerTransform,
                                sublayerTransform, FloatPoint(0.25f, 0.0f),
-                               FloatPoint(2.5f, 0.0f), IntSize(10, 10), false);
+                               FloatPoint(0.0f, 0.0f), IntSize(10, 10), false);
   setLayerPropertiesForTesting(grandChildOfRS1.get(), layerTransform,
                                sublayerTransform, FloatPoint(0.25f, 0.0f),
-                               FloatPoint(2.5f, 0.0f), IntSize(10, 10), false);
+                               FloatPoint(0.0f, 0.0f), IntSize(10, 10), false);
   setLayerPropertiesForTesting(grandChildOfRS2.get(), layerTransform,
                                sublayerTransform, FloatPoint(0.25f, 0.0f),
-                               FloatPoint(2.5f, 0.0f), IntSize(10, 10), false);
+                               FloatPoint(0.0f, 0.0f), IntSize(10, 10), false);
   setLayerPropertiesForTesting(replicaOfRS1.get(), replicaLayerTransform,
-                               sublayerTransform, FloatPoint(),
-                               FloatPoint(2.5f, 0.0f), IntSize(), false);
+                               sublayerTransform, FloatPoint(0.25f, 0.0f),
+                               FloatPoint(0.0f, 0.0f), IntSize(), false);
   setLayerPropertiesForTesting(replicaOfRS2.get(), replicaLayerTransform,
-                               sublayerTransform, FloatPoint(),
-                               FloatPoint(2.5f, 0.0f), IntSize(), false);
+                               sublayerTransform, FloatPoint(0.25f, 0.0f),
+                               FloatPoint(0.0f, 0.0f), IntSize(), false);
 
   executeCalculateDrawTransformsAndVisibility(parent.get());
 
