@@ -38,6 +38,7 @@
 #endif
 
 #if PLATFORM(QT)
+#include "NativeImageQt.h"
 #if HAVE(QT5)
 #include <QOpenGLContext>
 #else
@@ -364,7 +365,7 @@ void TextureMapperGL::drawRepaintCounter(
   IntRect sourceRect(IntPoint::zero(), size);
   IntRect targetRect(roundedIntPoint(targetPoint), size);
 
-  QImage image(size, QImage::Format_ARGB32_Premultiplied);
+  QImage image(size, NativeImageQt::defaultFormatForAlphaEnabledImages());
   QPainter painter(&image);
   painter.fillRect(
       sourceRect,

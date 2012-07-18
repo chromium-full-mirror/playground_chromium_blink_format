@@ -21,6 +21,9 @@
 #include "TextureMapperImageBuffer.h"
 
 #include "FilterEffectRenderer.h"
+#if PLATFORM(QT)
+#include "NativeImageQt.h"
+#endif
 
 #if USE(TEXTURE_MAPPER)
 namespace WebCore {
@@ -32,7 +35,7 @@ void BitmapTextureImageBuffer::updateContents(const void* data,
 #if PLATFORM(QT)
   QImage image(reinterpret_cast<const uchar*>(data), targetRect.width(),
                targetRect.height(), bytesPerLine,
-               QImage::Format_ARGB32_Premultiplied);
+               NativeImageQt::defaultFormatForAlphaEnabledImages());
 
   QPainter* painter = m_image->context()->platformContext();
   painter->save();

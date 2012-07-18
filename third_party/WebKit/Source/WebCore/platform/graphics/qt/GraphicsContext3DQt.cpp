@@ -30,6 +30,7 @@
 #include "HostWindow.h"
 #include "ImageBuffer.h"
 #include "ImageData.h"
+#include "NativeImageQt.h"
 #include "NotImplemented.h"
 #include "OpenGLShims.h"
 #include "QWebPageClient.h"
@@ -506,7 +507,7 @@ void GraphicsContext3D::paintToCanvas(const unsigned char* imagePixels,
                                       int canvasHeight,
                                       QPainter* context) {
   QImage image(imagePixels, imageWidth, imageHeight,
-               QImage::Format_ARGB32_Premultiplied);
+               NativeImageQt::defaultFormatForAlphaEnabledImages());
   context->save();
   context->translate(0, imageHeight);
   context->scale(1, -1);
