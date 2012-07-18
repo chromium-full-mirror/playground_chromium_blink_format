@@ -143,8 +143,8 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                             bool autoIncrement);
 
   void loadIndexes();
-  PassRefPtr<IDBKey> genAutoIncrementKey();
-  void resetAutoIncrementKeyCache() { m_autoIncrementNumber = -1; }
+  PassRefPtr<IDBKey> generateKey();
+  void updateKeyGenerator(const IDBKey*, bool checkCurrent);
 
   static void getInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBObjectStoreBackendImpl>,
@@ -193,9 +193,6 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   static void addIndexToMap(ScriptExecutionContext*,
                             PassRefPtr<IDBObjectStoreBackendImpl>,
                             PassRefPtr<IDBIndexBackendImpl>);
-  static void revertAutoIncrementKeyCache(
-      ScriptExecutionContext*,
-      PassRefPtr<IDBObjectStoreBackendImpl>);
 
   PassRefPtr<IDBBackingStore> backingStore() const {
     return m_database->backingStore();
@@ -210,7 +207,6 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
 
   typedef HashMap<String, RefPtr<IDBIndexBackendImpl>> IndexMap;
   IndexMap m_indexes;
-  int64_t m_autoIncrementNumber;
 };
 
 }  // namespace WebCore
