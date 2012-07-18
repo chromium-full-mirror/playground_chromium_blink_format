@@ -341,6 +341,14 @@ static const HashTableValue JSTestObjConstructorTableValues[] = {
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjCONST_JAVASCRIPT),
      (intptr_t)0, NoIntrinsic},
+    {"staticReadOnlyIntAttr", DontDelete | ReadOnly,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
+         jsTestObjConstructorStaticReadOnlyIntAttr),
+     (intptr_t)0, NoIntrinsic},
+    {"staticStringAttr", DontDelete,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
+         jsTestObjConstructorStaticStringAttr),
+     (intptr_t)setJSTestObjConstructorStaticStringAttr, NoIntrinsic},
     {"classMethod", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjConstructorFunctionClassMethod),
@@ -823,6 +831,31 @@ JSValue jsTestObjReadOnlyTestObjAttr(ExecState* exec,
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = toJS(exec, castedThis->globalObject(),
                         WTF::getPtr(impl->readOnlyTestObjAttr()));
+  return result;
+}
+
+JSValue jsTestObjConstructorStaticReadOnlyIntAttr(ExecState* exec,
+                                                  JSValue,
+                                                  PropertyName) {
+  ScriptExecutionContext* scriptContext =
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return jsUndefined();
+  JSC::JSValue result = jsNumber(TestObj::staticReadOnlyIntAttr(scriptContext));
+  return result;
+}
+
+JSValue jsTestObjConstructorStaticStringAttr(ExecState* exec,
+                                             JSValue,
+                                             PropertyName) {
+  ScriptExecutionContext* scriptContext =
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return jsUndefined();
+  JSC::JSValue result =
+      jsString(exec, TestObj::staticStringAttr(scriptContext));
   return result;
 }
 
@@ -1368,6 +1401,20 @@ void JSTestObj::put(JSCell* cell,
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
   lookupPut<JSTestObj, Base>(exec, propertyName, value, &JSTestObjTable,
                              thisObject, slot);
+}
+
+void setJSTestObjConstructorStaticStringAttr(ExecState* exec,
+                                             JSObject*,
+                                             JSValue value) {
+  ScriptExecutionContext* scriptContext =
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return;
+  TestObj::setStaticStringAttr(
+      scriptContext,
+      ustringToString(value.isEmpty() ? UString()
+                                      : value.toString(exec)->value(exec)));
 }
 
 void setJSTestObjShortAttr(ExecState* exec,

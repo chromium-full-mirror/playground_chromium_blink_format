@@ -346,6 +346,15 @@ JSC::JSValue jsTestObjReadOnlyStringAttr(JSC::ExecState*,
 JSC::JSValue jsTestObjReadOnlyTestObjAttr(JSC::ExecState*,
                                           JSC::JSValue,
                                           JSC::PropertyName);
+JSC::JSValue jsTestObjConstructorStaticReadOnlyIntAttr(JSC::ExecState*,
+                                                       JSC::JSValue,
+                                                       JSC::PropertyName);
+JSC::JSValue jsTestObjConstructorStaticStringAttr(JSC::ExecState*,
+                                                  JSC::JSValue,
+                                                  JSC::PropertyName);
+void setJSTestObjConstructorStaticStringAttr(JSC::ExecState*,
+                                             JSC::JSObject*,
+                                             JSC::JSValue);
 JSC::JSValue jsTestObjShortAttr(JSC::ExecState*,
                                 JSC::JSValue,
                                 JSC::PropertyName);
