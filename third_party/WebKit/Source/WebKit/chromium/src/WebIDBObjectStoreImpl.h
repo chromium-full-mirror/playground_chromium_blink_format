@@ -58,6 +58,14 @@ class WebIDBObjectStoreImpl : public WebIDBObjectStore {
            WebIDBCallbacks*,
            const WebIDBTransaction&,
            WebExceptionCode&);
+  void putWithIndexKeys(const WebSerializedScriptValue&,
+                        const WebIDBKey&,
+                        PutMode,
+                        WebIDBCallbacks*,
+                        const WebIDBTransaction&,
+                        const WebVector<WebString>& indexNames,
+                        const WebVector<WebIndexKeys>&,
+                        WebExceptionCode&);
   void deleteFunction(const WebIDBKeyRange&,
                       WebIDBCallbacks*,
                       const WebIDBTransaction&,
