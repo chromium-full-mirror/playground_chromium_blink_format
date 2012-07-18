@@ -33,6 +33,7 @@ namespace WebCore {
 class FloatRect;
 class SVGPointList;
 
+bool parseSVGNumber(UChar*& ptr, size_t length, double& number);
 bool parseNumber(const UChar*& ptr,
                  const UChar* end,
                  float& number,
