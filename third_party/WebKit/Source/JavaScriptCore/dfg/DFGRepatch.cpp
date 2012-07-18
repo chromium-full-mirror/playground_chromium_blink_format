@@ -1243,8 +1243,8 @@ static void emitPutTransitionStub(ExecState* exec,
 #else
     stubJit.setupArgumentsWithExecState(
         baseGPR, MacroAssembler::TrustedImmPtr(structure),
-        MacroAssembler::TrustedImm32(slot.cachedOffset()), valueTagGPR,
-        valueGPR);
+        MacroAssembler::TrustedImm32(slot.cachedOffset()), valueGPR,
+        valueTagGPR);
 #endif
     operationCall = stubJit.call();
     allocator.restoreUsedRegistersFromScratchBuffer(stubJit, scratchBuffer,
