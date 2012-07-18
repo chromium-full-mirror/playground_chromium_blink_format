@@ -133,6 +133,9 @@ class EAPI DumpRenderTreeSupportEfl {
   static HistoryItemChildrenVector childHistoryItems(const Ewk_History_Item*);
   static String historyItemTarget(const Ewk_History_Item*);
   static bool isTargetItem(const Ewk_History_Item*);
+  static void evaluateInWebInspector(const Evas_Object* ewkView,
+                                     long callId,
+                                     const String& script);
   static void evaluateScriptInIsolatedWorld(const Evas_Object* ewkFrame,
                                             int worldID,
                                             JSObjectRef globalObject,

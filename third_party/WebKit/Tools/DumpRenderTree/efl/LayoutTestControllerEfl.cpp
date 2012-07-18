@@ -776,15 +776,18 @@ void LayoutTestController::setAsynchronousSpellCheckingEnabled(bool) {
 }
 
 void LayoutTestController::showWebInspector() {
-  notImplemented();
+  ewk_view_web_inspector_show(browser->mainView());
+  browser->waitInspectorLoadFinished();
 }
 
 void LayoutTestController::closeWebInspector() {
-  notImplemented();
+  ewk_view_web_inspector_close(browser->mainView());
 }
 
-void LayoutTestController::evaluateInWebInspector(long, JSStringRef) {
-  notImplemented();
+void LayoutTestController::evaluateInWebInspector(long callId,
+                                                  JSStringRef script) {
+  DumpRenderTreeSupportEfl::evaluateInWebInspector(
+      browser->mainView(), callId, String(script->ustring().impl()));
 }
 
 void LayoutTestController::evaluateScriptInIsolatedWorldAndReturnValue(
