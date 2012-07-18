@@ -261,7 +261,7 @@ class LayerRendererChromium
                          FragmentShaderRGBATexFlipAlpha>
       TextureProgramFlip;
   typedef ProgramBinding<VertexShaderPosTexTransform,
-                         FragmentShaderRGBATexRectFlipAlpha>
+                         FragmentShaderRGBATexRectAlpha>
       TextureIOSurfaceProgram;
 
   // Video shaders.

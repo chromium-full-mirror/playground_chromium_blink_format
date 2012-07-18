@@ -35,21 +35,25 @@ PassOwnPtr<WebCompositorIOSurfaceQuad> WebCompositorIOSurfaceQuad::create(
     const WebCompositorSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
     const IntSize& ioSurfaceSize,
-    unsigned ioSurfaceTextureId) {
-  return adoptPtr(new WebCompositorIOSurfaceQuad(
-      sharedQuadState, quadRect, ioSurfaceSize, ioSurfaceTextureId));
+    unsigned ioSurfaceTextureId,
+    Orientation orientation) {
+  return adoptPtr(
+      new WebCompositorIOSurfaceQuad(sharedQuadState, quadRect, ioSurfaceSize,
+                                     ioSurfaceTextureId, orientation));
 }
 
 WebCompositorIOSurfaceQuad::WebCompositorIOSurfaceQuad(
     const WebCompositorSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
     const IntSize& ioSurfaceSize,
-    unsigned ioSurfaceTextureId)
+    unsigned ioSurfaceTextureId,
+    Orientation orientation)
     : WebCompositorQuad(sharedQuadState,
                         WebCompositorQuad::IOSurfaceContent,
                         quadRect),
       m_ioSurfaceSize(ioSurfaceSize),
-      m_ioSurfaceTextureId(ioSurfaceTextureId) {}
+      m_ioSurfaceTextureId(ioSurfaceTextureId),
+      m_orientation(orientation) {}
 
 const WebCompositorIOSurfaceQuad* WebCompositorIOSurfaceQuad::materialCast(
     const WebCompositorQuad* quad) {

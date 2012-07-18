@@ -112,7 +112,8 @@ void CCIOSurfaceLayerImpl::appendQuads(CCQuadCuller& quadList,
                                        bool&) {
   IntRect quadRect(IntPoint(), contentBounds());
   quadList.append(CCIOSurfaceDrawQuad::create(
-      sharedQuadState, quadRect, m_ioSurfaceSize, m_ioSurfaceTextureId));
+      sharedQuadState, quadRect, m_ioSurfaceSize, m_ioSurfaceTextureId,
+      CCIOSurfaceDrawQuad::Flipped));
 }
 
 void CCIOSurfaceLayerImpl::dumpLayerProperties(TextStream& ts,
