@@ -103,7 +103,6 @@ void MacroExpander::ungetToken(const Token& token) {
   if (!mContextStack.empty()) {
     MacroContext* context = mContextStack.back();
     context->unget();
-    assert(context->index >= 0);
     assert(context->replacements[context->index] == token);
   } else {
     assert(!mReserveToken.get());
