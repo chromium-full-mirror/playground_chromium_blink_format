@@ -89,10 +89,8 @@ class LayerRendererChromium
       const CCRenderPassList&) OVERRIDE;
   virtual bool haveCachedResourcesForRenderPassId(int id) const OVERRIDE;
 
-  virtual void beginDrawingFrame(
-      const CCRenderPass* defaultRenderPass) OVERRIDE;
-  virtual void drawRenderPass(const CCRenderPass*,
-                              const FloatRect& framebufferDamageRect) OVERRIDE;
+  virtual void drawFrame(const CCRenderPassList&,
+                         const FloatRect& rootScissorRect) OVERRIDE;
   virtual void finishDrawingFrame() OVERRIDE;
 
   virtual void drawHeadsUpDisplay(const CCScopedTexture*,
@@ -130,8 +128,6 @@ class LayerRendererChromium
     return m_contentsTextureAllocator.get();
   }
 
-  virtual void setScissorToRect(const IntRect&) OVERRIDE;
-
   virtual bool isContextLost() OVERRIDE;
 
   virtual void setVisible(bool) OVERRIDE;
@@ -162,6 +158,10 @@ class LayerRendererChromium
  private:
   static void toGLMatrix(float*, const WebKit::WebTransformationMatrix&);
 
+  void beginDrawingFrame(const CCRenderPass* rootRenderPass);
+  void drawRenderPass(const CCRenderPass*,
+                      const FloatRect& framebufferDamageRect);
+
   void drawQuad(const CCDrawQuad*);
   void drawCheckerboardQuad(const CCCheckerboardDrawQuad*);
   void drawDebugBorderQuad(const CCDebugBorderDrawQuad*);
@@ -175,6 +175,8 @@ class LayerRendererChromium
   void drawIOSurfaceQuad(const CCIOSurfaceDrawQuad*);
   void drawTileQuad(const CCTileDrawQuad*);
   void drawYUVVideoQuad(const CCYUVVideoDrawQuad*);
+
+  void setScissorToRect(const IntRect&);
 
   void setDrawFramebufferRect(const IntRect&, bool flipY);
 
