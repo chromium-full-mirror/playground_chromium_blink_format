@@ -57,7 +57,8 @@ void CCRenderPass::appendQuadsForLayer(CCLayerImpl* layer,
   CCQuadCuller quadCuller(m_quadList, layer, occlusionTracker,
                           layer->hasDebugBorders());
 
-  OwnPtr<CCSharedQuadState> sharedQuadState = layer->createSharedQuadState();
+  OwnPtr<CCSharedQuadState> sharedQuadState =
+      layer->createSharedQuadState(m_sharedQuadStateList.size());
   layer->appendDebugBorderQuad(quadCuller, sharedQuadState.get());
   layer->appendQuads(quadCuller, sharedQuadState.get(), hadMissingTiles);
   m_sharedQuadStateList.append(sharedQuadState.release());
@@ -74,7 +75,8 @@ void CCRenderPass::appendQuadsForRenderSurfaceLayer(
 
   CCRenderSurface* surface = layer->renderSurface();
 
-  OwnPtr<CCSharedQuadState> sharedQuadState = surface->createSharedQuadState();
+  OwnPtr<CCSharedQuadState> sharedQuadState =
+      surface->createSharedQuadState(m_sharedQuadStateList.size());
   bool isReplica = false;
   surface->appendQuads(quadCuller, sharedQuadState.get(), isReplica,
                        contributingRenderPass->id());
@@ -85,7 +87,7 @@ void CCRenderPass::appendQuadsForRenderSurfaceLayer(
 
   // Add replica after the surface so that it appears below the surface.
   OwnPtr<CCSharedQuadState> replicaSharedQuadState =
-      surface->createReplicaSharedQuadState();
+      surface->createReplicaSharedQuadState(m_sharedQuadStateList.size());
   isReplica = true;
   surface->appendQuads(quadCuller, replicaSharedQuadState.get(), isReplica,
                        contributingRenderPass->id());
@@ -106,7 +108,7 @@ void CCRenderPass::appendQuadsToFillScreen(
   // Manually create the quad state for the gutter quads, as the root layer
   // doesn't have any bounds and so can't generate this itself.
   OwnPtr<CCSharedQuadState> sharedQuadState =
-      rootLayer->createSharedQuadState();
+      rootLayer->createSharedQuadState(m_sharedQuadStateList.size());
   WebTransformationMatrix transformToLayerSpace =
       rootLayer->screenSpaceTransform().inverse();
   Vector<IntRect> fillRects = fillRegion.rects();

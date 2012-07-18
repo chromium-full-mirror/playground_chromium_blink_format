@@ -3199,7 +3199,7 @@ static void configureRenderPassTestData(const char* testScript,
 
   // One shared state for all quads - we don't need the correct details
   testData.sharedQuadState = CCSharedQuadState::create(
-      WebTransformationMatrix(), IntRect(), IntRect(), 1.0, true);
+      0, WebTransformationMatrix(), IntRect(), IntRect(), 1.0, true);
 
   const char* currentChar = testScript;
 

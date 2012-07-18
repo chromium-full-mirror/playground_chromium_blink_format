@@ -140,7 +140,7 @@ bool CCLayerImpl::descendantDrawsContent() {
   return false;
 }
 
-PassOwnPtr<CCSharedQuadState> CCLayerImpl::createSharedQuadState() const {
+PassOwnPtr<CCSharedQuadState> CCLayerImpl::createSharedQuadState(int id) const {
   WebTransformationMatrix quadTransformation = drawTransform();
   if (!contentBounds().isEmpty() && !bounds().isEmpty()) {
     quadTransformation.scaleNonUniform(
@@ -150,7 +150,7 @@ PassOwnPtr<CCSharedQuadState> CCLayerImpl::createSharedQuadState() const {
                                  -contentBounds().height() / 2.0);
   }
 
-  return CCSharedQuadState::create(quadTransformation, m_visibleContentRect,
+  return CCSharedQuadState::create(id, quadTransformation, m_visibleContentRect,
                                    m_scissorRect, m_drawOpacity, m_opaque);
 }
 
