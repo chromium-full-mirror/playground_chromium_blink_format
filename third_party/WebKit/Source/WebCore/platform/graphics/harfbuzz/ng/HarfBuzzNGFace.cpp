@@ -29,7 +29,7 @@
  */
 
 #include "config.h"
-#include "HarfBuzzFace.h"
+#include "HarfBuzzNGFace.h"
 
 #include "FontPlatformData.h"
 #include "hb.h"
@@ -46,16 +46,17 @@ typedef HashMap<uint64_t,
                 FaceCacheEntry,
                 WTF::IntHash<uint64_t>,
                 WTF::UnsignedWithZeroKeyHashTraits<uint64_t>>
-    HarfBuzzFaceCache;
+    HarfBuzzNGFaceCache;
 
-static HarfBuzzFaceCache* harfbuzzFaceCache() {
-  DEFINE_STATIC_LOCAL(HarfBuzzFaceCache, s_harfbuzzFaceCache, ());
+static HarfBuzzNGFaceCache* harfbuzzFaceCache() {
+  DEFINE_STATIC_LOCAL(HarfBuzzNGFaceCache, s_harfbuzzFaceCache, ());
   return &s_harfbuzzFaceCache;
 }
 
-HarfBuzzFace::HarfBuzzFace(FontPlatformData* platformData, uint64_t uniqueID)
+HarfBuzzNGFace::HarfBuzzNGFace(FontPlatformData* platformData,
+                               uint64_t uniqueID)
     : m_platformData(platformData), m_uniqueID(uniqueID) {
-  HarfBuzzFaceCache::iterator result = harfbuzzFaceCache()->find(m_uniqueID);
+  HarfBuzzNGFaceCache::iterator result = harfbuzzFaceCache()->find(m_uniqueID);
   if (result == harfbuzzFaceCache()->end()) {
     m_face = createFace();
     ASSERT(m_face);
@@ -66,8 +67,8 @@ HarfBuzzFace::HarfBuzzFace(FontPlatformData* platformData, uint64_t uniqueID)
   }
 }
 
-HarfBuzzFace::~HarfBuzzFace() {
-  HarfBuzzFaceCache::iterator result = harfbuzzFaceCache()->find(m_uniqueID);
+HarfBuzzNGFace::~HarfBuzzNGFace() {
+  HarfBuzzNGFaceCache::iterator result = harfbuzzFaceCache()->find(m_uniqueID);
   ASSERT(result != harfbuzzFaceCache()->end());
   ASSERT(result.get()->second.second > 0);
   --(result.get()->second.second);

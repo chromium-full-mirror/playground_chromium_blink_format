@@ -32,7 +32,7 @@
 #include "HarfBuzzShaper.h"
 
 #include "Font.h"
-#include "HarfBuzzFace.h"
+#include "HarfBuzzNGFace.h"
 #include "SurrogatePairAwareTextIterator.h"
 #include "TextRun.h"
 #include "hb-icu.h"
@@ -286,7 +286,7 @@ bool HarfBuzzShaper::shapeHarfBuzzRuns(GlyphBuffer* glyphBuffer) {
 
     FontPlatformData* platformData =
         const_cast<FontPlatformData*>(&currentFontData->platformData());
-    HarfBuzzFace* face = platformData->harfbuzzFace();
+    HarfBuzzNGFace* face = platformData->harfbuzzFace();
     if (!face)
       return false;
     HarfBuzzScopedPtr<hb_font_t> harfbuzzFont(face->createFont(),
