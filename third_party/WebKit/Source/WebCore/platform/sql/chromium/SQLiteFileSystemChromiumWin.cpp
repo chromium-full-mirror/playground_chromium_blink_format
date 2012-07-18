@@ -86,7 +86,8 @@ int chromiumOpen(sqlite3_vfs*,
 // syncDir - determines if the directory to which this file belongs
 //           should be synched after the file is deleted.
 int chromiumDelete(sqlite3_vfs*, const char* fileName, int) {
-  return WebKit::Platform::current()->databaseDeleteFile(String(fileName));
+  return WebKit::Platform::current()->databaseDeleteFile(String(fileName),
+                                                         false);
 }
 
 // Check the existance and status of the given file.
