@@ -100,7 +100,7 @@ StepRange MonthInputType::createStepRange(
 
   const Decimal stepBase =
       parseToNumber(element()->fastGetAttribute(minAttr),
-                    Decimal::fromDouble(DateComponents::minimumMonth()));
+                    Decimal::fromDouble(monthDefaultStepBase));
   const Decimal minimum =
       parseToNumber(element()->fastGetAttribute(minAttr),
                     Decimal::fromDouble(DateComponents::minimumMonth()));
