@@ -28,14 +28,17 @@
 #include "Download.h"
 
 #include "DataReference.h"
-#include <WebCore/ErrorsGtk.h>
+#include "DownloadSoupErrors.h"
 #include <WebCore/NotImplemented.h>
 #include <WebCore/ResourceHandleInternal.h>
 #include <gio/gio.h>
-#include <glib/gi18n-lib.h>
 #include <wtf/gobject/GOwnPtr.h>
 #include <wtf/gobject/GRefPtr.h>
 #include <wtf/text/CString.h>
+
+#if PLATFORM(GTK)
+#include <glib/gi18n-lib.h>
+#endif
 
 using namespace WebCore;
 
@@ -56,9 +59,9 @@ class DownloadClient : public ResourceHandleClient {
     m_download->didReceiveResponse(response);
 
     if (response.httpStatusCode() >= 400) {
-      downloadFailed(downloadNetworkError(
-          ResourceError(errorDomainDownload, response.httpStatusCode(),
-                        response.url().string(), response.httpStatusText())));
+      downloadFailed(platformDownloadNetworkError(response.httpStatusCode(),
+                                                  response.url().string(),
+                                                  response.httpStatusText()));
       return;
     }
 
@@ -74,11 +77,19 @@ class DownloadClient : public ResourceHandleClient {
     String destinationURI = m_download->decideDestinationWithSuggestedFilename(
         suggestedFilename.utf8().data(), overwrite);
     if (destinationURI.isEmpty()) {
-      GOwnPtr<char> errorMessage(
+#if PLATFORM(GTK)
+      GOwnPtr<char> buffer(
           g_strdup_printf(_("Cannot determine destination URI for download "
                             "with suggested filename %s"),
                           suggestedFilename.utf8().data()));
-      downloadFailed(downloadDestinationError(response, errorMessage.get()));
+      String errorMessage = String::fromUTF8(buffer.get());
+#else
+      String errorMessage = makeString(
+          "Cannot determine destination URI for download with suggested "
+          "filename ",
+          suggestedFilename);
+#endif
+      downloadFailed(platformDownloadDestinationError(response, errorMessage));
       return;
     }
 
@@ -88,7 +99,8 @@ class DownloadClient : public ResourceHandleClient {
     m_outputStream = adoptGRef(g_file_replace(
         file.get(), 0, TRUE, G_FILE_CREATE_NONE, 0, &error.outPtr()));
     if (!m_outputStream) {
-      downloadFailed(downloadDestinationError(response, error->message));
+      downloadFailed(
+          platformDownloadDestinationError(response, error->message));
       return;
     }
 
@@ -104,7 +116,7 @@ class DownloadClient : public ResourceHandleClient {
     g_output_stream_write_all(G_OUTPUT_STREAM(m_outputStream.get()), data,
                               length, &bytesWritten, 0, &error.outPtr());
     if (error) {
-      downloadFailed(downloadDestinationError(
+      downloadFailed(platformDownloadDestinationError(
           ResourceResponse(m_response.get()), error->message));
       return;
     }
@@ -117,7 +129,8 @@ class DownloadClient : public ResourceHandleClient {
   }
 
   void didFail(ResourceHandle*, const ResourceError& error) {
-    downloadFailed(downloadNetworkError(error));
+    downloadFailed(platformDownloadNetworkError(
+        error.errorCode(), error.failingURL(), error.localizedDescription()));
   }
 
   void wasBlocked(ResourceHandle*) { notImplemented(); }
@@ -194,6 +207,19 @@ void Download::receivedRequestToContinueWithoutCredential(
 
 void Download::receivedCancellation(
     const AuthenticationChallenge& authenticationChallenge) {
+  notImplemented();
+}
+
+void Download::continueWithoutCredential(const AuthenticationChallenge&) {
+  notImplemented();
+}
+
+void Download::useCredential(const AuthenticationChallenge&,
+                             const Credential&) {
+  notImplemented();
+}
+
+void Download::cancelAuthenticationChallenge(const AuthenticationChallenge&) {
   notImplemented();
 }
 
