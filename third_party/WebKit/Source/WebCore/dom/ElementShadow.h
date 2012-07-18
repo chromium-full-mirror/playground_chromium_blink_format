@@ -65,8 +65,10 @@ class ElementShadow {
   bool needsStyleRecalc();
   void recalcStyle(Node::StyleChange);
 
+  enum InvalidationType { InvalidateIfNeeded, InvalidateAndForceReattach };
+
+  void invalidateDistribution(InvalidationType = InvalidateIfNeeded);
   void ensureDistribution();
-  void invalidateDistribution();
 
   InsertionPoint* insertionPointFor(const Node*) const;
 
@@ -74,7 +76,7 @@ class ElementShadow {
   const ContentDistributor& distributor() const;
 
  private:
-  void invalidateDistribution(Element* host);
+  void invalidateDistribution(Element* host, InvalidationType);
 
   DoublyLinkedList<ShadowRoot> m_shadowRoots;
   ContentDistributor m_distributor;
