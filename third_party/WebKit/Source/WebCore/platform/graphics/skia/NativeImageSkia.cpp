@@ -42,10 +42,11 @@
 
 namespace WebCore {
 
-NativeImageSkia::NativeImageSkia() : m_resizeRequests(0) {}
+NativeImageSkia::NativeImageSkia()
+    : m_resolutionScale(1), m_resizeRequests(0) {}
 
-NativeImageSkia::NativeImageSkia(const SkBitmap& other)
-    : m_image(other), m_resizeRequests(0) {}
+NativeImageSkia::NativeImageSkia(const SkBitmap& other, float resolutionScale)
+    : m_image(other), m_resolutionScale(resolutionScale), m_resizeRequests(0) {}
 
 NativeImageSkia::~NativeImageSkia() {}
 
