@@ -634,6 +634,19 @@ static void histogramMutationEventUsage(const unsigned short& listenerTypes) {
       2);
 }
 
+#if ENABLE(FULLSCREEN_API)
+static bool isAttributeOnAllOwners(const WebCore::QualifiedName& attribute,
+                                   const HTMLFrameOwnerElement* owner) {
+  if (!owner)
+    return true;
+  do {
+    if (!owner->hasAttribute(attribute))
+      return false;
+  } while ((owner = owner->document()->ownerElement()));
+  return true;
+}
+#endif
+
 Document::~Document() {
   ASSERT(!renderer());
   ASSERT(!m_inPageCache);
@@ -5487,16 +5500,8 @@ MediaCanStartListener* Document::takeAnyMediaCanStartListener() {
 #if ENABLE(FULLSCREEN_API)
 bool Document::fullScreenIsAllowedForElement(Element* element) const {
   ASSERT(element);
-  while (HTMLFrameOwnerElement* ownerElement =
-             element->document()->ownerElement()) {
-    if (!ownerElement->isFrameElementBase())
-      continue;
-
-    if (!static_cast<HTMLFrameElementBase*>(ownerElement)->allowFullScreen())
-      return false;
-    element = ownerElement;
-  }
-  return true;
+  return isAttributeOnAllOwners(webkitallowfullscreenAttr,
+                                element->document()->ownerElement());
 }
 
 void Document::requestFullScreenForElement(Element* element,
@@ -5752,19 +5757,7 @@ bool Document::webkitFullscreenEnabled() const {
 
   // Top-level browsing contexts are implied to have their allowFullScreen
   // attribute set.
-  HTMLFrameOwnerElement* owner = ownerElement();
-  if (!owner)
-    return true;
-
-  do {
-    if (!owner->isFrameElementBase())
-      continue;
-
-    if (!static_cast<HTMLFrameElementBase*>(owner)->allowFullScreen())
-      return false;
-  } while ((owner = owner->document()->ownerElement()));
-
-  return true;
+  return isAttributeOnAllOwners(webkitallowfullscreenAttr, ownerElement());
 }
 
 void Document::webkitWillEnterFullScreenForElement(Element* element) {
