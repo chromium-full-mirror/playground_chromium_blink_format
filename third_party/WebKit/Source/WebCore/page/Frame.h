@@ -67,6 +67,7 @@ class Document;
 class FrameDestructionObserver;
 class FrameView;
 class HTMLTableCellElement;
+class MemoryObjectInfo;
 class RegularExpression;
 class RenderPart;
 class TiledBackingStore;
@@ -127,6 +128,8 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
 #if ENABLE(PAGE_VISIBILITY_API)
   void dispatchVisibilityStateChangeEvent();
 #endif
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
   // ======== All public functions below this point are candidates to move out
   // of Frame into another class. ========

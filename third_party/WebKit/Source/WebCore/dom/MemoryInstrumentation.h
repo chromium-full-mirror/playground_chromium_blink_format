@@ -30,6 +30,7 @@
 
 #ifndef MemoryInstrumentation_h
 #define MemoryInstrumentation_h
+#include <stdio.h>
 
 #include <wtf/Assertions.h>
 #include <wtf/Forward.h>
@@ -45,7 +46,7 @@ class MemoryInstrumentation {
  public:
   virtual ~MemoryInstrumentation() {}
 
-  enum ObjectType { Other, DOM, CSS, Binding, LastTypeEntry };
+  enum ObjectType { Other, DOM, CSS, Binding, Loader, LastTypeEntry };
 
   template <typename T>
   void addInstrumentedMember(const T& t) {
@@ -61,12 +62,23 @@ class MemoryInstrumentation {
   void addHashMap(const HashMapType&, ObjectType, bool contentOnly = false);
   template <typename HashSetType>
   void addHashSet(const HashSetType&, ObjectType, bool contentOnly = false);
+  template <typename HashSetType>
+  void addInstrumentedHashSet(const HashSetType&,
+                              ObjectType,
+                              bool contentOnly = false);
   template <typename ListHashSetType>
   void addListHashSet(const ListHashSetType&,
                       ObjectType,
                       bool contentOnly = false);
   template <typename VectorType>
   void addVector(const VectorType&, ObjectType, bool contentOnly = false);
+  void addRawBuffer(const void* const& buffer,
+                    ObjectType objectType,
+                    size_t size) {
+    if (!buffer || visited(buffer))
+      return;
+    countObjectSize(objectType, size);
+  }
 
  protected:
   enum OwningType { byPointer, byReference };
@@ -98,7 +110,17 @@ class MemoryInstrumentation {
   };
 
   template <typename T>
-  void addInstrumentedMemberImpl(const T* const& object, OwningType owningType);
+  void addInstrumentedMemberImpl(const T* const&, OwningType);
+  template <typename T>
+  void addInstrumentedMemberImpl(const OwnPtr<T>* const& object,
+                                 MemoryInstrumentation::OwningType owningType) {
+    addInstrumentedMemberImpl(object->get(), owningType);
+  }
+  template <typename T>
+  void addInstrumentedMemberImpl(const RefPtr<T>* const& object,
+                                 MemoryInstrumentation::OwningType owningType) {
+    addInstrumentedMemberImpl(object->get(), owningType);
+  }
 
   template <typename T>
   void addMemberImpl(const T* const& object,
@@ -238,6 +260,10 @@ class MemoryClassInfo {
   void addHashSet(const HashSetType& set) {
     m_memoryInstrumentation->addHashSet(set, m_objectType, true);
   }
+  template <typename HashSetType>
+  void addInstrumentedHashSet(const HashSetType& set) {
+    m_memoryInstrumentation->addInstrumentedHashSet(set, m_objectType, true);
+  }
   template <typename ListHashSetType>
   void addListHashSet(const ListHashSetType& set) {
     m_memoryInstrumentation->addListHashSet(set, m_objectType, true);
@@ -245,6 +271,9 @@ class MemoryClassInfo {
   template <typename VectorType>
   void addVector(const VectorType& vector) {
     m_memoryInstrumentation->addVector(vector, m_objectType, true);
+  }
+  void addRawBuffer(const void* const& buffer, size_t size) {
+    m_memoryInstrumentation->addRawBuffer(buffer, m_objectType, size);
   }
 
   void addString(const String& string) {
@@ -276,6 +305,18 @@ void MemoryInstrumentation::addHashSet(const HashSetType& hashSet,
   countObjectSize(objectType, calculateContainerSize(hashSet, contentOnly));
 }
 
+template <typename HashSetType>
+void MemoryInstrumentation::addInstrumentedHashSet(const HashSetType& hashSet,
+                                                   ObjectType objectType,
+                                                   bool contentOnly) {
+  if (visited(&hashSet))
+    return;
+  countObjectSize(objectType, calculateContainerSize(hashSet, contentOnly));
+  for (typename HashSetType::const_iterator i = hashSet.begin();
+       i != hashSet.end(); ++i)
+    addInstrumentedMember(*i);
+}
+
 template <typename ListHashSetType>
 void MemoryInstrumentation::addListHashSet(const ListHashSetType& hashSet,
                                            ObjectType objectType,
@@ -293,7 +334,7 @@ template <typename VectorType>
 void MemoryInstrumentation::addVector(const VectorType& vector,
                                       ObjectType objectType,
                                       bool contentOnly) {
-  if (visited(vector.data()))
+  if (!vector.data() || visited(vector.data()))
     return;
   countObjectSize(objectType, calculateContainerSize(vector, contentOnly));
 }

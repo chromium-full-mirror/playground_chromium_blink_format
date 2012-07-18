@@ -55,6 +55,7 @@ class ArchiveResourceCollection;
 class Frame;
 class FrameLoader;
 class MainResourceLoader;
+class MemoryObjectInfo;
 class Page;
 class ResourceLoader;
 class SchedulePair;
@@ -275,6 +276,8 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   ApplicationCacheHost* applicationCacheHost() const {
     return m_applicationCacheHost.get();
   }
+
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const;
 
  protected:
   DocumentLoader(const ResourceRequest&, const SubstituteData&);

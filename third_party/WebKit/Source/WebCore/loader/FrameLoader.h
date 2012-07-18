@@ -62,6 +62,7 @@ class FormState;
 class FormSubmission;
 class FrameLoaderClient;
 class FrameNetworkingContext;
+class MemoryObjectInfo;
 class NavigationAction;
 class NetworkingContext;
 class Page;
@@ -335,6 +336,8 @@ class FrameLoader {
   }
 
   NetworkingContext* networkingContext() const;
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   bool allChildrenAreComplete()
