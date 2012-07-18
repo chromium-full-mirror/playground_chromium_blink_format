@@ -46,7 +46,8 @@ class TextCodecUTF8 : public TextCodec {
                         bool& sawError);
   virtual CString encode(const UChar*, size_t length, UnencodableHandling);
 
-  void handlePartialSequence(UChar*& destination,
+  template <typename CharType>
+  bool handlePartialSequence(CharType*& destination,
                              const uint8_t*& source,
                              const uint8_t* end,
                              bool flush,
