@@ -55,12 +55,10 @@ class DOMEditor;
 class Document;
 class Element;
 class Event;
-class GraphicsContext;
-class InspectorClient;
 class InspectorFrontend;
 class InspectorHistory;
+class InspectorOverlay;
 class InspectorPageAgent;
-class IntRect;
 class HitTestResult;
 class HTMLElement;
 class InspectorState;
@@ -70,9 +68,6 @@ class Node;
 class RevalidateStyleAttributeTask;
 class ScriptValue;
 class ShadowRoot;
-
-struct Highlight;
-struct HighlightData;
 
 typedef String ErrorString;
 
@@ -106,12 +101,12 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   static PassOwnPtr<InspectorDOMAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorPageAgent* pageAgent,
-      InspectorClient* client,
       InspectorState* inspectorState,
-      InjectedScriptManager* injectedScriptManager) {
+      InjectedScriptManager* injectedScriptManager,
+      InspectorOverlay* overlay) {
     return adoptPtr(new InspectorDOMAgent(instrumentingAgents, pageAgent,
-                                          client, inspectorState,
-                                          injectedScriptManager));
+                                          inspectorState, injectedScriptManager,
+                                          overlay));
   }
 
   static String toErrorString(const ExceptionCode&);
@@ -208,8 +203,6 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   virtual void redo(ErrorString*);
   virtual void markUndoableState(ErrorString*);
 
-  Node* highlightedNode() const;
-
   void getEventListeners(Node*,
                          Vector<EventListenerInfo>& listenersArray,
                          bool includeAncestors);
@@ -250,9 +243,6 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   void inspect(Node*);
   void focusNode();
 
-  void drawHighlight(GraphicsContext&) const;
-  void getHighlight(Highlight*) const;
-
   InspectorHistory* history() { return m_history.get(); }
 
   // We represent embedded doms as a part of the same hierarchy. Hence we treat
@@ -274,13 +264,12 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
  private:
   InspectorDOMAgent(InstrumentingAgents*,
                     InspectorPageAgent*,
-                    InspectorClient*,
                     InspectorState*,
-                    InjectedScriptManager*);
+                    InjectedScriptManager*,
+                    InspectorOverlay*);
 
   void setSearchingForNode(bool enabled, InspectorObject* highlightConfig);
   bool setHighlightDataFromConfig(InspectorObject* highlightConfig);
-  void highlight();
 
   // Node-related methods.
   typedef HashMap<RefPtr<Node>, int> NodeToIdMap;
@@ -324,8 +313,8 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
 #endif
 
   InspectorPageAgent* m_pageAgent;
-  InspectorClient* m_client;
   InjectedScriptManager* m_injectedScriptManager;
+  InspectorOverlay* m_overlay;
   InspectorFrontend::DOM* m_frontend;
   DOMListener* m_domListener;
   NodeToIdMap m_documentNodeToIdMap;
@@ -339,7 +328,6 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   typedef HashMap<String, Vector<RefPtr<Node>>> SearchResults;
   SearchResults m_searchResults;
   OwnPtr<RevalidateStyleAttributeTask> m_revalidateStyleAttrTask;
-  OwnPtr<HighlightData> m_highlightData;
   RefPtr<Node> m_nodeToFocus;
   bool m_searchingForNode;
   OwnPtr<InspectorHistory> m_history;

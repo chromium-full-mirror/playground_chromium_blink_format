@@ -53,6 +53,7 @@ class InspectorAgent;
 class InspectorArray;
 class InspectorClient;
 class InspectorObject;
+class InspectorOverlay;
 class InspectorState;
 class InstrumentingAgents;
 class KURL;
@@ -85,7 +86,8 @@ class InspectorPageAgent
                                                InspectorAgent*,
                                                InspectorState*,
                                                InjectedScriptManager*,
-                                               InspectorClient*);
+                                               InspectorClient*,
+                                               InspectorOverlay*);
 
   static bool cachedResourceContent(CachedResource*,
                                     String* result,
@@ -196,7 +198,8 @@ class InspectorPageAgent
                      InspectorAgent*,
                      InspectorState*,
                      InjectedScriptManager*,
-                     InspectorClient*);
+                     InspectorClient*,
+                     InspectorOverlay*);
   void updateViewMetrics(int, int, double, bool);
 
   PassRefPtr<TypeBuilder::Page::Frame> buildObjectForFrame(Frame*);
@@ -207,6 +210,7 @@ class InspectorPageAgent
   InjectedScriptManager* m_injectedScriptManager;
   InspectorClient* m_client;
   InspectorFrontend::Page* m_frontend;
+  InspectorOverlay* m_overlay;
   long m_lastScriptIdentifier;
   String m_pendingScriptToEvaluateOnLoadOnce;
   String m_scriptToEvaluateOnLoadOnce;

@@ -196,9 +196,14 @@ class InspectorDebuggerAgent
       ErrorString*,
       const int* executionContextId) = 0;
 
+  virtual void disable();
+  virtual void didPause(ScriptState*,
+                        const ScriptValue& callFrames,
+                        const ScriptValue& exception);
+  virtual void didContinue();
+
  private:
   void enable();
-  void disable();
   bool enabled();
 
   PassRefPtr<TypeBuilder::Array<TypeBuilder::Debugger::CallFrame>>
@@ -210,10 +215,6 @@ class InspectorDebuggerAgent
                                    int firstLine,
                                    int errorLine,
                                    const String& errorMessage);
-  virtual void didPause(ScriptState*,
-                        const ScriptValue& callFrames,
-                        const ScriptValue& exception);
-  virtual void didContinue();
 
   void setPauseOnExceptionsImpl(ErrorString*, int);
 

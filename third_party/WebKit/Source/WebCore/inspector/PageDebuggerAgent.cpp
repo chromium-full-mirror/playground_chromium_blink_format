@@ -35,6 +35,7 @@
 #include "PageDebuggerAgent.h"
 
 #include "Console.h"
+#include "DOMNodeHighlighter.h"
 #include "Page.h"
 #include "PageScriptDebugServer.h"
 
@@ -44,20 +45,24 @@ PassOwnPtr<PageDebuggerAgent> PageDebuggerAgent::create(
     InstrumentingAgents* instrumentingAgents,
     InspectorState* inspectorState,
     Page* inspectedPage,
-    InjectedScriptManager* injectedScriptManager) {
+    InjectedScriptManager* injectedScriptManager,
+    InspectorOverlay* overlay) {
   return adoptPtr(new PageDebuggerAgent(instrumentingAgents, inspectorState,
-                                        inspectedPage, injectedScriptManager));
+                                        inspectedPage, injectedScriptManager,
+                                        overlay));
 }
 
 PageDebuggerAgent::PageDebuggerAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorState* inspectorState,
     Page* inspectedPage,
-    InjectedScriptManager* injectedScriptManager)
+    InjectedScriptManager* injectedScriptManager,
+    InspectorOverlay* overlay)
     : InspectorDebuggerAgent(instrumentingAgents,
                              inspectorState,
                              injectedScriptManager),
-      m_inspectedPage(inspectedPage) {}
+      m_inspectedPage(inspectedPage),
+      m_overlay(overlay) {}
 
 PageDebuggerAgent::~PageDebuggerAgent() {}
 
@@ -94,6 +99,23 @@ InjectedScript PageDebuggerAgent::injectedScriptForEval(
   if (injectedScript.hasNoValue())
     *errorString = "Execution context with given id not found.";
   return injectedScript;
+}
+
+void PageDebuggerAgent::disable() {
+  InspectorDebuggerAgent::disable();
+  m_overlay->setPausedInDebugger(false);
+}
+
+void PageDebuggerAgent::didPause(ScriptState* scriptState,
+                                 const ScriptValue& callFrames,
+                                 const ScriptValue& exception) {
+  InspectorDebuggerAgent::didPause(scriptState, callFrames, exception);
+  m_overlay->setPausedInDebugger(true);
+}
+
+void PageDebuggerAgent::didContinue() {
+  InspectorDebuggerAgent::didContinue();
+  m_overlay->setPausedInDebugger(false);
 }
 
 }  // namespace WebCore
