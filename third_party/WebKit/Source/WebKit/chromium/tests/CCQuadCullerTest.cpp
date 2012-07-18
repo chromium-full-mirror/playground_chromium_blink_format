@@ -143,11 +143,11 @@ TEST(CCQuadCullerTest, verifyNoCulling) {
   DECLARE_AND_INITIALIZE_TEST_QUADS
 
   OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, WebTransformationMatrix(), rootRect, 1.0, true, IntRect(),
+      makeLayer(0, WebTransformationMatrix(), rootRect, 1, true, IntRect(),
                 renderSurfaceLayerList);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1.0,
-                false, IntRect(), renderSurfaceLayerList);
+      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1, false,
+                IntRect(), renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
 
@@ -166,11 +166,11 @@ TEST(CCQuadCullerTest, verifyCullChildLinesUpTopLeft) {
   DECLARE_AND_INITIALIZE_TEST_QUADS
 
   OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, WebTransformationMatrix(), rootRect, 1.0, true, IntRect(),
+      makeLayer(0, WebTransformationMatrix(), rootRect, 1, true, IntRect(),
                 renderSurfaceLayerList);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1.0,
-                true, IntRect(), renderSurfaceLayerList);
+      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1, true,
+                IntRect(), renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
 
@@ -212,11 +212,11 @@ TEST(CCQuadCullerTest, verifyCullWhenChildOpaqueFlagFalse) {
   DECLARE_AND_INITIALIZE_TEST_QUADS
 
   OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, WebTransformationMatrix(), rootRect, 1.0, true, IntRect(),
+      makeLayer(0, WebTransformationMatrix(), rootRect, 1, true, IntRect(),
                 renderSurfaceLayerList);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), childTransform, childRect, 1.0, false,
-                IntRect(), renderSurfaceLayerList);
+      makeLayer(rootLayer.get(), childTransform, childRect, 1, false, IntRect(),
+                renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
 
@@ -237,11 +237,11 @@ TEST(CCQuadCullerTest, verifyCullCenterTileOnly) {
   childTransform.translate(50, 50);
 
   OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, WebTransformationMatrix(), rootRect, 1.0, true, IntRect(),
+      makeLayer(0, WebTransformationMatrix(), rootRect, 1, true, IntRect(),
                 renderSurfaceLayerList);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), childTransform, childRect, 1.0, true,
-                IntRect(), renderSurfaceLayerList);
+      makeLayer(rootLayer.get(), childTransform, childRect, 1, true, IntRect(),
+                renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
 
@@ -288,10 +288,10 @@ TEST(CCQuadCullerTest, verifyCullCenterTileNonIntegralSize1) {
   rootRect = childRect = IntRect(0, 0, 100, 100);
 
   OwnPtr<CCTiledLayerImpl> rootLayer = makeLayer(
-      0, rootTransform, rootRect, 1.0, true, IntRect(), renderSurfaceLayerList);
+      0, rootTransform, rootRect, 1, true, IntRect(), renderSurfaceLayerList);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), childTransform, childRect, 1.0, true,
-                IntRect(), renderSurfaceLayerList);
+      makeLayer(rootLayer.get(), childTransform, childRect, 1, true, IntRect(),
+                renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
 
@@ -323,10 +323,10 @@ TEST(CCQuadCullerTest, verifyCullCenterTileNonIntegralSize2) {
   rootRect = childRect = IntRect(0, 0, 100, 100);
 
   OwnPtr<CCTiledLayerImpl> rootLayer = makeLayer(
-      0, rootTransform, rootRect, 1.0, true, IntRect(), renderSurfaceLayerList);
+      0, rootTransform, rootRect, 1, true, IntRect(), renderSurfaceLayerList);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), childTransform, childRect, 1.0, true,
-                IntRect(), renderSurfaceLayerList);
+      makeLayer(rootLayer.get(), childTransform, childRect, 1, true, IntRect(),
+                renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
 
@@ -348,11 +348,11 @@ TEST(CCQuadCullerTest, verifyCullChildLinesUpBottomRight) {
   childTransform.translate(100, 100);
 
   OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, WebTransformationMatrix(), rootRect, 1.0, true, IntRect(),
+      makeLayer(0, WebTransformationMatrix(), rootRect, 1, true, IntRect(),
                 renderSurfaceLayerList);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), childTransform, childRect, 1.0, true,
-                IntRect(), renderSurfaceLayerList);
+      makeLayer(rootLayer.get(), childTransform, childRect, 1, true, IntRect(),
+                renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
 
@@ -373,13 +373,13 @@ TEST(CCQuadCullerTest, verifyCullSubRegion) {
   childTransform.translate(50, 50);
 
   OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, WebTransformationMatrix(), rootRect, 1.0, true, IntRect(),
+      makeLayer(0, WebTransformationMatrix(), rootRect, 1, true, IntRect(),
                 renderSurfaceLayerList);
   IntRect childOpaqueRect(childRect.x() + childRect.width() / 4,
                           childRect.y() + childRect.height() / 4,
                           childRect.width() / 2, childRect.height() / 2);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), childTransform, childRect, 1.0, false,
+      makeLayer(rootLayer.get(), childTransform, childRect, 1, false,
                 childOpaqueRect, renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
@@ -401,13 +401,13 @@ TEST(CCQuadCullerTest, verifyCullSubRegion2) {
   childTransform.translate(50, 10);
 
   OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, WebTransformationMatrix(), rootRect, 1.0, true, IntRect(),
+      makeLayer(0, WebTransformationMatrix(), rootRect, 1, true, IntRect(),
                 renderSurfaceLayerList);
   IntRect childOpaqueRect(childRect.x() + childRect.width() / 4,
                           childRect.y() + childRect.height() / 4,
                           childRect.width() / 2, childRect.height() * 3 / 4);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), childTransform, childRect, 1.0, false,
+      makeLayer(rootLayer.get(), childTransform, childRect, 1, false,
                 childOpaqueRect, renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
@@ -429,13 +429,13 @@ TEST(CCQuadCullerTest, verifyCullSubRegionCheckOvercull) {
   childTransform.translate(50, 49);
 
   OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, WebTransformationMatrix(), rootRect, 1.0, true, IntRect(),
+      makeLayer(0, WebTransformationMatrix(), rootRect, 1, true, IntRect(),
                 renderSurfaceLayerList);
   IntRect childOpaqueRect(childRect.x() + childRect.width() / 4,
                           childRect.y() + childRect.height() / 4,
                           childRect.width() / 2, childRect.height() / 2);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), childTransform, childRect, 1.0, false,
+      makeLayer(rootLayer.get(), childTransform, childRect, 1, false,
                 childOpaqueRect, renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
@@ -458,11 +458,11 @@ TEST(CCQuadCullerTest, verifyNonAxisAlignedQuadsDontOcclude) {
   childTransform.rotate(1);
 
   OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, WebTransformationMatrix(), rootRect, 1.0, true, IntRect(),
+      makeLayer(0, WebTransformationMatrix(), rootRect, 1, true, IntRect(),
                 renderSurfaceLayerList);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), childTransform, childRect, 1.0, true,
-                IntRect(), renderSurfaceLayerList);
+      makeLayer(rootLayer.get(), childTransform, childRect, 1, true, IntRect(),
+                renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
 
@@ -493,12 +493,11 @@ TEST(CCQuadCullerTest, verifyNonAxisAlignedQuadsSafelyCulled) {
   WebTransformationMatrix parentTransform;
   parentTransform.rotate(1);
 
-  OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, parentTransform, rootRect, 1.0, true, IntRect(),
-                renderSurfaceLayerList);
+  OwnPtr<CCTiledLayerImpl> rootLayer = makeLayer(
+      0, parentTransform, rootRect, 1, true, IntRect(), renderSurfaceLayerList);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1.0,
-                true, IntRect(), renderSurfaceLayerList);
+      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1, true,
+                IntRect(), renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(-100, -100, 1000, 1000));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
 
@@ -518,11 +517,11 @@ TEST(CCQuadCullerTest, verifyCullOutsideScissorOverTile) {
   DECLARE_AND_INITIALIZE_TEST_QUADS
 
   OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, WebTransformationMatrix(), rootRect, 1.0, true, IntRect(),
+      makeLayer(0, WebTransformationMatrix(), rootRect, 1, true, IntRect(),
                 renderSurfaceLayerList);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1.0,
-                true, IntRect(), renderSurfaceLayerList);
+      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1, true,
+                IntRect(), renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(200, 100, 100, 100));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
 
@@ -541,11 +540,11 @@ TEST(CCQuadCullerTest, verifyCullOutsideScissorOverCulledTile) {
   DECLARE_AND_INITIALIZE_TEST_QUADS
 
   OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, WebTransformationMatrix(), rootRect, 1.0, true, IntRect(),
+      makeLayer(0, WebTransformationMatrix(), rootRect, 1, true, IntRect(),
                 renderSurfaceLayerList);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1.0,
-                true, IntRect(), renderSurfaceLayerList);
+      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1, true,
+                IntRect(), renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(100, 100, 100, 100));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
 
@@ -564,11 +563,11 @@ TEST(CCQuadCullerTest, verifyCullOutsideScissorOverPartialTiles) {
   DECLARE_AND_INITIALIZE_TEST_QUADS
 
   OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, WebTransformationMatrix(), rootRect, 1.0, true, IntRect(),
+      makeLayer(0, WebTransformationMatrix(), rootRect, 1, true, IntRect(),
                 renderSurfaceLayerList);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1.0,
-                true, IntRect(), renderSurfaceLayerList);
+      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1, true,
+                IntRect(), renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(50, 50, 200, 200));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
 
@@ -587,11 +586,11 @@ TEST(CCQuadCullerTest, verifyCullOutsideScissorOverNoTiles) {
   DECLARE_AND_INITIALIZE_TEST_QUADS
 
   OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, WebTransformationMatrix(), rootRect, 1.0, true, IntRect(),
+      makeLayer(0, WebTransformationMatrix(), rootRect, 1, true, IntRect(),
                 renderSurfaceLayerList);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1.0,
-                true, IntRect(), renderSurfaceLayerList);
+      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1, true,
+                IntRect(), renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(500, 500, 100, 100));
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
 
@@ -610,11 +609,11 @@ TEST(CCQuadCullerTest, verifyWithoutMetrics) {
   DECLARE_AND_INITIALIZE_TEST_QUADS
 
   OwnPtr<CCTiledLayerImpl> rootLayer =
-      makeLayer(0, WebTransformationMatrix(), rootRect, 1.0, true, IntRect(),
+      makeLayer(0, WebTransformationMatrix(), rootRect, 1, true, IntRect(),
                 renderSurfaceLayerList);
   OwnPtr<CCTiledLayerImpl> childLayer =
-      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1.0,
-                true, IntRect(), renderSurfaceLayerList);
+      makeLayer(rootLayer.get(), WebTransformationMatrix(), childRect, 1, true,
+                IntRect(), renderSurfaceLayerList);
   TestCCOcclusionTrackerImpl occlusionTracker(IntRect(50, 50, 200, 200), false);
   CCLayerIteratorType it = CCLayerIteratorType::begin(&renderSurfaceLayerList);
 
