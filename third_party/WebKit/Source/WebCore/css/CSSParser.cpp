@@ -4890,7 +4890,7 @@ PassRefPtr<CSSWrapShape> CSSParser::parseExclusionShapeRectangle(
     }
     argument = args->next();
     if (argument) {
-      if (argument->unit != CSSParserValue::Operator || argument->iValue != ',')
+      if (!isComma(argument))
         return 0;
 
       argument = args->next();
@@ -4935,7 +4935,7 @@ PassRefPtr<CSSWrapShape> CSSParser::parseExclusionShapeCircle(
 
     argument = args->next();
     if (argument) {
-      if (argument->unit != CSSParserValue::Operator || argument->iValue != ',')
+      if (!isComma(argument))
         return 0;
       argument = args->next();
     }
@@ -4981,7 +4981,7 @@ PassRefPtr<CSSWrapShape> CSSParser::parseExclusionShapeEllipse(
 
     argument = args->next();
     if (argument) {
-      if (argument->unit != CSSParserValue::Operator || argument->iValue != ',')
+      if (!isComma(argument))
         return 0;
       argument = args->next();
     }
