@@ -304,6 +304,8 @@ class Element : public ContainerNode {
   ElementShadow* ensureShadow();
   virtual void willAddAuthorShadowRoot() {}
 
+  ShadowRoot* userAgentShadowRoot() const;
+
   // FIXME: Remove Element::ensureShadowRoot
   // https://bugs.webkit.org/show_bug.cgi?id=77608
   ShadowRoot* ensureShadowRoot();
