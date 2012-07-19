@@ -169,7 +169,8 @@ typedef void DFG_OPERATION (*V_DFGOperation_EPZJ)(ExecState*,
                                                   int32_t,
                                                   EncodedJSValue);
 typedef void DFG_OPERATION (*V_DFGOperation_W)(WatchpointSet*);
-typedef void* DFG_OPERATION (*P_DFGOperation_E)(ExecState*);
+typedef char* DFG_OPERATION (*P_DFGOperation_E)(ExecState*);
+typedef char* DFG_OPERATION (*P_DFGOperation_ES)(ExecState*, size_t);
 
 // These routines are provide callbacks out to C++ implementations of operations
 // too complex to JIT.
@@ -368,10 +369,10 @@ size_t DFG_OPERATION operationCompareStrictEq(ExecState*,
                                               EncodedJSValue encodedOp1,
                                               EncodedJSValue encodedOp2)
     WTF_INTERNAL;
-void* DFG_OPERATION operationVirtualCall(ExecState*) WTF_INTERNAL;
-void* DFG_OPERATION operationLinkCall(ExecState*) WTF_INTERNAL;
-void* DFG_OPERATION operationVirtualConstruct(ExecState*) WTF_INTERNAL;
-void* DFG_OPERATION operationLinkConstruct(ExecState*) WTF_INTERNAL;
+char* DFG_OPERATION operationVirtualCall(ExecState*) WTF_INTERNAL;
+char* DFG_OPERATION operationLinkCall(ExecState*) WTF_INTERNAL;
+char* DFG_OPERATION operationVirtualConstruct(ExecState*) WTF_INTERNAL;
+char* DFG_OPERATION operationLinkConstruct(ExecState*) WTF_INTERNAL;
 JSCell* DFG_OPERATION operationCreateActivation(ExecState*) WTF_INTERNAL;
 JSCell* DFG_OPERATION operationCreateArguments(ExecState*) WTF_INTERNAL;
 JSCell* DFG_OPERATION
@@ -404,6 +405,10 @@ void DFG_OPERATION operationReallocateStorageAndFinishPut(ExecState*,
                                                           Structure*,
                                                           PropertyOffset,
                                                           EncodedJSValue)
+    WTF_INTERNAL;
+char* DFG_OPERATION
+operationAllocatePropertyStorageWithInitialCapacity(ExecState*) WTF_INTERNAL;
+char* DFG_OPERATION operationAllocatePropertyStorage(ExecState*, size_t newSize)
     WTF_INTERNAL;
 
 // This method is used to lookup an exception hander, keyed by faultLocation,

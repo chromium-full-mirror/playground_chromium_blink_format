@@ -28,6 +28,7 @@
 
 #include "Arguments.h"
 #include "CodeBlock.h"
+#include "CopiedSpaceInlineMethods.h"
 #include "DFGOSRExit.h"
 #include "DFGRepatch.h"
 #include "DFGThunks.h"
@@ -1050,7 +1051,7 @@ static void* handleHostCall(ExecState* execCallee,
       .executableAddress();
 }
 
-inline void* linkFor(ExecState* execCallee, CodeSpecializationKind kind) {
+inline char* linkFor(ExecState* execCallee, CodeSpecializationKind kind) {
   ExecState* exec = execCallee->callerFrame();
   JSGlobalData* globalData = &exec->globalData();
   NativeCallFrameTracer tracer(globalData, exec);
@@ -1058,7 +1059,8 @@ inline void* linkFor(ExecState* execCallee, CodeSpecializationKind kind) {
   JSValue calleeAsValue = execCallee->calleeAsValue();
   JSCell* calleeAsFunctionCell = getJSFunction(calleeAsValue);
   if (!calleeAsFunctionCell)
-    return handleHostCall(execCallee, calleeAsValue, kind);
+    return reinterpret_cast<char*>(
+        handleHostCall(execCallee, calleeAsValue, kind));
 
   JSFunction* callee = jsCast<JSFunction*>(calleeAsFunctionCell);
   execCallee->setScopeChain(callee->scopeUnchecked());
@@ -1075,9 +1077,10 @@ inline void* linkFor(ExecState* execCallee, CodeSpecializationKind kind) {
         functionExecutable->compileFor(execCallee, callee->scope(), kind);
     if (error) {
       globalData->exception = createStackOverflowError(exec);
-      return globalData->getCTIStub(throwExceptionFromCallSlowPathGenerator)
-          .code()
-          .executableAddress();
+      return reinterpret_cast<char*>(
+          globalData->getCTIStub(throwExceptionFromCallSlowPathGenerator)
+              .code()
+              .executableAddress());
     }
     codeBlock = &functionExecutable->generatedBytecodeFor(kind);
     if (execCallee->argumentCountIncludingThis() <
@@ -1092,18 +1095,18 @@ inline void* linkFor(ExecState* execCallee, CodeSpecializationKind kind) {
     callLinkInfo.setSeen();
   else
     dfgLinkFor(execCallee, callLinkInfo, codeBlock, callee, codePtr, kind);
-  return codePtr.executableAddress();
+  return reinterpret_cast<char*>(codePtr.executableAddress());
 }
 
-void* DFG_OPERATION operationLinkCall(ExecState* execCallee) {
+char* DFG_OPERATION operationLinkCall(ExecState* execCallee) {
   return linkFor(execCallee, CodeForCall);
 }
 
-void* DFG_OPERATION operationLinkConstruct(ExecState* execCallee) {
+char* DFG_OPERATION operationLinkConstruct(ExecState* execCallee) {
   return linkFor(execCallee, CodeForConstruct);
 }
 
-inline void* virtualFor(ExecState* execCallee, CodeSpecializationKind kind) {
+inline char* virtualFor(ExecState* execCallee, CodeSpecializationKind kind) {
   ExecState* exec = execCallee->callerFrame();
   JSGlobalData* globalData = &exec->globalData();
   NativeCallFrameTracer tracer(globalData, exec);
@@ -1111,7 +1114,8 @@ inline void* virtualFor(ExecState* execCallee, CodeSpecializationKind kind) {
   JSValue calleeAsValue = execCallee->calleeAsValue();
   JSCell* calleeAsFunctionCell = getJSFunction(calleeAsValue);
   if (UNLIKELY(!calleeAsFunctionCell))
-    return handleHostCall(execCallee, calleeAsValue, kind);
+    return reinterpret_cast<char*>(
+        handleHostCall(execCallee, calleeAsValue, kind));
 
   JSFunction* function = jsCast<JSFunction*>(calleeAsFunctionCell);
   execCallee->setScopeChain(function->scopeUnchecked());
@@ -1123,20 +1127,21 @@ inline void* virtualFor(ExecState* execCallee, CodeSpecializationKind kind) {
         functionExecutable->compileFor(execCallee, function->scope(), kind);
     if (error) {
       exec->globalData().exception = error;
-      return globalData->getCTIStub(throwExceptionFromCallSlowPathGenerator)
-          .code()
-          .executableAddress();
+      return reinterpret_cast<char*>(
+          globalData->getCTIStub(throwExceptionFromCallSlowPathGenerator)
+              .code()
+              .executableAddress());
     }
   }
-  return executable->generatedJITCodeWithArityCheckFor(kind)
-      .executableAddress();
+  return reinterpret_cast<char*>(
+      executable->generatedJITCodeWithArityCheckFor(kind).executableAddress());
 }
 
-void* DFG_OPERATION operationVirtualCall(ExecState* execCallee) {
+char* DFG_OPERATION operationVirtualCall(ExecState* execCallee) {
   return virtualFor(execCallee, CodeForCall);
 }
 
-void* DFG_OPERATION operationVirtualConstruct(ExecState* execCallee) {
+char* DFG_OPERATION operationVirtualConstruct(ExecState* execCallee) {
   return virtualFor(execCallee, CodeForConstruct);
 }
 
@@ -1443,6 +1448,25 @@ operationReallocateStorageAndFinishPut(ExecState* exec,
       structure->outOfLineCapacity() * sizeof(JSValue)));
   base->setStructureAndReallocateStorageIfNecessary(globalData, structure);
   base->putDirectOffset(globalData, offset, JSValue::decode(value));
+}
+
+char* DFG_OPERATION
+operationAllocatePropertyStorageWithInitialCapacity(ExecState* exec) {
+  JSGlobalData& globalData = exec->globalData();
+  void* result;
+  if (!globalData.heap.tryAllocateStorage(
+          initialOutOfLineCapacity * sizeof(JSValue), &result))
+    CRASH();
+  return reinterpret_cast<char*>(result);
+}
+
+char* DFG_OPERATION operationAllocatePropertyStorage(ExecState* exec,
+                                                     size_t newSize) {
+  JSGlobalData& globalData = exec->globalData();
+  void* result;
+  if (!globalData.heap.tryAllocateStorage(newSize, &result))
+    CRASH();
+  return reinterpret_cast<char*>(result);
 }
 
 double DFG_OPERATION operationFModOnInts(int32_t a, int32_t b) {
