@@ -197,7 +197,7 @@ PassRefPtr<IDBVersionChangeRequest> IDBDatabase::setVersion(
     const String& version,
     ExceptionCode& ec) {
   if (version.isNull()) {
-    ec = IDBDatabaseException::IDB_TYPE_ERR;
+    ec = NATIVE_TYPE_ERR;
     return 0;
   }
 

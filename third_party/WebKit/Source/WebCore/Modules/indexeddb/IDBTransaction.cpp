@@ -315,7 +315,7 @@ IDBTransaction::Mode IDBTransaction::stringToMode(const String& modeString,
     return IDBTransaction::READ_ONLY;
   if (modeString == IDBTransaction::modeReadWrite())
     return IDBTransaction::READ_WRITE;
-  ec = IDBDatabaseException::IDB_TYPE_ERR;
+  ec = NATIVE_TYPE_ERR;
   return IDBTransaction::READ_ONLY;
 }
 
@@ -335,7 +335,7 @@ const AtomicString& IDBTransaction::modeToString(IDBTransaction::Mode mode,
       break;
 
     default:
-      ec = IDBDatabaseException::IDB_TYPE_ERR;
+      ec = NATIVE_TYPE_ERR;
       return IDBTransaction::modeReadOnly();
   }
 }

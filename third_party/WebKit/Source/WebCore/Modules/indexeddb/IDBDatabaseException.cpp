@@ -95,9 +95,7 @@ static const struct IDBDatabaseExceptionNameDescription {
      "The data being stored could not be cloned by the internal structured "
      "cloning algorithm.",
      DATA_CLONE_ERR},
-    // FIXME: should be a JavaScript TypeError. See
-    // https://bugs.webkit.org/show_bug.cgi?id=85513
-    {"TypeError", "This should be a TypeError", 0},
+    {0, 0, 0},  // FIXME: Previous/legacy value was IDB_TYPE_ERR.
     {0, 0, 0},  // FIXME: Previous/legacy value was IDB_NOT_SUPPORTED_ERR.
 };
 

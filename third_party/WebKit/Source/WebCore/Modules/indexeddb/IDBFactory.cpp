@@ -106,7 +106,7 @@ PassRefPtr<IDBRequest> IDBFactory::open(ScriptExecutionContext* context,
                                         const String& name,
                                         ExceptionCode& ec) {
   if (name.isNull()) {
-    ec = IDBDatabaseException::IDB_TYPE_ERR;
+    ec = NATIVE_TYPE_ERR;
     return 0;
   }
   if (!isContextValid(context))
@@ -124,7 +124,7 @@ PassRefPtr<IDBVersionChangeRequest> IDBFactory::deleteDatabase(
     const String& name,
     ExceptionCode& ec) {
   if (name.isNull()) {
-    ec = IDBDatabaseException::IDB_TYPE_ERR;
+    ec = NATIVE_TYPE_ERR;
     return 0;
   }
   if (!isContextValid(context))
