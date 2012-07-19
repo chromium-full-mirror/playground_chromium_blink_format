@@ -252,6 +252,11 @@ class RenderThemeEfl : public RenderTheme {
 
   virtual void adjustSliderThumbSize(RenderStyle*, Element*) const;
 
+#if ENABLE(DATALIST)
+  virtual IntSize sliderTickSize() const OVERRIDE;
+  virtual int sliderTickOffsetFromTrackCenter() const OVERRIDE;
+#endif
+
   virtual bool paintSliderThumb(RenderObject*,
                                 const PaintInfo&,
                                 const IntRect&);

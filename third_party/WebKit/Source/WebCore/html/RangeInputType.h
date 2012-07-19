@@ -49,6 +49,7 @@ class RangeInputType : public InputType {
   virtual void setValueAsDecimal(const Decimal&,
                                  TextFieldEventBehavior,
                                  ExceptionCode&) const OVERRIDE;
+  virtual bool typeMismatchFor(const String&) const OVERRIDE;
   virtual bool supportsRequired() const OVERRIDE;
   virtual StepRange createStepRange(AnyStepHandling) const OVERRIDE;
   virtual bool isSteppable() const OVERRIDE;
@@ -73,6 +74,7 @@ class RangeInputType : public InputType {
   virtual String fallbackValue() const OVERRIDE;
   virtual String sanitizeValue(const String& proposedValue) const OVERRIDE;
   virtual bool shouldRespectListAttribute() OVERRIDE;
+  virtual HTMLElement* sliderThumbElement() const OVERRIDE;
 };
 
 }  // namespace WebCore

@@ -137,6 +137,16 @@ Color RenderThemeChromiumLinux::platformInactiveSelectionForegroundColor()
   return m_inactiveSelectionForegroundColor;
 }
 
+#if ENABLE(DATALIST)
+IntSize RenderThemeChromiumLinux::sliderTickSize() const {
+  return IntSize(1, 6);
+}
+
+int RenderThemeChromiumLinux::sliderTickOffsetFromTrackCenter() const {
+  return -16;
+}
+#endif
+
 void RenderThemeChromiumLinux::adjustSliderThumbSize(RenderStyle* style,
                                                      Element* element) const {
   IntSize size =
@@ -302,6 +312,11 @@ bool RenderThemeChromiumLinux::paintSliderTrack(RenderObject* o,
   PlatformSupport::paintThemePart(i.context, PlatformSupport::PartSliderTrack,
                                   getWebThemeState(this, o), rect,
                                   &extraParams);
+
+#if ENABLE(DATALIST)
+  paintSliderTicks(o, i, rect);
+#endif
+
   return false;
 }
 
