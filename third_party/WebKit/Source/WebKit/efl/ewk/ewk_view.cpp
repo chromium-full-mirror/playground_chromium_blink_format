@@ -852,6 +852,7 @@ static Ewk_View_Private_Data* _ewk_view_priv_new(
 #if ENABLE(FULLSCREEN_API)
   priv->pageSettings->setFullScreenEnabled(true);
 #endif
+  priv->pageSettings->setInteractiveFormValidationEnabled(true);
 
   url = priv->pageSettings->userStyleSheetLocation();
   priv->settings.userStylesheet =
