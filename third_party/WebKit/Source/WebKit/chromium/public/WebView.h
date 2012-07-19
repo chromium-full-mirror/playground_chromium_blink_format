@@ -439,6 +439,8 @@ class WebView : public WebWidget {
 
   virtual bool setEditableSelectionOffsets(int start, int end) = 0;
 
+  virtual bool isSelectionEditable() const = 0;
+
   // Fills in a WebRenderingStats struct containing information about the state
   // of the compositor.
   // This call is relatively expensive in threaded mode as it blocks on the
