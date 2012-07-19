@@ -42,8 +42,6 @@ using testing::InSequence;
 using testing::Test;
 using testing::_;
 
-namespace {
-
 class MockContext : public FakeWebGraphicsContext3D {
  public:
   MOCK_METHOD2(bindFramebuffer, void(WGC3Denum, WebGLId));
@@ -99,5 +97,3 @@ TEST(TextureCopierTest, testDrawArraysCopy) {
       AcceleratedTextureCopier::create(mockContext.get(), false));
   copier->copyTexture(sourceTextureId, destTextureId, size);
 }
-
-}  // namespace
