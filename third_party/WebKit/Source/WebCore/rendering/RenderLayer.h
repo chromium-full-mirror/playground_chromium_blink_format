@@ -1059,11 +1059,11 @@ class RenderLayer : public ScrollableArea {
   void setHasCompositingDescendant(bool b) { m_hasCompositingDescendant = b; }
 
   enum IndirectCompositingReason{
-      NoIndirectCompositingReason,           IndirectCompositingForOverlap,
-      IndirectCompositingForBackgroundLayer,
+      NoIndirectCompositingReason, IndirectCompositingForStacking,
+      IndirectCompositingForOverlap, IndirectCompositingForBackgroundLayer,
       IndirectCompositingForGraphicalEffect,  // opacity, mask, filter,
                                               // transform etc.
-      IndirectCompositingForPerspective,     IndirectCompositingForPreserve3D};
+      IndirectCompositingForPerspective, IndirectCompositingForPreserve3D};
 
   void setIndirectCompositingReason(IndirectCompositingReason reason) {
     m_indirectCompositingReason = reason;
