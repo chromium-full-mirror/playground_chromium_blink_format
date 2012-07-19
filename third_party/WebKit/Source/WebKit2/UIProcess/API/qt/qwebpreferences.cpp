@@ -67,6 +67,10 @@ bool QWebPreferencesPrivate::testAttribute(
 #if ENABLE(WEBGL)
     case WebGLEnabled:
       return WKPreferencesGetWebGLEnabled(preferencesRef());
+#if ENABLE(CSS_SHADERS)
+    case CSSCustomFilterEnabled:
+      return WKPreferencesGetCSSCustomFilterEnabled(preferencesRef());
+#endif
 #endif
     default:
       ASSERT_NOT_REACHED();
@@ -117,6 +121,11 @@ void QWebPreferencesPrivate::setAttribute(
     case WebGLEnabled:
       WKPreferencesSetWebGLEnabled(preferencesRef(), enable);
       break;
+#if ENABLE(CSS_SHADERS)
+    case CSSCustomFilterEnabled:
+      WKPreferencesSetCSSCustomFilterEnabled(preferencesRef(), enable);
+      break;
+#endif
 #endif
     default:
       ASSERT_NOT_REACHED();
