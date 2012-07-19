@@ -325,6 +325,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
   void elementsFromAttribute(Vector<Element*>& elements,
                              const QualifiedName&) const;
   String ariaAccessibilityDescription() const;
+  String webAreaAccessibilityDescription() const;
 
   virtual ESpeak speakProperty() const;
 
