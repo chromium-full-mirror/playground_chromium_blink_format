@@ -36,7 +36,7 @@
 #include "cc/CCDebugBorderDrawQuad.h"
 #include "cc/CCLayerImpl.h"
 #include "cc/CCMathUtil.h"
-#include "cc/CCQuadCuller.h"
+#include "cc/CCQuadSink.h"
 #include "cc/CCRenderPassDrawQuad.h"
 #include "cc/CCSharedQuadState.h"
 #include <public/WebTransformationMatrix.h>
@@ -185,7 +185,7 @@ FloatRect CCRenderSurface::computeRootScissorRectInCurrentSurface(
                                         rootScissorRect);
 }
 
-void CCRenderSurface::appendQuads(CCQuadCuller& quadList,
+void CCRenderSurface::appendQuads(CCQuadSink& quadList,
                                   CCSharedQuadState* sharedQuadState,
                                   bool forReplica,
                                   int renderPassId) {
@@ -199,7 +199,7 @@ void CCRenderSurface::appendQuads(CCQuadCuller& quadList,
     int blue =
         forReplica ? debugReplicaBorderColorBlue : debugSurfaceBorderColorBlue;
     SkColor color = SkColorSetARGB(debugSurfaceBorderAlpha, red, green, blue);
-    quadList.appendSurface(CCDebugBorderDrawQuad::create(
+    quadList.append(CCDebugBorderDrawQuad::create(
         sharedQuadState, contentRect(), color, debugSurfaceBorderWidth));
   }
 
@@ -237,7 +237,7 @@ void CCRenderSurface::appendQuads(CCQuadCuller& quadList,
   const WebKit::WebFilterOperations& backgroundFilters =
       m_owningLayer->backgroundFilters();
 
-  quadList.appendSurface(CCRenderPassDrawQuad::create(
+  quadList.append(CCRenderPassDrawQuad::create(
       sharedQuadState, contentRect(), renderPassId, forReplica, drawTransform,
       filters, backgroundFilters, maskResourceId,
       contentsChangedSinceLastFrame));

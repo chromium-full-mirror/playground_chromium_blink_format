@@ -40,7 +40,7 @@ class CCSolidColorLayerImpl : public CCLayerImpl {
   }
   virtual ~CCSolidColorLayerImpl();
 
-  virtual void appendQuads(CCQuadCuller&,
+  virtual void appendQuads(CCQuadSink&,
                            const CCSharedQuadState*,
                            bool& hadMissingTiles) OVERRIDE;
 

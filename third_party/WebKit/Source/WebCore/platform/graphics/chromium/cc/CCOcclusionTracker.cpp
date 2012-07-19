@@ -506,7 +506,11 @@ static inline bool testContentRectOccluded(
 template <typename LayerType, typename RenderSurfaceType>
 bool CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::occluded(
     const LayerType* layer,
-    const IntRect& contentRect) const {
+    const IntRect& contentRect,
+    bool* hasOcclusionFromOutsideTargetSurface) const {
+  if (hasOcclusionFromOutsideTargetSurface)
+    *hasOcclusionFromOutsideTargetSurface = false;
+
   ASSERT(!m_stack.isEmpty());
   if (m_stack.isEmpty())
     return false;
@@ -515,17 +519,22 @@ bool CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::occluded(
 
   ASSERT(layer->renderTarget() == m_stack.last().target);
 
-  if (layerTransformsToScreenKnown(layer) &&
-      testContentRectOccluded(
-          contentRect, contentToScreenSpaceTransform<LayerType>(layer),
-          m_scissorRectInScreenSpace, m_stack.last().occlusionInScreen))
-    return true;
   if (layerTransformsToTargetKnown(layer) &&
       testContentRectOccluded(contentRect,
                               contentToTargetSurfaceTransform<LayerType>(layer),
                               layerScissorRectInTargetSurface(layer),
                               m_stack.last().occlusionInTarget))
     return true;
+
+  if (layerTransformsToScreenKnown(layer) &&
+      testContentRectOccluded(
+          contentRect, contentToScreenSpaceTransform<LayerType>(layer),
+          m_scissorRectInScreenSpace, m_stack.last().occlusionInScreen)) {
+    if (hasOcclusionFromOutsideTargetSurface)
+      *hasOcclusionFromOutsideTargetSurface = true;
+    return true;
+  }
+
   return false;
 }
 
@@ -565,7 +574,8 @@ template <typename LayerType, typename RenderSurfaceType>
 IntRect
 CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::unoccludedContentRect(
     const LayerType* layer,
-    const IntRect& contentRect) const {
+    const IntRect& contentRect,
+    bool* hasOcclusionFromOutsideTargetSurface) const {
   ASSERT(!m_stack.isEmpty());
   if (m_stack.isEmpty())
     return contentRect;
@@ -585,9 +595,6 @@ CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::unoccludedContentRect(
         contentRect, contentToScreenSpaceTransform<LayerType>(layer),
         m_scissorRectInScreenSpace, m_stack.last().occlusionInScreen);
 
-  if (unoccludedInScreen.isEmpty())
-    return unoccludedInScreen;
-
   IntRect unoccludedInTarget = contentRect;
   if (layerTransformsToTargetKnown(layer))
     unoccludedInTarget = computeUnoccludedContentRect(
@@ -595,14 +602,21 @@ CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::unoccludedContentRect(
         layerScissorRectInTargetSurface(layer),
         m_stack.last().occlusionInTarget);
 
+  if (hasOcclusionFromOutsideTargetSurface)
+    *hasOcclusionFromOutsideTargetSurface =
+        (intersection(unoccludedInScreen, unoccludedInTarget) !=
+         unoccludedInTarget);
+
   return intersection(unoccludedInScreen, unoccludedInTarget);
 }
 
 template <typename LayerType, typename RenderSurfaceType>
 IntRect CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
-    unoccludedContributingSurfaceContentRect(const LayerType* layer,
-                                             bool forReplica,
-                                             const IntRect& contentRect) const {
+    unoccludedContributingSurfaceContentRect(
+        const LayerType* layer,
+        bool forReplica,
+        const IntRect& contentRect,
+        bool* hasOcclusionFromOutsideTargetSurface) const {
   ASSERT(!m_stack.isEmpty());
   // The layer is a contributing renderTarget so it should have a surface.
   ASSERT(layer->renderSurface());
@@ -653,9 +667,6 @@ IntRect CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
           contentRect, transformToScreen, m_scissorRectInScreenSpace, Region());
   }
 
-  if (unoccludedInScreen.isEmpty())
-    return unoccludedInScreen;
-
   IntRect unoccludedInTarget = contentRect;
   if (surfaceTransformsToTargetKnown(surface)) {
     if (hasOcclusion) {
@@ -667,6 +678,11 @@ IntRect CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
       unoccludedInTarget = computeUnoccludedContentRect(
           contentRect, transformToTarget, surfaceClipRect, Region());
   }
+
+  if (hasOcclusionFromOutsideTargetSurface)
+    *hasOcclusionFromOutsideTargetSurface =
+        (intersection(unoccludedInScreen, unoccludedInTarget) !=
+         unoccludedInTarget);
 
   return intersection(unoccludedInScreen, unoccludedInTarget);
 }
@@ -703,14 +719,18 @@ template void CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
 template bool
 CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::occluded(
     const LayerChromium*,
-    const IntRect& contentRect) const;
+    const IntRect& contentRect,
+    bool* hasOcclusionFromOutsideTargetSurface) const;
 template IntRect CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
     unoccludedContentRect(const LayerChromium*,
-                          const IntRect& contentRect) const;
+                          const IntRect& contentRect,
+                          bool* hasOcclusionFromOutsideTargetSurface) const;
 template IntRect CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
-    unoccludedContributingSurfaceContentRect(const LayerChromium*,
-                                             bool forReplica,
-                                             const IntRect& contentRect) const;
+    unoccludedContributingSurfaceContentRect(
+        const LayerChromium*,
+        bool forReplica,
+        const IntRect& contentRect,
+        bool* hasOcclusionFromOutsideTargetSurface) const;
 template IntRect CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
     layerScissorRectInTargetSurface(const LayerChromium*) const;
 
@@ -735,15 +755,19 @@ CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::markOccludedBehindLayer(
     const CCLayerImpl*);
 template bool CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::occluded(
     const CCLayerImpl*,
-    const IntRect& contentRect) const;
+    const IntRect& contentRect,
+    bool* hasOcclusionFromOutsideTargetSurface) const;
 template IntRect
 CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::unoccludedContentRect(
     const CCLayerImpl*,
-    const IntRect& contentRect) const;
+    const IntRect& contentRect,
+    bool* hasOcclusionFromOutsideTargetSurface) const;
 template IntRect CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::
-    unoccludedContributingSurfaceContentRect(const CCLayerImpl*,
-                                             bool forReplica,
-                                             const IntRect& contentRect) const;
+    unoccludedContributingSurfaceContentRect(
+        const CCLayerImpl*,
+        bool forReplica,
+        const IntRect& contentRect,
+        bool* hasOcclusionFromOutsideTargetSurface) const;
 template IntRect CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::
     layerScissorRectInTargetSurface(const CCLayerImpl*) const;
 

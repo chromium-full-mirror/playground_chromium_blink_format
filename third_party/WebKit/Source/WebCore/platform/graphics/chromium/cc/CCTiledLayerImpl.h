@@ -41,7 +41,7 @@ class CCTiledLayerImpl : public CCLayerImpl {
   }
   virtual ~CCTiledLayerImpl();
 
-  virtual void appendQuads(CCQuadCuller&,
+  virtual void appendQuads(CCQuadSink&,
                            const CCSharedQuadState*,
                            bool& hadMissingTiles) OVERRIDE;
 

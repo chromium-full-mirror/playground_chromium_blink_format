@@ -30,7 +30,7 @@
 #include "cc/CCTextureLayerImpl.h"
 
 #include "TextStream.h"
-#include "cc/CCQuadCuller.h"
+#include "cc/CCQuadSink.h"
 #include "cc/CCRenderer.h"
 #include "cc/CCTextureDrawQuad.h"
 
@@ -52,7 +52,7 @@ void CCTextureLayerImpl::willDraw(CCResourceProvider* resourceProvider) {
       resourceProvider->createResourceFromExternalTexture(m_textureId);
 }
 
-void CCTextureLayerImpl::appendQuads(CCQuadCuller& quadList,
+void CCTextureLayerImpl::appendQuads(CCQuadSink& quadList,
                                      const CCSharedQuadState* sharedQuadState,
                                      bool&) {
   ASSERT(m_externalTextureResource);

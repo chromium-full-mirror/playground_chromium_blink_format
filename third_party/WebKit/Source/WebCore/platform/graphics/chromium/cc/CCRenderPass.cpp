@@ -29,6 +29,7 @@
 
 #include "cc/CCLayerImpl.h"
 #include "cc/CCMathUtil.h"
+#include "cc/CCOcclusionTracker.h"
 #include "cc/CCQuadCuller.h"
 #include "cc/CCSharedQuadState.h"
 #include "cc/CCSolidColorDrawQuad.h"
@@ -46,7 +47,8 @@ CCRenderPass::CCRenderPass(CCRenderSurface* targetSurface, int id)
     : m_id(id),
       m_targetSurface(targetSurface),
       m_framebufferOutputRect(targetSurface->contentRect()),
-      m_hasTransparentBackground(true) {
+      m_hasTransparentBackground(true),
+      m_hasOcclusionFromOutsideTargetSurface(false) {
   ASSERT(targetSurface);
   ASSERT(id > 0);
 }
@@ -54,14 +56,18 @@ CCRenderPass::CCRenderPass(CCRenderSurface* targetSurface, int id)
 void CCRenderPass::appendQuadsForLayer(CCLayerImpl* layer,
                                        CCOcclusionTrackerImpl* occlusionTracker,
                                        bool& hadMissingTiles) {
+  const bool forSurface = false;
   CCQuadCuller quadCuller(m_quadList, layer, occlusionTracker,
-                          layer->hasDebugBorders());
+                          layer->hasDebugBorders(), forSurface);
 
   OwnPtr<CCSharedQuadState> sharedQuadState =
       layer->createSharedQuadState(m_sharedQuadStateList.size());
   layer->appendDebugBorderQuad(quadCuller, sharedQuadState.get());
   layer->appendQuads(quadCuller, sharedQuadState.get(), hadMissingTiles);
   m_sharedQuadStateList.append(sharedQuadState.release());
+
+  m_hasOcclusionFromOutsideTargetSurface |=
+      quadCuller.hasOcclusionFromOutsideTargetSurface();
 }
 
 void CCRenderPass::appendQuadsForRenderSurfaceLayer(
@@ -70,8 +76,9 @@ void CCRenderPass::appendQuadsForRenderSurfaceLayer(
     CCOcclusionTrackerImpl* occlusionTracker) {
   // FIXME: render surface layers should be a CCLayerImpl-derived class and
   // not be handled specially here.
+  const bool forSurface = true;
   CCQuadCuller quadCuller(m_quadList, layer, occlusionTracker,
-                          layer->hasDebugBorders());
+                          layer->hasDebugBorders(), forSurface);
 
   CCRenderSurface* surface = layer->renderSurface();
 
@@ -81,6 +88,9 @@ void CCRenderPass::appendQuadsForRenderSurfaceLayer(
   surface->appendQuads(quadCuller, sharedQuadState.get(), isReplica,
                        contributingRenderPass->id());
   m_sharedQuadStateList.append(sharedQuadState.release());
+
+  m_hasOcclusionFromOutsideTargetSurface |=
+      quadCuller.hasOcclusionFromOutsideTargetSurface();
 
   if (!layer->hasReplica())
     return;
@@ -92,6 +102,9 @@ void CCRenderPass::appendQuadsForRenderSurfaceLayer(
   surface->appendQuads(quadCuller, replicaSharedQuadState.get(), isReplica,
                        contributingRenderPass->id());
   m_sharedQuadStateList.append(replicaSharedQuadState.release());
+
+  m_hasOcclusionFromOutsideTargetSurface |=
+      quadCuller.hasOcclusionFromOutsideTargetSurface();
 }
 
 void CCRenderPass::appendQuadsToFillScreen(

@@ -31,7 +31,7 @@
 
 #include "ScrollbarTheme.h"
 #include "ScrollbarThemeComposite.h"
-#include "cc/CCQuadCuller.h"
+#include "cc/CCQuadSink.h"
 #include "cc/CCTextureDrawQuad.h"
 
 namespace WebCore {
@@ -59,7 +59,7 @@ FloatRect toUVRect(const IntRect& r, const IntRect& bounds) {
 }
 }
 
-void CCScrollbarLayerImpl::appendQuads(CCQuadCuller& quadList,
+void CCScrollbarLayerImpl::appendQuads(CCQuadSink& quadList,
                                        const CCSharedQuadState* sharedQuadState,
                                        bool&) {
   ScrollbarThemeComposite* theme =

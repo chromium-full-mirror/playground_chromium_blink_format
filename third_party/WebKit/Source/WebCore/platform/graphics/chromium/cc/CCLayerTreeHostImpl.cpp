@@ -368,14 +368,19 @@ bool CCLayerTreeHostImpl::calculateRenderPasses(FrameData& frame) {
           surfacePassMap.get(it->renderSurface());
       pass->appendQuadsForRenderSurfaceLayer(*it, contributingRenderPass,
                                              &occlusionTracker);
-    } else if (it.representsItself() &&
-               !occlusionTracker.occluded(*it, it->visibleContentRect()) &&
-               !it->visibleContentRect().isEmpty() &&
+    } else if (it.representsItself() && !it->visibleContentRect().isEmpty() &&
                !it->scissorRect().isEmpty()) {
-      it->willDraw(m_resourceProvider.get());
-      frame.willDrawLayers.append(*it);
-
-      pass->appendQuadsForLayer(*it, &occlusionTracker, hadMissingTiles);
+      bool hasOcclusionFromOutsideTargetSurface;
+      if (occlusionTracker.occluded(*it, it->visibleContentRect(),
+                                    &hasOcclusionFromOutsideTargetSurface)) {
+        if (hasOcclusionFromOutsideTargetSurface)
+          pass->setHasOcclusionFromOutsideTargetSurface(
+              hasOcclusionFromOutsideTargetSurface);
+      } else {
+        it->willDraw(m_resourceProvider.get());
+        frame.willDrawLayers.append(*it);
+        pass->appendQuadsForLayer(*it, &occlusionTracker, hadMissingTiles);
+      }
     }
 
     if (hadMissingTiles) {

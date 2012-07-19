@@ -38,7 +38,7 @@
 namespace WebCore {
 
 class CCDamageTracker;
-class CCQuadCuller;
+class CCQuadSink;
 class CCRenderPass;
 class CCLayerImpl;
 class LayerRendererChromium;
@@ -166,7 +166,7 @@ class CCRenderSurface {
   PassOwnPtr<CCSharedQuadState> createSharedQuadState(int id) const;
   PassOwnPtr<CCSharedQuadState> createReplicaSharedQuadState(int id) const;
 
-  void appendQuads(CCQuadCuller&,
+  void appendQuads(CCQuadSink&,
                    CCSharedQuadState*,
                    bool forReplica,
                    int renderPassId);
@@ -213,6 +213,7 @@ class CCRenderSurface {
   // For CCLayerIteratorActions
   int m_targetRenderSurfaceLayerIndexHistory;
   int m_currentLayerIndexHistory;
+
   friend struct CCLayerIteratorActions;
 };
 }

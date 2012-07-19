@@ -40,7 +40,7 @@ class CCIOSurfaceLayerImpl : public CCLayerImpl {
 
   void setIOSurfaceProperties(unsigned ioSurfaceId, const IntSize&);
 
-  virtual void appendQuads(CCQuadCuller&,
+  virtual void appendQuads(CCQuadSink&,
                            const CCSharedQuadState*,
                            bool& hadMissingTiles) OVERRIDE;
 
