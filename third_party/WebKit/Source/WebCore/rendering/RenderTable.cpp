@@ -859,6 +859,8 @@ RenderTableCol* RenderTable::colElement(unsigned col,
 }
 
 void RenderTable::recalcSections() const {
+  ASSERT(m_needsSectionRecalc);
+
   m_head = 0;
   m_foot = 0;
   m_firstBody = 0;
