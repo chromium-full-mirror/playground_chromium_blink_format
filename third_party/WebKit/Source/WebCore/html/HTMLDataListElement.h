@@ -46,6 +46,8 @@ class HTMLDataListElement : public HTMLElement {
 
   PassRefPtr<HTMLCollection> options();
 
+  void optionElementChildrenChanged();
+
  private:
   HTMLDataListElement(const QualifiedName&, Document*);
 };

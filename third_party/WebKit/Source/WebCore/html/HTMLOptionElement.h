@@ -29,6 +29,7 @@
 
 namespace WebCore {
 
+class HTMLDataListElement;
 class HTMLSelectElement;
 
 class HTMLOptionElement : public HTMLElement {
@@ -54,6 +55,9 @@ class HTMLOptionElement : public HTMLElement {
   bool selected();
   void setSelected(bool);
 
+#if ENABLE(DATALIST)
+  HTMLDataListElement* ownerDataListElement() const;
+#endif
   HTMLSelectElement* ownerSelectElement() const;
 
   String label() const;

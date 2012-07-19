@@ -39,6 +39,7 @@ class HTMLOptionElement;
 class Icon;
 class InputType;
 class KURL;
+class ListAttributeTargetObserver;
 
 class HTMLInputElement : public HTMLTextFormControlElement,
                          public ImageLoaderClientBase<HTMLInputElement> {
@@ -253,6 +254,7 @@ class HTMLInputElement : public HTMLTextFormControlElement,
 
 #if ENABLE(DATALIST)
   HTMLElement* list() const;
+  void listAttributeTargetChanged();
 #endif
 
   HTMLInputElement* checkedRadioButtonForGroup() const;
@@ -394,6 +396,7 @@ class HTMLInputElement : public HTMLTextFormControlElement,
 
 #if ENABLE(DATALIST)
   HTMLDataListElement* dataList() const;
+  void resetListAttributeTargetObserver();
 #endif
   void parseMaxLengthAttribute(const Attribute&);
   void updateValueIfNeeded();
@@ -426,6 +429,9 @@ class HTMLInputElement : public HTMLTextFormControlElement,
   bool m_canReceiveDroppedFiles : 1;
   bool m_hasTouchEventHandler : 1;
   OwnPtr<InputType> m_inputType;
+#if ENABLE(DATALIST)
+  OwnPtr<ListAttributeTargetObserver> m_listAttributeTargetObserver;
+#endif
 };
 
 }  // namespace
