@@ -1237,7 +1237,6 @@ class RenderBlock : public RenderBox {
                                     int caretOffset,
                                     LayoutUnit* extraWidthToEndOfLine = 0);
 
-  void adjustPointToColumnContents(LayoutPoint&) const;
   void adjustForBorderFit(LayoutUnit x, LayoutUnit& left, LayoutUnit& right)
       const;  // Helper function for borderFitAdjust
 
@@ -1481,6 +1480,8 @@ class RenderBlock : public RenderBox {
                                            LayoutUnit estimateWithoutPagination,
                                            RenderBox* child,
                                            bool atBeforeSideOfBlock);
+
+  void adjustPointToColumnContents(LayoutPoint&) const;
 
   // This function is called to test a line box that has moved in the block
   // direction to see if it has ended up in a new
