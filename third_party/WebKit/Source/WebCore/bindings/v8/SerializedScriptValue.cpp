@@ -2206,7 +2206,8 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::release() {
   return result.release();
 }
 
-SerializedScriptValue::SerializedScriptValue() {}
+SerializedScriptValue::SerializedScriptValue()
+    : m_externallyAllocatedMemory(0) {}
 
 static void neuterBinding(void* domObject) {
   DOMDataList& allStores = DOMDataStore::allStores();
@@ -2259,7 +2260,8 @@ SerializedScriptValue::SerializedScriptValue(v8::Handle<v8::Value> value,
                                              MessagePortArray* messagePorts,
                                              ArrayBufferArray* arrayBuffers,
                                              bool& didThrow,
-                                             v8::Isolate* isolate) {
+                                             v8::Isolate* isolate)
+    : m_externallyAllocatedMemory(0) {
   didThrow = false;
   Writer writer(isolate);
   Serializer::Status status;
@@ -2306,7 +2308,8 @@ SerializedScriptValue::SerializedScriptValue(v8::Handle<v8::Value> value,
   ASSERT_NOT_REACHED();
 }
 
-SerializedScriptValue::SerializedScriptValue(const String& wireData) {
+SerializedScriptValue::SerializedScriptValue(const String& wireData)
+    : m_externallyAllocatedMemory(0) {
   m_data = wireData.isolatedCopy();
 }
 
@@ -2333,5 +2336,16 @@ ScriptValue SerializedScriptValue::deserializeForInspector(
   return ScriptValue(deserialize(0, isolate));
 }
 #endif
+
+void SerializedScriptValue::registerMemoryAllocatedWithCurrentScriptContext() {
+  if (m_externallyAllocatedMemory)
+    return;
+  m_externallyAllocatedMemory = static_cast<intptr_t>(m_data.length());
+  v8::V8::AdjustAmountOfExternalAllocatedMemory(m_externallyAllocatedMemory);
+}
+
+SerializedScriptValue::~SerializedScriptValue() {
+  v8::V8::AdjustAmountOfExternalAllocatedMemory(-m_externallyAllocatedMemory);
+}
 
 }  // namespace WebCore
