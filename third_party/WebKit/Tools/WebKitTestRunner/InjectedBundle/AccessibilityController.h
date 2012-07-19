@@ -59,15 +59,24 @@ class AccessibilityController : public JSWrappable {
   void logFocusEvents() {}
   void logValueChangeEvents() {}
   void logScrollingStartEvents() {}
-  void logAccessibilityEvents() {}
+  void logAccessibilityEvents();
 
-  void resetToConsistentState() {}
+  void resetToConsistentState();
 
  private:
   AccessibilityController();
 
 #if PLATFORM(MAC)
   RetainPtr<NotificationHandler> m_globalNotificationHandler;
+#endif
+
+#if PLATFORM(GTK)
+  unsigned m_stateChangeListenerId;
+  unsigned m_focusEventListenerId;
+  unsigned m_activeDescendantChangedListenerId;
+  unsigned m_childrenChangedListenerId;
+  unsigned m_propertyChangedListenerId;
+  unsigned m_visibleDataChangedListenerId;
 #endif
 };
 
