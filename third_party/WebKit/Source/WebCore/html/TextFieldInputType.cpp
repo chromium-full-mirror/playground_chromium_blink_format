@@ -248,11 +248,11 @@ void TextFieldInputType::createShadowSubtree() {
   ExceptionCode ec = 0;
   m_innerText = TextControlInnerTextElement::create(document);
   if (!createsContainer) {
-    element()->shadow()->oldestShadowRoot()->appendChild(m_innerText, ec);
+    element()->userAgentShadowRoot()->appendChild(m_innerText, ec);
     return;
   }
 
-  ShadowRoot* shadowRoot = element()->shadow()->oldestShadowRoot();
+  ShadowRoot* shadowRoot = element()->userAgentShadowRoot();
   m_container = HTMLDivElement::create(document);
   m_container->setShadowPseudoId("-webkit-textfield-decoration-container");
   shadowRoot->appendChild(m_container, ec);
@@ -421,7 +421,7 @@ void TextFieldInputType::updatePlaceholderText() {
   if (!m_placeholder) {
     m_placeholder = HTMLDivElement::create(element()->document());
     m_placeholder->setShadowPseudoId("-webkit-input-placeholder");
-    element()->shadow()->oldestShadowRoot()->insertBefore(
+    element()->userAgentShadowRoot()->insertBefore(
         m_placeholder, m_container ? m_container->nextSibling()
                                    : innerTextElement()->nextSibling(),
         ec);

@@ -125,7 +125,7 @@ Element* HTMLDetailsElement::findMainSummary() const {
   }
 
   return static_cast<DetailsSummaryElement*>(
-             shadow()->oldestShadowRoot()->firstChild())
+             userAgentShadowRoot()->firstChild())
       ->fallbackSummary();
 }
 

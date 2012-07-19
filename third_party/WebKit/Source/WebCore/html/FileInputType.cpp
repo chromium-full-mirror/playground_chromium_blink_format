@@ -291,7 +291,7 @@ bool FileInputType::isFileUpload() const {
 void FileInputType::createShadowSubtree() {
   ASSERT(element()->shadow());
   ExceptionCode ec = 0;
-  element()->shadow()->oldestShadowRoot()->appendChild(
+  element()->userAgentShadowRoot()->appendChild(
       element()->multiple()
           ? UploadButtonElement::createForMultiple(element()->document())
           : UploadButtonElement::create(element()->document()),
@@ -301,7 +301,7 @@ void FileInputType::createShadowSubtree() {
 void FileInputType::multipleAttributeChanged() {
   ASSERT(element()->shadow());
   UploadButtonElement* button = static_cast<UploadButtonElement*>(
-      element()->shadow()->oldestShadowRoot()->firstChild());
+      element()->userAgentShadowRoot()->firstChild());
   if (button)
     button->setValue(element()->multiple()
                          ? fileButtonChooseMultipleFilesLabel()
