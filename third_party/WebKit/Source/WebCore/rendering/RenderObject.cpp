@@ -2204,12 +2204,13 @@ FloatPoint RenderObject::absoluteToLocal(const FloatPoint& containerPoint,
   return transformState.lastPlanarPoint();
 }
 
-void RenderObject::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
-                                       bool fixed,
-                                       bool useTransforms,
-                                       TransformState& transformState,
-                                       ApplyContainerFlipOrNot,
-                                       bool* wasFixed) const {
+void RenderObject::mapLocalToContainer(
+    RenderBoxModelObject* repaintContainer,
+    bool fixed,
+    bool useTransforms,
+    TransformState& transformState,
+    ApplyContainerFlipOrNot applyContainerFlip,
+    bool* wasFixed) const {
   if (repaintContainer == this)
     return;
 
@@ -2220,10 +2221,14 @@ void RenderObject::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
   // FIXME: this should call offsetFromContainer to share code, but I'm not sure
   // it's ever called.
   LayoutPoint centerPoint = roundedLayoutPoint(transformState.mappedPoint());
-  if (o->isBox() && o->style()->isFlippedBlocksWritingMode())
-    transformState.move(toRenderBox(o)->flipForWritingModeIncludingColumns(
-                            roundedLayoutPoint(transformState.mappedPoint())) -
-                        centerPoint);
+  if (applyContainerFlip && o->isBox()) {
+    if (o->style()->isFlippedBlocksWritingMode())
+      transformState.move(
+          toRenderBox(o)->flipForWritingModeIncludingColumns(
+              roundedLayoutPoint(transformState.mappedPoint())) -
+          centerPoint);
+    applyContainerFlip = DoNotApplyContainerFlip;
+  }
 
   LayoutSize columnOffset;
   o->adjustForColumns(columnOffset,
@@ -2235,7 +2240,7 @@ void RenderObject::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
     transformState.move(-toRenderBox(o)->scrolledContentOffset());
 
   o->mapLocalToContainer(repaintContainer, fixed, useTransforms, transformState,
-                         DoNotApplyContainerFlip, wasFixed);
+                         applyContainerFlip, wasFixed);
 }
 
 const RenderObject* RenderObject::pushMappingToContainer(
