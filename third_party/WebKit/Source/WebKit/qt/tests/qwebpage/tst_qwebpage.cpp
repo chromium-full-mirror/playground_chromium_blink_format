@@ -84,9 +84,7 @@ class tst_QWebPage : public QObject {
  private slots:
   void initTestCase();
   void cleanupTestCase();
-#if QT_VERSION >= 0x040800
   void thirdPartyCookiePolicy();
-#endif
   void contextMenuCopy();
   void contextMenuPopulatedOnce();
   void acceptNavigationRequest();
@@ -3285,7 +3283,6 @@ void tst_QWebPage::navigatorCookieEnabled() {
               .toBool());
 }
 
-#if QT_VERSION >= 0x040800
 void tst_QWebPage::thirdPartyCookiePolicy() {
   QWebSettings::globalSettings()->setThirdPartyCookiePolicy(
       QWebSettings::AlwaysBlockThirdPartyCookies);
@@ -3329,7 +3326,6 @@ void tst_QWebPage::thirdPartyCookiePolicy() {
       m_page, QUrl("http://anotherexample.co.uk"),
       QUrl("http://example.co.uk")));
 }
-#endif
 
 #ifdef Q_OS_MAC
 void tst_QWebPage::macCopyUnicodeToClipboard() {

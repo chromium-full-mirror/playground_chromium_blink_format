@@ -1016,7 +1016,6 @@ void DumpRenderTreeSupportQt::setMinimumTimerInterval(QWebPage* page,
   corePage->settings()->setMinDOMTimerInterval(interval);
 }
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 8, 0)
 bool DumpRenderTreeSupportQt::thirdPartyCookiePolicyAllows(
     QWebPage* page,
     const QUrl& url,
@@ -1025,7 +1024,6 @@ bool DumpRenderTreeSupportQt::thirdPartyCookiePolicyAllows(
   return thirdPartyCookiePolicyPermits(
       corePage->mainFrame()->loader()->networkingContext(), url, firstPartyUrl);
 }
-#endif
 
 QUrl DumpRenderTreeSupportQt::mediaContentUrlByElementId(
     QWebFrame* frame,

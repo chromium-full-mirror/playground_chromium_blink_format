@@ -203,13 +203,7 @@ class GraphicsContextPlatformPrivate {
 
   ShadowBlur* shadow;
 
-  QRectF clipBoundingRect() const {
-#if QT_VERSION >= QT_VERSION_CHECK(4, 8, 0)
-    return p()->clipBoundingRect();
-#else
-    return p()->clipRegion().boundingRect();
-#endif
-  }
+  QRectF clipBoundingRect() const { return p()->clipBoundingRect(); }
 
   void takeOwnershipOfPlatformContext() { platformContextIsOwned = true; }
 
