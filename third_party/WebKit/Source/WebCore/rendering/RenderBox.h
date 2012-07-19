@@ -278,7 +278,12 @@ class RenderBox : public RenderBoxModelObject {
   // an object
   // excluding border and scrollbar.  clientLeft/Top are just the
   // borderLeftWidth and borderTopWidth.
-  LayoutUnit clientLeft() const { return borderLeft(); }
+  LayoutUnit clientLeft() const {
+    return borderLeft() +
+           (style()->shouldPlaceBlockDirectionScrollbarOnLogicalLeft()
+                ? verticalScrollbarWidth()
+                : 0);
+  }
   LayoutUnit clientTop() const { return borderTop(); }
   LayoutUnit clientWidth() const;
   LayoutUnit clientHeight() const;
