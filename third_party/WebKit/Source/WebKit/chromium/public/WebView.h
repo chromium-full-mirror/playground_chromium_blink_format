@@ -374,6 +374,8 @@ class WebView : public WebWidget {
   // Hides any popup (suggestions, selects...) that might be showing.
   virtual void hidePopups() = 0;
 
+  virtual void selectAutofillSuggestionAtIndex(unsigned listIndex) = 0;
+
   // Context menu --------------------------------------------------------
 
   virtual void performCustomContextMenuAction(unsigned action) = 0;
