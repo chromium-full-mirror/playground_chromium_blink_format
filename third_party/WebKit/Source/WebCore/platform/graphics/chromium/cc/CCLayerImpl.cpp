@@ -154,7 +154,7 @@ PassOwnPtr<CCSharedQuadState> CCLayerImpl::createSharedQuadState(int id) const {
                                    m_scissorRect, m_drawOpacity, m_opaque);
 }
 
-void CCLayerImpl::willDraw(CCRenderer*, CCGraphicsContext*) {
+void CCLayerImpl::willDraw(CCResourceProvider*) {
 #ifndef NDEBUG
   // willDraw/didDraw must be matched.
   ASSERT(!m_betweenWillDrawAndDidDraw);
@@ -162,7 +162,7 @@ void CCLayerImpl::willDraw(CCRenderer*, CCGraphicsContext*) {
 #endif
 }
 
-void CCLayerImpl::didDraw() {
+void CCLayerImpl::didDraw(CCResourceProvider*) {
 #ifndef NDEBUG
   ASSERT(m_betweenWillDrawAndDidDraw);
   m_betweenWillDrawAndDidDraw = false;
@@ -180,7 +180,7 @@ void CCLayerImpl::appendDebugBorderQuad(
       sharedQuadState, contentRect, debugBorderColor(), debugBorderWidth()));
 }
 
-unsigned CCLayerImpl::contentsTextureId() const {
+CCResourceProvider::ResourceId CCLayerImpl::contentsResourceId() const {
   ASSERT_NOT_REACHED();
   return 0;
 }

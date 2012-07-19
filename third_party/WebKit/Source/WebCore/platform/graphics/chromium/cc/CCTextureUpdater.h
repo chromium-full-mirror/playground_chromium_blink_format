@@ -32,7 +32,7 @@
 
 namespace WebCore {
 
-class TextureAllocator;
+class CCResourceProvider;
 class TextureCopier;
 class TextureUploader;
 
@@ -52,8 +52,7 @@ class CCTextureUpdater {
   bool hasMoreUpdates() const;
 
   // Update some textures.
-  void update(CCGraphicsContext*,
-              TextureAllocator*,
+  void update(CCResourceProvider*,
               TextureCopier*,
               TextureUploader*,
               size_t count);

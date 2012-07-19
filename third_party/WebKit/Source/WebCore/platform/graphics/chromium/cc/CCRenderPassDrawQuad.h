@@ -26,6 +26,7 @@
 #ifndef CCRenderPassDrawQuad_h
 #define CCRenderPassDrawQuad_h
 
+#include "cc/CCResourceProvider.h"
 #include <public/WebCompositorQuad.h>
 #include <public/WebFilterOperations.h>
 #include <public/WebTransformationMatrix.h>
@@ -47,12 +48,14 @@ class CCRenderPassDrawQuad : public WebKit::WebCompositorQuad {
       const WebKit::WebTransformationMatrix&,
       const WebKit::WebFilterOperations& filters,
       const WebKit::WebFilterOperations& backgroundFilters,
-      unsigned maskTextureId,
+      CCResourceProvider::ResourceId maskResourceId,
       const IntRect& contentsChangedSinceLastFrame);
 
   int renderPassId() const { return m_renderPassId; }
   bool isReplica() const { return m_isReplica; }
-  unsigned maskTextureId() const { return m_maskTextureId; }
+  CCResourceProvider::ResourceId maskResourceId() const {
+    return m_maskResourceId;
+  }
   const IntRect& contentsChangedSinceLastFrame() const {
     return m_contentsChangedSinceLastFrame;
   }
@@ -79,7 +82,7 @@ class CCRenderPassDrawQuad : public WebKit::WebCompositorQuad {
                        const WebKit::WebTransformationMatrix&,
                        const WebKit::WebFilterOperations& filters,
                        const WebKit::WebFilterOperations& backgroundFilters,
-                       unsigned maskTextureId,
+                       CCResourceProvider::ResourceId maskResourceId,
                        const IntRect& contentsChangedSinceLastFrame);
 
   int m_renderPassId;
@@ -87,7 +90,7 @@ class CCRenderPassDrawQuad : public WebKit::WebCompositorQuad {
   WebKit::WebTransformationMatrix m_drawTransform;
   WebKit::WebFilterOperations m_filters;
   WebKit::WebFilterOperations m_backgroundFilters;
-  unsigned m_maskTextureId;
+  CCResourceProvider::ResourceId m_maskResourceId;
   IntRect m_contentsChangedSinceLastFrame;
 };
 }

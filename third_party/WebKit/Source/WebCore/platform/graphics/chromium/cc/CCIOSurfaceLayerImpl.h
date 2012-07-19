@@ -44,7 +44,7 @@ class CCIOSurfaceLayerImpl : public CCLayerImpl {
                            const CCSharedQuadState*,
                            bool& hadMissingTiles) OVERRIDE;
 
-  virtual void willDraw(CCRenderer*, CCGraphicsContext*) OVERRIDE;
+  virtual void willDraw(CCResourceProvider*) OVERRIDE;
   virtual void didLoseContext() OVERRIDE;
 
   virtual void dumpLayerProperties(TextStream&, int indent) const OVERRIDE;

@@ -35,7 +35,7 @@ PassOwnPtr<WebCompositorTileQuad> WebCompositorTileQuad::create(
     const WebCompositorSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
     const IntRect& opaqueRect,
-    Platform3DObject textureId,
+    unsigned resourceId,
     const IntPoint& textureOffset,
     const IntSize& textureSize,
     GC3Dint textureFilter,
@@ -45,7 +45,7 @@ PassOwnPtr<WebCompositorTileQuad> WebCompositorTileQuad::create(
     bool rightEdgeAA,
     bool bottomEdgeAA) {
   return adoptPtr(new WebCompositorTileQuad(
-      sharedQuadState, quadRect, opaqueRect, textureId, textureOffset,
+      sharedQuadState, quadRect, opaqueRect, resourceId, textureOffset,
       textureSize, textureFilter, swizzleContents, leftEdgeAA, topEdgeAA,
       rightEdgeAA, bottomEdgeAA));
 }
@@ -54,7 +54,7 @@ WebCompositorTileQuad::WebCompositorTileQuad(
     const WebCompositorSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
     const IntRect& opaqueRect,
-    Platform3DObject textureId,
+    unsigned resourceId,
     const IntPoint& textureOffset,
     const IntSize& textureSize,
     GC3Dint textureFilter,
@@ -66,7 +66,7 @@ WebCompositorTileQuad::WebCompositorTileQuad(
     : WebCompositorQuad(sharedQuadState,
                         WebCompositorQuad::TiledContent,
                         quadRect),
-      m_textureId(textureId),
+      m_resourceId(resourceId),
       m_textureOffset(textureOffset),
       m_textureSize(textureSize),
       m_textureFilter(textureFilter),

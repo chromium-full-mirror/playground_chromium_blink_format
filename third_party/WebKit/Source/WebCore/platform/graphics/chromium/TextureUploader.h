@@ -39,9 +39,8 @@ class TextureUploader {
   virtual bool isBusy() = 0;
   virtual void beginUploads() = 0;
   virtual void endUploads() = 0;
-  virtual void uploadTexture(CCGraphicsContext*,
-                             LayerTextureUpdater::Texture*,
-                             TextureAllocator*,
+  virtual void uploadTexture(LayerTextureUpdater::Texture*,
+                             CCResourceProvider*,
                              const IntRect sourceRect,
                              const IntRect destRect) = 0;
 };

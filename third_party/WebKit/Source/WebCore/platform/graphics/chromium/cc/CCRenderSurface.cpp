@@ -226,7 +226,8 @@ void CCRenderSurface::appendQuads(CCQuadCuller& quadList,
       maskLayer = 0;
   }
 
-  int maskTextureId = maskLayer ? maskLayer->contentsTextureId() : 0;
+  CCResourceProvider::ResourceId maskResourceId =
+      maskLayer ? maskLayer->contentsResourceId() : 0;
   WebTransformationMatrix drawTransform =
       forReplica ? m_replicaDrawTransform : m_drawTransform;
   IntRect contentsChangedSinceLastFrame =
@@ -238,7 +239,7 @@ void CCRenderSurface::appendQuads(CCQuadCuller& quadList,
 
   quadList.appendSurface(CCRenderPassDrawQuad::create(
       sharedQuadState, contentRect(), renderPassId, forReplica, drawTransform,
-      filters, backgroundFilters, maskTextureId,
+      filters, backgroundFilters, maskResourceId,
       contentsChangedSinceLastFrame));
 }
 }

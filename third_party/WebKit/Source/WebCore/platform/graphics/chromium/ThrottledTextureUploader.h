@@ -56,9 +56,8 @@ class ThrottledTextureUploader : public TextureUploader {
   virtual bool isBusy() OVERRIDE;
   virtual void beginUploads() OVERRIDE;
   virtual void endUploads() OVERRIDE;
-  virtual void uploadTexture(CCGraphicsContext*,
-                             LayerTextureUpdater::Texture*,
-                             TextureAllocator*,
+  virtual void uploadTexture(LayerTextureUpdater::Texture*,
+                             CCResourceProvider*,
                              const IntRect sourceRect,
                              const IntRect destRect) OVERRIDE;
 

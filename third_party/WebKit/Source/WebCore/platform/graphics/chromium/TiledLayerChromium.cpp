@@ -231,7 +231,7 @@ void TiledLayerChromium::pushPropertiesTo(CCLayerImpl* layer) {
     if (tile->isDirtyForCurrentFrame())
       continue;
 
-    tiledLayer->pushTileProperties(i, j, tile->managedTexture()->textureId(),
+    tiledLayer->pushTileProperties(i, j, tile->managedTexture()->resourceId(),
                                    tile->opaqueRect());
     tile->isInUseOnImpl = true;
   }

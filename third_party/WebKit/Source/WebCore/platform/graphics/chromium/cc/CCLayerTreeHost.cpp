@@ -155,7 +155,8 @@ void CCLayerTreeHost::initializeLayerRenderer() {
       m_settings.maxPartialTextureUpdates, m_proxy->maxPartialTextureUpdates());
 
   m_contentsTextureManager = CCPrioritizedTextureManager::create(
-      0, m_proxy->layerRendererCapabilities().maxTextureSize);
+      0, m_proxy->layerRendererCapabilities().maxTextureSize,
+      CCRenderer::ContentPool);
   m_surfaceMemoryPlaceholder = m_contentsTextureManager->createTexture(
       IntSize(), GraphicsContext3D::RGBA);
 
@@ -208,10 +209,10 @@ CCLayerTreeHost::RecreateResult CCLayerTreeHost::recreateContext() {
 }
 
 void CCLayerTreeHost::deleteContentsTexturesOnImplThread(
-    TextureAllocator* allocator) {
+    CCResourceProvider* resourceProvider) {
   ASSERT(CCProxy::isImplThread());
   if (m_layerRendererInitialized)
-    m_contentsTextureManager->clearAllMemory(allocator);
+    m_contentsTextureManager->clearAllMemory(resourceProvider);
 }
 
 void CCLayerTreeHost::acquireLayerTextures() {
@@ -236,7 +237,7 @@ void CCLayerTreeHost::beginCommitOnImplThread(CCLayerTreeHostImpl* hostImpl) {
   ASSERT(CCProxy::isImplThread());
   TRACE_EVENT0("cc", "CCLayerTreeHost::commitTo");
 
-  m_contentsTextureManager->reduceMemory(hostImpl->contentsTextureAllocator());
+  m_contentsTextureManager->reduceMemory(hostImpl->resourceProvider());
 }
 
 // This function commits the CCLayerTreeHost to an impl tree. When modifying

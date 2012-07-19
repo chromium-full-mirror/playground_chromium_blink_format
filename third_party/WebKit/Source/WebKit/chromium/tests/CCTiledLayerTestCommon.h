@@ -32,12 +32,12 @@
 #include "IntSize.h"
 #include "LayerTextureUpdater.h"
 #include "Region.h"
-#include "TextureAllocator.h"
 #include "TextureCopier.h"
 #include "TextureUploader.h"
 #include "TiledLayerChromium.h"
 #include "cc/CCGraphicsContext.h"
 #include "cc/CCPrioritizedTexture.h"
+#include "cc/CCResourceProvider.h"
 #include "cc/CCTextureUpdater.h"
 #include "cc/CCTiledLayerImpl.h"
 
@@ -53,8 +53,7 @@ class FakeLayerTextureUpdater : public WebCore::LayerTextureUpdater {
             PassOwnPtr<WebCore::CCPrioritizedTexture>);
     virtual ~Texture();
 
-    virtual void updateRect(WebCore::CCGraphicsContext*,
-                            WebCore::TextureAllocator*,
+    virtual void updateRect(WebCore::CCResourceProvider*,
                             const WebCore::IntRect&,
                             const WebCore::IntRect&) OVERRIDE;
     virtual void prepareRect(const WebCore::IntRect&) OVERRIDE;
@@ -184,28 +183,10 @@ class FakeTiledLayerWithScaledBounds : public FakeTiledLayerChromium {
   WebCore::IntSize m_forcedContentBounds;
 };
 
-class FakeTextureAllocator : public WebCore::TextureAllocator {
- public:
-  virtual unsigned createTexture(const WebCore::IntSize&, GC3Denum) OVERRIDE {
-    return 1;
-  }
-  virtual void deleteTexture(unsigned,
-                             const WebCore::IntSize&,
-                             GC3Denum) OVERRIDE {}
-  virtual void deleteAllTextures() OVERRIDE {}
-};
-
 class FakeTextureCopier : public WebCore::TextureCopier {
  public:
-  virtual void copyTexture(WebCore::CCGraphicsContext*,
-                           unsigned,
-                           unsigned,
-                           const WebCore::IntSize&) {}
-  virtual void copyToTexture(WebCore::CCGraphicsContext*,
-                             const void*,
-                             unsigned,
-                             const WebCore::IntSize&,
-                             GC3Denum) {}
+  virtual void copyTexture(unsigned, unsigned, const WebCore::IntSize&) {}
+  virtual void flush() {}
 };
 
 class FakeTextureUploader : public WebCore::TextureUploader {
@@ -213,12 +194,11 @@ class FakeTextureUploader : public WebCore::TextureUploader {
   virtual bool isBusy() { return false; }
   virtual void beginUploads() {}
   virtual void endUploads() {}
-  virtual void uploadTexture(WebCore::CCGraphicsContext* context,
-                             WebCore::LayerTextureUpdater::Texture* texture,
-                             WebCore::TextureAllocator* allocator,
+  virtual void uploadTexture(WebCore::LayerTextureUpdater::Texture* texture,
+                             WebCore::CCResourceProvider* resourceProvider,
                              const WebCore::IntRect sourceRect,
                              const WebCore::IntRect destRect) {
-    texture->updateRect(context, allocator, sourceRect, destRect);
+    texture->updateRect(resourceProvider, sourceRect, destRect);
   }
 };
 }

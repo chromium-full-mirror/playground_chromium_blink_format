@@ -33,6 +33,7 @@
 #include "FakeWebGraphicsContext3D.h"
 #include "GraphicsContext3DPrivate.h"
 #include "WebCompositor.h"
+#include "cc/CCSingleThreadProxy.h"  // For DebugScopedSetImplThread
 #include "platform/WebThread.h"
 
 #include <gtest/gtest.h>
@@ -65,13 +66,12 @@ class TextureUploaderForUploadTest : public FakeTextureUploader {
  public:
   TextureUploaderForUploadTest(CCTextureUpdaterTest* test) : m_test(test) {}
 
-  virtual void beginUploads();
-  virtual void endUploads();
-  virtual void uploadTexture(WebCore::CCGraphicsContext*,
-                             WebCore::LayerTextureUpdater::Texture*,
-                             WebCore::TextureAllocator*,
+  virtual void beginUploads() OVERRIDE;
+  virtual void endUploads() OVERRIDE;
+  virtual void uploadTexture(WebCore::LayerTextureUpdater::Texture*,
+                             WebCore::CCResourceProvider*,
                              const WebCore::IntRect sourceRect,
-                             const WebCore::IntRect destRect);
+                             const WebCore::IntRect destRect) OVERRIDE;
 
  private:
   CCTextureUpdaterTest* m_test;
@@ -81,8 +81,7 @@ class TextureForUploadTest : public LayerTextureUpdater::Texture {
  public:
   TextureForUploadTest()
       : LayerTextureUpdater::Texture(adoptPtr<CCPrioritizedTexture>(0)) {}
-  virtual void updateRect(CCGraphicsContext*,
-                          TextureAllocator*,
+  virtual void updateRect(CCResourceProvider*,
                           const IntRect& sourceRect,
                           const IntRect& destRect) {}
 };
@@ -171,6 +170,8 @@ class CCTextureUpdaterTest : public Test {
 
     m_context = CCGraphicsContext::create3D(
         adoptPtr(new WebGraphicsContext3DForUploadTest(this)));
+    DebugScopedSetImplThread implThread;
+    m_resourceProvider = CCResourceProvider::create(m_context.get());
   }
 
   virtual void TearDown() { WebCompositor::shutdown(); }
@@ -200,9 +201,9 @@ class CCTextureUpdaterTest : public Test {
  protected:
   // Classes required to interact and test the CCTextureUpdater
   OwnPtr<CCGraphicsContext> m_context;
+  OwnPtr<CCResourceProvider> m_resourceProvider;
   CCTextureUpdater m_updater;
   TextureForUploadTest m_texture;
-  FakeTextureAllocator m_allocator;
   FakeTextureCopier m_copier;
   TextureUploaderForUploadTest m_uploader;
 
@@ -236,9 +237,8 @@ void TextureUploaderForUploadTest::endUploads() {
 }
 
 void TextureUploaderForUploadTest::uploadTexture(
-    WebCore::CCGraphicsContext* context,
     WebCore::LayerTextureUpdater::Texture* texture,
-    WebCore::TextureAllocator* allocator,
+    WebCore::CCResourceProvider*,
     const WebCore::IntRect sourceRect,
     const WebCore::IntRect destRect) {
   m_test->onUpload();
@@ -248,7 +248,7 @@ void TextureUploaderForUploadTest::uploadTexture(
 TEST_F(CCTextureUpdaterTest, ZeroUploads) {
   appendFullUploadsToUpdater(0);
   appendPartialUploadsToUpdater(0);
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    m_totalUploadCountExpected);
 
   EXPECT_EQ(0, m_numBeginUploads);
@@ -261,7 +261,8 @@ TEST_F(CCTextureUpdaterTest, ZeroUploads) {
 TEST_F(CCTextureUpdaterTest, OneFullUpload) {
   appendFullUploadsToUpdater(1);
   appendPartialUploadsToUpdater(0);
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  DebugScopedSetImplThread implThread;
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    m_totalUploadCountExpected);
 
   EXPECT_EQ(1, m_numBeginUploads);
@@ -273,7 +274,8 @@ TEST_F(CCTextureUpdaterTest, OneFullUpload) {
 TEST_F(CCTextureUpdaterTest, OnePartialUpload) {
   appendFullUploadsToUpdater(0);
   appendPartialUploadsToUpdater(1);
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  DebugScopedSetImplThread implThread;
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    m_totalUploadCountExpected);
 
   EXPECT_EQ(1, m_numBeginUploads);
@@ -285,7 +287,8 @@ TEST_F(CCTextureUpdaterTest, OnePartialUpload) {
 TEST_F(CCTextureUpdaterTest, OneFullOnePartialUpload) {
   appendFullUploadsToUpdater(1);
   appendPartialUploadsToUpdater(1);
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  DebugScopedSetImplThread implThread;
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    m_totalUploadCountExpected);
 
   // We expect the full uploads to be followed by a flush
@@ -309,7 +312,8 @@ const int partialNoRemainderCount =
 TEST_F(CCTextureUpdaterTest, ManyFullUploadsNoRemainder) {
   appendFullUploadsToUpdater(fullNoRemainderCount);
   appendPartialUploadsToUpdater(0);
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  DebugScopedSetImplThread implThread;
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    m_totalUploadCountExpected);
 
   EXPECT_EQ(1, m_numBeginUploads);
@@ -321,7 +325,8 @@ TEST_F(CCTextureUpdaterTest, ManyFullUploadsNoRemainder) {
 TEST_F(CCTextureUpdaterTest, ManyPartialUploadsNoRemainder) {
   appendFullUploadsToUpdater(0);
   appendPartialUploadsToUpdater(partialNoRemainderCount);
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  DebugScopedSetImplThread implThread;
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    m_totalUploadCountExpected);
 
   EXPECT_EQ(1, m_numBeginUploads);
@@ -333,7 +338,8 @@ TEST_F(CCTextureUpdaterTest, ManyPartialUploadsNoRemainder) {
 TEST_F(CCTextureUpdaterTest, ManyFullManyPartialUploadsNoRemainder) {
   appendFullUploadsToUpdater(fullNoRemainderCount);
   appendPartialUploadsToUpdater(partialNoRemainderCount);
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  DebugScopedSetImplThread implThread;
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    m_totalUploadCountExpected);
 
   EXPECT_EQ(1, m_numBeginUploads);
@@ -356,7 +362,8 @@ const int partialMaxRemainderCount = partialNoRemainderCount - 1;
 TEST_F(CCTextureUpdaterTest, ManyFullAndPartialMinRemainder) {
   appendFullUploadsToUpdater(fullMinRemainderCount);
   appendPartialUploadsToUpdater(partialMinRemainderCount);
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  DebugScopedSetImplThread implThread;
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    m_totalUploadCountExpected);
 
   EXPECT_EQ(1, m_numBeginUploads);
@@ -370,7 +377,8 @@ TEST_F(CCTextureUpdaterTest, ManyFullAndPartialMinRemainder) {
 TEST_F(CCTextureUpdaterTest, ManyFullAndPartialUploadsMaxRemainder) {
   appendFullUploadsToUpdater(fullMaxRemainderCount);
   appendPartialUploadsToUpdater(partialMaxRemainderCount);
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  DebugScopedSetImplThread implThread;
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    m_totalUploadCountExpected);
 
   EXPECT_EQ(1, m_numBeginUploads);
@@ -384,7 +392,8 @@ TEST_F(CCTextureUpdaterTest, ManyFullAndPartialUploadsMaxRemainder) {
 TEST_F(CCTextureUpdaterTest, ManyFullMinRemainderManyPartialMaxRemainder) {
   appendFullUploadsToUpdater(fullMinRemainderCount);
   appendPartialUploadsToUpdater(partialMaxRemainderCount);
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  DebugScopedSetImplThread implThread;
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    m_totalUploadCountExpected);
 
   EXPECT_EQ(1, m_numBeginUploads);
@@ -398,7 +407,8 @@ TEST_F(CCTextureUpdaterTest, ManyFullMinRemainderManyPartialMaxRemainder) {
 TEST_F(CCTextureUpdaterTest, ManyFullMaxRemainderManyPartialMinRemainder) {
   appendFullUploadsToUpdater(fullMaxRemainderCount);
   appendPartialUploadsToUpdater(partialMinRemainderCount);
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  DebugScopedSetImplThread implThread;
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    m_totalUploadCountExpected);
 
   EXPECT_EQ(1, m_numBeginUploads);
@@ -430,7 +440,8 @@ TEST_F(CCTextureUpdaterTest, TripleUpdateFinalUpdateFullAndPartial) {
   appendPartialUploadsToUpdater(kPartialUploads);
 
   // First update (40 full)
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  DebugScopedSetImplThread implThread;
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    kMaxUploadsPerUpdate);
 
   EXPECT_EQ(1, m_numBeginUploads);
@@ -444,7 +455,7 @@ TEST_F(CCTextureUpdaterTest, TripleUpdateFinalUpdateFullAndPartial) {
   EXPECT_EQ(expectedPreviousUploads, m_numPreviousUploads);
 
   // Second update (40 full)
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    kMaxUploadsPerUpdate);
 
   EXPECT_EQ(2, m_numBeginUploads);
@@ -458,7 +469,7 @@ TEST_F(CCTextureUpdaterTest, TripleUpdateFinalUpdateFullAndPartial) {
   EXPECT_EQ(expectedPreviousUploads, m_numPreviousUploads);
 
   // Third update (20 full, 20 partial)
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    kMaxUploadsPerUpdate);
 
   EXPECT_EQ(3, m_numBeginUploads);
@@ -491,7 +502,8 @@ TEST_F(CCTextureUpdaterTest, TripleUpdateFinalUpdateAllPartial) {
   appendPartialUploadsToUpdater(kPartialUploads);
 
   // First update (40 full)
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  DebugScopedSetImplThread implThread;
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    kMaxUploadsPerUpdate);
 
   EXPECT_EQ(1, m_numBeginUploads);
@@ -505,7 +517,7 @@ TEST_F(CCTextureUpdaterTest, TripleUpdateFinalUpdateAllPartial) {
   EXPECT_EQ(expectedPreviousUploads, m_numPreviousUploads);
 
   // Second update (30 full, optionally 10 partial)
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    kMaxUploadsPerUpdate);
 
   EXPECT_EQ(2, m_numBeginUploads);
@@ -518,7 +530,7 @@ TEST_F(CCTextureUpdaterTest, TripleUpdateFinalUpdateAllPartial) {
 
   // Third update (30 partial OR 20 partial if 10 partial uploaded in second
   // update)
-  m_updater.update(m_context.get(), &m_allocator, &m_copier, &m_uploader,
+  m_updater.update(m_resourceProvider.get(), &m_copier, &m_uploader,
                    kMaxUploadsPerUpdate);
 
   EXPECT_EQ(3, m_numBeginUploads);

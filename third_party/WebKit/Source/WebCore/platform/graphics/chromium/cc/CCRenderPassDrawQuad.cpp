@@ -39,11 +39,11 @@ PassOwnPtr<CCRenderPassDrawQuad> CCRenderPassDrawQuad::create(
     const WebKit::WebTransformationMatrix& drawTransform,
     const WebKit::WebFilterOperations& filters,
     const WebKit::WebFilterOperations& backgroundFilters,
-    unsigned maskTextureId,
+    CCResourceProvider::ResourceId maskResourceId,
     const IntRect& contentsChangedSinceLastFrame) {
   return adoptPtr(new CCRenderPassDrawQuad(
       sharedQuadState, quadRect, renderPassId, isReplica, drawTransform,
-      filters, backgroundFilters, maskTextureId,
+      filters, backgroundFilters, maskResourceId,
       contentsChangedSinceLastFrame));
 }
 
@@ -55,7 +55,7 @@ CCRenderPassDrawQuad::CCRenderPassDrawQuad(
     const WebKit::WebTransformationMatrix& drawTransform,
     const WebKit::WebFilterOperations& filters,
     const WebKit::WebFilterOperations& backgroundFilters,
-    unsigned maskTextureId,
+    CCResourceProvider::ResourceId maskResourceId,
     const IntRect& contentsChangedSinceLastFrame)
     : WebCompositorQuad(sharedQuadState,
                         WebCompositorQuad::RenderPass,
@@ -65,7 +65,7 @@ CCRenderPassDrawQuad::CCRenderPassDrawQuad(
       m_drawTransform(drawTransform),
       m_filters(filters),
       m_backgroundFilters(backgroundFilters),
-      m_maskTextureId(maskTextureId),
+      m_maskResourceId(maskResourceId),
       m_contentsChangedSinceLastFrame(contentsChangedSinceLastFrame) {
   ASSERT(m_renderPassId > 0);
 }

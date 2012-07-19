@@ -29,16 +29,13 @@
 #if USE(ACCELERATED_COMPOSITING)
 
 #include "GraphicsTypes3D.h"
-#include "cc/CCGraphicsContext.h"
 #include "cc/CCPrioritizedTexture.h"
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
 
-class CCGraphicsContext;
 class IntRect;
 class IntSize;
-class TextureAllocator;
 class TextureManager;
 
 class LayerTextureUpdater : public RefCounted<LayerTextureUpdater> {
@@ -53,8 +50,7 @@ class LayerTextureUpdater : public RefCounted<LayerTextureUpdater> {
       m_texture.swap(texture);
     }
     virtual void prepareRect(const IntRect& /* sourceRect */) {}
-    virtual void updateRect(CCGraphicsContext*,
-                            TextureAllocator*,
+    virtual void updateRect(CCResourceProvider*,
                             const IntRect& sourceRect,
                             const IntRect& destRect) = 0;
 

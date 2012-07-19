@@ -37,9 +37,11 @@ class CCTextureLayerImpl : public CCLayerImpl {
   }
   virtual ~CCTextureLayerImpl();
 
+  virtual void willDraw(CCResourceProvider*) OVERRIDE;
   virtual void appendQuads(CCQuadCuller&,
                            const CCSharedQuadState*,
                            bool& hadMissingTiles) OVERRIDE;
+  virtual void didDraw(CCResourceProvider*) OVERRIDE;
 
   virtual void didLoseContext() OVERRIDE;
 
@@ -61,6 +63,7 @@ class CCTextureLayerImpl : public CCLayerImpl {
   }
 
   unsigned m_textureId;
+  CCResourceProvider::ResourceId m_externalTextureResource;
   bool m_premultipliedAlpha;
   bool m_flipped;
   FloatRect m_uvRect;

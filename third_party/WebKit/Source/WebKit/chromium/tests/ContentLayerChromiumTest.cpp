@@ -103,7 +103,7 @@ TEST(ContentLayerChromiumTest, ContentLayerPainterWithDeviceScale) {
   MockContentLayerDelegate delegate(&opaqueRectTrackingContentLayerDelegate);
   RefPtr<BitmapCanvasLayerTextureUpdater> updater =
       BitmapCanvasLayerTextureUpdater::create(
-          ContentLayerPainter::create(&delegate), false);
+          ContentLayerPainter::create(&delegate));
 
   IntRect resultingOpaqueRect;
   updater->prepareToUpdate(contentRect, IntSize(256, 256), contentsScale,

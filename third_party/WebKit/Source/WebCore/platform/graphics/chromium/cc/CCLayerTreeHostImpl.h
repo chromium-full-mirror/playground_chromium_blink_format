@@ -49,8 +49,8 @@ class CCLayerImpl;
 class CCLayerTreeHostImplTimeSourceAdapter;
 class CCPageScaleAnimation;
 class CCRenderPassDrawQuad;
+class CCResourceProvider;
 class LayerRendererChromium;
-class TextureAllocator;
 struct LayerRendererCapabilities;
 
 // CCLayerTreeHost->CCProxy callback interface.
@@ -149,7 +149,6 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   bool isContextLost();
   CCRenderer* layerRenderer() { return m_layerRenderer.get(); }
   const LayerRendererCapabilities& layerRendererCapabilities() const;
-  TextureAllocator* contentsTextureAllocator() const;
 
   bool swapBuffers();
 
@@ -213,6 +212,9 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   CCFrameRateCounter* fpsCounter() const { return m_fpsCounter.get(); }
   CCDebugRectHistory* debugRectHistory() const {
     return m_debugRectHistory.get();
+  }
+  CCResourceProvider* resourceProvider() const {
+    return m_resourceProvider.get();
   }
 
   class CullRenderPassesWithCachedTextures {
@@ -305,6 +307,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   void dumpRenderSurfaces(TextStream&, int indent, const CCLayerImpl*) const;
 
   OwnPtr<CCGraphicsContext> m_context;
+  OwnPtr<CCResourceProvider> m_resourceProvider;
   OwnPtr<CCRenderer> m_layerRenderer;
   OwnPtr<CCLayerImpl> m_rootLayerImpl;
   CCLayerImpl* m_rootScrollLayerImpl;

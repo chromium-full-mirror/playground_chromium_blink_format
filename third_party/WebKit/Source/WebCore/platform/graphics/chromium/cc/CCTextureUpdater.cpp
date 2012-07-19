@@ -86,8 +86,7 @@ bool CCTextureUpdater::hasMoreUpdates() const {
          m_copyEntries.size();
 }
 
-void CCTextureUpdater::update(CCGraphicsContext* context,
-                              TextureAllocator* allocator,
+void CCTextureUpdater::update(CCResourceProvider* resourceProvider,
                               TextureCopier* copier,
                               TextureUploader* uploader,
                               size_t count) {
@@ -103,16 +102,16 @@ void CCTextureUpdater::update(CCGraphicsContext* context,
     size_t maxIndex = min(m_entryIndex + count, m_fullEntries.size());
     for (index = m_entryIndex; index < maxIndex; ++index) {
       UpdateEntry& entry = m_fullEntries[index];
-      uploader->uploadTexture(context, entry.texture, allocator,
-                              entry.sourceRect, entry.destRect);
+      uploader->uploadTexture(entry.texture, resourceProvider, entry.sourceRect,
+                              entry.destRect);
       fullUploadCount++;
       if (!(fullUploadCount % kUploadFlushPeriod))
-        context->flush();
+        resourceProvider->flush();
     }
 
     // Make sure there are no dangling uploads without a flush.
     if (fullUploadCount % kUploadFlushPeriod)
-      context->flush();
+      resourceProvider->flush();
 
     bool moreUploads = maxIndex < m_fullEntries.size();
 
@@ -130,24 +129,24 @@ void CCTextureUpdater::update(CCGraphicsContext* context,
 
     for (index = 0; index < m_partialEntries.size(); ++index) {
       UpdateEntry& entry = m_partialEntries[index];
-      uploader->uploadTexture(context, entry.texture, allocator,
-                              entry.sourceRect, entry.destRect);
+      uploader->uploadTexture(entry.texture, resourceProvider, entry.sourceRect,
+                              entry.destRect);
       if (!((index + 1) % kUploadFlushPeriod))
-        context->flush();
+        resourceProvider->flush();
     }
 
     // Make sure there are no dangling partial uploads without a flush.
     // Note: We don't need to use (index+1) in this case because index was
     // incremented at the end of the for loop.
     if (index % kUploadFlushPeriod)
-      context->flush();
+      resourceProvider->flush();
 
     uploader->endUploads();
   }
 
   for (index = 0; index < m_copyEntries.size(); ++index) {
     CopyEntry& copyEntry = m_copyEntries[index];
-    copier->copyTexture(context, copyEntry.sourceTexture, copyEntry.destTexture,
+    copier->copyTexture(copyEntry.sourceTexture, copyEntry.destTexture,
                         copyEntry.size);
   }
 
@@ -156,12 +155,8 @@ void CCTextureUpdater::update(CCGraphicsContext* context,
   // before letting the main thread proceed as it may make draw calls to the
   // source texture of one of
   // our copy operations.
-  if (m_copyEntries.size()) {
-    WebKit::WebGraphicsContext3D* context3d = context->context3D();
-    if (context3d)
-      context3d->flush();
-    // FIXME: Implement this path for software compositing.
-  }
+  if (m_copyEntries.size())
+    copier->flush();
 
   // If no entries left to process, auto-clear.
   clear();

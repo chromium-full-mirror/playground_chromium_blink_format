@@ -37,21 +37,16 @@
 
 namespace WebCore {
 
-static PassOwnPtr<SkCanvas> createAcceleratedCanvas(
-    GraphicsContext3D* context,
-    TextureAllocator* allocator,
-    CCPrioritizedTexture* texture) {
-  // Allocate so that we have a valid texture id.
-  texture->acquireBackingTexture(allocator);
-
+static PassOwnPtr<SkCanvas> createAcceleratedCanvas(GraphicsContext3D* context,
+                                                    IntSize canvasSize,
+                                                    unsigned textureId) {
   GrContext* grContext = context->grContext();
-  IntSize canvasSize = texture->size();
   GrPlatformTextureDesc textureDesc;
   textureDesc.fFlags = kRenderTarget_GrPlatformTextureFlag;
   textureDesc.fWidth = canvasSize.width();
   textureDesc.fHeight = canvasSize.height();
   textureDesc.fConfig = kSkia8888_PM_GrPixelConfig;
-  textureDesc.fTextureHandle = texture->textureId();
+  textureDesc.fTextureHandle = textureId;
   SkAutoTUnref<GrTexture> target(grContext->createPlatformTexture(textureDesc));
   SkAutoTUnref<SkDevice> device(new SkGpuDevice(grContext, target.get()));
   return adoptPtr(new SkCanvas(device.get()));
@@ -65,8 +60,7 @@ FrameBufferSkPictureCanvasLayerTextureUpdater::Texture::Texture(
 FrameBufferSkPictureCanvasLayerTextureUpdater::Texture::~Texture() {}
 
 void FrameBufferSkPictureCanvasLayerTextureUpdater::Texture::updateRect(
-    CCGraphicsContext*,
-    TextureAllocator* allocator,
+    CCResourceProvider* resourceProvider,
     const IntRect& sourceRect,
     const IntRect& destRect) {
   RefPtr<GraphicsContext3D> sharedContext =
@@ -74,7 +68,7 @@ void FrameBufferSkPictureCanvasLayerTextureUpdater::Texture::updateRect(
                                : SharedGraphicsContext3D::get();
   if (!sharedContext)
     return;
-  textureUpdater()->updateTextureRect(sharedContext.release(), allocator,
+  textureUpdater()->updateTextureRect(sharedContext.release(), resourceProvider,
                                       texture(), sourceRect, destRect);
 }
 
@@ -108,7 +102,7 @@ FrameBufferSkPictureCanvasLayerTextureUpdater::sampledTexelFormat(
 
 void FrameBufferSkPictureCanvasLayerTextureUpdater::updateTextureRect(
     PassRefPtr<GraphicsContext3D> prpContext,
-    TextureAllocator* allocator,
+    CCResourceProvider* resourceProvider,
     CCPrioritizedTexture* texture,
     const IntRect& sourceRect,
     const IntRect& destRect) {
@@ -117,9 +111,11 @@ void FrameBufferSkPictureCanvasLayerTextureUpdater::updateTextureRect(
   // Make sure ganesh uses the correct GL context.
   context->makeContextCurrent();
 
+  texture->acquireBackingTexture(resourceProvider);
+  CCScopedLockResourceForWrite lock(resourceProvider, texture->resourceId());
   // Create an accelerated canvas to draw on.
   OwnPtr<SkCanvas> canvas =
-      createAcceleratedCanvas(context.get(), allocator, texture);
+      createAcceleratedCanvas(context.get(), texture->size(), lock.textureId());
 
   // The compositor expects the textures to be upside-down so it can flip
   // the final composited image. Ganesh renders the image upright so we

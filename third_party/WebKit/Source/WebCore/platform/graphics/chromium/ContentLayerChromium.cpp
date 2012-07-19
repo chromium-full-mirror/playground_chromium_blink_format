@@ -120,12 +120,10 @@ void ContentLayerChromium::createTextureUpdaterIfNeeded() {
         ContentLayerPainter::create(m_delegate));
   else if (CCSettings::perTilePaintingEnabled())
     m_textureUpdater = BitmapSkPictureCanvasLayerTextureUpdater::create(
-        ContentLayerPainter::create(m_delegate),
-        layerTreeHost()->layerRendererCapabilities().usingMapSub);
+        ContentLayerPainter::create(m_delegate));
   else
     m_textureUpdater = BitmapCanvasLayerTextureUpdater::create(
-        ContentLayerPainter::create(m_delegate),
-        layerTreeHost()->layerRendererCapabilities().usingMapSub);
+        ContentLayerPainter::create(m_delegate));
   m_textureUpdater->setOpaque(opaque());
 
   GC3Denum textureFormat =

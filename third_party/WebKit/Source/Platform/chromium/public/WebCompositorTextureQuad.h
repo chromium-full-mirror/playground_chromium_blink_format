@@ -46,14 +46,14 @@ class WebCompositorTextureQuad : public WebCompositorQuad {
   static PassOwnPtr<WebCompositorTextureQuad> create(
       const WebCompositorSharedQuadState*,
       const WebCore::IntRect&,
-      unsigned textureId,
+      unsigned resourceId,
       bool premultipliedAlpha,
       const WebCore::FloatRect& uvRect,
       bool flipped);
   WebCore::FloatRect uvRect() const { return m_uvRect; }
 #endif
 
-  unsigned textureId() const { return m_textureId; }
+  unsigned resourceId() const { return m_resourceId; }
   bool premultipliedAlpha() const { return m_premultipliedAlpha; }
   bool flipped() const { return m_flipped; }
 
@@ -65,13 +65,13 @@ class WebCompositorTextureQuad : public WebCompositorQuad {
 #if WEBKIT_IMPLEMENTATION
   WebCompositorTextureQuad(const WebKit::WebCompositorSharedQuadState*,
                            const WebCore::IntRect&,
-                           unsigned texture_id,
+                           unsigned resourceId,
                            bool premultipliedAlpha,
                            const WebCore::FloatRect& uvRect,
                            bool flipped);
 #endif
 
-  unsigned m_textureId;
+  unsigned m_resourceId;
   bool m_premultipliedAlpha;
   WebFloatRect m_uvRect;
   bool m_flipped;

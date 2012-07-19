@@ -27,13 +27,10 @@
 #define BitmapSkPictureCanvasLayerTextureUpdater_h
 
 #if USE(ACCELERATED_COMPOSITING)
-#include "LayerTextureSubImage.h"
 #include "SkBitmap.h"
 #include "SkPictureCanvasLayerTextureUpdater.h"
 
 namespace WebCore {
-
-class TextureAllocator;
 
 // This class records the contentRect into an SkPicture, then software
 // rasterizes
@@ -48,8 +45,7 @@ class BitmapSkPictureCanvasLayerTextureUpdater
             PassOwnPtr<CCPrioritizedTexture>);
 
     virtual void prepareRect(const IntRect& sourceRect) OVERRIDE;
-    virtual void updateRect(CCGraphicsContext*,
-                            TextureAllocator*,
+    virtual void updateRect(CCResourceProvider*,
                             const IntRect& sourceRect,
                             const IntRect& destRect) OVERRIDE;
 
@@ -63,30 +59,18 @@ class BitmapSkPictureCanvasLayerTextureUpdater
   };
 
   static PassRefPtr<BitmapSkPictureCanvasLayerTextureUpdater> create(
-      PassOwnPtr<LayerPainterChromium>,
-      bool useMapTexSubImage);
+      PassOwnPtr<LayerPainterChromium>);
   virtual ~BitmapSkPictureCanvasLayerTextureUpdater();
 
   virtual PassOwnPtr<LayerTextureUpdater::Texture> createTexture(
       CCPrioritizedTextureManager*) OVERRIDE;
   virtual SampledTexelFormat sampledTexelFormat(
       GC3Denum textureFormat) OVERRIDE;
-  virtual void prepareToUpdate(const IntRect& contentRect,
-                               const IntSize& tileSize,
-                               float contentsWidthScale,
-                               float contentsHeightScale,
-                               IntRect& resultingOpaqueRect) OVERRIDE;
   void paintContentsRect(SkCanvas*, const IntRect& sourceRect);
-  void updateTextureRect(CCGraphicsContext*,
-                         GC3Denum format,
-                         const IntRect& destRect,
-                         const uint8_t* pixels);
 
  private:
-  BitmapSkPictureCanvasLayerTextureUpdater(PassOwnPtr<LayerPainterChromium>,
-                                           bool useMapTexSubImage);
-
-  LayerTextureSubImage m_texSubImage;
+  explicit BitmapSkPictureCanvasLayerTextureUpdater(
+      PassOwnPtr<LayerPainterChromium>);
 };
 }  // namespace WebCore
 #endif  // USE(ACCELERATED_COMPOSITING)

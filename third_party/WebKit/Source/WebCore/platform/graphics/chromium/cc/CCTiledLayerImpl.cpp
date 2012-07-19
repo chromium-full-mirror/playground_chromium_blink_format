@@ -62,13 +62,15 @@ class DrawableTile : public CCLayerTilingData::Tile {
     return adoptPtr(new DrawableTile());
   }
 
-  Platform3DObject textureId() const { return m_textureId; }
-  void setTextureId(Platform3DObject textureId) { m_textureId = textureId; }
+  CCResourceProvider::ResourceId resourceId() const { return m_resourceId; }
+  void setResourceId(CCResourceProvider::ResourceId resourceId) {
+    m_resourceId = resourceId;
+  }
 
  private:
-  DrawableTile() : m_textureId(0) {}
+  DrawableTile() : m_resourceId(0) {}
 
-  Platform3DObject m_textureId;
+  CCResourceProvider::ResourceId m_resourceId;
 };
 
 CCTiledLayerImpl::CCTiledLayerImpl(int id)
@@ -76,17 +78,17 @@ CCTiledLayerImpl::CCTiledLayerImpl(int id)
 
 CCTiledLayerImpl::~CCTiledLayerImpl() {}
 
-unsigned CCTiledLayerImpl::contentsTextureId() const {
+CCResourceProvider::ResourceId CCTiledLayerImpl::contentsResourceId() const {
   // This function is only valid for single texture layers, e.g. masks.
   ASSERT(m_tiler);
   ASSERT(m_tiler->numTilesX() == 1);
   ASSERT(m_tiler->numTilesY() == 1);
 
   DrawableTile* tile = tileAt(0, 0);
-  Platform3DObject textureId = tile ? tile->textureId() : 0;
-  ASSERT(textureId);
+  CCResourceProvider::ResourceId resourceId = tile ? tile->resourceId() : 0;
+  ASSERT(resourceId);
 
-  return textureId;
+  return resourceId;
 }
 
 void CCTiledLayerImpl::dumpLayerProperties(TextStream& ts, int indent) const {
@@ -100,7 +102,7 @@ bool CCTiledLayerImpl::hasTileAt(int i, int j) const {
 }
 
 bool CCTiledLayerImpl::hasTextureIdForTileAt(int i, int j) const {
-  return hasTileAt(i, j) && tileAt(i, j)->textureId();
+  return hasTileAt(i, j) && tileAt(i, j)->resourceId();
 }
 
 DrawableTile* CCTiledLayerImpl::tileAt(int i, int j) const {
@@ -132,7 +134,7 @@ void CCTiledLayerImpl::appendQuads(CCQuadCuller& quadList,
         IntRect tileRect = m_tiler->tileBounds(i, j);
         SkColor borderColor;
 
-        if (m_skipsDraw || !tile || !tile->textureId())
+        if (m_skipsDraw || !tile || !tile->resourceId())
           borderColor = SkColorSetARGB(debugTileBorderAlpha,
                                        debugTileBorderMissingTileColorRed,
                                        debugTileBorderMissingTileColorGreen,
@@ -161,7 +163,7 @@ void CCTiledLayerImpl::appendQuads(CCQuadCuller& quadList,
       if (tileRect.isEmpty())
         continue;
 
-      if (!tile || !tile->textureId()) {
+      if (!tile || !tile->resourceId()) {
         if (drawCheckerboardForMissingTiles())
           hadMissingTiles |= quadList.append(
               CCCheckerboardDrawQuad::create(sharedQuadState, tileRect));
@@ -195,7 +197,7 @@ void CCTiledLayerImpl::appendQuads(CCQuadCuller& quadList,
                                         ? GraphicsContext3D::LINEAR
                                         : GraphicsContext3D::NEAREST;
       quadList.append(CCTileDrawQuad::create(
-          sharedQuadState, tileRect, tileOpaqueRect, tile->textureId(),
+          sharedQuadState, tileRect, tileOpaqueRect, tile->resourceId(),
           textureOffset, textureSize, textureFilter, contentsSwizzled(),
           leftEdgeAA, topEdgeAA, rightEdgeAA, bottomEdgeAA));
     }
@@ -213,14 +215,15 @@ void CCTiledLayerImpl::setTilingData(const CCLayerTilingData& tiler) {
   *m_tiler = tiler;
 }
 
-void CCTiledLayerImpl::pushTileProperties(int i,
-                                          int j,
-                                          unsigned textureId,
-                                          const IntRect& opaqueRect) {
+void CCTiledLayerImpl::pushTileProperties(
+    int i,
+    int j,
+    CCResourceProvider::ResourceId resourceId,
+    const IntRect& opaqueRect) {
   DrawableTile* tile = tileAt(i, j);
   if (!tile)
     tile = createTile(i, j);
-  tile->setTextureId(textureId);
+  tile->setResourceId(resourceId);
   tile->setOpaqueRect(opaqueRect);
 }
 

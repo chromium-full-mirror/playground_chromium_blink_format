@@ -45,8 +45,7 @@ class FrameBufferSkPictureCanvasLayerTextureUpdater
             PassOwnPtr<CCPrioritizedTexture>);
     virtual ~Texture();
 
-    virtual void updateRect(CCGraphicsContext*,
-                            TextureAllocator*,
+    virtual void updateRect(CCResourceProvider*,
                             const IntRect& sourceRect,
                             const IntRect& destRect) OVERRIDE;
 
@@ -67,7 +66,7 @@ class FrameBufferSkPictureCanvasLayerTextureUpdater
   virtual SampledTexelFormat sampledTexelFormat(
       GC3Denum textureFormat) OVERRIDE;
   void updateTextureRect(PassRefPtr<GraphicsContext3D>,
-                         TextureAllocator*,
+                         CCResourceProvider*,
                          CCPrioritizedTexture*,
                          const IntRect& sourceRect,
                          const IntRect& destRect);

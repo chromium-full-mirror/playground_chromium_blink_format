@@ -29,15 +29,12 @@
 #if USE(ACCELERATED_COMPOSITING)
 
 #include "CanvasLayerTextureUpdater.h"
-#include "LayerTextureSubImage.h"
 
 class SkCanvas;
 
 namespace WebCore {
 
 class LayerPainterChromium;
-class CCGraphicsContext;
-class TextureAllocator;
 
 // This class rasterizes the contentRect into a skia bitmap canvas. It then
 // updates
@@ -50,8 +47,7 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
     Texture(BitmapCanvasLayerTextureUpdater*, PassOwnPtr<CCPrioritizedTexture>);
     virtual ~Texture();
 
-    virtual void updateRect(CCGraphicsContext*,
-                            TextureAllocator*,
+    virtual void updateRect(CCResourceProvider*,
                             const IntRect& sourceRect,
                             const IntRect& destRect) OVERRIDE;
 
@@ -64,8 +60,7 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
   };
 
   static PassRefPtr<BitmapCanvasLayerTextureUpdater> create(
-      PassOwnPtr<LayerPainterChromium>,
-      bool useMapTexSubImage);
+      PassOwnPtr<LayerPainterChromium>);
   virtual ~BitmapCanvasLayerTextureUpdater();
 
   virtual PassOwnPtr<LayerTextureUpdater::Texture> createTexture(
@@ -76,8 +71,7 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
                                float contentsWidthScale,
                                float contentsHeightScale,
                                IntRect& resultingOpaqueRect) OVERRIDE;
-  void updateTextureRect(CCGraphicsContext*,
-                         TextureAllocator*,
+  void updateTextureRect(CCResourceProvider*,
                          CCPrioritizedTexture*,
                          const IntRect& sourceRect,
                          const IntRect& destRect);
@@ -85,13 +79,11 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
   virtual void setOpaque(bool) OVERRIDE;
 
  private:
-  BitmapCanvasLayerTextureUpdater(PassOwnPtr<LayerPainterChromium>,
-                                  bool useMapTexSubImage);
+  explicit BitmapCanvasLayerTextureUpdater(PassOwnPtr<LayerPainterChromium>);
 
   OwnPtr<SkCanvas> m_canvas;
   IntSize m_canvasSize;
   bool m_opaque;
-  LayerTextureSubImage m_texSubImage;
 };
 
 }  // namespace WebCore

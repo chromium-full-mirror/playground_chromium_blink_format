@@ -113,12 +113,11 @@ void ThrottledTextureUploader::endUploads() {
 }
 
 void ThrottledTextureUploader::uploadTexture(
-    CCGraphicsContext* context,
     LayerTextureUpdater::Texture* texture,
-    TextureAllocator* allocator,
+    CCResourceProvider* resourceProvider,
     const IntRect sourceRect,
     const IntRect destRect) {
-  texture->updateRect(context, allocator, sourceRect, destRect);
+  texture->updateRect(resourceProvider, sourceRect, destRect);
 }
 
 void ThrottledTextureUploader::processQueries() {

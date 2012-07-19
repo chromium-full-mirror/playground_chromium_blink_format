@@ -45,7 +45,7 @@ class CCTiledLayerImpl : public CCLayerImpl {
                            const CCSharedQuadState*,
                            bool& hadMissingTiles) OVERRIDE;
 
-  virtual unsigned contentsTextureId() const OVERRIDE;
+  virtual CCResourceProvider::ResourceId contentsResourceId() const OVERRIDE;
 
   virtual void dumpLayerProperties(TextStream&, int indent) const OVERRIDE;
 
@@ -53,7 +53,7 @@ class CCTiledLayerImpl : public CCLayerImpl {
   void setTilingData(const CCLayerTilingData& tiler);
   void pushTileProperties(int,
                           int,
-                          unsigned textureId,
+                          CCResourceProvider::ResourceId,
                           const IntRect& opaqueRect);
 
   void setContentsSwizzled(bool contentsSwizzled) {

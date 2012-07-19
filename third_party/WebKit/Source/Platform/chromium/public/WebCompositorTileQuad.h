@@ -43,7 +43,7 @@ class WebCompositorTileQuad : public WebCompositorQuad {
       const WebCompositorSharedQuadState*,
       const WebCore::IntRect& quadRect,
       const WebCore::IntRect& opaqueRect,
-      Platform3DObject textureId,
+      unsigned resourceId,
       const WebCore::IntPoint& textureOffset,
       const WebCore::IntSize& textureSize,
       GC3Dint textureFilter,
@@ -53,7 +53,7 @@ class WebCompositorTileQuad : public WebCompositorQuad {
       bool rightEdgeAA,
       bool bottomEdgeAA);
 
-  Platform3DObject textureId() const { return m_textureId; }
+  unsigned resourceId() const { return m_resourceId; }
   WebCore::IntPoint textureOffset() const { return m_textureOffset; }
   WebCore::IntSize textureSize() const { return m_textureSize; }
   GC3Dint textureFilter() const { return m_textureFilter; }
@@ -76,7 +76,7 @@ class WebCompositorTileQuad : public WebCompositorQuad {
   WebCompositorTileQuad(const WebCompositorSharedQuadState*,
                         const WebCore::IntRect& quadRect,
                         const WebCore::IntRect& opaqueRect,
-                        Platform3DObject textureId,
+                        unsigned resourceId,
                         const WebCore::IntPoint& textureOffset,
                         const WebCore::IntSize& textureSize,
                         GC3Dint textureFilter,
@@ -87,7 +87,7 @@ class WebCompositorTileQuad : public WebCompositorQuad {
                         bool bottomEdgeAA);
 #endif
 
-  Platform3DObject m_textureId;
+  unsigned m_resourceId;
   WebPoint m_textureOffset;
   WebSize m_textureSize;
   GC3Dint m_textureFilter;

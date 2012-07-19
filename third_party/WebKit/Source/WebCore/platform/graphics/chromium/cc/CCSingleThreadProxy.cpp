@@ -160,7 +160,7 @@ bool CCSingleThreadProxy::recreateContext() {
   {
     DebugScopedSetImplThread impl;
     m_layerTreeHost->deleteContentsTexturesOnImplThread(
-        m_layerTreeHostImpl->contentsTextureAllocator());
+        m_layerTreeHostImpl->resourceProvider());
     initialized = m_layerTreeHostImpl->initializeLayerRenderer(
         context.release(), UnthrottledUploader);
     if (initialized) {
@@ -214,8 +214,7 @@ void CCSingleThreadProxy::doCommit(CCTextureUpdater& updater) {
     // here as the throttled uploader isn't used in single thread mode.
     // For correctness, loop until no more updates are pending.
     while (updater.hasMoreUpdates())
-      updater.update(m_layerTreeHostImpl->context(),
-                     m_layerTreeHostImpl->contentsTextureAllocator(),
+      updater.update(m_layerTreeHostImpl->resourceProvider(),
                      m_layerTreeHostImpl->layerRenderer()->textureCopier(),
                      m_layerTreeHostImpl->layerRenderer()->textureUploader(),
                      maxPartialTextureUpdates());
@@ -263,7 +262,7 @@ void CCSingleThreadProxy::stop() {
 
     if (!m_layerTreeHostImpl->contentsTexturesWerePurgedSinceLastCommit())
       m_layerTreeHost->deleteContentsTexturesOnImplThread(
-          m_layerTreeHostImpl->contentsTextureAllocator());
+          m_layerTreeHostImpl->resourceProvider());
     m_layerTreeHostImpl.clear();
   }
   m_layerTreeHost = 0;

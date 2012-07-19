@@ -41,18 +41,20 @@ namespace WebCore {
 
 CCPrioritizedTextureManager::CCPrioritizedTextureManager(
     size_t maxMemoryLimitBytes,
-    int)
+    int,
+    int pool)
     : m_maxMemoryLimitBytes(maxMemoryLimitBytes),
       m_memoryUseBytes(0),
       m_memoryAboveCutoffBytes(0),
-      m_memoryAvailableBytes(0) {}
+      m_memoryAvailableBytes(0),
+      m_pool(pool) {}
 
 CCPrioritizedTextureManager::~CCPrioritizedTextureManager() {
   while (m_textures.size() > 0)
     unregisterTexture(*m_textures.begin());
 
   // Each remaining backing is a leaked opengl texture. We don't have the
-  // allocator
+  // resourceProvider
   // to delete the textures at this time so clearMemory() needs to be called
   // before this.
   while (m_backings.size() > 0)
@@ -180,7 +182,7 @@ bool CCPrioritizedTextureManager::requestLate(CCPrioritizedTexture* texture) {
 
 void CCPrioritizedTextureManager::acquireBackingTextureIfNeeded(
     CCPrioritizedTexture* texture,
-    TextureAllocator* allocator) {
+    CCResourceProvider* resourceProvider) {
   ASSERT(!texture->isSelfManaged());
   ASSERT(texture->isAbovePriorityCutoff());
   if (texture->backing() || !texture->isAbovePriorityCutoff())
@@ -203,8 +205,9 @@ void CCPrioritizedTextureManager::acquireBackingTextureIfNeeded(
 
   // Otherwise reduce memory and just allocate a new backing texures.
   if (!backing) {
-    reduceMemory(m_memoryAvailableBytes - texture->bytes(), allocator);
-    backing = createBacking(texture->size(), texture->format(), allocator);
+    reduceMemory(m_memoryAvailableBytes - texture->bytes(), resourceProvider);
+    backing =
+        createBacking(texture->size(), texture->format(), resourceProvider);
   }
 
   // Move the used backing texture to the end of the eviction list.
@@ -215,8 +218,9 @@ void CCPrioritizedTextureManager::acquireBackingTextureIfNeeded(
   m_backings.add(backing);
 }
 
-void CCPrioritizedTextureManager::reduceMemory(size_t limitBytes,
-                                               TextureAllocator* allocator) {
+void CCPrioritizedTextureManager::reduceMemory(
+    size_t limitBytes,
+    CCResourceProvider* resourceProvider) {
   if (memoryUseBytes() <= limitBytes)
     return;
   // Destroy backings until we are below the limit,
@@ -225,12 +229,13 @@ void CCPrioritizedTextureManager::reduceMemory(size_t limitBytes,
     BackingSet::iterator it = m_backings.begin();
     if ((*it)->owner() && (*it)->owner()->isAbovePriorityCutoff())
       break;
-    destroyBacking((*it), allocator);
+    destroyBacking((*it), resourceProvider);
   }
 }
 
-void CCPrioritizedTextureManager::reduceMemory(TextureAllocator* allocator) {
-  reduceMemory(m_memoryAvailableBytes, allocator);
+void CCPrioritizedTextureManager::reduceMemory(
+    CCResourceProvider* resourceProvider) {
+  reduceMemory(m_memoryAvailableBytes, resourceProvider);
   ASSERT(memoryUseBytes() <= maxMemoryLimitBytes());
 
   // We currently collect backings from deleted textures for later recycling.
@@ -250,23 +255,24 @@ void CCPrioritizedTextureManager::reduceMemory(TextureAllocator* allocator) {
   if (wastedMemory <= tenPercentOfMemory)
     return;
   reduceMemory(memoryUseBytes() - (wastedMemory - tenPercentOfMemory),
-               allocator);
+               resourceProvider);
 }
 
-void CCPrioritizedTextureManager::clearAllMemory(TextureAllocator* allocator) {
+void CCPrioritizedTextureManager::clearAllMemory(
+    CCResourceProvider* resourceProvider) {
   // Unlink and destroy all backing textures.
   while (m_backings.size() > 0) {
     BackingSet::iterator it = m_backings.begin();
     if ((*it)->owner())
       (*it)->owner()->unlink();
-    destroyBacking((*it), allocator);
+    destroyBacking((*it), resourceProvider);
   }
 }
 
 void CCPrioritizedTextureManager::allBackingTexturesWereDeleted() {
   // Same as clearAllMemory, except all our textures were already
   // deleted externally, so we don't delete them. Passing no
-  // allocator results in leaking the (now invalid) texture ids.
+  // resourceProvider results in leaking the (now invalid) texture ids.
   clearAllMemory(0);
 }
 
@@ -306,11 +312,13 @@ void CCPrioritizedTextureManager::returnBackingTexture(
 CCPrioritizedTexture::Backing* CCPrioritizedTextureManager::createBacking(
     IntSize size,
     GC3Denum format,
-    TextureAllocator* allocator) {
-  ASSERT(allocator);
+    CCResourceProvider* resourceProvider) {
+  ASSERT(resourceProvider);
 
-  CCPrioritizedTexture::Backing* backing = new CCPrioritizedTexture::Backing(
-      allocator->createTexture(size, format), size, format);
+  CCResourceProvider::ResourceId resourceId = resourceProvider->createResource(
+      m_pool, size, format, CCResourceProvider::TextureUsageAny);
+  CCPrioritizedTexture::Backing* backing =
+      new CCPrioritizedTexture::Backing(resourceId, size, format);
   m_memoryUseBytes += backing->bytes();
   // Put backing texture at the front for eviction, since it isn't in use yet.
   m_backings.insertBefore(m_backings.begin(), backing);
@@ -319,14 +327,14 @@ CCPrioritizedTexture::Backing* CCPrioritizedTextureManager::createBacking(
 
 void CCPrioritizedTextureManager::destroyBacking(
     CCPrioritizedTexture::Backing* backing,
-    TextureAllocator* allocator) {
+    CCResourceProvider* resourceProvider) {
   ASSERT(backing);
   ASSERT(!backing->owner() || !backing->owner()->isAbovePriorityCutoff());
   ASSERT(!backing->owner() || !backing->owner()->isSelfManaged());
   ASSERT(m_backings.find(backing) != m_backings.end());
 
-  if (allocator)
-    allocator->deleteTexture(backing->id(), backing->size(), backing->format());
+  if (resourceProvider)
+    resourceProvider->deleteResource(backing->id());
   if (backing->owner())
     backing->owner()->unlink();
   m_memoryUseBytes -= backing->bytes();

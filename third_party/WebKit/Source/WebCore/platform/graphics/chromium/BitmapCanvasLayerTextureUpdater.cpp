@@ -32,8 +32,6 @@
 #include "LayerPainterChromium.h"
 #include "PlatformColor.h"
 #include "PlatformContextSkia.h"
-#include "TextureAllocator.h"
-#include "cc/CCGraphicsContext.h"
 #include "skia/ext/platform_canvas.h"
 
 namespace WebCore {
@@ -46,28 +44,22 @@ BitmapCanvasLayerTextureUpdater::Texture::Texture(
 BitmapCanvasLayerTextureUpdater::Texture::~Texture() {}
 
 void BitmapCanvasLayerTextureUpdater::Texture::updateRect(
-    CCGraphicsContext* context,
-    TextureAllocator* allocator,
+    CCResourceProvider* resourceProvider,
     const IntRect& sourceRect,
     const IntRect& destRect) {
-  textureUpdater()->updateTextureRect(context, allocator, texture(), sourceRect,
+  textureUpdater()->updateTextureRect(resourceProvider, texture(), sourceRect,
                                       destRect);
 }
 
 PassRefPtr<BitmapCanvasLayerTextureUpdater>
 BitmapCanvasLayerTextureUpdater::create(
-    PassOwnPtr<LayerPainterChromium> painter,
-    bool useMapTexSubImage) {
-  return adoptRef(
-      new BitmapCanvasLayerTextureUpdater(painter, useMapTexSubImage));
+    PassOwnPtr<LayerPainterChromium> painter) {
+  return adoptRef(new BitmapCanvasLayerTextureUpdater(painter));
 }
 
 BitmapCanvasLayerTextureUpdater::BitmapCanvasLayerTextureUpdater(
-    PassOwnPtr<LayerPainterChromium> painter,
-    bool useMapTexSubImage)
-    : CanvasLayerTextureUpdater(painter),
-      m_opaque(false),
-      m_texSubImage(useMapTexSubImage) {}
+    PassOwnPtr<LayerPainterChromium> painter)
+    : CanvasLayerTextureUpdater(painter), m_opaque(false) {}
 
 BitmapCanvasLayerTextureUpdater::~BitmapCanvasLayerTextureUpdater() {}
 
@@ -92,8 +84,6 @@ void BitmapCanvasLayerTextureUpdater::prepareToUpdate(
     float contentsWidthScale,
     float contentsHeightScale,
     IntRect& resultingOpaqueRect) {
-  m_texSubImage.setSubImageSize(tileSize);
-
   if (m_canvasSize != contentRect.size()) {
     m_canvasSize = contentRect.size();
     m_canvas = adoptPtr(skia::CreateBitmapCanvas(
@@ -105,18 +95,16 @@ void BitmapCanvasLayerTextureUpdater::prepareToUpdate(
 }
 
 void BitmapCanvasLayerTextureUpdater::updateTextureRect(
-    CCGraphicsContext* context,
-    TextureAllocator* allocator,
+    CCResourceProvider* resourceProvider,
     CCPrioritizedTexture* texture,
     const IntRect& sourceRect,
     const IntRect& destRect) {
   const SkBitmap& bitmap = m_canvas->getDevice()->accessBitmap(false);
   bitmap.lockPixels();
 
-  texture->bindTexture(context, allocator);
-  m_texSubImage.upload(static_cast<const uint8_t*>(bitmap.getPixels()),
-                       contentRect(), sourceRect, destRect, texture->format(),
-                       context);
+  texture->upload(resourceProvider,
+                  static_cast<const uint8_t*>(bitmap.getPixels()),
+                  contentRect(), sourceRect, destRect);
   bitmap.unlockPixels();
 }
 

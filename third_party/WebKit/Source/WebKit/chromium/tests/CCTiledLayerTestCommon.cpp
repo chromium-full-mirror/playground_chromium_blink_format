@@ -40,12 +40,11 @@ FakeLayerTextureUpdater::Texture::Texture(
 
 FakeLayerTextureUpdater::Texture::~Texture() {}
 
-void FakeLayerTextureUpdater::Texture::updateRect(CCGraphicsContext*,
-                                                  TextureAllocator* allocator,
-                                                  const IntRect&,
-                                                  const IntRect&) {
-  if (allocator)
-    texture()->acquireBackingTexture(allocator);
+void FakeLayerTextureUpdater::Texture::updateRect(
+    CCResourceProvider* resourceProvider,
+    const IntRect&,
+    const IntRect&) {
+  texture()->acquireBackingTexture(resourceProvider);
   m_layer->updateRect();
 }
 

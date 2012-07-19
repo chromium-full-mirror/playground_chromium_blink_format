@@ -136,8 +136,8 @@ class FakeCCRendererClient : public CCRendererClient {
 class FakeLayerRendererChromium : public LayerRendererChromium {
  public:
   FakeLayerRendererChromium(CCRendererClient* client,
-                            WebGraphicsContext3D* context)
-      : LayerRendererChromium(client, context, UnthrottledUploader) {}
+                            CCResourceProvider* resourceProvider)
+      : LayerRendererChromium(client, resourceProvider, UnthrottledUploader) {}
 
   // LayerRendererChromium methods.
 
@@ -151,8 +151,10 @@ class LayerRendererChromiumTest : public testing::Test {
   LayerRendererChromiumTest()
       : m_suggestHaveBackbufferYes(1, true),
         m_suggestHaveBackbufferNo(1, false),
-        m_context(adoptPtr(new FrameCountingMemoryAllocationSettingContext)),
-        m_layerRendererChromium(&m_mockClient, m_context.get()) {}
+        m_context(CCGraphicsContext::create3D(
+            adoptPtr(new FrameCountingMemoryAllocationSettingContext()))),
+        m_resourceProvider(CCResourceProvider::create(m_context.get())),
+        m_layerRendererChromium(&m_mockClient, m_resourceProvider.get()) {}
 
   virtual void SetUp() {
     WebKit::WebCompositor::initialize(0);
@@ -163,11 +165,17 @@ class LayerRendererChromiumTest : public testing::Test {
 
   void swapBuffers() { m_layerRendererChromium.swapBuffers(IntRect()); }
 
+  FrameCountingMemoryAllocationSettingContext* context() {
+    return static_cast<FrameCountingMemoryAllocationSettingContext*>(
+        m_context->context3D());
+  }
+
   WebGraphicsMemoryAllocation m_suggestHaveBackbufferYes;
   WebGraphicsMemoryAllocation m_suggestHaveBackbufferNo;
 
-  OwnPtr<FrameCountingMemoryAllocationSettingContext> m_context;
+  OwnPtr<CCGraphicsContext> m_context;
   FakeCCRendererClient m_mockClient;
+  OwnPtr<CCResourceProvider> m_resourceProvider;
   FakeLayerRendererChromium m_layerRendererChromium;
   CCScopedSettings m_scopedSettings;
 };
@@ -177,12 +185,12 @@ class LayerRendererChromiumTest : public testing::Test {
 // Expected: it does nothing.
 TEST_F(LayerRendererChromiumTest,
        SuggestBackbufferYesWhenItAlreadyExistsShouldDoNothing) {
-  m_context->setMemoryAllocation(m_suggestHaveBackbufferYes);
+  context()->setMemoryAllocation(m_suggestHaveBackbufferYes);
   EXPECT_EQ(0, m_mockClient.setFullRootLayerDamageCount());
   EXPECT_FALSE(m_layerRendererChromium.isFramebufferDiscarded());
 
   swapBuffers();
-  EXPECT_EQ(1, m_context->frameCount());
+  EXPECT_EQ(1, context()->frameCount());
 }
 
 // Test LayerRendererChromium discardFramebuffer functionality:
@@ -193,7 +201,7 @@ TEST_F(
     LayerRendererChromiumTest,
     SuggestBackbufferNoShouldDiscardBackbufferAndDamageRootLayerWhileNotVisible) {
   m_layerRendererChromium.setVisible(false);
-  m_context->setMemoryAllocation(m_suggestHaveBackbufferNo);
+  context()->setMemoryAllocation(m_suggestHaveBackbufferNo);
   EXPECT_EQ(1, m_mockClient.setFullRootLayerDamageCount());
   EXPECT_TRUE(m_layerRendererChromium.isFramebufferDiscarded());
 }
@@ -203,7 +211,7 @@ TEST_F(
 // Expected: the allocation is ignored.
 TEST_F(LayerRendererChromiumTest, SuggestBackbufferNoDoNothingWhenVisible) {
   m_layerRendererChromium.setVisible(true);
-  m_context->setMemoryAllocation(m_suggestHaveBackbufferNo);
+  context()->setMemoryAllocation(m_suggestHaveBackbufferNo);
   EXPECT_EQ(0, m_mockClient.setFullRootLayerDamageCount());
   EXPECT_FALSE(m_layerRendererChromium.isFramebufferDiscarded());
 }
@@ -214,11 +222,11 @@ TEST_F(LayerRendererChromiumTest, SuggestBackbufferNoDoNothingWhenVisible) {
 TEST_F(LayerRendererChromiumTest,
        SuggestBackbufferNoWhenItDoesntExistShouldDoNothing) {
   m_layerRendererChromium.setVisible(false);
-  m_context->setMemoryAllocation(m_suggestHaveBackbufferNo);
+  context()->setMemoryAllocation(m_suggestHaveBackbufferNo);
   EXPECT_EQ(1, m_mockClient.setFullRootLayerDamageCount());
   EXPECT_TRUE(m_layerRendererChromium.isFramebufferDiscarded());
 
-  m_context->setMemoryAllocation(m_suggestHaveBackbufferNo);
+  context()->setMemoryAllocation(m_suggestHaveBackbufferNo);
   EXPECT_EQ(1, m_mockClient.setFullRootLayerDamageCount());
   EXPECT_TRUE(m_layerRendererChromium.isFramebufferDiscarded());
 }
@@ -229,7 +237,7 @@ TEST_F(LayerRendererChromiumTest,
 TEST_F(LayerRendererChromiumTest,
        DiscardedBackbufferIsRecreatedForScopeDuration) {
   m_layerRendererChromium.setVisible(false);
-  m_context->setMemoryAllocation(m_suggestHaveBackbufferNo);
+  context()->setMemoryAllocation(m_suggestHaveBackbufferNo);
   EXPECT_TRUE(m_layerRendererChromium.isFramebufferDiscarded());
   EXPECT_EQ(1, m_mockClient.setFullRootLayerDamageCount());
 
@@ -238,13 +246,13 @@ TEST_F(LayerRendererChromiumTest,
   EXPECT_FALSE(m_layerRendererChromium.isFramebufferDiscarded());
 
   swapBuffers();
-  EXPECT_EQ(1, m_context->frameCount());
+  EXPECT_EQ(1, context()->frameCount());
 }
 
 TEST_F(LayerRendererChromiumTest,
        FramebufferDiscardedAfterReadbackWhenNotVisible) {
   m_layerRendererChromium.setVisible(false);
-  m_context->setMemoryAllocation(m_suggestHaveBackbufferNo);
+  context()->setMemoryAllocation(m_suggestHaveBackbufferNo);
   EXPECT_TRUE(m_layerRendererChromium.isFramebufferDiscarded());
   EXPECT_EQ(1, m_mockClient.setFullRootLayerDamageCount());
 
@@ -407,9 +415,12 @@ class ForbidSynchronousCallContext : public FakeWebGraphicsContext3D {
 TEST(LayerRendererChromiumTest2, initializationDoesNotMakeSynchronousCalls) {
   CCScopedSettings scopedSettings;
   FakeCCRendererClient mockClient;
-  OwnPtr<WebGraphicsContext3D> context(
-      adoptPtr(new ForbidSynchronousCallContext));
-  FakeLayerRendererChromium layerRendererChromium(&mockClient, context.get());
+  OwnPtr<CCGraphicsContext> context(
+      CCGraphicsContext::create3D(adoptPtr(new ForbidSynchronousCallContext)));
+  OwnPtr<CCResourceProvider> resourceProvider(
+      CCResourceProvider::create(context.get()));
+  FakeLayerRendererChromium layerRendererChromium(&mockClient,
+                                                  resourceProvider.get());
 
   EXPECT_TRUE(layerRendererChromium.initialize());
 }
@@ -446,9 +457,12 @@ TEST(LayerRendererChromiumTest2,
      initializationWithQuicklyLostContextDoesNotAssert) {
   CCScopedSettings scopedSettings;
   FakeCCRendererClient mockClient;
-  OwnPtr<WebGraphicsContext3D> context(
-      adoptPtr(new LoseContextOnFirstGetContext));
-  FakeLayerRendererChromium layerRendererChromium(&mockClient, context.get());
+  OwnPtr<CCGraphicsContext> context(
+      CCGraphicsContext::create3D(adoptPtr(new LoseContextOnFirstGetContext)));
+  OwnPtr<CCResourceProvider> resourceProvider(
+      CCResourceProvider::create(context.get()));
+  FakeLayerRendererChromium layerRendererChromium(&mockClient,
+                                                  resourceProvider.get());
 
   layerRendererChromium.initialize();
 }
@@ -471,9 +485,12 @@ TEST(
     LayerRendererChromiumTest2,
     initializationWithoutGpuMemoryManagerExtensionSupportShouldDefaultToNonZeroAllocation) {
   FakeCCRendererClient mockClient;
-  OwnPtr<WebGraphicsContext3D> context(
-      adoptPtr(new ContextThatDoesNotSupportMemoryManagmentExtensions));
-  FakeLayerRendererChromium layerRendererChromium(&mockClient, context.get());
+  OwnPtr<CCGraphicsContext> context(CCGraphicsContext::create3D(
+      adoptPtr(new ContextThatDoesNotSupportMemoryManagmentExtensions)));
+  OwnPtr<CCResourceProvider> resourceProvider(
+      CCResourceProvider::create(context.get()));
+  FakeLayerRendererChromium layerRendererChromium(&mockClient,
+                                                  resourceProvider.get());
 
   layerRendererChromium.initialize();
 
@@ -494,8 +511,14 @@ class ClearCountingContext : public FakeWebGraphicsContext3D {
 
 TEST(LayerRendererChromiumTest2, opaqueBackground) {
   FakeCCRendererClient mockClient;
-  OwnPtr<ClearCountingContext> context(adoptPtr(new ClearCountingContext));
-  FakeLayerRendererChromium layerRendererChromium(&mockClient, context.get());
+  OwnPtr<CCGraphicsContext> ccContext(
+      CCGraphicsContext::create3D(adoptPtr(new ClearCountingContext)));
+  ClearCountingContext* context =
+      static_cast<ClearCountingContext*>(ccContext->context3D());
+  OwnPtr<CCResourceProvider> resourceProvider(
+      CCResourceProvider::create(ccContext.get()));
+  FakeLayerRendererChromium layerRendererChromium(&mockClient,
+                                                  resourceProvider.get());
 
   mockClient.rootRenderPass()->setHasTransparentBackground(false);
 
@@ -515,8 +538,14 @@ TEST(LayerRendererChromiumTest2, opaqueBackground) {
 
 TEST(LayerRendererChromiumTest2, transparentBackground) {
   FakeCCRendererClient mockClient;
-  OwnPtr<ClearCountingContext> context(adoptPtr(new ClearCountingContext));
-  FakeLayerRendererChromium layerRendererChromium(&mockClient, context.get());
+  OwnPtr<CCGraphicsContext> ccContext(
+      CCGraphicsContext::create3D(adoptPtr(new ClearCountingContext)));
+  ClearCountingContext* context =
+      static_cast<ClearCountingContext*>(ccContext->context3D());
+  OwnPtr<CCResourceProvider> resourceProvider(
+      CCResourceProvider::create(ccContext.get()));
+  FakeLayerRendererChromium layerRendererChromium(&mockClient,
+                                                  resourceProvider.get());
 
   mockClient.rootRenderPass()->setHasTransparentBackground(true);
 
