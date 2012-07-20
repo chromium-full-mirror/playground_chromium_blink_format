@@ -88,9 +88,9 @@ class RenderReplaced : public RenderBox {
   virtual LayoutRect selectionRectForRepaint(
       RenderBoxModelObject* repaintContainer,
       bool clipToVisibleContent = true);
-  void computeIntrinsicRatioInformationForRenderBox(
+  void computeAspectRatioInformationForRenderBox(
       RenderBox*,
-      FloatSize& intrinsicSize,
+      FloatSize& constrainedSize,
       double& intrinsicRatio,
       bool& isPercentageIntrinsicSize) const;
 
