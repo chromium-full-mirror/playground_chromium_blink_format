@@ -865,6 +865,10 @@ class WebPageProxy : public APIObject
 #if PLATFORM(GTK)
   virtual void failedToShowPopupMenu();
 #endif
+#if PLATFORM(QT)
+  virtual void changeSelectedIndex(int32_t newSelectedIndex);
+  virtual void closePopupMenu();
+#endif
 
   // Implemented in generated WebPageProxyMessageReceiver.cpp
   void didReceiveWebPageProxyMessage(CoreIPC::Connection*,
