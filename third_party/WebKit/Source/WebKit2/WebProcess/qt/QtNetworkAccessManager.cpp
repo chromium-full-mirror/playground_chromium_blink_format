@@ -47,8 +47,10 @@ QtNetworkAccessManager::QtNetworkAccessManager(WebProcess* webProcess)
                                                    QAuthenticator*)),
           SLOT(onProxyAuthenticationRequired(const QNetworkProxy&,
                                              QAuthenticator*)));
+#ifndef QT_NO_SSL
   connect(this, SIGNAL(sslErrors(QNetworkReply*, QList<QSslError>)),
           SLOT(onSslErrors(QNetworkReply*, QList<QSslError>)));
+#endif
 }
 
 WebPage* QtNetworkAccessManager::obtainOriginatingWebPage(
@@ -141,6 +143,7 @@ void QtNetworkAccessManager::onAuthenticationRequired(
 
 void QtNetworkAccessManager::onSslErrors(QNetworkReply* reply,
                                          const QList<QSslError>& qSslErrors) {
+#ifndef QT_NO_SSL
   WebPage* webPage = obtainOriginatingWebPage(reply->request());
 
   // FIXME: This check can go away once our Qt version is up-to-date. See:
@@ -155,15 +158,10 @@ void QtNetworkAccessManager::onSslErrors(QNetworkReply* reply,
           Messages::WebPageProxy::CertificateVerificationRequest(hostname),
           Messages::WebPageProxy::CertificateVerificationRequest::Reply(
               ignoreErrors))) {
-    if (ignoreErrors) {
-#ifndef QT_NO_OPENSSL
+    if (ignoreErrors)
       reply->ignoreSslErrors(qSslErrors);
-#else
-      Q_UNUSED(qSslErrors);
-      reply->ignoreSslErrors();
-#endif
-    }
   }
+#endif
 }
 }
 
