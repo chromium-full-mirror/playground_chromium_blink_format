@@ -71,13 +71,7 @@ MessageEvent::MessageEvent(PassRefPtr<SerializedScriptValue> data,
       m_origin(origin),
       m_lastEventId(lastEventId),
       m_source(source),
-      m_ports(ports) {
-#if USE(V8)
-  if (m_dataAsSerializedScriptValue)
-    m_dataAsSerializedScriptValue
-        ->registerMemoryAllocatedWithCurrentScriptContext();
-#endif
-}
+      m_ports(ports) {}
 
 MessageEvent::MessageEvent(const String& data)
     : Event(eventNames().messageEvent, false, false),
@@ -142,12 +136,6 @@ void MessageEvent::initMessageEvent(const AtomicString& type,
   m_lastEventId = lastEventId;
   m_source = source;
   m_ports = ports;
-
-#if USE(V8)
-  if (m_dataAsSerializedScriptValue)
-    m_dataAsSerializedScriptValue
-        ->registerMemoryAllocatedWithCurrentScriptContext();
-#endif
 }
 
 // FIXME: Remove this when we have custom ObjC binding support.
