@@ -38,16 +38,8 @@
 
 typedef unsigned short CGGlyph;
 
-#if USE(CORE_TEXT)
 typedef const struct __CTRun* CTRunRef;
 typedef const struct __CTLine* CTLineRef;
-#endif
-#if USE(ATSUI)
-typedef struct OpaqueATSUTextLayout* ATSUTextLayout;
-typedef struct ATSGlyphVector* ATSULineRef;
-typedef UInt32 ATSULayoutOperationSelector;
-typedef UInt32 ATSULayoutOperationCallbackStatus;
-#endif
 
 namespace WebCore {
 
@@ -57,9 +49,6 @@ class TextRun;
 
 // ComplexTextController is responsible for rendering and measuring glyphs for
 // complex scripts on OS X.
-// The underlying API can be selected at compile time based on USE(ATSUI) and
-// USE(CORE_TEXT).  If both are defined then the Core Text APIs are used for
-// OS Versions >= 10.6, ATSUI is used otherwise.
 class ComplexTextController {
  public:
   ComplexTextController(const Font*,
@@ -93,7 +82,6 @@ class ComplexTextController {
 
   class ComplexTextRun : public RefCounted<ComplexTextRun> {
    public:
-#if USE(CORE_TEXT)
     static PassRefPtr<ComplexTextRun> create(CTRunRef ctRun,
                                              const SimpleFontData* fontData,
                                              const UChar* characters,
@@ -103,20 +91,7 @@ class ComplexTextController {
       return adoptRef(new ComplexTextRun(
           ctRun, fontData, characters, stringLocation, stringLength, runRange));
     }
-#endif
-#if USE(ATSUI)
-    static PassRefPtr<ComplexTextRun> create(ATSUTextLayout atsuTextLayout,
-                                             const SimpleFontData* fontData,
-                                             const UChar* characters,
-                                             unsigned stringLocation,
-                                             size_t stringLength,
-                                             bool ltr,
-                                             bool directionalOverride) {
-      return adoptRef(new ComplexTextRun(atsuTextLayout, fontData, characters,
-                                         stringLocation, stringLength, ltr,
-                                         directionalOverride));
-    }
-#endif
+
     static PassRefPtr<ComplexTextRun> create(const SimpleFontData* fontData,
                                              const UChar* characters,
                                              unsigned stringLocation,
@@ -143,80 +118,40 @@ class ComplexTextController {
     void setIsNonMonotonic();
 
    private:
-#if USE(CORE_TEXT)
     ComplexTextRun(CTRunRef,
                    const SimpleFontData*,
                    const UChar* characters,
                    unsigned stringLocation,
                    size_t stringLength,
                    CFRange runRange);
-    void createTextRunFromFontDataCoreText(bool ltr);
-#endif
-#if USE(ATSUI)
-    ComplexTextRun(ATSUTextLayout,
-                   const SimpleFontData*,
-                   const UChar* characters,
-                   unsigned stringLocation,
-                   size_t stringLength,
-                   bool ltr,
-                   bool directionalOverride);
-    void createTextRunFromFontDataATSUI(bool ltr);
-#endif
     ComplexTextRun(const SimpleFontData*,
                    const UChar* characters,
                    unsigned stringLocation,
                    size_t stringLength,
                    bool ltr);
 
-#if USE(ATSUI)
-    static OSStatus overrideLayoutOperation(ATSULayoutOperationSelector,
-                                            ATSULineRef,
-                                            URefCon,
-                                            void*,
-                                            ATSULayoutOperationCallbackStatus*);
-#endif
-
     unsigned m_glyphCount;
     const SimpleFontData* m_fontData;
     const UChar* m_characters;
     unsigned m_stringLocation;
     size_t m_stringLength;
-#if USE(CORE_TEXT)
     Vector<CFIndex, 64> m_coreTextIndicesVector;
     const CFIndex* m_coreTextIndices;
-#endif
-#if USE(ATSUI)
-    Vector<CFIndex, 64> m_atsuiIndices;
-#endif
     CFIndex m_indexEnd;
     Vector<CFIndex, 64> m_glyphEndOffsets;
     Vector<CGGlyph, 64> m_glyphsVector;
     const CGGlyph* m_glyphs;
     Vector<CGSize, 64> m_advancesVector;
     const CGSize* m_advances;
-#if USE(ATSUI)
-    bool m_directionalOverride;
-#endif
     bool m_isMonotonic;
   };
 
   void collectComplexTextRuns();
 
-  // collectComplexTextRunsForCharacters() is a stub function that calls through
-  // to the ATSUI or Core Text variants based
-  // on the API in use.
   void collectComplexTextRunsForCharacters(const UChar*,
                                            unsigned length,
                                            unsigned stringLocation,
                                            const SimpleFontData*);
-  void collectComplexTextRunsForCharactersATSUI(const UChar*,
-                                                unsigned length,
-                                                unsigned stringLocation,
-                                                const SimpleFontData*);
-  void collectComplexTextRunsForCharactersCoreText(const UChar*,
-                                                   unsigned length,
-                                                   unsigned stringLocation,
-                                                   const SimpleFontData*);
   void adjustGlyphsAndAdvances();
 
   const Font& m_font;
@@ -226,10 +161,8 @@ class ComplexTextController {
 
   Vector<UChar, 256> m_smallCapsBuffer;
 
-#if USE(CORE_TEXT)
   // Retain lines rather than their runs for better performance.
   Vector<RetainPtr<CTLineRef>> m_coreTextLines;
-#endif
   Vector<RefPtr<ComplexTextRun>, 16> m_complexTextRuns;
   Vector<CGSize, 256> m_adjustedAdvances;
   Vector<CGGlyph, 256> m_adjustedGlyphs;
