@@ -214,8 +214,7 @@ class NodeRareData {
 
  public:
   NodeRareData()
-      : m_treeScope(0),
-        m_childNodeList(0),
+      : m_childNodeList(0),
         m_tabIndex(0),
         m_tabIndexWasSetExplicitly(false),
         m_isFocused(false),
@@ -239,9 +238,6 @@ class NodeRareData {
   static NodeRareData* rareDataFromMap(const Node* node) {
     return rareDataMap().get(node);
   }
-
-  TreeScope* treeScope() const { return m_treeScope; }
-  void setTreeScope(TreeScope* treeScope) { m_treeScope = treeScope; }
 
   void clearNodeLists() { m_nodeLists.clear(); }
   void setNodeLists(PassOwnPtr<NodeListsNodeData> lists) {
@@ -378,7 +374,6 @@ class NodeRareData {
   }
 
  private:
-  TreeScope* m_treeScope;
   OwnPtr<NodeListsNodeData> m_nodeLists;
   ChildNodeList* m_childNodeList;
   OwnPtr<EventTargetData> m_eventTargetData;
