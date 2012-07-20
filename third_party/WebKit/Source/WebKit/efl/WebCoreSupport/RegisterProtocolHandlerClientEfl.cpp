@@ -99,6 +99,6 @@ void RegisterProtocolHandlerClientEfl::unregisterProtocolHandler(
   customHandlerDataDelete(data);
 }
 #endif
+}
 
 #endif  // ENABLE(REGISTER_PROTOCOL_HANDLER) || ENABLE(CUSTOM_SCHEME_HANDLER)
-}
