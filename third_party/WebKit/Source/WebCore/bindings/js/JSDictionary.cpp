@@ -177,7 +177,7 @@ void JSDictionary::convertValue(ExecState*,
 }
 #endif
 
-#if ENABLE(MUTATION_OBSERVERS)
+#if ENABLE(MUTATION_OBSERVERS) || ENABLE(WEB_INTENTS)
 void JSDictionary::convertValue(ExecState* exec,
                                 JSValue value,
                                 HashSet<AtomicString>& result) {
