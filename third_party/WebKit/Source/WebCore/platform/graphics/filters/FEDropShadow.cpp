@@ -71,10 +71,6 @@ void FEDropShadow::determineAbsolutePaintRect() {
   absoluteOffsetPaintRect.move(filter->applyHorizontalScale(m_dx),
                                filter->applyVerticalScale(m_dy));
   absolutePaintRect.unite(absoluteOffsetPaintRect);
-  if (clipsToBounds())
-    absolutePaintRect.intersect(maxEffectRect());
-  else
-    absolutePaintRect.unite(maxEffectRect());
 
   unsigned kernelSizeX = 0;
   unsigned kernelSizeY = 0;
@@ -85,6 +81,12 @@ void FEDropShadow::determineAbsolutePaintRect() {
   // blur three times.
   absolutePaintRect.inflateX(3 * kernelSizeX * 0.5f);
   absolutePaintRect.inflateY(3 * kernelSizeY * 0.5f);
+
+  if (clipsToBounds())
+    absolutePaintRect.intersect(maxEffectRect());
+  else
+    absolutePaintRect.unite(maxEffectRect());
+
   setAbsolutePaintRect(enclosingIntRect(absolutePaintRect));
 }
 

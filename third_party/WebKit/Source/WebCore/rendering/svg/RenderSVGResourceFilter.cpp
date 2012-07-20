@@ -357,7 +357,6 @@ void RenderSVGResourceFilter::postApplyResource(RenderObject* object,
       context->scale(
           FloatSize(1 / filterData->filter->filterResolution().width(),
                     1 / filterData->filter->filterResolution().height()));
-      context->clip(lastEffect->maxEffectRect());
       context->drawImageBuffer(resultImage, object->style()->colorSpace(),
                                lastEffect->absolutePaintRect());
       context->scale(filterData->filter->filterResolution());
