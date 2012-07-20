@@ -94,7 +94,7 @@ class RenderReplaced : public RenderBox {
       double& intrinsicRatio,
       bool& isPercentageIntrinsicSize) const;
 
-  IntSize m_intrinsicSize;
+  mutable IntSize m_intrinsicSize;
 };
 }
 

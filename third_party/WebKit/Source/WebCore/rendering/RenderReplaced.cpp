@@ -310,6 +310,18 @@ void RenderReplaced::computeAspectRatioInformationForRenderBox(
 
     if (rendererHasAspectRatio(this) && isPercentageIntrinsicSize)
       intrinsicRatio = 1;
+
+    // Update our intrinsic size to match what the content renderer has
+    // computed, so that when we
+    // constrain the size below, the correct intrinsic size will be obtained for
+    // comparison against
+    // min and max widths.
+    if (intrinsicRatio && !isPercentageIntrinsicSize &&
+        !intrinsicSize.isEmpty())
+      m_intrinsicSize =
+          flooredIntSize(intrinsicSize);  // FIXME: This introduces precision
+                                          // errors. We should convert
+                                          // m_intrinsicSize to be a float.
   } else {
     computeIntrinsicRatioInformation(intrinsicSize, intrinsicRatio,
                                      isPercentageIntrinsicSize);
@@ -329,8 +341,9 @@ void RenderReplaced::computeAspectRatioInformationForRenderBox(
   // to the way it used to be before this
   // function was added, since all it has done is make the code more unclear.
   constrainedSize = intrinsicSize;
-  if (intrinsicRatio && !intrinsicSize.isEmpty() &&
-      style()->logicalWidth().isAuto() && style()->logicalHeight().isAuto()) {
+  if (intrinsicRatio && !isPercentageIntrinsicSize &&
+      !intrinsicSize.isEmpty() && style()->logicalWidth().isAuto() &&
+      style()->logicalHeight().isAuto()) {
     // We can't multiply or divide by 'intrinsicRatio' here, it breaks tests,
     // like fast/images/zoomed-img-size.html, which
     // can only be fixed once subpixel precision is available for things like
@@ -338,7 +351,7 @@ void RenderReplaced::computeAspectRatioInformationForRenderBox(
     constrainedSize.setWidth(RenderBox::computeReplacedLogicalHeight() *
                              intrinsicSize.width() / intrinsicSize.height());
     constrainedSize.setHeight(RenderBox::computeReplacedLogicalWidth() *
-                              intrinsicSize.width() / intrinsicSize.height());
+                              intrinsicSize.height() / intrinsicSize.width());
   }
 }
 
