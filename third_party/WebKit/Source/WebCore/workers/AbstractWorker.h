@@ -76,7 +76,6 @@ class AbstractWorker : public RefCounted<AbstractWorker>,
   virtual void derefEventTarget() { deref(); }
   virtual EventTargetData* eventTargetData();
   virtual EventTargetData* ensureEventTargetData();
-  void onDestroyWorker();
 
   EventTargetData m_eventTargetData;
 };
