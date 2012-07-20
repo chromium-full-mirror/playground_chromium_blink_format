@@ -158,6 +158,10 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   virtual void getSupportedCSSProperties(
       ErrorString*,
       RefPtr<TypeBuilder::Array<String>>& result);
+  virtual void getNamedFlowCollection(
+      ErrorString*,
+      int nodeId,
+      RefPtr<TypeBuilder::Array<String>>& result);
 
   virtual void startSelectorProfiler(ErrorString*);
   virtual void stopSelectorProfiler(ErrorString*,
