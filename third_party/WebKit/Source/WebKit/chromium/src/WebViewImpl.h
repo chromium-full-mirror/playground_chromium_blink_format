@@ -209,6 +209,7 @@ class WebViewImpl : public WebView,
   virtual void clearFocusedNode();
   virtual void scrollFocusedNodeIntoView();
   virtual void scrollFocusedNodeIntoRect(const WebRect&);
+  virtual void zoomToFindInPageRect(const WebRect&);
   virtual void advanceFocus(bool reverse);
   virtual double zoomLevel();
   virtual double setZoomLevel(bool textOnly, double zoomLevel);
@@ -366,7 +367,7 @@ class WebViewImpl : public WebView,
   void startPageScaleAnimation(const WebCore::IntPoint& targetPosition,
                                bool useAnchor,
                                float newScale,
-                               double durationSec);
+                               double durationInSeconds);
 
   void numberOfWheelEventHandlersChanged(unsigned);
   void numberOfTouchEventHandlersChanged(unsigned);
@@ -524,6 +525,7 @@ class WebViewImpl : public WebView,
                                        float& scale,
                                        WebPoint& scroll);
 #endif
+  void animateZoomAroundPoint(const WebCore::IntPoint&, AutoZoomType);
 
   void loseCompositorContext(int numTimes);
 

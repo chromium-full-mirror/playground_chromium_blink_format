@@ -191,6 +191,9 @@ class WebView : public WebWidget {
   // previous element in the tab sequence (if reverse is true).
   virtual void advanceFocus(bool reverse) {}
 
+  // Animate a scale into the specified find-in-page rect.
+  virtual void zoomToFindInPageRect(const WebRect&) = 0;
+
   // Zoom ----------------------------------------------------------------
 
   // Returns the current zoom level.  0 is "original size", and each increment
