@@ -73,9 +73,7 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
   void setId(int64_t id) { m_id = id; }
   bool hasValidId() const { return m_id != InvalidId; };
 
-  // Implements IDBIndexBackendInterface.
-  virtual IDBIndexMetadata metadata() const;
-
+  // IDBIndexBackendInterface
   virtual void openCursor(PassRefPtr<IDBKeyRange>,
                           unsigned short direction,
                           PassRefPtr<IDBCallbacks>,
@@ -99,6 +97,7 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                       IDBTransactionBackendInterface*,
                       ExceptionCode&);
 
+  IDBIndexMetadata metadata() const;
   const String& name() { return m_name; }
   const IDBKeyPath& keyPath() { return m_keyPath; }
   const bool& unique() { return m_unique; }
@@ -125,12 +124,11 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                                  unsigned short direction,
                                  IDBCursorBackendInterface::CursorType,
                                  PassRefPtr<IDBCallbacks>,
-                                 PassRefPtr<IDBTransactionBackendInterface>);
+                                 PassRefPtr<IDBTransactionBackendImpl>);
   static void countInternal(ScriptExecutionContext*,
                             PassRefPtr<IDBIndexBackendImpl>,
                             PassRefPtr<IDBKeyRange>,
-                            PassRefPtr<IDBCallbacks>,
-                            PassRefPtr<IDBTransactionBackendInterface>);
+                            PassRefPtr<IDBCallbacks>);
   static void getInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBIndexBackendImpl>,
                           PassRefPtr<IDBKeyRange>,

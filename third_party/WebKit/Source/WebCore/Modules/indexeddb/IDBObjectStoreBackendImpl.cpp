@@ -82,14 +82,17 @@ IDBObjectStoreMetadata IDBObjectStoreBackendImpl::metadata() const {
   return metadata;
 }
 
-void IDBObjectStoreBackendImpl::get(PassRefPtr<IDBKeyRange> prpKeyRange,
-                                    PassRefPtr<IDBCallbacks> prpCallbacks,
-                                    IDBTransactionBackendInterface* transaction,
-                                    ExceptionCode& ec) {
+void IDBObjectStoreBackendImpl::get(
+    PassRefPtr<IDBKeyRange> prpKeyRange,
+    PassRefPtr<IDBCallbacks> prpCallbacks,
+    IDBTransactionBackendInterface* transactionPtr,
+    ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStoreBackendImpl::get");
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBKeyRange> keyRange = prpKeyRange;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
+  RefPtr<IDBTransactionBackendImpl> transaction =
+      IDBTransactionBackendImpl::from(transactionPtr);
   if (!transaction->scheduleTask(
           createCallbackTask(&IDBObjectStoreBackendImpl::getInternal,
                              objectStore, keyRange, callbacks)))
@@ -169,13 +172,13 @@ void IDBObjectStoreBackendImpl::put(
   IDB_TRACE("IDBObjectStoreBackendImpl::put");
   IDB_TRACE("IDBObjectStoreBackendImpl::putWithIndexKeys");
 
-  ASSERT(transactionPtr->mode() != IDBTransaction::READ_ONLY);
-
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<SerializedScriptValue> value = prpValue;
   RefPtr<IDBKey> key = prpKey;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
-  RefPtr<IDBTransactionBackendInterface> transaction = transactionPtr;
+  RefPtr<IDBTransactionBackendImpl> transaction =
+      IDBTransactionBackendImpl::from(transactionPtr);
+  ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
 
   // Null pointers here signify that index keys should be generated as a part of
   // this put.
@@ -199,13 +202,13 @@ void IDBObjectStoreBackendImpl::putWithIndexKeys(
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStoreBackendImpl::putWithIndexKeys");
 
-  ASSERT(transactionPtr->mode() != IDBTransaction::READ_ONLY);
-
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<SerializedScriptValue> value = prpValue;
   RefPtr<IDBKey> key = prpKey;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
-  RefPtr<IDBTransactionBackendInterface> transaction = transactionPtr;
+  RefPtr<IDBTransactionBackendImpl> transaction =
+      IDBTransactionBackendImpl::from(transactionPtr);
+  ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
 
   OwnPtr<Vector<String>> newIndexNames =
       adoptPtr(new Vector<String>(indexNames));
@@ -326,7 +329,7 @@ void IDBObjectStoreBackendImpl::putInternal(
     PassRefPtr<IDBKey> prpKey,
     PutMode putMode,
     PassRefPtr<IDBCallbacks> callbacks,
-    PassRefPtr<IDBTransactionBackendInterface> transaction,
+    PassRefPtr<IDBTransactionBackendImpl> transaction,
     PassOwnPtr<Vector<String>> popIndexNames,
     PassOwnPtr<Vector<IndexKeys>> popIndexKeys) {
   IDB_TRACE("IDBObjectStoreBackendImpl::putInternal");
@@ -470,15 +473,17 @@ void IDBObjectStoreBackendImpl::deleteFunction(
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStoreBackendImpl::delete");
 
-  ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
+  ASSERT(IDBTransactionBackendImpl::from(transaction)->mode() !=
+         IDBTransaction::READ_ONLY);
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBKeyRange> keyRange = prpKeyRange;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
 
-  if (!transaction->scheduleTask(
-          createCallbackTask(&IDBObjectStoreBackendImpl::deleteInternal,
-                             objectStore, keyRange, callbacks)))
+  if (!IDBTransactionBackendImpl::from(transaction)
+           ->scheduleTask(
+               createCallbackTask(&IDBObjectStoreBackendImpl::deleteInternal,
+                                  objectStore, keyRange, callbacks)))
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
@@ -527,13 +532,16 @@ void IDBObjectStoreBackendImpl::clear(
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStoreBackendImpl::clear");
 
-  ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
+  ASSERT(IDBTransactionBackendImpl::from(transaction)->mode() !=
+         IDBTransaction::READ_ONLY);
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
 
-  if (!transaction->scheduleTask(createCallbackTask(
-          &IDBObjectStoreBackendImpl::clearInternal, objectStore, callbacks)))
+  if (!IDBTransactionBackendImpl::from(transaction)
+           ->scheduleTask(
+               createCallbackTask(&IDBObjectStoreBackendImpl::clearInternal,
+                                  objectStore, callbacks)))
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
@@ -601,20 +609,22 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
     const IDBKeyPath& keyPath,
     bool unique,
     bool multiEntry,
-    IDBTransactionBackendInterface* transaction,
+    IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
-  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
   ASSERT(!m_indexes.contains(name));
 
   RefPtr<IDBIndexBackendImpl> index = IDBIndexBackendImpl::create(
       m_database, this, name, keyPath, unique, multiEntry);
   ASSERT(index->name() == name);
 
+  RefPtr<IDBTransactionBackendImpl> transaction =
+      IDBTransactionBackendImpl::from(transactionPtr);
+  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
+
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
-  RefPtr<IDBTransactionBackendInterface> transactionPtr = transaction;
   if (!transaction->scheduleTask(
           createCallbackTask(&IDBObjectStoreBackendImpl::createIndexInternal,
-                             objectStore, index, transactionPtr),
+                             objectStore, index, transaction),
           createCallbackTask(&IDBObjectStoreBackendImpl::removeIndexFromMap,
                              objectStore, index))) {
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
@@ -629,7 +639,7 @@ void IDBObjectStoreBackendImpl::createIndexInternal(
     ScriptExecutionContext*,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBIndexBackendImpl> index,
-    PassRefPtr<IDBTransactionBackendInterface> transaction) {
+    PassRefPtr<IDBTransactionBackendImpl> transaction) {
   int64_t id;
   if (!objectStore->backingStore()->createIndex(
           objectStore->databaseId(), objectStore->id(), index->name(),
@@ -662,17 +672,19 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::index(
 
 void IDBObjectStoreBackendImpl::deleteIndex(
     const String& name,
-    IDBTransactionBackendInterface* transaction,
+    IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
-  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
   ASSERT(m_indexes.contains(name));
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBIndexBackendImpl> index = m_indexes.get(name);
-  RefPtr<IDBTransactionBackendInterface> transactionPtr = transaction;
+  RefPtr<IDBTransactionBackendImpl> transaction =
+      IDBTransactionBackendImpl::from(transactionPtr);
+  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
+
   if (!transaction->scheduleTask(
           createCallbackTask(&IDBObjectStoreBackendImpl::deleteIndexInternal,
-                             objectStore, index, transactionPtr),
+                             objectStore, index, transaction),
           createCallbackTask(&IDBObjectStoreBackendImpl::addIndexToMap,
                              objectStore, index))) {
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
@@ -685,7 +697,7 @@ void IDBObjectStoreBackendImpl::deleteIndexInternal(
     ScriptExecutionContext*,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBIndexBackendImpl> index,
-    PassRefPtr<IDBTransactionBackendInterface> transaction) {
+    PassRefPtr<IDBTransactionBackendImpl> transaction) {
   objectStore->backingStore()->deleteIndex(objectStore->databaseId(),
                                            objectStore->id(), index->id());
   transaction->didCompleteTaskEvents();
@@ -695,16 +707,17 @@ void IDBObjectStoreBackendImpl::openCursor(
     PassRefPtr<IDBKeyRange> prpRange,
     unsigned short direction,
     PassRefPtr<IDBCallbacks> prpCallbacks,
-    IDBTransactionBackendInterface* transaction,
+    IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStoreBackendImpl::openCursor");
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBKeyRange> range = prpRange;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
-  RefPtr<IDBTransactionBackendInterface> transactionPtr = transaction;
+  RefPtr<IDBTransactionBackendImpl> transaction =
+      IDBTransactionBackendImpl::from(transactionPtr);
   if (!transaction->scheduleTask(createCallbackTask(
           &IDBObjectStoreBackendImpl::openCursorInternal, objectStore, range,
-          direction, callbacks, transactionPtr))) {
+          direction, callbacks, transaction))) {
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
   }
 }
@@ -715,7 +728,7 @@ void IDBObjectStoreBackendImpl::openCursorInternal(
     PassRefPtr<IDBKeyRange> range,
     unsigned short tmpDirection,
     PassRefPtr<IDBCallbacks> callbacks,
-    PassRefPtr<IDBTransactionBackendInterface> transaction) {
+    PassRefPtr<IDBTransactionBackendImpl> transaction) {
   IDB_TRACE("IDBObjectStoreBackendImpl::openCursorInternal");
   IDBCursor::Direction direction =
       static_cast<IDBCursor::Direction>(tmpDirection);
@@ -741,9 +754,10 @@ void IDBObjectStoreBackendImpl::count(
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStoreBackendImpl::count");
-  if (!transaction->scheduleTask(
-          createCallbackTask(&IDBObjectStoreBackendImpl::countInternal, this,
-                             range, callbacks, transaction)))
+  if (!IDBTransactionBackendImpl::from(transaction)
+           ->scheduleTask(
+               createCallbackTask(&IDBObjectStoreBackendImpl::countInternal,
+                                  this, range, callbacks)))
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
@@ -751,8 +765,7 @@ void IDBObjectStoreBackendImpl::countInternal(
     ScriptExecutionContext*,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBKeyRange> range,
-    PassRefPtr<IDBCallbacks> callbacks,
-    PassRefPtr<IDBTransactionBackendInterface>) {
+    PassRefPtr<IDBCallbacks> callbacks) {
   IDB_TRACE("IDBObjectStoreBackendImpl::countInternal");
   uint32_t count = 0;
   RefPtr<IDBBackingStore::Cursor> backingStoreCursor =

@@ -40,8 +40,8 @@ namespace WebCore {
 class IDBDatabaseBackendImpl;
 class IDBIndexBackendImpl;
 class IDBKeyRange;
-class IDBObjectStoreBackendInterface;
-class IDBTransactionBackendInterface;
+class IDBObjectStoreBackendImpl;
+class IDBTransactionBackendImpl;
 class SerializedScriptValue;
 
 class IDBCursorBackendImpl : public IDBCursorBackendInterface {
@@ -50,13 +50,14 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
       PassRefPtr<IDBBackingStore::Cursor> cursor,
       IDBCursor::Direction direction,
       CursorType cursorType,
-      IDBTransactionBackendInterface* transaction,
-      IDBObjectStoreBackendInterface* objectStore) {
+      IDBTransactionBackendImpl* transaction,
+      IDBObjectStoreBackendImpl* objectStore) {
     return adoptRef(new IDBCursorBackendImpl(cursor, direction, cursorType,
                                              transaction, objectStore));
   }
   virtual ~IDBCursorBackendImpl();
 
+  // IDBCursorBackendInterface
   virtual PassRefPtr<IDBKey> key() const;
   virtual PassRefPtr<IDBKey> primaryKey() const;
   virtual PassRefPtr<SerializedScriptValue> value() const;
@@ -72,15 +73,16 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
                                 PassRefPtr<IDBCallbacks>,
                                 ExceptionCode&);
   virtual void prefetchReset(int usedPrefetches, int unusedPrefetches);
-  void close();
   virtual void postSuccessHandlerCallback() { ASSERT_NOT_REACHED(); }
+
+  void close();
 
  private:
   IDBCursorBackendImpl(PassRefPtr<IDBBackingStore::Cursor>,
                        IDBCursor::Direction,
                        CursorType,
-                       IDBTransactionBackendInterface*,
-                       IDBObjectStoreBackendInterface*);
+                       IDBTransactionBackendImpl*,
+                       IDBObjectStoreBackendImpl*);
 
   static void advanceInternal(ScriptExecutionContext*,
                               PassRefPtr<IDBCursorBackendImpl>,
@@ -99,8 +101,8 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
   RefPtr<IDBBackingStore::Cursor> m_savedCursor;
   IDBCursor::Direction m_direction;
   CursorType m_cursorType;
-  RefPtr<IDBTransactionBackendInterface> m_transaction;
-  RefPtr<IDBObjectStoreBackendInterface> m_objectStore;
+  RefPtr<IDBTransactionBackendImpl> m_transaction;
+  RefPtr<IDBObjectStoreBackendImpl> m_objectStore;
 
   bool m_closed;
 };

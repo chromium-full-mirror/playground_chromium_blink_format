@@ -160,15 +160,17 @@ IDBDatabaseBackendImpl::createObjectStore(
     bool autoIncrement,
     IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
-  ASSERT(transactionPtr->mode() == IDBTransaction::VERSION_CHANGE);
   ASSERT(!m_objectStores.contains(name));
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore =
       IDBObjectStoreBackendImpl::create(this, name, keyPath, autoIncrement);
   ASSERT(objectStore->name() == name);
 
+  RefPtr<IDBTransactionBackendImpl> transaction =
+      IDBTransactionBackendImpl::from(transactionPtr);
+  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
+
   RefPtr<IDBDatabaseBackendImpl> database = this;
-  RefPtr<IDBTransactionBackendInterface> transaction = transactionPtr;
   if (!transaction->scheduleTask(
           createCallbackTask(&IDBDatabaseBackendImpl::createObjectStoreInternal,
                              database, objectStore, transaction),
@@ -186,7 +188,7 @@ void IDBDatabaseBackendImpl::createObjectStoreInternal(
     ScriptExecutionContext*,
     PassRefPtr<IDBDatabaseBackendImpl> database,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
-    PassRefPtr<IDBTransactionBackendInterface> transaction) {
+    PassRefPtr<IDBTransactionBackendImpl> transaction) {
   int64_t objectStoreId;
 
   if (!database->m_backingStore->createObjectStore(
@@ -200,7 +202,7 @@ void IDBDatabaseBackendImpl::createObjectStoreInternal(
   transaction->didCompleteTaskEvents();
 }
 
-PassRefPtr<IDBObjectStoreBackendInterface> IDBDatabaseBackendImpl::objectStore(
+PassRefPtr<IDBObjectStoreBackendImpl> IDBDatabaseBackendImpl::objectStore(
     const String& name) {
   return m_objectStores.get(name);
 }
@@ -209,12 +211,14 @@ void IDBDatabaseBackendImpl::deleteObjectStore(
     const String& name,
     IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
-  ASSERT(transactionPtr->mode() == IDBTransaction::VERSION_CHANGE);
   ASSERT(m_objectStores.contains(name));
 
   RefPtr<IDBDatabaseBackendImpl> database = this;
   RefPtr<IDBObjectStoreBackendImpl> objectStore = m_objectStores.get(name);
-  RefPtr<IDBTransactionBackendInterface> transaction = transactionPtr;
+  RefPtr<IDBTransactionBackendImpl> transaction =
+      IDBTransactionBackendImpl::from(transactionPtr);
+  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
+
   if (!transaction->scheduleTask(
           createCallbackTask(&IDBDatabaseBackendImpl::deleteObjectStoreInternal,
                              database, objectStore, transaction),
@@ -230,7 +234,7 @@ void IDBDatabaseBackendImpl::deleteObjectStoreInternal(
     ScriptExecutionContext*,
     PassRefPtr<IDBDatabaseBackendImpl> database,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
-    PassRefPtr<IDBTransactionBackendInterface> transaction) {
+    PassRefPtr<IDBTransactionBackendImpl> transaction) {
   database->m_backingStore->deleteObjectStore(database->id(),
                                               objectStore->id());
   transaction->didCompleteTaskEvents();
@@ -272,8 +276,11 @@ void IDBDatabaseBackendImpl::setVersion(
   }
 
   RefPtr<DOMStringList> objectStoreNames = DOMStringList::create();
-  RefPtr<IDBTransactionBackendInterface> transaction = this->transaction(
-      objectStoreNames.get(), IDBTransaction::VERSION_CHANGE, ec);
+  RefPtr<IDBTransactionBackendInterface> transactionInterface =
+      this->transaction(objectStoreNames.get(), IDBTransaction::VERSION_CHANGE,
+                        ec);
+  RefPtr<IDBTransactionBackendImpl> transaction =
+      IDBTransactionBackendImpl::from(transactionInterface.get());
   ASSERT(!ec);
 
   RefPtr<IDBDatabaseBackendImpl> database = this;
@@ -291,7 +298,8 @@ void IDBDatabaseBackendImpl::setVersionInternal(
     PassRefPtr<IDBDatabaseBackendImpl> database,
     const String& version,
     PassRefPtr<IDBCallbacks> callbacks,
-    PassRefPtr<IDBTransactionBackendInterface> transaction) {
+    PassRefPtr<IDBTransactionBackendImpl> prpTransaction) {
+  RefPtr<IDBTransactionBackendImpl> transaction = prpTransaction;
   int64_t databaseId = database->id();
   database->m_version = version;
   if (!database->m_backingStore->updateIDBDatabaseMetaData(
@@ -302,12 +310,12 @@ void IDBDatabaseBackendImpl::setVersionInternal(
     transaction->abort();
     return;
   }
-  callbacks->onSuccess(transaction);
+  callbacks->onSuccess(PassRefPtr<IDBTransactionBackendInterface>(transaction));
 }
 
 void IDBDatabaseBackendImpl::transactionStarted(
-    PassRefPtr<IDBTransactionBackendInterface> prpTransaction) {
-  RefPtr<IDBTransactionBackendInterface> transaction = prpTransaction;
+    PassRefPtr<IDBTransactionBackendImpl> prpTransaction) {
+  RefPtr<IDBTransactionBackendImpl> transaction = prpTransaction;
   if (transaction->mode() == IDBTransaction::VERSION_CHANGE) {
     ASSERT(!m_runningVersionChangeTransaction);
     m_runningVersionChangeTransaction = transaction;
@@ -315,8 +323,8 @@ void IDBDatabaseBackendImpl::transactionStarted(
 }
 
 void IDBDatabaseBackendImpl::transactionFinished(
-    PassRefPtr<IDBTransactionBackendInterface> prpTransaction) {
-  RefPtr<IDBTransactionBackendInterface> transaction = prpTransaction;
+    PassRefPtr<IDBTransactionBackendImpl> prpTransaction) {
+  RefPtr<IDBTransactionBackendImpl> transaction = prpTransaction;
   ASSERT(m_transactions.contains(transaction.get()));
   m_transactions.remove(transaction.get());
   if (transaction->mode() == IDBTransaction::VERSION_CHANGE) {
@@ -398,7 +406,7 @@ PassRefPtr<IDBTransactionBackendInterface> IDBDatabaseBackendImpl::transaction(
     }
   }
 
-  RefPtr<IDBTransactionBackendInterface> transaction =
+  RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::create(objectStoreNames, mode, this);
   m_transactions.add(transaction.get());
   return transaction.release();

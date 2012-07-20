@@ -37,7 +37,7 @@
 #include "IDBObjectStoreBackendImpl.h"
 #include "IDBRequest.h"
 #include "IDBTracing.h"
-#include "IDBTransactionBackendInterface.h"
+#include "IDBTransactionBackendImpl.h"
 #include "SerializedScriptValue.h"
 
 namespace WebCore {
@@ -46,8 +46,8 @@ IDBCursorBackendImpl::IDBCursorBackendImpl(
     PassRefPtr<IDBBackingStore::Cursor> cursor,
     IDBCursor::Direction direction,
     CursorType cursorType,
-    IDBTransactionBackendInterface* transaction,
-    IDBObjectStoreBackendInterface* objectStore)
+    IDBTransactionBackendImpl* transaction,
+    IDBObjectStoreBackendImpl* objectStore)
     : m_cursor(cursor),
       m_direction(direction),
       m_cursorType(cursorType),
