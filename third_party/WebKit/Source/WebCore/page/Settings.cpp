@@ -198,8 +198,12 @@ Settings::Settings(Page* page)
       m_authorAndUserStylesEnabled(true),
       m_needsSiteSpecificQuirks(false),
       m_fontRenderingMode(0),
-      m_frameFlatteningEnabled(false),
-      m_webArchiveDebugModeEnabled(false),
+      m_frameFlatteningEnabled(false)
+#if ENABLE(WEB_ARCHIVE)
+      ,
+      m_webArchiveDebugModeEnabled(false)
+#endif
+      ,
       m_localFileContentSniffingEnabled(false),
       m_inApplicationChromeMode(false),
       m_offlineWebApplicationCacheEnabled(false),

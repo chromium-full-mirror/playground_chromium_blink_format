@@ -82,7 +82,6 @@ MediaControlRootElementChromium::MediaControlRootElementChromium(
       m_textDisplayContainer(0)
 #endif
       ,
-      m_opaque(true),
       m_hideFullscreenControlsTimer(
           this,
           &MediaControlRootElementChromium::hideFullscreenControlsTimerFired),

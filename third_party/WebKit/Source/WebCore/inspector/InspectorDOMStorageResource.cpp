@@ -59,8 +59,7 @@ InspectorDOMStorageResource::InspectorDOMStorageResource(
       m_isLocalStorage(isLocalStorage),
       m_frame(frame),
       m_frontend(0),
-      m_id(String::number(s_nextUnusedId++)),
-      m_reportingChangesToFrontend(false) {}
+      m_id(String::number(s_nextUnusedId++)) {}
 
 bool InspectorDOMStorageResource::isSameHostAndType(
     SecurityOrigin* securityOrigin,
