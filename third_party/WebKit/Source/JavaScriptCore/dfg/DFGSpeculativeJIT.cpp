@@ -1346,7 +1346,12 @@ void SpeculativeJIT::checkArgumentTypes() {
               MacroAssembler::Address(temp.gpr(), JSCell::classInfoOffset()),
               MacroAssembler::TrustedImmPtr(
                   m_jit.globalData()->float64ArrayDescriptor().m_classInfo)));
-    }
+    } else if (isCellSpeculation(predictedType))
+      speculationCheck(
+          BadType, valueSource, nodeIndex,
+          m_jit.branchTestPtr(MacroAssembler::NonZero,
+                              JITCompiler::addressFor(virtualRegister),
+                              GPRInfo::tagMaskRegister));
 #else
     if (isInt32Speculation(predictedType))
       speculationCheck(BadType, valueSource, nodeIndex,
@@ -1498,7 +1503,11 @@ void SpeculativeJIT::checkArgumentTypes() {
               MacroAssembler::Address(temp.gpr(), JSCell::classInfoOffset()),
               MacroAssembler::TrustedImmPtr(
                   m_jit.globalData()->float64ArrayDescriptor().m_classInfo)));
-    }
+    } else if (isCellSpeculation(predictedType))
+      speculationCheck(BadType, valueSource, nodeIndex,
+                       m_jit.branch32(MacroAssembler::NotEqual,
+                                      JITCompiler::tagFor(virtualRegister),
+                                      TrustedImm32(JSValue::CellTag)));
 #endif
   }
   m_isCheckingArgumentTypes = false;
