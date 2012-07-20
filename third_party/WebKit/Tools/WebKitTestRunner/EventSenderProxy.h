@@ -33,6 +33,8 @@
 #elif PLATFORM(GTK)
 #include <gdk/gdk.h>
 #include <wtf/Vector.h>
+#elif PLATFORM(EFL)
+#include <wtf/Deque.h>
 #endif
 
 namespace WTR {
@@ -41,6 +43,8 @@ class TestController;
 
 #if PLATFORM(GTK)
 struct WTREventQueueItem;
+#elif PLATFORM(EFL)
+struct WTREvent;
 #endif
 
 class EventSenderProxy {
@@ -77,7 +81,7 @@ class EventSenderProxy {
   double currentEventTime() { return m_time; }
   void updateClickCountForButton(int button);
 
-#if PLATFORM(QT) || PLATFORM(GTK)
+#if PLATFORM(QT) || PLATFORM(GTK) || PLATFORM(EFL)
   void replaySavedEvents();
 #endif
 
@@ -91,6 +95,9 @@ class EventSenderProxy {
   GdkEvent* createMouseButtonEvent(GdkEventType,
                                    unsigned button,
                                    WKEventModifiers);
+#elif PLATFORM(EFL)
+  void sendOrQueueEvent(const WTREvent&);
+  void dispatchEvent(const WTREvent&);
 #endif
 
   double m_time;
@@ -114,6 +121,9 @@ class EventSenderProxy {
   QPoint m_touchPointRadius;
   bool m_touchActive;
 #endif
+#elif PLATFORM(EFL)
+  Deque<WTREvent> m_eventQueue;
+  unsigned m_mouseButton;
 #endif
 };
 

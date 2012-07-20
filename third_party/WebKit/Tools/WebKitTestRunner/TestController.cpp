@@ -79,7 +79,7 @@ TestController::TestController(int argc, const char* argv[])
       m_didPrintWebProcessCrashedMessage(false),
       m_shouldExitWhenWebProcessCrashes(true),
       m_beforeUnloadReturnValue(true)
-#if PLATFORM(MAC) || PLATFORM(QT) || PLATFORM(GTK)
+#if PLATFORM(MAC) || PLATFORM(QT) || PLATFORM(GTK) || PLATFORM(EFL)
       ,
       m_eventSenderProxy(new EventSenderProxy(this))
 #endif
@@ -646,7 +646,7 @@ WKRetainPtr<WKTypeRef>
 TestController::didReceiveSynchronousMessageFromInjectedBundle(
     WKStringRef messageName,
     WKTypeRef messageBody) {
-#if PLATFORM(MAC) || PLATFORM(QT) || PLATFORM(GTK)
+#if PLATFORM(MAC) || PLATFORM(QT) || PLATFORM(GTK) || PLATFORM(EFL)
   if (WKStringIsEqualToUTF8CString(messageName, "EventSender")) {
     ASSERT(WKGetTypeID(messageBody) == WKDictionaryGetTypeID());
     WKDictionaryRef messageBodyDictionary =
