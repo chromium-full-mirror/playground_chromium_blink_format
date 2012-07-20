@@ -47,6 +47,7 @@ class ColorInputType : public BaseClickableWithKeyInputType,
   // ColorChooserClient implementation.
   virtual void didChooseColor(const Color&) OVERRIDE;
   virtual void didEndChooser() OVERRIDE;
+  virtual IntRect elementRectRelativeToWindow() const OVERRIDE;
 
  private:
   ColorInputType(HTMLInputElement* element)
