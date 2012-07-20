@@ -307,7 +307,6 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
 
   typedef Vector<RefPtr<AccessibilityObject>> AccessibilityChildrenVector;
 
-  virtual bool isAccessibilityNodeObject() const { return false; }
   virtual bool isAccessibilityRenderObject() const { return false; }
   virtual bool isAccessibilityScrollbar() const { return false; }
   virtual bool isAccessibilityScrollView() const { return false; }
