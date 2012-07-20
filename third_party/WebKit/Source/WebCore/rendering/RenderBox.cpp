@@ -2840,8 +2840,10 @@ LayoutUnit RenderBox::containingBlockLogicalWidthForPositioned(
           LayoutUnit cbPageOffset =
               offsetFromLogicalTopOfFirstPage - logicalTop();
           RenderRegion* cbRegion = cb->regionAtBlockOffset(cbPageOffset);
-          cbRegion = cb->clampToStartAndEndRegions(cbRegion);
-          boxInfo = cb->renderBoxRegionInfo(cbRegion, cbPageOffset);
+          if (cbRegion) {
+            cbRegion = cb->clampToStartAndEndRegions(cbRegion);
+            boxInfo = cb->renderBoxRegionInfo(cbRegion, cbPageOffset);
+          }
         }
       } else if (region &&
                  enclosingRenderFlowThread()->isHorizontalWritingMode() ==
@@ -3167,12 +3169,14 @@ void RenderBox::computePositionedLogicalWidth(
     const RenderBlock* cb = toRenderBlock(containerBlock);
     LayoutUnit cbPageOffset = offsetFromLogicalTopOfFirstPage - logicalTop();
     RenderRegion* cbRegion = cb->regionAtBlockOffset(cbPageOffset);
-    cbRegion = cb->clampToStartAndEndRegions(cbRegion);
-    RenderBoxRegionInfo* boxInfo =
-        cb->renderBoxRegionInfo(cbRegion, cbPageOffset);
-    if (boxInfo) {
-      logicalLeftPos += boxInfo->logicalLeft();
-      setLogicalLeft(logicalLeftPos);
+    if (cbRegion) {
+      cbRegion = cb->clampToStartAndEndRegions(cbRegion);
+      RenderBoxRegionInfo* boxInfo =
+          cb->renderBoxRegionInfo(cbRegion, cbPageOffset);
+      if (boxInfo) {
+        logicalLeftPos += boxInfo->logicalLeft();
+        setLogicalLeft(logicalLeftPos);
+      }
     }
   }
 }
@@ -3574,12 +3578,14 @@ void RenderBox::computePositionedLogicalHeight() {
     LayoutUnit cbPageOffset =
         cb->offsetFromLogicalTopOfFirstPage() - logicalLeft();
     RenderRegion* cbRegion = cb->regionAtBlockOffset(cbPageOffset);
-    cbRegion = cb->clampToStartAndEndRegions(cbRegion);
-    RenderBoxRegionInfo* boxInfo =
-        cb->renderBoxRegionInfo(cbRegion, cbPageOffset);
-    if (boxInfo) {
-      logicalTopPos += boxInfo->logicalLeft();
-      setLogicalTop(logicalTopPos);
+    if (cbRegion) {
+      cbRegion = cb->clampToStartAndEndRegions(cbRegion);
+      RenderBoxRegionInfo* boxInfo =
+          cb->renderBoxRegionInfo(cbRegion, cbPageOffset);
+      if (boxInfo) {
+        logicalTopPos += boxInfo->logicalLeft();
+        setLogicalTop(logicalTopPos);
+      }
     }
   }
 }
