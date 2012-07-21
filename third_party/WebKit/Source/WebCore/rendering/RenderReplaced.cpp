@@ -305,9 +305,6 @@ void RenderReplaced::computeAspectRatioInformationForRenderBox(
     if (!isPercentageIntrinsicSize)
       intrinsicSize.scale(style()->effectiveZoom());
 
-    if (intrinsicRatio && !isHorizontalWritingMode())
-      intrinsicRatio = 1 / intrinsicRatio;
-
     if (rendererHasAspectRatio(this) && isPercentageIntrinsicSize)
       intrinsicRatio = 1;
 
@@ -322,6 +319,12 @@ void RenderReplaced::computeAspectRatioInformationForRenderBox(
           flooredIntSize(intrinsicSize);  // FIXME: This introduces precision
                                           // errors. We should convert
                                           // m_intrinsicSize to be a float.
+
+    if (!isHorizontalWritingMode()) {
+      if (intrinsicRatio)
+        intrinsicRatio = 1 / intrinsicRatio;
+      intrinsicSize = intrinsicSize.transposedSize();
+    }
   } else {
     computeIntrinsicRatioInformation(intrinsicSize, intrinsicRatio,
                                      isPercentageIntrinsicSize);
