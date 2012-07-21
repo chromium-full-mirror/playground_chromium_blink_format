@@ -397,7 +397,7 @@ void RenderThemeQt::adjustSliderThumbStyle(StyleResolver* styleResolver,
   style->setBoxShadow(nullptr);
 }
 
-#if ENABLE(DATALIST)
+#if ENABLE(DATALIST_ELEMENT)
 IntSize RenderThemeQt::sliderTickSize() const {
   // FIXME: We need to set this to the size of one tick mark.
   return IntSize(0, 0);

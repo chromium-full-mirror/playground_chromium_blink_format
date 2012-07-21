@@ -190,7 +190,7 @@ int HTMLOptionElement::index() const {
 }
 
 void HTMLOptionElement::parseAttribute(const Attribute& attribute) {
-#if ENABLE(DATALIST)
+#if ENABLE(DATALIST_ELEMENT)
   if (attribute.name() == valueAttr) {
     if (HTMLDataListElement* dataList = ownerDataListElement())
       dataList->optionElementChildrenChanged();
@@ -260,7 +260,7 @@ void HTMLOptionElement::childrenChanged(bool changedByParser,
                                         Node* beforeChange,
                                         Node* afterChange,
                                         int childCountDelta) {
-#if ENABLE(DATALIST)
+#if ENABLE(DATALIST_ELEMENT)
   if (HTMLDataListElement* dataList = ownerDataListElement())
     dataList->optionElementChildrenChanged();
   else
@@ -271,7 +271,7 @@ void HTMLOptionElement::childrenChanged(bool changedByParser,
                                childCountDelta);
 }
 
-#if ENABLE(DATALIST)
+#if ENABLE(DATALIST_ELEMENT)
 HTMLDataListElement* HTMLOptionElement::ownerDataListElement() const {
   for (ContainerNode* parent = parentNode(); parent;
        parent = parent->parentNode()) {

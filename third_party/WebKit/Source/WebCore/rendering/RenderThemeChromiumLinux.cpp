@@ -137,7 +137,7 @@ Color RenderThemeChromiumLinux::platformInactiveSelectionForegroundColor()
   return m_inactiveSelectionForegroundColor;
 }
 
-#if ENABLE(DATALIST)
+#if ENABLE(DATALIST_ELEMENT)
 IntSize RenderThemeChromiumLinux::sliderTickSize() const {
   return IntSize(1, 6);
 }
@@ -313,7 +313,7 @@ bool RenderThemeChromiumLinux::paintSliderTrack(RenderObject* o,
                                   getWebThemeState(this, o), rect,
                                   &extraParams);
 
-#if ENABLE(DATALIST)
+#if ENABLE(DATALIST_ELEMENT)
   paintSliderTicks(o, i, rect);
 #endif
 

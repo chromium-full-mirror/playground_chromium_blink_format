@@ -32,10 +32,9 @@
 #include "config.h"
 #include "HTMLDataListElement.h"
 
+#if ENABLE(DATALIST_ELEMENT)
 #include "HTMLNames.h"
 #include "IdTargetObserverRegistry.h"
-
-#if ENABLE(DATALIST)
 
 namespace WebCore {
 
@@ -58,4 +57,4 @@ void HTMLDataListElement::optionElementChildrenChanged() {
 }
 
 }  // namespace WebCore
-#endif  // ENABLE(DATALIST)
+#endif  // ENABLE(DATALIST_ELEMENT)

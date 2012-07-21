@@ -55,7 +55,7 @@ class RenderThemeChromiumLinux : public RenderThemeChromiumSkia {
   virtual Color platformActiveSelectionForegroundColor() const;
   virtual Color platformInactiveSelectionForegroundColor() const;
 
-#if ENABLE(DATALIST)
+#if ENABLE(DATALIST_ELEMENT)
   virtual IntSize sliderTickSize() const OVERRIDE;
   virtual int sliderTickOffsetFromTrackCenter() const OVERRIDE;
 #endif
