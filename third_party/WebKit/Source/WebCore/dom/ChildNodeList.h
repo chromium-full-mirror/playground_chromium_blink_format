@@ -37,9 +37,6 @@ class ChildNodeList : public DynamicNodeList {
 
   virtual ~ChildNodeList();
 
-  virtual unsigned length() const;
-  virtual Node* item(unsigned index) const;
-
  protected:
   ChildNodeList(PassRefPtr<Node> rootNode);
 

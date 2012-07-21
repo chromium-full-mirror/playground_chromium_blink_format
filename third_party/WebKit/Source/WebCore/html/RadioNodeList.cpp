@@ -41,6 +41,7 @@ using namespace HTMLNames;
 
 RadioNodeList::RadioNodeList(Node* rootNode, const AtomicString& name)
     : DynamicSubtreeNodeList(rootNode,
+                             RadioNodeListType,
                              InvalidateForFormControls,
                              rootNode->hasTagName(formTag)
                                  ? NodeListIsRootedAtDocument

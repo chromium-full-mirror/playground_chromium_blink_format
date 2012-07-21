@@ -36,7 +36,7 @@ using namespace HTMLNames;
 HTMLNameCollection::HTMLNameCollection(Document* document,
                                        CollectionType type,
                                        const AtomicString& name)
-    : HTMLCollection(document, type, DoNotSupportItemBefore), m_name(name) {}
+    : HTMLCollection(document, type, OverridesItemAfter), m_name(name) {}
 
 HTMLNameCollection::~HTMLNameCollection() {
   ASSERT(base());
@@ -48,8 +48,8 @@ HTMLNameCollection::~HTMLNameCollection() {
     static_cast<Document*>(base())->removeDocumentNamedItemCache(this, m_name);
 }
 
-Element* HTMLNameCollection::itemAfter(unsigned& offsetInArray,
-                                       Element* previous) const {
+Element* HTMLNameCollection::virtualItemAfter(unsigned& offsetInArray,
+                                              Element* previous) const {
   ASSERT_UNUSED(offsetInArray, !offsetInArray);
   ASSERT(previous != base());
 
