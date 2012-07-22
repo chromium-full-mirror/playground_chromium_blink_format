@@ -426,7 +426,7 @@ void RenderTreeAsText::writeRenderObject(TextStream& ts,
        << " cs=" << c.colSpan() << "]";
   }
 
-#if ENABLE(DETAILS)
+#if ENABLE(DETAILS_ELEMENT)
   if (o.isDetailsMarker()) {
     ts << ": ";
     switch (toRenderDetailsMarker(&o)->orientation()) {

@@ -311,7 +311,7 @@ class RenderObject : public CachedImageClient {
   virtual bool isCounter() const { return false; }
   virtual bool isQuote() const { return false; }
 
-#if ENABLE(DETAILS)
+#if ENABLE(DETAILS_ELEMENT)
   virtual bool isDetailsMarker() const { return false; }
 #endif
   virtual bool isEmbeddedObject() const { return false; }
