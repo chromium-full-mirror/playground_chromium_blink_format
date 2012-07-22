@@ -44,7 +44,7 @@
 #include "StringTruncator.h"
 #include "TextControlInnerElements.h"
 
-#if ENABLE(METER_TAG)
+#if ENABLE(METER_ELEMENT)
 #include "HTMLMeterElement.h"
 #include "RenderMeter.h"
 #endif
@@ -259,11 +259,11 @@ void RenderTheme::adjustStyle(StyleResolver* styleResolver,
       return adjustSearchFieldResultsDecorationStyle(styleResolver, style, e);
     case SearchFieldResultsButtonPart:
       return adjustSearchFieldResultsButtonStyle(styleResolver, style, e);
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
     case ProgressBarPart:
       return adjustProgressBarStyle(styleResolver, style, e);
 #endif
-#if ENABLE(METER_TAG)
+#if ENABLE(METER_ELEMENT)
     case MeterPart:
     case RelevancyLevelIndicatorPart:
     case ContinuousCapacityLevelIndicatorPart:
@@ -333,7 +333,7 @@ bool RenderTheme::paint(RenderObject* o,
 #endif
     case MenulistPart:
       return paintMenuList(o, paintInfo, r);
-#if ENABLE(METER_TAG)
+#if ENABLE(METER_ELEMENT)
     case MeterPart:
     case RelevancyLevelIndicatorPart:
     case ContinuousCapacityLevelIndicatorPart:
@@ -341,7 +341,7 @@ bool RenderTheme::paint(RenderObject* o,
     case RatingLevelIndicatorPart:
       return paintMeter(o, paintInfo, r);
 #endif
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
     case ProgressBarPart:
       return paintProgressBar(o, paintInfo, r);
 #endif
@@ -440,14 +440,14 @@ bool RenderTheme::paintBorderOnly(RenderObject* o,
     case DefaultButtonPart:
     case ButtonPart:
     case MenulistPart:
-#if ENABLE(METER_TAG)
+#if ENABLE(METER_ELEMENT)
     case MeterPart:
     case RelevancyLevelIndicatorPart:
     case ContinuousCapacityLevelIndicatorPart:
     case DiscreteCapacityLevelIndicatorPart:
     case RatingLevelIndicatorPart:
 #endif
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
     case ProgressBarPart:
 #endif
     case SliderHorizontalPart:
@@ -488,14 +488,14 @@ bool RenderTheme::paintDecorations(RenderObject* o,
     case DefaultButtonPart:
     case ButtonPart:
     case MenulistPart:
-#if ENABLE(METER_TAG)
+#if ENABLE(METER_ELEMENT)
     case MeterPart:
     case RelevancyLevelIndicatorPart:
     case ContinuousCapacityLevelIndicatorPart:
     case DiscreteCapacityLevelIndicatorPart:
     case RatingLevelIndicatorPart:
 #endif
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
     case ProgressBarPart:
 #endif
     case SliderHorizontalPart:
@@ -979,7 +979,7 @@ bool RenderTheme::paintInputFieldSpeechButton(RenderObject* object,
 }
 #endif
 
-#if ENABLE(METER_TAG)
+#if ENABLE(METER_ELEMENT)
 void RenderTheme::adjustMeterStyle(StyleResolver*,
                                    RenderStyle* style,
                                    Element*) const {
@@ -1085,7 +1085,7 @@ void RenderTheme::paintSliderTicks(RenderObject* o,
 }
 #endif
 
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
 double RenderTheme::animationRepeatIntervalForProgressBar(
     RenderProgress*) const {
   return 0;

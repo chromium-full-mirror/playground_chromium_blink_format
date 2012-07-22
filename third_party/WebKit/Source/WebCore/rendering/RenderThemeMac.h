@@ -90,14 +90,14 @@ class RenderThemeMac : public RenderTheme {
 
   virtual bool popsMenuByArrowKeys() const OVERRIDE { return true; }
 
-#if ENABLE(METER_TAG)
+#if ENABLE(METER_ELEMENT)
   virtual IntSize meterSizeForBounds(const RenderMeter*,
                                      const IntRect&) const OVERRIDE;
   virtual bool paintMeter(RenderObject*, const PaintInfo&, const IntRect&);
   virtual bool supportsMeter(ControlPart) const;
 #endif
 
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
   // Returns the repeat interval of the animation for the progress bar.
   virtual double animationRepeatIntervalForProgressBar(RenderProgress*) const;
   // Returns the duration of the animation for the progress bar.
@@ -140,7 +140,7 @@ class RenderThemeMac : public RenderTheme {
                                          RenderStyle*,
                                          Element*) const;
 
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
   virtual void adjustProgressBarStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;
@@ -333,12 +333,12 @@ class RenderThemeMac : public RenderTheme {
   NSSliderCell* sliderThumbVertical() const;
   NSTextFieldCell* textField() const;
 
-#if ENABLE(METER_TAG)
+#if ENABLE(METER_ELEMENT)
   NSLevelIndicatorStyle levelIndicatorStyleFor(ControlPart) const;
   NSLevelIndicatorCell* levelIndicatorFor(const RenderMeter*) const;
 #endif
 
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
   int minimumProgressBarHeight(RenderStyle*) const;
   const IntSize* progressBarSizes() const;
   const int* progressBarMargins(NSControlSize) const;

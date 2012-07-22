@@ -103,7 +103,7 @@ class RenderThemeChromiumWin : public RenderThemeChromiumSkia {
                                     const PaintInfo&,
                                     const IntRect&);
 
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
   virtual double animationRepeatIntervalForProgressBar(RenderProgress*) const;
   virtual double animationDurationForProgressBar(RenderProgress*) const;
   virtual void adjustProgressBarStyle(StyleResolver*,

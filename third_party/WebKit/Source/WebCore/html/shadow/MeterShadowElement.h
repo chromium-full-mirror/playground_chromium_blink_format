@@ -31,6 +31,7 @@
 #ifndef MeterShadowElement_h
 #define MeterShadowElement_h
 
+#if ENABLE(METER_ELEMENT)
 #include "HTMLDivElement.h"
 #include <wtf/Forward.h>
 
@@ -73,5 +74,5 @@ inline PassRefPtr<MeterValueElement> MeterValueElement::create(
   return adoptRef(new MeterValueElement(document));
 }
 }
-
-#endif
+#endif  // ENABLE(METER_ELEMENT)
+#endif  // MeterShadowElement_h

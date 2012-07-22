@@ -34,7 +34,7 @@ QT_END_NAMESPACE
 
 namespace WebCore {
 
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
 class RenderProgress;
 #endif
 class RenderStyle;
@@ -125,7 +125,7 @@ class RenderThemeQt : public RenderTheme {
                                          RenderStyle*,
                                          Element*) const;
 
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
   virtual void adjustProgressBarStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;

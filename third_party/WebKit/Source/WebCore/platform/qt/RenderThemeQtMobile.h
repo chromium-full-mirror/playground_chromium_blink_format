@@ -80,7 +80,7 @@ class RenderThemeQtMobile : public RenderThemeQt {
                                    const PaintInfo&,
                                    const IntRect&);
 
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
   // Returns the duration of the animation for the progress bar.
   virtual double animationDurationForProgressBar(RenderProgress*) const;
   virtual bool paintProgressBar(RenderObject*,

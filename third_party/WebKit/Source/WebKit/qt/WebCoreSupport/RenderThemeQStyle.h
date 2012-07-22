@@ -70,7 +70,7 @@ class RenderThemeQStyle : public RenderThemeQt {
                                          RenderStyle*,
                                          Element*) const;
 
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
   // Returns the duration of the animation for the progress bar.
   virtual double animationDurationForProgressBar(RenderProgress*) const;
   virtual bool paintProgressBar(RenderObject*,

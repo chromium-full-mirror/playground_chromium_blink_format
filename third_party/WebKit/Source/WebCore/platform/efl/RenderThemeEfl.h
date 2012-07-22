@@ -48,7 +48,7 @@ enum FormType {  // KEEP IN SYNC WITH edjeGroupFromFormType()
   TextField,
   CheckBox,
   ComboBox,
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
   ProgressBar,
 #endif
   SearchField,
@@ -270,7 +270,7 @@ class RenderThemeEfl : public RenderTheme {
 
   static void setDefaultFontSize(int fontsize);
 
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
   virtual void adjustProgressBarStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;

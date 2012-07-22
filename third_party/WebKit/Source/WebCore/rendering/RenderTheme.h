@@ -40,10 +40,10 @@ class FileList;
 class HTMLInputElement;
 class PopupMenu;
 class RenderMenuList;
-#if ENABLE(METER_TAG)
+#if ENABLE(METER_ELEMENT)
 class RenderMeter;
 #endif
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
 class RenderProgress;
 #endif
 class CSSStyleSheet;
@@ -224,7 +224,7 @@ class RenderTheme : public RefCounted<RenderTheme> {
     return 0;
   };
 
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
   // Returns the repeat interval of the animation for the progress bar.
   virtual double animationRepeatIntervalForProgressBar(RenderProgress*) const;
   // Returns the duration of the animation for the progress bar.
@@ -253,7 +253,7 @@ class RenderTheme : public RefCounted<RenderTheme> {
                                                     const IntSize&) const;
 #endif
 
-#if ENABLE(METER_TAG)
+#if ENABLE(METER_ELEMENT)
   virtual IntSize meterSizeForBounds(const RenderMeter*, const IntRect&) const;
   virtual bool supportsMeter(ControlPart) const;
 #endif
@@ -359,12 +359,12 @@ class RenderTheme : public RefCounted<RenderTheme> {
     return true;
   }
 
-#if ENABLE(METER_TAG)
+#if ENABLE(METER_ELEMENT)
   virtual void adjustMeterStyle(StyleResolver*, RenderStyle*, Element*) const;
   virtual bool paintMeter(RenderObject*, const PaintInfo&, const IntRect&);
 #endif
 
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
   virtual void adjustProgressBarStyle(StyleResolver*,
                                       RenderStyle*,
                                       Element*) const;

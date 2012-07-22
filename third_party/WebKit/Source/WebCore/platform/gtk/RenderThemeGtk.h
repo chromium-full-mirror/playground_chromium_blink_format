@@ -236,7 +236,7 @@ class RenderThemeGtk : public RenderTheme {
                                      const IntRect&);
 #endif
 
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
   virtual double animationRepeatIntervalForProgressBar(RenderProgress*) const;
   virtual double animationDurationForProgressBar(RenderProgress*) const;
   virtual void adjustProgressBarStyle(StyleResolver*,
@@ -275,7 +275,7 @@ class RenderThemeGtk : public RenderTheme {
                         const char* iconName);
 #endif
 
-#if ENABLE(PROGRESS_TAG)
+#if ENABLE(PROGRESS_ELEMENT)
   static IntRect calculateProgressRect(RenderObject*, const IntRect&);
 #endif
 
