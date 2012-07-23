@@ -179,9 +179,9 @@ void HTMLConstructionSite::dispatchDocumentElementAvailableIfNeeded() {
 }
 
 void HTMLConstructionSite::insertHTMLHtmlStartTagBeforeHTML(
-    AtomicHTMLToken& token) {
+    AtomicHTMLToken* token) {
   RefPtr<HTMLHtmlElement> element = HTMLHtmlElement::create(m_document);
-  element->parserSetAttributes(token.attributes(),
+  element->parserSetAttributes(token->attributes(),
                                m_fragmentScriptingPermission);
   attachLater(m_attachmentRoot, element);
   m_openElements.pushHTMLHtmlElement(element);
@@ -192,22 +192,22 @@ void HTMLConstructionSite::insertHTMLHtmlStartTagBeforeHTML(
 }
 
 void HTMLConstructionSite::mergeAttributesFromTokenIntoElement(
-    AtomicHTMLToken& token,
+    AtomicHTMLToken* token,
     Element* element) {
-  if (token.attributes().isEmpty())
+  if (token->attributes().isEmpty())
     return;
 
   ElementAttributeData* elementAttributeData = element->ensureAttributeData();
 
-  for (unsigned i = 0; i < token.attributes().size(); ++i) {
-    const Attribute& tokenAttribute = token.attributes().at(i);
+  for (unsigned i = 0; i < token->attributes().size(); ++i) {
+    const Attribute& tokenAttribute = token->attributes().at(i);
     if (!elementAttributeData->getAttributeItem(tokenAttribute.name()))
       element->setAttribute(tokenAttribute.name(), tokenAttribute.value());
   }
 }
 
 void HTMLConstructionSite::insertHTMLHtmlStartTagInBody(
-    AtomicHTMLToken& token) {
+    AtomicHTMLToken* token) {
   // Fragments do not have a root HTML element, so any additional HTML elements
   // encountered during fragment parsing should be ignored.
   if (m_isParsingFragment)
@@ -217,16 +217,16 @@ void HTMLConstructionSite::insertHTMLHtmlStartTagInBody(
 }
 
 void HTMLConstructionSite::insertHTMLBodyStartTagInBody(
-    AtomicHTMLToken& token) {
+    AtomicHTMLToken* token) {
   mergeAttributesFromTokenIntoElement(token, m_openElements.bodyElement());
 }
 
-void HTMLConstructionSite::insertDoctype(AtomicHTMLToken& token) {
-  ASSERT(token.type() == HTMLTokenTypes::DOCTYPE);
+void HTMLConstructionSite::insertDoctype(AtomicHTMLToken* token) {
+  ASSERT(token->type() == HTMLTokenTypes::DOCTYPE);
 
   RefPtr<DocumentType> doctype = DocumentType::create(
-      m_document, token.name(), String::adopt(token.publicIdentifier()),
-      String::adopt(token.systemIdentifier()));
+      m_document, token->name(), String::adopt(token->publicIdentifier()),
+      String::adopt(token->systemIdentifier()));
   attachLater(m_attachmentRoot, doctype.release());
 
   // DOCTYPE nodes are only processed when parsing fragments w/o
@@ -243,7 +243,7 @@ void HTMLConstructionSite::insertDoctype(AtomicHTMLToken& token) {
   if (m_isParsingFragment)
     return;
 
-  if (token.forceQuirks())
+  if (token->forceQuirks())
     m_document->setCompatibilityMode(Document::QuirksMode);
   else {
     // We need to actually add the Doctype node to the DOM.
@@ -252,39 +252,39 @@ void HTMLConstructionSite::insertDoctype(AtomicHTMLToken& token) {
   }
 }
 
-void HTMLConstructionSite::insertComment(AtomicHTMLToken& token) {
-  ASSERT(token.type() == HTMLTokenTypes::Comment);
+void HTMLConstructionSite::insertComment(AtomicHTMLToken* token) {
+  ASSERT(token->type() == HTMLTokenTypes::Comment);
   attachLater(currentNode(),
-              Comment::create(currentNode()->document(), token.comment()));
+              Comment::create(currentNode()->document(), token->comment()));
 }
 
-void HTMLConstructionSite::insertCommentOnDocument(AtomicHTMLToken& token) {
-  ASSERT(token.type() == HTMLTokenTypes::Comment);
-  attachLater(m_attachmentRoot, Comment::create(m_document, token.comment()));
+void HTMLConstructionSite::insertCommentOnDocument(AtomicHTMLToken* token) {
+  ASSERT(token->type() == HTMLTokenTypes::Comment);
+  attachLater(m_attachmentRoot, Comment::create(m_document, token->comment()));
 }
 
 void HTMLConstructionSite::insertCommentOnHTMLHtmlElement(
-    AtomicHTMLToken& token) {
-  ASSERT(token.type() == HTMLTokenTypes::Comment);
+    AtomicHTMLToken* token) {
+  ASSERT(token->type() == HTMLTokenTypes::Comment);
   ContainerNode* parent = m_openElements.rootNode();
-  attachLater(parent, Comment::create(parent->document(), token.comment()));
+  attachLater(parent, Comment::create(parent->document(), token->comment()));
 }
 
-void HTMLConstructionSite::insertHTMLHeadElement(AtomicHTMLToken& token) {
+void HTMLConstructionSite::insertHTMLHeadElement(AtomicHTMLToken* token) {
   ASSERT(!shouldFosterParent());
   m_head = createHTMLElement(token);
   attachLater(currentNode(), m_head);
   m_openElements.pushHTMLHeadElement(m_head);
 }
 
-void HTMLConstructionSite::insertHTMLBodyElement(AtomicHTMLToken& token) {
+void HTMLConstructionSite::insertHTMLBodyElement(AtomicHTMLToken* token) {
   ASSERT(!shouldFosterParent());
   RefPtr<Element> body = createHTMLElement(token);
   attachLater(currentNode(), body);
   m_openElements.pushHTMLBodyElement(body.release());
 }
 
-void HTMLConstructionSite::insertHTMLFormElement(AtomicHTMLToken& token,
+void HTMLConstructionSite::insertHTMLFormElement(AtomicHTMLToken* token,
                                                  bool isDemoted) {
   RefPtr<Element> element = createHTMLElement(token);
   ASSERT(element->hasTagName(formTag));
@@ -294,15 +294,15 @@ void HTMLConstructionSite::insertHTMLFormElement(AtomicHTMLToken& token,
   m_openElements.push(m_form);
 }
 
-void HTMLConstructionSite::insertHTMLElement(AtomicHTMLToken& token) {
+void HTMLConstructionSite::insertHTMLElement(AtomicHTMLToken* token) {
   RefPtr<Element> element = createHTMLElement(token);
   attachLater(currentNode(), element);
   m_openElements.push(element.release());
 }
 
 void HTMLConstructionSite::insertSelfClosingHTMLElement(
-    AtomicHTMLToken& token) {
-  ASSERT(token.type() == HTMLTokenTypes::StartTag);
+    AtomicHTMLToken* token) {
+  ASSERT(token->type() == HTMLTokenTypes::StartTag);
   // Normally HTMLElementStack is responsible for calling finishParsingChildren,
   // but self-closing elements are never in the element stack so the stack
   // doesn't get a chance to tell them that we're done parsing their children.
@@ -311,7 +311,7 @@ void HTMLConstructionSite::insertSelfClosingHTMLElement(
   // http://www.whatwg.org/specs/web-apps/current-work/multipage/tokenization.html#acknowledge-self-closing-flag
 }
 
-void HTMLConstructionSite::insertFormattingElement(AtomicHTMLToken& token) {
+void HTMLConstructionSite::insertFormattingElement(AtomicHTMLToken* token) {
   // http://www.whatwg.org/specs/web-apps/current-work/multipage/parsing.html#the-stack-of-open-elements
   // Possible active formatting elements include:
   // a, b, big, code, em, font, i, nobr, s, small, strike, strong, tt, and u.
@@ -319,7 +319,7 @@ void HTMLConstructionSite::insertFormattingElement(AtomicHTMLToken& token) {
   m_activeFormattingElements.append(currentElement());
 }
 
-void HTMLConstructionSite::insertScriptElement(AtomicHTMLToken& token) {
+void HTMLConstructionSite::insertScriptElement(AtomicHTMLToken* token) {
   // http://www.whatwg.org/specs/web-apps/current-work/multipage/scripting-1.html#already-started
   // http://html5.org/specs/dom-parsing.html#dom-range-createcontextualfragment
   // For createContextualFragment, the specifications say to mark it
@@ -333,21 +333,21 @@ void HTMLConstructionSite::insertScriptElement(AtomicHTMLToken& token) {
   RefPtr<HTMLScriptElement> element = HTMLScriptElement::create(
       scriptTag, currentNode()->document(), parserInserted, alreadyStarted);
   if (m_fragmentScriptingPermission != DisallowScriptingContent)
-    element->parserSetAttributes(token.attributes(),
+    element->parserSetAttributes(token->attributes(),
                                  m_fragmentScriptingPermission);
   attachLater(currentNode(), element);
   m_openElements.push(element.release());
 }
 
 void HTMLConstructionSite::insertForeignElement(
-    AtomicHTMLToken& token,
+    AtomicHTMLToken* token,
     const AtomicString& namespaceURI) {
-  ASSERT(token.type() == HTMLTokenTypes::StartTag);
+  ASSERT(token->type() == HTMLTokenTypes::StartTag);
   notImplemented();  // parseError when xmlns or xmlns:xlink are wrong.
 
   RefPtr<Element> element = createElement(token, namespaceURI);
-  attachLater(currentNode(), element, token.selfClosing());
-  if (!token.selfClosing())
+  attachLater(currentNode(), element, token->selfClosing());
+  if (!token->selfClosing())
     m_openElements.push(element.release());
 }
 
@@ -403,25 +403,25 @@ void HTMLConstructionSite::insertTextNode(const String& characters,
 }
 
 PassRefPtr<Element> HTMLConstructionSite::createElement(
-    AtomicHTMLToken& token,
+    AtomicHTMLToken* token,
     const AtomicString& namespaceURI) {
-  QualifiedName tagName(nullAtom, token.name(), namespaceURI);
+  QualifiedName tagName(nullAtom, token->name(), namespaceURI);
   RefPtr<Element> element =
       currentNode()->document()->createElement(tagName, true);
-  element->parserSetAttributes(token.attributes(),
+  element->parserSetAttributes(token->attributes(),
                                m_fragmentScriptingPermission);
   return element.release();
 }
 
 PassRefPtr<Element> HTMLConstructionSite::createHTMLElement(
-    AtomicHTMLToken& token) {
-  QualifiedName tagName(nullAtom, token.name(), xhtmlNamespaceURI);
+    AtomicHTMLToken* token) {
+  QualifiedName tagName(nullAtom, token->name(), xhtmlNamespaceURI);
   // FIXME: This can't use HTMLConstructionSite::createElement because we
   // have to pass the current form element.  We should rework form association
   // to occur after construction to allow better code sharing here.
   RefPtr<Element> element = HTMLElementFactory::createHTMLElement(
       tagName, currentNode()->document(), form(), true);
-  element->parserSetAttributes(token.attributes(),
+  element->parserSetAttributes(token->attributes(),
                                m_fragmentScriptingPermission);
   ASSERT(element->isHTMLElement());
   return element.release();
@@ -448,9 +448,9 @@ PassRefPtr<Element> HTMLConstructionSite::createHTMLElementFromSavedElement(
   if (ElementAttributeData* attributeData = element->updatedAttributeData())
     clonedAttributes = attributeData->clonedAttributeVector();
 
-  AtomicHTMLToken fakeToken(HTMLTokenTypes::StartTag, element->localName(),
-                            clonedAttributes);
-  return createHTMLElement(fakeToken);
+  RefPtr<AtomicHTMLToken> fakeToken = AtomicHTMLToken::create(
+      HTMLTokenTypes::StartTag, element->localName(), clonedAttributes);
+  return createHTMLElement(fakeToken.get());
 }
 
 bool HTMLConstructionSite::indexOfFirstUnopenFormattingElement(

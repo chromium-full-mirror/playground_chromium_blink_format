@@ -27,6 +27,8 @@
 #define HTMLToken_h
 
 #include "MarkupTokenBase.h"
+#include <wtf/RefCounted.h>
+#include <wtf/RefPtr.h>
 
 namespace WebCore {
 
@@ -81,10 +83,28 @@ class HTMLToken
   }
 };
 
-class AtomicHTMLToken : public AtomicMarkupTokenBase<HTMLToken> {
+class AtomicHTMLToken : public AtomicMarkupTokenBase<HTMLToken>,
+                        public RefCounted<AtomicHTMLToken> {
   WTF_MAKE_NONCOPYABLE(AtomicHTMLToken);
 
  public:
+  static PassRefPtr<AtomicHTMLToken> create(HTMLToken& token) {
+    return adoptRef(new AtomicHTMLToken(token));
+  }
+
+  static PassRefPtr<AtomicHTMLToken> create(
+      HTMLTokenTypes::Type type,
+      const AtomicString& name,
+      const Vector<Attribute>& attributes = Vector<Attribute>()) {
+    return adoptRef(new AtomicHTMLToken(type, name, attributes));
+  }
+
+  bool forceQuirks() const {
+    ASSERT(m_type == HTMLTokenTypes::DOCTYPE);
+    return m_doctypeData->m_forceQuirks;
+  }
+
+ private:
   AtomicHTMLToken(HTMLToken& token)
       : AtomicMarkupTokenBase<HTMLToken>(&token) {}
 
@@ -92,11 +112,6 @@ class AtomicHTMLToken : public AtomicMarkupTokenBase<HTMLToken> {
                   const AtomicString& name,
                   const Vector<Attribute>& attributes = Vector<Attribute>())
       : AtomicMarkupTokenBase<HTMLToken>(type, name, attributes) {}
-
-  bool forceQuirks() const {
-    ASSERT(m_type == HTMLTokenTypes::DOCTYPE);
-    return m_doctypeData->m_forceQuirks;
-  }
 };
 }
 
