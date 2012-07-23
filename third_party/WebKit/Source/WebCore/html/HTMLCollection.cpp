@@ -303,7 +303,7 @@ ALWAYS_INLINE Node* DynamicNodeListCacheBase::itemBeforeOrAfter(
     current = nextNode<forward>(rootNode(), previous,
                                 shouldOnlyIncludeDirectChildren());
   else
-    current = firstNode(forward, rootNode(), previous);
+    current = firstNode(forward, rootNode(), shouldOnlyIncludeDirectChildren());
 
   if (type() == NodeListCollectionType &&
       shouldOnlyIncludeDirectChildren())  // ChildNodeList
