@@ -129,7 +129,8 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
 
   void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
     MemoryClassInfo<StylePropertySet> info(memoryObjectInfo, this,
-                                           MemoryInstrumentation::CSS);
+                                           MemoryInstrumentation::CSS,
+                                           m_arraySize * sizeof(CSSProperty));
     if (m_isMutable)
       info.addMember(m_mutablePropertyVector);
   }
