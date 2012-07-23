@@ -100,6 +100,19 @@ static const HashTableValue JSTestInterfaceConstructorTableValues[] = {
      (intptr_t)0, NoIntrinsic},
 #endif
 #if ENABLE(Condition11) || ENABLE(Condition12)
+    {"supplementalStaticReadOnlyAttr", DontDelete | ReadOnly,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
+         jsTestInterfaceConstructorSupplementalStaticReadOnlyAttr),
+     (intptr_t)0, NoIntrinsic},
+#endif
+#if ENABLE(Condition11) || ENABLE(Condition12)
+    {"supplementalStaticAttr", DontDelete,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
+         jsTestInterfaceConstructorSupplementalStaticAttr),
+     (intptr_t)setJSTestInterfaceConstructorSupplementalStaticAttr,
+     NoIntrinsic},
+#endif
+#if ENABLE(Condition11) || ENABLE(Condition12)
     {"supplementalMethod4", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestInterfaceConstructorFunctionSupplementalMethod4),
@@ -108,7 +121,7 @@ static const HashTableValue JSTestInterfaceConstructorTableValues[] = {
     {0, 0, 0, 0, NoIntrinsic}};
 
 static const HashTable JSTestInterfaceConstructorTable = {
-    4, 3, JSTestInterfaceConstructorTableValues, 0};
+    5, 3, JSTestInterfaceConstructorTableValues, 0};
 
 #if ENABLE(Condition11) || ENABLE(Condition12)
 COMPILE_ASSERT(
@@ -327,6 +340,39 @@ bool JSTestInterface::getOwnPropertyDescriptor(JSObject* object,
 }
 
 #if ENABLE(Condition11) || ENABLE(Condition12)
+JSValue jsTestInterfaceConstructorSupplementalStaticReadOnlyAttr(
+    ExecState* exec,
+    JSValue,
+    PropertyName) {
+  ScriptExecutionContext* scriptContext =
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return jsUndefined();
+  JSC::JSValue result =
+      jsNumber(TestInterface::supplementalStaticReadOnlyAttr(scriptContext));
+  return result;
+}
+
+#endif
+
+#if ENABLE(Condition11) || ENABLE(Condition12)
+JSValue jsTestInterfaceConstructorSupplementalStaticAttr(ExecState* exec,
+                                                         JSValue,
+                                                         PropertyName) {
+  ScriptExecutionContext* scriptContext =
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return jsUndefined();
+  JSC::JSValue result =
+      jsString(exec, TestInterface::supplementalStaticAttr(scriptContext));
+  return result;
+}
+
+#endif
+
+#if ENABLE(Condition11) || ENABLE(Condition12)
 JSValue jsTestInterfaceSupplementalStr1(ExecState* exec,
                                         JSValue slotBase,
                                         PropertyName) {
@@ -395,6 +441,23 @@ void JSTestInterface::put(JSCell* cell,
   lookupPut<JSTestInterface, Base>(exec, propertyName, value,
                                    &JSTestInterfaceTable, thisObject, slot);
 }
+
+#if ENABLE(Condition11) || ENABLE(Condition12)
+void setJSTestInterfaceConstructorSupplementalStaticAttr(ExecState* exec,
+                                                         JSObject*,
+                                                         JSValue value) {
+  ScriptExecutionContext* scriptContext =
+      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
+          ->scriptExecutionContext();
+  if (!scriptContext)
+    return;
+  TestInterface::setSupplementalStaticAttr(
+      scriptContext,
+      ustringToString(value.isEmpty() ? UString()
+                                      : value.toString(exec)->value(exec)));
+}
+
+#endif
 
 #if ENABLE(Condition11) || ENABLE(Condition12)
 void setJSTestInterfaceSupplementalStr2(ExecState* exec,
