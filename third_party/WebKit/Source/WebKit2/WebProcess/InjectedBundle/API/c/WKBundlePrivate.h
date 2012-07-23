@@ -173,6 +173,7 @@ WK_EXPORT void WKBundleRemoveOriginAccessWhitelistEntry(WKBundleRef bundle,
                                                         WKStringRef,
                                                         bool);
 WK_EXPORT void WKBundleResetOriginAccessWhitelists(WKBundleRef bundle);
+WK_EXPORT void WKBundleSetAlwaysAcceptCookies(WKBundleRef bundle, bool);
 
 WK_EXPORT bool WKBundleIsProcessingUserGesture(WKBundleRef bundle);
 

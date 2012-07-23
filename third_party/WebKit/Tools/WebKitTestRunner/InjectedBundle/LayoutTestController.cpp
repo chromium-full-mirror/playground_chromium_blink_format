@@ -678,6 +678,10 @@ void LayoutTestController::overridePreference(JSStringRef preference,
       toWK(preference).get(), value);
 }
 
+void LayoutTestController::setAlwaysAcceptCookies(bool accept) {
+  WKBundleSetAlwaysAcceptCookies(InjectedBundle::shared().bundle(), accept);
+}
+
 double LayoutTestController::preciseTime() {
   return currentTime();
 }

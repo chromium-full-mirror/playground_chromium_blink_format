@@ -92,6 +92,10 @@ size_t WKBundleGetJavaScriptObjectsCount(WKBundleRef bundleRef) {
   return toImpl(bundleRef)->javaScriptObjectsCount();
 }
 
+void WKBundleSetAlwaysAcceptCookies(WKBundleRef bundleRef, bool accept) {
+  toImpl(bundleRef)->setAlwaysAcceptCookies(accept);
+}
+
 void WKBundleAddUserScript(WKBundleRef bundleRef,
                            WKBundlePageGroupRef pageGroupRef,
                            WKBundleScriptWorldRef scriptWorldRef,
