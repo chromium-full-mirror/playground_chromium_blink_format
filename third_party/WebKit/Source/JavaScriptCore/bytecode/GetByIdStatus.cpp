@@ -52,6 +52,8 @@ GetByIdStatus GetByIdStatus::computeFromLLInt(CodeBlock* profiledBlock,
   JSCell* specificValue;
   PropertyOffset offset = structure->get(*profiledBlock->globalData(), ident,
                                          attributesIgnored, specificValue);
+  if (structure->isDictionary())
+    specificValue = 0;
   if (!isValidOffset(offset))
     return GetByIdStatus(NoInformation, false);
 
@@ -81,6 +83,7 @@ void GetByIdStatus::computeForChain(GetByIdStatus& result,
   Structure* currentStructure = structure;
   JSObject* currentObject = 0;
   for (unsigned i = 0; i < result.m_chain.size(); ++i) {
+    ASSERT(!currentStructure->isDictionary());
     currentObject =
         asObject(currentStructure->prototypeForLookup(profiledBlock));
     currentStructure = result.m_chain[i];
@@ -95,6 +98,8 @@ void GetByIdStatus::computeForChain(GetByIdStatus& result,
 
   result.m_offset = currentStructure->get(*profiledBlock->globalData(), ident,
                                           attributesIgnored, specificValue);
+  if (currentStructure->isDictionary())
+    specificValue = 0;
   if (!isValidOffset(result.m_offset))
     return;
 
@@ -165,6 +170,8 @@ GetByIdStatus GetByIdStatus::computeFor(CodeBlock* profiledBlock,
       JSCell* specificValue;
       result.m_offset = structure->get(*profiledBlock->globalData(), ident,
                                        attributesIgnored, specificValue);
+      if (structure->isDictionary())
+        specificValue = 0;
 
       if (isValidOffset(result.m_offset)) {
         result.m_structureSet.add(structure);
@@ -189,6 +196,8 @@ GetByIdStatus GetByIdStatus::computeFor(CodeBlock* profiledBlock,
         PropertyOffset myOffset =
             structure->get(*profiledBlock->globalData(), ident,
                            attributesIgnored, specificValue);
+        if (structure->isDictionary())
+          specificValue = 0;
 
         if (!isValidOffset(myOffset)) {
           result.m_offset = invalidOffset;

@@ -40,6 +40,8 @@ static ResolveGlobalStatus computeForStructure(CodeBlock* codeBlock,
   JSCell* specificValue;
   PropertyOffset offset = structure->get(*codeBlock->globalData(), identifier,
                                          attributesIgnored, specificValue);
+  if (structure->isDictionary())
+    specificValue = 0;
   if (!isValidOffset(offset))
     return ResolveGlobalStatus();
 
