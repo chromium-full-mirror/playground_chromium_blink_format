@@ -192,7 +192,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForNoOpLayer) {
   WebTransformationMatrix identityMatrix;
   setLayerPropertiesForTesting(parent.get(), identityMatrix, identityMatrix,
                                FloatPoint(0, 0), FloatPoint(0, 0),
-                               IntSize(0, 0), false);
+                               IntSize(100, 100), false);
   setLayerPropertiesForTesting(child.get(), identityMatrix, identityMatrix,
                                FloatPoint(0, 0), FloatPoint(0, 0),
                                IntSize(0, 0), false);
@@ -202,9 +202,6 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForNoOpLayer) {
 
   executeCalculateDrawTransformsAndVisibility(parent.get());
 
-  EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix, parent->drawTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix,
-                                  parent->screenSpaceTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix, child->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix,
                                   child->screenSpaceTransform());
@@ -224,9 +221,12 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
   arbitraryTranslation.translate(10, 20);
   setLayerPropertiesForTesting(layer.get(), identityMatrix,
                                arbitraryTranslation, FloatPoint(0, 0),
-                               FloatPoint(0, 0), IntSize(0, 0), false);
+                               FloatPoint(0, 0), IntSize(100, 100), false);
   executeCalculateDrawTransformsAndVisibility(layer.get());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix, layer->drawTransform());
+  WebTransformationMatrix expectedDrawTransform = identityMatrix;
+  expectedDrawTransform.translate(50, 50);
+  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedDrawTransform,
+                                  layer->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix,
                                   layer->screenSpaceTransform());
 
