@@ -114,11 +114,3 @@ void setGstElementClassMetadata(GstElementClass* elementClass,
                                        description, author);
 #endif
 }
-
-bool gstObjectIsFloating(GstObject* gstObject) {
-#ifdef GST_API_VERSION_1
-  return g_object_is_floating(G_OBJECT(gstObject));
-#else
-  return GST_OBJECT_IS_FLOATING(gstObject);
-#endif
-}

@@ -28,7 +28,7 @@ namespace WTF {
 
 template <>
 GRefPtr<GstElement> adoptGRef(GstElement* ptr) {
-  ASSERT(!ptr || !gstObjectIsFloating(GST_OBJECT(ptr)));
+  ASSERT(!ptr || !GST_OBJECT_IS_FLOATING(GST_OBJECT(ptr)));
   return GRefPtr<GstElement>(ptr, GRefPtrAdopt);
 }
 
@@ -48,7 +48,7 @@ void derefGPtr<GstElement>(GstElement* ptr) {
 
 template <>
 GRefPtr<GstPad> adoptGRef(GstPad* ptr) {
-  ASSERT(!ptr || !gstObjectIsFloating(GST_OBJECT(ptr)));
+  ASSERT(!ptr || !GST_OBJECT_IS_FLOATING(GST_OBJECT(ptr)));
   return GRefPtr<GstPad>(ptr, GRefPtrAdopt);
 }
 
@@ -68,7 +68,7 @@ void derefGPtr<GstPad>(GstPad* ptr) {
 
 template <>
 GRefPtr<GstPadTemplate> adoptGRef(GstPadTemplate* ptr) {
-  ASSERT(!ptr || !gstObjectIsFloating(GST_OBJECT(ptr)));
+  ASSERT(!ptr || !GST_OBJECT_IS_FLOATING(GST_OBJECT(ptr)));
   return GRefPtr<GstPadTemplate>(ptr, GRefPtrAdopt);
 }
 
@@ -101,7 +101,7 @@ void derefGPtr<GstCaps>(GstCaps* ptr) {
 
 template <>
 GRefPtr<GstTask> adoptGRef(GstTask* ptr) {
-  ASSERT(!gstObjectIsFloating(GST_OBJECT(ptr)));
+  ASSERT(!GST_OBJECT_IS_FLOATING(GST_OBJECT(ptr)));
   return GRefPtr<GstTask>(ptr, GRefPtrAdopt);
 }
 
@@ -121,7 +121,7 @@ void derefGPtr<GstTask>(GstTask* ptr) {
 
 template <>
 GRefPtr<GstBus> adoptGRef(GstBus* ptr) {
-  ASSERT(!gstObjectIsFloating(GST_OBJECT(ptr)));
+  ASSERT(!GST_OBJECT_IS_FLOATING(GST_OBJECT(ptr)));
   return GRefPtr<GstBus>(ptr, GRefPtrAdopt);
 }
 
@@ -141,7 +141,7 @@ void derefGPtr<GstBus>(GstBus* ptr) {
 
 template <>
 GRefPtr<GstElementFactory> adoptGRef(GstElementFactory* ptr) {
-  ASSERT(!gstObjectIsFloating(GST_OBJECT(ptr)));
+  ASSERT(!GST_OBJECT_IS_FLOATING(GST_OBJECT(ptr)));
   return GRefPtr<GstElementFactory>(ptr, GRefPtrAdopt);
 }
 
