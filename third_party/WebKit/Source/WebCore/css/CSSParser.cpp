@@ -661,9 +661,14 @@ static inline bool isValidKeywordPropertyAndValue(
           (valueID >= CSSValueVisiblepainted && valueID <= CSSValueStroke))
         return true;
       break;
-    case CSSPropertyPosition:  // static | relative | absolute | fixed | inherit
+    case CSSPropertyPosition:  // static | relative | absolute | fixed | sticky
+                               // | inherit
       if (valueID == CSSValueStatic || valueID == CSSValueRelative ||
-          valueID == CSSValueAbsolute || valueID == CSSValueFixed)
+          valueID == CSSValueAbsolute || valueID == CSSValueFixed
+#if ENABLE(CSS_STICKY_POSITION)
+          || valueID == CSSValueWebkitSticky
+#endif
+          )
         return true;
       break;
     case CSSPropertyResize:  // none | both | horizontal | vertical | auto

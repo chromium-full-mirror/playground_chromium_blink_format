@@ -498,7 +498,8 @@ static PassRefPtr<CSSValue> getPositionOffsetValue(RenderStyle* style,
     return cssValuePool().createValue(l);
   }
 
-  if (style->position() == RelativePosition) {
+  if (style->position() == RelativePosition ||
+      style->position() == StickyPosition) {
     // FIXME: It's not enough to simply return "auto" values for one offset if
     // the other side is defined.
     // In other words if left is auto and right is not auto, then left's

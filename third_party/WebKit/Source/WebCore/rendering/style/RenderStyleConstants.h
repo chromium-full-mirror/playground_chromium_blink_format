@@ -140,7 +140,8 @@ enum EPosition {
   StaticPosition,
   RelativePosition,
   AbsolutePosition,
-  FixedPosition
+  FixedPosition,
+  StickyPosition
 };
 
 enum EFloat { NoFloat, LeftFloat, RightFloat };
