@@ -169,11 +169,6 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
     return m_useParentBackfaceVisibility;
   }
 
-  void setUsesLayerClipping(bool usesLayerClipping) {
-    m_usesLayerClipping = usesLayerClipping;
-  }
-  bool usesLayerClipping() const { return m_usesLayerClipping; }
-
   void setIsNonCompositedContent(bool isNonCompositedContent) {
     m_isNonCompositedContent = isNonCompositedContent;
   }
@@ -207,11 +202,6 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   void setDrawOpacityIsAnimating(bool drawOpacityIsAnimating) {
     m_drawOpacityIsAnimating = drawOpacityIsAnimating;
   }
-
-  // Usage: if this->usesLayerClipping() is false, then this clipRect should not
-  // be used.
-  const IntRect& clipRect() const { return m_clipRect; }
-  void setClipRect(const IntRect& rect) { m_clipRect = rect; }
 
   const IntRect& scissorRect() const { return m_scissorRect; }
   void setScissorRect(const IntRect& rect) { m_scissorRect = rect; }
@@ -423,7 +413,6 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   bool m_drawCheckerboardForMissingTiles;
   WebKit::WebTransformationMatrix m_sublayerTransform;
   WebKit::WebTransformationMatrix m_transform;
-  bool m_usesLayerClipping;
   bool m_isNonCompositedContent;
 
   bool m_drawsContent;
@@ -469,12 +458,6 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
 #ifndef NDEBUG
   bool m_betweenWillDrawAndDidDraw;
 #endif
-
-  // The rect that contributes to the scissor when this layer is drawn.
-  // Inherited by the parent layer and further restricted if this layer masks
-  // to bounds.
-  // Uses target surface's space.
-  IntRect m_clipRect;
 
   // During drawing, identifies the region outside of which nothing should be
   // drawn.

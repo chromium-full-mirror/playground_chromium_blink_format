@@ -200,9 +200,6 @@ TEST(CCLayerImplTest, verifyLayerChangesAreTrackedProperly) {
   EXECUTE_AND_VERIFY_SUBTREE_DID_NOT_CHANGE(
       root->setIsNonCompositedContent(true));
   EXECUTE_AND_VERIFY_SUBTREE_DID_NOT_CHANGE(
-      root->setClipRect(arbitraryIntRect));
-  EXECUTE_AND_VERIFY_SUBTREE_DID_NOT_CHANGE(root->setUsesLayerClipping(true));
-  EXECUTE_AND_VERIFY_SUBTREE_DID_NOT_CHANGE(
       root->setDrawOpacity(arbitraryNumber));
   EXECUTE_AND_VERIFY_SUBTREE_DID_NOT_CHANGE(root->setRenderTarget(0));
   EXECUTE_AND_VERIFY_SUBTREE_DID_NOT_CHANGE(

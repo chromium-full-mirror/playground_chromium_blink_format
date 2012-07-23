@@ -298,7 +298,6 @@ class CCOcclusionTrackerTest : public testing::Test {
     root->createRenderSurface();
     root->renderSurface()->setContentRect(
         IntRect(IntPoint::zero(), root->bounds()));
-    root->setClipRect(IntRect(IntPoint::zero(), root->bounds()));
     m_renderSurfaceLayerListImpl.append(m_root.get());
 
     CCLayerTreeHostCommon::calculateDrawTransforms(
@@ -322,7 +321,6 @@ class CCOcclusionTrackerTest : public testing::Test {
     root->createRenderSurface();
     root->renderSurface()->setContentRect(
         IntRect(IntPoint::zero(), root->bounds()));
-    root->setClipRect(IntRect(IntPoint::zero(), root->bounds()));
     m_renderSurfaceLayerListChromium.append(m_root);
 
     CCLayerTreeHostCommon::calculateDrawTransforms(
@@ -2623,7 +2621,7 @@ class CCOcclusionTrackerTestAnimationOpacity1OnMainThread
     this->visitLayer(surfaceChild2, occlusion);
     this->enterLayer(surfaceChild, occlusion);
     EXPECT_INT_RECT_EQ(
-        IntRect(100, 0, 150, 300),
+        IntRect(100, 0, 100, 300),
         occlusion.unoccludedContentRect(surfaceChild, IntRect(0, 0, 300, 300)));
     this->leaveLayer(surfaceChild, occlusion);
     this->enterLayer(surface, occlusion);
@@ -2702,7 +2700,7 @@ class CCOcclusionTrackerTestAnimationOpacity0OnMainThread
     this->visitLayer(surfaceChild2, occlusion);
     this->enterLayer(surfaceChild, occlusion);
     EXPECT_INT_RECT_EQ(
-        IntRect(100, 0, 150, 300),
+        IntRect(100, 0, 100, 300),
         occlusion.unoccludedContentRect(surfaceChild, IntRect(0, 0, 300, 300)));
     this->leaveLayer(surfaceChild, occlusion);
     this->enterLayer(surface, occlusion);
