@@ -48,6 +48,7 @@
 namespace JSC {
 
 class ExecState;
+class UString;
 struct GregorianDateTime;
 
 void msToGregorianDateTime(ExecState*,
@@ -61,6 +62,7 @@ double gregorianDateTimeToMS(ExecState*,
 double getUTCOffset(ExecState*);
 double parseDateFromNullTerminatedCharacters(ExecState*,
                                              const char* dateString);
+double parseDate(ExecState*, const UString&);
 
 // Intentionally overridding the default tm of the system.
 // The members of tm differ on various operating systems.
