@@ -84,7 +84,7 @@ class StorageTracker {
   }
 
  private:
-  StorageTracker(const String& storagePath);
+  explicit StorageTracker(const String& storagePath);
   static void scheduleTask(void*);
 
   void internalInitialize();
