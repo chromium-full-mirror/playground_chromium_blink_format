@@ -107,7 +107,6 @@ class WebPagePrivate : public PageClientBlackBerry,
   bool handleMouseEvent(WebCore::PlatformMouseEvent&);
   bool handleWheelEvent(WebCore::PlatformWheelEvent&);
 
-  bool loadAbout(const char* aboutURL);
   void load(const char* url,
             const char* networkToken,
             const char* method,
