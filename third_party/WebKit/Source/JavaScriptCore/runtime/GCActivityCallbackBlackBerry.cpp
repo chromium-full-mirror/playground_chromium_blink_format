@@ -31,6 +31,7 @@ DefaultGCActivityCallback::DefaultGCActivityCallback(Heap* heap)
     : GCActivityCallback(heap->globalData()) {}
 
 void DefaultGCActivityCallback::doWork() {
+  JSLock lock(SilenceAssertionsOnly);
   m_globalData->heap.collect(Heap::DoNotSweep);
 }
 
