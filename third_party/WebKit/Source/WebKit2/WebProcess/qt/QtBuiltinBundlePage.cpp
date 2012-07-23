@@ -76,6 +76,8 @@ QtBuiltinBundlePage::QtBuiltinBundlePage(QtBuiltinBundle* bundle,
       0,  // willDestroyGlobalObjectForDOMWindowExtension
       0,  // didFinishProgress
       0,  // shouldForceUniversalAccessFromLocalURL
+      0,  // didReceiveIntentForFrame
+      0,  // registerIntentServiceForFrame
   };
   WKBundlePageSetPageLoaderClient(m_page, &loaderClient);
 }

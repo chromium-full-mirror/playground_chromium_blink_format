@@ -160,11 +160,13 @@ typedef void (*WKPagePluginDidFailCallback)(WKPageRef page,
 typedef void (*WKPageDidReceiveIntentForFrameCallback)(WKPageRef page,
                                                        WKFrameRef frame,
                                                        WKIntentDataRef intent,
+                                                       WKTypeRef userData,
                                                        const void* clientInfo);
 typedef void (*WKPageRegisterIntentServiceForFrameCallback)(
     WKPageRef page,
     WKFrameRef frame,
     WKIntentServiceInfoRef serviceInfo,
+    WKTypeRef userData,
     const void* clientInfo);
 
 // Deprecated

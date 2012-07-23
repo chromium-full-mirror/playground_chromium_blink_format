@@ -2004,14 +2004,20 @@ void WebPageProxy::didFinishProgress() {
 #if ENABLE(WEB_INTENTS_TAG)
 void WebPageProxy::registerIntentServiceForFrame(
     uint64_t frameID,
-    const IntentServiceInfo& serviceInfo) {
+    const IntentServiceInfo& serviceInfo,
+    CoreIPC::ArgumentDecoder* arguments) {
+  RefPtr<APIObject> userData;
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
+  if (!arguments->decode(messageDecoder))
+    return;
+
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
 
   RefPtr<WebIntentServiceInfo> webIntentServiceInfo =
       WebIntentServiceInfo::create(serviceInfo);
-  m_loaderClient.registerIntentServiceForFrame(this, frame,
-                                               webIntentServiceInfo.get());
+  m_loaderClient.registerIntentServiceForFrame(
+      this, frame, webIntentServiceInfo.get(), userData.get());
 }
 #endif
 
@@ -2319,13 +2325,21 @@ void WebPageProxy::didDetectXSSForFrame(uint64_t frameID,
 }
 
 #if ENABLE(WEB_INTENTS)
-void WebPageProxy::didReceiveIntentForFrame(uint64_t frameID,
-                                            const IntentData& intentData) {
+void WebPageProxy::didReceiveIntentForFrame(
+    uint64_t frameID,
+    const IntentData& intentData,
+    CoreIPC::ArgumentDecoder* arguments) {
+  RefPtr<APIObject> userData;
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
+  if (!arguments->decode(messageDecoder))
+    return;
+
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
 
   RefPtr<WebIntentData> webIntentData = WebIntentData::create(intentData);
-  m_loaderClient.didReceiveIntentForFrame(this, frame, webIntentData.get());
+  m_loaderClient.didReceiveIntentForFrame(this, frame, webIntentData.get(),
+                                          userData.get());
 }
 #endif
 

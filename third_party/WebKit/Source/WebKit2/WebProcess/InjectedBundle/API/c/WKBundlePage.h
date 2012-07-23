@@ -217,6 +217,18 @@ typedef bool (*WKBundlePageShouldForceUniversalAccessFromLocalURLCallback)(
     WKBundlePageRef,
     WKStringRef url,
     const void* clientInfo);
+typedef void (*WKBundlePageDidReceiveIntentForFrameCallback)(
+    WKBundlePageRef page,
+    WKBundleFrameRef frame,
+    WKIntentDataRef intent,
+    WKTypeRef* userData,
+    const void* clientInfo);
+typedef void (*WKBundlePageRegisterIntentServiceForFrameCallback)(
+    WKBundlePageRef page,
+    WKBundleFrameRef frame,
+    WKIntentServiceInfoRef serviceInfo,
+    WKTypeRef* userData,
+    const void* clientInfo);
 
 struct WKBundlePageLoaderClient {
   int version;
@@ -273,10 +285,15 @@ struct WKBundlePageLoaderClient {
   WKBundlePageDidFinishProgressCallback didFinishProgress;
   WKBundlePageShouldForceUniversalAccessFromLocalURLCallback
       shouldForceUniversalAccessFromLocalURL;
+
+  // Version 3
+  WKBundlePageDidReceiveIntentForFrameCallback didReceiveIntentForFrame;
+  WKBundlePageRegisterIntentServiceForFrameCallback
+      registerIntentServiceForFrame;
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;
 
-enum { kWKBundlePageLoaderClientCurrentVersion = 2 };
+enum { kWKBundlePageLoaderClientCurrentVersion = 3 };
 
 enum { WKBundlePagePolicyActionPassThrough, WKBundlePagePolicyActionUse };
 typedef uint32_t WKBundlePagePolicyAction;

@@ -929,11 +929,14 @@ class WebPageProxy : public APIObject
   void didFinishProgress();
 
 #if ENABLE(WEB_INTENTS)
-  void didReceiveIntentForFrame(uint64_t frameID, const IntentData&);
+  void didReceiveIntentForFrame(uint64_t frameID,
+                                const IntentData&,
+                                CoreIPC::ArgumentDecoder*);
 #endif
 #if ENABLE(WEB_INTENTS_TAG)
   void registerIntentServiceForFrame(uint64_t frameID,
-                                     const IntentServiceInfo&);
+                                     const IntentServiceInfo&,
+                                     CoreIPC::ArgumentDecoder*);
 #endif
 
   void decidePolicyForNavigationAction(uint64_t frameID,

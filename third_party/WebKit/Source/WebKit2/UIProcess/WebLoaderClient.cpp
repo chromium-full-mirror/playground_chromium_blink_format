@@ -213,12 +213,14 @@ void WebLoaderClient::didDetectXSSForFrame(WebPageProxy* page,
 #if ENABLE(WEB_INTENTS)
 void WebLoaderClient::didReceiveIntentForFrame(WebPageProxy* page,
                                                WebFrameProxy* frame,
-                                               WebIntentData* intentData) {
+                                               WebIntentData* intentData,
+                                               APIObject* userData) {
   if (!m_client.didReceiveIntentForFrame)
     return;
 
   m_client.didReceiveIntentForFrame(toAPI(page), toAPI(frame),
-                                    toAPI(intentData), m_client.clientInfo);
+                                    toAPI(intentData), toAPI(userData),
+                                    m_client.clientInfo);
 }
 #endif
 
@@ -226,12 +228,14 @@ void WebLoaderClient::didReceiveIntentForFrame(WebPageProxy* page,
 void WebLoaderClient::registerIntentServiceForFrame(
     WebPageProxy* page,
     WebFrameProxy* frame,
-    WebIntentServiceInfo* serviceInfo) {
+    WebIntentServiceInfo* serviceInfo,
+    APIObject* userData) {
   if (!m_client.registerIntentServiceForFrame)
     return;
 
-  m_client.registerIntentServiceForFrame(
-      toAPI(page), toAPI(frame), toAPI(serviceInfo), m_client.clientInfo);
+  m_client.registerIntentServiceForFrame(toAPI(page), toAPI(frame),
+                                         toAPI(serviceInfo), toAPI(userData),
+                                         m_client.clientInfo);
 }
 #endif
 

@@ -150,6 +150,16 @@ class InjectedBundlePage {
                                      uint64_t identifier,
                                      WKErrorRef,
                                      const void*);
+  static void didReceiveIntentForFrame(WKBundlePageRef,
+                                       WKBundleFrameRef,
+                                       WKIntentDataRef,
+                                       WKTypeRef*,
+                                       const void*);
+  static void registerIntentServiceForFrame(WKBundlePageRef,
+                                            WKBundleFrameRef,
+                                            WKIntentServiceInfoRef,
+                                            WKTypeRef*,
+                                            const void*);
 
   void didStartProvisionalLoadForFrame(WKBundleFrameRef);
   void didReceiveServerRedirectForProvisionalLoadForFrame(WKBundleFrameRef);

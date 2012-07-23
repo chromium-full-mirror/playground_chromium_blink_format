@@ -94,13 +94,17 @@ class WebLoaderClient
   void didRunInsecureContentForFrame(WebPageProxy*, WebFrameProxy*, APIObject*);
   void didDetectXSSForFrame(WebPageProxy*, WebFrameProxy*, APIObject*);
 #if ENABLE(WEB_INTENTS)
-  void didReceiveIntentForFrame(WebPageProxy*, WebFrameProxy*, WebIntentData*);
+  void didReceiveIntentForFrame(WebPageProxy*,
+                                WebFrameProxy*,
+                                WebIntentData*,
+                                APIObject*);
 #endif
 
 #if ENABLE(WEB_INTENTS_TAG)
   void registerIntentServiceForFrame(WebPageProxy*,
                                      WebFrameProxy*,
-                                     WebIntentServiceInfo*);
+                                     WebIntentServiceInfo*,
+                                     APIObject*);
 #endif
 
   // FIXME: didFirstVisuallyNonEmptyLayoutForFrame and

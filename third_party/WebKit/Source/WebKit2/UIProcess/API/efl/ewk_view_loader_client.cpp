@@ -55,6 +55,7 @@ static void didReceiveTitleForFrame(WKPageRef,
 static void didReceiveIntentForFrame(WKPageRef page,
                                      WKFrameRef frame,
                                      WKIntentDataRef intent,
+                                     WKTypeRef,
                                      const void* clientInfo) {
   Evas_Object* ewkView =
       static_cast<Evas_Object*>(const_cast<void*>(clientInfo));
@@ -68,6 +69,7 @@ static void didReceiveIntentForFrame(WKPageRef page,
 static void registerIntentServiceForFrame(WKPageRef page,
                                           WKFrameRef frame,
                                           WKIntentServiceInfoRef serviceInfo,
+                                          WKTypeRef,
                                           const void* clientInfo) {
   Evas_Object* ewkView =
       static_cast<Evas_Object*>(const_cast<void*>(clientInfo));
