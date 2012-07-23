@@ -160,7 +160,6 @@ class ChromeClientWx : public ChromeClient {
     return true;
   }
   virtual void numWheelEventHandlersChanged(unsigned) {}
-  virtual void numTouchEventHandlersChanged(unsigned) {}
 
   virtual bool hasOpenedPopup() const;
 

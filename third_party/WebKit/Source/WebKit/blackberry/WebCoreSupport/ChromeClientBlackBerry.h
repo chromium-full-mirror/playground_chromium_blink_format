@@ -108,7 +108,6 @@ class ChromeClientBlackBerry : public ChromeClient {
     return true;
   }
   virtual void numWheelEventHandlersChanged(unsigned) {}
-  virtual void numTouchEventHandlersChanged(unsigned) {}
   virtual void print(Frame*);
   virtual void exceededDatabaseQuota(Frame*, const String&);
   virtual void runOpenPanel(Frame*, PassRefPtr<FileChooser>);

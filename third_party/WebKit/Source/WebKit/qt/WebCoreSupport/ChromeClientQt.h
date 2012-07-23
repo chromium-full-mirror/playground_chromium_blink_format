@@ -212,7 +212,6 @@ class ChromeClientQt : public ChromeClient {
     return true;
   }
   virtual void numWheelEventHandlersChanged(unsigned) {}
-  virtual void numTouchEventHandlersChanged(unsigned) {}
 
   QWebPage* m_webPage;
   KURL lastHoverURL;

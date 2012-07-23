@@ -230,7 +230,6 @@ class EmptyChromeClient : public ChromeClient {
 #endif
 
   virtual void numWheelEventHandlersChanged(unsigned) OVERRIDE {}
-  virtual void numTouchEventHandlersChanged(unsigned) OVERRIDE {}
 
   virtual bool shouldRubberBandInDirection(WebCore::ScrollDirection) const {
     return false;

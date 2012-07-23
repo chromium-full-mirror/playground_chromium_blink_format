@@ -220,7 +220,6 @@ class WebChromeClient : public WebCore::ChromeClient {
       WebCore::PopupMenuClient*) const OVERRIDE;
 
   virtual void numWheelEventHandlersChanged(unsigned) OVERRIDE {}
-  virtual void numTouchEventHandlersChanged(unsigned) OVERRIDE {}
   virtual bool shouldRubberBandInDirection(
       WebCore::ScrollDirection) const OVERRIDE {
     return false;

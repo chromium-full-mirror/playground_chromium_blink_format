@@ -373,7 +373,7 @@ class WebViewImpl : public WebView,
                                double durationInSeconds);
 
   void numberOfWheelEventHandlersChanged(unsigned);
-  void numberOfTouchEventHandlersChanged(unsigned);
+  void hasTouchEventHandlers(bool);
 
   // PlatformGestureCurveTarget implementation for wheel fling.
   virtual void scrollBy(const WebCore::IntPoint&);

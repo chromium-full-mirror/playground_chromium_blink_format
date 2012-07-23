@@ -1055,10 +1055,11 @@ void ChromeClientImpl::numWheelEventHandlersChanged(
   m_webView->numberOfWheelEventHandlersChanged(numberOfWheelHandlers);
 }
 
-void ChromeClientImpl::numTouchEventHandlersChanged(
-    unsigned numberOfTouchHandlers) {
-  m_webView->numberOfTouchEventHandlersChanged(numberOfTouchHandlers);
+#if ENABLE(TOUCH_EVENTS)
+void ChromeClientImpl::needTouchEvents(bool needsTouchEvents) {
+  m_webView->hasTouchEventHandlers(needsTouchEvents);
 }
+#endif  // ENABLE(TOUCH_EVENTS)
 
 #if ENABLE(POINTER_LOCK)
 bool ChromeClientImpl::requestPointerLock() {
