@@ -26,6 +26,8 @@
 #include "config.h"
 #include "WebDatabaseManager.h"
 
+#if ENABLE(SQL_DATABASE)
+
 #include "Connection.h"
 #include "MessageID.h"
 #include "OriginAndDatabases.h"
@@ -205,3 +207,5 @@ void WebDatabaseManager::dispatchDidModifyDatabase(
 }
 
 }  // namespace WebKit
+
+#endif  // ENABLE(SQL_DATABASE)

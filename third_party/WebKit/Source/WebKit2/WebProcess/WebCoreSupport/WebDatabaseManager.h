@@ -26,6 +26,8 @@
 #ifndef WebDatabaseManager_h
 #define WebDatabaseManager_h
 
+#if ENABLE(SQL_DATABASE)
+
 #include "Arguments.h"
 #include <WebCore/DatabaseTrackerClient.h>
 #include <wtf/Noncopyable.h>
@@ -78,5 +80,7 @@ class WebDatabaseManager : public WebCore::DatabaseTrackerClient {
 };
 
 }  // namespace WebKit
+
+#endif  // ENABLE(SQL_DATABASE)
 
 #endif  // WebDatabaseManager_h

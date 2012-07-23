@@ -188,9 +188,11 @@ class WebContext : public APIObject, private CoreIPC::Connection::QueueClient {
   WebCookieManagerProxy* cookieManagerProxy() const {
     return m_cookieManagerProxy.get();
   }
+#if ENABLE(SQL_DATABASE)
   WebDatabaseManagerProxy* databaseManagerProxy() const {
     return m_databaseManagerProxy.get();
   }
+#endif
   WebGeolocationManagerProxy* geolocationManagerProxy() const {
     return m_geolocationManagerProxy.get();
   }
@@ -412,7 +414,9 @@ class WebContext : public APIObject, private CoreIPC::Connection::QueueClient {
   RefPtr<WebBatteryManagerProxy> m_batteryManagerProxy;
 #endif
   RefPtr<WebCookieManagerProxy> m_cookieManagerProxy;
+#if ENABLE(SQL_DATABASE)
   RefPtr<WebDatabaseManagerProxy> m_databaseManagerProxy;
+#endif
   RefPtr<WebGeolocationManagerProxy> m_geolocationManagerProxy;
   RefPtr<WebIconDatabase> m_iconDatabase;
   RefPtr<WebKeyValueStorageManagerProxy> m_keyValueStorageManagerProxy;

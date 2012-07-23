@@ -26,6 +26,8 @@
 #include "config.h"
 #include "OriginAndDatabases.h"
 
+#if ENABLE(SQL_DATABASE)
+
 #include "WebCoreArgumentCoders.h"
 
 using namespace WebCore;
@@ -54,3 +56,5 @@ bool OriginAndDatabases::decode(CoreIPC::ArgumentDecoder* decoder,
 }
 
 }  // namespace WebKit
+
+#endif  // ENABLE(SQL_DATABASE)

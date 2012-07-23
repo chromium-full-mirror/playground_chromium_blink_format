@@ -26,6 +26,8 @@
 #include "config.h"
 #include "WebDatabaseManagerProxy.h"
 
+#if ENABLE(SQL_DATABASE)
+
 #include "ImmutableArray.h"
 #include "ImmutableDictionary.h"
 #include "WebDatabaseManagerMessages.h"
@@ -243,3 +245,5 @@ void WebDatabaseManagerProxy::didModifyDatabase(
 }
 
 }  // namespace WebKit
+
+#endif  // ENABLE(SQL_DATABASE)
