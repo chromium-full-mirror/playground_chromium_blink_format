@@ -35,11 +35,13 @@
 
 using namespace WebKit;
 
-Platform* MockWebKitPlatformSupport::create() {
-  return new MockWebKitPlatformSupport();
+PassOwnPtr<MockWebKitPlatformSupport> MockWebKitPlatformSupport::create() {
+  return WTF::adoptPtr(new MockWebKitPlatformSupport());
 }
 
 MockWebKitPlatformSupport::MockWebKitPlatformSupport() {}
+
+MockWebKitPlatformSupport::~MockWebKitPlatformSupport() {}
 
 void MockWebKitPlatformSupport::cryptographicallyRandomValues(unsigned char*,
                                                               size_t) {
