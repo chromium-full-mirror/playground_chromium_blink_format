@@ -125,6 +125,8 @@ class RenderThemeQStyle : public RenderThemeQt {
 
   virtual void setPopupPadding(RenderStyle*) const;
 
+  virtual QPalette colorPalette() const;
+
  private:
   ControlPart initializeCommonQStyleOptions(QStyleOption&, RenderObject*) const;
 
@@ -133,6 +135,8 @@ class RenderThemeQStyle : public RenderThemeQt {
   int findFrameLineWidth(QStyle*) const;
 
   QStyle* fallbackStyle() const;
+
+  void setPaletteFromPageClientIfExists(QPalette&) const;
 
 #ifdef Q_OS_MAC
   int m_buttonFontPixelSize;

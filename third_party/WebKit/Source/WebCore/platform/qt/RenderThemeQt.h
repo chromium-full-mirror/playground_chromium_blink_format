@@ -25,6 +25,7 @@
 #include "RenderTheme.h"
 
 #include <QBrush>
+#include <QPalette>
 #include <QSharedPointer>
 #include <QString>
 
@@ -227,8 +228,6 @@ class RenderThemeQt : public RenderTheme {
 
   virtual QRect inflateButtonRect(const QRect& originalRect) const;
 
-  void setPaletteFromPageClientIfExists(QPalette&) const;
-
   virtual void setPopupPadding(RenderStyle*) const = 0;
 
   virtual QSharedPointer<StylePainter> getStylePainter(const PaintInfo&) = 0;
@@ -239,6 +238,8 @@ class RenderThemeQt : public RenderTheme {
                                 const RenderObject* partRenderer,
                                 IntRect partRect,
                                 const IntRect& localOffset) const;
+
+  virtual QPalette colorPalette() const;
 
   Page* m_page;
 
