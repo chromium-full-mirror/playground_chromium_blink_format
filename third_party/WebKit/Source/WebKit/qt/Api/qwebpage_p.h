@@ -94,6 +94,8 @@ class QWebPagePrivate {
   void updateNavigationActions();
   void updateEditorActions();
 
+  QColor colorSelectionRequested(const QColor& selectedColor);
+
   void timerEvent(QTimerEvent*);
 
   template <class T>
