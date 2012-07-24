@@ -657,6 +657,15 @@ class RenderBlock : public RenderBox {
 
   virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual void paintObject(PaintInfo&, const LayoutPoint&);
+  virtual void paintChildren(PaintInfo& forSelf,
+                             const LayoutPoint&,
+                             PaintInfo& forChild,
+                             bool usePrintRect);
+  bool paintChild(RenderBox*,
+                  PaintInfo& forSelf,
+                  const LayoutPoint&,
+                  PaintInfo& forChild,
+                  bool usePrintRect);
 
   LayoutUnit logicalRightOffsetForLine(LayoutUnit position,
                                        LayoutUnit fixedOffset,
@@ -1113,7 +1122,6 @@ class RenderBlock : public RenderBox {
                            const LayoutPoint&,
                            bool paintFloats = false);
   void paintColumnRules(PaintInfo&, const LayoutPoint&);
-  void paintChildren(PaintInfo&, const LayoutPoint&);
   void paintEllipsisBoxes(PaintInfo&, const LayoutPoint&);
   void paintSelection(PaintInfo&, const LayoutPoint&);
   void paintCaret(PaintInfo&, const LayoutPoint&, CaretType);
