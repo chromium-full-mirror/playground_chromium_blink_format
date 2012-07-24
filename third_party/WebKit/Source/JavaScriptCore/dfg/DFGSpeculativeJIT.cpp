@@ -3713,11 +3713,12 @@ void SpeculativeJIT::compileReallocatePropertyStorage(Node& node) {
   for (ptrdiff_t offset = 0; offset < static_cast<ptrdiff_t>(oldSize);
        offset += sizeof(void*)) {
     m_jit.loadPtr(
-        JITCompiler::Address(oldStorageGPR, -(offset + sizeof(JSValue) * 2)),
+        JITCompiler::Address(oldStorageGPR,
+                             -(offset + sizeof(JSValue) + sizeof(void*))),
         scratchGPR1);
-    m_jit.storePtr(
-        scratchGPR1,
-        JITCompiler::Address(scratchGPR2, -(offset + sizeof(JSValue) * 2)));
+    m_jit.storePtr(scratchGPR1, JITCompiler::Address(
+                                    scratchGPR2, -(offset + sizeof(JSValue) +
+                                                   sizeof(void*))));
   }
   m_jit.storePtr(
       scratchGPR2,
