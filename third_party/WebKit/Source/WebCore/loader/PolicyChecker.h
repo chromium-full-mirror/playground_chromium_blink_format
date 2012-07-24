@@ -50,7 +50,7 @@ class PolicyChecker {
   WTF_MAKE_NONCOPYABLE(PolicyChecker);
 
  public:
-  PolicyChecker(Frame*);
+  explicit PolicyChecker(Frame*);
 
   void checkNavigationPolicy(const ResourceRequest&,
                              DocumentLoader*,

@@ -50,7 +50,7 @@ class PrerenderHandle;
 // prefetch and prerender.
 class LinkLoader : public CachedResourceClient {
  public:
-  LinkLoader(LinkLoaderClient*);
+  explicit LinkLoader(LinkLoaderClient*);
   virtual ~LinkLoader();
 
   // from CachedResourceClient

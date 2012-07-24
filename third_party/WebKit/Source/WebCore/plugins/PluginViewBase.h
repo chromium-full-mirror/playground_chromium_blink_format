@@ -67,7 +67,7 @@ class PluginViewBase : public Widget {
   virtual bool wantsWheelEvents() { return false; }
 
  protected:
-  PluginViewBase(PlatformWidget widget = 0) : Widget(widget) {}
+  explicit PluginViewBase(PlatformWidget widget = 0) : Widget(widget) {}
 
  private:
   virtual bool isPluginViewBase() const { return true; }

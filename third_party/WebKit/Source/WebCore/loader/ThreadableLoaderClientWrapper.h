@@ -107,7 +107,7 @@ class ThreadableLoaderClientWrapper
 #endif
 
  protected:
-  ThreadableLoaderClientWrapper(ThreadableLoaderClient* client)
+  explicit ThreadableLoaderClientWrapper(ThreadableLoaderClient* client)
       : m_client(client), m_done(false) {}
 
   ThreadableLoaderClient* m_client;

@@ -40,7 +40,7 @@ namespace WebCore {
 class NavigationAction {
  public:
   NavigationAction();
-  NavigationAction(const ResourceRequest&);
+  explicit NavigationAction(const ResourceRequest&);
   NavigationAction(const ResourceRequest&, NavigationType);
   NavigationAction(const ResourceRequest&,
                    FrameLoadType,

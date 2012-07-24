@@ -248,7 +248,7 @@ class HistoryItem : public RefCounted<HistoryItem> {
               const String& parent,
               const String& title);
 
-  HistoryItem(const HistoryItem&);
+  explicit HistoryItem(const HistoryItem&);
 
   void padDailyCountsForNewVisit(double time);
   void collapseDailyVisitsToWeekly();

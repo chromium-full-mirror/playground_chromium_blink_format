@@ -96,7 +96,7 @@ class CachedFrame : public RefCounted<CachedFrame>, private CachedFrameBase {
   int descendantFrameCount() const;
 
  private:
-  CachedFrame(Frame*);
+  explicit CachedFrame(Frame*);
 };
 
 }  // namespace WebCore

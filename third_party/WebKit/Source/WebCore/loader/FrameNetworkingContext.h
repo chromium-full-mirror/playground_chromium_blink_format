@@ -30,7 +30,7 @@ class FrameNetworkingContext : public NetworkingContext {
   void invalidate() { m_frame = 0; }
 
  protected:
-  FrameNetworkingContext(Frame* frame) : m_frame(frame) {}
+  explicit FrameNetworkingContext(Frame* frame) : m_frame(frame) {}
 
   Frame* frame() const { return m_frame; }
 
