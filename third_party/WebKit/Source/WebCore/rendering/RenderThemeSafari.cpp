@@ -1168,8 +1168,9 @@ bool RenderThemeSafari::paintSearchFieldCancelButton(RenderObject* o,
                                                      const IntRect&) {
   ASSERT(SafariThemeLibrary());
 
-  Node* input = o->node()->shadowAncestorNode();
-  ASSERT(input);
+  Node* input = o->node()->shadowHost();
+  if (!input)
+    input = o->node();
   RenderObject* renderer = input->renderer();
   ASSERT(renderer);
 
@@ -1232,8 +1233,9 @@ bool RenderThemeSafari::paintSearchFieldResultsDecoration(
     const IntRect&) {
   ASSERT(SafariThemeLibrary());
 
-  Node* input = o->node()->shadowAncestorNode();
-  ASSERT(input);
+  Node* input = o->node()->shadowHost();
+  if (!input)
+    input = o->node();
   RenderObject* renderer = input->renderer();
   ASSERT(renderer);
 
@@ -1261,8 +1263,9 @@ bool RenderThemeSafari::paintSearchFieldResultsButton(
     const IntRect&) {
   ASSERT(SafariThemeLibrary());
 
-  Node* input = o->node()->shadowAncestorNode();
-  ASSERT(input);
+  Node* input = o->node()->shadowHost();
+  if (!input)
+    input = o->node();
   RenderObject* renderer = input->renderer();
   ASSERT(renderer);
 

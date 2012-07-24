@@ -261,9 +261,8 @@ static bool paintMediaSliderThumb(RenderObject* object,
                                   const PaintInfo& paintInfo,
                                   const IntRect& rect) {
   ASSERT(object->node());
-  Node* hostNode = object->node()->shadowAncestorNode();
-  ASSERT(hostNode);
-  HTMLMediaElement* mediaElement = toParentMediaElement(hostNode);
+  HTMLMediaElement* mediaElement =
+      toParentMediaElement(object->node()->shadowHost());
   if (!mediaElement)
     return false;
 
@@ -320,9 +319,8 @@ static bool paintMediaVolumeSliderThumb(RenderObject* object,
                                         const PaintInfo& paintInfo,
                                         const IntRect& rect) {
   ASSERT(object->node());
-  Node* hostNode = object->node()->shadowAncestorNode();
-  ASSERT(hostNode);
-  HTMLMediaElement* mediaElement = toParentMediaElement(hostNode);
+  HTMLMediaElement* mediaElement =
+      toParentMediaElement(object->node()->shadowHost());
   if (!mediaElement)
     return false;
 

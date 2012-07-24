@@ -120,10 +120,10 @@ class SpinButtonElement : public HTMLDivElement {
   virtual void detach();
   virtual bool isSpinButtonElement() const { return true; }
   virtual bool isEnabledFormControl() const {
-    return static_cast<Element*>(shadowAncestorNode())->isEnabledFormControl();
+    return shadowHost()->isEnabledFormControl();
   }
   virtual bool isReadOnlyFormControl() const {
-    return static_cast<Element*>(shadowAncestorNode())->isReadOnlyFormControl();
+    return shadowHost()->isReadOnlyFormControl();
   }
   virtual void defaultEventHandler(Event*);
   void doStepAction(int);

@@ -67,7 +67,7 @@ bool RenderInputSpeech::paintInputFieldSpeechButton(RenderObject* object,
     return false;
 
   // Get the renderer of <input> element.
-  Node* input = object->node()->shadowAncestorNode();
+  Node* input = object->node()->shadowHost();
   if (!input->renderer()->isBox())
     return false;
   RenderBox* inputRenderBox = toRenderBox(input->renderer());
