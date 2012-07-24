@@ -31,8 +31,10 @@ namespace WebKit {
 struct WebRenderingStats {
   int numAnimationFrames;
   int numFramesSentToScreen;
+  int droppedFrameCount;
 
-  WebRenderingStats() : numAnimationFrames(0), numFramesSentToScreen(0) {}
+  WebRenderingStats()
+      : numAnimationFrames(0), numFramesSentToScreen(0), droppedFrameCount(0) {}
 };
 
 }  // namespace WebKit

@@ -52,6 +52,7 @@ class CCRenderPassDrawQuad;
 class CCResourceProvider;
 class LayerRendererChromium;
 struct LayerRendererCapabilities;
+struct CCRenderingStats;
 
 // CCLayerTreeHost->CCProxy callback interface.
 class CCLayerTreeHostImplClient {
@@ -140,9 +141,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   void setFontAtlas(PassOwnPtr<CCFontAtlas>);
 
   void finishAllRendering();
-  int sourceAnimationFrameNumber() const {
-    return m_sourceAnimationFrameNumber;
-  }
+  int sourceAnimationFrameNumber() const;
 
   bool initializeLayerRenderer(PassOwnPtr<CCGraphicsContext>,
                                TextureUploaderOption);
@@ -209,6 +208,8 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
 
   void setNeedsRedraw();
 
+  void renderingStats(CCRenderingStats&) const;
+
   CCFrameRateCounter* fpsCounter() const { return m_fpsCounter.get(); }
   CCDebugRectHistory* debugRectHistory() const {
     return m_debugRectHistory.get();
@@ -272,7 +273,6 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
 
   CCLayerTreeHostImplClient* m_client;
   int m_sourceFrameNumber;
-  int m_sourceAnimationFrameNumber;
 
  private:
   void computeDoubleTapZoomDeltas(CCScrollAndScaleSet* scrollInfo);
