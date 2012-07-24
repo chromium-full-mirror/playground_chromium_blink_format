@@ -90,6 +90,7 @@ class NotificationCenter : public RefCounted<NotificationCenter>,
 #if ENABLE(LEGACY_NOTIFICATIONS)
   int checkPermission();
   void requestPermission(PassRefPtr<VoidCallback>);
+  Document* document() const;
 #endif
 
   virtual void stop() OVERRIDE;
