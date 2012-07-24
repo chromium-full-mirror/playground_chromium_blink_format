@@ -431,10 +431,7 @@ class AtomicMarkupTokenBase {
     return m_doctypeData->m_systemIdentifier;
   }
 
-  void clearExternalCharacters() {
-    ASSERT(m_type == Token::Type::Character);
-    m_externalCharacters = 0;
-  }
+  void clearExternalCharacters() { m_externalCharacters = 0; }
 
  protected:
   typename Token::Type::Type m_type;
