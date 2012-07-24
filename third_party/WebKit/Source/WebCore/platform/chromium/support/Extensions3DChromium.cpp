@@ -198,4 +198,8 @@ void Extensions3DChromium::copyTextureCHROMIUM(GC3Denum target,
                                                internalFormat);
 }
 
+void Extensions3DChromium::shallowFlushCHROMIUM() {
+  return m_private->webContext()->shallowFlushCHROMIUM();
+}
+
 }  // namespace WebCore

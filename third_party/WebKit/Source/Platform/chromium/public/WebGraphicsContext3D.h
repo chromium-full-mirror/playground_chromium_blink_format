@@ -664,6 +664,9 @@ class WebGraphicsContext3D : public WebNonCopyable {
                                    WGC3Dint level,
                                    WGC3Denum internalFormat) {}
 
+  // GL_CHROMIUM_shallow_flush
+  virtual void shallowFlushCHROMIUM() {}
+
   GrGLInterface* createGrGLInterface();
 
  protected:
