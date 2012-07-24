@@ -398,7 +398,10 @@ void IDBObjectStoreBackendImpl::putInternal(
 
   Vector<OwnPtr<IndexWriter>> indexWriters;
   HashMap<String, IndexKeys> indexKeyMap;
-  if (indexKeys) {
+  // FIXME: Turn this into an ASSERT(indexKeys) when get-side key injection is
+  // the norm.
+  bool haveIndexKeys = indexKeys && !indexKeys->isEmpty();
+  if (haveIndexKeys) {
     for (size_t i = 0; i < indexNames->size(); ++i)
       indexKeyMap.add(indexNames->at(i), indexKeys->at(i));
   }
@@ -411,9 +414,7 @@ void IDBObjectStoreBackendImpl::putInternal(
                  // database yet.
 
     OwnPtr<IndexWriter> indexWriter;
-    // FIXME: Turn this into an ASSERT(indexKeys) when get-side key injection is
-    // the norm.
-    if (indexKeys)
+    if (haveIndexKeys)
       indexWriter = adoptPtr(
           new IndexWriter(index->metadata(), indexKeyMap.get(it->first)));
     else {
