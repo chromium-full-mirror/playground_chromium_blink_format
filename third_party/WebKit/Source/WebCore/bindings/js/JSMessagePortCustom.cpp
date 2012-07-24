@@ -82,7 +82,7 @@ void fillMessagePortArray(JSC::ExecState* exec,
   }
 
   // Validation of sequence types, per WebIDL spec 4.1.13.
-  unsigned length;
+  unsigned length = 0;
   JSObject* object = toJSSequence(exec, value, length);
   if (exec->hadException())
     return;

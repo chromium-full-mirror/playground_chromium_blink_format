@@ -681,9 +681,9 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionOverloadedMethod),
      (intptr_t)2, NoIntrinsic},
-    {"methodWithUnsignedLongArray", DontDelete | JSC::Function,
+    {"methodWithUnsignedLongSequence", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
-         jsTestObjPrototypeFunctionMethodWithUnsignedLongArray),
+         jsTestObjPrototypeFunctionMethodWithUnsignedLongSequence),
      (intptr_t)1, NoIntrinsic},
     {"stringArrayFunction", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
@@ -2843,6 +2843,24 @@ jsTestObjPrototypeFunctionOverloadedMethod9(ExecState* exec) {
   return JSValue::encode(jsUndefined());
 }
 
+static EncodedJSValue JSC_HOST_CALL
+jsTestObjPrototypeFunctionOverloadedMethod10(ExecState* exec) {
+  JSValue thisValue = exec->hostThisValue();
+  if (!thisValue.inherits(&JSTestObj::s_info))
+    return throwVMTypeError(exec);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
+  ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
+  Vector<unsigned long> arrayArg(toNativeArray<unsigned long>(
+      exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
+  if (exec->hadException())
+    return JSValue::encode(jsUndefined());
+  impl->overloadedMethod(arrayArg);
+  return JSValue::encode(jsUndefined());
+}
+
 EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionOverloadedMethod(ExecState* exec) {
   size_t argsCount = exec->argumentCount();
@@ -2879,6 +2897,8 @@ jsTestObjPrototypeFunctionOverloadedMethod(ExecState* exec) {
     return jsTestObjPrototypeFunctionOverloadedMethod8(exec);
   if ((argsCount == 1 && (arg0.isObject() && isJSArray(arg0))))
     return jsTestObjPrototypeFunctionOverloadedMethod9(exec);
+  if ((argsCount == 1 && (arg0.isObject() && isJSArray(arg0))))
+    return jsTestObjPrototypeFunctionOverloadedMethod10(exec);
   return throwVMTypeError(exec);
 }
 
@@ -2957,7 +2977,7 @@ jsTestObjConstructorFunctionOverloadedMethod1(ExecState* exec) {
 #endif
 
 EncodedJSValue JSC_HOST_CALL
-jsTestObjPrototypeFunctionMethodWithUnsignedLongArray(ExecState* exec) {
+jsTestObjPrototypeFunctionMethodWithUnsignedLongSequence(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
@@ -2966,11 +2986,11 @@ jsTestObjPrototypeFunctionMethodWithUnsignedLongArray(ExecState* exec) {
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  Vector<unsigned long> unsignedLongArray(jsUnsignedLongArrayToVector(
+  Vector<unsigned long> unsignedLongSequence(toNativeArray<unsigned long>(
       exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  impl->methodWithUnsignedLongArray(unsignedLongArray);
+  impl->methodWithUnsignedLongSequence(unsignedLongSequence);
   return JSValue::encode(jsUndefined());
 }
 

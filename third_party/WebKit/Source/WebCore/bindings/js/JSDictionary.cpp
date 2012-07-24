@@ -113,7 +113,7 @@ void JSDictionary::convertValue(ExecState* exec,
   if (value.isUndefinedOrNull())
     return;
 
-  unsigned length;
+  unsigned length = 0;
   JSObject* object = toJSSequence(exec, value, length);
   if (exec->hadException())
     return;
@@ -186,7 +186,7 @@ void JSDictionary::convertValue(ExecState* exec,
   if (value.isUndefinedOrNull())
     return;
 
-  unsigned length;
+  unsigned length = 0;
   JSObject* object = toJSSequence(exec, value, length);
   if (exec->hadException())
     return;
