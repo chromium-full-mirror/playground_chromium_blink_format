@@ -52,6 +52,16 @@ static double normalizedAnimationValue(
                                                            : normalized;
 }
 
+static double normalizedAnimationValueForFillsForwards(
+    double iterationCount,
+    Animation::AnimationDirection direction) {
+  if (direction == Animation::AnimationDirectionNormal)
+    return 1;
+  if (direction == Animation::AnimationDirectionReverse)
+    return 0;
+  return shouldReverseAnimationValue(direction, iterationCount) ? 1 : 0;
+}
+
 static float applyOpacityAnimation(float fromOpacity,
                                    float toOpacity,
                                    double progress) {
@@ -240,7 +250,7 @@ bool GraphicsLayerAnimations::hasRunningAnimations() const {
 }
 
 void GraphicsLayerAnimation::apply(Client* client) {
-  if (state() == StoppedState)
+  if (!isActive())
     return;
 
   double totalRunningTime =
@@ -250,8 +260,12 @@ void GraphicsLayerAnimation::apply(Client* client) {
 
   if (m_animation->iterationCount() != Animation::IterationCountInfinite &&
       totalRunningTime >=
-          m_animation->duration() * m_animation->iterationCount())
+          m_animation->duration() * m_animation->iterationCount()) {
     setState(StoppedState);
+    if (m_animation->fillsForwards())
+      normalizedValue = normalizedAnimationValueForFillsForwards(
+          m_animation->iterationCount(), m_animation->direction());
+  }
 
   if (!normalizedValue) {
     applyInternal(client, m_keyframes.at(0), m_keyframes.at(1), 0);
