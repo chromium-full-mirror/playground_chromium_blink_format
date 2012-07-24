@@ -45,7 +45,9 @@ AccessibilitySlider::AccessibilitySlider(RenderObject* renderer)
 
 PassRefPtr<AccessibilitySlider> AccessibilitySlider::create(
     RenderObject* renderer) {
-  return adoptRef(new AccessibilitySlider(renderer));
+  AccessibilitySlider* obj = new AccessibilitySlider(renderer);
+  obj->init();
+  return adoptRef(obj);
 }
 
 AccessibilityOrientation AccessibilitySlider::orientation() const {
