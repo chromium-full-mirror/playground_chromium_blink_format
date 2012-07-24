@@ -1664,7 +1664,7 @@ void webkit_dom_test_obj_orange(WebKitDOMTestObj* self) {
 WebKitDOMbool* webkit_dom_test_obj_strict_function(WebKitDOMTestObj* self,
                                                    const gchar* str,
                                                    gfloat a,
-                                                   gint b,
+                                                   glong b,
                                                    GError** error) {
   g_return_val_if_fail(self, 0);
   WebCore::JSMainThreadNullState state;
