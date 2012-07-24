@@ -344,13 +344,9 @@ JSValue jsTestInterfaceConstructorSupplementalStaticReadOnlyAttr(
     ExecState* exec,
     JSValue,
     PropertyName) {
-  ScriptExecutionContext* scriptContext =
-      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
-          ->scriptExecutionContext();
-  if (!scriptContext)
-    return jsUndefined();
-  JSC::JSValue result =
-      jsNumber(TestInterface::supplementalStaticReadOnlyAttr(scriptContext));
+  UNUSED_PARAM(exec);
+  JSValue result =
+      jsNumber(TestSupplemental::supplementalStaticReadOnlyAttr(impl));
   return result;
 }
 
@@ -360,13 +356,9 @@ JSValue jsTestInterfaceConstructorSupplementalStaticReadOnlyAttr(
 JSValue jsTestInterfaceConstructorSupplementalStaticAttr(ExecState* exec,
                                                          JSValue,
                                                          PropertyName) {
-  ScriptExecutionContext* scriptContext =
-      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
-          ->scriptExecutionContext();
-  if (!scriptContext)
-    return jsUndefined();
-  JSC::JSValue result =
-      jsString(exec, TestInterface::supplementalStaticAttr(scriptContext));
+  UNUSED_PARAM(exec);
+  JSValue result =
+      jsString(exec, TestSupplemental::supplementalStaticAttr(impl));
   return result;
 }
 
@@ -446,13 +438,9 @@ void JSTestInterface::put(JSCell* cell,
 void setJSTestInterfaceConstructorSupplementalStaticAttr(ExecState* exec,
                                                          JSObject*,
                                                          JSValue value) {
-  ScriptExecutionContext* scriptContext =
-      jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject())
-          ->scriptExecutionContext();
-  if (!scriptContext)
-    return;
-  TestInterface::setSupplementalStaticAttr(
-      scriptContext,
+  UNUSED_PARAM(exec);
+  TestSupplemental::setSupplementalStaticAttr(
+      impl,
       ustringToString(value.isEmpty() ? UString()
                                       : value.toString(exec)->value(exec)));
 }
