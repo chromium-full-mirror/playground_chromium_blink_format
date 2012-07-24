@@ -35,12 +35,12 @@
 
 #if OS(WINDOWS)
 #include "OpenTypeUtilities.h"
-#include "PlatformSupport.h"
 #elif OS(UNIX)
 #include "SkStream.h"
 #endif
 
 #include "FontPlatformData.h"
+#include "LayoutTestSupport.h"
 #include "NotImplemented.h"
 #include "OpenTypeSanitizer.h"
 #include "SharedBuffer.h"
@@ -96,7 +96,7 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(
   logFont.lfStrikeOut = false;
   logFont.lfCharSet = DEFAULT_CHARSET;
   logFont.lfOutPrecision = OUT_TT_ONLY_PRECIS;
-  logFont.lfQuality = PlatformSupport::layoutTestMode()
+  logFont.lfQuality = isRunningLayoutTest()
                           ? NONANTIALIASED_QUALITY
                           : DEFAULT_QUALITY;  // Honor user's desktop settings.
   logFont.lfPitchAndFamily = DEFAULT_PITCH | FF_DONTCARE;

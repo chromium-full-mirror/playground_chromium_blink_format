@@ -35,6 +35,7 @@
 #include "Font.h"
 #include "FontUtilsChromiumWin.h"
 #include "HWndDC.h"
+#include "LayoutTestSupport.h"
 #include "PlatformSupport.h"
 #include "SimpleFontData.h"
 #include <unicode/uniset.h>
@@ -382,7 +383,7 @@ static void FillLogFont(const FontDescription& fontDescription,
   winfont->lfStrikeOut = false;
   winfont->lfCharSet = DEFAULT_CHARSET;
   winfont->lfOutPrecision = OUT_TT_ONLY_PRECIS;
-  winfont->lfQuality = PlatformSupport::layoutTestMode()
+  winfont->lfQuality = isRunningLayoutTest()
                            ? NONANTIALIASED_QUALITY
                            : DEFAULT_QUALITY;  // Honor user's desktop settings.
   winfont->lfPitchAndFamily = DEFAULT_PITCH | FF_DONTCARE;
@@ -660,7 +661,7 @@ FontPlatformData* FontCache::createFontPlatformData(
   FillLogFont(fontDescription, &winfont);
 
   // Windows will always give us a valid pointer here, even if the face name
-  // is non-existent.  We have to double-check and see if the family name was
+  // is non-existent. We have to double-check and see if the family name was
   // really used.
   String winName;
   HFONT hfont = createFontIndirectAndGetWinName(family, &winfont, &winName);

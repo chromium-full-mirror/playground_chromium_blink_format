@@ -33,8 +33,8 @@
 
 #include "GlyphBuffer.h"
 #include "GraphicsContext.h"
+#include "LayoutTestSupport.h"
 #include "PlatformContextSkia.h"
-#include "PlatformSupport.h"
 #include "SimpleFontData.h"
 
 #include "SkCanvas.h"
@@ -104,7 +104,7 @@ void Font::drawGlyphs(GraphicsContext* gc,
       break;
   }
 
-  if (!shouldUseSmoothing() || PlatformSupport::layoutTestMode())
+  if (!shouldUseSmoothing() || isRunningLayoutTest())
     shouldSmoothFonts = false;
 
   const GlyphBufferGlyph* glyphs = glyphBuffer.glyphs(from);
