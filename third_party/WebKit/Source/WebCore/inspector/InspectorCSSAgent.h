@@ -162,6 +162,10 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
       ErrorString*,
       int nodeId,
       RefPtr<TypeBuilder::Array<String>>& result);
+  virtual void getFlowByName(ErrorString*,
+                             int nodeId,
+                             const String& flowName,
+                             RefPtr<TypeBuilder::CSS::NamedFlow>& result);
 
   virtual void startSelectorProfiler(ErrorString*);
   virtual void stopSelectorProfiler(ErrorString*,
