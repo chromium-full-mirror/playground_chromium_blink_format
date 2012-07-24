@@ -1425,7 +1425,8 @@ RenderTable* RenderTable::createAnonymousWithParentRenderer(
     const RenderObject* parent) {
   // CSS 2.1, section 17.2.1: "If a proper table child's parent is an 'inline'
   // box, then the generated anonymous table must be an 'inline-table' box".
-  EDisplay tableDisplay = parent->isInline() ? INLINE_TABLE : TABLE;
+  EDisplay tableDisplay =
+      parent->style()->display() == INLINE ? INLINE_TABLE : TABLE;
   RefPtr<RenderStyle> newStyle = RenderStyle::createAnonymousStyleWithDisplay(
       parent->style(), tableDisplay);
   RenderTable* newTable = new (parent->renderArena())
