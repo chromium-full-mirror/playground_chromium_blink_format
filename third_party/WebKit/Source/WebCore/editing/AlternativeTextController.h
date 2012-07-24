@@ -93,7 +93,7 @@ class AlternativeTextController {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  AlternativeTextController(Frame*)
+  explicit AlternativeTextController(Frame*)
       UNLESS_ENABLED({}) ~AlternativeTextController() UNLESS_ENABLED({})
 
           void startAlternativeTextUITimer(AlternativeTextType) UNLESS_ENABLED(

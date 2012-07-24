@@ -60,7 +60,7 @@ class EditCommand : public RefCounted<EditCommand> {
   virtual void doApply() = 0;
 
  protected:
-  EditCommand(Document*);
+  explicit EditCommand(Document*);
   EditCommand(Document*, const VisibleSelection&, const VisibleSelection&);
 
   Document* document() const { return m_document.get(); }
@@ -85,7 +85,7 @@ class SimpleEditCommand : public EditCommand {
 #endif
 
  protected:
-  SimpleEditCommand(Document* document) : EditCommand(document) {}
+  explicit SimpleEditCommand(Document* document) : EditCommand(document) {}
 
 #ifndef NDEBUG
   void addNodeAndDescendants(Node*, HashSet<Node*>&);

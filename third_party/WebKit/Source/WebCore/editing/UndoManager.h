@@ -53,7 +53,7 @@ class UndoManager : public RefCounted<UndoManager> {
   void clearRedo();
 
  private:
-  UndoManager(Node* host);
+  explicit UndoManager(Node* host);
   Node* m_undoScopeHost;
 };
 }

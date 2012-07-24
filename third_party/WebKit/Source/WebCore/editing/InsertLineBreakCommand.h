@@ -37,7 +37,7 @@ class InsertLineBreakCommand : public CompositeEditCommand {
   }
 
  private:
-  InsertLineBreakCommand(Document*);
+  explicit InsertLineBreakCommand(Document*);
 
   virtual void doApply();
 

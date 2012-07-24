@@ -37,7 +37,7 @@ class BreakBlockquoteCommand : public CompositeEditCommand {
   }
 
  private:
-  BreakBlockquoteCommand(Document*);
+  explicit BreakBlockquoteCommand(Document*);
   virtual void doApply();
 };
 

@@ -27,7 +27,7 @@ namespace WebCore {
 
 class EditingBehavior {
  public:
-  EditingBehavior(EditingBehaviorType type) : m_type(type) {}
+  explicit EditingBehavior(EditingBehaviorType type) : m_type(type) {}
 
   // Individual functions for each case where we have more than one style of
   // editing behavior.

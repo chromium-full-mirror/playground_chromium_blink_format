@@ -148,7 +148,7 @@ class FrameSelection : private CaretBase {
     return static_cast<EUserTriggered>(options & UserTriggered);
   }
 
-  FrameSelection(Frame* = 0);
+  explicit FrameSelection(Frame* = 0);
 
   Element* rootEditableElement() const {
     return m_selection.rootEditableElement();

@@ -38,7 +38,7 @@ class RemoveNodePreservingChildrenCommand : public CompositeEditCommand {
   }
 
  private:
-  RemoveNodePreservingChildrenCommand(PassRefPtr<Node>);
+  explicit RemoveNodePreservingChildrenCommand(PassRefPtr<Node>);
 
   virtual void doApply();
 

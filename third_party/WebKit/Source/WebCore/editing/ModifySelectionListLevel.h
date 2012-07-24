@@ -37,7 +37,7 @@ namespace WebCore {
 // It is not used on its own.
 class ModifySelectionListLevelCommand : public CompositeEditCommand {
  protected:
-  ModifySelectionListLevelCommand(Document*);
+  explicit ModifySelectionListLevelCommand(Document*);
 
   void appendSiblingNodeRange(Node* startNode,
                               Node* endNode,
@@ -95,7 +95,7 @@ class DecreaseSelectionListLevelCommand
     return adoptRef(new DecreaseSelectionListLevelCommand(document));
   }
 
-  DecreaseSelectionListLevelCommand(Document*);
+  explicit DecreaseSelectionListLevelCommand(Document*);
 
   virtual void doApply();
 };
