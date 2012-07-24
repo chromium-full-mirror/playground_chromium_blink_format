@@ -32,7 +32,8 @@ namespace WebCore {
 
 class RawDataDocumentParser : public DocumentParser {
  protected:
-  RawDataDocumentParser(Document* document) : DocumentParser(document) {}
+  explicit RawDataDocumentParser(Document* document)
+      : DocumentParser(document) {}
 
   virtual void finish() {
     if (!isStopped())

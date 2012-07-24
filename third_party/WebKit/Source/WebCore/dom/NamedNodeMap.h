@@ -68,7 +68,7 @@ class NamedNodeMap {
   Element* element() const { return m_element; }
 
  private:
-  NamedNodeMap(Element* element) : m_element(element) {
+  explicit NamedNodeMap(Element* element) : m_element(element) {
     // Only supports NamedNodeMaps with Element associated,
     // DocumentType.entities and DocumentType.notations are not supported yet.
     ASSERT(m_element);

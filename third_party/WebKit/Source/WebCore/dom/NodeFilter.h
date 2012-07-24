@@ -84,7 +84,7 @@ class NodeFilter : public RefCounted<NodeFilter> {
   }
 
  private:
-  NodeFilter(PassRefPtr<NodeFilterCondition> condition)
+  explicit NodeFilter(PassRefPtr<NodeFilterCondition> condition)
       : m_condition(condition) {}
   NodeFilter() {}
 

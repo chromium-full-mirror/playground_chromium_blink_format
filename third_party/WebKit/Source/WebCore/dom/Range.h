@@ -178,7 +178,7 @@ class Range : public RefCounted<Range> {
 #endif
 
  private:
-  Range(PassRefPtr<Document>);
+  explicit Range(PassRefPtr<Document>);
   Range(PassRefPtr<Document>,
         PassRefPtr<Node> startContainer,
         int startOffset,

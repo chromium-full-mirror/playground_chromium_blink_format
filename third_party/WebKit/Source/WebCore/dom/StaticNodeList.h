@@ -50,7 +50,7 @@ class StaticNodeList : public NodeList {
   virtual Node* itemWithName(const AtomicString&) const;
 
  private:
-  StaticNodeList(Vector<RefPtr<Node>>& nodes) { m_nodes.swap(nodes); }
+  explicit StaticNodeList(Vector<RefPtr<Node>>& nodes) { m_nodes.swap(nodes); }
   Vector<RefPtr<Node>> m_nodes;
 };
 

@@ -57,8 +57,8 @@ class SpaceSplitStringData : public RefCounted<SpaceSplitStringData> {
   }
 
  private:
-  SpaceSplitStringData(const AtomicString&);
-  SpaceSplitStringData(const SpaceSplitStringData&);
+  explicit SpaceSplitStringData(const AtomicString&);
+  explicit SpaceSplitStringData(const SpaceSplitStringData&);
 
   void createVector(const String&);
 

@@ -38,7 +38,8 @@ class PlatformKeyboardEvent;
 #if PLATFORM(MAC)
 struct KeypressCommand {
   KeypressCommand() {}
-  KeypressCommand(const String& commandName) : commandName(commandName) {
+  explicit KeypressCommand(const String& commandName)
+      : commandName(commandName) {
     ASSERT(isASCIILower(commandName[0U]));
   }
   KeypressCommand(const String& commandName, const String& text)

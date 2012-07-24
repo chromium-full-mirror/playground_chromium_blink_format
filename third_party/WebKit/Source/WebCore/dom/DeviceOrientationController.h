@@ -65,7 +65,7 @@ class DeviceOrientationController : public Supplement<Page> {
   static bool isActiveAt(Page*);
 
  private:
-  DeviceOrientationController(DeviceOrientationClient*);
+  explicit DeviceOrientationController(DeviceOrientationClient*);
 
   void timerFired(Timer<DeviceOrientationController>*);
 

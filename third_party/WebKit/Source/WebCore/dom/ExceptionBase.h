@@ -47,7 +47,7 @@ class ExceptionBase : public RefCounted<ExceptionBase> {
   String toString() const;
 
  protected:
-  ExceptionBase(const ExceptionCodeDescription&);
+  explicit ExceptionBase(const ExceptionCodeDescription&);
 
  private:
   unsigned short m_code;

@@ -89,7 +89,7 @@ class TreeScope {
   }
 
  protected:
-  TreeScope(ContainerNode*);
+  explicit TreeScope(ContainerNode*);
   virtual ~TreeScope();
 
   void destroyTreeScopeData();

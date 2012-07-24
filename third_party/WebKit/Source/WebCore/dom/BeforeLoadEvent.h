@@ -63,7 +63,7 @@ class BeforeLoadEvent : public Event {
  private:
   BeforeLoadEvent() {}
 
-  BeforeLoadEvent(const String& url)
+  explicit BeforeLoadEvent(const String& url)
       : Event(eventNames().beforeloadEvent, false, true), m_url(url) {}
 
   BeforeLoadEvent(const AtomicString& type,

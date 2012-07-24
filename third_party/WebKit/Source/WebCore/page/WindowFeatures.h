@@ -53,7 +53,7 @@ struct WindowFeatures {
         fullscreen(false),
         dialog(false) {}
 
-  WindowFeatures(const String& windowFeaturesString);
+  explicit WindowFeatures(const String& windowFeaturesString);
   WindowFeatures(const String& dialogFeaturesString,
                  const FloatRect& screenAvailableRect);
 

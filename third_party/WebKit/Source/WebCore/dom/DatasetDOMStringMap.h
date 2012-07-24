@@ -51,7 +51,7 @@ class DatasetDOMStringMap : public DOMStringMap {
   virtual Element* element() { return m_element; }
 
  private:
-  DatasetDOMStringMap(Element* element) : m_element(element) {}
+  explicit DatasetDOMStringMap(Element* element) : m_element(element) {}
 
   Element* m_element;
 };

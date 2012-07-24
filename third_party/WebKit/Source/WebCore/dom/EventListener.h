@@ -58,7 +58,7 @@ class EventListener : public RefCounted<EventListener> {
   Type type() const { return m_type; }
 
  protected:
-  EventListener(Type type) : m_type(type) {}
+  explicit EventListener(Type type) : m_type(type) {}
 
  private:
   virtual bool virtualisAttribute() const { return false; }

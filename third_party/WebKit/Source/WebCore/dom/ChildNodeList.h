@@ -38,7 +38,7 @@ class ChildNodeList : public DynamicNodeList {
   virtual ~ChildNodeList();
 
  protected:
-  ChildNodeList(PassRefPtr<Node> rootNode);
+  explicit ChildNodeList(PassRefPtr<Node> rootNode);
 
   virtual bool nodeMatches(Element*) const;
 };

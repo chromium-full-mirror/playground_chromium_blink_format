@@ -47,7 +47,7 @@ class WorkerNavigator : public NavigatorBase,
   virtual String userAgent() const;
 
  private:
-  WorkerNavigator(const String&);
+  explicit WorkerNavigator(const String&);
 
   String m_userAgent;
 };
