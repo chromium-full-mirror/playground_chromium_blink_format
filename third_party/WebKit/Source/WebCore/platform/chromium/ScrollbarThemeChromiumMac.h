@@ -45,6 +45,9 @@ class ScrollbarThemeChromiumMac : public ScrollbarThemeMac {
                                   const IntRect& horizontalOverhangArea,
                                   const IntRect& verticalOverhangArea,
                                   const IntRect& dirtyRect);
+  virtual void paintTickmarks(GraphicsContext*,
+                              ScrollbarThemeClient*,
+                              const IntRect&) OVERRIDE;
 
  private:
   void paintGivenTickmarks(GraphicsContext*,

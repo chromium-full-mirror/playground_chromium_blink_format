@@ -132,6 +132,7 @@ class Internals : public RefCounted<Internals>,
                                   const String& markerType,
                                   unsigned index,
                                   ExceptionCode&);
+  void addTextMatchMarker(const Range*, bool isActive);
 
   void setScrollViewPosition(Document*, long x, long y, ExceptionCode&);
   void setPagination(Document* document,

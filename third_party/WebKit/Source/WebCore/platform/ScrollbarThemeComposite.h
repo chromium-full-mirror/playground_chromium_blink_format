@@ -88,9 +88,6 @@ class ScrollbarThemeComposite : public ScrollbarTheme {
   virtual void paintThumb(GraphicsContext*,
                           ScrollbarThemeClient*,
                           const IntRect&) {}
-  virtual void paintTickmarks(GraphicsContext*,
-                              ScrollbarThemeClient*,
-                              const IntRect&) {}
 
   virtual IntRect constrainTrackRectToTrackPieces(ScrollbarThemeClient*,
                                                   const IntRect& rect) {

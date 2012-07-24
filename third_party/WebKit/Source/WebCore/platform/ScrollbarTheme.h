@@ -106,6 +106,9 @@ class ScrollbarTheme {
     context->fillRect(cornerRect, Color::white, ColorSpaceDeviceRGB);
   }
 
+  virtual void paintTickmarks(GraphicsContext*,
+                              ScrollbarThemeClient*,
+                              const IntRect&) {}
   virtual void paintOverhangAreas(ScrollView*,
                                   GraphicsContext*,
                                   const IntRect&,

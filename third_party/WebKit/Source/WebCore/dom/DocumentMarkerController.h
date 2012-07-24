@@ -60,7 +60,7 @@ class DocumentMarkerController {
                        unsigned length,
                        DocumentMarker::MarkerType,
                        PassRefPtr<DocumentMarkerDetails>);
-  void addTextMatchMarker(Range*, bool activeMatch);
+  void addTextMatchMarker(const Range*, bool activeMatch);
 
   void copyMarkers(Node* srcNode,
                    unsigned startOffset,

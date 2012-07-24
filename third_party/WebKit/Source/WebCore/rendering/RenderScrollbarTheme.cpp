@@ -151,4 +151,10 @@ void RenderScrollbarTheme::paintThumb(GraphicsContext* context,
                                       const IntRect& rect) {
   toRenderScrollbar(scrollbar)->paintPart(context, ThumbPart, rect);
 }
+
+void RenderScrollbarTheme::paintTickmarks(GraphicsContext* context,
+                                          ScrollbarThemeClient* scrollbar,
+                                          const IntRect& rect) {
+  ScrollbarTheme::theme()->paintTickmarks(context, scrollbar, rect);
+}
 }

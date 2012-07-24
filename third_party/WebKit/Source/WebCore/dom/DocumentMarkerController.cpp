@@ -104,7 +104,7 @@ void DocumentMarkerController::addMarkerToNode(
             DocumentMarker(type, startOffset, startOffset + length, details));
 }
 
-void DocumentMarkerController::addTextMatchMarker(Range* range,
+void DocumentMarkerController::addTextMatchMarker(const Range* range,
                                                   bool activeMatch) {
   // Use a TextIterator to visit the potentially multiple nodes the range
   // covers.
