@@ -33,7 +33,7 @@
 #include <QGuiApplication>
 #include <QInputMethod>
 #include <QMimeData>
-#include <QtQuick/QQuickCanvas>
+#include <QQuickWindow>
 #include <QStyleHints>
 #include <QTextFormat>
 #include <QTouchEvent>
@@ -585,7 +585,7 @@ void QtWebPageEventHandler::startDrag(const WebCore::DragData& dragData,
   QPoint globalPosition;
   Qt::DropAction actualDropAction = Qt::IgnoreAction;
 
-  if (QWindow* window = m_webPage->canvas()) {
+  if (QWindow* window = m_webPage->window()) {
     QDrag* drag = new QDrag(window);
     drag->setPixmap(QPixmap::fromImage(dragQImage));
     drag->setMimeData(mimeData);
