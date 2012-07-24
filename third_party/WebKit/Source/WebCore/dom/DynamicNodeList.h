@@ -39,6 +39,7 @@ class Node;
 enum NodeListRootType {
   NodeListIsRootedAtNode,
   NodeListIsRootedAtDocument,
+  NodeListIsRootedAtDocumentIfOwnerHasItemrefAttr,
 };
 
 class DynamicNodeListCacheBase {
@@ -58,19 +59,23 @@ class DynamicNodeListCacheBase {
         m_cachedItem(0),
         m_isLengthCacheValid(false),
         m_isItemCacheValid(false),
-        m_rootedAtDocument(rootType == NodeListIsRootedAtDocument),
+        m_rootType(rootType),
         m_invalidationType(invalidationType),
         m_shouldOnlyIncludeDirectChildren(shouldOnlyIncludeDirectChildren),
         m_isNameCacheValid(false),
         m_collectionType(collectionType),
-        m_overridesItemAfter(itemAfterOverrideType == OverridesItemAfter) {
+        m_overridesItemAfter(itemAfterOverrideType == OverridesItemAfter),
+        m_isItemRefElementsCacheValid(false) {
+    ASSERT(m_rootType == static_cast<unsigned>(rootType));
     ASSERT(m_invalidationType == static_cast<unsigned>(invalidationType));
     ASSERT(m_collectionType == static_cast<unsigned>(collectionType));
     ASSERT(!m_overridesItemAfter || m_collectionType != NodeListCollectionType);
   }
 
  public:
-  ALWAYS_INLINE bool isRootedAtDocument() const { return m_rootedAtDocument; }
+  ALWAYS_INLINE bool isRootedAtDocument() const {
+    return m_rootType == NodeListIsRootedAtDocument;
+  }
   ALWAYS_INLINE NodeListInvalidationType invalidationType() const {
     return static_cast<NodeListInvalidationType>(m_invalidationType);
   }
@@ -90,11 +95,7 @@ class DynamicNodeListCacheBase {
 
  protected:
   Document* document() const { return m_ownerNode->document(); }
-  Node* rootNode() const {
-    if (isRootedAtDocument() && m_ownerNode->inDocument())
-      return m_ownerNode->document();
-    return m_ownerNode.get();
-  }
+  Node* rootNode() const;
   bool overridesItemAfter() const { return m_overridesItemAfter; }
 
   ALWAYS_INLINE bool isItemCacheValid() const { return m_isItemCacheValid; }
@@ -118,6 +119,17 @@ class DynamicNodeListCacheBase {
                     unsigned offset,
                     unsigned elementsArrayOffset) const;
 
+  ALWAYS_INLINE bool isItemRefElementsCacheValid() const {
+    return m_isItemRefElementsCacheValid;
+  }
+  ALWAYS_INLINE void setItemRefElementsCacheValid() const {
+    m_isItemRefElementsCacheValid = true;
+  }
+
+  ALWAYS_INLINE NodeListRootType rootType() const {
+    return static_cast<NodeListRootType>(m_rootType);
+  }
+
   bool hasNameCache() const { return m_isNameCacheValid; }
   void setHasNameCache() const { m_isNameCacheValid = true; }
 
@@ -137,6 +149,7 @@ class DynamicNodeListCacheBase {
   template <bool forward>
   Node* itemBeforeOrAfter(Node* previousItem) const;
   Node* itemBefore(Node* previousItem) const;
+  bool ownerNodeHasItemRefAttribute() const;
 
   RefPtr<Node> m_ownerNode;
   mutable Node* m_cachedItem;
@@ -144,7 +157,7 @@ class DynamicNodeListCacheBase {
   mutable unsigned m_cachedItemOffset;
   mutable unsigned m_isLengthCacheValid : 1;
   mutable unsigned m_isItemCacheValid : 1;
-  const unsigned m_rootedAtDocument : 1;
+  const unsigned m_rootType : 2;
   const unsigned m_invalidationType : 4;
   const unsigned m_shouldOnlyIncludeDirectChildren : 1;
 
@@ -152,6 +165,7 @@ class DynamicNodeListCacheBase {
   mutable unsigned m_isNameCacheValid : 1;
   const unsigned m_collectionType : 5;
   const unsigned m_overridesItemAfter : 1;
+  mutable unsigned m_isItemRefElementsCacheValid : 1;
 };
 
 ALWAYS_INLINE bool
@@ -177,7 +191,8 @@ DynamicNodeListCacheBase::shouldInvalidateTypeOnAttributeChange(
 #if ENABLE(MICRODATA)
       return attrName == HTMLNames::itemscopeAttr ||
              attrName == HTMLNames::itempropAttr ||
-             attrName == HTMLNames::itemtypeAttr;
+             attrName == HTMLNames::itemtypeAttr ||
+             attrName == HTMLNames::itemrefAttr;
 #endif  // Intentionally fall through
     case DoNotInvalidateOnAttributeChanges:
       return false;
@@ -197,6 +212,7 @@ class DynamicNodeList : public NodeList, public DynamicNodeListCacheBase {
     RadioNodeListType,
     LabelsNodeListType,
     MicroDataItemListType,
+    PropertyNodeListType,
   };
   DynamicNodeList(PassRefPtr<Node> ownerNode,
                   NodeListType type,

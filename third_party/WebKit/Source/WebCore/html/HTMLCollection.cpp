@@ -33,6 +33,7 @@
 
 #if ENABLE(MICRODATA)
 #include "HTMLPropertiesCollection.h"
+#include "PropertyNodeList.h"
 #endif
 
 #include <utility>
@@ -391,6 +392,9 @@ Node* DynamicNodeListCacheBase::itemCommon(unsigned offset) const {
 #if ENABLE(MICRODATA)
   if (type() == ItemProperties)
     static_cast<const HTMLPropertiesCollection*>(this)->updateRefElements();
+  if (type() == NodeListCollectionType &&
+      rootType() == NodeListIsRootedAtDocumentIfOwnerHasItemrefAttr)
+    static_cast<const PropertyNodeList*>(this)->updateRefElements();
 #endif
 
   if (isLengthCacheValid() && !overridesItemAfter() &&
