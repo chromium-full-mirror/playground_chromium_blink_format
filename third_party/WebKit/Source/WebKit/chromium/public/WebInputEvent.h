@@ -33,6 +33,7 @@
 
 #include "WebTouchPoint.h"
 #include "platform/WebCommon.h"
+#include "platform/WebRect.h"
 
 #include <string.h>
 
@@ -339,6 +340,7 @@ class WebGestureEvent : public WebInputEvent {
   // represent the horizontal and vertical radii of the touch region.
   float deltaX;
   float deltaY;
+  WebRect boundingBox;
 
   WebGestureEvent(unsigned sizeParam = sizeof(WebGestureEvent))
       : WebInputEvent(sizeParam),
