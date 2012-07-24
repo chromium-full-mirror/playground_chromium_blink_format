@@ -45,10 +45,10 @@ class FEBlend : public FilterEffect {
   BlendModeType blendMode() const;
   bool setBlendMode(BlendModeType);
 
-  void platformApplyGeneric(PassRefPtr<Uint8ClampedArray> pixelArrayA,
-                            PassRefPtr<Uint8ClampedArray> pixelArrayB,
-                            Uint8ClampedArray* dstPixelArray,
-                            unsigned pixelArrayLength);
+  void platformApplyGeneric(unsigned char* srcPixelArrayA,
+                            unsigned char* srcPixelArrayB,
+                            unsigned char* dstPixelArray,
+                            unsigned colorArrayLength);
   void platformApplyNEON(unsigned char* srcPixelArrayA,
                          unsigned char* srcPixelArrayB,
                          unsigned char* dstPixelArray,
