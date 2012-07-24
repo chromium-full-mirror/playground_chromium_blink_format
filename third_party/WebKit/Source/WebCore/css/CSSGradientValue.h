@@ -40,8 +40,11 @@ enum CSSGradientType { CSSLinearGradient, CSSRadialGradient };
 enum CSSGradientRepeat { NonRepeating, Repeating };
 
 struct CSSGradientColorStop {
+  CSSGradientColorStop() : m_colorIsDerivedFromElement(false){};
   RefPtr<CSSPrimitiveValue> m_position;  // percentage or length
   RefPtr<CSSPrimitiveValue> m_color;
+  Color m_resolvedColor;
+  bool m_colorIsDerivedFromElement;
 };
 
 class CSSGradientValue : public CSSImageGeneratorValue {
@@ -73,6 +76,7 @@ class CSSGradientValue : public CSSImageGeneratorValue {
 
   bool isPending() const { return false; }
   void loadSubimages(CachedResourceLoader*) {}
+  PassRefPtr<CSSGradientValue> gradientWithStylesResolved(StyleResolver*);
 
  protected:
   CSSGradientValue(ClassType classType,
@@ -82,6 +86,19 @@ class CSSGradientValue : public CSSImageGeneratorValue {
         m_stopsSorted(false),
         m_deprecatedType(deprecatedType),
         m_repeating(repeat == Repeating) {}
+
+  CSSGradientValue(const CSSGradientValue& other,
+                   ClassType classType,
+                   bool deprecatedType = false)
+      : CSSImageGeneratorValue(classType),
+        m_firstX(other.m_firstX),
+        m_firstY(other.m_firstY),
+        m_secondX(other.m_secondX),
+        m_secondY(other.m_secondY),
+        m_stops(other.m_stops),
+        m_stopsSorted(other.m_stopsSorted),
+        m_deprecatedType(deprecatedType),
+        m_repeating(other.isRepeating() ? Repeating : NonRepeating) {}
 
   void addStops(Gradient*,
                 RenderObject*,
@@ -126,9 +143,17 @@ class CSSLinearGradientValue : public CSSGradientValue {
   // Create the gradient for a given size.
   PassRefPtr<Gradient> createGradient(RenderObject*, const IntSize&);
 
+  PassRefPtr<CSSLinearGradientValue> clone() const {
+    return adoptRef(new CSSLinearGradientValue(*this));
+  }
+
  private:
   CSSLinearGradientValue(CSSGradientRepeat repeat, bool deprecatedType = false)
       : CSSGradientValue(LinearGradientClass, repeat, deprecatedType) {}
+
+  CSSLinearGradientValue(const CSSLinearGradientValue& other)
+      : CSSGradientValue(other, LinearGradientClass, other.deprecatedType()),
+        m_angle(other.m_angle) {}
 
   RefPtr<CSSPrimitiveValue> m_angle;  // may be null.
 };
@@ -139,6 +164,10 @@ class CSSRadialGradientValue : public CSSGradientValue {
       CSSGradientRepeat repeat,
       bool deprecatedType = false) {
     return adoptRef(new CSSRadialGradientValue(repeat, deprecatedType));
+  }
+
+  PassRefPtr<CSSRadialGradientValue> clone() const {
+    return adoptRef(new CSSRadialGradientValue(*this));
   }
 
   String customCssText() const;
@@ -168,6 +197,15 @@ class CSSRadialGradientValue : public CSSGradientValue {
  private:
   CSSRadialGradientValue(CSSGradientRepeat repeat, bool deprecatedType = false)
       : CSSGradientValue(RadialGradientClass, repeat, deprecatedType) {}
+
+  CSSRadialGradientValue(const CSSRadialGradientValue& other)
+      : CSSGradientValue(other, RadialGradientClass, other.deprecatedType()),
+        m_firstRadius(other.m_firstRadius),
+        m_secondRadius(other.m_secondRadius),
+        m_shape(other.m_shape),
+        m_sizingBehavior(other.m_sizingBehavior),
+        m_endHorizontalSize(other.m_endHorizontalSize),
+        m_endVerticalSize(other.m_endVerticalSize) {}
 
   // Resolve points/radii to front end values.
   float resolveRadius(CSSPrimitiveValue*,

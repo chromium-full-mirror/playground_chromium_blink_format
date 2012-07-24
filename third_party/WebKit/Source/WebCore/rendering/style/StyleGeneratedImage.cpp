@@ -86,7 +86,6 @@ void StyleGeneratedImage::removeClient(RenderObject* renderer) {
 
 PassRefPtr<Image> StyleGeneratedImage::image(RenderObject* renderer,
                                              const IntSize& size) const {
-  renderer->document()->styleResolver()->setStyle(renderer->style());
   return m_imageGeneratorValue->image(renderer, size);
 }
 }
