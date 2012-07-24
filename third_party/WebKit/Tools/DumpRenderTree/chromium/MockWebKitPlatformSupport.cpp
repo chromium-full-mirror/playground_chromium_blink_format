@@ -31,7 +31,9 @@
 #include "config.h"
 #include "MockWebKitPlatformSupport.h"
 
+#include "MockWebMediaStreamCenter.h"
 #include <wtf/Assertions.h>
+#include <wtf/PassOwnPtr.h>
 
 using namespace WebKit;
 
@@ -49,6 +51,9 @@ void MockWebKitPlatformSupport::cryptographicallyRandomValues(unsigned char*,
 }
 
 WebMediaStreamCenter* MockWebKitPlatformSupport::createMediaStreamCenter(
-    WebMediaStreamCenterClient*) {
-  return 0;
+    WebMediaStreamCenterClient* client) {
+  if (!m_mockMediaStreamCenter)
+    m_mockMediaStreamCenter = adoptPtr(new MockWebMediaStreamCenter(client));
+
+  return m_mockMediaStreamCenter.get();
 }
