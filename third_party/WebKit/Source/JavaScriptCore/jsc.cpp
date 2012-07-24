@@ -86,6 +86,7 @@ static bool fillBufferWithContentsOfFile(const UString& fileName,
 
 static EncodedJSValue JSC_HOST_CALL functionPrint(ExecState*);
 static EncodedJSValue JSC_HOST_CALL functionDebug(ExecState*);
+static EncodedJSValue JSC_HOST_CALL functionDescribe(ExecState*);
 static EncodedJSValue JSC_HOST_CALL functionJSCStack(ExecState*);
 static EncodedJSValue JSC_HOST_CALL functionGC(ExecState*);
 #ifndef NDEBUG
@@ -191,6 +192,7 @@ class GlobalObject : public JSGlobalObject {
     Base::finishCreation(globalData);
 
     addFunction(globalData, "debug", functionDebug, 1);
+    addFunction(globalData, "describe", functionDescribe, 1);
     addFunction(globalData, "print", functionPrint, 1);
     addFunction(globalData, "quit", functionQuit, 0);
     addFunction(globalData, "gc", functionGC, 0);
@@ -315,6 +317,11 @@ EncodedJSValue JSC_HOST_CALL functionDumpCallFrame(ExecState* exec) {
 EncodedJSValue JSC_HOST_CALL functionDebug(ExecState* exec) {
   fprintf(stderr, "--> %s\n",
           exec->argument(0).toString(exec)->value(exec).utf8().data());
+  return JSValue::encode(jsUndefined());
+}
+
+EncodedJSValue JSC_HOST_CALL functionDescribe(ExecState* exec) {
+  fprintf(stderr, "--> %s\n", exec->argument(0).description());
   return JSValue::encode(jsUndefined());
 }
 

@@ -179,10 +179,11 @@ void JIT::compileGetDirectOffset(RegisterID base,
     Jump isInline =
         branch32(LessThan, offset, TrustedImm32(inlineStorageCapacity));
     loadPtr(Address(base, JSObject::offsetOfOutOfLineStorage()), scratch);
+    neg32(offset);
     Jump done = jump();
     isInline.link(this);
-    addPtr(TrustedImm32(JSObject::offsetOfInlineStorage() +
-                        inlineStorageCapacity * sizeof(EncodedJSValue)),
+    addPtr(TrustedImm32(JSObject::offsetOfInlineStorage() -
+                        (inlineStorageCapacity - 2) * sizeof(EncodedJSValue)),
            base, scratch);
     done.link(this);
   } else {
@@ -193,10 +194,12 @@ void JIT::compileGetDirectOffset(RegisterID base,
     isOutOfLine.link(this);
 #endif
     loadPtr(Address(base, JSObject::offsetOfOutOfLineStorage()), scratch);
+    neg32(offset);
   }
-  loadPtr(BaseIndex(
-              scratch, offset, ScalePtr,
-              -inlineStorageCapacity * static_cast<ptrdiff_t>(sizeof(JSValue))),
+  signExtend32ToPtr(offset, offset);
+  loadPtr(BaseIndex(scratch, offset, ScalePtr,
+                    (inlineStorageCapacity - 2) *
+                        static_cast<ptrdiff_t>(sizeof(JSValue))),
           result);
 }
 

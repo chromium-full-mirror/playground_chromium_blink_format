@@ -984,8 +984,8 @@ NEVER_INLINE void JITThunks::tryCacheGetByID(CallFrame* callFrame,
     stubInfo->initGetByIdSelf(callFrame->globalData(),
                               codeBlock->ownerExecutable(), structure);
     if ((slot.cachedPropertyType() != PropertySlot::Value) ||
-        ((slot.cachedOffset() * sizeof(JSValue)) >
-         (unsigned)MacroAssembler::MaximumCompactPtrAlignedAddressOffset))
+        !MacroAssembler::isCompactPtrAlignedAddressOffset(
+            offsetRelativeToPatchedStorage(slot.cachedOffset())))
       ctiPatchCallByReturnAddress(codeBlock, returnAddress,
                                   FunctionPtr(cti_op_get_by_id_self_fail));
     else

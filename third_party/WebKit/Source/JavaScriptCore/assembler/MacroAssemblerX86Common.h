@@ -48,7 +48,9 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
   typedef X86Assembler::FPRegisterID FPRegisterID;
   typedef X86Assembler::XMMRegisterID XMMRegisterID;
 
-  static const int MaximumCompactPtrAlignedAddressOffset = 127;
+  static bool isCompactPtrAlignedAddressOffset(ptrdiff_t value) {
+    return value >= -128 && value <= 127;
+  }
 
   enum RelationalCondition {
     Equal = X86Assembler::ConditionE,
@@ -455,8 +457,7 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
 
   static void repatchCompact(CodeLocationDataLabelCompact dataLabelCompact,
                              int32_t value) {
-    ASSERT(value >= 0);
-    ASSERT(value < MaximumCompactPtrAlignedAddressOffset);
+    ASSERT(isCompactPtrAlignedAddressOffset(value));
     AssemblerType_T::repatchCompact(dataLabelCompact.dataLocation(), value);
   }
 

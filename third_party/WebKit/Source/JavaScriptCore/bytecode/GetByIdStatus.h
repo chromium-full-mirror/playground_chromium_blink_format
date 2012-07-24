@@ -50,7 +50,7 @@ class GetByIdStatus {
   GetByIdStatus(State state,
                 bool wasSeenInJIT,
                 const StructureSet& structureSet = StructureSet(),
-                size_t offset = invalidOffset,
+                PropertyOffset offset = invalidOffset,
                 JSValue specificValue = JSValue(),
                 Vector<Structure*> chain = Vector<Structure*>())
       : m_state(state),
@@ -59,7 +59,7 @@ class GetByIdStatus {
         m_specificValue(specificValue),
         m_offset(offset),
         m_wasSeenInJIT(wasSeenInJIT) {
-    ASSERT((state == Simple) == (offset != notFound));
+    ASSERT((state == Simple) == (offset != invalidOffset));
   }
 
   static GetByIdStatus computeFor(CodeBlock*,
