@@ -295,9 +295,8 @@ class FormKeyGenerator {
   FormKeyGenerator() {}
 
   typedef HashMap<HTMLFormElement*, AtomicString> FormToKeyMap;
-  typedef HashMap<String, unsigned> FormSignatureToNextIndexMap;
   FormToKeyMap m_formToKeyMap;
-  FormSignatureToNextIndexMap m_formSignatureToNextIndexMap;
+  HashSet<AtomicString> m_existingKeys;
 };
 
 static inline void recordFormStructure(const HTMLFormElement& form,
@@ -324,8 +323,9 @@ static inline void recordFormStructure(const HTMLFormElement& form,
   builder.append("]");
 }
 
-static inline String formSignature(const HTMLFormElement& form) {
-  KURL actionURL = form.getURLAttribute(actionAttr);
+static inline AtomicString createKey(HTMLFormElement* form, unsigned index) {
+  ASSERT(form);
+  KURL actionURL = form->getURLAttribute(actionAttr);
   // Remove the query part because it might contain volatile parameters such
   // as a session key.
   actionURL.setQuery(String());
@@ -333,8 +333,11 @@ static inline String formSignature(const HTMLFormElement& form) {
   if (!actionURL.isEmpty())
     builder.append(actionURL.string());
 
-  recordFormStructure(form, builder);
-  return builder.toString();
+  recordFormStructure(*form, builder);
+
+  builder.append(" #");
+  builder.append(String::number(index));
+  return builder.toAtomicString();
 }
 
 AtomicString FormKeyGenerator::formKey(
@@ -348,19 +351,13 @@ AtomicString FormKeyGenerator::formKey(
   if (it != m_formToKeyMap.end())
     return it->second;
 
-  String signature = formSignature(*form);
-  ASSERT(!signature.isNull());
-  FormSignatureToNextIndexMap::AddResult result =
-      m_formSignatureToNextIndexMap.add(signature, 0);
-  unsigned nextIndex = result.iterator->second++;
-
-  StringBuilder builder;
-  builder.append(signature);
-  builder.append(" #");
-  builder.append(String::number(nextIndex));
-  AtomicString formKey = builder.toAtomicString();
-  m_formToKeyMap.add(form, formKey);
-  return formKey;
+  AtomicString candidateKey;
+  unsigned index = 0;
+  do {
+    candidateKey = createKey(form, index++);
+  } while (!m_existingKeys.add(candidateKey).isNewEntry);
+  m_formToKeyMap.add(form, candidateKey);
+  return candidateKey;
 }
 
 void FormKeyGenerator::willDeleteForm(HTMLFormElement* form) {
@@ -370,6 +367,7 @@ void FormKeyGenerator::willDeleteForm(HTMLFormElement* form) {
   FormToKeyMap::iterator it = m_formToKeyMap.find(form);
   if (it == m_formToKeyMap.end())
     return;
+  m_existingKeys.remove(it->second);
   m_formToKeyMap.remove(it);
 }
 
