@@ -127,9 +127,9 @@ class HTMLFormattingElementList {
   // These functions enforce the "Noah's Ark" condition, which removes redundant
   // mis-nested elements.
   void tryToEnsureNoahsArkConditionQuickly(
-      Element*,
-      Vector<Element*>& remainingCandiates);
-  void ensureNoahsArkCondition(Element*);
+      HTMLStackItem*,
+      Vector<HTMLStackItem*>& remainingCandiates);
+  void ensureNoahsArkCondition(HTMLStackItem*);
 
   Vector<Entry> m_entries;
 };
