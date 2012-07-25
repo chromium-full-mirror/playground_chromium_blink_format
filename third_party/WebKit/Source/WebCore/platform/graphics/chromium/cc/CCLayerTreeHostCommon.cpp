@@ -194,21 +194,9 @@ static IntRect calculateVisibleContentRect(LayerType* layer) {
   if (targetSurfaceRect.isEmpty() || layer->contentBounds().isEmpty())
     return IntRect();
 
-  // Note carefully these are aliases
-  const IntSize& bounds = layer->bounds();
-  const IntSize& contentBounds = layer->contentBounds();
-
-  const IntRect layerBoundRect = IntRect(IntPoint(), contentBounds);
-  WebTransformationMatrix transform = layer->drawTransform();
-
-  transform.scaleNonUniform(
-      bounds.width() / static_cast<double>(contentBounds.width()),
-      bounds.height() / static_cast<double>(contentBounds.height()));
-  transform.translate(-contentBounds.width() / 2.0,
-                      -contentBounds.height() / 2.0);
-
+  const IntRect contentRect = IntRect(IntPoint(), layer->contentBounds());
   IntRect visibleContentRect = CCLayerTreeHostCommon::calculateVisibleRect(
-      targetSurfaceRect, layerBoundRect, transform);
+      targetSurfaceRect, contentRect, layer->drawTransform());
   return visibleContentRect;
 }
 
@@ -525,6 +513,8 @@ static void calculateDrawTransformsInternal(
   //        layer's center)
   //        Tr[anchor2center] is the translation offset from the anchor point
   //        and the center of the layer
+  //        S[content2layer] is the ratio of a layer's contentBounds() to its
+  //        bounds().
   //
   //    Some shortcuts and substitutions are used in the code to reduce matrix
   //    multiplications:
@@ -556,12 +546,12 @@ static void calculateDrawTransformsInternal(
   //
   // The draw transform for the layer is:
   //        M[draw] = M[parent] * Tr[origin] * compositeLayerTransform *
-  //        Tr[origin2center]
+  //        S[content2layer]
   //                = M[parent] * Tr[layer->position()] * M[layer] *
-  //                Tr[anchor2center]
+  //                Tr[anchor2origin] * S[content2layer]
   //
   //        Interpreting the math left-to-right, this transforms from the
-  //        layer's render surface to the center of the layer.
+  //        layer's render surface to the origin of the layer in content space.
   //
   // The screen space transform is:
   //        M[screenspace] = M[root] * Tr[origin] * compositeLayerTransform
@@ -569,7 +559,8 @@ static void calculateDrawTransformsInternal(
   //                       Tr[origin2anchor].inverse()
   //
   //        Interpreting the math left-to-right, this transforms from the root
-  //        layer space to the local layer's origin.
+  //        render surface's content space to the local layer's origin in layer
+  //        space.
   //
   // The transform hierarchy that is passed on to children (i.e. the child's
   // parentMatrix) is:
@@ -597,28 +588,18 @@ static void calculateDrawTransformsInternal(
   //
   // We will denote a scale by contents scale S[contentsScale]
   //
-  // The render surface origin transform to its target surface origin is:
-  //        M[surfaceOrigin] = M[owningLayer->Draw] * S[contentsScale].inverse()
-  //        * Tr[origin2centerInScreenSpace].inverse()
+  // The render surface origin/draw transform to its target surface origin is:
+  //        M[surfaceOrigin] = M[owningLayer->Draw]
   //
   // The render surface origin transform to its the root (screen space) origin
   // is:
   //        M[surface2root] =  M[owningLayer->screenspace] *
   //        S[contentsScale].inverse()
   //
-  // The replica draw transform is:
-  //        M[replicaDraw] = M[surfaceOrigin] * S[contentsScale] *
-  //        Tr[replica->position() + replica->anchor()] * Tr[replica] *
-  //        Tr[anchor2center] * S[contentsScale].inverse()
-  //                       = M[owningLayer->draw] * Tr[origin2center].inverse()
-  //                       * S[contentsScale] * Tr[replica->position() +
-  //                       replica->anchor()] * Tr[replica] *
-  //                       Tr[anchor2clippedCenter] * S[contentsScale].inverse()
-  //
-  // The replica origin transform to its target surface origin is:
+  // The replica origin/draw transform to its target surface origin is:
   //        M[replicaOrigin] = S[contentsScale] * M[surfaceOrigin] *
   //        Tr[replica->position() + replica->anchor()] * Tr[replica] *
-  //        Tr[origin2anchor].inverse() * S[contentsScale].invers()
+  //        Tr[origin2anchor].inverse() * S[contentsScale].inverse()
   //
   // The replica origin transform to the root (screen space) origin is:
   //        M[replica2root] = M[surface2root] * Tr[replica->position()] *
@@ -664,10 +645,6 @@ static void calculateDrawTransformsInternal(
   layerLocalTransform.translate3d(centerOffsetX, centerOffsetY,
                                   -layer->anchorPointZ());
 
-  // The combinedTransform that gets computed below is effectively the layer's
-  // drawTransform, unless
-  // the layer itself creates a renderSurface. In that case, the renderSurface
-  // re-parents the transforms.
   WebTransformationMatrix combinedTransform = parentMatrix;
   combinedTransform.multiply(layerLocalTransform);
 
@@ -679,6 +656,39 @@ static void calculateDrawTransformsInternal(
     combinedTransform = currentScrollCompensationMatrix * combinedTransform;
   }
 
+  // The drawTransform that gets computed below is effectively the layer's
+  // drawTransform, unless
+  // the layer itself creates a renderSurface. In that case, the renderSurface
+  // re-parents the transforms.
+  WebTransformationMatrix drawTransform = combinedTransform;
+  if (!layer->contentBounds().isEmpty() && !layer->bounds().isEmpty()) {
+    // M[draw] = M[parent] * LT * Tr[anchor2center] * Tr[center2anchor]
+    drawTransform.translate(-layer->bounds().width() / 2.0,
+                            -layer->bounds().height() / 2.0);
+    // M[draw] = M[parent] * LT * Tr[anchor2origin] * S[content2layer]
+    drawTransform.scaleNonUniform(
+        layer->bounds().width() /
+            static_cast<double>(layer->contentBounds().width()),
+        layer->bounds().height() /
+            static_cast<double>(layer->contentBounds().height()));
+  }
+
+  // layerScreenSpaceTransform represents the transform between root layer's
+  // "screen space" and local layer space.
+  WebTransformationMatrix layerScreenSpaceTransform = fullHierarchyMatrix;
+  layerScreenSpaceTransform.multiply(drawTransform);
+  // The draw transform operates on content space rects. This needs to be
+  // converted to transform layer space rects.
+  // FIXME: Make layer screen space transforms operate on content space rects.
+  if (!layer->contentBounds().isEmpty() && !layer->bounds().isEmpty()) {
+    layerScreenSpaceTransform.scaleNonUniform(
+        layer->contentBounds().width() /
+            static_cast<double>(layer->bounds().width()),
+        layer->contentBounds().height() /
+            static_cast<double>(layer->bounds().height()));
+  }
+  layer->setScreenSpaceTransform(layerScreenSpaceTransform);
+
   bool animatingTransformToTarget = layer->transformIsAnimating();
   bool animatingTransformToScreen = animatingTransformToTarget;
   if (layer->parent()) {
@@ -688,17 +698,14 @@ static void calculateDrawTransformsInternal(
   }
 
   float contentsScale = layer->contentsScale();
-
-  FloatRect layerRect(-0.5 * layer->bounds().width(),
-                      -0.5 * layer->bounds().height(), layer->bounds().width(),
-                      layer->bounds().height());
-  IntRect transformedLayerRect;
+  FloatRect contentRect(FloatPoint(), layer->contentBounds());
 
   // fullHierarchyMatrix is the matrix that transforms objects between screen
   // space (except projection matrix) and the most recent RenderSurface's space.
   // nextHierarchyMatrix will only change if this layer uses a new
   // RenderSurface, otherwise remains the same.
   WebTransformationMatrix nextHierarchyMatrix = fullHierarchyMatrix;
+  WebTransformationMatrix sublayerMatrix;
 
   if (subtreeShouldRenderToSeparateSurface(
           layer, isScaleOrTranslation(combinedTransform))) {
@@ -715,13 +722,24 @@ static void calculateDrawTransformsInternal(
     renderSurface->clearLayerList();
 
     // The origin of the new surface is the upper left corner of the layer.
-    WebTransformationMatrix drawTransform;
-    drawTransform.scale(contentsScale);
-    drawTransform.translate3d(0.5 * bounds.width(), 0.5 * bounds.height(), 0);
-    layer->setDrawTransform(drawTransform);
+    renderSurface->setOriginTransform(drawTransform);
+    renderSurface->setDrawTransform(drawTransform);
+    WebTransformationMatrix layerDrawTransform;
+    layerDrawTransform.scale(contentsScale);
+    if (!layer->contentBounds().isEmpty() && !layer->bounds().isEmpty()) {
+      layerDrawTransform.scaleNonUniform(
+          layer->bounds().width() /
+              static_cast<double>(layer->contentBounds().width()),
+          layer->bounds().height() /
+              static_cast<double>(layer->contentBounds().height()));
+    }
+    layer->setDrawTransform(layerDrawTransform);
 
-    transformedLayerRect = IntRect(0, 0, contentsScale * bounds.width(),
-                                   contentsScale * bounds.height());
+    // The sublayer matrix transforms centered layer rects into target
+    // surface content space.
+    sublayerMatrix.makeIdentity();
+    sublayerMatrix.scale(contentsScale);
+    sublayerMatrix.translate(0.5 * bounds.width(), 0.5 * bounds.height());
 
     // The opacity value is moved from the layer to its surface, so that the
     // entire subtree properly inherits opacity.
@@ -729,25 +747,6 @@ static void calculateDrawTransformsInternal(
     renderSurface->setDrawOpacityIsAnimating(drawOpacityIsAnimating);
     layer->setDrawOpacity(1);
     layer->setDrawOpacityIsAnimating(false);
-
-    WebTransformationMatrix surfaceOriginTransform = combinedTransform;
-    // The surfaceOriginTransform transforms points in the surface's content
-    // space
-    // to its parent's content space. Distances in these spaces are both in
-    // physical
-    // pixels, so we need to 'undo' the scale by contentsScale. Ultimately, the
-    // transform should map (0, 0) to contentsScale * position, and preserve
-    // distances.
-    // Note, the following two lines are not equivalent to translating by
-    // (bounds.width(),
-    // bounds.height). The effect on m41 and m42 would be identical, but the
-    // scale
-    // affects the entire matrix. We need to scale these other entries to avoid
-    // double scaling; we must remain in physical pixels.
-    surfaceOriginTransform.scale(1 / contentsScale);
-    surfaceOriginTransform.translate3d(-0.5 * transformedLayerRect.width(),
-                                       -0.5 * transformedLayerRect.height(), 0);
-    renderSurface->setOriginTransform(surfaceOriginTransform);
 
     renderSurface->setTargetSurfaceTransformsAreAnimating(
         animatingTransformToTarget);
@@ -759,7 +758,7 @@ static void calculateDrawTransformsInternal(
 
     // Update the aggregate hierarchy matrix to include the transform of the
     // newly created RenderSurface.
-    nextHierarchyMatrix.multiply(surfaceOriginTransform);
+    nextHierarchyMatrix.multiply(renderSurface->originTransform());
 
     // The new renderSurface here will correctly clip the entire subtree. So, we
     // do
@@ -784,11 +783,10 @@ static void calculateDrawTransformsInternal(
 
     renderSurfaceLayerList.append(layer);
   } else {
-    layer->setDrawTransform(combinedTransform);
+    layer->setDrawTransform(drawTransform);
     layer->setDrawTransformIsAnimating(animatingTransformToTarget);
     layer->setScreenSpaceTransformIsAnimating(animatingTransformToScreen);
-    transformedLayerRect = enclosingIntRect(
-        CCMathUtil::mapClippedRect(layer->drawTransform(), layerRect));
+    sublayerMatrix = combinedTransform;
 
     layer->setDrawOpacity(drawOpacity);
     layer->setDrawOpacityIsAnimating(drawOpacityIsAnimating);
@@ -822,26 +820,17 @@ static void calculateDrawTransformsInternal(
     }
   }
 
+  IntRect rectInTargetSpace = enclosingIntRect(
+      CCMathUtil::mapClippedRect(layer->drawTransform(), contentRect));
+
   if (layerClipsSubtree(layer)) {
     subtreeShouldBeClipped = true;
     if (ancestorClipsSubtree && !layer->renderSurface()) {
       clipRectForSubtree = clipRectFromAncestor;
-      clipRectForSubtree.intersect(transformedLayerRect);
+      clipRectForSubtree.intersect(rectInTargetSpace);
     } else
-      clipRectForSubtree = transformedLayerRect;
+      clipRectForSubtree = rectInTargetSpace;
   }
-
-  // Note that at this point, layer->drawTransform() is not necessarily the same
-  // as local variable drawTransform.
-  // layerScreenSpaceTransform represents the transform between root layer's
-  // "screen space" and local layer space.
-  WebTransformationMatrix layerScreenSpaceTransform = nextHierarchyMatrix;
-  layerScreenSpaceTransform.multiply(layer->drawTransform());
-  layerScreenSpaceTransform.translate3d(-0.5 * bounds.width(),
-                                        -0.5 * bounds.height(), 0);
-  layer->setScreenSpaceTransform(layerScreenSpaceTransform);
-
-  WebTransformationMatrix sublayerMatrix = layer->drawTransform();
 
   // Flatten to 2D if the layer doesn't preserve 3D.
   if (!layer->preserves3D()) {
@@ -901,13 +890,13 @@ static void calculateDrawTransformsInternal(
   IntRect localDrawableContentRectOfSubtree =
       accumulatedDrawableContentRectOfChildren;
   if (layer->drawsContent())
-    localDrawableContentRectOfSubtree.unite(transformedLayerRect);
+    localDrawableContentRectOfSubtree.unite(rectInTargetSpace);
   if (subtreeShouldBeClipped)
     localDrawableContentRectOfSubtree.intersect(clipRectForSubtree);
 
   // Compute the layer's drawable content rect (the rect is in targetSurface
   // space)
-  IntRect drawableContentRectOfLayer = transformedLayerRect;
+  IntRect drawableContentRectOfLayer = rectInTargetSpace;
   if (subtreeShouldBeClipped)
     drawableContentRectOfLayer.intersect(clipRectForSubtree);
   layer->setDrawableContentRect(drawableContentRectOfLayer);
@@ -926,9 +915,6 @@ static void calculateDrawTransformsInternal(
     else
       renderSurface->setClipRect(IntRect());
 
-    // Restrict the RenderSurface size to the portion that's visible.
-    FloatSize centerOffsetDueToClipping;
-
     // Don't clip if the layer is reflected as the reflection shouldn't be
     // clipped. If the layer is animating, then the surface's transform to
     // its target is not known on the main thread, and we should not use it
@@ -942,8 +928,6 @@ static void calculateDrawTransformsInternal(
             renderSurface->originTransform());
         clippedContentRect.intersect(surfaceClipRect);
       }
-      FloatPoint clippedSurfaceCenter = FloatRect(clippedContentRect).center();
-      centerOffsetDueToClipping = clippedSurfaceCenter - surfaceCenter;
     }
 
     // The RenderSurface backing texture cannot exceed the maximum supported
@@ -958,16 +942,9 @@ static void calculateDrawTransformsInternal(
 
     renderSurface->setContentRect(clippedContentRect);
 
-    // Adjust the origin of the transform to be the center of the render
-    // surface.
-    WebTransformationMatrix drawTransform = renderSurface->originTransform();
-    drawTransform.translate3d(
-        surfaceCenter.x() + centerOffsetDueToClipping.width(),
-        surfaceCenter.y() + centerOffsetDueToClipping.height(), 0);
-    renderSurface->setDrawTransform(drawTransform);
-
     WebTransformationMatrix screenSpaceTransform =
         layer->screenSpaceTransform();
+    // FIXME: These should be consistent.
     // The layer's screen space transform operates on layer rects, but the
     // surfaces
     // screen space transform operates on surface rects, which are in physical
@@ -977,29 +954,6 @@ static void calculateDrawTransformsInternal(
     renderSurface->setScreenSpaceTransform(screenSpaceTransform);
 
     if (layer->replicaLayer()) {
-      // Compute the transformation matrix used to draw the surface's replica to
-      // the target surface.
-      WebTransformationMatrix replicaDrawTransform =
-          renderSurface->originTransform();
-
-      replicaDrawTransform.scale(contentsScale);
-      replicaDrawTransform.translate(
-          layer->replicaLayer()->position().x() +
-              layer->replicaLayer()->anchorPoint().x() * bounds.width(),
-          layer->replicaLayer()->position().y() +
-              layer->replicaLayer()->anchorPoint().y() * bounds.height());
-      replicaDrawTransform.multiply(layer->replicaLayer()->transform());
-      FloatPoint layerSpaceSurfaceCenter = surfaceCenter;
-      layerSpaceSurfaceCenter.scale(1 / contentsScale, 1 / contentsScale);
-      replicaDrawTransform.translate(
-          layerSpaceSurfaceCenter.x() -
-              layer->replicaLayer()->anchorPoint().x() * bounds.width(),
-          layerSpaceSurfaceCenter.y() -
-              layer->replicaLayer()->anchorPoint().y() * bounds.height());
-      replicaDrawTransform.scale(1 / contentsScale);
-
-      renderSurface->setReplicaDrawTransform(replicaDrawTransform);
-
       WebTransformationMatrix surfaceOriginToReplicaOriginTransform;
       surfaceOriginToReplicaOriginTransform.scale(contentsScale);
       surfaceOriginToReplicaOriginTransform.translate(
@@ -1020,6 +974,7 @@ static void calculateDrawTransformsInternal(
           layer->renderSurface()->originTransform() *
           surfaceOriginToReplicaOriginTransform;
       renderSurface->setReplicaOriginTransform(replicaOriginTransform);
+      renderSurface->setReplicaDrawTransform(replicaOriginTransform);
 
       // Compute the replica's "screenSpaceTransform" that maps from the
       // replica's origin space to the screen's origin space.

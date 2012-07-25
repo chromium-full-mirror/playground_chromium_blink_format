@@ -224,23 +224,20 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
                                FloatPoint(0, 0), IntSize(100, 100), false);
   executeCalculateDrawTransformsAndVisibility(layer.get());
   WebTransformationMatrix expectedDrawTransform = identityMatrix;
-  expectedDrawTransform.translate(50, 50);
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedDrawTransform,
                                   layer->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix,
                                   layer->screenSpaceTransform());
 
-  // Case 2: setting the bounds of the layer should result in a draw transform
-  // that translates to half the width and height.
-  //         The screen-space transform should remain as the identity, because
-  //         it does not deal with transforming to/from the center of the layer.
+  // Case 2: Setting the bounds of the layer should not affect either the draw
+  // transform or the screenspace transform.
   WebTransformationMatrix translationToCenter;
   translationToCenter.translate(5, 6);
   setLayerPropertiesForTesting(layer.get(), identityMatrix, identityMatrix,
                                FloatPoint(0, 0), FloatPoint(0, 0),
                                IntSize(10, 12), false);
   executeCalculateDrawTransformsAndVisibility(layer.get());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(translationToCenter, layer->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix, layer->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix,
                                   layer->screenSpaceTransform());
 
@@ -250,7 +247,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
                                FloatPoint(0.25, 0.25), FloatPoint(0, 0),
                                IntSize(10, 12), false);
   executeCalculateDrawTransformsAndVisibility(layer.get());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(translationToCenter, layer->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix, layer->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix,
                                   layer->screenSpaceTransform());
 
@@ -262,8 +259,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
                                FloatPoint(0.25, 0.25), FloatPoint(0, 1.2),
                                IntSize(10, 12), false);
   executeCalculateDrawTransformsAndVisibility(layer.get());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(positionTransform * translationToCenter,
-                                  layer->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(positionTransform, layer->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(positionTransform,
                                   layer->screenSpaceTransform());
 
@@ -277,8 +273,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
                                FloatPoint(0, 0), FloatPoint(0, 0),
                                IntSize(10, 12), false);
   executeCalculateDrawTransformsAndVisibility(layer.get());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(layerTransform * translationToCenter,
-                                  layer->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(layerTransform, layer->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(layerTransform,
                                   layer->screenSpaceTransform());
 
@@ -291,8 +286,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
                                FloatPoint(0.5, 0), FloatPoint(0, 0),
                                IntSize(10, 12), false);
   executeCalculateDrawTransformsAndVisibility(layer.get());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedResult * translationToCenter,
-                                  layer->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedResult, layer->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedResult,
                                   layer->screenSpaceTransform());
 
@@ -306,8 +300,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleLayer) {
                                FloatPoint(0.5, 0), FloatPoint(0, 1.2),
                                IntSize(10, 12), false);
   executeCalculateDrawTransformsAndVisibility(layer.get());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedResult * translationToCenter,
-                                  layer->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedResult, layer->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedResult,
                                   layer->screenSpaceTransform());
 }
@@ -322,10 +315,6 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
   child->addChild(grandChild);
 
   // Case 1: parent's anchorPoint should not affect child or grandChild.
-  WebTransformationMatrix childTranslationToCenter,
-      grandChildTranslationToCenter;
-  childTranslationToCenter.translate(8, 9);
-  grandChildTranslationToCenter.translate(38, 39);
   setLayerPropertiesForTesting(parent.get(), identityMatrix, identityMatrix,
                                FloatPoint(0.25, 0.25), FloatPoint(0, 0),
                                IntSize(10, 12), false);
@@ -336,12 +325,10 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
                                FloatPoint(0, 0), FloatPoint(0, 0),
                                IntSize(76, 78), false);
   executeCalculateDrawTransformsAndVisibility(parent.get());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(childTranslationToCenter,
-                                  child->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix, child->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix,
                                   child->screenSpaceTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(grandChildTranslationToCenter,
-                                  grandChild->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix, grandChild->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix,
                                   grandChild->screenSpaceTransform());
 
@@ -358,14 +345,12 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
                                FloatPoint(0, 0), FloatPoint(0, 0),
                                IntSize(76, 78), false);
   executeCalculateDrawTransformsAndVisibility(parent.get());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(
-      parentPositionTransform * childTranslationToCenter,
-      child->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(parentPositionTransform,
+                                  child->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(parentPositionTransform,
                                   child->screenSpaceTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(
-      parentPositionTransform * grandChildTranslationToCenter,
-      grandChild->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(parentPositionTransform,
+                                  grandChild->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(parentPositionTransform,
                                   grandChild->screenSpaceTransform());
 
@@ -387,14 +372,12 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
                                FloatPoint(0, 0), FloatPoint(0, 0),
                                IntSize(76, 78), false);
   executeCalculateDrawTransformsAndVisibility(parent.get());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(
-      parentCompositeTransform * childTranslationToCenter,
-      child->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(parentCompositeTransform,
+                                  child->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(parentCompositeTransform,
                                   child->screenSpaceTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(
-      parentCompositeTransform * grandChildTranslationToCenter,
-      grandChild->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(parentCompositeTransform,
+                                  grandChild->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(parentCompositeTransform,
                                   grandChild->screenSpaceTransform());
 
@@ -426,14 +409,12 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
                                FloatPoint(0, 0), FloatPoint(0, 0),
                                IntSize(76, 78), false);
   executeCalculateDrawTransformsAndVisibility(parent.get());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(
-      parentCompositeTransform * childTranslationToCenter,
-      child->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(parentCompositeTransform,
+                                  child->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(parentCompositeTransform,
                                   child->screenSpaceTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(
-      flattenedCompositeTransform * grandChildTranslationToCenter,
-      grandChild->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(flattenedCompositeTransform,
+                                  grandChild->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(flattenedCompositeTransform,
                                   grandChild->screenSpaceTransform());
 
@@ -450,14 +431,12 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSimpleHierarchy) {
                                FloatPoint(0, 0), FloatPoint(0, 0),
                                IntSize(76, 78), false);
   executeCalculateDrawTransformsAndVisibility(parent.get());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(
-      parentCompositeTransform * childTranslationToCenter,
-      child->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(parentCompositeTransform,
+                                  child->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(parentCompositeTransform,
                                   child->screenSpaceTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(
-      parentCompositeTransform * grandChildTranslationToCenter,
-      grandChild->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(parentCompositeTransform,
+                                  grandChild->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(parentCompositeTransform,
                                   grandChild->screenSpaceTransform());
 }
@@ -488,11 +467,6 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleRenderSurface) {
       parentTranslationToAnchor.inverse() * parentTranslationToCenter *
       parentSublayerMatrix * parentTranslationToCenter.inverse();
 
-  WebTransformationMatrix childTranslationToCenter;
-  childTranslationToCenter.translate(8, 9);
-  WebTransformationMatrix grandChildTranslationToCenter;
-  grandChildTranslationToCenter.translate(4, 5);
-
   // Child's render surface should not exist yet.
   ASSERT_FALSE(child->renderSurface());
 
@@ -511,11 +485,9 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleRenderSurface) {
   ASSERT_TRUE(child->renderSurface());
   ASSERT_EQ(child, child->renderTarget());
 
-  // The child layer's draw transform should refer to its new render surface;
-  // they only differ by a translation to center.
+  // The child layer's draw transform should refer to its new render surface.
   // The screen-space transform, however, should still refer to the root.
-  EXPECT_TRANSFORMATION_MATRIX_EQ(childTranslationToCenter,
-                                  child->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix, child->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(parentCompositeTransform,
                                   child->screenSpaceTransform());
 
@@ -525,10 +497,8 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleRenderSurface) {
 
   // Because the grandChild is the only drawable content, the child's
   // renderSurface will tighten its bounds to the grandChild.
-  // Therefore, the draw transform will have a translation of half-width,
-  // half-height of the grandChild's bounds.
   EXPECT_TRANSFORMATION_MATRIX_EQ(
-      parentCompositeTransform * grandChildTranslationToCenter,
+      parentCompositeTransform,
       child->renderTarget()->renderSurface()->drawTransform());
 
   // The screen space is the same as the target since the child surface draws
@@ -571,6 +541,7 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClip) {
   root->setAnchorPoint(FloatPoint(0, 0));
   root->setPosition(FloatPoint(rootRect.x(), rootRect.y()));
   root->setBounds(IntSize(rootRect.width(), rootRect.height()));
+  root->setContentBounds(root->bounds());
   root->setDrawsContent(true);
   root->renderSurface()->setContentRect(
       IntRect(IntPoint(), IntSize(rootRect.width(), rootRect.height())));
@@ -579,12 +550,14 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClip) {
   child->setPosition(FloatPoint(childRect.x(), childRect.y()));
   child->setOpacity(0.5);
   child->setBounds(IntSize(childRect.width(), childRect.height()));
+  child->setContentBounds(child->bounds());
   child->setDrawsContent(true);
 
   grandChild->setAnchorPoint(FloatPoint(0, 0));
   grandChild->setPosition(IntPoint(grandChildRect.x(), grandChildRect.y()));
   grandChild->setBounds(
       IntSize(grandChildRect.width(), grandChildRect.height()));
+  grandChild->setContentBounds(grandChild->bounds());
   grandChild->setDrawsContent(true);
 
   CCLayerImpl* childPtr = child.get();
@@ -778,6 +751,7 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClipAndSpaceTransform) {
   root->setAnchorPoint(FloatPoint(0, 0));
   root->setPosition(FloatPoint(rootRect.x(), rootRect.y()));
   root->setBounds(IntSize(rootRect.width(), rootRect.height()));
+  root->setContentBounds(root->bounds());
   root->setDrawsContent(true);
   root->renderSurface()->setContentRect(
       IntRect(IntPoint(), IntSize(rootRect.width(), rootRect.height())));
@@ -786,6 +760,7 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClipAndSpaceTransform) {
   child->setPosition(FloatPoint(childRect.x(), childRect.y()));
   child->setOpacity(0.5);
   child->setBounds(IntSize(childRect.width(), childRect.height()));
+  child->setContentBounds(child->bounds());
   child->setDrawsContent(true);
 
   grandChild->setAnchorPoint(FloatPoint(0, 0));
@@ -793,6 +768,7 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClipAndSpaceTransform) {
   grandChild->setOpacity(0.5);
   grandChild->setBounds(
       IntSize(grandChildRect.width(), grandChildRect.height()));
+  grandChild->setContentBounds(grandChild->bounds());
   grandChild->setDrawsContent(true);
 
   grandChild2->setAnchorPoint(FloatPoint(0, 0));
@@ -800,6 +776,7 @@ TEST(CCLayerTreeHostCommonTest, scissorRectWithClipAndSpaceTransform) {
   grandChild2->setOpacity(0.5);
   grandChild2->setBounds(
       IntSize(grandChildRect.width(), grandChildRect.height()));
+  grandChild2->setContentBounds(grandChild2->bounds());
   grandChild2->setDrawsContent(true);
 
   CCLayerImpl* childPtr = child.get();
@@ -1115,6 +1092,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForRenderSurfaceHierarchy) {
       translationToCenter * sublayerTransform * translationToCenter.inverse();
   WebTransformationMatrix R = A * translationToAnchor * replicaLayerTransform *
                               translationToAnchor.inverse();
+  WebTransformationMatrix identityMatrix;
 
   setLayerPropertiesForTesting(parent.get(), layerTransform, sublayerTransform,
                                FloatPoint(0.25, 0), FloatPoint(0, 0),
@@ -1186,25 +1164,21 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForRenderSurfaceHierarchy) {
   //  ancestor render surface
   //  but screen space transforms are described with respect to the root.
   //
-  EXPECT_TRANSFORMATION_MATRIX_EQ(A * translationToCenter,
-                                  parent->drawTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(A * B * A * translationToCenter,
-                                  childOfRoot->drawTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(A * B * A * B * A * translationToCenter,
+  EXPECT_TRANSFORMATION_MATRIX_EQ(A, parent->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(A * B * A, childOfRoot->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(A * B * A * B * A,
                                   grandChildOfRoot->drawTransform());
 
-  EXPECT_TRANSFORMATION_MATRIX_EQ(translationToCenter,
+  EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix,
                                   renderSurface1->drawTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(B * A * translationToCenter,
-                                  childOfRS1->drawTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(B * A * B * A * translationToCenter,
+  EXPECT_TRANSFORMATION_MATRIX_EQ(B * A, childOfRS1->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(B * A * B * A,
                                   grandChildOfRS1->drawTransform());
 
-  EXPECT_TRANSFORMATION_MATRIX_EQ(translationToCenter,
+  EXPECT_TRANSFORMATION_MATRIX_EQ(identityMatrix,
                                   renderSurface2->drawTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(B * A * translationToCenter,
-                                  childOfRS2->drawTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(B * A * B * A * translationToCenter,
+  EXPECT_TRANSFORMATION_MATRIX_EQ(B * A, childOfRS2->drawTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(B * A * B * A,
                                   grandChildOfRS2->drawTransform());
 
   // Verify layer screen-space transforms
@@ -1417,11 +1391,7 @@ TEST(CCLayerTreeHostCommonTest,
   child->setScrollDelta(IntSize(0, 0));
   executeCalculateDrawTransformsAndVisibility(root.get());
 
-  // The expected drawTransforms without any scroll should still include a
-  // translation to the center of the layer (i.e. translation by 50, 50).
   WebTransformationMatrix expectedChildTransform;
-  expectedChildTransform.translate(50, 50);
-
   WebTransformationMatrix expectedGrandChildTransform = expectedChildTransform;
 
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
@@ -1436,7 +1406,7 @@ TEST(CCLayerTreeHostCommonTest,
   // Here the child is affected by scrollDelta, but the fixed position
   // grandChild should not be affected.
   expectedChildTransform.makeIdentity();
-  expectedChildTransform.translate(40, 40);
+  expectedChildTransform.translate(-10, -10);
 
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
@@ -1480,11 +1450,8 @@ TEST(
   child->setScrollDelta(IntSize(0, 0));
   executeCalculateDrawTransformsAndVisibility(root.get());
 
-  // The expected drawTransforms without any scroll should still include a
-  // translation to the center of the layer (i.e. translation by 50, 50).
   WebTransformationMatrix expectedChildTransform;
   expectedChildTransform.multiply(nonUniformScale);
-  expectedChildTransform.translate(50, 50);
 
   WebTransformationMatrix expectedGrandChildTransform = expectedChildTransform;
 
@@ -1502,7 +1469,6 @@ TEST(
   expectedChildTransform.makeIdentity();
   expectedChildTransform.translate(-10, -20);  // scrollDelta
   expectedChildTransform.multiply(nonUniformScale);
-  expectedChildTransform.translate(50, 50);
 
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
@@ -1531,10 +1497,8 @@ TEST(CCLayerTreeHostCommonTest,
   executeCalculateDrawTransformsAndVisibility(root.get());
 
   WebTransformationMatrix expectedChildTransform;
-  expectedChildTransform.translate(50, 50);
-
   WebTransformationMatrix expectedGrandChildTransform;
-  expectedGrandChildTransform.translate(58, 56);
+  expectedGrandChildTransform.translate(8, 6);
 
   WebTransformationMatrix expectedGreatGrandChildTransform =
       expectedGrandChildTransform;
@@ -1553,9 +1517,9 @@ TEST(CCLayerTreeHostCommonTest,
   // Here the child and grandChild are affected by scrollDelta, but the fixed
   // position greatGrandChild should not be affected.
   expectedChildTransform.makeIdentity();
-  expectedChildTransform.translate(40, 40);
+  expectedChildTransform.translate(-10, -10);
   expectedGrandChildTransform.makeIdentity();
-  expectedGrandChildTransform.translate(48, 46);
+  expectedGrandChildTransform.translate(-2, -4);
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGrandChildTransform,
@@ -1597,7 +1561,6 @@ TEST(
 
   WebTransformationMatrix expectedChildTransform;
   expectedChildTransform.multiply(rotationAboutZ);
-  expectedChildTransform.translate(50, 50);
 
   WebTransformationMatrix expectedGrandChildTransform;
   expectedGrandChildTransform.multiply(
@@ -1607,10 +1570,6 @@ TEST(
                                                 // layer's local transform.
   expectedGrandChildTransform.multiply(
       rotationAboutZ);  // grandChild's local transform
-  expectedGrandChildTransform.translate(50, 50);  // translation because of
-                                                  // half-width half-height
-                                                  // occurs after layer's local
-                                                  // transform
 
   WebTransformationMatrix expectedGreatGrandChildTransform =
       expectedGrandChildTransform;
@@ -1631,7 +1590,6 @@ TEST(
   expectedChildTransform.makeIdentity();
   expectedChildTransform.translate(-10, -20);  // scrollDelta
   expectedChildTransform.multiply(rotationAboutZ);
-  expectedChildTransform.translate(50, 50);
 
   expectedGrandChildTransform.makeIdentity();
   expectedGrandChildTransform.translate(
@@ -1643,10 +1601,6 @@ TEST(
                                                 // layer's local transform.
   expectedGrandChildTransform.multiply(
       rotationAboutZ);  // grandChild's local transform
-  expectedGrandChildTransform.translate(50, 50);  // translation because of
-                                                  // half-width half-height
-                                                  // occurs after layer's local
-                                                  // transform
 
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
@@ -1694,7 +1648,6 @@ TEST(CCLayerTreeHostCommonTest,
 
   WebTransformationMatrix expectedChildTransform;
   expectedChildTransform.multiply(rotationAboutZ);
-  expectedChildTransform.translate(50, 50);
 
   WebTransformationMatrix expectedGrandChildTransform;
   expectedGrandChildTransform.multiply(
@@ -1704,10 +1657,6 @@ TEST(CCLayerTreeHostCommonTest,
                                                 // layer's local transform.
   expectedGrandChildTransform.multiply(
       rotationAboutZ);  // grandChild's local transform
-  expectedGrandChildTransform.translate(50, 50);  // translation because of
-                                                  // half-width half-height
-                                                  // occurs after layer's local
-                                                  // transform
 
   WebTransformationMatrix expectedGreatGrandChildTransform =
       expectedGrandChildTransform;
@@ -1729,7 +1678,6 @@ TEST(CCLayerTreeHostCommonTest,
   expectedChildTransform.makeIdentity();
   expectedChildTransform.translate(-10, 0);  // scrollDelta
   expectedChildTransform.multiply(rotationAboutZ);
-  expectedChildTransform.translate(50, 50);
 
   expectedGrandChildTransform.makeIdentity();
   expectedGrandChildTransform.translate(-10,
@@ -1742,10 +1690,6 @@ TEST(CCLayerTreeHostCommonTest,
                                                  // layer's local transform.
   expectedGrandChildTransform.multiply(
       rotationAboutZ);  // grandChild's local transform
-  expectedGrandChildTransform.translate(50, 50);  // translation because of
-                                                  // half-width half-height
-                                                  // occurs after layer's local
-                                                  // transform
 
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
@@ -1787,14 +1731,11 @@ TEST(
   executeCalculateDrawTransformsAndVisibility(root.get());
 
   WebTransformationMatrix expectedChildTransform;
-  expectedChildTransform.translate(50, 50);
   WebTransformationMatrix expectedSurfaceOriginTransform;
   expectedSurfaceOriginTransform.translate(8, 6);
   expectedSurfaceOriginTransform.multiply(rotationAboutZ);
   WebTransformationMatrix expectedGrandChildTransform;
-  expectedGrandChildTransform.translate(50, 50);
   WebTransformationMatrix expectedGreatGrandChildTransform;
-  expectedGreatGrandChildTransform.translate(50, 50);
   ASSERT_TRUE(grandChild->renderSurface());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
@@ -1824,7 +1765,6 @@ TEST(
   // transform explicitly contains the translation that cancels out the scroll.
   expectedChildTransform.makeIdentity();
   expectedChildTransform.translate(-10, -30);  // scrollDelta
-  expectedChildTransform.translate(50, 50);
 
   expectedSurfaceOriginTransform.makeIdentity();
   expectedSurfaceOriginTransform.translate(-10, -30);  // scrollDelta
@@ -1842,7 +1782,6 @@ TEST(
       10, 30);  // explicit canceling out the scrollDelta that gets embedded in
                 // the fixed position layer's surface.
   expectedGreatGrandChildTransform.multiply(rotationAboutZ);
-  expectedGreatGrandChildTransform.translate(50, 50);
 
   ASSERT_TRUE(grandChild->renderSurface());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
@@ -1912,24 +1851,20 @@ TEST(
   executeCalculateDrawTransformsAndVisibility(root.get());
 
   WebTransformationMatrix expectedChildTransform;
-  expectedChildTransform.translate(50, 50);
 
   WebTransformationMatrix expectedGrandChildSurfaceOriginTransform;
   expectedGrandChildSurfaceOriginTransform.translate(8, 6);
   expectedGrandChildSurfaceOriginTransform.multiply(rotationAboutZ);
 
   WebTransformationMatrix expectedGrandChildTransform;
-  expectedGrandChildTransform.translate(50, 50);
 
   WebTransformationMatrix expectedGreatGrandChildSurfaceOriginTransform;
   expectedGreatGrandChildSurfaceOriginTransform.translate(40, 60);
   expectedGreatGrandChildSurfaceOriginTransform.multiply(rotationAboutZ);
 
   WebTransformationMatrix expectedGreatGrandChildTransform;
-  expectedGreatGrandChildTransform.translate(50, 50);
 
   WebTransformationMatrix expectedFixedPositionChildTransform;
-  expectedFixedPositionChildTransform.translate(50, 50);
 
   ASSERT_TRUE(grandChild->renderSurface());
   ASSERT_TRUE(greatGrandChild->renderSurface());
@@ -1954,7 +1889,6 @@ TEST(
 
   expectedChildTransform.makeIdentity();
   expectedChildTransform.translate(-10, -30);  // scrollDelta
-  expectedChildTransform.translate(50, 50);
 
   expectedGrandChildSurfaceOriginTransform.makeIdentity();
   expectedGrandChildSurfaceOriginTransform.translate(-10, -30);  // scrollDelta
@@ -1990,7 +1924,6 @@ TEST(
       10, 30);  // explicit canceling out the scrollDelta that gets embedded in
                 // the fixed position layer's surface.
   expectedFixedPositionChildTransform.multiply(compoundOriginTransform);
-  expectedFixedPositionChildTransform.translate(50, 50);
 
   ASSERT_TRUE(grandChild->renderSurface());
   ASSERT_TRUE(greatGrandChild->renderSurface());
@@ -2034,14 +1967,10 @@ TEST(
   child->setScrollDelta(IntSize(0, 0));
   executeCalculateDrawTransformsAndVisibility(root.get());
 
-  // The expected draw transforms without any scroll should still include a
-  // translation to the center of the layer (i.e. translation by 50, 50).
   WebTransformationMatrix expectedSurfaceOriginTransform;
   expectedSurfaceOriginTransform.translate(0, 0);
   WebTransformationMatrix expectedChildTransform;
-  expectedChildTransform.translate(50, 50);
   WebTransformationMatrix expectedGrandChildTransform;
-  expectedGrandChildTransform.translate(50, 50);
   ASSERT_TRUE(child->renderSurface());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedSurfaceOriginTransform,
                                   child->renderSurface()->originTransform());
@@ -2062,7 +1991,8 @@ TEST(
   expectedSurfaceOriginTransform.makeIdentity();
   expectedSurfaceOriginTransform.translate(-10, -10);
   expectedGrandChildTransform.makeIdentity();
-  expectedGrandChildTransform.translate(60, 60);
+  expectedGrandChildTransform.translate(10, 10);
+
   ASSERT_TRUE(child->renderSurface());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedSurfaceOriginTransform,
                                   child->renderSurface()->originTransform());
@@ -2097,12 +2027,8 @@ TEST(
   child->setScrollDelta(IntSize(0, 0));
   executeCalculateDrawTransformsAndVisibility(root.get());
 
-  // The expected draw transforms without any scroll should still include a
-  // translation to the center of the layer (i.e. translation by 50, 50).
   WebTransformationMatrix expectedChildTransform;
-  expectedChildTransform.translate(50, 50);
   WebTransformationMatrix expectedGrandChildTransform;
-  expectedGrandChildTransform.translate(50, 50);
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGrandChildTransform,
@@ -2115,7 +2041,7 @@ TEST(
   // Here the child is affected by scrollDelta, but the fixed position
   // grandChild should not be affected.
   expectedChildTransform.makeIdentity();
-  expectedChildTransform.translate(40, 40);
+  expectedChildTransform.translate(-10, -10);
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGrandChildTransform,
@@ -2146,15 +2072,11 @@ TEST(CCLayerTreeHostCommonTest,
   root->setScrollDelta(IntSize(0, 0));
   executeCalculateDrawTransformsAndVisibility(root.get());
 
-  // The expected draw transforms without any scroll should still include a
-  // translation to the center of the layer (i.e. translation by 50, 50).
   WebTransformationMatrix expectedChildTransform;
   expectedChildTransform.multiply(rotationByZ);
-  expectedChildTransform.translate(50, 50);
 
   WebTransformationMatrix expectedGrandChildTransform;
   expectedGrandChildTransform.multiply(rotationByZ);
-  expectedGrandChildTransform.translate(50, 50);
 
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
@@ -2170,7 +2092,6 @@ TEST(CCLayerTreeHostCommonTest,
   expectedChildTransform.makeIdentity();
   expectedChildTransform.translate(-10, -10);  // the scrollDelta
   expectedChildTransform.multiply(rotationByZ);
-  expectedChildTransform.translate(50, 50);
 
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
@@ -4575,22 +4496,16 @@ TEST(CCLayerTreeHostCommonTest, verifyLayerTransformsInHighDPI) {
   expectedParentScreenSpaceTransform.setM22(deviceScaleFactor);
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedParentScreenSpaceTransform,
                                   parent->screenSpaceTransform());
-
-  WebTransformationMatrix expectedParentDrawTransform =
-      expectedParentScreenSpaceTransform;
-  expectedParentDrawTransform.translate(0.5 * parent->bounds().width(),
-                                        0.5 * parent->bounds().height());
+  WebTransformationMatrix expectedParentDrawTransform;
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedParentDrawTransform,
                                   parent->drawTransform());
 
   // Verify results of transformed parent rects
   IntRect parentBounds(IntPoint(), parent->bounds());
-  IntRect centeredParentBounds = parentBounds;
-  centeredParentBounds.move(-parentBounds.width() * 0.5,
-                            -parentBounds.height() * 0.5);
+  IntRect parentContentBounds(IntPoint(), parent->contentBounds());
 
   FloatRect parentDrawRect = CCMathUtil::mapClippedRect(
-      parent->drawTransform(), FloatRect(centeredParentBounds));
+      parent->drawTransform(), FloatRect(parentContentBounds));
   FloatRect parentScreenSpaceRect = CCMathUtil::mapClippedRect(
       parent->screenSpaceTransform(), FloatRect(parentBounds));
 
@@ -4608,21 +4523,19 @@ TEST(CCLayerTreeHostCommonTest, verifyLayerTransformsInHighDPI) {
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildScreenSpaceTransform,
                                   child->screenSpaceTransform());
 
-  WebTransformationMatrix expectedChildDrawTransform =
-      expectedChildScreenSpaceTransform;
-  expectedChildDrawTransform.translate(0.5 * child->bounds().width(),
-                                       0.5 * child->bounds().height());
+  WebTransformationMatrix expectedChildDrawTransform;
+  expectedChildDrawTransform.translate(
+      deviceScaleFactor * child->position().x(),
+      deviceScaleFactor * child->position().y());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildDrawTransform,
                                   child->drawTransform());
 
   // Verify results of transformed child rects
   IntRect childBounds(IntPoint(), child->bounds());
-  IntRect centeredChildBounds = childBounds;
-  centeredChildBounds.move(-childBounds.width() * 0.5,
-                           -childBounds.height() * 0.5);
+  IntRect childContentBounds(IntPoint(), child->contentBounds());
 
   FloatRect childDrawRect = CCMathUtil::mapClippedRect(
-      child->drawTransform(), FloatRect(centeredChildBounds));
+      child->drawTransform(), FloatRect(childContentBounds));
   FloatRect childScreenSpaceRect = CCMathUtil::mapClippedRect(
       child->screenSpaceTransform(), FloatRect(childBounds));
 
@@ -4633,8 +4546,13 @@ TEST(CCLayerTreeHostCommonTest, verifyLayerTransformsInHighDPI) {
   EXPECT_FLOAT_RECT_EQ(expectedChildDrawRect, childScreenSpaceRect);
 
   // Verify childNoScale transforms
-  EXPECT_TRANSFORMATION_MATRIX_EQ(child->drawTransform(),
-                                  childNoScale->drawTransform());
+  WebTransformationMatrix expectedChildNoScaleTransform =
+      child->drawTransform();
+  // drawTransform transforms on content rects. The child's content rect
+  // incorporates device scale, but the childNoScale does not; add it here.
+  expectedChildNoScaleTransform.scale(deviceScaleFactor);
+  EXPECT_TRANSFORMATION_MATRIX_EQ(childNoScale->drawTransform(),
+                                  expectedChildNoScaleTransform);
   EXPECT_TRANSFORMATION_MATRIX_EQ(child->screenSpaceTransform(),
                                   childNoScale->screenSpaceTransform());
 }
@@ -4703,22 +4621,14 @@ TEST(CCLayerTreeHostCommonTest, verifyRenderSurfaceTransformsInHighDPI) {
   WebTransformationMatrix expectedParentScreenSpaceTransform;
   expectedParentScreenSpaceTransform.setM11(deviceScaleFactor);
   expectedParentScreenSpaceTransform.setM22(deviceScaleFactor);
-  WebTransformationMatrix expectedParentDrawTransform =
-      expectedParentScreenSpaceTransform;
-  expectedParentDrawTransform.translate(0.5 * parent->bounds().width(),
-                                        0.5 * parent->bounds().height());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedParentDrawTransform,
-                                  parent->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedParentScreenSpaceTransform,
                                   parent->screenSpaceTransform());
 
+  WebTransformationMatrix expectedParentDrawTransform;
+  EXPECT_TRANSFORMATION_MATRIX_EQ(parent->drawTransform(),
+                                  expectedParentDrawTransform);
+
   WebTransformationMatrix expectedDrawTransform;
-  expectedDrawTransform.setM11(deviceScaleFactor);
-  expectedDrawTransform.setM22(deviceScaleFactor);
-  expectedDrawTransform.setM41(0.5 * deviceScaleFactor *
-                               child->bounds().width());
-  expectedDrawTransform.setM42(0.5 * deviceScaleFactor *
-                               child->bounds().height());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedDrawTransform,
                                   child->drawTransform());
 
@@ -4730,6 +4640,8 @@ TEST(CCLayerTreeHostCommonTest, verifyRenderSurfaceTransformsInHighDPI) {
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedScreenSpaceTransform,
                                   child->screenSpaceTransform());
 
+  WebTransformationMatrix expectedDuplicateChildDrawTransform =
+      child->drawTransform();
   EXPECT_TRANSFORMATION_MATRIX_EQ(child->drawTransform(),
                                   duplicateChildNonOwner->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(
@@ -4741,10 +4653,8 @@ TEST(CCLayerTreeHostCommonTest, verifyRenderSurfaceTransformsInHighDPI) {
 
   WebTransformationMatrix expectedRenderSurfaceDrawTransform;
   expectedRenderSurfaceDrawTransform.translate(
-      deviceScaleFactor *
-          (child->position().x() + 0.5 * child->bounds().width()),
-      deviceScaleFactor *
-          (child->position().y() + 0.5 * child->bounds().height()));
+      deviceScaleFactor * child->position().x(),
+      deviceScaleFactor * child->position().y());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedRenderSurfaceDrawTransform,
                                   child->renderSurface()->drawTransform());
 
@@ -4763,8 +4673,8 @@ TEST(CCLayerTreeHostCommonTest, verifyRenderSurfaceTransformsInHighDPI) {
 
   WebTransformationMatrix expectedReplicaDrawTransform;
   expectedReplicaDrawTransform.setM22(-1);
-  expectedReplicaDrawTransform.setM41(13.5);
-  expectedReplicaDrawTransform.setM42(-1.5);
+  expectedReplicaDrawTransform.setM41(6);
+  expectedReplicaDrawTransform.setM42(6);
   EXPECT_TRANSFORMATION_MATRIX_EQ(
       expectedReplicaDrawTransform,
       child->renderSurface()->replicaDrawTransform());

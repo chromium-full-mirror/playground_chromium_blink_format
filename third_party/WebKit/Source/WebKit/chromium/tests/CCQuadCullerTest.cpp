@@ -69,7 +69,7 @@ typedef CCLayerIterator<CCLayerImpl,
 
 static PassOwnPtr<CCTiledLayerImpl> makeLayer(
     CCTiledLayerImpl* parent,
-    const WebTransformationMatrix& originTransform,
+    const WebTransformationMatrix& drawTransform,
     const IntRect& layerRect,
     float opacity,
     bool opaque,
@@ -81,10 +81,8 @@ static PassOwnPtr<CCTiledLayerImpl> makeLayer(
   tiler->setBounds(layerRect.size());
   layer->setTilingData(*tiler);
   layer->setSkipsDraw(false);
-  WebTransformationMatrix drawTransform = originTransform;
-  drawTransform.translate(0.5 * layerRect.width(), 0.5 * layerRect.height());
   layer->setDrawTransform(drawTransform);
-  layer->setScreenSpaceTransform(originTransform);
+  layer->setScreenSpaceTransform(drawTransform);
   layer->setVisibleContentRect(layerRect);
   layer->setDrawOpacity(opacity);
   layer->setOpaque(opaque);

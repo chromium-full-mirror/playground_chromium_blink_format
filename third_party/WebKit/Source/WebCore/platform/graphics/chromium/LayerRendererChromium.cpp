@@ -715,13 +715,16 @@ void LayerRendererChromium::drawRenderPassQuad(
   if (!contentsTexture || !contentsTexture->id())
     return;
 
-  WebTransformationMatrix renderTransform = quad->drawTransform();
-  // Apply a scaling factor to size the quad from 1x1 to its intended size.
-  renderTransform.scale3d(quad->quadRect().width(), quad->quadRect().height(),
-                          1);
+  WebTransformationMatrix renderMatrix = quad->quadTransform();
+  renderMatrix.translate(
+      0.5 * quad->quadRect().width() + quad->quadRect().x(),
+      0.5 * quad->quadRect().height() + quad->quadRect().y());
+  WebTransformationMatrix deviceMatrix = renderMatrix;
+  deviceMatrix.scaleNonUniform(quad->quadRect().width(),
+                               quad->quadRect().height());
   WebTransformationMatrix contentsDeviceTransform =
       WebTransformationMatrix(windowMatrix() * projectionMatrix() *
-                              renderTransform)
+                              deviceMatrix)
           .to2dTransform();
 
   // Can only draw surface if device matrix is invertible.
@@ -753,7 +756,7 @@ void LayerRendererChromium::drawRenderPassQuad(
     CCScopedLockResourceForRead lock(m_resourceProvider,
                                      backgroundTexture->id());
     copyTextureToFramebuffer(lock.textureId(), quad->quadRect().size(),
-                             quad->drawTransform());
+                             renderMatrix);
   }
 
   bool clipped = false;
@@ -852,7 +855,7 @@ void LayerRendererChromium::drawRenderPassQuad(
       contentsDeviceTransform.inverse(), deviceLayerEdges.floatQuad(), clipped);
   ASSERT(!clipped);
 
-  drawTexturedQuad(quad->drawTransform(), quad->quadRect().width(),
+  drawTexturedQuad(renderMatrix, quad->quadRect().width(),
                    quad->quadRect().height(), quad->opacity(), surfaceQuad,
                    shaderMatrixLocation, shaderAlphaLocation,
                    shaderQuadLocation);
