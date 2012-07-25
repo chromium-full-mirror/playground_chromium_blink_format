@@ -574,13 +574,23 @@ void V8Proxy::resetIsolatedWorlds() {
   m_isolatedWorldSecurityOrigins.clear();
 }
 
+void V8Proxy::hintForGCIfNecessary() {
+  V8BindingPerIsolateData* data = V8BindingPerIsolateData::current();
+  if (data->isLowMemoryNotificationHint()) {
+    data->clearLowMemoryNotificationHint();
+    v8::V8::LowMemoryNotification();
+  }
+}
+
 void V8Proxy::clearForClose() {
   resetIsolatedWorlds();
+  hintForGCIfNecessary();
   windowShell()->clearForClose();
 }
 
 void V8Proxy::clearForNavigation() {
   resetIsolatedWorlds();
+  hintForGCIfNecessary();
   windowShell()->clearForNavigation();
 }
 
