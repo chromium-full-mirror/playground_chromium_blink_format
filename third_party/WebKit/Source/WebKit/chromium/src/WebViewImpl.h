@@ -177,6 +177,7 @@ class WebViewImpl : public WebView,
   virtual void didChangeWindowResizerRect();
   virtual void instrumentBeginFrame();
   virtual void instrumentCancelFrame();
+  virtual void renderingStats(WebRenderingStats&) const;
 
   // WebView methods:
   virtual void initializeMainFrame(WebFrameClient*);
@@ -295,7 +296,6 @@ class WebViewImpl : public WebView,
 #endif
   virtual void transferActiveWheelFlingAnimation(
       const WebActiveWheelFlingParameters&);
-  virtual void renderingStats(WebRenderingStats&) const;
   virtual WebViewBenchmarkSupport* benchmarkSupport();
 
   // WebLayerTreeViewClient
