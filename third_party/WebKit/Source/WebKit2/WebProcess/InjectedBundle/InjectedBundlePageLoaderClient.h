@@ -47,7 +47,7 @@ class InjectedBundleBackForwardListItem;
 class WebPage;
 class WebFrame;
 #if ENABLE(WEB_INTENTS)
-class WebIntentData;
+class InjectedBundleIntentRequest;
 #endif
 #if ENABLE(WEB_INTENTS_TAG)
 class WebIntentServiceInfo;
@@ -103,7 +103,7 @@ class InjectedBundlePageLoaderClient
 #if ENABLE(WEB_INTENTS)
   void didReceiveIntentForFrame(WebPage*,
                                 WebFrame*,
-                                WebIntentData*,
+                                InjectedBundleIntentRequest*,
                                 RefPtr<APIObject>& userData);
 #endif
 #if ENABLE(WEB_INTENTS_TAG)

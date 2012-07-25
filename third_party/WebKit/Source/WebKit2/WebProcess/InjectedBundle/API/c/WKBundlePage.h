@@ -220,7 +220,7 @@ typedef bool (*WKBundlePageShouldForceUniversalAccessFromLocalURLCallback)(
 typedef void (*WKBundlePageDidReceiveIntentForFrameCallback)(
     WKBundlePageRef page,
     WKBundleFrameRef frame,
-    WKIntentDataRef intent,
+    WKBundleIntentRequestRef intentRequest,
     WKTypeRef* userData,
     const void* clientInfo);
 typedef void (*WKBundlePageRegisterIntentServiceForFrameCallback)(

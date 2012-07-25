@@ -50,6 +50,7 @@
 #endif
 
 #if ENABLE(WEB_INTENTS)
+#include <WebKit2/WKBundleIntentRequest.h>
 #include <WebKit2/WKIntentData.h>
 #endif
 #if ENABLE(WEB_INTENTS_TAG)
@@ -451,24 +452,32 @@ void InjectedBundlePage::didFinishProgress(WKBundlePageRef,
       ->didFinishProgress();
 }
 
-void InjectedBundlePage::didReceiveIntentForFrame(WKBundlePageRef page,
-                                                  WKBundleFrameRef frame,
-                                                  WKIntentDataRef intent,
-                                                  WKTypeRef* userData,
-                                                  const void* clientInfo) {
+void InjectedBundlePage::didReceiveIntentForFrame(
+    WKBundlePageRef page,
+    WKBundleFrameRef frame,
+    WKBundleIntentRequestRef intentRequest,
+    WKTypeRef* userData,
+    const void* clientInfo) {
 #if ENABLE(WEB_INTENTS)
+  static_cast<InjectedBundlePage*>(const_cast<void*>(clientInfo))
+      ->m_currentIntentRequest = intentRequest;
+  WKRetainPtr<WKIntentDataRef> intent(
+      AdoptWK, WKBundleIntentRequestCopyIntentData(intentRequest));
+
   InjectedBundle::shared().stringBuilder()->append(
       "Received Web Intent: action=");
-  WKRetainPtr<WKStringRef> wkAction(AdoptWK, WKIntentDataCopyAction(intent));
+  WKRetainPtr<WKStringRef> wkAction(AdoptWK,
+                                    WKIntentDataCopyAction(intent.get()));
   InjectedBundle::shared().stringBuilder()->append(toWTFString(wkAction.get()));
   InjectedBundle::shared().stringBuilder()->append(" type=");
-  WKRetainPtr<WKStringRef> wkType(AdoptWK, WKIntentDataCopyType(intent));
+  WKRetainPtr<WKStringRef> wkType(AdoptWK, WKIntentDataCopyType(intent.get()));
   InjectedBundle::shared().stringBuilder()->append(toWTFString(wkType.get()));
   InjectedBundle::shared().stringBuilder()->append("\n");
 
   // FIXME: Print number of ports when exposed in WebKit2
 
-  WKRetainPtr<WKURLRef> wkServiceUrl(AdoptWK, WKIntentDataCopyService(intent));
+  WKRetainPtr<WKURLRef> wkServiceUrl(AdoptWK,
+                                     WKIntentDataCopyService(intent.get()));
   if (wkServiceUrl) {
     WKRetainPtr<WKStringRef> wkService(AdoptWK,
                                        WKURLCopyString(wkServiceUrl.get()));
@@ -482,7 +491,7 @@ void InjectedBundlePage::didReceiveIntentForFrame(WKBundlePageRef page,
   }
 
   WKRetainPtr<WKDictionaryRef> wkExtras(AdoptWK,
-                                        WKIntentDataCopyExtras(intent));
+                                        WKIntentDataCopyExtras(intent.get()));
   WKRetainPtr<WKArrayRef> wkExtraKeys(AdoptWK,
                                       WKDictionaryCopyKeys(wkExtras.get()));
   const size_t numExtraKeys = WKArrayGetSize(wkExtraKeys.get());
@@ -498,8 +507,8 @@ void InjectedBundlePage::didReceiveIntentForFrame(WKBundlePageRef page,
     InjectedBundle::shared().stringBuilder()->append("\n");
   }
 
-  WKRetainPtr<WKArrayRef> wkSuggestions(AdoptWK,
-                                        WKIntentDataCopySuggestions(intent));
+  WKRetainPtr<WKArrayRef> wkSuggestions(
+      AdoptWK, WKIntentDataCopySuggestions(intent.get()));
   const size_t numSuggestions = WKArrayGetSize(wkSuggestions.get());
   for (size_t i = 0; i < numSuggestions; ++i) {
     WKStringRef wkSuggestion =
