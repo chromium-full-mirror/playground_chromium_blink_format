@@ -81,6 +81,7 @@ class InputHandler {
   void cut();
   void copy();
   void paste();
+  void selectAll();
 
   void cancelSelection();
 

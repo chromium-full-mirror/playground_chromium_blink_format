@@ -1278,6 +1278,10 @@ void InputHandler::paste() {
   executeTextEditCommand("Paste");
 }
 
+void InputHandler::selectAll() {
+  executeTextEditCommand("SelectAll");
+}
+
 void InputHandler::addAttributedTextMarker(int start,
                                            int end,
                                            const AttributeTextStyle& style) {
