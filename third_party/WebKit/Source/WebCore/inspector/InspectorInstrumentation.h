@@ -56,6 +56,7 @@ class Database;
 class Element;
 class EventContext;
 class DocumentLoader;
+class GeolocationPosition;
 class GraphicsContext;
 class HitTestResult;
 class InspectorCSSAgent;
@@ -409,6 +410,11 @@ class InspectorInstrumentation {
     return false;
   }
   static bool collectingHTMLParseErrors(Page*) { return false; }
+#endif
+
+#if ENABLE(GEOLOCATION)
+  static GeolocationPosition* overrideGeolocationPosition(Page*,
+                                                          GeolocationPosition*);
 #endif
 
  private:
@@ -765,6 +771,12 @@ class InspectorInstrumentation {
   static void cancelPauseOnNativeEvent(InstrumentingAgents*);
   static InspectorTimelineAgent* retrieveTimelineAgent(
       const InspectorInstrumentationCookie&);
+
+#if ENABLE(GEOLOCATION)
+  static GeolocationPosition* overrideGeolocationPositionImpl(
+      InstrumentingAgents*,
+      GeolocationPosition*);
+#endif
 
   static int s_frontendCounter;
 #endif
@@ -1928,6 +1940,21 @@ inline void InspectorInstrumentation::didFireAnimationFrame(
     didFireAnimationFrameImpl(cookie);
 #endif
 }
+
+#if ENABLE(GEOLOCATION)
+inline GeolocationPosition*
+InspectorInstrumentation::overrideGeolocationPosition(
+    Page* page,
+    GeolocationPosition* position) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(position);
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForPage(page))
+    return overrideGeolocationPositionImpl(instrumentingAgents, position);
+#endif
+  return position;
+}
+#endif
 
 #if ENABLE(INSPECTOR)
 inline bool InspectorInstrumentation::collectingHTMLParseErrors(Page* page) {
