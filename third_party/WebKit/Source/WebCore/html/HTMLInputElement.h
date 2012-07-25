@@ -254,6 +254,7 @@ class HTMLInputElement : public HTMLTextFormControlElement,
 
 #if ENABLE(DATALIST_ELEMENT)
   HTMLElement* list() const;
+  HTMLDataListElement* dataList() const;
   void listAttributeTargetChanged();
 #endif
 
@@ -395,7 +396,6 @@ class HTMLInputElement : public HTMLTextFormControlElement,
   virtual void subtreeHasChanged();
 
 #if ENABLE(DATALIST_ELEMENT)
-  HTMLDataListElement* dataList() const;
   void resetListAttributeTargetObserver();
 #endif
   void parseMaxLengthAttribute(const Attribute&);
