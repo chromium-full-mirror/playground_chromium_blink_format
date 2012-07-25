@@ -31,7 +31,10 @@
 
 #if ENABLE(MEDIA_STREAM)
 
+#include "ActiveDOMObject.h"
+#include "EventTarget.h"
 #include "MediaStreamDescriptor.h"
+#include "MediaStreamSource.h"
 #include "PlatformString.h"
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
@@ -41,9 +44,15 @@ namespace WebCore {
 
 class MediaStreamComponent;
 
-class MediaStreamTrack : public RefCounted<MediaStreamTrack> {
+class MediaStreamTrack : public RefCounted<MediaStreamTrack>,
+                         public ActiveDOMObject,
+                         public EventTarget,
+                         public MediaStreamSource::Observer {
  public:
-  static PassRefPtr<MediaStreamTrack> create(PassRefPtr<MediaStreamDescriptor>,
+  enum ReadyState { LIVE = 0, MUTED = 1, ENDED = 2 };
+
+  static PassRefPtr<MediaStreamTrack> create(ScriptExecutionContext*,
+                                             PassRefPtr<MediaStreamDescriptor>,
                                              MediaStreamComponent*);
   virtual ~MediaStreamTrack();
 
@@ -53,11 +62,40 @@ class MediaStreamTrack : public RefCounted<MediaStreamTrack> {
   bool enabled() const;
   void setEnabled(bool);
 
+  ReadyState readyState() const;
+
+  DEFINE_ATTRIBUTE_EVENT_LISTENER(mute);
+  DEFINE_ATTRIBUTE_EVENT_LISTENER(unmute);
+  DEFINE_ATTRIBUTE_EVENT_LISTENER(ended);
+
   MediaStreamComponent* component();
 
- private:
-  MediaStreamTrack(PassRefPtr<MediaStreamDescriptor>, MediaStreamComponent*);
+  // EventTarget
+  virtual const AtomicString& interfaceName() const OVERRIDE;
+  virtual ScriptExecutionContext* scriptExecutionContext() const OVERRIDE;
 
+  // ActiveDOMObject
+  virtual void stop() OVERRIDE;
+
+  using RefCounted<MediaStreamTrack>::ref;
+  using RefCounted<MediaStreamTrack>::deref;
+
+ private:
+  MediaStreamTrack(ScriptExecutionContext*,
+                   PassRefPtr<MediaStreamDescriptor>,
+                   MediaStreamComponent*);
+
+  // EventTarget
+  virtual EventTargetData* eventTargetData() OVERRIDE;
+  virtual EventTargetData* ensureEventTargetData() OVERRIDE;
+  virtual void refEventTarget() OVERRIDE { ref(); }
+  virtual void derefEventTarget() OVERRIDE { deref(); }
+  EventTargetData m_eventTargetData;
+
+  // MediaStreamSourceObserver
+  virtual void sourceChangedState() OVERRIDE;
+
+  bool m_stopped;
   RefPtr<MediaStreamDescriptor> m_streamDescriptor;
   RefPtr<MediaStreamComponent> m_component;
 };
