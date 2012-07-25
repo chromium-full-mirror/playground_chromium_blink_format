@@ -88,9 +88,10 @@ class FakeCCRendererClient : public CCRendererClient {
         m_memoryAllocationLimitBytes(
             CCPrioritizedTextureManager::defaultMemoryAllocationLimit()) {
     m_rootLayer->createRenderSurface();
-    m_rootRenderPass =
+    OwnPtr<CCRenderPass> rootRenderPass =
         CCRenderPass::create(m_rootLayer->renderSurface(), m_rootLayer->id());
-    m_renderPasses.append(m_rootRenderPass.get());
+    m_renderPassesInDrawOrder.append(rootRenderPass.get());
+    m_renderPasses.set(m_rootLayer->id(), rootRenderPass.release());
   }
 
   // CCRendererClient methods.
@@ -117,8 +118,11 @@ class FakeCCRendererClient : public CCRendererClient {
     return m_setFullRootLayerDamageCount;
   }
 
-  CCRenderPass* rootRenderPass() { return m_rootRenderPass.get(); }
-  const CCRenderPassList& renderPasses() { return m_renderPasses; }
+  CCRenderPass* rootRenderPass() { return m_renderPassesInDrawOrder.last(); }
+  const CCRenderPassList& renderPassesInDrawOrder() const {
+    return m_renderPassesInDrawOrder;
+  }
+  const CCRenderPassIdHashMap& renderPasses() const { return m_renderPasses; }
 
   size_t memoryAllocationLimitBytes() const {
     return m_memoryAllocationLimitBytes;
@@ -128,8 +132,8 @@ class FakeCCRendererClient : public CCRendererClient {
   int m_setFullRootLayerDamageCount;
   DebugScopedSetImplThread m_implThread;
   OwnPtr<CCLayerImpl> m_rootLayer;
-  OwnPtr<CCRenderPass> m_rootRenderPass;
-  CCRenderPassList m_renderPasses;
+  CCRenderPassList m_renderPassesInDrawOrder;
+  CCRenderPassIdHashMap m_renderPasses;
   size_t m_memoryAllocationLimitBytes;
 };
 
@@ -242,7 +246,8 @@ TEST_F(LayerRendererChromiumTest,
   EXPECT_EQ(1, m_mockClient.setFullRootLayerDamageCount());
 
   m_layerRendererChromium.setVisible(true);
-  m_layerRendererChromium.drawFrame(m_mockClient.renderPasses(), FloatRect());
+  m_layerRendererChromium.drawFrame(m_mockClient.renderPassesInDrawOrder(),
+                                    m_mockClient.renderPasses(), FloatRect());
   EXPECT_FALSE(m_layerRendererChromium.isFramebufferDiscarded());
 
   swapBuffers();
@@ -257,7 +262,8 @@ TEST_F(LayerRendererChromiumTest,
   EXPECT_EQ(1, m_mockClient.setFullRootLayerDamageCount());
 
   char pixels[4];
-  m_layerRendererChromium.drawFrame(m_mockClient.renderPasses(), FloatRect());
+  m_layerRendererChromium.drawFrame(m_mockClient.renderPassesInDrawOrder(),
+                                    m_mockClient.renderPasses(), FloatRect());
   EXPECT_FALSE(m_layerRendererChromium.isFramebufferDiscarded());
 
   m_layerRendererChromium.getFramebufferPixels(pixels, IntRect(0, 0, 1, 1));
@@ -524,7 +530,8 @@ TEST(LayerRendererChromiumTest2, opaqueBackground) {
 
   EXPECT_TRUE(layerRendererChromium.initialize());
 
-  layerRendererChromium.drawFrame(mockClient.renderPasses(), FloatRect());
+  layerRendererChromium.drawFrame(mockClient.renderPassesInDrawOrder(),
+                                  mockClient.renderPasses(), FloatRect());
 
 // On DEBUG builds, render passes with opaque background clear to blue to
 // easily see regions that were not drawn on the screen.
@@ -550,7 +557,8 @@ TEST(LayerRendererChromiumTest2, transparentBackground) {
 
   EXPECT_TRUE(layerRendererChromium.initialize());
 
-  layerRendererChromium.drawFrame(mockClient.renderPasses(), FloatRect());
+  layerRendererChromium.drawFrame(mockClient.renderPassesInDrawOrder(),
+                                  mockClient.renderPasses(), FloatRect());
 
   EXPECT_EQ(1, context->clearCount());
 }

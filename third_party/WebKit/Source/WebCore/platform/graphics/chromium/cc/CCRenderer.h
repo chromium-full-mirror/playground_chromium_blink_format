@@ -88,6 +88,7 @@ class CCRenderer {
   virtual bool haveCachedResourcesForRenderPassId(int) const { return false; }
 
   virtual void drawFrame(const CCRenderPassList&,
+                         const CCRenderPassIdHashMap&,
                          const FloatRect& rootScissorRect) = 0;
 
   // waits for rendering to finish

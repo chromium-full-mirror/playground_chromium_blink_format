@@ -89,6 +89,7 @@ class LayerRendererChromium
   virtual bool haveCachedResourcesForRenderPassId(int id) const OVERRIDE;
 
   virtual void drawFrame(const CCRenderPassList&,
+                         const CCRenderPassIdHashMap&,
                          const FloatRect& rootScissorRect) OVERRIDE;
 
   // waits for rendering to finish
@@ -148,7 +149,7 @@ class LayerRendererChromium
  private:
   static void toGLMatrix(float*, const WebKit::WebTransformationMatrix&);
 
-  void beginDrawingFrame(const CCRenderPass* rootRenderPass);
+  void beginDrawingFrame();
   void drawRenderPass(const CCRenderPass*,
                       const FloatRect& framebufferDamageRect);
   void finishDrawingFrame();
@@ -158,6 +159,7 @@ class LayerRendererChromium
   void drawDebugBorderQuad(const CCDebugBorderDrawQuad*);
   PassOwnPtr<CCScopedTexture> drawBackgroundFilters(
       const CCRenderPassDrawQuad*,
+      const WebKit::WebFilterOperations&,
       const WebKit::WebTransformationMatrix& deviceTransform);
   void drawRenderPassQuad(const CCRenderPassDrawQuad*);
   void drawSolidColorQuad(const CCSolidColorDrawQuad*);
@@ -324,6 +326,7 @@ class LayerRendererChromium
   WebKit::WebGraphicsContext3D* m_context;
 
   const CCRenderPass* m_defaultRenderPass;
+  const CCRenderPassIdHashMap* m_renderPassesById;
 
   bool m_isViewportChanged;
   bool m_isFramebufferDiscarded;
