@@ -40,9 +40,12 @@ class ContainerNode;
 
 class HTMLStackItem : public RefCounted<HTMLStackItem> {
  public:
-  // DocumentFragment case.
-  static PassRefPtr<HTMLStackItem> create(PassRefPtr<ContainerNode> node) {
-    return adoptRef(new HTMLStackItem(node));
+  enum ItemType { ItemForContextElement, ItemForDocumentFragmentNode };
+
+  // Used by document fragment node and context element.
+  static PassRefPtr<HTMLStackItem> create(PassRefPtr<ContainerNode> node,
+                                          ItemType type) {
+    return adoptRef(new HTMLStackItem(node, type));
   }
 
   // Used by HTMLElementStack and HTMLFormattingElementList.
@@ -72,14 +75,26 @@ class HTMLStackItem : public RefCounted<HTMLStackItem> {
   }
 
  private:
-  HTMLStackItem(PassRefPtr<ContainerNode> node)
-      : m_node(node), m_isDocumentFragmentNode(true) {
-    // Create a fake token for a document fragment node. This looks ugly but
-    // required for performance
-    // because we want to use m_token->name() in localName(), hasLocalName() and
-    // hasTagName() without
-    // checking m_isDocumentFragmentNode flag.
-    m_token = AtomicHTMLToken::create(HTMLTokenTypes::StartTag, nullAtom);
+  HTMLStackItem(PassRefPtr<ContainerNode> node, ItemType type) : m_node(node) {
+    switch (type) {
+      case ItemForDocumentFragmentNode:
+        // Create a fake token for a document fragment node. This looks ugly but
+        // required for performance
+        // because we want to use m_token->name() in localName(), hasLocalName()
+        // and hasTagName() without
+        // checking m_isDocumentFragmentNode flag.
+        m_token = AtomicHTMLToken::create(HTMLTokenTypes::StartTag, nullAtom);
+        m_isDocumentFragmentNode = true;
+        break;
+      case ItemForContextElement:
+        // Create a fake token for a context element for the same reason as
+        // above.
+        m_token = AtomicHTMLToken::create(HTMLTokenTypes::StartTag,
+                                          m_node->localName());
+        m_namespaceURI = m_node->namespaceURI();
+        m_isDocumentFragmentNode = false;
+        break;
+    }
   }
 
   HTMLStackItem(PassRefPtr<ContainerNode> node,
