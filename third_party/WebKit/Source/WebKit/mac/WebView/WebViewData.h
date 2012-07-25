@@ -137,7 +137,6 @@ class LayerFlushController : public WebCore::LayerFlushSchedulerClient {
   BOOL becomingFirstResponder;
   BOOL becomingFirstResponderFromOutside;
   BOOL usesPageCache;
-  BOOL catchesDelegateExceptions;
   BOOL cssAnimationsSuspended;
 
   NSColor* backgroundColor;
