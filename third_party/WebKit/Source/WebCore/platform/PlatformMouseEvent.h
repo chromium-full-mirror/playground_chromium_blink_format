@@ -115,8 +115,8 @@ class PlatformMouseEvent : public PlatformEvent {
   unsigned modifierFlags() const { return m_modifierFlags; }
 
 #if PLATFORM(GTK)
-  explicit PlatformMouseEvent(GdkEventButton*);
-  explicit PlatformMouseEvent(GdkEventMotion*);
+  PlatformMouseEvent(GdkEventButton*);
+  PlatformMouseEvent(GdkEventMotion*);
   void setClickCount(int count) { m_clickCount = count; }
 #endif
 

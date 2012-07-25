@@ -100,7 +100,7 @@ class ScrollAnimator {
   virtual bool isRubberBandInProgress() const { return false; }
 
  protected:
-  explicit ScrollAnimator(ScrollableArea*);
+  ScrollAnimator(ScrollableArea*);
 
   virtual void notifyPositionChanged();
 

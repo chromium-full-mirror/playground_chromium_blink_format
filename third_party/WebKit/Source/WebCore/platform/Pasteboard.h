@@ -83,7 +83,7 @@ class Pasteboard {
   void writeSelectionForTypes(const Vector<String>& pasteboardTypes,
                               bool canSmartCopyOrDelete,
                               Frame*);
-  explicit Pasteboard(const String& pasteboardName);
+  Pasteboard(const String& pasteboardName);
   static String getStringSelection(Frame*);
   static PassRefPtr<SharedBuffer> getDataSelection(
       Frame*,

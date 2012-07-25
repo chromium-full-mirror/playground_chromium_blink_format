@@ -110,7 +110,7 @@ class PODRedBlackTree {
   // isInitialized will return false in this case. initIfNeeded can be used
   // to init the structure. This constructor is usefull for creating
   // lazy initialized tree.
-  explicit PODRedBlackTree(UninitializedTreeEnum)
+  PODRedBlackTree(UninitializedTreeEnum)
       : m_root(0),
         m_needsFullOrderingComparisons(false)
 #ifndef NDEBUG

@@ -290,8 +290,8 @@ class ContextMenuItem {
   const Vector<ContextMenuItem>& subMenuItems() const { return m_subMenuItems; }
 #else
  public:
-  explicit ContextMenuItem(PlatformMenuItemDescription);
-  explicit ContextMenuItem(ContextMenu* subMenu = 0);
+  ContextMenuItem(PlatformMenuItemDescription);
+  ContextMenuItem(ContextMenu* subMenu = 0);
   ContextMenuItem(ContextMenuAction,
                   const String&,
                   bool enabled,
