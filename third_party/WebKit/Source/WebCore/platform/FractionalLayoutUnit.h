@@ -129,6 +129,12 @@ class FractionalLayoutUnit {
     return v;
   }
 
+  static FractionalLayoutUnit fromFloatRound(float value) {
+    if (value >= 0)
+      return FractionalLayoutUnit(value + epsilon() / 2.0f);
+    return FractionalLayoutUnit(value - epsilon() / 2.0f);
+  }
+
 #if ENABLE(SUBPIXEL_LAYOUT)
   int toInt() const { return m_value / kFixedPointDenominator; }
   float toFloat() const {
