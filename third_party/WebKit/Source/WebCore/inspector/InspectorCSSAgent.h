@@ -157,7 +157,7 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
                        RefPtr<TypeBuilder::CSS::CSSRule>& result);
   virtual void getSupportedCSSProperties(
       ErrorString*,
-      RefPtr<TypeBuilder::Array<String>>& result);
+      RefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSPropertyInfo>>& result);
   virtual void getNamedFlowCollection(
       ErrorString*,
       int nodeId,
