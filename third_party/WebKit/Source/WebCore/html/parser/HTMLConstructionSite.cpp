@@ -60,16 +60,17 @@ using namespace HTMLNames;
 
 namespace {
 
-bool hasImpliedEndTag(ContainerNode* node) {
-  return node->hasTagName(ddTag) || node->hasTagName(dtTag) ||
-         node->hasTagName(liTag) || node->hasTagName(optionTag) ||
-         node->hasTagName(optgroupTag) || node->hasTagName(pTag) ||
-         node->hasTagName(rpTag) || node->hasTagName(rtTag);
+bool hasImpliedEndTag(const HTMLStackItem* item) {
+  return item->hasTagName(ddTag) || item->hasTagName(dtTag) ||
+         item->hasTagName(liTag) || item->hasTagName(optionTag) ||
+         item->hasTagName(optgroupTag) || item->hasTagName(pTag) ||
+         item->hasTagName(rpTag) || item->hasTagName(rtTag);
 }
 
-bool causesFosterParenting(const QualifiedName& tagName) {
-  return tagName == tableTag || tagName == tbodyTag || tagName == tfootTag ||
-         tagName == theadTag || tagName == trTag;
+bool causesFosterParenting(const HTMLStackItem* item) {
+  return item->hasTagName(tableTag) || item->hasTagName(tbodyTag) ||
+         item->hasTagName(tfootTag) || item->hasTagName(theadTag) ||
+         item->hasTagName(trTag);
 }
 
 inline bool isAllWhitespace(const String& string) {
@@ -480,13 +481,13 @@ void HTMLConstructionSite::reconstructTheActiveFormattingElements() {
 
 void HTMLConstructionSite::generateImpliedEndTagsWithExclusion(
     const AtomicString& tagName) {
-  while (hasImpliedEndTag(currentNode()) &&
-         !currentNode()->hasLocalName(tagName))
+  while (hasImpliedEndTag(currentStackItem()) &&
+         !currentStackItem()->hasLocalName(tagName))
     m_openElements.pop();
 }
 
 void HTMLConstructionSite::generateImpliedEndTags() {
-  while (hasImpliedEndTag(currentNode()))
+  while (hasImpliedEndTag(currentStackItem()))
     m_openElements.pop();
 }
 
@@ -508,8 +509,9 @@ void HTMLConstructionSite::findFosterSite(HTMLConstructionSiteTask& task) {
 }
 
 bool HTMLConstructionSite::shouldFosterParent() const {
-  return m_redirectAttachToFosterParent && currentNode()->isElementNode() &&
-         causesFosterParenting(currentElement()->tagQName());
+  return m_redirectAttachToFosterParent &&
+         currentStackItem()->isElementNode() &&
+         causesFosterParenting(currentStackItem());
 }
 
 void HTMLConstructionSite::fosterParent(PassRefPtr<Node> node) {
