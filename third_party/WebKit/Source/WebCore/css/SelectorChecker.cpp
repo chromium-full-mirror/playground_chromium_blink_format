@@ -695,7 +695,7 @@ bool htmlAttributeHasCaseInsensitiveValue(const QualifiedName& attr) {
          htmlCaseInsensitiveAttributesSet->contains(attr.localName().impl());
 }
 
-static bool attributeValueMatches(Attribute* attributeItem,
+static bool attributeValueMatches(const Attribute* attributeItem,
                                   CSSSelector::Match match,
                                   const AtomicString& selectorValue,
                                   bool caseSensitive) {
@@ -772,7 +772,7 @@ static bool anyAttributeMatches(Element* element,
                                 bool caseSensitive) {
   ASSERT(element->hasAttributesWithoutUpdate());
   for (size_t i = 0; i < element->attributeCount(); ++i) {
-    Attribute* attributeItem = element->attributeItem(i);
+    const Attribute* attributeItem = element->attributeItem(i);
 
     if (!SelectorChecker::attributeNameMatches(attributeItem, selectorAttr))
       continue;

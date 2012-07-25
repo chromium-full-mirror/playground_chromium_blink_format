@@ -33,6 +33,54 @@
 
 namespace WebCore {
 
+PassOwnPtr<ElementAttributeData> ElementAttributeData::createImmutable(
+    const Vector<Attribute>& attributes) {
+  void* slot = WTF::fastMalloc(sizeof(ElementAttributeData) - sizeof(void*) +
+                               sizeof(Attribute) * attributes.size());
+  return adoptPtr(new (slot) ElementAttributeData(attributes));
+}
+
+ElementAttributeData::ElementAttributeData()
+    : m_isMutable(true),
+      m_arraySize(0),
+      m_mutableAttributeVector(new Vector<Attribute, 4>) {}
+
+ElementAttributeData::ElementAttributeData(const Vector<Attribute>& attributes)
+    : m_isMutable(false), m_arraySize(attributes.size()) {
+  Attribute* buffer = reinterpret_cast<Attribute*>(&m_attributes);
+  for (unsigned i = 0; i < attributes.size(); ++i)
+    new (&buffer[i]) Attribute(attributes[i]);
+}
+
+ElementAttributeData::ElementAttributeData(const ElementAttributeData& other)
+    : m_inlineStyleDecl(other.m_inlineStyleDecl),
+      m_attributeStyle(other.m_attributeStyle),
+      m_classNames(other.m_classNames),
+      m_idForStyleResolution(other.m_idForStyleResolution),
+      m_isMutable(true),
+      m_arraySize(0),
+      m_mutableAttributeVector(new Vector<Attribute, 4>) {
+  // This copy constructor should only be used by makeMutable() to go from
+  // immutable to mutable.
+  ASSERT(!other.m_isMutable);
+
+  const Attribute* otherBuffer =
+      reinterpret_cast<const Attribute*>(&other.m_attributes);
+  for (unsigned i = 0; i < other.m_arraySize; ++i)
+    m_mutableAttributeVector->append(otherBuffer[i]);
+}
+
+ElementAttributeData::~ElementAttributeData() {
+  if (isMutable()) {
+    ASSERT(!m_arraySize);
+    delete m_mutableAttributeVector;
+  } else {
+    Attribute* buffer = reinterpret_cast<Attribute*>(&m_attributes);
+    for (unsigned i = 0; i < m_arraySize; ++i)
+      buffer[i].~Attribute();
+  }
+}
+
 typedef Vector<RefPtr<Attr>> AttrList;
 typedef HashMap<Element*, OwnPtr<AttrList>> AttrListMap;
 
@@ -78,15 +126,17 @@ static Attr* findAttrInList(AttrList* attrList, const QualifiedName& name) {
   return 0;
 }
 
-PassRefPtr<Attr> ElementAttributeData::attrIfExists(Element* element,
-                                                    const QualifiedName& name) {
+PassRefPtr<Attr> ElementAttributeData::attrIfExists(
+    Element* element,
+    const QualifiedName& name) const {
   if (AttrList* attrList = attrListForElement(element))
     return findAttrInList(attrList, name);
   return 0;
 }
 
-PassRefPtr<Attr> ElementAttributeData::ensureAttr(Element* element,
-                                                  const QualifiedName& name) {
+PassRefPtr<Attr> ElementAttributeData::ensureAttr(
+    Element* element,
+    const QualifiedName& name) const {
   AttrList* attrList = ensureAttrListForElement(element);
   RefPtr<Attr> attr = findAttrInList(attrList, name);
   if (!attr) {
@@ -98,7 +148,7 @@ PassRefPtr<Attr> ElementAttributeData::ensureAttr(Element* element,
 
 void ElementAttributeData::setAttr(Element* element,
                                    const QualifiedName& name,
-                                   Attr* attr) {
+                                   Attr* attr) const {
   AttrList* attrList = ensureAttrListForElement(element);
 
   if (findAttrInList(attrList, name))
@@ -109,7 +159,7 @@ void ElementAttributeData::setAttr(Element* element,
 }
 
 void ElementAttributeData::removeAttr(Element* element,
-                                      const QualifiedName& name) {
+                                      const QualifiedName& name) const {
   AttrList* attrList = attrListForElement(element);
   ASSERT(attrList);
 
@@ -125,13 +175,9 @@ void ElementAttributeData::removeAttr(Element* element,
   ASSERT_NOT_REACHED();
 }
 
-void ElementAttributeData::setClass(const String& className,
-                                    bool shouldFoldCase) {
-  m_classNames.set(className, shouldFoldCase);
-}
-
 StylePropertySet* ElementAttributeData::ensureInlineStyle(
     StyledElement* element) {
+  ASSERT(isMutable());
   if (!m_inlineStyleDecl) {
     ASSERT(element->isStyledElement());
     m_inlineStyleDecl = StylePropertySet::create(strictToCSSParserMode(
@@ -142,6 +188,7 @@ StylePropertySet* ElementAttributeData::ensureInlineStyle(
 
 StylePropertySet* ElementAttributeData::ensureMutableInlineStyle(
     StyledElement* element) {
+  ASSERT(isMutable());
   if (m_inlineStyleDecl && !m_inlineStyleDecl->isMutable()) {
     m_inlineStyleDecl = m_inlineStyleDecl->copy();
     return m_inlineStyleDecl.get();
@@ -151,7 +198,7 @@ StylePropertySet* ElementAttributeData::ensureMutableInlineStyle(
 
 void ElementAttributeData::updateInlineStyleAvoidingMutation(
     StyledElement* element,
-    const String& text) {
+    const String& text) const {
   // We reconstruct the property set instead of mutating if there is no CSSOM
   // wrapper.
   // This makes wrapperless property sets immutable and so cacheable.
@@ -164,7 +211,7 @@ void ElementAttributeData::updateInlineStyleAvoidingMutation(
       text, element->document()->elementSheet()->contents());
 }
 
-void ElementAttributeData::destroyInlineStyle(StyledElement* element) {
+void ElementAttributeData::destroyInlineStyle(StyledElement* element) const {
   if (!m_inlineStyleDecl)
     return;
   m_inlineStyleDecl->clearParentElement(element);
@@ -175,10 +222,12 @@ void ElementAttributeData::addAttribute(
     const Attribute& attribute,
     Element* element,
     EInUpdateStyleAttribute inUpdateStyleAttribute) {
+  ASSERT(isMutable());
+
   if (element && inUpdateStyleAttribute == NotInUpdateStyleAttribute)
     element->willModifyAttribute(attribute.name(), nullAtom, attribute.value());
 
-  m_attributes.append(attribute);
+  m_mutableAttributeVector->append(attribute);
 
   if (element && inUpdateStyleAttribute == NotInUpdateStyleAttribute)
     element->didAddAttribute(attribute);
@@ -188,9 +237,10 @@ void ElementAttributeData::removeAttribute(
     size_t index,
     Element* element,
     EInUpdateStyleAttribute inUpdateStyleAttribute) {
+  ASSERT(isMutable());
   ASSERT(index < length());
 
-  Attribute& attribute = m_attributes[index];
+  Attribute& attribute = m_mutableAttributeVector->at(index);
   QualifiedName name = attribute.name();
 
   if (element && inUpdateStyleAttribute == NotInUpdateStyleAttribute)
@@ -199,7 +249,7 @@ void ElementAttributeData::removeAttribute(
   if (RefPtr<Attr> attr = attrIfExists(element, name))
     attr->detachFromElementWithValue(attribute.value());
 
-  m_attributes.remove(index);
+  m_mutableAttributeVector->remove(index);
 
   if (element && inUpdateStyleAttribute == NotInUpdateStyleAttribute)
     element->didRemoveAttribute(name);
@@ -215,20 +265,23 @@ bool ElementAttributeData::isEquivalent(
     return false;
 
   for (unsigned i = 0; i < len; i++) {
-    Attribute* otherAttr = other->getAttributeItem(m_attributes[i].name());
-    if (!otherAttr || m_attributes[i].value() != otherAttr->value())
+    const Attribute* attribute = attributeItem(i);
+    const Attribute* otherAttr = other->getAttributeItem(attribute->name());
+    if (!otherAttr || attribute->value() != otherAttr->value())
       return false;
   }
 
   return true;
 }
 
-void ElementAttributeData::detachAttrObjectsFromElement(Element* element) {
+void ElementAttributeData::detachAttrObjectsFromElement(
+    Element* element) const {
   ASSERT(element->hasAttrList());
 
-  for (unsigned i = 0; i < m_attributes.size(); ++i) {
-    if (RefPtr<Attr> attr = attrIfExists(element, m_attributes[i].name()))
-      attr->detachFromElementWithValue(m_attributes[i].value());
+  for (unsigned i = 0; i < length(); ++i) {
+    const Attribute* attribute = attributeItem(i);
+    if (RefPtr<Attr> attr = attrIfExists(element, attribute->name()))
+      attr->detachFromElementWithValue(attribute->value());
   }
 
   // The loop above should have cleaned out this element's Attr map.
@@ -240,10 +293,11 @@ size_t ElementAttributeData::getAttributeItemIndexSlowCase(
     bool shouldIgnoreAttributeCase) const {
   // Continue to checking case-insensitively and/or full namespaced names if
   // necessary:
-  for (unsigned i = 0; i < m_attributes.size(); ++i) {
-    if (!m_attributes[i].name().hasPrefix()) {
+  for (unsigned i = 0; i < length(); ++i) {
+    const Attribute* attribute = attributeItem(i);
+    if (!attribute->name().hasPrefix()) {
       if (shouldIgnoreAttributeCase &&
-          equalIgnoringCase(name, m_attributes[i].localName()))
+          equalIgnoringCase(name, attribute->localName()))
         return i;
     } else {
       // FIXME: Would be faster to do this comparison without calling toString,
@@ -251,7 +305,7 @@ size_t ElementAttributeData::getAttributeItemIndexSlowCase(
       // generates a temporary string by concatenation. But this branch is only
       // reached
       // if the attribute name has a prefix, which is rare in HTML.
-      if (equalPossiblyIgnoringCase(name, m_attributes[i].name().toString(),
+      if (equalPossiblyIgnoringCase(name, attribute->name().toString(),
                                     shouldIgnoreAttributeCase))
         return i;
     }
@@ -262,6 +316,9 @@ size_t ElementAttributeData::getAttributeItemIndexSlowCase(
 void ElementAttributeData::cloneDataFrom(const ElementAttributeData& sourceData,
                                          const Element& sourceElement,
                                          Element& targetElement) {
+  // FIXME: Cloned elements could start out with immutable attribute data.
+  ASSERT(isMutable());
+
   const AtomicString& oldID = targetElement.getIdAttribute();
   const AtomicString& newID = sourceElement.getIdAttribute();
 
@@ -275,16 +332,28 @@ void ElementAttributeData::cloneDataFrom(const ElementAttributeData& sourceData,
     targetElement.updateName(oldName, newName);
 
   clearAttributes(&targetElement);
-  m_attributes = sourceData.m_attributes;
-  for (unsigned i = 0; i < m_attributes.size(); ++i) {
+
+  if (sourceData.isMutable())
+    *m_mutableAttributeVector = *sourceData.m_mutableAttributeVector;
+  else {
+    ASSERT(m_mutableAttributeVector->isEmpty());
+    m_mutableAttributeVector->reserveInitialCapacity(sourceData.m_arraySize);
+    const Attribute* sourceBuffer =
+        reinterpret_cast<const Attribute*>(&sourceData.m_attributes);
+    for (unsigned i = 0; i < sourceData.m_arraySize; ++i)
+      m_mutableAttributeVector->uncheckedAppend(sourceBuffer[i]);
+  }
+
+  for (unsigned i = 0; i < length(); ++i) {
+    const Attribute& attribute = m_mutableAttributeVector->at(i);
     if (targetElement.isStyledElement() &&
-        m_attributes[i].name() == HTMLNames::styleAttr) {
+        attribute.name() == HTMLNames::styleAttr) {
       static_cast<StyledElement&>(targetElement)
-          .styleAttributeChanged(m_attributes[i].value(),
+          .styleAttributeChanged(attribute.value(),
                                  StyledElement::DoNotReparseStyleAttribute);
       continue;
     }
-    targetElement.attributeChanged(m_attributes[i]);
+    targetElement.attributeChanged(attribute);
   }
 
   if (targetElement.isStyledElement() && sourceData.m_inlineStyleDecl) {
@@ -299,22 +368,26 @@ void ElementAttributeData::cloneDataFrom(const ElementAttributeData& sourceData,
 }
 
 void ElementAttributeData::clearAttributes(Element* element) {
+  ASSERT(isMutable());
+
   if (element->hasAttrList())
     detachAttrObjectsFromElement(element);
 
   clearClass();
-  m_attributes.clear();
+  m_mutableAttributeVector->clear();
 }
 
 void ElementAttributeData::replaceAttribute(size_t index,
                                             const Attribute& attribute,
                                             Element* element) {
+  ASSERT(isMutable());
   ASSERT(element);
   ASSERT(index < length());
 
-  element->willModifyAttribute(attribute.name(), m_attributes[index].value(),
+  element->willModifyAttribute(attribute.name(),
+                               m_mutableAttributeVector->at(index).value(),
                                attribute.value());
-  m_attributes[index] = attribute;
+  (*m_mutableAttributeVector)[index] = attribute;
   element->didModifyAttribute(attribute);
 }
 
@@ -323,21 +396,20 @@ PassRefPtr<Attr> ElementAttributeData::getAttributeNode(
     bool shouldIgnoreAttributeCase,
     Element* element) const {
   ASSERT(element);
-  Attribute* attribute = getAttributeItem(name, shouldIgnoreAttributeCase);
+  const Attribute* attribute =
+      getAttributeItem(name, shouldIgnoreAttributeCase);
   if (!attribute)
     return 0;
-  return const_cast<ElementAttributeData*>(this)->ensureAttr(element,
-                                                             attribute->name());
+  return ensureAttr(element, attribute->name());
 }
 
 PassRefPtr<Attr> ElementAttributeData::getAttributeNode(
     const QualifiedName& name,
     Element* element) const {
   ASSERT(element);
-  Attribute* attribute = getAttributeItem(name);
+  const Attribute* attribute = getAttributeItem(name);
   if (!attribute)
     return 0;
-  return const_cast<ElementAttributeData*>(this)->ensureAttr(element,
-                                                             attribute->name());
+  return ensureAttr(element, attribute->name());
 }
 }

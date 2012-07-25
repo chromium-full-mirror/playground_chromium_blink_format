@@ -104,7 +104,7 @@ static void completeURLs(Node* node, const String& baseURL) {
         continue;
       unsigned length = e->attributeCount();
       for (unsigned i = 0; i < length; i++) {
-        Attribute* attribute = e->attributeItem(i);
+        const Attribute* attribute = e->attributeItem(i);
         if (e->isURLAttribute(*attribute))
           changes.append(AttributeChange(
               e, attribute->name(),
@@ -331,7 +331,7 @@ void StyledMarkupAccumulator::appendElement(
   const bool shouldOverrideStyleAttr =
       shouldAnnotateOrForceInline || shouldApplyWrappingStyle(element);
   for (unsigned int i = 0; i < length; i++) {
-    Attribute* attribute = element->attributeItem(i);
+    const Attribute* attribute = element->attributeItem(i);
     // We'll handle the style attribute separately, below.
     if (attribute->name() == styleAttr && shouldOverrideStyleAttr)
       continue;

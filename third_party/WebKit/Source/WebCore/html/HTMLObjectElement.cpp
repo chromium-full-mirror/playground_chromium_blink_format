@@ -212,11 +212,11 @@ void HTMLObjectElement::parametersForPlugin(Vector<String>& paramNames,
   // <param> values.
   if (hasAttributes()) {
     for (unsigned i = 0; i < attributeCount(); ++i) {
-      Attribute* it = attributeItem(i);
-      const AtomicString& name = it->name().localName();
+      const Attribute* attribute = attributeItem(i);
+      const AtomicString& name = attribute->name().localName();
       if (!uniqueParamNames.contains(name.impl())) {
         paramNames.append(name.string());
-        paramValues.append(it->value().string());
+        paramValues.append(attribute->value().string());
       }
     }
   }

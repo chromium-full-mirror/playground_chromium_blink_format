@@ -190,8 +190,9 @@ bool DOMPatchSupport::innerPatchNode(Digest* oldDigest,
     // account whether did/willModifyAttribute are important.
     if (oldElement->hasAttributesWithoutUpdate()) {
       while (oldElement->attributeCount()) {
-        Attribute* attr = oldElement->attributeItem(0);
-        if (!m_domEditor->removeAttribute(oldElement, attr->localName(), ec))
+        const Attribute* attribute = oldElement->attributeItem(0);
+        if (!m_domEditor->removeAttribute(oldElement, attribute->localName(),
+                                          ec))
           return false;
       }
     }
