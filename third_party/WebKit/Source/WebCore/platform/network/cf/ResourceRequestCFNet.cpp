@@ -232,7 +232,7 @@ void ResourceRequest::doUpdateResourceRequest() {
     return;
   }
 
-  m_url = CFURLRequestGetURL(m_cfRequest.get());
+  m_url = KURL(CFURLRequestGetURL(m_cfRequest.get()));
 
   m_cachePolicy =
       (ResourceRequestCachePolicy)CFURLRequestGetCachePolicy(m_cfRequest.get());
