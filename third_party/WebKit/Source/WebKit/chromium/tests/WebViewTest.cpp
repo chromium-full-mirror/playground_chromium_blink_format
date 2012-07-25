@@ -265,7 +265,8 @@ TEST_F(WebViewTest, AutoResizeFixedHeightAndWidthOverflow) {
                  NoVerticalScrollbar);
 }
 
-TEST_F(WebViewTest, AutoResizeInBetweenSizes) {
+// Disabled for https://bugs.webkit.org/show_bug.cgi?id=92318
+TEST_F(WebViewTest, DISABLED_AutoResizeInBetweenSizes) {
   WebSize minAutoResize(90, 95);
   WebSize maxAutoResize(200, 300);
   std::string pageWidth = "100px";
