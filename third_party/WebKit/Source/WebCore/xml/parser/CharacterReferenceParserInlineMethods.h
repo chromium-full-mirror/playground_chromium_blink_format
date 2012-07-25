@@ -73,7 +73,7 @@ bool consumeCharacterReference(SegmentedString& source,
   StringBuilder consumedCharacters;
 
   while (!source.isEmpty()) {
-    UChar cc = source.currentChar();
+    UChar cc = *source;
     switch (entityState) {
       case Initial: {
         if (cc == '\x09' || cc == '\x0A' || cc == '\x0C' || cc == ' ' ||
