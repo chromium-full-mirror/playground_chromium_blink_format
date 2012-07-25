@@ -50,6 +50,7 @@ PlatformWebView::PlatformWebView(WKContextRef context,
 
   ewk_view_theme_set(m_view, THEME_DIR "/default.edj");
   m_windowIsKey = false;
+  evas_object_show(m_view);
 }
 
 PlatformWebView::~PlatformWebView() {
@@ -65,7 +66,9 @@ WKPageRef PlatformWebView::page() {
   return WKViewGetPage(toAPI(m_view));
 }
 
-void PlatformWebView::focus() {}
+void PlatformWebView::focus() {
+  evas_object_focus_set(m_view, true);
+}
 
 WKRect PlatformWebView::windowFrame() {
   return WKRectMake(0, 0, 0, 0);
