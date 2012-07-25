@@ -68,6 +68,10 @@ class LocalFileSystem {
                          PassOwnPtr<AsyncFileSystemCallbacks>,
                          FileSystemSynchronousType = AsynchronousFileSystem);
 
+  void deleteFileSystem(ScriptExecutionContext*,
+                        FileSystemType,
+                        PassOwnPtr<AsyncFileSystemCallbacks>);
+
 #if !PLATFORM(CHROMIUM)
   // This call is not thread-safe; must be called before any worker threads are
   // created.
