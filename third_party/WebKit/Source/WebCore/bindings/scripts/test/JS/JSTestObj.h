@@ -216,9 +216,9 @@ jsTestObjPrototypeFunctionVoidMethod(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionVoidMethodWithArgs(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
-jsTestObjPrototypeFunctionIntMethod(JSC::ExecState*);
+jsTestObjPrototypeFunctionMethod(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
-jsTestObjPrototypeFunctionIntMethodWithArgs(JSC::ExecState*);
+jsTestObjPrototypeFunctionMethodWithArgs(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionObjMethod(JSC::ExecState*);
 JSC::EncodedJSValue JSC_HOST_CALL
@@ -337,18 +337,18 @@ JSC::EncodedJSValue JSC_HOST_CALL
 jsTestObjPrototypeFunctionStrictFunction(JSC::ExecState*);
 // Attributes
 
-JSC::JSValue jsTestObjReadOnlyIntAttr(JSC::ExecState*,
-                                      JSC::JSValue,
-                                      JSC::PropertyName);
+JSC::JSValue jsTestObjReadOnlyLongAttr(JSC::ExecState*,
+                                       JSC::JSValue,
+                                       JSC::PropertyName);
 JSC::JSValue jsTestObjReadOnlyStringAttr(JSC::ExecState*,
                                          JSC::JSValue,
                                          JSC::PropertyName);
 JSC::JSValue jsTestObjReadOnlyTestObjAttr(JSC::ExecState*,
                                           JSC::JSValue,
                                           JSC::PropertyName);
-JSC::JSValue jsTestObjConstructorStaticReadOnlyIntAttr(JSC::ExecState*,
-                                                       JSC::JSValue,
-                                                       JSC::PropertyName);
+JSC::JSValue jsTestObjConstructorStaticReadOnlyLongAttr(JSC::ExecState*,
+                                                        JSC::JSValue,
+                                                        JSC::PropertyName);
 JSC::JSValue jsTestObjConstructorStaticStringAttr(JSC::ExecState*,
                                                   JSC::JSValue,
                                                   JSC::PropertyName);
@@ -365,8 +365,8 @@ JSC::JSValue jsTestObjUnsignedShortAttr(JSC::ExecState*,
 void setJSTestObjUnsignedShortAttr(JSC::ExecState*,
                                    JSC::JSObject*,
                                    JSC::JSValue);
-JSC::JSValue jsTestObjIntAttr(JSC::ExecState*, JSC::JSValue, JSC::PropertyName);
-void setJSTestObjIntAttr(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
+JSC::JSValue jsTestObjAttr(JSC::ExecState*, JSC::JSValue, JSC::PropertyName);
+void setJSTestObjAttr(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjLongLongAttr(JSC::ExecState*,
                                    JSC::JSValue,
                                    JSC::PropertyName);

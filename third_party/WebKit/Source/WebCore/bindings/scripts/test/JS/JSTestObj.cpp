@@ -43,7 +43,6 @@
 #include "JSc.h"
 #include "JSd.h"
 #include "JSe.h"
-#include "JSint.h"
 #include "KURL.h"
 #include "SVGDocument.h"
 #include "SVGStaticPropertyTearOff.h"
@@ -79,9 +78,9 @@ ASSERT_CLASS_FITS_IN_CELL(JSTestObj);
 /* Hash table */
 
 static const HashTableValue JSTestObjTableValues[] = {
-    {"readOnlyIntAttr", DontDelete | ReadOnly,
+    {"readOnlyLongAttr", DontDelete | ReadOnly,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
-         jsTestObjReadOnlyIntAttr),
+         jsTestObjReadOnlyLongAttr),
      (intptr_t)0, NoIntrinsic},
     {"readOnlyStringAttr", DontDelete | ReadOnly,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
@@ -98,9 +97,9 @@ static const HashTableValue JSTestObjTableValues[] = {
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjUnsignedShortAttr),
      (intptr_t)setJSTestObjUnsignedShortAttr, NoIntrinsic},
-    {"intAttr", DontDelete,
-     (intptr_t) static_cast<PropertySlot::GetValueFunc>(jsTestObjIntAttr),
-     (intptr_t)setJSTestObjIntAttr, NoIntrinsic},
+    {"Attr", DontDelete,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(jsTestObjAttr),
+     (intptr_t)setJSTestObjAttr, NoIntrinsic},
     {"longLongAttr", DontDelete,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(jsTestObjLongLongAttr),
      (intptr_t)setJSTestObjLongLongAttr, NoIntrinsic},
@@ -293,7 +292,7 @@ static const HashTableValue JSTestObjTableValues[] = {
      (intptr_t)0, NoIntrinsic},
     {0, 0, 0, 0, NoIntrinsic}};
 
-static const HashTable JSTestObjTable = {139, 127, JSTestObjTableValues, 0};
+static const HashTable JSTestObjTable = {140, 127, JSTestObjTableValues, 0};
 /* Hash table for constructor */
 
 static const HashTableValue JSTestObjConstructorTableValues[] = {
@@ -345,9 +344,9 @@ static const HashTableValue JSTestObjConstructorTableValues[] = {
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjCONST_JAVASCRIPT),
      (intptr_t)0, NoIntrinsic},
-    {"staticReadOnlyIntAttr", DontDelete | ReadOnly,
+    {"staticReadOnlyLongAttr", DontDelete | ReadOnly,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
-         jsTestObjConstructorStaticReadOnlyIntAttr),
+         jsTestObjConstructorStaticReadOnlyLongAttr),
      (intptr_t)0, NoIntrinsic},
     {"staticStringAttr", DontDelete,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
@@ -374,7 +373,7 @@ static const HashTableValue JSTestObjConstructorTableValues[] = {
     {0, 0, 0, 0, NoIntrinsic}};
 
 static const HashTable JSTestObjConstructorTable = {
-    36, 31, JSTestObjConstructorTableValues, 0};
+    37, 31, JSTestObjConstructorTableValues, 0};
 
 #if ENABLE(Condition1)
 COMPILE_ASSERT(0 == TestObj::CONDITIONAL_CONST,
@@ -526,13 +525,12 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionVoidMethodWithArgs),
      (intptr_t)3, NoIntrinsic},
-    {"intMethod", DontDelete | JSC::Function,
-     (intptr_t) static_cast<NativeFunction>(
-         jsTestObjPrototypeFunctionIntMethod),
+    {"Method", DontDelete | JSC::Function,
+     (intptr_t) static_cast<NativeFunction>(jsTestObjPrototypeFunctionMethod),
      (intptr_t)0, NoIntrinsic},
-    {"intMethodWithArgs", DontDelete | JSC::Function,
+    {"MethodWithArgs", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
-         jsTestObjPrototypeFunctionIntMethodWithArgs),
+         jsTestObjPrototypeFunctionMethodWithArgs),
      (intptr_t)3, NoIntrinsic},
     {"objMethod", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
@@ -726,7 +724,7 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
     {0, 0, 0, 0, NoIntrinsic}};
 
 static const HashTable JSTestObjPrototypeTable = {
-    266, 255, JSTestObjPrototypeTableValues, 0};
+    267, 255, JSTestObjPrototypeTableValues, 0};
 const ClassInfo JSTestObjPrototype::s_info = {
     "TestObjectPrototype", &Base::s_info, &JSTestObjPrototypeTable, 0,
     CREATE_METHOD_TABLE(JSTestObjPrototype)};
@@ -807,13 +805,13 @@ bool JSTestObj::getOwnPropertyDescriptor(JSObject* object,
       exec, &JSTestObjTable, thisObject, propertyName, descriptor);
 }
 
-JSValue jsTestObjReadOnlyIntAttr(ExecState* exec,
-                                 JSValue slotBase,
-                                 PropertyName) {
+JSValue jsTestObjReadOnlyLongAttr(ExecState* exec,
+                                  JSValue slotBase,
+                                  PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  JSValue result = jsNumber(impl->readOnlyIntAttr());
+  JSValue result = jsNumber(impl->readOnlyLongAttr());
   return result;
 }
 
@@ -838,11 +836,11 @@ JSValue jsTestObjReadOnlyTestObjAttr(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjConstructorStaticReadOnlyIntAttr(ExecState* exec,
-                                                  JSValue,
-                                                  PropertyName) {
+JSValue jsTestObjConstructorStaticReadOnlyLongAttr(ExecState* exec,
+                                                   JSValue,
+                                                   PropertyName) {
   UNUSED_PARAM(exec);
-  JSValue result = jsNumber(TestObj::staticReadOnlyIntAttr());
+  JSValue result = jsNumber(TestObj::staticReadOnlyLongAttr());
   return result;
 }
 
@@ -872,11 +870,11 @@ JSValue jsTestObjUnsignedShortAttr(ExecState* exec,
   return result;
 }
 
-JSValue jsTestObjIntAttr(ExecState* exec, JSValue slotBase, PropertyName) {
+JSValue jsTestObjAttr(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  JSValue result = jsNumber(impl->intAttr());
+  JSValue result = jsNumber(impl->attr());
   return result;
 }
 
@@ -1434,11 +1432,11 @@ void setJSTestObjUnsignedShortAttr(ExecState* exec,
   impl->setUnsignedShortAttr(value.toUInt32(exec));
 }
 
-void setJSTestObjIntAttr(ExecState* exec, JSObject* thisObject, JSValue value) {
+void setJSTestObjAttr(ExecState* exec, JSObject* thisObject, JSValue value) {
   UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  impl->setIntAttr(value.toInt32(exec));
+  impl->setAttr(static_cast<long long>(value.toInteger(exec)));
 }
 
 void setJSTestObjLongLongAttr(ExecState* exec,
@@ -1854,7 +1852,7 @@ void setJSTestObjStrawberry(ExecState* exec,
   UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  impl->setBlueberry(toint(value));
+  impl->setBlueberry(value.toInt32(exec));
 }
 
 void setJSTestObjStrictFloat(ExecState* exec,
@@ -1911,8 +1909,8 @@ jsTestObjPrototypeFunctionVoidMethodWithArgs(ExecState* exec) {
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 3)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  int intArg(
-      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).toInt32(exec));
+  long long Arg(static_cast<long long>(
+      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).toInteger(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   const String& strArg(ustringToString(
@@ -1927,12 +1925,11 @@ jsTestObjPrototypeFunctionVoidMethodWithArgs(ExecState* exec) {
       toTestObj(MAYBE_MISSING_PARAMETER(exec, 2, DefaultIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  impl->voidMethodWithArgs(intArg, strArg, objArg);
+  impl->voidMethodWithArgs(Arg, strArg, objArg);
   return JSValue::encode(jsUndefined());
 }
 
-EncodedJSValue JSC_HOST_CALL
-jsTestObjPrototypeFunctionIntMethod(ExecState* exec) {
+EncodedJSValue JSC_HOST_CALL jsTestObjPrototypeFunctionMethod(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
@@ -1940,12 +1937,12 @@ jsTestObjPrototypeFunctionIntMethod(ExecState* exec) {
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
 
-  JSC::JSValue result = jsNumber(impl->intMethod());
+  JSC::JSValue result = jsNumber(impl->method());
   return JSValue::encode(result);
 }
 
 EncodedJSValue JSC_HOST_CALL
-jsTestObjPrototypeFunctionIntMethodWithArgs(ExecState* exec) {
+jsTestObjPrototypeFunctionMethodWithArgs(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (!thisValue.inherits(&JSTestObj::s_info))
     return throwVMTypeError(exec);
@@ -1954,8 +1951,8 @@ jsTestObjPrototypeFunctionIntMethodWithArgs(ExecState* exec) {
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 3)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  int intArg(
-      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).toInt32(exec));
+  long long Arg(static_cast<long long>(
+      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).toInteger(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   const String& strArg(ustringToString(
@@ -1971,8 +1968,7 @@ jsTestObjPrototypeFunctionIntMethodWithArgs(ExecState* exec) {
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
-  JSC::JSValue result =
-      jsNumber(impl->intMethodWithArgs(intArg, strArg, objArg));
+  JSC::JSValue result = jsNumber(impl->methodWithArgs(Arg, strArg, objArg));
   return JSValue::encode(result);
 }
 
@@ -2000,8 +1996,8 @@ jsTestObjPrototypeFunctionObjMethodWithArgs(ExecState* exec) {
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 3)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  int intArg(
-      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).toInt32(exec));
+  long long Arg(static_cast<long long>(
+      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).toInteger(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   const String& strArg(ustringToString(
@@ -2019,7 +2015,7 @@ jsTestObjPrototypeFunctionObjMethodWithArgs(ExecState* exec) {
 
   JSC::JSValue result =
       toJS(exec, castedThis->globalObject(),
-           WTF::getPtr(impl->objMethodWithArgs(intArg, strArg, objArg)));
+           WTF::getPtr(impl->objMethodWithArgs(Arg, strArg, objArg)));
   return JSValue::encode(result);
 }
 
@@ -2051,13 +2047,13 @@ jsTestObjPrototypeFunctionMethodReturningSequence(ExecState* exec) {
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  int intArg(
-      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).toInt32(exec));
+  long long Arg(static_cast<long long>(
+      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).toInteger(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
   JSC::JSValue result = jsArray(exec, castedThis->globalObject(),
-                                impl->methodReturningSequence(intArg));
+                                impl->methodReturningSequence(Arg));
   return JSValue::encode(result);
 }
 
@@ -2703,11 +2699,11 @@ jsTestObjPrototypeFunctionOverloadedMethod2(ExecState* exec) {
     return JSValue::encode(jsUndefined());
   }
 
-  int intArg(
-      MAYBE_MISSING_PARAMETER(exec, 1, DefaultIsUndefined).toInt32(exec));
+  long long Arg(static_cast<long long>(
+      MAYBE_MISSING_PARAMETER(exec, 1, DefaultIsUndefined).toInteger(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  impl->overloadedMethod(objArg, intArg);
+  impl->overloadedMethod(objArg, Arg);
   return JSValue::encode(jsUndefined());
 }
 
@@ -2743,11 +2739,11 @@ jsTestObjPrototypeFunctionOverloadedMethod4(ExecState* exec) {
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  int intArg(
-      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).toInt32(exec));
+  long long Arg(static_cast<long long>(
+      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).toInteger(exec)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  impl->overloadedMethod(intArg);
+  impl->overloadedMethod(Arg);
   return JSValue::encode(jsUndefined());
 }
 

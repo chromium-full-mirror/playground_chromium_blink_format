@@ -62,7 +62,7 @@ WEBKIT_API void webkit_dom_test_obj_void_method(WebKitDOMTestObj* self);
 /**
  * webkit_dom_test_obj_void_method_with_args:
  * @self: A #WebKitDOMTestObj
- * @intArg: A #glong
+ * @Arg: A #gint64
  * @strArg: A #gchar
  * @objArg: A #WebKitDOMTestObj
  *
@@ -71,34 +71,34 @@ WEBKIT_API void webkit_dom_test_obj_void_method(WebKitDOMTestObj* self);
 **/
 WEBKIT_API void webkit_dom_test_obj_void_method_with_args(
     WebKitDOMTestObj* self,
-    glong intArg,
+    gint64 Arg,
     const gchar* strArg,
     WebKitDOMTestObj* objArg);
 
 /**
- * webkit_dom_test_obj_int_method:
+ * webkit_dom_test_obj_method:
  * @self: A #WebKitDOMTestObj
  *
  * Returns:
  *
 **/
-WEBKIT_API glong webkit_dom_test_obj_int_method(WebKitDOMTestObj* self);
+WEBKIT_API gint64 webkit_dom_test_obj_method(WebKitDOMTestObj* self);
 
 /**
- * webkit_dom_test_obj_int_method_with_args:
+ * webkit_dom_test_obj_method_with_args:
  * @self: A #WebKitDOMTestObj
- * @intArg: A #glong
+ * @Arg: A #gint64
  * @strArg: A #gchar
  * @objArg: A #WebKitDOMTestObj
  *
  * Returns:
  *
 **/
-WEBKIT_API glong
-webkit_dom_test_obj_int_method_with_args(WebKitDOMTestObj* self,
-                                         glong intArg,
-                                         const gchar* strArg,
-                                         WebKitDOMTestObj* objArg);
+WEBKIT_API gint64
+webkit_dom_test_obj_method_with_args(WebKitDOMTestObj* self,
+                                     gint64 Arg,
+                                     const gchar* strArg,
+                                     WebKitDOMTestObj* objArg);
 
 /**
  * webkit_dom_test_obj_obj_method:
@@ -113,7 +113,7 @@ WEBKIT_API WebKitDOMTestObj* webkit_dom_test_obj_obj_method(
 /**
  * webkit_dom_test_obj_obj_method_with_args:
  * @self: A #WebKitDOMTestObj
- * @intArg: A #glong
+ * @Arg: A #gint64
  * @strArg: A #gchar
  * @objArg: A #WebKitDOMTestObj
  *
@@ -122,7 +122,7 @@ WEBKIT_API WebKitDOMTestObj* webkit_dom_test_obj_obj_method(
 **/
 WEBKIT_API WebKitDOMTestObj* webkit_dom_test_obj_obj_method_with_args(
     WebKitDOMTestObj* self,
-    glong intArg,
+    gint64 Arg,
     const gchar* strArg,
     WebKitDOMTestObj* objArg);
 
@@ -534,14 +534,14 @@ WEBKIT_API WebKitDOMbool* webkit_dom_test_obj_strict_function(
     GError** error);
 
 /**
- * webkit_dom_test_obj_get_read_only_int_attr:
+ * webkit_dom_test_obj_get_read_only_long_attr:
  * @self: A #WebKitDOMTestObj
  *
  * Returns:
  *
 **/
 WEBKIT_API glong
-webkit_dom_test_obj_get_read_only_int_attr(WebKitDOMTestObj* self);
+webkit_dom_test_obj_get_read_only_long_attr(WebKitDOMTestObj* self);
 
 /**
  * webkit_dom_test_obj_get_read_only_string_attr:
@@ -606,24 +606,24 @@ WEBKIT_API void webkit_dom_test_obj_set_unsigned_short_attr(
     gushort value);
 
 /**
- * webkit_dom_test_obj_get_int_attr:
+ * webkit_dom_test_obj_get_attr:
  * @self: A #WebKitDOMTestObj
  *
  * Returns:
  *
 **/
-WEBKIT_API glong webkit_dom_test_obj_get_int_attr(WebKitDOMTestObj* self);
+WEBKIT_API gint64 webkit_dom_test_obj_get_attr(WebKitDOMTestObj* self);
 
 /**
- * webkit_dom_test_obj_set_int_attr:
+ * webkit_dom_test_obj_set_attr:
  * @self: A #WebKitDOMTestObj
- * @value: A #glong
+ * @value: A #gint64
  *
  * Returns:
  *
 **/
-WEBKIT_API void webkit_dom_test_obj_set_int_attr(WebKitDOMTestObj* self,
-                                                 glong value);
+WEBKIT_API void webkit_dom_test_obj_set_attr(WebKitDOMTestObj* self,
+                                             gint64 value);
 
 /**
  * webkit_dom_test_obj_get_long_long_attr:
@@ -1350,18 +1350,18 @@ WEBKIT_API void webkit_dom_test_obj_set_immutable_point(
  * Returns:
  *
 **/
-WEBKIT_API gint webkit_dom_test_obj_get_strawberry(WebKitDOMTestObj* self);
+WEBKIT_API glong webkit_dom_test_obj_get_strawberry(WebKitDOMTestObj* self);
 
 /**
  * webkit_dom_test_obj_set_strawberry:
  * @self: A #WebKitDOMTestObj
- * @value: A #gint
+ * @value: A #glong
  *
  * Returns:
  *
 **/
 WEBKIT_API void webkit_dom_test_obj_set_strawberry(WebKitDOMTestObj* self,
-                                                   gint value);
+                                                   glong value);
 
 /**
  * webkit_dom_test_obj_get_strict_float:
