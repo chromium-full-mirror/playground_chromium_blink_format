@@ -36,7 +36,6 @@
 
 namespace WebCore {
 
-class CCFontAtlas;
 class CCThread;
 class CCGraphicsContext;
 struct CCRenderingStats;
@@ -120,8 +119,6 @@ class CCProxy {
   virtual size_t maxPartialTextureUpdates() const = 0;
 
   virtual void acquireLayerTextures() = 0;
-
-  virtual void setFontAtlas(PassOwnPtr<CCFontAtlas>) = 0;
 
 // Debug hooks
 #ifndef NDEBUG

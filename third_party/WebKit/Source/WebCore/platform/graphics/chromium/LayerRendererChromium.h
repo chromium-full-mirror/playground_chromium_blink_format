@@ -90,10 +90,6 @@ class LayerRendererChromium
 
   virtual void drawFrame(const CCRenderPassList&,
                          const FloatRect& rootScissorRect) OVERRIDE;
-  virtual void finishDrawingFrame() OVERRIDE;
-
-  virtual void drawHeadsUpDisplay(const CCScopedTexture*,
-                                  const IntSize& hudSize) OVERRIDE;
 
   // waits for rendering to finish
   virtual void finish() OVERRIDE;
@@ -155,6 +151,7 @@ class LayerRendererChromium
   void beginDrawingFrame(const CCRenderPass* rootRenderPass);
   void drawRenderPass(const CCRenderPass*,
                       const FloatRect& framebufferDamageRect);
+  void finishDrawingFrame();
 
   void drawQuad(const CCDrawQuad*);
   void drawCheckerboardQuad(const CCCheckerboardDrawQuad*);
@@ -274,10 +271,6 @@ class LayerRendererChromium
   typedef ProgramBinding<VertexShaderPos, FragmentShaderColor>
       SolidColorProgram;
 
-  // Debugging shaders.
-  typedef ProgramBinding<VertexShaderPosTex, FragmentShaderRGBATexSwizzleAlpha>
-      HeadsUpDisplayProgram;
-
   const TileProgram* tileProgram();
   const TileProgramOpaque* tileProgramOpaque();
   const TileProgramAA* tileProgramAA();
@@ -300,8 +293,6 @@ class LayerRendererChromium
 
   const SolidColorProgram* solidColorProgram();
 
-  const HeadsUpDisplayProgram* headsUpDisplayProgram();
-
   OwnPtr<TileProgram> m_tileProgram;
   OwnPtr<TileProgramOpaque> m_tileProgramOpaque;
   OwnPtr<TileProgramAA> m_tileProgramAA;
@@ -323,7 +314,6 @@ class LayerRendererChromium
   OwnPtr<VideoStreamTextureProgram> m_videoStreamTextureProgram;
 
   OwnPtr<SolidColorProgram> m_solidColorProgram;
-  OwnPtr<HeadsUpDisplayProgram> m_headsUpDisplayProgram;
 
   CCResourceProvider* m_resourceProvider;
   OwnPtr<AcceleratedTextureCopier> m_textureCopier;

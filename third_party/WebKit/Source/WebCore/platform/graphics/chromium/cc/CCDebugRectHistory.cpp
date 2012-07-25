@@ -39,12 +39,6 @@ namespace WebCore {
 
 CCDebugRectHistory::CCDebugRectHistory() {}
 
-bool CCDebugRectHistory::enabled(const CCLayerTreeSettings& settings) {
-  return settings.showPaintRects || settings.showPropertyChangedRects ||
-         settings.showSurfaceDamageRects || settings.showScreenSpaceRects ||
-         settings.showReplicaScreenSpaceRects || settings.showOccludingRects;
-}
-
 void CCDebugRectHistory::saveDebugRectsForCurrentFrame(
     CCLayerImpl* rootLayer,
     const Vector<CCLayerImpl*>& renderSurfaceLayerList,
@@ -103,7 +97,10 @@ void CCDebugRectHistory::savePropertyChangedRects(
               layer, renderSurfaceLayer->id()))
         continue;
 
-      if (layer->layerPropertyChanged())
+      if (layer->layerIsAlwaysDamaged())
+        continue;
+
+      if (layer->layerPropertyChanged() || layer->layerSurfacePropertyChanged())
         m_debugRects.append(
             CCDebugRect(PropertyChangedRectType,
                         CCMathUtil::mapClippedRect(

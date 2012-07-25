@@ -96,8 +96,6 @@ class CCDebugRectHistory {
     return adoptPtr(new CCDebugRectHistory());
   }
 
-  bool enabled(const CCLayerTreeSettings&);
-
   // Note: Saving debug rects must happen before layers' change tracking is
   // reset.
   void saveDebugRectsForCurrentFrame(
