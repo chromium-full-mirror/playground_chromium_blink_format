@@ -566,6 +566,7 @@ class RenderLayer : public ScrollableArea {
              RenderRegion* = 0,
              PaintLayerFlags = 0);
   bool hitTest(const HitTestRequest&, HitTestResult&);
+  bool hitTest(const HitTestRequest&, const HitTestPoint&, HitTestResult&);
   void paintOverlayScrollbars(GraphicsContext*,
                               const LayoutRect& damageRect,
                               PaintBehavior,

@@ -3795,6 +3795,12 @@ static inline LayoutRect frameVisibleRect(RenderObject* renderer) {
 
 bool RenderLayer::hitTest(const HitTestRequest& request,
                           HitTestResult& result) {
+  return hitTest(request, result.hitTestPoint(), result);
+}
+
+bool RenderLayer::hitTest(const HitTestRequest& request,
+                          const HitTestPoint& hitTestPoint,
+                          HitTestResult& result) {
   renderer()->document()->updateLayout();
 
   LayoutRect hitTestArea = renderer()->isRenderFlowThread()
@@ -3803,8 +3809,8 @@ bool RenderLayer::hitTest(const HitTestRequest& request,
   if (!request.ignoreClipping())
     hitTestArea.intersect(frameVisibleRect(renderer()));
 
-  RenderLayer* insideLayer = hitTestLayer(this, 0, request, result, hitTestArea,
-                                          result.hitTestPoint(), false);
+  RenderLayer* insideLayer =
+      hitTestLayer(this, 0, request, result, hitTestArea, hitTestPoint, false);
   if (!insideLayer) {
     // We didn't hit any layer. If we are the root layer and the mouse is -- or
     // just was -- down,
@@ -3878,8 +3884,9 @@ PassRefPtr<HitTestingTransformState> RenderLayer::createLocalTransformState(
     // If this is the first time we need to make transform state, then base it
     // off of hitTestPoint,
     // which is relative to rootLayer.
-    transformState = HitTestingTransformState::create(hitTestPoint.point(),
-                                                      FloatQuad(hitTestRect));
+    transformState = HitTestingTransformState::create(
+        hitTestPoint.transformedPoint(), hitTestPoint.transformedRect(),
+        FloatQuad(hitTestRect));
     convertToLayerCoords(rootLayer, offset);
   }
 
@@ -3992,11 +3999,14 @@ RenderLayer* RenderLayer::hitTestLayer(
     // We can't just map hitTestPoint and hitTestRect because they may have been
     // flattened (losing z)
     // by our container.
-    LayoutPoint localPoint =
-        roundedLayoutPoint(newTransformState->mappedPoint());
-    LayoutRect localHitTestRect = newTransformState->boundsOfMappedQuad();
-    HitTestPoint newHitTestPoint(result.hitTestPoint());
-    newHitTestPoint.setPoint(localPoint);
+    FloatPoint localPoint = newTransformState->mappedPoint();
+    FloatQuad localPointQuad = newTransformState->mappedQuad();
+    LayoutRect localHitTestRect = newTransformState->boundsOfMappedArea();
+    HitTestPoint newHitTestPoint;
+    if (hitTestPoint.isRectBasedTest())
+      newHitTestPoint = HitTestPoint(localPoint, localPointQuad);
+    else
+      newHitTestPoint = HitTestPoint(localPoint);
 
     // Now do a hit test with the root layer shifted to be us.
     return hitTestLayer(this, containerLayer, request, result, localHitTestRect,
@@ -4379,12 +4389,15 @@ RenderLayer* RenderLayer::hitTestChildLayerColumns(
         newTransformState->translate(
             offset.width(), offset.height(),
             HitTestingTransformState::AccumulateTransform);
-        LayoutPoint localPoint =
-            roundedLayoutPoint(newTransformState->mappedPoint());
+        FloatPoint localPoint = newTransformState->mappedPoint();
+        FloatQuad localPointQuad = newTransformState->mappedQuad();
         LayoutRect localHitTestRect =
-            newTransformState->mappedQuad().enclosingBoundingBox();
-        HitTestPoint newHitTestPoint(result.hitTestPoint());
-        newHitTestPoint.setPoint(localPoint);
+            newTransformState->mappedArea().enclosingBoundingBox();
+        HitTestPoint newHitTestPoint;
+        if (hitTestPoint.isRectBasedTest())
+          newHitTestPoint = HitTestPoint(localPoint, localPointQuad);
+        else
+          newHitTestPoint = HitTestPoint(localPoint);
         newTransformState->flatten();
 
         hitLayer = hitTestChildLayerColumns(

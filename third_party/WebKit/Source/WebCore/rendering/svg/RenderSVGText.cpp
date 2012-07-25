@@ -498,7 +498,7 @@ bool RenderSVGText::nodeAtFloatPoint(const HitTestRequest& request,
       if (!SVGRenderSupport::pointInClippingArea(this, localPoint))
         return false;
 
-      HitTestPoint hitTestPoint(flooredIntPoint(localPoint));
+      HitTestPoint hitTestPoint(LayoutPoint(flooredIntPoint(localPoint)));
       return RenderBlock::nodeAtPoint(request, result, hitTestPoint,
                                       LayoutPoint(), hitTestAction);
     }
