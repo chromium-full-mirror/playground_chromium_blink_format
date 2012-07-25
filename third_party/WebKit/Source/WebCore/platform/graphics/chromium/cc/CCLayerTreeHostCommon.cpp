@@ -453,6 +453,22 @@ WebTransformationMatrix computeScrollCompensationMatrixForChildren(
   return nextScrollCompensationMatrix;
 }
 
+// Should be called just before the recursive calculateDrawTransformsInternal().
+template <typename LayerType, typename LayerList>
+void setupRootLayerAndSurfaceForRecursion(LayerType* rootLayer,
+                                          LayerList& renderSurfaceLayerList,
+                                          const IntSize& deviceViewportSize) {
+  if (!rootLayer->renderSurface())
+    rootLayer->createRenderSurface();
+
+  rootLayer->renderSurface()->setContentRect(
+      IntRect(IntPoint::zero(), deviceViewportSize));
+  rootLayer->renderSurface()->clearLayerList();
+
+  ASSERT(renderSurfaceLayerList.isEmpty());
+  renderSurfaceLayerList.append(rootLayer);
+}
+
 // Recursively walks the layer tree starting at the given node and computes all
 // the
 // necessary transformations, clipRects, render surfaces, etc.
@@ -1074,41 +1090,50 @@ static void calculateVisibleAndScissorRectsInternal(
 }
 
 void CCLayerTreeHostCommon::calculateDrawTransforms(
-    LayerChromium* layer,
     LayerChromium* rootLayer,
-    const WebTransformationMatrix& parentMatrix,
-    const WebTransformationMatrix& fullHierarchyMatrix,
-    Vector<RefPtr<LayerChromium>>& renderSurfaceLayerList,
-    Vector<RefPtr<LayerChromium>>& layerList,
-    int maxTextureSize) {
-  WebTransformationMatrix scrollCompensationMatrix;
-  IntRect drawableContentRect;
+    const IntSize& deviceViewportSize,
+    float deviceScaleFactor,
+    int maxTextureSize,
+    Vector<RefPtr<LayerChromium>>& renderSurfaceLayerList) {
+  IntRect totalDrawableContentRect;
+  WebTransformationMatrix identityMatrix;
+  WebTransformationMatrix deviceScaleTransform;
+  deviceScaleTransform.scale(deviceScaleFactor);
+
+  setupRootLayerAndSurfaceForRecursion<LayerChromium,
+                                       Vector<RefPtr<LayerChromium>>>(
+      rootLayer, renderSurfaceLayerList, deviceViewportSize);
+
   WebCore::calculateDrawTransformsInternal<LayerChromium,
                                            Vector<RefPtr<LayerChromium>>,
                                            RenderSurfaceChromium, void>(
-      layer, rootLayer, parentMatrix, fullHierarchyMatrix,
-      scrollCompensationMatrix, rootLayer->renderSurface()->contentRect(), true,
-      0, renderSurfaceLayerList, layerList, 0, maxTextureSize,
-      drawableContentRect);
+      rootLayer, rootLayer, deviceScaleTransform, identityMatrix,
+      identityMatrix, rootLayer->renderSurface()->contentRect(), true, 0,
+      renderSurfaceLayerList, rootLayer->renderSurface()->layerList(), 0,
+      maxTextureSize, totalDrawableContentRect);
 }
 
 void CCLayerTreeHostCommon::calculateDrawTransforms(
-    CCLayerImpl* layer,
     CCLayerImpl* rootLayer,
-    const WebTransformationMatrix& parentMatrix,
-    const WebTransformationMatrix& fullHierarchyMatrix,
-    Vector<CCLayerImpl*>& renderSurfaceLayerList,
-    Vector<CCLayerImpl*>& layerList,
+    const IntSize& deviceViewportSize,
+    float deviceScaleFactor,
     CCLayerSorter* layerSorter,
-    int maxTextureSize) {
-  WebTransformationMatrix scrollCompensationMatrix;
-  IntRect drawableContentRect;
+    int maxTextureSize,
+    Vector<CCLayerImpl*>& renderSurfaceLayerList) {
+  IntRect totalDrawableContentRect;
+  WebTransformationMatrix identityMatrix;
+  WebTransformationMatrix deviceScaleTransform;
+  deviceScaleTransform.scale(deviceScaleFactor);
+
+  setupRootLayerAndSurfaceForRecursion<CCLayerImpl, Vector<CCLayerImpl*>>(
+      rootLayer, renderSurfaceLayerList, deviceViewportSize);
+
   WebCore::calculateDrawTransformsInternal<CCLayerImpl, Vector<CCLayerImpl*>,
                                            CCRenderSurface, CCLayerSorter>(
-      layer, rootLayer, parentMatrix, fullHierarchyMatrix,
-      scrollCompensationMatrix, rootLayer->renderSurface()->contentRect(), true,
-      0, renderSurfaceLayerList, layerList, layerSorter, maxTextureSize,
-      drawableContentRect);
+      rootLayer, rootLayer, deviceScaleTransform, identityMatrix,
+      identityMatrix, rootLayer->renderSurface()->contentRect(), true, 0,
+      renderSurfaceLayerList, rootLayer->renderSurface()->layerList(),
+      layerSorter, maxTextureSize, totalDrawableContentRect);
 }
 
 void CCLayerTreeHostCommon::calculateVisibleAndScissorRects(

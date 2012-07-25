@@ -47,22 +47,18 @@ class CCLayerTreeHostCommon {
                                       const WebKit::WebTransformationMatrix&);
 
   static void calculateDrawTransforms(
-      LayerChromium*,
       LayerChromium* rootLayer,
-      const WebKit::WebTransformationMatrix& parentMatrix,
-      const WebKit::WebTransformationMatrix& fullHierarchyMatrix,
-      Vector<RefPtr<LayerChromium>>& renderSurfaceLayerList,
-      Vector<RefPtr<LayerChromium>>& layerList,
-      int maxTextureSize);
+      const IntSize& deviceViewportSize,
+      float deviceScaleFactor,
+      int maxTextureSize,
+      Vector<RefPtr<LayerChromium>>& renderSurfaceLayerList);
   static void calculateDrawTransforms(
-      CCLayerImpl*,
       CCLayerImpl* rootLayer,
-      const WebKit::WebTransformationMatrix& parentMatrix,
-      const WebKit::WebTransformationMatrix& fullHierarchyMatrix,
-      Vector<CCLayerImpl*>& renderSurfaceLayerList,
-      Vector<CCLayerImpl*>& layerList,
+      const IntSize& deviceViewportSize,
+      float deviceScaleFactor,
       CCLayerSorter*,
-      int maxTextureSize);
+      int maxTextureSize,
+      Vector<CCLayerImpl*>& renderSurfaceLayerList);
 
   static void calculateVisibleAndScissorRects(
       Vector<CCLayerImpl*>& renderSurfaceLayerList,
