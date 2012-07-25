@@ -181,11 +181,11 @@ class PlatformWheelEvent : public PlatformEvent {
   }
 
 #if PLATFORM(GTK)
-  PlatformWheelEvent(GdkEventScroll*);
+  explicit PlatformWheelEvent(GdkEventScroll*);
 #endif
 
 #if PLATFORM(EFL)
-  PlatformWheelEvent(const Evas_Event_Mouse_Wheel*);
+  explicit PlatformWheelEvent(const Evas_Event_Mouse_Wheel*);
 #endif
 
 #if PLATFORM(MAC) || PLATFORM(CHROMIUM)
@@ -213,7 +213,7 @@ class PlatformWheelEvent : public PlatformEvent {
 #endif
 
 #if PLATFORM(HAIKU)
-  PlatformWheelEvent(BMessage*);
+  explicit PlatformWheelEvent(BMessage*);
 #endif
 
  protected:

@@ -91,7 +91,8 @@ class PlatformEvent {
  protected:
   PlatformEvent() : m_type(NoType), m_modifiers(0), m_timestamp(0) {}
 
-  PlatformEvent(Type type) : m_type(type), m_modifiers(0), m_timestamp(0) {}
+  explicit PlatformEvent(Type type)
+      : m_type(type), m_modifiers(0), m_timestamp(0) {}
 
   PlatformEvent(Type type, Modifiers modifiers, double timestamp)
       : m_type(type), m_modifiers(modifiers), m_timestamp(timestamp) {}

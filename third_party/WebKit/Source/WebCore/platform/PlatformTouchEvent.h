@@ -66,7 +66,7 @@ class PlatformTouchEvent : public PlatformEvent {
                      PlatformEvent::Type,
                      PlatformEvent::Modifiers);
 #elif PLATFORM(BLACKBERRY)
-  PlatformTouchEvent(BlackBerry::Platform::TouchEvent*);
+  explicit PlatformTouchEvent(BlackBerry::Platform::TouchEvent*);
 #endif
 
   const Vector<PlatformTouchPoint>& touchPoints() const {
