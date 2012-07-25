@@ -41,7 +41,7 @@ class HashMap<RefPtr<T>, MappedArg, HashArg, KeyTraitsArg, MappedTraitsArg> {
  private:
   typedef KeyTraitsArg KeyTraits;
   typedef MappedTraitsArg MappedTraits;
-  typedef PairHashTraits<KeyTraits, MappedTraits> ValueTraits;
+  typedef KeyValuePairHashTraits<KeyTraits, MappedTraits> ValueTraits;
 
  public:
   typedef typename KeyTraits::TraitType KeyType;
@@ -61,7 +61,7 @@ class HashMap<RefPtr<T>, MappedArg, HashArg, KeyTraitsArg, MappedTraitsArg> {
 
   typedef HashTable<KeyType,
                     ValueType,
-                    PairFirstExtractor<ValueType>,
+                    KeyValuePairKeyExtractor<ValueType>,
                     HashFunctions,
                     ValueTraits,
                     KeyTraits>

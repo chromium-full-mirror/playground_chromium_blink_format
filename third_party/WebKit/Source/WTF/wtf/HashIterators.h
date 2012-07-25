@@ -39,9 +39,9 @@ struct HashTableValuesIterator;
 
 template <typename HashTableType, typename KeyType, typename MappedType>
 struct HashTableConstIteratorAdapter<HashTableType,
-                                     std::pair<KeyType, MappedType>> {
+                                     KeyValuePair<KeyType, MappedType>> {
  private:
-  typedef std::pair<KeyType, MappedType> ValueType;
+  typedef KeyValuePair<KeyType, MappedType> ValueType;
 
  public:
   typedef HashTableConstKeysIterator<HashTableType, KeyType, MappedType> Keys;
@@ -70,9 +70,10 @@ struct HashTableConstIteratorAdapter<HashTableType,
 };
 
 template <typename HashTableType, typename KeyType, typename MappedType>
-struct HashTableIteratorAdapter<HashTableType, std::pair<KeyType, MappedType>> {
+struct HashTableIteratorAdapter<HashTableType,
+                                KeyValuePair<KeyType, MappedType>> {
  private:
-  typedef std::pair<KeyType, MappedType> ValueType;
+  typedef KeyValuePair<KeyType, MappedType> ValueType;
 
  public:
   typedef HashTableKeysIterator<HashTableType, KeyType, MappedType> Keys;
@@ -107,7 +108,7 @@ template <typename HashTableType, typename KeyType, typename MappedType>
 struct HashTableConstKeysIterator {
  private:
   typedef HashTableConstIteratorAdapter<HashTableType,
-                                        std::pair<KeyType, MappedType>>
+                                        KeyValuePair<KeyType, MappedType>>
       ConstIterator;
 
  public:
@@ -130,7 +131,7 @@ template <typename HashTableType, typename KeyType, typename MappedType>
 struct HashTableConstValuesIterator {
  private:
   typedef HashTableConstIteratorAdapter<HashTableType,
-                                        std::pair<KeyType, MappedType>>
+                                        KeyValuePair<KeyType, MappedType>>
       ConstIterator;
 
  public:
@@ -153,10 +154,10 @@ template <typename HashTableType, typename KeyType, typename MappedType>
 struct HashTableKeysIterator {
  private:
   typedef HashTableIteratorAdapter<HashTableType,
-                                   std::pair<KeyType, MappedType>>
+                                   KeyValuePair<KeyType, MappedType>>
       Iterator;
   typedef HashTableConstIteratorAdapter<HashTableType,
-                                        std::pair<KeyType, MappedType>>
+                                        KeyValuePair<KeyType, MappedType>>
       ConstIterator;
 
  public:
@@ -184,10 +185,10 @@ template <typename HashTableType, typename KeyType, typename MappedType>
 struct HashTableValuesIterator {
  private:
   typedef HashTableIteratorAdapter<HashTableType,
-                                   std::pair<KeyType, MappedType>>
+                                   KeyValuePair<KeyType, MappedType>>
       Iterator;
   typedef HashTableConstIteratorAdapter<HashTableType,
-                                        std::pair<KeyType, MappedType>>
+                                        KeyValuePair<KeyType, MappedType>>
       ConstIterator;
 
  public:
