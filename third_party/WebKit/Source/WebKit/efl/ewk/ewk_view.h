@@ -248,7 +248,7 @@ struct _Ewk_View_Smart_Class {
                                      Evas_Object* frame,
                                      const char* message,
                                      const char* defaultValue,
-                                     char** value);
+                                     const char** value);
   Eina_Bool (*should_interrupt_javascript)(Ewk_View_Smart_Data* sd);
   int64_t (*exceeded_application_cache_quota)(Ewk_View_Smart_Data* sd,
                                               Ewk_Security_Origin* origin,
@@ -969,14 +969,14 @@ EAPI void ewk_view_bg_color_get(const Evas_Object* o,
 /**
  * Gets the copy of the selected text.
  *
- * The returned string @b should be freed after use.
+ * The returned string @b should be freed by eina_stringshare_del() after use.
  *
  * @param o view object to get selected text
  *
  * @return a newly allocated string or @c NULL if nothing is selected or on
  * failure
  */
-EAPI char* ewk_view_selection_get(const Evas_Object* o);
+EAPI const char* ewk_view_selection_get(const Evas_Object* o);
 
 /**
  * Forwards a request of a new Context Menu to WebCore.

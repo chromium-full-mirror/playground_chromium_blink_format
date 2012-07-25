@@ -111,7 +111,7 @@ bool ewk_view_run_javascript_prompt(Evas_Object* ewkView,
                                     Evas_Object* frame,
                                     const char* message,
                                     const char* defaultValue,
-                                    char** value);
+                                    const char** value);
 bool ewk_view_should_interrupt_javascript(Evas_Object* ewkView);
 int64_t ewk_view_exceeded_application_cache_quota(Evas_Object* ewkView,
                                                   Ewk_Security_Origin* origin,
