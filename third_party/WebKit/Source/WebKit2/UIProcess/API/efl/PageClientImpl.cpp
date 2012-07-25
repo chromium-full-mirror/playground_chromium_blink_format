@@ -108,8 +108,8 @@ void PageClientImpl::toolTipChanged(const String&, const String&) {
   notImplemented();
 }
 
-void PageClientImpl::setCursor(const Cursor&) {
-  notImplemented();
+void PageClientImpl::setCursor(const Cursor& cursor) {
+  ewk_view_cursor_set(m_viewWidget, cursor);
 }
 
 void PageClientImpl::setCursorHiddenUntilMouseMoves(bool) {
