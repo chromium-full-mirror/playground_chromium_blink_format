@@ -6035,7 +6035,7 @@ VisiblePosition RenderBlock::positionForPoint(const LayoutPoint& point) {
     lastCandidateBox = lastCandidateBox->previousSiblingBox();
 
   if (lastCandidateBox) {
-    if (pointInContents.y() > lastCandidateBox->logicalTop())
+    if (pointInLogicalContents.y() > logicalTopForChild(lastCandidateBox))
       return positionForPointRespectingEditingBoundaries(this, lastCandidateBox,
                                                          pointInContents);
 
@@ -6044,7 +6044,8 @@ VisiblePosition RenderBlock::positionForPoint(const LayoutPoint& point) {
       // We hit child if our click is above the bottom of its padding box (like
       // IE6/7 and FF3).
       if (isChildHitTestCandidate(childBox) &&
-          pointInContents.y() < childBox->logicalBottom())
+          pointInLogicalContents.y() <
+              logicalTopForChild(childBox) + logicalHeightForChild(childBox))
         return positionForPointRespectingEditingBoundaries(this, childBox,
                                                            pointInContents);
     }
