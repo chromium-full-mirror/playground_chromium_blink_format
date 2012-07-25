@@ -92,17 +92,18 @@ static inline Node* previousNode(const Node* node) {
   return walkerFromPrevious(node).get();
 }
 
-FocusScope::FocusScope(TreeScope* treeScope) : m_rootTreeScope(treeScope) {
+FocusNavigationScope::FocusNavigationScope(TreeScope* treeScope)
+    : m_rootTreeScope(treeScope) {
   ASSERT(treeScope);
   ASSERT(!treeScope->rootNode()->isShadowRoot() ||
          toShadowRoot(treeScope->rootNode())->isYoungest());
 }
 
-Node* FocusScope::rootNode() const {
+Node* FocusNavigationScope::rootNode() const {
   return m_rootTreeScope->rootNode();
 }
 
-Element* FocusScope::owner() const {
+Element* FocusNavigationScope::owner() const {
   Node* root = rootNode();
   if (root->isShadowRoot())
     return toShadowRoot(root)->host();
@@ -111,7 +112,7 @@ Element* FocusScope::owner() const {
   return 0;
 }
 
-FocusScope FocusScope::focusScopeOf(Node* node) {
+FocusNavigationScope FocusNavigationScope::focusNavigationScopeOf(Node* node) {
   ASSERT(node);
   ComposedShadowTreeWalker walker(
       node, ComposedShadowTreeWalker::DoNotCrossUpperBoundary);
@@ -122,17 +123,19 @@ FocusScope FocusScope::focusScopeOf(Node* node) {
   }
   // The result is not always a ShadowRoot nor a DocumentNode since
   // a starting node is in an orphaned tree in composed shadow tree.
-  return FocusScope(root->treeScope());
+  return FocusNavigationScope(root->treeScope());
 }
 
-FocusScope FocusScope::focusScopeOwnedByShadowHost(Node* node) {
+FocusNavigationScope
+FocusNavigationScope::focusNavigationScopeOwnedByShadowHost(Node* node) {
   ASSERT(isShadowHost(node));
-  return FocusScope(toElement(node)->shadow()->youngestShadowRoot());
+  return FocusNavigationScope(toElement(node)->shadow()->youngestShadowRoot());
 }
 
-FocusScope FocusScope::focusScopeOwnedByIFrame(HTMLFrameOwnerElement* frame) {
+FocusNavigationScope FocusNavigationScope::focusNavigationScopeOwnedByIFrame(
+    HTMLFrameOwnerElement* frame) {
   ASSERT(frame && frame->contentFrame());
-  return FocusScope(frame->contentFrame()->document());
+  return FocusNavigationScope(frame->contentFrame()->document());
 }
 
 static inline void dispatchEventsOnWindowAndFocusedNode(Document* document,
@@ -266,7 +269,9 @@ Node* FocusController::findFocusableNodeDecendingDownIntoFrameDocument(
     if (!owner->contentFrame())
       break;
     Node* foundNode = findFocusableNode(
-        direction, FocusScope::focusScopeOwnedByIFrame(owner), 0, event);
+        direction,
+        FocusNavigationScope::focusNavigationScopeOwnedByIFrame(owner), 0,
+        event);
     if (!foundNode)
       break;
     ASSERT(node != foundNode);
@@ -331,7 +336,8 @@ bool FocusController::advanceFocusInDocumentOrder(FocusDirection direction,
   document->updateLayoutIgnorePendingStylesheets();
 
   RefPtr<Node> node = findFocusableNodeAcrossFocusScope(
-      direction, FocusScope::focusScopeOf(currentNode ? currentNode : document),
+      direction, FocusNavigationScope::focusNavigationScopeOf(
+                     currentNode ? currentNode : document),
       currentNode, event);
 
   if (!node) {
@@ -345,8 +351,9 @@ bool FocusController::advanceFocusInDocumentOrder(FocusDirection direction,
 
     // Chrome doesn't want focus, so we should wrap focus.
     node = findFocusableNodeRecursively(
-        direction, FocusScope::focusScopeOf(m_page->mainFrame()->document()), 0,
-        event);
+        direction, FocusNavigationScope::focusNavigationScopeOf(
+                       m_page->mainFrame()->document()),
+        0, event);
     node = findFocusableNodeDecendingDownIntoFrameDocument(direction,
                                                            node.get(), event);
 
@@ -406,7 +413,7 @@ bool FocusController::advanceFocusInDocumentOrder(FocusDirection direction,
 
 Node* FocusController::findFocusableNodeAcrossFocusScope(
     FocusDirection direction,
-    FocusScope scope,
+    FocusNavigationScope scope,
     Node* currentNode,
     KeyboardEvent* event) {
   ASSERT(!currentNode || !isNonFocusableShadowHost(currentNode, event));
@@ -414,8 +421,9 @@ Node* FocusController::findFocusableNodeAcrossFocusScope(
   if (currentNode && direction == FocusDirectionForward &&
       isFocusableShadowHost(currentNode, event)) {
     Node* foundInInnerFocusScope = findFocusableNodeRecursively(
-        direction, FocusScope::focusScopeOwnedByShadowHost(currentNode), 0,
-        event);
+        direction, FocusNavigationScope::focusNavigationScopeOwnedByShadowHost(
+                       currentNode),
+        0, event);
     found = foundInInnerFocusScope ? foundInInnerFocusScope
                                    : findFocusableNodeRecursively(
                                          direction, scope, currentNode, event);
@@ -428,7 +436,7 @@ Node* FocusController::findFocusableNodeAcrossFocusScope(
     Node* owner = scope.owner();
     if (!owner)
       break;
-    scope = FocusScope::focusScopeOf(owner);
+    scope = FocusNavigationScope::focusNavigationScopeOf(owner);
     if (direction == FocusDirectionBackward &&
         isFocusableShadowHost(owner, event)) {
       found = owner;
@@ -442,7 +450,7 @@ Node* FocusController::findFocusableNodeAcrossFocusScope(
 }
 
 Node* FocusController::findFocusableNodeRecursively(FocusDirection direction,
-                                                    FocusScope scope,
+                                                    FocusNavigationScope scope,
                                                     Node* start,
                                                     KeyboardEvent* event) {
   // Starting node is exclusive.
@@ -453,7 +461,9 @@ Node* FocusController::findFocusableNodeRecursively(FocusDirection direction,
     if (!isNonFocusableShadowHost(found, event))
       return found;
     Node* foundInInnerFocusScope = findFocusableNodeRecursively(
-        direction, FocusScope::focusScopeOwnedByShadowHost(found), 0, event);
+        direction,
+        FocusNavigationScope::focusNavigationScopeOwnedByShadowHost(found), 0,
+        event);
     return foundInInnerFocusScope
                ? foundInInnerFocusScope
                : findFocusableNodeRecursively(direction, scope, found, event);
@@ -461,12 +471,16 @@ Node* FocusController::findFocusableNodeRecursively(FocusDirection direction,
   ASSERT(direction == FocusDirectionBackward);
   if (isFocusableShadowHost(found, event)) {
     Node* foundInInnerFocusScope = findFocusableNodeRecursively(
-        direction, FocusScope::focusScopeOwnedByShadowHost(found), 0, event);
+        direction,
+        FocusNavigationScope::focusNavigationScopeOwnedByShadowHost(found), 0,
+        event);
     return foundInInnerFocusScope ? foundInInnerFocusScope : found;
   }
   if (isNonFocusableShadowHost(found, event)) {
     Node* foundInInnerFocusScope = findFocusableNodeRecursively(
-        direction, FocusScope::focusScopeOwnedByShadowHost(found), 0, event);
+        direction,
+        FocusNavigationScope::focusNavigationScopeOwnedByShadowHost(found), 0,
+        event);
     return foundInInnerFocusScope
                ? foundInInnerFocusScope
                : findFocusableNodeRecursively(direction, scope, found, event);
@@ -475,7 +489,7 @@ Node* FocusController::findFocusableNodeRecursively(FocusDirection direction,
 }
 
 Node* FocusController::findFocusableNode(FocusDirection direction,
-                                         FocusScope scope,
+                                         FocusNavigationScope scope,
                                          Node* node,
                                          KeyboardEvent* event) {
   return (direction == FocusDirectionForward)
@@ -535,7 +549,7 @@ static Node* previousNodeWithLowerTabIndex(Node* start,
   return winner;
 }
 
-Node* FocusController::nextFocusableNode(FocusScope scope,
+Node* FocusController::nextFocusableNode(FocusNavigationScope scope,
                                          Node* start,
                                          KeyboardEvent* event) {
   if (start) {
@@ -577,7 +591,7 @@ Node* FocusController::nextFocusableNode(FocusScope scope,
                                    FocusDirectionForward);
 }
 
-Node* FocusController::previousFocusableNode(FocusScope scope,
+Node* FocusController::previousFocusableNode(FocusNavigationScope scope,
                                              Node* start,
                                              KeyboardEvent* event) {
   Node* last = 0;

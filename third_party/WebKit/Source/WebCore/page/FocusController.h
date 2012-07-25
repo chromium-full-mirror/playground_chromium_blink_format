@@ -45,16 +45,17 @@ class Node;
 class Page;
 class TreeScope;
 
-class FocusScope {
+class FocusNavigationScope {
  public:
   Node* rootNode() const;
   Element* owner() const;
-  static FocusScope focusScopeOf(Node*);
-  static FocusScope focusScopeOwnedByShadowHost(Node*);
-  static FocusScope focusScopeOwnedByIFrame(HTMLFrameOwnerElement*);
+  static FocusNavigationScope focusNavigationScopeOf(Node*);
+  static FocusNavigationScope focusNavigationScopeOwnedByShadowHost(Node*);
+  static FocusNavigationScope focusNavigationScopeOwnedByIFrame(
+      HTMLFrameOwnerElement*);
 
  private:
-  explicit FocusScope(TreeScope*);
+  explicit FocusNavigationScope(TreeScope*);
   TreeScope* m_rootTreeScope;
 };
 
@@ -92,11 +93,11 @@ class FocusController {
                                    bool initialFocus);
 
   Node* findFocusableNodeAcrossFocusScope(FocusDirection,
-                                          FocusScope startScope,
+                                          FocusNavigationScope startScope,
                                           Node* start,
                                           KeyboardEvent*);
   Node* findFocusableNodeRecursively(FocusDirection,
-                                     FocusScope,
+                                     FocusNavigationScope,
                                      Node* start,
                                      KeyboardEvent*);
   Node* findFocusableNodeDecendingDownIntoFrameDocument(FocusDirection,
@@ -117,12 +118,14 @@ class FocusController {
   //
   // See http://www.w3.org/TR/html4/interact/forms.html#h-17.11.1
   inline Node* findFocusableNode(FocusDirection,
-                                 FocusScope,
+                                 FocusNavigationScope,
                                  Node* start,
                                  KeyboardEvent*);
 
-  Node* nextFocusableNode(FocusScope, Node* start, KeyboardEvent*);
-  Node* previousFocusableNode(FocusScope, Node* start, KeyboardEvent*);
+  Node* nextFocusableNode(FocusNavigationScope, Node* start, KeyboardEvent*);
+  Node* previousFocusableNode(FocusNavigationScope,
+                              Node* start,
+                              KeyboardEvent*);
 
   Node* findNodeWithExactTabIndex(Node* start,
                                   int tabIndex,
