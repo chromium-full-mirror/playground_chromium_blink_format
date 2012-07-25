@@ -36,6 +36,7 @@
 
 namespace WebKit {
 struct WebContextMenuData;
+class WebGamepads;
 }
 
 class TestDelegate {
@@ -48,6 +49,7 @@ class TestDelegate {
   virtual void setEditCommand(const std::string& name,
                               const std::string& value) = 0;
   virtual WebKit::WebContextMenuData* lastContextMenuData() const = 0;
+  virtual void setGamepadData(const WebKit::WebGamepads&) = 0;
 };
 
 #endif  // TestDelegate_h
