@@ -90,7 +90,8 @@ class TiledLayerChromium : public LayerChromium {
   // Prepare data needed to update textures that intersect with contentRect.
   void updateContentRect(CCTextureUpdater&,
                          const IntRect& contentRect,
-                         const CCOcclusionTracker*);
+                         const CCOcclusionTracker*,
+                         CCRenderingStats&);
 
   // After preparing an update, returns true if more painting is needed.
   bool needsIdlePaint(const IntRect& visibleContentRect);
@@ -120,7 +121,8 @@ class TiledLayerChromium : public LayerChromium {
                    int right,
                    int bottom,
                    CCTextureUpdater&,
-                   const CCOcclusionTracker*);
+                   const CCOcclusionTracker*,
+                   CCRenderingStats&);
 
   UpdatableTile* tileAt(int, int) const;
   UpdatableTile* createTile(int, int);

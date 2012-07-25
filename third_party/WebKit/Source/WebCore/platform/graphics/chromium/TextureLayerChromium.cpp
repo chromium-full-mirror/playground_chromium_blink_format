@@ -118,7 +118,8 @@ bool TextureLayerChromium::drawsContent() const {
 }
 
 void TextureLayerChromium::update(CCTextureUpdater& updater,
-                                  const CCOcclusionTracker*) {
+                                  const CCOcclusionTracker*,
+                                  CCRenderingStats&) {
   if (m_client) {
     m_textureId = m_client->prepareTexture(updater);
     m_contextLost = m_client->context()->getGraphicsResetStatusARB() !=

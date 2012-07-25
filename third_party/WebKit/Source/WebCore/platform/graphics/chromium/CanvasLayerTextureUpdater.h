@@ -50,7 +50,8 @@ class CanvasLayerTextureUpdater : public LayerTextureUpdater {
                      const IntRect& contentRect,
                      float contentsWidthScale,
                      float contentsHeightScale,
-                     IntRect& resultingOpaqueRect);
+                     IntRect& resultingOpaqueRect,
+                     CCRenderingStats&);
   const IntRect& contentRect() const { return m_contentRect; }
 
  private:

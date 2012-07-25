@@ -48,7 +48,9 @@ class ImageLayerChromium : public TiledLayerChromium {
 
   virtual bool drawsContent() const OVERRIDE;
   virtual void setTexturePriorities(const CCPriorityCalculator&) OVERRIDE;
-  virtual void update(CCTextureUpdater&, const CCOcclusionTracker*) OVERRIDE;
+  virtual void update(CCTextureUpdater&,
+                      const CCOcclusionTracker*,
+                      CCRenderingStats&) OVERRIDE;
   virtual bool needsContentsScale() const OVERRIDE;
 
   void setBitmap(const SkBitmap& image);

@@ -37,6 +37,7 @@ namespace WebCore {
 class IntRect;
 class IntSize;
 class TextureManager;
+struct CCRenderingStats;
 
 class LayerTextureUpdater : public RefCounted<LayerTextureUpdater> {
  public:
@@ -49,7 +50,8 @@ class LayerTextureUpdater : public RefCounted<LayerTextureUpdater> {
     void swapTextureWith(OwnPtr<CCPrioritizedTexture>& texture) {
       m_texture.swap(texture);
     }
-    virtual void prepareRect(const IntRect& /* sourceRect */) {}
+    virtual void prepareRect(const IntRect& /* sourceRect */,
+                             CCRenderingStats&) {}
     virtual void updateRect(CCResourceProvider*,
                             const IntRect& sourceRect,
                             const IntRect& destRect) = 0;
@@ -83,7 +85,8 @@ class LayerTextureUpdater : public RefCounted<LayerTextureUpdater> {
                                const IntSize& tileSize,
                                float contentsWidthScale,
                                float contentsHeightScale,
-                               IntRect& resultingOpaqueRect) {}
+                               IntRect& resultingOpaqueRect,
+                               CCRenderingStats&) {}
 
   // Set true by the layer when it is known that the entire output is going to
   // be opaque.

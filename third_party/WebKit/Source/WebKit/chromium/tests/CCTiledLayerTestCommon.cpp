@@ -48,7 +48,8 @@ void FakeLayerTextureUpdater::Texture::updateRect(
   m_layer->updateRect();
 }
 
-void FakeLayerTextureUpdater::Texture::prepareRect(const IntRect&) {
+void FakeLayerTextureUpdater::Texture::prepareRect(const IntRect&,
+                                                   WebCore::CCRenderingStats&) {
   m_layer->prepareRect();
 }
 
@@ -61,7 +62,8 @@ void FakeLayerTextureUpdater::prepareToUpdate(const IntRect& contentRect,
                                               const IntSize&,
                                               float,
                                               float,
-                                              IntRect& resultingOpaqueRect) {
+                                              IntRect& resultingOpaqueRect,
+                                              CCRenderingStats&) {
   m_prepareCount++;
   m_lastUpdateRect = contentRect;
   if (!m_rectToInvalidate.isEmpty()) {
@@ -109,8 +111,9 @@ void FakeTiledLayerChromium::setNeedsDisplayRect(const FloatRect& rect) {
 }
 
 void FakeTiledLayerChromium::update(CCTextureUpdater& updater,
-                                    const CCOcclusionTracker* occlusion) {
-  updateContentRect(updater, visibleContentRect(), occlusion);
+                                    const CCOcclusionTracker* occlusion,
+                                    CCRenderingStats& stats) {
+  updateContentRect(updater, visibleContentRect(), occlusion, stats);
 }
 
 void FakeTiledLayerChromium::setTexturePriorities(

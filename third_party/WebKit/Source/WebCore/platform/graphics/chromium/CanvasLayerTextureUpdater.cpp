@@ -36,6 +36,8 @@
 #include "SkRect.h"
 #include "SkiaUtils.h"
 #include "TraceEvent.h"
+#include "cc/CCRenderingStats.h"
+#include <wtf/CurrentTime.h>
 
 namespace WebCore {
 
@@ -49,7 +51,8 @@ void CanvasLayerTextureUpdater::paintContents(SkCanvas* canvas,
                                               const IntRect& contentRect,
                                               float contentsWidthScale,
                                               float contentsHeightScale,
-                                              IntRect& resultingOpaqueRect) {
+                                              IntRect& resultingOpaqueRect,
+                                              CCRenderingStats& stats) {
   TRACE_EVENT0("cc", "CanvasLayerTextureUpdater::paintContents");
   canvas->save();
   canvas->translate(WebCoreFloatToSkScalar(-contentRect.x()),
@@ -73,7 +76,10 @@ void CanvasLayerTextureUpdater::paintContents(SkCanvas* canvas,
   canvas->clipRect(layerRect);
 
   FloatRect opaqueLayerRect;
+  double paintBeginTime = monotonicallyIncreasingTime();
   m_painter->paint(canvas, layerRect, opaqueLayerRect);
+  stats.totalPaintTimeInSeconds +=
+      monotonicallyIncreasingTime() - paintBeginTime;
   canvas->restore();
 
   FloatRect opaqueContentRect = opaqueLayerRect;

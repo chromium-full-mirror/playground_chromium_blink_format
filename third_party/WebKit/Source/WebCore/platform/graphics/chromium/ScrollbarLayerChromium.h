@@ -48,7 +48,9 @@ class ScrollbarLayerChromium : public LayerChromium {
 
   // LayerChromium interface
   virtual void setTexturePriorities(const CCPriorityCalculator&) OVERRIDE;
-  virtual void update(CCTextureUpdater&, const CCOcclusionTracker*) OVERRIDE;
+  virtual void update(CCTextureUpdater&,
+                      const CCOcclusionTracker*,
+                      CCRenderingStats&) OVERRIDE;
   virtual void setLayerTreeHost(CCLayerTreeHost*) OVERRIDE;
   virtual void pushPropertiesTo(CCLayerImpl*) OVERRIDE;
 
@@ -65,7 +67,8 @@ class ScrollbarLayerChromium : public LayerChromium {
   void updatePart(LayerTextureUpdater*,
                   LayerTextureUpdater::Texture*,
                   const IntRect&,
-                  CCTextureUpdater&);
+                  CCTextureUpdater&,
+                  CCRenderingStats&);
   void createTextureUpdaterIfNeeded();
 
   RefPtr<Scrollbar> m_scrollbar;

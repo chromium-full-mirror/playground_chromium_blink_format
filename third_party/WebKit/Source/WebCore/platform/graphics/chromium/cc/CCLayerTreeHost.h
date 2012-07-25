@@ -39,6 +39,7 @@
 #include "cc/CCOcclusionTracker.h"
 #include "cc/CCPrioritizedTextureManager.h"
 #include "cc/CCProxy.h"
+#include "cc/CCRenderingStats.h"
 
 #include <limits>
 #include <wtf/HashMap.h>
@@ -55,7 +56,6 @@ class CCLayerTreeHostImplClient;
 class CCTextureUpdater;
 class Region;
 class CCPrioritizedTextureManager;
-struct CCRenderingStats;
 struct CCScrollAndScaleSet;
 
 class CCLayerTreeHostClient {
@@ -213,8 +213,6 @@ class CCLayerTreeHost : public RateLimiterClient {
 
   void finishAllRendering();
 
-  int animationFrameNumber() const { return m_animationFrameNumber; }
-
   int commitNumber() const { return m_commitNumber; }
 
   void renderingStats(CCRenderingStats&) const;
@@ -297,9 +295,7 @@ class CCLayerTreeHost : public RateLimiterClient {
 
   void initializeLayerRenderer();
 
-  static void update(LayerChromium*,
-                     CCTextureUpdater&,
-                     const CCOcclusionTracker*);
+  void update(LayerChromium*, CCTextureUpdater&, const CCOcclusionTracker*);
   bool paintLayerContents(const LayerList&, CCTextureUpdater&);
   bool paintMasksForRenderSurface(LayerChromium*, CCTextureUpdater&);
 
@@ -323,8 +319,8 @@ class CCLayerTreeHost : public RateLimiterClient {
 
   CCLayerTreeHostClient* m_client;
 
-  int m_animationFrameNumber;
   int m_commitNumber;
+  CCRenderingStats m_renderingStats;
 
   OwnPtr<CCProxy> m_proxy;
   bool m_layerRendererInitialized;

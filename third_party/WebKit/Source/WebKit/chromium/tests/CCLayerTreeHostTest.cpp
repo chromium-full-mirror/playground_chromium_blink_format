@@ -997,8 +997,9 @@ class ContentLayerChromiumWithUpdateTracking : public ContentLayerChromium {
   void resetPaintContentsCount() { m_paintContentsCount = 0; }
 
   virtual void update(CCTextureUpdater& updater,
-                      const CCOcclusionTracker* occlusion) OVERRIDE {
-    ContentLayerChromium::update(updater, occlusion);
+                      const CCOcclusionTracker* occlusion,
+                      CCRenderingStats& stats) OVERRIDE {
+    ContentLayerChromium::update(updater, occlusion, stats);
     m_paintContentsCount++;
   }
 
@@ -1408,7 +1409,8 @@ class TestLayerChromium : public LayerChromium {
   }
 
   virtual void update(CCTextureUpdater&,
-                      const CCOcclusionTracker* occlusion) OVERRIDE {
+                      const CCOcclusionTracker* occlusion,
+                      CCRenderingStats&) OVERRIDE {
     // Gain access to internals of the CCOcclusionTracker.
     const TestCCOcclusionTracker* testOcclusion =
         static_cast<const TestCCOcclusionTracker*>(occlusion);

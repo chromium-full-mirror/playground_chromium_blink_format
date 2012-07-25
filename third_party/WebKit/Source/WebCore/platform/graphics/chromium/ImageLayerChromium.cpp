@@ -137,7 +137,8 @@ void ImageLayerChromium::setTexturePriorities(
 }
 
 void ImageLayerChromium::update(CCTextureUpdater& updater,
-                                const CCOcclusionTracker* occlusion) {
+                                const CCOcclusionTracker* occlusion,
+                                CCRenderingStats& stats) {
   createTextureUpdaterIfNeeded();
   if (m_needsDisplay) {
     m_textureUpdater->setBitmap(m_bitmap);
@@ -146,7 +147,7 @@ void ImageLayerChromium::update(CCTextureUpdater& updater,
     m_needsDisplay = false;
   }
 
-  updateContentRect(updater, visibleContentRect(), occlusion);
+  updateContentRect(updater, visibleContentRect(), occlusion, stats);
 }
 
 void ImageLayerChromium::createTextureUpdaterIfNeeded() {

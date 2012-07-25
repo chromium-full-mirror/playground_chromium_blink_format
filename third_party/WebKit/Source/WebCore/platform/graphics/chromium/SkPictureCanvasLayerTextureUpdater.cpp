@@ -46,11 +46,12 @@ void SkPictureCanvasLayerTextureUpdater::prepareToUpdate(
     const IntSize&,
     float contentsWidthScale,
     float contentsHeightScale,
-    IntRect& resultingOpaqueRect) {
+    IntRect& resultingOpaqueRect,
+    CCRenderingStats& stats) {
   SkCanvas* canvas =
       m_picture.beginRecording(contentRect.width(), contentRect.height());
   paintContents(canvas, contentRect, contentsWidthScale, contentsHeightScale,
-                resultingOpaqueRect);
+                resultingOpaqueRect, stats);
   m_picture.endRecording();
 }
 

@@ -70,7 +70,8 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
                                const IntSize& tileSize,
                                float contentsWidthScale,
                                float contentsHeightScale,
-                               IntRect& resultingOpaqueRect) OVERRIDE;
+                               IntRect& resultingOpaqueRect,
+                               CCRenderingStats&) OVERRIDE;
   void updateTextureRect(CCResourceProvider*,
                          CCPrioritizedTexture*,
                          const IntRect& sourceRect,

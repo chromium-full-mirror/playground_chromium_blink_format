@@ -81,7 +81,9 @@ class ContentLayerChromium : public TiledLayerChromium {
 
   virtual bool drawsContent() const OVERRIDE;
   virtual void setTexturePriorities(const CCPriorityCalculator&) OVERRIDE;
-  virtual void update(CCTextureUpdater&, const CCOcclusionTracker*) OVERRIDE;
+  virtual void update(CCTextureUpdater&,
+                      const CCOcclusionTracker*,
+                      CCRenderingStats&) OVERRIDE;
   virtual bool needMoreUpdates() OVERRIDE;
 
   virtual void setOpaque(bool) OVERRIDE;

@@ -56,7 +56,8 @@ class FakeLayerTextureUpdater : public WebCore::LayerTextureUpdater {
     virtual void updateRect(WebCore::CCResourceProvider*,
                             const WebCore::IntRect&,
                             const WebCore::IntRect&) OVERRIDE;
-    virtual void prepareRect(const WebCore::IntRect&) OVERRIDE;
+    virtual void prepareRect(const WebCore::IntRect&,
+                             WebCore::CCRenderingStats&) OVERRIDE;
 
    private:
     FakeLayerTextureUpdater* m_layer;
@@ -75,7 +76,8 @@ class FakeLayerTextureUpdater : public WebCore::LayerTextureUpdater {
                                const WebCore::IntSize&,
                                float,
                                float,
-                               WebCore::IntRect& resultingOpaqueRect) OVERRIDE;
+                               WebCore::IntRect& resultingOpaqueRect,
+                               WebCore::CCRenderingStats&) OVERRIDE;
   // Sets the rect to invalidate during the next call to prepareToUpdate().
   // After the next
   // call to prepareToUpdate() the rect is reset.
@@ -141,7 +143,8 @@ class FakeTiledLayerChromium : public WebCore::TiledLayerChromium {
 
   // Updates the visibleContentRect().
   virtual void update(WebCore::CCTextureUpdater&,
-                      const WebCore::CCOcclusionTracker*) OVERRIDE;
+                      const WebCore::CCOcclusionTracker*,
+                      WebCore::CCRenderingStats&) OVERRIDE;
 
   virtual void setTexturePriorities(
       const WebCore::CCPriorityCalculator&) OVERRIDE;

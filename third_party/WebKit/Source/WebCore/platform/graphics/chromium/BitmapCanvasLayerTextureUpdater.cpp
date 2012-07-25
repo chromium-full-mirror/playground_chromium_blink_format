@@ -83,7 +83,8 @@ void BitmapCanvasLayerTextureUpdater::prepareToUpdate(
     const IntSize& tileSize,
     float contentsWidthScale,
     float contentsHeightScale,
-    IntRect& resultingOpaqueRect) {
+    IntRect& resultingOpaqueRect,
+    CCRenderingStats& stats) {
   if (m_canvasSize != contentRect.size()) {
     m_canvasSize = contentRect.size();
     m_canvas = adoptPtr(skia::CreateBitmapCanvas(
@@ -91,7 +92,7 @@ void BitmapCanvasLayerTextureUpdater::prepareToUpdate(
   }
 
   paintContents(m_canvas.get(), contentRect, contentsWidthScale,
-                contentsHeightScale, resultingOpaqueRect);
+                contentsHeightScale, resultingOpaqueRect, stats);
 }
 
 void BitmapCanvasLayerTextureUpdater::updateTextureRect(

@@ -33,6 +33,7 @@
 #include "CCLayerTreeTestCommon.h"
 #include "GraphicsContext.h"
 #include "OpaqueRectTrackingContentLayerDelegate.h"
+#include "cc/CCRenderingStats.h"
 #include "skia/ext/platform_canvas.h"
 
 #include <gtest/gtest.h>
@@ -106,8 +107,9 @@ TEST(ContentLayerChromiumTest, ContentLayerPainterWithDeviceScale) {
           ContentLayerPainter::create(&delegate));
 
   IntRect resultingOpaqueRect;
+  CCRenderingStats stats;
   updater->prepareToUpdate(contentRect, IntSize(256, 256), contentsScale,
-                           contentsScale, resultingOpaqueRect);
+                           contentsScale, resultingOpaqueRect, stats);
 
   EXPECT_INT_RECT_EQ(opaqueRectInContentSpace, resultingOpaqueRect);
 }

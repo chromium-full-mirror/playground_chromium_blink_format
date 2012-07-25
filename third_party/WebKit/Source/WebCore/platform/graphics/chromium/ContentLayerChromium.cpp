@@ -92,7 +92,8 @@ void ContentLayerChromium::setTexturePriorities(
 }
 
 void ContentLayerChromium::update(CCTextureUpdater& updater,
-                                  const CCOcclusionTracker* occlusion) {
+                                  const CCOcclusionTracker* occlusion,
+                                  CCRenderingStats& stats) {
   createTextureUpdaterIfNeeded();
 
   IntRect contentRect;
@@ -102,7 +103,7 @@ void ContentLayerChromium::update(CCTextureUpdater& updater,
   if (drawsContent())
     contentRect = visibleContentRect();
 
-  updateContentRect(updater, contentRect, occlusion);
+  updateContentRect(updater, contentRect, occlusion, stats);
   m_needsDisplay = false;
 }
 
