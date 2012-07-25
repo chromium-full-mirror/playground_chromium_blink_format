@@ -69,16 +69,14 @@ bool AtomicMarkupTokenBase<HTMLToken>::usesAttributes() const {
   return m_type == HTMLTokenTypes::StartTag || m_type == HTMLTokenTypes::EndTag;
 }
 
-namespace {
-
-inline UChar toLowerCase(UChar cc) {
+static inline UChar toLowerCase(UChar cc) {
   ASSERT(isASCIIUpper(cc));
   const int lowerCaseOffset = 0x20;
   return cc + lowerCaseOffset;
 }
 
-inline bool vectorEqualsString(const Vector<UChar, 32>& vector,
-                               const String& string) {
+static inline bool vectorEqualsString(const Vector<UChar, 32>& vector,
+                                      const String& string) {
   if (vector.size() != string.length())
     return false;
   const UChar* stringData = string.characters();
@@ -87,7 +85,7 @@ inline bool vectorEqualsString(const Vector<UChar, 32>& vector,
   return !memcmp(stringData, vectorData, vector.size() * sizeof(UChar));
 }
 
-inline bool isEndTagBufferingState(HTMLTokenizerState::State state) {
+static inline bool isEndTagBufferingState(HTMLTokenizerState::State state) {
   switch (state) {
     case HTMLTokenizerState::RCDATAEndTagOpenState:
     case HTMLTokenizerState::RCDATAEndTagNameState:
@@ -101,7 +99,6 @@ inline bool isEndTagBufferingState(HTMLTokenizerState::State state) {
     default:
       return false;
   }
-}
 }
 
 #define HTML_BEGIN_STATE(stateName) BEGIN_STATE(HTMLTokenizerState, stateName)

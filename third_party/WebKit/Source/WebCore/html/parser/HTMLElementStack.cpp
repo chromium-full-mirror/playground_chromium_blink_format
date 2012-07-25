@@ -38,17 +38,17 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-namespace {
-
-inline bool isNumberedHeaderElement(HTMLStackItem* item) {
+static inline bool isNumberedHeaderElement(HTMLStackItem* item) {
   return item->hasTagName(h1Tag) || item->hasTagName(h2Tag) ||
          item->hasTagName(h3Tag) || item->hasTagName(h4Tag) ||
          item->hasTagName(h5Tag) || item->hasTagName(h6Tag);
 }
 
-inline bool isRootNode(HTMLStackItem* item) {
+static inline bool isRootNode(HTMLStackItem* item) {
   return item->isDocumentFragmentNode() || item->hasTagName(htmlTag);
 }
+
+namespace {
 
 inline bool isScopeMarker(HTMLStackItem* item) {
   return item->hasTagName(appletTag) || item->hasTagName(captionTag) ||
