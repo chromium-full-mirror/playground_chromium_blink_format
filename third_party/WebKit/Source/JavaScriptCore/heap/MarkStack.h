@@ -261,6 +261,7 @@ class MarkStack {
 
   template <typename T>
   void appendUnbarrieredPointer(T**);
+  void appendUnbarrieredValue(JSValue*);
 
   void addOpaqueRoot(void*);
   bool containsOpaqueRoot(void*);
@@ -447,6 +448,11 @@ inline void MarkStack::appendUnbarrieredPointer(T** slot) {
 }
 
 ALWAYS_INLINE void MarkStack::append(JSValue* slot) {
+  ASSERT(slot);
+  internalAppend(*slot);
+}
+
+ALWAYS_INLINE void MarkStack::appendUnbarrieredValue(JSValue* slot) {
   ASSERT(slot);
   internalAppend(*slot);
 }
