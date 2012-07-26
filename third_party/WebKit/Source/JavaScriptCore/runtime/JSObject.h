@@ -371,7 +371,6 @@ class JSObject : public JSCell {
 
   static size_t offsetOfInlineStorage();
   static size_t offsetOfOutOfLineStorage();
-  static size_t offsetOfInheritorID();
 
   static JS_EXPORTDATA const ClassInfo s_info;
 
@@ -399,7 +398,9 @@ class JSObject : public JSCell {
   // To create derived types you likely want JSNonFinalObject, below.
   JSObject(JSGlobalData&, Structure*);
 
-  void resetInheritorID() { m_inheritorID.clear(); }
+  void resetInheritorID(JSGlobalData& globalData) {
+    removeDirect(globalData, globalData.m_inheritorIDKey);
+  }
 
  private:
   friend class LLIntOffsetsExtractor;
@@ -430,7 +431,6 @@ class JSObject : public JSCell {
   Structure* createInheritorID(JSGlobalData&);
 
   StorageBarrier m_outOfLineStorage;
-  WriteBarrier<Structure> m_inheritorID;
 };
 
 // JSNonFinalObject is a type of JSObject that has some internal storage,
@@ -536,10 +536,6 @@ inline size_t JSObject::offsetOfOutOfLineStorage() {
   return OBJECT_OFFSETOF(JSObject, m_outOfLineStorage);
 }
 
-inline size_t JSObject::offsetOfInheritorID() {
-  return OBJECT_OFFSETOF(JSObject, m_inheritorID);
-}
-
 inline bool JSObject::isGlobalObject() const {
   return structure()->typeInfo().type() == GlobalObjectType;
 }
@@ -632,9 +628,11 @@ inline void JSObject::setPrototype(JSGlobalData& globalData,
 }
 
 inline Structure* JSObject::inheritorID(JSGlobalData& globalData) {
-  if (m_inheritorID) {
-    ASSERT(m_inheritorID->isEmpty());
-    return m_inheritorID.get();
+  if (WriteBarrierBase<Unknown>* location =
+          getDirectLocation(globalData, globalData.m_inheritorIDKey)) {
+    Structure* inheritorID = jsCast<Structure*>(location->get());
+    ASSERT(inheritorID->isEmpty());
+    return inheritorID;
   }
   return createInheritorID(globalData);
 }
