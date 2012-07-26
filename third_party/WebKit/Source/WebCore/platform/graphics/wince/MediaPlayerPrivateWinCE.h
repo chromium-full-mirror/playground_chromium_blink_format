@@ -106,6 +106,8 @@ class MediaPlayerPrivate : public MediaPlayerPrivateInterface {
                                                 const KURL&);
   static bool isAvailable();
 
+  virtual String engineDescription() const { return "WinCE"; }
+
   MediaPlayer* m_player;
   float m_seekTo;
   float m_endTime;
