@@ -356,28 +356,6 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::leaveToRenderTarget(
   }
 }
 
-template <typename LayerType>
-static inline WebTransformationMatrix contentToScreenSpaceTransform(
-    const LayerType* layer) {
-  ASSERT(layerTransformsToScreenKnown(layer));
-  IntSize boundsInLayerSpace = layer->bounds();
-  IntSize boundsInContentSpace = layer->contentBounds();
-
-  WebTransformationMatrix transform = layer->screenSpaceTransform();
-
-  if (boundsInContentSpace.isEmpty())
-    return transform;
-
-  // Scale from content space to layer space
-  transform.scaleNonUniform(
-      boundsInLayerSpace.width() /
-          static_cast<double>(boundsInContentSpace.width()),
-      boundsInLayerSpace.height() /
-          static_cast<double>(boundsInContentSpace.height()));
-
-  return transform;
-}
-
 // FIXME: Remove usePaintTracking when paint tracking is on for paint culling.
 template <typename LayerType>
 static inline void addOcclusionBehindLayer(
@@ -455,9 +433,8 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
         intersection(m_scissorRectInScreenSpace,
                      enclosedIntRect(scissorInScreenQuad.boundingBox()));
     addOcclusionBehindLayer<LayerType>(
-        m_stack.last().occlusionInScreen, layer,
-        contentToScreenSpaceTransform<LayerType>(layer), opaqueContents,
-        scissorInScreenRect, m_minimumTrackingSize,
+        m_stack.last().occlusionInScreen, layer, layer->screenSpaceTransform(),
+        opaqueContents, scissorInScreenRect, m_minimumTrackingSize,
         m_occludingScreenSpaceRects);
   }
 }
@@ -499,9 +476,9 @@ bool CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::occluded(
     return true;
 
   if (layerTransformsToScreenKnown(layer) &&
-      testContentRectOccluded(
-          contentRect, contentToScreenSpaceTransform<LayerType>(layer),
-          m_scissorRectInScreenSpace, m_stack.last().occlusionInScreen)) {
+      testContentRectOccluded(contentRect, layer->screenSpaceTransform(),
+                              m_scissorRectInScreenSpace,
+                              m_stack.last().occlusionInScreen)) {
     if (hasOcclusionFromOutsideTargetSurface)
       *hasOcclusionFromOutsideTargetSurface = true;
     return true;
@@ -564,8 +541,8 @@ CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::unoccludedContentRect(
   IntRect unoccludedInScreen = contentRect;
   if (layerTransformsToScreenKnown(layer))
     unoccludedInScreen = computeUnoccludedContentRect(
-        contentRect, contentToScreenSpaceTransform<LayerType>(layer),
-        m_scissorRectInScreenSpace, m_stack.last().occlusionInScreen);
+        contentRect, layer->screenSpaceTransform(), m_scissorRectInScreenSpace,
+        m_stack.last().occlusionInScreen);
 
   IntRect unoccludedInTarget = contentRect;
   if (layerTransformsToTargetKnown(layer))
