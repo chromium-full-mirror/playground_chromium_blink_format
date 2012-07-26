@@ -283,12 +283,10 @@ class RenderBox : public RenderBoxModelObject {
   LayoutUnit clientWidth() const;
   LayoutUnit clientHeight() const;
   LayoutUnit clientLogicalWidth() const {
-    return style()->isHorizontalWritingMode() ? pixelSnappedClientWidth()
-                                              : pixelSnappedClientHeight();
+    return style()->isHorizontalWritingMode() ? clientWidth() : clientHeight();
   }
   LayoutUnit clientLogicalHeight() const {
-    return style()->isHorizontalWritingMode() ? pixelSnappedClientHeight()
-                                              : pixelSnappedClientWidth();
+    return style()->isHorizontalWritingMode() ? clientHeight() : clientWidth();
   }
   LayoutUnit clientLogicalBottom() const {
     return borderBefore() + clientLogicalHeight();
