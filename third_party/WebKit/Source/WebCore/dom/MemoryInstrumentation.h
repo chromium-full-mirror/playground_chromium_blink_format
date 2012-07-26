@@ -62,10 +62,10 @@ class MemoryInstrumentation {
   void addHashMap(const HashMapType&, ObjectType, bool contentOnly = false);
   template <typename HashSetType>
   void addHashSet(const HashSetType&, ObjectType, bool contentOnly = false);
-  template <typename HashSetType>
-  void addInstrumentedHashSet(const HashSetType&,
-                              ObjectType,
-                              bool contentOnly = false);
+  template <typename CollectionType>
+  void addInstrumentedCollection(const CollectionType&,
+                                 ObjectType,
+                                 bool contentOnly = false);
   template <typename ListHashSetType>
   void addListHashSet(const ListHashSetType&,
                       ObjectType,
@@ -264,7 +264,12 @@ class MemoryClassInfo {
   }
   template <typename HashSetType>
   void addInstrumentedHashSet(const HashSetType& set) {
-    m_memoryInstrumentation->addInstrumentedHashSet(set, m_objectType, true);
+    m_memoryInstrumentation->addInstrumentedCollection(set, m_objectType, true);
+  }
+  template <typename VectorType>
+  void addInstrumentedVector(const VectorType& vector) {
+    m_memoryInstrumentation->addInstrumentedCollection(vector, m_objectType,
+                                                       true);
   }
   template <typename ListHashSetType>
   void addListHashSet(const ListHashSetType& set) {
@@ -295,6 +300,8 @@ template <typename HashMapType>
 void MemoryInstrumentation::addHashMap(const HashMapType& hashMap,
                                        ObjectType objectType,
                                        bool contentOnly) {
+  if (visited(&hashMap))
+    return;
   countObjectSize(objectType, calculateContainerSize(hashMap, contentOnly));
 }
 
@@ -307,15 +314,17 @@ void MemoryInstrumentation::addHashSet(const HashSetType& hashSet,
   countObjectSize(objectType, calculateContainerSize(hashSet, contentOnly));
 }
 
-template <typename HashSetType>
-void MemoryInstrumentation::addInstrumentedHashSet(const HashSetType& hashSet,
-                                                   ObjectType objectType,
-                                                   bool contentOnly) {
-  if (visited(&hashSet))
+template <typename CollectionType>
+void MemoryInstrumentation::addInstrumentedCollection(
+    const CollectionType& collection,
+    ObjectType objectType,
+    bool contentOnly) {
+  if (visited(&collection))
     return;
-  countObjectSize(objectType, calculateContainerSize(hashSet, contentOnly));
-  for (typename HashSetType::const_iterator i = hashSet.begin();
-       i != hashSet.end(); ++i)
+  countObjectSize(objectType, calculateContainerSize(collection, contentOnly));
+  typename CollectionType::const_iterator end = collection.end();
+  for (typename CollectionType::const_iterator i = collection.begin(); i != end;
+       ++i)
     addInstrumentedMember(*i);
 }
 
