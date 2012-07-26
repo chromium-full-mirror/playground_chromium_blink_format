@@ -266,6 +266,7 @@ class InspectorInstrumentation {
   static void frameDetachedFromParent(Frame*);
   static void didCommitLoad(Frame*, DocumentLoader*);
   static void loaderDetachedFromFrame(Frame*, DocumentLoader*);
+  static void willDestroyCachedResource(CachedResource*);
 
   static InspectorInstrumentationCookie willWriteHTML(Document*,
                                                       unsigned int length,
@@ -416,6 +417,9 @@ class InspectorInstrumentation {
   static GeolocationPosition* overrideGeolocationPosition(Page*,
                                                           GeolocationPosition*);
 #endif
+
+  static void registerInstrumentingAgents(InstrumentingAgents*);
+  static void unregisterInstrumentingAgents(InstrumentingAgents*);
 
  private:
 #if ENABLE(INSPECTOR)
@@ -636,6 +640,7 @@ class InspectorInstrumentation {
   static void didCommitLoadImpl(InstrumentingAgents*, Page*, DocumentLoader*);
   static void loaderDetachedFromFrameImpl(InstrumentingAgents*,
                                           DocumentLoader*);
+  static void willDestroyCachedResourceImpl(CachedResource*);
 
   static InspectorInstrumentationCookie willWriteHTMLImpl(
       InstrumentingAgents*,
@@ -1709,6 +1714,14 @@ inline void InspectorInstrumentation::loaderDetachedFromFrame(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     loaderDetachedFromFrameImpl(instrumentingAgents, loader);
+#endif
+}
+
+inline void InspectorInstrumentation::willDestroyCachedResource(
+    CachedResource* cachedResource) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(void());
+  willDestroyCachedResourceImpl(cachedResource);
 #endif
 }
 
