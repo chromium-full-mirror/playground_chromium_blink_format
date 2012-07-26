@@ -115,6 +115,10 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
   }
 #endif
 
+#if USE(UI_SIDE_COMPOSITING)
+  virtual void scheduleAnimation() = 0;
+#endif
+
  protected:
   explicit LayerTreeHost(WebPage*);
 

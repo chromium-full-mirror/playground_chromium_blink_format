@@ -110,6 +110,7 @@ class LayerTreeCoordinator : public LayerTreeHost,
       ShareableBitmap::Flags,
       ShareableSurface::Handle&,
       WebCore::IntPoint&);
+  virtual void scheduleAnimation() OVERRIDE;
 
  protected:
   explicit LayerTreeCoordinator(WebPage*);
