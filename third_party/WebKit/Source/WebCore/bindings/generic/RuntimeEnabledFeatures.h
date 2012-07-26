@@ -255,9 +255,6 @@ class RuntimeEnabledFeatures {
   static void setPeerConnectionEnabled(bool isEnabled) {
     isPeerConnectionEnabled = isEnabled;
   }
-  static bool webkitDeprecatedPeerConnectionEnabled() {
-    return peerConnectionEnabled();
-  }
   static bool webkitPeerConnection00Enabled() {
     return peerConnectionEnabled();
   }
