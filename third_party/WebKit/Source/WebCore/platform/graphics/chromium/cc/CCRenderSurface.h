@@ -83,14 +83,6 @@ class CCRenderSurface {
     return m_drawTransform;
   }
 
-  void setOriginTransform(
-      const WebKit::WebTransformationMatrix& originTransform) {
-    m_originTransform = originTransform;
-  }
-  const WebKit::WebTransformationMatrix& originTransform() const {
-    return m_originTransform;
-  }
-
   void setScreenSpaceTransform(
       const WebKit::WebTransformationMatrix& screenSpaceTransform) {
     m_screenSpaceTransform = screenSpaceTransform;
@@ -105,14 +97,6 @@ class CCRenderSurface {
   }
   const WebKit::WebTransformationMatrix& replicaDrawTransform() const {
     return m_replicaDrawTransform;
-  }
-
-  void setReplicaOriginTransform(
-      const WebKit::WebTransformationMatrix& replicaOriginTransform) {
-    m_replicaOriginTransform = replicaOriginTransform;
-  }
-  const WebKit::WebTransformationMatrix& replicaOriginTransform() const {
-    return m_replicaOriginTransform;
   }
 
   void setReplicaScreenSpaceTransform(
@@ -181,10 +165,8 @@ class CCRenderSurface {
   float m_drawOpacity;
   bool m_drawOpacityIsAnimating;
   WebKit::WebTransformationMatrix m_drawTransform;
-  WebKit::WebTransformationMatrix m_originTransform;
   WebKit::WebTransformationMatrix m_screenSpaceTransform;
   WebKit::WebTransformationMatrix m_replicaDrawTransform;
-  WebKit::WebTransformationMatrix m_replicaOriginTransform;
   WebKit::WebTransformationMatrix m_replicaScreenSpaceTransform;
   bool m_targetSurfaceTransformsAreAnimating;
   bool m_screenSpaceTransformsAreAnimating;

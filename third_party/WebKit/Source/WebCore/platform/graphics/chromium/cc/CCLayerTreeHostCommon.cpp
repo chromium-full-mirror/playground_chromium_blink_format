@@ -446,9 +446,8 @@ WebTransformationMatrix computeScrollCompensationMatrixForChildren(
   //  Step 3: transform back to the new surface.
   if (layer->renderSurface() && !nextScrollCompensationMatrix.isIdentity())
     nextScrollCompensationMatrix =
-        layer->renderSurface()->originTransform().inverse() *
-        nextScrollCompensationMatrix *
-        layer->renderSurface()->originTransform();
+        layer->renderSurface()->drawTransform().inverse() *
+        nextScrollCompensationMatrix * layer->renderSurface()->drawTransform();
 
   return nextScrollCompensationMatrix;
 }
@@ -605,20 +604,20 @@ static void calculateDrawTransformsInternal(
   //
   // We will denote a scale by contents scale S[contentsScale]
   //
-  // The render surface origin/draw transform to its target surface origin is:
-  //        M[surfaceOrigin] = M[owningLayer->Draw]
+  // The render surface draw transform to its target surface origin is:
+  //        M[surfaceDraw] = M[owningLayer->Draw]
   //
   // The render surface origin transform to its the root (screen space) origin
   // is:
   //        M[surface2root] =  M[owningLayer->screenspace] *
   //        S[contentsScale].inverse()
   //
-  // The replica origin/draw transform to its target surface origin is:
-  //        M[replicaOrigin] = S[contentsScale] * M[surfaceOrigin] *
+  // The replica draw transform to its target surface origin is:
+  //        M[replicaDraw] = S[contentsScale] * M[surfaceDraw] *
   //        Tr[replica->position() + replica->anchor()] * Tr[replica] *
   //        Tr[origin2anchor].inverse() * S[contentsScale].inverse()
   //
-  // The replica origin transform to the root (screen space) origin is:
+  // The replica draw transform to the root (screen space) origin is:
   //        M[replica2root] = M[surface2root] * Tr[replica->position()] *
   //        Tr[replica] * Tr[origin2anchor].inverse()
   //
@@ -729,7 +728,6 @@ static void calculateDrawTransformsInternal(
     renderSurface->clearLayerList();
 
     // The origin of the new surface is the upper left corner of the layer.
-    renderSurface->setOriginTransform(drawTransform);
     renderSurface->setDrawTransform(drawTransform);
     WebTransformationMatrix layerDrawTransform;
     layerDrawTransform.scale(contentsScale);
@@ -765,7 +763,7 @@ static void calculateDrawTransformsInternal(
 
     // Update the aggregate hierarchy matrix to include the transform of the
     // newly created RenderSurface.
-    nextHierarchyMatrix.multiply(renderSurface->originTransform());
+    nextHierarchyMatrix.multiply(renderSurface->drawTransform());
 
     // The new renderSurface here will correctly clip the entire subtree. So, we
     // do
@@ -931,7 +929,7 @@ static void calculateDrawTransformsInternal(
       if (ancestorClipsSubtree && !clippedContentRect.isEmpty()) {
         IntRect surfaceClipRect = CCLayerTreeHostCommon::calculateVisibleRect(
             renderSurface->clipRect(), clippedContentRect,
-            renderSurface->originTransform());
+            renderSurface->drawTransform());
         clippedContentRect.intersect(surfaceClipRect);
       }
     }
@@ -967,9 +965,8 @@ static void calculateDrawTransformsInternal(
       // Compute the replica's "originTransform" that maps from the replica's
       // origin space to the target surface origin space.
       WebTransformationMatrix replicaOriginTransform =
-          layer->renderSurface()->originTransform() *
+          layer->renderSurface()->drawTransform() *
           surfaceOriginToReplicaOriginTransform;
-      renderSurface->setReplicaOriginTransform(replicaOriginTransform);
       renderSurface->setReplicaDrawTransform(replicaOriginTransform);
 
       // Compute the replica's "screenSpaceTransform" that maps from the

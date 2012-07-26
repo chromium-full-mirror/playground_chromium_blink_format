@@ -399,17 +399,17 @@ void CCDamageTracker::extendDamageForRenderSurface(
   // If there was damage, transform it to target space, and possibly contribute
   // its reflection if needed.
   if (!damageRectInLocalSpace.isEmpty()) {
-    const WebTransformationMatrix& originTransform =
-        renderSurface->originTransform();
+    const WebTransformationMatrix& drawTransform =
+        renderSurface->drawTransform();
     FloatRect damageRectInTargetSpace =
-        CCMathUtil::mapClippedRect(originTransform, damageRectInLocalSpace);
+        CCMathUtil::mapClippedRect(drawTransform, damageRectInLocalSpace);
     targetDamageRect.uniteIfNonZero(damageRectInTargetSpace);
 
     if (layer->replicaLayer()) {
-      const WebTransformationMatrix& replicaOriginTransform =
-          renderSurface->replicaOriginTransform();
+      const WebTransformationMatrix& replicaDrawTransform =
+          renderSurface->replicaDrawTransform();
       targetDamageRect.uniteIfNonZero(CCMathUtil::mapClippedRect(
-          replicaOriginTransform, damageRectInLocalSpace));
+          replicaDrawTransform, damageRectInLocalSpace));
     }
   }
 
@@ -421,12 +421,10 @@ void CCDamageTracker::extendDamageForRenderSurface(
     bool replicaIsNew = false;
     removeRectFromCurrentFrame(replicaMaskLayer->id(), replicaIsNew);
 
-    // Compute the replica's "originTransform" that maps from the replica's
-    // origin space to the target surface origin space.
-    const WebTransformationMatrix& replicaOriginTransform =
-        renderSurface->replicaOriginTransform();
+    const WebTransformationMatrix& replicaDrawTransform =
+        renderSurface->replicaDrawTransform();
     FloatRect replicaMaskLayerRect = CCMathUtil::mapClippedRect(
-        replicaOriginTransform,
+        replicaDrawTransform,
         FloatRect(FloatPoint::zero(),
                   FloatSize(replicaMaskLayer->bounds().width(),
                             replicaMaskLayer->bounds().height())));

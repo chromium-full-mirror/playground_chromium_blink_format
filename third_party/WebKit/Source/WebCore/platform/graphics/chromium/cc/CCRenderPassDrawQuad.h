@@ -28,7 +28,6 @@
 
 #include "cc/CCResourceProvider.h"
 #include <public/WebCompositorQuad.h>
-#include <public/WebTransformationMatrix.h>
 #include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
@@ -44,7 +43,6 @@ class CCRenderPassDrawQuad : public WebKit::WebCompositorQuad {
       const IntRect&,
       int renderPassId,
       bool isReplica,
-      const WebKit::WebTransformationMatrix&,
       CCResourceProvider::ResourceId maskResourceId,
       const IntRect& contentsChangedSinceLastFrame);
 
@@ -57,12 +55,6 @@ class CCRenderPassDrawQuad : public WebKit::WebCompositorQuad {
     return m_contentsChangedSinceLastFrame;
   }
 
-  // FIXME: This should be removed and we should draw the RenderPass with the
-  // quadTransform.
-  const WebKit::WebTransformationMatrix& drawTransform() const {
-    return m_drawTransform;
-  }
-
   static const CCRenderPassDrawQuad* materialCast(
       const WebKit::WebCompositorQuad*);
 
@@ -71,13 +63,11 @@ class CCRenderPassDrawQuad : public WebKit::WebCompositorQuad {
                        const IntRect&,
                        int renderPassId,
                        bool isReplica,
-                       const WebKit::WebTransformationMatrix&,
                        CCResourceProvider::ResourceId maskResourceId,
                        const IntRect& contentsChangedSinceLastFrame);
 
   int m_renderPassId;
   bool m_isReplica;
-  WebKit::WebTransformationMatrix m_drawTransform;
   CCResourceProvider::ResourceId m_maskResourceId;
   IntRect m_contentsChangedSinceLastFrame;
 };

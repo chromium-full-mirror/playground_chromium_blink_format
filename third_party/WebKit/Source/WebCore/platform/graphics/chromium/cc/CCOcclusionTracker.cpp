@@ -312,12 +312,12 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::leaveToRenderTarget(
   Region oldTargetOcclusionInNewTarget =
       transformSurfaceOpaqueRegion<RenderSurfaceType>(
           oldSurface, m_stack[lastIndex].occlusionInTarget,
-          oldSurface->originTransform());
+          oldSurface->drawTransform());
   if (oldTarget->hasReplica() && !oldTarget->replicaHasMask())
     oldTargetOcclusionInNewTarget.unite(
         transformSurfaceOpaqueRegion<RenderSurfaceType>(
             oldSurface, m_stack[lastIndex].occlusionInTarget,
-            oldSurface->replicaOriginTransform()));
+            oldSurface->replicaDrawTransform()));
 
   IntRect unoccludedSurfaceRect;
   IntRect unoccludedReplicaRect;
@@ -345,13 +345,13 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::leaveToRenderTarget(
 
   if (oldTarget->backgroundFilters().hasFilterThatMovesPixels()) {
     reduceOcclusionBelowSurface(oldTarget, unoccludedSurfaceRect,
-                                oldSurface->originTransform(), newTarget,
+                                oldSurface->drawTransform(), newTarget,
                                 m_stack.last().occlusionInTarget,
                                 m_stack.last().occlusionInScreen);
     if (oldTarget->hasReplica())
       reduceOcclusionBelowSurface(oldTarget, unoccludedReplicaRect,
-                                  oldSurface->replicaOriginTransform(),
-                                  newTarget, m_stack.last().occlusionInTarget,
+                                  oldSurface->replicaDrawTransform(), newTarget,
+                                  m_stack.last().occlusionInTarget,
                                   m_stack.last().occlusionInScreen);
   }
 }
@@ -601,8 +601,7 @@ IntRect CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
       forReplica ? surface->replicaScreenSpaceTransform()
                  : surface->screenSpaceTransform();
   const WebTransformationMatrix& transformToTarget =
-      forReplica ? surface->replicaOriginTransform()
-                 : surface->originTransform();
+      forReplica ? surface->replicaDrawTransform() : surface->drawTransform();
 
   IntRect unoccludedInScreen = contentRect;
   if (surfaceTransformsToScreenKnown(surface)) {

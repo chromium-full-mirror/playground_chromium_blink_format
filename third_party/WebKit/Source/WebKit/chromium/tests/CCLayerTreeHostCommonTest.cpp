@@ -485,10 +485,6 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForSingleRenderSurface) {
   EXPECT_TRANSFORMATION_MATRIX_EQ(parentCompositeTransform,
                                   child->screenSpaceTransform());
 
-  EXPECT_TRANSFORMATION_MATRIX_EQ(
-      parentCompositeTransform,
-      child->renderTarget()->renderSurface()->originTransform());
-
   // Because the grandChild is the only drawable content, the child's
   // renderSurface will tighten its bounds to the grandChild.
   EXPECT_TRANSFORMATION_MATRIX_EQ(
@@ -990,7 +986,7 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForReplica) {
 
   EXPECT_TRANSFORMATION_MATRIX_EQ(
       replicaCompositeTransform,
-      child->renderTarget()->renderSurface()->replicaOriginTransform());
+      child->renderTarget()->renderSurface()->replicaDrawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(
       replicaCompositeTransform,
       child->renderTarget()->renderSurface()->replicaScreenSpaceTransform());
@@ -1181,22 +1177,22 @@ TEST(CCLayerTreeHostCommonTest, verifyTransformsForRenderSurfaceHierarchy) {
 
   // Verify render surface transforms.
   //
-  // Origin transform of render surface 1 is described with respect to root.
+  // Draw transform of render surface 1 is described with respect to root.
   EXPECT_TRANSFORMATION_MATRIX_EQ(
-      A * B * A, renderSurface1->renderSurface()->originTransform());
+      A * B * A, renderSurface1->renderSurface()->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(
-      A * B * R, renderSurface1->renderSurface()->replicaOriginTransform());
+      A * B * R, renderSurface1->renderSurface()->replicaDrawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(
       A * B * A, renderSurface1->renderSurface()->screenSpaceTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(
       A * B * R,
       renderSurface1->renderSurface()->replicaScreenSpaceTransform());
-  // Origin transform of render surface 2 is described with respect to render
+  // Draw transform of render surface 2 is described with respect to render
   // surface 2.
   EXPECT_TRANSFORMATION_MATRIX_EQ(
-      B * A, renderSurface2->renderSurface()->originTransform());
+      B * A, renderSurface2->renderSurface()->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(
-      B * R, renderSurface2->renderSurface()->replicaOriginTransform());
+      B * R, renderSurface2->renderSurface()->replicaDrawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(
       A * B * A * B * A,
       renderSurface2->renderSurface()->screenSpaceTransform());
@@ -1679,7 +1675,7 @@ TEST(
   // container
   // contributes to a different renderSurface than the fixed-position layer. In
   // this
-  // case, the surface originTransforms also have to be accounted for when
+  // case, the surface drawTransforms also have to be accounted for when
   // checking the
   // scrollDelta.
   DebugScopedSetImplThread scopedImplThread;
@@ -1704,17 +1700,16 @@ TEST(
   executeCalculateDrawTransformsAndVisibility(root.get());
 
   WebTransformationMatrix expectedChildTransform;
-  WebTransformationMatrix expectedSurfaceOriginTransform;
-  expectedSurfaceOriginTransform.translate(8, 6);
-  expectedSurfaceOriginTransform.multiply(rotationAboutZ);
+  WebTransformationMatrix expectedSurfaceDrawTransform;
+  expectedSurfaceDrawTransform.translate(8, 6);
+  expectedSurfaceDrawTransform.multiply(rotationAboutZ);
   WebTransformationMatrix expectedGrandChildTransform;
   WebTransformationMatrix expectedGreatGrandChildTransform;
   ASSERT_TRUE(grandChild->renderSurface());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(
-      expectedSurfaceOriginTransform,
-      grandChild->renderSurface()->originTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedSurfaceDrawTransform,
+                                  grandChild->renderSurface()->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGrandChildTransform,
                                   grandChild->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGreatGrandChildTransform,
@@ -1739,10 +1734,10 @@ TEST(
   expectedChildTransform.makeIdentity();
   expectedChildTransform.translate(-10, -30);  // scrollDelta
 
-  expectedSurfaceOriginTransform.makeIdentity();
-  expectedSurfaceOriginTransform.translate(-10, -30);  // scrollDelta
-  expectedSurfaceOriginTransform.translate(8, 6);
-  expectedSurfaceOriginTransform.multiply(rotationAboutZ);
+  expectedSurfaceDrawTransform.makeIdentity();
+  expectedSurfaceDrawTransform.translate(-10, -30);  // scrollDelta
+  expectedSurfaceDrawTransform.translate(8, 6);
+  expectedSurfaceDrawTransform.multiply(rotationAboutZ);
 
   // The rotation and its inverse are needed to place the scrollDelta
   // compensation in
@@ -1759,9 +1754,8 @@ TEST(
   ASSERT_TRUE(grandChild->renderSurface());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(
-      expectedSurfaceOriginTransform,
-      grandChild->renderSurface()->originTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedSurfaceDrawTransform,
+                                  grandChild->renderSurface()->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGrandChildTransform,
                                   grandChild->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGreatGrandChildTransform,
@@ -1825,15 +1819,15 @@ TEST(
 
   WebTransformationMatrix expectedChildTransform;
 
-  WebTransformationMatrix expectedGrandChildSurfaceOriginTransform;
-  expectedGrandChildSurfaceOriginTransform.translate(8, 6);
-  expectedGrandChildSurfaceOriginTransform.multiply(rotationAboutZ);
+  WebTransformationMatrix expectedGrandChildSurfaceDrawTransform;
+  expectedGrandChildSurfaceDrawTransform.translate(8, 6);
+  expectedGrandChildSurfaceDrawTransform.multiply(rotationAboutZ);
 
   WebTransformationMatrix expectedGrandChildTransform;
 
-  WebTransformationMatrix expectedGreatGrandChildSurfaceOriginTransform;
-  expectedGreatGrandChildSurfaceOriginTransform.translate(40, 60);
-  expectedGreatGrandChildSurfaceOriginTransform.multiply(rotationAboutZ);
+  WebTransformationMatrix expectedGreatGrandChildSurfaceDrawTransform;
+  expectedGreatGrandChildSurfaceDrawTransform.translate(40, 60);
+  expectedGreatGrandChildSurfaceDrawTransform.multiply(rotationAboutZ);
 
   WebTransformationMatrix expectedGreatGrandChildTransform;
 
@@ -1843,14 +1837,13 @@ TEST(
   ASSERT_TRUE(greatGrandChild->renderSurface());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(
-      expectedGrandChildSurfaceOriginTransform,
-      grandChild->renderSurface()->originTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGrandChildSurfaceDrawTransform,
+                                  grandChild->renderSurface()->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGrandChildTransform,
                                   grandChild->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(
-      expectedGreatGrandChildSurfaceOriginTransform,
-      greatGrandChild->renderSurface()->originTransform());
+      expectedGreatGrandChildSurfaceDrawTransform,
+      greatGrandChild->renderSurface()->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGreatGrandChildTransform,
                                   greatGrandChild->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedFixedPositionChildTransform,
@@ -1863,10 +1856,10 @@ TEST(
   expectedChildTransform.makeIdentity();
   expectedChildTransform.translate(-10, -30);  // scrollDelta
 
-  expectedGrandChildSurfaceOriginTransform.makeIdentity();
-  expectedGrandChildSurfaceOriginTransform.translate(-10, -30);  // scrollDelta
-  expectedGrandChildSurfaceOriginTransform.translate(8, 6);
-  expectedGrandChildSurfaceOriginTransform.multiply(rotationAboutZ);
+  expectedGrandChildSurfaceDrawTransform.makeIdentity();
+  expectedGrandChildSurfaceDrawTransform.translate(-10, -30);  // scrollDelta
+  expectedGrandChildSurfaceDrawTransform.translate(8, 6);
+  expectedGrandChildSurfaceDrawTransform.multiply(rotationAboutZ);
 
   // grandChild, greatGrandChild, and greatGrandChild's surface are not expected
   // to
@@ -1877,39 +1870,36 @@ TEST(
   // But the great-great grandchild, "fixedPositionChild", should have a
   // transform that explicitly cancels out the scrollDelta.
   // The expected transform is:
-  //   compoundOriginTransform.inverse() * translate(positive scrollDelta) *
-  //   compoundOriginTransform * half-width-half-height translation
-  WebTransformationMatrix compoundOriginTransform;  // transform from
-                                                    // greatGrandChildSurface's
-                                                    // origin to the root
-                                                    // surface.
-  compoundOriginTransform.translate(8, 6);  // origin translation of grandChild
-  compoundOriginTransform.multiply(rotationAboutZ);  // rotation of grandChild
-  compoundOriginTransform.translate(
-      40, 60);  // origin translation of greatGrandChild
-  compoundOriginTransform.multiply(
+  //   compoundDrawTransform.inverse() * translate(positive scrollDelta) *
+  //   compoundOriginTransform
+  WebTransformationMatrix compoundDrawTransform;  // transform from
+                                                  // greatGrandChildSurface's
+                                                  // origin to the root surface.
+  compoundDrawTransform.translate(8, 6);  // origin translation of grandChild
+  compoundDrawTransform.multiply(rotationAboutZ);  // rotation of grandChild
+  compoundDrawTransform.translate(40,
+                                  60);  // origin translation of greatGrandChild
+  compoundDrawTransform.multiply(
       rotationAboutZ);  // rotation of greatGrandChild
 
   expectedFixedPositionChildTransform.makeIdentity();
-  expectedFixedPositionChildTransform.multiply(
-      compoundOriginTransform.inverse());
+  expectedFixedPositionChildTransform.multiply(compoundDrawTransform.inverse());
   expectedFixedPositionChildTransform.translate(
       10, 30);  // explicit canceling out the scrollDelta that gets embedded in
                 // the fixed position layer's surface.
-  expectedFixedPositionChildTransform.multiply(compoundOriginTransform);
+  expectedFixedPositionChildTransform.multiply(compoundDrawTransform);
 
   ASSERT_TRUE(grandChild->renderSurface());
   ASSERT_TRUE(greatGrandChild->renderSurface());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(
-      expectedGrandChildSurfaceOriginTransform,
-      grandChild->renderSurface()->originTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGrandChildSurfaceDrawTransform,
+                                  grandChild->renderSurface()->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGrandChildTransform,
                                   grandChild->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(
-      expectedGreatGrandChildSurfaceOriginTransform,
-      greatGrandChild->renderSurface()->originTransform());
+      expectedGreatGrandChildSurfaceDrawTransform,
+      greatGrandChild->renderSurface()->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGreatGrandChildTransform,
                                   greatGrandChild->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedFixedPositionChildTransform,
@@ -1940,13 +1930,13 @@ TEST(
   child->setScrollDelta(IntSize(0, 0));
   executeCalculateDrawTransformsAndVisibility(root.get());
 
-  WebTransformationMatrix expectedSurfaceOriginTransform;
-  expectedSurfaceOriginTransform.translate(0, 0);
+  WebTransformationMatrix expectedSurfaceDrawTransform;
+  expectedSurfaceDrawTransform.translate(0, 0);
   WebTransformationMatrix expectedChildTransform;
   WebTransformationMatrix expectedGrandChildTransform;
   ASSERT_TRUE(child->renderSurface());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedSurfaceOriginTransform,
-                                  child->renderSurface()->originTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedSurfaceDrawTransform,
+                                  child->renderSurface()->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGrandChildTransform,
@@ -1961,14 +1951,14 @@ TEST(
   // because it scrolls along with the surface, but the fixed position
   // grandChild
   // needs to compensate for the scroll translation.
-  expectedSurfaceOriginTransform.makeIdentity();
-  expectedSurfaceOriginTransform.translate(-10, -10);
+  expectedSurfaceDrawTransform.makeIdentity();
+  expectedSurfaceDrawTransform.translate(-10, -10);
   expectedGrandChildTransform.makeIdentity();
   expectedGrandChildTransform.translate(10, 10);
 
   ASSERT_TRUE(child->renderSurface());
-  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedSurfaceOriginTransform,
-                                  child->renderSurface()->originTransform());
+  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedSurfaceDrawTransform,
+                                  child->renderSurface()->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedChildTransform,
                                   child->drawTransform());
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedGrandChildTransform,
@@ -4503,11 +4493,11 @@ TEST(CCLayerTreeHostCommonTest, verifyRenderSurfaceTransformsInHighDPI) {
   EXPECT_TRANSFORMATION_MATRIX_EQ(expectedRenderSurfaceDrawTransform,
                                   child->renderSurface()->drawTransform());
 
-  WebTransformationMatrix expectedOriginTransform;
-  expectedOriginTransform.translate(deviceScaleFactor * 2,
-                                    deviceScaleFactor * 2);
-  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedOriginTransform,
-                                  child->renderSurface()->originTransform());
+  WebTransformationMatrix expectedSurfaceDrawTransform;
+  expectedSurfaceDrawTransform.translate(deviceScaleFactor * 2,
+                                         deviceScaleFactor * 2);
+  EXPECT_TRANSFORMATION_MATRIX_EQ(expectedSurfaceDrawTransform,
+                                  child->renderSurface()->drawTransform());
 
   WebTransformationMatrix expectedSurfaceScreenSpaceTransform;
   expectedSurfaceScreenSpaceTransform.translate(deviceScaleFactor * 2,
@@ -4523,14 +4513,6 @@ TEST(CCLayerTreeHostCommonTest, verifyRenderSurfaceTransformsInHighDPI) {
   EXPECT_TRANSFORMATION_MATRIX_EQ(
       expectedReplicaDrawTransform,
       child->renderSurface()->replicaDrawTransform());
-
-  WebTransformationMatrix expectedReplicaOriginTransform =
-      expectedReplicaDrawTransform;
-  expectedReplicaOriginTransform.setM41(6);
-  expectedReplicaOriginTransform.setM42(6);
-  EXPECT_TRANSFORMATION_MATRIX_EQ(
-      expectedReplicaOriginTransform,
-      child->renderSurface()->replicaOriginTransform());
 
   WebTransformationMatrix expectedReplicaScreenSpaceTransform;
   expectedReplicaScreenSpaceTransform.setM22(-1);
