@@ -375,6 +375,7 @@ bool RenderThemeChromiumLinux::paintProgressBar(RenderObject* o,
   extraParams.progressBar.valueRectWidth = valueRect.width();
   extraParams.progressBar.valueRectHeight = valueRect.height();
 
+  DirectionFlippingScope scope(o, i, rect);
   PlatformSupport::paintThemePart(i.context, PlatformSupport::PartProgressBar,
                                   getWebThemeState(this, o), rect,
                                   &extraParams);

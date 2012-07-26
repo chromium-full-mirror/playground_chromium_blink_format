@@ -834,6 +834,7 @@ bool RenderThemeChromiumWin::paintProgressBar(RenderObject* o,
           ? WTF::currentTime() - renderProgress->animationStartTime()
           : 0;
   ThemePainter painter(i.context, r);
+  DirectionFlippingScope scope(o, i, r);
   PlatformSupport::paintProgressBar(painter.context(), r, valueRect,
                                     renderProgress->isDeterminate(),
                                     animatedSeconds);

@@ -666,8 +666,6 @@ IntRect RenderThemeChromiumSkia::determinateProgressValueRectFor(
     RenderProgress* renderProgress,
     const IntRect& rect) const {
   int dx = rect.width() * renderProgress->position();
-  if (renderProgress->style()->direction() == RTL)
-    return IntRect(rect.x() + rect.width() - dx, rect.y(), dx, rect.height());
   return IntRect(rect.x(), rect.y(), dx, rect.height());
 }
 
@@ -704,6 +702,25 @@ IntRect RenderThemeChromiumSkia::progressValueRectFor(
   return renderProgress->isDeterminate()
              ? determinateProgressValueRectFor(renderProgress, rect)
              : indeterminateProgressValueRectFor(renderProgress, rect);
+}
+
+RenderThemeChromiumSkia::DirectionFlippingScope::DirectionFlippingScope(
+    RenderObject* renderer,
+    const PaintInfo& paintInfo,
+    const IntRect& rect)
+    : m_needsFlipping(!renderer->style()->isLeftToRightDirection()),
+      m_paintInfo(paintInfo) {
+  if (!m_needsFlipping)
+    return;
+  m_paintInfo.context->save();
+  m_paintInfo.context->translate(2 * rect.x() + rect.width(), 0);
+  m_paintInfo.context->scale(FloatSize(-1, 1));
+}
+
+RenderThemeChromiumSkia::DirectionFlippingScope::~DirectionFlippingScope() {
+  if (!m_needsFlipping)
+    return;
+  m_paintInfo.context->restore();
 }
 
 #endif
