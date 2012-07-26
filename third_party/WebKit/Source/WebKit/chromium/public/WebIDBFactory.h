@@ -31,6 +31,7 @@
 
 #include "WebDOMStringList.h"
 #include "WebIDBCallbacks.h"
+#include "WebIDBMetadata.h"
 #include "WebSecurityOrigin.h"
 #include "platform/WebCommon.h"
 #include "platform/WebString.h"
@@ -59,8 +60,19 @@ class WebIDBFactory {
     WEBKIT_ASSERT_NOT_REACHED();
   }
 
+  // FIXME: Delete this method when derived classes in chromium have
+  // implemented the other open method.
+  virtual void open(const WebString& name,
+                    WebIDBCallbacks* callbacks,
+                    const WebSecurityOrigin& origin,
+                    WebFrame* frame,
+                    const WebString& dataDir) {
+    open(name, WebIDBMetadata::NoIntVersion, callbacks, origin, frame, dataDir);
+  }
+
   // The WebKit implementation of open ignores the WebFrame* parameter.
   virtual void open(const WebString& name,
+                    long long version,
                     WebIDBCallbacks* callbacks,
                     const WebSecurityOrigin& origin,
                     WebFrame* frame,
