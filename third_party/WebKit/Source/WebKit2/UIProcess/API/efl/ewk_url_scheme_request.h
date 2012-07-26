@@ -110,7 +110,7 @@ EAPI const char* ewk_url_scheme_request_path_get(
  */
 EAPI Eina_Bool
 ewk_url_scheme_request_finish(const Ewk_Url_Scheme_Request* request,
-                              void* content_data,
+                              const void* content_data,
                               unsigned int content_length,
                               const char* mime_type);
 
