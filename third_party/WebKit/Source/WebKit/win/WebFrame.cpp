@@ -855,6 +855,7 @@ HRESULT STDMETHODCALLTYPE WebFrame::pageNumberForElementById(
   // function
   // and has been moved to Internals.
   notImplemented();
+  return E_FAIL;
 }
 
 HRESULT STDMETHODCALLTYPE WebFrame::numberOfPages(
