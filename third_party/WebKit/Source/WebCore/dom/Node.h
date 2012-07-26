@@ -90,10 +90,6 @@ class ShadowRoot;
 class TagNodeList;
 class TreeScope;
 
-#if ENABLE(GESTURE_EVENTS)
-class PlatformGestureEvent;
-#endif
-
 #if ENABLE(MICRODATA)
 class HTMLPropertiesCollection;
 class PropertyNodeList;
@@ -705,9 +701,6 @@ class Node : public EventTarget,
                           const AtomicString& eventType,
                           int clickCount = 0,
                           Node* relatedTarget = 0);
-#if ENABLE(GESTURE_EVENTS)
-  bool dispatchGestureEvent(const PlatformGestureEvent&);
-#endif
   void dispatchSimulatedClick(PassRefPtr<Event> underlyingEvent,
                               bool sendMouseEvents = false,
                               bool showPressedLook = true);
