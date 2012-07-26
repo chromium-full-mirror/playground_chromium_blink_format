@@ -181,6 +181,10 @@ class Prerenderer;
 class TextAutosizer;
 #endif
 
+#if ENABLE(CSP_NEXT)
+class DOMSecurityPolicy;
+#endif
+
 typedef int ExceptionCode;
 
 enum PageshowEventPersistence {
@@ -447,6 +451,10 @@ class Document : public ContainerNode,
   String webkitVisibilityState() const;
   bool webkitHidden() const;
   void dispatchVisibilityStateChangeEvent();
+#endif
+
+#if ENABLE(CSP_NEXT)
+  DOMSecurityPolicy* securityPolicy();
 #endif
 
   PassRefPtr<Node> adoptNode(PassRefPtr<Node> source, ExceptionCode&);
@@ -1725,6 +1733,10 @@ class Document : public ContainerNode,
   Timer<Document> m_visualUpdatesSuppressionTimer;
 
   RefPtr<WebKitNamedFlowCollection> m_namedFlows;
+
+#if ENABLE(CSP_NEXT)
+  RefPtr<DOMSecurityPolicy> m_domSecurityPolicy;
+#endif
 
 #ifndef NDEBUG
   bool m_didDispatchViewportPropertiesChanged;
