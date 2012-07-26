@@ -488,6 +488,7 @@ static void calculateDrawTransformsInternal(
     LayerList& layerList,
     LayerSorter* layerSorter,
     int maxTextureSize,
+    float deviceScaleFactor,
     IntRect& drawableContentRectOfSubtree) {
   // This function computes the new matrix transformations recursively for this
   // layer and all its descendants. It also computes the appropriate render
@@ -602,7 +603,7 @@ static void calculateDrawTransformsInternal(
   // Transforms named here are relative to the surface, unless they specify they
   // are relative to the replica layer.
   //
-  // We will denote a scale by contents scale S[contentsScale]
+  // We will denote a scale by device scale S[deviceScale]
   //
   // The render surface draw transform to its target surface origin is:
   //        M[surfaceDraw] = M[owningLayer->Draw]
@@ -610,10 +611,10 @@ static void calculateDrawTransformsInternal(
   // The render surface origin transform to its the root (screen space) origin
   // is:
   //        M[surface2root] =  M[owningLayer->screenspace] *
-  //        S[contentsScale].inverse()
+  //        S[deviceScale].inverse()
   //
   // The replica draw transform to its target surface origin is:
-  //        M[replicaDraw] = S[contentsScale] * M[surfaceDraw] *
+  //        M[replicaDraw] = S[deviceScale] * M[surfaceDraw] *
   //        Tr[replica->position() + replica->anchor()] * Tr[replica] *
   //        Tr[origin2anchor].inverse() * S[contentsScale].inverse()
   //
@@ -703,7 +704,6 @@ static void calculateDrawTransformsInternal(
         layer->parent()->screenSpaceTransformIsAnimating();
   }
 
-  float contentsScale = layer->contentsScale();
   FloatRect contentRect(FloatPoint(), layer->contentBounds());
 
   // fullHierarchyMatrix is the matrix that transforms objects between screen
@@ -730,7 +730,7 @@ static void calculateDrawTransformsInternal(
     // The origin of the new surface is the upper left corner of the layer.
     renderSurface->setDrawTransform(drawTransform);
     WebTransformationMatrix layerDrawTransform;
-    layerDrawTransform.scale(contentsScale);
+    layerDrawTransform.scale(deviceScaleFactor);
     if (!layer->contentBounds().isEmpty() && !layer->bounds().isEmpty()) {
       layerDrawTransform.scaleNonUniform(
           layer->bounds().width() /
@@ -743,7 +743,7 @@ static void calculateDrawTransformsInternal(
     // The sublayer matrix transforms centered layer rects into target
     // surface content space.
     sublayerMatrix.makeIdentity();
-    sublayerMatrix.scale(contentsScale);
+    sublayerMatrix.scale(deviceScaleFactor);
     sublayerMatrix.translate(0.5 * bounds.width(), 0.5 * bounds.height());
 
     // The opacity value is moved from the layer to its surface, so that the
@@ -881,7 +881,7 @@ static void calculateDrawTransformsInternal(
         nextScrollCompensationMatrix, clipRectForSubtree,
         subtreeShouldBeClipped, nearestAncestorThatMovesPixels,
         renderSurfaceLayerList, descendants, layerSorter, maxTextureSize,
-        drawableContentRectOfChildSubtree);
+        deviceScaleFactor, drawableContentRectOfChildSubtree);
     if (!drawableContentRectOfChildSubtree.isEmpty()) {
       accumulatedDrawableContentRectOfChildren.unite(
           drawableContentRectOfChildSubtree);
@@ -949,7 +949,7 @@ static void calculateDrawTransformsInternal(
 
     if (layer->replicaLayer()) {
       WebTransformationMatrix surfaceOriginToReplicaOriginTransform;
-      surfaceOriginToReplicaOriginTransform.scale(contentsScale);
+      surfaceOriginToReplicaOriginTransform.scale(deviceScaleFactor);
       surfaceOriginToReplicaOriginTransform.translate(
           layer->replicaLayer()->position().x() +
               layer->replicaLayer()->anchorPoint().x() * bounds.width(),
@@ -960,7 +960,7 @@ static void calculateDrawTransformsInternal(
       surfaceOriginToReplicaOriginTransform.translate(
           -layer->replicaLayer()->anchorPoint().x() * bounds.width(),
           -layer->replicaLayer()->anchorPoint().y() * bounds.height());
-      surfaceOriginToReplicaOriginTransform.scale(1 / contentsScale);
+      surfaceOriginToReplicaOriginTransform.scale(1 / deviceScaleFactor);
 
       // Compute the replica's "originTransform" that maps from the replica's
       // origin space to the target surface origin space.
@@ -1088,7 +1088,7 @@ void CCLayerTreeHostCommon::calculateDrawTransforms(
       rootLayer, rootLayer, deviceScaleTransform, identityMatrix,
       identityMatrix, rootLayer->renderSurface()->contentRect(), true, 0,
       renderSurfaceLayerList, rootLayer->renderSurface()->layerList(), 0,
-      maxTextureSize, totalDrawableContentRect);
+      maxTextureSize, deviceScaleFactor, totalDrawableContentRect);
 }
 
 void CCLayerTreeHostCommon::calculateDrawTransforms(
@@ -1111,7 +1111,7 @@ void CCLayerTreeHostCommon::calculateDrawTransforms(
       rootLayer, rootLayer, deviceScaleTransform, identityMatrix,
       identityMatrix, rootLayer->renderSurface()->contentRect(), true, 0,
       renderSurfaceLayerList, rootLayer->renderSurface()->layerList(),
-      layerSorter, maxTextureSize, totalDrawableContentRect);
+      layerSorter, maxTextureSize, deviceScaleFactor, totalDrawableContentRect);
 }
 
 void CCLayerTreeHostCommon::calculateVisibleAndScissorRects(
