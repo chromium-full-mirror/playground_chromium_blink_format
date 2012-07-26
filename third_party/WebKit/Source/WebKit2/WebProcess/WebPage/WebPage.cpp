@@ -434,6 +434,11 @@ void WebPage::initializeInjectedBundleFullScreenClient(
 }
 #endif
 
+void WebPage::initializeInjectedBundleDiagnosticLoggingClient(
+    WKBundlePageDiagnosticLoggingClient* client) {
+  m_logDiagnosticMessageClient.initialize(client);
+}
+
 PassRefPtr<Plugin> WebPage::createPlugin(WebFrame* frame,
                                          HTMLPlugInElement* pluginElement,
                                          const Plugin::Parameters& parameters) {

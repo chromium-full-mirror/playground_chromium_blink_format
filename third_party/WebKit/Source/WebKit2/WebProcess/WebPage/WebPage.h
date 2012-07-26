@@ -35,6 +35,7 @@
 #if ENABLE(CONTEXT_MENUS)
 #include "InjectedBundlePageContextMenuClient.h"
 #endif
+#include "InjectedBundlePageDiagnosticLoggingClient.h"
 #include "InjectedBundlePageEditorClient.h"
 #include "InjectedBundlePageFormClient.h"
 #include "InjectedBundlePageFullScreenClient.h"
@@ -262,6 +263,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 #if ENABLE(FULLSCREEN_API)
   void initializeInjectedBundleFullScreenClient(WKBundlePageFullScreenClient*);
 #endif
+  void initializeInjectedBundleDiagnosticLoggingClient(
+      WKBundlePageDiagnosticLoggingClient*);
 
 #if ENABLE(CONTEXT_MENUS)
   InjectedBundlePageContextMenuClient& injectedBundleContextMenuClient() {
@@ -284,6 +287,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
     return m_resourceLoadClient;
   }
   InjectedBundlePageUIClient& injectedBundleUIClient() { return m_uiClient; }
+  InjectedBundlePageDiagnosticLoggingClient&
+  injectedBundleDiagnosticLoggingClient() {
+    return m_logDiagnosticMessageClient;
+  }
 #if ENABLE(FULLSCREEN_API)
   InjectedBundlePageFullScreenClient& injectedBundleFullScreenClient() {
     return m_fullScreenClient;
@@ -1004,6 +1011,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 #if ENABLE(FULLSCREEN_API)
   InjectedBundlePageFullScreenClient m_fullScreenClient;
 #endif
+  InjectedBundlePageDiagnosticLoggingClient m_logDiagnosticMessageClient;
 
 #if USE(TILED_BACKING_STORE)
   WebCore::IntSize m_viewportSize;
