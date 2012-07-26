@@ -433,6 +433,9 @@ class JSObject : public JSCell {
   Structure* createInheritorID(JSGlobalData&);
 
   StorageBarrier m_outOfLineStorage;
+#if USE(JSVALUE32_64)
+  void* m_padding;
+#endif
 };
 
 // JSNonFinalObject is a type of JSObject that has some internal storage,
