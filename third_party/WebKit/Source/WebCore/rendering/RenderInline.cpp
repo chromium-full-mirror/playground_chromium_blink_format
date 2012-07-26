@@ -327,10 +327,7 @@ void RenderInline::addChildIgnoringContinuation(RenderObject* newChild,
   if (!beforeChild && isAfterContent(lastChild()))
     beforeChild = lastChild();
 
-  // We don't split table parts as they will be wrapped in an anonymous inline
-  // table.
-  if (!newChild->isInline() && !newChild->isFloatingOrOutOfFlowPositioned() &&
-      !newChild->isTablePart()) {
+  if (!newChild->isInline() && !newChild->isFloatingOrOutOfFlowPositioned()) {
     // We are placing a block inside an inline. We have to perform a split of
     // this
     // inline into continuations.  This involves creating an anonymous block box
