@@ -5386,7 +5386,7 @@ bool RenderLayer::shouldBeNormalFlowOnly() const {
   return (renderer()->hasOverflowClip() || renderer()->hasReflection() ||
           renderer()->hasMask() || renderer()->isCanvas() ||
           renderer()->isVideo() || renderer()->isEmbeddedObject() ||
-          renderer()->isApplet() || renderer()->isRenderIFrame() ||
+          renderer()->isRenderIFrame() ||
           renderer()->style()->specifiesColumns()) &&
          !renderer()->isOutOfFlowPositioned() &&
          !renderer()->isRelPositioned() && !renderer()->hasTransform()
@@ -5401,7 +5401,7 @@ bool RenderLayer::shouldBeSelfPaintingLayer() const {
          renderer()->hasReflection() || renderer()->hasMask() ||
          renderer()->isTableRow() || renderer()->isCanvas() ||
          renderer()->isVideo() || renderer()->isEmbeddedObject() ||
-         renderer()->isApplet() || renderer()->isRenderIFrame();
+         renderer()->isRenderIFrame();
 }
 
 void RenderLayer::updateSelfPaintingLayer() {

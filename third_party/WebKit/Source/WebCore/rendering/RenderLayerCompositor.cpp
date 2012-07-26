@@ -1870,10 +1870,8 @@ bool RenderLayerCompositor::requiresCompositingForPlugin(
     return false;
 
   bool composite =
-      (renderer->isEmbeddedObject() &&
-       toRenderEmbeddedObject(renderer)->allowsAcceleratedCompositing()) ||
-      (renderer->isApplet() &&
-       toRenderApplet(renderer)->allowsAcceleratedCompositing());
+      renderer->isEmbeddedObject() &&
+      toRenderEmbeddedObject(renderer)->allowsAcceleratedCompositing();
   if (!composite)
     return false;
 

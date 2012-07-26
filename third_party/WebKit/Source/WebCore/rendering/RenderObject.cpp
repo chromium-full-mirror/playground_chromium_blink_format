@@ -1883,7 +1883,7 @@ void RenderObject::setStyle(PassRefPtr<RenderStyle> style) {
     // so
     // style sharing is disabled for them. That should ensure that we never hit
     // this code path.
-    ASSERT(!isRenderIFrame() && !isEmbeddedObject() && !isApplet());
+    ASSERT(!isRenderIFrame() && !isEmbeddedObject());
 #endif
     return;
   }
