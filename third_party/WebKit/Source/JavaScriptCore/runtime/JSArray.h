@@ -326,9 +326,6 @@ class JSArray : public JSNonFinalObject {
                                   PropertyNameArray&,
                                   EnumerationMode);
 
-  JS_EXPORT_PRIVATE void* subclassData() const;
-  JS_EXPORT_PRIVATE void setSubclassData(void*);
-
  private:
   static size_t storageSize(unsigned vectorLength);
   bool isLengthWritable() {
@@ -348,9 +345,6 @@ class JSArray : public JSNonFinalObject {
   void allocateSparseMap(JSGlobalData&);
   void deallocateSparseMap();
 
-  bool getOwnPropertySlotSlowCase(ExecState*,
-                                  unsigned propertyName,
-                                  PropertySlot&);
   void putByIndexBeyondVectorLength(ExecState*,
                                     unsigned propertyName,
                                     JSValue,
