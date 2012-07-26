@@ -10180,7 +10180,8 @@ StyleRuleBase* CSSParser::createStyleRule(
     result = rule.get();
     m_parsedRules.append(rule.release());
     processAndAddNewRuleToSourceTreeIfNeeded();
-  }
+  } else
+    popRuleData();
   clearProperties();
   return result;
 }
