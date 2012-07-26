@@ -38,10 +38,10 @@
 
 namespace {
 // 100MB
-static size_t maximumResourcesContentSize = 100 * 1000 * 1000;
+static int maximumResourcesContentSize = 100 * 1000 * 1000;
 
 // 10MB
-static size_t maximumSingleResourceContentSize = 10 * 1000 * 1000;
+static int maximumSingleResourceContentSize = 10 * 1000 * 1000;
 }
 
 namespace WebCore {
@@ -51,17 +51,13 @@ NetworkResourcesData::ResourceData::ResourceData(const String& requestId,
                                                  const String& loaderId)
     : m_requestId(requestId),
       m_loaderId(loaderId),
-      m_base64Encoded(false),
       m_isContentPurged(false),
-      m_type(InspectorPageAgent::OtherResource),
-      m_cachedResource(0) {}
+      m_type(InspectorPageAgent::OtherResource) {}
 
-void NetworkResourcesData::ResourceData::setContent(const String& content,
-                                                    bool base64Encoded) {
+void NetworkResourcesData::ResourceData::setContent(const String& content) {
   ASSERT(!hasData());
   ASSERT(!hasContent());
   m_content = content;
-  m_base64Encoded = base64Encoded;
 }
 
 unsigned NetworkResourcesData::ResourceData::removeContent() {
@@ -85,12 +81,12 @@ unsigned NetworkResourcesData::ResourceData::purgeContent() {
   return removeContent();
 }
 
-size_t NetworkResourcesData::ResourceData::dataLength() const {
+int NetworkResourcesData::ResourceData::dataLength() const {
   return m_dataBuffer ? m_dataBuffer->size() : 0;
 }
 
 void NetworkResourcesData::ResourceData::appendData(const char* data,
-                                                    size_t dataLength) {
+                                                    int dataLength) {
   ASSERT(!hasContent());
   if (!m_dataBuffer)
     m_dataBuffer = SharedBuffer::create(data, dataLength);
@@ -98,9 +94,9 @@ void NetworkResourcesData::ResourceData::appendData(const char* data,
     m_dataBuffer->append(data, dataLength);
 }
 
-size_t NetworkResourcesData::ResourceData::decodeDataToContent() {
+int NetworkResourcesData::ResourceData::decodeDataToContent() {
   ASSERT(!hasContent());
-  size_t dataLength = m_dataBuffer->size();
+  int dataLength = m_dataBuffer->size();
   m_content = m_decoder->decode(m_dataBuffer->data(), m_dataBuffer->size());
   m_content += m_decoder->flush();
   m_dataBuffer = nullptr;
@@ -171,12 +167,11 @@ InspectorPageAgent::ResourceType NetworkResourcesData::resourceType(
 }
 
 void NetworkResourcesData::setResourceContent(const String& requestId,
-                                              const String& content,
-                                              bool base64Encoded) {
+                                              const String& content) {
   ResourceData* resourceData = m_requestIdToResourceDataMap.get(requestId);
   if (!resourceData)
     return;
-  size_t dataLength = 2 * content.length();
+  int dataLength = 2 * content.length();
   if (dataLength > m_maximumSingleResourceContentSize)
     return;
   if (resourceData->isContentPurged())
@@ -187,14 +182,14 @@ void NetworkResourcesData::setResourceContent(const String& requestId,
     if (resourceData->hasContent())
       m_contentSize -= resourceData->removeContent();
     m_requestIdsDeque.append(requestId);
-    resourceData->setContent(content, base64Encoded);
+    resourceData->setContent(content);
     m_contentSize += dataLength;
   }
 }
 
 void NetworkResourcesData::maybeAddResourceData(const String& requestId,
                                                 const char* data,
-                                                size_t dataLength) {
+                                                int dataLength) {
   ResourceData* resourceData = m_requestIdToResourceDataMap.get(requestId);
   if (!resourceData)
     return;
@@ -219,7 +214,7 @@ void NetworkResourcesData::maybeDecodeDataToContent(const String& requestId) {
   if (!resourceData->hasData())
     return;
   m_contentSize += resourceData->decodeDataToContent();
-  size_t dataLength = 2 * resourceData->content().length();
+  int dataLength = 2 * resourceData->content().length();
   if (dataLength > m_maximumSingleResourceContentSize)
     m_contentSize -= resourceData->purgeContent();
 }
@@ -249,22 +244,6 @@ NetworkResourcesData::ResourceData const* NetworkResourcesData::data(
   return m_requestIdToResourceDataMap.get(requestId);
 }
 
-Vector<String> NetworkResourcesData::removeCachedResource(
-    CachedResource* cachedResource) {
-  Vector<String> result;
-  ResourceDataMap::iterator it;
-  ResourceDataMap::iterator end = m_requestIdToResourceDataMap.end();
-  for (it = m_requestIdToResourceDataMap.begin(); it != end; ++it) {
-    ResourceData* resourceData = it->second;
-    if (resourceData->cachedResource() == cachedResource) {
-      resourceData->setCachedResource(0);
-      result.append(it->first);
-    }
-  }
-
-  return result;
-}
-
 void NetworkResourcesData::clear(const String& preservedLoaderId) {
   m_requestIdsDeque.clear();
   m_contentSize = 0;
@@ -285,8 +264,8 @@ void NetworkResourcesData::clear(const String& preservedLoaderId) {
 }
 
 void NetworkResourcesData::setResourcesDataSizeLimits(
-    size_t maximumResourcesContentSize,
-    size_t maximumSingleResourceContentSize) {
+    int maximumResourcesContentSize,
+    int maximumSingleResourceContentSize) {
   clear();
   m_maximumResourcesContentSize = maximumResourcesContentSize;
   m_maximumSingleResourceContentSize = maximumSingleResourceContentSize;
@@ -302,7 +281,7 @@ void NetworkResourcesData::ensureNoDataForRequestId(const String& requestId) {
   }
 }
 
-bool NetworkResourcesData::ensureFreeSpace(size_t size) {
+bool NetworkResourcesData::ensureFreeSpace(int size) {
   if (size > m_maximumResourcesContentSize)
     return false;
 

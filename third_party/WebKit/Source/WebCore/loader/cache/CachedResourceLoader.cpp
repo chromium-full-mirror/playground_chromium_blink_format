@@ -779,10 +779,7 @@ void CachedResourceLoader::loadDone() {
 void CachedResourceLoader::garbageCollectDocumentResourcesTimerFired(
     Timer<CachedResourceLoader>* timer) {
   ASSERT_UNUSED(timer, timer == &m_garbageCollectDocumentResourcesTimer);
-  garbageCollectDocumentResources();
-}
 
-void CachedResourceLoader::garbageCollectDocumentResources() {
   typedef Vector<String, 10> StringVector;
   StringVector resourcesToDelete;
 
@@ -931,9 +928,9 @@ void CachedResourceLoader::clearPreloads() {
        it != end; ++it) {
     CachedResource* res = *it;
     res->decreasePreloadCount();
-    bool deleted = res->deleteIfPossible();
-    if (!deleted &&
-        res->preloadResult() == CachedResource::PreloadNotReferenced)
+    if (res->canDelete() && !res->inCache())
+      delete res;
+    else if (res->preloadResult() == CachedResource::PreloadNotReferenced)
       memoryCache()->remove(res);
   }
   m_preloads.clear();

@@ -35,7 +35,6 @@
 #include "Document.h"
 #include "Frame.h"
 #include "FrameLoaderClient.h"
-#include "InspectorInstrumentation.h"
 #include "KURL.h"
 #include "Logging.h"
 #include "PurgeableBuffer.h"
@@ -442,8 +441,9 @@ void CachedResource::removeClient(CachedResourceClient* client) {
     didRemoveClient(client);
   }
 
-  bool deleted = deleteIfPossible();
-  if (!deleted && !hasClients() && inCache()) {
+  if (canDelete() && !inCache())
+    delete this;
+  else if (!hasClients() && inCache()) {
     memoryCache()->removeFromLiveResourcesSize(this);
     memoryCache()->removeFromLiveDecodedResourcesList(this);
     allClientsRemoved();
@@ -463,13 +463,9 @@ void CachedResource::removeClient(CachedResourceClient* client) {
   // This object may be dead here.
 }
 
-bool CachedResource::deleteIfPossible() {
-  if (canDelete() && !inCache()) {
-    InspectorInstrumentation::willDestroyCachedResource(this);
+void CachedResource::deleteIfPossible() {
+  if (canDelete() && !inCache())
     delete this;
-    return true;
-  }
-  return false;
 }
 
 void CachedResource::setDecodedSize(unsigned size) {
