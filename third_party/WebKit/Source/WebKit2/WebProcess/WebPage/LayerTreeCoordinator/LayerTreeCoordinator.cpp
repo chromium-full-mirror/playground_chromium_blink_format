@@ -584,9 +584,11 @@ void LayerTreeCoordinator::setVisibleContentsRect(
     m_shouldSendScrollPositionUpdate = true;
 }
 
+#if USE(UI_SIDE_COMPOSITING)
 void LayerTreeCoordinator::scheduleAnimation() {
   scheduleLayerFlush();
 }
+#endif
 
 void LayerTreeCoordinator::renderNextFrame() {
   m_waitingForUIProcess = false;

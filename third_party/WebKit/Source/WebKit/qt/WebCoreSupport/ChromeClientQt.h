@@ -194,8 +194,10 @@ class ChromeClientQt : public ChromeClient {
   virtual void setCursor(const Cursor&);
   virtual void setCursorHiddenUntilMouseMoves(bool) {}
 
+#if ENABLE(REQUEST_ANIMATION_FRAME) && !USE(REQUEST_ANIMATION_FRAME_TIMER)
   virtual void scheduleAnimation();
   virtual void serviceScriptedAnimations();
+#endif
 
   virtual void scrollRectIntoView(const LayoutRect) const {}
 
@@ -226,7 +228,9 @@ class ChromeClientQt : public ChromeClient {
   bool statusBarVisible;
   bool menuBarVisible;
   QEventLoop* m_eventLoop;
+#if ENABLE(REQUEST_ANIMATION_FRAME) && !USE(REQUEST_ANIMATION_FRAME_TIMER)
   OwnPtr<RefreshAnimation> m_refreshAnimation;
+#endif
 
 #if ENABLE(VIDEO) && (USE(GSTREAMER) || USE(QT_MULTIMEDIA) || USE(QTKIT))
   FullScreenVideoQt* m_fullScreenVideo;
