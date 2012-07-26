@@ -77,13 +77,6 @@ class CCRenderer {
 
   virtual void viewportChanged() {}
 
-  const WebKit::WebTransformationMatrix& projectionMatrix() const {
-    return m_projectionMatrix;
-  }
-  const WebKit::WebTransformationMatrix& windowMatrix() const {
-    return m_windowMatrix;
-  }
-
   virtual void decideRenderPassAllocationsForFrame(const CCRenderPassList&) {}
   virtual bool haveCachedResourcesForRenderPassId(int) const { return false; }
 
@@ -111,8 +104,6 @@ class CCRenderer {
   explicit CCRenderer(CCRendererClient* client) : m_client(client) {}
 
   CCRendererClient* m_client;
-  WebKit::WebTransformationMatrix m_projectionMatrix;
-  WebKit::WebTransformationMatrix m_windowMatrix;
 };
 }
 
