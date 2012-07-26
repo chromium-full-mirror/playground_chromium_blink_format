@@ -355,6 +355,9 @@ JSC::JSValue jsTestObjConstructorStaticStringAttr(JSC::ExecState*,
 void setJSTestObjConstructorStaticStringAttr(JSC::ExecState*,
                                              JSC::JSObject*,
                                              JSC::JSValue);
+JSC::JSValue jsTestObjConstructorTestSubObj(JSC::ExecState*,
+                                            JSC::JSValue,
+                                            JSC::PropertyName);
 JSC::JSValue jsTestObjShortAttr(JSC::ExecState*,
                                 JSC::JSValue,
                                 JSC::PropertyName);

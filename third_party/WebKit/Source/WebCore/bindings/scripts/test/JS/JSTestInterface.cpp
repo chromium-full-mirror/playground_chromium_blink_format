@@ -342,8 +342,9 @@ bool JSTestInterface::getOwnPropertyDescriptor(JSObject* object,
 #if ENABLE(Condition11) || ENABLE(Condition12)
 JSValue jsTestInterfaceConstructorSupplementalStaticReadOnlyAttr(
     ExecState* exec,
-    JSValue,
+    JSValue slotBase,
     PropertyName) {
+  UNUSED_PARAM(slotBase);
   UNUSED_PARAM(exec);
   JSValue result = jsNumber(TestSupplemental::supplementalStaticReadOnlyAttr());
   return result;
@@ -353,8 +354,9 @@ JSValue jsTestInterfaceConstructorSupplementalStaticReadOnlyAttr(
 
 #if ENABLE(Condition11) || ENABLE(Condition12)
 JSValue jsTestInterfaceConstructorSupplementalStaticAttr(ExecState* exec,
-                                                         JSValue,
+                                                         JSValue slotBase,
                                                          PropertyName) {
+  UNUSED_PARAM(slotBase);
   UNUSED_PARAM(exec);
   JSValue result = jsString(exec, TestSupplemental::supplementalStaticAttr());
   return result;

@@ -352,6 +352,10 @@ static const HashTableValue JSTestObjConstructorTableValues[] = {
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjConstructorStaticStringAttr),
      (intptr_t)setJSTestObjConstructorStaticStringAttr, NoIntrinsic},
+    {"TestSubObj", DontDelete | ReadOnly,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
+         jsTestObjConstructorTestSubObj),
+     (intptr_t)0, NoIntrinsic},
     {"classMethod", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjConstructorFunctionClassMethod),
@@ -837,19 +841,28 @@ JSValue jsTestObjReadOnlyTestObjAttr(ExecState* exec,
 }
 
 JSValue jsTestObjConstructorStaticReadOnlyLongAttr(ExecState* exec,
-                                                   JSValue,
+                                                   JSValue slotBase,
                                                    PropertyName) {
+  UNUSED_PARAM(slotBase);
   UNUSED_PARAM(exec);
   JSValue result = jsNumber(TestObj::staticReadOnlyLongAttr());
   return result;
 }
 
 JSValue jsTestObjConstructorStaticStringAttr(ExecState* exec,
-                                             JSValue,
+                                             JSValue slotBase,
                                              PropertyName) {
+  UNUSED_PARAM(slotBase);
   UNUSED_PARAM(exec);
   JSValue result = jsString(exec, TestObj::staticStringAttr());
   return result;
+}
+
+JSValue jsTestObjConstructorTestSubObj(ExecState* exec,
+                                       JSValue slotBase,
+                                       PropertyName) {
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
+  return JSTestSubObj::getConstructor(exec, castedThis);
 }
 
 JSValue jsTestObjShortAttr(ExecState* exec, JSValue slotBase, PropertyName) {

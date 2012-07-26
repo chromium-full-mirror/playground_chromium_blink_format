@@ -48,6 +48,7 @@
 #include "V8SVGPoint.h"
 #include "V8ScriptProfile.h"
 #include "V8TestCallback.h"
+#include "V8TestSubObj.h"
 #include "V8a.h"
 #include "V8any.h"
 #include "V8b.h"
@@ -2270,6 +2271,10 @@ static const BatchedAttribute TestObjAttrs[] = {
     {"staticStringAttr", TestObjV8Internal::staticStringAttrAttrGetter,
      TestObjV8Internal::staticStringAttrAttrSetter, 0 /* no data */,
      static_cast<v8::AccessControl>(v8::DEFAULT),
+     static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
+    // Attribute 'TestSubObj' (Type: 'readonly attribute' ExtAttr: '')
+    {"TestSubObj", TestObjV8Internal::TestObjConstructorGetter, 0,
+     &V8TestSubObj::info, static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
     // Attribute 'shortAttr' (Type: 'attribute' ExtAttr: '')
     {"shortAttr", TestObjV8Internal::shortAttrAttrGetter,
