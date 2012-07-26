@@ -94,6 +94,10 @@ class EditorClientBlackBerry : public EditorClient, public TextCheckerClient {
   virtual void getGuessesForWord(const String&, const String&, Vector<String>&);
   virtual void requestCheckingOfString(
       WTF::PassRefPtr<WebCore::TextCheckingRequest>);
+  virtual void checkTextOfParagraph(const UChar*,
+                                    int,
+                                    TextCheckingTypeMask,
+                                    Vector<TextCheckingResult>&);
 
   virtual TextCheckerClient* textChecker();
   virtual void updateSpellingUIWithGrammarString(const String&,

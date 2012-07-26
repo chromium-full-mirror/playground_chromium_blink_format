@@ -558,7 +558,15 @@ void EditorClientBlackBerry::checkGrammarOfString(
 }
 
 void EditorClientBlackBerry::requestCheckingOfString(
-    WTF::PassRefPtr<WebCore::TextCheckingRequest>) {
+    PassRefPtr<TextCheckingRequest> testCheckingRequest) {
+  m_webPagePrivate->m_inputHandler->requestCheckingOfString(
+      textCheckingRequest);
+}
+
+void EditorClientBlackBerry::checkTextOfParagraph(const UChar*,
+                                                  int,
+                                                  TextCheckingTypeMask,
+                                                  Vector<TextCheckingResult>&) {
   notImplemented();
 }
 

@@ -4859,10 +4859,15 @@ void WebPage::setSpellCheckingEnabled(bool enabled) {
       ->enableSpellChecking(enabled);
 }
 
+void WebPage::spellCheckingRequestCancelled(int32_t transactionId) {
+  d->m_inputHandler->spellCheckingRequestCancelled(transactionId);
+}
+
 void WebPage::spellCheckingRequestProcessed(
-    int32_t id,
+    int32_t transactionId,
     spannable_string_t* spannableString) {
-  d->m_inputHandler->spellCheckingRequestProcessed(id, spannableString);
+  d->m_inputHandler->spellCheckingRequestProcessed(transactionId,
+                                                   spannableString);
 }
 
 class DeferredTaskSelectionCancelled
@@ -6725,6 +6730,8 @@ void WebPagePrivate::didChangeSettings(WebSettings* webSettings) {
       webSettings->downloadableBinaryFontsEnabled());
   coreSettings->setSpatialNavigationEnabled(
       m_webSettings->isSpatialNavigationEnabled());
+  coreSettings->setAsynchronousSpellCheckingEnabled(
+      m_webSettings->isAsynchronousSpellCheckingEnabled());
 
   WebString stylesheetURL = webSettings->userStyleSheetString();
   if (stylesheetURL.isEmpty())
