@@ -296,6 +296,12 @@ class DECLSPEC_UUID("{A3676398-4485-4a9d-87DC-CB5A40E6351D}") WebFrame
 
   virtual HRESULT STDMETHODCALLTYPE setTextDirection(BSTR);
 
+  virtual HRESULT STDMETHODCALLTYPE unused3(BSTR, BSTR*) { return E_NOTIMPL; }
+
+  virtual HRESULT STDMETHODCALLTYPE resumeAnimations();
+
+  virtual HRESULT STDMETHODCALLTYPE suspendAnimations();
+
   // IWebDocumentText
   virtual HRESULT STDMETHODCALLTYPE supportsTextEncoding(
       /* [retval][out] */ BOOL* result);
