@@ -1514,7 +1514,7 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
 
   if (hasOverflowClip() &&
       !pointInContainer.intersects(
-          overflowClipRect(adjustedLocation, result.region())))
+          overflowClipRect(adjustedLocation, pointInContainer.region())))
     return false;
 
   if (hasOverflowingCell()) {

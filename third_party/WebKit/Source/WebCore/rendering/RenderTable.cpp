@@ -1388,7 +1388,7 @@ bool RenderTable::nodeAtPoint(const HitTestRequest& request,
   // Check kids first.
   if (!hasOverflowClip() ||
       pointInContainer.intersects(
-          overflowClipRect(adjustedLocation, result.region()))) {
+          overflowClipRect(adjustedLocation, pointInContainer.region()))) {
     for (RenderObject* child = lastChild(); child;
          child = child->previousSibling()) {
       if (child->isBox() && !toRenderBox(child)->hasSelfPaintingLayer() &&

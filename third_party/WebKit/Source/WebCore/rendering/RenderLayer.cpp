@@ -3975,7 +3975,7 @@ RenderLayer* RenderLayer::hitTestLayer(
     // Make sure the parent's clip rects have been calculated.
     if (parent()) {
       ClipRect clipRect = backgroundClipRect(
-          rootLayer, result.region(),
+          rootLayer, hitTestPoint.region(),
           useTemporaryClipRects ? TemporaryClipRects : RootRelativeClipRects,
           IncludeOverlayScrollbarSize);
       // Go ahead and test the enclosing clip now.
@@ -4063,7 +4063,7 @@ RenderLayer* RenderLayer::hitTestLayer(
   ClipRect fgRect;
   ClipRect outlineRect;
   calculateRects(
-      rootLayer, result.region(),
+      rootLayer, hitTestPoint.region(),
       useTemporaryClipRects ? TemporaryClipRects : RootRelativeClipRects,
       hitTestRect, layerBounds, bgRect, fgRect, outlineRect,
       IncludeOverlayScrollbarSize);
