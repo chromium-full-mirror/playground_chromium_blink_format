@@ -44,7 +44,6 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
  public:
   typedef ARMRegisters::FPRegisterID FPRegisterID;
-  static const int MaximumCompactPtrAlignedAddressOffset = 0x7FFFFFFF;
 
   enum RelationalCondition {
     Equal = ARMAssembler::EQ,
@@ -382,10 +381,20 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     return dataLabel;
   }
 
+  static bool isCompactPtrAlignedAddressOffset(ptrdiff_t value) {
+    return value >= -4095 && value <= 4095;
+  }
+
   DataLabelCompact load32WithCompactAddressOffsetPatch(Address address,
                                                        RegisterID dest) {
     DataLabelCompact dataLabel(this);
-    load32WithAddressOffsetPatch(address, dest);
+    ASSERT(isCompactPtrAlignedAddressOffset(address.offset));
+    if (address.offset >= 0)
+      m_assembler.dtr_u(ARMAssembler::LoadUint32, dest, address.base,
+                        address.offset);
+    else
+      m_assembler.dtr_d(ARMAssembler::LoadUint32, dest, address.base,
+                        address.offset);
     return dataLabel;
   }
 
