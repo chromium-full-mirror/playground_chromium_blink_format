@@ -435,8 +435,7 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
       // element's width, then
       // the used value of 'width' is calculated from the constraint equation
       // used for block-level, non-replaced elements in normal flow.
-      if (heightIsAuto && !hasIntrinsicWidth && !hasIntrinsicHeight &&
-          contentRenderer) {
+      if (heightIsAuto && !hasIntrinsicWidth && !hasIntrinsicHeight) {
         // The aforementioned 'constraint equation' used for block-level,
         // non-replaced elements in normal flow:
         // 'margin-left' + 'border-left-width' + 'padding-left' + 'width' +
