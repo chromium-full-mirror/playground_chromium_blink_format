@@ -72,12 +72,14 @@ class KURL {
   // saving outweigh the possible slow-downs.
   KURL(ParsedURLStringTag, const String&);
 #if USE(GOOGLEURL)
-  KURL(WTF::HashTableDeletedValueType) : m_url(WTF::HashTableDeletedValue) {}
+  explicit KURL(WTF::HashTableDeletedValueType)
+      : m_url(WTF::HashTableDeletedValue) {}
 #elif USE(WTFURL)
-  KURL(WTF::HashTableDeletedValueType)
+  explicit KURL(WTF::HashTableDeletedValueType)
       : m_urlImpl(WTF::HashTableDeletedValue) {}
 #else
-  KURL(WTF::HashTableDeletedValueType) : m_string(WTF::HashTableDeletedValue) {}
+  explicit KURL(WTF::HashTableDeletedValueType)
+      : m_string(WTF::HashTableDeletedValue) {}
 #endif
 #if !USE(WTFURL)
   bool isHashTableDeletedValue() const {
@@ -204,7 +206,7 @@ class KURL {
   operator const String&() const { return string(); }
 
 #if USE(CF)
-  KURL(CFURLRef);
+  explicit KURL(CFURLRef);
   CFURLRef createCFURL() const;
 #endif
 

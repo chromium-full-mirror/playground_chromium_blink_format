@@ -128,7 +128,7 @@ class SharedBuffer : public RefCounted<SharedBuffer> {
 
  private:
   SharedBuffer();
-  SharedBuffer(size_t);
+  explicit SharedBuffer(size_t);
   SharedBuffer(const char*, int);
   SharedBuffer(const unsigned char*, int);
 
@@ -154,7 +154,7 @@ class SharedBuffer : public RefCounted<SharedBuffer> {
                                      unsigned position) const;
 #endif
 #if USE(CF)
-  SharedBuffer(CFDataRef);
+  explicit SharedBuffer(CFDataRef);
   RetainPtr<CFDataRef> m_cfData;
 #endif
 };
