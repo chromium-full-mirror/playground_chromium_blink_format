@@ -77,9 +77,6 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
   int numberOfPages(float pageWidthInPixels, float pageHeightInPixels);
   int numberOfPendingGeolocationPermissionRequests();
   void overridePreference(JSStringRef key, JSStringRef value);
-  int pageNumberForElementById(JSStringRef id,
-                               float pageWidthInPixels,
-                               float pageHeightInPixels);
   JSRetainPtr<JSStringRef> pageProperty(const char* propertyName,
                                         int pageNumber) const;
   JSRetainPtr<JSStringRef> pageSizeAndMarginsInPixels(int pageNumber,

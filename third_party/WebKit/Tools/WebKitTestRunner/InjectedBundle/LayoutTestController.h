@@ -166,9 +166,6 @@ class LayoutTestController : public JSWrappable {
 
   // Printing
   int numberOfPages(double pageWidthInPixels, double pageHeightInPixels);
-  int pageNumberForElementById(JSStringRef,
-                               double pageWidthInPixels,
-                               double pageHeightInPixels);
   JSRetainPtr<JSStringRef> pageSizeAndMarginsInPixels(int pageIndex,
                                                       int width,
                                                       int height,

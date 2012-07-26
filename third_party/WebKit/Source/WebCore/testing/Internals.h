@@ -266,6 +266,8 @@ class Internals : public RefCounted<Internals>,
 #endif
 
   String counterValue(Element*);
+
+  int pageNumber(Element*, float pageWidth = 800, float pageHeight = 600);
   PassRefPtr<DOMStringList> iconURLs(Document*) const;
 
 #if ENABLE(FULLSCREEN_API)
