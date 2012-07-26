@@ -158,11 +158,14 @@ class Element : public ContainerNode {
   void setAttribute(const AtomicString& name,
                     const AtomicString& value,
                     ExceptionCode&);
+  static bool parseAttributeName(QualifiedName&,
+                                 const AtomicString& namespaceURI,
+                                 const AtomicString& qualifiedName,
+                                 ExceptionCode&);
   void setAttributeNS(const AtomicString& namespaceURI,
                       const AtomicString& qualifiedName,
                       const AtomicString& value,
-                      ExceptionCode&,
-                      FragmentScriptingPermission = AllowScriptingContent);
+                      ExceptionCode&);
 
   bool isIdAttributeName(const QualifiedName&) const;
   const AtomicString& getIdAttribute() const;
