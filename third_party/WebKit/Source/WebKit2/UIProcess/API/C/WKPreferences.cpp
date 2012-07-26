@@ -812,3 +812,12 @@ void WKPreferencesResetTestRunnerOverrides(WKPreferencesRef preferencesRef) {
   // process, not triggering the reset.
   toImpl(preferencesRef)->forceUpdate();
 }
+
+void WKPreferencesSetDiagnosticLoggingEnabled(WKPreferencesRef preferencesRef,
+                                              bool enabled) {
+  toImpl(preferencesRef)->setDiagnosticLoggingEnabled(enabled);
+}
+
+bool WKPreferencesGetDiagnosticLoggingEnabled(WKPreferencesRef preferencesRef) {
+  return toImpl(preferencesRef)->diagnosticLoggingEnabled();
+}

@@ -313,4 +313,7 @@ extern NSString* WebPreferencesCacheModelChangedInternalNotification;
     (NSTimeInterval)timeout;
 - (NSTimeInterval)incrementalRenderingSuppressionTimeoutInSeconds;
 
+- (BOOL)diagnosticLoggingEnabled;
+- (void)setDiagnosticLoggingEnabled:(BOOL)enabled;
+
 @end

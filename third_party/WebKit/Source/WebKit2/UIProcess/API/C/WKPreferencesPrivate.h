@@ -255,6 +255,13 @@ WK_EXPORT void WKPreferencesSetRequestAnimationFrameEnabled(WKPreferencesRef,
                                                             bool);
 WK_EXPORT bool WKPreferencesGetRequestAnimationFrameEnabled(WKPreferencesRef);
 
+// Defaults to false
+WK_EXPORT void WKPreferencesSetDiagnosticLoggingEnabled(
+    WKPreferencesRef preferencesRef,
+    bool enabled);
+WK_EXPORT bool WKPreferencesGetDiagnosticLoggingEnabled(
+    WKPreferencesRef preferencesRef);
+
 WK_EXPORT void WKPreferencesResetTestRunnerOverrides(
     WKPreferencesRef preferencesRef);
 
