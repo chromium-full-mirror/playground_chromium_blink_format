@@ -13,7 +13,7 @@
  *    disclaimer in the documentation and/or other materials
  *    provided with the distribution.
  *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER “AS IS” AND ANY
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER "AS IS" AND ANY
  * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
  * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
  * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE
@@ -32,10 +32,12 @@
 
 #include "Length.h"
 #include "WindRule.h"
+#include <wtf/RefCounted.h>
+#include <wtf/RefPtr.h>
 
 namespace WebCore {
 
-class WrapShape : public RefCounted<WrapShape> {
+class WrapShape : public WTF::RefCountedBase {
  public:
   enum Type {
     WRAP_SHAPE_RECTANGLE = 1,
@@ -44,11 +46,19 @@ class WrapShape : public RefCounted<WrapShape> {
     WRAP_SHAPE_POLYGON = 4
   };
 
-  virtual Type type() const = 0;
-  virtual ~WrapShape() {}
+  void deref() {
+    if (derefBase())
+      destroy();
+  }
+
+  Type type() const { return m_type; }
 
  protected:
-  WrapShape() {}
+  WrapShape(Type type) : m_type(type) {}
+
+ private:
+  void destroy();
+  Type m_type;
 };
 
 class WrapShapeRectangle : public WrapShape {
@@ -71,11 +81,11 @@ class WrapShapeRectangle : public WrapShape {
   void setCornerRadiusX(Length radiusX) { m_cornerRadiusX = radiusX; }
   void setCornerRadiusY(Length radiusY) { m_cornerRadiusY = radiusY; }
 
-  virtual Type type() const { return WRAP_SHAPE_RECTANGLE; }
-
  private:
   WrapShapeRectangle()
-      : m_cornerRadiusX(Undefined), m_cornerRadiusY(Undefined) {}
+      : WrapShape(WRAP_SHAPE_RECTANGLE),
+        m_cornerRadiusX(Undefined),
+        m_cornerRadiusY(Undefined) {}
 
   Length m_y;
   Length m_x;
@@ -99,10 +109,8 @@ class WrapShapeCircle : public WrapShape {
   void setCenterY(Length centerY) { m_centerY = centerY; }
   void setRadius(Length radius) { m_radius = radius; }
 
-  virtual Type type() const { return WRAP_SHAPE_CIRCLE; }
-
  private:
-  WrapShapeCircle() {}
+  WrapShapeCircle() : WrapShape(WRAP_SHAPE_CIRCLE) {}
 
   Length m_centerX;
   Length m_centerY;
@@ -125,10 +133,8 @@ class WrapShapeEllipse : public WrapShape {
   void setRadiusX(Length radiusX) { m_radiusX = radiusX; }
   void setRadiusY(Length radiusY) { m_radiusY = radiusY; }
 
-  virtual Type type() const { return WRAP_SHAPE_ELLIPSE; }
-
  private:
-  WrapShapeEllipse() {}
+  WrapShapeEllipse() : WrapShape(WRAP_SHAPE_ELLIPSE) {}
 
   Length m_centerX;
   Length m_centerY;
@@ -153,10 +159,9 @@ class WrapShapePolygon : public WrapShape {
     m_values.append(y);
   }
 
-  virtual Type type() const { return WRAP_SHAPE_POLYGON; }
-
  private:
-  WrapShapePolygon() : m_windRule(RULE_NONZERO) {}
+  WrapShapePolygon()
+      : WrapShape(WRAP_SHAPE_POLYGON), m_windRule(RULE_NONZERO) {}
 
   WindRule m_windRule;
   Vector<Length> m_values;
