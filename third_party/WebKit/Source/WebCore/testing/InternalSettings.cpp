@@ -623,4 +623,9 @@ String InternalSettings::configurationForViewport(float devicePixelRatio,
          String::number(attributes.maximumScale) + "] and userScalable " +
          (attributes.userScalable ? "true" : "false");
 }
+
+void InternalSettings::setMemoryInfoEnabled(bool enabled, ExceptionCode& ec) {
+  InternalSettingsGuardForSettings();
+  settings()->setMemoryInfoEnabled(enabled);
+}
 }

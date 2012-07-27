@@ -165,6 +165,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
                                   int availableWidth,
                                   int availableHeight,
                                   ExceptionCode&);
+  void setMemoryInfoEnabled(bool, ExceptionCode&);
 
  private:
   explicit InternalSettings(Page*);
