@@ -346,7 +346,7 @@ static inline void handleElementAttributes(
     if (!Element::parseAttributeName(parsedName, attrURI, attrQName, ec))
       return;
 
-    prefixedAttributes.append(Attribute(parsedName, attrURI));
+    prefixedAttributes.append(Attribute(parsedName, attrValue));
   }
 }
 
