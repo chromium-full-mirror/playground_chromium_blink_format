@@ -77,12 +77,6 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                    PassRefPtr<IDBCallbacks>,
                    IDBTransactionBackendInterface*,
                    ExceptionCode&);
-  virtual void put(PassRefPtr<SerializedScriptValue>,
-                   PassRefPtr<IDBKey>,
-                   PutMode,
-                   PassRefPtr<IDBCallbacks>,
-                   IDBTransactionBackendInterface*,
-                   ExceptionCode&);
   virtual void putWithIndexKeys(PassRefPtr<SerializedScriptValue>,
                                 PassRefPtr<IDBKey>,
                                 PutMode,

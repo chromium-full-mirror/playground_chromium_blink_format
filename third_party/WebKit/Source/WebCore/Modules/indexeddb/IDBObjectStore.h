@@ -167,6 +167,7 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
                                ExceptionCode&);
 
   PassRefPtr<IDBRequest> put(IDBObjectStoreBackendInterface::PutMode,
+                             PassRefPtr<IDBAny> source,
                              ScriptExecutionContext*,
                              PassRefPtr<SerializedScriptValue>,
                              PassRefPtr<IDBKey>,

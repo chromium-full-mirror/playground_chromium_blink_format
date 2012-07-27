@@ -1145,18 +1145,6 @@ bool IDBLevelDBBackingStore::deleteIndexDataForRecord(
   return true;
 }
 
-String IDBLevelDBBackingStore::getObjectViaIndex(int64_t databaseId,
-                                                 int64_t objectStoreId,
-                                                 int64_t indexId,
-                                                 const IDBKey& key) {
-  RefPtr<IDBKey> primaryKey =
-      getPrimaryKeyViaIndex(databaseId, objectStoreId, indexId, key);
-  if (!primaryKey)
-    return String();
-
-  return getObjectStoreRecord(databaseId, objectStoreId, *primaryKey);
-}
-
 static bool versionExists(LevelDBTransaction* transaction,
                           int64_t databaseId,
                           int64_t objectStoreId,

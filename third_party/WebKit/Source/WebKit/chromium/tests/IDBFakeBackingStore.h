@@ -147,12 +147,6 @@ class IDBFakeBackingStore : public IDBBackingStore {
       const ObjectStoreRecordIdentifier*) OVERRIDE {
     return false;
   }
-  virtual String getObjectViaIndex(int64_t databaseId,
-                                   int64_t objectStoreId,
-                                   int64_t indexId,
-                                   const IDBKey&) OVERRIDE {
-    return String();
-  }
   virtual PassRefPtr<IDBKey> getPrimaryKeyViaIndex(int64_t databaseId,
                                                    int64_t objectStoreId,
                                                    int64_t indexId,

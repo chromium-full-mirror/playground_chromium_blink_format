@@ -52,12 +52,6 @@ class WebIDBObjectStoreImpl : public WebIDBObjectStore {
            WebIDBCallbacks*,
            const WebIDBTransaction&,
            WebExceptionCode&);
-  void put(const WebSerializedScriptValue&,
-           const WebIDBKey&,
-           PutMode,
-           WebIDBCallbacks*,
-           const WebIDBTransaction&,
-           WebExceptionCode&);
   void putWithIndexKeys(const WebSerializedScriptValue&,
                         const WebIDBKey&,
                         PutMode,

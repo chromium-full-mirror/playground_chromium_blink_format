@@ -57,12 +57,6 @@ class IDBObjectStoreBackendInterface
   enum PutMode { AddOrUpdate, AddOnly, CursorUpdate };
   typedef Vector<RefPtr<IDBKey>> IndexKeys;
 
-  virtual void put(PassRefPtr<SerializedScriptValue>,
-                   PassRefPtr<IDBKey>,
-                   PutMode,
-                   PassRefPtr<IDBCallbacks>,
-                   IDBTransactionBackendInterface*,
-                   ExceptionCode&) = 0;
   virtual void putWithIndexKeys(PassRefPtr<SerializedScriptValue>,
                                 PassRefPtr<IDBKey>,
                                 PutMode,

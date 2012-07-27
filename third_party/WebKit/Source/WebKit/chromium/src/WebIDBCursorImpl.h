@@ -49,9 +49,6 @@ class WebIDBCursorImpl : public WebIDBCursor {
   virtual WebIDBKey key() const;
   virtual WebIDBKey primaryKey() const;
   virtual WebSerializedScriptValue value() const;
-  virtual void update(const WebSerializedScriptValue&,
-                      WebIDBCallbacks*,
-                      WebExceptionCode&);
   virtual void advance(unsigned long, WebIDBCallbacks*, WebExceptionCode&);
   virtual void continueFunction(const WebIDBKey&,
                                 WebIDBCallbacks*,

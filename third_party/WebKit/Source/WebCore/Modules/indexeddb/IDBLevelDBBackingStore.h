@@ -124,10 +124,6 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
                                         int64_t objectStoreId,
                                         int64_t indexId,
                                         const ObjectStoreRecordIdentifier*);
-  virtual String getObjectViaIndex(int64_t databaseId,
-                                   int64_t objectStoreId,
-                                   int64_t indexId,
-                                   const IDBKey&);
   virtual PassRefPtr<IDBKey> getPrimaryKeyViaIndex(int64_t databaseId,
                                                    int64_t objectStoreId,
                                                    int64_t indexId,
