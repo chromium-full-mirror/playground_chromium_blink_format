@@ -269,6 +269,7 @@ Settings::Settings(Page* page)
 #endif
       ,
       m_memoryInfoEnabled(false),
+      m_quantizedMemoryInfoEnabled(false),
       m_interactiveFormValidation(false),
       m_usePreHTML5ParserQuirks(false),
       m_hyperlinkAuditingEnabled(false),
