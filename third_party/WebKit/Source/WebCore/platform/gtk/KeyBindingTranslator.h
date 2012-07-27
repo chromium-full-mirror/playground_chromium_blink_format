@@ -37,7 +37,7 @@ class KeyBindingTranslator {
                                     EventType,
                                     Vector<WTF::String>&);
   void addPendingEditorCommand(const char* command) {
-    m_pendingEditorCommands.append(WTF::String(command));
+    m_pendingEditorCommands.append(command);
   }
 
  private:
