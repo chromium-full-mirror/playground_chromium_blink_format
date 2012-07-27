@@ -61,6 +61,11 @@ int ScrollbarThemeChromiumAndroid::scrollbarThickness(
   return scrollbarWidth + scrollbarMargin;
 }
 
+bool ScrollbarThemeChromiumAndroid::usesOverlayScrollbars() const {
+  // In layout test mode, match Chromium-Linux.
+  return !isRunningLayoutTest();
+}
+
 int ScrollbarThemeChromiumAndroid::thumbPosition(
     ScrollbarThemeClient* scrollbar) {
   if (!scrollbar->totalSize())
@@ -83,6 +88,11 @@ int ScrollbarThemeChromiumAndroid::thumbLength(
   int length = round(proportion * trackLen);
   length = min(max(length, minimumThumbLength(scrollbar)), trackLen);
   return length;
+}
+
+bool ScrollbarThemeChromiumAndroid::hasThumb(ScrollbarThemeClient* scrollbar) {
+  // In layout test mode, match Chromium-Linux.
+  return !isRunningLayoutTest();
 }
 
 IntRect ScrollbarThemeChromiumAndroid::backButtonRect(ScrollbarThemeClient*,
