@@ -1521,7 +1521,7 @@ void GraphicsContext::fillRect(const FloatRect& r, const Gradient* gradient) {
                vertical ? GRADIENT_FILL_RECT_V : GRADIENT_FILL_RECT_H);
 }
 
-AffineTransform GraphicsContext::getCTM() const {
+AffineTransform GraphicsContext::getCTM(IncludeDeviceScale) const {
   if (paintingDisabled())
     return AffineTransform();
 

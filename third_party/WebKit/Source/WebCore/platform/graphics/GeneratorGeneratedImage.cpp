@@ -64,7 +64,8 @@ void GeneratorGeneratedImage::drawPattern(
 
   // Factor in the destination context's scale to generate at the best
   // resolution
-  AffineTransform destContextCTM = destContext->getCTM();
+  AffineTransform destContextCTM =
+      destContext->getCTM(GraphicsContext::DefinitelyIncludeDeviceScale);
   double xScale = fabs(destContextCTM.xScale());
   double yScale = fabs(destContextCTM.yScale());
   AffineTransform adjustedPatternCTM = patternTransform;

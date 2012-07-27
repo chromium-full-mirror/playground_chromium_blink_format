@@ -819,7 +819,7 @@ PassOwnPtr<ImageBuffer> GraphicsContext::createCompatibleBuffer(
   // factor on the
   // graphics context.
 
-  AffineTransform transform = getCTM();
+  AffineTransform transform = getCTM(DefinitelyIncludeDeviceScale);
   IntSize scaledSize(
       static_cast<int>(ceil(size.width() * transform.xScale())),
       static_cast<int>(ceil(size.height() * transform.yScale())));
