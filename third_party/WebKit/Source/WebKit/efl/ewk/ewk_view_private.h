@@ -125,8 +125,7 @@ uint64_t ewk_view_exceeded_database_quota(Evas_Object* ewkView,
 
 bool ewk_view_run_open_panel(Evas_Object* ewkView,
                              Evas_Object* frame,
-                             bool allowsMultipleFiles,
-                             const Vector<String>& acceptMIMETypes,
+                             Ewk_File_Chooser* fileChooser,
                              Eina_List** selectedFilenames);
 
 void ewk_view_repaint(Evas_Object* ewkView,

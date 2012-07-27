@@ -138,6 +138,7 @@
 #ifndef ewk_view_h
 #define ewk_view_h
 
+#include "ewk_file_chooser.h"
 #include "ewk_frame.h"
 #include "ewk_history.h"
 #include "ewk_js.h"
@@ -262,8 +263,7 @@ struct _Ewk_View_Smart_Class {
 
   Eina_Bool (*run_open_panel)(Ewk_View_Smart_Data* sd,
                               Evas_Object* frame,
-                              Eina_Bool allows_multiple_files,
-                              Eina_List* accept_types,
+                              Ewk_File_Chooser* file_chooser,
                               Eina_List** selected_filenames);
 
   Eina_Bool (*navigation_policy_decision)(Ewk_View_Smart_Data* sd,
@@ -277,7 +277,7 @@ struct _Ewk_View_Smart_Class {
  * The version you have to put into the version field
  * in the @a Ewk_View_Smart_Class structure.
  */
-#define EWK_VIEW_SMART_CLASS_VERSION 5UL
+#define EWK_VIEW_SMART_CLASS_VERSION 6UL
 
 /**
  * Initializes a whole @a Ewk_View_Smart_Class structure.
