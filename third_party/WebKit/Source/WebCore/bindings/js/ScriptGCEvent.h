@@ -31,11 +31,7 @@
 #ifndef ScriptGCEvent_h
 #define ScriptGCEvent_h
 
-#if ENABLE(INSPECTOR)
-
 namespace WebCore {
-
-class ScriptGCEventListener;
 
 struct HeapInfo {
   HeapInfo() : usedJSHeapSize(0), totalJSHeapSize(0), jsHeapSizeLimit(0) {}
@@ -45,6 +41,10 @@ struct HeapInfo {
   size_t jsHeapSizeLimit;
 };
 
+#if ENABLE(INSPECTOR)
+
+class ScriptGCEventListener;
+
 class ScriptGCEvent {
  public:
   static void addEventListener(ScriptGCEventListener*) {}
@@ -52,7 +52,8 @@ class ScriptGCEvent {
   static void getHeapSize(HeapInfo&);
 };
 
+#endif  // ENABLE(INSPECTOR)
+
 }  // namespace WebCore
 
-#endif  // !ENABLE(INSPECTOR)
 #endif  // !defined(ScriptGCEvent_h)

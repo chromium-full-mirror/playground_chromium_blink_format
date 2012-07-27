@@ -31,14 +31,10 @@
 #ifndef ScriptGCEvent_h
 #define ScriptGCEvent_h
 
-#if ENABLE(INSPECTOR)
-
 #include "v8.h"
 #include <wtf/Vector.h>
 
 namespace WebCore {
-
-class ScriptGCEventListener;
 
 struct HeapInfo {
   HeapInfo() : usedJSHeapSize(0), totalJSHeapSize(0), jsHeapSizeLimit(0) {}
@@ -47,6 +43,10 @@ struct HeapInfo {
   size_t totalJSHeapSize;
   size_t jsHeapSizeLimit;
 };
+
+#if ENABLE(INSPECTOR)
+
+class ScriptGCEventListener;
 
 class ScriptGCEvent {
  public:
@@ -60,7 +60,8 @@ class ScriptGCEvent {
   static size_t getUsedHeapSize();
 };
 
+#endif  // ENABLE(INSPECTOR)
+
 }  // namespace WebCore
 
-#endif  // !ENABLE(INSPECTOR)
 #endif  // !defined(ScriptGCEvent_h)
