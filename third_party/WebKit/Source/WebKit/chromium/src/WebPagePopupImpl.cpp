@@ -197,6 +197,8 @@ bool WebPagePopupImpl::initPage() {
   m_page->settings()->setScriptEnabled(true);
   m_page->settings()->setAllowScriptsToCloseWindows(true);
   m_page->setDeviceScaleFactor(m_webView->deviceScaleFactor());
+  m_page->settings()->setDeviceSupportsTouch(
+      m_webView->page()->settings()->deviceSupportsTouch());
 
   static ContextFeaturesClient* pagePopupFeaturesClient =
       new PagePopupFeaturesClient();
