@@ -1546,14 +1546,13 @@ PassRefPtr<Widget> WebFrameLoaderClient::createJavaAppletWidget(
     const KURL& baseURL,
     const Vector<String>& paramNames,
     const Vector<String>& paramValues) {
-  const String mimeType = "application/x-java-applet";
   RefPtr<Widget> plugin =
       createPlugin(pluginSize, appletElement, KURL(), paramNames, paramValues,
-                   mimeType, false);
+                   appletElement->serviceType(), false);
   if (!plugin) {
     if (WebPage* webPage = m_frame->page())
-      webPage->send(
-          Messages::WebPageProxy::DidFailToInitializePlugin(mimeType));
+      webPage->send(Messages::WebPageProxy::DidFailToInitializePlugin(
+          appletElement->serviceType()));
   }
   return plugin.release();
 }

@@ -47,6 +47,8 @@ HTMLAppletElement::HTMLAppletElement(const QualifiedName& tagName,
                              createdByParser,
                              ShouldNotPreferPlugInsForImages) {
   ASSERT(hasTagName(appletTag));
+
+  m_serviceType = "application/x-java-applet";
 }
 
 PassRefPtr<HTMLAppletElement> HTMLAppletElement::create(

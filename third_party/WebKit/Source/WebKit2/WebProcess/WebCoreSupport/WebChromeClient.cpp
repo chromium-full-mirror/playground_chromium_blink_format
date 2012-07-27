@@ -535,7 +535,8 @@ void WebChromeClient::unavailablePluginButtonClicked(
     Element* element,
     RenderEmbeddedObject::PluginUnavailabilityReason pluginUnavailabilityReason)
     const {
-  ASSERT(element->hasTagName(objectTag) || element->hasTagName(embedTag));
+  ASSERT(element->hasTagName(objectTag) || element->hasTagName(embedTag) ||
+         element->hasTagName(appletTag));
   ASSERT(pluginUnavailabilityReason == RenderEmbeddedObject::PluginMissing ||
          pluginUnavailabilityReason ==
              RenderEmbeddedObject::InsecurePluginVersion);
