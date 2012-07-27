@@ -78,6 +78,8 @@ class PageClientImpl : public PageClient {
   virtual WebCore::IntPoint screenToWindow(const WebCore::IntPoint&);
   virtual WebCore::IntRect windowToScreen(const WebCore::IntRect&);
 
+  virtual void handleDownloadRequest(DownloadProxy*);
+
   virtual void doneWithKeyEvent(const NativeWebKeyboardEvent&, bool);
 #if ENABLE(TOUCH_EVENTS)
   virtual void doneWithTouchEvent(const NativeWebTouchEvent&,

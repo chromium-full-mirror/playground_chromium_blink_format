@@ -1302,7 +1302,7 @@ void WebPageProxy::receivedPolicyDecision(PolicyAction action,
     // Create a download proxy.
     DownloadProxy* download = m_process->context()->createDownloadProxy();
     downloadID = download->downloadID();
-#if PLATFORM(QT)
+#if PLATFORM(QT) || PLATFORM(EFL)
     // Our design does not suppport downloads without a WebPage.
     handleDownloadRequest(download);
 #endif
@@ -2862,10 +2862,6 @@ void WebPageProxy::didReceiveMessageFromNavigatorQtObject(
   m_pageClient->didReceiveMessageFromNavigatorQtObject(contents);
 }
 
-void WebPageProxy::handleDownloadRequest(DownloadProxy* download) {
-  m_pageClient->handleDownloadRequest(download);
-}
-
 void WebPageProxy::authenticationRequiredRequest(
     const String& hostname,
     const String& realm,
@@ -2891,6 +2887,12 @@ void WebPageProxy::certificateVerificationRequest(const String& hostname,
   m_pageClient->handleCertificateVerificationRequest(hostname, ignoreErrors);
 }
 #endif  // PLATFORM(QT).
+
+#if PLATFORM(QT) || PLATFORM(EFL)
+void WebPageProxy::handleDownloadRequest(DownloadProxy* download) {
+  m_pageClient->handleDownloadRequest(download);
+}
+#endif  // PLATFORM(QT) || PLATFORM(EFL)
 
 #if ENABLE(TOUCH_EVENTS)
 void WebPageProxy::needTouchEvents(bool needTouchEvents) {
