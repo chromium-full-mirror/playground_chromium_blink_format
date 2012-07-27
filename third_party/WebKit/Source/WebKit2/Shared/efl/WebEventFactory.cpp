@@ -37,6 +37,8 @@ enum { VerticalScrollDirection = 0, HorizontalScrollDirection = 1 };
 
 enum { LeftButton = 1, MiddleButton = 2, RightButton = 3 };
 
+static const char keyPadPrefix[] = "KP_";
+
 static inline WebEvent::Modifiers modifiersForEvent(
     const Evas_Modifier* modifiers) {
   unsigned result = 0;
@@ -141,26 +143,26 @@ WebWheelEvent WebEventFactory::createWebWheelEvent(
 
 WebKeyboardEvent WebEventFactory::createWebKeyboardEvent(
     const Evas_Event_Key_Down* event) {
-  String keyName = String(event->key);
+  const String keyName(event->key);
   return WebKeyboardEvent(
       WebEvent::KeyDown, String::fromUTF8(event->string),
       String::fromUTF8(event->string), keyIdentifierForEvasKeyName(keyName),
       windowsKeyCodeForEvasKeyName(keyName),
       0 /* FIXME: nativeVirtualKeyCode */, 0 /* macCharCode */,
-      false /* FIXME: isAutoRepeat */, false /* FIXME: isKeypad */,
+      false /* FIXME: isAutoRepeat */, keyName.startsWith(keyPadPrefix),
       false /* isSystemKey */, modifiersForEvent(event->modifiers),
       event->timestamp);
 }
 
 WebKeyboardEvent WebEventFactory::createWebKeyboardEvent(
     const Evas_Event_Key_Up* event) {
-  String keyName = String(event->key);
+  const String keyName(event->key);
   return WebKeyboardEvent(
       WebEvent::KeyUp, String::fromUTF8(event->string),
       String::fromUTF8(event->string), keyIdentifierForEvasKeyName(keyName),
       windowsKeyCodeForEvasKeyName(keyName),
       0 /* FIXME: nativeVirtualKeyCode */, 0 /* macCharCode */,
-      false /* FIXME: isAutoRepeat */, false /* FIXME: isKeypad */,
+      false /* FIXME: isAutoRepeat */, keyName.startsWith(keyPadPrefix),
       false /* isSystemKey */, modifiersForEvent(event->modifiers),
       event->timestamp);
 }
