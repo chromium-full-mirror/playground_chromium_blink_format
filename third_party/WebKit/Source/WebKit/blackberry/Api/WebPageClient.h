@@ -197,13 +197,8 @@ class BLACKBERRY_EXPORT WebPageClient {
 
   virtual void showVirtualKeyboard(bool) = 0;
 
-  virtual void checkSpellingOfString(const unsigned short* text,
-                                     int length,
-                                     int& misspellingLocation,
-                                     int& misspellingLength) = 0;
   virtual void requestSpellingSuggestionsForString(unsigned start,
                                                    unsigned end) = 0;
-
   virtual int32_t checkSpellingOfStringAsync(wchar_t* text, int length) = 0;
 
   virtual void notifySelectionDetailsChanged(
