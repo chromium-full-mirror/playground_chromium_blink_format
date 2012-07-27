@@ -57,8 +57,6 @@ namespace WebCore {
 CachedImage::CachedImage(const ResourceRequest& resourceRequest)
     : CachedResource(resourceRequest, ImageResource),
       m_image(0),
-      m_decodedDataDeletionTimer(this,
-                                 &CachedImage::decodedDataDeletionTimerFired),
       m_shouldPaintBrokenImage(true) {
   setStatus(Unknown);
 }
@@ -66,8 +64,6 @@ CachedImage::CachedImage(const ResourceRequest& resourceRequest)
 CachedImage::CachedImage(Image* image)
     : CachedResource(ResourceRequest(), ImageResource),
       m_image(image),
-      m_decodedDataDeletionTimer(this,
-                                 &CachedImage::decodedDataDeletionTimerFired),
       m_shouldPaintBrokenImage(true) {
   setStatus(Cached);
   setLoading(false);
@@ -75,11 +71,6 @@ CachedImage::CachedImage(Image* image)
 
 CachedImage::~CachedImage() {
   clearImage();
-}
-
-void CachedImage::decodedDataDeletionTimerFired(Timer<CachedImage>*) {
-  ASSERT(!hasClients());
-  destroyDecodedData();
 }
 
 void CachedImage::load(CachedResourceLoader* cachedResourceLoader,
@@ -91,9 +82,6 @@ void CachedImage::load(CachedResourceLoader* cachedResourceLoader,
 }
 
 void CachedImage::didAddClient(CachedResourceClient* c) {
-  if (m_decodedDataDeletionTimer.isActive())
-    m_decodedDataDeletionTimer.stop();
-
   if (m_data && !m_image && !errorOccurred()) {
     createImage();
     m_image->setData(m_data, true);
@@ -119,8 +107,6 @@ void CachedImage::didRemoveClient(CachedResourceClient* c) {
 void CachedImage::allClientsRemoved() {
   if (m_image && !errorOccurred())
     m_image->resetAnimation();
-  if (double interval = memoryCache()->deadDecodedDataDeletionInterval())
-    m_decodedDataDeletionTimer.startOneShot(interval);
 }
 
 pair<Image*, float> CachedImage::brokenImage(float deviceScaleFactor) const {

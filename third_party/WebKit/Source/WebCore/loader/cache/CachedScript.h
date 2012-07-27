@@ -28,7 +28,6 @@
 #define CachedScript_h
 
 #include "CachedResource.h"
-#include "Timer.h"
 
 #if USE(JSC)
 namespace JSC {
@@ -48,9 +47,6 @@ class CachedScript : public CachedResource {
 
   const String& script();
 
-  virtual void didAddClient(CachedResourceClient*);
-  virtual void allClientsRemoved();
-
   virtual void setEncoding(const String&);
   virtual String encoding() const;
   virtual void data(PassRefPtr<SharedBuffer> data, bool allDataReceived);
@@ -63,12 +59,10 @@ class CachedScript : public CachedResource {
   void sourceProviderCacheSizeChanged(int delta);
 #endif
  private:
-  void decodedDataDeletionTimerFired(Timer<CachedScript>*);
   virtual PurgePriority purgePriority() const { return PurgeLast; }
 
   String m_script;
   RefPtr<TextResourceDecoder> m_decoder;
-  Timer<CachedScript> m_decodedDataDeletionTimer;
 #if USE(JSC)
   mutable OwnPtr<JSC::SourceProviderCache> m_sourceProviderCache;
 #endif
