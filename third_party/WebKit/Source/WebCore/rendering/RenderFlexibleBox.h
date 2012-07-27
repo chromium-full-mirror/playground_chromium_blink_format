@@ -87,7 +87,7 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit crossAxisExtent() const;
   LayoutUnit mainAxisExtent() const;
   LayoutUnit crossAxisContentExtent() const;
-  LayoutUnit mainAxisContentExtent() const;
+  LayoutUnit mainAxisContentExtent();
   WritingMode transformedWritingMode() const;
   LayoutUnit flowAwareBorderStart() const;
   LayoutUnit flowAwareBorderEnd() const;
@@ -109,7 +109,7 @@ class RenderFlexibleBox : public RenderBlock {
   void adjustAlignmentForChild(RenderBox* child, LayoutUnit);
   LayoutUnit mainAxisBorderAndPaddingExtentForChild(RenderBox* child) const;
   LayoutUnit mainAxisScrollbarExtentForChild(RenderBox* child) const;
-  LayoutUnit preferredMainAxisContentExtentForChild(RenderBox* child) const;
+  LayoutUnit preferredMainAxisContentExtentForChild(RenderBox* child);
 
   void layoutFlexItems(OrderIterator&, WTF::Vector<LineContext>&);
   LayoutUnit autoMarginOffsetInMainAxis(const OrderedFlexItemList&,

@@ -416,8 +416,12 @@ LayoutUnit RenderFlexibleBox::crossAxisContentExtent() const {
   return isHorizontalFlow() ? contentHeight() : contentWidth();
 }
 
-LayoutUnit RenderFlexibleBox::mainAxisContentExtent() const {
-  return isHorizontalFlow() ? contentWidth() : contentHeight();
+LayoutUnit RenderFlexibleBox::mainAxisContentExtent() {
+  if (isColumnFlow())
+    return std::max(LayoutUnit(0),
+                    computeContentLogicalHeightUsing(MainOrPreferredSize,
+                                                     style()->logicalHeight()));
+  return contentLogicalWidth();
 }
 
 WritingMode RenderFlexibleBox::transformedWritingMode() const {
@@ -607,7 +611,7 @@ LayoutUnit RenderFlexibleBox::mainAxisScrollbarExtentForChild(
 }
 
 LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForChild(
-    RenderBox* child) const {
+    RenderBox* child) {
   Length flexBasis = flexBasisForChild(child);
   if (flexBasis.isAuto()) {
     LayoutUnit mainAxisExtent = hasOrthogonalFlow(child)
