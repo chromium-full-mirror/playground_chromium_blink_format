@@ -40,7 +40,6 @@ class DataView : public ArrayBufferView {
                                      unsigned byteOffset,
                                      unsigned byteLength);
 
-  virtual bool isDataView() const { return true; }
   virtual unsigned length() const { return m_byteLength; }
   virtual unsigned byteLength() const { return m_byteLength; }
   virtual PassRefPtr<ArrayBufferView> slice(int, int) const { return 0; }
@@ -116,6 +115,8 @@ class DataView : public ArrayBufferView {
                   double value,
                   bool littleEndian,
                   ExceptionCode&);
+
+  virtual ViewType getType() const { return TypeDataView; }
 
  protected:
   virtual void neuter();
