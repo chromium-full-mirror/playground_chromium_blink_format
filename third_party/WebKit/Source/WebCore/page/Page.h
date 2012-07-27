@@ -406,6 +406,10 @@ class Page : public Supplementable<Page> {
     return m_alternativeTextClient;
   }
 
+  bool hasSeenPlugin(const String& serviceType) const;
+  bool hasSeenAnyPlugin() const;
+  void sawPlugin(const String& serviceType);
+
  private:
   void initGroup();
 
@@ -509,6 +513,8 @@ class Page : public Supplementable<Page> {
   AlternativeTextClient* m_alternativeTextClient;
 
   bool m_scriptedAnimationsSuspended;
+
+  HashSet<String> m_seenPlugins;
 };
 
 }  // namespace WebCore

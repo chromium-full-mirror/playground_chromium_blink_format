@@ -35,7 +35,10 @@
 #include "config.h"
 #include "SubframeLoader.h"
 
+#include "Chrome.h"
+#include "ChromeClient.h"
 #include "ContentSecurityPolicy.h"
+#include "DiagnosticLoggingKeys.h"
 #include "Frame.h"
 #include "FrameLoaderClient.h"
 #include "HTMLAppletElement.h"
@@ -147,6 +150,28 @@ bool SubframeLoader::requestPlugin(HTMLPlugInImageElement* ownerElement,
                     useFallback);
 }
 
+static void logPluginRequest(Page* page, const String& mimeType, bool success) {
+  if (!page || !page->settings()->diagnosticLoggingEnabled())
+    return;
+
+  ChromeClient* client = page->chrome()->client();
+  client->logDiagnosticMessage(
+      success ? DiagnosticLoggingKeys::pluginLoadedKey()
+              : DiagnosticLoggingKeys::pluginLoadingFailedKey(),
+      mimeType, DiagnosticLoggingKeys::noopKey());
+
+  if (!page->hasSeenAnyPlugin())
+    client->logDiagnosticMessage(
+        DiagnosticLoggingKeys::pageContainsAtLeastOnePluginKey(), emptyString(),
+        DiagnosticLoggingKeys::noopKey());
+
+  if (!page->hasSeenPlugin(mimeType))
+    client->logDiagnosticMessage(DiagnosticLoggingKeys::pageContainsPluginKey(),
+                                 mimeType, DiagnosticLoggingKeys::noopKey());
+
+  page->sawPlugin(mimeType);
+}
+
 bool SubframeLoader::requestObject(HTMLPlugInImageElement* ownerElement,
                                    const String& url,
                                    const AtomicString& frameName,
@@ -169,9 +194,12 @@ bool SubframeLoader::requestObject(HTMLPlugInImageElement* ownerElement,
   bool useFallback;
   if (shouldUsePlugin(completedURL, mimeType,
                       ownerElement->shouldPreferPlugInsForImages(),
-                      renderer->hasFallbackContent(), useFallback))
-    return requestPlugin(ownerElement, completedURL, mimeType, paramNames,
-                         paramValues, useFallback);
+                      renderer->hasFallbackContent(), useFallback)) {
+    bool success = requestPlugin(ownerElement, completedURL, mimeType,
+                                 paramNames, paramValues, useFallback);
+    logPluginRequest(document()->page(), mimeType, success);
+    return success;
+  }
 
   // If the plug-in element already contains a subframe, loadOrRedirectSubframe
   // will re-use it. Otherwise,
@@ -267,6 +295,8 @@ PassRefPtr<Widget> SubframeLoader::createJavaAppletWidget(
   if (allowPlugins(AboutToInstantiatePlugin))
     widget = m_frame->loader()->client()->createJavaAppletWidget(
         size, element, baseURL, paramNames, paramValues);
+
+  logPluginRequest(document()->page(), element->serviceType(), widget);
 
   if (!widget) {
     RenderEmbeddedObject* renderer = element->renderEmbeddedObject();
