@@ -151,6 +151,10 @@ class BLACKBERRY_EXPORT WebPageClient {
                                    const char* origin,
                                    unsigned originLength,
                                    WebString& result) = 0;
+  virtual bool runBeforeUnloadConfirmPanel(const unsigned short* message,
+                                           unsigned messageLength,
+                                           const char* origin,
+                                           unsigned originLength) = 0;
 
   virtual bool shouldInterruptJavaScript() = 0;
 
