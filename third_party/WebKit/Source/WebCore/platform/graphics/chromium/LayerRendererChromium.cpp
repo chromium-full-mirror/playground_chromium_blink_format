@@ -530,10 +530,6 @@ void LayerRendererChromium::drawCheckerboardQuad(
   GLC(context(), context()->useProgram(program->program()));
 
   IntRect tileRect = quad->quadRect();
-  WebTransformationMatrix tileTransform = quad->quadTransform();
-  tileTransform.translate(tileRect.x() + tileRect.width() / 2.0,
-                          tileRect.y() + tileRect.height() / 2.0);
-
   float texOffsetX = tileRect.x();
   float texOffsetY = tileRect.y();
   float texScaleX = tileRect.width();
@@ -548,11 +544,9 @@ void LayerRendererChromium::drawCheckerboardQuad(
   GLC(context(), context()->uniform1f(
                      program->fragmentShader().frequencyLocation(), frequency));
 
-  float opacity = quad->opacity();
-  drawTexturedQuad(frame, tileTransform, tileRect.width(), tileRect.height(),
-                   opacity, FloatQuad(),
-                   program->vertexShader().matrixLocation(),
-                   program->fragmentShader().alphaLocation(), -1);
+  setShaderOpacity(quad->opacity(), program->fragmentShader().alphaLocation());
+  drawQuadGeometry(frame, quad->quadTransform(), quad->quadRect(),
+                   program->vertexShader().matrixLocation());
 }
 
 void LayerRendererChromium::drawDebugBorderQuad(
@@ -700,12 +694,8 @@ PassOwnPtr<CCScopedTexture> LayerRendererChromium::drawBackgroundFilters(
     deviceToFramebufferTransform.scale3d(quad->quadRect().width(),
                                          quad->quadRect().height(), 1);
     deviceToFramebufferTransform.multiply(contentsDeviceTransform.inverse());
-    deviceToFramebufferTransform.translate(deviceRect.width() / 2.0,
-                                           deviceRect.height() / 2.0);
-    deviceToFramebufferTransform.translate(deviceRect.x(), deviceRect.y());
-
     copyTextureToFramebuffer(frame, filteredDeviceBackgroundTextureId,
-                             deviceRect.size(), deviceToFramebufferTransform);
+                             deviceRect, deviceToFramebufferTransform);
   }
 
   useRenderPass(frame, targetRenderPass);
@@ -770,8 +760,8 @@ void LayerRendererChromium::drawRenderPassQuad(
     ASSERT(backgroundTexture->size() == quad->quadRect().size());
     CCScopedLockResourceForRead lock(m_resourceProvider,
                                      backgroundTexture->id());
-    copyTextureToFramebuffer(frame, lock.textureId(), quad->quadRect().size(),
-                             renderMatrix);
+    copyTextureToFramebuffer(frame, lock.textureId(), quad->quadRect(),
+                             quad->quadTransform());
   }
 
   bool clipped = false;
@@ -870,10 +860,10 @@ void LayerRendererChromium::drawRenderPassQuad(
       contentsDeviceTransform.inverse(), deviceLayerEdges.floatQuad(), clipped);
   ASSERT(!clipped);
 
-  drawTexturedQuad(frame, renderMatrix, quad->quadRect().width(),
-                   quad->quadRect().height(), quad->opacity(), surfaceQuad,
-                   shaderMatrixLocation, shaderAlphaLocation,
-                   shaderQuadLocation);
+  setShaderOpacity(quad->opacity(), shaderAlphaLocation);
+  setShaderFloatQuad(surfaceQuad, shaderQuadLocation);
+  drawQuadGeometry(frame, quad->quadTransform(), quad->quadRect(),
+                   shaderMatrixLocation);
 }
 
 void LayerRendererChromium::drawSolidColorQuad(
@@ -881,12 +871,6 @@ void LayerRendererChromium::drawSolidColorQuad(
     const CCSolidColorDrawQuad* quad) {
   const SolidColorProgram* program = solidColorProgram();
   GLC(context(), context()->useProgram(program->program()));
-
-  IntRect tileRect = quad->quadRect();
-
-  WebTransformationMatrix tileTransform = quad->quadTransform();
-  tileTransform.translate(tileRect.x() + tileRect.width() / 2.0,
-                          tileRect.y() + tileRect.height() / 2.0);
 
   SkColor color = quad->color();
   float opacity = quad->opacity();
@@ -898,9 +882,8 @@ void LayerRendererChromium::drawSolidColorQuad(
                            (SkColorGetG(color) / 255.0) * alpha,
                            (SkColorGetB(color) / 255.0) * alpha, alpha));
 
-  drawTexturedQuad(frame, tileTransform, tileRect.width(), tileRect.height(),
-                   1.0, FloatQuad(), program->vertexShader().matrixLocation(),
-                   -1, -1);
+  drawQuadGeometry(frame, quad->quadTransform(), quad->quadRect(),
+                   program->vertexShader().matrixLocation());
 }
 
 struct TileProgramUniforms {
@@ -1015,7 +998,8 @@ void LayerRendererChromium::drawTileQuad(DrawingFrame& frame,
                                           GraphicsContext3D::TEXTURE_MAG_FILTER,
                                           quad->textureFilter()));
 
-  if (!clipped && quad->isAntialiased()) {
+  bool useAA = !clipped && quad->isAntialiased();
+  if (useAA) {
     CCLayerQuad deviceLayerBounds =
         CCLayerQuad(FloatQuad(deviceLayerQuad.boundingBox()));
     deviceLayerBounds.inflateAntiAliasingDistance();
@@ -1104,10 +1088,19 @@ void LayerRendererChromium::drawTileQuad(DrawingFrame& frame,
   // Normalize to tileRect.
   localQuad.scale(1.0f / tileRect.width(), 1.0f / tileRect.height());
 
-  drawTexturedQuad(frame, quad->quadTransform(), tileRect.width(),
-                   tileRect.height(), quad->opacity(), localQuad,
-                   uniforms.matrixLocation, uniforms.alphaLocation,
-                   uniforms.pointLocation);
+  setShaderOpacity(quad->opacity(), uniforms.alphaLocation);
+  setShaderFloatQuad(localQuad, uniforms.pointLocation);
+
+  // The tile quad shader behaves differently compared to all other shaders.
+  // The transform and vertex data are used to figure out the extents that the
+  // un-antialiased quad should have and which vertex this is and the float
+  // quad passed in via uniform is the actual geometry that gets used to draw
+  // it. This is why this centered rect is used and not the original quadRect.
+  FloatRect centeredRect(
+      FloatPoint(-0.5 * tileRect.width(), -0.5 * tileRect.height()),
+      tileRect.size());
+  drawQuadGeometry(frame, quad->quadTransform(), centeredRect,
+                   uniforms.matrixLocation);
 }
 
 void LayerRendererChromium::drawYUVVideoQuad(DrawingFrame& frame,
@@ -1176,15 +1169,9 @@ void LayerRendererChromium::drawYUVVideoQuad(DrawingFrame& frame,
   GLC(context(), context()->uniform3fv(
                      program->fragmentShader().yuvAdjLocation(), 1, yuvAdjust));
 
-  WebTransformationMatrix quadTransform = quad->quadTransform();
-  IntRect quadRect = quad->quadRect();
-  quadTransform.translate(quadRect.x() + quadRect.width() / 2.0,
-                          quadRect.y() + quadRect.height() / 2.0);
-
-  drawTexturedQuad(frame, quadTransform, quadRect.width(), quadRect.height(),
-                   quad->opacity(), FloatQuad(),
-                   program->vertexShader().matrixLocation(),
-                   program->fragmentShader().alphaLocation(), -1);
+  setShaderOpacity(quad->opacity(), program->fragmentShader().alphaLocation());
+  drawQuadGeometry(frame, quad->quadTransform(), quad->quadRect(),
+                   program->vertexShader().matrixLocation());
 
   // Reset active texture back to texture 0.
   GLC(context(), context()->activeTexture(GraphicsContext3D::TEXTURE0));
@@ -1213,15 +1200,9 @@ void LayerRendererChromium::drawStreamVideoQuad(
   GLC(context(),
       context()->uniform1i(program->fragmentShader().samplerLocation(), 0));
 
-  WebTransformationMatrix quadTransform = quad->quadTransform();
-  IntRect quadRect = quad->quadRect();
-  quadTransform.translate(quadRect.x() + quadRect.width() / 2.0,
-                          quadRect.y() + quadRect.height() / 2.0);
-
-  drawTexturedQuad(frame, quadTransform, quadRect.width(), quadRect.height(),
-                   quad->opacity(), sharedGeometryQuad(),
-                   program->vertexShader().matrixLocation(),
-                   program->fragmentShader().alphaLocation(), -1);
+  setShaderOpacity(quad->opacity(), program->fragmentShader().alphaLocation());
+  drawQuadGeometry(frame, quad->quadTransform(), quad->quadRect(),
+                   program->vertexShader().matrixLocation());
 }
 
 struct TextureProgramBinding {
@@ -1308,14 +1289,9 @@ void LayerRendererChromium::drawTextureQuad(DrawingFrame& frame,
                        GraphicsContext3D::ZERO, GraphicsContext3D::ONE));
   }
 
-  WebTransformationMatrix quadTransform = quad->quadTransform();
-  IntRect quadRect = quad->quadRect();
-  quadTransform.translate(quadRect.x() + quadRect.width() / 2.0,
-                          quadRect.y() + quadRect.height() / 2.0);
-
-  drawTexturedQuad(frame, quadTransform, quadRect.width(), quadRect.height(),
-                   quad->opacity(), sharedGeometryQuad(),
-                   binding.matrixLocation, binding.alphaLocation, -1);
+  setShaderOpacity(quad->opacity(), binding.alphaLocation);
+  drawQuadGeometry(frame, quad->quadTransform(), quad->quadRect(),
+                   binding.matrixLocation);
 
   if (!quad->premultipliedAlpha())
     GLC(m_context,
@@ -1345,14 +1321,9 @@ void LayerRendererChromium::drawIOSurfaceQuad(DrawingFrame& frame,
   GLC(context(), context()->bindTexture(Extensions3D::TEXTURE_RECTANGLE_ARB,
                                         quad->ioSurfaceTextureId()));
 
-  WebTransformationMatrix quadTransform = quad->quadTransform();
-  IntRect quadRect = quad->quadRect();
-  quadTransform.translate(quadRect.x() + quadRect.width() / 2.0,
-                          quadRect.y() + quadRect.height() / 2.0);
-
-  drawTexturedQuad(frame, quadTransform, quadRect.width(), quadRect.height(),
-                   quad->opacity(), sharedGeometryQuad(),
-                   binding.matrixLocation, binding.alphaLocation, -1);
+  setShaderOpacity(quad->opacity(), binding.alphaLocation);
+  drawQuadGeometry(frame, quad->quadTransform(), quad->quadRect(),
+                   binding.matrixLocation);
 
   GLC(context(),
       context()->bindTexture(Extensions3D::TEXTURE_RECTANGLE_ARB, 0));
@@ -1383,45 +1354,42 @@ void LayerRendererChromium::toGLMatrix(float* flattened,
   flattened[15] = m.m44();
 }
 
-void LayerRendererChromium::drawTexturedQuad(
-    DrawingFrame& frame,
-    const WebTransformationMatrix& drawMatrix,
-    float width,
-    float height,
-    float opacity,
-    const FloatQuad& quad,
-    int matrixLocation,
-    int alphaLocation,
-    int quadLocation) {
-  static float glMatrix[16];
+void LayerRendererChromium::setShaderFloatQuad(const FloatQuad& quad,
+                                               int quadLocation) {
+  if (quadLocation == -1)
+    return;
 
-  WebTransformationMatrix renderMatrix = drawMatrix;
+  float point[8];
+  point[0] = quad.p1().x();
+  point[1] = quad.p1().y();
+  point[2] = quad.p2().x();
+  point[3] = quad.p2().y();
+  point[4] = quad.p3().x();
+  point[5] = quad.p3().y();
+  point[6] = quad.p4().x();
+  point[7] = quad.p4().y();
+  GLC(m_context, m_context->uniform2fv(quadLocation, 4, point));
+}
 
-  // Apply a scaling factor to size the quad from 1x1 to its intended size.
-  renderMatrix.scale3d(width, height, 1);
-
-  // Apply the projection matrix before sending the transform over to the
-  // shader.
-  toGLMatrix(&glMatrix[0], frame.projectionMatrix * renderMatrix);
-
-  GLC(m_context,
-      m_context->uniformMatrix4fv(matrixLocation, 1, false, &glMatrix[0]));
-
-  if (quadLocation != -1) {
-    float point[8];
-    point[0] = quad.p1().x();
-    point[1] = quad.p1().y();
-    point[2] = quad.p2().x();
-    point[3] = quad.p2().y();
-    point[4] = quad.p3().x();
-    point[5] = quad.p3().y();
-    point[6] = quad.p4().x();
-    point[7] = quad.p4().y();
-    GLC(m_context, m_context->uniform2fv(quadLocation, 4, point));
-  }
-
+void LayerRendererChromium::setShaderOpacity(float opacity, int alphaLocation) {
   if (alphaLocation != -1)
     GLC(m_context, m_context->uniform1f(alphaLocation, opacity));
+}
+
+void LayerRendererChromium::drawQuadGeometry(
+    DrawingFrame& frame,
+    const WebKit::WebTransformationMatrix& drawTransform,
+    const FloatRect& quadRect,
+    int matrixLocation) {
+  WebTransformationMatrix quadMatrix = drawTransform;
+  quadMatrix.translate(0.5 * quadRect.width() + quadRect.x(),
+                       0.5 * quadRect.height() + quadRect.y());
+  quadMatrix.scaleNonUniform(quadRect.width(), quadRect.height());
+
+  static float glMatrix[16];
+  toGLMatrix(&glMatrix[0], frame.projectionMatrix * quadMatrix);
+  GLC(m_context,
+      m_context->uniformMatrix4fv(matrixLocation, 1, false, &glMatrix[0]));
 
   GLC(m_context, m_context->drawElements(GraphicsContext3D::TRIANGLES, 6,
                                          GraphicsContext3D::UNSIGNED_SHORT, 0));
@@ -1430,7 +1398,7 @@ void LayerRendererChromium::drawTexturedQuad(
 void LayerRendererChromium::copyTextureToFramebuffer(
     DrawingFrame& frame,
     int textureId,
-    const IntSize& bounds,
+    const IntRect& rect,
     const WebTransformationMatrix& drawMatrix) {
   const RenderPassProgram* program = renderPassProgram();
 
@@ -1453,10 +1421,9 @@ void LayerRendererChromium::copyTextureToFramebuffer(
   GLC(context(), context()->useProgram(program->program()));
   GLC(context(),
       context()->uniform1i(program->fragmentShader().samplerLocation(), 0));
-  drawTexturedQuad(frame, drawMatrix, bounds.width(), bounds.height(), 1,
-                   sharedGeometryQuad(),
-                   program->vertexShader().matrixLocation(),
-                   program->fragmentShader().alphaLocation(), -1);
+  setShaderOpacity(1, program->fragmentShader().alphaLocation());
+  drawQuadGeometry(frame, drawMatrix, rect,
+                   program->vertexShader().matrixLocation());
 }
 
 void LayerRendererChromium::finish() {
