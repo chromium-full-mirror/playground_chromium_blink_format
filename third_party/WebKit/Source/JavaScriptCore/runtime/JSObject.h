@@ -348,9 +348,6 @@ class JSObject : public JSCell {
                                                          size_t newSize);
   void setOutOfLineStorage(JSGlobalData&, PropertyStorage, Structure*);
 
-  bool reallocateStorageIfNecessary(JSGlobalData&,
-                                    unsigned oldCapacity,
-                                    Structure*);
   void setStructureAndReallocateStorageIfNecessary(JSGlobalData&,
                                                    unsigned oldCapacity,
                                                    Structure*);
