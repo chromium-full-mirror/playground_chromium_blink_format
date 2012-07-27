@@ -99,7 +99,9 @@ DragController::DragController(Page* page, DragClient* client)
       m_dragSourceAction(DragSourceActionNone),
       m_didInitiateDrag(false),
       m_isHandlingDrag(false),
-      m_sourceDragOperation(DragOperationNone) {}
+      m_sourceDragOperation(DragOperationNone) {
+  ASSERT(m_client);
+}
 
 DragController::~DragController() {
   m_client->dragControllerDestroyed();
