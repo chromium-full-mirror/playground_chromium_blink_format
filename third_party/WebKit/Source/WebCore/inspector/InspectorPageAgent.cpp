@@ -1090,7 +1090,8 @@ void InspectorPageAgent::updateViewMetrics(int width,
       width, height, static_cast<float>(fontScaleFactor), fitWindow);
 
   Document* document = mainFrame()->document();
-  document->styleResolverChanged(RecalcStyleImmediately);
+  if (document)
+    document->styleResolverChanged(RecalcStyleImmediately);
   InspectorInstrumentation::mediaQueryResultChanged(document);
 }
 
