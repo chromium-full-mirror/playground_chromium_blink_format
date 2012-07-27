@@ -1736,14 +1736,11 @@ spannable_string_t* InputHandler::spannableTextInRange(int start,
   WTF::String textString = elementText().substring(start, length);
 
   spannable_string_t* pst =
-      (spannable_string_t*)malloc(sizeof(spannable_string_t));
-  if (!pst) {
-    logAlways(LogLevelCritical,
-              "InputHandler::spannableTextInRange error allocating spannable "
-              "string.");
-    return 0;
-  }
+      (spannable_string_t*)fastMalloc(sizeof(spannable_string_t));
 
+  // Don't use fastMalloc in case the string is unreasonably long. fastMalloc
+  // will
+  // crash immediately on failure.
   pst->str = (wchar_t*)malloc(sizeof(wchar_t) * (length + 1));
   if (!pst->str) {
     logAlways(LogLevelCritical,
@@ -1807,7 +1804,7 @@ extracted_text_t* InputHandler::extractedTextRequest(
     return 0;
 
   extracted_text_t* extractedText =
-      (extracted_text_t*)malloc(sizeof(extracted_text_t));
+      (extracted_text_t*)fastMalloc(sizeof(extracted_text_t));
 
   // 'flags' indicates whether the text is being monitored. This is not
   // currently used.
