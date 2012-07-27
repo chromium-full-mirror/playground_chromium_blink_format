@@ -5925,8 +5925,8 @@ VisiblePosition RenderBlock::positionForPointWithInlineChildren(
     if (!firstRootBoxWithChildren)
       firstRootBoxWithChildren = root;
 
-    if (root->paginationStrut() &&
-        pointInLogicalContents.y() < root->logicalTop())
+    if (root->isFirstAfterPageBreak() &&
+        pointInLogicalContents.y() < root->lineTopWithLeading())
       break;
 
     lastRootBoxWithChildren = root;
@@ -8300,6 +8300,7 @@ void RenderBlock::adjustLinePositionForPagination(RootInlineBox* lineBox,
     layoutState->m_columnInfo->updateMinimumColumnHeight(lineHeight);
   logicalOffset += delta;
   lineBox->setPaginationStrut(0);
+  lineBox->setIsFirstAfterPageBreak(false);
   LayoutUnit pageLogicalHeight = pageLogicalHeightForOffset(logicalOffset);
   bool hasUniformPageLogicalHeight =
       !inRenderFlowThread() ||
@@ -8345,8 +8346,11 @@ void RenderBlock::adjustLinePositionForPagination(RootInlineBox* lineBox,
     else {
       delta += remainingLogicalHeight;
       lineBox->setPaginationStrut(remainingLogicalHeight);
+      lineBox->setIsFirstAfterPageBreak(true);
     }
-  }
+  } else if (remainingLogicalHeight == pageLogicalHeight &&
+             lineBox != firstRootBox())
+    lineBox->setIsFirstAfterPageBreak(true);
 }
 
 LayoutUnit RenderBlock::adjustBlockChildForPagination(
