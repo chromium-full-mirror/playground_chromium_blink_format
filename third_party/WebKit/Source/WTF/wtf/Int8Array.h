@@ -42,6 +42,10 @@ class Int8Array : public IntegralTypedArrayBase<signed char> {
                                              unsigned byteOffset,
                                              unsigned length);
 
+  // Should only be used when it is known the entire array will be filled. Do
+  // not return these results directly to JavaScript without filling first.
+  static inline PassRefPtr<Int8Array> createUninitialized(unsigned length);
+
   // Can’t use "using" here due to a bug in the RVCT compiler.
   bool set(TypedArrayBase<signed char>* array, unsigned offset) {
     return TypedArrayBase<signed char>::set(array, offset);
@@ -77,6 +81,10 @@ PassRefPtr<Int8Array> Int8Array::create(PassRefPtr<ArrayBuffer> buffer,
                                         unsigned length) {
   return TypedArrayBase<signed char>::create<Int8Array>(buffer, byteOffset,
                                                         length);
+}
+
+PassRefPtr<Int8Array> Int8Array::createUninitialized(unsigned length) {
+  return TypedArrayBase<signed char>::createUninitialized<Int8Array>(length);
 }
 
 Int8Array::Int8Array(PassRefPtr<ArrayBuffer> buffer,

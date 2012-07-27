@@ -40,6 +40,10 @@ class Int32Array : public IntegralTypedArrayBase<int> {
                                               unsigned byteOffset,
                                               unsigned length);
 
+  // Should only be used when it is known the entire array will be filled. Do
+  // not return these results directly to JavaScript without filling first.
+  static inline PassRefPtr<Int32Array> createUninitialized(unsigned length);
+
   // Can’t use "using" here due to a bug in the RVCT compiler.
   bool set(TypedArrayBase<int>* array, unsigned offset) {
     return TypedArrayBase<int>::set(array, offset);
@@ -73,6 +77,10 @@ PassRefPtr<Int32Array> Int32Array::create(PassRefPtr<ArrayBuffer> buffer,
                                           unsigned byteOffset,
                                           unsigned length) {
   return TypedArrayBase<int>::create<Int32Array>(buffer, byteOffset, length);
+}
+
+PassRefPtr<Int32Array> Int32Array::createUninitialized(unsigned length) {
+  return TypedArrayBase<int>::createUninitialized<Int32Array>(length);
 }
 
 Int32Array::Int32Array(PassRefPtr<ArrayBuffer> buffer,

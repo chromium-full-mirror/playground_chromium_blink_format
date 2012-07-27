@@ -41,6 +41,10 @@ class Float64Array : public TypedArrayBase<double> {
                                                 unsigned byteOffset,
                                                 unsigned length);
 
+  // Should only be used when it is known the entire array will be filled. Do
+  // not return these results directly to JavaScript without filling first.
+  static inline PassRefPtr<Float64Array> createUninitialized(unsigned length);
+
   // Can’t use "using" here due to a bug in the RVCT compiler.
   bool set(TypedArrayBase<double>* array, unsigned offset) {
     return TypedArrayBase<double>::set(array, offset);
@@ -79,6 +83,10 @@ PassRefPtr<Float64Array> Float64Array::create(PassRefPtr<ArrayBuffer> buffer,
                                               unsigned length) {
   return TypedArrayBase<double>::create<Float64Array>(buffer, byteOffset,
                                                       length);
+}
+
+PassRefPtr<Float64Array> Float64Array::createUninitialized(unsigned length) {
+  return TypedArrayBase<double>::createUninitialized<Float64Array>(length);
 }
 
 Float64Array::Float64Array(PassRefPtr<ArrayBuffer> buffer,

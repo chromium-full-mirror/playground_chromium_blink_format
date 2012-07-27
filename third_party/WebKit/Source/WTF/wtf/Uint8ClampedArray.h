@@ -41,9 +41,8 @@ class Uint8ClampedArray : public Uint8Array {
                                                      unsigned byteOffset,
                                                      unsigned length);
 
-  // Should only be used for WebCore-internal use (like filters and
-  // getImageData) when it is known the entire array will be filled.
-  // Do not return these results directly to JavaScript.
+  // Should only be used when it is known the entire array will be filled. Do
+  // not return these results directly to JavaScript without filling first.
   static inline PassRefPtr<Uint8ClampedArray> createUninitialized(
       unsigned length);
 

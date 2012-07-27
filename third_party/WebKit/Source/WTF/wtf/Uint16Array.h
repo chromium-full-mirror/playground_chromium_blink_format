@@ -42,6 +42,10 @@ class Uint16Array : public IntegralTypedArrayBase<unsigned short> {
                                                unsigned byteOffset,
                                                unsigned length);
 
+  // Should only be used when it is known the entire array will be filled. Do
+  // not return these results directly to JavaScript without filling first.
+  static inline PassRefPtr<Uint16Array> createUninitialized(unsigned length);
+
   // Can’t use "using" here due to a bug in the RVCT compiler.
   bool set(TypedArrayBase<unsigned short>* array, unsigned offset) {
     return TypedArrayBase<unsigned short>::set(array, offset);
@@ -77,6 +81,11 @@ PassRefPtr<Uint16Array> Uint16Array::create(PassRefPtr<ArrayBuffer> buffer,
                                             unsigned length) {
   return TypedArrayBase<unsigned short>::create<Uint16Array>(buffer, byteOffset,
                                                              length);
+}
+
+PassRefPtr<Uint16Array> Uint16Array::createUninitialized(unsigned length) {
+  return TypedArrayBase<unsigned short>::createUninitialized<Uint16Array>(
+      length);
 }
 
 Uint16Array::Uint16Array(PassRefPtr<ArrayBuffer> buffer,
