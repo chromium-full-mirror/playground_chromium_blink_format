@@ -130,6 +130,7 @@ inline int atomicDecrement(int volatile* addend) {
 }
 
 #elif OS(ANDROID)
+#define WTF_USE_LOCKFREE_THREADSAFEREFCOUNTED 1
 
 inline int atomicIncrement(int volatile* addend) {
   return __atomic_inc(addend);
