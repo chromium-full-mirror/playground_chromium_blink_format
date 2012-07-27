@@ -465,7 +465,7 @@ void DumpRenderTreeChrome::onWindowObjectCleared(void* userData,
       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete, 0);
 
   JSRetainPtr<JSStringRef> textInputControllerName(
-      JSStringCreateWithUTF8CString("textInputController"));
+      Adopt, JSStringCreateWithUTF8CString("textInputController"));
   JSObjectSetProperty(
       objectClearedInfo->context, objectClearedInfo->windowObject,
       textInputControllerName.get(),
