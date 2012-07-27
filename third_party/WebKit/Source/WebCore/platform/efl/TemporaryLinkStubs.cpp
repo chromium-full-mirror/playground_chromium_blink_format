@@ -55,16 +55,4 @@ String signedPublicKeyAndChallengeString(unsigned keySizeIndex,
                                          const KURL& url) {
   return String();
 }
-
-void setCookieStoragePrivateBrowsingEnabled(bool) {
-  notImplemented();
-}
-
-void startObservingCookieChanges() {
-  notImplemented();
-}
-
-void stopObservingCookieChanges() {
-  notImplemented();
-}
 }
