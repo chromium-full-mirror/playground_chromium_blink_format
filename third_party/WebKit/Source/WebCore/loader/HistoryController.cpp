@@ -481,7 +481,7 @@ void HistoryController::updateForCommit() {
   FrameLoadType type = frameLoader->loadType();
   if (isBackForwardLoadType(type) ||
       isReplaceLoadTypeWithProvisionalItem(type) ||
-      ((type == FrameLoadTypeReload || type == FrameLoadTypeReloadFromOrigin) &&
+      (isReloadTypeWithProvisionalItem(type) &&
        !frameLoader->provisionalDocumentLoader()->unreachableURL().isEmpty())) {
     // Once committed, we want to use current item for saving DocState, and
     // the provisional item for restoring state.
@@ -508,6 +508,12 @@ bool HistoryController::isReplaceLoadTypeWithProvisionalItem(
   // FrameLoadTypeReplace
   // while m_provisionalItem is set, so we need to commit it.
   return type == FrameLoadTypeReplace && m_provisionalItem;
+}
+
+bool HistoryController::isReloadTypeWithProvisionalItem(FrameLoadType type) {
+  return (type == FrameLoadTypeReload ||
+          type == FrameLoadTypeReloadFromOrigin) &&
+         m_provisionalItem;
 }
 
 void HistoryController::recursiveUpdateForCommit() {
