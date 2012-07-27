@@ -185,11 +185,9 @@ HTMLElement* ColorInputType::shadowColorSwatch() const {
   return shadow ? toHTMLElement(shadow->firstChild()->firstChild()) : 0;
 }
 
-IntRect ColorInputType::elementRectRelativeToWindow() const {
-  RenderObject* renderer = element()->renderer();
-  ASSERT(renderer);
-  return pixelSnappedIntRect(renderer->view()->frameView()->contentsToWindow(
-      renderer->absoluteBoundingBoxRect()));
+IntRect ColorInputType::elementRectRelativeToRootView() const {
+  return element()->document()->view()->contentsToRootView(
+      element()->getPixelSnappedRect());
 }
 
 Color ColorInputType::currentColor() {
