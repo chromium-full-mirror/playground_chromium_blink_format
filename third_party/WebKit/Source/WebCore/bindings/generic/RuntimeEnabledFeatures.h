@@ -261,10 +261,10 @@ class RuntimeEnabledFeatures {
 #endif
 
 #if ENABLE(GAMEPAD)
-  static void setWebkitGamepadsEnabled(bool isEnabled) {
+  static void setWebkitGetGamepadsEnabled(bool isEnabled) {
     isGamepadEnabled = isEnabled;
   }
-  static bool webkitGamepadsEnabled() { return isGamepadEnabled; }
+  static bool webkitGetGamepadsEnabled() { return isGamepadEnabled; }
 #endif
 
 #if ENABLE(QUOTA)
