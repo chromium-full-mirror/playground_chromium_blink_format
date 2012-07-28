@@ -630,6 +630,7 @@ class RenderLayer : public ScrollableArea {
     IncludeSelfTransform = 1 << 0,
     UseLocalClipRectIfPossible = 1 << 1,
     IncludeLayerFilterOutsets = 1 << 2,
+    ExcludeHiddenDescendants = 1 << 3,
     DefaultCalculateLayerBoundsFlags = IncludeSelfTransform |
                                        UseLocalClipRectIfPossible |
                                        IncludeLayerFilterOutsets

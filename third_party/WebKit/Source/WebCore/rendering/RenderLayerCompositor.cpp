@@ -651,7 +651,9 @@ IntRect RenderLayerCompositor::calculateCompositedBounds(
     const RenderLayer* ancestorLayer) {
   if (!canBeComposited(layer))
     return IntRect();
-  return RenderLayer::calculateLayerBounds(layer, ancestorLayer);
+  return RenderLayer::calculateLayerBounds(
+      layer, ancestorLayer, RenderLayer::DefaultCalculateLayerBoundsFlags |
+                                RenderLayer::ExcludeHiddenDescendants);
 }
 
 void RenderLayerCompositor::layerWasAdded(RenderLayer* /*parent*/,
