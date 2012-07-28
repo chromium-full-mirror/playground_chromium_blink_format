@@ -54,7 +54,7 @@ class UserMediaController : public Supplement<Page> {
   }
 
  protected:
-  UserMediaController(UserMediaClient*);
+  explicit UserMediaController(UserMediaClient*);
 
  private:
   UserMediaClient* m_client;

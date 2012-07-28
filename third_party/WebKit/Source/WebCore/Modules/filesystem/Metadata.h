@@ -58,7 +58,7 @@ class Metadata : public RefCounted<Metadata> {
   }
 
  private:
-  Metadata(const FileMetadata& platformMetadata)
+  explicit Metadata(const FileMetadata& platformMetadata)
       : m_platformMetadata(platformMetadata) {}
 
   FileMetadata m_platformMetadata;

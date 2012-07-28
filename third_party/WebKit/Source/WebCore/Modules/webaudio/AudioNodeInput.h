@@ -48,7 +48,7 @@ class AudioNodeOutput;
 
 class AudioNodeInput : public AudioSummingJunction {
  public:
-  AudioNodeInput(AudioNode*);
+  explicit AudioNodeInput(AudioNode*);
 
   // AudioSummingJunction
   virtual bool canUpdateState() OVERRIDE {

@@ -81,7 +81,7 @@ class LocalFileSystem {
 #endif
 
  private:
-  LocalFileSystem(const String& basePath) : m_basePath(basePath) {}
+  explicit LocalFileSystem(const String& basePath) : m_basePath(basePath) {}
 
   static LocalFileSystem* s_instance;
 

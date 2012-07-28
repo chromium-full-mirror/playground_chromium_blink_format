@@ -76,7 +76,7 @@ class WaveTable : public RefCounted<WaveTable> {
   float sampleRate() const { return m_sampleRate; }
 
  private:
-  WaveTable(float sampleRate);
+  explicit WaveTable(float sampleRate);
 
   void generateBasicWaveform(int);
 

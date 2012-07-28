@@ -116,7 +116,7 @@ class WebSocket : public RefCounted<WebSocket>,
                         const String& reason) OVERRIDE;
 
  private:
-  WebSocket(ScriptExecutionContext*);
+  explicit WebSocket(ScriptExecutionContext*);
 
   virtual void refEventTarget() { ref(); }
   virtual void derefEventTarget() { deref(); }

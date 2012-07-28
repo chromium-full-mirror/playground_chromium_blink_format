@@ -58,7 +58,7 @@ class SpeechRecognitionController : public Supplement<Page> {
   }
 
  private:
-  SpeechRecognitionController(SpeechRecognitionClient*);
+  explicit SpeechRecognitionController(SpeechRecognitionClient*);
 
   SpeechRecognitionClient* m_client;
 };

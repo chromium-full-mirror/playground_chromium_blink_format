@@ -60,7 +60,7 @@ class WebSocketExtensionProcessor {
   }
 
  protected:
-  WebSocketExtensionProcessor(const String& extensionToken)
+  explicit WebSocketExtensionProcessor(const String& extensionToken)
       : m_extensionToken(extensionToken) {}
 
  private:

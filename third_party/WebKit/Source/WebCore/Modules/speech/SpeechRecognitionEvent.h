@@ -85,7 +85,7 @@ class SpeechRecognitionEvent : public Event {
                          PassRefPtr<SpeechRecognitionResult>,
                          short resultIndex,
                          PassRefPtr<SpeechRecognitionResultList> resultHistory);
-  SpeechRecognitionEvent(PassRefPtr<SpeechRecognitionError>);
+  explicit SpeechRecognitionEvent(PassRefPtr<SpeechRecognitionError>);
 
   RefPtr<SpeechRecognitionResult> m_result;
   short m_resultIndex;

@@ -56,7 +56,7 @@ class SessionDescription : public RefCounted<SessionDescription> {
   SessionDescriptionDescriptor* descriptor();
 
  private:
-  SessionDescription(PassRefPtr<SessionDescriptionDescriptor>);
+  explicit SessionDescription(PassRefPtr<SessionDescriptionDescriptor>);
 
   RefPtr<SessionDescriptionDescriptor> m_descriptor;
 };

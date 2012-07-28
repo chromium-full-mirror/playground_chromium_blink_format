@@ -113,7 +113,7 @@ class SpeechRecognition : public RefCounted<SpeechRecognition>,
  private:
   friend class RefCounted<SpeechRecognition>;
 
-  SpeechRecognition(ScriptExecutionContext*);
+  explicit SpeechRecognition(ScriptExecutionContext*);
 
   // EventTarget
   virtual void refEventTarget() OVERRIDE { ref(); }

@@ -50,7 +50,7 @@ class DefaultAudioDestinationNode : public AudioDestinationNode {
   virtual void startRendering();
 
  private:
-  DefaultAudioDestinationNode(AudioContext*);
+  explicit DefaultAudioDestinationNode(AudioContext*);
 
   OwnPtr<AudioDestination> m_destination;
 };

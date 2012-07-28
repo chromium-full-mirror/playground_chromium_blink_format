@@ -41,7 +41,8 @@ class BiquadProcessor;
 
 class BiquadDSPKernel : public AudioDSPKernel {
  public:
-  BiquadDSPKernel(BiquadProcessor* processor) : AudioDSPKernel(processor) {}
+  explicit BiquadDSPKernel(BiquadProcessor* processor)
+      : AudioDSPKernel(processor) {}
 
   // AudioDSPKernel
   virtual void process(const float* source,

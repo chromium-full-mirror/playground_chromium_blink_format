@@ -109,7 +109,7 @@ class SyncCallbackHelper {
     }
 
    private:
-    SuccessCallbackImpl(HelperType* helper) : m_helper(helper) {}
+    explicit SuccessCallbackImpl(HelperType* helper) : m_helper(helper) {}
     HelperType* m_helper;
   };
 
@@ -126,7 +126,7 @@ class SyncCallbackHelper {
     }
 
    private:
-    ErrorCallbackImpl(HelperType* helper) : m_helper(helper) {}
+    explicit ErrorCallbackImpl(HelperType* helper) : m_helper(helper) {}
     HelperType* m_helper;
   };
 
