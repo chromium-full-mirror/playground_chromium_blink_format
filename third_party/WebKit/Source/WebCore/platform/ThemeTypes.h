@@ -64,7 +64,6 @@ enum ControlPart {
   MediaFullScreenVolumeSliderThumbPart,
   MediaMuteButtonPart,
   MediaPlayButtonPart,
-  MediaOverlayPlayButtonPart,
   MediaSeekBackButtonPart,
   MediaSeekForwardButtonPart,
   MediaRewindButtonPart,

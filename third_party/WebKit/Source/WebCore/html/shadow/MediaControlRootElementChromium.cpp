@@ -52,6 +52,11 @@ MediaControlChromiumEnclosureElement::MediaControlChromiumEnclosureElement(
     Document* document)
     : MediaControlElement(document) {}
 
+PassRefPtr<MediaControlChromiumEnclosureElement>
+MediaControlChromiumEnclosureElement::create(Document* document) {
+  return adoptRef(new MediaControlChromiumEnclosureElement(document));
+}
+
 MediaControlElementType MediaControlChromiumEnclosureElement::displayType()
     const {
   // Mapping onto same MediaControlElementType as panel element, since it has
@@ -59,16 +64,8 @@ MediaControlElementType MediaControlChromiumEnclosureElement::displayType()
   return MediaControlsPanel;
 }
 
-MediaControlPanelEnclosureElement::MediaControlPanelEnclosureElement(
-    Document* document)
-    : MediaControlChromiumEnclosureElement(document) {}
-
-PassRefPtr<MediaControlPanelEnclosureElement>
-MediaControlPanelEnclosureElement::create(Document* document) {
-  return adoptRef(new MediaControlPanelEnclosureElement(document));
-}
-
-const AtomicString& MediaControlPanelEnclosureElement::shadowPseudoId() const {
+const AtomicString& MediaControlChromiumEnclosureElement::shadowPseudoId()
+    const {
   DEFINE_STATIC_LOCAL(AtomicString, id, ("-webkit-media-controls-enclosure"));
   return id;
 }
@@ -98,13 +95,9 @@ MediaControlRootElementChromium::MediaControlRootElementChromium(
       m_isFullscreen(false) {
 }
 
-// MediaControls::create() for Android is defined in
-// MediaControlRootElementChromiumAndroid.cpp.
-#if !OS(ANDROID)
 PassRefPtr<MediaControls> MediaControls::create(Document* document) {
   return MediaControlRootElementChromium::create(document);
 }
-#endif
 
 PassRefPtr<MediaControlRootElementChromium>
 MediaControlRootElementChromium::create(Document* document) {
@@ -114,17 +107,10 @@ MediaControlRootElementChromium::create(Document* document) {
   RefPtr<MediaControlRootElementChromium> controls =
       adoptRef(new MediaControlRootElementChromium(document));
 
-  if (controls->initializeControls(document))
-    return controls.release();
-
-  return 0;
-}
-
-bool MediaControlRootElementChromium::initializeControls(Document* document) {
   // Create an enclosing element for the panel so we can visually offset the
   // controls correctly.
-  RefPtr<MediaControlPanelEnclosureElement> enclosure =
-      MediaControlPanelEnclosureElement::create(document);
+  RefPtr<MediaControlChromiumEnclosureElement> enclosure =
+      MediaControlChromiumEnclosureElement::create(document);
 
   RefPtr<MediaControlPanelElement> panel =
       MediaControlPanelElement::create(document);
@@ -133,66 +119,66 @@ bool MediaControlRootElementChromium::initializeControls(Document* document) {
 
   RefPtr<MediaControlPlayButtonElement> playButton =
       MediaControlPlayButtonElement::create(document);
-  m_playButton = playButton.get();
+  controls->m_playButton = playButton.get();
   panel->appendChild(playButton.release(), ec, true);
   if (ec)
-    return false;
+    return 0;
 
   RefPtr<MediaControlTimelineElement> timeline =
-      MediaControlTimelineElement::create(document, this);
-  m_timeline = timeline.get();
+      MediaControlTimelineElement::create(document, controls.get());
+  controls->m_timeline = timeline.get();
   panel->appendChild(timeline.release(), ec, true);
   if (ec)
-    return false;
+    return 0;
 
   RefPtr<MediaControlCurrentTimeDisplayElement> currentTimeDisplay =
       MediaControlCurrentTimeDisplayElement::create(document);
-  m_currentTimeDisplay = currentTimeDisplay.get();
-  m_currentTimeDisplay->hide();
+  controls->m_currentTimeDisplay = currentTimeDisplay.get();
+  controls->m_currentTimeDisplay->hide();
   panel->appendChild(currentTimeDisplay.release(), ec, true);
   if (ec)
-    return false;
+    return 0;
 
   RefPtr<MediaControlTimeRemainingDisplayElement> durationDisplay =
       MediaControlTimeRemainingDisplayElement::create(document);
-  m_durationDisplay = durationDisplay.get();
+  controls->m_durationDisplay = durationDisplay.get();
   panel->appendChild(durationDisplay.release(), ec, true);
   if (ec)
-    return false;
+    return 0;
 
   RefPtr<MediaControlPanelMuteButtonElement> panelMuteButton =
-      MediaControlPanelMuteButtonElement::create(document, this);
-  m_panelMuteButton = panelMuteButton.get();
+      MediaControlPanelMuteButtonElement::create(document, controls.get());
+  controls->m_panelMuteButton = panelMuteButton.get();
   panel->appendChild(panelMuteButton.release(), ec, true);
   if (ec)
-    return false;
+    return 0;
 
   RefPtr<MediaControlVolumeSliderElement> slider =
       MediaControlVolumeSliderElement::create(document);
-  m_volumeSlider = slider.get();
-  m_volumeSlider->setClearMutedOnUserInteraction(true);
+  controls->m_volumeSlider = slider.get();
+  controls->m_volumeSlider->setClearMutedOnUserInteraction(true);
   panel->appendChild(slider.release(), ec, true);
   if (ec)
-    return false;
+    return 0;
 
   RefPtr<MediaControlFullscreenButtonElement> fullscreenButton =
-      MediaControlFullscreenButtonElement::create(document, this);
-  m_fullscreenButton = fullscreenButton.get();
+      MediaControlFullscreenButtonElement::create(document, controls.get());
+  controls->m_fullscreenButton = fullscreenButton.get();
   panel->appendChild(fullscreenButton.release(), ec, true);
   if (ec)
-    return false;
+    return 0;
 
-  m_panel = panel.get();
+  controls->m_panel = panel.get();
   enclosure->appendChild(panel.release(), ec, true);
   if (ec)
-    return false;
+    return 0;
 
-  m_enclosure = enclosure.get();
-  appendChild(enclosure.release(), ec, true);
+  controls->m_enclosure = enclosure.get();
+  controls->appendChild(enclosure.release(), ec, true);
   if (ec)
-    return false;
+    return 0;
 
-  return true;
+  return controls.release();
 }
 
 void MediaControlRootElementChromium::setMediaController(

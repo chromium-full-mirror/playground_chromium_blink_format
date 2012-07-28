@@ -460,11 +460,6 @@ class RenderTheme : public RefCounted<RenderTheme> {
                                     const IntRect&) {
     return true;
   }
-  virtual bool paintMediaOverlayPlayButton(RenderObject*,
-                                           const PaintInfo&,
-                                           const IntRect&) {
-    return true;
-  }
   virtual bool paintMediaMuteButton(RenderObject*,
                                     const PaintInfo&,
                                     const IntRect&) {
