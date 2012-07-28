@@ -253,7 +253,8 @@ TEST_F(WebViewTest, AutoResizeHeightOverflowAndFixedWidth) {
                  VisibleVerticalScrollbar);
 }
 
-TEST_F(WebViewTest, AutoResizeFixedHeightAndWidthOverflow) {
+// Disabled for https://bugs.webkit.org/show_bug.cgi?id=92318
+TEST_F(WebViewTest, DISABLED_AutoResizeFixedHeightAndWidthOverflow) {
   WebSize minAutoResize(90, 100);
   WebSize maxAutoResize(200, 100);
   std::string pageWidth = "300px";
@@ -265,8 +266,7 @@ TEST_F(WebViewTest, AutoResizeFixedHeightAndWidthOverflow) {
                  NoVerticalScrollbar);
 }
 
-// Disabled for https://bugs.webkit.org/show_bug.cgi?id=92318
-TEST_F(WebViewTest, DISABLED_AutoResizeInBetweenSizes) {
+TEST_F(WebViewTest, AutoResizeInBetweenSizes) {
   WebSize minAutoResize(90, 95);
   WebSize maxAutoResize(200, 300);
   std::string pageWidth = "100px";
@@ -278,8 +278,7 @@ TEST_F(WebViewTest, DISABLED_AutoResizeInBetweenSizes) {
                  NoVerticalScrollbar);
 }
 
-// Disabled for https://bugs.webkit.org/show_bug.cgi?id=92318
-TEST_F(WebViewTest, DISABLED_AutoResizeOverflowSizes) {
+TEST_F(WebViewTest, AutoResizeOverflowSizes) {
   WebSize minAutoResize(90, 95);
   WebSize maxAutoResize(200, 300);
   std::string pageWidth = "300px";
