@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2006, 2008 Apple Inc. All rights reserved.
+ *  Copyright (C) 2006, 2008, 2012 Apple Inc. All rights reserved.
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Library General Public
@@ -53,14 +53,11 @@ class PropertyNameArrayData : public RefCounted<PropertyNameArrayData> {
 class PropertyNameArray {
  public:
   PropertyNameArray(JSGlobalData* globalData)
-      : m_data(PropertyNameArrayData::create()),
-        m_globalData(globalData),
-        m_shouldCache(true) {}
+      : m_data(PropertyNameArrayData::create()), m_globalData(globalData) {}
 
   PropertyNameArray(ExecState* exec)
       : m_data(PropertyNameArrayData::create()),
-        m_globalData(&exec->globalData()),
-        m_shouldCache(true) {}
+        m_globalData(&exec->globalData()) {}
 
   JSGlobalData* globalData() { return m_globalData; }
 
@@ -92,7 +89,6 @@ class PropertyNameArray {
   RefPtr<PropertyNameArrayData> m_data;
   IdentifierSet m_set;
   JSGlobalData* m_globalData;
-  bool m_shouldCache;
 };
 
 }  // namespace JSC
