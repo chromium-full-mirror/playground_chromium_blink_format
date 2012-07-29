@@ -1060,7 +1060,7 @@ static inline IntPoint absoluteLineDirectionPointToLocalPointInBlock(
     return IntPoint(lineDirectionPoint - absoluteBlockPoint.x(),
                     root->blockDirectionPointInLine());
 
-  return IntPoint(root->selectionTop(),
+  return IntPoint(root->blockDirectionPointInLine(),
                   lineDirectionPoint - absoluteBlockPoint.y());
 }
 

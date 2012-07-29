@@ -80,9 +80,7 @@ class RootInlineBox : public InlineFlowBox {
         0, selectionBottom() - selectionTopAdjustedForPrecedingBlock());
   }
 
-  int blockDirectionPointInLine() const {
-    return max(lineTop(), selectionTop());
-  }
+  int blockDirectionPointInLine() const;
 
   LayoutUnit alignBoxesInBlockDirection(LayoutUnit heightOfBlock,
                                         GlyphOverflowAndFallbackFontsMap&,
