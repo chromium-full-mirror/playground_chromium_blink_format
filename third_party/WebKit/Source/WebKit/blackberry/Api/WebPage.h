@@ -359,8 +359,7 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
   void goToBackForwardEntry(BackForwardId);
 
   int backForwardListLength() const;
-  void getBackForwardList(SharedArray<BackForwardEntry>& result,
-                          unsigned& resultLength) const;
+  void getBackForwardList(SharedArray<BackForwardEntry>& result) const;
   void releaseBackForwardEntry(BackForwardId) const;
   void clearBackForwardList(bool keepCurrentPage) const;
 

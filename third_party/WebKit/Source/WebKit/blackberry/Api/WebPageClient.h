@@ -257,16 +257,13 @@ class BLACKBERRY_EXPORT WebPageClient {
   virtual bool chooseFilenames(bool allowMultiple,
                                const WebString& acceptTypes,
                                const SharedArray<WebString>& initialFiles,
-                               unsigned initialFileSize,
-                               SharedArray<WebString>& chosenFiles,
-                               unsigned& chosenFileSize) = 0;
+                               SharedArray<WebString>& chosenFiles) = 0;
 
   virtual void loadPluginForMimetype(int,
                                      int width,
                                      int height,
                                      const SharedArray<WebString>& paramNames,
                                      const SharedArray<WebString>& paramValues,
-                                     int size,
                                      const char* url) = 0;
   virtual void notifyPluginRectChanged(int, Platform::IntRect rectChanged) = 0;
   virtual void destroyPlugin(int) = 0;
