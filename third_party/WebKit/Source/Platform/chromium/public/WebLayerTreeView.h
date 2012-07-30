@@ -55,6 +55,7 @@ class WebLayerTreeView : public WebNonCopyable {
           showFPSCounter(false),
           showPlatformLayerTree(false),
           showPaintRects(false),
+          renderVSyncEnabled(true),
           refreshRate(0),
           defaultTileSize(WebSize(256, 256)),
           maxUntiledLayerSize(WebSize(512, 512)) {}
@@ -64,6 +65,7 @@ class WebLayerTreeView : public WebNonCopyable {
     bool showFPSCounter;
     bool showPlatformLayerTree;
     bool showPaintRects;
+    bool renderVSyncEnabled;
     double refreshRate;
     WebSize defaultTileSize;
     WebSize maxUntiledLayerSize;

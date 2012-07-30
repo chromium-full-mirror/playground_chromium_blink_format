@@ -130,6 +130,7 @@ class WebSettingsImpl : public WebSettings {
                                        UScriptCode = USCRIPT_COMMON);
   virtual void setPluginsEnabled(bool);
   virtual void setPrivilegedWebGLExtensionsEnabled(bool);
+  virtual void setRenderVSyncEnabled(bool);
   virtual void setSansSerifFontFamily(const WebString&,
                                       UScriptCode = USCRIPT_COMMON);
   virtual void setSerifFontFamily(const WebString&,
@@ -164,6 +165,7 @@ class WebSettingsImpl : public WebSettings {
   bool showFPSCounter() const { return m_showFPSCounter; }
   bool showPlatformLayerTree() const { return m_showPlatformLayerTree; }
   bool showPaintRects() const { return m_showPaintRects; }
+  bool renderVSyncEnabled() const { return m_renderVSyncEnabled; }
   bool applyDefaultDeviceScaleFactorInCompositor() const {
     return m_applyDefaultDeviceScaleFactorInCompositor;
   }
@@ -176,6 +178,7 @@ class WebSettingsImpl : public WebSettings {
   bool m_showFPSCounter;
   bool m_showPlatformLayerTree;
   bool m_showPaintRects;
+  bool m_renderVSyncEnabled;
   bool m_viewportEnabled;
   bool m_applyDefaultDeviceScaleFactorInCompositor;
   WebSize m_defaultTileSize;

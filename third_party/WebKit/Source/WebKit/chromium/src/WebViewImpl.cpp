@@ -3610,6 +3610,8 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
     layerTreeViewSettings.showPlatformLayerTree =
         settingsImpl()->showPlatformLayerTree();
     layerTreeViewSettings.showPaintRects = settingsImpl()->showPaintRects();
+    layerTreeViewSettings.renderVSyncEnabled =
+        settingsImpl()->renderVSyncEnabled();
     layerTreeViewSettings.forceSoftwareCompositing =
         settings()->forceSoftwareCompositing();
 

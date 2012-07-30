@@ -28,6 +28,8 @@
 #ifndef CCFrameRateController_h
 #define CCFrameRateController_h
 
+#include "cc/CCTimer.h"
+
 #include <wtf/CurrentTime.h>
 #include <wtf/Deque.h>
 #include <wtf/OwnPtr.h>
@@ -35,6 +37,7 @@
 
 namespace WebCore {
 
+class CCThread;
 class CCTimeSource;
 
 class CCFrameRateControllerClient {
@@ -47,9 +50,11 @@ class CCFrameRateControllerClient {
 
 class CCFrameRateControllerTimeSourceAdapter;
 
-class CCFrameRateController {
+class CCFrameRateController : public CCTimerClient {
  public:
   explicit CCFrameRateController(PassRefPtr<CCTimeSource>);
+  // Alternate form of CCFrameRateController with unthrottled frame-rate.
+  explicit CCFrameRateController(CCThread*);
   ~CCFrameRateController();
 
   void setClient(CCFrameRateControllerClient* client) { m_client = client; }
@@ -73,11 +78,21 @@ class CCFrameRateController {
   friend class CCFrameRateControllerTimeSourceAdapter;
   void onTimerTick();
 
+  void postManualTick();
+
+  // CCTimerClient implementation (used for unthrottled frame-rate).
+  virtual void onTimerFired() OVERRIDE;
+
   CCFrameRateControllerClient* m_client;
   int m_numFramesPending;
   int m_maxFramesPending;
   RefPtr<CCTimeSource> m_timeSource;
   OwnPtr<CCFrameRateControllerTimeSourceAdapter> m_timeSourceClientAdapter;
+  bool m_active;
+
+  // Members for unthrottled frame-rate.
+  bool m_isTimeSourceThrottling;
+  OwnPtr<CCTimer> m_manualTicker;
 };
 }
 #endif  // CCFrameRateController_h
