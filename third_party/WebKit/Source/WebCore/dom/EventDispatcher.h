@@ -87,7 +87,6 @@ class EventDispatcher {
 
   Vector<EventContext> m_ancestors;
   RefPtr<Node> m_node;
-  RefPtr<EventTarget> m_originalTarget;
   RefPtr<FrameView> m_view;
   bool m_ancestorsInitialized;
   bool m_shouldPreventDispatch;
