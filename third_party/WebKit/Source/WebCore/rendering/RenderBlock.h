@@ -1245,6 +1245,7 @@ class RenderBlock : public RenderBox {
                                     int caretOffset,
                                     LayoutUnit* extraWidthToEndOfLine = 0);
 
+  void adjustPointToColumnContents(LayoutPoint&) const;
   void adjustForBorderFit(LayoutUnit x, LayoutUnit& left, LayoutUnit& right)
       const;  // Helper function for borderFitAdjust
 
@@ -1256,9 +1257,6 @@ class RenderBlock : public RenderBox {
 
   Position positionForBox(InlineBox*, bool start = true) const;
   VisiblePosition positionForPointWithInlineChildren(const LayoutPoint&);
-
-  // Adjust from painting offsets to the local coords of this renderer
-  void offsetForContents(LayoutPoint&) const;
 
   virtual void calcColumnWidth();
   void makeChildrenAnonymousColumnBlocks(RenderObject* beforeChild,
@@ -1489,7 +1487,8 @@ class RenderBlock : public RenderBox {
                                            RenderBox* child,
                                            bool atBeforeSideOfBlock);
 
-  void adjustPointToColumnContents(LayoutPoint&) const;
+  // Adjust from painting offsets to the local coords of this renderer
+  void offsetForContents(LayoutPoint&) const;
 
   // This function is called to test a line box that has moved in the block
   // direction to see if it has ended up in a new

@@ -902,7 +902,7 @@ void RenderView::updateHitTestResult(HitTestResult& result,
       result.setInnerNonSharedNode(node);
 
     LayoutPoint adjustedPoint = point;
-    adjustPointToColumnContents(adjustedPoint);
+    offsetForContents(adjustedPoint);
 
     result.setLocalPoint(adjustedPoint);
   }

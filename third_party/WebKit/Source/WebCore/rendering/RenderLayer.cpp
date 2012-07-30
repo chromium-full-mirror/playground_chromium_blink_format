@@ -3823,7 +3823,8 @@ bool RenderLayer::hitTest(const HitTestRequest& request,
     // exited the WebView, and so hit testing over a scrollbar hits the content
     // document.
     if ((request.active() || request.release()) && isRootLayer()) {
-      renderer()->updateHitTestResult(result, result.point());
+      renderer()->updateHitTestResult(
+          result, toRenderView(renderer())->flipForWritingMode(result.point()));
       insideLayer = this;
     }
   }
