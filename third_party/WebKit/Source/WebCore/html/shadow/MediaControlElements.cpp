@@ -925,6 +925,13 @@ void MediaControlTimelineElement::defaultEventHandler(Event* event) {
     m_controls->updateTimeDisplay();
 }
 
+bool MediaControlTimelineElement::willRespondToMouseClickEvents() {
+  if (!attached())
+    return false;
+
+  return true;
+}
+
 void MediaControlTimelineElement::setPosition(float currentTime) {
   setValue(String::number(currentTime));
 }
@@ -979,6 +986,20 @@ void MediaControlVolumeSliderElement::defaultEventHandler(Event* event) {
   }
   if (m_clearMutedOnUserInteraction)
     mediaController()->setMuted(false);
+}
+
+bool MediaControlVolumeSliderElement::willRespondToMouseMoveEvents() {
+  if (!attached())
+    return false;
+
+  return MediaControlInputElement::willRespondToMouseMoveEvents();
+}
+
+bool MediaControlVolumeSliderElement::willRespondToMouseClickEvents() {
+  if (!attached())
+    return false;
+
+  return MediaControlInputElement::willRespondToMouseClickEvents();
 }
 
 void MediaControlVolumeSliderElement::setVolume(float volume) {

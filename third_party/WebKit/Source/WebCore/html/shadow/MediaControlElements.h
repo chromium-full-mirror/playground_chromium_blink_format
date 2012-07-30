@@ -122,6 +122,9 @@ class MediaControlPanelElement : public MediaControlElement {
   void makeOpaque();
   void makeTransparent();
 
+  virtual bool willRespondToMouseMoveEvents() OVERRIDE { return true; }
+  virtual bool willRespondToMouseClickEvents() OVERRIDE { return true; }
+
  private:
   MediaControlPanelElement(Document*);
   virtual MediaControlElementType displayType() const;
@@ -165,6 +168,8 @@ class MediaControlTimelineContainerElement : public MediaControlElement {
 class MediaControlVolumeSliderContainerElement : public MediaControlElement {
  public:
   static PassRefPtr<MediaControlVolumeSliderContainerElement> create(Document*);
+
+  virtual bool willRespondToMouseMoveEvents() OVERRIDE { return true; }
 
  private:
   MediaControlVolumeSliderContainerElement(Document*);
@@ -228,6 +233,8 @@ class MediaControlMuteButtonElement : public MediaControlInputElement {
  public:
   void changedMute();
 
+  virtual bool willRespondToMouseClickEvents() OVERRIDE { return true; }
+
  protected:
   MediaControlMuteButtonElement(Document*, MediaControlElementType);
   virtual void defaultEventHandler(Event*);
@@ -243,6 +250,8 @@ class MediaControlPanelMuteButtonElement
  public:
   static PassRefPtr<MediaControlPanelMuteButtonElement> create(Document*,
                                                                MediaControls*);
+
+  virtual bool willRespondToMouseMoveEvents() OVERRIDE { return true; }
 
  private:
   MediaControlPanelMuteButtonElement(Document*, MediaControls*);
@@ -274,6 +283,7 @@ class MediaControlPlayButtonElement : public MediaControlInputElement {
   static PassRefPtr<MediaControlPlayButtonElement> create(Document*);
 
   virtual void defaultEventHandler(Event*);
+  virtual bool willRespondToMouseClickEvents() OVERRIDE { return true; }
   virtual void updateDisplayType();
 
  private:
@@ -301,6 +311,7 @@ class MediaControlOverlayPlayButtonElement : public MediaControlInputElement {
 class MediaControlSeekButtonElement : public MediaControlInputElement {
  public:
   virtual void defaultEventHandler(Event*);
+  virtual bool willRespondToMouseClickEvents() OVERRIDE { return true; }
 
  protected:
   MediaControlSeekButtonElement(Document*, MediaControlElementType);
@@ -355,6 +366,7 @@ class MediaControlRewindButtonElement : public MediaControlInputElement {
   static PassRefPtr<MediaControlRewindButtonElement> create(Document*);
 
   virtual void defaultEventHandler(Event*);
+  virtual bool willRespondToMouseClickEvents() OVERRIDE { return true; }
 
  private:
   MediaControlRewindButtonElement(Document*);
@@ -371,6 +383,7 @@ class MediaControlReturnToRealtimeButtonElement
       Document*);
 
   virtual void defaultEventHandler(Event*);
+  virtual bool willRespondToMouseClickEvents() OVERRIDE { return true; }
 
  private:
   MediaControlReturnToRealtimeButtonElement(Document*);
@@ -387,6 +400,7 @@ class MediaControlToggleClosedCaptionsButtonElement
       Document*);
 
   virtual void defaultEventHandler(Event*);
+  virtual bool willRespondToMouseClickEvents() OVERRIDE { return true; }
   virtual void updateDisplayType();
 
  private:
@@ -403,6 +417,7 @@ class MediaControlTimelineElement : public MediaControlInputElement {
                                                         MediaControls*);
 
   virtual void defaultEventHandler(Event*);
+  virtual bool willRespondToMouseClickEvents() OVERRIDE;
   void setPosition(float);
   void setDuration(float);
 
@@ -421,6 +436,8 @@ class MediaControlVolumeSliderElement : public MediaControlInputElement {
   static PassRefPtr<MediaControlVolumeSliderElement> create(Document*);
 
   virtual void defaultEventHandler(Event*);
+  virtual bool willRespondToMouseMoveEvents() OVERRIDE;
+  virtual bool willRespondToMouseClickEvents() OVERRIDE;
   void setVolume(float);
   void setClearMutedOnUserInteraction(bool);
 
@@ -440,6 +457,7 @@ class MediaControlFullscreenButtonElement : public MediaControlInputElement {
                                                                 MediaControls*);
 
   virtual void defaultEventHandler(Event*);
+  virtual bool willRespondToMouseClickEvents() OVERRIDE { return true; }
   void setIsFullscreen(bool);
 
  private:
@@ -471,6 +489,7 @@ class MediaControlFullscreenVolumeMinButtonElement
       Document*);
 
   virtual void defaultEventHandler(Event*);
+  virtual bool willRespondToMouseClickEvents() OVERRIDE { return true; }
 
  private:
   MediaControlFullscreenVolumeMinButtonElement(Document*);
@@ -487,6 +506,7 @@ class MediaControlFullscreenVolumeMaxButtonElement
       Document*);
 
   virtual void defaultEventHandler(Event*);
+  virtual bool willRespondToMouseClickEvents() OVERRIDE { return true; }
 
  private:
   MediaControlFullscreenVolumeMaxButtonElement(Document*);

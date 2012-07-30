@@ -66,6 +66,7 @@ class SearchFieldResultsButtonElement : public HTMLDivElement {
   static PassRefPtr<SearchFieldResultsButtonElement> create(Document*);
 
   virtual void defaultEventHandler(Event*);
+  virtual bool willRespondToMouseClickEvents() OVERRIDE;
 
  private:
   SearchFieldResultsButtonElement(Document*);
@@ -78,6 +79,7 @@ class SearchFieldCancelButtonElement : public HTMLDivElement {
   static PassRefPtr<SearchFieldCancelButtonElement> create(Document*);
 
   virtual void defaultEventHandler(Event*);
+  virtual bool willRespondToMouseClickEvents() OVERRIDE;
 
  private:
   SearchFieldCancelButtonElement(Document*);
@@ -112,6 +114,9 @@ class SpinButtonElement : public HTMLDivElement {
   void removeStepActionHandler() { m_stepActionHandler = 0; }
 
   void step(int amount);
+
+  virtual bool willRespondToMouseMoveEvents() OVERRIDE;
+  virtual bool willRespondToMouseClickEvents() OVERRIDE;
 
  private:
   SpinButtonElement(Document*, StepActionHandler&);
@@ -156,6 +161,7 @@ class InputFieldSpeechButtonElement : public HTMLDivElement,
 
   virtual void detach();
   virtual void defaultEventHandler(Event*);
+  virtual bool willRespondToMouseClickEvents();
   virtual bool isInputFieldSpeechButtonElement() const { return true; }
   SpeechInputState state() const { return m_state; }
   void startSpeechInput();

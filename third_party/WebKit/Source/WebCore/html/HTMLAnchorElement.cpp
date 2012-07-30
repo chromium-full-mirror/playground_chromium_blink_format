@@ -592,6 +592,10 @@ void handleLinkClick(Event* event,
       hideReferrer ? NeverSendReferrer : MaybeSendReferrer);
 }
 
+bool HTMLAnchorElement::willRespondToMouseClickEvents() {
+  return isLink() || HTMLElement::willRespondToMouseClickEvents();
+}
+
 #if ENABLE(MICRODATA)
 String HTMLAnchorElement::itemValueText() const {
   return getURLAttribute(hrefAttr);
