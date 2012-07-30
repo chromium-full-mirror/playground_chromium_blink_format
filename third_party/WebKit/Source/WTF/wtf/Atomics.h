@@ -132,11 +132,12 @@ inline int atomicDecrement(int volatile* addend) {
 #elif OS(ANDROID)
 #define WTF_USE_LOCKFREE_THREADSAFEREFCOUNTED 1
 
+// Note, __atomic_{inc, dec}() return the previous value of addend's content.
 inline int atomicIncrement(int volatile* addend) {
-  return __atomic_inc(addend);
+  return __atomic_inc(addend) + 1;
 }
 inline int atomicDecrement(int volatile* addend) {
-  return __atomic_dec(addend);
+  return __atomic_dec(addend) - 1;
 }
 
 #elif COMPILER(GCC) && \
