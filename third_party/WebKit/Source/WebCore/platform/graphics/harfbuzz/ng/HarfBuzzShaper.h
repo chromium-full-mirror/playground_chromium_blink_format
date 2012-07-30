@@ -51,6 +51,7 @@ class HarfBuzzShaper : public HarfBuzzShaperBase {
   HarfBuzzShaper(const Font*, const TextRun&);
   virtual ~HarfBuzzShaper();
 
+  void setDrawRange(int from, int to);
   bool shape(GlyphBuffer* = 0);
   FloatPoint adjustStartPoint(const FloatPoint&);
   float totalWidth() { return m_totalWidth; }
@@ -102,6 +103,7 @@ class HarfBuzzShaper : public HarfBuzzShaperBase {
     float m_width;
   };
 
+  bool shouldDrawCharacterAt(int index);
   void setFontFeatures();
 
   bool collectHarfBuzzRuns();
@@ -109,7 +111,9 @@ class HarfBuzzShaper : public HarfBuzzShaperBase {
   void setGlyphPositionsForHarfBuzzRun(HarfBuzzRun*,
                                        unsigned runIndexInVisualOrder,
                                        hb_buffer_t*,
-                                       GlyphBuffer*);
+                                       GlyphBuffer*,
+                                       float& pendingGlyphAdvanceX,
+                                       float& pendingGlyphAdvanceY);
 
   GlyphBufferAdvance createGlyphBufferAdvance(float, float);
 
@@ -117,6 +121,9 @@ class HarfBuzzShaper : public HarfBuzzShaperBase {
   Vector<OwnPtr<HarfBuzzRun>, 16> m_harfbuzzRuns;
 
   FloatPoint m_startOffset;
+
+  int m_fromIndex;
+  int m_toIndex;
 
   float m_totalWidth;
 };

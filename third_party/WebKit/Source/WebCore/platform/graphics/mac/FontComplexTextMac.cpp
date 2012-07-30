@@ -125,6 +125,7 @@ void Font::drawComplexText(GraphicsContext* context,
   if (preferHarfBuzz(this)) {
     GlyphBuffer glyphBuffer;
     HarfBuzzShaper shaper(this, run);
+    shaper.setDrawRange(from, to);
     if (shaper.shape(&glyphBuffer)) {
       drawGlyphBuffer(context, run, glyphBuffer, point);
       return;
