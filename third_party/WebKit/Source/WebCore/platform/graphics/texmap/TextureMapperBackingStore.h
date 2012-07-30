@@ -20,6 +20,8 @@
 #ifndef TextureMapperBackingStore_h
 #define TextureMapperBackingStore_h
 
+#if USE(ACCELERATED_COMPOSITING)
+
 #include "FloatRect.h"
 #include "Image.h"
 #include "TextureMapper.h"
@@ -152,4 +154,6 @@ class TextureMapperTiledBackingStore : public TextureMapperBackingStore {
   float m_debugBorderWidth;
 };
 }
+#endif
+
 #endif  // TextureMapperBackingStore_h

@@ -18,6 +18,8 @@
  */
 
 #include "config.h"
+
+#if USE(ACCELERATED_COMPOSITING)
 #include "TextureMapperBackingStore.h"
 
 #include "GraphicsLayer.h"
@@ -256,3 +258,4 @@ void TextureMapperTiledBackingStore::setDebugBorder(const Color& color,
   m_debugBorderWidth = width;
 }
 }
+#endif

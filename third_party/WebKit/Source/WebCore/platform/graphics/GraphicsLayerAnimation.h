@@ -20,6 +20,8 @@
 #ifndef GraphicsLayerAnimation_h
 #define GraphicsLayerAnimation_h
 
+#if USE(ACCELERATED_COMPOSITING)
+
 #include "GraphicsLayer.h"
 #include "TransformationMatrix.h"
 #include <wtf/HashMap.h>
@@ -82,4 +84,6 @@ class GraphicsLayerAnimations {
   HashMap<String, Vector<GraphicsLayerAnimation>> m_animations;
 };
 }
+#endif
+
 #endif  // GraphicsLayerAnimation_h
