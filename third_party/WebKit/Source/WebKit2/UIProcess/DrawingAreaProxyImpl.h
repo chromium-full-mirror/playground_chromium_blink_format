@@ -92,11 +92,9 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
 
 #if USE(UI_SIDE_COMPOSITING)
   virtual void setVisibleContentsRect(
-      const WebCore::IntRect& visibleContentsRect,
+      const WebCore::FloatRect& visibleContentsRect,
       float scale,
-      const WebCore::FloatPoint& trajectory,
-      const WebCore::FloatPoint& accurateVisibleContentsPosition =
-          WebCore::FloatPoint());
+      const WebCore::FloatPoint& trajectory);
   void didReceiveLayerTreeCoordinatorProxyMessage(CoreIPC::Connection*,
                                                   CoreIPC::MessageID,
                                                   CoreIPC::ArgumentDecoder*);

@@ -71,10 +71,7 @@ class WebLayerTreeRenderer : public ThreadSafeRefCounted<WebLayerTreeRenderer>,
   void paintToGraphicsContext(BackingStore::PlatformGraphicsContext);
   void syncRemoteContent();
   void setContentsSize(const WebCore::FloatSize&);
-  void setVisibleContentsRect(
-      const WebCore::IntRect&,
-      float scale,
-      const WebCore::FloatPoint& accurateVisibleContentsPosition);
+  void setVisibleContentsRect(const WebCore::FloatRect&);
   void didChangeScrollPosition(const WebCore::IntPoint& position);
   void syncCanvas(uint32_t id,
                   const WebCore::IntSize& canvasSize,
@@ -126,9 +123,7 @@ class WebLayerTreeRenderer : public ThreadSafeRefCounted<WebLayerTreeRenderer>,
 
   typedef HashMap<WebLayerID, WebCore::GraphicsLayer*> LayerMap;
   WebCore::FloatSize m_contentsSize;
-  WebCore::IntRect m_visibleContentsRect;
-  WebCore::FloatPoint m_accurateVisibleContentsPosition;
-  float m_contentsScale;
+  WebCore::FloatRect m_visibleContentsRect;
 
   // Render queue can be accessed ony from main thread or updatePaintNode call
   // stack!

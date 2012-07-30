@@ -103,11 +103,9 @@ class DrawingAreaProxy {
     return m_layerTreeCoordinatorProxy.get();
   }
   virtual void setVisibleContentsRect(
-      const WebCore::IntRect& visibleContentsRect,
+      const WebCore::FloatRect& visibleContentsRect,
       float scale,
-      const WebCore::FloatPoint& trajectoryVector,
-      const WebCore::FloatPoint& accurateVisibleContentsPosition =
-          WebCore::FloatPoint()) {}
+      const WebCore::FloatPoint& trajectoryVector) {}
   virtual void createTileForLayer(int layerID,
                                   int tileID,
                                   const WebKit::UpdateInfo&) {}

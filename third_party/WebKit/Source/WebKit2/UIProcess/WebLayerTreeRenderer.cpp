@@ -88,8 +88,7 @@ static FloatPoint boundedScrollPosition(const FloatPoint& scrollPosition,
 
 WebLayerTreeRenderer::WebLayerTreeRenderer(
     LayerTreeCoordinatorProxy* layerTreeCoordinatorProxy)
-    : m_contentsScale(1),
-      m_layerTreeCoordinatorProxy(layerTreeCoordinatorProxy),
+    : m_layerTreeCoordinatorProxy(layerTreeCoordinatorProxy),
       m_rootLayerID(InvalidWebLayerID),
       m_isActive(false) {}
 
@@ -162,13 +161,8 @@ void WebLayerTreeRenderer::setContentsSize(
   m_contentsSize = contentsSize;
 }
 
-void WebLayerTreeRenderer::setVisibleContentsRect(
-    const IntRect& rect,
-    float scale,
-    const WebCore::FloatPoint& accurateVisibleContentsPosition) {
+void WebLayerTreeRenderer::setVisibleContentsRect(const FloatRect& rect) {
   m_visibleContentsRect = rect;
-  m_contentsScale = scale;
-  m_accurateVisibleContentsPosition = accurateVisibleContentsPosition;
 }
 
 void WebLayerTreeRenderer::updateViewport() {
@@ -187,9 +181,7 @@ void WebLayerTreeRenderer::adjustPositionForFixedLayers() {
   // them by the delta between the current position and the position of the
   // viewport used for the last layout.
   FloatPoint scrollPosition = boundedScrollPosition(
-      FloatPoint(m_accurateVisibleContentsPosition.x() / m_contentsScale,
-                 m_accurateVisibleContentsPosition.y() / m_contentsScale),
-      m_visibleContentsRect, m_contentsSize);
+      m_visibleContentsRect.location(), m_visibleContentsRect, m_contentsSize);
   FloatPoint renderedScrollPosition = boundedScrollPosition(
       m_renderedContentsScrollPosition, m_visibleContentsRect, m_contentsSize);
   FloatSize delta = scrollPosition - renderedScrollPosition;

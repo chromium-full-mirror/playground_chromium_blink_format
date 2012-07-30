@@ -801,7 +801,7 @@ void QQuickWebViewLegacyPrivate::initialize(WKContextRef contextRef,
 
 void QQuickWebViewLegacyPrivate::updateViewportSize() {
   Q_Q(QQuickWebView);
-  QSize viewportSize = q->boundingRect().size().toSize();
+  QSizeF viewportSize = q->boundingRect().size();
   if (viewportSize.isEmpty())
     return;
   pageView->setContentsSize(viewportSize);
@@ -810,9 +810,9 @@ void QQuickWebViewLegacyPrivate::updateViewportSize() {
   // whether its fixed or not. We still need to tell the drawing area which part
   // of it
   // has to be rendered on tiles, and in desktop mode it's all of it.
-  webPageProxy->drawingArea()->setSize(viewportSize, IntSize());
+  webPageProxy->drawingArea()->setSize(viewportSize.toSize(), IntSize());
   webPageProxy->drawingArea()->setVisibleContentsRect(
-      IntRect(IntPoint(), viewportSize), 1, FloatPoint());
+      FloatRect(FloatPoint(), viewportSize), 1, FloatPoint());
 }
 
 void QQuickWebViewLegacyPrivate::enableMouseEvents() {
