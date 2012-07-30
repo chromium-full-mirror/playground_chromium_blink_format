@@ -29,7 +29,6 @@
 
 #include "cc/CCThreadProxy.h"
 
-#include "GraphicsContext3D.h"
 #include "SharedGraphicsContext3D.h"
 #include "TraceEvent.h"
 #include "cc/CCDelayBasedTimeSource.h"
@@ -111,7 +110,7 @@ bool CCThreadProxy::compositeAndReadback(void* pixels, const IntRect& rect) {
   CCCompletionEvent beginFrameCompletion;
   CCProxy::implThread()->postTask(
       createCCThreadTask(this, &CCThreadProxy::forceBeginFrameOnImplThread,
-                         AllowCrossThreadAccess(&beginFrameCompletion)));
+                         &beginFrameCompletion));
   beginFrameCompletion.wait();
   m_inCompositeAndReadback = true;
   beginFrame();
@@ -121,9 +120,8 @@ bool CCThreadProxy::compositeAndReadback(void* pixels, const IntRect& rect) {
   ReadbackRequest request;
   request.rect = rect;
   request.pixels = pixels;
-  CCProxy::implThread()->postTask(
-      createCCThreadTask(this, &CCThreadProxy::requestReadbackOnImplThread,
-                         AllowCrossThreadAccess(&request)));
+  CCProxy::implThread()->postTask(createCCThreadTask(
+      this, &CCThreadProxy::requestReadbackOnImplThread, &request));
   request.completion.wait();
   return request.success;
 }
@@ -169,9 +167,8 @@ void CCThreadProxy::finishAllRendering() {
 
   // Make sure all GL drawing is finished on the impl thread.
   CCCompletionEvent completion;
-  CCProxy::implThread()->postTask(
-      createCCThreadTask(this, &CCThreadProxy::finishAllRenderingOnImplThread,
-                         AllowCrossThreadAccess(&completion)));
+  CCProxy::implThread()->postTask(createCCThreadTask(
+      this, &CCThreadProxy::finishAllRenderingOnImplThread, &completion));
   completion.wait();
 }
 
@@ -186,9 +183,8 @@ bool CCThreadProxy::initializeContext() {
   if (!context)
     return false;
 
-  CCProxy::implThread()->postTask(
-      createCCThreadTask(this, &CCThreadProxy::initializeContextOnImplThread,
-                         AllowCrossThreadAccess(context.leakPtr())));
+  CCProxy::implThread()->postTask(createCCThreadTask(
+      this, &CCThreadProxy::initializeContextOnImplThread, context.leakPtr()));
   return true;
 }
 
@@ -206,9 +202,8 @@ void CCThreadProxy::setSurfaceReadyOnImplThread() {
 void CCThreadProxy::setVisible(bool visible) {
   TRACE_EVENT0("cc", "CCThreadProxy::setVisible");
   CCCompletionEvent completion;
-  CCProxy::implThread()->postTask(
-      createCCThreadTask(this, &CCThreadProxy::setVisibleOnImplThread,
-                         AllowCrossThreadAccess(&completion), visible));
+  CCProxy::implThread()->postTask(createCCThreadTask(
+      this, &CCThreadProxy::setVisibleOnImplThread, &completion, visible));
   completion.wait();
 }
 
@@ -229,10 +224,8 @@ bool CCThreadProxy::initializeLayerRenderer() {
   bool initializeSucceeded = false;
   LayerRendererCapabilities capabilities;
   CCProxy::implThread()->postTask(createCCThreadTask(
-      this, &CCThreadProxy::initializeLayerRendererOnImplThread,
-      AllowCrossThreadAccess(&completion),
-      AllowCrossThreadAccess(&initializeSucceeded),
-      AllowCrossThreadAccess(&capabilities)));
+      this, &CCThreadProxy::initializeLayerRendererOnImplThread, &completion,
+      &initializeSucceeded, &capabilities));
   completion.wait();
 
   if (initializeSucceeded) {
@@ -261,12 +254,9 @@ bool CCThreadProxy::recreateContext() {
   CCCompletionEvent completion;
   bool recreateSucceeded = false;
   LayerRendererCapabilities capabilities;
-  CCProxy::implThread()->postTask(
-      createCCThreadTask(this, &CCThreadProxy::recreateContextOnImplThread,
-                         AllowCrossThreadAccess(&completion),
-                         AllowCrossThreadAccess(context.leakPtr()),
-                         AllowCrossThreadAccess(&recreateSucceeded),
-                         AllowCrossThreadAccess(&capabilities)));
+  CCProxy::implThread()->postTask(createCCThreadTask(
+      this, &CCThreadProxy::recreateContextOnImplThread, &completion,
+      context.leakPtr(), &recreateSucceeded, &capabilities));
   completion.wait();
 
   if (recreateSucceeded)
@@ -284,8 +274,8 @@ void CCThreadProxy::implSideRenderingStats(CCRenderingStats& stats) {
 
   CCCompletionEvent completion;
   CCProxy::implThread()->postTask(createCCThreadTask(
-      this, &CCThreadProxy::implSideRenderingStatsOnImplThread,
-      AllowCrossThreadAccess(&completion), AllowCrossThreadAccess(&stats)));
+      this, &CCThreadProxy::implSideRenderingStatsOnImplThread, &completion,
+      &stats));
   completion.wait();
 }
 
@@ -383,9 +373,8 @@ void CCThreadProxy::start() {
   ASSERT(CCProxy::implThread());
   // Create LayerTreeHostImpl.
   CCCompletionEvent completion;
-  CCProxy::implThread()->postTask(
-      createCCThreadTask(this, &CCThreadProxy::initializeImplOnImplThread,
-                         AllowCrossThreadAccess(&completion)));
+  CCProxy::implThread()->postTask(createCCThreadTask(
+      this, &CCThreadProxy::initializeImplOnImplThread, &completion));
   completion.wait();
 
   m_started = true;
@@ -402,8 +391,7 @@ void CCThreadProxy::stop() {
 
     CCCompletionEvent completion;
     CCProxy::implThread()->postTask(createCCThreadTask(
-        this, &CCThreadProxy::layerTreeHostClosedOnImplThread,
-        AllowCrossThreadAccess(&completion)));
+        this, &CCThreadProxy::layerTreeHostClosedOnImplThread, &completion));
     completion.wait();
   }
 
@@ -418,7 +406,7 @@ void CCThreadProxy::forceSerializeOnSwapBuffers() {
   CCCompletionEvent completion;
   CCProxy::implThread()->postTask(createCCThreadTask(
       this, &CCThreadProxy::forceSerializeOnSwapBuffersOnImplThread,
-      AllowCrossThreadAccess(&completion)));
+      &completion));
   completion.wait();
 }
 
@@ -565,9 +553,8 @@ void CCThreadProxy::beginFrame() {
     DebugScopedSetMainThreadBlocked mainThreadBlocked;
 
     CCCompletionEvent completion;
-    CCProxy::implThread()->postTask(
-        createCCThreadTask(this, &CCThreadProxy::beginFrameCompleteOnImplThread,
-                           AllowCrossThreadAccess(&completion)));
+    CCProxy::implThread()->postTask(createCCThreadTask(
+        this, &CCThreadProxy::beginFrameCompleteOnImplThread, &completion));
     completion.wait();
   }
 
@@ -740,7 +727,7 @@ void CCThreadProxy::acquireLayerTextures() {
   CCCompletionEvent completion;
   CCProxy::implThread()->postTask(createCCThreadTask(
       this, &CCThreadProxy::acquireLayerTexturesForMainThreadOnImplThread,
-      AllowCrossThreadAccess(&completion)));
+      &completion));
   completion.wait();  // Block until it is safe to write to layer textures from
                       // the main thread.
 
