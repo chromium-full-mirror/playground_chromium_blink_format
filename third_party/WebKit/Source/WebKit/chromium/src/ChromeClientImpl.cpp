@@ -37,7 +37,7 @@
 #if ENABLE(INPUT_TYPE_COLOR)
 #include "ColorChooser.h"
 #include "ColorChooserClient.h"
-#include "ColorChooserProxy.h"
+#include "ColorChooserUIController.h"
 #endif
 #include "Console.h"
 #include "Cursor.h"
@@ -77,7 +77,6 @@
 #include "WebAccessibilityObject.h"
 #if ENABLE(INPUT_TYPE_COLOR)
 #include "WebColorChooser.h"
-#include "WebColorChooserClientImpl.h"
 #endif
 #include "WebConsoleMessage.h"
 #include "WebCursorInfo.h"
@@ -657,18 +656,16 @@ void ChromeClientImpl::reachedApplicationCacheOriginQuota(SecurityOrigin*,
 #if ENABLE(INPUT_TYPE_COLOR)
 PassOwnPtr<ColorChooser> ChromeClientImpl::createColorChooser(
     ColorChooserClient* chooserClient,
-    const Color& initialColor) {
+    const Color&) {
+  return adoptPtr(new ColorChooserUIController(this, chooserClient));
+}
+PassOwnPtr<WebColorChooser> ChromeClientImpl::createWebColorChooser(
+    WebColorChooserClient* chooserClient,
+    const WebColor& initialColor) {
   WebViewClient* client = m_webView->client();
   if (!client)
     return nullptr;
-  WebColorChooserClientImpl* chooserClientProxy =
-      new WebColorChooserClientImpl(chooserClient);
-  WebColor webColor = static_cast<WebColor>(initialColor.rgb());
-  WebColorChooser* chooser =
-      client->createColorChooser(chooserClientProxy, webColor);
-  if (!chooser)
-    return nullptr;
-  return adoptPtr(new ColorChooserProxy(adoptPtr(chooser)));
+  return adoptPtr(client->createColorChooser(chooserClient, initialColor));
 }
 #endif
 
