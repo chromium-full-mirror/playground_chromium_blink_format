@@ -2042,12 +2042,12 @@ static v8::Handle<v8::Value> classMethodWithClampCallback(
   if (args.Length() < 2)
     return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  unsigned short objArgsShort = 0 EXCEPTION_BLOCK(
-      double, objArgsShortNativeValue, args[0]->NumberValue());
+  unsigned short objArgsShort = 0;
+  EXCEPTION_BLOCK(double, objArgsShortNativeValue, args[0]->NumberValue());
   if (!isnan(objArgsShortNativeValue))
     objArgsShort = clampTo<unsigned short>(objArgsShortNativeValue);
-  unsigned long objArgsLong =
-      0 EXCEPTION_BLOCK(double, objArgsLongNativeValue, args[1]->NumberValue());
+  unsigned long objArgsLong = 0;
+  EXCEPTION_BLOCK(double, objArgsLongNativeValue, args[1]->NumberValue());
   if (!isnan(objArgsLongNativeValue))
     objArgsLong = clampTo<unsigned long>(objArgsLongNativeValue);
   imp->classMethodWithClamp(objArgsShort, objArgsLong);
