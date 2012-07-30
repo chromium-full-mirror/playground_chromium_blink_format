@@ -2435,9 +2435,11 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
       style->setWritingMode(TopToBottomWritingMode);
 
     if (e && e->parentNode() && e->parentNode()->renderer() &&
-        e->parentNode()->renderer()->isFlexibleBox())
+        e->parentNode()->renderer()->isFlexibleBox()) {
+      style->setFloating(NoFloat);
       style->setDisplay(equivalentBlockDisplay(
           style->display(), style->isFloating(), m_checker.strictParsing()));
+    }
   }
 
   // Make sure our z-index value is only applied if the object is positioned.
