@@ -64,18 +64,18 @@ struct StringHash;
 // Declarations of string operations
 
 int charactersToIntStrict(const LChar*, size_t, bool* ok = 0, int base = 10);
-WTF_EXPORT_PRIVATE int charactersToIntStrict(const UChar*,
-                                             size_t,
-                                             bool* ok = 0,
-                                             int base = 10);
+WTF_EXPORT_STRING_API int charactersToIntStrict(const UChar*,
+                                                size_t,
+                                                bool* ok = 0,
+                                                int base = 10);
 unsigned charactersToUIntStrict(const LChar*,
                                 size_t,
                                 bool* ok = 0,
                                 int base = 10);
-WTF_EXPORT_PRIVATE unsigned charactersToUIntStrict(const UChar*,
-                                                   size_t,
-                                                   bool* ok = 0,
-                                                   int base = 10);
+WTF_EXPORT_STRING_API unsigned charactersToUIntStrict(const UChar*,
+                                                      size_t,
+                                                      bool* ok = 0,
+                                                      int base = 10);
 int64_t charactersToInt64Strict(const LChar*,
                                 size_t,
                                 bool* ok = 0,
@@ -104,7 +104,7 @@ intptr_t charactersToIntPtrStrict(const UChar*,
 int charactersToInt(const LChar*,
                     size_t,
                     bool* ok = 0);  // ignores trailing garbage
-WTF_EXPORT_PRIVATE int charactersToInt(
+WTF_EXPORT_STRING_API int charactersToInt(
     const UChar*,
     size_t,
     bool* ok = 0);  // ignores trailing garbage
@@ -139,20 +139,22 @@ intptr_t charactersToIntPtr(const UChar*,
 // trailing garbage.
 // It would be better if these were more consistent with the above functions
 // instead.
-WTF_EXPORT_PRIVATE double charactersToDouble(const LChar*,
-                                             size_t,
-                                             bool* ok = 0);
-WTF_EXPORT_PRIVATE double charactersToDouble(const UChar*,
-                                             size_t,
-                                             bool* ok = 0);
+WTF_EXPORT_STRING_API double charactersToDouble(const LChar*,
+                                                size_t,
+                                                bool* ok = 0);
+WTF_EXPORT_STRING_API double charactersToDouble(const UChar*,
+                                                size_t,
+                                                bool* ok = 0);
 float charactersToFloat(const LChar*, size_t, bool* ok = 0);
-WTF_EXPORT_PRIVATE float charactersToFloat(const UChar*, size_t, bool* ok = 0);
-WTF_EXPORT_PRIVATE float charactersToFloat(const LChar*,
-                                           size_t,
-                                           size_t& parsedLength);
-WTF_EXPORT_PRIVATE float charactersToFloat(const UChar*,
-                                           size_t,
-                                           size_t& parsedLength);
+WTF_EXPORT_STRING_API float charactersToFloat(const UChar*,
+                                              size_t,
+                                              bool* ok = 0);
+WTF_EXPORT_STRING_API float charactersToFloat(const LChar*,
+                                              size_t,
+                                              size_t& parsedLength);
+WTF_EXPORT_STRING_API float charactersToFloat(const UChar*,
+                                              size_t,
+                                              size_t& parsedLength);
 
 enum FloatConversionFlags {
   ShouldRoundSignificantFigures = 1 << 0,
@@ -169,7 +171,7 @@ class String {
   String() {}
 
   // Construct a string with UTF-16 data.
-  WTF_EXPORT_PRIVATE String(const UChar* characters, unsigned length);
+  WTF_EXPORT_STRING_API String(const UChar* characters, unsigned length);
 
   // Construct a string by copying the contents of a vector.  To avoid
   // copying, consider using String::adopt instead.
@@ -177,15 +179,15 @@ class String {
   explicit String(const Vector<UChar, inlineCapacity>&);
 
   // Construct a string with UTF-16 data, from a null-terminated source.
-  WTF_EXPORT_PRIVATE String(const UChar*);
+  WTF_EXPORT_STRING_API String(const UChar*);
 
   // Construct a string with latin1 data.
-  WTF_EXPORT_PRIVATE String(const LChar* characters, unsigned length);
-  WTF_EXPORT_PRIVATE String(const char* characters, unsigned length);
+  WTF_EXPORT_STRING_API String(const LChar* characters, unsigned length);
+  WTF_EXPORT_STRING_API String(const char* characters, unsigned length);
 
   // Construct a string with latin1 data, from a null-terminated source.
-  WTF_EXPORT_PRIVATE String(const LChar* characters);
-  WTF_EXPORT_PRIVATE String(const char* characters);
+  WTF_EXPORT_STRING_API String(const LChar* characters);
+  WTF_EXPORT_STRING_API String(const char* characters);
 
   // Construct a string referencing an existing StringImpl.
   String(StringImpl* impl) : m_impl(impl) {}
@@ -261,9 +263,9 @@ class String {
 
   bool is8Bit() const { return m_impl->is8Bit(); }
 
-  WTF_EXPORT_PRIVATE CString ascii() const;
-  WTF_EXPORT_PRIVATE CString latin1() const;
-  WTF_EXPORT_PRIVATE CString utf8(bool strict = false) const;
+  WTF_EXPORT_STRING_API CString ascii() const;
+  WTF_EXPORT_STRING_API CString latin1() const;
+  WTF_EXPORT_STRING_API CString utf8(bool strict = false) const;
 
   UChar operator[](unsigned index) const {
     if (!m_impl || index >= m_impl->length())
@@ -272,14 +274,14 @@ class String {
   }
 
   static String number(short);
-  WTF_EXPORT_PRIVATE static String number(unsigned short);
-  WTF_EXPORT_PRIVATE static String number(int);
-  WTF_EXPORT_PRIVATE static String number(unsigned);
-  WTF_EXPORT_PRIVATE static String number(long);
-  WTF_EXPORT_PRIVATE static String number(unsigned long);
-  WTF_EXPORT_PRIVATE static String number(long long);
-  WTF_EXPORT_PRIVATE static String number(unsigned long long);
-  WTF_EXPORT_PRIVATE static String number(
+  WTF_EXPORT_STRING_API static String number(unsigned short);
+  WTF_EXPORT_STRING_API static String number(int);
+  WTF_EXPORT_STRING_API static String number(unsigned);
+  WTF_EXPORT_STRING_API static String number(long);
+  WTF_EXPORT_STRING_API static String number(unsigned long);
+  WTF_EXPORT_STRING_API static String number(long long);
+  WTF_EXPORT_STRING_API static String number(unsigned long long);
+  WTF_EXPORT_STRING_API static String number(
       double,
       unsigned = ShouldRoundSignificantFigures | ShouldTruncateTrailingZeros,
       unsigned precision = 6);
@@ -339,9 +341,9 @@ class String {
                          : reverseFindIgnoringCase(str, start);
   }
 
-  WTF_EXPORT_PRIVATE const UChar* charactersWithNullTermination();
+  WTF_EXPORT_STRING_API const UChar* charactersWithNullTermination();
 
-  WTF_EXPORT_PRIVATE UChar32 characterStartingAt(unsigned) const;  // Ditto.
+  WTF_EXPORT_STRING_API UChar32 characterStartingAt(unsigned) const;  // Ditto.
 
   bool contains(UChar c) const { return find(c) != notFound; }
   bool contains(const LChar* str, bool caseSensitive = true) const {
@@ -377,12 +379,12 @@ class String {
                   : !matchLength;
   }
 
-  WTF_EXPORT_PRIVATE void append(const String&);
-  WTF_EXPORT_PRIVATE void append(LChar);
+  WTF_EXPORT_STRING_API void append(const String&);
+  WTF_EXPORT_STRING_API void append(LChar);
   void append(char c) { append(static_cast<LChar>(c)); };
-  WTF_EXPORT_PRIVATE void append(UChar);
-  WTF_EXPORT_PRIVATE void append(const UChar*, unsigned length);
-  WTF_EXPORT_PRIVATE void insert(const String&, unsigned pos);
+  WTF_EXPORT_STRING_API void append(UChar);
+  WTF_EXPORT_STRING_API void append(const UChar*, unsigned length);
+  WTF_EXPORT_STRING_API void insert(const String&, unsigned pos);
   void insert(const UChar*, unsigned length, unsigned pos);
 
   String& replace(UChar a, UChar b) {
@@ -419,36 +421,38 @@ class String {
       m_impl = m_impl->fill(c);
   }
 
-  WTF_EXPORT_PRIVATE void truncate(unsigned len);
-  WTF_EXPORT_PRIVATE void remove(unsigned pos, int len = 1);
+  WTF_EXPORT_STRING_API void truncate(unsigned len);
+  WTF_EXPORT_STRING_API void remove(unsigned pos, int len = 1);
 
-  WTF_EXPORT_PRIVATE String substring(unsigned pos,
-                                      unsigned len = UINT_MAX) const;
+  WTF_EXPORT_STRING_API String substring(unsigned pos,
+                                         unsigned len = UINT_MAX) const;
   String substringSharingImpl(unsigned pos, unsigned len = UINT_MAX) const;
   String left(unsigned len) const { return substring(0, len); }
   String right(unsigned len) const { return substring(length() - len, len); }
 
   // Returns a lowercase/uppercase version of the string
-  WTF_EXPORT_PRIVATE String lower() const;
-  WTF_EXPORT_PRIVATE String upper() const;
+  WTF_EXPORT_STRING_API String lower() const;
+  WTF_EXPORT_STRING_API String upper() const;
 
-  WTF_EXPORT_PRIVATE String stripWhiteSpace() const;
-  WTF_EXPORT_PRIVATE String stripWhiteSpace(IsWhiteSpaceFunctionPtr) const;
-  WTF_EXPORT_PRIVATE String simplifyWhiteSpace() const;
-  WTF_EXPORT_PRIVATE String simplifyWhiteSpace(IsWhiteSpaceFunctionPtr) const;
+  WTF_EXPORT_STRING_API String stripWhiteSpace() const;
+  WTF_EXPORT_STRING_API String stripWhiteSpace(IsWhiteSpaceFunctionPtr) const;
+  WTF_EXPORT_STRING_API String simplifyWhiteSpace() const;
+  WTF_EXPORT_STRING_API String
+      simplifyWhiteSpace(IsWhiteSpaceFunctionPtr) const;
 
-  WTF_EXPORT_PRIVATE String removeCharacters(CharacterMatchFunctionPtr) const;
+  WTF_EXPORT_STRING_API String
+      removeCharacters(CharacterMatchFunctionPtr) const;
   template <bool isSpecialCharacter(UChar)>
   bool isAllSpecialCharacters() const;
 
   // Return the string with case folded for case insensitive comparison.
-  WTF_EXPORT_PRIVATE String foldCase() const;
+  WTF_EXPORT_STRING_API String foldCase() const;
 
 #if !PLATFORM(QT)
-  WTF_EXPORT_PRIVATE static String format(const char*, ...)
+  WTF_EXPORT_STRING_API static String format(const char*, ...)
       WTF_ATTRIBUTE_PRINTF(1, 2);
 #else
-  WTF_EXPORT_PRIVATE static String format(const char*, ...);
+  WTF_EXPORT_STRING_API static String format(const char*, ...);
 #endif
 
   // Returns an uninitialized string. The characters needs to be written
@@ -461,27 +465,30 @@ class String {
     return StringImpl::createUninitialized(length, data);
   }
 
-  WTF_EXPORT_PRIVATE void split(const String& separator,
-                                Vector<String>& result) const;
-  WTF_EXPORT_PRIVATE void split(const String& separator,
-                                bool allowEmptyEntries,
-                                Vector<String>& result) const;
-  WTF_EXPORT_PRIVATE void split(UChar separator, Vector<String>& result) const;
-  WTF_EXPORT_PRIVATE void split(UChar separator,
-                                bool allowEmptyEntries,
-                                Vector<String>& result) const;
+  WTF_EXPORT_STRING_API void split(const String& separator,
+                                   Vector<String>& result) const;
+  WTF_EXPORT_STRING_API void split(const String& separator,
+                                   bool allowEmptyEntries,
+                                   Vector<String>& result) const;
+  WTF_EXPORT_STRING_API void split(UChar separator,
+                                   Vector<String>& result) const;
+  WTF_EXPORT_STRING_API void split(UChar separator,
+                                   bool allowEmptyEntries,
+                                   Vector<String>& result) const;
 
-  WTF_EXPORT_PRIVATE int toIntStrict(bool* ok = 0, int base = 10) const;
-  WTF_EXPORT_PRIVATE unsigned toUIntStrict(bool* ok = 0, int base = 10) const;
-  WTF_EXPORT_PRIVATE int64_t toInt64Strict(bool* ok = 0, int base = 10) const;
+  WTF_EXPORT_STRING_API int toIntStrict(bool* ok = 0, int base = 10) const;
+  WTF_EXPORT_STRING_API unsigned toUIntStrict(bool* ok = 0,
+                                              int base = 10) const;
+  WTF_EXPORT_STRING_API int64_t toInt64Strict(bool* ok = 0,
+                                              int base = 10) const;
   uint64_t toUInt64Strict(bool* ok = 0, int base = 10) const;
   intptr_t toIntPtrStrict(bool* ok = 0, int base = 10) const;
 
-  WTF_EXPORT_PRIVATE int toInt(bool* ok = 0) const;
-  WTF_EXPORT_PRIVATE unsigned toUInt(bool* ok = 0) const;
+  WTF_EXPORT_STRING_API int toInt(bool* ok = 0) const;
+  WTF_EXPORT_STRING_API unsigned toUInt(bool* ok = 0) const;
   int64_t toInt64(bool* ok = 0) const;
-  WTF_EXPORT_PRIVATE uint64_t toUInt64(bool* ok = 0) const;
-  WTF_EXPORT_PRIVATE intptr_t toIntPtr(bool* ok = 0) const;
+  WTF_EXPORT_STRING_API uint64_t toUInt64(bool* ok = 0) const;
+  WTF_EXPORT_STRING_API intptr_t toIntPtr(bool* ok = 0) const;
 
   // FIXME: Like the strict functions above, these give false for "ok" when
   // there is trailing garbage.
@@ -489,12 +496,12 @@ class String {
   // trailing garbage.
   // It would be better if these were more consistent with the above functions
   // instead.
-  WTF_EXPORT_PRIVATE double toDouble(bool* ok = 0) const;
-  WTF_EXPORT_PRIVATE float toFloat(bool* ok = 0) const;
+  WTF_EXPORT_STRING_API double toDouble(bool* ok = 0) const;
+  WTF_EXPORT_STRING_API float toFloat(bool* ok = 0) const;
 
   bool percentage(int& percentage) const;
 
-  WTF_EXPORT_PRIVATE String isolatedCopy() const;
+  WTF_EXPORT_STRING_API String isolatedCopy() const;
 
   // Prevent Strings from being implicitly convertable to bool as it will be
   // ambiguous on any platform that
@@ -542,8 +549,8 @@ class String {
 
   // String::fromUTF8 will return a null string if
   // the input data contains invalid UTF-8 sequences.
-  WTF_EXPORT_PRIVATE static String fromUTF8(const LChar*, size_t);
-  WTF_EXPORT_PRIVATE static String fromUTF8(const LChar*);
+  WTF_EXPORT_STRING_API static String fromUTF8(const LChar*, size_t);
+  WTF_EXPORT_STRING_API static String fromUTF8(const LChar*);
   static String fromUTF8(const char* s, size_t length) {
     return fromUTF8(reinterpret_cast<const LChar*>(s), length);
   };
@@ -553,8 +560,8 @@ class String {
 
   // Tries to convert the passed in string to UTF-8, but will fall back to
   // Latin-1 if the string is not valid UTF-8.
-  WTF_EXPORT_PRIVATE static String fromUTF8WithLatin1Fallback(const LChar*,
-                                                              size_t);
+  WTF_EXPORT_STRING_API static String fromUTF8WithLatin1Fallback(const LChar*,
+                                                                 size_t);
   static String fromUTF8WithLatin1Fallback(const char* s, size_t length) {
     return fromUTF8WithLatin1Fallback(reinterpret_cast<const LChar*>(s),
                                       length);
@@ -585,7 +592,7 @@ class String {
   }
 
 #ifndef NDEBUG
-  WTF_EXPORT_PRIVATE void show() const;
+  WTF_EXPORT_STRING_API void show() const;
 #endif
 
  private:
@@ -742,7 +749,7 @@ inline bool String::containsOnlyASCII() const {
   return charactersAreAllASCII(characters16(), m_impl->length());
 }
 
-WTF_EXPORT_PRIVATE int codePointCompare(const String&, const String&);
+WTF_EXPORT_STRING_API int codePointCompare(const String&, const String&);
 
 inline bool codePointCompareLessThan(const String& a, const String& b) {
   return codePointCompare(a.impl(), b.impl()) < 0;
@@ -798,7 +805,7 @@ template <>
 struct VectorTraits<String> : SimpleClassVectorTraits {};
 
 // Shared global empty string.
-WTF_EXPORT_PRIVATE const String& emptyString();
+WTF_EXPORT_STRING_API const String& emptyString();
 }
 
 using WTF::CString;
