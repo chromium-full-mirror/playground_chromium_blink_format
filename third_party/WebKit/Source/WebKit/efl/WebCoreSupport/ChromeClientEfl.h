@@ -200,6 +200,10 @@ class ChromeClientEfl : public ChromeClient {
   }
   virtual void numWheelEventHandlersChanged(unsigned) {}
 
+#if USE(TILED_BACKING_STORE)
+  virtual void delegatedScrollRequested(const IntPoint& scrollPoint);
+#endif
+
   Evas_Object* m_view;
   KURL m_hoveredLinkURL;
 #if ENABLE(FULLSCREEN_API)

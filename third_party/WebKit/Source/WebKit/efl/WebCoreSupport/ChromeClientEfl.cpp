@@ -616,4 +616,10 @@ void ChromeClientEfl::exitFullScreenForElement(WebCore::Element*) {
   m_fullScreenElement.clear();
 }
 #endif
+
+#if USE(TILED_BACKING_STORE)
+void ChromeClientEfl::delegatedScrollRequested(const IntPoint& point) {
+  notImplemented();
+}
+#endif
 }
