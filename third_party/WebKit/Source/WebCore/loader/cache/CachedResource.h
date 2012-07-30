@@ -127,7 +127,7 @@ class CachedResource {
   bool hasClients() const {
     return !m_clients.isEmpty() || !m_clientsAwaitingCallback.isEmpty();
   }
-  void deleteIfPossible();
+  bool deleteIfPossible();
 
   enum PreloadResult {
     PreloadNotReferenced,
