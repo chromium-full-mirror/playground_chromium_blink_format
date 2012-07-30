@@ -31,6 +31,8 @@
 #include "GraphicsContext3D.h"
 #include "ProgramBinding.h"
 #include "ShaderChromium.h"
+#include <wtf/OwnPtr.h>
+#include <wtf/PassOwnPtr.h>
 
 namespace WebKit {
 class WebGraphicsContext3D;
@@ -70,8 +72,8 @@ class AcceleratedTextureCopier : public TextureCopier {
 
   virtual void copyTexture(unsigned sourceTextureId,
                            unsigned destTextureId,
-                           const IntSize&);
-  virtual void flush();
+                           const IntSize&) OVERRIDE;
+  virtual void flush() OVERRIDE;
 
  protected:
   AcceleratedTextureCopier(WebKit::WebGraphicsContext3D*,
