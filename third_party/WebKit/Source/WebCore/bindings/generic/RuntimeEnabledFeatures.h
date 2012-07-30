@@ -298,6 +298,13 @@ class RuntimeEnabledFeatures {
   static void setShadowDOMEnabled(bool isEnabled) {
     isShadowDOMEnabled = isEnabled;
   }
+
+  static bool authorShadowDOMForAnyElementEnabled() {
+    return isAuthorShadowDOMForAnyElementEnabled;
+  }
+  static void setAuthorShadowDOMForAnyElementEnabled(bool isEnabled) {
+    isAuthorShadowDOMForAnyElementEnabled = isEnabled;
+  }
 #endif
 
 #if ENABLE(STYLE_SCOPED)
@@ -422,6 +429,8 @@ class RuntimeEnabledFeatures {
 
 #if ENABLE(SHADOW_DOM)
   static bool isShadowDOMEnabled;
+
+  static bool isAuthorShadowDOMForAnyElementEnabled;
 #endif
 
 #if ENABLE(STYLE_SCOPED)
