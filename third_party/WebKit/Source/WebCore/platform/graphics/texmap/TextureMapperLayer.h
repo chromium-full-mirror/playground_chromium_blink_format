@@ -129,7 +129,7 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
   }
   void clearBackingStoresRecursive();
 
-  void setScrollPositionDeltaIfNeeded(const IntPoint&);
+  void setScrollPositionDeltaIfNeeded(const FloatSize&);
 
   void setDebugBorder(const Color&, float width);
 
@@ -154,6 +154,9 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
 
   PassRefPtr<BitmapTexture> texture() {
     return m_backingStore ? m_backingStore->texture() : 0;
+  }
+  FloatPoint adjustedPosition() const {
+    return m_state.pos + m_scrollPositionDelta;
   }
   bool isAncestorFixedToViewport() const;
 
@@ -242,7 +245,7 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
   State m_state;
   TextureMapper* m_textureMapper;
   GraphicsLayerAnimations m_animations;
-  IntPoint m_scrollPositionDelta;
+  FloatSize m_scrollPositionDelta;
   bool m_fixedToViewport;
   Color m_debugBorderColor;
   float m_debugBorderWidth;
