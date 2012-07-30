@@ -39,6 +39,8 @@ namespace WebCore {
 
 class AudioBus;
 
+typedef int ExceptionCode;
+
 class AudioBuffer : public RefCounted<AudioBuffer> {
  public:
   static PassRefPtr<AudioBuffer> create(unsigned numberOfChannels,
@@ -58,6 +60,7 @@ class AudioBuffer : public RefCounted<AudioBuffer> {
 
   // Channel data access
   unsigned numberOfChannels() const { return m_channels.size(); }
+  Float32Array* getChannelData(unsigned channelIndex, ExceptionCode&);
   Float32Array* getChannelData(unsigned channelIndex);
   void zero();
 
