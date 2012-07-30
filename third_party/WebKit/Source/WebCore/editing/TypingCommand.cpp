@@ -655,6 +655,8 @@ void TypingCommand::forwardDeleteKeyPressed(TextGranularity granularity,
 
       Position downstreamEnd = endingSelection().end().downstream();
       VisiblePosition visibleEnd = endingSelection().visibleEnd();
+      if (isEmptyTableCell(visibleEnd.deepEquivalent().containerNode()))
+        return;
       if (visibleEnd == endOfParagraph(visibleEnd))
         downstreamEnd = visibleEnd.next(CannotCrossEditingBoundary)
                             .deepEquivalent()
