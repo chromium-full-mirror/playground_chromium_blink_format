@@ -43,9 +43,10 @@
 #include "TransformOperations.h"
 #include "TranslateTransformOperation.h"
 
-#include "cc/CCActiveAnimation.h"
-#include "cc/CCKeyframedAnimationCurve.h"
-
+#include <public/WebAnimation.h>
+#include <public/WebAnimationCurve.h>
+#include <public/WebFloatAnimationCurve.h>
+#include <public/WebTransformAnimationCurve.h>
 #include <public/WebTransformOperations.h>
 #include <public/WebTransformationMatrix.h>
 
@@ -149,13 +150,28 @@ WebTransformOperations toWebTransformOperations(
 }
 
 template <class Value, class Keyframe, class Curve>
-bool appendKeyframe(Curve& curve,
-                    double keyTime,
-                    const Value* value,
-                    const Value* lastValue,
-                    PassOwnPtr<CCTimingFunction> timingFunction,
-                    const FloatSize&) {
-  curve.addKeyframe(Keyframe::create(keyTime, value->value(), timingFunction));
+bool appendKeyframeWithStandardTimingFunction(
+    Curve& curve,
+    double keyTime,
+    const Value* value,
+    const Value* lastValue,
+    WebKit::WebAnimationCurve::TimingFunctionType timingFunctionType,
+    const FloatSize&) {
+  curve.add(Keyframe(keyTime, value->value()), timingFunctionType);
+  return true;
+}
+
+template <class Value, class Keyframe, class Curve>
+bool appendKeyframeWithCustomBezierTimingFunction(Curve& curve,
+                                                  double keyTime,
+                                                  const Value* value,
+                                                  const Value* lastValue,
+                                                  double x1,
+                                                  double y1,
+                                                  double x2,
+                                                  double y2,
+                                                  const FloatSize&) {
+  curve.add(Keyframe(keyTime, value->value()), x1, y1, x2, y2);
   return true;
 }
 
@@ -199,14 +215,14 @@ bool causesRotationOfAtLeast180Degrees(
 }
 
 template <>
-bool appendKeyframe<TransformAnimationValue,
-                    CCTransformKeyframe,
-                    CCKeyframedTransformAnimationCurve>(
-    CCKeyframedTransformAnimationCurve& curve,
+bool appendKeyframeWithStandardTimingFunction<TransformAnimationValue,
+                                              WebTransformKeyframe,
+                                              WebTransformAnimationCurve>(
+    WebTransformAnimationCurve& curve,
     double keyTime,
     const TransformAnimationValue* value,
     const TransformAnimationValue* lastValue,
-    PassOwnPtr<CCTimingFunction> timingFunction,
+    WebKit::WebAnimationCurve::TimingFunctionType timingFunctionType,
     const FloatSize& boxSize) {
   if (causesRotationOfAtLeast180Degrees(value, lastValue))
     return false;
@@ -214,21 +230,45 @@ bool appendKeyframe<TransformAnimationValue,
   WebTransformOperations operations =
       toWebTransformOperations(*value->value(), boxSize);
   if (operations.apply().isInvertible()) {
-    curve.addKeyframe(
-        CCTransformKeyframe::create(keyTime, operations, timingFunction));
+    curve.add(WebTransformKeyframe(keyTime, operations), timingFunctionType);
+    return true;
+  }
+  return false;
+}
+
+template <>
+bool appendKeyframeWithCustomBezierTimingFunction<TransformAnimationValue,
+                                                  WebTransformKeyframe,
+                                                  WebTransformAnimationCurve>(
+    WebTransformAnimationCurve& curve,
+    double keyTime,
+    const TransformAnimationValue* value,
+    const TransformAnimationValue* lastValue,
+    double x1,
+    double y1,
+    double x2,
+    double y2,
+    const FloatSize& boxSize) {
+  if (causesRotationOfAtLeast180Degrees(value, lastValue))
+    return false;
+
+  WebTransformOperations operations =
+      toWebTransformOperations(*value->value(), boxSize);
+  if (operations.apply().isInvertible()) {
+    curve.add(WebTransformKeyframe(keyTime, operations), x1, y1, x2, y2);
     return true;
   }
   return false;
 }
 
 template <class Value, class Keyframe, class Curve>
-PassOwnPtr<CCActiveAnimation> createActiveAnimation(
+PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
     const KeyframeValueList& valueList,
     const Animation* animation,
     size_t animationId,
     size_t groupId,
     double timeOffset,
-    CCActiveAnimation::TargetProperty targetProperty,
+    WebKit::WebAnimation::TargetProperty targetProperty,
     const FloatSize& boxSize) {
   bool alternate = false;
   bool reverse = false;
@@ -242,12 +282,10 @@ PassOwnPtr<CCActiveAnimation> createActiveAnimation(
       reverse = true;
   }
 
-  OwnPtr<Curve> curve = Curve::create();
-  Vector<Keyframe> keyframes;
+  Curve curve;
 
   for (size_t i = 0; i < valueList.size(); i++) {
     size_t index = reverse ? valueList.size() - i - 1 : i;
-
     const Value* originalValue = static_cast<const Value*>(valueList.at(index));
     const Value* lastOriginalValue = 0;
     if (valueList.size() > 1 &&
@@ -255,7 +293,6 @@ PassOwnPtr<CCActiveAnimation> createActiveAnimation(
       lastOriginalValue = static_cast<const Value*>(
           valueList.at(reverse ? index + 1 : index - 1));
 
-    OwnPtr<CCTimingFunction> timingFunction;
     const TimingFunction* originalTimingFunction =
         originalValue->timingFunction();
 
@@ -265,28 +302,37 @@ PassOwnPtr<CCActiveAnimation> createActiveAnimation(
     if (!originalTimingFunction && animation->isTimingFunctionSet())
       originalTimingFunction = animation->timingFunction().get();
 
+    // Ease is the default timing function.
+    WebKit::WebAnimationCurve::TimingFunctionType timingFunctionType =
+        WebKit::WebAnimationCurve::TimingFunctionTypeEase;
+
+    bool isUsingCustomBezierTimingFunction = false;
+    double x1 = 0;
+    double y1 = 0;
+    double x2 = 1;
+    double y2 = 1;
+
     if (originalTimingFunction) {
       switch (originalTimingFunction->type()) {
         case TimingFunction::StepsFunction:
           // FIXME: add support for steps timing function.
           return nullptr;
         case TimingFunction::LinearFunction:
-          // Don't set the timing function. Keyframes are interpolated linearly
-          // if there is no timing function.
+          timingFunctionType =
+              WebKit::WebAnimationCurve::TimingFunctionTypeLinear;
           break;
         case TimingFunction::CubicBezierFunction:
           const CubicBezierTimingFunction* originalBezierTimingFunction =
               static_cast<const CubicBezierTimingFunction*>(
                   originalTimingFunction);
-          timingFunction = CCCubicBezierTimingFunction::create(
-              originalBezierTimingFunction->x1(),
-              originalBezierTimingFunction->y1(),
-              originalBezierTimingFunction->x2(),
-              originalBezierTimingFunction->y2());
+          isUsingCustomBezierTimingFunction = true;
+          x1 = originalBezierTimingFunction->x1();
+          y1 = originalBezierTimingFunction->y1();
+          x2 = originalBezierTimingFunction->x2();
+          y2 = originalBezierTimingFunction->y2();
           break;
       }  // switch
-    } else
-      timingFunction = CCEaseTimingFunction::create();
+    }
 
     double duration =
         (animation && animation->isDurationSet()) ? animation->duration() : 1;
@@ -295,30 +341,29 @@ PassOwnPtr<CCActiveAnimation> createActiveAnimation(
     if (reverse)
       keyTime = duration - keyTime;
 
-    bool addedKeyframe = appendKeyframe<Value, Keyframe, Curve>(
-        *curve, keyTime, originalValue, lastOriginalValue,
-        timingFunction.release(), boxSize);
+    bool addedKeyframe = false;
+    if (isUsingCustomBezierTimingFunction)
+      addedKeyframe =
+          appendKeyframeWithCustomBezierTimingFunction<Value, Keyframe, Curve>(
+              curve, keyTime, originalValue, lastOriginalValue, x1, y1, x2, y2,
+              boxSize);
+    else
+      addedKeyframe =
+          appendKeyframeWithStandardTimingFunction<Value, Keyframe, Curve>(
+              curve, keyTime, originalValue, lastOriginalValue,
+              timingFunctionType, boxSize);
     if (!addedKeyframe)
       return nullptr;
   }
 
-  OwnPtr<CCActiveAnimation> anim = CCActiveAnimation::create(
-      curve.release(), animationId, groupId, targetProperty);
+  OwnPtr<WebKit::WebAnimation> anim(adoptPtr(
+      new WebKit::WebAnimation(curve, animationId, groupId, targetProperty)));
 
-  ASSERT(anim.get());
-
-  if (anim.get()) {
-    int iterations = (animation && animation->isIterationCountSet())
-                         ? animation->iterationCount()
-                         : 1;
-    anim->setIterations(iterations);
-    anim->setAlternatesDirection(alternate);
-  }
-
-  // In order to avoid skew, the main thread animation cannot tick until it has
-  // received the start time of
-  // the corresponding impl thread animation.
-  anim->setNeedsSynchronizedStartTime(true);
+  int iterations = (animation && animation->isIterationCountSet())
+                       ? animation->iterationCount()
+                       : 1;
+  anim->setIterations(iterations);
+  anim->setAlternatesDirection(alternate);
 
   // If timeOffset > 0, then the animation has started in the past.
   anim->setTimeOffset(timeOffset);
@@ -326,7 +371,7 @@ PassOwnPtr<CCActiveAnimation> createActiveAnimation(
   return anim.release();
 }
 
-PassOwnPtr<CCActiveAnimation> createActiveAnimation(
+PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
     const KeyframeValueList& values,
     const Animation* animation,
     size_t animationId,
@@ -334,16 +379,16 @@ PassOwnPtr<CCActiveAnimation> createActiveAnimation(
     double timeOffset,
     const FloatSize& boxSize) {
   if (values.property() == AnimatedPropertyWebkitTransform)
-    return createActiveAnimation<TransformAnimationValue, CCTransformKeyframe,
-                                 CCKeyframedTransformAnimationCurve>(
+    return createWebAnimation<TransformAnimationValue, WebTransformKeyframe,
+                              WebTransformAnimationCurve>(
         values, animation, animationId, groupId, timeOffset,
-        CCActiveAnimation::Transform, FloatSize(boxSize));
+        WebKit::WebAnimation::TargetPropertyTransform, FloatSize(boxSize));
 
   if (values.property() == AnimatedPropertyOpacity)
-    return createActiveAnimation<FloatAnimationValue, CCFloatKeyframe,
-                                 CCKeyframedFloatAnimationCurve>(
+    return createWebAnimation<FloatAnimationValue, WebFloatKeyframe,
+                              WebFloatAnimationCurve>(
         values, animation, animationId, groupId, timeOffset,
-        CCActiveAnimation::Opacity, FloatSize());
+        WebKit::WebAnimation::TargetPropertyOpacity, FloatSize());
 
   return nullptr;
 }

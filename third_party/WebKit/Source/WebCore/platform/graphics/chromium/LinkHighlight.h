@@ -28,7 +28,7 @@
 
 #include "ContentLayerChromium.h"
 #include "Path.h"
-#include "cc/CCLayerAnimationDelegate.h"
+#include <public/WebAnimationDelegate.h>
 #include <wtf/RefPtr.h>
 
 #if USE(ACCELERATED_COMPOSITING)
@@ -39,7 +39,7 @@ class GraphicsLayerChromium;
 
 class LinkHighlight : public RefCounted<LinkHighlight>,
                       public ContentLayerDelegate,
-                      public CCLayerAnimationDelegate {
+                      public WebKit::WebAnimationDelegate {
  public:
   static PassRefPtr<LinkHighlight> create(GraphicsLayerChromium* parent,
                                           const Path&,
@@ -54,7 +54,7 @@ class LinkHighlight : public RefCounted<LinkHighlight>,
                              const IntRect& clipRect,
                              FloatRect& opaque) OVERRIDE;
 
-  // CCLayerAnimationDelegate implementation.
+  // WebAnimationDelegate implementation.
   virtual void notifyAnimationStarted(double time) OVERRIDE;
   virtual void notifyAnimationFinished(double time) OVERRIDE;
 

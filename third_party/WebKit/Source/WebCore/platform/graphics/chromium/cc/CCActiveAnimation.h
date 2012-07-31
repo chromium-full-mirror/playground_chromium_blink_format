@@ -62,7 +62,7 @@ class CCActiveAnimation {
   // completion, but
   // an Aborted animation was not.
   enum RunState {
-    WaitingForNextTick = 1,
+    WaitingForNextTick = 0,
     WaitingForTargetAvailability,
     WaitingForStartTime,
     WaitingForDeletion,
@@ -72,7 +72,7 @@ class CCActiveAnimation {
     Aborted
   };
 
-  enum TargetProperty { Transform = 1, Opacity };
+  enum TargetProperty { Transform = 0, Opacity };
 
   static PassOwnPtr<CCActiveAnimation> create(PassOwnPtr<CCAnimationCurve>,
                                               int animationId,

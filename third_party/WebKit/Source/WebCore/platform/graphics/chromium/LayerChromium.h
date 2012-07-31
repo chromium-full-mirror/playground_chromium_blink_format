@@ -51,9 +51,14 @@
 #include <wtf/text/StringHash.h>
 #include <wtf/text/WTFString.h>
 
+namespace WebKit {
+class WebAnimationDelegate;
+}
+
 namespace WebCore {
 
 class CCActiveAnimation;
+struct CCAnimationEvent;
 class CCLayerAnimationDelegate;
 class CCLayerImpl;
 class CCLayerTreeHost;
@@ -344,7 +349,7 @@ class LayerChromium : public RefCounted<LayerChromium>,
   PassOwnPtr<CCLayerAnimationController> releaseLayerAnimationController();
 
   void setLayerAnimationDelegate(
-      CCLayerAnimationDelegate* layerAnimationDelegate) {
+      WebKit::WebAnimationDelegate* layerAnimationDelegate) {
     m_layerAnimationDelegate = layerAnimationDelegate;
   }
 
@@ -475,7 +480,7 @@ class LayerChromium : public RefCounted<LayerChromium>,
   IntRect m_drawableContentRect;
   float m_contentsScale;
 
-  CCLayerAnimationDelegate* m_layerAnimationDelegate;
+  WebKit::WebAnimationDelegate* m_layerAnimationDelegate;
   LayerChromiumScrollDelegate* m_layerScrollDelegate;
 };
 

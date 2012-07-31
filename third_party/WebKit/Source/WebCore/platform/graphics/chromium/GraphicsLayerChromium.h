@@ -36,8 +36,8 @@
 #include "GraphicsContext.h"
 #include "GraphicsLayer.h"
 #include "OpaqueRectTrackingContentLayerDelegate.h"
-#include "cc/CCLayerAnimationDelegate.h"
 
+#include <public/WebAnimationDelegate.h>
 #include <public/WebContentLayer.h>
 #include <public/WebLayer.h>
 #include <wtf/HashMap.h>
@@ -50,7 +50,7 @@ class Path;
 
 class GraphicsLayerChromium : public GraphicsLayer,
                               public GraphicsContextPainter,
-                              public CCLayerAnimationDelegate {
+                              public WebKit::WebAnimationDelegate {
  public:
   GraphicsLayerChromium(GraphicsLayerClient*);
   virtual ~GraphicsLayerChromium();
@@ -127,9 +127,9 @@ class GraphicsLayerChromium : public GraphicsLayer,
   // GraphicsContextPainter implementation.
   virtual void paint(GraphicsContext&, const IntRect& clip) OVERRIDE;
 
-  // CCLayerAnimationDelegate implementation.
-  virtual void notifyAnimationStarted(double startTime);
-  virtual void notifyAnimationFinished(double finishTime);
+  // WebAnimationDelegate implementation.
+  virtual void notifyAnimationStarted(double startTime) OVERRIDE;
+  virtual void notifyAnimationFinished(double finishTime) OVERRIDE;
 
   // Exposed for tests.
   WebKit::WebLayer contentsLayer() const { return m_contentsLayer; }
