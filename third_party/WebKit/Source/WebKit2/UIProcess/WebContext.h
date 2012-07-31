@@ -143,10 +143,10 @@ class WebContext : public APIObject, private CoreIPC::Connection::QueueClient {
   void addVisitedLink(const String&);
   void addVisitedLinkHash(WebCore::LinkHash);
 
-  void didReceiveMessage(CoreIPC::Connection*,
+  void didReceiveMessage(WebProcessProxy*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
-  void didReceiveSyncMessage(CoreIPC::Connection*,
+  void didReceiveSyncMessage(WebProcessProxy*,
                              CoreIPC::MessageID,
                              CoreIPC::ArgumentDecoder*,
                              OwnPtr<CoreIPC::ArgumentEncoder>&);

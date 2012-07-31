@@ -82,12 +82,13 @@ class WebContextUserMessageDecoder
  public:
   typedef UserMessageDecoder<WebContextUserMessageDecoder> Base;
 
-  WebContextUserMessageDecoder(RefPtr<APIObject>& root, WebContext* context)
-      : Base(root), m_context(context) {}
+  WebContextUserMessageDecoder(RefPtr<APIObject>& root,
+                               WebProcessProxy* process)
+      : Base(root), m_process(process) {}
 
   WebContextUserMessageDecoder(WebContextUserMessageDecoder& userMessageDecoder,
                                RefPtr<APIObject>& root)
-      : Base(root), m_context(userMessageDecoder.m_context) {}
+      : Base(root), m_process(userMessageDecoder.m_process) {}
 
   static bool decode(CoreIPC::ArgumentDecoder* decoder,
                      WebContextUserMessageDecoder& coder) {
@@ -103,14 +104,14 @@ class WebContextUserMessageDecoder
         uint64_t pageID;
         if (!decoder->decode(pageID))
           return false;
-        coder.m_root = coder.m_context->process()->webPage(pageID);
+        coder.m_root = coder.m_process->webPage(pageID);
         break;
       }
       case APIObject::TypeBundleFrame: {
         uint64_t frameID;
         if (!decoder->decode(frameID))
           return false;
-        coder.m_root = coder.m_context->process()->webFrame(frameID);
+        coder.m_root = coder.m_process->webFrame(frameID);
         break;
       }
       case APIObject::TypeBundlePageGroup: {
@@ -128,7 +129,7 @@ class WebContextUserMessageDecoder
   }
 
  private:
-  WebContext* m_context;
+  WebProcessProxy* m_process;
 };
 
 }  // namespace WebKit
