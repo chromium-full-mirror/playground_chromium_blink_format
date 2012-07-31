@@ -204,8 +204,12 @@ bool SliderThumbElement::isEnabledFormControl() const {
   return hostInput()->isEnabledFormControl();
 }
 
-bool SliderThumbElement::isReadOnlyFormControl() const {
-  return hostInput()->isReadOnlyFormControl();
+bool SliderThumbElement::shouldMatchReadOnlySelector() const {
+  return hostInput()->shouldMatchReadOnlySelector();
+}
+
+bool SliderThumbElement::shouldMatchReadWriteSelector() const {
+  return hostInput()->shouldMatchReadWriteSelector();
 }
 
 Node* SliderThumbElement::focusDelegate() {
@@ -326,8 +330,8 @@ void SliderThumbElement::defaultEventHandler(Event* event) {
 
 bool SliderThumbElement::willRespondToMouseMoveEvents() {
   const HTMLInputElement* input = hostInput();
-  if (input && !input->isReadOnlyFormControl() &&
-      input->isEnabledFormControl() && m_inDragMode)
+  if (input && !input->readOnly() && input->isEnabledFormControl() &&
+      m_inDragMode)
     return true;
 
   return HTMLDivElement::willRespondToMouseMoveEvents();
@@ -335,7 +339,7 @@ bool SliderThumbElement::willRespondToMouseMoveEvents() {
 
 bool SliderThumbElement::willRespondToMouseClickEvents() {
   const HTMLInputElement* input = hostInput();
-  if (input && !input->isReadOnlyFormControl() && input->isEnabledFormControl())
+  if (input && !input->readOnly() && input->isEnabledFormControl())
     return true;
 
   return HTMLDivElement::willRespondToMouseClickEvents();

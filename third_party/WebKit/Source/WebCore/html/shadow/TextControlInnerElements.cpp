@@ -238,7 +238,7 @@ void SearchFieldCancelButtonElement::defaultEventHandler(Event* event) {
 
 bool SearchFieldCancelButtonElement::willRespondToMouseClickEvents() {
   const HTMLInputElement* input = static_cast<HTMLInputElement*>(shadowHost());
-  if (!input->disabled() && !input->isReadOnlyFormControl())
+  if (!input->disabled() && !input->readOnly())
     return true;
 
   return HTMLDivElement::willRespondToMouseClickEvents();
@@ -342,7 +342,7 @@ void SpinButtonElement::defaultEventHandler(Event* event) {
 
 bool SpinButtonElement::willRespondToMouseMoveEvents() {
   const HTMLInputElement* input = static_cast<HTMLInputElement*>(shadowHost());
-  if (renderBox() && !input->disabled() && !input->isReadOnlyFormControl())
+  if (renderBox() && !input->disabled() && !input->readOnly())
     return true;
 
   return HTMLDivElement::willRespondToMouseMoveEvents();
@@ -350,7 +350,7 @@ bool SpinButtonElement::willRespondToMouseMoveEvents() {
 
 bool SpinButtonElement::willRespondToMouseClickEvents() {
   const HTMLInputElement* input = static_cast<HTMLInputElement*>(shadowHost());
-  if (renderBox() && !input->disabled() && !input->isReadOnlyFormControl())
+  if (renderBox() && !input->disabled() && !input->readOnly())
     return true;
 
   return HTMLDivElement::willRespondToMouseClickEvents();
@@ -374,6 +374,14 @@ void SpinButtonElement::releaseCapture() {
       m_capturing = false;
     }
   }
+}
+
+bool SpinButtonElement::shouldMatchReadOnlySelector() const {
+  return shadowHost()->shouldMatchReadOnlySelector();
+}
+
+bool SpinButtonElement::shouldMatchReadWriteSelector() const {
+  return shadowHost()->shouldMatchReadWriteSelector();
 }
 
 void SpinButtonElement::startRepeatingTimer() {
@@ -503,7 +511,7 @@ void InputFieldSpeechButtonElement::defaultEventHandler(Event* event) {
 
 bool InputFieldSpeechButtonElement::willRespondToMouseClickEvents() {
   const HTMLInputElement* input = static_cast<HTMLInputElement*>(shadowHost());
-  if (!input->disabled() && !input->isReadOnlyFormControl())
+  if (!input->disabled() && !input->readOnly())
     return true;
 
   return HTMLDivElement::willRespondToMouseClickEvents();

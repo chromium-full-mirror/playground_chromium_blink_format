@@ -127,9 +127,8 @@ class SpinButtonElement : public HTMLDivElement {
   virtual bool isEnabledFormControl() const {
     return shadowHost()->isEnabledFormControl();
   }
-  virtual bool isReadOnlyFormControl() const {
-    return shadowHost()->isReadOnlyFormControl();
-  }
+  virtual bool shouldMatchReadOnlySelector() const OVERRIDE;
+  virtual bool shouldMatchReadWriteSelector() const OVERRIDE;
   virtual void defaultEventHandler(Event*);
   void doStepAction(int);
   void startRepeatingTimer();
