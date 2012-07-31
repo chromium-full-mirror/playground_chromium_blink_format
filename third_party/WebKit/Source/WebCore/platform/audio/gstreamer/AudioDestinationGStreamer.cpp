@@ -37,10 +37,9 @@ namespace WebCore {
 // needs to handle this number of frames per cycle as well.
 const unsigned framesToPull = 128;
 
-PassOwnPtr<AudioDestination> AudioDestination::create(
-    AudioSourceProvider& provider,
-    float sampleRate) {
-  return adoptPtr(new AudioDestinationGStreamer(provider, sampleRate));
+PassOwnPtr<AudioDestination> AudioDestination::create(AudioIOCallback& callback,
+                                                      float sampleRate) {
+  return adoptPtr(new AudioDestinationGStreamer(callback, sampleRate));
 }
 
 float AudioDestination::hardwareSampleRate() {
@@ -54,10 +53,9 @@ static void onGStreamerWavparsePadAddedCallback(
   destination->finishBuildingPipelineAfterWavParserPadReady(pad);
 }
 
-AudioDestinationGStreamer::AudioDestinationGStreamer(
-    AudioSourceProvider& provider,
-    float sampleRate)
-    : m_provider(provider),
+AudioDestinationGStreamer::AudioDestinationGStreamer(AudioIOCallback& callback,
+                                                     float sampleRate)
+    : m_callback(callback),
       m_renderBus(2, framesToPull, true),
       m_sampleRate(sampleRate),
       m_isPlaying(false) {
@@ -65,7 +63,7 @@ AudioDestinationGStreamer::AudioDestinationGStreamer(
 
   GstElement* webkitAudioSrc = reinterpret_cast<GstElement*>(g_object_new(
       WEBKIT_TYPE_WEB_AUDIO_SRC, "rate", sampleRate, "bus", &m_renderBus,
-      "provider", &m_provider, "frames", framesToPull, NULL));
+      "provider", &m_callback, "frames", framesToPull, NULL));
 
   GstElement* wavParser = gst_element_factory_make("wavparse", 0);
 
