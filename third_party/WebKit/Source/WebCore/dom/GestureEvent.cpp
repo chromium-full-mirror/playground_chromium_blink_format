@@ -102,8 +102,8 @@ void GestureEvent::initGestureEvent(const AtomicString& type,
 }
 
 const AtomicString& GestureEvent::interfaceName() const {
-  DEFINE_STATIC_LOCAL(AtomicString, interface, ("TBDInterface"));
-  return interface;
+  DEFINE_STATIC_LOCAL(AtomicString, name, ("TBDInterface"));
+  return name;
 }
 
 GestureEvent::GestureEvent() : m_deltaX(0), m_deltaY(0) {}
