@@ -30,35 +30,34 @@
 @class PDFDocument;
 
 namespace WebKit {
-class WebFrameProxy;
+    class WebFrameProxy;
 }
 
 @interface WKPrintingView : NSView {
- @public
-  NSPrintOperation*
-      _printOperation;  // WKPrintingView is owned by the operation.
-  RetainPtr<NSView> _wkView;
+@public
+    NSPrintOperation *_printOperation; // WKPrintingView is owned by the operation.
+    RetainPtr<NSView> _wkView;
 
-  RefPtr<WebKit::WebFrameProxy> _webFrame;
-  Vector<WebCore::IntRect> _printingPageRects;
-  double _totalScaleFactorForPrinting;
-  HashMap<WebCore::IntRect, Vector<uint8_t>> _pagePreviews;
+    RefPtr<WebKit::WebFrameProxy> _webFrame;
+    Vector<WebCore::IntRect> _printingPageRects;
+    double _totalScaleFactorForPrinting;
+    HashMap<WebCore::IntRect, Vector<uint8_t> > _pagePreviews;
 
-  Vector<uint8_t> _printedPagesData;
-  RetainPtr<PDFDocument> _printedPagesPDFDocument;
+    Vector<uint8_t> _printedPagesData;
+    RetainPtr<PDFDocument> _printedPagesPDFDocument;
 
-  uint64_t _expectedComputedPagesCallback;
-  HashMap<uint64_t, WebCore::IntRect> _expectedPreviewCallbacks;
-  uint64_t _latestExpectedPreviewCallback;
-  uint64_t _expectedPrintCallback;
+    uint64_t _expectedComputedPagesCallback;
+    HashMap<uint64_t, WebCore::IntRect> _expectedPreviewCallbacks;
+    uint64_t _latestExpectedPreviewCallback;
+    uint64_t _expectedPrintCallback;
 
-  BOOL _isPrintingFromSecondaryThread;
-  Mutex _printingCallbackMutex;
-  ThreadCondition _printingCallbackCondition;
+    BOOL _isPrintingFromSecondaryThread;
+    Mutex _printingCallbackMutex;
+    ThreadCondition _printingCallbackCondition;
 
-  NSTimer* _autodisplayResumeTimer;
+    NSTimer *_autodisplayResumeTimer;
 }
 
-- (id)initWithFrameProxy:(WebKit::WebFrameProxy*)frame view:(NSView*)wkView;
+- (id)initWithFrameProxy:(WebKit::WebFrameProxy*)frame view:(NSView *)wkView;
 
 @end

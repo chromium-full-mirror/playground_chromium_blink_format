@@ -31,29 +31,30 @@
 
 WK_EXPORT
 @interface WKBrowsingContextController : NSObject {
- @private
-  WKBrowsingContextControllerData* _data;
+@private
+    WKBrowsingContextControllerData *_data;
 }
 
 #pragma mark Delegates
 
 @property(assign) id<WKBrowsingContextLoadDelegate> loadDelegate;
 
+
 #pragma mark Loading
 
 /* Load a request. This is only valid for requests of non-file: URLs. Passing a
    file: URL will throw an exception. */
-- (void)loadRequest:(NSURLRequest*)request;
+- (void)loadRequest:(NSURLRequest *)request;
 
 /* Load a file: URL. Opens the sandbox only for files within allowedDirectory.
     - Passing a non-file: URL to either parameter will yeild an exception.
     - Passing nil as the allowedDirectory will open the entire file-system for
-      reading.
+      reading. 
 */
-- (void)loadFileURL:(NSURL*)URL restrictToFilesWithin:(NSURL*)allowedDirectory;
+- (void)loadFileURL:(NSURL *)URL restrictToFilesWithin:(NSURL *)allowedDirectory;
 
 /* Load a page using the passed in string as its contents. */
-- (void)loadHTMLString:(NSString*)HTMLString baseURL:(NSURL*)baseURL;
+- (void)loadHTMLString:(NSString *)HTMLString baseURL:(NSURL *)baseURL;
 
 /* Stops the load associated with the active URL. */
 - (void)stopLoading;
@@ -63,6 +64,7 @@ WK_EXPORT
 
 /* Reload the currently active URL, bypassing caches. */
 - (void)reloadFromOrigin;
+
 
 #pragma mark Back/Forward
 
@@ -78,23 +80,24 @@ WK_EXPORT
 /* Whether there is a previous page in the back/forward list. */
 @property(readonly) BOOL canGoBack;
 
+
 #pragma mark Active Load Introspection
 
-/* URL for the active load. This is the URL that should be shown in user
- * interface. */
-@property(readonly) NSURL* activeURL;
+/* URL for the active load. This is the URL that should be shown in user interface. */
+@property(readonly) NSURL *activeURL;
 
-/* URL for a request that has been sent, but no response has been recieved yet.
- */
-@property(readonly) NSURL* provisionalURL;
+/* URL for a request that has been sent, but no response has been recieved yet. */
+@property(readonly) NSURL *provisionalURL;
 
 /* URL for a request that has been recieved, and is now being used. */
-@property(readonly) NSURL* committedURL;
+@property(readonly) NSURL *committedURL;
+
 
 #pragma mark Active Document Introspection
 
 /* Title of the document associated with the active load. */
-@property(readonly) NSString* title;
+@property(readonly) NSString *title;
+
 
 #pragma mark Zoom
 

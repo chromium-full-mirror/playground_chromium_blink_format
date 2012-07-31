@@ -37,7 +37,7 @@
 @class WKPDFView;
 
 namespace CoreIPC {
-class DataReference;
+    class DataReference;
 }
 
 namespace WebKit {
@@ -45,56 +45,54 @@ namespace WebKit {
 class WebPageProxy;
 
 class PDFViewController {
-  WTF_MAKE_NONCOPYABLE(PDFViewController);
+    WTF_MAKE_NONCOPYABLE(PDFViewController);
 
- public:
-  static PassOwnPtr<PDFViewController> create(WKView*);
-  ~PDFViewController();
+public:
+    static PassOwnPtr<PDFViewController> create(WKView *);
+    ~PDFViewController();
 
-  WKView* wkView() const { return m_wkView; }
-  WebPageProxy* page() const;
-  NSView* pdfView() const;
+    WKView* wkView() const { return m_wkView; }
+    WebPageProxy* page() const;
+    NSView* pdfView() const;
+    
+    void setPDFDocumentData(const String& mimeType, const String& suggestedFilename, const CoreIPC::DataReference&);
 
-  void setPDFDocumentData(const String& mimeType,
-                          const String& suggestedFilename,
-                          const CoreIPC::DataReference&);
+    double zoomFactor() const;
+    void setZoomFactor(double);
 
-  double zoomFactor() const;
-  void setZoomFactor(double);
+    static Class pdfPreviewViewClass();
 
-  static Class pdfPreviewViewClass();
+    bool forwardScrollWheelEvent(NSEvent *);
 
-  bool forwardScrollWheelEvent(NSEvent*);
+    NSPrintOperation *makePrintOperation(NSPrintInfo *);
+    void openPDFInFinder();
+    void savePDFToDownloadsFolder();
+    void linkClicked(const String& url);
+    void print();
 
-  NSPrintOperation* makePrintOperation(NSPrintInfo*);
-  void openPDFInFinder();
-  void savePDFToDownloadsFolder();
-  void linkClicked(const String& url);
-  void print();
+    void findString(const String&, FindOptions, unsigned maxMatchCount);
+    void countStringMatches(const String&, FindOptions, unsigned maxMatchCount);
 
-  void findString(const String&, FindOptions, unsigned maxMatchCount);
-  void countStringMatches(const String&, FindOptions, unsigned maxMatchCount);
+private:
+    explicit PDFViewController(WKView *wkView);
 
- private:
-  explicit PDFViewController(WKView* wkView);
+    static Class pdfDocumentClass();
+    static NSBundle* pdfKitBundle();
 
-  static Class pdfDocumentClass();
-  static NSBundle* pdfKitBundle();
+    NSString *pathToPDFOnDisk();
 
-  NSString* pathToPDFOnDisk();
+    WKView* m_wkView;
 
-  WKView* m_wkView;
+    RetainPtr<WKPDFView> m_wkPDFView;
+    PDFView* m_pdfView;
 
-  RetainPtr<WKPDFView> m_wkPDFView;
-  PDFView* m_pdfView;
+    RetainPtr<NSString> m_suggestedFilename;
+    RetainPtr<CFDataRef> m_pdfData;
 
-  RetainPtr<NSString> m_suggestedFilename;
-  RetainPtr<CFDataRef> m_pdfData;
-
-  RetainPtr<NSString> m_pathToPDFOnDisk;
-  bool m_hasWrittenPDFToDisk;
+    RetainPtr<NSString> m_pathToPDFOnDisk;
+    bool m_hasWrittenPDFToDisk;
 };
 
-}  // namespace WebKit
+} // namespace WebKit
 
-#endif  // PDFViewController_h
+#endif // PDFViewController_h

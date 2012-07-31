@@ -31,19 +31,15 @@
 
 @property(readonly) WKPageRef pageRef;
 
-- (id)initWithFrame:(NSRect)frame
-         contextRef:(WKContextRef)contextRef
-       pageGroupRef:(WKPageGroupRef)pageGroupRef;
+- (id)initWithFrame:(NSRect)frame contextRef:(WKContextRef)contextRef pageGroupRef:(WKPageGroupRef)pageGroupRef;
 
-- (NSPrintOperation*)printOperationWithPrintInfo:(NSPrintInfo*)printInfo
-                                        forFrame:(WKFrameRef)frameRef;
+- (NSPrintOperation *)printOperationWithPrintInfo:(NSPrintInfo *)printInfo forFrame:(WKFrameRef)frameRef;
 - (BOOL)canChangeFrameLayout:(WKFrameRef)frameRef;
 
 - (void)setFrame:(NSRect)rect andScrollBy:(NSSize)offset;
 
 // Stops updating the size of the page as the WKView frame size updates.
-// This should always be followed by enableFrameSizeUpdates. Calls can be
-// nested.
+// This should always be followed by enableFrameSizeUpdates. Calls can be nested.
 - (void)disableFrameSizeUpdates;
 // Immediately updates the size of the page to match WKView's frame size
 // and allows subsequent updates as the frame size is set. Calls can be nested.

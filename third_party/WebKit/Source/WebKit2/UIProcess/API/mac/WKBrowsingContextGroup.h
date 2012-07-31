@@ -30,11 +30,12 @@
 
 WK_EXPORT
 @interface WKBrowsingContextGroup : NSObject {
- @private
-  WKBrowsingContextGroupData* _data;
+@private
+    WKBrowsingContextGroupData *_data;
 }
 
-- (id)initWithIdentifier:(NSString*)identifier;
+- (id)initWithIdentifier:(NSString *)identifier;
+
 
 /* Settings */
 

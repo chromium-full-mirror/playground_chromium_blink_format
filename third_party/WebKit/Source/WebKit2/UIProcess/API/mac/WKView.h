@@ -32,17 +32,15 @@
 @class WKViewData;
 
 WK_EXPORT
-@interface WKView : NSView<NSTextInputClient> {
- @private
-  WKViewData* _data;
-  unsigned _unused;
+@interface WKView : NSView <NSTextInputClient> {
+@private
+    WKViewData *_data;
+    unsigned _unused;
 }
 
-- (id)initWithFrame:(NSRect)frame
-            processGroup:(WKProcessGroup*)processGroup
-    browsingContextGroup:(WKBrowsingContextGroup*)browsingContextGroup;
+- (id)initWithFrame:(NSRect)frame processGroup:(WKProcessGroup *)processGroup browsingContextGroup:(WKBrowsingContextGroup *)browsingContextGroup;
 
-@property(readonly) WKBrowsingContextController* browsingContextController;
+@property(readonly) WKBrowsingContextController *browsingContextController;
 
 @property BOOL drawsBackground;
 @property BOOL drawsTransparentBackground;

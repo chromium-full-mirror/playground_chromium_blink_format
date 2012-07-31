@@ -26,19 +26,18 @@
 #import <WebKit2/WKBrowsingContextController.h>
 
 enum {
-  WKPaginationModeUnpaginated,
-  WKPaginationModeLeftToRight,
-  WKPaginationModeRightToLeft,
-  WKPaginationModeTopToBottom,
-  WKPaginationModeBottomToTop,
+    WKPaginationModeUnpaginated,
+    WKPaginationModeLeftToRight,
+    WKPaginationModeRightToLeft,
+    WKPaginationModeTopToBottom,
+    WKPaginationModeBottomToTop,
 };
 typedef NSUInteger WKBrowsingContextPaginationMode;
 
 @interface WKBrowsingContextController (Private)
 
 @property WKBrowsingContextPaginationMode paginationMode;
-// Whether the column-break-{before,after} properties are respected instead of
-// the
+// Whether the column-break-{before,after} properties are respected instead of the
 // page-break-{before,after} properties.
 @property BOOL paginationBehavesLikeColumns;
 // Set to 0 to have the page length equal the view length.

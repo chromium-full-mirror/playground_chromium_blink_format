@@ -20,7 +20,7 @@
  * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
- * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. 
  */
 
 #ifndef WKTextInputWindowController_h
@@ -31,21 +31,19 @@
 @class WKTextInputPanel;
 
 @interface WKTextInputWindowController : NSObject {
-  WKTextInputPanel* _panel;
+    WKTextInputPanel *_panel;
 }
 
-+ (WKTextInputWindowController*)sharedTextInputWindowController;
++ (WKTextInputWindowController *)sharedTextInputWindowController;
 
-- (NSTextInputContext*)inputContext;
-- (BOOL)interpretKeyEvent:(NSEvent*)event
-    usingLegacyCocoaTextInput:(BOOL)usingLegacyCocoaTextInput
-                       string:(NSString**)string;
+- (NSTextInputContext *)inputContext;
+- (BOOL)interpretKeyEvent:(NSEvent *)event usingLegacyCocoaTextInput:(BOOL)usingLegacyCocoaTextInput string:(NSString **)string;
 
 - (BOOL)hasMarkedText;
 - (void)unmarkText;
 
 @end
 
-#endif  // USE(APPKIT)
+#endif // USE(APPKIT)
 
-#endif  // WKTextInputWindowController_h
+#endif // WKTextInputWindowController_h

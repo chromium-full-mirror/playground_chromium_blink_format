@@ -41,37 +41,37 @@ namespace WebKit {
 class FindIndicator;
 
 class FindIndicatorWindow {
-  WTF_MAKE_NONCOPYABLE(FindIndicatorWindow);
+    WTF_MAKE_NONCOPYABLE(FindIndicatorWindow);
 
- public:
-  static PassOwnPtr<FindIndicatorWindow> create(WKView*);
-  ~FindIndicatorWindow();
+public:
+    static PassOwnPtr<FindIndicatorWindow> create(WKView *);
+    ~FindIndicatorWindow();
 
-  void setFindIndicator(PassRefPtr<FindIndicator>, bool fadeOut, bool animate);
+    void setFindIndicator(PassRefPtr<FindIndicator>, bool fadeOut, bool animate);
 
- private:
-  explicit FindIndicatorWindow(WKView*);
-  void closeWindow();
+private:
+    explicit FindIndicatorWindow(WKView *);
+    void closeWindow();
 
-  void startFadeOutTimerFired();
+    void startFadeOutTimerFired();
 
-  void fadeOutAnimationCallback(double);
-  void fadeOutAnimationDidEnd();
+    void fadeOutAnimationCallback(double);
+    void fadeOutAnimationDidEnd();
 
-  void bounceAnimationCallback(double);
-  void bounceAnimationDidEnd();
+    void bounceAnimationCallback(double);
+    void bounceAnimationDidEnd();
 
-  WKView* m_wkView;
-  RefPtr<FindIndicator> m_findIndicator;
-  RetainPtr<NSWindow> m_findIndicatorWindow;
+    WKView* m_wkView;
+    RefPtr<FindIndicator> m_findIndicator;
+    RetainPtr<NSWindow> m_findIndicatorWindow;
 
-  WKWindowBounceAnimationContextRef m_bounceAnimationContext;
-  RetainPtr<WKFindIndicatorWindowAnimation> m_bounceAnimation;
+    WKWindowBounceAnimationContextRef m_bounceAnimationContext;
+    RetainPtr<WKFindIndicatorWindowAnimation> m_bounceAnimation;
 
-  WebCore::RunLoop::Timer<FindIndicatorWindow> m_startFadeOutTimer;
-  RetainPtr<WKFindIndicatorWindowAnimation> m_fadeOutAnimation;
+    WebCore::RunLoop::Timer<FindIndicatorWindow> m_startFadeOutTimer;
+    RetainPtr<WKFindIndicatorWindowAnimation> m_fadeOutAnimation;
 };
 
-}  // namespace WebKit
+} // namespace WebKit
 
-#endif  // FindIndicatorWindow_h
+#endif // FindIndicatorWindow_h

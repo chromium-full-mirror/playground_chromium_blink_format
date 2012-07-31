@@ -28,19 +28,17 @@
 
 @class WKConnection, WKConnectionData;
 
-@protocol WKConnectionDelegate<NSObject>
+@protocol WKConnectionDelegate <NSObject>
 
-- (void)connection:(WKConnection*)connection
-    didReceiveMessageWithName:(NSString*)messageName
-                         body:(id)messageBody;
-- (void)connectionDidClose:(WKConnection*)connection;
+- (void)connection:(WKConnection *)connection didReceiveMessageWithName:(NSString *)messageName body:(id)messageBody;
+- (void)connectionDidClose:(WKConnection *)connection;
 
 @end
 
 WK_EXPORT
 @interface WKConnection : NSObject {
- @private
-  WKConnectionData* _data;
+@private
+    WKConnectionData *_data;
 }
 
 #pragma mark Delegates
