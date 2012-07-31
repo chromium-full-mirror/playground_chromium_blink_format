@@ -169,14 +169,7 @@ String InspectorDOMStorageAgent::storageId(Storage* storage) {
   ExceptionCode ec = 0;
   bool isLocalStorage =
       (frame->domWindow()->localStorage(ec) == storage && !ec);
-  DOMStorageResourcesMap::iterator domStorageEnd = m_resources.end();
-  for (DOMStorageResourcesMap::iterator it = m_resources.begin();
-       it != domStorageEnd; ++it) {
-    if (it->second->isSameHostAndType(frame->document()->securityOrigin(),
-                                      isLocalStorage))
-      return it->first;
-  }
-  return String();
+  return storageId(frame->document()->securityOrigin(), isLocalStorage);
 }
 
 String InspectorDOMStorageAgent::storageId(SecurityOrigin* securityOrigin,
@@ -185,7 +178,7 @@ String InspectorDOMStorageAgent::storageId(SecurityOrigin* securityOrigin,
   DOMStorageResourcesMap::iterator domStorageEnd = m_resources.end();
   for (DOMStorageResourcesMap::iterator it = m_resources.begin();
        it != domStorageEnd; ++it) {
-    if (it->second->isSameHostAndType(securityOrigin, isLocalStorage))
+    if (it->second->isSameOriginAndType(securityOrigin, isLocalStorage))
       return it->first;
   }
   return String();
@@ -205,8 +198,8 @@ void InspectorDOMStorageAgent::didUseDOMStorage(StorageArea* storageArea,
   DOMStorageResourcesMap::iterator domStorageEnd = m_resources.end();
   for (DOMStorageResourcesMap::iterator it = m_resources.begin();
        it != domStorageEnd; ++it) {
-    if (it->second->isSameHostAndType(frame->document()->securityOrigin(),
-                                      isLocalStorage))
+    if (it->second->isSameOriginAndType(frame->document()->securityOrigin(),
+                                        isLocalStorage))
       return;
   }
 
