@@ -43,11 +43,6 @@ namespace IDBLevelDBCoding {
 
 const unsigned char MinimumIndexId = 30;
 
-// As most of the IDBKeys and encoded values are short, we initialize some
-// Vectors with a default inline buffer size
-// to reduce the memory re-allocations when the Vectors are appended.
-static const size_t DefaultInlineBufferSize = 32;
-
 Vector<char> encodeByte(unsigned char);
 Vector<char> maxIDBKey();
 Vector<char> minIDBKey();
@@ -69,7 +64,7 @@ int compareEncodedStringsWithLength(const char*& p,
                                     const char* limitQ);
 Vector<char> encodeDouble(double);
 const char* decodeDouble(const char* p, const char* limit, double*);
-void encodeIDBKey(const IDBKey&, Vector<char, DefaultInlineBufferSize>& into);
+void encodeIDBKey(const IDBKey&, Vector<char>& into);
 Vector<char> encodeIDBKey(const IDBKey&);
 const char* decodeIDBKey(const char* p,
                          const char* limit,
