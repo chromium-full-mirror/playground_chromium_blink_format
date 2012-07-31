@@ -5112,7 +5112,7 @@ PassRefPtr<StyleImage> StyleResolver::cachedOrPendingFromValue(
     CSSImageValue* value) {
   RefPtr<StyleImage> image = value->cachedOrPendingImage();
   if (image && image->isPendingImage())
-    m_pendingImageProperties.add(property);
+    m_pendingImageProperties.set(property, value);
   return image.release();
 }
 
@@ -5120,7 +5120,7 @@ PassRefPtr<StyleImage> StyleResolver::generatedOrPendingFromValue(
     CSSPropertyID property,
     CSSImageGeneratorValue* value) {
   if (value->isPending()) {
-    m_pendingImageProperties.add(property);
+    m_pendingImageProperties.set(property, value);
     return StylePendingImage::create(value);
   }
   return StyleGeneratedImage::create(value);
@@ -5132,7 +5132,7 @@ PassRefPtr<StyleImage> StyleResolver::setOrPendingFromValue(
     CSSImageSetValue* value) {
   RefPtr<StyleImage> image = value->cachedOrPendingImageSet(document());
   if (image && image->isPendingImage())
-    m_pendingImageProperties.add(property);
+    m_pendingImageProperties.set(property, value);
   return image.release();
 }
 #endif
@@ -6405,9 +6405,10 @@ void StyleResolver::loadPendingImages() {
   if (m_pendingImageProperties.isEmpty())
     return;
 
-  HashSet<CSSPropertyID>::const_iterator end = m_pendingImageProperties.end();
-  for (HashSet<CSSPropertyID>::const_iterator it =
-           m_pendingImageProperties.begin();
+  PendingImagePropertyMap::const_iterator::Keys end =
+      m_pendingImageProperties.end().keys();
+  for (PendingImagePropertyMap::const_iterator::Keys it =
+           m_pendingImageProperties.begin().keys();
        it != end; ++it) {
     CSSPropertyID currentProperty = *it;
 
@@ -6534,7 +6535,7 @@ void StyleResolver::reportMemoryUsage(
   info.addVector(m_matchedRules);
 
   // FIXME: Instrument StaticCSSRuleList and add m_ruleList here.
-  info.addHashSet(m_pendingImageProperties);
+  info.addHashMap(m_pendingImageProperties);
   info.addVector(m_viewportDependentMediaQueryResults);
   info.addHashMap(m_styleRuleToCSSOMWrapperMap);
   info.addHashSet(m_styleSheetCSSOMWrapperSet);
