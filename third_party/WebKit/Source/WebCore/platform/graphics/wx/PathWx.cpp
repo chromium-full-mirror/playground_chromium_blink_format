@@ -47,29 +47,11 @@ int getWxWindRuleForWindRule(WindRule rule) {
   return wxWINDING_RULE;
 }
 
-Path::Path() {
-  m_path = 0;
-// NB: This only supports the 'default' renderer as determined by wx on
-// each platform. If an app uses a non-default renderer (e.g. Cairo on Win),
-// there will be problems, but there's no way we can determine which
-// renderer an app is using right now with wx API, so we will just handle
-// the common case.
-#if USE(WXGC)
-  wxGraphicsRenderer* renderer = 0;
-#if wxUSE_CAIRO
-  renderer = wxGraphicsRenderer::GetCairoRenderer();
-#else
-  renderer = wxGraphicsRenderer::GetDefaultRenderer();
-#endif
-  if (renderer) {
-    wxGraphicsPath path = renderer->CreatePath();
-    m_path = new wxGraphicsPath(path);
-  }
-#endif
-}
+Path::Path() : m_path(0) {}
 
 Path::~Path() {
-  clear();
+  if (m_path)
+    delete m_path;
 }
 
 Path::Path(const Path& path) {
@@ -98,9 +80,8 @@ void Path::translate(const FloatSize&) {
 
 FloatRect Path::boundingRect() const {
 #if USE(WXGC)
-  if (m_path) {
+  if (m_path)
     return m_path->GetBox();
-  }
 #endif
 
   return FloatRect();
@@ -117,44 +98,57 @@ bool Path::strokeContains(StrokeStyleApplier*, const FloatPoint&) const {
 }
 
 Path& Path::operator=(const Path& path) {
-  *m_path = *path.platformPath();
+  *ensurePlatformPath() = *path.platformPath();
   return *this;
 }
 
-void Path::clear() {
+PlatformPathPtr Path::ensurePlatformPath() {
   if (m_path)
-    delete m_path;
+    return m_path;
 
+// NB: This only supports the 'default' renderer as determined by wx on
+// each platform. If an app uses a non-default renderer (e.g. Cairo on Win),
+// there will be problems, but there's no way we can determine which
+// renderer an app is using right now with wx API, so we will just handle
+// the common case.
 #if USE(WXGC)
+  wxGraphicsRenderer* renderer = 0;
 #if wxUSE_CAIRO
-  wxGraphicsRenderer* renderer = wxGraphicsRenderer::GetCairoRenderer();
+  renderer = wxGraphicsRenderer::GetCairoRenderer();
 #else
-  wxGraphicsRenderer* renderer = wxGraphicsRenderer::GetDefaultRenderer();
+  renderer = wxGraphicsRenderer::GetDefaultRenderer();
 #endif
   if (renderer) {
     wxGraphicsPath path = renderer->CreatePath();
     m_path = new wxGraphicsPath(path);
   }
 #endif
+  return m_path;
+}
+
+void Path::clear() {
+  if (m_path)
+    delete m_path;
+  m_path = 0;
 }
 
 void Path::moveTo(const FloatPoint& point) {
 #if USE(WXGC)
-  if (m_path)
+  if (ensurePlatformPath())
     m_path->MoveToPoint(point.x(), point.y());
 #endif
 }
 
 void Path::addLineTo(const FloatPoint& point) {
 #if USE(WXGC)
-  if (m_path)
+  if (ensurePlatformPath())
     m_path->AddLineToPoint(point.x(), point.y());
 #endif
 }
 
 void Path::addQuadCurveTo(const FloatPoint& control, const FloatPoint& end) {
 #if USE(WXGC)
-  if (m_path)
+  if (ensurePlatformPath())
     m_path->AddQuadCurveToPoint(control.x(), control.y(), end.x(), end.y());
 #endif
 }
@@ -163,7 +157,7 @@ void Path::addBezierCurveTo(const FloatPoint& control1,
                             const FloatPoint& control2,
                             const FloatPoint& end) {
 #if USE(WXGC)
-  if (m_path)
+  if (ensurePlatformPath())
     m_path->AddCurveToPoint(control1.x(), control1.y(), control2.x(),
                             control2.y(), end.x(), end.y());
 #endif
@@ -173,7 +167,7 @@ void Path::addArcTo(const FloatPoint& point1,
                     const FloatPoint& point2,
                     float radius) {
 #if USE(WXGC)
-  if (m_path)
+  if (ensurePlatformPath())
     m_path->AddArcToPoint(point1.x(), point1.y(), point2.x(), point2.y(),
                           radius);
 #endif
@@ -181,7 +175,7 @@ void Path::addArcTo(const FloatPoint& point1,
 
 void Path::closeSubpath() {
 #if USE(WXGC)
-  if (m_path)
+  if (ensurePlatformPath())
     m_path->CloseSubpath();
 #endif
 }
@@ -192,7 +186,7 @@ void Path::addArc(const FloatPoint& point,
                   float endAngle,
                   bool clockwise) {
 #if USE(WXGC)
-  if (m_path)
+  if (ensurePlatformPath())
     m_path->AddArc(point.x(), point.y(), radius, startAngle, endAngle,
                    clockwise);
 #endif
@@ -200,21 +194,21 @@ void Path::addArc(const FloatPoint& point,
 
 void Path::addRect(const FloatRect& rect) {
 #if USE(WXGC)
-  if (m_path)
+  if (ensurePlatformPath())
     m_path->AddRectangle(rect.x(), rect.y(), rect.width(), rect.height());
 #endif
 }
 
 void Path::addEllipse(const FloatRect& rect) {
 #if USE(WXGC)
-  if (m_path)
+  if (ensurePlatformPath())
     m_path->AddEllipse(rect.x(), rect.y(), rect.width(), rect.height());
 #endif
 }
 
 void Path::transform(const AffineTransform& transform) {
 #if USE(WXGC)
-  if (m_path)
+  if (ensurePlatformPath())
     m_path->Transform(transform);
 #endif
 }
