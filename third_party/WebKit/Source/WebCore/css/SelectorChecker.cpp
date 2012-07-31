@@ -1222,12 +1222,13 @@ bool SelectorChecker::checkOneSelector(const SelectorCheckingContext& context,
       case CSSSelector::PseudoReadOnly:
         if (!element || !element->isFormControlElement())
           return false;
-        return element->isTextFormControl() && element->isReadOnlyFormControl();
+        return element->isTextFormControl() &&
+               !element->shouldMatchReadWriteSelector();
       case CSSSelector::PseudoReadWrite:
         if (!element || !element->isFormControlElement())
           return false;
         return element->isTextFormControl() &&
-               !element->isReadOnlyFormControl();
+               element->shouldMatchReadWriteSelector();
       case CSSSelector::PseudoOptional:
         return element && element->isOptionalFormControl();
       case CSSSelector::PseudoRequired:

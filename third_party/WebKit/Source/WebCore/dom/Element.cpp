@@ -1846,6 +1846,10 @@ unsigned Element::childElementCount() const {
   return count;
 }
 
+bool Element::shouldMatchReadWriteSelector() const {
+  return false;
+}
+
 bool Element::webkitMatchesSelector(const String& selector, ExceptionCode& ec) {
   if (selector.isEmpty()) {
     ec = SYNTAX_ERR;
