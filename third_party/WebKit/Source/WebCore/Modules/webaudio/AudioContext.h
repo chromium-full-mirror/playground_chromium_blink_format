@@ -52,6 +52,7 @@ class AudioBuffer;
 class AudioBufferCallback;
 class AudioBufferSourceNode;
 class MediaElementAudioSourceNode;
+class MediaStreamAudioSourceNode;
 class HTMLMediaElement;
 class AudioChannelMerger;
 class AudioChannelSplitter;
@@ -141,6 +142,11 @@ class AudioContext : public ActiveDOMObject,
 #if ENABLE(VIDEO)
   PassRefPtr<MediaElementAudioSourceNode> createMediaElementSource(
       HTMLMediaElement*,
+      ExceptionCode&);
+#endif
+#if ENABLE(MEDIA_STREAM)
+  PassRefPtr<MediaStreamAudioSourceNode> createMediaStreamSource(
+      MediaStream*,
       ExceptionCode&);
 #endif
   PassRefPtr<AudioGainNode> createGainNode();
