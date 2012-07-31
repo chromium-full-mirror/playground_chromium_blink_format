@@ -88,9 +88,7 @@ class HTMLFormControlElement : public LabelableElement,
 
   virtual const AtomicString& formControlType() const OVERRIDE = 0;
   virtual bool isEnabledFormControl() const { return !disabled(); }
-  virtual bool shouldMatchReadWriteSelector() const OVERRIDE {
-    return !readOnly();
-  }
+  virtual bool isReadOnlyFormControl() const { return readOnly(); }
 
   virtual bool canTriggerImplicitSubmission() const { return false; }
 
