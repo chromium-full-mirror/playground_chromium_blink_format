@@ -74,8 +74,8 @@ bool OSRExit::considerAddingAsFrequentExitSiteSlow(
     exitSite =
         FrequentExitSite(m_codeOriginForExitProfile.bytecodeIndex, m_kind);
 
-  return baselineCodeBlockForOriginAndBaselineCodeBlock(m_codeOrigin,
-                                                        profiledCodeBlock)
+  return baselineCodeBlockForOriginAndBaselineCodeBlock(
+             m_codeOriginForExitProfile, profiledCodeBlock)
       ->addFrequentExitSite(exitSite);
 }
 }

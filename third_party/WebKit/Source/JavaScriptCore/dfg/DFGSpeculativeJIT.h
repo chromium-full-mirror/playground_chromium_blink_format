@@ -2753,9 +2753,9 @@ class SpeculativeJIT {
   // act of firing a watchpoint invalidates it. So, future recompilations will
   // not
   // attempt to set this watchpoint again.
-  JumpReplacementWatchpoint* speculationWatchpoint() {
-    return speculationWatchpoint(UncountableWatchpoint, JSValueSource(),
-                                 NoNode);
+  JumpReplacementWatchpoint* speculationWatchpoint(
+      ExitKind kind = UncountableWatchpoint) {
+    return speculationWatchpoint(kind, JSValueSource(), NoNode);
   }
   void forwardSpeculationCheck(ExitKind kind,
                                JSValueSource jsValueSource,
