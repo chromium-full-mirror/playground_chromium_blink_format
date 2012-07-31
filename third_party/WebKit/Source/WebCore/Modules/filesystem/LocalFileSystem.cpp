@@ -119,9 +119,10 @@ void LocalFileSystem::requestFileSystem(
       context->securityOrigin()->databaseIdentifier(), true, callbacks));
 }
 
-void LocalFileSystem::deleteFileSystem(ScriptExecutionContext* context,
-                                       FileSystemType type,
-                                       PassRefPtr<ErrorCallback> callbacks) {
+void LocalFileSystem::deleteFileSystem(
+    ScriptExecutionContext* context,
+    FileSystemType type,
+    PassRefPtr<AsyncFileSystemCallbacks> callbacks) {
   // AsyncFileSystem::deleteFileSystem calls callbacks synchronously, so the
   // method needs to be called asynchronously.
     context->postTask(createCallbackTask(&deleteFileSystem, filesystemBasePath(), context->securityOrigin()->databaseIdentifier(), type, callbacks);
