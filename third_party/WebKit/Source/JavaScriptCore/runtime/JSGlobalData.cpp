@@ -261,9 +261,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
 
 JSGlobalData::~JSGlobalData() {
   ASSERT(!m_apiLock.currentThreadIsHoldingLock());
-  heap.activityCallback()->didStartVMShutdown();
-  heap.sweeper()->didStartVMShutdown();
-  heap.lastChanceToFinalize();
+  heap.didStartVMShutdown();
 
   delete interpreter;
 #ifndef NDEBUG
