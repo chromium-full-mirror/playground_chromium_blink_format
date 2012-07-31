@@ -270,6 +270,7 @@ void WebLayerTreeRenderer::setLayerState(WebLayerID id,
   layer->setContentsOpaque(layerInfo.contentsOpaque);
   layer->setContentsRect(layerInfo.contentsRect);
   layer->setDrawsContent(layerInfo.drawsContent);
+  layer->setContentsVisible(layerInfo.contentsVisible);
   toGraphicsLayerTextureMapper(layer)->setFixedToViewport(
       layerInfo.fixedToViewport);
 

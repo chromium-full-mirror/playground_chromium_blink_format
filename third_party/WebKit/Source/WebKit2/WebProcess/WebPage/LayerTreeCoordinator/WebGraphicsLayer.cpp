@@ -259,6 +259,14 @@ void WebGraphicsLayer::setDrawsContent(bool b) {
   didChangeLayerState();
 }
 
+void WebGraphicsLayer::setContentsVisible(bool b) {
+  if (contentsAreVisible() == b)
+    return;
+  GraphicsLayer::setContentsVisible(b);
+
+  didChangeLayerState();
+}
+
 void WebGraphicsLayer::setContentsOpaque(bool b) {
   if (contentsOpaque() == b)
     return;
@@ -438,6 +446,7 @@ void WebGraphicsLayer::syncLayerState() {
   m_layerInfo.contentsOpaque = contentsOpaque();
   m_layerInfo.contentsRect = contentsRect();
   m_layerInfo.drawsContent = drawsContent();
+  m_layerInfo.contentsVisible = contentsAreVisible();
   m_layerInfo.mask = toWebLayerID(maskLayer());
   m_layerInfo.masksToBounds = masksToBounds();
   m_layerInfo.opacity = opacity();
