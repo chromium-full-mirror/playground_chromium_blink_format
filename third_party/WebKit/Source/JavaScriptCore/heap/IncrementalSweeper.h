@@ -42,8 +42,6 @@ class IncrementalSweeper : public HeapTimer {
   static IncrementalSweeper* create(Heap*);
   void startSweeping(const HashSet<MarkedBlock*>& blockSnapshot);
   virtual void doWork();
-  bool structuresCanBeSwept();
-  void willFinishSweeping();
 
  private:
 #if USE(CF)
@@ -54,13 +52,10 @@ class IncrementalSweeper : public HeapTimer {
   void cancelTimer();
 
   unsigned m_currentBlockToSweepIndex;
-  unsigned m_currentStructureBlockToSweepIndex;
   Vector<MarkedBlock*> m_blocksToSweep;
 #else
 
   IncrementalSweeper(JSGlobalData*);
-
-  bool m_structuresCanBeSwept;
 
 #endif
 };
