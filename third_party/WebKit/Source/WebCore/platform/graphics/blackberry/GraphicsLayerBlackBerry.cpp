@@ -56,6 +56,7 @@
 #include "Image.h"
 #include "LayerAnimation.h"
 #include "LayerWebKitThread.h"
+#include "NotImplemented.h"
 
 namespace WebCore {
 
@@ -284,6 +285,25 @@ void GraphicsLayerBlackBerry::setHasFixedAncestorInDOMTree(
   GraphicsLayer::setHasFixedAncestorInDOMTree(hasFixedAncestorInDOMTree);
   updateHasFixedAncestorInDOMTree();
 }
+
+#if ENABLE(CSS_FILTERS)
+bool GraphicsLayerBlackBerry::setFilters(const FilterOperations& filters) {
+  if (m_filters == filters)
+    return true;
+
+  bool canCompositeFilters = LayerWebKitThread::filtersCanBeComposited(filters);
+  if (canCompositeFilters) {
+    m_filters = filters;
+    GraphicsLayer::setFilters(filters);
+    updateFilters();
+  } else {
+    m_filters.clear();
+    notImplemented();
+  }
+
+  return canCompositeFilters;
+}
+#endif
 
 void GraphicsLayerBlackBerry::setBackgroundColor(const Color& color) {
   if (m_backgroundColorSet && m_backgroundColor == color)
@@ -804,6 +824,15 @@ void GraphicsLayerBlackBerry::updateLayerBackgroundColor() {
   else
     clearLayerBackgroundColor(*m_contentsLayer);
 }
+
+#if ENABLE(CSS_FILTERS)
+void GraphicsLayerBlackBerry::updateFilters() {
+  if (!m_filters.size())
+    return;
+
+  primaryLayer()->setFilters(m_filters);
+}
+#endif
 
 void GraphicsLayerBlackBerry::updateAnimations() {
   // When there is a transform layer, the transform must be set on that layer

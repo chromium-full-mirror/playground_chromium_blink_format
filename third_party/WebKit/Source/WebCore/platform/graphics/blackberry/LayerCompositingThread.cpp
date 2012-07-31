@@ -81,7 +81,13 @@ LayerCompositingThread::LayerCompositingThread(
       m_drawOpacity(0),
       m_visible(false),
       m_commitScheduled(false),
-      m_client(client) {}
+      m_client(client)
+#if ENABLE(CSS_FILTERS)
+      ,
+      m_filterOperationsChanged(false)
+#endif
+{
+}
 
 LayerCompositingThread::~LayerCompositingThread() {
   ASSERT(isCompositingThread());

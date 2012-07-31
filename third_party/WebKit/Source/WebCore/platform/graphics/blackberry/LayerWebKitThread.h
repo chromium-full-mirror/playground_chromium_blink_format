@@ -129,6 +129,15 @@ class LayerWebKitThread : public RefCounted<LayerWebKitThread>,
     setNeedsCommit();
   }
 
+#if ENABLE(CSS_FILTERS)
+  void setFilters(const FilterOperations& filters) {
+    m_filters = filters;
+    m_filtersChanged = true;
+    setNeedsCommit();
+  }
+  static bool filtersCanBeComposited(const FilterOperations& filters);
+#endif
+
   void setOpaque(bool isOpaque) {
     m_isOpaque = isOpaque;
     setNeedsCommit();
@@ -269,6 +278,9 @@ class LayerWebKitThread : public RefCounted<LayerWebKitThread>,
   unsigned m_isMask : 1;
   unsigned m_animationsChanged : 1;
   unsigned m_clearOverrideOnCommit : 1;
+#if ENABLE(CSS_FILTERS)
+  unsigned m_filtersChanged : 1;
+#endif
 };
 }
 
