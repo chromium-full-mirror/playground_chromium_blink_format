@@ -117,7 +117,7 @@ class HTMLConstructionSite {
   HTMLStackItem* currentStackItem() const {
     return m_openElements.topStackItem();
   }
-  Element* oneBelowTop() const { return m_openElements.oneBelowTop(); }
+  HTMLStackItem* oneBelowTop() const { return m_openElements.oneBelowTop(); }
 
   HTMLElementStack* openElements() const { return &m_openElements; }
   HTMLFormattingElementList* activeFormattingElements() const {
