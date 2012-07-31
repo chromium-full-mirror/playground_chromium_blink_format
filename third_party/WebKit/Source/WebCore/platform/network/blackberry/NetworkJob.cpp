@@ -243,7 +243,9 @@ void NetworkJob::notifyMultipartHeaderReceived(const char* key,
 
 void NetworkJob::notifyAuthReceived(
     BlackBerry::Platform::NetworkRequest::AuthType authType,
-    const char* realm) {
+    const char* realm,
+    bool success,
+    bool requireCredentials) {
   using BlackBerry::Platform::NetworkRequest;
 
   ProtectionSpaceServerType serverType = ProtectionSpaceServerHTTP;
@@ -255,6 +257,9 @@ void NetworkJob::notifyAuthReceived(
       break;
     case NetworkRequest::AuthHTTPDigest:
       scheme = ProtectionSpaceAuthenticationSchemeHTTPDigest;
+      break;
+    case NetworkRequest::AuthNegotiate:
+      scheme = ProtectionSpaceAuthenticationSchemeNegotiate;
       break;
     case NetworkRequest::AuthHTTPNTLM:
       scheme = ProtectionSpaceAuthenticationSchemeNTLM;
@@ -270,8 +275,31 @@ void NetworkJob::notifyAuthReceived(
       return;
   }
 
+  if (success) {
+    // Update the credentials that will be stored to match the scheme that was
+    // actually used
+    AuthenticationChallenge& challenge =
+        m_handle->getInternal()->m_currentWebChallenge;
+    if (!challenge.isNull()) {
+      const ProtectionSpace& oldSpace = challenge.protectionSpace();
+      if (oldSpace.authenticationScheme() != scheme) {
+        // The scheme might have changed, but the server type shouldn't have!
+        BLACKBERRY_ASSERT(serverType == oldSpace.serverType());
+        ProtectionSpace newSpace(oldSpace.host(), oldSpace.port(),
+                                 oldSpace.serverType(), oldSpace.realm(),
+                                 scheme);
+        m_handle->getInternal()->m_currentWebChallenge =
+            AuthenticationChallenge(newSpace, challenge.proposedCredential(),
+                                    challenge.previousFailureCount(),
+                                    challenge.failureResponse(),
+                                    challenge.error());
+      }
+    }
+    return;
+  }
+
   m_newJobWithCredentialsStarted =
-      sendRequestWithCredentials(serverType, scheme, realm);
+      sendRequestWithCredentials(serverType, scheme, realm, requireCredentials);
 }
 
 void NetworkJob::notifyStringHeaderReceived(const String& key,
@@ -547,7 +575,7 @@ bool NetworkJob::retryAsFTPDirectory() {
 }
 
 bool NetworkJob::startNewJobWithRequest(ResourceRequest& newRequest,
-                                        bool increasRedirectCount) {
+                                        bool increaseRedirectCount) {
   // m_frame can be null if this is a PingLoader job (See
   // NetworkJob::initialize).
   // In this case we don't start new request.
@@ -571,7 +599,7 @@ bool NetworkJob::startNewJobWithRequest(ResourceRequest& newRequest,
   NetworkManager::instance()->startJob(
       m_playerId, m_pageGroupName, handle, newRequest, m_streamFactory,
       *m_frame, m_deferLoadingCount,
-      increasRedirectCount ? m_redirectCount + 1 : m_redirectCount);
+      increaseRedirectCount ? m_redirectCount + 1 : m_redirectCount);
   return true;
 }
 
@@ -719,7 +747,8 @@ bool NetworkJob::handleFTPHeader(const String& header) {
 bool NetworkJob::sendRequestWithCredentials(
     ProtectionSpaceServerType type,
     ProtectionSpaceAuthenticationScheme scheme,
-    const String& realm) {
+    const String& realm,
+    bool requireCredentials) {
   ASSERT(m_handle);
   if (!m_handle)
     return false;
@@ -745,9 +774,15 @@ bool NetworkJob::sendRequestWithCredentials(
   ProtectionSpace protectionSpace(host, port, type, realm, scheme);
 
   // We've got the scheme and realm. Now we need a username and password.
-  // First search the CredentialStorage.
-  Credential credential = CredentialStorage::get(protectionSpace);
-  if (!credential.isEmpty()) {
+  Credential credential;
+  if (!requireCredentials) {
+    // Don't overwrite any existing credentials with the empty credential
+    if (m_handle->getInternal()->m_currentWebChallenge.isNull())
+      m_handle->getInternal()->m_currentWebChallenge = AuthenticationChallenge(
+          protectionSpace, credential, 0, m_response, ResourceError());
+  } else if (!(credential = CredentialStorage::get(protectionSpace))
+                  .isEmpty()) {
+    // First search the CredentialStorage.
     m_handle->getInternal()->m_currentWebChallenge = AuthenticationChallenge(
         protectionSpace, credential, 0, m_response, ResourceError());
     m_handle->getInternal()->m_currentWebChallenge.setStored(true);

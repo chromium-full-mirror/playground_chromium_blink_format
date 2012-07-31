@@ -70,10 +70,13 @@ class NetworkJob : public BlackBerry::Platform::FilterStream {
       BlackBerry::Platform::NetworkRequest::HeaderList& headers);
   virtual void notifyMultipartHeaderReceived(const char* key,
                                              const char* value);
-  // Exists only to resolve ambiguity between char* and String parameters
   virtual void notifyAuthReceived(
       BlackBerry::Platform::NetworkRequest::AuthType,
-      const char* realm);
+      const char* realm,
+      bool success,
+      bool requireCredentials);
+  // notifyStringHeaderReceived exists only to resolve ambiguity between char*
+  // and String parameters
   void notifyStringHeaderReceived(const String& key, const String& value);
   void handleNotifyHeaderReceived(const String& key, const String& value);
   void handleNotifyMultipartHeaderReceived(const String& key,
@@ -133,7 +136,8 @@ class NetworkJob : public BlackBerry::Platform::FilterStream {
   // credentials.
   bool sendRequestWithCredentials(ProtectionSpaceServerType,
                                   ProtectionSpaceAuthenticationScheme,
-                                  const String& realm);
+                                  const String& realm,
+                                  bool requireCredentials = true);
 
   void storeCredentials();
 
