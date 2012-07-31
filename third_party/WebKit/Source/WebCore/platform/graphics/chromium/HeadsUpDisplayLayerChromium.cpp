@@ -34,16 +34,31 @@
 namespace WebCore {
 
 PassRefPtr<HeadsUpDisplayLayerChromium> HeadsUpDisplayLayerChromium::create(
-    const CCLayerTreeSettings& settings,
-    int maxTextureSize) {
-  return adoptRef(new HeadsUpDisplayLayerChromium(settings, maxTextureSize));
+    const CCLayerTreeSettings& settings) {
+  return adoptRef(new HeadsUpDisplayLayerChromium(settings));
 }
 
 HeadsUpDisplayLayerChromium::HeadsUpDisplayLayerChromium(
-    const CCLayerTreeSettings& settings,
-    int maxTextureSize)
+    const CCLayerTreeSettings& settings)
     : LayerChromium() {
-  OwnPtr<CCFontAtlas> fontAtlas;
+  setBounds(IntSize(512, 128));
+
+  // Only allocate the font atlas if we have reason to use the heads-up display.
+  if (settings.showFPSCounter || settings.showPlatformLayerTree) {
+    TRACE_EVENT0("cc", "HeadsUpDisplayLayerChromium::initializeFontAtlas");
+    m_fontAtlas = CCFontAtlas::create();
+    m_fontAtlas->initialize();
+  }
+}
+
+HeadsUpDisplayLayerChromium::~HeadsUpDisplayLayerChromium() {}
+
+void HeadsUpDisplayLayerChromium::update(CCTextureUpdater&,
+                                         const CCOcclusionTracker*,
+                                         CCRenderingStats&) {
+  const CCLayerTreeSettings& settings = layerTreeHost()->settings();
+  int maxTextureSize =
+      layerTreeHost()->layerRendererCapabilities().maxTextureSize;
 
   IntSize bounds;
   if (settings.showPlatformLayerTree || settings.showDebugRects()) {
@@ -55,17 +70,9 @@ HeadsUpDisplayLayerChromium::HeadsUpDisplayLayerChromium(
     bounds.setWidth(512);
     bounds.setHeight(128);
   }
+
   setBounds(bounds);
-
-  // Only allocate the font atlas if we have reason to use the heads-up display.
-  if (settings.showFPSCounter || settings.showPlatformLayerTree) {
-    TRACE_EVENT0("cc", "HeadsUpDisplayLayerChromium::initializeFontAtlas");
-    m_fontAtlas = CCFontAtlas::create();
-    m_fontAtlas->initialize();
-  }
 }
-
-HeadsUpDisplayLayerChromium::~HeadsUpDisplayLayerChromium() {}
 
 PassOwnPtr<CCLayerImpl> HeadsUpDisplayLayerChromium::createCCLayerImpl() {
   return CCHeadsUpDisplayLayerImpl::create(m_layerId, m_fontAtlas.release());
