@@ -40,6 +40,10 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
 
   MacroAssemblerMIPS() : m_fixedWidth(false) {}
 
+  static bool isCompactPtrAlignedAddressOffset(ptrdiff_t value) {
+    return value >= -2147483647 - 1 && value <= 2147483647;
+  }
+
   static const Scale ScalePtr = TimesFour;
 
   // For storing immediate number
@@ -163,6 +167,11 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
 
   void add32(Address src, RegisterID dest) {
     load32(src, dataTempRegister);
+    add32(dataTempRegister, dest);
+  }
+
+  void add32(AbsoluteAddress src, RegisterID dest) {
+    load32(src.m_ptr, dataTempRegister);
     add32(dataTempRegister, dest);
   }
 
