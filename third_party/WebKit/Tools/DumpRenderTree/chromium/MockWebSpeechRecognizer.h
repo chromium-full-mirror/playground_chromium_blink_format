@@ -77,6 +77,7 @@ class MockWebSpeechRecognizer : public WebKit::WebSpeechRecognizer {
  private:
   MockWebSpeechRecognizer();
   void startTaskQueue();
+  void clearTaskQueue();
 
   TaskList m_taskList;
   WebKit::WebSpeechRecognitionHandle m_handle;

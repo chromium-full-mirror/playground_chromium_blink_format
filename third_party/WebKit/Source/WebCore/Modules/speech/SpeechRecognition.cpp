@@ -30,6 +30,7 @@
 #include "SpeechRecognition.h"
 
 #include "Document.h"
+#include "ExceptionCode.h"
 #include "Page.h"
 #include "SpeechRecognitionController.h"
 #include "SpeechRecognitionError.h"
@@ -45,25 +46,27 @@ PassRefPtr<SpeechRecognition> SpeechRecognition::create(
   return speechRecognition.release();
 }
 
-void SpeechRecognition::start() {
+void SpeechRecognition::start(ExceptionCode& ec) {
   ASSERT(m_controller);
-  // FIXME: Spec should say what to do if we are already started.
+  if (m_started) {
+    ec = INVALID_STATE_ERR;
+    return;
+  }
 
   setPendingActivity(this);
   m_controller->start(this, m_grammars.get(), m_lang, m_continuous,
                       m_maxAlternatives);
+  m_started = true;
 }
 
 void SpeechRecognition::stopFunction() {
   ASSERT(m_controller);
-  m_controller->stop(
-      this);  // FIXME: Spec should say what to do if we are not started.
+  m_controller->stop(this);
 }
 
 void SpeechRecognition::abort() {
   ASSERT(m_controller);
-  m_controller->abort(
-      this);  // FIXME: Spec should say what to do if we are not started.
+  m_controller->abort(this);
 }
 
 void SpeechRecognition::didStartAudio() {
@@ -119,6 +122,7 @@ void SpeechRecognition::didDeleteResult(
 void SpeechRecognition::didReceiveError(
     PassRefPtr<SpeechRecognitionError> error) {
   dispatchEvent(error);
+  m_started = false;
 }
 
 void SpeechRecognition::didStart() {
@@ -127,6 +131,7 @@ void SpeechRecognition::didStart() {
 }
 
 void SpeechRecognition::didEnd() {
+  m_started = false;
   if (!m_stoppedByActiveDOMObject)
     dispatchEvent(Event::create(eventNames().endEvent, /*canBubble=*/false,
                                 /*cancelable=*/false));
@@ -156,7 +161,8 @@ SpeechRecognition::SpeechRecognition(ScriptExecutionContext* context)
       m_continuous(false),
       m_maxAlternatives(1),
       m_controller(0),
-      m_stoppedByActiveDOMObject(false) {
+      m_stoppedByActiveDOMObject(false),
+      m_started(false) {
   ASSERT(scriptExecutionContext()->isDocument());
   Document* document = static_cast<Document*>(scriptExecutionContext());
 

@@ -66,7 +66,7 @@ class SpeechRecognition : public RefCounted<SpeechRecognition>,
   }
 
   // Callable by the user.
-  void start();
+  void start(ExceptionCode&);
   void stopFunction();
   void abort();
 
@@ -134,6 +134,7 @@ class SpeechRecognition : public RefCounted<SpeechRecognition>,
 
   SpeechRecognitionController* m_controller;
   bool m_stoppedByActiveDOMObject;
+  bool m_started;
 };
 
 }  // namespace WebCore
