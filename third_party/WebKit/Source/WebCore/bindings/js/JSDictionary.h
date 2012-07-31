@@ -32,6 +32,7 @@
 
 namespace WebCore {
 
+class ArrayValue;
 class Dictionary;
 class DOMWindow;
 class EventTarget;
@@ -126,6 +127,7 @@ class JSDictionary {
                            JSC::JSValue,
                            HashSet<AtomicString>& result);
 #endif
+  static void convertValue(JSC::ExecState*, JSC::JSValue, ArrayValue& result);
 
   JSC::ExecState* m_exec;
   JSC::JSObject* m_initializerObject;
