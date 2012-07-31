@@ -68,9 +68,7 @@ bool isZapped(const JSCell*);
 // size is equal to the difference between the cell size and the object
 // size.
 
-class MarkedBlock : public HeapBlock {
-  friend class WTF::DoublyLinkedListNode<MarkedBlock>;
-
+class MarkedBlock : public HeapBlock<MarkedBlock> {
  public:
   // Ensure natural alignment for native types whilst recognizing that the
   // smallest
@@ -122,7 +120,6 @@ class MarkedBlock : public HeapBlock {
                              size_t cellSize,
                              bool cellsNeedDestruction,
                              bool onlyContainsStructures);
-  static PageAllocationAligned destroy(MarkedBlock*);
 
   static bool isAtomAligned(const void*);
   static MarkedBlock* blockFor(const void*);
@@ -324,7 +321,7 @@ inline size_t MarkedBlock::size() {
 }
 
 inline size_t MarkedBlock::capacity() {
-  return m_allocation.size();
+  return allocation().size();
 }
 
 inline size_t MarkedBlock::atomNumber(const void* p) {
