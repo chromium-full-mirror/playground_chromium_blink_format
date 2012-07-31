@@ -1171,7 +1171,8 @@ static bool pointIsClippedBySurfaceOrClipRect(const IntPoint& viewportPoint,
     // the transform we
     // have to provide is the target surface's screenSpaceTransform.
     CCLayerImpl* renderTarget = currentLayer->renderTarget();
-    if (!pointHitsRect(viewportPoint,
+    if (layerClipsSubtree(currentLayer) &&
+        !pointHitsRect(viewportPoint,
                        renderTarget->renderSurface()->screenSpaceTransform(),
                        currentLayer->drawableContentRect()))
       return true;
