@@ -113,6 +113,10 @@ bool StorageAreaProxy::canAccessStorage(Frame* frame) const {
              webFrame, m_storageType == LocalStorage);
 }
 
+size_t StorageAreaProxy::memoryBytesUsedByCache() const {
+  return m_storageArea->memoryBytesUsedByCache();
+}
+
 void StorageAreaProxy::dispatchLocalStorageEvent(
     PageGroup* pageGroup,
     const String& key,

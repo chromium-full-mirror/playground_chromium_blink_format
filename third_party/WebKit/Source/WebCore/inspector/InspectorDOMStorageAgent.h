@@ -96,6 +96,9 @@ class InspectorDOMStorageAgent
                                   SecurityOrigin*,
                                   Page*);
 
+  // Called from InspectorMemoryAgent
+  size_t memoryBytesUsedByStorageCache() const;
+
  private:
   InspectorDOMStorageAgent(InstrumentingAgents*, InspectorState*);
 

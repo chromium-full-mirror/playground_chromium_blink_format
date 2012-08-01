@@ -63,6 +63,8 @@ class StorageAreaProxy : public StorageArea {
     return false;
   }
 
+  virtual size_t memoryBytesUsedByCache() const;
+
   static void dispatchLocalStorageEvent(
       PageGroup*,
       const String& key,

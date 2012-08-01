@@ -38,10 +38,9 @@
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
-class InspectorDOMAgent;
-class InspectorFrontend;
+
+class InspectorDOMStorageAgent;
 class InspectorState;
-class InspectorArray;
 class InstrumentingAgents;
 class Page;
 
@@ -59,9 +58,9 @@ class InspectorMemoryAgent
       InstrumentingAgents* instrumentingAgents,
       InspectorState* state,
       Page* page,
-      InspectorDOMAgent* domAgent) {
-    return adoptPtr(
-        new InspectorMemoryAgent(instrumentingAgents, state, page, domAgent));
+      InspectorDOMStorageAgent* domStorageAgent) {
+    return adoptPtr(new InspectorMemoryAgent(instrumentingAgents, state, page,
+                                             domStorageAgent));
   }
   virtual ~InspectorMemoryAgent();
 
@@ -77,8 +76,9 @@ class InspectorMemoryAgent
   InspectorMemoryAgent(InstrumentingAgents*,
                        InspectorState*,
                        Page*,
-                       InspectorDOMAgent* domAgent);
+                       InspectorDOMStorageAgent*);
   Page* m_page;
+  InspectorDOMStorageAgent* m_domStorageAgent;
 };
 
 }  // namespace WebCore
