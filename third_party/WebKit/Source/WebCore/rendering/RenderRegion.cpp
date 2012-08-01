@@ -48,8 +48,7 @@ RenderRegion::RenderRegion(Node* node, RenderFlowThread* flowThread)
       m_parentNamedFlowThread(0),
       m_isValid(false),
       m_hasCustomRegionStyle(false),
-      m_regionState(RegionUndefined),
-      m_dispatchRegionLayoutUpdateEvent(false) {}
+      m_regionState(RegionUndefined) {}
 
 LayoutUnit RenderRegion::logicalWidthForFlowThreadContent() const {
   return m_flowThread->isHorizontalWritingMode() ? contentWidth()
