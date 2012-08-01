@@ -69,6 +69,8 @@ class GregorianDateTime {
   inline void setUtcOffset(int utcOffset) { m_utcOffset = utcOffset; }
   inline void setIsDST(int isDST) { m_isDST = isDST; }
 
+  WTF_EXPORT_PRIVATE void setToCurrentLocalTime();
+
   operator tm() const {
     tm ret;
     memset(&ret, 0, sizeof(ret));
