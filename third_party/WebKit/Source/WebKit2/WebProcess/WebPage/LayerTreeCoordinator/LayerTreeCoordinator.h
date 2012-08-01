@@ -136,6 +136,7 @@ class LayerTreeCoordinator : public LayerTreeHost,
   void cancelPendingLayerFlush();
   void performScheduledLayerFlush();
   void didPerformScheduledLayerFlush();
+  void syncDisplayState();
 
   OwnPtr<WebCore::GraphicsLayer> m_rootLayer;
 
