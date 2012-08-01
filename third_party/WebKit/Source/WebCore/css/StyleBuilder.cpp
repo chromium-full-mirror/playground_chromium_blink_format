@@ -3008,6 +3008,11 @@ StyleBuilder::StyleBuilder() {
                            &RenderStyle::setAlignSelf, EAlignItems,
                            &RenderStyle::initialAlignSelf>::createHandler());
   setPropertyHandler(
+      CSSPropertyWebkitFlex,
+      ApplyPropertyExpanding<SuppressValue, CSSPropertyWebkitFlexGrow,
+                             CSSPropertyWebkitFlexShrink,
+                             CSSPropertyWebkitFlexBasis>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitFlexBasis,
       ApplyPropertyLength<&RenderStyle::flexBasis, &RenderStyle::setFlexBasis,
                           &RenderStyle::initialFlexBasis,
@@ -3018,6 +3023,10 @@ StyleBuilder::StyleBuilder() {
           EFlexDirection, &RenderStyle::flexDirection, EFlexDirection,
           &RenderStyle::setFlexDirection, EFlexDirection,
           &RenderStyle::initialFlexDirection>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitFlexFlow,
+      ApplyPropertyExpanding<SuppressValue, CSSPropertyWebkitFlexDirection,
+                             CSSPropertyWebkitFlexWrap>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitFlexGrow,
       ApplyPropertyDefault<float, &RenderStyle::flexGrow, float,
