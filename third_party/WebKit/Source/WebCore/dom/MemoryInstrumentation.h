@@ -48,9 +48,8 @@ class MemoryInstrumentation {
   enum ObjectType { Other, DOM, CSS, Binding, Loader, LastTypeEntry };
 
   template <typename T>
-  void addRootObject(const T& t) {
-    addInstrumentedObject(t);
-    processDeferredInstrumentedPointers();
+  void addInstrumentedObject(const T& t) {
+    OwningTraits<T>::addInstrumentedObject(this, t);
   }
 
   template <typename Container>
@@ -64,13 +63,12 @@ class MemoryInstrumentation {
     virtual void process(MemoryInstrumentation*) = 0;
   };
 
- private:
   virtual void countObjectSize(ObjectType, size_t) = 0;
   virtual void deferInstrumentedPointer(
       PassOwnPtr<InstrumentedPointerBase>) = 0;
   virtual bool visited(const void*) = 0;
-  virtual void processDeferredInstrumentedPointers() = 0;
 
+ private:
   template <typename T>
   friend class MemoryClassInfo;
   template <typename T>
@@ -88,10 +86,6 @@ class MemoryInstrumentation {
     OwningTraits<T>::addObject(this, t, objectType);
   }
   void addString(const String&, ObjectType);
-  template <typename T>
-  void addInstrumentedObject(const T& t) {
-    OwningTraits<T>::addInstrumentedObject(this, t);
-  }
   template <typename HashMapType>
   void addHashMap(const HashMapType&, ObjectType, bool contentOnly = false);
   template <typename HashSetType>
@@ -151,10 +145,6 @@ class MemoryInstrumentation {
 
   template <typename T>
   void addObjectImpl(const T* const&, ObjectType, OwningType);
-  template <typename T>
-  void addObjectImpl(const OwnPtr<T>* const&, ObjectType, OwningType);
-  template <typename T>
-  void addObjectImpl(const RefPtr<T>* const&, ObjectType, OwningType);
 };
 
 class MemoryObjectInfo {
@@ -288,29 +278,15 @@ void MemoryInstrumentation::addInstrumentedObjectImpl(const T* const& object,
 template <typename T>
 void MemoryInstrumentation::addInstrumentedObjectImpl(
     const OwnPtr<T>* const& object,
-    OwningType) {
-  addInstrumentedObjectImpl(object->get(), byPointer);
+    OwningType owningType) {
+  addInstrumentedObjectImpl(object->get(), owningType);
 }
 
 template <typename T>
 void MemoryInstrumentation::addInstrumentedObjectImpl(
     const RefPtr<T>* const& object,
-    OwningType) {
-  addInstrumentedObjectImpl(object->get(), byPointer);
-}
-
-template <typename T>
-void MemoryInstrumentation::addObjectImpl(const OwnPtr<T>* const& object,
-                                          ObjectType objectType,
-                                          OwningType) {
-  addObjectImpl(object->get(), objectType, byPointer);
-}
-
-template <typename T>
-void MemoryInstrumentation::addObjectImpl(const RefPtr<T>* const& object,
-                                          ObjectType objectType,
-                                          OwningType) {
-  addObjectImpl(object->get(), objectType, byPointer);
+    OwningType owningType) {
+  addInstrumentedObjectImpl(object->get(), owningType);
 }
 
 // Link time guard for string members. They produce link error is a string is
