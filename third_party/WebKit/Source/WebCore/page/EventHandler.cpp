@@ -2698,7 +2698,7 @@ bool EventHandler::handleGestureTap(const PlatformGestureEvent& gestureEvent) {
   bool defaultPrevented = false;
   PlatformMouseEvent fakeMouseMove(
       adjustedPoint, gestureEvent.globalPosition(), NoButton,
-      PlatformEvent::MouseMoved, /* clickCount */ 1, gestureEvent.shiftKey(),
+      PlatformEvent::MouseMoved, /* clickCount */ 0, gestureEvent.shiftKey(),
       gestureEvent.ctrlKey(), gestureEvent.altKey(), gestureEvent.metaKey(),
       gestureEvent.timestamp());
   PlatformMouseEvent fakeMouseDown(
