@@ -44,7 +44,7 @@ v8::Handle<v8::Value> V8Uint16Array::constructorCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.Uint16Array.Contructor");
 
-  return constructWebGLArray<Uint16Array, unsigned short>(
+  return constructWebGLArray<Uint16Array, V8Uint16Array, unsigned short>(
       args, &info, v8::kExternalUnsignedShortArray);
 }
 
