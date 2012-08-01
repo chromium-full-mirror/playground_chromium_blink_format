@@ -104,5 +104,6 @@ class LocaleWin {
   Vector<String> m_timeAMPMLabels;
 #endif
 };
-}
+
+}  // namespace WebCore
 #endif

@@ -140,5 +140,6 @@ class LocaleICU {
   bool m_didCreateTimeFormat;
 #endif
 };
-}
+
+}  // namespace WebCore
 #endif

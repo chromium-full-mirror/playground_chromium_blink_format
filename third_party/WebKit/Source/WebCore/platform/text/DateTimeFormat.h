@@ -108,5 +108,4 @@ class DateTimeFormat {
 }  // namespace WebCore
 
 #endif
-
 #endif  // DateTimeFormat_h
