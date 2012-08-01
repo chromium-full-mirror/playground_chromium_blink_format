@@ -55,6 +55,12 @@ class WebIDBCallbacks {
     WEBKIT_ASSERT_NOT_REACHED();
   }
   virtual void onSuccess(WebIDBCursor*) { WEBKIT_ASSERT_NOT_REACHED(); }
+  // FIXME: Temporary no-op method to allow callers to update before WK92278
+  // lands.
+  virtual void onSuccess(WebIDBCursor*,
+                         const WebIDBKey& key,
+                         const WebIDBKey& primaryKey,
+                         const WebSerializedScriptValue&) {}
   virtual void onSuccess(WebIDBDatabase*) { WEBKIT_ASSERT_NOT_REACHED(); }
   virtual void onSuccess(const WebIDBKey&) { WEBKIT_ASSERT_NOT_REACHED(); }
   virtual void onSuccess(WebIDBTransaction*) { WEBKIT_ASSERT_NOT_REACHED(); }
@@ -67,6 +73,11 @@ class WebIDBCallbacks {
     WEBKIT_ASSERT_NOT_REACHED();
   }
   virtual void onSuccessWithContinuation() { WEBKIT_ASSERT_NOT_REACHED(); }
+  // FIXME: Temporary no-op method to allow callers to update before WK92278
+  // lands.
+  virtual void onSuccess(const WebIDBKey& key,
+                         const WebIDBKey& primaryKey,
+                         const WebSerializedScriptValue&) {}
   virtual void onBlocked() { WEBKIT_ASSERT_NOT_REACHED(); }
   virtual void onBlocked(long long oldVersion) { WEBKIT_ASSERT_NOT_REACHED(); }
   virtual void onSuccessWithPrefetch(
