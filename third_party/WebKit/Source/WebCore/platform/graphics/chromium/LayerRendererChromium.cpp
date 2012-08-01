@@ -219,8 +219,6 @@ bool LayerRendererChromium::initialize() {
       CCSettings::partialSwapEnabled() &&
       extensions.contains("GL_CHROMIUM_post_sub_buffer");
 
-  m_capabilities.usingMapSub = extensions.contains("GL_CHROMIUM_map_sub");
-
   // Use the swapBuffers callback only with the threaded proxy.
   if (CCProxy::hasImplThread())
     m_capabilities.usingSwapCompleteCallback =
@@ -235,12 +233,6 @@ bool LayerRendererChromium::initialize() {
   if (extensions.contains("GL_CHROMIUM_iosurface")) {
     ASSERT(extensions.contains("GL_ARB_texture_rectangle"));
   }
-
-  m_capabilities.usingTextureUsageHint =
-      extensions.contains("GL_ANGLE_texture_usage");
-
-  m_capabilities.usingTextureStorageExtension =
-      extensions.contains("GL_EXT_texture_storage");
 
   m_capabilities.usingGpuMemoryManager =
       extensions.contains("GL_CHROMIUM_gpu_memory_manager");
