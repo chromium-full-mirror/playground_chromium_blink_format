@@ -95,7 +95,6 @@ class HTMLConstructionSite {
   void insertHTMLHtmlStartTagInBody(AtomicHTMLToken*);
   void insertHTMLBodyStartTagInBody(AtomicHTMLToken*);
 
-  PassRefPtr<Element> createHTMLElement(AtomicHTMLToken*);
   PassRefPtr<HTMLStackItem> createElementFromSavedToken(HTMLStackItem*);
 
   bool shouldFosterParent() const;
@@ -160,6 +159,7 @@ class HTMLConstructionSite {
 
   void findFosterSite(HTMLConstructionSiteTask&);
 
+  PassRefPtr<Element> createHTMLElement(AtomicHTMLToken*);
   PassRefPtr<Element> createElement(AtomicHTMLToken*,
                                     const AtomicString& namespaceURI);
 
