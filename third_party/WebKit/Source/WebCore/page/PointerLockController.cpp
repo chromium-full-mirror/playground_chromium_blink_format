@@ -50,7 +50,8 @@ void PointerLockController::requestPointerLock(
     PassRefPtr<VoidCallback> successCallback,
     PassRefPtr<VoidCallback> failureCallback) {
   if (!target || !target->inDocument() ||
-      m_documentOfRemovedElementWhileWaitingForUnlock) {
+      m_documentOfRemovedElementWhileWaitingForUnlock ||
+      target->document()->isSandboxed(SandboxPointerLock)) {
     enqueueEvent(eventNames().webkitpointerlockerrorEvent, target);
     return;
   }
