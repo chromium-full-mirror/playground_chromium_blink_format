@@ -120,6 +120,11 @@ class Settings {
   void setTextAutosizingEnabled(bool);
   bool textAutosizingEnabled() const { return m_textAutosizingEnabled; }
 
+  void setTextAutosizingFontScaleFactor(float);
+  float textAutosizingFontScaleFactor() const {
+    return m_textAutosizingFontScaleFactor;
+  }
+
   // Only set by Layout Tests, and only used if textAutosizingEnabled() returns
   // true.
   void setTextAutosizingWindowSizeOverride(const IntSize&);
@@ -890,6 +895,7 @@ class Settings {
   unsigned m_editingBehaviorType;
   unsigned m_maximumHTMLParserDOMTreeDepth;
 #if ENABLE(TEXT_AUTOSIZING)
+  float m_textAutosizingFontScaleFactor;
   IntSize m_textAutosizingWindowSizeOverride;
   bool m_textAutosizingEnabled : 1;
 #endif

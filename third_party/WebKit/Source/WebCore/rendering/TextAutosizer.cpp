@@ -76,6 +76,8 @@ void TextAutosizer::processBlock(RenderBlock* block,
                                : windowSize.height();
   float multiplier = static_cast<float>(block->logicalWidth()) /
                      windowLogicalWidth;  // FIXME: This is overly simplistic.
+  multiplier *= m_document->settings()->textAutosizingFontScaleFactor();
+
   if (multiplier < 1)
     return;
   for (RenderObject* descendant = traverseNext(block, block, treatAsInline);

@@ -73,6 +73,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
 #if ENABLE(TEXT_AUTOSIZING)
     bool m_originalTextAutosizingEnabled;
     IntSize m_originalTextAutosizingWindowSizeOverride;
+    float m_originalTextAutosizingFontScaleFactor;
 #endif
 #if ENABLE(DIALOG_ELEMENT)
     bool m_originalDialogElementEnabled;
@@ -134,6 +135,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
   void setTextAutosizingWindowSizeOverride(int width,
                                            int height,
                                            ExceptionCode&);
+  void setTextAutosizingFontScaleFactor(float fontScaleFactor, ExceptionCode&);
   void setEnableScrollAnimator(bool enabled, ExceptionCode&);
   bool scrollAnimatorEnabled(ExceptionCode&);
   void setCSSExclusionsEnabled(bool enabled, ExceptionCode&);

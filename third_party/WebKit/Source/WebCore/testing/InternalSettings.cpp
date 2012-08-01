@@ -102,7 +102,9 @@ InternalSettings::Backup::Backup(Page* page, Settings* settings)
       ,
       m_originalTextAutosizingEnabled(settings->textAutosizingEnabled()),
       m_originalTextAutosizingWindowSizeOverride(
-          settings->textAutosizingWindowSizeOverride())
+          settings->textAutosizingWindowSizeOverride()),
+      m_originalTextAutosizingFontScaleFactor(
+          settings->textAutosizingFontScaleFactor())
 #endif
 #if ENABLE(DIALOG_ELEMENT)
       ,
@@ -139,6 +141,8 @@ void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
   settings->setTextAutosizingEnabled(m_originalTextAutosizingEnabled);
   settings->setTextAutosizingWindowSizeOverride(
       m_originalTextAutosizingWindowSizeOverride);
+  settings->setTextAutosizingFontScaleFactor(
+      m_originalTextAutosizingFontScaleFactor);
 #endif
 #if ENABLE(DIALOG_ELEMENT)
   RuntimeEnabledFeatures::setDialogElementEnabled(
@@ -400,6 +404,17 @@ void InternalSettings::setTextAutosizingWindowSizeOverride(int width,
 #else
   UNUSED_PARAM(width);
   UNUSED_PARAM(height);
+  UNUSED_PARAM(ec);
+#endif
+}
+
+void InternalSettings::setTextAutosizingFontScaleFactor(float fontScaleFactor,
+                                                        ExceptionCode& ec) {
+#if ENABLE(TEXT_AUTOSIZING)
+  InternalSettingsGuardForSettings();
+  settings()->setTextAutosizingFontScaleFactor(fontScaleFactor);
+#else
+  UNUSED_PARAM(fontScaleFactor);
   UNUSED_PARAM(ec);
 #endif
 }
