@@ -40,6 +40,7 @@ class CSSStyleSheet;
 class CachedCSSStyleSheet;
 class Document;
 class MediaQuerySet;
+class MemoryObjectInfo;
 class SecurityOrigin;
 class StyleSheetContents;
 
@@ -112,6 +113,8 @@ class CSSStyleSheet : public StyleSheet {
   void reattachChildRuleCSSOMWrappers();
 
   StyleSheetContents* contents() const { return m_contents.get(); }
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   CSSStyleSheet(PassRefPtr<StyleSheetContents>, CSSImportRule* ownerRule);

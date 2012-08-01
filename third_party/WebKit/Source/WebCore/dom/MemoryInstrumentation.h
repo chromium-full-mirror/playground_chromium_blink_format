@@ -224,6 +224,16 @@ class MemoryClassInfo {
     m_memoryInstrumentation->addInstrumentedCollection(vector, m_objectType,
                                                        true);
   }
+  template <typename VectorType>
+  void addInstrumentedVectorPtr(const OwnPtr<VectorType>& vector) {
+    m_memoryInstrumentation->addInstrumentedCollection(*vector, m_objectType,
+                                                       false);
+  }
+  template <typename VectorType>
+  void addInstrumentedVectorPtr(const VectorType* const& vector) {
+    m_memoryInstrumentation->addInstrumentedCollection(*vector, m_objectType,
+                                                       false);
+  }
   template <typename ListHashSetType>
   void addListHashSet(const ListHashSetType& set) {
     m_memoryInstrumentation->addListHashSet(set, m_objectType, true);
@@ -231,6 +241,10 @@ class MemoryClassInfo {
   template <typename VectorType>
   void addVector(const VectorType& vector) {
     m_memoryInstrumentation->addVector(vector, m_objectType, true);
+  }
+  template <typename VectorType>
+  void addVectorPtr(const VectorType* const vector) {
+    m_memoryInstrumentation->addVector(*vector, m_objectType, false);
   }
   void addRawBuffer(const void* const& buffer, size_t size) {
     m_memoryInstrumentation->addRawBuffer(buffer, m_objectType, size);

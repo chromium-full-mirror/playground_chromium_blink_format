@@ -35,6 +35,7 @@ namespace WebCore {
 class CSSStyleSheet;
 class CachedCSSStyleSheet;
 class Document;
+class MemoryObjectInfo;
 class Node;
 class SecurityOrigin;
 class StyleRuleBase;
@@ -153,6 +154,8 @@ class StyleSheetContents : public RefCounted<StyleSheetContents> {
   bool isInMemoryCache() const { return m_isInMemoryCache; }
   void addedToMemoryCache();
   void removedFromMemoryCache();
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   StyleSheetContents(StyleRuleImport* ownerRule,

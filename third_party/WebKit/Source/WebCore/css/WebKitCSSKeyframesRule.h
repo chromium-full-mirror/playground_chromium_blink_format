@@ -36,6 +36,7 @@
 namespace WebCore {
 
 class CSSRuleList;
+class MemoryObjectInfo;
 class StyleKeyframe;
 class WebKitCSSKeyframeRule;
 
@@ -61,6 +62,8 @@ class StyleRuleKeyframes : public StyleRuleBase {
   PassRefPtr<StyleRuleKeyframes> copy() const {
     return adoptRef(new StyleRuleKeyframes(*this));
   }
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   StyleRuleKeyframes();

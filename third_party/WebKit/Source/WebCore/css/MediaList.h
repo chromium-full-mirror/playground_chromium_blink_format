@@ -35,6 +35,7 @@ class CSSRule;
 class CSSStyleSheet;
 class MediaList;
 class MediaQuery;
+class MemoryObjectInfo;
 
 class MediaQuerySet : public RefCounted<MediaQuerySet> {
  public:
@@ -66,6 +67,8 @@ class MediaQuerySet : public RefCounted<MediaQuerySet> {
   PassRefPtr<MediaQuerySet> copy() const {
     return adoptRef(new MediaQuerySet(*this));
   }
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   MediaQuerySet();
@@ -114,6 +117,8 @@ class MediaList : public RefCounted<MediaList> {
   const MediaQuerySet* queries() const { return m_mediaQueries.get(); }
 
   void reattach(MediaQuerySet*);
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   MediaList();

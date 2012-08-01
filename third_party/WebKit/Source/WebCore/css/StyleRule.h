@@ -31,6 +31,7 @@ namespace WebCore {
 class CSSRule;
 class CSSStyleRule;
 class CSSStyleSheet;
+class MemoryObjectInfo;
 class StylePropertySet;
 
 class StyleRuleBase : public WTF::RefCountedBase {
@@ -71,6 +72,8 @@ class StyleRuleBase : public WTF::RefCountedBase {
   // FIXME: There shouldn't be any need for the null parent version.
   PassRefPtr<CSSRule> createCSSOMWrapper(CSSStyleSheet* parentSheet = 0) const;
   PassRefPtr<CSSRule> createCSSOMWrapper(CSSRule* parentRule) const;
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  protected:
   StyleRuleBase(Type type, signed sourceLine = 0)
@@ -113,6 +116,7 @@ class StyleRule : public StyleRuleBase {
   PassRefPtr<StyleRule> copy() const { return adoptRef(new StyleRule(*this)); }
 
   static unsigned averageSizeInBytes();
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   StyleRule(int sourceLine);
@@ -138,6 +142,8 @@ class StyleRuleFontFace : public StyleRuleBase {
   PassRefPtr<StyleRuleFontFace> copy() const {
     return adoptRef(new StyleRuleFontFace(*this));
   }
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   StyleRuleFontFace();
@@ -170,6 +176,8 @@ class StyleRulePage : public StyleRuleBase {
     return adoptRef(new StyleRulePage(*this));
   }
 
+  void reportMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   StyleRulePage();
   StyleRulePage(const StyleRulePage&);
@@ -186,6 +194,8 @@ class StyleRuleBlock : public StyleRuleBase {
 
   void wrapperInsertRule(unsigned, PassRefPtr<StyleRuleBase>);
   void wrapperRemoveRule(unsigned);
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  protected:
   StyleRuleBlock(Type, Vector<RefPtr<StyleRuleBase>>& adoptRule);
@@ -209,6 +219,8 @@ class StyleRuleMedia : public StyleRuleBlock {
     return adoptRef(new StyleRuleMedia(*this));
   }
 
+  void reportMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   StyleRuleMedia(PassRefPtr<MediaQuerySet>,
                  Vector<RefPtr<StyleRuleBase>>& adoptRules);
@@ -230,6 +242,8 @@ class StyleRuleRegion : public StyleRuleBlock {
   PassRefPtr<StyleRuleRegion> copy() const {
     return adoptRef(new StyleRuleRegion(*this));
   }
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   StyleRuleRegion(Vector<OwnPtr<CSSParserSelector>>*,

@@ -30,6 +30,7 @@ namespace WebCore {
 
 class CachedCSSStyleSheet;
 class MediaQuerySet;
+class MemoryObjectInfo;
 class StyleSheetContents;
 
 class StyleRuleImport : public StyleRuleBase {
@@ -53,6 +54,8 @@ class StyleRuleImport : public StyleRuleBase {
   MediaQuerySet* mediaQueries() { return m_mediaQueries.get(); }
 
   void requestStyleSheet();
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   // NOTE: We put the CachedStyleSheetClient in a member instead of inheriting

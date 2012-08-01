@@ -138,4 +138,13 @@ void StyleRuleImport::requestStyleSheet() {
   }
 }
 
+void StyleRuleImport::reportMemoryUsage(
+    MemoryObjectInfo* memoryObjectInfo) const {
+  MemoryClassInfo<StyleRuleImport> info(memoryObjectInfo, this,
+                                        MemoryInstrumentation::CSS);
+  info.addString(m_strHref);
+  info.addInstrumentedMember(m_mediaQueries);
+  info.addInstrumentedMember(m_styleSheet);
+}
+
 }  // namespace WebCore

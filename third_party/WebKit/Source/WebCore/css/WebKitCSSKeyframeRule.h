@@ -34,6 +34,7 @@
 
 namespace WebCore {
 
+class MemoryInstrumentation;
 class StyleRuleCSSStyleDeclaration;
 class WebKitCSSKeyframesRule;
 
@@ -53,6 +54,8 @@ class StyleKeyframe : public RefCounted<StyleKeyframe> {
   void setProperties(PassRefPtr<StylePropertySet>);
 
   String cssText() const;
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   StyleKeyframe() {}
