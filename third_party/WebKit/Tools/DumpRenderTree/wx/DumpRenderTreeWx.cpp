@@ -50,7 +50,7 @@
 volatile bool done = true;
 volatile bool notified = false;
 static bool printSeparators = true;
-static int dumpPixelsForCurrentTest;
+static int dumpPixels;
 static int dumpTree = 1;
 time_t startTime;  // to detect timeouts / failed tests
 
@@ -211,8 +211,7 @@ void dump() {
     }
   }
 
-  if (dumpPixelsForCurrentTest &&
-      gLayoutTestController->generatePixelResults() &&
+  if (dumpPixels && gLayoutTestController->generatePixelResults() &&
       !gLayoutTestController->dumpDOMAsWebArchive() &&
       !gLayoutTestController->dumpSourceAsWebArchive()) {
     // FIXME: Add support for dumping pixels
@@ -226,13 +225,18 @@ void dump() {
   gLayoutTestController.clear();
 }
 
-static void runTest(const wxString inputLine) {
+static void runTest(const wxString testPathOrURL) {
   done = false;
   time(&startTime);
+  string pathOrURLString(testPathOrURL.char_str());
+  string pathOrURL(pathOrURLString);
+  string expectedPixelHash;
 
-  TestCommand command = parseInputLine(std::string(inputLine.ToAscii()));
-  string& pathOrURL = command.pathOrURL;
-  dumpPixelsForCurrentTest = command.shouldDumpPixels;
+  size_t separatorPos = pathOrURL.find("'");
+  if (separatorPos != string::npos) {
+    pathOrURL = string(pathOrURLString, 0, separatorPos);
+    expectedPixelHash = string(pathOrURLString, separatorPos + 1);
+  }
 
   // CURL isn't happy if we don't have a protocol.
   size_t http = pathOrURL.find("http://");
@@ -240,7 +244,7 @@ static void runTest(const wxString inputLine) {
     pathOrURL.insert(0, "file://");
 
   gLayoutTestController =
-      LayoutTestController::create(pathOrURL, command.expectedPixelHash);
+      LayoutTestController::create(pathOrURL, expectedPixelHash);
   if (!gLayoutTestController) {
     wxTheApp->ExitMainLoop();
   }
@@ -281,6 +285,11 @@ bool MyApp::OnInit() {
       continue;
     }
 
+    if (!option.CmpNoCase(_T("--pixel-tests"))) {
+      dumpPixels = true;
+      continue;
+    }
+
     if (!option.CmpNoCase(_T("--tree"))) {
       dumpTree = true;
       continue;
@@ -318,8 +327,7 @@ bool MyApp::OnInit() {
     }
 
   } else {
-    printSeparators =
-        (optind < argc - 1 || (dumpPixelsForCurrentTest && dumpTree));
+    printSeparators = (optind < argc - 1 || (dumpPixels && dumpTree));
     for (int i = optind; i != argc; ++i) {
       runTest(wxTheApp->argv[1]);
     }

@@ -80,7 +80,7 @@ static LPCWSTR fontsEnvironmentVariable = L"WEBKIT_TESTFONTS";
 const LPCWSTR kDumpRenderTreeClassName = L"DumpRenderTreeWindow";
 
 static bool dumpTree = true;
-static bool dumpPixelsForCurrentTest;
+static bool dumpPixels;
 static bool dumpAllPixels;
 static bool printSeparators;
 static bool leakChecking = false;
@@ -802,8 +802,7 @@ void dump() {
     fflush(stderr);
   }
 
-  if (dumpPixelsForCurrentTest &&
-      gLayoutTestController->generatePixelResults() &&
+  if (dumpPixels && gLayoutTestController->generatePixelResults() &&
       !gLayoutTestController->dumpDOMAsWebArchive() &&
       !gLayoutTestController->dumpSourceAsWebArchive())
     dumpWebViewAsPixelsAndCompareWithExpected(
@@ -997,12 +996,19 @@ static void sizeWebViewForCurrentTest() {
   ::SetWindowPos(webViewWindow, 0, 0, 0, width, height, SWP_NOMOVE);
 }
 
-static void runTest(const string& inputLine) {
-  TestCommand command = parseInputLine(inputLine);
-  const string& pathOrURL = command.pathOrURL;
-  dumpPixelsForCurrentTest = command.shouldDumpPixels;
-
+static void runTest(const string& testPathOrURL) {
   static BSTR methodBStr = SysAllocString(TEXT("GET"));
+
+  // Look for "'" as a separator between the path or URL, and the pixel dump
+  // hash that follows.
+  string pathOrURL(testPathOrURL);
+  string expectedPixelHash;
+
+  size_t separatorPos = pathOrURL.find("'");
+  if (separatorPos != string::npos) {
+    pathOrURL = string(testPathOrURL, 0, separatorPos);
+    expectedPixelHash = string(testPathOrURL, separatorPos + 1);
+  }
 
   BSTR urlBStr;
 
@@ -1027,7 +1033,7 @@ static void runTest(const string& inputLine) {
   CFRelease(url);
 
   ::gLayoutTestController =
-      LayoutTestController::create(pathOrURL, command.expectedPixelHash);
+      LayoutTestController::create(pathOrURL, expectedPixelHash);
   done = false;
   topLoadingFrame = 0;
 
@@ -1391,6 +1397,11 @@ extern "C" __declspec(dllexport) int WINAPI
 
     if (!stricmp(argv[i], "--dump-all-pixels")) {
       dumpAllPixels = true;
+      continue;
+    }
+
+    if (!stricmp(argv[i], "--pixel-tests")) {
+      dumpPixels = true;
       continue;
     }
 
