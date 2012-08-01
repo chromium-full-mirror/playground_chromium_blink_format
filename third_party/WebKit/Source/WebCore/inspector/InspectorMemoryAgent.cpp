@@ -468,18 +468,13 @@ class DOMTreesIterator : public NodeWrapperVisitor {
         m_page != node->document()->frame()->page())
       return;
 
-    m_domMemoryUsage.addInstrumentedObject(node);
-    m_domMemoryUsage.processDeferredInstrumentedPointers();
+    m_domMemoryUsage.addRootObject(node);
   }
 
-  void visitFrame(Frame* frame) {
-    m_domMemoryUsage.addInstrumentedObject(frame);
-    m_domMemoryUsage.processDeferredInstrumentedPointers();
-  }
+  void visitFrame(Frame* frame) { m_domMemoryUsage.addRootObject(frame); }
 
   void visitBindings() {
     ScriptProfiler::collectBindingMemoryInfo(&m_domMemoryUsage);
-    m_domMemoryUsage.processDeferredInstrumentedPointers();
   }
 
   PassRefPtr<InspectorMemoryBlock> dumpStatistics(
@@ -490,25 +485,25 @@ class DOMTreesIterator : public NodeWrapperVisitor {
     size_t totalSize = 0;
     for (int i = MemoryInstrumentation::Other;
          i < MemoryInstrumentation::LastTypeEntry; ++i)
-      totalSize += m_domMemoryUsage.totalTypeSize(
+      totalSize += m_domMemoryUsage.totalSize(
           static_cast<MemoryInstrumentation::ObjectType>(i));
 
     RefPtr<TypeBuilder::Array<InspectorMemoryBlock>> domChildren =
         TypeBuilder::Array<InspectorMemoryBlock>::create();
-    addMemoryBlockFor(domChildren.get(), m_domMemoryUsage.totalTypeSize(
-                                             MemoryInstrumentation::Other),
+    addMemoryBlockFor(domChildren.get(),
+                      m_domMemoryUsage.totalSize(MemoryInstrumentation::Other),
                       MemoryBlockName::domTreeOther);
-    addMemoryBlockFor(domChildren.get(), m_domMemoryUsage.totalTypeSize(
-                                             MemoryInstrumentation::DOM),
+    addMemoryBlockFor(domChildren.get(),
+                      m_domMemoryUsage.totalSize(MemoryInstrumentation::DOM),
                       MemoryBlockName::domTreeDOM);
-    addMemoryBlockFor(domChildren.get(), m_domMemoryUsage.totalTypeSize(
-                                             MemoryInstrumentation::CSS),
+    addMemoryBlockFor(domChildren.get(),
+                      m_domMemoryUsage.totalSize(MemoryInstrumentation::CSS),
                       MemoryBlockName::domTreeCSS);
-    addMemoryBlockFor(domChildren.get(), m_domMemoryUsage.totalTypeSize(
+    addMemoryBlockFor(domChildren.get(), m_domMemoryUsage.totalSize(
                                              MemoryInstrumentation::Binding),
                       MemoryBlockName::domTreeBinding);
-    addMemoryBlockFor(domChildren.get(), m_domMemoryUsage.totalTypeSize(
-                                             MemoryInstrumentation::Loader),
+    addMemoryBlockFor(domChildren.get(),
+                      m_domMemoryUsage.totalSize(MemoryInstrumentation::Loader),
                       MemoryBlockName::domTreeLoader);
 
     RefPtr<InspectorMemoryBlock> dom =
