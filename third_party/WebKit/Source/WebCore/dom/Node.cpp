@@ -2294,7 +2294,7 @@ void NodeListsNodeData::invalidateCaches(const QualifiedName* attrName) {
        it != nameCacheEnd; ++it)
     it->second->invalidateCache(attrName);
 
-  if (!attrName)
+  if (attrName)
     return;
 
   TagNodeListCacheNS::iterator tagCacheEnd = m_tagNodeListCacheNS.end();
