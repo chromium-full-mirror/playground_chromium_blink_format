@@ -255,8 +255,9 @@ class BLACKBERRY_EXPORT WebPageClient {
   virtual void openColorPopup(const WebString& value) = 0;
 
   virtual bool chooseFilenames(bool allowMultiple,
-                               const WebString& acceptTypes,
+                               const SharedArray<WebString>& acceptTypes,
                                const SharedArray<WebString>& initialFiles,
+                               const WebString& capture,
                                SharedArray<WebString>& chosenFiles) = 0;
 
   virtual void loadPluginForMimetype(int,
