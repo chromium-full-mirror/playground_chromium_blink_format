@@ -1076,7 +1076,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
         rareNonInheritedData->m_deprecatedFlexibleBox->pack);
   }
 
-  float order() const { return rareNonInheritedData->m_order; }
+  int order() const { return rareNonInheritedData->m_order; }
   float flexGrow() const {
     return rareNonInheritedData->m_flexibleBox->m_flexGrow;
   }
@@ -2033,7 +2033,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setFlexBasis(Length length) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexBasis, length);
   }
-  void setOrder(float o) { SET_VAR(rareNonInheritedData, m_order, o); }
+  void setOrder(int o) { SET_VAR(rareNonInheritedData, m_order, o); }
   void setAlignContent(EAlignContent p) {
     SET_VAR(rareNonInheritedData, m_alignContent, p);
   }
@@ -2641,7 +2641,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static float initialFlexGrow() { return 0; }
   static float initialFlexShrink() { return 1; }
   static Length initialFlexBasis() { return Length(Auto); }
-  static float initialOrder() { return 0; }
+  static int initialOrder() { return 0; }
   static EAlignContent initialAlignContent() { return AlignContentStretch; }
   static EAlignItems initialAlignItems() { return AlignStretch; }
   static EAlignItems initialAlignSelf() { return AlignAuto; }

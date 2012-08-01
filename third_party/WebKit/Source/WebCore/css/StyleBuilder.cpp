@@ -3041,8 +3041,8 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::initialJustifyContent>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitOrder,
-      ApplyPropertyDefault<float, &RenderStyle::order, float,
-                           &RenderStyle::setOrder, float,
+      ApplyPropertyDefault<int, &RenderStyle::order, int,
+                           &RenderStyle::setOrder, int,
                            &RenderStyle::initialOrder>::createHandler());
 #endif
 #if ENABLE(CSS_REGIONS)

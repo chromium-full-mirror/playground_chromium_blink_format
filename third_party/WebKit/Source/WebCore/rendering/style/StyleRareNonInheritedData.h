@@ -157,7 +157,7 @@ class StyleRareNonInheritedData : public RefCounted<StyleRareNonInheritedData> {
   Color m_visitedLinkBorderTopColor;
   Color m_visitedLinkBorderBottomColor;
 
-  float m_order;
+  int m_order;
 
   AtomicString m_flowThread;
   AtomicString m_regionThread;
