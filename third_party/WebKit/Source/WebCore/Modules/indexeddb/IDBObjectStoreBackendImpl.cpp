@@ -678,7 +678,7 @@ void IDBObjectStoreBackendImpl::openCursorInternal(
   }
 
   RefPtr<IDBCursorBackendInterface> cursor =
-      IDBCursorBackendImpl::create(backingStoreCursor.release(), direction,
+      IDBCursorBackendImpl::create(backingStoreCursor.release(),
                                    IDBCursorBackendInterface::ObjectStoreCursor,
                                    transaction.get(), objectStore.get());
   callbacks->onSuccess(cursor.release());

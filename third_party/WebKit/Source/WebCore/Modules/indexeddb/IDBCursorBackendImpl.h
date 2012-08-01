@@ -48,12 +48,11 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
  public:
   static PassRefPtr<IDBCursorBackendImpl> create(
       PassRefPtr<IDBBackingStore::Cursor> cursor,
-      IDBCursor::Direction direction,
       CursorType cursorType,
       IDBTransactionBackendImpl* transaction,
       IDBObjectStoreBackendImpl* objectStore) {
-    return adoptRef(new IDBCursorBackendImpl(cursor, direction, cursorType,
-                                             transaction, objectStore));
+    return adoptRef(
+        new IDBCursorBackendImpl(cursor, cursorType, transaction, objectStore));
   }
   virtual ~IDBCursorBackendImpl();
 
@@ -76,7 +75,6 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
 
  private:
   IDBCursorBackendImpl(PassRefPtr<IDBBackingStore::Cursor>,
-                       IDBCursor::Direction,
                        CursorType,
                        IDBTransactionBackendImpl*,
                        IDBObjectStoreBackendImpl*);
@@ -96,7 +94,6 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
 
   RefPtr<IDBBackingStore::Cursor> m_cursor;
   RefPtr<IDBBackingStore::Cursor> m_savedCursor;
-  IDBCursor::Direction m_direction;
   CursorType m_cursorType;
   RefPtr<IDBTransactionBackendImpl> m_transaction;
   RefPtr<IDBObjectStoreBackendImpl> m_objectStore;

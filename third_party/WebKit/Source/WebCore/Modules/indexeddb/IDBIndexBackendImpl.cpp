@@ -117,7 +117,7 @@ void IDBIndexBackendImpl::openCursorInternal(
   }
 
   RefPtr<IDBCursorBackendInterface> cursor = IDBCursorBackendImpl::create(
-      backingStoreCursor.get(), direction, cursorType, transaction.get(),
+      backingStoreCursor.get(), cursorType, transaction.get(),
       index->m_objectStoreBackend);
   callbacks->onSuccess(cursor.release());
 }
