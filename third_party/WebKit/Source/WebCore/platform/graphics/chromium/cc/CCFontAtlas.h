@@ -35,6 +35,8 @@
 #include <wtf/PassOwnPtr.h>
 #include <wtf/text/WTFString.h>
 
+class SkCanvas;
+
 namespace WebCore {
 
 class Color;
@@ -66,7 +68,7 @@ class CCFontAtlas {
   // outside the
   //   target canvas bounds.
   // - Should only be called only on the impl thread.
-  void drawText(GraphicsContext*,
+  void drawText(SkCanvas*,
                 const String& text,
                 const IntPoint& destPosition,
                 const IntSize& clip) const;
