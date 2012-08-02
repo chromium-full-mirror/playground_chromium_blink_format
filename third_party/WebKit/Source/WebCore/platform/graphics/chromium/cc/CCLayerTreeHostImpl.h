@@ -259,6 +259,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
 
   void animatePageScale(double monotonicTime);
   void animateGestures(double monotonicTime);
+  void animateScrollbars(double monotonicTime);
 
   // Exposed for testing.
   void calculateRenderSurfaceLayerList(CCLayerList&);
@@ -301,6 +302,8 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient, CCRendererClient {
   void clearRenderSurfaces();
   bool ensureRenderSurfaceLayerList();
   void clearCurrentlyScrollingLayer();
+
+  void animateScrollbarsRecursive(CCLayerImpl*, double monotonicTime);
 
   void dumpRenderSurfaces(TextStream&, int indent, const CCLayerImpl*) const;
 

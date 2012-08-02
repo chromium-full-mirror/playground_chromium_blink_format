@@ -136,8 +136,7 @@ static WebScrollbarLayer createScrollbarLayer(
   platformSupported = false;
 #endif
 
-  if (!platformSupported || scrollbar->isOverlayScrollbar() ||
-      scrollbar->isCustomScrollbar()) {
+  if (!platformSupported || scrollbar->isCustomScrollbar()) {
     scrollbarGraphicsLayer->setContentsToMedia(0);
     scrollbarGraphicsLayer->setDrawsContent(true);
     return WebScrollbarLayer();
