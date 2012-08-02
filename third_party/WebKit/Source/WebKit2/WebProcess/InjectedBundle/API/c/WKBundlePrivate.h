@@ -131,6 +131,9 @@ WK_EXPORT void WKBundleSetPrivateBrowsingEnabled(WKBundleRef bundle,
 WK_EXPORT void WKBundleSetPopupBlockingEnabled(WKBundleRef bundle,
                                                WKBundlePageGroupRef pageGroup,
                                                bool enabled);
+WK_EXPORT void WKBundleSetUserStyleSheetLocation(WKBundleRef bundle,
+                                                 WKBundlePageGroupRef pageGroup,
+                                                 WKStringRef location);
 WK_EXPORT void WKBundleSetAuthorAndUserStylesEnabled(
     WKBundleRef bundle,
     WKBundlePageGroupRef pageGroup,

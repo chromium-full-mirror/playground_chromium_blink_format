@@ -138,6 +138,7 @@ class InjectedBundle : public APIObject {
   String
   pageSizeAndMarginsInPixels(WebFrame*, int, int, int, int, int, int, int);
   bool isPageBoxVisible(WebFrame*, int);
+  void setUserStyleSheetLocation(WebPageGroupProxy*, const String&);
 
   // UserContent API
   void addUserScript(WebPageGroupProxy*,

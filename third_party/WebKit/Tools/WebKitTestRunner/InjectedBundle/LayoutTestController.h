@@ -29,6 +29,7 @@
 #include "JSWrappable.h"
 #include <JavaScriptCore/JSRetainPtr.h>
 #include <WebKit2/WKBundleScriptWorld.h>
+#include <WebKit2/WKRetainPtr.h>
 #include <string>
 #include <wtf/PassRefPtr.h>
 
@@ -121,6 +122,8 @@ class LayoutTestController : public JSWrappable {
                                         JSStringRef destinationProtocol,
                                         JSStringRef destinationHost,
                                         bool allowDestinationSubdomains);
+  void setUserStyleSheetEnabled(bool);
+  void setUserStyleSheetLocation(JSStringRef);
 
   // Special DOM functions.
   JSValueRef computedStyleIncludingVisitedInfo(JSValueRef element);
@@ -306,6 +309,9 @@ class LayoutTestController : public JSWrappable {
 
   bool m_globalFlag;
   bool m_customFullScreenBehavior;
+
+  bool m_userStyleSheetEnabled;
+  WKRetainPtr<WKStringRef> m_userStyleSheetLocation;
 
   PlatformTimerRef m_waitToDumpWatchdogTimer;
 };
