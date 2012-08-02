@@ -3535,8 +3535,9 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
           BadType, JSValueSource::unboxedCell(baseReg), node.child1(),
           m_jit.branchPtr(
               MacroAssembler::NotEqual,
-              MacroAssembler::Address(baseReg, JSCell::classInfoOffset()),
-              MacroAssembler::TrustedImmPtr(&JSString::s_info)));
+              MacroAssembler::Address(baseReg, JSCell::structureOffset()),
+              MacroAssembler::TrustedImmPtr(
+                  m_jit.globalData()->stringStructure.get())));
 
     m_jit.loadPtr(MacroAssembler::Address(baseReg, JSString::offsetOfValue()),
                   storageReg);

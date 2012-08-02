@@ -51,8 +51,8 @@ PassRefPtr<ExecutableMemoryHandle> JIT::privateCompileCTIMachineTrampolines(
   Jump string_failureCases1 =
       branch32(NotEqual, regT1, TrustedImm32(JSValue::CellTag));
   Jump string_failureCases2 =
-      branchPtr(NotEqual, Address(regT0, JSCell::classInfoOffset()),
-                TrustedImmPtr(&JSString::s_info));
+      branchPtr(NotEqual, Address(regT0, JSCell::structureOffset()),
+                TrustedImmPtr(globalData->stringStructure.get()));
 
   // Checks out okay! - get the length from the Ustring.
   load32(Address(regT0, OBJECT_OFFSETOF(JSString, m_length)), regT2);
@@ -814,8 +814,8 @@ void JIT::emit_op_to_primitive(Instruction* currentInstruction) {
   emitLoad(src, regT1, regT0);
 
   Jump isImm = branch32(NotEqual, regT1, TrustedImm32(JSValue::CellTag));
-  addSlowCase(branchPtr(NotEqual, Address(regT0, JSCell::classInfoOffset()),
-                        TrustedImmPtr(&JSString::s_info)));
+  addSlowCase(branchPtr(NotEqual, Address(regT0, JSCell::structureOffset()),
+                        TrustedImmPtr(m_globalData->stringStructure.get())));
   isImm.link(this);
 
   if (dst != src)
@@ -1098,12 +1098,12 @@ void JIT::emitSlow_op_eq(Instruction* currentInstruction,
   genericCase.append(getSlowCase(iter));  // tags not equal
 
   linkSlowCase(iter);  // tags equal and JSCell
-  genericCase.append(branchPtr(NotEqual,
-                               Address(regT0, JSCell::classInfoOffset()),
-                               TrustedImmPtr(&JSString::s_info)));
-  genericCase.append(branchPtr(NotEqual,
-                               Address(regT2, JSCell::classInfoOffset()),
-                               TrustedImmPtr(&JSString::s_info)));
+  genericCase.append(
+      branchPtr(NotEqual, Address(regT0, JSCell::structureOffset()),
+                TrustedImmPtr(m_globalData->stringStructure.get())));
+  genericCase.append(
+      branchPtr(NotEqual, Address(regT2, JSCell::structureOffset()),
+                TrustedImmPtr(m_globalData->stringStructure.get())));
 
   // String case.
   JITStubCall stubCallEqStrings(this, cti_op_eq_strings);
@@ -1149,12 +1149,12 @@ void JIT::emitSlow_op_neq(Instruction* currentInstruction,
   genericCase.append(getSlowCase(iter));  // tags not equal
 
   linkSlowCase(iter);  // tags equal and JSCell
-  genericCase.append(branchPtr(NotEqual,
-                               Address(regT0, JSCell::classInfoOffset()),
-                               TrustedImmPtr(&JSString::s_info)));
-  genericCase.append(branchPtr(NotEqual,
-                               Address(regT2, JSCell::classInfoOffset()),
-                               TrustedImmPtr(&JSString::s_info)));
+  genericCase.append(
+      branchPtr(NotEqual, Address(regT0, JSCell::structureOffset()),
+                TrustedImmPtr(m_globalData->stringStructure.get())));
+  genericCase.append(
+      branchPtr(NotEqual, Address(regT2, JSCell::structureOffset()),
+                TrustedImmPtr(m_globalData->stringStructure.get())));
 
   // String case.
   JITStubCall stubCallEqStrings(this, cti_op_eq_strings);
@@ -1191,10 +1191,10 @@ void JIT::compileOpStrictEq(Instruction* currentInstruction,
   // Jump to a slow case if both are strings.
   Jump notCell = branch32(NotEqual, regT1, TrustedImm32(JSValue::CellTag));
   Jump firstNotString =
-      branchPtr(NotEqual, Address(regT0, JSCell::classInfoOffset()),
-                TrustedImmPtr(&JSString::s_info));
-  addSlowCase(branchPtr(Equal, Address(regT2, JSCell::classInfoOffset()),
-                        TrustedImmPtr(&JSString::s_info)));
+      branchPtr(NotEqual, Address(regT0, JSCell::structureOffset()),
+                TrustedImmPtr(m_globalData->stringStructure.get()));
+  addSlowCase(branchPtr(Equal, Address(regT2, JSCell::structureOffset()),
+                        TrustedImmPtr(m_globalData->stringStructure.get())));
   notCell.link(this);
   firstNotString.link(this);
 
@@ -1666,8 +1666,8 @@ void JIT::emit_op_convert_this(Instruction* currentInstruction) {
     move(regT3, regT1);
     emitValueProfilingSite();
   }
-  addSlowCase(branchPtr(Equal, Address(regT2, JSCell::classInfoOffset()),
-                        TrustedImmPtr(&JSString::s_info)));
+  addSlowCase(branchPtr(Equal, Address(regT2, JSCell::structureOffset()),
+                        TrustedImmPtr(m_globalData->stringStructure.get())));
 }
 
 void JIT::emitSlow_op_convert_this(Instruction* currentInstruction,

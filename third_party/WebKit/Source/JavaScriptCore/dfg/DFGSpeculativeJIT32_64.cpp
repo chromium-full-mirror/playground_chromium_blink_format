@@ -3594,8 +3594,9 @@ void SpeculativeJIT::compile(Node& node) {
                            TrustedImm32(JSValue::CellTag));
         MacroAssembler::Jump notPrimitive = m_jit.branchPtr(
             MacroAssembler::NotEqual,
-            MacroAssembler::Address(op1PayloadGPR, JSCell::classInfoOffset()),
-            MacroAssembler::TrustedImmPtr(&JSString::s_info));
+            MacroAssembler::Address(op1PayloadGPR, JSCell::structureOffset()),
+            MacroAssembler::TrustedImmPtr(
+                m_jit.globalData()->stringStructure.get()));
 
         alreadyPrimitive.link(&m_jit);
         m_jit.move(op1TagGPR, resultTagGPR);
@@ -3831,8 +3832,9 @@ void SpeculativeJIT::compile(Node& node) {
               BadType, JSValueSource::unboxedCell(thisValueGPR), node.child1(),
               m_jit.branchPtr(
                   JITCompiler::Equal,
-                  JITCompiler::Address(thisValueGPR, JSCell::classInfoOffset()),
-                  JITCompiler::TrustedImmPtr(&JSString::s_info)));
+                  JITCompiler::Address(thisValueGPR, JSCell::structureOffset()),
+                  JITCompiler::TrustedImmPtr(
+                      m_jit.globalData()->stringStructure.get())));
 
         GPRTemporary result(this, thisValue);
         GPRReg resultGPR = result.gpr();
@@ -4151,8 +4153,9 @@ void SpeculativeJIT::compile(Node& node) {
             BadType, JSValueSource::unboxedCell(baseGPR), node.child1(),
             m_jit.branchPtr(
                 MacroAssembler::NotEqual,
-                MacroAssembler::Address(baseGPR, JSCell::classInfoOffset()),
-                MacroAssembler::TrustedImmPtr(&JSString::s_info)));
+                MacroAssembler::Address(baseGPR, JSCell::structureOffset()),
+                MacroAssembler::TrustedImmPtr(
+                    m_jit.globalData()->stringStructure.get())));
 
       m_jit.load32(MacroAssembler::Address(baseGPR, JSString::offsetOfLength()),
                    resultGPR);
