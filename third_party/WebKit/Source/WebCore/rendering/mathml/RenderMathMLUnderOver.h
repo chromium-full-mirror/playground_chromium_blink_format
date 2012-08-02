@@ -39,7 +39,6 @@ class RenderMathMLUnderOver : public RenderMathMLBlock {
 
   virtual RenderMathMLOperator* unembellishedOperator();
 
-  virtual void layout();
   virtual LayoutUnit baselinePosition(
       FontBaseline,
       bool firstLine,
