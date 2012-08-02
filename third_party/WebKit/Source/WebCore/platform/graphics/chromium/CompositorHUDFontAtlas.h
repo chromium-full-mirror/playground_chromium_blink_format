@@ -26,8 +26,8 @@
 #ifndef CompositorHUDFontAtlas_h
 #define CompositorHUDFontAtlas_h
 
-#include "IntRect.h"
 #include "SkBitmap.h"
+#include <public/WebRect.h>
 
 namespace WebCore {
 
@@ -37,7 +37,7 @@ class CompositorHUDFontAtlas {
   // compositor's heads up display.
   // Returns a bitmap containing glyphs and populates asciiToRectTable with the
   // location of each glyph.
-  static SkBitmap generateFontAtlas(IntRect asciiToRectTable[128],
+  static SkBitmap generateFontAtlas(WebKit::WebRect asciiToRectTable[128],
                                     int& fontHeight);
 };
 

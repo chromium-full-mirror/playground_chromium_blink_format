@@ -37,6 +37,8 @@
 #include "TextRun.h"
 #include "skia/ext/platform_canvas.h"
 
+using WebKit::WebRect;
+
 namespace WebCore {
 
 #define ATLAS_SIZE 128
@@ -50,13 +52,13 @@ static void wrapPositionIfNeeded(IntPoint& position,
 
 // Paints the font into the atlas, from left-to-right, top-to-bottom, starting
 // at
-// startingPosition. At the same time, it updates the ascii-to-IntRect mapping
+// startingPosition. At the same time, it updates the ascii-to-WebRect mapping
 // for
 // each character. By doing things this way, it is possible to support
 // variable-width
 // fonts and multiple fonts on the same atlas.
 SkBitmap CompositorHUDFontAtlas::generateFontAtlas(
-    IntRect asciiToRectTable[128],
+    WebRect asciiToRectTable[128],
     int& fontHeight) {
   fontHeight = 14;
 
@@ -103,9 +105,8 @@ SkBitmap CompositorHUDFontAtlas::generateFontAtlas(
 
     // Initialize the rect that would be copied when drawing this glyph from the
     // atlas.
-    asciiToRectTable[0] =
-        IntRect(IntPoint(position.x(), position.y() - textHeight),
-                IntSize(textWidth, textHeight + inflation));
+    asciiToRectTable[0] = WebRect(position.x(), position.y() - textHeight,
+                                  textWidth, textHeight + inflation);
 
     // Increment to the position where the next glyph will be placed.
     position.setX(position.x() + textWidth);
@@ -129,9 +130,8 @@ SkBitmap CompositorHUDFontAtlas::generateFontAtlas(
 
     // Initialize the rect that would be copied when drawing this glyph from the
     // atlas.
-    asciiToRectTable[i] =
-        IntRect(IntPoint(position.x(), position.y() - textHeight),
-                IntSize(textWidth, textHeight + inflation));
+    asciiToRectTable[i] = WebRect(position.x(), position.y() - textHeight,
+                                  textWidth, textHeight + inflation);
 
     // Increment to the position where the next glyph will be placed.
     position.setX(position.x() + textWidth);

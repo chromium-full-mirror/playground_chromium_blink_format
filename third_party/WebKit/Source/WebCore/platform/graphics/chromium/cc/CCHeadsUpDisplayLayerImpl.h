@@ -40,12 +40,12 @@ class CCFrameRateCounter;
 
 class CCHeadsUpDisplayLayerImpl : public CCLayerImpl {
  public:
-  static PassOwnPtr<CCHeadsUpDisplayLayerImpl> create(
-      int id,
-      PassOwnPtr<CCFontAtlas> fontAtlas) {
-    return adoptPtr(new CCHeadsUpDisplayLayerImpl(id, fontAtlas));
+  static PassOwnPtr<CCHeadsUpDisplayLayerImpl> create(int id) {
+    return adoptPtr(new CCHeadsUpDisplayLayerImpl(id));
   }
   virtual ~CCHeadsUpDisplayLayerImpl();
+
+  void setFontAtlas(PassOwnPtr<CCFontAtlas>);
 
   virtual void willDraw(CCResourceProvider*) OVERRIDE;
   virtual void appendQuads(CCQuadSink&,
@@ -58,7 +58,7 @@ class CCHeadsUpDisplayLayerImpl : public CCLayerImpl {
   virtual bool layerIsAlwaysDamaged() const OVERRIDE { return true; }
 
  private:
-  CCHeadsUpDisplayLayerImpl(int, PassOwnPtr<CCFontAtlas>);
+  explicit CCHeadsUpDisplayLayerImpl(int);
 
   virtual const char* layerTypeAsString() const OVERRIDE {
     return "HeadsUpDisplayLayer";
