@@ -74,6 +74,9 @@ WEBKIT_API const gchar* webkit_network_response_get_uri(
 WEBKIT_API SoupMessage* webkit_network_response_get_message(
     WebKitNetworkResponse* response);
 
+WEBKIT_API const char* webkit_network_response_get_suggested_filename(
+    WebKitNetworkResponse* response);
+
 G_END_DECLS
 
 #endif
