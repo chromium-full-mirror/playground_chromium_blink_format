@@ -46,7 +46,7 @@ JSC::JSValue toJS(JSC::ExecState* exec,
 }
 
 JSC::JSValue JSFloat32Array::set(JSC::ExecState* exec) {
-  return setWebGLArrayHelper(exec, impl(), toFloat32Array);
+  return setWebGLArrayHelper<Float32Array, float>(exec, impl());
 }
 
 EncodedJSValue JSC_HOST_CALL

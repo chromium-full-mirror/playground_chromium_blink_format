@@ -46,7 +46,7 @@ JSC::JSValue toJS(JSC::ExecState* exec,
 }
 
 JSC::JSValue JSUint8Array::set(JSC::ExecState* exec) {
-  return setWebGLArrayHelper(exec, impl(), toUint8Array);
+  return setWebGLArrayHelper<Uint8Array, unsigned char>(exec, impl());
 }
 
 EncodedJSValue JSC_HOST_CALL
