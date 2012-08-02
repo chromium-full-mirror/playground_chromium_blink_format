@@ -220,6 +220,7 @@ class AbstractState {
 
  private:
   void clobberWorld(const CodeOrigin&, unsigned indexInBlock);
+  void clobberCapturedVars(const CodeOrigin&);
   void clobberStructures(unsigned indexInBlock);
 
   bool mergeStateAtTail(AbstractValue& destination,

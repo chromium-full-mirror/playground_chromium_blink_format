@@ -274,12 +274,14 @@ struct AbstractValue {
   void clear() {
     m_type = SpecNone;
     m_structure.clear();
+    m_unclobberedStructure.clear();
     m_value = JSValue();
     checkConsistency();
   }
 
   bool isClear() const {
-    bool result = m_type == SpecNone && m_structure.isClear();
+    bool result = m_type == SpecNone && m_structure.isClear() &&
+                  m_unclobberedStructure.isClear();
     if (result)
       ASSERT(!m_value);
     return result;
@@ -288,6 +290,7 @@ struct AbstractValue {
   void makeTop() {
     m_type = SpecTop;
     m_structure.makeTop();
+    m_unclobberedStructure.makeTop();
     m_value = JSValue();
     checkConsistency();
   }
@@ -302,7 +305,10 @@ struct AbstractValue {
 
   void clobberValue() { m_value = JSValue(); }
 
-  bool isTop() const { return m_type == SpecTop && m_structure.isTop(); }
+  bool isTop() const {
+    return m_type == SpecTop && m_structure.isTop() &&
+           m_unclobberedStructure.isTop();
+  }
 
   bool valueIsTop() const { return !m_value && m_type; }
 
@@ -323,8 +329,11 @@ struct AbstractValue {
       // it may change in the future - for example between when we compile
       // the code and when we run it.
       m_structure.makeTop();
-    } else
+      m_unclobberedStructure.makeTop();  // FIXME: Consider not clobbering this.
+    } else {
       m_structure.clear();
+      m_unclobberedStructure.clear();
+    }
 
     m_type = speculationFromValue(value);
     m_value = value;
@@ -336,6 +345,9 @@ struct AbstractValue {
     m_structure.clear();
     m_structure.add(structure);
 
+    m_unclobberedStructure.clear();
+    m_unclobberedStructure.add(structure);
+
     m_type = speculationFromStructure(structure);
     m_value = JSValue();
 
@@ -343,10 +355,13 @@ struct AbstractValue {
   }
 
   void set(SpeculatedType type) {
-    if (type & SpecCell)
+    if (type & SpecCell) {
       m_structure.makeTop();
-    else
+      m_unclobberedStructure.makeTop();
+    } else {
       m_structure.clear();
+      m_unclobberedStructure.clear();
+    }
     m_type = type;
     m_value = JSValue();
     checkConsistency();
@@ -354,6 +369,7 @@ struct AbstractValue {
 
   bool operator==(const AbstractValue& other) const {
     return m_type == other.m_type && m_structure == other.m_structure &&
+           m_unclobberedStructure == other.m_unclobberedStructure &&
            m_value == other.m_value;
   }
   bool operator!=(const AbstractValue& other) const {
@@ -371,6 +387,7 @@ struct AbstractValue {
     } else {
       result |= mergeSpeculation(m_type, other.m_type);
       result |= m_structure.addAll(other.m_structure);
+      result |= m_unclobberedStructure.addAll(other.m_unclobberedStructure);
       if (m_value != other.m_value) {
         result |= !!m_value;
         m_value = JSValue();
@@ -384,8 +401,10 @@ struct AbstractValue {
   void merge(SpeculatedType type) {
     mergeSpeculation(m_type, type);
 
-    if (type & SpecCell)
+    if (type & SpecCell) {
       m_structure.makeTop();
+      m_unclobberedStructure.makeTop();
+    }
     m_value = JSValue();
 
     checkConsistency();
@@ -394,6 +413,7 @@ struct AbstractValue {
   void filter(const StructureSet& other) {
     m_type &= other.speculationFromStructures();
     m_structure.filter(other);
+    m_unclobberedStructure.filter(other);
 
     // It's possible that prior to the above two statements we had (Foo, TOP),
     // where
@@ -405,6 +425,7 @@ struct AbstractValue {
     // back
     // into the information gleaned from the StructureSet.
     m_structure.filter(m_type);
+    m_unclobberedStructure.filter(m_type);
 
     if (!!m_value && !validateIgnoringValue(m_value))
       clear();
@@ -425,6 +446,7 @@ struct AbstractValue {
     // on
     // the new type (None) rather than the one passed (Array).
     m_structure.filter(m_type);
+    m_unclobberedStructure.filter(m_type);
 
     if (!!m_value && !validateIgnoringValue(m_value))
       clear();
@@ -459,8 +481,8 @@ struct AbstractValue {
     if (isTop())
       return true;
 
-    if (!!m_value)
-      return m_value == value;
+    if (!!m_value && m_value != value)
+      return false;
 
     if (mergeSpeculations(m_type, speculationFromValue(value)) != m_type)
       return false;
@@ -481,9 +503,37 @@ struct AbstractValue {
     return true;
   }
 
+  bool validateForEntry(JSValue value) const {
+    if (isTop())
+      return true;
+
+    if (!!m_value && m_value != value)
+      return false;
+
+    if (mergeSpeculations(m_type, speculationFromValue(value)) != m_type)
+      return false;
+
+    if (value.isEmpty()) {
+      ASSERT(m_type & SpecEmpty);
+      return true;
+    }
+
+    if (m_unclobberedStructure.isTop())
+      return true;
+
+    if (!!value && value.isCell()) {
+      ASSERT(m_type & SpecCell);
+      return m_unclobberedStructure.contains(value.asCell()->structure());
+    }
+
+    return true;
+  }
+
   void checkConsistency() const {
-    if (!(m_type & SpecCell))
+    if (!(m_type & SpecCell)) {
       ASSERT(m_structure.isClear());
+      ASSERT(m_unclobberedStructure.isClear());
+    }
 
     if (isClear())
       ASSERT(!m_value);
@@ -504,12 +554,15 @@ struct AbstractValue {
   void dump(FILE* out) const {
     fprintf(out, "(%s, ", speculationToString(m_type));
     m_structure.dump(out);
+    dataLog(", ");
+    m_unclobberedStructure.dump(out);
     if (!!m_value)
       fprintf(out, ", %s", m_value.description());
     fprintf(out, ")");
   }
 
   StructureAbstractValue m_structure;
+  StructureAbstractValue m_unclobberedStructure;
   SpeculatedType m_type;
   JSValue m_value;
 };

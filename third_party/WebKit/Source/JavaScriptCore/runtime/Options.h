@@ -121,7 +121,10 @@ namespace JSC {
                                                        0.35)                          \
                                                                                       \
                                           v(double,                                   \
-                                            doubleVoteRatioForDoubleFormat, 2)        \
+                                            doubleVoteRatioForDoubleFormat,           \
+                                            2) v(double,                              \
+                                                 structureCheckVoteRatioForHoisting,  \
+                                                 1)                                   \
                                                                                       \
                                               v(unsigned,                             \
                                                 minimumNumberOfScansBetweenRebalance, \

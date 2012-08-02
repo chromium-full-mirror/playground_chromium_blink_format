@@ -230,6 +230,12 @@ struct Node {
     children.reset();
   }
 
+  void convertToStructureTransitionWatchpoint() {
+    ASSERT(m_op == CheckStructure);
+    m_opInfo = bitwise_cast<uintptr_t>(structureSet().singletonStructure());
+    m_op = StructureTransitionWatchpoint;
+  }
+
   JSCell* weakConstant() {
     ASSERT(op() == WeakJSConstant);
     return bitwise_cast<JSCell*>(m_opInfo);
@@ -562,7 +568,15 @@ struct Node {
     return *reinterpret_cast<StructureTransitionData*>(m_opInfo);
   }
 
-  bool hasStructureSet() { return op() == CheckStructure; }
+  bool hasStructureSet() {
+    switch (op()) {
+      case CheckStructure:
+      case ForwardCheckStructure:
+        return true;
+      default:
+        return false;
+    }
+  }
 
   StructureSet& structureSet() {
     ASSERT(hasStructureSet());

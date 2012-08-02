@@ -310,15 +310,16 @@ void Graph::dump(const char* prefix, NodeIndex nodeIndex) {
     dataLog("%sF:#%u", hasPrinted ? ", " : "", node.notTakenBlockIndex());
     hasPrinted = true;
   }
+  dataLog("%sbc#%u", hasPrinted ? ", " : "", node.codeOrigin.bytecodeIndex);
+  hasPrinted = true;
   (void)hasPrinted;
 
   dataLog(")");
 
   if (!skipped) {
     if (node.hasVariableAccessData())
-      dataLog("  predicting %s, double ratio %lf%s",
+      dataLog("  predicting %s%s",
               speculationToString(node.variableAccessData()->prediction()),
-              node.variableAccessData()->doubleVoteRatio(),
               node.variableAccessData()->shouldUseDoubleFormat()
                   ? ", forcing double"
                   : "");

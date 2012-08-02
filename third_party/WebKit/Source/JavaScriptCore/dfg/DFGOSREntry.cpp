@@ -109,7 +109,7 @@ void* prepareOSREntry(ExecState* exec,
     else
       value = exec->argument(argument - 1);
 
-    if (!entry->m_expectedValues.argument(argument).validate(value)) {
+    if (!entry->m_expectedValues.argument(argument).validateForEntry(value)) {
 #if ENABLE(JIT_VERBOSE_OSR)
       dataLog("    OSR failed because argument %zu is %s, expected ", argument,
               value.description());
@@ -132,7 +132,7 @@ void* prepareOSREntry(ExecState* exec,
       }
       continue;
     }
-    if (!entry->m_expectedValues.local(local).validate(
+    if (!entry->m_expectedValues.local(local).validateForEntry(
             exec->registers()[local].jsValue())) {
 #if ENABLE(JIT_VERBOSE_OSR)
       dataLog("    OSR failed because variable %zu is %s, expected ", local,
