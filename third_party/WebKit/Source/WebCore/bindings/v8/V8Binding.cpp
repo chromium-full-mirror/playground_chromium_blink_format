@@ -61,7 +61,7 @@ V8BindingPerIsolateData::V8BindingPerIsolateData(v8::Isolate* isolate)
       m_internalScriptRecursionLevel(0)
 #endif
       ,
-      m_lowMemoryNotificationHint(false) {
+      m_shouldCollectGarbageSoon(false) {
 }
 
 V8BindingPerIsolateData::~V8BindingPerIsolateData() {}
