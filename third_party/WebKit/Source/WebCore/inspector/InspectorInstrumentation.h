@@ -56,6 +56,7 @@ class Database;
 class Element;
 class EventContext;
 class DocumentLoader;
+class DeviceOrientationData;
 class GeolocationPosition;
 class GraphicsContext;
 class HitTestResult;
@@ -421,6 +422,10 @@ class InspectorInstrumentation {
   static void registerInstrumentingAgents(InstrumentingAgents*);
   static void unregisterInstrumentingAgents(InstrumentingAgents*);
 
+  static DeviceOrientationData* overrideDeviceOrientation(
+      Page*,
+      DeviceOrientationData*);
+
  private:
 #if ENABLE(INSPECTOR)
   static WTF::ThreadSpecific<InspectorTimelineAgent*>&
@@ -783,6 +788,9 @@ class InspectorInstrumentation {
       GeolocationPosition*);
 #endif
 
+  static DeviceOrientationData* overrideDeviceOrientationImpl(
+      InstrumentingAgents*,
+      DeviceOrientationData*);
   static int s_frontendCounter;
 #endif
 };
@@ -1968,6 +1976,20 @@ InspectorInstrumentation::overrideGeolocationPosition(
   return position;
 }
 #endif
+
+inline DeviceOrientationData*
+InspectorInstrumentation::overrideDeviceOrientation(
+    Page* page,
+    DeviceOrientationData* deviceOrientation) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(deviceOrientation);
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForPage(page))
+    return overrideDeviceOrientationImpl(instrumentingAgents,
+                                         deviceOrientation);
+#endif
+  return deviceOrientation;
+}
 
 #if ENABLE(INSPECTOR)
 inline bool InspectorInstrumentation::collectingHTMLParseErrors(Page* page) {

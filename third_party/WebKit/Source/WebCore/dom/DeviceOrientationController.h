@@ -42,6 +42,7 @@ class DeviceOrientationController : public Supplement<Page> {
   ~DeviceOrientationController();
 
   static PassOwnPtr<DeviceOrientationController> create(
+      Page*,
       DeviceOrientationClient*);
 
   void addListener(DOMWindow*);
@@ -65,11 +66,12 @@ class DeviceOrientationController : public Supplement<Page> {
   static bool isActiveAt(Page*);
 
  private:
-  explicit DeviceOrientationController(DeviceOrientationClient*);
+  explicit DeviceOrientationController(Page*, DeviceOrientationClient*);
 
   void timerFired(Timer<DeviceOrientationController>*);
 
   DeviceOrientationClient* m_client;
+  Page* m_page;
   typedef HashCountedSet<RefPtr<DOMWindow>> ListenersCountedSet;
   ListenersCountedSet m_listeners;
   ListenersCountedSet m_suspendedListeners;
