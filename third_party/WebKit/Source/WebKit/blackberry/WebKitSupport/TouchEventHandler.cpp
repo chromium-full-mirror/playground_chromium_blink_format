@@ -416,7 +416,7 @@ void TouchEventHandler::drawTapHighlight() {
   bool shouldHideTapHighlightRightAfterScrolling =
       !layer->renderer()->isRenderView();
   shouldHideTapHighlightRightAfterScrolling |=
-      !!m_webPage->m_inRegionScrollStartingNode.get();
+      !!m_webPage->m_inRegionScroller->node();
 
   IntPoint framePos(m_webPage->frameOffset(elementFrame));
 
