@@ -44,7 +44,7 @@ class RenderFullScreen : public RenderDeprecatedFlexibleBox {
   RenderBlock* placeholder() { return m_placeholder; }
   void createPlaceholder(PassRefPtr<RenderStyle>, const LayoutRect& frameRect);
 
-  static RenderObject* wrapRenderer(RenderObject* renderer, Document*);
+  static RenderObject* wrapRenderer(RenderObject*, RenderObject*, Document*);
   void unwrapRenderer();
 
  private:
