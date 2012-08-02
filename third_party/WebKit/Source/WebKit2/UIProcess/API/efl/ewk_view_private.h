@@ -71,6 +71,8 @@ void ewk_view_navigation_policy_decision(
 void ewk_view_new_window_policy_decision(
     Evas_Object* ewkView,
     Ewk_Navigation_Policy_Decision* decision);
+void ewk_view_page_close(Evas_Object* ewkView);
+WKPageRef ewk_view_page_create(Evas_Object* ewkView);
 void ewk_view_title_changed(Evas_Object* ewkView, const char* title);
 void ewk_view_resource_load_failed(Evas_Object* ewkView,
                                    uint64_t resourceIdentifier,
