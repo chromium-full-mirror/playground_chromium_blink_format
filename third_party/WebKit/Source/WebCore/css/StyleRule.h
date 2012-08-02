@@ -116,7 +116,7 @@ class StyleRule : public StyleRuleBase {
   PassRefPtr<StyleRule> copy() const { return adoptRef(new StyleRule(*this)); }
 
   static unsigned averageSizeInBytes();
-  void reportMemoryUsage(MemoryObjectInfo*) const;
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   StyleRule(int sourceLine);
@@ -143,7 +143,7 @@ class StyleRuleFontFace : public StyleRuleBase {
     return adoptRef(new StyleRuleFontFace(*this));
   }
 
-  void reportMemoryUsage(MemoryObjectInfo*) const;
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   StyleRuleFontFace();
@@ -176,7 +176,7 @@ class StyleRulePage : public StyleRuleBase {
     return adoptRef(new StyleRulePage(*this));
   }
 
-  void reportMemoryUsage(MemoryObjectInfo*) const;
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   StyleRulePage();
@@ -195,7 +195,7 @@ class StyleRuleBlock : public StyleRuleBase {
   void wrapperInsertRule(unsigned, PassRefPtr<StyleRuleBase>);
   void wrapperRemoveRule(unsigned);
 
-  void reportMemoryUsage(MemoryObjectInfo*) const;
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  protected:
   StyleRuleBlock(Type, Vector<RefPtr<StyleRuleBase>>& adoptRule);
@@ -219,7 +219,7 @@ class StyleRuleMedia : public StyleRuleBlock {
     return adoptRef(new StyleRuleMedia(*this));
   }
 
-  void reportMemoryUsage(MemoryObjectInfo*) const;
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   StyleRuleMedia(PassRefPtr<MediaQuerySet>,
@@ -243,7 +243,7 @@ class StyleRuleRegion : public StyleRuleBlock {
     return adoptRef(new StyleRuleRegion(*this));
   }
 
-  void reportMemoryUsage(MemoryObjectInfo*) const;
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   StyleRuleRegion(Vector<OwnPtr<CSSParserSelector>>*,

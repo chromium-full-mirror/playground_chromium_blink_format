@@ -138,7 +138,7 @@ void StyleRuleImport::requestStyleSheet() {
   }
 }
 
-void StyleRuleImport::reportMemoryUsage(
+void StyleRuleImport::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo<StyleRuleImport> info(memoryObjectInfo, this,
                                         MemoryInstrumentation::CSS);

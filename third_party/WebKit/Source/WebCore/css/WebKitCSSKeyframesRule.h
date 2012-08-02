@@ -63,7 +63,7 @@ class StyleRuleKeyframes : public StyleRuleBase {
     return adoptRef(new StyleRuleKeyframes(*this));
   }
 
-  void reportMemoryUsage(MemoryObjectInfo*) const;
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   StyleRuleKeyframes();

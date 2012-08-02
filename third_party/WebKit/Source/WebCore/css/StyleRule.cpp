@@ -57,32 +57,33 @@ void StyleRuleBase::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   switch (type()) {
     case Style:
-      static_cast<const StyleRule*>(this)->reportMemoryUsage(memoryObjectInfo);
+      static_cast<const StyleRule*>(this)->reportDescendantMemoryUsage(
+          memoryObjectInfo);
       return;
     case Page:
-      static_cast<const StyleRulePage*>(this)->reportMemoryUsage(
+      static_cast<const StyleRulePage*>(this)->reportDescendantMemoryUsage(
           memoryObjectInfo);
       return;
     case FontFace:
-      static_cast<const StyleRuleFontFace*>(this)->reportMemoryUsage(
+      static_cast<const StyleRuleFontFace*>(this)->reportDescendantMemoryUsage(
           memoryObjectInfo);
       return;
     case Media:
-      static_cast<const StyleRuleMedia*>(this)->reportMemoryUsage(
+      static_cast<const StyleRuleMedia*>(this)->reportDescendantMemoryUsage(
           memoryObjectInfo);
       return;
 #if ENABLE(CSS_REGIONS)
     case Region:
-      static_cast<const StyleRuleRegion*>(this)->reportMemoryUsage(
+      static_cast<const StyleRuleRegion*>(this)->reportDescendantMemoryUsage(
           memoryObjectInfo);
       return;
 #endif
     case Import:
-      static_cast<const StyleRuleImport*>(this)->reportMemoryUsage(
+      static_cast<const StyleRuleImport*>(this)->reportDescendantMemoryUsage(
           memoryObjectInfo);
       return;
     case Keyframes:
-      static_cast<const StyleRuleKeyframes*>(this)->reportMemoryUsage(
+      static_cast<const StyleRuleKeyframes*>(this)->reportDescendantMemoryUsage(
           memoryObjectInfo);
       return;
     case Unknown:
@@ -218,7 +219,8 @@ unsigned StyleRule::averageSizeInBytes() {
   return sizeof(StyleRule) + StylePropertySet::averageSizeInBytes();
 }
 
-void StyleRule::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
+void StyleRule::reportDescendantMemoryUsage(
+    MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo<StyleRule> info(memoryObjectInfo, this,
                                   MemoryInstrumentation::CSS);
   info.addInstrumentedMember(m_properties);
@@ -263,7 +265,7 @@ void StyleRulePage::setProperties(PassRefPtr<StylePropertySet> properties) {
   m_properties = properties;
 }
 
-void StyleRulePage::reportMemoryUsage(
+void StyleRulePage::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo<StyleRulePage> info(memoryObjectInfo, this,
                                       MemoryInstrumentation::CSS);
@@ -288,7 +290,7 @@ void StyleRuleFontFace::setProperties(PassRefPtr<StylePropertySet> properties) {
   m_properties = properties;
 }
 
-void StyleRuleFontFace::reportMemoryUsage(
+void StyleRuleFontFace::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo<StyleRuleFontFace> info(memoryObjectInfo, this,
                                           MemoryInstrumentation::CSS);
@@ -316,7 +318,7 @@ void StyleRuleBlock::wrapperRemoveRule(unsigned index) {
   m_childRules.remove(index);
 }
 
-void StyleRuleBlock::reportMemoryUsage(
+void StyleRuleBlock::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo<StyleRuleBlock> info(memoryObjectInfo, this,
                                        MemoryInstrumentation::CSS);
@@ -332,7 +334,7 @@ StyleRuleMedia::StyleRuleMedia(const StyleRuleMedia& o) : StyleRuleBlock(o) {
     m_mediaQueries = o.m_mediaQueries->copy();
 }
 
-void StyleRuleMedia::reportMemoryUsage(
+void StyleRuleMedia::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo<StyleRuleMedia> info(memoryObjectInfo, this,
                                        MemoryInstrumentation::CSS);
@@ -348,7 +350,7 @@ StyleRuleRegion::StyleRuleRegion(Vector<OwnPtr<CSSParserSelector>>* selectors,
 StyleRuleRegion::StyleRuleRegion(const StyleRuleRegion& o)
     : StyleRuleBlock(o), m_selectorList(o.m_selectorList) {}
 
-void StyleRuleRegion::reportMemoryUsage(
+void StyleRuleRegion::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo<StyleRuleRegion> info(memoryObjectInfo, this,
                                         MemoryInstrumentation::CSS);

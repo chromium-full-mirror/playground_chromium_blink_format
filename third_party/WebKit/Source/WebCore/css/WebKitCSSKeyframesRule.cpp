@@ -76,7 +76,7 @@ int StyleRuleKeyframes::findKeyframeIndex(const String& key) const {
   return -1;
 }
 
-void StyleRuleKeyframes::reportMemoryUsage(
+void StyleRuleKeyframes::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo<StyleRuleKeyframes> info(memoryObjectInfo, this,
                                            MemoryInstrumentation::CSS);
