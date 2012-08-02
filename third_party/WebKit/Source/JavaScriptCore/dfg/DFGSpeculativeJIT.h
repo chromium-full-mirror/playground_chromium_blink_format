@@ -2727,7 +2727,7 @@ class SpeculativeJIT {
                                const ValueRecovery& = ValueRecovery());
   void speculationCheckWithConditionalDirection(ExitKind,
                                                 JSValueSource,
-                                                NodeIndex nodeIndex,
+                                                NodeIndex,
                                                 MacroAssembler::Jump jumpToFail,
                                                 bool isForward);
   // Called when we statically determine that a speculation will fail.
