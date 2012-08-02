@@ -31,7 +31,7 @@
 #include "config.h"
 #include "V8DOMWindow.h"
 
-#include <wtf/ArrayBuffer.h>
+#include "BindingState.h"
 #include "Chrome.h"
 #include "ContentSecurityPolicy.h"
 #include "DOMTimer.h"
@@ -57,7 +57,6 @@
 #include "Storage.h"
 #include "V8Binding.h"
 #include "V8BindingMacros.h"
-#include "V8BindingState.h"
 #include "V8EventListener.h"
 #include "V8GCForContextDispose.h"
 #include "V8HiddenPropertyName.h"
@@ -66,6 +65,7 @@
 #include "V8Proxy.h"
 #include "V8Utilities.h"
 #include "WindowFeatures.h"
+#include <wtf/ArrayBuffer.h>
 
 namespace WebCore {
 
@@ -108,8 +108,8 @@ v8::Handle<v8::Value> WindowSetTimeoutImpl(const v8::Arguments& args,
   if (argumentCount >= 2)
     timeout = args[1]->Int32Value();
 
-  if (!V8BindingSecurity::canAccessFrame(V8BindingState::Only(), imp->frame(),
-                                         true))
+  if (!BindingSecurity::canAccessFrame(BindingState::instance(), imp->frame(),
+                                       true))
     return v8::Undefined();
 
   int id;
@@ -164,7 +164,7 @@ v8::Handle<v8::Value> V8DOMWindow::eventAccessorGetter(
     return v8::Undefined();
 
   Frame* frame = V8DOMWindow::toNative(holder)->frame();
-  if (!V8BindingSecurity::canAccessFrame(V8BindingState::Only(), frame, true))
+  if (!BindingSecurity::canAccessFrame(BindingState::instance(), frame, true))
     return v8::Undefined();
 
   v8::Local<v8::Context> context = V8Proxy::context(frame);
@@ -188,7 +188,7 @@ void V8DOMWindow::eventAccessorSetter(v8::Local<v8::String> name,
     return;
 
   Frame* frame = V8DOMWindow::toNative(holder)->frame();
-  if (!V8BindingSecurity::canAccessFrame(V8BindingState::Only(), frame, true))
+  if (!BindingSecurity::canAccessFrame(BindingState::instance(), frame, true))
     return;
 
   v8::Local<v8::Context> context = V8Proxy::context(frame);
@@ -203,18 +203,18 @@ void V8DOMWindow::locationAccessorSetter(v8::Local<v8::String> name,
                                          v8::Local<v8::Value> value,
                                          const v8::AccessorInfo& info) {
   DOMWindow* imp = V8DOMWindow::toNative(info.Holder());
-  State<V8Binding>* state = V8BindingState::Only();
+  BindingState* state = BindingState::instance();
 
-  DOMWindow* activeWindow = state->activeWindow();
-  if (!activeWindow)
+  DOMWindow* active = activeWindow(state);
+  if (!active)
     return;
 
-  DOMWindow* firstWindow = state->firstWindow();
-  if (!firstWindow)
+  DOMWindow* first = firstWindow(state);
+  if (!first)
     return;
 
   if (Location* location = imp->location())
-    location->setHref(toWebCoreString(value), activeWindow, firstWindow);
+    location->setHref(toWebCoreString(value), active, first);
 }
 
 void V8DOMWindow::openerAccessorSetter(v8::Local<v8::String> name,
@@ -222,8 +222,8 @@ void V8DOMWindow::openerAccessorSetter(v8::Local<v8::String> name,
                                        const v8::AccessorInfo& info) {
   DOMWindow* imp = V8DOMWindow::toNative(info.Holder());
 
-  if (!V8BindingSecurity::canAccessFrame(V8BindingState::Only(), imp->frame(),
-                                         true))
+  if (!BindingSecurity::canAccessFrame(BindingState::instance(), imp->frame(),
+                                       true))
     return;
 
   // Opener can be shadowed if it is in the same domain.
@@ -252,8 +252,8 @@ v8::Handle<v8::Value> V8DOMWindow::addEventListenerCallback(
 
   DOMWindow* imp = V8DOMWindow::toNative(args.Holder());
 
-  if (!V8BindingSecurity::canAccessFrame(V8BindingState::Only(), imp->frame(),
-                                         true))
+  if (!BindingSecurity::canAccessFrame(BindingState::instance(), imp->frame(),
+                                       true))
     return v8::Undefined();
 
   Document* doc = imp->document();
@@ -286,8 +286,8 @@ v8::Handle<v8::Value> V8DOMWindow::removeEventListenerCallback(
 
   DOMWindow* imp = V8DOMWindow::toNative(args.Holder());
 
-  if (!V8BindingSecurity::canAccessFrame(V8BindingState::Only(), imp->frame(),
-                                         true))
+  if (!BindingSecurity::canAccessFrame(BindingState::instance(), imp->frame(),
+                                       true))
     return v8::Undefined();
 
   Document* doc = imp->document();
@@ -447,8 +447,8 @@ v8::Handle<v8::Value> V8DOMWindow::showModalDialogCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.DOMWindow.showModalDialog()");
   DOMWindow* impl = V8DOMWindow::toNative(args.Holder());
-  V8BindingState* state = V8BindingState::Only();
-  if (!V8BindingSecurity::canAccessFrame(state, impl->frame(), true))
+  BindingState* state = BindingState::instance();
+  if (!BindingSecurity::canAccessFrame(state, impl->frame(), true))
     return v8::Undefined();
 
   // FIXME: Handle exceptions properly.
@@ -457,10 +457,8 @@ v8::Handle<v8::Value> V8DOMWindow::showModalDialogCallback(
   String dialogFeaturesString =
       toWebCoreStringWithNullOrUndefinedCheck(args[2]);
 
-  DOMWindow* activeWindow = state->activeWindow();
-  DOMWindow* firstWindow = state->firstWindow();
-  impl->showModalDialog(urlString, dialogFeaturesString, activeWindow,
-                        firstWindow, setUpDialog, &handler);
+  impl->showModalDialog(urlString, dialogFeaturesString, activeWindow(state),
+                        firstWindow(state), setUpDialog, &handler);
 
   return handler.returnValue();
 }
@@ -468,8 +466,8 @@ v8::Handle<v8::Value> V8DOMWindow::showModalDialogCallback(
 v8::Handle<v8::Value> V8DOMWindow::openCallback(const v8::Arguments& args) {
   INC_STATS("DOM.DOMWindow.open()");
   DOMWindow* impl = V8DOMWindow::toNative(args.Holder());
-  V8BindingState* state = V8BindingState::Only();
-  if (!V8BindingSecurity::canAccessFrame(state, impl->frame(), true))
+  BindingState* state = BindingState::instance();
+  if (!BindingSecurity::canAccessFrame(state, impl->frame(), true))
     return v8::Undefined();
 
   // FIXME: Handle exceptions properly.
@@ -480,10 +478,9 @@ v8::Handle<v8::Value> V8DOMWindow::openCallback(const v8::Arguments& args) {
   String windowFeaturesString =
       toWebCoreStringWithNullOrUndefinedCheck(args[2]);
 
-  DOMWindow* activeWindow = state->activeWindow();
-  DOMWindow* firstWindow = state->firstWindow();
-  RefPtr<DOMWindow> openedWindow = impl->open(
-      urlString, frameName, windowFeaturesString, activeWindow, firstWindow);
+  RefPtr<DOMWindow> openedWindow =
+      impl->open(urlString, frameName, windowFeaturesString,
+                 activeWindow(state), firstWindow(state));
   if (!openedWindow)
     return v8::Undefined();
 
@@ -599,8 +596,8 @@ bool V8DOMWindow::namedSecurityCheck(v8::Local<v8::Object> host,
       return true;
   }
 
-  return V8BindingSecurity::canAccessFrame(V8BindingState::Only(), target,
-                                           false);
+  return BindingSecurity::canAccessFrame(BindingState::instance(), target,
+                                         false);
 }
 
 bool V8DOMWindow::indexedSecurityCheck(v8::Local<v8::Object> host,
@@ -629,8 +626,8 @@ bool V8DOMWindow::indexedSecurityCheck(v8::Local<v8::Object> host,
       !host->HasRealIndexedProperty(index))
     return true;
 
-  return V8BindingSecurity::canAccessFrame(V8BindingState::Only(), target,
-                                           false);
+  return BindingSecurity::canAccessFrame(BindingState::instance(), target,
+                                         false);
 }
 
 v8::Handle<v8::Value> toV8(DOMWindow* window, v8::Isolate* isolate) {

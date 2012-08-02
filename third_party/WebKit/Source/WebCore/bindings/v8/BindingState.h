@@ -28,39 +28,28 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef V8BindingState_h
-#define V8BindingState_h
-
-#include "GenericBinding.h"
-#include "V8Binding.h"
+#ifndef BindingState_h
+#define BindingState_h
 
 namespace WebCore {
 
+class DOMWindow;
 class Frame;
 
-// Singleton implementation of State<V8Binding>.  Uses V8's global data
-// structures to return information about relevant execution state.
-template <>
-class State<V8Binding> : public State<GenericBinding> {
+class BindingState {
  public:
-  // Singleton
-  static State* Only();
-
-  // Reports an error message (without delay) if the security check fails.
-  static void immediatelyReportUnsafeAccessTo(Frame*);
-
-  DOMWindow* activeWindow();
-  DOMWindow* firstWindow();
-
-  Frame* activeFrame();
-  Frame* firstFrame();
-
- private:
-  explicit State() {}
-  ~State();
+  // Currently, V8 uses a singleton for it's state.
+  // FIXME: Should we use v8::Isolate as the BindingState?
+  static BindingState* instance();
 };
 
-typedef State<V8Binding> V8BindingState;
+DOMWindow* activeWindow(BindingState*);
+DOMWindow* firstWindow(BindingState*);
+
+Frame* activeFrame(BindingState*);
+Frame* firstFrame(BindingState*);
+
+void immediatelyReportUnsafeAccessTo(BindingState*, Frame*);
 }
 
-#endif  // V8BindingState_h
+#endif

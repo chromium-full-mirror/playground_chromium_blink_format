@@ -29,7 +29,7 @@
  */
 
 #include "config.h"
-#include "V8BindingState.h"
+#include "BindingState.h"
 
 #include "Frame.h"
 #include "ScriptController.h"
@@ -38,12 +38,12 @@
 
 namespace WebCore {
 
-State<V8Binding>* State<V8Binding>::Only() {
-  DEFINE_STATIC_LOCAL(State, globalV8BindingState, ());
-  return &globalV8BindingState;
+BindingState* BindingState::instance() {
+  DEFINE_STATIC_LOCAL(BindingState, bindingStateForV8, ());
+  return &bindingStateForV8;
 }
 
-DOMWindow* State<V8Binding>::activeWindow() {
+DOMWindow* activeWindow(BindingState*) {
   v8::Local<v8::Context> activeContext = v8::Context::GetCalling();
   if (activeContext.IsEmpty()) {
     // There is a single activation record on the stack, so that must
@@ -53,15 +53,15 @@ DOMWindow* State<V8Binding>::activeWindow() {
   return V8Proxy::retrieveWindow(activeContext);
 }
 
-DOMWindow* State<V8Binding>::firstWindow() {
+DOMWindow* firstWindow(BindingState*) {
   return V8Proxy::retrieveWindow(v8::Context::GetEntered());
 }
 
-Frame* State<V8Binding>::activeFrame() {
+Frame* activeFrame(BindingState*) {
   Frame* frame = V8Proxy::retrieveFrameForCallingContext();
   if (!frame) {
     // Unfortunately, when processing script from a plug-in, we might not
-    // have a calling context.  In those cases, we fall back to the
+    // have a calling context. In those cases, we fall back to the
     // entered context for security checks.
     // FIXME: We need a better API for retrieving frames that abstracts
     //        away this concern.
@@ -70,12 +70,11 @@ Frame* State<V8Binding>::activeFrame() {
   return frame;
 }
 
-Frame* State<V8Binding>::firstFrame() {
+Frame* firstFrame(BindingState*) {
   return V8Proxy::retrieveFrameForEnteredContext();
 }
 
-void State<V8Binding>::immediatelyReportUnsafeAccessTo(Frame* target) {
+void immediatelyReportUnsafeAccessTo(BindingState*, Frame* target) {
   V8Proxy::reportUnsafeAccessTo(target);
 }
-
-}  // namespace WebCore
+}
