@@ -27,6 +27,8 @@
 #define JSDictionary_h
 
 #include "MessagePort.h"
+#include <heap/Strong.h>
+#include <heap/StrongInlines.h>
 #include <interpreter/CallFrame.h>
 #include <wtf/Forward.h>
 
@@ -45,7 +47,8 @@ class TrackBase;
 class JSDictionary {
  public:
   JSDictionary(JSC::ExecState* exec, JSC::JSObject* initializerObject)
-      : m_exec(exec), m_initializerObject(initializerObject) {}
+      : m_exec(exec),
+        m_initializerObject(exec->globalData(), initializerObject) {}
 
   // Returns false if any exceptions were thrown, regardless of whether the
   // property was found.
@@ -64,7 +67,7 @@ class JSDictionary {
                                    String& value) const;
 
   JSC::ExecState* execState() const { return m_exec; }
-  JSC::JSObject* initializerObject() const { return m_initializerObject; }
+  JSC::JSObject* initializerObject() const { return m_initializerObject.get(); }
   bool isValid() const { return m_exec && m_initializerObject; }
 
  private:
@@ -130,7 +133,7 @@ class JSDictionary {
   static void convertValue(JSC::ExecState*, JSC::JSValue, ArrayValue& result);
 
   JSC::ExecState* m_exec;
-  JSC::JSObject* m_initializerObject;
+  JSC::Strong<JSC::JSObject> m_initializerObject;
 };
 
 template <typename T, typename Result>

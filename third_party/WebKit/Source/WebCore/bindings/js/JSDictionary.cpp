@@ -48,9 +48,9 @@ JSDictionary::GetPropertyResult JSDictionary::tryGetProperty(
     const char* propertyName,
     JSValue& finalResult) const {
   Identifier identifier(m_exec, propertyName);
-  PropertySlot slot(m_initializerObject);
+  PropertySlot slot(m_initializerObject.get());
 
-  if (!m_initializerObject->getPropertySlot(m_exec, identifier, slot))
+  if (!m_initializerObject.get()->getPropertySlot(m_exec, identifier, slot))
     return NoPropertyFound;
 
   if (m_exec->hadException())

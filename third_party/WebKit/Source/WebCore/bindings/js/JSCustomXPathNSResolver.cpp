@@ -40,8 +40,8 @@ namespace WebCore {
 using namespace JSC;
 
 PassRefPtr<JSCustomXPathNSResolver> JSCustomXPathNSResolver::create(
-    JSC::ExecState* exec,
-    JSC::JSValue value) {
+    ExecState* exec,
+    JSValue value) {
   if (value.isUndefinedOrNull())
     return 0;
 
@@ -52,12 +52,14 @@ PassRefPtr<JSCustomXPathNSResolver> JSCustomXPathNSResolver::create(
   }
 
   return adoptRef(new JSCustomXPathNSResolver(
-      resolverObject, asJSDOMWindow(exec->dynamicGlobalObject())));
+      exec, resolverObject, asJSDOMWindow(exec->dynamicGlobalObject())));
 }
 
-JSCustomXPathNSResolver::JSCustomXPathNSResolver(JSObject* customResolver,
+JSCustomXPathNSResolver::JSCustomXPathNSResolver(ExecState* exec,
+                                                 JSObject* customResolver,
                                                  JSDOMWindow* globalObject)
-    : m_customResolver(customResolver), m_globalObject(globalObject) {}
+    : m_customResolver(exec->globalData(), customResolver),
+      m_globalObject(exec->globalData(), globalObject) {}
 
 JSCustomXPathNSResolver::~JSCustomXPathNSResolver() {}
 
@@ -73,8 +75,8 @@ String JSCustomXPathNSResolver::lookupNamespaceURI(const String& prefix) {
   CallData callData;
   CallType callType = getCallData(function, callData);
   if (callType == CallTypeNone) {
-    callType = m_customResolver->methodTable()->getCallData(m_customResolver,
-                                                            callData);
+    callType = m_customResolver->methodTable()->getCallData(
+        m_customResolver.get(), callData);
     if (callType == CallTypeNone) {
       // FIXME: Pass actual line number and source URL.
       m_globalObject->impl()->console()->addMessage(
@@ -82,7 +84,7 @@ String JSCustomXPathNSResolver::lookupNamespaceURI(const String& prefix) {
           "XPathNSResolver does not have a lookupNamespaceURI method.");
       return String();
     }
-    function = m_customResolver;
+    function = m_customResolver.get();
   }
 
   RefPtr<JSCustomXPathNSResolver> selfProtector(this);
@@ -92,7 +94,7 @@ String JSCustomXPathNSResolver::lookupNamespaceURI(const String& prefix) {
 
   m_globalObject->globalData().timeoutChecker.start();
   JSValue retval = JSMainThreadExecState::call(
-      exec, function, callType, callData, m_customResolver, args);
+      exec, function, callType, callData, m_customResolver.get(), args);
   m_globalObject->globalData().timeoutChecker.stop();
 
   String result;
