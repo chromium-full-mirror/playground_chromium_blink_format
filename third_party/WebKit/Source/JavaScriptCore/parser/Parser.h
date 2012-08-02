@@ -566,19 +566,19 @@ class Parser {
   bool isFunctionBodyNode(FunctionBodyNode*) { return true; }
 
   ALWAYS_INLINE void next(unsigned lexerFlags = 0) {
-    m_lastLine = m_token.m_location.line;
-    m_lastTokenEnd = m_token.m_location.endOffset;
+    m_lastLine = m_token.m_info.line;
+    m_lastTokenEnd = m_token.m_info.endOffset;
     m_lexer->setLastLineNumber(m_lastLine);
-    m_token.m_type = m_lexer->lex(&m_token.m_data, &m_token.m_location,
-                                  lexerFlags, strictMode());
+    m_token.m_type = m_lexer->lex(&m_token.m_data, &m_token.m_info, lexerFlags,
+                                  strictMode());
   }
 
   ALWAYS_INLINE void nextExpectIdentifier(unsigned lexerFlags = 0) {
-    m_lastLine = m_token.m_location.line;
-    m_lastTokenEnd = m_token.m_location.endOffset;
+    m_lastLine = m_token.m_info.line;
+    m_lastTokenEnd = m_token.m_info.endOffset;
     m_lexer->setLastLineNumber(m_lastLine);
     m_token.m_type = m_lexer->lexExpectIdentifier(
-        &m_token.m_data, &m_token.m_location, lexerFlags, strictMode());
+        &m_token.m_data, &m_token.m_info, lexerFlags, strictMode());
   }
 
   ALWAYS_INLINE bool nextTokenIsColon() { return m_lexer->nextTokenIsColon(); }
@@ -599,15 +599,11 @@ class Parser {
     return m_token.m_type == expected;
   }
 
-  ALWAYS_INLINE int tokenStart() { return m_token.m_location.startOffset; }
+  ALWAYS_INLINE int tokenStart() { return m_token.m_info.startOffset; }
 
-  ALWAYS_INLINE int tokenLine() { return m_token.m_location.line; }
+  ALWAYS_INLINE int tokenLine() { return m_token.m_info.line; }
 
-  ALWAYS_INLINE int tokenEnd() { return m_token.m_location.endOffset; }
-
-  ALWAYS_INLINE const JSTokenLocation& tokenLocation() {
-    return m_token.m_location;
-  }
+  ALWAYS_INLINE int tokenEnd() { return m_token.m_info.endOffset; }
 
   const char* getTokenName(JSTokenType tok) {
     switch (tok) {
@@ -1103,16 +1099,12 @@ PassRefPtr<ParsedNode> Parser<LexerType>::parse(
 
   RefPtr<ParsedNode> result;
   if (m_sourceElements) {
-    JSTokenLocation location;
-    location.line = m_lexer->lastLineNumber();
-    location.column = m_lexer->currentColumnNumber();
     result = ParsedNode::create(
-        &lexicalGlobalObject->globalData(), location, m_sourceElements,
-        m_varDeclarations ? &m_varDeclarations->data : 0,
+        &lexicalGlobalObject->globalData(), m_lexer->lastLineNumber(),
+        m_sourceElements, m_varDeclarations ? &m_varDeclarations->data : 0,
         m_funcDeclarations ? &m_funcDeclarations->data : 0, m_capturedVariables,
         *m_source, m_features, m_numConstants);
-    result->setLoc(m_source->firstLine(), m_lastLine,
-                   m_lexer->currentColumnNumber());
+    result->setLoc(m_source->firstLine(), m_lastLine);
   } else if (lexicalGlobalObject) {
     // We can never see a syntax error when reparsing a function, since we
     // should have

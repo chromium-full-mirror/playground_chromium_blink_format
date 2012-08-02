@@ -257,11 +257,7 @@ class Interpreter {
   NEVER_INLINE HandlerInfo* throwException(CallFrame*&,
                                            JSValue&,
                                            unsigned bytecodeOffset);
-  NEVER_INLINE void debug(CallFrame*,
-                          DebugHookID,
-                          int firstLine,
-                          int lastLine,
-                          int column);
+  NEVER_INLINE void debug(CallFrame*, DebugHookID, int firstLine, int lastLine);
   static const UString getTraceLine(CallFrame*,
                                     StackFrameCodeType,
                                     const UString&,

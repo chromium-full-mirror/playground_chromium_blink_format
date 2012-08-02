@@ -153,12 +153,10 @@ class ScriptDebugServer : protected JSC::Debugger {
 
   void createCallFrameAndPauseIfNeeded(const JSC::DebuggerCallFrame&,
                                        intptr_t sourceID,
-                                       int lineNumber,
-                                       int columnNumber);
+                                       int lineNumber);
   void updateCallFrameAndPauseIfNeeded(const JSC::DebuggerCallFrame&,
                                        intptr_t sourceID,
-                                       int lineNumber,
-                                       int columnNumber);
+                                       int lineNumber);
   void pauseIfNeeded(JSC::JSGlobalObject* dynamicGlobalObject);
 
   virtual void detach(JSC::JSGlobalObject*);
@@ -190,40 +188,7 @@ class ScriptDebugServer : protected JSC::Debugger {
                                   intptr_t sourceID,
                                   int lineno);
 
-  virtual void callEvent(const JSC::DebuggerCallFrame&,
-                         intptr_t sourceID,
-                         int lineNumber,
-                         int columnNumber);
-  virtual void atStatement(const JSC::DebuggerCallFrame&,
-                           intptr_t sourceID,
-                           int firstLine,
-                           int columnNumber);
-  virtual void returnEvent(const JSC::DebuggerCallFrame&,
-                           intptr_t sourceID,
-                           int lineNumber,
-                           int columnNumber);
-  virtual void exception(const JSC::DebuggerCallFrame&,
-                         intptr_t sourceID,
-                         int lineNumber,
-                         int columnNumber,
-                         bool hasHandler);
-  virtual void willExecuteProgram(const JSC::DebuggerCallFrame&,
-                                  intptr_t sourceID,
-                                  int lineno,
-                                  int columnNumber);
-  virtual void didExecuteProgram(const JSC::DebuggerCallFrame&,
-                                 intptr_t sourceID,
-                                 int lineno,
-                                 int columnNumber);
-  virtual void didReachBreakpoint(const JSC::DebuggerCallFrame&,
-                                  intptr_t sourceID,
-                                  int lineno,
-                                  int columnNumber);
-
-  void updateCurrentStatementPosition(intptr_t, int);
-
-  typedef Vector<ScriptBreakpoint> BreakpointsInLine;
-  typedef HashMap<long, BreakpointsInLine> LineToBreakpointMap;
+  typedef HashMap<long, ScriptBreakpoint> LineToBreakpointMap;
   typedef HashMap<intptr_t, LineToBreakpointMap> SourceIdToBreakpointsMap;
 
   bool m_callingListeners;
@@ -236,10 +201,6 @@ class ScriptDebugServer : protected JSC::Debugger {
   RefPtr<JavaScriptCallFrame> m_currentCallFrame;
   SourceIdToBreakpointsMap m_sourceIdToBreakpoints;
   Timer<ScriptDebugServer> m_recompileTimer;
-
-  Vector<String> m_currentSourceCode;
-  intptr_t m_currentSourceID;
-  ScriptBreakpoint m_currentStatementPosition;
 };
 
 }  // namespace WebCore
