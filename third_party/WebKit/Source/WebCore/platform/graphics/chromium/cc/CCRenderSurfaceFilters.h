@@ -44,6 +44,8 @@ class CCRenderSurfaceFilters {
                         unsigned textureId,
                         const FloatSize&,
                         GraphicsContext3D*);
+  static WebKit::WebFilterOperations optimize(
+      const WebKit::WebFilterOperations& filters);
 
  private:
   CCRenderSurfaceFilters();
