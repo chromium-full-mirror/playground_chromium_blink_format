@@ -262,6 +262,20 @@ WK_EXPORT void WKPreferencesSetDiagnosticLoggingEnabled(
 WK_EXPORT bool WKPreferencesGetDiagnosticLoggingEnabled(
     WKPreferencesRef preferencesRef);
 
+// Defaults to false
+WK_EXPORT void WKPreferencesSetAsynchronousPluginInitializationEnabled(
+    WKPreferencesRef preferencesRef,
+    bool enabled);
+WK_EXPORT bool WKPreferencesGetAsynchronousPluginInitializationEnabled(
+    WKPreferencesRef preferencesRef);
+
+// Defaults to false
+WK_EXPORT void WKPreferencesSetArtificialPluginInitializationDelayEnabled(
+    WKPreferencesRef preferencesRef,
+    bool enabled);
+WK_EXPORT bool WKPreferencesGetArtificialPluginInitializationDelayEnabled(
+    WKPreferencesRef preferencesRef);
+
 WK_EXPORT void WKPreferencesResetTestRunnerOverrides(
     WKPreferencesRef preferencesRef);
 
