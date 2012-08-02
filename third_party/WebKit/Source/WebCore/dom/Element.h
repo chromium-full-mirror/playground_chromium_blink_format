@@ -115,9 +115,9 @@ class Element : public ContainerNode {
 
   bool hasAttribute(const QualifiedName&) const;
   const AtomicString& getAttribute(const QualifiedName&) const;
-  void setAttribute(const QualifiedName&,
-                    const AtomicString& value,
-                    EInUpdateStyleAttribute = NotInUpdateStyleAttribute);
+  void setAttribute(const QualifiedName&, const AtomicString& value);
+  void setSynchronizedLazyAttribute(const QualifiedName&,
+                                    const AtomicString& value);
   void removeAttribute(const QualifiedName&);
   void removeAttribute(size_t index);
 
@@ -529,7 +529,7 @@ class Element : public ContainerNode {
   void setAttributeInternal(size_t index,
                             const QualifiedName&,
                             const AtomicString& value,
-                            EInUpdateStyleAttribute);
+                            SynchronizationOfLazyAttribute);
 
 #ifndef NDEBUG
   virtual void formatForDebugger(char* buffer, unsigned length) const;

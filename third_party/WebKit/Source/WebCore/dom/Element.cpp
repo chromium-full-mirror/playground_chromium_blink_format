@@ -645,38 +645,45 @@ void Element::setAttribute(const AtomicString& name,
   const QualifiedName& qName =
       index != notFound ? attributeItem(index)->name()
                         : QualifiedName(nullAtom, localName, nullAtom);
-  setAttributeInternal(index, qName, value, NotInUpdateStyleAttribute);
+  setAttributeInternal(index, qName, value,
+                       NotInSynchronizationOfLazyAttribute);
 }
 
 void Element::setAttribute(const QualifiedName& name,
-                           const AtomicString& value,
-                           EInUpdateStyleAttribute inUpdateStyleAttribute) {
+                           const AtomicString& value) {
   setAttributeInternal(
       ensureUpdatedAttributeData()->getAttributeItemIndex(name), name, value,
-      inUpdateStyleAttribute);
+      NotInSynchronizationOfLazyAttribute);
+}
+
+void Element::setSynchronizedLazyAttribute(const QualifiedName& name,
+                                           const AtomicString& value) {
+  setAttributeInternal(mutableAttributeData()->getAttributeItemIndex(name),
+                       name, value, InSynchronizationOfLazyAttribute);
 }
 
 inline void Element::setAttributeInternal(
     size_t index,
     const QualifiedName& name,
     const AtomicString& value,
-    EInUpdateStyleAttribute inUpdateStyleAttribute) {
+    SynchronizationOfLazyAttribute inSynchronizationOfLazyAttribute) {
   ElementAttributeData* attributeData = mutableAttributeData();
 
   Attribute* old = index != notFound ? attributeData->attributeItem(index) : 0;
   if (value.isNull()) {
     if (old)
-      attributeData->removeAttribute(index, this, inUpdateStyleAttribute);
+      attributeData->removeAttribute(index, this,
+                                     inSynchronizationOfLazyAttribute);
     return;
   }
 
   if (!old) {
     attributeData->addAttribute(Attribute(name, value), this,
-                                inUpdateStyleAttribute);
+                                inSynchronizationOfLazyAttribute);
     return;
   }
 
-  if (inUpdateStyleAttribute == NotInUpdateStyleAttribute)
+  if (inSynchronizationOfLazyAttribute == NotInSynchronizationOfLazyAttribute)
     willModifyAttribute(name, old->value(), value);
 
   if (RefPtr<Attr> attrNode = attrIfExists(name))
@@ -684,7 +691,7 @@ inline void Element::setAttributeInternal(
   else
     old->setValue(value);
 
-  if (inUpdateStyleAttribute == NotInUpdateStyleAttribute)
+  if (inSynchronizationOfLazyAttribute == NotInSynchronizationOfLazyAttribute)
     didModifyAttribute(Attribute(old->name(), old->value()));
 }
 

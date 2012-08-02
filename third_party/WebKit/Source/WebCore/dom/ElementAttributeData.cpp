@@ -222,29 +222,32 @@ void ElementAttributeData::destroyInlineStyle(StyledElement* element) const {
 void ElementAttributeData::addAttribute(
     const Attribute& attribute,
     Element* element,
-    EInUpdateStyleAttribute inUpdateStyleAttribute) {
+    SynchronizationOfLazyAttribute inSynchronizationOfLazyAttribute) {
   ASSERT(isMutable());
 
-  if (element && inUpdateStyleAttribute == NotInUpdateStyleAttribute)
+  if (element &&
+      inSynchronizationOfLazyAttribute == NotInSynchronizationOfLazyAttribute)
     element->willModifyAttribute(attribute.name(), nullAtom, attribute.value());
 
   m_mutableAttributeVector->append(attribute);
 
-  if (element && inUpdateStyleAttribute == NotInUpdateStyleAttribute)
+  if (element &&
+      inSynchronizationOfLazyAttribute == NotInSynchronizationOfLazyAttribute)
     element->didAddAttribute(attribute);
 }
 
 void ElementAttributeData::removeAttribute(
     size_t index,
     Element* element,
-    EInUpdateStyleAttribute inUpdateStyleAttribute) {
+    SynchronizationOfLazyAttribute inSynchronizationOfLazyAttribute) {
   ASSERT(isMutable());
   ASSERT(index < length());
 
   Attribute& attribute = m_mutableAttributeVector->at(index);
   QualifiedName name = attribute.name();
 
-  if (element && inUpdateStyleAttribute == NotInUpdateStyleAttribute)
+  if (element &&
+      inSynchronizationOfLazyAttribute == NotInSynchronizationOfLazyAttribute)
     element->willRemoveAttribute(name, attribute.value());
 
   if (RefPtr<Attr> attr = attrIfExists(element, name))
@@ -252,7 +255,8 @@ void ElementAttributeData::removeAttribute(
 
   m_mutableAttributeVector->remove(index);
 
-  if (element && inUpdateStyleAttribute == NotInUpdateStyleAttribute)
+  if (element &&
+      inSynchronizationOfLazyAttribute == NotInSynchronizationOfLazyAttribute)
     element->didRemoveAttribute(name);
 }
 
