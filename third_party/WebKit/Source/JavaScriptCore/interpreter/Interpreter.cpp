@@ -828,11 +828,11 @@ NEVER_INLINE bool Interpreter::unwindCallFrame(CallFrame*& callFrame,
     if (callFrame->callee())
       debugger->returnEvent(debuggerCallFrame,
                             codeBlock->ownerExecutable()->sourceID(),
-                            codeBlock->ownerExecutable()->lastLine());
+                            codeBlock->ownerExecutable()->lastLine(), 0);
     else
       debugger->didExecuteProgram(debuggerCallFrame,
                                   codeBlock->ownerExecutable()->sourceID(),
-                                  codeBlock->ownerExecutable()->lastLine());
+                                  codeBlock->ownerExecutable()->lastLine(), 0);
   }
 
   // If this call frame created an activation or an 'arguments' object, tear it
@@ -1220,7 +1220,7 @@ NEVER_INLINE HandlerInfo* Interpreter::throwException(CallFrame*& callFrame,
     bool hasHandler = codeBlock->handlerForBytecodeOffset(bytecodeOffset);
     debugger->exception(
         debuggerCallFrame, codeBlock->ownerExecutable()->sourceID(),
-        codeBlock->lineNumberForBytecodeOffset(bytecodeOffset), hasHandler);
+        codeBlock->lineNumberForBytecodeOffset(bytecodeOffset), 0, hasHandler);
   }
 
   // Calculate an exception handler vPC, unwinding call frames as necessary.
@@ -1913,7 +1913,8 @@ JSValue Interpreter::execute(EvalExecutable* eval,
 NEVER_INLINE void Interpreter::debug(CallFrame* callFrame,
                                      DebugHookID debugHookID,
                                      int firstLine,
-                                     int lastLine) {
+                                     int lastLine,
+                                     int column) {
   Debugger* debugger = callFrame->dynamicGlobalObject()->debugger();
   if (!debugger)
     return;
@@ -1922,32 +1923,32 @@ NEVER_INLINE void Interpreter::debug(CallFrame* callFrame,
     case DidEnterCallFrame:
       debugger->callEvent(callFrame,
                           callFrame->codeBlock()->ownerExecutable()->sourceID(),
-                          firstLine);
+                          firstLine, column);
       return;
     case WillLeaveCallFrame:
       debugger->returnEvent(
           callFrame, callFrame->codeBlock()->ownerExecutable()->sourceID(),
-          lastLine);
+          lastLine, column);
       return;
     case WillExecuteStatement:
       debugger->atStatement(
           callFrame, callFrame->codeBlock()->ownerExecutable()->sourceID(),
-          firstLine);
+          firstLine, column);
       return;
     case WillExecuteProgram:
       debugger->willExecuteProgram(
           callFrame, callFrame->codeBlock()->ownerExecutable()->sourceID(),
-          firstLine);
+          firstLine, column);
       return;
     case DidExecuteProgram:
       debugger->didExecuteProgram(
           callFrame, callFrame->codeBlock()->ownerExecutable()->sourceID(),
-          lastLine);
+          lastLine, column);
       return;
     case DidReachBreakpoint:
       debugger->didReachBreakpoint(
           callFrame, callFrame->codeBlock()->ownerExecutable()->sourceID(),
-          lastLine);
+          lastLine, column);
       return;
   }
 }
