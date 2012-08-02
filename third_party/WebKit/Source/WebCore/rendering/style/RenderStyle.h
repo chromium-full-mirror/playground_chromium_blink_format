@@ -109,6 +109,7 @@ class BorderData;
 class CounterContent;
 class CursorList;
 class IntRect;
+class MemoryObjectInfo;
 class Pair;
 class ShadowData;
 class StyleImage;
@@ -2557,6 +2558,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   bool hasExplicitlyInheritedProperties() const {
     return m_bitfields.explicitInheritance();
   }
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
   // Initial values for all the properties
   static EBorderCollapse initialBorderCollapse() { return BSEPARATE; }

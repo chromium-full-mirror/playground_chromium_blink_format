@@ -39,6 +39,7 @@
 namespace WebCore {
 
 class AnimationList;
+class MemoryObjectInfo;
 class ShadowData;
 class StyleDeprecatedFlexibleBoxData;
 #if ENABLE(CSS_FILTERS)
@@ -96,6 +97,8 @@ class StyleRareNonInheritedData : public RefCounted<StyleRareNonInheritedData> {
   bool reflectionDataEquivalent(const StyleRareNonInheritedData&) const;
   bool animationDataEquivalent(const StyleRareNonInheritedData&) const;
   bool transitionDataEquivalent(const StyleRareNonInheritedData&) const;
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
   float opacity;  // Whether or not we're transparent.
 

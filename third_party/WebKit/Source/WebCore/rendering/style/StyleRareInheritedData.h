@@ -39,6 +39,7 @@
 namespace WebCore {
 
 class CursorList;
+class MemoryObjectInfo;
 class QuotesData;
 class ShadowData;
 
@@ -62,6 +63,8 @@ class StyleRareInheritedData : public RefCounted<StyleRareInheritedData> {
     return !(*this == o);
   }
   bool shadowDataEquivalent(const StyleRareInheritedData&) const;
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
   Color textStrokeColor;
   float textStrokeWidth;
