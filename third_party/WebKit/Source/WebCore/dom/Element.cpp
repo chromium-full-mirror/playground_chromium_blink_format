@@ -763,10 +763,12 @@ static bool isEventHandlerAttribute(const QualifiedName& name) {
   return name.namespaceURI().isNull() && name.localName().startsWith("on");
 }
 
+// FIXME: Share code with Element::isURLAttribute.
 static bool isAttributeToRemove(const QualifiedName& name,
                                 const AtomicString& value) {
-  return (name.localName().endsWith(hrefAttr.localName()) || name == srcAttr ||
-          name == actionAttr) &&
+  return (name.localName() == hrefAttr.localName() ||
+          name.localName() == nohrefAttr.localName() || name == srcAttr ||
+          name == actionAttr || name == formactionAttr) &&
          protocolIsJavaScript(stripLeadingAndTrailingHTMLSpaces(value));
 }
 
