@@ -273,7 +273,8 @@ class CSEPhase : public Phase {
             return index;
           break;
         case PutByVal:
-        case PutByValAlias: {
+        case PutByValAlias:
+        case PutByValSafe: {
           if (!m_graph.byValIsPure(node))
             return NoNode;
           if (m_graph.varArgChild(node, 0) == child1 &&
@@ -358,6 +359,7 @@ class CSEPhase : public Phase {
 
         case PutByVal:
         case PutByValAlias:
+        case PutByValSafe:
           if (m_graph.byValIsPure(node)) {
             // If PutByVal speculates that it's accessing an array with an
             // integer index, then it's impossible for it to cause a structure
@@ -400,6 +402,7 @@ class CSEPhase : public Phase {
 
         case PutByVal:
         case PutByValAlias:
+        case PutByValSafe:
           if (m_graph.byValIsPure(node)) {
             // If PutByVal speculates that it's accessing an array with an
             // integer index, then it's impossible for it to cause a structure
@@ -504,6 +507,7 @@ class CSEPhase : public Phase {
 
         case PutByVal:
         case PutByValAlias:
+        case PutByValSafe:
           if (m_graph.byValIsPure(node)) {
             // If PutByVal speculates that it's accessing an array with an
             // integer index, then it's impossible for it to cause a structure
@@ -550,6 +554,7 @@ class CSEPhase : public Phase {
         case PutByVal:
         case PutByValAlias:
         case GetByVal:
+        case PutByValSafe:
           if (m_graph.byValIsPure(node)) {
             // If PutByVal speculates that it's accessing an array with an
             // integer index, then it's impossible for it to cause a structure
@@ -603,6 +608,7 @@ class CSEPhase : public Phase {
 
         case PutByVal:
         case PutByValAlias:
+        case PutByValSafe:
           if (m_graph.byValIsPure(node)) {
             // If PutByVal speculates that it's accessing an array with an
             // integer index, then it's impossible for it to cause a structure
@@ -645,17 +651,6 @@ class CSEPhase : public Phase {
           // Changing the structure or putting to the storage cannot
           // change the property storage pointer.
           break;
-
-        case PutByValAlias:
-          // PutByValAlias can't change the indexed storage pointer
-          break;
-
-        case PutByVal:
-          if (isFixedIndexedStorageObjectSpeculation(
-                  m_graph[m_graph.varArgChild(node, 0)].prediction()) &&
-              m_graph.byValIsPure(node))
-            break;
-          return NoNode;
 
         default:
           if (m_graph.clobbersWorld(index))
@@ -1114,7 +1109,8 @@ class CSEPhase : public Phase {
                                                  node.child2().index()));
         break;
 
-      case PutByVal: {
+      case PutByVal:
+      case PutByValSafe: {
         Edge child1 = m_graph.varArgChild(node, 0);
         Edge child2 = m_graph.varArgChild(node, 1);
         if (isActionableMutableArraySpeculation(m_graph[child1].prediction()) &&

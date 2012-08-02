@@ -2850,7 +2850,8 @@ void SpeculativeJIT::compile(Node& node) {
       break;
     }
 
-    case PutByVal: {
+    case PutByVal:
+    case PutByValSafe: {
       Edge child1 = m_jit.graph().varArgChild(node, 0);
       Edge child2 = m_jit.graph().varArgChild(node, 1);
       Edge child3 = m_jit.graph().varArgChild(node, 2);
@@ -3085,13 +3086,15 @@ void SpeculativeJIT::compile(Node& node) {
                 MacroAssembler::Address(baseReg, JSCell::classInfoOffset()),
                 MacroAssembler::TrustedImmPtr(&JSArray::s_info)));
 
-      base.use();
-      property.use();
-      value.use();
-
       MacroAssembler::Jump beyondArrayBounds = m_jit.branch32(
           MacroAssembler::AboveOrEqual, propertyReg,
           MacroAssembler::Address(baseReg, JSArray::vectorLengthOffset()));
+      if (node.op() == PutByVal)
+        speculationCheck(OutOfBounds, JSValueRegs(), NoNode, beyondArrayBounds);
+
+      base.use();
+      property.use();
+      value.use();
 
       // Get the array storage.
       GPRReg storageReg = scratchReg;
@@ -3129,12 +3132,14 @@ void SpeculativeJIT::compile(Node& node) {
                          storageReg, propertyReg, MacroAssembler::ScalePtr,
                          OBJECT_OFFSETOF(ArrayStorage, m_vector[0])));
 
-      addSlowPathGenerator(
-          slowPathCall(beyondArrayBounds, this,
-                       m_jit.codeBlock()->isStrictMode()
-                           ? operationPutByValBeyondArrayBoundsStrict
-                           : operationPutByValBeyondArrayBoundsNonStrict,
-                       NoResult, baseReg, propertyReg, valueReg));
+      if (node.op() == PutByValSafe) {
+        addSlowPathGenerator(
+            slowPathCall(beyondArrayBounds, this,
+                         m_jit.codeBlock()->isStrictMode()
+                             ? operationPutByValBeyondArrayBoundsStrict
+                             : operationPutByValBeyondArrayBoundsNonStrict,
+                         NoResult, baseReg, propertyReg, valueReg));
+      }
 
       noResult(m_compileIndex, UseChildrenCalledExplicitly);
       break;

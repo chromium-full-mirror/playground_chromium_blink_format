@@ -647,6 +647,7 @@ class PredictionPropagationPhase : public Phase {
       }
 
       case PutByVal:
+      case PutByValSafe:
         changed |=
             m_graph[m_graph.varArgChild(node, 0)].mergeFlags(NodeUsedAsValue);
         changed |= m_graph[m_graph.varArgChild(node, 1)].mergeFlags(
