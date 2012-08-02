@@ -33,7 +33,6 @@
 
 #include "BitmapCanvasLayerTextureUpdater.h"
 #include "LayerPainterChromium.h"
-#include "Scrollbar.h"
 #include "cc/CCLayerTreeHost.h"
 #include "cc/CCScrollbarLayerImpl.h"
 #include "cc/CCTextureUpdater.h"
@@ -101,7 +100,7 @@ class ScrollbarBackgroundPainter : public LayerPainterChromium {
       WebKit::WebScrollbar* scrollbar,
       WebKit::WebScrollbarThemePainter painter,
       WebKit::WebScrollbarThemeGeometry geometry,
-      ScrollbarPart trackPart) {
+      WebKit::WebScrollbar::ScrollbarPart trackPart) {
     return adoptPtr(new ScrollbarBackgroundPainter(scrollbar, painter, geometry,
                                                    trackPart));
   }
@@ -139,7 +138,7 @@ class ScrollbarBackgroundPainter : public LayerPainterChromium {
 
     bool thumbPresent = m_geometry.hasThumb(m_scrollbar);
     if (thumbPresent) {
-      if (m_trackPart == ForwardTrackPart)
+      if (m_trackPart == WebKit::WebScrollbar::ForwardTrackPart)
         m_painter.paintForwardTrackPart(canvas, m_scrollbar, trackPaintRect);
       else
         m_painter.paintBackTrackPart(canvas, m_scrollbar, trackPaintRect);
@@ -152,7 +151,7 @@ class ScrollbarBackgroundPainter : public LayerPainterChromium {
   ScrollbarBackgroundPainter(WebKit::WebScrollbar* scrollbar,
                              WebKit::WebScrollbarThemePainter painter,
                              WebKit::WebScrollbarThemeGeometry geometry,
-                             ScrollbarPart trackPart)
+                             WebKit::WebScrollbar::ScrollbarPart trackPart)
       : m_scrollbar(scrollbar),
         m_painter(painter),
         m_geometry(geometry),
@@ -161,7 +160,7 @@ class ScrollbarBackgroundPainter : public LayerPainterChromium {
   WebKit::WebScrollbar* m_scrollbar;
   WebKit::WebScrollbarThemePainter m_painter;
   WebKit::WebScrollbarThemeGeometry m_geometry;
-  ScrollbarPart m_trackPart;
+  WebKit::WebScrollbar::ScrollbarPart m_trackPart;
 };
 
 class ScrollbarThumbPainter : public LayerPainterChromium {
@@ -215,8 +214,9 @@ void ScrollbarLayerChromium::createTextureUpdaterIfNeeded() {
 
   if (!m_backTrackUpdater)
     m_backTrackUpdater = BitmapCanvasLayerTextureUpdater::create(
-        ScrollbarBackgroundPainter::create(m_scrollbar.get(), m_painter,
-                                           m_geometry, BackTrackPart));
+        ScrollbarBackgroundPainter::create(
+            m_scrollbar.get(), m_painter, m_geometry,
+            WebKit::WebScrollbar::BackTrackPart));
   if (!m_backTrack)
     m_backTrack = m_backTrackUpdater->createTexture(
         layerTreeHost()->contentsTextureManager());
@@ -226,8 +226,9 @@ void ScrollbarLayerChromium::createTextureUpdaterIfNeeded() {
   if (m_scrollbar->isCustomScrollbar()) {
     if (!m_foreTrackUpdater)
       m_foreTrackUpdater = BitmapCanvasLayerTextureUpdater::create(
-          ScrollbarBackgroundPainter::create(m_scrollbar.get(), m_painter,
-                                             m_geometry, ForwardTrackPart));
+          ScrollbarBackgroundPainter::create(
+              m_scrollbar.get(), m_painter, m_geometry,
+              WebKit::WebScrollbar::ForwardTrackPart));
     if (!m_foreTrack)
       m_foreTrack = m_foreTrackUpdater->createTexture(
           layerTreeHost()->contentsTextureManager());
