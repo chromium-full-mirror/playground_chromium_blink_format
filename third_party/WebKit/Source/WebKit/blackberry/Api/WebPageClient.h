@@ -298,10 +298,7 @@ class BLACKBERRY_EXPORT WebPageClient {
   virtual void setIconForUrl(const char* originalPageUrl,
                              const char* finalPageUrl,
                              const char* iconUrl) = 0;
-  virtual void setFavicon(int width,
-                          int height,
-                          unsigned char* iconData,
-                          const char* url) = 0;
+  virtual void setFavicon(const char* dataInBase64, const char* url) = 0;
   virtual void setLargeIcon(const char* iconUrl) = 0;
   virtual void setWebAppCapable() = 0;
   virtual void setSearchProviderDetails(const char* title,
