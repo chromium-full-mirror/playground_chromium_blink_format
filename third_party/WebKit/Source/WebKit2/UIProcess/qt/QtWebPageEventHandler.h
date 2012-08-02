@@ -89,6 +89,7 @@ class QtWebPageEventHandler : public QObject {
 #if ENABLE(TOUCH_EVENTS)
   void doneWithTouchEvent(const NativeWebTouchEvent&, bool wasEventHandled);
 #endif
+  void handleInputEvent(const QInputEvent*);
   void resetGestureRecognizers();
 
   QtViewportHandler* viewportHandler() { return m_viewportHandler; }
@@ -117,6 +118,7 @@ class QtWebPageEventHandler : public QObject {
   int m_clickCount;
   bool m_postponeTextInputStateChanged;
   bool m_isTapHighlightActive;
+  bool m_isMouseButtonPressed;
 };
 
 }  // namespace WebKit
