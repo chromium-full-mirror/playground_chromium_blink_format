@@ -23,7 +23,7 @@
 
 #include "Rect.h"
 
-#if ENABLE(DASHBOARD_SUPPORT)
+#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
 
 namespace WebCore {
 
@@ -38,6 +38,11 @@ class DashboardRegion : public RectBase, public RefCounted<DashboardRegion> {
   String m_geometryType;
   bool m_isCircle : 1;
   bool m_isRectangle : 1;
+
+#if ENABLE(DASHBOARD_SUPPORT) && ENABLE(WIDGET_REGION)
+  // Used to tell different CSS function name when both features are enabled.
+  String m_cssFunctionName;
+#endif
 
  private:
   DashboardRegion() : m_isCircle(false), m_isRectangle(false) {}

@@ -40,7 +40,7 @@
 #include "TransformState.h"
 #include "VisiblePosition.h"
 
-#if ENABLE(DASHBOARD_SUPPORT)
+#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
 #include "Frame.h"
 #endif
 
@@ -1774,7 +1774,7 @@ void RenderInline::paintOutlineForLine(GraphicsContext* graphicsContext,
         outlineStyle, outlineWidth, outlineWidth, antialias);
 }
 
-#if ENABLE(DASHBOARD_SUPPORT)
+#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
 void RenderInline::addDashboardRegions(Vector<DashboardRegionValue>& regions) {
   // Convert the style regions to absolute coordinates.
   if (style()->visibility() != VISIBLE)

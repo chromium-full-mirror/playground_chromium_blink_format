@@ -95,7 +95,7 @@ enum PlaceGeneratedRunInFlag { PlaceGeneratedRunIn, DoNotPlaceGeneratedRunIn };
 
 const int caretWidth = 1;
 
-#if ENABLE(DASHBOARD_SUPPORT)
+#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
 struct DashboardRegionValue {
   bool operator==(const DashboardRegionValue& o) const {
     return type == o.type && bounds == o.bounds && clip == o.clip &&
@@ -736,7 +736,7 @@ class RenderObject : public CachedImageClient {
   // repaint and do not need a relayout
   virtual void updateFromElement() {}
 
-#if ENABLE(DASHBOARD_SUPPORT)
+#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
   virtual void addDashboardRegions(Vector<DashboardRegionValue>&);
   void collectDashboardRegions(Vector<DashboardRegionValue>&);
 #endif

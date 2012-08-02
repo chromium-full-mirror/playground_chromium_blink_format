@@ -75,7 +75,7 @@
 #include "WebKitCSSFilterValue.h"
 #endif
 
-#if ENABLE(DASHBOARD_SUPPORT)
+#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
 #include "DashboardRegion.h"
 #endif
 
@@ -220,6 +220,9 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitFlowInto, CSSPropertyWebkitFlowFrom,
     CSSPropertyWebkitRegionOverflow, CSSPropertyWebkitRegionBreakAfter,
     CSSPropertyWebkitRegionBreakBefore, CSSPropertyWebkitRegionBreakInside,
+#endif
+#if ENABLE(WIDGET_REGION)
+    CSSPropertyWebkitWidgetRegion,
 #endif
 #if ENABLE(CSS_EXCLUSIONS)
     CSSPropertyWebkitWrapFlow, CSSPropertyWebkitWrapMargin,
@@ -2271,8 +2274,14 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       if (style->boxSizing() == CONTENT_BOX)
         return cssValuePool().createIdentifierValue(CSSValueContentBox);
       return cssValuePool().createIdentifierValue(CSSValueBorderBox);
+#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
 #if ENABLE(DASHBOARD_SUPPORT)
-    case CSSPropertyWebkitDashboardRegion: {
+    case CSSPropertyWebkitDashboardRegion:
+#endif
+#if ENABLE(WIDGET_REGION)
+    case CSSPropertyWebkitWidgetRegion:
+#endif
+    {
       const Vector<StyleDashboardRegion>& regions = style->dashboardRegions();
       unsigned count = regions.size();
       if (count == 1 && regions[0].type == StyleDashboardRegion::None)
