@@ -337,6 +337,11 @@ class StructureCheckHoistingPhase : public Phase {
            ++indexInBlock) {
         NodeIndex nodeIndex = block->at(indexInBlock);
         Node& node = m_graph[nodeIndex];
+        // Be careful not to use 'node' after appending to the graph. In those
+        // switch
+        // cases where we need to append, we first carefully extract everything
+        // we need
+        // from the node, before doing any appending.
         if (!node.shouldGenerate())
           continue;
         switch (node.op()) {
@@ -361,8 +366,9 @@ class StructureCheckHoistingPhase : public Phase {
 
             node.ref();
 
-            Node getLocal(GetLocal, node.codeOrigin, OpInfo(variable),
-                          nodeIndex);
+            CodeOrigin codeOrigin = node.codeOrigin;
+
+            Node getLocal(GetLocal, codeOrigin, OpInfo(variable), nodeIndex);
             getLocal.predict(variable->prediction());
             getLocal.ref();
             NodeIndex getLocalIndex = m_graph.size();
@@ -370,7 +376,7 @@ class StructureCheckHoistingPhase : public Phase {
             insertionSet.append(indexInBlock + 1, getLocalIndex);
 
             Node checkStructure(
-                CheckStructure, node.codeOrigin,
+                CheckStructure, codeOrigin,
                 OpInfo(m_graph.addStructureSet(iter->second.m_structure)),
                 getLocalIndex);
             checkStructure.ref();
@@ -397,25 +403,29 @@ class StructureCheckHoistingPhase : public Phase {
                 !iter->second.m_structure
                      ->transitionWatchpointSetIsStillValid())
               break;
+
             // First insert a dead SetLocal to tell OSR that the child's value
             // should
             // be dropped into this bytecode variable if the CheckStructure
             // decides
             // to exit.
-            Node setLocal(SetLocal, node.codeOrigin, OpInfo(variable),
-                          node.child1().index());
+
+            CodeOrigin codeOrigin = node.codeOrigin;
+            NodeIndex child1 = node.child1().index();
+
+            Node setLocal(SetLocal, codeOrigin, OpInfo(variable), child1);
             NodeIndex setLocalIndex = m_graph.size();
             m_graph.append(setLocal);
             insertionSet.append(indexInBlock, setLocalIndex);
-            m_graph[node.child1()].ref();
+            m_graph[child1].ref();
             // Use a ForwardCheckStructure to indicate that we should exit to
             // the
             // next bytecode instruction rather than reexecuting the current
             // one.
             Node checkStructure(
-                ForwardCheckStructure, node.codeOrigin,
+                ForwardCheckStructure, codeOrigin,
                 OpInfo(m_graph.addStructureSet(iter->second.m_structure)),
-                node.child1().index());
+                child1);
             checkStructure.ref();
             NodeIndex checkStructureIndex = m_graph.size();
             m_graph.append(checkStructure);
