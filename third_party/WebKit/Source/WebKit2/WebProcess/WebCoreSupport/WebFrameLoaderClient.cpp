@@ -1074,7 +1074,7 @@ void WebFrameLoaderClient::updateGlobalHistory() {
   data.originalRequest = loader->originalRequestCopy();
 
   WebProcess::shared().connection()->send(
-      Messages::WebContext::DidNavigateWithNavigationData(
+      Messages::WebProcessProxy::DidNavigateWithNavigationData(
           webPage->pageID(), data, m_frame->frameID()),
       0);
 }
@@ -1090,7 +1090,7 @@ void WebFrameLoaderClient::updateGlobalHistoryRedirectLinks() {
   // Client redirect
   if (!loader->clientRedirectSourceForHistory().isNull()) {
     WebProcess::shared().connection()->send(
-        Messages::WebContext::DidPerformClientRedirect(
+        Messages::WebProcessProxy::DidPerformClientRedirect(
             webPage->pageID(), loader->clientRedirectSourceForHistory(),
             loader->clientRedirectDestinationForHistory(), m_frame->frameID()),
         0);
@@ -1099,7 +1099,7 @@ void WebFrameLoaderClient::updateGlobalHistoryRedirectLinks() {
   // Server redirect
   if (!loader->serverRedirectSourceForHistory().isNull()) {
     WebProcess::shared().connection()->send(
-        Messages::WebContext::DidPerformServerRedirect(
+        Messages::WebProcessProxy::DidPerformServerRedirect(
             webPage->pageID(), loader->serverRedirectSourceForHistory(),
             loader->serverRedirectDestinationForHistory(), m_frame->frameID()),
         0);
@@ -1348,7 +1348,7 @@ void WebFrameLoaderClient::setTitle(const StringWithDirection& title,
 
   // FIXME: use direction of title.
   WebProcess::shared().connection()->send(
-      Messages::WebContext::DidUpdateHistoryTitle(
+      Messages::WebProcessProxy::DidUpdateHistoryTitle(
           webPage->pageID(), title.string(), url.string(), m_frame->frameID()),
       0);
 }
