@@ -42,7 +42,7 @@ class AccessibilitySlider : public AccessibilityRenderObject {
   virtual ~AccessibilitySlider() {}
 
  protected:
-  AccessibilitySlider(RenderObject*);
+  explicit AccessibilitySlider(RenderObject*);
 
  private:
   HTMLInputElement* element() const;
