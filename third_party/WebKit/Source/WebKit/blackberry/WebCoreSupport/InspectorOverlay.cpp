@@ -24,8 +24,6 @@
 #include "FrameView.h"
 #include "GraphicsContext.h"
 #include "GraphicsLayer.h"
-#include "Page.h"
-#include "Settings.h"
 #include "WebPage_p.h"
 
 namespace WebCore {
@@ -41,8 +39,8 @@ InspectorOverlay::InspectorOverlay(BlackBerry::WebKit::WebPagePrivate* page,
     : m_webPage(page), m_client(client) {}
 
 #if USE(ACCELERATED_COMPOSITING)
-void InspectorOverlay::notifySyncRequired(const GraphicsLayer*) {
-  m_webPage->scheduleRootLayerCommit();
+void InspectorOverlay::notifySyncRequired(const GraphicsLayer* layer) {
+  m_webPage->notifySyncRequired(layer);
 }
 
 void InspectorOverlay::paintContents(const GraphicsLayer*,
@@ -57,12 +55,12 @@ void InspectorOverlay::paintContents(const GraphicsLayer*,
   context.restore();
 }
 
-bool InspectorOverlay::showDebugBorders(const GraphicsLayer*) const {
-  return m_webPage->m_page->settings()->showDebugBorders();
+bool InspectorOverlay::showDebugBorders(const GraphicsLayer* layer) const {
+  return m_webPage->showDebugBorders(layer);
 }
 
-bool InspectorOverlay::showRepaintCounter(const GraphicsLayer*) const {
-  return m_webPage->m_page->settings()->showRepaintCounter();
+bool InspectorOverlay::showRepaintCounter(const GraphicsLayer* layer) const {
+  return m_webPage->showRepaintCounter(layer);
 }
 #endif
 

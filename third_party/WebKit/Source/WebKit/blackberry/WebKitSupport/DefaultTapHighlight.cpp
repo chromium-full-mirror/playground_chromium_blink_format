@@ -112,8 +112,8 @@ void DefaultTapHighlight::hide() {
     m_overlay->override()->addAnimation(fadeAnimation);
 }
 
-void DefaultTapHighlight::notifySyncRequired(const GraphicsLayer*) {
-  m_page->scheduleRootLayerCommit();
+void DefaultTapHighlight::notifySyncRequired(const GraphicsLayer* layer) {
+  m_page->notifySyncRequired(layer);
 }
 
 void DefaultTapHighlight::paintContents(const GraphicsLayer*,
@@ -151,6 +151,14 @@ void DefaultTapHighlight::paintContents(const GraphicsLayer*,
   c.setStrokeThickness(1);
   c.strokePath(path);
   c.restore();
+}
+
+bool DefaultTapHighlight::showDebugBorders(const GraphicsLayer* layer) const {
+  return m_page->showDebugBorders(layer);
+}
+
+bool DefaultTapHighlight::showRepaintCounter(const GraphicsLayer* layer) const {
+  return m_page->showRepaintCounter(layer);
 }
 
 }  // namespace WebKit

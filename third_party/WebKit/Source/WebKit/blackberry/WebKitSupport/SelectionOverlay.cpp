@@ -88,8 +88,8 @@ void SelectionOverlay::hide() {
   m_page->m_webPage->removeOverlay(m_overlay.get());
 }
 
-void SelectionOverlay::notifySyncRequired(const GraphicsLayer*) {
-  m_page->scheduleRootLayerCommit();
+void SelectionOverlay::notifySyncRequired(const GraphicsLayer* layer) {
+  m_page->notifySyncRequired(layer);
 }
 
 void SelectionOverlay::paintContents(const GraphicsLayer*,
@@ -127,6 +127,14 @@ void SelectionOverlay::paintContents(const GraphicsLayer*,
   c.fillPath(path);
 
   c.restore();
+}
+
+bool SelectionOverlay::showDebugBorders(const GraphicsLayer* layer) const {
+  return m_page->showDebugBorders(layer);
+}
+
+bool SelectionOverlay::showRepaintCounter(const GraphicsLayer* layer) const {
+  return m_page->showRepaintCounter(layer);
 }
 
 }  // namespace WebKit
