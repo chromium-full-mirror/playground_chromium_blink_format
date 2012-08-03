@@ -39,6 +39,7 @@ class RenderGrid : public RenderBlock {
 
   virtual void layoutBlock(bool relayoutChildren,
                            LayoutUnit pageLogicalHeight = 0) OVERRIDE;
+  virtual void computePreferredLogicalWidths() OVERRIDE;
 
   virtual bool avoidsFloats() const OVERRIDE { return true; }
 
