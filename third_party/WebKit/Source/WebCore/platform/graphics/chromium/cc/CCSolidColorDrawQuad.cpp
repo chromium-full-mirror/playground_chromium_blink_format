@@ -25,27 +25,22 @@
 
 #include "config.h"
 
-#include <public/WebCompositorSolidColorQuad.h>
+#include "cc/CCSolidColorDrawQuad.h"
 
-using namespace WebCore;
+namespace WebCore {
 
-namespace WebKit {
-
-PassOwnPtr<WebCompositorSolidColorQuad> WebCompositorSolidColorQuad::create(
-    const WebKit::WebCompositorSharedQuadState* sharedQuadState,
+PassOwnPtr<CCSolidColorDrawQuad> CCSolidColorDrawQuad::create(
+    const CCSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
     SkColor color) {
-  return adoptPtr(
-      new WebCompositorSolidColorQuad(sharedQuadState, quadRect, color));
+  return adoptPtr(new CCSolidColorDrawQuad(sharedQuadState, quadRect, color));
 }
 
-WebCompositorSolidColorQuad::WebCompositorSolidColorQuad(
-    const WebKit::WebCompositorSharedQuadState* sharedQuadState,
+CCSolidColorDrawQuad::CCSolidColorDrawQuad(
+    const CCSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
     SkColor color)
-    : WebCompositorQuad(sharedQuadState,
-                        WebCompositorQuad::SolidColor,
-                        quadRect),
+    : CCDrawQuad(sharedQuadState, CCDrawQuad::SolidColor, quadRect),
       m_color(color) {
   if (SkColorGetA(m_color) < 255)
     m_quadOpaque = false;
@@ -53,9 +48,9 @@ WebCompositorSolidColorQuad::WebCompositorSolidColorQuad(
     m_opaqueRect = quadRect;
 }
 
-const WebCompositorSolidColorQuad* WebCompositorSolidColorQuad::materialCast(
-    const WebCompositorQuad* quad) {
-  ASSERT(quad->material() == WebCompositorQuad::SolidColor);
-  return static_cast<const WebCompositorSolidColorQuad*>(quad);
+const CCSolidColorDrawQuad* CCSolidColorDrawQuad::materialCast(
+    const CCDrawQuad* quad) {
+  ASSERT(quad->material() == CCDrawQuad::SolidColor);
+  return static_cast<const CCSolidColorDrawQuad*>(quad);
 }
 }

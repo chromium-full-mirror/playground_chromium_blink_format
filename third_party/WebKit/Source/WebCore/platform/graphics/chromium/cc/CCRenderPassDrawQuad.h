@@ -27,20 +27,20 @@
 #define CCRenderPassDrawQuad_h
 
 #include "IntRect.h"
+#include "cc/CCDrawQuad.h"
 #include "cc/CCResourceProvider.h"
-#include <public/WebCompositorQuad.h>
 #include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
 
 class CCRenderPass;
 
-class CCRenderPassDrawQuad : public WebKit::WebCompositorQuad {
+class CCRenderPassDrawQuad : public CCDrawQuad {
   WTF_MAKE_NONCOPYABLE(CCRenderPassDrawQuad);
 
  public:
   static PassOwnPtr<CCRenderPassDrawQuad> create(
-      const WebKit::WebCompositorSharedQuadState*,
+      const CCSharedQuadState*,
       const IntRect&,
       int renderPassId,
       bool isReplica,
@@ -56,11 +56,10 @@ class CCRenderPassDrawQuad : public WebKit::WebCompositorQuad {
     return m_contentsChangedSinceLastFrame;
   }
 
-  static const CCRenderPassDrawQuad* materialCast(
-      const WebKit::WebCompositorQuad*);
+  static const CCRenderPassDrawQuad* materialCast(const CCDrawQuad*);
 
  private:
-  CCRenderPassDrawQuad(const WebKit::WebCompositorSharedQuadState*,
+  CCRenderPassDrawQuad(const CCSharedQuadState*,
                        const IntRect&,
                        int renderPassId,
                        bool isReplica,

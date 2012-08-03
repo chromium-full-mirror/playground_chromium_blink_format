@@ -23,48 +23,42 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WebCompositorStreamVideoQuad_h
-#define WebCompositorStreamVideoQuad_h
+#include "config.h"
 
-#include "WebCompositorQuad.h"
-#include <public/WebTransformationMatrix.h>
-#if WEBKIT_IMPLEMENTATION
-#include <wtf/PassOwnPtr.h>
-#endif
+#include "cc/CCTextureDrawQuad.h"
 
-namespace WebKit {
+namespace WebCore {
 
-#pragma pack(push, 4)
-
-class WebCompositorStreamVideoQuad : public WebCompositorQuad {
- public:
-#if WEBKIT_IMPLEMENTATION
-  static PassOwnPtr<WebCompositorStreamVideoQuad> create(
-      const WebCompositorSharedQuadState*,
-      const WebCore::IntRect&,
-      unsigned textureId,
-      const WebTransformationMatrix&);
-#endif
-
-  unsigned textureId() const { return m_textureId; }
-  const WebTransformationMatrix& matrix() const { return m_matrix; }
-
-  static const WebCompositorStreamVideoQuad* materialCast(
-      const WebCompositorQuad*);
-
- private:
-#if WEBKIT_IMPLEMENTATION
-  WebCompositorStreamVideoQuad(const WebCompositorSharedQuadState*,
-                               const WebCore::IntRect&,
-                               unsigned textureId,
-                               const WebTransformationMatrix&);
-#endif
-
-  unsigned m_textureId;
-  WebTransformationMatrix m_matrix;
-};
-
-#pragma pack(pop)
+PassOwnPtr<CCTextureDrawQuad> CCTextureDrawQuad::create(
+    const CCSharedQuadState* sharedQuadState,
+    const IntRect& quadRect,
+    unsigned resourceId,
+    bool premultipliedAlpha,
+    const FloatRect& uvRect,
+    bool flipped) {
+  return adoptPtr(new CCTextureDrawQuad(sharedQuadState, quadRect, resourceId,
+                                        premultipliedAlpha, uvRect, flipped));
 }
 
-#endif
+CCTextureDrawQuad::CCTextureDrawQuad(const CCSharedQuadState* sharedQuadState,
+                                     const IntRect& quadRect,
+                                     unsigned resourceId,
+                                     bool premultipliedAlpha,
+                                     const FloatRect& uvRect,
+                                     bool flipped)
+    : CCDrawQuad(sharedQuadState, CCDrawQuad::TextureContent, quadRect),
+      m_resourceId(resourceId),
+      m_premultipliedAlpha(premultipliedAlpha),
+      m_uvRect(uvRect),
+      m_flipped(flipped) {}
+
+void CCTextureDrawQuad::setNeedsBlending() {
+  m_needsBlending = true;
+}
+
+const CCTextureDrawQuad* CCTextureDrawQuad::materialCast(
+    const CCDrawQuad* quad) {
+  ASSERT(quad->material() == CCDrawQuad::TextureContent);
+  return static_cast<const CCTextureDrawQuad*>(quad);
+}
+}

@@ -26,18 +26,18 @@
 #ifndef CCYUVVideoDrawQuad_h
 #define CCYUVVideoDrawQuad_h
 
+#include "cc/CCDrawQuad.h"
 #include "cc/CCVideoLayerImpl.h"
-#include <public/WebCompositorQuad.h>
 #include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
 
-class CCYUVVideoDrawQuad : public WebKit::WebCompositorQuad {
+class CCYUVVideoDrawQuad : public CCDrawQuad {
   WTF_MAKE_NONCOPYABLE(CCYUVVideoDrawQuad);
 
  public:
   static PassOwnPtr<CCYUVVideoDrawQuad> create(
-      const WebKit::WebCompositorSharedQuadState*,
+      const CCSharedQuadState*,
       const IntRect&,
       const CCVideoLayerImpl::FramePlane& yPlane,
       const CCVideoLayerImpl::FramePlane& uPlane,
@@ -47,11 +47,10 @@ class CCYUVVideoDrawQuad : public WebKit::WebCompositorQuad {
   const CCVideoLayerImpl::FramePlane& uPlane() const { return m_uPlane; }
   const CCVideoLayerImpl::FramePlane& vPlane() const { return m_vPlane; }
 
-  static const CCYUVVideoDrawQuad* materialCast(
-      const WebKit::WebCompositorQuad*);
+  static const CCYUVVideoDrawQuad* materialCast(const CCDrawQuad*);
 
  private:
-  CCYUVVideoDrawQuad(const WebKit::WebCompositorSharedQuadState*,
+  CCYUVVideoDrawQuad(const CCSharedQuadState*,
                      const IntRect&,
                      const CCVideoLayerImpl::FramePlane& yPlane,
                      const CCVideoLayerImpl::FramePlane& uPlane,

@@ -25,33 +25,27 @@
 
 #include "config.h"
 
-#include <public/WebCompositorSharedQuadState.h>
+#include "cc/CCSharedQuadState.h"
 
 #include "FloatQuad.h"
 #include "cc/CCMathUtil.h"
 
-using WebCore::FloatQuad;
-using WebCore::IntRect;
+namespace WebCore {
 
-namespace WebKit {
-
-WebCompositorSharedQuadState::WebCompositorSharedQuadState()
-    : id(0), opacity(0), opaque(false) {}
-
-PassOwnPtr<WebCompositorSharedQuadState> WebCompositorSharedQuadState::create(
+PassOwnPtr<CCSharedQuadState> CCSharedQuadState::create(
     int id,
-    const WebTransformationMatrix& quadTransform,
+    const WebKit::WebTransformationMatrix& quadTransform,
     const IntRect& visibleContentRect,
     const IntRect& scissorRect,
     float opacity,
     bool opaque) {
-  return adoptPtr(new WebCompositorSharedQuadState(
-      id, quadTransform, visibleContentRect, scissorRect, opacity, opaque));
+  return adoptPtr(new CCSharedQuadState(id, quadTransform, visibleContentRect,
+                                        scissorRect, opacity, opaque));
 }
 
-WebCompositorSharedQuadState::WebCompositorSharedQuadState(
+CCSharedQuadState::CCSharedQuadState(
     int id,
-    const WebTransformationMatrix& quadTransform,
+    const WebKit::WebTransformationMatrix& quadTransform,
     const IntRect& visibleContentRect,
     const IntRect& scissorRect,
     float opacity,
@@ -63,11 +57,11 @@ WebCompositorSharedQuadState::WebCompositorSharedQuadState(
       opacity(opacity),
       opaque(opaque) {}
 
-bool WebCompositorSharedQuadState::isLayerAxisAlignedIntRect() const {
+bool CCSharedQuadState::isLayerAxisAlignedIntRect() const {
   // Note: this doesn't consider window or projection matrices.
   // Assume that they're orthonormal and have integer scales and translations.
   bool clipped = false;
-  FloatQuad quad = WebCore::CCMathUtil::mapQuad(
+  FloatQuad quad = CCMathUtil::mapQuad(
       quadTransform, FloatQuad(IntRect(visibleContentRect)), clipped);
   return !clipped && quad.isRectilinear() &&
          quad.boundingBox().isExpressibleAsIntRect();

@@ -27,12 +27,10 @@
 
 #include "cc/CCRenderPassDrawQuad.h"
 
-using WebKit::WebCompositorQuad;
-
 namespace WebCore {
 
 PassOwnPtr<CCRenderPassDrawQuad> CCRenderPassDrawQuad::create(
-    const WebKit::WebCompositorSharedQuadState* sharedQuadState,
+    const CCSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
     int renderPassId,
     bool isReplica,
@@ -44,15 +42,13 @@ PassOwnPtr<CCRenderPassDrawQuad> CCRenderPassDrawQuad::create(
 }
 
 CCRenderPassDrawQuad::CCRenderPassDrawQuad(
-    const WebKit::WebCompositorSharedQuadState* sharedQuadState,
+    const CCSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
     int renderPassId,
     bool isReplica,
     CCResourceProvider::ResourceId maskResourceId,
     const IntRect& contentsChangedSinceLastFrame)
-    : WebCompositorQuad(sharedQuadState,
-                        WebCompositorQuad::RenderPass,
-                        quadRect),
+    : CCDrawQuad(sharedQuadState, CCDrawQuad::RenderPass, quadRect),
       m_renderPassId(renderPassId),
       m_isReplica(isReplica),
       m_maskResourceId(maskResourceId),
@@ -61,8 +57,8 @@ CCRenderPassDrawQuad::CCRenderPassDrawQuad(
 }
 
 const CCRenderPassDrawQuad* CCRenderPassDrawQuad::materialCast(
-    const WebKit::WebCompositorQuad* quad) {
-  ASSERT(quad->material() == WebCompositorQuad::RenderPass);
+    const CCDrawQuad* quad) {
+  ASSERT(quad->material() == CCDrawQuad::RenderPass);
   return static_cast<const CCRenderPassDrawQuad*>(quad);
 }
 }

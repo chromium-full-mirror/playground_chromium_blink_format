@@ -25,28 +25,31 @@
 
 #include "config.h"
 
-#include <public/WebCompositorCheckerboardQuad.h>
+#include "cc/CCStreamVideoDrawQuad.h"
 
-using namespace WebCore;
+namespace WebCore {
 
-namespace WebKit {
-
-PassOwnPtr<WebCompositorCheckerboardQuad> WebCompositorCheckerboardQuad::create(
-    const WebCompositorSharedQuadState* sharedQuadState,
-    const IntRect& quadRect) {
-  return adoptPtr(new WebCompositorCheckerboardQuad(sharedQuadState, quadRect));
+PassOwnPtr<CCStreamVideoDrawQuad> CCStreamVideoDrawQuad::create(
+    const CCSharedQuadState* sharedQuadState,
+    const IntRect& quadRect,
+    unsigned textureId,
+    const WebKit::WebTransformationMatrix& matrix) {
+  return adoptPtr(
+      new CCStreamVideoDrawQuad(sharedQuadState, quadRect, textureId, matrix));
 }
 
-WebCompositorCheckerboardQuad::WebCompositorCheckerboardQuad(
-    const WebCompositorSharedQuadState* sharedQuadState,
-    const IntRect& quadRect)
-    : WebCompositorQuad(sharedQuadState,
-                        WebCompositorQuad::Checkerboard,
-                        quadRect) {}
+CCStreamVideoDrawQuad::CCStreamVideoDrawQuad(
+    const CCSharedQuadState* sharedQuadState,
+    const IntRect& quadRect,
+    unsigned textureId,
+    const WebKit::WebTransformationMatrix& matrix)
+    : CCDrawQuad(sharedQuadState, CCDrawQuad::StreamVideoContent, quadRect),
+      m_textureId(textureId),
+      m_matrix(matrix) {}
 
-const WebCompositorCheckerboardQuad*
-WebCompositorCheckerboardQuad::materialCast(const WebCompositorQuad* quad) {
-  ASSERT(quad->material() == WebCompositorQuad::Checkerboard);
-  return static_cast<const WebCompositorCheckerboardQuad*>(quad);
+const CCStreamVideoDrawQuad* CCStreamVideoDrawQuad::materialCast(
+    const CCDrawQuad* quad) {
+  ASSERT(quad->material() == CCDrawQuad::StreamVideoContent);
+  return static_cast<const CCStreamVideoDrawQuad*>(quad);
 }
 }

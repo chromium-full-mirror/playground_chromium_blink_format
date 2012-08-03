@@ -25,39 +25,24 @@
 
 #include "config.h"
 
-#include <public/WebCompositorIOSurfaceQuad.h>
+#include "cc/CCCheckerboardDrawQuad.h"
 
-using namespace WebCore;
+namespace WebCore {
 
-namespace WebKit {
-
-PassOwnPtr<WebCompositorIOSurfaceQuad> WebCompositorIOSurfaceQuad::create(
-    const WebCompositorSharedQuadState* sharedQuadState,
-    const IntRect& quadRect,
-    const IntSize& ioSurfaceSize,
-    unsigned ioSurfaceTextureId,
-    Orientation orientation) {
-  return adoptPtr(
-      new WebCompositorIOSurfaceQuad(sharedQuadState, quadRect, ioSurfaceSize,
-                                     ioSurfaceTextureId, orientation));
+PassOwnPtr<CCCheckerboardDrawQuad> CCCheckerboardDrawQuad::create(
+    const CCSharedQuadState* sharedQuadState,
+    const IntRect& quadRect) {
+  return adoptPtr(new CCCheckerboardDrawQuad(sharedQuadState, quadRect));
 }
 
-WebCompositorIOSurfaceQuad::WebCompositorIOSurfaceQuad(
-    const WebCompositorSharedQuadState* sharedQuadState,
-    const IntRect& quadRect,
-    const IntSize& ioSurfaceSize,
-    unsigned ioSurfaceTextureId,
-    Orientation orientation)
-    : WebCompositorQuad(sharedQuadState,
-                        WebCompositorQuad::IOSurfaceContent,
-                        quadRect),
-      m_ioSurfaceSize(ioSurfaceSize),
-      m_ioSurfaceTextureId(ioSurfaceTextureId),
-      m_orientation(orientation) {}
+CCCheckerboardDrawQuad::CCCheckerboardDrawQuad(
+    const CCSharedQuadState* sharedQuadState,
+    const IntRect& quadRect)
+    : CCDrawQuad(sharedQuadState, CCDrawQuad::Checkerboard, quadRect) {}
 
-const WebCompositorIOSurfaceQuad* WebCompositorIOSurfaceQuad::materialCast(
-    const WebCompositorQuad* quad) {
-  ASSERT(quad->material() == WebCompositorQuad::IOSurfaceContent);
-  return static_cast<const WebCompositorIOSurfaceQuad*>(quad);
+const CCCheckerboardDrawQuad* CCCheckerboardDrawQuad::materialCast(
+    const CCDrawQuad* quad) {
+  ASSERT(quad->material() == CCDrawQuad::Checkerboard);
+  return static_cast<const CCCheckerboardDrawQuad*>(quad);
 }
 }
