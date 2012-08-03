@@ -64,7 +64,7 @@ static v8::Handle<v8::Value> excitingFunctionCallback(
   TestActiveDOMObject* imp = V8TestActiveDOMObject::toNative(args.Holder());
   if (!BindingSecurity::canAccessFrame(BindingState::instance(), imp->frame(),
                                        true))
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
   EXCEPTION_BLOCK(
       Node*, nextChild,
       V8Node::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
@@ -72,7 +72,7 @@ static v8::Handle<v8::Value> excitingFunctionCallback(
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
   imp->excitingFunction(nextChild);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> postMessageCallback(const v8::Arguments& args) {
@@ -84,7 +84,7 @@ static v8::Handle<v8::Value> postMessageCallback(const v8::Arguments& args) {
       V8Parameter<>, message,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   imp->postMessage(message);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> postMessageAttrGetter(
@@ -93,8 +93,7 @@ static v8::Handle<v8::Value> postMessageAttrGetter(
   INC_STATS("DOM.TestActiveDOMObject.postMessage._get");
   static v8::Persistent<v8::FunctionTemplate> privateTemplate =
       v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
-          TestActiveDOMObjectV8Internal::postMessageCallback,
-          v8::Handle<v8::Value>(),
+          TestActiveDOMObjectV8Internal::postMessageCallback, v8Undefined(),
           v8::Signature::New(V8TestActiveDOMObject::GetRawTemplate())));
   v8::Handle<v8::Object> holder = V8DOMWrapper::lookupDOMWrapper(
       V8TestActiveDOMObject::GetTemplate(), info.This());
@@ -108,8 +107,7 @@ static v8::Handle<v8::Value> postMessageAttrGetter(
                                        false)) {
     static v8::Persistent<v8::FunctionTemplate> sharedTemplate =
         v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
-            TestActiveDOMObjectV8Internal::postMessageCallback,
-            v8::Handle<v8::Value>(),
+            TestActiveDOMObjectV8Internal::postMessageCallback, v8Undefined(),
             v8::Signature::New(V8TestActiveDOMObject::GetRawTemplate())));
     return sharedTemplate->GetFunction();
   }
@@ -154,13 +152,13 @@ ConfigureV8TestActiveDOMObjectTemplate(
   proto->Set(v8::String::New("excitingFunction"),
              v8::FunctionTemplate::New(
                  TestActiveDOMObjectV8Internal::excitingFunctionCallback,
-                 v8::Handle<v8::Value>(), excitingFunctionSignature));
+                 v8Undefined(), excitingFunctionSignature));
 
   // Function 'postMessage' (ExtAttr: 'DoNotCheckSecurity')
   proto->SetAccessor(
       v8::String::New("postMessage"),
-      TestActiveDOMObjectV8Internal::postMessageAttrGetter, 0,
-      v8::Handle<v8::Value>(), v8::ALL_CAN_READ,
+      TestActiveDOMObjectV8Internal::postMessageAttrGetter, 0, v8Undefined(),
+      v8::ALL_CAN_READ,
       static_cast<v8::PropertyAttribute>(v8::DontDelete | v8::ReadOnly));
 
   // Custom toString template
@@ -206,7 +204,6 @@ v8::Handle<v8::Object> V8TestActiveDOMObject::wrapSlow(
   V8Proxy* proxy = 0;
   if (impl->frame()) {
     proxy = impl->frame()->script()->proxy();
-    frame->script()->windowShell()->initContextIfNeeded();
     proxy->windowShell()->initContextIfNeeded();
   }
 

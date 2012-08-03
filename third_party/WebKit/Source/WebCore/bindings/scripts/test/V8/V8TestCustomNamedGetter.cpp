@@ -56,7 +56,7 @@ static v8::Handle<v8::Value> anotherFunctionCallback(
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, str, MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   imp->anotherFunction(str);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 }  // namespace TestCustomNamedGetterV8Internal

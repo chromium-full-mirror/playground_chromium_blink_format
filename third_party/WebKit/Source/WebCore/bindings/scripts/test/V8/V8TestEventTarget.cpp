@@ -77,7 +77,7 @@ static v8::Handle<v8::Value> addEventListenerCallback(
     createHiddenDependency(args.Holder(), args[1],
                            V8TestEventTarget::eventListenerCacheIndex);
   }
-  return v8::Undefined();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> removeEventListenerCallback(
@@ -92,7 +92,7 @@ static v8::Handle<v8::Value> removeEventListenerCallback(
     removeHiddenDependency(args.Holder(), args[1],
                            V8TestEventTarget::eventListenerCacheIndex);
   }
-  return v8::Undefined();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> dispatchEventCallback(const v8::Arguments& args) {
@@ -156,7 +156,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestEventTargetTemplate(
   proto->Set(v8::String::New("dispatchEvent"),
              v8::FunctionTemplate::New(
                  TestEventTargetV8Internal::dispatchEventCallback,
-                 v8::Handle<v8::Value>(), dispatchEventSignature));
+                 v8Undefined(), dispatchEventSignature));
 
   // Custom toString template
   desc->Set(getToStringName(), getToStringTemplate());

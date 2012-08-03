@@ -108,7 +108,7 @@ static v8::Handle<v8::Value> readOnlyTestObjAttrAttrGetter(
   RefPtr<TestObj> result = imp->readOnlyTestObjAttr();
   v8::Handle<v8::Value> wrapper =
       result.get() ? getDOMObjectMap(info.GetIsolate()).get(result.get())
-                   : v8::Handle<v8::Object>();
+                   : v8Undefined();
   if (wrapper.IsEmpty()) {
     wrapper = toV8(result.get(), info.GetIsolate());
     if (!wrapper.IsEmpty())
@@ -594,7 +594,7 @@ static v8::Handle<v8::Value> withScriptStateAttributeAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ScriptState* state = ScriptState::current();
   if (!state)
-    return v8::Undefined();
+    return v8Undefined();
   return v8Integer(imp->withScriptStateAttribute(state), info.GetIsolate());
 }
 
@@ -620,7 +620,7 @@ static v8::Handle<v8::Value> withScriptExecutionContextAttributeAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
   if (!scriptContext)
-    return v8::Undefined();
+    return v8Undefined();
   return toV8(imp->withScriptExecutionContextAttribute(scriptContext),
               info.GetIsolate());
 }
@@ -649,7 +649,7 @@ static v8::Handle<v8::Value> withScriptStateAttributeRaisesAttrGetter(
   ExceptionCode ec = 0;
   ScriptState* state = ScriptState::current();
   if (!state)
-    return v8::Undefined();
+    return v8Undefined();
   RefPtr<TestObj> v = imp->withScriptStateAttributeRaises(state, ec);
   if (UNLIKELY(ec))
     return V8Proxy::setDOMException(ec, info.GetIsolate());
@@ -688,7 +688,7 @@ withScriptExecutionContextAttributeRaisesAttrGetter(
   ExceptionCode ec = 0;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
   if (!scriptContext)
-    return v8::Undefined();
+    return v8Undefined();
   RefPtr<TestObj> v =
       imp->withScriptExecutionContextAttributeRaises(scriptContext, ec);
   if (UNLIKELY(ec))
@@ -725,10 +725,10 @@ withScriptExecutionContextAndScriptStateAttributeAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ScriptState* state = ScriptState::current();
   if (!state)
-    return v8::Undefined();
+    return v8Undefined();
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
   if (!scriptContext)
-    return v8::Undefined();
+    return v8Undefined();
   return toV8(imp->withScriptExecutionContextAndScriptStateAttribute(
                   state, scriptContext),
               info.GetIsolate());
@@ -768,10 +768,10 @@ withScriptExecutionContextAndScriptStateAttributeRaisesAttrGetter(
   ExceptionCode ec = 0;
   ScriptState* state = ScriptState::current();
   if (!state)
-    return v8::Undefined();
+    return v8Undefined();
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
   if (!scriptContext)
-    return v8::Undefined();
+    return v8Undefined();
   RefPtr<TestObj> v =
       imp->withScriptExecutionContextAndScriptStateAttributeRaises(
           state, scriptContext, ec);
@@ -819,10 +819,10 @@ withScriptExecutionContextAndScriptStateWithSpacesAttributeAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ScriptState* state = ScriptState::current();
   if (!state)
-    return v8::Undefined();
+    return v8Undefined();
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
   if (!scriptContext)
-    return v8::Undefined();
+    return v8Undefined();
   return toV8(imp->withScriptExecutionContextAndScriptStateWithSpacesAttribute(
                   state, scriptContext),
               info.GetIsolate());
@@ -860,7 +860,7 @@ static v8::Handle<v8::Value> withScriptArgumentsAndCallStackAttributeAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector());
   if (!callStack)
-    return v8::Undefined();
+    return v8Undefined();
   return toV8(imp->withScriptArgumentsAndCallStackAttribute(callStack),
               info.GetIsolate());
 }
@@ -876,7 +876,7 @@ static void withScriptArgumentsAndCallStackAttributeAttrSetter(
                    : 0;
   RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector());
   if (!callStack)
-    return v8::Undefined();
+    return v8Undefined();
   imp->setWithScriptArgumentsAndCallStackAttribute(callStack, WTF::getPtr(v));
   return;
 }
@@ -967,7 +967,7 @@ static v8::Handle<v8::Value> cachedAttribute1AttrGetter(
   RefPtr<any> result = imp->cachedAttribute1();
   v8::Handle<v8::Value> wrapper =
       result.get() ? getDOMObjectMap(info.GetIsolate()).get(result.get())
-                   : v8::Handle<v8::Object>();
+                   : v8Undefined();
   if (wrapper.IsEmpty()) {
     wrapper = toV8(result.get(), info.GetIsolate());
     if (!wrapper.IsEmpty())
@@ -985,7 +985,7 @@ static v8::Handle<v8::Value> cachedAttribute2AttrGetter(
   RefPtr<any> result = imp->cachedAttribute2();
   v8::Handle<v8::Value> wrapper =
       result.get() ? getDOMObjectMap(info.GetIsolate()).get(result.get())
-                   : v8::Handle<v8::Object>();
+                   : v8Undefined();
   if (wrapper.IsEmpty()) {
     wrapper = toV8(result.get(), info.GetIsolate());
     if (!wrapper.IsEmpty())
@@ -1244,7 +1244,7 @@ static v8::Handle<v8::Value> TestObjConstructorGetter(
   v8::Handle<v8::Value> data = info.Data();
   ASSERT(data->IsExternal() || data->IsNumber());
   WrapperTypeInfo* type = WrapperTypeInfo::unwrap(data);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static void TestObjReplaceableAttrSetter(v8::Local<v8::String> name,
@@ -1258,7 +1258,7 @@ static v8::Handle<v8::Value> voidMethodCallback(const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.voidMethod");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   imp->voidMethod();
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> voidMethodWithArgsCallback(
@@ -1280,7 +1280,7 @@ static v8::Handle<v8::Value> voidMethodWithArgsCallback(
                 MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)))
           : 0);
   imp->voidMethodWithArgs(Arg, strArg, objArg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> MethodCallback(const v8::Arguments& args) {
@@ -1347,7 +1347,7 @@ static v8::Handle<v8::Value> methodWithSequenceArgCallback(
                   toNativeArray<ScriptProfile>(
                       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->methodWithSequenceArg(sequenceArg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> methodReturningSequenceCallback(
@@ -1399,9 +1399,9 @@ static v8::Handle<v8::Value> serializedValueCallback(
   RefPtr<SerializedScriptValue> serializedArg = SerializedScriptValue::create(
       args[0], 0, 0, serializedArgDidThrow, args.GetIsolate());
   if (serializedArgDidThrow)
-    return v8::Undefined();
+    return v8Undefined();
   imp->serializedValue(serializedArg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> idbKeyCallback(const v8::Arguments& args) {
@@ -1413,7 +1413,7 @@ static v8::Handle<v8::Value> idbKeyCallback(const v8::Arguments& args) {
                   createIDBKeyFromValue(
                       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->idbKey(key.get());
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> optionsObjectCallback(const v8::Arguments& args) {
@@ -1427,14 +1427,14 @@ static v8::Handle<v8::Value> optionsObjectCallback(const v8::Arguments& args) {
     return V8Proxy::throwTypeError("Not an object.", args.GetIsolate());
   if (args.Length() <= 1) {
     imp->optionsObject(oo);
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
   }
   EXCEPTION_BLOCK(Dictionary, ooo,
                   MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
   if (!ooo.isUndefinedOrNull() && !ooo.isObject())
     return V8Proxy::throwTypeError("Not an object.", args.GetIsolate());
   imp->optionsObject(oo, ooo);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> methodWithExceptionCallback(
@@ -1446,7 +1446,7 @@ static v8::Handle<v8::Value> methodWithExceptionCallback(
     imp->methodWithException(ec);
     if (UNLIKELY(ec))
       goto fail;
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
   }
 fail:
   return V8Proxy::setDOMException(ec, args.GetIsolate());
@@ -1464,7 +1464,7 @@ static v8::Handle<v8::Value> addEventListenerCallback(
     createHiddenDependency(args.Holder(), args[1],
                            V8TestObj::eventListenerCacheIndex);
   }
-  return v8::Undefined();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> removeEventListenerCallback(
@@ -1479,7 +1479,7 @@ static v8::Handle<v8::Value> removeEventListenerCallback(
     removeHiddenDependency(args.Holder(), args[1],
                            V8TestObj::eventListenerCacheIndex);
   }
-  return v8::Undefined();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> withScriptStateVoidCallback(
@@ -1490,7 +1490,7 @@ static v8::Handle<v8::Value> withScriptStateVoidCallback(
   imp->withScriptStateVoid(&state);
   if (state.hadException())
     return throwError(state.exception(), args.GetIsolate());
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> withScriptStateObjCallback(
@@ -1516,7 +1516,7 @@ static v8::Handle<v8::Value> withScriptStateVoidExceptionCallback(
       goto fail;
     if (state.hadException())
       return throwError(state.exception(), args.GetIsolate());
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
   }
 fail:
   return V8Proxy::setDOMException(ec, args.GetIsolate());
@@ -1546,9 +1546,9 @@ static v8::Handle<v8::Value> withScriptExecutionContextCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
   if (!scriptContext)
-    return v8::Undefined();
+    return v8Undefined();
   imp->withScriptExecutionContext(scriptContext);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> withScriptExecutionContextAndScriptStateCallback(
@@ -1558,11 +1558,11 @@ static v8::Handle<v8::Value> withScriptExecutionContextAndScriptStateCallback(
   EmptyScriptState state;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
   if (!scriptContext)
-    return v8::Undefined();
+    return v8Undefined();
   imp->withScriptExecutionContextAndScriptState(&state, scriptContext);
   if (state.hadException())
     return throwError(state.exception(), args.GetIsolate());
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value>
@@ -1575,7 +1575,7 @@ withScriptExecutionContextAndScriptStateObjExceptionCallback(
     EmptyScriptState state;
     ScriptExecutionContext* scriptContext = getScriptExecutionContext();
     if (!scriptContext)
-      return v8::Undefined();
+      return v8Undefined();
     RefPtr<TestObj> result =
         imp->withScriptExecutionContextAndScriptStateObjException(
             &state, scriptContext, ec);
@@ -1597,7 +1597,7 @@ withScriptExecutionContextAndScriptStateWithSpacesCallback(
   EmptyScriptState state;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
   if (!scriptContext)
-    return v8::Undefined();
+    return v8Undefined();
   RefPtr<TestObj> result =
       imp->withScriptExecutionContextAndScriptStateWithSpaces(&state,
                                                               scriptContext);
@@ -1613,9 +1613,9 @@ static v8::Handle<v8::Value> withScriptArgumentsAndCallStackCallback(
   RefPtr<ScriptArguments> scriptArguments(createScriptArguments(args, 0));
   RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector());
   if (!callStack)
-    return v8::Undefined();
+    return v8Undefined();
   imp->withScriptArgumentsAndCallStack(scriptArguments, callStack);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> methodWithOptionalArgCallback(
@@ -1624,12 +1624,12 @@ static v8::Handle<v8::Value> methodWithOptionalArgCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   if (args.Length() <= 0) {
     imp->methodWithOptionalArg();
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
   }
   EXCEPTION_BLOCK(
       int, opt, toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->methodWithOptionalArg(opt);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> methodWithNonOptionalArgAndOptionalArgCallback(
@@ -1642,12 +1642,12 @@ static v8::Handle<v8::Value> methodWithNonOptionalArgAndOptionalArgCallback(
                                    args, 0, DefaultIsUndefined)));
   if (args.Length() <= 1) {
     imp->methodWithNonOptionalArgAndOptionalArg(nonOpt);
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
   }
   EXCEPTION_BLOCK(
       int, opt, toInt32(MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)));
   imp->methodWithNonOptionalArgAndOptionalArg(nonOpt, opt);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> methodWithNonOptionalArgAndTwoOptionalArgsCallback(
@@ -1660,18 +1660,18 @@ static v8::Handle<v8::Value> methodWithNonOptionalArgAndTwoOptionalArgsCallback(
                                    args, 0, DefaultIsUndefined)));
   if (args.Length() <= 1) {
     imp->methodWithNonOptionalArgAndTwoOptionalArgs(nonOpt);
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
   }
   EXCEPTION_BLOCK(
       int, opt1, toInt32(MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)));
   if (args.Length() <= 2) {
     imp->methodWithNonOptionalArgAndTwoOptionalArgs(nonOpt, opt1);
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
   }
   EXCEPTION_BLOCK(
       int, opt2, toInt32(MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)));
   imp->methodWithNonOptionalArgAndTwoOptionalArgs(nonOpt, opt1, opt2);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> methodWithOptionalStringCallback(
@@ -1680,12 +1680,12 @@ static v8::Handle<v8::Value> methodWithOptionalStringCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   if (args.Length() <= 0) {
     imp->methodWithOptionalString();
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
   }
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, str, MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   imp->methodWithOptionalString(str);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> methodWithOptionalStringIsUndefinedCallback(
@@ -1695,7 +1695,7 @@ static v8::Handle<v8::Value> methodWithOptionalStringIsUndefinedCallback(
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, str, MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   imp->methodWithOptionalStringIsUndefined(str);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> methodWithOptionalStringIsNullStringCallback(
@@ -1706,7 +1706,7 @@ static v8::Handle<v8::Value> methodWithOptionalStringIsNullStringCallback(
       V8Parameter<>, str,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsNullString));
   imp->methodWithOptionalStringIsNullString(str);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> methodWithCallbackArgCallback(
@@ -1720,7 +1720,7 @@ static v8::Handle<v8::Value> methodWithCallbackArgCallback(
   RefPtr<TestCallback> callback =
       V8TestCallback::create(args[0], getScriptExecutionContext());
   imp->methodWithCallbackArg(callback);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> methodWithNonCallbackArgAndCallbackArgCallback(
@@ -1736,7 +1736,7 @@ static v8::Handle<v8::Value> methodWithNonCallbackArgAndCallbackArgCallback(
   RefPtr<TestCallback> callback =
       V8TestCallback::create(args[1], getScriptExecutionContext());
   imp->methodWithNonCallbackArgAndCallbackArg(nonCallback, callback);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> methodWithCallbackAndOptionalArgCallback(
@@ -1750,7 +1750,7 @@ static v8::Handle<v8::Value> methodWithCallbackAndOptionalArgCallback(
     callback = V8TestCallback::create(args[0], getScriptExecutionContext());
   }
   imp->methodWithCallbackAndOptionalArg(callback);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 #if ENABLE(Condition1)
@@ -1771,7 +1771,7 @@ static v8::Handle<v8::Value> conditionalMethod2Callback(
   INC_STATS("DOM.TestObj.conditionalMethod2");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   imp->conditionalMethod2();
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 #endif  // ENABLE(Condition1) && ENABLE(Condition2)
@@ -1783,7 +1783,7 @@ static v8::Handle<v8::Value> conditionalMethod3Callback(
   INC_STATS("DOM.TestObj.conditionalMethod3");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   imp->conditionalMethod3();
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 #endif  // ENABLE(Condition1) || ENABLE(Condition2)
@@ -1805,7 +1805,7 @@ static v8::Handle<v8::Value> overloadedMethod1Callback(
       V8Parameter<>, strArg,
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
   imp->overloadedMethod(objArg, strArg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> overloadedMethod2Callback(
@@ -1823,12 +1823,12 @@ static v8::Handle<v8::Value> overloadedMethod2Callback(
           : 0);
   if (args.Length() <= 1) {
     imp->overloadedMethod(objArg);
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
   }
   EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
                                       args, 1, DefaultIsUndefined)));
   imp->overloadedMethod(objArg, Arg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> overloadedMethod3Callback(
@@ -1841,7 +1841,7 @@ static v8::Handle<v8::Value> overloadedMethod3Callback(
       V8Parameter<>, strArg,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   imp->overloadedMethod(strArg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> overloadedMethod4Callback(
@@ -1853,7 +1853,7 @@ static v8::Handle<v8::Value> overloadedMethod4Callback(
   EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
                                       args, 0, DefaultIsUndefined)));
   imp->overloadedMethod(Arg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> overloadedMethod5Callback(
@@ -1867,7 +1867,7 @@ static v8::Handle<v8::Value> overloadedMethod5Callback(
   RefPtr<TestCallback> callback =
       V8TestCallback::create(args[0], getScriptExecutionContext());
   imp->overloadedMethod(callback);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> overloadedMethod6Callback(
@@ -1880,7 +1880,7 @@ static v8::Handle<v8::Value> overloadedMethod6Callback(
                   v8ValueToWebCoreDOMStringList(
                       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->overloadedMethod(listArg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> overloadedMethod7Callback(
@@ -1893,7 +1893,7 @@ static v8::Handle<v8::Value> overloadedMethod7Callback(
                   v8ValueToWebCoreDOMStringList(
                       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->overloadedMethod(arrayArg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> overloadedMethod8Callback(
@@ -1910,7 +1910,7 @@ static v8::Handle<v8::Value> overloadedMethod8Callback(
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
   imp->overloadedMethod(objArg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> overloadedMethod9Callback(
@@ -1923,7 +1923,7 @@ static v8::Handle<v8::Value> overloadedMethod9Callback(
                   v8ValueToWebCoreDOMStringList(
                       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->overloadedMethod(arrayArg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> overloadedMethod10Callback(
@@ -1936,7 +1936,7 @@ static v8::Handle<v8::Value> overloadedMethod10Callback(
                   toNativeArray<unsigned long>(
                       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->overloadedMethod(arrayArg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> overloadedMethodCallback(
@@ -1976,7 +1976,7 @@ static v8::Handle<v8::Value> overloadedMethodCallback(
 static v8::Handle<v8::Value> classMethodCallback(const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.classMethod");
   TestObj::classMethod();
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> classMethodWithOptionalCallback(
@@ -2000,7 +2000,7 @@ static v8::Handle<v8::Value> overloadedMethod11Callback(
   EXCEPTION_BLOCK(
       int, arg, toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   TestObj::overloadedMethod1(arg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 #endif  // ENABLE(Condition1)
@@ -2016,7 +2016,7 @@ static v8::Handle<v8::Value> overloadedMethod12Callback(
       V8Parameter<>, type,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   TestObj::overloadedMethod1(type);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 #endif  // ENABLE(Condition1)
@@ -2051,7 +2051,7 @@ static v8::Handle<v8::Value> classMethodWithClampCallback(
   if (!isnan(objArgsLongNativeValue))
     objArgsLong = clampTo<unsigned long>(objArgsLongNativeValue);
   imp->classMethodWithClamp(objArgsShort, objArgsLong);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> enabledAtRuntimeMethod1Callback(
@@ -2063,7 +2063,7 @@ static v8::Handle<v8::Value> enabledAtRuntimeMethod1Callback(
   EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
                                       args, 0, DefaultIsUndefined)));
   imp->enabledAtRuntimeMethod1(Arg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> enabledAtRuntimeMethod2Callback(
@@ -2075,7 +2075,7 @@ static v8::Handle<v8::Value> enabledAtRuntimeMethod2Callback(
   EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
                                       args, 0, DefaultIsUndefined)));
   imp->enabledAtRuntimeMethod2(Arg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> enabledPerContextMethod1Callback(
@@ -2087,7 +2087,7 @@ static v8::Handle<v8::Value> enabledPerContextMethod1Callback(
   EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
                                       args, 0, DefaultIsUndefined)));
   imp->enabledPerContextMethod1(Arg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> enabledPerContextMethod2Callback(
@@ -2099,7 +2099,7 @@ static v8::Handle<v8::Value> enabledPerContextMethod2Callback(
   EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
                                       args, 0, DefaultIsUndefined)));
   imp->enabledPerContextMethod2(Arg);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> stringArrayFunctionCallback(
@@ -2151,7 +2151,7 @@ static v8::Handle<v8::Value> convert1Callback(const v8::Arguments& args) {
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
   imp->convert1();
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> convert2Callback(const v8::Arguments& args) {
@@ -2166,7 +2166,7 @@ static v8::Handle<v8::Value> convert2Callback(const v8::Arguments& args) {
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
   imp->convert2();
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> convert3Callback(const v8::Arguments& args) {
@@ -2181,7 +2181,7 @@ static v8::Handle<v8::Value> convert3Callback(const v8::Arguments& args) {
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
   imp->convert3();
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> convert4Callback(const v8::Arguments& args) {
@@ -2196,7 +2196,7 @@ static v8::Handle<v8::Value> convert4Callback(const v8::Arguments& args) {
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
   imp->convert4();
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> convert5Callback(const v8::Arguments& args) {
@@ -2211,7 +2211,7 @@ static v8::Handle<v8::Value> convert5Callback(const v8::Arguments& args) {
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
   imp->convert5();
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> mutablePointFunctionCallback(
@@ -2236,7 +2236,7 @@ static v8::Handle<v8::Value> orangeCallback(const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.orange");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   imp->banana();
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 static v8::Handle<v8::Value> strictFunctionCallback(const v8::Arguments& args) {
@@ -2787,10 +2787,10 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
           v8::Handle<v8::FunctionTemplate>(), V8TestObj::GetRawTemplate()};
   v8::Handle<v8::Signature> voidMethodWithArgsSignature =
       v8::Signature::New(desc, voidMethodWithArgsArgc, voidMethodWithArgsArgv);
-  proto->Set(v8::String::New("voidMethodWithArgs"),
-             v8::FunctionTemplate::New(
-                 TestObjV8Internal::voidMethodWithArgsCallback,
-                 v8::Handle<v8::Value>(), voidMethodWithArgsSignature));
+  proto->Set(
+      v8::String::New("voidMethodWithArgs"),
+      v8::FunctionTemplate::New(TestObjV8Internal::voidMethodWithArgsCallback,
+                                v8Undefined(), voidMethodWithArgsSignature));
 
   // Custom Signature 'MethodWithArgs'
   const int MethodWithArgsArgc = 3;
@@ -2799,10 +2799,10 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
       V8TestObj::GetRawTemplate()};
   v8::Handle<v8::Signature> MethodWithArgsSignature =
       v8::Signature::New(desc, MethodWithArgsArgc, MethodWithArgsArgv);
-  proto->Set(v8::String::New("MethodWithArgs"),
-             v8::FunctionTemplate::New(
-                 TestObjV8Internal::MethodWithArgsCallback,
-                 v8::Handle<v8::Value>(), MethodWithArgsSignature));
+  proto->Set(
+      v8::String::New("MethodWithArgs"),
+      v8::FunctionTemplate::New(TestObjV8Internal::MethodWithArgsCallback,
+                                v8Undefined(), MethodWithArgsSignature));
 
   // Custom Signature 'objMethodWithArgs'
   const int objMethodWithArgsArgc = 3;
@@ -2812,10 +2812,10 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
           v8::Handle<v8::FunctionTemplate>(), V8TestObj::GetRawTemplate()};
   v8::Handle<v8::Signature> objMethodWithArgsSignature =
       v8::Signature::New(desc, objMethodWithArgsArgc, objMethodWithArgsArgv);
-  proto->Set(v8::String::New("objMethodWithArgs"),
-             v8::FunctionTemplate::New(
-                 TestObjV8Internal::objMethodWithArgsCallback,
-                 v8::Handle<v8::Value>(), objMethodWithArgsSignature));
+  proto->Set(
+      v8::String::New("objMethodWithArgs"),
+      v8::FunctionTemplate::New(TestObjV8Internal::objMethodWithArgsCallback,
+                                v8Undefined(), objMethodWithArgsSignature));
 
   // Custom Signature 'methodWithSequenceArg'
   const int methodWithSequenceArgArgc = 1;
@@ -2827,7 +2827,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   proto->Set(v8::String::New("methodWithSequenceArg"),
              v8::FunctionTemplate::New(
                  TestObjV8Internal::methodWithSequenceArgCallback,
-                 v8::Handle<v8::Value>(), methodWithSequenceArgSignature));
+                 v8Undefined(), methodWithSequenceArgSignature));
 
   // Custom Signature 'methodThatRequiresAllArgsAndThrows'
   const int methodThatRequiresAllArgsAndThrowsArgc = 2;
@@ -2840,36 +2840,35 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   proto->Set(v8::String::New("methodThatRequiresAllArgsAndThrows"),
              v8::FunctionTemplate::New(
                  TestObjV8Internal::methodThatRequiresAllArgsAndThrowsCallback,
-                 v8::Handle<v8::Value>(),
-                 methodThatRequiresAllArgsAndThrowsSignature));
-  desc->Set(v8::String::New("classMethod"),
-            v8::FunctionTemplate::New(TestObjV8Internal::classMethodCallback,
-                                      v8::Handle<v8::Value>(),
-                                      v8::Local<v8::Signature>()));
+                 v8Undefined(), methodThatRequiresAllArgsAndThrowsSignature));
+  desc->Set(
+      v8::String::New("classMethod"),
+      v8::FunctionTemplate::New(TestObjV8Internal::classMethodCallback,
+                                v8Undefined(), v8::Local<v8::Signature>()));
   desc->Set(v8::String::New("classMethodWithOptional"),
             v8::FunctionTemplate::New(
                 TestObjV8Internal::classMethodWithOptionalCallback,
-                v8::Handle<v8::Value>(), v8::Local<v8::Signature>()));
-  desc->Set(v8::String::New("classMethod2"),
-            v8::FunctionTemplate::New(V8TestObj::classMethod2Callback,
-                                      v8::Handle<v8::Value>(),
-                                      v8::Local<v8::Signature>()));
+                v8Undefined(), v8::Local<v8::Signature>()));
+  desc->Set(
+      v8::String::New("classMethod2"),
+      v8::FunctionTemplate::New(V8TestObj::classMethod2Callback, v8Undefined(),
+                                v8::Local<v8::Signature>()));
 #if ENABLE(Condition1)
-  desc->Set(v8::String::New("overloadedMethod1"),
-            v8::FunctionTemplate::New(
-                TestObjV8Internal::overloadedMethod1Callback,
-                v8::Handle<v8::Value>(), v8::Local<v8::Signature>()));
+  desc->Set(
+      v8::String::New("overloadedMethod1"),
+      v8::FunctionTemplate::New(TestObjV8Internal::overloadedMethod1Callback,
+                                v8Undefined(), v8::Local<v8::Signature>()));
 #endif  // ENABLE(Condition1)
   if (RuntimeEnabledFeatures::enabledAtRuntimeMethod1Enabled())
     proto->Set(v8::String::New("enabledAtRuntimeMethod1"),
                v8::FunctionTemplate::New(
                    TestObjV8Internal::enabledAtRuntimeMethod1Callback,
-                   v8::Handle<v8::Value>(), defaultSignature));
+                   v8Undefined(), defaultSignature));
   if (RuntimeEnabledFeatures::featureNameEnabled())
     proto->Set(v8::String::New("enabledAtRuntimeMethod2"),
                v8::FunctionTemplate::New(
                    TestObjV8Internal::enabledAtRuntimeMethod2Callback,
-                   v8::Handle<v8::Value>(), defaultSignature));
+                   v8Undefined(), defaultSignature));
 
   // Custom Signature 'convert1'
   const int convert1Argc = 1;
@@ -2877,10 +2876,9 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
       V8a::GetRawTemplate()};
   v8::Handle<v8::Signature> convert1Signature =
       v8::Signature::New(desc, convert1Argc, convert1Argv);
-  proto->Set(
-      v8::String::New("convert1"),
-      v8::FunctionTemplate::New(TestObjV8Internal::convert1Callback,
-                                v8::Handle<v8::Value>(), convert1Signature));
+  proto->Set(v8::String::New("convert1"),
+             v8::FunctionTemplate::New(TestObjV8Internal::convert1Callback,
+                                       v8Undefined(), convert1Signature));
 
   // Custom Signature 'convert2'
   const int convert2Argc = 1;
@@ -2888,10 +2886,9 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
       V8b::GetRawTemplate()};
   v8::Handle<v8::Signature> convert2Signature =
       v8::Signature::New(desc, convert2Argc, convert2Argv);
-  proto->Set(
-      v8::String::New("convert2"),
-      v8::FunctionTemplate::New(TestObjV8Internal::convert2Callback,
-                                v8::Handle<v8::Value>(), convert2Signature));
+  proto->Set(v8::String::New("convert2"),
+             v8::FunctionTemplate::New(TestObjV8Internal::convert2Callback,
+                                       v8Undefined(), convert2Signature));
 
   // Custom Signature 'convert3'
   const int convert3Argc = 1;
@@ -2899,10 +2896,9 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
       V8c::GetRawTemplate()};
   v8::Handle<v8::Signature> convert3Signature =
       v8::Signature::New(desc, convert3Argc, convert3Argv);
-  proto->Set(
-      v8::String::New("convert3"),
-      v8::FunctionTemplate::New(TestObjV8Internal::convert3Callback,
-                                v8::Handle<v8::Value>(), convert3Signature));
+  proto->Set(v8::String::New("convert3"),
+             v8::FunctionTemplate::New(TestObjV8Internal::convert3Callback,
+                                       v8Undefined(), convert3Signature));
 
   // Custom Signature 'convert4'
   const int convert4Argc = 1;
@@ -2910,10 +2906,9 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
       V8d::GetRawTemplate()};
   v8::Handle<v8::Signature> convert4Signature =
       v8::Signature::New(desc, convert4Argc, convert4Argv);
-  proto->Set(
-      v8::String::New("convert4"),
-      v8::FunctionTemplate::New(TestObjV8Internal::convert4Callback,
-                                v8::Handle<v8::Value>(), convert4Signature));
+  proto->Set(v8::String::New("convert4"),
+             v8::FunctionTemplate::New(TestObjV8Internal::convert4Callback,
+                                       v8Undefined(), convert4Signature));
 
   // Custom Signature 'convert5'
   const int convert5Argc = 1;
@@ -2921,10 +2916,9 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
       V8e::GetRawTemplate()};
   v8::Handle<v8::Signature> convert5Signature =
       v8::Signature::New(desc, convert5Argc, convert5Argv);
-  proto->Set(
-      v8::String::New("convert5"),
-      v8::FunctionTemplate::New(TestObjV8Internal::convert5Callback,
-                                v8::Handle<v8::Value>(), convert5Signature));
+  proto->Set(v8::String::New("convert5"),
+             v8::FunctionTemplate::New(TestObjV8Internal::convert5Callback,
+                                       v8Undefined(), convert5Signature));
   batchConfigureConstants(desc, proto, TestObjConsts,
                           WTF_ARRAY_LENGTH(TestObjConsts));
 
@@ -3005,14 +2999,14 @@ void V8TestObj::installPerContextProperties(v8::Handle<v8::Object> instance,
     proto->Set(v8::String::New("enabledPerContextMethod1"),
                v8::FunctionTemplate::New(
                    TestObjV8Internal::enabledPerContextMethod1Callback,
-                   v8::Handle<v8::Value>(), defaultSignature)
+                   v8Undefined(), defaultSignature)
                    ->GetFunction());
   }
   if (ContextFeatures::featureNameEnabled(impl->document())) {
     proto->Set(v8::String::New("enabledPerContextMethod2"),
                v8::FunctionTemplate::New(
                    TestObjV8Internal::enabledPerContextMethod2Callback,
-                   v8::Handle<v8::Value>(), defaultSignature)
+                   v8Undefined(), defaultSignature)
                    ->GetFunction());
   }
 }

@@ -92,7 +92,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8Float64ArrayTemplate(
       v8::Signature::New(desc, fooArgc, fooArgv);
   proto->Set(v8::String::New("foo"),
              v8::FunctionTemplate::New(Float64ArrayV8Internal::fooCallback,
-                                       v8::Handle<v8::Value>(), fooSignature));
+                                       v8Undefined(), fooSignature));
 
   // Custom toString template
   desc->Set(getToStringName(), getToStringTemplate());

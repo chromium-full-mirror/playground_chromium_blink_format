@@ -164,7 +164,7 @@ static v8::Handle<v8::Value> supplementalMethod1Callback(
   INC_STATS("DOM.TestInterface.supplementalMethod1");
   TestInterface* imp = V8TestInterface::toNative(args.Holder());
   TestSupplemental::supplementalMethod1(imp);
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 #endif  // ENABLE(Condition11) || ENABLE(Condition12)
@@ -191,7 +191,7 @@ static v8::Handle<v8::Value> supplementalMethod2Callback(
             : 0);
     ScriptExecutionContext* scriptContext = getScriptExecutionContext();
     if (!scriptContext)
-      return v8::Undefined();
+      return v8Undefined();
     RefPtr<TestObj> result = TestSupplemental::supplementalMethod2(
         scriptContext, imp, strArg, objArg, ec);
     if (UNLIKELY(ec))
@@ -210,7 +210,7 @@ static v8::Handle<v8::Value> supplementalMethod4Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestInterface.supplementalMethod4");
   TestSupplemental::supplementalMethod4();
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 #endif  // ENABLE(Condition11) || ENABLE(Condition12)
@@ -367,13 +367,13 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestInterfaceTemplate(
   proto->Set(v8::String::New("supplementalMethod2"),
              v8::FunctionTemplate::New(
                  TestInterfaceV8Internal::supplementalMethod2Callback,
-                 v8::Handle<v8::Value>(), supplementalMethod2Signature));
+                 v8Undefined(), supplementalMethod2Signature));
 #endif  // ENABLE(Condition11) || ENABLE(Condition12)
 #if ENABLE(Condition11) || ENABLE(Condition12)
   desc->Set(v8::String::New("supplementalMethod4"),
             v8::FunctionTemplate::New(
                 TestInterfaceV8Internal::supplementalMethod4Callback,
-                v8::Handle<v8::Value>(), v8::Local<v8::Signature>()));
+                v8Undefined(), v8::Local<v8::Signature>()));
 #endif  // ENABLE(Condition11) || ENABLE(Condition12)
   batchConfigureConstants(desc, proto, TestInterfaceConsts,
                           WTF_ARRAY_LENGTH(TestInterfaceConsts));
