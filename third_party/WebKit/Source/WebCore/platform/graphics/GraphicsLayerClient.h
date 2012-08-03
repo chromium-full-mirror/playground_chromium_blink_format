@@ -93,7 +93,9 @@ class GraphicsLayerClient {
 
 #if PLATFORM(BLACKBERRY)
   virtual bool contentsVisible(const GraphicsLayer*,
-                               const IntRect& contentRect) const = 0;
+                               const IntRect& contentRect) const {
+    return false;
+  }
 #endif
 };
 

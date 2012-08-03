@@ -62,10 +62,6 @@ class SelectionOverlay : public WebSelectionOverlay,
   virtual bool showRepaintCounter(const WebCore::GraphicsLayer*) const {
     return false;
   }
-  virtual bool contentsVisible(const WebCore::GraphicsLayer*,
-                               const WebCore::IntRect& contentRect) const {
-    return true;
-  }
 
  private:
   SelectionOverlay(WebPagePrivate*);

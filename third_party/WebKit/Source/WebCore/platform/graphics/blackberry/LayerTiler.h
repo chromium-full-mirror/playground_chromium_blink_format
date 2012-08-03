@@ -163,7 +163,6 @@ class LayerTiler : public ThreadSafeRefCounted<LayerTiler>,
   };
 
   typedef HashMap<TileIndex, LayerTile*> TileMap;
-  typedef HashMap<TileIndex, LayerTileData> VisibilityMap;
   typedef HashMap<TileIndex, const TextureJob*> TileJobsMap;
 
   IntSize tileSize() const { return m_tileSize; }
@@ -204,9 +203,7 @@ class LayerTiler : public ThreadSafeRefCounted<LayerTiler>,
 
   LayerWebKitThread* m_layer;
 
-  TileMap m_tilesCompositingThread;
-
-  VisibilityMap m_tilesWebKitThread;
+  TileMap m_tiles;  // Compositing thread only
 
   bool m_tilingDisabled;
 

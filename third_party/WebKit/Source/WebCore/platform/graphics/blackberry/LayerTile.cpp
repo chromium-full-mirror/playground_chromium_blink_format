@@ -26,7 +26,7 @@
 
 namespace WebCore {
 
-LayerTile::LayerTile() : m_contentsDirty(false) {}
+LayerTile::LayerTile() : m_contentsDirty(false), m_visible(false) {}
 
 LayerTile::~LayerTile() {
   // Make sure to unprotect the texture if needed.
