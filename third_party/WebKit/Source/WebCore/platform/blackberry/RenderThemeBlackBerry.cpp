@@ -1049,7 +1049,7 @@ bool RenderThemeBlackBerry::paintMediaSliderTrack(RenderObject* object,
   // comment in
   // MediaPlayerPrivateMMrenderer::percentLoaded).
   // loaded = mediaElement->percentLoaded();
-  if (mediaElement->player())
+  if (mediaElement->player() && mediaElement->player()->implementation())
     loaded = static_cast<MediaPlayerPrivate*>(
                  mediaElement->player()->implementation())
                  ->percentLoaded();
