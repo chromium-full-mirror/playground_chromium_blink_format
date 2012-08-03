@@ -1734,7 +1734,7 @@ void WebViewImpl::paint(WebCanvas* canvas, const WebRect& rect) {
       // Clip rect to the confines of the rootLayerTexture.
       IntRect resizeRect(rect);
       resizeRect.intersect(
-          IntRect(IntPoint(0, 0), m_layerTreeView.viewportSize()));
+          IntRect(IntPoint(0, 0), m_layerTreeView.deviceViewportSize()));
       doPixelReadbackToCanvas(canvas, resizeRect);
     }
 #endif
@@ -3822,7 +3822,10 @@ void WebViewImpl::updateLayerTreeViewport() {
                                           view->contentsSize(), scroll,
                                           view->scrollOrigin(), deviceScale);
 
-  m_layerTreeView.setViewportSize(size());
+  IntSize layoutViewportSize = size();
+  IntSize deviceViewportSize = size();
+  deviceViewportSize.scale(deviceScale);
+  m_layerTreeView.setViewportSize(layoutViewportSize, deviceViewportSize);
   m_layerTreeView.setPageScaleFactorAndLimits(
       pageScaleFactor(), m_minimumPageScaleFactor, m_maximumPageScaleFactor);
 }
