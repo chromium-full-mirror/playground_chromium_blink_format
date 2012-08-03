@@ -64,6 +64,8 @@ class TestController {
     m_beforeUnloadReturnValue = value;
   }
 
+  bool resetStateToConsistentValues();
+
  private:
   void initialize(int argc, const char* argv[]);
   void run();
@@ -77,8 +79,6 @@ class TestController {
   void platformDidCommitLoadForFrame(WKPageRef, WKFrameRef);
   void initializeInjectedBundlePath();
   void initializeTestPluginDirectory();
-
-  bool resetStateToConsistentValues();
 
   // WKContextInjectedBundleClient
   static void didReceiveMessageFromInjectedBundle(WKContextRef,
