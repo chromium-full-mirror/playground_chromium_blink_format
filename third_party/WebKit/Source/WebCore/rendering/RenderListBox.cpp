@@ -148,6 +148,10 @@ void RenderListBox::updateFromElement() {
   }
 }
 
+bool RenderListBox::canBeReplacedWithInlineRunIn() const {
+  return false;
+}
+
 void RenderListBox::selectionChanged() {
   repaint();
   if (!m_inAutoscroll) {

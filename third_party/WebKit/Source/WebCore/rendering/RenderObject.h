@@ -1155,6 +1155,8 @@ class RenderObject : public CachedImageClient {
     return LayoutRect();
   }
 
+  virtual bool canBeReplacedWithInlineRunIn() const;
+
  private:
   RenderStyle* firstLineStyleSlowCase() const;
   StyleDifference adjustStyleDifference(

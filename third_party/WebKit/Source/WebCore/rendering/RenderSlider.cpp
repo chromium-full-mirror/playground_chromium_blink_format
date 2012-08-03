@@ -55,6 +55,10 @@ RenderSlider::RenderSlider(HTMLInputElement* element) : RenderBlock(element) {
 
 RenderSlider::~RenderSlider() {}
 
+bool RenderSlider::canBeReplacedWithInlineRunIn() const {
+  return false;
+}
+
 LayoutUnit RenderSlider::baselinePosition(FontBaseline,
                                           bool /*firstLine*/,
                                           LineDirectionMode,

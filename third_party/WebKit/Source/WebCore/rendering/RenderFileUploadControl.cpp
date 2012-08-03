@@ -56,6 +56,10 @@ RenderFileUploadControl::RenderFileUploadControl(HTMLInputElement* input)
 
 RenderFileUploadControl::~RenderFileUploadControl() {}
 
+bool RenderFileUploadControl::canBeReplacedWithInlineRunIn() const {
+  return false;
+}
+
 void RenderFileUploadControl::updateFromElement() {
   HTMLInputElement* input = static_cast<HTMLInputElement*>(node());
   ASSERT(input->isFileUpload());

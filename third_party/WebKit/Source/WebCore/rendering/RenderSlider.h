@@ -39,6 +39,7 @@ class RenderSlider : public RenderBlock {
  private:
   virtual const char* renderName() const { return "RenderSlider"; }
   virtual bool isSlider() const { return true; }
+  virtual bool canBeReplacedWithInlineRunIn() const OVERRIDE;
 
   virtual LayoutUnit baselinePosition(
       FontBaseline,

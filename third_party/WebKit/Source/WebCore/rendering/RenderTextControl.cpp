@@ -325,4 +325,8 @@ RenderObject* RenderTextControl::layoutSpecialExcludedChild(
   return placeholderRenderer;
 }
 
+bool RenderTextControl::canBeReplacedWithInlineRunIn() const {
+  return false;
+}
+
 }  // namespace WebCore
