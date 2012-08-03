@@ -221,11 +221,6 @@ class MemoryClassInfo {
     m_objectType = memoryObjectInfo->objectType();
   }
 
-  template <typename P>
-  void visitBaseClass(const P* ptr) {
-    ptr->P::reportMemoryUsage(m_memoryObjectInfo);
-  }
-
   template <typename M>
   void addInstrumentedMember(const M& member) {
     m_memoryInstrumentation->addInstrumentedObject(member, m_objectType);

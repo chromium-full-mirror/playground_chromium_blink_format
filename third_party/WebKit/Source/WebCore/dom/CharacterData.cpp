@@ -101,7 +101,7 @@ void CharacterData::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo<CharacterData> info(memoryObjectInfo, this,
                                       MemoryInstrumentation::DOM);
-  info.visitBaseClass<Node>(this);
+  Node::reportMemoryUsage(memoryObjectInfo);
   info.addString(m_data);
 }
 

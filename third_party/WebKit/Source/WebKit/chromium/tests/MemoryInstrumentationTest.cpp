@@ -155,7 +155,7 @@ class InstrumentedWithOwnPtr : public Instrumented {
   virtual void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
     MemoryClassInfo<InstrumentedWithOwnPtr> info(memoryObjectInfo, this,
                                                  MemoryInstrumentation::CSS);
-    info.visitBaseClass<Instrumented>(this);
+    Instrumented::reportMemoryUsage(memoryObjectInfo);
     info.addMember(m_notInstrumentedOwnPtr);
   }
   OwnPtr<NotInstrumented> m_notInstrumentedOwnPtr;
