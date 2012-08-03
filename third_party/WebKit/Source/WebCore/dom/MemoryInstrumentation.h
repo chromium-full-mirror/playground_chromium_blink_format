@@ -51,7 +51,7 @@ class MemoryInstrumentation {
 
   template <typename T>
   void addRootObject(const T& t) {
-    addInstrumentedObject(t);
+    addInstrumentedObject(t, Other);
     processDeferredInstrumentedPointers();
   }
 
@@ -78,11 +78,13 @@ class MemoryInstrumentation {
   template <typename T>
   class InstrumentedPointer : public InstrumentedPointerBase {
    public:
-    explicit InstrumentedPointer(const T* pointer) : m_pointer(pointer) {}
+    explicit InstrumentedPointer(const T* pointer, ObjectType objectType)
+        : m_pointer(pointer), m_objectType(objectType) {}
     virtual void process(MemoryInstrumentation*) OVERRIDE;
 
    private:
     const T* m_pointer;
+    const ObjectType m_objectType;
   };
 
   template <typename T>
@@ -91,9 +93,10 @@ class MemoryInstrumentation {
   }
   void addString(const String&, ObjectType);
   template <typename T>
-  void addInstrumentedObject(const T& t) {
-    OwningTraits<T>::addInstrumentedObject(this, t);
+  void addInstrumentedObject(const T& t, ObjectType objectType) {
+    OwningTraits<T>::addInstrumentedObject(this, t, objectType);
   }
+
   template <typename HashMapType>
   void addHashMap(const HashMapType&, ObjectType, bool contentOnly = false);
   template <typename HashSetType>
@@ -121,8 +124,9 @@ class MemoryInstrumentation {
   template <typename T>
   struct OwningTraits {  // Default byReference implementation.
     static void addInstrumentedObject(MemoryInstrumentation* instrumentation,
-                                      const T& t) {
-      instrumentation->addInstrumentedObjectImpl(&t, byReference);
+                                      const T& t,
+                                      ObjectType objectType) {
+      instrumentation->addInstrumentedObjectImpl(&t, objectType, byReference);
     }
     static void addObject(MemoryInstrumentation* instrumentation,
                           const T& t,
@@ -134,8 +138,9 @@ class MemoryInstrumentation {
   template <typename T>
   struct OwningTraits<T*> {  // Custom byPointer implementation.
     static void addInstrumentedObject(MemoryInstrumentation* instrumentation,
-                                      const T* const& t) {
-      instrumentation->addInstrumentedObjectImpl(t, byPointer);
+                                      const T* const& t,
+                                      ObjectType objectType) {
+      instrumentation->addInstrumentedObjectImpl(t, objectType, byPointer);
     }
     static void addObject(MemoryInstrumentation* instrumentation,
                           const T* const& t,
@@ -145,13 +150,19 @@ class MemoryInstrumentation {
   };
 
   template <typename T>
-  void addInstrumentedObjectImpl(const T* const&, OwningType);
+  void addInstrumentedObjectImpl(const T* const&, ObjectType, OwningType);
   template <typename T>
-  void addInstrumentedObjectImpl(const DataRef<T>* const&, OwningType);
+  void addInstrumentedObjectImpl(const DataRef<T>* const&,
+                                 ObjectType,
+                                 OwningType);
   template <typename T>
-  void addInstrumentedObjectImpl(const OwnPtr<T>* const&, OwningType);
+  void addInstrumentedObjectImpl(const OwnPtr<T>* const&,
+                                 ObjectType,
+                                 OwningType);
   template <typename T>
-  void addInstrumentedObjectImpl(const RefPtr<T>* const&, OwningType);
+  void addInstrumentedObjectImpl(const RefPtr<T>* const&,
+                                 ObjectType,
+                                 OwningType);
 
   template <typename T>
   void addObjectImpl(const T* const&, ObjectType, OwningType);
@@ -165,9 +176,10 @@ class MemoryInstrumentation {
 
 class MemoryObjectInfo {
  public:
-  explicit MemoryObjectInfo(MemoryInstrumentation* memoryInstrumentation)
+  MemoryObjectInfo(MemoryInstrumentation* memoryInstrumentation,
+                   MemoryInstrumentation::ObjectType objectType)
       : m_memoryInstrumentation(memoryInstrumentation),
-        m_objectType(MemoryInstrumentation::Other),
+        m_objectType(objectType),
         m_objectSize(0) {}
 
   MemoryInstrumentation::ObjectType objectType() const { return m_objectType; }
@@ -184,10 +196,11 @@ class MemoryObjectInfo {
   template <typename T>
   void reportObjectInfo(const T*,
                         MemoryInstrumentation::ObjectType objectType) {
-    if (m_objectType != MemoryInstrumentation::Other)
-      return;
-    m_objectType = objectType;
-    m_objectSize = sizeof(T);
+    if (!m_objectSize) {
+      m_objectSize = sizeof(T);
+      if (objectType != MemoryInstrumentation::Other)
+        m_objectType = objectType;
+    }
   }
 
   MemoryInstrumentation* m_memoryInstrumentation;
@@ -214,7 +227,7 @@ class MemoryClassInfo {
 
   template <typename M>
   void addInstrumentedMember(const M& member) {
-    m_memoryInstrumentation->addInstrumentedObject(member);
+    m_memoryInstrumentation->addInstrumentedObject(member, m_objectType);
   }
   template <typename M>
   void addMember(const M& member) {
@@ -279,55 +292,73 @@ class MemoryClassInfo {
 
 template <typename T>
 void MemoryInstrumentation::addInstrumentedObjectImpl(const T* const& object,
+                                                      ObjectType objectType,
                                                       OwningType owningType) {
-  if (!object || visited(object))
-    return;
   if (owningType == byReference) {
-    MemoryObjectInfo memoryObjectInfo(this);
+    MemoryObjectInfo memoryObjectInfo(this, objectType);
     object->reportMemoryUsage(&memoryObjectInfo);
-  } else
-    deferInstrumentedPointer(adoptPtr(new InstrumentedPointer<T>(object)));
+  } else {
+    if (!object || visited(object))
+      return;
+    deferInstrumentedPointer(
+        adoptPtr(new InstrumentedPointer<T>(object, objectType)));
+  }
 }
 
 template <typename T>
 void MemoryInstrumentation::addInstrumentedObjectImpl(
     const DataRef<T>* const& object,
-    OwningType) {
-  addInstrumentedObjectImpl(object->get(), byPointer);
+    ObjectType objectType,
+    OwningType owningType) {
+  if (owningType == byPointer)
+    countObjectSize(objectType, sizeof(DataRef<T>));
+  addInstrumentedObjectImpl(object->get(), objectType, byPointer);
 }
 
 template <typename T>
 void MemoryInstrumentation::addInstrumentedObjectImpl(
     const OwnPtr<T>* const& object,
-    OwningType) {
-  addInstrumentedObjectImpl(object->get(), byPointer);
+    ObjectType objectType,
+    OwningType owningType) {
+  if (owningType == byPointer)
+    countObjectSize(objectType, sizeof(OwnPtr<T>));
+  addInstrumentedObjectImpl(object->get(), objectType, byPointer);
 }
 
 template <typename T>
 void MemoryInstrumentation::addInstrumentedObjectImpl(
     const RefPtr<T>* const& object,
-    OwningType) {
-  addInstrumentedObjectImpl(object->get(), byPointer);
+    ObjectType objectType,
+    OwningType owningType) {
+  if (owningType == byPointer)
+    countObjectSize(objectType, sizeof(RefPtr<T>));
+  addInstrumentedObjectImpl(object->get(), objectType, byPointer);
 }
 
 template <typename T>
 void MemoryInstrumentation::addObjectImpl(const DataRef<T>* const& object,
                                           ObjectType objectType,
-                                          OwningType) {
+                                          OwningType owningType) {
+  if (owningType == byPointer)
+    countObjectSize(objectType, sizeof(DataRef<T>));
   addObjectImpl(object->get(), objectType, byPointer);
 }
 
 template <typename T>
 void MemoryInstrumentation::addObjectImpl(const OwnPtr<T>* const& object,
                                           ObjectType objectType,
-                                          OwningType) {
+                                          OwningType owningType) {
+  if (owningType == byPointer)
+    countObjectSize(objectType, sizeof(RefPtr<T>));
   addObjectImpl(object->get(), objectType, byPointer);
 }
 
 template <typename T>
 void MemoryInstrumentation::addObjectImpl(const RefPtr<T>* const& object,
                                           ObjectType objectType,
-                                          OwningType) {
+                                          OwningType owningType) {
+  if (owningType == byPointer)
+    countObjectSize(objectType, sizeof(RefPtr<T>));
   addObjectImpl(object->get(), objectType, byPointer);
 }
 
@@ -384,7 +415,7 @@ void MemoryInstrumentation::addInstrumentedCollection(
   typename CollectionType::const_iterator end = collection.end();
   for (typename CollectionType::const_iterator i = collection.begin(); i != end;
        ++i)
-    addInstrumentedObject(*i);
+    addInstrumentedObject(*i, objectType);
 }
 
 template <typename ListHashSetType>
@@ -419,7 +450,7 @@ size_t MemoryInstrumentation::calculateContainerSize(const Container& container,
 template <typename T>
 void MemoryInstrumentation::InstrumentedPointer<T>::process(
     MemoryInstrumentation* memoryInstrumentation) {
-  MemoryObjectInfo memoryObjectInfo(memoryInstrumentation);
+  MemoryObjectInfo memoryObjectInfo(memoryInstrumentation, m_objectType);
   m_pointer->reportMemoryUsage(&memoryObjectInfo);
   memoryInstrumentation->countObjectSize(memoryObjectInfo.objectType(),
                                          memoryObjectInfo.objectSize());
