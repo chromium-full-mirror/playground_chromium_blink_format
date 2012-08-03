@@ -65,12 +65,11 @@ class RenderSVGModelObject : public RenderObject {
                              const LayoutPoint& accumulatedOffset) const;
   virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;
 
-  virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
-                                   bool useTransforms,
-                                   bool fixed,
-                                   TransformState&,
-                                   ApplyContainerFlipOrNot = ApplyContainerFlip,
-                                   bool* wasFixed = 0) const;
+  virtual void mapLocalToContainer(
+      RenderBoxModelObject* repaintContainer,
+      TransformState&,
+      MapLocalToContainerFlags mode = ApplyContainerFlip,
+      bool* wasFixed = 0) const OVERRIDE;
   virtual const RenderObject* pushMappingToContainer(
       const RenderBoxModelObject* ancestorToStopAt,
       RenderGeometryMap&) const;

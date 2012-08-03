@@ -1410,10 +1410,8 @@ LayoutUnit RenderBox::perpendicularContainingBlockLogicalHeight() const {
 }
 
 void RenderBox::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
-                                    bool fixed,
-                                    bool useTransforms,
                                     TransformState& transformState,
-                                    ApplyContainerFlipOrNot,
+                                    MapLocalToContainerFlags mode,
                                     bool* wasFixed) const {
   if (repaintContainer == this)
     return;
@@ -1441,19 +1439,19 @@ void RenderBox::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
   // and may itself also be fixed position. So propagate 'fixed' up only if this
   // box is fixed position.
   if (hasTransform && !isFixedPos)
-    fixed = false;
+    mode &= ~IsFixed;
   else if (isFixedPos)
-    fixed = true;
+    mode |= IsFixed;
 
   if (wasFixed)
-    *wasFixed = fixed;
+    *wasFixed = mode & IsFixed;
 
   LayoutSize containerOffset =
       offsetFromContainer(o, roundedLayoutPoint(transformState.mappedPoint()));
 
-  bool preserve3D =
-      useTransforms && (o->style()->preserves3D() || style()->preserves3D());
-  if (useTransforms && shouldUseTransformFromContainer(o)) {
+  bool preserve3D = mode & UseTransforms &&
+                    (o->style()->preserves3D() || style()->preserves3D());
+  if (mode & UseTransforms && shouldUseTransformFromContainer(o)) {
     TransformationMatrix t;
     getTransformFromContainer(o, containerOffset, t);
     transformState.applyTransform(t, preserve3D
@@ -1476,19 +1474,18 @@ void RenderBox::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
     return;
   }
 
+  mode &= ~ApplyContainerFlip;
   if (o->isRenderFlowThread()) {
     // Transform from render flow coordinates into region coordinates.
     RenderRegion* region =
         toRenderFlowThread(o)->mapFromFlowToRegion(transformState);
     if (region)
-      region->mapLocalToContainer(region->containerForRepaint(), fixed,
-                                  useTransforms, transformState,
-                                  DoNotApplyContainerFlip, wasFixed);
+      region->mapLocalToContainer(region->containerForRepaint(), transformState,
+                                  mode, wasFixed);
     return;
   }
 
-  o->mapLocalToContainer(repaintContainer, fixed, useTransforms, transformState,
-                         DoNotApplyContainerFlip, wasFixed);
+  o->mapLocalToContainer(repaintContainer, transformState, mode, wasFixed);
 }
 
 const RenderObject* RenderBox::pushMappingToContainer(

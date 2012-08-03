@@ -95,8 +95,8 @@ void SVGRenderSupport::mapLocalToContainer(
     transformState.applyTransform(
         toRenderSVGRoot(parent)->localToBorderBoxTransform());
 
-  parent->mapLocalToContainer(repaintContainer, false, true, transformState,
-                              RenderObject::DoNotApplyContainerFlip, wasFixed);
+  parent->mapLocalToContainer(repaintContainer, transformState, UseTransforms,
+                              wasFixed);
 }
 
 const RenderObject* SVGRenderSupport::pushMappingToContainer(

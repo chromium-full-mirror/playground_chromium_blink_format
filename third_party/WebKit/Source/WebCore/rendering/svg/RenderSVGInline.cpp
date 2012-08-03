@@ -82,10 +82,8 @@ void RenderSVGInline::computeFloatRectForRepaint(
 
 void RenderSVGInline::mapLocalToContainer(
     RenderBoxModelObject* repaintContainer,
-    bool /* useTransforms */,
-    bool /* fixed */,
     TransformState& transformState,
-    ApplyContainerFlipOrNot,
+    MapLocalToContainerFlags,
     bool* wasFixed) const {
   SVGRenderSupport::mapLocalToContainer(this, repaintContainer, transformState,
                                         wasFixed);

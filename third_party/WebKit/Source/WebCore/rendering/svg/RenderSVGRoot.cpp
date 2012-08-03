@@ -451,18 +451,17 @@ void RenderSVGRoot::computeFloatRectForRepaint(
 // localToBorderBoxTransform
 // to convert from SVG viewport coordinates to local CSS box coordinates.
 void RenderSVGRoot::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
-                                        bool fixed,
-                                        bool useTransforms,
                                         TransformState& transformState,
-                                        ApplyContainerFlipOrNot,
+                                        MapLocalToContainerFlags mode,
                                         bool* wasFixed) const {
-  ASSERT(!fixed);  // We should have no fixed content in the SVG rendering tree.
-  ASSERT(useTransforms);  // mapping a point through SVG w/o respecting
-                          // trasnforms is useless.
+  ASSERT(
+      mode &
+      ~IsFixed);  // We should have no fixed content in the SVG rendering tree.
+  ASSERT(mode & UseTransforms);  // mapping a point through SVG w/o respecting
+                                 // trasnforms is useless.
 
-  RenderReplaced::mapLocalToContainer(repaintContainer, fixed, useTransforms,
-                                      transformState, ApplyContainerFlip,
-                                      wasFixed);
+  RenderReplaced::mapLocalToContainer(repaintContainer, transformState,
+                                      mode | ApplyContainerFlip, wasFixed);
 }
 
 const RenderObject* RenderSVGRoot::pushMappingToContainer(

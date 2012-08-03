@@ -2204,7 +2204,12 @@ FloatPoint RenderObject::localToAbsolute(const FloatPoint& localPoint,
                                          bool useTransforms) const {
   TransformState transformState(TransformState::ApplyTransformDirection,
                                 localPoint);
-  mapLocalToContainer(0, fixed, useTransforms, transformState);
+  MapLocalToContainerFlags mode = ApplyContainerFlip;
+  if (fixed)
+    mode |= IsFixed;
+  if (useTransforms)
+    mode |= UseTransforms;
+  mapLocalToContainer(0, transformState, mode);
   transformState.flatten();
 
   return transformState.lastPlanarPoint();
@@ -2221,13 +2226,10 @@ FloatPoint RenderObject::absoluteToLocal(const FloatPoint& containerPoint,
   return transformState.lastPlanarPoint();
 }
 
-void RenderObject::mapLocalToContainer(
-    RenderBoxModelObject* repaintContainer,
-    bool fixed,
-    bool useTransforms,
-    TransformState& transformState,
-    ApplyContainerFlipOrNot applyContainerFlip,
-    bool* wasFixed) const {
+void RenderObject::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
+                                       TransformState& transformState,
+                                       MapLocalToContainerFlags mode,
+                                       bool* wasFixed) const {
   if (repaintContainer == this)
     return;
 
@@ -2238,13 +2240,13 @@ void RenderObject::mapLocalToContainer(
   // FIXME: this should call offsetFromContainer to share code, but I'm not sure
   // it's ever called.
   LayoutPoint centerPoint = roundedLayoutPoint(transformState.mappedPoint());
-  if (applyContainerFlip && o->isBox()) {
+  if (mode & ApplyContainerFlip && o->isBox()) {
     if (o->style()->isFlippedBlocksWritingMode())
       transformState.move(
           toRenderBox(o)->flipForWritingModeIncludingColumns(
               roundedLayoutPoint(transformState.mappedPoint())) -
           centerPoint);
-    applyContainerFlip = DoNotApplyContainerFlip;
+    mode &= ~ApplyContainerFlip;
   }
 
   LayoutSize columnOffset;
@@ -2256,8 +2258,7 @@ void RenderObject::mapLocalToContainer(
   if (o->hasOverflowClip())
     transformState.move(-toRenderBox(o)->scrolledContentOffset());
 
-  o->mapLocalToContainer(repaintContainer, fixed, useTransforms, transformState,
-                         applyContainerFlip, wasFixed);
+  o->mapLocalToContainer(repaintContainer, transformState, mode, wasFixed);
 }
 
 const RenderObject* RenderObject::pushMappingToContainer(
@@ -2349,8 +2350,10 @@ FloatQuad RenderObject::localToContainerQuad(
   // transform to apply in multiple-column blocks.
   TransformState transformState(TransformState::ApplyTransformDirection,
                                 localQuad.boundingBox().center(), localQuad);
-  mapLocalToContainer(repaintContainer, fixed, true, transformState,
-                      ApplyContainerFlip, wasFixed);
+  MapLocalToContainerFlags mode = ApplyContainerFlip | UseTransforms;
+  if (fixed)
+    mode |= IsFixed;
+  mapLocalToContainer(repaintContainer, transformState, mode, wasFixed);
   transformState.flatten();
 
   return transformState.lastPlanarQuad();
@@ -2363,8 +2366,10 @@ FloatPoint RenderObject::localToContainerPoint(
     bool* wasFixed) const {
   TransformState transformState(TransformState::ApplyTransformDirection,
                                 localPoint);
-  mapLocalToContainer(repaintContainer, fixed, true, transformState,
-                      ApplyContainerFlip, wasFixed);
+  MapLocalToContainerFlags mode = ApplyContainerFlip | UseTransforms;
+  if (fixed)
+    mode |= IsFixed;
+  mapLocalToContainer(repaintContainer, transformState, mode, wasFixed);
   transformState.flatten();
 
   return transformState.lastPlanarPoint();

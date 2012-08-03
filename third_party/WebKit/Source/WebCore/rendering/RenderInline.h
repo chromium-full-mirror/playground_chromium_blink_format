@@ -171,12 +171,11 @@ class RenderInline : public RenderBoxModelObject {
                                      LayoutRect&,
                                      bool fixed) const;
 
-  virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
-                                   bool fixed,
-                                   bool useTransforms,
-                                   TransformState&,
-                                   ApplyContainerFlipOrNot = ApplyContainerFlip,
-                                   bool* wasFixed = 0) const;
+  virtual void mapLocalToContainer(
+      RenderBoxModelObject* repaintContainer,
+      TransformState&,
+      MapLocalToContainerFlags mode = ApplyContainerFlip,
+      bool* wasFixed = 0) const OVERRIDE;
   virtual const RenderObject* pushMappingToContainer(
       const RenderBoxModelObject* ancestorToStopAt,
       RenderGeometryMap&) const;
