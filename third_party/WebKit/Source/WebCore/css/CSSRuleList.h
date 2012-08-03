@@ -22,6 +22,7 @@
 #ifndef CSSRuleList_h
 #define CSSRuleList_h
 
+#include "MemoryInstrumentation.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
@@ -48,6 +49,8 @@ class CSSRuleList {
 
   virtual CSSStyleSheet* styleSheet() const = 0;
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const = 0;
+
  protected:
   CSSRuleList();
 };
@@ -64,6 +67,8 @@ class StaticCSSRuleList : public CSSRuleList {
   Vector<RefPtr<CSSRule>>& rules() { return m_rules; }
 
   virtual CSSStyleSheet* styleSheet() const { return 0; }
+
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
  private:
   StaticCSSRuleList();
@@ -86,6 +91,13 @@ class LiveCSSRuleList : public CSSRuleList {
 
   virtual void ref() { m_rule->ref(); }
   virtual void deref() { m_rule->deref(); }
+
+  virtual void reportMemoryUsage(
+      MemoryObjectInfo* memoryObjectInfo) const OVERRIDE {
+    MemoryClassInfo<LiveCSSRuleList<Rule>> info(memoryObjectInfo, this,
+                                                MemoryInstrumentation::CSS);
+    info.addInstrumentedMember(m_rule);
+  }
 
  private:
   virtual unsigned length() const { return m_rule->length(); }

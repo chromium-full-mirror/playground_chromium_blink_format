@@ -60,6 +60,8 @@ class WebKitCSSRegionRule : public CSSRule {
 
   void reattach(StyleRuleRegion*);
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   WebKitCSSRegionRule(StyleRuleRegion*, CSSStyleSheet* parent);
 

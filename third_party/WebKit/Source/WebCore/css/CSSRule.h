@@ -30,6 +30,7 @@
 namespace WebCore {
 
 class CSSStyleSheet;
+class MemoryObjectInfo;
 class StyleRuleBase;
 struct CSSParserContext;
 typedef int ExceptionCode;
@@ -99,6 +100,8 @@ class CSSRule : public RefCounted<CSSRule> {
 
   void reattach(StyleRuleBase*);
 
+  void reportMemoryUsage(MemoryObjectInfo*) const;
+
  protected:
   CSSRule(CSSStyleSheet* parent, Type type)
       : m_hasCachedSelectorText(false),
@@ -117,6 +120,8 @@ class CSSRule : public RefCounted<CSSRule> {
   }
 
   const CSSParserContext& parserContext() const;
+
+  void reportBaseClassMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   mutable unsigned m_hasCachedSelectorText : 1;

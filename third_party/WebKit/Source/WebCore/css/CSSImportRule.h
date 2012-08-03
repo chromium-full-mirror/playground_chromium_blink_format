@@ -46,6 +46,8 @@ class CSSImportRule : public CSSRule {
 
   String cssText() const;
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   CSSImportRule(StyleRuleImport*, CSSStyleSheet*);
 

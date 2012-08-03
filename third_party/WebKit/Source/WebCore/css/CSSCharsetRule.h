@@ -41,6 +41,8 @@ class CSSCharsetRule : public CSSRule {
 
   String cssText() const;
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   CSSCharsetRule(CSSStyleSheet* parent, const String& encoding);
 

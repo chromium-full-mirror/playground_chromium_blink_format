@@ -99,6 +99,8 @@ class WebKitCSSKeyframesRule : public CSSRule {
 
   void reattach(StyleRuleKeyframes*);
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   WebKitCSSKeyframesRule(StyleRuleKeyframes*, CSSStyleSheet* parent);
 

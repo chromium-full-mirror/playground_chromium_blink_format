@@ -51,6 +51,8 @@ class CSSPageRule : public CSSRule {
 
   void reattach(StyleRulePage*);
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   CSSPageRule(StyleRulePage*, CSSStyleSheet*);
 

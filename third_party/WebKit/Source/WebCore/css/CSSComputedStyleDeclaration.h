@@ -77,6 +77,8 @@ class CSSComputedStyleDeclaration : public CSSStyleDeclaration {
   PassRefPtr<StylePropertySet> copyPropertiesInSet(const CSSPropertyID* set,
                                                    unsigned length) const;
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  private:
   CSSComputedStyleDeclaration(PassRefPtr<Node>,
                               bool allowVisitedStyle,

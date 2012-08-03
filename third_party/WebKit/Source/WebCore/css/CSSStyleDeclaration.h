@@ -30,6 +30,7 @@ namespace WebCore {
 class CSSProperty;
 class CSSStyleSheet;
 class CSSValue;
+class MemoryObjectInfo;
 class StylePropertySet;
 class StyledElement;
 
@@ -79,6 +80,8 @@ class CSSStyleDeclaration {
 
   virtual bool cssPropertyMatches(const CSSProperty*) const = 0;
   virtual CSSStyleSheet* parentStyleSheet() const { return 0; }
+
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const = 0;
 
  protected:
   CSSStyleDeclaration() {}

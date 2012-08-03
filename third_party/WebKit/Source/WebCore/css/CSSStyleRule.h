@@ -53,6 +53,8 @@ class CSSStyleRule : public CSSRule {
 
   void reattach(StyleRule*);
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   CSSStyleRule(StyleRule*, CSSStyleSheet*);
 

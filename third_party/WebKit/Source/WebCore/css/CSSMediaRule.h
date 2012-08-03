@@ -55,6 +55,8 @@ class CSSMediaRule : public CSSRule {
 
   void reattach(StyleRuleMedia*);
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   CSSMediaRule(StyleRuleMedia*, CSSStyleSheet*);
 
