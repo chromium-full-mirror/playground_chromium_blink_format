@@ -78,6 +78,7 @@ PlatformWebView::PlatformWebView(WKContextRef contextRef,
   QQuickWebViewExperimental experimental(m_view);
   experimental.setRenderToOffscreenBuffer(true);
   m_view->setAllowAnyHTTPSCertificateForLocalHost(true);
+  m_view->componentComplete();
 }
 
 PlatformWebView::~PlatformWebView() {
