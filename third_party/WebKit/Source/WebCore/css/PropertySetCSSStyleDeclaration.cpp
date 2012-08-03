@@ -400,7 +400,7 @@ void StyleRuleCSSStyleDeclaration::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo<StyleRuleCSSStyleDeclaration> info(
       memoryObjectInfo, this, MemoryInstrumentation::CSS);
-  info.visitBaseClass(this);
+  info.visitBaseClass<PropertySetCSSStyleDeclaration>(this);
   info.addInstrumentedMember(m_parentRule);
 }
 
@@ -408,7 +408,7 @@ void InlineCSSStyleDeclaration::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo<InlineCSSStyleDeclaration> info(memoryObjectInfo, this,
                                                   MemoryInstrumentation::CSS);
-  info.visitBaseClass(this);
+  info.visitBaseClass<PropertySetCSSStyleDeclaration>(this);
   info.addInstrumentedMember(m_parentElement);
 }
 
