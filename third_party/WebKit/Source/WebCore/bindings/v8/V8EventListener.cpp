@@ -82,13 +82,22 @@ v8::Local<v8::Value> V8EventListener::callListenerFunction(
 
   v8::Handle<v8::Value> parameters[1] = {jsEvent};
 
-  if (V8Proxy* proxy = V8Proxy::retrieve(context)) {
-    Frame* frame = static_cast<Document*>(context)->frame();
-    if (frame->script()->canExecuteScripts(AboutToExecuteScript))
-      return proxy->callFunction(handlerFunction, receiver, 1, parameters);
-  }
+  // FIXME: Can |context| be 0 here?
+  if (!context)
+    return v8::Local<v8::Value>();
 
-  return v8::Local<v8::Value>();
+  if (!context->isDocument())
+    return v8::Local<v8::Value>();
+
+  Frame* frame = static_cast<Document*>(context)->frame();
+  if (!frame)
+    return v8::Local<v8::Value>();
+
+  if (!frame->script()->canExecuteScripts(AboutToExecuteScript))
+    return v8::Local<v8::Value>();
+
+  return frame->script()->proxy()->callFunction(handlerFunction, receiver, 1,
+                                                parameters);
 }
 
 }  // namespace WebCore

@@ -262,8 +262,7 @@ v8::Handle<v8::Value> V8DOMWindow::addEventListenerCallback(
     return v8::Undefined();
 
   // FIXME: Check if there is not enough arguments
-  V8Proxy* proxy = V8Proxy::retrieve(imp->frame());
-  if (!proxy)
+  if (!imp->frame())
     return v8::Undefined();
 
   RefPtr<EventListener> listener =
@@ -295,8 +294,7 @@ v8::Handle<v8::Value> V8DOMWindow::removeEventListenerCallback(
   if (!doc)
     return v8::Undefined();
 
-  V8Proxy* proxy = V8Proxy::retrieve(imp->frame());
-  if (!proxy)
+  if (!imp->frame())
     return v8::Undefined();
 
   RefPtr<EventListener> listener =
