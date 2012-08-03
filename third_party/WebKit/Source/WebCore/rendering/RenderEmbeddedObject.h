@@ -41,6 +41,7 @@ class RenderEmbeddedObject : public RenderPart {
   enum PluginUnavailabilityReason {
     PluginMissing,
     PluginCrashed,
+    PluginBlockedByContentSecurityPolicy,
     InsecurePluginVersion
   };
   void setPluginUnavailabilityReason(PluginUnavailabilityReason);

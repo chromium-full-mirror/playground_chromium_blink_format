@@ -139,9 +139,6 @@ bool SubframeLoader::requestPlugin(HTMLPlugInImageElement* ownerElement,
   if (m_frame->document()) {
     if (m_frame->document()->isSandboxed(SandboxPlugins))
       return false;
-    if (!m_frame->document()->contentSecurityPolicy()->allowObjectFromSource(
-            url))
-      return false;
   }
 
   ASSERT(ownerElement->hasTagName(objectTag) ||
@@ -503,8 +500,11 @@ bool SubframeLoader::loadPlugin(HTMLPlugInImageElement* pluginElement,
     return false;
   }
 
-  if (!document()->contentSecurityPolicy()->allowObjectFromSource(url))
+  if (!document()->contentSecurityPolicy()->allowObjectFromSource(url)) {
+    renderer->setPluginUnavailabilityReason(
+        RenderEmbeddedObject::PluginBlockedByContentSecurityPolicy);
     return false;
+  }
 
   FrameLoader* frameLoader = m_frame->loader();
   if (!frameLoader->checkIfRunInsecureContent(document()->securityOrigin(),
