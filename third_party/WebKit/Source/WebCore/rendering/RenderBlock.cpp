@@ -1330,9 +1330,9 @@ void RenderBlock::removeChild(RenderObject* oldChild) {
       ASSERT(!inlineChildrenBlock->continuation());
       RefPtr<RenderStyle> newStyle =
           RenderStyle::createAnonymousStyleWithDisplay(style(), BLOCK);
+      inlineChildrenBlock->setStyle(newStyle);
       children()->removeChildNode(this, inlineChildrenBlock,
                                   inlineChildrenBlock->hasLayer());
-      inlineChildrenBlock->setStyle(newStyle);
 
       // Now just put the inlineChildrenBlock inside the blockChildrenBlock.
       blockChildrenBlock->children()->insertChildNode(
