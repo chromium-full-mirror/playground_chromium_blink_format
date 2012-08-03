@@ -34,6 +34,7 @@
 namespace WebCore {
 
 class DOMWindow;
+class Document;
 class Frame;
 
 class BindingState {
@@ -55,7 +56,7 @@ Frame* firstFrame(BindingState*);
 // lexicalGlobalObject.
 Frame* currentFrame(BindingState*);
 
-void immediatelyReportUnsafeAccessTo(BindingState*, Frame*);
+void immediatelyReportUnsafeAccessTo(BindingState*, Document* targetDocument);
 }
 
 #endif
