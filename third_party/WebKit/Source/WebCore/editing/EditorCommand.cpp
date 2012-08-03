@@ -1672,9 +1672,7 @@ static bool enabledDelete(Frame* frame,
                           EditorCommandSource source) {
   switch (source) {
     case CommandFromMenuOrKeyBinding:
-      // "Delete" from menu only affects selected range, just like Cut but
-      // without affecting pasteboard
-      return enabledCut(frame, event, source);
+      return frame->editor()->canDelete();
     case CommandFromDOM:
     case CommandFromDOMWithUserInterface:
       // "Delete" from DOM is like delete/backspace keypress, affects selected
