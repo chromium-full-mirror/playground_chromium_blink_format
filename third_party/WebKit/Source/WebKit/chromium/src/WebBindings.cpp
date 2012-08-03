@@ -304,7 +304,7 @@ static NPObject* makeIntArrayImpl(const WebVector<int>& data) {
   for (size_t i = 0; i < data.size(); ++i)
     result->Set(i, v8::Number::New(data[i]));
 
-  DOMWindow* window = V8Proxy::retrieveWindow(V8Proxy::currentContext());
+  DOMWindow* window = V8Proxy::retrieveWindow(v8::Context::GetCurrent());
   return npCreateV8ScriptObject(0, result, window);
 }
 
@@ -318,7 +318,7 @@ static NPObject* makeStringArrayImpl(const WebVector<WebString>& data) {
                                          data[i].length())
                        : v8::String::New(""));
 
-  DOMWindow* window = V8Proxy::retrieveWindow(V8Proxy::currentContext());
+  DOMWindow* window = V8Proxy::retrieveWindow(v8::Context::GetCurrent());
   return npCreateV8ScriptObject(0, result, window);
 }
 
