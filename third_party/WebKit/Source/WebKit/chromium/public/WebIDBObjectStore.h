@@ -54,14 +54,6 @@ class WebIDBObjectStore {
 
   typedef WebVector<WebIDBKey> WebIndexKeys;
 
-  virtual void put(const WebSerializedScriptValue&,
-                   const WebIDBKey&,
-                   PutMode,
-                   WebIDBCallbacks*,
-                   const WebIDBTransaction&,
-                   WebExceptionCode&) {
-    WEBKIT_ASSERT_NOT_REACHED();
-  }
   virtual void putWithIndexKeys(const WebSerializedScriptValue&,
                                 const WebIDBKey&,
                                 PutMode,
