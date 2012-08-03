@@ -50,11 +50,14 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
   virtual void getDatabaseNames(Vector<String>& foundNames);
   virtual bool getIDBDatabaseMetaData(const String& name,
                                       String& foundVersion,
+                                      int64_t& foundIntVersion,
                                       int64_t& foundId);
   virtual bool createIDBDatabaseMetaData(const String& name,
                                          const String& version,
+                                         int64_t intVersion,
                                          int64_t& rowId);
   virtual bool updateIDBDatabaseMetaData(int64_t rowId, const String& version);
+  virtual bool updateIDBDatabaseIntVersion(int64_t rowId, int64_t intVersion);
   virtual bool deleteDatabase(const String& name);
 
   virtual void getObjectStores(int64_t databaseId,

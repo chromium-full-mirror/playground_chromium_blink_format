@@ -76,6 +76,7 @@ class FailingBackingStore : public IDBFakeBackingStore {
   }
   virtual bool createIDBDatabaseMetaData(const String&,
                                          const String&,
+                                         int64_t,
                                          int64_t&) {
     return false;
   }
