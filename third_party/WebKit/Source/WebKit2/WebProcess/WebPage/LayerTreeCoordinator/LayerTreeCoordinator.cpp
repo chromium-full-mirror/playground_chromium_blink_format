@@ -44,6 +44,7 @@
 #include <WebCore/RenderLayerCompositor.h>
 #include <WebCore/RenderView.h>
 #include <WebCore/Settings.h>
+#include <wtf/TemporaryChange.h>
 
 using namespace WebCore;
 
@@ -78,7 +79,8 @@ LayerTreeCoordinator::LayerTreeCoordinator(WebPage* webPage)
       m_shouldSyncFrame(false),
       m_shouldSyncRootLayer(true),
       m_layerFlushTimer(this, &LayerTreeCoordinator::layerFlushTimerFired),
-      m_layerFlushSchedulingEnabled(true) {
+      m_layerFlushSchedulingEnabled(true),
+      m_inForceRepaint(false) {
   // Create a root layer.
   m_rootLayer = GraphicsLayer::create(this);
   WebGraphicsLayer* webRootLayer = toWebGraphicsLayer(m_rootLayer.get());
@@ -174,6 +176,8 @@ void LayerTreeCoordinator::scrollNonCompositedContents(
 }
 
 void LayerTreeCoordinator::forceRepaint() {
+  WTF::TemporaryChange<bool> inForceRepaint(m_inForceRepaint, true);
+
   // This is necessary for running layout tests. Since in this case we are not
   // waiting for a UIProcess to reply nicely.
   // Instead we are just triggering forceRepaint. But we still want to have the
@@ -610,7 +614,7 @@ void LayerTreeCoordinator::renderNextFrame() {
 }
 
 bool LayerTreeCoordinator::layerTreeTileUpdatesAllowed() const {
-  return !m_isSuspended && !m_waitingForUIProcess;
+  return m_inForceRepaint || (!m_isSuspended && !m_waitingForUIProcess);
 }
 
 void LayerTreeCoordinator::purgeBackingStores() {
