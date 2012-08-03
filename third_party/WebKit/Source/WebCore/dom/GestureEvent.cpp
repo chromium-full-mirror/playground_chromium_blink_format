@@ -64,7 +64,7 @@ PassRefPtr<GestureEvent> GestureEvent::create(
     case PlatformEvent::GesturePinchEnd:
     case PlatformEvent::GesturePinchUpdate:
     default:
-      ASSERT_NOT_REACHED();
+      return 0;
   }
   return adoptRef(new GestureEvent(
       eventType, view, event.globalPosition().x(), event.globalPosition().y(),
