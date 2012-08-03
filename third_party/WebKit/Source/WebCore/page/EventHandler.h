@@ -192,6 +192,13 @@ class EventHandler {
                                      const IntSize& touchRadius,
                                      IntRect& targetArea,
                                      Node*& targetNode);
+
+  // FIXME: Add a gesture type parameter so that different candidate selection
+  // criteria may be used for
+  // different gesture types. Currently
+  // TouchAdjustment::nodeRespondsToTapGesture is used for all types.
+  bool adjustGesturePosition(const PlatformGestureEvent&,
+                             IntPoint& adjustedPoint);
 #endif
 
 #if ENABLE(CONTEXT_MENUS)
