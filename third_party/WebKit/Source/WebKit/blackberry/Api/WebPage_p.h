@@ -562,8 +562,7 @@ class WebPagePrivate : public PageClientBlackBerry,
 
   void deferredTasksTimerFired(WebCore::Timer<WebPagePrivate>*);
 
-  void setInspectorOverlayClient(
-      WebCore::InspectorOverlay::InspectorOverlayClient*);
+  void setInspectorOverlayClient(InspectorOverlay::InspectorOverlayClient*);
 
   void applySizeOverride(int overrideWidth, int overrideHeight);
   void setTextZoomFactor(float);
@@ -712,7 +711,7 @@ class WebPagePrivate : public PageClientBlackBerry,
   RefPtr<WebCore::DOMWrapperWorld> m_isolatedWorld;
   bool m_hasInRegionScrollableAreas;
   bool m_updateDelegatedOverlaysDispatched;
-  OwnPtr<WebCore::InspectorOverlay> m_inspectorOverlay;
+  OwnPtr<InspectorOverlay> m_inspectorOverlay;
 
   // There is no need to initialize the following members in WebPagePrivate's
   // constructor,

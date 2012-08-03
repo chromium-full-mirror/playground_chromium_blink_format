@@ -6753,11 +6753,11 @@ PagePopupBlackBerry* WebPage::popup() {
 }
 
 void WebPagePrivate::setInspectorOverlayClient(
-    WebCore::InspectorOverlay::InspectorOverlayClient* inspectorOverlayClient) {
+    InspectorOverlay::InspectorOverlayClient* inspectorOverlayClient) {
   if (inspectorOverlayClient) {
     if (!m_inspectorOverlay)
       m_inspectorOverlay =
-          WebCore::InspectorOverlay::create(this, inspectorOverlayClient);
+          InspectorOverlay::create(this, inspectorOverlayClient);
     else
       m_inspectorOverlay->setClient(inspectorOverlayClient);
     m_inspectorOverlay->update();

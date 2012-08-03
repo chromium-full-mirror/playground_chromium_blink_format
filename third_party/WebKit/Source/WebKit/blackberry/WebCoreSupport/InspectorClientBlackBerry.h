@@ -37,7 +37,7 @@ namespace WebCore {
 class InspectorClientBlackBerry
     : public InspectorClient,
       public InspectorFrontendChannel,
-      public InspectorOverlay::InspectorOverlayClient {
+      public BlackBerry::WebKit::InspectorOverlay::InspectorOverlayClient {
  public:
   InspectorClientBlackBerry(BlackBerry::WebKit::WebPagePrivate*);
   virtual void inspectorDestroyed();
