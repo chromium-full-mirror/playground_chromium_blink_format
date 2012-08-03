@@ -64,13 +64,7 @@ class IDBCallbacks : public ThreadSafeRefCounted<IDBCallbacks> {
       const Vector<RefPtr<IDBKey>>& keys,
       const Vector<RefPtr<IDBKey>>& primaryKeys,
       const Vector<RefPtr<SerializedScriptValue>>& values) = 0;
-  virtual void onBlocked() { ASSERT_NOT_REACHED(); }
-  virtual void onBlocked(int64_t existingVersion) { ASSERT_NOT_REACHED(); }
-  virtual void onUpgradeNeeded(int64_t oldVersion,
-                               PassRefPtr<IDBTransactionBackendInterface>,
-                               PassRefPtr<IDBDatabaseBackendInterface>) {
-    ASSERT_NOT_REACHED();
-  }
+  virtual void onBlocked() = 0;
 };
 
 }  // namespace WebCore

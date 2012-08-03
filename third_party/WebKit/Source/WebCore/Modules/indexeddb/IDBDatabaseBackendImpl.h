@@ -62,7 +62,6 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
 
   void registerFrontendCallbacks(PassRefPtr<IDBDatabaseCallbacks>);
   void openConnection(PassRefPtr<IDBCallbacks>);
-  void openConnectionWithVersion(PassRefPtr<IDBCallbacks>, int64_t version);
   void deleteDatabase(PassRefPtr<IDBCallbacks>);
 
   // IDBDatabaseBackendInterface
@@ -92,7 +91,6 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
   }
   void transactionStarted(PassRefPtr<IDBTransactionBackendImpl>);
   void transactionFinished(PassRefPtr<IDBTransactionBackendImpl>);
-  void transactionFinishedAndEventsFired(PassRefPtr<IDBTransactionBackendImpl>);
 
  private:
   IDBDatabaseBackendImpl(const String& name,
@@ -102,8 +100,6 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
                          const String& uniqueIdentifier);
 
   bool openInternal();
-  void runIntVersionChangeTransaction(int64_t requestedVersion,
-                                      PassRefPtr<IDBCallbacks>);
   void loadObjectStores();
   int32_t connectionCount();
   void processPendingCalls();
@@ -121,11 +117,6 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
                                  const String& version,
                                  PassRefPtr<IDBCallbacks>,
                                  PassRefPtr<IDBTransactionBackendImpl>);
-  static void setIntVersionInternal(ScriptExecutionContext*,
-                                    PassRefPtr<IDBDatabaseBackendImpl>,
-                                    int64_t version,
-                                    PassRefPtr<IDBCallbacks>,
-                                    PassRefPtr<IDBTransactionBackendInterface>);
 
   // These are used as setVersion transaction abort tasks.
   static void removeObjectStoreFromMap(ScriptExecutionContext*,
@@ -142,7 +133,6 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
   int64_t m_id;
   String m_name;
   String m_version;
-  int64_t m_intVersion;
 
   String m_identifier;
   // This might not need to be a RefPtr since the factory's lifetime is that of
@@ -163,11 +153,6 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
 
   class PendingOpenCall;
   Deque<RefPtr<PendingOpenCall>> m_pendingOpenCalls;
-
-  class PendingOpenWithVersionCall;
-  Deque<RefPtr<PendingOpenWithVersionCall>> m_pendingOpenWithVersionCalls;
-  Deque<RefPtr<PendingOpenWithVersionCall>>
-      m_pendingSecondHalfOpenWithVersionCalls;
 
   class PendingDeleteCall;
   Deque<RefPtr<PendingDeleteCall>> m_pendingDeleteCalls;
