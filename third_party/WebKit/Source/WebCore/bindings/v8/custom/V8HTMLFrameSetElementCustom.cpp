@@ -51,7 +51,7 @@ v8::Handle<v8::Value> V8HTMLFrameSetElement::namedPropertyGetter(
   INC_STATS("DOM.HTMLFrameSetElement.NamedPropertyGetter");
   HTMLFrameSetElement* imp = V8HTMLFrameSetElement::toNative(info.Holder());
   Node* frameNode =
-      imp->children()->namedItem(v8StringToAtomicWebCoreString(name));
+      imp->children()->namedItem(v8ValueToAtomicWebCoreString(name));
   if (frameNode && frameNode->hasTagName(HTMLNames::frameTag)) {
     Document* doc =
         static_cast<HTMLFrameElement*>(frameNode)->contentDocument();

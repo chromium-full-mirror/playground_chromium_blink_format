@@ -72,7 +72,7 @@ v8::Handle<v8::Value> V8HTMLCollection::namedPropertyGetter(
     return v8::Handle<v8::Value>();
 
   HTMLCollection* imp = V8HTMLCollection::toNative(info.Holder());
-  return getNamedItems(imp, v8StringToAtomicWebCoreString(name),
+  return getNamedItems(imp, v8ValueToAtomicWebCoreString(name),
                        info.GetIsolate());
 }
 
