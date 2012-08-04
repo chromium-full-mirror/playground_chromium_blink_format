@@ -42,7 +42,8 @@ class EventListener : public RefCounted<EventListener> {
     CPPEventListenerType,
     ConditionEventListenerType,
     GObjectEventListenerType,
-    NativeEventListenerType
+    NativeEventListenerType,
+    SVGTRefTargetEventListenerType
   };
 
   virtual ~EventListener() {}
