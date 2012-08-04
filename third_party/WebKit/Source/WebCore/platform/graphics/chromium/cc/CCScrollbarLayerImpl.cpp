@@ -78,11 +78,11 @@ void CCScrollbarLayerImpl::setScrollbarData(
   scrollbar->getTickmarks(m_tickmarks);
 }
 
-static FloatRect toUVRect(const WebRect& r, const WebRect& bounds) {
-  return FloatRect(static_cast<float>(r.x) / bounds.width,
-                   static_cast<float>(r.y) / bounds.height,
-                   static_cast<float>(r.width) / bounds.width,
-                   static_cast<float>(r.height) / bounds.height);
+static FloatRect toUVRect(const WebRect& r, const IntRect& bounds) {
+  return FloatRect(static_cast<float>(r.x) / bounds.width(),
+                   static_cast<float>(r.y) / bounds.height(),
+                   static_cast<float>(r.width) / bounds.width(),
+                   static_cast<float>(r.height) / bounds.height());
 }
 
 void CCScrollbarLayerImpl::scrollbarGeometry(WebRect& thumbRect,
@@ -107,8 +107,9 @@ void CCScrollbarLayerImpl::appendQuads(CCQuadSink& quadList,
 
   if (m_thumbResourceId && !thumbRect.isEmpty()) {
     OwnPtr<CCTextureDrawQuad> quad = CCTextureDrawQuad::create(
-        sharedQuadState, IntRect(thumbRect), m_thumbResourceId,
-        premultipledAlpha, uvRect, flipped);
+        sharedQuadState,
+        IntRect(thumbRect.x, thumbRect.y, thumbRect.width, thumbRect.height),
+        m_thumbResourceId, premultipledAlpha, uvRect, flipped);
     quad->setNeedsBlending();
     quadList.append(quad.release());
   }
@@ -120,8 +121,10 @@ void CCScrollbarLayerImpl::appendQuads(CCQuadSink& quadList,
   // forward track part.
   if (m_foreTrackResourceId && !foreTrackRect.isEmpty())
     quadList.append(CCTextureDrawQuad::create(
-        sharedQuadState, IntRect(foreTrackRect), m_foreTrackResourceId,
-        premultipledAlpha, toUVRect(foreTrackRect, boundsRect), flipped));
+        sharedQuadState, IntRect(foreTrackRect.x, foreTrackRect.y,
+                                 foreTrackRect.width, foreTrackRect.height),
+        m_foreTrackResourceId, premultipledAlpha,
+        toUVRect(foreTrackRect, boundsRect), flipped));
 
   // Order matters here: since the back track texture is being drawn to the
   // entire contents rect, we must append it after the thumb and
@@ -152,7 +155,8 @@ WebKit::WebPoint CCScrollbarLayerImpl::CCScrollbar::location() const {
 }
 
 WebKit::WebSize CCScrollbarLayerImpl::CCScrollbar::size() const {
-  return m_owner->contentBounds();
+  return WebKit::WebSize(m_owner->contentBounds().width(),
+                         m_owner->contentBounds().height());
 }
 
 bool CCScrollbarLayerImpl::CCScrollbar::enabled() const {

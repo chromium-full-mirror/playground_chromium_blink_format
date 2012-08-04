@@ -72,8 +72,10 @@ void CanvasLayerTextureUpdater::paintContents(SkCanvas* canvas,
   SkPaint paint;
   paint.setAntiAlias(false);
   paint.setXfermodeMode(SkXfermode::kClear_Mode);
-  canvas->drawRect(layerRect, paint);
-  canvas->clipRect(layerRect);
+  SkRect layerSkRect = SkRect::MakeXYWH(layerRect.x(), layerRect.y(),
+                                        layerRect.width(), layerRect.height());
+  canvas->drawRect(layerSkRect, paint);
+  canvas->clipRect(layerSkRect);
 
   FloatRect opaqueLayerRect;
   double paintBeginTime = monotonicallyIncreasingTime();
