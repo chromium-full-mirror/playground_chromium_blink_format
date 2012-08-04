@@ -128,6 +128,9 @@ class SubframeLoader {
                        bool shouldPreferPlugInsForImages,
                        bool hasFallback,
                        bool& useFallback);
+  bool pluginIsLoadable(HTMLPlugInImageElement*,
+                        const KURL&,
+                        const String& mimeType);
 
   Document* document() const;
 
