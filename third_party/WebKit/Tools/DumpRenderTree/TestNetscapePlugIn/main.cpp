@@ -538,7 +538,7 @@ static int16_t handleEventCarbon(NPP instance,
       if (obj->testKeyboardFocusForPlugins) {
         obj->eventLogging = false;
         obj->testKeyboardFocusForPlugins = FALSE;
-        executeScript(obj, "layoutTestController.notifyDone();");
+        executeScript(obj, "testRunner.notifyDone();");
       }
       break;
     case autoKey:
@@ -639,7 +639,7 @@ static int16_t handleEventCocoa(NPP instance,
         if (obj->testKeyboardFocusForPlugins) {
           obj->eventLogging = false;
           obj->testKeyboardFocusForPlugins = FALSE;
-          executeScript(obj, "layoutTestController.notifyDone();");
+          executeScript(obj, "testRunner.notifyDone();");
         }
       }
       return 1;
@@ -766,7 +766,7 @@ static int16_t handleEventWin(NPP instance, PluginObject* obj, NPEvent* event) {
       if (obj->testKeyboardFocusForPlugins) {
         obj->eventLogging = false;
         obj->testKeyboardFocusForPlugins = FALSE;
-        executeScript(obj, "layoutTestController.notifyDone();");
+        executeScript(obj, "testRunner.notifyDone();");
       }
       break;
     case WM_LBUTTONDOWN:
