@@ -90,7 +90,7 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
     return !m_layerTreeContext.isEmpty();
   }
 
-#if USE(UI_SIDE_COMPOSITING)
+#if USE(COORDINATED_GRAPHICS)
   virtual void setVisibleContentsRect(
       const WebCore::FloatRect& visibleContentsRect,
       float scale,

@@ -87,7 +87,7 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
   virtual void pauseRendering() {}
   virtual void resumeRendering() {}
 
-#if USE(UI_SIDE_COMPOSITING)
+#if USE(COORDINATED_GRAPHICS)
   virtual void setVisibleContentsRect(const WebCore::IntRect&,
                                       float scale,
                                       const WebCore::FloatPoint&) {}
@@ -115,7 +115,7 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
   }
 #endif
 
-#if USE(UI_SIDE_COMPOSITING)
+#if USE(COORDINATED_GRAPHICS)
   virtual void scheduleAnimation() = 0;
 #endif
 
@@ -124,7 +124,7 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
 
   WebPage* m_webPage;
 
-#if USE(UI_SIDE_COMPOSITING)
+#if USE(COORDINATED_GRAPHICS)
   bool m_waitingForUIProcess;
 #endif
 };

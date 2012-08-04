@@ -23,8 +23,8 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef TiledBackingStoreRemoteTile_h
-#define TiledBackingStoreRemoteTile_h
+#ifndef CoordinatedTile_h
+#define CoordinatedTile_h
 
 #if USE(TILED_BACKING_STORE)
 
@@ -40,18 +40,18 @@ class TiledBackingStore;
 
 namespace WebKit {
 
-class TiledBackingStoreRemoteTileClient;
+class CoordinatedTileClient;
 class SurfaceUpdateInfo;
 
-class TiledBackingStoreRemoteTile : public WebCore::Tile {
+class CoordinatedTile : public WebCore::Tile {
  public:
-  static PassRefPtr<Tile> create(TiledBackingStoreRemoteTileClient* client,
+  static PassRefPtr<Tile> create(CoordinatedTileClient* client,
                                  WebCore::TiledBackingStore* tiledBackingStore,
                                  const Coordinate& tileCoordinate) {
-    return adoptRef(new TiledBackingStoreRemoteTile(client, tiledBackingStore,
-                                                    tileCoordinate));
+    return adoptRef(
+        new CoordinatedTile(client, tiledBackingStore, tileCoordinate));
   }
-  ~TiledBackingStoreRemoteTile();
+  ~CoordinatedTile();
 
   bool isDirty() const;
   void invalidate(const WebCore::IntRect&);
@@ -65,11 +65,11 @@ class TiledBackingStoreRemoteTile : public WebCore::Tile {
   void resize(const WebCore::IntSize&);
 
  private:
-  TiledBackingStoreRemoteTile(TiledBackingStoreRemoteTileClient*,
-                              WebCore::TiledBackingStore*,
-                              const Coordinate&);
+  CoordinatedTile(CoordinatedTileClient*,
+                  WebCore::TiledBackingStore*,
+                  const Coordinate&);
 
-  TiledBackingStoreRemoteTileClient* m_client;
+  CoordinatedTileClient* m_client;
   WebCore::TiledBackingStore* m_tiledBackingStore;
   Coordinate m_coordinate;
   WebCore::IntRect m_rect;
@@ -80,9 +80,9 @@ class TiledBackingStoreRemoteTile : public WebCore::Tile {
   OwnPtr<WebCore::ImageBuffer> m_localBuffer;
 };
 
-class TiledBackingStoreRemoteTileClient {
+class CoordinatedTileClient {
  public:
-  virtual ~TiledBackingStoreRemoteTileClient() {}
+  virtual ~CoordinatedTileClient() {}
   virtual void createTile(int tileID,
                           const SurfaceUpdateInfo&,
                           const WebCore::IntRect&) = 0;
@@ -96,12 +96,11 @@ class TiledBackingStoreRemoteTileClient {
       WebCore::IntPoint&) = 0;
 };
 
-class TiledBackingStoreRemoteTileBackend
-    : public WebCore::TiledBackingStoreBackend {
+class CoordinatedTileBackend : public WebCore::TiledBackingStoreBackend {
  public:
   static PassOwnPtr<WebCore::TiledBackingStoreBackend> create(
-      TiledBackingStoreRemoteTileClient* client) {
-    return adoptPtr(new TiledBackingStoreRemoteTileBackend(client));
+      CoordinatedTileClient* client) {
+    return adoptPtr(new CoordinatedTileBackend(client));
   }
   PassRefPtr<WebCore::Tile> createTile(WebCore::TiledBackingStore*,
                                        const WebCore::Tile::Coordinate&);
@@ -109,12 +108,12 @@ class TiledBackingStoreRemoteTileBackend
                            const WebCore::FloatRect&);
 
  private:
-  TiledBackingStoreRemoteTileBackend(TiledBackingStoreRemoteTileClient*);
-  TiledBackingStoreRemoteTileClient* m_client;
+  CoordinatedTileBackend(CoordinatedTileClient*);
+  CoordinatedTileClient* m_client;
 };
 
 }  // namespace WebKit
 
 #endif  // USE(TILED_BACKING_STORE)
 
-#endif  // TiledBackingStoreRemoteTile
+#endif  // CoordinatedTile

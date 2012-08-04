@@ -95,7 +95,7 @@ class DrawingArea {
   virtual void scheduleCompositingLayerSync() = 0;
 #endif
 
-#if USE(UI_SIDE_COMPOSITING)
+#if USE(COORDINATED_GRAPHICS)
   virtual void didReceiveLayerTreeCoordinatorMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,

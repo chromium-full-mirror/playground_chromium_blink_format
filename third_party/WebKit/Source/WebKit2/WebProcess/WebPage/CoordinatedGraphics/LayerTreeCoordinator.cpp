@@ -1,40 +1,40 @@
 /*
- * Copyright (C) 2011 Apple Inc. All rights reserved.
- * Copyright (C) 2011 Nokia Corporation and/or its subsidiary(-ies).
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright
- *    notice, this list of conditions and the following disclaimer in the
- *    documentation and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
- * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
- * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
- * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
- * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
- * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
- * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
- * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
- * THE POSSIBILITY OF SUCH DAMAGE.
- */
+* Copyright (C) 2011 Apple Inc. All rights reserved.
+* Copyright (C) 2011 Nokia Corporation and/or its subsidiary(-ies).
+*
+* Redistribution and use in source and binary forms, with or without
+* modification, are permitted provided that the following conditions
+* are met:
+* 1. Redistributions of source code must retain the above copyright
+*    notice, this list of conditions and the following disclaimer.
+* 2. Redistributions in binary form must reproduce the above copyright
+*    notice, this list of conditions and the following disclaimer in the
+*    documentation and/or other materials provided with the distribution.
+*
+* THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
+* AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+* THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+* PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
+* BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+* CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+* SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+* INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+* CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+* ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
+* THE POSSIBILITY OF SUCH DAMAGE.
+*/
 
 #include "config.h"
 
 #include "LayerTreeCoordinator.h"
 
+#include "CoordinatedGraphicsLayer.h"
 #include "DrawingAreaImpl.h"
 #include "GraphicsContext.h"
 #include "LayerTreeCoordinatorProxyMessages.h"
 #include "MessageID.h"
 #include "SurfaceUpdateInfo.h"
 #include "WebCoreArgumentCoders.h"
-#include "WebGraphicsLayer.h"
 #include "WebPage.h"
 #include <WebCore/Frame.h>
 #include <WebCore/FrameView.h>
@@ -55,16 +55,17 @@ PassRefPtr<LayerTreeCoordinator> LayerTreeCoordinator::create(
 }
 
 LayerTreeCoordinator::~LayerTreeCoordinator() {
-  // Prevent setWebGraphicsLayerClient(0) -> detachLayer() from modifying the
-  // set while we iterate it.
-  HashSet<WebCore::WebGraphicsLayer*> registeredLayers;
+  // Prevent setCoordinatedGraphicsLayerClient(0) -> detachLayer() from
+  // modifying the set while we iterate it.
+  HashSet<WebCore::CoordinatedGraphicsLayer*> registeredLayers;
   registeredLayers.swap(m_registeredLayers);
 
-  HashSet<WebCore::WebGraphicsLayer*>::iterator end = registeredLayers.end();
-  for (HashSet<WebCore::WebGraphicsLayer*>::iterator it =
+  HashSet<WebCore::CoordinatedGraphicsLayer*>::iterator end =
+      registeredLayers.end();
+  for (HashSet<WebCore::CoordinatedGraphicsLayer*>::iterator it =
            registeredLayers.begin();
        it != end; ++it)
-    (*it)->setWebGraphicsLayerClient(0);
+    (*it)->setCoordinatedGraphicsLayerClient(0);
 }
 
 LayerTreeCoordinator::LayerTreeCoordinator(WebPage* webPage)
@@ -81,17 +82,20 @@ LayerTreeCoordinator::LayerTreeCoordinator(WebPage* webPage)
       m_layerFlushSchedulingEnabled(true) {
   // Create a root layer.
   m_rootLayer = GraphicsLayer::create(this);
-  WebGraphicsLayer* webRootLayer = toWebGraphicsLayer(m_rootLayer.get());
+  CoordinatedGraphicsLayer* webRootLayer =
+      toCoordinatedGraphicsLayer(m_rootLayer.get());
   webRootLayer->setRootLayer(true);
 #ifndef NDEBUG
   m_rootLayer->setName("LayerTreeCoordinator root layer");
 #endif
   m_rootLayer->setDrawsContent(false);
   m_rootLayer->setSize(m_webPage->size());
-  m_layerTreeContext.webLayerID = toWebGraphicsLayer(webRootLayer)->id();
+  m_layerTreeContext.webLayerID =
+      toCoordinatedGraphicsLayer(webRootLayer)->id();
 
   m_nonCompositedContentLayer = GraphicsLayer::create(this);
-  toWebGraphicsLayer(m_rootLayer.get())->setWebGraphicsLayerClient(this);
+  toCoordinatedGraphicsLayer(m_rootLayer.get())
+      ->setCoordinatedGraphicsLayerClient(this);
 #ifndef NDEBUG
   m_nonCompositedContentLayer->setName(
       "LayerTreeCoordinator non-composited content");
@@ -255,7 +259,7 @@ bool LayerTreeCoordinator::flushPendingLayerChanges() {
   if (m_shouldSyncRootLayer) {
     m_webPage->send(
         Messages::LayerTreeCoordinatorProxy::SetRootCompositingLayer(
-            toWebGraphicsLayer(m_rootLayer.get())->id()));
+            toCoordinatedGraphicsLayer(m_rootLayer.get())->id()));
     m_shouldSyncRootLayer = false;
   }
 
@@ -310,7 +314,7 @@ void LayerTreeCoordinator::syncLayerFilters(WebLayerID id,
 }
 #endif
 
-void LayerTreeCoordinator::attachLayer(WebGraphicsLayer* layer) {
+void LayerTreeCoordinator::attachLayer(CoordinatedGraphicsLayer* layer) {
   ASSERT(!m_registeredLayers.contains(layer));
   m_registeredLayers.add(layer);
 
@@ -318,7 +322,7 @@ void LayerTreeCoordinator::attachLayer(WebGraphicsLayer* layer) {
   layer->adjustVisibleRect();
 }
 
-void LayerTreeCoordinator::detachLayer(WebGraphicsLayer* layer) {
+void LayerTreeCoordinator::detachLayer(CoordinatedGraphicsLayer* layer) {
   m_registeredLayers.remove(layer);
   m_shouldSyncFrame = true;
   m_webPage->send(
@@ -346,8 +350,8 @@ static void updateOffsetFromViewportForSelf(RenderLayer* renderLayer) {
   if (!renderLayer->isStackingContext())
     return;
 
-  WebGraphicsLayer* graphicsLayer =
-      toWebGraphicsLayer(backing->graphicsLayer());
+  CoordinatedGraphicsLayer* graphicsLayer =
+      toCoordinatedGraphicsLayer(backing->graphicsLayer());
   graphicsLayer->setFixedToViewport(true);
 }
 
@@ -570,16 +574,16 @@ void LayerTreeCoordinator::setVisibleContentsRect(
 
   // A zero trajectoryVector indicates that tiles all around the viewport are
   // requested.
-  toWebGraphicsLayer(m_nonCompositedContentLayer.get())
+  toCoordinatedGraphicsLayer(m_nonCompositedContentLayer.get())
       ->setVisibleContentRectTrajectoryVector(trajectoryVector);
 
   if (contentsRectDidChange || contentsScaleDidChange) {
     m_visibleContentsRect = rect;
     m_contentsScale = scale;
 
-    HashSet<WebCore::WebGraphicsLayer*>::iterator end =
+    HashSet<WebCore::CoordinatedGraphicsLayer*>::iterator end =
         m_registeredLayers.end();
-    for (HashSet<WebCore::WebGraphicsLayer*>::iterator it =
+    for (HashSet<WebCore::CoordinatedGraphicsLayer*>::iterator it =
              m_registeredLayers.begin();
          it != end; ++it) {
       if (contentsScaleDidChange)
@@ -596,7 +600,7 @@ void LayerTreeCoordinator::setVisibleContentsRect(
     m_shouldSendScrollPositionUpdate = true;
 }
 
-#if USE(UI_SIDE_COMPOSITING)
+#if USE(COORDINATED_GRAPHICS)
 void LayerTreeCoordinator::scheduleAnimation() {
   scheduleLayerFlush();
 }
@@ -614,8 +618,9 @@ bool LayerTreeCoordinator::layerTreeTileUpdatesAllowed() const {
 }
 
 void LayerTreeCoordinator::purgeBackingStores() {
-  HashSet<WebCore::WebGraphicsLayer*>::iterator end = m_registeredLayers.end();
-  for (HashSet<WebCore::WebGraphicsLayer*>::iterator it =
+  HashSet<WebCore::CoordinatedGraphicsLayer*>::iterator end =
+      m_registeredLayers.end();
+  for (HashSet<WebCore::CoordinatedGraphicsLayer*>::iterator it =
            m_registeredLayers.begin();
        it != end; ++it)
     (*it)->purgeBackingStores();
