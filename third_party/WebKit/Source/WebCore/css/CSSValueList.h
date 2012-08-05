@@ -69,6 +69,8 @@ class CSSValueList : public CSSValue {
   void addSubresourceStyleURLs(ListHashSet<KURL>&,
                                const StyleSheetContents*) const;
 
+  bool hasFailedOrCanceledSubresources() const;
+
   PassRefPtr<CSSValueList> cloneForCSSOM() const;
 
  protected:

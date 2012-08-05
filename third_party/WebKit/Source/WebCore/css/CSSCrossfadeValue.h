@@ -64,6 +64,8 @@ class CSSCrossfadeValue : public CSSImageGeneratorValue {
     m_percentageValue = percentageValue;
   }
 
+  bool hasFailedOrCanceledSubresources() const;
+
  private:
   CSSCrossfadeValue(PassRefPtr<CSSValue> fromValue,
                     PassRefPtr<CSSValue> toValue)

@@ -80,6 +80,12 @@ void CSSFontFaceSrcValue::addSubresourceStyleURLs(
     addSubresourceURL(urls, styleSheet->completeURL(m_resource));
 }
 
+bool CSSFontFaceSrcValue::hasFailedOrCanceledSubresources() const {
+  if (!m_cachedFont)
+    return false;
+  return m_cachedFont->loadFailedOrCanceled();
+}
+
 CachedFont* CSSFontFaceSrcValue::cachedFont(Document* document) {
   if (!m_cachedFont) {
     ResourceRequest request(document->completeURL(m_resource));

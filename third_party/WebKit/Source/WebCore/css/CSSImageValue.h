@@ -52,6 +52,8 @@ class CSSImageValue : public CSSValue {
 
   PassRefPtr<CSSValue> cloneForCSSOM() const;
 
+  bool hasFailedOrCanceledSubresources() const;
+
  protected:
   CSSImageValue(ClassType, const String& url);
 

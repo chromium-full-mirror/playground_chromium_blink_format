@@ -146,6 +146,8 @@ class CSSValue : public RefCounted<CSSValue> {
   void addSubresourceStyleURLs(ListHashSet<KURL>&,
                                const StyleSheetContents*) const;
 
+  bool hasFailedOrCanceledSubresources() const;
+
  protected:
   static const size_t ClassTypeBits = 5;
   enum ClassType {
