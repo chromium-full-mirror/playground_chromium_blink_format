@@ -303,8 +303,6 @@ inline v8::Handle<v8::Primitive> throwError(v8::Local<v8::Value> exception,
     v8::ThrowException(exception);
   return v8::Undefined();
 }
-
-enum IndependentMode { MarkIndependent, DoNotMarkIndependent };
 }
 
 #endif  // V8Proxy_h
