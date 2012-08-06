@@ -46,6 +46,7 @@ class TextCheckerEnchant {
                              int& misspellingLength);
   Vector<String> getGuessesForWord(const String&);
   void updateSpellCheckingLanguages(const String& languages);
+  String getSpellCheckingLanguages();
 
  private:
   TextCheckerEnchant();
