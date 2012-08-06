@@ -139,6 +139,8 @@ class CCMathUtil {
   static FloatPoint projectPoint(const WebKit::WebTransformationMatrix&,
                                  const FloatPoint&,
                                  bool& clipped);
+
+  static void flattenTransformTo2d(WebKit::WebTransformationMatrix&);
 };
 
 }  // namespace WebCore
