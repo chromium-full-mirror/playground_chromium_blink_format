@@ -1151,7 +1151,7 @@ InspectorCSSAgent::buildObjectForAttributesStyle(Element* element) {
   if (!element->isStyledElement())
     return 0;
 
-  StylePropertySet* attributeStyle =
+  const StylePropertySet* attributeStyle =
       static_cast<StyledElement*>(element)->attributeStyle();
   if (!attributeStyle)
     return 0;

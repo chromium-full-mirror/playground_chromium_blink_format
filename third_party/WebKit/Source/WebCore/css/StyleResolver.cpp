@@ -952,7 +952,7 @@ void StyleResolver::addMatchedProperties(MatchResult& matchResult,
 
 inline void StyleResolver::addElementStyleProperties(
     MatchResult& result,
-    StylePropertySet* propertySet,
+    const StylePropertySet* propertySet,
     bool isCacheable) {
   if (!propertySet)
     return;
@@ -1331,9 +1331,8 @@ void StyleResolver::matchAllRules(MatchResult& result,
         !m_styledElement->inlineStyle()->isMutable() &&
         !m_styledElement->isInShadowTree();
     // FIXME: Constify.
-    addElementStyleProperties(
-        result, const_cast<StylePropertySet*>(m_styledElement->inlineStyle()),
-        isInlineStyleCacheable);
+    addElementStyleProperties(result, m_styledElement->inlineStyle(),
+                              isInlineStyleCacheable);
   }
 
 #if ENABLE(SVG)
@@ -1513,8 +1512,8 @@ bool StyleResolver::canShareStyleWithControl(StyledElement* element) const {
 
 // This function makes some assumptions that only make sense for attribute
 // styles (we only compare CSSProperty::id() and CSSProperty::value().)
-static inline bool attributeStylesEqual(StylePropertySet* a,
-                                        StylePropertySet* b) {
+static inline bool attributeStylesEqual(const StylePropertySet* a,
+                                        const StylePropertySet* b) {
   if (a == b)
     return true;
   if (a->propertyCount() != b->propertyCount())
@@ -1567,9 +1566,9 @@ bool StyleResolver::canShareStyleWithElement(StyledElement* element) const {
 #endif
   if (!!element->attributeStyle() != !!m_styledElement->attributeStyle())
     return false;
-  StylePropertySet* additionalAttributeStyleA =
+  const StylePropertySet* additionalAttributeStyleA =
       element->additionalAttributeStyle();
-  StylePropertySet* additionalAttributeStyleB =
+  const StylePropertySet* additionalAttributeStyleB =
       m_styledElement->additionalAttributeStyle();
   if (!additionalAttributeStyleA != !additionalAttributeStyleB)
     return false;

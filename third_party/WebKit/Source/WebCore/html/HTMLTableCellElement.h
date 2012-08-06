@@ -59,7 +59,7 @@ class HTMLTableCellElement : public HTMLTablePartElement {
   virtual void collectStyleForAttribute(const Attribute&,
                                         StylePropertySet*) OVERRIDE;
 
-  virtual StylePropertySet* additionalAttributeStyle() OVERRIDE;
+  virtual const StylePropertySet* additionalAttributeStyle() OVERRIDE;
 
   virtual bool isURLAttribute(const Attribute&) const OVERRIDE;
 

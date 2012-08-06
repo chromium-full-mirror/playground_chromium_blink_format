@@ -77,7 +77,9 @@ class ElementAttributeData {
                                          const String& text) const;
   void destroyInlineStyle(StyledElement*) const;
 
-  StylePropertySet* attributeStyle() const { return m_attributeStyle.get(); }
+  const StylePropertySet* attributeStyle() const {
+    return m_attributeStyle.get();
+  }
   void setAttributeStyle(PassRefPtr<StylePropertySet> style) const {
     m_attributeStyle = style;
   }

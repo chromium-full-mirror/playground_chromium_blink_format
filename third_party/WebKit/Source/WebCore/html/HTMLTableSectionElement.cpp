@@ -48,7 +48,7 @@ PassRefPtr<HTMLTableSectionElement> HTMLTableSectionElement::create(
   return adoptRef(new HTMLTableSectionElement(tagName, document));
 }
 
-StylePropertySet* HTMLTableSectionElement::additionalAttributeStyle() {
+const StylePropertySet* HTMLTableSectionElement::additionalAttributeStyle() {
   if (HTMLTableElement* table = findParentTable())
     return table->additionalGroupStyle(true);
   return 0;

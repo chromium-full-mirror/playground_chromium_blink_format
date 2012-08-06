@@ -436,7 +436,7 @@ class StyleResolver {
       unsigned linkMatchType = SelectorChecker::MatchAll,
       bool inRegionRule = false);
   void addElementStyleProperties(MatchResult&,
-                                 StylePropertySet*,
+                                 const StylePropertySet*,
                                  bool isCacheable = true);
 
   void matchAllRules(MatchResult&, bool includeSMILProperties);

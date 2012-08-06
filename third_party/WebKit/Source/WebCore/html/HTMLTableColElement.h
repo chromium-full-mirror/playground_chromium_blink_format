@@ -47,7 +47,7 @@ class HTMLTableColElement : public HTMLTablePartElement {
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
   virtual void collectStyleForAttribute(const Attribute&,
                                         StylePropertySet*) OVERRIDE;
-  virtual StylePropertySet* additionalAttributeStyle() OVERRIDE;
+  virtual const StylePropertySet* additionalAttributeStyle() OVERRIDE;
 
   int m_span;
 };

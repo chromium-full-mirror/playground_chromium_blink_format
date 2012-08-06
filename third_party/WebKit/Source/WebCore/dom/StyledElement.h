@@ -38,7 +38,7 @@ class StyledElement : public Element {
  public:
   virtual ~StyledElement();
 
-  virtual StylePropertySet* additionalAttributeStyle() { return 0; }
+  virtual const StylePropertySet* additionalAttributeStyle() { return 0; }
   void invalidateStyleAttribute();
 
   const StylePropertySet* inlineStyle() const {
@@ -63,7 +63,7 @@ class StyledElement : public Element {
 
   virtual CSSStyleDeclaration* style() OVERRIDE;
 
-  StylePropertySet* attributeStyle();
+  const StylePropertySet* attributeStyle();
 
   const SpaceSplitString& classNames() const;
 
@@ -129,7 +129,7 @@ inline void StyledElement::invalidateStyleAttribute() {
   clearIsStyleAttributeValid();
 }
 
-inline StylePropertySet* StyledElement::attributeStyle() {
+inline const StylePropertySet* StyledElement::attributeStyle() {
   if (attributeStyleDirty())
     updateAttributeStyle();
   return attributeData() ? attributeData()->attributeStyle() : 0;
