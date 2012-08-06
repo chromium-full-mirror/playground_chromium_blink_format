@@ -263,6 +263,10 @@ struct _Ewk_View_Private_Data {
 #if ENABLE(INPUT_TYPE_COLOR)
   WebCore::ColorChooserClient* colorChooserClient;
 #endif
+#if ENABLE(REGISTER_PROTOCOL_HANDLER) || ENABLE(CUSTOM_SCHEME_HANDLER)
+  OwnPtr<WebCore::RegisterProtocolHandlerClientEfl>
+      registerProtocolHandlerClient;
+#endif
   struct {
     Ewk_Menu menu;
     WebCore::PopupMenuClient* menuClient;
@@ -815,9 +819,10 @@ static Ewk_View_Private_Data* _ewk_view_priv_new(
 #endif
 
 #if ENABLE(REGISTER_PROTOCOL_HANDLER) || ENABLE(CUSTOM_SCHEME_HANDLER)
+  priv->registerProtocolHandlerClient =
+      WebCore::RegisterProtocolHandlerClientEfl::create(smartData->self);
   WebCore::provideRegisterProtocolHandlerTo(
-      priv->page.get(),
-      new WebCore::RegisterProtocolHandlerClientEfl(smartData->self));
+      priv->page.get(), priv->registerProtocolHandlerClient.get());
 #endif
 
   priv->pageSettings = priv->page->settings();
