@@ -1672,6 +1672,10 @@ void FrameLoader::stopAllLoaders(
   if (m_inStopAllLoaders)
     return;
 
+  // Calling stopLoading() on the provisional document loader can blow away
+  // the frame from underneath.
+  RefPtr<Frame> protect(m_frame);
+
   m_inStopAllLoaders = true;
 
   policyChecker()->stopCheck();
