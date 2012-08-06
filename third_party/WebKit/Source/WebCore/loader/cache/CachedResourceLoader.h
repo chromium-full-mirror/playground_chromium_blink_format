@@ -54,6 +54,7 @@ class Document;
 class Frame;
 class ImageLoader;
 class KURL;
+class MemoryObjectInfo;
 
 // The CachedResourceLoader manages the loading of scripts/images/stylesheets
 // for a single document.
@@ -140,6 +141,8 @@ class CachedResourceLoader {
   void checkForPendingPreloads();
   void printPreloadStats();
   bool canRequest(CachedResource::Type, const KURL&, bool forPreload = false);
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   CachedResourceHandle<CachedResource> requestResource(

@@ -33,6 +33,7 @@
 namespace WebCore {
 
 class CachedResourceLoader;
+class MemoryObjectInfo;
 class TextResourceDecoder;
 
 #if ENABLE(XSLT)
@@ -50,6 +51,8 @@ class CachedXSLStyleSheet : public CachedResource {
   virtual void error(CachedResource::Status);
 
   void checkNotify();
+
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
  protected:
   String m_sheet;

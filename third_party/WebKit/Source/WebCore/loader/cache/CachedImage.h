@@ -106,6 +106,8 @@ class CachedImage : public CachedResource, public ImageObserver {
   virtual void animationAdvanced(const Image*);
   virtual void changedInRect(const Image*, const IntRect&);
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  private:
   Image* lookupOrCreateImageForRenderer(const RenderObject*);
 

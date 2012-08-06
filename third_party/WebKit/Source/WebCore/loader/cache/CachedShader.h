@@ -36,6 +36,7 @@
 
 namespace WebCore {
 
+class MemoryObjectInfo;
 class TextResourceDecoder;
 
 class CachedShader : public CachedResource {
@@ -45,6 +46,8 @@ class CachedShader : public CachedResource {
 
   const String& shaderString();
   void data(PassRefPtr<SharedBuffer>, bool allDataReceived);
+
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
  private:
   RefPtr<TextResourceDecoder> m_decoder;

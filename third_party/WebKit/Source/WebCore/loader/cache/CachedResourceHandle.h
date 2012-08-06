@@ -30,6 +30,8 @@
 
 namespace WebCore {
 
+class MemoryObjectInfo;
+
 class CachedResourceHandleBase {
  public:
   ~CachedResourceHandleBase() {
@@ -46,6 +48,8 @@ class CachedResourceHandleBase {
   operator UnspecifiedBoolType() const {
     return m_resource ? &CachedResourceHandleBase::m_resource : 0;
   }
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  protected:
   CachedResourceHandleBase() : m_resource(0) {}

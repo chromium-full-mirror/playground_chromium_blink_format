@@ -38,6 +38,7 @@ class SourceProviderCache;
 namespace WebCore {
 
 class CachedResourceLoader;
+class MemoryObjectInfo;
 class TextResourceDecoder;
 
 class CachedScript : public CachedResource {
@@ -58,6 +59,9 @@ class CachedScript : public CachedResource {
   JSC::SourceProviderCache* sourceProviderCache() const;
   void sourceProviderCacheSizeChanged(int delta);
 #endif
+
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  private:
   virtual PurgePriority purgePriority() const { return PurgeLast; }
 

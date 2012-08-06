@@ -464,4 +464,14 @@ void CachedImage::changedInRect(const Image* image, const IntRect& rect) {
   notifyObservers(&rect);
 }
 
+void CachedImage::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
+  MemoryClassInfo<CachedImage> info(memoryObjectInfo, this,
+                                    MemoryInstrumentation::CachedResourceImage);
+  CachedResource::reportMemoryUsage(memoryObjectInfo);
+  info.addMember(m_image);
+#if ENABLE(SVG)
+  info.addMember(m_svgImageCache);
+#endif
+}
+
 }  // namespace WebCore

@@ -1,3 +1,4 @@
+
 /*
  * Copyright (C) 2012 Google Inc. All rights reserved.
  *
@@ -47,7 +48,23 @@ class MemoryInstrumentation {
  public:
   virtual ~MemoryInstrumentation() {}
 
-  enum ObjectType { Other, DOM, CSS, Binding, Loader, LastTypeEntry };
+  enum ObjectType {
+    Other,
+    DOM,
+    CSS,
+    Binding,
+    Loader,
+    MemoryCacheStructures,
+    CachedResource,
+    CachedResourceCSS,
+    CachedResourceFont,
+    CachedResourceImage,
+    CachedResourceScript,
+    CachedResourceSVG,
+    CachedResourceShader,
+    CachedResourceXSLT,
+    LastTypeEntry
+  };
 
   template <typename T>
   void addRootObject(const T& t) {

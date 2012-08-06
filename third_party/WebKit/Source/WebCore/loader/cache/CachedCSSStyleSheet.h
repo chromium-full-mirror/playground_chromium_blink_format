@@ -33,6 +33,7 @@
 namespace WebCore {
 
 class CachedResourceClient;
+class MemoryObjectInfo;
 class SharedBuffer;
 class StyleSheetContents;
 class TextResourceDecoder;
@@ -60,6 +61,8 @@ class CachedCSSStyleSheet : public CachedResource {
   PassRefPtr<StyleSheetContents> restoreParsedStyleSheet(
       const CSSParserContext&);
   void saveParsedStyleSheet(PassRefPtr<StyleSheetContents>);
+
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
  private:
   bool canUseSheet(bool enforceMIMEType, bool* hasValidMIMEType) const;
