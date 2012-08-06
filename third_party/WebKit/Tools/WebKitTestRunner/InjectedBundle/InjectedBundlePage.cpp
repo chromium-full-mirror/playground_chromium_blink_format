@@ -1127,9 +1127,19 @@ void InjectedBundlePage::didInitiateLoadForResource(WKBundlePageRef,
 
 // Resource Load Client Callbacks
 
+static inline bool isLocalHost(WKStringRef host) {
+  return WKStringIsEqualToUTF8CString(host, "127.0.0.1") ||
+         WKStringIsEqualToUTF8CString(host, "localhost");
+}
+
+static inline bool isHTTPOrHTTPSScheme(WKStringRef scheme) {
+  return WKStringIsEqualToUTF8CStringIgnoringCase(scheme, "http") ||
+         WKStringIsEqualToUTF8CStringIgnoringCase(scheme, "https");
+}
+
 WKURLRequestRef InjectedBundlePage::willSendRequestForFrame(
     WKBundlePageRef,
-    WKBundleFrameRef,
+    WKBundleFrameRef frame,
     uint64_t,
     WKURLRequestRef request,
     WKURLResponseRef) {
@@ -1144,18 +1154,36 @@ WKURLRequestRef InjectedBundlePage::willSendRequestForFrame(
   WKRetainPtr<WKStringRef> scheme = adoptWK(WKURLCopyScheme(url.get()));
   WKRetainPtr<WKStringRef> urlString = adoptWK(WKURLCopyString(url.get()));
   if (host && !WKStringIsEmpty(host.get()) &&
-      (WKStringIsEqualToUTF8CStringIgnoringCase(scheme.get(), "http") ||
-       WKStringIsEqualToUTF8CStringIgnoringCase(scheme.get(), "https")) &&
-      !WKStringIsEqualToUTF8CString(host.get(), "127.0.0.1") &&
+      isHTTPOrHTTPSScheme(scheme.get()) &&
       !WKStringIsEqualToUTF8CString(
           host.get(), "255.255.255.255")  // Used in some tests that expect to
                                           // get back an error.
-      && !WKStringIsEqualToUTF8CStringIgnoringCase(host.get(), "localhost")) {
-    InjectedBundle::shared().stringBuilder()->append(
-        "Blocked access to external URL ");
-    InjectedBundle::shared().stringBuilder()->append(toWTFString(urlString));
-    InjectedBundle::shared().stringBuilder()->append("\n");
-    return 0;
+      && !isLocalHost(host.get())) {
+    bool mainFrameIsExternal = false;
+    if (InjectedBundle::shared().isTestRunning()) {
+      WKBundleFrameRef mainFrame = InjectedBundle::shared().topLoadingFrame();
+      WKRetainPtr<WKURLRef> mainFrameURL =
+          adoptWK(WKBundleFrameCopyURL(mainFrame));
+      if (!mainFrameURL ||
+          WKStringIsEqualToUTF8CString(
+              adoptWK(WKURLCopyString(mainFrameURL.get())).get(),
+              "about:blank"))
+        mainFrameURL = adoptWK(WKBundleFrameCopyProvisionalURL(mainFrame));
+
+      WKRetainPtr<WKStringRef> mainFrameHost =
+          WKURLCopyHostName(mainFrameURL.get());
+      WKRetainPtr<WKStringRef> mainFrameScheme =
+          WKURLCopyScheme(mainFrameURL.get());
+      mainFrameIsExternal = isHTTPOrHTTPSScheme(mainFrameScheme.get()) &&
+                            !isLocalHost(mainFrameHost.get());
+    }
+    if (!mainFrameIsExternal) {
+      InjectedBundle::shared().stringBuilder()->append(
+          "Blocked access to external URL ");
+      InjectedBundle::shared().stringBuilder()->append(toWTFString(urlString));
+      InjectedBundle::shared().stringBuilder()->append("\n");
+      return 0;
+    }
   }
 
   WKRetain(request);
