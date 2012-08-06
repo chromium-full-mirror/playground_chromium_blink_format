@@ -408,6 +408,8 @@ class ChromeClient {
     UNUSED_PARAM(status);
   }
 
+  virtual FloatSize minimumWindowSize() const { return FloatSize(100, 100); };
+
  protected:
   virtual ~ChromeClient() {}
 };

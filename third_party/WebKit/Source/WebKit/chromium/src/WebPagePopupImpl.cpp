@@ -124,6 +124,10 @@ class PagePopupChromeClient : public EmptyChromeClient {
 
   virtual void* webView() const OVERRIDE { return m_popup->m_webView; }
 
+  virtual FloatSize minimumWindowSize() const OVERRIDE {
+    return FloatSize(0, 0);
+  }
+
   WebPagePopupImpl* m_popup;
 };
 
