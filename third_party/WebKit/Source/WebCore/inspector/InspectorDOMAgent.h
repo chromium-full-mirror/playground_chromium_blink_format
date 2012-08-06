@@ -276,6 +276,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
                            bool enabled,
                            InspectorObject* highlightConfig);
   PassOwnPtr<HighlightConfig> highlightConfigFromInspectorObject(
+      ErrorString*,
       InspectorObject* highlightInspectorObject);
 
   // Node-related methods.
