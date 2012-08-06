@@ -91,7 +91,7 @@ class MemoryInstrumentation {
   void addObject(const T& t, ObjectType ownerObjectType) {
     OwningTraits<T>::addObject(this, t, ownerObjectType);
   }
-  void addString(const String&, ObjectType);
+  void addObject(const String&, ObjectType);
   template <typename T>
   void addInstrumentedObject(const T& t, ObjectType ownerObjectType) {
     OwningTraits<T>::addInstrumentedObject(this, t, ownerObjectType);
@@ -273,11 +273,11 @@ class MemoryClassInfo {
     m_memoryInstrumentation->addRawBuffer(buffer, m_objectType, size);
   }
 
-  void addString(const String& string) {
-    m_memoryInstrumentation->addString(string, m_objectType);
+  void addMember(const String& string) {
+    m_memoryInstrumentation->addObject(string, m_objectType);
   }
-  void addString(const AtomicString& string) {
-    m_memoryInstrumentation->addString((const String&)string, m_objectType);
+  void addMember(const AtomicString& string) {
+    m_memoryInstrumentation->addObject((const String&)string, m_objectType);
   }
 
  private:
@@ -358,19 +358,6 @@ void MemoryInstrumentation::addObjectImpl(const RefPtr<T>* const& object,
     countObjectSize(ownerObjectType, sizeof(RefPtr<T>));
   addObjectImpl(object->get(), ownerObjectType, byPointer);
 }
-
-// Link time guard for string members. They produce link error is a string is
-// reported via addObject.
-template <>
-void MemoryInstrumentation::addObjectImpl<AtomicString>(
-    const AtomicString* const&,
-    MemoryInstrumentation::ObjectType,
-    MemoryInstrumentation::OwningType);
-template <>
-void MemoryInstrumentation::addObjectImpl<String>(
-    const String* const&,
-    MemoryInstrumentation::ObjectType,
-    MemoryInstrumentation::OwningType);
 
 template <typename T>
 void MemoryInstrumentation::addObjectImpl(const T* const& object,
