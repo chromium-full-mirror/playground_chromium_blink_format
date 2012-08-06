@@ -31,6 +31,7 @@
 #ifndef LocaleWin_h
 #define LocaleWin_h
 
+#include "NumberLocalizer.h"
 #include <windows.h>
 #include <wtf/Forward.h>
 #include <wtf/Vector.h>
@@ -41,7 +42,7 @@ namespace WebCore {
 class DateComponents;
 struct DateFormatToken;
 
-class LocaleWin {
+class LocaleWin : public NumberLocalizer {
  public:
   static PassOwnPtr<LocaleWin> create(LCID);
   static LocaleWin* currentLocale();
@@ -76,6 +77,7 @@ class LocaleWin {
  private:
   explicit LocaleWin(LCID);
   String getLocaleInfoString(LCTYPE);
+  void getLocaleInfo(LCTYPE, DWORD&);
   void ensureShortMonthLabels();
   void ensureMonthLabels();
   void ensureShortDateTokens();
@@ -89,6 +91,8 @@ class LocaleWin {
 #if ENABLE(CALENDAR_PICKER)
   void ensureWeekDayShortLabels();
 #endif
+  // NumberLocalizer function:
+  virtual void initializeNumberLocalizerData() OVERRIDE;
 
   LCID m_lcid;
   int m_baseYear;
@@ -103,6 +107,7 @@ class LocaleWin {
   String m_timeFormatText;
   Vector<String> m_timeAMPMLabels;
 #endif
+  bool m_didInitializeNumberData;
 };
 
 }  // namespace WebCore
