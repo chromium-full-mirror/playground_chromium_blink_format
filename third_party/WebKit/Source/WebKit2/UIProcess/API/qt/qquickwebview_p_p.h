@@ -72,9 +72,6 @@ class QQuickWebViewPrivate {
 
   virtual void onComponentComplete();
 
-  virtual void enableMouseEvents() {}
-  virtual void disableMouseEvents() {}
-
   virtual void provisionalLoadDidStart(const WTF::String& url);
   virtual void didReceiveServerRedirectForProvisionalLoad(
       const WTF::String& url);
@@ -149,8 +146,6 @@ class QQuickWebViewPrivate {
   QPointF contentPos() const;
   void setContentPos(const QPointF&);
 
-  void setDialogActive(bool active) { m_dialogActive = active; }
-
   void updateIcon();
 
   // PageClient.
@@ -218,7 +213,6 @@ class QQuickWebViewPrivate {
   bool m_useDefaultContentItemSize;
   bool m_navigatorQtObjectEnabled;
   bool m_renderToOffscreenBuffer;
-  bool m_dialogActive;
   bool m_allowAnyHTTPSCertificateForLocalHost;
   WTF::String m_iconUrl;
   int m_loadProgress;
@@ -233,8 +227,6 @@ class QQuickWebViewLegacyPrivate : public QQuickWebViewPrivate {
                           WKPageGroupRef pageGroupRef = 0);
 
   virtual void updateViewportSize();
-  virtual void enableMouseEvents();
-  virtual void disableMouseEvents();
 
   qreal zoomFactor() const;
   void setZoomFactor(qreal);
