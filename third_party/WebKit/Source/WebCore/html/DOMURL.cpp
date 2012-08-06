@@ -70,7 +70,7 @@ String DOMURL::createObjectURL(ScriptExecutionContext* scriptExecutionContext,
     return String();
 
   MediaSourceRegistry::registry().registerMediaSourceURL(publicURL, source);
-  scriptExecutionContext->publicURLManager().streamURLs().add(
+  scriptExecutionContext->publicURLManager().sourceURLs().add(
       publicURL.string());
 
   return publicURL.string();
