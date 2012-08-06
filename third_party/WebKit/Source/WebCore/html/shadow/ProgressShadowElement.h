@@ -45,7 +45,19 @@ class ProgressShadowElement : public HTMLDivElement {
   ProgressShadowElement(Document*);
   HTMLProgressElement* progressElement() const;
 
+ protected:
+  virtual bool rendererIsNeeded(const NodeRenderingContext&);
+};
+
+class ProgressInnerElement : public ProgressShadowElement {
+ public:
+  ProgressInnerElement(Document*);
+
+  static PassRefPtr<ProgressInnerElement> create(Document*);
+
  private:
+  virtual RenderObject* createRenderer(RenderArena*, RenderStyle*) OVERRIDE;
+  virtual const AtomicString& shadowPseudoId() const;
   virtual bool rendererIsNeeded(const NodeRenderingContext&);
 };
 
