@@ -39,6 +39,7 @@
 #include "SecurityContext.h"
 
 #include <wtf/HashMap.h>
+#include <wtf/HashSet.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefPtr.h>
 
@@ -101,6 +102,8 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   virtual void disable(ErrorString*);
   void reset();
   void mediaQueryResultChanged();
+  void didCreateNamedFlow(Document*, const AtomicString& name);
+  void didRemoveNamedFlow(Document*, const AtomicString& name);
 
   virtual void getComputedStyleForNode(
       ErrorString*,
@@ -237,6 +240,7 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   NodeToInspectorStyleSheet m_nodeToInspectorStyleSheet;
   DocumentToViaInspectorStyleSheet m_documentToInspectorStyleSheet;
   NodeIdToForcedPseudoState m_nodeIdToForcedPseudoState;
+  HashSet<int> m_namedFlowCollectionsRequested;
 
   int m_lastStyleSheetId;
 

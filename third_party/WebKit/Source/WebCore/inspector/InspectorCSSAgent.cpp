@@ -503,6 +503,7 @@ void InspectorCSSAgent::reset() {
   m_cssStyleSheetToInspectorStyleSheet.clear();
   m_nodeToInspectorStyleSheet.clear();
   m_documentToInspectorStyleSheet.clear();
+  m_namedFlowCollectionsRequested.clear();
   resetPseudoStates();
 }
 
@@ -517,6 +518,24 @@ void InspectorCSSAgent::disable(ErrorString*) {
 void InspectorCSSAgent::mediaQueryResultChanged() {
   if (m_frontend)
     m_frontend->mediaQueryResultChanged();
+}
+
+void InspectorCSSAgent::didCreateNamedFlow(Document* document,
+                                           const AtomicString& name) {
+  int nodeId = m_domAgent->boundNodeId(document);
+  if (!nodeId || !m_namedFlowCollectionsRequested.contains(nodeId))
+    return;
+
+  m_frontend->namedFlowCreated(nodeId, name.string());
+}
+
+void InspectorCSSAgent::didRemoveNamedFlow(Document* document,
+                                           const AtomicString& name) {
+  int nodeId = m_domAgent->boundNodeId(document);
+  if (!nodeId || !m_namedFlowCollectionsRequested.contains(nodeId))
+    return;
+
+  m_frontend->namedFlowRemoved(nodeId, name.string());
 }
 
 bool InspectorCSSAgent::forcePseudoState(Element* element,
@@ -886,6 +905,8 @@ void InspectorCSSAgent::getNamedFlowCollection(
   Document* document = m_domAgent->assertDocument(errorString, nodeId);
   if (!document)
     return;
+
+  m_namedFlowCollectionsRequested.add(nodeId);
 
   Vector<String> namedFlowsVector = document->namedFlows()->namedFlowsNames();
   RefPtr<TypeBuilder::Array<String>> namedFlows =
