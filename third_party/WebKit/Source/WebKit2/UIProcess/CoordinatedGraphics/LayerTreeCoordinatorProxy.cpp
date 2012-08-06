@@ -151,6 +151,19 @@ void LayerTreeCoordinatorProxy::setContentsSize(const FloatSize& contentsSize) {
                       contentsSize));
 }
 
+void LayerTreeCoordinatorProxy::setLayerAnimatedOpacity(uint32_t id,
+                                                        float opacity) {
+  dispatchUpdate(bind(&LayerTreeRenderer::setAnimatedOpacity, m_renderer.get(),
+                      id, opacity));
+}
+
+void LayerTreeCoordinatorProxy::setLayerAnimatedTransform(
+    uint32_t id,
+    const WebCore::TransformationMatrix& transform) {
+  dispatchUpdate(bind(&LayerTreeRenderer::setAnimatedTransform,
+                      m_renderer.get(), id, transform));
+}
+
 void LayerTreeCoordinatorProxy::setVisibleContentsRect(
     const FloatRect& rect,
     float scale,

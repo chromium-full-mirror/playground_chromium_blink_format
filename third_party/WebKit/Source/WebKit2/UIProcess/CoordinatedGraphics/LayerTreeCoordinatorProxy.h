@@ -89,6 +89,9 @@ class LayerTreeCoordinatorProxy {
                   uint32_t graphicsSurfaceToken);
   void purgeBackingStores();
   LayerTreeRenderer* layerTreeRenderer() const { return m_renderer.get(); }
+  void setLayerAnimatedOpacity(uint32_t, float);
+  void setLayerAnimatedTransform(uint32_t,
+                                 const WebCore::TransformationMatrix&);
 
  protected:
   void dispatchUpdate(const Function<void()>&);
