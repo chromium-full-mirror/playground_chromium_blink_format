@@ -1088,7 +1088,9 @@ PassRefPtr<StylePropertySet> StylePropertySet::copyPropertiesInSet(
   return StylePropertySet::create(list.data(), list.size());
 }
 
-CSSStyleDeclaration* StylePropertySet::ensureCSSStyleDeclaration() const {
+CSSStyleDeclaration* StylePropertySet::ensureCSSStyleDeclaration() {
+  ASSERT(isMutable());
+
   if (m_ownsCSSOMWrapper) {
     ASSERT(!static_cast<CSSStyleDeclaration*>(
                 propertySetCSSOMWrapperMap().get(this))
@@ -1104,7 +1106,9 @@ CSSStyleDeclaration* StylePropertySet::ensureCSSStyleDeclaration() const {
 }
 
 CSSStyleDeclaration* StylePropertySet::ensureInlineCSSStyleDeclaration(
-    const StyledElement* parentElement) const {
+    const StyledElement* parentElement) {
+  ASSERT(isMutable());
+
   if (m_ownsCSSOMWrapper) {
     ASSERT(propertySetCSSOMWrapperMap().get(this)->parentElement() ==
            parentElement);

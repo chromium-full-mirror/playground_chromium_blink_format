@@ -1178,7 +1178,9 @@ InspectorCSSAgent::buildObjectForAttributesStyle(Element* element) {
     return 0;
 
   RefPtr<InspectorStyle> inspectorStyle = InspectorStyle::create(
-      InspectorCSSId(), attributeStyle->ensureCSSStyleDeclaration(), 0);
+      InspectorCSSId(), const_cast<StylePropertySet*>(attributeStyle)
+                            ->ensureCSSStyleDeclaration(),
+      0);
   return inspectorStyle->buildObjectForStyle();
 }
 

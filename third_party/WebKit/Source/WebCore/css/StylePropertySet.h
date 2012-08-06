@@ -115,9 +115,9 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
 
   void clearParentElement(StyledElement*);
 
-  CSSStyleDeclaration* ensureCSSStyleDeclaration() const;
+  CSSStyleDeclaration* ensureCSSStyleDeclaration();
   CSSStyleDeclaration* ensureInlineCSSStyleDeclaration(
-      const StyledElement* parentElement) const;
+      const StyledElement* parentElement);
 
   bool isMutable() const { return m_isMutable; }
 
