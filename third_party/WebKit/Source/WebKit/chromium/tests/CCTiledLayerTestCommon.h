@@ -188,7 +188,7 @@ class FakeTiledLayerWithScaledBounds : public FakeTiledLayerChromium {
 
 class FakeTextureCopier : public WebCore::TextureCopier {
  public:
-  virtual void copyTexture(unsigned, unsigned, const WebCore::IntSize&) {}
+  virtual void copyTexture(Parameters) {}
   virtual void flush() {}
 };
 
@@ -197,11 +197,10 @@ class FakeTextureUploader : public WebCore::TextureUploader {
   virtual bool isBusy() { return false; }
   virtual void beginUploads() {}
   virtual void endUploads() {}
-  virtual void uploadTexture(WebCore::LayerTextureUpdater::Texture* texture,
-                             WebCore::CCResourceProvider* resourceProvider,
-                             const WebCore::IntRect sourceRect,
-                             const WebCore::IntRect destRect) {
-    texture->updateRect(resourceProvider, sourceRect, destRect);
+  virtual void uploadTexture(WebCore::CCResourceProvider* resourceProvider,
+                             Parameters upload) {
+    upload.texture->updateRect(resourceProvider, upload.sourceRect,
+                               upload.destRect);
   }
 };
 }

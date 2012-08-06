@@ -113,11 +113,10 @@ void ThrottledTextureUploader::endUploads() {
 }
 
 void ThrottledTextureUploader::uploadTexture(
-    LayerTextureUpdater::Texture* texture,
     CCResourceProvider* resourceProvider,
-    const IntRect sourceRect,
-    const IntRect destRect) {
-  texture->updateRect(resourceProvider, sourceRect, destRect);
+    Parameters upload) {
+  upload.texture->updateRect(resourceProvider, upload.sourceRect,
+                             upload.destRect);
 }
 
 void ThrottledTextureUploader::processQueries() {
