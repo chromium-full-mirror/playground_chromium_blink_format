@@ -34,6 +34,8 @@ class CSSInheritedValue : public CSSValue {
 
   String customCssText() const;
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   CSSInheritedValue() : CSSValue(InheritedClass) {}
 };

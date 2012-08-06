@@ -29,6 +29,7 @@
 
 namespace WebCore {
 
+class MemoryObjectInfo;
 class StyleSheetContents;
 
 // FIXME: The current CSSValue and subclasses should be turned into internal
@@ -147,6 +148,8 @@ class CSSValue : public RefCounted<CSSValue> {
                                const StyleSheetContents*) const;
 
   bool hasFailedOrCanceledSubresources() const;
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  protected:
   static const size_t ClassTypeBits = 5;

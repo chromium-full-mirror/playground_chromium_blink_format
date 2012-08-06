@@ -95,6 +95,8 @@ class SVGPaint : public SVGColor {
 
   PassRefPtr<SVGPaint> cloneForCSSOM() const;
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   friend class CSSComputedStyleDeclaration;
 

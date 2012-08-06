@@ -41,6 +41,8 @@ class CSSFunctionValue : public CSSValue {
 
   String customCssText() const;
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   explicit CSSFunctionValue(CSSParserFunction*);
 

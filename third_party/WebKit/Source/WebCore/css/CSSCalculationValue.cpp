@@ -33,6 +33,7 @@
 
 #include "CSSValueList.h"
 #include "Length.h"
+#include "MemoryInstrumentation.h"
 #include "StyleResolver.h"
 
 #include <wtf/OwnPtr.h>
@@ -79,6 +80,12 @@ String CSSCalcValue::customCssText() const {
   if (expressionHasSingleTerm)
     result.append(')');
   return result.toString();
+}
+
+void CSSCalcValue::reportDescendantMemoryUsage(
+    MemoryObjectInfo* memoryObjectInfo) const {
+  MemoryClassInfo<CSSCalcValue> info(memoryObjectInfo, this,
+                                     MemoryInstrumentation::CSS);
 }
 
 double CSSCalcValue::clampToPermittedRange(double value) const {
@@ -166,6 +173,13 @@ class CSSCalcPrimitiveValue : public CSSCalcExpressionNode {
         break;
     }
     return 0;
+  }
+
+  virtual void reportMemoryUsage(
+      MemoryObjectInfo* memoryObjectInfo) const OVERRIDE {
+    MemoryClassInfo<CSSCalcPrimitiveValue> info(memoryObjectInfo, this,
+                                                MemoryInstrumentation::CSS);
+    info.addInstrumentedMember(m_value);
   }
 
  private:
@@ -260,6 +274,14 @@ class CSSCalcBinaryOperation : public CSSCalcExpressionNode {
     const double rightValue = m_rightSide->computeLengthPx(
         currentStyle, rootStyle, multiplier, computingFontSize);
     return evaluate(leftValue, rightValue);
+  }
+
+  virtual void reportMemoryUsage(
+      MemoryObjectInfo* memoryObjectInfo) const OVERRIDE {
+    MemoryClassInfo<CSSCalcBinaryOperation> info(memoryObjectInfo, this,
+                                                 MemoryInstrumentation::CSS);
+    info.addInstrumentedMember(m_leftSide);
+    info.addInstrumentedMember(m_rightSide);
   }
 
   virtual String customCssText() const {

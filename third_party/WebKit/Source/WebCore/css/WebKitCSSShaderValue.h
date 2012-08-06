@@ -52,6 +52,8 @@ class WebKitCSSShaderValue : public CSSValue {
 
   String customCssText() const;
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   WebKitCSSShaderValue(const String& url);
 

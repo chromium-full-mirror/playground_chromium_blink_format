@@ -43,6 +43,8 @@ class CSSUnicodeRangeValue : public CSSValue {
 
   String customCssText() const;
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   CSSUnicodeRangeValue(UChar32 from, UChar32 to)
       : CSSValue(UnicodeRangeClass), m_from(from), m_to(to) {}

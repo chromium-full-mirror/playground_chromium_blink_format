@@ -68,6 +68,8 @@ class WebKitCSSFilterValue : public CSSValueList {
 
   PassRefPtr<WebKitCSSFilterValue> cloneForCSSOM() const;
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   WebKitCSSFilterValue(FilterOperationType);
   WebKitCSSFilterValue(const WebKitCSSFilterValue& cloneFrom);

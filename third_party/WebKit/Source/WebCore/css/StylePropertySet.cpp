@@ -1141,6 +1141,9 @@ void StylePropertySet::reportMemoryUsage(
     info.addVectorPtr(m_mutablePropertyVector);
   else
     info.addRawBuffer(m_properties, m_arraySize * sizeof(CSSProperty));
+  unsigned count = propertyCount();
+  for (unsigned i = 0; i < count; ++i)
+    info.addInstrumentedMember(propertyAt(i));
 }
 
 // See the function above if you need to update this.

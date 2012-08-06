@@ -105,6 +105,7 @@ class MediaQueryResult {
  public:
   MediaQueryResult(const MediaQueryExp& expr, bool result)
       : m_expression(expr), m_result(result) {}
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
   MediaQueryExp m_expression;
   bool m_result;
@@ -401,6 +402,7 @@ class StyleResolver {
 
   struct MatchedProperties {
     MatchedProperties() : possiblyPaddedMember(0) {}
+    void reportMemoryUsage(MemoryObjectInfo*) const;
 
     RefPtr<StylePropertySet> properties;
     union {
@@ -582,6 +584,7 @@ class StyleResolver {
   static unsigned computeMatchedPropertiesHash(const MatchedProperties*,
                                                unsigned size);
   struct MatchedPropertiesCacheItem {
+    void reportMemoryUsage(MemoryObjectInfo*) const;
     Vector<MatchedProperties> matchedProperties;
     MatchRanges ranges;
     RefPtr<RenderStyle> renderStyle;

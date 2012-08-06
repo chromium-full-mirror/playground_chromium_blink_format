@@ -109,11 +109,11 @@ class MemoryInstrumentation {
     OwningTraits<T>::addObject(this, t, ownerObjectType);
   }
   void addObject(const String&, ObjectType);
+  void addObject(const StringImpl*, ObjectType);
   template <typename T>
   void addInstrumentedObject(const T& t, ObjectType ownerObjectType) {
     OwningTraits<T>::addInstrumentedObject(this, t, ownerObjectType);
   }
-
   template <typename HashMapType>
   void addHashMap(const HashMapType&, ObjectType, bool contentOnly = false);
   template <typename HashSetType>
@@ -122,6 +122,10 @@ class MemoryInstrumentation {
   void addInstrumentedCollection(const CollectionType&,
                                  ObjectType,
                                  bool contentOnly = false);
+  template <typename MapType>
+  void addInstrumentedMapEntries(const MapType&, ObjectType);
+  template <typename MapType>
+  void addInstrumentedMapValues(const MapType&, ObjectType);
   template <typename ListHashSetType>
   void addListHashSet(const ListHashSetType&,
                       ObjectType,
@@ -256,6 +260,10 @@ class MemoryClassInfo {
     m_memoryInstrumentation->addHashSet(set, m_objectType, true);
   }
   template <typename HashSetType>
+  void addHashCountedSet(const HashSetType& set) {
+    m_memoryInstrumentation->addHashSet(set, m_objectType, true);
+  }
+  template <typename HashSetType>
   void addInstrumentedHashSet(const HashSetType& set) {
     m_memoryInstrumentation->addInstrumentedCollection(set, m_objectType, true);
   }
@@ -273,6 +281,14 @@ class MemoryClassInfo {
   void addInstrumentedVectorPtr(const VectorType* const& vector) {
     m_memoryInstrumentation->addInstrumentedCollection(*vector, m_objectType,
                                                        false);
+  }
+  template <typename MapType>
+  void addInstrumentedMapEntries(const MapType& map) {
+    m_memoryInstrumentation->addInstrumentedMapEntries(map, m_objectType);
+  }
+  template <typename MapType>
+  void addInstrumentedMapValues(const MapType& map) {
+    m_memoryInstrumentation->addInstrumentedMapValues(map, m_objectType);
   }
   template <typename ListHashSetType>
   void addListHashSet(const ListHashSetType& set) {
@@ -295,6 +311,9 @@ class MemoryClassInfo {
   }
   void addMember(const AtomicString& string) {
     m_memoryInstrumentation->addObject((const String&)string, m_objectType);
+  }
+  void addMember(const StringImpl* string) {
+    m_memoryInstrumentation->addObject(string, m_objectType);
   }
 
  private:
@@ -420,6 +439,26 @@ void MemoryInstrumentation::addInstrumentedCollection(
   for (typename CollectionType::const_iterator i = collection.begin(); i != end;
        ++i)
     addInstrumentedObject(*i, ownerObjectType);
+}
+
+template <typename MapType>
+void MemoryInstrumentation::addInstrumentedMapEntries(
+    const MapType& map,
+    ObjectType ownerObjectType) {
+  typename MapType::const_iterator end = map.end();
+  for (typename MapType::const_iterator i = map.begin(); i != end; ++i) {
+    addInstrumentedObject(i->first, ownerObjectType);
+    addInstrumentedObject(i->second, ownerObjectType);
+  }
+}
+
+template <typename MapType>
+void MemoryInstrumentation::addInstrumentedMapValues(
+    const MapType& map,
+    ObjectType ownerObjectType) {
+  typename MapType::const_iterator end = map.end();
+  for (typename MapType::const_iterator i = map.begin(); i != end; ++i)
+    addInstrumentedObject(i->second, ownerObjectType);
 }
 
 template <typename ListHashSetType>

@@ -36,6 +36,8 @@ class FontValue : public CSSValue {
 
   String customCssText() const;
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
   RefPtr<CSSPrimitiveValue> style;
   RefPtr<CSSPrimitiveValue> variant;
   RefPtr<CSSPrimitiveValue> weight;

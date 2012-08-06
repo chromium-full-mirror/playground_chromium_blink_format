@@ -30,6 +30,8 @@
 
 namespace WebCore {
 
+class MemoryObjectInfo;
+
 class CSSProperty {
  public:
   CSSProperty(CSSPropertyID propID,
@@ -64,6 +66,8 @@ class CSSProperty {
                                                      TextDirection,
                                                      WritingMode);
   static bool isInheritedProperty(CSSPropertyID);
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   // Make sure the following fits in 4 bytes. Really.

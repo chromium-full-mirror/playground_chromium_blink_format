@@ -45,6 +45,7 @@ struct CSSGradientColorStop {
   RefPtr<CSSPrimitiveValue> m_color;
   Color m_resolvedColor;
   bool m_colorIsDerivedFromElement;
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 };
 
 class CSSGradientValue : public CSSImageGeneratorValue {
@@ -114,6 +115,8 @@ class CSSGradientValue : public CSSImageGeneratorValue {
 
   bool isCacheable() const;
 
+  void reportBaseClassMemoryUsage(MemoryObjectInfo*) const;
+
   // Points. Some of these may be null for linear gradients.
   RefPtr<CSSPrimitiveValue> m_firstX;
   RefPtr<CSSPrimitiveValue> m_firstY;
@@ -146,6 +149,8 @@ class CSSLinearGradientValue : public CSSGradientValue {
   PassRefPtr<CSSLinearGradientValue> clone() const {
     return adoptRef(new CSSLinearGradientValue(*this));
   }
+
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   CSSLinearGradientValue(CSSGradientRepeat repeat, bool deprecatedType = false)
@@ -193,6 +198,8 @@ class CSSRadialGradientValue : public CSSGradientValue {
 
   // Create the gradient for a given size.
   PassRefPtr<Gradient> createGradient(RenderObject*, const IntSize&);
+
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   CSSRadialGradientValue(CSSGradientRepeat repeat, bool deprecatedType = false)

@@ -39,6 +39,8 @@ class CSSInitialValue : public CSSValue {
 
   bool isImplicit() const { return m_isImplicit; }
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   CSSInitialValue(bool implicit)
       : CSSValue(InitialClass), m_isImplicit(implicit) {}

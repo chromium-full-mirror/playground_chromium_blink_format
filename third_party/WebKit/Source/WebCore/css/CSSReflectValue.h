@@ -53,6 +53,8 @@ class CSSReflectValue : public CSSValue {
   void addSubresourceStyleURLs(ListHashSet<KURL>&,
                                const StyleSheetContents*) const;
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   CSSReflectValue(CSSReflectionDirection direction,
                   PassRefPtr<CSSPrimitiveValue> offset,

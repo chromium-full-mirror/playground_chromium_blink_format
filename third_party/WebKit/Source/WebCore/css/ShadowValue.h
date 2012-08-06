@@ -43,6 +43,8 @@ class ShadowValue : public CSSValue {
 
   String customCssText() const;
 
+  void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
+
   RefPtr<CSSPrimitiveValue> x;
   RefPtr<CSSPrimitiveValue> y;
   RefPtr<CSSPrimitiveValue> blur;
