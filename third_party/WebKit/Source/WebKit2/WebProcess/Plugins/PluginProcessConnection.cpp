@@ -79,9 +79,12 @@ static double defaultSyncMessageTimeout(const String& pluginPath) {
 PluginProcessConnection::PluginProcessConnection(
     PluginProcessConnectionManager* pluginProcessConnectionManager,
     const String& pluginPath,
-    CoreIPC::Connection::Identifier connectionIdentifier)
+    CoreIPC::Connection::Identifier connectionIdentifier,
+    bool supportsAsynchronousPluginInitialization)
     : m_pluginProcessConnectionManager(pluginProcessConnectionManager),
-      m_pluginPath(pluginPath) {
+      m_pluginPath(pluginPath),
+      m_supportsAsynchronousPluginInitialization(
+          supportsAsynchronousPluginInitialization) {
   m_connection = CoreIPC::Connection::createClientConnection(
       connectionIdentifier, this, WebProcess::shared().runLoop());
 

@@ -30,6 +30,7 @@
 
 #include "Connection.h"
 #include "Plugin.h"
+#include <wtf/HashSet.h>
 #include <wtf/RefCounted.h>
 
 namespace WebKit {
@@ -77,6 +78,9 @@ class WebProcessConnection : public RefCounted<WebProcessConnection>,
   virtual void syncMessageSendTimedOut(CoreIPC::Connection*);
 
   // Message handlers.
+  void didReceiveWebProcessConnectionMessage(CoreIPC::Connection*,
+                                             CoreIPC::MessageID,
+                                             CoreIPC::ArgumentDecoder*);
   void didReceiveSyncWebProcessConnectionMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
@@ -86,12 +90,20 @@ class WebProcessConnection : public RefCounted<WebProcessConnection>,
                     bool& result,
                     bool& wantsWheelEvents,
                     uint32_t& remoteLayerClientID);
-  void destroyPlugin(uint64_t pluginInstanceID);
+  void createPluginAsynchronously(const PluginCreationParameters&);
+  void destroyPlugin(uint64_t pluginInstanceID,
+                     bool asynchronousCreationIncomplete);
+
+  void createPluginInternal(const PluginCreationParameters&,
+                            bool& result,
+                            bool& wantsWheelEvents,
+                            uint32_t& remoteLayerClientID);
 
   RefPtr<CoreIPC::Connection> m_connection;
 
   HashMap<uint64_t, PluginControllerProxy*> m_pluginControllers;
   RefPtr<NPRemoteObjectMap> m_npRemoteObjectMap;
+  HashSet<uint64_t> m_asynchronousInstanceIDsToIgnore;
 };
 
 }  // namespace WebKit

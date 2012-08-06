@@ -47,9 +47,11 @@ class PluginProcessConnection : public RefCounted<PluginProcessConnection>,
   static PassRefPtr<PluginProcessConnection> create(
       PluginProcessConnectionManager* pluginProcessConnectionManager,
       const String& pluginPath,
-      CoreIPC::Connection::Identifier connectionIdentifier) {
+      CoreIPC::Connection::Identifier connectionIdentifier,
+      bool supportsAsynchronousPluginInitialization) {
     return adoptRef(new PluginProcessConnection(
-        pluginProcessConnectionManager, pluginPath, connectionIdentifier));
+        pluginProcessConnectionManager, pluginPath, connectionIdentifier,
+        supportsAsynchronousPluginInitialization));
   }
   ~PluginProcessConnection();
 
@@ -64,11 +66,15 @@ class PluginProcessConnection : public RefCounted<PluginProcessConnection>,
     return m_npRemoteObjectMap.get();
   }
 
+  bool supportsAsynchronousPluginInitialization() const {
+    return m_supportsAsynchronousPluginInitialization;
+  }
+
  private:
-  PluginProcessConnection(
-      PluginProcessConnectionManager* pluginProcessConnectionManager,
-      const String& pluginPath,
-      CoreIPC::Connection::Identifier connectionIdentifier);
+  PluginProcessConnection(PluginProcessConnectionManager*,
+                          const String& pluginPath,
+                          CoreIPC::Connection::Identifier connectionIdentifier,
+                          bool supportsAsynchronousInitialization);
 
   // CoreIPC::Connection::Client
   virtual void didReceiveMessage(CoreIPC::Connection*,
@@ -102,6 +108,8 @@ class PluginProcessConnection : public RefCounted<PluginProcessConnection>,
   HashMap<uint64_t, PluginProxy*> m_plugins;
 
   RefPtr<NPRemoteObjectMap> m_npRemoteObjectMap;
+
+  bool m_supportsAsynchronousPluginInitialization;
 };
 
 }  // namespace WebKit

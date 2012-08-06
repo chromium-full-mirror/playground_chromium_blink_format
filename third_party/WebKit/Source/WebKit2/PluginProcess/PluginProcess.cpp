@@ -32,8 +32,9 @@
 #include "Attachment.h"
 #include "NetscapePlugin.h"
 #include "NetscapePluginModule.h"
-#include "PluginProcessProxyMessages.h"
+#include "PluginProcessConnectionMessages.h"
 #include "PluginProcessCreationParameters.h"
+#include "PluginProcessProxyMessages.h"
 #include "WebProcessConnection.h"
 #include <WebCore/NotImplemented.h>
 #include <WebCore/RunLoop.h>
@@ -72,7 +73,8 @@ PluginProcess& PluginProcess::shared() {
 }
 
 PluginProcess::PluginProcess()
-    : ChildProcess(shutdownTimeout)
+    : ChildProcess(shutdownTimeout),
+      m_supportsAsynchronousPluginInitialization(false)
 #if PLATFORM(MAC)
       ,
       m_compositingRenderServerPort(MACH_PORT_NULL)
@@ -158,6 +160,8 @@ void PluginProcess::initializePluginProcess(
   ASSERT(!m_pluginModule);
 
   m_pluginPath = parameters.pluginPath;
+  m_supportsAsynchronousPluginInitialization =
+      parameters.supportsAsynchronousPluginInitialization;
 
   platformInitialize(parameters);
 }
@@ -177,7 +181,8 @@ void PluginProcess::createWebProcessConnection() {
 
   CoreIPC::Attachment clientPort(listeningPort, MACH_MSG_TYPE_MAKE_SEND);
   m_connection->send(
-      Messages::PluginProcessProxy::DidCreateWebProcessConnection(clientPort),
+      Messages::PluginProcessProxy::DidCreateWebProcessConnection(
+          clientPort, m_supportsAsynchronousPluginInitialization),
       0);
 #elif USE(UNIX_DOMAIN_SOCKETS)
   int sockets[2];
@@ -216,7 +221,8 @@ void PluginProcess::createWebProcessConnection() {
 
   CoreIPC::Attachment clientSocket(sockets[0]);
   m_connection->send(
-      Messages::PluginProcessProxy::DidCreateWebProcessConnection(clientSocket),
+      Messages::PluginProcessProxy::DidCreateWebProcessConnection(
+          clientSocket, m_supportsAsynchronousPluginInitialization),
       0);
 #else
   notImplemented();

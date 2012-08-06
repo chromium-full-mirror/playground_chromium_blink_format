@@ -49,6 +49,7 @@ struct PluginProcessCreationParameters {
                      PluginProcessCreationParameters&);
 
   String pluginPath;
+  bool supportsAsynchronousPluginInitialization;
 
 #if PLATFORM(MAC)
   String parentProcessName;

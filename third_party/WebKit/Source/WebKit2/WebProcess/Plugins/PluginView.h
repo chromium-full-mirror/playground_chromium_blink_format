@@ -93,7 +93,6 @@ class PluginView : public WebCore::PluginViewBase,
   virtual ~PluginView();
 
   void initializePlugin();
-  void destroyPlugin();
 
   void viewGeometryDidChange();
   void viewVisibilityDidChange();
@@ -189,6 +188,9 @@ class PluginView : public WebCore::PluginViewBase,
                                      String& username,
                                      String& password);
   virtual bool isPrivateBrowsingEnabled();
+  virtual bool asynchronousPluginInitializationEnabled() const;
+  virtual bool asynchronousPluginInitializationEnabledForAllPlugins() const;
+  virtual bool artificialPluginInitializationDelayEnabled() const;
   virtual void protectPluginFromDestruction();
   virtual void unprotectPluginFromDestruction();
 #if PLUGIN_ARCHITECTURE(X11)
@@ -198,6 +200,9 @@ class PluginView : public WebCore::PluginViewBase,
       const WebCore::IntRect& clipRect,
       uint64_t windowID);
 #endif
+
+  virtual void didInitializePlugin();
+  virtual void didFailToInitializePlugin();
 
   // WebFrame::LoadListener
   virtual void didFinishLoad(WebFrame*);
@@ -209,6 +214,7 @@ class PluginView : public WebCore::PluginViewBase,
   Plugin::Parameters m_parameters;
 
   bool m_isInitialized;
+  bool m_isWaitingForSynchronousInitialization;
   bool m_isWaitingUntilMediaCanStart;
   bool m_isBeingDestroyed;
 
