@@ -56,7 +56,7 @@ class RenderRegion : public RenderReplaced {
 
   void setRegionRect(const LayoutRect& rect) { m_regionRect = rect; }
   LayoutRect regionRect() const { return m_regionRect; }
-  LayoutRect regionOverflowRect() const;
+  LayoutRect regionOversetRect() const;
 
   void attachRegion();
   void detachRegion();
@@ -94,7 +94,7 @@ class RenderRegion : public RenderReplaced {
 
   void clearObjectStyleInRegion(const RenderObject*);
 
-  enum RegionState { RegionUndefined, RegionEmpty, RegionFit, RegionOverflow };
+  enum RegionState { RegionUndefined, RegionEmpty, RegionFit, RegionOverset };
 
   RegionState regionState() const {
     return isValid() ? m_regionState : RegionUndefined;
