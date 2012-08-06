@@ -490,7 +490,7 @@ LayoutUnit RenderFlowThread::regionRemainingLogicalHeightForLine(
     LayoutUnit regionHeight = isHorizontalWritingMode()
                                   ? region->regionRect().height()
                                   : region->regionRect().width();
-    remainingHeight = layoutMod(remainingHeight, regionHeight);
+    remainingHeight = intMod(remainingHeight, regionHeight);
   }
   return remainingHeight;
 }
