@@ -132,7 +132,7 @@ class ParserArenaRefCounted : public RefCounted<ParserArenaRefCounted> {
 
 class Node : public ParserArenaFreeable {
  protected:
-  Node(int);
+  Node(const JSTokenLocation&);
 
  public:
   virtual ~Node() {}
@@ -142,13 +142,17 @@ class Node : public ParserArenaFreeable {
 
   int lineNo() const { return m_lineNumber; }
 
+  int columnNo() const { return m_columnNumber; }
+
  protected:
   int m_lineNumber;
+  int m_columnNumber;
 };
 
 class ExpressionNode : public Node {
  protected:
-  ExpressionNode(int, ResultType = ResultType::unknownType());
+  ExpressionNode(const JSTokenLocation&,
+                 ResultType = ResultType::unknownType());
 
  public:
   virtual bool isNumber() const { return false; }
@@ -183,12 +187,14 @@ class ExpressionNode : public Node {
 
 class StatementNode : public Node {
  protected:
-  StatementNode(int);
+  StatementNode(const JSTokenLocation&);
 
  public:
   JS_EXPORT_PRIVATE void setLoc(int firstLine, int lastLine);
+  void setLoc(int firstLine, int lastLine, int column);
   int firstLine() const { return lineNo(); }
   int lastLine() const { return m_lastLine; }
+  int column() const { return columnNo(); }
 
   virtual bool isEmptyStatement() const { return false; }
   virtual bool isReturnNode() const { return false; }
@@ -202,7 +208,7 @@ class StatementNode : public Node {
 
 class NullNode : public ExpressionNode {
  public:
-  NullNode(int);
+  NullNode(const JSTokenLocation&);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -212,7 +218,7 @@ class NullNode : public ExpressionNode {
 
 class BooleanNode : public ExpressionNode {
  public:
-  BooleanNode(int, bool value);
+  BooleanNode(const JSTokenLocation&, bool value);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -224,7 +230,7 @@ class BooleanNode : public ExpressionNode {
 
 class NumberNode : public ExpressionNode {
  public:
-  NumberNode(int, double value);
+  NumberNode(const JSTokenLocation&, double value);
 
   double value() const { return m_value; }
   void setValue(double value) { m_value = value; }
@@ -240,7 +246,7 @@ class NumberNode : public ExpressionNode {
 
 class StringNode : public ExpressionNode {
  public:
-  StringNode(int, const Identifier&);
+  StringNode(const JSTokenLocation&, const Identifier&);
 
   const Identifier& value() { return m_value; }
 
@@ -346,7 +352,9 @@ class ThrowablePrefixedSubExpressionData : public ThrowableExpressionData {
 
 class RegExpNode : public ExpressionNode, public ThrowableExpressionData {
  public:
-  RegExpNode(int, const Identifier& pattern, const Identifier& flags);
+  RegExpNode(const JSTokenLocation&,
+             const Identifier& pattern,
+             const Identifier& flags);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -357,7 +365,7 @@ class RegExpNode : public ExpressionNode, public ThrowableExpressionData {
 
 class ThisNode : public ExpressionNode {
  public:
-  ThisNode(int);
+  ThisNode(const JSTokenLocation&);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -365,7 +373,7 @@ class ThisNode : public ExpressionNode {
 
 class ResolveNode : public ExpressionNode {
  public:
-  ResolveNode(int, const Identifier&, int startOffset);
+  ResolveNode(const JSTokenLocation&, const Identifier&, int startOffset);
 
   const Identifier& identifier() const { return m_ident; }
 
@@ -397,11 +405,11 @@ class ElementNode : public ParserArenaFreeable {
 
 class ArrayNode : public ExpressionNode {
  public:
-  ArrayNode(int, int elision);
-  ArrayNode(int, ElementNode*);
-  ArrayNode(int, int elision, ElementNode*);
+  ArrayNode(const JSTokenLocation&, int elision);
+  ArrayNode(const JSTokenLocation&, ElementNode*);
+  ArrayNode(const JSTokenLocation&, int elision, ElementNode*);
 
-  ArgumentListNode* toArgumentList(JSGlobalData*, int) const;
+  ArgumentListNode* toArgumentList(JSGlobalData*, int, int) const;
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -432,8 +440,8 @@ class PropertyNode : public ParserArenaFreeable {
 
 class PropertyListNode : public Node {
  public:
-  PropertyListNode(int, PropertyNode*);
-  PropertyListNode(int, PropertyNode*, PropertyListNode*);
+  PropertyListNode(const JSTokenLocation&, PropertyNode*);
+  PropertyListNode(const JSTokenLocation&, PropertyNode*, PropertyListNode*);
 
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
 
@@ -444,8 +452,8 @@ class PropertyListNode : public Node {
 
 class ObjectLiteralNode : public ExpressionNode {
  public:
-  ObjectLiteralNode(int);
-  ObjectLiteralNode(int, PropertyListNode*);
+  ObjectLiteralNode(const JSTokenLocation&);
+  ObjectLiteralNode(const JSTokenLocation&, PropertyListNode*);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -456,7 +464,7 @@ class ObjectLiteralNode : public ExpressionNode {
 class BracketAccessorNode : public ExpressionNode,
                             public ThrowableExpressionData {
  public:
-  BracketAccessorNode(int,
+  BracketAccessorNode(const JSTokenLocation&,
                       ExpressionNode* base,
                       ExpressionNode* subscript,
                       bool subscriptHasAssignments);
@@ -477,7 +485,9 @@ class BracketAccessorNode : public ExpressionNode,
 
 class DotAccessorNode : public ExpressionNode, public ThrowableExpressionData {
  public:
-  DotAccessorNode(int, ExpressionNode* base, const Identifier&);
+  DotAccessorNode(const JSTokenLocation&,
+                  ExpressionNode* base,
+                  const Identifier&);
 
   ExpressionNode* base() const { return m_base; }
   const Identifier& identifier() const { return m_ident; }
@@ -494,8 +504,8 @@ class DotAccessorNode : public ExpressionNode, public ThrowableExpressionData {
 
 class ArgumentListNode : public Node {
  public:
-  ArgumentListNode(int, ExpressionNode*);
-  ArgumentListNode(int, ArgumentListNode*, ExpressionNode*);
+  ArgumentListNode(const JSTokenLocation&, ExpressionNode*);
+  ArgumentListNode(const JSTokenLocation&, ArgumentListNode*, ExpressionNode*);
 
   ArgumentListNode* m_next;
   ExpressionNode* m_expr;
@@ -514,8 +524,8 @@ class ArgumentsNode : public ParserArenaFreeable {
 
 class NewExprNode : public ExpressionNode, public ThrowableExpressionData {
  public:
-  NewExprNode(int, ExpressionNode*);
-  NewExprNode(int, ExpressionNode*, ArgumentsNode*);
+  NewExprNode(const JSTokenLocation&, ExpressionNode*);
+  NewExprNode(const JSTokenLocation&, ExpressionNode*, ArgumentsNode*);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -527,7 +537,7 @@ class NewExprNode : public ExpressionNode, public ThrowableExpressionData {
 class EvalFunctionCallNode : public ExpressionNode,
                              public ThrowableExpressionData {
  public:
-  EvalFunctionCallNode(int,
+  EvalFunctionCallNode(const JSTokenLocation&,
                        ArgumentsNode*,
                        unsigned divot,
                        unsigned startOffset,
@@ -542,7 +552,7 @@ class EvalFunctionCallNode : public ExpressionNode,
 class FunctionCallValueNode : public ExpressionNode,
                               public ThrowableExpressionData {
  public:
-  FunctionCallValueNode(int,
+  FunctionCallValueNode(const JSTokenLocation&,
                         ExpressionNode*,
                         ArgumentsNode*,
                         unsigned divot,
@@ -559,7 +569,7 @@ class FunctionCallValueNode : public ExpressionNode,
 class FunctionCallResolveNode : public ExpressionNode,
                                 public ThrowableExpressionData {
  public:
-  FunctionCallResolveNode(int,
+  FunctionCallResolveNode(const JSTokenLocation&,
                           const Identifier&,
                           ArgumentsNode*,
                           unsigned divot,
@@ -576,7 +586,7 @@ class FunctionCallResolveNode : public ExpressionNode,
 class FunctionCallBracketNode : public ExpressionNode,
                                 public ThrowableSubExpressionData {
  public:
-  FunctionCallBracketNode(int,
+  FunctionCallBracketNode(const JSTokenLocation&,
                           ExpressionNode* base,
                           ExpressionNode* subscript,
                           ArgumentsNode*,
@@ -595,7 +605,7 @@ class FunctionCallBracketNode : public ExpressionNode,
 class FunctionCallDotNode : public ExpressionNode,
                             public ThrowableSubExpressionData {
  public:
-  FunctionCallDotNode(int,
+  FunctionCallDotNode(const JSTokenLocation&,
                       ExpressionNode* base,
                       const Identifier&,
                       ArgumentsNode*,
@@ -614,7 +624,7 @@ class FunctionCallDotNode : public ExpressionNode,
 
 class CallFunctionCallDotNode : public FunctionCallDotNode {
  public:
-  CallFunctionCallDotNode(int,
+  CallFunctionCallDotNode(const JSTokenLocation&,
                           ExpressionNode* base,
                           const Identifier&,
                           ArgumentsNode*,
@@ -628,7 +638,7 @@ class CallFunctionCallDotNode : public FunctionCallDotNode {
 
 class ApplyFunctionCallDotNode : public FunctionCallDotNode {
  public:
-  ApplyFunctionCallDotNode(int,
+  ApplyFunctionCallDotNode(const JSTokenLocation&,
                            ExpressionNode* base,
                            const Identifier&,
                            ArgumentsNode*,
@@ -643,7 +653,7 @@ class ApplyFunctionCallDotNode : public FunctionCallDotNode {
 class PrePostResolveNode : public ExpressionNode,
                            public ThrowableExpressionData {
  public:
-  PrePostResolveNode(int,
+  PrePostResolveNode(const JSTokenLocation&,
                      const Identifier&,
                      unsigned divot,
                      unsigned startOffset,
@@ -655,7 +665,7 @@ class PrePostResolveNode : public ExpressionNode,
 
 class PostfixResolveNode : public PrePostResolveNode {
  public:
-  PostfixResolveNode(int,
+  PostfixResolveNode(const JSTokenLocation&,
                      const Identifier&,
                      Operator,
                      unsigned divot,
@@ -671,7 +681,7 @@ class PostfixResolveNode : public PrePostResolveNode {
 class PostfixBracketNode : public ExpressionNode,
                            public ThrowableSubExpressionData {
  public:
-  PostfixBracketNode(int,
+  PostfixBracketNode(const JSTokenLocation&,
                      ExpressionNode* base,
                      ExpressionNode* subscript,
                      Operator,
@@ -690,7 +700,7 @@ class PostfixBracketNode : public ExpressionNode,
 class PostfixDotNode : public ExpressionNode,
                        public ThrowableSubExpressionData {
  public:
-  PostfixDotNode(int,
+  PostfixDotNode(const JSTokenLocation&,
                  ExpressionNode* base,
                  const Identifier&,
                  Operator,
@@ -709,7 +719,7 @@ class PostfixDotNode : public ExpressionNode,
 class PostfixErrorNode : public ExpressionNode,
                          public ThrowableSubExpressionData {
  public:
-  PostfixErrorNode(int,
+  PostfixErrorNode(const JSTokenLocation&,
                    Operator,
                    unsigned divot,
                    unsigned startOffset,
@@ -724,7 +734,7 @@ class PostfixErrorNode : public ExpressionNode,
 class DeleteResolveNode : public ExpressionNode,
                           public ThrowableExpressionData {
  public:
-  DeleteResolveNode(int,
+  DeleteResolveNode(const JSTokenLocation&,
                     const Identifier&,
                     unsigned divot,
                     unsigned startOffset,
@@ -739,7 +749,7 @@ class DeleteResolveNode : public ExpressionNode,
 class DeleteBracketNode : public ExpressionNode,
                           public ThrowableExpressionData {
  public:
-  DeleteBracketNode(int,
+  DeleteBracketNode(const JSTokenLocation&,
                     ExpressionNode* base,
                     ExpressionNode* subscript,
                     unsigned divot,
@@ -755,7 +765,7 @@ class DeleteBracketNode : public ExpressionNode,
 
 class DeleteDotNode : public ExpressionNode, public ThrowableExpressionData {
  public:
-  DeleteDotNode(int,
+  DeleteDotNode(const JSTokenLocation&,
                 ExpressionNode* base,
                 const Identifier&,
                 unsigned divot,
@@ -771,7 +781,7 @@ class DeleteDotNode : public ExpressionNode, public ThrowableExpressionData {
 
 class DeleteValueNode : public ExpressionNode {
  public:
-  DeleteValueNode(int, ExpressionNode*);
+  DeleteValueNode(const JSTokenLocation&, ExpressionNode*);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -781,7 +791,7 @@ class DeleteValueNode : public ExpressionNode {
 
 class VoidNode : public ExpressionNode {
  public:
-  VoidNode(int, ExpressionNode*);
+  VoidNode(const JSTokenLocation&, ExpressionNode*);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -791,7 +801,7 @@ class VoidNode : public ExpressionNode {
 
 class TypeOfResolveNode : public ExpressionNode {
  public:
-  TypeOfResolveNode(int, const Identifier&);
+  TypeOfResolveNode(const JSTokenLocation&, const Identifier&);
 
   const Identifier& identifier() const { return m_ident; }
 
@@ -803,7 +813,7 @@ class TypeOfResolveNode : public ExpressionNode {
 
 class TypeOfValueNode : public ExpressionNode {
  public:
-  TypeOfValueNode(int, ExpressionNode*);
+  TypeOfValueNode(const JSTokenLocation&, ExpressionNode*);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -813,7 +823,7 @@ class TypeOfValueNode : public ExpressionNode {
 
 class PrefixResolveNode : public PrePostResolveNode {
  public:
-  PrefixResolveNode(int,
+  PrefixResolveNode(const JSTokenLocation&,
                     const Identifier&,
                     Operator,
                     unsigned divot,
@@ -829,7 +839,7 @@ class PrefixResolveNode : public PrePostResolveNode {
 class PrefixBracketNode : public ExpressionNode,
                           public ThrowablePrefixedSubExpressionData {
  public:
-  PrefixBracketNode(int,
+  PrefixBracketNode(const JSTokenLocation&,
                     ExpressionNode* base,
                     ExpressionNode* subscript,
                     Operator,
@@ -848,7 +858,7 @@ class PrefixBracketNode : public ExpressionNode,
 class PrefixDotNode : public ExpressionNode,
                       public ThrowablePrefixedSubExpressionData {
  public:
-  PrefixDotNode(int,
+  PrefixDotNode(const JSTokenLocation&,
                 ExpressionNode* base,
                 const Identifier&,
                 Operator,
@@ -866,7 +876,7 @@ class PrefixDotNode : public ExpressionNode,
 
 class PrefixErrorNode : public ExpressionNode, public ThrowableExpressionData {
  public:
-  PrefixErrorNode(int,
+  PrefixErrorNode(const JSTokenLocation&,
                   Operator,
                   unsigned divot,
                   unsigned startOffset,
@@ -880,7 +890,7 @@ class PrefixErrorNode : public ExpressionNode, public ThrowableExpressionData {
 
 class UnaryOpNode : public ExpressionNode {
  public:
-  UnaryOpNode(int, ResultType, ExpressionNode*, OpcodeID);
+  UnaryOpNode(const JSTokenLocation&, ResultType, ExpressionNode*, OpcodeID);
 
  protected:
   ExpressionNode* expr() { return m_expr; }
@@ -897,7 +907,7 @@ class UnaryOpNode : public ExpressionNode {
 
 class UnaryPlusNode : public UnaryOpNode {
  public:
-  UnaryPlusNode(int, ExpressionNode*);
+  UnaryPlusNode(const JSTokenLocation&, ExpressionNode*);
 
  private:
   virtual ExpressionNode* stripUnaryPlus() { return expr(); }
@@ -905,12 +915,12 @@ class UnaryPlusNode : public UnaryOpNode {
 
 class NegateNode : public UnaryOpNode {
  public:
-  NegateNode(int, ExpressionNode*);
+  NegateNode(const JSTokenLocation&, ExpressionNode*);
 };
 
 class BitwiseNotNode : public ExpressionNode {
  public:
-  BitwiseNotNode(int, ExpressionNode*);
+  BitwiseNotNode(const JSTokenLocation&, ExpressionNode*);
 
  protected:
   ExpressionNode* expr() { return m_expr; }
@@ -924,7 +934,7 @@ class BitwiseNotNode : public ExpressionNode {
 
 class LogicalNotNode : public UnaryOpNode {
  public:
-  LogicalNotNode(int, ExpressionNode*);
+  LogicalNotNode(const JSTokenLocation&, ExpressionNode*);
 
  private:
   void emitBytecodeInConditionContext(BytecodeGenerator&,
@@ -938,12 +948,12 @@ class LogicalNotNode : public UnaryOpNode {
 
 class BinaryOpNode : public ExpressionNode {
  public:
-  BinaryOpNode(int,
+  BinaryOpNode(const JSTokenLocation&,
                ExpressionNode* expr1,
                ExpressionNode* expr2,
                OpcodeID,
                bool rightHasAssignments);
-  BinaryOpNode(int,
+  BinaryOpNode(const JSTokenLocation&,
                ResultType,
                ExpressionNode* expr1,
                ExpressionNode* expr2,
@@ -977,7 +987,7 @@ class BinaryOpNode : public ExpressionNode {
 
 class MultNode : public BinaryOpNode {
  public:
-  MultNode(int,
+  MultNode(const JSTokenLocation&,
            ExpressionNode* expr1,
            ExpressionNode* expr2,
            bool rightHasAssignments);
@@ -985,7 +995,7 @@ class MultNode : public BinaryOpNode {
 
 class DivNode : public BinaryOpNode {
  public:
-  DivNode(int,
+  DivNode(const JSTokenLocation&,
           ExpressionNode* expr1,
           ExpressionNode* expr2,
           bool rightHasAssignments);
@@ -993,7 +1003,7 @@ class DivNode : public BinaryOpNode {
 
 class ModNode : public BinaryOpNode {
  public:
-  ModNode(int,
+  ModNode(const JSTokenLocation&,
           ExpressionNode* expr1,
           ExpressionNode* expr2,
           bool rightHasAssignments);
@@ -1001,7 +1011,7 @@ class ModNode : public BinaryOpNode {
 
 class AddNode : public BinaryOpNode {
  public:
-  AddNode(int,
+  AddNode(const JSTokenLocation&,
           ExpressionNode* expr1,
           ExpressionNode* expr2,
           bool rightHasAssignments);
@@ -1011,7 +1021,7 @@ class AddNode : public BinaryOpNode {
 
 class SubNode : public BinaryOpNode {
  public:
-  SubNode(int,
+  SubNode(const JSTokenLocation&,
           ExpressionNode* expr1,
           ExpressionNode* expr2,
           bool rightHasAssignments);
@@ -1021,7 +1031,7 @@ class SubNode : public BinaryOpNode {
 
 class LeftShiftNode : public BinaryOpNode {
  public:
-  LeftShiftNode(int,
+  LeftShiftNode(const JSTokenLocation&,
                 ExpressionNode* expr1,
                 ExpressionNode* expr2,
                 bool rightHasAssignments);
@@ -1029,7 +1039,7 @@ class LeftShiftNode : public BinaryOpNode {
 
 class RightShiftNode : public BinaryOpNode {
  public:
-  RightShiftNode(int,
+  RightShiftNode(const JSTokenLocation&,
                  ExpressionNode* expr1,
                  ExpressionNode* expr2,
                  bool rightHasAssignments);
@@ -1037,7 +1047,7 @@ class RightShiftNode : public BinaryOpNode {
 
 class UnsignedRightShiftNode : public BinaryOpNode {
  public:
-  UnsignedRightShiftNode(int,
+  UnsignedRightShiftNode(const JSTokenLocation&,
                          ExpressionNode* expr1,
                          ExpressionNode* expr2,
                          bool rightHasAssignments);
@@ -1045,7 +1055,7 @@ class UnsignedRightShiftNode : public BinaryOpNode {
 
 class LessNode : public BinaryOpNode {
  public:
-  LessNode(int,
+  LessNode(const JSTokenLocation&,
            ExpressionNode* expr1,
            ExpressionNode* expr2,
            bool rightHasAssignments);
@@ -1053,7 +1063,7 @@ class LessNode : public BinaryOpNode {
 
 class GreaterNode : public BinaryOpNode {
  public:
-  GreaterNode(int,
+  GreaterNode(const JSTokenLocation&,
               ExpressionNode* expr1,
               ExpressionNode* expr2,
               bool rightHasAssignments);
@@ -1061,7 +1071,7 @@ class GreaterNode : public BinaryOpNode {
 
 class LessEqNode : public BinaryOpNode {
  public:
-  LessEqNode(int,
+  LessEqNode(const JSTokenLocation&,
              ExpressionNode* expr1,
              ExpressionNode* expr2,
              bool rightHasAssignments);
@@ -1069,7 +1079,7 @@ class LessEqNode : public BinaryOpNode {
 
 class GreaterEqNode : public BinaryOpNode {
  public:
-  GreaterEqNode(int,
+  GreaterEqNode(const JSTokenLocation&,
                 ExpressionNode* expr1,
                 ExpressionNode* expr2,
                 bool rightHasAssignments);
@@ -1078,13 +1088,13 @@ class GreaterEqNode : public BinaryOpNode {
 class ThrowableBinaryOpNode : public BinaryOpNode,
                               public ThrowableExpressionData {
  public:
-  ThrowableBinaryOpNode(int,
+  ThrowableBinaryOpNode(const JSTokenLocation&,
                         ResultType,
                         ExpressionNode* expr1,
                         ExpressionNode* expr2,
                         OpcodeID,
                         bool rightHasAssignments);
-  ThrowableBinaryOpNode(int,
+  ThrowableBinaryOpNode(const JSTokenLocation&,
                         ExpressionNode* expr1,
                         ExpressionNode* expr2,
                         OpcodeID,
@@ -1096,7 +1106,7 @@ class ThrowableBinaryOpNode : public BinaryOpNode,
 
 class InstanceOfNode : public ThrowableBinaryOpNode {
  public:
-  InstanceOfNode(int,
+  InstanceOfNode(const JSTokenLocation&,
                  ExpressionNode* expr1,
                  ExpressionNode* expr2,
                  bool rightHasAssignments);
@@ -1107,7 +1117,7 @@ class InstanceOfNode : public ThrowableBinaryOpNode {
 
 class InNode : public ThrowableBinaryOpNode {
  public:
-  InNode(int,
+  InNode(const JSTokenLocation&,
          ExpressionNode* expr1,
          ExpressionNode* expr2,
          bool rightHasAssignments);
@@ -1115,7 +1125,7 @@ class InNode : public ThrowableBinaryOpNode {
 
 class EqualNode : public BinaryOpNode {
  public:
-  EqualNode(int,
+  EqualNode(const JSTokenLocation&,
             ExpressionNode* expr1,
             ExpressionNode* expr2,
             bool rightHasAssignments);
@@ -1126,7 +1136,7 @@ class EqualNode : public BinaryOpNode {
 
 class NotEqualNode : public BinaryOpNode {
  public:
-  NotEqualNode(int,
+  NotEqualNode(const JSTokenLocation&,
                ExpressionNode* expr1,
                ExpressionNode* expr2,
                bool rightHasAssignments);
@@ -1134,7 +1144,7 @@ class NotEqualNode : public BinaryOpNode {
 
 class StrictEqualNode : public BinaryOpNode {
  public:
-  StrictEqualNode(int,
+  StrictEqualNode(const JSTokenLocation&,
                   ExpressionNode* expr1,
                   ExpressionNode* expr2,
                   bool rightHasAssignments);
@@ -1145,7 +1155,7 @@ class StrictEqualNode : public BinaryOpNode {
 
 class NotStrictEqualNode : public BinaryOpNode {
  public:
-  NotStrictEqualNode(int,
+  NotStrictEqualNode(const JSTokenLocation&,
                      ExpressionNode* expr1,
                      ExpressionNode* expr2,
                      bool rightHasAssignments);
@@ -1153,7 +1163,7 @@ class NotStrictEqualNode : public BinaryOpNode {
 
 class BitAndNode : public BinaryOpNode {
  public:
-  BitAndNode(int,
+  BitAndNode(const JSTokenLocation&,
              ExpressionNode* expr1,
              ExpressionNode* expr2,
              bool rightHasAssignments);
@@ -1161,7 +1171,7 @@ class BitAndNode : public BinaryOpNode {
 
 class BitOrNode : public BinaryOpNode {
  public:
-  BitOrNode(int,
+  BitOrNode(const JSTokenLocation&,
             ExpressionNode* expr1,
             ExpressionNode* expr2,
             bool rightHasAssignments);
@@ -1169,7 +1179,7 @@ class BitOrNode : public BinaryOpNode {
 
 class BitXOrNode : public BinaryOpNode {
  public:
-  BitXOrNode(int,
+  BitXOrNode(const JSTokenLocation&,
              ExpressionNode* expr1,
              ExpressionNode* expr2,
              bool rightHasAssignments);
@@ -1178,7 +1188,7 @@ class BitXOrNode : public BinaryOpNode {
 // m_expr1 && m_expr2, m_expr1 || m_expr2
 class LogicalOpNode : public ExpressionNode {
  public:
-  LogicalOpNode(int,
+  LogicalOpNode(const JSTokenLocation&,
                 ExpressionNode* expr1,
                 ExpressionNode* expr2,
                 LogicalOperator);
@@ -1199,7 +1209,7 @@ class LogicalOpNode : public ExpressionNode {
 // The ternary operator, "m_logical ? m_expr1 : m_expr2"
 class ConditionalNode : public ExpressionNode {
  public:
-  ConditionalNode(int,
+  ConditionalNode(const JSTokenLocation&,
                   ExpressionNode* logical,
                   ExpressionNode* expr1,
                   ExpressionNode* expr2);
@@ -1215,7 +1225,7 @@ class ConditionalNode : public ExpressionNode {
 class ReadModifyResolveNode : public ExpressionNode,
                               public ThrowableExpressionData {
  public:
-  ReadModifyResolveNode(int,
+  ReadModifyResolveNode(const JSTokenLocation&,
                         const Identifier&,
                         Operator,
                         ExpressionNode* right,
@@ -1236,7 +1246,9 @@ class ReadModifyResolveNode : public ExpressionNode,
 class AssignResolveNode : public ExpressionNode,
                           public ThrowableExpressionData {
  public:
-  AssignResolveNode(int, const Identifier&, ExpressionNode* right);
+  AssignResolveNode(const JSTokenLocation&,
+                    const Identifier&,
+                    ExpressionNode* right);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -1248,7 +1260,7 @@ class AssignResolveNode : public ExpressionNode,
 class ReadModifyBracketNode : public ExpressionNode,
                               public ThrowableSubExpressionData {
  public:
-  ReadModifyBracketNode(int,
+  ReadModifyBracketNode(const JSTokenLocation&,
                         ExpressionNode* base,
                         ExpressionNode* subscript,
                         Operator,
@@ -1273,7 +1285,7 @@ class ReadModifyBracketNode : public ExpressionNode,
 class AssignBracketNode : public ExpressionNode,
                           public ThrowableExpressionData {
  public:
-  AssignBracketNode(int,
+  AssignBracketNode(const JSTokenLocation&,
                     ExpressionNode* base,
                     ExpressionNode* subscript,
                     ExpressionNode* right,
@@ -1295,7 +1307,7 @@ class AssignBracketNode : public ExpressionNode,
 
 class AssignDotNode : public ExpressionNode, public ThrowableExpressionData {
  public:
-  AssignDotNode(int,
+  AssignDotNode(const JSTokenLocation&,
                 ExpressionNode* base,
                 const Identifier&,
                 ExpressionNode* right,
@@ -1316,7 +1328,7 @@ class AssignDotNode : public ExpressionNode, public ThrowableExpressionData {
 class ReadModifyDotNode : public ExpressionNode,
                           public ThrowableSubExpressionData {
  public:
-  ReadModifyDotNode(int,
+  ReadModifyDotNode(const JSTokenLocation&,
                     ExpressionNode* base,
                     const Identifier&,
                     Operator,
@@ -1338,7 +1350,7 @@ class ReadModifyDotNode : public ExpressionNode,
 
 class AssignErrorNode : public ExpressionNode, public ThrowableExpressionData {
  public:
-  AssignErrorNode(int,
+  AssignErrorNode(const JSTokenLocation&,
                   unsigned divot,
                   unsigned startOffset,
                   unsigned endOffset);
@@ -1351,7 +1363,9 @@ typedef Vector<ExpressionNode*, 8> ExpressionVector;
 
 class CommaNode : public ExpressionNode, public ParserArenaDeletable {
  public:
-  CommaNode(int, ExpressionNode* expr1, ExpressionNode* expr2);
+  CommaNode(const JSTokenLocation&,
+            ExpressionNode* expr1,
+            ExpressionNode* expr2);
 
   using ParserArenaDeletable::operator new;
 
@@ -1366,7 +1380,7 @@ class CommaNode : public ExpressionNode, public ParserArenaDeletable {
 
 class ConstDeclNode : public ExpressionNode {
  public:
-  ConstDeclNode(int, const Identifier&, ExpressionNode*);
+  ConstDeclNode(const JSTokenLocation&, const Identifier&, ExpressionNode*);
 
   bool hasInitializer() const { return m_init; }
   const Identifier& ident() { return m_ident; }
@@ -1386,7 +1400,7 @@ class ConstDeclNode : public ExpressionNode {
 
 class ConstStatementNode : public StatementNode {
  public:
-  ConstStatementNode(int, ConstDeclNode* next);
+  ConstStatementNode(const JSTokenLocation&, ConstDeclNode* next);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -1411,7 +1425,7 @@ class SourceElements : public ParserArenaDeletable {
 
 class BlockNode : public StatementNode {
  public:
-  BlockNode(int, SourceElements* = 0);
+  BlockNode(const JSTokenLocation&, SourceElements* = 0);
 
   StatementNode* singleStatement() const;
   StatementNode* lastStatement() const;
@@ -1426,7 +1440,7 @@ class BlockNode : public StatementNode {
 
 class EmptyStatementNode : public StatementNode {
  public:
-  EmptyStatementNode(int);
+  EmptyStatementNode(const JSTokenLocation&);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -1436,7 +1450,7 @@ class EmptyStatementNode : public StatementNode {
 
 class DebuggerStatementNode : public StatementNode {
  public:
-  DebuggerStatementNode(int);
+  DebuggerStatementNode(const JSTokenLocation&);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -1444,7 +1458,7 @@ class DebuggerStatementNode : public StatementNode {
 
 class ExprStatementNode : public StatementNode {
  public:
-  ExprStatementNode(int, ExpressionNode*);
+  ExprStatementNode(const JSTokenLocation&, ExpressionNode*);
 
   ExpressionNode* expr() const { return m_expr; }
 
@@ -1458,7 +1472,7 @@ class ExprStatementNode : public StatementNode {
 
 class VarStatementNode : public StatementNode {
  public:
-  VarStatementNode(int, ExpressionNode*);
+  VarStatementNode(const JSTokenLocation&, ExpressionNode*);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -1468,7 +1482,9 @@ class VarStatementNode : public StatementNode {
 
 class IfNode : public StatementNode {
  public:
-  IfNode(int, ExpressionNode* condition, StatementNode* ifBlock);
+  IfNode(const JSTokenLocation&,
+         ExpressionNode* condition,
+         StatementNode* ifBlock);
 
  protected:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -1479,7 +1495,7 @@ class IfNode : public StatementNode {
 
 class IfElseNode : public IfNode {
  public:
-  IfElseNode(int,
+  IfElseNode(const JSTokenLocation&,
              ExpressionNode* condition,
              StatementNode* ifBlock,
              StatementNode* elseBlock);
@@ -1492,7 +1508,7 @@ class IfElseNode : public IfNode {
 
 class DoWhileNode : public StatementNode {
  public:
-  DoWhileNode(int, StatementNode*, ExpressionNode*);
+  DoWhileNode(const JSTokenLocation&, StatementNode*, ExpressionNode*);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -1503,7 +1519,7 @@ class DoWhileNode : public StatementNode {
 
 class WhileNode : public StatementNode {
  public:
-  WhileNode(int, ExpressionNode*, StatementNode*);
+  WhileNode(const JSTokenLocation&, ExpressionNode*, StatementNode*);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -1514,7 +1530,7 @@ class WhileNode : public StatementNode {
 
 class ForNode : public StatementNode {
  public:
-  ForNode(int,
+  ForNode(const JSTokenLocation&,
           ExpressionNode* expr1,
           ExpressionNode* expr2,
           ExpressionNode* expr3,
@@ -1531,9 +1547,12 @@ class ForNode : public StatementNode {
 
 class ForInNode : public StatementNode, public ThrowableExpressionData {
  public:
-  ForInNode(int, ExpressionNode*, ExpressionNode*, StatementNode*);
+  ForInNode(const JSTokenLocation&,
+            ExpressionNode*,
+            ExpressionNode*,
+            StatementNode*);
   ForInNode(JSGlobalData*,
-            int,
+            const JSTokenLocation&,
             const Identifier&,
             ExpressionNode*,
             ExpressionNode*,
@@ -1554,8 +1573,8 @@ class ForInNode : public StatementNode, public ThrowableExpressionData {
 
 class ContinueNode : public StatementNode, public ThrowableExpressionData {
  public:
-  ContinueNode(JSGlobalData*, int);
-  ContinueNode(int, const Identifier&);
+  ContinueNode(JSGlobalData*, const JSTokenLocation&);
+  ContinueNode(const JSTokenLocation&, const Identifier&);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -1565,8 +1584,8 @@ class ContinueNode : public StatementNode, public ThrowableExpressionData {
 
 class BreakNode : public StatementNode, public ThrowableExpressionData {
  public:
-  BreakNode(JSGlobalData*, int);
-  BreakNode(int, const Identifier&);
+  BreakNode(JSGlobalData*, const JSTokenLocation&);
+  BreakNode(const JSTokenLocation&, const Identifier&);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -1576,7 +1595,7 @@ class BreakNode : public StatementNode, public ThrowableExpressionData {
 
 class ReturnNode : public StatementNode, public ThrowableExpressionData {
  public:
-  ReturnNode(int, ExpressionNode* value);
+  ReturnNode(const JSTokenLocation&, ExpressionNode* value);
 
   ExpressionNode* value() { return m_value; }
 
@@ -1590,7 +1609,7 @@ class ReturnNode : public StatementNode, public ThrowableExpressionData {
 
 class WithNode : public StatementNode {
  public:
-  WithNode(int,
+  WithNode(const JSTokenLocation&,
            ExpressionNode*,
            StatementNode*,
            uint32_t divot,
@@ -1607,7 +1626,7 @@ class WithNode : public StatementNode {
 
 class LabelNode : public StatementNode, public ThrowableExpressionData {
  public:
-  LabelNode(int, const Identifier& name, StatementNode*);
+  LabelNode(const JSTokenLocation&, const Identifier& name, StatementNode*);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -1618,7 +1637,7 @@ class LabelNode : public StatementNode, public ThrowableExpressionData {
 
 class ThrowNode : public StatementNode, public ThrowableExpressionData {
  public:
-  ThrowNode(int, ExpressionNode*);
+  ThrowNode(const JSTokenLocation&, ExpressionNode*);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);
@@ -1628,7 +1647,7 @@ class ThrowNode : public StatementNode, public ThrowableExpressionData {
 
 class TryNode : public StatementNode {
  public:
-  TryNode(int,
+  TryNode(const JSTokenLocation&,
           StatementNode* tryBlock,
           const Identifier& exceptionIdent,
           StatementNode* catchBlock,
@@ -1661,9 +1680,9 @@ class ScopeNode : public StatementNode, public ParserArenaRefCounted {
   typedef DeclarationStacks::VarStack VarStack;
   typedef DeclarationStacks::FunctionStack FunctionStack;
 
-  ScopeNode(JSGlobalData*, int, bool inStrictContext);
+  ScopeNode(JSGlobalData*, const JSTokenLocation&, bool inStrictContext);
   ScopeNode(JSGlobalData*,
-            int,
+            const JSTokenLocation&,
             const SourceCode&,
             SourceElements*,
             VarStack*,
@@ -1741,7 +1760,7 @@ class ProgramNode : public ScopeNode {
  public:
   static const bool isFunctionNode = false;
   static PassRefPtr<ProgramNode> create(JSGlobalData*,
-                                        int,
+                                        const JSTokenLocation&,
                                         SourceElements*,
                                         VarStack*,
                                         FunctionStack*,
@@ -1754,7 +1773,7 @@ class ProgramNode : public ScopeNode {
 
  private:
   ProgramNode(JSGlobalData*,
-              int,
+              const JSTokenLocation&,
               SourceElements*,
               VarStack*,
               FunctionStack*,
@@ -1770,7 +1789,7 @@ class EvalNode : public ScopeNode {
  public:
   static const bool isFunctionNode = false;
   static PassRefPtr<EvalNode> create(JSGlobalData*,
-                                     int,
+                                     const JSTokenLocation&,
                                      SourceElements*,
                                      VarStack*,
                                      FunctionStack*,
@@ -1783,7 +1802,7 @@ class EvalNode : public ScopeNode {
 
  private:
   EvalNode(JSGlobalData*,
-           int,
+           const JSTokenLocation&,
            SourceElements*,
            VarStack*,
            FunctionStack*,
@@ -1811,9 +1830,11 @@ class FunctionParameters : public Vector<Identifier>,
 class FunctionBodyNode : public ScopeNode {
  public:
   static const bool isFunctionNode = true;
-  static FunctionBodyNode* create(JSGlobalData*, int, bool isStrictMode);
+  static FunctionBodyNode* create(JSGlobalData*,
+                                  const JSTokenLocation&,
+                                  bool isStrictMode);
   static PassRefPtr<FunctionBodyNode> create(JSGlobalData*,
-                                             int,
+                                             const JSTokenLocation&,
                                              SourceElements*,
                                              VarStack*,
                                              FunctionStack*,
@@ -1842,9 +1863,9 @@ class FunctionBodyNode : public ScopeNode {
   static const bool scopeIsFunction = true;
 
  private:
-  FunctionBodyNode(JSGlobalData*, int, bool inStrictContext);
+  FunctionBodyNode(JSGlobalData*, const JSTokenLocation&, bool inStrictContext);
   FunctionBodyNode(JSGlobalData*,
-                   int,
+                   const JSTokenLocation&,
                    SourceElements*,
                    VarStack*,
                    FunctionStack*,
@@ -1860,7 +1881,7 @@ class FunctionBodyNode : public ScopeNode {
 
 class FuncExprNode : public ExpressionNode {
  public:
-  FuncExprNode(int,
+  FuncExprNode(const JSTokenLocation&,
                const Identifier&,
                FunctionBodyNode*,
                const SourceCode&,
@@ -1878,7 +1899,7 @@ class FuncExprNode : public ExpressionNode {
 
 class FuncDeclNode : public StatementNode {
  public:
-  FuncDeclNode(int,
+  FuncDeclNode(const JSTokenLocation&,
                const Identifier&,
                FunctionBodyNode*,
                const SourceCode&,
@@ -1940,7 +1961,7 @@ class CaseBlockNode : public ParserArenaFreeable {
 
 class SwitchNode : public StatementNode {
  public:
-  SwitchNode(int, ExpressionNode*, CaseBlockNode*);
+  SwitchNode(const JSTokenLocation&, ExpressionNode*, CaseBlockNode*);
 
  private:
   virtual RegisterID* emitBytecode(BytecodeGenerator&, RegisterID* = 0);

@@ -52,9 +52,16 @@ namespace JSC {
 
 // ------------------------------ StatementNode --------------------------------
 
+void StatementNode::setLoc(int firstLine, int lastLine, int column) {
+  m_lineNumber = firstLine;
+  m_lastLine = lastLine;
+  m_columnNumber = column;
+}
+
 void StatementNode::setLoc(int firstLine, int lastLine) {
   m_lineNumber = firstLine;
   m_lastLine = lastLine;
+  m_columnNumber = 0;
 }
 
 // ------------------------------ SourceElements
@@ -74,16 +81,16 @@ StatementNode* SourceElements::singleStatement() const {
 // ------------------------------ ScopeNode -----------------------------
 
 ScopeNode::ScopeNode(JSGlobalData* globalData,
-                     int lineNumber,
+                     const JSTokenLocation& location,
                      bool inStrictContext)
-    : StatementNode(lineNumber),
+    : StatementNode(location),
       ParserArenaRefCounted(globalData),
       m_features(inStrictContext ? StrictModeFeature : NoFeatures),
       m_numConstants(0),
       m_statements(0) {}
 
 ScopeNode::ScopeNode(JSGlobalData* globalData,
-                     int lineNumber,
+                     const JSTokenLocation& location,
                      const SourceCode& source,
                      SourceElements* children,
                      VarStack* varStack,
@@ -91,7 +98,7 @@ ScopeNode::ScopeNode(JSGlobalData* globalData,
                      IdentifierSet& capturedVariables,
                      CodeFeatures features,
                      int numConstants)
-    : StatementNode(lineNumber),
+    : StatementNode(location),
       ParserArenaRefCounted(globalData),
       m_features(features),
       m_source(source),
@@ -112,7 +119,7 @@ StatementNode* ScopeNode::singleStatement() const {
 // ------------------------------ ProgramNode -----------------------------
 
 inline ProgramNode::ProgramNode(JSGlobalData* globalData,
-                                int lineNumber,
+                                const JSTokenLocation& location,
                                 SourceElements* children,
                                 VarStack* varStack,
                                 FunctionStack* funcStack,
@@ -121,7 +128,7 @@ inline ProgramNode::ProgramNode(JSGlobalData* globalData,
                                 CodeFeatures features,
                                 int numConstants)
     : ScopeNode(globalData,
-                lineNumber,
+                location,
                 source,
                 children,
                 varStack,
@@ -131,7 +138,7 @@ inline ProgramNode::ProgramNode(JSGlobalData* globalData,
                 numConstants) {}
 
 PassRefPtr<ProgramNode> ProgramNode::create(JSGlobalData* globalData,
-                                            int lineNumber,
+                                            const JSTokenLocation& location,
                                             SourceElements* children,
                                             VarStack* varStack,
                                             FunctionStack* funcStack,
@@ -140,7 +147,7 @@ PassRefPtr<ProgramNode> ProgramNode::create(JSGlobalData* globalData,
                                             CodeFeatures features,
                                             int numConstants) {
   RefPtr<ProgramNode> node =
-      new ProgramNode(globalData, lineNumber, children, varStack, funcStack,
+      new ProgramNode(globalData, location, children, varStack, funcStack,
                       capturedVariables, source, features, numConstants);
 
   ASSERT(node->m_arena.last() == node);
@@ -153,7 +160,7 @@ PassRefPtr<ProgramNode> ProgramNode::create(JSGlobalData* globalData,
 // ------------------------------ EvalNode -----------------------------
 
 inline EvalNode::EvalNode(JSGlobalData* globalData,
-                          int lineNumber,
+                          const JSTokenLocation& location,
                           SourceElements* children,
                           VarStack* varStack,
                           FunctionStack* funcStack,
@@ -162,7 +169,7 @@ inline EvalNode::EvalNode(JSGlobalData* globalData,
                           CodeFeatures features,
                           int numConstants)
     : ScopeNode(globalData,
-                lineNumber,
+                location,
                 source,
                 children,
                 varStack,
@@ -172,7 +179,7 @@ inline EvalNode::EvalNode(JSGlobalData* globalData,
                 numConstants) {}
 
 PassRefPtr<EvalNode> EvalNode::create(JSGlobalData* globalData,
-                                      int lineNumber,
+                                      const JSTokenLocation& location,
                                       SourceElements* children,
                                       VarStack* varStack,
                                       FunctionStack* funcStack,
@@ -181,7 +188,7 @@ PassRefPtr<EvalNode> EvalNode::create(JSGlobalData* globalData,
                                       CodeFeatures features,
                                       int numConstants) {
   RefPtr<EvalNode> node =
-      new EvalNode(globalData, lineNumber, children, varStack, funcStack,
+      new EvalNode(globalData, location, children, varStack, funcStack,
                    capturedVariables, source, features, numConstants);
 
   ASSERT(node->m_arena.last() == node);
@@ -200,12 +207,12 @@ FunctionParameters::FunctionParameters(ParameterNode* firstParameter) {
 }
 
 inline FunctionBodyNode::FunctionBodyNode(JSGlobalData* globalData,
-                                          int lineNumber,
+                                          const JSTokenLocation& location,
                                           bool inStrictContext)
-    : ScopeNode(globalData, lineNumber, inStrictContext) {}
+    : ScopeNode(globalData, location, inStrictContext) {}
 
 inline FunctionBodyNode::FunctionBodyNode(JSGlobalData* globalData,
-                                          int lineNumber,
+                                          const JSTokenLocation& location,
                                           SourceElements* children,
                                           VarStack* varStack,
                                           FunctionStack* funcStack,
@@ -214,7 +221,7 @@ inline FunctionBodyNode::FunctionBodyNode(JSGlobalData* globalData,
                                           CodeFeatures features,
                                           int numConstants)
     : ScopeNode(globalData,
-                lineNumber,
+                location,
                 sourceCode,
                 children,
                 varStack,
@@ -238,14 +245,14 @@ void FunctionBodyNode::finishParsing(PassRefPtr<FunctionParameters> parameters,
 }
 
 FunctionBodyNode* FunctionBodyNode::create(JSGlobalData* globalData,
-                                           int lineNumber,
+                                           const JSTokenLocation& location,
                                            bool inStrictContext) {
-  return new FunctionBodyNode(globalData, lineNumber, inStrictContext);
+  return new FunctionBodyNode(globalData, location, inStrictContext);
 }
 
 PassRefPtr<FunctionBodyNode> FunctionBodyNode::create(
     JSGlobalData* globalData,
-    int lineNumber,
+    const JSTokenLocation& location,
     SourceElements* children,
     VarStack* varStack,
     FunctionStack* funcStack,
@@ -254,7 +261,7 @@ PassRefPtr<FunctionBodyNode> FunctionBodyNode::create(
     CodeFeatures features,
     int numConstants) {
   RefPtr<FunctionBodyNode> node = new FunctionBodyNode(
-      globalData, lineNumber, children, varStack, funcStack, capturedVariables,
+      globalData, location, children, varStack, funcStack, capturedVariables,
       sourceCode, features, numConstants);
 
   ASSERT(node->m_arena.last() == node);

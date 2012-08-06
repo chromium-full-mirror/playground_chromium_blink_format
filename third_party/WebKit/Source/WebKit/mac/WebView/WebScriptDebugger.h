@@ -59,26 +59,33 @@ class WebScriptDebugger : public JSC::Debugger {
                             const JSC::UString& errorMsg);
   virtual void callEvent(const JSC::DebuggerCallFrame&,
                          intptr_t sourceID,
-                         int lineNumber);
+                         int lineNumber,
+                         int columnNumber);
   virtual void atStatement(const JSC::DebuggerCallFrame&,
                            intptr_t sourceID,
-                           int lineNumber);
+                           int lineNumber,
+                           int columnNumber);
   virtual void returnEvent(const JSC::DebuggerCallFrame&,
                            intptr_t sourceID,
-                           int lineNumber);
+                           int lineNumber,
+                           int columnNumber);
   virtual void exception(const JSC::DebuggerCallFrame&,
                          intptr_t sourceID,
                          int lineNumber,
+                         int columnNumber,
                          bool hasHandler);
   virtual void willExecuteProgram(const JSC::DebuggerCallFrame&,
                                   intptr_t sourceID,
-                                  int lineno);
+                                  int lineno,
+                                  int columnno);
   virtual void didExecuteProgram(const JSC::DebuggerCallFrame&,
                                  intptr_t sourceID,
-                                 int lineno);
+                                 int lineno,
+                                 int columnno);
   virtual void didReachBreakpoint(const JSC::DebuggerCallFrame&,
                                   intptr_t sourceID,
-                                  int lineno);
+                                  int lineno,
+                                  int columnno);
 
   JSC::JSGlobalObject* globalObject() const { return m_globalObject.get(); }
   WebScriptCallFrame* globalCallFrame() const {

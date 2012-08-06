@@ -2226,7 +2226,8 @@ void BytecodeGenerator::emitPopScope() {
 
 void BytecodeGenerator::emitDebugHook(DebugHookID debugHookID,
                                       int firstLine,
-                                      int lastLine) {
+                                      int lastLine,
+                                      int column) {
 #if ENABLE(DEBUG_WITH_BREAKPOINT)
   if (debugHookID != DidReachBreakpoint)
     return;
@@ -2238,6 +2239,7 @@ void BytecodeGenerator::emitDebugHook(DebugHookID debugHookID,
   instructions().append(debugHookID);
   instructions().append(firstLine);
   instructions().append(lastLine);
+  instructions().append(column);
 }
 
 void BytecodeGenerator::pushFinallyContext(StatementNode* finallyBlock) {

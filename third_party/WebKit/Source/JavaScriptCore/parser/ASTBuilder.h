@@ -105,11 +105,11 @@ class ASTBuilder {
   static const int DontBuildKeywords = 0;
   static const int DontBuildStrings = 0;
 
-  ExpressionNode* makeBinaryNode(int lineNumber,
+  ExpressionNode* makeBinaryNode(const JSTokenLocation&,
                                  int token,
                                  std::pair<ExpressionNode*, BinaryOpInfo>,
                                  std::pair<ExpressionNode*, BinaryOpInfo>);
-  ExpressionNode* makeFunctionCallNode(int lineNumber,
+  ExpressionNode* makeFunctionCallNode(const JSTokenLocation&,
                                        ExpressionNode* func,
                                        ArgumentsNode* args,
                                        int start,
@@ -133,13 +133,13 @@ class ASTBuilder {
     commaNode->append(expr);
   }
 
-  CommaNode* createCommaExpr(int lineNumber,
+  CommaNode* createCommaExpr(const JSTokenLocation& location,
                              ExpressionNode* lhs,
                              ExpressionNode* rhs) {
-    return new (m_globalData) CommaNode(lineNumber, lhs, rhs);
+    return new (m_globalData) CommaNode(location, lhs, rhs);
   }
 
-  ExpressionNode* makeAssignNode(int lineNumber,
+  ExpressionNode* makeAssignNode(const JSTokenLocation&,
                                  ExpressionNode* left,
                                  Operator,
                                  ExpressionNode* right,
@@ -148,137 +148,142 @@ class ASTBuilder {
                                  int start,
                                  int divot,
                                  int end);
-  ExpressionNode* makePrefixNode(int lineNumber,
+  ExpressionNode* makePrefixNode(const JSTokenLocation&,
                                  ExpressionNode*,
                                  Operator,
                                  int start,
                                  int divot,
                                  int end);
-  ExpressionNode* makePostfixNode(int lineNumber,
+  ExpressionNode* makePostfixNode(const JSTokenLocation&,
                                   ExpressionNode*,
                                   Operator,
                                   int start,
                                   int divot,
                                   int end);
-  ExpressionNode* makeTypeOfNode(int lineNumber, ExpressionNode*);
-  ExpressionNode* makeDeleteNode(int lineNumber,
+  ExpressionNode* makeTypeOfNode(const JSTokenLocation&, ExpressionNode*);
+  ExpressionNode* makeDeleteNode(const JSTokenLocation&,
                                  ExpressionNode*,
                                  int start,
                                  int divot,
                                  int end);
-  ExpressionNode* makeNegateNode(int lineNumber, ExpressionNode*);
-  ExpressionNode* makeBitwiseNotNode(int lineNumber, ExpressionNode*);
-  ExpressionNode* makeMultNode(int lineNumber,
+  ExpressionNode* makeNegateNode(const JSTokenLocation&, ExpressionNode*);
+  ExpressionNode* makeBitwiseNotNode(const JSTokenLocation&, ExpressionNode*);
+  ExpressionNode* makeMultNode(const JSTokenLocation&,
                                ExpressionNode* left,
                                ExpressionNode* right,
                                bool rightHasAssignments);
-  ExpressionNode* makeDivNode(int lineNumber,
+  ExpressionNode* makeDivNode(const JSTokenLocation&,
                               ExpressionNode* left,
                               ExpressionNode* right,
                               bool rightHasAssignments);
-  ExpressionNode* makeModNode(int lineNumber,
+  ExpressionNode* makeModNode(const JSTokenLocation&,
                               ExpressionNode* left,
                               ExpressionNode* right,
                               bool rightHasAssignments);
-  ExpressionNode* makeAddNode(int lineNumber,
+  ExpressionNode* makeAddNode(const JSTokenLocation&,
                               ExpressionNode* left,
                               ExpressionNode* right,
                               bool rightHasAssignments);
-  ExpressionNode* makeSubNode(int lineNumber,
+  ExpressionNode* makeSubNode(const JSTokenLocation&,
                               ExpressionNode* left,
                               ExpressionNode* right,
                               bool rightHasAssignments);
-  ExpressionNode* makeBitXOrNode(int lineNumber,
+  ExpressionNode* makeBitXOrNode(const JSTokenLocation&,
                                  ExpressionNode* left,
                                  ExpressionNode* right,
                                  bool rightHasAssignments);
-  ExpressionNode* makeBitAndNode(int lineNumber,
+  ExpressionNode* makeBitAndNode(const JSTokenLocation&,
                                  ExpressionNode* left,
                                  ExpressionNode* right,
                                  bool rightHasAssignments);
-  ExpressionNode* makeBitOrNode(int lineNumber,
+  ExpressionNode* makeBitOrNode(const JSTokenLocation&,
                                 ExpressionNode* left,
                                 ExpressionNode* right,
                                 bool rightHasAssignments);
-  ExpressionNode* makeLeftShiftNode(int lineNumber,
+  ExpressionNode* makeLeftShiftNode(const JSTokenLocation&,
                                     ExpressionNode* left,
                                     ExpressionNode* right,
                                     bool rightHasAssignments);
-  ExpressionNode* makeRightShiftNode(int lineNumber,
+  ExpressionNode* makeRightShiftNode(const JSTokenLocation&,
                                      ExpressionNode* left,
                                      ExpressionNode* right,
                                      bool rightHasAssignments);
-  ExpressionNode* makeURightShiftNode(int lineNumber,
+  ExpressionNode* makeURightShiftNode(const JSTokenLocation&,
                                       ExpressionNode* left,
                                       ExpressionNode* right,
                                       bool rightHasAssignments);
 
-  ExpressionNode* createLogicalNot(int lineNumber, ExpressionNode* expr) {
-    return new (m_globalData) LogicalNotNode(lineNumber, expr);
+  ExpressionNode* createLogicalNot(const JSTokenLocation& location,
+                                   ExpressionNode* expr) {
+    return new (m_globalData) LogicalNotNode(location, expr);
   }
-  ExpressionNode* createUnaryPlus(int lineNumber, ExpressionNode* expr) {
-    return new (m_globalData) UnaryPlusNode(lineNumber, expr);
+  ExpressionNode* createUnaryPlus(const JSTokenLocation& location,
+                                  ExpressionNode* expr) {
+    return new (m_globalData) UnaryPlusNode(location, expr);
   }
-  ExpressionNode* createVoid(int lineNumber, ExpressionNode* expr) {
+  ExpressionNode* createVoid(const JSTokenLocation& location,
+                             ExpressionNode* expr) {
     incConstants();
-    return new (m_globalData) VoidNode(lineNumber, expr);
+    return new (m_globalData) VoidNode(location, expr);
   }
-  ExpressionNode* thisExpr(int lineNumber) {
+  ExpressionNode* thisExpr(const JSTokenLocation& location) {
     usesThis();
-    return new (m_globalData) ThisNode(lineNumber);
+    return new (m_globalData) ThisNode(location);
   }
-  ExpressionNode* createResolve(int lineNumber,
+  ExpressionNode* createResolve(const JSTokenLocation& location,
                                 const Identifier* ident,
                                 int start) {
     if (m_globalData->propertyNames->arguments == *ident)
       usesArguments();
-    return new (m_globalData) ResolveNode(lineNumber, *ident, start);
+    return new (m_globalData) ResolveNode(location, *ident, start);
   }
-  ExpressionNode* createObjectLiteral(int lineNumber) {
-    return new (m_globalData) ObjectLiteralNode(lineNumber);
+  ExpressionNode* createObjectLiteral(const JSTokenLocation& location) {
+    return new (m_globalData) ObjectLiteralNode(location);
   }
-  ExpressionNode* createObjectLiteral(int lineNumber,
+  ExpressionNode* createObjectLiteral(const JSTokenLocation& location,
                                       PropertyListNode* properties) {
-    return new (m_globalData) ObjectLiteralNode(lineNumber, properties);
+    return new (m_globalData) ObjectLiteralNode(location, properties);
   }
 
-  ExpressionNode* createArray(int lineNumber, int elisions) {
+  ExpressionNode* createArray(const JSTokenLocation& location, int elisions) {
     if (elisions)
       incConstants();
-    return new (m_globalData) ArrayNode(lineNumber, elisions);
+    return new (m_globalData) ArrayNode(location, elisions);
   }
 
-  ExpressionNode* createArray(int lineNumber, ElementNode* elems) {
-    return new (m_globalData) ArrayNode(lineNumber, elems);
+  ExpressionNode* createArray(const JSTokenLocation& location,
+                              ElementNode* elems) {
+    return new (m_globalData) ArrayNode(location, elems);
   }
-  ExpressionNode* createArray(int lineNumber,
+  ExpressionNode* createArray(const JSTokenLocation& location,
                               int elisions,
                               ElementNode* elems) {
     if (elisions)
       incConstants();
-    return new (m_globalData) ArrayNode(lineNumber, elisions, elems);
+    return new (m_globalData) ArrayNode(location, elisions, elems);
   }
-  ExpressionNode* createNumberExpr(int lineNumber, double d) {
+  ExpressionNode* createNumberExpr(const JSTokenLocation& location, double d) {
     incConstants();
-    return new (m_globalData) NumberNode(lineNumber, d);
+    return new (m_globalData) NumberNode(location, d);
   }
 
-  ExpressionNode* createString(int lineNumber, const Identifier* string) {
+  ExpressionNode* createString(const JSTokenLocation& location,
+                               const Identifier* string) {
     incConstants();
-    return new (m_globalData) StringNode(lineNumber, *string);
+    return new (m_globalData) StringNode(location, *string);
   }
 
-  ExpressionNode* createBoolean(int lineNumber, bool b) {
+  ExpressionNode* createBoolean(const JSTokenLocation& location, bool b) {
     incConstants();
-    return new (m_globalData) BooleanNode(lineNumber, b);
+    return new (m_globalData) BooleanNode(location, b);
   }
 
-  ExpressionNode* createNull(int lineNumber) {
+  ExpressionNode* createNull(const JSTokenLocation& location) {
     incConstants();
-    return new (m_globalData) NullNode(lineNumber);
+    return new (m_globalData) NullNode(location);
   }
 
-  ExpressionNode* createBracketAccess(int lineNumber,
+  ExpressionNode* createBracketAccess(const JSTokenLocation& location,
                                       ExpressionNode* base,
                                       ExpressionNode* property,
                                       bool propertyHasAssignments,
@@ -286,65 +291,64 @@ class ASTBuilder {
                                       int divot,
                                       int end) {
     BracketAccessorNode* node = new (m_globalData)
-        BracketAccessorNode(lineNumber, base, property, propertyHasAssignments);
+        BracketAccessorNode(location, base, property, propertyHasAssignments);
     setExceptionLocation(node, start, divot, end);
     return node;
   }
 
-  ExpressionNode* createDotAccess(int lineNumber,
+  ExpressionNode* createDotAccess(const JSTokenLocation& location,
                                   ExpressionNode* base,
                                   const Identifier* property,
                                   int start,
                                   int divot,
                                   int end) {
     DotAccessorNode* node =
-        new (m_globalData) DotAccessorNode(lineNumber, base, *property);
+        new (m_globalData) DotAccessorNode(location, base, *property);
     setExceptionLocation(node, start, divot, end);
     return node;
   }
 
-  ExpressionNode* createRegExp(int lineNumber,
+  ExpressionNode* createRegExp(const JSTokenLocation& location,
                                const Identifier& pattern,
                                const Identifier& flags,
                                int start) {
     if (Yarr::checkSyntax(pattern.ustring()))
       return 0;
-    RegExpNode* node =
-        new (m_globalData) RegExpNode(lineNumber, pattern, flags);
+    RegExpNode* node = new (m_globalData) RegExpNode(location, pattern, flags);
     int size = pattern.length() + 2;  // + 2 for the two /'s
     setExceptionLocation(node, start, start + size, start + size);
     return node;
   }
 
-  ExpressionNode* createNewExpr(int lineNumber,
+  ExpressionNode* createNewExpr(const JSTokenLocation& location,
                                 ExpressionNode* expr,
                                 ArgumentsNode* arguments,
                                 int start,
                                 int divot,
                                 int end) {
     NewExprNode* node =
-        new (m_globalData) NewExprNode(lineNumber, expr, arguments);
+        new (m_globalData) NewExprNode(location, expr, arguments);
     setExceptionLocation(node, start, divot, end);
     return node;
   }
 
-  ExpressionNode* createNewExpr(int lineNumber,
+  ExpressionNode* createNewExpr(const JSTokenLocation& location,
                                 ExpressionNode* expr,
                                 int start,
                                 int end) {
-    NewExprNode* node = new (m_globalData) NewExprNode(lineNumber, expr);
+    NewExprNode* node = new (m_globalData) NewExprNode(location, expr);
     setExceptionLocation(node, start, end, end);
     return node;
   }
 
-  ExpressionNode* createConditionalExpr(int lineNumber,
+  ExpressionNode* createConditionalExpr(const JSTokenLocation& location,
                                         ExpressionNode* condition,
                                         ExpressionNode* lhs,
                                         ExpressionNode* rhs) {
-    return new (m_globalData) ConditionalNode(lineNumber, condition, lhs, rhs);
+    return new (m_globalData) ConditionalNode(location, condition, lhs, rhs);
   }
 
-  ExpressionNode* createAssignResolve(int lineNumber,
+  ExpressionNode* createAssignResolve(const JSTokenLocation& location,
                                       const Identifier& ident,
                                       ExpressionNode* rhs,
                                       int start,
@@ -353,12 +357,12 @@ class ASTBuilder {
     if (rhs->isFuncExprNode())
       static_cast<FuncExprNode*>(rhs)->body()->setInferredName(ident);
     AssignResolveNode* node =
-        new (m_globalData) AssignResolveNode(lineNumber, ident, rhs);
+        new (m_globalData) AssignResolveNode(location, ident, rhs);
     setExceptionLocation(node, start, divot, end);
     return node;
   }
 
-  ExpressionNode* createFunctionExpr(int lineNumber,
+  ExpressionNode* createFunctionExpr(const JSTokenLocation& location,
                                      const Identifier* name,
                                      FunctionBodyNode* body,
                                      ParameterNode* parameters,
@@ -367,19 +371,20 @@ class ASTBuilder {
                                      int bodyStartLine,
                                      int bodyEndLine) {
     FuncExprNode* result = new (m_globalData) FuncExprNode(
-        lineNumber, *name, body,
+        location, *name, body,
         m_sourceCode->subExpression(openBracePos, closeBracePos, bodyStartLine),
         parameters);
-    body->setLoc(bodyStartLine, bodyEndLine);
+    body->setLoc(bodyStartLine, bodyEndLine, location.column);
     return result;
   }
 
-  FunctionBodyNode* createFunctionBody(int lineNumber, bool inStrictContext) {
-    return FunctionBodyNode::create(m_globalData, lineNumber, inStrictContext);
+  FunctionBodyNode* createFunctionBody(const JSTokenLocation& location,
+                                       bool inStrictContext) {
+    return FunctionBodyNode::create(m_globalData, location, inStrictContext);
   }
 
   template <bool>
-  PropertyNode* createGetterOrSetterProperty(int lineNumber,
+  PropertyNode* createGetterOrSetterProperty(const JSTokenLocation& location,
                                              PropertyNode::Type type,
                                              const Identifier* name,
                                              ParameterNode* params,
@@ -389,21 +394,21 @@ class ASTBuilder {
                                              int bodyStartLine,
                                              int bodyEndLine) {
     ASSERT(name);
-    body->setLoc(bodyStartLine, bodyEndLine);
+    body->setLoc(bodyStartLine, bodyEndLine, location.column);
     body->setInferredName(*name);
     return new (m_globalData) PropertyNode(
         m_globalData, *name,
-        new (m_globalData) FuncExprNode(
-            lineNumber, m_globalData->propertyNames->nullIdentifier, body,
-            m_sourceCode->subExpression(openBracePos, closeBracePos,
-                                        bodyStartLine),
-            params),
+        new (m_globalData)
+            FuncExprNode(location, m_globalData->propertyNames->nullIdentifier,
+                         body, m_sourceCode->subExpression(
+                                   openBracePos, closeBracePos, bodyStartLine),
+                         params),
         type);
   }
 
   template <bool>
   PropertyNode* createGetterOrSetterProperty(JSGlobalData*,
-                                             int lineNumber,
+                                             const JSTokenLocation& location,
                                              PropertyNode::Type type,
                                              double name,
                                              ParameterNode* params,
@@ -412,14 +417,14 @@ class ASTBuilder {
                                              int closeBracePos,
                                              int bodyStartLine,
                                              int bodyEndLine) {
-    body->setLoc(bodyStartLine, bodyEndLine);
+    body->setLoc(bodyStartLine, bodyEndLine, location.column);
     return new (m_globalData) PropertyNode(
         m_globalData, name,
-        new (m_globalData) FuncExprNode(
-            lineNumber, m_globalData->propertyNames->nullIdentifier, body,
-            m_sourceCode->subExpression(openBracePos, closeBracePos,
-                                        bodyStartLine),
-            params),
+        new (m_globalData)
+            FuncExprNode(location, m_globalData->propertyNames->nullIdentifier,
+                         body, m_sourceCode->subExpression(
+                                   openBracePos, closeBracePos, bodyStartLine),
+                         params),
         type);
   }
 
@@ -429,13 +434,14 @@ class ASTBuilder {
   ArgumentsNode* createArguments(ArgumentListNode* args) {
     return new (m_globalData) ArgumentsNode(args);
   }
-  ArgumentListNode* createArgumentsList(int lineNumber, ExpressionNode* arg) {
-    return new (m_globalData) ArgumentListNode(lineNumber, arg);
+  ArgumentListNode* createArgumentsList(const JSTokenLocation& location,
+                                        ExpressionNode* arg) {
+    return new (m_globalData) ArgumentListNode(location, arg);
   }
-  ArgumentListNode* createArgumentsList(int lineNumber,
+  ArgumentListNode* createArgumentsList(const JSTokenLocation& location,
                                         ArgumentListNode* args,
                                         ExpressionNode* arg) {
-    return new (m_globalData) ArgumentListNode(lineNumber, args, arg);
+    return new (m_globalData) ArgumentListNode(location, args, arg);
   }
 
   template <bool>
@@ -455,13 +461,14 @@ class ASTBuilder {
     return new (m_globalData)
         PropertyNode(m_globalData, propertyName, node, type);
   }
-  PropertyListNode* createPropertyList(int lineNumber, PropertyNode* property) {
-    return new (m_globalData) PropertyListNode(lineNumber, property);
+  PropertyListNode* createPropertyList(const JSTokenLocation& location,
+                                       PropertyNode* property) {
+    return new (m_globalData) PropertyListNode(location, property);
   }
-  PropertyListNode* createPropertyList(int lineNumber,
+  PropertyListNode* createPropertyList(const JSTokenLocation& location,
                                        PropertyNode* property,
                                        PropertyListNode* tail) {
-    return new (m_globalData) PropertyListNode(lineNumber, property, tail);
+    return new (m_globalData) PropertyListNode(location, property, tail);
   }
 
   ElementNode* createElementList(int elisions, ExpressionNode* expr) {
@@ -495,7 +502,7 @@ class ASTBuilder {
 
   void setUsesArguments(FunctionBodyNode* node) { node->setUsesArguments(); }
 
-  StatementNode* createFuncDeclStatement(int lineNumber,
+  StatementNode* createFuncDeclStatement(const JSTokenLocation& location,
                                          const Identifier* name,
                                          FunctionBodyNode* body,
                                          ParameterNode* parameters,
@@ -504,59 +511,58 @@ class ASTBuilder {
                                          int bodyStartLine,
                                          int bodyEndLine) {
     FuncDeclNode* decl = new (m_globalData) FuncDeclNode(
-        lineNumber, *name, body,
+        location, *name, body,
         m_sourceCode->subExpression(openBracePos, closeBracePos, bodyStartLine),
         parameters);
     if (*name == m_globalData->propertyNames->arguments)
       usesArguments();
     m_scope.m_funcDeclarations->data.append(decl->body());
-    body->setLoc(bodyStartLine, bodyEndLine);
+    body->setLoc(bodyStartLine, bodyEndLine, location.column);
     return decl;
   }
 
-  StatementNode* createBlockStatement(int lineNumber,
+  StatementNode* createBlockStatement(const JSTokenLocation& location,
                                       JSC::SourceElements* elements,
                                       int startLine,
                                       int endLine) {
-    BlockNode* block = new (m_globalData) BlockNode(lineNumber, elements);
-    block->setLoc(startLine, endLine);
+    BlockNode* block = new (m_globalData) BlockNode(location, elements);
+    block->setLoc(startLine, endLine, location.column);
     return block;
   }
 
-  StatementNode* createExprStatement(int lineNumber,
+  StatementNode* createExprStatement(const JSTokenLocation& location,
                                      ExpressionNode* expr,
                                      int start,
                                      int end) {
     ExprStatementNode* result =
-        new (m_globalData) ExprStatementNode(lineNumber, expr);
-    result->setLoc(start, end);
+        new (m_globalData) ExprStatementNode(location, expr);
+    result->setLoc(start, end, location.column);
     return result;
   }
 
-  StatementNode* createIfStatement(int lineNumber,
+  StatementNode* createIfStatement(const JSTokenLocation& location,
                                    ExpressionNode* condition,
                                    StatementNode* trueBlock,
                                    int start,
                                    int end) {
-    IfNode* result =
-        new (m_globalData) IfNode(lineNumber, condition, trueBlock);
-    result->setLoc(start, end);
+    IfNode* result = new (m_globalData) IfNode(location, condition, trueBlock);
+    result->setLoc(start, end, location.column);
     return result;
   }
 
-  StatementNode* createIfStatement(int lineNumber,
+  StatementNode* createIfStatement(const JSTokenLocation& location,
                                    ExpressionNode* condition,
                                    StatementNode* trueBlock,
                                    StatementNode* falseBlock,
                                    int start,
                                    int end) {
     IfNode* result = new (m_globalData)
-        IfElseNode(lineNumber, condition, trueBlock, falseBlock);
-    result->setLoc(start, end);
+        IfElseNode(location, condition, trueBlock, falseBlock);
+    result->setLoc(start, end, location.column);
     return result;
   }
 
-  StatementNode* createForLoop(int lineNumber,
+  StatementNode* createForLoop(const JSTokenLocation& location,
                                ExpressionNode* initializer,
                                ExpressionNode* condition,
                                ExpressionNode* iter,
@@ -564,12 +570,12 @@ class ASTBuilder {
                                int start,
                                int end) {
     ForNode* result = new (m_globalData)
-        ForNode(lineNumber, initializer, condition, iter, statements);
+        ForNode(location, initializer, condition, iter, statements);
     result->setLoc(start, end);
     return result;
   }
 
-  StatementNode* createForInLoop(int lineNumber,
+  StatementNode* createForInLoop(const JSTokenLocation& location,
                                  const Identifier* ident,
                                  ExpressionNode* initializer,
                                  ExpressionNode* iter,
@@ -581,15 +587,15 @@ class ASTBuilder {
                                  int initEnd,
                                  int startLine,
                                  int endLine) {
-    ForInNode* result = new (m_globalData) ForInNode(
-        m_globalData, lineNumber, *ident, initializer, iter, statements,
-        initStart, initStart - start, initEnd - initStart);
-    result->setLoc(startLine, endLine);
+    ForInNode* result = new (m_globalData)
+        ForInNode(m_globalData, location, *ident, initializer, iter, statements,
+                  initStart, initStart - start, initEnd - initStart);
+    result->setLoc(startLine, endLine, location.column);
     setExceptionLocation(result, start, divot + 1, end);
     return result;
   }
 
-  StatementNode* createForInLoop(int lineNumber,
+  StatementNode* createForInLoop(const JSTokenLocation& location,
                                  ExpressionNode* lhs,
                                  ExpressionNode* iter,
                                  StatementNode* statements,
@@ -599,89 +605,89 @@ class ASTBuilder {
                                  int start,
                                  int end) {
     ForInNode* result =
-        new (m_globalData) ForInNode(lineNumber, lhs, iter, statements);
-    result->setLoc(start, end);
+        new (m_globalData) ForInNode(location, lhs, iter, statements);
+    result->setLoc(start, end, location.column);
     setExceptionLocation(result, eStart, eDivot, eEnd);
     return result;
   }
 
-  StatementNode* createEmptyStatement(int lineNumber) {
-    return new (m_globalData) EmptyStatementNode(lineNumber);
+  StatementNode* createEmptyStatement(const JSTokenLocation& location) {
+    return new (m_globalData) EmptyStatementNode(location);
   }
 
-  StatementNode* createVarStatement(int lineNumber,
+  StatementNode* createVarStatement(const JSTokenLocation& location,
                                     ExpressionNode* expr,
                                     int start,
                                     int end) {
     StatementNode* result;
     if (!expr)
-      result = new (m_globalData) EmptyStatementNode(lineNumber);
+      result = new (m_globalData) EmptyStatementNode(location);
     else
-      result = new (m_globalData) VarStatementNode(lineNumber, expr);
-    result->setLoc(start, end);
+      result = new (m_globalData) VarStatementNode(location, expr);
+    result->setLoc(start, end, location.column);
     return result;
   }
 
-  StatementNode* createReturnStatement(int lineNumber,
+  StatementNode* createReturnStatement(const JSTokenLocation& location,
                                        ExpressionNode* expression,
                                        int eStart,
                                        int eEnd,
                                        int startLine,
                                        int endLine) {
-    ReturnNode* result = new (m_globalData) ReturnNode(lineNumber, expression);
+    ReturnNode* result = new (m_globalData) ReturnNode(location, expression);
     setExceptionLocation(result, eStart, eEnd, eEnd);
-    result->setLoc(startLine, endLine);
+    result->setLoc(startLine, endLine, location.column);
     return result;
   }
 
-  StatementNode* createBreakStatement(int lineNumber,
+  StatementNode* createBreakStatement(const JSTokenLocation& location,
                                       int eStart,
                                       int eEnd,
                                       int startLine,
                                       int endLine) {
-    BreakNode* result = new (m_globalData) BreakNode(m_globalData, lineNumber);
+    BreakNode* result = new (m_globalData) BreakNode(m_globalData, location);
     setExceptionLocation(result, eStart, eEnd, eEnd);
-    result->setLoc(startLine, endLine);
+    result->setLoc(startLine, endLine, location.column);
     return result;
   }
 
-  StatementNode* createBreakStatement(int lineNumber,
+  StatementNode* createBreakStatement(const JSTokenLocation& location,
                                       const Identifier* ident,
                                       int eStart,
                                       int eEnd,
                                       int startLine,
                                       int endLine) {
-    BreakNode* result = new (m_globalData) BreakNode(lineNumber, *ident);
+    BreakNode* result = new (m_globalData) BreakNode(location, *ident);
     setExceptionLocation(result, eStart, eEnd, eEnd);
-    result->setLoc(startLine, endLine);
+    result->setLoc(startLine, endLine, location.column);
     return result;
   }
 
-  StatementNode* createContinueStatement(int lineNumber,
+  StatementNode* createContinueStatement(const JSTokenLocation& location,
                                          int eStart,
                                          int eEnd,
                                          int startLine,
                                          int endLine) {
     ContinueNode* result =
-        new (m_globalData) ContinueNode(m_globalData, lineNumber);
+        new (m_globalData) ContinueNode(m_globalData, location);
     setExceptionLocation(result, eStart, eEnd, eEnd);
-    result->setLoc(startLine, endLine);
+    result->setLoc(startLine, endLine, location.column);
     return result;
   }
 
-  StatementNode* createContinueStatement(int lineNumber,
+  StatementNode* createContinueStatement(const JSTokenLocation& location,
                                          const Identifier* ident,
                                          int eStart,
                                          int eEnd,
                                          int startLine,
                                          int endLine) {
-    ContinueNode* result = new (m_globalData) ContinueNode(lineNumber, *ident);
+    ContinueNode* result = new (m_globalData) ContinueNode(location, *ident);
     setExceptionLocation(result, eStart, eEnd, eEnd);
-    result->setLoc(startLine, endLine);
+    result->setLoc(startLine, endLine, location.column);
     return result;
   }
 
-  StatementNode* createTryStatement(int lineNumber,
+  StatementNode* createTryStatement(const JSTokenLocation& location,
                                     StatementNode* tryBlock,
                                     const Identifier* ident,
                                     StatementNode* catchBlock,
@@ -689,14 +695,14 @@ class ASTBuilder {
                                     int startLine,
                                     int endLine) {
     TryNode* result = new (m_globalData)
-        TryNode(lineNumber, tryBlock, *ident, catchBlock, finallyBlock);
+        TryNode(location, tryBlock, *ident, catchBlock, finallyBlock);
     if (catchBlock)
       usesCatch();
-    result->setLoc(startLine, endLine);
+    result->setLoc(startLine, endLine, location.column);
     return result;
   }
 
-  StatementNode* createSwitchStatement(int lineNumber,
+  StatementNode* createSwitchStatement(const JSTokenLocation& location,
                                        ExpressionNode* expr,
                                        ClauseListNode* firstClauses,
                                        CaseClauseNode* defaultClause,
@@ -705,45 +711,44 @@ class ASTBuilder {
                                        int endLine) {
     CaseBlockNode* cases = new (m_globalData)
         CaseBlockNode(firstClauses, defaultClause, secondClauses);
-    SwitchNode* result = new (m_globalData) SwitchNode(lineNumber, expr, cases);
-    result->setLoc(startLine, endLine);
+    SwitchNode* result = new (m_globalData) SwitchNode(location, expr, cases);
+    result->setLoc(startLine, endLine, location.column);
     return result;
   }
 
-  StatementNode* createWhileStatement(int lineNumber,
+  StatementNode* createWhileStatement(const JSTokenLocation& location,
                                       ExpressionNode* expr,
                                       StatementNode* statement,
                                       int startLine,
                                       int endLine) {
-    WhileNode* result =
-        new (m_globalData) WhileNode(lineNumber, expr, statement);
-    result->setLoc(startLine, endLine);
+    WhileNode* result = new (m_globalData) WhileNode(location, expr, statement);
+    result->setLoc(startLine, endLine, location.column);
     return result;
   }
 
-  StatementNode* createDoWhileStatement(int lineNumber,
+  StatementNode* createDoWhileStatement(const JSTokenLocation& location,
                                         StatementNode* statement,
                                         ExpressionNode* expr,
                                         int startLine,
                                         int endLine) {
     DoWhileNode* result =
-        new (m_globalData) DoWhileNode(lineNumber, statement, expr);
-    result->setLoc(startLine, endLine);
+        new (m_globalData) DoWhileNode(location, statement, expr);
+    result->setLoc(startLine, endLine, location.column);
     return result;
   }
 
-  StatementNode* createLabelStatement(int lineNumber,
+  StatementNode* createLabelStatement(const JSTokenLocation& location,
                                       const Identifier* ident,
                                       StatementNode* statement,
                                       int start,
                                       int end) {
     LabelNode* result =
-        new (m_globalData) LabelNode(lineNumber, *ident, statement);
+        new (m_globalData) LabelNode(location, *ident, statement);
     setExceptionLocation(result, start, end, end);
     return result;
   }
 
-  StatementNode* createWithStatement(int lineNumber,
+  StatementNode* createWithStatement(const JSTokenLocation& location,
                                      ExpressionNode* expr,
                                      StatementNode* statement,
                                      int start,
@@ -752,46 +757,48 @@ class ASTBuilder {
                                      int endLine) {
     usesWith();
     WithNode* result = new (m_globalData)
-        WithNode(lineNumber, expr, statement, end, end - start);
-    result->setLoc(startLine, endLine);
+        WithNode(location, expr, statement, end, end - start);
+    result->setLoc(startLine, endLine, location.column);
     return result;
   }
 
-  StatementNode* createThrowStatement(int lineNumber,
+  StatementNode* createThrowStatement(const JSTokenLocation& location,
                                       ExpressionNode* expr,
                                       int start,
                                       int end,
                                       int startLine,
                                       int endLine) {
-    ThrowNode* result = new (m_globalData) ThrowNode(lineNumber, expr);
-    result->setLoc(startLine, endLine);
+    ThrowNode* result = new (m_globalData) ThrowNode(location, expr);
+    result->setLoc(startLine, endLine, location.column);
     setExceptionLocation(result, start, end, end);
     return result;
   }
 
-  StatementNode* createDebugger(int lineNumber, int startLine, int endLine) {
+  StatementNode* createDebugger(const JSTokenLocation& location,
+                                int startLine,
+                                int endLine) {
     DebuggerStatementNode* result =
-        new (m_globalData) DebuggerStatementNode(lineNumber);
-    result->setLoc(startLine, endLine);
+        new (m_globalData) DebuggerStatementNode(location);
+    result->setLoc(startLine, endLine, location.column);
     return result;
   }
 
-  StatementNode* createConstStatement(int lineNumber,
+  StatementNode* createConstStatement(const JSTokenLocation& location,
                                       ConstDeclNode* decls,
                                       int startLine,
                                       int endLine) {
     ConstStatementNode* result =
-        new (m_globalData) ConstStatementNode(lineNumber, decls);
-    result->setLoc(startLine, endLine);
+        new (m_globalData) ConstStatementNode(location, decls);
+    result->setLoc(startLine, endLine, location.column);
     return result;
   }
 
-  ConstDeclNode* appendConstDecl(int lineNumber,
+  ConstDeclNode* appendConstDecl(const JSTokenLocation& location,
                                  ConstDeclNode* tail,
                                  const Identifier* name,
                                  ExpressionNode* initializer) {
     ConstDeclNode* result =
-        new (m_globalData) ConstDeclNode(lineNumber, *name, initializer);
+        new (m_globalData) ConstDeclNode(location, *name, initializer);
     if (tail)
       tail->m_next = result;
     return result;
@@ -808,7 +815,7 @@ class ASTBuilder {
     m_scope.m_varDeclarations->data.append(std::make_pair(ident, attrs));
   }
 
-  ExpressionNode* combineCommaNodes(int lineNumber,
+  ExpressionNode* combineCommaNodes(const JSTokenLocation& location,
                                     ExpressionNode* list,
                                     ExpressionNode* init) {
     if (!list)
@@ -817,7 +824,7 @@ class ASTBuilder {
       static_cast<CommaNode*>(list)->append(init);
       return list;
     }
-    return new (m_globalData) CommaNode(lineNumber, list, init);
+    return new (m_globalData) CommaNode(location, list, init);
   }
 
   int evalCount() const { return m_evalCount; }
@@ -849,15 +856,14 @@ class ASTBuilder {
     ASSERT(operandStackDepth >= 0);
     m_binaryOperandStack.resize(m_binaryOperandStack.size() - amount);
   }
-  void appendBinaryOperation(int lineNumber,
+  void appendBinaryOperation(const JSTokenLocation& location,
                              int& operandStackDepth,
                              int&,
                              const BinaryOperand& lhs,
                              const BinaryOperand& rhs) {
     operandStackDepth++;
     m_binaryOperandStack.append(std::make_pair(
-        makeBinaryNode(lineNumber, m_binaryOperatorStack.last().first, lhs,
-                       rhs),
+        makeBinaryNode(location, m_binaryOperatorStack.last().first, lhs, rhs),
         BinaryOpInfo(lhs.second, rhs.second)));
   }
   void operatorStackAppend(int& operatorStackDepth, int op, int precedence) {
@@ -895,14 +901,14 @@ class ASTBuilder {
         AssignmentInfo(node, start, divot, assignmentCount, op));
   }
 
-  ExpressionNode* createAssignment(int lineNumber,
+  ExpressionNode* createAssignment(const JSTokenLocation& location,
                                    int& assignmentStackDepth,
                                    ExpressionNode* rhs,
                                    int initialAssignmentCount,
                                    int currentAssignmentCount,
                                    int lastTokenEnd) {
     ExpressionNode* result =
-        makeAssignNode(lineNumber, m_assignmentInfoStack.last().m_node,
+        makeAssignNode(location, m_assignmentInfoStack.last().m_node,
                        m_assignmentInfoStack.last().m_op, rhs,
                        m_assignmentInfoStack.last().m_initAssignments !=
                            initialAssignmentCount,
@@ -955,8 +961,8 @@ class ASTBuilder {
     m_evalCount++;
     m_scope.m_features |= EvalFeature;
   }
-  ExpressionNode* createNumber(int lineNumber, double d) {
-    return new (m_globalData) NumberNode(lineNumber, d);
+  ExpressionNode* createNumber(const JSTokenLocation& location, double d) {
+    return new (m_globalData) NumberNode(location, d);
   }
 
   JSGlobalData* m_globalData;
@@ -969,60 +975,61 @@ class ASTBuilder {
   int m_evalCount;
 };
 
-ExpressionNode* ASTBuilder::makeTypeOfNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeTypeOfNode(const JSTokenLocation& location,
                                            ExpressionNode* expr) {
   if (expr->isResolveNode()) {
     ResolveNode* resolve = static_cast<ResolveNode*>(expr);
     return new (m_globalData)
-        TypeOfResolveNode(lineNumber, resolve->identifier());
+        TypeOfResolveNode(location, resolve->identifier());
   }
-  return new (m_globalData) TypeOfValueNode(lineNumber, expr);
+  return new (m_globalData) TypeOfValueNode(location, expr);
 }
 
-ExpressionNode* ASTBuilder::makeDeleteNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeDeleteNode(const JSTokenLocation& location,
                                            ExpressionNode* expr,
                                            int start,
                                            int divot,
                                            int end) {
   if (!expr->isLocation())
-    return new (m_globalData) DeleteValueNode(lineNumber, expr);
+    return new (m_globalData) DeleteValueNode(location, expr);
   if (expr->isResolveNode()) {
     ResolveNode* resolve = static_cast<ResolveNode*>(expr);
     return new (m_globalData) DeleteResolveNode(
-        lineNumber, resolve->identifier(), divot, divot - start, end - divot);
+        location, resolve->identifier(), divot, divot - start, end - divot);
   }
   if (expr->isBracketAccessorNode()) {
     BracketAccessorNode* bracket = static_cast<BracketAccessorNode*>(expr);
     return new (m_globalData)
-        DeleteBracketNode(lineNumber, bracket->base(), bracket->subscript(),
+        DeleteBracketNode(location, bracket->base(), bracket->subscript(),
                           divot, divot - start, end - divot);
   }
   ASSERT(expr->isDotAccessorNode());
   DotAccessorNode* dot = static_cast<DotAccessorNode*>(expr);
   return new (m_globalData)
-      DeleteDotNode(lineNumber, dot->base(), dot->identifier(), divot,
+      DeleteDotNode(location, dot->base(), dot->identifier(), divot,
                     divot - start, end - divot);
 }
 
-ExpressionNode* ASTBuilder::makeNegateNode(int lineNumber, ExpressionNode* n) {
+ExpressionNode* ASTBuilder::makeNegateNode(const JSTokenLocation& location,
+                                           ExpressionNode* n) {
   if (n->isNumber()) {
     NumberNode* numberNode = static_cast<NumberNode*>(n);
     numberNode->setValue(-numberNode->value());
     return numberNode;
   }
 
-  return new (m_globalData) NegateNode(lineNumber, n);
+  return new (m_globalData) NegateNode(location, n);
 }
 
-ExpressionNode* ASTBuilder::makeBitwiseNotNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeBitwiseNotNode(const JSTokenLocation& location,
                                                ExpressionNode* expr) {
   if (expr->isNumber())
-    return createNumber(lineNumber,
+    return createNumber(location,
                         ~toInt32(static_cast<NumberNode*>(expr)->value()));
-  return new (m_globalData) BitwiseNotNode(lineNumber, expr);
+  return new (m_globalData) BitwiseNotNode(location, expr);
 }
 
-ExpressionNode* ASTBuilder::makeMultNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeMultNode(const JSTokenLocation& location,
                                          ExpressionNode* expr1,
                                          ExpressionNode* expr2,
                                          bool rightHasAssignments) {
@@ -1030,21 +1037,20 @@ ExpressionNode* ASTBuilder::makeMultNode(int lineNumber,
   expr2 = expr2->stripUnaryPlus();
 
   if (expr1->isNumber() && expr2->isNumber())
-    return createNumber(lineNumber,
-                        static_cast<NumberNode*>(expr1)->value() *
-                            static_cast<NumberNode*>(expr2)->value());
+    return createNumber(location, static_cast<NumberNode*>(expr1)->value() *
+                                      static_cast<NumberNode*>(expr2)->value());
 
   if (expr1->isNumber() && static_cast<NumberNode*>(expr1)->value() == 1)
-    return new (m_globalData) UnaryPlusNode(lineNumber, expr2);
+    return new (m_globalData) UnaryPlusNode(location, expr2);
 
   if (expr2->isNumber() && static_cast<NumberNode*>(expr2)->value() == 1)
-    return new (m_globalData) UnaryPlusNode(lineNumber, expr1);
+    return new (m_globalData) UnaryPlusNode(location, expr1);
 
   return new (m_globalData)
-      MultNode(lineNumber, expr1, expr2, rightHasAssignments);
+      MultNode(location, expr1, expr2, rightHasAssignments);
 }
 
-ExpressionNode* ASTBuilder::makeDivNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeDivNode(const JSTokenLocation& location,
                                         ExpressionNode* expr1,
                                         ExpressionNode* expr2,
                                         bool rightHasAssignments) {
@@ -1052,14 +1058,13 @@ ExpressionNode* ASTBuilder::makeDivNode(int lineNumber,
   expr2 = expr2->stripUnaryPlus();
 
   if (expr1->isNumber() && expr2->isNumber())
-    return createNumber(lineNumber,
-                        static_cast<NumberNode*>(expr1)->value() /
-                            static_cast<NumberNode*>(expr2)->value());
+    return createNumber(location, static_cast<NumberNode*>(expr1)->value() /
+                                      static_cast<NumberNode*>(expr2)->value());
   return new (m_globalData)
-      DivNode(lineNumber, expr1, expr2, rightHasAssignments);
+      DivNode(location, expr1, expr2, rightHasAssignments);
 }
 
-ExpressionNode* ASTBuilder::makeModNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeModNode(const JSTokenLocation& location,
                                         ExpressionNode* expr1,
                                         ExpressionNode* expr2,
                                         bool rightHasAssignments) {
@@ -1067,26 +1072,25 @@ ExpressionNode* ASTBuilder::makeModNode(int lineNumber,
   expr2 = expr2->stripUnaryPlus();
 
   if (expr1->isNumber() && expr2->isNumber())
-    return createNumber(lineNumber,
+    return createNumber(location,
                         fmod(static_cast<NumberNode*>(expr1)->value(),
                              static_cast<NumberNode*>(expr2)->value()));
   return new (m_globalData)
-      ModNode(lineNumber, expr1, expr2, rightHasAssignments);
+      ModNode(location, expr1, expr2, rightHasAssignments);
 }
 
-ExpressionNode* ASTBuilder::makeAddNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeAddNode(const JSTokenLocation& location,
                                         ExpressionNode* expr1,
                                         ExpressionNode* expr2,
                                         bool rightHasAssignments) {
   if (expr1->isNumber() && expr2->isNumber())
-    return createNumber(lineNumber,
-                        static_cast<NumberNode*>(expr1)->value() +
-                            static_cast<NumberNode*>(expr2)->value());
+    return createNumber(location, static_cast<NumberNode*>(expr1)->value() +
+                                      static_cast<NumberNode*>(expr2)->value());
   return new (m_globalData)
-      AddNode(lineNumber, expr1, expr2, rightHasAssignments);
+      AddNode(location, expr1, expr2, rightHasAssignments);
 }
 
-ExpressionNode* ASTBuilder::makeSubNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeSubNode(const JSTokenLocation& location,
                                         ExpressionNode* expr1,
                                         ExpressionNode* expr2,
                                         bool rightHasAssignments) {
@@ -1094,113 +1098,113 @@ ExpressionNode* ASTBuilder::makeSubNode(int lineNumber,
   expr2 = expr2->stripUnaryPlus();
 
   if (expr1->isNumber() && expr2->isNumber())
-    return createNumber(lineNumber,
-                        static_cast<NumberNode*>(expr1)->value() -
-                            static_cast<NumberNode*>(expr2)->value());
+    return createNumber(location, static_cast<NumberNode*>(expr1)->value() -
+                                      static_cast<NumberNode*>(expr2)->value());
   return new (m_globalData)
-      SubNode(lineNumber, expr1, expr2, rightHasAssignments);
+      SubNode(location, expr1, expr2, rightHasAssignments);
 }
 
-ExpressionNode* ASTBuilder::makeLeftShiftNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeLeftShiftNode(const JSTokenLocation& location,
                                               ExpressionNode* expr1,
                                               ExpressionNode* expr2,
                                               bool rightHasAssignments) {
   if (expr1->isNumber() && expr2->isNumber())
     return createNumber(
-        lineNumber,
+        location,
         toInt32(static_cast<NumberNode*>(expr1)->value())
             << (toUInt32(static_cast<NumberNode*>(expr2)->value()) & 0x1f));
   return new (m_globalData)
-      LeftShiftNode(lineNumber, expr1, expr2, rightHasAssignments);
+      LeftShiftNode(location, expr1, expr2, rightHasAssignments);
 }
 
-ExpressionNode* ASTBuilder::makeRightShiftNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeRightShiftNode(const JSTokenLocation& location,
                                                ExpressionNode* expr1,
                                                ExpressionNode* expr2,
                                                bool rightHasAssignments) {
   if (expr1->isNumber() && expr2->isNumber())
     return createNumber(
-        lineNumber,
+        location,
         toInt32(static_cast<NumberNode*>(expr1)->value()) >>
             (toUInt32(static_cast<NumberNode*>(expr2)->value()) & 0x1f));
   return new (m_globalData)
-      RightShiftNode(lineNumber, expr1, expr2, rightHasAssignments);
+      RightShiftNode(location, expr1, expr2, rightHasAssignments);
 }
 
-ExpressionNode* ASTBuilder::makeURightShiftNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeURightShiftNode(const JSTokenLocation& location,
                                                 ExpressionNode* expr1,
                                                 ExpressionNode* expr2,
                                                 bool rightHasAssignments) {
   if (expr1->isNumber() && expr2->isNumber())
     return createNumber(
-        lineNumber,
+        location,
         toUInt32(static_cast<NumberNode*>(expr1)->value()) >>
             (toUInt32(static_cast<NumberNode*>(expr2)->value()) & 0x1f));
   return new (m_globalData)
-      UnsignedRightShiftNode(lineNumber, expr1, expr2, rightHasAssignments);
+      UnsignedRightShiftNode(location, expr1, expr2, rightHasAssignments);
 }
 
-ExpressionNode* ASTBuilder::makeBitOrNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeBitOrNode(const JSTokenLocation& location,
                                           ExpressionNode* expr1,
                                           ExpressionNode* expr2,
                                           bool rightHasAssignments) {
   if (expr1->isNumber() && expr2->isNumber())
-    return createNumber(lineNumber,
+    return createNumber(location,
                         toInt32(static_cast<NumberNode*>(expr1)->value()) |
                             toInt32(static_cast<NumberNode*>(expr2)->value()));
   return new (m_globalData)
-      BitOrNode(lineNumber, expr1, expr2, rightHasAssignments);
+      BitOrNode(location, expr1, expr2, rightHasAssignments);
 }
 
-ExpressionNode* ASTBuilder::makeBitAndNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeBitAndNode(const JSTokenLocation& location,
                                            ExpressionNode* expr1,
                                            ExpressionNode* expr2,
                                            bool rightHasAssignments) {
   if (expr1->isNumber() && expr2->isNumber())
-    return createNumber(lineNumber,
+    return createNumber(location,
                         toInt32(static_cast<NumberNode*>(expr1)->value()) &
                             toInt32(static_cast<NumberNode*>(expr2)->value()));
   return new (m_globalData)
-      BitAndNode(lineNumber, expr1, expr2, rightHasAssignments);
+      BitAndNode(location, expr1, expr2, rightHasAssignments);
 }
 
-ExpressionNode* ASTBuilder::makeBitXOrNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeBitXOrNode(const JSTokenLocation& location,
                                            ExpressionNode* expr1,
                                            ExpressionNode* expr2,
                                            bool rightHasAssignments) {
   if (expr1->isNumber() && expr2->isNumber())
-    return createNumber(lineNumber,
+    return createNumber(location,
                         toInt32(static_cast<NumberNode*>(expr1)->value()) ^
                             toInt32(static_cast<NumberNode*>(expr2)->value()));
   return new (m_globalData)
-      BitXOrNode(lineNumber, expr1, expr2, rightHasAssignments);
+      BitXOrNode(location, expr1, expr2, rightHasAssignments);
 }
 
-ExpressionNode* ASTBuilder::makeFunctionCallNode(int lineNumber,
-                                                 ExpressionNode* func,
-                                                 ArgumentsNode* args,
-                                                 int start,
-                                                 int divot,
-                                                 int end) {
+ExpressionNode* ASTBuilder::makeFunctionCallNode(
+    const JSTokenLocation& location,
+    ExpressionNode* func,
+    ArgumentsNode* args,
+    int start,
+    int divot,
+    int end) {
   if (!func->isLocation())
-    return new (m_globalData) FunctionCallValueNode(
-        lineNumber, func, args, divot, divot - start, end - divot);
+    return new (m_globalData) FunctionCallValueNode(location, func, args, divot,
+                                                    divot - start, end - divot);
   if (func->isResolveNode()) {
     ResolveNode* resolve = static_cast<ResolveNode*>(func);
     const Identifier& identifier = resolve->identifier();
     if (identifier == m_globalData->propertyNames->eval) {
       usesEval();
       return new (m_globalData) EvalFunctionCallNode(
-          lineNumber, args, divot, divot - start, end - divot);
+          location, args, divot, divot - start, end - divot);
     }
     return new (m_globalData) FunctionCallResolveNode(
-        lineNumber, identifier, args, divot, divot - start, end - divot);
+        location, identifier, args, divot, divot - start, end - divot);
   }
   if (func->isBracketAccessorNode()) {
     BracketAccessorNode* bracket = static_cast<BracketAccessorNode*>(func);
-    FunctionCallBracketNode* node = new (m_globalData) FunctionCallBracketNode(
-        lineNumber, bracket->base(), bracket->subscript(), args, divot,
-        divot - start, end - divot);
+    FunctionCallBracketNode* node = new (m_globalData)
+        FunctionCallBracketNode(location, bracket->base(), bracket->subscript(),
+                                args, divot, divot - start, end - divot);
     node->setSubexpressionInfo(bracket->divot(), bracket->endOffset());
     return node;
   }
@@ -1209,81 +1213,81 @@ ExpressionNode* ASTBuilder::makeFunctionCallNode(int lineNumber,
   FunctionCallDotNode* node;
   if (dot->identifier() == m_globalData->propertyNames->call)
     node = new (m_globalData)
-        CallFunctionCallDotNode(lineNumber, dot->base(), dot->identifier(),
-                                args, divot, divot - start, end - divot);
+        CallFunctionCallDotNode(location, dot->base(), dot->identifier(), args,
+                                divot, divot - start, end - divot);
   else if (dot->identifier() == m_globalData->propertyNames->apply)
     node = new (m_globalData)
-        ApplyFunctionCallDotNode(lineNumber, dot->base(), dot->identifier(),
-                                 args, divot, divot - start, end - divot);
+        ApplyFunctionCallDotNode(location, dot->base(), dot->identifier(), args,
+                                 divot, divot - start, end - divot);
   else
     node = new (m_globalData)
-        FunctionCallDotNode(lineNumber, dot->base(), dot->identifier(), args,
+        FunctionCallDotNode(location, dot->base(), dot->identifier(), args,
                             divot, divot - start, end - divot);
   node->setSubexpressionInfo(dot->divot(), dot->endOffset());
   return node;
 }
 
 ExpressionNode* ASTBuilder::makeBinaryNode(
-    int lineNumber,
+    const JSTokenLocation& location,
     int token,
     pair<ExpressionNode*, BinaryOpInfo> lhs,
     pair<ExpressionNode*, BinaryOpInfo> rhs) {
   switch (token) {
     case OR:
       return new (m_globalData)
-          LogicalOpNode(lineNumber, lhs.first, rhs.first, OpLogicalOr);
+          LogicalOpNode(location, lhs.first, rhs.first, OpLogicalOr);
 
     case AND:
       return new (m_globalData)
-          LogicalOpNode(lineNumber, lhs.first, rhs.first, OpLogicalAnd);
+          LogicalOpNode(location, lhs.first, rhs.first, OpLogicalAnd);
 
     case BITOR:
-      return makeBitOrNode(lineNumber, lhs.first, rhs.first,
+      return makeBitOrNode(location, lhs.first, rhs.first,
                            rhs.second.hasAssignment);
 
     case BITXOR:
-      return makeBitXOrNode(lineNumber, lhs.first, rhs.first,
+      return makeBitXOrNode(location, lhs.first, rhs.first,
                             rhs.second.hasAssignment);
 
     case BITAND:
-      return makeBitAndNode(lineNumber, lhs.first, rhs.first,
+      return makeBitAndNode(location, lhs.first, rhs.first,
                             rhs.second.hasAssignment);
 
     case EQEQ:
       return new (m_globalData)
-          EqualNode(lineNumber, lhs.first, rhs.first, rhs.second.hasAssignment);
+          EqualNode(location, lhs.first, rhs.first, rhs.second.hasAssignment);
 
     case NE:
-      return new (m_globalData) NotEqualNode(lineNumber, lhs.first, rhs.first,
+      return new (m_globalData) NotEqualNode(location, lhs.first, rhs.first,
                                              rhs.second.hasAssignment);
 
     case STREQ:
-      return new (m_globalData) StrictEqualNode(
-          lineNumber, lhs.first, rhs.first, rhs.second.hasAssignment);
+      return new (m_globalData) StrictEqualNode(location, lhs.first, rhs.first,
+                                                rhs.second.hasAssignment);
 
     case STRNEQ:
       return new (m_globalData) NotStrictEqualNode(
-          lineNumber, lhs.first, rhs.first, rhs.second.hasAssignment);
+          location, lhs.first, rhs.first, rhs.second.hasAssignment);
 
     case LT:
       return new (m_globalData)
-          LessNode(lineNumber, lhs.first, rhs.first, rhs.second.hasAssignment);
+          LessNode(location, lhs.first, rhs.first, rhs.second.hasAssignment);
 
     case GT:
-      return new (m_globalData) GreaterNode(lineNumber, lhs.first, rhs.first,
-                                            rhs.second.hasAssignment);
+      return new (m_globalData)
+          GreaterNode(location, lhs.first, rhs.first, rhs.second.hasAssignment);
 
     case LE:
-      return new (m_globalData) LessEqNode(lineNumber, lhs.first, rhs.first,
-                                           rhs.second.hasAssignment);
+      return new (m_globalData)
+          LessEqNode(location, lhs.first, rhs.first, rhs.second.hasAssignment);
 
     case GE:
-      return new (m_globalData) GreaterEqNode(lineNumber, lhs.first, rhs.first,
+      return new (m_globalData) GreaterEqNode(location, lhs.first, rhs.first,
                                               rhs.second.hasAssignment);
 
     case INSTANCEOF: {
       InstanceOfNode* node = new (m_globalData) InstanceOfNode(
-          lineNumber, lhs.first, rhs.first, rhs.second.hasAssignment);
+          location, lhs.first, rhs.first, rhs.second.hasAssignment);
       setExceptionLocation(node, lhs.second.start, rhs.second.start,
                            rhs.second.end);
       return node;
@@ -1291,49 +1295,49 @@ ExpressionNode* ASTBuilder::makeBinaryNode(
 
     case INTOKEN: {
       InNode* node = new (m_globalData)
-          InNode(lineNumber, lhs.first, rhs.first, rhs.second.hasAssignment);
+          InNode(location, lhs.first, rhs.first, rhs.second.hasAssignment);
       setExceptionLocation(node, lhs.second.start, rhs.second.start,
                            rhs.second.end);
       return node;
     }
 
     case LSHIFT:
-      return makeLeftShiftNode(lineNumber, lhs.first, rhs.first,
+      return makeLeftShiftNode(location, lhs.first, rhs.first,
                                rhs.second.hasAssignment);
 
     case RSHIFT:
-      return makeRightShiftNode(lineNumber, lhs.first, rhs.first,
+      return makeRightShiftNode(location, lhs.first, rhs.first,
                                 rhs.second.hasAssignment);
 
     case URSHIFT:
-      return makeURightShiftNode(lineNumber, lhs.first, rhs.first,
+      return makeURightShiftNode(location, lhs.first, rhs.first,
                                  rhs.second.hasAssignment);
 
     case PLUS:
-      return makeAddNode(lineNumber, lhs.first, rhs.first,
+      return makeAddNode(location, lhs.first, rhs.first,
                          rhs.second.hasAssignment);
 
     case MINUS:
-      return makeSubNode(lineNumber, lhs.first, rhs.first,
+      return makeSubNode(location, lhs.first, rhs.first,
                          rhs.second.hasAssignment);
 
     case TIMES:
-      return makeMultNode(lineNumber, lhs.first, rhs.first,
+      return makeMultNode(location, lhs.first, rhs.first,
                           rhs.second.hasAssignment);
 
     case DIVIDE:
-      return makeDivNode(lineNumber, lhs.first, rhs.first,
+      return makeDivNode(location, lhs.first, rhs.first,
                          rhs.second.hasAssignment);
 
     case MOD:
-      return makeModNode(lineNumber, lhs.first, rhs.first,
+      return makeModNode(location, lhs.first, rhs.first,
                          rhs.second.hasAssignment);
   }
   CRASH();
   return 0;
 }
 
-ExpressionNode* ASTBuilder::makeAssignNode(int lineNumber,
+ExpressionNode* ASTBuilder::makeAssignNode(const JSTokenLocation& location,
                                            ExpressionNode* loc,
                                            Operator op,
                                            ExpressionNode* expr,
@@ -1344,7 +1348,7 @@ ExpressionNode* ASTBuilder::makeAssignNode(int lineNumber,
                                            int end) {
   if (!loc->isLocation())
     return new (m_globalData)
-        AssignErrorNode(lineNumber, divot, divot - start, end - divot);
+        AssignErrorNode(location, divot, divot - start, end - divot);
 
   if (loc->isResolveNode()) {
     ResolveNode* resolve = static_cast<ResolveNode*>(loc);
@@ -1353,23 +1357,23 @@ ExpressionNode* ASTBuilder::makeAssignNode(int lineNumber,
         static_cast<FuncExprNode*>(expr)->body()->setInferredName(
             resolve->identifier());
       AssignResolveNode* node = new (m_globalData)
-          AssignResolveNode(lineNumber, resolve->identifier(), expr);
+          AssignResolveNode(location, resolve->identifier(), expr);
       setExceptionLocation(node, start, divot, end);
       return node;
     }
     return new (m_globalData) ReadModifyResolveNode(
-        lineNumber, resolve->identifier(), op, expr, exprHasAssignments, divot,
+        location, resolve->identifier(), op, expr, exprHasAssignments, divot,
         divot - start, end - divot);
   }
   if (loc->isBracketAccessorNode()) {
     BracketAccessorNode* bracket = static_cast<BracketAccessorNode*>(loc);
     if (op == OpEqual)
       return new (m_globalData) AssignBracketNode(
-          lineNumber, bracket->base(), bracket->subscript(), expr,
+          location, bracket->base(), bracket->subscript(), expr,
           locHasAssignments, exprHasAssignments, bracket->divot(),
           bracket->divot() - start, end - bracket->divot());
     ReadModifyBracketNode* node = new (m_globalData)
-        ReadModifyBracketNode(lineNumber, bracket->base(), bracket->subscript(),
+        ReadModifyBracketNode(location, bracket->base(), bracket->subscript(),
                               op, expr, locHasAssignments, exprHasAssignments,
                               divot, divot - start, end - divot);
     node->setSubexpressionInfo(bracket->divot(), bracket->endOffset());
@@ -1382,18 +1386,18 @@ ExpressionNode* ASTBuilder::makeAssignNode(int lineNumber,
       static_cast<FuncExprNode*>(expr)->body()->setInferredName(
           dot->identifier());
     return new (m_globalData) AssignDotNode(
-        lineNumber, dot->base(), dot->identifier(), expr, exprHasAssignments,
+        location, dot->base(), dot->identifier(), expr, exprHasAssignments,
         dot->divot(), dot->divot() - start, end - dot->divot());
   }
 
   ReadModifyDotNode* node = new (m_globalData)
-      ReadModifyDotNode(lineNumber, dot->base(), dot->identifier(), op, expr,
+      ReadModifyDotNode(location, dot->base(), dot->identifier(), op, expr,
                         exprHasAssignments, divot, divot - start, end - divot);
   node->setSubexpressionInfo(dot->divot(), dot->endOffset());
   return node;
 }
 
-ExpressionNode* ASTBuilder::makePrefixNode(int lineNumber,
+ExpressionNode* ASTBuilder::makePrefixNode(const JSTokenLocation& location,
                                            ExpressionNode* expr,
                                            Operator op,
                                            int start,
@@ -1401,32 +1405,31 @@ ExpressionNode* ASTBuilder::makePrefixNode(int lineNumber,
                                            int end) {
   if (!expr->isLocation())
     return new (m_globalData)
-        PrefixErrorNode(lineNumber, op, divot, divot - start, end - divot);
+        PrefixErrorNode(location, op, divot, divot - start, end - divot);
 
   if (expr->isResolveNode()) {
     ResolveNode* resolve = static_cast<ResolveNode*>(expr);
-    return new (m_globalData)
-        PrefixResolveNode(lineNumber, resolve->identifier(), op, divot,
-                          divot - start, end - divot);
+    return new (m_globalData) PrefixResolveNode(
+        location, resolve->identifier(), op, divot, divot - start, end - divot);
   }
   if (expr->isBracketAccessorNode()) {
     BracketAccessorNode* bracket = static_cast<BracketAccessorNode*>(expr);
     PrefixBracketNode* node = new (m_globalData)
-        PrefixBracketNode(lineNumber, bracket->base(), bracket->subscript(), op,
+        PrefixBracketNode(location, bracket->base(), bracket->subscript(), op,
                           divot, divot - start, end - divot);
     node->setSubexpressionInfo(bracket->divot(), bracket->startOffset());
     return node;
   }
   ASSERT(expr->isDotAccessorNode());
   DotAccessorNode* dot = static_cast<DotAccessorNode*>(expr);
-  PrefixDotNode* node = new (m_globalData)
-      PrefixDotNode(lineNumber, dot->base(), dot->identifier(), op, divot,
-                    divot - start, end - divot);
+  PrefixDotNode* node =
+      new (m_globalData) PrefixDotNode(location, dot->base(), dot->identifier(),
+                                       op, divot, divot - start, end - divot);
   node->setSubexpressionInfo(dot->divot(), dot->startOffset());
   return node;
 }
 
-ExpressionNode* ASTBuilder::makePostfixNode(int lineNumber,
+ExpressionNode* ASTBuilder::makePostfixNode(const JSTokenLocation& location,
                                             ExpressionNode* expr,
                                             Operator op,
                                             int start,
@@ -1434,26 +1437,25 @@ ExpressionNode* ASTBuilder::makePostfixNode(int lineNumber,
                                             int end) {
   if (!expr->isLocation())
     return new (m_globalData)
-        PostfixErrorNode(lineNumber, op, divot, divot - start, end - divot);
+        PostfixErrorNode(location, op, divot, divot - start, end - divot);
 
   if (expr->isResolveNode()) {
     ResolveNode* resolve = static_cast<ResolveNode*>(expr);
-    return new (m_globalData)
-        PostfixResolveNode(lineNumber, resolve->identifier(), op, divot,
-                           divot - start, end - divot);
+    return new (m_globalData) PostfixResolveNode(
+        location, resolve->identifier(), op, divot, divot - start, end - divot);
   }
   if (expr->isBracketAccessorNode()) {
     BracketAccessorNode* bracket = static_cast<BracketAccessorNode*>(expr);
     PostfixBracketNode* node = new (m_globalData)
-        PostfixBracketNode(lineNumber, bracket->base(), bracket->subscript(),
-                           op, divot, divot - start, end - divot);
+        PostfixBracketNode(location, bracket->base(), bracket->subscript(), op,
+                           divot, divot - start, end - divot);
     node->setSubexpressionInfo(bracket->divot(), bracket->endOffset());
     return node;
   }
   ASSERT(expr->isDotAccessorNode());
   DotAccessorNode* dot = static_cast<DotAccessorNode*>(expr);
   PostfixDotNode* node = new (m_globalData)
-      PostfixDotNode(lineNumber, dot->base(), dot->identifier(), op, divot,
+      PostfixDotNode(location, dot->base(), dot->identifier(), op, divot,
                      divot - start, end - divot);
   node->setSubexpressionInfo(dot->divot(), dot->endOffset());
   return node;
