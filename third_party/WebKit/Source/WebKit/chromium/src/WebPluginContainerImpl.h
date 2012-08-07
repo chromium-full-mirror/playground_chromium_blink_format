@@ -49,7 +49,6 @@ class GestureEvent;
 class HTMLPlugInElement;
 class IntRect;
 class KeyboardEvent;
-class LayerChromium;
 class MouseEvent;
 class ResourceError;
 class ResourceResponse;
@@ -157,7 +156,7 @@ class WebPluginContainerImpl : public WebCore::PluginViewBase,
   void willDestroyPluginLoadObserver(WebPluginLoadObserver*);
 
 #if USE(ACCELERATED_COMPOSITING)
-  virtual WebCore::LayerChromium* platformLayer() const;
+  virtual WebLayer* platformLayer() const;
 #endif
 
   ScrollbarGroup* scrollbarGroup();

@@ -65,7 +65,7 @@ class Canvas2DLayerBridge : public WebKit::WebExternalTextureLayerClient {
   virtual WebKit::WebGraphicsContext3D* context() OVERRIDE;
 
   SkCanvas* skCanvas(SkDevice*);
-  LayerChromium* layer() const;
+  WebKit::WebLayer* layer();
   void contextAcquired();
 
   unsigned backBufferTexture();
