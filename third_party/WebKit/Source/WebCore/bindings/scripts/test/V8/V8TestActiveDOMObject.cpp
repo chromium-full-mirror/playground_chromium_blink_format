@@ -62,8 +62,8 @@ static v8::Handle<v8::Value> excitingFunctionCallback(
   if (args.Length() < 1)
     return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
   TestActiveDOMObject* imp = V8TestActiveDOMObject::toNative(args.Holder());
-  if (!BindingSecurity::canAccessFrame(BindingState::instance(), imp->frame(),
-                                       true))
+  if (!BindingSecurity::shouldAllowAccessToFrame(BindingState::instance(),
+                                                 imp->frame()))
     return v8Undefined();
   EXCEPTION_BLOCK(
       Node*, nextChild,
@@ -103,8 +103,8 @@ static v8::Handle<v8::Value> postMessageAttrGetter(
     return privateTemplate->GetFunction();
   }
   TestActiveDOMObject* imp = V8TestActiveDOMObject::toNative(holder);
-  if (!BindingSecurity::canAccessFrame(BindingState::instance(), imp->frame(),
-                                       false)) {
+  if (!BindingSecurity::shouldAllowAccessToFrame(
+          BindingState::instance(), imp->frame(), DoNotReportSecurityError)) {
     static v8::Persistent<v8::FunctionTemplate> sharedTemplate =
         v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
             TestActiveDOMObjectV8Internal::postMessageCallback, v8Undefined(),
