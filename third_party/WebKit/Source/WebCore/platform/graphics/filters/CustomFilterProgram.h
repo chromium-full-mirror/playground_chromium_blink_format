@@ -43,6 +43,7 @@ namespace WebCore {
 class GraphicsContext3D;
 class CustomFilterCompiledProgram;
 class CustomFilterProgramClient;
+class CustomFilterProgramInfo;
 
 typedef struct CustomFilterProgramMixSettings {
   CustomFilterProgramMixSettings()
@@ -69,10 +70,7 @@ class CustomFilterProgram : public RefCounted<CustomFilterProgram> {
   void addClient(CustomFilterProgramClient*);
   void removeClient(CustomFilterProgramClient*);
 
-#if USE(3D_GRAPHICS)
-  PassRefPtr<CustomFilterCompiledProgram> compileProgramWithContext(
-      GraphicsContext3D*);
-#endif
+  CustomFilterProgramInfo programInfo() const;
 
   // StyleCustomFilterProgram has the only implementation for the following
   // method. That means, it casts to StyleCustomFilterProgram
