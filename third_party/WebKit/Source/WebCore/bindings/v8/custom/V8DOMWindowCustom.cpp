@@ -205,11 +205,11 @@ void V8DOMWindow::locationAccessorSetter(v8::Local<v8::String> name,
   DOMWindow* imp = V8DOMWindow::toNative(info.Holder());
   BindingState* state = BindingState::instance();
 
-  DOMWindow* active = activeWindow(state);
+  DOMWindow* active = activeDOMWindow(state);
   if (!active)
     return;
 
-  DOMWindow* first = firstWindow(state);
+  DOMWindow* first = firstDOMWindow(state);
   if (!first)
     return;
 
@@ -319,7 +319,7 @@ static v8::Handle<v8::Value> handlePostMessageCallback(
   // None of these need to be RefPtr because args and context are guaranteed
   // to hold on to them.
   DOMWindow* window = V8DOMWindow::toNative(args.Holder());
-  DOMWindow* source = activeWindow(BindingState::instance());
+  DOMWindow* source = activeDOMWindow(BindingState::instance());
 
   // If called directly by WebCore we don't have a calling context.
   if (!source)
@@ -455,8 +455,8 @@ v8::Handle<v8::Value> V8DOMWindow::showModalDialogCallback(
   String dialogFeaturesString =
       toWebCoreStringWithNullOrUndefinedCheck(args[2]);
 
-  impl->showModalDialog(urlString, dialogFeaturesString, activeWindow(state),
-                        firstWindow(state), setUpDialog, &handler);
+  impl->showModalDialog(urlString, dialogFeaturesString, activeDOMWindow(state),
+                        firstDOMWindow(state), setUpDialog, &handler);
 
   return handler.returnValue();
 }
@@ -478,7 +478,7 @@ v8::Handle<v8::Value> V8DOMWindow::openCallback(const v8::Arguments& args) {
 
   RefPtr<DOMWindow> openedWindow =
       impl->open(urlString, frameName, windowFeaturesString,
-                 activeWindow(state), firstWindow(state));
+                 activeDOMWindow(state), firstDOMWindow(state));
   if (!openedWindow)
     return v8::Undefined();
 

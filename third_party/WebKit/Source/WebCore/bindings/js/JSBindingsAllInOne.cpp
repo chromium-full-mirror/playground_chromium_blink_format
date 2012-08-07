@@ -27,6 +27,7 @@
 // Windows release build.
 
 #include "ArrayValue.cpp"
+#include "BindingState.cpp"
 #include "CallbackFunction.cpp"
 #include "DOMObjectHashTableMap.cpp"
 #include "DOMWrapperWorld.cpp"

@@ -48,7 +48,7 @@ static bool canAccessDocument(BindingState* state,
   if (!targetDocument)
     return false;
 
-  DOMWindow* active = activeWindow(state);
+  DOMWindow* active = activeDOMWindow(state);
   if (!active)
     return false;
 
