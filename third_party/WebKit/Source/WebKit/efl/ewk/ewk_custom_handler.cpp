@@ -37,7 +37,6 @@ bool ewk_custom_handler_register_protocol_handler(
       data->ewkView, "protocolhandler,registration,requested", data);
   return true;
 }
-#endif
 
 #if ENABLE(CUSTOM_SCHEME_HANDLER)
 /**
@@ -74,4 +73,6 @@ bool ewk_custom_handler_unregister_protocol_handler(
       data->ewkView, "protocolhandler,unregistration,requested", data);
   return true;
 }
-#endif
+
+#endif  // ENABLE(CUSTOM_SCHEME_HANDLER)
+#endif  // ENABLE(REGISTER_PROTOCOL_HANDLER)

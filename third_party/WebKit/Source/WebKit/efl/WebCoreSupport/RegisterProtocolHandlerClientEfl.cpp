@@ -28,7 +28,7 @@
 #include "config.h"
 #include "RegisterProtocolHandlerClientEfl.h"
 
-#if ENABLE(REGISTER_PROTOCOL_HANDLER) || ENABLE(CUSTOM_SCHEME_HANDLER)
+#if ENABLE(REGISTER_PROTOCOL_HANDLER)
 
 #include "ewk_custom_handler_private.h"
 #include <wtf/text/CString.h>
@@ -63,7 +63,6 @@ RegisterProtocolHandlerClientEfl::RegisterProtocolHandlerClientEfl(
     Evas_Object* view)
     : m_view(view) {}
 
-#if ENABLE(REGISTER_PROTOCOL_HANDLER)
 void RegisterProtocolHandlerClientEfl::registerProtocolHandler(
     const String& scheme,
     const String& baseURL,
@@ -76,7 +75,6 @@ void RegisterProtocolHandlerClientEfl::registerProtocolHandler(
   eina_stringshare_del(data->title);
   customHandlerDataDelete(data);
 }
-#endif
 
 #if ENABLE(CUSTOM_SCHEME_HANDLER)
 RegisterProtocolHandlerClient::CustomHandlersState
@@ -106,4 +104,4 @@ void RegisterProtocolHandlerClientEfl::unregisterProtocolHandler(
 #endif
 }
 
-#endif  // ENABLE(REGISTER_PROTOCOL_HANDLER) || ENABLE(CUSTOM_SCHEME_HANDLER)
+#endif  // ENABLE(REGISTER_PROTOCOL_HANDLER)

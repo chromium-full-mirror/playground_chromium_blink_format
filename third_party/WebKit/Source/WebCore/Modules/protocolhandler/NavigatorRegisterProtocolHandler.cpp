@@ -27,7 +27,7 @@
 #include "config.h"
 #include "NavigatorRegisterProtocolHandler.h"
 
-#if ENABLE(REGISTER_PROTOCOL_HANDLER) || ENABLE(CUSTOM_SCHEME_HANDLER)
+#if ENABLE(REGISTER_PROTOCOL_HANDLER)
 
 #include "Document.h"
 #include "ExceptionCode.h"
@@ -124,7 +124,6 @@ NavigatorRegisterProtocolHandler::create(
   return adoptRef(new NavigatorRegisterProtocolHandler(client));
 }
 
-#if ENABLE(REGISTER_PROTOCOL_HANDLER)
 void NavigatorRegisterProtocolHandler::registerProtocolHandler(
     Navigator* navigator,
     const String& scheme,
@@ -152,7 +151,6 @@ void NavigatorRegisterProtocolHandler::registerProtocolHandler(
           scheme, baseURL, url,
           navigator->frame()->displayStringModifiedByEncoding(title));
 }
-#endif
 
 #if ENABLE(CUSTOM_SCHEME_HANDLER)
 static String customHandlersStateString(
@@ -236,4 +234,4 @@ void provideRegisterProtocolHandlerTo(Page* page,
 
 }  // namespace WebCore
 
-#endif  // ENABLE(REGISTER_PROTOCOL_HANDLER) || ENABLE(CUSTOM_SCHEME_HANDLER)
+#endif  // ENABLE(REGISTER_PROTOCOL_HANDLER)
