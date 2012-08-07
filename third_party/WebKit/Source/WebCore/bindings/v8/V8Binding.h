@@ -374,7 +374,7 @@ inline v8::Handle<v8::Value> toV8Sequence(v8::Handle<v8::Value> value,
                                           uint32_t& length) {
   if (!value->IsObject()) {
     V8Proxy::throwTypeError();
-    return v8::Local<v8::Value>();
+    return v8Undefined();
   }
 
   v8::Local<v8::Value> v8Value(v8::Local<v8::Value>::New(value));
@@ -385,7 +385,7 @@ inline v8::Handle<v8::Value> toV8Sequence(v8::Handle<v8::Value> value,
 
   if (lengthValue->IsUndefined() || lengthValue->IsNull()) {
     V8Proxy::throwTypeError();
-    return v8::Local<v8::Value>();
+    return v8Undefined();
   }
 
   EXCEPTION_BLOCK(uint32_t, sequenceLength, lengthValue->Int32Value());
