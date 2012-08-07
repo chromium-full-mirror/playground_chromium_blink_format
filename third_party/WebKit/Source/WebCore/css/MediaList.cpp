@@ -208,8 +208,7 @@ String MediaQuerySet::mediaText() const {
 
 void MediaQuerySet::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo<MediaQuerySet> info(memoryObjectInfo, this,
-                                      MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
   info.addInstrumentedVector(m_queries);
 }
 
@@ -275,8 +274,7 @@ void MediaList::reattach(MediaQuerySet* mediaQueries) {
 }
 
 void MediaList::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo<MediaList> info(memoryObjectInfo, this,
-                                  MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
   info.addInstrumentedMember(m_mediaQueries);
 }
 }

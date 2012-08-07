@@ -84,8 +84,7 @@ String StyleKeyframe::cssText() const {
 
 void StyleKeyframe::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo<StyleKeyframe> info(memoryObjectInfo, this,
-                                      MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
   info.addInstrumentedMember(m_properties);
   info.addMember(m_key);
 }
@@ -111,8 +110,7 @@ CSSStyleDeclaration* WebKitCSSKeyframeRule::style() const {
 
 void WebKitCSSKeyframeRule::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo<WebKitCSSKeyframeRule> info(memoryObjectInfo, this,
-                                              MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
   CSSRule::reportBaseClassMemoryUsage(memoryObjectInfo);
   info.addInstrumentedMember(m_keyframe);
   info.addInstrumentedMember(m_propertiesCSSOMWrapper);

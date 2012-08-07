@@ -90,7 +90,6 @@ class MemoryInstrumentation {
   virtual bool visited(const void*) = 0;
   virtual void processDeferredInstrumentedPointers() = 0;
 
-  template <typename T>
   friend class MemoryClassInfo;
   template <typename T>
   class InstrumentedPointer : public InstrumentedPointerBase {
@@ -212,12 +211,10 @@ class MemoryObjectInfo {
   }
 
  private:
-  template <typename T>
   friend class MemoryClassInfo;
 
   template <typename T>
-  void reportObjectInfo(const T*,
-                        MemoryInstrumentation::ObjectType objectType) {
+  void reportObjectInfo(MemoryInstrumentation::ObjectType objectType) {
     if (!m_objectSize) {
       m_objectSize = sizeof(T);
       if (objectType != MemoryInstrumentation::Other)
@@ -230,15 +227,15 @@ class MemoryObjectInfo {
   size_t m_objectSize;
 };
 
-template <typename T>
 class MemoryClassInfo {
  public:
+  template <typename T>
   MemoryClassInfo(MemoryObjectInfo* memoryObjectInfo,
-                  const T* ptr,
+                  const T*,
                   MemoryInstrumentation::ObjectType objectType)
       : m_memoryObjectInfo(memoryObjectInfo),
         m_memoryInstrumentation(memoryObjectInfo->memoryInstrumentation()) {
-    m_memoryObjectInfo->reportObjectInfo(ptr, objectType);
+    m_memoryObjectInfo->reportObjectInfo<T>(objectType);
     m_objectType = memoryObjectInfo->objectType();
   }
 

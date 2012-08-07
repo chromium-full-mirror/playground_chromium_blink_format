@@ -89,8 +89,7 @@ void StyleRuleBase::reportMemoryUsage(
     case Unknown:
     case Charset:
     case Keyframe:
-      MemoryClassInfo<StyleRuleBase> info(memoryObjectInfo, this,
-                                          MemoryInstrumentation::CSS);
+      MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
       return;
   }
   ASSERT_NOT_REACHED();
@@ -221,8 +220,7 @@ unsigned StyleRule::averageSizeInBytes() {
 
 void StyleRule::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo<StyleRule> info(memoryObjectInfo, this,
-                                  MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
   info.addInstrumentedMember(m_properties);
   info.addInstrumentedMember(m_selectorList);
 }
@@ -267,8 +265,7 @@ void StyleRulePage::setProperties(PassRefPtr<StylePropertySet> properties) {
 
 void StyleRulePage::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo<StyleRulePage> info(memoryObjectInfo, this,
-                                      MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
   info.addInstrumentedMember(m_properties);
   info.addInstrumentedMember(m_selectorList);
 }
@@ -292,8 +289,7 @@ void StyleRuleFontFace::setProperties(PassRefPtr<StylePropertySet> properties) {
 
 void StyleRuleFontFace::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo<StyleRuleFontFace> info(memoryObjectInfo, this,
-                                          MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
   info.addInstrumentedMember(m_properties);
 }
 
@@ -320,8 +316,7 @@ void StyleRuleBlock::wrapperRemoveRule(unsigned index) {
 
 void StyleRuleBlock::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo<StyleRuleBlock> info(memoryObjectInfo, this,
-                                       MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
   info.addInstrumentedVector(m_childRules);
 }
 
@@ -336,8 +331,7 @@ StyleRuleMedia::StyleRuleMedia(const StyleRuleMedia& o) : StyleRuleBlock(o) {
 
 void StyleRuleMedia::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo<StyleRuleMedia> info(memoryObjectInfo, this,
-                                       MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
   info.addInstrumentedMember(m_mediaQueries);
 }
 
@@ -352,8 +346,7 @@ StyleRuleRegion::StyleRuleRegion(const StyleRuleRegion& o)
 
 void StyleRuleRegion::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo<StyleRuleRegion> info(memoryObjectInfo, this,
-                                        MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
   info.addInstrumentedMember(m_selectorList);
 }
 

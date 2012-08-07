@@ -54,8 +54,7 @@ class Instrumented {
   virtual ~Instrumented() { delete m_notInstrumented; }
 
   virtual void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo<Instrumented> info(memoryObjectInfo, this,
-                                       MemoryInstrumentation::DOM);
+    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::DOM);
     info.addMember(m_notInstrumented);
   }
   NotInstrumented* m_notInstrumented;
@@ -118,8 +117,7 @@ class InstrumentedRefPtr : public RefCounted<InstrumentedRefPtr> {
   }
 
   virtual void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo<InstrumentedRefPtr> info(memoryObjectInfo, this,
-                                             MemoryInstrumentation::DOM);
+    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::DOM);
     info.addMember(m_notInstrumented);
   }
   NotInstrumented* m_notInstrumented;
@@ -153,8 +151,7 @@ class InstrumentedWithOwnPtr : public Instrumented {
       : m_notInstrumentedOwnPtr(adoptPtr(new NotInstrumented)) {}
 
   virtual void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo<InstrumentedWithOwnPtr> info(memoryObjectInfo, this,
-                                                 MemoryInstrumentation::CSS);
+    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
     Instrumented::reportMemoryUsage(memoryObjectInfo);
     info.addMember(m_notInstrumentedOwnPtr);
   }
@@ -175,8 +172,7 @@ class InstrumentedOther {
   InstrumentedOther() : m_data(0) {}
 
   void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo<InstrumentedOther> info(memoryObjectInfo, this,
-                                            MemoryInstrumentation::Other);
+    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::Other);
   }
   int m_data;
 };
@@ -186,8 +182,7 @@ class InstrumentedDOM {
   InstrumentedDOM() : m_instrumentedOther(adoptPtr(new InstrumentedOther)) {}
 
   void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo<InstrumentedDOM> info(memoryObjectInfo, this,
-                                          MemoryInstrumentation::DOM);
+    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::DOM);
     info.addInstrumentedMember(m_instrumentedOther);
   }
   OwnPtr<InstrumentedOther> m_instrumentedOther;
@@ -208,8 +203,7 @@ TEST(MemoryInstrumentationTest, ownerTypePropagation) {
 class NonVirtualInstrumented {
  public:
   void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo<NonVirtualInstrumented> info(memoryObjectInfo, this,
-                                                 MemoryInstrumentation::DOM);
+    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::DOM);
     info.addInstrumentedMember(m_instrumented);
   }
 

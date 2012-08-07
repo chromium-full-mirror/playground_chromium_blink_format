@@ -148,8 +148,7 @@ void CSSCrossfadeValue::loadSubimages(
 
 void CSSCrossfadeValue::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo<CSSCrossfadeValue> info(memoryObjectInfo, this,
-                                          MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
   CSSImageGeneratorValue::reportBaseClassMemoryUsage(memoryObjectInfo);
   info.addInstrumentedMember(m_fromValue);
   info.addInstrumentedMember(m_toValue);

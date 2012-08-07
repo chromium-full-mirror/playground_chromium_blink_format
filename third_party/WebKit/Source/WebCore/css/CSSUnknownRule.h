@@ -32,8 +32,7 @@ class CSSUnknownRule : public CSSRule {
   CSSUnknownRule() : CSSRule(0, CSSRule::UNKNOWN_RULE) {}
 
   void reportDescendantMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo<CSSUnknownRule> info(memoryObjectInfo, this,
-                                         MemoryInstrumentation::CSS);
+    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
     CSSRule::reportBaseClassMemoryUsage(memoryObjectInfo);
   }
 };
