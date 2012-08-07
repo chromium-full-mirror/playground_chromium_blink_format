@@ -134,16 +134,16 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   void and32(TrustedImm32 imm, RegisterID dest) {
     ARMWord w = m_assembler.getImm(imm.m_value, ARMRegisters::S0, true);
-    if (w & ARMAssembler::OP2_INV_IMM)
-      m_assembler.bics_r(dest, dest, w & ~ARMAssembler::OP2_INV_IMM);
+    if (w & ARMAssembler::Op2InvertedImmediate)
+      m_assembler.bics_r(dest, dest, w & ~ARMAssembler::Op2InvertedImmediate);
     else
       m_assembler.ands_r(dest, dest, w);
   }
 
   void and32(TrustedImm32 imm, RegisterID src, RegisterID dest) {
     ARMWord w = m_assembler.getImm(imm.m_value, ARMRegisters::S0, true);
-    if (w & ARMAssembler::OP2_INV_IMM)
-      m_assembler.bics_r(dest, src, w & ~ARMAssembler::OP2_INV_IMM);
+    if (w & ARMAssembler::Op2InvertedImmediate)
+      m_assembler.bics_r(dest, src, w & ~ARMAssembler::Op2InvertedImmediate);
     else
       m_assembler.ands_r(dest, src, w);
   }
@@ -522,9 +522,9 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
                 TrustedImm32 right,
                 int useConstantPool = 0) {
     ARMWord tmp = (right.m_value == 0x80000000)
-                      ? ARMAssembler::INVALID_IMM
+                      ? ARMAssembler::InvalidImmediate
                       : m_assembler.getOp2(-right.m_value);
-    if (tmp != ARMAssembler::INVALID_IMM)
+    if (tmp != ARMAssembler::InvalidImmediate)
       m_assembler.cmn_r(left, tmp);
     else
       m_assembler.cmp_r(left,
@@ -585,8 +585,9 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
                     TrustedImm32 mask = TrustedImm32(-1)) {
     ASSERT((cond == Zero) || (cond == NonZero));
     ARMWord w = m_assembler.getImm(mask.m_value, ARMRegisters::S0, true);
-    if (w & ARMAssembler::OP2_INV_IMM)
-      m_assembler.bics_r(ARMRegisters::S0, reg, w & ~ARMAssembler::OP2_INV_IMM);
+    if (w & ARMAssembler::Op2InvertedImmediate)
+      m_assembler.bics_r(ARMRegisters::S0, reg,
+                         w & ~ARMAssembler::Op2InvertedImmediate);
     else
       m_assembler.tst_r(reg, w);
     return Jump(m_assembler.jmp(ARMCondition(cond)));
@@ -1116,7 +1117,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
                       ARMAssembler::getOp2Byte(1));
 
     ARMWord w = ARMAssembler::getOp2(0x80000000);
-    ASSERT(w != ARMAssembler::INVALID_IMM);
+    ASSERT(w != ARMAssembler::InvalidImmediate);
     m_assembler.cmp_r(ARMRegisters::S0, w);
     return Jump(m_assembler.jmp(branchType == BranchIfTruncateFailed
                                     ? ARMAssembler::EQ

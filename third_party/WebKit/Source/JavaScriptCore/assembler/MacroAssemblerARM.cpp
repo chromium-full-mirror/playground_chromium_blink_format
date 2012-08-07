@@ -95,7 +95,7 @@ void MacroAssemblerARM::load32WithUnalignedHalfWords(BaseIndex address,
     m_assembler.dtrh_ur(ARMAssembler::LoadUint16, dest, address.base,
                         ARMRegisters::S0);
     m_assembler.add_r(ARMRegisters::S0, ARMRegisters::S0,
-                      ARMAssembler::OP2_IMM | 0x2);
+                      ARMAssembler::Op2Immediate | 0x2);
     m_assembler.dtrh_ur(ARMAssembler::LoadUint16, ARMRegisters::S0,
                         address.base, ARMRegisters::S0);
   }
