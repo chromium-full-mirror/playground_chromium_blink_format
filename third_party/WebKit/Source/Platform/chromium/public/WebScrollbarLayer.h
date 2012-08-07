@@ -52,7 +52,7 @@ class WebScrollbarLayer : public WebLayer {
 #if WEBKIT_IMPLEMENTATION
   static WebScrollbarLayer create(WebCore::Scrollbar*,
                                   WebScrollbarThemePainter,
-                                  WebScrollbarThemeGeometry);
+                                  PassOwnPtr<WebScrollbarThemeGeometry>);
   explicit WebScrollbarLayer(
       const WTF::PassRefPtr<WebCore::ScrollbarLayerChromium>&);
   WebScrollbarLayer& operator=(

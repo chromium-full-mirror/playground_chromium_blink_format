@@ -49,7 +49,7 @@ PassOwnPtr<CCLayerImpl> ScrollbarLayerChromium::createCCLayerImpl() {
 PassRefPtr<ScrollbarLayerChromium> ScrollbarLayerChromium::create(
     PassOwnPtr<WebKit::WebScrollbar> scrollbar,
     WebKit::WebScrollbarThemePainter painter,
-    WebKit::WebScrollbarThemeGeometry geometry,
+    PassOwnPtr<WebKit::WebScrollbarThemeGeometry> geometry,
     int scrollLayerId) {
   return adoptRef(
       new ScrollbarLayerChromium(scrollbar, painter, geometry, scrollLayerId));
@@ -58,7 +58,7 @@ PassRefPtr<ScrollbarLayerChromium> ScrollbarLayerChromium::create(
 ScrollbarLayerChromium::ScrollbarLayerChromium(
     PassOwnPtr<WebKit::WebScrollbar> scrollbar,
     WebKit::WebScrollbarThemePainter painter,
-    WebKit::WebScrollbarThemeGeometry geometry,
+    PassOwnPtr<WebKit::WebScrollbarThemeGeometry> geometry,
     int scrollLayerId)
     : m_scrollbar(scrollbar),
       m_painter(painter),
@@ -72,7 +72,10 @@ void ScrollbarLayerChromium::pushPropertiesTo(CCLayerImpl* layer) {
   CCScrollbarLayerImpl* scrollbarLayer =
       static_cast<CCScrollbarLayerImpl*>(layer);
 
-  scrollbarLayer->setScrollbarData(m_scrollbar.get(), m_geometry);
+  if (!scrollbarLayer->scrollbarGeometry())
+    scrollbarLayer->setScrollbarGeometry(adoptPtr(m_geometry->clone()));
+
+  scrollbarLayer->setScrollbarData(m_scrollbar.get());
 
   if (m_backTrack && m_backTrack->texture()->haveBackingTexture())
     scrollbarLayer->setBackTrackResourceId(
@@ -99,7 +102,7 @@ class ScrollbarBackgroundPainter : public LayerPainterChromium {
   static PassOwnPtr<ScrollbarBackgroundPainter> create(
       WebKit::WebScrollbar* scrollbar,
       WebKit::WebScrollbarThemePainter painter,
-      WebKit::WebScrollbarThemeGeometry geometry,
+      WebKit::WebScrollbarThemeGeometry* geometry,
       WebKit::WebScrollbar::ScrollbarPart trackPart) {
     return adoptPtr(new ScrollbarBackgroundPainter(scrollbar, painter, geometry,
                                                    trackPart));
@@ -114,31 +117,31 @@ class ScrollbarBackgroundPainter : public LayerPainterChromium {
                                    contentRect.width(), contentRect.height());
     m_painter.paintScrollbarBackground(canvas, m_scrollbar, contentWebRect);
 
-    if (m_geometry.hasButtons(m_scrollbar)) {
+    if (m_geometry->hasButtons(m_scrollbar)) {
       WebRect backButtonStartPaintRect =
-          m_geometry.backButtonStartRect(m_scrollbar);
+          m_geometry->backButtonStartRect(m_scrollbar);
       m_painter.paintBackButtonStart(canvas, m_scrollbar,
                                      backButtonStartPaintRect);
 
       WebRect backButtonEndPaintRect =
-          m_geometry.backButtonEndRect(m_scrollbar);
+          m_geometry->backButtonEndRect(m_scrollbar);
       m_painter.paintBackButtonEnd(canvas, m_scrollbar, backButtonEndPaintRect);
 
       WebRect forwardButtonStartPaintRect =
-          m_geometry.forwardButtonStartRect(m_scrollbar);
+          m_geometry->forwardButtonStartRect(m_scrollbar);
       m_painter.paintForwardButtonStart(canvas, m_scrollbar,
                                         forwardButtonStartPaintRect);
 
       WebRect forwardButtonEndPaintRect =
-          m_geometry.forwardButtonEndRect(m_scrollbar);
+          m_geometry->forwardButtonEndRect(m_scrollbar);
       m_painter.paintForwardButtonEnd(canvas, m_scrollbar,
                                       forwardButtonEndPaintRect);
     }
 
-    WebRect trackPaintRect = m_geometry.trackRect(m_scrollbar);
+    WebRect trackPaintRect = m_geometry->trackRect(m_scrollbar);
     m_painter.paintTrackBackground(canvas, m_scrollbar, trackPaintRect);
 
-    bool thumbPresent = m_geometry.hasThumb(m_scrollbar);
+    bool thumbPresent = m_geometry->hasThumb(m_scrollbar);
     if (thumbPresent) {
       if (m_trackPart == WebKit::WebScrollbar::ForwardTrackPart)
         m_painter.paintForwardTrackPart(canvas, m_scrollbar, trackPaintRect);
@@ -152,7 +155,7 @@ class ScrollbarBackgroundPainter : public LayerPainterChromium {
  private:
   ScrollbarBackgroundPainter(WebKit::WebScrollbar* scrollbar,
                              WebKit::WebScrollbarThemePainter painter,
-                             WebKit::WebScrollbarThemeGeometry geometry,
+                             WebKit::WebScrollbarThemeGeometry* geometry,
                              WebKit::WebScrollbar::ScrollbarPart trackPart)
       : m_scrollbar(scrollbar),
         m_painter(painter),
@@ -161,7 +164,7 @@ class ScrollbarBackgroundPainter : public LayerPainterChromium {
 
   WebKit::WebScrollbar* m_scrollbar;
   WebKit::WebScrollbarThemePainter m_painter;
-  WebKit::WebScrollbarThemeGeometry m_geometry;
+  WebKit::WebScrollbarThemeGeometry* m_geometry;
   WebKit::WebScrollbar::ScrollbarPart m_trackPart;
 };
 
@@ -172,7 +175,7 @@ class ScrollbarThumbPainter : public LayerPainterChromium {
   static PassOwnPtr<ScrollbarThumbPainter> create(
       WebKit::WebScrollbar* scrollbar,
       WebKit::WebScrollbarThemePainter painter,
-      WebKit::WebScrollbarThemeGeometry geometry) {
+      WebKit::WebScrollbarThemeGeometry* geometry) {
     return adoptPtr(new ScrollbarThumbPainter(scrollbar, painter, geometry));
   }
 
@@ -182,7 +185,7 @@ class ScrollbarThumbPainter : public LayerPainterChromium {
     WebKit::WebCanvas* canvas = skCanvas;
 
     // Consider the thumb to be at the origin when painting.
-    WebRect thumbRect = m_geometry.thumbRect(m_scrollbar);
+    WebRect thumbRect = m_geometry->thumbRect(m_scrollbar);
     thumbRect.x = 0;
     thumbRect.y = 0;
     m_painter.paintThumb(canvas, m_scrollbar, thumbRect);
@@ -191,12 +194,12 @@ class ScrollbarThumbPainter : public LayerPainterChromium {
  private:
   ScrollbarThumbPainter(WebKit::WebScrollbar* scrollbar,
                         WebKit::WebScrollbarThemePainter painter,
-                        WebKit::WebScrollbarThemeGeometry geometry)
+                        WebKit::WebScrollbarThemeGeometry* geometry)
       : m_scrollbar(scrollbar), m_painter(painter), m_geometry(geometry) {}
 
   WebKit::WebScrollbar* m_scrollbar;
   WebKit::WebScrollbarThemePainter m_painter;
-  WebKit::WebScrollbarThemeGeometry m_geometry;
+  WebKit::WebScrollbarThemeGeometry* m_geometry;
 };
 
 void ScrollbarLayerChromium::setLayerTreeHost(CCLayerTreeHost* host) {
@@ -217,7 +220,7 @@ void ScrollbarLayerChromium::createTextureUpdaterIfNeeded() {
   if (!m_backTrackUpdater)
     m_backTrackUpdater = BitmapCanvasLayerTextureUpdater::create(
         ScrollbarBackgroundPainter::create(
-            m_scrollbar.get(), m_painter, m_geometry,
+            m_scrollbar.get(), m_painter, m_geometry.get(),
             WebKit::WebScrollbar::BackTrackPart));
   if (!m_backTrack)
     m_backTrack = m_backTrackUpdater->createTexture(
@@ -229,7 +232,7 @@ void ScrollbarLayerChromium::createTextureUpdaterIfNeeded() {
     if (!m_foreTrackUpdater)
       m_foreTrackUpdater = BitmapCanvasLayerTextureUpdater::create(
           ScrollbarBackgroundPainter::create(
-              m_scrollbar.get(), m_painter, m_geometry,
+              m_scrollbar.get(), m_painter, m_geometry.get(),
               WebKit::WebScrollbar::ForwardTrackPart));
     if (!m_foreTrack)
       m_foreTrack = m_foreTrackUpdater->createTexture(
@@ -239,7 +242,7 @@ void ScrollbarLayerChromium::createTextureUpdaterIfNeeded() {
   if (!m_thumbUpdater)
     m_thumbUpdater =
         BitmapCanvasLayerTextureUpdater::create(ScrollbarThumbPainter::create(
-            m_scrollbar.get(), m_painter, m_geometry));
+            m_scrollbar.get(), m_painter, m_geometry.get()));
   if (!m_thumb)
     m_thumb = m_thumbUpdater->createTexture(
         layerTreeHost()->contentsTextureManager());
@@ -289,7 +292,7 @@ void ScrollbarLayerChromium::setTexturePriorities(const CCPriorityCalculator&) {
         CCPriorityCalculator::uiPriority(drawsToRoot));
   }
   if (m_thumb) {
-    WebKit::WebRect thumbRect = m_geometry.thumbRect(m_scrollbar.get());
+    WebKit::WebRect thumbRect = m_geometry->thumbRect(m_scrollbar.get());
     m_thumb->texture()->setDimensions(
         IntSize(thumbRect.width, thumbRect.height), m_textureFormat);
     m_thumb->texture()->setRequestPriority(
@@ -315,7 +318,7 @@ void ScrollbarLayerChromium::update(CCTextureUpdateQueue& queue,
                stats);
 
   // Consider the thumb to be at the origin when painting.
-  WebKit::WebRect thumbRect = m_geometry.thumbRect(m_scrollbar.get());
+  WebKit::WebRect thumbRect = m_geometry->thumbRect(m_scrollbar.get());
   IntRect originThumbRect = IntRect(0, 0, thumbRect.width, thumbRect.height);
   if (!originThumbRect.isEmpty())
     updatePart(m_thumbUpdater.get(), m_thumb.get(), originThumbRect, queue,

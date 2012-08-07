@@ -48,7 +48,7 @@ class ScrollbarLayerChromium : public LayerChromium {
   static PassRefPtr<ScrollbarLayerChromium> create(
       PassOwnPtr<WebKit::WebScrollbar>,
       WebKit::WebScrollbarThemePainter,
-      WebKit::WebScrollbarThemeGeometry,
+      PassOwnPtr<WebKit::WebScrollbarThemeGeometry>,
       int scrollLayerId);
 
   // LayerChromium interface
@@ -67,7 +67,7 @@ class ScrollbarLayerChromium : public LayerChromium {
  protected:
   ScrollbarLayerChromium(PassOwnPtr<WebKit::WebScrollbar>,
                          WebKit::WebScrollbarThemePainter,
-                         WebKit::WebScrollbarThemeGeometry,
+                         PassOwnPtr<WebKit::WebScrollbarThemeGeometry>,
                          int scrollLayerId);
 
  private:
@@ -80,7 +80,7 @@ class ScrollbarLayerChromium : public LayerChromium {
 
   OwnPtr<WebKit::WebScrollbar> m_scrollbar;
   WebKit::WebScrollbarThemePainter m_painter;
-  WebKit::WebScrollbarThemeGeometry m_geometry;
+  OwnPtr<WebKit::WebScrollbarThemeGeometry> m_geometry;
   int m_scrollLayerId;
 
   GC3Denum m_textureFormat;

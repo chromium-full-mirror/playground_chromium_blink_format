@@ -40,7 +40,7 @@ void WebScrollbarLayer::setScrollLayer(const WebLayer layer) {
 WebScrollbarLayer WebScrollbarLayer::create(
     WebCore::Scrollbar* scrollbar,
     WebScrollbarThemePainter painter,
-    WebScrollbarThemeGeometry geometry) {
+    PassOwnPtr<WebScrollbarThemeGeometry> geometry) {
   return WebScrollbarLayer(ScrollbarLayerChromium::create(
       WebScrollbar::create(scrollbar), painter, geometry, 0));
 }
