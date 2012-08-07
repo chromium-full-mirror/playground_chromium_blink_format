@@ -42,7 +42,8 @@ struct IDBObjectStoreMetadata;
 struct IDBIndexMetadata;
 
 struct IDBDatabaseMetadata {
-  enum { NoIntVersion = -1 };
+  // FIXME: These can probably be collapsed into 0.
+  enum { NoIntVersion = -1, DefaultIntVersion = 0 };
 
   IDBDatabaseMetadata() : intVersion(NoIntVersion) {}
   IDBDatabaseMetadata(const String& name,
