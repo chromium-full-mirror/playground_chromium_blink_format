@@ -384,10 +384,6 @@ WebPagePrivate::WebPagePrivate(WebPage* webPage,
       ,
       m_cursorEventMode(ProcessedCursorEvents),
       m_touchEventMode(ProcessedTouchEvents)
-#if ENABLE(FULLSCREEN_API)
-      ,
-      m_touchEventModePriorGoingFullScreen(ProcessedTouchEvents)
-#endif
 #endif
 #if ENABLE(FULLSCREEN_API) && ENABLE(VIDEO)
       ,
@@ -6397,10 +6393,6 @@ void WebPagePrivate::enterFullScreenForElement(Element* element) {
     m_mainFrame->view()->setScrollPosition(
         WebCore::IntPoint(0, scrollPosition.y()));
 
-#if ENABLE(EVENT_MODE_METATAGS)
-    m_touchEventModePriorGoingFullScreen = m_touchEventMode;
-    didReceiveTouchEventMode(PureTouchEventsWithMouseConversion);
-#endif
     // The current scale can be clamped to a greater minimum scale when we
     // relayout contents during
     // the change of the viewport size. Cache the current scale so that we can
@@ -6438,10 +6430,6 @@ void WebPagePrivate::exitFullScreenForElement(Element* element) {
         WebCore::IntPoint(m_xScrollOffsetBeforeFullScreen, scrollPosition.y()));
     m_xScrollOffsetBeforeFullScreen = -1;
 
-#if ENABLE(EVENT_MODE_METATAGS)
-    didReceiveTouchEventMode(m_touchEventModePriorGoingFullScreen);
-    m_touchEventModePriorGoingFullScreen = ProcessedTouchEvents;
-#endif
     if (m_scaleBeforeFullScreen > 0) {
       // Restore the scale when leaving fullscreen. We can't use
       // TransformationMatrix::scale(double) here, as it
