@@ -292,9 +292,7 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
 // with the appropriate signal of 'sender'. When execute() is called, it will
 // call JS 'receiverFunction'.
 class QtConnectionObject : public QObject {
-#if HAVE(QT5)
   Q_OBJECT_FAKE
-#endif
  public:
   QtConnectionObject(JSContextRef,
                      PassRefPtr<QtInstance> senderInstance,
@@ -302,15 +300,6 @@ class QtConnectionObject : public QObject {
                      JSObjectRef receiver,
                      JSObjectRef receiverFunction);
   ~QtConnectionObject();
-
-#if !HAVE(QT5)
-  // Explicitly define these because want a custom qt_metacall(), so we can't
-  // use Q_OBJECT macro.
-  static const QMetaObject staticMetaObject;
-  virtual const QMetaObject* metaObject() const;
-  virtual void* qt_metacast(const char*);
-  virtual int qt_metacall(QMetaObject::Call, int, void** argv);
-#endif
 
   void execute(void** argv);
 

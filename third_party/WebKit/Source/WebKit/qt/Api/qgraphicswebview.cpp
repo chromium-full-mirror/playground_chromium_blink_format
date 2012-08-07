@@ -313,13 +313,10 @@ bool QGraphicsWebView::sceneEvent(QEvent* event) {
   // Re-implemented in order to allows fixing event-related bugs in patch
   // releases.
 
-  if (d->page &&
-      (event->type() == QEvent::TouchBegin ||
-       event->type() == QEvent::TouchEnd || event->type() == QEvent::TouchUpdate
-#if HAVE(QT5)
-       || event->type() == QEvent::TouchCancel
-#endif
-       )) {
+  if (d->page && (event->type() == QEvent::TouchBegin ||
+                  event->type() == QEvent::TouchEnd ||
+                  event->type() == QEvent::TouchUpdate ||
+                  event->type() == QEvent::TouchCancel)) {
     d->page->event(event);
 
     // Always return true so that we'll receive also TouchUpdate and TouchEnd

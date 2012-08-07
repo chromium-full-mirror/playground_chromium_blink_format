@@ -37,12 +37,6 @@ Q_DECLARE_METATYPE(Qt::BrushStyle)
 Q_DECLARE_METATYPE(QVariantList)
 Q_DECLARE_METATYPE(QVariantMap)
 
-#if QT_VERSION >= QT_VERSION_CHECK(5, 0, 0)
-#define OwnershipClass QWebFrame
-#else
-#define OwnershipClass QScriptEngine
-#endif
-
 class MyQObject : public QObject {
   Q_OBJECT
 
@@ -1994,7 +1988,7 @@ void tst_QObjectBridge::arrayObjectEnumerable() {
   QWebFrame* frame = page.mainFrame();
   QObject* qobject = new StringListTestObject();
   frame->addToJavaScriptWindowObject("test", qobject,
-                                     OwnershipClass::ScriptOwnership);
+                                     QWebFrame::ScriptOwnership);
 
   const QString script(
       "var stringArray = test.stringList();"
@@ -2035,7 +2029,7 @@ void tst_QObjectBridge::ownership() {
       QWebPage page;
       QWebFrame* frame = page.mainFrame();
       frame->addToJavaScriptWindowObject("test", ptr.data(),
-                                         OwnershipClass::ScriptOwnership);
+                                         QWebFrame::ScriptOwnership);
     }
     QVERIFY(!ptr);
   }
@@ -2047,7 +2041,7 @@ void tst_QObjectBridge::ownership() {
       QWebPage page;
       QWebFrame* frame = page.mainFrame();
       frame->addToJavaScriptWindowObject("test", ptr.data(),
-                                         OwnershipClass::QtOwnership);
+                                         QWebFrame::QtOwnership);
     }
     QVERIFY(ptr.data() == before);
     delete ptr.data();
@@ -2057,8 +2051,7 @@ void tst_QObjectBridge::ownership() {
     QObject* child = new QObject(parent);
     QWebPage page;
     QWebFrame* frame = page.mainFrame();
-    frame->addToJavaScriptWindowObject("test", child,
-                                       OwnershipClass::QtOwnership);
+    frame->addToJavaScriptWindowObject("test", child, QWebFrame::QtOwnership);
     QVariant v = frame->evaluateJavaScript("test");
     QCOMPARE(qvariant_cast<QObject*>(v), child);
     delete parent;
@@ -2072,7 +2065,7 @@ void tst_QObjectBridge::ownership() {
       QWebPage page;
       QWebFrame* frame = page.mainFrame();
       frame->addToJavaScriptWindowObject("test", ptr.data(),
-                                         OwnershipClass::AutoOwnership);
+                                         QWebFrame::AutoOwnership);
     }
     // no parent, so it should be like ScriptOwnership
     QVERIFY(!ptr);
@@ -2085,7 +2078,7 @@ void tst_QObjectBridge::ownership() {
       QWebPage page;
       QWebFrame* frame = page.mainFrame();
       frame->addToJavaScriptWindowObject("test", child.data(),
-                                         OwnershipClass::AutoOwnership);
+                                         QWebFrame::AutoOwnership);
     }
     // has parent, so it should be like QtOwnership
     QVERIFY(child);
@@ -2125,7 +2118,7 @@ void tst_QObjectBridge::qObjectWrapperWithSameIdentity() {
   QCOMPARE(mainFrame->toPlainText(), QString("test"));
 
   mainFrame->addToJavaScriptWindowObject("test", new TestFactory,
-                                         OwnershipClass::ScriptOwnership);
+                                         QWebFrame::ScriptOwnership);
 
   mainFrame->evaluateJavaScript("triggerBug();");
   QCOMPARE(mainFrame->toPlainText(), QString("test1"));

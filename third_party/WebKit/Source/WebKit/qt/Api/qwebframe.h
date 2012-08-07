@@ -28,10 +28,6 @@
 #include <QtNetwork/qnetworkaccessmanager.h>
 #include "qwebkitglobal.h"
 
-#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-#include <QtScript/qscriptengine.h>
-#endif
-
 QT_BEGIN_NAMESPACE
 class QRect;
 class QPoint;
@@ -125,9 +121,7 @@ class QWEBKIT_EXPORT QWebFrame : public QObject {
   ~QWebFrame();
 
  public:
-#if QT_VERSION >= QT_VERSION_CHECK(5, 0, 0)
-  enum ValueOwnership{QtOwnership, ScriptOwnership, AutoOwnership};
-#endif
+  enum ValueOwnership { QtOwnership, ScriptOwnership, AutoOwnership };
 
   QWebPage* page() const;
 
@@ -141,16 +135,9 @@ class QWEBKIT_EXPORT QWebFrame : public QObject {
                   const QString& mimeType = QString(),
                   const QUrl& baseUrl = QUrl());
 
-#if QT_VERSION >= QT_VERSION_CHECK(5, 0, 0)
   void addToJavaScriptWindowObject(const QString& name,
                                    QObject* object,
                                    ValueOwnership ownership = QtOwnership);
-#else
-  void addToJavaScriptWindowObject(
-      const QString& name,
-      QObject* object,
-      QScriptEngine::ValueOwnership ownership = QScriptEngine::QtOwnership);
-#endif
   QString toHtml() const;
   QString toPlainText() const;
   QString renderTreeDump() const;

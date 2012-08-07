@@ -33,9 +33,7 @@
 #endif
 
 #if USE(3D_GRAPHICS)
-#if HAVE(QT5)
 #include <QWindow>
-#endif
 
 static void createPlatformGraphicsContext3DFromWidget(
     QWidget* widget,
@@ -56,13 +54,8 @@ static void createPlatformGraphicsContext3DFromWidget(
     // Geometry can be set to zero because m_glWidget is used only for its
     // QGLContext.
     glWidget->setGeometry(0, 0, 0, 0);
-#if HAVE(QT5)
     *surface = glWidget->windowHandle();
     *context = glWidget->context()->contextHandle();
-#else
-    *surface = glWidget;
-    *context = const_cast<QGLContext*>(glWidget->context());
-#endif
   } else {
     delete glWidget;
     glWidget = 0;
@@ -76,7 +69,6 @@ static void createPlatformGraphicsContext3DFromWidget(
 #include "texmap/TextureMapperLayer.h"
 #endif
 
-#if HAVE(QT5)
 QWindow* QWebPageClient::ownerWindow() const {
   QWidget* widget = ownerWidget();
   if (!widget)
@@ -87,7 +79,6 @@ QWindow* QWebPageClient::ownerWindow() const {
     return nativeParent->windowHandle();
   return 0;
 }
-#endif
 
 namespace WebCore {
 

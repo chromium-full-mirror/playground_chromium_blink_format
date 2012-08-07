@@ -34,9 +34,7 @@
 #include "qdir.h"
 #include "qfile.h"
 #ifndef QT_NO_ACCESSIBILITY
-#if QT_VERSION >= QT_VERSION_CHECK(5, 0, 0)
 #include "qwebviewaccessible_p.h"
-#endif
 #endif
 
 class QWebViewPrivate {
@@ -153,7 +151,6 @@ void QWebViewPrivate::_q_pageDestroyed() {
 */
 
 #ifndef QT_NO_ACCESSIBILITY
-#if QT_VERSION >= QT_VERSION_CHECK(5, 0, 0)
 static QAccessibleInterface* accessibleInterfaceFactory(const QString& key,
                                                         QObject* object) {
   Q_UNUSED(key)
@@ -166,7 +163,6 @@ static QAccessibleInterface* accessibleInterfaceFactory(const QString& key,
     return new QWebFrameAccessible(frame);
   return 0;
 }
-#endif
 #endif
 
 /*!
@@ -188,9 +184,7 @@ QWebView::QWebView(QWidget* parent) : QWidget(parent) {
   setFocusPolicy(Qt::WheelFocus);
 
 #ifndef QT_NO_ACCESSIBILITY
-#if QT_VERSION >= QT_VERSION_CHECK(5, 0, 0)
   QAccessible::installFactory(accessibleInterfaceFactory);
-#endif
 #endif
 }
 
@@ -713,11 +707,9 @@ bool QWebView::event(QEvent* e) {
         d->page->d->client->resetCursor();
 #endif
     } else if (e->type() == QEvent::TouchBegin ||
-               e->type() == QEvent::TouchEnd || e->type() == QEvent::TouchUpdate
-#if HAVE(QT5)
-               || e->type() == QEvent::TouchCancel
-#endif
-               ) {
+               e->type() == QEvent::TouchEnd ||
+               e->type() == QEvent::TouchUpdate ||
+               e->type() == QEvent::TouchCancel) {
       d->page->event(e);
 
       // Always return true so that we'll receive also TouchUpdate and TouchEnd
