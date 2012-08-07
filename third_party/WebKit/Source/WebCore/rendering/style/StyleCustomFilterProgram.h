@@ -49,8 +49,10 @@ class StyleCustomFilterProgram : public CustomFilterProgram,
  public:
   static PassRefPtr<StyleCustomFilterProgram> create(
       PassRefPtr<StyleShader> vertexShader,
-      PassRefPtr<StyleShader> fragmentShader) {
-    return adoptRef(new StyleCustomFilterProgram(vertexShader, fragmentShader));
+      PassRefPtr<StyleShader> fragmentShader,
+      CustomFilterProgramMixSettings mixSettings) {
+    return adoptRef(new StyleCustomFilterProgram(vertexShader, fragmentShader,
+                                                 mixSettings));
   }
 
   void setVertexShader(PassRefPtr<StyleShader> shader) {
@@ -137,8 +139,10 @@ class StyleCustomFilterProgram : public CustomFilterProgram,
 
  private:
   StyleCustomFilterProgram(PassRefPtr<StyleShader> vertexShader,
-                           PassRefPtr<StyleShader> fragmentShader)
-      : m_vertexShader(vertexShader),
+                           PassRefPtr<StyleShader> fragmentShader,
+                           CustomFilterProgramMixSettings mixSettings)
+      : CustomFilterProgram(mixSettings),
+        m_vertexShader(vertexShader),
         m_fragmentShader(fragmentShader),
         m_isVertexShaderLoaded(false),
         m_isFragmentShaderLoaded(false) {}

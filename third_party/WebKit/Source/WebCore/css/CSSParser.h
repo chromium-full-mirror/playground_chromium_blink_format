@@ -66,6 +66,10 @@ class StyleKeyframe;
 class StyleSheetContents;
 class StyledElement;
 
+#if ENABLE(CSS_SHADERS)
+class WebKitCSSMixFunctionValue;
+#endif
+
 class CSSParser {
  public:
   CSSParser(const CSSParserContext&);
@@ -274,9 +278,13 @@ class CSSParser {
       CSSParserValueList*,
       WebKitCSSFilterValue::FilterOperationType);
 #if ENABLE(CSS_SHADERS)
+  PassRefPtr<WebKitCSSMixFunctionValue> parseMixFunction(CSSParserValue*);
   PassRefPtr<WebKitCSSFilterValue> parseCustomFilter(CSSParserValue*);
 #endif
 #endif
+
+  static bool isBlendMode(int ident);
+  static bool isCompositeOperator(int ident);
 
   PassRefPtr<CSSValueList> parseTransform();
   bool parseTransformOrigin(CSSPropertyID propId,

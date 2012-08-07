@@ -69,6 +69,7 @@
 #include "CustomFilterNumberParameter.h"
 #include "CustomFilterOperation.h"
 #include "CustomFilterParameter.h"
+#include "WebKitCSSMixFunctionValue.h"
 #endif
 
 #if ENABLE(CSS_FILTERS)
@@ -876,11 +877,24 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::valueForFilter(
         else
           shadersList->append(
               cssValuePool().createIdentifierValue(CSSValueNone));
-        if (program->fragmentShader())
+
+        const CustomFilterProgramMixSettings mixSettings =
+            program->mixSettings();
+        if (mixSettings.enabled) {
+          RefPtr<WebKitCSSMixFunctionValue> mixFunction =
+              WebKitCSSMixFunctionValue::create();
+          mixFunction->append(program->fragmentShader()->cssValue());
+          mixFunction->append(
+              cssValuePool().createValue(mixSettings.blendMode));
+          mixFunction->append(
+              cssValuePool().createValue(mixSettings.compositeOperator));
+          shadersList->append(mixFunction.release());
+        } else if (program->fragmentShader())
           shadersList->append(program->fragmentShader()->cssValue());
         else
           shadersList->append(
               cssValuePool().createIdentifierValue(CSSValueNone));
+
         filterValue->append(shadersList.release());
 
         RefPtr<CSSValueList> meshParameters =
