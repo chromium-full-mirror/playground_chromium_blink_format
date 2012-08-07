@@ -160,7 +160,7 @@ class GraphicsLayerChromium : public GraphicsLayer,
   void updateContentsRect();
   void updateContentsScale();
 
-  void setupContentsLayer(LayerChromium*);
+  void setupContentsLayer(WebKit::WebLayer);
   float contentsScale() const;
 
   int mapAnimationNameToId(const String& animationName);
