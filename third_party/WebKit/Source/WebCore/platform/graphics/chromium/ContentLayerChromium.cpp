@@ -91,7 +91,7 @@ void ContentLayerChromium::setTexturePriorities(
   TiledLayerChromium::setTexturePriorities(priorityCalc);
 }
 
-void ContentLayerChromium::update(CCTextureUpdater& updater,
+void ContentLayerChromium::update(CCTextureUpdateQueue& queue,
                                   const CCOcclusionTracker* occlusion,
                                   CCRenderingStats& stats) {
   createTextureUpdaterIfNeeded();
@@ -103,7 +103,7 @@ void ContentLayerChromium::update(CCTextureUpdater& updater,
   if (drawsContent())
     contentRect = visibleContentRect();
 
-  updateContentRect(updater, contentRect, occlusion, stats);
+  updateContentRect(queue, contentRect, occlusion, stats);
   m_needsDisplay = false;
 }
 

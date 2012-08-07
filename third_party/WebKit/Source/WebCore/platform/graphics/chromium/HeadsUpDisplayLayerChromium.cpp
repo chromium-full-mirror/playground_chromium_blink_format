@@ -43,7 +43,7 @@ HeadsUpDisplayLayerChromium::HeadsUpDisplayLayerChromium() : LayerChromium() {
 
 HeadsUpDisplayLayerChromium::~HeadsUpDisplayLayerChromium() {}
 
-void HeadsUpDisplayLayerChromium::update(CCTextureUpdater&,
+void HeadsUpDisplayLayerChromium::update(CCTextureUpdateQueue&,
                                          const CCOcclusionTracker*,
                                          CCRenderingStats&) {
   const CCLayerTreeSettings& settings = layerTreeHost()->settings();

@@ -37,7 +37,7 @@ class HeadsUpDisplayLayerChromium : public LayerChromium {
   static PassRefPtr<HeadsUpDisplayLayerChromium> create();
   virtual ~HeadsUpDisplayLayerChromium();
 
-  virtual void update(CCTextureUpdater&,
+  virtual void update(CCTextureUpdateQueue&,
                       const CCOcclusionTracker*,
                       CCRenderingStats&) OVERRIDE;
   virtual bool drawsContent() const OVERRIDE { return true; }

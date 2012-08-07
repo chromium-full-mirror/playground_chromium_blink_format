@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2012 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,46 +23,42 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
+#ifndef CCTextureUpdateQueue_h
+#define CCTextureUpdateQueue_h
 
-#if USE(ACCELERATED_COMPOSITING)
-
-#include "cc/CCTextureUpdater.h"
+#include "TextureCopier.h"
+#include "TextureUploader.h"
+#include <wtf/Deque.h>
+#include <wtf/Noncopyable.h>
 
 namespace WebCore {
 
-CCTextureUpdater::CCTextureUpdater() {}
+class CCTextureUpdateQueue {
+  WTF_MAKE_NONCOPYABLE(CCTextureUpdateQueue);
 
-CCTextureUpdater::~CCTextureUpdater() {}
+ public:
+  CCTextureUpdateQueue();
+  virtual ~CCTextureUpdateQueue();
 
-void CCTextureUpdater::appendFullUpload(TextureUploader::Parameters upload) {
-  m_fullEntries.append(upload);
+  void appendFullUpload(TextureUploader::Parameters);
+  void appendPartialUpload(TextureUploader::Parameters);
+  void appendCopy(TextureCopier::Parameters);
+
+  TextureUploader::Parameters takeFirstFullUpload();
+  TextureUploader::Parameters takeFirstPartialUpload();
+  TextureCopier::Parameters takeFirstCopy();
+
+  size_t fullUploadSize() const { return m_fullEntries.size(); }
+  size_t partialUploadSize() const { return m_partialEntries.size(); }
+  size_t copySize() const { return m_copyEntries.size(); }
+
+  bool hasMoreUpdates() const;
+
+ private:
+  Deque<TextureUploader::Parameters> m_fullEntries;
+  Deque<TextureUploader::Parameters> m_partialEntries;
+  Deque<TextureCopier::Parameters> m_copyEntries;
+};
 }
 
-void CCTextureUpdater::appendPartialUpload(TextureUploader::Parameters upload) {
-  m_partialEntries.append(upload);
-}
-
-void CCTextureUpdater::appendCopy(TextureCopier::Parameters copy) {
-  m_copyEntries.append(copy);
-}
-
-TextureUploader::Parameters CCTextureUpdater::takeFirstFullUpload() {
-  return m_fullEntries.takeFirst();
-}
-
-TextureUploader::Parameters CCTextureUpdater::takeFirstPartialUpload() {
-  return m_partialEntries.takeFirst();
-}
-
-TextureCopier::Parameters CCTextureUpdater::takeFirstCopy() {
-  return m_copyEntries.takeFirst();
-}
-
-bool CCTextureUpdater::hasMoreUpdates() const {
-  return m_fullEntries.size() || m_partialEntries.size() ||
-         m_copyEntries.size();
-}
-}
-
-#endif  // USE(ACCELERATED_COMPOSITING)
+#endif  // CCTextureUpdateQueue_h

@@ -41,8 +41,8 @@ class CCInputHandler;
 class CCLayerTreeHost;
 class CCScheduler;
 class CCScopedThreadProxy;
+class CCTextureUpdateQueue;
 class CCTextureUpdateController;
-class CCTextureUpdater;
 class CCThread;
 class CCThreadProxyContextRecreationTimer;
 
@@ -138,7 +138,7 @@ class CCThreadProxy : public CCProxy,
   };
   void forceBeginFrameOnImplThread(CCCompletionEvent*);
   void beginFrameCompleteOnImplThread(CCCompletionEvent*,
-                                      PassOwnPtr<CCTextureUpdater>);
+                                      PassOwnPtr<CCTextureUpdateQueue>);
   void beginFrameAbortedOnImplThread();
   void requestReadbackOnImplThread(ReadbackRequest*);
   void requestStartPageScaleAnimationOnImplThread(IntSize targetPosition,

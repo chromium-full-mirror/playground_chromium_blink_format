@@ -36,7 +36,7 @@
 #include "cc/CCLayerImpl.h"
 #include "cc/CCLayerTreeHost.h"
 #include "cc/CCOverdrawMetrics.h"
-#include "cc/CCTextureUpdater.h"
+#include "cc/CCTextureUpdateQueue.h"
 #include "cc/CCTiledLayerImpl.h"
 
 #include <wtf/CurrentTime.h>
@@ -358,7 +358,7 @@ void TiledLayerChromium::updateTiles(bool idle,
                                      int top,
                                      int right,
                                      int bottom,
-                                     CCTextureUpdater& updater,
+                                     CCTextureUpdateQueue& queue,
                                      const CCOcclusionTracker* occlusion,
                                      CCRenderingStats& stats) {
   createTextureUpdaterIfNeeded();
@@ -550,9 +550,9 @@ void TiledLayerChromium::updateTiles(bool idle,
       TextureUploader::Parameters upload = {tile->texture(), sourceRect,
                                             destRect};
       if (tile->partialUpdate)
-        updater.appendPartialUpload(upload);
+        queue.appendPartialUpload(upload);
       else
-        updater.appendFullUpload(upload);
+        queue.appendFullUpload(upload);
     }
   }
 }
@@ -667,7 +667,7 @@ void TiledLayerChromium::resetUpdateState() {
   }
 }
 
-void TiledLayerChromium::updateContentRect(CCTextureUpdater& updater,
+void TiledLayerChromium::updateContentRect(CCTextureUpdateQueue& queue,
                                            const IntRect& contentRect,
                                            const CCOcclusionTracker* occlusion,
                                            CCRenderingStats& stats) {
@@ -684,7 +684,7 @@ void TiledLayerChromium::updateContentRect(CCTextureUpdater& updater,
   if (!contentRect.isEmpty()) {
     int left, top, right, bottom;
     m_tiler->contentRectToTileIndices(contentRect, left, top, right, bottom);
-    updateTiles(false, left, top, right, bottom, updater, occlusion, stats);
+    updateTiles(false, left, top, right, bottom, queue, occlusion, stats);
   }
 
   // Abort if we have already painted or run out of memory.
@@ -705,19 +705,19 @@ void TiledLayerChromium::updateContentRect(CCTextureUpdater& updater,
   // prepaint the outer-most set of tiles.
   if (contentRect.isEmpty()) {
     updateTiles(true, prepaintLeft, prepaintTop, prepaintRight, prepaintTop,
-                updater, 0, stats);
+                queue, 0, stats);
     if (m_didPaint || m_skipsIdlePaint)
       return;
     updateTiles(true, prepaintLeft, prepaintBottom, prepaintRight,
-                prepaintBottom, updater, 0, stats);
+                prepaintBottom, queue, 0, stats);
     if (m_didPaint || m_skipsIdlePaint)
       return;
     updateTiles(true, prepaintLeft, prepaintTop, prepaintLeft, prepaintBottom,
-                updater, 0, stats);
+                queue, 0, stats);
     if (m_didPaint || m_skipsIdlePaint)
       return;
     updateTiles(true, prepaintRight, prepaintTop, prepaintRight, prepaintBottom,
-                updater, 0, stats);
+                queue, 0, stats);
     return;
   }
 
@@ -726,7 +726,7 @@ void TiledLayerChromium::updateContentRect(CCTextureUpdater& updater,
 
   // Otherwise, prepaint anything that was occluded but inside the layer's
   // visible region.
-  updateTiles(true, left, top, right, bottom, updater, 0, stats);
+  updateTiles(true, left, top, right, bottom, queue, 0, stats);
   if (m_didPaint || m_skipsIdlePaint)
     return;
 
@@ -737,25 +737,25 @@ void TiledLayerChromium::updateContentRect(CCTextureUpdater& updater,
           bottom < prepaintBottom)) {
     if (bottom < prepaintBottom) {
       ++bottom;
-      updateTiles(true, left, bottom, right, bottom, updater, 0, stats);
+      updateTiles(true, left, bottom, right, bottom, queue, 0, stats);
       if (m_didPaint || m_skipsIdlePaint)
         break;
     }
     if (top > prepaintTop) {
       --top;
-      updateTiles(true, left, top, right, top, updater, 0, stats);
+      updateTiles(true, left, top, right, top, queue, 0, stats);
       if (m_didPaint || m_skipsIdlePaint)
         break;
     }
     if (left > prepaintLeft) {
       --left;
-      updateTiles(true, left, top, left, bottom, updater, 0, stats);
+      updateTiles(true, left, top, left, bottom, queue, 0, stats);
       if (m_didPaint || m_skipsIdlePaint)
         break;
     }
     if (right < prepaintRight) {
       ++right;
-      updateTiles(true, right, top, right, bottom, updater, 0, stats);
+      updateTiles(true, right, top, right, bottom, queue, 0, stats);
       if (m_didPaint || m_skipsIdlePaint)
         break;
     }

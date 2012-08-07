@@ -38,7 +38,7 @@
 #include "cc/CCGraphicsContext.h"
 #include "cc/CCPrioritizedTexture.h"
 #include "cc/CCResourceProvider.h"
-#include "cc/CCTextureUpdater.h"
+#include "cc/CCTextureUpdateQueue.h"
 #include "cc/CCTiledLayerImpl.h"
 
 namespace WebKitTests {
@@ -142,7 +142,7 @@ class FakeTiledLayerChromium : public WebCore::TiledLayerChromium {
   }
 
   // Updates the visibleContentRect().
-  virtual void update(WebCore::CCTextureUpdater&,
+  virtual void update(WebCore::CCTextureUpdateQueue&,
                       const WebCore::CCOcclusionTracker*,
                       WebCore::CCRenderingStats&) OVERRIDE;
 

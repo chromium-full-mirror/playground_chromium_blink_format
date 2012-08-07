@@ -110,10 +110,10 @@ void FakeTiledLayerChromium::setNeedsDisplayRect(const FloatRect& rect) {
   TiledLayerChromium::setNeedsDisplayRect(rect);
 }
 
-void FakeTiledLayerChromium::update(CCTextureUpdater& updater,
+void FakeTiledLayerChromium::update(CCTextureUpdateQueue& queue,
                                     const CCOcclusionTracker* occlusion,
                                     CCRenderingStats& stats) {
-  updateContentRect(updater, visibleContentRect(), occlusion, stats);
+  updateContentRect(queue, visibleContentRect(), occlusion, stats);
 }
 
 void FakeTiledLayerChromium::setTexturePriorities(

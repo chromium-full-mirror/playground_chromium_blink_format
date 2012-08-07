@@ -88,7 +88,7 @@ class TiledLayerChromium : public LayerChromium {
   void resetUpdateState();
 
   // Prepare data needed to update textures that intersect with contentRect.
-  void updateContentRect(CCTextureUpdater&,
+  void updateContentRect(CCTextureUpdateQueue&,
                          const IntRect& contentRect,
                          const CCOcclusionTracker*,
                          CCRenderingStats&);
@@ -120,7 +120,7 @@ class TiledLayerChromium : public LayerChromium {
                    int top,
                    int right,
                    int bottom,
-                   CCTextureUpdater&,
+                   CCTextureUpdateQueue&,
                    const CCOcclusionTracker*,
                    CCRenderingStats&);
 

@@ -195,7 +195,7 @@ void CCSingleThreadProxy::setNeedsAnimate() {
   ASSERT_NOT_REACHED();
 }
 
-void CCSingleThreadProxy::doCommit(CCTextureUpdater& updater) {
+void CCSingleThreadProxy::doCommit(CCTextureUpdateQueue& queue) {
   ASSERT(CCProxy::isMainThread());
   // Commit immediately
   {
@@ -211,11 +211,11 @@ void CCSingleThreadProxy::doCommit(CCTextureUpdater& updater) {
     // shouldn't be a problem here as the throttled uploader isn't used in
     // single thread mode. For correctness, loop until no more updates are
     // pending.
-    while (updater.hasMoreUpdates())
+    while (queue.hasMoreUpdates())
       CCTextureUpdateController::updateTextures(
           m_layerTreeHostImpl->resourceProvider(),
           m_layerTreeHostImpl->layerRenderer()->textureCopier(),
-          m_layerTreeHostImpl->layerRenderer()->textureUploader(), &updater,
+          m_layerTreeHostImpl->layerRenderer()->textureUploader(), &queue,
           maxPartialTextureUpdates());
 
     m_layerTreeHost->finishCommitOnImplThread(m_layerTreeHostImpl.get());
@@ -301,12 +301,12 @@ bool CCSingleThreadProxy::commitAndComposite() {
   if (m_layerTreeHostImpl->contentsTexturesWerePurgedSinceLastCommit())
     m_layerTreeHost->evictAllContentTextures();
 
-  CCTextureUpdater updater;
+  CCTextureUpdateQueue queue;
   m_layerTreeHost->updateLayers(
-      updater, m_layerTreeHostImpl->memoryAllocationLimitBytes());
+      queue, m_layerTreeHostImpl->memoryAllocationLimitBytes());
 
   m_layerTreeHost->willCommit();
-  doCommit(updater);
+  doCommit(queue);
   bool result = doComposite();
   m_layerTreeHost->didBeginFrame();
   return result;

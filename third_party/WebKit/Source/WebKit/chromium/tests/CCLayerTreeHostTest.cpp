@@ -37,7 +37,7 @@
 #include "cc/CCGraphicsContext.h"
 #include "cc/CCLayerTreeHostImpl.h"
 #include "cc/CCSettings.h"
-#include "cc/CCTextureUpdater.h"
+#include "cc/CCTextureUpdateQueue.h"
 #include "cc/CCTimingFunction.h"
 #include "platform/WebThread.h"
 #include <gmock/gmock.h>
@@ -996,10 +996,10 @@ class ContentLayerChromiumWithUpdateTracking : public ContentLayerChromium {
   int paintContentsCount() { return m_paintContentsCount; }
   void resetPaintContentsCount() { m_paintContentsCount = 0; }
 
-  virtual void update(CCTextureUpdater& updater,
+  virtual void update(CCTextureUpdateQueue& queue,
                       const CCOcclusionTracker* occlusion,
                       CCRenderingStats& stats) OVERRIDE {
-    ContentLayerChromium::update(updater, occlusion, stats);
+    ContentLayerChromium::update(queue, occlusion, stats);
     m_paintContentsCount++;
   }
 
@@ -1403,7 +1403,7 @@ class TestLayerChromium : public LayerChromium {
     return adoptRef(new TestLayerChromium());
   }
 
-  virtual void update(CCTextureUpdater&,
+  virtual void update(CCTextureUpdateQueue&,
                       const CCOcclusionTracker* occlusion,
                       CCRenderingStats&) OVERRIDE {
     // Gain access to internals of the CCOcclusionTracker.
@@ -1476,8 +1476,8 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     m_layerTreeHost->setRootLayer(rootLayer);
     m_layerTreeHost->setViewportSize(rootLayer->bounds(), rootLayer->bounds());
     ASSERT_TRUE(m_layerTreeHost->initializeLayerRendererIfNeeded());
-    CCTextureUpdater updater;
-    m_layerTreeHost->updateLayers(updater, std::numeric_limits<size_t>::max());
+    CCTextureUpdateQueue queue;
+    m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
     EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
@@ -1503,7 +1503,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     m_layerTreeHost->setRootLayer(rootLayer);
     m_layerTreeHost->setViewportSize(rootLayer->bounds(), rootLayer->bounds());
-    m_layerTreeHost->updateLayers(updater, std::numeric_limits<size_t>::max());
+    m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
     EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
@@ -1531,7 +1531,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     m_layerTreeHost->setRootLayer(rootLayer);
     m_layerTreeHost->setViewportSize(rootLayer->bounds(), rootLayer->bounds());
-    m_layerTreeHost->updateLayers(updater, std::numeric_limits<size_t>::max());
+    m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
     EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
@@ -1562,7 +1562,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     m_layerTreeHost->setRootLayer(rootLayer);
     m_layerTreeHost->setViewportSize(rootLayer->bounds(), rootLayer->bounds());
-    m_layerTreeHost->updateLayers(updater, std::numeric_limits<size_t>::max());
+    m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
     EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
@@ -1596,7 +1596,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     m_layerTreeHost->setRootLayer(rootLayer);
     m_layerTreeHost->setViewportSize(rootLayer->bounds(), rootLayer->bounds());
-    m_layerTreeHost->updateLayers(updater, std::numeric_limits<size_t>::max());
+    m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
     EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
@@ -1630,7 +1630,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     m_layerTreeHost->setRootLayer(rootLayer);
     m_layerTreeHost->setViewportSize(rootLayer->bounds(), rootLayer->bounds());
-    m_layerTreeHost->updateLayers(updater, std::numeric_limits<size_t>::max());
+    m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
     EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
@@ -1665,7 +1665,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     m_layerTreeHost->setRootLayer(rootLayer);
     m_layerTreeHost->setViewportSize(rootLayer->bounds(), rootLayer->bounds());
-    m_layerTreeHost->updateLayers(updater, std::numeric_limits<size_t>::max());
+    m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
     EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
@@ -1700,7 +1700,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
 
     m_layerTreeHost->setRootLayer(rootLayer);
     m_layerTreeHost->setViewportSize(rootLayer->bounds(), rootLayer->bounds());
-    m_layerTreeHost->updateLayers(updater, std::numeric_limits<size_t>::max());
+    m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
     EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
@@ -1772,8 +1772,8 @@ class CCLayerTreeHostTestLayerOcclusionWithFilters
     m_layerTreeHost->setRootLayer(rootLayer);
     m_layerTreeHost->setViewportSize(rootLayer->bounds(), rootLayer->bounds());
     ASSERT_TRUE(m_layerTreeHost->initializeLayerRendererIfNeeded());
-    CCTextureUpdater updater;
-    m_layerTreeHost->updateLayers(updater, std::numeric_limits<size_t>::max());
+    CCTextureUpdateQueue queue;
+    m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
     EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
@@ -1813,7 +1813,7 @@ class CCLayerTreeHostTestLayerOcclusionWithFilters
 
     m_layerTreeHost->setRootLayer(rootLayer);
     m_layerTreeHost->setViewportSize(rootLayer->bounds(), rootLayer->bounds());
-    m_layerTreeHost->updateLayers(updater, std::numeric_limits<size_t>::max());
+    m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
     EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
@@ -1882,8 +1882,8 @@ class CCLayerTreeHostTestManySurfaces : public CCLayerTreeHostTest {
     m_layerTreeHost->setRootLayer(layers[0].get());
     m_layerTreeHost->setViewportSize(layers[0]->bounds(), layers[0]->bounds());
     ASSERT_TRUE(m_layerTreeHost->initializeLayerRendererIfNeeded());
-    CCTextureUpdater updater;
-    m_layerTreeHost->updateLayers(updater, std::numeric_limits<size_t>::max());
+    CCTextureUpdateQueue queue;
+    m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
     for (int i = 0; i < numSurfaces - 1; ++i) {

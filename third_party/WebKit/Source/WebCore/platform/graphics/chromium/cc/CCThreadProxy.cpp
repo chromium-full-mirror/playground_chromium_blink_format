@@ -523,8 +523,8 @@ void CCThreadProxy::beginFrame() {
   if (request->contentsTexturesWereDeleted)
     m_layerTreeHost->evictAllContentTextures();
 
-  OwnPtr<CCTextureUpdater> updater = adoptPtr(new CCTextureUpdater);
-  m_layerTreeHost->updateLayers(*(updater.get()),
+  OwnPtr<CCTextureUpdateQueue> queue = adoptPtr(new CCTextureUpdateQueue);
+  m_layerTreeHost->updateLayers(*(queue.get()),
                                 request->memoryAllocationLimitBytes);
 
   // Once single buffered layers are committed, they cannot be modified until
@@ -551,7 +551,7 @@ void CCThreadProxy::beginFrame() {
     CCCompletionEvent completion;
     CCProxy::implThread()->postTask(
         createCCThreadTask(this, &CCThreadProxy::beginFrameCompleteOnImplThread,
-                           &completion, updater.release()));
+                           &completion, queue.release()));
     completion.wait();
   }
 
@@ -561,7 +561,7 @@ void CCThreadProxy::beginFrame() {
 
 void CCThreadProxy::beginFrameCompleteOnImplThread(
     CCCompletionEvent* completion,
-    PassOwnPtr<CCTextureUpdater> updater) {
+    PassOwnPtr<CCTextureUpdateQueue> queue) {
   TRACE_EVENT0("cc", "CCThreadProxy::beginFrameCompleteOnImplThread");
   ASSERT(!m_commitCompletionEventOnImplThread);
   ASSERT(isImplThread());
@@ -575,7 +575,7 @@ void CCThreadProxy::beginFrameCompleteOnImplThread(
 
   m_currentTextureUpdateControllerOnImplThread =
       CCTextureUpdateController::create(
-          updater, m_layerTreeHostImpl->resourceProvider(),
+          queue, m_layerTreeHostImpl->resourceProvider(),
           m_layerTreeHostImpl->layerRenderer()->textureCopier(),
           m_layerTreeHostImpl->layerRenderer()->textureUploader());
   m_commitCompletionEventOnImplThread = completion;

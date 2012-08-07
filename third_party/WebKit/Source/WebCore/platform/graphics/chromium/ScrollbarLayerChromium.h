@@ -40,7 +40,7 @@ namespace WebCore {
 
 class Scrollbar;
 class ScrollbarThemeComposite;
-class CCTextureUpdater;
+class CCTextureUpdateQueue;
 
 class ScrollbarLayerChromium : public LayerChromium {
  public:
@@ -53,7 +53,7 @@ class ScrollbarLayerChromium : public LayerChromium {
 
   // LayerChromium interface
   virtual void setTexturePriorities(const CCPriorityCalculator&) OVERRIDE;
-  virtual void update(CCTextureUpdater&,
+  virtual void update(CCTextureUpdateQueue&,
                       const CCOcclusionTracker*,
                       CCRenderingStats&) OVERRIDE;
   virtual void setLayerTreeHost(CCLayerTreeHost*) OVERRIDE;
@@ -74,7 +74,7 @@ class ScrollbarLayerChromium : public LayerChromium {
   void updatePart(LayerTextureUpdater*,
                   LayerTextureUpdater::Texture*,
                   const IntRect&,
-                  CCTextureUpdater&,
+                  CCTextureUpdateQueue&,
                   CCRenderingStats&);
   void createTextureUpdaterIfNeeded();
 
