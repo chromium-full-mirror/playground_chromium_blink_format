@@ -158,11 +158,14 @@ ThreadableWebSocketChannel::SendResult WebSocketChannel::send(
 }
 
 ThreadableWebSocketChannel::SendResult WebSocketChannel::send(
-    const ArrayBuffer& binaryData) {
-  LOG(Network, "WebSocketChannel %p send arraybuffer %p", this, &binaryData);
+    const ArrayBuffer& binaryData,
+    unsigned byteOffset,
+    unsigned byteLength) {
+  LOG(Network, "WebSocketChannel %p send arraybuffer %p %u %u", this,
+      &binaryData, byteOffset, byteLength);
   enqueueRawFrame(WebSocketFrame::OpCodeBinary,
-                  static_cast<const char*>(binaryData.data()),
-                  binaryData.byteLength());
+                  static_cast<const char*>(binaryData.data()) + byteOffset,
+                  byteLength);
   return ThreadableWebSocketChannel::SendSuccess;
 }
 

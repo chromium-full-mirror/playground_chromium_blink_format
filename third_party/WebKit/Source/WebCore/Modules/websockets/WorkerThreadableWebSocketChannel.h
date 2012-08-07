@@ -73,8 +73,8 @@ class WorkerThreadableWebSocketChannel
   virtual String extensions() OVERRIDE;
   virtual ThreadableWebSocketChannel::SendResult send(
       const String& message) OVERRIDE;
-  virtual ThreadableWebSocketChannel::SendResult send(
-      const ArrayBuffer&) OVERRIDE;
+  virtual ThreadableWebSocketChannel::SendResult
+  send(const ArrayBuffer&, unsigned byteOffset, unsigned byteLength) OVERRIDE;
   virtual ThreadableWebSocketChannel::SendResult send(const Blob&) OVERRIDE;
   virtual unsigned long bufferedAmount() const OVERRIDE;
   virtual void close(int code, const String& reason) OVERRIDE;
@@ -155,7 +155,9 @@ class WorkerThreadableWebSocketChannel
     void initialize();
     void connect(const KURL&, const String& protocol);
     ThreadableWebSocketChannel::SendResult send(const String& message);
-    ThreadableWebSocketChannel::SendResult send(const ArrayBuffer&);
+    ThreadableWebSocketChannel::SendResult send(const ArrayBuffer&,
+                                                unsigned byteOffset,
+                                                unsigned byteLength);
     ThreadableWebSocketChannel::SendResult send(const Blob&);
     unsigned long bufferedAmount();
     void close(int code, const String& reason);

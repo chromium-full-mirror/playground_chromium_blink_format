@@ -80,8 +80,8 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
   virtual String extensions() OVERRIDE;
   virtual ThreadableWebSocketChannel::SendResult send(
       const String& message) OVERRIDE;
-  virtual ThreadableWebSocketChannel::SendResult send(
-      const ArrayBuffer&) OVERRIDE;
+  virtual ThreadableWebSocketChannel::SendResult
+  send(const ArrayBuffer&, unsigned byteOffset, unsigned byteLength) OVERRIDE;
   virtual ThreadableWebSocketChannel::SendResult send(const Blob&) OVERRIDE;
   virtual unsigned long bufferedAmount() const OVERRIDE;
   virtual void close(int code, const String& reason)

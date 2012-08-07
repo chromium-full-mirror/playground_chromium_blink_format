@@ -60,7 +60,9 @@ class ThreadableWebSocketChannel {
   virtual String extensions() = 0;   // Will be available after didConnect()
                                      // callback is invoked.
   virtual SendResult send(const String& message) = 0;
-  virtual SendResult send(const ArrayBuffer&) = 0;
+  virtual SendResult send(const ArrayBuffer&,
+                          unsigned byteOffset,
+                          unsigned byteLength) = 0;
   virtual SendResult send(const Blob&) = 0;
   virtual unsigned long bufferedAmount() const = 0;
   virtual void close(int code, const String& reason) = 0;
