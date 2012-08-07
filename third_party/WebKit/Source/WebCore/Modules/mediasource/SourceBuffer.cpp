@@ -38,36 +38,21 @@
 
 namespace WebCore {
 
-SourceBuffer::SourceBuffer(const String& id, PassRefPtr<MediaSource> source)
-    : m_id(id), m_source(source) {}
+SourceBuffer::SourceBuffer(const String& id) : m_id(id) {}
 
 SourceBuffer::~SourceBuffer() {}
 
-PassRefPtr<TimeRanges> SourceBuffer::buffered(ExceptionCode& ec) const {
-  if (!m_source) {
-    ec = INVALID_STATE_ERR;
-    return 0;
-  }
-
-  return m_source->buffered(id(), ec);
+PassRefPtr<TimeRanges> SourceBuffer::buffered(ExceptionCode&) const {
+  // FIXME(91773): return buffered data from media source.
+  return 0;
 }
 
-void SourceBuffer::append(PassRefPtr<Uint8Array> data, ExceptionCode& ec) {
-  if (!m_source) {
-    ec = INVALID_STATE_ERR;
-    return;
-  }
-
-  m_source->append(id(), data, ec);
+void SourceBuffer::append(PassRefPtr<Uint8Array>, ExceptionCode&) {
+  // FIXME(91773): append the data to the media source.
 }
 
-void SourceBuffer::abort(ExceptionCode& ec) {
-  if (!m_source) {
-    ec = INVALID_STATE_ERR;
-    return;
-  }
-
-  m_source->abort(id(), ec);
+void SourceBuffer::abort(ExceptionCode&) {
+  // FIXME(91773): signal the media source to abort this source buffer.
 }
 
 }  // namespace WebCore
