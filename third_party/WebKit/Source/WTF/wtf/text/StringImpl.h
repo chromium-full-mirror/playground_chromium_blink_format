@@ -49,7 +49,7 @@ typedef const struct __CFString* CFStringRef;
 // Landing the file moves in one patch, will follow on with patches to change
 // the namespaces.
 namespace JSC {
-struct IdentifierCStringTranslator;
+struct IdentifierASCIIStringTranslator;
 namespace LLInt {
 class Data;
 }
@@ -76,7 +76,7 @@ typedef bool (*IsWhiteSpaceFunctionPtr)(UChar);
 class StringImpl {
   WTF_MAKE_NONCOPYABLE(StringImpl);
   WTF_MAKE_FAST_ALLOCATED;
-  friend struct JSC::IdentifierCStringTranslator;
+  friend struct JSC::IdentifierASCIIStringTranslator;
   friend struct JSC::IdentifierCharBufferTranslator<LChar>;
   friend struct JSC::IdentifierCharBufferTranslator<UChar>;
   friend struct JSC::IdentifierLCharFromUCharTranslator;
