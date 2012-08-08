@@ -790,6 +790,7 @@ class RenderLayer : public ScrollableArea {
   void dirtyAncestorChainHasSelfPaintingLayerDescendantStatus();
 
   void computeRepaintRects(LayoutPoint* offsetFromRoot = 0);
+  void computeRepaintRectsIncludingDescendants();
   void clearRepaintRects();
 
   void clipToRect(RenderLayer* rootLayer,
