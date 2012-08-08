@@ -264,6 +264,11 @@ class FrameView : public ScrollView {
   }
   void setNodeToDraw(Node*);
 
+  enum SelectionInSnaphot { IncludeSelection, ExcludeSelection };
+  void paintContentsForSnapshot(GraphicsContext*,
+                                const IntRect& imageRect,
+                                SelectionInSnaphot shouldPaintSelection);
+
   virtual void paintOverhangAreas(GraphicsContext*,
                                   const IntRect& horizontalOverhangArea,
                                   const IntRect& verticalOverhangArea,
