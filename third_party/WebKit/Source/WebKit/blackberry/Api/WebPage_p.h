@@ -525,6 +525,8 @@ class WebPagePrivate : public PageClientBlackBerry,
   void suspendRootLayerCommit();
   void resumeRootLayerCommit();
   void blitVisibleContents();
+
+  void scheduleCompositingRun();
 #endif
 
   bool dispatchTouchEventToFullScreenPlugin(WebCore::PluginView*,
