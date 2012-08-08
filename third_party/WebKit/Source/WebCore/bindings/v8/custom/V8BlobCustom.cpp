@@ -93,7 +93,8 @@ v8::Handle<v8::Value> V8Blob::constructorCallback(const v8::Arguments& args) {
           "Second argument of the constructor is not of type Object",
           args.GetIsolate());
 
-    Dictionary dictionary(args[1]);
+    EXCEPTION_BLOCK(Dictionary, dictionary,
+                    Dictionary(args[1], args.GetIsolate()));
 
     v8::TryCatch tryCatchEndings;
     bool containsEndings = dictionary.get("endings", endings);
