@@ -196,6 +196,10 @@ void PluginProxy::didCreatePluginInternal(bool wantsWheelEvents,
 }
 
 void PluginProxy::didFailToCreatePluginInternal() {
+  // Calling out to the connection and the controller could potentially cause
+  // the plug-in proxy to go away, so protect it here.
+  RefPtr<PluginProxy> protect(this);
+
   m_connection->removePluginProxy(this);
   controller()->didFailToInitializePlugin();
 
