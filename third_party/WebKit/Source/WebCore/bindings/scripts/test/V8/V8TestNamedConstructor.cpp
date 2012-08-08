@@ -111,7 +111,7 @@ static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
       args.GetIsolate());
   return args.Holder();
 fail:
-  return throwError(ec, args.GetIsolate());
+  return V8Proxy::setDOMException(ec, args.GetIsolate());
 }
 
 v8::Persistent<v8::FunctionTemplate>
