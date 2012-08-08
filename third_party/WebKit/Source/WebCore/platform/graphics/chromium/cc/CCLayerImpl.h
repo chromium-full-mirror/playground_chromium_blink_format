@@ -171,10 +171,8 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
     return m_useParentBackfaceVisibility;
   }
 
-  void setIsNonCompositedContent(bool isNonCompositedContent) {
-    m_isNonCompositedContent = isNonCompositedContent;
-  }
-  bool isNonCompositedContent() const { return m_isNonCompositedContent; }
+  void setUseLCDText(bool useLCDText) { m_useLCDText = useLCDText; }
+  bool useLCDText() const { return m_useLCDText; }
 
   void setSublayerTransform(const WebKit::WebTransformationMatrix&);
   const WebKit::WebTransformationMatrix& sublayerTransform() const {
@@ -417,7 +415,7 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
   bool m_drawCheckerboardForMissingTiles;
   WebKit::WebTransformationMatrix m_sublayerTransform;
   WebKit::WebTransformationMatrix m_transform;
-  bool m_isNonCompositedContent;
+  bool m_useLCDText;
 
   bool m_drawsContent;
   bool m_forceRenderSurface;
