@@ -51,6 +51,7 @@ class CCDelayBasedTimeSource : public CCTimeSource, CCTimerClient {
     m_client = client;
   }
 
+  // CCTimeSource implementation
   virtual void setTimebaseAndInterval(double timebase,
                                       double intervalSeconds) OVERRIDE;
 
@@ -59,8 +60,8 @@ class CCDelayBasedTimeSource : public CCTimeSource, CCTimerClient {
 
   // Get the last and next tick times.
   // If not active, nextTickTime will return 0.
-  virtual double lastTickTime();
-  virtual double nextTickTime();
+  virtual double lastTickTime() OVERRIDE;
+  virtual double nextTickTime() OVERRIDE;
 
   // CCTimerClient implementation.
   virtual void onTimerFired() OVERRIDE;

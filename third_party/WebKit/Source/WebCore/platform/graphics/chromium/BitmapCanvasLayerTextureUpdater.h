@@ -64,8 +64,9 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
   virtual ~BitmapCanvasLayerTextureUpdater();
 
   virtual PassOwnPtr<LayerTextureUpdater::Texture> createTexture(
-      CCPrioritizedTextureManager*);
-  virtual SampledTexelFormat sampledTexelFormat(GC3Denum textureFormat);
+      CCPrioritizedTextureManager*) OVERRIDE;
+  virtual SampledTexelFormat sampledTexelFormat(
+      GC3Denum textureFormat) OVERRIDE;
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
                                float contentsWidthScale,
