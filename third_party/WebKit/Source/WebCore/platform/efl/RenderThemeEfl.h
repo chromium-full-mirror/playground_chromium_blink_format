@@ -257,6 +257,8 @@ class RenderThemeEfl : public RenderTheme {
   virtual int sliderTickOffsetFromTrackCenter() const OVERRIDE;
 #endif
 
+  virtual bool supportsDataListUI(const AtomicString&) const OVERRIDE;
+
   virtual bool paintSliderThumb(RenderObject*,
                                 const PaintInfo&,
                                 const IntRect&);
