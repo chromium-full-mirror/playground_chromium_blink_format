@@ -83,7 +83,7 @@ RenderObject* HTMLAppletElement::createRenderer(RenderArena*,
   return new (document()->renderArena()) RenderApplet(this);
 }
 
-RenderWidget* HTMLAppletElement::renderWidgetForJSBindings() {
+RenderWidget* HTMLAppletElement::renderWidgetForJSBindings() const {
   if (!canEmbedJava())
     return 0;
 
