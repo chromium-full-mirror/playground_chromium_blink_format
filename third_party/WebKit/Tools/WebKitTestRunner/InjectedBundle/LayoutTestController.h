@@ -200,7 +200,7 @@ class LayoutTestController : public JSWrappable {
     return m_dumpFullScreenCallbacks;
   }
   bool shouldDumpFrameLoadCallbacks() const { return m_dumpFrameLoadCallbacks; }
-  bool shouldDumpProgressFinishedCallback() {
+  bool shouldDumpProgressFinishedCallback() const {
     return m_dumpProgressFinishedCallback;
   }
   bool isPolicyDelegateEnabled() const { return m_policyDelegateEnabled; }
