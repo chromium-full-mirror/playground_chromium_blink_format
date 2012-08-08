@@ -130,6 +130,9 @@ class RenderFlexibleBox : public RenderBlock {
                                              RenderBox*);
   LayoutUnit marginBoxAscentForChild(RenderBox*);
 
+  LayoutUnit computeMarginValue(Length margin,
+                                LayoutUnit availableSize,
+                                RenderView*);
   void computeMainAxisPreferredSizes(bool relayoutChildren, OrderHashSet&);
   LayoutUnit lineBreakLength();
   LayoutUnit adjustChildSizeForMinAndMax(
