@@ -727,7 +727,7 @@ class Serializer {
   // Dummy state that is used to signal serialization errors.
   class ErrorState : public StateBase {
    public:
-    ErrorState() : StateBase(v8::Handle<v8::Value>(), 0) {}
+    ErrorState() : StateBase(v8Undefined(), 0) {}
 
     virtual StateBase* advance(Serializer&) {
       delete this;

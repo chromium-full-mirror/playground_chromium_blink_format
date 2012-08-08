@@ -208,7 +208,7 @@ static v8::Handle<v8::Value> npObjectGetProperty(v8::Local<v8::Object> self,
     NPVariant result;
     VOID_TO_NPVARIANT(result);
     if (!npObject->_class->getProperty(npObject, identifier, &result))
-      return v8::Handle<v8::Value>();
+      return v8Undefined();
 
     v8::Handle<v8::Value> returnValue;
     if (_NPN_IsAlive(npObject))
@@ -245,7 +245,7 @@ static v8::Handle<v8::Value> npObjectGetProperty(v8::Local<v8::Object> self,
     return v8Function;
   }
 
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 v8::Handle<v8::Value> npObjectNamedPropertyGetter(
@@ -316,7 +316,7 @@ static v8::Handle<v8::Value> npObjectSetProperty(v8::Local<v8::Object> self,
     if (success)
       return value;  // Intercept the call.
   }
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 v8::Handle<v8::Value> npObjectNamedPropertySetter(
