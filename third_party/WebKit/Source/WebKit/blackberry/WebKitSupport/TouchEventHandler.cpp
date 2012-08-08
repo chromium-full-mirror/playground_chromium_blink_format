@@ -32,6 +32,7 @@
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "HTMLPlugInElement.h"
+#include "InRegionScroller_p.h"
 #include "InputHandler.h"
 #include "IntRect.h"
 #include "IntSize.h"
@@ -416,7 +417,7 @@ void TouchEventHandler::drawTapHighlight() {
   bool shouldHideTapHighlightRightAfterScrolling =
       !layer->renderer()->isRenderView();
   shouldHideTapHighlightRightAfterScrolling |=
-      !!m_webPage->m_inRegionScroller->node();
+      !!m_webPage->m_inRegionScroller->d->node();
 
   IntPoint framePos(m_webPage->frameOffset(elementFrame));
 

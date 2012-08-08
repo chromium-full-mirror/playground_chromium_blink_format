@@ -65,6 +65,7 @@ namespace WebKit {
 class BackingStore;
 class BackingStoreClient;
 class BackingStorePrivate;
+class InRegionScroller;
 class RenderQueue;
 class WebOverlay;
 class WebPageClient;
@@ -224,6 +225,8 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
   void setScrollOriginPoint(const Platform::IntPoint&);
 
   BackingStore* backingStore() const;
+
+  InRegionScroller* inRegionScroller() const;
 
   bool zoomToFit();
   bool zoomToOneOne();
