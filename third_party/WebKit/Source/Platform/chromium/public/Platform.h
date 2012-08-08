@@ -52,6 +52,7 @@ class WebClipboard;
 class WebCookieJar;
 class WebFileSystem;
 class WebFileUtilities;
+class WebFlingAnimator;
 class WebMediaStreamCenter;
 class WebMediaStreamCenterClient;
 class WebMessagePortChannel;
@@ -467,6 +468,8 @@ class Platform {
   // This value must be checked again after a context loss event as the
   // platform's capabilities may have changed.
   virtual bool canAccelerate2dCanvas() { return false; }
+
+  virtual WebFlingAnimator* createFlingAnimator() { return 0; }
 
   // WebRTC ----------------------------------------------------------
 
