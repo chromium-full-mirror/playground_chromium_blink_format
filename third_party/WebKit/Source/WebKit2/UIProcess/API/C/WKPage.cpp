@@ -564,6 +564,17 @@ void WKPageGetContentsAsString_b(WKPageRef pageRef,
 }
 #endif
 
+void WKPageGetContentsAsMHTMLData(
+    WKPageRef pageRef,
+    bool useBinaryEncoding,
+    void* context,
+    WKPageGetContentsAsMHTMLDataFunction callback) {
+#if ENABLE(MHTML)
+  toImpl(pageRef)->getContentsAsMHTMLData(
+      DataCallback::create(context, callback), useBinaryEncoding);
+#endif
+}
+
 void WKPageForceRepaint(WKPageRef pageRef,
                         void* context,
                         WKPageForceRepaintFunction callback) {
