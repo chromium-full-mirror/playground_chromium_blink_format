@@ -187,9 +187,7 @@ void NetworkJob::handleNotifyStatusReceived(int status, const String& message) {
 
   m_response.setHTTPStatusText(message);
 
-  if (!isError(m_extendedStatusCode))
-    storeCredentials();
-  else if (isUnauthorized(m_extendedStatusCode)) {
+  if (isUnauthorized(m_extendedStatusCode)) {
     purgeCredentials();
     BlackBerry::Platform::log(
         BlackBerry::Platform::LogLevelCritical,
@@ -295,6 +293,7 @@ void NetworkJob::notifyAuthReceived(
                                     challenge.error());
       }
     }
+    storeCredentials();
     return;
   }
 
