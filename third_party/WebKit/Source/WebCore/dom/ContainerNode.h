@@ -303,9 +303,7 @@ class ChildNodesLazySnapshot {
 
  public:
   explicit ChildNodesLazySnapshot(Node* parentNode)
-      : m_parentNode(parentNode),
-        m_currentNode(parentNode->firstChild()),
-        m_currentIndex(0) {
+      : m_currentNode(parentNode->firstChild()), m_currentIndex(0) {
     m_nextSnapshot = latestSnapshot;
     latestSnapshot = this;
   }
@@ -351,7 +349,6 @@ class ChildNodesLazySnapshot {
  private:
   static ChildNodesLazySnapshot* latestSnapshot;
 
-  Node* m_parentNode;
   Node* m_currentNode;
   unsigned m_currentIndex;
   OwnPtr<Vector<RefPtr<Node>>> m_childNodes;  // Lazily instantiated.
