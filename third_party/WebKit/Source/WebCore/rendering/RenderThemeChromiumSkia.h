@@ -223,6 +223,10 @@ class RenderThemeChromiumSkia : public RenderTheme {
   }
   virtual bool shouldShowPlaceholderWhenFocused() const OVERRIDE;
 
+#if ENABLE(DATALIST_ELEMENT)
+  virtual LayoutUnit sliderTickSnappingThreshold() const OVERRIDE;
+#endif
+
   int menuListInternalPadding(RenderStyle*, int paddingType) const;
   bool paintMediaButtonInternal(GraphicsContext*, const IntRect&, Image*);
   IntRect convertToPaintingRect(RenderObject* inputRenderer,
