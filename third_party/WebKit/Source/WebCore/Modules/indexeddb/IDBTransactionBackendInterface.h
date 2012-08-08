@@ -52,6 +52,8 @@ class IDBTransactionBackendInterface
  public:
   virtual ~IDBTransactionBackendInterface() {}
 
+  enum TaskType { NormalTask = 0, PreemptiveTask };
+
   virtual PassRefPtr<IDBObjectStoreBackendInterface> objectStore(
       const String& name,
       ExceptionCode&) = 0;
