@@ -74,9 +74,7 @@ class ConsoleMessage {
                  const String& requestId);
   ~ConsoleMessage();
 
-  void addToFrontend(InspectorFrontend::Console*,
-                     InjectedScriptManager*,
-                     bool generatePreview);
+  void addToFrontend(InspectorFrontend::Console*, InjectedScriptManager*);
   void updateRepeatCountInConsole(InspectorFrontend::Console*);
   void incrementCount() { ++m_repeatCount; }
   bool isEqual(ConsoleMessage* msg) const;
