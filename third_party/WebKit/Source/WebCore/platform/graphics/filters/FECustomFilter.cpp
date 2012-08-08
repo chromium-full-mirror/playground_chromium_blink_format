@@ -135,7 +135,7 @@ void FECustomFilter::deleteRenderBuffers() {
 }
 
 void FECustomFilter::platformApplySoftware() {
-  Uint8ClampedArray* dstPixelArray = createPremultipliedImageResult();
+  Uint8ClampedArray* dstPixelArray = createUnmultipliedImageResult();
   if (!dstPixelArray)
     return;
 
@@ -143,7 +143,7 @@ void FECustomFilter::platformApplySoftware() {
   IntRect effectDrawingRect =
       requestedRegionOfInputImageData(in->absolutePaintRect());
   RefPtr<Uint8ClampedArray> srcPixelArray =
-      in->asPremultipliedImage(effectDrawingRect);
+      in->asUnmultipliedImage(effectDrawingRect);
 
   IntSize newContextSize(effectDrawingRect.size());
   bool hadContext = m_context;
