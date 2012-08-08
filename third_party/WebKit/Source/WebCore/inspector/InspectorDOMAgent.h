@@ -201,7 +201,6 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
                       int targetNodeId,
                       const int* anchorNodeId,
                       int* newNodeId);
-  virtual void setTouchEmulationEnabled(ErrorString*, bool);
   virtual void undo(ErrorString*);
   virtual void redo(ErrorString*);
   virtual void markUndoableState(ErrorString*);
@@ -315,10 +314,6 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   Node* nodeForPath(const String& path);
 
   void discardBindings();
-
-#if ENABLE(TOUCH_EVENTS)
-  void updateTouchEventEmulationInPage(bool);
-#endif
 
   InspectorPageAgent* m_pageAgent;
   InjectedScriptManager* m_injectedScriptManager;
