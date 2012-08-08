@@ -106,6 +106,9 @@ class ContentSecurityPolicy {
 
   void reportDuplicateDirective(const String&) const;
   void reportInvalidNonce(const String&) const;
+  void reportIgnoredPathComponent(const String& directiveName,
+                                  const String& completeSource,
+                                  const String& path) const;
   void reportUnrecognizedDirective(const String&) const;
   void reportViolation(
       const String& directiveText,
