@@ -350,6 +350,8 @@ JSValue convertQVariantToValue(ExecState* exec,
                                PassRefPtr<RootObject> root,
                                const QVariant& variant);
 
+void setException(JSContextRef, JSValueRef* exception, const QString& text);
+
 }  // namespace Bindings
 }  // namespace JSC
 
