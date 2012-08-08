@@ -162,6 +162,9 @@ class LayerCompositingThread
   void setAnchorPoint(const FloatPoint& anchorPoint) {
     m_anchorPoint = anchorPoint;
   }
+  void setBoundsOrigin(const FloatPoint& boundsOrigin) {
+    m_boundsOrigin = boundsOrigin;
+  }
   void setBounds(const IntSize& bounds) { m_bounds = bounds; }
   void setSizeIsScaleInvariant(bool invariant) {
     m_sizeIsScaleInvariant = invariant;

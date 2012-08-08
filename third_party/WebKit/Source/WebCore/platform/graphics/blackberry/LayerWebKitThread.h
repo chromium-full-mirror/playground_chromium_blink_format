@@ -148,6 +148,11 @@ class LayerWebKitThread : public RefCounted<LayerWebKitThread>,
     setNeedsCommit();
   }
 
+  void setBoundsOrigin(const FloatPoint& boundsOrigin) {
+    m_boundsOrigin = boundsOrigin;
+    setNeedsCommit();
+  }
+
   const LayerWebKitThread* rootLayer() const;
 
   void removeAllSublayers();
