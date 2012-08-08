@@ -61,7 +61,7 @@ v8::Handle<v8::Value> V8MutationObserver::constructorCallback(
 
   v8::Local<v8::Value> arg = args[0];
   if (!arg->IsObject())
-    return throwError(TYPE_MISMATCH_ERR, args.GetIsolate());
+    return V8Proxy::setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
 
   ScriptExecutionContext* context = getScriptExecutionContext();
   if (!context)
