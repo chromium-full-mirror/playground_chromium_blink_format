@@ -88,6 +88,9 @@ class LayoutTestController : public JSWrappable {
   void dumpProgressFinishedCallback() {
     setShouldDumpProgressFinishedCallback(true);
   }
+  void dumpResourceResponseMIMETypes() {
+    m_dumpResourceResponseMIMETypes = true;
+  }
 
   void setShouldDumpFrameLoadCallbacks(bool value) {
     m_dumpFrameLoadCallbacks = value;
@@ -203,6 +206,10 @@ class LayoutTestController : public JSWrappable {
   bool shouldDumpProgressFinishedCallback() const {
     return m_dumpProgressFinishedCallback;
   }
+  bool shouldDumpResourceResponseMIMETypes() const {
+    return m_dumpResourceResponseMIMETypes;
+  }
+
   bool isPolicyDelegateEnabled() const { return m_policyDelegateEnabled; }
   bool isPolicyDelegatePermissive() const { return m_policyDelegatePermissive; }
 
@@ -297,6 +304,7 @@ class LayoutTestController : public JSWrappable {
   bool m_dumpFullScreenCallbacks;
   bool m_dumpFrameLoadCallbacks;
   bool m_dumpProgressFinishedCallback;
+  bool m_dumpResourceResponseMIMETypes;
   bool m_waitToDump;  // True if waitUntilDone() has been called, but
                       // notifyDone() has not yet been called.
   bool m_testRepaint;
