@@ -41,4 +41,6 @@ void setGstElementClassMetadata(GstElementClass*,
                                 const char* longName,
                                 const char* description,
                                 const char* author);
+bool gstObjectIsFloating(GstObject*);
+void notifyGstTagsOnPad(GstElement*, GstPad*, GstTagList*);
 #endif  // GStreamerVersioning_h
