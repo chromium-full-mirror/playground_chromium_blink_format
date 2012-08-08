@@ -147,7 +147,7 @@ void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
     RenderButton* buttonRenderer = toRenderButton(button->renderer());
     // FIXME: Make this work with transforms.
     LayoutUnit textY =
-        buttonRenderer->absoluteBoundingBoxRectIgnoringTransforms().y() +
+        paintOffset.y() +
         buttonRenderer->baselinePosition(
             AlphabeticBaseline, true, HorizontalLine, PositionOnContainingLine);
 
