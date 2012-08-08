@@ -58,6 +58,7 @@ class LayerTreeCoordinator : public LayerTreeHost,
       const WebCore::IntRect& scrollRect,
       const WebCore::IntSize& scrollOffset);
   virtual void forceRepaint();
+  virtual bool forceRepaintAsync(uint64_t callbackID);
   virtual void sizeDidChange(const WebCore::IntSize& newSize);
 
   virtual void didInstallPageOverlay();
@@ -168,6 +169,7 @@ class LayerTreeCoordinator : public LayerTreeHost,
   void layerFlushTimerFired(WebCore::Timer<LayerTreeCoordinator>*);
   WebCore::Timer<LayerTreeCoordinator> m_layerFlushTimer;
   bool m_layerFlushSchedulingEnabled;
+  uint64_t m_forceRepaintAsyncCallbackID;
 };
 }
 

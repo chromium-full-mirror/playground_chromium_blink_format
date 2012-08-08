@@ -37,6 +37,7 @@
 #include "SurfaceUpdateInfo.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebPage.h"
+#include "WebPageProxyMessages.h"
 #include <WebCore/Frame.h>
 #include <WebCore/FrameView.h>
 #include <WebCore/Page.h>
@@ -80,7 +81,8 @@ LayerTreeCoordinator::LayerTreeCoordinator(WebPage* webPage)
       m_shouldSyncFrame(false),
       m_shouldSyncRootLayer(true),
       m_layerFlushTimer(this, &LayerTreeCoordinator::layerFlushTimerFired),
-      m_layerFlushSchedulingEnabled(true) {
+      m_layerFlushSchedulingEnabled(true),
+      m_forceRepaintAsyncCallbackID(0) {
   // Create a root layer.
   m_rootLayer = GraphicsLayer::create(this);
   CoordinatedGraphicsLayer* webRootLayer =
@@ -192,6 +194,15 @@ void LayerTreeCoordinator::forceRepaint() {
   flushPendingLayerChanges();
 }
 
+bool LayerTreeCoordinator::forceRepaintAsync(uint64_t callbackID) {
+  // We expect the UI process to not require a new repaint until the previous
+  // one has finished.
+  ASSERT(!m_forceRepaintAsyncCallbackID);
+  m_forceRepaintAsyncCallbackID = callbackID;
+  scheduleLayerFlush();
+  return true;
+}
+
 void LayerTreeCoordinator::sizeDidChange(const WebCore::IntSize& newSize) {
   if (m_rootLayer->size() == newSize)
     return;
@@ -246,6 +257,9 @@ void LayerTreeCoordinator::setPageOverlayOpacity(float value) {
 }
 
 bool LayerTreeCoordinator::flushPendingLayerChanges() {
+  if (m_waitingForUIProcess)
+    return false;
+
   m_shouldSyncFrame = false;
   bool didSync = m_webPage->corePage()
                      ->mainFrame()
@@ -264,14 +278,20 @@ bool LayerTreeCoordinator::flushPendingLayerChanges() {
     m_shouldSyncRootLayer = false;
   }
 
-  if (!m_shouldSyncFrame)
-    return didSync;
+  if (m_shouldSyncFrame) {
+    didSync = true;
+    m_webPage->send(Messages::LayerTreeCoordinatorProxy::DidRenderFrame());
+    m_waitingForUIProcess = true;
+    m_shouldSyncFrame = false;
+  }
 
-  m_webPage->send(Messages::LayerTreeCoordinatorProxy::DidRenderFrame());
-  m_waitingForUIProcess = true;
-  m_shouldSyncFrame = false;
+  if (m_forceRepaintAsyncCallbackID) {
+    m_webPage->send(
+        Messages::WebPageProxy::VoidCallback(m_forceRepaintAsyncCallbackID));
+    m_forceRepaintAsyncCallbackID = 0;
+  }
 
-  return true;
+  return didSync;
 }
 
 void LayerTreeCoordinator::syncLayerState(WebLayerID id,

@@ -61,6 +61,7 @@ class DrawingAreaImpl : public DrawingArea {
   }
   virtual LayerTreeHost* layerTreeHost() const { return m_layerTreeHost.get(); }
   virtual void forceRepaint();
+  virtual bool forceRepaintAsync(uint64_t callbackID);
 
   virtual void didInstallPageOverlay();
   virtual void didUninstallPageOverlay();
