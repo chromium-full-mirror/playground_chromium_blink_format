@@ -125,7 +125,7 @@ v8::Handle<v8::Value> V8HTMLOptionsCollection::indexedPropertyGetter(
 
   RefPtr<Node> result = collection->item(index);
   if (!result)
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
 
   return toV8(result.release(), info.GetIsolate());
 }

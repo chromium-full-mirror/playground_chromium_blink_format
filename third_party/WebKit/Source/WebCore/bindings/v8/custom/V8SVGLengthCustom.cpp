@@ -99,7 +99,7 @@ v8::Handle<v8::Value> V8SVGLength::convertToSpecifiedUnitsCallback(
     return V8Proxy::setDOMException(ec, args.GetIsolate());
 
   wrapper->commitChange();
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 }  // namespace WebCore

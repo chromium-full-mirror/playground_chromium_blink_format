@@ -208,7 +208,7 @@ v8::Handle<v8::Value> V8DeviceMotionEvent::initDeviceMotionEventCallback(
       DeviceMotionData::create(acceleration, accelerationIncludingGravity,
                                rotationRate, intervalProvided, interval);
   imp->initDeviceMotionEvent(type, bubbles, cancelable, deviceMotionData.get());
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 }  // namespace WebCore

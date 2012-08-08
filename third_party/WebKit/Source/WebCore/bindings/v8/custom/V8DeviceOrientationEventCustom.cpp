@@ -103,7 +103,7 @@ V8DeviceOrientationEvent::initDeviceOrientationEventCallback(
       alphaProvided, alpha, betaProvided, beta, gammaProvided, gamma,
       absoluteProvided, absolute);
   imp->initDeviceOrientationEvent(type, bubbles, cancelable, orientation.get());
-  return v8::Handle<v8::Value>();
+  return v8Undefined();
 }
 
 }  // namespace WebCore

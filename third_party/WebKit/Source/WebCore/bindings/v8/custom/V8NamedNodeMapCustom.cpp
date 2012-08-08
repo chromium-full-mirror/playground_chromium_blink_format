@@ -50,7 +50,7 @@ v8::Handle<v8::Value> V8NamedNodeMap::indexedPropertyGetter(
   NamedNodeMap* imp = V8NamedNodeMap::toNative(info.Holder());
   RefPtr<Node> result = imp->item(index);
   if (!result)
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
 
   return toV8(result.release(), info.GetIsolate());
 }
@@ -61,14 +61,14 @@ v8::Handle<v8::Value> V8NamedNodeMap::namedPropertyGetter(
   INC_STATS("DOM.NamedNodeMap.NamedPropertyGetter");
 
   if (!info.Holder()->GetRealNamedPropertyInPrototypeChain(name).IsEmpty())
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
   if (info.Holder()->HasRealNamedCallbackProperty(name))
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
 
   NamedNodeMap* imp = V8NamedNodeMap::toNative(info.Holder());
   RefPtr<Node> result = imp->getNamedItem(toWebCoreString(name));
   if (!result)
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
 
   return toV8(result.release(), info.GetIsolate());
 }

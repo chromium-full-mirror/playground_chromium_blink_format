@@ -53,7 +53,7 @@ v8::Handle<v8::Value> V8HTMLSelectElement::indexedPropertyGetter(
   RefPtr<Node> result =
       V8HTMLSelectElement::toNative(info.Holder())->item(index);
   if (!result)
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
 
   return toV8(result.release(), info.GetIsolate());
 }

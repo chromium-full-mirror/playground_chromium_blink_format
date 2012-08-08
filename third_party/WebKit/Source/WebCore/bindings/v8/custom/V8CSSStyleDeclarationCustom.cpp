@@ -200,14 +200,14 @@ v8::Handle<v8::Value> V8CSSStyleDeclaration::namedPropertyGetter(
   INC_STATS("DOM.CSSStyleDeclaration.NamedPropertyGetter");
   // First look for API defined attributes on the style declaration object.
   if (info.Holder()->HasRealNamedCallbackProperty(name))
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
 
   // Search the style declaration.
   CSSPropertyInfo* propInfo = cssPropertyInfo(name);
 
   // Do not handle non-property names.
   if (!propInfo)
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
 
   CSSStyleDeclaration* imp = V8CSSStyleDeclaration::toNative(info.Holder());
   RefPtr<CSSValue> cssValue = imp->getPropertyCSSValueInternal(
@@ -236,7 +236,7 @@ v8::Handle<v8::Value> V8CSSStyleDeclaration::namedPropertySetter(
   CSSStyleDeclaration* imp = V8CSSStyleDeclaration::toNative(info.Holder());
   CSSPropertyInfo* propInfo = cssPropertyInfo(name);
   if (!propInfo)
-    return v8::Handle<v8::Value>();
+    return v8Undefined();
 
   String propertyValue = toWebCoreStringWithNullCheck(value);
   if (propInfo->hadPixelOrPosPrefix)
