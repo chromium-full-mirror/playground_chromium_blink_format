@@ -122,7 +122,6 @@ class PageClient {
   virtual void pageDidRequestScroll(const WebCore::IntPoint&) = 0;
 #endif
 #if PLATFORM(QT)
-  virtual void didChangeContentsSize(const WebCore::IntSize&) = 0;
   virtual void didFindZoomableArea(const WebCore::IntPoint&,
                                    const WebCore::IntRect&) = 0;
   virtual void didReceiveMessageFromNavigatorQtObject(const String&) = 0;
@@ -146,6 +145,10 @@ class PageClient {
 #if PLATFORM(QT) || PLATFORM(EFL)
   virtual void handleDownloadRequest(DownloadProxy*) = 0;
 #endif  // PLATFORM(QT) || PLATFORM(EFL)
+
+#if PLATFORM(QT) || PLATFORM(EFL)
+  virtual void didChangeContentsSize(const WebCore::IntSize&) = 0;
+#endif
 
 #if PLATFORM(QT) || PLATFORM(GTK)
   virtual void startDrag(const WebCore::DragData&,

@@ -20,6 +20,8 @@
 #ifndef LayerTreeCoordinator_h
 #define LayerTreeCoordinator_h
 
+#if USE(COORDINATED_GRAPHICS)
+
 #include "CoordinatedGraphicsLayer.h"
 #include "LayerTreeContext.h"
 #include "LayerTreeHost.h"
@@ -113,9 +115,7 @@ class LayerTreeCoordinator : public LayerTreeHost,
       ShareableBitmap::Flags,
       ShareableSurface::Handle&,
       WebCore::IntPoint&);
-#if USE(COORDINATED_GRAPHICS)
   virtual void scheduleAnimation() OVERRIDE;
-#endif
 
  protected:
   explicit LayerTreeCoordinator(WebPage*);
@@ -170,5 +170,7 @@ class LayerTreeCoordinator : public LayerTreeHost,
   bool m_layerFlushSchedulingEnabled;
 };
 }
+
+#endif
 
 #endif  // LayerTreeCoordinator_h

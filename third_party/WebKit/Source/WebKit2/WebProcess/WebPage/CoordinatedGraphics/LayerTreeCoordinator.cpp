@@ -26,6 +26,7 @@
 
 #include "config.h"
 
+#if USE(COORDINATED_GRAPHICS)
 #include "LayerTreeCoordinator.h"
 
 #include "CoordinatedGraphicsLayer.h"
@@ -616,11 +617,9 @@ void LayerTreeCoordinator::setVisibleContentsRect(
     m_shouldSendScrollPositionUpdate = true;
 }
 
-#if USE(COORDINATED_GRAPHICS)
 void LayerTreeCoordinator::scheduleAnimation() {
   scheduleLayerFlush();
 }
-#endif
 
 void LayerTreeCoordinator::renderNextFrame() {
   m_waitingForUIProcess = false;
@@ -669,3 +668,4 @@ PassOwnPtr<WebCore::GraphicsContext> LayerTreeCoordinator::beginContentUpdate(
 }
 
 }  // namespace WebKit
+#endif  // USE(COORDINATED_GRAPHICS)
