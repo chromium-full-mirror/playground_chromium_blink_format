@@ -1207,7 +1207,7 @@ void InjectedBundlePage::didReceiveResponseForResource(
   WKRetainPtr<WKStringRef> urlString =
       adoptWK(WKURLCopyLastPathComponent(url.get()));
   WKRetainPtr<WKStringRef> mimeTypeString =
-      adoptWK(WKURLResponseCopyMimeType(response));
+      adoptWK(WKURLResponseCopyMIMEType(response));
 
   InjectedBundle::shared().stringBuilder()->append(toWTFString(urlString));
   InjectedBundle::shared().stringBuilder()->append(" has MIME type ");
