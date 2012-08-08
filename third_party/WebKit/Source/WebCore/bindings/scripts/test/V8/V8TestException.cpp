@@ -111,13 +111,10 @@ v8::Handle<v8::Object> V8TestException::wrapSlow(PassRefPtr<TestException> impl,
   wrapper = V8DOMWrapper::instantiateV8Object(proxy, &info, impl.get());
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
-
   v8::Persistent<v8::Object> wrapperHandle =
-      v8::Persistent<v8::Object>::New(wrapper);
-
+      V8DOMWrapper::setJSWrapperForDOMObject(impl, wrapper, isolate);
   if (!hasDependentLifetime)
     wrapperHandle.MarkIndependent();
-  V8DOMWrapper::setJSWrapperForDOMObject(impl, wrapperHandle, isolate);
   return wrapper;
 }
 

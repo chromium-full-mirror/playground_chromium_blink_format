@@ -106,10 +106,9 @@ static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
 
   V8DOMWrapper::setDOMWrapper(wrapper, &V8TestNamedConstructorConstructor::info,
                               impl.get());
-  V8DOMWrapper::setJSWrapperForActiveDOMObject(
-      impl.release(), v8::Persistent<v8::Object>::New(wrapper),
-      args.GetIsolate());
-  return args.Holder();
+  V8DOMWrapper::setJSWrapperForActiveDOMObject(impl.release(), wrapper,
+                                               args.GetIsolate());
+  return wrapper;
 fail:
   return V8Proxy::setDOMException(ec, args.GetIsolate());
 }
@@ -193,13 +192,10 @@ v8::Handle<v8::Object> V8TestNamedConstructor::wrapSlow(
   wrapper = V8DOMWrapper::instantiateV8Object(proxy, &info, impl.get());
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
-
   v8::Persistent<v8::Object> wrapperHandle =
-      v8::Persistent<v8::Object>::New(wrapper);
-
+      V8DOMWrapper::setJSWrapperForActiveDOMObject(impl, wrapper, isolate);
   if (!hasDependentLifetime)
     wrapperHandle.MarkIndependent();
-  V8DOMWrapper::setJSWrapperForActiveDOMObject(impl, wrapperHandle, isolate);
   return wrapper;
 }
 
