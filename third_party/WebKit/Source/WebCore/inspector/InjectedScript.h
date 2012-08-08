@@ -100,7 +100,8 @@ class InjectedScript : public InjectedScriptBase {
 
   PassRefPtr<TypeBuilder::Runtime::RemoteObject> wrapObject(
       const ScriptValue&,
-      const String& groupName) const;
+      const String& groupName,
+      bool generatePreview = false) const;
   PassRefPtr<TypeBuilder::Runtime::RemoteObject> wrapNode(
       Node*,
       const String& groupName);
