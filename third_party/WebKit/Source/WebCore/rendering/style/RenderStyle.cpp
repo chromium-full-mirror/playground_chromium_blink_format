@@ -652,10 +652,6 @@ StyleDifference RenderStyle::diff(
     return StyleDifferenceLayout;
   }
 
-  if (!QuotesData::equals(rareInheritedData->quotes.get(),
-                          other->rareInheritedData->quotes.get()))
-    return StyleDifferenceLayout;
-
 #if ENABLE(SVG)
   // SVGRenderStyle::diff() might have returned StyleDifferenceRepaint, eg. if
   // fill changes.
