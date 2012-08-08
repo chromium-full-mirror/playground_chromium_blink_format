@@ -223,13 +223,7 @@ void EventDispatcher::adjustRelatedTarget(
 }
 
 EventDispatcher::EventDispatcher(Node* node)
-    : m_node(node),
-      m_ancestorsInitialized(false)
-#ifndef NDEBUG
-      ,
-      m_eventDispatched(false)
-#endif
-{
+    : m_node(node), m_ancestorsInitialized(false) {
   ASSERT(node);
   m_view = node->document()->view();
 }
@@ -267,10 +261,6 @@ void EventDispatcher::ensureEventAncestors(Event* event) {
 }
 
 bool EventDispatcher::dispatchEvent(PassRefPtr<Event> prpEvent) {
-#ifndef NDEBUG
-  ASSERT(!m_eventDispatched);
-  m_eventDispatched = true;
-#endif
   RefPtr<Event> event = prpEvent;
   ChildNodesLazySnapshot::takeChildNodesLazySnapshot();
 
