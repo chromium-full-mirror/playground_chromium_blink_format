@@ -1904,7 +1904,7 @@ class CCLayerTreeHostTestManySurfaces : public CCLayerTreeHostTest {
 
 SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestManySurfaces)
 
-// A loseContext(1) should lead to a didRecreateContext(true)
+// A loseContext(1) should lead to a didRecreateOutputSurface(true)
 class CCLayerTreeHostTestSetSingleLostContext : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetSingleLostContext() {}
@@ -1913,7 +1913,7 @@ class CCLayerTreeHostTestSetSingleLostContext : public CCLayerTreeHostTest {
 
   virtual void didCommitAndDrawFrame() { m_layerTreeHost->loseContext(1); }
 
-  virtual void didRecreateContext(bool succeeded) {
+  virtual void didRecreateOutputSurface(bool succeeded) {
     EXPECT_TRUE(succeeded);
     endTest();
   }
@@ -1925,7 +1925,7 @@ TEST_F(CCLayerTreeHostTestSetSingleLostContext, runMultiThread) {
   runTest(true);
 }
 
-// A loseContext(10) should lead to a didRecreateContext(false), and
+// A loseContext(10) should lead to a didRecreateOutputSurface(false), and
 // a finishAllRendering() should not hang.
 class CCLayerTreeHostTestSetRepeatedLostContext : public CCLayerTreeHostTest {
  public:
@@ -1935,7 +1935,7 @@ class CCLayerTreeHostTestSetRepeatedLostContext : public CCLayerTreeHostTest {
 
   virtual void didCommitAndDrawFrame() { m_layerTreeHost->loseContext(10); }
 
-  virtual void didRecreateContext(bool succeeded) {
+  virtual void didRecreateOutputSurface(bool succeeded) {
     EXPECT_FALSE(succeeded);
     m_layerTreeHost->finishAllRendering();
     endTest();

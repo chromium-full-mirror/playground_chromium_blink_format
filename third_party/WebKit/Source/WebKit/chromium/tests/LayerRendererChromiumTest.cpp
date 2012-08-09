@@ -29,6 +29,7 @@
 #include "LayerRendererChromium.h"
 
 #include "CCTestCommon.h"
+#include "FakeWebCompositorOutputSurface.h"
 #include "FakeWebGraphicsContext3D.h"
 #include "GraphicsContext3D.h"
 #include "cc/CCDrawQuad.h"
@@ -155,7 +156,7 @@ class LayerRendererChromiumTest : public testing::Test {
   LayerRendererChromiumTest()
       : m_suggestHaveBackbufferYes(1, true),
         m_suggestHaveBackbufferNo(1, false),
-        m_context(CCGraphicsContext::create3D(
+        m_context(FakeWebCompositorOutputSurface::create(
             adoptPtr(new FrameCountingMemoryAllocationSettingContext()))),
         m_resourceProvider(CCResourceProvider::create(m_context.get())),
         m_layerRendererChromium(&m_mockClient, m_resourceProvider.get()) {}
@@ -421,8 +422,8 @@ class ForbidSynchronousCallContext : public FakeWebGraphicsContext3D {
 TEST(LayerRendererChromiumTest2, initializationDoesNotMakeSynchronousCalls) {
   CCScopedSettings scopedSettings;
   FakeCCRendererClient mockClient;
-  OwnPtr<CCGraphicsContext> context(
-      CCGraphicsContext::create3D(adoptPtr(new ForbidSynchronousCallContext)));
+  OwnPtr<CCGraphicsContext> context(FakeWebCompositorOutputSurface::create(
+      adoptPtr(new ForbidSynchronousCallContext)));
   OwnPtr<CCResourceProvider> resourceProvider(
       CCResourceProvider::create(context.get()));
   FakeLayerRendererChromium layerRendererChromium(&mockClient,
@@ -463,8 +464,8 @@ TEST(LayerRendererChromiumTest2,
      initializationWithQuicklyLostContextDoesNotAssert) {
   CCScopedSettings scopedSettings;
   FakeCCRendererClient mockClient;
-  OwnPtr<CCGraphicsContext> context(
-      CCGraphicsContext::create3D(adoptPtr(new LoseContextOnFirstGetContext)));
+  OwnPtr<CCGraphicsContext> context(FakeWebCompositorOutputSurface::create(
+      adoptPtr(new LoseContextOnFirstGetContext)));
   OwnPtr<CCResourceProvider> resourceProvider(
       CCResourceProvider::create(context.get()));
   FakeLayerRendererChromium layerRendererChromium(&mockClient,
@@ -491,7 +492,7 @@ TEST(
     LayerRendererChromiumTest2,
     initializationWithoutGpuMemoryManagerExtensionSupportShouldDefaultToNonZeroAllocation) {
   FakeCCRendererClient mockClient;
-  OwnPtr<CCGraphicsContext> context(CCGraphicsContext::create3D(
+  OwnPtr<CCGraphicsContext> context(FakeWebCompositorOutputSurface::create(
       adoptPtr(new ContextThatDoesNotSupportMemoryManagmentExtensions)));
   OwnPtr<CCResourceProvider> resourceProvider(
       CCResourceProvider::create(context.get()));
@@ -517,8 +518,8 @@ class ClearCountingContext : public FakeWebGraphicsContext3D {
 
 TEST(LayerRendererChromiumTest2, opaqueBackground) {
   FakeCCRendererClient mockClient;
-  OwnPtr<CCGraphicsContext> ccContext(
-      CCGraphicsContext::create3D(adoptPtr(new ClearCountingContext)));
+  OwnPtr<CCGraphicsContext> ccContext(FakeWebCompositorOutputSurface::create(
+      adoptPtr(new ClearCountingContext)));
   ClearCountingContext* context =
       static_cast<ClearCountingContext*>(ccContext->context3D());
   OwnPtr<CCResourceProvider> resourceProvider(
@@ -544,8 +545,8 @@ TEST(LayerRendererChromiumTest2, opaqueBackground) {
 
 TEST(LayerRendererChromiumTest2, transparentBackground) {
   FakeCCRendererClient mockClient;
-  OwnPtr<CCGraphicsContext> ccContext(
-      CCGraphicsContext::create3D(adoptPtr(new ClearCountingContext)));
+  OwnPtr<CCGraphicsContext> ccContext(FakeWebCompositorOutputSurface::create(
+      adoptPtr(new ClearCountingContext)));
   ClearCountingContext* context =
       static_cast<ClearCountingContext*>(ccContext->context3D());
   OwnPtr<CCResourceProvider> resourceProvider(
