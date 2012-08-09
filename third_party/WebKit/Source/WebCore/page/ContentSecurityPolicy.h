@@ -105,10 +105,12 @@ class ContentSecurityPolicy {
   void gatherReportURIs(DOMStringList&) const;
 
   void reportDuplicateDirective(const String&) const;
-  void reportInvalidNonce(const String&) const;
   void reportIgnoredPathComponent(const String& directiveName,
                                   const String& completeSource,
                                   const String& path) const;
+  void reportInvalidNonce(const String&) const;
+  void reportInvalidSourceExpression(const String& directiveName,
+                                     const String& source) const;
   void reportUnrecognizedDirective(const String&) const;
   void reportViolation(
       const String& directiveText,
