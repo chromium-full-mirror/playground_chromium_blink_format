@@ -134,10 +134,12 @@ void WebIDBObjectStoreImpl::deleteIndex(const WebString& name,
 }
 
 void WebIDBObjectStoreImpl::openCursor(const WebIDBKeyRange& keyRange,
-                                       unsigned short direction,
+                                       WebIDBCursor::Direction direction,
                                        WebIDBCallbacks* callbacks,
+                                       WebIDBTransaction::TaskType,
                                        const WebIDBTransaction& transaction,
                                        WebExceptionCode& ec) {
+  // FIXME: Pass along TaskType when the API becomes available.
   m_objectStore->openCursor(
       keyRange, direction, IDBCallbacksProxy::create(adoptPtr(callbacks)),
       transaction.getIDBTransactionBackendInterface(), ec);
