@@ -70,6 +70,11 @@ class SVGStyleElement : public SVGElement,
   virtual void startLoadingDynamicSheet() {
     StyleElement::startLoadingDynamicSheet(document());
   }
+  virtual Timer<SVGElement>* svgLoadEventTimer() OVERRIDE {
+    return &m_svgLoadEventTimer;
+  }
+
+  Timer<SVGElement> m_svgLoadEventTimer;
 };
 
 }  // namespace WebCore

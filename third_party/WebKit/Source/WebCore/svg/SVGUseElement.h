@@ -147,12 +147,16 @@ class SVGUseElement : public SVGStyledTransformableElement,
   }
   virtual bool isParserInserted() const { return m_wasInsertedByParser; }
   virtual bool haveFiredLoadEvent() const { return m_haveFiredLoadEvent; }
+  virtual Timer<SVGElement>* svgLoadEventTimer() OVERRIDE {
+    return &m_svgLoadEventTimer;
+  }
 
   bool m_wasInsertedByParser;
   bool m_haveFiredLoadEvent;
   bool m_needsShadowTreeRecreation;
   RefPtr<SVGElementInstance> m_targetElementInstance;
   CachedResourceHandle<CachedSVGDocument> m_cachedDocument;
+  Timer<SVGElement> m_svgLoadEventTimer;
 };
 }
 

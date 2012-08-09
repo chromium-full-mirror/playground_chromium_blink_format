@@ -93,6 +93,9 @@ class SVGScriptElement : public SVGElement,
   virtual bool haveFiredLoadEvent() const {
     return ScriptElement::haveFiredLoadEvent();
   }
+  virtual Timer<SVGElement>* svgLoadEventTimer() OVERRIDE {
+    return &m_svgLoadEventTimer;
+  }
 
   BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGScriptElement)
   DECLARE_ANIMATED_STRING(Href, href)
@@ -100,6 +103,7 @@ class SVGScriptElement : public SVGElement,
   END_DECLARE_ANIMATED_PROPERTIES
 
   String m_type;
+  Timer<SVGElement> m_svgLoadEventTimer;
 };
 
 }  // namespace WebCore

@@ -111,7 +111,7 @@ void SVGExternalResourcesRequired::insertedIntoDocument(
   if (externalResourcesRequiredBaseValue())
     return;
   setHaveFiredLoadEvent(true);
-  targetElement->sendSVGLoadEventIfPossible();
+  targetElement->sendSVGLoadEventIfPossibleAsynchronously();
 }
 
 void SVGExternalResourcesRequired::finishParsingChildren() {

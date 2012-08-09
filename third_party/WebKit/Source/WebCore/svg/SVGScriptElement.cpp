@@ -52,7 +52,8 @@ inline SVGScriptElement::SVGScriptElement(const QualifiedName& tagName,
                                           bool wasInsertedByParser,
                                           bool alreadyStarted)
     : SVGElement(tagName, document),
-      ScriptElement(this, wasInsertedByParser, alreadyStarted) {
+      ScriptElement(this, wasInsertedByParser, alreadyStarted),
+      m_svgLoadEventTimer(this, &SVGElement::svgLoadEventTimerFired) {
   ASSERT(hasTagName(SVGNames::scriptTag));
   registerAnimatedPropertiesForSVGScriptElement();
 }

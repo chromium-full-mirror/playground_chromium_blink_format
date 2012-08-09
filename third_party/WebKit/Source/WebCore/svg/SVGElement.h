@@ -27,6 +27,7 @@
 #include "SVGParsingError.h"
 #include "SVGPropertyInfo.h"
 #include "StyledElement.h"
+#include "Timer.h"
 #include <wtf/HashMap.h>
 
 namespace WebCore {
@@ -73,6 +74,9 @@ class SVGElement : public StyledElement {
                                                 Vector<AnimatedPropertyType>&);
 
   void sendSVGLoadEventIfPossible(bool sendParentLoadEvents = false);
+  void sendSVGLoadEventIfPossibleAsynchronously();
+  void svgLoadEventTimerFired(Timer<SVGElement>*);
+  virtual Timer<SVGElement>* svgLoadEventTimer();
 
   virtual AffineTransform* supplementalTransform() { return 0; }
 
