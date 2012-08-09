@@ -128,12 +128,13 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyPointerEvents, CSSPropertyPosition, CSSPropertyResize,
     CSSPropertyRight, CSSPropertySpeak, CSSPropertyTableLayout,
     CSSPropertyTabSize, CSSPropertyTextAlign, CSSPropertyTextDecoration,
-    CSSPropertyTextIndent, CSSPropertyTextRendering, CSSPropertyTextShadow,
-    CSSPropertyTextOverflow, CSSPropertyTextTransform, CSSPropertyTop,
-    CSSPropertyUnicodeBidi, CSSPropertyVerticalAlign, CSSPropertyVisibility,
-    CSSPropertyWhiteSpace, CSSPropertyWidows, CSSPropertyWidth,
-    CSSPropertyWordBreak, CSSPropertyWordSpacing, CSSPropertyWordWrap,
-    CSSPropertyZIndex, CSSPropertyZoom,
+    CSSPropertyWebkitTextDecorationLine, CSSPropertyTextIndent,
+    CSSPropertyTextRendering, CSSPropertyTextShadow, CSSPropertyTextOverflow,
+    CSSPropertyTextTransform, CSSPropertyTop, CSSPropertyUnicodeBidi,
+    CSSPropertyVerticalAlign, CSSPropertyVisibility, CSSPropertyWhiteSpace,
+    CSSPropertyWidows, CSSPropertyWidth, CSSPropertyWordBreak,
+    CSSPropertyWordSpacing, CSSPropertyWordWrap, CSSPropertyZIndex,
+    CSSPropertyZoom,
 
     CSSPropertyWebkitAnimationDelay, CSSPropertyWebkitAnimationDirection,
     CSSPropertyWebkitAnimationDuration, CSSPropertyWebkitAnimationFillMode,
@@ -1222,6 +1223,7 @@ static PassRefPtr<CSSValue> renderUnicodeBidiFlagsToCSSValue(
 
 static PassRefPtr<CSSValue> renderTextDecorationFlagsToCSSValue(
     int textDecoration) {
+  // Blink value is ignored.
   RefPtr<CSSValueList> list = CSSValueList::createSpaceSeparated();
   if (textDecoration & UNDERLINE)
     list->append(cssValuePool().createIdentifierValue(CSSValueUnderline));
@@ -1229,8 +1231,6 @@ static PassRefPtr<CSSValue> renderTextDecorationFlagsToCSSValue(
     list->append(cssValuePool().createIdentifierValue(CSSValueOverline));
   if (textDecoration & LINE_THROUGH)
     list->append(cssValuePool().createIdentifierValue(CSSValueLineThrough));
-  if (textDecoration & BLINK)
-    list->append(cssValuePool().createIdentifierValue(CSSValueBlink));
 
   if (!list->length())
     return cssValuePool().createIdentifierValue(CSSValueNone);
@@ -2126,6 +2126,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyTextAlign:
       return cssValuePool().createValue(style->textAlign());
     case CSSPropertyTextDecoration:
+    case CSSPropertyWebkitTextDecorationLine:
       return renderTextDecorationFlagsToCSSValue(style->textDecoration());
     case CSSPropertyWebkitTextDecorationsInEffect:
       return renderTextDecorationFlagsToCSSValue(

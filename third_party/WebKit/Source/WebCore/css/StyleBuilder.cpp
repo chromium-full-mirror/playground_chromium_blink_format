@@ -2704,6 +2704,8 @@ StyleBuilder::StyleBuilder() {
                      ApplyPropertyTextAlign::createHandler());
   setPropertyHandler(CSSPropertyTextDecoration,
                      ApplyPropertyTextDecoration::createHandler());
+  setPropertyHandler(CSSPropertyWebkitTextDecorationLine,
+                     ApplyPropertyTextDecoration::createHandler());
   setPropertyHandler(
       CSSPropertyTextIndent,
       ApplyPropertyLength<&RenderStyle::textIndent, &RenderStyle::setTextIndent,
