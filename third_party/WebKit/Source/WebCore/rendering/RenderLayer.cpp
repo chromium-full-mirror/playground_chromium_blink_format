@@ -1551,7 +1551,7 @@ void RenderLayer::convertToLayerCoords(const RenderLayer* ancestorLayer,
     // view. We can obtain this by calling
     // localToAbsolute() on the RenderView.
     FloatPoint absPos = renderer()->localToAbsolute(FloatPoint(), true);
-    location += flooredLayoutSize(absPos);
+    location += LayoutSize(absPos.x(), absPos.y());
     return;
   }
 
