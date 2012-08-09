@@ -91,14 +91,15 @@ class WebPagePopupImpl : public WebPagePopup,
 
   explicit WebPagePopupImpl(WebWidgetClient*);
   bool initPage();
+  void reposition(const WebSize&);
 
   WebWidgetClient* m_widgetClient;
   WebRect m_windowRectInScreen;
+  WebCore::IntRect m_originBoundsInRootView;
   WebViewImpl* m_webView;
   OwnPtr<WebCore::Page> m_page;
   OwnPtr<PagePopupChromeClient> m_chromeClient;
   WebCore::PagePopupClient* m_popupClient;
-  bool m_isPutAboveOrigin;
 
   friend class WebPagePopup;
   friend class PagePopupChromeClient;
