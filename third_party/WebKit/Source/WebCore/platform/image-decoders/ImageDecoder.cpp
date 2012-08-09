@@ -265,6 +265,14 @@ int getScaledValue(const Vector<int>& scaledValues,
 }
 }
 
+bool ImageDecoder::frameHasAlphaAtIndex(size_t index) const {
+  if (m_frameBufferCache.size() <= index)
+    return true;
+  if (m_frameBufferCache[index].status() == ImageFrame::FrameComplete)
+    return m_frameBufferCache[index].hasAlpha();
+  return true;
+}
+
 void ImageDecoder::prepareScaleDataIfNecessary() {
   m_scaled = false;
   m_scaledColumns.clear();
