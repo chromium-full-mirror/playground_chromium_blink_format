@@ -81,6 +81,8 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   virtual void onSwapBuffersCompleteOnImplThread() OVERRIDE {
     ASSERT_NOT_REACHED();
   }
+  virtual void onVSyncParametersChanged(double monotonicTimebase,
+                                        double intervalInSeconds) OVERRIDE {}
   virtual void setNeedsRedrawOnImplThread() OVERRIDE {
     m_layerTreeHost->scheduleComposite();
   }
