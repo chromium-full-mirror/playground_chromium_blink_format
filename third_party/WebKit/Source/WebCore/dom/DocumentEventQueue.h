@@ -38,6 +38,7 @@ namespace WebCore {
 
 class Event;
 class DocumentEventQueueTimer;
+class MemoryObjectInfo;
 class Node;
 class ScriptExecutionContext;
 
@@ -58,6 +59,8 @@ class DocumentEventQueue : public RefCounted<DocumentEventQueue>,
   virtual void close() OVERRIDE;
 
   void enqueueOrDispatchScrollEvent(PassRefPtr<Node>, ScrollEventTargetType);
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   explicit DocumentEventQueue(ScriptExecutionContext*);
