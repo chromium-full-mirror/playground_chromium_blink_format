@@ -52,7 +52,7 @@ inline Frame* firstFrame(BindingState*) {
   return 0;
 }
 
-inline void immediatelyReportUnsafeAccessTo(BindingState*, Document*) {}
+void immediatelyReportUnsafeAccessTo(BindingState*, Document* target);
 }
 
 #endif
