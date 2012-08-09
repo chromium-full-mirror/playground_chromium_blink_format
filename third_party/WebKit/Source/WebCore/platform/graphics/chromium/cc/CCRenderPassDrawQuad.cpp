@@ -35,10 +35,15 @@ PassOwnPtr<CCRenderPassDrawQuad> CCRenderPassDrawQuad::create(
     int renderPassId,
     bool isReplica,
     const CCResourceProvider::ResourceId maskResourceId,
-    const IntRect& contentsChangedSinceLastFrame) {
+    const IntRect& contentsChangedSinceLastFrame,
+    float maskTexCoordScaleX,
+    float maskTexCoordScaleY,
+    float maskTexCoordOffsetX,
+    float maskTexCoordOffsetY) {
   return adoptPtr(new CCRenderPassDrawQuad(
       sharedQuadState, quadRect, renderPassId, isReplica, maskResourceId,
-      contentsChangedSinceLastFrame));
+      contentsChangedSinceLastFrame, maskTexCoordScaleX, maskTexCoordScaleY,
+      maskTexCoordOffsetX, maskTexCoordOffsetY));
 }
 
 CCRenderPassDrawQuad::CCRenderPassDrawQuad(
@@ -47,12 +52,20 @@ CCRenderPassDrawQuad::CCRenderPassDrawQuad(
     int renderPassId,
     bool isReplica,
     CCResourceProvider::ResourceId maskResourceId,
-    const IntRect& contentsChangedSinceLastFrame)
+    const IntRect& contentsChangedSinceLastFrame,
+    float maskTexCoordScaleX,
+    float maskTexCoordScaleY,
+    float maskTexCoordOffsetX,
+    float maskTexCoordOffsetY)
     : CCDrawQuad(sharedQuadState, CCDrawQuad::RenderPass, quadRect),
       m_renderPassId(renderPassId),
       m_isReplica(isReplica),
       m_maskResourceId(maskResourceId),
-      m_contentsChangedSinceLastFrame(contentsChangedSinceLastFrame) {
+      m_contentsChangedSinceLastFrame(contentsChangedSinceLastFrame),
+      m_maskTexCoordScaleX(maskTexCoordScaleX),
+      m_maskTexCoordScaleY(maskTexCoordScaleY),
+      m_maskTexCoordOffsetX(maskTexCoordOffsetX),
+      m_maskTexCoordOffsetY(maskTexCoordOffsetY) {
   ASSERT(m_renderPassId > 0);
 }
 

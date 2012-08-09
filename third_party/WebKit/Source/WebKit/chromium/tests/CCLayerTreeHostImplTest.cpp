@@ -4055,7 +4055,7 @@ static void configureRenderPassTestData(const char* testScript,
         IntRect contentsChangedRect = contentsChanged ? quadRect : IntRect();
         OwnPtr<CCRenderPassDrawQuad> quad = CCRenderPassDrawQuad::create(
             testData.sharedQuadState.get(), quadRect, newRenderPassId,
-            isReplica, 1, contentsChangedRect);
+            isReplica, 1, contentsChangedRect, 1, 1, 0, 0);
         static_cast<CCTestRenderPass*>(renderPass.get())
             ->appendQuad(quad.release());
       }

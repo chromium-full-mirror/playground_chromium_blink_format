@@ -45,7 +45,11 @@ class CCRenderPassDrawQuad : public CCDrawQuad {
       int renderPassId,
       bool isReplica,
       CCResourceProvider::ResourceId maskResourceId,
-      const IntRect& contentsChangedSinceLastFrame);
+      const IntRect& contentsChangedSinceLastFrame,
+      float maskTexCoordScaleX,
+      float maskTexCoordScaleY,
+      float maskTexCoordOffsetX,
+      float maskTexCoordOffsetY);
 
   int renderPassId() const { return m_renderPassId; }
   bool isReplica() const { return m_isReplica; }
@@ -57,6 +61,10 @@ class CCRenderPassDrawQuad : public CCDrawQuad {
   }
 
   static const CCRenderPassDrawQuad* materialCast(const CCDrawQuad*);
+  float maskTexCoordScaleX() const { return m_maskTexCoordScaleX; }
+  float maskTexCoordScaleY() const { return m_maskTexCoordScaleY; }
+  float maskTexCoordOffsetX() const { return m_maskTexCoordOffsetX; }
+  float maskTexCoordOffsetY() const { return m_maskTexCoordOffsetY; }
 
  private:
   CCRenderPassDrawQuad(const CCSharedQuadState*,
@@ -64,12 +72,20 @@ class CCRenderPassDrawQuad : public CCDrawQuad {
                        int renderPassId,
                        bool isReplica,
                        CCResourceProvider::ResourceId maskResourceId,
-                       const IntRect& contentsChangedSinceLastFrame);
+                       const IntRect& contentsChangedSinceLastFrame,
+                       float maskTexCoordScaleX,
+                       float maskTexCoordScaleY,
+                       float maskTexCoordOffsetX,
+                       float maskTexCoordOffsetY);
 
   int m_renderPassId;
   bool m_isReplica;
   CCResourceProvider::ResourceId m_maskResourceId;
   IntRect m_contentsChangedSinceLastFrame;
+  float m_maskTexCoordScaleX;
+  float m_maskTexCoordScaleY;
+  float m_maskTexCoordOffsetX;
+  float m_maskTexCoordOffsetY;
 };
 }
 
