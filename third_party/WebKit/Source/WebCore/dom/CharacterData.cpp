@@ -222,15 +222,19 @@ void CharacterData::dispatchModifiedEvent(const String& oldData) {
     mutationRecipients->enqueueMutationRecord(
         MutationRecord::createCharacterData(this, oldData));
 #endif
-  if (parentNode())
-    parentNode()->childrenChanged();
-  if (document()->hasListenerType(Document::DOMCHARACTERDATAMODIFIED_LISTENER))
-    dispatchScopedEvent(MutationEvent::create(
-        eventNames().DOMCharacterDataModifiedEvent, true, 0, oldData, m_data));
-  dispatchSubtreeModifiedEvent();
+  if (!isInShadowTree()) {
+    if (parentNode())
+      parentNode()->childrenChanged();
+    if (document()->hasListenerType(
+            Document::DOMCHARACTERDATAMODIFIED_LISTENER))
+      dispatchScopedEvent(
+          MutationEvent::create(eventNames().DOMCharacterDataModifiedEvent,
+                                true, 0, oldData, m_data));
+    dispatchSubtreeModifiedEvent();
 #if ENABLE(INSPECTOR)
-  InspectorInstrumentation::characterDataModified(document(), this);
+    InspectorInstrumentation::characterDataModified(document(), this);
 #endif
+  }
 }
 
 void CharacterData::checkCharDataOperation(unsigned offset, ExceptionCode& ec) {
