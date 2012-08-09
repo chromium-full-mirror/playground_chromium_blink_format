@@ -111,7 +111,7 @@ PassRefPtr<WebContext> WebContext::create(const String& injectedBundlePath) {
   WTF::initializeMainThread();
   RunLoop::initializeMainRunLoop();
   return adoptRef(
-      new WebContext(ProcessModelSecondaryProcess, injectedBundlePath));
+      new WebContext(ProcessModelSharedSecondaryProcess, injectedBundlePath));
 }
 
 static Vector<WebContext*>& contexts() {
