@@ -72,8 +72,16 @@ class JSDOMWindowBase : public JSDOMGlobalObject {
   static bool supportsRichSourceInfo(const JSC::JSGlobalObject*);
   static bool shouldInterruptScript(const JSC::JSGlobalObject*);
   static bool javaScriptExperimentsEnabled(const JSC::JSGlobalObject*);
+  static bool allowsAccessFrom(const JSC::JSGlobalObject*, JSC::ExecState*);
 
+  bool allowsAccessFrom(JSC::ExecState*) const;
+  bool allowsAccessFromNoErrorMessage(JSC::ExecState*) const;
+  bool allowsAccessFrom(JSC::ExecState*, String& message) const;
   void printErrorMessage(const String&) const;
+
+  // Don't call this version of allowsAccessFrom -- it's a slightly incorrect
+  // implementation used only by WebScriptObject
+  bool allowsAccessFrom(const JSC::JSGlobalObject*) const;
 
   static JSC::JSObject* toThisObject(JSC::JSCell*, JSC::ExecState*);
   JSDOMWindowShell* shell() const;
@@ -83,6 +91,9 @@ class JSDOMWindowBase : public JSDOMGlobalObject {
  private:
   RefPtr<DOMWindow> m_impl;
   JSDOMWindowShell* m_shell;
+
+  bool allowsAccessFromPrivate(const JSC::JSGlobalObject*) const;
+  String crossDomainAccessErrorMessage(const JSC::JSGlobalObject*) const;
 };
 
 // Returns a JSDOMWindow or jsNull()
