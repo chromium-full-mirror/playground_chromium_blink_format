@@ -207,7 +207,7 @@ JSValue jsTestActiveDOMObjectExcitingAttr(ExecState* exec,
                                           PropertyName) {
   JSTestActiveDOMObject* castedThis =
       jsCast<JSTestActiveDOMObject*>(asObject(slotBase));
-  if (!castedThis->allowsAccessFrom(exec))
+  if (!shouldAllowAccessToFrame(exec, castedThis->impl()->frame()))
     return jsUndefined();
   UNUSED_PARAM(exec);
   TestActiveDOMObject* impl =
@@ -221,7 +221,7 @@ JSValue jsTestActiveDOMObjectConstructor(ExecState* exec,
                                          PropertyName) {
   JSTestActiveDOMObject* domObject =
       jsCast<JSTestActiveDOMObject*>(asObject(slotBase));
-  if (!domObject->allowsAccessFrom(exec))
+  if (!shouldAllowAccessToFrame(exec, domObject->impl()->frame()))
     return jsUndefined();
   return JSTestActiveDOMObject::getConstructor(exec, domObject->globalObject());
 }
@@ -240,7 +240,7 @@ jsTestActiveDOMObjectPrototypeFunctionExcitingFunction(ExecState* exec) {
   JSTestActiveDOMObject* castedThis =
       jsCast<JSTestActiveDOMObject*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestActiveDOMObject::s_info);
-  if (!castedThis->allowsAccessFrom(exec))
+  if (!shouldAllowAccessToFrame(exec, castedThis->impl()->frame()))
     return JSValue::encode(jsUndefined());
   TestActiveDOMObject* impl =
       static_cast<TestActiveDOMObject*>(castedThis->impl());
