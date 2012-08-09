@@ -335,8 +335,8 @@ ConfigureV8TestSerializedScriptValueInterfaceTemplate(
 
 v8::Persistent<v8::FunctionTemplate>
 V8TestSerializedScriptValueInterface::GetRawTemplate() {
-  V8BindingPerIsolateData* data = V8BindingPerIsolateData::current();
-  V8BindingPerIsolateData::TemplateMap::iterator result =
+  V8PerIsolateData* data = V8PerIsolateData::current();
+  V8PerIsolateData::TemplateMap::iterator result =
       data->rawTemplateMap().find(&info);
   if (result != data->rawTemplateMap().end())
     return result->second;
@@ -349,8 +349,8 @@ V8TestSerializedScriptValueInterface::GetRawTemplate() {
 
 v8::Persistent<v8::FunctionTemplate>
 V8TestSerializedScriptValueInterface::GetTemplate() {
-  V8BindingPerIsolateData* data = V8BindingPerIsolateData::current();
-  V8BindingPerIsolateData::TemplateMap::iterator result =
+  V8PerIsolateData* data = V8PerIsolateData::current();
+  V8PerIsolateData::TemplateMap::iterator result =
       data->templateMap().find(&info);
   if (result != data->templateMap().end())
     return result->second;

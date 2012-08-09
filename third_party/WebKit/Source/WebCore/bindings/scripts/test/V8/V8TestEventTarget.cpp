@@ -163,8 +163,8 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestEventTargetTemplate(
 }
 
 v8::Persistent<v8::FunctionTemplate> V8TestEventTarget::GetRawTemplate() {
-  V8BindingPerIsolateData* data = V8BindingPerIsolateData::current();
-  V8BindingPerIsolateData::TemplateMap::iterator result =
+  V8PerIsolateData* data = V8PerIsolateData::current();
+  V8PerIsolateData::TemplateMap::iterator result =
       data->rawTemplateMap().find(&info);
   if (result != data->rawTemplateMap().end())
     return result->second;
@@ -176,8 +176,8 @@ v8::Persistent<v8::FunctionTemplate> V8TestEventTarget::GetRawTemplate() {
 }
 
 v8::Persistent<v8::FunctionTemplate> V8TestEventTarget::GetTemplate() {
-  V8BindingPerIsolateData* data = V8BindingPerIsolateData::current();
-  V8BindingPerIsolateData::TemplateMap::iterator result =
+  V8PerIsolateData* data = V8PerIsolateData::current();
+  V8PerIsolateData::TemplateMap::iterator result =
       data->templateMap().find(&info);
   if (result != data->templateMap().end())
     return result->second;
