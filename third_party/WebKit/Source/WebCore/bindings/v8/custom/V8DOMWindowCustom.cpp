@@ -345,7 +345,7 @@ static v8::Handle<v8::Value> handlePostMessageCallback(
         transferablesArgIndex = 1;
       }
       if (!extractTransferables(args[transferablesArgIndex], portArray,
-                                arrayBufferArray))
+                                arrayBufferArray, args.GetIsolate()))
         return v8::Undefined();
     }
     targetOrigin =

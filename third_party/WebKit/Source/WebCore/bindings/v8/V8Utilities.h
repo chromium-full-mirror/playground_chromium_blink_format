@@ -99,8 +99,9 @@ typedef WTF::Vector<RefPtr<ArrayBuffer>, 1> ArrayBufferArray;
 // an appropriate type.
 bool extractTransferables(v8::Local<v8::Value>,
                           MessagePortArray&,
-                          ArrayBufferArray&);
-bool getMessagePortArray(v8::Local<v8::Value>, MessagePortArray&);
+                          ArrayBufferArray&,
+                          v8::Isolate*);
+bool getMessagePortArray(v8::Local<v8::Value>, MessagePortArray&, v8::Isolate*);
 
 // 'FunctionOnly' is assumed for the created callback.
 template <typename V8CallbackType>

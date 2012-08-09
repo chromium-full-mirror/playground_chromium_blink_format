@@ -160,7 +160,7 @@ static v8::Handle<v8::Value> acceptTransferListCallback(
   ArrayBufferArray arrayBufferArrayTransferList;
   if (args.Length() > 1) {
     if (!extractTransferables(args[1], messagePortArrayTransferList,
-                              arrayBufferArrayTransferList))
+                              arrayBufferArrayTransferList, args.GetIsolate()))
       return V8Proxy::throwTypeError("Could not extract transferables");
   }
   bool dataDidThrow = false;
@@ -189,7 +189,8 @@ static v8::Handle<v8::Value> multiTransferListCallback(
   MessagePortArray messagePortArrayTx;
   ArrayBufferArray arrayBufferArrayTx;
   if (args.Length() > 1) {
-    if (!extractTransferables(args[1], messagePortArrayTx, arrayBufferArrayTx))
+    if (!extractTransferables(args[1], messagePortArrayTx, arrayBufferArrayTx,
+                              args.GetIsolate()))
       return V8Proxy::throwTypeError("Could not extract transferables");
   }
   bool firstDidThrow = false;
@@ -209,8 +210,8 @@ static v8::Handle<v8::Value> multiTransferListCallback(
   MessagePortArray messagePortArrayTxx;
   ArrayBufferArray arrayBufferArrayTxx;
   if (args.Length() > 3) {
-    if (!extractTransferables(args[3], messagePortArrayTxx,
-                              arrayBufferArrayTxx))
+    if (!extractTransferables(args[3], messagePortArrayTxx, arrayBufferArrayTxx,
+                              args.GetIsolate()))
       return V8Proxy::throwTypeError("Could not extract transferables");
   }
   bool secondDidThrow = false;
@@ -285,7 +286,7 @@ v8::Handle<v8::Value> V8TestSerializedScriptValueInterface::constructorCallback(
   ArrayBufferArray arrayBufferArrayTransferList;
   if (args.Length() > 2) {
     if (!extractTransferables(args[2], messagePortArrayTransferList,
-                              arrayBufferArrayTransferList))
+                              arrayBufferArrayTransferList, args.GetIsolate()))
       return V8Proxy::throwTypeError("Could not extract transferables");
   }
   bool dataDidThrow = false;

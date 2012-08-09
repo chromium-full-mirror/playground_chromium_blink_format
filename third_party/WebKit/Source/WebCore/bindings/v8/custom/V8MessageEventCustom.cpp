@@ -137,7 +137,7 @@ v8::Handle<v8::Value> V8MessageEvent::initMessageEventCallback(
 
   if (!isUndefinedOrNull(args[7])) {
     portArray = adoptPtr(new MessagePortArray);
-    if (!getMessagePortArray(args[7], *portArray))
+    if (!getMessagePortArray(args[7], *portArray, args.GetIsolate()))
       return v8::Undefined();
   }
   event->initMessageEvent(typeArg, canBubbleArg, cancelableArg, dataArg,
