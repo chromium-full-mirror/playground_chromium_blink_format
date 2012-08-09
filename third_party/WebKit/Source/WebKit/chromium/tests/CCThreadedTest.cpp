@@ -33,7 +33,6 @@
 #include "CCOcclusionTrackerTestCommon.h"
 #include "CCTiledLayerTestCommon.h"
 #include "ContentLayerChromium.h"
-#include "FakeWebCompositorOutputSurface.h"
 #include "FakeWebGraphicsContext3D.h"
 #include "LayerChromium.h"
 #include "cc/CCActiveAnimation.h"
@@ -120,10 +119,9 @@ CompositorFakeWebGraphicsContext3DWithTextureTracking::
     CompositorFakeWebGraphicsContext3DWithTextureTracking(Attributes attrs)
     : CompositorFakeWebGraphicsContext3D(attrs) {}
 
-PassOwnPtr<WebCompositorOutputSurface> TestHooks::createOutputSurface() {
-  return FakeWebCompositorOutputSurface::create(
-      CompositorFakeWebGraphicsContext3DWithTextureTracking::create(
-          WebGraphicsContext3D::Attributes()));
+PassOwnPtr<WebGraphicsContext3D> TestHooks::createContext() {
+  return CompositorFakeWebGraphicsContext3DWithTextureTracking::create(
+      WebGraphicsContext3D::Attributes());
 }
 
 PassOwnPtr<MockLayerTreeHostImpl> MockLayerTreeHostImpl::create(
@@ -235,9 +233,8 @@ class MockLayerTreeHostClient : public MockCCLayerTreeHostClient {
     m_testHooks->applyScrollAndScale(scrollDelta, scale);
   }
 
-  virtual PassOwnPtr<WebCompositorOutputSurface> createOutputSurface()
-      OVERRIDE {
-    return m_testHooks->createOutputSurface();
+  virtual PassOwnPtr<WebGraphicsContext3D> createContext3D() OVERRIDE {
+    return m_testHooks->createContext();
   }
 
   virtual void willCommit() OVERRIDE {}
@@ -250,8 +247,8 @@ class MockLayerTreeHostClient : public MockCCLayerTreeHostClient {
 
   virtual void didCompleteSwapBuffers() OVERRIDE {}
 
-  virtual void didRecreateOutputSurface(bool succeeded) OVERRIDE {
-    m_testHooks->didRecreateOutputSurface(succeeded);
+  virtual void didRecreateContext(bool succeeded) OVERRIDE {
+    m_testHooks->didRecreateContext(succeeded);
   }
 
   virtual void scheduleComposite() OVERRIDE {

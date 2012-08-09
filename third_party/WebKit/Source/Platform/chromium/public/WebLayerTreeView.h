@@ -52,6 +52,7 @@ class WebLayerTreeView : public WebNonCopyable {
   struct Settings {
     Settings()
         : acceleratePainting(false),
+          forceSoftwareCompositing(false),
           showFPSCounter(false),
           showPlatformLayerTree(false),
           showPaintRects(false),
@@ -61,6 +62,7 @@ class WebLayerTreeView : public WebNonCopyable {
           maxUntiledLayerSize(WebSize(512, 512)) {}
 
     bool acceleratePainting;
+    bool forceSoftwareCompositing;
     bool showFPSCounter;
     bool showPlatformLayerTree;
     bool showPaintRects;
@@ -68,7 +70,6 @@ class WebLayerTreeView : public WebNonCopyable {
     double refreshRate;
     WebSize defaultTileSize;
     WebSize maxUntiledLayerSize;
-
 #if WEBKIT_IMPLEMENTATION
     operator WebCore::CCLayerTreeSettings() const;
 #endif

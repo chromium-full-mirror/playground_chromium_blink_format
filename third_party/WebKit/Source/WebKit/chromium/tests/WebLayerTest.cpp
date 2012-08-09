@@ -66,8 +66,6 @@ class MockWebLayerTreeViewClient : public WebLayerTreeViewClient {
         .leakPtr();
   }
   virtual void didRebindGraphicsContext(bool success) {}
-  virtual WebCompositorOutputSurface* createOutputSurface() { return 0; }
-  virtual void didRebindOutputSurface(bool success) {}
   virtual void willCommit() {}
   virtual void didCommitAndDrawFrame() {}
   virtual void didCompleteSwapBuffers() {}

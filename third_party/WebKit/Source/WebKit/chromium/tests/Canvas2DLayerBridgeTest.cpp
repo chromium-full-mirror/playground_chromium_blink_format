@@ -29,7 +29,6 @@
 
 #include "Canvas2DLayerBridge.h"
 
-#include "FakeWebCompositorOutputSurface.h"
 #include "FakeWebGraphicsContext3D.h"
 #include "GraphicsContext3DPrivate.h"
 #include "ImageBuffer.h"
@@ -79,7 +78,7 @@ class Canvas2DLayerBridgeTest : public Test {
         GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
             adoptPtr(new MockCanvasContext));
     OwnPtr<CCGraphicsContext> ccImplContext =
-        FakeWebCompositorOutputSurface::create(adoptPtr(new MockCanvasContext));
+        CCGraphicsContext::create3D(adoptPtr(new MockCanvasContext));
 
     MockCanvasContext& mainMock = *static_cast<MockCanvasContext*>(
         GraphicsContext3DPrivate::extractWebGraphicsContext3D(

@@ -241,7 +241,8 @@ bool CCThreadProxy::recreateContext() {
   OwnPtr<CCGraphicsContext> context = m_layerTreeHost->createContext();
   if (!context)
     return false;
-  if (m_layerTreeHost->needsSharedContext())
+  if (m_layerTreeHost->needsSharedContext() &&
+      !m_layerTreeHost->settings().forceSoftwareCompositing)
     if (!WebSharedGraphicsContext3D::createCompositorThreadContext())
       return false;
 
@@ -320,13 +321,6 @@ void CCThreadProxy::onSwapBuffersCompleteOnImplThread() {
   m_schedulerOnImplThread->didSwapBuffersComplete();
   m_mainThreadProxy->postTask(
       createCCThreadTask(this, &CCThreadProxy::didCompleteSwapBuffers));
-}
-
-void CCThreadProxy::onVSyncParametersChanged(double monotonicTimebase,
-                                             double intervalInSeconds) {
-  ASSERT(isImplThread());
-  TRACE_EVENT0("cc", "CCThreadProxy::onVSyncParametersChanged");
-  // FIXME: route this into the scheduler once the scheduler supports vsync.
 }
 
 void CCThreadProxy::setNeedsCommitOnImplThread() {
@@ -476,6 +470,7 @@ void CCThreadProxy::beginFrame() {
   }
 
   if (m_layerTreeHost->needsSharedContext() &&
+      !m_layerTreeHost->settings().forceSoftwareCompositing &&
       !WebSharedGraphicsContext3D::haveCompositorThreadContext())
     WebSharedGraphicsContext3D::createCompositorThreadContext();
 
