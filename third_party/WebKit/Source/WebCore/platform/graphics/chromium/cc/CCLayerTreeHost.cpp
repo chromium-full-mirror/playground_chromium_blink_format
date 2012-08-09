@@ -481,10 +481,7 @@ void CCLayerTreeHost::updateLayers(LayerChromium* rootLayer,
     CCLayerTreeHostCommon::calculateDrawTransforms(
         rootLayer, deviceViewportSize(), m_deviceScaleFactor,
         layerRendererCapabilities().maxTextureSize, updateList);
-
-    FloatRect rootScissorRect(FloatPoint(0, 0), deviceViewportSize());
-    CCLayerTreeHostCommon::calculateVisibleAndScissorRects(updateList,
-                                                           rootScissorRect);
+    CCLayerTreeHostCommon::calculateVisibleRects(updateList);
   }
 
   // Reset partial texture update requests.
@@ -616,8 +613,8 @@ bool CCLayerTreeHost::paintLayerContents(
   bool needMoreUpdates = false;
   bool recordMetricsForFrame =
       true;  // FIXME: In the future, disable this when about:tracing is off.
-  CCOcclusionTracker occlusionTracker(IntRect(IntPoint(), deviceViewportSize()),
-                                      recordMetricsForFrame);
+  CCOcclusionTracker occlusionTracker(
+      m_rootLayer->renderSurface()->contentRect(), recordMetricsForFrame);
   occlusionTracker.setMinimumTrackingSize(
       m_settings.minimumOcclusionTrackingSize);
 

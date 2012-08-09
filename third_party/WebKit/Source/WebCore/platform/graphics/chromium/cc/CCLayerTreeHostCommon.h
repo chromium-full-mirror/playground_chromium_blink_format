@@ -60,12 +60,10 @@ class CCLayerTreeHostCommon {
       int maxTextureSize,
       Vector<CCLayerImpl*>& renderSurfaceLayerList);
 
-  static void calculateVisibleAndScissorRects(
-      Vector<CCLayerImpl*>& renderSurfaceLayerList,
-      const FloatRect& rootScissorRect);
-  static void calculateVisibleAndScissorRects(
-      Vector<RefPtr<LayerChromium>>& renderSurfaceLayerList,
-      const FloatRect& rootScissorRect);
+  static void calculateVisibleRects(
+      Vector<CCLayerImpl*>& renderSurfaceLayerList);
+  static void calculateVisibleRects(
+      Vector<RefPtr<LayerChromium>>& renderSurfaceLayerList);
 
   // Performs hit testing for a given renderSurfaceLayerList.
   static CCLayerImpl* findLayerThatIsHitByPoint(

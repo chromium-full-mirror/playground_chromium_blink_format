@@ -71,57 +71,6 @@ IntRect CCLayerTreeHostCommon::calculateVisibleRect(
   return layerRect;
 }
 
-template <typename LayerType, typename RenderSurfaceType>
-static IntRect calculateLayerScissorRect(LayerType* layer,
-                                         const FloatRect& rootScissorRect) {
-  LayerType* renderTarget = layer->renderTarget();
-  RenderSurfaceType* targetSurface = renderTarget->renderSurface();
-
-  FloatRect rootScissorRectInTargetSurface =
-      targetSurface->computeRootScissorRectInCurrentSurface(rootScissorRect);
-  FloatRect clipAndDamage = intersection(rootScissorRectInTargetSurface,
-                                         layer->drawableContentRect());
-
-  return enclosingIntRect(clipAndDamage);
-}
-
-template <typename LayerType, typename RenderSurfaceType>
-static IntRect calculateSurfaceScissorRect(LayerType* layer,
-                                           const FloatRect& rootScissorRect) {
-  LayerType* parentLayer = layer->parent();
-  LayerType* renderTarget = parentLayer->renderTarget();
-
-  RenderSurfaceType* targetSurface = renderTarget->renderSurface();
-  ASSERT(targetSurface);
-
-  RenderSurfaceType* currentSurface = layer->renderSurface();
-  ASSERT(currentSurface);
-
-  FloatRect clipRect = currentSurface->clipRect();
-
-  // For surfaces, empty clipRect means that the surface does not clip anything.
-  if (clipRect.isEmpty())
-    clipRect = intersection(targetSurface->contentRect(),
-                            currentSurface->drawableContentRect());
-  else
-    clipRect.intersect(currentSurface->drawableContentRect());
-
-  FloatRect rootScissorRectInTargetSurface =
-      targetSurface->computeRootScissorRectInCurrentSurface(rootScissorRect);
-
-  FloatRect clipAndDamage =
-      intersection(rootScissorRectInTargetSurface, clipRect);
-
-  // If the layer has background filters that move pixels, we cannot scissor as
-  // tightly.
-  // FIXME: this should be able to be a tighter scissor, perhaps expanded by the
-  // filter outsets?
-  if (layer->backgroundFilters().hasFilterThatMovesPixels())
-    clipAndDamage = rootScissorRectInTargetSurface;
-
-  return enclosingIntRect(clipAndDamage);
-}
-
 template <typename LayerType>
 static inline bool layerIsInExisting3DRenderingContext(LayerType* layer) {
   // According to current W3C spec on CSS transforms, a layer is part of an
@@ -1023,9 +972,8 @@ static void calculateDrawTransformsInternal(
 // single
 // pass inside calculateDrawTransformsInternal<>().
 template <typename LayerType, typename LayerList, typename RenderSurfaceType>
-static void calculateVisibleAndScissorRectsInternal(
-    const LayerList& renderSurfaceLayerList,
-    const FloatRect& rootScissorRect) {
+static void calculateVisibleRectsInternal(
+    const LayerList& renderSurfaceLayerList) {
   // Use BackToFront since it's cheap and this isn't order-dependent.
   typedef CCLayerIterator<LayerType, LayerList, RenderSurfaceType,
                           CCLayerIteratorActions::BackToFront>
@@ -1048,16 +996,6 @@ static void calculateVisibleAndScissorRectsInternal(
     } else if (it.representsItself()) {
       IntRect visibleContentRect = calculateVisibleContentRect(*it);
       it->setVisibleContentRect(visibleContentRect);
-
-      IntRect scissorRect =
-          calculateLayerScissorRect<LayerType, RenderSurfaceType>(
-              *it, rootScissorRect);
-      it->setScissorRect(scissorRect);
-    } else if (it.representsContributingRenderSurface()) {
-      IntRect scissorRect =
-          calculateSurfaceScissorRect<LayerType, RenderSurfaceType>(
-              *it, rootScissorRect);
-      it->renderSurface()->setScissorRect(scissorRect);
     }
   }
 }
@@ -1109,20 +1047,16 @@ void CCLayerTreeHostCommon::calculateDrawTransforms(
       layerSorter, maxTextureSize, deviceScaleFactor, totalDrawableContentRect);
 }
 
-void CCLayerTreeHostCommon::calculateVisibleAndScissorRects(
-    Vector<RefPtr<LayerChromium>>& renderSurfaceLayerList,
-    const FloatRect& rootScissorRect) {
-  calculateVisibleAndScissorRectsInternal<
-      LayerChromium, Vector<RefPtr<LayerChromium>>, RenderSurfaceChromium>(
-      renderSurfaceLayerList, rootScissorRect);
+void CCLayerTreeHostCommon::calculateVisibleRects(
+    Vector<RefPtr<LayerChromium>>& renderSurfaceLayerList) {
+  calculateVisibleRectsInternal<LayerChromium, Vector<RefPtr<LayerChromium>>,
+                                RenderSurfaceChromium>(renderSurfaceLayerList);
 }
 
-void CCLayerTreeHostCommon::calculateVisibleAndScissorRects(
-    Vector<CCLayerImpl*>& renderSurfaceLayerList,
-    const FloatRect& rootScissorRect) {
-  calculateVisibleAndScissorRectsInternal<CCLayerImpl, Vector<CCLayerImpl*>,
-                                          CCRenderSurface>(
-      renderSurfaceLayerList, rootScissorRect);
+void CCLayerTreeHostCommon::calculateVisibleRects(
+    Vector<CCLayerImpl*>& renderSurfaceLayerList) {
+  calculateVisibleRectsInternal<CCLayerImpl, Vector<CCLayerImpl*>,
+                                CCRenderSurface>(renderSurfaceLayerList);
 }
 
 static bool pointHitsRect(

@@ -81,15 +81,14 @@ class CCRenderer {
   virtual bool haveCachedResourcesForRenderPassId(int) const { return false; }
 
   virtual void drawFrame(const CCRenderPassList&,
-                         const CCRenderPassIdHashMap&,
-                         const FloatRect& rootScissorRect) = 0;
+                         const CCRenderPassIdHashMap&) = 0;
 
   // waits for rendering to finish
   virtual void finish() = 0;
 
   virtual void doNoOp() {}
   // puts backbuffer onscreen
-  virtual bool swapBuffers(const IntRect& subBuffer) = 0;
+  virtual bool swapBuffers() = 0;
 
   virtual void getFramebufferPixels(void* pixels, const IntRect&) = 0;
 

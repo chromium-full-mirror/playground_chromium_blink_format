@@ -203,9 +203,6 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
     m_drawOpacityIsAnimating = drawOpacityIsAnimating;
   }
 
-  const IntRect& scissorRect() const { return m_scissorRect; }
-  void setScissorRect(const IntRect& rect) { m_scissorRect = rect; }
-
   CCLayerImpl* renderTarget() const {
     ASSERT(!m_renderTarget || m_renderTarget->renderSurface());
     return m_renderTarget;
@@ -460,11 +457,6 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
 #ifndef NDEBUG
   bool m_betweenWillDrawAndDidDraw;
 #endif
-
-  // During drawing, identifies the region outside of which nothing should be
-  // drawn.
-  // Uses target surface's space.
-  IntRect m_scissorRect;
 
   // Render surface associated with this layer. The layer and its descendants
   // will render to this surface.

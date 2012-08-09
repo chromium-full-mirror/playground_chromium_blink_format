@@ -123,11 +123,6 @@ class CCRenderSurface {
   void setClipRect(const IntRect&);
   const IntRect& clipRect() const { return m_clipRect; }
 
-  void setScissorRect(const IntRect& scissorRect) {
-    m_scissorRect = scissorRect;
-  }
-  const IntRect& scissorRect() const { return m_scissorRect; }
-
   bool contentsChanged() const;
 
   void setContentRect(const IntRect&);
@@ -152,9 +147,6 @@ class CCRenderSurface {
                    bool forReplica,
                    int renderPassId);
 
-  FloatRect computeRootScissorRectInCurrentSurface(
-      const FloatRect& rootScissorRect) const;
-
  private:
   CCLayerImpl* m_owningLayer;
 
@@ -173,11 +165,6 @@ class CCRenderSurface {
 
   // Uses the space of the surface's target surface.
   IntRect m_clipRect;
-
-  // During drawing, identifies the region outside of which nothing should be
-  // drawn.
-  // Uses the space of the surface's target surface.
-  IntRect m_scissorRect;
 
   Vector<CCLayerImpl*> m_layerList;
 

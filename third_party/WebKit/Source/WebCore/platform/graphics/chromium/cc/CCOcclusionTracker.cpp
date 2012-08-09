@@ -642,7 +642,7 @@ IntRect CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
   // override this
   //        function, and they need to be verified/adjusted before this can be
   //        removed.
-  return layer->scissorRect();
+  return layer->drawableContentRect();
 }
 
 // Declare the possible functions here for the linker.
