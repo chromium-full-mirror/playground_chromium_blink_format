@@ -303,18 +303,19 @@ PassRefPtr<StringImpl> AtomicString::add(StringImpl* baseString,
   return addToStringTable<SubstringLocation, SubstringTranslator>(buffer);
 }
 
-typedef HashTranslatorCharBuffer<LChar> LCharBuffer;
-struct LCharBufferFromLiteralDataTranslator {
-  static unsigned hash(const LCharBuffer& buf) {
-    return StringHasher::computeHashAndMaskTop8Bits(buf.s, buf.length);
+typedef HashTranslatorCharBuffer<char> CharBuffer;
+struct CharBufferFromLiteralDataTranslator {
+  static unsigned hash(const CharBuffer& buf) {
+    return StringHasher::computeHashAndMaskTop8Bits(
+        reinterpret_cast<const LChar*>(buf.s), buf.length);
   }
 
-  static bool equal(StringImpl* const& str, const LCharBuffer& buf) {
+  static bool equal(StringImpl* const& str, const CharBuffer& buf) {
     return WTF::equal(str, buf.s, buf.length);
   }
 
   static void translate(StringImpl*& location,
-                        const LCharBuffer& buf,
+                        const CharBuffer& buf,
                         unsigned hash) {
     location = StringImpl::createFromLiteral(buf.s, buf.length).leakRef();
     location->setHash(hash);
@@ -322,13 +323,13 @@ struct LCharBufferFromLiteralDataTranslator {
   }
 };
 
-PassRefPtr<StringImpl> AtomicString::addFromLiteralData(const LChar* characters,
+PassRefPtr<StringImpl> AtomicString::addFromLiteralData(const char* characters,
                                                         unsigned length) {
   ASSERT(characters);
   ASSERT(length);
 
-  LCharBuffer buffer = {characters, length};
-  return addToStringTable<LCharBuffer, LCharBufferFromLiteralDataTranslator>(
+  CharBuffer buffer = {characters, length};
+  return addToStringTable<CharBuffer, CharBufferFromLiteralDataTranslator>(
       buffer);
 }
 

@@ -39,8 +39,7 @@ TEST(WTF, StringImplCreationFromLiteral) {
 
   const char* programmaticStringData = "Explicit Size Literal";
   RefPtr<StringImpl> programmaticString = StringImpl::createFromLiteral(
-      reinterpret_cast<const LChar*>(programmaticStringData),
-      strlen(programmaticStringData));
+      programmaticStringData, strlen(programmaticStringData));
   ASSERT_EQ(strlen(programmaticStringData), programmaticString->length());
   ASSERT_TRUE(equal(programmaticString.get(), programmaticStringData));
   ASSERT_EQ(programmaticStringData,

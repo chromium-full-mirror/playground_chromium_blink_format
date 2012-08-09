@@ -64,7 +64,7 @@ namespace WTF {
 struct CStringTranslator;
 struct HashAndCharactersTranslator;
 struct HashAndUTF8CharactersTranslator;
-struct LCharBufferFromLiteralDataTranslator;
+struct CharBufferFromLiteralDataTranslator;
 struct SubstringTranslator;
 struct UCharBufferTranslator;
 
@@ -83,7 +83,7 @@ class StringImpl {
   friend struct WTF::CStringTranslator;
   friend struct WTF::HashAndCharactersTranslator;
   friend struct WTF::HashAndUTF8CharactersTranslator;
-  friend struct WTF::LCharBufferFromLiteralDataTranslator;
+  friend struct WTF::CharBufferFromLiteralDataTranslator;
   friend struct WTF::SubstringTranslator;
   friend struct WTF::UCharBufferTranslator;
   friend class AtomicStringImpl;
@@ -180,10 +180,10 @@ class StringImpl {
   }
 
   enum ConstructFromLiteralTag { ConstructFromLiteral };
-  StringImpl(const LChar* characters, unsigned length, ConstructFromLiteralTag)
+  StringImpl(const char* characters, unsigned length, ConstructFromLiteralTag)
       : m_refCount(s_refCountIncrement),
         m_length(length),
-        m_data8(characters),
+        m_data8(reinterpret_cast<const LChar*>(characters)),
         m_buffer(0),
         m_hashAndFlags(s_hashFlag8BitBuffer | BufferInternal |
                        s_hashFlagHasTerminatingNullCharacter) {
@@ -324,7 +324,7 @@ class StringImpl {
   }
 
   WTF_EXPORT_STRING_API static PassRefPtr<StringImpl> createFromLiteral(
-      const LChar* characters,
+      const char* characters,
       unsigned length);
   template <unsigned charactersCount>
   ALWAYS_INLINE static PassRefPtr<StringImpl> createFromLiteral(
@@ -334,8 +334,7 @@ class StringImpl {
                     ((unsigned(~0) - sizeof(StringImpl)) / sizeof(LChar))),
                    StringImplFromLiteralCannotOverflow);
 
-    return createFromLiteral(reinterpret_cast<const LChar*>(characters),
-                             charactersCount - 1);
+    return createFromLiteral(characters, charactersCount - 1);
   }
 
   WTF_EXPORT_STRING_API static PassRefPtr<StringImpl> createUninitialized(
