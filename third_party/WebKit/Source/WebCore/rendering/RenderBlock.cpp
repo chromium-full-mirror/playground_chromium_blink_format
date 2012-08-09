@@ -1616,8 +1616,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
   if (!relayoutChildren && simplifiedLayout())
     return;
 
-  LayoutRepainter repainter(*this,
-                            everHadLayout() && checkForRepaintDuringLayout());
+  LayoutRepainter repainter(*this, checkForRepaintDuringLayout());
 
   if (recomputeLogicalWidth())
     relayoutChildren = true;
