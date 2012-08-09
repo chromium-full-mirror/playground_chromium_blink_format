@@ -50,21 +50,28 @@ PassRefPtr<MessageEvent> createConnectEvent(PassRefPtr<MessagePort> port) {
   return event.release();
 }
 
-SharedWorkerContext::SharedWorkerContext(
+// static
+PassRefPtr<SharedWorkerContext> SharedWorkerContext::create(
     const String& name,
     const KURL& url,
     const String& userAgent,
     PassOwnPtr<GroupSettings> settings,
     SharedWorkerThread* thread,
     const String& contentSecurityPolicy,
-    ContentSecurityPolicy::HeaderType contentSecurityPolicyType)
-    : WorkerContext(url,
-                    userAgent,
-                    settings,
-                    thread,
-                    contentSecurityPolicy,
-                    contentSecurityPolicyType),
-      m_name(name) {}
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
+  RefPtr<SharedWorkerContext> context =
+      adoptRef(new SharedWorkerContext(name, url, userAgent, settings, thread));
+  context->applyContentSecurityPolicyFromString(contentSecurityPolicy,
+                                                contentSecurityPolicyType);
+  return context.release();
+}
+
+SharedWorkerContext::SharedWorkerContext(const String& name,
+                                         const KURL& url,
+                                         const String& userAgent,
+                                         PassOwnPtr<GroupSettings> settings,
+                                         SharedWorkerThread* thread)
+    : WorkerContext(url, userAgent, settings, thread), m_name(name) {}
 
 SharedWorkerContext::~SharedWorkerContext() {}
 

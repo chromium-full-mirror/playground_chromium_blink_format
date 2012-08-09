@@ -46,16 +46,12 @@ class SharedWorkerContext : public WorkerContext {
   typedef WorkerContext Base;
   static PassRefPtr<SharedWorkerContext> create(
       const String& name,
-      const KURL& url,
+      const KURL&,
       const String& userAgent,
-      PassOwnPtr<GroupSettings> settings,
-      SharedWorkerThread* thread,
+      PassOwnPtr<GroupSettings>,
+      SharedWorkerThread*,
       const String& contentSecurityPolicy,
-      ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
-    return adoptRef(new SharedWorkerContext(name, url, userAgent, settings,
-                                            thread, contentSecurityPolicy,
-                                            contentSecurityPolicyType));
-  }
+      ContentSecurityPolicy::HeaderType contentSecurityPolicyType);
   virtual ~SharedWorkerContext();
 
   virtual bool isSharedWorkerContext() const { return true; }
@@ -74,10 +70,7 @@ class SharedWorkerContext : public WorkerContext {
                       const KURL&,
                       const String& userAgent,
                       PassOwnPtr<GroupSettings>,
-                      SharedWorkerThread*,
-                      const String& contentSecurityPolicy,
-                      ContentSecurityPolicy::HeaderType);
-
+                      SharedWorkerThread*);
   virtual void logExceptionToConsole(const String& errorMessage,
                                      const String& sourceURL,
                                      int lineNumber,

@@ -151,9 +151,9 @@ class WorkerContext : public RefCounted<WorkerContext>,
   WorkerContext(const KURL&,
                 const String& userAgent,
                 PassOwnPtr<GroupSettings>,
-                WorkerThread*,
-                const String& contentSecurityPolicy,
-                ContentSecurityPolicy::HeaderType);
+                WorkerThread*);
+  void applyContentSecurityPolicyFromString(const String& contentSecurityPolicy,
+                                            ContentSecurityPolicy::HeaderType);
 
   virtual void logExceptionToConsole(const String& errorMessage,
                                      const String& sourceURL,

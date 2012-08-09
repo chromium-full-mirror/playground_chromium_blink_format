@@ -41,19 +41,27 @@
 
 namespace WebCore {
 
-DedicatedWorkerContext::DedicatedWorkerContext(
+// static
+PassRefPtr<DedicatedWorkerContext> DedicatedWorkerContext::create(
     const KURL& url,
     const String& userAgent,
     PassOwnPtr<GroupSettings> settings,
     DedicatedWorkerThread* thread,
     const String& contentSecurityPolicy,
-    ContentSecurityPolicy::HeaderType contentSecurityPolicyType)
-    : WorkerContext(url,
-                    userAgent,
-                    settings,
-                    thread,
-                    contentSecurityPolicy,
-                    contentSecurityPolicyType) {}
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
+  RefPtr<DedicatedWorkerContext> context =
+      adoptRef(new DedicatedWorkerContext(url, userAgent, settings, thread));
+  context->applyContentSecurityPolicyFromString(contentSecurityPolicy,
+                                                contentSecurityPolicyType);
+  return context.release();
+}
+
+DedicatedWorkerContext::DedicatedWorkerContext(
+    const KURL& url,
+    const String& userAgent,
+    PassOwnPtr<GroupSettings> settings,
+    DedicatedWorkerThread* thread)
+    : WorkerContext(url, userAgent, settings, thread) {}
 
 const AtomicString& DedicatedWorkerContext::interfaceName() const {
   return eventNames().interfaceForDedicatedWorkerContext;

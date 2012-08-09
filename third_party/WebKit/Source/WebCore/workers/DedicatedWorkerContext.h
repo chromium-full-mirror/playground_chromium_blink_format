@@ -45,16 +45,12 @@ class DedicatedWorkerContext : public WorkerContext {
  public:
   typedef WorkerContext Base;
   static PassRefPtr<DedicatedWorkerContext> create(
-      const KURL& url,
+      const KURL&,
       const String& userAgent,
-      PassOwnPtr<GroupSettings> settings,
-      DedicatedWorkerThread* thread,
+      PassOwnPtr<GroupSettings>,
+      DedicatedWorkerThread*,
       const String& contentSecurityPolicy,
-      ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
-    return adoptRef(new DedicatedWorkerContext(url, userAgent, settings, thread,
-                                               contentSecurityPolicy,
-                                               contentSecurityPolicyType));
-  }
+      ContentSecurityPolicy::HeaderType contentSecurityPolicyType);
 
   virtual bool isDedicatedWorkerContext() const { return true; }
 
@@ -82,9 +78,7 @@ class DedicatedWorkerContext : public WorkerContext {
   DedicatedWorkerContext(const KURL&,
                          const String& userAgent,
                          PassOwnPtr<GroupSettings>,
-                         DedicatedWorkerThread*,
-                         const String& contentSecurityPolicy,
-                         ContentSecurityPolicy::HeaderType);
+                         DedicatedWorkerThread*);
 };
 
 }  // namespace WebCore
