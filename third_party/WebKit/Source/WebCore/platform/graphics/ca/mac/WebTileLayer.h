@@ -37,6 +37,7 @@ class TileCache;
 
 - (void)setTileCache:(WebCore::TileCache*)tileCache;
 - (unsigned)incrementRepaintCount;
+- (unsigned)repaintCount;
 @end
 
 #endif  // WebTileLayer_h

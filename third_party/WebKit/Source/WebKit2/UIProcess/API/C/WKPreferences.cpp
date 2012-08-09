@@ -868,3 +868,14 @@ bool WKPreferencesGetArtificialPluginInitializationDelayEnabled(
     WKPreferencesRef preferencesRef) {
   return toImpl(preferencesRef)->artificialPluginInitializationDelayEnabled();
 }
+
+void WKPreferencesSetScrollingPerformanceLoggingEnabled(
+    WKPreferencesRef preferencesRef,
+    bool enabled) {
+  toImpl(preferencesRef)->setScrollingPerformanceLoggingEnabled(enabled);
+}
+
+bool WKPreferencesGetScrollingPerformanceLoggingEnabled(
+    WKPreferencesRef preferencesRef) {
+  return toImpl(preferencesRef)->scrollingPerformanceLoggingEnabled();
+}

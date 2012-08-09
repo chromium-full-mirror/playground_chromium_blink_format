@@ -731,6 +731,11 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
     m_artificialPluginInitializationDelayEnabled = enabled;
   }
 
+  bool scrollingPerformanceLoggingEnabled() const {
+    return m_scrollingPerformanceLoggingEnabled;
+  }
+  void setScrollingPerformanceLoggingEnabled(bool);
+
  private:
   WebPage(uint64_t pageID, const WebPageCreationParameters&);
 
@@ -976,6 +981,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   bool m_asynchronousPluginInitializationEnabled;
   bool m_asynchronousPluginInitializationEnabledForAllPlugins;
   bool m_artificialPluginInitializationDelayEnabled;
+
+  bool m_scrollingPerformanceLoggingEnabled;
 
 #if PLATFORM(MAC)
   // Whether the containing window is visible or not.

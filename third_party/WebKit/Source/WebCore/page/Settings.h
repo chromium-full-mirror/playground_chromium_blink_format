@@ -854,6 +854,11 @@ class Settings {
     return m_thirdPartyStorageBlockingEnabled;
   }
 
+  void setScrollingPerformanceLoggingEnabled(bool);
+  bool scrollingPerformanceLoggingEnabled() {
+    return m_scrollingPerformanceLoggingEnabled;
+  }
+
 #if USE(JSC)
   static void setShouldRespectPriorityInCSSAttributeSetters(bool);
   static bool shouldRespectPriorityInCSSAttributeSetters();
@@ -1049,6 +1054,8 @@ class Settings {
   bool m_diagnosticLoggingEnabled : 1;
 
   bool m_thirdPartyStorageBlockingEnabled : 1;
+
+  bool m_scrollingPerformanceLoggingEnabled : 1;
 
   Timer<Settings> m_loadsImagesAutomaticallyTimer;
   void loadsImagesAutomaticallyTimerFired(Timer<Settings>*);

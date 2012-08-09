@@ -404,6 +404,8 @@ class FrameView : public ScrollView {
   // we need this function in order to do the scroll ourselves.
   bool wheelEvent(const PlatformWheelEvent&);
 
+  void setScrollingPerformanceLoggingEnabled(bool);
+
  protected:
   virtual bool scrollContentsFastPath(const IntSize& scrollDelta,
                                       const IntRect& rectToScroll,

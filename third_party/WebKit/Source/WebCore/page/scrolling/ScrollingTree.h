@@ -101,6 +101,9 @@ class ScrollingTree : public ThreadSafeRefCounted<ScrollingTree> {
   void setDebugRootLayer(CALayer*);
 #endif
 
+  void setScrollingPerformanceLoggingEnabled(bool flag);
+  bool scrollingPeformanceLoggingEnabled();
+
  private:
   explicit ScrollingTree(ScrollingCoordinator*);
 
@@ -119,6 +122,8 @@ class ScrollingTree : public ThreadSafeRefCounted<ScrollingTree> {
   bool m_canGoForward;
   bool m_mainFramePinnedToTheLeft;
   bool m_mainFramePinnedToTheRight;
+
+  bool m_scrollingPerformanceLoggingEnabled;
 
 #if PLATFORM(MAC)
   RetainPtr<CALayer> m_debugInfoLayer;

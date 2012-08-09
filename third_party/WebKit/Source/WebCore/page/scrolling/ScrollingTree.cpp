@@ -49,7 +49,8 @@ ScrollingTree::ScrollingTree(ScrollingCoordinator* scrollingCoordinator)
       m_canGoBack(false),
       m_canGoForward(false),
       m_mainFramePinnedToTheLeft(false),
-      m_mainFramePinnedToTheRight(false) {}
+      m_mainFramePinnedToTheRight(false),
+      m_scrollingPerformanceLoggingEnabled(false) {}
 
 ScrollingTree::~ScrollingTree() {
   ASSERT(!m_scrollingCoordinator);
@@ -222,6 +223,14 @@ bool ScrollingTree::willWheelEventStartSwipeGesture(
     return true;
 
   return false;
+}
+
+void ScrollingTree::setScrollingPerformanceLoggingEnabled(bool flag) {
+  m_scrollingPerformanceLoggingEnabled = flag;
+}
+
+bool ScrollingTree::scrollingPeformanceLoggingEnabled() {
+  return m_scrollingPerformanceLoggingEnabled;
 }
 
 }  // namespace WebCore
