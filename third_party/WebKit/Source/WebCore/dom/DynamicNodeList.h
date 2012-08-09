@@ -26,15 +26,13 @@
 
 #include "CollectionType.h"
 #include "Document.h"
+#include "Element.h"
 #include "HTMLNames.h"
 #include "NodeList.h"
 #include <wtf/Forward.h>
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
-
-class Element;
-class Node;
 
 enum NodeListRootType {
   NodeListIsRootedAtNode,
@@ -74,7 +72,8 @@ class DynamicNodeListCacheBase {
 
  public:
   ALWAYS_INLINE bool isRootedAtDocument() const {
-    return m_rootType == NodeListIsRootedAtDocument;
+    return m_rootType == NodeListIsRootedAtDocument ||
+           ownerNodeHasItemRefAttribute();
   }
   ALWAYS_INLINE NodeListInvalidationType invalidationType() const {
     return static_cast<NodeListInvalidationType>(m_invalidationType);
@@ -192,13 +191,24 @@ DynamicNodeListCacheBase::shouldInvalidateTypeOnAttributeChange(
       return attrName == HTMLNames::itemscopeAttr ||
              attrName == HTMLNames::itempropAttr ||
              attrName == HTMLNames::itemtypeAttr ||
-             attrName == HTMLNames::itemrefAttr;
+             attrName == HTMLNames::itemrefAttr ||
+             attrName == HTMLNames::idAttr;
 #endif  // Intentionally fall through
     case DoNotInvalidateOnAttributeChanges:
       return false;
     case InvalidateOnAnyAttrChange:
       return true;
   }
+  return false;
+}
+
+ALWAYS_INLINE bool DynamicNodeListCacheBase::ownerNodeHasItemRefAttribute()
+    const {
+#if ENABLE(MICRODATA)
+  if (m_rootType == NodeListIsRootedAtDocumentIfOwnerHasItemrefAttr)
+    return toElement(ownerNode())->fastHasAttribute(HTMLNames::itemrefAttr);
+#endif
+
   return false;
 }
 
