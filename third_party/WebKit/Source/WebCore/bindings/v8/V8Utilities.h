@@ -68,7 +68,7 @@ KURL completeURL(const String& relativeURL);
 
 ScriptExecutionContext* getScriptExecutionContext();
 
-void throwTypeMismatchException(v8::Isolate*);
+void setTypeMismatchException(v8::Isolate*);
 
 enum CallbackAllowedValueFlag {
   CallbackAllowUndefined = 1,
@@ -120,7 +120,7 @@ PassRefPtr<V8CallbackType> createFunctionOnlyCallback(
 
   if (!value->IsFunction()) {
     succeeded = false;
-    throwTypeMismatchException(isolate);
+    setTypeMismatchException(isolate);
     return 0;
   }
 
