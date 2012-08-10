@@ -41,8 +41,8 @@ class SVGStyledElement;
 
 // SVGElementInstance mimics Node, but without providing all its functionality
 class SVGElementInstance
-    : public TreeShared<SVGElementInstance, SVGElementInstance>,
-      public EventTarget {
+    : public EventTarget,
+      public TreeShared<SVGElementInstance, SVGElementInstance> {
  public:
   static PassRefPtr<SVGElementInstance> create(
       SVGUseElement* correspondingUseElement,
