@@ -94,7 +94,8 @@ void Pasteboard::writeSelection(Range* selectedRange,
                                                       canSmartCopyOrDelete);
 }
 
-void Pasteboard::writePlainText(const String& text) {
+void Pasteboard::writePlainText(const String& text, SmartReplaceOption) {
+// FIXME: add support for smart replace
 #if OS(WINDOWS)
   String plainText(text);
   replaceNewlinesWithWindowsStyleNewlines(plainText);

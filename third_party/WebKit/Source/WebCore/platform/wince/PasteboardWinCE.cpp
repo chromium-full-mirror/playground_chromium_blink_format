@@ -146,7 +146,8 @@ void Pasteboard::writeSelection(Range* selectedRange,
   }
 }
 
-void Pasteboard::writePlainText(const String& text) {
+void Pasteboard::writePlainText(const String& text,
+                                SmartReplaceOption smartReplaceOption) {
   clear();
 
   // Put plain string on the pasteboard. CF_UNICODETEXT covers CF_TEXT as well
@@ -157,6 +158,14 @@ void Pasteboard::writePlainText(const String& text) {
     if (!::SetClipboardData(CF_UNICODETEXT, cbData))
       ::GlobalFree(cbData);
     ::CloseClipboard();
+  }
+
+  // enable smart-replacing later on by putting dummy data on the pasteboard
+  if (smartReplaceOption == CanSmartReplace) {
+    if (::OpenClipboard(m_owner)) {
+      ::SetClipboardData(WebSmartPasteFormat, 0);
+      ::CloseClipboard();
+    }
   }
 }
 
