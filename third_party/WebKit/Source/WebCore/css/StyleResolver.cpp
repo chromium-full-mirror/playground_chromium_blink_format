@@ -202,7 +202,7 @@ using namespace HTMLNames;
 class RuleData {
  public:
   RuleData(StyleRule*,
-           CSSSelector*,
+           unsigned selectorIndex,
            unsigned position,
            bool hasDocumentSecurityOrigin,
            bool canUseFastCheckSelector,
@@ -210,7 +210,10 @@ class RuleData {
 
   unsigned position() const { return m_position; }
   StyleRule* rule() const { return m_rule; }
-  CSSSelector* selector() const { return m_selector; }
+  CSSSelector* selector() const {
+    return m_rule->selectorList().selectorAt(m_selectorIndex);
+  }
+  unsigned selectorIndex() const { return m_selectorIndex; }
 
   bool hasFastCheckableSelector() const { return m_hasFastCheckableSelector; }
   bool hasMultipartSelector() const { return m_hasMultipartSelector; }
@@ -236,12 +239,12 @@ class RuleData {
 
  private:
   StyleRule* m_rule;
-  CSSSelector* m_selector;
-  unsigned m_specificity;
+  unsigned m_selectorIndex : 12;
   // This number was picked fairly arbitrarily. We can probably lower it if we
   // need to.
   // Some simple testing showed <100,000 RuleData's on large sites.
-  unsigned m_position : 24;
+  unsigned m_position : 20;
+  unsigned m_specificity : 24;
   unsigned m_hasFastCheckableSelector : 1;
   unsigned m_hasMultipartSelector : 1;
   unsigned m_hasRightmostSelectorMatchingHTMLBasedOnRuleHash : 1;
@@ -255,10 +258,8 @@ class RuleData {
 
 struct SameSizeAsRuleData {
   void* a;
-  void* b;
-  unsigned c;
-  unsigned d;
-  unsigned e[4];
+  uint64_t b;
+  unsigned c[4];
 };
 
 COMPILE_ASSERT(sizeof(RuleData) == sizeof(SameSizeAsRuleData),
@@ -282,7 +283,7 @@ class RuleSet {
                     bool canUseFastCheckSelector,
                     bool isInRegionRule = false);
   void addRule(StyleRule*,
-               CSSSelector*,
+               unsigned selectorIndex,
                bool hasDocumentSecurityOrigin,
                bool canUseFastCheckSelector,
                bool isInRegionRule = false);
@@ -543,7 +544,7 @@ static PassOwnPtr<RuleSet> makeRuleSet(
     return nullptr;
   OwnPtr<RuleSet> ruleSet = RuleSet::create();
   for (size_t i = 0; i < size; ++i)
-    ruleSet->addRule(rules[i].rule, rules[i].selector,
+    ruleSet->addRule(rules[i].rule, rules[i].selectorIndex,
                      rules[i].hasDocumentSecurityOrigin, false);
   ruleSet->shrinkToFit();
   return ruleSet.release();
@@ -2837,28 +2838,30 @@ static inline bool containsUncommonAttributeSelector(
 }
 
 RuleData::RuleData(StyleRule* rule,
-                   CSSSelector* selector,
+                   unsigned selectorIndex,
                    unsigned position,
                    bool hasDocumentSecurityOrigin,
                    bool canUseFastCheckSelector,
                    bool inRegionRule)
     : m_rule(rule),
-      m_selector(selector),
-      m_specificity(selector->specificity()),
+      m_selectorIndex(selectorIndex),
       m_position(position),
+      m_specificity(selector()->specificity()),
       m_hasFastCheckableSelector(
           canUseFastCheckSelector &&
-          SelectorChecker::isFastCheckableSelector(selector)),
-      m_hasMultipartSelector(!!selector->tagHistory()),
+          SelectorChecker::isFastCheckableSelector(selector())),
+      m_hasMultipartSelector(!!selector()->tagHistory()),
       m_hasRightmostSelectorMatchingHTMLBasedOnRuleHash(
-          isSelectorMatchingHTMLBasedOnRuleHash(selector)),
+          isSelectorMatchingHTMLBasedOnRuleHash(selector())),
       m_containsUncommonAttributeSelector(
-          WebCore::containsUncommonAttributeSelector(selector)),
-      m_linkMatchType(SelectorChecker::determineLinkMatchType(selector)),
+          WebCore::containsUncommonAttributeSelector(selector())),
+      m_linkMatchType(SelectorChecker::determineLinkMatchType(selector())),
       m_hasDocumentSecurityOrigin(hasDocumentSecurityOrigin),
       m_isInRegionRule(inRegionRule) {
+  ASSERT(m_position == position);
+  ASSERT(m_selectorIndex == selectorIndex);
   SelectorChecker::collectIdentifierHashes(
-      m_selector, m_descendantSelectorIdentifierHashes, maximumIdentifierCount);
+      selector(), m_descendantSelectorIdentifierHashes, maximumIdentifierCount);
 }
 
 void RuleData::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
@@ -2937,11 +2940,11 @@ static void collectFeaturesFromRuleData(StyleResolver::Features& features,
   }
   if (foundSiblingSelector)
     features.siblingRules.append(
-        StyleResolver::RuleFeature(ruleData.rule(), ruleData.selector(),
+        StyleResolver::RuleFeature(ruleData.rule(), ruleData.selectorIndex(),
                                    ruleData.hasDocumentSecurityOrigin()));
   if (ruleData.containsUncommonAttributeSelector())
     features.uncommonAttributeRules.append(
-        StyleResolver::RuleFeature(ruleData.rule(), ruleData.selector(),
+        StyleResolver::RuleFeature(ruleData.rule(), ruleData.selectorIndex(),
                                    ruleData.hasDocumentSecurityOrigin()));
 }
 
@@ -2957,13 +2960,16 @@ void RuleSet::addToRuleSet(AtomicStringImpl* key,
 }
 
 void RuleSet::addRule(StyleRule* rule,
-                      CSSSelector* selector,
+                      unsigned selectorIndex,
                       bool hasDocumentSecurityOrigin,
                       bool canUseFastCheckSelector,
                       bool inRegionRule) {
-  RuleData ruleData(rule, selector, m_ruleCount++, hasDocumentSecurityOrigin,
-                    canUseFastCheckSelector, inRegionRule);
+  RuleData ruleData(rule, selectorIndex, m_ruleCount++,
+                    hasDocumentSecurityOrigin, canUseFastCheckSelector,
+                    inRegionRule);
   collectFeaturesFromRuleData(m_features, ruleData);
+
+  CSSSelector* selector = ruleData.selector();
 
   if (selector->m_match == CSSSelector::Id) {
     addToRuleSet(selector->value().impl(), m_idRules, ruleData);
@@ -3130,10 +3136,11 @@ void RuleSet::addStyleRule(StyleRule* rule,
                            bool hasDocumentSecurityOrigin,
                            bool canUseFastCheckSelector,
                            bool isInRegionRule) {
-  for (CSSSelector* s = rule->selectorList().first(); s;
-       s = CSSSelectorList::next(s))
-    addRule(rule, s, hasDocumentSecurityOrigin, canUseFastCheckSelector,
-            isInRegionRule);
+  for (size_t selectorIndex = 0; selectorIndex != notFound;
+       selectorIndex =
+           rule->selectorList().indexOfNextSelectorAfter(selectorIndex))
+    addRule(rule, selectorIndex, hasDocumentSecurityOrigin,
+            canUseFastCheckSelector, isInRegionRule);
 }
 
 static inline void shrinkMapVectorsToFit(RuleSet::AtomRuleMap& map) {

@@ -347,13 +347,13 @@ class StyleResolver {
 
   struct RuleFeature {
     RuleFeature(StyleRule* rule,
-                CSSSelector* selector,
+                unsigned selectorIndex,
                 bool hasDocumentSecurityOrigin)
         : rule(rule),
-          selector(selector),
+          selectorIndex(selectorIndex),
           hasDocumentSecurityOrigin(hasDocumentSecurityOrigin) {}
     StyleRule* rule;
-    CSSSelector* selector;
+    unsigned selectorIndex;
     bool hasDocumentSecurityOrigin;
   };
   struct Features {
