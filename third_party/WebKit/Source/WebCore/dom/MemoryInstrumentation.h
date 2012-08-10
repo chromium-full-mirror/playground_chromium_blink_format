@@ -42,6 +42,7 @@ namespace WebCore {
 
 template <typename T>
 class DataRef;
+class KURL;
 class MemoryObjectInfo;
 
 class MemoryInstrumentation {
@@ -109,6 +110,7 @@ class MemoryInstrumentation {
   }
   void addObject(const String&, ObjectType);
   void addObject(const StringImpl*, ObjectType);
+  void addObject(const KURL&, ObjectType);
   template <typename T>
   void addInstrumentedObject(const T& t, ObjectType ownerObjectType) {
     OwningTraits<T>::addInstrumentedObject(this, t, ownerObjectType);
@@ -311,6 +313,9 @@ class MemoryClassInfo {
   }
   void addMember(const StringImpl* string) {
     m_memoryInstrumentation->addObject(string, m_objectType);
+  }
+  void addMember(const KURL& url) {
+    m_memoryInstrumentation->addObject(url, m_objectType);
   }
 
  private:

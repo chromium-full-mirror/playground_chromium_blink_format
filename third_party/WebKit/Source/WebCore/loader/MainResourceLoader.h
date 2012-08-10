@@ -78,6 +78,8 @@ class MainResourceLoader : public ResourceLoader {
 
   bool isLoadingMultipartContent() const { return m_loadingMultipartContent; }
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  private:
   explicit MainResourceLoader(Frame*);
 

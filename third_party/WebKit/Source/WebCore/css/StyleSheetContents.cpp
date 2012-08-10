@@ -497,6 +497,7 @@ void StyleSheetContents::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
   info.addMember(m_originalURL);
+  info.addMember(m_finalURL);
   info.addMember(m_encodingFromCharsetRule);
   info.addVector(m_importRules);
   info.addInstrumentedVector(m_childRules);
