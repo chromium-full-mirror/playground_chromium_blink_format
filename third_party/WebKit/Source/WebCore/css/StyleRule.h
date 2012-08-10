@@ -105,7 +105,7 @@ class StyleRule : public StyleRuleBase {
   const StylePropertySet* properties() const { return m_properties.get(); }
   StylePropertySet* mutableProperties();
 
-  void parserAdoptSelectorVector(Vector<OwnPtr<CSSParserSelector>>& selectors) {
+  void parserAdoptSelectorVector(CSSSelectorVector& selectors) {
     m_selectorList.adoptSelectorVector(selectors);
   }
   void wrapperAdoptSelectorList(CSSSelectorList& selectors) {
@@ -164,7 +164,7 @@ class StyleRulePage : public StyleRuleBase {
   const StylePropertySet* properties() const { return m_properties.get(); }
   StylePropertySet* mutableProperties();
 
-  void parserAdoptSelectorVector(Vector<OwnPtr<CSSParserSelector>>& selectors) {
+  void parserAdoptSelectorVector(CSSSelectorVector& selectors) {
     m_selectorList.adoptSelectorVector(selectors);
   }
   void wrapperAdoptSelectorList(CSSSelectorList& selectors) {
@@ -232,7 +232,7 @@ class StyleRuleMedia : public StyleRuleBlock {
 class StyleRuleRegion : public StyleRuleBlock {
  public:
   static PassRefPtr<StyleRuleRegion> create(
-      Vector<OwnPtr<CSSParserSelector>>* selectors,
+      CSSSelectorVector* selectors,
       Vector<RefPtr<StyleRuleBase>>& adoptRules) {
     return adoptRef(new StyleRuleRegion(selectors, adoptRules));
   }
@@ -246,7 +246,7 @@ class StyleRuleRegion : public StyleRuleBlock {
   void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:
-  StyleRuleRegion(Vector<OwnPtr<CSSParserSelector>>*,
+  StyleRuleRegion(CSSSelectorVector*,
                   Vector<RefPtr<StyleRuleBase>>& adoptRules);
   StyleRuleRegion(const StyleRuleRegion&);
 

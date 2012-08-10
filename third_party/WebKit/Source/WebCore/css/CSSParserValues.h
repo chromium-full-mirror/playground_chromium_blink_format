@@ -105,6 +105,10 @@ struct CSSParserFunction {
   OwnPtr<CSSParserValueList> args;
 };
 
+class CSSParserSelector;
+
+typedef Vector<OwnPtr<CSSParserSelector>> CSSSelectorVector;
+
 class CSSParserSelector {
   WTF_MAKE_FAST_ALLOCATED;
 
@@ -128,7 +132,7 @@ class CSSParserSelector {
   }
   void setForPage() { m_selector->setForPage(); }
 
-  void adoptSelectorVector(Vector<OwnPtr<CSSParserSelector>>& selectorVector);
+  void adoptSelectorVector(CSSSelectorVector&);
 
   CSSSelector::PseudoType pseudoType() const {
     return m_selector->pseudoType();

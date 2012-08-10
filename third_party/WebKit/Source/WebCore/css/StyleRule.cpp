@@ -335,7 +335,7 @@ void StyleRuleMedia::reportDescendantMemoryUsage(
   info.addInstrumentedMember(m_mediaQueries);
 }
 
-StyleRuleRegion::StyleRuleRegion(Vector<OwnPtr<CSSParserSelector>>* selectors,
+StyleRuleRegion::StyleRuleRegion(CSSSelectorVector* selectors,
                                  Vector<RefPtr<StyleRuleBase>>& adoptRules)
     : StyleRuleBlock(Region, adoptRules) {
   m_selectorList.adoptSelectorVector(*selectors);

@@ -114,8 +114,7 @@ CSSParserSelector::~CSSParserSelector() {
   }
 }
 
-void CSSParserSelector::adoptSelectorVector(
-    Vector<OwnPtr<CSSParserSelector>>& selectorVector) {
+void CSSParserSelector::adoptSelectorVector(CSSSelectorVector& selectorVector) {
   CSSSelectorList* selectorList = fastNew<CSSSelectorList>();
   selectorList->adoptSelectorVector(selectorVector);
   m_selector->setSelectorList(adoptPtr(selectorList));
