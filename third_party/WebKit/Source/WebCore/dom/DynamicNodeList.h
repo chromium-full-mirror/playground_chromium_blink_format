@@ -73,7 +73,7 @@ class DynamicNodeListCacheBase {
  public:
   ALWAYS_INLINE bool isRootedAtDocument() const {
     return m_rootType == NodeListIsRootedAtDocument ||
-           ownerNodeHasItemRefAttribute();
+           m_rootType == NodeListIsRootedAtDocumentIfOwnerHasItemrefAttr;
   }
   ALWAYS_INLINE NodeListInvalidationType invalidationType() const {
     return static_cast<NodeListInvalidationType>(m_invalidationType);
