@@ -164,8 +164,6 @@ class InspectorResourceAgent
                                const String& requestId,
                                String* content,
                                bool* base64Encoded);
-  // FIXME: this seems to be unsued.
-  void clearCache(ErrorString*, const String* const optionalPreservedLoaderId);
 
   virtual void canClearBrowserCache(ErrorString*, bool*);
   virtual void clearBrowserCache(ErrorString*);
