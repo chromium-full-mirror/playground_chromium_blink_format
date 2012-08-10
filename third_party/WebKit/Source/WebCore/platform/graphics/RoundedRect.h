@@ -110,6 +110,7 @@ class RoundedRect {
                            bool excludeLogicalRightEdge);
 
   bool isRenderable() const;
+  void adjustRadii();
 
  private:
   IntRect m_rect;

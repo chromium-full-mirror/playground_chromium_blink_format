@@ -3011,6 +3011,8 @@ void RenderBoxModelObject::paintBoxShadow(const PaintInfo& info,
           context->fillRect(fillRect.rect(), Color::black, s->colorSpace());
         else {
           fillRect.expandRadii(shadowSpread);
+          if (!fillRect.isRenderable())
+            fillRect.adjustRadii();
           context->fillRoundedRect(fillRect, Color::black, s->colorSpace());
         }
       } else {
