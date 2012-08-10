@@ -181,6 +181,9 @@ class ResourceHandle : public RefCounted<ResourceHandle>
 
 #if USE(SOUP)
   static SoupSession* defaultSession();
+  static void setHostAllowsAnyHTTPSCertificate(const String&);
+  static void setClientCertificate(const String& host, GTlsCertificate*);
+  static void setIgnoreSSLErrors(bool);
 #endif
 
   // Used to work around the fact that you don't get any more NSURLConnection
