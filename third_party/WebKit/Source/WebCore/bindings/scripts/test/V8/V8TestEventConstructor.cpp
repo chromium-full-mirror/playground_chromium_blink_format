@@ -62,16 +62,17 @@ static v8::Handle<v8::Value> attr2AttrGetter(v8::Local<v8::String> name,
 
 }  // namespace TestEventConstructorV8Internal
 
-static const BatchedAttribute TestEventConstructorAttrs[] = {
-    // Attribute 'attr1' (Type: 'readonly attribute' ExtAttr: '')
-    {"attr1", TestEventConstructorV8Internal::attr1AttrGetter, 0,
-     0 /* no data */, static_cast<v8::AccessControl>(v8::DEFAULT),
-     static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
-    // Attribute 'attr2' (Type: 'readonly attribute' ExtAttr:
-    // 'InitializedByEventConstructor')
-    {"attr2", TestEventConstructorV8Internal::attr2AttrGetter, 0,
-     0 /* no data */, static_cast<v8::AccessControl>(v8::DEFAULT),
-     static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
+static const V8DOMConfiguration::BatchedAttribute TestEventConstructorAttrs[] =
+    {
+        // Attribute 'attr1' (Type: 'readonly attribute' ExtAttr: '')
+        {"attr1", TestEventConstructorV8Internal::attr1AttrGetter, 0,
+         0 /* no data */, static_cast<v8::AccessControl>(v8::DEFAULT),
+         static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
+        // Attribute 'attr2' (Type: 'readonly attribute' ExtAttr:
+        // 'InitializedByEventConstructor')
+        {"attr2", TestEventConstructorV8Internal::attr2AttrGetter, 0,
+         0 /* no data */, static_cast<v8::AccessControl>(v8::DEFAULT),
+         static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
 };
 
 v8::Handle<v8::Value> V8TestEventConstructor::constructorCallback(
@@ -119,7 +120,7 @@ ConfigureV8TestEventConstructorTemplate(
   desc->ReadOnlyPrototype();
 
   v8::Local<v8::Signature> defaultSignature;
-  defaultSignature = configureTemplate(
+  defaultSignature = V8DOMConfiguration::configureTemplate(
       desc, "TestEventConstructor", v8::Persistent<v8::FunctionTemplate>(),
       V8TestEventConstructor::internalFieldCount, TestEventConstructorAttrs,
       WTF_ARRAY_LENGTH(TestEventConstructorAttrs), 0, 0);

@@ -119,7 +119,7 @@ fail:
 
 }  // namespace TestEventTargetV8Internal
 
-static const BatchedCallback TestEventTargetCallbacks[] = {
+static const V8DOMConfiguration::BatchedCallback TestEventTargetCallbacks[] = {
     {"item", TestEventTargetV8Internal::itemCallback},
     {"addEventListener", TestEventTargetV8Internal::addEventListenerCallback},
     {"removeEventListener",
@@ -131,7 +131,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestEventTargetTemplate(
   desc->ReadOnlyPrototype();
 
   v8::Local<v8::Signature> defaultSignature;
-  defaultSignature = configureTemplate(
+  defaultSignature = V8DOMConfiguration::configureTemplate(
       desc, "TestEventTarget", v8::Persistent<v8::FunctionTemplate>(),
       V8TestEventTarget::internalFieldCount, 0, 0, TestEventTargetCallbacks,
       WTF_ARRAY_LENGTH(TestEventTargetCallbacks));

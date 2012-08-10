@@ -138,7 +138,7 @@ static void TestActiveDOMObjectDomainSafeFunctionSetter(
 
 }  // namespace TestActiveDOMObjectV8Internal
 
-static const BatchedAttribute TestActiveDOMObjectAttrs[] = {
+static const V8DOMConfiguration::BatchedAttribute TestActiveDOMObjectAttrs[] = {
     // Attribute 'excitingAttr' (Type: 'readonly attribute' ExtAttr: '')
     {"excitingAttr", TestActiveDOMObjectV8Internal::excitingAttrAttrGetter, 0,
      0 /* no data */, static_cast<v8::AccessControl>(v8::DEFAULT),
@@ -151,7 +151,7 @@ ConfigureV8TestActiveDOMObjectTemplate(
   desc->ReadOnlyPrototype();
 
   v8::Local<v8::Signature> defaultSignature;
-  defaultSignature = configureTemplate(
+  defaultSignature = V8DOMConfiguration::configureTemplate(
       desc, "TestActiveDOMObject", v8::Persistent<v8::FunctionTemplate>(),
       V8TestActiveDOMObject::internalFieldCount, TestActiveDOMObjectAttrs,
       WTF_ARRAY_LENGTH(TestActiveDOMObjectAttrs), 0, 0);

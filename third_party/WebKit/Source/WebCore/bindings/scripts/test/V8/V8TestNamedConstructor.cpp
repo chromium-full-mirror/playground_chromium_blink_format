@@ -138,7 +138,7 @@ ConfigureV8TestNamedConstructorTemplate(
   desc->ReadOnlyPrototype();
 
   v8::Local<v8::Signature> defaultSignature;
-  defaultSignature = configureTemplate(
+  defaultSignature = V8DOMConfiguration::configureTemplate(
       desc, "TestNamedConstructor", v8::Persistent<v8::FunctionTemplate>(),
       V8TestNamedConstructor::internalFieldCount, 0, 0, 0, 0);
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.

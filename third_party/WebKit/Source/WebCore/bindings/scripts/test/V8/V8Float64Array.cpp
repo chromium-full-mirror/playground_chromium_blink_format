@@ -84,7 +84,7 @@ v8::Handle<v8::Value> toV8(Float64Array* impl, v8::Isolate* isolate) {
   return wrapper;
 }
 
-static const BatchedCallback Float64ArrayCallbacks[] = {
+static const V8DOMConfiguration::BatchedCallback Float64ArrayCallbacks[] = {
     {"set", Float64ArrayV8Internal::setCallback},
 };
 
@@ -100,7 +100,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8Float64ArrayTemplate(
   desc->ReadOnlyPrototype();
 
   v8::Local<v8::Signature> defaultSignature;
-  defaultSignature = configureTemplate(
+  defaultSignature = V8DOMConfiguration::configureTemplate(
       desc, "Float64Array", V8ArrayBufferView::GetTemplate(),
       V8Float64Array::internalFieldCount, 0, 0, Float64ArrayCallbacks,
       WTF_ARRAY_LENGTH(Float64ArrayCallbacks));

@@ -60,9 +60,10 @@ static v8::Handle<v8::Value> anotherFunctionCallback(
 
 }  // namespace TestCustomNamedGetterV8Internal
 
-static const BatchedCallback TestCustomNamedGetterCallbacks[] = {
-    {"anotherFunction",
-     TestCustomNamedGetterV8Internal::anotherFunctionCallback},
+static const V8DOMConfiguration::BatchedCallback
+    TestCustomNamedGetterCallbacks[] = {
+        {"anotherFunction",
+         TestCustomNamedGetterV8Internal::anotherFunctionCallback},
 };
 
 static v8::Persistent<v8::FunctionTemplate>
@@ -71,7 +72,7 @@ ConfigureV8TestCustomNamedGetterTemplate(
   desc->ReadOnlyPrototype();
 
   v8::Local<v8::Signature> defaultSignature;
-  defaultSignature = configureTemplate(
+  defaultSignature = V8DOMConfiguration::configureTemplate(
       desc, "TestCustomNamedGetter", v8::Persistent<v8::FunctionTemplate>(),
       V8TestCustomNamedGetter::internalFieldCount, 0, 0,
       TestCustomNamedGetterCallbacks,
