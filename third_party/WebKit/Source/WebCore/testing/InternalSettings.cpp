@@ -654,4 +654,10 @@ void InternalSettings::setMemoryInfoEnabled(bool enabled, ExceptionCode& ec) {
   InternalSettingsGuardForSettings();
   settings()->setMemoryInfoEnabled(enabled);
 }
+
+void InternalSettings::setThirdPartyStorageBlockingEnabled(bool enabled,
+                                                           ExceptionCode& ec) {
+  InternalSettingsGuardForSettings();
+  settings()->setThirdPartyStorageBlockingEnabled(enabled);
+}
 }

@@ -170,6 +170,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
                                   int availableHeight,
                                   ExceptionCode&);
   void setMemoryInfoEnabled(bool, ExceptionCode&);
+  void setThirdPartyStorageBlockingEnabled(bool, ExceptionCode&);
 
  private:
   explicit InternalSettings(Page*);
