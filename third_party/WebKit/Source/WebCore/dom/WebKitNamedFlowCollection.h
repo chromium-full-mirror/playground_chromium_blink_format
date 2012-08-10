@@ -47,7 +47,7 @@ class WebKitNamedFlowCollection : public RefCounted<WebKitNamedFlowCollection> {
     return adoptRef(new WebKitNamedFlowCollection(doc));
   }
 
-  Vector<String> namedFlowsNames();
+  Vector<RefPtr<WebKitNamedFlow>> namedFlows();
   WebKitNamedFlow* flowByName(const String&);
   PassRefPtr<WebKitNamedFlow> ensureFlowWithName(const String&);
 

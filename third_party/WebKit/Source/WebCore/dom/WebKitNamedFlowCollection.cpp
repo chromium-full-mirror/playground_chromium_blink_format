@@ -42,15 +42,15 @@ namespace WebCore {
 WebKitNamedFlowCollection::WebKitNamedFlowCollection(Document* doc)
     : m_document(doc) {}
 
-Vector<String> WebKitNamedFlowCollection::namedFlowsNames() {
-  Vector<String> namedFlows;
+Vector<RefPtr<WebKitNamedFlow>> WebKitNamedFlowCollection::namedFlows() {
+  Vector<RefPtr<WebKitNamedFlow>> namedFlows;
 
   for (NamedFlowSet::iterator it = m_namedFlows.begin();
        it != m_namedFlows.end(); ++it) {
     if ((*it)->flowState() == WebKitNamedFlow::FlowStateNull)
       continue;
 
-    namedFlows.append((*it)->name().string());
+    namedFlows.append(RefPtr<WebKitNamedFlow>(*it));
   }
 
   return namedFlows;

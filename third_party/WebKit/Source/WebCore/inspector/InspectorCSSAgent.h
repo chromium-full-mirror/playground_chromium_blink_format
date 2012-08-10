@@ -163,10 +163,10 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
       RefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSPropertyInfo>>& result);
   virtual void getNamedFlowCollection(
       ErrorString*,
-      int nodeId,
-      RefPtr<TypeBuilder::Array<String>>& result);
+      int documentNodeId,
+      RefPtr<TypeBuilder::Array<TypeBuilder::CSS::NamedFlow>>& result);
   virtual void getFlowByName(ErrorString*,
-                             int nodeId,
+                             int documentNodeId,
                              const String& flowName,
                              RefPtr<TypeBuilder::CSS::NamedFlow>& result);
 
@@ -221,6 +221,10 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   buildArrayForRuleList(CSSRuleList*, StyleResolver*);
   PassRefPtr<TypeBuilder::CSS::CSSStyle> buildObjectForAttributesStyle(
       Element*);
+  PassRefPtr<TypeBuilder::Array<TypeBuilder::CSS::Region>>
+  buildArrayForRegions(ErrorString*, PassRefPtr<NodeList>, int documentNodeId);
+  PassRefPtr<TypeBuilder::CSS::NamedFlow>
+  buildObjectForNamedFlow(ErrorString*, WebKitNamedFlow*, int documentNodeId);
 
   // InspectorDOMAgent::DOMListener implementation
   virtual void didRemoveDocument(Document*);
