@@ -21,6 +21,7 @@
 #define WebPage_h
 
 #include "BlackBerryGlobal.h"
+#include "JavaScriptVariant.h"
 #include "WebString.h"
 
 #include <BlackBerryPlatformGuardedPointer.h>
@@ -142,10 +143,9 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
                                         JavaScriptDataType& returnType,
                                         WebString& returnValue);
 
-  bool executeJavaScriptFunction(const std::vector<std::string>& script,
-                                 const std::vector<std::string>& args,
-                                 JavaScriptDataType& returnType,
-                                 WebString& returnValue);
+  void executeJavaScriptFunction(const std::vector<std::string>& function,
+                                 const std::vector<JavaScriptVariant>& args,
+                                 JavaScriptVariant& returnValue);
 
   void initializeIconDataBase();
 
