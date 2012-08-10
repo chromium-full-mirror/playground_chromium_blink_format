@@ -43,9 +43,9 @@ namespace WebCore {
 
 template <typename LayerType, typename RenderSurfaceType>
 CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::CCOcclusionTrackerBase(
-    IntRect scissorRectInScreenSpace,
+    IntRect rootTargetRect,
     bool recordMetricsForFrame)
-    : m_scissorRectInScreenSpace(scissorRectInScreenSpace),
+    : m_rootTargetRect(rootTargetRect),
       m_overdrawMetrics(CCOverdrawMetrics::create(recordMetricsForFrame)),
       m_occludingScreenSpaceRects(0) {}
 
@@ -363,7 +363,7 @@ static inline void addOcclusionBehindLayer(
     const LayerType* layer,
     const WebTransformationMatrix& transform,
     const Region& opaqueContents,
-    const IntRect& scissorRect,
+    const IntRect& clipRectInTarget,
     const IntSize& minimumTrackingSize,
     Vector<IntRect>* occludingScreenSpaceRects) {
   ASSERT(layer->visibleContentRect().contains(opaqueContents.bounds()));
@@ -381,7 +381,7 @@ static inline void addOcclusionBehindLayer(
     // should not clip anything further.
     IntRect transformedRect = enclosedIntRect(
         CCMathUtil::mapClippedRect(transform, FloatRect(contentRects[i])));
-    transformedRect.intersect(scissorRect);
+    transformedRect.intersect(clipRectInTarget);
     if (transformedRect.width() >= minimumTrackingSize.width() ||
         transformedRect.height() >= minimumTrackingSize.height()) {
       if (occludingScreenSpaceRects)
@@ -409,32 +409,31 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
   if (opaqueContents.isEmpty())
     return;
 
-  IntRect scissorInTarget = layerScissorRectInTargetSurface(layer);
+  IntRect clipRectInTarget = layerClipRectInTarget(layer);
   if (layerTransformsToTargetKnown(layer))
     addOcclusionBehindLayer<LayerType>(
         m_stack.last().occlusionInTarget, layer, layer->drawTransform(),
-        opaqueContents, scissorInTarget, m_minimumTrackingSize, 0);
+        opaqueContents, clipRectInTarget, m_minimumTrackingSize, 0);
 
-  // We must clip the occlusion within the layer's scissorInTarget within screen
-  // space as well. If the scissor rect can't be moved to screen space and
+  // We must clip the occlusion within the layer's clipRectInTarget within
+  // screen space as well. If the clip rect can't be moved to screen space and
   // remain rectilinear, then we don't add any occlusion in screen space.
 
   if (layerTransformsToScreenKnown(layer)) {
     WebTransformationMatrix targetToScreenTransform =
         m_stack.last().target->renderSurface()->screenSpaceTransform();
     bool clipped;
-    FloatQuad scissorInScreenQuad =
+    FloatQuad clipQuadInScreen =
         CCMathUtil::mapQuad(targetToScreenTransform,
-                            FloatQuad(FloatRect(scissorInTarget)), clipped);
-    // FIXME: Find a rect interior to the transformed scissor quad.
-    if (clipped || !scissorInScreenQuad.isRectilinear())
+                            FloatQuad(FloatRect(clipRectInTarget)), clipped);
+    // FIXME: Find a rect interior to the transformed clip quad.
+    if (clipped || !clipQuadInScreen.isRectilinear())
       return;
-    IntRect scissorInScreenRect =
-        intersection(m_scissorRectInScreenSpace,
-                     enclosedIntRect(scissorInScreenQuad.boundingBox()));
+    IntRect clipRectInScreen = intersection(
+        m_rootTargetRect, enclosedIntRect(clipQuadInScreen.boundingBox()));
     addOcclusionBehindLayer<LayerType>(
         m_stack.last().occlusionInScreen, layer, layer->screenSpaceTransform(),
-        opaqueContents, scissorInScreenRect, m_minimumTrackingSize,
+        opaqueContents, clipRectInScreen, m_minimumTrackingSize,
         m_occludingScreenSpaceRects);
   }
 }
@@ -442,14 +441,14 @@ void CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
 static inline bool testContentRectOccluded(
     const IntRect& contentRect,
     const WebTransformationMatrix& contentSpaceTransform,
-    const IntRect& scissorRect,
+    const IntRect& clipRectInTarget,
     const Region& occlusion) {
   FloatRect transformedRect =
       CCMathUtil::mapClippedRect(contentSpaceTransform, FloatRect(contentRect));
   // Take the enclosingIntRect, as we want to include partial pixels in the
   // test.
   IntRect targetRect =
-      intersection(enclosingIntRect(transformedRect), scissorRect);
+      intersection(enclosingIntRect(transformedRect), clipRectInTarget);
   return targetRect.isEmpty() || occlusion.contains(targetRect);
 }
 
@@ -471,13 +470,13 @@ bool CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::occluded(
 
   if (layerTransformsToTargetKnown(layer) &&
       testContentRectOccluded(contentRect, layer->drawTransform(),
-                              layerScissorRectInTargetSurface(layer),
+                              layerClipRectInTarget(layer),
                               m_stack.last().occlusionInTarget))
     return true;
 
   if (layerTransformsToScreenKnown(layer) &&
       testContentRectOccluded(contentRect, layer->screenSpaceTransform(),
-                              m_scissorRectInScreenSpace,
+                              m_rootTargetRect,
                               m_stack.last().occlusionInScreen)) {
     if (hasOcclusionFromOutsideTargetSurface)
       *hasOcclusionFromOutsideTargetSurface = true;
@@ -501,7 +500,7 @@ static inline IntRect rectSubtractRegion(const IntRect& rect,
 static inline IntRect computeUnoccludedContentRect(
     const IntRect& contentRect,
     const WebTransformationMatrix& contentSpaceTransform,
-    const IntRect& scissorRect,
+    const IntRect& clipRectInTarget,
     const Region& occlusion) {
   if (!contentSpaceTransform.isInvertible())
     return contentRect;
@@ -511,7 +510,8 @@ static inline IntRect computeUnoccludedContentRect(
   FloatRect transformedRect =
       CCMathUtil::mapClippedRect(contentSpaceTransform, FloatRect(contentRect));
   IntRect shrunkRect = rectSubtractRegion(
-      intersection(enclosingIntRect(transformedRect), scissorRect), occlusion);
+      intersection(enclosingIntRect(transformedRect), clipRectInTarget),
+      occlusion);
   IntRect unoccludedRect = enclosingIntRect(CCMathUtil::projectClippedRect(
       contentSpaceTransform.inverse(), FloatRect(shrunkRect)));
   // The rect back in content space is a bounding box and may extend outside of
@@ -541,15 +541,14 @@ CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::unoccludedContentRect(
   IntRect unoccludedInScreen = contentRect;
   if (layerTransformsToScreenKnown(layer))
     unoccludedInScreen = computeUnoccludedContentRect(
-        contentRect, layer->screenSpaceTransform(), m_scissorRectInScreenSpace,
+        contentRect, layer->screenSpaceTransform(), m_rootTargetRect,
         m_stack.last().occlusionInScreen);
 
   IntRect unoccludedInTarget = contentRect;
   if (layerTransformsToTargetKnown(layer))
-    unoccludedInTarget =
-        computeUnoccludedContentRect(contentRect, layer->drawTransform(),
-                                     layerScissorRectInTargetSurface(layer),
-                                     m_stack.last().occlusionInTarget);
+    unoccludedInTarget = computeUnoccludedContentRect(
+        contentRect, layer->drawTransform(), layerClipRectInTarget(layer),
+        m_stack.last().occlusionInTarget);
 
   if (hasOcclusionFromOutsideTargetSurface)
     *hasOcclusionFromOutsideTargetSurface =
@@ -608,11 +607,11 @@ IntRect CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
     if (hasOcclusion) {
       const StackObject& secondLast = m_stack[m_stack.size() - 2];
       unoccludedInScreen = computeUnoccludedContentRect(
-          contentRect, transformToScreen, m_scissorRectInScreenSpace,
+          contentRect, transformToScreen, m_rootTargetRect,
           secondLast.occlusionInScreen);
     } else
       unoccludedInScreen = computeUnoccludedContentRect(
-          contentRect, transformToScreen, m_scissorRectInScreenSpace, Region());
+          contentRect, transformToScreen, m_rootTargetRect, Region());
   }
 
   IntRect unoccludedInTarget = contentRect;
@@ -636,8 +635,9 @@ IntRect CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
 }
 
 template <typename LayerType, typename RenderSurfaceType>
-IntRect CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
-    layerScissorRectInTargetSurface(const LayerType* layer) const {
+IntRect
+CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::layerClipRectInTarget(
+    const LayerType* layer) const {
   // FIXME: we could remove this helper function, but unit tests currently
   // override this
   //        function, and they need to be verified/adjusted before this can be
@@ -647,8 +647,7 @@ IntRect CCOcclusionTrackerBase<LayerType, RenderSurfaceType>::
 
 // Declare the possible functions here for the linker.
 template CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
-    CCOcclusionTrackerBase(IntRect scissorRectInScreenSpace,
-                           bool recordMetricsForFrame);
+    CCOcclusionTrackerBase(IntRect rootTargetRect, bool recordMetricsForFrame);
 template void
 CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::enterLayer(
     const CCLayerIteratorPosition<LayerChromium>&);
@@ -680,11 +679,10 @@ template IntRect CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
         const IntRect& contentRect,
         bool* hasOcclusionFromOutsideTargetSurface) const;
 template IntRect CCOcclusionTrackerBase<LayerChromium, RenderSurfaceChromium>::
-    layerScissorRectInTargetSurface(const LayerChromium*) const;
+    layerClipRectInTarget(const LayerChromium*) const;
 
 template CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::
-    CCOcclusionTrackerBase(IntRect scissorRectInScreenSpace,
-                           bool recordMetricsForFrame);
+    CCOcclusionTrackerBase(IntRect rootTargetRect, bool recordMetricsForFrame);
 template void CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::enterLayer(
     const CCLayerIteratorPosition<CCLayerImpl>&);
 template void CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::leaveLayer(
@@ -716,8 +714,9 @@ template IntRect CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::
         bool forReplica,
         const IntRect& contentRect,
         bool* hasOcclusionFromOutsideTargetSurface) const;
-template IntRect CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::
-    layerScissorRectInTargetSurface(const CCLayerImpl*) const;
+template IntRect
+CCOcclusionTrackerBase<CCLayerImpl, CCRenderSurface>::layerClipRectInTarget(
+    const CCLayerImpl*) const;
 
 }  // namespace WebCore
 #endif  // USE(ACCELERATED_COMPOSITING)
