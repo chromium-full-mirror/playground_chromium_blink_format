@@ -2841,7 +2841,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
   bool isDisplayReplacedType(EDisplay display) const {
     return display == INLINE_BLOCK || display == INLINE_BOX ||
-           display == INLINE_TABLE || display == INLINE_GRID;
+           display == INLINE_FLEX || display == INLINE_TABLE ||
+           display == INLINE_GRID;
   }
 
   bool isDisplayInlineType(EDisplay display) const {
