@@ -932,9 +932,9 @@ static inline bool isValidKeywordPropertyAndValue(
           valueID == CSSValueReadWritePlaintextOnly)
         return true;
       break;
-    case CSSPropertyWebkitUserSelect:  // auto | none | text
+    case CSSPropertyWebkitUserSelect:  // auto | none | text | all
       if (valueID == CSSValueAuto || valueID == CSSValueNone ||
-          valueID == CSSValueText)
+          valueID == CSSValueText || valueID == CSSValueAll)
         return true;
       break;
 #if ENABLE(CSS_EXCLUSIONS)
