@@ -295,6 +295,12 @@ bool ContainerNode::replaceChild(PassRefPtr<Node> newChild,
   if (ec)
     return false;
 
+  // Does this yet another check because collectChildrenAndRemoveFromOldParent()
+  // fires a MutationEvent.
+  checkReplaceChild(newChild.get(), oldChild, ec);
+  if (ec)
+    return false;
+
   InspectorInstrumentation::willInsertDOMNode(document(), this);
 
   // Add the new child(ren)
