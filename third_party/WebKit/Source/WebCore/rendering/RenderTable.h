@@ -268,6 +268,11 @@ class RenderTable : public RenderBlock {
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction) OVERRIDE;
 
+  virtual LayoutUnit baselinePosition(
+      FontBaseline,
+      bool firstLine,
+      LineDirectionMode,
+      LinePositionMode = PositionOnContainingLine) const OVERRIDE;
   virtual LayoutUnit firstLineBoxBaseline() const OVERRIDE;
   virtual LayoutUnit lastLineBoxBaseline() const OVERRIDE;
 
