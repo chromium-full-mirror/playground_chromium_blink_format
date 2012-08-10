@@ -336,6 +336,8 @@ class StringImpl {
 
     return createFromLiteral(characters, charactersCount - 1);
   }
+  WTF_EXPORT_STRING_API static PassRefPtr<StringImpl> createFromLiteral(
+      const char* characters);
 
   WTF_EXPORT_STRING_API static PassRefPtr<StringImpl> createUninitialized(
       unsigned length,
