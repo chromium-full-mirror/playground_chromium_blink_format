@@ -310,11 +310,11 @@ class InspectorInstrumentation {
   static void consoleCount(Page*,
                            PassRefPtr<ScriptArguments>,
                            PassRefPtr<ScriptCallStack>);
-  static void startConsoleTiming(Page*, const String& title);
-  static void stopConsoleTiming(Page*,
+  static void startConsoleTiming(Frame*, const String& title);
+  static void stopConsoleTiming(Frame*,
                                 const String& title,
                                 PassRefPtr<ScriptCallStack>);
-  static void consoleTimeStamp(Page*, PassRefPtr<ScriptArguments>);
+  static void consoleTimeStamp(Frame*, PassRefPtr<ScriptArguments>);
 
   static void didRequestAnimationFrame(Document*, int callbackId);
   static void didCancelAnimationFrame(Document*, int callbackId);
@@ -680,11 +680,15 @@ class InspectorInstrumentation {
   static void consoleCountImpl(InstrumentingAgents*,
                                PassRefPtr<ScriptArguments>,
                                PassRefPtr<ScriptCallStack>);
-  static void startConsoleTimingImpl(InstrumentingAgents*, const String& title);
+  static void startConsoleTimingImpl(InstrumentingAgents*,
+                                     Frame*,
+                                     const String& title);
   static void stopConsoleTimingImpl(InstrumentingAgents*,
+                                    Frame*,
                                     const String& title,
                                     PassRefPtr<ScriptCallStack>);
   static void consoleTimeStampImpl(InstrumentingAgents*,
+                                   Frame*,
                                    PassRefPtr<ScriptArguments>);
 
   static void didRequestAnimationFrameImpl(InstrumentingAgents*,

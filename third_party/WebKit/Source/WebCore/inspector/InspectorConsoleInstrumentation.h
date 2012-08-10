@@ -116,34 +116,34 @@ inline void InspectorInstrumentation::consoleCount(
 #endif
 }
 
-inline void InspectorInstrumentation::startConsoleTiming(Page* page,
+inline void InspectorInstrumentation::startConsoleTiming(Frame* frame,
                                                          const String& title) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForPage(page))
-    startConsoleTimingImpl(instrumentingAgents, title);
+          instrumentingAgentsForFrame(frame))
+    startConsoleTimingImpl(instrumentingAgents, frame, title);
 #endif
 }
 
 inline void InspectorInstrumentation::stopConsoleTiming(
-    Page* page,
+    Frame* frame,
     const String& title,
     PassRefPtr<ScriptCallStack> stack) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForPage(page))
-    stopConsoleTimingImpl(instrumentingAgents, title, stack);
+          instrumentingAgentsForFrame(frame))
+    stopConsoleTimingImpl(instrumentingAgents, frame, title, stack);
 #endif
 }
 
 inline void InspectorInstrumentation::consoleTimeStamp(
-    Page* page,
+    Frame* frame,
     PassRefPtr<ScriptArguments> arguments) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForPage(page))
-    consoleTimeStampImpl(instrumentingAgents, arguments);
+          instrumentingAgentsForFrame(frame))
+    consoleTimeStampImpl(instrumentingAgents, frame, arguments);
 #endif
 }
 
