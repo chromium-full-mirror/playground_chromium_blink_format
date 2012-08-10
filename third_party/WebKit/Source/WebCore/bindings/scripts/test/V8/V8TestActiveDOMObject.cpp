@@ -129,8 +129,8 @@ static void TestActiveDOMObjectDomainSafeFunctionSetter(
   if (holder.IsEmpty())
     return;
   TestActiveDOMObject* imp = V8TestActiveDOMObject::toNative(holder);
-  if (!BindingSecurity::shouldAllowAccessToFrame(
-          BindingState::instance(), imp->frame(), ReportSecurityError))
+  if (!BindingSecurity::shouldAllowAccessToFrame(BindingState::instance(),
+                                                 imp->frame()))
     return;
 
   info.This()->SetHiddenValue(name, value);
