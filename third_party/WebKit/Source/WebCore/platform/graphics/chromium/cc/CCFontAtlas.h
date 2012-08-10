@@ -67,6 +67,7 @@ class CCFontAtlas {
   //   target canvas bounds.
   // - Should only be called only on the impl thread.
   void drawText(SkCanvas*,
+                const SkPaint&,
                 const String& text,
                 const IntPoint& destPosition,
                 const IntSize& clip) const;
@@ -79,6 +80,7 @@ class CCFontAtlas {
   CCFontAtlas(SkBitmap, IntRect asciiToRectTable[128], int fontHeight);
 
   void drawOneLineOfTextInternal(SkCanvas*,
+                                 const SkPaint&,
                                  const String&,
                                  const IntPoint& destPosition) const;
 

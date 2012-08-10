@@ -48,6 +48,7 @@ CCFontAtlas::CCFontAtlas(SkBitmap bitmap,
 CCFontAtlas::~CCFontAtlas() {}
 
 void CCFontAtlas::drawText(SkCanvas* canvas,
+                           const SkPaint& paint,
                            const String& text,
                            const IntPoint& destPosition,
                            const IntSize& clip) const {
@@ -58,7 +59,7 @@ void CCFontAtlas::drawText(SkCanvas* canvas,
 
   IntPoint position = destPosition;
   for (size_t i = 0; i < lines.size(); ++i) {
-    drawOneLineOfTextInternal(canvas, lines[i], position);
+    drawOneLineOfTextInternal(canvas, paint, lines[i], position);
     position.setY(position.y() + m_fontHeight);
     if (position.y() > clip.height())
       return;
@@ -67,6 +68,7 @@ void CCFontAtlas::drawText(SkCanvas* canvas,
 
 void CCFontAtlas::drawOneLineOfTextInternal(
     SkCanvas* canvas,
+    const SkPaint& paint,
     const String& textLine,
     const IntPoint& destPosition) const {
   ASSERT(CCProxy::isImplThread());
@@ -83,7 +85,8 @@ void CCFontAtlas::drawOneLineOfTextInternal(
     canvas->drawBitmapRect(
         m_atlas, &source,
         SkRect::MakeXYWH(position.x(), position.y(), glyphBounds.width(),
-                         glyphBounds.height()));
+                         glyphBounds.height()),
+        &paint);
     position.setX(position.x() + glyphBounds.width());
   }
 }
