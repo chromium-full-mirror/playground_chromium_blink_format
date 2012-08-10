@@ -450,6 +450,10 @@ JSC::JSValue jsTestObjReflectedCustomURLAttr(JSC::ExecState*,
 void setJSTestObjReflectedCustomURLAttr(JSC::ExecState*,
                                         JSC::JSObject*,
                                         JSC::JSValue);
+JSC::JSValue jsTestObjTypedArrayAttr(JSC::ExecState*,
+                                     JSC::JSValue,
+                                     JSC::PropertyName);
+void setJSTestObjTypedArrayAttr(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjAttrWithGetterException(JSC::ExecState*,
                                               JSC::JSValue,
                                               JSC::PropertyName);

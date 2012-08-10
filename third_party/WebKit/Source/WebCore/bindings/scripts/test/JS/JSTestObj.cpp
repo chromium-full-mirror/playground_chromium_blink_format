@@ -32,6 +32,7 @@
 #include "JSDOMStringList.h"
 #include "JSDocument.h"
 #include "JSEventListener.h"
+#include "JSFloat32Array.h"
 #include "JSSVGDocument.h"
 #include "JSSVGPoint.h"
 #include "JSScriptProfile.h"
@@ -56,6 +57,7 @@
 #include <runtime/Error.h>
 #include <runtime/JSArray.h>
 #include <runtime/JSString.h>
+#include <wtf/Float32Array.h>
 #include <wtf/GetPtr.h>
 
 #if ENABLE(Condition1)
@@ -155,6 +157,10 @@ static const HashTableValue JSTestObjTableValues[] = {
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjReflectedCustomURLAttr),
      (intptr_t)setJSTestObjReflectedCustomURLAttr, NoIntrinsic},
+    {"typedArrayAttr", DontDelete,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
+         jsTestObjTypedArrayAttr),
+     (intptr_t)setJSTestObjTypedArrayAttr, NoIntrinsic},
     {"attrWithGetterException", DontDelete,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjAttrWithGetterException),
@@ -292,7 +298,7 @@ static const HashTableValue JSTestObjTableValues[] = {
      (intptr_t)0, NoIntrinsic},
     {0, 0, 0, 0, NoIntrinsic}};
 
-static const HashTable JSTestObjTable = {140, 127, JSTestObjTableValues, 0};
+static const HashTable JSTestObjTable = {141, 127, JSTestObjTableValues, 0};
 /* Hash table for constructor */
 
 static const HashTableValue JSTestObjConstructorTableValues[] = {
@@ -1049,6 +1055,17 @@ JSValue jsTestObjReflectedCustomURLAttr(ExecState* exec,
   return result;
 }
 
+JSValue jsTestObjTypedArrayAttr(ExecState* exec,
+                                JSValue slotBase,
+                                PropertyName) {
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
+  UNUSED_PARAM(exec);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  JSValue result = toJS(exec, castedThis->globalObject(),
+                        WTF::getPtr(impl->typedArrayAttr()));
+  return result;
+}
+
 JSValue jsTestObjAttrWithGetterException(ExecState* exec,
                                          JSValue slotBase,
                                          PropertyName) {
@@ -1599,6 +1616,15 @@ void setJSTestObjReflectedCustomURLAttr(ExecState* exec,
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setAttribute(WebCore::HTMLNames::customContentURLAttrAttr,
                      valueToStringWithNullCheck(exec, value));
+}
+
+void setJSTestObjTypedArrayAttr(ExecState* exec,
+                                JSObject* thisObject,
+                                JSValue value) {
+  UNUSED_PARAM(exec);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  impl->setTypedArrayAttr(toFloat32Array(value));
 }
 
 void setJSTestObjAttrWithGetterException(ExecState* exec,
