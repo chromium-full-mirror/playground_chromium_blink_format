@@ -52,7 +52,7 @@ class DOMWindow;
 class EventTarget;
 class Frame;
 class Node;
-class V8BindingPerContextData;
+class V8PerContextData;
 class V8Proxy;
 class WorkerContext;
 class XPathResolver;
@@ -178,9 +178,9 @@ class V8DOMWrapper {
   }
 
  private:
-  static V8BindingPerContextData* perContextData(V8Proxy*);
+  static V8PerContextData* perContextData(V8Proxy*);
 #if ENABLE(WORKERS)
-  static V8BindingPerContextData* perContextData(WorkerContext*);
+  static V8PerContextData* perContextData(WorkerContext*);
 #endif
 };
 
