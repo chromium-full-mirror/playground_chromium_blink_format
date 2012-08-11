@@ -133,6 +133,7 @@ class FrameLoaderClientQt : public QObject, public FrameLoaderClient {
   virtual void dispatchWillPerformClientRedirect(const KURL&,
                                                  double interval,
                                                  double fireDate);
+  virtual void dispatchDidNavigateWithinPage() OVERRIDE;
   virtual void dispatchDidChangeLocationWithinPage();
   virtual void dispatchDidPushStateWithinPage();
   virtual void dispatchDidReplaceStateWithinPage();

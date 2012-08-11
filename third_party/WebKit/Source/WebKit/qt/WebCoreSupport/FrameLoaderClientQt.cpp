@@ -362,6 +362,22 @@ void FrameLoaderClientQt::dispatchWillPerformClientRedirect(const KURL& url,
   notImplemented();
 }
 
+void FrameLoaderClientQt::dispatchDidNavigateWithinPage() {
+  if (!m_webFrame)
+    return;
+
+  FrameLoader* loader = m_frame->loader();
+  bool loaderCompleted =
+      !(loader->activeDocumentLoader() &&
+        loader->activeDocumentLoader()->isLoadingInAPISense());
+
+  if (!loaderCompleted)
+    return;
+
+  dispatchDidCommitLoad();
+  dispatchDidFinishLoad();
+}
+
 void FrameLoaderClientQt::dispatchDidChangeLocationWithinPage() {
   if (dumpFrameLoaderCallbacks)
     printf("%s - didChangeLocationWithinPageForFrame\n",
@@ -379,7 +395,7 @@ void FrameLoaderClientQt::dispatchDidPushStateWithinPage() {
     printf("%s - dispatchDidPushStateWithinPage\n",
            qPrintable(drtDescriptionSuitableForTestResult(m_frame)));
 
-  notImplemented();
+  dispatchDidNavigateWithinPage();
 }
 
 void FrameLoaderClientQt::dispatchDidReplaceStateWithinPage() {
@@ -387,7 +403,7 @@ void FrameLoaderClientQt::dispatchDidReplaceStateWithinPage() {
     printf("%s - dispatchDidReplaceStateWithinPage\n",
            qPrintable(drtDescriptionSuitableForTestResult(m_frame)));
 
-  notImplemented();
+  dispatchDidNavigateWithinPage();
 }
 
 void FrameLoaderClientQt::dispatchDidPopStateWithinPage() {
@@ -395,7 +411,8 @@ void FrameLoaderClientQt::dispatchDidPopStateWithinPage() {
     printf("%s - dispatchDidPopStateWithinPage\n",
            qPrintable(drtDescriptionSuitableForTestResult(m_frame)));
 
-  notImplemented();
+  // No need to call dispatchDidNavigateWithinPage here, it's already been done
+  // in loadInSameDocument().
 }
 
 void FrameLoaderClientQt::dispatchWillClose() {}
