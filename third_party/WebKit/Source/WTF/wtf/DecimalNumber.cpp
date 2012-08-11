@@ -98,13 +98,13 @@ unsigned DecimalNumber::bufferLengthForStringExponential() const {
   return length;
 }
 
-unsigned DecimalNumber::toStringDecimal(UChar* buffer,
+unsigned DecimalNumber::toStringDecimal(LChar* buffer,
                                         unsigned bufferLength) const {
   ASSERT_UNUSED(bufferLength, bufferLength >= bufferLengthForStringDecimal());
 
   // Should always be at least one digit to add to the string!
   ASSERT(m_precision);
-  UChar* next = buffer;
+  LChar* next = buffer;
 
   // if the exponent is negative the number decimal representation is of the
   // form:
@@ -155,14 +155,14 @@ unsigned DecimalNumber::toStringDecimal(UChar* buffer,
   return next - buffer;
 }
 
-unsigned DecimalNumber::toStringExponential(UChar* buffer,
+unsigned DecimalNumber::toStringExponential(LChar* buffer,
                                             unsigned bufferLength) const {
   ASSERT_UNUSED(bufferLength,
                 bufferLength >= bufferLengthForStringExponential());
 
   // Should always be at least one digit to add to the string!
   ASSERT(m_precision);
-  UChar* next = buffer;
+  LChar* next = buffer;
 
   // Add the sign
   if (m_sign)

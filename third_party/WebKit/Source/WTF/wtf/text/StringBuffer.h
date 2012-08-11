@@ -66,7 +66,7 @@ class StringBuffer {
   unsigned length() const { return m_length; }
   CharType* characters() { return m_data; }
 
-  UChar& operator[](unsigned i) {
+  CharType& operator[](unsigned i) {
     ASSERT(i < m_length);
     return m_data[i];
   }
