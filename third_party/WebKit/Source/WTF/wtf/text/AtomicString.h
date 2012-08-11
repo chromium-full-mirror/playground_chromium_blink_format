@@ -96,9 +96,7 @@ class AtomicString {
     return m_string.isHashTableDeletedValue();
   }
 
-  WTF_EXPORT_STRING_API static AtomicStringImpl* find(const UChar*,
-                                                      unsigned length,
-                                                      unsigned existingHash);
+  WTF_EXPORT_STRING_API static AtomicStringImpl* find(const StringImpl*);
 
   operator const String&() const { return m_string; }
   const String& string() const { return m_string; };

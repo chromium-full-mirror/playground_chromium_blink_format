@@ -62,6 +62,7 @@ struct IdentifierLCharFromUCharTranslator;
 namespace WTF {
 
 struct CStringTranslator;
+template <typename CharacterType>
 struct HashAndCharactersTranslator;
 struct HashAndUTF8CharactersTranslator;
 struct CharBufferFromLiteralDataTranslator;
@@ -81,6 +82,7 @@ class StringImpl {
   friend struct JSC::IdentifierCharBufferTranslator<UChar>;
   friend struct JSC::IdentifierLCharFromUCharTranslator;
   friend struct WTF::CStringTranslator;
+  template <typename CharacterType>
   friend struct WTF::HashAndCharactersTranslator;
   friend struct WTF::HashAndUTF8CharactersTranslator;
   friend struct WTF::CharBufferFromLiteralDataTranslator;
