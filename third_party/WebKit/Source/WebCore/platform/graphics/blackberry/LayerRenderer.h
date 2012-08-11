@@ -35,6 +35,7 @@
 
 #if USE(ACCELERATED_COMPOSITING)
 
+#include "Extensions3DOpenGLES.h"
 #include "IntRect.h"
 #include "LayerData.h"
 #include "LayerFilterRenderer.h"
@@ -249,6 +250,9 @@ class LayerRenderer {
   LayerSet m_layersLockingTextureResources;
 
   BlackBerry::Platform::Graphics::GLES2Context* m_context;
+
+  bool m_isRobustnessSupported;
+  PFNGLGETGRAPHICSRESETSTATUSEXTPROC m_glGetGraphicsResetStatusEXT;
 
   LayerRenderingResults m_lastRenderingResults;
   bool m_needsCommit;

@@ -438,7 +438,10 @@ void GraphicsContext3D::paintToCanvas(const unsigned char* imagePixels,
 }
 
 void GraphicsContext3D::setContextLostCallback(
-    PassOwnPtr<ContextLostCallback>) {}
+    PassOwnPtr<ContextLostCallback> callback) {
+  static_cast<Extensions3DOpenGLES*>(getExtensions())
+      ->setEXTContextLostCallback(callback);
+}
 
 void GraphicsContext3D::setErrorMessageCallback(
     PassOwnPtr<ErrorMessageCallback>) {}
