@@ -58,6 +58,11 @@ template <class Iterator>
 struct MidpointState;
 typedef BidiResolver<InlineIterator, BidiRun> InlineBidiResolver;
 typedef MidpointState<InlineIterator> LineMidpointState;
+typedef WTF::ListHashSet<RenderBox*> TrackedRendererListHashSet;
+typedef WTF::HashMap<const RenderBlock*, TrackedRendererListHashSet*>
+    TrackedDescendantsMap;
+typedef WTF::HashMap<const RenderBox*, HashSet<RenderBlock*>*>
+    TrackedContainerMap;
 
 enum CaretType { CursorCaret, DragCaret };
 
@@ -112,20 +117,18 @@ class RenderBlock : public RenderBox {
                            LayoutUnit pageLogicalHeight = 0);
 
   void insertPositionedObject(RenderBox*);
-  void removePositionedObject(RenderBox*);
+  static void removePositionedObject(RenderBox*);
   void removePositionedObjects(RenderBlock*);
 
-  typedef ListHashSet<RenderBox*, 4> PositionedObjectsListHashSet;
-  PositionedObjectsListHashSet* positionedObjects() const {
-    return m_positionedObjects.get();
-  }
+  TrackedRendererListHashSet* positionedObjects() const;
   bool hasPositionedObjects() const {
-    return m_positionedObjects && !m_positionedObjects->isEmpty();
+    TrackedRendererListHashSet* objects = positionedObjects();
+    return objects && !objects->isEmpty();
   }
 
   void addPercentHeightDescendant(RenderBox*);
   static void removePercentHeightDescendant(RenderBox*);
-  HashSet<RenderBox*>* percentHeightDescendants() const;
+  TrackedRendererListHashSet* percentHeightDescendants() const;
   static bool hasPercentHeightContainerMap();
   static bool hasPercentHeightDescendant(RenderBox*);
   static void clearPercentHeightDescendantsFrom(RenderBox*);
@@ -799,6 +802,13 @@ class RenderBlock : public RenderBox {
                             LayoutUnit& repaintLogicalTop,
                             LayoutUnit& repaintLogicalBottom);
   BidiRun* handleTrailingSpaces(BidiRunList<BidiRun>&, BidiContext*);
+
+  void insertIntoTrackedRendererMaps(RenderBox* descendant,
+                                     TrackedDescendantsMap*&,
+                                     TrackedContainerMap*&);
+  static void removeFromTrackedRendererMaps(RenderBox* descendant,
+                                            TrackedDescendantsMap*&,
+                                            TrackedContainerMap*&);
 
   virtual void borderFitAdjust(LayoutRect&)
       const;  // Shrink the box in which the border paints if border-fit is set.
@@ -1607,9 +1617,6 @@ class RenderBlock : public RenderBox {
     const RenderBlock* m_renderer;
   };
   OwnPtr<FloatingObjects> m_floatingObjects;
-
-  typedef PositionedObjectsListHashSet::const_iterator Iterator;
-  OwnPtr<PositionedObjectsListHashSet> m_positionedObjects;
 
   // Allocated only when some of these fields have non-default values
   struct RenderBlockRareData {

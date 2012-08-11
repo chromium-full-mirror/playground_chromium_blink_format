@@ -627,10 +627,10 @@ void RenderTableSection::layoutRows() {
         }
       }
 
-      if (HashSet<RenderBox*>* percentHeightDescendants =
+      if (ListHashSet<RenderBox*>* percentHeightDescendants =
               cell->percentHeightDescendants()) {
-        HashSet<RenderBox*>::iterator end = percentHeightDescendants->end();
-        for (HashSet<RenderBox*>::iterator it =
+        ListHashSet<RenderBox*>::iterator end = percentHeightDescendants->end();
+        for (ListHashSet<RenderBox*>::iterator it =
                  percentHeightDescendants->begin();
              it != end; ++it) {
           RenderBox* box = *it;
