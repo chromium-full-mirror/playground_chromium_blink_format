@@ -55,7 +55,12 @@ NotificationPermissionRequestManager::create(WebPage* page) {
 
 NotificationPermissionRequestManager::NotificationPermissionRequestManager(
     WebPage* page)
-    : m_page(page) {}
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
+    : m_page(page)
+#endif
+{
+  (void)page;
+}
 
 #if ENABLE(NOTIFICATIONS)
 void NotificationPermissionRequestManager::startRequest(

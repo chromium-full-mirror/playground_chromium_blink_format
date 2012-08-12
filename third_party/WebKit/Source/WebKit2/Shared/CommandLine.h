@@ -45,8 +45,6 @@ class CommandLine {
   String operator[](const String& key) const { return m_args.get(key); }
 
  private:
-  bool m_parsedSuccessfully;
-
   HashMap<String, String> m_args;
 };
 }
