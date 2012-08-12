@@ -30,7 +30,6 @@
 #include "PluginInfoStore.h"
 #include "ProcessLauncher.h"
 #include "ResponsivenessTimer.h"
-#include "ThreadLauncher.h"
 #include "WebConnectionToWebProcess.h"
 #include "WebPageProxy.h"
 #include "WebProcessProxyMessages.h"
@@ -60,7 +59,6 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
                         CoreIPC::Connection::Client,
                         ResponsivenessTimer::Client,
                         ProcessLauncher::Client,
-                        ThreadLauncher::Client,
                         CoreIPC::Connection::QueueClient {
  public:
   typedef HashMap<uint64_t, RefPtr<WebFrameProxy>> WebFrameProxyMap;
@@ -138,8 +136,7 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
  private:
   explicit WebProcessProxy(PassRefPtr<WebContext>);
 
-  // Initializes the process or thread launcher which will begin launching the
-  // process.
+  // Initializes the process launcher which will begin launching the process.
   void connect();
 
   // Called when the web process has crashed or we know that it will terminate
@@ -209,10 +206,6 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
   virtual void didFinishLaunching(ProcessLauncher*,
                                   CoreIPC::Connection::Identifier);
 
-  // ThreadLauncher::Client
-  virtual void didFinishLaunching(ThreadLauncher*,
-                                  CoreIPC::Connection::Identifier);
-
   void didFinishLaunching(CoreIPC::Connection::Identifier);
 
   // History client
@@ -257,7 +250,6 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
   Vector<std::pair<CoreIPC::Connection::OutgoingMessage, unsigned>>
       m_pendingMessages;
   RefPtr<ProcessLauncher> m_processLauncher;
-  RefPtr<ThreadLauncher> m_threadLauncher;
 
   RefPtr<WebContext> m_context;
 
