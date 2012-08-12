@@ -55,6 +55,9 @@ class ProcessLauncher : public ThreadSafeRefCounted<ProcessLauncher> {
     static const cpu_type_t MatchCurrentArchitecture = 0;
     cpu_type_t architecture;
     bool executableHeap;
+#if HAVE(XPC)
+    bool useXPC;
+#endif
 #endif
 #ifndef NDEBUG
     String processCmdPrefix;
@@ -76,11 +79,10 @@ class ProcessLauncher : public ThreadSafeRefCounted<ProcessLauncher> {
   void invalidate();
 
   static bool getProcessTypeFromString(const char*, ProcessType&);
+  static const char* processTypeAsString(ProcessType);
 
  private:
   ProcessLauncher(Client*, const LaunchOptions& launchOptions);
-
-  static const char* processTypeAsString(ProcessType);
 
   void launchProcess();
   void didFinishLaunchingProcess(PlatformProcessIdentifier,
