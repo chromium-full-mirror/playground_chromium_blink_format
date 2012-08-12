@@ -251,7 +251,10 @@ void StyleSheetContents::parserAddNamespace(const AtomicString& prefix,
                                             const AtomicString& uri) {
   if (uri.isNull() || prefix.isNull())
     return;
-  m_namespaces.add(prefix, uri);
+  PrefixNamespaceURIMap::AddResult result = m_namespaces.add(prefix, uri);
+  if (result.isNewEntry)
+    return;
+  result.iterator->second = uri;
 }
 
 const AtomicString& StyleSheetContents::determineNamespace(
