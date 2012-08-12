@@ -2068,6 +2068,18 @@ FloatRect Range::boundingRect() const {
   return result;
 }
 
+FloatRect Range::transformFriendlyBoundingBox() const {
+  FloatRect result;
+  Vector<FloatQuad> quads;
+  textQuads(quads);
+
+  const size_t n = quads.size();
+  for (size_t i = 0; i < n; ++i)
+    result.unite(quads[i].boundingBox());
+
+  return result;
+}
+
 }  // namespace WebCore
 
 #ifndef NDEBUG

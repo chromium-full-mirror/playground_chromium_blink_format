@@ -137,8 +137,6 @@ class Range : public RefCounted<Range> {
 
   ShadowRoot* shadowRoot() const;
 
-  IntRect boundingBox() const;
-
   enum RangeInFixedPosition {
     NotFixedPosition,
     PartiallyFixedPosition,
@@ -149,12 +147,15 @@ class Range : public RefCounted<Range> {
   void textRects(Vector<IntRect>&,
                  bool useSelectionHeight = false,
                  RangeInFixedPosition* = 0) const;
+  IntRect boundingBox() const;
+
   // Transform-friendly
   void textQuads(Vector<FloatQuad>&,
                  bool useSelectionHeight = false,
                  RangeInFixedPosition* = 0) const;
   void getBorderAndTextQuads(Vector<FloatQuad>&) const;
   FloatRect boundingRect() const;
+  FloatRect transformFriendlyBoundingBox() const;
 
   void nodeChildrenChanged(ContainerNode*);
   void nodeChildrenWillBeRemoved(ContainerNode*);
