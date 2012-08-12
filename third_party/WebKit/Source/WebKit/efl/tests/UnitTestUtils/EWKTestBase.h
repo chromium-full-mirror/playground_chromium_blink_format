@@ -58,7 +58,6 @@ class EWKTestBase {
 
  public:
   static bool init();
-  static void shutdown();
   static void shutdownAll();
   static void startTest();
   static void endTest();
