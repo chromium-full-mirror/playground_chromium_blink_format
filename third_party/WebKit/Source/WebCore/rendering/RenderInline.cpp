@@ -373,10 +373,11 @@ void RenderInline::addChildIgnoringContinuation(RenderObject* newChild,
   newChild->setNeedsLayoutAndPrefWidthsRecalc();
 }
 
-RenderInline* RenderInline::cloneInline(RenderInline* src) {
-  RenderInline* o = new (src->renderArena()) RenderInline(src->node());
-  o->setStyle(src->style());
-  return o;
+RenderInline* RenderInline::clone() const {
+  RenderInline* cloneInline = new (renderArena()) RenderInline(node());
+  cloneInline->setStyle(style());
+  cloneInline->setInRenderFlowThread(inRenderFlowThread());
+  return cloneInline;
 }
 
 void RenderInline::splitInlines(RenderBlock* fromBlock,
@@ -385,8 +386,8 @@ void RenderInline::splitInlines(RenderBlock* fromBlock,
                                 RenderObject* beforeChild,
                                 RenderBoxModelObject* oldCont) {
   // Create a clone of this inline.
-  RenderInline* clone = cloneInline(this);
-  clone->setContinuation(oldCont);
+  RenderInline* cloneInline = clone();
+  cloneInline->setContinuation(oldCont);
 
   // Now take all of the children from beforeChild to the end and remove
   // them from |this| and place them in the clone.
@@ -394,13 +395,13 @@ void RenderInline::splitInlines(RenderBlock* fromBlock,
   while (o) {
     RenderObject* tmp = o;
     o = tmp->nextSibling();
-    clone->addChildIgnoringContinuation(children()->removeChildNode(this, tmp),
-                                        0);
+    cloneInline->addChildIgnoringContinuation(
+        children()->removeChildNode(this, tmp), 0);
     tmp->setNeedsLayoutAndPrefWidthsRecalc();
   }
 
   // Hook |clone| up as the continuation of the middle block.
-  middleBlock->setContinuation(clone);
+  middleBlock->setContinuation(cloneInline);
 
   // We have been reparented and are now under the fromBlock.  We need
   // to walk up our inline parent chain until we hit the containing block.
@@ -421,17 +422,17 @@ void RenderInline::splitInlines(RenderBlock* fromBlock,
     ASSERT(curr->isRenderInline());
     if (splitDepth < cMaxSplitDepth) {
       // Create a new clone.
-      RenderInline* cloneChild = clone;
-      clone = cloneInline(toRenderInline(curr));
+      RenderInline* cloneChild = cloneInline;
+      cloneInline = toRenderInline(curr)->clone();
 
       // Insert our child clone as the first child.
-      clone->addChildIgnoringContinuation(cloneChild, 0);
+      cloneInline->addChildIgnoringContinuation(cloneChild, 0);
 
       // Hook the clone up as a continuation of |curr|.
       RenderInline* inlineCurr = toRenderInline(curr);
       oldCont = inlineCurr->continuation();
-      inlineCurr->setContinuation(clone);
-      clone->setContinuation(oldCont);
+      inlineCurr->setContinuation(cloneInline);
+      cloneInline->setContinuation(oldCont);
 
       // Someone may have indirectly caused a <q> to split.  When this happens,
       // the :after content
@@ -447,7 +448,7 @@ void RenderInline::splitInlines(RenderBlock* fromBlock,
       while (o) {
         RenderObject* tmp = o;
         o = tmp->nextSibling();
-        clone->addChildIgnoringContinuation(
+        cloneInline->addChildIgnoringContinuation(
             inlineCurr->children()->removeChildNode(curr, tmp), 0);
         tmp->setNeedsLayoutAndPrefWidthsRecalc();
       }
@@ -460,7 +461,7 @@ void RenderInline::splitInlines(RenderBlock* fromBlock,
   }
 
   // Now we are at the block level. We need to put the clone into the toBlock.
-  toBlock->children()->appendChildNode(toBlock, clone);
+  toBlock->children()->appendChildNode(toBlock, cloneInline);
 
   // Now take all the children after currChild and remove them from the
   // fromBlock

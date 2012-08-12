@@ -634,6 +634,7 @@ RenderBlock* RenderBlock::clone() const {
                                       ? cloneBlock->firstChild()->isInline()
                                       : childrenInline());
   }
+  cloneBlock->setInRenderFlowThread(inRenderFlowThread());
   return cloneBlock;
 }
 

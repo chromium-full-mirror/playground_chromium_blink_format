@@ -215,7 +215,7 @@ class RenderInline : public RenderBoxModelObject {
 
   virtual void updateBoxModelInfoFromStyle();
 
-  static RenderInline* cloneInline(RenderInline* src);
+  RenderInline* clone() const;
 
   void paintOutlineForLine(GraphicsContext*,
                            const LayoutPoint&,
