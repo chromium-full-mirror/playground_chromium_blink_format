@@ -23,6 +23,5 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-@interface MBToolbarItem : NSToolbarItem {
-}
+@interface MBToolbarItem : NSToolbarItem
 @end
