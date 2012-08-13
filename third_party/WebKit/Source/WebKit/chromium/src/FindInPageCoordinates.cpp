@@ -50,20 +50,18 @@ namespace WebKit {
 
 static FloatRect toNormalizedRect(const FloatRect& absoluteRect,
                                   const RenderObject* renderer,
-                                  FloatRect* containerBoundingBox = 0) {
+                                  FloatRect& containerBoundingBox) {
   ASSERT(renderer);
 
   const RenderObject* container = renderer->container();
   if (!container) {
-    if (containerBoundingBox)
-      *containerBoundingBox = FloatRect();
+    containerBoundingBox = FloatRect();
     return FloatRect();
   }
 
   FloatRect normalizedRect = absoluteRect;
   FloatRect containerRect = container->absoluteBoundingBoxRect();
-  if (containerBoundingBox)
-    *containerBoundingBox = containerRect;
+  containerBoundingBox = containerRect;
 
   // For RenderBoxes we want to normalize by the max layout overflow size
   // instead of only the visible bounding box.
@@ -115,7 +113,7 @@ FloatRect findInPageRectFromAbsoluteRect(const FloatRect& inputRect,
   // box for the incoming loop.
   FloatRect rendererBoundingBox;
   FloatRect normalizedRect =
-      toNormalizedRect(inputRect, renderer, &rendererBoundingBox);
+      toNormalizedRect(inputRect, renderer, rendererBoundingBox);
   renderer = renderer->container();
 
   // Go up across frames.
@@ -128,7 +126,7 @@ FloatRect findInPageRectFromAbsoluteRect(const FloatRect& inputRect,
       // container is calculated in toNormalizedRect
       // and can be reused for the next iteration of the loop.
       FloatRect normalizedBoxRect =
-          toNormalizedRect(rendererBoundingBox, renderer, &rendererBoundingBox);
+          toNormalizedRect(rendererBoundingBox, renderer, rendererBoundingBox);
       normalizedRect.scale(normalizedBoxRect.width(),
                            normalizedBoxRect.height());
       normalizedRect.moveBy(normalizedBoxRect.location());
