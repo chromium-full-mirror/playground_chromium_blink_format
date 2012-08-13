@@ -92,15 +92,18 @@ void ImageBuffer::clip(GraphicsContext* context,
   context->platformContext()->pushImageMask(m_data.m_surface, maskRect);
 }
 
-void ImageBuffer::draw(GraphicsContext* context,
+void ImageBuffer::draw(GraphicsContext* destinationContext,
                        ColorSpace styleColorSpace,
                        const FloatRect& destRect,
                        const FloatRect& srcRect,
                        CompositeOperator op,
                        bool useLowQualityScale) {
-  RefPtr<Image> image = copyImage(DontCopyBackingStore);
-  context->drawImage(image.get(), styleColorSpace, destRect, srcRect, op,
-                     DoNotRespectImageOrientation, useLowQualityScale);
+  BackingStoreCopy copyMode =
+      destinationContext == context() ? CopyBackingStore : DontCopyBackingStore;
+  RefPtr<Image> image = copyImage(copyMode);
+  destinationContext->drawImage(image.get(), styleColorSpace, destRect, srcRect,
+                                op, DoNotRespectImageOrientation,
+                                useLowQualityScale);
 }
 
 void ImageBuffer::drawPattern(GraphicsContext* context,
