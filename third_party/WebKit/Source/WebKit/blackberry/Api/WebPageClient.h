@@ -27,6 +27,7 @@
 #include <BlackBerryPlatformInputEvents.h>
 #include <BlackBerryPlatformNavigationType.h>
 #include <BlackBerryPlatformPrimitives.h>
+#include <imf/events.h>
 #include <interaction/ScrollViewBase.h>
 #include <vector>
 
@@ -201,8 +202,7 @@ class BLACKBERRY_EXPORT WebPageClient {
 
   virtual void showVirtualKeyboard(bool) = 0;
 
-  virtual void requestSpellingSuggestionsForString(unsigned start,
-                                                   unsigned end) = 0;
+  virtual void requestSpellingCheckingOptions(imf_sp_text_t&) = 0;
   virtual int32_t checkSpellingOfStringAsync(wchar_t* text, int length) = 0;
 
   virtual void notifySelectionDetailsChanged(
