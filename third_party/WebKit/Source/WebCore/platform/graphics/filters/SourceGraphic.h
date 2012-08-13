@@ -47,7 +47,9 @@ class SourceGraphic : public FilterEffect {
   virtual TextStream& externalRepresentation(TextStream&, int indention) const;
 
  private:
-  SourceGraphic(Filter* filter) : FilterEffect(filter) {}
+  SourceGraphic(Filter* filter) : FilterEffect(filter) {
+    setColorSpace(ColorSpaceDeviceRGB);
+  }
 };
 
 }  // namespace WebCore

@@ -466,6 +466,11 @@ void FilterEffectRenderer::clearIntermediateResults() {
 
 void FilterEffectRenderer::apply() {
   lastEffect()->apply();
+
+#if !USE(CG)
+  output()->transformColorSpace(lastEffect()->colorSpace(),
+                                ColorSpaceDeviceRGB);
+#endif
 }
 
 LayoutRect FilterEffectRenderer::computeSourceImageRectForDirtyRect(

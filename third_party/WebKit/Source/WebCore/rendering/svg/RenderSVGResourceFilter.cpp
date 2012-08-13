@@ -128,6 +128,13 @@ PassRefPtr<SVGFilterBuilder> RenderSVGResourceFilter::buildPrimitives(
     effect->setEffectBoundaries(SVGLengthContext::resolveRectangle<
                                 SVGFilterPrimitiveStandardAttributes>(
         effectElement, filterElement->primitiveUnits(), targetBoundingBox));
+    effect->setColorSpace(effectElement->renderer()
+                                      ->style()
+                                      ->svgStyle()
+                                      ->colorInterpolationFilters() ==
+                                  CI_LINEARRGB
+                              ? ColorSpaceLinearRGB
+                              : ColorSpaceDeviceRGB);
     builder->add(effectElement->result(), effect);
   }
   return builder.release();
@@ -318,11 +325,6 @@ void RenderSVGResourceFilter::postApplyResource(RenderObject* object,
 
     context = filterData->savedContext;
     filterData->savedContext = 0;
-#if !USE(CG)
-    if (filterData->sourceGraphicBuffer)
-      filterData->sourceGraphicBuffer->transformColorSpace(ColorSpaceDeviceRGB,
-                                                           ColorSpaceLinearRGB);
-#endif
   }
 
   FilterEffect* lastEffect = filterData->builder->lastEffect();
@@ -344,7 +346,7 @@ void RenderSVGResourceFilter::postApplyResource(RenderObject* object,
 #if !USE(CG)
       ImageBuffer* resultImage = lastEffect->asImageBuffer();
       if (resultImage)
-        resultImage->transformColorSpace(ColorSpaceLinearRGB,
+        resultImage->transformColorSpace(lastEffect->colorSpace(),
                                          ColorSpaceDeviceRGB);
 #endif
     }
