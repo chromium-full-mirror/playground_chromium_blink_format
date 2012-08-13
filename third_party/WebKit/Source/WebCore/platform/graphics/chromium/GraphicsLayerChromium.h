@@ -133,6 +133,7 @@ class GraphicsLayerChromium : public GraphicsLayer,
 
   // Exposed for tests.
   WebKit::WebLayer contentsLayer() const { return m_contentsLayer; }
+  float contentsScale() const;
 
  private:
   virtual void willBeDestroyed();
@@ -157,7 +158,6 @@ class GraphicsLayerChromium : public GraphicsLayer,
   void updateContentsScale();
 
   void setupContentsLayer(WebKit::WebLayer);
-  float contentsScale() const;
 
   int mapAnimationNameToId(const String& animationName);
 

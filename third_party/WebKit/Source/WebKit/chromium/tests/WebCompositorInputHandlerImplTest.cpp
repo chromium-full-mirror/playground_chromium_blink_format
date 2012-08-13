@@ -124,10 +124,16 @@ TEST(WebCompositorInputHandlerImpl, fromIdentifier) {
   WebCompositor::shutdown();
 }
 
+class WebCompositorInitializer {
+ public:
+  WebCompositorInitializer() { WebCompositor::initialize(0); }
+
+  ~WebCompositorInitializer() { WebCompositor::shutdown(); }
+};
+
 class WebCompositorInputHandlerImplTest : public testing::Test {
  public:
   WebCompositorInputHandlerImplTest() : m_expectedDisposition(DidHandle) {
-    WebCompositor::initialize(0);
     m_inputHandler =
         WebCompositorInputHandlerImpl::create(&m_mockCCInputHandlerClient);
     m_inputHandler->setClient(&m_mockClient);
@@ -136,7 +142,6 @@ class WebCompositorInputHandlerImplTest : public testing::Test {
   ~WebCompositorInputHandlerImplTest() {
     m_inputHandler->setClient(0);
     m_inputHandler.clear();
-    WebCompositor::shutdown();
   }
 
 // This is defined as a macro because when an expectation is not satisfied the
@@ -176,12 +181,11 @@ class WebCompositorInputHandlerImplTest : public testing::Test {
   OwnPtr<WebCompositorInputHandlerImpl> m_inputHandler;
   MockWebCompositorInputHandlerClient m_mockClient;
   WebGestureEvent gesture;
+  WebCore::DebugScopedSetImplThread alwaysImplThread;
+  WebCompositorInitializer initializer;
 
   enum ExpectedDisposition { DidHandle, DidNotHandle, DropEvent };
   ExpectedDisposition m_expectedDisposition;
-
- private:
-  WebCore::DebugScopedSetImplThread m_alwaysImplThread;
 };
 
 TEST_F(WebCompositorInputHandlerImplTest, gestureScrollStarted) {

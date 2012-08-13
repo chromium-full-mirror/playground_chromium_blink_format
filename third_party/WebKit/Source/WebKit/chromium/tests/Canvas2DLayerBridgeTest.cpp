@@ -33,10 +33,6 @@
 #include "FakeWebGraphicsContext3D.h"
 #include "GraphicsContext3DPrivate.h"
 #include "ImageBuffer.h"
-#include "LayerChromium.h"
-#include "cc/CCGraphicsContext.h"
-#include "cc/CCRenderingStats.h"
-#include "cc/CCTextureUpdateQueue.h"
 #include <public/Platform.h>
 #include <public/WebCompositor.h>
 #include <public/WebThread.h>
@@ -77,14 +73,10 @@ class Canvas2DLayerBridgeTest : public Test {
     RefPtr<GraphicsContext3D> mainContext =
         GraphicsContext3DPrivate::createGraphicsContextFromWebContext(
             adoptPtr(new MockCanvasContext));
-    OwnPtr<CCGraphicsContext> ccImplContext =
-        FakeWebCompositorOutputSurface::create(adoptPtr(new MockCanvasContext));
 
     MockCanvasContext& mainMock = *static_cast<MockCanvasContext*>(
         GraphicsContext3DPrivate::extractWebGraphicsContext3D(
             mainContext.get()));
-    MockCanvasContext& implMock =
-        *static_cast<MockCanvasContext*>(ccImplContext->context3D());
 
     MockWebTextureUpdater updater;
 
@@ -125,7 +117,6 @@ class Canvas2DLayerBridgeTest : public Test {
       EXPECT_CALL(mainMock, flush());
     }
     bridge.clear();
-    ::testing::Mock::VerifyAndClearExpectations(&implMock);
 
     WebCompositor::shutdown();
   }
