@@ -108,7 +108,6 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   virtual void getComputedStyleForNode(
       ErrorString*,
       int nodeId,
-      const RefPtr<InspectorArray>* forcedPseudoClasses,
       RefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSComputedStyleProperty>>&);
   virtual void getInlineStylesForNode(
       ErrorString*,
@@ -118,7 +117,6 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   virtual void getMatchedStylesForNode(
       ErrorString*,
       int nodeId,
-      const RefPtr<InspectorArray>* forcedPseudoClasses,
       const bool* includePseudo,
       const bool* includeInherited,
       RefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>>& matchedCSSRules,
@@ -161,6 +159,10 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   virtual void getSupportedCSSProperties(
       ErrorString*,
       RefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSPropertyInfo>>& result);
+  virtual void forcePseudoState(
+      ErrorString*,
+      int nodeId,
+      const RefPtr<InspectorArray>& forcedPseudoClasses);
   virtual void getNamedFlowCollection(
       ErrorString*,
       int documentNodeId,
@@ -202,8 +204,6 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
       DocumentToViaInspectorStyleSheet;  // "via inspector" stylesheets
   typedef HashMap<int, unsigned> NodeIdToForcedPseudoState;
 
-  void recalcStyleForPseudoStateIfNeeded(Element*,
-                                         InspectorArray* forcedPseudoClasses);
   InspectorStyleSheetForInlineStyle* asInspectorStyleSheet(Element* element);
   Element* elementForId(ErrorString*, int nodeId);
   void collectStyleSheets(
