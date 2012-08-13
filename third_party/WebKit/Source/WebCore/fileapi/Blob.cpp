@@ -141,9 +141,16 @@ PassRefPtr<Blob> Blob::sliceInternal(long long start,
   long long length = end - start;
   OwnPtr<BlobData> blobData = BlobData::create();
   blobData->setContentType(contentType);
-  if (isFile())
-    blobData->appendFile(toFile(this)->path(), start, length, modificationTime);
-  else
+  if (isFile()) {
+#if ENABLE(FILE_SYSTEM)
+    if (!toFile(this)->fileSystemURL().isEmpty())
+      blobData->appendURL(toFile(this)->fileSystemURL(), start, length,
+                          modificationTime);
+    else
+#endif
+      blobData->appendFile(toFile(this)->path(), start, length,
+                           modificationTime);
+  } else
     blobData->appendBlob(m_internalURL, start, length);
 
   return Blob::create(blobData.release(), length);

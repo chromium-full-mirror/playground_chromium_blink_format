@@ -161,10 +161,11 @@ class GetMetadataCallback : public FileSystemCallbacksBase {
   static PassOwnPtr<GetMetadataCallback> create(
       PassRefPtr<DOMFileSystem> filesystem,
       const String& name,
+      const KURL& url,
       PassRefPtr<FileCallback> successCallback,
       PassRefPtr<ErrorCallback> errorCallback) {
-    return adoptPtr(new GetMetadataCallback(filesystem, name, successCallback,
-                                            errorCallback));
+    return adoptPtr(new GetMetadataCallback(filesystem, name, url,
+                                            successCallback, errorCallback));
   }
 
   virtual void didReadMetadata(const FileMetadata& metadata) {
@@ -178,13 +179,22 @@ class GetMetadataCallback : public FileSystemCallbacksBase {
     // there's a chance that the files are on remote filesystem. If the port has
     // returned metadata just pass it to File constructor (so we may cache the
     // metadata).
+    // FIXME: We should use the snapshot metadata for all files.
+    // https://www.w3.org/Bugs/Public/show_bug.cgi?id=17746
     if (m_filesystem->type() == FileSystemTypeTemporary ||
-        m_filesystem->type() == FileSystemTypePersistent)
+        m_filesystem->type() == FileSystemTypePersistent) {
       m_successCallback->handleEvent(
           File::createWithName(metadata.platformPath, m_name).get());
-    else
+    } else if (!metadata.platformPath.isEmpty()) {
+      // If the platformPath in the returned metadata is given, we create a File
+      // object for the path.
       m_successCallback->handleEvent(
           File::createForFileSystemFile(m_name, metadata).get());
+    } else {
+      // Otherwise create a File from the FileSystem URL.
+      m_successCallback->handleEvent(
+          File::createForFileSystemFile(m_url, metadata).get());
+    }
 
     m_successCallback.release();
   }
@@ -192,15 +202,18 @@ class GetMetadataCallback : public FileSystemCallbacksBase {
  private:
   GetMetadataCallback(PassRefPtr<DOMFileSystem> filesystem,
                       const String& name,
+                      const KURL& url,
                       PassRefPtr<FileCallback> successCallback,
                       PassRefPtr<ErrorCallback> errorCallback)
       : FileSystemCallbacksBase(errorCallback),
         m_filesystem(filesystem),
         m_name(name),
+        m_url(url),
         m_successCallback(successCallback) {}
 
   RefPtr<DOMFileSystem> m_filesystem;
   String m_name;
+  KURL m_url;
   RefPtr<FileCallback> m_successCallback;
 };
 
@@ -209,10 +222,11 @@ class GetMetadataCallback : public FileSystemCallbacksBase {
 void DOMFileSystem::createFile(const FileEntry* fileEntry,
                                PassRefPtr<FileCallback> successCallback,
                                PassRefPtr<ErrorCallback> errorCallback) {
+  KURL fileSystemURL = createFileSystemURL(fileEntry);
   m_asyncFileSystem->createSnapshotFileAndReadMetadata(
-      createFileSystemURL(fileEntry),
-      GetMetadataCallback::create(this, fileEntry->name(), successCallback,
-                                  errorCallback));
+      fileSystemURL,
+      GetMetadataCallback::create(this, fileEntry->name(), fileSystemURL,
+                                  successCallback, errorCallback));
 }
 
 }  // namespace WebCore

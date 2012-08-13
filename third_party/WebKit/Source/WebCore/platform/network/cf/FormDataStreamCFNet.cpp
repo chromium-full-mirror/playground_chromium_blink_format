@@ -494,7 +494,7 @@ void setHTTPBody(CFMutableURLRequestRef request,
         ASSERT(element.m_type == FormDataElement::encodedBlob);
         RefPtr<BlobStorageData> blobData =
             static_cast<BlobRegistryImpl&>(blobRegistry())
-                .getBlobDataFromURL(KURL(ParsedURLString, element.m_blobURL));
+                .getBlobDataFromURL(KURL(ParsedURLString, element.m_url));
         if (blobData) {
           for (size_t j = 0; j < blobData->items().size(); ++j) {
             const BlobDataItem& blobItem = blobData->items()[j];
