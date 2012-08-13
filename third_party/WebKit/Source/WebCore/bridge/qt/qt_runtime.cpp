@@ -39,6 +39,7 @@
 #include "JSObject.h"
 #include "JSRetainPtr.h"
 #include "JSUint8ClampedArray.h"
+#include "JSWeakObjectMapRefPrivate.h"
 #include "ObjectPrototype.h"
 #include "PropertyNameArray.h"
 #include "qdatetime.h"
@@ -1363,6 +1364,14 @@ static JSClassRef prototypeForSignalsAndSlots() {
   return cls;
 }
 
+typedef HashMap<JSGlobalContextRef, JSWeakObjectMapRef> WeakRuntimeMethodMap;
+static WeakRuntimeMethodMap weakRuntimeMethodCache;
+
+static void methodMapCleaner(JSWeakObjectMapRef, void* data) {
+  JSGlobalContextRef ref = static_cast<JSGlobalContextRef>(data);
+  weakRuntimeMethodCache.remove(ref);
+}
+
 QtRuntimeMethod::QtRuntimeMethod(JSContextRef ctx,
                                  QObject* object,
                                  const QByteArray& identifier,
@@ -1376,8 +1385,14 @@ QtRuntimeMethod::QtRuntimeMethod(JSContextRef ctx,
       m_instance(instance) {}
 
 QtRuntimeMethod::~QtRuntimeMethod() {
-  if (m_jsObject)
-    JSObjectSetPrivate(toRef(m_jsObject.get()), 0);
+  for (WeakRuntimeMethodMap::const_iterator it = weakRuntimeMethodCache.begin(),
+                                            end = weakRuntimeMethodCache.end();
+       it != end; ++it) {
+    if (JSObjectRef obj = JSWeakObjectMapGet(it->first, it->second, this)) {
+      JSObjectSetPrivate(obj, 0);
+      JSWeakObjectMapRemove(it->first, it->second, this);
+    }
+  }
 }
 
 JSValueRef QtRuntimeMethod::call(JSContextRef context,
@@ -1447,8 +1462,14 @@ JSValueRef QtRuntimeMethod::disconnect(JSContextRef context,
 
 JSObjectRef QtRuntimeMethod::jsObjectRef(JSContextRef context,
                                          JSValueRef* exception) {
-  if (m_jsObject)
-    return toRef(m_jsObject.get());
+  JSGlobalContextRef globalContext = JSContextGetGlobalContext(context);
+  WeakRuntimeMethodMap::iterator cache =
+      weakRuntimeMethodCache.find(globalContext);
+  if (cache != weakRuntimeMethodCache.end()) {
+    if (JSObjectRef cachedMethod =
+            JSWeakObjectMapGet(cache->first, cache->second, this))
+      return cachedMethod;
+  }
 
   static const JSClassDefinition classDefForConnect = {
       0, 0, "connect", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, connect, 0, 0, 0};
@@ -1498,7 +1519,14 @@ JSObjectRef QtRuntimeMethod::jsObjectRef(JSContextRef context,
                       JSValueMakeString(context, actualNameStr.get()),
                       attributes, exception);
 
-  m_jsObject = PassWeak<JSObject>(toJS(object));
+  JSWeakObjectMapRef map;
+  if (cache == weakRuntimeMethodCache.end()) {
+    map = JSWeakObjectMapCreate(globalContext, globalContext, methodMapCleaner);
+    weakRuntimeMethodCache.add(globalContext, map);
+  } else
+    map = cache->second;
+  JSWeakObjectMapSet(globalContext, map, this, object);
+
   return object;
 }
 
