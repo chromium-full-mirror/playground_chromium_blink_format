@@ -34,7 +34,7 @@ namespace Bindings {
 
 class QtClass;
 class QtField;
-class QtRuntimeMetaMethod;
+class QtRuntimeMethod;
 
 class QtInstance : public Instance {
  public:
@@ -77,31 +77,9 @@ class QtInstance : public Instance {
                    JSValue,
                    PutPropertySlot&);
 
-  void removeUnusedMethods();
-
   static QtInstance* getInstance(JSObject*);
 
  private:
-  class QtWeakObjectReference {
-   public:
-    QtWeakObjectReference(JSObject* reference) : m_reference(reference) {}
-
-    QtWeakObjectReference(const QtWeakObjectReference& source)
-        : m_reference(source.m_reference.get()) {}
-
-    QtWeakObjectReference() : m_reference() {}
-
-    QtWeakObjectReference& operator=(const QtWeakObjectReference& source) {
-      m_reference = PassWeak<JSObject>(source.m_reference.get());
-      return *this;
-    }
-
-    JSObject* get() const { return m_reference.get(); }
-
-   private:
-    Weak<JSObject> m_reference;
-  };
-
   static PassRefPtr<QtInstance> create(QObject* instance,
                                        PassRefPtr<RootObject> rootObject,
                                        ValueOwnership ownership) {
@@ -116,7 +94,7 @@ class QtInstance : public Instance {
   mutable QtClass* m_class;
   QPointer<QObject> m_object;
   QObject* m_hashkey;
-  mutable QHash<QByteArray, QtWeakObjectReference> m_methods;
+  mutable QHash<QByteArray, QtRuntimeMethod*> m_methods;
   mutable QHash<QString, QtField*> m_fields;
   ValueOwnership m_ownership;
 };
