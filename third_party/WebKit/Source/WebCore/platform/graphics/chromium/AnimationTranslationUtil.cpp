@@ -356,8 +356,8 @@ PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
       return nullptr;
   }
 
-  OwnPtr<WebKit::WebAnimation> anim(adoptPtr(
-      new WebKit::WebAnimation(curve, animationId, groupId, targetProperty)));
+  OwnPtr<WebKit::WebAnimation> anim(adoptPtr(WebKit::WebAnimation::create(
+      curve, animationId, groupId, targetProperty)));
 
   int iterations = (animation && animation->isIterationCountSet())
                        ? animation->iterationCount()
