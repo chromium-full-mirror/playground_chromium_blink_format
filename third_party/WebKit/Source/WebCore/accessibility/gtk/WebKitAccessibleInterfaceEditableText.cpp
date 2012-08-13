@@ -64,7 +64,8 @@ static void webkitAccessibleEditableTextInsertText(AtkEditableText* text,
                                                    const gchar* string,
                                                    gint length,
                                                    gint* position) {
-  // FIXME: string nullcheck?
+  if (!string)
+    return;
 
   AccessibilityObject* coreObject = core(text);
   // FIXME: Not implemented in WebCore
@@ -81,7 +82,7 @@ static void webkitAccessibleEditableTextInsertText(AtkEditableText* text,
   // FIXME: We should set position to the actual inserted text length, which may
   // be less than that requested.
   if (document->frame()->editor()->insertTextWithoutSendingTextEvent(
-          String::fromUTF8(string), false, 0))
+          String::fromUTF8(string).substring(0, length), false, 0))
     *position += length;
 }
 
