@@ -924,7 +924,7 @@ static PassRefPtr<MutableDictionary> createDictionaryFromHashMap(
 }
 
 #if !PLATFORM(MAC)
-void WebPage::dummy(bool&) {}
+void WebContext::dummy(bool&) {}
 #endif
 
 void WebContext::didGetWebCoreStatistics(const StatisticsData& statisticsData,
