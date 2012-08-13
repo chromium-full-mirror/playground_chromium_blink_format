@@ -923,6 +923,10 @@ static PassRefPtr<MutableDictionary> createDictionaryFromHashMap(
   return result;
 }
 
+#if !PLATFORM(MAC)
+void WebPage::dummy(bool&) {}
+#endif
+
 void WebContext::didGetWebCoreStatistics(const StatisticsData& statisticsData,
                                          uint64_t callbackID) {
   RefPtr<DictionaryCallback> callback = m_dictionaryCallbacks.take(callbackID);
