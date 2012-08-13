@@ -43,6 +43,12 @@ class TextEncoding;
 
 typedef int ExceptionCode;
 
+enum BlobConstructionReason {
+  BlobConstructedByBlobBuilder,
+  BlobConstructedByConstructor,
+  BlobConstructionReasonMax,
+};
+
 class WebKitBlobBuilder : public RefCounted<WebKitBlobBuilder> {
  public:
   // Called when BlobBuilder is instantiated in JS API. We show deprecate
@@ -62,7 +68,9 @@ class WebKitBlobBuilder : public RefCounted<WebKitBlobBuilder> {
   void append(ArrayBufferView*);
 #endif
 
-  PassRefPtr<Blob> getBlob(const String& contentType = String());
+  PassRefPtr<Blob> getBlob(
+      const String& contentType = String(),
+      BlobConstructionReason = BlobConstructedByBlobBuilder);
 
  private:
   WebKitBlobBuilder();
