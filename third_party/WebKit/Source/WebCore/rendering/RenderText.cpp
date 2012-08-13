@@ -809,8 +809,6 @@ ALWAYS_INLINE float RenderText::widthFromCache(
     float monospaceCharacterWidth = f.spaceWidth();
     float w = 0;
     bool isSpace;
-    bool previousCharWasSpace = true;  // FIXME: Preserves historical behavior,
-                                       // but seems wrong for start > 0.
     ASSERT(m_text);
     StringImpl& text = *m_text.impl();
     for (int i = start; i < start + len; i++) {
@@ -823,16 +821,15 @@ ALWAYS_INLINE float RenderText::widthFromCache(
           w += style()->collapseWhiteSpace()
                    ? monospaceCharacterWidth
                    : f.tabWidth(style()->tabSize(), xPos + w);
-          isSpace = true;
+          isSpace = false;
         } else
           isSpace = false;
       } else {
         w += monospaceCharacterWidth;
         isSpace = false;
       }
-      if (isSpace && !previousCharWasSpace)
+      if (isSpace)
         w += f.wordSpacing();
-      previousCharWasSpace = isSpace;
     }
     return w;
   }
