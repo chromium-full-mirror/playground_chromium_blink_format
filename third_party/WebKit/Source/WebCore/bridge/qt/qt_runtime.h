@@ -95,7 +95,6 @@ class QtRuntimeMethod {
   enum MethodFlags { MethodIsSignal = 1, AllowPrivate = 2 };
 
   QtRuntimeMethod(JSContextRef,
-                  JSValueRef* exception,
                   QObject*,
                   const QByteArray& identifier,
                   int signalIndex,

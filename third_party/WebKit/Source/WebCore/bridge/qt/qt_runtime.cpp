@@ -1364,7 +1364,6 @@ static JSClassRef prototypeForSignalsAndSlots() {
 }
 
 QtRuntimeMethod::QtRuntimeMethod(JSContextRef ctx,
-                                 JSValueRef* exception,
                                  QObject* object,
                                  const QByteArray& identifier,
                                  int index,
