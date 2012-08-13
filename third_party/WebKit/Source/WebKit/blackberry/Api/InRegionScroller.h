@@ -35,8 +35,11 @@ class BLACKBERRY_EXPORT InRegionScroller {
   InRegionScroller(WebPagePrivate*);
   ~InRegionScroller();
 
-  bool compositedSetScrollPosition(
-      unsigned /*camouflagedLayer*/,
+  bool setScrollPositionCompositingThread(
+      unsigned camouflagedLayer,
+      const Platform::IntPoint& /*scrollPosition*/);
+  bool setScrollPositionWebKitThread(
+      unsigned camouflagedLayer,
       const Platform::IntPoint& /*scrollPosition*/);
 
  private:
