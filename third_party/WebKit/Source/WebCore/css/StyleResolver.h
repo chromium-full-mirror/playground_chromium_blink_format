@@ -154,7 +154,7 @@ class StyleResolver {
 
   PassRefPtr<RenderStyle> pseudoStyleForElement(PseudoId,
                                                 Element*,
-                                                RenderStyle* parentStyle = 0);
+                                                RenderStyle* parentStyle);
 
   PassRefPtr<RenderStyle> styleForPage(int pageIndex);
 

@@ -2164,6 +2164,7 @@ PassRefPtr<RenderStyle> StyleResolver::pseudoStyleForElement(
     PseudoId pseudo,
     Element* e,
     RenderStyle* parentStyle) {
+  ASSERT(m_parentStyle);
   if (!e)
     return 0;
 
@@ -2171,9 +2172,7 @@ PassRefPtr<RenderStyle> StyleResolver::pseudoStyleForElement(
 
   initForStyleResolve(e, parentStyle, pseudo);
   m_style = RenderStyle::create();
-
-  if (m_parentStyle)
-    m_style->inheritFrom(m_parentStyle);
+  m_style->inheritFrom(m_parentStyle);
 
   // Since we don't use pseudo-elements in any of our quirk/print user agent
   // rules, don't waste time walking
@@ -2337,6 +2336,8 @@ static bool doesNotInheritTextDecoration(RenderStyle* style, Element* e) {
 void StyleResolver::adjustRenderStyle(RenderStyle* style,
                                       RenderStyle* parentStyle,
                                       Element* e) {
+  ASSERT(parentStyle);
+
   // Cache our original display.
   style->setOriginalDisplay(style->display());
 
@@ -2412,7 +2413,7 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
     // first-line, since it's not completely
     // clear how that should work.
     if (style->display() == INLINE && style->styleType() == NOPSEUDO &&
-        parentStyle && style->writingMode() != parentStyle->writingMode())
+        style->writingMode() != parentStyle->writingMode())
       style->setDisplay(INLINE_BLOCK);
 
     // After performing the display mutation, check table rows. We do not honor
