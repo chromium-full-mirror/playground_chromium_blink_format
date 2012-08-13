@@ -706,7 +706,7 @@ void InjectedBundlePage::didFailLoadForResource(WKBundlePageRef page,
                                                 WKErrorRef error,
                                                 const void* clientInfo) {
   static_cast<InjectedBundlePage*>(const_cast<void*>(clientInfo))
-      ->didFinishLoadForResource(page, frame, identifier, error);
+      ->didFailLoadForResource(page, frame, identifier, error);
 }
 
 void InjectedBundlePage::didStartProvisionalLoadForFrame(
