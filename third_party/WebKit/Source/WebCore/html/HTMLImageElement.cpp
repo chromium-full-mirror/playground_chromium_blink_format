@@ -211,6 +211,13 @@ RenderObject* HTMLImageElement::createRenderer(RenderArena* arena,
   return createRendererForImage(this, arena);
 }
 
+bool HTMLImageElement::canStartSelection() const {
+  if (shadow())
+    return HTMLElement::canStartSelection();
+
+  return false;
+}
+
 void HTMLImageElement::attach() {
   HTMLElement::attach();
   setImageIfNecessary(renderer(), imageLoader());
