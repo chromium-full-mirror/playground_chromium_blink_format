@@ -28,7 +28,7 @@
 #ifndef MediaStreamAudioSourceNode_h
 #define MediaStreamAudioSourceNode_h
 
-#if ENABLE(MEDIA_STREAM)
+#if ENABLE(WEB_AUDIO) && ENABLE(MEDIA_STREAM)
 
 #include "AudioSourceNode.h"
 #include "AudioSourceProvider.h"
@@ -80,6 +80,6 @@ class MediaStreamAudioSourceNode : public AudioSourceNode,
 
 }  // namespace WebCore
 
-#endif  // ENABLE(MEDIA_STREAM)
+#endif  // ENABLE(WEB_AUDIO) && ENABLE(MEDIA_STREAM)
 
 #endif  // MediaStreamAudioSourceNode_h
