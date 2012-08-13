@@ -254,6 +254,13 @@ class Connection : public ThreadSafeRefCounted<Connection> {
 
   void wakeUpRunLoop();
 
+  void incrementDispatchMessageMarkedDispatchWhenWaitingForSyncReplyCount() {
+    ++m_inDispatchMessageMarkedDispatchWhenWaitingForSyncReplyCount;
+  }
+  void decrementDispatchMessageMarkedDispatchWhenWaitingForSyncReplyCount() {
+    --m_inDispatchMessageMarkedDispatchWhenWaitingForSyncReplyCount;
+  }
+
  private:
   template <typename T>
   class Message {

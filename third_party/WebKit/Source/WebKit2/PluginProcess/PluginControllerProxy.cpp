@@ -43,6 +43,7 @@
 #include <WebCore/GraphicsContext.h>
 #include <WebCore/IdentifierRep.h>
 #include <WebCore/NotImplemented.h>
+#include <wtf/TemporaryChange.h>
 #include <wtf/text/WTFString.h>
 
 #if PLATFORM(MAC)
@@ -72,6 +73,7 @@ PluginControllerProxy::PluginControllerProxy(
           creationParameters.isAcceleratedCompositingEnabled)
 #endif
       ,
+      m_isInitializing(false),
       m_paintTimer(RunLoop::main(), this, &PluginControllerProxy::paint),
       m_pluginDestructionProtectCount(0),
       m_pluginDestroyTimer(RunLoop::main(),
@@ -99,9 +101,23 @@ PluginControllerProxy::~PluginControllerProxy() {
     releaseNPObject(m_pluginElementNPObject);
 }
 
+void PluginControllerProxy::setInitializationReply(
+    PassRefPtr<Messages::WebProcessConnection::CreatePlugin::DelayedReply>
+        reply) {
+  ASSERT(!m_initializationReply);
+  m_initializationReply = reply;
+}
+
+PassRefPtr<Messages::WebProcessConnection::CreatePlugin::DelayedReply>
+PluginControllerProxy::takeInitializationReply() {
+  return m_initializationReply.release();
+}
+
 bool PluginControllerProxy::initialize(
     const PluginCreationParameters& creationParameters) {
   ASSERT(!m_plugin);
+
+  TemporaryChange<bool> initializing(m_isInitializing, true);
 
   m_plugin =
       NetscapePlugin::create(PluginProcess::shared().netscapePluginModule());
