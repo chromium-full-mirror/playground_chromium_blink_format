@@ -103,7 +103,6 @@ class MediaSource : public RefCounted<MediaSource>,
 
   RefPtr<SourceBufferList> m_sourceBuffers;
   RefPtr<SourceBufferList> m_activeSourceBuffers;
-  int m_nextSourceBufferId;
 };
 
 }  // namespace WebCore
