@@ -75,6 +75,7 @@ class CCHeadsUpDisplayLayerImpl : public CCLayerImpl {
 
   OwnPtr<CCFontAtlas> m_fontAtlas;
   OwnPtr<CCScopedTexture> m_hudTexture;
+  OwnPtr<SkCanvas> m_hudCanvas;
 };
 }
 
