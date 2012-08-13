@@ -55,7 +55,7 @@ class WebContext;
 class WebPageGroup;
 struct WebNavigationDataStore;
 
-class WebProcessProxy : public RefCounted<WebProcessProxy>,
+class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
                         CoreIPC::Connection::Client,
                         ResponsivenessTimer::Client,
                         ProcessLauncher::Client,
@@ -158,13 +158,28 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
 
   void shouldTerminate(bool& shouldTerminate);
 
+  // Plugins
+  void getPlugins(CoreIPC::Connection*, uint64_t requestID, bool refresh);
+  void getPluginPath(const String& mimeType,
+                     const String& urlString,
+                     String& pluginPath,
+                     bool& blocked);
 #if ENABLE(PLUGIN_PROCESS)
   void getPluginProcessConnection(
       const String& pluginPath,
       PassRefPtr<
           Messages::WebProcessProxy::GetPluginProcessConnection::DelayedReply>);
   void pluginSyncMessageSendTimedOut(const String& pluginPath);
+#else
+  void didGetSitesWithPluginData(const Vector<String>& sites,
+                                 uint64_t callbackID);
+  void didClearPluginSiteData(uint64_t callbackID);
 #endif
+
+  void handleGetPlugins(uint64_t requestID, bool refresh);
+  void sendDidGetPlugins(uint64_t requestID,
+                         PassOwnPtr<Vector<WebCore::PluginInfo>>);
+
 #if USE(SECURITY_FRAMEWORK)
   void secItemRequest(CoreIPC::Connection*,
                       uint64_t requestID,
