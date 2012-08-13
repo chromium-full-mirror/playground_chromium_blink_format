@@ -47,6 +47,9 @@ class LocalMediaStream : public MediaStream {
 
   void stop();
 
+  // MediaStream
+  virtual bool isLocal() const OVERRIDE { return true; }
+
   // EventTarget
   virtual const AtomicString& interfaceName() const OVERRIDE;
 
