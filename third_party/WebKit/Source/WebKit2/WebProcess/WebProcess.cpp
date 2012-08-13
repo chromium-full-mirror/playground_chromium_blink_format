@@ -905,7 +905,8 @@ void WebProcess::getSitesWithPluginData(const Vector<String>& pluginPaths,
   copyToVector(sitesSet, sites);
 
   connection()->send(
-      Messages::WebContext::DidGetSitesWithPluginData(sites, callbackID), 0);
+      Messages::WebProcessProxy::DidGetSitesWithPluginData(sites, callbackID),
+      0);
 }
 
 void WebProcess::clearPluginSiteData(const Vector<String>& pluginPaths,
@@ -933,8 +934,8 @@ void WebProcess::clearPluginSiteData(const Vector<String>& pluginPaths,
   }
 #endif
 
-  connection()->send(Messages::WebContext::DidClearPluginSiteData(callbackID),
-                     0);
+  connection()->send(
+      Messages::WebProcessProxy::DidClearPluginSiteData(callbackID), 0);
 }
 #endif
 
