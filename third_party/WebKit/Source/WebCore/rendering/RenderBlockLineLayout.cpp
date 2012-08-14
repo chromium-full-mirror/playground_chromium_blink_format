@@ -2988,8 +2988,7 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
             appliedStartWidth = true;
           }
 
-          applyWordSpacing = wordSpacing && currentCharacterIsSpace &&
-                             !previousCharacterIsSpace;
+          applyWordSpacing = wordSpacing && currentCharacterIsSpace;
 
           if (!width.committedWidth() && autoWrap && !width.fitsOnLine())
             width.fitBelowFloats();
