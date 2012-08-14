@@ -49,7 +49,7 @@ v8::Handle<v8::Value> V8MutationObserver::constructorCallback(
   INC_STATS("DOM.MutationObserver.Constructor");
 
   if (!args.IsConstructCall())
-    return V8Proxy::throwTypeError(
+    return throwTypeError(
         "DOM object constructor cannot be called as a function.",
         args.GetIsolate());
 
@@ -57,16 +57,16 @@ v8::Handle<v8::Value> V8MutationObserver::constructorCallback(
     return args.Holder();
 
   if (args.Length() < 1)
-    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
+    return throwNotEnoughArgumentsError(args.GetIsolate());
 
   v8::Local<v8::Value> arg = args[0];
   if (!arg->IsObject())
-    return V8Proxy::setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
+    return setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
 
   ScriptExecutionContext* context = getScriptExecutionContext();
   if (!context)
-    return V8Proxy::throwError(
-        V8Proxy::ReferenceError,
+    return throwError(
+        ReferenceError,
         "MutationObserver constructor's associated frame unavailable",
         args.GetIsolate());
 

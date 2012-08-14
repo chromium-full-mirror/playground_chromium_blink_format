@@ -45,7 +45,7 @@ v8::Handle<v8::Value> V8WebKitPoint::constructorCallback(
   INC_STATS("DOM.WebKitPoint.Constructor");
 
   if (!args.IsConstructCall())
-    return V8Proxy::throwTypeError(
+    return throwTypeError(
         "DOM object constructor cannot be called as a function.",
         args.GetIsolate());
 

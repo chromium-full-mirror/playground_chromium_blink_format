@@ -62,7 +62,7 @@ static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
   INC_STATS("DOM.TestNamedConstructor.Constructor");
 
   if (!args.IsConstructCall())
-    return V8Proxy::throwTypeError(
+    return throwTypeError(
         "DOM object constructor cannot be called as a function.");
 
   if (ConstructorMode::current() == ConstructorMode::WrapExistingObject)
@@ -70,8 +70,8 @@ static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
 
   Frame* frame = currentFrame(BindingState::instance());
   if (!frame)
-    return V8Proxy::throwError(
-        V8Proxy::ReferenceError,
+    return throwError(
+        ReferenceError,
         "TestNamedConstructor constructor associated frame is unavailable",
         args.GetIsolate());
 
@@ -84,7 +84,7 @@ static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
   toV8(document, args.GetIsolate());
 
   if (args.Length() < 1)
-    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
+    return throwNotEnoughArgumentsError(args.GetIsolate());
 
   ExceptionCode ec = 0;
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
@@ -110,7 +110,7 @@ static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
                                                args.GetIsolate());
   return wrapper;
 fail:
-  return V8Proxy::setDOMException(ec, args.GetIsolate());
+  return setDOMException(ec, args.GetIsolate());
 }
 
 v8::Persistent<v8::FunctionTemplate>

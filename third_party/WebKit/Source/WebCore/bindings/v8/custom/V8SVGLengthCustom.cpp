@@ -50,7 +50,7 @@ v8::Handle<v8::Value> V8SVGLength::valueAccessorGetter(
   SVGLengthContext lengthContext(wrapper->contextElement());
   float value = imp.value(lengthContext, ec);
   if (UNLIKELY(ec))
-    return V8Proxy::setDOMException(ec, info.GetIsolate());
+    return setDOMException(ec, info.GetIsolate());
   return v8::Number::New(value);
 }
 
@@ -60,12 +60,12 @@ void V8SVGLength::valueAccessorSetter(v8::Local<v8::String> name,
   INC_STATS("DOM.SVGLength.value._set");
   SVGPropertyTearOff<SVGLength>* wrapper = V8SVGLength::toNative(info.Holder());
   if (wrapper->isReadOnly()) {
-    V8Proxy::setDOMException(NO_MODIFICATION_ALLOWED_ERR, info.GetIsolate());
+    setDOMException(NO_MODIFICATION_ALLOWED_ERR, info.GetIsolate());
     return;
   }
 
   if (!isUndefinedOrNull(value) && !value->IsNumber() && !value->IsBoolean()) {
-    V8Proxy::throwTypeError(0, info.GetIsolate());
+    throwTypeError(0, info.GetIsolate());
     return;
   }
 
@@ -74,7 +74,7 @@ void V8SVGLength::valueAccessorSetter(v8::Local<v8::String> name,
   SVGLengthContext lengthContext(wrapper->contextElement());
   imp.setValue(static_cast<float>(value->NumberValue()), lengthContext, ec);
   if (UNLIKELY(ec))
-    V8Proxy::setDOMException(ec, info.GetIsolate());
+    setDOMException(ec, info.GetIsolate());
   else
     wrapper->commitChange();
 }
@@ -84,11 +84,10 @@ v8::Handle<v8::Value> V8SVGLength::convertToSpecifiedUnitsCallback(
   INC_STATS("DOM.SVGLength.convertToSpecifiedUnits");
   SVGPropertyTearOff<SVGLength>* wrapper = V8SVGLength::toNative(args.Holder());
   if (wrapper->isReadOnly())
-    return V8Proxy::setDOMException(NO_MODIFICATION_ALLOWED_ERR,
-                                    args.GetIsolate());
+    return setDOMException(NO_MODIFICATION_ALLOWED_ERR, args.GetIsolate());
 
   if (args.Length() < 1)
-    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
+    return throwNotEnoughArgumentsError(args.GetIsolate());
 
   SVGLength& imp = wrapper->propertyReference();
   ExceptionCode ec = 0;
@@ -96,7 +95,7 @@ v8::Handle<v8::Value> V8SVGLength::convertToSpecifiedUnitsCallback(
   SVGLengthContext lengthContext(wrapper->contextElement());
   imp.convertToSpecifiedUnits(unitType, lengthContext, ec);
   if (UNLIKELY(ec))
-    return V8Proxy::setDOMException(ec, args.GetIsolate());
+    return setDOMException(ec, args.GetIsolate());
 
   wrapper->commitChange();
   return v8Undefined();

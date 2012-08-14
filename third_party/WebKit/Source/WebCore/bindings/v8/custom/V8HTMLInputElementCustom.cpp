@@ -46,7 +46,7 @@ v8::Handle<v8::Value> V8HTMLInputElement::selectionStartAccessorGetter(
   HTMLInputElement* imp = V8HTMLInputElement::toNative(holder);
 
   if (!imp->canHaveSelection())
-    return V8Proxy::throwTypeError(
+    return throwTypeError(
         "Accessing selectionStart on an input element that cannot have a "
         "selection.",
         info.GetIsolate());
@@ -64,7 +64,7 @@ void V8HTMLInputElement::selectionStartAccessorSetter(
   HTMLInputElement* imp = V8HTMLInputElement::toNative(holder);
 
   if (!imp->canHaveSelection()) {
-    V8Proxy::throwTypeError(
+    throwTypeError(
         "Accessing selectionStart on an input element that cannot have a "
         "selection.",
         info.GetIsolate());
@@ -81,7 +81,7 @@ v8::Handle<v8::Value> V8HTMLInputElement::selectionEndAccessorGetter(
   HTMLInputElement* imp = V8HTMLInputElement::toNative(holder);
 
   if (!imp->canHaveSelection())
-    return V8Proxy::throwTypeError(
+    return throwTypeError(
         "Accessing selectionEnd on an input element that cannot have a "
         "selection.",
         info.GetIsolate());
@@ -99,7 +99,7 @@ void V8HTMLInputElement::selectionEndAccessorSetter(
   HTMLInputElement* imp = V8HTMLInputElement::toNative(holder);
 
   if (!imp->canHaveSelection()) {
-    V8Proxy::throwTypeError(
+    throwTypeError(
         "Accessing selectionEnd on an input element that cannot have a "
         "selection.",
         info.GetIsolate());
@@ -117,7 +117,7 @@ v8::Handle<v8::Value> V8HTMLInputElement::selectionDirectionAccessorGetter(
   HTMLInputElement* imp = V8HTMLInputElement::toNative(holder);
 
   if (!imp->canHaveSelection())
-    return V8Proxy::throwTypeError(
+    return throwTypeError(
         "Accessing selectionDirection on an input element that cannot have a "
         "selection.",
         info.GetIsolate());
@@ -134,7 +134,7 @@ void V8HTMLInputElement::selectionDirectionAccessorSetter(
   HTMLInputElement* imp = V8HTMLInputElement::toNative(holder);
 
   if (!imp->canHaveSelection()) {
-    V8Proxy::throwTypeError(
+    throwTypeError(
         "Accessing selectionDirection on an input element that cannot have a "
         "selection.",
         info.GetIsolate());
@@ -151,7 +151,7 @@ v8::Handle<v8::Value> V8HTMLInputElement::setSelectionRangeCallback(
   HTMLInputElement* imp = V8HTMLInputElement::toNative(holder);
 
   if (!imp->canHaveSelection())
-    return V8Proxy::throwTypeError(
+    return throwTypeError(
         "Calling setSelectionRange on an input element that cannot have a "
         "selection.",
         args.GetIsolate());

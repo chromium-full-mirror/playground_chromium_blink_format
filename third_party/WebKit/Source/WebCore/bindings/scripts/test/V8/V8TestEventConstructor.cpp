@@ -80,14 +80,14 @@ v8::Handle<v8::Value> V8TestEventConstructor::constructorCallback(
   INC_STATS("DOM.TestEventConstructor.Constructor");
 
   if (!args.IsConstructCall())
-    return V8Proxy::throwTypeError(
+    return throwTypeError(
         "DOM object constructor cannot be called as a function.");
 
   if (ConstructorMode::current() == ConstructorMode::WrapExistingObject)
     return args.Holder();
 
   if (args.Length() < 1)
-    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
+    return throwNotEnoughArgumentsError(args.GetIsolate());
 
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(V8Parameter<>, type, args[0]);
   TestEventConstructorInit eventInit;

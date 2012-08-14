@@ -50,7 +50,7 @@ v8::Handle<v8::Value> V8DirectoryEntry::getDirectoryCallback(
   DirectoryEntry* imp = V8DirectoryEntry::toNative(args.Holder());
 
   if (args.Length() < 1)
-    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
+    return throwNotEnoughArgumentsError(args.GetIsolate());
 
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(V8Parameter<WithUndefinedOrNullCheck>,
                                         path, args[0]);
@@ -78,14 +78,14 @@ v8::Handle<v8::Value> V8DirectoryEntry::getDirectoryCallback(
   RefPtr<EntryCallback> successCallback;
   if (args.Length() > 2 && !args[2]->IsNull() && !args[2]->IsUndefined()) {
     if (!args[2]->IsObject())
-      return V8Proxy::setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
+      return setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
     successCallback =
         V8EntryCallback::create(args[2], getScriptExecutionContext());
   }
   RefPtr<ErrorCallback> errorCallback;
   if (args.Length() > 3 && !args[3]->IsNull() && !args[3]->IsUndefined()) {
     if (!args[3]->IsObject())
-      return V8Proxy::setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
+      return setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
     errorCallback =
         V8ErrorCallback::create(args[3], getScriptExecutionContext());
   }
@@ -99,7 +99,7 @@ v8::Handle<v8::Value> V8DirectoryEntry::getFileCallback(
   DirectoryEntry* imp = V8DirectoryEntry::toNative(args.Holder());
 
   if (args.Length() < 1)
-    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
+    return throwNotEnoughArgumentsError(args.GetIsolate());
 
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(V8Parameter<WithUndefinedOrNullCheck>,
                                         path, args[0]);
@@ -127,14 +127,14 @@ v8::Handle<v8::Value> V8DirectoryEntry::getFileCallback(
   RefPtr<EntryCallback> successCallback;
   if (args.Length() > 2 && !args[2]->IsNull() && !args[2]->IsUndefined()) {
     if (!args[2]->IsObject())
-      return V8Proxy::setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
+      return setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
     successCallback =
         V8EntryCallback::create(args[2], getScriptExecutionContext());
   }
   RefPtr<ErrorCallback> errorCallback;
   if (args.Length() > 3 && !args[3]->IsNull() && !args[3]->IsUndefined()) {
     if (!args[3]->IsObject())
-      return V8Proxy::setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
+      return setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
     errorCallback =
         V8ErrorCallback::create(args[3], getScriptExecutionContext());
   }

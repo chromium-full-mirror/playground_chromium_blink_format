@@ -247,7 +247,7 @@ v8::Handle<v8::Value> V8CSSStyleDeclaration::namedPropertySetter(
                            propertyValue, false, ec);
 
   if (ec)
-    V8Proxy::setDOMException(ec, info.GetIsolate());
+    setDOMException(ec, info.GetIsolate());
 
   return value;
 }

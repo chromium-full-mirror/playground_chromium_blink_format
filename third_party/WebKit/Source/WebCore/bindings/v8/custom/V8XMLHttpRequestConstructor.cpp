@@ -48,7 +48,7 @@ v8::Handle<v8::Value> V8XMLHttpRequest::constructorCallback(
   INC_STATS("DOM.XMLHttpRequest.Constructor");
 
   if (!args.IsConstructCall())
-    return V8Proxy::throwTypeError(
+    return throwTypeError(
         "DOM object constructor cannot be called as a function.",
         args.GetIsolate());
 
@@ -59,8 +59,8 @@ v8::Handle<v8::Value> V8XMLHttpRequest::constructorCallback(
   // Allocate a XMLHttpRequest object as its internal field.
   ScriptExecutionContext* context = getScriptExecutionContext();
   if (!context)
-    return V8Proxy::throwError(
-        V8Proxy::ReferenceError,
+    return throwError(
+        ReferenceError,
         "XMLHttpRequest constructor's associated context is not available",
         args.GetIsolate());
 

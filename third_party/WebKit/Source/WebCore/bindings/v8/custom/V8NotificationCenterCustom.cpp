@@ -59,7 +59,7 @@ v8::Handle<v8::Value> V8NotificationCenter::createHTMLNotificationCallback(
       notificationCenter->createHTMLNotification(url, ec);
 
   if (ec)
-    return V8Proxy::setDOMException(ec, args.GetIsolate());
+    return setDOMException(ec, args.GetIsolate());
 
   notification->ref();
   return toV8(notification.get(), args.GetIsolate());
@@ -77,7 +77,7 @@ v8::Handle<v8::Value> V8NotificationCenter::createNotificationCallback(
       toWebCoreString(args[2]), ec);
 
   if (ec)
-    return V8Proxy::setDOMException(ec, args.GetIsolate());
+    return setDOMException(ec, args.GetIsolate());
 
   notification->ref();
   return toV8(notification.get(), args.GetIsolate());
@@ -93,17 +93,17 @@ v8::Handle<v8::Value> V8NotificationCenter::requestPermissionCallback(
 
   // Make sure that script execution context is valid.
   if (!context)
-    return V8Proxy::setDOMException(INVALID_STATE_ERR, args.GetIsolate());
+    return setDOMException(INVALID_STATE_ERR, args.GetIsolate());
 
   // Requesting permission is only valid from a page context.
   if (context->isWorkerContext())
-    return V8Proxy::setDOMException(NOT_SUPPORTED_ERR, args.GetIsolate());
+    return setDOMException(NOT_SUPPORTED_ERR, args.GetIsolate());
 
   RefPtr<V8CustomVoidCallback> callback;
   if (args.Length() > 0) {
     if (!args[0]->IsObject())
-      return V8Proxy::throwTypeError("Callback must be of valid type.",
-                                     args.GetIsolate());
+      return throwTypeError("Callback must be of valid type.",
+                            args.GetIsolate());
 
     callback = V8CustomVoidCallback::create(args[0], context);
   }

@@ -174,7 +174,7 @@ static v8::Handle<v8::Value> supplementalMethod2Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestInterface.supplementalMethod2");
   if (args.Length() < 2)
-    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
+    return throwNotEnoughArgumentsError(args.GetIsolate());
   TestInterface* imp = V8TestInterface::toNative(args.Holder());
   ExceptionCode ec = 0;
   {
@@ -198,7 +198,7 @@ static v8::Handle<v8::Value> supplementalMethod2Callback(
     return toV8(result.release(), args.GetIsolate());
   }
 fail:
-  return V8Proxy::setDOMException(ec, args.GetIsolate());
+  return setDOMException(ec, args.GetIsolate());
 }
 
 #endif  // ENABLE(Condition11) || ENABLE(Condition12)
@@ -301,13 +301,13 @@ v8::Handle<v8::Value> V8TestInterface::constructorCallback(
   INC_STATS("DOM.TestInterface.Constructor");
 
   if (!args.IsConstructCall())
-    return V8Proxy::throwTypeError(
+    return throwTypeError(
         "DOM object constructor cannot be called as a function.");
 
   if (ConstructorMode::current() == ConstructorMode::WrapExistingObject)
     return args.Holder();
   if (args.Length() < 1)
-    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
+    return throwNotEnoughArgumentsError(args.GetIsolate());
 
   ExceptionCode ec = 0;
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
@@ -319,8 +319,8 @@ v8::Handle<v8::Value> V8TestInterface::constructorCallback(
 
   ScriptExecutionContext* context = getScriptExecutionContext();
   if (!context)
-    return V8Proxy::throwError(
-        V8Proxy::ReferenceError,
+    return throwError(
+        ReferenceError,
         "TestInterface constructor's associated context is not available",
         args.GetIsolate());
 
@@ -334,7 +334,7 @@ v8::Handle<v8::Value> V8TestInterface::constructorCallback(
                                                args.GetIsolate());
   return wrapper;
 fail:
-  return V8Proxy::setDOMException(ec, args.GetIsolate());
+  return setDOMException(ec, args.GetIsolate());
 }
 
 static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestInterfaceTemplate(

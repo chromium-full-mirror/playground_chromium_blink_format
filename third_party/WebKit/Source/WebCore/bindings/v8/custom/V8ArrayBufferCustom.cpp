@@ -43,7 +43,7 @@ v8::Handle<v8::Value> V8ArrayBuffer::constructorCallback(
   INC_STATS("DOM.ArrayBuffer.Constructor");
 
   if (!args.IsConstructCall())
-    return V8Proxy::throwTypeError(
+    return throwTypeError(
         "DOM object constructor cannot be called as a function.",
         args.GetIsolate());
 
@@ -73,9 +73,8 @@ v8::Handle<v8::Value> V8ArrayBuffer::constructorCallback(
   if (length >= 0)
     buffer = ArrayBuffer::create(static_cast<unsigned>(length), 1);
   if (!buffer.get())
-    return V8Proxy::throwError(
-        V8Proxy::RangeError,
-        "ArrayBuffer size is not a small enough positive integer.",
+    return throwError(
+        RangeError, "ArrayBuffer size is not a small enough positive integer.",
         args.GetIsolate());
   // Transform the holder into a wrapper object for the array.
   v8::Handle<v8::Object> wrapper = args.Holder();

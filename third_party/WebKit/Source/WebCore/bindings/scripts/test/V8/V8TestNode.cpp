@@ -50,7 +50,7 @@ v8::Handle<v8::Value> V8TestNode::constructorCallback(
   INC_STATS("DOM.TestNode.Constructor");
 
   if (!args.IsConstructCall())
-    return V8Proxy::throwTypeError(
+    return throwTypeError(
         "DOM object constructor cannot be called as a function.");
 
   if (ConstructorMode::current() == ConstructorMode::WrapExistingObject)

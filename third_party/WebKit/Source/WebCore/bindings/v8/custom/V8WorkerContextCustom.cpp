@@ -113,7 +113,7 @@ v8::Handle<v8::Value> V8WorkerContext::importScriptsCallback(
   workerContext->importScripts(urls, ec);
 
   if (ec)
-    return V8Proxy::setDOMException(ec, args.GetIsolate());
+    return setDOMException(ec, args.GetIsolate());
 
   return v8::Undefined();
 }

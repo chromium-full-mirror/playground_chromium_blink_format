@@ -45,7 +45,7 @@ v8::Handle<v8::Value> V8DOMFormData::constructorCallback(
   INC_STATS("DOM.FormData.Constructor");
 
   if (!args.IsConstructCall())
-    return V8Proxy::throwTypeError(
+    return throwTypeError(
         "DOM object constructor cannot be called as a function.",
         args.GetIsolate());
 
@@ -67,8 +67,7 @@ v8::Handle<v8::Value> V8DOMFormData::appendCallback(const v8::Arguments& args) {
   INC_STATS("DOM.FormData.append()");
 
   if (args.Length() < 2)
-    return V8Proxy::throwError(V8Proxy::SyntaxError, "Not enough arguments",
-                               args.GetIsolate());
+    return throwError(SyntaxError, "Not enough arguments", args.GetIsolate());
 
   DOMFormData* domFormData = V8DOMFormData::toNative(args.Holder());
 

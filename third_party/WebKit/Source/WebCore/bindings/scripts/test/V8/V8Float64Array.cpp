@@ -55,7 +55,7 @@ void V8_USE(T) {}
 static v8::Handle<v8::Value> fooCallback(const v8::Arguments& args) {
   INC_STATS("DOM.Float64Array.foo");
   if (args.Length() < 1)
-    return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
+    return throwNotEnoughArgumentsError(args.GetIsolate());
   Float64Array* imp = V8Float64Array::toNative(args.Holder());
   EXCEPTION_BLOCK(
       Float32Array*, array,

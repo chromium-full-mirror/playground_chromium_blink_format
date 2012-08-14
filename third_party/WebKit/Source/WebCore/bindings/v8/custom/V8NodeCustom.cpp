@@ -76,7 +76,7 @@ v8::Handle<v8::Value> V8Node::insertBeforeCallback(const v8::Arguments& args) {
                        : 0;
   bool success = imp->insertBefore(newChild, refChild, ec, true);
   if (ec)
-    return V8Proxy::setDOMException(ec, args.GetIsolate());
+    return setDOMException(ec, args.GetIsolate());
   if (success)
     return args[0];
   return v8::Null(args.GetIsolate());
@@ -97,7 +97,7 @@ v8::Handle<v8::Value> V8Node::replaceChildCallback(const v8::Arguments& args) {
                        : 0;
   bool success = imp->replaceChild(newChild, oldChild, ec, true);
   if (ec)
-    return V8Proxy::setDOMException(ec, args.GetIsolate());
+    return setDOMException(ec, args.GetIsolate());
   if (success)
     return args[1];
   return v8::Null(args.GetIsolate());
@@ -113,7 +113,7 @@ v8::Handle<v8::Value> V8Node::removeChildCallback(const v8::Arguments& args) {
                        : 0;
   bool success = imp->removeChild(oldChild, ec);
   if (ec)
-    return V8Proxy::setDOMException(ec, args.GetIsolate());
+    return setDOMException(ec, args.GetIsolate());
   if (success)
     return args[0];
   return v8::Null(args.GetIsolate());
@@ -131,7 +131,7 @@ v8::Handle<v8::Value> V8Node::appendChildCallback(const v8::Arguments& args) {
                        : 0;
   bool success = imp->appendChild(newChild, ec, true);
   if (ec)
-    return V8Proxy::setDOMException(ec, args.GetIsolate());
+    return setDOMException(ec, args.GetIsolate());
   if (success)
     return args[0];
   return v8::Null(args.GetIsolate());

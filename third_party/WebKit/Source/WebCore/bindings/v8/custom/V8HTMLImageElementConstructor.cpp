@@ -57,7 +57,7 @@ static v8::Handle<v8::Value> v8HTMLImageElementConstructorCallback(
   INC_STATS("DOM.HTMLImageElement.Contructor");
 
   if (!args.IsConstructCall())
-    return V8Proxy::throwTypeError(
+    return throwTypeError(
         "DOM object constructor cannot be called as a function.",
         args.GetIsolate());
 
@@ -66,16 +66,15 @@ static v8::Handle<v8::Value> v8HTMLImageElementConstructorCallback(
 
   Frame* frame = currentFrame(BindingState::instance());
   if (!frame)
-    return V8Proxy::throwError(
-        V8Proxy::ReferenceError,
-        "Image constructor associated frame is unavailable", args.GetIsolate());
+    return throwError(ReferenceError,
+                      "Image constructor associated frame is unavailable",
+                      args.GetIsolate());
 
   Document* document = frame->document();
   if (!document)
-    return V8Proxy::throwError(
-        V8Proxy::ReferenceError,
-        "Image constructor associated document is unavailable",
-        args.GetIsolate());
+    return throwError(ReferenceError,
+                      "Image constructor associated document is unavailable",
+                      args.GetIsolate());
 
   // Make sure the document is added to the DOM Node map. Otherwise, the
   // HTMLImageElement instance
