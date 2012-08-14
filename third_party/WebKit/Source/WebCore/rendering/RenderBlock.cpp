@@ -4572,9 +4572,11 @@ LayoutPoint RenderBlock::computeLogicalLocationForFloat(
     LayoutUnit heightRemainingRight = 1;
     floatLogicalLeft = logicalLeftOffsetForLine(
         logicalTopOffset, logicalLeftOffset, false, &heightRemainingLeft);
+    // FIXME: LayoutUnit::epsilon is probably only necessary here due to lost
+    // precision elsewhere https://bugs.webkit.org/show_bug.cgi?id=94000
     while (logicalRightOffsetForLine(logicalTopOffset, logicalRightOffset,
                                      false, &heightRemainingRight) -
-               floatLogicalLeft <
+               floatLogicalLeft + LayoutUnit::epsilon() <
            floatLogicalWidth) {
       logicalTopOffset += min(heightRemainingLeft, heightRemainingRight);
       floatLogicalLeft = logicalLeftOffsetForLine(
@@ -4596,9 +4598,12 @@ LayoutPoint RenderBlock::computeLogicalLocationForFloat(
     LayoutUnit heightRemainingRight = 1;
     floatLogicalLeft = logicalRightOffsetForLine(
         logicalTopOffset, logicalRightOffset, false, &heightRemainingRight);
-    while (floatLogicalLeft - logicalLeftOffsetForLine(logicalTopOffset,
-                                                       logicalLeftOffset, false,
-                                                       &heightRemainingLeft) <
+    // FIXME: LayoutUnit::epsilon is probably only necessary here due to lost
+    // precision elsewhere https://bugs.webkit.org/show_bug.cgi?id=94000
+    while (floatLogicalLeft -
+               logicalLeftOffsetForLine(logicalTopOffset, logicalLeftOffset,
+                                        false, &heightRemainingLeft) +
+               LayoutUnit::epsilon() <
            floatLogicalWidth) {
       logicalTopOffset += min(heightRemainingLeft, heightRemainingRight);
       floatLogicalLeft = logicalRightOffsetForLine(
@@ -6918,11 +6923,11 @@ void RenderBlock::computeInlinePreferredLogicalWidths() {
           Length startMargin = childStyle->marginStart();
           Length endMargin = childStyle->marginEnd();
           if (startMargin.isFixed())
-            margins += startMargin.value();
+            margins += ceiledLayoutUnit(startMargin.value());
           if (endMargin.isFixed())
-            margins += endMargin.value();
-          childMin += margins;
-          childMax += margins;
+            margins += ceiledLayoutUnit(endMargin.value());
+          childMin += margins.ceilToFloat();
+          childMax += margins.ceilToFloat();
         }
       }
 
@@ -6930,8 +6935,8 @@ void RenderBlock::computeInlinePreferredLogicalWidths() {
         // Case (2). Inline replaced elements and floats.
         // Go ahead and terminate the current line as far as
         // minwidth is concerned.
-        childMin += child->minPreferredLogicalWidth();
-        childMax += child->maxPreferredLogicalWidth();
+        childMin += child->minPreferredLogicalWidth().ceilToFloat();
+        childMax += child->maxPreferredLogicalWidth().ceilToFloat();
 
         bool clearPreviousFloat;
         if (child->isFloating()) {
@@ -6962,11 +6967,11 @@ void RenderBlock::computeInlinePreferredLogicalWidths() {
         LayoutUnit ti = 0;
         if (!addedTextIndent) {
           ti = textIndent;
-          childMin += ti;
-          childMax += ti;
+          childMin += ti.ceilToFloat();
+          childMax += ti.ceilToFloat();
 
           if (childMin < 0)
-            textIndent = childMin;
+            textIndent = ceiledLayoutUnit(childMin);
           else
             addedTextIndent = true;
         }
@@ -7035,12 +7040,13 @@ void RenderBlock::computeInlinePreferredLogicalWidths() {
           trailingSpaceChild = 0;
 
         // Add in text-indent.  This is added in only once.
-        LayoutUnit ti = 0;
+        float ti = 0;
         if (!addedTextIndent) {
-          ti = textIndent;
+          ti = textIndent.ceilToFloat();
+
           childMin += ti;
-          beginMin += ti;
           childMax += ti;
+          beginMin += ti;
           beginMax += ti;
 
           if (childMin < 0)
