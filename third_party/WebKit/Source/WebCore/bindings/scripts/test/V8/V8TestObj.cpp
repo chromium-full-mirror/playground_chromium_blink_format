@@ -1483,7 +1483,7 @@ static v8::Handle<v8::Value> addEventListenerCallback(
       V8DOMWrapper::getEventListener(args[1], false, ListenerFindOrCreate);
   if (listener) {
     V8TestObj::toNative(args.Holder())
-        ->addEventListener(v8ValueToAtomicWebCoreString(args[0]), listener,
+        ->addEventListener(toWebCoreAtomicString(args[0]), listener,
                            args[2]->BooleanValue());
     createHiddenDependency(args.Holder(), args[1],
                            V8TestObj::eventListenerCacheIndex);
@@ -1498,8 +1498,8 @@ static v8::Handle<v8::Value> removeEventListenerCallback(
       V8DOMWrapper::getEventListener(args[1], false, ListenerFindOnly);
   if (listener) {
     V8TestObj::toNative(args.Holder())
-        ->removeEventListener(v8ValueToAtomicWebCoreString(args[0]),
-                              listener.get(), args[2]->BooleanValue());
+        ->removeEventListener(toWebCoreAtomicString(args[0]), listener.get(),
+                              args[2]->BooleanValue());
     removeHiddenDependency(args.Holder(), args[1],
                            V8TestObj::eventListenerCacheIndex);
   }

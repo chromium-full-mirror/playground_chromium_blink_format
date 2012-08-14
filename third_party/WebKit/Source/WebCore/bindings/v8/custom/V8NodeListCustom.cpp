@@ -47,7 +47,7 @@ v8::Handle<v8::Value> V8NodeList::namedPropertyGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.NodeList.NamedPropertyGetter");
   NodeList* list = V8NodeList::toNative(info.Holder());
-  AtomicString key = v8ValueToAtomicWebCoreString(name);
+  AtomicString key = toWebCoreAtomicString(name);
 
   // Length property cannot be overridden.
   DEFINE_STATIC_LOCAL(const AtomicString, length, ("length"));

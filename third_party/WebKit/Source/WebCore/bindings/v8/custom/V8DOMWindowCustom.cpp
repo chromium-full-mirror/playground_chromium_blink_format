@@ -521,7 +521,7 @@ v8::Handle<v8::Value> V8DOMWindow::namedPropertyGetter(
     return v8Undefined();
 
   // Search sub-frames.
-  AtomicString propName = v8ValueToAtomicWebCoreString(name);
+  AtomicString propName = toWebCoreAtomicString(name);
   Frame* child = frame->tree()->scopedChild(propName);
   if (child)
     return toV8(child->domWindow(), info.GetIsolate());
