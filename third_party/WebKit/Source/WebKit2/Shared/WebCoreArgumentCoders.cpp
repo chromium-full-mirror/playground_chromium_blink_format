@@ -557,6 +557,9 @@ void ArgumentCoder<FileChooserSettings>::encode(
 #endif
   encoder->encode(settings.acceptMIMETypes);
   encoder->encode(settings.selectedFiles);
+#if ENABLE(MEDIA_CAPTURE)
+  encoder->encode(settings.capture);
+#endif
 }
 
 bool ArgumentCoder<FileChooserSettings>::decode(ArgumentDecoder* decoder,
@@ -571,6 +574,10 @@ bool ArgumentCoder<FileChooserSettings>::decode(ArgumentDecoder* decoder,
     return false;
   if (!decoder->decode(settings.selectedFiles))
     return false;
+#if ENABLE(MEDIA_CAPTURE)
+  if (!decoder->decode(settings.capture))
+    return false;
+#endif
 
   return true;
 }
