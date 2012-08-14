@@ -64,6 +64,9 @@ class Extensions3DOpenGL : public Extensions3DOpenGLCommon {
                                    Platform3DObject,
                                    GC3Dint,
                                    GC3Denum);
+  virtual void insertEventMarkerEXT(const String&);
+  virtual void pushGroupMarkerEXT(const String&);
+  virtual void popGroupMarkerEXT(void);
 
  protected:
   // This class only needs to be instantiated by GraphicsContext3D

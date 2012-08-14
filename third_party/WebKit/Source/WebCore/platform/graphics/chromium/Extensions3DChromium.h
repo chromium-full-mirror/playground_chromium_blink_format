@@ -52,6 +52,7 @@ class Extensions3DChromium : public Extensions3D {
   //   GL_CHROMIUM_iosurface (Mac OS X specific)
   //   GL_CHROMIUM_command_buffer_query
   //   GL_ANGLE_texture_usage
+  //   GL_EXT_debug_marker
   //   GL_EXT_texture_storage
   //   GL_EXT_occlusion_query_boolean
 
@@ -186,6 +187,11 @@ class Extensions3DChromium : public Extensions3D {
                                 int location,
                                 GC3Dsizei bufSize,
                                 int* params);
+
+  // GL_EXT_debug_marker
+  virtual void insertEventMarkerEXT(const String&);
+  virtual void pushGroupMarkerEXT(const String&);
+  virtual void popGroupMarkerEXT(void);
 
  private:
   // Instances of this class are strictly owned by the GraphicsContext3D

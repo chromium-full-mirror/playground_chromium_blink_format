@@ -130,6 +130,9 @@ class Extensions3DOpenGLES : public Extensions3DOpenGLCommon {
                                    Platform3DObject,
                                    GC3Dint,
                                    GC3Denum);
+  virtual void insertEventMarkerEXT(const String&);
+  virtual void pushGroupMarkerEXT(const String&);
+  virtual void popGroupMarkerEXT(void);
 
   virtual Platform3DObject createVertexArrayOES();
   virtual void deleteVertexArrayOES(Platform3DObject);
