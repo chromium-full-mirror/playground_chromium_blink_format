@@ -80,8 +80,6 @@ LayerWebKitThread::LayerWebKitThread(LayerType type,
 }
 
 LayerWebKitThread::~LayerWebKitThread() {
-  m_layerCompositingThread->clearAnimations();
-
   if (m_frontBufferLock)
     pthread_mutex_destroy(m_frontBufferLock);
 

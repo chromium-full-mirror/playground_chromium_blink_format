@@ -158,7 +158,6 @@ class LayerCompositingThread
 #if ENABLE(VIDEO)
   void setMediaPlayer(MediaPlayer*);
 #endif
-  void clearAnimations();
 
   // Not thread safe
 
