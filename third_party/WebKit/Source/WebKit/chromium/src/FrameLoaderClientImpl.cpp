@@ -1461,9 +1461,8 @@ PassRefPtr<Widget> FrameLoaderClientImpl::createPlugin(
 // This method gets called when a plugin is put in place of html content
 // (e.g., acrobat reader).
 void FrameLoaderClientImpl::redirectDataToPlugin(Widget* pluginWidget) {
-  if (pluginWidget->isPluginContainer())
-    m_pluginWidget = static_cast<WebPluginContainerImpl*>(pluginWidget);
-  ASSERT(m_pluginWidget);
+  ASSERT(!pluginWidget || pluginWidget->isPluginContainer());
+  m_pluginWidget = static_cast<WebPluginContainerImpl*>(pluginWidget);
 }
 
 PassRefPtr<Widget> FrameLoaderClientImpl::createJavaAppletWidget(

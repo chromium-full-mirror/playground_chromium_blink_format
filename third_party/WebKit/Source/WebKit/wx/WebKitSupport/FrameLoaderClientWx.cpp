@@ -839,9 +839,9 @@ PassRefPtr<Widget> FrameLoaderClientWx::createPlugin(
 }
 
 void FrameLoaderClientWx::redirectDataToPlugin(Widget* pluginWidget) {
-  ASSERT(!m_pluginView);
   m_pluginView = static_cast<PluginView*>(pluginWidget);
-  m_hasSentResponseToPlugin = false;
+  if (pluginWidget)
+    m_hasSentResponseToPlugin = false;
 }
 
 ResourceError FrameLoaderClientWx::pluginWillHandleLoadError(
