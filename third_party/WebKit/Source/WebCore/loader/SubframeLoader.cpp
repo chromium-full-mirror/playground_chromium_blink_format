@@ -133,7 +133,7 @@ bool SubframeLoader::pluginIsLoadable(HTMLPlugInImageElement* pluginElement,
     }
 
     String declaredMimeType =
-        document()->isPluginDocument()
+        document()->isPluginDocument() && document()->ownerElement()
             ? document()->ownerElement()->fastGetAttribute(HTMLNames::typeAttr)
             : pluginElement->fastGetAttribute(HTMLNames::typeAttr);
     if (!document()->contentSecurityPolicy()->allowObjectFromSource(url) ||
