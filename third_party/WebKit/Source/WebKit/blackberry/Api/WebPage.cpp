@@ -630,6 +630,7 @@ void WebPagePrivate::init(const WebString& pageGroupName) {
   Platform::userInterfaceThreadMessageClient()->dispatchSyncMessage(
       createMethodCallMessage(&WebPagePrivate::createCompositor, this));
 #endif
+  m_page->settings()->setDNSPrefetchingEnabled(true);
 }
 
 class DeferredTaskLoadManualScript
