@@ -2193,6 +2193,11 @@ bool GraphicsLayerCA::createFilterAnimationsFromKeyframes(
   const FilterOperations* operations =
       static_cast<const FilterAnimationValue*>(valueList.at(listIndex))
           ->value();
+  // Make sure the platform layer didn't fallback to using software filter
+  // compositing instead.
+  if (!PlatformCALayer::filtersCanBeComposited(*operations))
+    return false;
+
   int numAnimations = operations->size();
 
   // FIXME: We can't currently hardware animate shadows.
