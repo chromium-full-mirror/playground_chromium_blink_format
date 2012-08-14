@@ -286,7 +286,7 @@ class CSSParser {
   static bool isBlendMode(int ident);
   static bool isCompositeOperator(int ident);
 
-  PassRefPtr<CSSValueList> parseTransform(CSSParserValueList*);
+  PassRefPtr<CSSValueList> parseTransform();
   bool parseTransformOrigin(CSSPropertyID propId,
                             CSSPropertyID& propId1,
                             CSSPropertyID& propId2,
