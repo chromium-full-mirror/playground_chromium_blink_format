@@ -59,8 +59,12 @@ void WebIDBCallbacksImpl::onSuccess(const WebDOMStringList& domStringList) {
   m_callbacks->onSuccess(domStringList);
 }
 
-void WebIDBCallbacksImpl::onSuccess(WebIDBCursor* cursor) {
-  m_callbacks->onSuccess(IDBCursorBackendProxy::create(adoptPtr(cursor)));
+void WebIDBCallbacksImpl::onSuccess(WebIDBCursor* cursor,
+                                    const WebIDBKey& key,
+                                    const WebIDBKey& primaryKey,
+                                    const WebSerializedScriptValue& value) {
+  m_callbacks->onSuccess(IDBCursorBackendProxy::create(adoptPtr(cursor)), key,
+                         primaryKey, value);
 }
 
 void WebIDBCallbacksImpl::onSuccess(WebIDBDatabase* webKitInstance) {
@@ -89,8 +93,10 @@ void WebIDBCallbacksImpl::onSuccess(
   m_callbacks->onSuccess(serializedScriptValue, key, keyPath);
 }
 
-void WebIDBCallbacksImpl::onSuccessWithContinuation() {
-  m_callbacks->onSuccessWithContinuation();
+void WebIDBCallbacksImpl::onSuccess(const WebIDBKey& key,
+                                    const WebIDBKey& primaryKey,
+                                    const WebSerializedScriptValue& value) {
+  m_callbacks->onSuccess(key, primaryKey, value);
 }
 
 void WebIDBCallbacksImpl::onBlocked() {

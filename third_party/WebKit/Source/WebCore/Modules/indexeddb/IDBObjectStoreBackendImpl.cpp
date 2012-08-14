@@ -677,11 +677,12 @@ void IDBObjectStoreBackendImpl::openCursorInternal(
     return;
   }
 
-  RefPtr<IDBCursorBackendInterface> cursor =
+  RefPtr<IDBCursorBackendImpl> cursor =
       IDBCursorBackendImpl::create(backingStoreCursor.release(),
                                    IDBCursorBackendInterface::ObjectStoreCursor,
                                    transaction.get(), objectStore.get());
-  callbacks->onSuccess(cursor.release());
+  callbacks->onSuccess(cursor, cursor->key(), cursor->primaryKey(),
+                       cursor->value());
 }
 
 void IDBObjectStoreBackendImpl::count(

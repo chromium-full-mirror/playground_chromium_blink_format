@@ -64,8 +64,12 @@ void IDBCallbacksProxy::onError(PassRefPtr<IDBDatabaseError> idbDatabaseError) {
 }
 
 void IDBCallbacksProxy::onSuccess(
-    PassRefPtr<IDBCursorBackendInterface> idbCursorBackend) {
-  m_callbacks->onSuccess(new WebIDBCursorImpl(idbCursorBackend));
+    PassRefPtr<IDBCursorBackendInterface> idbCursorBackend,
+    PassRefPtr<IDBKey> key,
+    PassRefPtr<IDBKey> primaryKey,
+    PassRefPtr<SerializedScriptValue> value) {
+  m_callbacks->onSuccess(new WebIDBCursorImpl(idbCursorBackend), key,
+                         primaryKey, value);
 }
 
 void IDBCallbacksProxy::onSuccess(
@@ -97,8 +101,11 @@ void IDBCallbacksProxy::onSuccess(
     const IDBKeyPath& keyPath) {
   m_callbacks->onSuccess(serializedScriptValue, key, keyPath);
 }
-void IDBCallbacksProxy::onSuccessWithContinuation() {
-  m_callbacks->onSuccessWithContinuation();
+
+void IDBCallbacksProxy::onSuccess(PassRefPtr<IDBKey> key,
+                                  PassRefPtr<IDBKey> primaryKey,
+                                  PassRefPtr<SerializedScriptValue> value) {
+  m_callbacks->onSuccess(key, primaryKey, value);
 }
 
 void IDBCallbacksProxy::onSuccessWithPrefetch(

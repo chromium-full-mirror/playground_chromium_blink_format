@@ -65,23 +65,6 @@ IDBCursorBackendImpl::~IDBCursorBackendImpl() {
   m_objectStore.clear();
 }
 
-PassRefPtr<IDBKey> IDBCursorBackendImpl::key() const {
-  IDB_TRACE("IDBCursorBackendImpl::key");
-  return m_cursor->key();
-}
-
-PassRefPtr<IDBKey> IDBCursorBackendImpl::primaryKey() const {
-  IDB_TRACE("IDBCursorBackendImpl::primaryKey");
-  return m_cursor->primaryKey();
-}
-
-PassRefPtr<SerializedScriptValue> IDBCursorBackendImpl::value() const {
-  IDB_TRACE("IDBCursorBackendImpl::value");
-  if (m_cursorType == IndexKeyCursor)
-    return SerializedScriptValue::nullValue();
-  return SerializedScriptValue::createFromWire(m_cursor->value());
-}
-
 void IDBCursorBackendImpl::continueFunction(
     PassRefPtr<IDBKey> prpKey,
     PassRefPtr<IDBCallbacks> prpCallbacks,
@@ -118,7 +101,7 @@ void IDBCursorBackendImpl::advanceInternal(
     return;
   }
 
-  callbacks->onSuccessWithContinuation();
+  callbacks->onSuccess(cursor->key(), cursor->primaryKey(), cursor->value());
 }
 
 void IDBCursorBackendImpl::continueFunctionInternal(
@@ -136,7 +119,7 @@ void IDBCursorBackendImpl::continueFunctionInternal(
     return;
   }
 
-  callbacks->onSuccessWithContinuation();
+  callbacks->onSuccess(cursor->key(), cursor->primaryKey(), cursor->value());
 }
 
 void IDBCursorBackendImpl::deleteFunction(PassRefPtr<IDBCallbacks> prpCallbacks,

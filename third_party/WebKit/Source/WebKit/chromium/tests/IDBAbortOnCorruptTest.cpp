@@ -47,7 +47,10 @@ class MockIDBCallbacks : public IDBCallbacks {
     m_wasErrorCalled = true;
   }
   virtual void onSuccess(PassRefPtr<DOMStringList>) {}
-  virtual void onSuccess(PassRefPtr<IDBCursorBackendInterface>) {}
+  virtual void onSuccess(PassRefPtr<IDBCursorBackendInterface>,
+                         PassRefPtr<IDBKey>,
+                         PassRefPtr<IDBKey>,
+                         PassRefPtr<SerializedScriptValue>) {}
   virtual void onSuccess(PassRefPtr<IDBDatabaseBackendInterface>) {
     EXPECT_TRUE(false);
   }
@@ -57,7 +60,9 @@ class MockIDBCallbacks : public IDBCallbacks {
   virtual void onSuccess(PassRefPtr<SerializedScriptValue>,
                          PassRefPtr<IDBKey>,
                          const IDBKeyPath&) {}
-  virtual void onSuccessWithContinuation() {}
+  virtual void onSuccess(PassRefPtr<IDBKey>,
+                         PassRefPtr<IDBKey>,
+                         PassRefPtr<SerializedScriptValue>){};
   virtual void onSuccessWithPrefetch(
       const Vector<RefPtr<IDBKey>>&,
       const Vector<RefPtr<IDBKey>>&,
