@@ -767,7 +767,11 @@ void RenderFlowThread::computeOverflowStateForRegions(
   // a sum of all regions height).
   // This means that the middle region will be marked as fit (even if it has
   // visual overflow flowing into the next region)
-  if (hasRenderOverflow())
+  if (hasRenderOverflow() &&
+      ((isHorizontalWritingMode() &&
+        visualOverflowRect().maxY() > clientBoxRect().maxY()) ||
+       (!isHorizontalWritingMode() &&
+        visualOverflowRect().maxX() > clientBoxRect().maxX())))
     height = isHorizontalWritingMode() ? visualOverflowRect().maxY()
                                        : visualOverflowRect().maxX();
 
