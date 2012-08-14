@@ -771,6 +771,7 @@ void RenderFlowThread::computeOverflowStateForRegions(
     height = isHorizontalWritingMode() ? visualOverflowRect().maxY()
                                        : visualOverflowRect().maxX();
 
+  RenderRegion* lastReg = lastRegion();
   for (RenderRegionList::iterator iter = m_regionList.begin();
        iter != m_regionList.end(); ++iter) {
     RenderRegion* region = *iter;
@@ -788,7 +789,7 @@ void RenderFlowThread::computeOverflowStateForRegions(
     RenderRegion::RegionState state = RenderRegion::RegionFit;
     if (flowMin <= 0)
       state = RenderRegion::RegionEmpty;
-    if (flowMax > 0)
+    if (flowMax > 0 && region == lastReg)
       state = RenderRegion::RegionOverset;
     region->setRegionState(state);
     // determine whether the NamedFlow object should dispatch a
@@ -804,7 +805,6 @@ void RenderFlowThread::computeOverflowStateForRegions(
   // With the regions overflow state computed we can also set the overset flag
   // for the named flow.
   // If there are no valid regions in the chain, overset is true
-  RenderRegion* lastReg = lastRegion();
   m_overset =
       lastReg ? lastReg->regionState() == RenderRegion::RegionOverset : true;
 }
