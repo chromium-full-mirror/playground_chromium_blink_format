@@ -3768,7 +3768,7 @@ IntSize WebPagePrivate::recomputeVirtualViewportFromViewportArguments() {
       m_viewportArguments, desktopWidth, deviceWidth, deviceHeight,
       m_webSettings->devicePixelRatio(), m_defaultLayoutSize);
 
-  setUserScalable(m_userScalable && result.userScalable);
+  setUserScalable(m_webSettings->isUserScalable() && result.userScalable);
   if (result.initialScale > 0)
     setInitialScale(result.initialScale * result.devicePixelRatio);
   if (result.minimumScale > 0)
