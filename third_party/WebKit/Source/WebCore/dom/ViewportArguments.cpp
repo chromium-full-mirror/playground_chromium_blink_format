@@ -397,7 +397,7 @@ void reportViewportWarning(Document* document,
   if (!replacement2.isNull())
     message.replace("%replacement2", replacement2);
 
-  frame->domWindow()->console()->addMessage(
+  document->domWindow()->console()->addMessage(
       HTMLMessageSource, LogMessageType, viewportErrorMessageLevel(errorCode),
       message, document->url().string(), parserLineNumber(document));
 }

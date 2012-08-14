@@ -256,7 +256,7 @@ bool HTMLFormElement::validateInteractively(Event* event) {
     }
   }
   // Warn about all of unfocusable controls.
-  if (Frame* frame = document()->frame()) {
+  if (document()->frame()) {
     for (unsigned i = 0; i < unhandledInvalidControls.size(); ++i) {
       FormAssociatedElement* unhandledAssociatedElement =
           unhandledInvalidControls[i].get();
@@ -266,7 +266,7 @@ bool HTMLFormElement::validateInteractively(Event* event) {
       String message(
           "An invalid form control with name='%name' is not focusable.");
       message.replace("%name", unhandledAssociatedElement->name());
-      frame->domWindow()->console()->addMessage(
+      document()->domWindow()->console()->addMessage(
           HTMLMessageSource, LogMessageType, ErrorMessageLevel, message,
           document()->url().string());
     }

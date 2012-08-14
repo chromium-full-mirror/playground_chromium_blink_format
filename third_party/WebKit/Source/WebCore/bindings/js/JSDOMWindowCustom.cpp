@@ -107,6 +107,7 @@ static JSValue childFrameGetter(ExecState* exec,
                         ->frame()
                         ->tree()
                         ->scopedChild(propertyNameToAtomicString(propertyName))
+                        ->document()
                         ->domWindow());
 }
 
@@ -116,6 +117,7 @@ static JSValue indexGetter(ExecState* exec, JSValue slotBase, unsigned index) {
                         ->frame()
                         ->tree()
                         ->scopedChild(index)
+                        ->document()
                         ->domWindow());
 }
 

@@ -156,8 +156,9 @@ static unsigned logCanCacheFrameDecision(Frame* frame, int indentLevel) {
     PCLOG("   -Frame is HTTPS, and cache control prohibits caching or storing");
     rejectReasons |= 1 << IsHttpsAndCacheControlled;
   }
-  if (frame->domWindow() &&
-      frame->domWindow()->hasEventListeners(eventNames().unloadEvent)) {
+  if (frame->document()->domWindow() &&
+      frame->document()->domWindow()->hasEventListeners(
+          eventNames().unloadEvent)) {
     PCLOG("   -Frame has an unload event listener");
     rejectReasons |= 1 << HasUnloadListener;
   }
@@ -411,8 +412,8 @@ bool PageCache::canCachePageContainingThisFrame(Frame* frame) {
          (!document->url().protocolIs("https") ||
           (!documentLoader->response().cacheControlContainsNoCache() &&
            !documentLoader->response().cacheControlContainsNoStore())) &&
-         (!frame->domWindow() ||
-          !frame->domWindow()->hasEventListeners(eventNames().unloadEvent))
+         (!document->domWindow() ||
+          !document->domWindow()->hasEventListeners(eventNames().unloadEvent))
 #if ENABLE(SQL_DATABASE)
          && !DatabaseContext::hasOpenDatabases(document)
 #endif

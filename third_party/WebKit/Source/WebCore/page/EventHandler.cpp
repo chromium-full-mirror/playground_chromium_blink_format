@@ -3628,7 +3628,7 @@ bool EventHandler::handleTextInputEvent(const String& text,
     view->resetDeferredRepaintDelay();
 
   RefPtr<TextEvent> event =
-      TextEvent::create(m_frame->domWindow(), text, inputType);
+      TextEvent::create(m_frame->document()->domWindow(), text, inputType);
   event->setUnderlyingEvent(underlyingEvent);
 
   ExceptionCode ec;

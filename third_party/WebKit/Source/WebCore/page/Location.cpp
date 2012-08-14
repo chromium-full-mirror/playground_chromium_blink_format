@@ -244,8 +244,8 @@ void Location::replace(const String& url,
     return;
   // Note: We call DOMWindow::setLocation directly here because replace() always
   // operates on the current frame.
-  m_frame->domWindow()->setLocation(url, activeWindow, firstWindow,
-                                    LockHistoryAndBackForwardList);
+  m_frame->document()->domWindow()->setLocation(url, activeWindow, firstWindow,
+                                                LockHistoryAndBackForwardList);
 }
 
 void Location::reload(DOMWindow* activeWindow) {
@@ -255,7 +255,7 @@ void Location::reload(DOMWindow* activeWindow) {
   // We allow one page to change the location of another. Why block attempts to
   // reload?
   // Other location operations simply block use of JavaScript URLs cross origin.
-  DOMWindow* targetWindow = m_frame->domWindow();
+  DOMWindow* targetWindow = m_frame->document()->domWindow();
   if (!activeWindow->securityOrigin()->canAccess(
           targetWindow->securityOrigin())) {
     targetWindow->printErrorMessage(
@@ -277,7 +277,7 @@ void Location::setLocation(const String& url,
       String(), activeWindow->document());
   if (!frame)
     return;
-  frame->domWindow()->setLocation(url, activeWindow, firstWindow);
+  frame->document()->domWindow()->setLocation(url, activeWindow, firstWindow);
 }
 
 }  // namespace WebCore

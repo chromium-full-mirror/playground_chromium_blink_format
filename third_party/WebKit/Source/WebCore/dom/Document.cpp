@@ -407,7 +407,7 @@ static void printNavigationErrorMessage(Frame* frame, const KURL& activeURL) {
 
   // FIXME: should we print to the console of the document performing the
   // navigation instead?
-  frame->domWindow()->printErrorMessage(message);
+  frame->document()->domWindow()->printErrorMessage(message);
 }
 
 static HashSet<Document*>* documentsThatNeedStyleRecalc = 0;

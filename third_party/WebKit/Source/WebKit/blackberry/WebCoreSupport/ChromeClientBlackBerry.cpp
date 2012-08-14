@@ -79,11 +79,8 @@ using BlackBerry::Platform::Graphics::Window;
 
 namespace WebCore {
 
-static CString frameOrigin(Frame* frame) {
-  DOMWindow* window = frame->domWindow();
-  SecurityOrigin* origin = window->securityOrigin();
-  CString latinOrigin = origin->toString().latin1();
-  return latinOrigin;
+static CString toOriginString(Frame* frame) {
+  return frame->document()->securityOrigin()->toString().latin1();
 }
 
 ChromeClientBlackBerry::ChromeClientBlackBerry(WebPagePrivate* pagePrivate)
@@ -116,7 +113,7 @@ void ChromeClientBlackBerry::runJavaScriptAlert(Frame* frame,
 #endif
 
   TimerBase::fireTimersInNestedEventLoop();
-  CString latinOrigin = frameOrigin(frame);
+  CString latinOrigin = toOriginString(frame);
   m_webPagePrivate->m_client->runJavaScriptAlert(
       message.characters(), message.length(), latinOrigin.data(),
       latinOrigin.length());
@@ -130,7 +127,7 @@ bool ChromeClientBlackBerry::runJavaScriptConfirm(Frame* frame,
 #endif
 
   TimerBase::fireTimersInNestedEventLoop();
-  CString latinOrigin = frameOrigin(frame);
+  CString latinOrigin = toOriginString(frame);
   return m_webPagePrivate->m_client->runJavaScriptConfirm(
       message.characters(), message.length(), latinOrigin.data(),
       latinOrigin.length());
@@ -149,7 +146,7 @@ bool ChromeClientBlackBerry::runJavaScriptPrompt(Frame* frame,
 #endif
 
   TimerBase::fireTimersInNestedEventLoop();
-  CString latinOrigin = frameOrigin(frame);
+  CString latinOrigin = toOriginString(frame);
   WebString clientResult;
   if (m_webPagePrivate->m_client->runJavaScriptPrompt(
           message.characters(), message.length(), defaultValue.characters(),
@@ -382,7 +379,7 @@ bool ChromeClientBlackBerry::runBeforeUnloadConfirmPanel(const String& message,
 #endif
 
   TimerBase::fireTimersInNestedEventLoop();
-  CString latinOrigin = frameOrigin(frame);
+  CString latinOrigin = toOriginString(frame);
   return m_webPagePrivate->m_client->runBeforeUnloadConfirmPanel(
       message.characters(), message.length(), latinOrigin.data(),
       latinOrigin.length());
@@ -778,7 +775,7 @@ void ChromeClientBlackBerry::fullScreenRendererChanged(
 #if ENABLE(WEBGL)
 void ChromeClientBlackBerry::requestWebGLPermission(Frame* frame) {
   if (frame) {
-    CString latinOrigin = frameOrigin(frame);
+    CString latinOrigin = toOriginString(frame);
     m_webPagePrivate->m_client->requestWebGLPermission(latinOrigin.data());
   }
 }

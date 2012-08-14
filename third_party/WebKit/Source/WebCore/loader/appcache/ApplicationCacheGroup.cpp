@@ -516,7 +516,7 @@ void ApplicationCacheGroup::abort(Frame* frame) {
   if (m_completionType != None)
     return;
 
-  frame->domWindow()->console()->addMessage(
+  frame->document()->domWindow()->console()->addMessage(
       OtherMessageSource, LogMessageType, TipMessageLevel,
       "Application Cache download process was aborted.");
   cacheUpdateFailed();
@@ -631,7 +631,7 @@ void ApplicationCacheGroup::didReceiveResponse(
       response.url() != m_currentHandle->firstRequest().url()) {
     if ((type & ApplicationCacheResource::Explicit) ||
         (type & ApplicationCacheResource::Fallback)) {
-      m_frame->domWindow()->console()->addMessage(
+      m_frame->document()->domWindow()->console()->addMessage(
           OtherMessageSource, LogMessageType, ErrorMessageLevel,
           "Application Cache update failed, because " +
               m_currentHandle->firstRequest().url().string() +
@@ -725,7 +725,7 @@ void ApplicationCacheGroup::didFinishLoading(ResourceHandle* handle,
   if (m_originQuotaExceededPreviously &&
       m_availableSpaceInQuota < m_cacheBeingUpdated->estimatedSizeInStorage()) {
     m_currentResource = 0;
-    m_frame->domWindow()->console()->addMessage(
+    m_frame->document()->domWindow()->console()->addMessage(
         OtherMessageSource, LogMessageType, ErrorMessageLevel,
         "Application Cache update failed, because size quota was exceeded.");
     cacheUpdateFailed();
@@ -766,7 +766,7 @@ void ApplicationCacheGroup::didFail(ResourceHandle* handle,
 
   if ((type & ApplicationCacheResource::Explicit) ||
       (type & ApplicationCacheResource::Fallback)) {
-    m_frame->domWindow()->console()->addMessage(
+    m_frame->document()->domWindow()->console()->addMessage(
         OtherMessageSource, LogMessageType, ErrorMessageLevel,
         "Application Cache update failed, because " + url.string() +
             " could not be fetched.");
@@ -803,7 +803,7 @@ void ApplicationCacheGroup::didReceiveManifestResponse(
     return;
 
   if (response.httpStatusCode() / 100 != 2) {
-    m_frame->domWindow()->console()->addMessage(
+    m_frame->document()->domWindow()->console()->addMessage(
         OtherMessageSource, LogMessageType, ErrorMessageLevel,
         "Application Cache manifest could not be fetched.");
     cacheUpdateFailed();
@@ -811,7 +811,7 @@ void ApplicationCacheGroup::didReceiveManifestResponse(
   }
 
   if (response.url() != m_manifestHandle->firstRequest().url()) {
-    m_frame->domWindow()->console()->addMessage(
+    m_frame->document()->domWindow()->console()->addMessage(
         OtherMessageSource, LogMessageType, ErrorMessageLevel,
         "Application Cache manifest could not be fetched, because a "
         "redirection was attempted.");
@@ -836,7 +836,7 @@ void ApplicationCacheGroup::didFinishLoadingManifest() {
   if (!isUpgradeAttempt && !m_manifestResource) {
     // The server returned 304 Not Modified even though we didn't send a
     // conditional request.
-    m_frame->domWindow()->console()->addMessage(
+    m_frame->document()->domWindow()->console()->addMessage(
         OtherMessageSource, LogMessageType, ErrorMessageLevel,
         "Application Cache manifest could not be fetched because of an "
         "unexpected 304 Not Modified server response.");
@@ -871,7 +871,7 @@ void ApplicationCacheGroup::didFinishLoadingManifest() {
                      m_manifestResource->data()->size(), manifest)) {
     // At the time of this writing, lack of "CACHE MANIFEST" signature is the
     // only reason for parseManifest to fail.
-    m_frame->domWindow()->console()->addMessage(
+    m_frame->document()->domWindow()->console()->addMessage(
         OtherMessageSource, LogMessageType, ErrorMessageLevel,
         "Application Cache manifest could not be parsed. Does it start with "
         "CACHE MANIFEST?");
@@ -1096,7 +1096,7 @@ void ApplicationCacheGroup::checkIfLoadIsComplete() {
           // handling
           // after recording this state.
           m_originQuotaExceededPreviously = true;
-          m_frame->domWindow()->console()->addMessage(
+          m_frame->document()->domWindow()->console()->addMessage(
               OtherMessageSource, LogMessageType, ErrorMessageLevel,
               "Application Cache update failed, because size quota was "
               "exceeded.");

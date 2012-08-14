@@ -82,7 +82,7 @@ void XSLTMessageHandler::handleMessage(QtMsgType type,
       break;
   }
 
-  Console* console = m_document->frame()->domWindow()->console();
+  Console* console = m_document->domWindow()->console();
   console->addMessage(XMLMessageSource, LogMessageType, level, description,
                       sourceLocation.uri().toString(), sourceLocation.line());
 }

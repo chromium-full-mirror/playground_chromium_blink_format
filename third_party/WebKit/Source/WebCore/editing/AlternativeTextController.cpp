@@ -847,7 +847,7 @@ bool AlternativeTextController::insertDictatedText(
     view->resetDeferredRepaintDelay();
 
   RefPtr<TextEvent> event = TextEvent::createForDictation(
-      m_frame->domWindow(), text, dictationAlternatives);
+      m_frame->document()->domWindow(), text, dictationAlternatives);
   event->setUnderlyingEvent(triggeringEvent);
 
   ExceptionCode ec;

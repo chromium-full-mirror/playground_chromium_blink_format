@@ -424,7 +424,7 @@ void MainResourceLoader::didReceiveResponse(const ResourceResponse& r) {
       DEFINE_STATIC_LOCAL(String, consoleMessage,
                           ("Refused to display document because display "
                            "forbidden by X-Frame-Options.\n"));
-      m_frame->domWindow()->console()->addMessage(
+      m_frame->document()->domWindow()->console()->addMessage(
           JSMessageSource, LogMessageType, ErrorMessageLevel, consoleMessage);
 
       cancel();

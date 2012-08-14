@@ -101,7 +101,7 @@ V8IsolatedContext::V8IsolatedContext(V8Proxy* proxy,
 
   // FIXME: This will go away once we have a windowShell for the isolated world.
   proxy->windowShell()->installDOMWindow(m_context->get(),
-                                         m_frame->domWindow());
+                                         m_frame->document()->domWindow());
 
   // Using the default security token means that the canAccess is always
   // called, which is slow.

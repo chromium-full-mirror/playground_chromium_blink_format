@@ -718,7 +718,7 @@ void CachedResourceLoader::printAccessDeniedMessage(const KURL& url) const {
               ". Domains, protocols and ports must match.\n";
 
   // FIXME: provide line number and source URL.
-  frame()->domWindow()->console()->addMessage(
+  frame()->document()->domWindow()->console()->addMessage(
       OtherMessageSource, LogMessageType, ErrorMessageLevel, message);
 }
 

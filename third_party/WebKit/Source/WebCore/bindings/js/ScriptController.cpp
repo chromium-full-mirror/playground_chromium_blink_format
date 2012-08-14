@@ -113,7 +113,8 @@ JSDOMWindowShell* ScriptController::createWindowShell(DOMWrapperWorld* world) {
       JSDOMWindowShell::createStructure(*world->globalData(), jsNull());
   Strong<JSDOMWindowShell> windowShell(
       *world->globalData(),
-      JSDOMWindowShell::create(m_frame->domWindow(), structure, world));
+      JSDOMWindowShell::create(m_frame->document()->domWindow(), structure,
+                               world));
   Strong<JSDOMWindowShell> windowShell2(windowShell);
   m_windowShells.add(world, windowShell);
   world->didCreateWindowShell(this);

@@ -28,6 +28,7 @@
 #include "DOMWindowProperty.h"
 
 #include "DOMWindow.h"
+#include "Document.h"
 #include "Frame.h"
 
 namespace WebCore {
@@ -39,7 +40,7 @@ DOMWindowProperty::DOMWindowProperty(Frame* frame)
   // See fast/dom/navigator-detached-no-crash.html for the recipe.
   // We should fix that.  <rdar://problem/11567132>
   if (m_frame) {
-    m_associatedDOMWindow = m_frame->domWindow();
+    m_associatedDOMWindow = m_frame->document()->domWindow();
     m_associatedDOMWindow->registerProperty(this);
   }
 }
@@ -69,7 +70,7 @@ void DOMWindowProperty::reconnectFrameFromPageCache(Frame* frame) {
   // have an associated DOMWindow.
   ASSERT(frame);
   ASSERT(!m_frame);
-  ASSERT(frame->domWindow() == m_associatedDOMWindow);
+  ASSERT(frame->document()->domWindow() == m_associatedDOMWindow);
 
   m_frame = frame;
 }

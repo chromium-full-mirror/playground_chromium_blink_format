@@ -5897,13 +5897,14 @@ void WebGLRenderingContext::printGLErrorToConsole(const String& message) {
 void WebGLRenderingContext::printWarningToConsole(const String& message) {
   if (!canvas())
     return;
+  // FIXME: This giant cascade of null checks seems a bit paranoid.
   Document* document = canvas()->document();
   if (!document)
     return;
   Frame* frame = document->frame();
   if (!frame)
     return;
-  DOMWindow* window = frame->domWindow();
+  DOMWindow* window = document->domWindow();
   if (!window)
     return;
   Console* console = window->console();

@@ -131,7 +131,7 @@ void StorageAreaProxy::dispatchLocalStorageEvent(
        ++it) {
     for (Frame* frame = (*it)->mainFrame(); frame;
          frame = frame->tree()->traverseNext()) {
-      Storage* storage = frame->domWindow()->optionalLocalStorage();
+      Storage* storage = frame->document()->domWindow()->optionalLocalStorage();
       if (storage &&
           frame->document()->securityOrigin()->equal(securityOrigin) &&
           !isEventSource(storage, sourceAreaInstance))
@@ -175,7 +175,7 @@ void StorageAreaProxy::dispatchSessionStorageEvent(
 
   for (Frame* frame = page->mainFrame(); frame;
        frame = frame->tree()->traverseNext()) {
-    Storage* storage = frame->domWindow()->optionalSessionStorage();
+    Storage* storage = frame->document()->domWindow()->optionalSessionStorage();
     if (storage && frame->document()->securityOrigin()->equal(securityOrigin) &&
         !isEventSource(storage, sourceAreaInstance))
       frame->document()->enqueueWindowEvent(

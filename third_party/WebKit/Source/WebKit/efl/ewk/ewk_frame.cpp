@@ -807,8 +807,7 @@ void ewk_frame_intent_deliver(const Evas_Object* ewkFrame,
       (*channels)[i] = origChannels->at(i).release();
   }
   OwnPtr<WebCore::MessagePortArray> ports = WebCore::MessagePort::entanglePorts(
-      *(smartData->frame->domWindow()->scriptExecutionContext()),
-      channels.release());
+      *(smartData->frame->document()), channels.release());
 
   OwnPtr<WebCore::DeliveredIntentClient> dummyClient;
   RefPtr<WebCore::DeliveredIntent> deliveredIntent =
@@ -816,7 +815,7 @@ void ewk_frame_intent_deliver(const Evas_Object* ewkFrame,
           smartData->frame, dummyClient.release(), intent->action(),
           intent->type(), intent->data(), ports.release(), intent->extras());
 
-  WebCore::DOMWindowIntents::from(smartData->frame->domWindow())
+  WebCore::DOMWindowIntents::from(smartData->frame->document()->domWindow())
       ->deliver(deliveredIntent.release());
 #endif
 }
