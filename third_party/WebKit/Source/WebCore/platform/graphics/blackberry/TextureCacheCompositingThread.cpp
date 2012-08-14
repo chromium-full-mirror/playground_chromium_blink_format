@@ -192,10 +192,10 @@ PassRefPtr<Texture> TextureCacheCompositingThread::textureForTiledContents(
     const TileIndex& index,
     bool isOpaque) {
   HashMap<ContentsKey, TextureMap>::iterator it =
-      m_cache.add(key(contents), TextureMap()).first;
+      m_cache.add(key(contents), TextureMap()).iterator;
   TextureMap& map = (*it).second;
 
-  TextureMap::iterator jt = map.add(index, RefPtr<Texture>()).first;
+  TextureMap::iterator jt = map.add(index, RefPtr<Texture>()).iterator;
   RefPtr<Texture> texture = (*jt).second;
   if (!texture) {
     texture = createTexture();
