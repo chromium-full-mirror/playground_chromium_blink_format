@@ -89,11 +89,11 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   static const Scale ScalePtr = TimesFour;
 
   void add32(RegisterID src, RegisterID dest) {
-    m_assembler.adds_r(dest, dest, src);
+    m_assembler.adds(dest, dest, src);
   }
 
   void add32(RegisterID op1, RegisterID op2, RegisterID dest) {
-    m_assembler.adds_r(dest, op1, op2);
+    m_assembler.adds(dest, op1, op2);
   }
 
   void add32(TrustedImm32 imm, Address address) {
@@ -103,13 +103,13 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void add32(TrustedImm32 imm, RegisterID dest) {
-    m_assembler.adds_r(dest, dest,
-                       m_assembler.getImm(imm.m_value, ARMRegisters::S0));
+    m_assembler.adds(dest, dest,
+                     m_assembler.getImm(imm.m_value, ARMRegisters::S0));
   }
 
   void add32(AbsoluteAddress src, RegisterID dest) {
     move(TrustedImmPtr(src.m_ptr), ARMRegisters::S1);
-    m_assembler.dtr_u(ARMAssembler::LoadUint32, ARMRegisters::S1,
+    m_assembler.dtrUp(ARMAssembler::LoadUint32, ARMRegisters::S1,
                       ARMRegisters::S1, 0);
     add32(ARMRegisters::S1, dest);
   }
@@ -120,32 +120,32 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void add32(RegisterID src, TrustedImm32 imm, RegisterID dest) {
-    m_assembler.adds_r(dest, src,
-                       m_assembler.getImm(imm.m_value, ARMRegisters::S0));
+    m_assembler.adds(dest, src,
+                     m_assembler.getImm(imm.m_value, ARMRegisters::S0));
   }
 
   void and32(RegisterID src, RegisterID dest) {
-    m_assembler.ands_r(dest, dest, src);
+    m_assembler.bitAnds(dest, dest, src);
   }
 
   void and32(RegisterID op1, RegisterID op2, RegisterID dest) {
-    m_assembler.ands_r(dest, op1, op2);
+    m_assembler.bitAnds(dest, op1, op2);
   }
 
   void and32(TrustedImm32 imm, RegisterID dest) {
     ARMWord w = m_assembler.getImm(imm.m_value, ARMRegisters::S0, true);
     if (w & ARMAssembler::Op2InvertedImmediate)
-      m_assembler.bics_r(dest, dest, w & ~ARMAssembler::Op2InvertedImmediate);
+      m_assembler.bics(dest, dest, w & ~ARMAssembler::Op2InvertedImmediate);
     else
-      m_assembler.ands_r(dest, dest, w);
+      m_assembler.bitAnds(dest, dest, w);
   }
 
   void and32(TrustedImm32 imm, RegisterID src, RegisterID dest) {
     ARMWord w = m_assembler.getImm(imm.m_value, ARMRegisters::S0, true);
     if (w & ARMAssembler::Op2InvertedImmediate)
-      m_assembler.bics_r(dest, src, w & ~ARMAssembler::Op2InvertedImmediate);
+      m_assembler.bics(dest, src, w & ~ARMAssembler::Op2InvertedImmediate);
     else
-      m_assembler.ands_r(dest, src, w);
+      m_assembler.bitAnds(dest, src, w);
   }
 
   void lshift32(RegisterID shiftAmount, RegisterID dest) {
@@ -154,17 +154,17 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   void lshift32(RegisterID src, RegisterID shiftAmount, RegisterID dest) {
     ARMWord w = ARMAssembler::getOp2Byte(0x1f);
-    m_assembler.and_r(ARMRegisters::S0, shiftAmount, w);
+    m_assembler.bitAnd(ARMRegisters::S0, shiftAmount, w);
 
-    m_assembler.movs_r(dest, m_assembler.lsl_r(src, ARMRegisters::S0));
+    m_assembler.movs(dest, m_assembler.lslRegister(src, ARMRegisters::S0));
   }
 
   void lshift32(TrustedImm32 imm, RegisterID dest) {
-    m_assembler.movs_r(dest, m_assembler.lsl(dest, imm.m_value & 0x1f));
+    m_assembler.movs(dest, m_assembler.lsl(dest, imm.m_value & 0x1f));
   }
 
   void lshift32(RegisterID src, TrustedImm32 imm, RegisterID dest) {
-    m_assembler.movs_r(dest, m_assembler.lsl(src, imm.m_value & 0x1f));
+    m_assembler.movs(dest, m_assembler.lsl(src, imm.m_value & 0x1f));
   }
 
   void mul32(RegisterID op1, RegisterID op2, RegisterID dest) {
@@ -179,14 +179,14 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
         op2 = tmp;
       }
     }
-    m_assembler.muls_r(dest, op1, op2);
+    m_assembler.muls(dest, op1, op2);
   }
 
   void mul32(RegisterID src, RegisterID dest) { mul32(src, dest, dest); }
 
   void mul32(TrustedImm32 imm, RegisterID src, RegisterID dest) {
     move(imm, ARMRegisters::S0);
-    m_assembler.muls_r(dest, src, ARMRegisters::S0);
+    m_assembler.muls(dest, src, ARMRegisters::S0);
   }
 
   void neg32(RegisterID srcDest) {
@@ -194,21 +194,21 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void or32(RegisterID src, RegisterID dest) {
-    m_assembler.orrs_r(dest, dest, src);
+    m_assembler.orrs(dest, dest, src);
   }
 
   void or32(TrustedImm32 imm, RegisterID dest) {
-    m_assembler.orrs_r(dest, dest,
-                       m_assembler.getImm(imm.m_value, ARMRegisters::S0));
+    m_assembler.orrs(dest, dest,
+                     m_assembler.getImm(imm.m_value, ARMRegisters::S0));
   }
 
   void or32(TrustedImm32 imm, RegisterID src, RegisterID dest) {
-    m_assembler.orrs_r(dest, src,
-                       m_assembler.getImm(imm.m_value, ARMRegisters::S0));
+    m_assembler.orrs(dest, src,
+                     m_assembler.getImm(imm.m_value, ARMRegisters::S0));
   }
 
   void or32(RegisterID op1, RegisterID op2, RegisterID dest) {
-    m_assembler.orrs_r(dest, op1, op2);
+    m_assembler.orrs(dest, op1, op2);
   }
 
   void rshift32(RegisterID shiftAmount, RegisterID dest) {
@@ -217,9 +217,9 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   void rshift32(RegisterID src, RegisterID shiftAmount, RegisterID dest) {
     ARMWord w = ARMAssembler::getOp2Byte(0x1f);
-    m_assembler.and_r(ARMRegisters::S0, shiftAmount, w);
+    m_assembler.bitAnd(ARMRegisters::S0, shiftAmount, w);
 
-    m_assembler.movs_r(dest, m_assembler.asr_r(src, ARMRegisters::S0));
+    m_assembler.movs(dest, m_assembler.asrRegister(src, ARMRegisters::S0));
   }
 
   void rshift32(TrustedImm32 imm, RegisterID dest) {
@@ -227,7 +227,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void rshift32(RegisterID src, TrustedImm32 imm, RegisterID dest) {
-    m_assembler.movs_r(dest, m_assembler.asr(src, imm.m_value & 0x1f));
+    m_assembler.movs(dest, m_assembler.asr(src, imm.m_value & 0x1f));
   }
 
   void urshift32(RegisterID shiftAmount, RegisterID dest) {
@@ -236,26 +236,26 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   void urshift32(RegisterID src, RegisterID shiftAmount, RegisterID dest) {
     ARMWord w = ARMAssembler::getOp2Byte(0x1f);
-    m_assembler.and_r(ARMRegisters::S0, shiftAmount, w);
+    m_assembler.bitAnd(ARMRegisters::S0, shiftAmount, w);
 
-    m_assembler.movs_r(dest, m_assembler.lsr_r(src, ARMRegisters::S0));
+    m_assembler.movs(dest, m_assembler.lsrRegister(src, ARMRegisters::S0));
   }
 
   void urshift32(TrustedImm32 imm, RegisterID dest) {
-    m_assembler.movs_r(dest, m_assembler.lsr(dest, imm.m_value & 0x1f));
+    m_assembler.movs(dest, m_assembler.lsr(dest, imm.m_value & 0x1f));
   }
 
   void urshift32(RegisterID src, TrustedImm32 imm, RegisterID dest) {
-    m_assembler.movs_r(dest, m_assembler.lsr(src, imm.m_value & 0x1f));
+    m_assembler.movs(dest, m_assembler.lsr(src, imm.m_value & 0x1f));
   }
 
   void sub32(RegisterID src, RegisterID dest) {
-    m_assembler.subs_r(dest, dest, src);
+    m_assembler.subs(dest, dest, src);
   }
 
   void sub32(TrustedImm32 imm, RegisterID dest) {
-    m_assembler.subs_r(dest, dest,
-                       m_assembler.getImm(imm.m_value, ARMRegisters::S0));
+    m_assembler.subs(dest, dest,
+                     m_assembler.getImm(imm.m_value, ARMRegisters::S0));
   }
 
   void sub32(TrustedImm32 imm, Address address) {
@@ -270,8 +270,8 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void sub32(RegisterID src, TrustedImm32 imm, RegisterID dest) {
-    m_assembler.subs_r(dest, src,
-                       m_assembler.getImm(imm.m_value, ARMRegisters::S0));
+    m_assembler.subs(dest, src,
+                     m_assembler.getImm(imm.m_value, ARMRegisters::S0));
   }
 
   void xor32(RegisterID src, RegisterID dest) {
@@ -284,7 +284,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   void xor32(TrustedImm32 imm, RegisterID dest) {
     if (imm.m_value == -1)
-      m_assembler.mvns_r(dest, dest);
+      m_assembler.mvns(dest, dest);
     else
       m_assembler.eors_r(dest, dest,
                          m_assembler.getImm(imm.m_value, ARMRegisters::S0));
@@ -292,7 +292,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   void xor32(TrustedImm32 imm, RegisterID src, RegisterID dest) {
     if (imm.m_value == -1)
-      m_assembler.mvns_r(dest, src);
+      m_assembler.mvns(dest, src);
     else
       m_assembler.eors_r(dest, src,
                          m_assembler.getImm(imm.m_value, ARMRegisters::S0));
@@ -300,7 +300,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   void countLeadingZeros32(RegisterID src, RegisterID dest) {
 #if WTF_ARM_ARCH_AT_LEAST(5)
-    m_assembler.clz_r(dest, src);
+    m_assembler.clz(dest, src);
 #else
     UNUSED_PARAM(src);
     UNUSED_PARAM(dest);
@@ -368,16 +368,16 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   ConvertibleLoadLabel convertibleLoadPtr(Address address, RegisterID dest) {
     ConvertibleLoadLabel result(this);
     ASSERT(address.offset >= 0 && address.offset <= 255);
-    m_assembler.dtr_u(ARMAssembler::LoadUint32, dest, address.base,
+    m_assembler.dtrUp(ARMAssembler::LoadUint32, dest, address.base,
                       address.offset);
     return result;
   }
 
   DataLabel32 load32WithAddressOffsetPatch(Address address, RegisterID dest) {
     DataLabel32 dataLabel(this);
-    m_assembler.ldr_un_imm(ARMRegisters::S0, 0);
-    m_assembler.dtr_ur(ARMAssembler::LoadUint32, dest, address.base,
-                       ARMRegisters::S0);
+    m_assembler.ldrUniqueImmediate(ARMRegisters::S0, 0);
+    m_assembler.dtrUpRegister(ARMAssembler::LoadUint32, dest, address.base,
+                              ARMRegisters::S0);
     return dataLabel;
   }
 
@@ -390,19 +390,19 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     DataLabelCompact dataLabel(this);
     ASSERT(isCompactPtrAlignedAddressOffset(address.offset));
     if (address.offset >= 0)
-      m_assembler.dtr_u(ARMAssembler::LoadUint32, dest, address.base,
+      m_assembler.dtrUp(ARMAssembler::LoadUint32, dest, address.base,
                         address.offset);
     else
-      m_assembler.dtr_d(ARMAssembler::LoadUint32, dest, address.base,
-                        address.offset);
+      m_assembler.dtrDown(ARMAssembler::LoadUint32, dest, address.base,
+                          address.offset);
     return dataLabel;
   }
 
   DataLabel32 store32WithAddressOffsetPatch(RegisterID src, Address address) {
     DataLabel32 dataLabel(this);
-    m_assembler.ldr_un_imm(ARMRegisters::S0, 0);
-    m_assembler.dtr_ur(ARMAssembler::StoreUint32, src, address.base,
-                       ARMRegisters::S0);
+    m_assembler.ldrUniqueImmediate(ARMRegisters::S0, 0);
+    m_assembler.dtrUpRegister(ARMAssembler::StoreUint32, src, address.base,
+                              ARMRegisters::S0);
     return dataLabel;
   }
 
@@ -442,22 +442,22 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void store32(RegisterID src, void* address) {
-    m_assembler.ldr_un_imm(ARMRegisters::S0,
-                           reinterpret_cast<ARMWord>(address));
-    m_assembler.dtr_u(ARMAssembler::StoreUint32, src, ARMRegisters::S0, 0);
+    m_assembler.ldrUniqueImmediate(ARMRegisters::S0,
+                                   reinterpret_cast<ARMWord>(address));
+    m_assembler.dtrUp(ARMAssembler::StoreUint32, src, ARMRegisters::S0, 0);
   }
 
   void store32(TrustedImm32 imm, void* address) {
-    m_assembler.ldr_un_imm(ARMRegisters::S0,
-                           reinterpret_cast<ARMWord>(address));
+    m_assembler.ldrUniqueImmediate(ARMRegisters::S0,
+                                   reinterpret_cast<ARMWord>(address));
     m_assembler.moveImm(imm.m_value, ARMRegisters::S1);
-    m_assembler.dtr_u(ARMAssembler::StoreUint32, ARMRegisters::S1,
+    m_assembler.dtrUp(ARMAssembler::StoreUint32, ARMRegisters::S1,
                       ARMRegisters::S0, 0);
   }
 
-  void pop(RegisterID dest) { m_assembler.pop_r(dest); }
+  void pop(RegisterID dest) { m_assembler.pop(dest); }
 
-  void push(RegisterID src) { m_assembler.push_r(src); }
+  void push(RegisterID src) { m_assembler.push(src); }
 
   void push(Address address) {
     load32(address, ARMRegisters::S1);
@@ -475,7 +475,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   void move(RegisterID src, RegisterID dest) {
     if (src != dest)
-      m_assembler.mov_r(dest, src);
+      m_assembler.mov(dest, src);
   }
 
   void move(TrustedImmPtr imm, RegisterID dest) {
@@ -483,9 +483,9 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void swap(RegisterID reg1, RegisterID reg2) {
-    m_assembler.mov_r(ARMRegisters::S0, reg1);
-    m_assembler.mov_r(reg1, reg2);
-    m_assembler.mov_r(reg2, ARMRegisters::S0);
+    m_assembler.mov(ARMRegisters::S0, reg1);
+    m_assembler.mov(reg1, reg2);
+    m_assembler.mov(reg2, ARMRegisters::S0);
   }
 
   void signExtend32ToPtr(RegisterID src, RegisterID dest) {
@@ -513,7 +513,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
                 RegisterID left,
                 RegisterID right,
                 int useConstantPool = 0) {
-    m_assembler.cmp_r(left, right);
+    m_assembler.cmp(left, right);
     return Jump(m_assembler.jmp(ARMCondition(cond), useConstantPool));
   }
 
@@ -525,10 +525,10 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
                       ? ARMAssembler::InvalidImmediate
                       : m_assembler.getOp2(-right.m_value);
     if (tmp != ARMAssembler::InvalidImmediate)
-      m_assembler.cmn_r(left, tmp);
+      m_assembler.cmn(left, tmp);
     else
-      m_assembler.cmp_r(left,
-                        m_assembler.getImm(right.m_value, ARMRegisters::S0));
+      m_assembler.cmp(left,
+                      m_assembler.getImm(right.m_value, ARMRegisters::S0));
     return Jump(m_assembler.jmp(ARMCondition(cond), useConstantPool));
   }
 
@@ -576,7 +576,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   Jump branchTest32(ResultCondition cond, RegisterID reg, RegisterID mask) {
     ASSERT((cond == Zero) || (cond == NonZero));
-    m_assembler.tst_r(reg, mask);
+    m_assembler.tst(reg, mask);
     return Jump(m_assembler.jmp(ARMCondition(cond)));
   }
 
@@ -586,10 +586,10 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     ASSERT((cond == Zero) || (cond == NonZero));
     ARMWord w = m_assembler.getImm(mask.m_value, ARMRegisters::S0, true);
     if (w & ARMAssembler::Op2InvertedImmediate)
-      m_assembler.bics_r(ARMRegisters::S0, reg,
-                         w & ~ARMAssembler::Op2InvertedImmediate);
+      m_assembler.bics(ARMRegisters::S0, reg,
+                       w & ~ARMAssembler::Op2InvertedImmediate);
     else
-      m_assembler.tst_r(reg, w);
+      m_assembler.tst(reg, w);
     return Jump(m_assembler.jmp(ARMCondition(cond)));
   }
 
@@ -673,8 +673,8 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
         op2 = tmp;
       }
     }
-    m_assembler.mull_r(ARMRegisters::S1, dest, op1, op2);
-    m_assembler.cmp_r(ARMRegisters::S1, m_assembler.asr(dest, 31));
+    m_assembler.mull(ARMRegisters::S1, dest, op1, op2);
+    m_assembler.cmp(ARMRegisters::S1, m_assembler.asr(dest, 31));
   }
 
   Jump branchMul32(ResultCondition cond,
@@ -740,7 +740,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
                    RegisterID dest) {
     ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
            (cond == NonZero));
-    m_assembler.subs_r(dest, op1, op2);
+    m_assembler.subs(dest, op1, op2);
     return Jump(m_assembler.jmp(ARMCondition(cond)));
   }
 
@@ -776,19 +776,18 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
                  RegisterID left,
                  RegisterID right,
                  RegisterID dest) {
-    m_assembler.cmp_r(left, right);
-    m_assembler.mov_r(dest, ARMAssembler::getOp2Byte(0));
-    m_assembler.mov_r(dest, ARMAssembler::getOp2Byte(1), ARMCondition(cond));
+    m_assembler.cmp(left, right);
+    m_assembler.mov(dest, ARMAssembler::getOp2Byte(0));
+    m_assembler.mov(dest, ARMAssembler::getOp2Byte(1), ARMCondition(cond));
   }
 
   void compare32(RelationalCondition cond,
                  RegisterID left,
                  TrustedImm32 right,
                  RegisterID dest) {
-    m_assembler.cmp_r(left,
-                      m_assembler.getImm(right.m_value, ARMRegisters::S0));
-    m_assembler.mov_r(dest, ARMAssembler::getOp2Byte(0));
-    m_assembler.mov_r(dest, ARMAssembler::getOp2Byte(1), ARMCondition(cond));
+    m_assembler.cmp(left, m_assembler.getImm(right.m_value, ARMRegisters::S0));
+    m_assembler.mov(dest, ARMAssembler::getOp2Byte(0));
+    m_assembler.mov(dest, ARMAssembler::getOp2Byte(1), ARMCondition(cond));
   }
 
   void compare8(RelationalCondition cond,
@@ -804,12 +803,11 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
               TrustedImm32 mask,
               RegisterID dest) {
     if (mask.m_value == -1)
-      m_assembler.cmp_r(0, reg);
+      m_assembler.cmp(0, reg);
     else
-      m_assembler.tst_r(reg,
-                        m_assembler.getImm(mask.m_value, ARMRegisters::S0));
-    m_assembler.mov_r(dest, ARMAssembler::getOp2Byte(0));
-    m_assembler.mov_r(dest, ARMAssembler::getOp2Byte(1), ARMCondition(cond));
+      m_assembler.tst(reg, m_assembler.getImm(mask.m_value, ARMRegisters::S0));
+    m_assembler.mov(dest, ARMAssembler::getOp2Byte(0));
+    m_assembler.mov(dest, ARMAssembler::getOp2Byte(1), ARMCondition(cond));
   }
 
   void test32(ResultCondition cond,
@@ -829,38 +827,38 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void add32(TrustedImm32 imm, RegisterID src, RegisterID dest) {
-    m_assembler.add_r(dest, src,
-                      m_assembler.getImm(imm.m_value, ARMRegisters::S0));
+    m_assembler.add(dest, src,
+                    m_assembler.getImm(imm.m_value, ARMRegisters::S0));
   }
 
   void add32(TrustedImm32 imm, AbsoluteAddress address) {
-    m_assembler.ldr_un_imm(ARMRegisters::S1,
-                           reinterpret_cast<ARMWord>(address.m_ptr));
-    m_assembler.dtr_u(ARMAssembler::LoadUint32, ARMRegisters::S1,
+    m_assembler.ldrUniqueImmediate(ARMRegisters::S1,
+                                   reinterpret_cast<ARMWord>(address.m_ptr));
+    m_assembler.dtrUp(ARMAssembler::LoadUint32, ARMRegisters::S1,
                       ARMRegisters::S1, 0);
     add32(imm, ARMRegisters::S1);
-    m_assembler.ldr_un_imm(ARMRegisters::S0,
-                           reinterpret_cast<ARMWord>(address.m_ptr));
-    m_assembler.dtr_u(ARMAssembler::StoreUint32, ARMRegisters::S1,
+    m_assembler.ldrUniqueImmediate(ARMRegisters::S0,
+                                   reinterpret_cast<ARMWord>(address.m_ptr));
+    m_assembler.dtrUp(ARMAssembler::StoreUint32, ARMRegisters::S1,
                       ARMRegisters::S0, 0);
   }
 
   void sub32(TrustedImm32 imm, AbsoluteAddress address) {
-    m_assembler.ldr_un_imm(ARMRegisters::S1,
-                           reinterpret_cast<ARMWord>(address.m_ptr));
-    m_assembler.dtr_u(ARMAssembler::LoadUint32, ARMRegisters::S1,
+    m_assembler.ldrUniqueImmediate(ARMRegisters::S1,
+                                   reinterpret_cast<ARMWord>(address.m_ptr));
+    m_assembler.dtrUp(ARMAssembler::LoadUint32, ARMRegisters::S1,
                       ARMRegisters::S1, 0);
     sub32(imm, ARMRegisters::S1);
-    m_assembler.ldr_un_imm(ARMRegisters::S0,
-                           reinterpret_cast<ARMWord>(address.m_ptr));
-    m_assembler.dtr_u(ARMAssembler::StoreUint32, ARMRegisters::S1,
+    m_assembler.ldrUniqueImmediate(ARMRegisters::S0,
+                                   reinterpret_cast<ARMWord>(address.m_ptr));
+    m_assembler.dtrUp(ARMAssembler::StoreUint32, ARMRegisters::S1,
                       ARMRegisters::S0, 0);
   }
 
   void load32(const void* address, RegisterID dest) {
-    m_assembler.ldr_un_imm(ARMRegisters::S0,
-                           reinterpret_cast<ARMWord>(address));
-    m_assembler.dtr_u(ARMAssembler::LoadUint32, dest, ARMRegisters::S0, 0);
+    m_assembler.ldrUniqueImmediate(ARMRegisters::S0,
+                                   reinterpret_cast<ARMWord>(address));
+    m_assembler.dtrUp(ARMAssembler::LoadUint32, dest, ARMRegisters::S0, 0);
   }
 
   Jump branch32(RelationalCondition cond,
@@ -879,11 +877,11 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   void relativeTableJump(RegisterID index, int scale) {
     ASSERT(scale >= 0 && scale <= 31);
-    m_assembler.add_r(ARMRegisters::pc, ARMRegisters::pc,
-                      m_assembler.lsl(index, scale));
+    m_assembler.add(ARMRegisters::pc, ARMRegisters::pc,
+                    m_assembler.lsl(index, scale));
 
     // NOP the default prefetching
-    m_assembler.mov_r(ARMRegisters::r0, ARMRegisters::r0);
+    m_assembler.mov(ARMRegisters::r0, ARMRegisters::r0);
   }
 
   Call call() {
@@ -900,8 +898,8 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   DataLabelPtr moveWithPatch(TrustedImmPtr initialValue, RegisterID dest) {
     DataLabelPtr dataLabel(this);
-    m_assembler.ldr_un_imm(dest,
-                           reinterpret_cast<ARMWord>(initialValue.m_value));
+    m_assembler.ldrUniqueImmediate(
+        dest, reinterpret_cast<ARMWord>(initialValue.m_value));
     return dataLabel;
   }
 
@@ -962,7 +960,8 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   void loadDouble(const void* address, FPRegisterID dest) {
     move(TrustedImm32(reinterpret_cast<ARMWord>(address)), ARMRegisters::S0);
-    m_assembler.fdtr_u(ARMAssembler::LoadDouble, dest, ARMRegisters::S0, 0);
+    m_assembler.doubleDtrUp(ARMAssembler::LoadDouble, dest, ARMRegisters::S0,
+                            0);
   }
 
   void storeFloat(FPRegisterID src, BaseIndex address) {
@@ -990,15 +989,15 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   void moveDouble(FPRegisterID src, FPRegisterID dest) {
     if (src != dest)
-      m_assembler.vmov_f64_r(dest, src);
+      m_assembler.vmov_f64(dest, src);
   }
 
   void addDouble(FPRegisterID src, FPRegisterID dest) {
-    m_assembler.vadd_f64_r(dest, dest, src);
+    m_assembler.vadd_f64(dest, dest, src);
   }
 
   void addDouble(FPRegisterID op1, FPRegisterID op2, FPRegisterID dest) {
-    m_assembler.vadd_f64_r(dest, op1, op2);
+    m_assembler.vadd_f64(dest, op1, op2);
   }
 
   void addDouble(Address src, FPRegisterID dest) {
@@ -1012,11 +1011,11 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void divDouble(FPRegisterID src, FPRegisterID dest) {
-    m_assembler.vdiv_f64_r(dest, dest, src);
+    m_assembler.vdiv_f64(dest, dest, src);
   }
 
   void divDouble(FPRegisterID op1, FPRegisterID op2, FPRegisterID dest) {
-    m_assembler.vdiv_f64_r(dest, op1, op2);
+    m_assembler.vdiv_f64(dest, op1, op2);
   }
 
   void divDouble(Address src, FPRegisterID dest) {
@@ -1026,11 +1025,11 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void subDouble(FPRegisterID src, FPRegisterID dest) {
-    m_assembler.vsub_f64_r(dest, dest, src);
+    m_assembler.vsub_f64(dest, dest, src);
   }
 
   void subDouble(FPRegisterID op1, FPRegisterID op2, FPRegisterID dest) {
-    m_assembler.vsub_f64_r(dest, op1, op2);
+    m_assembler.vsub_f64(dest, op1, op2);
   }
 
   void subDouble(Address src, FPRegisterID dest) {
@@ -1039,7 +1038,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void mulDouble(FPRegisterID src, FPRegisterID dest) {
-    m_assembler.vmul_f64_r(dest, dest, src);
+    m_assembler.vmul_f64(dest, dest, src);
   }
 
   void mulDouble(Address src, FPRegisterID dest) {
@@ -1048,24 +1047,24 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void mulDouble(FPRegisterID op1, FPRegisterID op2, FPRegisterID dest) {
-    m_assembler.vmul_f64_r(dest, op1, op2);
+    m_assembler.vmul_f64(dest, op1, op2);
   }
 
   void sqrtDouble(FPRegisterID src, FPRegisterID dest) {
-    m_assembler.vsqrt_f64_r(dest, src);
+    m_assembler.vsqrt_f64(dest, src);
   }
 
   void absDouble(FPRegisterID src, FPRegisterID dest) {
-    m_assembler.vabs_f64_r(dest, src);
+    m_assembler.vabs_f64(dest, src);
   }
 
   void negateDouble(FPRegisterID src, FPRegisterID dest) {
-    m_assembler.vneg_f64_r(dest, src);
+    m_assembler.vneg_f64(dest, src);
   }
 
   void convertInt32ToDouble(RegisterID src, FPRegisterID dest) {
-    m_assembler.vmov_vfp32_r(dest << 1, src);
-    m_assembler.vcvt_f64_s32_r(dest, dest << 1);
+    m_assembler.vmov_vfp32(dest << 1, src);
+    m_assembler.vcvt_f64_s32(dest, dest << 1);
   }
 
   void convertInt32ToDouble(Address src, FPRegisterID dest) {
@@ -1080,20 +1079,20 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void convertFloatToDouble(FPRegisterID src, FPRegisterID dst) {
-    m_assembler.vcvt_f64_f32_r(dst, src);
+    m_assembler.vcvt_f64_f32(dst, src);
   }
 
   void convertDoubleToFloat(FPRegisterID src, FPRegisterID dst) {
-    m_assembler.vcvt_f32_f64_r(dst, src);
+    m_assembler.vcvt_f32_f64(dst, src);
   }
 
   Jump branchDouble(DoubleCondition cond,
                     FPRegisterID left,
                     FPRegisterID right) {
-    m_assembler.vcmp_f64_r(left, right);
+    m_assembler.vcmp_f64(left, right);
     m_assembler.vmrs_apsr();
     if (cond & DoubleConditionBitSpecial)
-      m_assembler.cmp_r(ARMRegisters::S0, ARMRegisters::S0, ARMAssembler::VS);
+      m_assembler.cmp(ARMRegisters::S0, ARMRegisters::S0, ARMAssembler::VS);
     return Jump(m_assembler.jmp(
         static_cast<ARMAssembler::Condition>(cond & ~DoubleConditionMask)));
   }
@@ -1112,13 +1111,13 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
       BranchTruncateType branchType = BranchIfTruncateFailed) {
     truncateDoubleToInt32(src, dest);
 
-    m_assembler.add_r(ARMRegisters::S0, dest, ARMAssembler::getOp2Byte(1));
-    m_assembler.bic_r(ARMRegisters::S0, ARMRegisters::S0,
-                      ARMAssembler::getOp2Byte(1));
+    m_assembler.add(ARMRegisters::S0, dest, ARMAssembler::getOp2Byte(1));
+    m_assembler.bic(ARMRegisters::S0, ARMRegisters::S0,
+                    ARMAssembler::getOp2Byte(1));
 
     ARMWord w = ARMAssembler::getOp2(0x80000000);
     ASSERT(w != ARMAssembler::InvalidImmediate);
-    m_assembler.cmp_r(ARMRegisters::S0, w);
+    m_assembler.cmp(ARMRegisters::S0, w);
     return Jump(m_assembler.jmp(branchType == BranchIfTruncateFailed
                                     ? ARMAssembler::EQ
                                     : ARMAssembler::NE));
@@ -1130,11 +1129,11 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
       BranchTruncateType branchType = BranchIfTruncateFailed) {
     truncateDoubleToUint32(src, dest);
 
-    m_assembler.add_r(ARMRegisters::S0, dest, ARMAssembler::getOp2Byte(1));
-    m_assembler.bic_r(ARMRegisters::S0, ARMRegisters::S0,
-                      ARMAssembler::getOp2Byte(1));
+    m_assembler.add(ARMRegisters::S0, dest, ARMAssembler::getOp2Byte(1));
+    m_assembler.bic(ARMRegisters::S0, ARMRegisters::S0,
+                    ARMAssembler::getOp2Byte(1));
 
-    m_assembler.cmp_r(ARMRegisters::S0, ARMAssembler::getOp2Byte(0));
+    m_assembler.cmp(ARMRegisters::S0, ARMAssembler::getOp2Byte(0));
     return Jump(m_assembler.jmp(branchType == BranchIfTruncateFailed
                                     ? ARMAssembler::EQ
                                     : ARMAssembler::NE));
@@ -1142,13 +1141,13 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   // Result is undefined if the value is outside of the integer range.
   void truncateDoubleToInt32(FPRegisterID src, RegisterID dest) {
-    m_assembler.vcvt_s32_f64_r(ARMRegisters::SD0 << 1, src);
-    m_assembler.vmov_arm32_r(dest, ARMRegisters::SD0 << 1);
+    m_assembler.vcvt_s32_f64(ARMRegisters::SD0 << 1, src);
+    m_assembler.vmov_arm32(dest, ARMRegisters::SD0 << 1);
   }
 
   void truncateDoubleToUint32(FPRegisterID src, RegisterID dest) {
-    m_assembler.vcvt_u32_f64_r(ARMRegisters::SD0 << 1, src);
-    m_assembler.vmov_arm32_r(dest, ARMRegisters::SD0 << 1);
+    m_assembler.vcvt_u32_f64(ARMRegisters::SD0 << 1, src);
+    m_assembler.vmov_arm32(dest, ARMRegisters::SD0 << 1);
   }
 
   // Convert 'src' to an integer, and places the resulting 'dest'.
@@ -1159,12 +1158,12 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
                                   RegisterID dest,
                                   JumpList& failureCases,
                                   FPRegisterID fpTemp) {
-    m_assembler.vcvt_s32_f64_r(ARMRegisters::SD0 << 1, src);
-    m_assembler.vmov_arm32_r(dest, ARMRegisters::SD0 << 1);
+    m_assembler.vcvt_s32_f64(ARMRegisters::SD0 << 1, src);
+    m_assembler.vmov_arm32(dest, ARMRegisters::SD0 << 1);
 
     // Convert the integer result back to float & compare to the original value
     // - if not equal or unordered (NaN) then jump.
-    m_assembler.vcvt_f64_s32_r(ARMRegisters::SD0, ARMRegisters::SD0 << 1);
+    m_assembler.vcvt_f64_s32(ARMRegisters::SD0, ARMRegisters::SD0 << 1);
     failureCases.append(
         branchDouble(DoubleNotEqualOrUnordered, src, ARMRegisters::SD0));
 
@@ -1173,13 +1172,13 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   Jump branchDoubleNonZero(FPRegisterID reg, FPRegisterID scratch) {
-    m_assembler.mov_r(ARMRegisters::S0, ARMAssembler::getOp2Byte(0));
+    m_assembler.mov(ARMRegisters::S0, ARMAssembler::getOp2Byte(0));
     convertInt32ToDouble(ARMRegisters::S0, scratch);
     return branchDouble(DoubleNotEqual, reg, scratch);
   }
 
   Jump branchDoubleZeroOrNaN(FPRegisterID reg, FPRegisterID scratch) {
-    m_assembler.mov_r(ARMRegisters::S0, ARMAssembler::getOp2Byte(0));
+    m_assembler.mov(ARMRegisters::S0, ARMAssembler::getOp2Byte(0));
     convertInt32ToDouble(ARMRegisters::S0, scratch);
     return branchDouble(DoubleEqualOrUnordered, reg, scratch);
   }
