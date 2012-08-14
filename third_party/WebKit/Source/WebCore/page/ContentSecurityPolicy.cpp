@@ -40,6 +40,7 @@
 #include "ScriptCallStack.h"
 #include "SecurityOrigin.h"
 #include "TextEncoding.h"
+#include <wtf/HashSet.h>
 #include <wtf/text/TextPosition.h>
 #include <wtf/text/WTFString.h>
 
@@ -76,6 +77,10 @@ bool isNotASCIISpace(UChar c) {
 
 bool isNotColonOrSlash(UChar c) {
   return c != ':' && c != '/';
+}
+
+bool isMediaTypeCharacter(UChar c) {
+  return !isASCIISpace(c) && c != '/';
 }
 
 }  // namespace
@@ -590,6 +595,10 @@ class CSPDirectiveList {
                         const String& contextURL,
                         const WTF::OrdinalNumber& contextLine,
                         const KURL&) const;
+  bool allowPluginType(const String& type,
+                       const String& typeAttribute,
+                       const KURL&,
+                       ContentSecurityPolicy::ReportingStatus) const;
 
   bool allowScriptFromSource(const KURL&,
                              ContentSecurityPolicy::ReportingStatus) const;
@@ -621,6 +630,7 @@ class CSPDirectiveList {
                       String& value);
   void parseReportURI(const String& name, const String& value);
   void parseScriptNonce(const String& name, const String& value);
+  void parsePluginTypes(const String& name, const String& value);
   void addDirective(const String& name, const String& value);
   void applySandboxPolicy(const String& name, const String& sandboxPolicy);
 
@@ -641,6 +651,7 @@ class CSPDirectiveList {
   bool checkInline(CSPDirective*) const;
   bool checkNonce(const String&) const;
   bool checkSource(CSPDirective*, const KURL&) const;
+  bool checkPluginType(const String& type, const String& typeAttribute) const;
 
   bool checkEvalAndReportViolation(
       CSPDirective*,
@@ -661,6 +672,9 @@ class CSPDirectiveList {
   bool checkSourceAndReportViolation(CSPDirective*,
                                      const KURL&,
                                      const String& type) const;
+  bool checkPluginTypeAndReportViolation(const String& type,
+                                         const String& typeAttribute,
+                                         const String& consoleMessage) const;
 
   bool denyIfEnforcingPolicy() const { return m_reportOnly; }
 
@@ -681,6 +695,8 @@ class CSPDirectiveList {
   OwnPtr<CSPDirective> m_connectSrc;
 
   Vector<KURL> m_reportURIs;
+  HashSet<String> m_pluginTypes;
+  String m_pluginTypesDirective;
   String m_scriptNonce;
 };
 
@@ -738,6 +754,15 @@ bool CSPDirectiveList::checkSource(CSPDirective* directive,
   return !directive || directive->allows(url);
 }
 
+bool CSPDirectiveList::checkPluginType(const String& type,
+                                       const String& typeAttribute) const {
+  if (m_pluginTypesDirective.isNull())
+    return true;
+  if (typeAttribute.isEmpty() || typeAttribute.stripWhiteSpace() != type)
+    return false;
+  return m_pluginTypes.contains(type);
+}
+
 CSPDirective* CSPDirectiveList::operativeDirective(
     CSPDirective* directive) const {
   return directive ? directive : m_defaultSrc.get();
@@ -767,6 +792,19 @@ bool CSPDirectiveList::checkNonceAndReportViolation(
   reportViolation(m_scriptNonce,
                   consoleMessage + "\"script-nonce " + m_scriptNonce + "\".\n",
                   KURL(), contextURL, contextLine);
+  return denyIfEnforcingPolicy();
+}
+
+bool CSPDirectiveList::checkPluginTypeAndReportViolation(
+    const String& type,
+    const String& typeAttribute,
+    const String& consoleMessage) const {
+  if (checkPluginType(type, typeAttribute))
+    return true;
+
+  reportViolation(m_pluginTypesDirective, consoleMessage + "'plugin-types " +
+                                              m_pluginTypesDirective + "'.\n",
+                  KURL());
   return denyIfEnforcingPolicy();
 }
 
@@ -893,6 +931,21 @@ bool CSPDirectiveList::allowScriptNonce(const String& nonce,
                                           "' because it violates the following "
                                           "Content Security Policy directive: ",
                                       contextURL, contextLine);
+}
+
+bool CSPDirectiveList::allowPluginType(
+    const String& type,
+    const String& typeAttribute,
+    const KURL& url,
+    ContentSecurityPolicy::ReportingStatus reportingStatus) const {
+  return reportingStatus == ContentSecurityPolicy::SendReport
+             ? checkPluginTypeAndReportViolation(
+                   type, typeAttribute, "Refused to load '" + url.string() +
+                                            "' (MIME type '" + typeAttribute +
+                                            "') because it violates the "
+                                            "following Content Security Policy "
+                                            "Directive: ")
+             : checkPluginType(type, typeAttribute);
 }
 
 bool CSPDirectiveList::allowScriptFromSource(
@@ -1119,6 +1172,72 @@ void CSPDirectiveList::parseScriptNonce(const String& name,
     m_scriptNonce = nonce;
 }
 
+void CSPDirectiveList::parsePluginTypes(const String& name,
+                                        const String& value) {
+  if (!m_pluginTypesDirective.isNull()) {
+    m_policy->reportDuplicateDirective(name);
+    return;
+  }
+
+  const UChar* begin = value.characters();
+  const UChar* position = begin;
+  const UChar* end = begin + value.length();
+  m_pluginTypesDirective = value;
+
+  // 'plugin-types ____;' OR 'plugin-types;'
+  if (value.isEmpty()) {
+    m_policy->reportInvalidPluginTypes(value);
+    m_pluginTypesDirective = "";
+    return;
+  }
+
+  while (position < end) {
+    // _____ OR _____mime1/mime1
+    // ^        ^
+    skipWhile<isASCIISpace>(position, end);
+    if (position == end)
+      return;
+
+    // mime1/mime1 mime2/mime2
+    // ^
+    begin = position;
+    if (!skipExactly<isMediaTypeCharacter>(position, end)) {
+      skipWhile<isNotASCIISpace>(position, end);
+      m_policy->reportInvalidPluginTypes(String(begin, position - begin));
+      continue;
+    }
+    skipWhile<isMediaTypeCharacter>(position, end);
+
+    // mime1/mime1 mime2/mime2
+    //      ^
+    if (!skipExactly(position, end, '/')) {
+      skipWhile<isNotASCIISpace>(position, end);
+      m_policy->reportInvalidPluginTypes(String(begin, position - begin));
+      continue;
+    }
+
+    // mime1/mime1 mime2/mime2
+    //       ^
+    if (!skipExactly<isMediaTypeCharacter>(position, end)) {
+      skipWhile<isNotASCIISpace>(position, end);
+      m_policy->reportInvalidPluginTypes(String(begin, position - begin));
+      continue;
+    }
+    skipWhile<isMediaTypeCharacter>(position, end);
+
+    // mime1/mime1 mime2/mime2 OR mime1/mime1  OR mime1/mime1/error
+    //            ^                          ^               ^
+    if (position < end && isNotASCIISpace(*position)) {
+      skipWhile<isNotASCIISpace>(position, end);
+      m_policy->reportInvalidPluginTypes(String(begin, position - begin));
+      continue;
+    }
+    m_pluginTypes.add(String(begin, position - begin));
+
+    ASSERT(position == end || isASCIISpace(*position));
+  }
+}
+
 void CSPDirectiveList::setCSPDirective(const String& name,
                                        const String& value,
                                        OwnPtr<CSPDirective>& directive) {
@@ -1143,9 +1262,6 @@ void CSPDirectiveList::applySandboxPolicy(const String& name,
 void CSPDirectiveList::addDirective(const String& name, const String& value) {
   DEFINE_STATIC_LOCAL(String, defaultSrc, ("default-src"));
   DEFINE_STATIC_LOCAL(String, scriptSrc, ("script-src"));
-#if ENABLE(CSP_NEXT)
-  DEFINE_STATIC_LOCAL(String, scriptNonce, ("script-nonce"));
-#endif
   DEFINE_STATIC_LOCAL(String, objectSrc, ("object-src"));
   DEFINE_STATIC_LOCAL(String, frameSrc, ("frame-src"));
   DEFINE_STATIC_LOCAL(String, imgSrc, ("img-src"));
@@ -1155,6 +1271,10 @@ void CSPDirectiveList::addDirective(const String& name, const String& value) {
   DEFINE_STATIC_LOCAL(String, connectSrc, ("connect-src"));
   DEFINE_STATIC_LOCAL(String, sandbox, ("sandbox"));
   DEFINE_STATIC_LOCAL(String, reportURI, ("report-uri"));
+#if ENABLE(CSP_NEXT)
+  DEFINE_STATIC_LOCAL(String, scriptNonce, ("script-nonce"));
+  DEFINE_STATIC_LOCAL(String, pluginTypes, ("plugin-types"));
+#endif
 
   ASSERT(!name.isEmpty());
 
@@ -1183,6 +1303,8 @@ void CSPDirectiveList::addDirective(const String& name, const String& value) {
 #if ENABLE(CSP_NEXT)
   else if (equalIgnoringCase(name, scriptNonce))
     parseScriptNonce(name, value);
+  else if (equalIgnoringCase(name, pluginTypes))
+    parsePluginTypes(name, value);
 #endif
   else
     m_policy->reportUnrecognizedDirective(name);
@@ -1355,6 +1477,19 @@ bool ContentSecurityPolicy::allowScriptNonce(
       m_policies, nonce, contextURL, contextLine, url);
 }
 
+bool ContentSecurityPolicy::allowPluginType(
+    const String& type,
+    const String& typeAttribute,
+    const KURL& url,
+    ContentSecurityPolicy::ReportingStatus reportingStatus) const {
+  for (size_t i = 0; i < m_policies.size(); ++i) {
+    if (!m_policies[i].get()->allowPluginType(type, typeAttribute, url,
+                                              reportingStatus))
+      return false;
+  }
+  return true;
+}
+
 bool ContentSecurityPolicy::allowScriptFromSource(
     const KURL& url,
     ContentSecurityPolicy::ReportingStatus reportingStatus) const {
@@ -1505,6 +1640,21 @@ void ContentSecurityPolicy::reportUnrecognizedDirective(
 void ContentSecurityPolicy::reportDuplicateDirective(const String& name) const {
   String message = makeString(
       "Ignoring duplicate Content-Security-Policy directive '", name, "'.\n");
+  logToConsole(message);
+}
+
+void ContentSecurityPolicy::reportInvalidPluginTypes(
+    const String& pluginType) const {
+  String message;
+  if (pluginType.isNull())
+    message =
+        "'plugin-types' Content Security Policy directive is empty; all "
+        "plugins will be blocked.\n";
+  else
+    message = makeString(
+        "Invalid plugin type in 'plugin-types' Content Security Policy "
+        "directive: '",
+        pluginType, "'.\n");
   logToConsole(message);
 }
 

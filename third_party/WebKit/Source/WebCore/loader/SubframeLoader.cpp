@@ -132,7 +132,13 @@ bool SubframeLoader::pluginIsLoadable(HTMLPlugInImageElement* pluginElement,
       return false;
     }
 
-    if (!document()->contentSecurityPolicy()->allowObjectFromSource(url)) {
+    String declaredMimeType =
+        document()->isPluginDocument()
+            ? document()->ownerElement()->fastGetAttribute(HTMLNames::typeAttr)
+            : pluginElement->fastGetAttribute(HTMLNames::typeAttr);
+    if (!document()->contentSecurityPolicy()->allowObjectFromSource(url) ||
+        !document()->contentSecurityPolicy()->allowPluginType(
+            mimeType, declaredMimeType, url)) {
       RenderEmbeddedObject* renderer = pluginElement->renderEmbeddedObject();
       renderer->setPluginUnavailabilityReason(
           RenderEmbeddedObject::PluginBlockedByContentSecurityPolicy);
@@ -337,8 +343,11 @@ PassRefPtr<Widget> SubframeLoader::createJavaAppletWidget(
       return 0;
     }
 
+    const char javaAppletMimeType[] = "application/x-java-applet";
     if (!element->document()->contentSecurityPolicy()->allowObjectFromSource(
-            codeBaseURL))
+            codeBaseURL) ||
+        !element->document()->contentSecurityPolicy()->allowPluginType(
+            javaAppletMimeType, javaAppletMimeType, codeBaseURL))
       return 0;
   }
 

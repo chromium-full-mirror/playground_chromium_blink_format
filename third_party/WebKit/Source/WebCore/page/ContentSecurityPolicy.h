@@ -88,6 +88,10 @@ class ContentSecurityPolicy {
                         const String& contextURL,
                         const WTF::OrdinalNumber& contextLine,
                         const KURL& = KURL()) const;
+  bool allowPluginType(const String& type,
+                       const String& typeAttribute,
+                       const KURL&,
+                       ReportingStatus = SendReport) const;
 
   bool allowScriptFromSource(const KURL&, ReportingStatus = SendReport) const;
   bool allowObjectFromSource(const KURL&, ReportingStatus = SendReport) const;
@@ -109,6 +113,7 @@ class ContentSecurityPolicy {
                                   const String& completeSource,
                                   const String& path) const;
   void reportInvalidNonce(const String&) const;
+  void reportInvalidPluginTypes(const String&) const;
   void reportInvalidSourceExpression(const String& directiveName,
                                      const String& source) const;
   void reportUnrecognizedDirective(const String&) const;
