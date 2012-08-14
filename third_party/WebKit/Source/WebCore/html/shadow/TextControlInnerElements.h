@@ -118,6 +118,8 @@ class SpinButtonElement : public HTMLDivElement {
   virtual bool willRespondToMouseMoveEvents() OVERRIDE;
   virtual bool willRespondToMouseClickEvents() OVERRIDE;
 
+  void forwardEvent(Event*);
+
  private:
   SpinButtonElement(Document*, StepActionHandler&);
 
