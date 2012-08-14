@@ -34,14 +34,14 @@
 
 namespace WebCore {
 
-static v8::Handle<v8::Value> DOMExceptionStackGetter(
+static v8::Handle<v8::Value> domExceptionStackGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   ASSERT(info.Data()->IsObject());
   return info.Data()->ToObject()->Get(v8String("stack", info.GetIsolate()));
 }
 
-static void DOMExceptionStackSetter(v8::Local<v8::String> name,
+static void domExceptionStackSetter(v8::Local<v8::String> name,
                                     v8::Local<v8::Value> value,
                                     const v8::AccessorInfo& info) {
   ASSERT(info.Data()->IsObject());
@@ -58,10 +58,8 @@ v8::Handle<v8::Value> V8ThrowException::setDOMException(int ec,
   if (ec <= 0 || v8::V8::IsExecutionTerminating())
     return v8Undefined();
 
-  if (ec == NATIVE_TYPE_ERR) {
-    const char* message = 0;
-    return V8ThrowException::throwTypeError(message, isolate);
-  }
+  if (ec == NATIVE_TYPE_ERR)
+    return V8ThrowException::throwTypeError(0, isolate);
 
   ExceptionCodeDescription description(ec);
 
@@ -80,8 +78,8 @@ v8::Handle<v8::Value> V8ThrowException::setDOMException(int ec,
   ASSERT(!error.IsEmpty());
   ASSERT(exception->IsObject());
   exception->ToObject()->SetAccessor(v8String("stack", isolate),
-                                     DOMExceptionStackGetter,
-                                     DOMExceptionStackSetter, error);
+                                     domExceptionStackGetter,
+                                     domExceptionStackSetter, error);
 
   return v8::ThrowException(exception);
 }
