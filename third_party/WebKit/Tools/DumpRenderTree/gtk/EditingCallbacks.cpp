@@ -98,14 +98,14 @@ static const char* selectionAffinityString(WebKitSelectionAffinity affinity) {
 }
 
 gboolean shouldBeginEditing(WebKitWebView* webView, WebKitDOMRange* range) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks())
+  if (!done && gTestRunner->dumpEditingCallbacks())
     printf("EDITING DELEGATE: shouldBeginEditingInDOMRange:%s\n",
            dumpRange(range).data());
   return TRUE;
 }
 
 gboolean shouldEndEditing(WebKitWebView* webView, WebKitDOMRange* range) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks())
+  if (!done && gTestRunner->dumpEditingCallbacks())
     printf("EDITING DELEGATE: shouldEndEditingInDOMRange:%s\n",
            dumpRange(range).data());
   return TRUE;
@@ -115,7 +115,7 @@ gboolean shouldInsertNode(WebKitWebView* webView,
                           WebKitDOMNode* node,
                           WebKitDOMRange* range,
                           WebKitInsertAction action) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks()) {
+  if (!done && gTestRunner->dumpEditingCallbacks()) {
     printf(
         "EDITING DELEGATE: shouldInsertNode:%s replacingDOMRange:%s "
         "givenAction:%s\n",
@@ -129,7 +129,7 @@ gboolean shouldInsertText(WebKitWebView* webView,
                           const gchar* text,
                           WebKitDOMRange* range,
                           WebKitInsertAction action) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks()) {
+  if (!done && gTestRunner->dumpEditingCallbacks()) {
     printf(
         "EDITING DELEGATE: shouldInsertText:%s replacingDOMRange:%s "
         "givenAction:%s\n",
@@ -139,7 +139,7 @@ gboolean shouldInsertText(WebKitWebView* webView,
 }
 
 gboolean shouldDeleteRange(WebKitWebView* webView, WebKitDOMRange* range) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks())
+  if (!done && gTestRunner->dumpEditingCallbacks())
     printf("EDITING DELEGATE: shouldDeleteDOMRange:%s\n",
            dumpRange(range).data());
   return TRUE;
@@ -157,7 +157,7 @@ gboolean shouldChangeSelectedRange(WebKitWebView* webView,
                                    WebKitDOMRange* toRange,
                                    WebKitSelectionAffinity affinity,
                                    gboolean stillSelecting) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks()) {
+  if (!done && gTestRunner->dumpEditingCallbacks()) {
     printf(
         "EDITING DELEGATE: shouldChangeSelectedDOMRange:%s toDOMRange:%s "
         "affinity:%s stillSelecting:%s\n",
@@ -170,7 +170,7 @@ gboolean shouldChangeSelectedRange(WebKitWebView* webView,
 gboolean shouldApplyStyle(WebKitWebView* webView,
                           WebKitDOMCSSStyleDeclaration* style,
                           WebKitDOMRange* range) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks()) {
+  if (!done && gTestRunner->dumpEditingCallbacks()) {
     GOwnPtr<gchar> styleText(
         webkit_dom_css_style_declaration_get_css_text(style));
     printf("EDITING DELEGATE: shouldApplyStyle:%s toElementsInDOMRange:%s\n",
@@ -180,26 +180,26 @@ gboolean shouldApplyStyle(WebKitWebView* webView,
 }
 
 void editingBegan(WebKitWebView*) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks())
+  if (!done && gTestRunner->dumpEditingCallbacks())
     printf(
         "EDITING DELEGATE: "
         "webViewDidBeginEditing:WebViewDidBeginEditingNotification\n");
 }
 
 void userChangedContents(WebKitWebView*) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks())
+  if (!done && gTestRunner->dumpEditingCallbacks())
     printf("EDITING DELEGATE: webViewDidChange:WebViewDidChangeNotification\n");
 }
 
 void editingEnded(WebKitWebView*) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks())
+  if (!done && gTestRunner->dumpEditingCallbacks())
     printf(
         "EDITING DELEGATE: "
         "webViewDidEndEditing:WebViewDidEndEditingNotification\n");
 }
 
 void selectionChanged(WebKitWebView*) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks())
+  if (!done && gTestRunner->dumpEditingCallbacks())
     printf(
         "EDITING DELEGATE: "
         "webViewDidChangeSelection:WebViewDidChangeSelectionNotification\n");

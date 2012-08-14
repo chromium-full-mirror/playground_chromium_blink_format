@@ -73,7 +73,7 @@ HRESULT HistoryDelegate::didNavigateWithNavigationData(
     IWebView* webView,
     IWebNavigationData* navigationData,
     IWebFrame* webFrame) {
-  if (!gLayoutTestController->dumpHistoryDelegateCallbacks())
+  if (!gTestRunner->dumpHistoryDelegateCallbacks())
     return S_OK;
 
   BSTR urlBSTR;
@@ -148,7 +148,7 @@ HRESULT HistoryDelegate::didPerformClientRedirectFromURL(IWebView*,
                                                          BSTR sourceURL,
                                                          BSTR destinationURL,
                                                          IWebFrame*) {
-  if (!gLayoutTestController->dumpHistoryDelegateCallbacks())
+  if (!gTestRunner->dumpHistoryDelegateCallbacks())
     return S_OK;
 
   wstring source;
@@ -168,7 +168,7 @@ HRESULT HistoryDelegate::didPerformServerRedirectFromURL(IWebView* webView,
                                                          BSTR sourceURL,
                                                          BSTR destinationURL,
                                                          IWebFrame* webFrame) {
-  if (!gLayoutTestController->dumpHistoryDelegateCallbacks())
+  if (!gTestRunner->dumpHistoryDelegateCallbacks())
     return S_OK;
 
   wstring source;
@@ -187,7 +187,7 @@ HRESULT HistoryDelegate::didPerformServerRedirectFromURL(IWebView* webView,
 HRESULT HistoryDelegate::updateHistoryTitle(IWebView* webView,
                                             BSTR titleBSTR,
                                             BSTR urlBSTR) {
-  if (!gLayoutTestController->dumpHistoryDelegateCallbacks())
+  if (!gTestRunner->dumpHistoryDelegateCallbacks())
     return S_OK;
 
   wstring url;
@@ -204,7 +204,7 @@ HRESULT HistoryDelegate::updateHistoryTitle(IWebView* webView,
 }
 
 HRESULT HistoryDelegate::populateVisitedLinksForWebView(IWebView* webView) {
-  if (!gLayoutTestController->dumpHistoryDelegateCallbacks())
+  if (!gTestRunner->dumpHistoryDelegateCallbacks())
     return S_OK;
 
   BSTR urlBSTR;
@@ -216,7 +216,7 @@ HRESULT HistoryDelegate::populateVisitedLinksForWebView(IWebView* webView) {
     url = urlSuitableForTestResult(wstringFromBSTR(urlBSTR));
   SysFreeString(urlBSTR);
 
-  if (gLayoutTestController->dumpVisitedLinksCallback())
+  if (gTestRunner->dumpVisitedLinksCallback())
     printf("Asked to populate visited links for WebView \"%S\"\n", url.c_str());
 
   return S_OK;

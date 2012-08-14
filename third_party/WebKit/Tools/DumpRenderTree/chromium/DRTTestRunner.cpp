@@ -94,7 +94,7 @@ class EmptyWebDeliveredIntentClient : public WebKit::WebDeliveredIntentClient {
   virtual void destroy() {}
 };
 
-LayoutTestController::LayoutTestController(TestShell* shell)
+DRTTestRunner::DRTTestRunner(TestShell* shell)
     : m_shell(shell),
       m_closeRemainingWindows(false),
       m_deferMainResourceDataLoad(false),
@@ -105,276 +105,250 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   // Initialize the map that associates methods of this class with the names
   // they will use when called by JavaScript. The actual binding of those
   // names to their methods will be done by calling bindToJavaScript() (defined
-  // by CppBoundClass, the parent to LayoutTestController).
+  // by CppBoundClass, the parent to DRTTestRunner).
   bindMethod("addFileToPasteboardOnDrag",
-             &LayoutTestController::addFileToPasteboardOnDrag);
+             &DRTTestRunner::addFileToPasteboardOnDrag);
 #if ENABLE(INPUT_SPEECH)
   bindMethod("addMockSpeechInputResult",
-             &LayoutTestController::addMockSpeechInputResult);
+             &DRTTestRunner::addMockSpeechInputResult);
   bindMethod("setMockSpeechInputDumpRect",
-             &LayoutTestController::setMockSpeechInputDumpRect);
+             &DRTTestRunner::setMockSpeechInputDumpRect);
 #endif
 #if ENABLE(SCRIPTED_SPEECH)
   bindMethod("addMockSpeechRecognitionResult",
-             &LayoutTestController::addMockSpeechRecognitionResult);
+             &DRTTestRunner::addMockSpeechRecognitionResult);
   bindMethod("setMockSpeechRecognitionError",
-             &LayoutTestController::setMockSpeechRecognitionError);
+             &DRTTestRunner::setMockSpeechRecognitionError);
   bindMethod("wasMockSpeechRecognitionAborted",
-             &LayoutTestController::wasMockSpeechRecognitionAborted);
+             &DRTTestRunner::wasMockSpeechRecognitionAborted);
 #endif
   bindMethod("addOriginAccessWhitelistEntry",
-             &LayoutTestController::addOriginAccessWhitelistEntry);
-  bindMethod("addUserScript", &LayoutTestController::addUserScript);
-  bindMethod("addUserStyleSheet", &LayoutTestController::addUserStyleSheet);
-  bindMethod("clearAllDatabases", &LayoutTestController::clearAllDatabases);
-  bindMethod("closeWebInspector", &LayoutTestController::closeWebInspector);
+             &DRTTestRunner::addOriginAccessWhitelistEntry);
+  bindMethod("addUserScript", &DRTTestRunner::addUserScript);
+  bindMethod("addUserStyleSheet", &DRTTestRunner::addUserStyleSheet);
+  bindMethod("clearAllDatabases", &DRTTestRunner::clearAllDatabases);
+  bindMethod("closeWebInspector", &DRTTestRunner::closeWebInspector);
 #if ENABLE(POINTER_LOCK)
-  bindMethod("didLosePointerLock", &LayoutTestController::didLosePointerLock);
+  bindMethod("didLosePointerLock", &DRTTestRunner::didLosePointerLock);
 #endif
-  bindMethod("disableAutoResizeMode",
-             &LayoutTestController::disableAutoResizeMode);
-  bindMethod("disableImageLoading", &LayoutTestController::disableImageLoading);
-  bindMethod("display", &LayoutTestController::display);
+  bindMethod("disableAutoResizeMode", &DRTTestRunner::disableAutoResizeMode);
+  bindMethod("disableImageLoading", &DRTTestRunner::disableImageLoading);
+  bindMethod("display", &DRTTestRunner::display);
   bindMethod("displayInvalidatedRegion",
-             &LayoutTestController::displayInvalidatedRegion);
-  bindMethod("dumpAsText", &LayoutTestController::dumpAsText);
-  bindMethod("dumpBackForwardList", &LayoutTestController::dumpBackForwardList);
-  bindMethod("dumpChildFramesAsText",
-             &LayoutTestController::dumpChildFramesAsText);
+             &DRTTestRunner::displayInvalidatedRegion);
+  bindMethod("dumpAsText", &DRTTestRunner::dumpAsText);
+  bindMethod("dumpBackForwardList", &DRTTestRunner::dumpBackForwardList);
+  bindMethod("dumpChildFramesAsText", &DRTTestRunner::dumpChildFramesAsText);
   bindMethod("dumpChildFrameScrollPositions",
-             &LayoutTestController::dumpChildFrameScrollPositions);
-  bindMethod("dumpDatabaseCallbacks",
-             &LayoutTestController::dumpDatabaseCallbacks);
-  bindMethod("dumpEditingCallbacks",
-             &LayoutTestController::dumpEditingCallbacks);
-  bindMethod("dumpFrameLoadCallbacks",
-             &LayoutTestController::dumpFrameLoadCallbacks);
+             &DRTTestRunner::dumpChildFrameScrollPositions);
+  bindMethod("dumpDatabaseCallbacks", &DRTTestRunner::dumpDatabaseCallbacks);
+  bindMethod("dumpEditingCallbacks", &DRTTestRunner::dumpEditingCallbacks);
+  bindMethod("dumpFrameLoadCallbacks", &DRTTestRunner::dumpFrameLoadCallbacks);
   bindMethod("dumpProgressFinishedCallback",
-             &LayoutTestController::dumpProgressFinishedCallback);
+             &DRTTestRunner::dumpProgressFinishedCallback);
   bindMethod("dumpUserGestureInFrameLoadCallbacks",
-             &LayoutTestController::dumpUserGestureInFrameLoadCallbacks);
+             &DRTTestRunner::dumpUserGestureInFrameLoadCallbacks);
   bindMethod("dumpResourceLoadCallbacks",
-             &LayoutTestController::dumpResourceLoadCallbacks);
+             &DRTTestRunner::dumpResourceLoadCallbacks);
   bindMethod("dumpResourceResponseMIMETypes",
-             &LayoutTestController::dumpResourceResponseMIMETypes);
-  bindMethod("dumpSelectionRect", &LayoutTestController::dumpSelectionRect);
-  bindMethod("dumpStatusCallbacks",
-             &LayoutTestController::dumpWindowStatusChanges);
-  bindMethod("dumpTitleChanges", &LayoutTestController::dumpTitleChanges);
+             &DRTTestRunner::dumpResourceResponseMIMETypes);
+  bindMethod("dumpSelectionRect", &DRTTestRunner::dumpSelectionRect);
+  bindMethod("dumpStatusCallbacks", &DRTTestRunner::dumpWindowStatusChanges);
+  bindMethod("dumpTitleChanges", &DRTTestRunner::dumpTitleChanges);
   bindMethod("dumpPermissionClientCallbacks",
-             &LayoutTestController::dumpPermissionClientCallbacks);
-  bindMethod("dumpCreateView", &LayoutTestController::dumpCreateView);
+             &DRTTestRunner::dumpPermissionClientCallbacks);
+  bindMethod("dumpCreateView", &DRTTestRunner::dumpCreateView);
   bindMethod("elementDoesAutoCompleteForElementWithId",
-             &LayoutTestController::elementDoesAutoCompleteForElementWithId);
-  bindMethod("enableAutoResizeMode",
-             &LayoutTestController::enableAutoResizeMode);
-  bindMethod("evaluateInWebInspector",
-             &LayoutTestController::evaluateInWebInspector);
+             &DRTTestRunner::elementDoesAutoCompleteForElementWithId);
+  bindMethod("enableAutoResizeMode", &DRTTestRunner::enableAutoResizeMode);
+  bindMethod("evaluateInWebInspector", &DRTTestRunner::evaluateInWebInspector);
   bindMethod("evaluateScriptInIsolatedWorld",
-             &LayoutTestController::evaluateScriptInIsolatedWorld);
-  bindMethod(
-      "evaluateScriptInIsolatedWorldAndReturnValue",
-      &LayoutTestController::evaluateScriptInIsolatedWorldAndReturnValue);
+             &DRTTestRunner::evaluateScriptInIsolatedWorld);
+  bindMethod("evaluateScriptInIsolatedWorldAndReturnValue",
+             &DRTTestRunner::evaluateScriptInIsolatedWorldAndReturnValue);
   bindMethod("setIsolatedWorldSecurityOrigin",
-             &LayoutTestController::setIsolatedWorldSecurityOrigin);
-  bindMethod("execCommand", &LayoutTestController::execCommand);
+             &DRTTestRunner::setIsolatedWorldSecurityOrigin);
+  bindMethod("execCommand", &DRTTestRunner::execCommand);
   bindMethod("forceRedSelectionColors",
-             &LayoutTestController::forceRedSelectionColors);
+             &DRTTestRunner::forceRedSelectionColors);
 #if ENABLE(NOTIFICATIONS)
   bindMethod("grantDesktopNotificationPermission",
-             &LayoutTestController::grantDesktopNotificationPermission);
+             &DRTTestRunner::grantDesktopNotificationPermission);
 #endif
-  bindMethod("findString", &LayoutTestController::findString);
-  bindMethod("isCommandEnabled", &LayoutTestController::isCommandEnabled);
-  bindMethod("hasCustomPageSizeStyle",
-             &LayoutTestController::hasCustomPageSizeStyle);
-  bindMethod("layerTreeAsText", &LayoutTestController::layerTreeAsText);
-  bindMethod("loseCompositorContext",
-             &LayoutTestController::loseCompositorContext);
-  bindMethod("markerTextForListItem",
-             &LayoutTestController::markerTextForListItem);
-  bindMethod("notifyDone", &LayoutTestController::notifyDone);
+  bindMethod("findString", &DRTTestRunner::findString);
+  bindMethod("isCommandEnabled", &DRTTestRunner::isCommandEnabled);
+  bindMethod("hasCustomPageSizeStyle", &DRTTestRunner::hasCustomPageSizeStyle);
+  bindMethod("layerTreeAsText", &DRTTestRunner::layerTreeAsText);
+  bindMethod("loseCompositorContext", &DRTTestRunner::loseCompositorContext);
+  bindMethod("markerTextForListItem", &DRTTestRunner::markerTextForListItem);
+  bindMethod("notifyDone", &DRTTestRunner::notifyDone);
   bindMethod("numberOfActiveAnimations",
-             &LayoutTestController::numberOfActiveAnimations);
-  bindMethod("numberOfPages", &LayoutTestController::numberOfPages);
-  bindMethod(
-      "numberOfPendingGeolocationPermissionRequests",
-      &LayoutTestController::numberOfPendingGeolocationPermissionRequests);
-  bindMethod("objCIdentityIsEqual", &LayoutTestController::objCIdentityIsEqual);
-  bindMethod("overridePreference", &LayoutTestController::overridePreference);
-  bindMethod("pageProperty", &LayoutTestController::pageProperty);
+             &DRTTestRunner::numberOfActiveAnimations);
+  bindMethod("numberOfPages", &DRTTestRunner::numberOfPages);
+  bindMethod("numberOfPendingGeolocationPermissionRequests",
+             &DRTTestRunner::numberOfPendingGeolocationPermissionRequests);
+  bindMethod("objCIdentityIsEqual", &DRTTestRunner::objCIdentityIsEqual);
+  bindMethod("overridePreference", &DRTTestRunner::overridePreference);
+  bindMethod("pageProperty", &DRTTestRunner::pageProperty);
   bindMethod("pageSizeAndMarginsInPixels",
-             &LayoutTestController::pageSizeAndMarginsInPixels);
-  bindMethod("pathToLocalResource", &LayoutTestController::pathToLocalResource);
+             &DRTTestRunner::pageSizeAndMarginsInPixels);
+  bindMethod("pathToLocalResource", &DRTTestRunner::pathToLocalResource);
   bindMethod("pauseAnimationAtTimeOnElementWithId",
-             &LayoutTestController::pauseAnimationAtTimeOnElementWithId);
+             &DRTTestRunner::pauseAnimationAtTimeOnElementWithId);
   bindMethod("pauseTransitionAtTimeOnElementWithId",
-             &LayoutTestController::pauseTransitionAtTimeOnElementWithId);
-  bindMethod("queueBackNavigation", &LayoutTestController::queueBackNavigation);
-  bindMethod("queueForwardNavigation",
-             &LayoutTestController::queueForwardNavigation);
-  bindMethod("queueLoadingScript", &LayoutTestController::queueLoadingScript);
-  bindMethod("queueLoad", &LayoutTestController::queueLoad);
-  bindMethod("queueLoadHTMLString", &LayoutTestController::queueLoadHTMLString);
-  bindMethod("queueNonLoadingScript",
-             &LayoutTestController::queueNonLoadingScript);
-  bindMethod("queueReload", &LayoutTestController::queueReload);
+             &DRTTestRunner::pauseTransitionAtTimeOnElementWithId);
+  bindMethod("queueBackNavigation", &DRTTestRunner::queueBackNavigation);
+  bindMethod("queueForwardNavigation", &DRTTestRunner::queueForwardNavigation);
+  bindMethod("queueLoadingScript", &DRTTestRunner::queueLoadingScript);
+  bindMethod("queueLoad", &DRTTestRunner::queueLoad);
+  bindMethod("queueLoadHTMLString", &DRTTestRunner::queueLoadHTMLString);
+  bindMethod("queueNonLoadingScript", &DRTTestRunner::queueNonLoadingScript);
+  bindMethod("queueReload", &DRTTestRunner::queueReload);
   bindMethod("removeOriginAccessWhitelistEntry",
-             &LayoutTestController::removeOriginAccessWhitelistEntry);
+             &DRTTestRunner::removeOriginAccessWhitelistEntry);
   bindMethod("repaintSweepHorizontally",
-             &LayoutTestController::repaintSweepHorizontally);
-  bindMethod("resetPageVisibility", &LayoutTestController::resetPageVisibility);
-  bindMethod("setAcceptsEditing", &LayoutTestController::setAcceptsEditing);
+             &DRTTestRunner::repaintSweepHorizontally);
+  bindMethod("resetPageVisibility", &DRTTestRunner::resetPageVisibility);
+  bindMethod("setAcceptsEditing", &DRTTestRunner::setAcceptsEditing);
   bindMethod("setAllowDisplayOfInsecureContent",
-             &LayoutTestController::setAllowDisplayOfInsecureContent);
+             &DRTTestRunner::setAllowDisplayOfInsecureContent);
   bindMethod("setAllowFileAccessFromFileURLs",
-             &LayoutTestController::setAllowFileAccessFromFileURLs);
+             &DRTTestRunner::setAllowFileAccessFromFileURLs);
   bindMethod("setAllowRunningOfInsecureContent",
-             &LayoutTestController::setAllowRunningOfInsecureContent);
+             &DRTTestRunner::setAllowRunningOfInsecureContent);
   bindMethod("setAllowUniversalAccessFromFileURLs",
-             &LayoutTestController::setAllowUniversalAccessFromFileURLs);
-  bindMethod("setAlwaysAcceptCookies",
-             &LayoutTestController::setAlwaysAcceptCookies);
+             &DRTTestRunner::setAllowUniversalAccessFromFileURLs);
+  bindMethod("setAlwaysAcceptCookies", &DRTTestRunner::setAlwaysAcceptCookies);
   bindMethod("setAuthorAndUserStylesEnabled",
-             &LayoutTestController::setAuthorAndUserStylesEnabled);
-  bindMethod("setAutofilled", &LayoutTestController::setAutofilled);
-  bindMethod("setCanOpenWindows", &LayoutTestController::setCanOpenWindows);
+             &DRTTestRunner::setAuthorAndUserStylesEnabled);
+  bindMethod("setAutofilled", &DRTTestRunner::setAutofilled);
+  bindMethod("setCanOpenWindows", &DRTTestRunner::setCanOpenWindows);
   bindMethod("setCloseRemainingWindowsWhenComplete",
-             &LayoutTestController::setCloseRemainingWindowsWhenComplete);
+             &DRTTestRunner::setCloseRemainingWindowsWhenComplete);
   bindMethod("setCustomPolicyDelegate",
-             &LayoutTestController::setCustomPolicyDelegate);
-  bindMethod("setDatabaseQuota", &LayoutTestController::setDatabaseQuota);
+             &DRTTestRunner::setCustomPolicyDelegate);
+  bindMethod("setDatabaseQuota", &DRTTestRunner::setDatabaseQuota);
   bindMethod("setDeferMainResourceDataLoad",
-             &LayoutTestController::setDeferMainResourceDataLoad);
+             &DRTTestRunner::setDeferMainResourceDataLoad);
   bindMethod("setDomainRelaxationForbiddenForURLScheme",
-             &LayoutTestController::setDomainRelaxationForbiddenForURLScheme);
-  bindMethod("setAudioData", &LayoutTestController::setAudioData);
+             &DRTTestRunner::setDomainRelaxationForbiddenForURLScheme);
+  bindMethod("setAudioData", &DRTTestRunner::setAudioData);
   bindMethod("setGeolocationPermission",
-             &LayoutTestController::setGeolocationPermission);
-  bindMethod("setIconDatabaseEnabled",
-             &LayoutTestController::setIconDatabaseEnabled);
+             &DRTTestRunner::setGeolocationPermission);
+  bindMethod("setIconDatabaseEnabled", &DRTTestRunner::setIconDatabaseEnabled);
   bindMethod("setJavaScriptCanAccessClipboard",
-             &LayoutTestController::setJavaScriptCanAccessClipboard);
+             &DRTTestRunner::setJavaScriptCanAccessClipboard);
   bindMethod("setMinimumTimerInterval",
-             &LayoutTestController::setMinimumTimerInterval);
+             &DRTTestRunner::setMinimumTimerInterval);
   bindMethod("setMockDeviceOrientation",
-             &LayoutTestController::setMockDeviceOrientation);
+             &DRTTestRunner::setMockDeviceOrientation);
   bindMethod("setMockGeolocationError",
-             &LayoutTestController::setMockGeolocationError);
+             &DRTTestRunner::setMockGeolocationError);
   bindMethod("setMockGeolocationPosition",
-             &LayoutTestController::setMockGeolocationPosition);
-  bindMethod("setPageVisibility", &LayoutTestController::setPageVisibility);
-  bindMethod("setPluginsEnabled", &LayoutTestController::setPluginsEnabled);
+             &DRTTestRunner::setMockGeolocationPosition);
+  bindMethod("setPageVisibility", &DRTTestRunner::setPageVisibility);
+  bindMethod("setPluginsEnabled", &DRTTestRunner::setPluginsEnabled);
 #if ENABLE(POINTER_LOCK)
   bindMethod("setPointerLockWillFailAsynchronously",
-             &LayoutTestController::setPointerLockWillFailAsynchronously);
+             &DRTTestRunner::setPointerLockWillFailAsynchronously);
   bindMethod("setPointerLockWillFailSynchronously",
-             &LayoutTestController::setPointerLockWillFailSynchronously);
+             &DRTTestRunner::setPointerLockWillFailSynchronously);
 #endif
   bindMethod("setPopupBlockingEnabled",
-             &LayoutTestController::setPopupBlockingEnabled);
-  bindMethod("setPOSIXLocale", &LayoutTestController::setPOSIXLocale);
-  bindMethod("setPrinting", &LayoutTestController::setPrinting);
-  bindMethod("setScrollbarPolicy", &LayoutTestController::setScrollbarPolicy);
+             &DRTTestRunner::setPopupBlockingEnabled);
+  bindMethod("setPOSIXLocale", &DRTTestRunner::setPOSIXLocale);
+  bindMethod("setPrinting", &DRTTestRunner::setPrinting);
+  bindMethod("setScrollbarPolicy", &DRTTestRunner::setScrollbarPolicy);
   bindMethod("setSelectTrailingWhitespaceEnabled",
-             &LayoutTestController::setSelectTrailingWhitespaceEnabled);
+             &DRTTestRunner::setSelectTrailingWhitespaceEnabled);
   bindMethod("setTextSubpixelPositioning",
-             &LayoutTestController::setTextSubpixelPositioning);
-  bindMethod("setBackingScaleFactor",
-             &LayoutTestController::setBackingScaleFactor);
+             &DRTTestRunner::setTextSubpixelPositioning);
+  bindMethod("setBackingScaleFactor", &DRTTestRunner::setBackingScaleFactor);
   bindMethod("setSmartInsertDeleteEnabled",
-             &LayoutTestController::setSmartInsertDeleteEnabled);
+             &DRTTestRunner::setSmartInsertDeleteEnabled);
   bindMethod("setStopProvisionalFrameLoads",
-             &LayoutTestController::setStopProvisionalFrameLoads);
+             &DRTTestRunner::setStopProvisionalFrameLoads);
   bindMethod("setTabKeyCyclesThroughElements",
-             &LayoutTestController::setTabKeyCyclesThroughElements);
+             &DRTTestRunner::setTabKeyCyclesThroughElements);
   bindMethod("setUserStyleSheetEnabled",
-             &LayoutTestController::setUserStyleSheetEnabled);
+             &DRTTestRunner::setUserStyleSheetEnabled);
   bindMethod("setUserStyleSheetLocation",
-             &LayoutTestController::setUserStyleSheetLocation);
-  bindMethod("setValueForUser", &LayoutTestController::setValueForUser);
+             &DRTTestRunner::setUserStyleSheetLocation);
+  bindMethod("setValueForUser", &DRTTestRunner::setValueForUser);
   bindMethod("setWillSendRequestClearHeader",
-             &LayoutTestController::setWillSendRequestClearHeader);
+             &DRTTestRunner::setWillSendRequestClearHeader);
   bindMethod("setWillSendRequestReturnsNull",
-             &LayoutTestController::setWillSendRequestReturnsNull);
+             &DRTTestRunner::setWillSendRequestReturnsNull);
   bindMethod("setWillSendRequestReturnsNullOnRedirect",
-             &LayoutTestController::setWillSendRequestReturnsNullOnRedirect);
-  bindMethod("setWindowIsKey", &LayoutTestController::setWindowIsKey);
-  bindMethod("setXSSAuditorEnabled",
-             &LayoutTestController::setXSSAuditorEnabled);
+             &DRTTestRunner::setWillSendRequestReturnsNullOnRedirect);
+  bindMethod("setWindowIsKey", &DRTTestRunner::setWindowIsKey);
+  bindMethod("setXSSAuditorEnabled", &DRTTestRunner::setXSSAuditorEnabled);
   bindMethod("setAsynchronousSpellCheckingEnabled",
-             &LayoutTestController::setAsynchronousSpellCheckingEnabled);
-  bindMethod("showWebInspector", &LayoutTestController::showWebInspector);
+             &DRTTestRunner::setAsynchronousSpellCheckingEnabled);
+  bindMethod("showWebInspector", &DRTTestRunner::showWebInspector);
 #if ENABLE(NOTIFICATIONS)
   bindMethod("simulateDesktopNotificationClick",
-             &LayoutTestController::simulateDesktopNotificationClick);
+             &DRTTestRunner::simulateDesktopNotificationClick);
 #endif
-  bindMethod("startSpeechInput", &LayoutTestController::startSpeechInput);
-  bindMethod("testRepaint", &LayoutTestController::testRepaint);
-  bindMethod("waitForPolicyDelegate",
-             &LayoutTestController::waitForPolicyDelegate);
-  bindMethod("waitUntilDone", &LayoutTestController::waitUntilDone);
-  bindMethod("windowCount", &LayoutTestController::windowCount);
-  bindMethod("setTextDirection", &LayoutTestController::setTextDirection);
-  bindMethod("setImagesAllowed", &LayoutTestController::setImagesAllowed);
-  bindMethod("setScriptsAllowed", &LayoutTestController::setScriptsAllowed);
-  bindMethod("setStorageAllowed", &LayoutTestController::setStorageAllowed);
-  bindMethod("setPluginsAllowed", &LayoutTestController::setPluginsAllowed);
+  bindMethod("startSpeechInput", &DRTTestRunner::startSpeechInput);
+  bindMethod("testRepaint", &DRTTestRunner::testRepaint);
+  bindMethod("waitForPolicyDelegate", &DRTTestRunner::waitForPolicyDelegate);
+  bindMethod("waitUntilDone", &DRTTestRunner::waitUntilDone);
+  bindMethod("windowCount", &DRTTestRunner::windowCount);
+  bindMethod("setTextDirection", &DRTTestRunner::setTextDirection);
+  bindMethod("setImagesAllowed", &DRTTestRunner::setImagesAllowed);
+  bindMethod("setScriptsAllowed", &DRTTestRunner::setScriptsAllowed);
+  bindMethod("setStorageAllowed", &DRTTestRunner::setStorageAllowed);
+  bindMethod("setPluginsAllowed", &DRTTestRunner::setPluginsAllowed);
 
   // The following are stubs.
-  bindMethod("abortModal", &LayoutTestController::abortModal);
+  bindMethod("abortModal", &DRTTestRunner::abortModal);
   bindMethod("accessStoredWebScriptObject",
-             &LayoutTestController::accessStoredWebScriptObject);
-  bindMethod("addDisallowedURL", &LayoutTestController::addDisallowedURL);
+             &DRTTestRunner::accessStoredWebScriptObject);
+  bindMethod("addDisallowedURL", &DRTTestRunner::addDisallowedURL);
   bindMethod("applicationCacheDiskUsageForOrigin",
-             &LayoutTestController::applicationCacheDiskUsageForOrigin);
+             &DRTTestRunner::applicationCacheDiskUsageForOrigin);
   bindMethod("callShouldCloseOnWebView",
-             &LayoutTestController::callShouldCloseOnWebView);
+             &DRTTestRunner::callShouldCloseOnWebView);
   bindMethod("clearAllApplicationCaches",
-             &LayoutTestController::clearAllApplicationCaches);
+             &DRTTestRunner::clearAllApplicationCaches);
   bindMethod("clearApplicationCacheForOrigin",
-             &LayoutTestController::clearApplicationCacheForOrigin);
-  bindMethod("clearBackForwardList",
-             &LayoutTestController::clearBackForwardList);
-  bindMethod("dumpAsWebArchive", &LayoutTestController::dumpAsWebArchive);
-  bindMethod("keepWebHistory", &LayoutTestController::keepWebHistory);
-  bindMethod("objCClassNameOf", &LayoutTestController::objCClassNameOf);
+             &DRTTestRunner::clearApplicationCacheForOrigin);
+  bindMethod("clearBackForwardList", &DRTTestRunner::clearBackForwardList);
+  bindMethod("dumpAsWebArchive", &DRTTestRunner::dumpAsWebArchive);
+  bindMethod("keepWebHistory", &DRTTestRunner::keepWebHistory);
+  bindMethod("objCClassNameOf", &DRTTestRunner::objCClassNameOf);
   bindMethod("setApplicationCacheOriginQuota",
-             &LayoutTestController::setApplicationCacheOriginQuota);
-  bindMethod("setCallCloseOnWebViews",
-             &LayoutTestController::setCallCloseOnWebViews);
+             &DRTTestRunner::setApplicationCacheOriginQuota);
+  bindMethod("setCallCloseOnWebViews", &DRTTestRunner::setCallCloseOnWebViews);
   bindMethod("setMainFrameIsFirstResponder",
-             &LayoutTestController::setMainFrameIsFirstResponder);
+             &DRTTestRunner::setMainFrameIsFirstResponder);
   bindMethod("setPrivateBrowsingEnabled",
-             &LayoutTestController::setPrivateBrowsingEnabled);
+             &DRTTestRunner::setPrivateBrowsingEnabled);
   bindMethod("setUseDashboardCompatibilityMode",
-             &LayoutTestController::setUseDashboardCompatibilityMode);
-  bindMethod("storeWebScriptObject",
-             &LayoutTestController::storeWebScriptObject);
-  bindMethod("deleteAllLocalStorage",
-             &LayoutTestController::deleteAllLocalStorage);
+             &DRTTestRunner::setUseDashboardCompatibilityMode);
+  bindMethod("storeWebScriptObject", &DRTTestRunner::storeWebScriptObject);
+  bindMethod("deleteAllLocalStorage", &DRTTestRunner::deleteAllLocalStorage);
   bindMethod("localStorageDiskUsageForOrigin",
-             &LayoutTestController::localStorageDiskUsageForOrigin);
+             &DRTTestRunner::localStorageDiskUsageForOrigin);
   bindMethod("originsWithLocalStorage",
-             &LayoutTestController::originsWithLocalStorage);
+             &DRTTestRunner::originsWithLocalStorage);
   bindMethod("deleteLocalStorageForOrigin",
-             &LayoutTestController::deleteLocalStorageForOrigin);
+             &DRTTestRunner::deleteLocalStorageForOrigin);
   bindMethod("observeStorageTrackerNotifications",
-             &LayoutTestController::observeStorageTrackerNotifications);
-  bindMethod("syncLocalStorage", &LayoutTestController::syncLocalStorage);
-  bindMethod(
-      "setShouldStayOnPageAfterHandlingBeforeUnload",
-      &LayoutTestController::setShouldStayOnPageAfterHandlingBeforeUnload);
-  bindMethod("enableFixedLayoutMode",
-             &LayoutTestController::enableFixedLayoutMode);
-  bindMethod("setFixedLayoutSize", &LayoutTestController::setFixedLayoutSize);
-  bindMethod("selectionAsMarkup", &LayoutTestController::selectionAsMarkup);
+             &DRTTestRunner::observeStorageTrackerNotifications);
+  bindMethod("syncLocalStorage", &DRTTestRunner::syncLocalStorage);
+  bindMethod("setShouldStayOnPageAfterHandlingBeforeUnload",
+             &DRTTestRunner::setShouldStayOnPageAfterHandlingBeforeUnload);
+  bindMethod("enableFixedLayoutMode", &DRTTestRunner::enableFixedLayoutMode);
+  bindMethod("setFixedLayoutSize", &DRTTestRunner::setFixedLayoutSize);
+  bindMethod("selectionAsMarkup", &DRTTestRunner::selectionAsMarkup);
   bindMethod("setHasCustomFullScreenBehavior",
-             &LayoutTestController::setHasCustomFullScreenBehavior);
-  bindMethod("textSurroundingNode", &LayoutTestController::textSurroundingNode);
+             &DRTTestRunner::setHasCustomFullScreenBehavior);
+  bindMethod("textSurroundingNode", &DRTTestRunner::textSurroundingNode);
 
   // The fallback method is called when an unknown method is invoked.
-  bindFallbackMethod(&LayoutTestController::fallbackMethod);
+  bindFallbackMethod(&DRTTestRunner::fallbackMethod);
 
   // Shared properties.
   // globalFlag is used by a number of layout tests in
@@ -385,19 +359,18 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   bindProperty("titleTextDirection", &m_titleTextDirection);
   bindProperty("platformName", &m_platformName);
   bindProperty("interceptPostMessage", &m_interceptPostMessage);
-  bindProperty("workerThreadCount", &LayoutTestController::workerThreadCount);
-  bindMethod("sendWebIntentResponse",
-             &LayoutTestController::sendWebIntentResponse);
-  bindMethod("deliverWebIntent", &LayoutTestController::deliverWebIntent);
+  bindProperty("workerThreadCount", &DRTTestRunner::workerThreadCount);
+  bindMethod("sendWebIntentResponse", &DRTTestRunner::sendWebIntentResponse);
+  bindMethod("deliverWebIntent", &DRTTestRunner::deliverWebIntent);
 }
 
-LayoutTestController::~LayoutTestController() {}
+DRTTestRunner::~DRTTestRunner() {}
 
-LayoutTestController::WorkQueue::~WorkQueue() {
+DRTTestRunner::WorkQueue::~WorkQueue() {
   reset();
 }
 
-void LayoutTestController::WorkQueue::processWorkSoon() {
+void DRTTestRunner::WorkQueue::processWorkSoon() {
   if (m_controller->m_shell->webViewHost()->topLoadingFrame())
     return;
 
@@ -408,7 +381,7 @@ void LayoutTestController::WorkQueue::processWorkSoon() {
     m_controller->m_shell->testFinished();
 }
 
-void LayoutTestController::WorkQueue::processWork() {
+void DRTTestRunner::WorkQueue::processWork() {
   TestShell* shell = m_controller->m_shell;
   // Quit doing work once a load is in progress.
   while (!m_queue.isEmpty()) {
@@ -423,13 +396,13 @@ void LayoutTestController::WorkQueue::processWork() {
     shell->testFinished();
 }
 
-void LayoutTestController::WorkQueue::reset() {
+void DRTTestRunner::WorkQueue::reset() {
   m_frozen = false;
   while (!m_queue.isEmpty())
     delete m_queue.takeFirst();
 }
 
-void LayoutTestController::WorkQueue::addWork(WorkItem* work) {
+void DRTTestRunner::WorkQueue::addWork(WorkItem* work) {
   if (m_frozen) {
     delete work;
     return;
@@ -437,8 +410,8 @@ void LayoutTestController::WorkQueue::addWork(WorkItem* work) {
   m_queue.append(work);
 }
 
-void LayoutTestController::dumpAsText(const CppArgumentList& arguments,
-                                      CppVariant* result) {
+void DRTTestRunner::dumpAsText(const CppArgumentList& arguments,
+                               CppVariant* result) {
   m_dumpAsText = true;
   m_generatePixelResults = false;
 
@@ -450,100 +423,97 @@ void LayoutTestController::dumpAsText(const CppArgumentList& arguments,
   result->setNull();
 }
 
-void LayoutTestController::dumpDatabaseCallbacks(const CppArgumentList&,
-                                                 CppVariant* result) {
+void DRTTestRunner::dumpDatabaseCallbacks(const CppArgumentList&,
+                                          CppVariant* result) {
   // Do nothing; we don't use this flag anywhere for now
   result->setNull();
 }
 
-void LayoutTestController::dumpEditingCallbacks(const CppArgumentList&,
-                                                CppVariant* result) {
+void DRTTestRunner::dumpEditingCallbacks(const CppArgumentList&,
+                                         CppVariant* result) {
   m_dumpEditingCallbacks = true;
   result->setNull();
 }
 
-void LayoutTestController::dumpBackForwardList(const CppArgumentList&,
-                                               CppVariant* result) {
+void DRTTestRunner::dumpBackForwardList(const CppArgumentList&,
+                                        CppVariant* result) {
   m_dumpBackForwardList = true;
   result->setNull();
 }
 
-void LayoutTestController::dumpFrameLoadCallbacks(const CppArgumentList&,
-                                                  CppVariant* result) {
+void DRTTestRunner::dumpFrameLoadCallbacks(const CppArgumentList&,
+                                           CppVariant* result) {
   m_dumpFrameLoadCallbacks = true;
   result->setNull();
 }
 
-void LayoutTestController::dumpProgressFinishedCallback(const CppArgumentList&,
-                                                        CppVariant* result) {
+void DRTTestRunner::dumpProgressFinishedCallback(const CppArgumentList&,
+                                                 CppVariant* result) {
   m_dumpProgressFinishedCallback = true;
   result->setNull();
 }
 
-void LayoutTestController::dumpUserGestureInFrameLoadCallbacks(
-    const CppArgumentList&,
-    CppVariant* result) {
+void DRTTestRunner::dumpUserGestureInFrameLoadCallbacks(const CppArgumentList&,
+                                                        CppVariant* result) {
   m_dumpUserGestureInFrameLoadCallbacks = true;
   result->setNull();
 }
 
-void LayoutTestController::dumpResourceLoadCallbacks(const CppArgumentList&,
-                                                     CppVariant* result) {
+void DRTTestRunner::dumpResourceLoadCallbacks(const CppArgumentList&,
+                                              CppVariant* result) {
   m_dumpResourceLoadCallbacks = true;
   result->setNull();
 }
 
-void LayoutTestController::dumpResourceResponseMIMETypes(const CppArgumentList&,
-                                                         CppVariant* result) {
+void DRTTestRunner::dumpResourceResponseMIMETypes(const CppArgumentList&,
+                                                  CppVariant* result) {
   m_dumpResourceResponseMIMETypes = true;
   result->setNull();
 }
 
-void LayoutTestController::dumpChildFrameScrollPositions(const CppArgumentList&,
-                                                         CppVariant* result) {
+void DRTTestRunner::dumpChildFrameScrollPositions(const CppArgumentList&,
+                                                  CppVariant* result) {
   m_dumpChildFrameScrollPositions = true;
   result->setNull();
 }
 
-void LayoutTestController::dumpChildFramesAsText(const CppArgumentList&,
-                                                 CppVariant* result) {
+void DRTTestRunner::dumpChildFramesAsText(const CppArgumentList&,
+                                          CppVariant* result) {
   m_dumpChildFramesAsText = true;
   result->setNull();
 }
 
-void LayoutTestController::dumpWindowStatusChanges(const CppArgumentList&,
-                                                   CppVariant* result) {
+void DRTTestRunner::dumpWindowStatusChanges(const CppArgumentList&,
+                                            CppVariant* result) {
   m_dumpWindowStatusChanges = true;
   result->setNull();
 }
 
-void LayoutTestController::dumpTitleChanges(const CppArgumentList&,
-                                            CppVariant* result) {
+void DRTTestRunner::dumpTitleChanges(const CppArgumentList&,
+                                     CppVariant* result) {
   m_dumpTitleChanges = true;
   result->setNull();
 }
 
-void LayoutTestController::dumpPermissionClientCallbacks(const CppArgumentList&,
-                                                         CppVariant* result) {
+void DRTTestRunner::dumpPermissionClientCallbacks(const CppArgumentList&,
+                                                  CppVariant* result) {
   m_dumpPermissionClientCallbacks = true;
   result->setNull();
 }
 
-void LayoutTestController::dumpCreateView(const CppArgumentList&,
-                                          CppVariant* result) {
+void DRTTestRunner::dumpCreateView(const CppArgumentList&, CppVariant* result) {
   m_dumpCreateView = true;
   result->setNull();
 }
 
-void LayoutTestController::setAcceptsEditing(const CppArgumentList& arguments,
-                                             CppVariant* result) {
+void DRTTestRunner::setAcceptsEditing(const CppArgumentList& arguments,
+                                      CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
     m_acceptsEditing = arguments[0].value.boolValue;
   result->setNull();
 }
 
-void LayoutTestController::waitUntilDone(const CppArgumentList&,
-                                         CppVariant* result) {
+void DRTTestRunner::waitUntilDone(const CppArgumentList&, CppVariant* result) {
   if (!webkit_support::BeingDebugged())
     postDelayedTask(new NotifyDoneTimedOutTask(this),
                     m_shell->layoutTestTimeout());
@@ -551,8 +521,7 @@ void LayoutTestController::waitUntilDone(const CppArgumentList&,
   result->setNull();
 }
 
-void LayoutTestController::notifyDone(const CppArgumentList&,
-                                      CppVariant* result) {
+void DRTTestRunner::notifyDone(const CppArgumentList&, CppVariant* result) {
   // Test didn't timeout. Kill the timeout timer.
   m_taskList.revokeAll();
 
@@ -560,7 +529,7 @@ void LayoutTestController::notifyDone(const CppArgumentList&,
   result->setNull();
 }
 
-void LayoutTestController::completeNotifyDone(bool isTimeout) {
+void DRTTestRunner::completeNotifyDone(bool isTimeout) {
   if (m_waitUntilDone && !m_shell->webViewHost()->topLoadingFrame() &&
       m_workQueue.isEmpty()) {
     if (isTimeout)
@@ -571,7 +540,7 @@ void LayoutTestController::completeNotifyDone(bool isTimeout) {
   m_waitUntilDone = false;
 }
 
-class WorkItemBackForward : public LayoutTestController::WorkItem {
+class WorkItemBackForward : public DRTTestRunner::WorkItem {
  public:
   WorkItemBackForward(int distance) : m_distance(distance) {}
   bool run(TestShell* shell) {
@@ -583,22 +552,21 @@ class WorkItemBackForward : public LayoutTestController::WorkItem {
   int m_distance;
 };
 
-void LayoutTestController::queueBackNavigation(const CppArgumentList& arguments,
-                                               CppVariant* result) {
+void DRTTestRunner::queueBackNavigation(const CppArgumentList& arguments,
+                                        CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isNumber())
     m_workQueue.addWork(new WorkItemBackForward(-arguments[0].toInt32()));
   result->setNull();
 }
 
-void LayoutTestController::queueForwardNavigation(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::queueForwardNavigation(const CppArgumentList& arguments,
+                                           CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isNumber())
     m_workQueue.addWork(new WorkItemBackForward(arguments[0].toInt32()));
   result->setNull();
 }
 
-class WorkItemReload : public LayoutTestController::WorkItem {
+class WorkItemReload : public DRTTestRunner::WorkItem {
  public:
   bool run(TestShell* shell) {
     shell->reload();
@@ -606,13 +574,12 @@ class WorkItemReload : public LayoutTestController::WorkItem {
   }
 };
 
-void LayoutTestController::queueReload(const CppArgumentList&,
-                                       CppVariant* result) {
+void DRTTestRunner::queueReload(const CppArgumentList&, CppVariant* result) {
   m_workQueue.addWork(new WorkItemReload);
   result->setNull();
 }
 
-class WorkItemLoadingScript : public LayoutTestController::WorkItem {
+class WorkItemLoadingScript : public DRTTestRunner::WorkItem {
  public:
   WorkItemLoadingScript(const string& script) : m_script(script) {}
   bool run(TestShell* shell) {
@@ -625,7 +592,7 @@ class WorkItemLoadingScript : public LayoutTestController::WorkItem {
   string m_script;
 };
 
-class WorkItemNonLoadingScript : public LayoutTestController::WorkItem {
+class WorkItemNonLoadingScript : public DRTTestRunner::WorkItem {
  public:
   WorkItemNonLoadingScript(const string& script) : m_script(script) {}
   bool run(TestShell* shell) {
@@ -638,22 +605,21 @@ class WorkItemNonLoadingScript : public LayoutTestController::WorkItem {
   string m_script;
 };
 
-void LayoutTestController::queueLoadingScript(const CppArgumentList& arguments,
-                                              CppVariant* result) {
+void DRTTestRunner::queueLoadingScript(const CppArgumentList& arguments,
+                                       CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isString())
     m_workQueue.addWork(new WorkItemLoadingScript(arguments[0].toString()));
   result->setNull();
 }
 
-void LayoutTestController::queueNonLoadingScript(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::queueNonLoadingScript(const CppArgumentList& arguments,
+                                          CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isString())
     m_workQueue.addWork(new WorkItemNonLoadingScript(arguments[0].toString()));
   result->setNull();
 }
 
-class WorkItemLoad : public LayoutTestController::WorkItem {
+class WorkItemLoad : public DRTTestRunner::WorkItem {
  public:
   WorkItemLoad(const WebURL& url, const WebString& target)
       : m_url(url), m_target(target) {}
@@ -667,8 +633,8 @@ class WorkItemLoad : public LayoutTestController::WorkItem {
   WebString m_target;
 };
 
-void LayoutTestController::queueLoad(const CppArgumentList& arguments,
-                                     CppVariant* result) {
+void DRTTestRunner::queueLoad(const CppArgumentList& arguments,
+                              CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isString()) {
     // FIXME: Implement WebURL::resolve() and avoid GURL.
     GURL currentURL = m_shell->webView()->mainFrame()->document().url();
@@ -683,7 +649,7 @@ void LayoutTestController::queueLoad(const CppArgumentList& arguments,
   result->setNull();
 }
 
-class WorkItemLoadHTMLString : public LayoutTestController::WorkItem {
+class WorkItemLoadHTMLString : public DRTTestRunner::WorkItem {
  public:
   WorkItemLoadHTMLString(const std::string& html, const WebURL& baseURL)
       : m_html(html), m_baseURL(baseURL) {}
@@ -704,8 +670,8 @@ class WorkItemLoadHTMLString : public LayoutTestController::WorkItem {
   WebURL m_unreachableURL;
 };
 
-void LayoutTestController::queueLoadHTMLString(const CppArgumentList& arguments,
-                                               CppVariant* result) {
+void DRTTestRunner::queueLoadHTMLString(const CppArgumentList& arguments,
+                                        CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isString()) {
     string html = arguments[0].toString();
     WebURL baseURL(GURL(""));
@@ -720,8 +686,8 @@ void LayoutTestController::queueLoadHTMLString(const CppArgumentList& arguments,
   result->setNull();
 }
 
-void LayoutTestController::objCIdentityIsEqual(const CppArgumentList& arguments,
-                                               CppVariant* result) {
+void DRTTestRunner::objCIdentityIsEqual(const CppArgumentList& arguments,
+                                        CppVariant* result) {
   if (arguments.size() < 2) {
     // This is the best we can do to return an error.
     result->setNull();
@@ -730,7 +696,7 @@ void LayoutTestController::objCIdentityIsEqual(const CppArgumentList& arguments,
   result->set(arguments[0].isEqual(arguments[1]));
 }
 
-void LayoutTestController::reset() {
+void DRTTestRunner::reset() {
   if (m_shell) {
     m_shell->webView()->setZoomLevel(false, 0);
     m_shell->webView()->setTabKeyCyclesThroughElements(true);
@@ -799,7 +765,7 @@ void LayoutTestController::reset() {
 #endif
 }
 
-void LayoutTestController::locationChangeDone() {
+void DRTTestRunner::locationChangeDone() {
   m_webHistoryItemCount.set(m_shell->navigationEntryCount());
 
   // No more new work after the first complete load.
@@ -809,19 +775,19 @@ void LayoutTestController::locationChangeDone() {
     m_workQueue.processWorkSoon();
 }
 
-void LayoutTestController::policyDelegateDone() {
+void DRTTestRunner::policyDelegateDone() {
   ASSERT(m_waitUntilDone);
   m_shell->testFinished();
   m_waitUntilDone = false;
 }
 
-void LayoutTestController::setCanOpenWindows(const CppArgumentList&,
-                                             CppVariant* result) {
+void DRTTestRunner::setCanOpenWindows(const CppArgumentList&,
+                                      CppVariant* result) {
   m_canOpenWindows = true;
   result->setNull();
 }
 
-void LayoutTestController::setTabKeyCyclesThroughElements(
+void DRTTestRunner::setTabKeyCyclesThroughElements(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
@@ -830,12 +796,11 @@ void LayoutTestController::setTabKeyCyclesThroughElements(
   result->setNull();
 }
 
-void LayoutTestController::windowCount(const CppArgumentList&,
-                                       CppVariant* result) {
+void DRTTestRunner::windowCount(const CppArgumentList&, CppVariant* result) {
   result->set(static_cast<int>(m_shell->windowCount()));
 }
 
-void LayoutTestController::setCloseRemainingWindowsWhenComplete(
+void DRTTestRunner::setCloseRemainingWindowsWhenComplete(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
@@ -843,15 +808,14 @@ void LayoutTestController::setCloseRemainingWindowsWhenComplete(
   result->setNull();
 }
 
-void LayoutTestController::setAlwaysAcceptCookies(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::setAlwaysAcceptCookies(const CppArgumentList& arguments,
+                                           CppVariant* result) {
   if (arguments.size() > 0)
     webkit_support::SetAcceptAllCookies(cppVariantToBool(arguments[0]));
   result->setNull();
 }
 
-void LayoutTestController::setAsynchronousSpellCheckingEnabled(
+void DRTTestRunner::setAsynchronousSpellCheckingEnabled(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
@@ -860,28 +824,27 @@ void LayoutTestController::setAsynchronousSpellCheckingEnabled(
   result->setNull();
 }
 
-void LayoutTestController::showWebInspector(const CppArgumentList&,
-                                            CppVariant* result) {
+void DRTTestRunner::showWebInspector(const CppArgumentList&,
+                                     CppVariant* result) {
   m_shell->showDevTools();
   result->setNull();
 }
 
-void LayoutTestController::closeWebInspector(const CppArgumentList& args,
-                                             CppVariant* result) {
+void DRTTestRunner::closeWebInspector(const CppArgumentList& args,
+                                      CppVariant* result) {
   m_shell->closeDevTools();
   result->setNull();
 }
 
-void LayoutTestController::setWindowIsKey(const CppArgumentList& arguments,
-                                          CppVariant* result) {
+void DRTTestRunner::setWindowIsKey(const CppArgumentList& arguments,
+                                   CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
     m_shell->setFocus(m_shell->webView(), arguments[0].value.boolValue);
   result->setNull();
 }
 
-void LayoutTestController::setUserStyleSheetEnabled(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::setUserStyleSheetEnabled(const CppArgumentList& arguments,
+                                             CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool()) {
     m_shell->preferences()->userStyleSheetLocation =
         arguments[0].value.boolValue ? m_userStyleSheetLocation : WebURL();
@@ -890,9 +853,8 @@ void LayoutTestController::setUserStyleSheetEnabled(
   result->setNull();
 }
 
-void LayoutTestController::setUserStyleSheetLocation(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::setUserStyleSheetLocation(const CppArgumentList& arguments,
+                                              CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isString()) {
     m_userStyleSheetLocation = webkit_support::LocalFileToDataURL(
         webkit_support::RewriteLayoutTestsURL(arguments[0].toString()));
@@ -902,7 +864,7 @@ void LayoutTestController::setUserStyleSheetLocation(
   result->setNull();
 }
 
-void LayoutTestController::setAuthorAndUserStylesEnabled(
+void DRTTestRunner::setAuthorAndUserStylesEnabled(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool()) {
@@ -913,8 +875,8 @@ void LayoutTestController::setAuthorAndUserStylesEnabled(
   result->setNull();
 }
 
-void LayoutTestController::execCommand(const CppArgumentList& arguments,
-                                       CppVariant* result) {
+void DRTTestRunner::execCommand(const CppArgumentList& arguments,
+                                CppVariant* result) {
   result->setNull();
   if (arguments.size() <= 0 || !arguments[0].isString())
     return;
@@ -931,8 +893,8 @@ void LayoutTestController::execCommand(const CppArgumentList& arguments,
       WebString::fromUTF8(command), WebString::fromUTF8(value));
 }
 
-void LayoutTestController::isCommandEnabled(const CppArgumentList& arguments,
-                                            CppVariant* result) {
+void DRTTestRunner::isCommandEnabled(const CppArgumentList& arguments,
+                                     CppVariant* result) {
   if (arguments.size() <= 0 || !arguments[0].isString()) {
     result->setNull();
     return;
@@ -944,9 +906,8 @@ void LayoutTestController::isCommandEnabled(const CppArgumentList& arguments,
   result->set(rv);
 }
 
-void LayoutTestController::setPopupBlockingEnabled(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::setPopupBlockingEnabled(const CppArgumentList& arguments,
+                                            CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool()) {
     bool blockPopups = arguments[0].toBoolean();
     m_shell->preferences()->javaScriptCanOpenWindowsAutomatically =
@@ -956,85 +917,80 @@ void LayoutTestController::setPopupBlockingEnabled(
   result->setNull();
 }
 
-void LayoutTestController::setImagesAllowed(const CppArgumentList& arguments,
-                                            CppVariant* result) {
+void DRTTestRunner::setImagesAllowed(const CppArgumentList& arguments,
+                                     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
     m_shell->webPermissions()->setImagesAllowed(arguments[0].toBoolean());
   result->setNull();
 }
 
-void LayoutTestController::setScriptsAllowed(const CppArgumentList& arguments,
-                                             CppVariant* result) {
+void DRTTestRunner::setScriptsAllowed(const CppArgumentList& arguments,
+                                      CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
     m_shell->webPermissions()->setScriptsAllowed(arguments[0].toBoolean());
   result->setNull();
 }
 
-void LayoutTestController::setStorageAllowed(const CppArgumentList& arguments,
-                                             CppVariant* result) {
+void DRTTestRunner::setStorageAllowed(const CppArgumentList& arguments,
+                                      CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
     m_shell->webPermissions()->setStorageAllowed(arguments[0].toBoolean());
   result->setNull();
 }
 
-void LayoutTestController::setPluginsAllowed(const CppArgumentList& arguments,
-                                             CppVariant* result) {
+void DRTTestRunner::setPluginsAllowed(const CppArgumentList& arguments,
+                                      CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
     m_shell->webPermissions()->setPluginsAllowed(arguments[0].toBoolean());
   result->setNull();
 }
 
-void LayoutTestController::setUseDashboardCompatibilityMode(
-    const CppArgumentList&,
-    CppVariant* result) {
+void DRTTestRunner::setUseDashboardCompatibilityMode(const CppArgumentList&,
+                                                     CppVariant* result) {
   // We have no need to support Dashboard Compatibility Mode (mac-only)
   result->setNull();
 }
 
-void LayoutTestController::clearAllApplicationCaches(const CppArgumentList&,
-                                                     CppVariant* result) {
+void DRTTestRunner::clearAllApplicationCaches(const CppArgumentList&,
+                                              CppVariant* result) {
   // FIXME: Implement to support application cache quotas.
   result->setNull();
 }
 
-void LayoutTestController::clearApplicationCacheForOrigin(
-    const CppArgumentList&,
-    CppVariant* result) {
+void DRTTestRunner::clearApplicationCacheForOrigin(const CppArgumentList&,
+                                                   CppVariant* result) {
   // FIXME: Implement to support deleting all application cache for an origin.
   result->setNull();
 }
 
-void LayoutTestController::setApplicationCacheOriginQuota(
-    const CppArgumentList&,
-    CppVariant* result) {
+void DRTTestRunner::setApplicationCacheOriginQuota(const CppArgumentList&,
+                                                   CppVariant* result) {
   // FIXME: Implement to support application cache quotas.
   result->setNull();
 }
 
-void LayoutTestController::originsWithApplicationCache(const CppArgumentList&,
-                                                       CppVariant* result) {
+void DRTTestRunner::originsWithApplicationCache(const CppArgumentList&,
+                                                CppVariant* result) {
   // FIXME: Implement to support getting origins that have application caches.
   result->setNull();
 }
 
-void LayoutTestController::applicationCacheDiskUsageForOrigin(
-    const CppArgumentList&,
-    CppVariant* result) {
+void DRTTestRunner::applicationCacheDiskUsageForOrigin(const CppArgumentList&,
+                                                       CppVariant* result) {
   // FIXME: Implement to support getting disk usage by all application cache for
   // an origin.
   result->setNull();
 }
 
-void LayoutTestController::setScrollbarPolicy(const CppArgumentList&,
-                                              CppVariant* result) {
+void DRTTestRunner::setScrollbarPolicy(const CppArgumentList&,
+                                       CppVariant* result) {
   // FIXME: implement.
   // Currently only has a non-null implementation on QT.
   result->setNull();
 }
 
-void LayoutTestController::setCustomPolicyDelegate(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::setCustomPolicyDelegate(const CppArgumentList& arguments,
+                                            CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool()) {
     bool enable = arguments[0].value.boolValue;
     bool permissive = false;
@@ -1045,14 +1001,14 @@ void LayoutTestController::setCustomPolicyDelegate(
   result->setNull();
 }
 
-void LayoutTestController::waitForPolicyDelegate(const CppArgumentList&,
-                                                 CppVariant* result) {
+void DRTTestRunner::waitForPolicyDelegate(const CppArgumentList&,
+                                          CppVariant* result) {
   m_shell->webViewHost()->waitForPolicyDelegate();
   m_waitUntilDone = true;
   result->setNull();
 }
 
-void LayoutTestController::setWillSendRequestClearHeader(
+void DRTTestRunner::setWillSendRequestClearHeader(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isString()) {
@@ -1063,7 +1019,7 @@ void LayoutTestController::setWillSendRequestClearHeader(
   result->setNull();
 }
 
-void LayoutTestController::setWillSendRequestReturnsNullOnRedirect(
+void DRTTestRunner::setWillSendRequestReturnsNullOnRedirect(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
@@ -1071,7 +1027,7 @@ void LayoutTestController::setWillSendRequestReturnsNullOnRedirect(
   result->setNull();
 }
 
-void LayoutTestController::setWillSendRequestReturnsNull(
+void DRTTestRunner::setWillSendRequestReturnsNull(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
@@ -1079,8 +1035,8 @@ void LayoutTestController::setWillSendRequestReturnsNull(
   result->setNull();
 }
 
-void LayoutTestController::pathToLocalResource(const CppArgumentList& arguments,
-                                               CppVariant* result) {
+void DRTTestRunner::pathToLocalResource(const CppArgumentList& arguments,
+                                        CppVariant* result) {
   result->setNull();
   if (arguments.size() <= 0 || !arguments[0].isString())
     return;
@@ -1117,19 +1073,19 @@ void LayoutTestController::pathToLocalResource(const CppArgumentList& arguments,
   result->set(webkit_support::RewriteLayoutTestsURL(url).spec());
 }
 
-void LayoutTestController::addFileToPasteboardOnDrag(const CppArgumentList&,
-                                                     CppVariant* result) {
+void DRTTestRunner::addFileToPasteboardOnDrag(const CppArgumentList&,
+                                              CppVariant* result) {
   result->setNull();
   m_shouldAddFileToPasteboard = true;
 }
 
-void LayoutTestController::setStopProvisionalFrameLoads(const CppArgumentList&,
-                                                        CppVariant* result) {
+void DRTTestRunner::setStopProvisionalFrameLoads(const CppArgumentList&,
+                                                 CppVariant* result) {
   result->setNull();
   m_stopProvisionalFrameLoads = true;
 }
 
-void LayoutTestController::setSmartInsertDeleteEnabled(
+void DRTTestRunner::setSmartInsertDeleteEnabled(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
@@ -1138,7 +1094,7 @@ void LayoutTestController::setSmartInsertDeleteEnabled(
   result->setNull();
 }
 
-void LayoutTestController::setSelectTrailingWhitespaceEnabled(
+void DRTTestRunner::setSelectTrailingWhitespaceEnabled(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
@@ -1147,7 +1103,7 @@ void LayoutTestController::setSelectTrailingWhitespaceEnabled(
   result->setNull();
 }
 
-bool LayoutTestController::pauseAnimationAtTimeOnElementWithId(
+bool DRTTestRunner::pauseAnimationAtTimeOnElementWithId(
     const WebString& animationName,
     double time,
     const WebString& elementId) {
@@ -1165,7 +1121,7 @@ bool LayoutTestController::pauseAnimationAtTimeOnElementWithId(
   return controller->pauseAnimationAtTime(element, animationName, time);
 }
 
-bool LayoutTestController::pauseTransitionAtTimeOnElementWithId(
+bool DRTTestRunner::pauseTransitionAtTimeOnElementWithId(
     const WebString& propertyName,
     double time,
     const WebString& elementId) {
@@ -1183,7 +1139,7 @@ bool LayoutTestController::pauseTransitionAtTimeOnElementWithId(
   return controller->pauseTransitionAtTime(element, propertyName, time);
 }
 
-bool LayoutTestController::elementDoesAutoCompleteForElementWithId(
+bool DRTTestRunner::elementDoesAutoCompleteForElementWithId(
     const WebString& elementId) {
   WebFrame* webFrame = m_shell->webView()->mainFrame();
   if (!webFrame)
@@ -1197,7 +1153,7 @@ bool LayoutTestController::elementDoesAutoCompleteForElementWithId(
   return inputElement.autoComplete();
 }
 
-int LayoutTestController::numberOfActiveAnimations() {
+int DRTTestRunner::numberOfActiveAnimations() {
   WebFrame* webFrame = m_shell->webView()->mainFrame();
   if (!webFrame)
     return -1;
@@ -1209,7 +1165,7 @@ int LayoutTestController::numberOfActiveAnimations() {
   return controller->numberOfActiveAnimations();
 }
 
-void LayoutTestController::pauseAnimationAtTimeOnElementWithId(
+void DRTTestRunner::pauseAnimationAtTimeOnElementWithId(
     const CppArgumentList& arguments,
     CppVariant* result) {
   result->set(false);
@@ -1223,7 +1179,7 @@ void LayoutTestController::pauseAnimationAtTimeOnElementWithId(
   }
 }
 
-void LayoutTestController::pauseTransitionAtTimeOnElementWithId(
+void DRTTestRunner::pauseTransitionAtTimeOnElementWithId(
     const CppArgumentList& arguments,
     CppVariant* result) {
   result->set(false);
@@ -1237,7 +1193,7 @@ void LayoutTestController::pauseTransitionAtTimeOnElementWithId(
   }
 }
 
-void LayoutTestController::elementDoesAutoCompleteForElementWithId(
+void DRTTestRunner::elementDoesAutoCompleteForElementWithId(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() != 1 || !arguments[0].isString()) {
@@ -1248,9 +1204,8 @@ void LayoutTestController::elementDoesAutoCompleteForElementWithId(
   result->set(elementDoesAutoCompleteForElementWithId(elementId));
 }
 
-void LayoutTestController::enableAutoResizeMode(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::enableAutoResizeMode(const CppArgumentList& arguments,
+                                         CppVariant* result) {
   if (arguments.size() != 4) {
     result->set(false);
     return;
@@ -1267,9 +1222,8 @@ void LayoutTestController::enableAutoResizeMode(
   result->set(true);
 }
 
-void LayoutTestController::disableAutoResizeMode(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::disableAutoResizeMode(const CppArgumentList& arguments,
+                                          CppVariant* result) {
   if (arguments.size() != 2) {
     result->set(false);
     return;
@@ -1285,31 +1239,31 @@ void LayoutTestController::disableAutoResizeMode(
   result->set(true);
 }
 
-void LayoutTestController::numberOfActiveAnimations(const CppArgumentList&,
-                                                    CppVariant* result) {
+void DRTTestRunner::numberOfActiveAnimations(const CppArgumentList&,
+                                             CppVariant* result) {
   result->set(numberOfActiveAnimations());
 }
 
-void LayoutTestController::disableImageLoading(const CppArgumentList&,
-                                               CppVariant* result) {
+void DRTTestRunner::disableImageLoading(const CppArgumentList&,
+                                        CppVariant* result) {
   m_shell->preferences()->loadsImagesAutomatically = false;
   m_shell->applyPreferences();
   result->setNull();
 }
 
-void LayoutTestController::setIconDatabaseEnabled(const CppArgumentList&,
-                                                  CppVariant* result) {
+void DRTTestRunner::setIconDatabaseEnabled(const CppArgumentList&,
+                                           CppVariant* result) {
   // We don't use the WebKit icon database.
   result->setNull();
 }
 
-void LayoutTestController::callShouldCloseOnWebView(const CppArgumentList&,
-                                                    CppVariant* result) {
+void DRTTestRunner::callShouldCloseOnWebView(const CppArgumentList&,
+                                             CppVariant* result) {
   result->set(m_shell->webView()->dispatchBeforeUnloadEvent());
 }
 
 #if ENABLE(NOTIFICATIONS)
-void LayoutTestController::grantDesktopNotificationPermission(
+void DRTTestRunner::grantDesktopNotificationPermission(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() != 1 || !arguments[0].isString()) {
@@ -1323,7 +1277,7 @@ void LayoutTestController::grantDesktopNotificationPermission(
   result->set(true);
 }
 
-void LayoutTestController::simulateDesktopNotificationClick(
+void DRTTestRunner::simulateDesktopNotificationClick(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() != 1 || !arguments[0].isString()) {
@@ -1340,7 +1294,7 @@ void LayoutTestController::simulateDesktopNotificationClick(
 }
 #endif
 
-void LayoutTestController::setDomainRelaxationForbiddenForURLScheme(
+void DRTTestRunner::setDomainRelaxationForbiddenForURLScheme(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() != 2 || !arguments[0].isBool() ||
@@ -1350,7 +1304,7 @@ void LayoutTestController::setDomainRelaxationForbiddenForURLScheme(
       cppVariantToBool(arguments[0]), cppVariantToWebString(arguments[1]));
 }
 
-void LayoutTestController::setDeferMainResourceDataLoad(
+void DRTTestRunner::setDeferMainResourceDataLoad(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() == 1)
@@ -1361,25 +1315,25 @@ void LayoutTestController::setDeferMainResourceDataLoad(
 // Unimplemented stubs
 //
 
-void LayoutTestController::dumpAsWebArchive(const CppArgumentList& arguments,
-                                            CppVariant* result) {
+void DRTTestRunner::dumpAsWebArchive(const CppArgumentList& arguments,
+                                     CppVariant* result) {
   result->setNull();
 }
 
-void LayoutTestController::setMainFrameIsFirstResponder(
+void DRTTestRunner::setMainFrameIsFirstResponder(
     const CppArgumentList& arguments,
     CppVariant* result) {
   result->setNull();
 }
 
-void LayoutTestController::dumpSelectionRect(const CppArgumentList& arguments,
-                                             CppVariant* result) {
+void DRTTestRunner::dumpSelectionRect(const CppArgumentList& arguments,
+                                      CppVariant* result) {
   m_dumpSelectionRect = true;
   result->setNull();
 }
 
-void LayoutTestController::display(const CppArgumentList& arguments,
-                                   CppVariant* result) {
+void DRTTestRunner::display(const CppArgumentList& arguments,
+                            CppVariant* result) {
   WebViewHost* host = m_shell->webViewHost();
   const WebKit::WebSize& size = m_shell->webView()->size();
   WebRect rect(0, 0, size.width, size.height);
@@ -1389,73 +1343,67 @@ void LayoutTestController::display(const CppArgumentList& arguments,
   result->setNull();
 }
 
-void LayoutTestController::displayInvalidatedRegion(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::displayInvalidatedRegion(const CppArgumentList& arguments,
+                                             CppVariant* result) {
   WebViewHost* host = m_shell->webViewHost();
   host->paintInvalidatedRegion();
   host->displayRepaintMask();
   result->setNull();
 }
 
-void LayoutTestController::testRepaint(const CppArgumentList&,
-                                       CppVariant* result) {
+void DRTTestRunner::testRepaint(const CppArgumentList&, CppVariant* result) {
   m_testRepaint = true;
   result->setNull();
 }
 
-void LayoutTestController::repaintSweepHorizontally(const CppArgumentList&,
-                                                    CppVariant* result) {
+void DRTTestRunner::repaintSweepHorizontally(const CppArgumentList&,
+                                             CppVariant* result) {
   m_sweepHorizontally = true;
   result->setNull();
 }
 
-void LayoutTestController::clearBackForwardList(
+void DRTTestRunner::clearBackForwardList(const CppArgumentList& arguments,
+                                         CppVariant* result) {
+  result->setNull();
+}
+
+void DRTTestRunner::keepWebHistory(const CppArgumentList& arguments,
+                                   CppVariant* result) {
+  result->setNull();
+}
+
+void DRTTestRunner::storeWebScriptObject(const CppArgumentList& arguments,
+                                         CppVariant* result) {
+  result->setNull();
+}
+
+void DRTTestRunner::accessStoredWebScriptObject(
     const CppArgumentList& arguments,
     CppVariant* result) {
   result->setNull();
 }
 
-void LayoutTestController::keepWebHistory(const CppArgumentList& arguments,
-                                          CppVariant* result) {
+void DRTTestRunner::objCClassNameOf(const CppArgumentList& arguments,
+                                    CppVariant* result) {
   result->setNull();
 }
 
-void LayoutTestController::storeWebScriptObject(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::addDisallowedURL(const CppArgumentList& arguments,
+                                     CppVariant* result) {
   result->setNull();
 }
 
-void LayoutTestController::accessStoredWebScriptObject(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
-  result->setNull();
-}
-
-void LayoutTestController::objCClassNameOf(const CppArgumentList& arguments,
+void DRTTestRunner::setCallCloseOnWebViews(const CppArgumentList& arguments,
                                            CppVariant* result) {
   result->setNull();
 }
 
-void LayoutTestController::addDisallowedURL(const CppArgumentList& arguments,
-                                            CppVariant* result) {
+void DRTTestRunner::setPrivateBrowsingEnabled(const CppArgumentList& arguments,
+                                              CppVariant* result) {
   result->setNull();
 }
 
-void LayoutTestController::setCallCloseOnWebViews(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
-  result->setNull();
-}
-
-void LayoutTestController::setPrivateBrowsingEnabled(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
-  result->setNull();
-}
-
-void LayoutTestController::setJavaScriptCanAccessClipboard(
+void DRTTestRunner::setJavaScriptCanAccessClipboard(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool()) {
@@ -1466,9 +1414,8 @@ void LayoutTestController::setJavaScriptCanAccessClipboard(
   result->setNull();
 }
 
-void LayoutTestController::setXSSAuditorEnabled(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::setXSSAuditorEnabled(const CppArgumentList& arguments,
+                                         CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool()) {
     m_shell->preferences()->XSSAuditorEnabled = arguments[0].value.boolValue;
     m_shell->applyPreferences();
@@ -1476,7 +1423,7 @@ void LayoutTestController::setXSSAuditorEnabled(
   result->setNull();
 }
 
-void LayoutTestController::evaluateScriptInIsolatedWorldAndReturnValue(
+void DRTTestRunner::evaluateScriptInIsolatedWorldAndReturnValue(
     const CppArgumentList& arguments,
     CppVariant* result) {
   v8::HandleScope scope;
@@ -1509,7 +1456,7 @@ void LayoutTestController::evaluateScriptInIsolatedWorldAndReturnValue(
   }
 }
 
-void LayoutTestController::evaluateScriptInIsolatedWorld(
+void DRTTestRunner::evaluateScriptInIsolatedWorld(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() >= 2 && arguments[0].isNumber() &&
@@ -1523,7 +1470,7 @@ void LayoutTestController::evaluateScriptInIsolatedWorld(
   result->setNull();
 }
 
-void LayoutTestController::setIsolatedWorldSecurityOrigin(
+void DRTTestRunner::setIsolatedWorldSecurityOrigin(
     const CppArgumentList& arguments,
     CppVariant* result) {
   result->setNull();
@@ -1537,7 +1484,7 @@ void LayoutTestController::setIsolatedWorldSecurityOrigin(
       WebSecurityOrigin::createFromString(cppVariantToWebString(arguments[1])));
 }
 
-void LayoutTestController::setAllowUniversalAccessFromFileURLs(
+void DRTTestRunner::setAllowUniversalAccessFromFileURLs(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool()) {
@@ -1548,7 +1495,7 @@ void LayoutTestController::setAllowUniversalAccessFromFileURLs(
   result->setNull();
 }
 
-void LayoutTestController::setAllowDisplayOfInsecureContent(
+void DRTTestRunner::setAllowDisplayOfInsecureContent(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
@@ -1558,7 +1505,7 @@ void LayoutTestController::setAllowDisplayOfInsecureContent(
   result->setNull();
 }
 
-void LayoutTestController::setAllowFileAccessFromFileURLs(
+void DRTTestRunner::setAllowFileAccessFromFileURLs(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool()) {
@@ -1569,7 +1516,7 @@ void LayoutTestController::setAllowFileAccessFromFileURLs(
   result->setNull();
 }
 
-void LayoutTestController::setAllowRunningOfInsecureContent(
+void DRTTestRunner::setAllowRunningOfInsecureContent(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool())
@@ -1581,7 +1528,7 @@ void LayoutTestController::setAllowRunningOfInsecureContent(
 
 // Need these conversions because the format of the value for booleans
 // may vary - for example, on mac "1" and "0" are used for boolean.
-bool LayoutTestController::cppVariantToBool(const CppVariant& value) {
+bool DRTTestRunner::cppVariantToBool(const CppVariant& value) {
   if (value.isBool())
     return value.toBoolean();
   if (value.isNumber())
@@ -1597,7 +1544,7 @@ bool LayoutTestController::cppVariantToBool(const CppVariant& value) {
   return false;
 }
 
-int32_t LayoutTestController::cppVariantToInt32(const CppVariant& value) {
+int32_t DRTTestRunner::cppVariantToInt32(const CppVariant& value) {
   if (value.isNumber())
     return value.toInt32();
   if (value.isString()) {
@@ -1614,7 +1561,7 @@ int32_t LayoutTestController::cppVariantToInt32(const CppVariant& value) {
   return 0;
 }
 
-WebString LayoutTestController::cppVariantToWebString(const CppVariant& value) {
+WebString DRTTestRunner::cppVariantToWebString(const CppVariant& value) {
   if (!value.isString()) {
     logErrorToConsole("Invalid value for preference. Expected string value.");
     return WebString();
@@ -1622,7 +1569,7 @@ WebString LayoutTestController::cppVariantToWebString(const CppVariant& value) {
   return WebString::fromUTF8(value.toString());
 }
 
-Vector<WebString> LayoutTestController::cppVariantToWebStringArray(
+Vector<WebString> DRTTestRunner::cppVariantToWebStringArray(
     const CppVariant& value) {
   if (!value.isObject()) {
     logErrorToConsole("Invalid value for preference. Expected object value.");
@@ -1652,8 +1599,8 @@ static void setFontMap(WebPreferences::ScriptFontFamilyMap& map,
   }
 }
 
-void LayoutTestController::overridePreference(const CppArgumentList& arguments,
-                                              CppVariant* result) {
+void DRTTestRunner::overridePreference(const CppArgumentList& arguments,
+                                       CppVariant* result) {
   result->setNull();
   if (arguments.size() != 2 || !arguments[0].isString())
     return;
@@ -1755,15 +1702,14 @@ void LayoutTestController::overridePreference(const CppArgumentList& arguments,
   m_shell->applyPreferences();
 }
 
-void LayoutTestController::fallbackMethod(const CppArgumentList&,
-                                          CppVariant* result) {
+void DRTTestRunner::fallbackMethod(const CppArgumentList&, CppVariant* result) {
   printf(
       "CONSOLE MESSAGE: JavaScript ERROR: unknown method called on "
-      "LayoutTestController\n");
+      "DRTTestRunner\n");
   result->setNull();
 }
 
-void LayoutTestController::addOriginAccessWhitelistEntry(
+void DRTTestRunner::addOriginAccessWhitelistEntry(
     const CppArgumentList& arguments,
     CppVariant* result) {
   result->setNull();
@@ -1782,7 +1728,7 @@ void LayoutTestController::addOriginAccessWhitelistEntry(
       cppVariantToWebString(arguments[2]), arguments[3].toBoolean());
 }
 
-void LayoutTestController::removeOriginAccessWhitelistEntry(
+void DRTTestRunner::removeOriginAccessWhitelistEntry(
     const CppArgumentList& arguments,
     CppVariant* result) {
   result->setNull();
@@ -1801,21 +1747,21 @@ void LayoutTestController::removeOriginAccessWhitelistEntry(
       cppVariantToWebString(arguments[2]), arguments[3].toBoolean());
 }
 
-void LayoutTestController::clearAllDatabases(const CppArgumentList& arguments,
-                                             CppVariant* result) {
+void DRTTestRunner::clearAllDatabases(const CppArgumentList& arguments,
+                                      CppVariant* result) {
   result->setNull();
   webkit_support::ClearAllDatabases();
 }
 
-void LayoutTestController::setDatabaseQuota(const CppArgumentList& arguments,
-                                            CppVariant* result) {
+void DRTTestRunner::setDatabaseQuota(const CppArgumentList& arguments,
+                                     CppVariant* result) {
   result->setNull();
   if ((arguments.size() >= 1) && arguments[0].isNumber())
     webkit_support::SetDatabaseQuota(arguments[0].toInt32());
 }
 
-void LayoutTestController::setPOSIXLocale(const CppArgumentList& arguments,
-                                          CppVariant* result) {
+void DRTTestRunner::setPOSIXLocale(const CppArgumentList& arguments,
+                                   CppVariant* result) {
   result->setNull();
   if (arguments.size() == 1 && arguments[0].isString())
     setlocale(LC_ALL, arguments[0].toString().c_str());
@@ -1888,15 +1834,14 @@ static bool parsePageNumberSizeMargins(const CppArgumentList& arguments,
   return true;
 }
 
-void LayoutTestController::setPrinting(const CppArgumentList& arguments,
-                                       CppVariant* result) {
+void DRTTestRunner::setPrinting(const CppArgumentList& arguments,
+                                CppVariant* result) {
   setIsPrinting(true);
   result->setNull();
 }
 
-void LayoutTestController::pageSizeAndMarginsInPixels(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::pageSizeAndMarginsInPixels(const CppArgumentList& arguments,
+                                               CppVariant* result) {
   result->set("");
   int pageNumber = 0;
   int width = 0;
@@ -1923,9 +1868,8 @@ void LayoutTestController::pageSizeAndMarginsInPixels(
   result->set(resultString.str());
 }
 
-void LayoutTestController::hasCustomPageSizeStyle(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::hasCustomPageSizeStyle(const CppArgumentList& arguments,
+                                           CppVariant* result) {
   result->set(false);
   int pageIndex = 0;
   if (!parsePageNumber(arguments, 0, &pageIndex))
@@ -1936,8 +1880,8 @@ void LayoutTestController::hasCustomPageSizeStyle(
   result->set(frame->hasCustomPageSizeStyle(pageIndex));
 }
 
-void LayoutTestController::pageProperty(const CppArgumentList& arguments,
-                                        CppVariant* result) {
+void DRTTestRunner::pageProperty(const CppArgumentList& arguments,
+                                 CppVariant* result) {
   result->set("");
   int pageNumber = 0;
   if (!parsePageNumber(arguments, 1, &pageNumber))
@@ -1955,8 +1899,8 @@ void LayoutTestController::pageProperty(const CppArgumentList& arguments,
   frame->printEnd();
 }
 
-void LayoutTestController::numberOfPages(const CppArgumentList& arguments,
-                                         CppVariant* result) {
+void DRTTestRunner::numberOfPages(const CppArgumentList& arguments,
+                                  CppVariant* result) {
   result->setNull();
   int pageWidthInPixels = 0;
   int pageHeightInPixels = 0;
@@ -1973,7 +1917,7 @@ void LayoutTestController::numberOfPages(const CppArgumentList& arguments,
   result->set(numberOfPages);
 }
 
-void LayoutTestController::numberOfPendingGeolocationPermissionRequests(
+void DRTTestRunner::numberOfPendingGeolocationPermissionRequests(
     const CppArgumentList& arguments,
     CppVariant* result) {
   result->setNull();
@@ -1986,16 +1930,15 @@ void LayoutTestController::numberOfPendingGeolocationPermissionRequests(
   result->set(numberOfRequests);
 }
 
-void LayoutTestController::logErrorToConsole(const std::string& text) {
+void DRTTestRunner::logErrorToConsole(const std::string& text) {
   m_shell->webViewHost()->didAddMessageToConsole(
       WebConsoleMessage(WebConsoleMessage::LevelError,
                         WebString::fromUTF8(text)),
       WebString(), 0);
 }
 
-void LayoutTestController::evaluateInWebInspector(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::evaluateInWebInspector(const CppArgumentList& arguments,
+                                           CppVariant* result) {
   result->setNull();
   if (arguments.size() < 2 || !arguments[0].isNumber() ||
       !arguments[1].isString())
@@ -2004,16 +1947,15 @@ void LayoutTestController::evaluateInWebInspector(
                                                       arguments[1].toString());
 }
 
-void LayoutTestController::forceRedSelectionColors(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::forceRedSelectionColors(const CppArgumentList& arguments,
+                                            CppVariant* result) {
   result->setNull();
   m_shell->webView()->setSelectionColors(0xffee0000, 0xff00ee00, 0xff000000,
                                          0xffc0c0c0);
 }
 
-void LayoutTestController::addUserScript(const CppArgumentList& arguments,
-                                         CppVariant* result) {
+void DRTTestRunner::addUserScript(const CppArgumentList& arguments,
+                                  CppVariant* result) {
   result->setNull();
   if (arguments.size() < 3 || !arguments[0].isString() ||
       !arguments[1].isBool() || !arguments[2].isBool())
@@ -2026,8 +1968,8 @@ void LayoutTestController::addUserScript(const CppArgumentList& arguments,
                                : WebView::UserContentInjectInTopFrameOnly);
 }
 
-void LayoutTestController::addUserStyleSheet(const CppArgumentList& arguments,
-                                             CppVariant* result) {
+void DRTTestRunner::addUserStyleSheet(const CppArgumentList& arguments,
+                                      CppVariant* result) {
   result->setNull();
   if (arguments.size() < 2 || !arguments[0].isString() ||
       !arguments[1].isBool())
@@ -2041,9 +1983,8 @@ void LayoutTestController::addUserStyleSheet(const CppArgumentList& arguments,
       WebView::UserStyleInjectInExistingDocuments);
 }
 
-void LayoutTestController::setMockDeviceOrientation(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::setMockDeviceOrientation(const CppArgumentList& arguments,
+                                             CppVariant* result) {
   result->setNull();
   if (arguments.size() < 6 || !arguments[0].isBool() ||
       !arguments[1].isNumber() || !arguments[2].isBool() ||
@@ -2072,9 +2013,8 @@ void LayoutTestController::setMockDeviceOrientation(
 // FIXME: For greater test flexibility, we should be able to set each page's
 // geolocation mock individually.
 // https://bugs.webkit.org/show_bug.cgi?id=52368
-void LayoutTestController::setGeolocationPermission(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::setGeolocationPermission(const CppArgumentList& arguments,
+                                             CppVariant* result) {
   result->setNull();
   if (arguments.size() < 1 || !arguments[0].isBool())
     return;
@@ -2084,9 +2024,8 @@ void LayoutTestController::setGeolocationPermission(
         arguments[0].toBoolean());
 }
 
-void LayoutTestController::setMockGeolocationPosition(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::setMockGeolocationPosition(const CppArgumentList& arguments,
+                                               CppVariant* result) {
   result->setNull();
   if (arguments.size() < 3 || !arguments[0].isNumber() ||
       !arguments[1].isNumber() || !arguments[2].isNumber())
@@ -2098,9 +2037,8 @@ void LayoutTestController::setMockGeolocationPosition(
         arguments[2].toDouble());
 }
 
-void LayoutTestController::setMockGeolocationError(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::setMockGeolocationError(const CppArgumentList& arguments,
+                                            CppVariant* result) {
   result->setNull();
   if (arguments.size() < 2 || !arguments[0].isNumber() ||
       !arguments[1].isString())
@@ -2111,15 +2049,14 @@ void LayoutTestController::setMockGeolocationError(
         arguments[0].toInt32(), cppVariantToWebString(arguments[1]));
 }
 
-void LayoutTestController::abortModal(const CppArgumentList& arguments,
-                                      CppVariant* result) {
+void DRTTestRunner::abortModal(const CppArgumentList& arguments,
+                               CppVariant* result) {
   result->setNull();
 }
 
 #if ENABLE(INPUT_SPEECH)
-void LayoutTestController::addMockSpeechInputResult(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::addMockSpeechInputResult(const CppArgumentList& arguments,
+                                             CppVariant* result) {
   result->setNull();
   if (arguments.size() < 3 || !arguments[0].isString() ||
       !arguments[1].isNumber() || !arguments[2].isString())
@@ -2132,9 +2069,8 @@ void LayoutTestController::addMockSpeechInputResult(
                                          cppVariantToWebString(arguments[2]));
 }
 
-void LayoutTestController::setMockSpeechInputDumpRect(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::setMockSpeechInputDumpRect(const CppArgumentList& arguments,
+                                               CppVariant* result) {
   result->setNull();
   if (arguments.size() < 1 || !arguments[0].isBool())
     return;
@@ -2146,7 +2082,7 @@ void LayoutTestController::setMockSpeechInputDumpRect(
 #endif
 
 #if ENABLE(SCRIPTED_SPEECH)
-void LayoutTestController::addMockSpeechRecognitionResult(
+void DRTTestRunner::addMockSpeechRecognitionResult(
     const CppArgumentList& arguments,
     CppVariant* result) {
   result->setNull();
@@ -2160,7 +2096,7 @@ void LayoutTestController::addMockSpeechRecognitionResult(
                               arguments[1].toDouble());
 }
 
-void LayoutTestController::setMockSpeechRecognitionError(
+void DRTTestRunner::setMockSpeechRecognitionError(
     const CppArgumentList& arguments,
     CppVariant* result) {
   result->setNull();
@@ -2174,9 +2110,8 @@ void LayoutTestController::setMockSpeechRecognitionError(
                          cppVariantToWebString(arguments[1]));
 }
 
-void LayoutTestController::wasMockSpeechRecognitionAborted(
-    const CppArgumentList&,
-    CppVariant* result) {
+void DRTTestRunner::wasMockSpeechRecognitionAborted(const CppArgumentList&,
+                                                    CppVariant* result) {
   result->set(false);
   if (MockWebSpeechRecognizer* recognizer =
           m_shell->webViewHost()->mockSpeechRecognizer())
@@ -2184,8 +2119,8 @@ void LayoutTestController::wasMockSpeechRecognitionAborted(
 }
 #endif
 
-void LayoutTestController::startSpeechInput(const CppArgumentList& arguments,
-                                            CppVariant* result) {
+void DRTTestRunner::startSpeechInput(const CppArgumentList& arguments,
+                                     CppVariant* result) {
   result->setNull();
   if (arguments.size() != 1)
     return;
@@ -2204,16 +2139,16 @@ void LayoutTestController::startSpeechInput(const CppArgumentList& arguments,
   input->startSpeechInput();
 }
 
-void LayoutTestController::layerTreeAsText(const CppArgumentList& args,
-                                           CppVariant* result) {
+void DRTTestRunner::layerTreeAsText(const CppArgumentList& args,
+                                    CppVariant* result) {
   result->set(m_shell->webView()
                   ->mainFrame()
                   ->layerTreeAsText(m_showDebugLayerTree)
                   .utf8());
 }
 
-void LayoutTestController::loseCompositorContext(const CppArgumentList& args,
-                                                 CppVariant*) {
+void DRTTestRunner::loseCompositorContext(const CppArgumentList& args,
+                                          CppVariant*) {
   int numTimes;
   if (args.size() == 1 || !args[0].isNumber())
     numTimes = 1;
@@ -2222,8 +2157,8 @@ void LayoutTestController::loseCompositorContext(const CppArgumentList& args,
   m_shell->webView()->loseCompositorContext(numTimes);
 }
 
-void LayoutTestController::markerTextForListItem(const CppArgumentList& args,
-                                                 CppVariant* result) {
+void DRTTestRunner::markerTextForListItem(const CppArgumentList& args,
+                                          CppVariant* result) {
   WebElement element;
   if (!WebBindings::getElement(args[0].value.objectValue, &element))
     result->setNull();
@@ -2232,8 +2167,8 @@ void LayoutTestController::markerTextForListItem(const CppArgumentList& args,
         element.document().frame()->markerTextForListItem(element).utf8());
 }
 
-void LayoutTestController::findString(const CppArgumentList& arguments,
-                                      CppVariant* result) {
+void DRTTestRunner::findString(const CppArgumentList& arguments,
+                               CppVariant* result) {
   if (arguments.size() < 1 || !arguments[0].isString())
     return;
 
@@ -2261,9 +2196,8 @@ void LayoutTestController::findString(const CppArgumentList& arguments,
   result->set(findResult);
 }
 
-void LayoutTestController::setMinimumTimerInterval(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::setMinimumTimerInterval(const CppArgumentList& arguments,
+                                            CppVariant* result) {
   result->setNull();
   if (arguments.size() < 1 || !arguments[0].isNumber())
     return;
@@ -2271,8 +2205,8 @@ void LayoutTestController::setMinimumTimerInterval(
       arguments[0].toDouble());
 }
 
-void LayoutTestController::setAutofilled(const CppArgumentList& arguments,
-                                         CppVariant* result) {
+void DRTTestRunner::setAutofilled(const CppArgumentList& arguments,
+                                  CppVariant* result) {
   result->setNull();
   if (arguments.size() != 2 || !arguments[1].isBool())
     return;
@@ -2288,8 +2222,8 @@ void LayoutTestController::setAutofilled(const CppArgumentList& arguments,
   input->setAutofilled(arguments[1].value.boolValue);
 }
 
-void LayoutTestController::setValueForUser(const CppArgumentList& arguments,
-                                           CppVariant* result) {
+void DRTTestRunner::setValueForUser(const CppArgumentList& arguments,
+                                    CppVariant* result) {
   result->setNull();
   if (arguments.size() != 2)
     return;
@@ -2305,42 +2239,38 @@ void LayoutTestController::setValueForUser(const CppArgumentList& arguments,
   input->setValue(cppVariantToWebString(arguments[1]), true);
 }
 
-void LayoutTestController::deleteAllLocalStorage(
+void DRTTestRunner::deleteAllLocalStorage(const CppArgumentList& arguments,
+                                          CppVariant*) {
+  // Not Implemented
+}
+
+void DRTTestRunner::localStorageDiskUsageForOrigin(
     const CppArgumentList& arguments,
     CppVariant*) {
   // Not Implemented
 }
 
-void LayoutTestController::localStorageDiskUsageForOrigin(
-    const CppArgumentList& arguments,
-    CppVariant*) {
-  // Not Implemented
-}
-
-void LayoutTestController::originsWithLocalStorage(
-    const CppArgumentList& arguments,
-    CppVariant*) {
-  // Not Implemented
-}
-
-void LayoutTestController::deleteLocalStorageForOrigin(
-    const CppArgumentList& arguments,
-    CppVariant*) {
-  // Not Implemented
-}
-
-void LayoutTestController::observeStorageTrackerNotifications(
-    const CppArgumentList&,
-    CppVariant*) {
-  // Not Implemented
-}
-
-void LayoutTestController::syncLocalStorage(const CppArgumentList&,
+void DRTTestRunner::originsWithLocalStorage(const CppArgumentList& arguments,
                                             CppVariant*) {
   // Not Implemented
 }
 
-void LayoutTestController::setShouldStayOnPageAfterHandlingBeforeUnload(
+void DRTTestRunner::deleteLocalStorageForOrigin(
+    const CppArgumentList& arguments,
+    CppVariant*) {
+  // Not Implemented
+}
+
+void DRTTestRunner::observeStorageTrackerNotifications(const CppArgumentList&,
+                                                       CppVariant*) {
+  // Not Implemented
+}
+
+void DRTTestRunner::syncLocalStorage(const CppArgumentList&, CppVariant*) {
+  // Not Implemented
+}
+
+void DRTTestRunner::setShouldStayOnPageAfterHandlingBeforeUnload(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() == 1 && arguments[0].isBool())
@@ -2349,9 +2279,8 @@ void LayoutTestController::setShouldStayOnPageAfterHandlingBeforeUnload(
   result->setNull();
 }
 
-void LayoutTestController::enableFixedLayoutMode(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::enableFixedLayoutMode(const CppArgumentList& arguments,
+                                          CppVariant* result) {
   result->setNull();
   if (arguments.size() < 1 || !arguments[0].isBool())
     return;
@@ -2359,8 +2288,8 @@ void LayoutTestController::enableFixedLayoutMode(
   m_shell->webView()->enableFixedLayoutMode(enableFixedLayout);
 }
 
-void LayoutTestController::setFixedLayoutSize(const CppArgumentList& arguments,
-                                              CppVariant* result) {
+void DRTTestRunner::setFixedLayoutSize(const CppArgumentList& arguments,
+                                       CppVariant* result) {
   result->setNull();
   if (arguments.size() < 2 || !arguments[0].isNumber() ||
       !arguments[1].isNumber())
@@ -2370,18 +2299,17 @@ void LayoutTestController::setFixedLayoutSize(const CppArgumentList& arguments,
   m_shell->webView()->setFixedLayoutSize(WebSize(width, height));
 }
 
-void LayoutTestController::selectionAsMarkup(const CppArgumentList& arguments,
-                                             CppVariant* result) {
+void DRTTestRunner::selectionAsMarkup(const CppArgumentList& arguments,
+                                      CppVariant* result) {
   result->set(m_shell->webView()->mainFrame()->selectionAsMarkup().utf8());
 }
 
-void LayoutTestController::workerThreadCount(CppVariant* result) {
+void DRTTestRunner::workerThreadCount(CppVariant* result) {
   result->set(static_cast<int>(WebWorkerInfo::dedicatedWorkerCount()));
 }
 
-void LayoutTestController::sendWebIntentResponse(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::sendWebIntentResponse(const CppArgumentList& arguments,
+                                          CppVariant* result) {
   v8::HandleScope scope;
   v8::Local<v8::Context> ctx =
       m_shell->webView()->mainFrame()->mainWorldScriptContext();
@@ -2405,8 +2333,8 @@ void LayoutTestController::sendWebIntentResponse(
   result->setNull();
 }
 
-void LayoutTestController::deliverWebIntent(const CppArgumentList& arguments,
-                                            CppVariant* result) {
+void DRTTestRunner::deliverWebIntent(const CppArgumentList& arguments,
+                                     CppVariant* result) {
   if (arguments.size() < 3)
     return;
 
@@ -2430,9 +2358,8 @@ void LayoutTestController::deliverWebIntent(const CppArgumentList& arguments,
                                                  m_intentClient.get());
 }
 
-void LayoutTestController::setTextSubpixelPositioning(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::setTextSubpixelPositioning(const CppArgumentList& arguments,
+                                               CppVariant* result) {
 #if OS(LINUX) || OS(ANDROID)
   // Since FontConfig doesn't provide a variable to control subpixel
   // positioning, we'll fall back
@@ -2443,12 +2370,12 @@ void LayoutTestController::setTextSubpixelPositioning(
   result->setNull();
 }
 
-class InvokeCallbackTask : public MethodTask<LayoutTestController> {
+class InvokeCallbackTask : public MethodTask<DRTTestRunner> {
  public:
-  InvokeCallbackTask(LayoutTestController* object,
+  InvokeCallbackTask(DRTTestRunner* object,
                      PassOwnArrayPtr<CppVariant> callbackArguments,
                      uint32_t numberOfArguments)
-      : MethodTask<LayoutTestController>(object),
+      : MethodTask<DRTTestRunner>(object),
         m_callbackArguments(callbackArguments),
         m_numberOfArguments(numberOfArguments) {}
 
@@ -2463,9 +2390,8 @@ class InvokeCallbackTask : public MethodTask<LayoutTestController> {
   uint32_t m_numberOfArguments;
 };
 
-void LayoutTestController::setBackingScaleFactor(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
+void DRTTestRunner::setBackingScaleFactor(const CppArgumentList& arguments,
+                                          CppVariant* result) {
   if (arguments.size() < 2 || !arguments[0].isNumber() ||
       !arguments[1].isObject())
     return;
@@ -2479,8 +2405,8 @@ void LayoutTestController::setBackingScaleFactor(
   postTask(new InvokeCallbackTask(this, callbackArguments.release(), 1));
 }
 
-void LayoutTestController::setPluginsEnabled(const CppArgumentList& arguments,
-                                             CppVariant* result) {
+void DRTTestRunner::setPluginsEnabled(const CppArgumentList& arguments,
+                                      CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isBool()) {
     m_shell->preferences()->pluginsEnabled = arguments[0].toBoolean();
     m_shell->applyPreferences();
@@ -2488,13 +2414,13 @@ void LayoutTestController::setPluginsEnabled(const CppArgumentList& arguments,
   result->setNull();
 }
 
-void LayoutTestController::resetPageVisibility(const CppArgumentList& arguments,
-                                               CppVariant* result) {
+void DRTTestRunner::resetPageVisibility(const CppArgumentList& arguments,
+                                        CppVariant* result) {
   m_shell->webView()->setVisibilityState(WebPageVisibilityStateVisible, true);
 }
 
-void LayoutTestController::setPageVisibility(const CppArgumentList& arguments,
-                                             CppVariant* result) {
+void DRTTestRunner::setPageVisibility(const CppArgumentList& arguments,
+                                      CppVariant* result) {
   if (arguments.size() > 0 && arguments[0].isString()) {
     string newVisibility = arguments[0].toString();
     if (newVisibility == "visible")
@@ -2512,12 +2438,12 @@ void LayoutTestController::setPageVisibility(const CppArgumentList& arguments,
   }
 }
 
-void LayoutTestController::setAutomaticLinkDetectionEnabled(bool) {
+void DRTTestRunner::setAutomaticLinkDetectionEnabled(bool) {
   // Not Implemented
 }
 
-void LayoutTestController::setTextDirection(const CppArgumentList& arguments,
-                                            CppVariant* result) {
+void DRTTestRunner::setTextDirection(const CppArgumentList& arguments,
+                                     CppVariant* result) {
   result->setNull();
   if (arguments.size() != 1 || !arguments[0].isString())
     return;
@@ -2537,8 +2463,8 @@ void LayoutTestController::setTextDirection(const CppArgumentList& arguments,
   m_shell->webView()->setTextDirection(direction);
 }
 
-void LayoutTestController::setAudioData(const CppArgumentList& arguments,
-                                        CppVariant* result) {
+void DRTTestRunner::setAudioData(const CppArgumentList& arguments,
+                                 CppVariant* result) {
   result->setNull();
 
   if (arguments.size() < 1 || !arguments[0].isObject())
@@ -2554,7 +2480,7 @@ void LayoutTestController::setAudioData(const CppArgumentList& arguments,
   setShouldDumpAsAudio(true);
 }
 
-void LayoutTestController::setHasCustomFullScreenBehavior(
+void DRTTestRunner::setHasCustomFullScreenBehavior(
     const CppArgumentList& arguments,
     CppVariant* result) {
   result->setNull();
@@ -2564,29 +2490,27 @@ void LayoutTestController::setHasCustomFullScreenBehavior(
 }
 
 #if ENABLE(POINTER_LOCK)
-void LayoutTestController::didLosePointerLock(const CppArgumentList&,
-                                              CppVariant* result) {
+void DRTTestRunner::didLosePointerLock(const CppArgumentList&,
+                                       CppVariant* result) {
   m_shell->webViewHost()->didLosePointerLock();
   result->setNull();
 }
 
-void LayoutTestController::setPointerLockWillFailAsynchronously(
-    const CppArgumentList&,
-    CppVariant* result) {
+void DRTTestRunner::setPointerLockWillFailAsynchronously(const CppArgumentList&,
+                                                         CppVariant* result) {
   m_shell->webViewHost()->setPointerLockWillFailAsynchronously();
   result->setNull();
 }
 
-void LayoutTestController::setPointerLockWillFailSynchronously(
-    const CppArgumentList&,
-    CppVariant* result) {
+void DRTTestRunner::setPointerLockWillFailSynchronously(const CppArgumentList&,
+                                                        CppVariant* result) {
   m_shell->webViewHost()->setPointerLockWillFailSynchronously();
   result->setNull();
 }
 #endif
 
-void LayoutTestController::textSurroundingNode(const CppArgumentList& arguments,
-                                               CppVariant* result) {
+void DRTTestRunner::textSurroundingNode(const CppArgumentList& arguments,
+                                        CppVariant* result) {
   result->setNull();
   if (arguments.size() < 4 || !arguments[0].isObject() ||
       !arguments[1].isNumber() || !arguments[2].isNumber() ||

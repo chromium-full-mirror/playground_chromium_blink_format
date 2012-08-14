@@ -44,8 +44,8 @@
 #include <wtf/OwnArrayPtr.h>
 #include <wtf/RefPtr.h>
 
-LayoutTestController::LayoutTestController(const std::string& testPathOrURL,
-                                           const std::string& expectedPixelHash)
+TestRunner::TestRunner(const std::string& testPathOrURL,
+                       const std::string& expectedPixelHash)
     : m_disallowIncreaseForApplicationCacheQuota(false),
       m_dumpApplicationCacheDelegateCallbacks(false),
       m_dumpAsAudio(false),
@@ -99,10 +99,10 @@ LayoutTestController::LayoutTestController(const std::string& testPathOrURL,
       m_expectedPixelHash(expectedPixelHash),
       m_titleTextDirection("ltr") {}
 
-PassRefPtr<LayoutTestController> LayoutTestController::create(
+PassRefPtr<TestRunner> TestRunner::create(
     const std::string& testPathOrURL,
     const std::string& expectedPixelHash) {
-  return adoptRef(new LayoutTestController(testPathOrURL, expectedPixelHash));
+  return adoptRef(new TestRunner(testPathOrURL, expectedPixelHash));
 }
 
 // Static Functions
@@ -114,8 +114,8 @@ static JSValueRef disallowIncreaseForApplicationCacheQuotaCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDisallowIncreaseForApplicationCacheQuota(true);
   return JSValueMakeUndefined(context);
 }
@@ -127,8 +127,8 @@ static JSValueRef dumpApplicationCacheDelegateCallbacksCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpApplicationCacheDelegateCallbacks(true);
   return JSValueMakeUndefined(context);
 }
@@ -139,8 +139,8 @@ static JSValueRef dumpAsPDFCallback(JSContextRef context,
                                     size_t argumentCount,
                                     const JSValueRef arguments[],
                                     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpAsPDF(true);
   return JSValueMakeUndefined(context);
 }
@@ -151,8 +151,8 @@ static JSValueRef dumpAsTextCallback(JSContextRef context,
                                      size_t argumentCount,
                                      const JSValueRef arguments[],
                                      JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpAsText(true);
 
   // Optional paramater, describing whether it's allowed to dump pixel results
@@ -169,8 +169,8 @@ static JSValueRef dumpBackForwardListCallback(JSContextRef context,
                                               size_t argumentCount,
                                               const JSValueRef arguments[],
                                               JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpBackForwardList(true);
   return JSValueMakeUndefined(context);
 }
@@ -181,8 +181,8 @@ static JSValueRef dumpChildFramesAsTextCallback(JSContextRef context,
                                                 size_t argumentCount,
                                                 const JSValueRef arguments[],
                                                 JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpChildFramesAsText(true);
   return JSValueMakeUndefined(context);
 }
@@ -194,8 +194,8 @@ static JSValueRef dumpChildFrameScrollPositionsCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpChildFrameScrollPositions(true);
   return JSValueMakeUndefined(context);
 }
@@ -206,8 +206,8 @@ static JSValueRef dumpDatabaseCallbacksCallback(JSContextRef context,
                                                 size_t argumentCount,
                                                 const JSValueRef arguments[],
                                                 JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpDatabaseCallbacks(true);
   return JSValueMakeUndefined(context);
 }
@@ -218,8 +218,8 @@ static JSValueRef dumpDOMAsWebArchiveCallback(JSContextRef context,
                                               size_t argumentCount,
                                               const JSValueRef arguments[],
                                               JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpDOMAsWebArchive(true);
   return JSValueMakeUndefined(context);
 }
@@ -230,8 +230,8 @@ static JSValueRef dumpEditingCallbacksCallback(JSContextRef context,
                                                size_t argumentCount,
                                                const JSValueRef arguments[],
                                                JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpEditingCallbacks(true);
   return JSValueMakeUndefined(context);
 }
@@ -242,8 +242,8 @@ static JSValueRef dumpFrameLoadCallbacksCallback(JSContextRef context,
                                                  size_t argumentCount,
                                                  const JSValueRef arguments[],
                                                  JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpFrameLoadCallbacks(true);
   return JSValueMakeUndefined(context);
 }
@@ -255,8 +255,8 @@ static JSValueRef dumpProgressFinishedCallbackCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpProgressFinishedCallback(true);
   return JSValueMakeUndefined(context);
 }
@@ -268,8 +268,8 @@ static JSValueRef dumpUserGestureInFrameLoadCallbacksCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpUserGestureInFrameLoadCallbacks(true);
   return JSValueMakeUndefined(context);
 }
@@ -281,8 +281,8 @@ static JSValueRef dumpResourceLoadCallbacksCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpResourceLoadCallbacks(true);
   return JSValueMakeUndefined(context);
 }
@@ -294,8 +294,8 @@ static JSValueRef dumpResourceResponseMIMETypesCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpResourceResponseMIMETypes(true);
   return JSValueMakeUndefined(context);
 }
@@ -306,8 +306,8 @@ static JSValueRef dumpSelectionRectCallback(JSContextRef context,
                                             size_t argumentCount,
                                             const JSValueRef arguments[],
                                             JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpSelectionRect(true);
   return JSValueMakeUndefined(context);
 }
@@ -318,8 +318,8 @@ static JSValueRef dumpSourceAsWebArchiveCallback(JSContextRef context,
                                                  size_t argumentCount,
                                                  const JSValueRef arguments[],
                                                  JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpSourceAsWebArchive(true);
   return JSValueMakeUndefined(context);
 }
@@ -330,8 +330,8 @@ static JSValueRef dumpStatusCallbacksCallback(JSContextRef context,
                                               size_t argumentCount,
                                               const JSValueRef arguments[],
                                               JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpStatusCallbacks(true);
   return JSValueMakeUndefined(context);
 }
@@ -342,8 +342,8 @@ static JSValueRef dumpTitleChangesCallback(JSContextRef context,
                                            size_t argumentCount,
                                            const JSValueRef arguments[],
                                            JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpTitleChanges(true);
   return JSValueMakeUndefined(context);
 }
@@ -354,8 +354,8 @@ static JSValueRef dumpIconChangesCallback(JSContextRef context,
                                           size_t argumentCount,
                                           const JSValueRef arguments[],
                                           JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpIconChanges(true);
   return JSValueMakeUndefined(context);
 }
@@ -366,8 +366,8 @@ static JSValueRef dumpWillCacheResponseCallback(JSContextRef context,
                                                 size_t argumentCount,
                                                 const JSValueRef arguments[],
                                                 JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpWillCacheResponse(true);
   return JSValueMakeUndefined(context);
 }
@@ -381,8 +381,8 @@ static JSValueRef pathToLocalResourceCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   JSRetainPtr<JSStringRef> localPath(
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   ASSERT(!*exception);
@@ -401,8 +401,8 @@ static JSValueRef removeAllVisitedLinksCallback(JSContextRef context,
                                                 size_t argumentCount,
                                                 const JSValueRef arguments[],
                                                 JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpVisitedLinksCallback(true);
   controller->removeAllVisitedLinks();
   return JSValueMakeUndefined(context);
@@ -414,8 +414,8 @@ static JSValueRef repaintSweepHorizontallyCallback(JSContextRef context,
                                                    size_t argumentCount,
                                                    const JSValueRef arguments[],
                                                    JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setTestRepaintSweepHorizontally(true);
   return JSValueMakeUndefined(context);
 }
@@ -429,8 +429,8 @@ static JSValueRef setCallCloseOnWebViewsCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setCallCloseOnWebViews(JSValueToBoolean(context, arguments[0]));
   return JSValueMakeUndefined(context);
 }
@@ -441,8 +441,8 @@ static JSValueRef setCanOpenWindowsCallback(JSContextRef context,
                                             size_t argumentCount,
                                             const JSValueRef arguments[],
                                             JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setCanOpenWindows(true);
   return JSValueMakeUndefined(context);
 }
@@ -457,8 +457,8 @@ static JSValueRef setCloseRemainingWindowsWhenCompleteCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setCloseRemainingWindowsWhenComplete(
       JSValueToBoolean(context, arguments[0]));
   return JSValueMakeUndefined(context);
@@ -483,8 +483,8 @@ static JSValueRef setEncodedAudioDataCallback(JSContextRef context,
   JSStringGetUTF8CString(encodedAudioData.get(), encodedAudioDataBuffer.get(),
                          maxLength + 1);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setEncodedAudioData(encodedAudioDataBuffer.get());
   controller->setDumpAsAudio(true);
 
@@ -497,8 +497,8 @@ static JSValueRef testOnscreenCallback(JSContextRef context,
                                        size_t argumentCount,
                                        const JSValueRef arguments[],
                                        JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setTestOnscreen(true);
   return JSValueMakeUndefined(context);
 }
@@ -509,8 +509,8 @@ static JSValueRef testRepaintCallback(JSContextRef context,
                                       size_t argumentCount,
                                       const JSValueRef arguments[],
                                       JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setTestRepaint(true);
   return JSValueMakeUndefined(context);
 }
@@ -529,8 +529,8 @@ static JSValueRef addDisallowedURLCallback(JSContextRef context,
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->addDisallowedURL(url.get());
 
   return JSValueMakeUndefined(context);
@@ -562,8 +562,8 @@ static JSValueRef addURLToRedirectCallback(JSContextRef context,
   JSStringGetUTF8CString(destination.get(), destinationBuffer.get(),
                          maxLength + 1);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->addURLToRedirect(originBuffer.get(), destinationBuffer.get());
 
   return JSValueMakeUndefined(context);
@@ -576,8 +576,8 @@ static JSValueRef callShouldCloseOnWebViewCallback(JSContextRef context,
                                                    const JSValueRef arguments[],
                                                    JSValueRef* exception) {
   // Has mac & windows implementation
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   return JSValueMakeBoolean(context, controller->callShouldCloseOnWebView());
 }
@@ -590,8 +590,8 @@ static JSValueRef clearAllApplicationCachesCallback(
     const JSValueRef arguments[],
     JSValueRef* exception) {
   // Has mac implementation
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->clearAllApplicationCaches();
 
   return JSValueMakeUndefined(context);
@@ -611,8 +611,8 @@ static JSValueRef clearApplicationCacheForOriginCallback(
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->clearApplicationCacheForOrigin(originURL.get());
 
   return JSValueMakeUndefined(context);
@@ -632,8 +632,8 @@ static JSValueRef applicationCacheDiskUsageForOriginCallback(
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   return JSValueMakeNumber(
       context, controller->applicationCacheDiskUsageForOrigin(originURL.get()));
@@ -646,8 +646,8 @@ static JSValueRef originsWithApplicationCacheCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   return controller->originsWithApplicationCache(context);
 }
 
@@ -658,8 +658,8 @@ static JSValueRef clearAllDatabasesCallback(JSContextRef context,
                                             const JSValueRef arguments[],
                                             JSValueRef* exception) {
   // Has mac & windows implementation
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->clearAllDatabases();
 
   return JSValueMakeUndefined(context);
@@ -671,8 +671,8 @@ static JSValueRef syncLocalStorageCallback(JSContextRef context,
                                            size_t argumentCount,
                                            const JSValueRef arguments[],
                                            JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   controller->syncLocalStorage();
 
@@ -686,8 +686,8 @@ static JSValueRef observeStorageTrackerNotificationsCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
@@ -707,8 +707,8 @@ static JSValueRef deleteAllLocalStorageCallback(JSContextRef context,
                                                 size_t argumentCount,
                                                 const JSValueRef arguments[],
                                                 JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->deleteAllLocalStorage();
 
   return JSValueMakeUndefined(context);
@@ -721,8 +721,8 @@ static JSValueRef deleteLocalStorageForOriginCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
@@ -743,8 +743,8 @@ static JSValueRef localStorageDiskUsageForOriginCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
@@ -763,8 +763,8 @@ static JSValueRef originsWithLocalStorageCallback(JSContextRef context,
                                                   size_t argumentCount,
                                                   const JSValueRef arguments[],
                                                   JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   return controller->originsWithLocalStorage(context);
 }
 
@@ -775,8 +775,8 @@ static JSValueRef clearBackForwardListCallback(JSContextRef context,
                                                const JSValueRef arguments[],
                                                JSValueRef* exception) {
   // Has mac & windows implementation
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->clearBackForwardList();
 
   return JSValueMakeUndefined(context);
@@ -790,8 +790,8 @@ static JSValueRef clearPersistentUserStyleSheetCallback(
     const JSValueRef arguments[],
     JSValueRef* exception) {
   // Has mac & windows implementation
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->clearPersistentUserStyleSheet();
 
   return JSValueMakeUndefined(context);
@@ -811,8 +811,8 @@ static JSValueRef decodeHostNameCallback(JSContextRef context,
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   JSRetainPtr<JSStringRef> decodedHostName(
       Adopt, controller->copyDecodedHostName(name.get()));
   return JSValueMakeString(context, decodedHostName.get());
@@ -825,8 +825,8 @@ static JSValueRef disableImageLoadingCallback(JSContextRef context,
                                               const JSValueRef arguments[],
                                               JSValueRef* exception) {
   // Has mac implementation, needs windows implementation
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->disableImageLoading();
 
   return JSValueMakeUndefined(context);
@@ -840,8 +840,8 @@ static JSValueRef dispatchPendingLoadRequestsCallback(
     const JSValueRef arguments[],
     JSValueRef* exception) {
   // Has mac implementation, needs windows implementation
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->dispatchPendingLoadRequests();
 
   return JSValueMakeUndefined(context);
@@ -854,8 +854,8 @@ static JSValueRef displayCallback(JSContextRef context,
                                   const JSValueRef arguments[],
                                   JSValueRef* exception) {
   // Has mac & windows implementation
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->display();
 
   return JSValueMakeUndefined(context);
@@ -868,9 +868,9 @@ static JSValueRef displayInvalidatedRegionCallback(JSContextRef context,
                                                    const JSValueRef arguments[],
                                                    JSValueRef* exception) {
   // Has mac & windows implementation
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
-  // LayoutTestController::display() only renders the invalidated region so
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
+  // TestRunner::display() only renders the invalidated region so
   // we can just use that.
   controller->display();
 
@@ -891,8 +891,8 @@ static JSValueRef encodeHostNameCallback(JSContextRef context,
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   JSRetainPtr<JSStringRef> encodedHostName(
       Adopt, controller->copyEncodedHostName(name.get()));
   return JSValueMakeString(context, encodedHostName.get());
@@ -922,8 +922,8 @@ static JSValueRef execCommandCallback(JSContextRef context,
   } else
     value.adopt(JSStringCreateWithUTF8CString(""));
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->execCommand(name.get(), value.get());
 
   return JSValueMakeUndefined(context);
@@ -946,8 +946,8 @@ static JSValueRef findStringCallback(JSContextRef context,
   JSObjectRef options = JSValueToObject(context, arguments[1], exception);
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   return JSValueMakeBoolean(
       context, controller->findString(context, target.get(), options));
 }
@@ -958,8 +958,8 @@ static JSValueRef goBackCallback(JSContextRef context,
                                  size_t argumentCount,
                                  const JSValueRef arguments[],
                                  JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->goBack();
 
   return JSValueMakeUndefined(context);
@@ -976,8 +976,8 @@ static JSValueRef grantDesktopNotificationPermissionCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   controller->grantDesktopNotificationPermission(
       JSValueToStringCopy(context, arguments[0], NULL));
@@ -1000,8 +1000,8 @@ static JSValueRef isCommandEnabledCallback(JSContextRef context,
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   return JSValueMakeBoolean(context, controller->isCommandEnabled(name.get()));
 }
@@ -1022,8 +1022,8 @@ static JSValueRef overridePreferenceCallback(JSContextRef context,
       Adopt, JSValueToStringCopy(context, arguments[1], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->overridePreference(key.get(), value.get());
 
   return JSValueMakeUndefined(context);
@@ -1036,8 +1036,8 @@ static JSValueRef keepWebHistoryCallback(JSContextRef context,
                                          const JSValueRef arguments[],
                                          JSValueRef* exception) {
   // Has mac implementation
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->keepWebHistory();
 
   return JSValueMakeUndefined(context);
@@ -1054,8 +1054,8 @@ static JSValueRef computedStyleIncludingVisitedInfoCallback(
     return JSValueMakeUndefined(context);
 
   // Has mac implementation
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   return controller->computedStyleIncludingVisitedInfo(context, arguments[0]);
 }
 
@@ -1066,8 +1066,8 @@ static JSValueRef layerTreeAsTextCallback(JSContextRef context,
                                           const JSValueRef arguments[],
                                           JSValueRef* exception) {
   // Has mac & windows implementation
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   return JSValueMakeString(context, controller->layerTreeAsText().get());
 }
 
@@ -1079,8 +1079,8 @@ static JSValueRef notifyDoneCallback(JSContextRef context,
                                      JSValueRef* exception) {
   // Has mac & windows implementation
   // May be able to be made platform independant by using shared WorkQueue
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->notifyDone();
   return JSValueMakeUndefined(context);
 }
@@ -1091,8 +1091,8 @@ static bool parsePageParameters(JSContextRef context,
                                 JSValueRef* exception,
                                 float& pageWidthInPixels,
                                 float& pageHeightInPixels) {
-  pageWidthInPixels = LayoutTestController::maxViewWidth;
-  pageHeightInPixels = LayoutTestController::maxViewHeight;
+  pageWidthInPixels = TestRunner::maxViewWidth;
+  pageHeightInPixels = TestRunner::maxViewHeight;
   switch (argumentCount) {
     case 2:
       pageWidthInPixels =
@@ -1221,8 +1221,8 @@ static JSValueRef numberOfPagesCallback(JSContextRef context,
                            pageWidthInPixels, pageHeightInPixels))
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   return JSValueMakeNumber(context, controller->numberOfPages(
                                         pageWidthInPixels, pageHeightInPixels));
 }
@@ -1234,8 +1234,8 @@ static JSValueRef numberOfPendingGeolocationPermissionRequestsCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   return JSValueMakeNumber(
       context, controller->numberOfPendingGeolocationPermissionRequests());
 }
@@ -1252,8 +1252,8 @@ static JSValueRef pagePropertyCallback(JSContextRef context,
                                    propertyName, pageNumber))
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   JSValueRef value = JSValueMakeString(
       context, controller->pageProperty(propertyName, pageNumber).get());
 
@@ -1276,8 +1276,8 @@ static JSValueRef pageSizeAndMarginsInPixelsCallback(
                                   marginRight, marginBottom, marginLeft))
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   return JSValueMakeString(
       context,
       controller
@@ -1300,8 +1300,8 @@ static JSValueRef queueBackNavigationCallback(JSContextRef context,
   double howFarBackDouble = JSValueToNumber(context, arguments[0], exception);
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->queueBackNavigation(static_cast<int>(howFarBackDouble));
 
   return JSValueMakeUndefined(context);
@@ -1322,8 +1322,8 @@ static JSValueRef queueForwardNavigationCallback(JSContextRef context,
       JSValueToNumber(context, arguments[0], exception);
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->queueForwardNavigation(static_cast<int>(howFarForwardDouble));
 
   return JSValueMakeUndefined(context);
@@ -1351,8 +1351,8 @@ static JSValueRef queueLoadCallback(JSContextRef context,
   } else
     target.adopt(JSStringCreateWithUTF8CString(""));
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->queueLoad(url.get(), target.get());
 
   return JSValueMakeUndefined(context);
@@ -1379,8 +1379,8 @@ static JSValueRef queueLoadHTMLStringCallback(JSContextRef context,
   } else
     baseURL.adopt(JSStringCreateWithUTF8CString(""));
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   if (argumentCount >= 3) {
     JSRetainPtr<JSStringRef> unreachableURL;
@@ -1404,8 +1404,8 @@ static JSValueRef queueReloadCallback(JSContextRef context,
   // Has mac & windows implementation
   // May be able to be made platform independant by using shared WorkQueue
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->queueReload();
 
   return JSValueMakeUndefined(context);
@@ -1426,8 +1426,8 @@ static JSValueRef queueLoadingScriptCallback(JSContextRef context,
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->queueLoadingScript(script.get());
 
   return JSValueMakeUndefined(context);
@@ -1448,8 +1448,8 @@ static JSValueRef queueNonLoadingScriptCallback(JSContextRef context,
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->queueNonLoadingScript(script.get());
 
   return JSValueMakeUndefined(context);
@@ -1465,8 +1465,8 @@ static JSValueRef setAcceptsEditingCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setAcceptsEditing(JSValueToBoolean(context, arguments[0]));
 
   return JSValueMakeUndefined(context);
@@ -1482,8 +1482,8 @@ static JSValueRef setAlwaysAcceptCookiesCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setAlwaysAcceptCookies(JSValueToBoolean(context, arguments[0]));
 
   return JSValueMakeUndefined(context);
@@ -1499,8 +1499,8 @@ static JSValueRef setAppCacheMaximumSizeCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   double size = JSValueToNumber(context, arguments[0], NULL);
   if (!isnan(size))
@@ -1520,8 +1520,8 @@ static JSValueRef setApplicationCacheOriginQuotaCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   double size = JSValueToNumber(context, arguments[0], NULL);
   if (!isnan(size))
@@ -1550,8 +1550,8 @@ static JSValueRef setAuthenticationPasswordCallback(
   char* passwordBuffer = new char[maxLength + 1];
   JSStringGetUTF8CString(password.get(), passwordBuffer, maxLength + 1);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setAuthenticationPassword(passwordBuffer);
   delete[] passwordBuffer;
 
@@ -1577,8 +1577,8 @@ static JSValueRef setAuthenticationUsernameCallback(
   char* usernameBuffer = new char[maxLength + 1];
   JSStringGetUTF8CString(username.get(), usernameBuffer, maxLength + 1);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setAuthenticationUsername(usernameBuffer);
   delete[] usernameBuffer;
 
@@ -1596,8 +1596,8 @@ static JSValueRef setAuthorAndUserStylesEnabledCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setAuthorAndUserStylesEnabled(
       JSValueToBoolean(context, arguments[0]));
 
@@ -1613,8 +1613,8 @@ static JSValueRef setAutofilledCallback(JSContextRef context,
   if (argumentCount != 2 || !arguments[0])
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setAutofilled(context, arguments[0],
                             JSValueToBoolean(context, arguments[1]));
 
@@ -1634,8 +1634,8 @@ static JSValueRef setCacheModelCallback(JSContextRef context,
   int cacheModel = JSValueToNumber(context, arguments[0], exception);
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setCacheModel(cacheModel);
 
   return JSValueMakeUndefined(context);
@@ -1655,8 +1655,8 @@ static JSValueRef setCustomPolicyDelegateCallback(JSContextRef context,
   if (argumentCount >= 2)
     permissive = JSValueToBoolean(context, arguments[1]);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setCustomPolicyDelegate(JSValueToBoolean(context, arguments[0]),
                                       permissive);
 
@@ -1673,8 +1673,8 @@ static JSValueRef setDatabaseQuotaCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   double quota = JSValueToNumber(context, arguments[0], NULL);
   if (!isnan(quota))
@@ -1694,8 +1694,8 @@ static JSValueRef setDeferMainResourceDataLoadCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDeferMainResourceDataLoad(
       JSValueToBoolean(context, arguments[0]));
 
@@ -1711,8 +1711,8 @@ static JSValueRef setDefersLoadingCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDefersLoading(JSValueToBoolean(context, arguments[0]));
 
   return JSValueMakeUndefined(context);
@@ -1728,8 +1728,8 @@ static JSValueRef setUseDeferredFrameLoadingCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setUseDeferredFrameLoading(
       JSValueToBoolean(context, arguments[0]));
 
@@ -1747,8 +1747,8 @@ static JSValueRef setDomainRelaxationForbiddenForURLSchemeCallback(
   if (argumentCount < 2)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   bool forbidden = JSValueToBoolean(context, arguments[0]);
   JSRetainPtr<JSStringRef> scheme(
@@ -1777,8 +1777,8 @@ static JSValueRef setMockDeviceOrientationCallback(JSContextRef context,
   double gamma = JSValueToNumber(context, arguments[5], exception);
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      reinterpret_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      reinterpret_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setMockDeviceOrientation(canProvideAlpha, alpha, canProvideBeta,
                                        beta, canProvideGamma, gamma);
 
@@ -1795,8 +1795,8 @@ static JSValueRef setMockGeolocationPositionCallback(
   if (argumentCount < 3)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      reinterpret_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      reinterpret_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setMockGeolocationPosition(
       JSValueToNumber(context, arguments[0], NULL),   // latitude
       JSValueToNumber(context, arguments[1], NULL),   // longitude
@@ -1819,8 +1819,8 @@ static JSValueRef setMockGeolocationErrorCallback(JSContextRef context,
       Adopt, JSValueToStringCopy(context, arguments[1], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      reinterpret_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      reinterpret_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setMockGeolocationError(code, message.get());
 
   return JSValueMakeUndefined(context);
@@ -1845,8 +1845,8 @@ static JSValueRef addMockSpeechInputResultCallback(JSContextRef context,
       Adopt, JSValueToStringCopy(context, arguments[2], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->addMockSpeechInputResult(result.get(), confidence,
                                        language.get());
 
@@ -1865,8 +1865,8 @@ static JSValueRef setMockSpeechInputDumpRectCallback(
 
   bool dumpRect = JSValueToBoolean(context, arguments[0]);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setMockSpeechInputDumpRect(dumpRect);
 
   return JSValueMakeUndefined(context);
@@ -1883,8 +1883,8 @@ static JSValueRef setNewWindowsCopyBackForwardListCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setNewWindowsCopyBackForwardList(
       JSValueToBoolean(context, arguments[0]));
 
@@ -1901,8 +1901,8 @@ static JSValueRef setGeolocationPermissionCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setGeolocationPermission(JSValueToBoolean(context, arguments[0]));
 
   return JSValueMakeUndefined(context);
@@ -1919,8 +1919,8 @@ static JSValueRef setHandlesAuthenticationChallengesCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setHandlesAuthenticationChallenges(
       JSValueToBoolean(context, arguments[0]));
 
@@ -1936,8 +1936,8 @@ static JSValueRef setPOSIXLocaleCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   JSRetainPtr<JSStringRef> locale(
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   ASSERT(!*exception);
@@ -1956,8 +1956,8 @@ static JSValueRef setIconDatabaseEnabledCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setIconDatabaseEnabled(JSValueToBoolean(context, arguments[0]));
 
   return JSValueMakeUndefined(context);
@@ -1974,8 +1974,8 @@ static JSValueRef setMainFrameIsFirstResponderCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setMainFrameIsFirstResponder(
       JSValueToBoolean(context, arguments[0]));
 
@@ -1997,8 +1997,8 @@ static JSValueRef setPersistentUserStyleSheetLocationCallback(
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setPersistentUserStyleSheetLocation(path.get());
 
   return JSValueMakeUndefined(context);
@@ -2015,8 +2015,8 @@ static JSValueRef setPrivateBrowsingEnabledCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setPrivateBrowsingEnabled(
       JSValueToBoolean(context, arguments[0]));
 
@@ -2034,8 +2034,8 @@ static JSValueRef setJavaScriptCanAccessClipboardCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setJavaScriptCanAccessClipboard(
       JSValueToBoolean(context, arguments[0]));
 
@@ -2052,8 +2052,8 @@ static JSValueRef setXSSAuditorEnabledCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setXSSAuditorEnabled(JSValueToBoolean(context, arguments[0]));
 
   return JSValueMakeUndefined(context);
@@ -2070,8 +2070,8 @@ static JSValueRef setSpatialNavigationEnabledCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setSpatialNavigationEnabled(
       JSValueToBoolean(context, arguments[0]));
 
@@ -2084,8 +2084,8 @@ static JSValueRef setPrintingCallback(JSContextRef context,
                                       size_t argumentCount,
                                       const JSValueRef arguments[],
                                       JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setIsPrinting(true);
   return JSValueMakeUndefined(context);
 }
@@ -2101,8 +2101,8 @@ static JSValueRef setFrameFlatteningEnabledCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setFrameFlatteningEnabled(
       JSValueToBoolean(context, arguments[0]));
 
@@ -2120,8 +2120,8 @@ static JSValueRef setAllowUniversalAccessFromFileURLsCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setAllowUniversalAccessFromFileURLs(
       JSValueToBoolean(context, arguments[0]));
 
@@ -2139,8 +2139,8 @@ static JSValueRef setAllowFileAccessFromFileURLsCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setAllowFileAccessFromFileURLs(
       JSValueToBoolean(context, arguments[0]));
 
@@ -2158,8 +2158,8 @@ static JSValueRef setTabKeyCyclesThroughElementsCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setTabKeyCyclesThroughElements(
       JSValueToBoolean(context, arguments[0]));
 
@@ -2177,8 +2177,8 @@ static JSValueRef setUseDashboardCompatibilityModeCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setUseDashboardCompatibilityMode(
       JSValueToBoolean(context, arguments[0]));
 
@@ -2195,8 +2195,8 @@ static JSValueRef setUserStyleSheetEnabledCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setUserStyleSheetEnabled(JSValueToBoolean(context, arguments[0]));
 
   return JSValueMakeUndefined(context);
@@ -2217,8 +2217,8 @@ static JSValueRef setUserStyleSheetLocationCallback(
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setUserStyleSheetLocation(path.get());
 
   return JSValueMakeUndefined(context);
@@ -2238,8 +2238,8 @@ static JSValueRef setValueForUserCallback(JSContextRef context,
       Adopt, JSValueToStringCopy(context, arguments[1], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setValueForUser(context, arguments[0], value.get());
 
   return JSValueMakeUndefined(context);
@@ -2259,8 +2259,8 @@ static JSValueRef setViewModeMediaFeatureCallback(JSContextRef context,
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setViewModeMediaFeature(mode.get());
 
   return JSValueMakeUndefined(context);
@@ -2285,8 +2285,8 @@ static JSValueRef setWillSendRequestClearHeaderCallback(
   OwnArrayPtr<char> headerBuffer = adoptArrayPtr(new char[maxLength + 1]);
   JSStringGetUTF8CString(header.get(), headerBuffer.get(), maxLength + 1);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setWillSendRequestClearHeader(headerBuffer.get());
 
   return JSValueMakeUndefined(context);
@@ -2303,8 +2303,8 @@ static JSValueRef setWillSendRequestReturnsNullCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setWillSendRequestReturnsNull(
       JSValueToBoolean(context, arguments[0]));
 
@@ -2322,8 +2322,8 @@ static JSValueRef setWillSendRequestReturnsNullOnRedirectCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setWillSendRequestReturnsNullOnRedirect(
       JSValueToBoolean(context, arguments[0]));
 
@@ -2340,8 +2340,8 @@ static JSValueRef setWindowIsKeyCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setWindowIsKey(JSValueToBoolean(context, arguments[0]));
 
   return JSValueMakeUndefined(context);
@@ -2354,8 +2354,8 @@ static JSValueRef waitUntilDoneCallback(JSContextRef context,
                                         const JSValueRef arguments[],
                                         JSValueRef* exception) {
   // Has mac & windows implementation
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setWaitToDump(true);
 
   return JSValueMakeUndefined(context);
@@ -2368,8 +2368,8 @@ static JSValueRef windowCountCallback(JSContextRef context,
                                       const JSValueRef arguments[],
                                       JSValueRef* exception) {
   // Has mac implementation
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   int windows = controller->windowCount();
   return JSValueMakeNumber(context, windows);
 }
@@ -2384,8 +2384,8 @@ static JSValueRef setPopupBlockingEnabledCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setPopupBlockingEnabled(JSValueToBoolean(context, arguments[0]));
 
   return JSValueMakeUndefined(context);
@@ -2401,8 +2401,8 @@ static JSValueRef setPluginsEnabledCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setPluginsEnabled(JSValueToBoolean(context, arguments[0]));
 
   return JSValueMakeUndefined(context);
@@ -2426,8 +2426,8 @@ static JSValueRef setPageVisibilityCallback(JSContextRef context,
   char* visibilityBuffer = new char[maxLength + 1];
   JSStringGetUTF8CString(visibility.get(), visibilityBuffer, maxLength + 1);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setPageVisibility(visibilityBuffer);
   delete[] visibilityBuffer;
 
@@ -2440,8 +2440,8 @@ static JSValueRef resetPageVisibilityCallback(JSContextRef context,
                                               size_t argumentCount,
                                               const JSValueRef arguments[],
                                               JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->resetPageVisibility();
   return JSValueMakeUndefined(context);
 }
@@ -2456,8 +2456,8 @@ static JSValueRef setSmartInsertDeleteEnabledCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setSmartInsertDeleteEnabled(
       JSValueToBoolean(context, arguments[0]));
   return JSValueMakeUndefined(context);
@@ -2473,8 +2473,8 @@ static JSValueRef setAutomaticLinkDetectionEnabledCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setAutomaticLinkDetectionEnabled(
       JSValueToBoolean(context, arguments[0]));
   return JSValueMakeUndefined(context);
@@ -2490,8 +2490,8 @@ static JSValueRef setSelectTrailingWhitespaceEnabledCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setSelectTrailingWhitespaceEnabled(
       JSValueToBoolean(context, arguments[0]));
   return JSValueMakeUndefined(context);
@@ -2504,8 +2504,8 @@ static JSValueRef setStopProvisionalFrameLoadsCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setStopProvisionalFrameLoads(true);
   return JSValueMakeUndefined(context);
 }
@@ -2520,8 +2520,8 @@ static JSValueRef setAsynchronousSpellCheckingEnabledCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setAsynchronousSpellCheckingEnabled(
       JSValueToBoolean(context, arguments[0]));
   return JSValueMakeUndefined(context);
@@ -2533,8 +2533,8 @@ static JSValueRef showWebInspectorCallback(JSContextRef context,
                                            size_t argumentCount,
                                            const JSValueRef arguments[],
                                            JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->showWebInspector();
   return JSValueMakeUndefined(context);
 }
@@ -2545,8 +2545,8 @@ static JSValueRef closeWebInspectorCallback(JSContextRef context,
                                             size_t argumentCount,
                                             const JSValueRef arguments[],
                                             JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->closeWebInspector();
   return JSValueMakeUndefined(context);
 }
@@ -2557,8 +2557,8 @@ static JSValueRef evaluateInWebInspectorCallback(JSContextRef context,
                                                  size_t argumentCount,
                                                  const JSValueRef arguments[],
                                                  JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   double callId = JSValueToNumber(context, arguments[0], exception);
   ASSERT(!*exception);
   JSRetainPtr<JSStringRef> script(
@@ -2576,8 +2576,8 @@ static JSValueRef evaluateScriptInIsolatedWorldCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   double worldID = JSValueToNumber(context, arguments[0], exception);
   ASSERT(!*exception);
   JSRetainPtr<JSStringRef> script(
@@ -2597,8 +2597,8 @@ static JSValueRef evaluateScriptInIsolatedWorldAndReturnValueCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   double worldID = JSValueToNumber(context, arguments[0], exception);
   ASSERT(!*exception);
   JSRetainPtr<JSStringRef> script(
@@ -2618,8 +2618,8 @@ static JSValueRef elementDoesAutoCompleteForElementWithIdCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   JSRetainPtr<JSStringRef> elementId(
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   ASSERT(!*exception);
@@ -2649,8 +2649,8 @@ static JSValueRef pauseAnimationAtTimeOnElementWithIdCallback(
       Adopt, JSValueToStringCopy(context, arguments[2], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   return JSValueMakeBoolean(context,
                             controller->pauseAnimationAtTimeOnElementWithId(
                                 animationName.get(), time, elementId.get()));
@@ -2675,8 +2675,8 @@ static JSValueRef pauseTransitionAtTimeOnElementWithIdCallback(
       Adopt, JSValueToStringCopy(context, arguments[2], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   return JSValueMakeBoolean(context,
                             controller->pauseTransitionAtTimeOnElementWithId(
                                 propertyName.get(), time, elementId.get()));
@@ -2691,8 +2691,8 @@ static JSValueRef numberOfActiveAnimationsCallback(JSContextRef context,
   if (argumentCount != 0)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   return JSValueMakeNumber(context, controller->numberOfActiveAnimations());
 }
 
@@ -2702,8 +2702,8 @@ static JSValueRef waitForPolicyDelegateCallback(JSContextRef context,
                                                 size_t,
                                                 const JSValueRef[],
                                                 JSValueRef*) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->waitForPolicyDelegate();
   return JSValueMakeUndefined(context);
 }
@@ -2729,8 +2729,8 @@ static JSValueRef addOriginAccessWhitelistEntryCallback(
   ASSERT(!*exception);
   bool allowDestinationSubdomains = JSValueToBoolean(context, arguments[3]);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->addOriginAccessWhitelistEntry(
       sourceOrigin.get(), destinationProtocol.get(), destinationHost.get(),
       allowDestinationSubdomains);
@@ -2758,8 +2758,8 @@ static JSValueRef removeOriginAccessWhitelistEntryCallback(
   ASSERT(!*exception);
   bool allowDestinationSubdomains = JSValueToBoolean(context, arguments[3]);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->removeOriginAccessWhitelistEntry(
       sourceOrigin.get(), destinationProtocol.get(), destinationHost.get(),
       allowDestinationSubdomains);
@@ -2782,8 +2782,8 @@ static JSValueRef setScrollbarPolicyCallback(JSContextRef context,
       Adopt, JSValueToStringCopy(context, arguments[1], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setScrollbarPolicy(orientation.get(), policy.get());
   return JSValueMakeUndefined(context);
 }
@@ -2803,8 +2803,8 @@ static JSValueRef addUserScriptCallback(JSContextRef context,
   bool runAtStart = JSValueToBoolean(context, arguments[1]);
   bool allFrames = JSValueToBoolean(context, arguments[2]);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->addUserScript(source.get(), runAtStart, allFrames);
   return JSValueMakeUndefined(context);
 }
@@ -2823,8 +2823,8 @@ static JSValueRef addUserStyleSheetCallback(JSContextRef context,
   ASSERT(!*exception);
   bool allFrames = JSValueToBoolean(context, arguments[1]);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->addUserStyleSheet(source.get(), allFrames);
   return JSValueMakeUndefined(context);
 }
@@ -2840,8 +2840,8 @@ static JSValueRef setShouldPaintBrokenImageCallback(
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setShouldPaintBrokenImage(
       JSValueToBoolean(context, arguments[0]));
 
@@ -2866,8 +2866,8 @@ static JSValueRef apiTestNewWindowDataLoadBaseURLCallback(
       Adopt, JSValueToStringCopy(context, arguments[1], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->apiTestNewWindowDataLoadBaseURL(utf8Data.get(), baseURL.get());
   return JSValueMakeUndefined(context);
 }
@@ -2879,8 +2879,8 @@ static JSValueRef apiTestGoToCurrentBackForwardItemCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->apiTestGoToCurrentBackForwardItem();
   return JSValueMakeUndefined(context);
 }
@@ -2895,8 +2895,8 @@ static JSValueRef setWebViewEditableCallback(JSContextRef context,
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setWebViewEditable(JSValueToBoolean(context, arguments[0]));
 
   return JSValueMakeUndefined(context);
@@ -2915,8 +2915,8 @@ static JSValueRef sendWebIntentResponseCallback(JSContextRef context,
   } else
     response.adopt(JSStringCreateWithUTF8CString(0));
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->sendWebIntentResponse(response.get());
 
   return JSValueMakeUndefined(context);
@@ -2941,8 +2941,8 @@ static JSValueRef deliverWebIntentCallback(JSContextRef context,
       Adopt, JSValueToStringCopy(context, arguments[2], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->deliverWebIntent(action.get(), type.get(), data.get());
 
   return JSValueMakeUndefined(context);
@@ -2954,8 +2954,8 @@ static JSValueRef abortModalCallback(JSContextRef context,
                                      size_t argumentCount,
                                      const JSValueRef arguments[],
                                      JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->abortModal();
   return JSValueMakeUndefined(context);
 }
@@ -2966,8 +2966,8 @@ static JSValueRef markerTextForListItemCallback(JSContextRef context,
                                                 size_t argumentCount,
                                                 const JSValueRef arguments[],
                                                 JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   if (argumentCount < 1)
     return JSValueMakeUndefined(context);
   return JSValueMakeString(
@@ -2994,8 +2994,8 @@ static JSValueRef authenticateSessionCallback(JSContextRef context,
       Adopt, JSValueToStringCopy(context, arguments[2], exception));
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->authenticateSession(url.get(), username.get(), password.get());
   return JSValueMakeUndefined(context);
 }
@@ -3010,7 +3010,7 @@ static JSValueRef setSerializeHTTPLoadsCallback(JSContextRef context,
   if (argumentCount == 1)
     serialize = JSValueToBoolean(context, arguments[0]);
 
-  LayoutTestController::setSerializeHTTPLoads(serialize);
+  TestRunner::setSerializeHTTPLoads(serialize);
   return JSValueMakeUndefined(context);
 }
 
@@ -3021,8 +3021,8 @@ static JSValueRef setShouldStayOnPageAfterHandlingBeforeUnloadCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   if (argumentCount == 1)
     controller->setShouldStayOnPageAfterHandlingBeforeUnload(
@@ -3037,8 +3037,8 @@ static JSValueRef addChromeInputFieldCallback(JSContextRef context,
                                               size_t argumentCount,
                                               const JSValueRef arguments[],
                                               JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->addChromeInputField();
   // the first argument is a callback that is called once the input field has
   // been added
@@ -3054,8 +3054,8 @@ static JSValueRef removeChromeInputFieldCallback(JSContextRef context,
                                                  size_t argumentCount,
                                                  const JSValueRef arguments[],
                                                  JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->removeChromeInputField();
   // the first argument is a callback that is called once the input field has
   // been added
@@ -3071,8 +3071,8 @@ static JSValueRef focusWebViewCallback(JSContextRef context,
                                        size_t argumentCount,
                                        const JSValueRef arguments[],
                                        JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->focusWebView();
   // the first argument is a callback that is called once the input field has
   // been added
@@ -3094,8 +3094,8 @@ static JSValueRef setBackingScaleFactorCallback(JSContextRef context,
   double backingScaleFactor = JSValueToNumber(context, arguments[0], exception);
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setBackingScaleFactor(backingScaleFactor);
 
   // The second argument is a callback that is called once the backing scale
@@ -3120,8 +3120,8 @@ static JSValueRef getGlobalFlagCallback(JSContextRef context,
                                         JSObjectRef thisObject,
                                         JSStringRef propertyName,
                                         JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   return JSValueMakeBoolean(context, controller->globalFlag());
 }
 
@@ -3129,8 +3129,8 @@ static JSValueRef getWebHistoryItemCountCallback(JSContextRef context,
                                                  JSObjectRef thisObject,
                                                  JSStringRef propertyName,
                                                  JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   return JSValueMakeNumber(context, controller->webHistoryItemCount());
 }
 
@@ -3138,8 +3138,8 @@ static JSValueRef getWorkerThreadCountCallback(JSContextRef context,
                                                JSObjectRef thisObject,
                                                JSStringRef propertyName,
                                                JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   return JSValueMakeNumber(context, controller->workerThreadCount());
 }
 
@@ -3148,8 +3148,8 @@ static JSValueRef getPlatformNameCallback(JSContextRef context,
                                           JSObjectRef thisObject,
                                           JSStringRef propertyName,
                                           JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   JSRetainPtr<JSStringRef> platformName(controller->platformName());
   if (!platformName.get())
     return JSValueMakeUndefined(context);
@@ -3161,8 +3161,8 @@ static JSValueRef getTitleTextDirectionCallback(JSContextRef context,
                                                 JSObjectRef thisObject,
                                                 JSStringRef propertyName,
                                                 JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   JSRetainPtr<JSStringRef> titleDirection(
       Adopt,
       JSStringCreateWithUTF8CString(controller->titleTextDirection().c_str()));
@@ -3174,8 +3174,8 @@ static bool setGlobalFlagCallback(JSContextRef context,
                                   JSStringRef propertyName,
                                   JSValueRef value,
                                   JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setGlobalFlag(JSValueToBoolean(context, value));
   return true;
 }
@@ -3187,8 +3187,8 @@ static JSValueRef ignoreDesktopNotificationPermissionRequestsCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->ignoreDesktopNotificationPermissionRequests();
   return JSValueMakeUndefined(context);
 }
@@ -3200,8 +3200,8 @@ static JSValueRef simulateDesktopNotificationClickCallback(
     size_t argumentCount,
     const JSValueRef arguments[],
     JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   JSRetainPtr<JSStringRef> title(
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
   controller->simulateDesktopNotificationClick(title.get());
@@ -3220,8 +3220,8 @@ static JSValueRef setMinimumTimerIntervalCallback(JSContextRef context,
   double minimum = JSValueToNumber(context, arguments[0], exception);
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setMinimumTimerInterval(minimum);
 
   return JSValueMakeUndefined(context);
@@ -3236,8 +3236,8 @@ static JSValueRef setTextDirectionCallback(JSContextRef context,
   if (argumentCount == 1) {
     JSRetainPtr<JSStringRef> direction(
         Adopt, JSValueToStringCopy(context, arguments[0], exception));
-    LayoutTestController* controller =
-        static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+    TestRunner* controller =
+        static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
     controller->setTextDirection(direction.get());
   }
 
@@ -3253,8 +3253,8 @@ static JSValueRef setHasCustomFullScreenBehaviorCallback(
     JSValueRef* exception) {
   if (argumentCount == 1) {
     bool hasCustomBehavior = JSValueToBoolean(context, arguments[0]);
-    LayoutTestController* controller =
-        static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+    TestRunner* controller =
+        static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
     controller->setHasCustomFullScreenBehavior(hasCustomBehavior);
   }
 
@@ -3274,24 +3274,23 @@ static JSValueRef setStorageDatabaseIdleIntervalCallback(
   double interval = JSValueToNumber(context, arguments[0], exception);
   ASSERT(!*exception);
 
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setStorageDatabaseIdleInterval(interval);
 
   return JSValueMakeUndefined(context);
 }
 
-static void layoutTestControllerObjectFinalize(JSObjectRef object) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(object));
+static void testRunnerObjectFinalize(JSObjectRef object) {
+  TestRunner* controller = static_cast<TestRunner*>(JSObjectGetPrivate(object));
   controller->deref();
 }
 
 // Object Creation
 
-void LayoutTestController::makeWindowObject(JSContextRef context,
-                                            JSObjectRef windowObject,
-                                            JSValueRef* exception) {
+void TestRunner::makeWindowObject(JSContextRef context,
+                                  JSObjectRef windowObject,
+                                  JSValueRef* exception) {
   JSRetainPtr<JSStringRef> testRunnerStr(
       Adopt, JSStringCreateWithUTF8CString("testRunner"));
   ref();
@@ -3306,33 +3305,31 @@ void LayoutTestController::makeWindowObject(JSContextRef context,
       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete, exception);
 }
 
-JSClassRef LayoutTestController::getJSClass() {
-  static JSStaticValue* staticValues = LayoutTestController::staticValues();
-  static JSStaticFunction* staticFunctions =
-      LayoutTestController::staticFunctions();
-  static JSClassDefinition classDefinition = {
-      0,
-      kJSClassAttributeNone,
-      "LayoutTestController",
-      0,
-      staticValues,
-      staticFunctions,
-      0,
-      layoutTestControllerObjectFinalize,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0};
+JSClassRef TestRunner::getJSClass() {
+  static JSStaticValue* staticValues = TestRunner::staticValues();
+  static JSStaticFunction* staticFunctions = TestRunner::staticFunctions();
+  static JSClassDefinition classDefinition = {0,
+                                              kJSClassAttributeNone,
+                                              "TestRunner",
+                                              0,
+                                              staticValues,
+                                              staticFunctions,
+                                              0,
+                                              testRunnerObjectFinalize,
+                                              0,
+                                              0,
+                                              0,
+                                              0,
+                                              0,
+                                              0,
+                                              0,
+                                              0,
+                                              0};
 
   return JSClassCreate(&classDefinition);
 }
 
-JSStaticValue* LayoutTestController::staticValues() {
+JSStaticValue* TestRunner::staticValues() {
   static JSStaticValue staticValues[] = {
     {"globalFlag", getGlobalFlagCallback, setGlobalFlagCallback,
      kJSPropertyAttributeNone},
@@ -3351,7 +3348,7 @@ JSStaticValue* LayoutTestController::staticValues() {
   return staticValues;
 }
 
-JSStaticFunction* LayoutTestController::staticFunctions() {
+JSStaticFunction* TestRunner::staticFunctions() {
   static JSStaticFunction staticFunctions[] = {
       {"abortModal", abortModalCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
@@ -3720,46 +3717,42 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
   return staticFunctions;
 }
 
-void LayoutTestController::queueLoadHTMLString(JSStringRef content,
-                                               JSStringRef baseURL) {
+void TestRunner::queueLoadHTMLString(JSStringRef content, JSStringRef baseURL) {
   WorkQueue::shared()->queue(new LoadHTMLStringItem(content, baseURL));
 }
 
-void LayoutTestController::queueLoadAlternateHTMLString(
-    JSStringRef content,
-    JSStringRef baseURL,
-    JSStringRef unreachableURL) {
+void TestRunner::queueLoadAlternateHTMLString(JSStringRef content,
+                                              JSStringRef baseURL,
+                                              JSStringRef unreachableURL) {
   WorkQueue::shared()->queue(
       new LoadHTMLStringItem(content, baseURL, unreachableURL));
 }
 
-void LayoutTestController::queueBackNavigation(int howFarBack) {
+void TestRunner::queueBackNavigation(int howFarBack) {
   WorkQueue::shared()->queue(new BackItem(howFarBack));
 }
 
-void LayoutTestController::queueForwardNavigation(int howFarForward) {
+void TestRunner::queueForwardNavigation(int howFarForward) {
   WorkQueue::shared()->queue(new ForwardItem(howFarForward));
 }
 
-void LayoutTestController::queueLoadingScript(JSStringRef script) {
+void TestRunner::queueLoadingScript(JSStringRef script) {
   WorkQueue::shared()->queue(new LoadingScriptItem(script));
 }
 
-void LayoutTestController::queueNonLoadingScript(JSStringRef script) {
+void TestRunner::queueNonLoadingScript(JSStringRef script) {
   WorkQueue::shared()->queue(new NonLoadingScriptItem(script));
 }
 
-void LayoutTestController::queueReload() {
+void TestRunner::queueReload() {
   WorkQueue::shared()->queue(new ReloadItem);
 }
 
-void LayoutTestController::grantDesktopNotificationPermission(
-    JSStringRef origin) {
+void TestRunner::grantDesktopNotificationPermission(JSStringRef origin) {
   m_desktopNotificationAllowedOrigins.push_back(JSStringRetain(origin));
 }
 
-bool LayoutTestController::checkDesktopNotificationPermission(
-    JSStringRef origin) {
+bool TestRunner::checkDesktopNotificationPermission(JSStringRef origin) {
   std::vector<JSStringRef>::iterator i;
   for (i = m_desktopNotificationAllowedOrigins.begin();
        i != m_desktopNotificationAllowedOrigins.end(); ++i) {
@@ -3769,42 +3762,40 @@ bool LayoutTestController::checkDesktopNotificationPermission(
   return false;
 }
 
-void LayoutTestController::ignoreDesktopNotificationPermissionRequests() {
+void TestRunner::ignoreDesktopNotificationPermissionRequests() {
   m_areDesktopNotificationPermissionRequestsIgnored = false;
 }
 
-void LayoutTestController::waitToDumpWatchdogTimerFired() {
+void TestRunner::waitToDumpWatchdogTimerFired() {
   const char* message = "FAIL: Timed out waiting for notifyDone to be called\n";
   fprintf(stderr, "%s", message);
   fprintf(stdout, "%s", message);
   notifyDone();
 }
 
-void LayoutTestController::setGeolocationPermissionCommon(bool allow) {
+void TestRunner::setGeolocationPermissionCommon(bool allow) {
   m_isGeolocationPermissionSet = true;
   m_geolocationPermission = allow;
 }
 
-void LayoutTestController::setPOSIXLocale(JSStringRef locale) {
+void TestRunner::setPOSIXLocale(JSStringRef locale) {
   char localeBuf[32];
   JSStringGetUTF8CString(locale, localeBuf, sizeof(localeBuf));
   setlocale(LC_ALL, localeBuf);
 }
 
-void LayoutTestController::addURLToRedirect(std::string origin,
-                                            std::string destination) {
+void TestRunner::addURLToRedirect(std::string origin, std::string destination) {
   m_URLsToRedirect[origin] = destination;
 }
 
-const std::string& LayoutTestController::redirectionDestinationForURL(
+const std::string& TestRunner::redirectionDestinationForURL(
     std::string origin) {
   return m_URLsToRedirect[origin];
 }
 
-void LayoutTestController::setShouldPaintBrokenImage(
-    bool shouldPaintBrokenImage) {
+void TestRunner::setShouldPaintBrokenImage(bool shouldPaintBrokenImage) {
   m_shouldPaintBrokenImage = shouldPaintBrokenImage;
 }
 
-const unsigned LayoutTestController::maxViewWidth = 800;
-const unsigned LayoutTestController::maxViewHeight = 600;
+const unsigned TestRunner::maxViewWidth = 800;
+const unsigned TestRunner::maxViewHeight = 600;

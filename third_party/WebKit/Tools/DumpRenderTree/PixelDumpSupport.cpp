@@ -49,15 +49,14 @@ void dumpWebViewAsPixelsAndCompareWithExpected(
     const std::string& expectedHash) {
   RefPtr<BitmapContext> context;
 #if PLATFORM(MAC)
-  if (gLayoutTestController->isPrinting())
+  if (gTestRunner->isPrinting())
     context = createPagedBitmapContext();
   else
 #endif
     context = createBitmapContextFromWebView(
-        gLayoutTestController->testOnscreen(),
-        gLayoutTestController->testRepaint(),
-        gLayoutTestController->testRepaintSweepHorizontally(),
-        gLayoutTestController->dumpSelectionRect());
+        gTestRunner->testOnscreen(), gTestRunner->testRepaint(),
+        gTestRunner->testRepaintSweepHorizontally(),
+        gTestRunner->dumpSelectionRect());
   ASSERT(context);
 
   // Compute the hash of the bitmap context pixels

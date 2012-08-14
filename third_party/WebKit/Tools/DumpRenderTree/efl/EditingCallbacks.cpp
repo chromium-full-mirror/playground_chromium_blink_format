@@ -85,7 +85,7 @@ static const char* selectionAffinityString(WebCore::EAffinity affinity) {
 }
 
 void shouldBeginEditing(void*, Evas_Object*, void* eventInfo) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks()) {
+  if (!done && gTestRunner->dumpEditingCallbacks()) {
     WebCore::Range* range = static_cast<WebCore::Range*>(eventInfo);
     printf("EDITING DELEGATE: shouldBeginEditingInDOMRange:%s\n",
            dumpRange(range).utf8().data());
@@ -93,7 +93,7 @@ void shouldBeginEditing(void*, Evas_Object*, void* eventInfo) {
 }
 
 void shouldEndEditing(void*, Evas_Object*, void* eventInfo) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks()) {
+  if (!done && gTestRunner->dumpEditingCallbacks()) {
     WebCore::Range* range = static_cast<WebCore::Range*>(eventInfo);
     printf("EDITING DELEGATE: shouldEndEditingInDOMRange:%s\n",
            dumpRange(range).utf8().data());
@@ -101,7 +101,7 @@ void shouldEndEditing(void*, Evas_Object*, void* eventInfo) {
 }
 
 void shouldInsertNode(void*, Evas_Object*, void* eventInfo) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks()) {
+  if (!done && gTestRunner->dumpEditingCallbacks()) {
     Ewk_Should_Insert_Node_Event* shouldInsertNodeEvent =
         static_cast<Ewk_Should_Insert_Node_Event*>(eventInfo);
     printf(
@@ -114,7 +114,7 @@ void shouldInsertNode(void*, Evas_Object*, void* eventInfo) {
 }
 
 void shouldInsertText(void*, Evas_Object*, void* eventInfo) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks()) {
+  if (!done && gTestRunner->dumpEditingCallbacks()) {
     Ewk_Should_Insert_Text_Event* shouldInsertTextEvent =
         static_cast<Ewk_Should_Insert_Text_Event*>(eventInfo);
     printf(
@@ -127,7 +127,7 @@ void shouldInsertText(void*, Evas_Object*, void* eventInfo) {
 }
 
 void shouldDeleteRange(void*, Evas_Object*, void* eventInfo) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks()) {
+  if (!done && gTestRunner->dumpEditingCallbacks()) {
     WebCore::Range* range = static_cast<WebCore::Range*>(eventInfo);
     printf("EDITING DELEGATE: shouldDeleteDOMRange:%s\n",
            dumpRange(range).utf8().data());
@@ -135,7 +135,7 @@ void shouldDeleteRange(void*, Evas_Object*, void* eventInfo) {
 }
 
 void shouldChangeSelectedRange(void*, Evas_Object*, void* eventInfo) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks()) {
+  if (!done && gTestRunner->dumpEditingCallbacks()) {
     Ewk_Should_Change_Selected_Range_Event* shouldChangeSelectedRangeEvent =
         static_cast<Ewk_Should_Change_Selected_Range_Event*>(eventInfo);
     printf(
@@ -149,7 +149,7 @@ void shouldChangeSelectedRange(void*, Evas_Object*, void* eventInfo) {
 }
 
 void shouldApplyStyle(void*, Evas_Object*, void* eventInfo) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks()) {
+  if (!done && gTestRunner->dumpEditingCallbacks()) {
     Ewk_Should_Apply_Style_Event* shouldApplyStyleEvent =
         static_cast<Ewk_Should_Apply_Style_Event*>(eventInfo);
     printf("EDITING DELEGATE: shouldApplyStyle:%s toElementsInDOMRange:%s\n",
@@ -159,26 +159,26 @@ void shouldApplyStyle(void*, Evas_Object*, void* eventInfo) {
 }
 
 void editingBegan(void*, Evas_Object*, void*) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks())
+  if (!done && gTestRunner->dumpEditingCallbacks())
     printf(
         "EDITING DELEGATE: "
         "webViewDidBeginEditing:WebViewDidBeginEditingNotification\n");
 }
 
 void userChangedContents(void*, Evas_Object*, void*) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks())
+  if (!done && gTestRunner->dumpEditingCallbacks())
     printf("EDITING DELEGATE: webViewDidChange:WebViewDidChangeNotification\n");
 }
 
 void editingEnded(void*, Evas_Object*, void*) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks())
+  if (!done && gTestRunner->dumpEditingCallbacks())
     printf(
         "EDITING DELEGATE: "
         "webViewDidEndEditing:WebViewDidEndEditingNotification\n");
 }
 
 void selectionChanged(void*, Evas_Object*, void*) {
-  if (!done && gLayoutTestController->dumpEditingCallbacks())
+  if (!done && gTestRunner->dumpEditingCallbacks())
     printf(
         "EDITING DELEGATE: "
         "webViewDidChangeSelection:WebViewDidChangeSelectionNotification\n");

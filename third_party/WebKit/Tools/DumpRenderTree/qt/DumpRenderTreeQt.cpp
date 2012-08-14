@@ -182,7 +182,7 @@ QWebInspector* WebPage::webInspector() {
 
 void WebPage::resetSettings() {
   // After each layout test, reset the settings that may have been changed by
-  // layoutTestController.overridePreference() or similar.
+  // testRunner.overridePreference() or similar.
   settings()->resetFontSize(QWebSettings::DefaultFontSize);
   settings()->resetAttribute(QWebSettings::JavascriptCanOpenWindows);
   settings()->resetAttribute(QWebSettings::JavascriptEnabled);
@@ -200,16 +200,16 @@ void WebPage::resetSettings() {
   settings()->resetAttribute(QWebSettings::CSSGridLayoutEnabled);
   settings()->resetAttribute(QWebSettings::AcceleratedCompositingEnabled);
 
-  m_drt->layoutTestController()->setCaretBrowsingEnabled(false);
-  m_drt->layoutTestController()->setAuthorAndUserStylesEnabled(true);
-  m_drt->layoutTestController()->setFrameFlatteningEnabled(false);
-  m_drt->layoutTestController()->setMockScrollbarsEnabled(false);
-  m_drt->layoutTestController()->setSmartInsertDeleteEnabled(true);
-  m_drt->layoutTestController()->setSelectTrailingWhitespaceEnabled(false);
-  m_drt->layoutTestController()->setDefersLoading(false);
+  m_drt->testRunner()->setCaretBrowsingEnabled(false);
+  m_drt->testRunner()->setAuthorAndUserStylesEnabled(true);
+  m_drt->testRunner()->setFrameFlatteningEnabled(false);
+  m_drt->testRunner()->setMockScrollbarsEnabled(false);
+  m_drt->testRunner()->setSmartInsertDeleteEnabled(true);
+  m_drt->testRunner()->setSelectTrailingWhitespaceEnabled(false);
+  m_drt->testRunner()->setDefersLoading(false);
 
   // globalSettings must be reset explicitly.
-  m_drt->layoutTestController()->setXSSAuditorEnabled(false);
+  m_drt->testRunner()->setXSSAuditorEnabled(false);
 
   QWebSettings::setMaximumPagesInCache(0);   // reset to default
   settings()->setUserStyleSheetUrl(QUrl());  // reset to default
@@ -236,12 +236,12 @@ void WebPage::javaScriptAlert(QWebFrame*, const QString& message) {
 void WebPage::requestPermission(QWebFrame* frame, QWebPage::Feature feature) {
   switch (feature) {
     case Notifications:
-      if (!m_drt->layoutTestController()->ignoreReqestForPermission())
+      if (!m_drt->testRunner()->ignoreReqestForPermission())
         setFeaturePermission(frame, feature, PermissionGrantedByUser);
       break;
     case Geolocation:
-      if (m_drt->layoutTestController()->isGeolocationPermissionSet())
-        if (m_drt->layoutTestController()->geolocationPermission())
+      if (m_drt->testRunner()->isGeolocationPermissionSet())
+        if (m_drt->testRunner()->geolocationPermission())
           setFeaturePermission(frame, feature, PermissionGrantedByUser);
         else
           setFeaturePermission(frame, feature, PermissionDeniedByUser);
@@ -266,9 +266,9 @@ void WebPage::cancelPermission(QWebFrame* frame, QWebPage::Feature feature) {
 void WebPage::permissionSet(QWebPage::Feature feature) {
   switch (feature) {
     case Geolocation: {
-      Q_ASSERT(m_drt->layoutTestController()->isGeolocationPermissionSet());
+      Q_ASSERT(m_drt->testRunner()->isGeolocationPermissionSet());
       foreach (QWebFrame* frame, m_pendingGeolocationRequests)
-        if (m_drt->layoutTestController()->geolocationPermission())
+        if (m_drt->testRunner()->geolocationPermission())
           setFeaturePermission(frame, feature, PermissionGrantedByUser);
         else
           setFeaturePermission(frame, feature, PermissionDeniedByUser);
@@ -335,15 +335,15 @@ bool WebPage::javaScriptPrompt(QWebFrame*,
 bool WebPage::acceptNavigationRequest(QWebFrame* frame,
                                       const QNetworkRequest& request,
                                       NavigationType type) {
-  if (m_drt->layoutTestController()->waitForPolicy())
-    m_drt->layoutTestController()->notifyDone();
+  if (m_drt->testRunner()->waitForPolicy())
+    m_drt->testRunner()->notifyDone();
 
   return QWebPage::acceptNavigationRequest(frame, request, type);
 }
 
 bool WebPage::supportsExtension(QWebPage::Extension extension) const {
   if (extension == QWebPage::ErrorPageExtension)
-    return m_drt->layoutTestController()->shouldHandleErrorPages();
+    return m_drt->testRunner()->shouldHandleErrorPages();
 
   return false;
 }
@@ -431,8 +431,8 @@ DumpRenderTree::DumpRenderTree()
                                                "org.webkit.qt.DumpRenderTree");
 
   m_mainView->setContextMenuPolicy(Qt::NoContextMenu);
-  m_mainView->resize(QSize(LayoutTestController::maxViewWidth,
-                           LayoutTestController::maxViewHeight));
+  m_mainView->resize(
+      QSize(TestRunner::maxViewWidth, TestRunner::maxViewHeight));
 
   // clean up cache by resetting quota.
   qint64 quota = webPage()->settings()->offlineWebApplicationCacheQuota();
@@ -440,7 +440,7 @@ DumpRenderTree::DumpRenderTree()
 
   // create our controllers. This has to be done before connectFrame,
   // as it exports there to the JavaScript DOM window.
-  m_controller = new LayoutTestController(this);
+  m_controller = new TestRunner(this);
   connect(m_controller, SIGNAL(showPage()), this, SLOT(showPage()));
   connect(m_controller, SIGNAL(hidePage()), this, SLOT(hidePage()));
 
@@ -520,7 +520,7 @@ void DumpRenderTree::dryRunPrint(QWebFrame* frame) {
 
 void DumpRenderTree::resetToConsistentStateBeforeTesting(const QUrl& url) {
   // reset so that any current loads are stopped
-  // NOTE: that this has to be done before the layoutTestController is
+  // NOTE: that this has to be done before the testRunner is
   // reset or we get timeouts for some tests.
   m_page->blockSignals(true);
   m_page->triggerAction(QWebPage::Stop);
@@ -530,7 +530,7 @@ void DumpRenderTree::resetToConsistentStateBeforeTesting(const QUrl& url) {
   for (int i = 0; i < knownOrigins.size(); ++i)
     knownOrigins[i].setDatabaseQuota(databaseDefaultQuota);
 
-  // reset the layoutTestController at this point, so that we under no
+  // reset the testRunner at this point, so that we under no
   // circumstance dump (stop the waitUntilDone timer) during the reset
   // of the DRT.
   m_controller->reset();
@@ -577,7 +577,7 @@ void DumpRenderTree::resetToConsistentStateBeforeTesting(const QUrl& url) {
 
   QLocale::setDefault(QLocale::c());
 
-  layoutTestController()->setDeveloperExtrasEnabled(true);
+  testRunner()->setDeveloperExtrasEnabled(true);
 #ifndef Q_OS_WINCE
   setlocale(LC_ALL, "");
 #endif
@@ -609,21 +609,21 @@ void DumpRenderTree::open(const QUrl& url) {
   resetToConsistentStateBeforeTesting(url);
 
   if (isWebInspectorTest(m_page->mainFrame()->url()))
-    layoutTestController()->closeWebInspector();
+    testRunner()->closeWebInspector();
 
   if (isWebInspectorTest(url))
-    layoutTestController()->showWebInspector();
+    testRunner()->showWebInspector();
 
   if (isDumpAsTextTest(url))
-    layoutTestController()->dumpAsText();
+    testRunner()->dumpAsText();
 
   if (isGlobalHistoryTest(url))
-    layoutTestController()->dumpHistoryCallbacks();
+    testRunner()->dumpHistoryCallbacks();
 
   // W3C SVG tests expect to be 480x360
   bool isW3CTest = url.toString().contains("svg/W3C-SVG-1.1");
-  int width = isW3CTest ? 480 : LayoutTestController::maxViewWidth;
-  int height = isW3CTest ? 360 : LayoutTestController::maxViewHeight;
+  int width = isW3CTest ? 480 : TestRunner::maxViewWidth;
+  int height = isW3CTest ? 360 : TestRunner::maxViewHeight;
   m_mainView->resize(QSize(width, height));
   m_page->setPreferredContentsSize(QSize());
   m_page->setViewportSize(QSize(width, height));
@@ -899,8 +899,7 @@ QString DumpRenderTree::dumpBackForwardList(QWebPage* page) {
   return result;
 }
 
-static const char* methodNameStringForFailedTest(
-    LayoutTestController* controller) {
+static const char* methodNameStringForFailedTest(TestRunner* controller) {
   const char* errorMessage;
   if (controller->shouldDumpAsText())
     errorMessage = "[documentElement innerText]";
@@ -1037,7 +1036,7 @@ void DumpRenderTree::titleChanged(const QString& s) {
 void DumpRenderTree::connectFrame(QWebFrame* frame) {
   connect(frame, SIGNAL(javaScriptWindowObjectCleared()), this,
           SLOT(initJSObjects()));
-  connect(frame, SIGNAL(provisionalLoad()), layoutTestController(),
+  connect(frame, SIGNAL(provisionalLoad()), testRunner(),
           SLOT(provisionalLoad()));
 }
 

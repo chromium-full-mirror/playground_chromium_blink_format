@@ -46,7 +46,7 @@ bool WebPermissions::allowImage(WebKit::WebFrame*,
                                 bool enabledPerSettings,
                                 const WebKit::WebURL& imageURL) {
   bool allowed = enabledPerSettings && m_imagesAllowed;
-  if (layoutTestController()->shouldDumpPermissionClientCallbacks())
+  if (testRunner()->shouldDumpPermissionClientCallbacks())
     fprintf(stdout, "PERMISSION CLIENT: allowImage(%s): %s\n",
             m_shell->normalizeLayoutTestURL(imageURL.spec()).c_str(),
             allowed ? "true" : "false");
@@ -57,7 +57,7 @@ bool WebPermissions::allowScriptFromSource(WebKit::WebFrame*,
                                            bool enabledPerSettings,
                                            const WebKit::WebURL& scriptURL) {
   bool allowed = enabledPerSettings && m_scriptsAllowed;
-  if (layoutTestController()->shouldDumpPermissionClientCallbacks())
+  if (testRunner()->shouldDumpPermissionClientCallbacks())
     fprintf(stdout, "PERMISSION CLIENT: allowScriptFromSource(%s): %s\n",
             m_shell->normalizeLayoutTestURL(scriptURL.spec()).c_str(),
             allowed ? "true" : "false");
@@ -123,6 +123,6 @@ void WebPermissions::reset() {
 
 // Private functions ----------------------------------------------------------
 
-LayoutTestController* WebPermissions::layoutTestController() const {
-  return m_shell->layoutTestController();
+DRTTestRunner* WebPermissions::testRunner() const {
+  return m_shell->testRunner();
 }

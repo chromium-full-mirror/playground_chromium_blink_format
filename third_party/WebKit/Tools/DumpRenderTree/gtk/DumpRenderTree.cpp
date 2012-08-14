@@ -79,7 +79,7 @@ static int dumpTree = 1;
 static int useTimeoutWatchdog = 1;
 
 AccessibilityController* axController = 0;
-RefPtr<LayoutTestController> gLayoutTestController;
+RefPtr<TestRunner> gTestRunner;
 static GCController* gcController = 0;
 static WebKitWebView* webView;
 static GtkWidget* window;
@@ -139,7 +139,7 @@ void dumpFrameScrollPosition(WebKitWebFrame* frame) {
     printf("scrolled to %ld,%ld\n", x, y);
   }
 
-  if (gLayoutTestController->dumpChildFrameScrollPositions()) {
+  if (gTestRunner->dumpChildFrameScrollPositions()) {
     GSList* children = DumpRenderTreeSupportGtk::getFrameChildren(frame);
     for (GSList* child = children; child; child = g_slist_next(child))
       dumpFrameScrollPosition(static_cast<WebKitWebFrame*>(child->data));
@@ -308,7 +308,7 @@ static gchar* dumpFramesAsText(WebKitWebFrame* frame) {
                              frameName, innerText.data());
   }
 
-  if (gLayoutTestController->dumpChildFramesAsText()) {
+  if (gTestRunner->dumpChildFramesAsText()) {
     GSList* children = DumpRenderTreeSupportGtk::getFrameChildren(frame);
     for (GSList* child = children; child; child = g_slist_next(child)) {
       GOwnPtr<gchar> childData(
@@ -587,12 +587,12 @@ void dump() {
         webkit_web_frame_get_response_mime_type(mainFrame);
 
     if (g_str_equal(responseMimeType, "text/plain")) {
-      gLayoutTestController->setDumpAsText(true);
-      gLayoutTestController->setGeneratePixelResults(false);
+      gTestRunner->setDumpAsText(true);
+      gTestRunner->setGeneratePixelResults(false);
     }
     g_free(responseMimeType);
 
-    if (gLayoutTestController->dumpAsText())
+    if (gTestRunner->dumpAsText())
       result = dumpFramesAsText(mainFrame);
     else {
       // Widget resizing is done asynchronously in GTK+. We pump the main
@@ -610,11 +610,11 @@ void dump() {
 
     if (!result) {
       const char* errorMessage;
-      if (gLayoutTestController->dumpAsText())
+      if (gTestRunner->dumpAsText())
         errorMessage = "[documentElement innerText]";
-      else if (gLayoutTestController->dumpDOMAsWebArchive())
+      else if (gTestRunner->dumpDOMAsWebArchive())
         errorMessage = "[[mainFrame DOMDocument] webArchive]";
-      else if (gLayoutTestController->dumpSourceAsWebArchive())
+      else if (gTestRunner->dumpSourceAsWebArchive())
         errorMessage = "[[mainFrame dataSource] webArchive]";
       else
         errorMessage = "[mainFrame renderTreeAsExternalRepresentation]";
@@ -622,12 +622,11 @@ void dump() {
     } else {
       printf("%s", result);
       g_free(result);
-      if (!gLayoutTestController->dumpAsText() &&
-          !gLayoutTestController->dumpDOMAsWebArchive() &&
-          !gLayoutTestController->dumpSourceAsWebArchive())
+      if (!gTestRunner->dumpAsText() && !gTestRunner->dumpDOMAsWebArchive() &&
+          !gTestRunner->dumpSourceAsWebArchive())
         dumpFrameScrollPosition(mainFrame);
 
-      if (gLayoutTestController->dumpBackForwardList())
+      if (gTestRunner->dumpBackForwardList())
         dumpBackForwardListForAllWebViews();
     }
 
@@ -639,13 +638,11 @@ void dump() {
     }
   }
 
-  if (dumpPixelsForCurrentTest &&
-      gLayoutTestController->generatePixelResults() &&
-      !gLayoutTestController->dumpDOMAsWebArchive() &&
-      !gLayoutTestController->dumpSourceAsWebArchive()) {
+  if (dumpPixelsForCurrentTest && gTestRunner->generatePixelResults() &&
+      !gTestRunner->dumpDOMAsWebArchive() &&
+      !gTestRunner->dumpSourceAsWebArchive()) {
     DumpRenderTreeSupportGtk::forceWebViewPaint(webView);
-    dumpWebViewAsPixelsAndCompareWithExpected(
-        gLayoutTestController->expectedPixelHash());
+    dumpWebViewAsPixelsAndCompareWithExpected(gTestRunner->expectedPixelHash());
   }
 
   // FIXME: call displayWebView here when we support --paint
@@ -722,23 +719,22 @@ static void runTest(const string& inputLine) {
 
   resetDefaultsToConsistentValues();
 
-  gLayoutTestController =
-      LayoutTestController::create(testURL, command.expectedPixelHash);
+  gTestRunner = TestRunner::create(testURL, command.expectedPixelHash);
   topLoadingFrame = 0;
   done = false;
 
-  gLayoutTestController->setIconDatabaseEnabled(false);
+  gTestRunner->setIconDatabaseEnabled(false);
 
   if (shouldLogFrameLoadDelegates(testURL))
-    gLayoutTestController->setDumpFrameLoadCallbacks(true);
+    gTestRunner->setDumpFrameLoadCallbacks(true);
 
   if (shouldEnableDeveloperExtras(testURL)) {
-    gLayoutTestController->setDeveloperExtrasEnabled(true);
+    gTestRunner->setDeveloperExtrasEnabled(true);
     if (shouldOpenWebInspector(testURL))
-      gLayoutTestController->showWebInspector();
+      gTestRunner->showWebInspector();
     if (shouldDumpAsText(testURL)) {
-      gLayoutTestController->setDumpAsText(true);
-      gLayoutTestController->setGeneratePixelResults(false);
+      gTestRunner->setDumpAsText(true);
+      gTestRunner->setGeneratePixelResults(false);
     }
   }
 
@@ -748,8 +744,8 @@ static void runTest(const string& inputLine) {
   bool isSVGW3CTest = (testURL.find("svg/W3C-SVG-1.1") != string::npos);
   GtkAllocation size;
   size.x = size.y = 0;
-  size.width = isSVGW3CTest ? 480 : LayoutTestController::maxViewWidth;
-  size.height = isSVGW3CTest ? 360 : LayoutTestController::maxViewHeight;
+  size.width = isSVGW3CTest ? 480 : TestRunner::maxViewWidth;
+  size.height = isSVGW3CTest ? 360 : TestRunner::maxViewHeight;
   gtk_window_resize(GTK_WINDOW(window), size.width, size.height);
   gtk_widget_size_allocate(container, &size);
 
@@ -771,13 +767,12 @@ static void runTest(const string& inputLine) {
 
   // If developer extras enabled Web Inspector may have been open by the test.
   if (shouldEnableDeveloperExtras(testURL)) {
-    gLayoutTestController->closeWebInspector();
-    gLayoutTestController->setDeveloperExtrasEnabled(false);
+    gTestRunner->closeWebInspector();
+    gTestRunner->setDeveloperExtrasEnabled(false);
   }
 
   // Also check if we still have opened webViews and free them.
-  if (gLayoutTestController->closeRemainingWindowsWhenComplete() ||
-      webViewList) {
+  if (gTestRunner->closeRemainingWindowsWhenComplete() || webViewList) {
     while (webViewList) {
       g_object_unref(WEBKIT_WEB_VIEW(webViewList->data));
       webViewList = g_slist_next(webViewList);
@@ -792,7 +787,7 @@ static void runTest(const string& inputLine) {
   // A blank load seems to be necessary to reset state after certain tests.
   webkit_web_view_open(webView, "about:blank");
 
-  gLayoutTestController.clear();
+  gTestRunner.clear();
 
   // terminate the (possibly empty) pixels block after all the state reset
   sendPixelResultsEOF();
@@ -808,8 +803,7 @@ void webViewLoadStarted(WebKitWebView* view, WebKitWebFrame* frame, void*) {
 
 static gboolean processWork(void* data) {
   // if we finish all the commands, we're ready to dump state
-  if (WorkQueue::shared()->processWork() &&
-      !gLayoutTestController->waitToDump())
+  if (WorkQueue::shared()->processWork() && !gTestRunner->waitToDump())
     dump();
 
   return FALSE;
@@ -849,7 +843,7 @@ static void webViewLoadFinished(WebKitWebView* view,
   // so we can use it here in the DRT to provide the correct dump.
   if (frame != topLoadingFrame)
     return;
-  if (gLayoutTestController->dumpProgressFinishedCallback())
+  if (gTestRunner->dumpProgressFinishedCallback())
     printf("postProgressFinishedNotification\n");
 }
 
@@ -864,7 +858,7 @@ static gboolean webViewLoadError(WebKitWebView*,
 static void webViewDocumentLoadFinished(WebKitWebView* view,
                                         WebKitWebFrame* frame,
                                         void*) {
-  if (!done && gLayoutTestController->dumpFrameLoadCallbacks()) {
+  if (!done && gTestRunner->dumpFrameLoadCallbacks()) {
     char* frameName = getFrameNameSuitableForTestResult(view, frame);
     printf("%s - didFinishDocumentLoadForFrame\n", frameName);
     g_free(frameName);
@@ -883,7 +877,7 @@ static void webViewDocumentLoadFinished(WebKitWebView* view,
 static void webViewOnloadEvent(WebKitWebView* view,
                                WebKitWebFrame* frame,
                                void*) {
-  if (!done && gLayoutTestController->dumpFrameLoadCallbacks()) {
+  if (!done && gTestRunner->dumpFrameLoadCallbacks()) {
     char* frameName = getFrameNameSuitableForTestResult(view, frame);
     printf("%s - didHandleOnloadEventsForFrame\n", frameName);
     g_free(frameName);
@@ -907,9 +901,9 @@ static void webViewWindowObjectCleared(WebKitWebView* view,
                                        JSObjectRef windowObject,
                                        gpointer data) {
   JSValueRef exception = 0;
-  ASSERT(gLayoutTestController);
+  ASSERT(gTestRunner);
 
-  gLayoutTestController->makeWindowObject(context, windowObject, &exception);
+  gTestRunner->makeWindowObject(context, windowObject, &exception);
   ASSERT(!exception);
 
   gcController->makeWindowObject(context, windowObject, &exception);
@@ -993,7 +987,7 @@ static void webViewTitleChanged(WebKitWebView* view,
                                 WebKitWebFrame* frame,
                                 const gchar* title,
                                 gpointer data) {
-  if (gLayoutTestController->dumpTitleChanges() && !done)
+  if (gTestRunner->dumpTitleChanges() && !done)
     printf("TITLE CHANGED: %s\n", title ? title : "");
 }
 
@@ -1004,7 +998,7 @@ static bool webViewNavigationPolicyDecisionRequested(
     WebKitWebNavigationAction* navAction,
     WebKitWebPolicyDecision* policyDecision) {
   // Use the default handler if we're not waiting for policy,
-  // i.e., LayoutTestController::waitForPolicyDelegate
+  // i.e., TestRunner::waitForPolicyDelegate
   if (!waitForPolicy)
     return FALSE;
 
@@ -1040,7 +1034,7 @@ static bool webViewNavigationPolicyDecisionRequested(
   g_free(typeDescription);
 
   webkit_web_policy_decision_ignore(policyDecision);
-  gLayoutTestController->notifyDone();
+  gTestRunner->notifyDone();
 
   return TRUE;
 }
@@ -1050,7 +1044,7 @@ static void webViewStatusBarTextChanged(WebKitWebView* view,
                                         gpointer data) {
   // Are we doing anything wrong? One test that does not call
   // dumpStatusCallbacks gets true here
-  if (gLayoutTestController->dumpStatusCallbacks())
+  if (gTestRunner->dumpStatusCallbacks())
     printf("UI DELEGATE STATUS CALLBACK: setStatusText:%s\n", message);
 }
 
@@ -1072,7 +1066,7 @@ static void databaseQuotaExceeded(WebKitWebView* view,
 
   WebKitSecurityOrigin* origin =
       webkit_web_database_get_security_origin(database);
-  if (gLayoutTestController->dumpDatabaseCallbacks()) {
+  if (gTestRunner->dumpDatabaseCallbacks()) {
     printf(
         "UI DELEGATE DATABASE CALLBACK: "
         "exceededDatabaseQuotaForSecurityOrigin:{%s, %s, %i} database:%s\n",
@@ -1088,9 +1082,9 @@ static bool geolocationPolicyDecisionRequested(
     WebKitWebView*,
     WebKitWebFrame*,
     WebKitGeolocationPolicyDecision* decision) {
-  if (!gLayoutTestController->isGeolocationPermissionSet())
+  if (!gTestRunner->isGeolocationPermissionSet())
     return FALSE;
-  if (gLayoutTestController->geolocationPermission())
+  if (gTestRunner->geolocationPermission())
     webkit_geolocation_policy_allow(decision);
   else
     webkit_geolocation_policy_deny(decision);
@@ -1126,7 +1120,7 @@ static void topLoadingFrameLoadFinished() {
   topLoadingFrame = 0;
   WorkQueue::shared()->setFrozen(
       true);  // first complete load freezes the queue for the rest of this test
-  if (gLayoutTestController->waitToDump())
+  if (gTestRunner->waitToDump())
     return;
 
   if (WorkQueue::shared()->count())
@@ -1139,7 +1133,7 @@ static void webFrameLoadStatusNotified(WebKitWebFrame* frame,
                                        gpointer user_data) {
   WebKitLoadStatus loadStatus = webkit_web_frame_get_load_status(frame);
 
-  if (gLayoutTestController->dumpFrameLoadCallbacks()) {
+  if (gTestRunner->dumpFrameLoadCallbacks()) {
     GOwnPtr<char> frameName(getFrameNameSuitableForTestResult(
         webkit_web_frame_get_web_view(frame), frame));
 
@@ -1317,13 +1311,13 @@ static void willSendRequestCallback(WebKitWebView* webView,
                                     WebKitWebResource* resource,
                                     WebKitNetworkRequest* request,
                                     WebKitNetworkResponse* response) {
-  if (!done && gLayoutTestController->willSendRequestReturnsNull()) {
-    // As requested by the LayoutTestController, don't perform the request.
+  if (!done && gTestRunner->willSendRequestReturnsNull()) {
+    // As requested by the TestRunner, don't perform the request.
     webkit_network_request_set_uri(request, "about:blank");
     return;
   }
 
-  if (!done && gLayoutTestController->dumpResourceLoadCallbacks())
+  if (!done && gTestRunner->dumpResourceLoadCallbacks())
     printf("%s - willSendRequest %s redirectResponse %s\n",
            convertNetworkRequestToURLPath(request).data(),
            descriptionSuitableForTestResult(request).data(),
@@ -1349,7 +1343,7 @@ static void willSendRequestCallback(WebKitWebView* webView,
 
   if (soupMessage) {
     const set<string>& clearHeaders =
-        gLayoutTestController->willSendRequestClearHeaders();
+        gTestRunner->willSendRequestClearHeaders();
     for (set<string>::const_iterator header = clearHeaders.begin();
          header != clearHeaders.end(); ++header)
       soup_message_headers_remove(soupMessage->request_headers,
@@ -1361,7 +1355,7 @@ static void didReceiveResponse(WebKitWebView* webView,
                                WebKitWebFrame*,
                                WebKitWebResource* webResource,
                                WebKitNetworkResponse* response) {
-  if (!done && gLayoutTestController->dumpResourceLoadCallbacks()) {
+  if (!done && gTestRunner->dumpResourceLoadCallbacks()) {
     CString responseDescription(descriptionSuitableForTestResult(response));
     CString path(convertWebResourceToURLPath(webResource));
     printf("%s - didReceiveResponse %s\n", path.data(),
@@ -1376,7 +1370,7 @@ static void didReceiveResponse(WebKitWebView* webView,
 static void didFinishLoading(WebKitWebView* webView,
                              WebKitWebFrame* webFrame,
                              WebKitWebResource* webResource) {
-  if (!done && gLayoutTestController->dumpResourceLoadCallbacks())
+  if (!done && gTestRunner->dumpResourceLoadCallbacks())
     printf("%s - didFinishLoading\n",
            descriptionSuitableForTestResult(webView, webFrame, webResource)
                .data());
@@ -1386,7 +1380,7 @@ static void didFailLoadingWithError(WebKitWebView* webView,
                                     WebKitWebFrame* webFrame,
                                     WebKitWebResource* webResource,
                                     GError* webError) {
-  if (!done && gLayoutTestController->dumpResourceLoadCallbacks()) {
+  if (!done && gTestRunner->dumpResourceLoadCallbacks()) {
     CString webErrorString(
         descriptionSuitableForTestResult(webError, webResource));
     printf(
@@ -1399,7 +1393,7 @@ static void didFailLoadingWithError(WebKitWebView* webView,
 static void didRunInsecureContent(WebKitWebFrame*,
                                   WebKitSecurityOrigin*,
                                   const char* url) {
-  if (!done && gLayoutTestController->dumpFrameLoadCallbacks())
+  if (!done && gTestRunner->dumpFrameLoadCallbacks())
     printf("didRunInsecureContent\n");
 }
 
@@ -1466,11 +1460,11 @@ static WebKitWebView* createWebView() {
 
 static WebKitWebView* webViewCreate(WebKitWebView* view,
                                     WebKitWebFrame* frame) {
-  if (!gLayoutTestController->canOpenWindows())
+  if (!gTestRunner->canOpenWindows())
     return 0;
 
   // Make sure that waitUntilDone has been called.
-  ASSERT(gLayoutTestController->waitToDump());
+  ASSERT(gTestRunner->waitToDump());
 
   WebKitWebView* newWebView = createWebView();
   g_object_ref_sink(G_OBJECT(newWebView));

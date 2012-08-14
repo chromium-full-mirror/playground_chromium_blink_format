@@ -55,7 +55,7 @@ QT_END_NAMESPACE
 
 class QWebFrame;
 
-class LayoutTestController;
+class TestRunner;
 class DumpRenderTreeSupportQt;
 class EventSender;
 class TextInputController;
@@ -85,7 +85,7 @@ class DumpRenderTree : public QObject {
   void closeRemainingWindows();
   void resetToConsistentStateBeforeTesting(const QUrl&);
 
-  LayoutTestController* layoutTestController() const { return m_controller; }
+  TestRunner* testRunner() const { return m_controller; }
   EventSender* eventSender() const { return m_eventSender; }
   TextInputController* textInputController() const {
     return m_textInputController;
@@ -148,7 +148,7 @@ class DumpRenderTree : public QObject {
   QString dumpFramesAsText(QWebFrame* frame);
   QString dumpBackForwardList(QWebPage* page);
   QString dumpFrameScrollPosition(QWebFrame* frame);
-  LayoutTestController* m_controller;
+  TestRunner* m_controller;
 
   bool m_dumpPixelsForCurrentTest;
   QString m_expectedHash;
