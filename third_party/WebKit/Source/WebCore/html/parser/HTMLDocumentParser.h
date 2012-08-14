@@ -152,8 +152,6 @@ class HTMLDocumentParser : public ScriptableDocumentParser,
            isExecutingScript();
   }
 
-  ScriptController* script() const;
-
   HTMLInputStream m_input;
 
   // We hold m_token here because it might be partially complete.
