@@ -464,8 +464,6 @@ void RenderThemeEfl::createEdje() {
                                    "webkit/base")) {
       Edje_Load_Error err = edje_object_load_error_get(m_edje);
       const char* errmsg = edje_load_error_str(err);
-      EINA_LOG_ERR("Could not load 'webkit/base' from theme %s: %s",
-                   m_themePath.utf8().data(), errmsg);
       evas_object_del(m_edje);
       m_edje = 0;
     } else {
