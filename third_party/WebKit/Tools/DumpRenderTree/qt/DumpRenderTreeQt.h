@@ -178,7 +178,7 @@ class NetworkAccessManager : public QNetworkAccessManager {
  public:
   NetworkAccessManager(QObject* parent);
 
- private slots:
+ private Q_SLOTS:
 #ifndef QT_NO_OPENSSL
   void sslErrorsEncountered(QNetworkReply*, const QList<QSslError>&);
 #endif
@@ -218,7 +218,7 @@ class WebPage : public QWebPage {
 
   void permissionSet(QWebPage::Feature feature);
 
- public slots:
+ public Q_SLOTS:
   bool shouldInterruptJavaScript() { return false; }
   void requestPermission(QWebFrame* frame, QWebPage::Feature feature);
   void cancelPermission(QWebFrame* frame, QWebPage::Feature feature);
@@ -229,7 +229,7 @@ class WebPage : public QWebPage {
                                NavigationType type);
   bool isTextOutputEnabled() { return m_drt->isTextOutputEnabled(); }
 
- private slots:
+ private Q_SLOTS:
   void setViewGeometry(const QRect&);
 
  private:

@@ -57,7 +57,7 @@ class GamepadDeviceLinuxQt : public QObject, public GamepadDeviceLinux {
   GamepadDeviceLinuxQt(const String&);
   QSocketNotifier* m_notifier;
 
- private slots:
+ private Q_SLOTS:
   bool readCallback();
 };
 
@@ -92,7 +92,7 @@ class GamepadsQt : public QObject {
 
   void updateGamepadList(GamepadList*);
 
- private slots:
+ private Q_SLOTS:
   void onGamePadChange();
 
  private:

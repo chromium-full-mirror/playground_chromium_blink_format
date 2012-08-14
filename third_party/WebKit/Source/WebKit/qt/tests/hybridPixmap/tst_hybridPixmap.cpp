@@ -29,12 +29,12 @@ class tst_hybridPixmap : public QObject {
  public:
   tst_hybridPixmap(QObject* o = 0) : QObject(o) {}
 
- public slots:
+ public Q_SLOTS:
   void init() {}
 
   void cleanup() {}
 
- private slots:
+ private Q_SLOTS:
   void hybridPixmap() {
     Widget widget;
     widget.show();

@@ -44,10 +44,10 @@ class LocationEdit : public QLineEdit {
 
   void setPageIcon(const QIcon&);
 
- public slots:
+ public Q_SLOTS:
   void setProgress(int progress);
 
- private slots:
+ private Q_SLOTS:
   void reset();
 
  protected:

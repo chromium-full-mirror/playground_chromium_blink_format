@@ -61,7 +61,7 @@ class WebPage : public QWebPage {
     m_interruptingJavaScriptEnabled = enabled;
   }
 
- public slots:
+ public Q_SLOTS:
   void openUrlInDefaultBrowser(const QUrl& url = QUrl());
   void setUserAgent(const QString& ua) { m_userAgent = ua; }
   bool shouldInterruptJavaScript();

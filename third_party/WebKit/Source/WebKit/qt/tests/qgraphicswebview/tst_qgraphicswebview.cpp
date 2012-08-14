@@ -33,7 +33,7 @@
 class tst_QGraphicsWebView : public QObject {
   Q_OBJECT
 
- private slots:
+ private Q_SLOTS:
   void qgraphicswebview();
   void crashOnViewlessWebPages();
   void microFocusCoordinates();
@@ -87,7 +87,7 @@ class WebPage : public QWebPage {
 
   QGraphicsWebView* webView;
 
- private slots:
+ private Q_SLOTS:
   // Force a webview deletion during the load.
   // It should not cause WebPage to crash due to
   // it accessing invalid pageClient pointer.
@@ -643,7 +643,7 @@ void tst_QGraphicsWebView::compareCanvasToImage(const QUrl& url,
 
 class ResizeSpy : public QObject {
   Q_OBJECT
- public slots:
+ public Q_SLOTS:
   void receiveResize(int width, int height) {
     m_size = QSize(width, height);
     emit resized();
@@ -651,7 +651,7 @@ class ResizeSpy : public QObject {
 
   QSize size() const { return m_size; }
 
- signals:
+ Q_SIGNALS:
   void resized();
 
  private:

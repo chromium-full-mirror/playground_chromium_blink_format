@@ -44,15 +44,15 @@ class UrlLoader : public QObject {
             int timeoutSeconds,
             int extraTimeSeconds);
 
- public slots:
+ public Q_SLOTS:
   void loadNext();
 
- private slots:
+ private Q_SLOTS:
   void checkIfFinished();
   void frameLoadStarted();
   void frameLoadFinished();
 
- signals:
+ Q_SIGNALS:
   void pageLoadFinished();
 
  private:

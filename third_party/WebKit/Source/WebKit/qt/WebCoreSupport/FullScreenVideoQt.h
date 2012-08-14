@@ -101,7 +101,7 @@ class FullScreenVideoQt : public QObject {
   MediaPlayerPrivateQt* mediaPlayer();
 #endif
 
- private slots:
+ private Q_SLOTS:
   void aboutToClose();
 
  private:

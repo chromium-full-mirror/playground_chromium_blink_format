@@ -44,11 +44,11 @@ class tst_QWebFrame : public QObject {
  public:
   bool eventFilter(QObject* watched, QEvent* event);
 
- public slots:
+ public Q_SLOTS:
   void init();
   void cleanup();
 
- private slots:
+ private Q_SLOTS:
   void horizontalScrollAfterBack();
   void symmetricUrl();
   void progressSignal();
@@ -232,7 +232,7 @@ class FakeReply : public QNetworkReply {
  protected:
   qint64 readData(char*, qint64) { return 0; }
 
- private slots:
+ private Q_SLOTS:
   void continueRedirect() {
     emit metaDataChanged();
     emit finished();
@@ -1479,10 +1479,10 @@ class URLSetter : public QObject {
 
   URLSetter(QWebFrame*, Signal, Type, const QUrl&);
 
- public slots:
+ public Q_SLOTS:
   void execute();
 
- signals:
+ Q_SIGNALS:
   void finished();
 
  private:

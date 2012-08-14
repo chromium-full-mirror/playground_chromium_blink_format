@@ -73,7 +73,7 @@ class WindowOptions : public QObject {
     }
   }
 
- signals:
+ Q_SIGNALS:
   void touchMockingEnabledChanged();
 
  private:

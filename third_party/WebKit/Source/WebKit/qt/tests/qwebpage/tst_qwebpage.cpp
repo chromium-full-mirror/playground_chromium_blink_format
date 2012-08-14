@@ -76,12 +76,12 @@ class tst_QWebPage : public QObject {
   tst_QWebPage();
   virtual ~tst_QWebPage();
 
- public slots:
+ public Q_SLOTS:
   void init();
   void cleanup();
   void cleanupFiles();
 
- private slots:
+ private Q_SLOTS:
   void initTestCase();
   void cleanupTestCase();
   void thirdPartyCookiePolicy();
@@ -251,7 +251,7 @@ class JSTestPage : public QWebPage {
  public:
   JSTestPage(QObject* parent = 0) : QWebPage(parent) {}
 
- public slots:
+ public Q_SLOTS:
   bool shouldInterruptJavaScript() { return true; }
   void requestPermission(QWebFrame* frame, QWebPage::Feature feature) {
     if (m_allowGeolocation)
@@ -3418,10 +3418,10 @@ class RepaintRequestedRenderer : public QObject {
             SLOT(onRepaintRequested(QRect)));
   }
 
- signals:
+ Q_SIGNALS:
   void finished();
 
- private slots:
+ private Q_SLOTS:
   void onRepaintRequested(const QRect& rect) {
     QCOMPARE(m_recursionCount, 0);
 
@@ -3482,7 +3482,7 @@ class SpyForLoadSignalsOrder : public QStateMachine {
     if (progress == 100)
       emit lastLoadProgress();
   }
- signals:
+ Q_SIGNALS:
   void lastLoadProgress();
 };
 

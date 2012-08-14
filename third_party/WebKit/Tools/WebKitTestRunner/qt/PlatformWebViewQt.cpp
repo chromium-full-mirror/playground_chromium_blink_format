@@ -49,7 +49,7 @@ class WrapperWindow : public QQuickView {
             SLOT(handleStatusChanged(QQuickView::Status)));
   }
 
- private slots:
+ private Q_SLOTS:
   void handleStatusChanged(QQuickView::Status status) {
     if (status != QQuickView::Ready)
       return;

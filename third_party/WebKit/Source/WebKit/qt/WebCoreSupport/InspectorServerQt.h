@@ -54,7 +54,7 @@ class InspectorServerQt : public QObject {
   InspectorServerQt();
   virtual ~InspectorServerQt();
 
- private slots:
+ private Q_SLOTS:
   void newConnection();
 
  private:
@@ -74,7 +74,7 @@ class InspectorServerRequestHandlerQt : public QObject {
   virtual int webSocketSend(QByteArray payload);
   virtual int webSocketSend(const char* payload, size_t length);
 
- private slots:
+ private Q_SLOTS:
   void tcpReadyRead();
   void tcpConnectionDisconnected();
   void webSocketReadyRead();

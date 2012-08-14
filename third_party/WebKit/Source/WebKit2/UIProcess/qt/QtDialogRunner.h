@@ -75,7 +75,7 @@ class QtDialogRunner : public QEventLoop {
 
   QStringList filePaths() const { return m_filepaths; }
 
- public slots:
+ public Q_SLOTS:
   void onAccepted(const QString& result = QString());
   void onAuthenticationAccepted(const QString& username,
                                 const QString& password);

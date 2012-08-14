@@ -43,7 +43,7 @@ class FpsTimer : public QObject {
   void start();
   void stop();
 
- protected slots:
+ protected Q_SLOTS:
   virtual void timerEvent(QTimerEvent*);
 
  private:

@@ -46,7 +46,7 @@ class WatchdogTimerHelper : public QObject {
     return theInstance;
   }
 
- public slots:
+ public Q_SLOTS:
   void timerFired() {
     InjectedBundle::shared()
         .layoutTestController()

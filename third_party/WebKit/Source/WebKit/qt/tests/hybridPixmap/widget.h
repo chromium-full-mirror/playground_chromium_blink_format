@@ -47,10 +47,10 @@ class Widget : public QWidget {
   void setImage(const QImage&);
   QImage image() const;
 
- private slots:
+ private Q_SLOTS:
   void refreshJS();
 
- public slots:
+ public Q_SLOTS:
   void completeTest();
   void start();
   void compare(const QVariant& a, const QVariant& b);
@@ -59,7 +59,7 @@ class Widget : public QWidget {
   void randomSlot(const QPixmap&);
   QImage abcImage(int format);
 
- signals:
+ Q_SIGNALS:
   void testComplete();
   void imageSignal(const QImage&);
   void pixmapSignal(const QPixmap&);

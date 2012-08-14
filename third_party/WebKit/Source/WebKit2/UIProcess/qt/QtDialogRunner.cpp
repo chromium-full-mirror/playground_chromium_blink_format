@@ -47,7 +47,7 @@ class DialogContextBase : public QObject {
  public:
   DialogContextBase() : QObject(), m_dismissed(false) {}
 
- public slots:
+ public Q_SLOTS:
   // Allows clients to call dismiss() directly, while also
   // being able to hook up signals to automatically also
   // dismiss the dialog since it's a slot.
@@ -57,7 +57,7 @@ class DialogContextBase : public QObject {
     emit dismissed();
   }
 
- signals:
+ Q_SIGNALS:
   void dismissed();
 
  private:
@@ -82,11 +82,11 @@ class DialogContextObject : public DialogContextBase {
   QString message() const { return m_message; }
   QString defaultValue() const { return m_defaultValue; }
 
- public slots:
+ public Q_SLOTS:
   void accept(const QString& result = QString()) { emit accepted(result); }
   void reject() { emit rejected(); }
 
- signals:
+ Q_SIGNALS:
   void accepted(const QString& result);
   void rejected();
 
@@ -113,13 +113,13 @@ class BaseAuthenticationContextObject : public DialogContextBase {
   QString hostname() const { return m_hostname; }
   QString prefilledUsername() const { return m_prefilledUsername; }
 
- public slots:
+ public Q_SLOTS:
   void accept(const QString& username, const QString& password) {
     emit accepted(username, password);
   }
   void reject() { emit rejected(); }
 
- signals:
+ Q_SIGNALS:
   void accepted(const QString& username, const QString& password);
   void rejected();
 
@@ -177,11 +177,11 @@ class CertificateVerificationDialogContextObject : public DialogContextBase {
 
   QString hostname() const { return m_hostname; }
 
- public slots:
+ public Q_SLOTS:
   void accept() { emit accepted(); }
   void reject() { emit rejected(); }
 
- signals:
+ Q_SIGNALS:
   void accepted();
   void rejected();
 
@@ -206,7 +206,7 @@ class FilePickerContextObject : public DialogContextBase {
   QStringList fileList() const { return m_fileList; }
   bool allowMultipleFiles() const { return m_allowMultiple; }
 
- public slots:
+ public Q_SLOTS:
   void reject() { emit rejected(); }
   void accept(const QVariant& path) {
     QStringList filesPath = path.toStringList();
@@ -223,7 +223,7 @@ class FilePickerContextObject : public DialogContextBase {
     emit fileSelected(filesPath);
   }
 
- signals:
+ Q_SIGNALS:
   void rejected();
   void fileSelected(const QStringList&);
 
@@ -279,11 +279,11 @@ class DatabaseQuotaDialogContextObject : public DialogContextBase {
   quint64 expectedUsage() const { return m_expectedUsage; }
   QtWebSecurityOrigin* securityOrigin() { return &m_securityOrigin; }
 
- public slots:
+ public Q_SLOTS:
   void accept(quint64 size) { emit accepted(size); }
   void reject() { emit rejected(); }
 
- signals:
+ Q_SIGNALS:
   void accepted(quint64 size);
   void rejected();
 

@@ -106,7 +106,7 @@ class QtWebPageEventHandler : public QObject {
   QQuickWebPage* m_webPage;
   QQuickWebView* m_webView;
 
- private slots:
+ private Q_SLOTS:
   void inputPanelVisibleChanged();
 
  private:

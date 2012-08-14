@@ -119,7 +119,7 @@ class WebView : public QObject, public QRawWebViewClient {
     static_cast<WebView*>(const_cast<void*>(clientInfo))->frameLoaded();
   }
 
- signals:
+ Q_SIGNALS:
   void loaded();
 
  private:
@@ -148,7 +148,7 @@ class tst_qrawwebview : public QObject {
       : m_resourceDir(QString::fromAscii(TESTS_SOURCE_DIR "/html/resources")),
         m_baseUrl(QUrl::fromLocalFile(TESTS_SOURCE_DIR "/html").toString()) {}
 
- private slots:
+ private Q_SLOTS:
   void paint() {
     run(&tst_qrawwebview::doPaint, m_resourceDir + "/qwkview_paint.png");
   }
