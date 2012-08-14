@@ -140,7 +140,8 @@ class CCThreadProxy : public CCProxy,
   };
   void forceBeginFrameOnImplThread(CCCompletionEvent*);
   void beginFrameCompleteOnImplThread(CCCompletionEvent*,
-                                      PassOwnPtr<CCTextureUpdateQueue>);
+                                      PassOwnPtr<CCTextureUpdateQueue>,
+                                      bool contentsTexturesWereDeleted);
   void beginFrameAbortedOnImplThread();
   void requestReadbackOnImplThread(ReadbackRequest*);
   void requestStartPageScaleAnimationOnImplThread(IntSize targetPosition,
@@ -210,6 +211,10 @@ class CCThreadProxy : public CCProxy,
 
   OwnPtr<CCTextureUpdateController>
       m_currentTextureUpdateControllerOnImplThread;
+
+  // Set when we need to reset the contentsTexturesPurged flag after the
+  // commit.
+  bool m_resetContentsTexturesPurgedAfterCommitOnImplThread;
 
   // Set when the next draw should post didCommitAndDrawFrame to the main
   // thread.

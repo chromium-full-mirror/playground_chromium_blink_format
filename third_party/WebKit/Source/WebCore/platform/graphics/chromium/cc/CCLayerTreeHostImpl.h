@@ -177,9 +177,8 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
     m_sourceFrameNumber = frameNumber;
   }
 
-  bool contentsTexturesWerePurgedSinceLastCommit() const {
-    return m_contentsTexturesWerePurgedSinceLastCommit;
-  }
+  bool contentsTexturesPurged() const { return m_contentsTexturesPurged; }
+  void resetContentsTexturesPurged() { m_contentsTexturesPurged = false; }
   size_t memoryAllocationLimitBytes() const {
     return m_memoryAllocationLimitBytes;
   }
@@ -329,7 +328,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   IntSize m_deviceViewportSize;
   float m_deviceScaleFactor;
   bool m_visible;
-  bool m_contentsTexturesWerePurgedSinceLastCommit;
+  bool m_contentsTexturesPurged;
   size_t m_memoryAllocationLimitBytes;
 
   float m_pageScale;

@@ -82,6 +82,7 @@ CCThreadProxy::CCThreadProxy(CCLayerTreeHost* layerTreeHost)
       m_readbackRequestOnImplThread(0),
       m_commitCompletionEventOnImplThread(0),
       m_textureAcquisitionCompletionEventOnImplThread(0),
+      m_resetContentsTexturesPurgedAfterCommitOnImplThread(false),
       m_nextFrameIsNewlyCommittedFrameOnImplThread(false),
       m_renderVSyncEnabled(layerTreeHost->settings().renderVSyncEnabled) {
   TRACE_EVENT0("cc", "CCThreadProxy::CCThreadProxy");
@@ -452,7 +453,7 @@ void CCThreadProxy::scheduledActionBeginFrame() {
   m_pendingBeginFrameRequest->scrollInfo =
       m_layerTreeHostImpl->processScrollDeltas();
   m_pendingBeginFrameRequest->contentsTexturesWereDeleted =
-      m_layerTreeHostImpl->contentsTexturesWerePurgedSinceLastCommit();
+      m_layerTreeHostImpl->contentsTexturesPurged();
   m_pendingBeginFrameRequest->memoryAllocationLimitBytes =
       m_layerTreeHostImpl->memoryAllocationLimitBytes();
 
@@ -555,9 +556,9 @@ void CCThreadProxy::beginFrame() {
     DebugScopedSetMainThreadBlocked mainThreadBlocked;
 
     CCCompletionEvent completion;
-    CCProxy::implThread()->postTask(
-        createCCThreadTask(this, &CCThreadProxy::beginFrameCompleteOnImplThread,
-                           &completion, queue.release()));
+    CCProxy::implThread()->postTask(createCCThreadTask(
+        this, &CCThreadProxy::beginFrameCompleteOnImplThread, &completion,
+        queue.release(), request->contentsTexturesWereDeleted));
     completion.wait();
   }
 
@@ -567,7 +568,8 @@ void CCThreadProxy::beginFrame() {
 
 void CCThreadProxy::beginFrameCompleteOnImplThread(
     CCCompletionEvent* completion,
-    PassOwnPtr<CCTextureUpdateQueue> queue) {
+    PassOwnPtr<CCTextureUpdateQueue> queue,
+    bool contentsTexturesWereDeleted) {
   TRACE_EVENT0("cc", "CCThreadProxy::beginFrameCompleteOnImplThread");
   ASSERT(!m_commitCompletionEventOnImplThread);
   ASSERT(isImplThread());
@@ -578,6 +580,17 @@ void CCThreadProxy::beginFrameCompleteOnImplThread(
     completion->signal();
     return;
   }
+
+  if (!contentsTexturesWereDeleted &&
+      m_layerTreeHostImpl->contentsTexturesPurged()) {
+    // We purged the content textures on the impl thread between the time we
+    // posted the beginFrame task and now, meaning we have a bunch of
+    // uploads that are now invalid. Clear the uploads (they all go to
+    // content textures), and kick another commit to fill them again.
+    queue->clearUploads();
+    setNeedsCommitOnImplThread();
+  } else
+    m_resetContentsTexturesPurgedAfterCommitOnImplThread = true;
 
   m_currentTextureUpdateControllerOnImplThread =
       CCTextureUpdateController::create(
@@ -630,6 +643,11 @@ void CCThreadProxy::scheduledActionCommit() {
 
   m_layerTreeHost->beginCommitOnImplThread(m_layerTreeHostImpl.get());
   m_layerTreeHost->finishCommitOnImplThread(m_layerTreeHostImpl.get());
+
+  if (m_resetContentsTexturesPurgedAfterCommitOnImplThread) {
+    m_resetContentsTexturesPurgedAfterCommitOnImplThread = false;
+    m_layerTreeHostImpl->resetContentsTexturesPurged();
+  }
 
   m_layerTreeHostImpl->commitComplete();
 
@@ -875,7 +893,7 @@ void CCThreadProxy::layerTreeHostClosedOnImplThread(
     CCCompletionEvent* completion) {
   TRACE_EVENT0("cc", "CCThreadProxy::layerTreeHostClosedOnImplThread");
   ASSERT(isImplThread());
-  if (!m_layerTreeHostImpl->contentsTexturesWerePurgedSinceLastCommit())
+  if (!m_layerTreeHostImpl->contentsTexturesPurged())
     m_layerTreeHost->deleteContentsTexturesOnImplThread(
         m_layerTreeHostImpl->resourceProvider());
   m_inputHandlerOnImplThread.clear();
