@@ -489,7 +489,7 @@ static bool convertStringToWcharVector(const String& string,
   if (!wcharString.tryReserveCapacity(length + 1)) {
     logAlways(LogLevelCritical,
               "InputHandler::convertStringToWcharVector Cannot allocate memory "
-              "for string.\n");
+              "for string.");
     return false;
   }
 
@@ -511,7 +511,7 @@ static String convertSpannableStringToString(spannable_string_t* src) {
   if (!dest.tryReserveCapacity(destCapacity)) {
     logAlways(LogLevelCritical,
               "InputHandler::convertSpannableStringToString Cannot allocate "
-              "memory for string.\n");
+              "memory for string.");
     return String();
   }
 
@@ -2002,7 +2002,7 @@ spannable_string_t* InputHandler::spannableTextInRange(int start,
   if (!pst->str) {
     logAlways(LogLevelCritical,
               "InputHandler::spannableTextInRange Cannot allocate memory for "
-              "string.\n");
+              "string.");
     free(pst);
     return 0;
   }
@@ -2010,7 +2010,7 @@ spannable_string_t* InputHandler::spannableTextInRange(int start,
   int stringLength = 0;
   if (!convertStringToWchar(textString, pst->str, length + 1, &stringLength)) {
     logAlways(LogLevelCritical,
-              "InputHandler::spannableTextInRange failed to convert string.\n");
+              "InputHandler::spannableTextInRange failed to convert string.");
     free(pst->str);
     free(pst);
     return 0;
@@ -2223,7 +2223,7 @@ bool InputHandler::setText(spannable_string_t* spannableString) {
   int textLength = textToInsert.length();
 
   InputLog(LogLevelInfo,
-           "InputHandler::setText spannableString is '%s', of length %d \n",
+           "InputHandler::setText spannableString is '%s', of length %d",
            textToInsert.latin1().data(), textLength);
 
   span_t* changedSpan = firstSpanInString(spannableString, CHANGED_ATTRIB);
@@ -2237,12 +2237,12 @@ bool InputHandler::setText(spannable_string_t* spannableString) {
     if (firstSpanInString(spannableString, COMPOSED_TEXT_ATTRIB)) {
       InputLog(LogLevelInfo,
                "InputHandler::setText Single trailing character detected.  "
-               "Text is being composed. \n");
+               "Text is being composed.");
       return editor->command("InsertText").execute(textToInsert.right(1));
     }
     InputLog(LogLevelInfo,
              "InputHandler::setText Single trailing character detected. Text "
-             "is not being composed. \n");
+             "is not being composed.");
     return handleKeyboardInput(
         Platform::KeyboardEvent(textToInsert[textLength - 1],
                                 Platform::KeyboardEvent::KeyChar, 0),
@@ -2256,14 +2256,14 @@ bool InputHandler::setText(spannable_string_t* spannableString) {
     if (composingTextLength == textLength) {
       InputLog(LogLevelInfo,
                "InputHandler::setText No spans have changed. New text is the "
-               "same length as the old. Nothing to do. \n");
+               "same length as the old. Nothing to do.");
       return true;
     }
 
     if (composingTextLength - textLength == 1) {
       InputLog(LogLevelInfo,
                "InputHandler::setText No spans have changed. New text is one "
-               "character shorter than the old. Treating as 'delete'. \n");
+               "character shorter than the old. Treating as 'delete'.");
       return editor->command("DeleteBackward").execute();
     }
   }
@@ -2304,7 +2304,7 @@ bool InputHandler::setText(spannable_string_t* spannableString) {
     // triggering of javascript events.
     InputLog(LogLevelInfo,
              "InputHandler::setText Single character entry treated as "
-             "key-press in the absense of spans. \n");
+             "key-press in the absense of spans.");
     return handleKeyboardInput(
         Platform::KeyboardEvent(textToInsert[0],
                                 Platform::KeyboardEvent::KeyChar, 0),
@@ -2407,7 +2407,7 @@ bool InputHandler::setSpannableTextAndRelativeCursor(
     int relativeCursorPosition,
     bool markTextAsComposing) {
   InputLog(LogLevelInfo,
-           "InputHandler::setSpannableTextAndRelativeCursor(%d, %d, %d)\n",
+           "InputHandler::setSpannableTextAndRelativeCursor(%d, %d, %d)",
            spannableString->length, relativeCursorPosition,
            markTextAsComposing);
   int insertionPoint =
