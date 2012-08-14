@@ -55,6 +55,7 @@ Frame* firstFrame(BindingState*);
 // are any subtle differences between the currentFrame and the
 // lexicalGlobalObject.
 Frame* currentFrame(BindingState*);
+Document* currentDocument(BindingState*);
 
 void immediatelyReportUnsafeAccessTo(BindingState*, Document* targetDocument);
 }

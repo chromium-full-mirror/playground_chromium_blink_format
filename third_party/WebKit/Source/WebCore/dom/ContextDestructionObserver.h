@@ -42,6 +42,7 @@ class ContextDestructionObserver {
 
  protected:
   virtual ~ContextDestructionObserver();
+  void observeContext(ScriptExecutionContext*);
 
   ScriptExecutionContext* m_scriptExecutionContext;
 };

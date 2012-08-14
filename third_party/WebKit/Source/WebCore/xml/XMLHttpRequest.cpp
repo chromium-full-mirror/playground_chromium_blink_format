@@ -514,7 +514,8 @@ void XMLHttpRequest::open(const String& method,
   }
 
   if (!async && scriptExecutionContext()->isDocument()) {
-    if (!document()->settings()->syncXHRInDocumentsEnabled()) {
+    if (document()->settings() &&
+        !document()->settings()->syncXHRInDocumentsEnabled()) {
       logConsoleError(
           scriptExecutionContext(),
           "Synchronous XMLHttpRequests are disabled for this page.");
