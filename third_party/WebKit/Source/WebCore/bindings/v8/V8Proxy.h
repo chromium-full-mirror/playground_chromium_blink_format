@@ -150,8 +150,6 @@ class V8Proxy {
   // is disabled and it returns true.
   static bool handleOutOfMemory();
 
-  static v8::Handle<v8::Value> checkNewLegal(const v8::Arguments&);
-
   static v8::Handle<v8::Script> compileScript(
       v8::Handle<v8::String> code,
       const String& fileName,
