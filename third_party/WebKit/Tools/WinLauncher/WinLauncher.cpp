@@ -226,10 +226,16 @@ static void resizeSubViews() {
 
 static void subclassForLayeredWindow() {
   hMainWnd = gViewWindow;
+#if defined _M_AMD64 || defined _WIN64
   DefWebKitProc =
-      reinterpret_cast<WNDPROC>(::GetWindowLongPtr(hMainWnd, GWL_WNDPROC));
-  ::SetWindowLongPtr(hMainWnd, GWL_WNDPROC,
+      reinterpret_cast<WNDPROC>(::GetWindowLongPtr(hMainWnd, GWLP_WNDPROC));
+  ::SetWindowLongPtr(hMainWnd, GWLP_WNDPROC,
                      reinterpret_cast<LONG_PTR>(WndProc));
+#else
+  DefWebKitProc =
+      reinterpret_cast<WNDPROC>(::GetWindowLong(hMainWnd, GWL_WNDPROC));
+  ::SetWindowLong(hMainWnd, GWL_WNDPROC, reinterpret_cast<LONG_PTR>(WndProc));
+#endif
 }
 
 static void computeFullDesktopFrame() {
@@ -309,10 +315,18 @@ extern "C" __declspec(dllexport) int WINAPI
     UpdateWindow(hMainWnd);
   }
 
+#if defined _M_AMD64 || defined _WIN64
   DefEditProc =
-      reinterpret_cast<WNDPROC>(GetWindowLongPtr(hURLBarWnd, GWL_WNDPROC));
-  SetWindowLongPtr(hURLBarWnd, GWL_WNDPROC,
+      reinterpret_cast<WNDPROC>(GetWindowLongPtr(hURLBarWnd, GWLP_WNDPROC));
+  SetWindowLongPtr(hURLBarWnd, GWLP_WNDPROC,
                    reinterpret_cast<LONG_PTR>(MyEditProc));
+#else
+  DefEditProc =
+      reinterpret_cast<WNDPROC>(GetWindowLong(hURLBarWnd, GWL_WNDPROC));
+  SetWindowLong(hURLBarWnd, GWL_WNDPROC,
+                reinterpret_cast<LONG_PTR>(MyEditProc));
+#endif
+
   SetFocus(hURLBarWnd);
 
   RECT clientRect = {s_windowPosition.x, s_windowPosition.y,
