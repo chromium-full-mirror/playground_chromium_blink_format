@@ -203,8 +203,6 @@ class V8Proxy {
  private:
   void resetIsolatedWorlds();
 
-  void hintForGCIfNecessary();
-
   PassOwnPtr<v8::ScriptData> precompileScript(v8::Handle<v8::String>,
                                               CachedScript*);
 
