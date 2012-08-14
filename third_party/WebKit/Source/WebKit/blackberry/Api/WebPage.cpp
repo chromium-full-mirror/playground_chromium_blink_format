@@ -5882,8 +5882,7 @@ GraphicsLayer* WebPagePrivate::overlayLayer() {
 }
 
 void WebPagePrivate::setCompositor(
-    PassRefPtr<WebPageCompositorPrivate> compositor,
-    EGLContext compositingContext) {
+    PassRefPtr<WebPageCompositorPrivate> compositor) {
   using namespace BlackBerry::Platform;
 
   // We depend on the current thread being the WebKit thread when it's not the
@@ -5895,18 +5894,11 @@ void WebPagePrivate::setCompositor(
   if (m_compositor || m_client->window())
     m_backingStore->d->suspendScreenAndBackingStoreUpdates();
 
-  // This method call always round-trips on the WebKit thread (see
-  // WebPageCompositor::WebPageCompositor() and ~WebPageCompositor()),
-  // and the compositing context must be set on the WebKit thread. How
-  // convenient!
-  if (compositingContext != EGL_NO_CONTEXT)
-    BlackBerry::Platform::Graphics::setCompositingContext(compositingContext);
-
   // The m_compositor member has to be modified during a sync call for thread
   // safe access to m_compositor and its refcount.
   userInterfaceThreadMessageClient()->dispatchSyncMessage(
       createMethodCallMessage(&WebPagePrivate::setCompositorHelper, this,
-                              compositor, compositingContext));
+                              compositor));
 
   if (m_compositor || m_client->window())  // the new compositor, if one was set
     m_backingStore->d->resumeScreenAndBackingStoreUpdates(
@@ -5914,8 +5906,7 @@ void WebPagePrivate::setCompositor(
 }
 
 void WebPagePrivate::setCompositorHelper(
-    PassRefPtr<WebPageCompositorPrivate> compositor,
-    EGLContext compositingContext) {
+    PassRefPtr<WebPageCompositorPrivate> compositor) {
   using namespace BlackBerry::Platform;
 
   // The m_compositor member has to be modified during a sync call for thread

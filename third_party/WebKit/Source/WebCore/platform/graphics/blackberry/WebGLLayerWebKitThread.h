@@ -22,13 +22,13 @@
 
 #if USE(ACCELERATED_COMPOSITING) && ENABLE(WEBGL)
 
-#include "LayerWebKitThread.h"
+#include "EGLImageLayerWebKitThread.h"
 
 namespace WebCore {
 
 class GraphicsContext3D;
 
-class WebGLLayerWebKitThread : public LayerWebKitThread {
+class WebGLLayerWebKitThread : public EGLImageLayerWebKitThread {
  public:
   static PassRefPtr<WebGLLayerWebKitThread> create() {
     return adoptRef(new WebGLLayerWebKitThread());
@@ -38,8 +38,6 @@ class WebGLLayerWebKitThread : public LayerWebKitThread {
 
   void setWebGLContext(GraphicsContext3D* context) { m_webGLContext = context; }
 
-  virtual void setNeedsDisplay();
-
  protected:
   virtual void updateTextureContentsIfNeeded();
 
@@ -47,7 +45,6 @@ class WebGLLayerWebKitThread : public LayerWebKitThread {
   WebGLLayerWebKitThread();
 
   GraphicsContext3D* m_webGLContext;
-  bool m_needsDisplay;
 };
 
 }  // namespace WebCore

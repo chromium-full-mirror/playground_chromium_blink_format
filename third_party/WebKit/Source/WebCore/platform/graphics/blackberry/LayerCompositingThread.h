@@ -153,6 +153,8 @@ class LayerCompositingThread
       LayerType,
       LayerCompositingThreadClient*);
 
+  void setClient(LayerCompositingThreadClient* client) { m_client = client; }
+
   // Thread safe
   void setPluginView(PluginView*);
 #if ENABLE(VIDEO)

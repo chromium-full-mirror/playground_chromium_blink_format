@@ -240,7 +240,6 @@ class LayerWebKitThread : public RefCounted<LayerWebKitThread>,
   void setLayerProgramShader(LayerData::LayerProgramShader shader) {
     m_layerProgramShader = shader;
   }
-  void createFrontBufferLock();
   bool isDrawable() const { return m_isDrawable; }
 
   void startAnimations(double time);
@@ -249,6 +248,7 @@ class LayerWebKitThread : public RefCounted<LayerWebKitThread>,
 
   virtual void boundsChanged() {}
   virtual void updateTextureContentsIfNeeded();
+  virtual void commitPendingTextureUploads();
 
  private:
   void updateLayerHierarchy();

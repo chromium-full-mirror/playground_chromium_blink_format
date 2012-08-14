@@ -22,7 +22,7 @@
 
 #if USE(ACCELERATED_COMPOSITING) && ENABLE(ACCELERATED_2D_CANVAS)
 
-#include "LayerWebKitThread.h"
+#include "EGLImageLayerWebKitThread.h"
 
 class SkGpuDevice;
 
@@ -30,7 +30,7 @@ namespace WebCore {
 
 class HTMLCanvasElement;
 
-class CanvasLayerWebKitThread : public LayerWebKitThread {
+class CanvasLayerWebKitThread : public EGLImageLayerWebKitThread {
  public:
   static PassRefPtr<CanvasLayerWebKitThread> create(SkGpuDevice* device) {
     return adoptRef(new CanvasLayerWebKitThread(device));
@@ -40,17 +40,16 @@ class CanvasLayerWebKitThread : public LayerWebKitThread {
 
   void setDevice(SkGpuDevice*);
 
-  virtual void setNeedsDisplay();
-
  protected:
   virtual void updateTextureContentsIfNeeded();
 
  private:
   CanvasLayerWebKitThread(SkGpuDevice*);
-  bool m_needsDisplay;
+
   SkGpuDevice* m_device;
 };
-}
+
+}  // namespace WebCore
 
 #endif  // USE(ACCELERATED_COMPOSITING) && ENABLE(ACCELERATED_2D_CANVAS)
 

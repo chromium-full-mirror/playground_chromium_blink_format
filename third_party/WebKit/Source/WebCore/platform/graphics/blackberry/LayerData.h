@@ -104,8 +104,6 @@ class LayerData {
         m_mediaPlayer(0)
 #endif
         ,
-        m_texID(0),
-        m_frontBufferLock(0),
         m_suspendTime(0),
         m_doubleSided(true),
         m_masksToBounds(false),
@@ -163,9 +161,6 @@ class LayerData {
   const TransformationMatrix& transform() const { return m_transform; }
 
   bool preserves3D() const { return m_preserves3D; }
-
-  unsigned getTextureID() const { return m_texID; }
-  void setTextureID(unsigned int value) { m_texID = value; }
 
   bool needsTexture() const {
     return m_layerType == WebGLLayer || m_layerType == CanvasLayer ||
@@ -232,10 +227,6 @@ class LayerData {
   IntRect m_holePunchClipRect;
 #endif
   IntRect m_holePunchRect;
-
-  unsigned m_texID;
-
-  pthread_mutex_t* m_frontBufferLock;
 
   double m_suspendTime;
 
