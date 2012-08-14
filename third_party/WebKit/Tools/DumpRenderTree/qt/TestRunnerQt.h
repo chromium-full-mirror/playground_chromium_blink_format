@@ -27,17 +27,17 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef LayoutTestControllerQt_h
-#define LayoutTestControllerQt_h
+#ifndef TestRunnerQt_h
+#define TestRunnerQt_h
 
 #include <QBasicTimer>
 #include <QObject>
 #include <QSize>
 #include <QString>
-#include <QtDebug>
 #include <QTimer>
 #include <QTimerEvent>
 #include <QVariant>
+#include <QtDebug>
 
 #include <qwebdatabase.h>
 #include <qwebelement.h>
@@ -51,13 +51,14 @@ class DumpRenderTreeSupportQt;
 namespace WebCore {
 class DumpRenderTree;
 }
+
 class LayoutTestController : public QObject {
   Q_OBJECT
   Q_PROPERTY(int webHistoryItemCount READ webHistoryItemCount)
   Q_PROPERTY(int workerThreadCount READ workerThreadCount)
   Q_PROPERTY(bool globalFlag READ globalFlag WRITE setGlobalFlag)
  public:
-  LayoutTestController(WebCore::DumpRenderTree* drt);
+  LayoutTestController(WebCore::DumpRenderTree*);
 
   bool shouldDisallowIncreaseForApplicationCacheQuota() const {
     return m_disallowIncreaseForApplicationCacheQuota;
@@ -165,34 +166,34 @@ class LayoutTestController : public QObject {
   void closeWebInspector();
   void evaluateInWebInspector(long callId, const QString& script);
   void removeAllVisitedLinks();
-  void setMediaType(const QString& type);
-  void setFrameFlatteningEnabled(bool enable);
-  void setMockScrollbarsEnabled(bool enable);
+  void setMediaType(const QString&);
+  void setFrameFlatteningEnabled(bool);
+  void setMockScrollbarsEnabled(bool);
   void setAllowUniversalAccessFromFileURLs(bool enable);
   void setAllowFileAccessFromFileURLs(bool enable);
   void setAppCacheMaximumSize(unsigned long long quota);
   void setAutofilled(const QWebElement&, bool enable);
   void setValueForUser(const QWebElement&, const QString& value);
   void setFixedContentsSize(int width, int height);
-  void setPrivateBrowsingEnabled(bool enable);
-  void setSpatialNavigationEnabled(bool enabled);
+  void setPrivateBrowsingEnabled(bool);
+  void setSpatialNavigationEnabled(bool);
   void setPluginsEnabled(bool flag);
-  void setPopupBlockingEnabled(bool enable);
+  void setPopupBlockingEnabled(bool);
   void setPOSIXLocale(const QString& locale);
   void resetLoadFinished() { m_loadFinished = false; }
-  void setWindowIsKey(bool isKey);
-  void setMainFrameIsFirstResponder(bool isFirst);
+  void setWindowIsKey(bool);
+  void setMainFrameIsFirstResponder(bool);
   void setDeferMainResourceDataLoad(bool);
   void setJavaScriptCanAccessClipboard(bool enable);
-  void setXSSAuditorEnabled(bool enable);
-  void setCaretBrowsingEnabled(bool enable);
+  void setXSSAuditorEnabled(bool);
+  void setCaretBrowsingEnabled(bool);
   void setAuthorAndUserStylesEnabled(bool);
   void setViewModeMediaFeature(const QString& mode);
-  void setSmartInsertDeleteEnabled(bool enable);
-  void setSelectTrailingWhitespaceEnabled(bool enable);
+  void setSmartInsertDeleteEnabled(bool);
+  void setSelectTrailingWhitespaceEnabled(bool);
   void execCommand(const QString& name, const QString& value = QString());
   bool isCommandEnabled(const QString& name) const;
-  bool findString(const QString& string, const QStringList& optionArray);
+  bool findString(const QString&, const QStringList& optionArray);
 
   bool pauseAnimationAtTimeOnElementWithId(const QString& animationName,
                                            double time,
@@ -218,21 +219,21 @@ class LayoutTestController : public QObject {
 
   void clearAllApplicationCaches();
   void clearApplicationCacheForOrigin(const QString& url);
-  void setApplicationCacheOriginQuota(unsigned long long quota);
+  void setApplicationCacheOriginQuota(unsigned long long);
   QStringList originsWithApplicationCache();
   long long applicationCacheDiskUsageForOrigin(const QString&);
   void setCacheModel(int);
 
   void setDatabaseQuota(int size);
   void clearAllDatabases();
-  void setIconDatabaseEnabled(bool enable);
+  void setIconDatabaseEnabled(bool);
 
   void setCustomPolicyDelegate(bool enabled, bool permissive = false);
   void waitForPolicyDelegate();
 
   void overridePreference(const QString& name, const QVariant& value);
   void setUserStyleSheetLocation(const QString& url);
-  void setUserStyleSheetEnabled(bool enabled);
+  void setUserStyleSheetEnabled(bool);
   void setDomainRelaxationForbiddenForURLScheme(bool forbidden,
                                                 const QString& scheme);
   int workerThreadCount();
@@ -288,8 +289,7 @@ class LayoutTestController : public QObject {
   void setScrollbarPolicy(const QString& orientation, const QString& policy);
 
   QString markerTextForListItem(const QWebElement& listItem);
-  QVariantMap computedStyleIncludingVisitedInfo(
-      const QWebElement& element) const;
+  QVariantMap computedStyleIncludingVisitedInfo(const QWebElement&) const;
 
   // Simulate a request an embedding application could make, populating
   // per-session credential storage.

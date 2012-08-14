@@ -27,7 +27,7 @@
  */
 
 #include "config.h"
-#include "LayoutTestController.h"
+#include "TestRunner.h"
 
 #include "DumpRenderTree.h"
 #include "EditingDelegate.h"
@@ -42,8 +42,8 @@
 #include <WebKit/WebKit.h>
 #include <WebKit/WebKitCOMAPI.h>
 #include <comutil.h>
-#include <shlwapi.h>
 #include <shlguid.h>
+#include <shlwapi.h>
 #include <shobjidl.h>
 #include <string>
 #include <wtf/Assertions.h>
