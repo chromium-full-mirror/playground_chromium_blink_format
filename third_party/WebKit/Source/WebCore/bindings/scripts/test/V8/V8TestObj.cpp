@@ -1900,9 +1900,9 @@ static v8::Handle<v8::Value> overloadedMethod6Callback(
   if (args.Length() < 1)
     return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  EXCEPTION_BLOCK(RefPtr<DOMStringList>, listArg,
-                  v8ValueToWebCoreDOMStringList(
-                      MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  EXCEPTION_BLOCK(
+      RefPtr<DOMStringList>, listArg,
+      toDOMStringList(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->overloadedMethod(listArg);
   return v8Undefined();
 }
@@ -1913,9 +1913,9 @@ static v8::Handle<v8::Value> overloadedMethod7Callback(
   if (args.Length() < 1)
     return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  EXCEPTION_BLOCK(RefPtr<DOMStringList>, arrayArg,
-                  v8ValueToWebCoreDOMStringList(
-                      MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  EXCEPTION_BLOCK(
+      RefPtr<DOMStringList>, arrayArg,
+      toDOMStringList(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->overloadedMethod(arrayArg);
   return v8Undefined();
 }
@@ -1943,9 +1943,9 @@ static v8::Handle<v8::Value> overloadedMethod9Callback(
   if (args.Length() < 1)
     return V8Proxy::throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  EXCEPTION_BLOCK(RefPtr<DOMStringList>, arrayArg,
-                  v8ValueToWebCoreDOMStringList(
-                      MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  EXCEPTION_BLOCK(
+      RefPtr<DOMStringList>, arrayArg,
+      toDOMStringList(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->overloadedMethod(arrayArg);
   return v8Undefined();
 }
@@ -2134,9 +2134,9 @@ static v8::Handle<v8::Value> stringArrayFunctionCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ExceptionCode ec = 0;
   {
-    EXCEPTION_BLOCK(RefPtr<DOMStringList>, values,
-                    v8ValueToWebCoreDOMStringList(
-                        MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+    EXCEPTION_BLOCK(
+        RefPtr<DOMStringList>, values,
+        toDOMStringList(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
     RefPtr<DOMStringList> result = imp->stringArrayFunction(values, ec);
     if (UNLIKELY(ec))
       goto fail;
