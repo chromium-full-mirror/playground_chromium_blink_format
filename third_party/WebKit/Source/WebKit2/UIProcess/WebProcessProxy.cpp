@@ -183,8 +183,6 @@ PassRefPtr<WebPageProxy> WebProcessProxy::createWebPage(
     PageClient* pageClient,
     WebContext* context,
     WebPageGroup* pageGroup) {
-  ASSERT(context->process() == this);
-
   uint64_t pageID = generatePageID();
   RefPtr<WebPageProxy> webPage =
       WebPageProxy::create(pageClient, this, pageGroup, pageID);

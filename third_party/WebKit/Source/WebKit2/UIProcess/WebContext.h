@@ -90,12 +90,15 @@ class WebContext : public APIObject {
   void initializeDownloadClient(const WKContextDownloadClient*);
 
   ProcessModel processModel() const { return m_processModel; }
-  WebProcessProxy* process() const { return m_process.get(); }
+
+  // FIXME (Multi-WebProcess): Remove. No code should assume that there is a
+  // shared process.
+  WebProcessProxy* deprecatedSharedProcess();
 
   template <typename U>
-  bool sendToAllProcesses(const U& message);
+  void sendToAllProcesses(const U& message);
   template <typename U>
-  bool sendToAllProcessesRelaunchingThemIfNecessary(const U& message);
+  void sendToAllProcessesRelaunchingThemIfNecessary(const U& message);
 
   void processDidFinishLaunching(WebProcessProxy*);
 
@@ -241,7 +244,8 @@ class WebContext : public APIObject {
     m_overrideLocalStorageDirectory = dir;
   }
 
-  void ensureWebProcess();
+  void ensureSharedWebProcess();
+  PassRefPtr<WebProcessProxy> createNewWebProcess();
   void warmInitialProcess();
 
   bool shouldTerminate(WebProcessProxy*);
@@ -262,6 +266,8 @@ class WebContext : public APIObject {
 #endif
 
   void fullKeyboardAccessModeChanged(bool fullKeyboardAccessEnabled);
+
+  void textCheckerStateChanged();
 
  private:
   WebContext(ProcessModel, const String& injectedBundlePath);
@@ -338,8 +344,7 @@ class WebContext : public APIObject {
 
   ProcessModel m_processModel;
 
-  // FIXME: In the future, this should be one or more WebProcessProxies.
-  RefPtr<WebProcessProxy> m_process;
+  Vector<RefPtr<WebProcessProxy>> m_processes;
 
   RefPtr<WebPageGroup> m_defaultPageGroup;
 
@@ -416,19 +421,20 @@ class WebContext : public APIObject {
 };
 
 template <typename U>
-inline bool WebContext::sendToAllProcesses(const U& message) {
-  if (!m_process || !m_process->canSendMessage())
-    return false;
-
-  return m_process->send(message, 0);
+inline void WebContext::sendToAllProcesses(const U& message) {
+  size_t processCount = m_processes.size();
+  for (size_t i = 0; i < processCount; ++i) {
+    WebProcessProxy* process = m_processes[i].get();
+    if (process->canSendMessage())
+      process->send(message, 0);
+  }
 }
 
 template <typename U>
-bool WebContext::sendToAllProcessesRelaunchingThemIfNecessary(
+void WebContext::sendToAllProcessesRelaunchingThemIfNecessary(
     const U& message) {
   relaunchProcessIfNecessary();
-
-  return m_process->send(message, 0);
+  sendToAllProcesses(message);
 }
 
 }  // namespace WebKit
