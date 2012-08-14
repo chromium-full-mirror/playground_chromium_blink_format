@@ -81,7 +81,7 @@ class LayerOverride {
 
   bool isBoundsSet() const { return m_boundsSet; }
   IntSize bounds() const { return m_bounds; }
-  void setBounds(const IntSize&) {
+  void setBounds(const IntSize& bounds) {
     m_bounds = bounds;
     m_boundsSet = true;
   }
@@ -95,7 +95,7 @@ class LayerOverride {
 
   bool isOpacitySet() const { return m_opacitySet; }
   float opacity() const { return m_opacity; }
-  void setOpacity(float) {
+  void setOpacity(float opacity) {
     m_opacity = opacity;
     m_opacitySet = true;
   }
