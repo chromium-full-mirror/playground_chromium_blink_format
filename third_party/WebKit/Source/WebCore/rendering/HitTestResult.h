@@ -204,6 +204,8 @@ class HitTestResult : public HitTestPoint {
 
   Vector<String> dictationAlternatives() const;
 
+  Node* targetNode() const;
+
  private:
   NodeSet& mutableRectBasedTestResult();  // See above.
 

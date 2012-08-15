@@ -259,8 +259,6 @@ class EventHandler {
   bool handleTouchEvent(const PlatformTouchEvent&);
 #endif
 
-  static Node* targetNode(const HitTestResult&);
-
  private:
 #if ENABLE(DRAG_SUPPORT)
   static DragState& dragState();
@@ -279,8 +277,6 @@ class EventHandler {
       const MouseEventWithHitTestResults&);
 
   bool handleMouseDoubleClickEvent(const PlatformMouseEvent&);
-
-  static Node* targetNode(const MouseEventWithHitTestResults&);
 
   bool handleMousePressEvent(const MouseEventWithHitTestResults&);
   bool handleMousePressEventSingleClick(const MouseEventWithHitTestResults&);
