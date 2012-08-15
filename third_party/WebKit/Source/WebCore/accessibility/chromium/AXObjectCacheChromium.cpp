@@ -85,8 +85,7 @@ void AXObjectCache::postPlatformNotification(AccessibilityObject* obj,
 
       // Calling handleFocusedUIElementChanged will focus the new active
       // descendant and send the AXFocusedUIElementChanged notification.
-      handleFocusedUIElementChanged(0,
-                                    obj->document()->focusedNode()->renderer());
+      handleFocusedUIElementChanged(0, obj->document()->focusedNode());
       break;
     case AXAutocorrectionOccured:
     case AXCheckedStateChanged:
@@ -119,13 +118,11 @@ void AXObjectCache::nodeTextChangePlatformNotification(AccessibilityObject*,
 void AXObjectCache::frameLoadingEventPlatformNotification(AccessibilityObject*,
                                                           AXLoadingEvent) {}
 
-void AXObjectCache::handleFocusedUIElementChanged(
-    RenderObject*,
-    RenderObject* newFocusedRenderer) {
-  if (!newFocusedRenderer)
+void AXObjectCache::handleFocusedUIElementChanged(Node*, Node* newFocusedNode) {
+  if (!newFocusedNode)
     return;
 
-  Page* page = newFocusedRenderer->document()->page();
+  Page* page = newFocusedNode->document()->page();
   if (!page)
     return;
 

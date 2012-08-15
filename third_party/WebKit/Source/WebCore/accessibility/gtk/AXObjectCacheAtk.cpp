@@ -248,16 +248,15 @@ void AXObjectCache::frameLoadingEventPlatformNotification(
   }
 }
 
-void AXObjectCache::handleFocusedUIElementChanged(
-    RenderObject* oldFocusedRender,
-    RenderObject* newFocusedRender) {
-  RefPtr<AccessibilityObject> oldObject = getOrCreate(oldFocusedRender);
+void AXObjectCache::handleFocusedUIElementChanged(Node* oldFocusedNode,
+                                                  Node* newFocusedNode) {
+  RefPtr<AccessibilityObject> oldObject = getOrCreate(oldFocusedNode);
   if (oldObject) {
     g_signal_emit_by_name(oldObject->wrapper(), "focus-event", false);
     g_signal_emit_by_name(oldObject->wrapper(), "state-change", "focused",
                           false);
   }
-  RefPtr<AccessibilityObject> newObject = getOrCreate(newFocusedRender);
+  RefPtr<AccessibilityObject> newObject = getOrCreate(newFocusedNode);
   if (newObject) {
     g_signal_emit_by_name(newObject->wrapper(), "focus-event", true);
     g_signal_emit_by_name(newObject->wrapper(), "state-change", "focused",

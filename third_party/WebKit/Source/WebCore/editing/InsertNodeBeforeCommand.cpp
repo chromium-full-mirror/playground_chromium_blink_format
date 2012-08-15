@@ -56,7 +56,7 @@ void InsertNodeBeforeCommand::doApply() {
 
   if (AXObjectCache::accessibilityEnabled())
     document()->axObjectCache()->nodeTextChangeNotification(
-        m_insertChild->renderer(), AXObjectCache::AXTextInserted, 0,
+        m_insertChild.get(), AXObjectCache::AXTextInserted, 0,
         m_insertChild->nodeValue());
 }
 
@@ -67,7 +67,7 @@ void InsertNodeBeforeCommand::doUnapply() {
   // Need to notify this before actually deleting the text
   if (AXObjectCache::accessibilityEnabled())
     document()->axObjectCache()->nodeTextChangeNotification(
-        m_insertChild->renderer(), AXObjectCache::AXTextDeleted, 0,
+        m_insertChild.get(), AXObjectCache::AXTextDeleted, 0,
         m_insertChild->nodeValue());
 
   ExceptionCode ec;

@@ -90,19 +90,25 @@ class AXObjectCache {
 
   void detachWrapper(AccessibilityObject*);
   void attachWrapper(AccessibilityObject*);
+  void childrenChanged(Node*);
   void childrenChanged(RenderObject*);
-  void checkedStateChanged(RenderObject*);
+  void checkedStateChanged(Node*);
+  void selectedChildrenChanged(Node*);
   void selectedChildrenChanged(RenderObject*);
   // Called by a node when text or a text equivalent (e.g. alt) attribute is
   // changed.
+  void contentChanged(Node*);
   void contentChanged(RenderObject*);
+  // Called when a node has just been attached, so we can make sure we have the
+  // right subclass of AccessibilityObject.
+  void updateCacheAfterNodeIsAttached(Node*);
 
-  void handleActiveDescendantChanged(RenderObject*);
-  void handleAriaRoleChanged(RenderObject*);
-  void handleFocusedUIElementChanged(RenderObject* oldFocusedRenderer,
-                                     RenderObject* newFocusedRenderer);
+  void handleActiveDescendantChanged(Node*);
+  void handleAriaRoleChanged(Node*);
+  void handleFocusedUIElementChanged(Node* oldFocusedNode,
+                                     Node* newFocusedNode);
   void handleScrolledToAnchor(const Node* anchorNode);
-  void handleAriaExpandedChange(RenderObject*);
+  void handleAriaExpandedChange(Node*);
   void handleScrollbarUpdate(ScrollView*);
 
 #if HAVE(ACCESSIBILITY)
@@ -136,12 +142,6 @@ class AXObjectCache {
     return m_objects.get(id).get();
   }
 
-  // This is a weak reference cache for knowing if Nodes used by TextMarkers are
-  // valid.
-  void setNodeInUse(Node* n) { m_textMarkerNodes.add(n); }
-  void removeNodeForUse(Node* n) { m_textMarkerNodes.remove(n); }
-  bool isNodeInUse(Node* n) { return m_textMarkerNodes.contains(n); }
-
   // Text marker utilities.
   void textMarkerDataForVisiblePosition(TextMarkerData&,
                                         const VisiblePosition&);
@@ -172,6 +172,10 @@ class AXObjectCache {
                         AXNotification,
                         bool postToElement,
                         PostType = PostAsynchronously);
+  void postNotification(Node*,
+                        AXNotification,
+                        bool postToElement,
+                        PostType = PostAsynchronously);
   void postNotification(AccessibilityObject*,
                         Document*,
                         AXNotification,
@@ -183,7 +187,7 @@ class AXObjectCache {
     AXTextDeleted,
   };
 
-  void nodeTextChangeNotification(RenderObject*,
+  void nodeTextChangeNotification(Node*,
                                   AXTextChange,
                                   unsigned offset,
                                   const String&);
@@ -207,6 +211,12 @@ class AXObjectCache {
                                           const String&);
   void frameLoadingEventPlatformNotification(AccessibilityObject*,
                                              AXLoadingEvent);
+
+  // This is a weak reference cache for knowing if Nodes used by TextMarkers are
+  // valid.
+  void setNodeInUse(Node* n) { m_textMarkerNodes.add(n); }
+  void removeNodeForUse(Node* n) { m_textMarkerNodes.remove(n); }
+  bool isNodeInUse(Node* n) { return m_textMarkerNodes.contains(n); }
 
  private:
   Document* m_document;
@@ -278,23 +288,25 @@ inline const Element* AXObjectCache::rootAXEditableElement(const Node*) {
   return 0;
 }
 inline void AXObjectCache::attachWrapper(AccessibilityObject*) {}
-inline void AXObjectCache::checkedStateChanged(RenderObject*) {}
+inline void AXObjectCache::checkedStateChanged(Node*) {}
 inline void AXObjectCache::childrenChanged(RenderObject*) {}
+inline void AXObjectCache::childrenChanged(Node*) {}
 inline void AXObjectCache::contentChanged(RenderObject*) {}
+inline void AXObjectCache::contentChanged(Node*) {}
+inline void AXObjectCache::updateCacheAfterNodeIsAttached(Node*) {}
 inline void AXObjectCache::detachWrapper(AccessibilityObject*) {}
 inline void AXObjectCache::frameLoadingEventNotification(Frame*,
                                                          AXLoadingEvent) {}
 inline void AXObjectCache::frameLoadingEventPlatformNotification(
     AccessibilityObject*,
     AXLoadingEvent) {}
-inline void AXObjectCache::handleActiveDescendantChanged(RenderObject*) {}
-inline void AXObjectCache::handleAriaExpandedChange(RenderObject*) {}
-inline void AXObjectCache::handleAriaRoleChanged(RenderObject*) {}
-inline void AXObjectCache::handleFocusedUIElementChanged(RenderObject*,
-                                                         RenderObject*) {}
+inline void AXObjectCache::handleActiveDescendantChanged(Node*) {}
+inline void AXObjectCache::handleAriaExpandedChange(Node*) {}
+inline void AXObjectCache::handleAriaRoleChanged(Node*) {}
+inline void AXObjectCache::handleFocusedUIElementChanged(Node*, Node*) {}
 inline void AXObjectCache::handleScrollbarUpdate(ScrollView*) {}
 inline void AXObjectCache::handleScrolledToAnchor(const Node*) {}
-inline void AXObjectCache::nodeTextChangeNotification(RenderObject*,
+inline void AXObjectCache::nodeTextChangeNotification(Node*,
                                                       AXTextChange,
                                                       unsigned,
                                                       const String&) {}
@@ -312,6 +324,10 @@ inline void AXObjectCache::postNotification(RenderObject*,
                                             AXNotification,
                                             bool postToElement,
                                             PostType) {}
+inline void AXObjectCache::postNotification(Node*,
+                                            AXNotification,
+                                            bool postToElement,
+                                            PostType) {}
 inline void AXObjectCache::postPlatformNotification(AccessibilityObject*,
                                                     AXNotification) {}
 inline void AXObjectCache::remove(AXID) {}
@@ -319,6 +335,7 @@ inline void AXObjectCache::remove(RenderObject*) {}
 inline void AXObjectCache::remove(Node*) {}
 inline void AXObjectCache::remove(Widget*) {}
 inline void AXObjectCache::selectedChildrenChanged(RenderObject*) {}
+inline void AXObjectCache::selectedChildrenChanged(Node*) {}
 #endif
 }
 

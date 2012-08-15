@@ -493,7 +493,7 @@ void HTMLTextFormControlElement::setInnerTextValue(const String& value) {
     if (textIsChanged && document() && renderer() &&
         AXObjectCache::accessibilityEnabled())
       document()->axObjectCache()->postNotification(
-          renderer(), AXObjectCache::AXValueChanged, false);
+          this, AXObjectCache::AXValueChanged, false);
 
     ExceptionCode ec = 0;
     innerTextElement()->setInnerText(value, ec);

@@ -396,7 +396,7 @@ void HTMLSelectElement::childrenChanged(bool changedByParser,
       changedByParser, beforeChange, afterChange, childCountDelta);
 
   if (AXObjectCache::accessibilityEnabled() && renderer())
-    renderer()->document()->axObjectCache()->childrenChanged(renderer());
+    renderer()->document()->axObjectCache()->childrenChanged(this);
 }
 
 void HTMLSelectElement::optionElementChildrenChanged() {
@@ -404,7 +404,7 @@ void HTMLSelectElement::optionElementChildrenChanged() {
   setNeedsValidityCheck();
 
   if (AXObjectCache::accessibilityEnabled() && renderer())
-    renderer()->document()->axObjectCache()->childrenChanged(renderer());
+    renderer()->document()->axObjectCache()->childrenChanged(this);
 }
 
 void HTMLSelectElement::accessKeyAction(bool sendMouseEvents) {

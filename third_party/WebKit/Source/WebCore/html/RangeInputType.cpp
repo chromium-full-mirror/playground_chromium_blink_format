@@ -245,7 +245,7 @@ void RangeInputType::handleKeydownEvent(KeyboardEvent* event) {
 
     if (AXObjectCache::accessibilityEnabled())
       element()->document()->axObjectCache()->postNotification(
-          element()->renderer(), AXObjectCache::AXValueChanged, true);
+          element(), AXObjectCache::AXValueChanged, true);
     element()->dispatchFormControlChangeEvent();
   }
 

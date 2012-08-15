@@ -43,7 +43,7 @@ void FrameSelection::notifyAccessibilityForSelectionChange() {
       m_selection.start().isNotNull() && m_selection.end().isNotNull()) {
     Document* document = m_frame->document();
     document->axObjectCache()->postNotification(
-        m_selection.start().deprecatedNode()->renderer(),
+        m_selection.start().deprecatedNode(),
         AXObjectCache::AXSelectedTextChanged, false);
   }
 }

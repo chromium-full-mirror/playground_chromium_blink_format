@@ -292,7 +292,7 @@ bool FocusController::setInitialFocus(FocusDirection direction,
   // even if the element is the same.
   if (AXObjectCache::accessibilityEnabled())
     focusedOrMainFrame()->document()->axObjectCache()->postNotification(
-        focusedOrMainFrame()->document()->renderer(),
+        focusedOrMainFrame()->document(),
         AXObjectCache::AXFocusedUIElementChanged, true);
 
   return didAdvanceFocus;

@@ -825,7 +825,7 @@ void InputType::applyStep(int count,
 
   if (AXObjectCache::accessibilityEnabled())
     element()->document()->axObjectCache()->postNotification(
-        element()->renderer(), AXObjectCache::AXValueChanged, true);
+        element(), AXObjectCache::AXValueChanged, true);
 }
 
 bool InputType::getAllowedValueStep(Decimal* step) const {

@@ -51,7 +51,7 @@ static void sendAXTextChangedIgnoringLineBreaks(
     return;
 
   node->document()->axObjectCache()->nodeTextChangeNotification(
-      node->renderer(), textChange, 0, nodeValue);
+      node, textChange, 0, nodeValue);
 }
 
 void AppendNodeCommand::doApply() {

@@ -521,7 +521,7 @@ void Editor::respondToChangedContents(const VisibleSelection& endingSelection) {
     Node* node = endingSelection.start().deprecatedNode();
     if (node)
       m_frame->document()->axObjectCache()->postNotification(
-          node->renderer(), AXObjectCache::AXValueChanged, false);
+          node, AXObjectCache::AXValueChanged, false);
   }
 
   updateMarkersForWordsAffectedByEditing(true);
@@ -2378,7 +2378,7 @@ void Editor::markAndReplaceFor(PassRefPtr<SpellCheckRequest> request,
           if (Element* root =
                   m_frame->selection()->selection().rootEditableElement())
             m_frame->document()->axObjectCache()->postNotification(
-                root->renderer(), AXObjectCache::AXAutocorrectionOccured, true);
+                root, AXObjectCache::AXAutocorrectionOccured, true);
         }
 
         selectionChanged = true;
