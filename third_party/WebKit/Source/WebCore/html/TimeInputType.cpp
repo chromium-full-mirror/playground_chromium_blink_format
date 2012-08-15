@@ -265,7 +265,8 @@ void TimeInputType::updateInnerTextValue() {
   }
 }
 #else
-TimeInputType(HTMLInputElement* element) : BaseDateAndTimeInputType(element) {}
+TimeInputType::TimeInputType(HTMLInputElement* element)
+    : BaseDateAndTimeInputType(element) {}
 #endif
 
 }  // namespace WebCore
