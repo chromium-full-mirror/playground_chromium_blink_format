@@ -972,8 +972,7 @@ void WebPage::executeJavaScriptFunction(
     result = JSObjectCallAsFunction(ctx, functionObject, thisObject,
                                     args.size(), argListRef.data(), 0);
 
-  JSC::JSValue value = toJS(exec, result);
-  if (!value) {
+  if (!result) {
     returnValue.setType(JavaScriptVariant::Exception);
     return;
   }
