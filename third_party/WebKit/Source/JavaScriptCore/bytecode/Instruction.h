@@ -50,6 +50,7 @@ namespace JSC {
 // solution for now - will need to something smarter if/when we actually want
 // mixed-mode operation.
 
+class ArrayProfile;
 class JSCell;
 class Structure;
 class StructureChain;
@@ -210,6 +211,7 @@ struct Instruction {
   }
 
   Instruction(ValueProfile* profile) { u.profile = profile; }
+  Instruction(ArrayProfile* profile) { u.arrayProfile = profile; }
 
   Instruction(WriteBarrier<Unknown>* registerPointer) {
     u.registerPointer = registerPointer;
@@ -227,6 +229,7 @@ struct Instruction {
     PropertySlot::GetValueFunc getterFunc;
     LLIntCallLinkInfo* callLinkInfo;
     ValueProfile* profile;
+    ArrayProfile* arrayProfile;
     void* pointer;
     bool* predicatePointer;
   } u;

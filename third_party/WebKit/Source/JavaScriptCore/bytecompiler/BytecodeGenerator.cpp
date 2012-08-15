@@ -764,6 +764,14 @@ void BytecodeGenerator::prependComment(const char* string) {
 }
 #endif
 
+ArrayProfile* BytecodeGenerator::newArrayProfile() {
+#if ENABLE(VALUE_PROFILER)
+  return m_codeBlock->addArrayProfile(instructions().size());
+#else
+  return 0;
+#endif
+}
+
 ValueProfile* BytecodeGenerator::emitProfiledOpcode(OpcodeID opcodeID) {
 #if ENABLE(VALUE_PROFILER)
   ValueProfile* result = m_codeBlock->addValueProfile(instructions().size());
@@ -1771,11 +1779,13 @@ RegisterID* BytecodeGenerator::emitDeleteById(RegisterID* dst,
 RegisterID* BytecodeGenerator::emitGetArgumentByVal(RegisterID* dst,
                                                     RegisterID* base,
                                                     RegisterID* property) {
+  ArrayProfile* arrayProfile = newArrayProfile();
   ValueProfile* profile = emitProfiledOpcode(op_get_argument_by_val);
   instructions().append(dst->index());
   ASSERT(base->index() == m_codeBlock->argumentsRegister());
   instructions().append(base->index());
   instructions().append(property->index());
+  instructions().append(arrayProfile);
   instructions().append(profile);
   return dst;
 }
@@ -1796,10 +1806,12 @@ RegisterID* BytecodeGenerator::emitGetByVal(RegisterID* dst,
       return dst;
     }
   }
+  ArrayProfile* arrayProfile = newArrayProfile();
   ValueProfile* profile = emitProfiledOpcode(op_get_by_val);
   instructions().append(dst->index());
   instructions().append(base->index());
   instructions().append(property->index());
+  instructions().append(arrayProfile);
   instructions().append(profile);
   return dst;
 }
@@ -1807,10 +1819,12 @@ RegisterID* BytecodeGenerator::emitGetByVal(RegisterID* dst,
 RegisterID* BytecodeGenerator::emitPutByVal(RegisterID* base,
                                             RegisterID* property,
                                             RegisterID* value) {
+  ArrayProfile* arrayProfile = newArrayProfile();
   emitOpcode(op_put_by_val);
   instructions().append(base->index());
   instructions().append(property->index());
   instructions().append(value->index());
+  instructions().append(arrayProfile);
   return value;
 }
 

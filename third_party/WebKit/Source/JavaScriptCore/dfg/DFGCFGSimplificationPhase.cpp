@@ -679,7 +679,7 @@ class CFGSimplificationPhase : public Phase {
 
           ASSERT(node.shouldGenerate());
           Node& possibleLocalOp = m_graph[node.child1()];
-          if (possibleLocalOp.hasLocal() &&
+          if (possibleLocalOp.op() != GetLocal && possibleLocalOp.hasLocal() &&
               !possibleLocalOp.variableAccessData()->isCaptured()) {
             NodeIndex setLocalIndex =
                 firstBlock->variablesAtTail.operand(possibleLocalOp.local());

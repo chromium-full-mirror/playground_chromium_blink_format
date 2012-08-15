@@ -2738,6 +2738,8 @@ class SpeculativeJIT {
                                                              NodeIndex,
                                                              bool isForward);
 
+  void speculateArray(Edge baseEdge, GPRReg baseReg);
+
   template <bool strict>
   GPRReg fillSpeculateIntInternal(NodeIndex, DataFormat& returnFormat);
 

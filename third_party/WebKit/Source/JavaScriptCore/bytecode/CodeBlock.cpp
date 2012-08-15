@@ -1273,6 +1273,7 @@ void CodeBlock::dump(ExecState* exec,
               registerName(exec, r2).data());
       dumpBytecodeCommentAndNewLine(location);
       it++;
+      it++;
       break;
     }
     case op_get_argument_by_val: {
@@ -1283,6 +1284,7 @@ void CodeBlock::dump(ExecState* exec,
               registerName(exec, r0).data(), registerName(exec, r1).data(),
               registerName(exec, r2).data());
       dumpBytecodeCommentAndNewLine(location);
+      ++it;
       ++it;
       break;
     }
@@ -1308,6 +1310,7 @@ void CodeBlock::dump(ExecState* exec,
               registerName(exec, r0).data(), registerName(exec, r1).data(),
               registerName(exec, r2).data());
       dumpBytecodeCommentAndNewLine(location);
+      ++it;
       break;
     }
     case op_del_by_val: {
@@ -3055,6 +3058,21 @@ bool FunctionCodeBlock::jitCompileImpl(ExecState* exec) {
 #endif
 
 #if ENABLE(VALUE_PROFILER)
+ArrayProfile* CodeBlock::getArrayProfile(unsigned bytecodeOffset) {
+  for (unsigned i = 0; i < m_arrayProfiles.size(); ++i) {
+    if (m_arrayProfiles[i].bytecodeOffset() == bytecodeOffset)
+      return &m_arrayProfiles[i];
+  }
+  return 0;
+}
+
+ArrayProfile* CodeBlock::getOrAddArrayProfile(unsigned bytecodeOffset) {
+  ArrayProfile* result = getArrayProfile(bytecodeOffset);
+  if (result)
+    return result;
+  return addArrayProfile(bytecodeOffset);
+}
+
 void CodeBlock::updateAllPredictionsAndCountLiveness(
     OperationInProgress operation,
     unsigned& numberOfLiveNonArgumentValueProfiles,
@@ -3083,6 +3101,12 @@ void CodeBlock::updateAllPredictionsAndCountLiveness(
 #if ENABLE(DFG_JIT)
   m_lazyOperandValueProfiles.computeUpdatedPredictions(operation);
 #endif
+
+  // Don't count the array profiles towards statistics, since each array profile
+  // site also has a value profile site - so we already know whether or not it's
+  // live.
+  for (unsigned i = m_arrayProfiles.size(); i--;)
+    m_arrayProfiles[i].computeUpdatedPrediction(operation);
 }
 
 void CodeBlock::updateAllPredictions(OperationInProgress operation) {
