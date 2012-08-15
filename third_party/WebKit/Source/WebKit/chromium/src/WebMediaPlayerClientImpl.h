@@ -183,6 +183,7 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
                             unsigned length);
   virtual bool sourceAbort(const String&);
   virtual void sourceEndOfStream(WebCore::MediaPlayer::EndOfStreamStatus);
+  virtual bool sourceSetTimestampOffset(const String&, double offset);
 #endif
 
 #if ENABLE(ENCRYPTED_MEDIA)
