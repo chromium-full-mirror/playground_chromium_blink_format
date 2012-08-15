@@ -120,8 +120,8 @@ PassRefPtr<LayerFilterRendererAction> LayerFilterRendererAction::create(
   return adoptRef(new LayerFilterRendererAction(programId));
 }
 
-LayerFilterRendererAction::LayerFilterRendererAction(int c_programId),
-    m_programId(c_programId), m_pushSnapshot(false), m_popSnapshot(false) {}
+LayerFilterRendererAction::LayerFilterRendererAction(int c_programId)
+    : m_programId(c_programId), m_pushSnapshot(false), m_popSnapshot(false) {}
 
 void LayerFilterRendererAction::useActionOn(LayerFilterRenderer* renderer) {
   ASSERT(m_programId != -1);
