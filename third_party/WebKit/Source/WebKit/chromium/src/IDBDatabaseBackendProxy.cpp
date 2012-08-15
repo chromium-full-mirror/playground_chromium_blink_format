@@ -101,6 +101,7 @@ void IDBDatabaseBackendProxy::setVersion(
     PassRefPtr<IDBCallbacks> callbacks,
     PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks,
     ExceptionCode& ec) {
+  ASSERT(m_webIDBDatabase);
   m_webIDBDatabase->setVersion(version, new WebIDBCallbacksImpl(callbacks), ec);
 }
 
