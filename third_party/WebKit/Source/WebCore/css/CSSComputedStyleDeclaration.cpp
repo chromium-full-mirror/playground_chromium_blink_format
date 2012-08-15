@@ -129,13 +129,15 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyPointerEvents, CSSPropertyPosition, CSSPropertyResize,
     CSSPropertyRight, CSSPropertySpeak, CSSPropertyTableLayout,
     CSSPropertyTabSize, CSSPropertyTextAlign, CSSPropertyTextDecoration,
-    CSSPropertyWebkitTextDecorationLine, CSSPropertyTextIndent,
-    CSSPropertyTextRendering, CSSPropertyTextShadow, CSSPropertyTextOverflow,
-    CSSPropertyTextTransform, CSSPropertyTop, CSSPropertyUnicodeBidi,
-    CSSPropertyVerticalAlign, CSSPropertyVisibility, CSSPropertyWhiteSpace,
-    CSSPropertyWidows, CSSPropertyWidth, CSSPropertyWordBreak,
-    CSSPropertyWordSpacing, CSSPropertyWordWrap, CSSPropertyZIndex,
-    CSSPropertyZoom,
+#if ENABLE(CSS3_TEXT_DECORATION)
+    CSSPropertyWebkitTextDecorationLine,
+#endif  // CSS3_TEXT_DECORATION
+    CSSPropertyTextIndent, CSSPropertyTextRendering, CSSPropertyTextShadow,
+    CSSPropertyTextOverflow, CSSPropertyTextTransform, CSSPropertyTop,
+    CSSPropertyUnicodeBidi, CSSPropertyVerticalAlign, CSSPropertyVisibility,
+    CSSPropertyWhiteSpace, CSSPropertyWidows, CSSPropertyWidth,
+    CSSPropertyWordBreak, CSSPropertyWordSpacing, CSSPropertyWordWrap,
+    CSSPropertyZIndex, CSSPropertyZoom,
 
     CSSPropertyWebkitAnimationDelay, CSSPropertyWebkitAnimationDirection,
     CSSPropertyWebkitAnimationDuration, CSSPropertyWebkitAnimationFillMode,
@@ -2127,7 +2129,9 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyTextAlign:
       return cssValuePool().createValue(style->textAlign());
     case CSSPropertyTextDecoration:
+#if ENABLE(CSS3_TEXT_DECORATION)
     case CSSPropertyWebkitTextDecorationLine:
+#endif  // CSS3_TEXT_DECORATION
       return renderTextDecorationFlagsToCSSValue(style->textDecoration());
     case CSSPropertyWebkitTextDecorationsInEffect:
       return renderTextDecorationFlagsToCSSValue(

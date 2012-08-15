@@ -2703,8 +2703,10 @@ StyleBuilder::StyleBuilder() {
                      ApplyPropertyTextAlign::createHandler());
   setPropertyHandler(CSSPropertyTextDecoration,
                      ApplyPropertyTextDecoration::createHandler());
+#if ENABLE(CSS3_TEXT_DECORATION)
   setPropertyHandler(CSSPropertyWebkitTextDecorationLine,
                      ApplyPropertyTextDecoration::createHandler());
+#endif  // CSS3_TEXT_DECORATION
   setPropertyHandler(
       CSSPropertyTextIndent,
       ApplyPropertyLength<&RenderStyle::textIndent, &RenderStyle::setTextIndent,
