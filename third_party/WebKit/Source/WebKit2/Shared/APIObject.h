@@ -117,6 +117,7 @@ class APIObject : public ThreadSafeRefCounted<APIObject> {
     TypeBundleFrame,
     TypeBundleHitTestResult,
     TypeBundleInspector,
+    TypeBundleIntent,
     TypeBundleIntentRequest,
     TypeBundleNavigationAction,
     TypeBundleNodeHandle,

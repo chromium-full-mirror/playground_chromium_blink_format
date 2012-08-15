@@ -27,6 +27,7 @@
 #include "InjectedBundleIntentRequest.h"
 
 #if ENABLE(WEB_INTENTS)
+#include "InjectedBundleIntent.h"
 #include <WebCore/IntentRequest.h>
 #include <WebSerializedScriptValue.h>
 
@@ -52,8 +53,8 @@ void InjectedBundleIntentRequest::postFailure(WebSerializedScriptValue* data) {
       static_cast<SerializedScriptValue*>(data->internalRepresentation()));
 }
 
-PassRefPtr<WebIntentData> InjectedBundleIntentRequest::intent() const {
-  return WebIntentData::create(IntentData(m_intentRequest->intent()));
+PassRefPtr<InjectedBundleIntent> InjectedBundleIntentRequest::intent() const {
+  return InjectedBundleIntent::create(m_intentRequest->intent());
 }
 
 }  // namespace WebKit

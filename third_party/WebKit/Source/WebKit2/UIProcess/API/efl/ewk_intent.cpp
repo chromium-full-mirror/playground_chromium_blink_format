@@ -173,7 +173,7 @@ const char* ewk_intent_extra_get(const Ewk_Intent* intent, const char* key) {
 
   WKRetainPtr<WKStringRef> keyRef = adoptWK(WKStringCreateWithUTF8CString(key));
   WKRetainPtr<WKStringRef> wkValue(
-      AdoptWK, WKIntentDataCopyExtra(wkIntent, keyRef.get()));
+      AdoptWK, WKIntentDataCopyExtraValue(wkIntent, keyRef.get()));
   String value = toImpl(wkValue.get())->string();
   if (value.isEmpty())
     return 0;

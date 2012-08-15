@@ -31,7 +31,10 @@
 #include "APIObject.h"
 #include "DataReference.h"
 #include "WebCoreArgumentCoders.h"
+#include "WebProcess.h"
 #include <WebCore/Intent.h>
+#include <WebCore/MessagePortChannel.h>
+#include <WebCore/PlatformMessagePortChannel.h>
 
 using namespace WebCore;
 
@@ -43,7 +46,15 @@ IntentData::IntentData(Intent* coreIntent)
       service(coreIntent->service()),
       data(coreIntent->data()->data()),
       extras(coreIntent->extras()),
-      suggestions(coreIntent->suggestions()) {}
+      suggestions(coreIntent->suggestions()) {
+  MessagePortChannelArray* coreMessagePorts = coreIntent->messagePorts();
+  if (coreMessagePorts) {
+    size_t numMessagePorts = coreMessagePorts->size();
+    for (size_t i = 0; i < numMessagePorts; ++i)
+      messagePorts.append(WebProcess::shared().addMessagePortChannel(
+          (*coreMessagePorts)[i]->channel()));
+  }
+}
 
 void IntentData::encode(CoreIPC::ArgumentEncoder* encoder) const {
   encoder->encode(action);
@@ -52,6 +63,7 @@ void IntentData::encode(CoreIPC::ArgumentEncoder* encoder) const {
   encoder->encode(CoreIPC::DataReference(data));
   encoder->encode(extras);
   encoder->encode(suggestions);
+  encoder->encode(messagePorts);
 }
 
 bool IntentData::decode(CoreIPC::ArgumentDecoder* decoder,
@@ -69,6 +81,8 @@ bool IntentData::decode(CoreIPC::ArgumentDecoder* decoder,
   if (!decoder->decode(intentData.extras))
     return false;
   if (!decoder->decode(intentData.suggestions))
+    return false;
+  if (!decoder->decode(intentData.messagePorts))
     return false;
 
   return true;

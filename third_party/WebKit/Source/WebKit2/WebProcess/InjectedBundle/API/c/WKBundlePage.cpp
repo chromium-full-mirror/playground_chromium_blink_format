@@ -47,7 +47,7 @@
 #include <WebCore/Page.h>
 
 #if ENABLE(WEB_INTENTS)
-#include "WebIntentData.h"
+#include "InjectedBundleIntent.h"
 #endif
 
 using namespace WebKit;
@@ -319,10 +319,10 @@ double WKBundlePageGetBackingScaleFactor(WKBundlePageRef pageRef) {
 
 void WKBundlePageDeliverIntentToFrame(WKBundlePageRef pageRef,
                                       WKBundleFrameRef frameRef,
-                                      WKIntentDataRef intentRef) {
+                                      WKBundleIntentRef intentRef) {
 #if ENABLE(WEB_INTENTS)
-  toImpl(pageRef)->deliverIntentToFrame(toImpl(frameRef)->frameID(),
-                                        toImpl(intentRef)->store());
+  toImpl(pageRef)->deliverCoreIntentToFrame(toImpl(frameRef)->frameID(),
+                                            toImpl(intentRef)->coreIntent());
 #endif
 }
 

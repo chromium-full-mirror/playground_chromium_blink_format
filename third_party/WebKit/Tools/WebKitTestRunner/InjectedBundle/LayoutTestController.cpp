@@ -49,8 +49,8 @@
 #include <wtf/text/StringBuilder.h>
 
 #if ENABLE(WEB_INTENTS)
+#include <WebKit2/WKBundleIntent.h>
 #include <WebKit2/WKBundleIntentRequest.h>
-#include <WebKit2/WKIntentData.h>
 #endif
 
 namespace WTR {
@@ -725,10 +725,10 @@ void LayoutTestController::deliverWebIntent(JSStringRef action,
   WKDictionaryAddItem(intentInitDict.get(),
                       WKStringCreateWithUTF8CString("data"), dataWK.get());
 
-  WKRetainPtr<WKIntentDataRef> wkIntentData(
-      AdoptWK, WKIntentDataCreate(intentInitDict.get()));
+  WKRetainPtr<WKBundleIntentRef> wkIntent(
+      AdoptWK, WKBundleIntentCreate(intentInitDict.get()));
   WKBundlePageDeliverIntentToFrame(InjectedBundle::shared().page()->page(),
-                                   mainFrame, wkIntentData.get());
+                                   mainFrame, wkIntent.get());
 #endif
 }
 
