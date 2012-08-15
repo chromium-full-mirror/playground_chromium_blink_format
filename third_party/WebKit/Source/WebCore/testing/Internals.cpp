@@ -37,7 +37,6 @@
 #include "Element.h"
 #include "ElementShadow.h"
 #include "ExceptionCode.h"
-#include "FastMallocStatistics.h"
 #include "Frame.h"
 #include "FrameView.h"
 #include "HTMLContentElement.h"
@@ -54,6 +53,7 @@
 #include "InternalSettings.h"
 #include "IntRect.h"
 #include "Language.h"
+#include "MallocStatistics.h"
 #include "NodeRenderingContext.h"
 #include "Page.h"
 #include "PrintContext.h"
@@ -1257,7 +1257,7 @@ void Internals::removeURLSchemeRegisteredAsBypassingContentSecurityPolicy(
       scheme);
 }
 
-PassRefPtr<FastMallocStatistics> Internals::fastMallocStatistics() const {
-  return FastMallocStatistics::create();
+PassRefPtr<MallocStatistics> Internals::mallocStatistics() const {
+  return MallocStatistics::create();
 }
 }

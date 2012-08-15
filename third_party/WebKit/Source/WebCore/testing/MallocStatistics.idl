@@ -23,31 +23,12 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef FastMallocStatistics_h
-#define FastMallocStatistics_h
-
-#include <wtf/FastMalloc.h>
-#include <wtf/PassRefPtr.h>
-#include <wtf/RefCounted.h>
-
-namespace WebCore {
-
-class FastMallocStatistics : public RefCounted<FastMallocStatistics> {
- public:
-  static PassRefPtr<FastMallocStatistics> create() {
-    return adoptRef(new FastMallocStatistics());
-  }
-
-  size_t reservedVMBytes() const { return m_stats.reservedVMBytes; }
-  size_t committedVMBytes() const { return m_stats.committedVMBytes; }
-  size_t freeListBytes() const { return m_stats.freeListBytes; }
-
- private:
-  FastMallocStatistics() { m_stats = WTF::fastMallocStatistics(); }
-
-  WTF::FastMallocStatistics m_stats;
-};
-
-}  // namespace WebCore
-
-#endif
+module window {
+    interface [
+        OmitConstructor
+    ] MallocStatistics {
+        readonly attribute unsigned long reservedVMBytes;
+        readonly attribute unsigned long committedVMBytes;
+        readonly attribute unsigned long freeListBytes;
+    };
+}
