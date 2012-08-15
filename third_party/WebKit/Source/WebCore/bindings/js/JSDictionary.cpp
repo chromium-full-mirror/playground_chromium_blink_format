@@ -64,8 +64,8 @@ JSDictionary::GetPropertyResult JSDictionary::tryGetProperty(
   return PropertyFound;
 }
 
-void JSDictionary::convertValue(ExecState* exec, JSValue value, bool& result) {
-  result = value.toBoolean(exec);
+void JSDictionary::convertValue(ExecState*, JSValue value, bool& result) {
+  result = value.toBoolean();
 }
 
 void JSDictionary::convertValue(ExecState* exec, JSValue value, int& result) {

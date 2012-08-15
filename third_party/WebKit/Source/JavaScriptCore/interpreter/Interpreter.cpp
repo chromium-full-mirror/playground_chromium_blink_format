@@ -2439,10 +2439,9 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         NEXT_INSTRUCTION();
       }
 
-      callFrame->uncheckedR(dst) =
-          jsBoolean(src.isCell() &&
-                    src.asCell()->structure()->masqueradesAsUndefined(
-                        callFrame->lexicalGlobalObject()));
+      callFrame->uncheckedR(dst) = jsBoolean(
+          src.isCell() &&
+          src.asCell()->structure()->typeInfo().masqueradesAsUndefined());
       vPC += OPCODE_LENGTH(op_eq_null);
       NEXT_INSTRUCTION();
     }
@@ -2484,10 +2483,9 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         NEXT_INSTRUCTION();
       }
 
-      callFrame->uncheckedR(dst) =
-          jsBoolean(!src.isCell() ||
-                    !src.asCell()->structure()->masqueradesAsUndefined(
-                        callFrame->lexicalGlobalObject()));
+      callFrame->uncheckedR(dst) = jsBoolean(
+          !src.isCell() ||
+          !src.asCell()->structure()->typeInfo().masqueradesAsUndefined());
       vPC += OPCODE_LENGTH(op_neq_null);
       NEXT_INSTRUCTION();
     }
@@ -2978,8 +2976,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       */
       int dst = vPC[1].u.operand;
       int src = vPC[2].u.operand;
-      JSValue result =
-          jsBoolean(!callFrame->r(src).jsValue().toBoolean(callFrame));
+      JSValue result = jsBoolean(!callFrame->r(src).jsValue().toBoolean());
       CHECK_FOR_EXCEPTION();
       callFrame->uncheckedR(dst) = result;
 
@@ -3058,11 +3055,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       int dst = vPC[1].u.operand;
       int src = vPC[2].u.operand;
       JSValue v = callFrame->r(src).jsValue();
-      callFrame->uncheckedR(dst) =
-          jsBoolean(v.isCell()
-                        ? v.asCell()->structure()->masqueradesAsUndefined(
-                              callFrame->lexicalGlobalObject())
-                        : v.isUndefined());
+      callFrame->uncheckedR(dst) = jsBoolean(
+          v.isCell()
+              ? v.asCell()->structure()->typeInfo().masqueradesAsUndefined()
+              : v.isUndefined());
 
       vPC += OPCODE_LENGTH(op_is_undefined);
       NEXT_INSTRUCTION();
@@ -3122,7 +3118,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       int dst = vPC[1].u.operand;
       int src = vPC[2].u.operand;
       callFrame->uncheckedR(dst) =
-          jsBoolean(jsIsObjectType(callFrame, callFrame->r(src).jsValue()));
+          jsBoolean(jsIsObjectType(callFrame->r(src).jsValue()));
 
       vPC += OPCODE_LENGTH(op_is_object);
       NEXT_INSTRUCTION();
@@ -4450,7 +4446,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
        */
       int cond = vPC[1].u.operand;
       int target = vPC[2].u.operand;
-      if (callFrame->r(cond).jsValue().toBoolean(callFrame)) {
+      if (callFrame->r(cond).jsValue().toBoolean()) {
         vPC += target;
         CHECK_FOR_TIMEOUT();
         NEXT_INSTRUCTION();
@@ -4470,7 +4466,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
        */
       int cond = vPC[1].u.operand;
       int target = vPC[2].u.operand;
-      if (!callFrame->r(cond).jsValue().toBoolean(callFrame)) {
+      if (!callFrame->r(cond).jsValue().toBoolean()) {
         vPC += target;
         CHECK_FOR_TIMEOUT();
         NEXT_INSTRUCTION();
@@ -4487,7 +4483,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       */
       int cond = vPC[1].u.operand;
       int target = vPC[2].u.operand;
-      if (callFrame->r(cond).jsValue().toBoolean(callFrame)) {
+      if (callFrame->r(cond).jsValue().toBoolean()) {
         vPC += target;
         NEXT_INSTRUCTION();
       }
@@ -4503,7 +4499,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       */
       int cond = vPC[1].u.operand;
       int target = vPC[2].u.operand;
-      if (!callFrame->r(cond).jsValue().toBoolean(callFrame)) {
+      if (!callFrame->r(cond).jsValue().toBoolean()) {
         vPC += target;
         NEXT_INSTRUCTION();
       }
@@ -4521,10 +4517,11 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       int target = vPC[2].u.operand;
       JSValue srcValue = callFrame->r(src).jsValue();
 
-      if (srcValue.isUndefinedOrNull() ||
-          (srcValue.isCell() &&
-           srcValue.asCell()->structure()->masqueradesAsUndefined(
-               callFrame->lexicalGlobalObject()))) {
+      if (srcValue.isUndefinedOrNull() || (srcValue.isCell() &&
+                                           srcValue.asCell()
+                                               ->structure()
+                                               ->typeInfo()
+                                               .masqueradesAsUndefined())) {
         vPC += target;
         NEXT_INSTRUCTION();
       }
@@ -4542,10 +4539,11 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       int target = vPC[2].u.operand;
       JSValue srcValue = callFrame->r(src).jsValue();
 
-      if (!srcValue.isUndefinedOrNull() &&
-          (!srcValue.isCell() ||
-           !(srcValue.asCell()->structure()->masqueradesAsUndefined(
-               callFrame->lexicalGlobalObject())))) {
+      if (!srcValue.isUndefinedOrNull() && (!srcValue.isCell() ||
+                                            !srcValue.asCell()
+                                                 ->structure()
+                                                 ->typeInfo()
+                                                 .masqueradesAsUndefined())) {
         vPC += target;
         NEXT_INSTRUCTION();
       }
