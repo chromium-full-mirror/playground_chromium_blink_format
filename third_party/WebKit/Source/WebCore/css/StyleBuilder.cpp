@@ -858,7 +858,7 @@ class ApplyPropertyFontSize {
     bool parentIsAbsoluteSize = false;
     float size = 0;
 
-    if (styleResolver->hasParentNode()) {
+    if (styleResolver->parentStyle()) {
       parentSize =
           styleResolver->parentStyle()->fontDescription().specifiedSize();
       parentIsAbsoluteSize =
