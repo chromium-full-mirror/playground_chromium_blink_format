@@ -161,7 +161,7 @@ class FileSystemRootRequest : public RefCounted<FileSystemRootRequest> {
   bool didGetEntry(Entry*);
 
   void reportResult(FileError::ErrorCode errorCode,
-                    PassRefPtr<TypeBuilder::FileSystem::Entry> entry) {
+                    PassRefPtr<TypeBuilder::FileSystem::Entry> entry = 0) {
     if (!m_frontendProvider || !m_frontendProvider->frontend())
       return;
     m_frontendProvider->frontend()->fileSystemRootReceived(
@@ -182,7 +182,7 @@ class FileSystemRootRequest : public RefCounted<FileSystemRootRequest> {
 };
 
 bool FileSystemRootRequest::didHitError(FileError* error) {
-  reportResult(error->code(), 0);
+  reportResult(error->code());
   return true;
 }
 
@@ -223,21 +223,22 @@ class DirectoryContentRequest : public RefCounted<DirectoryContentRequest> {
         new DirectoryContentRequest(frontendProvider, requestId, url));
   }
 
-  virtual ~DirectoryContentRequest() { reportResult(FileError::ABORT_ERR, 0); }
+  virtual ~DirectoryContentRequest() { reportResult(FileError::ABORT_ERR); }
 
   void start(ScriptExecutionContext*);
 
  private:
   bool didHitError(FileError* error) {
-    reportResult(error->code(), 0);
+    reportResult(error->code());
     return true;
   }
 
   bool didGetEntry(Entry*);
   bool didReadDirectoryEntries(EntryArray*);
 
-  void reportResult(FileError::ErrorCode errorCode,
-                    PassRefPtr<Array<TypeBuilder::FileSystem::Entry>> entries) {
+  void reportResult(
+      FileError::ErrorCode errorCode,
+      PassRefPtr<Array<TypeBuilder::FileSystem::Entry>> entries = 0) {
     if (!m_frontendProvider || !m_frontendProvider->frontend())
       return;
     m_frontendProvider->frontend()->directoryContentReceived(
@@ -268,7 +269,7 @@ void DirectoryContentRequest::start(
   FileSystemType type;
   String path;
   if (!DOMFileSystemBase::crackFileSystemURL(m_url, type, path)) {
-    reportResult(FileError::SYNTAX_ERR, 0);
+    reportResult(FileError::SYNTAX_ERR);
     return;
   }
 
@@ -287,7 +288,7 @@ void DirectoryContentRequest::start(
 
 bool DirectoryContentRequest::didGetEntry(Entry* entry) {
   if (!entry->isDirectory()) {
-    reportResult(FileError::TYPE_MISMATCH_ERR, 0);
+    reportResult(FileError::TYPE_MISMATCH_ERR);
     return true;
   }
 
@@ -299,7 +300,7 @@ bool DirectoryContentRequest::didGetEntry(Entry* entry) {
 
 void DirectoryContentRequest::readDirectoryEntries() {
   if (!m_directoryReader->filesystem()->scriptExecutionContext()) {
-    reportResult(FileError::ABORT_ERR, 0);
+    reportResult(FileError::ABORT_ERR);
     return;
   }
 
@@ -367,19 +368,22 @@ class MetadataRequest : public RefCounted<MetadataRequest> {
     return adoptRef(new MetadataRequest(frontendProvider, requestId, url));
   }
 
-  virtual ~MetadataRequest() { reportResult(FileError::ABORT_ERR, 0); }
+  virtual ~MetadataRequest() { reportResult(FileError::ABORT_ERR); }
 
+  void start(ScriptExecutionContext*);
+
+ private:
   bool didHitError(FileError* error) {
-    reportResult(error->code(), 0);
+    reportResult(error->code());
     return true;
   }
 
-  void start(ScriptExecutionContext*);
   bool didGetEntry(Entry*);
   bool didGetMetadata(Metadata*);
 
-  void reportResult(FileError::ErrorCode errorCode,
-                    PassRefPtr<TypeBuilder::FileSystem::Metadata> metadata) {
+  void reportResult(
+      FileError::ErrorCode errorCode,
+      PassRefPtr<TypeBuilder::FileSystem::Metadata> metadata = 0) {
     if (!m_frontendProvider || !m_frontendProvider->frontend())
       return;
     m_frontendProvider->frontend()->metadataReceived(
@@ -387,7 +391,6 @@ class MetadataRequest : public RefCounted<MetadataRequest> {
     m_frontendProvider = 0;
   }
 
- private:
   MetadataRequest(PassRefPtr<FrontendProvider> frontendProvider,
                   int requestId,
                   const String& url)
@@ -421,7 +424,7 @@ void MetadataRequest::start(ScriptExecutionContext* scriptExecutionContext) {
 
 bool MetadataRequest::didGetEntry(Entry* entry) {
   if (!entry->filesystem()->scriptExecutionContext()) {
-    reportResult(FileError::ABORT_ERR, 0);
+    reportResult(FileError::ABORT_ERR);
     return true;
   }
 
@@ -462,7 +465,7 @@ class FileContentRequest : public EventListener {
                                            readAsText, start, end, charset));
   }
 
-  virtual ~FileContentRequest() { reportResult(FileError::ABORT_ERR, 0, 0); }
+  virtual ~FileContentRequest() { reportResult(FileError::ABORT_ERR); }
 
   void start(ScriptExecutionContext*);
 
@@ -479,7 +482,7 @@ class FileContentRequest : public EventListener {
 
  private:
   bool didHitError(FileError* error) {
-    reportResult(error->code(), 0, 0);
+    reportResult(error->code());
     return true;
   }
 
@@ -488,8 +491,8 @@ class FileContentRequest : public EventListener {
   void didRead();
 
   void reportResult(FileError::ErrorCode errorCode,
-                    const String* result,
-                    const String* charset) {
+                    const String* result = 0,
+                    const String* charset = 0) {
     if (!m_frontendProvider || !m_frontendProvider->frontend())
       return;
     m_frontendProvider->frontend()->fileContentReceived(
@@ -531,7 +534,7 @@ void FileContentRequest::start(ScriptExecutionContext* scriptExecutionContext) {
   FileSystemType type;
   String path;
   if (!DOMFileSystemBase::crackFileSystemURL(m_url, type, path)) {
-    reportResult(FileError::SYNTAX_ERR, 0, 0);
+    reportResult(FileError::SYNTAX_ERR);
     return;
   }
 
@@ -550,12 +553,12 @@ void FileContentRequest::start(ScriptExecutionContext* scriptExecutionContext) {
 
 bool FileContentRequest::didGetEntry(Entry* entry) {
   if (entry->isDirectory()) {
-    reportResult(FileError::TYPE_MISMATCH_ERR, 0, 0);
+    reportResult(FileError::TYPE_MISMATCH_ERR);
     return true;
   }
 
   if (!entry->filesystem()->scriptExecutionContext()) {
-    reportResult(FileError::ABORT_ERR, 0, 0);
+    reportResult(FileError::ABORT_ERR);
     return true;
   }
 
@@ -601,7 +604,8 @@ void FileContentRequest::didRead() {
   m_charset = decoder->encoding().domName();
   reportResult(static_cast<FileError::ErrorCode>(0), &result, &m_charset);
 }
-}
+
+}  // anonymous namespace
 
 // static
 PassOwnPtr<InspectorFileSystemAgent> InspectorFileSystemAgent::create(
