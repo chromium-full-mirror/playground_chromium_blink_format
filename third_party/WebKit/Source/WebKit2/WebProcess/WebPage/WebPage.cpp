@@ -1258,8 +1258,13 @@ PassRefPtr<WebImage> WebPage::scaledSnapshotWithOptions(
   if (options & SnapshotOptionsExcludeSelectionHighlighting)
     shouldPaintSelection = FrameView::ExcludeSelection;
 
+  FrameView::CoordinateSpaceForSnapshot coordinateSpace =
+      FrameView::DocumentCoordinates;
+  if (options & SnapshotOptionsInViewCoordinates)
+    coordinateSpace = FrameView::ViewCoordinates;
+
   frameView->paintContentsForSnapshot(graphicsContext.get(), rect,
-                                      shouldPaintSelection);
+                                      shouldPaintSelection, coordinateSpace);
 
   return snapshot.release();
 }

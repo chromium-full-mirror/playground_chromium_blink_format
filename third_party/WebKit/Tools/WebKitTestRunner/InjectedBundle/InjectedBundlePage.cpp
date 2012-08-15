@@ -1056,10 +1056,11 @@ void InjectedBundlePage::dump() {
   if (InjectedBundle::shared().shouldDumpPixels() &&
       InjectedBundle::shared().layoutTestController()->shouldDumpPixels()) {
     InjectedBundle::shared().setPixelResult(
-        adoptWK(WKBundlePageCreateSnapshotInViewCoordinates(
+        adoptWK(WKBundlePageCreateSnapshotWithOptions(
                     m_page, WKBundleFrameGetVisibleContentBounds(
                                 WKBundlePageGetMainFrame(m_page)),
-                    kWKImageOptionsShareable))
+                    kWKSnapshotOptionsShareable |
+                        kWKSnapshotOptionsInViewCoordinates))
             .get());
     if (WKBundlePageIsTrackingRepaints(m_page))
       InjectedBundle::shared().setRepaintRects(

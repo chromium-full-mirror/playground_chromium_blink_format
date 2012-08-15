@@ -3220,7 +3220,8 @@ void FrameView::setNodeToDraw(Node* node) {
 void FrameView::paintContentsForSnapshot(
     GraphicsContext* context,
     const IntRect& imageRect,
-    SelectionInSnaphot shouldPaintSelection) {
+    SelectionInSnaphot shouldPaintSelection,
+    CoordinateSpaceForSnapshot coordinateSpace) {
   updateLayoutAndStyleIfNeededRecursive();
 
   // Cache paint behavior and set a new behavior appropriate for snapshots.
@@ -3240,7 +3241,14 @@ void FrameView::paintContentsForSnapshot(
     }
   }
 
-  paintContents(context, imageRect);
+  if (coordinateSpace == DocumentCoordinates)
+    paintContents(context, imageRect);
+  else {
+    // A snapshot in ViewCoordinates will include a scrollbar, and the snapshot
+    // will contain
+    // whatever content the document is currently scrolled to.
+    paint(context, imageRect);
+  }
 
   // Restore selection.
   if (shouldPaintSelection == ExcludeSelection) {

@@ -289,8 +289,10 @@ WKImageRef WKBundlePageCreateSnapshotWithOptions(WKBundlePageRef pageRef,
 WKImageRef WKBundlePageCreateSnapshotInViewCoordinates(WKBundlePageRef pageRef,
                                                        WKRect rect,
                                                        WKImageOptions options) {
+  SnapshotOptions snapshotOptions = snapshotOptionsFromImageOptions(options);
+  snapshotOptions |= SnapshotOptionsInViewCoordinates;
   RefPtr<WebImage> webImage = toImpl(pageRef)->scaledSnapshotWithOptions(
-      toIntRect(rect), 1, snapshotOptionsFromImageOptions(options));
+      toIntRect(rect), 1, snapshotOptions);
   return toAPI(webImage.release().leakRef());
 }
 
