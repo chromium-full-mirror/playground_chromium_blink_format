@@ -31,8 +31,11 @@ class HTMLMeterElement;
 
 class RenderMeter : public RenderBlock {
  public:
-  RenderMeter(HTMLMeterElement*);
+  RenderMeter(HTMLElement*);
   virtual ~RenderMeter();
+
+  HTMLMeterElement* meterElement() const;
+  virtual void updateFromElement();
 
  private:
   virtual void computeLogicalWidth();
@@ -41,7 +44,6 @@ class RenderMeter : public RenderBlock {
   virtual const char* renderName() const { return "RenderMeter"; }
   virtual bool isMeter() const { return true; }
   virtual bool requiresForcedStyleRecalcPropagation() const { return true; }
-  virtual void updateFromElement();
 
   double valueRatio() const;
 };
