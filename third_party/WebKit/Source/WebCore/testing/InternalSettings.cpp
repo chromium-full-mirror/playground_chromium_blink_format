@@ -111,7 +111,8 @@ InternalSettings::Backup::Backup(Page* page, Settings* settings)
       m_originalDialogElementEnabled(
           RuntimeEnabledFeatures::dialogElementEnabled())
 #endif
-{
+      ,
+      m_canStartMedia(page->canStartMedia()) {
 }
 
 void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
@@ -148,6 +149,7 @@ void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
   RuntimeEnabledFeatures::setDialogElementEnabled(
       m_originalDialogElementEnabled);
 #endif
+  page->setCanStartMedia(m_canStartMedia);
 }
 
 InternalSettings* InternalSettings::from(Page* page) {
@@ -454,6 +456,11 @@ void InternalSettings::setCSSVariablesEnabled(bool enabled, ExceptionCode& ec) {
 bool InternalSettings::cssVariablesEnabled(ExceptionCode& ec) {
   InternalSettingsGuardForSettingsReturn(false);
   return settings()->cssVariablesEnabled();
+}
+
+void InternalSettings::setCanStartMedia(bool enabled, ExceptionCode& ec) {
+  InternalSettingsGuardForSettings();
+  m_page->setCanStartMedia(enabled);
 }
 
 void InternalSettings::setMediaPlaybackRequiresUserGesture(bool enabled,
