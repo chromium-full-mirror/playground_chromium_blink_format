@@ -736,7 +736,7 @@ JSValue JSDOMWindow::addEventListener(ExecState* exec) {
       ustringToAtomicString(exec->argument(0).toString(exec)->value(exec)),
       JSEventListener::create(asObject(listener), this, false,
                               currentWorld(exec)),
-      exec->argument(2).toBoolean());
+      exec->argument(2).toBoolean(exec));
   return jsUndefined();
 }
 
@@ -754,7 +754,7 @@ JSValue JSDOMWindow::removeEventListener(ExecState* exec) {
       JSEventListener::create(asObject(listener), this, false,
                               currentWorld(exec))
           .get(),
-      exec->argument(2).toBoolean());
+      exec->argument(2).toBoolean(exec));
   return jsUndefined();
 }
 

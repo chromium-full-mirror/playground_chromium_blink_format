@@ -633,7 +633,7 @@ static JSC::JSValue dataFunctionMatrix(DataFunctionMatrixToCall f,
   if (exec->hadException())
     return jsUndefined();
 
-  bool transpose = exec->argument(1).toBoolean();
+  bool transpose = exec->argument(1).toBoolean(exec);
   if (exec->hadException())
     return jsUndefined();
 

@@ -67,9 +67,9 @@ JSValue JSDirectoryEntry::getFile(ExecState* exec) {
     JSObject* object = exec->argument(1).getObject();
     flags = WebKitFlags::create();
     JSValue jsCreate = object->get(exec, Identifier(exec, "create"));
-    flags->setCreate(jsCreate.toBoolean());
+    flags->setCreate(jsCreate.toBoolean(exec));
     JSValue jsExclusive = object->get(exec, Identifier(exec, "exclusive"));
-    flags->setExclusive(jsExclusive.toBoolean());
+    flags->setExclusive(jsExclusive.toBoolean(exec));
   }
   if (exec->hadException())
     return jsUndefined();
@@ -120,9 +120,9 @@ JSValue JSDirectoryEntry::getDirectory(ExecState* exec) {
     JSObject* object = exec->argument(1).getObject();
     flags = WebKitFlags::create();
     JSValue jsCreate = object->get(exec, Identifier(exec, "create"));
-    flags->setCreate(jsCreate.toBoolean());
+    flags->setCreate(jsCreate.toBoolean(exec));
     JSValue jsExclusive = object->get(exec, Identifier(exec, "exclusive"));
-    flags->setExclusive(jsExclusive.toBoolean());
+    flags->setExclusive(jsExclusive.toBoolean(exec));
   }
   if (exec->hadException())
     return jsUndefined();

@@ -42,6 +42,7 @@ class DebuggerCallFrame {
   DebuggerCallFrame(CallFrame* callFrame, JSValue exception)
       : m_callFrame(callFrame), m_exception(exception) {}
 
+  CallFrame* callFrame() const { return m_callFrame; }
   JSGlobalObject* dynamicGlobalObject() const {
     return m_callFrame->dynamicGlobalObject();
   }

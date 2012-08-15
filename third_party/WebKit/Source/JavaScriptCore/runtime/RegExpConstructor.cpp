@@ -280,10 +280,10 @@ void setRegExpConstructorInput(ExecState* exec,
   asRegExpConstructor(baseObject)->setInput(exec, value.toString(exec));
 }
 
-void setRegExpConstructorMultiline(ExecState*,
+void setRegExpConstructorMultiline(ExecState* exec,
                                    JSObject* baseObject,
                                    JSValue value) {
-  asRegExpConstructor(baseObject)->setMultiline(value.toBoolean());
+  asRegExpConstructor(baseObject)->setMultiline(value.toBoolean(exec));
 }
 
 // ECMA 15.10.4
