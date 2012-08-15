@@ -103,6 +103,10 @@ class NinePieceImage {
   NinePieceImage(const NinePieceImage& other) { *this = other; }
 
   void operator=(const NinePieceImage& other) {
+    if (!other.m_data) {
+      m_data.clear();
+      return;
+    }
     const NinePieceImageData& otherData = other.data();
     m_data = adoptPtr(new NinePieceImageData(
         otherData.m_image, otherData.m_imageSlices, otherData.m_fill,
