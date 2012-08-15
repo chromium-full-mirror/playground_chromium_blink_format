@@ -54,8 +54,6 @@ class WebIDBCallbacks {
   virtual void onSuccess(const WebDOMStringList&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
-  // FIXME: Remove this no-op method when callers are updated.
-  virtual void onSuccess(WebIDBCursor*) {}
   virtual void onSuccess(WebIDBCursor*,
                          const WebIDBKey& key,
                          const WebIDBKey& primaryKey,
@@ -73,8 +71,6 @@ class WebIDBCallbacks {
                          const WebIDBKeyPath&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
-  // FIXME: Remove this no-op method when callers are updated.
-  virtual void onSuccessWithContinuation() {}
   virtual void onSuccess(const WebIDBKey& key,
                          const WebIDBKey& primaryKey,
                          const WebSerializedScriptValue&) {
