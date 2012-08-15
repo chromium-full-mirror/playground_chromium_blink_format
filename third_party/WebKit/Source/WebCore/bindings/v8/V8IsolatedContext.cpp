@@ -72,7 +72,7 @@ static void setInjectedScriptContextDebugId(
 V8IsolatedContext::V8IsolatedContext(V8Proxy* proxy,
                                      int extensionGroup,
                                      int worldId)
-    : m_world(IsolatedWorld::create(worldId)), m_frame(proxy->frame()) {
+    : m_world(DOMWrapperWorld::create(worldId)), m_frame(proxy->frame()) {
   v8::HandleScope scope;
   v8::Handle<v8::Context> mainWorldContext = proxy->windowShell()->context();
   if (mainWorldContext.IsEmpty())
@@ -81,8 +81,8 @@ V8IsolatedContext::V8IsolatedContext(V8Proxy* proxy,
   // FIXME: We should be creating a new V8DOMWindowShell here instead of riping
   // out the context.
   m_context = SharedPersistent<v8::Context>::create(
-      proxy->windowShell()->createNewContext(v8::Handle<v8::Object>(),
-                                             extensionGroup, m_world->id()));
+      proxy->windowShell()->createNewContext(
+          v8::Handle<v8::Object>(), extensionGroup, m_world->worldId()));
   if (m_context->get().IsEmpty())
     return;
 
@@ -112,13 +112,13 @@ V8IsolatedContext::V8IsolatedContext(V8Proxy* proxy,
   m_context->get()->UseDefaultSecurityToken();
 
   m_frame->loader()->client()->didCreateScriptContext(context(), extensionGroup,
-                                                      m_world->id());
+                                                      m_world->worldId());
 }
 
 void V8IsolatedContext::destroy() {
   m_perContextData.clear();
   m_frame->loader()->client()->willReleaseScriptContext(context(),
-                                                        m_world->id());
+                                                        m_world->worldId());
   m_context->get().MakeWeak(this, &contextWeakReferenceCallback);
   m_frame = 0;
 }
