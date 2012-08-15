@@ -45,11 +45,15 @@ class RenderBox : public RenderBoxModelObject {
   RenderBox(Node*);
   virtual ~RenderBox();
 
+  // hasAutoZIndex only returns true if the element is positioned or a flex-item
+  // since
+  // position:static elements that are not flex-items get their z-index coerced
+  // to auto.
   virtual bool requiresLayer() const OVERRIDE {
     return isRoot() || isOutOfFlowPositioned() || isRelPositioned() ||
            isTransparent() || hasOverflowClip() || hasTransform() ||
            hasHiddenBackface() || hasMask() || hasReflection() || hasFilter() ||
-           style()->specifiesColumns();
+           style()->specifiesColumns() || !style()->hasAutoZIndex();
   }
 
   // Use this with caution! No type checking is done!
