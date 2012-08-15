@@ -223,7 +223,8 @@ class InspectorInstrumentation {
   static void didReceiveResourceResponse(const InspectorInstrumentationCookie&,
                                          unsigned long identifier,
                                          DocumentLoader*,
-                                         const ResourceResponse&);
+                                         const ResourceResponse&,
+                                         ResourceLoader*);
   static void continueAfterXFrameOptionsDenied(Frame*,
                                                DocumentLoader*,
                                                unsigned long identifier,
@@ -601,7 +602,8 @@ class InspectorInstrumentation {
       const InspectorInstrumentationCookie&,
       unsigned long identifier,
       DocumentLoader*,
-      const ResourceResponse&);
+      const ResourceResponse&,
+      ResourceLoader*);
   static void didReceiveResourceResponseButCanceledImpl(
       Frame*,
       DocumentLoader*,
@@ -1566,11 +1568,13 @@ inline void InspectorInstrumentation::didReceiveResourceResponse(
     const InspectorInstrumentationCookie& cookie,
     unsigned long identifier,
     DocumentLoader* loader,
-    const ResourceResponse& response) {
+    const ResourceResponse& response,
+    ResourceLoader* resourceLoader) {
 #if ENABLE(INSPECTOR)
   // Call this unconditionally so that we're able to log to console with no
   // front-end attached.
-  didReceiveResourceResponseImpl(cookie, identifier, loader, response);
+  didReceiveResourceResponseImpl(cookie, identifier, loader, response,
+                                 resourceLoader);
 #endif
 }
 

@@ -834,7 +834,8 @@ void InspectorInstrumentation::didReceiveResourceResponseImpl(
     const InspectorInstrumentationCookie& cookie,
     unsigned long identifier,
     DocumentLoader* loader,
-    const ResourceResponse& response) {
+    const ResourceResponse& response,
+    ResourceLoader* resourceLoader) {
   if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie))
     timelineAgent->didReceiveResourceResponse();
   if (!loader)
@@ -844,7 +845,8 @@ void InspectorInstrumentation::didReceiveResourceResponseImpl(
     return;
   if (InspectorResourceAgent* resourceAgent =
           instrumentingAgents->inspectorResourceAgent())
-    resourceAgent->didReceiveResponse(identifier, loader, response);
+    resourceAgent->didReceiveResponse(identifier, loader, response,
+                                      resourceLoader);
   if (InspectorConsoleAgent* consoleAgent =
           instrumentingAgents->inspectorConsoleAgent())
     consoleAgent->didReceiveResponse(
@@ -861,7 +863,7 @@ void InspectorInstrumentation::didReceiveResourceResponseButCanceledImpl(
       InspectorInstrumentation::willReceiveResourceResponse(frame, identifier,
                                                             r);
   InspectorInstrumentation::didReceiveResourceResponse(cookie, identifier,
-                                                       loader, r);
+                                                       loader, r, 0);
 }
 
 void InspectorInstrumentation::continueAfterXFrameOptionsDeniedImpl(

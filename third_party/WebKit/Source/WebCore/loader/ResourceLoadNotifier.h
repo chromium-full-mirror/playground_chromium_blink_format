@@ -75,7 +75,8 @@ class ResourceLoadNotifier {
                                const ResourceResponse& redirectResponse);
   void dispatchDidReceiveResponse(DocumentLoader*,
                                   unsigned long identifier,
-                                  const ResourceResponse&);
+                                  const ResourceResponse&,
+                                  ResourceLoader* = 0);
   void dispatchDidReceiveData(DocumentLoader*,
                               unsigned long identifier,
                               const char* data,

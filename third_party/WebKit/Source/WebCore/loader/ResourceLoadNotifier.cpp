@@ -76,7 +76,8 @@ void ResourceLoadNotifier::didReceiveResponse(ResourceLoader* loader,
   if (Page* page = m_frame->page())
     page->progress()->incrementProgress(loader->identifier(), r);
 
-  dispatchDidReceiveResponse(loader->documentLoader(), loader->identifier(), r);
+  dispatchDidReceiveResponse(loader->documentLoader(), loader->identifier(), r,
+                             loader);
 }
 
 void ResourceLoadNotifier::didReceiveData(ResourceLoader* loader,
@@ -146,14 +147,15 @@ void ResourceLoadNotifier::dispatchWillSendRequest(
 void ResourceLoadNotifier::dispatchDidReceiveResponse(
     DocumentLoader* loader,
     unsigned long identifier,
-    const ResourceResponse& r) {
+    const ResourceResponse& r,
+    ResourceLoader* resourceLoader) {
   InspectorInstrumentationCookie cookie =
       InspectorInstrumentation::willReceiveResourceResponse(m_frame, identifier,
                                                             r);
   m_frame->loader()->client()->dispatchDidReceiveResponse(loader, identifier,
                                                           r);
-  InspectorInstrumentation::didReceiveResourceResponse(cookie, identifier,
-                                                       loader, r);
+  InspectorInstrumentation::didReceiveResourceResponse(
+      cookie, identifier, loader, r, resourceLoader);
 }
 
 void ResourceLoadNotifier::dispatchDidReceiveData(DocumentLoader* loader,

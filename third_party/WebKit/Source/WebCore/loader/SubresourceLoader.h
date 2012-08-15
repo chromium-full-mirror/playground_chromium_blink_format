@@ -49,6 +49,8 @@ class SubresourceLoader : public ResourceLoader {
                                               const ResourceLoaderOptions&);
 
   void cancelIfNotFinishing();
+  virtual bool isSubresourceLoader();
+  CachedResource* cachedResource();
 
   virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 

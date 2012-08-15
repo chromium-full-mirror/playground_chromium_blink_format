@@ -62,6 +62,7 @@ class KURL;
 class NetworkResourcesData;
 class Page;
 class ResourceError;
+class ResourceLoader;
 class ResourceRequest;
 class ResourceResponse;
 class SharedBuffer;
@@ -104,7 +105,8 @@ class InspectorResourceAgent
   void markResourceAsCached(unsigned long identifier);
   void didReceiveResponse(unsigned long identifier,
                           DocumentLoader* laoder,
-                          const ResourceResponse&);
+                          const ResourceResponse&,
+                          ResourceLoader*);
   void didReceiveData(unsigned long identifier,
                       const char* data,
                       int dataLength,

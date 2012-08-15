@@ -585,7 +585,7 @@ void ApplicationCacheGroup::didReceiveResponse(
       InspectorInstrumentation::willReceiveResourceResponse(
           m_frame, m_currentResourceIdentifier, response);
   InspectorInstrumentation::didReceiveResourceResponse(
-      cookie, m_currentResourceIdentifier, loader, response);
+      cookie, m_currentResourceIdentifier, loader, response, 0);
 #endif
 
   if (handle == m_manifestHandle) {

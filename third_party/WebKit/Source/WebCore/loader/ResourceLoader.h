@@ -76,6 +76,7 @@ class ResourceLoader : public RefCounted<ResourceLoader>,
   virtual void addData(const char*, int, bool allAtOnce);
   virtual PassRefPtr<SharedBuffer> resourceData();
   void clearResourceData();
+  virtual bool isSubresourceLoader();
 
   virtual void willSendRequest(ResourceRequest&,
                                const ResourceResponse& redirectResponse);

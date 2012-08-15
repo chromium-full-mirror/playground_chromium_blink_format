@@ -303,7 +303,7 @@ void DocumentThreadableLoader::didReceiveResponse(
         InspectorInstrumentation::willReceiveResourceResponse(
             m_document->frame(), m_preflightRequestIdentifier, response);
     InspectorInstrumentation::didReceiveResourceResponse(
-        cookie, m_preflightRequestIdentifier, loader, response);
+        cookie, m_preflightRequestIdentifier, loader, response, 0);
   }
 #endif
 
