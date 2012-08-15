@@ -45,9 +45,6 @@ static bool canScrollRenderBox(RenderBox*);
 static RenderLayer* parentLayer(RenderLayer*);
 static Node* enclosingLayerNode(RenderLayer*);
 static bool isNonRenderViewFixedPositionedContainer(RenderLayer*);
-static void pushBackInRegionScrollable(std::vector<Platform::ScrollViewBase*>&,
-                                       InRegionScrollableArea*,
-                                       InRegionScrollerPrivate*);
 
 InRegionScroller::InRegionScroller(WebPagePrivate* webPagePrivate)
     : d(new InRegionScrollerPrivate(webPagePrivate)) {
@@ -91,6 +88,10 @@ WebCore::Node* InRegionScrollerPrivate::node() const {
 
 void InRegionScrollerPrivate::reset() {
   setNode(0);
+
+  for (size_t i = 0; i < m_activeInRegionScrollableAreas.size(); ++i)
+    delete m_activeInRegionScrollableAreas[i];
+  m_activeInRegionScrollableAreas.clear();
 }
 
 bool InRegionScrollerPrivate::hasNode() const {
@@ -147,11 +148,9 @@ bool InRegionScrollerPrivate::scrollBy(const Platform::IntSize& delta) {
   return scrollNodeRecursively(node(), delta);
 }
 
-std::vector<Platform::ScrollViewBase*>
-InRegionScrollerPrivate::inRegionScrollableAreasForPoint(
+void InRegionScrollerPrivate::calculateInRegionScrollableAreasForPoint(
     const WebCore::IntPoint& point) {
-  std::vector<Platform::ScrollViewBase*> validReturn;
-  std::vector<Platform::ScrollViewBase*> emptyReturn;
+  ASSERT(m_activeInRegionScrollableAreas.empty());
 
   HitTestResult result =
       m_webPage->m_mainFrame->eventHandler()->hitTestResultAtPoint(
@@ -159,7 +158,7 @@ InRegionScrollerPrivate::inRegionScrollableAreasForPoint(
           false /*allowShadowContent*/);
   Node* node = result.innerNonSharedNode();
   if (!node || !node->renderer())
-    return emptyReturn;
+    return;
 
   RenderLayer* layer = node->renderer()->enclosingLayer();
   do {
@@ -168,33 +167,35 @@ InRegionScrollerPrivate::inRegionScrollableAreasForPoint(
     if (renderer->isRenderView()) {
       if (RenderView* renderView = toRenderView(renderer)) {
         FrameView* view = renderView->frameView();
-        if (!view)
-          return emptyReturn;
+        if (!view) {
+          reset();
+          return;
+        }
 
         if (canScrollInnerFrame(view->frame())) {
           pushBackInRegionScrollable(
-              validReturn, new InRegionScrollableArea(m_webPage, layer), this);
+              new InRegionScrollableArea(m_webPage, layer));
           continue;
         }
       }
     } else if (canScrollRenderBox(layer->renderBox())) {
-      pushBackInRegionScrollable(
-          validReturn, new InRegionScrollableArea(m_webPage, layer), this);
+      pushBackInRegionScrollable(new InRegionScrollableArea(m_webPage, layer));
       continue;
     }
 
     // If we run into a fix positioned layer, set the last scrollable in-region
     // object
     // as not able to propagate scroll to its parent scrollable.
-    if (isNonRenderViewFixedPositionedContainer(layer) && validReturn.size()) {
-      Platform::ScrollViewBase* end = validReturn.back();
+    if (isNonRenderViewFixedPositionedContainer(layer) &&
+        m_activeInRegionScrollableAreas.size()) {
+      Platform::ScrollViewBase* end = m_activeInRegionScrollableAreas.back();
       end->setCanPropagateScrollingToEnclosingScrollable(false);
     }
 
   } while (layer = parentLayer(layer));
 
-  if (validReturn.empty())
-    return emptyReturn;
+  if (m_activeInRegionScrollableAreas.empty())
+    return;
 
   // Post-calculate the visible window rects in reverse hit test order so
   // we account for all and any clipping rects.
@@ -202,9 +203,9 @@ InRegionScrollerPrivate::inRegionScrollableAreasForPoint(
                                          m_webPage->transformedViewportSize());
 
   std::vector<Platform::ScrollViewBase*>::reverse_iterator rend =
-      validReturn.rend();
+      m_activeInRegionScrollableAreas.rend();
   for (std::vector<Platform::ScrollViewBase*>::reverse_iterator rit =
-           validReturn.rbegin();
+           m_activeInRegionScrollableAreas.rbegin();
        rit != rend; ++rit) {
     InRegionScrollableArea* curr = static_cast<InRegionScrollableArea*>(*rit);
     RenderLayer* layer = curr->layer();
@@ -238,8 +239,11 @@ InRegionScrollerPrivate::inRegionScrollableAreasForPoint(
       recursiveClippingRect = visibleWindowRect;
     }
   }
+}
 
-  return validReturn;
+const std::vector<Platform::ScrollViewBase*>&
+InRegionScrollerPrivate::activeInRegionScrollableAreas() const {
+  return m_activeInRegionScrollableAreas;
 }
 
 bool InRegionScrollerPrivate::setLayerScrollPosition(
@@ -457,19 +461,16 @@ static bool isNonRenderViewFixedPositionedContainer(RenderLayer* layer) {
   return o->isOutOfFlowPositioned() && o->style()->position() == FixedPosition;
 }
 
-static void pushBackInRegionScrollable(
-    std::vector<Platform::ScrollViewBase*>& vector,
-    InRegionScrollableArea* scrollableArea,
-    InRegionScrollerPrivate* scroller) {
-  ASSERT(scroller);
+void InRegionScrollerPrivate::pushBackInRegionScrollable(
+    InRegionScrollableArea* scrollableArea) {
   ASSERT(!scrollableArea->isNull());
 
   scrollableArea->setCanPropagateScrollingToEnclosingScrollable(
       !isNonRenderViewFixedPositionedContainer(scrollableArea->layer()));
-  vector.push_back(scrollableArea);
-  if (vector.size() == 1) {
+  m_activeInRegionScrollableAreas.push_back(scrollableArea);
+  if (m_activeInRegionScrollableAreas.size() == 1) {
     // FIXME: Use RenderLayer::renderBox()->node() instead?
-    scroller->setNode(enclosingLayerNode(scrollableArea->layer()));
+    setNode(enclosingLayerNode(scrollableArea->layer()));
   }
 }
 }

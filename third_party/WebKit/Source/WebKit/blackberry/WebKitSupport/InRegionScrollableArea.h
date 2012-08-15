@@ -24,6 +24,7 @@
 #include <interaction/ScrollViewBase.h>
 
 namespace WebCore {
+class LayerWebKitThread;
 class RenderLayer;
 }
 
@@ -36,6 +37,7 @@ class InRegionScrollableArea : public Platform::ScrollViewBase {
  public:
   InRegionScrollableArea();
   InRegionScrollableArea(WebPagePrivate*, WebCore::RenderLayer*);
+  virtual ~InRegionScrollableArea();
 
   void setVisibleWindowRect(const WebCore::IntRect&);
   Platform::IntRect visibleWindowRect() const;
@@ -45,6 +47,9 @@ class InRegionScrollableArea : public Platform::ScrollViewBase {
  private:
   WebPagePrivate* m_webPage;
   WebCore::RenderLayer* m_layer;
+
+  RefPtr<WebCore::LayerWebKitThread> m_cachedCompositedScrollableLayer;
+
   bool m_hasWindowVisibleRectCalculated;
 };
 }
