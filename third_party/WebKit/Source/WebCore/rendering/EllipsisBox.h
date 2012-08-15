@@ -49,9 +49,9 @@ class EllipsisBox : public InlineBox {
                   0,
                   0,
                   parent),
+        m_shouldPaintMarkupBox(markupBox),
         m_height(height),
         m_str(ellipsisStr),
-        m_markupBox(markupBox),
         m_selectionState(RenderObject::SelectionNone) {}
 
   virtual void paint(PaintInfo&,
@@ -70,6 +70,11 @@ class EllipsisBox : public InlineBox {
   IntRect selectionRect();
 
  private:
+  void paintMarkupBox(PaintInfo&,
+                      const LayoutPoint& paintOffset,
+                      LayoutUnit lineTop,
+                      LayoutUnit lineBottom,
+                      RenderStyle*);
   virtual int height() const { return m_height; }
   virtual RenderObject::SelectionState selectionState() {
     return m_selectionState;
@@ -79,9 +84,9 @@ class EllipsisBox : public InlineBox {
                       RenderStyle*,
                       const Font&);
 
+  bool m_shouldPaintMarkupBox;
   int m_height;
   AtomicString m_str;
-  InlineBox* m_markupBox;
   RenderObject::SelectionState m_selectionState;
 };
 

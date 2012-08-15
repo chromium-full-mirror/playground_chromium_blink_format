@@ -992,6 +992,7 @@ void RenderDeprecatedFlexibleBox::applyLineClamp(FlexBoxIterator& iterator,
     if (childDoesNotAffectWidthOrFlexing(child))
       continue;
 
+    child->clearOverrideSize();
     if (relayoutChildren ||
         (child->isReplaced() && (child->style()->width().isPercent() ||
                                  child->style()->height().isPercent())) ||
@@ -1038,7 +1039,6 @@ void RenderDeprecatedFlexibleBox::applyLineClamp(FlexBoxIterator& iterator,
     child->setOverrideLogicalContentHeight(newHeight -
                                            child->borderAndPaddingHeight());
     child->layoutIfNeeded();
-    child->clearOverrideSize();
 
     // FIXME: For now don't support RTL.
     if (style()->direction() != LTR)
@@ -1114,6 +1114,7 @@ void RenderDeprecatedFlexibleBox::clearLineClamp() {
     if (childDoesNotAffectWidthOrFlexing(child))
       continue;
 
+    child->clearOverrideSize();
     if ((child->isReplaced() && (child->style()->width().isPercent() ||
                                  child->style()->height().isPercent())) ||
         (child->style()->height().isAuto() && child->isBlockFlow())) {
