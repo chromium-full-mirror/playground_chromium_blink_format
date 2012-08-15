@@ -249,7 +249,7 @@ class IndexWriter {
                         int64_t objectStoreId,
                         int64_t indexId,
                         const IDBKey* indexKey,
-                        const IDBKey* primaryKey) {
+                        const IDBKey* primaryKey) const {
     if (!m_indexMetadata.unique)
       return true;
 
