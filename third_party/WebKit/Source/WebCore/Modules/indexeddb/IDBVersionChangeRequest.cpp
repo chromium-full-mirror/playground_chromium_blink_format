@@ -47,7 +47,11 @@ IDBVersionChangeRequest::IDBVersionChangeRequest(
     ScriptExecutionContext* context,
     PassRefPtr<IDBAny> source,
     const String& version)
-    : IDBRequest(context, source, 0), m_version(version) {}
+    : IDBRequest(context,
+                 source,
+                 IDBTransactionBackendInterface::NormalTask,
+                 0),
+      m_version(version) {}
 
 IDBVersionChangeRequest::~IDBVersionChangeRequest() {}
 

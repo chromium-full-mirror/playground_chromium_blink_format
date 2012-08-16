@@ -45,9 +45,11 @@ namespace WebCore {
 IDBCursorBackendImpl::IDBCursorBackendImpl(
     PassRefPtr<IDBBackingStore::Cursor> cursor,
     CursorType cursorType,
+    IDBTransactionBackendInterface::TaskType taskType,
     IDBTransactionBackendImpl* transaction,
     IDBObjectStoreBackendImpl* objectStore)
     : m_cursor(cursor),
+      m_taskType(taskType),
       m_cursorType(cursorType),
       m_transaction(transaction),
       m_objectStore(objectStore),
@@ -70,11 +72,11 @@ void IDBCursorBackendImpl::continueFunction(
     PassRefPtr<IDBCallbacks> prpCallbacks,
     ExceptionCode& ec) {
   IDB_TRACE("IDBCursorBackendImpl::continue");
-  RefPtr<IDBKey> key = prpKey;
 
   if (!m_transaction->scheduleTask(
+          m_taskType,
           createCallbackTask(&IDBCursorBackendImpl::continueFunctionInternal,
-                             this, key, prpCallbacks)))
+                             this, prpKey, prpCallbacks)))
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
@@ -145,6 +147,7 @@ void IDBCursorBackendImpl::prefetchContinue(
     ExceptionCode& ec) {
   IDB_TRACE("IDBCursorBackendImpl::prefetchContinue");
   if (!m_transaction->scheduleTask(
+          m_taskType,
           createCallbackTask(&IDBCursorBackendImpl::prefetchContinueInternal,
                              this, numberToFetch, prpCallbacks)))
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;

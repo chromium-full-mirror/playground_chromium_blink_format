@@ -26,6 +26,7 @@
 #ifndef IDBObjectStoreBackendImpl_h
 #define IDBObjectStoreBackendImpl_h
 
+#include "IDBBackingStore.h"
 #include "IDBDatabaseBackendImpl.h"
 #include "IDBKeyPath.h"
 #include "IDBMetadata.h"
@@ -65,6 +66,8 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   }
   virtual ~IDBObjectStoreBackendImpl();
 
+  typedef HashMap<String, RefPtr<IDBIndexBackendImpl>> IndexMap;
+
   static const int64_t InvalidId = 0;
   int64_t id() const {
     ASSERT(m_id != InvalidId);
@@ -100,15 +103,29 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
       bool multiEntry,
       IDBTransactionBackendInterface*,
       ExceptionCode&);
+  virtual void setIndexKeys(PassRefPtr<IDBKey> prpPrimaryKey,
+                            const Vector<String>&,
+                            const Vector<IndexKeys>&,
+                            IDBTransactionBackendInterface*);
+  virtual void setIndexesReady(const Vector<String>&,
+                               IDBTransactionBackendInterface*);
   virtual PassRefPtr<IDBIndexBackendInterface> index(const String& name,
                                                      ExceptionCode&);
   virtual void deleteIndex(const String& name,
                            IDBTransactionBackendInterface*,
                            ExceptionCode&);
 
+  // FIXME: Remove this version of openCursor when TaskType is plumbed through
+  // chromium.
   virtual void openCursor(PassRefPtr<IDBKeyRange> range,
                           unsigned short direction,
                           PassRefPtr<IDBCallbacks>,
+                          IDBTransactionBackendInterface*,
+                          ExceptionCode&);
+  virtual void openCursor(PassRefPtr<IDBKeyRange>,
+                          IDBCursor::Direction,
+                          PassRefPtr<IDBCallbacks>,
+                          IDBTransactionBackendInterface::TaskType,
                           IDBTransactionBackendInterface*,
                           ExceptionCode&);
   virtual void count(PassRefPtr<IDBKeyRange>,
@@ -121,10 +138,18 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                             int64_t objectStoreId,
                             PassRefPtr<IDBIndexBackendImpl>);
 
+  const IndexMap::iterator iterIndexesBegin() { return m_indexes.begin(); };
+  const IndexMap::iterator iterIndexesEnd() { return m_indexes.end(); };
+
   IDBObjectStoreMetadata metadata() const;
   const String& name() { return m_name; }
   const IDBKeyPath& keyPath() const { return m_keyPath; }
   const bool& autoIncrement() const { return m_autoIncrement; }
+
+  PassRefPtr<IDBBackingStore> backingStore() const {
+    return m_database->backingStore();
+  }
+  int64_t databaseId() const { return m_database->id(); }
 
  private:
   IDBObjectStoreBackendImpl(const IDBDatabaseBackendImpl*,
@@ -158,6 +183,10 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                              PassRefPtr<IDBObjectStoreBackendImpl>,
                              PassRefPtr<IDBKeyRange>,
                              PassRefPtr<IDBCallbacks>);
+  static void setIndexesReadyInternal(ScriptExecutionContext*,
+                                      PassRefPtr<IDBObjectStoreBackendImpl>,
+                                      PassOwnPtr<Vector<String>> popIndexNames,
+                                      PassRefPtr<IDBTransactionBackendImpl>);
   static void clearInternal(ScriptExecutionContext*,
                             PassRefPtr<IDBObjectStoreBackendImpl>,
                             PassRefPtr<IDBCallbacks>);
@@ -172,8 +201,9 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   static void openCursorInternal(ScriptExecutionContext*,
                                  PassRefPtr<IDBObjectStoreBackendImpl>,
                                  PassRefPtr<IDBKeyRange>,
-                                 unsigned short direction,
+                                 IDBCursor::Direction,
                                  PassRefPtr<IDBCallbacks>,
+                                 IDBTransactionBackendInterface::TaskType,
                                  PassRefPtr<IDBTransactionBackendImpl>);
   static void countInternal(ScriptExecutionContext*,
                             PassRefPtr<IDBObjectStoreBackendImpl>,
@@ -188,18 +218,12 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                             PassRefPtr<IDBObjectStoreBackendImpl>,
                             PassRefPtr<IDBIndexBackendImpl>);
 
-  PassRefPtr<IDBBackingStore> backingStore() const {
-    return m_database->backingStore();
-  }
-  int64_t databaseId() const { return m_database->id(); }
-
   const IDBDatabaseBackendImpl* m_database;
   int64_t m_id;
   String m_name;
   IDBKeyPath m_keyPath;
   bool m_autoIncrement;
 
-  typedef HashMap<String, RefPtr<IDBIndexBackendImpl>> IndexMap;
   IndexMap m_indexes;
 };
 

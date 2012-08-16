@@ -89,6 +89,30 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
                                     ExceptionCode& ec) {
     return openCursor(context, key, IDBCursor::directionNext(), ec);
   }
+  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext* context,
+                                    PassRefPtr<IDBKeyRange> range,
+                                    const String& direction,
+                                    ExceptionCode& ec) {
+    return openCursor(context, range, direction,
+                      IDBTransactionBackendInterface::NormalTask, ec);
+  }
+  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
+                                    PassRefPtr<IDBKeyRange>,
+                                    const String& direction,
+                                    IDBTransactionBackendInterface::TaskType,
+                                    ExceptionCode&);
+  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
+                                    PassRefPtr<IDBKey>,
+                                    const String& direction,
+                                    ExceptionCode&);
+  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
+                                    PassRefPtr<IDBKeyRange>,
+                                    unsigned short direction,
+                                    ExceptionCode&);
+  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
+                                    PassRefPtr<IDBKey>,
+                                    unsigned short direction,
+                                    ExceptionCode&);
 
   PassRefPtr<IDBRequest> get(ScriptExecutionContext*,
                              PassRefPtr<IDBKey>,
@@ -113,25 +137,30 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
   PassRefPtr<IDBRequest> clear(ScriptExecutionContext*, ExceptionCode&);
 
   // FIXME: Try to modify the code generator so this duplication is unneeded.
-  PassRefPtr<IDBIndex> createIndex(const String& name,
+  PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext*,
+                                   const String& name,
                                    const String& keyPath,
                                    const Dictionary&,
                                    ExceptionCode&);
-  PassRefPtr<IDBIndex> createIndex(const String& name,
+  PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext* context,
+                                   const String& name,
                                    const String& keyPath,
                                    ExceptionCode& ec) {
-    return createIndex(name, keyPath, Dictionary(), ec);
+    return createIndex(context, name, keyPath, Dictionary(), ec);
   }
-  PassRefPtr<IDBIndex> createIndex(const String& name,
+  PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext*,
+                                   const String& name,
                                    PassRefPtr<DOMStringList> keyPath,
                                    const Dictionary&,
                                    ExceptionCode&);
-  PassRefPtr<IDBIndex> createIndex(const String& name,
+  PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext* context,
+                                   const String& name,
                                    PassRefPtr<DOMStringList> keyPath,
                                    ExceptionCode& ec) {
-    return createIndex(name, keyPath, Dictionary(), ec);
+    return createIndex(context, name, keyPath, Dictionary(), ec);
   }
-  PassRefPtr<IDBIndex> createIndex(const String&,
+  PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext*,
+                                   const String&,
                                    const IDBKeyPath&,
                                    const Dictionary&,
                                    ExceptionCode&);
@@ -139,22 +168,6 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
   PassRefPtr<IDBIndex> index(const String& name, ExceptionCode&);
   void deleteIndex(const String& name, ExceptionCode&);
 
-  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
-                                    PassRefPtr<IDBKeyRange>,
-                                    const String& direction,
-                                    ExceptionCode&);
-  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
-                                    PassRefPtr<IDBKey>,
-                                    const String& direction,
-                                    ExceptionCode&);
-  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
-                                    PassRefPtr<IDBKeyRange>,
-                                    unsigned short direction,
-                                    ExceptionCode&);
-  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
-                                    PassRefPtr<IDBKey>,
-                                    unsigned short direction,
-                                    ExceptionCode&);
   PassRefPtr<IDBRequest> count(ScriptExecutionContext* context,
                                ExceptionCode& ec) {
     return count(context, static_cast<IDBKeyRange*>(0), ec);

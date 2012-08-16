@@ -51,8 +51,18 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
       CursorType cursorType,
       IDBTransactionBackendImpl* transaction,
       IDBObjectStoreBackendImpl* objectStore) {
-    return adoptRef(
-        new IDBCursorBackendImpl(cursor, cursorType, transaction, objectStore));
+    return adoptRef(new IDBCursorBackendImpl(
+        cursor, cursorType, IDBTransactionBackendInterface::NormalTask,
+        transaction, objectStore));
+  }
+  static PassRefPtr<IDBCursorBackendImpl> create(
+      PassRefPtr<IDBBackingStore::Cursor> cursor,
+      CursorType cursorType,
+      IDBTransactionBackendInterface::TaskType taskType,
+      IDBTransactionBackendImpl* transaction,
+      IDBObjectStoreBackendImpl* objectStore) {
+    return adoptRef(new IDBCursorBackendImpl(cursor, cursorType, taskType,
+                                             transaction, objectStore));
   }
   virtual ~IDBCursorBackendImpl();
 
@@ -80,6 +90,7 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
  private:
   IDBCursorBackendImpl(PassRefPtr<IDBBackingStore::Cursor>,
                        CursorType,
+                       IDBTransactionBackendInterface::TaskType,
                        IDBTransactionBackendImpl*,
                        IDBObjectStoreBackendImpl*);
 
@@ -98,6 +109,7 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
 
   RefPtr<IDBBackingStore::Cursor> m_cursor;
   RefPtr<IDBBackingStore::Cursor> m_savedCursor;
+  IDBTransactionBackendInterface::TaskType m_taskType;
   CursorType m_cursorType;
   RefPtr<IDBTransactionBackendImpl> m_transaction;
   RefPtr<IDBObjectStoreBackendImpl> m_objectStore;

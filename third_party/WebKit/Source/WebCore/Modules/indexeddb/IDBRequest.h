@@ -56,6 +56,10 @@ class IDBRequest : public IDBCallbacks,
   static PassRefPtr<IDBRequest> create(ScriptExecutionContext*,
                                        PassRefPtr<IDBAny> source,
                                        IDBTransaction*);
+  static PassRefPtr<IDBRequest> create(ScriptExecutionContext*,
+                                       PassRefPtr<IDBAny> source,
+                                       IDBTransactionBackendInterface::TaskType,
+                                       IDBTransaction*);
   virtual ~IDBRequest();
 
   PassRefPtr<IDBAny> result(ExceptionCode&) const;
@@ -120,9 +124,12 @@ class IDBRequest : public IDBCallbacks,
   using ThreadSafeRefCounted<IDBCallbacks>::ref;
   using ThreadSafeRefCounted<IDBCallbacks>::deref;
 
+  IDBTransactionBackendInterface::TaskType taskType() { return m_taskType; }
+
  protected:
   IDBRequest(ScriptExecutionContext*,
              PassRefPtr<IDBAny> source,
+             IDBTransactionBackendInterface::TaskType,
              IDBTransaction*);
   void enqueueEvent(PassRefPtr<Event>);
   bool shouldEnqueueEvent() const;
@@ -146,6 +153,7 @@ class IDBRequest : public IDBCallbacks,
                        PassRefPtr<SerializedScriptValue>);
 
   RefPtr<IDBAny> m_source;
+  const IDBTransactionBackendInterface::TaskType m_taskType;
   RefPtr<IDBTransaction> m_transaction;
 
   ReadyState m_readyState;
