@@ -404,8 +404,7 @@ void FrameLoader::stopLoading(UnloadEventPolicy unloadEventPolicy) {
         Node* currentFocusedNode = m_frame->document()->focusedNode();
         if (currentFocusedNode)
           currentFocusedNode->aboutToUnload();
-        if (m_frame->document()->domWindow() &&
-            m_pageDismissalEventBeingDispatched == NoDismissal) {
+        if (m_pageDismissalEventBeingDispatched == NoDismissal) {
           if (unloadEventPolicy == UnloadEventPolicyUnloadAndPageHide) {
             m_pageDismissalEventBeingDispatched = PageHideDismissal;
             m_frame->document()->domWindow()->dispatchEvent(
@@ -531,10 +530,9 @@ bool FrameLoader::didOpenURL() {
   // setJSStatusBarText
   // since it may cause clients to attempt to render the frame.
   if (!m_stateMachine.creatingInitialEmptyDocument()) {
-    if (DOMWindow* window = m_frame->document()->domWindow()) {
-      window->setStatus(String());
-      window->setDefaultStatus(String());
-    }
+    DOMWindow* window = m_frame->document()->domWindow();
+    window->setStatus(String());
+    window->setDefaultStatus(String());
   }
 
   started();
@@ -2137,10 +2135,9 @@ void FrameLoader::prepareForCachedPageRestore() {
 
   // Delete old status bar messages (if it _was_ activated on last URL).
   if (m_frame->script()->canExecuteScripts(NotAboutToExecuteScript)) {
-    if (DOMWindow* window = m_frame->document()->domWindow()) {
-      window->setStatus(String());
-      window->setDefaultStatus(String());
-    }
+    DOMWindow* window = m_frame->document()->domWindow();
+    window->setStatus(String());
+    window->setDefaultStatus(String());
   }
 }
 
