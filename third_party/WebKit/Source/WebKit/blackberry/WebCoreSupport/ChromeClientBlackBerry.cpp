@@ -93,9 +93,11 @@ void ChromeClientBlackBerry::addMessageToConsole(MessageSource,
                                                  unsigned int lineNumber,
                                                  const String& sourceID) {
 #if !defined(PUBLIC_BUILD) || !PUBLIC_BUILD
-  if (m_webPagePrivate->m_dumpRenderTree)
+  if (m_webPagePrivate->m_dumpRenderTree) {
     m_webPagePrivate->m_dumpRenderTree->addMessageToConsole(message, lineNumber,
                                                             sourceID);
+    return;
+  }
 #endif
 
   m_webPagePrivate->m_client->addMessageToConsole(
