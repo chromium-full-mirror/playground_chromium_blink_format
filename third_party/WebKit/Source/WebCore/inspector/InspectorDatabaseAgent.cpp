@@ -244,7 +244,7 @@ class TransactionSuccessCallback : public VoidCallback {
 
   virtual ~TransactionSuccessCallback() {}
 
-  virtual void handleEvent() {}
+  virtual bool handleEvent() { return false; }
 
  private:
   TransactionSuccessCallback() {}
