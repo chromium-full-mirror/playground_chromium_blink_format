@@ -118,9 +118,9 @@ bool JSDOMWindowBase::allowsAccessFrom(const JSGlobalObject* thisObject,
     return true;
 
   const SecurityOrigin* originSecurityOrigin =
-      originWindow->impl()->securityOrigin();
+      originWindow->impl()->document()->securityOrigin();
   const SecurityOrigin* targetSecurityOrigin =
-      targetWindow->impl()->securityOrigin();
+      targetWindow->impl()->document()->securityOrigin();
 
   if (originSecurityOrigin->canAccess(targetSecurityOrigin))
     return true;

@@ -73,9 +73,9 @@ ALWAYS_INLINE bool JSDOMWindowBase::allowsAccessFromPrivate(
     return true;
 
   const SecurityOrigin* originSecurityOrigin =
-      originWindow->impl()->securityOrigin();
+      originWindow->impl()->document()->securityOrigin();
   const SecurityOrigin* targetSecurityOrigin =
-      targetWindow->impl()->securityOrigin();
+      targetWindow->impl()->document()->securityOrigin();
 
   return originSecurityOrigin->canAccess(targetSecurityOrigin);
 }
