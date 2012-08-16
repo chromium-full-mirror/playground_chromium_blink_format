@@ -57,11 +57,9 @@ unsigned StyleSheetContents::estimatedSizeInBytes() const {
 
 StyleSheetContents::StyleSheetContents(StyleRuleImport* ownerRule,
                                        const String& originalURL,
-                                       const KURL& finalURL,
                                        const CSSParserContext& context)
     : m_ownerRule(ownerRule),
       m_originalURL(originalURL),
-      m_finalURL(finalURL),
       m_loadCompleted(false),
       m_isUserStyleSheet(ownerRule && ownerRule->parentStyleSheet() &&
                          ownerRule->parentStyleSheet()->isUserStyleSheet()),
@@ -76,7 +74,6 @@ StyleSheetContents::StyleSheetContents(const StyleSheetContents& o)
     : RefCounted<StyleSheetContents>(),
       m_ownerRule(0),
       m_originalURL(o.m_originalURL),
-      m_finalURL(o.m_finalURL),
       m_encodingFromCharsetRule(o.m_encodingFromCharsetRule),
       m_importRules(o.m_importRules.size()),
       m_childRules(o.m_childRules.size()),
@@ -293,7 +290,7 @@ void StyleSheetContents::parseAuthorStyleSheet(
   // XML, JSON, etc. etc.
   if (!hasValidMIMEType && !hasSyntacticallyValidCSSHeader()) {
     bool isCrossOriginCSS =
-        !securityOrigin || !securityOrigin->canRequest(finalURL());
+        !securityOrigin || !securityOrigin->canRequest(baseURL());
     if (isCrossOriginCSS) {
       clearRules();
       return;
@@ -311,7 +308,7 @@ void StyleSheetContents::parseAuthorStyleSheet(
     // There are two variants of KHTMLFixes.css. One is equal to
     // mediaWikiKHTMLFixesStyleSheet,
     // while the other lacks the second trailing newline.
-    if (finalURL().string().endsWith(slashKHTMLFixesDotCss) &&
+    if (baseURL().string().endsWith(slashKHTMLFixesDotCss) &&
         !sheetText.isNull() &&
         mediaWikiKHTMLFixesStyleSheet.startsWith(sheetText) &&
         sheetText.length() >= mediaWikiKHTMLFixesStyleSheet.length() - 1)
@@ -500,7 +497,6 @@ void StyleSheetContents::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
   info.addMember(m_originalURL);
-  info.addMember(m_finalURL);
   info.addMember(m_encodingFromCharsetRule);
   info.addVector(m_importRules);
   info.addInstrumentedVector(m_childRules);

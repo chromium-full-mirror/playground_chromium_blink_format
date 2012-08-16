@@ -45,21 +45,18 @@ class StyleSheetContents : public RefCounted<StyleSheetContents> {
  public:
   static PassRefPtr<StyleSheetContents> create(
       const CSSParserContext& context = CSSParserContext(CSSStrictMode)) {
-    return adoptRef(new StyleSheetContents(0, String(), KURL(), context));
+    return adoptRef(new StyleSheetContents(0, String(), context));
   }
   static PassRefPtr<StyleSheetContents> create(
       const String& originalURL,
-      const KURL& finalURL,
       const CSSParserContext& context) {
-    return adoptRef(new StyleSheetContents(0, originalURL, finalURL, context));
+    return adoptRef(new StyleSheetContents(0, originalURL, context));
   }
   static PassRefPtr<StyleSheetContents> create(
       StyleRuleImport* ownerRule,
       const String& originalURL,
-      const KURL& finalURL,
       const CSSParserContext& context) {
-    return adoptRef(
-        new StyleSheetContents(ownerRule, originalURL, finalURL, context));
+    return adoptRef(new StyleSheetContents(ownerRule, originalURL, context));
   }
 
   ~StyleSheetContents();
@@ -127,8 +124,6 @@ class StyleSheetContents : public RefCounted<StyleSheetContents> {
   // this style sheet. This property probably isn't useful for much except
   // the JavaScript binding (which needs to use this value for security).
   String originalURL() const { return m_originalURL; }
-
-  const KURL& finalURL() const { return m_finalURL; }
   const KURL& baseURL() const { return m_parserContext.baseURL; }
 
   unsigned ruleCount() const;
@@ -161,7 +156,6 @@ class StyleSheetContents : public RefCounted<StyleSheetContents> {
  private:
   StyleSheetContents(StyleRuleImport* ownerRule,
                      const String& originalURL,
-                     const KURL& baseURL,
                      const CSSParserContext&);
   StyleSheetContents(const StyleSheetContents&);
 
@@ -170,7 +164,6 @@ class StyleSheetContents : public RefCounted<StyleSheetContents> {
   StyleRuleImport* m_ownerRule;
 
   String m_originalURL;
-  KURL m_finalURL;
 
   String m_encodingFromCharsetRule;
   Vector<RefPtr<StyleRuleImport>> m_importRules;

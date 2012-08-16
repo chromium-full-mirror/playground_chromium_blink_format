@@ -341,7 +341,7 @@ void HTMLLinkElement::setCSSStyleSheet(
 #endif
 
   RefPtr<StyleSheetContents> styleSheet =
-      StyleSheetContents::create(href, baseURL, parserContext);
+      StyleSheetContents::create(href, parserContext);
 
   m_sheet = CSSStyleSheet::create(styleSheet, this);
   m_sheet->setMediaQueries(

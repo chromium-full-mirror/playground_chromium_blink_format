@@ -88,7 +88,7 @@ PassRefPtr<CSSStyleSheet> CSSStyleSheet::create(
 PassRefPtr<CSSStyleSheet> CSSStyleSheet::create(
     PassRefPtr<StyleSheetContents> sheet,
     Node* ownerNode) {
-  return adoptRef(new CSSStyleSheet(sheet, ownerNode));
+  return adoptRef(new CSSStyleSheet(sheet, ownerNode, false));
 }
 
 PassRefPtr<CSSStyleSheet> CSSStyleSheet::createInline(Node* ownerNode,
@@ -96,13 +96,14 @@ PassRefPtr<CSSStyleSheet> CSSStyleSheet::createInline(Node* ownerNode,
                                                       const String& encoding) {
   CSSParserContext parserContext(ownerNode->document(), baseURL, encoding);
   RefPtr<StyleSheetContents> sheet =
-      StyleSheetContents::create(baseURL.string(), baseURL, parserContext);
-  return adoptRef(new CSSStyleSheet(sheet.release(), ownerNode));
+      StyleSheetContents::create(baseURL.string(), parserContext);
+  return adoptRef(new CSSStyleSheet(sheet.release(), ownerNode, true));
 }
 
 CSSStyleSheet::CSSStyleSheet(PassRefPtr<StyleSheetContents> contents,
                              CSSImportRule* ownerRule)
     : m_contents(contents),
+      m_isInlineStylesheet(false),
       m_isDisabled(false),
       m_ownerNode(0),
       m_ownerRule(ownerRule) {
@@ -110,8 +111,10 @@ CSSStyleSheet::CSSStyleSheet(PassRefPtr<StyleSheetContents> contents,
 }
 
 CSSStyleSheet::CSSStyleSheet(PassRefPtr<StyleSheetContents> contents,
-                             Node* ownerNode)
+                             Node* ownerNode,
+                             bool isInlineStylesheet)
     : m_contents(contents),
+      m_isInlineStylesheet(isInlineStylesheet),
       m_isDisabled(false),
       m_ownerNode(ownerNode),
       m_ownerRule(0) {
@@ -227,11 +230,22 @@ CSSRule* CSSStyleSheet::item(unsigned index) {
   return cssRule.get();
 }
 
-PassRefPtr<CSSRuleList> CSSStyleSheet::rules() {
-  KURL url = m_contents->finalURL();
+bool CSSStyleSheet::canAccessRules() const {
+  if (m_isInlineStylesheet)
+    return true;
+  KURL baseURL = m_contents->baseURL();
+  if (baseURL.isEmpty())
+    return true;
   Document* document = ownerDocument();
-  if (!url.isEmpty() && document &&
-      !document->securityOrigin()->canRequest(url))
+  if (!document)
+    return true;
+  if (document->securityOrigin()->canRequest(baseURL))
+    return true;
+  return false;
+}
+
+PassRefPtr<CSSRuleList> CSSStyleSheet::rules() {
+  if (!canAccessRules())
     return 0;
   // IE behavior.
   RefPtr<StaticCSSRuleList> nonCharsetRules = StaticCSSRuleList::create();
@@ -313,10 +327,7 @@ int CSSStyleSheet::addRule(const String& selector,
 }
 
 PassRefPtr<CSSRuleList> CSSStyleSheet::cssRules() {
-  KURL url = m_contents->finalURL();
-  Document* document = ownerDocument();
-  if (!url.isEmpty() && document &&
-      !document->securityOrigin()->canRequest(url))
+  if (!canAccessRules())
     return 0;
   if (!m_ruleListCSSOMWrapper)
     m_ruleListCSSOMWrapper = adoptPtr(new StyleSheetCSSRuleList(this));

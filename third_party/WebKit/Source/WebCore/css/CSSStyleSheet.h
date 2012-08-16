@@ -118,12 +118,17 @@ class CSSStyleSheet : public StyleSheet {
 
  private:
   CSSStyleSheet(PassRefPtr<StyleSheetContents>, CSSImportRule* ownerRule);
-  CSSStyleSheet(PassRefPtr<StyleSheetContents>, Node* ownerNode);
+  CSSStyleSheet(PassRefPtr<StyleSheetContents>,
+                Node* ownerNode,
+                bool isInlineStylesheet);
 
   virtual bool isCSSStyleSheet() const { return true; }
   virtual String type() const { return "text/css"; }
 
+  bool canAccessRules() const;
+
   RefPtr<StyleSheetContents> m_contents;
+  bool m_isInlineStylesheet;
   bool m_isDisabled;
   String m_title;
   RefPtr<MediaQuerySet> m_mediaQueries;

@@ -221,7 +221,7 @@ void ProcessingInstruction::setCSSStyleSheet(const String& href,
   CSSParserContext parserContext(document(), baseURL, charset);
 
   RefPtr<StyleSheetContents> newSheet =
-      StyleSheetContents::create(href, baseURL, parserContext);
+      StyleSheetContents::create(href, parserContext);
 
   RefPtr<CSSStyleSheet> cssSheet = CSSStyleSheet::create(newSheet, this);
   cssSheet->setDisabled(m_alternate);
