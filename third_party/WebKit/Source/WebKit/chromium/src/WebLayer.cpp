@@ -324,10 +324,6 @@ void WebLayer::transferAnimationsTo(WebLayer* other) {
         m_private->releaseLayerAnimationController());
 }
 
-void WebLayer::setAlwaysReserveTextures(bool reserve) {
-  m_private->setAlwaysReserveTextures(reserve);
-}
-
 void WebLayer::setForceRenderSurface(bool forceRenderSurface) {
   m_private->setForceRenderSurface(forceRenderSurface);
 }

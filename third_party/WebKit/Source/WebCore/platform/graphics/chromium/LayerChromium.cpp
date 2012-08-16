@@ -80,7 +80,6 @@ LayerChromium::LayerChromium()
       m_useLCDText(false),
       m_preserves3D(false),
       m_useParentBackfaceVisibility(false),
-      m_alwaysReserveTextures(false),
       m_drawCheckerboardForMissingTiles(false),
       m_forceRenderSurface(false),
       m_replicaLayer(0),
