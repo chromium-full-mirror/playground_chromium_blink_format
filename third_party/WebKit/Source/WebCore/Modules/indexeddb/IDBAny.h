@@ -42,6 +42,7 @@ class IDBDatabase;
 class IDBFactory;
 class IDBIndex;
 class IDBKey;
+class IDBKeyPath;
 class IDBObjectStore;
 class IDBTransaction;
 class SerializedScriptValue;
@@ -55,6 +56,11 @@ class IDBAny : public RefCounted<IDBAny> {
   static PassRefPtr<IDBAny> create(T* idbObject) {
     RefPtr<IDBAny> any = IDBAny::createInvalid();
     any->set(idbObject);
+    return any.release();
+  }
+  static PassRefPtr<IDBAny> create(const IDBKeyPath& keyPath) {
+    RefPtr<IDBAny> any = IDBAny::createInvalid();
+    any->set(keyPath);
     return any.release();
   }
   template <typename T>
@@ -107,6 +113,7 @@ class IDBAny : public RefCounted<IDBAny> {
   void set(PassRefPtr<IDBObjectStore>);
   void set(PassRefPtr<IDBTransaction>);
   void set(PassRefPtr<SerializedScriptValue>);
+  void set(const IDBKeyPath&);
   void set(const String&);
 
  private:
