@@ -97,6 +97,11 @@ class TimelineRecordFactory {
 
   static PassRefPtr<InspectorObject> createPaintData(const LayoutRect&);
 
+  static PassRefPtr<InspectorObject> createDecodeImageData(
+      const String& imageType);
+
+  static PassRefPtr<InspectorObject> createResizeImageData(bool shouldCache);
+
   static PassRefPtr<InspectorObject> createParseHTMLData(
       unsigned int length,
       unsigned int startLine);
