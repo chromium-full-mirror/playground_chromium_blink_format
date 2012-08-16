@@ -60,6 +60,7 @@ class RenderBlock;
 class RenderFlowThread;
 class RenderGeometryMap;
 class RenderLayer;
+class RenderNamedFlowThread;
 class RenderTable;
 class RenderTheme;
 class TransformState;
@@ -220,6 +221,8 @@ class RenderObject : public CachedImageClient {
   // Function to return our enclosing flow thread if we are contained inside
   // one.
   RenderFlowThread* enclosingRenderFlowThread() const;
+
+  RenderNamedFlowThread* enclosingRenderNamedFlowThread() const;
 
   virtual bool isEmpty() const { return firstChild() == 0; }
 
@@ -1160,6 +1163,8 @@ class RenderObject : public CachedImageClient {
   }
 
   virtual bool canBeReplacedWithInlineRunIn() const;
+
+  virtual void insertedIntoTree();
 
  private:
   RenderStyle* firstLineStyleSlowCase() const;

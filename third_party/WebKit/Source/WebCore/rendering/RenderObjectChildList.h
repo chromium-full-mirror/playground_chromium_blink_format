@@ -54,11 +54,11 @@ class RenderObjectChildList {
                                 bool fullRemove = true);
   void appendChildNode(RenderObject* owner,
                        RenderObject*,
-                       bool fullAppend = true);
+                       bool notifyRenderer = true);
   void insertChildNode(RenderObject* owner,
                        RenderObject* child,
                        RenderObject* before,
-                       bool fullInsert = true);
+                       bool notifyRenderer = true);
 
   void updateBeforeAfterContent(RenderObject* owner,
                                 PseudoId type,
