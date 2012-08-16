@@ -1545,9 +1545,7 @@ RegisterID* BytecodeGenerator::emitResolveWithBase(
 #if ENABLE(JIT)
     m_codeBlock->addGlobalResolveInfo(instructions().size());
 #endif
-#if ENABLE(CLASSIC_INTERPRETER)
     m_codeBlock->addGlobalResolveInstruction(instructions().size());
-#endif
     ValueProfile* profile = emitProfiledOpcode(op_resolve_global);
     instructions().append(propDst->index());
     instructions().append(addConstant(property));
