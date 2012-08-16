@@ -100,6 +100,9 @@ class FormController {
   void restoreControlStateFor(HTMLFormControlElementWithState&);
   void restoreControlStateIn(HTMLFormElement&);
 
+  static Vector<String> getReferencedFilePaths(
+      const Vector<String>& stateVector);
+
  private:
   typedef ListHashSet<HTMLFormControlElementWithState*, 64>
       FormElementListHashSet;
@@ -111,6 +114,8 @@ class FormController {
       const FormElementListHashSet&);
   FormControlState takeStateForFormElement(
       const HTMLFormControlElementWithState&);
+  static void formStatesFromStateVector(const Vector<String>&,
+                                        SavedFormStateMap&);
 
   CheckedRadioButtons m_checkedRadioButtons;
   FormElementListHashSet m_formElementsWithState;

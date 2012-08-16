@@ -286,6 +286,8 @@ class Internals : public RefCounted<Internals>,
 
   PassRefPtr<MallocStatistics> mallocStatistics() const;
 
+  PassRefPtr<DOMStringList> getReferencedFilePaths() const;
+
  private:
   explicit Internals(Document*);
   Document* contextDocument() const;

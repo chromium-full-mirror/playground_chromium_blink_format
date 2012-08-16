@@ -47,6 +47,8 @@ class FileInputType : public BaseClickableWithKeyInputType,
                       private FileIconLoaderClient {
  public:
   static PassOwnPtr<InputType> create(HTMLInputElement*);
+  static Vector<FileChooserFileInfo> filesFromFormControlState(
+      const FormControlState&);
 
  private:
   FileInputType(HTMLInputElement*);
