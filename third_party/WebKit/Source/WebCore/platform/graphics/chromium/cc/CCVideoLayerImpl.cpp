@@ -372,7 +372,7 @@ bool CCVideoLayerImpl::copyPlaneData(CCResourceProvider* resourceProvider) {
         static_cast<const uint8_t*>(m_frame->data(softwarePlaneIndex));
     IntRect planeRect(IntPoint(), plane.size);
     resourceProvider->upload(plane.resourceId, softwarePlanePixels, planeRect,
-                             planeRect, planeRect);
+                             planeRect, IntSize());
   }
   return true;
 }

@@ -91,7 +91,7 @@ class TextureForUploadTest : public LayerTextureUpdater::Texture {
       : LayerTextureUpdater::Texture(adoptPtr<CCPrioritizedTexture>(0)) {}
   virtual void updateRect(CCResourceProvider*,
                           const IntRect& sourceRect,
-                          const IntRect& destRect) {}
+                          const IntSize& destOffset) {}
 };
 
 class CCTextureUpdateControllerTest : public Test {
@@ -190,7 +190,7 @@ class CCTextureUpdateControllerTest : public Test {
     m_totalUploadCountExpected += count;
 
     const IntRect rect(0, 0, 300, 150);
-    const TextureUploader::Parameters upload = {&m_texture, rect, rect};
+    const TextureUploader::Parameters upload = {&m_texture, rect, IntSize()};
     for (int i = 0; i < count; i++)
       m_queue->appendFullUpload(upload);
   }
@@ -200,7 +200,7 @@ class CCTextureUpdateControllerTest : public Test {
     m_totalUploadCountExpected += count;
 
     const IntRect rect(0, 0, 100, 100);
-    const TextureUploader::Parameters upload = {&m_texture, rect, rect};
+    const TextureUploader::Parameters upload = {&m_texture, rect, IntSize()};
     for (int i = 0; i < count; i++)
       m_queue->appendPartialUpload(upload);
   }

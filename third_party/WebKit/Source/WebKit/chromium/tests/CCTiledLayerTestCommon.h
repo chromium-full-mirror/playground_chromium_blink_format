@@ -55,7 +55,7 @@ class FakeLayerTextureUpdater : public WebCore::LayerTextureUpdater {
 
     virtual void updateRect(WebCore::CCResourceProvider*,
                             const WebCore::IntRect&,
-                            const WebCore::IntRect&) OVERRIDE;
+                            const WebCore::IntSize&) OVERRIDE;
     virtual void prepareRect(const WebCore::IntRect&,
                              WebCore::CCRenderingStats&) OVERRIDE;
 
@@ -200,7 +200,7 @@ class FakeTextureUploader : public WebCore::TextureUploader {
   virtual void uploadTexture(WebCore::CCResourceProvider* resourceProvider,
                              Parameters upload) {
     upload.texture->updateRect(resourceProvider, upload.sourceRect,
-                               upload.destRect);
+                               upload.destOffset);
   }
 };
 }

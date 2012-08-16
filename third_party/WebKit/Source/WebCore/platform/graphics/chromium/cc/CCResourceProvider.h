@@ -87,7 +87,7 @@ class CCResourceProvider {
               const uint8_t* image,
               const IntRect& imageRect,
               const IntRect& sourceRect,
-              const IntRect& destRect);
+              const IntSize& destOffset);
 
   // Flush all context operations, kicking uploads and ensuring ordering with
   // respect to other contexts.

@@ -109,7 +109,7 @@ void CCHeadsUpDisplayLayerImpl::willDraw(CCResourceProvider* resourceProvider) {
   ASSERT(bitmap->config() == SkBitmap::kARGB_8888_Config);
   resourceProvider->upload(m_hudTexture->id(),
                            static_cast<const uint8_t*>(bitmap->getPixels()),
-                           layerRect, layerRect, layerRect);
+                           layerRect, layerRect, IntSize());
 }
 
 void CCHeadsUpDisplayLayerImpl::appendQuads(

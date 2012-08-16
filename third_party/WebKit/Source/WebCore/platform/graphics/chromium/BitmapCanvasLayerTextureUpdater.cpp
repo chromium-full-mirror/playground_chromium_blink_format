@@ -45,9 +45,9 @@ BitmapCanvasLayerTextureUpdater::Texture::~Texture() {}
 void BitmapCanvasLayerTextureUpdater::Texture::updateRect(
     CCResourceProvider* resourceProvider,
     const IntRect& sourceRect,
-    const IntRect& destRect) {
+    const IntSize& destOffset) {
   textureUpdater()->updateTextureRect(resourceProvider, texture(), sourceRect,
-                                      destRect);
+                                      destOffset);
 }
 
 PassRefPtr<BitmapCanvasLayerTextureUpdater>
@@ -98,13 +98,13 @@ void BitmapCanvasLayerTextureUpdater::updateTextureRect(
     CCResourceProvider* resourceProvider,
     CCPrioritizedTexture* texture,
     const IntRect& sourceRect,
-    const IntRect& destRect) {
+    const IntSize& destOffset) {
   const SkBitmap& bitmap = m_canvas->getDevice()->accessBitmap(false);
   bitmap.lockPixels();
 
   texture->upload(resourceProvider,
                   static_cast<const uint8_t*>(bitmap.getPixels()),
-                  contentRect(), sourceRect, destRect);
+                  contentRect(), sourceRect, destOffset);
   bitmap.unlockPixels();
 }
 

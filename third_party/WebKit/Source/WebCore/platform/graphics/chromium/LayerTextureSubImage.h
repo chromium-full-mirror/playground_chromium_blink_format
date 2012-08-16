@@ -47,7 +47,7 @@ class LayerTextureSubImage {
   void upload(const uint8_t* image,
               const IntRect& imageRect,
               const IntRect& sourceRect,
-              const IntRect& destRect,
+              const IntSize& destOffset,
               GC3Denum format,
               WebKit::WebGraphicsContext3D*);
 
@@ -55,13 +55,13 @@ class LayerTextureSubImage {
   void uploadWithTexSubImage(const uint8_t* image,
                              const IntRect& imageRect,
                              const IntRect& sourceRect,
-                             const IntRect& destRect,
+                             const IntSize& destOffset,
                              GC3Denum format,
                              WebKit::WebGraphicsContext3D*);
   void uploadWithMapTexSubImage(const uint8_t* image,
                                 const IntRect& imageRect,
                                 const IntRect& sourceRect,
-                                const IntRect& destRect,
+                                const IntSize& destOffset,
                                 GC3Denum format,
                                 WebKit::WebGraphicsContext3D*);
 

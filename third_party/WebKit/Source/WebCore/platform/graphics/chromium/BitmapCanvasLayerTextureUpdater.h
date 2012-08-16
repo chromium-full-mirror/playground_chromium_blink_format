@@ -49,7 +49,7 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
 
     virtual void updateRect(CCResourceProvider*,
                             const IntRect& sourceRect,
-                            const IntRect& destRect) OVERRIDE;
+                            const IntSize& destOffset) OVERRIDE;
 
    private:
     BitmapCanvasLayerTextureUpdater* textureUpdater() {
@@ -76,7 +76,7 @@ class BitmapCanvasLayerTextureUpdater : public CanvasLayerTextureUpdater {
   void updateTextureRect(CCResourceProvider*,
                          CCPrioritizedTexture*,
                          const IntRect& sourceRect,
-                         const IntRect& destRect);
+                         const IntSize& destOffset);
 
   virtual void setOpaque(bool) OVERRIDE;
 

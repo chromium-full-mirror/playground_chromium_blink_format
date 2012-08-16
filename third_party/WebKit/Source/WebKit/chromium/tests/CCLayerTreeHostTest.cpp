@@ -2268,7 +2268,7 @@ class EvictionTrackingTexture : public LayerTextureUpdater::Texture {
 
   virtual void updateRect(CCResourceProvider* resourceProvider,
                           const IntRect&,
-                          const IntRect&) OVERRIDE {
+                          const IntSize&) OVERRIDE {
     ASSERT_TRUE(!texture()->haveBackingTexture() ||
                 resourceProvider->numResources() > 0);
     texture()->acquireBackingTexture(resourceProvider);
@@ -2358,7 +2358,7 @@ void EvictionTestLayer::update(CCTextureUpdateQueue& queue,
     return;
   IntRect fullRect(0, 0, 10, 10);
   TextureUploader::Parameters parameters = {m_texture.get(), fullRect,
-                                            fullRect};
+                                            IntSize()};
   queue.appendFullUpload(parameters);
 }
 

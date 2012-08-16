@@ -51,9 +51,9 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
 
     virtual void updateRect(CCResourceProvider* resourceProvider,
                             const IntRect& sourceRect,
-                            const IntRect& destRect) OVERRIDE {
+                            const IntSize& destOffset) OVERRIDE {
       textureUpdater()->updateTextureRect(resourceProvider, texture(),
-                                          sourceRect, destRect);
+                                          sourceRect, destOffset);
     }
 
    private:
@@ -83,21 +83,21 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
   void updateTextureRect(CCResourceProvider* resourceProvider,
                          CCPrioritizedTexture* texture,
                          const IntRect& sourceRect,
-                         const IntRect& destRect) {
+                         const IntSize& destOffset) {
     // Source rect should never go outside the image pixels, even if this
     // is requested because the texture extends outside the image.
     IntRect clippedSourceRect = sourceRect;
     IntRect imageRect = IntRect(0, 0, m_bitmap.width(), m_bitmap.height());
     clippedSourceRect.intersect(imageRect);
 
-    IntRect clippedDestRect = destRect;
-    clippedDestRect.move(clippedSourceRect.location() - sourceRect.location());
-    clippedDestRect.setSize(clippedSourceRect.size());
+    IntSize clippedDestOffset =
+        destOffset +
+        IntSize(clippedSourceRect.location() - sourceRect.location());
 
     SkAutoLockPixels lock(m_bitmap);
     texture->upload(resourceProvider,
                     static_cast<const uint8_t*>(m_bitmap.getPixels()),
-                    imageRect, clippedSourceRect, clippedDestRect);
+                    imageRect, clippedSourceRect, clippedDestOffset);
   }
 
   void setBitmap(const SkBitmap& bitmap) { m_bitmap = bitmap; }

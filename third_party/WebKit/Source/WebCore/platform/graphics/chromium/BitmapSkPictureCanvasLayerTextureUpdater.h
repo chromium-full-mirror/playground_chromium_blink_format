@@ -48,7 +48,7 @@ class BitmapSkPictureCanvasLayerTextureUpdater
                              CCRenderingStats&) OVERRIDE;
     virtual void updateRect(CCResourceProvider*,
                             const IntRect& sourceRect,
-                            const IntRect& destRect) OVERRIDE;
+                            const IntSize& destOffset) OVERRIDE;
 
    private:
     BitmapSkPictureCanvasLayerTextureUpdater* textureUpdater() {

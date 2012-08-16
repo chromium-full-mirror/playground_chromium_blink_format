@@ -107,13 +107,13 @@ void CCPrioritizedTexture::upload(CCResourceProvider* resourceProvider,
                                   const uint8_t* image,
                                   const IntRect& imageRect,
                                   const IntRect& sourceRect,
-                                  const IntRect& destRect) {
+                                  const IntSize& destOffset) {
   ASSERT(m_isAbovePriorityCutoff);
   if (m_isAbovePriorityCutoff)
     acquireBackingTexture(resourceProvider);
   ASSERT(m_backing);
   resourceProvider->upload(resourceId(), image, imageRect, sourceRect,
-                           destRect);
+                           destOffset);
 }
 
 void CCPrioritizedTexture::link(Backing* backing) {

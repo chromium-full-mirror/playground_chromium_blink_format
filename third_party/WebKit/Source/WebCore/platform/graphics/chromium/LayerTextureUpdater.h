@@ -54,7 +54,7 @@ class LayerTextureUpdater : public RefCounted<LayerTextureUpdater> {
                              CCRenderingStats&) {}
     virtual void updateRect(CCResourceProvider*,
                             const IntRect& sourceRect,
-                            const IntRect& destRect) = 0;
+                            const IntSize& destOffset) = 0;
 
    protected:
     explicit Texture(PassOwnPtr<CCPrioritizedTexture> texture)

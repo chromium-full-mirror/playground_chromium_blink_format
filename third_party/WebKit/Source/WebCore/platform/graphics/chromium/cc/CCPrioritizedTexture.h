@@ -97,7 +97,7 @@ class CCPrioritizedTexture {
               const uint8_t* image,
               const IntRect& imageRect,
               const IntRect& sourceRect,
-              const IntRect& destRect);
+              const IntSize& destOffset);
 
   CCResourceProvider::ResourceId resourceId() const;
 

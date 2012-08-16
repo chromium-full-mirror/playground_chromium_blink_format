@@ -54,7 +54,7 @@ class FrameBufferSkPictureCanvasLayerTextureUpdater
 
     virtual void updateRect(CCResourceProvider*,
                             const IntRect& sourceRect,
-                            const IntRect& destRect) OVERRIDE;
+                            const IntSize& destOffset) OVERRIDE;
 
    private:
     FrameBufferSkPictureCanvasLayerTextureUpdater* textureUpdater() {
@@ -77,7 +77,7 @@ class FrameBufferSkPictureCanvasLayerTextureUpdater
                          CCResourceProvider*,
                          CCPrioritizedTexture*,
                          const IntRect& sourceRect,
-                         const IntRect& destRect);
+                         const IntSize& destOffset);
 
  private:
   explicit FrameBufferSkPictureCanvasLayerTextureUpdater(

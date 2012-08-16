@@ -132,7 +132,7 @@ class UnthrottledTextureUploader : public TextureUploader {
   virtual void uploadTexture(CCResourceProvider* resourceProvider,
                              Parameters upload) OVERRIDE {
     upload.texture->updateRect(resourceProvider, upload.sourceRect,
-                               upload.destRect);
+                               upload.destOffset);
   }
 
  protected:

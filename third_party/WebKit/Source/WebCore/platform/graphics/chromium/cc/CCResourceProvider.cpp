@@ -174,7 +174,7 @@ void CCResourceProvider::upload(ResourceId id,
                                 const uint8_t* image,
                                 const IntRect& imageRect,
                                 const IntRect& sourceRect,
-                                const IntRect& destRect) {
+                                const IntSize& destOffset) {
   ASSERT(CCProxy::isImplThread());
   ASSERT(m_texSubImage.get());
   WebGraphicsContext3D* context3d = m_context->context3D();
@@ -187,7 +187,7 @@ void CCResourceProvider::upload(ResourceId id,
          !it->second.lockForReadCount && !it->second.external);
 
   context3d->bindTexture(GraphicsContext3D::TEXTURE_2D, it->second.glId);
-  m_texSubImage->upload(image, imageRect, sourceRect, destRect,
+  m_texSubImage->upload(image, imageRect, sourceRect, destOffset,
                         it->second.format, context3d);
 }
 
