@@ -202,9 +202,10 @@ void LayerTreeCoordinatorProxy::didChangeScrollPosition(
 
 void LayerTreeCoordinatorProxy::syncCanvas(uint32_t id,
                                            const IntSize& canvasSize,
-                                           uint32_t graphicsSurfaceToken) {
+                                           uint64_t graphicsSurfaceToken,
+                                           uint32_t frontBuffer) {
   dispatchUpdate(bind(&LayerTreeRenderer::syncCanvas, m_renderer.get(), id,
-                      canvasSize, graphicsSurfaceToken));
+                      canvasSize, graphicsSurfaceToken, frontBuffer));
 }
 
 void LayerTreeCoordinatorProxy::purgeBackingStores() {

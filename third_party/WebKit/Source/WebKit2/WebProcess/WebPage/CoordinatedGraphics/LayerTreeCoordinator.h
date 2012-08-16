@@ -106,7 +106,8 @@ class LayerTreeCoordinator : public LayerTreeHost,
 #endif
   virtual void syncCanvas(WebLayerID,
                           const WebCore::IntSize& canvasSize,
-                          uint32_t graphicsSurfaceToken) OVERRIDE;
+                          uint64_t graphicsSurfaceToken,
+                          uint32_t frontBuffer) OVERRIDE;
   virtual void attachLayer(WebCore::CoordinatedGraphicsLayer*);
   virtual void detachLayer(WebCore::CoordinatedGraphicsLayer*);
   virtual void syncFixedLayers();

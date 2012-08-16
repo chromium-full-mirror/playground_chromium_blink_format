@@ -196,7 +196,8 @@ void LayerTreeRenderer::didChangeScrollPosition(const IntPoint& position) {
 
 void LayerTreeRenderer::syncCanvas(WebLayerID id,
                                    const WebCore::IntSize& canvasSize,
-                                   uint32_t graphicsSurfaceToken) {
+                                   uint64_t graphicsSurfaceToken,
+                                   uint32_t frontBuffer) {
   if (canvasSize.isEmpty() || !m_textureMapper)
     return;
 
@@ -212,7 +213,8 @@ void LayerTreeRenderer::syncCanvas(WebLayerID id,
   } else
     canvasBackingStore = it->second;
 
-  canvasBackingStore->setGraphicsSurface(graphicsSurfaceToken, canvasSize);
+  canvasBackingStore->setGraphicsSurface(graphicsSurfaceToken, canvasSize,
+                                         frontBuffer);
   layer->setContentsToMedia(canvasBackingStore.get());
 #endif
 }
