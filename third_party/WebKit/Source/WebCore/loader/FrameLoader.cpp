@@ -336,6 +336,9 @@ void FrameLoader::submitForm(PassRefPtr<FormSubmission> submission) {
     return;
 
   if (protocolIsJavaScript(submission->action())) {
+    if (!m_frame->document()->contentSecurityPolicy()->allowFormAction(
+            KURL(submission->action())))
+      return;
     m_isExecutingJavaScriptFormAction = true;
     m_frame->script()->executeIfJavaScriptURL(
         submission->action(), DoNotReplaceDocumentIfJavaScriptURL);
@@ -1001,6 +1004,13 @@ bool FrameLoader::checkIfRunInsecureContent(SecurityOrigin* context,
     m_client->didRunInsecureContent(context, url);
 
   return allowed;
+}
+
+bool FrameLoader::checkIfFormActionAllowedByCSP(const KURL& url) const {
+  if (m_submittedFormURL.isEmpty())
+    return true;
+
+  return m_frame->document()->contentSecurityPolicy()->allowFormAction(url);
 }
 
 Frame* FrameLoader::opener() {
