@@ -297,9 +297,8 @@ PlatformMenuDescription ContextMenuClientImpl::getCustomMenuFromDefaultItems(
     if (selectedFrame->settings() &&
         selectedFrame->settings()->asynchronousSpellCheckingEnabled()) {
       VisibleSelection selection = selectedFrame->selection()->selection();
-      if (selection.isCaretOrRange()) {
-        if (selection.isCaret())
-          selection.expandUsingGranularity(WordGranularity);
+      if (selection.isCaret()) {
+        selection.expandUsingGranularity(WordGranularity);
         RefPtr<Range> range = selection.toNormalizedRange();
         Vector<DocumentMarker*> markers =
             selectedFrame->document()->markers()->markersInRange(
