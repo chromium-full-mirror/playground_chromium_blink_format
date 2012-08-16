@@ -40,6 +40,9 @@
 
 namespace WebCore {
 
+static const char* tooLargeSize = "Size is too large (or is negative).";
+static const char* outOfRangeLengthAndOffset = "Index is out of range.";
+
 // Copy the elements from the source array to the typed destination array.
 // Returns true if it succeeded, otherwise returns false.
 bool copyElements(v8::Handle<v8::Object> destArray,
@@ -102,13 +105,10 @@ v8::Handle<v8::Value> constructWebGLArrayWithArrayBufferArgument(
   }
   RefPtr<ArrayClass> array = ArrayClass::create(buf, offset, length);
   if (!array)
-    return setDOMException(INDEX_SIZE_ERR, args.GetIsolate());
+    return throwError(RangeError, tooLargeSize, args.GetIsolate());
 
   return wrapArrayBufferView(args, type, array, arrayType, hasIndexer);
 }
-
-static const char* notSmallEnoughSize =
-    "ArrayBufferView size is not a small enough positive integer.";
 
 // Template function used by the ArrayBufferView*Constructor callbacks.
 template <class ArrayClass, class JavaScriptWrapperArrayType, class ElementType>
@@ -168,7 +168,7 @@ v8::Handle<v8::Value> constructWebGLArray(const v8::Arguments& args,
     uint32_t length = source->length();
     RefPtr<ArrayClass> array = ArrayClass::createUninitialized(length);
     if (!array.get())
-      return throwError(RangeError, notSmallEnoughSize, args.GetIsolate());
+      return throwError(RangeError, tooLargeSize, args.GetIsolate());
 
     memcpy(array->baseAddress(), source->baseAddress(),
            length * sizeof(ElementType));
@@ -206,7 +206,7 @@ v8::Handle<v8::Value> constructWebGLArray(const v8::Arguments& args,
   }
 
   if (!array.get())
-    return throwError(RangeError, notSmallEnoughSize, args.GetIsolate());
+    return throwError(RangeError, tooLargeSize, args.GetIsolate());
 
   // Transform the holder into a wrapper object for the array.
   V8DOMWrapper::setDOMWrapper(args.Holder(), type, array.get());
@@ -232,7 +232,7 @@ v8::Handle<v8::Value> constructWebGLArray(const v8::Arguments& args,
 template <class CPlusPlusArrayType, class JavaScriptWrapperArrayType>
 v8::Handle<v8::Value> setWebGLArrayHelper(const v8::Arguments& args) {
   if (args.Length() < 1)
-    return setDOMException(SYNTAX_ERR, args.GetIsolate());
+    return throwNotEnoughArgumentsError(args.GetIsolate());
 
   CPlusPlusArrayType* impl =
       JavaScriptWrapperArrayType::toNative(args.Holder());
@@ -245,7 +245,8 @@ v8::Handle<v8::Value> setWebGLArrayHelper(const v8::Arguments& args) {
     if (args.Length() == 2)
       offset = toUInt32(args[1]);
     if (!impl->set(src, offset))
-      return setDOMException(INDEX_SIZE_ERR, args.GetIsolate());
+      return throwError(RangeError, outOfRangeLengthAndOffset,
+                        args.GetIsolate());
     return v8::Undefined();
   }
 
@@ -259,7 +260,8 @@ v8::Handle<v8::Value> setWebGLArrayHelper(const v8::Arguments& args) {
     if (offset > impl->length() || offset + length > impl->length() ||
         offset + length < offset) {
       // Out of range offset or overflow
-      return setDOMException(INDEX_SIZE_ERR, args.GetIsolate());
+      return throwError(RangeError, outOfRangeLengthAndOffset,
+                        args.GetIsolate());
     }
     bool copied =
         copyElements(args.Holder(), array, length, offset, args.GetIsolate());
@@ -270,7 +272,7 @@ v8::Handle<v8::Value> setWebGLArrayHelper(const v8::Arguments& args) {
     return v8::Undefined();
   }
 
-  return setDOMException(SYNTAX_ERR, args.GetIsolate());
+  return throwTypeError("Invalid argument", args.GetIsolate());
 }
 }
 
