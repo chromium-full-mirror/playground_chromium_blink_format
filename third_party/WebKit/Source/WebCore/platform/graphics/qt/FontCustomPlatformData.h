@@ -30,9 +30,7 @@
 #include <wtf/FastAllocBase.h>
 #include <wtf/Forward.h>
 #include <wtf/Noncopyable.h>
-#if HAVE(QRAWFONT)
 #include <QRawFont>
-#endif
 
 namespace WebCore {
 
@@ -45,14 +43,6 @@ struct FontCustomPlatformData {
 
  public:
   FontCustomPlatformData() {}
-  ~FontCustomPlatformData();
-
-#if !HAVE(QRAWFONT)
-  // for use with QFontDatabase::addApplicationFont/removeApplicationFont
-  int m_handle;
-#else
-  QRawFont m_rawFont;
-#endif
 
   FontPlatformData fontPlatformData(
       int size,
@@ -64,6 +54,8 @@ struct FontCustomPlatformData {
       FontRenderingMode = NormalRenderingMode);
 
   static bool supportsFormat(const String&);
+
+  QRawFont m_rawFont;
 };
 
 FontCustomPlatformData* createFontCustomPlatformData(SharedBuffer* buffer);

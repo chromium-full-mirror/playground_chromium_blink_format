@@ -37,9 +37,7 @@
 
 #include <QFont>
 #include <QFontDatabase>
-#if HAVE(QRAWFONT)
 #include <QTextLayout>
-#endif
 
 using namespace WTF;
 
@@ -47,7 +45,6 @@ namespace WebCore {
 
 void FontCache::platformInit() {}
 
-#if HAVE(QRAWFONT)
 static QRawFont rawFontForCharacters(const QString& string,
                                      const QRawFont& font) {
   QTextLayout layout(string);
@@ -64,13 +61,11 @@ static QRawFont rawFontForCharacters(const QString& string,
   const QGlyphRun& glyphs(glyphList.at(0));
   return glyphs.rawFont();
 }
-#endif  // HAVE(QRAWFONT)
 
 const SimpleFontData* FontCache::getFontDataForCharacters(
     const Font& font,
     const UChar* characters,
     int length) {
-#if HAVE(QRAWFONT)
   QString qstring =
       QString::fromRawData(reinterpret_cast<const QChar*>(characters), length);
   QRawFont computedFont = rawFontForCharacters(qstring, font.rawFont());
@@ -78,12 +73,6 @@ const SimpleFontData* FontCache::getFontDataForCharacters(
     return 0;
   FontPlatformData alternateFont(computedFont);
   return getCachedFontData(&alternateFont, DoNotRetain);
-#else
-  Q_UNUSED(font);
-  Q_UNUSED(characters);
-  Q_UNUSED(length);
-  return 0;
-#endif
 }
 
 SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {
