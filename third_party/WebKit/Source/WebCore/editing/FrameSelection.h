@@ -255,10 +255,10 @@ class FrameSelection : private CaretBase {
   void debugRenderer(RenderObject*, bool selected) const;
 
   void nodeWillBeRemoved(Node*);
-  void textWillBeReplaced(CharacterData*,
-                          unsigned offset,
-                          unsigned oldLength,
-                          unsigned newLength);
+  void textWasReplaced(CharacterData*,
+                       unsigned offset,
+                       unsigned oldLength,
+                       unsigned newLength);
 
   void setCaretVisible(bool caretIsVisible) {
     setCaretVisibility(caretIsVisible ? Visible : Hidden);

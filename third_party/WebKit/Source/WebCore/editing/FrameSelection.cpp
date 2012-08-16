@@ -465,6 +465,9 @@ static void updatePositionAfterAdoptingTextReplacement(Position& position,
   // (positionOffset > offset + oldLength) to avoid having a stale offset.
   if (positionOffset > offset + oldLength)
     position.moveToOffset(positionOffset - oldLength + newLength);
+
+  ASSERT(static_cast<unsigned>(position.offsetInContainerNode()) <=
+         node->length());
 }
 
 static inline bool nodeIsDetachedFromDocument(Node* node) {
@@ -474,10 +477,10 @@ static inline bool nodeIsDetachedFromDocument(Node* node) {
          !highest->isShadowRoot();
 }
 
-void FrameSelection::textWillBeReplaced(CharacterData* node,
-                                        unsigned offset,
-                                        unsigned oldLength,
-                                        unsigned newLength) {
+void FrameSelection::textWasReplaced(CharacterData* node,
+                                     unsigned offset,
+                                     unsigned oldLength,
+                                     unsigned newLength) {
   // The fragment check is a performance optimization. See
   // http://trac.webkit.org/changeset/30062.
   if (isNone() || !node || nodeIsDetachedFromDocument(node))
