@@ -252,6 +252,14 @@ void InspectorTimelineAgent::didPaint() {
   didCompleteCurrentRecord(TimelineRecordType::Paint);
 }
 
+void InspectorTimelineAgent::willDecodeImage(const String&) {}
+
+void InspectorTimelineAgent::didDecodeImage() {}
+
+void InspectorTimelineAgent::willResizeImage(bool) {}
+
+void InspectorTimelineAgent::didResizeImage() {}
+
 void InspectorTimelineAgent::willComposite() {
   pushCurrentRecord(InspectorObject::create(),
                     TimelineRecordType::CompositeLayers, false, 0);
@@ -524,9 +532,10 @@ void InspectorTimelineAgent::didCompleteCurrentRecord(const String& type) {
   // the middle of
   // an event.  Don't treat as an error.
   if (!m_recordStack.isEmpty()) {
-    if (m_orphanEventsEnabledStackMark == m_recordStack.size()) {
-      m_orphanEventsEnabledStackMark = 0;
-      InspectorInstrumentation::setTimelineAgentForOrphanEvents(0);
+    if (m_platformInstrumentationClientInstalledAtStackDepth ==
+        m_recordStack.size()) {
+      m_platformInstrumentationClientInstalledAtStackDepth = 0;
+      PlatformInstrumentation::setClient(0);
     }
 
     pushGCEventRecords();
@@ -554,7 +563,7 @@ InspectorTimelineAgent::InspectorTimelineAgent(
       m_timestampOffset(0),
       m_id(1),
       m_maxCallStackDepth(5),
-      m_orphanEventsEnabledStackMark(0),
+      m_platformInstrumentationClientInstalledAtStackDepth(0),
       m_inspectorType(type),
       m_client(client) {}
 
@@ -577,7 +586,7 @@ void InspectorTimelineAgent::pushCurrentRecord(PassRefPtr<InspectorObject> data,
                                                const String& type,
                                                bool captureCallStack,
                                                Frame* frame,
-                                               bool hasOrphanDetails) {
+                                               bool hasLowLevelDetails) {
   pushGCEventRecords();
   commitFrameRecord();
   RefPtr<InspectorObject> record = TimelineRecordFactory::createGenericRecord(
@@ -587,10 +596,11 @@ void InspectorTimelineAgent::pushCurrentRecord(PassRefPtr<InspectorObject> data,
     frameId = m_pageAgent->frameId(frame);
   m_recordStack.append(TimelineRecordEntry(
       record.release(), data, InspectorArray::create(), type, frameId));
-  if (hasOrphanDetails && !m_orphanEventsEnabledStackMark &&
-      !InspectorInstrumentation::timelineAgentForOrphanEvents()) {
-    m_orphanEventsEnabledStackMark = m_recordStack.size();
-    InspectorInstrumentation::setTimelineAgentForOrphanEvents(this);
+  if (hasLowLevelDetails &&
+      !m_platformInstrumentationClientInstalledAtStackDepth &&
+      !PlatformInstrumentation::hasClient()) {
+    m_platformInstrumentationClientInstalledAtStackDepth = m_recordStack.size();
+    PlatformInstrumentation::setClient(this);
   }
 }
 
@@ -604,6 +614,10 @@ void InspectorTimelineAgent::commitFrameRecord() {
 }
 
 void InspectorTimelineAgent::clearRecordStack() {
+  if (m_platformInstrumentationClientInstalledAtStackDepth) {
+    m_platformInstrumentationClientInstalledAtStackDepth = 0;
+    PlatformInstrumentation::setClient(0);
+  }
   m_pendingFrameRecord.clear();
   m_recordStack.clear();
   m_id++;
