@@ -908,6 +908,15 @@ void InputHandler::setElementFocused(Element* element) {
   VirtualKeyboardEnterKeyType enterKeyType =
       keyboardEnterKeyTypeAttribute(element);
 
+  if (enterKeyType == VKBEnterKeyNotSet && type != InputTypeTextArea) {
+    if (element->isFormControlElement()) {
+      const HTMLFormControlElement* formElement =
+          static_cast<const HTMLFormControlElement*>(element);
+      if (formElement->form() && formElement->form()->defaultButton())
+        enterKeyType = VKBEnterKeySubmit;
+    }
+  }
+
   FocusLog(LogLevelInfo,
            "InputHandler::setElementFocused, Type=%d, Style=%d, Keyboard "
            "Type=%d, Enter Key=%d",
