@@ -134,6 +134,8 @@ class PopupContainer : public FramelessScrollView {
   IntRect layoutAndCalculateWidgetRect(int targetControlHeight,
                                        const IntPoint& popupInitialCoordinate);
 
+  void fitToListBox();
+
   // Returns the ChromeClient of the page this popup is associated with.
   ChromeClientChromium* chromeClientChromium();
 
