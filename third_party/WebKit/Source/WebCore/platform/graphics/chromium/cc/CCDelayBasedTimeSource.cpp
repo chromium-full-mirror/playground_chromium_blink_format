@@ -94,7 +94,7 @@ void CCDelayBasedTimeSource::setActive(bool active) {
 
   m_state = STATE_ACTIVE;
 
-  double now = monotonicallyIncreasingTime();
+  double now = monotonicTimeNow();
   postNextTickTask(now);
 }
 
@@ -109,7 +109,7 @@ double CCDelayBasedTimeSource::nextTickTime() {
 void CCDelayBasedTimeSource::onTimerFired() {
   ASSERT(m_state != STATE_INACTIVE);
 
-  double now = monotonicallyIncreasingTime();
+  double now = monotonicTimeNow();
   m_lastTickTime = now;
 
   if (m_state == STATE_STARTING) {
@@ -162,8 +162,8 @@ void CCDelayBasedTimeSource::setTimebaseAndInterval(double timebase,
   }
 }
 
-double CCDelayBasedTimeSource::monotonicallyIncreasingTime() const {
-  return WTF::monotonicallyIncreasingTime();
+double CCDelayBasedTimeSource::monotonicTimeNow() const {
+  return monotonicallyIncreasingTime();
 }
 
 // This code tries to achieve an average tick rate as close to m_intervalMs as
