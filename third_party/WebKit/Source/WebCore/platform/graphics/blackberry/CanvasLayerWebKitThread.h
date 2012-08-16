@@ -42,6 +42,7 @@ class CanvasLayerWebKitThread : public EGLImageLayerWebKitThread {
 
  protected:
   virtual void updateTextureContentsIfNeeded();
+  virtual void deleteTextures();
 
  private:
   CanvasLayerWebKitThread(SkGpuDevice*);

@@ -31,7 +31,7 @@ WebGLLayerWebKitThread::WebGLLayerWebKitThread()
     : EGLImageLayerWebKitThread(WebGLLayer), m_webGLContext(0) {}
 
 WebGLLayerWebKitThread::~WebGLLayerWebKitThread() {
-  if (m_webGLContext->makeContextCurrent())
+  if (m_webGLContext && m_webGLContext->makeContextCurrent())
     deleteFrontBuffer();
 }
 
@@ -43,6 +43,11 @@ void WebGLLayerWebKitThread::updateTextureContentsIfNeeded() {
 
   updateFrontBuffer(m_webGLContext->getInternalFramebufferSize(),
                     m_webGLContext->platformTexture());
+}
+
+void WebGLLayerWebKitThread::deleteTextures() {
+  if (m_webGLContext && m_webGLContext->makeContextCurrent())
+    deleteFrontBuffer();
 }
 
 }  // namespace WebCore

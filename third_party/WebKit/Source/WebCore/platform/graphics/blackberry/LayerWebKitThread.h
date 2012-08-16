@@ -233,6 +233,8 @@ class LayerWebKitThread : public RefCounted<LayerWebKitThread>,
     setNeedsCommit();
   }
 
+  void releaseLayerResources();
+
  protected:
   LayerWebKitThread(LayerType, GraphicsLayerBlackBerry* owner);
 
@@ -249,6 +251,7 @@ class LayerWebKitThread : public RefCounted<LayerWebKitThread>,
   virtual void boundsChanged() {}
   virtual void updateTextureContentsIfNeeded();
   virtual void commitPendingTextureUploads();
+  virtual void deleteTextures() {}
 
  private:
   void updateLayerHierarchy();

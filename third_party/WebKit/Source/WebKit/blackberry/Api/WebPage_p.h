@@ -520,7 +520,8 @@ class WebPagePrivate : public PageClientBlackBerry,
   bool createCompositor();
   void destroyCompositor();
   void syncDestroyCompositorOnCompositingThread();
-  void destroyLayerResources();
+  void releaseLayerResources();
+  void releaseLayerResourcesCompositingThread();
   void suspendRootLayerCommit();
   void resumeRootLayerCommit();
   void blitVisibleContents();
