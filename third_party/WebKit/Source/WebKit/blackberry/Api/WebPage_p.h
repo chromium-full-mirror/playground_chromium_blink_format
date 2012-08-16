@@ -95,7 +95,7 @@ class WebPagePrivate : public PageClientBlackBerry,
                        ,
                        public Platform::GuardedPointerBase {
  public:
-  enum ViewMode { Mobile, Desktop, FixedDesktop };
+  enum ViewMode { Desktop, FixedDesktop };
   enum LoadState {
     None /* on instantiation of page */,
     Provisional,
