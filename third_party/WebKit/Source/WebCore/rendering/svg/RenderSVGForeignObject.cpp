@@ -211,9 +211,10 @@ bool RenderSVGForeignObject::nodeAtPoint(const HitTestRequest&,
 void RenderSVGForeignObject::mapLocalToContainer(
     RenderBoxModelObject* repaintContainer,
     TransformState& transformState,
-    MapLocalToContainerFlags,
+    MapLocalToContainerFlags mode,
     bool* wasFixed) const {
   SVGRenderSupport::mapLocalToContainer(this, repaintContainer, transformState,
+                                        mode & SnapOffsetForTransforms,
                                         wasFixed);
 }
 

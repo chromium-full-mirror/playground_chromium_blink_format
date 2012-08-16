@@ -84,6 +84,7 @@ class SVGRenderSupport {
   static void mapLocalToContainer(const RenderObject*,
                                   RenderBoxModelObject* repaintContainer,
                                   TransformState&,
+                                  bool snapOffsetForTransforms = true,
                                   bool* wasFixed = 0);
   static const RenderObject* pushMappingToContainer(
       const RenderObject*,

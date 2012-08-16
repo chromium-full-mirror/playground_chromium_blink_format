@@ -230,8 +230,9 @@ void RenderLayerBacking::updateLayerTransform(const RenderStyle* style) {
   // baked into it, and we don't want that.
   TransformationMatrix t;
   if (m_owningLayer->hasTransform()) {
-    style->applyTransform(t, toRenderBox(renderer())->borderBoxRect().size(),
-                          RenderStyle::ExcludeTransformOrigin);
+    style->applyTransform(
+        t, toRenderBox(renderer())->pixelSnappedBorderBoxRect().size(),
+        RenderStyle::ExcludeTransformOrigin);
     makeMatrixRenderable(t, compositor()->canRender3DTransforms());
   }
 
@@ -1332,8 +1333,8 @@ void RenderLayerBacking::paintIntoLayer(
 
   // FIXME: GraphicsLayers need a way to split for RenderRegions.
   m_owningLayer->paintLayerContents(rootLayer, context, paintDirtyRect,
-                                    paintBehavior, paintingRoot, 0, 0,
-                                    paintFlags);
+                                    LayoutSize(), paintBehavior, paintingRoot,
+                                    0, 0, paintFlags);
 
   if (m_owningLayer->containsDirtyOverlayScrollbars())
     m_owningLayer->paintOverlayScrollbars(context, paintDirtyRect,

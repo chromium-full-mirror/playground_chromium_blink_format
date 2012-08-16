@@ -2346,6 +2346,7 @@ void RenderObject::getTransformFromContainer(
 FloatQuad RenderObject::localToContainerQuad(
     const FloatQuad& localQuad,
     RenderBoxModelObject* repaintContainer,
+    bool snapOffsetForTransforms,
     bool fixed,
     bool* wasFixed) const {
   // Track the point at the center of the quad's bounding box. As
@@ -2357,6 +2358,8 @@ FloatQuad RenderObject::localToContainerQuad(
   MapLocalToContainerFlags mode = ApplyContainerFlip | UseTransforms;
   if (fixed)
     mode |= IsFixed;
+  if (snapOffsetForTransforms)
+    mode |= SnapOffsetForTransforms;
   mapLocalToContainer(repaintContainer, transformState, mode, wasFixed);
   transformState.flatten();
 
@@ -2366,6 +2369,7 @@ FloatQuad RenderObject::localToContainerQuad(
 FloatPoint RenderObject::localToContainerPoint(
     const FloatPoint& localPoint,
     RenderBoxModelObject* repaintContainer,
+    bool snapOffsetForTransforms,
     bool fixed,
     bool* wasFixed) const {
   TransformState transformState(TransformState::ApplyTransformDirection,
@@ -2373,6 +2377,8 @@ FloatPoint RenderObject::localToContainerPoint(
   MapLocalToContainerFlags mode = ApplyContainerFlip | UseTransforms;
   if (fixed)
     mode |= IsFixed;
+  if (snapOffsetForTransforms)
+    mode |= SnapOffsetForTransforms;
   mapLocalToContainer(repaintContainer, transformState, mode, wasFixed);
   transformState.flatten();
 

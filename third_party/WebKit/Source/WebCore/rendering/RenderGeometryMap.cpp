@@ -92,7 +92,8 @@ void RenderGeometryMap::mapToAbsolute(TransformState& transformState) const {
   // renderers.
   if (hasNonUniformStep()) {
     m_mapping.last().m_renderer->mapLocalToContainer(
-        0, transformState, UseTransforms | ApplyContainerFlip);
+        0, transformState,
+        UseTransforms | ApplyContainerFlip | SnapOffsetForTransforms);
     return;
   }
 

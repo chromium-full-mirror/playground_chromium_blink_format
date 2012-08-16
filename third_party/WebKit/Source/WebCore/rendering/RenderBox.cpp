@@ -1443,6 +1443,8 @@ void RenderBox::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
 
   LayoutSize containerOffset =
       offsetFromContainer(o, roundedLayoutPoint(transformState.mappedPoint()));
+  if (mode & SnapOffsetForTransforms)
+    containerOffset = roundedIntSize(containerOffset);
 
   bool preserve3D = mode & UseTransforms &&
                     (o->style()->preserves3D() || style()->preserves3D());
@@ -1717,7 +1719,7 @@ void RenderBox::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
       LayoutState* layoutState = v->layoutState();
 
       if (layer() && layer()->transform())
-        rect = layer()->transform()->mapRect(rect);
+        rect = layer()->transform()->mapRect(pixelSnappedIntRect(rect));
 
       if (styleToUse->position() == RelativePosition && layer())
         rect.move(layer()->relativePositionOffset());
@@ -1757,7 +1759,7 @@ void RenderBox::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
   // in the parent's coordinate space that encloses us.
   if (layer() && layer()->transform()) {
     fixed = position == FixedPosition;
-    rect = layer()->transform()->mapRect(rect);
+    rect = layer()->transform()->mapRect(pixelSnappedIntRect(rect));
     topLeft = rect.location();
     topLeft.move(locationOffset());
   } else if (position == FixedPosition)

@@ -60,9 +60,10 @@ void RenderSVGModelObject::computeFloatRectForRepaint(
 void RenderSVGModelObject::mapLocalToContainer(
     RenderBoxModelObject* repaintContainer,
     TransformState& transformState,
-    MapLocalToContainerFlags,
+    MapLocalToContainerFlags mode,
     bool* wasFixed) const {
   SVGRenderSupport::mapLocalToContainer(this, repaintContainer, transformState,
+                                        mode & SnapOffsetForTransforms,
                                         wasFixed);
 }
 
