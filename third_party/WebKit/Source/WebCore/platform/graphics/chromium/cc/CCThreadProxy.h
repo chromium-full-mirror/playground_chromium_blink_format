@@ -102,7 +102,8 @@ class CCThreadProxy : public CCProxy,
   scheduledActionDrawAndSwapIfPossible() OVERRIDE;
   virtual CCScheduledActionDrawAndSwapResult scheduledActionDrawAndSwapForced()
       OVERRIDE;
-  virtual void scheduledActionUpdateMoreResources() OVERRIDE;
+  virtual void scheduledActionUpdateMoreResources(
+      double monotonicTimeLimit) OVERRIDE;
   virtual void scheduledActionCommit() OVERRIDE;
   virtual void scheduledActionBeginContextRecreation() OVERRIDE;
   virtual void scheduledActionAcquireLayerTexturesForMainThread() OVERRIDE;

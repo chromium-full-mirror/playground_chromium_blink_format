@@ -30,7 +30,6 @@
 
 #include "cc/CCTimer.h"
 
-#include <wtf/CurrentTime.h>
 #include <wtf/Deque.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
@@ -71,6 +70,7 @@ class CCFrameRateController : public CCTimerClient {
   void didFinishFrame();
   void didAbortAllPendingFrames();
   void setMaxFramesPending(int);  // 0 for unlimited.
+  double nextTickTime();
 
   void setTimebaseAndInterval(double timebase, double intervalSeconds);
 

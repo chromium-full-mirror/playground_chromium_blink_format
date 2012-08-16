@@ -594,7 +594,7 @@ void CCThreadProxy::beginFrameCompleteOnImplThread(
 
   m_currentTextureUpdateControllerOnImplThread =
       CCTextureUpdateController::create(
-          queue, m_layerTreeHostImpl->resourceProvider(),
+          CCProxy::implThread(), queue, m_layerTreeHostImpl->resourceProvider(),
           m_layerTreeHostImpl->layerRenderer()->textureCopier(),
           m_layerTreeHostImpl->layerRenderer()->textureUploader());
   m_commitCompletionEventOnImplThread = completion;
@@ -624,10 +624,12 @@ bool CCThreadProxy::canDraw() {
   return m_layerTreeHostImpl->canDraw();
 }
 
-void CCThreadProxy::scheduledActionUpdateMoreResources() {
+void CCThreadProxy::scheduledActionUpdateMoreResources(
+    double monotonicTimeLimit) {
   TRACE_EVENT0("cc", "CCThreadProxy::scheduledActionUpdateMoreResources");
   ASSERT(m_currentTextureUpdateControllerOnImplThread);
-  m_currentTextureUpdateControllerOnImplThread->updateMoreTextures();
+  m_currentTextureUpdateControllerOnImplThread->updateMoreTextures(
+      monotonicTimeLimit);
 }
 
 void CCThreadProxy::scheduledActionCommit() {
