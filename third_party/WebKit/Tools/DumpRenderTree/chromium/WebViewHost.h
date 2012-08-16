@@ -360,6 +360,9 @@ class WebViewHost : public WebKit::WebViewClient,
                               long long size,
                               bool create,
                               WebKit::WebFileSystemCallbacks*);
+  virtual void deleteFileSystem(WebKit::WebFrame*,
+                                WebKit::WebFileSystem::Type,
+                                WebKit::WebFileSystemCallbacks*);
   virtual bool willCheckAndDispatchMessageEvent(
       WebKit::WebFrame* source,
       WebKit::WebSecurityOrigin target,
