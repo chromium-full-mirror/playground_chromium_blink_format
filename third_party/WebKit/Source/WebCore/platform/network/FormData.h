@@ -30,6 +30,7 @@ namespace WebCore {
 
 class Document;
 class FormDataList;
+class MemoryObjectInfo;
 class TextEncoding;
 
 class FormDataElement {
@@ -190,6 +191,8 @@ class FormData : public RefCounted<FormData> {
   void setContainsPasswordData(bool containsPasswordData) {
     m_containsPasswordData = containsPasswordData;
   }
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
   static EncodingType parseEncodingType(const String& type) {
     if (equalIgnoringCase(type, "text/plain"))

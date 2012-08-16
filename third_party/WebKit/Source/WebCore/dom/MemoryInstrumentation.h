@@ -172,6 +172,20 @@ class MemoryInstrumentation {
     }
   };
 
+  // FIXME: get rid of addObject(String)
+  void addInstrumentedObjectImpl(const String* const& string,
+                                 ObjectType objectType,
+                                 OwningType) {
+    addObject(*string, objectType);
+  }
+  void addInstrumentedObjectImpl(const StringImpl* const& string,
+                                 ObjectType objectType,
+                                 OwningType) {
+    addObject(string, objectType);
+  }
+  void addInstrumentedObjectImpl(const AtomicString* const&,
+                                 ObjectType,
+                                 OwningType);
   template <typename T>
   void addInstrumentedObjectImpl(const T* const&, ObjectType, OwningType);
   template <typename T>
