@@ -100,6 +100,7 @@ inline bool compile(CompileMode compileMode,
   validate(dfg);
   performPredictionPropagation(dfg);
   performFixup(dfg);
+  performStructureCheckHoisting(dfg);
   unsigned cnt = 1;
   for (;; ++cnt) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
@@ -116,10 +117,7 @@ inline bool compile(CompileMode compileMode,
     dfg.resetExitStates();
     performFixup(dfg);
   }
-  bool shouldRedoCFA = performStructureCheckHoisting(dfg);
   performCSE(dfg, FixpointConverged);
-  if (shouldRedoCFA)
-    performCFA(dfg);
 #if DFG_ENABLE(DEBUG_VERBOSE)
   dataLog("DFG optimization fixpoint converged in %u iterations.\n", cnt);
 #endif

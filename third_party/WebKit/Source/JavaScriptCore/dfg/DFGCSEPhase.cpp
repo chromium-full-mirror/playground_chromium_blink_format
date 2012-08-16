@@ -950,8 +950,7 @@ class CSEPhase : public Phase {
 
       case GetLocal: {
         VariableAccessData* variableAccessData = node.variableAccessData();
-        if (m_fixpointState == FixpointNotConverged &&
-            !variableAccessData->isCaptured())
+        if (!variableAccessData->isCaptured())
           break;
         NodeIndex relevantLocalOp;
         NodeIndex possibleReplacement = getLocalLoadElimination(

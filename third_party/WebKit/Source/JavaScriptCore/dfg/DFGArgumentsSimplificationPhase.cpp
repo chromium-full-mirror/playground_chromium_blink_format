@@ -315,6 +315,7 @@ class ArgumentsSimplificationPhase : public Phase {
             break;
 
           case CheckStructure:
+          case ForwardCheckStructure:
           case StructureTransitionWatchpoint:
             // We don't care about these because if we get uses of the relevant
             // variable then we can safely get rid of these, too. This of course
@@ -497,6 +498,7 @@ class ArgumentsSimplificationPhase : public Phase {
           }
 
           case CheckStructure:
+          case ForwardCheckStructure:
           case StructureTransitionWatchpoint: {
             // We can just get rid of this node, if it references a phantom
             // argument.
