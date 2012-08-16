@@ -266,7 +266,7 @@ bool DOMFileSystemBase::getParent(const EntryBase* entry,
 
 bool DOMFileSystemBase::getFile(const EntryBase* entry,
                                 const String& path,
-                                PassRefPtr<WebKitFlags> flags,
+                                const FileSystemFlags& flags,
                                 PassRefPtr<EntryCallback> successCallback,
                                 PassRefPtr<ErrorCallback> errorCallback) {
   String absolutePath;
@@ -275,9 +275,9 @@ bool DOMFileSystemBase::getFile(const EntryBase* entry,
 
   OwnPtr<EntryCallbacks> callbacks = EntryCallbacks::create(
       successCallback, errorCallback, this, absolutePath, false);
-  if (flags && flags->isCreate())
+  if (flags.create)
     m_asyncFileSystem->createFile(createFileSystemURL(absolutePath),
-                                  flags->isExclusive(), callbacks.release());
+                                  flags.exclusive, callbacks.release());
   else
     m_asyncFileSystem->fileExists(createFileSystemURL(absolutePath),
                                   callbacks.release());
@@ -286,7 +286,7 @@ bool DOMFileSystemBase::getFile(const EntryBase* entry,
 
 bool DOMFileSystemBase::getDirectory(const EntryBase* entry,
                                      const String& path,
-                                     PassRefPtr<WebKitFlags> flags,
+                                     const FileSystemFlags& flags,
                                      PassRefPtr<EntryCallback> successCallback,
                                      PassRefPtr<ErrorCallback> errorCallback) {
   String absolutePath;
@@ -295,10 +295,9 @@ bool DOMFileSystemBase::getDirectory(const EntryBase* entry,
 
   OwnPtr<EntryCallbacks> callbacks = EntryCallbacks::create(
       successCallback, errorCallback, this, absolutePath, true);
-  if (flags && flags->isCreate())
+  if (flags.create)
     m_asyncFileSystem->createDirectory(createFileSystemURL(absolutePath),
-                                       flags->isExclusive(),
-                                       callbacks.release());
+                                       flags.exclusive, callbacks.release());
   else
     m_asyncFileSystem->directoryExists(createFileSystemURL(absolutePath),
                                        callbacks.release());

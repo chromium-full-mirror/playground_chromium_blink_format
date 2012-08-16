@@ -34,8 +34,8 @@
 #if ENABLE(FILE_SYSTEM)
 
 #include "EntrySync.h"
+#include "FileSystemFlags.h"
 #include "PlatformString.h"
-#include "WebKitFlags.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 
@@ -55,10 +55,10 @@ class DirectoryEntrySync : public EntrySync {
 
   PassRefPtr<DirectoryReaderSync> createReader(ExceptionCode&);
   PassRefPtr<FileEntrySync> getFile(const String& path,
-                                    PassRefPtr<WebKitFlags>,
+                                    const Dictionary&,
                                     ExceptionCode&);
   PassRefPtr<DirectoryEntrySync> getDirectory(const String& path,
-                                              PassRefPtr<WebKitFlags>,
+                                              const Dictionary&,
                                               ExceptionCode&);
   void removeRecursively(ExceptionCode&);
 

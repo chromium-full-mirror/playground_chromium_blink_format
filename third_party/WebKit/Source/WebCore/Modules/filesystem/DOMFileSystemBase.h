@@ -34,10 +34,10 @@
 #if ENABLE(FILE_SYSTEM)
 
 #include "AsyncFileSystem.h"
+#include "FileSystemFlags.h"
 #include "FileSystemType.h"
 #include "KURL.h"
 #include "PlatformString.h"
-#include "WebKitFlags.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 
@@ -127,12 +127,12 @@ class DOMFileSystemBase : public RefCounted<DOMFileSystemBase> {
                  PassRefPtr<ErrorCallback>);
   bool getFile(const EntryBase*,
                const String& path,
-               PassRefPtr<WebKitFlags>,
+               const FileSystemFlags&,
                PassRefPtr<EntryCallback>,
                PassRefPtr<ErrorCallback>);
   bool getDirectory(const EntryBase*,
                     const String& path,
-                    PassRefPtr<WebKitFlags>,
+                    const FileSystemFlags&,
                     PassRefPtr<EntryCallback>,
                     PassRefPtr<ErrorCallback>);
   bool readDirectory(PassRefPtr<DirectoryReaderBase>,

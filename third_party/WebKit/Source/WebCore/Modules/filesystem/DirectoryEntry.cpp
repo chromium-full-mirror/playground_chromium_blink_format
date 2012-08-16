@@ -50,9 +50,10 @@ PassRefPtr<DirectoryReader> DirectoryEntry::createReader() {
 }
 
 void DirectoryEntry::getFile(const String& path,
-                             PassRefPtr<WebKitFlags> flags,
+                             const Dictionary& options,
                              PassRefPtr<EntryCallback> successCallback,
                              PassRefPtr<ErrorCallback> errorCallbackRef) {
+  FileSystemFlags flags(options);
   RefPtr<ErrorCallback> errorCallback(errorCallbackRef);
   if (!m_fileSystem->getFile(this, path, flags, successCallback, errorCallback))
     filesystem()->scheduleCallback(
@@ -61,9 +62,10 @@ void DirectoryEntry::getFile(const String& path,
 }
 
 void DirectoryEntry::getDirectory(const String& path,
-                                  PassRefPtr<WebKitFlags> flags,
+                                  const Dictionary& options,
                                   PassRefPtr<EntryCallback> successCallback,
                                   PassRefPtr<ErrorCallback> errorCallbackRef) {
+  FileSystemFlags flags(options);
   RefPtr<ErrorCallback> errorCallback(errorCallbackRef);
   if (!m_fileSystem->getDirectory(this, path, flags, successCallback,
                                   errorCallback))

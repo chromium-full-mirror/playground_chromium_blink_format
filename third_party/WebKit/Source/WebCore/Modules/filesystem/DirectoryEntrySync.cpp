@@ -50,11 +50,11 @@ PassRefPtr<DirectoryReaderSync> DirectoryEntrySync::createReader(
   return DirectoryReaderSync::create(m_fileSystem, m_fullPath);
 }
 
-PassRefPtr<FileEntrySync> DirectoryEntrySync::getFile(
-    const String& path,
-    PassRefPtr<WebKitFlags> flags,
-    ExceptionCode& ec) {
+PassRefPtr<FileEntrySync> DirectoryEntrySync::getFile(const String& path,
+                                                      const Dictionary& options,
+                                                      ExceptionCode& ec) {
   ec = 0;
+  FileSystemFlags flags(options);
   EntrySyncCallbackHelper helper(m_fileSystem->asyncFileSystem());
   if (!m_fileSystem->getFile(this, path, flags, helper.successCallback(),
                              helper.errorCallback())) {
@@ -66,9 +66,10 @@ PassRefPtr<FileEntrySync> DirectoryEntrySync::getFile(
 
 PassRefPtr<DirectoryEntrySync> DirectoryEntrySync::getDirectory(
     const String& path,
-    PassRefPtr<WebKitFlags> flags,
+    const Dictionary& options,
     ExceptionCode& ec) {
   ec = 0;
+  FileSystemFlags flags(options);
   EntrySyncCallbackHelper helper(m_fileSystem->asyncFileSystem());
   if (!m_fileSystem->getDirectory(this, path, flags, helper.successCallback(),
                                   helper.errorCallback())) {
