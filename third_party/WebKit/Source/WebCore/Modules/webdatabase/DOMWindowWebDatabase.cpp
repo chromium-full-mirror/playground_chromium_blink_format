@@ -53,7 +53,8 @@ PassRefPtr<Database> DOMWindowWebDatabase::openDatabase(
 
   RefPtr<Database> database = 0;
   if (AbstractDatabase::isAvailable() &&
-      window->document()->securityOrigin()->canAccessDatabase())
+      window->document()->securityOrigin()->canAccessDatabase(
+          window->document()->topDocument()->securityOrigin()))
     database =
         Database::openDatabase(window->document(), name, version, displayName,
                                estimatedSize, creationCallback, ec);
