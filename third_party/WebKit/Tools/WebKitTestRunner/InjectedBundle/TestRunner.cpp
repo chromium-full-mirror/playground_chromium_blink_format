@@ -24,11 +24,11 @@
  */
 
 #include "config.h"
-#include "LayoutTestController.h"
+#include "TestRunner.h"
 
 #include "InjectedBundle.h"
 #include "InjectedBundlePage.h"
-#include "JSLayoutTestController.h"
+#include "JSTestRunner.h"
 #include "PlatformWebView.h"
 #include "StringFunctions.h"
 #include "TestController.h"
@@ -58,13 +58,13 @@ namespace WTR {
 // This is lower than DumpRenderTree's timeout, to make it easier to work
 // through the failures
 // Eventually it should be changed to match.
-const double LayoutTestController::waitToDumpWatchdogTimerInterval = 6;
+const double TestRunner::waitToDumpWatchdogTimerInterval = 6;
 
-PassRefPtr<LayoutTestController> LayoutTestController::create() {
-  return adoptRef(new LayoutTestController);
+PassRefPtr<TestRunner> TestRunner::create() {
+  return adoptRef(new TestRunner);
 }
 
-LayoutTestController::LayoutTestController()
+TestRunner::TestRunner()
     : m_whatToDump(RenderTree),
       m_shouldDumpAllFrameScrollPositions(false),
       m_shouldDumpBackForwardListsForAllWindows(false),
@@ -92,20 +92,20 @@ LayoutTestController::LayoutTestController()
   platformInitialize();
 }
 
-LayoutTestController::~LayoutTestController() {}
+TestRunner::~TestRunner() {}
 
-JSClassRef LayoutTestController::wrapperClass() {
-  return JSLayoutTestController::layoutTestControllerClass();
+JSClassRef TestRunner::wrapperClass() {
+  return JSTestRunner::testRunnerClass();
 }
 
-void LayoutTestController::display() {
+void TestRunner::display() {
   WKBundlePageRef page = InjectedBundle::shared().page()->page();
   WKBundlePageForceRepaint(page);
   WKBundlePageSetTracksRepaints(page, true);
   WKBundlePageResetTrackedRepaints(page);
 }
 
-void LayoutTestController::dumpAsText(bool dumpPixels) {
+void TestRunner::dumpAsText(bool dumpPixels) {
   if (m_whatToDump < MainFrameText)
     m_whatToDump = MainFrameText;
   m_dumpPixels = dumpPixels;
@@ -113,24 +113,23 @@ void LayoutTestController::dumpAsText(bool dumpPixels) {
 
 // FIXME: Needs a full implementation see
 // https://bugs.webkit.org/show_bug.cgi?id=42546
-void LayoutTestController::setCustomPolicyDelegate(bool enabled,
-                                                   bool permissive) {
+void TestRunner::setCustomPolicyDelegate(bool enabled, bool permissive) {
   m_policyDelegateEnabled = enabled;
   m_policyDelegatePermissive = permissive;
 }
 
-void LayoutTestController::waitForPolicyDelegate() {
+void TestRunner::waitForPolicyDelegate() {
   setCustomPolicyDelegate(true);
   waitUntilDone();
 }
 
-void LayoutTestController::waitUntilDone() {
+void TestRunner::waitUntilDone() {
   m_waitToDump = true;
   if (InjectedBundle::shared().useWaitToDumpWatchdogTimer())
     initializeWaitToDumpWatchdogTimerIfNeeded();
 }
 
-void LayoutTestController::waitToDumpWatchdogTimerFired() {
+void TestRunner::waitToDumpWatchdogTimerFired() {
   invalidateWaitToDumpWatchdogTimer();
   const char* message = "FAIL: Timed out waiting for notifyDone to be called\n";
   InjectedBundle::shared().stringBuilder()->append(message);
@@ -138,7 +137,7 @@ void LayoutTestController::waitToDumpWatchdogTimerFired() {
   InjectedBundle::shared().done();
 }
 
-void LayoutTestController::notifyDone() {
+void TestRunner::notifyDone() {
   if (!InjectedBundle::shared().isTestRunning())
     return;
 
@@ -148,7 +147,7 @@ void LayoutTestController::notifyDone() {
   m_waitToDump = false;
 }
 
-unsigned LayoutTestController::numberOfActiveAnimations() const {
+unsigned TestRunner::numberOfActiveAnimations() const {
   // FIXME: Is it OK this works only for the main frame?
   // FIXME: If this is needed only for the main frame, then why is the function
   // on WKBundleFrame instead of WKBundlePage?
@@ -157,10 +156,9 @@ unsigned LayoutTestController::numberOfActiveAnimations() const {
   return WKBundleFrameGetNumberOfActiveAnimations(mainFrame);
 }
 
-bool LayoutTestController::pauseAnimationAtTimeOnElementWithId(
-    JSStringRef animationName,
-    double time,
-    JSStringRef elementId) {
+bool TestRunner::pauseAnimationAtTimeOnElementWithId(JSStringRef animationName,
+                                                     double time,
+                                                     JSStringRef elementId) {
   // FIXME: Is it OK this works only for the main frame?
   // FIXME: If this is needed only for the main frame, then why is the function
   // on WKBundleFrame instead of WKBundlePage?
@@ -170,10 +168,9 @@ bool LayoutTestController::pauseAnimationAtTimeOnElementWithId(
       mainFrame, toWK(animationName).get(), toWK(elementId).get(), time);
 }
 
-bool LayoutTestController::pauseTransitionAtTimeOnElementWithId(
-    JSStringRef propertyName,
-    double time,
-    JSStringRef elementId) {
+bool TestRunner::pauseTransitionAtTimeOnElementWithId(JSStringRef propertyName,
+                                                      double time,
+                                                      JSStringRef elementId) {
   // FIXME: Is it OK this works only for the main frame?
   // FIXME: If this is needed only for the main frame, then why is the function
   // on WKBundleFrame instead of WKBundlePage?
@@ -183,13 +180,13 @@ bool LayoutTestController::pauseTransitionAtTimeOnElementWithId(
       mainFrame, toWK(propertyName).get(), toWK(elementId).get(), time);
 }
 
-void LayoutTestController::suspendAnimations() {
+void TestRunner::suspendAnimations() {
   WKBundleFrameRef mainFrame =
       WKBundlePageGetMainFrame(InjectedBundle::shared().page()->page());
   WKBundleFrameSuspendAnimations(mainFrame);
 }
 
-JSRetainPtr<JSStringRef> LayoutTestController::layerTreeAsText() const {
+JSRetainPtr<JSStringRef> TestRunner::layerTreeAsText() const {
   WKBundleFrameRef mainFrame =
       WKBundlePageGetMainFrame(InjectedBundle::shared().page()->page());
   WKRetainPtr<WKStringRef> text(AdoptWK,
@@ -197,9 +194,9 @@ JSRetainPtr<JSStringRef> LayoutTestController::layerTreeAsText() const {
   return toJS(text);
 }
 
-void LayoutTestController::addUserScript(JSStringRef source,
-                                         bool runAtStart,
-                                         bool allFrames) {
+void TestRunner::addUserScript(JSStringRef source,
+                               bool runAtStart,
+                               bool allFrames) {
   WKRetainPtr<WKStringRef> sourceWK = toWK(source);
   WKRetainPtr<WKBundleScriptWorldRef> scriptWorld(
       AdoptWK, WKBundleScriptWorldCreateWorld());
@@ -211,8 +208,7 @@ void LayoutTestController::addUserScript(JSStringRef source,
       (allFrames ? kWKInjectInAllFrames : kWKInjectInTopFrameOnly));
 }
 
-void LayoutTestController::addUserStyleSheet(JSStringRef source,
-                                             bool allFrames) {
+void TestRunner::addUserStyleSheet(JSStringRef source, bool allFrames) {
   WKRetainPtr<WKStringRef> sourceWK = toWK(source);
   WKRetainPtr<WKBundleScriptWorldRef> scriptWorld(
       AdoptWK, WKBundleScriptWorldCreateWorld());
@@ -223,12 +219,11 @@ void LayoutTestController::addUserStyleSheet(JSStringRef source,
       (allFrames ? kWKInjectInAllFrames : kWKInjectInTopFrameOnly));
 }
 
-void LayoutTestController::keepWebHistory() {
+void TestRunner::keepWebHistory() {
   WKBundleSetShouldTrackVisitedLinks(InjectedBundle::shared().bundle(), true);
 }
 
-JSValueRef LayoutTestController::computedStyleIncludingVisitedInfo(
-    JSValueRef element) {
+JSValueRef TestRunner::computedStyleIncludingVisitedInfo(JSValueRef element) {
   // FIXME: Is it OK this works only for the main frame?
   WKBundleFrameRef mainFrame =
       WKBundlePageGetMainFrame(InjectedBundle::shared().page()->page());
@@ -242,8 +237,7 @@ JSValueRef LayoutTestController::computedStyleIncludingVisitedInfo(
   return value;
 }
 
-JSRetainPtr<JSStringRef> LayoutTestController::markerTextForListItem(
-    JSValueRef element) {
+JSRetainPtr<JSStringRef> TestRunner::markerTextForListItem(JSValueRef element) {
   WKBundleFrameRef mainFrame =
       WKBundlePageGetMainFrame(InjectedBundle::shared().page()->page());
   JSContextRef context = WKBundleFrameGetJavaScriptContext(mainFrame);
@@ -257,13 +251,13 @@ JSRetainPtr<JSStringRef> LayoutTestController::markerTextForListItem(
   return toJS(text);
 }
 
-void LayoutTestController::execCommand(JSStringRef name, JSStringRef argument) {
+void TestRunner::execCommand(JSStringRef name, JSStringRef argument) {
   WKBundlePageExecuteEditingCommand(InjectedBundle::shared().page()->page(),
                                     toWK(name).get(), toWK(argument).get());
 }
 
-bool LayoutTestController::findString(JSStringRef target,
-                                      JSValueRef optionsArrayAsValue) {
+bool TestRunner::findString(JSStringRef target,
+                            JSValueRef optionsArrayAsValue) {
   WKFindOptions options = 0;
 
   WKBundleFrameRef mainFrame =
@@ -307,34 +301,34 @@ bool LayoutTestController::findString(JSStringRef target,
                                 toWK(target).get(), options);
 }
 
-void LayoutTestController::clearAllDatabases() {
+void TestRunner::clearAllDatabases() {
   WKBundleClearAllDatabases(InjectedBundle::shared().bundle());
 }
 
-void LayoutTestController::setDatabaseQuota(uint64_t quota) {
+void TestRunner::setDatabaseQuota(uint64_t quota) {
   return WKBundleSetDatabaseQuota(InjectedBundle::shared().bundle(), quota);
 }
 
-void LayoutTestController::clearAllApplicationCaches() {
+void TestRunner::clearAllApplicationCaches() {
   WKBundleClearApplicationCache(InjectedBundle::shared().bundle());
 }
 
-void LayoutTestController::setAppCacheMaximumSize(uint64_t size) {
+void TestRunner::setAppCacheMaximumSize(uint64_t size) {
   WKBundleSetAppCacheMaximumSize(InjectedBundle::shared().bundle(), size);
 }
 
-bool LayoutTestController::isCommandEnabled(JSStringRef name) {
+bool TestRunner::isCommandEnabled(JSStringRef name) {
   return WKBundlePageIsEditingCommandEnabled(
       InjectedBundle::shared().page()->page(), toWK(name).get());
 }
 
-void LayoutTestController::setCanOpenWindows(bool) {
+void TestRunner::setCanOpenWindows(bool) {
   // It's not clear if or why any tests require opening windows be forbidden.
   // For now, just ignore this setting, and if we find later it's needed we can
   // add it.
 }
 
-void LayoutTestController::setXSSAuditorEnabled(bool enabled) {
+void TestRunner::setXSSAuditorEnabled(bool enabled) {
   WKRetainPtr<WKStringRef> key(
       AdoptWK, WKStringCreateWithUTF8CString("WebKitXSSAuditorEnabled"));
   WKBundleOverrideBoolPreferenceForTestRunner(
@@ -342,60 +336,60 @@ void LayoutTestController::setXSSAuditorEnabled(bool enabled) {
       key.get(), enabled);
 }
 
-void LayoutTestController::setAllowUniversalAccessFromFileURLs(bool enabled) {
+void TestRunner::setAllowUniversalAccessFromFileURLs(bool enabled) {
   WKBundleSetAllowUniversalAccessFromFileURLs(
       InjectedBundle::shared().bundle(), InjectedBundle::shared().pageGroup(),
       enabled);
 }
 
-void LayoutTestController::setAllowFileAccessFromFileURLs(bool enabled) {
+void TestRunner::setAllowFileAccessFromFileURLs(bool enabled) {
   WKBundleSetAllowFileAccessFromFileURLs(InjectedBundle::shared().bundle(),
                                          InjectedBundle::shared().pageGroup(),
                                          enabled);
 }
 
-void LayoutTestController::setFrameFlatteningEnabled(bool enabled) {
+void TestRunner::setFrameFlatteningEnabled(bool enabled) {
   WKBundleSetFrameFlatteningEnabled(InjectedBundle::shared().bundle(),
                                     InjectedBundle::shared().pageGroup(),
                                     enabled);
 }
 
-void LayoutTestController::setPluginsEnabled(bool enabled) {
+void TestRunner::setPluginsEnabled(bool enabled) {
   WKBundleSetPluginsEnabled(InjectedBundle::shared().bundle(),
                             InjectedBundle::shared().pageGroup(), enabled);
 }
 
-void LayoutTestController::setGeolocationPermission(bool enabled) {
+void TestRunner::setGeolocationPermission(bool enabled) {
   WKBundleSetGeolocationPermission(InjectedBundle::shared().bundle(),
                                    InjectedBundle::shared().pageGroup(),
                                    enabled);
 }
 
-void LayoutTestController::setJavaScriptCanAccessClipboard(bool enabled) {
+void TestRunner::setJavaScriptCanAccessClipboard(bool enabled) {
   WKBundleSetJavaScriptCanAccessClipboard(InjectedBundle::shared().bundle(),
                                           InjectedBundle::shared().pageGroup(),
                                           enabled);
 }
 
-void LayoutTestController::setPrivateBrowsingEnabled(bool enabled) {
+void TestRunner::setPrivateBrowsingEnabled(bool enabled) {
   WKBundleSetPrivateBrowsingEnabled(InjectedBundle::shared().bundle(),
                                     InjectedBundle::shared().pageGroup(),
                                     enabled);
 }
 
-void LayoutTestController::setPopupBlockingEnabled(bool enabled) {
+void TestRunner::setPopupBlockingEnabled(bool enabled) {
   WKBundleSetPopupBlockingEnabled(InjectedBundle::shared().bundle(),
                                   InjectedBundle::shared().pageGroup(),
                                   enabled);
 }
 
-void LayoutTestController::setAuthorAndUserStylesEnabled(bool enabled) {
+void TestRunner::setAuthorAndUserStylesEnabled(bool enabled) {
   WKBundleSetAuthorAndUserStylesEnabled(InjectedBundle::shared().bundle(),
                                         InjectedBundle::shared().pageGroup(),
                                         enabled);
 }
 
-void LayoutTestController::addOriginAccessWhitelistEntry(
+void TestRunner::addOriginAccessWhitelistEntry(
     JSStringRef sourceOrigin,
     JSStringRef destinationProtocol,
     JSStringRef destinationHost,
@@ -406,7 +400,7 @@ void LayoutTestController::addOriginAccessWhitelistEntry(
       allowDestinationSubdomains);
 }
 
-void LayoutTestController::removeOriginAccessWhitelistEntry(
+void TestRunner::removeOriginAccessWhitelistEntry(
     JSStringRef sourceOrigin,
     JSStringRef destinationProtocol,
     JSStringRef destinationHost,
@@ -417,15 +411,15 @@ void LayoutTestController::removeOriginAccessWhitelistEntry(
       allowDestinationSubdomains);
 }
 
-int LayoutTestController::numberOfPages(double pageWidthInPixels,
-                                        double pageHeightInPixels) {
+int TestRunner::numberOfPages(double pageWidthInPixels,
+                              double pageHeightInPixels) {
   WKBundleFrameRef mainFrame =
       WKBundlePageGetMainFrame(InjectedBundle::shared().page()->page());
   return WKBundleNumberOfPages(InjectedBundle::shared().bundle(), mainFrame,
                                pageWidthInPixels, pageHeightInPixels);
 }
 
-JSRetainPtr<JSStringRef> LayoutTestController::pageSizeAndMarginsInPixels(
+JSRetainPtr<JSStringRef> TestRunner::pageSizeAndMarginsInPixels(
     int pageIndex,
     int width,
     int height,
@@ -440,16 +434,16 @@ JSRetainPtr<JSStringRef> LayoutTestController::pageSizeAndMarginsInPixels(
       marginTop, marginRight, marginBottom, marginLeft));
 }
 
-bool LayoutTestController::isPageBoxVisible(int pageIndex) {
+bool TestRunner::isPageBoxVisible(int pageIndex) {
   WKBundleFrameRef mainFrame =
       WKBundlePageGetMainFrame(InjectedBundle::shared().page()->page());
   return WKBundleIsPageBoxVisible(InjectedBundle::shared().bundle(), mainFrame,
                                   pageIndex);
 }
 
-void LayoutTestController::setValueForUser(JSContextRef context,
-                                           JSValueRef element,
-                                           JSStringRef value) {
+void TestRunner::setValueForUser(JSContextRef context,
+                                 JSValueRef element,
+                                 JSStringRef value) {
   if (!element || !JSValueIsObject(context, element))
     return;
 
@@ -460,41 +454,40 @@ void LayoutTestController::setValueForUser(JSContextRef context,
                                                     toWK(value).get());
 }
 
-unsigned LayoutTestController::windowCount() {
+unsigned TestRunner::windowCount() {
   return InjectedBundle::shared().pageCount();
 }
 
-void LayoutTestController::clearBackForwardList() {
+void TestRunner::clearBackForwardList() {
   WKBundleBackForwardListClear(
       WKBundlePageGetBackForwardList(InjectedBundle::shared().page()->page()));
 }
 
 // Object Creation
 
-void LayoutTestController::makeWindowObject(JSContextRef context,
-                                            JSObjectRef windowObject,
-                                            JSValueRef* exception) {
+void TestRunner::makeWindowObject(JSContextRef context,
+                                  JSObjectRef windowObject,
+                                  JSValueRef* exception) {
   setProperty(context, windowObject, "testRunner", this,
               kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete,
               exception);
 }
 
-void LayoutTestController::showWebInspector() {
+void TestRunner::showWebInspector() {
 #if ENABLE(INSPECTOR)
   WKBundleInspectorShow(
       WKBundlePageGetInspector(InjectedBundle::shared().page()->page()));
 #endif  // ENABLE(INSPECTOR)
 }
 
-void LayoutTestController::closeWebInspector() {
+void TestRunner::closeWebInspector() {
 #if ENABLE(INSPECTOR)
   WKBundleInspectorClose(
       WKBundlePageGetInspector(InjectedBundle::shared().page()->page()));
 #endif  // ENABLE(INSPECTOR)
 }
 
-void LayoutTestController::evaluateInWebInspector(long callID,
-                                                  JSStringRef script) {
+void TestRunner::evaluateInWebInspector(long callID, JSStringRef script) {
 #if ENABLE(INSPECTOR)
   WKRetainPtr<WKStringRef> scriptWK = toWK(script);
   WKBundleInspectorEvaluateScriptForTest(
@@ -509,7 +502,7 @@ static WorldMap& worldMap() {
   return map;
 }
 
-unsigned LayoutTestController::worldIDForWorld(WKBundleScriptWorldRef world) {
+unsigned TestRunner::worldIDForWorld(WKBundleScriptWorldRef world) {
   WorldMap::const_iterator end = worldMap().end();
   for (WorldMap::const_iterator it = worldMap().begin(); it != end; ++it) {
     if (it->second == world)
@@ -519,9 +512,9 @@ unsigned LayoutTestController::worldIDForWorld(WKBundleScriptWorldRef world) {
   return 0;
 }
 
-void LayoutTestController::evaluateScriptInIsolatedWorld(JSContextRef context,
-                                                         unsigned worldID,
-                                                         JSStringRef script) {
+void TestRunner::evaluateScriptInIsolatedWorld(JSContextRef context,
+                                               unsigned worldID,
+                                               JSStringRef script) {
   // A worldID of 0 always corresponds to a new world. Any other worldID
   // corresponds to a world
   // that is created once and cached forever.
@@ -545,29 +538,29 @@ void LayoutTestController::evaluateScriptInIsolatedWorld(JSContextRef context,
   JSEvaluateScript(jsContext, script, 0, 0, 0, 0);
 }
 
-void LayoutTestController::setPOSIXLocale(JSStringRef locale) {
+void TestRunner::setPOSIXLocale(JSStringRef locale) {
   char localeBuf[32];
   JSStringGetUTF8CString(locale, localeBuf, sizeof(localeBuf));
   setlocale(LC_ALL, localeBuf);
 }
 
-void LayoutTestController::setTextDirection(JSStringRef direction) {
+void TestRunner::setTextDirection(JSStringRef direction) {
   WKBundleFrameRef mainFrame =
       WKBundlePageGetMainFrame(InjectedBundle::shared().page()->page());
   return WKBundleFrameSetTextDirection(mainFrame, toWK(direction).get());
 }
 
-void LayoutTestController::setShouldStayOnPageAfterHandlingBeforeUnload(
+void TestRunner::setShouldStayOnPageAfterHandlingBeforeUnload(
     bool shouldStayOnPage) {
   InjectedBundle::shared().postNewBeforeUnloadReturnValue(!shouldStayOnPage);
 }
 
-void LayoutTestController::setDefersLoading(bool shouldDeferLoading) {
+void TestRunner::setDefersLoading(bool shouldDeferLoading) {
   WKBundlePageSetDefersLoading(InjectedBundle::shared().page()->page(),
                                shouldDeferLoading);
 }
 
-void LayoutTestController::setPageVisibility(JSStringRef state) {
+void TestRunner::setPageVisibility(JSStringRef state) {
   WebCore::PageVisibilityState visibilityState =
       WebCore::PageVisibilityStateVisible;
 
@@ -583,7 +576,7 @@ void LayoutTestController::setPageVisibility(JSStringRef state) {
                                  visibilityState, /* isInitialState */ false);
 }
 
-void LayoutTestController::resetPageVisibility() {
+void TestRunner::resetPageVisibility() {
   WKBundleSetPageVisibilityState(InjectedBundle::shared().bundle(),
                                  InjectedBundle::shared().page()->page(),
                                  WebCore::PageVisibilityStateVisible,
@@ -603,8 +596,7 @@ enum {
   SetBackingScaleFactorCallbackID
 };
 
-static void cacheLayoutTestControllerCallback(unsigned index,
-                                              JSValueRef callback) {
+static void cacheTestRunnerCallback(unsigned index, JSValueRef callback) {
   if (!callback)
     return;
 
@@ -615,7 +607,7 @@ static void cacheLayoutTestControllerCallback(unsigned index,
   callbackMap().add(index, callback);
 }
 
-static void callLayoutTestControllerCallback(unsigned index) {
+static void callTestRunnerCallback(unsigned index) {
   if (!callbackMap().contains(index))
     return;
   WKBundleFrameRef mainFrame =
@@ -627,55 +619,54 @@ static void callLayoutTestControllerCallback(unsigned index) {
   JSValueUnprotect(context, callback);
 }
 
-void LayoutTestController::addChromeInputField(JSValueRef callback) {
-  cacheLayoutTestControllerCallback(AddChromeInputFieldCallbackID, callback);
+void TestRunner::addChromeInputField(JSValueRef callback) {
+  cacheTestRunnerCallback(AddChromeInputFieldCallbackID, callback);
   InjectedBundle::shared().postAddChromeInputField();
 }
 
-void LayoutTestController::removeChromeInputField(JSValueRef callback) {
-  cacheLayoutTestControllerCallback(RemoveChromeInputFieldCallbackID, callback);
+void TestRunner::removeChromeInputField(JSValueRef callback) {
+  cacheTestRunnerCallback(RemoveChromeInputFieldCallbackID, callback);
   InjectedBundle::shared().postRemoveChromeInputField();
 }
 
-void LayoutTestController::focusWebView(JSValueRef callback) {
-  cacheLayoutTestControllerCallback(FocusWebViewCallbackID, callback);
+void TestRunner::focusWebView(JSValueRef callback) {
+  cacheTestRunnerCallback(FocusWebViewCallbackID, callback);
   InjectedBundle::shared().postFocusWebView();
 }
 
-void LayoutTestController::setBackingScaleFactor(double backingScaleFactor,
-                                                 JSValueRef callback) {
-  cacheLayoutTestControllerCallback(SetBackingScaleFactorCallbackID, callback);
+void TestRunner::setBackingScaleFactor(double backingScaleFactor,
+                                       JSValueRef callback) {
+  cacheTestRunnerCallback(SetBackingScaleFactorCallbackID, callback);
   InjectedBundle::shared().postSetBackingScaleFactor(backingScaleFactor);
 }
 
-void LayoutTestController::setWindowIsKey(bool isKey) {
+void TestRunner::setWindowIsKey(bool isKey) {
   InjectedBundle::shared().postSetWindowIsKey(isKey);
 }
 
-void LayoutTestController::callAddChromeInputFieldCallback() {
-  callLayoutTestControllerCallback(AddChromeInputFieldCallbackID);
+void TestRunner::callAddChromeInputFieldCallback() {
+  callTestRunnerCallback(AddChromeInputFieldCallbackID);
 }
 
-void LayoutTestController::callRemoveChromeInputFieldCallback() {
-  callLayoutTestControllerCallback(RemoveChromeInputFieldCallbackID);
+void TestRunner::callRemoveChromeInputFieldCallback() {
+  callTestRunnerCallback(RemoveChromeInputFieldCallbackID);
 }
 
-void LayoutTestController::callFocusWebViewCallback() {
-  callLayoutTestControllerCallback(FocusWebViewCallbackID);
+void TestRunner::callFocusWebViewCallback() {
+  callTestRunnerCallback(FocusWebViewCallbackID);
 }
 
-void LayoutTestController::callSetBackingScaleFactorCallback() {
-  callLayoutTestControllerCallback(SetBackingScaleFactorCallbackID);
+void TestRunner::callSetBackingScaleFactorCallback() {
+  callTestRunnerCallback(SetBackingScaleFactorCallbackID);
 }
 
-void LayoutTestController::overridePreference(JSStringRef preference,
-                                              bool value) {
+void TestRunner::overridePreference(JSStringRef preference, bool value) {
   WKBundleOverrideBoolPreferenceForTestRunner(
       InjectedBundle::shared().bundle(), InjectedBundle::shared().pageGroup(),
       toWK(preference).get(), value);
 }
 
-void LayoutTestController::sendWebIntentResponse(JSStringRef reply) {
+void TestRunner::sendWebIntentResponse(JSStringRef reply) {
 #if ENABLE(WEB_INTENTS)
   WKRetainPtr<WKBundleIntentRequestRef> currentRequest =
       InjectedBundle::shared().page()->currentIntentRequest();
@@ -702,9 +693,9 @@ void LayoutTestController::sendWebIntentResponse(JSStringRef reply) {
 #endif
 }
 
-void LayoutTestController::deliverWebIntent(JSStringRef action,
-                                            JSStringRef type,
-                                            JSStringRef data) {
+void TestRunner::deliverWebIntent(JSStringRef action,
+                                  JSStringRef type,
+                                  JSStringRef data) {
 #if ENABLE(WEB_INTENTS)
   WKBundleFrameRef mainFrame =
       WKBundlePageGetMainFrame(InjectedBundle::shared().page()->page());
@@ -732,15 +723,15 @@ void LayoutTestController::deliverWebIntent(JSStringRef action,
 #endif
 }
 
-void LayoutTestController::setAlwaysAcceptCookies(bool accept) {
+void TestRunner::setAlwaysAcceptCookies(bool accept) {
   WKBundleSetAlwaysAcceptCookies(InjectedBundle::shared().bundle(), accept);
 }
 
-double LayoutTestController::preciseTime() {
+double TestRunner::preciseTime() {
   return currentTime();
 }
 
-void LayoutTestController::setUserStyleSheetEnabled(bool enabled) {
+void TestRunner::setUserStyleSheetEnabled(bool enabled) {
   m_userStyleSheetEnabled = enabled;
 
   WKRetainPtr<WKStringRef> emptyUrl =
@@ -752,7 +743,7 @@ void LayoutTestController::setUserStyleSheetEnabled(bool enabled) {
                                     location);
 }
 
-void LayoutTestController::setUserStyleSheetLocation(JSStringRef location) {
+void TestRunner::setUserStyleSheetLocation(JSStringRef location) {
   m_userStyleSheetLocation = adoptWK(WKStringCreateWithJSString(location));
 
   if (m_userStyleSheetEnabled)

@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 2011 Igalia S.L.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,48 +24,47 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "LayoutTestController.h"
+#include "config.h"
+#include "TestRunner.h"
 
 #include "InjectedBundle.h"
+#include <glib.h>
 
 namespace WTR {
 
-void LayoutTestController::platformInitialize()
-{
+static gboolean waitToDumpWatchdogTimerCallback(gpointer) {
+  InjectedBundle::shared().testRunner()->waitToDumpWatchdogTimerFired();
+  return FALSE;
 }
 
-void LayoutTestController::invalidateWaitToDumpWatchdogTimer()
-{
-    if (!m_waitToDumpWatchdogTimer)
-        return;
-
-    CFRunLoopTimerInvalidate(m_waitToDumpWatchdogTimer.get());
-    m_waitToDumpWatchdogTimer = 0;
+void TestRunner::platformInitialize() {
+  m_waitToDumpWatchdogTimer = 0;
 }
 
-static void waitUntilDoneWatchdogTimerFired(CFRunLoopTimerRef timer, void* info)
-{
-    InjectedBundle::shared().layoutTestController()->waitToDumpWatchdogTimerFired();
+void TestRunner::invalidateWaitToDumpWatchdogTimer() {
+  if (!m_waitToDumpWatchdogTimer)
+    return;
+  g_source_remove(m_waitToDumpWatchdogTimer);
+  m_waitToDumpWatchdogTimer = 0;
 }
 
-void LayoutTestController::initializeWaitToDumpWatchdogTimerIfNeeded()
-{
-    if (m_waitToDumpWatchdogTimer)
-        return;
+void TestRunner::initializeWaitToDumpWatchdogTimerIfNeeded() {
+  if (m_waitToDumpWatchdogTimer)
+    return;
 
-    m_waitToDumpWatchdogTimer.adoptCF(CFRunLoopTimerCreate(kCFAllocatorDefault, CFAbsoluteTimeGetCurrent() + waitToDumpWatchdogTimerInterval, 0, 0, 0, WTR::waitUntilDoneWatchdogTimerFired, NULL));
-    CFRunLoopAddTimer(CFRunLoopGetCurrent(), m_waitToDumpWatchdogTimer.get(), kCFRunLoopCommonModes);
+  m_waitToDumpWatchdogTimer =
+      g_timeout_add(waitToDumpWatchdogTimerInterval * 1000,
+                    waitToDumpWatchdogTimerCallback, 0);
 }
 
-JSRetainPtr<JSStringRef> LayoutTestController::pathToLocalResource(JSStringRef url)
-{
-    return JSStringRetain(url); // Do nothing on mac.
-}
-    
-JSRetainPtr<JSStringRef> LayoutTestController::platformName()
-{
-    JSRetainPtr<JSStringRef> platformName(Adopt, JSStringCreateWithUTF8CString("mac"));
-    return platformName;
+JSRetainPtr<JSStringRef> TestRunner::pathToLocalResource(JSStringRef url) {
+  return url;
 }
 
-} // namespace WTR
+JSRetainPtr<JSStringRef> TestRunner::platformName() {
+  JSRetainPtr<JSStringRef> platformName(Adopt,
+                                        JSStringCreateWithUTF8CString("gtk"));
+  return platformName;
+}
+
+}  // namespace WTR

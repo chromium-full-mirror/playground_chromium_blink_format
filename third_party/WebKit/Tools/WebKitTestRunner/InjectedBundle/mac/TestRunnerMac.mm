@@ -23,51 +23,48 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "LayoutTestController.h"
+#include "TestRunner.h"
 
 #include "InjectedBundle.h"
 
 namespace WTR {
 
-void LayoutTestController::platformInitialize() {
-  m_waitToDumpWatchdogTimer = 0;
+void TestRunner::platformInitialize()
+{
 }
 
-void LayoutTestController::invalidateWaitToDumpWatchdogTimer() {
-  if (!m_waitToDumpWatchdogTimer)
-    return;
+void TestRunner::invalidateWaitToDumpWatchdogTimer()
+{
+    if (!m_waitToDumpWatchdogTimer)
+        return;
 
-  ::KillTimer(0, m_waitToDumpWatchdogTimer);
-  m_waitToDumpWatchdogTimer = 0;
+    CFRunLoopTimerInvalidate(m_waitToDumpWatchdogTimer.get());
+    m_waitToDumpWatchdogTimer = 0;
 }
 
-static void CALLBACK waitToDumpWatchdogTimerFired(HWND, UINT, UINT_PTR, DWORD) {
-  InjectedBundle::shared()
-      .layoutTestController()
-      ->waitToDumpWatchdogTimerFired();
+static void waitUntilDoneWatchdogTimerFired(CFRunLoopTimerRef timer, void* info)
+{
+    InjectedBundle::shared().testRunner()->waitToDumpWatchdogTimerFired();
 }
 
-static const UINT_PTR waitToDumpWatchdogTimerIdentifier = 1;
+void TestRunner::initializeWaitToDumpWatchdogTimerIfNeeded()
+{
+    if (m_waitToDumpWatchdogTimer)
+        return;
 
-void LayoutTestController::initializeWaitToDumpWatchdogTimerIfNeeded() {
-  if (m_waitToDumpWatchdogTimer)
-    return;
-
-  m_waitToDumpWatchdogTimer = ::SetTimer(0, waitToDumpWatchdogTimerIdentifier,
-                                         waitToDumpWatchdogTimerInterval * 1000,
-                                         WTR::waitToDumpWatchdogTimerFired);
+    m_waitToDumpWatchdogTimer.adoptCF(CFRunLoopTimerCreate(kCFAllocatorDefault, CFAbsoluteTimeGetCurrent() + waitToDumpWatchdogTimerInterval, 0, 0, 0, WTR::waitUntilDoneWatchdogTimerFired, NULL));
+    CFRunLoopAddTimer(CFRunLoopGetCurrent(), m_waitToDumpWatchdogTimer.get(), kCFRunLoopCommonModes);
 }
 
-JSRetainPtr<JSStringRef> LayoutTestController::pathToLocalResource(
-    JSStringRef url) {
-  return JSStringRetain(url);  // TODO.
+JSRetainPtr<JSStringRef> TestRunner::pathToLocalResource(JSStringRef url)
+{
+    return JSStringRetain(url); // Do nothing on mac.
+}
+    
+JSRetainPtr<JSStringRef> TestRunner::platformName()
+{
+    JSRetainPtr<JSStringRef> platformName(Adopt, JSStringCreateWithUTF8CString("mac"));
+    return platformName;
 }
 
-JSRetainPtr<JSStringRef> LayoutTestController::platformName() {
-  JSRetainPtr<JSStringRef> platformName(Adopt,
-                                        JSStringCreateWithUTF8CString("win"));
-  return platformName;
-}
-
-}  // namespace WTR
+} // namespace WTR
