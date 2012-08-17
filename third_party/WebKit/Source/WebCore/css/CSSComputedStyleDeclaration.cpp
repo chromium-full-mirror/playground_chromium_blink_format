@@ -2610,7 +2610,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
             propertyValue = cssValuePool().createIdentifierValue(CSSValueAll);
           else
             propertyValue = cssValuePool().createValue(
-                getPropertyName(animation->property()),
+                getPropertyNameString(animation->property()),
                 CSSPrimitiveValue::CSS_STRING);
           list->append(propertyValue);
         }
@@ -2894,7 +2894,7 @@ String CSSComputedStyleDeclaration::item(unsigned i) const {
   if (i >= length())
     return "";
 
-  return getPropertyName(computedProperties[i]);
+  return getPropertyNameString(computedProperties[i]);
 }
 
 bool CSSComputedStyleDeclaration::cssPropertyMatches(

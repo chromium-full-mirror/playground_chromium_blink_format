@@ -849,7 +849,7 @@ void InspectorCSSAgent::getSupportedCSSProperties(
     CSSPropertyID id = convertToCSSPropertyID(i);
     RefPtr<TypeBuilder::CSS::CSSPropertyInfo> property =
         TypeBuilder::CSS::CSSPropertyInfo::create().setName(
-            getPropertyName(id));
+            getPropertyNameString(id));
 
     const StylePropertyShorthand& shorthand = shorthandForProperty(id);
     if (!shorthand.length()) {
@@ -860,7 +860,7 @@ void InspectorCSSAgent::getSupportedCSSProperties(
         TypeBuilder::Array<String>::create();
     for (unsigned j = 0; j < shorthand.length(); ++j) {
       CSSPropertyID longhandID = shorthand.properties()[j];
-      longhands->addItem(getPropertyName(longhandID));
+      longhands->addItem(getPropertyNameString(longhandID));
     }
     property->setLonghands(longhands);
     properties->addItem(property.release());

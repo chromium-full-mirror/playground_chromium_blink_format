@@ -587,7 +587,7 @@ PassRefPtr<TypeBuilder::CSS::CSSStyle> InspectorStyle::styleWithProperties()
         // Canonicalize property names to treat non-prefixed and vendor-prefixed
         // property names the same (opacity vs. -webkit-opacity).
         String canonicalPropertyName =
-            propertyId ? String(getPropertyName(propertyId)) : name;
+            propertyId ? getPropertyNameString(propertyId) : name;
         HashMap<String,
                 RefPtr<TypeBuilder::CSS::CSSProperty>>::iterator activeIt =
             propertyNameToPreviousActiveProperty.find(canonicalPropertyName);
