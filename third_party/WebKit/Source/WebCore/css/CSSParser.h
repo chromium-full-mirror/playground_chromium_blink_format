@@ -280,6 +280,7 @@ class CSSParser {
 #if ENABLE(CSS_SHADERS)
   PassRefPtr<WebKitCSSMixFunctionValue> parseMixFunction(CSSParserValue*);
   PassRefPtr<WebKitCSSFilterValue> parseCustomFilter(CSSParserValue*);
+  PassRefPtr<CSSValueList> parseCustomFilterTransform(CSSParserValueList*);
 #endif
 #endif
 
@@ -287,6 +288,7 @@ class CSSParser {
   static bool isCompositeOperator(int ident);
 
   PassRefPtr<CSSValueList> parseTransform();
+  PassRefPtr<CSSValue> parseTransformValue(CSSParserValue*);
   bool parseTransformOrigin(CSSPropertyID propId,
                             CSSPropertyID& propId1,
                             CSSPropertyID& propId2,
