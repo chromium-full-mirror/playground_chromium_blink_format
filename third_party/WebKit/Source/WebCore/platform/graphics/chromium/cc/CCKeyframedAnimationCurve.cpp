@@ -27,7 +27,7 @@
 
 #include "config.h"
 
-#include "cc/CCKeyframedAnimationCurve.h"
+#include "CCKeyframedAnimationCurve.h"
 
 #include <wtf/OwnPtr.h>
 

@@ -28,9 +28,9 @@
 #ifndef CCLayerTestCommon_h
 #define CCLayerTestCommon_h
 
+#include "CCRenderPass.h"
 #include "IntRect.h"
 #include "Region.h"
-#include "cc/CCRenderPass.h"
 
 namespace CCLayerTestCommon {
 
