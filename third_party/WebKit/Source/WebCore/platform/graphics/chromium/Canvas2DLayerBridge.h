@@ -29,13 +29,11 @@
 #include "GraphicsContext3D.h"
 #include "ImageBuffer.h"  // For DeferralMode enum.
 #include "IntSize.h"
+#include "SkDeferredCanvas.h"
 #include <public/WebExternalTextureLayer.h>
 #include <public/WebExternalTextureLayerClient.h>
 #include <wtf/PassOwnPtr.h>
 #include <wtf/RefPtr.h>
-
-class SkCanvas;
-class SkDevice;
 
 namespace WebKit {
 class WebGraphicsContext3D;
@@ -45,7 +43,8 @@ namespace WebCore {
 
 class LayerChromium;
 
-class Canvas2DLayerBridge : public WebKit::WebExternalTextureLayerClient {
+class Canvas2DLayerBridge : public WebKit::WebExternalTextureLayerClient,
+                            public SkDeferredCanvas::NotificationClient {
   WTF_MAKE_NONCOPYABLE(Canvas2DLayerBridge);
 
  public:
@@ -64,6 +63,9 @@ class Canvas2DLayerBridge : public WebKit::WebExternalTextureLayerClient {
   virtual unsigned prepareTexture(WebKit::WebTextureUpdater&) OVERRIDE;
   virtual WebKit::WebGraphicsContext3D* context() OVERRIDE;
 
+  // SkDeferredCanvas::NotificationClient implementation
+  virtual void prepareForDraw();
+
   SkCanvas* skCanvas(SkDevice*);
   WebKit::WebLayer* layer();
   void contextAcquired();
@@ -75,6 +77,7 @@ class Canvas2DLayerBridge : public WebKit::WebExternalTextureLayerClient {
                       const IntSize&,
                       DeferralMode,
                       unsigned textureId);
+  SkDeferredCanvas* deferredCanvas();
 
   DeferralMode m_deferralMode;
   bool m_useDoubleBuffering;
