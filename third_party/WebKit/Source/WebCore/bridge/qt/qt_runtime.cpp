@@ -1376,8 +1376,9 @@ QtRuntimeMethod::QtRuntimeMethod(JSContextRef ctx,
       m_instance(instance) {}
 
 QtRuntimeMethod::~QtRuntimeMethod() {
-  if (m_jsObject)
-    JSObjectSetPrivate(toRef(m_jsObject.get()), 0);
+  if (JSObjectRef cachedWrapper = m_instance->m_cachedMethods.get(this))
+    JSObjectSetPrivate(cachedWrapper, 0);
+  m_instance->m_cachedMethods.remove(this);
 }
 
 JSValueRef QtRuntimeMethod::call(JSContextRef context,
@@ -1447,8 +1448,8 @@ JSValueRef QtRuntimeMethod::disconnect(JSContextRef context,
 
 JSObjectRef QtRuntimeMethod::jsObjectRef(JSContextRef context,
                                          JSValueRef* exception) {
-  if (m_jsObject)
-    return toRef(m_jsObject.get());
+  if (JSObjectRef cachedWrapper = m_instance->m_cachedMethods.get(this))
+    return cachedWrapper;
 
   static const JSClassDefinition classDefForConnect = {
       0, 0, "connect", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, connect, 0, 0, 0};
@@ -1498,7 +1499,8 @@ JSObjectRef QtRuntimeMethod::jsObjectRef(JSContextRef context,
                       JSValueMakeString(context, actualNameStr.get()),
                       attributes, exception);
 
-  m_jsObject = PassWeak<JSObject>(toJS(object));
+  m_instance->m_cachedMethods.set(context, this, object);
+
   return object;
 }
 
