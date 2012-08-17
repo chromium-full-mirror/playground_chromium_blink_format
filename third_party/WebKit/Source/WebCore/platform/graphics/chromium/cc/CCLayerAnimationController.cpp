@@ -216,13 +216,12 @@ void CCLayerAnimationController::pushNewAnimationsToImplThread(
     if (!m_activeAnimations[i]->needsSynchronizedStartTime())
       continue;
 
-    // The new animation should be set to run as soon as possible.
-    CCActiveAnimation::RunState initialRunState =
-        CCActiveAnimation::WaitingForTargetAvailability;
-    double startTime = 0;
-    OwnPtr<CCActiveAnimation> toAdd(m_activeAnimations[i]->cloneAndInitialize(
-        CCActiveAnimation::ControllingInstance, initialRunState, startTime));
+    OwnPtr<CCActiveAnimation> toAdd(
+        m_activeAnimations[i]->cloneForImplThread());
     ASSERT(!toAdd->needsSynchronizedStartTime());
+    // The new animation should be set to run as soon as possible.
+    toAdd->setRunState(CCActiveAnimation::WaitingForTargetAvailability, 0);
+    toAdd->setStartTime(0);
     controllerImpl->addAnimation(toAdd.release());
   }
 }
@@ -429,19 +428,14 @@ void CCLayerAnimationController::replaceImplThreadAnimations(
     CCLayerAnimationController* controllerImpl) const {
   controllerImpl->m_activeAnimations.clear();
   for (size_t i = 0; i < m_activeAnimations.size(); ++i) {
-    OwnPtr<CCActiveAnimation> toAdd;
+    OwnPtr<CCActiveAnimation> toAdd(
+        m_activeAnimations[i]->cloneForImplThread());
     if (m_activeAnimations[i]->needsSynchronizedStartTime()) {
       // We haven't received an animation started notification yet, so it
       // is important that we add it in a 'waiting' and not 'running' state.
-      CCActiveAnimation::RunState initialRunState =
-          CCActiveAnimation::WaitingForTargetAvailability;
-      double startTime = 0;
-      toAdd = m_activeAnimations[i]->cloneAndInitialize(
-          CCActiveAnimation::ControllingInstance, initialRunState, startTime);
-    } else
-      toAdd =
-          m_activeAnimations[i]->clone(CCActiveAnimation::ControllingInstance);
-
+      toAdd->setRunState(CCActiveAnimation::WaitingForTargetAvailability, 0);
+      toAdd->setStartTime(0);
+    }
     controllerImpl->addAnimation(toAdd.release());
   }
 }
@@ -484,10 +478,6 @@ void CCLayerAnimationController::tickAnimations(double monotonicTime) {
           m_client->setOpacityFromAnimation(opacity);
           break;
         }
-
-        // Do nothing for sentinel value.
-        case CCActiveAnimation::TargetPropertyEnumSize:
-          ASSERT_NOT_REACHED();
       }
     }
   }
