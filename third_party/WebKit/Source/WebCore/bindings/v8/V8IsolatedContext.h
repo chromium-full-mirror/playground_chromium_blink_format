@@ -31,7 +31,7 @@
 #ifndef V8IsolatedContext_h
 #define V8IsolatedContext_h
 
-#include "DOMWrapperWorld.h"
+#include "IsolatedWorld.h"
 #include "ScriptSourceCode.h"  // for WebCore::ScriptSourceCode
 #include "SharedPersistent.h"
 #include "V8Utilities.h"
@@ -81,7 +81,7 @@ class V8IsolatedContext {
     // V8 team to add a real property to v8::Context for isolated worlds.
     // Until then, we optimize the common case of not having any isolated
     // worlds at all.
-    if (!DOMWrapperWorld::count())
+    if (!IsolatedWorld::count())
       return 0;
     if (!v8::Context::InContext())
       return 0;
@@ -93,7 +93,7 @@ class V8IsolatedContext {
     return m_context;
   }
 
-  DOMWrapperWorld* world() const { return m_world.get(); }
+  IsolatedWorld* world() const { return m_world.get(); }
 
   SecurityOrigin* securityOrigin() const { return m_securityOrigin.get(); }
   void setSecurityOrigin(PassRefPtr<SecurityOrigin>);
@@ -117,7 +117,7 @@ class V8IsolatedContext {
   // long as |m_context| has not been garbage collected.
   RefPtr<SharedPersistent<v8::Context>> m_context;
 
-  RefPtr<DOMWrapperWorld> m_world;
+  RefPtr<IsolatedWorld> m_world;
 
   RefPtr<SecurityOrigin> m_securityOrigin;
 
