@@ -174,18 +174,23 @@ class HTMLTreeBuilder::ExternalCharacterTokenBuffer {
  public:
   explicit ExternalCharacterTokenBuffer(AtomicHTMLToken* token)
       : m_current(token->characters().data()),
-        m_end(m_current + token->characters().size()) {
+        m_end(m_current + token->characters().size()),
+        m_isAll8BitData(token->isAll8BitData()) {
     ASSERT(!isEmpty());
   }
 
   explicit ExternalCharacterTokenBuffer(const String& string)
-      : m_current(string.characters()), m_end(m_current + string.length()) {
+      : m_current(string.characters()),
+        m_end(m_current + string.length()),
+        m_isAll8BitData(string.length() && string.is8Bit()) {
     ASSERT(!isEmpty());
   }
 
   ~ExternalCharacterTokenBuffer() { ASSERT(isEmpty()); }
 
   bool isEmpty() const { return m_current == m_end; }
+
+  bool isAll8BitData() const { return m_isAll8BitData; }
 
   void skipAtMostOneLeadingNewline() {
     ASSERT(!isEmpty());
@@ -203,7 +208,12 @@ class HTMLTreeBuilder::ExternalCharacterTokenBuffer {
     ASSERT(!isEmpty());
     const UChar* start = m_current;
     m_current = m_end;
-    return String(start, m_current - start);
+    size_t length = m_current - start;
+
+    if (isAll8BitData())
+      return String::make8BitFrom16BitSource(start, length);
+
+    return String(start, length);
   }
 
   void giveRemainingTo(StringBuilder& recipient) {
@@ -249,6 +259,7 @@ class HTMLTreeBuilder::ExternalCharacterTokenBuffer {
 
   const UChar* m_current;
   const UChar* m_end;
+  bool m_isAll8BitData;
 };
 
 HTMLTreeBuilder::HTMLTreeBuilder(HTMLDocumentParser* parser,

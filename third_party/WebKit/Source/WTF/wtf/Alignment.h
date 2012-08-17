@@ -23,6 +23,7 @@
 
 #include <wtf/Platform.h>
 #include <algorithm>
+#include <stdint.h>
 
 namespace WTF {
 
@@ -82,6 +83,11 @@ void swap(AlignedBuffer<size, alignment>& a,
           AlignedBuffer<size, alignment>& b) {
   for (size_t i = 0; i < size; ++i)
     std::swap(a.buffer[i], b.buffer[i]);
+}
+
+template <uintptr_t mask>
+inline bool isAlignedTo(const void* pointer) {
+  return !(reinterpret_cast<uintptr_t>(pointer) & mask);
 }
 }
 
