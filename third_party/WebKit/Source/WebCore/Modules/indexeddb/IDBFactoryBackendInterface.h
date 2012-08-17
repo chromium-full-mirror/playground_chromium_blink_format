@@ -61,6 +61,7 @@ class IDBFactoryBackendInterface
                                 ScriptExecutionContext*,
                                 const String& dataDir) = 0;
   virtual void open(const String& name,
+                    int64_t version,
                     PassRefPtr<IDBCallbacks>,
                     PassRefPtr<SecurityOrigin>,
                     ScriptExecutionContext*,

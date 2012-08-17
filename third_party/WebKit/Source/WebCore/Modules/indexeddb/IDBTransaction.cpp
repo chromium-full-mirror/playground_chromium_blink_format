@@ -36,6 +36,7 @@
 #include "IDBIndex.h"
 #include "IDBObjectStore.h"
 #include "IDBObjectStoreBackendInterface.h"
+#include "IDBOpenDBRequest.h"
 #include "IDBPendingTransactionMonitor.h"
 #include "IDBTracing.h"
 
@@ -46,8 +47,18 @@ PassRefPtr<IDBTransaction> IDBTransaction::create(
     PassRefPtr<IDBTransactionBackendInterface> backend,
     IDBTransaction::Mode mode,
     IDBDatabase* db) {
+  IDBOpenDBRequest* openDBRequest = 0;
+  return create(context, backend, mode, db, openDBRequest);
+}
+
+PassRefPtr<IDBTransaction> IDBTransaction::create(
+    ScriptExecutionContext* context,
+    PassRefPtr<IDBTransactionBackendInterface> backend,
+    IDBTransaction::Mode mode,
+    IDBDatabase* db,
+    IDBOpenDBRequest* openDBRequest) {
   RefPtr<IDBTransaction> transaction(
-      adoptRef(new IDBTransaction(context, backend, mode, db)));
+      adoptRef(new IDBTransaction(context, backend, mode, db, openDBRequest)));
   transaction->suspendIfNeeded();
   return transaction.release();
 }
@@ -81,10 +92,12 @@ IDBTransaction::IDBTransaction(
     ScriptExecutionContext* context,
     PassRefPtr<IDBTransactionBackendInterface> backend,
     IDBTransaction::Mode mode,
-    IDBDatabase* db)
+    IDBDatabase* db,
+    IDBOpenDBRequest* openDBRequest)
     : ActiveDOMObject(context, this),
       m_backend(backend),
       m_database(db),
+      m_openDBRequest(openDBRequest),
       m_mode(mode),
       m_active(true),
       m_state(Unused),
@@ -376,7 +389,14 @@ bool IDBTransaction::dispatchEvent(PassRefPtr<Event> event) {
   // change.
   ASSERT(event->type() == eventNames().completeEvent ||
          event->type() == eventNames().abortEvent);
-  return IDBEventDispatcher::dispatch(event.get(), targets);
+  bool returnValue = IDBEventDispatcher::dispatch(event.get(), targets);
+  // FIXME: Try to construct a test where |this| outlives openDBRequest and we
+  // get a crash.
+  if (m_openDBRequest) {
+    ASSERT(isVersionChange());
+    m_openDBRequest->transactionDidFinishAndDispatch();
+  }
+  return returnValue;
 }
 
 bool IDBTransaction::canSuspend() const {

@@ -113,6 +113,8 @@ class FakeIDBDatabaseCallbacks : public IDBDatabaseCallbacks {
   }
   virtual ~FakeIDBDatabaseCallbacks() {}
   virtual void onVersionChange(const String& version) OVERRIDE {}
+  virtual void onVersionChange(int64_t oldVersion,
+                               int64_t newVersion) OVERRIDE {}
 
  private:
   FakeIDBDatabaseCallbacks() {}

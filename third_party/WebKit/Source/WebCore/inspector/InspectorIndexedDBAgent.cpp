@@ -141,6 +141,7 @@ class InspectorIDBDatabaseCallbacks : public IDBDatabaseCallbacks {
   virtual ~InspectorIDBDatabaseCallbacks() {}
 
   virtual void onVersionChange(const String& version) {}
+  virtual void onVersionChange(int64_t oldVersion, int64_t newVersion) {}
 
  private:
   InspectorIDBDatabaseCallbacks() {}
@@ -258,8 +259,8 @@ void ExecutableWithDatabase::start(IDBFactoryBackendInterface* idbFactory,
                                    ScriptExecutionContext* context,
                                    const String& databaseName) {
   RefPtr<OpenDatabaseCallback> callback = OpenDatabaseCallback::create(this);
-  idbFactory->open(databaseName, callback.get(), securityOrigin, context,
-                   String());
+  idbFactory->open(databaseName, IDBDatabaseMetadata::NoIntVersion,
+                   callback.get(), securityOrigin, context, String());
 }
 
 static PassRefPtr<IDBTransactionBackendInterface> transactionForDatabase(

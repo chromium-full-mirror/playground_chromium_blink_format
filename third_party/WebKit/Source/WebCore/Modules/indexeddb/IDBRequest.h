@@ -107,6 +107,7 @@ class IDBRequest : public IDBCallbacks,
     ASSERT_NOT_REACHED();
   }  // Not implemented. Callback should not reach the renderer side.
   virtual void onBlocked();
+  virtual void onBlocked(int64_t existingVersion) { ASSERT_NOT_REACHED(); }
 
   // ActiveDOMObject
   virtual bool hasPendingActivity() const OVERRIDE;
@@ -121,6 +122,8 @@ class IDBRequest : public IDBCallbacks,
   }
   virtual void uncaughtExceptionInEventHandler();
 
+  void transactionDidFinishAndDispatch();
+
   using ThreadSafeRefCounted<IDBCallbacks>::ref;
   using ThreadSafeRefCounted<IDBCallbacks>::deref;
 
@@ -132,12 +135,17 @@ class IDBRequest : public IDBCallbacks,
              IDBTransactionBackendInterface::TaskType,
              IDBTransaction*);
   void enqueueEvent(PassRefPtr<Event>);
-  bool shouldEnqueueEvent() const;
+  virtual bool shouldEnqueueEvent() const;
 
   RefPtr<IDBAny> m_result;
   unsigned short m_errorCode;
   String m_errorMessage;
   RefPtr<DOMError> m_error;
+  bool m_contextStopped;
+  RefPtr<IDBTransaction> m_transaction;
+  ReadyState m_readyState;
+  bool m_requestAborted;  // May be aborted by transaction then receive async
+                          // onsuccess; ignore vs. assert.
 
  private:
   // EventTarget
@@ -154,12 +162,7 @@ class IDBRequest : public IDBCallbacks,
 
   RefPtr<IDBAny> m_source;
   const IDBTransactionBackendInterface::TaskType m_taskType;
-  RefPtr<IDBTransaction> m_transaction;
 
-  ReadyState m_readyState;
-  bool m_requestAborted;  // May be aborted by transaction then receive async
-                          // onsuccess; ignore vs. assert.
-  bool m_contextStopped;
   Vector<RefPtr<Event>> m_enqueuedEvents;
 
   // Only used if the result type will be a cursor.
@@ -169,6 +172,7 @@ class IDBRequest : public IDBCallbacks,
   RefPtr<IDBKey> m_cursorKey;
   RefPtr<IDBKey> m_cursorPrimaryKey;
   RefPtr<SerializedScriptValue> m_cursorValue;
+  bool m_didFireUpgradeNeededEvent;
 
   EventTargetData m_eventTargetData;
 };

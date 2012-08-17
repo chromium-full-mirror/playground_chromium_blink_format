@@ -46,6 +46,7 @@ namespace WebCore {
 class IDBCursor;
 class IDBDatabase;
 class IDBObjectStore;
+class IDBOpenDBRequest;
 
 class IDBTransaction : public IDBTransactionCallbacks,
                        public EventTarget,
@@ -58,6 +59,12 @@ class IDBTransaction : public IDBTransactionCallbacks,
       PassRefPtr<IDBTransactionBackendInterface>,
       Mode,
       IDBDatabase*);
+  static PassRefPtr<IDBTransaction> create(
+      ScriptExecutionContext*,
+      PassRefPtr<IDBTransactionBackendInterface>,
+      Mode,
+      IDBDatabase*,
+      IDBOpenDBRequest*);
   virtual ~IDBTransaction();
 
   static const AtomicString& modeReadOnly();
@@ -127,7 +134,8 @@ class IDBTransaction : public IDBTransactionCallbacks,
   IDBTransaction(ScriptExecutionContext*,
                  PassRefPtr<IDBTransactionBackendInterface>,
                  Mode,
-                 IDBDatabase*);
+                 IDBDatabase*,
+                 IDBOpenDBRequest*);
 
   void enqueueEvent(PassRefPtr<Event>);
   void closeOpenCursors();
@@ -150,6 +158,7 @@ class IDBTransaction : public IDBTransactionCallbacks,
 
   RefPtr<IDBTransactionBackendInterface> m_backend;
   RefPtr<IDBDatabase> m_database;
+  IDBOpenDBRequest* m_openDBRequest;
   const Mode m_mode;
   bool m_active;
   State m_state;

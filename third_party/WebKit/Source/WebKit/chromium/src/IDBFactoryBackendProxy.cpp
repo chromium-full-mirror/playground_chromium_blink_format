@@ -214,6 +214,7 @@ void IDBFactoryBackendProxy::getDatabaseNames(
 }
 
 void IDBFactoryBackendProxy::open(const String& name,
+                                  int64_t version,
                                   PassRefPtr<IDBCallbacks> prpCallbacks,
                                   PassRefPtr<SecurityOrigin> securityOrigin,
                                   ScriptExecutionContext* context,
@@ -224,8 +225,8 @@ void IDBFactoryBackendProxy::open(const String& name,
     return;
 
   WebFrameImpl* webFrame = getWebFrame(context);
-  m_webIDBFactory->open(name, new WebIDBCallbacksImpl(callbacks), origin,
-                        webFrame, dataDir);
+  m_webIDBFactory->open(name, version, new WebIDBCallbacksImpl(callbacks),
+                        origin, webFrame, dataDir);
 }
 
 void IDBFactoryBackendProxy::deleteDatabase(

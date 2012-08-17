@@ -62,26 +62,14 @@ void WebIDBFactoryImpl::getDatabaseNames(WebIDBCallbacks* callbacks,
 }
 
 void WebIDBFactoryImpl::open(const WebString& name,
-                             WebIDBCallbacks* callbacks,
-                             const WebSecurityOrigin& origin,
-                             WebFrame*,
-                             const WebString& dataDir) {
-  m_idbFactoryBackend->open(
-      name, IDBCallbacksProxy::create(adoptPtr(callbacks)).get(), origin, 0,
-      dataDir);
-}
-
-void WebIDBFactoryImpl::open(const WebString& name,
                              long long version,
                              WebIDBCallbacks* callbacks,
                              const WebSecurityOrigin& origin,
                              WebFrame*,
                              const WebString& dataDir) {
-  // FIXME: Pass version along when WebCore::IDBFactoryBackendInterface
-  // has an open method that accepts it.
   m_idbFactoryBackend->open(
-      name, IDBCallbacksProxy::create(adoptPtr(callbacks)).get(), origin, 0,
-      dataDir);
+      name, version, IDBCallbacksProxy::create(adoptPtr(callbacks)).get(),
+      origin, 0, dataDir);
 }
 
 void WebIDBFactoryImpl::deleteDatabase(const WebString& name,
