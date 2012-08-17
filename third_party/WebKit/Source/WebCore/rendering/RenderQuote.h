@@ -52,6 +52,8 @@ class RenderQuote : public RenderText {
   // insertIntoTree,
   // is called on an attached tree, we should override it here.
 
+  virtual void willBeRemovedFromTree() OVERRIDE;
+
   const QuotesData* quotesData() const;
   void updateDepth();
   bool isAttached() { return m_attached; }
