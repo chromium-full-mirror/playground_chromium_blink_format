@@ -1320,8 +1320,19 @@ void CSSPropertyAnimation::ensurePropertyMap() {
       &RenderStyle::accessMaskLayers));
 
   gPropertyWrappers->append(
-      new PropertyWrapper<int>(CSSPropertyFontSize, &RenderStyle::fontSize,
-                               &RenderStyle::setBlendedFontSize));
+      new PropertyWrapper<float>(CSSPropertyFontSize,
+// Must pass a specified size to setFontSize if Text Autosizing is enabled, but
+// a computed size
+// if text zoom is enabled (if neither is enabled it's irrelevant as they're
+// probably the same).
+// FIXME: Find some way to assert that text zoom isn't activated when Text
+// Autosizing is compiled in.
+#if ENABLE(TEXT_AUTOSIZING)
+                                 &RenderStyle::specifiedFontSize,
+#else
+                                 &RenderStyle::computedFontSize,
+#endif
+                                 &RenderStyle::setFontSize));
   gPropertyWrappers->append(new PropertyWrapper<unsigned short>(
       CSSPropertyWebkitColumnRuleWidth, &RenderStyle::columnRuleWidth,
       &RenderStyle::setColumnRuleWidth));
@@ -1345,7 +1356,7 @@ void CSSPropertyAnimation::ensurePropertyMap() {
   gPropertyWrappers->append(new PropertyWrapper<int>(
       CSSPropertyZIndex, &RenderStyle::zIndex, &RenderStyle::setZIndex));
   gPropertyWrappers->append(new PropertyWrapper<Length>(
-      CSSPropertyLineHeight, &RenderStyle::lineHeight,
+      CSSPropertyLineHeight, &RenderStyle::specifiedLineHeight,
       &RenderStyle::setLineHeight));
   gPropertyWrappers->append(new PropertyWrapper<int>(
       CSSPropertyOutlineOffset, &RenderStyle::outlineOffset,

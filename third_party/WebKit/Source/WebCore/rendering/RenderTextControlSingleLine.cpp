@@ -376,7 +376,7 @@ PassRefPtr<RenderStyle> RenderTextControlSingleLine::createInnerTextStyle(
   // Do not allow line-height to be smaller than our default.
   if (textBlockStyle->fontMetrics().lineSpacing() >
       lineHeight(true, HorizontalLine, PositionOfInteriorLineBoxes))
-    textBlockStyle->setLineHeight(Length(-100.0f, Percent));
+    textBlockStyle->setLineHeight(RenderStyle::initialLineHeight());
 
   textBlockStyle->setDisplay(BLOCK);
 
