@@ -50,7 +50,13 @@ static const int dateDefaultStepBase = 0;
 static const int dateStepScaleFactor = 86400000;
 
 inline DateInputType::DateInputType(HTMLInputElement* element)
-    : BaseDateAndTimeInputType(element) {}
+    : BaseDateAndTimeInputType(element)
+#if ENABLE(CALENDAR_PICKER)
+      ,
+      m_pickerElement(0)
+#endif
+{
+}
 
 PassOwnPtr<InputType> DateInputType::create(HTMLInputElement* element) {
   return adoptPtr(new DateInputType(element));
@@ -105,15 +111,16 @@ bool DateInputType::isDateField() const {
 #if ENABLE(CALENDAR_PICKER)
 void DateInputType::createShadowSubtree() {
   BaseDateAndTimeInputType::createShadowSubtree();
-  m_pickerElement = CalendarPickerElement::create(element()->document());
-  containerElement()->insertBefore(m_pickerElement.get(),
-                                   innerBlockElement()->nextSibling(),
-                                   ASSERT_NO_EXCEPTION);
+  RefPtr<CalendarPickerElement> pickerElement =
+      CalendarPickerElement::create(element()->document());
+  m_pickerElement = pickerElement.get();
+  containerElement()->insertBefore(
+      m_pickerElement, innerBlockElement()->nextSibling(), ASSERT_NO_EXCEPTION);
 }
 
 void DateInputType::destroyShadowSubtree() {
   TextFieldInputType::destroyShadowSubtree();
-  m_pickerElement.clear();
+  m_pickerElement = 0;
 }
 
 bool DateInputType::needsContainer() const {
