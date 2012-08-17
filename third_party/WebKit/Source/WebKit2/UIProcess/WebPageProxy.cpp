@@ -2357,7 +2357,7 @@ void WebPageProxy::didReceiveIntentForFrame(
   MESSAGE_CHECK(frame);
 
   RefPtr<WebIntentData> webIntentData =
-      WebIntentData::create(intentData, m_process);
+      WebIntentData::create(intentData, m_process.get());
   m_loaderClient.didReceiveIntentForFrame(this, frame, webIntentData.get(),
                                           userData.get());
 }
