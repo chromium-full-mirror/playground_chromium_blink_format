@@ -163,7 +163,7 @@ void HTMLViewSourceDocument::processTagToken(const String& source,
     bool isLink = name == srcAttr || name == hrefAttr;
     index =
         addRange(source, index, iter->m_valueRange.m_end - token.startIndex(),
-                 "webkit-html-attribute-value", isLink, tagName == aTag);
+                 "webkit-html-attribute-value", isLink, tagName == aTag, value);
 
     ++iter;
   }
@@ -273,7 +273,8 @@ int HTMLViewSourceDocument::addRange(const String& source,
                                      int end,
                                      const String& className,
                                      bool isLink,
-                                     bool isAnchor) {
+                                     bool isAnchor,
+                                     const String& link) {
   ASSERT(start <= end);
   if (start == end)
     return start;
@@ -281,7 +282,7 @@ int HTMLViewSourceDocument::addRange(const String& source,
   String text = source.substring(start, end - start);
   if (!className.isEmpty()) {
     if (isLink)
-      m_current = addLink(text, isAnchor);
+      m_current = addLink(link, isAnchor);
     else
       m_current = addSpanWithClassName(className);
   }

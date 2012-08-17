@@ -64,7 +64,8 @@ class HTMLViewSourceDocument : public HTMLDocument {
                int end,
                const String& className,
                bool isLink = false,
-               bool isAnchor = false);
+               bool isAnchor = false,
+               const String& link = String());
   PassRefPtr<Element> addLink(const AtomicString& url, bool isAnchor);
   PassRefPtr<Element> addBase(const AtomicString& href);
 
