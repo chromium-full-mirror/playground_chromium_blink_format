@@ -35,6 +35,7 @@
 #include "SkColorMatrixFilter.h"
 #include "SkGpuDevice.h"
 #include "SkGrTexturePixelRef.h"
+#include "SkMagnifierImageFilter.h"
 #include <public/WebFilterOperation.h>
 #include <public/WebFilterOperations.h>
 #include <public/WebGraphicsContext3D.h>
@@ -358,6 +359,7 @@ WebKit::WebFilterOperations CCRenderSurfaceFilters::optimize(
     switch (op.type()) {
       case WebKit::WebFilterOperation::FilterTypeBlur:
       case WebKit::WebFilterOperation::FilterTypeDropShadow:
+      case WebKit::WebFilterOperation::FilterTypeZoom:
         newList.append(op);
         break;
       case WebKit::WebFilterOperation::FilterTypeBrightness:
@@ -424,6 +426,17 @@ SkBitmap CCRenderSurfaceFilters::apply(
         canvas->drawBitmap(state.source(), op.dropShadowOffset().x,
                            -op.dropShadowOffset().y);
         canvas->restore();
+        canvas->drawBitmap(state.source(), 0, 0);
+        break;
+      }
+      case WebKit::WebFilterOperation::FilterTypeZoom: {
+        SkPaint paint;
+        SkAutoTUnref<SkImageFilter> zoomFilter(new SkMagnifierImageFilter(
+            SkRect::MakeXYWH(op.zoomRect().x, op.zoomRect().y,
+                             op.zoomRect().width, op.zoomRect().height),
+            op.amount()));
+        paint.setImageFilter(zoomFilter.get());
+        canvas->saveLayer(0, &paint);
         canvas->drawBitmap(state.source(), 0, 0);
         break;
       }
