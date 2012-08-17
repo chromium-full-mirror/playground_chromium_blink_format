@@ -436,8 +436,8 @@ FloatRect HarfBuzzShaper::selectionRect(const FloatPoint& point,
                                         int from,
                                         int to) {
   float currentX = 0;
-  float fromX;
-  float toX;
+  float fromX = 0;
+  float toX = 0;
   bool foundFromX = false;
   bool foundToX = false;
 
