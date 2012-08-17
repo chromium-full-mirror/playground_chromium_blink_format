@@ -65,7 +65,7 @@ static void serverCallback(SoupServer* server,
     soup_message_body_append(message->response_body, SOUP_MEMORY_TAKE,
                              eina_strbuf_string_steal(buffer),
                              eina_strbuf_length_get(buffer));
-    eina_strbuf_string_free(buffer);
+    eina_strbuf_free(buffer);
   } else if (!strcmp(path, "/image.png"))
     soup_message_headers_replace(message->response_headers, "Set-Cookie",
                                  "baz=qux; Max-Age=60");
