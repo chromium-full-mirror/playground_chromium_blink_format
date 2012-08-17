@@ -321,6 +321,8 @@ void IDBDatabaseBackendImpl::setVersion(
                              database, version, callbacks, transaction),
           createCallbackTask(&IDBDatabaseBackendImpl::resetVersion, database,
                              m_version))) {
+    // FIXME: Remove one of the following lines.
+    ASSERT_NOT_REACHED();
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
   }
 }
@@ -570,8 +572,11 @@ void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(
       createCallbackTask(&IDBDatabaseBackendImpl::resetVersion, database,
                          m_version);
   if (!transaction->scheduleTask(intVersionTask.release(),
-                                 resetVersionOnAbortTask.release()))
+                                 resetVersionOnAbortTask.release())) {
+    // FIXME: Remove one of the following lines.
+    ASSERT_NOT_REACHED();
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+  }
   m_pendingSecondHalfOpenWithVersionCalls.append(
       PendingOpenWithVersionCall::create(callbacks, requestedVersion));
 }
