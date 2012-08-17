@@ -44,7 +44,7 @@ class StepRange;
 //  - Hour, Minute, Second, Millisecond, AM/PM
 class DateTimeEditElement : public HTMLDivElement,
                             public DateTimeFieldElement::FieldEventHandler,
-                            private SpinButtonElement::StepActionHandler {
+                            private SpinButtonElement::SpinButtonOwner {
   WTF_MAKE_NONCOPYABLE(DateTimeEditElement);
 
  public:
@@ -105,7 +105,7 @@ class DateTimeEditElement : public HTMLDivElement,
   virtual void fieldValueChanged() OVERRIDE FINAL;
   virtual void focusOnNextField() OVERRIDE FINAL;
 
-  // SpinButtonElement::StepActionHandler functions.
+  // SpinButtonElement::SpinButtonOwner functions.
   virtual void spinButtonStepDown() OVERRIDE FINAL;
   virtual void spinButtonStepUp() OVERRIDE FINAL;
 
