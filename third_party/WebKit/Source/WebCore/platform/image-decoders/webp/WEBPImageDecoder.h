@@ -51,6 +51,7 @@ class WEBPImageDecoder : public ImageDecoder {
   bool decode(bool onlySize);
 
   WebPIDecoder* m_decoder;
+  bool m_hasAlpha;
 };
 
 }  // namespace WebCore
