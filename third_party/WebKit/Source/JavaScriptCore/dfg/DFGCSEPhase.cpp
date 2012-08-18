@@ -849,6 +849,8 @@ class CSEPhase : public Phase {
     // At this point we will eliminate all references to this node.
     m_replacements[m_compileIndex] = replacement;
 
+    m_changed = true;
+
     return true;
   }
 
@@ -861,6 +863,8 @@ class CSEPhase : public Phase {
     ASSERT(node.refCount() == 1);
     ASSERT(node.mustGenerate());
     node.setOpAndDefaultFlags(Phantom);
+
+    m_changed = true;
   }
 
   void eliminate(NodeIndex nodeIndex, NodeType phantomType = Phantom) {
@@ -871,6 +875,8 @@ class CSEPhase : public Phase {
       return;
     ASSERT(node.mustGenerate());
     node.setOpAndDefaultFlags(phantomType);
+
+    m_changed = true;
   }
 
   void performNodeCSE(Node& node) {
@@ -992,8 +998,8 @@ class CSEPhase : public Phase {
 
       case GetLocalUnlinked: {
         NodeIndex relevantLocalOpIgnored;
-        m_changed |= setReplacement(getLocalLoadElimination(
-            node.unlinkedLocal(), relevantLocalOpIgnored, true));
+        setReplacement(getLocalLoadElimination(node.unlinkedLocal(),
+                                               relevantLocalOpIgnored, true));
         break;
       }
 
