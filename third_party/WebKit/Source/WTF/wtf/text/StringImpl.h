@@ -65,6 +65,7 @@ struct CStringTranslator;
 template <typename CharacterType>
 struct HashAndCharactersTranslator;
 struct HashAndUTF8CharactersTranslator;
+struct LCharBufferTranslator;
 struct CharBufferFromLiteralDataTranslator;
 struct SubstringTranslator;
 struct UCharBufferTranslator;
@@ -86,6 +87,7 @@ class StringImpl {
   friend struct WTF::HashAndCharactersTranslator;
   friend struct WTF::HashAndUTF8CharactersTranslator;
   friend struct WTF::CharBufferFromLiteralDataTranslator;
+  friend struct WTF::LCharBufferTranslator;
   friend struct WTF::SubstringTranslator;
   friend struct WTF::UCharBufferTranslator;
   friend class AtomicStringImpl;
