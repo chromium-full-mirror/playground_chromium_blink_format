@@ -106,7 +106,6 @@ class ElementAttributeData {
       const Attribute&,
       Element*,
       SynchronizationOfLazyAttribute = NotInSynchronizationOfLazyAttribute);
-  void removeAttribute(const QualifiedName&, Element*);
   void removeAttribute(
       size_t index,
       Element*,
@@ -169,15 +168,6 @@ inline size_t ElementAttributeData::length() const {
   if (isMutable())
     return m_mutableAttributeVector->size();
   return m_arraySize;
-}
-
-inline void ElementAttributeData::removeAttribute(const QualifiedName& name,
-                                                  Element* element) {
-  size_t index = getAttributeItemIndex(name);
-  if (index == notFound)
-    return;
-
-  removeAttribute(index, element);
 }
 
 inline Attribute* ElementAttributeData::getAttributeItem(
