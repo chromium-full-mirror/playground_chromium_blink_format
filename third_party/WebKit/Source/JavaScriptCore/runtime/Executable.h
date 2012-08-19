@@ -398,7 +398,9 @@ class EvalExecutable : public ScriptExecutable {
     return error;
   }
 
-  JSObject* compileOptimized(ExecState*, ScopeChainNode*);
+  JSObject* compileOptimized(ExecState*,
+                             ScopeChainNode*,
+                             unsigned bytecodeIndex);
 
 #if ENABLE(JIT)
   void jettisonOptimizedCode(JSGlobalData&);
@@ -442,7 +444,10 @@ class EvalExecutable : public ScriptExecutable {
       OverridesVisitChildren | ScriptExecutable::StructureFlags;
   EvalExecutable(ExecState*, const SourceCode&, bool);
 
-  JSObject* compileInternal(ExecState*, ScopeChainNode*, JITCode::JITType);
+  JSObject* compileInternal(ExecState*,
+                            ScopeChainNode*,
+                            JITCode::JITType,
+                            unsigned bytecodeIndex = UINT_MAX);
   static void visitChildren(JSCell*, SlotVisitor&);
 
   OwnPtr<EvalCodeBlock> m_evalCodeBlock;
@@ -473,7 +478,9 @@ class ProgramExecutable : public ScriptExecutable {
     return error;
   }
 
-  JSObject* compileOptimized(ExecState*, ScopeChainNode*);
+  JSObject* compileOptimized(ExecState*,
+                             ScopeChainNode*,
+                             unsigned bytecodeIndex);
 
 #if ENABLE(JIT)
   void jettisonOptimizedCode(JSGlobalData&);
@@ -510,7 +517,10 @@ class ProgramExecutable : public ScriptExecutable {
       OverridesVisitChildren | ScriptExecutable::StructureFlags;
   ProgramExecutable(ExecState*, const SourceCode&);
 
-  JSObject* compileInternal(ExecState*, ScopeChainNode*, JITCode::JITType);
+  JSObject* compileInternal(ExecState*,
+                            ScopeChainNode*,
+                            JITCode::JITType,
+                            unsigned bytecodeIndex = UINT_MAX);
   static void visitChildren(JSCell*, SlotVisitor&);
 
   OwnPtr<ProgramCodeBlock> m_programCodeBlock;
@@ -590,7 +600,9 @@ class FunctionExecutable : public ScriptExecutable {
     return error;
   }
 
-  JSObject* compileOptimizedForCall(ExecState*, ScopeChainNode*);
+  JSObject* compileOptimizedForCall(ExecState*,
+                                    ScopeChainNode*,
+                                    unsigned bytecodeIndex);
 
 #if ENABLE(JIT)
   void jettisonOptimizedCodeForCall(JSGlobalData&);
@@ -615,7 +627,9 @@ class FunctionExecutable : public ScriptExecutable {
     return error;
   }
 
-  JSObject* compileOptimizedForConstruct(ExecState*, ScopeChainNode*);
+  JSObject* compileOptimizedForConstruct(ExecState*,
+                                         ScopeChainNode*,
+                                         unsigned bytecodeIndex);
 
 #if ENABLE(JIT)
   void jettisonOptimizedCodeForConstruct(JSGlobalData&);
@@ -644,15 +658,16 @@ class FunctionExecutable : public ScriptExecutable {
 
   JSObject* compileOptimizedFor(ExecState* exec,
                                 ScopeChainNode* scopeChainNode,
+                                unsigned bytecodeIndex,
                                 CodeSpecializationKind kind) {
     ASSERT(exec->callee());
     ASSERT(exec->callee()->inherits(&JSFunction::s_info));
     ASSERT(jsCast<JSFunction*>(exec->callee())->jsExecutable() == this);
 
     if (kind == CodeForCall)
-      return compileOptimizedForCall(exec, scopeChainNode);
+      return compileOptimizedForCall(exec, scopeChainNode, bytecodeIndex);
     ASSERT(kind == CodeForConstruct);
-    return compileOptimizedForConstruct(exec, scopeChainNode);
+    return compileOptimizedForConstruct(exec, scopeChainNode, bytecodeIndex);
   }
 
 #if ENABLE(JIT)
@@ -754,10 +769,12 @@ class FunctionExecutable : public ScriptExecutable {
 
   JSObject* compileForCallInternal(ExecState*,
                                    ScopeChainNode*,
-                                   JITCode::JITType);
+                                   JITCode::JITType,
+                                   unsigned bytecodeIndex = UINT_MAX);
   JSObject* compileForConstructInternal(ExecState*,
                                         ScopeChainNode*,
-                                        JITCode::JITType);
+                                        JITCode::JITType,
+                                        unsigned bytecodeIndex = UINT_MAX);
 
   OwnPtr<FunctionCodeBlock>& codeBlockFor(CodeSpecializationKind kind) {
     if (kind == CodeForCall)

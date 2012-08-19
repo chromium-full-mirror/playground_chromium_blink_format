@@ -41,19 +41,21 @@ namespace DFG {
 JS_EXPORT_PRIVATE unsigned getNumCompilations();
 
 #if ENABLE(DFG_JIT)
-bool tryCompile(ExecState*, CodeBlock*, JITCode&);
+bool tryCompile(ExecState*, CodeBlock*, JITCode&, unsigned bytecodeIndex);
 bool tryCompileFunction(ExecState*,
                         CodeBlock*,
                         JITCode&,
-                        MacroAssemblerCodePtr& jitCodeWithArityCheck);
+                        MacroAssemblerCodePtr& jitCodeWithArityCheck,
+                        unsigned bytecodeIndex);
 #else
-inline bool tryCompile(ExecState*, CodeBlock*, JITCode&) {
+inline bool tryCompile(ExecState*, CodeBlock*, JITCode&, unsigned) {
   return false;
 }
 inline bool tryCompileFunction(ExecState*,
                                CodeBlock*,
                                JITCode&,
-                               MacroAssemblerCodePtr&) {
+                               MacroAssemblerCodePtr&,
+                               unsigned) {
   return false;
 }
 #endif

@@ -2973,30 +2973,33 @@ CodeBlock* FunctionCodeBlock::replacement() {
 }
 
 JSObject* ProgramCodeBlock::compileOptimized(ExecState* exec,
-                                             ScopeChainNode* scopeChainNode) {
+                                             ScopeChainNode* scopeChainNode,
+                                             unsigned bytecodeIndex) {
   if (replacement()->getJITType() == JITCode::nextTierJIT(getJITType()))
     return 0;
   JSObject* error = static_cast<ProgramExecutable*>(ownerExecutable())
-                        ->compileOptimized(exec, scopeChainNode);
+                        ->compileOptimized(exec, scopeChainNode, bytecodeIndex);
   return error;
 }
 
 JSObject* EvalCodeBlock::compileOptimized(ExecState* exec,
-                                          ScopeChainNode* scopeChainNode) {
+                                          ScopeChainNode* scopeChainNode,
+                                          unsigned bytecodeIndex) {
   if (replacement()->getJITType() == JITCode::nextTierJIT(getJITType()))
     return 0;
   JSObject* error = static_cast<EvalExecutable*>(ownerExecutable())
-                        ->compileOptimized(exec, scopeChainNode);
+                        ->compileOptimized(exec, scopeChainNode, bytecodeIndex);
   return error;
 }
 
 JSObject* FunctionCodeBlock::compileOptimized(ExecState* exec,
-                                              ScopeChainNode* scopeChainNode) {
+                                              ScopeChainNode* scopeChainNode,
+                                              unsigned bytecodeIndex) {
   if (replacement()->getJITType() == JITCode::nextTierJIT(getJITType()))
     return 0;
   JSObject* error = static_cast<FunctionExecutable*>(ownerExecutable())
                         ->compileOptimizedFor(
-                            exec, scopeChainNode,
+                            exec, scopeChainNode, bytecodeIndex,
                             m_isConstructor ? CodeForConstruct : CodeForCall);
   return error;
 }

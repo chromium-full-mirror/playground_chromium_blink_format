@@ -456,7 +456,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   ExecutableMemoryHandle* executableMemory() {
     return getJITCode().getExecutableMemory();
   }
-  virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*) = 0;
+  virtual JSObject* compileOptimized(ExecState*,
+                                     ScopeChainNode*,
+                                     unsigned bytecodeIndex) = 0;
   virtual void jettison() = 0;
   enum JITCompilationResult{AlreadyCompiled, CouldNotCompile,
                             CompiledSuccessfully};
@@ -1573,7 +1575,9 @@ class ProgramCodeBlock : public GlobalCodeBlock {
 
 #if ENABLE(JIT)
  protected:
-  virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
+  virtual JSObject* compileOptimized(ExecState*,
+                                     ScopeChainNode*,
+                                     unsigned bytecodeIndex);
   virtual void jettison();
   virtual bool jitCompileImpl(ExecState*);
   virtual CodeBlock* replacement();
@@ -1612,7 +1616,9 @@ class EvalCodeBlock : public GlobalCodeBlock {
 
 #if ENABLE(JIT)
  protected:
-  virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
+  virtual JSObject* compileOptimized(ExecState*,
+                                     ScopeChainNode*,
+                                     unsigned bytecodeIndex);
   virtual void jettison();
   virtual bool jitCompileImpl(ExecState*);
   virtual CodeBlock* replacement();
@@ -1661,7 +1667,9 @@ class FunctionCodeBlock : public CodeBlock {
 
 #if ENABLE(JIT)
  protected:
-  virtual JSObject* compileOptimized(ExecState*, ScopeChainNode*);
+  virtual JSObject* compileOptimized(ExecState*,
+                                     ScopeChainNode*,
+                                     unsigned bytecodeIndex);
   virtual void jettison();
   virtual bool jitCompileImpl(ExecState*);
   virtual CodeBlock* replacement();

@@ -42,6 +42,7 @@ inline bool jitCompileIfAppropriate(ExecState* exec,
                                     OwnPtr<CodeBlockType>& codeBlock,
                                     JITCode& jitCode,
                                     JITCode::JITType jitType,
+                                    unsigned bytecodeIndex,
                                     JITCompilationEffort effort) {
   JSGlobalData& globalData = exec->globalData();
 
@@ -57,7 +58,8 @@ inline bool jitCompileIfAppropriate(ExecState* exec,
 
   bool dfgCompiled = false;
   if (jitType == JITCode::DFGJIT)
-    dfgCompiled = DFG::tryCompile(exec, codeBlock.get(), jitCode);
+    dfgCompiled =
+        DFG::tryCompile(exec, codeBlock.get(), jitCode, bytecodeIndex);
   if (dfgCompiled) {
     if (codeBlock->alternative())
       codeBlock->alternative()->unlinkIncomingCalls();
@@ -86,6 +88,7 @@ inline bool jitCompileFunctionIfAppropriate(
     MacroAssemblerCodePtr& jitCodeWithArityCheck,
     SharedSymbolTable*& symbolTable,
     JITCode::JITType jitType,
+    unsigned bytecodeIndex,
     JITCompilationEffort effort) {
   JSGlobalData& globalData = exec->globalData();
 
@@ -103,7 +106,7 @@ inline bool jitCompileFunctionIfAppropriate(
   bool dfgCompiled = false;
   if (jitType == JITCode::DFGJIT)
     dfgCompiled = DFG::tryCompileFunction(exec, codeBlock.get(), jitCode,
-                                          jitCodeWithArityCheck);
+                                          jitCodeWithArityCheck, bytecodeIndex);
   if (dfgCompiled) {
     if (codeBlock->alternative())
       codeBlock->alternative()->unlinkIncomingCalls();
