@@ -226,7 +226,6 @@ class Internals : public RefCounted<Internals>,
 
   unsigned wheelEventHandlerCount(Document*, ExceptionCode&);
   unsigned touchEventHandlerCount(Document*, ExceptionCode&);
-  bool hasTouchEventListener(Document*, ExceptionCode&);
 
   PassRefPtr<NodeList> nodesFromRect(Document*,
                                      int x,

@@ -3950,7 +3950,7 @@ bool EventHandler::handleTouchEvent(const PlatformTouchEvent& event) {
       Document* doc = node->document();
       if (!doc)
         continue;
-      if (!doc->hasListenerType(Document::TOUCH_LISTENER))
+      if (!doc->touchEventHandlerCount())
         continue;
 
       m_originatingTouchPointTargets.set(touchPointTargetKey, node);
@@ -3975,7 +3975,7 @@ bool EventHandler::handleTouchEvent(const PlatformTouchEvent& event) {
     Document* doc = touchTarget->toNode()->document();
     if (!doc)
       continue;
-    if (!doc->hasListenerType(Document::TOUCH_LISTENER))
+    if (!doc->touchEventHandlerCount())
       continue;
     Frame* targetFrame = doc->frame();
     if (!targetFrame)

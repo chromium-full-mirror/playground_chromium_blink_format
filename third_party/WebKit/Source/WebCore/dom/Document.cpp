@@ -4270,16 +4270,6 @@ void Document::addListenerTypeIfNeeded(const AtomicString& eventType) {
     addListenerType(TRANSITIONEND_LISTENER);
   else if (eventType == eventNames().beforeloadEvent)
     addListenerType(BEFORELOAD_LISTENER);
-#if ENABLE(TOUCH_EVENTS)
-  else if (eventType == eventNames().touchstartEvent ||
-           eventType == eventNames().touchmoveEvent ||
-           eventType == eventNames().touchendEvent ||
-           eventType == eventNames().touchcancelEvent) {
-    addListenerType(TOUCH_LISTENER);
-    if (Page* page = this->page())
-      page->chrome()->client()->needTouchEvents(true);
-  }
-#endif
   else if (eventType == eventNames().scrollEvent)
     addListenerType(SCROLL_LISTENER);
 }
@@ -6154,7 +6144,6 @@ void Document::didRemoveTouchEventHandler() {
   if (m_touchEventHandlerCount)
     return;
 
-  m_listenerTypes &= ~TOUCH_LISTENER;
   Page* page = this->page();
   if (!page)
     return;
