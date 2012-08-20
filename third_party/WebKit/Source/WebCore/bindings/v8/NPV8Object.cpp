@@ -261,15 +261,15 @@ bool _NPN_Invoke(NPP npp,
     return false;
   }
 
-  V8Proxy* proxy = toV8Proxy(npObject);
-  ASSERT(proxy);
+  Frame* frame = v8NpObject->rootObject->frame();
+  ASSERT(frame);
 
   // Call the function object.
   v8::Handle<v8::Function> function =
       v8::Handle<v8::Function>::Cast(functionObject);
   OwnArrayPtr<v8::Handle<v8::Value>> argv =
       createValueListFromVariantArgs(arguments, argumentCount, npObject);
-  v8::Local<v8::Value> resultObject = proxy->callFunction(
+  v8::Local<v8::Value> resultObject = frame->script()->callFunction(
       function, v8NpObject->v8Object, argumentCount, argv.get());
 
   // If we had an error, return false.  The spec is a little unclear here, but
@@ -321,13 +321,13 @@ bool _NPN_InvokeDefault(NPP npp,
   v8::Local<v8::Value> resultObject;
   v8::Handle<v8::Function> function(v8::Function::Cast(*functionObject));
   if (!function->IsNull()) {
-    V8Proxy* proxy = toV8Proxy(npObject);
-    ASSERT(proxy);
+    Frame* frame = v8NpObject->rootObject->frame();
+    ASSERT(frame);
 
     OwnArrayPtr<v8::Handle<v8::Value>> argv =
         createValueListFromVariantArgs(arguments, argumentCount, npObject);
-    resultObject = proxy->callFunction(function, functionObject, argumentCount,
-                                       argv.get());
+    resultObject = frame->script()->callFunction(function, functionObject,
+                                                 argumentCount, argv.get());
   }
   // If we had an error, return false.  The spec is a little unclear here, but
   // says "Returns true if the method was
