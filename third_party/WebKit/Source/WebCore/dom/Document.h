@@ -515,7 +515,14 @@ class Document : public ContainerNode,
   /**
    * Updates the pending sheet count and then calls updateActiveStylesheets.
    */
-  void removePendingSheet();
+  enum RemovePendingSheetNotificationType {
+    RemovePendingSheetNotifyImmediately,
+    RemovePendingSheetNotifyLater
+  };
+
+  void removePendingSheet(
+      RemovePendingSheetNotificationType = RemovePendingSheetNotifyImmediately);
+  void notifyRemovePendingSheetIfNeeded();
 
   /**
    * This method returns true if all top-level stylesheets have loaded
@@ -1402,6 +1409,10 @@ class Document : public ContainerNode,
                                const Vector<RefPtr<StyleSheet>>& newStylesheets,
                                bool& requiresStyleResolverReset,
                                bool& requiresFullStyleRecalc);
+  void didRemoveAllPendingStylesheet();
+  void setNeedsNotifyRemoveAllPendingStylesheet() {
+    m_needsNotifyRemoveAllPendingStylesheet = true;
+  }
 
   void seamlessParentUpdatedStylesheets();
   void notifySeamlessChildDocumentsOfStylesheetUpdate() const;
@@ -1483,7 +1494,8 @@ class Document : public ContainerNode,
 
   // But sometimes you need to ignore pending stylesheet count to
   // force an immediate layout when requested by JS.
-  bool m_ignorePendingStylesheets;
+  bool m_ignorePendingStylesheets : 1;
+  bool m_needsNotifyRemoveAllPendingStylesheet : 1;
 
   // If we do ignore the pending stylesheet count, then we need to add a boolean
   // to track that this happened so that we can do a full repaint when the
@@ -1747,6 +1759,11 @@ class Document : public ContainerNode,
   bool m_didDispatchViewportPropertiesChanged;
 #endif
 };
+
+inline void Document::notifyRemovePendingSheetIfNeeded() {
+  if (m_needsNotifyRemoveAllPendingStylesheet)
+    didRemoveAllPendingStylesheet();
+}
 
 // Put these methods here, because they require the Document definition, but we
 // really want to inline them.
