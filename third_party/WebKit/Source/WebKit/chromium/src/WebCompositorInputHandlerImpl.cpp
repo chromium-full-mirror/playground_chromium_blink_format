@@ -187,6 +187,7 @@ WebCompositorInputHandlerImpl::handleInputEventInternal(
             "cc", "WebCompositorInputHandlerImpl::handleInput wheel scroll",
             "deltaX", -wheelEvent.deltaX, "deltaY", -wheelEvent.deltaY);
         m_inputHandlerClient->scrollBy(
+            IntPoint(wheelEvent.x, wheelEvent.y),
             IntSize(-wheelEvent.deltaX, -wheelEvent.deltaY));
         m_inputHandlerClient->scrollEnd();
         return DidHandle;
@@ -230,6 +231,7 @@ WebCompositorInputHandlerImpl::handleInputEventInternal(
     const WebGestureEvent& gestureEvent =
         *static_cast<const WebGestureEvent*>(&event);
     m_inputHandlerClient->scrollBy(
+        IntPoint(gestureEvent.x, gestureEvent.y),
         IntSize(-gestureEvent.deltaX, -gestureEvent.deltaY));
     return DidHandle;
   } else if (event.type == WebInputEvent::GestureScrollEnd) {
@@ -284,7 +286,7 @@ WebCompositorInputHandlerImpl::handleGestureFling(
   CCInputHandlerClient::ScrollStatus scrollStatus =
       m_inputHandlerClient->scrollBegin(
           IntPoint(gestureEvent.x, gestureEvent.y),
-          CCInputHandlerClient::Wheel);
+          CCInputHandlerClient::Gesture);
   switch (scrollStatus) {
     case CCInputHandlerClient::ScrollStarted: {
       TRACE_EVENT_INSTANT0(

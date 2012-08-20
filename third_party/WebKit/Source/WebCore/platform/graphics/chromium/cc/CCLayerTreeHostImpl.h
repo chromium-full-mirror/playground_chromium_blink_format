@@ -84,7 +84,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   virtual CCInputHandlerClient::ScrollStatus scrollBegin(
       const IntPoint&,
       CCInputHandlerClient::ScrollInputType) OVERRIDE;
-  virtual void scrollBy(const IntSize&) OVERRIDE;
+  virtual void scrollBy(const IntPoint&, const IntSize&) OVERRIDE;
   virtual void scrollEnd() OVERRIDE;
   virtual void pinchGestureBegin() OVERRIDE;
   virtual void pinchGestureUpdate(float, const IntPoint&) OVERRIDE;
@@ -323,6 +323,7 @@ class CCLayerTreeHostImpl : public CCInputHandlerClient,
   CCLayerImpl* m_rootScrollLayerImpl;
   CCLayerImpl* m_currentlyScrollingLayerImpl;
   int m_scrollingLayerIdFromPreviousTree;
+  bool m_scrollDeltaIsInScreenSpace;
   CCLayerTreeSettings m_settings;
   IntSize m_layoutViewportSize;
   IntSize m_deviceViewportSize;
