@@ -1389,39 +1389,6 @@ class ApplyPropertyTextDecoration {
   }
 };
 
-class ApplyPropertyUnicodeBidi {
- public:
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
-    if (value->isValueList()) {
-      EUnicodeBidi rendererUnicodeBidi = RenderStyle::initialUnicodeBidi();
-      for (CSSValueListIterator i = value; i.hasMore(); i.advance()) {
-        CSSValue* item = i.value();
-        ASSERT(item->isPrimitiveValue());
-        EUnicodeBidi currentValue = *static_cast<CSSPrimitiveValue*>(item);
-        ASSERT(currentValue == Override || currentValue == Isolate);
-        if (currentValue != rendererUnicodeBidi &&
-            rendererUnicodeBidi != RenderStyle::initialUnicodeBidi())
-          rendererUnicodeBidi = OverrideIsolate;
-        else
-          rendererUnicodeBidi = currentValue;
-      }
-      styleResolver->style()->setUnicodeBidi(rendererUnicodeBidi);
-    }
-    if (!value->isPrimitiveValue())
-      return;
-    CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
-    styleResolver->style()->setUnicodeBidi(*primitiveValue);
-  }
-  static PropertyHandler createHandler() {
-    PropertyHandler handler = ApplyPropertyDefaultBase<
-        EUnicodeBidi, &RenderStyle::unicodeBidi, EUnicodeBidi,
-        &RenderStyle::setUnicodeBidi, EUnicodeBidi,
-        &RenderStyle::initialUnicodeBidi>::createHandler();
-    return PropertyHandler(handler.inheritFunction(), handler.initialFunction(),
-                           &applyValue);
-  }
-};
-
 class ApplyPropertyLineHeight {
  public:
   static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
@@ -2741,8 +2708,12 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyLength<&RenderStyle::top, &RenderStyle::setTop,
                           &RenderStyle::initialOffset,
                           AutoEnabled>::createHandler());
-  setPropertyHandler(CSSPropertyUnicodeBidi,
-                     ApplyPropertyUnicodeBidi::createHandler());
+  setPropertyHandler(
+      CSSPropertyUnicodeBidi,
+      ApplyPropertyDefault<EUnicodeBidi, &RenderStyle::unicodeBidi,
+                           EUnicodeBidi, &RenderStyle::setUnicodeBidi,
+                           EUnicodeBidi,
+                           &RenderStyle::initialUnicodeBidi>::createHandler());
   setPropertyHandler(CSSPropertyVerticalAlign,
                      ApplyPropertyVerticalAlign::createHandler());
   setPropertyHandler(

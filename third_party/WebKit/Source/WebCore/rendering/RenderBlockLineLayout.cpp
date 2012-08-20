@@ -1212,7 +1212,7 @@ static inline void constructBidiRuns(InlineBidiResolver& topResolver,
       determineDirectionality(
           direction, InlineIterator(isolatedInline, isolatedRun->object(), 0));
     else {
-      ASSERT(unicodeBidi == Isolate || unicodeBidi == OverrideIsolate);
+      ASSERT(unicodeBidi == Isolate || unicodeBidi == IsolateOverride);
       direction = isolatedInline->style()->direction();
     }
     isolatedResolver.setStatus(

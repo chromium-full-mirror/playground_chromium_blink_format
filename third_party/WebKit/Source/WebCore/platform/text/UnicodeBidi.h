@@ -34,16 +34,16 @@ enum EUnicodeBidi {
   Override,
   Isolate,
   Plaintext,
-  OverrideIsolate,
+  IsolateOverride,
 };
 
 inline bool isIsolated(const EUnicodeBidi& unicodeBidi) {
-  return unicodeBidi == Isolate || unicodeBidi == OverrideIsolate ||
+  return unicodeBidi == Isolate || unicodeBidi == IsolateOverride ||
          unicodeBidi == Plaintext;
 }
 
 inline bool isOverride(EUnicodeBidi unicodeBidi) {
-  return unicodeBidi == Override || unicodeBidi == OverrideIsolate;
+  return unicodeBidi == Override || unicodeBidi == IsolateOverride;
 }
 }
 
