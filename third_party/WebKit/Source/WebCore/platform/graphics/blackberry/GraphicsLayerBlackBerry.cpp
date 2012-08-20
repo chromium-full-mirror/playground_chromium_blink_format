@@ -58,6 +58,10 @@
 #include "LayerWebKitThread.h"
 #include "NotImplemented.h"
 
+#if DEBUG_LAYER_ANIMATION
+#include <wtf/text/CString.h>
+#endif
+
 namespace WebCore {
 
 static void setLayerBorderColor(LayerWebKitThread& layer, const Color& color) {
@@ -438,9 +442,10 @@ bool GraphicsLayerBlackBerry::addAnimation(const KeyframeValueList& values,
       values, boxSize, animation, animationName, timeOffset);
 
 #if DEBUG_LAYER_ANIMATION
-  fprintf(
-      stderr, "LayerAnimation 0x%08x: Adding animation %s for property %d\n",
-      layerAnimation.get(), animationName.latin1().data(), values.property());
+  fprintf(stderr,
+          "LayerAnimation 0x%08x: Adding animation %s for property %d\n",
+          (int)layerAnimation.get(), animationName.latin1().data(),
+          values.property());
 #endif
 
   m_runningAnimations.append(layerAnimation);
@@ -459,7 +464,7 @@ void GraphicsLayerBlackBerry::pauseAnimation(const String& animationName,
              removeAnimationByName(animationName, m_runningAnimations)) {
 #if DEBUG_LAYER_ANIMATION
     fprintf(stderr, "LayerAnimation 0x%08x: Pausing animation %s\n",
-            animation.get(), animation->name().latin1().data());
+            (int)animation.get(), animation->name().latin1().data());
 #endif
 
     // LayerAnimation is readonly. Create a new animation with the same data
@@ -477,7 +482,7 @@ void GraphicsLayerBlackBerry::pauseAnimation(const String& animationName,
 
 #if DEBUG_LAYER_ANIMATION
     fprintf(stderr, "LayerAnimation 0x%08x: Paused animation %s\n",
-            animation.get(), animation->name().latin1().data());
+            (int)animation.get(), animation->name().latin1().data());
 #endif
   };
 
