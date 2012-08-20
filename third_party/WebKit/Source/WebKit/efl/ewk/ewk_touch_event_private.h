@@ -26,6 +26,8 @@
 #ifndef ewk_touch_event_private_h
 #define ewk_touch_event_private_h
 
+#if ENABLE(TOUCH_EVENTS)
+
 #include "PlatformTouchEvent.h"
 #include "ewk_frame.h"
 
@@ -36,5 +38,7 @@ WebCore::PlatformTouchEvent platformTouchEvent(Evas_Coord x,
                                                Ewk_Touch_Event_Type action,
                                                unsigned modifiers);
 }  // namespace EWKPrivate
+
+#endif  // ENABLE(TOUCH_EVENTS)
 
 #endif  // ewk_touch_event_private_h
