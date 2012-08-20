@@ -180,7 +180,7 @@ InspectorController::InspectorController(Page* page,
 
 #if ENABLE(WEBGL)
   m_agents.append(InspectorWebGLAgent::create(m_instrumentingAgents.get(),
-                                              m_state.get(),
+                                              m_state.get(), page,
                                               m_injectedScriptManager.get()));
 #endif
 
