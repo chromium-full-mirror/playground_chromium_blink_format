@@ -256,6 +256,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
         bytecodeIndex));
   }
 
+#if ENABLE(LLINT)
+  Instruction* adjustPCIfAtCallSite(Instruction*);
+#endif
   unsigned bytecodeOffset(ExecState*, ReturnAddressPtr);
 
   unsigned bytecodeOffsetForCallAtIndex(unsigned index) {

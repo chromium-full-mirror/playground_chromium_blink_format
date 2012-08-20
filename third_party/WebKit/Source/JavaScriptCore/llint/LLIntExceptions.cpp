@@ -38,12 +38,20 @@
 namespace JSC {
 namespace LLInt {
 
+static void fixupPCforExceptionIfNeeded(ExecState* exec) {
+  CodeBlock* codeBlock = exec->codeBlock();
+  ASSERT(!!codeBlock);
+  Instruction* pc = exec->currentVPC();
+  exec->setCurrentVPC(codeBlock->adjustPCIfAtCallSite(pc));
+}
+
 void interpreterThrowInCaller(ExecState* exec, ReturnAddressPtr pc) {
   JSGlobalData* globalData = &exec->globalData();
   NativeCallFrameTracer tracer(globalData, exec);
 #if LLINT_SLOW_PATH_TRACING
   dataLog("Throwing exception %s.\n", globalData->exception.description());
 #endif
+  fixupPCforExceptionIfNeeded(exec);
   genericThrow(globalData, exec, globalData->exception,
                exec->codeBlock()->bytecodeOffset(exec, pc));
 }
@@ -59,6 +67,7 @@ Instruction* returnToThrow(ExecState* exec, Instruction* pc) {
   dataLog("Throwing exception %s (returnToThrow).\n",
           globalData->exception.description());
 #endif
+  fixupPCforExceptionIfNeeded(exec);
   genericThrow(globalData, exec, globalData->exception,
                pc - exec->codeBlock()->instructions().begin());
 
@@ -72,6 +81,7 @@ void* callToThrow(ExecState* exec, Instruction* pc) {
   dataLog("Throwing exception %s (callToThrow).\n",
           globalData->exception.description());
 #endif
+  fixupPCforExceptionIfNeeded(exec);
   genericThrow(globalData, exec, globalData->exception,
                pc - exec->codeBlock()->instructions().begin());
 
