@@ -1514,6 +1514,8 @@ class RenderBlock : public RenderBox {
 
   virtual bool recomputeLogicalWidth();
 
+  virtual bool canCollapseAnonymousBlockChild() const { return true; }
+
  public:
   LayoutUnit offsetFromLogicalTopOfFirstPage() const;
   RenderRegion* regionAtBlockOffset(LayoutUnit) const;
