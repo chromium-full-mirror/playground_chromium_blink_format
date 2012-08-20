@@ -366,6 +366,8 @@ String int32ToWebCoreString(int value);
 
 PassRefPtr<DOMStringList> toDOMStringList(v8::Handle<v8::Value>);
 
+void crashIfV8IsDead();
+
 class V8ParameterBase {
  public:
   operator String() { return toString<String>(); }
