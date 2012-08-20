@@ -417,7 +417,7 @@ void WebDevToolsAgentImpl::didCreateScriptContext(WebFrameImpl* webframe,
   if (worldId)
     return;
   if (WebCore::Frame* frame = webframe->frame())
-    frame->script()->proxy()->setContextDebugId(m_hostId);
+    frame->script()->setContextDebugId(m_hostId);
 }
 
 void WebDevToolsAgentImpl::mainFrameViewCreated(WebFrameImpl* webFrame) {
