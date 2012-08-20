@@ -134,7 +134,7 @@ void V8LazyEventListener::prepareListenerObject(
     return;
   // Use the outer scope to hold context.
   v8::Local<v8::Context> v8Context =
-      worldContext().adjustedContext(frame->script()->proxy());
+      worldContext().adjustedContext(frame->script());
   // Bail out if we cannot get the context.
   if (v8Context.IsEmpty())
     return;
