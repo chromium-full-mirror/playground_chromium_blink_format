@@ -92,7 +92,7 @@ class FakeCCThread : public WebCore::CCThread {
 
 class FakeCCTimeSource : public WebCore::CCTimeSource {
  public:
-  FakeCCTimeSource() : m_active(false), m_client(0) {}
+  FakeCCTimeSource() : m_active(false), m_nextTickTime(0), m_client(0) {}
 
   virtual ~FakeCCTimeSource() {}
 
@@ -112,8 +112,11 @@ class FakeCCTimeSource : public WebCore::CCTimeSource {
       m_client->onTimerTick();
   }
 
+  void setNextTickTime(double nextTickTime) { m_nextTickTime = nextTickTime; }
+
  protected:
   bool m_active;
+  double m_nextTickTime;
   WebCore::CCTimeSourceClient* m_client;
 };
 
