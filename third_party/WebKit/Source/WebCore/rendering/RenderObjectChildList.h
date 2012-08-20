@@ -51,7 +51,7 @@ class RenderObjectChildList {
 
   RenderObject* removeChildNode(RenderObject* owner,
                                 RenderObject*,
-                                bool fullRemove = true);
+                                bool notifyRenderer = true);
   void appendChildNode(RenderObject* owner,
                        RenderObject*,
                        bool notifyRenderer = true);
