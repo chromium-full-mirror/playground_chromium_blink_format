@@ -386,7 +386,7 @@ void RenderLineBoxList::dirtyLinesFromChangedChild(RenderObject* container,
     // For an empty inline, go ahead and propagate the check up to our parent,
     // unless the parent
     // is already dirty.
-    if (container->isInline() && !container->parent()->ancestorLineBoxDirty()) {
+    if (container->isInline() && !container->ancestorLineBoxDirty()) {
       container->parent()->dirtyLinesFromChangedChild(container);
       container->setAncestorLineBoxDirty();  // Mark the container to avoid
                                              // dirtying the same lines again
@@ -435,7 +435,7 @@ void RenderLineBoxList::dirtyLinesFromChangedChild(RenderObject* container,
       // This isn't good enough, since we won't locate the root line box that
       // encloses the removed
       // <br>. We have to just over-invalidate a bit and go up to our parent.
-      if (!inlineContainer->parent()->ancestorLineBoxDirty()) {
+      if (!inlineContainer->ancestorLineBoxDirty()) {
         inlineContainer->parent()->dirtyLinesFromChangedChild(inlineContainer);
         inlineContainer->setAncestorLineBoxDirty();  // Mark the container to
                                                      // avoid dirtying the same
