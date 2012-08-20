@@ -92,12 +92,11 @@ class V8PerIsolateData {
   v8::Persistent<v8::Context>& auxiliaryContext() { return m_auxiliaryContext; }
 
   void registerDOMDataStore(DOMDataStore* domDataStore) {
-    ASSERT(m_domDataList.find(domDataStore) == notFound);
     m_domDataList.append(domDataStore);
   }
 
   void unregisterDOMDataStore(DOMDataStore* domDataStore) {
-    ASSERT(m_domDataList.find(domDataStore) != notFound);
+    ASSERT(m_domDataList.find(domDataStore));
     m_domDataList.remove(m_domDataList.find(domDataStore));
   }
 
