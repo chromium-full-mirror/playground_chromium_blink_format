@@ -26,6 +26,7 @@
 #include "WebKitDOMHTMLInputElementPrivate.h"
 #include "WebKitDOMHTMLTextAreaElement.h"
 #include "WebKitDOMHTMLTextAreaElementPrivate.h"
+#include "WebKitDOMWebKitNamedFlow.h"
 
 using namespace WebKit;
 
@@ -58,6 +59,15 @@ gchar* webkit_dom_html_element_get_class_name(WebKitDOMHTMLElement* element) {
 void webkit_dom_html_element_set_class_name(WebKitDOMHTMLElement* element,
                                             const gchar* value) {
   webkit_dom_element_set_class_name(WEBKIT_DOM_ELEMENT(element), value);
+}
+
+gboolean webkit_dom_webkit_named_flow_get_overflow(
+    WebKitDOMWebKitNamedFlow* flow) {
+  g_warning(
+      "The WebKitDOMWebKitNamedFlow::overflow property has been renamed to "
+      "WebKitDOMWebKitNamedFlow::overset. Please update your code to use the "
+      "new name.");
+  return webkit_dom_webkit_named_flow_get_overset(flow);
 }
 
 void webkit_dom_html_form_element_dispatch_form_change(

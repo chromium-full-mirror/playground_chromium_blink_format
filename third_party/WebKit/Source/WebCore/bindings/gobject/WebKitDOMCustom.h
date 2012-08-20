@@ -48,6 +48,8 @@ WEBKIT_API void webkit_dom_html_form_element_dispatch_form_change(
     WebKitDOMHTMLFormElement* self);
 WEBKIT_API void webkit_dom_html_form_element_dispatch_form_input(
     WebKitDOMHTMLFormElement* self);
+WEBKIT_API gboolean
+webkit_dom_webkit_named_flow_get_overflow(WebKitDOMWebKitNamedFlow* flow);
 
 G_END_DECLS
 
