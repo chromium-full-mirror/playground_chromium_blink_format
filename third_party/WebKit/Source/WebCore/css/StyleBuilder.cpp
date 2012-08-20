@@ -3534,5 +3534,12 @@ StyleBuilder::StyleBuilder() {
                         &RenderStyle::hasAutoZIndex,
                         &RenderStyle::setHasAutoZIndex>::createHandler());
   setPropertyHandler(CSSPropertyZoom, ApplyPropertyZoom::createHandler());
+#if ENABLE(CSS_COMPOSITING)
+  setPropertyHandler(
+      CSSPropertyWebkitBlendMode,
+      ApplyPropertyDefault<BlendMode, &RenderStyle::blendMode, BlendMode,
+                           &RenderStyle::setBlendMode, BlendMode,
+                           &RenderStyle::initialBlendMode>::createHandler());
+#endif
 }
 }
