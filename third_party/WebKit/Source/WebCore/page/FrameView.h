@@ -282,6 +282,8 @@ class FrameView : public ScrollView {
 
   Color documentBackgroundColor() const;
 
+  bool isInChildFrameWithFrameFlattening() const;
+
   static double currentPaintTimeStamp() {
     return sCurrentPaintTimeStamp;
   }  // returns 0 if not painting
@@ -498,7 +500,6 @@ class FrameView : public ScrollView {
 
   FrameView* parentFrameView() const;
 
-  bool isInChildFrameWithFrameFlattening();
   bool doLayoutWithFrameFlattening(bool allowSubtree);
 
   virtual AXObjectCache* axObjectCache() const;
