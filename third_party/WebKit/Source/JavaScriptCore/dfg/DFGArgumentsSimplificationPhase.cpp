@@ -317,6 +317,7 @@ class ArgumentsSimplificationPhase : public Phase {
           case CheckStructure:
           case ForwardCheckStructure:
           case StructureTransitionWatchpoint:
+          case ForwardStructureTransitionWatchpoint:
             // We don't care about these because if we get uses of the relevant
             // variable then we can safely get rid of these, too. This of course
             // relies on there not being any information transferred by the CFA
@@ -499,7 +500,8 @@ class ArgumentsSimplificationPhase : public Phase {
 
           case CheckStructure:
           case ForwardCheckStructure:
-          case StructureTransitionWatchpoint: {
+          case StructureTransitionWatchpoint:
+          case ForwardStructureTransitionWatchpoint: {
             // We can just get rid of this node, if it references a phantom
             // argument.
             if (!isOKToOptimize(m_graph[node.child1()]))

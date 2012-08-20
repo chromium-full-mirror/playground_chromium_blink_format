@@ -339,6 +339,7 @@ class CSEPhase : public Phase {
           break;
 
         case StructureTransitionWatchpoint:
+        case ForwardStructureTransitionWatchpoint:
           if (node.child1() == child1 &&
               structureSet.contains(node.structure()))
             return true;
@@ -414,6 +415,7 @@ class CSEPhase : public Phase {
           return false;
 
         case StructureTransitionWatchpoint:
+        case ForwardStructureTransitionWatchpoint:
           if (node.structure() == structure && node.child1() == child1)
             return true;
           break;
@@ -1145,6 +1147,7 @@ class CSEPhase : public Phase {
         break;
 
       case StructureTransitionWatchpoint:
+      case ForwardStructureTransitionWatchpoint:
         if (structureTransitionWatchpointElimination(node.structure(),
                                                      node.child1().index()))
           eliminate();
