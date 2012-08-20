@@ -740,7 +740,13 @@ StyleDifference RenderStyle::diff(
       rareInheritedData->userSelect != other->rareInheritedData->userSelect ||
       rareNonInheritedData->userDrag != other->rareNonInheritedData->userDrag ||
       rareNonInheritedData->m_borderFit !=
-          other->rareNonInheritedData->m_borderFit ||
+          other->rareNonInheritedData->m_borderFit
+#if ENABLE(CSS3_TEXT_DECORATION)
+      ||
+      rareNonInheritedData->m_textDecorationStyle !=
+          other->rareNonInheritedData->m_textDecorationStyle
+#endif  // CSS3_TEXT_DECORATION
+      ||
       rareInheritedData->textFillColor !=
           other->rareInheritedData->textFillColor ||
       rareInheritedData->textStrokeColor !=

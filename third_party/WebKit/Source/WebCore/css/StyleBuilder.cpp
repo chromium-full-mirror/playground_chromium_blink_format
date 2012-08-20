@@ -2707,6 +2707,13 @@ StyleBuilder::StyleBuilder() {
 #if ENABLE(CSS3_TEXT_DECORATION)
   setPropertyHandler(CSSPropertyWebkitTextDecorationLine,
                      ApplyPropertyTextDecoration::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitTextDecorationStyle,
+      ApplyPropertyDefault<
+          TextDecorationStyle, &RenderStyle::textDecorationStyle,
+          TextDecorationStyle, &RenderStyle::setTextDecorationStyle,
+          TextDecorationStyle,
+          &RenderStyle::initialTextDecorationStyle>::createHandler());
 #endif  // CSS3_TEXT_DECORATION
   setPropertyHandler(
       CSSPropertyTextIndent,

@@ -757,6 +757,12 @@ class RenderStyle : public RefCounted<RenderStyle> {
   ETextDecoration textDecoration() const {
     return static_cast<ETextDecoration>(visual->textDecoration);
   }
+#if ENABLE(CSS3_TEXT_DECORATION)
+  TextDecorationStyle textDecorationStyle() const {
+    return static_cast<TextDecorationStyle>(
+        rareNonInheritedData->m_textDecorationStyle);
+  }
+#endif  // CSS3_TEXT_DECORATION
   int wordSpacing() const;
   int letterSpacing() const;
 
@@ -1771,6 +1777,11 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setTextDecoration(ETextDecoration v) {
     SET_VAR(visual, textDecoration, v);
   }
+#if ENABLE(CSS3_TEXT_DECORATION)
+  void setTextDecorationStyle(TextDecorationStyle v) {
+    SET_VAR(rareNonInheritedData, m_textDecorationStyle, v);
+  }
+#endif  // CSS3_TEXT_DECORATION
   void setDirection(TextDirection v) { inherited_flags._direction = v; }
   void setLineHeight(Length specifiedLineHeight);
   bool setZoom(float);
@@ -2594,6 +2605,11 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static Length initialLineHeight() { return Length(-100.0, Percent); }
   static ETextAlign initialTextAlign() { return TASTART; }
   static ETextDecoration initialTextDecoration() { return TDNONE; }
+#if ENABLE(CSS3_TEXT_DECORATION)
+  static TextDecorationStyle initialTextDecorationStyle() {
+    return TextDecorationStyleSolid;
+  }
+#endif  // CSS3_TEXT_DECORATION
   static float initialZoom() { return 1.0f; }
   static int initialOutlineOffset() { return 0; }
   static float initialOpacity() { return 1.0f; }

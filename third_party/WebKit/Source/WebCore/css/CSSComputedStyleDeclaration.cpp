@@ -130,7 +130,7 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyRight, CSSPropertySpeak, CSSPropertyTableLayout,
     CSSPropertyTabSize, CSSPropertyTextAlign, CSSPropertyTextDecoration,
 #if ENABLE(CSS3_TEXT_DECORATION)
-    CSSPropertyWebkitTextDecorationLine,
+    CSSPropertyWebkitTextDecorationLine, CSSPropertyWebkitTextDecorationStyle,
 #endif  // CSS3_TEXT_DECORATION
     CSSPropertyTextIndent, CSSPropertyTextRendering, CSSPropertyTextShadow,
     CSSPropertyTextOverflow, CSSPropertyTextTransform, CSSPropertyTop,
@@ -1250,6 +1250,27 @@ static PassRefPtr<CSSValue> renderTextDecorationFlagsToCSSValue(
   return list;
 }
 
+#if ENABLE(CSS3_TEXT_DECORATION)
+static PassRefPtr<CSSValue> renderTextDecorationStyleFlagsToCSSValue(
+    TextDecorationStyle textDecorationStyle) {
+  switch (textDecorationStyle) {
+    case TextDecorationStyleSolid:
+      return cssValuePool().createIdentifierValue(CSSValueSolid);
+    case TextDecorationStyleDouble:
+      return cssValuePool().createIdentifierValue(CSSValueDouble);
+    case TextDecorationStyleDotted:
+      return cssValuePool().createIdentifierValue(CSSValueDotted);
+    case TextDecorationStyleDashed:
+      return cssValuePool().createIdentifierValue(CSSValueDashed);
+    case TextDecorationStyleWavy:
+      return cssValuePool().createIdentifierValue(CSSValueWavy);
+  }
+
+  ASSERT_NOT_REACHED();
+  return cssValuePool().createExplicitInitialValue();
+}
+#endif  // CSS3_TEXT_DECORATION
+
 static PassRefPtr<CSSValue> fillRepeatToCSSValue(EFillRepeat xRepeat,
                                                  EFillRepeat yRepeat) {
   // For backwards compatibility, if both values are equal, just return one of
@@ -2139,10 +2160,14 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyTextAlign:
       return cssValuePool().createValue(style->textAlign());
     case CSSPropertyTextDecoration:
+      return renderTextDecorationFlagsToCSSValue(style->textDecoration());
 #if ENABLE(CSS3_TEXT_DECORATION)
     case CSSPropertyWebkitTextDecorationLine:
-#endif  // CSS3_TEXT_DECORATION
       return renderTextDecorationFlagsToCSSValue(style->textDecoration());
+    case CSSPropertyWebkitTextDecorationStyle:
+      return renderTextDecorationStyleFlagsToCSSValue(
+          style->textDecorationStyle());
+#endif  // CSS3_TEXT_DECORATION
     case CSSPropertyWebkitTextDecorationsInEffect:
       return renderTextDecorationFlagsToCSSValue(
           style->textDecorationsInEffect());

@@ -417,6 +417,16 @@ inline ETextDecoration& operator|=(ETextDecoration& a, ETextDecoration b) {
   return a = a | b;
 }
 
+#if ENABLE(CSS3_TEXT_DECORATION)
+enum TextDecorationStyle {
+  TextDecorationStyleSolid,
+  TextDecorationStyleDouble,
+  TextDecorationStyleDotted,
+  TextDecorationStyleDashed,
+  TextDecorationStyleWavy
+};
+#endif  // CSS3_TEXT_DECORATION
+
 enum EPageBreak { PBAUTO, PBALWAYS, PBAVOID };
 
 enum EEmptyCell { SHOW, HIDE };
