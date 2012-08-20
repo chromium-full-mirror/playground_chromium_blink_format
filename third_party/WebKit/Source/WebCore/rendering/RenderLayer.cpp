@@ -3590,25 +3590,6 @@ void RenderLayer::paintLayerContents(RenderLayer* rootLayer,
               localPaintFlags);
   }
 
-  if ((localPaintFlags & PaintLayerPaintingCompositingMaskPhase) &&
-      shouldPaintContent && renderer()->hasMask() && !selectionOnly) {
-    if (useClipRect)
-      clipToRect(rootLayer, context, paintDirtyRect, damageRect,
-                 DoNotIncludeSelfForBorderRadius);  // Mask painting will handle
-                                                    // clipping to self.
-
-    // Paint the mask.
-    PaintInfo paintInfo(context, pixelSnappedIntRect(damageRect.rect()),
-                        PaintPhaseMask, false, paintingRootForRenderer, region,
-                        0);
-    renderer()->paint(paintInfo, paintOffset);
-
-    if (useClipRect) {
-      // Restore the clip.
-      restoreClip(context, paintDirtyRect, damageRect);
-    }
-  }
-
   if (isPaintingOverlayScrollbars) {
     clipToRect(rootLayer, context, paintDirtyRect, damageRect);
     paintOverflowControls(context, roundedIntPoint(paintOffset),
@@ -3627,6 +3608,25 @@ void RenderLayer::paintLayerContents(RenderLayer* rootLayer,
 
   // Make sure that we now use the original transparency context.
   ASSERT(transparencyLayerContext == context);
+
+  if ((localPaintFlags & PaintLayerPaintingCompositingMaskPhase) &&
+      shouldPaintContent && renderer()->hasMask() && !selectionOnly) {
+    if (useClipRect)
+      clipToRect(rootLayer, context, paintDirtyRect, damageRect,
+                 DoNotIncludeSelfForBorderRadius);  // Mask painting will handle
+                                                    // clipping to self.
+
+    // Paint the mask.
+    PaintInfo paintInfo(context, pixelSnappedIntRect(damageRect.rect()),
+                        PaintPhaseMask, false, paintingRootForRenderer, region,
+                        0);
+    renderer()->paint(paintInfo, paintOffset);
+
+    if (useClipRect) {
+      // Restore the clip.
+      restoreClip(context, paintDirtyRect, damageRect);
+    }
+  }
 
   // End our transparency layer
   if (haveTransparency && m_usedTransparency && !m_paintingInsideReflection) {
