@@ -87,9 +87,6 @@ class V8Proxy {
 
   Frame* frame() const { return m_frame; }
 
-  void clearForNavigation();
-  void clearForClose();
-
   void finishedWithEvent(Event*) {}
 
   // Evaluate a script file in the current execution environment.
@@ -159,8 +156,6 @@ class V8Proxy {
   }
 
  private:
-  void resetIsolatedWorlds();
-
   PassOwnPtr<v8::ScriptData> precompileScript(v8::Handle<v8::String>,
                                               CachedScript*);
 

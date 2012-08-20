@@ -209,6 +209,9 @@ class ScriptController {
   void updatePlatformScriptObjects();
   void cleanupScriptObjectsForPlugin(Widget*);
 
+  void clearForNavigation();
+  void clearForClose();
+
   NPObject* createScriptObjectForPluginElement(HTMLPlugInElement*);
   NPObject* windowScriptNPObject();
 
@@ -226,6 +229,8 @@ class ScriptController {
   static int contextDebugId(v8::Handle<v8::Context>);
 
  private:
+  void resetIsolatedWorlds();
+
   Frame* m_frame;
   const String* m_sourceURL;
 
