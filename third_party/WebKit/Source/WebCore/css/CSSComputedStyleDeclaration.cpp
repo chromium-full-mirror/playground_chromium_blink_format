@@ -146,13 +146,9 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitAnimationTimingFunction, CSSPropertyWebkitAppearance,
     CSSPropertyWebkitBackfaceVisibility, CSSPropertyWebkitBackgroundClip,
     CSSPropertyWebkitBackgroundComposite, CSSPropertyWebkitBackgroundOrigin,
-    CSSPropertyWebkitBackgroundSize,
-#if ENABLE(CSS_COMPOSITING)
-    CSSPropertyWebkitBlendMode,
-#endif
-    CSSPropertyWebkitBorderFit, CSSPropertyWebkitBorderHorizontalSpacing,
-    CSSPropertyWebkitBorderImage, CSSPropertyWebkitBorderVerticalSpacing,
-    CSSPropertyWebkitBoxAlign,
+    CSSPropertyWebkitBackgroundSize, CSSPropertyWebkitBorderFit,
+    CSSPropertyWebkitBorderHorizontalSpacing, CSSPropertyWebkitBorderImage,
+    CSSPropertyWebkitBorderVerticalSpacing, CSSPropertyWebkitBoxAlign,
 #if ENABLE(CSS_BOX_DECORATION_BREAK)
     CSSPropertyWebkitBoxDecorationBreak,
 #endif
@@ -2687,10 +2683,6 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
 #if ENABLE(CSS_FILTERS)
     case CSSPropertyWebkitFilter:
       return valueForFilter(style.get());
-#endif
-#if ENABLE(CSS_COMPOSITING)
-    case CSSPropertyWebkitBlendMode:
-      return cssValuePool().createValue(style->blendMode());
 #endif
     case CSSPropertyBackground:
       return getBackgroundShorthandValue();

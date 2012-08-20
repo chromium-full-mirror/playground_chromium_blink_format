@@ -424,10 +424,6 @@ class RenderLayer : public ScrollableArea {
 
   void updateTransform();
 
-#if ENABLE(CSS_COMPOSITING)
-  void updateBlendMode();
-#endif
-
   const LayoutSize& relativePositionOffset() const { return m_relativeOffset; }
 
   void clearClipRectsIncludingDescendants(
@@ -1163,10 +1159,6 @@ class RenderLayer : public ScrollableArea {
 
 #if ENABLE(CSS_FILTERS)
   bool m_hasFilterInfo : 1;
-#endif
-
-#if ENABLE(CSS_COMPOSITING)
-  BlendMode m_blendMode;
 #endif
 
   RenderBoxModelObject* m_renderer;
