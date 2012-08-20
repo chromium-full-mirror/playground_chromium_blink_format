@@ -155,7 +155,6 @@ class Range : public RefCounted<Range> {
                  RangeInFixedPosition* = 0) const;
   void getBorderAndTextQuads(Vector<FloatQuad>&) const;
   FloatRect boundingRect() const;
-  FloatRect transformFriendlyBoundingBox() const;
 
   void nodeChildrenChanged(ContainerNode*);
   void nodeChildrenWillBeRemoved(ContainerNode*);

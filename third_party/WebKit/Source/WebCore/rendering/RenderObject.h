@@ -847,6 +847,8 @@ class RenderObject : public CachedImageClient {
 
   void absoluteFocusRingQuads(Vector<FloatQuad>&);
 
+  static FloatRect absoluteBoundingBoxRectForRange(const Range*);
+
   // the rect that will be painted if this object is passed as the paintingRoot
   LayoutRect paintingRootRect(LayoutRect& topLevelRect);
 
