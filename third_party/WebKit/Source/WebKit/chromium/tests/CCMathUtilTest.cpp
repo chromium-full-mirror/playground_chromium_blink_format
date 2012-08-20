@@ -167,7 +167,8 @@ TEST(CCMathUtilTest, verifyEnclosingRectOfVerticesUsesCorrectInitialBounds) {
                        result);
 }
 
-TEST(CCMathUtilTest, smallestAngleBetweenVectors) {
+// http://webkit.org/b/94502
+TEST(CCMathUtilTest, DISABLED_smallestAngleBetweenVectors) {
   FloatSize x(1, 0);
   FloatSize y(0, 1);
   FloatSize testVector(0.5, 0.5);
