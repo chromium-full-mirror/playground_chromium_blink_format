@@ -113,8 +113,6 @@ class CookieManager : public BlackBerry::Platform::GuardedPointerBase {
                      const KURL& requestURL,
                      CookieFilter = WithHttpOnlyCookies) const;
 
-  void flushCookiesToBackingStore();
-
  private:
   friend CookieManager& cookieManager();
 
