@@ -228,7 +228,7 @@ void ScriptController::evaluateInIsolatedWorld(
         isolatedContext = iter->second;
       else {
         isolatedContext =
-            new V8IsolatedContext(proxy(), extensionGroup, worldID);
+            new V8IsolatedContext(m_frame, extensionGroup, worldID);
         if (isolatedContext->context().IsEmpty()) {
           delete isolatedContext;
           return;
@@ -243,7 +243,7 @@ void ScriptController::evaluateInIsolatedWorld(
       if (securityOriginIter != m_proxy->isolatedWorldSecurityOrigins().end())
         isolatedContext->setSecurityOrigin(securityOriginIter->second);
     } else {
-      isolatedContext = new V8IsolatedContext(proxy(), extensionGroup, worldID);
+      isolatedContext = new V8IsolatedContext(m_frame, extensionGroup, worldID);
       if (isolatedContext->context().IsEmpty()) {
         delete isolatedContext;
         return;
