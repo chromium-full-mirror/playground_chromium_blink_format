@@ -1357,15 +1357,8 @@ static int findSignalIndex(const QMetaObject* meta,
 }
 
 static JSClassRef prototypeForSignalsAndSlots() {
-  static JSClassDefinition classDef = {0, kJSClassAttributeNoAutomaticPrototype,
-                                       0, 0,
-                                       0, 0,
-                                       0, 0,
-                                       0, 0,
-                                       0, 0,
-                                       0, 0,
-                                       0, 0,
-                                       0};
+  static JSClassDefinition classDef = {
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, QtRuntimeMethod::call, 0, 0, 0};
   static JSClassRef cls = JSClassCreate(&classDef);
   return cls;
 }
@@ -1394,7 +1387,8 @@ JSValueRef QtRuntimeMethod::call(JSContextRef context,
                                  size_t argumentCount,
                                  const JSValueRef arguments[],
                                  JSValueRef* exception) {
-  QtRuntimeMethod* d = toRuntimeMethod(context, function);
+  QtRuntimeMethod* d =
+      reinterpret_cast<QtRuntimeMethod*>(JSObjectGetPrivate(function));
   if (!d) {
     setException(
         context, exception,
@@ -1457,52 +1451,57 @@ JSObjectRef QtRuntimeMethod::jsObjectRef(JSContextRef context,
   if (JSObjectRef cachedWrapper = m_instance->m_cachedMethods.get(this))
     return cachedWrapper;
 
+  static const JSClassDefinition classDefForConnect = {
+      0, 0, "connect", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, connect, 0, 0, 0};
+
+  static const JSClassDefinition classDefForDisconnect = {
+      0, 0, "disconnect", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, disconnect, 0, 0, 0};
+
+  static JSClassRef classRefConnect = JSClassCreate(&classDefForConnect);
+  static JSClassRef classRefDisconnect = JSClassCreate(&classDefForDisconnect);
+  bool isSignal = m_flags & MethodIsSignal;
+  JSObjectRef object =
+      JSObjectMake(context, prototypeForSignalsAndSlots(), this);
+  JSObjectRef connectFunction = JSObjectMake(context, classRefConnect, this);
+  JSObjectRef disconnectFunction =
+      JSObjectMake(context, classRefDisconnect, this);
+  JSPropertyAttributes attributes =
+      kJSPropertyAttributeDontEnum | kJSPropertyAttributeDontDelete;
+
   static JSStringRef connectStr = JSStringCreateWithUTF8CString("connect");
   static JSStringRef disconnectStr =
       JSStringCreateWithUTF8CString("disconnect");
+  static JSStringRef lengthStr = JSStringCreateWithUTF8CString("length");
+  static JSStringRef nameStr = JSStringCreateWithUTF8CString("name");
   JSRetainPtr<JSStringRef> actualNameStr(
       Adopt, JSStringCreateWithUTF8CString(m_identifier.constData()));
 
-  JSObjectRef object =
-      JSObjectMakeFunctionWithCallback(context, actualNameStr.get(), call);
+  JSObjectSetProperty(context, connectFunction, lengthStr,
+                      JSValueMakeNumber(context, isSignal ? 1 : 0), attributes,
+                      exception);
+  JSObjectSetProperty(context, connectFunction, nameStr,
+                      JSValueMakeString(context, connectStr), attributes,
+                      exception);
+  JSObjectSetProperty(context, disconnectFunction, lengthStr,
+                      JSValueMakeNumber(context, isSignal ? 1 : 0), attributes,
+                      exception);
+  JSObjectSetProperty(context, disconnectFunction, nameStr,
+                      JSValueMakeString(context, disconnectStr), attributes,
+                      exception);
 
-  JSObjectRef generalFunctionProto =
-      JSValueToObject(context, JSObjectGetPrototype(context, object), 0);
-  JSObjectRef runtimeMethodProto =
-      JSObjectMake(context, prototypeForSignalsAndSlots(), this);
-  JSObjectSetPrototype(context, runtimeMethodProto, generalFunctionProto);
-
-  JSObjectSetPrototype(context, object, runtimeMethodProto);
-
-  JSObjectRef connectFunction =
-      JSObjectMakeFunctionWithCallback(context, connectStr, connect);
-  JSObjectSetPrototype(context, connectFunction, runtimeMethodProto);
-
-  JSObjectRef disconnectFunction =
-      JSObjectMakeFunctionWithCallback(context, disconnectStr, disconnect);
-  JSObjectSetPrototype(context, disconnectFunction, runtimeMethodProto);
-
-  const JSPropertyAttributes attributes =
-      kJSPropertyAttributeDontEnum | kJSPropertyAttributeDontDelete;
   JSObjectSetProperty(context, object, connectStr, connectFunction, attributes,
                       exception);
   JSObjectSetProperty(context, object, disconnectStr, disconnectFunction,
+                      attributes, exception);
+  JSObjectSetProperty(context, object, lengthStr, JSValueMakeNumber(context, 0),
+                      attributes, exception);
+  JSObjectSetProperty(context, object, nameStr,
+                      JSValueMakeString(context, actualNameStr.get()),
                       attributes, exception);
 
   m_instance->m_cachedMethods.set(context, this, object);
 
   return object;
-}
-
-QtRuntimeMethod* QtRuntimeMethod::toRuntimeMethod(JSContextRef context,
-                                                  JSObjectRef object) {
-  JSObjectRef proto =
-      JSValueToObject(context, JSObjectGetPrototype(context, object), 0);
-  if (!proto)
-    return 0;
-  if (!JSValueIsObjectOfClass(context, proto, prototypeForSignalsAndSlots()))
-    return 0;
-  return static_cast<QtRuntimeMethod*>(JSObjectGetPrivate(proto));
 }
 
 JSValueRef QtRuntimeMethod::connectOrDisconnect(JSContextRef context,
@@ -1512,18 +1511,10 @@ JSValueRef QtRuntimeMethod::connectOrDisconnect(JSContextRef context,
                                                 const JSValueRef arguments[],
                                                 JSValueRef* exception,
                                                 bool connect) {
-  QtRuntimeMethod* d = toRuntimeMethod(context, thisObject);
+  QtRuntimeMethod* d =
+      static_cast<QtRuntimeMethod*>(JSObjectGetPrivate(thisObject));
   if (!d)
-    d = toRuntimeMethod(context, function);
-  if (!d) {
-    QString errorStr =
-        QStringLiteral(
-            "QtMetaMethod.%1: Cannot connect to/from deleted QObject")
-            .arg(connect ? QStringLiteral("connect")
-                         : QStringLiteral("disconnect"));
-    setException(context, exception, errorStr);
-    return JSValueMakeUndefined(context);
-  }
+    d = static_cast<QtRuntimeMethod*>(JSObjectGetPrivate(function));
 
   QString functionName =
       connect ? QStringLiteral("connect") : QStringLiteral("disconnect");
@@ -1571,14 +1562,17 @@ JSValueRef QtRuntimeMethod::connectOrDisconnect(JSContextRef context,
 
     // object.signal.connect(someFunction);
     if (JSObjectIsFunction(context, targetFunction)) {
-      // object.signal.connect(otherObject.slot);
-      if (QtRuntimeMethod* targetMethod =
-              toRuntimeMethod(context, targetFunction))
-        targetObject =
-            toRef(QtInstance::getQtInstance(targetMethod->m_object.data(),
-                                            d->m_instance->rootObject(),
-                                            QtInstance::QtOwnership)
-                      ->createRuntimeObject(toJS(context)));
+      if (JSValueIsObjectOfClass(context, targetFunction,
+                                 prototypeForSignalsAndSlots())) {
+        // object.signal.connect(otherObject.slot);
+        if (QtRuntimeMethod* targetMethod = static_cast<QtRuntimeMethod*>(
+                JSObjectGetPrivate(targetFunction)))
+          targetObject =
+              toRef(QtInstance::getQtInstance(targetMethod->m_object.data(),
+                                              d->m_instance->rootObject(),
+                                              QtInstance::QtOwnership)
+                        ->createRuntimeObject(toJS(context)));
+      }
     } else
       targetFunction = 0;
   } else {
