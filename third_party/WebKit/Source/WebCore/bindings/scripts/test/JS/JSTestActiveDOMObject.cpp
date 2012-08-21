@@ -21,6 +21,7 @@
 #include "config.h"
 #include "JSTestActiveDOMObject.h"
 
+#include "BindingSecurity.h"
 #include "ExceptionCode.h"
 #include "JSDOMBinding.h"
 #include "JSNode.h"
@@ -207,7 +208,7 @@ JSValue jsTestActiveDOMObjectExcitingAttr(ExecState* exec,
                                           PropertyName) {
   JSTestActiveDOMObject* castedThis =
       jsCast<JSTestActiveDOMObject*>(asObject(slotBase));
-  if (!castedThis->allowsAccessFrom(exec))
+  if (!BindingSecurity::shouldAllowAccessToDOMWindow(exec, castedThis->impl()))
     return jsUndefined();
   UNUSED_PARAM(exec);
   TestActiveDOMObject* impl =
@@ -221,7 +222,7 @@ JSValue jsTestActiveDOMObjectConstructor(ExecState* exec,
                                          PropertyName) {
   JSTestActiveDOMObject* domObject =
       jsCast<JSTestActiveDOMObject*>(asObject(slotBase));
-  if (!domObject->allowsAccessFrom(exec))
+  if (!BindingSecurity::shouldAllowAccessToDOMWindow(exec, domObject->impl()))
     return jsUndefined();
   return JSTestActiveDOMObject::getConstructor(exec, domObject->globalObject());
 }
@@ -240,7 +241,7 @@ jsTestActiveDOMObjectPrototypeFunctionExcitingFunction(ExecState* exec) {
   JSTestActiveDOMObject* castedThis =
       jsCast<JSTestActiveDOMObject*>(asObject(thisValue));
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestActiveDOMObject::s_info);
-  if (!castedThis->allowsAccessFrom(exec))
+  if (!BindingSecurity::shouldAllowAccessToDOMWindow(exec, castedThis->impl()))
     return JSValue::encode(jsUndefined());
   TestActiveDOMObject* impl =
       static_cast<TestActiveDOMObject*>(castedThis->impl());
