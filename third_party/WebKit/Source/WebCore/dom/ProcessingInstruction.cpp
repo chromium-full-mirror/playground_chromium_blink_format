@@ -97,7 +97,8 @@ void ProcessingInstruction::setNodeValue(const String& nodeValue,
   setData(nodeValue, ec);
 }
 
-PassRefPtr<Node> ProcessingInstruction::cloneNode(bool /*deep*/) {
+PassRefPtr<Node> ProcessingInstruction::cloneNode(bool /*deep*/,
+                                                  ExceptionCode&) {
   // FIXME: Is it a problem that this does not copy m_localHref?
   // What about other data members?
   return create(document(), m_target, m_data);

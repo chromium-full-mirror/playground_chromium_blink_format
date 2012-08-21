@@ -101,7 +101,7 @@ class ShadowRoot : public DocumentFragment,
   explicit ShadowRoot(Document*);
   virtual ~ShadowRoot();
   virtual String nodeName() const;
-  virtual PassRefPtr<Node> cloneNode(bool deep);
+  virtual PassRefPtr<Node> cloneNode(bool deep, ExceptionCode&);
   virtual bool childTypeAllowed(NodeType) const;
   virtual void childrenChanged(bool changedByParser,
                                Node* beforeChange,

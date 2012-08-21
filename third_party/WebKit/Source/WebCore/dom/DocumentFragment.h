@@ -48,7 +48,7 @@ class DocumentFragment : public ContainerNode {
 
  private:
   virtual NodeType nodeType() const;
-  virtual PassRefPtr<Node> cloneNode(bool deep);
+  virtual PassRefPtr<Node> cloneNode(bool deep, ExceptionCode&);
   virtual bool childTypeAllowed(NodeType) const;
 };
 
