@@ -142,6 +142,27 @@ class CallbackDispatcherFactory {
   }
 };
 
+class ReportErrorTask : public ScriptExecutionContext::Task {
+ public:
+  static PassOwnPtr<ReportErrorTask> create(
+      PassRefPtr<ErrorCallback> errorCallback,
+      FileError::ErrorCode errorCode) {
+    return adoptPtr(new ReportErrorTask(errorCallback, errorCode));
+  }
+
+  virtual void performTask(ScriptExecutionContext*) OVERRIDE {
+    m_errorCallback->handleEvent(FileError::create(m_errorCode).get());
+  }
+
+ private:
+  ReportErrorTask(PassRefPtr<ErrorCallback> errorCallback,
+                  FileError::ErrorCode errorCode)
+      : m_errorCallback(errorCallback), m_errorCode(errorCode) {}
+
+  RefPtr<ErrorCallback> m_errorCallback;
+  FileError::ErrorCode m_errorCode;
+};
+
 class FileSystemRootRequest : public RefCounted<FileSystemRootRequest> {
   WTF_MAKE_NONCOPYABLE(FileSystemRootRequest);
 
@@ -149,7 +170,7 @@ class FileSystemRootRequest : public RefCounted<FileSystemRootRequest> {
   static PassRefPtr<FileSystemRootRequest> create(
       PassRefPtr<FrontendProvider> frontendProvider,
       int requestId,
-      FileSystemType type) {
+      const String& type) {
     return adoptRef(
         new FileSystemRootRequest(frontendProvider, requestId, type));
   }
@@ -171,14 +192,14 @@ class FileSystemRootRequest : public RefCounted<FileSystemRootRequest> {
 
   FileSystemRootRequest(PassRefPtr<FrontendProvider> frontendProvider,
                         int requestId,
-                        FileSystemType type)
+                        const String& type)
       : m_frontendProvider(frontendProvider),
         m_requestId(requestId),
         m_type(type) {}
 
   RefPtr<FrontendProvider> m_frontendProvider;
   int m_requestId;
-  FileSystemType m_type;
+  String m_type;
 };
 
 bool FileSystemRootRequest::didHitError(FileError* error) {
@@ -188,17 +209,30 @@ bool FileSystemRootRequest::didHitError(FileError* error) {
 
 void FileSystemRootRequest::start(
     ScriptExecutionContext* scriptExecutionContext) {
-  RefPtr<EntryCallback> successCallback =
-      CallbackDispatcherFactory<EntryCallback>::create(
-          this, &FileSystemRootRequest::didGetEntry);
+  ASSERT(scriptExecutionContext);
+
   RefPtr<ErrorCallback> errorCallback =
       CallbackDispatcherFactory<ErrorCallback>::create(
           this, &FileSystemRootRequest::didHitError);
+  FileSystemType type;
+  if (m_type == DOMFileSystemBase::persistentPathPrefix)
+    type = FileSystemTypePersistent;
+  else if (m_type == DOMFileSystemBase::temporaryPathPrefix)
+    type = FileSystemTypeTemporary;
+  else {
+    scriptExecutionContext->postTask(
+        ReportErrorTask::create(errorCallback, FileError::SYNTAX_ERR));
+    return;
+  }
+
+  RefPtr<EntryCallback> successCallback =
+      CallbackDispatcherFactory<EntryCallback>::create(
+          this, &FileSystemRootRequest::didGetEntry);
   OwnPtr<ResolveURICallbacks> fileSystemCallbacks = ResolveURICallbacks::create(
-      successCallback, errorCallback, scriptExecutionContext, m_type, "/");
+      successCallback, errorCallback, scriptExecutionContext, type, "/");
 
   LocalFileSystem::localFileSystem().readFileSystem(
-      scriptExecutionContext, m_type, fileSystemCallbacks.release());
+      scriptExecutionContext, type, fileSystemCallbacks.release());
 }
 
 bool FileSystemRootRequest::didGetEntry(Entry* entry) {
@@ -266,19 +300,20 @@ void DirectoryContentRequest::start(
     ScriptExecutionContext* scriptExecutionContext) {
   ASSERT(scriptExecutionContext);
 
+  RefPtr<ErrorCallback> errorCallback =
+      CallbackDispatcherFactory<ErrorCallback>::create(
+          this, &DirectoryContentRequest::didHitError);
   FileSystemType type;
   String path;
   if (!DOMFileSystemBase::crackFileSystemURL(m_url, type, path)) {
-    reportResult(FileError::SYNTAX_ERR);
+    scriptExecutionContext->postTask(
+        ReportErrorTask::create(errorCallback, FileError::SYNTAX_ERR));
     return;
   }
 
   RefPtr<EntryCallback> successCallback =
       CallbackDispatcherFactory<EntryCallback>::create(
           this, &DirectoryContentRequest::didGetEntry);
-  RefPtr<ErrorCallback> errorCallback =
-      CallbackDispatcherFactory<ErrorCallback>::create(
-          this, &DirectoryContentRequest::didHitError);
   OwnPtr<ResolveURICallbacks> fileSystemCallbacks = ResolveURICallbacks::create(
       successCallback, errorCallback, scriptExecutionContext, type, path);
 
@@ -406,16 +441,22 @@ class MetadataRequest : public RefCounted<MetadataRequest> {
 };
 
 void MetadataRequest::start(ScriptExecutionContext* scriptExecutionContext) {
-  FileSystemType type;
-  DOMFileSystemBase::crackFileSystemURL(m_url, type, m_path);
+  ASSERT(scriptExecutionContext);
 
-  RefPtr<EntryCallback> successCallback =
-      CallbackDispatcherFactory<EntryCallback>::create(
-          this, &MetadataRequest::didGetEntry);
   RefPtr<ErrorCallback> errorCallback =
       CallbackDispatcherFactory<ErrorCallback>::create(
           this, &MetadataRequest::didHitError);
 
+  FileSystemType type;
+  if (!DOMFileSystemBase::crackFileSystemURL(m_url, type, m_path)) {
+    scriptExecutionContext->postTask(
+        ReportErrorTask::create(errorCallback, FileError::SYNTAX_ERR));
+    return;
+  }
+
+  RefPtr<EntryCallback> successCallback =
+      CallbackDispatcherFactory<EntryCallback>::create(
+          this, &MetadataRequest::didGetEntry);
   OwnPtr<ResolveURICallbacks> fileSystemCallbacks = ResolveURICallbacks::create(
       successCallback, errorCallback, scriptExecutionContext, type, m_path);
   LocalFileSystem::localFileSystem().readFileSystem(
@@ -531,19 +572,21 @@ class FileContentRequest : public EventListener {
 void FileContentRequest::start(ScriptExecutionContext* scriptExecutionContext) {
   ASSERT(scriptExecutionContext);
 
+  RefPtr<ErrorCallback> errorCallback =
+      CallbackDispatcherFactory<ErrorCallback>::create(
+          this, &FileContentRequest::didHitError);
+
   FileSystemType type;
   String path;
   if (!DOMFileSystemBase::crackFileSystemURL(m_url, type, path)) {
-    reportResult(FileError::SYNTAX_ERR);
+    scriptExecutionContext->postTask(
+        ReportErrorTask::create(errorCallback, FileError::SYNTAX_ERR));
     return;
   }
 
   RefPtr<EntryCallback> successCallback =
       CallbackDispatcherFactory<EntryCallback>::create(
           this, &FileContentRequest::didGetEntry);
-  RefPtr<ErrorCallback> errorCallback =
-      CallbackDispatcherFactory<ErrorCallback>::create(
-          this, &FileContentRequest::didHitError);
   OwnPtr<ResolveURICallbacks> fileSystemCallbacks = ResolveURICallbacks::create(
       successCallback, errorCallback, scriptExecutionContext, type, path);
 
@@ -638,7 +681,7 @@ void InspectorFileSystemAgent::disable(ErrorString*) {
 
 void InspectorFileSystemAgent::requestFileSystemRoot(ErrorString* error,
                                                      const String& origin,
-                                                     const String& typeString,
+                                                     const String& type,
                                                      int* requestId) {
   if (!m_enabled || !m_frontendProvider) {
     *error = "FileSystem agent is not enabled";
@@ -651,16 +694,6 @@ void InspectorFileSystemAgent::requestFileSystemRoot(ErrorString* error,
           error, SecurityOrigin::createFromString(origin).get());
   if (!scriptExecutionContext)
     return;
-
-  FileSystemType type;
-  if (typeString == DOMFileSystemBase::persistentPathPrefix)
-    type = FileSystemTypePersistent;
-  else if (typeString == DOMFileSystemBase::temporaryPathPrefix)
-    type = FileSystemTypeTemporary;
-  else {
-    *error = "Invalid FileSystem type";
-    return;
-  }
 
   *requestId = m_nextRequestId++;
   FileSystemRootRequest::create(m_frontendProvider, *requestId, type)
