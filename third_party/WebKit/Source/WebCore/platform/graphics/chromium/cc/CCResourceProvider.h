@@ -235,7 +235,9 @@ class CCScopedLockResourceForRead {
                               CCResourceProvider::ResourceId resourceId)
       : m_resourceProvider(resourceProvider),
         m_resourceId(resourceId),
-        m_textureId(resourceProvider->lockForRead(resourceId)) {}
+        m_textureId(resourceProvider->lockForRead(resourceId)) {
+    ASSERT(m_textureId);
+  }
 
   ~CCScopedLockResourceForRead() {
     m_resourceProvider->unlockForRead(m_resourceId);
