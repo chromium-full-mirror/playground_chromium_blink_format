@@ -173,8 +173,8 @@ void V8LazyEventListener::prepareListenerObject(
   code.append("\n};}}}})");
   v8::Handle<v8::String> codeExternalString = v8ExternalString(code);
 
-  v8::Handle<v8::Script> script =
-      V8Proxy::compileScript(codeExternalString, m_sourceURL, m_position);
+  v8::Handle<v8::Script> script = ScriptSourceCode::compileScript(
+      codeExternalString, m_sourceURL, m_position);
   if (script.IsEmpty())
     return;
 
@@ -251,8 +251,7 @@ void V8LazyEventListener::prepareListenerObject(
     wrappedFunction->Set(v8::String::NewSymbol("toString"), toStringFunction);
   }
 
-  wrappedFunction->SetName(v8::String::New(fromWebCoreString(m_functionName),
-                                           m_functionName.length()));
+  wrappedFunction->SetName(v8String(m_functionName));
 
   // FIXME: Remove the following comment-outs.
   // See https://bugs.webkit.org/show_bug.cgi?id=85152 for more details.

@@ -267,9 +267,7 @@ v8::Handle<v8::Value> V8InjectedScriptHost::getEventListenersCallback(
     if (!listeners->Length())
       continue;
     AtomicString eventType = listenersArray[i].eventType;
-    result->Set(
-        v8::String::New(fromWebCoreString(eventType), eventType.length()),
-        listeners);
+    result->Set(v8String(eventType), listeners);
   }
 
   return result;
