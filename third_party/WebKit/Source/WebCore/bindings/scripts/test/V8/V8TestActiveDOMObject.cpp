@@ -171,13 +171,13 @@ ConfigureV8TestActiveDOMObjectTemplate(
       {V8Node::GetRawTemplate()};
   v8::Handle<v8::Signature> excitingFunctionSignature =
       v8::Signature::New(desc, excitingFunctionArgc, excitingFunctionArgv);
-  proto->Set(v8::String::New("excitingFunction"),
+  proto->Set(v8::String::NewSymbol("excitingFunction"),
              v8::FunctionTemplate::New(
                  TestActiveDOMObjectV8Internal::excitingFunctionCallback,
                  v8Undefined(), excitingFunctionSignature));
 
   // Function 'postMessage' (ExtAttr: 'DoNotCheckSecurity')
-  proto->SetAccessor(v8::String::New("postMessage"),
+  proto->SetAccessor(v8::String::NewSymbol("postMessage"),
                      TestActiveDOMObjectV8Internal::postMessageAttrGetter,
                      TestActiveDOMObjectV8Internal::
                          TestActiveDOMObjectDomainSafeFunctionSetter,

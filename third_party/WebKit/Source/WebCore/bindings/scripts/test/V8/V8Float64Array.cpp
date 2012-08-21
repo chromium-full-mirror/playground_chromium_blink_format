@@ -117,7 +117,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8Float64ArrayTemplate(
       V8Float32Array::GetRawTemplate()};
   v8::Handle<v8::Signature> fooSignature =
       v8::Signature::New(desc, fooArgc, fooArgv);
-  proto->Set(v8::String::New("foo"),
+  proto->Set(v8::String::NewSymbol("foo"),
              v8::FunctionTemplate::New(Float64ArrayV8Internal::fooCallback,
                                        v8Undefined(), fooSignature));
 
