@@ -108,9 +108,7 @@ class MemoryInstrumentation {
   void addObject(const T& t, ObjectType ownerObjectType) {
     OwningTraits<T>::addObject(this, t, ownerObjectType);
   }
-  void addObject(const String&, ObjectType);
-  void addObject(const StringImpl*, ObjectType);
-  void addObject(const KURL&, ObjectType);
+
   template <typename T>
   void addInstrumentedObject(const T& t, ObjectType ownerObjectType) {
     OwningTraits<T>::addInstrumentedObject(this, t, ownerObjectType);
@@ -172,20 +170,14 @@ class MemoryInstrumentation {
     }
   };
 
-  // FIXME: get rid of addObject(String)
-  void addInstrumentedObjectImpl(const String* const& string,
-                                 ObjectType objectType,
-                                 OwningType) {
-    addObject(*string, objectType);
-  }
-  void addInstrumentedObjectImpl(const StringImpl* const& string,
-                                 ObjectType objectType,
-                                 OwningType) {
-    addObject(string, objectType);
-  }
+  void addInstrumentedObjectImpl(const String* const&, ObjectType, OwningType);
+  void addInstrumentedObjectImpl(const StringImpl* const&,
+                                 ObjectType,
+                                 OwningType);
   void addInstrumentedObjectImpl(const AtomicString* const&,
                                  ObjectType,
                                  OwningType);
+  void addInstrumentedObjectImpl(const KURL* const&, ObjectType, OwningType);
   template <typename T>
   void addInstrumentedObjectImpl(const T* const&, ObjectType, OwningType);
   template <typename T>
@@ -209,6 +201,12 @@ class MemoryInstrumentation {
   void addObjectImpl(const OwnPtr<T>* const&, ObjectType, OwningType);
   template <typename T>
   void addObjectImpl(const RefPtr<T>* const&, ObjectType, OwningType);
+
+  // Link time guards for special cases.
+  void addObjectImpl(const String* const&, ObjectType, OwningType);
+  void addObjectImpl(const StringImpl* const&, ObjectType, OwningType);
+  void addObjectImpl(const AtomicString* const&, ObjectType, OwningType);
+  void addObjectImpl(const KURL* const&, ObjectType, OwningType);
 };
 
 class MemoryObjectInfo {
@@ -319,19 +317,6 @@ class MemoryClassInfo {
   }
   void addRawBuffer(const void* const& buffer, size_t size) {
     m_memoryInstrumentation->addRawBuffer(buffer, m_objectType, size);
-  }
-
-  void addMember(const String& string) {
-    m_memoryInstrumentation->addObject(string, m_objectType);
-  }
-  void addMember(const AtomicString& string) {
-    m_memoryInstrumentation->addObject((const String&)string, m_objectType);
-  }
-  void addMember(const StringImpl* string) {
-    m_memoryInstrumentation->addObject(string, m_objectType);
-  }
-  void addMember(const KURL& url) {
-    m_memoryInstrumentation->addObject(url, m_objectType);
   }
 
  private:

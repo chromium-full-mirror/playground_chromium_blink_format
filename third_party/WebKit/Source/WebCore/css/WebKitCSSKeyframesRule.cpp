@@ -80,7 +80,7 @@ void StyleRuleKeyframes::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
   info.addInstrumentedVector(m_keyframes);
-  info.addMember(m_name);
+  info.addInstrumentedMember(m_name);
 }
 
 WebKitCSSKeyframesRule::WebKitCSSKeyframesRule(

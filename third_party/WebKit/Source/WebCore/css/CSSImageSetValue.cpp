@@ -172,7 +172,7 @@ void CSSImageSetValue::reportDescendantMemoryUsage(
 void CSSImageSetValue::ImageWithScale::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
-  info.addMember(imageURL);
+  info.addInstrumentedMember(imageURL);
 }
 
 }  // namespace WebCore

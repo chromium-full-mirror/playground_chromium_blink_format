@@ -67,7 +67,7 @@ void CachedShader::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
                        MemoryInstrumentation::CachedResourceShader);
   CachedResource::reportMemoryUsage(memoryObjectInfo);
   info.addMember(m_decoder);
-  info.addMember(m_shaderString);
+  info.addInstrumentedMember(m_shaderString);
 }
 
 }  // namespace WebCore
