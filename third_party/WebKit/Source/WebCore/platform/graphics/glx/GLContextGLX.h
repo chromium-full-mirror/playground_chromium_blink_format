@@ -40,8 +40,8 @@ class GLContextGLX : public GLContext {
   WTF_MAKE_NONCOPYABLE(GLContextGLX);
 
  public:
-  static PassOwnPtr<GLContextGLX> createContext(XID,
-                                                GLContext* sharingContext = 0);
+  static PassOwnPtr<GLContextGLX> createContext(XID window,
+                                                GLContext* sharingContext);
   static PassOwnPtr<GLContextGLX> createWindowContext(
       XID window,
       GLContext* sharingContext);
@@ -51,6 +51,8 @@ class GLContextGLX : public GLContext {
   virtual void swapBuffers();
   virtual bool canRenderToDefaultFramebuffer();
   virtual IntSize defaultFrameBufferSize();
+
+  static Display* sharedDisplay();
 
 #if USE(3D_GRAPHICS)
   virtual PlatformGraphicsContext3D platformContext();

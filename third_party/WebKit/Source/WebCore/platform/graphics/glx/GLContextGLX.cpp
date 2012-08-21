@@ -34,7 +34,7 @@ namespace WebCore {
 // display
 // pointer here.
 static Display* gSharedDisplay = 0;
-static Display* sharedDisplay() {
+Display* GLContextGLX::sharedDisplay() {
   if (!gSharedDisplay)
     gSharedDisplay = XOpenDisplay(0);
   return gSharedDisplay;
