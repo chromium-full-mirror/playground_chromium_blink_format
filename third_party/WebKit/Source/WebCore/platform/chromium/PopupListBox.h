@@ -86,6 +86,15 @@ struct PopupContainerSettings {
   bool deviceSupportsTouch;
 };
 
+class PopupContent {
+ public:
+  virtual void layout() = 0;
+  virtual void setMaxHeight(int) = 0;
+  virtual void setMaxWidthAndLayout(int) = 0;
+  virtual int popupContentHeight() const = 0;
+  virtual ~PopupContent(){};
+};
+
 // A container for the data for each menu item (e.g. represented by <option>
 // or <optgroup> in a <select> widget) and is used by PopupListBox.
 struct PopupItem {
@@ -103,7 +112,7 @@ struct PopupItem {
 
 // This class uses WebCore code to paint and handle events for a drop-down list
 // box ("combobox" on Windows).
-class PopupListBox : public FramelessScrollView {
+class PopupListBox : public FramelessScrollView, public PopupContent {
  public:
   static PassRefPtr<PopupListBox> create(
       PopupMenuClient* client,
@@ -163,7 +172,7 @@ class PopupListBox : public FramelessScrollView {
   }
 
   // Computes the size of widget and children.
-  void layout();
+  virtual void layout() OVERRIDE;
 
   // Returns whether the popup wants to process events for the passed key.
   bool isInterestedInEventForKey(int keyCode);
@@ -171,15 +180,17 @@ class PopupListBox : public FramelessScrollView {
   // Gets the height of a row.
   int getRowHeight(int index);
 
-  void setMaxHeight(int maxHeight) { m_maxHeight = maxHeight; }
+  virtual void setMaxHeight(int maxHeight) OVERRIDE { m_maxHeight = maxHeight; }
 
   void setMaxWidth(int maxWidth) { m_maxWindowWidth = maxWidth; }
 
-  void setMaxWidthAndLayout(int);
+  virtual void setMaxWidthAndLayout(int) OVERRIDE;
 
   void disconnectClient() { m_popupClient = 0; }
 
   const Vector<PopupItem*>& items() const { return m_items; }
+
+  virtual int popupContentHeight() const OVERRIDE;
 
  private:
   friend class PopupContainer;
@@ -187,7 +198,7 @@ class PopupListBox : public FramelessScrollView {
 
   PopupListBox(PopupMenuClient*, const PopupContainerSettings&);
 
-  ~PopupListBox() { clear(); }
+  virtual ~PopupListBox() { clear(); }
 
   // Closes the popup
   void abandon();
