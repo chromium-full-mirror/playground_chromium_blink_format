@@ -194,7 +194,7 @@ void V8AbstractEventListener::invokeEventHandler(
       event->type() == eventNames().unloadEvent)
     DateExtension::get()->setAllowSleep(true);
 
-  ASSERT(!V8Proxy::handleOutOfMemory() || returnValue.IsEmpty());
+  ASSERT(!handleOutOfMemory() || returnValue.IsEmpty());
 
   if (returnValue.IsEmpty())
     return;

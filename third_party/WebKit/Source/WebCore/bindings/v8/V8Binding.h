@@ -377,6 +377,10 @@ Frame* toFrameIfNotDetached(v8::Handle<v8::Context>);
 // world.
 V8PerContextData* perContextDataForCurrentWorld(Frame*);
 
+// If the current context causes out of memory, JavaScript setting
+// is disabled and it returns true.
+bool handleOutOfMemory();
+
 void crashIfV8IsDead();
 
 class V8ParameterBase {
