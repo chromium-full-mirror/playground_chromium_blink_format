@@ -21,6 +21,7 @@
 #include "config.h"
 #include "JSDOMWindowCustom.h"
 
+#include "BindingSecurity.h"
 #include "Frame.h"
 #include "HTMLCollection.h"
 #include "HTMLDocument.h"
@@ -127,7 +128,7 @@ static JSValue namedItemGetter(ExecState* exec,
   JSDOMWindowBase* thisObj = jsCast<JSDOMWindow*>(asObject(slotBase));
   Document* document = thisObj->impl()->frame()->document();
 
-  ASSERT(thisObj->allowsAccessFrom(exec));
+  ASSERT(BindingSecurity::shouldAllowAccessToDOMWindow(exec, thisObj->impl()));
   ASSERT(document);
   ASSERT(document->isHTMLDocument());
 
@@ -189,7 +190,8 @@ bool JSDOMWindow::getOwnPropertySlot(JSCell* cell,
   // depending whether access
   // is allowed.
   String errorMessage;
-  bool allowsAccess = thisObject->allowsAccessFrom(exec, errorMessage);
+  bool allowsAccess =
+      shouldAllowAccessToDOMWindow(exec, thisObject->impl(), errorMessage);
 
   // Look for overrides before looking at any of our own properties, but ignore
   // overrides completely
@@ -200,8 +202,8 @@ bool JSDOMWindow::getOwnPropertySlot(JSCell* cell,
 
   // We need this code here because otherwise JSDOMWindowBase will stop the
   // search before we even get to the
-  // prototype due to the blanket same origin (allowsAccessFrom) check at the
-  // end of getOwnPropertySlot.
+  // prototype due to the blanket same origin (shouldAllowAccessToDOMWindow)
+  // check at the end of getOwnPropertySlot.
   // Also, it's important to get the implementation straight out of the
   // DOMWindow prototype regardless of
   // what prototype is actually set on this object.
@@ -323,7 +325,7 @@ bool JSDOMWindow::getOwnPropertyDescriptor(JSObject* object,
                                            PropertyDescriptor& descriptor) {
   JSDOMWindow* thisObject = jsCast<JSDOMWindow*>(object);
   // Never allow cross-domain getOwnPropertyDescriptor
-  if (!thisObject->allowsAccessFrom(exec))
+  if (!BindingSecurity::shouldAllowAccessToDOMWindow(exec, thisObject->impl()))
     return false;
 
   const HashEntry* entry;
@@ -422,7 +424,7 @@ void JSDOMWindow::put(JSCell* cell,
   // Optimization: access JavaScript global variables directly before involving
   // the DOM.
   if (thisObject->JSGlobalObject::hasOwnPropertyForWrite(exec, propertyName)) {
-    if (thisObject->allowsAccessFrom(exec))
+    if (BindingSecurity::shouldAllowAccessToDOMWindow(exec, thisObject->impl()))
       JSGlobalObject::put(thisObject, exec, propertyName, value, slot);
     return;
   }
@@ -431,7 +433,7 @@ void JSDOMWindow::put(JSCell* cell,
                              s_info.propHashTable(exec), thisObject))
     return;
 
-  if (thisObject->allowsAccessFrom(exec))
+  if (BindingSecurity::shouldAllowAccessToDOMWindow(exec, thisObject->impl()))
     Base::put(thisObject, exec, propertyName, value, slot);
 }
 
@@ -440,7 +442,7 @@ bool JSDOMWindow::deleteProperty(JSCell* cell,
                                  PropertyName propertyName) {
   JSDOMWindow* thisObject = jsCast<JSDOMWindow*>(cell);
   // Only allow deleting properties by frames in the same origin.
-  if (!thisObject->allowsAccessFrom(exec))
+  if (!BindingSecurity::shouldAllowAccessToDOMWindow(exec, thisObject->impl()))
     return false;
   return Base::deleteProperty(thisObject, exec, propertyName);
 }
@@ -451,7 +453,7 @@ void JSDOMWindow::getPropertyNames(JSObject* object,
                                    EnumerationMode mode) {
   JSDOMWindow* thisObject = jsCast<JSDOMWindow*>(object);
   // Only allow the window to enumerated by frames in the same origin.
-  if (!thisObject->allowsAccessFrom(exec))
+  if (!BindingSecurity::shouldAllowAccessToDOMWindow(exec, thisObject->impl()))
     return;
   Base::getPropertyNames(thisObject, exec, propertyNames, mode);
 }
@@ -462,7 +464,7 @@ void JSDOMWindow::getOwnPropertyNames(JSObject* object,
                                       EnumerationMode mode) {
   JSDOMWindow* thisObject = jsCast<JSDOMWindow*>(object);
   // Only allow the window to enumerated by frames in the same origin.
-  if (!thisObject->allowsAccessFrom(exec))
+  if (!BindingSecurity::shouldAllowAccessToDOMWindow(exec, thisObject->impl()))
     return;
   Base::getOwnPropertyNames(thisObject, exec, propertyNames, mode);
 }
@@ -475,7 +477,7 @@ bool JSDOMWindow::defineOwnProperty(JSC::JSObject* object,
   JSDOMWindow* thisObject = jsCast<JSDOMWindow*>(object);
   // Only allow defining properties in this way by frames in the same origin, as
   // it allows setters to be introduced.
-  if (!thisObject->allowsAccessFrom(exec))
+  if (!BindingSecurity::shouldAllowAccessToDOMWindow(exec, thisObject->impl()))
     return false;
 
   // Don't allow shadowing location using accessor properties.
@@ -499,7 +501,7 @@ void JSDOMWindow::setLocation(ExecState* exec, JSValue value) {
     if (Settings* settings = activeFrame->settings()) {
       if (settings->usesDashboardBackwardCompatibilityMode() &&
           !activeFrame->tree()->parent()) {
-        if (allowsAccessFrom(exec))
+        if (BindingSecurity::shouldAllowAccessToDOMWindow(exec, impl()))
           putDirect(exec->globalData(), Identifier(exec, "location"), value);
         return;
       }

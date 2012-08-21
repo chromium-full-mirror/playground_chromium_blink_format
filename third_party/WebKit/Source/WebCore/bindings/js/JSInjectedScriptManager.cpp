@@ -36,6 +36,7 @@
 
 #include "InjectedScriptManager.h"
 
+#include "BindingSecurity.h"
 #include "ExceptionCode.h"
 #include "JSDOMWindow.h"
 #include "JSDOMWindowCustom.h"
@@ -91,7 +92,8 @@ bool InjectedScriptManager::canAccessInspectedWindow(ScriptState* scriptState) {
       toJSDOMWindow(scriptState->lexicalGlobalObject());
   if (!inspectedWindow)
     return false;
-  return inspectedWindow->allowsAccessFromNoErrorMessage(scriptState);
+  return BindingSecurity::shouldAllowAccessToDOMWindow(
+      scriptState, inspectedWindow->impl(), DoNotReportSecurityError);
 }
 
 }  // namespace WebCore

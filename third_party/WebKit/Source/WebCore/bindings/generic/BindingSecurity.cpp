@@ -63,6 +63,14 @@ static bool canAccessDocument(
   return false;
 }
 
+bool BindingSecurity::shouldAllowAccessToDOMWindow(
+    BindingState* state,
+    DOMWindow* target,
+    SecurityReportingOption reportingOption) {
+  return target &&
+         canAccessDocument(state, target->document(), reportingOption);
+}
+
 bool BindingSecurity::shouldAllowAccessToFrame(
     BindingState* state,
     Frame* target,
