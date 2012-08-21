@@ -23,41 +23,32 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WebScrollableLayer_h
-#define WebScrollableLayer_h
+#ifndef WebScrollbarLayerImpl_h
+#define WebScrollbarLayerImpl_h
 
-#include "WebCommon.h"
-#include "WebLayer.h"
-#include "WebPoint.h"
-#include "WebRect.h"
-#include "WebVector.h"
+#include <public/WebScrollbarLayer.h>
+#include <wtf/OwnPtr.h>
+#include <wtf/PassRefPtr.h>
+
+namespace WebCore {
+class ScrollbarLayerChromium;
+}
 
 namespace WebKit {
+class WebLayerImpl;
 
-class WebScrollableLayer : public WebLayer {
+class WebScrollbarLayerImpl : public WebScrollbarLayer {
  public:
-  WebScrollableLayer() {}
-  WebScrollableLayer(const WebScrollableLayer& layer) : WebLayer(layer) {}
-  virtual ~WebScrollableLayer() {}
-  WebScrollableLayer& operator=(const WebScrollableLayer& layer) {
-    WebLayer::assign(layer);
-    return *this;
-  }
+  explicit WebScrollbarLayerImpl(PassRefPtr<WebCore::ScrollbarLayerChromium>);
+  virtual ~WebScrollbarLayerImpl();
 
-  WEBKIT_EXPORT void setScrollPosition(WebPoint);
-  WEBKIT_EXPORT void setScrollable(bool);
-  WEBKIT_EXPORT void setHaveWheelEventHandlers(bool);
-  WEBKIT_EXPORT void setShouldScrollOnMainThread(bool);
-  WEBKIT_EXPORT void setNonFastScrollableRegion(const WebVector<WebRect>&);
-  WEBKIT_EXPORT void setIsContainerForFixedPositionLayers(bool);
-  WEBKIT_EXPORT void setFixedToContainerLayer(bool);
+  // WebScrollbarLayer implementation.
+  virtual WebLayer* layer() OVERRIDE;
+  virtual void setScrollLayer(WebLayer*) OVERRIDE;
 
-#if WEBKIT_IMPLEMENTATION
-  WebScrollableLayer(const WTF::PassRefPtr<WebCore::LayerChromium>& layer)
-      : WebLayer(layer) {}
-#endif
+ private:
+  OwnPtr<WebLayerImpl> m_layer;
 };
+}
 
-}  // namespace WebKit
-
-#endif  // WebScrollableLayer_h
+#endif  // WebScrollbarLayerImpl_h

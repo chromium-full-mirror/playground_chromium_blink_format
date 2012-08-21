@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2012 Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,40 +23,30 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include <public/WebScrollbarLayer.h>
+#ifndef WebVideoLayerImpl_h
+#define WebVideoLayerImpl_h
 
-#include "ScrollbarLayerChromium.h"
+#include <public/WebVideoLayer.h>
 
-using namespace WebCore;
+namespace WebCore {
+class VideoLayerChromium;
+}
 
 namespace WebKit {
+class WebLayerImpl;
 
-void WebScrollbarLayer::setScrollLayer(const WebLayer layer) {
-  int id = layer.isNull() ? 0 : layer.constUnwrap<LayerChromium>()->id();
-  unwrap<ScrollbarLayerChromium>()->setScrollLayerId(id);
+class WebVideoLayerImpl : public WebVideoLayer {
+ public:
+  explicit WebVideoLayerImpl(PassRefPtr<WebCore::VideoLayerChromium>);
+  virtual ~WebVideoLayerImpl();
+
+  // WebVideoLayer implementation.
+  virtual WebLayer* layer() OVERRIDE;
+  virtual bool active() const OVERRIDE;
+
+ private:
+  OwnPtr<WebLayerImpl> m_layer;
+};
 }
 
-WebScrollbarLayer WebScrollbarLayer::create(
-    WebCore::Scrollbar* scrollbar,
-    WebScrollbarThemePainter painter,
-    PassOwnPtr<WebScrollbarThemeGeometry> geometry) {
-  return WebScrollbarLayer(ScrollbarLayerChromium::create(
-      WebScrollbar::create(scrollbar), painter, geometry, 0));
-}
-
-WebScrollbarLayer::WebScrollbarLayer(
-    const WTF::PassRefPtr<WebCore::ScrollbarLayerChromium>& layer)
-    : WebLayer(layer) {}
-
-WebScrollbarLayer& WebScrollbarLayer::operator=(
-    const WTF::PassRefPtr<WebCore::ScrollbarLayerChromium>& layer) {
-  m_private = layer;
-  return *this;
-}
-
-WebScrollbarLayer::operator PassRefPtr<ScrollbarLayerChromium>() const {
-  return unwrap<ScrollbarLayerChromium>();
-}
-
-}  // namespace WebKit
+#endif  // WebVideoLayerImpl_h

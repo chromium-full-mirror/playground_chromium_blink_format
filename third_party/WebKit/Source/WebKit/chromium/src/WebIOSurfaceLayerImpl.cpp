@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2012 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -24,20 +24,35 @@
  */
 
 #include "config.h"
-#include "VideoLayerChromium.h"
-#include <public/WebVideoLayer.h>
+#include "WebIOSurfaceLayerImpl.h"
+
+#include "IOSurfaceLayerChromium.h"
+#include "WebLayerImpl.h"
+
+using WebCore::IOSurfaceLayerChromium;
 
 namespace WebKit {
 
-WebVideoLayer WebVideoLayer::create(WebVideoFrameProvider* provider) {
-  return WebVideoLayer(WebCore::VideoLayerChromium::create(provider));
+WebIOSurfaceLayer* WebIOSurfaceLayer::create() {
+  RefPtr<IOSurfaceLayerChromium> layer = IOSurfaceLayerChromium::create();
+  layer->setIsDrawable(true);
+  return new WebIOSurfaceLayerImpl(layer.release());
 }
 
-WebVideoLayer::WebVideoLayer(PassRefPtr<WebCore::VideoLayerChromium> layer)
-    : WebLayer(layer) {}
+WebIOSurfaceLayerImpl::WebIOSurfaceLayerImpl(
+    PassRefPtr<IOSurfaceLayerChromium> layer)
+    : m_layer(adoptPtr(new WebLayerImpl(layer))) {}
 
-bool WebVideoLayer::active() const {
-  return m_private->layerTreeHost();
+WebIOSurfaceLayerImpl::~WebIOSurfaceLayerImpl() {}
+
+void WebIOSurfaceLayerImpl::setIOSurfaceProperties(unsigned ioSurfaceId,
+                                                   WebSize size) {
+  static_cast<IOSurfaceLayerChromium*>(m_layer->layer())
+      ->setIOSurfaceProperties(ioSurfaceId, size);
+}
+
+WebLayer* WebIOSurfaceLayerImpl::layer() {
+  return m_layer.get();
 }
 
 }  // namespace WebKit
