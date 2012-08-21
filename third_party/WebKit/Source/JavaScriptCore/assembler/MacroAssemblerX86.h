@@ -155,6 +155,7 @@ class MacroAssemblerX86 : public MacroAssemblerX86Common {
   }
 
   DataLabelPtr moveWithPatch(TrustedImmPtr initialValue, RegisterID dest) {
+    padBeforePatch();
     m_assembler.movl_i32r(initialValue.asIntptr(), dest);
     return DataLabelPtr(this);
   }
@@ -174,6 +175,7 @@ class MacroAssemblerX86 : public MacroAssemblerX86Common {
                           RegisterID left,
                           DataLabelPtr& dataLabel,
                           TrustedImmPtr initialRightValue = TrustedImmPtr(0)) {
+    padBeforePatch();
     m_assembler.cmpl_ir_force32(initialRightValue.asIntptr(), left);
     dataLabel = DataLabelPtr(this);
     return Jump(m_assembler.jCC(x86Condition(cond)));
@@ -183,6 +185,7 @@ class MacroAssemblerX86 : public MacroAssemblerX86Common {
                           Address left,
                           DataLabelPtr& dataLabel,
                           TrustedImmPtr initialRightValue = TrustedImmPtr(0)) {
+    padBeforePatch();
     m_assembler.cmpl_im_force32(initialRightValue.asIntptr(), left.offset,
                                 left.base);
     dataLabel = DataLabelPtr(this);
@@ -191,6 +194,7 @@ class MacroAssemblerX86 : public MacroAssemblerX86Common {
 
   DataLabelPtr storePtrWithPatch(TrustedImmPtr initialValue,
                                  ImplicitAddress address) {
+    padBeforePatch();
     m_assembler.movl_i32m(initialValue.asIntptr(), address.offset,
                           address.base);
     return DataLabelPtr(this);

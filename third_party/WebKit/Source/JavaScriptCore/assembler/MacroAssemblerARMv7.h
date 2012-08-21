@@ -612,6 +612,8 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
 
   DataLabelCompact load32WithCompactAddressOffsetPatch(Address address,
                                                        RegisterID dest) {
+    padBeforePatch();
+
     RegisterID base = address.base;
 
     DataLabelCompact label(this);
@@ -1554,11 +1556,13 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   }
 
   ALWAYS_INLINE DataLabel32 moveWithPatch(TrustedImm32 imm, RegisterID dst) {
+    padBeforePatch();
     moveFixedWidthEncoding(imm, dst);
     return DataLabel32(this);
   }
 
   ALWAYS_INLINE DataLabelPtr moveWithPatch(TrustedImmPtr imm, RegisterID dst) {
+    padBeforePatch();
     moveFixedWidthEncoding(TrustedImm32(imm), dst);
     return DataLabelPtr(this);
   }
@@ -1594,6 +1598,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   }
 
   PatchableJump patchableJump() {
+    padBeforePatch();
     m_makeJumpPatchable = true;
     Jump result = jump();
     m_makeJumpPatchable = false;

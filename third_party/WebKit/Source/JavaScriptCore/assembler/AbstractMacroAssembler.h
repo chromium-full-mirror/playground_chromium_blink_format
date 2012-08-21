@@ -502,6 +502,11 @@ class AbstractMacroAssembler {
 
   Label label() { return Label(this); }
 
+  void padBeforePatch() {
+    // Rely on the fact that asking for a label already does the padding.
+    (void)label();
+  }
+
   Label watchpointLabel() {
     Label result;
     result.m_label = m_assembler.labelForWatchpoint();
