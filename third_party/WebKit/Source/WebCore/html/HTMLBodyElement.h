@@ -76,7 +76,7 @@ class HTMLBodyElement : public HTMLElement {
                                         StylePropertySet*) OVERRIDE;
 
   virtual InsertionNotificationRequest insertedInto(ContainerNode*) OVERRIDE;
-  virtual void didNotifyDescendantInsertions(ContainerNode*) OVERRIDE;
+  virtual void didNotifySubtreeInsertions(ContainerNode*) OVERRIDE;
 
   virtual bool isURLAttribute(const Attribute&) const OVERRIDE;
 
