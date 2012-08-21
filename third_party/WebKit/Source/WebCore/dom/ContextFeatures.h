@@ -44,6 +44,7 @@ class ContextFeatures : public RefCountedSupplement<Page, ContextFeatures> {
     StyleScoped,
     PagePopup,
     HTMLNotifications,
+    MutationEvents,
     FeatureTypeSize  // Should be the last entry.
   };
 
@@ -56,6 +57,7 @@ class ContextFeatures : public RefCountedSupplement<Page, ContextFeatures> {
   static bool styleScopedEnabled(Document*);
   static bool pagePopupEnabled(Document*);
   static bool htmlNotificationsEnabled(Document*);
+  static bool mutationEventsEnabled(Document*);
 
   bool isEnabled(Document*, FeatureType, bool) const;
   void urlDidChange(Document*);

@@ -137,6 +137,8 @@ bool ContextFeaturesClientImpl::askIfIsEnabled(
       return m_client->allowWebComponents(WebDocument(document), defaultValue);
     case ContextFeatures::HTMLNotifications:
       return m_client->allowHTMLNotifications(WebDocument(document));
+    case ContextFeatures::MutationEvents:
+      return m_client->allowMutationEvents(WebDocument(document), defaultValue);
     default:
       return defaultValue;
   }
