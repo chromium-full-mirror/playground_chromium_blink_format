@@ -221,7 +221,7 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
   // Scroll position provided should be in transformed coordinates.
   void setScrollPosition(const Platform::IntPoint&);
   bool scrollBy(const Platform::IntSize&, bool scrollMainFrame = true);
-  void notifyInRegionScrollStatusChanged(bool status);
+  void notifyInRegionScrollStopped();
   void setScrollOriginPoint(const Platform::IntPoint&);
 
   BackingStore* backingStore() const;

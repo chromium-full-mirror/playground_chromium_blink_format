@@ -1652,16 +1652,16 @@ bool WebPage::scrollBy(const Platform::IntSize& delta, bool scrollMainFrame) {
   return b;
 }
 
-void WebPagePrivate::notifyInRegionScrollStatusChanged(bool status) {
-  if (!status && m_inRegionScroller->d->hasNode()) {
+void WebPagePrivate::notifyInRegionScrollStopped() {
+  if (m_inRegionScroller->d->hasNode()) {
     enqueueRenderingOfClippedContentOfScrollableNodeAfterInRegionScrolling(
         m_inRegionScroller->d->node());
     m_inRegionScroller->d->reset();
   }
 }
 
-void WebPage::notifyInRegionScrollStatusChanged(bool status) {
-  d->notifyInRegionScrollStatusChanged(status);
+void WebPage::notifyInRegionScrollStopped() {
+  d->notifyInRegionScrollStopped();
 }
 
 void WebPagePrivate::

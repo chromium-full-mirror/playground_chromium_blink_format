@@ -203,7 +203,7 @@ class WebPagePrivate : public PageClientBlackBerry,
 
   void enqueueRenderingOfClippedContentOfScrollableNodeAfterInRegionScrolling(
       WebCore::Node*);
-  void notifyInRegionScrollStatusChanged(bool status);
+  void notifyInRegionScrollStopped();
   void setScrollOriginPoint(const Platform::IntPoint&);
   void setHasInRegionScrollableAreas(bool);
 
