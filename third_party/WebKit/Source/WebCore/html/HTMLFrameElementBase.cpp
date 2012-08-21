@@ -165,11 +165,11 @@ Node::InsertionNotificationRequest HTMLFrameElementBase::insertedInto(
     ContainerNode* insertionPoint) {
   HTMLFrameOwnerElement::insertedInto(insertionPoint);
   if (insertionPoint->inDocument())
-    return InsertionShouldCallDidNotifyDescendantInsertions;
+    return InsertionShouldCallDidNotifySubtreeInsertions;
   return InsertionDone;
 }
 
-void HTMLFrameElementBase::didNotifyDescendantInsertions(
+void HTMLFrameElementBase::didNotifySubtreeInsertions(
     ContainerNode* insertionPoint) {
   ASSERT_UNUSED(insertionPoint, insertionPoint->inDocument());
 
