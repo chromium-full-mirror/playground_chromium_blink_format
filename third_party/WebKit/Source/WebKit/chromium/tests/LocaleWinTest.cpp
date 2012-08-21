@@ -319,6 +319,12 @@ TEST_F(LocaleWinTest, TestFormat) {
                    .utf8()
                    .data());
 
+  OwnPtr<LocaleWin> persian = LocaleWin::create(Persian);
+  // U+06F0 U+06F1 / U+06F0 U+06F8 / U+06F0 U+06F0 U+06F0 U+06F2
+  EXPECT_STREQ(
+      "\xDB\xB0\xDB\xB1/\xDB\xB0\xDB\xB8/\xDB\xB0\xDB\xB0\xDB\xB0\xDB\xB1",
+      persian->formatDate("dd/MM/yyyy", 2012, 1, August, 1).utf8().data());
+
   // For the following test, we'd like to confirm they don't crash and their
   // results are not important because we can assume invalid arguments are
   // never passed.
@@ -383,6 +389,13 @@ TEST_F(LocaleWinTest, TestParse) {
   EXPECT_TRUE(isnan(locale->parseDate("MMMM/d/y", 2012, "November 27 2")));
   EXPECT_TRUE(isnan(locale->parseDate("MMMM/d/y", 2012, "November 32 2")));
   EXPECT_TRUE(isnan(locale->parseDate("MMMM/d/y", 2012, "-1/-1/-1")));
+
+  OwnPtr<LocaleWin> persian = LocaleWin::create(Persian);
+  // U+06F1 U+06F6 / U+06F0 U+06F8 / 2012
+  EXPECT_EQ(msForDate(2012, August, 16),
+            persian->parseDate(
+                "dd/MM/yyyy", 2012,
+                String::fromUTF8("\xDB\xB1\xDB\xB6/\xDB\xB0\xDB\xB8/2012")));
 }
 
 TEST_F(LocaleWinTest, formatDate) {
