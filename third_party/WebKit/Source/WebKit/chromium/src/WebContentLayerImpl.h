@@ -27,26 +27,19 @@
 #define WebContentLayerImpl_h
 
 #include "ContentLayerChromium.h"
-#include "WebLayerImpl.h"
-#include <public/WebContentLayer.h>
 #include <wtf/PassRefPtr.h>
 
 namespace WebKit {
 class WebContentLayerClient;
 
-class WebContentLayerImpl : public WebContentLayer,
+class WebContentLayerImpl : public WebCore::ContentLayerChromium,
                             public WebCore::ContentLayerDelegate {
  public:
-  explicit WebContentLayerImpl(WebContentLayerClient*);
-
-  // WebContentLayer implementation.
-  virtual WebLayer* layer() OVERRIDE;
-  virtual void setDoubleSided(bool) OVERRIDE;
-  virtual void setContentsScale(float) OVERRIDE;
-  virtual void setUseLCDText(bool) OVERRIDE;
-  virtual void setDrawCheckerboardForMissingTiles(bool) OVERRIDE;
+  static PassRefPtr<WebContentLayerImpl> create(
+      WebContentLayerClient* contentClient);
 
  protected:
+  explicit WebContentLayerImpl(WebContentLayerClient* contentClient);
   virtual ~WebContentLayerImpl();
 
   // ContentLayerDelegate implementation.
@@ -54,8 +47,7 @@ class WebContentLayerImpl : public WebContentLayer,
                              const WebCore::IntRect& clip,
                              WebCore::FloatRect& opaque) OVERRIDE;
 
-  OwnPtr<WebLayerImpl> m_webLayerImpl;
-  WebContentLayerClient* m_client;
+  WebContentLayerClient* m_contentClient;
   bool m_drawsContent;
 };
 

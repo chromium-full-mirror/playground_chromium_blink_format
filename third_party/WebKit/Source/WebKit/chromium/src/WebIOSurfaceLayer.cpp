@@ -24,37 +24,27 @@
  */
 
 #include "config.h"
-#include "WebScrollbarLayerImpl.h"
+#include <public/WebIOSurfaceLayer.h>
 
-#include "ScrollbarLayerChromium.h"
-#include "WebLayerImpl.h"
+#include "IOSurfaceLayerChromium.h"
+#include <public/WebSize.h>
 
-using WebCore::Scrollbar;
-using WebCore::ScrollbarLayerChromium;
+using namespace WebCore;
 
 namespace WebKit {
 
-WebScrollbarLayer* WebScrollbarLayer::create(
-    WebCore::Scrollbar* scrollbar,
-    WebScrollbarThemePainter painter,
-    PassOwnPtr<WebScrollbarThemeGeometry> geometry) {
-  return new WebScrollbarLayerImpl(ScrollbarLayerChromium::create(
-      WebScrollbar::create(scrollbar), painter, geometry, 0));
+WebIOSurfaceLayer WebIOSurfaceLayer::create() {
+  RefPtr<IOSurfaceLayerChromium> layer = IOSurfaceLayerChromium::create();
+  layer->setIsDrawable(true);
+  return WebIOSurfaceLayer(layer.release());
 }
 
-WebScrollbarLayerImpl::WebScrollbarLayerImpl(
-    PassRefPtr<WebCore::ScrollbarLayerChromium> layer)
-    : m_layer(adoptPtr(new WebLayerImpl(layer))) {}
-
-WebScrollbarLayerImpl::~WebScrollbarLayerImpl() {}
-
-WebLayer* WebScrollbarLayerImpl::layer() {
-  return m_layer.get();
+void WebIOSurfaceLayer::setIOSurfaceProperties(unsigned ioSurfaceId,
+                                               WebSize size) {
+  unwrap<IOSurfaceLayerChromium>()->setIOSurfaceProperties(ioSurfaceId, size);
 }
 
-void WebScrollbarLayerImpl::setScrollLayer(WebLayer* layer) {
-  int id = layer ? static_cast<WebLayerImpl*>(layer)->layer()->id() : 0;
-  static_cast<ScrollbarLayerChromium*>(m_layer->layer())->setScrollLayerId(id);
-}
+WebIOSurfaceLayer::WebIOSurfaceLayer(PassRefPtr<IOSurfaceLayerChromium> layer)
+    : WebLayer(layer) {}
 
 }  // namespace WebKit

@@ -24,31 +24,47 @@
  */
 
 #include "config.h"
-#include "WebImageLayerImpl.h"
+#include <public/WebScrollableLayer.h>
 
-#include "ImageLayerChromium.h"
-#include "WebLayerImpl.h"
-
-using WebCore::ImageLayerChromium;
+#include "LayerChromium.h"
+#include "Region.h"
 
 namespace WebKit {
 
-WebImageLayer* WebImageLayer::create() {
-  return new WebImageLayerImpl(WebCore::ImageLayerChromium::create());
+void WebScrollableLayer::setScrollPosition(WebPoint position) {
+  m_private->setScrollPosition(position);
 }
 
-WebImageLayerImpl::WebImageLayerImpl(
-    PassRefPtr<WebCore::ImageLayerChromium> layer)
-    : m_layer(adoptPtr(new WebLayerImpl(layer))) {}
-
-WebImageLayerImpl::~WebImageLayerImpl() {}
-
-WebLayer* WebImageLayerImpl::layer() {
-  return m_layer.get();
+void WebScrollableLayer::setScrollable(bool scrollable) {
+  m_private->setScrollable(scrollable);
 }
 
-void WebImageLayerImpl::setBitmap(SkBitmap bitmap) {
-  static_cast<ImageLayerChromium*>(m_layer->layer())->setBitmap(bitmap);
+void WebScrollableLayer::setHaveWheelEventHandlers(
+    bool haveWheelEventHandlers) {
+  m_private->setHaveWheelEventHandlers(haveWheelEventHandlers);
+}
+
+void WebScrollableLayer::setShouldScrollOnMainThread(
+    bool shouldScrollOnMainThread) {
+  m_private->setShouldScrollOnMainThread(shouldScrollOnMainThread);
+}
+
+void WebScrollableLayer::setNonFastScrollableRegion(
+    const WebVector<WebRect>& rects) {
+  WebCore::Region region;
+  for (size_t i = 0; i < rects.size(); ++i) {
+    WebCore::IntRect rect = rects[i];
+    region.unite(rect);
+  }
+  m_private->setNonFastScrollableRegion(region);
+}
+
+void WebScrollableLayer::setIsContainerForFixedPositionLayers(bool enable) {
+  m_private->setIsContainerForFixedPositionLayers(enable);
+}
+
+void WebScrollableLayer::setFixedToContainerLayer(bool enable) {
+  m_private->setFixedToContainerLayer(enable);
 }
 
 }  // namespace WebKit
