@@ -698,6 +698,12 @@ StyleDifference RenderStyle::diff(
       return StyleDifferenceRepaintLayer;
   }
 
+#if ENABLE(CSS_COMPOSITING)
+  if (rareNonInheritedData->m_effectiveBlendMode !=
+      other->rareNonInheritedData->m_effectiveBlendMode)
+    return StyleDifferenceRepaintLayer;
+#endif
+
   if (rareNonInheritedData->opacity != other->rareNonInheritedData->opacity) {
 #if USE(ACCELERATED_COMPOSITING)
     changedContextSensitiveProperties |= ContextSensitivePropertyOpacity;
