@@ -1,6 +1,6 @@
 /*
- * Copyright (C) 2004, 2005, 2006, 2007, 2008, 2009, 2010 Apple Inc. All rights
- * reserved.
+ * Copyright (C) 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2012 Apple Inc. All
+ * rights reserved.
  * Copyright (C) 2005 Alexey Proskuryakov.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -914,7 +914,10 @@ bool TextIterator::shouldRepresentNodeOffsetZero() {
   // we would create VisiblePositions on every call to this function without
   // this check.
   if (!m_node->renderer() ||
-      m_node->renderer()->style()->visibility() != VISIBLE)
+      m_node->renderer()->style()->visibility() != VISIBLE ||
+      (m_node->renderer()->isBlockFlow() &&
+       !toRenderBlock(m_node->renderer())->height() &&
+       !m_node->hasTagName(bodyTag)))
     return false;
 
   // The startPos.isNotNull() check is needed because the start could be before
