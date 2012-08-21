@@ -36,11 +36,28 @@ namespace WTF {
 class ArrayBuffer;
 class ArrayBufferView;
 
+#if defined(WTF_USE_V8)
+// The current implementation assumes that the instance of this class is a
+// singleton living for the entire process's lifetime.
+class ArrayBufferDeallocationObserver {
+ public:
+  virtual void ArrayBufferDeallocated(unsigned sizeInBytes) = 0;
+};
+#endif
+
 class ArrayBufferContents {
   WTF_MAKE_NONCOPYABLE(ArrayBufferContents);
 
  public:
-  ArrayBufferContents() : m_data(0), m_sizeInBytes(0) {}
+  ArrayBufferContents()
+      : m_data(0),
+        m_sizeInBytes(0)
+#if defined(WTF_USE_V8)
+        ,
+        m_deallocationObserver(0)
+#endif
+  {
+  }
 
   inline ~ArrayBufferContents();
 
@@ -49,7 +66,14 @@ class ArrayBufferContents {
 
  private:
   ArrayBufferContents(void* data, unsigned sizeInBytes)
-      : m_data(data), m_sizeInBytes(sizeInBytes) {}
+      : m_data(data),
+        m_sizeInBytes(sizeInBytes)
+#if defined(WTF_USE_V8)
+        ,
+        m_deallocationObserver(0)
+#endif
+  {
+  }
 
   friend class ArrayBuffer;
 
@@ -65,10 +89,21 @@ class ArrayBufferContents {
     other.m_sizeInBytes = m_sizeInBytes;
     m_data = 0;
     m_sizeInBytes = 0;
+#if defined(WTF_USE_V8)
+    // Notify the current V8 isolate that the buffer is gone.
+    if (m_deallocationObserver)
+      m_deallocationObserver->ArrayBufferDeallocated(other.m_sizeInBytes);
+    ASSERT(!other.m_deallocationObserver);
+    m_deallocationObserver = 0;
+#endif
   }
 
   void* m_data;
   unsigned m_sizeInBytes;
+
+#if defined(WTF_USE_V8)
+  ArrayBufferDeallocationObserver* m_deallocationObserver;
+#endif
 };
 
 class ArrayBuffer : public RefCounted<ArrayBuffer> {
@@ -99,6 +134,13 @@ class ArrayBuffer : public RefCounted<ArrayBuffer> {
       ArrayBufferContents&,
       Vector<RefPtr<ArrayBufferView>>& neuteredViews);
   bool isNeutered() { return !m_contents.m_data; }
+
+#if defined(WTF_USE_V8)
+  void setDeallocationObserver(
+      ArrayBufferDeallocationObserver* deallocationObserver) {
+    m_contents.m_deallocationObserver = deallocationObserver;
+  }
+#endif
 
   ~ArrayBuffer() {}
 
@@ -242,6 +284,10 @@ void ArrayBufferContents::tryAllocate(
 }
 
 ArrayBufferContents::~ArrayBufferContents() {
+#if defined(WTF_USE_V8)
+  if (m_deallocationObserver)
+    m_deallocationObserver->ArrayBufferDeallocated(m_sizeInBytes);
+#endif
   WTF::fastFree(m_data);
 }
 
