@@ -214,6 +214,12 @@ bool TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point,
               ? true
               : shouldConvertTouchToMouse(possibleTargetNodeForMouseMoveEvents);
 
+      if (!possibleTargetNodeForMouseMoveEvents ||
+          (!possibleTargetNodeForMouseMoveEvents->hasEventListeners(
+               eventNames().touchmoveEvent) &&
+           !m_convertTouchToMouse))
+        m_webPage->client()->notifyNoMouseMoveOrTouchMoveHandlers();
+
       if (elementUnderFatFinger)
         drawTapHighlight();
 
