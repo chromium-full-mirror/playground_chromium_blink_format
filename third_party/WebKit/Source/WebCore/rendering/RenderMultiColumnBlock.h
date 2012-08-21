@@ -44,6 +44,8 @@ class RenderMultiColumnBlock : public RenderBlock {
   LayoutUnit columnWidth() const { return m_columnWidth; }
   unsigned columnCount() const { return m_columnCount; }
 
+  RenderMultiColumnFlowThread* flowThread() const { return m_flowThread; }
+
  private:
   virtual bool isRenderMultiColumnBlock() const { return true; }
 
@@ -64,8 +66,6 @@ class RenderMultiColumnBlock : public RenderBlock {
   void computeColumnCountAndWidth();
 
   void ensureColumnSets();
-
-  RenderMultiColumnFlowThread* flowThread() const { return m_flowThread; }
 
   RenderMultiColumnFlowThread* m_flowThread;
   unsigned m_columnCount;  // The default column count/width that are based off

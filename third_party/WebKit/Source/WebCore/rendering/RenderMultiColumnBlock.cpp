@@ -166,7 +166,6 @@ void RenderMultiColumnBlock::ensureColumnSets() {
     columnSet->setStyle(
         RenderStyle::createAnonymousStyleWithDisplay(style(), BLOCK));
     RenderBlock::addChild(columnSet, firstChild());
-    flowThread()->addRegionToThread(columnSet);
   }
 }
 
