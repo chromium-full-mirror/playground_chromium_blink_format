@@ -36,7 +36,10 @@ namespace WebKit {
 InRegionScrollableArea::InRegionScrollableArea()
     : m_webPage(0), m_layer(0), m_hasWindowVisibleRectCalculated(false) {}
 
-InRegionScrollableArea::~InRegionScrollableArea() {}
+InRegionScrollableArea::~InRegionScrollableArea() {
+  if (m_cachedCompositedScrollableLayer)
+    m_cachedCompositedScrollableLayer->clearOverride();
+}
 
 InRegionScrollableArea::InRegionScrollableArea(WebPagePrivate* webPage,
                                                RenderLayer* layer)
