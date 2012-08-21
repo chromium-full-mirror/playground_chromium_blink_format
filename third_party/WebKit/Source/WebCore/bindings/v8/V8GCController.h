@@ -78,7 +78,7 @@ class V8GCController {
   static void gcEpilogue();
 
   static void checkMemoryUsage();
-  static void collectGarbageIfNecessary();
+  static void hintForCollectGarbage();
   static void collectGarbage();
 
  private:
