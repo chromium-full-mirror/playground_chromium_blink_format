@@ -230,9 +230,10 @@ class MemoryObjectInfo {
   friend class MemoryClassInfo;
 
   template <typename T>
-  void reportObjectInfo(MemoryInstrumentation::ObjectType objectType) {
+  void reportObjectInfo(MemoryInstrumentation::ObjectType objectType,
+                        size_t actualSize) {
     if (!m_objectSize) {
-      m_objectSize = sizeof(T);
+      m_objectSize = actualSize ? actualSize : sizeof(T);
       if (objectType != MemoryInstrumentation::Other)
         m_objectType = objectType;
     }
@@ -248,10 +249,11 @@ class MemoryClassInfo {
   template <typename T>
   MemoryClassInfo(MemoryObjectInfo* memoryObjectInfo,
                   const T*,
-                  MemoryInstrumentation::ObjectType objectType)
+                  MemoryInstrumentation::ObjectType objectType,
+                  size_t actualSize = 0)
       : m_memoryObjectInfo(memoryObjectInfo),
         m_memoryInstrumentation(memoryObjectInfo->memoryInstrumentation()) {
-    m_memoryObjectInfo->reportObjectInfo<T>(objectType);
+    m_memoryObjectInfo->reportObjectInfo<T>(objectType, actualSize);
     m_objectType = memoryObjectInfo->objectType();
   }
 
