@@ -26,31 +26,18 @@
 #include "config.h"
 #include "WebSolidColorLayerImpl.h"
 
-#include "SolidColorLayerChromium.h"
-#include "WebLayerImpl.h"
-
-using WebCore::SolidColorLayerChromium;
+using namespace WebCore;
 
 namespace WebKit {
 
-WebSolidColorLayer* WebSolidColorLayer::create() {
-  return new WebSolidColorLayerImpl(SolidColorLayerChromium::create());
+PassRefPtr<WebSolidColorLayerImpl> WebSolidColorLayerImpl::create() {
+  return adoptRef(new WebSolidColorLayerImpl());
 }
 
-WebSolidColorLayerImpl::WebSolidColorLayerImpl(
-    PassRefPtr<SolidColorLayerChromium> layer)
-    : m_layer(adoptPtr(new WebLayerImpl(layer))) {
-  m_layer->layer()->setIsDrawable(true);
+WebSolidColorLayerImpl::WebSolidColorLayerImpl() : SolidColorLayerChromium() {
+  setIsDrawable(true);
 }
 
 WebSolidColorLayerImpl::~WebSolidColorLayerImpl() {}
-
-WebLayer* WebSolidColorLayerImpl::layer() {
-  return m_layer.get();
-}
-
-void WebSolidColorLayerImpl::setBackgroundColor(WebColor color) {
-  m_layer->setBackgroundColor(color);
-}
 
 }  // namespace WebKit

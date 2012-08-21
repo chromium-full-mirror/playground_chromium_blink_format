@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2012 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,40 +23,24 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WebExternalTextureLayerImpl_h
-#define WebExternalTextureLayerImpl_h
+#include "config.h"
+#include <public/WebSolidColorLayer.h>
 
-#include "TextureLayerChromium.h"
-#include <public/WebExternalTextureLayer.h>
+#include "WebSolidColorLayerImpl.h"
+#include <public/WebFloatRect.h>
 
 namespace WebKit {
 
-class WebLayerImpl;
-
-class WebExternalTextureLayerImpl : public WebExternalTextureLayer,
-                                    public WebCore::TextureLayerChromiumClient {
- public:
-  explicit WebExternalTextureLayerImpl(WebExternalTextureLayerClient*);
-  virtual ~WebExternalTextureLayerImpl();
-
-  // WebExternalTextureLayer implementation.
-  virtual WebLayer* layer() OVERRIDE;
-  virtual void setTextureId(unsigned) OVERRIDE;
-  virtual void setFlipped(bool) OVERRIDE;
-  virtual void setUVRect(const WebFloatRect&) OVERRIDE;
-  virtual void setOpaque(bool) OVERRIDE;
-  virtual void setPremultipliedAlpha(bool) OVERRIDE;
-  virtual void willModifyTexture() OVERRIDE;
-  virtual void setRateLimitContext(bool) OVERRIDE;
-
-  // TextureLayerChromiumClient implementation.
-  virtual unsigned prepareTexture(WebCore::CCTextureUpdateQueue&) OVERRIDE;
-  virtual WebGraphicsContext3D* context() OVERRIDE;
-
- private:
-  WebExternalTextureLayerClient* m_client;
-  OwnPtr<WebLayerImpl> m_layer;
-};
+WebSolidColorLayer WebSolidColorLayer::create() {
+  return WebSolidColorLayer(WebSolidColorLayerImpl::create());
 }
 
-#endif  // WebExternalTextureLayerImpl_h
+WebSolidColorLayer::WebSolidColorLayer(
+    const PassRefPtr<WebSolidColorLayerImpl>& node)
+    : WebLayer(node) {}
+
+void WebSolidColorLayer::setBackgroundColor(const WebColor& color) {
+  m_private->setBackgroundColor(color);
+}
+
+}  // namespace WebKit

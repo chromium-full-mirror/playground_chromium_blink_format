@@ -99,7 +99,7 @@ class LayerChromium : public RefCounted<LayerChromium>,
     return m_transform;
   }
 
-  LayerChromium* rootLayer();
+  const LayerChromium* rootLayer() const;
   LayerChromium* parent() const;
   void addChild(PassRefPtr<LayerChromium>);
   void insertChild(PassRefPtr<LayerChromium>, size_t index);

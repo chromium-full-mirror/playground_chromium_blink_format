@@ -23,30 +23,22 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WebIOSurfaceLayerImpl_h
-#define WebIOSurfaceLayerImpl_h
+#include "config.h"
+#include <public/WebImageLayer.h>
 
-#include <public/WebIOSurfaceLayer.h>
-#include <wtf/OwnPtr.h>
-
-namespace WebCore {
-class IOSurfaceLayerChromium;
-}
+#include "ImageLayerChromium.h"
 
 namespace WebKit {
 
-class WebIOSurfaceLayerImpl : public WebIOSurfaceLayer {
- public:
-  explicit WebIOSurfaceLayerImpl(PassRefPtr<WebCore::IOSurfaceLayerChromium>);
-  virtual ~WebIOSurfaceLayerImpl();
-
-  // WebIOSurfaceLayer implementation.
-  virtual WebLayer* layer() OVERRIDE;
-  virtual void setIOSurfaceProperties(unsigned ioSurfaceId, WebSize) OVERRIDE;
-
- private:
-  OwnPtr<WebLayerImpl> m_layer;
-};
+WebImageLayer WebImageLayer::create() {
+  return WebImageLayer(WebCore::ImageLayerChromium::create());
 }
 
-#endif  // WebIOSurfaceLayerImpl_h
+WebImageLayer::WebImageLayer(PassRefPtr<WebCore::ImageLayerChromium> layer)
+    : WebLayer(layer) {}
+
+void WebImageLayer::setBitmap(SkBitmap bitmap) {
+  unwrap<WebCore::ImageLayerChromium>()->setBitmap(bitmap);
+}
+
+}  // namespace WebKit

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2012 Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,31 +23,51 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WebImageLayerImpl_h
-#define WebImageLayerImpl_h
+#include "config.h"
+#include <public/WebContentLayer.h>
 
-#include <public/WebImageLayer.h>
-#include <wtf/OwnPtr.h>
+#include "ContentLayerChromium.h"
+#include "WebContentLayerImpl.h"
 
-namespace WebCore {
-class ImageLayerChromium;
-}
+using namespace WebCore;
 
 namespace WebKit {
-class WebLayerImpl;
 
-class WebImageLayerImpl : public WebImageLayer {
- public:
-  explicit WebImageLayerImpl(PassRefPtr<WebCore::ImageLayerChromium>);
-  virtual ~WebImageLayerImpl();
-
-  // WebImageLayer implementation.
-  WebLayer* layer() OVERRIDE;
-  virtual void setBitmap(SkBitmap) OVERRIDE;
-
- private:
-  OwnPtr<WebLayerImpl> m_layer;
-};
+WebContentLayer WebContentLayer::create(WebContentLayerClient* contentClient) {
+  return WebContentLayer(WebContentLayerImpl::create(contentClient));
 }
 
-#endif  // WebImageLayerImpl_h
+void WebContentLayer::clearClient() {
+  unwrap<ContentLayerChromium>()->clearDelegate();
+}
+
+void WebContentLayer::setDoubleSided(bool doubleSided) {
+  m_private->setDoubleSided(doubleSided);
+}
+
+void WebContentLayer::setContentsScale(float scale) {
+  m_private->setContentsScale(scale);
+}
+
+void WebContentLayer::setUseLCDText(bool enable) {
+  m_private->setUseLCDText(enable);
+}
+
+void WebContentLayer::setDrawCheckerboardForMissingTiles(bool enable) {
+  m_private->setDrawCheckerboardForMissingTiles(enable);
+}
+
+WebContentLayer::WebContentLayer(const PassRefPtr<ContentLayerChromium>& node)
+    : WebScrollableLayer(node) {}
+
+WebContentLayer& WebContentLayer::operator=(
+    const PassRefPtr<ContentLayerChromium>& node) {
+  m_private = node;
+  return *this;
+}
+
+WebContentLayer::operator PassRefPtr<ContentLayerChromium>() const {
+  return static_cast<ContentLayerChromium*>(m_private.get());
+}
+
+}  // namespace WebKit
