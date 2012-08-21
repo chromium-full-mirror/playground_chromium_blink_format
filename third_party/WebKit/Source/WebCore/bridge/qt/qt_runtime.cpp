@@ -842,11 +842,10 @@ JSValue convertQVariantToValue(ExecState* exec,
   qConvDebug() << "convertQVariantToValue: metatype:" << type
                << ", isnull: " << variant.isNull();
   if (variant.isNull() &&
-      !QMetaType::typeFlags(type).testFlag(QMetaType::PointerToQObject)) &&
-        type != QMetaType::VoidStar &&
-        type != QMetaType::QString) {
-      return jsNull();
-    }
+      !QMetaType::typeFlags(type).testFlag(QMetaType::PointerToQObject) &&
+      type != QMetaType::VoidStar && type != QMetaType::QString) {
+    return jsNull();
+  }
 
   JSLockHolder lock(exec);
 
