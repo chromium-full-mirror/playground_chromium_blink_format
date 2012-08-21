@@ -1881,10 +1881,8 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
       }
     }
 
-    if (replacedChildren.size()) {
-      for (size_t i = 0; i < replacedChildren.size(); i++)
-        replacedChildren[i]->layoutIfNeeded();
-    }
+    for (size_t i = 0; i < replacedChildren.size(); i++)
+      replacedChildren[i]->layoutIfNeeded();
 
     layoutRunsAndFloats(layoutState, hasInlineChild);
   }
