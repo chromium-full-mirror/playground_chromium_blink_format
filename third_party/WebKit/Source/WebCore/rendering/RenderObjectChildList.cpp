@@ -152,7 +152,7 @@ void RenderObjectChildList::appendChildNode(RenderObject* owner,
 
   setLastChild(newChild);
 
-  if (notifyRenderer)
+  if (!owner->documentBeingDestroyed() && notifyRenderer)
     newChild->insertedIntoTree();
 
   if (!owner->documentBeingDestroyed()) {
@@ -199,7 +199,7 @@ void RenderObjectChildList::insertChildNode(RenderObject* owner,
 
   child->setParent(owner);
 
-  if (notifyRenderer)
+  if (!owner->documentBeingDestroyed() && notifyRenderer)
     child->insertedIntoTree();
 
   if (!owner->documentBeingDestroyed()) {
