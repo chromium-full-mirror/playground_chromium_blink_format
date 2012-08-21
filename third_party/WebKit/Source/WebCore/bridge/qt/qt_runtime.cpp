@@ -841,11 +841,12 @@ JSValue convertQVariantToValue(ExecState* exec,
 
   qConvDebug() << "convertQVariantToValue: metatype:" << type
                << ", isnull: " << variant.isNull();
-  if (variant.isNull() && type != QMetaType::QObjectStar &&
-      type != QMetaType::VoidStar && type != QMetaType::QWidgetStar &&
-      type != QMetaType::QString) {
-    return jsNull();
-  }
+  if (variant.isNull() &&
+      !QMetaType::typeFlags(type).testFlag(QMetaType::PointerToQObject)) &&
+        type != QMetaType::VoidStar &&
+        type != QMetaType::QString) {
+      return jsNull();
+    }
 
   JSLockHolder lock(exec);
 
@@ -900,7 +901,7 @@ JSValue convertQVariantToValue(ExecState* exec,
                 wtfByteArray.get());
   }
 
-  if (type == QMetaType::QObjectStar || type == QMetaType::QWidgetStar) {
+  if (QMetaType::typeFlags(type).testFlag(QMetaType::PointerToQObject)) {
     QObject* obj = variant.value<QObject*>();
     if (!obj)
       return jsNull();
