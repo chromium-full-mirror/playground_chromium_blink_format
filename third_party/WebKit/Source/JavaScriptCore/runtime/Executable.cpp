@@ -231,6 +231,7 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
 
 #if !ENABLE(JIT)
   UNUSED_PARAM(jitType);
+  UNUSED_PARAM(bytecodeIndex);
 #endif
   JSObject* exception = 0;
   JSGlobalData* globalData = &exec->globalData();
@@ -378,6 +379,7 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
 
 #if !ENABLE(JIT)
   UNUSED_PARAM(jitType);
+  UNUSED_PARAM(bytecodeIndex);
 #endif
   JSObject* exception = 0;
   JSGlobalData* globalData = &exec->globalData();
@@ -607,6 +609,7 @@ JSObject* FunctionExecutable::compileForCallInternal(
   UNUSED_PARAM(exec);
   UNUSED_PARAM(jitType);
   UNUSED_PARAM(exec);
+  UNUSED_PARAM(bytecodeIndex);
 #endif
   ASSERT((jitType == JITCode::bottomTierJIT()) == !m_codeBlockForCall);
   JSObject* exception;
@@ -659,6 +662,7 @@ JSObject* FunctionExecutable::compileForConstructInternal(
 #if !ENABLE(JIT)
   UNUSED_PARAM(jitType);
   UNUSED_PARAM(exec);
+  UNUSED_PARAM(bytecodeIndex);
 #endif
 
   ASSERT((jitType == JITCode::bottomTierJIT()) == !m_codeBlockForConstruct);
