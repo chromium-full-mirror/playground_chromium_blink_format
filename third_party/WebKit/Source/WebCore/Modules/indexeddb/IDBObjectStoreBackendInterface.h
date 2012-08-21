@@ -94,13 +94,6 @@ class IDBObjectStoreBackendInterface
                            IDBTransactionBackendInterface*,
                            ExceptionCode&) = 0;
 
-  // FIXME: Remove this version of openCursor when TaskType is plumbed through
-  // chromium.
-  virtual void openCursor(PassRefPtr<IDBKeyRange>,
-                          unsigned short direction,
-                          PassRefPtr<IDBCallbacks>,
-                          IDBTransactionBackendInterface*,
-                          ExceptionCode&) = 0;
   virtual void openCursor(PassRefPtr<IDBKeyRange>,
                           IDBCursor::Direction,
                           PassRefPtr<IDBCallbacks>,

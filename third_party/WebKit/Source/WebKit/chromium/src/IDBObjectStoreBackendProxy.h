@@ -85,13 +85,6 @@ class IDBObjectStoreBackendProxy
                    WebCore::IDBTransactionBackendInterface*,
                    WebCore::ExceptionCode&);
 
-  // FIXME: Remove this version of openCursor when TaskType is plumbed through
-  // chromium.
-  virtual void openCursor(PassRefPtr<WebCore::IDBKeyRange>,
-                          unsigned short direction,
-                          PassRefPtr<WebCore::IDBCallbacks>,
-                          WebCore::IDBTransactionBackendInterface*,
-                          WebCore::ExceptionCode&);
   virtual void openCursor(PassRefPtr<WebCore::IDBKeyRange>,
                           WebCore::IDBCursor::Direction,
                           PassRefPtr<WebCore::IDBCallbacks>,

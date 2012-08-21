@@ -690,8 +690,9 @@ class DataLoaderCallback : public ExecutableWithDatabase {
                                      m_requestId, m_skipCount, m_pageSize);
 
       ExceptionCode ec = 0;
-      idbObjectStore->openCursor(m_idbKeyRange, IDBCursor::NEXT,
-                                 openCursorCallback, idbTransaction.get(), ec);
+      idbObjectStore->openCursor(
+          m_idbKeyRange, IDBCursor::NEXT, openCursorCallback,
+          IDBTransactionBackendInterface::NormalTask, idbTransaction.get(), ec);
     }
   }
 
