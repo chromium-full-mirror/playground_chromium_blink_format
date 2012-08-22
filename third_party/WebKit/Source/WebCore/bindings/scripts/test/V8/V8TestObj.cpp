@@ -2798,7 +2798,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   v8::Handle<v8::Signature> voidMethodWithArgsSignature =
       v8::Signature::New(desc, voidMethodWithArgsArgc, voidMethodWithArgsArgv);
   proto->Set(
-      v8::String::NewSymbol("voidMethodWithArgs"),
+      v8String("voidMethodWithArgs"),
       v8::FunctionTemplate::New(TestObjV8Internal::voidMethodWithArgsCallback,
                                 v8Undefined(), voidMethodWithArgsSignature));
 
@@ -2810,7 +2810,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   v8::Handle<v8::Signature> MethodWithArgsSignature =
       v8::Signature::New(desc, MethodWithArgsArgc, MethodWithArgsArgv);
   proto->Set(
-      v8::String::NewSymbol("MethodWithArgs"),
+      v8String("MethodWithArgs"),
       v8::FunctionTemplate::New(TestObjV8Internal::MethodWithArgsCallback,
                                 v8Undefined(), MethodWithArgsSignature));
 
@@ -2823,7 +2823,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   v8::Handle<v8::Signature> objMethodWithArgsSignature =
       v8::Signature::New(desc, objMethodWithArgsArgc, objMethodWithArgsArgv);
   proto->Set(
-      v8::String::NewSymbol("objMethodWithArgs"),
+      v8String("objMethodWithArgs"),
       v8::FunctionTemplate::New(TestObjV8Internal::objMethodWithArgsCallback,
                                 v8Undefined(), objMethodWithArgsSignature));
 
@@ -2834,7 +2834,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
           V8sequence<ScriptProfile>::GetRawTemplate()};
   v8::Handle<v8::Signature> methodWithSequenceArgSignature = v8::Signature::New(
       desc, methodWithSequenceArgArgc, methodWithSequenceArgArgv);
-  proto->Set(v8::String::NewSymbol("methodWithSequenceArg"),
+  proto->Set(v8String("methodWithSequenceArg"),
              v8::FunctionTemplate::New(
                  TestObjV8Internal::methodWithSequenceArgCallback,
                  v8Undefined(), methodWithSequenceArgSignature));
@@ -2847,35 +2847,35 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   v8::Handle<v8::Signature> methodThatRequiresAllArgsAndThrowsSignature =
       v8::Signature::New(desc, methodThatRequiresAllArgsAndThrowsArgc,
                          methodThatRequiresAllArgsAndThrowsArgv);
-  proto->Set(v8::String::NewSymbol("methodThatRequiresAllArgsAndThrows"),
+  proto->Set(v8String("methodThatRequiresAllArgsAndThrows"),
              v8::FunctionTemplate::New(
                  TestObjV8Internal::methodThatRequiresAllArgsAndThrowsCallback,
                  v8Undefined(), methodThatRequiresAllArgsAndThrowsSignature));
   desc->Set(
-      v8::String::NewSymbol("classMethod"),
+      v8String("classMethod"),
       v8::FunctionTemplate::New(TestObjV8Internal::classMethodCallback,
                                 v8Undefined(), v8::Local<v8::Signature>()));
-  desc->Set(v8::String::NewSymbol("classMethodWithOptional"),
+  desc->Set(v8String("classMethodWithOptional"),
             v8::FunctionTemplate::New(
                 TestObjV8Internal::classMethodWithOptionalCallback,
                 v8Undefined(), v8::Local<v8::Signature>()));
   desc->Set(
-      v8::String::NewSymbol("classMethod2"),
+      v8String("classMethod2"),
       v8::FunctionTemplate::New(V8TestObj::classMethod2Callback, v8Undefined(),
                                 v8::Local<v8::Signature>()));
 #if ENABLE(Condition1)
   desc->Set(
-      v8::String::NewSymbol("overloadedMethod1"),
+      v8String("overloadedMethod1"),
       v8::FunctionTemplate::New(TestObjV8Internal::overloadedMethod1Callback,
                                 v8Undefined(), v8::Local<v8::Signature>()));
 #endif  // ENABLE(Condition1)
   if (RuntimeEnabledFeatures::enabledAtRuntimeMethod1Enabled())
-    proto->Set(v8::String::NewSymbol("enabledAtRuntimeMethod1"),
+    proto->Set(v8String("enabledAtRuntimeMethod1"),
                v8::FunctionTemplate::New(
                    TestObjV8Internal::enabledAtRuntimeMethod1Callback,
                    v8Undefined(), defaultSignature));
   if (RuntimeEnabledFeatures::featureNameEnabled())
-    proto->Set(v8::String::NewSymbol("enabledAtRuntimeMethod2"),
+    proto->Set(v8String("enabledAtRuntimeMethod2"),
                v8::FunctionTemplate::New(
                    TestObjV8Internal::enabledAtRuntimeMethod2Callback,
                    v8Undefined(), defaultSignature));
@@ -2886,7 +2886,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
       V8a::GetRawTemplate()};
   v8::Handle<v8::Signature> convert1Signature =
       v8::Signature::New(desc, convert1Argc, convert1Argv);
-  proto->Set(v8::String::NewSymbol("convert1"),
+  proto->Set(v8String("convert1"),
              v8::FunctionTemplate::New(TestObjV8Internal::convert1Callback,
                                        v8Undefined(), convert1Signature));
 
@@ -2896,7 +2896,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
       V8b::GetRawTemplate()};
   v8::Handle<v8::Signature> convert2Signature =
       v8::Signature::New(desc, convert2Argc, convert2Argv);
-  proto->Set(v8::String::NewSymbol("convert2"),
+  proto->Set(v8String("convert2"),
              v8::FunctionTemplate::New(TestObjV8Internal::convert2Callback,
                                        v8Undefined(), convert2Signature));
 
@@ -2906,7 +2906,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
       V8d::GetRawTemplate()};
   v8::Handle<v8::Signature> convert4Signature =
       v8::Signature::New(desc, convert4Argc, convert4Argv);
-  proto->Set(v8::String::NewSymbol("convert4"),
+  proto->Set(v8String("convert4"),
              v8::FunctionTemplate::New(TestObjV8Internal::convert4Callback,
                                        v8Undefined(), convert4Signature));
 
@@ -2916,7 +2916,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
       V8e::GetRawTemplate()};
   v8::Handle<v8::Signature> convert5Signature =
       v8::Signature::New(desc, convert5Argc, convert5Argv);
-  proto->Set(v8::String::NewSymbol("convert5"),
+  proto->Set(v8String("convert5"),
              v8::FunctionTemplate::New(TestObjV8Internal::convert5Callback,
                                        v8Undefined(), convert5Signature));
   V8DOMConfiguration::batchConfigureConstants(desc, proto, TestObjConsts,
@@ -2995,14 +2995,14 @@ void V8TestObj::installPerContextProperties(v8::Handle<v8::Object> instance,
   v8::Local<v8::Signature> defaultSignature = v8::Signature::New(GetTemplate());
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
   if (ContextFeatures::enabledPerContextMethod1Enabled(impl->document())) {
-    proto->Set(v8::String::NewSymbol("enabledPerContextMethod1"),
+    proto->Set(v8String("enabledPerContextMethod1"),
                v8::FunctionTemplate::New(
                    TestObjV8Internal::enabledPerContextMethod1Callback,
                    v8Undefined(), defaultSignature)
                    ->GetFunction());
   }
   if (ContextFeatures::featureNameEnabled(impl->document())) {
-    proto->Set(v8::String::NewSymbol("enabledPerContextMethod2"),
+    proto->Set(v8String("enabledPerContextMethod2"),
                v8::FunctionTemplate::New(
                    TestObjV8Internal::enabledPerContextMethod2Callback,
                    v8Undefined(), defaultSignature)

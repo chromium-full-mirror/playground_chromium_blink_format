@@ -152,7 +152,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestEventTargetTemplate(
       V8Event::GetRawTemplate()};
   v8::Handle<v8::Signature> dispatchEventSignature =
       v8::Signature::New(desc, dispatchEventArgc, dispatchEventArgv);
-  proto->Set(v8::String::NewSymbol("dispatchEvent"),
+  proto->Set(v8String("dispatchEvent"),
              v8::FunctionTemplate::New(
                  TestEventTargetV8Internal::dispatchEventCallback,
                  v8Undefined(), dispatchEventSignature));

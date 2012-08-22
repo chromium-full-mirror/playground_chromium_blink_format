@@ -362,13 +362,13 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestInterfaceTemplate(
   v8::Handle<v8::Signature> supplementalMethod2Signature = v8::Signature::New(
       desc, supplementalMethod2Argc, supplementalMethod2Argv);
 #if ENABLE(Condition11) || ENABLE(Condition12)
-  proto->Set(v8::String::NewSymbol("supplementalMethod2"),
+  proto->Set(v8String("supplementalMethod2"),
              v8::FunctionTemplate::New(
                  TestInterfaceV8Internal::supplementalMethod2Callback,
                  v8Undefined(), supplementalMethod2Signature));
 #endif  // ENABLE(Condition11) || ENABLE(Condition12)
 #if ENABLE(Condition11) || ENABLE(Condition12)
-  desc->Set(v8::String::NewSymbol("supplementalMethod4"),
+  desc->Set(v8String("supplementalMethod4"),
             v8::FunctionTemplate::New(
                 TestInterfaceV8Internal::supplementalMethod4Callback,
                 v8Undefined(), v8::Local<v8::Signature>()));
