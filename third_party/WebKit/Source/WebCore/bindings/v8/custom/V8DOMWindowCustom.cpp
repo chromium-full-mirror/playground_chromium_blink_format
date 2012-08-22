@@ -61,7 +61,6 @@
 #include "V8HiddenPropertyName.h"
 #include "V8HTMLCollection.h"
 #include "V8Node.h"
-#include "V8Proxy.h"
 #include "V8Utilities.h"
 #include "WindowFeatures.h"
 #include <wtf/ArrayBuffer.h>
@@ -123,8 +122,9 @@ v8::Handle<v8::Value> WindowSetTimeoutImpl(const v8::Arguments& args,
     }
 
     // params is passed to action, and released in action's destructor
+    ASSERT(imp->frame());
     OwnPtr<ScheduledAction> action = adoptPtr(new ScheduledAction(
-        V8Proxy::context(imp->frame()),
+        imp->frame()->script()->currentWorldContext(),
         v8::Handle<v8::Function>::Cast(function), paramCount, params));
 
     // FIXME: We should use OwnArrayPtr for params.
@@ -138,10 +138,12 @@ v8::Handle<v8::Value> WindowSetTimeoutImpl(const v8::Arguments& args,
         !imp->document()->contentSecurityPolicy()->allowEval(
             callStack.release()))
       return v8Integer(0, args.GetIsolate());
-    id = DOMTimer::install(scriptContext,
-                           adoptPtr(new ScheduledAction(
-                               V8Proxy::context(imp->frame()), functionString)),
-                           timeout, singleShot);
+    ASSERT(imp->frame());
+    id = DOMTimer::install(
+        scriptContext,
+        adoptPtr(new ScheduledAction(
+            imp->frame()->script()->currentWorldContext(), functionString)),
+        timeout, singleShot);
   }
 
   // Try to do the idle notification before the timeout expires to get better
@@ -167,7 +169,8 @@ v8::Handle<v8::Value> V8DOMWindow::eventAccessorGetter(
                                                  frame))
     return v8::Undefined();
 
-  v8::Local<v8::Context> context = V8Proxy::context(frame);
+  ASSERT(frame);
+  v8::Local<v8::Context> context = frame->script()->currentWorldContext();
   if (context.IsEmpty())
     return v8::Undefined();
 
@@ -192,7 +195,8 @@ void V8DOMWindow::eventAccessorSetter(v8::Local<v8::String> name,
                                                  frame))
     return;
 
-  v8::Local<v8::Context> context = V8Proxy::context(frame);
+  ASSERT(frame);
+  v8::Local<v8::Context> context = frame->script()->currentWorldContext();
   if (context.IsEmpty())
     return;
 
@@ -417,7 +421,9 @@ class DialogHandler {
 };
 
 inline void DialogHandler::dialogCreated(DOMWindow* dialogFrame) {
-  m_dialogContext = V8Proxy::context(dialogFrame->frame());
+  m_dialogContext = dialogFrame->frame()
+                        ? dialogFrame->frame()->script()->currentWorldContext()
+                        : v8::Local<v8::Context>();
   if (m_dialogContext.IsEmpty())
     return;
   if (m_dialogArguments.IsEmpty())
@@ -653,7 +659,7 @@ v8::Handle<v8::Value> toV8(DOMWindow* window, v8::Isolate* isolate) {
   }
 
   // Otherwise, return the global object associated with this frame.
-  v8::Handle<v8::Context> context = V8Proxy::context(frame);
+  v8::Handle<v8::Context> context = frame->script()->currentWorldContext();
   if (context.IsEmpty())
     return v8Undefined();
 
