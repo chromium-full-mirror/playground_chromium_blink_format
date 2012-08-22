@@ -58,7 +58,9 @@ static bool canAccessDocument(
     return true;
 
   if (reportingOption == ReportSecurityError)
-    immediatelyReportUnsafeAccessTo(state, targetDocument);
+    printErrorMessageForFrame(
+        targetDocument->frame(),
+        targetDocument->domWindow()->crossDomainAccessErrorMessage(active));
 
   return false;
 }

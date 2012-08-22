@@ -90,7 +90,9 @@ Document* currentDocument(BindingState*) {
   return current->document();
 }
 
-void immediatelyReportUnsafeAccessTo(BindingState*, Document* targetDocument) {
-  V8Proxy::reportUnsafeAccessTo(targetDocument);
+void printErrorMessageForFrame(Frame* frame, const String& message) {
+  if (!frame)
+    return;
+  frame->document()->domWindow()->printErrorMessage(message);
 }
 }

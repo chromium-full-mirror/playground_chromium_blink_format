@@ -51,8 +51,6 @@ inline Frame* activeFrame(BindingState*) {
 inline Frame* firstFrame(BindingState*) {
   return 0;
 }
-
-void immediatelyReportUnsafeAccessTo(BindingState*, Document* target);
 }
 
 #endif
