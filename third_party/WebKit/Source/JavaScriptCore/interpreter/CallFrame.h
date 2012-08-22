@@ -375,6 +375,8 @@ class ExecState : private Register {
 #endif
   ExecState();
   ~ExecState();
+
+  friend class VMInspector;
 };
 
 }  // namespace JSC
