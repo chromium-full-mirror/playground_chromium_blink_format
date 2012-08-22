@@ -55,7 +55,8 @@ class ANGLEWebKitBridge {
   bool validateShaderSource(const char* shaderSource,
                             ANGLEShaderType shaderType,
                             String& translatedShaderSource,
-                            String& shaderValidationLog);
+                            String& shaderValidationLog,
+                            int extraCompileOptions);
 
  private:
   void cleanupCompilers();

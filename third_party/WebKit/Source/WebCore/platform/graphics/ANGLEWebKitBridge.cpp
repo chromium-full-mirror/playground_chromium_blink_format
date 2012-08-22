@@ -66,7 +66,8 @@ void ANGLEWebKitBridge::setResources(ShBuiltInResources resources) {
 bool ANGLEWebKitBridge::validateShaderSource(const char* shaderSource,
                                              ANGLEShaderType shaderType,
                                              String& translatedShaderSource,
-                                             String& shaderValidationLog) {
+                                             String& shaderValidationLog,
+                                             int extraCompileOptions) {
   if (!builtCompilers) {
     m_fragmentCompiler = ShConstructCompiler(SH_FRAGMENT_SHADER, SH_WEBGL_SPEC,
                                              m_shaderOutput, &m_resources);
@@ -89,8 +90,8 @@ bool ANGLEWebKitBridge::validateShaderSource(const char* shaderSource,
 
   const char* const shaderSourceStrings[] = {shaderSource};
 
-  bool validateSuccess =
-      ShCompile(compiler, shaderSourceStrings, 1, SH_OBJECT_CODE);
+  bool validateSuccess = ShCompile(compiler, shaderSourceStrings, 1,
+                                   SH_OBJECT_CODE | extraCompileOptions);
   if (!validateSuccess) {
     int logSize = 0;
     ShGetInfo(compiler, SH_INFO_LOG_LENGTH, &logSize);
