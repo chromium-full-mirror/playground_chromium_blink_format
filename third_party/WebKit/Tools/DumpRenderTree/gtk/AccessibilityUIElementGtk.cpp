@@ -36,13 +36,19 @@
 #include <wtf/gobject/GRefPtr.h>
 
 AccessibilityUIElement::AccessibilityUIElement(PlatformUIElement element)
-    : m_element(element) {}
+    : m_element(element) {
+  g_object_ref(m_element);
+}
 
 AccessibilityUIElement::AccessibilityUIElement(
     const AccessibilityUIElement& other)
-    : m_element(other.m_element) {}
+    : m_element(other.m_element) {
+  g_object_ref(m_element);
+}
 
-AccessibilityUIElement::~AccessibilityUIElement() {}
+AccessibilityUIElement::~AccessibilityUIElement() {
+  g_object_unref(m_element);
+}
 
 void AccessibilityUIElement::getLinkedUIElements(
     Vector<AccessibilityUIElement>& elements) {
