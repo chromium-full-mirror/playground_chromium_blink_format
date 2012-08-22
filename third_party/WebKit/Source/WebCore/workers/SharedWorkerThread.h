@@ -58,7 +58,8 @@ class SharedWorkerThread : public WorkerThread {
       const String& userAgent,
       PassOwnPtr<GroupSettings>,
       const String& contentSecurityPolicy,
-      ContentSecurityPolicy::HeaderType);
+      ContentSecurityPolicy::HeaderType,
+      PassRefPtr<SecurityOrigin> topOrigin);
 
  private:
   SharedWorkerThread(const String& name,

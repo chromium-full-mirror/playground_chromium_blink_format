@@ -74,7 +74,8 @@ SharedWorkerThread::SharedWorkerThread(
                    workerReportingProxy,
                    startMode,
                    contentSecurityPolicy,
-                   contentSecurityPolicyType),
+                   contentSecurityPolicyType,
+                   0),
       m_name(name.isolatedCopy()) {}
 
 SharedWorkerThread::~SharedWorkerThread() {}
@@ -84,7 +85,8 @@ PassRefPtr<WorkerContext> SharedWorkerThread::createWorkerContext(
     const String& userAgent,
     PassOwnPtr<GroupSettings> settings,
     const String& contentSecurityPolicy,
-    ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType,
+    PassRefPtr<SecurityOrigin>) {
   return SharedWorkerContext::create(m_name, url, userAgent, settings, this,
                                      contentSecurityPolicy,
                                      contentSecurityPolicyType);

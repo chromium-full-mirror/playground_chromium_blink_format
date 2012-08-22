@@ -49,7 +49,7 @@ PassRefPtr<Database> WorkerContextWebDatabase::openDatabase(
     unsigned long estimatedSize,
     PassRefPtr<DatabaseCallback> creationCallback,
     ExceptionCode& ec) {
-  if (!context->securityOrigin()->canAccessDatabase() ||
+  if (!context->securityOrigin()->canAccessDatabase(context->topOrigin()) ||
       !AbstractDatabase::isAvailable()) {
     ec = SECURITY_ERR;
     return 0;
@@ -67,7 +67,7 @@ PassRefPtr<DatabaseSync> WorkerContextWebDatabase::openDatabaseSync(
     unsigned long estimatedSize,
     PassRefPtr<DatabaseCallback> creationCallback,
     ExceptionCode& ec) {
-  if (!context->securityOrigin()->canAccessDatabase() ||
+  if (!context->securityOrigin()->canAccessDatabase(context->topOrigin()) ||
       !AbstractDatabase::isAvailable()) {
     ec = SECURITY_ERR;
     return 0;

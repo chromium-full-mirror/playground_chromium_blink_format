@@ -50,7 +50,8 @@ class DedicatedWorkerThread : public WorkerThread {
       WorkerObjectProxy&,
       WorkerThreadStartMode,
       const String& contentSecurityPolicy,
-      ContentSecurityPolicy::HeaderType);
+      ContentSecurityPolicy::HeaderType,
+      const SecurityOrigin* topOrigin);
   WorkerObjectProxy& workerObjectProxy() const { return m_workerObjectProxy; }
   ~DedicatedWorkerThread();
 
@@ -60,7 +61,8 @@ class DedicatedWorkerThread : public WorkerThread {
       const String& userAgent,
       PassOwnPtr<GroupSettings>,
       const String& contentSecurityPolicy,
-      ContentSecurityPolicy::HeaderType);
+      ContentSecurityPolicy::HeaderType,
+      PassRefPtr<SecurityOrigin> topOrigin);
   virtual void runEventLoop();
 
  private:
@@ -72,7 +74,8 @@ class DedicatedWorkerThread : public WorkerThread {
                         WorkerObjectProxy&,
                         WorkerThreadStartMode,
                         const String& contentSecurityPolicy,
-                        ContentSecurityPolicy::HeaderType);
+                        ContentSecurityPolicy::HeaderType,
+                        const SecurityOrigin* topOrigin);
 
   WorkerObjectProxy& m_workerObjectProxy;
 };

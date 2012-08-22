@@ -147,11 +147,14 @@ class WorkerContext : public RefCounted<WorkerContext>,
   void unregisterObserver(Observer*);
   void notifyObserversOfStop();
 
+  const SecurityOrigin* topOrigin() const { return m_topOrigin.get(); }
+
  protected:
   WorkerContext(const KURL&,
                 const String& userAgent,
                 PassOwnPtr<GroupSettings>,
-                WorkerThread*);
+                WorkerThread*,
+                PassRefPtr<SecurityOrigin> topOrigin);
   void applyContentSecurityPolicyFromString(const String& contentSecurityPolicy,
                                             ContentSecurityPolicy::HeaderType);
 
@@ -211,6 +214,8 @@ class WorkerContext : public RefCounted<WorkerContext>,
   HashSet<Observer*> m_workerObservers;
 
   OwnPtr<WorkerEventQueue> m_eventQueue;
+
+  RefPtr<SecurityOrigin> m_topOrigin;
 };
 
 }  // namespace WebCore

@@ -48,11 +48,12 @@ PassRefPtr<DedicatedWorkerThread> DedicatedWorkerThread::create(
     WorkerObjectProxy& workerObjectProxy,
     WorkerThreadStartMode startMode,
     const String& contentSecurityPolicy,
-    ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType,
+    const SecurityOrigin* topOrigin) {
   return adoptRef(new DedicatedWorkerThread(
       scriptURL, userAgent, settings, sourceCode, workerLoaderProxy,
       workerObjectProxy, startMode, contentSecurityPolicy,
-      contentSecurityPolicyType));
+      contentSecurityPolicyType, topOrigin));
 }
 
 DedicatedWorkerThread::DedicatedWorkerThread(
@@ -64,7 +65,8 @@ DedicatedWorkerThread::DedicatedWorkerThread(
     WorkerObjectProxy& workerObjectProxy,
     WorkerThreadStartMode startMode,
     const String& contentSecurityPolicy,
-    ContentSecurityPolicy::HeaderType contentSecurityPolicyType)
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType,
+    const SecurityOrigin* topOrigin)
     : WorkerThread(url,
                    userAgent,
                    settings,
@@ -73,7 +75,8 @@ DedicatedWorkerThread::DedicatedWorkerThread(
                    workerObjectProxy,
                    startMode,
                    contentSecurityPolicy,
-                   contentSecurityPolicyType),
+                   contentSecurityPolicyType,
+                   topOrigin),
       m_workerObjectProxy(workerObjectProxy) {}
 
 DedicatedWorkerThread::~DedicatedWorkerThread() {}
@@ -83,10 +86,11 @@ PassRefPtr<WorkerContext> DedicatedWorkerThread::createWorkerContext(
     const String& userAgent,
     PassOwnPtr<GroupSettings> settings,
     const String& contentSecurityPolicy,
-    ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType,
+    PassRefPtr<SecurityOrigin> topOrigin) {
   return DedicatedWorkerContext::create(url, userAgent, settings, this,
                                         contentSecurityPolicy,
-                                        contentSecurityPolicyType);
+                                        contentSecurityPolicyType, topOrigin);
 }
 
 void DedicatedWorkerThread::runEventLoop() {

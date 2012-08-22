@@ -78,10 +78,11 @@ struct WorkerThreadStartupData {
       const String& sourceCode,
       WorkerThreadStartMode startMode,
       const String& contentSecurityPolicy,
-      ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
+      ContentSecurityPolicy::HeaderType contentSecurityPolicyType,
+      const SecurityOrigin* topOrigin) {
     return adoptPtr(new WorkerThreadStartupData(
         scriptURL, userAgent, settings, sourceCode, startMode,
-        contentSecurityPolicy, contentSecurityPolicyType));
+        contentSecurityPolicy, contentSecurityPolicyType, topOrigin));
   }
 
   KURL m_scriptURL;
@@ -91,6 +92,7 @@ struct WorkerThreadStartupData {
   WorkerThreadStartMode m_startMode;
   String m_contentSecurityPolicy;
   ContentSecurityPolicy::HeaderType m_contentSecurityPolicyType;
+  RefPtr<SecurityOrigin> m_topOrigin;
 
  private:
   WorkerThreadStartupData(
@@ -100,7 +102,8 @@ struct WorkerThreadStartupData {
       const String& sourceCode,
       WorkerThreadStartMode,
       const String& contentSecurityPolicy,
-      ContentSecurityPolicy::HeaderType contentSecurityPolicyType);
+      ContentSecurityPolicy::HeaderType contentSecurityPolicyType,
+      const SecurityOrigin* topOrigin);
 };
 
 WorkerThreadStartupData::WorkerThreadStartupData(
@@ -110,13 +113,15 @@ WorkerThreadStartupData::WorkerThreadStartupData(
     const String& sourceCode,
     WorkerThreadStartMode startMode,
     const String& contentSecurityPolicy,
-    ContentSecurityPolicy::HeaderType contentSecurityPolicyType)
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType,
+    const SecurityOrigin* topOrigin)
     : m_scriptURL(scriptURL.copy()),
       m_userAgent(userAgent.isolatedCopy()),
       m_sourceCode(sourceCode.isolatedCopy()),
       m_startMode(startMode),
       m_contentSecurityPolicy(contentSecurityPolicy.isolatedCopy()),
-      m_contentSecurityPolicyType(contentSecurityPolicyType) {
+      m_contentSecurityPolicyType(contentSecurityPolicyType),
+      m_topOrigin(topOrigin ? topOrigin->isolatedCopy() : 0) {
   if (!settings)
     return;
 
@@ -137,7 +142,8 @@ WorkerThread::WorkerThread(
     WorkerReportingProxy& workerReportingProxy,
     WorkerThreadStartMode startMode,
     const String& contentSecurityPolicy,
-    ContentSecurityPolicy::HeaderType contentSecurityPolicyType)
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType,
+    const SecurityOrigin* topOrigin)
     : m_threadID(0),
       m_workerLoaderProxy(workerLoaderProxy),
       m_workerReportingProxy(workerReportingProxy),
@@ -147,7 +153,8 @@ WorkerThread::WorkerThread(
                                                     sourceCode,
                                                     startMode,
                                                     contentSecurityPolicy,
-                                                    contentSecurityPolicyType))
+                                                    contentSecurityPolicyType,
+                                                    topOrigin))
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
       ,
       m_notificationClient(0)
@@ -188,7 +195,8 @@ void WorkerThread::workerThread() {
         m_startupData->m_scriptURL, m_startupData->m_userAgent,
         m_startupData->m_groupSettings.release(),
         m_startupData->m_contentSecurityPolicy,
-        m_startupData->m_contentSecurityPolicyType);
+        m_startupData->m_contentSecurityPolicyType,
+        m_startupData->m_topOrigin.release());
 
     if (m_runLoop.terminated()) {
       // The worker was terminated before the thread had a chance to run. Since

@@ -48,9 +48,10 @@ PassRefPtr<DedicatedWorkerContext> DedicatedWorkerContext::create(
     PassOwnPtr<GroupSettings> settings,
     DedicatedWorkerThread* thread,
     const String& contentSecurityPolicy,
-    ContentSecurityPolicy::HeaderType contentSecurityPolicyType) {
-  RefPtr<DedicatedWorkerContext> context =
-      adoptRef(new DedicatedWorkerContext(url, userAgent, settings, thread));
+    ContentSecurityPolicy::HeaderType contentSecurityPolicyType,
+    PassRefPtr<SecurityOrigin> topOrigin) {
+  RefPtr<DedicatedWorkerContext> context = adoptRef(
+      new DedicatedWorkerContext(url, userAgent, settings, thread, topOrigin));
   context->applyContentSecurityPolicyFromString(contentSecurityPolicy,
                                                 contentSecurityPolicyType);
   return context.release();
@@ -60,8 +61,9 @@ DedicatedWorkerContext::DedicatedWorkerContext(
     const KURL& url,
     const String& userAgent,
     PassOwnPtr<GroupSettings> settings,
-    DedicatedWorkerThread* thread)
-    : WorkerContext(url, userAgent, settings, thread) {}
+    DedicatedWorkerThread* thread,
+    PassRefPtr<SecurityOrigin> topOrigin)
+    : WorkerContext(url, userAgent, settings, thread, topOrigin) {}
 
 const AtomicString& DedicatedWorkerContext::interfaceName() const {
   return eventNames().interfaceForDedicatedWorkerContext;

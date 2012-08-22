@@ -31,6 +31,7 @@
 
 #include "ContentSecurityPolicy.h"
 #include "GroupSettings.h"
+#include "SecurityOrigin.h"
 #include "WorkerRunLoop.h"
 #include <wtf/Forward.h>
 #include <wtf/OwnPtr.h>
@@ -84,7 +85,8 @@ class WorkerThread : public RefCounted<WorkerThread> {
                WorkerReportingProxy&,
                WorkerThreadStartMode,
                const String& contentSecurityPolicy,
-               ContentSecurityPolicy::HeaderType);
+               ContentSecurityPolicy::HeaderType,
+               const SecurityOrigin* topOrigin);
 
   // Factory method for creating a new worker context for the thread.
   virtual PassRefPtr<WorkerContext> createWorkerContext(
@@ -92,7 +94,8 @@ class WorkerThread : public RefCounted<WorkerThread> {
       const String& userAgent,
       PassOwnPtr<GroupSettings>,
       const String& contentSecurityPolicy,
-      ContentSecurityPolicy::HeaderType) = 0;
+      ContentSecurityPolicy::HeaderType,
+      PassRefPtr<SecurityOrigin> topOrigin) = 0;
 
   // Executes the event loop for the worker thread. Derived classes can override
   // to perform actions before/after entering the event loop.

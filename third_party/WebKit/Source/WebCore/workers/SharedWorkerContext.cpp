@@ -71,7 +71,7 @@ SharedWorkerContext::SharedWorkerContext(const String& name,
                                          const String& userAgent,
                                          PassOwnPtr<GroupSettings> settings,
                                          SharedWorkerThread* thread)
-    : WorkerContext(url, userAgent, settings, thread), m_name(name) {}
+    : WorkerContext(url, userAgent, settings, thread, 0), m_name(name) {}
 
 SharedWorkerContext::~SharedWorkerContext() {}
 

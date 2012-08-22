@@ -50,7 +50,8 @@ class DedicatedWorkerContext : public WorkerContext {
       PassOwnPtr<GroupSettings>,
       DedicatedWorkerThread*,
       const String& contentSecurityPolicy,
-      ContentSecurityPolicy::HeaderType contentSecurityPolicyType);
+      ContentSecurityPolicy::HeaderType contentSecurityPolicyType,
+      PassRefPtr<SecurityOrigin> topOrigin);
 
   virtual bool isDedicatedWorkerContext() const { return true; }
 
@@ -78,7 +79,8 @@ class DedicatedWorkerContext : public WorkerContext {
   DedicatedWorkerContext(const KURL&,
                          const String& userAgent,
                          PassOwnPtr<GroupSettings>,
-                         DedicatedWorkerThread*);
+                         DedicatedWorkerThread*,
+                         PassRefPtr<SecurityOrigin> topOrigin);
 };
 
 }  // namespace WebCore
