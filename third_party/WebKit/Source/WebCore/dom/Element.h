@@ -280,6 +280,7 @@ class Element : public ContainerNode {
 
   // This method is called whenever an attribute is added, changed or removed.
   virtual void attributeChanged(const Attribute&);
+  virtual void parseAttribute(const Attribute&);
 
   // Only called by the parser immediately after element construction.
   void parserSetAttributes(const Vector<Attribute>&,
@@ -473,6 +474,7 @@ class Element : public ContainerNode {
 
   bool hasID() const;
   bool hasClass() const;
+  const SpaceSplitString& classNames() const;
 
   IntSize savedLayerScrollOffset() const;
   void setSavedLayerScrollOffset(const IntSize&);
@@ -506,6 +508,11 @@ class Element : public ContainerNode {
 
   PassRefPtr<HTMLCollection> ensureCachedHTMLCollection(CollectionType);
   HTMLCollection* cachedHTMLCollection(CollectionType);
+
+  // classAttributeChanged() exists to share code between
+  // parseAttribute (called via setAttribute()) and
+  // svgAttributeChanged (called when element.className.baseValue is set)
+  void classAttributeChanged(const AtomicString& newClassString);
 
  private:
   void updateInvalidAttributes() const;
@@ -730,6 +737,12 @@ inline const AtomicString& Element::getNameAttribute() const {
 
 inline void Element::setIdAttribute(const AtomicString& value) {
   setAttribute(document()->idAttributeName(), value);
+}
+
+inline const SpaceSplitString& Element::classNames() const {
+  ASSERT(hasClass());
+  ASSERT(attributeData());
+  return attributeData()->classNames();
 }
 
 inline size_t Element::attributeCount() const {
