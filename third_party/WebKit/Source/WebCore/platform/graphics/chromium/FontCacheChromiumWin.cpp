@@ -685,6 +685,7 @@ FontPlatformData* FontCache::createFontPlatformData(
     }
   }
 
-  return new FontPlatformData(hfont, fontDescription.computedPixelSize());
+  return new FontPlatformData(hfont, fontDescription.computedPixelSize(),
+                              fontDescription.orientation());
 }
 }

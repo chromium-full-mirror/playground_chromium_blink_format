@@ -104,7 +104,7 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(
   logFont.lfWeight = bold ? FW_BOLD : FW_DONTCARE;
 
   HFONT hfont = CreateFontIndirect(&logFont);
-  return FontPlatformData(hfont, size);
+  return FontPlatformData(hfont, size, orientation);
 #elif OS(UNIX)
   ASSERT(m_fontReference);
   return FontPlatformData(
