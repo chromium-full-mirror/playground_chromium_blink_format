@@ -60,6 +60,10 @@ class TiledLayerChromium : public LayerChromium {
 
   virtual Region visibleContentOpaqueRegion() const OVERRIDE;
 
+  virtual void update(CCTextureUpdateQueue&,
+                      const CCOcclusionTracker*,
+                      CCRenderingStats&) OVERRIDE;
+
  protected:
   TiledLayerChromium();
 
@@ -87,16 +91,9 @@ class TiledLayerChromium : public LayerChromium {
   // Reset state on tiles that will be used for updating the layer.
   void resetUpdateState();
 
-  // Prepare data needed to update textures that intersect with contentRect.
-  void updateContentRect(CCTextureUpdateQueue&,
-                         const IntRect& contentRect,
-                         const CCOcclusionTracker*,
-                         CCRenderingStats&);
-
   // After preparing an update, returns true if more painting is needed.
-  bool needsIdlePaint(const IntRect& visibleContentRect);
-
-  IntRect idlePaintRect(const IntRect& visibleContentRect);
+  bool needsIdlePaint();
+  IntRect idlePaintRect();
 
   bool skipsDraw() const { return m_skipsDraw; }
 
@@ -111,9 +108,6 @@ class TiledLayerChromium : public LayerChromium {
 
   bool tileOnlyNeedsPartialUpdate(UpdatableTile*);
   bool tileNeedsBufferedUpdate(UpdatableTile*);
-
-  void setTexturePrioritiesInRect(const CCPriorityCalculator&,
-                                  const IntRect& visibleContentRect);
 
   void markOcclusionsAndRequestTextures(int left,
                                         int top,

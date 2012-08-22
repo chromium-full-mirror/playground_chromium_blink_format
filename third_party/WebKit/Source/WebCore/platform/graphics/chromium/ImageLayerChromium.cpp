@@ -146,8 +146,7 @@ void ImageLayerChromium::update(CCTextureUpdateQueue& queue,
     invalidateContentRect(IntRect(IntPoint(), contentBounds()));
     m_needsDisplay = false;
   }
-
-  updateContentRect(queue, visibleContentRect(), occlusion, stats);
+  TiledLayerChromium::update(queue, occlusion, stats);
 }
 
 void ImageLayerChromium::createTextureUpdaterIfNeeded() {

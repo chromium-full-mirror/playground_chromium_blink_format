@@ -603,11 +603,6 @@ void TiledLayerChromium::updateTileTextures(const IntRect& paintRect,
   }
 }
 
-void TiledLayerChromium::setTexturePriorities(
-    const CCPriorityCalculator& priorityCalc) {
-  setTexturePrioritiesInRect(priorityCalc, visibleContentRect());
-}
-
 namespace {
 // This picks a small animated layer to be anything less than one viewport. This
 // is specifically for page transitions which are viewport-sized layers. The
@@ -648,9 +643,8 @@ void setPriorityForTexture(const CCPriorityCalculator& priorityCalc,
 }
 }
 
-void TiledLayerChromium::setTexturePrioritiesInRect(
-    const CCPriorityCalculator& priorityCalc,
-    const IntRect& visibleContentRect) {
+void TiledLayerChromium::setTexturePriorities(
+    const CCPriorityCalculator& priorityCalc) {
   updateBounds();
   resetUpdateState();
 
@@ -661,7 +655,7 @@ void TiledLayerChromium::setTexturePrioritiesInRect(
   bool smallAnimatedLayer = isSmallAnimatedLayer(this);
 
   // Minimally create the tiles in the desired pre-paint rect.
-  IntRect createTilesRect = idlePaintRect(visibleContentRect);
+  IntRect createTilesRect = idlePaintRect();
   if (!createTilesRect.isEmpty()) {
     int left, top, right, bottom;
     m_tiler->contentRectToTileIndices(createTilesRect, left, top, right,
@@ -676,7 +670,7 @@ void TiledLayerChromium::setTexturePrioritiesInRect(
 
   // Also, minimally create all tiles for small animated layers and also
   // double-buffer them since we have limited their size to be reasonable.
-  IntRect doubleBufferedRect = visibleContentRect;
+  IntRect doubleBufferedRect = visibleContentRect();
   if (smallAnimatedLayer)
     doubleBufferedRect = IntRect(IntPoint::zero(), contentBounds());
 
@@ -709,8 +703,8 @@ void TiledLayerChromium::setTexturePrioritiesInRect(
         IntRect tileRect = m_tiler->tileRect(tile);
         tile->dirtyRect = tileRect;
         LayerTextureUpdater::Texture* backBuffer = tile->texture();
-        setPriorityForTexture(priorityCalc, visibleContentRect, tile->dirtyRect,
-                              drawsToRoot, smallAnimatedLayer,
+        setPriorityForTexture(priorityCalc, visibleContentRect(),
+                              tile->dirtyRect, drawsToRoot, smallAnimatedLayer,
                               backBuffer->texture());
         OwnPtr<CCPrioritizedTexture> frontBuffer = CCPrioritizedTexture::create(
             backBuffer->texture()->textureManager(),
@@ -733,7 +727,7 @@ void TiledLayerChromium::setTexturePrioritiesInRect(
     if (!tile)
       continue;
     IntRect tileRect = m_tiler->tileRect(tile);
-    setPriorityForTexture(priorityCalc, visibleContentRect, tileRect,
+    setPriorityForTexture(priorityCalc, visibleContentRect(), tileRect,
                           drawsToRoot, smallAnimatedLayer,
                           tile->managedTexture());
   }
@@ -748,6 +742,9 @@ Region TiledLayerChromium::visibleContentOpaqueRegion() const {
 }
 
 void TiledLayerChromium::resetUpdateState() {
+  m_skipsDraw = false;
+  m_failedUpdate = false;
+
   CCLayerTilingData::TileMap::const_iterator end = m_tiler->tiles().end();
   for (CCLayerTilingData::TileMap::const_iterator iter =
            m_tiler->tiles().begin();
@@ -760,15 +757,12 @@ void TiledLayerChromium::resetUpdateState() {
   }
 }
 
-void TiledLayerChromium::updateContentRect(CCTextureUpdateQueue& queue,
-                                           const IntRect& contentRect,
-                                           const CCOcclusionTracker* occlusion,
-                                           CCRenderingStats& stats) {
-  m_skipsDraw = false;
-  m_failedUpdate = false;
+void TiledLayerChromium::update(CCTextureUpdateQueue& queue,
+                                const CCOcclusionTracker* occlusion,
+                                CCRenderingStats& stats) {
+  ASSERT(!m_skipsDraw && !m_failedUpdate);  // Did resetUpdateState get skipped?
   updateBounds();
-
-  if (m_tiler->hasEmptyBounds())
+  if (m_tiler->hasEmptyBounds() || !drawsContent())
     return;
 
   bool didPaint = false;
@@ -788,13 +782,14 @@ void TiledLayerChromium::updateContentRect(CCTextureUpdateQueue& queue,
     m_failedUpdate = false;
   }
 
-  if (contentRect.isEmpty())
+  if (visibleContentRect().isEmpty())
     return;
 
   // Visible painting. First occlude visible tiles and paint the non-occluded
   // tiles.
   int left, top, right, bottom;
-  m_tiler->contentRectToTileIndices(contentRect, left, top, right, bottom);
+  m_tiler->contentRectToTileIndices(visibleContentRect(), left, top, right,
+                                    bottom);
   markOcclusionsAndRequestTextures(left, top, right, bottom, occlusion);
   m_skipsDraw =
       !updateTiles(left, top, right, bottom, queue, occlusion, stats, didPaint);
@@ -805,7 +800,7 @@ void TiledLayerChromium::updateContentRect(CCTextureUpdateQueue& queue,
 
   // If we have already painting everything visible. Do some pre-painting while
   // idle.
-  IntRect idlePaintContentRect = idlePaintRect(contentRect);
+  IntRect idlePaintContentRect = idlePaintRect();
   if (idlePaintContentRect.isEmpty())
     return;
 
@@ -850,13 +845,13 @@ void TiledLayerChromium::updateContentRect(CCTextureUpdateQueue& queue,
   }
 }
 
-bool TiledLayerChromium::needsIdlePaint(const IntRect& visibleContentRect) {
+bool TiledLayerChromium::needsIdlePaint() {
   // Don't trigger more paints if we failed (as we'll just fail again).
-  if (m_failedUpdate || visibleContentRect.isEmpty() ||
-      m_tiler->hasEmptyBounds())
+  if (m_failedUpdate || visibleContentRect().isEmpty() ||
+      m_tiler->hasEmptyBounds() || !drawsContent())
     return false;
 
-  IntRect idlePaintContentRect = idlePaintRect(visibleContentRect);
+  IntRect idlePaintContentRect = idlePaintRect();
   if (idlePaintContentRect.isEmpty())
     return false;
 
@@ -882,14 +877,14 @@ bool TiledLayerChromium::needsIdlePaint(const IntRect& visibleContentRect) {
   return false;
 }
 
-IntRect TiledLayerChromium::idlePaintRect(const IntRect& visibleContentRect) {
+IntRect TiledLayerChromium::idlePaintRect() {
   // Don't inflate an empty rect.
-  if (visibleContentRect.isEmpty())
-    return visibleContentRect;
+  if (visibleContentRect().isEmpty())
+    return IntRect();
 
   // FIXME: This can be made a lot larger now! We should increase
   //        this slowly while insuring it doesn't cause any perf issues.
-  IntRect prepaintRect = visibleContentRect;
+  IntRect prepaintRect = visibleContentRect();
   prepaintRect.inflateX(m_tiler->tileSize().width());
   prepaintRect.inflateY(m_tiler->tileSize().height() * 2);
   IntRect contentRect(IntPoint::zero(), contentBounds());
