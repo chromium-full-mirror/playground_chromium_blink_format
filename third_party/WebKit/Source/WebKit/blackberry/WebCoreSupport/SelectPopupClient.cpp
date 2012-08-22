@@ -80,9 +80,7 @@ void SelectPopupClient::generateHTML(
     const int* itemType,
     bool* selecteds) {
   StringBuilder source;
-  source.append(
-      "<html><head><meta http-equiv=\"Content-Type\" content=\"text/html; "
-      "charset=UTF-8\"/><style>\n");
+  source.append("<style>\n");
   // Include CSS file.
   source.append(popupControlBlackBerryCss, sizeof(popupControlBlackBerryCss));
   source.append("</style>\n<style>");
@@ -199,10 +197,7 @@ void SelectPopupClient::didClosePopup() {
 }
 
 void SelectPopupClient::writeDocument(DocumentWriter& writer) {
-  writer.setMIMEType("text/html");
-  writer.begin(KURL());
   writer.addData(m_source.utf8().data(), m_source.utf8().length());
-  writer.end();
 }
 
 void SelectPopupClient::notifySelectionChange(

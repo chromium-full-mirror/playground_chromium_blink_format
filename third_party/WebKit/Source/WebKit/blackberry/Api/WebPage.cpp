@@ -6759,5 +6759,9 @@ void WebPagePrivate::restoreHistoryViewState(Platform::IntSize contentsSize,
     notifyTransformedScrollChanged();
   }
 }
+
+IntSize WebPagePrivate::screenSize() const {
+  return Platform::Graphics::Screen::primaryScreen()->size();
+}
 }
 }
