@@ -37,6 +37,7 @@
 namespace WebCore {
 
 class RenderFlowThread;
+class RenderFlowThreadContainer;
 class RenderNamedFlowThread;
 
 typedef ListHashSet<RenderNamedFlowThread*> RenderNamedFlowThreadList;
@@ -71,10 +72,10 @@ class FlowThreadController {
            !m_renderNamedFlowThreadList->isEmpty();
   }
   void layoutRenderNamedFlowThreads();
+  void styleDidChange();
 
   void registerNamedFlowContentNode(Node*, RenderNamedFlowThread*);
   void unregisterNamedFlowContentNode(Node*);
-
   void removeFlowThread(RenderNamedFlowThread*);
 
  protected:
@@ -83,6 +84,7 @@ class FlowThreadController {
  private:
   RenderView* m_view;
   RenderFlowThread* m_currentRenderFlowThread;
+  RenderFlowThreadContainer* m_flowThreadContainer;
   bool m_isRenderNamedFlowThreadOrderDirty;
   OwnPtr<RenderNamedFlowThreadList> m_renderNamedFlowThreadList;
   // maps a content node to its render flow thread.
