@@ -94,6 +94,7 @@ class ContextMenuClientImpl;
 class DeviceOrientationClientProxy;
 class DragScrollTimer;
 class GeolocationClientProxy;
+class LinkHighlight;
 class WebHelperPluginImpl;
 class NonCompositedContentHost;
 class PrerendererClientImpl;
@@ -546,6 +547,8 @@ class WebViewImpl : public WebView,
                                        AutoZoomType,
                                        float& scale,
                                        WebPoint& scroll);
+  WebCore::Node* bestTouchLinkNode(WebCore::IntPoint touchEventLocation);
+  void enableTouchHighlight(WebCore::IntPoint touchEventLocation);
 #endif
   void animateZoomAroundPoint(const WebCore::IntPoint&, AutoZoomType);
 
@@ -567,6 +570,11 @@ class WebViewImpl : public WebView,
   virtual bool requestPointerLock();
   virtual void requestPointerUnlock();
   virtual bool isPointerLocked();
+#endif
+
+#if ENABLE(GESTURE_EVENTS)
+  // Exposed for tests.
+  LinkHighlight* linkHighlight() { return m_linkHighlight.get(); }
 #endif
 
  private:
@@ -834,6 +842,9 @@ class WebViewImpl : public WebView,
   WebPoint m_lastWheelPosition;
   WebPoint m_lastWheelGlobalPosition;
   int m_flingModifier;
+#if ENABLE(GESTURE_EVENTS)
+  OwnPtr<LinkHighlight> m_linkHighlight;
+#endif
 };
 
 }  // namespace WebKit
