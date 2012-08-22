@@ -117,15 +117,12 @@ void RenderTableSection::styleDidChange(StyleDifference diff,
     table->invalidateCollapsedBorders();
 }
 
-void RenderTableSection::willBeDestroyed() {
-  RenderTable* recalcTable = table();
+void RenderTableSection::willBeRemovedFromTree() {
+  RenderBox::willBeRemovedFromTree();
 
-  RenderBox::willBeDestroyed();
-
-  // recalc cell info because RenderTable has unguarded pointers
-  // stored that point to this RenderTableSection.
-  if (recalcTable)
-    recalcTable->setNeedsSectionRecalc();
+  // Preventively invalidate our cells as we may be re-inserted into
+  // a new table which would require us to rebuild our structure.
+  setNeedsCellRecalc();
 }
 
 void RenderTableSection::addChild(RenderObject* child,
