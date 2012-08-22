@@ -35,6 +35,7 @@
 
 #include "InspectorBaseAgent.h"
 #include "InspectorFrontend.h"
+#include "InspectorTypeBuilder.h"
 #include "PlatformString.h"
 #include "ScriptState.h"
 #include <wtf/PassOwnPtr.h>
@@ -43,8 +44,10 @@
 namespace WebCore {
 
 class InjectedScriptManager;
+class InjectedScriptWebGLModule;
 class InspectorState;
 class InstrumentingAgents;
+class Page;
 class ScriptObject;
 
 typedef String ErrorString;
@@ -56,8 +59,9 @@ class InspectorWebGLAgent
   static PassOwnPtr<InspectorWebGLAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorState* state,
+      Page* page,
       InjectedScriptManager* injectedScriptManager) {
-    return adoptPtr(new InspectorWebGLAgent(instrumentingAgents, state,
+    return adoptPtr(new InspectorWebGLAgent(instrumentingAgents, state, page,
                                             injectedScriptManager));
   }
   ~InspectorWebGLAgent();
@@ -73,6 +77,12 @@ class InspectorWebGLAgent
   // Called from the front-end.
   virtual void enable(ErrorString*);
   virtual void disable(ErrorString*);
+  virtual void dropTraceLog(ErrorString*, const String&);
+  virtual void captureFrame(ErrorString*, String*);
+  virtual void getTraceLog(ErrorString*,
+                           const String&,
+                           RefPtr<TypeBuilder::WebGL::TraceLog>&);
+  virtual void replayTraceLog(ErrorString*, const String&, int, String*);
 
   // Called from the injected script.
 
@@ -81,8 +91,14 @@ class InspectorWebGLAgent
  private:
   InspectorWebGLAgent(InstrumentingAgents*,
                       InspectorState*,
+                      Page*,
                       InjectedScriptManager*);
 
+  InjectedScriptWebGLModule injectedScriptWebGLModuleForTraceLogId(
+      ErrorString*,
+      const String&);
+
+  Page* m_inspectedPage;
   InjectedScriptManager* m_injectedScriptManager;
   InspectorFrontend::WebGL* m_frontend;
   bool m_enabled;
