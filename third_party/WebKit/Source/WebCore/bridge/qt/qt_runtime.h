@@ -126,7 +126,8 @@ class QtRuntimeMethod {
   const QByteArray& name() { return m_identifier; }
 
  private:
-  static QtRuntimeMethod* toRuntimeMethod(JSContextRef, JSObjectRef);
+  static const JSStaticFunction connectFunction;
+  static const JSStaticFunction disconnectFunction;
 
   static JSValueRef connectOrDisconnect(JSContextRef ctx,
                                         JSObjectRef function,
@@ -139,7 +140,6 @@ class QtRuntimeMethod {
   QByteArray m_identifier;
   int m_index;
   int m_flags;
-  Weak<JSObject> m_jsObject;
   QtInstance* m_instance;
 };
 
