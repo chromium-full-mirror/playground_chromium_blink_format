@@ -582,10 +582,9 @@ void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(
   OwnPtr<ScriptExecutionContext::Task> intVersionTask =
       createCallbackTask(&IDBDatabaseBackendImpl::setIntVersionInternal,
                          database, requestedVersion, callbacks, transaction);
-  // FIXME: Make this reset the integer version as well.
   OwnPtr<ScriptExecutionContext::Task> resetVersionOnAbortTask =
-      createCallbackTask(&IDBDatabaseBackendImpl::resetVersion, database,
-                         m_version);
+      createCallbackTask(&IDBDatabaseBackendImpl::resetIntVersion, database,
+                         m_intVersion);
   if (!transaction->scheduleTask(intVersionTask.release(),
                                  resetVersionOnAbortTask.release())) {
     // FIXME: Remove one of the following lines.
@@ -742,6 +741,13 @@ void IDBDatabaseBackendImpl::resetVersion(
     PassRefPtr<IDBDatabaseBackendImpl> database,
     const String& version) {
   database->m_version = version;
+}
+
+void IDBDatabaseBackendImpl::resetIntVersion(
+    ScriptExecutionContext*,
+    PassRefPtr<IDBDatabaseBackendImpl> database,
+    int64_t oldVersion) {
+  database->m_intVersion = oldVersion;
 }
 
 }  // namespace WebCore
