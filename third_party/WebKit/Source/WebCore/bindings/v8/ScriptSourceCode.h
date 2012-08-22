@@ -36,6 +36,7 @@
 #include "KURL.h"
 #include "PlatformString.h"
 #include <v8.h>
+#include <wtf/PassOwnPtr.h>
 #include <wtf/text/TextPosition.h>
 
 namespace WebCore {
@@ -71,6 +72,8 @@ class ScriptSourceCode {
   int startLine() const { return m_startPosition.m_line.oneBasedInt(); }
   const TextPosition& startPosition() const { return m_startPosition; }
 
+  static PassOwnPtr<v8::ScriptData> precompileScript(v8::Handle<v8::String>,
+                                                     CachedScript*);
   static v8::Handle<v8::Script> compileScript(v8::Handle<v8::String>,
                                               const String&,
                                               const TextPosition&,
