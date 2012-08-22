@@ -65,6 +65,8 @@ RenderObject* HTMLButtonElement::createRenderer(RenderArena* arena,
   return new (arena) RenderButton(this);
 }
 
+void HTMLButtonElement::willAddAuthorShadowRoot() {}
+
 const AtomicString& HTMLButtonElement::formControlType() const {
   switch (m_type) {
     case SUBMIT: {

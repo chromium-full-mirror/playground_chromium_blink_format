@@ -49,6 +49,8 @@ class HTMLButtonElement : public HTMLFormControlElement {
 
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
 
+  virtual void willAddAuthorShadowRoot() OVERRIDE;
+
   virtual void parseAttribute(const Attribute&) OVERRIDE;
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
   virtual void defaultEventHandler(Event*);
