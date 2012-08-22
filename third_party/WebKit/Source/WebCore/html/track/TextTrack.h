@@ -119,8 +119,6 @@ class TextTrack : public TrackBase {
   int trackIndex();
   void invalidateTrackIndex();
 
-  bool isRendered();
-
  protected:
   TextTrack(ScriptExecutionContext*,
             TextTrackClient*,
