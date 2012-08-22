@@ -152,9 +152,9 @@ class V8DOMWrapper {
                                             const char*,
                                             v8::Handle<v8::Value>);
 
-  static v8::Local<v8::Object> instantiateV8Object(V8Proxy* proxy,
+  static v8::Local<v8::Object> instantiateV8Object(Frame*,
                                                    WrapperTypeInfo*,
-                                                   void* impl);
+                                                   void*);
 
   static v8::Handle<v8::Object> getCachedWrapper(Node* node) {
     ASSERT(isMainThread());
@@ -178,7 +178,6 @@ class V8DOMWrapper {
   }
 
  private:
-  static V8PerContextData* perContextData(V8Proxy*);
 #if ENABLE(WORKERS)
   static V8PerContextData* perContextData(WorkerContext*);
 #endif

@@ -164,7 +164,8 @@ v8::Handle<v8::Object> V8Float64Array::wrapSlow(PassRefPtr<Float64Array> impl,
   ASSERT(static_cast<void*>(static_cast<ArrayBufferView*>(impl.get())) ==
          static_cast<void*>(impl.get()));
   V8Proxy* proxy = 0;
-  wrapper = V8DOMWrapper::instantiateV8Object(proxy, &info, impl.get());
+  wrapper = V8DOMWrapper::instantiateV8Object(proxy ? proxy->frame() : 0, &info,
+                                              impl.get());
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
   v8::Persistent<v8::Object> wrapperHandle =
