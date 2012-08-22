@@ -309,7 +309,7 @@ class LayerRendererChromium
   bool m_visible;
   TextureUploaderOption m_textureUploaderSetting;
 
-  OwnPtr<CCResourceProvider::ScopedWriteLockGL> m_currentFramebufferLock;
+  OwnPtr<CCScopedLockResourceForWrite> m_currentFramebufferLock;
 };
 
 // Setting DEBUG_GL_CALLS to 1 will call glGetError() after almost every GL

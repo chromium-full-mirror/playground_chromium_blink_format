@@ -401,8 +401,8 @@ static inline SkBitmap applyFilters(LayerRendererChromium* layerRenderer,
 
   layerRenderer->context()->flush();
 
-  CCResourceProvider::ScopedWriteLockGL lock(layerRenderer->resourceProvider(),
-                                             sourceTexture->id());
+  CCScopedLockResourceForWrite lock(layerRenderer->resourceProvider(),
+                                    sourceTexture->id());
   SkBitmap source = CCRenderSurfaceFilters::apply(
       filters, lock.textureId(), sourceTexture->size(), filterContext,
       filterGrContext);
@@ -545,14 +545,14 @@ void LayerRendererChromium::drawRenderPassQuad(
   // Apply filters to the contents texture.
   SkBitmap filterBitmap =
       applyFilters(this, renderPass->filters(), contentsTexture);
-  OwnPtr<CCResourceProvider::ScopedReadLockGL> contentsResourceLock;
+  OwnPtr<CCScopedLockResourceForRead> contentsResourceLock;
   unsigned contentsTextureId = 0;
   if (filterBitmap.getTexture()) {
     GrTexture* texture =
         reinterpret_cast<GrTexture*>(filterBitmap.getTexture());
     contentsTextureId = texture->getTextureHandle();
   } else {
-    contentsResourceLock = adoptPtr(new CCResourceProvider::ScopedReadLockGL(
+    contentsResourceLock = adoptPtr(new CCScopedLockResourceForRead(
         m_resourceProvider, contentsTexture->id()));
     contentsTextureId = contentsResourceLock->textureId();
   }
@@ -560,8 +560,8 @@ void LayerRendererChromium::drawRenderPassQuad(
   // Draw the background texture if there is one.
   if (backgroundTexture) {
     ASSERT(backgroundTexture->size() == quad->quadRect().size());
-    CCResourceProvider::ScopedReadLockGL lock(m_resourceProvider,
-                                              backgroundTexture->id());
+    CCScopedLockResourceForRead lock(m_resourceProvider,
+                                     backgroundTexture->id());
     copyTextureToFramebuffer(frame, lock.textureId(), quad->quadRect(),
                              quad->quadTransform());
   }
@@ -582,10 +582,10 @@ void LayerRendererChromium::drawRenderPassQuad(
     deviceLayerEdges.inflateAntiAliasingDistance();
   }
 
-  OwnPtr<CCResourceProvider::ScopedReadLockGL> maskResourceLock;
+  OwnPtr<CCScopedLockResourceForRead> maskResourceLock;
   unsigned maskTextureId = 0;
   if (quad->maskResourceId()) {
-    maskResourceLock = adoptPtr(new CCResourceProvider::ScopedReadLockGL(
+    maskResourceLock = adoptPtr(new CCScopedLockResourceForRead(
         m_resourceProvider, quad->maskResourceId()));
     maskTextureId = maskResourceLock->textureId();
   }
@@ -807,8 +807,8 @@ void LayerRendererChromium::drawTileQuad(const DrawingFrame& frame,
   GLC(context(), context()->useProgram(uniforms.program));
   GLC(context(), context()->uniform1i(uniforms.samplerLocation, 0));
   GLC(context(), context()->activeTexture(GraphicsContext3D::TEXTURE0));
-  CCResourceProvider::ScopedReadLockGL quadResourceLock(m_resourceProvider,
-                                                        quad->resourceId());
+  CCScopedLockResourceForRead quadResourceLock(m_resourceProvider,
+                                               quad->resourceId());
   GLC(context(), context()->bindTexture(GraphicsContext3D::TEXTURE_2D,
                                         quadResourceLock.textureId()));
   GLC(context(), context()->texParameteri(GraphicsContext3D::TEXTURE_2D,
@@ -936,12 +936,9 @@ void LayerRendererChromium::drawYUVVideoQuad(const DrawingFrame& frame,
   const CCVideoLayerImpl::FramePlane& uPlane = quad->uPlane();
   const CCVideoLayerImpl::FramePlane& vPlane = quad->vPlane();
 
-  CCResourceProvider::ScopedReadLockGL yPlaneLock(m_resourceProvider,
-                                                  yPlane.resourceId);
-  CCResourceProvider::ScopedReadLockGL uPlaneLock(m_resourceProvider,
-                                                  uPlane.resourceId);
-  CCResourceProvider::ScopedReadLockGL vPlaneLock(m_resourceProvider,
-                                                  vPlane.resourceId);
+  CCScopedLockResourceForRead yPlaneLock(m_resourceProvider, yPlane.resourceId);
+  CCScopedLockResourceForRead uPlaneLock(m_resourceProvider, uPlane.resourceId);
+  CCScopedLockResourceForRead vPlaneLock(m_resourceProvider, vPlane.resourceId);
   GLC(context(), context()->activeTexture(GraphicsContext3D::TEXTURE1));
   GLC(context(), context()->bindTexture(GraphicsContext3D::TEXTURE_2D,
                                         yPlaneLock.textureId()));
@@ -1073,8 +1070,8 @@ void LayerRendererChromium::drawTextureQuad(const DrawingFrame& frame,
                            uvRect.width(), uvRect.height()));
 
   GLC(context(), context()->activeTexture(GraphicsContext3D::TEXTURE0));
-  CCResourceProvider::ScopedReadLockGL quadResourceLock(m_resourceProvider,
-                                                        quad->resourceId());
+  CCScopedLockResourceForRead quadResourceLock(m_resourceProvider,
+                                               quad->resourceId());
   GLC(context(), context()->bindTexture(GraphicsContext3D::TEXTURE_2D,
                                         quadResourceLock.textureId()));
 
@@ -1444,7 +1441,7 @@ bool LayerRendererChromium::getFramebufferTexture(CCScopedTexture* texture,
                          CCResourceProvider::TextureUsageAny))
     return false;
 
-  CCResourceProvider::ScopedWriteLockGL lock(m_resourceProvider, texture->id());
+  CCScopedLockResourceForWrite lock(m_resourceProvider, texture->id());
   GLC(m_context,
       m_context->bindTexture(GraphicsContext3D::TEXTURE_2D, lock.textureId()));
   GLC(m_context, m_context->copyTexImage2D(GraphicsContext3D::TEXTURE_2D, 0,
@@ -1478,8 +1475,8 @@ bool LayerRendererChromium::bindFramebufferToTexture(
 
   GLC(m_context, m_context->bindFramebuffer(GraphicsContext3D::FRAMEBUFFER,
                                             m_offscreenFramebufferId));
-  m_currentFramebufferLock = adoptPtr(new CCResourceProvider::ScopedWriteLockGL(
-      m_resourceProvider, texture->id()));
+  m_currentFramebufferLock = adoptPtr(
+      new CCScopedLockResourceForWrite(m_resourceProvider, texture->id()));
   unsigned textureId = m_currentFramebufferLock->textureId();
   GLC(m_context,
       m_context->framebufferTexture2D(
