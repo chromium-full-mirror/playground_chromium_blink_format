@@ -26,6 +26,7 @@
 #ifndef APIClientTraits_h
 #define APIClientTraits_h
 
+#include "WKBundle.h"
 #include "WKBundlePage.h"
 #include "WKContext.h"
 #include "WKPage.h"
@@ -39,6 +40,11 @@ struct APIClientTraits {
 template <typename ClientInterface>
 const size_t APIClientTraits<ClientInterface>::interfaceSizesByVersion[] = {
     sizeof(ClientInterface)};
+
+template <>
+struct APIClientTraits<WKBundleClient> {
+  static const size_t interfaceSizesByVersion[2];
+};
 
 template <>
 struct APIClientTraits<WKBundlePageLoaderClient> {

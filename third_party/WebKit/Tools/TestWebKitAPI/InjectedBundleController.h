@@ -72,6 +72,11 @@ class InjectedBundleController {
                                 WKStringRef messageName,
                                 WKTypeRef messageBody,
                                 const void* clientInfo);
+  static void didReceiveMessageToPage(WKBundleRef,
+                                      WKBundlePageRef,
+                                      WKStringRef messageName,
+                                      WKTypeRef messageBody,
+                                      const void* clientInfo);
 
   std::map<std::string, CreateInjectedBundleTestFunction>
       m_createInjectedBundleTestFunctions;

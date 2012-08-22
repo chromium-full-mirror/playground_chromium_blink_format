@@ -598,6 +598,12 @@ void InjectedBundle::didReceiveMessage(const String& messageName,
   m_client.didReceiveMessage(this, messageName, messageBody);
 }
 
+void InjectedBundle::didReceiveMessageToPage(WebPage* page,
+                                             const String& messageName,
+                                             APIObject* messageBody) {
+  m_client.didReceiveMessageToPage(this, page, messageName, messageBody);
+}
+
 void InjectedBundle::didReceiveMessage(CoreIPC::Connection* connection,
                                        CoreIPC::MessageID messageID,
                                        CoreIPC::ArgumentDecoder* arguments) {
@@ -610,6 +616,25 @@ void InjectedBundle::didReceiveMessage(CoreIPC::Connection* connection,
         return;
 
       didReceiveMessage(messageName, messageBody.get());
+      return;
+    }
+
+    case InjectedBundleMessage::PostMessageToPage: {
+      uint64_t pageID = arguments->destinationID();
+      if (!pageID)
+        return;
+
+      WebPage* page = WebProcess::shared().webPage(pageID);
+      if (!page)
+        return;
+
+      String messageName;
+      RefPtr<APIObject> messageBody;
+      InjectedBundleUserMessageDecoder messageDecoder(messageBody);
+      if (!arguments->decode(CoreIPC::Out(messageName, messageDecoder)))
+        return;
+
+      didReceiveMessageToPage(page, messageName, messageBody.get());
       return;
     }
   }

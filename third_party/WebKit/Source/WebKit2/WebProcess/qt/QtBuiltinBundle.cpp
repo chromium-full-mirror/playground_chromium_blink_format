@@ -49,12 +49,15 @@ QtBuiltinBundle& QtBuiltinBundle::shared() {
 
 void QtBuiltinBundle::initialize(WKBundleRef bundle) {
   m_bundle = bundle;
-  WKBundleClient client = {kWKBundleClientCurrentVersion,
-                           this,
-                           didCreatePage,
-                           willDestroyPage,
-                           0,  // didInitializePageGroup
-                           didReceiveMessage};
+  WKBundleClient client = {
+      kWKBundleClientCurrentVersion,
+      this,
+      didCreatePage,
+      willDestroyPage,
+      0,  // didInitializePageGroup
+      didReceiveMessage,
+      0  // didReceiveMessageToPage
+  };
   WKBundleSetClient(m_bundle, &client);
 }
 

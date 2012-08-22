@@ -888,6 +888,10 @@ WK_EXPORT void WKPageValidateCommand(WKPageRef page,
                                      WKPageValidateCommandCallback callback);
 WK_EXPORT void WKPageExecuteCommand(WKPageRef page, WKStringRef command);
 
+WK_EXPORT void WKPagePostMessageToInjectedBundle(WKPageRef page,
+                                                 WKStringRef messageName,
+                                                 WKTypeRef messageBody);
+
 #ifdef __cplusplus
 }
 #endif

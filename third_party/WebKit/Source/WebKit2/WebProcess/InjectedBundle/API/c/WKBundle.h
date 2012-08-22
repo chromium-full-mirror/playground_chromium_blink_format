@@ -48,6 +48,11 @@ typedef void (*WKBundleDidReceiveMessageCallback)(WKBundleRef bundle,
                                                   WKStringRef name,
                                                   WKTypeRef messageBody,
                                                   const void* clientInfo);
+typedef void (*WKBundleDidReceiveMessageToPageCallback)(WKBundleRef bundle,
+                                                        WKBundlePageRef page,
+                                                        WKStringRef name,
+                                                        WKTypeRef messageBody,
+                                                        const void* clientInfo);
 
 struct WKBundleClient {
   int version;
@@ -56,10 +61,13 @@ struct WKBundleClient {
   WKBundleWillDestroyPageCallback willDestroyPage;
   WKBundleDidInitializePageGroupCallback didInitializePageGroup;
   WKBundleDidReceiveMessageCallback didReceiveMessage;
+
+  // Version 1.
+  WKBundleDidReceiveMessageToPageCallback didReceiveMessageToPage;
 };
 typedef struct WKBundleClient WKBundleClient;
 
-enum { kWKBundleClientCurrentVersion = 0 };
+enum { kWKBundleClientCurrentVersion = 1 };
 
 WK_EXPORT WKTypeID WKBundleGetTypeID();
 

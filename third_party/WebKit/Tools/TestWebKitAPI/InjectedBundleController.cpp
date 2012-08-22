@@ -55,7 +55,8 @@ void InjectedBundleController::initialize(WKBundleRef bundle,
                            didCreatePage,
                            willDestroyPage,
                            didInitializePageGroup,
-                           didReceiveMessage};
+                           didReceiveMessage,
+                           didReceiveMessageToPage};
   WKBundleSetClient(m_bundle, &client);
 
   // Initialize the test from the "initializationUserData".
@@ -108,6 +109,18 @@ void InjectedBundleController::didReceiveMessage(WKBundleRef bundle,
       static_cast<InjectedBundleController*>(const_cast<void*>(clientInfo));
   assert(self->m_currentTest);
   self->m_currentTest->didReceiveMessage(bundle, messageName, messageBody);
+}
+
+void InjectedBundleController::didReceiveMessageToPage(WKBundleRef bundle,
+                                                       WKBundlePageRef page,
+                                                       WKStringRef messageName,
+                                                       WKTypeRef messageBody,
+                                                       const void* clientInfo) {
+  InjectedBundleController* self =
+      static_cast<InjectedBundleController*>(const_cast<void*>(clientInfo));
+  assert(self->m_currentTest);
+  self->m_currentTest->didReceiveMessageToPage(bundle, page, messageName,
+                                               messageBody);
 }
 
 void InjectedBundleController::dumpTestNames() {

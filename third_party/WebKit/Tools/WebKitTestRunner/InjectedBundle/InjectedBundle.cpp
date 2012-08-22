@@ -83,6 +83,15 @@ void InjectedBundle::didReceiveMessage(WKBundleRef bundle,
       ->didReceiveMessage(messageName, messageBody);
 }
 
+void InjectedBundle::didReceiveMessageToPage(WKBundleRef bundle,
+                                             WKBundlePageRef page,
+                                             WKStringRef messageName,
+                                             WKTypeRef messageBody,
+                                             const void* clientInfo) {
+  static_cast<InjectedBundle*>(const_cast<void*>(clientInfo))
+      ->didReceiveMessageToPage(page, messageName, messageBody);
+}
+
 void InjectedBundle::initialize(WKBundleRef bundle,
                                 WKTypeRef initializationUserData) {
   m_bundle = bundle;
@@ -93,7 +102,8 @@ void InjectedBundle::initialize(WKBundleRef bundle,
                            didCreatePage,
                            willDestroyPage,
                            didInitializePageGroup,
-                           didReceiveMessage};
+                           didReceiveMessage,
+                           didReceiveMessageToPage};
   WKBundleSetClient(m_bundle, &client);
 
   platformInitialize(initializationUserData);
@@ -198,6 +208,16 @@ void InjectedBundle::didReceiveMessage(WKStringRef messageName,
     return;
   }
 
+  WKRetainPtr<WKStringRef> errorMessageName(
+      AdoptWK, WKStringCreateWithUTF8CString("Error"));
+  WKRetainPtr<WKStringRef> errorMessageBody(
+      AdoptWK, WKStringCreateWithUTF8CString("Unknown"));
+  WKBundlePostMessage(m_bundle, errorMessageName.get(), errorMessageBody.get());
+}
+
+void InjectedBundle::didReceiveMessageToPage(WKBundlePageRef page,
+                                             WKStringRef messageName,
+                                             WKTypeRef messageBody) {
   WKRetainPtr<WKStringRef> errorMessageName(
       AdoptWK, WKStringCreateWithUTF8CString("Error"));
   WKRetainPtr<WKStringRef> errorMessageBody(

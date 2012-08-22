@@ -46,6 +46,10 @@ class InjectedBundleClient
   void didReceiveMessage(InjectedBundle*,
                          const String& messageName,
                          APIObject* messageBody);
+  void didReceiveMessageToPage(InjectedBundle*,
+                               WebPage*,
+                               const String& messageName,
+                               APIObject* messageBody);
 };
 
 }  // namespace WebKit

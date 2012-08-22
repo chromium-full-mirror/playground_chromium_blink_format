@@ -856,6 +856,9 @@ class WebPageProxy : public APIObject
   }
   bool suppressVisibilityUpdates() { return m_suppressVisibilityUpdates; }
 
+  void postMessageToInjectedBundle(const String& messageName,
+                                   APIObject* messageBody);
+
  private:
   WebPageProxy(PageClient*,
                PassRefPtr<WebProcessProxy>,
