@@ -76,6 +76,9 @@ class InspectorFileSystemAgent
                                   const int* end,
                                   const String* charset,
                                   int* requestId) OVERRIDE;
+  virtual void deleteEntry(ErrorString*,
+                           const String& url,
+                           int* requestId) OVERRIDE;
 
   virtual void setFrontend(InspectorFrontend*) OVERRIDE;
   virtual void clearFrontend() OVERRIDE;
@@ -85,6 +88,7 @@ class InspectorFileSystemAgent
   InspectorFileSystemAgent(InstrumentingAgents*,
                            InspectorPageAgent*,
                            InspectorState*);
+  bool assertFrontend(ErrorString*);
   ScriptExecutionContext* assertScriptExecutionContextForOrigin(
       ErrorString*,
       SecurityOrigin*);
