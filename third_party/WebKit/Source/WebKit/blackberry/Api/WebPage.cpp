@@ -333,6 +333,10 @@ void WebPage::autofillTextField(const string& item) {
   d->m_autofillManager->autofillTextField(item.c_str());
 }
 
+void WebPage::enableQnxJavaScriptObject(bool enabled) {
+  d->m_enableQnxJavaScriptObject = enabled;
+}
+
 WebPagePrivate::WebPagePrivate(WebPage* webPage,
                                WebPageClient* client,
                                const IntRect& rect)
@@ -426,6 +430,7 @@ WebPagePrivate::WebPagePrivate(WebPage* webPage,
       m_fullscreenVideoNode(0),
       m_hasInRegionScrollableAreas(false),
       m_updateDelegatedOverlaysDispatched(false),
+      m_enableQnxJavaScriptObject(true),
       m_deferredTasksTimer(this, &WebPagePrivate::deferredTasksTimerFired),
       m_selectPopup(0),
       m_autofillManager(AutofillManager::create(this)) {

@@ -734,6 +734,8 @@ class WebPagePrivate : public PageClientBlackBerry,
   WebCore::KURL m_cachedManualScript;
   bool m_cachedFocused;
 
+  bool m_enableQnxJavaScriptObject;
+
   class DeferredTaskBase {
    public:
     void perform(WebPagePrivate* webPagePrivate) {

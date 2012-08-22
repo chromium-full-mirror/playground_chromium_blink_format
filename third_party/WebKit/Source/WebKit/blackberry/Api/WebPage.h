@@ -443,6 +443,8 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
 
   void autofillTextField(const std::string&);
 
+  void enableQnxJavaScriptObject(bool);
+
  private:
   virtual ~WebPage();
 
