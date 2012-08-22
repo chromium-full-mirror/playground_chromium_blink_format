@@ -1132,7 +1132,6 @@ class RenderBlock : public RenderBox {
                            const LayoutPoint&,
                            bool paintFloats = false);
   void paintColumnRules(PaintInfo&, const LayoutPoint&);
-  void paintEllipsisBoxes(PaintInfo&, const LayoutPoint&);
   void paintSelection(PaintInfo&, const LayoutPoint&);
   void paintCaret(PaintInfo&, const LayoutPoint&, CaretType);
 
