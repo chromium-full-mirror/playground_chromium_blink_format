@@ -115,6 +115,8 @@ class MouseEvent : public MouseRelatedEvent {
   virtual bool isDragEvent() const;
   virtual int which() const;
 
+  virtual PassRefPtr<Event> cloneFor(HTMLIFrameElement*) const OVERRIDE;
+
  protected:
   MouseEvent(const AtomicString& type,
              bool canBubble,
