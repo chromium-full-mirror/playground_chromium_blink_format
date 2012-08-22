@@ -71,6 +71,7 @@
 #include "StyleResolver.h"
 #include "Text.h"
 #include "TextIterator.h"
+#include "UndoManager.h"
 #include "VoidCallback.h"
 #include "WebKitAnimationList.h"
 #include "XMLNSNames.h"
@@ -2103,6 +2104,12 @@ void Element::willModifyAttribute(const QualifiedName& name,
                                                                      name))
     recipients->enqueueMutationRecord(
         MutationRecord::createAttributes(this, name, oldValue));
+#endif
+
+#if ENABLE(UNDO_MANAGER)
+  if (UndoManager::isRecordingAutomaticTransaction(this))
+    UndoManager::addTransactionStep(
+        AttrChangingDOMTransactionStep::create(this, name, oldValue, newValue));
 #endif
 
 #if ENABLE(INSPECTOR)

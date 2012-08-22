@@ -34,6 +34,7 @@
 #include "NodeRenderingContext.h"
 #include "RenderText.h"
 #include "TextBreakIterator.h"
+#include "UndoManager.h"
 
 using namespace std;
 
@@ -190,6 +191,16 @@ void CharacterData::setDataAndUpdate(const String& newData,
                                      unsigned offsetOfReplacedData,
                                      unsigned oldLength,
                                      unsigned newLength) {
+#if ENABLE(UNDO_MANAGER)
+  if (UndoManager::isRecordingAutomaticTransaction(this)) {
+    const String& replacingData =
+        newData.substring(offsetOfReplacedData, newLength);
+    const String& replacedData =
+        m_data.substring(offsetOfReplacedData, oldLength);
+    UndoManager::addTransactionStep(DataReplacingDOMTransactionStep::create(
+        this, offsetOfReplacedData, oldLength, replacingData, replacedData));
+  }
+#endif
   String oldData = m_data;
   m_data = newData;
 
