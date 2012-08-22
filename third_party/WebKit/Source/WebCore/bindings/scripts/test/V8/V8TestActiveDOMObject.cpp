@@ -185,7 +185,8 @@ ConfigureV8TestActiveDOMObjectTemplate(
                      static_cast<v8::PropertyAttribute>(v8::DontDelete));
 
   // Custom toString template
-  desc->Set(getToStringName(), getToStringTemplate());
+  desc->Set(v8::String::NewSymbol("toString"),
+            V8PerIsolateData::current()->toStringTemplate());
   return desc;
 }
 

@@ -144,7 +144,8 @@ ConfigureV8TestNamedConstructorTemplate(
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
 
   // Custom toString template
-  desc->Set(getToStringName(), getToStringTemplate());
+  desc->Set(v8::String::NewSymbol("toString"),
+            V8PerIsolateData::current()->toStringTemplate());
   return desc;
 }
 

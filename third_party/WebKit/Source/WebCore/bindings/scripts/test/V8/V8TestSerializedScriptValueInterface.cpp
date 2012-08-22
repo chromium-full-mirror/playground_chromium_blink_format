@@ -333,7 +333,8 @@ ConfigureV8TestSerializedScriptValueInterfaceTemplate(
   UNUSED_PARAM(proto);     // In some cases, it will not be used.
 
   // Custom toString template
-  desc->Set(getToStringName(), getToStringTemplate());
+  desc->Set(v8::String::NewSymbol("toString"),
+            V8PerIsolateData::current()->toStringTemplate());
   return desc;
 }
 

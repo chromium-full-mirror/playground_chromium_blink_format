@@ -128,7 +128,8 @@ ConfigureV8TestEventConstructorTemplate(
   desc->SetCallHandler(V8TestEventConstructor::constructorCallback);
 
   // Custom toString template
-  desc->Set(getToStringName(), getToStringTemplate());
+  desc->Set(v8::String::NewSymbol("toString"),
+            V8PerIsolateData::current()->toStringTemplate());
   return desc;
 }
 
