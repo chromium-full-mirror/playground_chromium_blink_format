@@ -48,14 +48,10 @@ class HTMLDivElement;
 class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
  public:
   static PassRefPtr<TextTrackCue> create(ScriptExecutionContext* context,
-                                         const String& id,
                                          double start,
                                          double end,
-                                         const String& content,
-                                         const String& settings,
-                                         bool pauseOnExit) {
-    return adoptRef(new TextTrackCue(context, id, start, end, content, settings,
-                                     pauseOnExit));
+                                         const String& content) {
+    return adoptRef(new TextTrackCue(context, start, end, content));
   }
 
   virtual ~TextTrackCue();
@@ -96,6 +92,8 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   const String& text() const { return m_content; }
   void setText(const String&);
 
+  void setCueSettings(const String&);
+
   int cueIndex();
   void invalidateCueIndex();
 
@@ -126,14 +124,9 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
 
  private:
   TextTrackCue(ScriptExecutionContext*,
-               const String& id,
                double start,
                double end,
-               const String& content,
-               const String& settings,
-               bool pauseOnExit);
-
-  void parseSettings(const String&);
+               const String& content);
 
   int calculateComputedLinePosition();
   void calculateDisplayParameters();
