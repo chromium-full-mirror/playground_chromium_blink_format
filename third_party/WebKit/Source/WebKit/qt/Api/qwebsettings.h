@@ -79,7 +79,8 @@ class QWEBKIT_EXPORT QWebSettings {
     WebGLEnabled,
     CSSRegionsEnabled,
     HyperlinkAuditingEnabled,
-    CSSGridLayoutEnabled
+    CSSGridLayoutEnabled,
+    ScrollAnimatorEnabled
   };
   enum WebGraphic {
     MissingImageGraphic,
