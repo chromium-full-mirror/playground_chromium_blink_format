@@ -95,6 +95,8 @@ class RenderBox : public RenderBoxModelObject {
     return style()->isHorizontalWritingMode() ? height() : width();
   }
 
+  LayoutUnit logicalHeightConstrainedByMinMax(LayoutUnit);
+
   int pixelSnappedLogicalHeight() const {
     return style()->isHorizontalWritingMode() ? pixelSnappedHeight()
                                               : pixelSnappedWidth();
