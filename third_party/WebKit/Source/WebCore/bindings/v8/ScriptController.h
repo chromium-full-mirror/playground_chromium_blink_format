@@ -246,6 +246,13 @@ class ScriptController {
   // DOMWrapperWorld.
   RefPtr<V8DOMWindowShell> m_windowShell;
 
+  // The isolated worlds we are tracking for this frame. We hold them alive
+  // here so that they can be used again by future calls to
+  // evaluateInIsolatedWorld().
+  IsolatedWorldMap m_isolatedWorlds;
+
+  IsolatedWorldSecurityOriginMap m_isolatedWorldSecurityOrigins;
+
   bool m_paused;
 
   OwnPtr<V8Proxy> m_proxy;
