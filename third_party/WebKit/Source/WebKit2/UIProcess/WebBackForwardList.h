@@ -69,13 +69,14 @@ class WebBackForwardList : public APIObject {
 
   const BackForwardListItemVector& entries() const { return m_entries; }
 
-  uint32_t currentIndex() { return m_currentIndex; }
-  int backListCount();
-  int forwardListCount();
+  uint32_t currentIndex() const { return m_currentIndex; }
+  int backListCount() const;
+  int forwardListCount() const;
 
-  PassRefPtr<ImmutableArray> backListAsImmutableArrayWithLimit(unsigned limit);
+  PassRefPtr<ImmutableArray> backListAsImmutableArrayWithLimit(
+      unsigned limit) const;
   PassRefPtr<ImmutableArray> forwardListAsImmutableArrayWithLimit(
-      unsigned limit);
+      unsigned limit) const;
 
 #if USE(CF)
   CFDictionaryRef createCFDictionaryRepresentation(

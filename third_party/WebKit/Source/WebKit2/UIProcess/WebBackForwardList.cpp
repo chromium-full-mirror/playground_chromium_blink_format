@@ -187,13 +187,13 @@ WebBackForwardListItem* WebBackForwardList::itemAtIndex(int index) {
   return m_entries[index + m_currentIndex].get();
 }
 
-int WebBackForwardList::backListCount() {
+int WebBackForwardList::backListCount() const {
   ASSERT(!m_hasCurrentIndex || m_currentIndex < m_entries.size());
 
   return m_page && m_hasCurrentIndex ? m_currentIndex : 0;
 }
 
-int WebBackForwardList::forwardListCount() {
+int WebBackForwardList::forwardListCount() const {
   ASSERT(!m_hasCurrentIndex || m_currentIndex < m_entries.size());
 
   return m_page && m_hasCurrentIndex ? m_entries.size() - (m_currentIndex + 1)
@@ -201,7 +201,7 @@ int WebBackForwardList::forwardListCount() {
 }
 
 PassRefPtr<ImmutableArray>
-WebBackForwardList::backListAsImmutableArrayWithLimit(unsigned limit) {
+WebBackForwardList::backListAsImmutableArrayWithLimit(unsigned limit) const {
   ASSERT(!m_hasCurrentIndex || m_currentIndex < m_entries.size());
 
   if (!m_page || !m_hasCurrentIndex)
@@ -225,7 +225,7 @@ WebBackForwardList::backListAsImmutableArrayWithLimit(unsigned limit) {
 }
 
 PassRefPtr<ImmutableArray>
-WebBackForwardList::forwardListAsImmutableArrayWithLimit(unsigned limit) {
+WebBackForwardList::forwardListAsImmutableArrayWithLimit(unsigned limit) const {
   ASSERT(!m_hasCurrentIndex || m_currentIndex < m_entries.size());
 
   if (!m_page || !m_hasCurrentIndex)
