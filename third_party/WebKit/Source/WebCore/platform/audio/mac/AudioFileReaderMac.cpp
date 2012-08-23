@@ -57,11 +57,7 @@ static void destroyAudioBufferList(AudioBufferList* bufferList) {
 }
 
 AudioFileReader::AudioFileReader(const char* filePath)
-    : m_data(0),
-      m_dataSize(0),
-      m_filePath(filePath),
-      m_audioFileID(0),
-      m_extAudioFileRef(0) {
+    : m_data(0), m_dataSize(0), m_audioFileID(0), m_extAudioFileRef(0) {
   RetainPtr<CFStringRef> filePathString(
       AdoptCF, CFStringCreateWithCString(kCFAllocatorDefault, filePath,
                                          kCFStringEncodingUTF8));
@@ -78,7 +74,6 @@ AudioFileReader::AudioFileReader(const char* filePath)
 AudioFileReader::AudioFileReader(const void* data, size_t dataSize)
     : m_data(data),
       m_dataSize(dataSize),
-      m_filePath(0),
       m_audioFileID(0),
       m_extAudioFileRef(0) {
   OSStatus result = AudioFileOpenWithCallbacks(this, readProc, 0, getSizeProc,
