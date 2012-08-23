@@ -187,6 +187,7 @@ enum AccessibilityRole {
   TreeGridRole,
   TreeItemRole,
   TextFieldRole,
+  ToggleButtonRole,
   ToolbarRole,
   UnknownRole,
   UserInterfaceTooltipRole,
@@ -444,6 +445,7 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
   virtual bool supportsARIAFlowTo() const { return false; }
   virtual void ariaFlowToElements(AccessibilityChildrenVector&) const {}
   virtual bool ariaHasPopup() const { return false; }
+  virtual bool ariaPressedIsPresent() const;
   bool ariaIsMultiline() const;
   virtual const AtomicString& invalidStatus() const;
   bool supportsARIAExpanded() const;
@@ -770,6 +772,7 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
       AccessibilityObject*,
       AccessibilitySearchCriteria*,
       AccessibilityChildrenVector&);
+  virtual AccessibilityRole buttonRoleType() const;
 
 #if PLATFORM(GTK)
   bool allowsTextRanges() const;

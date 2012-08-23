@@ -1797,4 +1797,21 @@ void AccessibilityObject::scrollToGlobalPoint(
   }
 }
 
+bool AccessibilityObject::ariaPressedIsPresent() const {
+  return !getAttribute(aria_pressedAttr).isEmpty();
+}
+
+AccessibilityRole AccessibilityObject::buttonRoleType() const {
+  // If aria-pressed is present, then it should be exposed as a toggle button.
+  // http://www.w3.org/TR/wai-aria/states_and_properties#aria-pressed
+  if (ariaPressedIsPresent())
+    return ToggleButtonRole;
+  if (ariaHasPopup())
+    return PopUpButtonRole;
+  // We don't contemplate RadioButtonRole, as it depends on the input
+  // type.
+
+  return ButtonRole;
+}
+
 }  // namespace WebCore
