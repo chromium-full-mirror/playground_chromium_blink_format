@@ -104,7 +104,7 @@ class FakeCCTimeSource : public WebCore::CCTimeSource {
   virtual void setTimebaseAndInterval(double timebase,
                                       double interval) OVERRIDE {}
   virtual double lastTickTime() OVERRIDE { return 0; }
-  virtual double nextTickTime() OVERRIDE { return 0; }
+  virtual double nextTickTimeIfActivated() OVERRIDE { return 0; }
 
   void tick() {
     ASSERT(m_active);

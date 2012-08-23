@@ -56,7 +56,7 @@ class CCTimeSource : public RefCounted<CCTimeSource> {
   virtual void setTimebaseAndInterval(double timebase,
                                       double intervalSeconds) = 0;
   virtual double lastTickTime() = 0;
-  virtual double nextTickTime() = 0;
+  virtual double nextTickTimeIfActivated() = 0;
 };
 }
 #endif  // CCSmoothedTimer_h
