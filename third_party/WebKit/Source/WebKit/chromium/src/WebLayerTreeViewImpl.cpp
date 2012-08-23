@@ -29,6 +29,7 @@
 #include "CCLayerTreeHost.h"
 #include "CCThreadProxy.h"
 #include "LayerChromium.h"
+#include "WebLayerImpl.h"
 #include <public/WebGraphicsContext3D.h>
 #include <public/WebLayer.h>
 #include <public/WebLayerTreeView.h>
@@ -148,7 +149,8 @@ PassOwnPtr<WebLayerTreeViewImpl> WebLayerTreeViewImpl::create(
       adoptPtr(new WebLayerTreeViewImpl(client, settings));
   if (!impl->layerTreeHost())
     return nullptr;
-  impl->layerTreeHost()->setRootLayer(root);
+  impl->layerTreeHost()->setRootLayer(
+      static_cast<const WebLayerImpl*>(&root)->layer());
   return impl.release();
 }
 
