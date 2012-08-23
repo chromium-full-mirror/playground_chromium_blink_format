@@ -48,6 +48,8 @@ class TestInvocation {
       WKStringRef messageName,
       WKTypeRef messageBody);
 
+  static void dumpWebProcessUnresponsiveness(const char* textToStdout);
+
  private:
   static void dump(const char* textToStdout,
                    const char* textToStderr = 0,
