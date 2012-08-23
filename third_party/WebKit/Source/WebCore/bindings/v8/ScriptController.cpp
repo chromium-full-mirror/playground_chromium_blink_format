@@ -387,9 +387,7 @@ TextPosition ScriptController::eventHandlerPosition() const {
   return TextPosition::minimumPosition();
 }
 
-void ScriptController::finishedWithEvent(Event* event) {
-  m_proxy->finishedWithEvent(event);
-}
+void ScriptController::finishedWithEvent(Event* event) {}
 
 v8::Local<v8::Context> ScriptController::currentWorldContext() {
   if (V8IsolatedContext* isolatedContext = V8IsolatedContext::getEntered()) {
@@ -412,6 +410,26 @@ v8::Local<v8::Context> ScriptController::mainWorldContext(Frame* frame) {
     return v8::Local<v8::Context>();
 
   return frame->script()->mainWorldContext();
+}
+
+bool ScriptController::matchesCurrentContext() {
+  // This method is equivalent to 'return v8::Context::GetCurrent() ==
+  // contextForCurrentWorld()',
+  // but is written without using contextForCurrentWorld().
+  // Given that this method is used by a hot call path of DOM object
+  // constructor,
+  // we want to avoid the overhead of contextForCurrentWorld() creating
+  // Local<Context> every time.
+  v8::Handle<v8::Context> context;
+  if (V8IsolatedContext* isolatedContext = V8IsolatedContext::getEntered()) {
+    context = isolatedContext->sharedContext()->get();
+    if (m_frame != toFrameIfNotDetached(context))
+      return false;
+  } else {
+    windowShell()->initContextIfNeeded();
+    context = windowShell()->context();
+  }
+  return context == v8::Context::GetCurrent();
 }
 
 // Create a V8 object with an interceptor of NPObjectPropertyGetter.
