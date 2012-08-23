@@ -39,6 +39,11 @@ JSValue JSUndoManager::transact(ExecState*) {
   // FIXME: implement JSC bindings
   return jsUndefined();
 }
+
+JSValue JSUndoManager::item(ExecState*) {
+  // FIXME: implement JSC bindings
+  return jsUndefined();
+}
 }
 
 #endif
