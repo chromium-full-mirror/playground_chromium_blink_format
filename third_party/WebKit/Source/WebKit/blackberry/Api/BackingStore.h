@@ -70,9 +70,6 @@ class BLACKBERRY_EXPORT BackingStore {
                bool contentChanged,
                bool immediate);
 
-  bool hasRenderJobs() const;
-  void renderOnIdle();
-
   // In the defers blit mode, any blit requests will just return early, and
   // a blit job will be queued that is executed by calling blitOnIdle().
   bool defersBlit() const;

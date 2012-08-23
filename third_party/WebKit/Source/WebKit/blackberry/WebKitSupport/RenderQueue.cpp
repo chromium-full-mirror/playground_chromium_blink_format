@@ -234,7 +234,6 @@ void RenderQueue::reset() {
   m_currentRegularRenderJobsBatch.clear();
   m_currentRegularRenderJobsBatchRegion = Platform::IntRectRegion();
   m_regularRenderJobsNotRenderedRegion = Platform::IntRectRegion();
-  m_parent->stopRenderTimer();
   ASSERT(isEmpty());
 }
 
@@ -395,8 +394,7 @@ void RenderQueue::addToRegularQueue(const Platform::IntRect& rect) {
         Platform::IntRectRegion::unionRegions(m_regularRenderJobsRegion, rect);
 
   if (!isEmpty())
-    m_parent->startRenderTimer();  // Start the render timer since we could have
-                                   // some stale content here...
+    m_parent->dispatchRenderJob();
 }
 
 void RenderQueue::addToScrollZoomQueue(const RenderRect& rect,
@@ -412,8 +410,7 @@ void RenderQueue::addToScrollZoomQueue(const RenderRect& rect,
   rectList->push_back(rect);
 
   if (!isEmpty())
-    m_parent->startRenderTimer();  // Start the render timer since we know we
-                                   // could have some checkerboard here...
+    m_parent->dispatchRenderJob();
 }
 
 void RenderQueue::quickSort(RenderRectList* queue) {
@@ -559,9 +556,6 @@ void RenderQueue::clear(const Platform::IntRect& rect,
   if (m_nonVisibleScrollJobs.empty() &&
       !m_nonVisibleScrollJobsCompleted.empty())
     nonVisibleScrollJobsCompleted();
-
-  if (isEmpty())
-    m_parent->stopRenderTimer();
 }
 
 void RenderQueue::clearRegularRenderJobs(const Platform::IntRect& rect) {
@@ -584,8 +578,6 @@ void RenderQueue::clearRegularRenderJobs(const Platform::IntRect& rect) {
 
 void RenderQueue::clearVisibleZoom() {
   m_visibleZoomJobs.clear();
-  if (isEmpty())
-    m_parent->stopRenderTimer();
 }
 
 bool RenderQueue::regularRenderJobsPreviouslyAttemptedButNotRendered(
@@ -629,9 +621,6 @@ void RenderQueue::render(bool shouldPerformRegularRenderJobs) {
       renderRegularRenderJob();
   } else if (!m_nonVisibleScrollJobs.empty())
     renderNonVisibleScrollJob();
-
-  if (isEmpty())
-    m_parent->stopRenderTimer();
 }
 
 void RenderQueue::renderAllCurrentRegularRenderJobs() {

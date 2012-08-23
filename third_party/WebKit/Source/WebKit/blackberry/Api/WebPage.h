@@ -385,8 +385,6 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
 
   bool defersLoading() const;
 
-  bool willFireTimer();
-
   bool isEnableLocalAccessToAllCookies() const;
   void setEnableLocalAccessToAllCookies(bool);
 
