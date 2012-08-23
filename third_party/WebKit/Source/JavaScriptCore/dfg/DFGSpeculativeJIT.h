@@ -2554,6 +2554,8 @@ class SpeculativeJIT {
   void compileGetByValOnArguments(Node&);
   void compileGetArgumentsLength(Node&);
 
+  void compileGetArrayLength(Node&);
+
   void compileValueToInt32(Node&);
   void compileUInt32ToNumber(Node&);
   void compileDoubleAsInt32(Node&);
@@ -2567,40 +2569,28 @@ class SpeculativeJIT {
 #endif
   void compileArithMod(Node&);
   void compileSoftModulo(Node&);
-  void compileGetTypedArrayLength(const TypedArrayDescriptor&,
-                                  Node&,
-                                  bool needsSpeculationCheck);
-  enum TypedArraySpeculationRequirements {
-    NoTypedArraySpecCheck,
-    NoTypedArrayTypeSpecCheck,
-    AllTypedArraySpecChecks
-  };
   enum TypedArraySignedness { SignedTypedArray, UnsignedTypedArray };
   enum TypedArrayRounding { TruncateRounding, ClampRounding };
   void compileGetIndexedPropertyStorage(Node&);
   void compileGetByValOnIntTypedArray(const TypedArrayDescriptor&,
                                       Node&,
                                       size_t elementSize,
-                                      TypedArraySpeculationRequirements,
                                       TypedArraySignedness);
   void compilePutByValForIntTypedArray(const TypedArrayDescriptor&,
                                        GPRReg base,
                                        GPRReg property,
                                        Node&,
                                        size_t elementSize,
-                                       TypedArraySpeculationRequirements,
                                        TypedArraySignedness,
                                        TypedArrayRounding = TruncateRounding);
   void compileGetByValOnFloatTypedArray(const TypedArrayDescriptor&,
                                         Node&,
-                                        size_t elementSize,
-                                        TypedArraySpeculationRequirements);
+                                        size_t elementSize);
   void compilePutByValForFloatTypedArray(const TypedArrayDescriptor&,
                                          GPRReg base,
                                          GPRReg property,
                                          Node&,
-                                         size_t elementSize,
-                                         TypedArraySpeculationRequirements);
+                                         size_t elementSize);
   void compileNewFunctionNoCheck(Node&);
   void compileNewFunctionExpression(Node&);
   bool compileRegExpExec(Node&);
@@ -2750,7 +2740,11 @@ class SpeculativeJIT {
       ExitKind,
       bool isForward);
 
-  void speculateArray(Edge baseEdge, GPRReg baseReg);
+  const TypedArrayDescriptor* typedArrayDescriptor(Array::Mode);
+
+  const TypedArrayDescriptor* speculateArray(Array::Mode,
+                                             Edge baseEdge,
+                                             GPRReg baseReg);
 
   template <bool strict>
   GPRReg fillSpeculateIntInternal(NodeIndex, DataFormat& returnFormat);

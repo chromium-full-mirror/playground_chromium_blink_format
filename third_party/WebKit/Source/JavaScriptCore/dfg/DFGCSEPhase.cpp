@@ -273,8 +273,7 @@ class CSEPhase : public Phase {
             return index;
           break;
         case PutByVal:
-        case PutByValAlias:
-        case PutByValSafe: {
+        case PutByValAlias: {
           if (!m_graph.byValIsPure(node))
             return NoNode;
           if (m_graph.varArgChild(node, 0) == child1 &&
@@ -361,7 +360,6 @@ class CSEPhase : public Phase {
 
         case PutByVal:
         case PutByValAlias:
-        case PutByValSafe:
           if (m_graph.byValIsPure(node)) {
             // If PutByVal speculates that it's accessing an array with an
             // integer index, then it's impossible for it to cause a structure
@@ -405,7 +403,6 @@ class CSEPhase : public Phase {
 
         case PutByVal:
         case PutByValAlias:
-        case PutByValSafe:
           if (m_graph.byValIsPure(node)) {
             // If PutByVal speculates that it's accessing an array with an
             // integer index, then it's impossible for it to cause a structure
@@ -512,7 +509,6 @@ class CSEPhase : public Phase {
 
         case PutByVal:
         case PutByValAlias:
-        case PutByValSafe:
           if (m_graph.byValIsPure(node)) {
             // If PutByVal speculates that it's accessing an array with an
             // integer index, then it's impossible for it to cause a structure
@@ -559,7 +555,6 @@ class CSEPhase : public Phase {
         case PutByVal:
         case PutByValAlias:
         case GetByVal:
-        case PutByValSafe:
           if (m_graph.byValIsPure(node)) {
             // If PutByVal speculates that it's accessing an array with an
             // integer index, then it's impossible for it to cause a structure
@@ -613,7 +608,6 @@ class CSEPhase : public Phase {
 
         case PutByVal:
         case PutByValAlias:
-        case PutByValSafe:
           if (m_graph.byValIsPure(node)) {
             // If PutByVal speculates that it's accessing an array with an
             // integer index, then it's impossible for it to cause a structure
@@ -931,17 +925,7 @@ class CSEPhase : public Phase {
       case ArithMin:
       case ArithMax:
       case ArithSqrt:
-      case GetInt8ArrayLength:
-      case GetInt16ArrayLength:
-      case GetInt32ArrayLength:
-      case GetUint8ArrayLength:
-      case GetUint8ClampedArrayLength:
-      case GetUint16ArrayLength:
-      case GetUint32ArrayLength:
-      case GetFloat32ArrayLength:
-      case GetFloat64ArrayLength:
       case GetCallee:
-      case GetStringLength:
       case StringCharAt:
       case StringCharCodeAt:
       case Int32ToDouble:
@@ -1123,8 +1107,7 @@ class CSEPhase : public Phase {
                                                  node.child2().index()));
         break;
 
-      case PutByVal:
-      case PutByValSafe: {
+      case PutByVal: {
         Edge child1 = m_graph.varArgChild(node, 0);
         Edge child2 = m_graph.varArgChild(node, 1);
         if (isActionableMutableArraySpeculation(m_graph[child1].prediction()) &&
