@@ -71,7 +71,7 @@ class ChromiumDataObject : public RefCounted<ChromiumDataObject>,
   void clearData(const String& type);
   void clearAllExceptFiles();
 
-  Vector<String> types() const;
+  HashSet<String> types() const;
   String getData(const String& type) const;
   bool setData(const String& type, const String& data);
 
