@@ -39,11 +39,14 @@ class IDBOpenDBRequest : public IDBRequest {
                                              int64_t version);
   virtual ~IDBOpenDBRequest();
 
+  using IDBRequest::onSuccess;
+
   virtual void onBlocked(int64_t existingVersion) OVERRIDE;
   virtual void onUpgradeNeeded(
       int64_t oldVersion,
       PassRefPtr<IDBTransactionBackendInterface>,
       PassRefPtr<IDBDatabaseBackendInterface>) OVERRIDE;
+  virtual void onSuccess(PassRefPtr<IDBDatabaseBackendInterface>) OVERRIDE;
 
   // EventTarget
   virtual const AtomicString& interfaceName() const;

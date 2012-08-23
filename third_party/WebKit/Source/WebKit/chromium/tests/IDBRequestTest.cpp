@@ -51,7 +51,6 @@ TEST(IDBRequestTest, EventsAfterStopping) {
   request->onError(IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR,
                                             "Description goes here."));
   request->onSuccess(DOMStringList::create());
-  request->onSuccess(PassRefPtr<IDBDatabaseBackendInterface>());
   request->onSuccess(PassRefPtr<IDBCursorBackendInterface>(),
                      IDBKey::createInvalid(), IDBKey::createInvalid(),
                      SerializedScriptValue::nullValue());
