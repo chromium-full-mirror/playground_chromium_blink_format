@@ -55,7 +55,8 @@ class InRegionScrollerPrivate {
       unsigned camouflagedLayer,
       const WebCore::IntPoint& scrollPosition);
   bool setScrollPositionWebKitThread(unsigned camouflagedLayer,
-                                     const WebCore::IntPoint& scrollPosition);
+                                     const WebCore::IntPoint& scrollPosition,
+                                     bool supportsAcceleratedScrolling);
 
   void calculateInRegionScrollableAreasForPoint(const WebCore::IntPoint&);
   const std::vector<Platform::ScrollViewBase*>& activeInRegionScrollableAreas()
