@@ -283,6 +283,7 @@ class WebViewHost : public WebKit::WebViewClient,
                                           const WebKit::WebPluginParams&);
   virtual WebKit::WebMediaPlayer* createMediaPlayer(
       WebKit::WebFrame*,
+      const WebKit::WebURL&,
       WebKit::WebMediaPlayerClient*);
   virtual WebKit::WebApplicationCacheHost* createApplicationCacheHost(
       WebKit::WebFrame*,

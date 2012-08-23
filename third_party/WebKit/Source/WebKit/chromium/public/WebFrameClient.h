@@ -95,7 +95,9 @@ class WebFrameClient {
   }
 
   // May return null.
-  virtual WebMediaPlayer* createMediaPlayer(WebFrame*, WebMediaPlayerClient*) {
+  virtual WebMediaPlayer* createMediaPlayer(WebFrame*,
+                                            const WebURL&,
+                                            WebMediaPlayerClient*) {
     return 0;
   }
 
