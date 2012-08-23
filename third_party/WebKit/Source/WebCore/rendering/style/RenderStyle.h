@@ -507,7 +507,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
   bool hasBackground() const {
     Color color = visitedDependentColor(CSSPropertyBackgroundColor);
-    if (color.isValid() && color.alpha() > 0)
+    if (color.isValid() && color.alpha())
       return true;
     return hasBackgroundImage();
   }
