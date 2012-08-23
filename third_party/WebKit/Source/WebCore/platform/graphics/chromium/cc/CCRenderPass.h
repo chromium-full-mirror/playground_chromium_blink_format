@@ -59,7 +59,10 @@ class CCRenderPass {
   WTF_MAKE_NONCOPYABLE(CCRenderPass);
 
  public:
-  static PassOwnPtr<CCRenderPass> create(CCRenderSurface*, int id);
+  static PassOwnPtr<CCRenderPass> create(
+      int id,
+      IntRect outputRect,
+      const WebKit::WebTransformationMatrix& transformToRootTarget);
 
   void appendQuadsForLayer(CCLayerImpl*,
                            CCOcclusionTrackerImpl*,
@@ -118,7 +121,9 @@ class CCRenderPass {
   }
 
  protected:
-  CCRenderPass(CCRenderSurface*, int id);
+  CCRenderPass(int id,
+               IntRect outputRect,
+               const WebKit::WebTransformationMatrix& transformToRootTarget);
 
   int m_id;
   CCQuadList m_quadList;

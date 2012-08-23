@@ -300,8 +300,11 @@ bool CCLayerTreeHostImpl::calculateRenderPasses(FrameData& frame) {
     CCRenderSurface* renderSurface = renderSurfaceLayer->renderSurface();
 
     int renderPassId = renderSurfaceLayer->id();
+    IntRect outputRect = renderSurface->contentRect();
+    const WebTransformationMatrix& transformToRootTarget =
+        renderSurface->screenSpaceTransform();
     OwnPtr<CCRenderPass> pass =
-        CCRenderPass::create(renderSurface, renderPassId);
+        CCRenderPass::create(renderPassId, outputRect, transformToRootTarget);
     pass->setDamageRect(renderSurface->damageTracker()->currentDamageRect());
     pass->setFilters(renderSurfaceLayer->filters());
     pass->setBackgroundFilters(renderSurfaceLayer->backgroundFilters());
