@@ -117,29 +117,28 @@ static PassOwnPtr<CCTiledLayerImpl> makeLayer(
 }
 
 static void appendQuads(CCQuadList& quadList,
-                        Vector<OwnPtr<CCSharedQuadState>>& sharedStateList,
+                        CCSharedQuadStateList& sharedStateList,
                         CCTiledLayerImpl* layer,
                         CCLayerIteratorType& it,
                         CCOcclusionTrackerImpl& occlusionTracker) {
   occlusionTracker.enterLayer(it);
-  CCQuadCuller quadCuller(quadList, layer, &occlusionTracker, false, false);
-  OwnPtr<CCSharedQuadState> sharedQuadState = layer->createSharedQuadState(0);
+  CCQuadCuller quadCuller(quadList, sharedStateList, layer, &occlusionTracker,
+                          false, false);
   bool hadMissingTiles = false;
-  layer->appendQuads(quadCuller, sharedQuadState.get(), hadMissingTiles);
-  sharedStateList.append(sharedQuadState.release());
+  layer->appendQuads(quadCuller, hadMissingTiles);
   occlusionTracker.leaveLayer(it);
   ++it;
 }
 
-#define DECLARE_AND_INITIALIZE_TEST_QUADS            \
-  DebugScopedSetImplThread impl;                     \
-  CCQuadList quadList;                               \
-  Vector<OwnPtr<CCSharedQuadState>> sharedStateList; \
-  Vector<CCLayerImpl*> renderSurfaceLayerList;       \
-  WebTransformationMatrix childTransform;            \
-  IntSize rootSize = IntSize(300, 300);              \
-  IntRect rootRect = IntRect(IntPoint(), rootSize);  \
-  IntSize childSize = IntSize(200, 200);             \
+#define DECLARE_AND_INITIALIZE_TEST_QUADS           \
+  DebugScopedSetImplThread impl;                    \
+  CCQuadList quadList;                              \
+  CCSharedQuadStateList sharedStateList;            \
+  Vector<CCLayerImpl*> renderSurfaceLayerList;      \
+  WebTransformationMatrix childTransform;           \
+  IntSize rootSize = IntSize(300, 300);             \
+  IntRect rootRect = IntRect(IntPoint(), rootSize); \
+  IntSize childSize = IntSize(200, 200);            \
   IntRect childRect = IntRect(IntPoint(), childSize);
 
 TEST(CCQuadCullerTest, verifyNoCulling) {

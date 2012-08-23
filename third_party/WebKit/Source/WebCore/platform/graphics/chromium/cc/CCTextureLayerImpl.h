@@ -38,9 +38,7 @@ class CCTextureLayerImpl : public CCLayerImpl {
   virtual ~CCTextureLayerImpl();
 
   virtual void willDraw(CCResourceProvider*) OVERRIDE;
-  virtual void appendQuads(CCQuadSink&,
-                           const CCSharedQuadState*,
-                           bool& hadMissingTiles) OVERRIDE;
+  virtual void appendQuads(CCQuadSink&, bool& hadMissingTiles) OVERRIDE;
   virtual void didDraw(CCResourceProvider*) OVERRIDE;
 
   virtual void didLoseContext() OVERRIDE;

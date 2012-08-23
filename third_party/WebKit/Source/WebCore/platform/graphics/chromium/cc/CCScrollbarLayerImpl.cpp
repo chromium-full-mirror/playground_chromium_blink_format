@@ -86,13 +86,15 @@ static FloatRect toUVRect(const WebRect& r, const IntRect& bounds) {
                    static_cast<float>(r.height) / bounds.height());
 }
 
-void CCScrollbarLayerImpl::appendQuads(CCQuadSink& quadList,
-                                       const CCSharedQuadState* sharedQuadState,
-                                       bool&) {
+void CCScrollbarLayerImpl::appendQuads(CCQuadSink& quadSink, bool&) {
   bool premultipledAlpha = false;
   bool flipped = false;
   FloatRect uvRect(0, 0, 1, 1);
   IntRect boundsRect(IntPoint(), contentBounds());
+
+  CCSharedQuadState* sharedQuadState =
+      quadSink.useSharedQuadState(createSharedQuadState());
+  appendDebugBorderQuad(quadSink, sharedQuadState);
 
   WebRect thumbRect, backTrackRect, foreTrackRect;
   m_geometry->splitTrack(&m_scrollbar, m_geometry->trackRect(&m_scrollbar),
@@ -106,7 +108,7 @@ void CCScrollbarLayerImpl::appendQuads(CCQuadSink& quadList,
         IntRect(thumbRect.x, thumbRect.y, thumbRect.width, thumbRect.height),
         m_thumbResourceId, premultipledAlpha, uvRect, flipped);
     quad->setNeedsBlending();
-    quadList.append(quad.release());
+    quadSink.append(quad.release());
   }
 
   if (!m_backTrackResourceId)
@@ -115,7 +117,7 @@ void CCScrollbarLayerImpl::appendQuads(CCQuadSink& quadList,
   // We only paint the track in two parts if we were given a texture for the
   // forward track part.
   if (m_foreTrackResourceId && !foreTrackRect.isEmpty())
-    quadList.append(CCTextureDrawQuad::create(
+    quadSink.append(CCTextureDrawQuad::create(
         sharedQuadState, IntRect(foreTrackRect.x, foreTrackRect.y,
                                  foreTrackRect.width, foreTrackRect.height),
         m_foreTrackResourceId, premultipledAlpha,
@@ -126,7 +128,7 @@ void CCScrollbarLayerImpl::appendQuads(CCQuadSink& quadList,
   // fore track quads. The back track texture contains (and displays) the
   // buttons.
   if (!boundsRect.isEmpty())
-    quadList.append(CCTextureDrawQuad::create(
+    quadSink.append(CCTextureDrawQuad::create(
         sharedQuadState, IntRect(boundsRect), m_backTrackResourceId,
         premultipledAlpha, uvRect, flipped));
 }

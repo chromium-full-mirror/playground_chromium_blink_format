@@ -44,10 +44,11 @@ CCSolidColorLayerImpl::CCSolidColorLayerImpl(int id)
 
 CCSolidColorLayerImpl::~CCSolidColorLayerImpl() {}
 
-void CCSolidColorLayerImpl::appendQuads(
-    CCQuadSink& quadList,
-    const CCSharedQuadState* sharedQuadState,
-    bool&) {
+void CCSolidColorLayerImpl::appendQuads(CCQuadSink& quadSink, bool&) {
+  CCSharedQuadState* sharedQuadState =
+      quadSink.useSharedQuadState(createSharedQuadState());
+  appendDebugBorderQuad(quadSink, sharedQuadState);
+
   // We create a series of smaller quads instead of just one large one so that
   // the
   // culler can reduce the total pixels drawn.
@@ -57,7 +58,7 @@ void CCSolidColorLayerImpl::appendQuads(
     for (int y = 0; y < height; y += m_tileSize) {
       IntRect solidTileRect(x, y, min(width - x, m_tileSize),
                             min(height - y, m_tileSize));
-      quadList.append(CCSolidColorDrawQuad::create(
+      quadSink.append(CCSolidColorDrawQuad::create(
           sharedQuadState, solidTileRect, backgroundColor()));
     }
   }

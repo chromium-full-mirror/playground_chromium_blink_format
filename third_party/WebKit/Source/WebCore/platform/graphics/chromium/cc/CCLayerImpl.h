@@ -95,17 +95,14 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
     m_layerTreeHostImpl = hostImpl;
   }
 
-  PassOwnPtr<CCSharedQuadState> createSharedQuadState(int id) const;
+  PassOwnPtr<CCSharedQuadState> createSharedQuadState() const;
   // willDraw must be called before appendQuads. If willDraw is called,
   // didDraw is guaranteed to be called before another willDraw or before
   // the layer is destroyed. To enforce this, any class that overrides
   // willDraw/didDraw must call the base class version.
   virtual void willDraw(CCResourceProvider*);
-  virtual void appendQuads(CCQuadSink&,
-                           const CCSharedQuadState*,
-                           bool& hadMissingTiles) {}
+  virtual void appendQuads(CCQuadSink&, bool& hadMissingTiles) {}
   virtual void didDraw(CCResourceProvider*);
-  void appendDebugBorderQuad(CCQuadSink&, const CCSharedQuadState*) const;
 
   virtual CCResourceProvider::ResourceId contentsResourceId() const;
 
@@ -343,6 +340,8 @@ class CCLayerImpl : public CCLayerAnimationControllerClient {
 
  protected:
   explicit CCLayerImpl(int);
+
+  void appendDebugBorderQuad(CCQuadSink&, const CCSharedQuadState*) const;
 
   virtual void dumpLayerProperties(TextStream&, int indent) const;
   static void writeIndent(TextStream&, int indent);

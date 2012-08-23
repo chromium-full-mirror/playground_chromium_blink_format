@@ -184,29 +184,18 @@ static inline IntRect computeClippedRectInTarget(
   return clippedRectInTarget;
 }
 
-PassOwnPtr<CCSharedQuadState> CCRenderSurface::createSharedQuadState(
-    int id) const {
-  IntRect clippedRectInTarget = computeClippedRectInTarget(m_owningLayer);
-  bool isOpaque = false;
-  return CCSharedQuadState::create(id, m_drawTransform, m_contentRect,
-                                   clippedRectInTarget, m_drawOpacity,
-                                   isOpaque);
-}
-
-PassOwnPtr<CCSharedQuadState> CCRenderSurface::createReplicaSharedQuadState(
-    int id) const {
-  IntRect clippedRectInTarget = computeClippedRectInTarget(m_owningLayer);
-  bool isOpaque = false;
-  return CCSharedQuadState::create(id, m_replicaDrawTransform, m_contentRect,
-                                   clippedRectInTarget, m_drawOpacity,
-                                   isOpaque);
-}
-
-void CCRenderSurface::appendQuads(CCQuadSink& quadList,
-                                  CCSharedQuadState* sharedQuadState,
+void CCRenderSurface::appendQuads(CCQuadSink& quadSink,
                                   bool forReplica,
                                   int renderPassId) {
   ASSERT(!forReplica || m_owningLayer->hasReplica());
+
+  IntRect clippedRectInTarget = computeClippedRectInTarget(m_owningLayer);
+  bool isOpaque = false;
+  const WebTransformationMatrix& drawTransform =
+      forReplica ? m_replicaDrawTransform : m_drawTransform;
+  CCSharedQuadState* sharedQuadState = quadSink.useSharedQuadState(
+      CCSharedQuadState::create(drawTransform, m_contentRect,
+                                clippedRectInTarget, m_drawOpacity, isOpaque));
 
   if (m_owningLayer->hasDebugBorders()) {
     int red =
@@ -216,7 +205,7 @@ void CCRenderSurface::appendQuads(CCQuadSink& quadList,
     int blue =
         forReplica ? debugReplicaBorderColorBlue : debugSurfaceBorderColorBlue;
     SkColor color = SkColorSetARGB(debugSurfaceBorderAlpha, red, green, blue);
-    quadList.append(CCDebugBorderDrawQuad::create(
+    quadSink.append(CCDebugBorderDrawQuad::create(
         sharedQuadState, contentRect(), color, debugSurfaceBorderWidth));
   }
 
@@ -263,7 +252,7 @@ void CCRenderSurface::appendQuads(CCQuadSink& quadList,
   IntRect contentsChangedSinceLastFrame =
       contentsChanged() ? m_contentRect : IntRect();
 
-  quadList.append(CCRenderPassDrawQuad::create(
+  quadSink.append(CCRenderPassDrawQuad::create(
       sharedQuadState, contentRect(), renderPassId, forReplica, maskResourceId,
       contentsChangedSinceLastFrame, maskTexCoordScaleX, maskTexCoordScaleY,
       maskTexCoordOffsetX, maskTexCoordOffsetY));

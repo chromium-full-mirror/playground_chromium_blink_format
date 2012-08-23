@@ -44,14 +44,12 @@ struct CCSharedQuadState {
   bool opaque;
 
   static PassOwnPtr<CCSharedQuadState> create(
-      int id,
       const WebKit::WebTransformationMatrix& quadTransform,
       const IntRect& visibleContentRect,
       const IntRect& clippedRectInTarget,
       float opacity,
       bool opaque);
-  CCSharedQuadState(int id,
-                    const WebKit::WebTransformationMatrix& quadTransform,
+  CCSharedQuadState(const WebKit::WebTransformationMatrix& quadTransform,
                     const IntRect& visibleContentRect,
                     const IntRect& clippedRectInTarget,
                     float opacity,
