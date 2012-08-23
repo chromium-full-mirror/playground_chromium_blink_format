@@ -750,7 +750,7 @@ TEST_F(TiledLayerChromiumTest, skipsDrawGetsReset) {
   FakeCCLayerTreeHostClient fakeCCLayerTreeHostClient;
   OwnPtr<CCLayerTreeHost> ccLayerTreeHost = CCLayerTreeHost::create(
       &fakeCCLayerTreeHostClient, CCLayerTreeSettings());
-  ASSERT_TRUE(ccLayerTreeHost->initializeLayerRendererIfNeeded());
+  ASSERT_TRUE(ccLayerTreeHost->initializeRendererIfNeeded());
 
   // Create two 300 x 300 tiled layers.
   IntSize contentBounds(300, 300);
@@ -839,7 +839,7 @@ TEST_F(TiledLayerChromiumTest, partialUpdates) {
   FakeCCLayerTreeHostClient fakeCCLayerTreeHostClient;
   OwnPtr<CCLayerTreeHost> ccLayerTreeHost =
       CCLayerTreeHost::create(&fakeCCLayerTreeHostClient, settings);
-  ASSERT_TRUE(ccLayerTreeHost->initializeLayerRendererIfNeeded());
+  ASSERT_TRUE(ccLayerTreeHost->initializeRendererIfNeeded());
 
   // Create one 300 x 200 tiled layer with 3 x 2 tiles.
   IntSize contentBounds(300, 200);
@@ -1424,7 +1424,7 @@ TEST_F(TiledLayerChromiumTest,
   FakeCCLayerTreeHostClient fakeCCLayerTreeHostClient;
   OwnPtr<CCLayerTreeHost> ccLayerTreeHost =
       CCLayerTreeHost::create(&fakeCCLayerTreeHostClient, settings);
-  ASSERT_TRUE(ccLayerTreeHost->initializeLayerRendererIfNeeded());
+  ASSERT_TRUE(ccLayerTreeHost->initializeRendererIfNeeded());
 
   RefPtr<FakeTiledLayerChromium> root = adoptRef(
       new FakeTiledLayerChromium(ccLayerTreeHost->contentsTextureManager()));

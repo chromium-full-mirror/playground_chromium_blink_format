@@ -118,7 +118,7 @@ void ContentLayerChromium::createTextureUpdaterIfNeeded() {
   m_textureUpdater->setOpaque(opaque());
 
   GC3Denum textureFormat =
-      layerTreeHost()->layerRendererCapabilities().bestTextureFormat;
+      layerTreeHost()->rendererCapabilities().bestTextureFormat;
   setTextureFormat(textureFormat);
   setSampledTexelFormat(textureUpdater()->sampledTexelFormat(textureFormat));
 }

@@ -155,7 +155,7 @@ void ImageLayerChromium::createTextureUpdaterIfNeeded() {
 
   m_textureUpdater = ImageLayerTextureUpdater::create();
   GC3Denum textureFormat =
-      layerTreeHost()->layerRendererCapabilities().bestTextureFormat;
+      layerTreeHost()->rendererCapabilities().bestTextureFormat;
   setTextureFormat(textureFormat);
   setSampledTexelFormat(textureUpdater()->sampledTexelFormat(textureFormat));
 }

@@ -29,8 +29,6 @@
 
 #include "CCPriorityCalculator.h"
 
-#include "LayerRendererChromium.h"
-
 using namespace std;
 
 namespace WebCore {

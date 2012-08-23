@@ -127,8 +127,8 @@ struct CCLayerTreeSettings {
 
 // Provides information on an Impl's rendering capabilities back to the
 // CCLayerTreeHost
-struct LayerRendererCapabilities {
-  LayerRendererCapabilities()
+struct RendererCapabilities {
+  RendererCapabilities()
       : bestTextureFormat(0),
         contextHasCachedFrontBuffer(false),
         usingPartialSwap(false),
@@ -197,7 +197,7 @@ class CCLayerTreeHost : public RateLimiterClient {
   void deleteContentsTexturesOnImplThread(CCResourceProvider*);
   virtual void acquireLayerTextures();
   // Returns false if we should abort this frame due to initialization failure.
-  bool initializeLayerRendererIfNeeded();
+  bool initializeRendererIfNeeded();
   void updateLayers(CCTextureUpdateQueue&, size_t contentsMemoryLimitBytes);
 
   CCLayerTreeHostClient* client() { return m_client; }
@@ -219,7 +219,7 @@ class CCLayerTreeHost : public RateLimiterClient {
 
   void renderingStats(CCRenderingStats&) const;
 
-  const LayerRendererCapabilities& layerRendererCapabilities() const;
+  const RendererCapabilities& rendererCapabilities() const;
 
   // Test only hook
   void loseContext(int numTimes);
@@ -297,7 +297,7 @@ class CCLayerTreeHost : public RateLimiterClient {
   typedef Vector<RefPtr<LayerChromium>> LayerList;
   typedef Vector<OwnPtr<CCPrioritizedTexture>> TextureList;
 
-  void initializeLayerRenderer();
+  void initializeRenderer();
 
   void update(LayerChromium*, CCTextureUpdateQueue&, const CCOcclusionTracker*);
   bool paintLayerContents(const LayerList&, CCTextureUpdateQueue&);
@@ -327,7 +327,7 @@ class CCLayerTreeHost : public RateLimiterClient {
   CCRenderingStats m_renderingStats;
 
   OwnPtr<CCProxy> m_proxy;
-  bool m_layerRendererInitialized;
+  bool m_rendererInitialized;
   bool m_contextLost;
   int m_numTimesRecreateShouldFail;
   int m_numFailedRecreateAttempts;

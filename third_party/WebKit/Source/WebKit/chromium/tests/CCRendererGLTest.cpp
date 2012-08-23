@@ -26,7 +26,7 @@
  */
 
 #include "config.h"
-#include "LayerRendererChromium.h"
+#include "CCRendererGL.h"
 
 #include "CCDrawQuad.h"
 #include "CCPrioritizedTextureManager.h"
@@ -137,37 +137,37 @@ class FakeCCRendererClient : public CCRendererClient {
   size_t m_memoryAllocationLimitBytes;
 };
 
-class FakeLayerRendererChromium : public LayerRendererChromium {
+class FakeCCRendererGL : public CCRendererGL {
  public:
-  FakeLayerRendererChromium(CCRendererClient* client,
-                            CCResourceProvider* resourceProvider)
-      : LayerRendererChromium(client, resourceProvider, UnthrottledUploader) {}
+  FakeCCRendererGL(CCRendererClient* client,
+                   CCResourceProvider* resourceProvider)
+      : CCRendererGL(client, resourceProvider, UnthrottledUploader) {}
 
-  // LayerRendererChromium methods.
+  // CCRendererGL methods.
 
   // Changing visibility to public.
-  using LayerRendererChromium::initialize;
-  using LayerRendererChromium::isFramebufferDiscarded;
+  using CCRendererGL::initialize;
+  using CCRendererGL::isFramebufferDiscarded;
 };
 
-class LayerRendererChromiumTest : public testing::Test {
+class CCRendererGLTest : public testing::Test {
  protected:
-  LayerRendererChromiumTest()
+  CCRendererGLTest()
       : m_suggestHaveBackbufferYes(1, true),
         m_suggestHaveBackbufferNo(1, false),
         m_context(FakeWebCompositorOutputSurface::create(
             adoptPtr(new FrameCountingMemoryAllocationSettingContext()))),
         m_resourceProvider(CCResourceProvider::create(m_context.get())),
-        m_layerRendererChromium(&m_mockClient, m_resourceProvider.get()) {}
+        m_renderer(&m_mockClient, m_resourceProvider.get()) {}
 
   virtual void SetUp() {
     WebKit::WebCompositor::initialize(0);
-    m_layerRendererChromium.initialize();
+    m_renderer.initialize();
   }
 
   virtual void TearDown() { WebKit::WebCompositor::shutdown(); }
 
-  void swapBuffers() { m_layerRendererChromium.swapBuffers(); }
+  void swapBuffers() { m_renderer.swapBuffers(); }
 
   FrameCountingMemoryAllocationSettingContext* context() {
     return static_cast<FrameCountingMemoryAllocationSettingContext*>(
@@ -180,94 +180,91 @@ class LayerRendererChromiumTest : public testing::Test {
   OwnPtr<CCGraphicsContext> m_context;
   FakeCCRendererClient m_mockClient;
   OwnPtr<CCResourceProvider> m_resourceProvider;
-  FakeLayerRendererChromium m_layerRendererChromium;
+  FakeCCRendererGL m_renderer;
   CCScopedSettings m_scopedSettings;
 };
 
-// Test LayerRendererChromium discardFramebuffer functionality:
+// Test CCRendererGL discardFramebuffer functionality:
 // Suggest recreating framebuffer when one already exists.
 // Expected: it does nothing.
-TEST_F(LayerRendererChromiumTest,
+TEST_F(CCRendererGLTest,
        SuggestBackbufferYesWhenItAlreadyExistsShouldDoNothing) {
   context()->setMemoryAllocation(m_suggestHaveBackbufferYes);
   EXPECT_EQ(0, m_mockClient.setFullRootLayerDamageCount());
-  EXPECT_FALSE(m_layerRendererChromium.isFramebufferDiscarded());
+  EXPECT_FALSE(m_renderer.isFramebufferDiscarded());
 
   swapBuffers();
   EXPECT_EQ(1, context()->frameCount());
 }
 
-// Test LayerRendererChromium discardFramebuffer functionality:
+// Test CCRendererGL discardFramebuffer functionality:
 // Suggest discarding framebuffer when one exists and the renderer is not
 // visible.
 // Expected: it is discarded and damage tracker is reset.
 TEST_F(
-    LayerRendererChromiumTest,
+    CCRendererGLTest,
     SuggestBackbufferNoShouldDiscardBackbufferAndDamageRootLayerWhileNotVisible) {
-  m_layerRendererChromium.setVisible(false);
+  m_renderer.setVisible(false);
   context()->setMemoryAllocation(m_suggestHaveBackbufferNo);
   EXPECT_EQ(1, m_mockClient.setFullRootLayerDamageCount());
-  EXPECT_TRUE(m_layerRendererChromium.isFramebufferDiscarded());
+  EXPECT_TRUE(m_renderer.isFramebufferDiscarded());
 }
 
-// Test LayerRendererChromium discardFramebuffer functionality:
+// Test CCRendererGL discardFramebuffer functionality:
 // Suggest discarding framebuffer when one exists and the renderer is visible.
 // Expected: the allocation is ignored.
-TEST_F(LayerRendererChromiumTest, SuggestBackbufferNoDoNothingWhenVisible) {
-  m_layerRendererChromium.setVisible(true);
+TEST_F(CCRendererGLTest, SuggestBackbufferNoDoNothingWhenVisible) {
+  m_renderer.setVisible(true);
   context()->setMemoryAllocation(m_suggestHaveBackbufferNo);
   EXPECT_EQ(0, m_mockClient.setFullRootLayerDamageCount());
-  EXPECT_FALSE(m_layerRendererChromium.isFramebufferDiscarded());
+  EXPECT_FALSE(m_renderer.isFramebufferDiscarded());
 }
 
-// Test LayerRendererChromium discardFramebuffer functionality:
+// Test CCRendererGL discardFramebuffer functionality:
 // Suggest discarding framebuffer when one does not exist.
 // Expected: it does nothing.
-TEST_F(LayerRendererChromiumTest,
-       SuggestBackbufferNoWhenItDoesntExistShouldDoNothing) {
-  m_layerRendererChromium.setVisible(false);
+TEST_F(CCRendererGLTest, SuggestBackbufferNoWhenItDoesntExistShouldDoNothing) {
+  m_renderer.setVisible(false);
   context()->setMemoryAllocation(m_suggestHaveBackbufferNo);
   EXPECT_EQ(1, m_mockClient.setFullRootLayerDamageCount());
-  EXPECT_TRUE(m_layerRendererChromium.isFramebufferDiscarded());
+  EXPECT_TRUE(m_renderer.isFramebufferDiscarded());
 
   context()->setMemoryAllocation(m_suggestHaveBackbufferNo);
   EXPECT_EQ(1, m_mockClient.setFullRootLayerDamageCount());
-  EXPECT_TRUE(m_layerRendererChromium.isFramebufferDiscarded());
+  EXPECT_TRUE(m_renderer.isFramebufferDiscarded());
 }
 
-// Test LayerRendererChromium discardFramebuffer functionality:
+// Test CCRendererGL discardFramebuffer functionality:
 // Begin drawing a frame while a framebuffer is discarded.
 // Expected: will recreate framebuffer.
-TEST_F(LayerRendererChromiumTest,
-       DiscardedBackbufferIsRecreatedForScopeDuration) {
-  m_layerRendererChromium.setVisible(false);
+TEST_F(CCRendererGLTest, DiscardedBackbufferIsRecreatedForScopeDuration) {
+  m_renderer.setVisible(false);
   context()->setMemoryAllocation(m_suggestHaveBackbufferNo);
-  EXPECT_TRUE(m_layerRendererChromium.isFramebufferDiscarded());
+  EXPECT_TRUE(m_renderer.isFramebufferDiscarded());
   EXPECT_EQ(1, m_mockClient.setFullRootLayerDamageCount());
 
-  m_layerRendererChromium.setVisible(true);
-  m_layerRendererChromium.drawFrame(m_mockClient.renderPassesInDrawOrder(),
-                                    m_mockClient.renderPasses());
-  EXPECT_FALSE(m_layerRendererChromium.isFramebufferDiscarded());
+  m_renderer.setVisible(true);
+  m_renderer.drawFrame(m_mockClient.renderPassesInDrawOrder(),
+                       m_mockClient.renderPasses());
+  EXPECT_FALSE(m_renderer.isFramebufferDiscarded());
 
   swapBuffers();
   EXPECT_EQ(1, context()->frameCount());
 }
 
-TEST_F(LayerRendererChromiumTest,
-       FramebufferDiscardedAfterReadbackWhenNotVisible) {
-  m_layerRendererChromium.setVisible(false);
+TEST_F(CCRendererGLTest, FramebufferDiscardedAfterReadbackWhenNotVisible) {
+  m_renderer.setVisible(false);
   context()->setMemoryAllocation(m_suggestHaveBackbufferNo);
-  EXPECT_TRUE(m_layerRendererChromium.isFramebufferDiscarded());
+  EXPECT_TRUE(m_renderer.isFramebufferDiscarded());
   EXPECT_EQ(1, m_mockClient.setFullRootLayerDamageCount());
 
   char pixels[4];
-  m_layerRendererChromium.drawFrame(m_mockClient.renderPassesInDrawOrder(),
-                                    m_mockClient.renderPasses());
-  EXPECT_FALSE(m_layerRendererChromium.isFramebufferDiscarded());
+  m_renderer.drawFrame(m_mockClient.renderPassesInDrawOrder(),
+                       m_mockClient.renderPasses());
+  EXPECT_FALSE(m_renderer.isFramebufferDiscarded());
 
-  m_layerRendererChromium.getFramebufferPixels(pixels, IntRect(0, 0, 1, 1));
-  EXPECT_TRUE(m_layerRendererChromium.isFramebufferDiscarded());
+  m_renderer.getFramebufferPixels(pixels, IntRect(0, 0, 1, 1));
+  EXPECT_TRUE(m_renderer.isFramebufferDiscarded());
   EXPECT_EQ(2, m_mockClient.setFullRootLayerDamageCount());
 }
 
@@ -416,19 +413,18 @@ class ForbidSynchronousCallContext : public FakeWebGraphicsContext3D {
   }
 };
 
-// This test isn't using the same fixture as LayerRendererChromiumTest, and you
-// can't mix TEST() and TEST_F() with the same name, hence LRC2.
-TEST(LayerRendererChromiumTest2, initializationDoesNotMakeSynchronousCalls) {
+// This test isn't using the same fixture as CCRendererGLTest, and you can't mix
+// TEST() and TEST_F() with the same name, hence LRC2.
+TEST(CCRendererGLTest2, initializationDoesNotMakeSynchronousCalls) {
   CCScopedSettings scopedSettings;
   FakeCCRendererClient mockClient;
   OwnPtr<CCGraphicsContext> context(FakeWebCompositorOutputSurface::create(
       adoptPtr(new ForbidSynchronousCallContext)));
   OwnPtr<CCResourceProvider> resourceProvider(
       CCResourceProvider::create(context.get()));
-  FakeLayerRendererChromium layerRendererChromium(&mockClient,
-                                                  resourceProvider.get());
+  FakeCCRendererGL renderer(&mockClient, resourceProvider.get());
 
-  EXPECT_TRUE(layerRendererChromium.initialize());
+  EXPECT_TRUE(renderer.initialize());
 }
 
 class LoseContextOnFirstGetContext : public FakeWebGraphicsContext3D {
@@ -459,18 +455,16 @@ class LoseContextOnFirstGetContext : public FakeWebGraphicsContext3D {
   bool m_contextLost;
 };
 
-TEST(LayerRendererChromiumTest2,
-     initializationWithQuicklyLostContextDoesNotAssert) {
+TEST(CCRendererGLTest2, initializationWithQuicklyLostContextDoesNotAssert) {
   CCScopedSettings scopedSettings;
   FakeCCRendererClient mockClient;
   OwnPtr<CCGraphicsContext> context(FakeWebCompositorOutputSurface::create(
       adoptPtr(new LoseContextOnFirstGetContext)));
   OwnPtr<CCResourceProvider> resourceProvider(
       CCResourceProvider::create(context.get()));
-  FakeLayerRendererChromium layerRendererChromium(&mockClient,
-                                                  resourceProvider.get());
+  FakeCCRendererGL renderer(&mockClient, resourceProvider.get());
 
-  layerRendererChromium.initialize();
+  renderer.initialize();
 }
 
 class ContextThatDoesNotSupportMemoryManagmentExtensions
@@ -488,17 +482,16 @@ class ContextThatDoesNotSupportMemoryManagmentExtensions
 };
 
 TEST(
-    LayerRendererChromiumTest2,
+    CCRendererGLTest2,
     initializationWithoutGpuMemoryManagerExtensionSupportShouldDefaultToNonZeroAllocation) {
   FakeCCRendererClient mockClient;
   OwnPtr<CCGraphicsContext> context(FakeWebCompositorOutputSurface::create(
       adoptPtr(new ContextThatDoesNotSupportMemoryManagmentExtensions)));
   OwnPtr<CCResourceProvider> resourceProvider(
       CCResourceProvider::create(context.get()));
-  FakeLayerRendererChromium layerRendererChromium(&mockClient,
-                                                  resourceProvider.get());
+  FakeCCRendererGL renderer(&mockClient, resourceProvider.get());
 
-  layerRendererChromium.initialize();
+  renderer.initialize();
 
   EXPECT_GT(mockClient.memoryAllocationLimitBytes(), 0ul);
 }
@@ -515,7 +508,7 @@ class ClearCountingContext : public FakeWebGraphicsContext3D {
   int m_clear;
 };
 
-TEST(LayerRendererChromiumTest2, opaqueBackground) {
+TEST(CCRendererGLTest2, opaqueBackground) {
   FakeCCRendererClient mockClient;
   OwnPtr<CCGraphicsContext> ccContext(FakeWebCompositorOutputSurface::create(
       adoptPtr(new ClearCountingContext)));
@@ -523,15 +516,14 @@ TEST(LayerRendererChromiumTest2, opaqueBackground) {
       static_cast<ClearCountingContext*>(ccContext->context3D());
   OwnPtr<CCResourceProvider> resourceProvider(
       CCResourceProvider::create(ccContext.get()));
-  FakeLayerRendererChromium layerRendererChromium(&mockClient,
-                                                  resourceProvider.get());
+  FakeCCRendererGL renderer(&mockClient, resourceProvider.get());
 
   mockClient.rootRenderPass()->setHasTransparentBackground(false);
 
-  EXPECT_TRUE(layerRendererChromium.initialize());
+  EXPECT_TRUE(renderer.initialize());
 
-  layerRendererChromium.drawFrame(mockClient.renderPassesInDrawOrder(),
-                                  mockClient.renderPasses());
+  renderer.drawFrame(mockClient.renderPassesInDrawOrder(),
+                     mockClient.renderPasses());
 
 // On DEBUG builds, render passes with opaque background clear to blue to
 // easily see regions that were not drawn on the screen.
@@ -542,7 +534,7 @@ TEST(LayerRendererChromiumTest2, opaqueBackground) {
 #endif
 }
 
-TEST(LayerRendererChromiumTest2, transparentBackground) {
+TEST(CCRendererGLTest2, transparentBackground) {
   FakeCCRendererClient mockClient;
   OwnPtr<CCGraphicsContext> ccContext(FakeWebCompositorOutputSurface::create(
       adoptPtr(new ClearCountingContext)));
@@ -550,15 +542,14 @@ TEST(LayerRendererChromiumTest2, transparentBackground) {
       static_cast<ClearCountingContext*>(ccContext->context3D());
   OwnPtr<CCResourceProvider> resourceProvider(
       CCResourceProvider::create(ccContext.get()));
-  FakeLayerRendererChromium layerRendererChromium(&mockClient,
-                                                  resourceProvider.get());
+  FakeCCRendererGL renderer(&mockClient, resourceProvider.get());
 
   mockClient.rootRenderPass()->setHasTransparentBackground(true);
 
-  EXPECT_TRUE(layerRendererChromium.initialize());
+  EXPECT_TRUE(renderer.initialize());
 
-  layerRendererChromium.drawFrame(mockClient.renderPassesInDrawOrder(),
-                                  mockClient.renderPasses());
+  renderer.drawFrame(mockClient.renderPassesInDrawOrder(),
+                     mockClient.renderPasses());
 
   EXPECT_EQ(1, context->clearCount());
 }

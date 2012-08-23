@@ -54,14 +54,13 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   virtual bool initializeContext() OVERRIDE;
   virtual void setSurfaceReady() OVERRIDE;
   virtual void setVisible(bool) OVERRIDE;
-  virtual bool initializeLayerRenderer() OVERRIDE;
+  virtual bool initializeRenderer() OVERRIDE;
   virtual bool recreateContext() OVERRIDE;
   virtual int compositorIdentifier() const OVERRIDE {
     return m_compositorIdentifier;
   }
   virtual void implSideRenderingStats(CCRenderingStats&) OVERRIDE;
-  virtual const LayerRendererCapabilities& layerRendererCapabilities()
-      const OVERRIDE;
+  virtual const RendererCapabilities& rendererCapabilities() const OVERRIDE;
   virtual void loseContext() OVERRIDE;
   virtual void setNeedsAnimate() OVERRIDE;
   virtual void setNeedsCommit() OVERRIDE;
@@ -110,15 +109,15 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   int m_compositorIdentifier;
 
   // Holds on to the context between initializeContext() and
-  // initializeLayerRenderer() calls. Shouldn't
+  // initializeRenderer() calls. Shouldn't
   // be used for anything else.
   OwnPtr<CCGraphicsContext> m_contextBeforeInitialization;
 
   // Used on the CCThread, but checked on main thread during
   // initialization/shutdown.
   OwnPtr<CCLayerTreeHostImpl> m_layerTreeHostImpl;
-  bool m_layerRendererInitialized;
-  LayerRendererCapabilities m_layerRendererCapabilitiesForMainThread;
+  bool m_rendererInitialized;
+  RendererCapabilities m_RendererCapabilitiesForMainThread;
 
   bool m_nextFrameIsNewlyCommittedFrame;
 };

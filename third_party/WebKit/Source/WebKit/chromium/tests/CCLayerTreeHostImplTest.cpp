@@ -38,6 +38,7 @@
 #include "CCLayerTreeTestCommon.h"
 #include "CCQuadCuller.h"
 #include "CCRenderPassDrawQuad.h"
+#include "CCRendererGL.h"
 #include "CCScrollbarLayerImpl.h"
 #include "CCSettings.h"
 #include "CCSingleThreadProxy.h"
@@ -50,7 +51,6 @@
 #include "FakeWebCompositorOutputSurface.h"
 #include "FakeWebGraphicsContext3D.h"
 #include "FakeWebScrollbarThemeGeometry.h"
-#include "LayerRendererChromium.h"
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 #include <public/WebVideoFrame.h>
@@ -78,7 +78,7 @@ class CCLayerTreeHostImplTest : public testing::Test,
     settings.minimumOcclusionTrackingSize = IntSize();
 
     m_hostImpl = CCLayerTreeHostImpl::create(settings, this);
-    m_hostImpl->initializeLayerRenderer(createContext(), UnthrottledUploader);
+    m_hostImpl->initializeRenderer(createContext(), UnthrottledUploader);
     m_hostImpl->setViewportSize(IntSize(10, 10), IntSize(10, 10));
   }
 
@@ -107,7 +107,7 @@ class CCLayerTreeHostImplTest : public testing::Test,
     OwnPtr<CCLayerTreeHostImpl> myHostImpl =
         CCLayerTreeHostImpl::create(settings, this);
 
-    myHostImpl->initializeLayerRenderer(graphicsContext, UnthrottledUploader);
+    myHostImpl->initializeRenderer(graphicsContext, UnthrottledUploader);
     myHostImpl->setViewportSize(IntSize(10, 10), IntSize(10, 10));
 
     OwnPtr<CCLayerImpl> root = rootPtr;
@@ -176,8 +176,8 @@ class CCLayerTreeHostImplTest : public testing::Test,
     return layer.release();
   }
 
-  void initializeLayerRendererAndDrawFrame() {
-    m_hostImpl->initializeLayerRenderer(createContext(), UnthrottledUploader);
+  void initializeRendererAndDrawFrame() {
+    m_hostImpl->initializeRenderer(createContext(), UnthrottledUploader);
     CCLayerTreeHostImpl::FrameData frame;
     EXPECT_TRUE(m_hostImpl->prepareToDraw(frame));
     m_hostImpl->drawLayers(frame);
@@ -272,7 +272,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollDeltaRepeatedScrolls) {
 TEST_F(CCLayerTreeHostImplTest, scrollRootCallsCommitAndRedraw) {
   setupScrollAndContentsLayers(IntSize(100, 100));
   m_hostImpl->setViewportSize(IntSize(50, 50), IntSize(50, 50));
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   EXPECT_EQ(
       m_hostImpl->scrollBegin(IntPoint(0, 0), CCInputHandlerClient::Wheel),
@@ -295,7 +295,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollWithoutRenderer) {
   m_hostImpl = CCLayerTreeHostImpl::create(settings, this);
 
   // Initialization will fail here.
-  m_hostImpl->initializeLayerRenderer(
+  m_hostImpl->initializeRenderer(
       FakeWebCompositorOutputSurface::create(
           adoptPtr(new FakeWebGraphicsContext3DMakeCurrentFails)),
       UnthrottledUploader);
@@ -315,7 +315,7 @@ TEST_F(CCLayerTreeHostImplTest, replaceTreeWhileScrolling) {
 
   setupScrollAndContentsLayers(IntSize(100, 100));
   m_hostImpl->setViewportSize(IntSize(50, 50), IntSize(50, 50));
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   // We should not crash if the tree is replaced while we are scrolling.
   EXPECT_EQ(
@@ -337,7 +337,7 @@ TEST_F(CCLayerTreeHostImplTest, replaceTreeWhileScrolling) {
 TEST_F(CCLayerTreeHostImplTest, clearRootRenderSurfaceAndScroll) {
   setupScrollAndContentsLayers(IntSize(100, 100));
   m_hostImpl->setViewportSize(IntSize(50, 50), IntSize(50, 50));
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   // We should be able to scroll even if the root layer loses its render surface
   // after the most
@@ -351,7 +351,7 @@ TEST_F(CCLayerTreeHostImplTest, clearRootRenderSurfaceAndScroll) {
 TEST_F(CCLayerTreeHostImplTest, wheelEventHandlers) {
   setupScrollAndContentsLayers(IntSize(100, 100));
   m_hostImpl->setViewportSize(IntSize(50, 50), IntSize(50, 50));
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
   CCLayerImpl* root = m_hostImpl->rootLayer();
 
   root->setHaveWheelEventHandlers(true);
@@ -371,7 +371,7 @@ TEST_F(CCLayerTreeHostImplTest, wheelEventHandlers) {
 TEST_F(CCLayerTreeHostImplTest, shouldScrollOnMainThread) {
   setupScrollAndContentsLayers(IntSize(100, 100));
   m_hostImpl->setViewportSize(IntSize(50, 50), IntSize(50, 50));
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
   CCLayerImpl* root = m_hostImpl->rootLayer();
 
   root->setShouldScrollOnMainThread(true);
@@ -387,7 +387,7 @@ TEST_F(CCLayerTreeHostImplTest, shouldScrollOnMainThread) {
 TEST_F(CCLayerTreeHostImplTest, nonFastScrollableRegionBasic) {
   setupScrollAndContentsLayers(IntSize(200, 200));
   m_hostImpl->setViewportSize(IntSize(100, 100), IntSize(100, 100));
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
   CCLayerImpl* root = m_hostImpl->rootLayer();
 
   root->setNonFastScrollableRegion(IntRect(0, 0, 50, 50));
@@ -420,7 +420,7 @@ TEST_F(CCLayerTreeHostImplTest, nonFastScrollableRegionWithOffset) {
 
   root->setNonFastScrollableRegion(IntRect(0, 0, 50, 50));
   root->setPosition(FloatPoint(-25, 0));
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   // This point would fall into the non-fast scrollable region except that we've
   // moved the layer down by 25 pixels.
@@ -439,7 +439,7 @@ TEST_F(CCLayerTreeHostImplTest, nonFastScrollableRegionWithOffset) {
 TEST_F(CCLayerTreeHostImplTest, pinchGesture) {
   setupScrollAndContentsLayers(IntSize(100, 100));
   m_hostImpl->setViewportSize(IntSize(50, 50), IntSize(50, 50));
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   CCLayerImpl* scrollLayer = m_hostImpl->rootScrollLayer();
   ASSERT(scrollLayer);
@@ -519,7 +519,7 @@ TEST_F(CCLayerTreeHostImplTest, pinchGesture) {
 TEST_F(CCLayerTreeHostImplTest, pageScaleAnimation) {
   setupScrollAndContentsLayers(IntSize(100, 100));
   m_hostImpl->setViewportSize(IntSize(50, 50), IntSize(50, 50));
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   CCLayerImpl* scrollLayer = m_hostImpl->rootScrollLayer();
   ASSERT(scrollLayer);
@@ -571,7 +571,7 @@ TEST_F(CCLayerTreeHostImplTest,
        inhibitScrollAndPageScaleUpdatesWhilePinchZooming) {
   setupScrollAndContentsLayers(IntSize(100, 100));
   m_hostImpl->setViewportSize(IntSize(50, 50), IntSize(50, 50));
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   CCLayerImpl* scrollLayer = m_hostImpl->rootScrollLayer();
   ASSERT(scrollLayer);
@@ -625,7 +625,7 @@ TEST_F(CCLayerTreeHostImplTest,
        inhibitScrollAndPageScaleUpdatesWhileAnimatingPageScale) {
   setupScrollAndContentsLayers(IntSize(100, 100));
   m_hostImpl->setViewportSize(IntSize(50, 50), IntSize(50, 50));
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   CCLayerImpl* scrollLayer = m_hostImpl->rootScrollLayer();
   ASSERT(scrollLayer);
@@ -911,7 +911,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollRootIgnored) {
   OwnPtr<CCLayerImpl> root = CCLayerImpl::create(1);
   root->setScrollable(false);
   m_hostImpl->setRootLayer(root.release());
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   // Scroll event is ignored because layer is not scrollable.
   EXPECT_EQ(
@@ -946,7 +946,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollNonCompositedRoot) {
 
   m_hostImpl->setRootLayer(scrollLayer.release());
   m_hostImpl->setViewportSize(surfaceSize, surfaceSize);
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   EXPECT_EQ(
       m_hostImpl->scrollBegin(IntPoint(5, 5), CCInputHandlerClient::Wheel),
@@ -965,7 +965,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollChildCallsCommitAndRedraw) {
   root->addChild(createScrollableLayer(2, surfaceSize));
   m_hostImpl->setRootLayer(root.release());
   m_hostImpl->setViewportSize(surfaceSize, surfaceSize);
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   EXPECT_EQ(
       m_hostImpl->scrollBegin(IntPoint(5, 5), CCInputHandlerClient::Wheel),
@@ -982,7 +982,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollMissesChild) {
   root->addChild(createScrollableLayer(2, surfaceSize));
   m_hostImpl->setRootLayer(root.release());
   m_hostImpl->setViewportSize(surfaceSize, surfaceSize);
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   // Scroll event is ignored because the input coordinate is outside the layer
   // boundaries.
@@ -1006,7 +1006,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollMissesBackfacingChild) {
 
   root->addChild(child.release());
   m_hostImpl->setRootLayer(root.release());
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   // Scroll event is ignored because the scrollable layer is not facing the
   // viewer and there is
@@ -1029,7 +1029,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollBlockedByContentLayer) {
 
   m_hostImpl->setRootLayer(scrollLayer.release());
   m_hostImpl->setViewportSize(surfaceSize, surfaceSize);
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   // Scrolling fails because the content layer is asking to be scrolled on the
   // main thread.
@@ -1044,7 +1044,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollRootAndChangePageScaleOnMainThread) {
   OwnPtr<CCLayerImpl> root = createScrollableLayer(1, surfaceSize);
   m_hostImpl->setRootLayer(root.release());
   m_hostImpl->setViewportSize(surfaceSize, surfaceSize);
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   IntSize scrollDelta(0, 10);
   IntSize expectedScrollDelta(scrollDelta);
@@ -1079,7 +1079,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollRootAndChangePageScaleOnImplThread) {
   m_hostImpl->setRootLayer(root.release());
   m_hostImpl->setViewportSize(surfaceSize, surfaceSize);
   m_hostImpl->setPageScaleFactorAndLimits(1, 1, pageScale);
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   IntSize scrollDelta(0, 10);
   IntSize expectedScrollDelta(scrollDelta);
@@ -1158,7 +1158,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollChildAndChangePageScaleOnMainThread) {
   root->addChild(createScrollableLayer(scrollLayerId, surfaceSize));
   m_hostImpl->setRootLayer(root.release());
   m_hostImpl->setViewportSize(surfaceSize, surfaceSize);
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   CCLayerImpl* child = m_hostImpl->rootLayer()->children()[0].get();
 
@@ -1204,7 +1204,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollChildBeyondLimit) {
   root->addChild(child.release());
   m_hostImpl->setRootLayer(root.release());
   m_hostImpl->setViewportSize(surfaceSize, surfaceSize);
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
   {
     IntSize scrollDelta(-8, -7);
     EXPECT_EQ(
@@ -1237,7 +1237,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollEventBubbling) {
 
   m_hostImpl->setRootLayer(root.release());
   m_hostImpl->setViewportSize(surfaceSize, surfaceSize);
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
   {
     IntSize scrollDelta(0, 4);
     EXPECT_EQ(
@@ -1262,7 +1262,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollBeforeRedraw) {
 
   // Draw one frame and then immediately rebuild the layer tree to mimic a tree
   // synchronization.
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
   m_hostImpl->detachLayerTree();
   m_hostImpl->setRootLayer(createScrollableLayer(2, surfaceSize));
 
@@ -1282,7 +1282,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollAxisAlignedRotatedLayer) {
 
   IntSize surfaceSize(50, 50);
   m_hostImpl->setViewportSize(surfaceSize, surfaceSize);
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   // Scroll to the right in screen coordinates with a gesture.
   IntSize gestureScrollDelta(10, 0);
@@ -1332,7 +1332,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollNonAxisAlignedRotatedLayer) {
 
   IntSize surfaceSize(50, 50);
   m_hostImpl->setViewportSize(surfaceSize, surfaceSize);
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   {
     // Scroll down in screen coordinates with a gesture.
@@ -1396,7 +1396,7 @@ TEST_F(CCLayerTreeHostImplTest, scrollScaledLayer) {
 
   IntSize surfaceSize(50, 50);
   m_hostImpl->setViewportSize(surfaceSize, surfaceSize);
-  initializeLayerRendererAndDrawFrame();
+  initializeRendererAndDrawFrame();
 
   // Scroll down in screen coordinates with a gesture.
   IntSize scrollDelta(0, 10);
@@ -1742,7 +1742,7 @@ TEST_F(CCLayerTreeHostImplTest, blendingOffWhenDrawingOpaqueLayers) {
 }
 
 TEST_F(CCLayerTreeHostImplTest, viewportCovered) {
-  m_hostImpl->initializeLayerRenderer(createContext(), UnthrottledUploader);
+  m_hostImpl->initializeRenderer(createContext(), UnthrottledUploader);
   m_hostImpl->setBackgroundColor(SK_ColorGRAY);
 
   IntSize viewportSize(1000, 1000);
@@ -1863,7 +1863,7 @@ TEST_F(CCLayerTreeHostImplTest, reshapeNotCalledUntilDraw) {
       adoptPtr(new ReshapeTrackerContext));
   ReshapeTrackerContext* reshapeTracker =
       static_cast<ReshapeTrackerContext*>(ccContext->context3D());
-  m_hostImpl->initializeLayerRenderer(ccContext.release(), UnthrottledUploader);
+  m_hostImpl->initializeRenderer(ccContext.release(), UnthrottledUploader);
 
   CCLayerImpl* root = new FakeDrawableCCLayerImpl(1);
   root->setAnchorPoint(FloatPoint(0, 0));
@@ -1913,8 +1913,8 @@ TEST_F(CCLayerTreeHostImplTest, partialSwapReceivesDamageRect) {
   CCSettings::setPartialSwapEnabled(true);
   OwnPtr<CCLayerTreeHostImpl> layerTreeHostImpl =
       CCLayerTreeHostImpl::create(settings, this);
-  layerTreeHostImpl->initializeLayerRenderer(ccContext.release(),
-                                             UnthrottledUploader);
+  layerTreeHostImpl->initializeRenderer(ccContext.release(),
+                                        UnthrottledUploader);
   layerTreeHostImpl->setViewportSize(IntSize(500, 500), IntSize(500, 500));
 
   CCLayerImpl* root = new FakeDrawableCCLayerImpl(1);
@@ -2205,7 +2205,7 @@ static PassOwnPtr<CCLayerTreeHostImpl> setupLayersForOpacity(
   CCLayerTreeSettings settings;
   OwnPtr<CCLayerTreeHostImpl> myHostImpl =
       CCLayerTreeHostImpl::create(settings, client);
-  myHostImpl->initializeLayerRenderer(context.release(), UnthrottledUploader);
+  myHostImpl->initializeRenderer(context.release(), UnthrottledUploader);
   myHostImpl->setViewportSize(IntSize(100, 100), IntSize(100, 100));
 
   /*
@@ -2349,7 +2349,7 @@ TEST_F(CCLayerTreeHostImplTest,
   EXPECT_FALSE(layer1->didLoseContextCalled());
   EXPECT_FALSE(layer2->didLoseContextCalled());
 
-  m_hostImpl->initializeLayerRenderer(createContext(), UnthrottledUploader);
+  m_hostImpl->initializeRenderer(createContext(), UnthrottledUploader);
 
   EXPECT_TRUE(root->didLoseContextCalled());
   EXPECT_TRUE(layer1->didLoseContextCalled());
@@ -2362,7 +2362,7 @@ TEST_F(CCLayerTreeHostImplTest, finishAllRenderingAfterContextLost) {
 
   // The context initialization will fail, but we should still be able to call
   // finishAllRendering() without any ill effects.
-  m_hostImpl->initializeLayerRenderer(
+  m_hostImpl->initializeRenderer(
       FakeWebCompositorOutputSurface::create(
           adoptPtr(new FakeWebGraphicsContext3DMakeCurrentFails)),
       UnthrottledUploader);
@@ -2646,7 +2646,7 @@ TEST_F(CCLayerTreeHostImplTest, dontUseOldResourcesAfterLostContext) {
   rootLayer->addChild(scrollbarLayer.release());
 
   // Use a context that supports IOSurfaces
-  m_hostImpl->initializeLayerRenderer(
+  m_hostImpl->initializeRenderer(
       FakeWebCompositorOutputSurface::create(
           adoptPtr(new FakeWebGraphicsContext3DWithIOSurface)),
       UnthrottledUploader);
@@ -2667,7 +2667,7 @@ TEST_F(CCLayerTreeHostImplTest, dontUseOldResourcesAfterLostContext) {
   // Lose the context, replacing it with a
   // StrictWebGraphicsContext3DWithIOSurface,
   // that will warn if any resource from the previous context gets used.
-  m_hostImpl->initializeLayerRenderer(
+  m_hostImpl->initializeRenderer(
       FakeWebCompositorOutputSurface::create(
           adoptPtr(new StrictWebGraphicsContext3DWithIOSurface)),
       UnthrottledUploader);
@@ -2782,7 +2782,7 @@ TEST_F(CCLayerTreeHostImplTest, layersFreeTextures) {
       adoptPtr(new TrackingWebGraphicsContext3D)));
   TrackingWebGraphicsContext3D* trackingWebGraphicsContext =
       static_cast<TrackingWebGraphicsContext3D*>(ccContext->context3D());
-  m_hostImpl->initializeLayerRenderer(ccContext.release(), UnthrottledUploader);
+  m_hostImpl->initializeRenderer(ccContext.release(), UnthrottledUploader);
 
   m_hostImpl->setRootLayer(rootLayer.release());
 
@@ -2865,8 +2865,7 @@ static void setupLayersForTextureCaching(CCLayerTreeHostImpl* layerTreeHostImpl,
   OwnPtr<CCGraphicsContext> context =
       FakeWebCompositorOutputSurface::create(adoptPtr(new PartialSwapContext));
 
-  layerTreeHostImpl->initializeLayerRenderer(context.release(),
-                                             UnthrottledUploader);
+  layerTreeHostImpl->initializeRenderer(context.release(), UnthrottledUploader);
   layerTreeHostImpl->setViewportSize(rootSize, rootSize);
 
   OwnPtr<CCLayerImpl> root = CCLayerImpl::create(1);
@@ -2898,9 +2897,9 @@ static void setupLayersForTextureCaching(CCLayerTreeHostImpl* layerTreeHostImpl,
       IntRect(5, 5, rootSize.width() - 25, rootSize.height() - 25), &childPtr);
 }
 
-class LayerRendererChromiumWithReleaseTextures : public LayerRendererChromium {
+class CCRendererGLWithReleaseTextures : public CCRendererGL {
  public:
-  using LayerRendererChromium::releaseRenderPassTextures;
+  using CCRendererGL::releaseRenderPassTextures;
 };
 
 TEST_F(CCLayerTreeHostImplTest, textureCachingWithClipping) {
@@ -2919,7 +2918,7 @@ TEST_F(CCLayerTreeHostImplTest, textureCachingWithClipping) {
 
   IntSize rootSize(100, 100);
 
-  myHostImpl->initializeLayerRenderer(context.release(), UnthrottledUploader);
+  myHostImpl->initializeRenderer(context.release(), UnthrottledUploader);
   myHostImpl->setViewportSize(IntSize(rootSize.width(), rootSize.height()),
                               IntSize(rootSize.width(), rootSize.height()));
 
@@ -3039,7 +3038,7 @@ TEST_F(CCLayerTreeHostImplTest, textureCachingWithOcclusion) {
 
   IntSize rootSize(1000, 1000);
 
-  myHostImpl->initializeLayerRenderer(context.release(), UnthrottledUploader);
+  myHostImpl->initializeRenderer(context.release(), UnthrottledUploader);
   myHostImpl->setViewportSize(IntSize(rootSize.width(), rootSize.height()),
                               IntSize(rootSize.width(), rootSize.height()));
 
@@ -3155,7 +3154,7 @@ TEST_F(CCLayerTreeHostImplTest, textureCachingWithOcclusionEarlyOut) {
 
   IntSize rootSize(1000, 1000);
 
-  myHostImpl->initializeLayerRenderer(context.release(), UnthrottledUploader);
+  myHostImpl->initializeRenderer(context.release(), UnthrottledUploader);
   myHostImpl->setViewportSize(IntSize(rootSize.width(), rootSize.height()),
                               IntSize(rootSize.width(), rootSize.height()));
 
@@ -3274,7 +3273,7 @@ TEST_F(CCLayerTreeHostImplTest,
 
   IntSize rootSize(1000, 1000);
 
-  myHostImpl->initializeLayerRenderer(context.release(), UnthrottledUploader);
+  myHostImpl->initializeRenderer(context.release(), UnthrottledUploader);
   myHostImpl->setViewportSize(IntSize(rootSize.width(), rootSize.height()),
                               IntSize(rootSize.width(), rootSize.height()));
 
@@ -3361,7 +3360,7 @@ TEST_F(CCLayerTreeHostImplTest, textureCachingWithOcclusionExternalNotAligned) {
 
   IntSize rootSize(1000, 1000);
 
-  myHostImpl->initializeLayerRenderer(context.release(), UnthrottledUploader);
+  myHostImpl->initializeRenderer(context.release(), UnthrottledUploader);
   myHostImpl->setViewportSize(IntSize(rootSize.width(), rootSize.height()),
                               IntSize(rootSize.width(), rootSize.height()));
 
@@ -3448,7 +3447,7 @@ TEST_F(CCLayerTreeHostImplTest, textureCachingWithOcclusionPartialSwap) {
 
   IntSize rootSize(1000, 1000);
 
-  myHostImpl->initializeLayerRenderer(context.release(), UnthrottledUploader);
+  myHostImpl->initializeRenderer(context.release(), UnthrottledUploader);
   myHostImpl->setViewportSize(IntSize(rootSize.width(), rootSize.height()),
                               IntSize(rootSize.width(), rootSize.height()));
 
@@ -3569,7 +3568,7 @@ TEST_F(CCLayerTreeHostImplTest, textureCachingWithScissor) {
 
   OwnPtr<CCGraphicsContext> context =
       FakeWebCompositorOutputSurface::create(adoptPtr(new PartialSwapContext));
-  myHostImpl->initializeLayerRenderer(context.release(), UnthrottledUploader);
+  myHostImpl->initializeRenderer(context.release(), UnthrottledUploader);
 
   root->setAnchorPoint(FloatPoint(0, 0));
   root->setPosition(FloatPoint(rootRect.x(), rootRect.y()));
@@ -3606,7 +3605,7 @@ TEST_F(CCLayerTreeHostImplTest, textureCachingWithScissor) {
   myHostImpl->setRootLayer(root.release());
   myHostImpl->setViewportSize(rootRect.size(), rootRect.size());
 
-  EXPECT_FALSE(myHostImpl->layerRenderer()->haveCachedResourcesForRenderPassId(
+  EXPECT_FALSE(myHostImpl->renderer()->haveCachedResourcesForRenderPassId(
       childPtr->id()));
 
   {
@@ -3617,7 +3616,7 @@ TEST_F(CCLayerTreeHostImplTest, textureCachingWithScissor) {
   }
 
   // We should have cached textures for surface 2.
-  EXPECT_TRUE(myHostImpl->layerRenderer()->haveCachedResourcesForRenderPassId(
+  EXPECT_TRUE(myHostImpl->renderer()->haveCachedResourcesForRenderPassId(
       childPtr->id()));
 
   {
@@ -3629,7 +3628,7 @@ TEST_F(CCLayerTreeHostImplTest, textureCachingWithScissor) {
 
   // We should still have cached textures for surface 2 after drawing with no
   // damage.
-  EXPECT_TRUE(myHostImpl->layerRenderer()->haveCachedResourcesForRenderPassId(
+  EXPECT_TRUE(myHostImpl->renderer()->haveCachedResourcesForRenderPassId(
       childPtr->id()));
 
   // Damage a single tile of surface 2.
@@ -3644,7 +3643,7 @@ TEST_F(CCLayerTreeHostImplTest, textureCachingWithScissor) {
 
   // We should have a cached texture for surface 2 again even though it was
   // damaged.
-  EXPECT_TRUE(myHostImpl->layerRenderer()->haveCachedResourcesForRenderPassId(
+  EXPECT_TRUE(myHostImpl->renderer()->haveCachedResourcesForRenderPassId(
       childPtr->id()));
 }
 
@@ -3751,8 +3750,7 @@ TEST_F(CCLayerTreeHostImplTest, surfaceTextureCaching) {
 
   // Change opacity again, and evict the cached surface texture.
   surfaceLayerPtr->setOpacity(0.5f);
-  static_cast<LayerRendererChromiumWithReleaseTextures*>(
-      myHostImpl->layerRenderer())
+  static_cast<CCRendererGLWithReleaseTextures*>(myHostImpl->renderer())
       ->releaseRenderPassTextures();
 
   // Change opacity and draw
@@ -3777,9 +3775,8 @@ TEST_F(CCLayerTreeHostImplTest, surfaceTextureCaching) {
     EXPECT_TRUE(targetPass->damageRect().isEmpty());
 
     // Was our surface evicted?
-    EXPECT_FALSE(
-        myHostImpl->layerRenderer()->haveCachedResourcesForRenderPassId(
-            targetPass->id()));
+    EXPECT_FALSE(myHostImpl->renderer()->haveCachedResourcesForRenderPassId(
+        targetPass->id()));
 
     myHostImpl->drawLayers(frame);
     myHostImpl->didDrawAllLayers(frame);
@@ -3936,8 +3933,7 @@ TEST_F(CCLayerTreeHostImplTest, surfaceTextureCachingNoPartialSwap) {
 
   // Change opacity again, and evict the cached surface texture.
   surfaceLayerPtr->setOpacity(0.5f);
-  static_cast<LayerRendererChromiumWithReleaseTextures*>(
-      myHostImpl->layerRenderer())
+  static_cast<CCRendererGLWithReleaseTextures*>(myHostImpl->renderer())
       ->releaseRenderPassTextures();
 
   // Change opacity and draw
@@ -3962,9 +3958,8 @@ TEST_F(CCLayerTreeHostImplTest, surfaceTextureCachingNoPartialSwap) {
     EXPECT_TRUE(targetPass->damageRect().isEmpty());
 
     // Was our surface evicted?
-    EXPECT_FALSE(
-        myHostImpl->layerRenderer()->haveCachedResourcesForRenderPassId(
-            targetPass->id()));
+    EXPECT_FALSE(myHostImpl->renderer()->haveCachedResourcesForRenderPassId(
+        targetPass->id()));
 
     myHostImpl->drawLayers(frame);
     myHostImpl->didDrawAllLayers(frame);
@@ -4056,7 +4051,7 @@ class CCTestRenderPass : public CCRenderPass {
       : CCRenderPass(renderSurface, id) {}
 };
 
-class CCTestRenderer : public LayerRendererChromium, public CCRendererClient {
+class CCTestRenderer : public CCRendererGL, public CCRendererClient {
  public:
   static PassOwnPtr<CCTestRenderer> create(
       CCResourceProvider* resourceProvider) {
@@ -4090,7 +4085,7 @@ class CCTestRenderer : public LayerRendererChromium, public CCRendererClient {
 
  protected:
   CCTestRenderer(CCResourceProvider* resourceProvider)
-      : LayerRendererChromium(this, resourceProvider, UnthrottledUploader) {}
+      : CCRendererGL(this, resourceProvider, UnthrottledUploader) {}
 
  private:
   CCLayerTreeSettings m_settings;
