@@ -427,6 +427,7 @@ StyleResolver::StyleResolver(Document* document, bool matchAuthorAndUserStyles)
       m_fontDirty(false),
       m_matchAuthorAndUserStyles(matchAuthorAndUserStyles),
       m_sameOriginOnly(false),
+      m_distributedToInsertionPoint(false),
       m_fontSelector(CSSFontSelector::create(document)),
       m_applyPropertyToRegularStyle(true),
       m_applyPropertyToVisitedLinkStyle(false),
@@ -1376,9 +1377,11 @@ inline void StyleResolver::initForStyleResolve(Element* e,
                         : parentStyle
                               ? parentStyle
                               : m_parentNode ? m_parentNode->renderStyle() : 0;
+    m_distributedToInsertionPoint = context.insertionPoint();
   } else {
     m_parentNode = 0;
     m_parentStyle = parentStyle;
+    m_distributedToInsertionPoint = false;
   }
 
   Node* docElement = e ? e->document()->documentElement() : 0;
@@ -1981,7 +1984,7 @@ PassRefPtr<RenderStyle> StyleResolver::styleForElement(
   initElement(element);
   initForStyleResolve(element, defaultParent);
   m_regionForStyling = regionForStyling;
-  if (sharingBehavior == AllowStyleSharing) {
+  if (sharingBehavior == AllowStyleSharing && !m_distributedToInsertionPoint) {
     RenderStyle* sharedStyle = locateSharedStyle();
     if (sharedStyle)
       return sharedStyle;
