@@ -49,9 +49,8 @@ class SourceProvider : public RefCounted<SourceProvider> {
         m_startPosition(startPosition),
         m_validated(false),
         m_cache(cache ? cache : new SourceProviderCache),
-        m_cacheOwned(!cache) {
-    turnOffVerifier();
-  }
+        m_cacheOwned(!cache) {}
+
   virtual ~SourceProvider() {
     if (m_cacheOwned)
       delete m_cache;

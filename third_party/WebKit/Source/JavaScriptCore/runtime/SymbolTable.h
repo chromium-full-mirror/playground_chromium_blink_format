@@ -279,7 +279,7 @@ class SharedSymbolTable : public SymbolTable,
   }
 
  private:
-  SharedSymbolTable() { turnOffVerifier(); }
+  SharedSymbolTable() {}
 };
 
 }  // namespace JSC

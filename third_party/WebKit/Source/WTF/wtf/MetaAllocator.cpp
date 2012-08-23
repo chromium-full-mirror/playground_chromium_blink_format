@@ -77,7 +77,6 @@ MetaAllocatorHandle::MetaAllocatorHandle(MetaAllocator* allocator,
   ASSERT(allocator);
   ASSERT(start);
   ASSERT(sizeInBytes);
-  turnOffVerifier();
 }
 
 MetaAllocatorHandle::~MetaAllocatorHandle() {
