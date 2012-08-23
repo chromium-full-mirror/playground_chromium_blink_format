@@ -480,7 +480,8 @@ void ScriptDebugServer::compileScript(ScriptState* state,
     return;
 
   *scriptId = toWebCoreStringWithNullOrUndefinedCheck(script->Id());
-  m_compiledScripts.set(*scriptId, adoptPtr(new OwnHandle<v8::Script>(script)));
+  m_compiledScripts.set(*scriptId,
+                        adoptPtr(new ScopedPersistent<v8::Script>(script)));
 }
 
 void ScriptDebugServer::clearCompiledScripts() {
@@ -495,9 +496,9 @@ void ScriptDebugServer::runScript(ScriptState* state,
   if (!m_compiledScripts.contains(scriptId))
     return;
   v8::HandleScope handleScope;
-  OwnHandle<v8::Script>* scriptOwnHandle = m_compiledScripts.get(scriptId);
+  ScopedPersistent<v8::Script>* scriptHandle = m_compiledScripts.get(scriptId);
   v8::Local<v8::Script> script =
-      v8::Local<v8::Script>::New(scriptOwnHandle->get());
+      v8::Local<v8::Script>::New(scriptHandle->get());
   m_compiledScripts.remove(scriptId);
   if (script.IsEmpty())
     return;
