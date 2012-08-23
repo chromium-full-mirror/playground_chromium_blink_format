@@ -186,14 +186,6 @@ enum EClear { CNONE = 0, CLEFT = 1, CRIGHT = 2, CBOTH = 3 };
 
 enum ETableLayout { TAUTO, TFIXED };
 
-// CSS Text Layout Module Level 3: Vertical writing support
-enum WritingMode {
-  TopToBottomWritingMode,
-  RightToLeftWritingMode,
-  LeftToRightWritingMode,
-  BottomToTopWritingMode
-};
-
 enum TextCombine { TextCombineNone, TextCombineHorizontal };
 
 enum EFillAttachment {

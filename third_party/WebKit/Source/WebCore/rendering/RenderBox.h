@@ -333,39 +333,50 @@ class RenderBox : public RenderBoxModelObject {
   void setMarginRight(LayoutUnit margin) { m_marginBox.setRight(margin); }
 
   virtual LayoutUnit marginLogicalLeft() const {
-    return m_marginBox.logicalLeft(style());
+    return m_marginBox.logicalLeft(style()->writingMode());
   }
   virtual LayoutUnit marginLogicalRight() const {
-    return m_marginBox.logicalRight(style());
+    return m_marginBox.logicalRight(style()->writingMode());
   }
 
   virtual LayoutUnit marginBefore(
       const RenderStyle* overrideStyle = 0) const OVERRIDE {
-    return m_marginBox.before(overrideStyle ? overrideStyle : style());
+    return m_marginBox.before(
+        (overrideStyle ? overrideStyle : style())->writingMode());
   }
   virtual LayoutUnit marginAfter(
       const RenderStyle* overrideStyle = 0) const OVERRIDE {
-    return m_marginBox.after(overrideStyle ? overrideStyle : style());
+    return m_marginBox.after(
+        (overrideStyle ? overrideStyle : style())->writingMode());
   }
   virtual LayoutUnit marginStart(
       const RenderStyle* overrideStyle = 0) const OVERRIDE {
-    return m_marginBox.start(overrideStyle ? overrideStyle : style());
+    const RenderStyle* styleToUse = overrideStyle ? overrideStyle : style();
+    return m_marginBox.start(styleToUse->writingMode(),
+                             styleToUse->direction());
   }
   virtual LayoutUnit marginEnd(
       const RenderStyle* overrideStyle = 0) const OVERRIDE {
-    return m_marginBox.end(overrideStyle ? overrideStyle : style());
+    const RenderStyle* styleToUse = overrideStyle ? overrideStyle : style();
+    return m_marginBox.end(styleToUse->writingMode(), styleToUse->direction());
   }
   void setMarginBefore(LayoutUnit value, const RenderStyle* overrideStyle = 0) {
-    m_marginBox.setBefore(overrideStyle ? overrideStyle : style(), value);
+    m_marginBox.setBefore(
+        (overrideStyle ? overrideStyle : style())->writingMode(), value);
   }
   void setMarginAfter(LayoutUnit value, const RenderStyle* overrideStyle = 0) {
-    m_marginBox.setAfter(overrideStyle ? overrideStyle : style(), value);
+    m_marginBox.setAfter(
+        (overrideStyle ? overrideStyle : style())->writingMode(), value);
   }
   void setMarginStart(LayoutUnit value, const RenderStyle* overrideStyle = 0) {
-    m_marginBox.setStart(overrideStyle ? overrideStyle : style(), value);
+    const RenderStyle* styleToUse = overrideStyle ? overrideStyle : style();
+    m_marginBox.setStart(styleToUse->writingMode(), styleToUse->direction(),
+                         value);
   }
   void setMarginEnd(LayoutUnit value, const RenderStyle* overrideStyle = 0) {
-    m_marginBox.setEnd(overrideStyle ? overrideStyle : style(), value);
+    const RenderStyle* styleToUse = overrideStyle ? overrideStyle : style();
+    m_marginBox.setEnd(styleToUse->writingMode(), styleToUse->direction(),
+                       value);
   }
 
   // The following five functions are used to implement collapsing margins.

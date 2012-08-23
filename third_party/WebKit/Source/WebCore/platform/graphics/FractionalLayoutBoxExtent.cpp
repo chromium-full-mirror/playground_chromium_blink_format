@@ -31,33 +31,31 @@
 #include "config.h"
 #include "FractionalLayoutBoxExtent.h"
 
-#include "RenderStyle.h"
-
 namespace WebCore {
 
 FractionalLayoutUnit FractionalLayoutBoxExtent::logicalTop(
-    const RenderStyle* style) const {
-  return style->isHorizontalWritingMode() ? m_top : m_left;
+    WritingMode writingMode) const {
+  return isHorizontalWritingMode(writingMode) ? m_top : m_left;
 }
 
 FractionalLayoutUnit FractionalLayoutBoxExtent::logicalBottom(
-    const RenderStyle* style) const {
-  return style->isHorizontalWritingMode() ? m_bottom : m_right;
+    WritingMode writingMode) const {
+  return isHorizontalWritingMode(writingMode) ? m_bottom : m_right;
 }
 
 FractionalLayoutUnit FractionalLayoutBoxExtent::logicalLeft(
-    const RenderStyle* style) const {
-  return style->isHorizontalWritingMode() ? m_left : m_top;
+    WritingMode writingMode) const {
+  return isHorizontalWritingMode(writingMode) ? m_left : m_top;
 }
 
 FractionalLayoutUnit FractionalLayoutBoxExtent::logicalRight(
-    const RenderStyle* style) const {
-  return style->isHorizontalWritingMode() ? m_right : m_bottom;
+    WritingMode writingMode) const {
+  return isHorizontalWritingMode(writingMode) ? m_right : m_bottom;
 }
 
 FractionalLayoutUnit FractionalLayoutBoxExtent::before(
-    const RenderStyle* style) const {
-  switch (style->writingMode()) {
+    WritingMode writingMode) const {
+  switch (writingMode) {
     case TopToBottomWritingMode:
       return m_top;
     case BottomToTopWritingMode:
@@ -72,8 +70,8 @@ FractionalLayoutUnit FractionalLayoutBoxExtent::before(
 }
 
 FractionalLayoutUnit FractionalLayoutBoxExtent::after(
-    const RenderStyle* style) const {
-  switch (style->writingMode()) {
+    WritingMode writingMode) const {
+  switch (writingMode) {
     case TopToBottomWritingMode:
       return m_bottom;
     case BottomToTopWritingMode:
@@ -88,22 +86,24 @@ FractionalLayoutUnit FractionalLayoutBoxExtent::after(
 }
 
 FractionalLayoutUnit FractionalLayoutBoxExtent::start(
-    const RenderStyle* style) const {
-  if (style->isHorizontalWritingMode())
-    return style->isLeftToRightDirection() ? m_left : m_right;
-  return style->isLeftToRightDirection() ? m_top : m_bottom;
+    WritingMode writingMode,
+    TextDirection direction) const {
+  if (isHorizontalWritingMode(writingMode))
+    return isLeftToRightDirection(direction) ? m_left : m_right;
+  return isLeftToRightDirection(direction) ? m_top : m_bottom;
 }
 
 FractionalLayoutUnit FractionalLayoutBoxExtent::end(
-    const RenderStyle* style) const {
-  if (style->isHorizontalWritingMode())
-    return style->isLeftToRightDirection() ? m_right : m_left;
-  return style->isLeftToRightDirection() ? m_bottom : m_top;
+    WritingMode writingMode,
+    TextDirection direction) const {
+  if (isHorizontalWritingMode(writingMode))
+    return isLeftToRightDirection(direction) ? m_right : m_left;
+  return isLeftToRightDirection(direction) ? m_bottom : m_top;
 }
 
-void FractionalLayoutBoxExtent::setBefore(const RenderStyle* style,
+void FractionalLayoutBoxExtent::setBefore(WritingMode writingMode,
                                           FractionalLayoutUnit value) {
-  switch (style->writingMode()) {
+  switch (writingMode) {
     case TopToBottomWritingMode:
       m_top = value;
       break;
@@ -122,9 +122,9 @@ void FractionalLayoutBoxExtent::setBefore(const RenderStyle* style,
   }
 }
 
-void FractionalLayoutBoxExtent::setAfter(const RenderStyle* style,
+void FractionalLayoutBoxExtent::setAfter(WritingMode writingMode,
                                          FractionalLayoutUnit value) {
-  switch (style->writingMode()) {
+  switch (writingMode) {
     case TopToBottomWritingMode:
       m_bottom = value;
       break;
@@ -143,30 +143,32 @@ void FractionalLayoutBoxExtent::setAfter(const RenderStyle* style,
   }
 }
 
-void FractionalLayoutBoxExtent::setStart(const RenderStyle* style,
+void FractionalLayoutBoxExtent::setStart(WritingMode writingMode,
+                                         TextDirection direction,
                                          FractionalLayoutUnit value) {
-  if (style->isHorizontalWritingMode()) {
-    if (style->isLeftToRightDirection())
+  if (isHorizontalWritingMode(writingMode)) {
+    if (isLeftToRightDirection(direction))
       m_left = value;
     else
       m_right = value;
   } else {
-    if (style->isLeftToRightDirection())
+    if (isLeftToRightDirection(direction))
       m_top = value;
     else
       m_bottom = value;
   }
 }
 
-void FractionalLayoutBoxExtent::setEnd(const RenderStyle* style,
+void FractionalLayoutBoxExtent::setEnd(WritingMode writingMode,
+                                       TextDirection direction,
                                        FractionalLayoutUnit value) {
-  if (style->isHorizontalWritingMode()) {
-    if (style->isLeftToRightDirection())
+  if (isHorizontalWritingMode(writingMode)) {
+    if (isLeftToRightDirection(direction))
       m_right = value;
     else
       m_left = value;
   } else {
-    if (style->isLeftToRightDirection())
+    if (isLeftToRightDirection(direction))
       m_bottom = value;
     else
       m_top = value;
@@ -174,27 +176,27 @@ void FractionalLayoutBoxExtent::setEnd(const RenderStyle* style,
 }
 
 FractionalLayoutUnit& FractionalLayoutBoxExtent::mutableLogicalLeft(
-    const RenderStyle* style) {
-  return style->isHorizontalWritingMode() ? m_left : m_top;
+    WritingMode writingMode) {
+  return isHorizontalWritingMode(writingMode) ? m_left : m_top;
 }
 
 FractionalLayoutUnit& FractionalLayoutBoxExtent::mutableLogicalRight(
-    const RenderStyle* style) {
-  return style->isHorizontalWritingMode() ? m_right : m_bottom;
+    WritingMode writingMode) {
+  return isHorizontalWritingMode(writingMode) ? m_right : m_bottom;
 }
 
 FractionalLayoutUnit& FractionalLayoutBoxExtent::mutableBefore(
-    const RenderStyle* style) {
-  return style->isHorizontalWritingMode()
-             ? (style->isFlippedBlocksWritingMode() ? m_bottom : m_top)
-             : (style->isFlippedBlocksWritingMode() ? m_right : m_left);
+    WritingMode writingMode) {
+  return isHorizontalWritingMode(writingMode)
+             ? (isFlippedBlocksWritingMode(writingMode) ? m_bottom : m_top)
+             : (isFlippedBlocksWritingMode(writingMode) ? m_right : m_left);
 }
 
 FractionalLayoutUnit& FractionalLayoutBoxExtent::mutableAfter(
-    const RenderStyle* style) {
-  return style->isHorizontalWritingMode()
-             ? (style->isFlippedBlocksWritingMode() ? m_top : m_bottom)
-             : (style->isFlippedBlocksWritingMode() ? m_left : m_right);
+    WritingMode writingMode) {
+  return isHorizontalWritingMode(writingMode)
+             ? (isFlippedBlocksWritingMode(writingMode) ? m_top : m_bottom)
+             : (isFlippedBlocksWritingMode(writingMode) ? m_left : m_right);
 }
 
 }  // namespace WebCore
