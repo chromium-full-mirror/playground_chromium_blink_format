@@ -203,15 +203,16 @@ void RenderTable::addChild(RenderObject* child, RenderObject* beforeChild) {
   section->addChild(child);
 }
 
-void RenderTable::removeChild(RenderObject* oldChild) {
-  RenderBox::removeChild(oldChild);
+void RenderTable::removeCaption(const RenderTableCaption* oldCaption) {
+  size_t index = m_captions.find(oldCaption);
+  ASSERT(index != notFound);
+  m_captions.remove(index);
 
-  size_t index = m_captions.find(oldChild);
-  if (index != notFound) {
-    m_captions.remove(index);
-    if (node())
-      node()->setNeedsStyleRecalc();
-  }
+  // FIXME: The rest of this function is probably not needed since we have
+  // implemented proper multiple captions support (see bug 58249).
+  if (node())
+    node()->setNeedsStyleRecalc();
+
   setNeedsSectionRecalc();
 }
 
