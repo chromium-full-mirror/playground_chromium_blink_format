@@ -97,6 +97,10 @@ static void onIntentReceived(void* userData, Evas_Object*, void* eventInfo) {
                  "http://service1.com/");
     EXPECT_STREQ(static_cast<const char*>(eina_list_nth(suggestions, 1)),
                  "http://service2.com/");
+
+    void* listData = 0;
+    EINA_LIST_FREE(suggestions, listData)
+    eina_stringshare_del(static_cast<const char*>(listData));
   }
 }
 
