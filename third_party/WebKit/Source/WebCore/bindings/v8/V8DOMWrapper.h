@@ -101,10 +101,6 @@ class V8DOMWrapper {
                                                     bool isAttribute,
                                                     ListenerLookupType lookup);
 
-  // XPath-related utilities
-  static RefPtr<XPathNSResolver> getXPathNSResolver(v8::Handle<v8::Value> value,
-                                                    V8Proxy* proxy = 0);
-
   // Wrap JS node filter in C++.
   static PassRefPtr<NodeFilter> wrapNativeNodeFilter(v8::Handle<v8::Value>);
 
