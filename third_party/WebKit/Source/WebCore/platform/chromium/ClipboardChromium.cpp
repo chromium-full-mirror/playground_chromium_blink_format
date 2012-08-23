@@ -268,9 +268,9 @@ bool ClipboardChromium::setData(const String& type, const String& data) {
 }
 
 // extensions beyond IE's API
-HashSet<String> ClipboardChromium::types() const {
+Vector<String> ClipboardChromium::types() const {
   if (policy() != ClipboardReadable && policy() != ClipboardTypesReadable)
-    return HashSet<String>();
+    return Vector<String>();
 
   return m_dataObject->types();
 }
