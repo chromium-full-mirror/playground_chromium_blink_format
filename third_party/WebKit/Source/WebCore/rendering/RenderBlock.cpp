@@ -1297,6 +1297,8 @@ void RenderBlock::collapseAnonymousBoxChild(RenderBlock* parent,
   RenderObject* nextSibling = child->nextSibling();
 
   RenderFlowThread* childFlowThread = child->enclosingRenderFlowThread();
+  CurrentRenderFlowThreadMaintainer flowThreadMaintainer(childFlowThread);
+
   RenderBlock* anonBlock = toRenderBlock(
       parent->children()->removeChildNode(parent, child, child->hasLayer()));
   anonBlock->moveAllChildrenTo(parent, nextSibling, child->hasLayer());
