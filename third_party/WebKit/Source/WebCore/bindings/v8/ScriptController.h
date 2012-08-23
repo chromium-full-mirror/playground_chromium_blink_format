@@ -105,7 +105,10 @@ class ScriptController {
   // repeatedly.
   static void initializeThreading();
 
-  // Evaluate a script file in the environment of this proxy.
+  v8::Local<v8::Value> compileAndRunScript(const ScriptSourceCode&);
+
+  // Evaluate JavaScript in the main world.
+  // The caller must hold an execution context.
   ScriptValue evaluate(const ScriptSourceCode&);
 
   // Evaluate JavaScript in a new isolated world. The script gets its own
