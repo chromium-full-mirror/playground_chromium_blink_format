@@ -42,6 +42,9 @@
 
 #include <BlackBerryPlatformMessage.h>
 
+#define DEFAULT_MAX_LAYOUT_WIDTH 1024
+#define DEFAULT_MAX_LAYOUT_HEIGHT 768
+
 namespace WebCore {
 class AutofillManager;
 class DOMWrapperWorld;
@@ -555,7 +558,6 @@ class WebPagePrivate : public PageClientBlackBerry,
   enclosingFixedPositionedAncestorOrSelfIfFixedPositioned(
       WebCore::RenderLayer*);
 
-  static WebCore::IntSize defaultMaxLayoutSize();
   static const String& defaultUserAgent();
 
   void setVisible(bool);
