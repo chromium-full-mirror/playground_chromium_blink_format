@@ -1441,13 +1441,13 @@ void RenderFlexibleBox::applyStretchAlignmentToChild(
     LayoutUnit lineCrossAxisExtent) {
   if (!isColumnFlow() && child->style()->logicalHeight().isAuto()) {
     // FIXME: If the child has orthogonal flow, then it already has an override
-    // height set. How do we stretch?
+    // height set, so use it.
     if (!hasOrthogonalFlow(child)) {
       LayoutUnit stretchedLogicalHeight =
           child->logicalHeight() +
           availableAlignmentSpaceForChild(lineCrossAxisExtent, child);
       LayoutUnit desiredLogicalHeight =
-          child->logicalHeightConstrainedByMinMax(stretchedLogicalHeight);
+          child->constrainLogicalHeightByMinMax(stretchedLogicalHeight);
 
       // FIXME: Can avoid laying out here in some cases. See
       // https://webkit.org/b/87905.
