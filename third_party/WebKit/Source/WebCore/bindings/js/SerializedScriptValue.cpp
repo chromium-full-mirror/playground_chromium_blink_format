@@ -611,7 +611,7 @@ class CloneSerializer : CloneBase {
       if (obj->inherits(&BooleanObject::s_info)) {
         if (!startObjectInternal(obj))  // handle duplicates
           return true;
-        write(asBooleanObject(value)->internalValue().toBoolean()
+        write(asBooleanObject(value)->internalValue().toBoolean(m_exec)
                   ? TrueObjectTag
                   : FalseObjectTag);
         return true;

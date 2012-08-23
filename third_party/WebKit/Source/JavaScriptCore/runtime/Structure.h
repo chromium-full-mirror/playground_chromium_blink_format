@@ -277,6 +277,8 @@ class Structure : public JSCell {
     return offset >= firstValidOffset() && offset <= lastValidOffset();
   }
 
+  bool masqueradesAsUndefined(JSGlobalObject* lexicalGlobalObject);
+
   PropertyOffset get(JSGlobalData&, PropertyName);
   PropertyOffset get(JSGlobalData&, const UString& name);
   JS_EXPORT_PRIVATE PropertyOffset get(JSGlobalData&,
@@ -339,6 +341,10 @@ class Structure : public JSCell {
 
   static ptrdiff_t prototypeOffset() {
     return OBJECT_OFFSETOF(Structure, m_prototype);
+  }
+
+  static ptrdiff_t globalObjectOffset() {
+    return OBJECT_OFFSETOF(Structure, m_globalObject);
   }
 
   static ptrdiff_t typeInfoFlagsOffset() {
@@ -538,6 +544,12 @@ inline PropertyOffset Structure::get(JSGlobalData& globalData,
 
   PropertyMapEntry* entry = m_propertyTable->findWithString(name.impl()).first;
   return entry ? entry->offset : invalidOffset;
+}
+
+inline bool Structure::masqueradesAsUndefined(
+    JSGlobalObject* lexicalGlobalObject) {
+  return typeInfo().masqueradesAsUndefined() &&
+         globalObject() == lexicalGlobalObject;
 }
 
 inline JSValue JSValue::structureOrUndefined() const {

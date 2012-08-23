@@ -67,7 +67,7 @@ bool JSSQLStatementErrorCallback::handleEvent(SQLTransaction* transaction,
     // true on an exception
     return true;
   }
-  return result.toBoolean();
+  return result.toBoolean(exec);
 }
 }
 

@@ -56,7 +56,8 @@ JSObject* constructBoolean(ExecState* exec, const ArgList& args) {
                                              asInternalFunction(exec->callee())
                                                  ->globalObject()
                                                  ->booleanObjectStructure());
-  obj->setInternalValue(exec->globalData(), jsBoolean(args.at(0).toBoolean()));
+  obj->setInternalValue(exec->globalData(),
+                        jsBoolean(args.at(0).toBoolean(exec)));
   return obj;
 }
 
@@ -75,7 +76,7 @@ ConstructType BooleanConstructor::getConstructData(
 
 // ECMA 15.6.1
 static EncodedJSValue JSC_HOST_CALL callBooleanConstructor(ExecState* exec) {
-  return JSValue::encode(jsBoolean(exec->argument(0).toBoolean()));
+  return JSValue::encode(jsBoolean(exec->argument(0).toBoolean(exec)));
 }
 
 CallType BooleanConstructor::getCallData(JSCell*, CallData& callData) {

@@ -118,9 +118,9 @@ static void populateContextMenuItems(ExecState* exec,
           (typeString == "checkbox" ? CheckableActionType : ActionType),
           typedId, ustringToString(label.toString(exec)->value(exec)));
       if (!enabled.isUndefined())
-        menuItem.setEnabled(enabled.toBoolean());
+        menuItem.setEnabled(enabled.toBoolean(exec));
       if (!checked.isUndefined())
-        menuItem.setChecked(checked.toBoolean());
+        menuItem.setChecked(checked.toBoolean(exec));
       menu.appendItem(menuItem);
     }
   }

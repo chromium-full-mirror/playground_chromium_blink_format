@@ -1520,7 +1520,7 @@ void setJSTestObjCreate(ExecState* exec, JSObject* thisObject, JSValue value) {
   UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  impl->setCreate(value.toBoolean());
+  impl->setCreate(value.toBoolean(exec));
 }
 
 void setJSTestObjReflectedStringAttr(ExecState* exec,
@@ -1561,7 +1561,7 @@ void setJSTestObjReflectedBooleanAttr(ExecState* exec,
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setBooleanAttribute(WebCore::HTMLNames::reflectedbooleanattrAttr,
-                            value.toBoolean());
+                            value.toBoolean(exec));
 }
 
 void setJSTestObjReflectedURLAttr(ExecState* exec,
@@ -1601,7 +1601,7 @@ void setJSTestObjReflectedCustomBooleanAttr(ExecState* exec,
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   impl->setBooleanAttribute(WebCore::HTMLNames::customContentBooleanAttrAttr,
-                            value.toBoolean());
+                            value.toBoolean(exec));
 }
 
 void setJSTestObjReflectedCustomURLAttr(ExecState* exec,
@@ -2239,7 +2239,7 @@ jsTestObjPrototypeFunctionAddEventListener(ExecState* exec) {
       ustringToAtomicString(exec->argument(0).toString(exec)->value(exec)),
       JSEventListener::create(asObject(listener), castedThis, false,
                               currentWorld(exec)),
-      exec->argument(2).toBoolean());
+      exec->argument(2).toBoolean(exec));
   return JSValue::encode(jsUndefined());
 }
 
@@ -2259,7 +2259,7 @@ jsTestObjPrototypeFunctionRemoveEventListener(ExecState* exec) {
       JSEventListener::create(asObject(listener), castedThis, false,
                               currentWorld(exec))
           .get(),
-      exec->argument(2).toBoolean());
+      exec->argument(2).toBoolean(exec));
   return JSValue::encode(jsUndefined());
 }
 

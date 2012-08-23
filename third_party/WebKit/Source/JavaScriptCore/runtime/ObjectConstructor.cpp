@@ -268,7 +268,7 @@ static bool toPropertyDescriptor(ExecState* exec,
                                    enumerableSlot)) {
     desc.setEnumerable(
         enumerableSlot.getValue(exec, exec->propertyNames().enumerable)
-            .toBoolean());
+            .toBoolean(exec));
     if (exec->hadException())
       return false;
   }
@@ -278,7 +278,7 @@ static bool toPropertyDescriptor(ExecState* exec,
                                    configurableSlot)) {
     desc.setConfigurable(
         configurableSlot.getValue(exec, exec->propertyNames().configurable)
-            .toBoolean());
+            .toBoolean(exec));
     if (exec->hadException())
       return false;
   }
@@ -296,7 +296,7 @@ static bool toPropertyDescriptor(ExecState* exec,
   if (description->getPropertySlot(exec, exec->propertyNames().writable,
                                    writableSlot)) {
     desc.setWritable(writableSlot.getValue(exec, exec->propertyNames().writable)
-                         .toBoolean());
+                         .toBoolean(exec));
     if (exec->hadException())
       return false;
   }
