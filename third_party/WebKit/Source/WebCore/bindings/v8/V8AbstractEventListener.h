@@ -32,8 +32,8 @@
 #define V8AbstractEventListener_h
 
 #include "EventListener.h"
+#include "ScopedPersistent.h"
 #include "WorldContextHandle.h"
-
 #include <v8.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
@@ -76,23 +76,20 @@ class V8AbstractEventListener : public EventListener {
   // Returns the listener object, either a function or an object.
   v8::Local<v8::Object> getListenerObject(ScriptExecutionContext* context) {
     prepareListenerObject(context);
-    return v8::Local<v8::Object>::New(m_listener);
+    return v8::Local<v8::Object>::New(m_listener.get());
   }
 
   v8::Local<v8::Object> getExistingListenerObject() {
-    return v8::Local<v8::Object>::New(m_listener);
+    return v8::Local<v8::Object>::New(m_listener.get());
   }
 
   // Provides access to the underlying handle for GC. Returned
   // value is a weak handle and so not guaranteed to stay alive.
   v8::Persistent<v8::Object> existingListenerObjectPersistentHandle() {
-    return m_listener;
+    return m_listener.get();
   }
 
-  bool hasExistingListenerObject() { return !m_listener.IsEmpty(); }
-
-  // Dispose listener object and clear the handle.
-  void disposeListenerObject();
+  bool hasExistingListenerObject() { return !m_listener.get().IsEmpty(); }
 
   const WorldContextHandle& worldContext() const { return m_worldContext; }
 
@@ -112,6 +109,9 @@ class V8AbstractEventListener : public EventListener {
   v8::Local<v8::Object> getReceiverObject(Event*);
 
  private:
+  static void weakEventListenerCallback(v8::Persistent<v8::Value>,
+                                        void* parameter);
+
   // Implementation of EventListener function.
   virtual bool virtualisAttribute() const { return m_isAttribute; }
 
@@ -122,7 +122,7 @@ class V8AbstractEventListener : public EventListener {
 
   virtual bool shouldPreventDefault(v8::Local<v8::Value> returnValue);
 
-  v8::Persistent<v8::Object> m_listener;
+  ScopedPersistent<v8::Object> m_listener;
 
   // Indicates if this is an HTML type listener.
   bool m_isAttribute;
