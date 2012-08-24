@@ -55,6 +55,7 @@ class CSSValue;
 class CSSValueList;
 class CSSWrapShape;
 class Document;
+class Element;
 class MediaQueryExp;
 class MediaQuerySet;
 class StyleKeyframe;
@@ -97,6 +98,8 @@ class CSSParser {
                         const String&,
                         PassRefPtr<CSSRuleSourceData>,
                         StyleSheetContents* contextStyleSheet);
+  static PassRefPtr<StylePropertySet> parseInlineStyleDeclaration(const String&,
+                                                                  Element*);
   PassOwnPtr<MediaQuery> parseMediaQuery(const String&);
 
   void addProperty(CSSPropertyID,
@@ -499,6 +502,9 @@ class CSSParser {
                   const String&,
                   bool important,
                   StyleSheetContents* contextStyleSheet);
+  PassRefPtr<StylePropertySet> parseDeclaration(
+      const String&,
+      StyleSheetContents* contextStyleSheet);
 
   enum SizeParameterType {
     None,
