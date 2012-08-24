@@ -89,7 +89,7 @@ class V8AbstractEventListener : public EventListener {
     return m_listener.get();
   }
 
-  bool hasExistingListenerObject() { return !m_listener.get().IsEmpty(); }
+  bool hasExistingListenerObject() { return !m_listener.isEmpty(); }
 
   const WorldContextHandle& worldContext() const { return m_worldContext; }
 

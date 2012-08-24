@@ -93,17 +93,17 @@ class ScriptValue {
     return m_value.get() == value.m_value.get();
   }
 
-  bool isFunction() const { return m_value.get()->IsFunction(); }
+  bool isFunction() const { return m_value->IsFunction(); }
 
   bool operator!=(const ScriptValue& value) const { return !operator==(value); }
 
-  bool isNull() const { return m_value.get()->IsNull(); }
+  bool isNull() const { return m_value->IsNull(); }
 
-  bool isUndefined() const { return m_value.get()->IsUndefined(); }
+  bool isUndefined() const { return m_value->IsUndefined(); }
 
-  bool isObject() const { return m_value.get()->IsObject(); }
+  bool isObject() const { return m_value->IsObject(); }
 
-  bool hasNoValue() const { return m_value.get().IsEmpty(); }
+  bool hasNoValue() const { return m_value.isEmpty(); }
 
   PassRefPtr<SerializedScriptValue> serialize(ScriptState*);
   PassRefPtr<SerializedScriptValue> serialize(ScriptState*,
