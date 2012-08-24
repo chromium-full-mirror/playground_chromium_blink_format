@@ -38,10 +38,12 @@
 using namespace WebKit;
 
 MockWebRTCPeerConnectionHandler::MockWebRTCPeerConnectionHandler(
-    WebRTCPeerConnectionHandlerClient* client) {}
+    WebRTCPeerConnectionHandlerClient*) {}
 
 bool MockWebRTCPeerConnectionHandler::initialize() {
   return true;
 }
+
+void MockWebRTCPeerConnectionHandler::stop() {}
 
 #endif  // ENABLE(MEDIA_STREAM)

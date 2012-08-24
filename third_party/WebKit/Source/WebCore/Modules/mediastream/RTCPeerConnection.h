@@ -56,6 +56,16 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
       ExceptionCode&);
   ~RTCPeerConnection();
 
+  String readyState() const;
+
+  void close(ExceptionCode&);
+
+  DEFINE_ATTRIBUTE_EVENT_LISTENER(open);
+  DEFINE_ATTRIBUTE_EVENT_LISTENER(statechange);
+
+  // RTCPeerConnectionHandlerClient
+  virtual void didChangeReadyState(ReadyState) OVERRIDE;
+
   // EventTarget
   virtual const AtomicString& interfaceName() const OVERRIDE;
   virtual ScriptExecutionContext* scriptExecutionContext() const OVERRIDE;
@@ -81,6 +91,10 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
   virtual void refEventTarget() { ref(); }
   virtual void derefEventTarget() { deref(); }
   EventTargetData m_eventTargetData;
+
+  void changeReadyState(ReadyState);
+
+  ReadyState m_readyState;
 
   OwnPtr<RTCPeerConnectionHandler> m_peerHandler;
 };
