@@ -270,7 +270,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
                  deviceWidthChanged)
   Q_PROPERTY(int deviceHeight WRITE setDeviceHeight READ deviceHeight NOTIFY
                  deviceHeightChanged)
-  Q_PROPERTY(double devicePixelRatio READ devicePixelRatio WRITE
+  Q_PROPERTY(qreal devicePixelRatio READ devicePixelRatio WRITE
                  setDevicePixelRatio NOTIFY devicePixelRatioChanged)
 
   Q_PROPERTY(QWebNavigationHistory* navigationHistory READ navigationHistory
@@ -346,8 +346,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void setDeviceWidth(int);
   int deviceHeight() const;
   void setDeviceHeight(int);
-  double devicePixelRatio() const;
-  void setDevicePixelRatio(double);
+  qreal devicePixelRatio() const;
+  void setDevicePixelRatio(qreal);
   QList<QUrl> userScripts() const;
   void setUserScripts(const QList<QUrl>& userScripts);
   QUrl remoteInspectorUrl() const;
