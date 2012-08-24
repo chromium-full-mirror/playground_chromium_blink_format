@@ -83,7 +83,7 @@ class RenderInline : public RenderBoxModelObject {
 
   virtual void updateDragState(bool dragOn);
 
-  LayoutSize relativePositionedInlineOffset(const RenderBox* child) const;
+  LayoutSize offsetForInFlowPositionedInline(const RenderBox* child) const;
 
   virtual void addFocusRingRects(Vector<IntRect>&, const LayoutPoint&);
   void paintOutline(GraphicsContext*, const LayoutPoint&);
@@ -152,7 +152,7 @@ class RenderInline : public RenderBoxModelObject {
                            HitTestAction) OVERRIDE;
 
   virtual bool requiresLayer() const {
-    return isRelPositioned() || isTransparent() || hasMask() || hasFilter();
+    return isInFlowPositioned() || isTransparent() || hasMask() || hasFilter();
   }
 
   virtual LayoutUnit offsetLeft() const;

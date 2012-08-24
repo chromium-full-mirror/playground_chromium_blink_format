@@ -654,7 +654,7 @@ void RenderObject::markContainingBlocksForLayout(bool scheduleRelayout,
     RenderObject* container = object->container();
     if (!container && !object->isRenderView())
       return;
-    if (!last->isText() && last->style()->isOutOfFlowPositioned()) {
+    if (!last->isText() && last->style()->hasOutOfFlowPosition()) {
       bool willSkipRelativelyPositionedInlines =
           !object->isRenderBlock() || object->isAnonymousBlock() ||
           object->isRenderFlowThreadContainer();
@@ -711,7 +711,7 @@ void RenderObject::setPreferredLogicalWidthsDirty(bool shouldBeDirty,
   m_bitfields.setPreferredLogicalWidthsDirty(shouldBeDirty);
   if (shouldBeDirty && !alreadyDirty &&
       markParents == MarkContainingBlockChain &&
-      (isText() || !style()->isOutOfFlowPositioned()))
+      (isText() || !style()->hasOutOfFlowPosition()))
     invalidateContainerPreferredLogicalWidths();
 }
 
@@ -730,7 +730,7 @@ void RenderObject::invalidateContainerPreferredLogicalWidths() {
       break;
 
     o->m_bitfields.setPreferredLogicalWidthsDirty(true);
-    if (o->style()->isOutOfFlowPositioned())
+    if (o->style()->hasOutOfFlowPosition())
       // A positioned object has no effect on the min/max width of its
       // containing block ever.
       // We can optimize this case and not go up any further.
@@ -791,7 +791,7 @@ RenderBlock* RenderObject::containingBlock() const {
       if (o->hasTransform() && o->isRenderBlock())
         break;
 
-      if (o->style()->position() == RelativePosition && o->isInline() &&
+      if (o->style()->hasInFlowPosition() && o->isInline() &&
           !o->isReplaced()) {
         o = o->containingBlock();
         break;

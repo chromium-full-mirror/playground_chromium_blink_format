@@ -362,8 +362,7 @@ void RenderBlock::styleWillChange(StyleDifference diff,
     }
 
     if (containsFloats() && !isFloating() && !isOutOfFlowPositioned() &&
-        (newStyle->position() == AbsolutePosition ||
-         newStyle->position() == FixedPosition))
+        newStyle->hasOutOfFlowPosition())
       markAllDescendantsWithFloatsForLayout();
   }
 
@@ -3722,7 +3721,7 @@ bool RenderBlock::isSelectionRoot() const {
   if (isTable())
     return false;
 
-  if (isBody() || isRoot() || hasOverflowClip() || isRelPositioned() ||
+  if (isBody() || isRoot() || hasOverflowClip() || isInFlowPositioned() ||
       isFloatingOrOutOfFlowPositioned() || isTableCell() ||
       isInlineBlockOrInlineTable() || hasTransform() || hasReflection() ||
       hasMask() || isWritingModeRoot())
@@ -4029,11 +4028,11 @@ GapRects RenderBlock::blockSelectionGaps(
       continue;  // We must be a normal flow object in order to even be
                  // considered.
 
-    if (curr->isRelPositioned() && curr->hasLayer()) {
+    if (curr->isInFlowPositioned() && curr->hasLayer()) {
       // If the relposition offset is anything other than 0, then treat this
       // just like an absolute positioned element.
       // Just disregard it completely.
-      LayoutSize relOffset = curr->layer()->relativePositionOffset();
+      LayoutSize relOffset = curr->layer()->offsetForInFlowPosition();
       if (relOffset.width() || relOffset.height())
         continue;
     }
@@ -5877,8 +5876,9 @@ static VisiblePosition positionForPointRespectingEditingBoundaries(
     RenderBox* child,
     const LayoutPoint& pointInParentCoordinates) {
   LayoutPoint childLocation = child->location();
-  if (child->isRelPositioned())
-    childLocation += child->relativePositionOffset();
+  if (child->isInFlowPositioned())
+    childLocation += child->offsetForInFlowPosition();
+
   // FIXME: This is wrong if the child's writing-mode is different from the
   // parent's.
   LayoutPoint pointInChildCoordinates(

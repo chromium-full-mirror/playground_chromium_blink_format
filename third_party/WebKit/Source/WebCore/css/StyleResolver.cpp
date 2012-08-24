@@ -2336,7 +2336,7 @@ static bool doesNotInheritTextDecoration(RenderStyle* style, Element* e) {
   return style->display() == TABLE || style->display() == INLINE_TABLE ||
          style->display() == RUN_IN || style->display() == INLINE_BLOCK ||
          style->display() == INLINE_BOX || isAtShadowBoundary(e) ||
-         style->isFloating() || style->isOutOfFlowPositioned();
+         style->isFloating() || style->hasOutOfFlowPosition();
 }
 
 static bool isDisplayFlexibleBox(EDisplay display) {
@@ -2417,8 +2417,7 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
 
     // Absolute/fixed positioned elements, floating elements and the document
     // element need block-like outside display.
-    if (style->position() == AbsolutePosition ||
-        style->position() == FixedPosition || style->isFloating() ||
+    if (style->hasOutOfFlowPosition() || style->isFloating() ||
         (e && e->document()->documentElement() == e))
       style->setDisplay(equivalentBlockDisplay(
           style->display(), style->isFloating(), m_checker.strictParsing()));

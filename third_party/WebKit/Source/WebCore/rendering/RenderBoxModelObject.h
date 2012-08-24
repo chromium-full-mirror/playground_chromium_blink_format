@@ -67,6 +67,8 @@ class RenderBoxModelObject : public RenderObject {
                : relativePositionOffset().transposedSize();
   }
 
+  LayoutSize offsetForInFlowPosition() const;
+
   // IE extensions. Used to calculate offsetWidth/Height.  Overridden by inlines
   // (RenderFlow)
   // to return the remaining width on a given line (and the height of a single
@@ -81,14 +83,16 @@ class RenderBoxModelObject : public RenderObject {
   int pixelSnappedOffsetWidth() const;
   int pixelSnappedOffsetHeight() const;
 
-  virtual void styleWillChange(StyleDifference, const RenderStyle* newStyle);
-  virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
+  virtual void styleWillChange(StyleDifference,
+                               const RenderStyle* newStyle) OVERRIDE;
+  virtual void styleDidChange(StyleDifference,
+                              const RenderStyle* oldStyle) OVERRIDE;
   virtual void updateBoxModelInfoFromStyle();
 
   bool hasSelfPaintingLayer() const;
   RenderLayer* layer() const { return m_layer; }
   virtual bool requiresLayer() const {
-    return isRoot() || isOutOfFlowPositioned() || isRelPositioned() ||
+    return isRoot() || isOutOfFlowPositioned() || isInFlowPositioned() ||
            isTransparent() || hasTransform() || hasHiddenBackface() ||
            hasMask() || hasReflection() || hasFilter() ||
            style()->specifiesColumns();

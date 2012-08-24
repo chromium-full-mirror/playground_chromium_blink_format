@@ -428,7 +428,9 @@ class RenderLayer : public ScrollableArea {
   void updateBlendMode();
 #endif
 
-  const LayoutSize& relativePositionOffset() const { return m_relativeOffset; }
+  const LayoutSize& offsetForInFlowPosition() const {
+    return m_offsetForInFlowPosition;
+  }
 
   void clearClipRectsIncludingDescendants(
       ClipRectsType typeToClear = AllClipRectTypes);
@@ -1181,7 +1183,7 @@ class RenderLayer : public ScrollableArea {
   LayoutRect m_outlineBox;
 
   // Our current relative position offset.
-  LayoutSize m_relativeOffset;
+  LayoutSize m_offsetForInFlowPosition;
 
   // Our (x,y) coordinates are in our parent layer's coordinate space.
   LayoutPoint m_topLeft;
