@@ -34,6 +34,10 @@
 #include <wtf/OwnPtr.h>
 #include <wtf/ListHashSet.h>
 
+#if ENABLE(CSS_EXCLUSIONS)
+#include "WrapShapeInfo.h"
+#endif
+
 namespace WebCore {
 
 class BidiContext;
@@ -622,6 +626,15 @@ class RenderBlock : public RenderBox {
                            const RenderObject* = 0) const;
 #endif
 
+#if ENABLE(CSS_EXCLUSIONS)
+  WrapShapeInfo* wrapShapeInfo() const {
+    return style()->wrapShapeInside() &&
+                   WrapShapeInfo::isWrapShapeInfoEnabledForRenderBlock(this)
+               ? WrapShapeInfo::wrapShapeInfoForRenderBlock(this)
+               : 0;
+  }
+#endif
+
  protected:
   virtual void willBeDestroyed();
 
@@ -751,6 +764,10 @@ class RenderBlock : public RenderBox {
       bool& hasSpecifiedPageLogicalHeight);
 
  private:
+#if ENABLE(CSS_EXCLUSIONS)
+  void updateWrapShapeInfoAfterStyleChange(const WrapShape*,
+                                           const WrapShape* oldWrapShape);
+#endif
   virtual RenderObjectChildList* virtualChildren() { return children(); }
   virtual const RenderObjectChildList* virtualChildren() const {
     return children();
