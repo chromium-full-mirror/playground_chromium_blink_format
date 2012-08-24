@@ -65,13 +65,13 @@ PassRefPtr<GraphicsContext3D> GraphicsContext3D::create(
     return 0;
 
   RefPtr<GraphicsContext3D> context =
-      adoptRef(new GraphicsContext3D(attributes, hostWindow, false));
+      adoptRef(new GraphicsContext3D(attributes, hostWindow, renderStyle));
   return context.release();
 }
 
 GraphicsContext3D::GraphicsContext3D(GraphicsContext3D::Attributes attributes,
                                      HostWindow*,
-                                     bool)
+                                     GraphicsContext3D::RenderStyle)
     : m_currentWidth(0),
       m_currentHeight(0),
       m_attrs(attributes),

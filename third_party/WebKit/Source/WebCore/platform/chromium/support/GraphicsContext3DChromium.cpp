@@ -45,7 +45,7 @@ namespace WebCore {
 
 GraphicsContext3D::GraphicsContext3D(GraphicsContext3D::Attributes,
                                      HostWindow*,
-                                     bool) {}
+                                     GraphicsContext3D::RenderStyle) {}
 
 GraphicsContext3D::~GraphicsContext3D() {
   m_private->setContextLostCallback(nullptr);

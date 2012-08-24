@@ -457,7 +457,11 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
     bool preferDiscreteGPU;
   };
 
-  enum RenderStyle { RenderOffscreen, RenderDirectlyToHostWindow };
+  enum RenderStyle {
+    RenderOffscreen,
+    RenderDirectlyToHostWindow,
+    RenderToCurrentGLContext
+  };
 
   class ContextLostCallback {
    public:
@@ -477,6 +481,7 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
   static PassRefPtr<GraphicsContext3D> create(Attributes,
                                               HostWindow*,
                                               RenderStyle = RenderOffscreen);
+  static PassRefPtr<GraphicsContext3D> createForCurrentGLContext();
   ~GraphicsContext3D();
 
 #if PLATFORM(MAC)
@@ -1023,9 +1028,7 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
   static unsigned getChannelBitsByFormat(GC3Denum);
 
  private:
-  GraphicsContext3D(Attributes attrs,
-                    HostWindow* hostWindow,
-                    bool renderDirectlyToHostWindow);
+  GraphicsContext3D(Attributes, HostWindow*, RenderStyle = RenderOffscreen);
 
   // Each platform must provide an implementation of this method.
   //
@@ -1149,6 +1152,7 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
   friend class Extensions3DOpenGLCommon;
 
   Attributes m_attrs;
+  RenderStyle m_renderStyle;
   Vector<Vector<float>> m_vertexArray;
 
   GC3Duint m_texture;
