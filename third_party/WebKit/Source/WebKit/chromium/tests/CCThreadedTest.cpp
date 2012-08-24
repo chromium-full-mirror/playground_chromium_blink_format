@@ -224,8 +224,8 @@ class MockLayerTreeHostClient : public MockCCLayerTreeHostClient {
 
   virtual void didBeginFrame() OVERRIDE {}
 
-  virtual void updateAnimations(double monotonicTime) OVERRIDE {
-    m_testHooks->updateAnimations(monotonicTime);
+  virtual void animate(double monotonicTime) OVERRIDE {
+    m_testHooks->animate(monotonicTime);
   }
 
   virtual void layout() OVERRIDE { m_testHooks->layout(); }

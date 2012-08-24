@@ -798,15 +798,15 @@ void WebViewImpl::transferActiveWheelFlingAnimation(
 }
 
 void WebViewImpl::renderingStats(WebRenderingStats& stats) const {
-  if (!m_layerTreeView.isNull())
-    m_layerTreeView.renderingStats(stats);
+  if (m_layerTreeView)
+    m_layerTreeView->renderingStats(stats);
 }
 
 void WebViewImpl::startPageScaleAnimation(const IntPoint& targetPosition,
                                           bool useAnchor,
                                           float newScale,
                                           double durationInSeconds) {
-  if (m_layerTreeView.isNull())
+  if (!m_layerTreeView)
     return;
 
   IntPoint clampedPoint = targetPosition;
@@ -818,8 +818,8 @@ void WebViewImpl::startPageScaleAnimation(const IntPoint& targetPosition,
     return;
   }
 
-  m_layerTreeView.startPageScaleAnimation(targetPosition, useAnchor, newScale,
-                                          durationInSeconds);
+  m_layerTreeView->startPageScaleAnimation(targetPosition, useAnchor, newScale,
+                                           durationInSeconds);
 }
 #endif
 
@@ -1695,8 +1695,8 @@ void WebViewImpl::updateBatteryStatus(const WebBatteryStatus& status) {
 
 void WebViewImpl::setCompositorSurfaceReady() {
   m_compositorSurfaceReady = true;
-  if (!m_layerTreeView.isNull())
-    m_layerTreeView.setSurfaceReady();
+  if (m_layerTreeView)
+    m_layerTreeView->setSurfaceReady();
 }
 
 void WebViewImpl::animate(double) {
@@ -1707,7 +1707,7 @@ void WebViewImpl::animate(double) {
   // In composited mode, we always go through the compositor so it can apply
   // appropriate flow-control mechanisms.
   if (isAcceleratedCompositingActive())
-    m_layerTreeView.updateAnimations(monotonicFrameBeginTime);
+    m_layerTreeView->updateAnimations(monotonicFrameBeginTime);
   else
 #endif
     updateAnimations(monotonicFrameBeginTime);
@@ -1757,7 +1757,7 @@ void WebViewImpl::layout() {
 #if USE(ACCELERATED_COMPOSITING)
 void WebViewImpl::doPixelReadbackToCanvas(WebCanvas* canvas,
                                           const IntRect& rect) {
-  ASSERT(!m_layerTreeView.isNull());
+  ASSERT(m_layerTreeView);
 
   PlatformContextSkia context(canvas);
 
@@ -1773,7 +1773,7 @@ void WebViewImpl::doPixelReadbackToCanvas(WebCanvas* canvas,
   RefPtr<Uint8ClampedArray> pixelArray(
       Uint8ClampedArray::createUninitialized(rect.width() * rect.height() * 4));
   if (imageBuffer && pixelArray) {
-    m_layerTreeView.compositeAndReadback(pixelArray->data(), invertRect);
+    m_layerTreeView->compositeAndReadback(pixelArray->data(), invertRect);
     imageBuffer->putByteArray(Premultiplied, pixelArray.get(), rect.size(),
                               IntRect(IntPoint(), rect.size()), IntPoint());
     gc.save();
@@ -1808,7 +1808,7 @@ void WebViewImpl::paint(WebCanvas* canvas,
       // Clip rect to the confines of the rootLayerTexture.
       IntRect resizeRect(rect);
       resizeRect.intersect(
-          IntRect(IntPoint(0, 0), m_layerTreeView.deviceViewportSize()));
+          IntRect(IntPoint(0, 0), m_layerTreeView->deviceViewportSize()));
       doPixelReadbackToCanvas(canvas, resizeRect);
     }
 #endif
@@ -1853,7 +1853,7 @@ void WebViewImpl::themeChanged() {
 void WebViewImpl::composite(bool) {
 #if USE(ACCELERATED_COMPOSITING)
   if (WebCompositor::threadingEnabled())
-    m_layerTreeView.setNeedsRedraw();
+    m_layerTreeView->setNeedsRedraw();
   else {
     ASSERT(isAcceleratedCompositingActive());
     if (!page())
@@ -1862,30 +1862,30 @@ void WebViewImpl::composite(bool) {
     if (m_pageOverlays)
       m_pageOverlays->update();
 
-    m_layerTreeView.composite();
+    m_layerTreeView->composite();
   }
 #endif
 }
 
 void WebViewImpl::setNeedsRedraw() {
 #if USE(ACCELERATED_COMPOSITING)
-  if (!m_layerTreeView.isNull() && isAcceleratedCompositingActive())
-    m_layerTreeView.setNeedsRedraw();
+  if (m_layerTreeView && isAcceleratedCompositingActive())
+    m_layerTreeView->setNeedsRedraw();
 #endif
 }
 
 bool WebViewImpl::isInputThrottled() const {
 #if USE(ACCELERATED_COMPOSITING)
-  if (!m_layerTreeView.isNull() && isAcceleratedCompositingActive())
-    return m_layerTreeView.commitRequested();
+  if (m_layerTreeView && isAcceleratedCompositingActive())
+    return m_layerTreeView->commitRequested();
 #endif
   return false;
 }
 
 void WebViewImpl::loseCompositorContext(int numTimes) {
 #if USE(ACCELERATED_COMPOSITING)
-  if (!m_layerTreeView.isNull())
-    m_layerTreeView.loseCompositorContext(numTimes);
+  if (m_layerTreeView)
+    m_layerTreeView->loseCompositorContext(numTimes);
 #endif
 }
 
@@ -2793,10 +2793,10 @@ void WebViewImpl::setDeviceScaleFactor(float scaleFactor) {
 
   page()->setDeviceScaleFactor(scaleFactor);
 
-  if (!m_layerTreeView.isNull() &&
+  if (m_layerTreeView &&
       m_webSettings->applyDefaultDeviceScaleFactorInCompositor()) {
     m_deviceScaleInCompositor = page()->deviceScaleFactor();
-    m_layerTreeView.setDeviceScaleFactor(m_deviceScaleInCompositor);
+    m_layerTreeView->setDeviceScaleFactor(m_deviceScaleInCompositor);
   }
   if (m_deviceScaleInCompositor != 1) {
     // Don't allow page scaling when compositor scaling is being used,
@@ -2899,8 +2899,8 @@ bool WebViewImpl::computePageScaleFactorLimits() {
 
   float clampedScale = clampPageScaleFactorToLimits(pageScaleFactor());
 #if USE(ACCELERATED_COMPOSITING)
-  if (!m_layerTreeView.isNull())
-    m_layerTreeView.setPageScaleFactorAndLimits(
+  if (m_layerTreeView)
+    m_layerTreeView->setPageScaleFactorAndLimits(
         clampedScale, m_minimumPageScaleFactor, m_maximumPageScaleFactor);
 #endif
   if (clampedScale != pageScaleFactor()) {
@@ -3351,8 +3351,8 @@ void WebViewImpl::setIsTransparent(bool isTransparent) {
   if (m_nonCompositedContentHost)
     m_nonCompositedContentHost->setOpaque(!isTransparent);
 
-  if (!m_layerTreeView.isNull())
-    m_layerTreeView.setHasTransparentBackground(isTransparent);
+  if (m_layerTreeView)
+    m_layerTreeView->setHasTransparentBackground(isTransparent);
 }
 
 bool WebViewImpl::isTransparent() const {
@@ -3666,8 +3666,12 @@ void WebViewImpl::setRootGraphicsLayer(GraphicsLayer* layer) {
     m_nonCompositedContentHost->setScrollLayer(scrollLayer);
   }
 
-  if (!m_layerTreeView.isNull())
-    m_layerTreeView.setRootLayer(m_rootLayer);
+  if (m_layerTreeView) {
+    if (m_rootLayer)
+      m_layerTreeView->setRootLayer(*m_rootLayer);
+    else
+      m_layerTreeView->clearRootLayer();
+  }
 
   IntRect damagedRect(0, 0, m_size.width, m_size.height);
   if (!m_isAcceleratedCompositingActive)
@@ -3675,7 +3679,7 @@ void WebViewImpl::setRootGraphicsLayer(GraphicsLayer* layer) {
 }
 
 void WebViewImpl::scheduleCompositingLayerSync() {
-  m_layerTreeView.setNeedsRedraw();
+  m_layerTreeView->setNeedsRedraw();
 }
 
 void WebViewImpl::scrollRootLayerRect(const IntSize&, const IntRect&) {
@@ -3683,7 +3687,7 @@ void WebViewImpl::scrollRootLayerRect(const IntSize&, const IntRect&) {
 }
 
 void WebViewImpl::invalidateRootLayerRect(const IntRect& rect) {
-  ASSERT(!m_layerTreeView.isNull());
+  ASSERT(m_layerTreeView);
 
   if (!page())
     return;
@@ -3703,7 +3707,7 @@ void WebViewImpl::setBackgroundColor(const WebCore::Color& color) {
       color.isValid() ? color : WebCore::Color::white;
   WebColor webDocumentBackgroundColor = documentBackgroundColor.rgb();
   m_nonCompositedContentHost->setBackgroundColor(documentBackgroundColor);
-  m_layerTreeView.setBackgroundColor(webDocumentBackgroundColor);
+  m_layerTreeView->setBackgroundColor(webDocumentBackgroundColor);
 }
 
 WebCore::GraphicsLayer* WebViewImpl::rootGraphicsLayer() {
@@ -3714,8 +3718,8 @@ WebCore::GraphicsLayer* WebViewImpl::rootGraphicsLayer() {
 void WebViewImpl::scheduleAnimation() {
   if (isAcceleratedCompositingActive()) {
     if (WebCompositor::threadingEnabled()) {
-      ASSERT(!m_layerTreeView.isNull());
-      m_layerTreeView.setNeedsAnimate();
+      ASSERT(m_layerTreeView);
+      m_layerTreeView->setNeedsAnimate();
     } else
       m_client->scheduleAnimation();
   } else
@@ -3756,14 +3760,14 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
     // We need to finish all GL rendering before sending
     // didDeactivateCompositor() to prevent
     // flickering when compositing turns off.
-    if (!m_layerTreeView.isNull())
-      m_layerTreeView.finishAllRendering();
+    if (m_layerTreeView)
+      m_layerTreeView->finishAllRendering();
     m_client->didDeactivateCompositor();
-  } else if (!m_layerTreeView.isNull()) {
+  } else if (m_layerTreeView) {
     m_isAcceleratedCompositingActive = true;
     updateLayerTreeViewport();
 
-    m_client->didActivateCompositor(m_layerTreeView.compositorIdentifier());
+    m_client->didActivateCompositor(m_layerTreeView->compositorIdentifier());
   } else {
     TRACE_EVENT0("webkit",
                  "WebViewImpl::setIsAcceleratedCompositingActive(true)");
@@ -3787,8 +3791,9 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
         page()->settings()->showDebugBorders());
     m_nonCompositedContentHost->setOpaque(!isTransparent());
 
-    m_layerTreeView.initialize(this, *m_rootLayer, layerTreeViewSettings);
-    if (!m_layerTreeView.isNull()) {
+    m_layerTreeView = adoptPtr(
+        WebLayerTreeView::create(this, *m_rootLayer, layerTreeViewSettings));
+    if (m_layerTreeView) {
       if (m_webSettings->applyDefaultDeviceScaleFactorInCompositor() &&
           page()->deviceScaleFactor() != 1) {
         ASSERT(page()->deviceScaleFactor());
@@ -3798,15 +3803,15 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
       }
 
       bool visible = page()->visibilityState() == PageVisibilityStateVisible;
-      m_layerTreeView.setVisible(visible);
-      m_layerTreeView.setPageScaleFactorAndLimits(pageScaleFactor(),
-                                                  m_minimumPageScaleFactor,
-                                                  m_maximumPageScaleFactor);
+      m_layerTreeView->setVisible(visible);
+      m_layerTreeView->setPageScaleFactorAndLimits(pageScaleFactor(),
+                                                   m_minimumPageScaleFactor,
+                                                   m_maximumPageScaleFactor);
       if (m_compositorSurfaceReady)
-        m_layerTreeView.setSurfaceReady();
-      m_layerTreeView.setHasTransparentBackground(isTransparent());
+        m_layerTreeView->setSurfaceReady();
+      m_layerTreeView->setHasTransparentBackground(isTransparent());
       updateLayerTreeViewport();
-      m_client->didActivateCompositor(m_layerTreeView.compositorIdentifier());
+      m_client->didActivateCompositor(m_layerTreeView->compositorIdentifier());
       m_isAcceleratedCompositingActive = true;
       m_compositorCreationFailed = false;
       if (m_pageOverlays)
@@ -3823,7 +3828,7 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
         int fontHeight;
         SkBitmap bitmap = WebCore::CompositorHUDFontAtlas::generateFontAtlas(
             asciiToRectTable, fontHeight);
-        m_layerTreeView.setFontAtlas(bitmap, asciiToRectTable, fontHeight);
+        m_layerTreeView->setFontAtlas(bitmap, asciiToRectTable, fontHeight);
       }
     } else {
       m_nonCompositedContentHost.clear();
@@ -3962,7 +3967,7 @@ void WebViewImpl::scheduleComposite() {
 }
 
 void WebViewImpl::updateLayerTreeViewport() {
-  if (!page() || !m_nonCompositedContentHost || m_layerTreeView.isNull())
+  if (!page() || !m_nonCompositedContentHost || !m_layerTreeView)
     return;
 
   FrameView* view = page()->mainFrame()->view();
@@ -3979,8 +3984,8 @@ void WebViewImpl::updateLayerTreeViewport() {
   IntSize layoutViewportSize = size();
   IntSize deviceViewportSize = size();
   deviceViewportSize.scale(deviceScale);
-  m_layerTreeView.setViewportSize(layoutViewportSize, deviceViewportSize);
-  m_layerTreeView.setPageScaleFactorAndLimits(
+  m_layerTreeView->setViewportSize(layoutViewportSize, deviceViewportSize);
+  m_layerTreeView->setPageScaleFactorAndLimits(
       pageScaleFactor(), m_minimumPageScaleFactor, m_maximumPageScaleFactor);
 }
 
@@ -4045,9 +4050,9 @@ void WebViewImpl::setVisibilityState(WebPageVisibilityState visibilityState,
 #endif
 
 #if USE(ACCELERATED_COMPOSITING)
-  if (!m_layerTreeView.isNull()) {
+  if (m_layerTreeView) {
     bool visible = visibilityState == WebPageVisibilityStateVisible;
-    m_layerTreeView.setVisible(visible);
+    m_layerTreeView->setVisible(visible);
   }
 #endif
 }

@@ -63,7 +63,7 @@ class TestHooks : public WebKit::WebAnimationDelegate {
   virtual void willAnimateLayers(WebCore::CCLayerTreeHostImpl*,
                                  double monotonicTime) {}
   virtual void applyScrollAndScale(const WebCore::IntSize&, float) {}
-  virtual void updateAnimations(double monotonicTime) {}
+  virtual void animate(double monotonicTime) {}
   virtual void layout() {}
   virtual void didRecreateOutputSurface(bool succeeded) {}
   virtual void didAddAnimation() {}

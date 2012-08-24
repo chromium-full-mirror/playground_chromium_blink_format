@@ -443,7 +443,7 @@ class CCLayerTreeHostTestSetNeedsAnimateInsideAnimationCallback
 
   virtual void beginTest() OVERRIDE { postSetNeedsAnimateToMainThread(); }
 
-  virtual void updateAnimations(double) OVERRIDE {
+  virtual void animate(double) OVERRIDE {
     if (!m_numAnimates) {
       m_layerTreeHost->setNeedsAnimate();
       m_numAnimates++;
@@ -2338,10 +2338,12 @@ class EvictionTestLayerImpl : public CCLayerImpl {
     return adoptPtr(new EvictionTestLayerImpl(id));
   }
   virtual ~EvictionTestLayerImpl() {}
+
   virtual void appendQuads(CCQuadSink&, bool& hadMissingTiles) OVERRIDE {
     ASSERT_TRUE(m_hasTexture);
     ASSERT_NE(0u, layerTreeHostImpl()->resourceProvider()->numResources());
   }
+
   void setHasTexture(bool hasTexture) { m_hasTexture = hasTexture; }
 
  private:
