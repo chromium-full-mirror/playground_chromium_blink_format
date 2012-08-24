@@ -1048,6 +1048,9 @@ void CCLayerTreeHostImpl::scrollBy(const IntPoint& viewportPoint,
     return;
 
   FloatSize pendingDelta(scrollDelta);
+
+  pendingDelta.scale(m_deviceScaleFactor);
+
   for (CCLayerImpl* layerImpl = m_currentlyScrollingLayerImpl; layerImpl;
        layerImpl = layerImpl->parent()) {
     if (!layerImpl->scrollable())
