@@ -152,6 +152,7 @@ InspectorProfilerAgent::InspectorProfilerAgent(
       m_frontend(0),
       m_enabled(false),
       m_recordingUserInitiatedProfile(false),
+      m_headersRequested(false),
       m_currentUserInitiatedProfileNumber(-1),
       m_nextUserInitiatedProfileNumber(1),
       m_nextUserInitiatedHeapSnapshotNumber(1) {
@@ -167,7 +168,7 @@ void InspectorProfilerAgent::addProfile(PassRefPtr<ScriptProfile> prpProfile,
                                         const String& sourceURL) {
   RefPtr<ScriptProfile> profile = prpProfile;
   m_profiles.add(profile->uid(), profile);
-  if (m_frontend)
+  if (m_frontend && m_headersRequested)
     m_frontend->addProfileHeader(createProfileHeader(*profile));
   addProfileFinishedMessageToConsole(profile, lineNumber, sourceURL);
 }
@@ -255,6 +256,7 @@ void InspectorProfilerAgent::disable() {
   if (!m_enabled)
     return;
   m_enabled = false;
+  m_headersRequested = false;
   PageScriptDebugServer::shared().recompileAllJSFunctionsSoon();
 }
 
@@ -278,6 +280,7 @@ String InspectorProfilerAgent::getCurrentUserInitiatedProfileName(
 void InspectorProfilerAgent::getProfileHeaders(
     ErrorString*,
     RefPtr<TypeBuilder::Array<TypeBuilder::Profiler::ProfileHeader>>& headers) {
+  m_headersRequested = true;
   headers = TypeBuilder::Array<TypeBuilder::Profiler::ProfileHeader>::create();
 
   ProfilesMap::iterator profilesEnd = m_profiles.end();
@@ -364,7 +367,8 @@ void InspectorProfilerAgent::resetState() {
 }
 
 void InspectorProfilerAgent::resetFrontendProfiles() {
-  if (m_frontend && enabled() && m_profiles.begin() == m_profiles.end() &&
+  if (m_headersRequested && m_frontend &&
+      m_profiles.begin() == m_profiles.end() &&
       m_snapshots.begin() == m_snapshots.end())
     m_frontend->resetProfiles();
 }
