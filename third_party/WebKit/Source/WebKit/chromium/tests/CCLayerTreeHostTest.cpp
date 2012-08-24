@@ -64,7 +64,7 @@ class CCLayerTreeHostTestShortlived1 : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestShortlived1() {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     // Kill the layerTreeHost immediately.
     m_layerTreeHost->setRootLayer(0);
     m_layerTreeHost.clear();
@@ -72,7 +72,7 @@ class CCLayerTreeHostTestShortlived1 : public CCLayerTreeHostTest {
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 };
 
 // Shortlived layerTreeHosts shouldn't die with a commit in flight.
@@ -80,7 +80,7 @@ class CCLayerTreeHostTestShortlived2 : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestShortlived2() {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     postSetNeedsCommitToMainThread();
 
     // Kill the layerTreeHost immediately.
@@ -90,7 +90,7 @@ class CCLayerTreeHostTestShortlived2 : public CCLayerTreeHostTest {
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 };
 
 SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestShortlived2)
@@ -100,7 +100,7 @@ class CCLayerTreeHostTestShortlived3 : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestShortlived3() {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     postSetNeedsRedrawToMainThread();
 
     // Kill the layerTreeHost immediately.
@@ -110,7 +110,7 @@ class CCLayerTreeHostTestShortlived3 : public CCLayerTreeHostTest {
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 };
 
 SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestShortlived3)
@@ -122,22 +122,22 @@ class CCLayerTreeHostTestCommitingWithContinuousRedraw
   CCLayerTreeHostTestCommitingWithContinuousRedraw()
       : m_numCompleteCommits(0), m_numDraws(0) {}
 
-  virtual void beginTest() { postSetNeedsCommitToMainThread(); }
+  virtual void beginTest() OVERRIDE { postSetNeedsCommitToMainThread(); }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) {
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) OVERRIDE {
     m_numCompleteCommits++;
     if (m_numCompleteCommits == 2)
       endTest();
   }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl*) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl*) OVERRIDE {
     if (m_numDraws == 1)
       postSetNeedsCommitToMainThread();
     m_numDraws++;
     postSetNeedsRedrawToMainThread();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   int m_numCompleteCommits;
@@ -154,22 +154,22 @@ class CCLayerTreeHostTestSetNeedsCommit1 : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetNeedsCommit1() : m_numCommits(0), m_numDraws(0) {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     postSetNeedsCommitToMainThread();
     postSetNeedsCommitToMainThread();
   }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     m_numDraws++;
     if (!impl->sourceFrameNumber())
       endTest();
   }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) {
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) OVERRIDE {
     m_numCommits++;
   }
 
-  virtual void afterTest() {
+  virtual void afterTest() OVERRIDE {
     EXPECT_GE(1, m_numCommits);
     EXPECT_GE(1, m_numDraws);
   }
@@ -189,20 +189,20 @@ class CCLayerTreeHostTestSetNeedsCommit2 : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetNeedsCommit2() : m_numCommits(0), m_numDraws(0) {}
 
-  virtual void beginTest() { postSetNeedsCommitToMainThread(); }
+  virtual void beginTest() OVERRIDE { postSetNeedsCommitToMainThread(); }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     if (!impl->sourceFrameNumber())
       postSetNeedsCommitToMainThread();
     else if (impl->sourceFrameNumber() == 1)
       endTest();
   }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) {
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) OVERRIDE {
     m_numCommits++;
   }
 
-  virtual void afterTest() {
+  virtual void afterTest() OVERRIDE {
     EXPECT_EQ(2, m_numCommits);
     EXPECT_GE(2, m_numDraws);
   }
@@ -228,9 +228,9 @@ class CCLayerTreeHostTestSetNeedsRedraw : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetNeedsRedraw() : m_numCommits(0), m_numDraws(0) {}
 
-  virtual void beginTest() { postSetNeedsCommitToMainThread(); }
+  virtual void beginTest() OVERRIDE { postSetNeedsCommitToMainThread(); }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     EXPECT_EQ(0, impl->sourceFrameNumber());
     if (!m_numDraws)
       postSetNeedsRedrawToMainThread();  // Redraw again to verify that the
@@ -240,12 +240,12 @@ class CCLayerTreeHostTestSetNeedsRedraw : public CCLayerTreeHostTest {
     m_numDraws++;
   }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) {
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) OVERRIDE {
     EXPECT_EQ(0, m_numDraws);
     m_numCommits++;
   }
 
-  virtual void afterTest() {
+  virtual void afterTest() OVERRIDE {
     EXPECT_GE(2, m_numDraws);
     EXPECT_EQ(1, m_numCommits);
   }
@@ -264,22 +264,22 @@ class CCLayerTreeHostTestCanDrawBlocksDrawing : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestCanDrawBlocksDrawing() : m_numCommits(0) {}
 
-  virtual void beginTest() { postSetNeedsCommitToMainThread(); }
+  virtual void beginTest() OVERRIDE { postSetNeedsCommitToMainThread(); }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     // Only the initial draw should bring us here.
     EXPECT_TRUE(impl->canDraw());
     EXPECT_EQ(0, impl->sourceFrameNumber());
   }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     if (m_numCommits >= 1) {
       // After the first commit, we should not be able to draw.
       EXPECT_FALSE(impl->canDraw());
     }
   }
 
-  virtual void didCommit() {
+  virtual void didCommit() OVERRIDE {
     m_numCommits++;
     if (m_numCommits == 1) {
       // Make the viewport empty so the host says it can't draw.
@@ -295,7 +295,7 @@ class CCLayerTreeHostTestCanDrawBlocksDrawing : public CCLayerTreeHostTest {
       endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   int m_numCommits;
@@ -308,23 +308,23 @@ class CCLayerTreeHostTestWriteLayersRedraw : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestWriteLayersRedraw() : m_numCommits(0), m_numDraws(0) {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     postAcquireLayerTextures();
     postSetNeedsRedrawToMainThread();  // should be inhibited without blocking
     postSetNeedsCommitToMainThread();
   }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     m_numDraws++;
     EXPECT_EQ(m_numDraws, m_numCommits);
   }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) {
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) OVERRIDE {
     m_numCommits++;
     endTest();
   }
 
-  virtual void afterTest() { EXPECT_EQ(1, m_numCommits); }
+  virtual void afterTest() OVERRIDE { EXPECT_EQ(1, m_numCommits); }
 
  private:
   int m_numCommits;
@@ -344,9 +344,9 @@ class CCLayerTreeHostTestWriteLayersAfterVisible : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestWriteLayersAfterVisible() : m_numCommits(0) {}
 
-  virtual void beginTest() { postSetNeedsCommitToMainThread(); }
+  virtual void beginTest() OVERRIDE { postSetNeedsCommitToMainThread(); }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) {
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) OVERRIDE {
     m_numCommits++;
     if (m_numCommits == 2)
       endTest();
@@ -358,7 +358,7 @@ class CCLayerTreeHostTestWriteLayersAfterVisible : public CCLayerTreeHostTest {
     }
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   int m_numCommits;
@@ -375,9 +375,9 @@ class CCLayerTreeHostTestCompositeAndReadbackWhileInvisible
  public:
   CCLayerTreeHostTestCompositeAndReadbackWhileInvisible() : m_numCommits(0) {}
 
-  virtual void beginTest() {}
+  virtual void beginTest() OVERRIDE {}
 
-  virtual void didCommitAndDrawFrame() {
+  virtual void didCommitAndDrawFrame() OVERRIDE {
     m_numCommits++;
     if (m_numCommits == 1) {
       m_layerTreeHost->setVisible(false);
@@ -390,7 +390,7 @@ class CCLayerTreeHostTestCompositeAndReadbackWhileInvisible
       endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   int m_numCommits;
@@ -404,7 +404,7 @@ class CCLayerTreeHostTestAbortFrameWhenInvisible : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestAbortFrameWhenInvisible() {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     // Request a commit (from the main thread), which will trigger the commit
     // flow from the impl side.
     m_layerTreeHost->setNeedsCommit();
@@ -420,7 +420,7 @@ class CCLayerTreeHostTestAbortFrameWhenInvisible : public CCLayerTreeHostTest {
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
 };
@@ -440,9 +440,9 @@ class CCLayerTreeHostTestSetNeedsAnimateInsideAnimationCallback
   CCLayerTreeHostTestSetNeedsAnimateInsideAnimationCallback()
       : m_numAnimates(0) {}
 
-  virtual void beginTest() { postSetNeedsAnimateToMainThread(); }
+  virtual void beginTest() OVERRIDE { postSetNeedsAnimateToMainThread(); }
 
-  virtual void updateAnimations(double) {
+  virtual void updateAnimations(double) OVERRIDE {
     if (!m_numAnimates) {
       m_layerTreeHost->setNeedsAnimate();
       m_numAnimates++;
@@ -451,7 +451,7 @@ class CCLayerTreeHostTestSetNeedsAnimateInsideAnimationCallback
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   int m_numAnimates;
@@ -473,10 +473,10 @@ class CCLayerTreeHostTestAddAnimation : public CCLayerTreeHostTest {
         m_startTime(0),
         m_firstMonotonicTime(0) {}
 
-  virtual void beginTest() { postAddInstantAnimationToMainThread(); }
+  virtual void beginTest() OVERRIDE { postAddInstantAnimationToMainThread(); }
 
   virtual void animateLayers(CCLayerTreeHostImpl* layerTreeHostImpl,
-                             double monotonicTime) {
+                             double monotonicTime) OVERRIDE {
     if (!m_numAnimates) {
       // The animation had zero duration so layerTreeHostImpl should no
       // longer need to animate its layers.
@@ -492,12 +492,12 @@ class CCLayerTreeHostTestAddAnimation : public CCLayerTreeHostTest {
     endTest();
   }
 
-  virtual void notifyAnimationStarted(double wallClockTime) {
+  virtual void notifyAnimationStarted(double wallClockTime) OVERRIDE {
     m_receivedAnimationStartedNotification = true;
     m_startTime = wallClockTime;
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   int m_numAnimates;
@@ -519,21 +519,23 @@ class CCLayerTreeHostTestCheckerboardDoesNotStarveDraws
   CCLayerTreeHostTestCheckerboardDoesNotStarveDraws()
       : m_startedAnimating(false) {}
 
-  virtual void beginTest() { postAddAnimationToMainThread(); }
+  virtual void beginTest() OVERRIDE { postAddAnimationToMainThread(); }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
   virtual void animateLayers(CCLayerTreeHostImpl* layerTreeHostImpl,
-                             double monotonicTime) {
+                             double monotonicTime) OVERRIDE {
     m_startedAnimating = true;
   }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl*) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl*) OVERRIDE {
     if (m_startedAnimating)
       endTest();
   }
 
-  virtual bool prepareToDrawOnCCThread(CCLayerTreeHostImpl*) { return false; }
+  virtual bool prepareToDrawOnCCThread(CCLayerTreeHostImpl*) OVERRIDE {
+    return false;
+  }
 
  private:
   bool m_startedAnimating;
@@ -550,13 +552,13 @@ class CCLayerTreeHostTestTickAnimationWhileBackgrounded
  public:
   CCLayerTreeHostTestTickAnimationWhileBackgrounded() : m_numAnimates(0) {}
 
-  virtual void beginTest() { postAddAnimationToMainThread(); }
+  virtual void beginTest() OVERRIDE { postAddAnimationToMainThread(); }
 
   // Use willAnimateLayers to set visible false before the animation runs and
   // causes a commit, so we block the second visible animate in single-thread
   // mode.
   virtual void willAnimateLayers(CCLayerTreeHostImpl* layerTreeHostImpl,
-                                 double monotonicTime) {
+                                 double monotonicTime) OVERRIDE {
     if (m_numAnimates < 2) {
       if (!m_numAnimates) {
         // We have a long animation running. It should continue to tick even if
@@ -569,7 +571,7 @@ class CCLayerTreeHostTestTickAnimationWhileBackgrounded
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   int m_numAnimates;
@@ -584,10 +586,10 @@ class CCLayerTreeHostTestAddAnimationWithTimingFunction
  public:
   CCLayerTreeHostTestAddAnimationWithTimingFunction() {}
 
-  virtual void beginTest() { postAddAnimationToMainThread(); }
+  virtual void beginTest() OVERRIDE { postAddAnimationToMainThread(); }
 
   virtual void animateLayers(CCLayerTreeHostImpl* layerTreeHostImpl,
-                             double monotonicTime) {
+                             double monotonicTime) OVERRIDE {
     const CCActiveAnimation* animation =
         m_layerTreeHost->rootLayer()
             ->layerAnimationController()
@@ -608,7 +610,7 @@ class CCLayerTreeHostTestAddAnimationWithTimingFunction
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
 };
@@ -623,14 +625,14 @@ class CCLayerTreeHostTestDoNotSkipLayersWithAnimatedOpacity
  public:
   CCLayerTreeHostTestDoNotSkipLayersWithAnimatedOpacity() {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     m_layerTreeHost->rootLayer()->setDrawOpacity(1);
     m_layerTreeHost->setViewportSize(IntSize(10, 10), IntSize(10, 10));
     m_layerTreeHost->rootLayer()->setOpacity(0);
     postAddAnimationToMainThread();
   }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) {
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) OVERRIDE {
     // If the subtree was skipped when preparing to draw, the layer's draw
     // opacity
     // will not have been updated. It should be set to 0 due to the animation.
@@ -640,7 +642,7 @@ class CCLayerTreeHostTestDoNotSkipLayersWithAnimatedOpacity
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 };
 
 #if OS(WINDOWS)
@@ -662,15 +664,15 @@ class CCLayerTreeHostTestSynchronizeAnimationStartTimes
   CCLayerTreeHostTestSynchronizeAnimationStartTimes()
       : m_layerTreeHostImpl(0) {}
 
-  virtual void beginTest() { postAddAnimationToMainThread(); }
+  virtual void beginTest() OVERRIDE { postAddAnimationToMainThread(); }
 
   // This is guaranteed to be called before CCLayerTreeHostImpl::animateLayers.
   virtual void willAnimateLayers(CCLayerTreeHostImpl* layerTreeHostImpl,
-                                 double monotonicTime) {
+                                 double monotonicTime) OVERRIDE {
     m_layerTreeHostImpl = layerTreeHostImpl;
   }
 
-  virtual void notifyAnimationStarted(double time) {
+  virtual void notifyAnimationStarted(double time) OVERRIDE {
     EXPECT_TRUE(m_layerTreeHostImpl);
 
     CCLayerAnimationController* controllerImpl =
@@ -687,7 +689,7 @@ class CCLayerTreeHostTestSynchronizeAnimationStartTimes
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   CCLayerTreeHostImpl* m_layerTreeHostImpl;
@@ -702,11 +704,11 @@ class CCLayerTreeHostTestAnimationFinishedEvents : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestAnimationFinishedEvents() {}
 
-  virtual void beginTest() { postAddInstantAnimationToMainThread(); }
+  virtual void beginTest() OVERRIDE { postAddInstantAnimationToMainThread(); }
 
-  virtual void notifyAnimationFinished(double time) { endTest(); }
+  virtual void notifyAnimationFinished(double time) OVERRIDE { endTest(); }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
 };
@@ -721,13 +723,13 @@ class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTest {
         m_scrollAmount(2, -1),
         m_scrolls(0) {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     m_layerTreeHost->rootLayer()->setScrollable(true);
     m_layerTreeHost->rootLayer()->setScrollPosition(m_initialScroll);
     postSetNeedsCommitToMainThread();
   }
 
-  virtual void layout() {
+  virtual void layout() OVERRIDE {
     LayerChromium* root = m_layerTreeHost->rootLayer();
     if (!m_layerTreeHost->commitNumber())
       EXPECT_EQ(root->scrollPosition(), m_initialScroll);
@@ -739,7 +741,7 @@ class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTest {
     }
   }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     CCLayerImpl* root = impl->rootLayer();
     EXPECT_EQ(root->scrollDelta(), IntSize());
 
@@ -758,13 +760,14 @@ class CCLayerTreeHostTestScrollSimple : public CCLayerTreeHostTest {
     }
   }
 
-  virtual void applyScrollAndScale(const IntSize& scrollDelta, float scale) {
+  virtual void applyScrollAndScale(const IntSize& scrollDelta,
+                                   float scale) OVERRIDE {
     IntPoint position = m_layerTreeHost->rootLayer()->scrollPosition();
     m_layerTreeHost->rootLayer()->setScrollPosition(position + scrollDelta);
     m_scrolls++;
   }
 
-  virtual void afterTest() { EXPECT_EQ(1, m_scrolls); }
+  virtual void afterTest() OVERRIDE { EXPECT_EQ(1, m_scrolls); }
 
  private:
   IntPoint m_initialScroll;
@@ -784,13 +787,13 @@ class CCLayerTreeHostTestScrollMultipleRedraw : public CCLayerTreeHostTest {
         m_scrollAmount(-3, 17),
         m_scrolls(0) {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     m_layerTreeHost->rootLayer()->setScrollable(true);
     m_layerTreeHost->rootLayer()->setScrollPosition(m_initialScroll);
     postSetNeedsCommitToMainThread();
   }
 
-  virtual void beginCommitOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void beginCommitOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     LayerChromium* root = m_layerTreeHost->rootLayer();
     if (!impl->sourceFrameNumber())
       EXPECT_EQ(root->scrollPosition(), m_initialScroll);
@@ -802,7 +805,7 @@ class CCLayerTreeHostTestScrollMultipleRedraw : public CCLayerTreeHostTest {
                 m_initialScroll + m_scrollAmount + m_scrollAmount);
   }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     CCLayerImpl* root = impl->rootLayer();
     root->setScrollable(true);
     root->setMaxScrollPosition(IntSize(100, 100));
@@ -834,13 +837,14 @@ class CCLayerTreeHostTestScrollMultipleRedraw : public CCLayerTreeHostTest {
     }
   }
 
-  virtual void applyScrollAndScale(const IntSize& scrollDelta, float scale) {
+  virtual void applyScrollAndScale(const IntSize& scrollDelta,
+                                   float scale) OVERRIDE {
     IntPoint position = m_layerTreeHost->rootLayer()->scrollPosition();
     m_layerTreeHost->rootLayer()->setScrollPosition(position + scrollDelta);
     m_scrolls++;
   }
 
-  virtual void afterTest() { EXPECT_EQ(1, m_scrolls); }
+  virtual void afterTest() OVERRIDE { EXPECT_EQ(1, m_scrolls); }
 
  private:
   IntPoint m_initialScroll;
@@ -858,7 +862,7 @@ class CCLayerTreeHostTestCommit : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestCommit() {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     m_layerTreeHost->setViewportSize(IntSize(20, 20), IntSize(20, 20));
     m_layerTreeHost->setBackgroundColor(SK_ColorGRAY);
     m_layerTreeHost->setPageScaleFactorAndLimits(5, 5, 5);
@@ -866,7 +870,7 @@ class CCLayerTreeHostTestCommit : public CCLayerTreeHostTest {
     postSetNeedsCommitToMainThread();
   }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     EXPECT_EQ(IntSize(20, 20), impl->layoutViewportSize());
     EXPECT_EQ(SK_ColorGRAY, impl->backgroundColor());
     EXPECT_EQ(5, impl->pageScale());
@@ -874,7 +878,7 @@ class CCLayerTreeHostTestCommit : public CCLayerTreeHostTest {
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 };
 
 TEST_F(CCLayerTreeHostTestCommit, runTest) {
@@ -888,7 +892,7 @@ class CCLayerTreeHostTestStartPageScaleAnimation : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestStartPageScaleAnimation() : m_animationRequested(false) {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     m_layerTreeHost->rootLayer()->setScrollable(true);
     m_layerTreeHost->rootLayer()->setScrollPosition(IntPoint());
     postSetNeedsRedrawToMainThread();
@@ -901,7 +905,7 @@ class CCLayerTreeHostTestStartPageScaleAnimation : public CCLayerTreeHostTest {
       test->layerTreeHost()->startPageScaleAnimation(IntSize(), false, 1.25, 0);
   }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     impl->rootLayer()->setScrollable(true);
     impl->rootLayer()->setScrollPosition(IntPoint());
     impl->setPageScaleFactorAndLimits(impl->pageScale(), 0.5, 2);
@@ -915,13 +919,14 @@ class CCLayerTreeHostTestStartPageScaleAnimation : public CCLayerTreeHostTest {
     }
   }
 
-  virtual void applyScrollAndScale(const IntSize& scrollDelta, float scale) {
+  virtual void applyScrollAndScale(const IntSize& scrollDelta,
+                                   float scale) OVERRIDE {
     IntPoint position = m_layerTreeHost->rootLayer()->scrollPosition();
     m_layerTreeHost->rootLayer()->setScrollPosition(position + scrollDelta);
     m_layerTreeHost->setPageScaleFactorAndLimits(scale, 0.5, 2);
   }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     impl->processScrollDeltas();
     // We get one commit before the first draw, and the animation doesn't happen
     // until the second draw.
@@ -932,7 +937,7 @@ class CCLayerTreeHostTestStartPageScaleAnimation : public CCLayerTreeHostTest {
       postSetNeedsRedrawToMainThread();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   bool m_animationRequested;
@@ -946,20 +951,20 @@ class CCLayerTreeHostTestSetVisible : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetVisible() : m_numDraws(0) {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     postSetVisibleToMainThread(false);
     postSetNeedsRedrawToMainThread();  // This is suppressed while we're
                                        // invisible.
     postSetVisibleToMainThread(true);  // Triggers the redraw.
   }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     EXPECT_TRUE(impl->visible());
     ++m_numDraws;
     endTest();
   }
 
-  virtual void afterTest() { EXPECT_EQ(1, m_numDraws); }
+  virtual void afterTest() OVERRIDE { EXPECT_EQ(1, m_numDraws); }
 
  private:
   int m_numDraws;
@@ -977,8 +982,6 @@ class TestOpacityChangeLayerDelegate : public ContentLayerDelegate {
     // Set layer opacity to 0.
     m_test->layerTreeHost()->rootLayer()->setOpacity(0);
   }
-
-  virtual bool preserves3D() { return false; }
 
  private:
   CCLayerTreeHostTest* m_test;
@@ -1022,16 +1025,18 @@ class CCLayerTreeHostTestOpacityChange : public CCLayerTreeHostTest {
         m_updateCheckLayer(ContentLayerChromiumWithUpdateTracking::create(
             &m_testOpacityChangeDelegate)) {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     m_layerTreeHost->setRootLayer(m_updateCheckLayer);
     m_layerTreeHost->setViewportSize(IntSize(10, 10), IntSize(10, 10));
 
     postSetNeedsCommitToMainThread();
   }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) { endTest(); }
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl*) OVERRIDE {
+    endTest();
+  }
 
-  virtual void afterTest() {
+  virtual void afterTest() OVERRIDE {
     // update() should have been called once.
     EXPECT_EQ(1, m_updateCheckLayer->paintContentsCount());
 
@@ -1063,7 +1068,7 @@ class CCLayerTreeHostTestDeviceScaleFactorScalesViewportAndLayers
       : m_rootLayer(ContentLayerChromium::create(&m_delegate)),
         m_childLayer(ContentLayerChromium::create(&m_delegate)) {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     m_layerTreeHost->setViewportSize(IntSize(40, 40), IntSize(60, 60));
     m_layerTreeHost->setDeviceScaleFactor(1.5);
     EXPECT_EQ(IntSize(40, 40), m_layerTreeHost->layoutViewportSize());
@@ -1083,7 +1088,7 @@ class CCLayerTreeHostTestDeviceScaleFactorScalesViewportAndLayers
     m_layerTreeHost->setRootLayer(m_rootLayer);
   }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     // Get access to protected methods.
     MockLayerTreeHostImpl* mockImpl = static_cast<MockLayerTreeHostImpl*>(impl);
 
@@ -1142,7 +1147,7 @@ class CCLayerTreeHostTestDeviceScaleFactorScalesViewportAndLayers
     endTest();
   }
 
-  virtual void afterTest() {
+  virtual void afterTest() OVERRIDE {
     m_rootLayer.clear();
     m_childLayer.clear();
   }
@@ -1167,7 +1172,7 @@ class CCLayerTreeHostTestAtomicCommit : public CCLayerTreeHostTest {
     m_settings.maxPartialTextureUpdates = 0;
   }
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     m_layerTreeHost->setRootLayer(m_layer);
     m_layerTreeHost->setViewportSize(IntSize(10, 10), IntSize(10, 10));
 
@@ -1175,7 +1180,7 @@ class CCLayerTreeHostTestAtomicCommit : public CCLayerTreeHostTest {
     postSetNeedsRedrawToMainThread();
   }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     CompositorFakeWebGraphicsContext3DWithTextureTracking* context =
         static_cast<CompositorFakeWebGraphicsContext3DWithTextureTracking*>(
             impl->context()->context3D());
@@ -1210,7 +1215,7 @@ class CCLayerTreeHostTestAtomicCommit : public CCLayerTreeHostTest {
     }
   }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     CompositorFakeWebGraphicsContext3DWithTextureTracking* context =
         static_cast<CompositorFakeWebGraphicsContext3DWithTextureTracking*>(
             impl->context()->context3D());
@@ -1226,9 +1231,9 @@ class CCLayerTreeHostTestAtomicCommit : public CCLayerTreeHostTest {
       endTest();
   }
 
-  virtual void layout() { m_layer->setNeedsDisplay(); }
+  virtual void layout() OVERRIDE { m_layer->setNeedsDisplay(); }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   MockContentLayerDelegate m_delegate;
@@ -1268,7 +1273,7 @@ class CCLayerTreeHostTestAtomicCommitWithPartialUpdate
     m_settings.maxPartialTextureUpdates = 1;
   }
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     m_layerTreeHost->setRootLayer(m_parent);
     m_layerTreeHost->setViewportSize(IntSize(10, 20), IntSize(10, 20));
 
@@ -1284,7 +1289,7 @@ class CCLayerTreeHostTestAtomicCommitWithPartialUpdate
     postSetNeedsRedrawToMainThread();
   }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     CompositorFakeWebGraphicsContext3DWithTextureTracking* context =
         static_cast<CompositorFakeWebGraphicsContext3DWithTextureTracking*>(
             impl->context()->context3D());
@@ -1337,7 +1342,7 @@ class CCLayerTreeHostTestAtomicCommitWithPartialUpdate
     }
   }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     CompositorFakeWebGraphicsContext3DWithTextureTracking* context =
         static_cast<CompositorFakeWebGraphicsContext3DWithTextureTracking*>(
             impl->context()->context3D());
@@ -1357,7 +1362,7 @@ class CCLayerTreeHostTestAtomicCommitWithPartialUpdate
       endTest();
   }
 
-  virtual void layout() {
+  virtual void layout() OVERRIDE {
     switch (m_numCommits++) {
       case 0:
       case 1:
@@ -1382,7 +1387,7 @@ class CCLayerTreeHostTestAtomicCommitWithPartialUpdate
     }
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   MockContentLayerDelegate m_delegate;
@@ -1439,7 +1444,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestLayerOcclusion() {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     RefPtr<TestLayerChromium> rootLayer = TestLayerChromium::create();
     RefPtr<TestLayerChromium> child = TestLayerChromium::create();
     RefPtr<TestLayerChromium> child2 = TestLayerChromium::create();
@@ -1720,7 +1725,7 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 };
 
 SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestLayerOcclusion)
@@ -1730,7 +1735,7 @@ class CCLayerTreeHostTestLayerOcclusionWithFilters
  public:
   CCLayerTreeHostTestLayerOcclusionWithFilters() {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     RefPtr<TestLayerChromium> rootLayer = TestLayerChromium::create();
     RefPtr<TestLayerChromium> child = TestLayerChromium::create();
     RefPtr<TestLayerChromium> child2 = TestLayerChromium::create();
@@ -1833,7 +1838,7 @@ class CCLayerTreeHostTestLayerOcclusionWithFilters
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 };
 
 SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestLayerOcclusionWithFilters)
@@ -1842,7 +1847,7 @@ class CCLayerTreeHostTestManySurfaces : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestManySurfaces() {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     // We create enough RenderSurfaces that it will trigger Vector reallocation
     // while computing occlusion.
     Region occluded;
@@ -1899,7 +1904,7 @@ class CCLayerTreeHostTestManySurfaces : public CCLayerTreeHostTest {
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 };
 
 SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestManySurfaces)
@@ -1909,16 +1914,18 @@ class CCLayerTreeHostTestSetSingleLostContext : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetSingleLostContext() {}
 
-  virtual void beginTest() { postSetNeedsCommitToMainThread(); }
+  virtual void beginTest() OVERRIDE { postSetNeedsCommitToMainThread(); }
 
-  virtual void didCommitAndDrawFrame() { m_layerTreeHost->loseContext(1); }
+  virtual void didCommitAndDrawFrame() OVERRIDE {
+    m_layerTreeHost->loseContext(1);
+  }
 
-  virtual void didRecreateOutputSurface(bool succeeded) {
+  virtual void didRecreateOutputSurface(bool succeeded) OVERRIDE {
     EXPECT_TRUE(succeeded);
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 };
 
 TEST_F(CCLayerTreeHostTestSetSingleLostContext, runMultiThread) {
@@ -1931,17 +1938,19 @@ class CCLayerTreeHostTestSetRepeatedLostContext : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestSetRepeatedLostContext() {}
 
-  virtual void beginTest() { postSetNeedsCommitToMainThread(); }
+  virtual void beginTest() OVERRIDE { postSetNeedsCommitToMainThread(); }
 
-  virtual void didCommitAndDrawFrame() { m_layerTreeHost->loseContext(10); }
+  virtual void didCommitAndDrawFrame() OVERRIDE {
+    m_layerTreeHost->loseContext(10);
+  }
 
-  virtual void didRecreateOutputSurface(bool succeeded) {
+  virtual void didRecreateOutputSurface(bool succeeded) OVERRIDE {
     EXPECT_FALSE(succeeded);
     m_layerTreeHost->finishAllRendering();
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 };
 
 TEST_F(CCLayerTreeHostTestSetRepeatedLostContext, runMultiThread) {
@@ -1952,12 +1961,12 @@ class CCLayerTreeHostTestFractionalScroll : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestFractionalScroll() : m_scrollAmount(1.75, 0) {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     m_layerTreeHost->rootLayer()->setScrollable(true);
     postSetNeedsCommitToMainThread();
   }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     CCLayerImpl* root = impl->rootLayer();
     root->setMaxScrollPosition(IntSize(100, 100));
 
@@ -1982,12 +1991,13 @@ class CCLayerTreeHostTestFractionalScroll : public CCLayerTreeHostTest {
     root->scrollBy(m_scrollAmount);
   }
 
-  virtual void applyScrollAndScale(const IntSize& scrollDelta, float scale) {
+  virtual void applyScrollAndScale(const IntSize& scrollDelta,
+                                   float scale) OVERRIDE {
     IntPoint position = m_layerTreeHost->rootLayer()->scrollPosition();
     m_layerTreeHost->rootLayer()->setScrollPosition(position + scrollDelta);
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   FloatSize m_scrollAmount;
@@ -2002,9 +2012,9 @@ class CCLayerTreeHostTestFinishAllRendering : public CCLayerTreeHostTest {
   CCLayerTreeHostTestFinishAllRendering()
       : m_once(false), m_mutex(), m_drawCount(0) {}
 
-  virtual void beginTest() { m_layerTreeHost->setNeedsRedraw(); }
+  virtual void beginTest() OVERRIDE { m_layerTreeHost->setNeedsRedraw(); }
 
-  virtual void didCommitAndDrawFrame() {
+  virtual void didCommitAndDrawFrame() OVERRIDE {
     if (m_once)
       return;
     m_once = true;
@@ -2022,12 +2032,12 @@ class CCLayerTreeHostTestFinishAllRendering : public CCLayerTreeHostTest {
     endTest();
   }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     Locker<Mutex> lock(m_mutex);
     ++m_drawCount;
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   bool m_once;
@@ -2044,7 +2054,7 @@ class CCLayerTreeHostTestLayerAddedWithAnimation : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestLayerAddedWithAnimation() : m_addedAnimation(false) {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     EXPECT_FALSE(m_addedAnimation);
 
     RefPtr<LayerChromium> layer = LayerChromium::create();
@@ -2063,9 +2073,9 @@ class CCLayerTreeHostTestLayerAddedWithAnimation : public CCLayerTreeHostTest {
     endTest();
   }
 
-  virtual void didAddAnimation() { m_addedAnimation = true; }
+  virtual void didAddAnimation() OVERRIDE { m_addedAnimation = true; }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   bool m_addedAnimation;
@@ -2154,7 +2164,7 @@ class CCLayerTreeHostTestCompositeAndReadbackCleanup
  public:
   CCLayerTreeHostTestCompositeAndReadbackCleanup() {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     LayerChromium* rootLayer = m_layerTreeHost->rootLayer();
 
     OwnArrayPtr<char> pixels(adoptArrayPtr(new char[4]));
@@ -2165,7 +2175,7 @@ class CCLayerTreeHostTestCompositeAndReadbackCleanup
     endTest();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 };
 
 SINGLE_AND_MULTI_THREAD_TEST_F(CCLayerTreeHostTestCompositeAndReadbackCleanup)
@@ -2185,7 +2195,7 @@ class CCLayerTreeHostTestSurfaceNotAllocatedForLayersOutsideMemoryLimit
         m_replicaLayer2(
             ContentLayerChromiumWithUpdateTracking::create(&m_mockDelegate)) {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     m_layerTreeHost->setViewportSize(IntSize(100, 100), IntSize(100, 100));
 
     m_rootLayer->setBounds(IntSize(100, 100));
@@ -2204,7 +2214,7 @@ class CCLayerTreeHostTestSurfaceNotAllocatedForLayersOutsideMemoryLimit
     m_layerTreeHost->setRootLayer(m_rootLayer);
   }
 
-  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* hostImpl) {
+  virtual void drawLayersOnCCThread(CCLayerTreeHostImpl* hostImpl) OVERRIDE {
     CCRenderer* renderer = hostImpl->renderer();
     unsigned surface1RenderPassId = hostImpl->rootLayer()->children()[0]->id();
     unsigned surface2RenderPassId =
@@ -2233,7 +2243,7 @@ class CCLayerTreeHostTestSurfaceNotAllocatedForLayersOutsideMemoryLimit
     }
   }
 
-  virtual void afterTest() {
+  virtual void afterTest() OVERRIDE {
     EXPECT_EQ(2, m_rootLayer->paintContentsCount());
     EXPECT_EQ(2, m_surfaceLayer1->paintContentsCount());
     EXPECT_EQ(2, m_surfaceLayer2->paintContentsCount());
@@ -2327,7 +2337,7 @@ class EvictionTestLayerImpl : public CCLayerImpl {
     return adoptPtr(new EvictionTestLayerImpl(id));
   }
   virtual ~EvictionTestLayerImpl() {}
-  virtual void appendQuads(CCQuadSink&, bool& hadMissingTiles) {
+  virtual void appendQuads(CCQuadSink&, bool& hadMissingTiles) OVERRIDE {
     ASSERT_TRUE(m_hasTexture);
     ASSERT_NE(0u, layerTreeHostImpl()->resourceProvider()->numResources());
   }
@@ -2379,7 +2389,7 @@ class CCLayerTreeHostTestEvictTextures : public CCLayerTreeHostTest {
         m_implForEvictTextures(0),
         m_numCommits(0) {}
 
-  virtual void beginTest() {
+  virtual void beginTest() OVERRIDE {
     m_layerTreeHost->setRootLayer(m_layer);
     m_layerTreeHost->setViewportSize(IntSize(10, 20), IntSize(10, 20));
 
@@ -2393,7 +2403,7 @@ class CCLayerTreeHostTestEvictTextures : public CCLayerTreeHostTest {
    public:
     EvictTexturesTask(CCLayerTreeHostTestEvictTextures* test) : m_test(test) {}
     virtual ~EvictTexturesTask() {}
-    virtual void run() {
+    virtual void run() OVERRIDE {
       ASSERT(m_test->m_implForEvictTextures);
       m_test->m_implForEvictTextures->releaseContentsTextures();
     }
@@ -2429,7 +2439,7 @@ class CCLayerTreeHostTestEvictTextures : public CCLayerTreeHostTest {
   // the beginFrame/commit pair.
   // Commits 5+6 test the path where an eviction happens during the eviction
   // recovery path.
-  virtual void didCommitAndDrawFrame() {
+  virtual void didCommitAndDrawFrame() OVERRIDE {
     switch (m_numCommits) {
       case 1:
         EXPECT_TRUE(m_layer->updated());
@@ -2457,11 +2467,11 @@ class CCLayerTreeHostTestEvictTextures : public CCLayerTreeHostTest {
     }
   }
 
-  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) {
+  virtual void commitCompleteOnCCThread(CCLayerTreeHostImpl* impl) OVERRIDE {
     m_implForEvictTextures = impl;
   }
 
-  virtual void layout() {
+  virtual void layout() OVERRIDE {
     ++m_numCommits;
     switch (m_numCommits) {
       case 1:
@@ -2491,7 +2501,7 @@ class CCLayerTreeHostTestEvictTextures : public CCLayerTreeHostTest {
     m_layer->resetUpdated();
   }
 
-  virtual void afterTest() {}
+  virtual void afterTest() OVERRIDE {}
 
  private:
   MockContentLayerDelegate m_delegate;
