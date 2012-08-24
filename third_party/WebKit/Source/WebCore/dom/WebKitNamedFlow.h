@@ -40,16 +40,16 @@
 namespace WebCore {
 
 class Document;
+class NamedFlowCollection;
 class Node;
 class NodeList;
 class RenderNamedFlowThread;
 class ScriptExecutionContext;
-class WebKitNamedFlowCollection;
 
 class WebKitNamedFlow : public RefCounted<WebKitNamedFlow>, public EventTarget {
  public:
   static PassRefPtr<WebKitNamedFlow> create(
-      PassRefPtr<WebKitNamedFlowCollection> manager,
+      PassRefPtr<NamedFlowCollection> manager,
       const AtomicString& flowThreadName);
 
   ~WebKitNamedFlow();
@@ -84,7 +84,7 @@ class WebKitNamedFlow : public RefCounted<WebKitNamedFlow>, public EventTarget {
   void dispatchRegionLayoutUpdateEvent();
 
  private:
-  WebKitNamedFlow(PassRefPtr<WebKitNamedFlowCollection>, const AtomicString&);
+  WebKitNamedFlow(PassRefPtr<NamedFlowCollection>, const AtomicString&);
 
   // EventTarget implementation.
   virtual void refEventTarget() { ref(); }
@@ -96,7 +96,7 @@ class WebKitNamedFlow : public RefCounted<WebKitNamedFlow>, public EventTarget {
   // The name of the flow thread as specified in CSS.
   AtomicString m_flowThreadName;
 
-  RefPtr<WebKitNamedFlowCollection> m_flowManager;
+  RefPtr<NamedFlowCollection> m_flowManager;
   RenderNamedFlowThread* m_parentFlowThread;
 
   EventTargetData m_eventTargetData;

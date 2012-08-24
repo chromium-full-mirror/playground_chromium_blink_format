@@ -26,50 +26,44 @@
  * THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  * SUCH DAMAGE.
  */
+#include "config.h"
+#include "DOMNamedFlowCollection.h"
 
-#ifndef WebKitNamedFlowCollection_h
-#define WebKitNamedFlowCollection_h
-
-#include <wtf/Forward.h>
-#include <wtf/ListHashSet.h>
-#include <wtf/PassRefPtr.h>
-#include <wtf/RefCounted.h>
-#include <wtf/Vector.h>
+#include "NamedFlowCollection.h"
+#include "WebKitNamedFlow.h"
 
 namespace WebCore {
 
-class Document;
-class WebKitNamedFlow;
+DOMNamedFlowCollection::DOMNamedFlowCollection(
+    NamedFlowCollection::NamedFlowSet& set) {
+  m_namedFlows.swap(set);
+}
 
-class WebKitNamedFlowCollection : public RefCounted<WebKitNamedFlowCollection> {
- public:
-  static PassRefPtr<WebKitNamedFlowCollection> create(Document* doc) {
-    return adoptRef(new WebKitNamedFlowCollection(doc));
-  }
+unsigned long DOMNamedFlowCollection::length() const {
+  return m_namedFlows.size();
+}
 
-  Vector<RefPtr<WebKitNamedFlow>> namedFlows();
-  WebKitNamedFlow* flowByName(const String&);
-  PassRefPtr<WebKitNamedFlow> ensureFlowWithName(const String&);
+PassRefPtr<WebKitNamedFlow> DOMNamedFlowCollection::item(
+    unsigned long index) const {
+  if (index >= static_cast<unsigned long>(m_namedFlows.size()))
+    return 0;
+  NamedFlowCollection::NamedFlowSet::const_iterator it = m_namedFlows.begin();
+  for (unsigned long i = 0; i < index; ++i)
+    ++it;
+  return *it;
+}
 
-  void discardNamedFlow(WebKitNamedFlow*);
+PassRefPtr<WebKitNamedFlow> DOMNamedFlowCollection::namedItem(
+    const AtomicString& name) const {
+  NamedFlowCollection::NamedFlowSet::const_iterator it =
+      m_namedFlows.find<String, NamedFlowCollection::NamedFlowHashTranslator>(
+          name);
+  if (it != m_namedFlows.end())
+    return *it;
+  return 0;
+}
 
-  void documentDestroyed();
-
-  Document* document() const { return m_document; }
-
- private:
-  explicit WebKitNamedFlowCollection(Document*);
-
-  Document* m_document;
-
-  struct NamedFlowHashFunctions;
-  struct NamedFlowHashTranslator;
-
-  typedef ListHashSet<WebKitNamedFlow*, 1, NamedFlowHashFunctions> NamedFlowSet;
-
-  NamedFlowSet m_namedFlows;
-};
-
+bool DOMNamedFlowCollection::hasNamedItem(const AtomicString& name) const {
+  return namedItem(name);
+}
 }  // namespace WebCore
-
-#endif  // WebKitNamedFlowCollection_h
