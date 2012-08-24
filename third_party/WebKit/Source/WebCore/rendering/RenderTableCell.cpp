@@ -52,15 +52,11 @@ RenderTableCell::RenderTableCell(Node* node)
       m_intrinsicPaddingBefore(0),
       m_intrinsicPaddingAfter(0) {}
 
-void RenderTableCell::willBeDestroyed() {
-  RenderTableSection* recalcSection = parent() ? section() : 0;
+void RenderTableCell::willBeRemovedFromTree() {
+  RenderBlock::willBeRemovedFromTree();
 
-  RenderBlock::willBeDestroyed();
-
-  if (recalcSection) {
-    recalcSection->setNeedsCellRecalc();
-    recalcSection->removeCachedCollapsedBorders(this);
-  }
+  section()->setNeedsCellRecalc();
+  section()->removeCachedCollapsedBorders(this);
 }
 
 unsigned RenderTableCell::colSpan() const {

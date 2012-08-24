@@ -45,13 +45,10 @@ RenderTableRow::RenderTableRow(Node* node)
   setInline(false);  // our object is not Inline
 }
 
-void RenderTableRow::willBeDestroyed() {
-  RenderTableSection* recalcSection = section();
+void RenderTableRow::willBeRemovedFromTree() {
+  RenderBox::willBeRemovedFromTree();
 
-  RenderBox::willBeDestroyed();
-
-  if (recalcSection)
-    recalcSection->setNeedsCellRecalc();
+  section()->setNeedsCellRecalc();
 }
 
 void RenderTableRow::updateBeforeAndAfterContent() {
