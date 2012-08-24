@@ -3400,7 +3400,7 @@ void WebView::addUserScript(const WebString& sourceCode,
     patterns->append(patternsIn[i]);
 
   PageGroup* pageGroup = PageGroup::pageGroup(pageGroupName);
-  RefPtr<DOMWrapperWorld> world(DOMWrapperWorld::create());
+  RefPtr<DOMWrapperWorld> world(DOMWrapperWorld::createUninitializedWorld());
   pageGroup->addUserScriptToWorld(
       world.get(), sourceCode, WebURL(), patterns.release(), nullptr,
       static_cast<UserScriptInjectionTime>(injectAt),
@@ -3416,7 +3416,7 @@ void WebView::addUserStyleSheet(const WebString& sourceCode,
     patterns->append(patternsIn[i]);
 
   PageGroup* pageGroup = PageGroup::pageGroup(pageGroupName);
-  RefPtr<DOMWrapperWorld> world(DOMWrapperWorld::create());
+  RefPtr<DOMWrapperWorld> world(DOMWrapperWorld::createUninitializedWorld());
 
   // FIXME: Current callers always want the level to be "author". It probably
   // makes sense to let

@@ -69,9 +69,8 @@ static void setInjectedScriptContextDebugId(
 }
 
 V8IsolatedContext::V8IsolatedContext(Frame* frame,
-                                     int extensionGroup,
-                                     int worldId)
-    : m_world(IsolatedWorld::create(worldId)), m_frame(frame) {
+                                     PassRefPtr<DOMWrapperWorld> world)
+    : m_world(world), m_frame(frame) {
   v8::HandleScope scope;
   v8::Handle<v8::Context> mainWorldContext =
       frame->script()->windowShell()->context();
@@ -82,7 +81,8 @@ V8IsolatedContext::V8IsolatedContext(Frame* frame,
   // out the context.
   m_context = SharedPersistent<v8::Context>::create(
       frame->script()->windowShell()->createNewContext(
-          v8::Handle<v8::Object>(), extensionGroup, m_world->id()));
+          v8::Handle<v8::Object>(), m_world->extensionGroup(),
+          m_world->worldId()));
   if (m_context->get().IsEmpty())
     return;
 
@@ -110,14 +110,14 @@ V8IsolatedContext::V8IsolatedContext(Frame* frame,
   //        changes.
   m_context->get()->UseDefaultSecurityToken();
 
-  m_frame->loader()->client()->didCreateScriptContext(context(), extensionGroup,
-                                                      m_world->id());
+  m_frame->loader()->client()->didCreateScriptContext(
+      context(), m_world->extensionGroup(), m_world->worldId());
 }
 
 void V8IsolatedContext::destroy() {
   m_perContextData.clear();
   m_frame->loader()->client()->willReleaseScriptContext(context(),
-                                                        m_world->id());
+                                                        m_world->worldId());
   m_context->get().MakeWeak(this, &contextWeakReferenceCallback);
   m_frame = 0;
 }
