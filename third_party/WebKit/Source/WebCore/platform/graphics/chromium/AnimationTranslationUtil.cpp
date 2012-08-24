@@ -151,18 +151,18 @@ WebTransformOperations toWebTransformOperations(
 
 template <class Value, class Keyframe, class Curve>
 bool appendKeyframeWithStandardTimingFunction(
-    Curve& curve,
+    Curve* curve,
     double keyTime,
     const Value* value,
     const Value* lastValue,
     WebKit::WebAnimationCurve::TimingFunctionType timingFunctionType,
     const FloatSize&) {
-  curve.add(Keyframe(keyTime, value->value()), timingFunctionType);
+  curve->add(Keyframe(keyTime, value->value()), timingFunctionType);
   return true;
 }
 
 template <class Value, class Keyframe, class Curve>
-bool appendKeyframeWithCustomBezierTimingFunction(Curve& curve,
+bool appendKeyframeWithCustomBezierTimingFunction(Curve* curve,
                                                   double keyTime,
                                                   const Value* value,
                                                   const Value* lastValue,
@@ -171,7 +171,7 @@ bool appendKeyframeWithCustomBezierTimingFunction(Curve& curve,
                                                   double x2,
                                                   double y2,
                                                   const FloatSize&) {
-  curve.add(Keyframe(keyTime, value->value()), x1, y1, x2, y2);
+  curve->add(Keyframe(keyTime, value->value()), x1, y1, x2, y2);
   return true;
 }
 
@@ -233,7 +233,7 @@ template <>
 bool appendKeyframeWithStandardTimingFunction<TransformAnimationValue,
                                               WebTransformKeyframe,
                                               WebTransformAnimationCurve>(
-    WebTransformAnimationCurve& curve,
+    WebTransformAnimationCurve* curve,
     double keyTime,
     const TransformAnimationValue* value,
     const TransformAnimationValue* lastValue,
@@ -245,7 +245,7 @@ bool appendKeyframeWithStandardTimingFunction<TransformAnimationValue,
   WebTransformOperations operations =
       toWebTransformOperations(*value->value(), boxSize);
   if (operations.apply().isInvertible()) {
-    curve.add(WebTransformKeyframe(keyTime, operations), timingFunctionType);
+    curve->add(WebTransformKeyframe(keyTime, operations), timingFunctionType);
     return true;
   }
   return false;
@@ -255,7 +255,7 @@ template <>
 bool appendKeyframeWithCustomBezierTimingFunction<TransformAnimationValue,
                                                   WebTransformKeyframe,
                                                   WebTransformAnimationCurve>(
-    WebTransformAnimationCurve& curve,
+    WebTransformAnimationCurve* curve,
     double keyTime,
     const TransformAnimationValue* value,
     const TransformAnimationValue* lastValue,
@@ -270,7 +270,7 @@ bool appendKeyframeWithCustomBezierTimingFunction<TransformAnimationValue,
   WebTransformOperations operations =
       toWebTransformOperations(*value->value(), boxSize);
   if (operations.apply().isInvertible()) {
-    curve.add(WebTransformKeyframe(keyTime, operations), x1, y1, x2, y2);
+    curve->add(WebTransformKeyframe(keyTime, operations), x1, y1, x2, y2);
     return true;
   }
   return false;
@@ -297,7 +297,7 @@ PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
       reverse = true;
   }
 
-  Curve curve;
+  OwnPtr<Curve> curve = adoptPtr(Curve::create());
 
   for (size_t i = 0; i < valueList.size(); i++) {
     size_t index = reverse ? valueList.size() - i - 1 : i;
@@ -360,19 +360,19 @@ PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
     if (isUsingCustomBezierTimingFunction)
       addedKeyframe =
           appendKeyframeWithCustomBezierTimingFunction<Value, Keyframe, Curve>(
-              curve, keyTime, originalValue, lastOriginalValue, x1, y1, x2, y2,
-              boxSize);
+              curve.get(), keyTime, originalValue, lastOriginalValue, x1, y1,
+              x2, y2, boxSize);
     else
       addedKeyframe =
           appendKeyframeWithStandardTimingFunction<Value, Keyframe, Curve>(
-              curve, keyTime, originalValue, lastOriginalValue,
+              curve.get(), keyTime, originalValue, lastOriginalValue,
               timingFunctionType, boxSize);
     if (!addedKeyframe)
       return nullptr;
   }
 
   OwnPtr<WebKit::WebAnimation> anim(adoptPtr(WebKit::WebAnimation::create(
-      curve, animationId, groupId, targetProperty)));
+      *curve, animationId, groupId, targetProperty)));
 
   int iterations = (animation && animation->isIterationCountSet())
                        ? animation->iterationCount()

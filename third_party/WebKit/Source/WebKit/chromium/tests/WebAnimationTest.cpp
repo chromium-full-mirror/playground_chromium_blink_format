@@ -48,9 +48,9 @@ namespace {
 #define MAYBE_DefaultSettings DefaultSettings
 #endif
 TEST(WebAnimationTest, MAYBE_DefaultSettings) {
-  WebFloatAnimationCurve curve;
+  OwnPtr<WebAnimationCurve> curve = adoptPtr(WebFloatAnimationCurve::create());
   OwnPtr<WebAnimation> animation = adoptPtr(
-      WebAnimation::create(curve, WebAnimation::TargetPropertyOpacity));
+      WebAnimation::create(*curve, WebAnimation::TargetPropertyOpacity));
 
   // Ensure that the defaults are correct.
   EXPECT_EQ(1, animation->iterations());
@@ -69,9 +69,10 @@ TEST(WebAnimationTest, MAYBE_DefaultSettings) {
 #define MAYBE_ModifiedSettings ModifiedSettings
 #endif
 TEST(WebAnimationTest, MAYBE_ModifiedSettings) {
-  WebFloatAnimationCurve curve;
+  OwnPtr<WebFloatAnimationCurve> curve =
+      adoptPtr(WebFloatAnimationCurve::create());
   OwnPtr<WebAnimation> animation = adoptPtr(
-      WebAnimation::create(curve, WebAnimation::TargetPropertyOpacity));
+      WebAnimation::create(*curve, WebAnimation::TargetPropertyOpacity));
   animation->setIterations(2);
   animation->setStartTime(2);
   animation->setTimeOffset(2);

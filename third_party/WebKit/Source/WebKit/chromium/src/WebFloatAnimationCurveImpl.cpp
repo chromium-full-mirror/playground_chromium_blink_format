@@ -27,8 +27,9 @@
 
 #include "config.h"
 
-#include <public/WebTransformAnimationCurve.h>
+#include "WebFloatAnimationCurveImpl.h"
 
+#include "CCAnimationCurve.h"
 #include "CCKeyframedAnimationCurve.h"
 #include "CCTimingFunction.h"
 #include "WebAnimationCurveCommon.h"
@@ -37,43 +38,48 @@
 
 namespace WebKit {
 
-void WebTransformAnimationCurve::add(const WebTransformKeyframe& keyframe) {
+WebFloatAnimationCurve* WebFloatAnimationCurve::create() {
+  return new WebFloatAnimationCurveImpl(
+      WebCore::CCKeyframedFloatAnimationCurve::create());
+}
+
+WebFloatAnimationCurveImpl::WebFloatAnimationCurveImpl(
+    PassOwnPtr<WebCore::CCKeyframedFloatAnimationCurve> curve)
+    : m_curve(curve) {}
+
+WebFloatAnimationCurveImpl::~WebFloatAnimationCurveImpl() {}
+
+WebAnimationCurve::AnimationCurveType WebFloatAnimationCurveImpl::type() const {
+  return WebAnimationCurve::AnimationCurveTypeFloat;
+}
+
+void WebFloatAnimationCurveImpl::add(const WebFloatKeyframe& keyframe) {
   add(keyframe, TimingFunctionTypeEase);
 }
 
-void WebTransformAnimationCurve::add(const WebTransformKeyframe& keyframe,
+void WebFloatAnimationCurveImpl::add(const WebFloatKeyframe& keyframe,
                                      TimingFunctionType type) {
-  m_private->addKeyframe(WebCore::CCTransformKeyframe::create(
+  m_curve->addKeyframe(WebCore::CCFloatKeyframe::create(
       keyframe.time, keyframe.value, createTimingFunction(type)));
 }
 
-void WebTransformAnimationCurve::add(const WebTransformKeyframe& keyframe,
+void WebFloatAnimationCurveImpl::add(const WebFloatKeyframe& keyframe,
                                      double x1,
                                      double y1,
                                      double x2,
                                      double y2) {
-  m_private->addKeyframe(WebCore::CCTransformKeyframe::create(
+  m_curve->addKeyframe(WebCore::CCFloatKeyframe::create(
       keyframe.time, keyframe.value,
       WebCore::CCCubicBezierTimingFunction::create(x1, y1, x2, y2)));
 }
 
-WebTransformationMatrix WebTransformAnimationCurve::getValue(
-    double time) const {
-  return m_private->getValue(time);
+float WebFloatAnimationCurveImpl::getValue(double time) const {
+  return m_curve->getValue(time);
 }
 
-WebTransformAnimationCurve::operator PassOwnPtr<WebCore::CCAnimationCurve>()
-    const {
-  return m_private->clone();
-}
-
-void WebTransformAnimationCurve::initialize() {
-  m_private.reset(
-      WebCore::CCKeyframedTransformAnimationCurve::create().leakPtr());
-}
-
-void WebTransformAnimationCurve::destroy() {
-  m_private.reset(0);
+PassOwnPtr<WebCore::CCAnimationCurve>
+WebFloatAnimationCurveImpl::cloneToCCAnimationCurve() const {
+  return m_curve->clone();
 }
 
 }  // namespace WebKit

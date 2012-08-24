@@ -49,7 +49,7 @@ class WebAnimation {
  public:
   enum TargetProperty { TargetPropertyTransform = 0, TargetPropertyOpacity };
 
-  // The caller takes ownership of the returned valuev
+  // The caller takes ownership of the returned value.
   WEBKIT_EXPORT static WebAnimation* create(const WebAnimationCurve&,
                                             TargetProperty);
 
