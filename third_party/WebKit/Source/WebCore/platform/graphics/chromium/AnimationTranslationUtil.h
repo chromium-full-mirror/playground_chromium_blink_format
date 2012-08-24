@@ -51,8 +51,7 @@ class FloatSize;
 //   - a transform animation involves a non-invertable transform.
 PassOwnPtr<WebKit::WebAnimation> createWebAnimation(const KeyframeValueList&,
                                                     const Animation*,
-                                                    size_t animationId,
-                                                    size_t groupId,
+                                                    int animationId,
                                                     double timeOffset,
                                                     const FloatSize& boxSize);
 

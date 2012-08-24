@@ -280,8 +280,7 @@ template <class Value, class Keyframe, class Curve>
 PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
     const KeyframeValueList& valueList,
     const Animation* animation,
-    size_t animationId,
-    size_t groupId,
+    int animationId,
     double timeOffset,
     WebKit::WebAnimation::TargetProperty targetProperty,
     const FloatSize& boxSize) {
@@ -371,8 +370,8 @@ PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
       return nullptr;
   }
 
-  OwnPtr<WebKit::WebAnimation> anim(adoptPtr(WebKit::WebAnimation::create(
-      *curve, animationId, groupId, targetProperty)));
+  OwnPtr<WebKit::WebAnimation> anim(adoptPtr(
+      WebKit::WebAnimation::create(*curve, targetProperty, animationId)));
 
   int iterations = (animation && animation->isIterationCountSet())
                        ? animation->iterationCount()
@@ -389,20 +388,19 @@ PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
 PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
     const KeyframeValueList& values,
     const Animation* animation,
-    size_t animationId,
-    size_t groupId,
+    int animationId,
     double timeOffset,
     const FloatSize& boxSize) {
   if (values.property() == AnimatedPropertyWebkitTransform)
     return createWebAnimation<TransformAnimationValue, WebTransformKeyframe,
                               WebTransformAnimationCurve>(
-        values, animation, animationId, groupId, timeOffset,
+        values, animation, animationId, timeOffset,
         WebKit::WebAnimation::TargetPropertyTransform, FloatSize(boxSize));
 
   if (values.property() == AnimatedPropertyOpacity)
     return createWebAnimation<FloatAnimationValue, WebFloatKeyframe,
                               WebFloatAnimationCurve>(
-        values, animation, animationId, groupId, timeOffset,
+        values, animation, animationId, timeOffset,
         WebKit::WebAnimation::TargetPropertyOpacity, FloatSize());
 
   return nullptr;
