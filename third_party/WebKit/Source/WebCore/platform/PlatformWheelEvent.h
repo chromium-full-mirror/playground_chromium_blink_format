@@ -91,7 +91,8 @@ class PlatformWheelEvent : public PlatformEvent {
         m_wheelTicksX(0),
         m_wheelTicksY(0),
         m_granularity(ScrollByPixelWheelEvent),
-        m_directionInvertedFromDevice(false)
+        m_directionInvertedFromDevice(false),
+        m_useLatchedEventNode(false)
 #if PLATFORM(MAC) || PLATFORM(CHROMIUM)
         ,
         m_hasPreciseScrollingDeltas(false)
@@ -131,7 +132,8 @@ class PlatformWheelEvent : public PlatformEvent {
         m_wheelTicksX(wheelTicksX),
         m_wheelTicksY(wheelTicksY),
         m_granularity(granularity),
-        m_directionInvertedFromDevice(false)
+        m_directionInvertedFromDevice(false),
+        m_useLatchedEventNode(false)
 #if PLATFORM(MAC) || PLATFORM(CHROMIUM)
         ,
         m_hasPreciseScrollingDeltas(false)
@@ -177,6 +179,8 @@ class PlatformWheelEvent : public PlatformEvent {
     return m_directionInvertedFromDevice;
   }
 
+  void setUseLatchedEventNode(bool b) { m_useLatchedEventNode = b; }
+
 #if PLATFORM(GTK)
   explicit PlatformWheelEvent(GdkEventScroll*);
 #endif
@@ -198,6 +202,13 @@ class PlatformWheelEvent : public PlatformEvent {
   float unacceleratedScrollingDeltaY() const {
     return m_unacceleratedScrollingDeltaY;
   }
+  bool useLatchedEventNode() const {
+    return m_useLatchedEventNode ||
+           (m_momentumPhase == PlatformWheelEventPhaseBegan ||
+            m_momentumPhase == PlatformWheelEventPhaseChanged);
+  }
+#else
+  bool useLatchedEventNode() const { return m_useLatchedEventNode; }
 #endif
 
 #if PLATFORM(WIN)
@@ -222,6 +233,7 @@ class PlatformWheelEvent : public PlatformEvent {
   float m_wheelTicksY;
   PlatformWheelEventGranularity m_granularity;
   bool m_directionInvertedFromDevice;
+  bool m_useLatchedEventNode;
 #if PLATFORM(MAC) || PLATFORM(CHROMIUM)
   bool m_hasPreciseScrollingDeltas;
 #endif
