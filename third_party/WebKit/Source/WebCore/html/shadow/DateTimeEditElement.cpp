@@ -50,7 +50,9 @@ class DateTimeEditBuilder : private DateTimeFormat::TokenHandler {
   WTF_MAKE_NONCOPYABLE(DateTimeEditBuilder);
 
  public:
-  DateTimeEditBuilder(DateTimeEditElement&, const StepRange&);
+  DateTimeEditBuilder(DateTimeEditElement&,
+                      const StepRange&,
+                      const DateComponents&);
 
   bool build(const String&);
   bool needSecondField() const;
@@ -67,12 +69,14 @@ class DateTimeEditBuilder : private DateTimeFormat::TokenHandler {
   virtual void visitLiteral(const String&) OVERRIDE FINAL;
 
   DateTimeEditElement& m_editElement;
+  const DateComponents& m_dateValue;
   const StepRange& m_stepRange;
 };
 
 DateTimeEditBuilder::DateTimeEditBuilder(DateTimeEditElement& elemnt,
-                                         const StepRange& stepRange)
-    : m_editElement(elemnt), m_stepRange(stepRange) {}
+                                         const StepRange& stepRange,
+                                         const DateComponents& dateValue)
+    : m_editElement(elemnt), m_dateValue(dateValue), m_stepRange(stepRange) {}
 
 bool DateTimeEditBuilder::build(const String& formatString) {
   m_editElement.resetLayout();
@@ -80,21 +84,24 @@ bool DateTimeEditBuilder::build(const String& formatString) {
 }
 
 bool DateTimeEditBuilder::needMillisecondField() const {
-  return !m_stepRange.minimum()
+  return m_dateValue.millisecond() ||
+         !m_stepRange.minimum()
               .remainder(static_cast<int>(msPerSecond))
               .isZero() ||
          !m_stepRange.step().remainder(static_cast<int>(msPerSecond)).isZero();
 }
 
 bool DateTimeEditBuilder::needMinuteField() const {
-  return !m_stepRange.minimum()
+  return m_dateValue.minute() ||
+         !m_stepRange.minimum()
               .remainder(static_cast<int>(msPerHour))
               .isZero() ||
          !m_stepRange.step().remainder(static_cast<int>(msPerHour)).isZero();
 }
 
 bool DateTimeEditBuilder::needSecondField() const {
-  return !m_stepRange.minimum()
+  return m_dateValue.second() ||
+         !m_stepRange.minimum()
               .remainder(static_cast<int>(msPerMinute))
               .isZero() ||
          !m_stepRange.step().remainder(static_cast<int>(msPerMinute)).isZero();
@@ -167,15 +174,18 @@ void DateTimeEditBuilder::visitField(DateTimeFormat::FieldType fieldType, int) {
 }
 
 bool DateTimeEditBuilder::shouldMillisecondFieldReadOnly() const {
-  return m_stepRange.step().remainder(static_cast<int>(msPerSecond)).isZero();
+  return !m_dateValue.millisecond() &&
+         m_stepRange.step().remainder(static_cast<int>(msPerSecond)).isZero();
 }
 
 bool DateTimeEditBuilder::shouldMinuteFieldReadOnly() const {
-  return m_stepRange.step().remainder(static_cast<int>(msPerHour)).isZero();
+  return !m_dateValue.minute() &&
+         m_stepRange.step().remainder(static_cast<int>(msPerHour)).isZero();
 }
 
 bool DateTimeEditBuilder::shouldSecondFieldReadOnly() const {
-  return m_stepRange.step().remainder(static_cast<int>(msPerMinute)).isZero();
+  return !m_dateValue.second() &&
+         m_stepRange.step().remainder(static_cast<int>(msPerMinute)).isZero();
 }
 
 void DateTimeEditBuilder::visitLiteral(const String& text) {
@@ -215,11 +225,9 @@ void DateTimeEditElement::addField(PassRefPtr<DateTimeFieldElement> field) {
 
 PassRefPtr<DateTimeEditElement> DateTimeEditElement::create(
     Document* document,
-    EditControlOwner& editControlOwner,
-    const StepRange& stepRange) {
+    EditControlOwner& editControlOwner) {
   RefPtr<DateTimeEditElement> container =
       adoptRef(new DateTimeEditElement(document, editControlOwner));
-  container->layout(stepRange);
   return container.release();
 }
 
@@ -337,11 +345,15 @@ bool DateTimeEditElement::isReadOnly() const {
   return m_editControlOwner && m_editControlOwner->isEditControlOwnerReadOnly();
 }
 
-void DateTimeEditElement::layout(const StepRange& stepRange) {
+void DateTimeEditElement::layout(const StepRange& stepRange,
+                                 const DateComponents& dateValue) {
+  size_t focusFieldIndex = m_focusFieldIndex;
   DateTimeFieldElement* const focusField = fieldAt(m_focusFieldIndex);
+  const AtomicString focusFieldId =
+      focusField ? focusField->shadowPseudoId() : nullAtom;
   focusFieldAt(invalidFieldIndex);
 
-  DateTimeEditBuilder builder(*this, stepRange);
+  DateTimeEditBuilder builder(*this, stepRange, dateValue);
   const String dateTimeFormat = builder.needSecondField()
                                     ? localizedTimeFormatText()
                                     : localizedShortTimeFormatText();
@@ -353,13 +365,14 @@ void DateTimeEditElement::layout(const StepRange& stepRange) {
   m_spinButton = spinButton.get();
   appendChild(spinButton);
 
-  if (focusField) {
+  if (focusFieldIndex != invalidFieldIndex) {
     for (size_t fieldIndex = 0; fieldIndex < m_fields.size(); ++fieldIndex) {
-      if (focusField == m_fields[fieldIndex]) {
-        focusFieldAt(fieldIndex);
+      if (m_fields[fieldIndex]->shadowPseudoId() == focusFieldId) {
+        focusFieldIndex = fieldIndex;
         break;
       }
     }
+    focusFieldAt(std::min(focusFieldIndex, m_fields.size() - 1));
   }
 }
 
@@ -429,13 +442,17 @@ void DateTimeEditElement::defaultEventHandler(Event* event) {
   focusField->defaultEventHandler(event);
 }
 
-void DateTimeEditElement::setValueAsDate(const DateComponents& date) {
+void DateTimeEditElement::setValueAsDate(const StepRange& stepRange,
+                                         const DateComponents& date) {
+  layout(stepRange, date);
   for (size_t fieldIndex = 0; fieldIndex < m_fields.size(); ++fieldIndex)
     m_fields[fieldIndex]->setValueAsDate(date);
 }
 
 void DateTimeEditElement::setEmptyValue(
+    const StepRange& stepRange,
     const DateComponents& dateForReadOnlyField) {
+  layout(stepRange, dateForReadOnlyField);
   for (size_t fieldIndex = 0; fieldIndex < m_fields.size(); ++fieldIndex)
     m_fields[fieldIndex]->setEmptyValue(dateForReadOnlyField,
                                         DateTimeFieldElement::DispatchNoEvent);

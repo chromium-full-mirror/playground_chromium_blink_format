@@ -84,8 +84,6 @@ class TimeInputType : public BaseDateAndTimeInputType {
 
   friend class DateTimeEditControlOwnerImpl;
 
-  void updateEditElementLayout();
-
   // InputType functions
   virtual RenderObject* createRenderer(RenderArena*,
                                        RenderStyle*) const OVERRIDE FINAL;
