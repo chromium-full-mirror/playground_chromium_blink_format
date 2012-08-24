@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2007, 2008 Apple Inc. All rights reserved.
+ * Copyright (C) 2007, 2008, 2012 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -79,9 +79,6 @@ DatabaseTracker::DatabaseTracker(const String& databasePath) : m_client(0) {
   setDatabaseDirectoryPath(databasePath);
 
   SQLiteFileSystem::registerSQLiteVFS();
-
-  MutexLocker lockDatabase(m_databaseGuard);
-  populateOrigins();
 }
 
 void DatabaseTracker::setDatabaseDirectoryPath(const String& path) {
@@ -201,6 +198,7 @@ bool DatabaseTracker::canEstablishDatabase(ScriptExecutionContext* context,
 
 bool DatabaseTracker::hasEntryForOriginNoLock(SecurityOrigin* origin) {
   ASSERT(!m_databaseGuard.tryLock());
+  populateOriginsIfNeeded();
   ASSERT(m_quotaMap);
   return m_quotaMap->contains(origin);
 }
@@ -359,7 +357,7 @@ String DatabaseTracker::fullPathForDatabase(SecurityOrigin* origin,
       .isolatedCopy();
 }
 
-void DatabaseTracker::populateOrigins() {
+void DatabaseTracker::populateOriginsIfNeeded() {
   ASSERT(!m_databaseGuard.tryLock());
   if (m_quotaMap)
     return;
@@ -391,6 +389,7 @@ void DatabaseTracker::populateOrigins() {
 
 void DatabaseTracker::origins(Vector<RefPtr<SecurityOrigin>>& result) {
   MutexLocker lockDatabase(m_databaseGuard);
+  populateOriginsIfNeeded();
   ASSERT(m_quotaMap);
   copyKeysToVector(*m_quotaMap, result);
 }
@@ -708,6 +707,7 @@ unsigned long long DatabaseTracker::usageForOrigin(SecurityOrigin* origin) {
 unsigned long long DatabaseTracker::quotaForOriginNoLock(
     SecurityOrigin* origin) {
   ASSERT(!m_databaseGuard.tryLock());
+  populateOriginsIfNeeded();
   ASSERT(m_quotaMap);
   return m_quotaMap->get(origin);
 }
@@ -774,10 +774,11 @@ bool DatabaseTracker::addDatabase(SecurityOrigin* origin,
                                   const String& name,
                                   const String& path) {
   ASSERT(!m_databaseGuard.tryLock());
-  ASSERT(m_quotaMap);
   openTrackerDatabase(true);
   if (!m_database.isOpen())
     return false;
+  populateOriginsIfNeeded();
+  ASSERT(m_quotaMap);
 
   // New database should never be added until the origin has been established
   ASSERT(hasEntryForOriginNoLock(origin));
@@ -894,6 +895,7 @@ bool DatabaseTracker::deleteOrigin(SecurityOrigin* origin) {
 
     SQLiteFileSystem::deleteEmptyDatabaseDirectory(originPath(origin));
 
+    populateOriginsIfNeeded();
     RefPtr<SecurityOrigin> originPossiblyLastReference = origin;
     m_quotaMap->remove(origin);
 
