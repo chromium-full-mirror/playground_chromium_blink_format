@@ -147,7 +147,7 @@ Eina_List* ewk_back_forward_list_n_back_items_copy(
 
   if (limit == -1)
     limit = WKBackForwardListGetBackListCount(wkList);
-  EINA_SAFETY_ON_NULL_RETURN_VAL(limit >= 0, 0);
+  EINA_SAFETY_ON_FALSE_RETURN_VAL(limit >= 0, 0);
   WKRetainPtr<WKArrayRef> backList(
       AdoptWK, WKBackForwardListCopyBackListWithLimit(wkList, limit));
 
@@ -161,7 +161,7 @@ Eina_List* ewk_back_forward_list_n_forward_items_copy(
 
   if (limit == -1)
     limit = WKBackForwardListGetForwardListCount(wkList);
-  EINA_SAFETY_ON_NULL_RETURN_VAL(limit >= 0, 0);
+  EINA_SAFETY_ON_FALSE_RETURN_VAL(limit >= 0, 0);
   WKRetainPtr<WKArrayRef> forwardList(
       AdoptWK, WKBackForwardListCopyForwardListWithLimit(wkList, limit));
 
