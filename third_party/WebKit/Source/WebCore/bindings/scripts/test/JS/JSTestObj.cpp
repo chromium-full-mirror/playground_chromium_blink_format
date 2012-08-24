@@ -2934,6 +2934,8 @@ jsTestObjPrototypeFunctionOverloadedMethod(ExecState* exec) {
     return jsTestObjPrototypeFunctionOverloadedMethod9(exec);
   if ((argsCount == 1 && (arg0.isObject() && isJSArray(arg0))))
     return jsTestObjPrototypeFunctionOverloadedMethod10(exec);
+  if (argsCount < 1)
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
   return throwVMTypeError(exec);
 }
 
@@ -3006,6 +3008,8 @@ jsTestObjConstructorFunctionOverloadedMethod1(ExecState* exec) {
   if ((argsCount == 1 &&
        (arg0.isUndefinedOrNull() || arg0.isString() || arg0.isObject())))
     return jsTestObjConstructorFunctionOverloadedMethod12(exec);
+  if (argsCount < 1)
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
   return throwVMTypeError(exec);
 }
 

@@ -1993,6 +1993,8 @@ static v8::Handle<v8::Value> overloadedMethodCallback(
     return overloadedMethod9Callback(args);
   if ((args.Length() == 1 && (args[0]->IsArray())))
     return overloadedMethod10Callback(args);
+  if (args.Length() < 1)
+    return throwNotEnoughArgumentsError(args.GetIsolate());
   return throwTypeError(0, args.GetIsolate());
 }
 
@@ -2054,6 +2056,8 @@ static v8::Handle<v8::Value> overloadedMethod1Callback(
   if ((args.Length() == 1 && (args[0]->IsNull() || args[0]->IsUndefined() ||
                               args[0]->IsString() || args[0]->IsObject())))
     return overloadedMethod12Callback(args);
+  if (args.Length() < 1)
+    return throwNotEnoughArgumentsError(args.GetIsolate());
   return throwTypeError(0, args.GetIsolate());
 }
 
