@@ -105,6 +105,8 @@ class RenderRegion : public RenderReplaced {
   virtual LayoutUnit logicalWidthForFlowThreadContent() const;
   virtual LayoutUnit logicalHeightForFlowThreadContent() const;
 
+  virtual void expandToEncompassFlowThreadContentsIfNeeded(){};
+
  protected:
   void setRegionObjectsRegionStyle();
   void restoreRegionObjectsOriginalStyle();
