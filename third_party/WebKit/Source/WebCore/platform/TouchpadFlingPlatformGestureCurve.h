@@ -58,8 +58,9 @@ class TouchpadFlingPlatformGestureCurve : public PlatformGestureCurve {
       IntPoint cumulativeScroll = IntPoint());
   virtual ~TouchpadFlingPlatformGestureCurve();
 
-  virtual const char* debugName() const { return "TouchpadFling"; }
-  virtual bool apply(double monotonicTime, PlatformGestureCurveTarget*);
+  virtual const char* debugName() const OVERRIDE;
+  virtual bool apply(double monotonicTime,
+                     PlatformGestureCurveTarget*) OVERRIDE;
 
  private:
   TouchpadFlingPlatformGestureCurve(const FloatPoint& velocity,
