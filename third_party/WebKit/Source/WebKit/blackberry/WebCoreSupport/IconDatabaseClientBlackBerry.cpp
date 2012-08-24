@@ -19,7 +19,7 @@
 #include "config.h"
 #include "IconDatabaseClientBlackBerry.h"
 
-#include "BlackBerryPlatformClient.h"
+#include "BlackBerryPlatformSettings.h"
 #include "IconDatabase.h"
 #include "WebSettings.h"
 #include "WebString.h"
@@ -51,8 +51,8 @@ bool IconDatabaseClientBlackBerry::initIconDatabase(
 
   iconDatabase().setClient(this);
 
-  m_initState = iconDatabase().open(BlackBerry::Platform::Client::get()
-                                        ->getApplicationDataDirectory()
+  m_initState = iconDatabase().open(BlackBerry::Platform::Settings::instance()
+                                        ->applicationDataDirectory()
                                         .c_str(),
                                     IconDatabase::defaultDatabaseFilename())
                     ? InitializeSucceeded

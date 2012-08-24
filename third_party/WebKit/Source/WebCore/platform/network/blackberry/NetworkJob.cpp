@@ -39,6 +39,7 @@
 
 #include <BlackBerryPlatformClient.h>
 #include <BlackBerryPlatformLog.h>
+#include <BlackBerryPlatformSettings.h>
 #include <LocalizeResource.h>
 #include <network/MultipartStream.h>
 #include <network/NetworkStreamFactory.h>
@@ -829,7 +830,7 @@ bool NetworkJob::sendRequestWithCredentials(
       } else {
         if (m_handle->firstRequest().targetType() !=
                 ResourceRequest::TargetIsMainFrame &&
-            BlackBerry::Platform::Client::isChromeProcess())
+            BlackBerry::Platform::Settings::instance()->isChromeProcess())
           return false;
         Credential inputCredential;
         if (!m_frame->page()
