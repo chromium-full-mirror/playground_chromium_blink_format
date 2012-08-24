@@ -86,7 +86,8 @@ unsigned RenderMultiColumnSet::columnCount() const {
   LayoutUnit logicalHeightInColumns = flowThread()->isHorizontalWritingMode()
                                           ? regionRect().height()
                                           : regionRect().width();
-  return ceil(logicalHeightInColumns / computedColumnHeight());
+  return ceil(static_cast<float>(logicalHeightInColumns) /
+              computedColumnHeight());
 }
 
 LayoutRect RenderMultiColumnSet::columnRectAt(unsigned index) const {
