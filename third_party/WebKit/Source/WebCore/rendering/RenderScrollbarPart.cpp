@@ -87,9 +87,13 @@ void RenderScrollbarPart::computeScrollbarWidth() {
   if (!m_scrollbar->owningRenderer())
     return;
   RenderView* renderView = view();
+  // FIXME: We are querying layout information but nothing guarantees that it's
+  // up-to-date, especially since we are called at style change.
+  // FIXME: Querying the style's border information doesn't work on table cells
+  // with collapsing borders.
   int visibleSize = m_scrollbar->owningRenderer()->width() -
-                    m_scrollbar->owningRenderer()->borderLeft() -
-                    m_scrollbar->owningRenderer()->borderRight();
+                    m_scrollbar->owningRenderer()->style()->borderLeftWidth() -
+                    m_scrollbar->owningRenderer()->style()->borderRightWidth();
   int w = calcScrollbarThicknessUsing(MainOrPreferredSize, style()->width(),
                                       visibleSize, renderView);
   int minWidth = calcScrollbarThicknessUsing(MinSize, style()->minWidth(),
@@ -112,9 +116,13 @@ void RenderScrollbarPart::computeScrollbarHeight() {
   if (!m_scrollbar->owningRenderer())
     return;
   RenderView* renderView = view();
+  // FIXME: We are querying layout information but nothing guarantees that it's
+  // up-to-date, especially since we are called at style change.
+  // FIXME: Querying the style's border information doesn't work on table cells
+  // with collapsing borders.
   int visibleSize = m_scrollbar->owningRenderer()->height() -
-                    m_scrollbar->owningRenderer()->borderTop() -
-                    m_scrollbar->owningRenderer()->borderBottom();
+                    m_scrollbar->owningRenderer()->style()->borderTopWidth() -
+                    m_scrollbar->owningRenderer()->style()->borderBottomWidth();
   int h = calcScrollbarThicknessUsing(MainOrPreferredSize, style()->height(),
                                       visibleSize, renderView);
   int minHeight = calcScrollbarThicknessUsing(MinSize, style()->minHeight(),
