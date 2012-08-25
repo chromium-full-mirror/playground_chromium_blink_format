@@ -216,14 +216,17 @@ enum ClipRectsType {
 struct ClipRectsCache {
   ClipRectsCache() {
 #ifndef NDEBUG
-    for (int i = 0; i < NumCachedClipRectsTypes; ++i)
+    for (int i = 0; i < NumCachedClipRectsTypes; ++i) {
       m_clipRectsRoot[i] = 0;
+      m_respectingOverflowClip[i] = false;
+    }
 #endif
   }
 
   RefPtr<ClipRects> m_clipRects[NumCachedClipRectsTypes];
 #ifndef NDEBUG
   const RenderLayer* m_clipRectsRoot[NumCachedClipRectsTypes];
+  bool m_respectingOverflowClip[NumCachedClipRectsTypes];
 #endif
 };
 
@@ -382,6 +385,7 @@ class RenderLayer : public ScrollableArea {
                     const IntRect& damageRect);
 
   void updateScrollInfoAfterLayout();
+  bool usesCompositedScrolling() const;
 
   bool scroll(ScrollDirection, ScrollGranularity, float multiplier = 1);
   void autoscroll();
@@ -553,6 +557,7 @@ class RenderLayer : public ScrollableArea {
     PaintLayerPaintingCompositingBackgroundPhase = 1 << 5,
     PaintLayerPaintingCompositingForegroundPhase = 1 << 6,
     PaintLayerPaintingCompositingMaskPhase = 1 << 7,
+    PaintLayerPaintingOverflowContents = 1 << 8,
     PaintLayerPaintingCompositingAllPhases =
         (PaintLayerPaintingCompositingBackgroundPhase |
          PaintLayerPaintingCompositingForegroundPhase |
@@ -578,6 +583,8 @@ class RenderLayer : public ScrollableArea {
                               PaintBehavior,
                               RenderObject* paintingRoot);
 
+  enum ShouldRespectOverflowClip { IgnoreOverflowClip, RespectOverflowClip };
+
   // This method figures out our layerBounds in coordinates relative to
   // |rootLayer}.  It also computes our background and foreground clip rects
   // for painting/event handling.
@@ -590,14 +597,16 @@ class RenderLayer : public ScrollableArea {
       ClipRect& backgroundRect,
       ClipRect& foregroundRect,
       ClipRect& outlineRect,
-      OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize) const;
+      OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize,
+      ShouldRespectOverflowClip = RespectOverflowClip) const;
 
   // Compute and cache clip rects computed with the given layer as the root
   void updateClipRects(
       const RenderLayer* rootLayer,
       RenderRegion*,
       ClipRectsType,
-      OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize);
+      OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize,
+      ShouldRespectOverflowClip = RespectOverflowClip);
   // Compute and return the clip rects. If useCached is true, will used
   // previously computed clip rects on ancestors
   // (rather than computing them all from scratch up the parent chain).
@@ -606,7 +615,8 @@ class RenderLayer : public ScrollableArea {
       RenderRegion*,
       ClipRectsType,
       ClipRects&,
-      OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize) const;
+      OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize,
+      ShouldRespectOverflowClip = RespectOverflowClip) const;
 
   ClipRects* clipRects(ClipRectsType type) const {
     ASSERT(type < NumCachedClipRectsTypes);
@@ -1042,12 +1052,14 @@ class RenderLayer : public ScrollableArea {
       RenderRegion*,
       ClipRectsType,
       ClipRects&,
-      OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize) const;
+      OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize,
+      ShouldRespectOverflowClip = RespectOverflowClip) const;
   ClipRect backgroundClipRect(
       const RenderLayer* rootLayer,
       RenderRegion*,
       ClipRectsType,
-      OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize) const;
+      OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize,
+      ShouldRespectOverflowClip = RespectOverflowClip) const;
   LayoutRect paintingExtent(const RenderLayer* rootLayer,
                             const LayoutRect& paintDirtyRect,
                             PaintBehavior);

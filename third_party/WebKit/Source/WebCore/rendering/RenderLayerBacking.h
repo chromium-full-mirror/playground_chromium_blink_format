@@ -95,12 +95,15 @@ class RenderLayerBacking : public GraphicsLayerClient {
   bool hasContentsLayer() const { return m_foregroundLayer != 0; }
   GraphicsLayer* foregroundLayer() const { return m_foregroundLayer.get(); }
 
+  bool hasScrollingLayer() const { return m_scrollingLayer; }
+  GraphicsLayer* scrollingLayer() const { return m_scrollingLayer.get(); }
+  GraphicsLayer* scrollingContentsLayer() const {
+    return m_scrollingContentsLayer.get();
+  }
+
   bool hasMaskLayer() const { return m_maskLayer != 0; }
 
-  GraphicsLayer* parentForSublayers() const {
-    return m_containmentLayer ? m_containmentLayer.get()
-                              : m_graphicsLayer.get();
-  }
+  GraphicsLayer* parentForSublayers() const;
   GraphicsLayer* childForSuperlayers() const {
     return m_ancestorClippingLayer ? m_ancestorClippingLayer.get()
                                    : m_graphicsLayer.get();
@@ -231,6 +234,7 @@ class RenderLayerBacking : public GraphicsLayerClient {
   bool requiresHorizontalScrollbarLayer() const;
   bool requiresVerticalScrollbarLayer() const;
   bool requiresScrollCornerLayer() const;
+  bool updateScrollingLayers(bool scrollingLayers);
 
   GraphicsLayerPaintingPhase paintingPhaseForPrimaryLayer() const;
 
@@ -308,6 +312,12 @@ class RenderLayerBacking : public GraphicsLayerClient {
   OwnPtr<GraphicsLayer> m_layerForHorizontalScrollbar;
   OwnPtr<GraphicsLayer> m_layerForVerticalScrollbar;
   OwnPtr<GraphicsLayer> m_layerForScrollCorner;
+
+  OwnPtr<GraphicsLayer> m_scrollingLayer;  // only used if the layer is using
+                                           // composited scrolling.
+  OwnPtr<GraphicsLayer> m_scrollingContentsLayer;  // only used if the layer is
+                                                   // using composited
+                                                   // scrolling.
 
   IntRect m_compositedBounds;
 

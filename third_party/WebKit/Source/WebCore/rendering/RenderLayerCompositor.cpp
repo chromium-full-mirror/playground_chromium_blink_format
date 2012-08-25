@@ -1136,7 +1136,8 @@ void RenderLayerCompositor::rebuildCompositingLayerTree(
     // If the layer has a clipping layer the overflow controls layers will be
     // siblings of the clipping layer.
     // Otherwise, the overflow control layers are normal children.
-    if (!layerBacking->hasClippingLayer()) {
+    if (!layerBacking->hasClippingLayer() &&
+        !layerBacking->hasScrollingLayer()) {
       if (GraphicsLayer* overflowControlLayer =
               layerBacking->layerForHorizontalScrollbar()) {
         overflowControlLayer->removeFromParent();
@@ -1582,7 +1583,8 @@ bool RenderLayerCompositor::requiresCompositingLayer(
          clipsCompositingDescendants(layer) ||
          requiresCompositingForAnimation(renderer) ||
          requiresCompositingForFilters(renderer) ||
-         requiresCompositingForPosition(renderer, layer);
+         requiresCompositingForPosition(renderer, layer) ||
+         requiresCompositingForOverflowScrolling(layer);
 }
 
 bool RenderLayerCompositor::canBeComposited(const RenderLayer* layer) const {
@@ -1614,6 +1616,7 @@ bool RenderLayerCompositor::requiresOwnBackingStore(
       requiresCompositingForAnimation(renderer) ||
       requiresCompositingForFilters(renderer) ||
       requiresCompositingForPosition(renderer, layer) ||
+      requiresCompositingForOverflowScrolling(layer) ||
       renderer->isTransparent() || renderer->hasMask() ||
       renderer->hasReflection() || renderer->hasFilter())
     return true;
@@ -1676,6 +1679,9 @@ const char* RenderLayerCompositor::reasonForCompositing(
 
   if (requiresCompositingForPosition(renderer, layer))
     return "position: fixed";
+
+  if (requiresCompositingForOverflowScrolling(layer))
+    return "-webkit-overflow-scrolling: touch";
 
   if (layer->indirectCompositingReason() ==
       RenderLayer::IndirectCompositingForStacking)
@@ -2036,6 +2042,11 @@ bool RenderLayerCompositor::requiresCompositingForPosition(
     return false;
 
   return true;
+}
+
+bool RenderLayerCompositor::requiresCompositingForOverflowScrolling(
+    const RenderLayer* layer) const {
+  return layer->usesCompositedScrolling();
 }
 
 bool RenderLayerCompositor::isRunningAcceleratedTransformAnimation(
