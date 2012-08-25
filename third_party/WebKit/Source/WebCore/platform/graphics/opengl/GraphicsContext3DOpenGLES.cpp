@@ -31,6 +31,7 @@
 #if USE(3D_GRAPHICS)
 
 #include "GraphicsContext3D.h"
+
 #include "Extensions3DOpenGLES.h"
 #include "IntRect.h"
 #include "IntSize.h"
@@ -238,9 +239,9 @@ bool GraphicsContext3D::texImage2D(GC3Denum target,
     synthesizeGLError(INVALID_VALUE);
     return false;
   }
-  makeContextCurrent();
-  ::glTexImage2D(target, level, internalformat, width, height, border, format,
-                 type, pixels);
+
+  texImage2DDirect(target, level, internalformat, width, height, border, format,
+                   type, pixels);
   return true;
 }
 
