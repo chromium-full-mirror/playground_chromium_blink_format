@@ -178,6 +178,16 @@ void JIT::compileOpCall(OpcodeID opcodeID,
     int argCount = instruction[2].u.operand;
     int registerOffset = instruction[3].u.operand;
 
+    if (opcodeID == op_call && shouldEmitProfiling()) {
+      emitGetVirtualRegister(
+          registerOffset + CallFrame::argumentOffsetIncludingThis(0), regT0);
+      Jump done = emitJumpIfNotJSCell(regT0);
+      loadPtr(Address(regT0, JSCell::structureOffset()), regT0);
+      storePtr(regT0,
+               instruction[5].u.arrayProfile->addressOfLastSeenStructure());
+      done.link(this);
+    }
+
     addPtr(TrustedImm32(registerOffset * sizeof(Register)), callFrameRegister,
            regT1);
     store32(TrustedImm32(argCount),

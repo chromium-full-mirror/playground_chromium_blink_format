@@ -2053,6 +2053,7 @@ RegisterID* BytecodeGenerator::emitCall(OpcodeID opcodeID,
   emitExpressionInfo(divot, startOffset, endOffset);
 
   // Emit call.
+  ArrayProfile* arrayProfile = newArrayProfile();
   emitOpcode(opcodeID);
   instructions().append(func->index());  // func
   instructions().append(
@@ -2063,7 +2064,7 @@ RegisterID* BytecodeGenerator::emitCall(OpcodeID opcodeID,
 #else
   instructions().append(0);
 #endif
-  instructions().append(0);
+  instructions().append(arrayProfile);
   if (dst != ignoredResult()) {
     ValueProfile* profile = emitProfiledOpcode(op_call_put_result);
     instructions().append(dst->index());  // dst
