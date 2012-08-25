@@ -32,17 +32,15 @@
 #define V8NodeFilterCondition_h
 
 #include "NodeFilterCondition.h"
+#include "ScopedPersistent.h"
 #include <v8.h>
 #include <wtf/PassRefPtr.h>
 
-// NodeFilter is a JavaScript function that takes a Node as parameter and
-// returns a short (ACCEPT, SKIP, REJECT) as the result.
 namespace WebCore {
 
 class Node;
 class ScriptState;
 
-// NodeFilterCondition is a wrapper around a NodeFilter JS function.
 class V8NodeFilterCondition : public NodeFilterCondition {
  public:
   static PassRefPtr<V8NodeFilterCondition> create(
@@ -57,7 +55,7 @@ class V8NodeFilterCondition : public NodeFilterCondition {
  private:
   explicit V8NodeFilterCondition(v8::Handle<v8::Value> filter);
 
-  mutable v8::Persistent<v8::Value> m_filter;
+  ScopedPersistent<v8::Value> m_filter;
 };
 
 }  // namespace WebCore
