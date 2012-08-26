@@ -139,7 +139,11 @@ enum SpillRegistersMode { NeedToSpill, DontSpill };
 
 enum NoResultTag { NoResult };
 
-enum OptimizationFixpointState { FixpointConverged, FixpointNotConverged };
+enum OptimizationFixpointState {
+  BeforeFixpoint,
+  FixpointNotConverged,
+  FixpointConverged
+};
 
 inline bool shouldShowDisassembly() {
   return Options::showDisassembly() || Options::showDFGDisassembly();

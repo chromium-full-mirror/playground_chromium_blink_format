@@ -36,9 +36,7 @@ namespace DFG {
 
 class CSEPhase : public Phase {
  public:
-  CSEPhase(Graph& graph, OptimizationFixpointState fixpointState)
-      : Phase(graph, "common subexpression elimination"),
-        m_fixpointState(fixpointState) {
+  CSEPhase(Graph& graph) : Phase(graph, "common subexpression elimination") {
     // Replacements are used to implement local common subexpression
     // elimination.
     m_replacements.resize(m_graph.size());
@@ -321,8 +319,8 @@ class CSEPhase : public Phase {
     return false;
   }
 
-  bool checkStructureLoadElimination(const StructureSet& structureSet,
-                                     NodeIndex child1) {
+  bool checkStructureElimination(const StructureSet& structureSet,
+                                 NodeIndex child1) {
     for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       if (index == child1)
@@ -625,9 +623,36 @@ class CSEPhase : public Phase {
     return NoNode;
   }
 
-  NodeIndex getIndexedPropertyStorageLoadElimination(
-      NodeIndex child1,
-      bool hasIntegerIndexPrediction) {
+  bool checkArrayElimination(NodeIndex child1, Array::Mode arrayMode) {
+    for (unsigned i = m_indexInBlock; i--;) {
+      NodeIndex index = m_currentBlock->at(i);
+      if (index == child1)
+        break;
+
+      Node& node = m_graph[index];
+      switch (node.op()) {
+        case PutByOffset:
+        case PutStructure:
+          // Changing the structure or putting to the storage cannot
+          // change the property storage pointer.
+          break;
+
+        case CheckArray:
+          if (node.child1() == child1 && node.arrayMode() == arrayMode)
+            return true;
+          break;
+
+        default:
+          if (m_graph.clobbersWorld(index))
+            return false;
+          break;
+      }
+    }
+    return false;
+  }
+
+  NodeIndex getIndexedPropertyStorageLoadElimination(NodeIndex child1,
+                                                     Array::Mode arrayMode) {
     for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       if (index == child1)
@@ -636,11 +661,7 @@ class CSEPhase : public Phase {
       Node& node = m_graph[index];
       switch (node.op()) {
         case GetIndexedPropertyStorage: {
-          SpeculatedType basePrediction = m_graph[node.child2()].prediction();
-          bool nodeHasIntegerIndexPrediction =
-              !(!(basePrediction & SpecInt32) && basePrediction);
-          if (node.child1() == child1 &&
-              hasIntegerIndexPrediction == nodeHasIntegerIndexPrediction)
+          if (node.child1() == child1 && node.arrayMode() == arrayMode)
             return index;
           break;
         }
@@ -1000,7 +1021,7 @@ class CSEPhase : public Phase {
         // FIXME: We should be able to remove SetLocals that can exit; we just
         // need
         // to replace them with appropriate type checks.
-        if (m_fixpointState == FixpointNotConverged) {
+        if (m_graph.m_fixpointState == FixpointNotConverged) {
           // Need to be conservative at this time; if the SetLocal has any
           // chance of performing
           // any speculations then we cannot do anything.
@@ -1096,7 +1117,7 @@ class CSEPhase : public Phase {
 
       case PutGlobalVar:
       case PutGlobalVarCheck:
-        if (m_fixpointState == FixpointNotConverged)
+        if (m_graph.m_fixpointState == FixpointNotConverged)
           break;
         eliminate(globalVarStoreElimination(node.registerPointer()));
         break;
@@ -1124,8 +1145,8 @@ class CSEPhase : public Phase {
 
       case CheckStructure:
       case ForwardCheckStructure:
-        if (checkStructureLoadElimination(node.structureSet(),
-                                          node.child1().index()))
+        if (checkStructureElimination(node.structureSet(),
+                                      node.child1().index()))
           eliminate();
         break;
 
@@ -1137,7 +1158,7 @@ class CSEPhase : public Phase {
         break;
 
       case PutStructure:
-        if (m_fixpointState == FixpointNotConverged)
+        if (m_graph.m_fixpointState == FixpointNotConverged)
           break;
         eliminate(putStructureStoreElimination(node.child1().index()),
                   PhantomPutStructure);
@@ -1148,12 +1169,14 @@ class CSEPhase : public Phase {
           eliminate();
         break;
 
+      case CheckArray:
+        if (checkArrayElimination(node.child1().index(), node.arrayMode()))
+          eliminate();
+        break;
+
       case GetIndexedPropertyStorage: {
-        SpeculatedType basePrediction = m_graph[node.child2()].prediction();
-        bool nodeHasIntegerIndexPrediction =
-            !(!(basePrediction & SpecInt32) && basePrediction);
         setReplacement(getIndexedPropertyStorageLoadElimination(
-            node.child1().index(), nodeHasIntegerIndexPrediction));
+            node.child1().index(), node.arrayMode()));
         break;
       }
 
@@ -1170,7 +1193,7 @@ class CSEPhase : public Phase {
         break;
 
       case PutByOffset:
-        if (m_fixpointState == FixpointNotConverged)
+        if (m_graph.m_fixpointState == FixpointNotConverged)
           break;
         eliminate(putByOffsetStoreElimination(
             m_graph.m_storageAccessData[node.storageAccessDataIndex()]
@@ -1210,14 +1233,13 @@ class CSEPhase : public Phase {
   unsigned m_indexInBlock;
   Vector<NodeIndex, 16> m_replacements;
   FixedArray<unsigned, LastNodeType> m_lastSeen;
-  OptimizationFixpointState m_fixpointState;
   bool m_changed;  // Only tracks changes that have a substantive effect on
                    // other optimizations.
 };
 
-bool performCSE(Graph& graph, OptimizationFixpointState fixpointState) {
+bool performCSE(Graph& graph) {
   SamplingRegion samplingRegion("DFG CSE Phase");
-  return runPhase<CSEPhase>(graph, fixpointState);
+  return runPhase<CSEPhase>(graph);
 }
 }
 }  // namespace JSC::DFG

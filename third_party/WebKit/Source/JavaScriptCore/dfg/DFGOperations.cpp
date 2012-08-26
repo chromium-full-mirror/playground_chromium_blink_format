@@ -652,6 +652,14 @@ EncodedJSValue DFG_OPERATION operationArrayPush(ExecState* exec,
   return JSValue::encode(jsNumber(array->length()));
 }
 
+EncodedJSValue DFG_OPERATION operationArrayPop(ExecState* exec,
+                                               JSArray* array) {
+  JSGlobalData* globalData = &exec->globalData();
+  NativeCallFrameTracer tracer(globalData, exec);
+
+  return JSValue::encode(array->pop(exec));
+}
+
 EncodedJSValue DFG_OPERATION operationRegExpExec(ExecState* exec,
                                                  JSCell* base,
                                                  JSCell* argument) {
@@ -682,14 +690,6 @@ size_t DFG_OPERATION operationRegExpTest(ExecState* exec,
   JSString* input = argument->isString() ? asString(argument)
                                          : asObject(argument)->toString(exec);
   return asRegExpObject(base)->test(exec, input);
-}
-
-EncodedJSValue DFG_OPERATION operationArrayPop(ExecState* exec,
-                                               JSArray* array) {
-  JSGlobalData* globalData = &exec->globalData();
-  NativeCallFrameTracer tracer(globalData, exec);
-
-  return JSValue::encode(array->pop(exec));
 }
 
 void DFG_OPERATION operationPutByIdStrict(ExecState* exec,

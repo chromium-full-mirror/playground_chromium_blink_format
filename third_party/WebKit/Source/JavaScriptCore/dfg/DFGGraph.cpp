@@ -41,6 +41,20 @@ static const char* dfgOpNames[] = {
 #undef STRINGIZE_DFG_OP_ENUM
 };
 
+Graph::Graph(JSGlobalData& globalData,
+             CodeBlock* codeBlock,
+             unsigned osrEntryBytecodeIndex,
+             const Operands<JSValue>& mustHandleValues)
+    : m_globalData(globalData),
+      m_codeBlock(codeBlock),
+      m_profiledBlock(codeBlock->alternative()),
+      m_hasArguments(false),
+      m_osrEntryBytecodeIndex(osrEntryBytecodeIndex),
+      m_mustHandleValues(mustHandleValues),
+      m_fixpointState(BeforeFixpoint) {
+  ASSERT(m_profiledBlock);
+}
+
 const char* Graph::opName(NodeType op) {
   return dfgOpNames[op];
 }
@@ -190,6 +204,8 @@ void Graph::dump(const char* prefix, NodeIndex nodeIndex) {
         dataLog(", ");
       else
         hasPrinted = true;
+      if (!m_varArgChildren[childIdx])
+        continue;
       dataLog("%s@%u%s", useKindToString(m_varArgChildren[childIdx].useKind()),
               m_varArgChildren[childIdx].index(),
               speculationToAbbreviatedString(
@@ -416,30 +432,33 @@ void Graph::dump() {
 }
 
 // FIXME: Convert this to be iterative, not recursive.
-#define DO_TO_CHILDREN(node, thingToDo)                                       \
-  do {                                                                        \
-    Node& _node = (node);                                                     \
-    if (_node.flags() & NodeHasVarArgs) {                                     \
-      for (unsigned _childIdx = _node.firstChild();                           \
-           _childIdx < _node.firstChild() + _node.numChildren(); _childIdx++) \
-        thingToDo(m_varArgChildren[_childIdx]);                               \
-    } else {                                                                  \
-      if (!_node.child1()) {                                                  \
-        ASSERT(!_node.child2() && !_node.child3());                           \
-        break;                                                                \
-      }                                                                       \
-      thingToDo(_node.child1());                                              \
-                                                                              \
-      if (!_node.child2()) {                                                  \
-        ASSERT(!_node.child3());                                              \
-        break;                                                                \
-      }                                                                       \
-      thingToDo(_node.child2());                                              \
-                                                                              \
-      if (!_node.child3())                                                    \
-        break;                                                                \
-      thingToDo(_node.child3());                                              \
-    }                                                                         \
+#define DO_TO_CHILDREN(node, thingToDo)                          \
+  do {                                                           \
+    Node& _node = (node);                                        \
+    if (_node.flags() & NodeHasVarArgs) {                        \
+      for (unsigned _childIdx = _node.firstChild();              \
+           _childIdx < _node.firstChild() + _node.numChildren(); \
+           _childIdx++) {                                        \
+        if (!!m_varArgChildren[_childIdx])                       \
+          thingToDo(m_varArgChildren[_childIdx]);                \
+      }                                                          \
+    } else {                                                     \
+      if (!_node.child1()) {                                     \
+        ASSERT(!_node.child2() && !_node.child3());              \
+        break;                                                   \
+      }                                                          \
+      thingToDo(_node.child1());                                 \
+                                                                 \
+      if (!_node.child2()) {                                     \
+        ASSERT(!_node.child3());                                 \
+        break;                                                   \
+      }                                                          \
+      thingToDo(_node.child2());                                 \
+                                                                 \
+      if (!_node.child3())                                       \
+        break;                                                   \
+      thingToDo(_node.child3());                                 \
+    }                                                            \
   } while (false)
 
 void Graph::refChildren(NodeIndex op) {
@@ -514,6 +533,8 @@ void Graph::collectGarbage() {
     if (node.flags() & NodeHasVarArgs) {
       for (unsigned childIdx = node.firstChild();
            childIdx < node.firstChild() + node.numChildren(); ++childIdx) {
+        if (!m_varArgChildren[childIdx])
+          continue;
         NodeIndex childNodeIndex = m_varArgChildren[childIdx].index();
         if (!at(childNodeIndex).ref())
           continue;

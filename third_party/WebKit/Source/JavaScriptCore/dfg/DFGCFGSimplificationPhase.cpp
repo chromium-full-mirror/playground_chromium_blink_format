@@ -730,9 +730,11 @@ class CFGSimplificationPhase : public Phase {
         // If the child is a GetLocal, then we might like to fix it.
         if (node.flags() & NodeHasVarArgs) {
           for (unsigned childIdx = node.firstChild();
-               childIdx < node.firstChild() + node.numChildren(); ++childIdx)
-            fixPossibleGetLocal(firstBlock, m_graph.m_varArgChildren[childIdx],
-                                changeRef);
+               childIdx < node.firstChild() + node.numChildren(); ++childIdx) {
+            if (!!m_graph.m_varArgChildren[childIdx])
+              fixPossibleGetLocal(
+                  firstBlock, m_graph.m_varArgChildren[childIdx], changeRef);
+          }
         } else if (!!node.child1()) {
           fixPossibleGetLocal(firstBlock, node.children.child1(), changeRef);
           if (!!node.child2()) {
