@@ -31,7 +31,7 @@
 #include "CSSProperty.h"
 #include "CSSPropertyNames.h"
 #include "CSSValueKeywords.h"
-#include "CSSValueList.h"
+#include "CSSValuePool.h"
 #include "Document.h"
 #include "EditingStyle.h"
 #include "Editor.h"
@@ -433,7 +433,9 @@ void ApplyStyleCommand::applyRelativeFontStyleChange(EditingStyle* style) {
     }
     if (currentFontSize != desiredFontSize) {
       inlineStyleDecl->setProperty(
-          CSSPropertyFontSize, String::number(desiredFontSize) + "px", false);
+          CSSPropertyFontSize, cssValuePool().createValue(
+                                   desiredFontSize, CSSPrimitiveValue::CSS_PX),
+          false);
       setNodeAttribute(element.get(), styleAttr, inlineStyleDecl->asText());
     }
     if (inlineStyleDecl->isEmpty()) {
