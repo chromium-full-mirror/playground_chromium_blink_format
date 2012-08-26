@@ -30,48 +30,37 @@
 
 namespace WebCore {
 
-#ifndef TEXMAP_OPENGL_ES_2
-#define OES2_PRECISION_DEFINITIONS "#define lowp\n#define highp\n"
-#define OES2_FRAGMENT_SHADER_DEFAULT_PRECISION
-#else
-#define OES2_PRECISION_DEFINITIONS
-#define OES2_FRAGMENT_SHADER_DEFAULT_PRECISION "precision mediump float; \n"
-#endif
+#define STRINGIFY(src...) #src
 
-#define STRINGIFY_VAL(src...) #src
-#define VERTEX_SHADER(src...) \
-  OES2_PRECISION_DEFINITIONS  \
-  STRINGIFY_VAL(src)
-#define FRAGMENT_SHADER(src...)          \
-  OES2_PRECISION_DEFINITIONS             \
-  OES2_FRAGMENT_SHADER_DEFAULT_PRECISION \
-  STRINGIFY_VAL(src)
+static const char* fragmentShaderSourceOpacityAndMask =
+    STRINGIFY(precision mediump float; uniform sampler2D s_source;
+              uniform sampler2D s_mask;
+              uniform lowp float u_opacity;
+              varying highp vec2 v_sourceTexCoord;
+              varying highp vec2 v_maskTexCoord;
+              void main(void) {
+                lowp vec4 color = texture2D(s_source, v_sourceTexCoord);
+                lowp vec4 maskColor = texture2D(s_mask, v_maskTexCoord);
+                lowp float fragmentAlpha = u_opacity * maskColor.a;
+                gl_FragColor =
+                    vec4(color.rgb * fragmentAlpha, color.a * fragmentAlpha);
+              });
 
-static const char* fragmentShaderSourceOpacityAndMask = FRAGMENT_SHADER(
-    uniform sampler2D s_source; uniform sampler2D s_mask;
-    uniform lowp float u_opacity;
-    varying highp vec2 v_sourceTexCoord;
-    varying highp vec2 v_maskTexCoord;
-    void main(void) {
-      lowp vec4 color = texture2D(s_source, v_sourceTexCoord);
-      lowp vec4 maskColor = texture2D(s_mask, v_maskTexCoord);
-      lowp float fragmentAlpha = u_opacity * maskColor.a;
-      gl_FragColor = vec4(color.rgb * fragmentAlpha, color.a * fragmentAlpha);
-    });
+static const char* fragmentShaderSourceRectOpacityAndMask =
+    STRINGIFY(precision mediump float; uniform sampler2DRect s_source;
+              uniform sampler2DRect s_mask;
+              uniform lowp float u_opacity;
+              varying highp vec2 v_sourceTexCoord;
+              varying highp vec2 v_maskTexCoord;
+              void main(void) {
+                lowp vec4 color = texture2DRect(s_source, v_sourceTexCoord);
+                lowp vec4 maskColor = texture2DRect(s_mask, v_maskTexCoord);
+                lowp float fragmentAlpha = u_opacity * maskColor.a;
+                gl_FragColor =
+                    vec4(color.rgb * fragmentAlpha, color.a * fragmentAlpha);
+              });
 
-static const char* fragmentShaderSourceRectOpacityAndMask = FRAGMENT_SHADER(
-    uniform sampler2DRect s_source; uniform sampler2DRect s_mask;
-    uniform lowp float u_opacity;
-    varying highp vec2 v_sourceTexCoord;
-    varying highp vec2 v_maskTexCoord;
-    void main(void) {
-      lowp vec4 color = texture2DRect(s_source, v_sourceTexCoord);
-      lowp vec4 maskColor = texture2DRect(s_mask, v_maskTexCoord);
-      lowp float fragmentAlpha = u_opacity * maskColor.a;
-      gl_FragColor = vec4(color.rgb * fragmentAlpha, color.a * fragmentAlpha);
-    });
-
-static const char* vertexShaderSourceOpacityAndMask = VERTEX_SHADER(
+static const char* vertexShaderSourceOpacityAndMask = STRINGIFY(
     uniform mat4 u_matrix; uniform lowp float u_flip; attribute vec4 a_vertex;
     varying highp vec2 v_sourceTexCoord;
     varying highp vec2 v_maskTexCoord;
@@ -83,16 +72,17 @@ static const char* vertexShaderSourceOpacityAndMask = VERTEX_SHADER(
     });
 
 static const char* fragmentShaderSourceSimple =
-    FRAGMENT_SHADER(uniform sampler2D s_source; uniform lowp float u_opacity;
-                    varying highp vec2 v_sourceTexCoord;
-                    void main(void) {
-                      lowp vec4 color = texture2D(s_source, v_sourceTexCoord);
-                      gl_FragColor =
-                          vec4(color.rgb * u_opacity, color.a * u_opacity);
-                    });
+    STRINGIFY(precision mediump float; uniform sampler2D s_source;
+              uniform lowp float u_opacity;
+              varying highp vec2 v_sourceTexCoord;
+              void main(void) {
+                lowp vec4 color = texture2D(s_source, v_sourceTexCoord);
+                gl_FragColor = vec4(color.rgb * u_opacity, color.a * u_opacity);
+              });
 
-static const char* fragmentShaderSourceAntialiasingNoMask = FRAGMENT_SHADER(
-    uniform sampler2D s_source; varying highp vec2 v_sourceTexCoord;
+static const char* fragmentShaderSourceAntialiasingNoMask = STRINGIFY(
+    precision mediump float; uniform sampler2D s_source;
+    varying highp vec2 v_sourceTexCoord;
     uniform lowp float u_opacity;
     uniform vec3 u_expandedQuadEdgesInScreenSpace[8];
     void main() {
@@ -133,17 +123,18 @@ static const char* fragmentShaderSourceAntialiasingNoMask = FRAGMENT_SHADER(
                      min(min(a0, a2) * min(a1, a3), min(a4, a6) * min(a5, a7));
     });
 
-static const char* fragmentShaderSourceRectSimple = FRAGMENT_SHADER(
-    uniform sampler2DRect s_source; uniform lowp vec2 u_textureSize;
-    uniform lowp float u_opacity;
-    varying highp vec2 v_sourceTexCoord;
-    void main(void) {
-      lowp vec4 color =
-          texture2DRect(s_source, u_textureSize * v_sourceTexCoord);
-      gl_FragColor = vec4(color.rgb * u_opacity, color.a * u_opacity);
-    });
+static const char* fragmentShaderSourceRectSimple =
+    STRINGIFY(precision mediump float; uniform sampler2DRect s_source;
+              uniform lowp vec2 u_textureSize;
+              uniform lowp float u_opacity;
+              varying highp vec2 v_sourceTexCoord;
+              void main(void) {
+                lowp vec4 color =
+                    texture2DRect(s_source, u_textureSize * v_sourceTexCoord);
+                gl_FragColor = vec4(color.rgb * u_opacity, color.a * u_opacity);
+              });
 
-static const char* vertexShaderSourceSimple = VERTEX_SHADER(
+static const char* vertexShaderSourceSimple = STRINGIFY(
     uniform mat4 u_matrix; uniform lowp float u_flip; attribute vec4 a_vertex;
     varying highp vec2 v_sourceTexCoord;
     void main(void) {
@@ -153,11 +144,12 @@ static const char* vertexShaderSourceSimple = VERTEX_SHADER(
     });
 
 static const char* vertexShaderSourceSolidColor =
-    VERTEX_SHADER(uniform mat4 u_matrix; attribute vec4 a_vertex;
-                  void main(void) { gl_Position = u_matrix * a_vertex; });
+    STRINGIFY(uniform mat4 u_matrix; attribute vec4 a_vertex;
+              void main(void) { gl_Position = u_matrix * a_vertex; });
 
-static const char* fragmentShaderSourceSolidColor = VERTEX_SHADER(
-    uniform vec4 u_color; void main(void) { gl_FragColor = u_color; });
+static const char* fragmentShaderSourceSolidColor =
+    STRINGIFY(precision mediump float; uniform vec4 u_color;
+              void main(void) { gl_FragColor = u_color; });
 
 PassRefPtr<TextureMapperShaderProgramSolidColor>
 TextureMapperShaderManager::solidColorProgram() {
@@ -184,22 +176,22 @@ TextureMapperShaderManager::getShaderProgram(ShaderType shaderType) {
 
   switch (shaderType) {
     case Simple:
-      program = TextureMapperShaderProgramSimple::create();
+      program = TextureMapperShaderProgramSimple::create(m_context);
       break;
     case RectSimple:
-      program = TextureMapperShaderProgramRectSimple::create();
+      program = TextureMapperShaderProgramRectSimple::create(m_context);
       break;
     case AntialiasingNoMask:
-      program = TextureMapperShaderProgramAntialiasingNoMask::create();
+      program = TextureMapperShaderProgramAntialiasingNoMask::create(m_context);
       break;
     case OpacityAndMask:
-      program = TextureMapperShaderProgramOpacityAndMask::create();
+      program = TextureMapperShaderProgramOpacityAndMask::create(m_context);
       break;
     case RectOpacityAndMask:
-      program = TextureMapperShaderProgramRectOpacityAndMask::create();
+      program = TextureMapperShaderProgramRectOpacityAndMask::create(m_context);
       break;
     case SolidColor:
-      program = TextureMapperShaderProgramSolidColor::create();
+      program = TextureMapperShaderProgramSolidColor::create(m_context);
       break;
     case Invalid:
       ASSERT_NOT_REACHED();
@@ -209,9 +201,11 @@ TextureMapperShaderManager::getShaderProgram(ShaderType shaderType) {
 }
 
 TextureMapperShaderProgram::TextureMapperShaderProgram(
+    GraphicsContext3D* context,
     const char* vertexShaderSource,
     const char* fragmentShaderSource)
-    : m_id(0),
+    : m_context(context),
+      m_id(0),
       m_vertexAttrib(0),
       m_vertexShader(0),
       m_fragmentShader(0),
@@ -227,45 +221,49 @@ TextureMapperShaderProgram::TextureMapperShaderProgram(
 void TextureMapperShaderProgram::initializeProgram() {
   const char* vertexShaderSourceProgram = vertexShaderSource();
   const char* fragmentShaderSourceProgram = fragmentShaderSource();
-  GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
-  GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-  glShaderSource(vertexShader, 1, &vertexShaderSourceProgram, 0);
-  glShaderSource(fragmentShader, 1, &fragmentShaderSourceProgram, 0);
-  GLuint programID = glCreateProgram();
-  glCompileShader(vertexShader);
-  glCompileShader(fragmentShader);
+  Platform3DObject vertexShader =
+      m_context->createShader(GraphicsContext3D::VERTEX_SHADER);
+  Platform3DObject fragmentShader =
+      m_context->createShader(GraphicsContext3D::FRAGMENT_SHADER);
+  m_context->shaderSource(vertexShader, vertexShaderSourceProgram);
+  m_context->shaderSource(fragmentShader, fragmentShaderSourceProgram);
+  Platform3DObject programID = m_context->createProgram();
+  m_context->compileShader(vertexShader);
+  m_context->compileShader(fragmentShader);
 
-  glAttachShader(programID, vertexShader);
-  glAttachShader(programID, fragmentShader);
-  glLinkProgram(programID);
+  m_context->attachShader(programID, vertexShader);
+  m_context->attachShader(programID, fragmentShader);
+  m_context->linkProgram(programID);
 
-  m_vertexAttrib = glGetAttribLocation(programID, "a_vertex");
+  m_vertexAttrib = m_context->getAttribLocation(programID, "a_vertex");
 
   m_id = programID;
   m_vertexShader = vertexShader;
   m_fragmentShader = fragmentShader;
 }
 
-void TextureMapperShaderProgram::getUniformLocation(GLint& variable,
+void TextureMapperShaderProgram::getUniformLocation(GC3Dint& variable,
                                                     const char* name) {
-  variable = glGetUniformLocation(m_id, name);
+  variable = m_context->getUniformLocation(m_id, name);
   ASSERT(variable >= 0);
 }
 
 TextureMapperShaderProgram::~TextureMapperShaderProgram() {
-  GLuint programID = m_id;
+  Platform3DObject programID = m_id;
   if (!programID)
     return;
 
-  glDetachShader(programID, m_vertexShader);
-  glDeleteShader(m_vertexShader);
-  glDetachShader(programID, m_fragmentShader);
-  glDeleteShader(m_fragmentShader);
-  glDeleteProgram(programID);
+  m_context->detachShader(programID, m_vertexShader);
+  m_context->deleteShader(m_vertexShader);
+  m_context->detachShader(programID, m_fragmentShader);
+  m_context->deleteShader(m_fragmentShader);
+  m_context->deleteProgram(programID);
 }
 
-TextureMapperShaderProgramSimple::TextureMapperShaderProgramSimple()
-    : TextureMapperShaderProgram(vertexShaderSourceSimple,
+TextureMapperShaderProgramSimple::TextureMapperShaderProgramSimple(
+    GraphicsContext3D* context)
+    : TextureMapperShaderProgram(context,
+                                 vertexShaderSourceSimple,
                                  fragmentShaderSourceSimple) {
   initializeProgram();
   getUniformLocation(m_flipLocation, "u_flip");
@@ -274,16 +272,20 @@ TextureMapperShaderProgramSimple::TextureMapperShaderProgramSimple()
   getUniformLocation(m_opacityLocation, "u_opacity");
 }
 
-TextureMapperShaderProgramSolidColor::TextureMapperShaderProgramSolidColor()
-    : TextureMapperShaderProgram(vertexShaderSourceSolidColor,
+TextureMapperShaderProgramSolidColor::TextureMapperShaderProgramSolidColor(
+    GraphicsContext3D* context)
+    : TextureMapperShaderProgram(context,
+                                 vertexShaderSourceSolidColor,
                                  fragmentShaderSourceSolidColor) {
   initializeProgram();
   getUniformLocation(m_matrixLocation, "u_matrix");
   getUniformLocation(m_colorLocation, "u_color");
 }
 
-TextureMapperShaderProgramRectSimple::TextureMapperShaderProgramRectSimple()
-    : TextureMapperShaderProgram(vertexShaderSourceSimple,
+TextureMapperShaderProgramRectSimple::TextureMapperShaderProgramRectSimple(
+    GraphicsContext3D* context)
+    : TextureMapperShaderProgram(context,
+                                 vertexShaderSourceSimple,
                                  fragmentShaderSourceRectSimple) {
   initializeProgram();
   getUniformLocation(m_matrixLocation, "u_matrix");
@@ -294,8 +296,9 @@ TextureMapperShaderProgramRectSimple::TextureMapperShaderProgramRectSimple()
 }
 
 TextureMapperShaderProgramOpacityAndMask::
-    TextureMapperShaderProgramOpacityAndMask()
-    : TextureMapperShaderProgram(vertexShaderSourceOpacityAndMask,
+    TextureMapperShaderProgramOpacityAndMask(GraphicsContext3D* context)
+    : TextureMapperShaderProgram(context,
+                                 vertexShaderSourceOpacityAndMask,
                                  fragmentShaderSourceOpacityAndMask) {
   initializeProgram();
   getUniformLocation(m_matrixLocation, "u_matrix");
@@ -306,8 +309,9 @@ TextureMapperShaderProgramOpacityAndMask::
 }
 
 TextureMapperShaderProgramRectOpacityAndMask::
-    TextureMapperShaderProgramRectOpacityAndMask()
-    : TextureMapperShaderProgram(vertexShaderSourceOpacityAndMask,
+    TextureMapperShaderProgramRectOpacityAndMask(GraphicsContext3D* context)
+    : TextureMapperShaderProgram(context,
+                                 vertexShaderSourceOpacityAndMask,
                                  fragmentShaderSourceRectOpacityAndMask) {
   initializeProgram();
   getUniformLocation(m_matrixLocation, "u_matrix");
@@ -318,8 +322,9 @@ TextureMapperShaderProgramRectOpacityAndMask::
 }
 
 TextureMapperShaderProgramAntialiasingNoMask::
-    TextureMapperShaderProgramAntialiasingNoMask()
-    : TextureMapperShaderProgram(vertexShaderSourceSimple,
+    TextureMapperShaderProgramAntialiasingNoMask(GraphicsContext3D* context)
+    : TextureMapperShaderProgram(context,
+                                 vertexShaderSourceSimple,
                                  fragmentShaderSourceAntialiasingNoMask) {
   initializeProgram();
   getUniformLocation(m_matrixLocation, "u_matrix");
@@ -330,9 +335,9 @@ TextureMapperShaderProgramAntialiasingNoMask::
   getUniformLocation(m_flipLocation, "u_flip");
 }
 
-TextureMapperShaderManager::TextureMapperShaderManager() {
-  ASSERT(initializeOpenGLShims());
-}
+TextureMapperShaderManager::TextureMapperShaderManager(
+    GraphicsContext3D* context)
+    : m_context(context) {}
 
 TextureMapperShaderManager::~TextureMapperShaderManager() {}
 
@@ -343,27 +348,27 @@ TextureMapperShaderManager::~TextureMapperShaderManager() {}
 #define GAUSSIAN_KERNEL_STEP 0.2
 
 StandardFilterProgram::~StandardFilterProgram() {
-  glDetachShader(m_id, m_vertexShader);
-  glDeleteShader(m_vertexShader);
-  glDetachShader(m_id, m_fragmentShader);
-  glDeleteShader(m_fragmentShader);
-  glDeleteProgram(m_id);
+  m_context->detachShader(m_id, m_vertexShader);
+  m_context->deleteShader(m_vertexShader);
+  m_context->detachShader(m_id, m_fragmentShader);
+  m_context->deleteShader(m_fragmentShader);
+  m_context->deleteProgram(m_id);
 }
 
 StandardFilterProgram::StandardFilterProgram(
+    GraphicsContext3D* context,
     FilterOperation::OperationType type,
     unsigned pass)
-    : m_id(0) {
+    : m_context(context), m_id(0) {
   const char* vertexShaderSource =
-      VERTEX_SHADER(attribute vec4 a_vertex; attribute vec4 a_texCoord;
-                    varying highp vec2 v_texCoord; void main(void) {
-                      v_texCoord = vec2(a_texCoord);
-                      gl_Position = a_vertex;
-                    });
+      STRINGIFY(attribute vec4 a_vertex; attribute vec4 a_texCoord;
+                varying highp vec2 v_texCoord; void main(void) {
+                  v_texCoord = vec2(a_texCoord);
+                  gl_Position = a_vertex;
+                });
 
 #define STANDARD_FILTER(x...)                                      \
-  OES2_PRECISION_DEFINITIONS                                       \
-  OES2_FRAGMENT_SHADER_DEFAULT_PRECISION                           \
+  "precision mediump float;\n"                                     \
   "varying highp vec2 v_texCoord;\n"                               \
   "uniform highp float u_amount;\n"                                \
   "uniform sampler2D u_texture;\n" #x                              \
@@ -459,38 +464,39 @@ StandardFilterProgram::StandardFilterProgram(
       });
       break;
     case FilterOperation::BLUR:
-      fragmentShaderSource = FRAGMENT_SHADER(
-          varying highp vec2 v_texCoord; uniform lowp vec2 u_blurRadius;
-          uniform sampler2D u_texture;
-          uniform float u_gaussianKernel[GAUSSIAN_KERNEL_HALF_WIDTH];
+      fragmentShaderSource =
+          STRINGIFY(precision mediump float; varying highp vec2 v_texCoord;
+                    uniform lowp vec2 u_blurRadius; uniform sampler2D u_texture;
+                    uniform float u_gaussianKernel[GAUSSIAN_KERNEL_HALF_WIDTH];
 
-          lowp vec4 sampleColor(float radius) {
-            vec2 coord = v_texCoord + radius * u_blurRadius;
-            return texture2D(u_texture, coord) *
-                   float(coord.x > 0. && coord.y > 0. && coord.x < 1. &&
-                         coord.y < 1.);
-          }
+                    lowp vec4 sampleColor(float radius) {
+                      vec2 coord = v_texCoord + radius * u_blurRadius;
+                      return texture2D(u_texture, coord) *
+                             float(coord.x > 0. && coord.y > 0. &&
+                                   coord.x < 1. && coord.y < 1.);
+                    }
 
-          vec4 blur() {
-            vec4 total = sampleColor(0) * u_gaussianKernel[0];
-            for (int i = 1; i < GAUSSIAN_KERNEL_HALF_WIDTH; i++) {
-              total += sampleColor(float(i) * GAUSSIAN_KERNEL_STEP) *
-                       u_gaussianKernel[i];
-              total += sampleColor(float(-1 * i) * GAUSSIAN_KERNEL_STEP) *
-                       u_gaussianKernel[i];
-            }
+                    vec4 blur() {
+                      vec4 total = sampleColor(0) * u_gaussianKernel[0];
+                      for (int i = 1; i < GAUSSIAN_KERNEL_HALF_WIDTH; i++) {
+                        total += sampleColor(float(i) * GAUSSIAN_KERNEL_STEP) *
+                                 u_gaussianKernel[i];
+                        total +=
+                            sampleColor(float(-1 * i) * GAUSSIAN_KERNEL_STEP) *
+                            u_gaussianKernel[i];
+                      }
 
-            return total;
-          }
+                      return total;
+                    }
 
-          void main(void) { gl_FragColor = blur(); });
+                    void main(void) { gl_FragColor = blur(); });
       break;
     case FilterOperation::DROP_SHADOW:
       switch (pass) {
         case 0: {
           // First pass: horizontal alpha blur.
-          fragmentShaderSource = FRAGMENT_SHADER(
-              varying highp vec2 v_texCoord;
+          fragmentShaderSource = STRINGIFY(
+              precision mediump float; varying highp vec2 v_texCoord;
               uniform lowp float u_shadowBlurRadius;
               uniform lowp vec2 u_shadowOffset; uniform sampler2D u_texture;
               uniform float u_gaussianKernel[GAUSSIAN_KERNEL_HALF_WIDTH];
@@ -522,8 +528,8 @@ StandardFilterProgram::StandardFilterProgram(
         }
         case 1: {
           // Second pass: vertical alpha blur and composite with origin.
-          fragmentShaderSource = FRAGMENT_SHADER(
-              varying highp vec2 v_texCoord;
+          fragmentShaderSource = STRINGIFY(
+              precision mediump float; varying highp vec2 v_texCoord;
               uniform lowp float u_shadowBlurRadius;
               uniform lowp vec4 u_shadowColor; uniform sampler2D u_texture;
               uniform sampler2D u_contentTexture;
@@ -567,26 +573,28 @@ StandardFilterProgram::StandardFilterProgram(
 
   if (!fragmentShaderSource)
     return;
-  GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
-  GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-  glShaderSource(vertexShader, 1, &vertexShaderSource, 0);
-  glShaderSource(fragmentShader, 1, &fragmentShaderSource, 0);
-  GLuint programID = glCreateProgram();
-  glCompileShader(vertexShader);
-  glCompileShader(fragmentShader);
+  Platform3DObject vertexShader =
+      m_context->createShader(GraphicsContext3D::VERTEX_SHADER);
+  Platform3DObject fragmentShader =
+      m_context->createShader(GraphicsContext3D::FRAGMENT_SHADER);
+  m_context->shaderSource(vertexShader, vertexShaderSource);
+  m_context->shaderSource(fragmentShader, fragmentShaderSource);
+  Platform3DObject programID = m_context->createProgram();
+  m_context->compileShader(vertexShader);
+  m_context->compileShader(fragmentShader);
 #if !LOG_DISABLED
-  GLchar log[100];
-  GLint len;
-  glGetShaderInfoLog(fragmentShader, 100, &len, log);
+  String log;
+  m_context->getShaderInfoLog(fragmentShader);
   WTFLog(&LogCompositing, "%s\n", log);
 #endif
-  glAttachShader(programID, vertexShader);
-  glAttachShader(programID, fragmentShader);
-  glLinkProgram(programID);
+  m_context->attachShader(programID, vertexShader);
+  m_context->attachShader(programID, fragmentShader);
+  m_context->linkProgram(programID);
 
-  m_vertexAttrib = glGetAttribLocation(programID, "a_vertex");
-  m_texCoordAttrib = glGetAttribLocation(programID, "a_texCoord");
-  m_textureUniformLocation = glGetUniformLocation(programID, "u_texture");
+  m_vertexAttrib = m_context->getAttribLocation(programID, "a_vertex");
+  m_texCoordAttrib = m_context->getAttribLocation(programID, "a_texCoord");
+  m_textureUniformLocation =
+      m_context->getUniformLocation(programID, "u_texture");
   switch (type) {
     case FilterOperation::GRAYSCALE:
     case FilterOperation::SEPIA:
@@ -596,29 +604,30 @@ StandardFilterProgram::StandardFilterProgram(
     case FilterOperation::BRIGHTNESS:
     case FilterOperation::CONTRAST:
     case FilterOperation::OPACITY:
-      m_uniformLocations.amount = glGetUniformLocation(programID, "u_amount");
+      m_uniformLocations.amount =
+          m_context->getUniformLocation(programID, "u_amount");
       break;
     case FilterOperation::BLUR:
       m_uniformLocations.blur.radius =
-          glGetUniformLocation(programID, "u_blurRadius");
+          m_context->getUniformLocation(programID, "u_blurRadius");
       m_uniformLocations.blur.gaussianKernel =
-          glGetUniformLocation(programID, "u_gaussianKernel");
+          m_context->getUniformLocation(programID, "u_gaussianKernel");
       break;
     case FilterOperation::DROP_SHADOW:
       m_uniformLocations.shadow.blurRadius =
-          glGetUniformLocation(programID, "u_shadowBlurRadius");
+          m_context->getUniformLocation(programID, "u_shadowBlurRadius");
       m_uniformLocations.shadow.gaussianKernel =
-          glGetUniformLocation(programID, "u_gaussianKernel");
+          m_context->getUniformLocation(programID, "u_gaussianKernel");
       if (!pass)
         m_uniformLocations.shadow.offset =
-            glGetUniformLocation(programID, "u_shadowOffset");
+            m_context->getUniformLocation(programID, "u_shadowOffset");
       else {
         // We only need the color and the content texture in the second pass,
         // the first pass is only a horizontal alpha blur.
         m_uniformLocations.shadow.color =
-            glGetUniformLocation(programID, "u_shadowColor");
+            m_context->getUniformLocation(programID, "u_shadowColor");
         m_uniformLocations.shadow.contentTexture =
-            glGetUniformLocation(programID, "u_contentTexture");
+            m_context->getUniformLocation(programID, "u_contentTexture");
       }
       break;
     default:
@@ -630,10 +639,11 @@ StandardFilterProgram::StandardFilterProgram(
 }
 
 PassRefPtr<StandardFilterProgram> StandardFilterProgram::create(
+    GraphicsContext3D* context,
     FilterOperation::OperationType type,
     unsigned pass) {
   RefPtr<StandardFilterProgram> program =
-      adoptRef(new StandardFilterProgram(type, pass));
+      adoptRef(new StandardFilterProgram(context, type, pass));
   if (!program->m_id)
     return 0;
 
@@ -672,22 +682,23 @@ static float* gaussianKernel() {
 void StandardFilterProgram::prepare(const FilterOperation& operation,
                                     unsigned pass,
                                     const IntSize& size,
-                                    GLuint contentTexture) {
-  glUseProgram(m_id);
+                                    GC3Duint contentTexture) {
+  m_context->useProgram(m_id);
   switch (operation.getOperationType()) {
     case FilterOperation::GRAYSCALE:
     case FilterOperation::SEPIA:
     case FilterOperation::SATURATE:
     case FilterOperation::HUE_ROTATE:
-      glUniform1f(m_uniformLocations.amount,
-                  static_cast<const BasicColorMatrixFilterOperation&>(operation)
-                      .amount());
+      m_context->uniform1f(
+          m_uniformLocations.amount,
+          static_cast<const BasicColorMatrixFilterOperation&>(operation)
+              .amount());
       break;
     case FilterOperation::INVERT:
     case FilterOperation::BRIGHTNESS:
     case FilterOperation::CONTRAST:
     case FilterOperation::OPACITY:
-      glUniform1f(
+      m_context->uniform1f(
           m_uniformLocations.amount,
           static_cast<const BasicComponentTransferFilterOperation&>(operation)
               .amount());
@@ -707,10 +718,10 @@ void StandardFilterProgram::prepare(const FilterOperation& operation,
         radius.setWidth(floatValueForLength(blur.stdDeviation(), size.width()) /
                         size.width());
 
-      glUniform2f(m_uniformLocations.blur.radius, radius.width(),
-                  radius.height());
-      glUniform1fv(m_uniformLocations.blur.gaussianKernel,
-                   GAUSSIAN_KERNEL_HALF_WIDTH, gaussianKernel());
+      m_context->uniform2f(m_uniformLocations.blur.radius, radius.width(),
+                           radius.height());
+      m_context->uniform1fv(m_uniformLocations.blur.gaussianKernel,
+                            GAUSSIAN_KERNEL_HALF_WIDTH, gaussianKernel());
       break;
     }
     case FilterOperation::DROP_SHADOW: {
@@ -719,27 +730,28 @@ void StandardFilterProgram::prepare(const FilterOperation& operation,
       switch (pass) {
         case 0:
           // First pass: vertical alpha blur.
-          glUniform2f(m_uniformLocations.shadow.offset,
-                      float(shadow.location().x()) / float(size.width()),
-                      float(shadow.location().y()) / float(size.height()));
-          glUniform1f(m_uniformLocations.shadow.blurRadius,
-                      shadow.stdDeviation() / float(size.width()));
-          glUniform1fv(m_uniformLocations.shadow.gaussianKernel,
-                       GAUSSIAN_KERNEL_HALF_WIDTH, gaussianKernel());
+          m_context->uniform2f(
+              m_uniformLocations.shadow.offset,
+              float(shadow.location().x()) / float(size.width()),
+              float(shadow.location().y()) / float(size.height()));
+          m_context->uniform1f(m_uniformLocations.shadow.blurRadius,
+                               shadow.stdDeviation() / float(size.width()));
+          m_context->uniform1fv(m_uniformLocations.shadow.gaussianKernel,
+                                GAUSSIAN_KERNEL_HALF_WIDTH, gaussianKernel());
           break;
         case 1:
           // Second pass: we need the shadow color and the content texture for
           // compositing.
-          glUniform1f(m_uniformLocations.shadow.blurRadius,
-                      shadow.stdDeviation() / float(size.height()));
-          glUniform1fv(m_uniformLocations.shadow.gaussianKernel,
-                       GAUSSIAN_KERNEL_HALF_WIDTH, gaussianKernel());
-          glActiveTexture(GL_TEXTURE1);
-          glBindTexture(GL_TEXTURE_2D, contentTexture);
-          glUniform1i(m_uniformLocations.shadow.contentTexture, 1);
+          m_context->uniform1f(m_uniformLocations.shadow.blurRadius,
+                               shadow.stdDeviation() / float(size.height()));
+          m_context->uniform1fv(m_uniformLocations.shadow.gaussianKernel,
+                                GAUSSIAN_KERNEL_HALF_WIDTH, gaussianKernel());
+          m_context->activeTexture(GraphicsContext3D::TEXTURE1);
+          m_context->bindTexture(GraphicsContext3D::TEXTURE_2D, contentTexture);
+          m_context->uniform1i(m_uniformLocations.shadow.contentTexture, 1);
           float r, g, b, a;
           shadow.color().getRGBA(r, g, b, a);
-          glUniform4f(m_uniformLocations.shadow.color, r, g, b, a);
+          m_context->uniform4f(m_uniformLocations.shadow.color, r, g, b, a);
           break;
       }
       break;
@@ -757,7 +769,7 @@ TextureMapperShaderManager::getShaderForFilter(const FilterOperation& filter,
   int key = int(type) | (pass << 16);
   FilterMap::iterator iterator = m_filterMap.find(key);
   if (iterator == m_filterMap.end()) {
-    program = StandardFilterProgram::create(type, pass);
+    program = StandardFilterProgram::create(m_context, type, pass);
     if (!program)
       return 0;
 
