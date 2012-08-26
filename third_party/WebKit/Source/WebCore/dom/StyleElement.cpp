@@ -179,7 +179,7 @@ void StyleElement::createSheet(Element* e,
   }
 
   if (m_sheet)
-    m_sheet->contents()->checkLoaded();
+    m_sheet->contents()->checkLoadCompleted();
 }
 
 bool StyleElement::isLoading() const {
