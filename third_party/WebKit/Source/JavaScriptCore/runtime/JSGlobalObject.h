@@ -147,8 +147,6 @@ class JSGlobalObject : public JSSegmentedVariableObject {
 
   WeakRandom m_weakRandom;
 
-  SymbolTable m_symbolTable;
-
   bool m_evalEnabled;
   bool m_experimentsEnabled;
 
@@ -455,7 +453,7 @@ inline bool JSGlobalObject::hasOwnPropertyForWrite(ExecState* exec,
 }
 
 inline bool JSGlobalObject::symbolTableHasProperty(PropertyName propertyName) {
-  SymbolTableEntry entry = symbolTable().inlineGet(propertyName.publicName());
+  SymbolTableEntry entry = symbolTable()->inlineGet(propertyName.publicName());
   return !entry.isNull();
 }
 

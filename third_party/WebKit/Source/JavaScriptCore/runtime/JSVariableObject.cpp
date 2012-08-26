@@ -29,10 +29,4 @@
 #include "config.h"
 #include "JSVariableObject.h"
 
-namespace JSC {
-
-void JSVariableObject::destroy(JSCell* cell) {
-  static_cast<JSVariableObject*>(cell)->JSVariableObject::~JSVariableObject();
-}
-
-}  // namespace JSC
+namespace JSC {}  // namespace JSC

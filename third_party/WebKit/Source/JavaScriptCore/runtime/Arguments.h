@@ -51,7 +51,7 @@ struct ArgumentsData {
   bool overrodeCaller;
   bool isStrictMode;
 
-  WriteBarrier<Unknown>* registers;
+  WriteBarrierBase<Unknown>* registers;
   OwnArrayPtr<WriteBarrier<Unknown>> registerArray;
 
   OwnArrayPtr<bool> deletedArguments;
@@ -115,6 +115,9 @@ class Arguments : public JSNonFinalObject {
     d->activation.set(globalData, this, activation);
     d->registers = &activation->registerAt(0);
   }
+  void setRegisters(WriteBarrierBase<Unknown>* registers) {
+    d->registers = registers;
+  }
 
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,
@@ -167,7 +170,7 @@ class Arguments : public JSNonFinalObject {
   void createStrictModeCallerIfNecessary(ExecState*);
   void createStrictModeCalleeIfNecessary(ExecState*);
 
-  WriteBarrier<Unknown>& argument(size_t);
+  WriteBarrierBase<Unknown>& argument(size_t);
 
   void init(CallFrame*);
 
@@ -191,7 +194,7 @@ inline Arguments::Arguments(CallFrame* callFrame, NoParametersType)
                        callFrame->lexicalGlobalObject()->argumentsStructure()),
       d(adoptPtr(new ArgumentsData)) {}
 
-inline WriteBarrier<Unknown>& Arguments::argument(size_t i) {
+inline WriteBarrierBase<Unknown>& Arguments::argument(size_t i) {
   return d->registers[CallFrame::argumentOffset(i)];
 }
 
@@ -202,7 +205,7 @@ inline void Arguments::finishCreation(CallFrame* callFrame) {
   JSFunction* callee = jsCast<JSFunction*>(callFrame->callee());
   d->numArguments = callFrame->argumentCount();
   d->registers =
-      reinterpret_cast<WriteBarrier<Unknown>*>(callFrame->registers());
+      reinterpret_cast<WriteBarrierBase<Unknown>*>(callFrame->registers());
   d->callee.set(callFrame->globalData(), this, callee);
   d->overrodeLength = false;
   d->overrodeCallee = false;
@@ -223,7 +226,7 @@ inline void Arguments::finishCreation(CallFrame* callFrame,
   JSFunction* callee = inlineCallFrame->callee.get();
   d->numArguments = inlineCallFrame->arguments.size() - 1;
   d->registers =
-      reinterpret_cast<WriteBarrier<Unknown>*>(callFrame->registers()) +
+      reinterpret_cast<WriteBarrierBase<Unknown>*>(callFrame->registers()) +
       inlineCallFrame->stackOffset;
   d->callee.set(callFrame->globalData(), this, callee);
   d->overrodeLength = false;

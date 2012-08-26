@@ -159,8 +159,7 @@ FunctionExecutable::FunctionExecutable(JSGlobalData& globalData,
       m_name(name),
       m_inferredName(inferredName.isNull()
                          ? globalData.propertyNames->emptyIdentifier
-                         : inferredName),
-      m_symbolTable(0) {}
+                         : inferredName) {}
 
 FunctionExecutable::FunctionExecutable(ExecState* exec,
                                        const Identifier& name,
@@ -179,8 +178,7 @@ FunctionExecutable::FunctionExecutable(ExecState* exec,
       m_name(name),
       m_inferredName(inferredName.isNull()
                          ? exec->globalData().propertyNames->emptyIdentifier
-                         : inferredName),
-      m_symbolTable(0) {}
+                         : inferredName) {}
 
 void FunctionExecutable::destroy(JSCell* cell) {
   static_cast<FunctionExecutable*>(cell)
@@ -412,7 +410,7 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
         new ProgramCodeBlock(this, GlobalCode, globalObject,
                              source().provider(), previousCodeBlock.release()));
     OwnPtr<BytecodeGenerator> generator(adoptPtr(new BytecodeGenerator(
-        programNode.get(), scopeChainNode, &globalObject->symbolTable(),
+        programNode.get(), scopeChainNode, globalObject->symbolTable(),
         m_programCodeBlock.get(),
         !!m_programCodeBlock->alternative() ? OptimizingCompilation
                                             : FirstCompilation)));
@@ -627,7 +625,8 @@ JSObject* FunctionExecutable::compileForCallInternal(
   m_numParametersForCall = m_codeBlockForCall->numParameters();
   ASSERT(m_numParametersForCall);
   m_numCapturedVariables = m_codeBlockForCall->m_numCapturedVars;
-  m_symbolTable = m_codeBlockForCall->sharedSymbolTable();
+  m_symbolTable.set(exec->globalData(), this,
+                    m_codeBlockForCall->symbolTable());
 
 #if ENABLE(JIT)
   if (!prepareFunctionForExecution(exec, m_codeBlockForCall, m_jitCodeForCall,
@@ -681,7 +680,8 @@ JSObject* FunctionExecutable::compileForConstructInternal(
   m_numParametersForConstruct = m_codeBlockForConstruct->numParameters();
   ASSERT(m_numParametersForConstruct);
   m_numCapturedVariables = m_codeBlockForConstruct->m_numCapturedVars;
-  m_symbolTable = m_codeBlockForConstruct->sharedSymbolTable();
+  m_symbolTable.set(exec->globalData(), this,
+                    m_codeBlockForConstruct->symbolTable());
 
 #if ENABLE(JIT)
   if (!prepareFunctionForExecution(
@@ -733,6 +733,8 @@ void FunctionExecutable::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   ScriptExecutable::visitChildren(thisObject, visitor);
   if (thisObject->m_nameValue)
     visitor.append(&thisObject->m_nameValue);
+  if (thisObject->m_symbolTable)
+    visitor.append(&thisObject->m_symbolTable);
   if (thisObject->m_codeBlockForCall)
     thisObject->m_codeBlockForCall->visitAggregate(visitor);
   if (thisObject->m_codeBlockForConstruct)

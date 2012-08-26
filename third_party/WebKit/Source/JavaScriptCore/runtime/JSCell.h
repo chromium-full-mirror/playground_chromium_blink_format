@@ -64,6 +64,8 @@ class JSCell {
   friend void* allocateCell(Heap&);
 
  public:
+  static const unsigned StructureFlags = 0;
+
   enum CreatingEarlyCellTag { CreatingEarlyCell };
   JSCell(CreatingEarlyCellTag);
 

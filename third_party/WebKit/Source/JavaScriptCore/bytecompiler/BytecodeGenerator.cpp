@@ -1324,7 +1324,7 @@ ResolveResult BytecodeGenerator::resolve(const Identifier& property) {
     JSSymbolTableObject* currentVariableObject =
         jsCast<JSSymbolTableObject*>(currentScope);
     SymbolTableEntry entry =
-        currentVariableObject->symbolTable().get(property.impl());
+        currentVariableObject->symbolTable()->get(property.impl());
 
     // Found the property
     if (!entry.isNull()) {
@@ -1395,7 +1395,7 @@ ResolveResult BytecodeGenerator::resolveConstDecl(const Identifier& property) {
     JSSymbolTableObject* currentVariableObject =
         jsCast<JSSymbolTableObject*>(currentScope);
     SymbolTableEntry entry =
-        currentVariableObject->symbolTable().get(property.impl());
+        currentVariableObject->symbolTable()->get(property.impl());
     if (entry.isNull())
       continue;
     if (++iter == end)
@@ -1676,7 +1676,7 @@ RegisterID* BytecodeGenerator::emitPutStaticVar(
       instructions().append(
           jsCast<JSGlobalObject*>(resolveResult.globalObject())
               ->symbolTable()
-              .get(identifier.impl())
+              ->get(identifier.impl())
               .addressOfIsWatched());
       instructions().append(addConstant(identifier));
       return value;

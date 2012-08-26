@@ -240,6 +240,8 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
   functionExecutableStructure.set(
       *this, FunctionExecutable::createStructure(*this, 0, jsNull()));
   regExpStructure.set(*this, RegExp::createStructure(*this, 0, jsNull()));
+  sharedSymbolTableStructure.set(
+      *this, SharedSymbolTable::createStructure(*this, 0, jsNull()));
   structureChainStructure.set(
       *this, StructureChain::createStructure(*this, 0, jsNull()));
 

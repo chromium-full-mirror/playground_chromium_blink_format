@@ -60,7 +60,7 @@ inline bool prepareFunctionForExecution(
     OwnPtr<FunctionCodeBlock>& codeBlock,
     JITCode& jitCode,
     MacroAssemblerCodePtr& jitCodeWithArityCheck,
-    SharedSymbolTable*& symbolTable,
+    WriteBarrier<SharedSymbolTable>& symbolTable,
     JITCode::JITType jitType,
     unsigned bytecodeIndex,
     CodeSpecializationKind kind) {

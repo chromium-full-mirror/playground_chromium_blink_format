@@ -2705,7 +2705,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
                 ->m_identifierRemap[currentInstruction[3].u.operand];
         Identifier identifier = m_codeBlock->identifier(identifierNumber);
         SymbolTableEntry entry =
-            globalObject->symbolTable().get(identifier.impl());
+            globalObject->symbolTable()->get(identifier.impl());
         if (!entry.couldBeWatched()) {
           NodeIndex getGlobalVar = addToGraph(
               GetGlobalVar, OpInfo(globalObject->assertRegisterIsInThisObject(
@@ -2775,7 +2775,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
                 ->m_identifierRemap[currentInstruction[4].u.operand];
         Identifier identifier = m_codeBlock->identifier(identifierNumber);
         SymbolTableEntry entry =
-            globalObject->symbolTable().get(identifier.impl());
+            globalObject->symbolTable()->get(identifier.impl());
         if (!entry.couldBeWatched()) {
           addToGraph(PutGlobalVar,
                      OpInfo(globalObject->assertRegisterIsInThisObject(

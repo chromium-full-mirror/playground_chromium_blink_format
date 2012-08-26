@@ -4067,7 +4067,7 @@ void SpeculativeJIT::compile(Node& node) {
       WatchpointSet* watchpointSet =
           m_jit.globalObjectFor(node.codeOrigin)
               ->symbolTable()
-              .get(identifier(node.identifierNumberForCheck())->impl())
+              ->get(identifier(node.identifierNumberForCheck())->impl())
               .watchpointSet();
       addSlowPathGenerator(slowPathCall(
           m_jit.branchTest8(JITCompiler::NonZero,
@@ -4092,7 +4092,7 @@ void SpeculativeJIT::compile(Node& node) {
     case GlobalVarWatchpoint: {
       m_jit.globalObjectFor(node.codeOrigin)
           ->symbolTable()
-          .get(identifier(node.identifierNumberForCheck())->impl())
+          ->get(identifier(node.identifierNumberForCheck())->impl())
           .addWatchpoint(speculationWatchpoint());
 
 #if DFG_ENABLE(JIT_ASSERT)
