@@ -637,7 +637,17 @@ LayoutSize RenderBoxModelObject::stickyPositionOffset() const {
   FloatPoint originalLocation = absoluteStickyBoxRect.location();
 
   // Horizontal position.
-  // FIXME: if left and right are specified, allow right to override left.
+  if (!style()->right().isAuto()) {
+    LayoutUnit rightLimit =
+        viewportRect.maxX() -
+        valueForLength(style()->right(), viewportRect.width(), view());
+    if (absoluteStickyBoxRect.maxX() > rightLimit)
+      absoluteStickyBoxRect.setX(rightLimit - absoluteStickyBoxRect.width());
+
+    if (absoluteStickyBoxRect.x() < absContainerContentRect.x())
+      absoluteStickyBoxRect.setX(absContainerContentRect.x());
+  }
+
   if (!style()->left().isAuto()) {
     LayoutUnit leftLimit =
         viewportRect.x() +
@@ -650,19 +660,18 @@ LayoutSize RenderBoxModelObject::stickyPositionOffset() const {
                                  absoluteStickyBoxRect.width());
   }
 
-  if (!style()->right().isAuto()) {
-    LayoutUnit rightLimit =
-        viewportRect.maxX() -
-        valueForLength(style()->right(), viewportRect.width(), view());
-    if (absoluteStickyBoxRect.maxX() > rightLimit)
-      absoluteStickyBoxRect.setX(rightLimit - absoluteStickyBoxRect.width());
+  // Vertical position.
+  if (!style()->bottom().isAuto()) {
+    LayoutUnit bottomLimit =
+        viewportRect.maxY() -
+        valueForLength(style()->bottom(), viewportRect.height(), view());
+    if (absoluteStickyBoxRect.maxY() > bottomLimit)
+      absoluteStickyBoxRect.setY(bottomLimit - absoluteStickyBoxRect.height());
 
-    if (absoluteStickyBoxRect.x() < absContainerContentRect.x())
-      absoluteStickyBoxRect.setX(absContainerContentRect.x());
+    if (absoluteStickyBoxRect.y() < absContainerContentRect.y())
+      absoluteStickyBoxRect.setY(absContainerContentRect.y());
   }
 
-  // Vertical position.
-  // FIXME: if top and bottom are specified, allow bottom to override top.
   if (!style()->top().isAuto()) {
     LayoutUnit topLimit =
         viewportRect.y() +
@@ -673,17 +682,6 @@ LayoutSize RenderBoxModelObject::stickyPositionOffset() const {
     if (absoluteStickyBoxRect.maxY() > absContainerContentRect.maxY())
       absoluteStickyBoxRect.setY(absContainerContentRect.maxY() -
                                  absoluteStickyBoxRect.height());
-  }
-
-  if (!style()->bottom().isAuto()) {
-    LayoutUnit bottomLimit =
-        viewportRect.maxY() -
-        valueForLength(style()->bottom(), viewportRect.height(), view());
-    if (absoluteStickyBoxRect.maxY() > bottomLimit)
-      absoluteStickyBoxRect.setY(bottomLimit - absoluteStickyBoxRect.height());
-
-    if (absoluteStickyBoxRect.y() < absContainerContentRect.y())
-      absoluteStickyBoxRect.setY(absContainerContentRect.y());
   }
 
   // The sticky offset is physical, so we can just return the delta computed in
