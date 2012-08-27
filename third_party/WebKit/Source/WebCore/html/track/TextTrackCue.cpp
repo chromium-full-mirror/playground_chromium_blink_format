@@ -467,6 +467,9 @@ PassRefPtr<DocumentFragment> TextTrackCue::getCueAsHTML() {
     m_documentFragment = WebVTTParser::create(0, m_scriptExecutionContext)
                              ->createDocumentFragmentFromCueText(m_content);
 
+    if (!m_documentFragment)
+      return 0;
+
     for (Node* child = m_documentFragment->firstChild();
          !m_hasInnerTimestamps && child; child = child->nextSibling()) {
       if (child->nodeName() == "timestamp")
@@ -654,6 +657,9 @@ void TextTrackCue::updateDisplayTree(float movieTime) {
                       ("-webkit-media-text-track-past-nodes"));
   DEFINE_STATIC_LOCAL(const AtomicString, trackFutureNodesShadowPseudoId,
                       ("-webkit-media-text-track-future-nodes"));
+
+  if (!track()->isRendered())
+    return;
 
   bool isPastNode = true;
 
