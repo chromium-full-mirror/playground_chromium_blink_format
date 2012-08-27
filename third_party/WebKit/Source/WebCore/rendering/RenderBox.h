@@ -440,6 +440,20 @@ class RenderBox : public RenderBoxModelObject {
   virtual void borderFitAdjust(LayoutRect&) const {
   }  // Shrink the box in which the border paints if border-fit is set.
 
+  struct ComputedMarginValues {
+    ComputedMarginValues() : m_before(0), m_after(0), m_start(0), m_end(0) {}
+    LayoutUnit m_before;
+    LayoutUnit m_after;
+    LayoutUnit m_start;
+    LayoutUnit m_end;
+  };
+  struct LogicalExtentComputedValues {
+    LogicalExtentComputedValues() : m_extent(0), m_position(0) {}
+
+    LayoutUnit m_extent;
+    LayoutUnit m_position;
+    ComputedMarginValues m_margins;
+  };
   // Resolve auto margins in the inline direction of the containing block so
   // that objects can be pushed to the start, middle or end
   // of the containing block.
@@ -855,7 +869,7 @@ class RenderBox : public RenderBoxModelObject {
       const RenderBoxModelObject* containingBlock,
       bool checkForPerpendicularWritingMode = true) const;
 
-  void computePositionedLogicalHeight();
+  void computePositionedLogicalHeight(LogicalExtentComputedValues&) const;
   void computePositionedLogicalWidthUsing(
       SizeType,
       Length logicalWidth,
@@ -881,12 +895,10 @@ class RenderBox : public RenderBoxModelObject {
       Length logicalBottom,
       Length marginLogicalTop,
       Length marginLogicalBottom,
-      LayoutUnit& logicalHeightValue,
-      LayoutUnit& marginLogicalTopValue,
-      LayoutUnit& marginLogicalBottomValue,
-      LayoutUnit& logicalTopPos);
+      LogicalExtentComputedValues&) const;
 
-  void computePositionedLogicalHeightReplaced();
+  void computePositionedLogicalHeightReplaced(
+      LogicalExtentComputedValues&) const;
   void computePositionedLogicalWidthReplaced();
 
   // This function calculates the minimum and maximum preferred widths for an
