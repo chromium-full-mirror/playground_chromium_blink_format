@@ -42,12 +42,8 @@ class InRegionScrollerPrivate {
  public:
   InRegionScrollerPrivate(WebPagePrivate*);
 
-  void setNode(WebCore::Node*);
-  WebCore::Node* node() const;
   void reset();
-
-  bool canScroll() const;
-  bool hasNode() const;
+  bool isActive() const;
 
   bool setScrollPositionCompositingThread(
       unsigned camouflagedLayer,
@@ -60,7 +56,10 @@ class InRegionScrollerPrivate {
   const std::vector<Platform::ScrollViewBase*>& activeInRegionScrollableAreas()
       const;
 
+  void clearDocumentData(const WebCore::Document*);
+
   WebPagePrivate* m_webPage;
+  bool m_needsActiveScrollableAreaCalculation;
 
  private:
   bool setLayerScrollPosition(WebCore::RenderLayer*,
@@ -74,9 +73,7 @@ class InRegionScrollerPrivate {
                          const WebCore::IntPoint& currentOffset,
                          WebCore::IntSize& delta) const;
 
-  RefPtr<WebCore::Node> m_inRegionScrollStartingNode;
   std::vector<Platform::ScrollViewBase*> m_activeInRegionScrollableAreas;
-  bool m_needsActiveScrollableAreaCalculation;
 };
 }
 }
