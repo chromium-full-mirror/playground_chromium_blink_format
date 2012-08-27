@@ -100,10 +100,6 @@ class WebScrollbar {
   virtual ScrollbarOverlayStyle scrollbarOverlayStyle() const = 0;
   virtual bool isCustomScrollbar() const = 0;
   virtual Orientation orientation() const = 0;
-
-#if WEBKIT_IMPLEMENTATION
-  WEBKIT_EXPORT static PassOwnPtr<WebScrollbar> create(WebCore::Scrollbar*);
-#endif
 };
 
 }  // namespace WebKit

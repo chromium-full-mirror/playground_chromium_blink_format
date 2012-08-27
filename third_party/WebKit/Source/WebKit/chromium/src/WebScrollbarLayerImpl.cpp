@@ -29,17 +29,16 @@
 #include "ScrollbarLayerChromium.h"
 #include "WebLayerImpl.h"
 
-using WebCore::Scrollbar;
 using WebCore::ScrollbarLayerChromium;
 
 namespace WebKit {
 
 WebScrollbarLayer* WebScrollbarLayer::create(
-    WebCore::Scrollbar* scrollbar,
+    WebScrollbar* scrollbar,
     WebScrollbarThemePainter painter,
-    PassOwnPtr<WebScrollbarThemeGeometry> geometry) {
+    WebScrollbarThemeGeometry* geometry) {
   return new WebScrollbarLayerImpl(ScrollbarLayerChromium::create(
-      WebScrollbar::create(scrollbar), painter, geometry, 0));
+      adoptPtr(scrollbar), painter, adoptPtr(geometry), 0));
 }
 
 WebScrollbarLayerImpl::WebScrollbarLayerImpl(
