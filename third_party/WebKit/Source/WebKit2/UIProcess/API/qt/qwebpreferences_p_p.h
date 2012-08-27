@@ -39,7 +39,8 @@ class QWebPreferencesPrivate {
     DnsPrefetchEnabled,
     DeveloperExtrasEnabled,
     WebGLEnabled,
-    CSSCustomFilterEnabled
+    CSSCustomFilterEnabled,
+    WebAudioEnabled
   };
 
   enum FontFamily {
