@@ -260,7 +260,7 @@ void JIT::compileOpCall(OpcodeID opcodeID,
     int argCount = instruction[2].u.operand;
     int registerOffset = instruction[3].u.operand;
 
-    if (opcodeID == op_call && shouldEmitProfiling()) {
+    if (opcodeID == op_call && canBeOptimized()) {
       emitLoad(registerOffset + CallFrame::argumentOffsetIncludingThis(0),
                regT0, regT1);
       Jump done = branch32(NotEqual, regT0, TrustedImm32(JSValue::CellTag));
