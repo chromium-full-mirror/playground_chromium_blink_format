@@ -40,6 +40,7 @@ namespace WebCore {
 class CCDamageTracker;
 class CCQuadSink;
 class CCRenderPass;
+class CCRenderPassSink;
 class CCLayerImpl;
 class TextStream;
 
@@ -138,6 +139,7 @@ class CCRenderSurface {
 
   CCDamageTracker* damageTracker() const { return m_damageTracker.get(); }
 
+  void appendRenderPasses(CCRenderPassSink&);
   void appendQuads(CCQuadSink&, bool forReplica, int renderPassId);
 
  private:
