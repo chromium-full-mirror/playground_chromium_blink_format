@@ -30,6 +30,7 @@
 #include "RenderBox.h"
 #include "RenderLineBoxList.h"
 #include "RootInlineBox.h"
+#include "TextBreakIterator.h"
 #include "TextRun.h"
 #include <wtf/OwnPtr.h>
 #include <wtf/ListHashSet.h>
@@ -43,7 +44,6 @@ namespace WebCore {
 class BidiContext;
 class InlineIterator;
 class LayoutStateMaintainer;
-class LazyLineBreakIterator;
 class LineLayoutState;
 class LineWidth;
 class RenderInline;
@@ -53,6 +53,7 @@ struct BidiRun;
 struct PaintInfo;
 class LineInfo;
 class RenderRubyRun;
+class TextLayout;
 
 template <class Iterator, class Run>
 class BidiResolver;
@@ -1062,14 +1063,25 @@ class RenderBlock : public RenderBox {
                                              LayoutUnit logicalTopOffset) const;
 
   // The following functions' implementations are in RenderBlockLineLayout.cpp.
-  typedef std::pair<RenderText*, LazyLineBreakIterator> LineBreakIteratorInfo;
+  struct RenderTextInfo {
+    // Destruction of m_layout requires TextLayout to be a complete type, so the
+    // constructor and destructor are made non-inline to avoid compilation
+    // errors.
+    RenderTextInfo();
+    ~RenderTextInfo();
+
+    RenderText* m_text;
+    OwnPtr<TextLayout> m_layout;
+    LazyLineBreakIterator m_lineBreakIterator;
+  };
+
   class LineBreaker {
    public:
     LineBreaker(RenderBlock* block) : m_block(block) { reset(); }
 
     InlineIterator nextLineBreak(InlineBidiResolver&,
                                  LineInfo&,
-                                 LineBreakIteratorInfo&,
+                                 RenderTextInfo&,
                                  FloatingObject* lastFloatFromPreviousLine,
                                  unsigned consecutiveHyphenatedLines);
 

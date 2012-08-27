@@ -37,7 +37,6 @@
 #include "RenderRubyRun.h"
 #include "RenderView.h"
 #include "Settings.h"
-#include "TextBreakIterator.h"
 #include "TrailingFloatsRootInlineBox.h"
 #include "VerticalPositionCache.h"
 #include "break_lines.h"
@@ -1546,6 +1545,10 @@ void RenderBlock::layoutRunsAndFloats(LineLayoutState& layoutState,
   repaintDirtyFloats(layoutState.floats());
 }
 
+RenderBlock::RenderTextInfo::RenderTextInfo() : m_text(0) {}
+
+RenderBlock::RenderTextInfo::~RenderTextInfo() {}
+
 void RenderBlock::layoutRunsAndFloatsInRange(
     LineLayoutState& layoutState,
     InlineBidiResolver& resolver,
@@ -1558,7 +1561,7 @@ void RenderBlock::layoutRunsAndFloatsInRange(
   LineMidpointState& lineMidpointState = resolver.midpointState();
   InlineIterator end = resolver.position();
   bool checkForEndLineMatch = layoutState.endLine();
-  LineBreakIteratorInfo lineBreakIteratorInfo;
+  RenderTextInfo renderTextInfo;
   VerticalPositionCache verticalPositionCache;
 
   LineBreaker lineBreaker(this);
@@ -1601,9 +1604,9 @@ void RenderBlock::layoutRunsAndFloatsInRange(
     if (wrapShapeInfo)
       wrapShapeInfo->computeSegmentsForLine(logicalHeight());
 #endif
-    end = lineBreaker.nextLineBreak(
-        resolver, layoutState.lineInfo(), lineBreakIteratorInfo,
-        lastFloatFromPreviousLine, consecutiveHyphenatedLines);
+    end = lineBreaker.nextLineBreak(resolver, layoutState.lineInfo(),
+                                    renderTextInfo, lastFloatFromPreviousLine,
+                                    consecutiveHyphenatedLines);
     if (resolver.position().atEnd()) {
       // FIXME: We shouldn't be creating any runs in nextLineBreak to begin
       // with!
@@ -2466,10 +2469,14 @@ static inline float textWidth(RenderText* text,
                               const Font& font,
                               float xPos,
                               bool isFixedPitch,
-                              bool collapseWhiteSpace) {
+                              bool collapseWhiteSpace,
+                              TextLayout* layout = 0) {
   if (isFixedPitch || (!from && len == text->textLength()) ||
       text->style()->hasTextCombine())
     return text->width(from, len, font, xPos);
+
+  if (layout)
+    return Font::width(*layout, from, len);
 
   TextRun run = RenderBlock::constructTextRun(
       text, font, text->characters() + from, len, text->style());
@@ -2675,7 +2682,7 @@ void RenderBlock::LineBreaker::reset() {
 InlineIterator RenderBlock::LineBreaker::nextLineBreak(
     InlineBidiResolver& resolver,
     LineInfo& lineInfo,
-    LineBreakIteratorInfo& lineBreakIteratorInfo,
+    RenderTextInfo& renderTextInfo,
     FloatingObject* lastFloatFromPreviousLine,
     unsigned consecutiveHyphenatedLines) {
   reset();
@@ -2965,6 +2972,16 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
         ASSERT(current.m_pos == t->textLength());
       }
 
+      if (renderTextInfo.m_text != t ||
+          renderTextInfo.m_lineBreakIterator.string() != t->characters()) {
+        renderTextInfo.m_text = t;
+        renderTextInfo.m_layout =
+            f.createLayout(t, width.currentWidth(), collapseWhiteSpace);
+        renderTextInfo.m_lineBreakIterator.reset(
+            t->characters(), t->textLength(), style->locale());
+      }
+      TextLayout* textLayout = renderTextInfo.m_layout.get();
+
       for (; current.m_pos < t->textLength();
            current.fastIncrementInTextNode()) {
         bool previousCharacterIsSpace = currentCharacterIsSpace;
@@ -2992,24 +3009,18 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
           bool midWordBreakIsBeforeSurrogatePair =
               U16_IS_LEAD(c) && current.m_pos + 1 < t->textLength() &&
               U16_IS_TRAIL(t->characters()[current.m_pos + 1]);
-          charWidth = textWidth(
-              t, current.m_pos, midWordBreakIsBeforeSurrogatePair ? 2 : 1, f,
-              width.committedWidth() + wrapW, isFixedPitch, collapseWhiteSpace);
+          charWidth = textWidth(t, current.m_pos,
+                                midWordBreakIsBeforeSurrogatePair ? 2 : 1, f,
+                                width.committedWidth() + wrapW, isFixedPitch,
+                                collapseWhiteSpace, textLayout);
           midWordBreak = width.committedWidth() + wrapW + charWidth >
                          width.availableWidth();
-        }
-
-        if ((lineBreakIteratorInfo.first != t) ||
-            (lineBreakIteratorInfo.second.string() != t->characters())) {
-          lineBreakIteratorInfo.first = t;
-          lineBreakIteratorInfo.second.reset(t->characters(), t->textLength(),
-                                             style->locale());
         }
 
         bool betweenWords =
             c == '\n' ||
             (currWS != PRE && !atStart &&
-             isBreakable(lineBreakIteratorInfo.second, current.m_pos,
+             isBreakable(renderTextInfo.m_lineBreakIterator, current.m_pos,
                          current.m_nextBreakablePosition, breakNBSP) &&
              (style->hyphens() != HyphensNone ||
               (current.previousInSameNode() != softHyphen)));
@@ -3038,12 +3049,12 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
             additionalTmpW =
                 textWidth(t, lastSpace, current.m_pos + 1 - lastSpace, f,
                           width.currentWidth(), isFixedPitch,
-                          collapseWhiteSpace) -
+                          collapseWhiteSpace, textLayout) -
                 wordTrailingSpaceWidth + lastSpaceWordSpacing;
           else
             additionalTmpW = textWidth(t, lastSpace, current.m_pos - lastSpace,
                                        f, width.currentWidth(), isFixedPitch,
-                                       collapseWhiteSpace) +
+                                       collapseWhiteSpace, textLayout) +
                              lastSpaceWordSpacing;
           width.addUncommittedWidth(additionalTmpW);
           if (!appliedStartWidth) {
@@ -3066,7 +3077,7 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
                 currentStyle->breakOnlyAfterWhiteSpace() && !midWordBreak) {
               float charWidth =
                   textWidth(t, current.m_pos, 1, f, width.currentWidth(),
-                            isFixedPitch, collapseWhiteSpace) +
+                            isFixedPitch, collapseWhiteSpace, textLayout) +
                   (applyWordSpacing ? wordSpacing : 0);
               // Check if line is too big even without the extra space
               // at the end of the line. If it is not, do nothing.
@@ -3237,7 +3248,7 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
           ignoringSpaces ? 0
                          : textWidth(t, lastSpace, current.m_pos - lastSpace, f,
                                      width.currentWidth(), isFixedPitch,
-                                     collapseWhiteSpace) +
+                                     collapseWhiteSpace, textLayout) +
                                lastSpaceWordSpacing;
       width.addUncommittedWidth(
           additionalTmpW + inlineLogicalWidth(current.m_obj, !appliedStartWidth,
