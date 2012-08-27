@@ -69,6 +69,10 @@ class JSActivation : public JSVariableObject {
                                   ExecState*,
                                   PropertyNameArray&,
                                   EnumerationMode);
+  JS_EXPORT_PRIVATE static bool getOwnPropertyDescriptor(JSObject*,
+                                                         ExecState*,
+                                                         PropertyName,
+                                                         PropertyDescriptor&);
 
   static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
 
