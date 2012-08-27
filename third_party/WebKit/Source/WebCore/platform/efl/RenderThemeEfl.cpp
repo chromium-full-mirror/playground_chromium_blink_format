@@ -913,12 +913,6 @@ void RenderThemeEfl::adjustButtonStyle(StyleResolver* styleResolver,
   }
 
   adjustSizeConstraints(style, Button);
-
-  if (style->appearance() == PushButtonPart) {
-    style->resetBorder();
-    style->setWhiteSpace(PRE);
-    style->setHeight(Length(Auto));
-  }
 }
 
 bool RenderThemeEfl::paintButton(RenderObject* object,
