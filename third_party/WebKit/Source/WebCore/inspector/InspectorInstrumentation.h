@@ -171,6 +171,7 @@ class InspectorInstrumentation {
   static void didFireTimer(const InspectorInstrumentationCookie&);
   static void didBeginFrame(Page*);
   static void didCancelFrame(Page*);
+  static void didInvalidateLayout(Frame*);
   static InspectorInstrumentationCookie willLayout(Frame*);
   static void didLayout(const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willLoadXHR(ScriptExecutionContext*,
@@ -530,6 +531,7 @@ class InspectorInstrumentation {
   static void didFireTimerImpl(const InspectorInstrumentationCookie&);
   static void didBeginFrameImpl(InstrumentingAgents*);
   static void didCancelFrameImpl(InstrumentingAgents*);
+  static void didInvalidateLayoutImpl(InstrumentingAgents*, Frame*);
   static InspectorInstrumentationCookie willLayoutImpl(InstrumentingAgents*,
                                                        Frame*);
   static void didLayoutImpl(const InspectorInstrumentationCookie&);
@@ -1243,6 +1245,15 @@ inline void InspectorInstrumentation::didCancelFrame(Page* page) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     didCancelFrameImpl(instrumentingAgents);
+#endif
+}
+
+inline void InspectorInstrumentation::didInvalidateLayout(Frame* frame) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(void());
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForFrame(frame))
+    didInvalidateLayoutImpl(instrumentingAgents, frame);
 #endif
 }
 
