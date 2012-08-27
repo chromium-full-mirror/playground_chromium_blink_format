@@ -78,8 +78,8 @@ void ScopeChainNode::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
   ASSERT(thisObject->structure()->typeInfo().overridesVisitChildren());
-  if (thisObject->next)
-    visitor.append(&thisObject->next);
+
+  visitor.append(&thisObject->next);
   visitor.append(&thisObject->object);
   visitor.append(&thisObject->globalObject);
   visitor.append(&thisObject->globalThis);

@@ -54,10 +54,9 @@ void DebuggerActivation::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
   ASSERT(thisObject->structure()->typeInfo().overridesVisitChildren());
-  JSObject::visitChildren(thisObject, visitor);
 
-  if (thisObject->m_activation)
-    visitor.append(&thisObject->m_activation);
+  JSObject::visitChildren(thisObject, visitor);
+  visitor.append(&thisObject->m_activation);
 }
 
 UString DebuggerActivation::className(const JSObject* object) {

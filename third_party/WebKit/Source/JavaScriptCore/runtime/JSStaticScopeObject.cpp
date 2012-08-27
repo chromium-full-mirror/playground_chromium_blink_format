@@ -41,6 +41,7 @@ void JSStaticScopeObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
   ASSERT(thisObject->structure()->typeInfo().overridesVisitChildren());
+
   JSVariableObject::visitChildren(thisObject, visitor);
   visitor.append(&thisObject->m_registerStore);
 }

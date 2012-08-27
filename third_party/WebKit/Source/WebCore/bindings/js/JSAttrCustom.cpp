@@ -45,8 +45,8 @@ void JSAttr::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
   ASSERT(thisObject->structure()->typeInfo().overridesVisitChildren());
-  Base::visitChildren(thisObject, visitor);
 
+  Base::visitChildren(thisObject, visitor);
   Element* element = thisObject->impl()->ownerElement();
   if (!element)
     return;

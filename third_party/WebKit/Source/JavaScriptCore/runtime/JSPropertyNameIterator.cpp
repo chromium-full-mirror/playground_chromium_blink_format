@@ -118,8 +118,7 @@ void JSPropertyNameIterator::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   ASSERT(thisObject->structure()->typeInfo().overridesVisitChildren());
   visitor.appendValues(thisObject->m_jsStrings.get(),
                        thisObject->m_jsStringsSize);
-  if (thisObject->m_cachedPrototypeChain)
-    visitor.append(&thisObject->m_cachedPrototypeChain);
+  visitor.append(&thisObject->m_cachedPrototypeChain);
 }
 
 }  // namespace JSC

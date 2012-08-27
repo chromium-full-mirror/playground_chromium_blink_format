@@ -50,8 +50,6 @@ class RegExpCachedResult {
       : m_result(0, 0) {
     m_lastInput.set(globalData, owner, jsEmptyString(&globalData));
     m_lastRegExp.set(globalData, owner, emptyRegExp);
-    m_reifiedResult.clear();
-    m_reifiedInput.clear();
   }
 
   ALWAYS_INLINE void record(JSGlobalData& globalData,

@@ -42,6 +42,7 @@ void JSSymbolTableObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
   ASSERT(thisObject->structure()->typeInfo().overridesVisitChildren());
+
   Base::visitChildren(thisObject, visitor);
   visitor.append(&thisObject->m_symbolTable);
 }

@@ -46,9 +46,9 @@ void NativeErrorConstructor::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                  OverridesVisitChildrenWithoutSettingFlag);
   ASSERT(thisObject->structure()->typeInfo().overridesVisitChildren());
+
   InternalFunction::visitChildren(thisObject, visitor);
-  if (thisObject->m_errorStructure)
-    visitor.append(&thisObject->m_errorStructure);
+  visitor.append(&thisObject->m_errorStructure);
 }
 
 static EncodedJSValue JSC_HOST_CALL
