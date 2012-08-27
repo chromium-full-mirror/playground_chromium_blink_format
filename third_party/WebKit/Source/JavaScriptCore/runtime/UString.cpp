@@ -85,7 +85,7 @@ UString::UString(const char* characters)
                               reinterpret_cast<const LChar*>(characters))
                         : 0) {}
 
-UString UString::number(double d) {
+UString UString::numberToStringECMAScript(double d) {
   NumberToStringBuffer buffer;
   return UString(numberToString(d, buffer));
 }
