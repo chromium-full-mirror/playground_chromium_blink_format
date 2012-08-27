@@ -89,7 +89,6 @@ class V8DOMWindowShell : public RefCounted<V8DOMWindowShell> {
   void disposeContext();
 
   void setSecurityToken();
-  void clearDocumentWrapper();
 
   // The JavaScript wrapper for the document object is cached on the global
   // object for fast access. UpdateDocumentProperty sets the wrapper
