@@ -60,11 +60,11 @@ CCScrollbarLayerImpl::CCScrollbarLayerImpl(int id)
       m_isOverlayScrollbar(false) {}
 
 void CCScrollbarLayerImpl::setScrollbarGeometry(
-    PassOwnPtr<WebKit::WebScrollbarThemeGeometry> geometry) {
+    PassOwnPtr<CCScrollbarGeometryFixedThumb> geometry) {
   m_geometry = geometry;
 }
 
-void CCScrollbarLayerImpl::setScrollbarData(const WebScrollbar* scrollbar) {
+void CCScrollbarLayerImpl::setScrollbarData(WebScrollbar* scrollbar) {
   m_scrollbarOverlayStyle = scrollbar->scrollbarOverlayStyle();
   m_orientation = scrollbar->orientation();
   m_controlSize = scrollbar->controlSize();
@@ -77,6 +77,8 @@ void CCScrollbarLayerImpl::setScrollbarData(const WebScrollbar* scrollbar) {
   m_isOverlayScrollbar = scrollbar->isOverlay();
 
   scrollbar->getTickmarks(m_tickmarks);
+
+  m_geometry->update(scrollbar);
 }
 
 static FloatRect toUVRect(const WebRect& r, const IntRect& bounds) {
