@@ -38,6 +38,8 @@ typedef uint32_t PlatformGraphicsSurface;
 
 namespace WebCore {
 
+class BitmapTexture;
+class TextureMapper;
 struct GraphicsSurfacePrivate;
 
 class GraphicsSurface : public RefCounted<GraphicsSurface> {
@@ -72,6 +74,11 @@ class GraphicsSurface : public RefCounted<GraphicsSurface> {
                        const IntRect& targetRect,
                        const IntPoint& sourceOffset);
   void copyFromFramebuffer(uint32_t fbo, const IntRect& sourceRect);
+  void paintToTextureMapper(TextureMapper*,
+                            const FloatRect& targetRect,
+                            const TransformationMatrix&,
+                            float opacity,
+                            BitmapTexture* mask);
   uint32_t frontBuffer();
   uint32_t swapBuffers();
   uint64_t exportToken();
@@ -96,6 +103,11 @@ class GraphicsSurface : public RefCounted<GraphicsSurface> {
                                const IntRect&,
                                const IntPoint&);
   void platformCopyFromFramebuffer(uint32_t fbo, const IntRect& sourceRect);
+  void platformPaintToTextureMapper(TextureMapper*,
+                                    const FloatRect& targetRect,
+                                    const TransformationMatrix&,
+                                    float opacity,
+                                    BitmapTexture* mask);
   uint32_t platformFrontBuffer() const;
   uint32_t platformSwapBuffers();
 
