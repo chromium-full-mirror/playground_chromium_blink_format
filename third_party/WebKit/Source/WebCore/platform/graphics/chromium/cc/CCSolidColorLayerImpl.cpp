@@ -44,10 +44,11 @@ CCSolidColorLayerImpl::CCSolidColorLayerImpl(int id)
 
 CCSolidColorLayerImpl::~CCSolidColorLayerImpl() {}
 
-void CCSolidColorLayerImpl::appendQuads(CCQuadSink& quadSink, bool&) {
+void CCSolidColorLayerImpl::appendQuads(CCQuadSink& quadSink,
+                                        CCAppendQuadsData& appendQuadsData) {
   CCSharedQuadState* sharedQuadState =
       quadSink.useSharedQuadState(createSharedQuadState());
-  appendDebugBorderQuad(quadSink, sharedQuadState);
+  appendDebugBorderQuad(quadSink, sharedQuadState, appendQuadsData);
 
   // We create a series of smaller quads instead of just one large one so that
   // the
@@ -59,7 +60,8 @@ void CCSolidColorLayerImpl::appendQuads(CCQuadSink& quadSink, bool&) {
       IntRect solidTileRect(x, y, min(width - x, m_tileSize),
                             min(height - y, m_tileSize));
       quadSink.append(CCSolidColorDrawQuad::create(
-          sharedQuadState, solidTileRect, backgroundColor()));
+                          sharedQuadState, solidTileRect, backgroundColor()),
+                      appendQuadsData);
     }
   }
 }

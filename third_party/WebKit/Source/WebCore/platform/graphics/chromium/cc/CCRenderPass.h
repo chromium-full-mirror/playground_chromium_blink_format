@@ -41,6 +41,8 @@ namespace WebCore {
 class CCLayerImpl;
 class CCRenderSurface;
 
+struct CCAppendQuadsData;
+
 // A list of CCDrawQuad objects, sorted internally in front-to-back order.
 class CCQuadList : public Vector<OwnPtr<CCDrawQuad>> {
  public:
@@ -66,11 +68,12 @@ class CCRenderPass {
 
   void appendQuadsForLayer(CCLayerImpl*,
                            CCOcclusionTrackerImpl*,
-                           bool& hadMissingTiles);
+                           CCAppendQuadsData&);
   void appendQuadsForRenderSurfaceLayer(
       CCLayerImpl*,
       const CCRenderPass* contributingRenderPass,
-      CCOcclusionTrackerImpl*);
+      CCOcclusionTrackerImpl*,
+      CCAppendQuadsData&);
   void appendQuadsToFillScreen(CCLayerImpl* rootLayer,
                                SkColor screenBackgroundColor,
                                const CCOcclusionTrackerImpl&);

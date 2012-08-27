@@ -29,6 +29,7 @@
 
 #include "CCQuadCuller.h"
 
+#include "CCAppendQuadsData.h"
 #include "CCDebugBorderDrawQuad.h"
 #include "CCLayerImpl.h"
 #include "CCOcclusionTracker.h"
@@ -60,8 +61,7 @@ CCQuadCuller::CCQuadCuller(CCQuadList& quadList,
       m_layer(layer),
       m_occlusionTracker(occlusionTracker),
       m_showCullingWithDebugBorderQuads(showCullingWithDebugBorderQuads),
-      m_forSurface(forSurface),
-      m_hasOcclusionFromOutsideTargetSurface(false) {}
+      m_forSurface(forSurface) {}
 
 CCSharedQuadState* CCQuadCuller::useSharedQuadState(
     PassOwnPtr<CCSharedQuadState> passSharedQuadState) {
@@ -108,7 +108,8 @@ static inline bool appendQuadInternal(
   return keepQuad;
 }
 
-bool CCQuadCuller::append(PassOwnPtr<CCDrawQuad> passDrawQuad) {
+bool CCQuadCuller::append(PassOwnPtr<CCDrawQuad> passDrawQuad,
+                          CCAppendQuadsData& appendQuadsData) {
   ASSERT(passDrawQuad->sharedQuadState() == m_currentSharedQuadState);
   ASSERT(passDrawQuad->sharedQuadStateId() == m_currentSharedQuadState->id);
   ASSERT(!m_sharedQuadStateList.isEmpty());
@@ -125,7 +126,8 @@ bool CCQuadCuller::append(PassOwnPtr<CCDrawQuad> passDrawQuad) {
     culledRect = m_occlusionTracker->unoccludedContentRect(
         m_layer, passDrawQuad->quadRect(),
         &hasOcclusionFromOutsideTargetSurface);
-  m_hasOcclusionFromOutsideTargetSurface |=
+
+  appendQuadsData.hadOcclusionFromOutsideTargetSurface |=
       hasOcclusionFromOutsideTargetSurface;
 
   return appendQuadInternal(passDrawQuad, culledRect, m_quadList,

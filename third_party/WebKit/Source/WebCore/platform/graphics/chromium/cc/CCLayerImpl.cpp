@@ -162,13 +162,16 @@ void CCLayerImpl::didDraw(CCResourceProvider*) {
 
 void CCLayerImpl::appendDebugBorderQuad(
     CCQuadSink& quadList,
-    const CCSharedQuadState* sharedQuadState) const {
+    const CCSharedQuadState* sharedQuadState,
+    CCAppendQuadsData& appendQuadsData) const {
   if (!hasDebugBorders())
     return;
 
   IntRect contentRect(IntPoint(), contentBounds());
-  quadList.append(CCDebugBorderDrawQuad::create(
-      sharedQuadState, contentRect, debugBorderColor(), debugBorderWidth()));
+  quadList.append(
+      CCDebugBorderDrawQuad::create(sharedQuadState, contentRect,
+                                    debugBorderColor(), debugBorderWidth()),
+      appendQuadsData);
 }
 
 CCResourceProvider::ResourceId CCLayerImpl::contentsResourceId() const {

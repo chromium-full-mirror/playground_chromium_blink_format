@@ -196,6 +196,7 @@ void CCRenderSurface::appendRenderPasses(CCRenderPassSink& passSink) {
 }
 
 void CCRenderSurface::appendQuads(CCQuadSink& quadSink,
+                                  CCAppendQuadsData& appendQuadsData,
                                   bool forReplica,
                                   int renderPassId) {
   ASSERT(!forReplica || m_owningLayer->hasReplica());
@@ -216,8 +217,10 @@ void CCRenderSurface::appendQuads(CCQuadSink& quadSink,
     int blue =
         forReplica ? debugReplicaBorderColorBlue : debugSurfaceBorderColorBlue;
     SkColor color = SkColorSetARGB(debugSurfaceBorderAlpha, red, green, blue);
-    quadSink.append(CCDebugBorderDrawQuad::create(
-        sharedQuadState, contentRect(), color, debugSurfaceBorderWidth));
+    quadSink.append(
+        CCDebugBorderDrawQuad::create(sharedQuadState, contentRect(), color,
+                                      debugSurfaceBorderWidth),
+        appendQuadsData);
   }
 
   // FIXME: By using the same RenderSurface for both the content and its
@@ -263,10 +266,12 @@ void CCRenderSurface::appendQuads(CCQuadSink& quadSink,
   IntRect contentsChangedSinceLastFrame =
       contentsChanged() ? m_contentRect : IntRect();
 
-  quadSink.append(CCRenderPassDrawQuad::create(
-      sharedQuadState, contentRect(), renderPassId, forReplica, maskResourceId,
-      contentsChangedSinceLastFrame, maskTexCoordScaleX, maskTexCoordScaleY,
-      maskTexCoordOffsetX, maskTexCoordOffsetY));
+  quadSink.append(
+      CCRenderPassDrawQuad::create(
+          sharedQuadState, contentRect(), renderPassId, forReplica,
+          maskResourceId, contentsChangedSinceLastFrame, maskTexCoordScaleX,
+          maskTexCoordScaleY, maskTexCoordOffsetX, maskTexCoordOffsetY),
+      appendQuadsData);
 }
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

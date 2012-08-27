@@ -29,6 +29,7 @@
 
 #include "CCTiledLayerImpl.h"
 
+#include "CCAppendQuadsData.h"
 #include "CCCheckerboardDrawQuad.h"
 #include "CCDebugBorderDrawQuad.h"
 #include "CCLayerTilingData.h"
@@ -119,7 +120,7 @@ DrawableTile* CCTiledLayerImpl::createTile(int i, int j) {
 }
 
 void CCTiledLayerImpl::appendQuads(CCQuadSink& quadSink,
-                                   bool& hadMissingTiles) {
+                                   CCAppendQuadsData& appendQuadsData) {
   const IntRect& contentRect = visibleContentRect();
 
   if (!m_tiler || m_tiler->hasEmptyBounds() || contentRect.isEmpty())
@@ -127,7 +128,7 @@ void CCTiledLayerImpl::appendQuads(CCQuadSink& quadSink,
 
   CCSharedQuadState* sharedQuadState =
       quadSink.useSharedQuadState(createSharedQuadState());
-  appendDebugBorderQuad(quadSink, sharedQuadState);
+  appendDebugBorderQuad(quadSink, sharedQuadState, appendQuadsData);
 
   int left, top, right, bottom;
   m_tiler->contentRectToTileIndices(contentRect, left, top, right, bottom);
@@ -148,8 +149,10 @@ void CCTiledLayerImpl::appendQuads(CCQuadSink& quadSink,
           borderColor = SkColorSetARGB(
               debugTileBorderAlpha, debugTileBorderColorRed,
               debugTileBorderColorGreen, debugTileBorderColorBlue);
-        quadSink.append(CCDebugBorderDrawQuad::create(
-            sharedQuadState, tileRect, borderColor, debugTileBorderWidth));
+        quadSink.append(
+            CCDebugBorderDrawQuad::create(sharedQuadState, tileRect,
+                                          borderColor, debugTileBorderWidth),
+            appendQuadsData);
       }
     }
   }
@@ -170,11 +173,14 @@ void CCTiledLayerImpl::appendQuads(CCQuadSink& quadSink,
 
       if (!tile || !tile->resourceId()) {
         if (drawCheckerboardForMissingTiles())
-          hadMissingTiles |= quadSink.append(
-              CCCheckerboardDrawQuad::create(sharedQuadState, tileRect));
+          appendQuadsData.hadMissingTiles |= quadSink.append(
+              CCCheckerboardDrawQuad::create(sharedQuadState, tileRect),
+              appendQuadsData);
         else
-          hadMissingTiles |= quadSink.append(CCSolidColorDrawQuad::create(
-              sharedQuadState, tileRect, backgroundColor()));
+          appendQuadsData.hadMissingTiles |=
+              quadSink.append(CCSolidColorDrawQuad::create(
+                                  sharedQuadState, tileRect, backgroundColor()),
+                              appendQuadsData);
         continue;
       }
 
@@ -205,10 +211,12 @@ void CCTiledLayerImpl::appendQuads(CCQuadSink& quadSink,
       const GC3Dint textureFilter = m_tiler->hasBorderTexels()
                                         ? GraphicsContext3D::LINEAR
                                         : GraphicsContext3D::NEAREST;
-      quadSink.append(CCTileDrawQuad::create(
-          sharedQuadState, tileRect, tileOpaqueRect, tile->resourceId(),
-          textureOffset, textureSize, textureFilter, contentsSwizzled(),
-          leftEdgeAA, topEdgeAA, rightEdgeAA, bottomEdgeAA));
+      quadSink.append(
+          CCTileDrawQuad::create(sharedQuadState, tileRect, tileOpaqueRect,
+                                 tile->resourceId(), textureOffset, textureSize,
+                                 textureFilter, contentsSwizzled(), leftEdgeAA,
+                                 topEdgeAA, rightEdgeAA, bottomEdgeAA),
+          appendQuadsData);
     }
   }
 }

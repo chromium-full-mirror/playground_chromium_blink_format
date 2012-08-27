@@ -29,6 +29,7 @@
 
 #include "CCQuadCuller.h"
 
+#include "CCAppendQuadsData.h"
 #include "CCLayerTilingData.h"
 #include "CCMathUtil.h"
 #include "CCOcclusionTracker.h"
@@ -124,8 +125,8 @@ static void appendQuads(CCQuadList& quadList,
   occlusionTracker.enterLayer(it);
   CCQuadCuller quadCuller(quadList, sharedStateList, layer, &occlusionTracker,
                           false, false);
-  bool hadMissingTiles = false;
-  layer->appendQuads(quadCuller, hadMissingTiles);
+  CCAppendQuadsData data;
+  layer->appendQuads(quadCuller, data);
   occlusionTracker.leaveLayer(it);
   ++it;
 }

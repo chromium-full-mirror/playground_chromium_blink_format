@@ -87,7 +87,9 @@ void CCHeadsUpDisplayLayerImpl::willDraw(CCResourceProvider* resourceProvider) {
                            CCResourceProvider::TextureUsageAny);
 }
 
-void CCHeadsUpDisplayLayerImpl::appendQuads(CCQuadSink& quadSink, bool&) {
+void CCHeadsUpDisplayLayerImpl::appendQuads(
+    CCQuadSink& quadSink,
+    CCAppendQuadsData& appendQuadsData) {
   if (!m_hudTexture->id())
     return;
 
@@ -100,7 +102,8 @@ void CCHeadsUpDisplayLayerImpl::appendQuads(CCQuadSink& quadSink, bool&) {
   bool flipped = false;
   quadSink.append(
       CCTextureDrawQuad::create(sharedQuadState, quadRect, m_hudTexture->id(),
-                                premultipliedAlpha, uvRect, flipped));
+                                premultipliedAlpha, uvRect, flipped),
+      appendQuadsData);
 }
 
 void CCHeadsUpDisplayLayerImpl::updateHudTexture(

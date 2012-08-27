@@ -71,7 +71,7 @@ class CCScrollbarLayerImpl : public CCLayerImpl {
     return m_orientation;
   }
 
-  virtual void appendQuads(CCQuadSink&, bool& hadMissingTiles) OVERRIDE;
+  virtual void appendQuads(CCQuadSink&, CCAppendQuadsData&) OVERRIDE;
 
   virtual void didLoseContext() OVERRIDE;
 

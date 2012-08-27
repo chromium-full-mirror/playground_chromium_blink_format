@@ -174,7 +174,8 @@ void CCVideoLayerImpl::willDrawInternal(CCResourceProvider* resourceProvider) {
             m_frame->textureId());
 }
 
-void CCVideoLayerImpl::appendQuads(CCQuadSink& quadSink, bool&) {
+void CCVideoLayerImpl::appendQuads(CCQuadSink& quadSink,
+                                   CCAppendQuadsData& appendQuadsData) {
   ASSERT(CCProxy::isImplThread());
 
   if (!m_frame)
@@ -182,7 +183,7 @@ void CCVideoLayerImpl::appendQuads(CCQuadSink& quadSink, bool&) {
 
   CCSharedQuadState* sharedQuadState =
       quadSink.useSharedQuadState(createSharedQuadState());
-  appendDebugBorderQuad(quadSink, sharedQuadState);
+  appendDebugBorderQuad(quadSink, sharedQuadState, appendQuadsData);
 
   // FIXME: When we pass quads out of process, we need to double-buffer, or
   // otherwise synchonize use of all textures in the quad.
@@ -197,7 +198,7 @@ void CCVideoLayerImpl::appendQuads(CCQuadSink& quadSink, bool&) {
       const FramePlane& vPlane = m_framePlanes[WebKit::WebVideoFrame::vPlane];
       OwnPtr<CCYUVVideoDrawQuad> yuvVideoQuad = CCYUVVideoDrawQuad::create(
           sharedQuadState, quadRect, yPlane, uPlane, vPlane);
-      quadSink.append(yuvVideoQuad.release());
+      quadSink.append(yuvVideoQuad.release(), appendQuadsData);
       break;
     }
     case GraphicsContext3D::RGBA: {
@@ -212,7 +213,7 @@ void CCVideoLayerImpl::appendQuads(CCQuadSink& quadSink, bool&) {
       OwnPtr<CCTextureDrawQuad> textureQuad =
           CCTextureDrawQuad::create(sharedQuadState, quadRect, plane.resourceId,
                                     premultipliedAlpha, uvRect, flipped);
-      quadSink.append(textureQuad.release());
+      quadSink.append(textureQuad.release(), appendQuadsData);
       break;
     }
     case GraphicsContext3D::TEXTURE_2D: {
@@ -223,7 +224,7 @@ void CCVideoLayerImpl::appendQuads(CCQuadSink& quadSink, bool&) {
       OwnPtr<CCTextureDrawQuad> textureQuad = CCTextureDrawQuad::create(
           sharedQuadState, quadRect, m_externalTextureResource,
           premultipliedAlpha, uvRect, flipped);
-      quadSink.append(textureQuad.release());
+      quadSink.append(textureQuad.release(), appendQuadsData);
       break;
     }
     case Extensions3D::TEXTURE_RECTANGLE_ARB: {
@@ -231,7 +232,7 @@ void CCVideoLayerImpl::appendQuads(CCQuadSink& quadSink, bool&) {
       OwnPtr<CCIOSurfaceDrawQuad> ioSurfaceQuad = CCIOSurfaceDrawQuad::create(
           sharedQuadState, quadRect, textureSize, m_frame->textureId(),
           CCIOSurfaceDrawQuad::Unflipped);
-      quadSink.append(ioSurfaceQuad.release());
+      quadSink.append(ioSurfaceQuad.release(), appendQuadsData);
       break;
     }
     case Extensions3DChromium::GL_TEXTURE_EXTERNAL_OES: {
@@ -240,7 +241,7 @@ void CCVideoLayerImpl::appendQuads(CCQuadSink& quadSink, bool&) {
           CCStreamVideoDrawQuad::create(sharedQuadState, quadRect,
                                         m_frame->textureId(),
                                         m_streamTextureMatrix);
-      quadSink.append(streamVideoQuad.release());
+      quadSink.append(streamVideoQuad.release(), appendQuadsData);
       break;
     }
     default:
