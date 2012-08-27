@@ -788,6 +788,8 @@ class RenderLayer : public ScrollableArea {
   }
 #endif
 
+  Node* enclosingElement() const;
+
  private:
   void updateZOrderLists();
   void rebuildZOrderLists();
@@ -1033,8 +1035,6 @@ class RenderLayer : public ScrollableArea {
   void dirty3DTransformedDescendantStatus();
   // Both updates the status, and returns true if descendants of this have 3d.
   bool update3DTransformedDescendantStatus();
-
-  Node* enclosingElement() const;
 
   void createReflection();
   void removeReflection();

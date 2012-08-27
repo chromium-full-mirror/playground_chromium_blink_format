@@ -41,16 +41,6 @@ InRegionScrollableArea::~InRegionScrollableArea() {
     m_cachedCompositedScrollableLayer->clearOverride();
 }
 
-// FIXME: Make RenderLayer::enclosingElement public so this one can be removed.
-static Node* enclosingLayerNode(RenderLayer* layer) {
-  for (RenderObject* r = layer->renderer(); r; r = r->parent()) {
-    if (Node* e = r->node())
-      return e;
-  }
-  ASSERT_NOT_REACHED();
-  return 0;
-}
-
 InRegionScrollableArea::InRegionScrollableArea(WebPagePrivate* webPage,
                                                RenderLayer* layer)
     : m_webPage(webPage),
@@ -120,8 +110,8 @@ InRegionScrollableArea::InRegionScrollableArea(WebPagePrivate* webPage,
       ASSERT(!m_cachedNonCompositedScrollableNode);
     } else {
       m_camouflagedCompositedScrollableLayer =
-          reinterpret_cast<unsigned>(enclosingLayerNode(m_layer));
-      m_cachedNonCompositedScrollableNode = enclosingLayerNode(m_layer);
+          reinterpret_cast<unsigned>(m_layer->enclosingElement());
+      m_cachedNonCompositedScrollableNode = m_layer->enclosingElement();
       ASSERT(!m_cachedCompositedScrollableLayer);
     }
 
