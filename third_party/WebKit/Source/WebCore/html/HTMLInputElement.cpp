@@ -116,7 +116,12 @@ HTMLInputElement::HTMLInputElement(const QualifiedName& tagName,
       m_hasType(false),
       m_isActivatedSubmit(false),
       m_autocomplete(Uninitialized),
-      m_isAutofilled(false),
+      m_isAutofilled(false)
+#if ENABLE(DATALIST_ELEMENT)
+      ,
+      m_hasNonEmptyList(false)
+#endif
+      ,
       m_stateRestored(false),
       m_parsingInProgress(createdByParser),
       m_valueAttributeWasUpdatedAfterParsing(false),
