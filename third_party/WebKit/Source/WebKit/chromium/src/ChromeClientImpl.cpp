@@ -1078,17 +1078,17 @@ void ChromeClientImpl::dashboardRegionsChanged() {
 }
 #endif
 
-#if ENABLE(REGISTER_PROTOCOL_HANDLER)
-PassOwnPtr<RegisterProtocolHandlerClientImpl>
-RegisterProtocolHandlerClientImpl::create(WebViewImpl* webView) {
-  return adoptPtr(new RegisterProtocolHandlerClientImpl(webView));
+#if ENABLE(NAVIGATOR_CONTENT_UTILS)
+PassOwnPtr<NavigatorContentUtilsClientImpl>
+NavigatorContentUtilsClientImpl::create(WebViewImpl* webView) {
+  return adoptPtr(new NavigatorContentUtilsClientImpl(webView));
 }
 
-RegisterProtocolHandlerClientImpl::RegisterProtocolHandlerClientImpl(
+NavigatorContentUtilsClientImpl::NavigatorContentUtilsClientImpl(
     WebViewImpl* webView)
     : m_webView(webView) {}
 
-void RegisterProtocolHandlerClientImpl::registerProtocolHandler(
+void NavigatorContentUtilsClientImpl::registerProtocolHandler(
     const String& scheme,
     const String& baseURL,
     const String& url,

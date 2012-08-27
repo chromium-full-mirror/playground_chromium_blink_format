@@ -837,6 +837,15 @@ PassOwnPtr<ColorChooser> ChromeClientBlackBerry::createColorChooser(
   return nullptr;
 }
 
+#if ENABLE(NAVIGATOR_CONTENT_UTILS)
+void ChromeClientBlackBerry::registerProtocolHandler(const String& scheme,
+                                                     const String& baseURL,
+                                                     const String& url,
+                                                     const String& title) {
+  m_webPagePrivate->m_client->registerProtocolHandler(scheme, baseURL, url,
+                                                      title);
+}
+
 #if ENABLE(CUSTOM_SCHEME_HANDLER)
 ChromeClient::CustomHandlersState
 ChromeClientBlackBerry::isProtocolHandlerRegistered(const String& scheme,
@@ -853,15 +862,6 @@ void ChromeClientBlackBerry::unregisterProtocolHandler(const String& scheme,
   m_webPagePrivate->m_client->unregisterProtocolHandler(scheme, baseURL, url);
 }
 #endif
-
-#if ENABLE(REGISTER_PROTOCOL_HANDLER)
-void ChromeClientBlackBerry::registerProtocolHandler(const String& scheme,
-                                                     const String& baseURL,
-                                                     const String& url,
-                                                     const String& title) {
-  m_webPagePrivate->m_client->registerProtocolHandler(scheme, baseURL, url,
-                                                      title);
-}
 #endif
 
 }  // namespace WebCore

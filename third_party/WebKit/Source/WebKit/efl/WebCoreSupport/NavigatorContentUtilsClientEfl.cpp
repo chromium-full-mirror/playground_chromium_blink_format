@@ -26,9 +26,9 @@
  */
 
 #include "config.h"
-#include "RegisterProtocolHandlerClientEfl.h"
+#include "NavigatorContentUtilsClientEfl.h"
 
-#if ENABLE(REGISTER_PROTOCOL_HANDLER)
+#if ENABLE(NAVIGATOR_CONTENT_UTILS)
 
 #include "ewk_custom_handler_private.h"
 #include <wtf/text/CString.h>
@@ -54,16 +54,16 @@ static void customHandlerDataDelete(Ewk_Custom_Handler_Data* data) {
   delete data;
 }
 
-PassOwnPtr<RegisterProtocolHandlerClientEfl>
-RegisterProtocolHandlerClientEfl::create(Evas_Object* view) {
-  return adoptPtr(new RegisterProtocolHandlerClientEfl(view));
+PassOwnPtr<NavigatorContentUtilsClientEfl>
+NavigatorContentUtilsClientEfl::create(Evas_Object* view) {
+  return adoptPtr(new NavigatorContentUtilsClientEfl(view));
 }
 
-RegisterProtocolHandlerClientEfl::RegisterProtocolHandlerClientEfl(
+NavigatorContentUtilsClientEfl::NavigatorContentUtilsClientEfl(
     Evas_Object* view)
     : m_view(view) {}
 
-void RegisterProtocolHandlerClientEfl::registerProtocolHandler(
+void NavigatorContentUtilsClientEfl::registerProtocolHandler(
     const String& scheme,
     const String& baseURL,
     const String& url,
@@ -77,14 +77,14 @@ void RegisterProtocolHandlerClientEfl::registerProtocolHandler(
 }
 
 #if ENABLE(CUSTOM_SCHEME_HANDLER)
-RegisterProtocolHandlerClient::CustomHandlersState
-RegisterProtocolHandlerClientEfl::isProtocolHandlerRegistered(
+NavigatorContentUtilsClient::CustomHandlersState
+NavigatorContentUtilsClientEfl::isProtocolHandlerRegistered(
     const String& scheme,
     const String& baseURL,
     const String& url) {
   Ewk_Custom_Handler_Data* data = customHandlerDataCreate(
       m_view, scheme.utf8().data(), baseURL.utf8().data(), url.utf8().data());
-  RegisterProtocolHandlerClient::CustomHandlersState result =
+  NavigatorContentUtilsClient::CustomHandlersState result =
       static_cast<CustomHandlersState>(
           ewk_custom_handler_register_protocol_handler(data));
   customHandlerDataDelete(data);
@@ -92,7 +92,7 @@ RegisterProtocolHandlerClientEfl::isProtocolHandlerRegistered(
   return result;
 }
 
-void RegisterProtocolHandlerClientEfl::unregisterProtocolHandler(
+void NavigatorContentUtilsClientEfl::unregisterProtocolHandler(
     const String& scheme,
     const String& baseURL,
     const String& url) {
@@ -104,4 +104,4 @@ void RegisterProtocolHandlerClientEfl::unregisterProtocolHandler(
 #endif
 }
 
-#endif  // ENABLE(REGISTER_PROTOCOL_HANDLER)
+#endif  // ENABLE(NAVIGATOR_CONTENT_UTILS)
