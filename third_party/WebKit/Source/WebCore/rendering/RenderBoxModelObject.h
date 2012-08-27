@@ -67,6 +67,13 @@ class RenderBoxModelObject : public RenderObject {
                : relativePositionOffset().transposedSize();
   }
 
+  LayoutSize stickyPositionOffset() const;
+  LayoutSize stickyPositionLogicalOffset() const {
+    return style()->isHorizontalWritingMode()
+               ? stickyPositionOffset()
+               : stickyPositionOffset().transposedSize();
+  }
+
   LayoutSize offsetForInFlowPosition() const;
 
   // IE extensions. Used to calculate offsetWidth/Height.  Overridden by inlines
@@ -92,9 +99,8 @@ class RenderBoxModelObject : public RenderObject {
   bool hasSelfPaintingLayer() const;
   RenderLayer* layer() const { return m_layer; }
   virtual bool requiresLayer() const {
-    return isRoot() || isOutOfFlowPositioned() || isInFlowPositioned() ||
-           isTransparent() || hasTransform() || hasHiddenBackface() ||
-           hasMask() || hasReflection() || hasFilter() ||
+    return isRoot() || isPositioned() || isTransparent() || hasTransform() ||
+           hasHiddenBackface() || hasMask() || hasReflection() || hasFilter() ||
            style()->specifiesColumns();
   }
 
@@ -370,6 +376,8 @@ class RenderBoxModelObject : public RenderObject {
 
  private:
   virtual bool isBoxModelObject() const { return true; }
+
+  virtual LayoutRect frameRectForStickyPositioning() const = 0;
 
   IntSize calculateFillTileSize(const FillLayer*,
                                 const IntSize& scaledPositioningAreaSize) const;

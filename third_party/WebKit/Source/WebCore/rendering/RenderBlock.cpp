@@ -3759,10 +3759,9 @@ bool RenderBlock::isSelectionRoot() const {
   if (isTable())
     return false;
 
-  if (isBody() || isRoot() || hasOverflowClip() || isInFlowPositioned() ||
-      isFloatingOrOutOfFlowPositioned() || isTableCell() ||
-      isInlineBlockOrInlineTable() || hasTransform() || hasReflection() ||
-      hasMask() || isWritingModeRoot())
+  if (isBody() || isRoot() || hasOverflowClip() || isPositioned() ||
+      isFloating() || isTableCell() || isInlineBlockOrInlineTable() ||
+      hasTransform() || hasReflection() || hasMask() || isWritingModeRoot())
     return true;
 
   if (view() && view()->selectionStart()) {
@@ -8803,6 +8802,8 @@ const char* RenderBlock::renderName() const {
     return "RenderBlock (generated)";
   if (isRelPositioned())
     return "RenderBlock (relative positioned)";
+  if (isStickyPositioned())
+    return "RenderBlock (sticky positioned)";
   if (isRunIn())
     return "RenderBlock (run-in)";
   return "RenderBlock";

@@ -537,12 +537,12 @@ void RenderLayer::updateLayerPositionsAfterScroll(
 
   updateLayerPosition();
 
-  if ((flags & HasSeenFixedPositionedAncestor) ||
-      renderer()->style()->position() == FixedPosition) {
+  if ((flags & HasSeenViewportConstrainedAncestor) ||
+      renderer()->style()->hasViewportConstrainedPosition()) {
     // FIXME: Is it worth passing the offsetFromRoot around like in
     // updateLayerPositions?
     computeRepaintRects();
-    flags |= HasSeenFixedPositionedAncestor;
+    flags |= HasSeenViewportConstrainedAncestor;
   } else if ((flags & HasSeenAncestorWithOverflowClip) &&
              !m_canSkipRepaintRectsUpdateOnScroll) {
     // If we have seen an overflow clip, we should update our repaint rects as
@@ -986,8 +986,8 @@ RenderLayer* RenderLayer::stackingContext() const {
 
 static inline bool isPositionedContainer(RenderLayer* layer) {
   RenderBoxModelObject* layerRenderer = layer->renderer();
-  return layer->isRootLayer() || layerRenderer->isOutOfFlowPositioned() ||
-         layerRenderer->isInFlowPositioned() || layer->hasTransform();
+  return layer->isRootLayer() || layerRenderer->isPositioned() ||
+         layer->hasTransform();
 }
 
 static inline bool isFixedPositionedContainer(RenderLayer* layer) {
@@ -4593,8 +4593,7 @@ void RenderLayer::calculateClipRects(
         newOverflowClip.setHasRadius(true);
       clipRects.setOverflowClipRect(
           intersection(newOverflowClip, clipRects.overflowClipRect()));
-      if (renderer()->isOutOfFlowPositioned() ||
-          renderer()->isInFlowPositioned())
+      if (renderer()->isPositioned())
         clipRects.setPosClipRect(
             intersection(newOverflowClip, clipRects.posClipRect()));
     }
@@ -5485,8 +5484,7 @@ bool RenderLayer::shouldBeNormalFlowOnly() const {
           renderer()->isVideo() || renderer()->isEmbeddedObject() ||
           renderer()->isRenderIFrame() ||
           (renderer()->style()->specifiesColumns() && !isRootLayer())) &&
-         !renderer()->isOutOfFlowPositioned() &&
-         !renderer()->isInFlowPositioned() && !renderer()->hasTransform()
+         !renderer()->isPositioned() && !renderer()->hasTransform()
 #if ENABLE(CSS_FILTERS)
          && !renderer()->hasFilter()
 #endif

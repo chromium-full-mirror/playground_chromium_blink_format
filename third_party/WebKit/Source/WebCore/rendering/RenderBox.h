@@ -50,10 +50,10 @@ class RenderBox : public RenderBoxModelObject {
   // position:static elements that are not flex-items get their z-index coerced
   // to auto.
   virtual bool requiresLayer() const OVERRIDE {
-    return isRoot() || isOutOfFlowPositioned() || isInFlowPositioned() ||
-           isTransparent() || hasOverflowClip() || hasTransform() ||
-           hasHiddenBackface() || hasMask() || hasReflection() || hasFilter() ||
-           style()->specifiesColumns() || !style()->hasAutoZIndex();
+    return isRoot() || isPositioned() || isTransparent() || hasOverflowClip() ||
+           hasTransform() || hasHiddenBackface() || hasMask() ||
+           hasReflection() || hasFilter() || style()->specifiesColumns() ||
+           !style()->hasAutoZIndex();
   }
 
   // Use this with caution! No type checking is done!
@@ -895,6 +895,10 @@ class RenderBox : public RenderBoxModelObject {
   // These include tables, positioned objects, floats and flexible boxes.
   virtual void computePreferredLogicalWidths() {
     setPreferredLogicalWidthsDirty(false);
+  }
+
+  virtual LayoutRect frameRectForStickyPositioning() const OVERRIDE {
+    return frameRect();
   }
 
  private:

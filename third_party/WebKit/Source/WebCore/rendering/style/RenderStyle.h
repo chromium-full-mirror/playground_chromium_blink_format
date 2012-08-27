@@ -599,6 +599,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   bool hasInFlowPosition() const {
     return position() == RelativePosition || position() == StickyPosition;
   }
+  bool hasViewportConstrainedPosition() const {
+    return position() == FixedPosition || position() == StickyPosition;
+  }
   EFloat floating() const {
     return static_cast<EFloat>(noninherited_flags._floating);
   }

@@ -567,11 +567,16 @@ class RenderObject : public CachedImageClient {
     return m_bitfields.positioned();
   }  // absolute or fixed positioning
   bool isInFlowPositioned() const {
-    return m_bitfields.relPositioned();
-  }  // relative positioning
+    return m_bitfields.relPositioned() || m_bitfields.stickyPositioned();
+  }  // relative or sticky positioning
   bool isRelPositioned() const {
     return m_bitfields.relPositioned();
   }  // relative positioning
+  bool isStickyPositioned() const { return m_bitfields.stickyPositioned(); }
+  bool isPositioned() const {
+    return m_bitfields.positioned() || m_bitfields.relPositioned() ||
+           m_bitfields.stickyPositioned();
+  }
 
   bool isText() const { return m_bitfields.isText(); }
   bool isBox() const { return m_bitfields.isBox(); }
@@ -713,6 +718,9 @@ class RenderObject : public CachedImageClient {
 
   void setPositioned(bool b = true) { m_bitfields.setPositioned(b); }
   void setRelPositioned(bool b = true) { m_bitfields.setRelPositioned(b); }
+  void setStickyPositioned(bool b = true) {
+    m_bitfields.setStickyPositioned(b);
+  }
   void setFloating(bool b = true) { m_bitfields.setFloating(b); }
   void setInline(bool b = true) { m_bitfields.setIsInline(b); }
   void setHasBoxDecorations(bool b = true) {
@@ -1222,6 +1230,7 @@ class RenderObject : public CachedImageClient {
           m_floating(false),
           m_positioned(false),
           m_relPositioned(false),
+          m_stickyPositioned(false),
           m_paintBackground(false),
           m_isAnonymous(node == node->document()),
           m_isText(false),
@@ -1257,6 +1266,7 @@ class RenderObject : public CachedImageClient {
 
     ADD_BOOLEAN_BITFIELD(positioned, Positioned);
     ADD_BOOLEAN_BITFIELD(relPositioned, RelPositioned);
+    ADD_BOOLEAN_BITFIELD(stickyPositioned, StickyPositioned);
     ADD_BOOLEAN_BITFIELD(
         paintBackground,
         PaintBackground);  // if the box has something to paint in the
