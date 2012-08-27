@@ -51,10 +51,10 @@ class RTCSessionDescription : public RefCounted<RTCSessionDescription> {
       PassRefPtr<RTCSessionDescriptionDescriptor>);
   virtual ~RTCSessionDescription();
 
-  const String& type();
+  const String& type() const;
   void setType(const String&, ExceptionCode&);
 
-  const String& sdp();
+  const String& sdp() const;
   void setSdp(const String&, ExceptionCode&);
 
   RTCSessionDescriptionDescriptor* descriptor();
