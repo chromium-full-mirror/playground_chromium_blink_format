@@ -394,6 +394,7 @@ class Node : public EventTarget,
 
   enum ShouldSetAttached { SetAttached, DoNotSetAttached };
   void lazyAttach(ShouldSetAttached = SetAttached);
+  void lazyReattach(ShouldSetAttached = SetAttached);
 
   virtual void setFocus(bool = true);
   virtual void setActive(bool f = true, bool /*pause*/ = false) {
@@ -997,6 +998,12 @@ inline void Node::reattach() {
 inline void Node::reattachIfAttached() {
   if (attached())
     reattach();
+}
+
+inline void Node::lazyReattach(ShouldSetAttached shouldSetAttached) {
+  if (attached())
+    detach();
+  lazyAttach(shouldSetAttached);
 }
 
 }  // namespace
